@@ -42,3 +42,27 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR #54 aberto (aguarda veredito do revisor de IA; sem etiqueta). VTX-176 conferida como concluída. Causa: o ids.xsd importa xml.xsd por URL do W3C e o xmlschema baixava; até ids.open sem validate dependia da rede (o decode usa o schema). XSD oficial do IDS 1.0 (buildingSMART/IDS v1.0.0, CC BY-ND 4.0) versionado sem alteração em core/vtx_ifc/schemas/ com NOTICE.md e sha256 conferido no teste; receitas.esquema_ids() desvia os imports por uri_mapper para as cópias do xmlschema; validar_ids ganhou validar_xsd opcional. Aceite: tests/test_ids_offline.py com socket bloqueado (vermelho: tentativa de conexão a www.w3.org; verde depois). Skills: writing-plans (docs/planos/2026-12-04-vtx-192.md), verification-before-completion (red-green, unittest 108, ruff, mypy, wheel com schemas/, CI verde). Bibliotecas: ifctester 0.9.0, xmlschema 4.3.2. Ferramentas: git, gh, python unittest, ruff, mypy, pip wheel. Como foi: ajudou; a licença do XSD foi o único ponto de decisão, baixo custo."
+  - id: VTX-196
+    titulo: "med-hub: incremento 1 interno, com prazo e teto de esforço"
+    area: "med-hub"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #55 aberto (aguarda veredito do revisor de IA; etiqueta precisa do Samuel: compromete tempo do Samuel e registra decisão de publicação, governança A2). projects/med-hub/docs/plano.md: recorte HU-01, 02 e 04 com os Gherkin do PRD + só o indispensável ao pipeline (bootstrap web, CI do template, migrations das 3 HUs com RLS por dono, Supabase de desenvolvimento no Free, Vitest/e2e/evals com modelo falso); fora: incrementos 5 e 6 e o resto do MVP até A2, modelo real, dados reais (só sintéticos), produção, Vercel Hobby. Data-alvo até a semana 10 = 31/01/2027 (âncora: semana da aprovação da auditoria, decisão do agente, o repo não fixava). Teto de 1,5 h/semana do Samuel. Estudo de caso: não publicar até autorização por escrito; ninguém foi contatado; pendência do Samuel. README registra que não há pagamento. Aceite em tests/test_med_hub_plano.py (6 falhas antes, verde depois). Skills: writing-plans (docs/planos/2026-12-04-vtx-196.md), brainstorming (sem conversa possível: tamanho 'projeto com documento', alternativas pesadas em privado, escolhas marcadas como do agente), verification-before-completion (unittest 110, ruff, mypy, validar_backlog, verificar_links, CI 12/12 verde). Ferramentas: git, gh, python unittest, ruff, mypy, uv. Como foi: ajudou; custo baixo, o trabalho foi ler PRD, ADRs e política de hospedagem para recortar sem inventar."
+  - id: VTX-197
+    titulo: "med-hub: tarefas de entrega e repositório do piloto"
+    area: "med-hub"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Pulada: depende da VTX-196, que está só em PR aberto (#55). Criar o repositório do produto também é A2 do Samuel. Volta quando o #55 for mesclado."
+  - id: VTX-204
+    titulo: "Build técnico do site da VTX"
+    area: "Templates"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Pulada: o aceite é o site publicado (publicar é A2, deploy de produção) e toca o site comercial da VTX; fica com o Samuel. Volta com o A2 de publicação."
+  - id: VTX-200
+    titulo: "Módulos reutilizáveis extraídos do med-hub"
+    area: "Templates"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Pulada: extrai módulos do código do piloto med-hub, que ainda não existe (depende da VTX-197, que depende da VTX-196 em PR #55). Volta quando houver código do incremento 1."
