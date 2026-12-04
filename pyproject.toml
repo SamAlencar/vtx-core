@@ -18,7 +18,7 @@ dependencies = [
 where = ["core"]
 
 [tool.setuptools.package-data]
-vtx_ifc = ["exemplo.ids"]
+vtx_ifc = ["exemplo.ids", "schemas/*.xsd", "schemas/NOTICE.md"]
 
 [project.optional-dependencies]
 dev = [
