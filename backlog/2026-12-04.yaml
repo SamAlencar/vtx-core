@@ -1,0 +1,20 @@
+data: "2026-12-04"
+tarefas:
+  - id: VTX-216
+    titulo: "Estado e memória de sessão do agente"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #48 aberto (aguarda CI e veredito do revisor de IA; empilhado sobre o #46 por usar lib/guarda_dados_pg.sh). Migração 20261204000000_memoria_sessao.sql: execucoes_agente e mensagens_agente, RLS só SELECT do dono, FK composta (mensagem só do dono da sessão), RPC memoria_anexar security definer com for update e EXECUTE só service_role. RepositorioSessoes em memória e Supabase (src/agentes/memoria/sessao*.ts). Testes: tests/integracao/memoria.test.ts (retomada, isolamento A/B, limite; nas duas implementações), tests/unit/migracao-memoria-rls.test.ts, e scripts/teste-rls-memoria.sh ao vivo (12 provas em cluster Postgres 17 temporário; red-green com grant/policy forjados: 5 falhas). Aceite ao vivo das tabelas acoes (VTX-213) conferido com scripts/teste-rls-acoes.sh. supabase start/db reset não rodado (exige Docker); o cluster temporário aplica a mesma migração. Skills: writing-plans (docs/planos/2026-12-04-vtx-216.md), verification-before-completion (lint, typecheck, test, evals, build, scripts ao vivo, unittest do guarda). Ferramentas: git, gh, npm, vitest, eslint, tsc, next build, postgres 17 local (initdb/pg_ctl/psql). Como foi: ajudou; o red-green pegou um teste estático mal escrito (casava comentário)."
+  - id: VTX-217
+    titulo: "e2e no CI do template web"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #49 aberto (aguarda CI e veredito do revisor de IA; etiqueta precisa do Samuel por mexer em workflow): npx playwright install --with-deps chromium e npm run test:e2e no ci.yml do template e no job web-gerado do testes.yml. Local: 2 e2e passados no template e no projeto gerado pelo bootstrap. axe-core fora (não está nas dependências; o aceite não pede). Skills: writing-plans (docs/planos/2026-12-04-vtx-217.md), verification-before-completion (playwright local, projeto gerado, yaml). Ferramentas: git, gh, npm, Playwright, bootstrap_projeto.sh. Como foi: ajudou; tarefa pequena."
+  - id: VTX-150
+    titulo: "Privacidade em IA: retenção zero, não treino e LGPD nos prompts"
+    area: "Conformidade"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Pulada na ordem P1 da auditoria: depende de VTX-031 (LGPD) e VTX-148 (orquestração de LLM), ambas a fazer. Volta quando as duas forem concluídas."
