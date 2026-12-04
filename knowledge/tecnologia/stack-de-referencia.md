@@ -12,9 +12,9 @@
 ## 2. Stack padrão
 | Camada | Padrão | Alternativa (com ADR) |
 |---|---|---|
-| Linguagem | TypeScript (modo `strict`), Node.js LTS | Python (dados/IA, scripts do arsenal) |
+| Linguagem | TypeScript (modo `strict`), Node.js LTS (versão na seção 2.1) | Python (dados/IA, scripts do arsenal) |
 | Web | Next.js (App Router) + React | Vite + React para SPA simples; Astro para site de conteúdo |
-| UI | Tailwind CSS + shadcn/ui (componentes copiados, MIT) | — |
+| UI | Tailwind CSS + shadcn/ui (componentes copiados, MIT; adicionados por projeto com o CLI do shadcn, o template não traz nenhum) | — |
 | Mobile | Expo (React Native) | PWA se não precisar de loja |
 | Backend / dados | Supabase: Postgres + Auth + Storage + Edge Functions, RLS obrigatória | Supabase self-host (Docker/VPS) como saída; Appwrite/Firebase só por exigência do cliente |
 | Acesso a dados | `supabase-js` + tipos gerados (`supabase gen types`); SQL nas migrações | Drizzle ORM se houver Postgres fora do Supabase |
@@ -27,7 +27,19 @@
 | Segurança no CI | gitleaks, Semgrep CE, OSV-Scanner ([segurança](../seguranca/desenvolvimento-seguro.md)) | — |
 | Design | Figma (conectado) → tokens no Tailwind | — |
 | IA no produto | Vercel AI SDK (troca de provedor sem reescrever) | SDK direto do provedor |
-| Qualidade de código | ESLint + Prettier, `pnpm` como gerenciador | — |
+| Qualidade de código | ESLint + Prettier, `npm` como gerenciador (`package-lock.json` + `npm ci`) | pnpm só com ADR |
+
+### 2.1 Versões fixadas
+O [template web](../../templates/web-next/) segue esta tabela, e `tests/test_stack_referencia.py` confere `package.json` (`packageManager`, `engines`), `.nvmrc` e os workflows (VTX-218). Subir major é revisão deste documento e do template no mesmo PR.
+
+| Item | Versão | Motivo |
+|---|---|---|
+| Gerenciador de pacotes | `npm` | Já é o do template, do bootstrap e do CI; sem ferramenta extra |
+| Node.js | `24` | LTS ativa até abr/2028 (Node 20 saiu de suporte em abr/2026) |
+| Next.js | `15` | App Router estável do template |
+| React | `19` | Exigido pelo Next 15 |
+| Tailwind CSS | `3.4` | Tailwind 4 muda a configuração; migrar com ADR |
+| Zod | `4` | Contratos dos agentes e das rotas |
 
 ## 3. Quando desviar
 - **O cliente já tem stack** (sistema legado, TI própria) ou exige um fornecedor: seguir o cliente e registrar ADR.
