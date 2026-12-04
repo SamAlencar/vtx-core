@@ -53,3 +53,6 @@ pnpm-lock.yaml
 *.jpeg
 # *.svg fica liberado em projetos web (ícones e componentes são código); bloqueie só se forem ilustrações pesadas.
 # Exceção: se um CSV/PDF for insumo de teste ou especificação, libere com !caminho/arquivo
+# 6. Insumos citados por skills (VTX-219), sempre depois dos bloqueios acima (a ordem importa).
+#    Estreito de propósito: fixtures/** reabriria um .env posto numa pasta de fixtures.
+!.cursor/skills/*/fixtures/*.ifc
