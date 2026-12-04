@@ -5,6 +5,7 @@ Plataforma chat-first para médicos PJ (3 MCPs), implementada pelos agentes da V
 - Fonte única de verdade do planejamento: [SamAlencar/4medco-base-conhecimento](https://github.com/SamAlencar/4medco-base-conhecimento) (importado de `planejamento/vtx/`, commit 0da4cba, preparado pelo Bil).
 - [PRD](docs/produto/PRD.md) · [ADRs](docs/adr/) · [Pesquisa de domínio](conhecimento/pesquisa-dominio.md)
 - Aprovação de escopo (A2): 18/10/2026.
+- **Piloto interno** ([plano do incremento 1](docs/plano.md), VTX-196): HU-01, 02 e 04, data-alvo 31/01/2027, teto de 1,5 h/semana do Samuel. **Não há pagamento:** a VTX não fatura este piloto. Estudo de caso: não publicar sem autorização por escrito.
 - ADR-0002 (Supabase) **aceito** em 24/10/2026, confirmado pela VTX-023 (stack de referência).
 
 ## Pendências
