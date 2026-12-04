@@ -108,6 +108,51 @@ jobs:
         working-directory: ${{ runner.temp }}/demo
         run: npx playwright install --with-deps chromium && npm run test:e2e
 
+  site:
+    # VTX-201: template de site/landing (o Lighthouse roda no site-gerado).
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    defaults:
+      run:
+        working-directory: templates/site
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint, tipos, testes e build do template
+        run: npm run lint && npm run typecheck && npm test && npm run build
+
+  site-gerado:
+    # VTX-201: gera um site pelo bootstrap e roda o pipeline dele, com Lighthouse
+    # local (@lhci/cli, Chrome do runner, >= 90 nas 4 categorias, sem upload).
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Gerar site pelo bootstrap
+        run: bash scripts/bootstrap_projeto.sh --tipo site demo-site "$RUNNER_TEMP/demo-site"
+
+      - name: Pipeline do site gerado
+        working-directory: ${{ runner.temp }}/demo-site
+        run: npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test && npm run build && npm run lighthouse
+
   qualidade:
     runs-on: ubuntu-latest
     steps:

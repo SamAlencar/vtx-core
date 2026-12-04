@@ -17,7 +17,7 @@
 | 1 | Descoberta | Produto (+ UX) | Objetivo de conversão, público, mapa de páginas/seções, requisitos de SEO e formulários | **Samuel aprova escopo e mensagem** |
 | 2 | Conteúdo e UX | Produto + UX/UI | Copy, wireframes/protótipo, guia visual mínimo (WCAG 2.2 AA), lista de assets | Produto valida contra o objetivo |
 | 3 | Arquitetura | Arquiteto | ADR de stack (estático, SSG, CMS), hospedagem, domínio/DNS, formulário/CRM | Revisão do Orquestrador; Segurança se houver dado pessoal no formulário |
-| 4 | Fundação | DevOps + Dev Frontend | Repositório, CI (lint, build, Lighthouse CI), preview por PR, analytics e consentimento | Preview público funcionando |
+| 4 | Fundação | DevOps + Dev Frontend | Repositório (`scripts/bootstrap_projeto.sh --tipo site`, [template](../../../templates/site/README.md), VTX-201), CI (lint, build, Lighthouse CI), preview por PR (A2), analytics e consentimento | Preview público funcionando |
 | 5 | Incrementos | Dev Frontend + QA | Página/seção por PR; formulário com validação e spam-protection | CI verde, aceite, revisão independente |
 | 6 | Endurecimento | QA + Segurança | Lighthouse (Performance/Acessibilidade/SEO ≥ 90), WCAG 2.2 AA, links quebrados, LGPD do formulário | Sem falha crítica ou alta aberta |
 | 7 | Lançamento | DevOps + Orquestrador | DNS/HTTPS, sitemap/robots, Search Console, redirecionamentos | **Samuel aprova publicação** |
