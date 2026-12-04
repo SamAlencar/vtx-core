@@ -117,10 +117,20 @@ class TestGuardaDadosPg(unittest.TestCase):
         )
 
     def test_aceita_mktemp(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pg-acoes-", dir="/tmp") as d:
-            self._aceita(d, str(Path(d).resolve()))
+        # Mesma pasta temporária que o mktemp e a guarda usam (TMPDIR ou /tmp);
+        # passa TMPDIR explícito para os dois lados concordarem (Mac, /var/tmp).
+        base = tempfile.gettempdir()
+        with tempfile.TemporaryDirectory(prefix="pg-acoes-", dir=base) as d:
+            self._aceita(d, str(Path(d).resolve()), TMPDIR=base)
             # o diretório de teste continua lá: a guarda não apaga
             self.assertTrue(Path(d).is_dir())
+
+    def test_respeita_tmpdir_customizado(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="guarda-tmpdir-") as outro:
+            alvo = Path(outro) / "pg-acoes-x"
+            self._aceita(str(alvo), str(alvo.resolve()), TMPDIR=outro)
+            # fora do TMPDIR informado, a mesma forma é recusada
+            self._recusa("/tmp/pg-acoes-x", TMPDIR=outro)
 
     def test_scripts_fazem_source_da_lib(self) -> None:
         pasta = RAIZ / "templates" / "web-next" / "scripts"
