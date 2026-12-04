@@ -53,3 +53,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # VTX-217: e2e com Playwright (modelo falso via playwright.config.ts).
+      - name: Navegador do Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: e2e
+        run: npm run test:e2e
