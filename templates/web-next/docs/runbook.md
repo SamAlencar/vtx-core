@@ -33,6 +33,12 @@ Como publicar um preview:
 
 GitHub Pages serve página estática; este template é Next.js, então não é o padrão.
 
+## Dependências e npm audit
+
+- Antes de cada entrega: `npm audit --omit=dev` sem alerta, ou alerta registrado aqui com motivo e prazo.
+- **Override do postcss (VTX-208):** o Next 15 fixa `postcss@8.4.31` (GHSA-qx2v-qp2m-jg93 e correlatos). O `package.json` tem `"overrides": {"next": {"postcss": "$postcss"}}`, que faz o Next usar o `postcss` de topo (mesma major 8). Retirar quando `npm view next@<versão em uso> dependencies.postcss` for ≥ 8.5.23; ao retirar, apagar `node_modules/next/node_modules/postcss` do lock antes do `npm install`.
+- Subir o Next de major (ex.: 16) é decisão do Arquiteto com ADR, não correção de audit.
+
 ## Saúde, monitor e logs
 
 - **Health:** `GET /api/health` (ou `/` se ainda não houver rota de health) deve responder **200** sem autenticação. Neste template a rota `/api/health` ainda não existe; o monitor usa `/` até ela ser criada.
