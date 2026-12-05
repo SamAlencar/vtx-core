@@ -17,7 +17,7 @@
 | 0 | Triagem | Orquestrador | `projects/<p>/ficha.yaml` | `tipo_principal: api-integracoes` |
 | 1 | Descoberta | Produto (+ Arquiteto) | Sistemas envolvidos, donos, volume, SLA, dados trafegados, credenciais e sandbox disponíveis | **Samuel aprova escopo e parceiros** |
 | 2 | Contrato e arquitetura | Arquiteto (+ Segurança) | OpenAPI/AsyncAPI, mapeamento de campos (de/para), ADRs: estilo, autenticação, retentativa, versionamento | Revisão do Orquestrador; Segurança obrigatória |
-| 3 | Fundação | DevOps + Dev Backend | CI com validação do contrato (lint), mock gerado, segredos no cofre, ambientes com sandbox do parceiro, logs com ID de correlação | Mock e sandbox respondendo |
+| 3 | Fundação | DevOps + Dev Backend | Repositório (`scripts/bootstrap_projeto.sh --tipo api`, [template](../../../templates/api/README.md), VTX-202), CI com validação do contrato (lint), mock gerado, segredos no cofre, ambientes com sandbox do parceiro, logs com ID de correlação | Mock e sandbox respondendo |
 | 4 | Incrementos | Dev Backend + QA | Um fluxo de dados por PR (ex.: "pedido criado"), testes de contrato e de erro | CI verde, aceite, revisão independente |
 | 5 | Endurecimento | QA + Segurança + DevOps | OWASP API Top 10, limites de taxa, teste de falha do parceiro (timeout, 5xx, duplicata), reprocessamento | Sem falha crítica ou alta aberta |
 | 6 | Lançamento | DevOps + Orquestrador | Credenciais de produção, runbook, alertas, documentação para consumidores | **Samuel aprova produção** |

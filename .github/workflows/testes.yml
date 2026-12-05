@@ -156,6 +156,46 @@ jobs:
         working-directory: ${{ runner.temp }}/demo-site
         run: npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test && npm run build && npm run lighthouse
 
+  api:
+    # VTX-202: template de API (OpenAPI do Zod, teste de contrato).
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: templates/api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint, tipos, testes, contrato e build do template
+        run: npm run lint && npm run typecheck && npm test && npm run openapi:check && npm run build
+
+  api-gerado:
+    # VTX-202: gera uma API pelo bootstrap e roda o pipeline dela.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Gerar API pelo bootstrap
+        run: bash scripts/bootstrap_projeto.sh --tipo api demo "$RUNNER_TEMP/demo-api"
+
+      - name: Pipeline do projeto gerado
+        working-directory: ${{ runner.temp }}/demo-api
+        run: npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test && npm run openapi:check && npm run build && npm audit --omit=dev
+
   qualidade:
     runs-on: ubuntu-latest
     steps:
