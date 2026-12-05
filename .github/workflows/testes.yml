@@ -103,6 +103,11 @@ jobs:
         working-directory: ${{ runner.temp }}/demo
         run: npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test && npm run evals && npm run build
 
+      # VTX-217: o e2e do projeto gerado (o mesmo passo do ci.yml do template).
+      - name: e2e do projeto gerado
+        working-directory: ${{ runner.temp }}/demo
+        run: npx playwright install --with-deps chromium && npm run test:e2e
+
   qualidade:
     runs-on: ubuntu-latest
     steps:
