@@ -6,6 +6,8 @@ IfcOpenShell e ifctester (LGPL-3.0) são usados como biblioteca, sem modificar.
 """
 from __future__ import annotations
 
+from functools import cache
+from pathlib import Path
 from typing import Literal
 
 import ifcopenshell
@@ -88,11 +90,38 @@ def ler_psets(elemento) -> dict:
             for n, p in ifcopenshell.util.element.get_psets(elemento).items()}
 
 
-def validar_ids(caminho_ifc, caminho_ids) -> dict:
-    """Valida o IFC contra um arquivo IDS 1.0; devolve resumo JSON-serializável."""
+_XSD_IDS = Path(__file__).with_name("schemas") / "ids-1.0.xsd"
+
+
+@cache
+def esquema_ids():
+    """XMLSchema do IDS 1.0 montado só com arquivos locais (VTX-192).
+
+    O ids.xsd importa xml.xsd e afins por URL do W3C; sem isto o xmlschema os baixa
+    da rede. O XSD versionado é a cópia oficial sem alteração (ver schemas/NOTICE.md);
+    as URLs são desviadas para as cópias que o próprio xmlschema instala.
+    """
+    import xmlschema
+
+    locais = Path(xmlschema.__file__).with_name("schemas")
+    mapa = {
+        "http://www.w3.org/2001/xml.xsd": locais / "XML" / "xml.xsd",
+        "http://www.w3.org/2001/XMLSchema.xsd": locais / "XSD_1.0" / "XMLSchema.xsd",
+        "http://www.w3.org/2001/XMLSchema-instance": locais / "XSI" / "XMLSchema-instance.xsd",
+    }
+    return xmlschema.XMLSchema(str(_XSD_IDS), uri_mapper={u: c.as_uri() for u, c in mapa.items()})
+
+
+def validar_ids(caminho_ifc, caminho_ids, validar_xsd: bool = False) -> dict:
+    """Valida o IFC contra um arquivo IDS 1.0; devolve resumo JSON-serializável.
+
+    Roda offline: o ifctester usa o schema local de `esquema_ids()`. Com
+    `validar_xsd=True` (IDS de terceiros) o XML é conferido contra o XSD antes.
+    """
     from ifctester import ids, reporter  # type: ignore[import-untyped]
 
-    regras = ids.open(str(caminho_ids))
+    ids.schema = esquema_ids()  # ifctester lê este global em open()/from_string()
+    regras = ids.open(str(caminho_ids), validate=validar_xsd)
     modelo = ifcopenshell.open(str(caminho_ifc))  # manter vivo até o report (senão "Instance #n not found")
     regras.validate(modelo)
     rel = reporter.Json(regras).report()
