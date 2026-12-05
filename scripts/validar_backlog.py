@@ -6,6 +6,7 @@ Sai com código 1 e uma linha por erro se houver problema.
 """
 from __future__ import annotations
 
+import datetime
 import glob
 import os
 import re
@@ -14,12 +15,16 @@ import sys
 import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from backlog_lib import STATUS_VALIDOS, carregar
+from backlog_lib import CHAVES_APROVACAO, STATUS_VALIDOS, carregar
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RE_ID = re.compile(r"^VTX-\d{3}$")
 CHAVES_MESTRE = {"id", "titulo", "fase", "area", "prioridade", "status"}
 CHAVES_DIA = {"id", "titulo", "area", "status"}
+# Evidência A2: link, PR (#n com n ≥ 1) ou caminho que exista em raiz; nunca "sim/ok".
+RE_EVIDENCIA_LINK = re.compile(r"^https?://\S+$")
+RE_EVIDENCIA_PR = re.compile(r"^#[1-9]\d*$")
+RE_EVIDENCIA_CAMINHO = re.compile(r"^[\w.-]+(/[\w.#-]+)+$")
 EXTENSOES_CAMINHO = {".md", ".mdc", ".py", ".yml", ".yaml", ".sh", ".json", ".html", ".css"}
 
 
@@ -51,6 +56,57 @@ def _docs_knowledge(raiz: str) -> list[str]:
             continue
         docs.append(rel)
     return sorted(docs)
+
+
+def _data(valor) -> datetime.date | None:
+    if isinstance(valor, datetime.datetime):
+        return valor.date()
+    if isinstance(valor, datetime.date):
+        return valor
+    try:
+        return datetime.date.fromisoformat(str(valor))
+    except ValueError:
+        return None
+
+
+def _evidencia_valida(evidencia: str, raiz: str) -> bool:
+    """Aceita só link http(s), PR #n (n ≥ 1) ou caminho relativo de arquivo que exista em raiz."""
+    if RE_EVIDENCIA_LINK.fullmatch(evidencia) or RE_EVIDENCIA_PR.fullmatch(evidencia):
+        return True
+    if not RE_EVIDENCIA_CAMINHO.fullmatch(evidencia):
+        return False
+    if any(parte in {".", ".."} for parte in evidencia.split("/")):
+        return False
+    candidato = os.path.realpath(os.path.join(raiz, evidencia))
+    raiz_abs = os.path.realpath(raiz)
+    if candidato != raiz_abs and not candidato.startswith(raiz_abs + os.sep):
+        return False
+    return os.path.isfile(candidato)
+
+
+def _erros_aprovacao(tid: str, status: str, bloco, raiz: str) -> list[str]:
+    """VTX-174: confere o bloco `aprovacao` consolidado e recusa concluída A2 sem evidência."""
+    if not isinstance(bloco, dict):
+        return [f"{tid}: aprovacao precisa ser um mapa ({', '.join(CHAVES_APROVACAO)})"]
+    erros = [f"{tid}: aprovacao com chave desconhecida {k!r}" for k in sorted(set(bloco) - set(CHAVES_APROVACAO))]
+    datas = {}
+    for chave in ("pedido_em", "respondido_em"):
+        if bloco.get(chave) in (None, ""):
+            continue
+        datas[chave] = _data(bloco[chave])
+        if datas[chave] is None:
+            erros.append(f"{tid}: aprovacao.{chave} {bloco[chave]!r} fora do formato AAAA-MM-DD")
+    if "pedido_em" not in datas:
+        erros.append(f"{tid}: aprovacao sem pedido_em (data do pedido ao Samuel)")
+    pedido, resposta = datas.get("pedido_em"), datas.get("respondido_em")
+    if pedido and resposta and resposta < pedido:
+        erros.append(f"{tid}: aprovacao.respondido_em antes de pedido_em")
+    evidencia = str(bloco.get("evidencia") or "").strip()
+    if evidencia and not _evidencia_valida(evidencia, raiz):
+        erros.append(f"{tid}: aprovacao.evidencia precisa ser link, PR (#n) ou caminho no repositório")
+    if status == "concluído" and ("respondido_em" not in datas or not evidencia):
+        erros.append(f"{tid}: concluída A2 sem evidência (aprovacao.respondido_em e aprovacao.evidencia)")
+    return erros
 
 
 def validar(raiz: str, dir_backlog: str) -> list[str]:
@@ -105,6 +161,9 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
                 erros.append(f"{os.path.basename(caminho)} {tid}: status {t.get('status')!r} inválido")
 
     projeto, _ = carregar(dir_backlog)
+    for t in projeto.get("tarefas", []):
+        if "aprovacao" in t:
+            erros += _erros_aprovacao(str(t.get("id")), t.get("status"), t["aprovacao"], raiz)
     for t in projeto.get("tarefas", []):
         if t.get("status") != "concluído":
             continue
