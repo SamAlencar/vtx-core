@@ -48,7 +48,7 @@ O [template web](../../templates/web-next/) segue esta tabela, e `tests/test_sta
 - Itens novos entram primeiro no catálogo como `em avaliação`; viram padrão só por revisão deste documento.
 
 ## 4. Exemplo: projeto novo
-```
+```text
 app-cliente/
 ├─ apps/web        # Next.js + Tailwind + shadcn/ui
 ├─ apps/mobile     # Expo (se houver app)

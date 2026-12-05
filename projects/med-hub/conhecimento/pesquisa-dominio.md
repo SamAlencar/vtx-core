@@ -65,6 +65,7 @@ Fontes: https://www.planalto.gov.br/ccivil_03/leis/l8906.htm · https://www.oab.
 | Zemed (zemed.app) | Só atende médicos; atendimento pelo WhatsApp; a partir de R$ 339/mês (Simples) e R$ 539/mês (Presumido) | Concorrente direto, com preço abaixo de R$ 599. O diferencial da 4med.co precisa ser o pacote contábil + jurídico + seguros |
 | Selvia (selvia.com.br/medicos) | Contabilidade "no WhatsApp" que entende texto, áudio, foto e PDF; R$ 347 a 547/mês | Valida o modelo de conversa (chat-first) |
 | Contefy (contefy.com.br) | SLU, CNAE, Fator R, equiparação hospitalar; abertura e troca de contador sem custo | Valida a recomendação de SLU e a migração (#9) como diferencial futuro |
+
 Fontes: páginas públicas citadas, consultadas em 20/10/2026. Os preços são públicos e podem mudar. **Nenhum concorrente encontrado oferece o jurídico junto** [A CONFIRMAR: busca rápida, não exaustiva].
 
 ## 5. Integrações típicas

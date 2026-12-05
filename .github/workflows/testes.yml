@@ -45,6 +45,25 @@ jobs:
       - name: ruff e mypy
         run: ruff check core scripts tests && mypy core/vtx_ifc
 
+  lint-markdown:
+    # VTX-181: markdownlint-cli2 fixado em scripts/markdownlint (lockfile) e
+    # configurado em .markdownlint-cli2.jsonc na raiz.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Instalar markdownlint-cli2 (sem scripts do npm)
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/markdownlint
+
+      - name: markdownlint
+        run: scripts/markdownlint/node_modules/.bin/markdownlint-cli2
+
   ifc-web:
     runs-on: ubuntu-latest
     defaults:

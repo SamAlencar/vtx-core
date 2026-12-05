@@ -20,7 +20,7 @@ O repositório `vtx_painel` e o workflow `sincronizar-painel` (secret `PANEL_TOK
 
 ## Estrutura
 
-```
+```text
 AGENTS.md         Camada 1 de contexto dos agentes (ponteiros para SOP, governança e papéis)
 knowledge/        Base de conhecimento (um tema por arquivo Markdown curto)
   INDEX.md        Índice de todos os documentos

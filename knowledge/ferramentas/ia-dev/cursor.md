@@ -18,7 +18,7 @@ Editor com agente de IA onde os agentes da VTX programam. Lê **regras** (`.curs
 ## 4. Custo e plano (conferido em 29/10/2026)
 - Uso dos agentes sai de um **pool** do plano (renova semanalmente nos planos novos; mensal nos legados). Cloud Agents consomem esse pool na taxa do modelo e pedem limite de gasto no primeiro uso.
 - Planos legados (Pro etc.) têm **saldo sob demanda** cobrado depois; o da conta do Samuel estourou em 17/10 (renova ~09/11/2026).
-- **Regra VTX:** não lançar Cloud Agent nem depois da renovação, salvo real necessidade registrada no log ("[geral] agente na nuvem: <motivo>"). Mudar plano ou ligar gasto é **decisão do Samuel (A2)**.
+- **Regra VTX:** não lançar Cloud Agent nem depois da renovação, salvo real necessidade registrada no log ("[geral] agente na nuvem: `<motivo>`"). Mudar plano ou ligar gasto é **decisão do Samuel (A2)**.
 
 ## 5. Nos fluxos
 | Fluxo | Etapa | Uso |

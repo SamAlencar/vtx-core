@@ -14,38 +14,39 @@
 
 ---
 
-# Retrospectiva: <entrega> (<projeto>)
+<!-- markdownlint-disable-next-line MD025 -->
+# Retrospectiva: `<entrega>` (`<projeto>`)
 
 ## 1. Dados da entrega
 
 | Campo | Valor |
 |---|---|
-| Entrega / incremento | <nome curto> |
+| Entrega / incremento | `<nome curto>` |
 | Período | AAAA-MM-DD a AAAA-MM-DD |
 | PRs e release | #000 |
-| Prazo planejado × real | <x dias × y dias> (erro %) |
-| Ciclos de retrabalho no revisor | <n> (máximo do SOP: 2 por issue) |
-| CI vermelho na HEAD final / incidentes | <n> / <link do postmortem ou "nenhum"> |
-| Esforço do Samuel | <horas ou "nenhum"> |
+| Prazo planejado × real | `<x dias × y dias>` (erro %) |
+| Ciclos de retrabalho no revisor | `<n>` (máximo do SOP: 2 por issue) |
+| CI vermelho na HEAD final / incidentes | `<n>` / `<link do postmortem ou "nenhum">` |
+| Esforço do Samuel | `<horas ou "nenhum">` |
 
 ## 2. O que funcionou
 
-- <fato com evidência: PR, teste, métrica>
+- `<fato com evidência: PR, teste, métrica>`
 
 ## 3. O que travou
 
-- <fato com evidência; causa sistêmica, não pessoa>
+- `<fato com evidência; causa sistêmica, não pessoa>`
 
 ## 4. Ajustes na base (máximo 3)
 
 | # | Ajuste | Onde na base | Tarefa ou PR | Dono |
 |---|---|---|---|---|
-| 1 | <o que muda e por quê> | `knowledge/...` | VTX-000 | <papel> |
-| 2 | <o que muda e por quê> | `.cursor/rules/...` | #000 | <papel> |
+| 1 | `<o que muda e por quê>` | `knowledge/...` | VTX-000 | `<papel>` |
+| 2 | `<o que muda e por quê>` | `.cursor/rules/...` | #000 | `<papel>` |
 
 ## 5. Fontes
 
-- <links dos PRs, diário e plano usados>
+- `<links dos PRs, diário e plano usados>`
 
 ---
 

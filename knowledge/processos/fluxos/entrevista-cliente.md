@@ -98,7 +98,7 @@ Quem são os clientes (perfil, região, renda, tipo de obra)? Quem são os profi
 O que é sucesso em 6 e em 12 meses? Que números indicariam isso (projetos/mês, faturamento, profissionais ativos, nota de satisfação)? O que seria um resultado decepcionante?
 
 **Bloco 4 — Visão e escopo do MVP**
-Complete: "Para ___, que ___, a plataforma é ___ que ___; diferente de ___". O que a plataforma é e não é? Faz e não faz? Qual a menor versão que já gera valor real? Qual tipo de projeto e qual região no início?
+Complete: "Para \_\_\_, que \_\_\_, a plataforma é \_\_\_ que \_\_\_; diferente de \_\_\_". O que a plataforma é e não é? Faz e não faz? Qual a menor versão que já gera valor real? Qual tipo de projeto e qual região no início?
 
 **Bloco 5 — Jornadas e funcionalidades**
 Descreva a jornada do cliente, do primeiro acesso à entrega. Descreva a do profissional, do cadastro à assinatura da ART/RRT. Como os projetos são distribuídos? O que acontece quando o profissional pede correções?
@@ -142,7 +142,6 @@ Hipóteses iniciais: (1) clientes de residências pequenas acham projeto caro e 
 - [ ] Pergunta final feita; lacunas registradas
 - [ ] Síntese, revisão técnica, briefing e backlog inicial prontos
 - [ ] Briefing validado pelo cliente e aprovado pelo Samuel (P3)
-
 
 ## Recursos por papel
 Este fluxo ainda não escolhe stack. Depois do tipo definido, consultar o [registro](../../ferramentas/recursos.yaml) e as seções “Recursos por papel” em [Produto](../../../agents/produto.md) e [Orquestrador](../../../agents/orquestrador.md). Não adotar ferramenta na entrevista ou na triagem.

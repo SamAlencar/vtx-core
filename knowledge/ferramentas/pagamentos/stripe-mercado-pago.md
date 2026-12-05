@@ -24,6 +24,7 @@
 | Pix | 1,19%, **só por convite** para empresa BR | 0,99% na hora |
 | Boleto | R$ 3,45 (confirma em até 1 dia útil) | R$ 3,49 (até 3 dias) |
 | Contestação | R$ 55,00 recebida + R$ 55,00 se contestar | conforme regras MP |
+
 Billing da Stripe: 0,7% do volume. Modo de teste/sandbox dos dois é grátis. Taxas mudam: conferir na revisão trimestral.
 
 ## 5. Nos fluxos
