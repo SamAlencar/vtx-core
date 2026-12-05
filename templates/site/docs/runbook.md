@@ -35,3 +35,13 @@ Republicar o deploy anterior no painel da hospedagem (ou o commit anterior no br
 | SEV1 (site fora ou vazamento) | Rollback; desligar o endpoint do formulário | na hora |
 | SEV2 (formulário quebrado) | Corrigir ou mostrar só o e-mail | no mesmo dia |
 | SEV3 | Backlog | relatório semanal |
+
+## Dependências e npm audit
+
+- O CI roda `npm audit --omit=dev`; antes de cada entrega, nenhum alerta de produção (ou alerta registrado aqui com motivo e prazo).
+- **Override do postcss (VTX-208/VTX-201):** o Next 15 fixa `postcss@8.4.31` (GHSA-qx2v-qp2m-jg93 e correlatos). O `package.json` tem `"overrides": {"next": {"postcss": "$postcss"}}`, que faz o Next usar o `postcss` de topo. Retirar quando `npm view next@<versão em uso> dependencies.postcss` for ≥ 8.5.23; ao retirar, apagar `node_modules/next/node_modules/postcss` do lock antes do `npm install`.
+
+## Pendências que ficam com o Samuel (A2)
+
+- **Destino do formulário de contato:** quem recebe o dado pessoal do lead (`NEXT_PUBLIC_CONTATO_ENDPOINT`) não está configurado no template. Escolha é A2: registrar em ADR e no aviso de privacidade antes de ligar.
+- **Deploy de preview:** nenhum projeto de hospedagem é criado pelo template nem pelo CI. Subir preview ou produção é A2 (ver a seção de preview acima).

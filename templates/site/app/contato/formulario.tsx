@@ -21,7 +21,9 @@ export function Formulario({ endpoint }: { endpoint?: string }) {
 
   async function aoEnviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    // Guarda o form antes do await: depois dele o React zera e.currentTarget.
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const r = validarContato({
       nome: fd.get("nome") ?? "",
       email: fd.get("email") ?? "",
@@ -38,7 +40,7 @@ export function Formulario({ endpoint }: { endpoint?: string }) {
     setEstado("enviando");
     const resultado = await enviarContato(r.dados, { endpoint });
     setEstado(resultado);
-    if (resultado === "enviado" || resultado === "descartado") e.currentTarget?.reset();
+    if (resultado === "enviado" || resultado === "descartado") form.reset();
   }
 
   const erro = (nome: string) =>

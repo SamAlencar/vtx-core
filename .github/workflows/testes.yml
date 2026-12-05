@@ -128,6 +128,9 @@ jobs:
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
 
+      - name: npm audit (dependências de produção)
+        run: npm audit --omit=dev
+
       - name: Lint, tipos, testes e build do template
         run: npm run lint && npm run typecheck && npm test && npm run build
 

@@ -39,6 +39,10 @@ jobs:
       - name: Instalar
         run: npm ci
 
+      # Dependências de produção sem alerta (o override do postcss no Next é do VTX-201/208).
+      - name: npm audit
+        run: npm audit --omit=dev
+
       - name: Lint
         run: npm run lint
 
