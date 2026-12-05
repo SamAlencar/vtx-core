@@ -75,7 +75,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
@@ -94,7 +94,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Gerar projeto web pelo bootstrap
         run: bash scripts/bootstrap_projeto.sh --tipo web demo "$RUNNER_TEMP/demo"
