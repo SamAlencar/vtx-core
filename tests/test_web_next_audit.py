@@ -1,4 +1,4 @@
-"""VTX-208: o template web-next não leva postcss vulnerável (GHSA-qx2v-qp2m-jg93).
+"""VTX-208/VTX-201: os templates web-next e site não levam postcss vulnerável (GHSA-qx2v-qp2m-jg93).
 
 O Next 15 fixa postcss@8.4.31; o override do npm faz o Next usar o postcss de topo.
 Retirar o override quando o Next trouxer postcss >= 8.5.23 (ver docs/runbook.md).
@@ -11,6 +11,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 WEB = RAIZ / "templates" / "web-next"
+SITE = RAIZ / "templates" / "site"
 MINIMO = (8, 5, 23)
 
 
@@ -19,9 +20,11 @@ def _versao(texto: str) -> tuple[int, ...]:
 
 
 class TestWebNextAudit(unittest.TestCase):
+    PASTA = WEB
+
     def setUp(self) -> None:
-        self.pkg = json.loads((WEB / "package.json").read_text(encoding="utf-8"))
-        self.lock = json.loads((WEB / "package-lock.json").read_text(encoding="utf-8"))
+        self.pkg = json.loads((self.PASTA / "package.json").read_text(encoding="utf-8"))
+        self.lock = json.loads((self.PASTA / "package-lock.json").read_text(encoding="utf-8"))
 
     def test_override_do_postcss_no_next(self) -> None:
         self.assertEqual(self.pkg.get("overrides", {}).get("next", {}).get("postcss"), "$postcss")
@@ -35,6 +38,12 @@ class TestWebNextAudit(unittest.TestCase):
         self.assertIn("node_modules/postcss", achados)
         velhos = {c: v for c, v in achados.items() if _versao(v) < MINIMO}
         self.assertEqual(velhos, {}, f"postcss abaixo de {MINIMO} no lock")
+
+
+class TestSiteAudit(TestWebNextAudit):
+    """VTX-201: o template de site usa o mesmo override do postcss."""
+
+    PASTA = SITE
 
 
 if __name__ == "__main__":

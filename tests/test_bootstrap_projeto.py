@@ -289,6 +289,115 @@ class TestBootstrapProjeto(unittest.TestCase):
 
 
 
+    def test_tipo_site_rejeita_nome_que_o_npm_recusa(self):
+        for nome in (".oculto", "_interno"):
+            with tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "x"
+                r = _rodar(["bash", str(SCRIPT), "--tipo", "site", nome, str(dest)], cwd=str(RAIZ))
+                self.assertEqual(r.returncode, 2, nome)
+
+    def test_gera_site_com_lighthouse_privacidade_e_contato(self):
+        """VTX-201: --tipo site gera o template de site/landing."""
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "Demo-Site"
+            r = _rodar(["bash", str(SCRIPT), "--tipo", "site", "Demo-Site", str(dest)], cwd=str(RAIZ))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("(site)", r.stdout)
+            for rel in (
+                "package.json",
+                "package-lock.json",
+                ".nvmrc",
+                "next.config.ts",
+                "lighthouserc.json",
+                "app/page.tsx",
+                "app/contato/page.tsx",
+                "app/contato/formulario.tsx",
+                "app/privacidade/page.tsx",
+                "app/robots.ts",
+                "app/sitemap.ts",
+                "lib/contato.ts",
+                "tests/unit/contato.test.ts",
+                ".github/workflows/ci.yml",
+                ".env.example",
+                ".cursor/rules/eficiencia-de-tokens.mdc",
+                ".cursor/rules/papeis/execucao.mdc",
+                *ARTEFATOS_AGENTES.values(),
+            ):
+                self.assertTrue((dest / rel).is_file(), rel)
+            for sujeira in ("node_modules", ".next", "out", ".lighthouseci"):
+                self.assertFalse((dest / sujeira).exists(), sujeira)
+            self.assertEqual((dest / ".nvmrc").read_text(encoding="utf-8").strip(), "24")
+            pkg = json.loads((dest / "package.json").read_text(encoding="utf-8"))
+            self.assertEqual(pkg["name"], "demo-site")
+            self.assertIn("@lhci/cli", pkg["devDependencies"])
+            for script in ("lint", "typecheck", "test", "build", "lighthouse"):
+                self.assertIn(script, pkg["scripts"])
+            lock = json.loads((dest / "package-lock.json").read_text(encoding="utf-8"))
+            self.assertEqual(lock["name"], "demo-site")
+            self.assertEqual(lock["packages"][""]["name"], "demo-site")
+            self.assertIn('output: "export"', (dest / "next.config.ts").read_text(encoding="utf-8"))
+            lhrc = json.loads((dest / "lighthouserc.json").read_text(encoding="utf-8"))["ci"]
+            self.assertEqual(lhrc["upload"]["target"], "filesystem")
+            for cat in ("performance", "accessibility", "best-practices", "seo"):
+                regra = lhrc["assert"]["assertions"][f"categories:{cat}"]
+                self.assertEqual(regra[0], "error", cat)
+                self.assertGreaterEqual(regra[1]["minScore"], 0.9, cat)
+            privacidade = (dest / "app/privacidade/page.tsx").read_text(encoding="utf-8")
+            self.assertIn("LGPD", privacidade)
+            formulario = (dest / "app/contato/formulario.tsx").read_text(encoding="utf-8")
+            self.assertIn('name="aceite"', formulario)
+            self.assertIn("/privacidade/", formulario)
+            ci = (dest / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+            for trecho in (
+                "permissions:",
+                "contents: read",
+                "8.30.1",
+                "sha256sum",
+                'node-version: "24"',
+                "npm ci",
+                "npm run lint",
+                "npm run typecheck",
+                "npm test",
+                "npm run build",
+                "npm run lighthouse",
+            ):
+                self.assertIn(trecho, ci)
+            self.assertNotIn("temporary-public-storage", ci + json.dumps(lhrc))
+            for path in dest.rglob("*"):
+                if path.is_file() and ".git" not in path.parts:
+                    try:
+                        texto = path.read_text(encoding="utf-8")
+                    except UnicodeDecodeError:
+                        continue
+                    self.assertNotIn("__NOME_DO_PROJETO__", texto, str(path))
+            self.assertIn("Demo-Site", (dest / "README.md").read_text(encoding="utf-8"))
+            agents = (dest / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn("A2", agents)
+            self.assertNotIn("github.com/SamAlencar/vtx-core", agents)
+
+    def test_regras_por_papel_do_site_citam_caminhos_existentes(self):
+        try:
+            from test_agents_md import caminhos_de
+        except ModuleNotFoundError:
+            from tests.test_agents_md import caminhos_de
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "demo"
+            r = _rodar(["bash", str(SCRIPT), "--tipo", "site", "demo", str(dest)], cwd=str(RAIZ))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            raiz = dest.resolve()
+            falhas = []
+            for path in [dest / "AGENTS.md", *sorted((dest / ".cursor/rules").rglob("*.mdc"))]:
+                for url, alvo in caminhos_de(path, raiz=raiz):
+                    try:
+                        alvo.relative_to(raiz)
+                    except ValueError:
+                        falhas.append(f"{path.relative_to(dest)}: {url} sai do projeto")
+                        continue
+                    if not alvo.exists():
+                        falhas.append(f"{path.relative_to(dest)}: caminho ausente {url}")
+            self.assertEqual(falhas, [])
+
 
 if __name__ == "__main__":
     unittest.main()

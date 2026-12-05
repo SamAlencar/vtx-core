@@ -56,7 +56,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 46 | [Processo periódico de revisão de ferramentas](ferramentas/revisao-periodica.md) | Ferramentas | v1 | 2026-11-24 |
 | 47 | [Mapa de codebase por projeto](engenharia/mapa-de-codebase.md) | Engenharia | v1 | 2026-11-24 |
 | 48 | [Memory bank do projeto (arquivos)](templates/memoria-projeto/README.md) | Templates | v1 | 2026-11-24 |
-| 54 | [Template de repositório de cliente](templates/projeto.md) | Templates | v1 | 2026-11-24 |
+| 54 | [Template de repositório de cliente](templates/projeto.md) | Templates | v1 | 2026-12-04 |
 | 55 | [Isolamento por cliente](seguranca/isolamento-clientes.md) | Segurança | v1 | 2026-11-24 |
 | 56 | [Piloto local do Trail-code](ferramentas/piloto-trail-code.md) | Ferramentas | v1 | 2026-11-24 |
 | 57 | [Hospedagem por cliente](operacao/hospedagem-por-cliente.md) | Operação | v1 | 2026-11-24 |

@@ -1,0 +1,39 @@
+# __NOME_DO_PROJETO__
+
+Site/landing de cliente da VTX, gerado por `scripts/bootstrap_projeto.sh --tipo site`. Next.js 15 em modo estático (`output: "export"`): o build gera `out/`, que qualquer hospedagem estática serve.
+
+## Começar
+
+1. Leia o [AGENTS.md](AGENTS.md).
+2. Node 24 (`.nvmrc`), `npm ci` e `npm run dev`.
+3. Preencha o [PRD](docs/produto/PRD.md), os textos de `app/page.tsx` e `lib/site.ts` e as lacunas `[entre colchetes]` do [aviso de privacidade](app/privacidade/page.tsx).
+4. Copie [`.env.example`](.env.example) para `.env` (não commite o `.env`).
+5. O CI em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda gitleaks, `lint`, `typecheck`, `test`, `build` e Lighthouse, com `permissions: contents: read`.
+
+## Scripts
+
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build       # gera out/
+npm run lighthouse  # @lhci/cli sobre out/; falha abaixo de 90 em qualquer categoria
+```
+
+O Lighthouse usa o Chrome instalado (no CI, o do runner; local, defina `CHROME_PATH` se ele não achar). Os relatórios ficam em `.lighthouseci/` (ignorado pelo git); nada é enviado para fora.
+
+## Páginas
+
+- `/` — landing com chamada para o contato
+- `/contato/` — formulário (nome, e-mail, mensagem, aceite do aviso de privacidade e honeypot anti-spam)
+- `/privacidade/` — aviso de privacidade (LGPD), modelo com lacunas
+- `/robots.txt` e `/sitemap.xml` — a partir de `NEXT_PUBLIC_SITE_URL`
+
+## Formulário de contato
+
+Validação com Zod em [`lib/contato.ts`](lib/contato.ts) e envio por `POST` JSON para `NEXT_PUBLIC_CONTATO_ENDPOINT`. Sem o endpoint, o formulário avisa que o envio não está configurado e não manda nada. Escolher quem recebe o dado pessoal do lead (função da hospedagem, Supabase Edge Function, serviço de formulário) é **A2**; registre a escolha em ADR e no aviso de privacidade. O endpoint vai para o navegador: nunca coloque token nele.
+
+## Preview e hospedagem
+
+Ver [docs/runbook.md](docs/runbook.md). Publicar (preview ou produção) é A2.
