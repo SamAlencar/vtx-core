@@ -4,6 +4,7 @@ import { z } from "zod";
 import { usuarioDaRequisicao, type Usuario } from "@/lib/auth";
 import { problema } from "@/lib/http/problema";
 import { entradaAssistente } from "@/src/agentes/contrato";
+import { lerTimeoutMs } from "@/src/agentes/harness";
 import {
   processarProximo,
   type ExecutorJob,
@@ -18,6 +19,12 @@ export type DepsRotasJobs = {
   executores?: Record<string, ExecutorJob>;
   /** Token do worker; o padrão é JOBS_WORKER_TOKEN (só no servidor). */
   tokenWorker?: string;
+  /** Orçamento de tempo de uma chamada do worker (padrão ORCAMENTO_WORKER_MS). */
+  orcamentoMs?: number;
+  /** Prazo de um job; o padrão é AGENT_TIMEOUT_MS (harness). */
+  timeoutJobMs?: number;
+  /** Relógio em ms (testes). */
+  agoraMs?: () => number;
 };
 
 const entradaJob = entradaAssistente.extend({ agente: z.enum(["exemplo"]) });
@@ -122,8 +129,18 @@ function tokenConfere(recebido: string, esperado: string): boolean {
 const MAX_POR_CHAMADA = 5;
 
 /**
+ * Orçamento de uma chamada do worker. A Edge Function corta em 55 s e a rota
+ * exporta `maxDuration = 60`: só reivindica job novo se ainda couber um job
+ * inteiro (AGENT_TIMEOUT_MS) dentro de 45 s. Com o timeout padrão de 30 s isso
+ * dá 1 job por chamada (2 só se o primeiro terminar em até 15 s), e a função
+ * nunca é encerrada com job em `processando`.
+ */
+export const ORCAMENTO_WORKER_MS = 45_000;
+
+/**
  * POST /api/agentes/jobs/processar: chamado pela Edge Function
- * `disparar-worker-agente` (Supabase Cron). Processa até 5 jobs por chamada.
+ * `disparar-worker-agente` (Supabase Cron). Processa até 5 jobs por chamada,
+ * dentro do orçamento de tempo (ORCAMENTO_WORKER_MS).
  */
 export function criarPostProcessar(deps: DepsRotasJobs = {}) {
   const repositorio = deps.repositorio ?? repositorioJobsPadrao;
@@ -150,8 +167,26 @@ export function criarPostProcessar(deps: DepsRotasJobs = {}) {
         { status: 401 },
       );
     }
+    const orcamento = deps.orcamentoMs ?? ORCAMENTO_WORKER_MS;
+    const timeoutJob = deps.timeoutJobMs ?? lerTimeoutMs();
+    const agoraMs = deps.agoraMs ?? Date.now;
+    if (timeoutJob > orcamento) {
+      return NextResponse.json(
+        problema(
+          503,
+          "Worker mal configurado",
+          `AGENT_TIMEOUT_MS (${timeoutJob} ms) maior que o orçamento do worker (${orcamento} ms).`,
+        ),
+        { status: 503 },
+      );
+    }
+    const inicio = agoraMs();
     const processados: Array<{ job_id: string; status: string }> = [];
     for (let i = 0; i < MAX_POR_CHAMADA; i += 1) {
+      // Não reivindica job que talvez não termine antes do corte da função.
+      if (agoraMs() - inicio + timeoutJob > orcamento) {
+        break;
+      }
       const job = await processarProximo({
         repositorio,
         executores: deps.executores,

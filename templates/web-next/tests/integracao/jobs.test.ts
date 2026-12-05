@@ -144,6 +144,90 @@ describe("jobs de agente (VTX-220)", () => {
     expect((await desligado(worker("tk-worker"))).status).toBe(503);
   });
 
+  it("orçamento de tempo: não reivindica job novo que não caberia antes do corte", async () => {
+    const repositorio = repositorioJobsEmMemoria();
+    for (const id of ["o1", "o2", "o3"]) {
+      await repositorio.criar({
+        id,
+        usuario_id: ANA.id,
+        agente: "exemplo",
+        entrada: { objetivo: "some 1 e 2" },
+      });
+    }
+    let relogio = 0;
+    const lento: Record<string, ExecutorJob> = {
+      exemplo: async (e) => {
+        relogio += 20_000; // cada job leva 20 s
+        return comModeloFalso.exemplo(e);
+      },
+    };
+    const processar = criarPostProcessar({
+      repositorio,
+      executores: lento,
+      tokenWorker: "tk",
+      orcamentoMs: 45_000,
+      timeoutJobMs: 30_000,
+      agoraMs: () => relogio,
+    });
+    const r = (await (await processar(worker("tk"))).json()) as {
+      processados: unknown[];
+    };
+    // 0 + 30 s cabe; depois de 20 s, 20 + 30 > 45: para e deixa o resto pendente.
+    expect(r.processados).toHaveLength(1);
+    expect((await repositorio.buscar("o2", ANA.id))?.status).toBe("pendente");
+    expect((await repositorio.buscar("o3", ANA.id))?.status).toBe("pendente");
+  });
+
+  it("orçamento de tempo: jobs rápidos seguem até o teto de 5 por chamada", async () => {
+    const repositorio = repositorioJobsEmMemoria();
+    for (let i = 0; i < 7; i += 1) {
+      await repositorio.criar({
+        id: `r${i}`,
+        usuario_id: ANA.id,
+        agente: "exemplo",
+        entrada: { objetivo: "some 1 e 2" },
+      });
+    }
+    const processar = criarPostProcessar({
+      repositorio,
+      executores: comModeloFalso,
+      tokenWorker: "tk",
+      orcamentoMs: 45_000,
+      timeoutJobMs: 30_000,
+      agoraMs: () => 0,
+    });
+    const r = (await (await processar(worker("tk"))).json()) as {
+      processados: unknown[];
+    };
+    expect(r.processados).toHaveLength(5);
+  });
+
+  it("AGENT_TIMEOUT_MS maior que o orçamento: 503 e nenhum job fica em processando", async () => {
+    const repositorio = repositorioJobsEmMemoria();
+    await repositorio.criar({
+      id: "x1",
+      usuario_id: ANA.id,
+      agente: "exemplo",
+      entrada: { objetivo: "some 1 e 2" },
+    });
+    const processar = criarPostProcessar({
+      repositorio,
+      executores: comModeloFalso,
+      tokenWorker: "tk",
+      orcamentoMs: 45_000,
+      timeoutJobMs: 60_000,
+    });
+    expect((await processar(worker("tk"))).status).toBe(503);
+    expect((await repositorio.buscar("x1", ANA.id))?.status).toBe("pendente");
+  });
+
+  it("a rota do worker exporta maxDuration acima do orçamento e do corte da Edge Function", async () => {
+    const rota = await import("@/app/api/agentes/jobs/processar/route");
+    const { ORCAMENTO_WORKER_MS } = await import("@/src/agentes/rotas/jobs");
+    expect(rota.maxDuration * 1000).toBeGreaterThan(55_000);
+    expect(ORCAMENTO_WORKER_MS).toBeLessThan(55_000);
+  });
+
   it("resultado fora do schema vira falhou, sem gravar o resultado", async () => {
     const repositorio = repositorioJobsEmMemoria();
     await repositorio.criar({
