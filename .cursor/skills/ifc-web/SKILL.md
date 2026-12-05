@@ -5,7 +5,7 @@ description: Use ao abrir, navegar, selecionar ou extrair propriedades de modelo
 
 # IFC no navegador (That Open Components + web-ifc)
 
-Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; testes `extrair.test.mjs`) e `visualizador.ts` (compila com `npm run typecheck` e `npm run build`). Backend e diff por GlobalId: skill `ifc-python`. Domínio: `projects/plataforma-projetos/conhecimento/bim-ifc.md`.
+Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; testes `extrair.test.mjs` com `fixtures/minimo-ifc2x3.ifc` e `fixtures/parede-ifc4.ifc`) e `visualizador.ts` (compila com `npm run typecheck` e `npm run build`). Backend e diff por GlobalId: skill `ifc-python`. Domínio: `projects/plataforma-projetos/conhecimento/bim-ifc.md`.
 
 ## Pacotes (pin exato, todos grátis)
 | Pacote | Versão | Licença | Papel |
