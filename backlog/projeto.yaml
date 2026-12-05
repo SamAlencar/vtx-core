@@ -1954,7 +1954,7 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 9
-  status: concluído
+  status: em andamento
   entregavel: templates/site/
   notas: 'Auditoria §7 item 19 (id sugerido VTX-203, mapeado para VTX-201). Objetivo: entregar o pacote mais barato e rápido em menos de 2 semanas. Arquivos afetados: templates/site/ (Astro ou Next estático), scripts/bootstrap_projeto.sh --tipo site. Critério de aceite: gera um site com Lighthouse de pelo menos 90, formulário de contato, aviso de privacidade e deploy de preview, com CI verde. Se a primeira entrega for um site ou landing, esta tarefa sobe na fila técnica. Captação comercial do lead é dependência externa.'
 
