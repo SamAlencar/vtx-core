@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Cria um repositório de cliente a partir do template.
-# Uso: scripts/bootstrap_projeto.sh [--tipo python|web|site] <nome> <destino>
+# Uso: scripts/bootstrap_projeto.sh [--tipo python|web|site|api] <nome> <destino>
 set -euo pipefail
 
 uso() {
-  echo "Uso: $0 [--tipo python|web|site] <nome> <destino>" >&2
+  echo "Uso: $0 [--tipo python|web|site|api] <nome> <destino>" >&2
   echo "Exemplo: $0 demo /tmp/demo" >&2
   echo "         $0 --tipo web demo /tmp/demo" >&2
   echo "         $0 --tipo site demo /tmp/demo" >&2
+  echo "         $0 --tipo api demo /tmp/demo" >&2
   echo "O padrão é --tipo python (templates/projeto/)." >&2
   exit 2
 }
@@ -49,8 +50,9 @@ case "$TIPO" in
   python) SRC_REL="templates/projeto" ;;
   web) SRC_REL="templates/web-next" ;;
   site) SRC_REL="templates/site" ;;
+  api) SRC_REL="templates/api" ;;
   *)
-    echo "Tipo inválido: $TIPO (use python, web ou site)" >&2
+    echo "Tipo inválido: $TIPO (use python, web, site ou api)" >&2
     exit 2
     ;;
 esac
@@ -60,9 +62,9 @@ if [[ ! "$NOME" =~ ^[A-Za-z0-9._-]+$ ]]; then
   exit 2
 fi
 
-# Nos tipos web e site o nome vira nome de pacote npm, que não pode começar com . ou _.
+# Nos tipos web, site e api o nome vira nome de pacote npm, que não pode começar com . ou _.
 PKG_NOME="$(printf '%s' "$NOME" | tr '[:upper:]' '[:lower:]')"
-if [[ ( "$TIPO" == "web" || "$TIPO" == "site" ) && ! "$PKG_NOME" =~ ^[a-z0-9] ]]; then
+if [[ ( "$TIPO" == "web" || "$TIPO" == "site" || "$TIPO" == "api" ) && ! "$PKG_NOME" =~ ^[a-z0-9] ]]; then
   echo "Nome inválido para --tipo $TIPO: $NOME (precisa começar com letra ou número)" >&2
   exit 2
 fi
@@ -90,11 +92,11 @@ fi
 DEST="$(cd "$DEST" && pwd)"
 
 # Copia incluindo arquivos ocultos, sem sobrepor o destino por engano.
-# Não leva node_modules/, .next/, out/ nem relatórios se alguém gerou o template localmente.
+# Não leva node_modules/, .next/, out/, dist/ nem relatórios se alguém gerou o template localmente.
 shopt -s dotglob
 cp -a "$SRC"/. "$DEST"/
 shopt -u dotglob
-rm -rf "$DEST/node_modules" "$DEST/.next" "$DEST/out" "$DEST/coverage" "$DEST/.lighthouseci"
+rm -rf "$DEST/node_modules" "$DEST/.next" "$DEST/out" "$DEST/dist" "$DEST/coverage" "$DEST/.lighthouseci"
 
 # Regras de tokens/contexto vêm da fonte do vtx-core.
 # As regras por papel ficam as do template (caminhos válidos no cliente).

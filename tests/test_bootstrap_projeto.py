@@ -287,7 +287,108 @@ class TestBootstrapProjeto(unittest.TestCase):
                     nome,
                 )
 
+    def test_tipo_api_rejeita_nome_que_o_npm_recusa(self):
+        for nome in (".oculto", "_interno"):
+            with tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "x"
+                r = _rodar(["bash", str(SCRIPT), "--tipo", "api", nome, str(dest)], cwd=str(RAIZ))
+                self.assertEqual(r.returncode, 2, nome)
 
+    def test_gera_api_com_openapi_contrato_e_ci(self):
+        """VTX-202: --tipo api gera o template de API (OpenAPI do Zod, contrato, CI)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "Demo-Api"
+            r = _rodar(["bash", str(SCRIPT), "--tipo", "api", "Demo-Api", str(dest)], cwd=str(RAIZ))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("(api)", r.stdout)
+            for rel in (
+                "package.json",
+                "package-lock.json",
+                ".nvmrc",
+                "openapi.json",
+                "src/contrato/schemas.ts",
+                "src/contrato/rotas.ts",
+                "src/contrato/openapi.ts",
+                "src/http/app.ts",
+                "src/servidor.ts",
+                "scripts/gerar-openapi.ts",
+                "tests/contrato.test.ts",
+                "tests/itens.test.ts",
+                ".env.example",
+                ".cursor/rules/eficiencia-de-tokens.mdc",
+                ".cursor/rules/papeis/execucao.mdc",
+                *ARTEFATOS_AGENTES.values(),
+            ):
+                self.assertTrue((dest / rel).is_file(), rel)
+            for sujeira in ("node_modules", "dist", "coverage"):
+                self.assertFalse((dest / sujeira).exists(), sujeira)
+            self.assertEqual((dest / ".nvmrc").read_text(encoding="utf-8").strip(), "24")
+            pkg = json.loads((dest / "package.json").read_text(encoding="utf-8"))
+            self.assertEqual(pkg["name"], "demo-api")
+            self.assertEqual(pkg["engines"]["node"], "24.x")
+            self.assertIn("zod", pkg["dependencies"])
+            self.assertIn("zod-openapi", pkg["dependencies"])
+            for script in ("lint", "typecheck", "test", "build", "openapi:gerar", "openapi:check"):
+                self.assertIn(script, pkg["scripts"])
+            lock = json.loads((dest / "package-lock.json").read_text(encoding="utf-8"))
+            self.assertEqual(lock["name"], "demo-api")
+            self.assertEqual(lock["packages"][""]["name"], "demo-api")
+            doc = json.loads((dest / "openapi.json").read_text(encoding="utf-8"))
+            self.assertEqual(doc["openapi"], "3.1.0")
+            self.assertEqual(doc["info"]["title"], "Demo-Api")
+            self.assertEqual(
+                (dest / "src/contrato/openapi.ts").read_text(encoding="utf-8").count('"Demo-Api"'), 1
+            )
+            ci = (dest / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+            for trecho in (
+                "permissions:",
+                "contents: read",
+                "8.30.1",
+                "sha256sum",
+                'node-version: "24"',
+                "npm ci",
+                "npm run lint",
+                "npm run typecheck",
+                "npm test",
+                "npm run openapi:check",
+                "npm run build",
+                "npm audit --omit=dev",
+            ):
+                self.assertIn(trecho, ci)
+            for path in dest.rglob("*"):
+                if path.is_file() and ".git" not in path.parts:
+                    try:
+                        texto = path.read_text(encoding="utf-8")
+                    except UnicodeDecodeError:
+                        continue
+                    self.assertNotIn("__NOME_DO_PROJETO__", texto, str(path))
+            agents = (dest / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn("A2", agents)
+            self.assertIn("openapi.json", agents)
+            self.assertNotIn("github.com/SamAlencar/vtx-core", agents)
+
+    def test_regras_por_papel_da_api_citam_caminhos_existentes(self):
+        try:
+            from test_agents_md import caminhos_de
+        except ModuleNotFoundError:
+            from tests.test_agents_md import caminhos_de
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "demo"
+            r = _rodar(["bash", str(SCRIPT), "--tipo", "api", "demo", str(dest)], cwd=str(RAIZ))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            raiz = dest.resolve()
+            falhas = []
+            for path in [dest / "AGENTS.md", *sorted((dest / ".cursor/rules").rglob("*.mdc"))]:
+                for url, alvo in caminhos_de(path, raiz=raiz):
+                    try:
+                        alvo.relative_to(raiz)
+                    except ValueError:
+                        falhas.append(f"{path.relative_to(dest)}: {url} sai do projeto")
+                        continue
+                    if not alvo.exists():
+                        falhas.append(f"{path.relative_to(dest)}: caminho ausente {url}")
+            self.assertEqual(falhas, [])
 
     def test_tipo_site_rejeita_nome_que_o_npm_recusa(self):
         for nome in (".oculto", "_interno"):
