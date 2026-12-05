@@ -21,8 +21,10 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RE_ID = re.compile(r"^VTX-\d{3}$")
 CHAVES_MESTRE = {"id", "titulo", "fase", "area", "prioridade", "status"}
 CHAVES_DIA = {"id", "titulo", "area", "status"}
-# Evidência A2: link, PR (#n) ou caminho no repositório; nunca texto solto.
-RE_EVIDENCIA = re.compile(r"^(https?://\S+|#\d+|[\w.-]+(/[\w.#-]+)+)$")
+# Evidência A2: link, PR (#n com n ≥ 1) ou caminho que exista em raiz; nunca "sim/ok".
+RE_EVIDENCIA_LINK = re.compile(r"^https?://\S+$")
+RE_EVIDENCIA_PR = re.compile(r"^#[1-9]\d*$")
+RE_EVIDENCIA_CAMINHO = re.compile(r"^[\w.-]+(/[\w.#-]+)+$")
 EXTENSOES_CAMINHO = {".md", ".mdc", ".py", ".yml", ".yaml", ".sh", ".json", ".html", ".css"}
 
 
@@ -67,7 +69,22 @@ def _data(valor) -> datetime.date | None:
         return None
 
 
-def _erros_aprovacao(tid: str, status: str, bloco) -> list[str]:
+def _evidencia_valida(evidencia: str, raiz: str) -> bool:
+    """Aceita só link http(s), PR #n (n ≥ 1) ou caminho relativo que exista em raiz."""
+    if RE_EVIDENCIA_LINK.fullmatch(evidencia) or RE_EVIDENCIA_PR.fullmatch(evidencia):
+        return True
+    if not RE_EVIDENCIA_CAMINHO.fullmatch(evidencia):
+        return False
+    if any(parte in {".", ".."} for parte in evidencia.split("/")):
+        return False
+    candidato = os.path.realpath(os.path.join(raiz, evidencia))
+    raiz_abs = os.path.realpath(raiz)
+    if candidato != raiz_abs and not candidato.startswith(raiz_abs + os.sep):
+        return False
+    return os.path.exists(candidato)
+
+
+def _erros_aprovacao(tid: str, status: str, bloco, raiz: str) -> list[str]:
     """VTX-174: confere o bloco `aprovacao` consolidado e recusa concluída A2 sem evidência."""
     if not isinstance(bloco, dict):
         return [f"{tid}: aprovacao precisa ser um mapa ({', '.join(CHAVES_APROVACAO)})"]
@@ -85,7 +102,7 @@ def _erros_aprovacao(tid: str, status: str, bloco) -> list[str]:
     if pedido and resposta and resposta < pedido:
         erros.append(f"{tid}: aprovacao.respondido_em antes de pedido_em")
     evidencia = str(bloco.get("evidencia") or "").strip()
-    if evidencia and not RE_EVIDENCIA.match(evidencia):
+    if evidencia and not _evidencia_valida(evidencia, raiz):
         erros.append(f"{tid}: aprovacao.evidencia precisa ser link, PR (#n) ou caminho no repositório")
     if status == "concluído" and ("respondido_em" not in datas or not evidencia):
         erros.append(f"{tid}: concluída A2 sem evidência (aprovacao.respondido_em e aprovacao.evidencia)")
@@ -146,7 +163,7 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
     projeto, _ = carregar(dir_backlog)
     for t in projeto.get("tarefas", []):
         if "aprovacao" in t:
-            erros += _erros_aprovacao(str(t.get("id")), t.get("status"), t["aprovacao"])
+            erros += _erros_aprovacao(str(t.get("id")), t.get("status"), t["aprovacao"], raiz)
     for t in projeto.get("tarefas", []):
         if t.get("status") != "concluído":
             continue

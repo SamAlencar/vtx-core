@@ -81,8 +81,18 @@ class TestValidacaoA2(unittest.TestCase):
         self.assertTrue(any("evidencia" in e for e in _erros(_tarefa(aprovacao=bloco))))
 
     def test_evidencia_pr_ou_caminho_passa(self):
-        for ev in ("#60", "docs/adr/0004-fila.md", "backlog/2026-12-05.yaml"):
+        # Caminhos precisam existir na raiz temporária montada por _erros.
+        for ev in ("#60", "knowledge/doc.md", "backlog/projeto.yaml"):
             self.assertEqual(_erros(_tarefa(aprovacao=dict(OK, evidencia=ev))), [], ev)
+
+    def test_evidencia_sim_ok_ou_pr_zero_falha(self):
+        for ev in ("sim/ok", "aprovado/pelo-samuel", "#0", "ok", "sim"):
+            erros = _erros(_tarefa(aprovacao=dict(OK, evidencia=ev)))
+            self.assertTrue(any("evidencia" in e for e in erros), (ev, erros))
+
+    def test_evidencia_caminho_inexistente_falha(self):
+        erros = _erros(_tarefa(aprovacao=dict(OK, evidencia="knowledge/nao-existe.md")))
+        self.assertTrue(any("evidencia" in e for e in erros), erros)
 
     def test_resposta_antes_do_pedido_falha(self):
         bloco = dict(OK, respondido_em="2026-11-30")

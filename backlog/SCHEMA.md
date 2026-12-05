@@ -44,10 +44,10 @@ tarefas:
   aprovacao:
     pedido_em: "2026-12-01"      # obrigatório: data do pedido (formato §4 da governança)
     respondido_em: "2026-12-02"  # data da resposta do Samuel ou do veredito delegado
-    evidencia: "https://github.com/SamAlencar/vtx-core/pull/60#issuecomment-..."  # link, PR (#n) ou caminho no repositório
+    evidencia: "https://github.com/SamAlencar/vtx-core/pull/60#issuecomment-..."  # link http(s), PR (#n, n ≥ 1) ou caminho que exista no repositório
   ```
 
-  O bloco é mesclado campo a campo na ordem mestre → diários (o mais recente prevalece), como o status. O `validar_backlog.py` recusa `concluído` sem `respondido_em` e `evidencia`, chave desconhecida, data fora de AAAA-MM-DD, resposta antes do pedido e evidência que não seja link, PR ou caminho. Sem dado pessoal: a evidência aponta o registro, não copia o texto. **Limite:** tarefa A2 sem o bloco não é detectada pelo validador; a revisão quinzenal da governança (§6) cobre esse caso.
+  O bloco é mesclado campo a campo na ordem mestre → diários (o mais recente prevalece), como o status. O `validar_backlog.py` recusa `concluído` sem `respondido_em` e `evidencia`, chave desconhecida, data fora de AAAA-MM-DD, resposta antes do pedido e evidência que não seja link http(s), PR (`#n` com n ≥ 1) ou caminho existente no repositório (recusa texto tipo `sim/ok`, `#0` e caminhos inexistentes). Sem dado pessoal: a evidência aponta o registro, não copia o texto. **Limite:** tarefa A2 sem o bloco não é detectada pelo validador; a revisão quinzenal da governança (§6) cobre esse caso.
 - A ordem de execução é a `prioridade`, não o id (ex.: F9 vem antes de F8). A ordem das fases no painel segue a lista `fases`.
 - Após editar o mestre, rodar `python scripts/gerar_roadmap.py` para atualizar `knowledge/ROADMAP.md`.
 - `titulo`, `area` e `fase` aparecem no [painel público](https://samalencar.github.io/painel-central/): **nunca** colocar dados sensíveis neles.
