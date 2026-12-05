@@ -68,6 +68,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 51 | [Padrão de pagamentos](engenharia/pagamentos.md) | Engenharia | v1 | 2026-10-23 |
 | 52 | [Avaliação: Graphify](ferramentas/avaliacoes/graphify.md) | Ferramentas | v1 | 2026-10-18 |
 | 53 | [Radar de ferramentas](ferramentas/radar.md) | Ferramentas | v1 | 2026-10-24 |
+| 64 | [Modelo de retrospectiva de entrega](templates/retrospectiva.md) | Templates | v1 | 2026-12-05 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.
