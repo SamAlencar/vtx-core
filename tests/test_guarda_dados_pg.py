@@ -134,7 +134,11 @@ class TestGuardaDadosPg(unittest.TestCase):
 
     def test_scripts_fazem_source_da_lib(self) -> None:
         pasta = RAIZ / "templates" / "web-next" / "scripts"
-        for nome in ("teste-rls-acoes.sh", "teste-rpc-acoes-composto-nulo.sh"):
+        for nome in (
+            "teste-rls-acoes.sh",
+            "teste-rpc-acoes-composto-nulo.sh",
+            "teste-rls-memoria.sh",
+        ):
             texto = (pasta / nome).read_text(encoding="utf-8")
             self.assertIn('source "$LIB_GUARDA"', texto)
             self.assertIn("lib/guarda_dados_pg.sh", texto)
