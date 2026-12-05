@@ -47,6 +47,7 @@ Contornar login, captcha ou proteção; decompilar ou copiar texto, marca ou des
 ## 6. Registro e auditoria
 - **Decisão A1:** ADR (`docs/adr/` do projeto) ou campo `notas` do diário, com data, opção escolhida e motivo.
 - **Aprovação A2:** em regra, link ou data da resposta do Samuel no diário/ADR. Sem evidência, a tarefa não sai de `aguardando`. **Exceção — merge de PR com a etiqueta "precisa do Samuel"** (permissões, acessos ou ferramentas de agente no repositório): a evidência A2 é o veredito **Aprovado (aval do Samuel delegado ao Tzu)** do revisor de IA na HEAD final, com CI verde. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval. O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva).
+- **No backlog (VTX-174):** a tarefa A2 leva o bloco privado `aprovacao` (`pedido_em`, `respondido_em`, `evidencia`), no mestre ou no diário ([SCHEMA](../../backlog/SCHEMA.md)); o `scripts/validar_backlog.py` recusa `concluído` sem resposta e evidência.
 - **Revisão:** a manutenção quinzenal confere se alguma ação A2 aconteceu sem registro; achado vira lição e ajuste de permissão.
 
 ## 7. Exceção: incidente

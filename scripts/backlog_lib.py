@@ -7,6 +7,17 @@ import yaml
 STATUS_VALIDOS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
 # aguardando: bloqueada por aprovação/dependência externa; cancelado: fora da fila e do progresso.
 PADRAO_DIA = "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].yaml"
+# VTX-174: bloco PRIVADO de tarefa A2 (mestre ou diário); a presença dele marca a tarefa como A2.
+CHAVES_APROVACAO = ("pedido_em", "respondido_em", "evidencia")
+
+
+def _mesclar_aprovacao(tarefa, bloco):
+    """Mescla campo a campo; bloco que não é mapa substitui (o validador acusa)."""
+    atual = tarefa.get("aprovacao")
+    if isinstance(bloco, dict) and isinstance(atual, dict):
+        tarefa["aprovacao"] = {**atual, **bloco}
+    else:
+        tarefa["aprovacao"] = dict(bloco) if isinstance(bloco, dict) else bloco
 
 
 def _status(v):
@@ -15,7 +26,10 @@ def _status(v):
 
 
 def carregar(dir_backlog):
-    """Retorna (projeto, dias). O status de cada tarefa do projeto é o do diário mais recente que a cita."""
+    """Retorna (projeto, dias). O status de cada tarefa do projeto é o do diário mais recente que a cita.
+
+    O bloco `aprovacao` (VTX-174) é mesclado campo a campo na mesma ordem (o mais recente prevalece).
+    """
     dias = []
     for caminho in sorted(glob.glob(os.path.join(dir_backlog, PADRAO_DIA))):
         with open(caminho, encoding="utf-8") as f:
@@ -34,6 +48,8 @@ def carregar(dir_backlog):
         for t in dia["tarefas"]:
             if t.get("id") in idx:
                 idx[t["id"]]["status"] = t.get("status")
+                if "aprovacao" in t:
+                    _mesclar_aprovacao(idx[t["id"]], t["aprovacao"])
     for t in projeto.get("tarefas", []):
         t["status"] = _status(t.get("status"))
     return projeto, dias

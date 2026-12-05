@@ -38,6 +38,16 @@ tarefas:
 - **F14 (Primeiros clientes):** fase da frente, só com trabalho técnico neste repositório. Marketing, contabilidade/NFS-e, vendas, ofertas/preços, contrato, funil comercial e métricas de negócio são dependências externas — trabalho dos agentes de marketing, contabilidade e vendas, não do vtx-core. Quando o trilho de receita e o piloto interno med-hub competirem pelas 5 h/semana do Samuel, o trilho de receita vem primeiro.
 - Tarefas novas entram primeiro no mestre (com id, fase e prioridade); depois são citadas nos diários.
 - Campos opcionais PRIVADOS no mestre: `depende_de` (lista de ids) e `notas`.
+- **aprovacao (VTX-174, PRIVADO, mestre ou diário):** marca a tarefa como A2 ([governança](../knowledge/processos/governanca-e-aprovacoes.md) §3) e guarda a evidência:
+
+  ```yaml
+  aprovacao:
+    pedido_em: "2026-12-01"      # obrigatório: data do pedido (formato §4 da governança)
+    respondido_em: "2026-12-02"  # data da resposta do Samuel ou do veredito delegado
+    evidencia: "https://github.com/SamAlencar/vtx-core/pull/60#issuecomment-..."  # link, PR (#n) ou caminho no repositório
+  ```
+
+  O bloco é mesclado campo a campo na ordem mestre → diários (o mais recente prevalece), como o status. O `validar_backlog.py` recusa `concluído` sem `respondido_em` e `evidencia`, chave desconhecida, data fora de AAAA-MM-DD, resposta antes do pedido e evidência que não seja link, PR ou caminho. Sem dado pessoal: a evidência aponta o registro, não copia o texto. **Limite:** tarefa A2 sem o bloco não é detectada pelo validador; a revisão quinzenal da governança (§6) cobre esse caso.
 - A ordem de execução é a `prioridade`, não o id (ex.: F9 vem antes de F8). A ordem das fases no painel segue a lista `fases`.
 - Após editar o mestre, rodar `python scripts/gerar_roadmap.py` para atualizar `knowledge/ROADMAP.md`.
 - `titulo`, `area` e `fase` aparecem no [painel público](https://samalencar.github.io/painel-central/): **nunca** colocar dados sensíveis neles.
