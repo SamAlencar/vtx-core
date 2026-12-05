@@ -53,6 +53,9 @@ class TestGestaoProjetos(unittest.TestCase):
         self.assertIn("fora do vtx-core", lower)
         self.assertLessEqual(lower.count("preço"), 1)
         self.assertLessEqual(lower.count("nfs-e"), 1)
+        # contrato e cobrança: só na fronteira e no item do checklist (seção 4).
+        self.assertLessEqual(lower.count("contrato"), 2)
+        self.assertLessEqual(lower.count("cobrança"), 2)
 
     def test_exemplo_med_hub(self):
         texto = _texto()

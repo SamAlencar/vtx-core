@@ -1,6 +1,6 @@
 # Gestão de projetos, riscos e comunicação com cliente
 
-> VTX-029 · Fase F5 · Gestão · v1 de 2026-12-05. Como o Orquestrador conduz um projeto técnico do início ao aceite: plano de base, acompanhamento semanal, riscos, mudanças e o que se diz ao cliente. Não repete o que já está em [SOP entre agentes](../processos/fluxo-entre-agentes.md) (etapas), [Scrum e Kanban adaptados](../processos/scrum-kanban-agentes.md) (ritmo e WIP), [governança](../processos/governanca-e-aprovacoes.md) (A0–A3) e [retrospectiva](../templates/retrospectiva.md) (fechamento); amarra os quatro. Estimativa de esforço e prazo: `knowledge/gestao/estimativas.md` (VTX-030).
+> VTX-029 · Fase F5 · Gestão · v1 de 2026-12-05. Como o Orquestrador conduz um projeto técnico do início ao aceite: plano de base, acompanhamento semanal, riscos, mudanças e o que se diz ao cliente. Não repete o que já está em [SOP entre agentes](../processos/fluxo-entre-agentes.md) (etapas), [Scrum e Kanban adaptados](../processos/scrum-kanban-agentes.md) (ritmo e WIP), [governança](../processos/governanca-e-aprovacoes.md) (A0–A3) e [retrospectiva](../templates/retrospectiva.md) (fechamento); amarra os quatro. Estimativa de esforço e prazo: [estimativas e planejamento](estimativas.md) (VTX-030).
 
 > **Fronteira:** só gestão **técnica**. Preço, proposta, contrato, NFS-e e funil de vendas ficam fora do vtx-core (agentes de vendas e contabilidade). **Comunicação externa real é do Samuel** (governança §3, item 4): agentes redigem o rascunho; o Samuel envia.
 
@@ -20,7 +20,7 @@
 ### 2.1 Plano de base (antes da primeira tarefa de código)
 1. Partir do briefing/PRD aprovado ([engenharia de requisitos](../processos/engenharia-de-requisitos.md)).
 2. Escrever `docs/plano.md` do projeto: objetivo em uma frase, recorte dentro/fora, marcos com data, data-alvo, teto de horas do Samuel por semana e regra de corte ("se atrasar, corta-se escopo, o teto não aumenta").
-3. Data-alvo com faixa de confiança, não número único: previsões pontuais tendem ao viés de otimismo (Flyvbjerg, 2006); método em `estimativas.md`.
+3. Data-alvo com faixa de confiança, não número único: previsões pontuais tendem ao viés de otimismo (Flyvbjerg, 2006); método em [estimativas e planejamento](estimativas.md) (VTX-030).
 4. Criar o registro de riscos inicial (2.3) e o marco no GitHub (milestone ou Project, gratuitos).
 5. Pedir a aprovação A2 do plano no formato da governança §4. Sem evidência, o projeto fica `aguardando`.
 
@@ -78,7 +78,7 @@ Aceite registrado → retrospectiva no [modelo](../templates/retrospectiva.md) e
 
 ## 3. Exemplo: med-hub, incremento 1 (piloto interno)
 
-Plano de base: [`projects/med-hub/docs/plano.md`](../../projects/med-hub/docs/plano.md) (VTX-196): HU-01, 02 e 04; data-alvo 31/01/2027; teto de 1,5 h/semana do Samuel; regra de corte (primeiro o HU-02 pelo chat). Cliente aqui é o próprio Samuel, então a comunicação externa é zero; o status vai no resumo semanal. Registro de riscos inicial (05/12/2026), com fatos do repositório:
+Plano de base: [`projects/med-hub/docs/plano.md`](../../projects/med-hub/docs/plano.md) (VTX-196): HU-01, 02 e 04; data-alvo 31/01/2027; teto de 1,5 h/semana do Samuel; regra de corte (primeiro o HU-02 pelo chat). É piloto interno: no incremento 1 não há comunicação com cliente, e o status vai no resumo semanal. A autorização por escrito do colega responsável pelo produto, para uso como estudo de caso, é pendência do Samuel (plano §6); nenhum agente contata o colega. Registro de riscos inicial (05/12/2026), com fatos do repositório:
 
 | id | Risco (causa → efeito) | P | I | Nível | Resposta | Dono | Gatilho |
 |---|---|---|---|---|---|---|---|
