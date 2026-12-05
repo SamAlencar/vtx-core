@@ -1845,7 +1845,7 @@ tarefas:
   fase: F13
   area: Domínio BIM
   prioridade: 71
-  status: a fazer
+  status: concluído
   entregavel: core/vtx_ifc/
   depende_de:
   - VTX-176
@@ -1883,7 +1883,7 @@ tarefas:
   fase: F14
   area: med-hub
   prioridade: 3
-  status: a fazer
+  status: concluído
   entregavel: projects/med-hub/docs/plano.md
   depende_de:
   - VTX-194
@@ -1981,7 +1981,7 @@ tarefas:
   fase: F14
   area: Processo
   prioridade: 12
-  status: a fazer
+  status: concluído
   entregavel: knowledge/templates/retrospectiva.md
   notas: 'Auditoria §7 item 22 (id sugerido VTX-206, mapeado para VTX-205). Objetivo: reaproveitar a mecânica das VTX-052 e 136 em projetos reais (piloto interno ou entrega técnica). Arquivos afetados: knowledge/templates/retrospectiva.md, knowledge/processos/fluxo-entre-agentes.md. Critério de aceite: cada entrega encerrada gera retrospectiva com no máximo 3 ajustes na base, cada um virando tarefa ou PR.'
 
@@ -2008,7 +2008,7 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 13
-  status: a fazer
+  status: concluído
   entregavel: templates/web-next/package-lock.json
   depende_de:
   - VTX-194
@@ -2149,7 +2149,7 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 72
-  status: a fazer
+  status: concluído
   entregavel: templates/web-next/.github/workflows/ci.yml
   depende_de:
   - VTX-211
@@ -2160,7 +2160,7 @@ tarefas:
   fase: F4
   area: Tecnologia
   prioridade: 73
-  status: a fazer
+  status: concluído
   entregavel: knowledge/tecnologia/stack-de-referencia.md
   depende_de:
   - VTX-194
@@ -2171,8 +2171,8 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 74
-  status: a fazer
-  entregavel: .cursorignore
+  status: concluído
+  entregavel: .cursorignore + tests/test_cursorignore_skills.py
   notas: 'Auditoria técnica de 25/11/2026 (§4, P2 item 19), importada em 26/11/2026. Tarefa: adicionar as exceções !.cursor/skills/ifc-web/fixtures/*.ifc e equivalentes. Arquivos: .cursorignore, knowledge/templates/cursor/.cursorignore. Aceite: um teste verifica que todo arquivo citado num SKILL.md não casa com nenhum padrão ativo do .cursorignore.'
 
 - id: VTX-220
