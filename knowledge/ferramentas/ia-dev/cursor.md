@@ -34,7 +34,7 @@ Editor com agente de IA onde os agentes da VTX programam. Lê **regras** (`.curs
 Orquestrador mantém regras e skills do vtx-core e decide modo (local ou nuvem); cada Dev usa as regras do repo; QA confere que o agente rodou os testes; Samuel aprova plano e gasto ([papéis](../../../agents/)).
 
 ## 7. Setup (por repositório)
-1. Copiar a base da F9: `.cursorignore` na raiz e `eficiencia-de-tokens.mdc` em `.cursor/rules/` ([templates](../../templates/cursor/README.md)).
+1. Copiar a base da F9: `.cursorignore` na raiz ([templates](../../templates/cursor/README.md)) e `eficiencia-de-tokens.mdc` em `.cursor/rules/` (fonte: [.cursor/rules](../../../.cursor/rules/eficiencia-de-tokens.mdc)).
 2. Regras: `.mdc` com frontmatter `description`, `globs`, `alwaysApply`. Quatro tipos: sempre, inteligente (pela descrição), por arquivo (glob) e manual (`@regra`). `.md` solto em `.cursor/rules` é ignorado; prosa simples vai em `AGENTS.md`. Cada regra < 500 linhas; `alwaysApply: true` só para o que vale em todo turno ([operação de agentes](../../processos/operacao-de-agentes.md)).
 3. Skills: `.cursor/skills/<nome>/SKILL.md` (no vtx-core: `writing-plans`, `brainstorming`, `verification-before-completion`), fixadas por versão e revisadas como biblioteca ([recursos](../recursos.yaml)).
 4. MCP: só servidores do catálogo, com escopo mínimo (ex.: Supabase `read_only`, [Supabase](../backend/supabase.md)).
