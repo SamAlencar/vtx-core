@@ -30,3 +30,9 @@ tarefas:
     status: "aguardando"
     responsavel: "agente-orquestrador"
     notas: "Desbloqueada pela VTX-196 (PR #55 mesclado em 05/12/2026, squash f31e645). Continua aguardando: criar o repositório do produto é A2 do Samuel. Volta com esse aval."
+  - id: VTX-235
+    titulo: "Recuperar jobs de agente presos em processando"
+    area: "Templates"
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    notas: "Criada no PR #51 (VTX-220, squash d25b419) a partir da revisão do Tzu: retomar job em processando com iniciado_em velho e tentativas abaixo de um teto, falhou depois do teto, e teto de pendentes por usuário. Ver notas no mestre."
