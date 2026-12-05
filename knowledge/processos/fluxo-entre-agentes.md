@@ -24,7 +24,7 @@ A stack de cada tipo de projeto está na [matriz ferramenta × fluxo](../ferrame
 | 4 | Implementação | Dev Backend / Frontend-Mobile | Issue | PR com código, testes e descrição | CI verde |
 | 5 | Revisão e testes | QA | PR | Revisão + relatório de testes | Critérios de aceite atendidos |
 | 6 | Publicação | DevOps/SRE | PR aprovado | Release em homologação/produção, notas de versão | **Aprovação do Samuel (produção)** |
-| 7 | Operação e aprendizado | DevOps/SRE + Orquestrador | Release | Monitoramento, incidentes, retrospectiva | Lições registradas na base |
+| 7 | Operação e aprendizado | DevOps/SRE + Orquestrador | Release ou entrega aceita | Monitoramento, incidentes, [retrospectiva](../templates/retrospectiva.md) | Retrospectiva com no máximo 3 ajustes, cada um tarefa VTX ou PR |
 
 As etapas 4 e 5 se repetem por issue até o backlog do incremento acabar (ciclo curto, no estilo Scrum/Kanban).
 
@@ -39,6 +39,7 @@ As etapas 4 e 5 se repetem por issue até o backlog do incremento acabar (ciclo 
 - **Quadro único:** issues no GitHub com rótulos de etapa (`requisitos`, `arquitetura`, `dev`, `qa`, `deploy`) e de papel. O backlog diário alimenta o painel.
 - **Limite de trabalho em andamento (WIP):** no máximo 1 tarefa ativa por agente; o Orquestrador só puxa nova tarefa quando a anterior sai da etapa.
 - **Ritmo:** planejamento no início do incremento, status diário no backlog, retrospectiva no fim (Scrum Guide 2020).
+- **Retrospectiva por entrega (VTX-205):** toda entrega encerrada (incremento do piloto ou entrega técnica ao cliente) gera uma retrospectiva no [modelo](../templates/retrospectiva.md), em até 2 dias úteis, com no máximo 3 ajustes na base; cada ajuste vira tarefa no backlog ou PR no mesmo dia. Conferir com `python scripts/verificar_retrospectiva.py`.
 
 ## 5. Quando escalar ao Samuel
 Mudança de escopo ou prazo · publicação em produção · custo ou serviço pago novo · dado pessoal ou sensível (LGPD) · conflito entre agentes sem consenso · bloqueio por mais de 1 dia.
@@ -53,7 +54,7 @@ Pedido: "sistema de agendamento para clínica". Triagem → tipo *sistema web*. 
 - [ ] Issues pequenas, com critérios de aceite e dono
 - [ ] Nenhum PR aprovado pelo próprio autor
 - [ ] Publicação em produção aprovada pelo Samuel
-- [ ] Retrospectiva registrada na base
+- [ ] Retrospectiva registrada (no máximo 3 ajustes, cada um tarefa VTX ou PR; `verificar_retrospectiva.py` ok)
 
 ## Fontes
 - Hong et al., *MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework* (2023): https://arxiv.org/abs/2308.00352
