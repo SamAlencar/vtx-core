@@ -70,7 +70,7 @@ def _data(valor) -> datetime.date | None:
 
 
 def _evidencia_valida(evidencia: str, raiz: str) -> bool:
-    """Aceita só link http(s), PR #n (n ≥ 1) ou caminho relativo que exista em raiz."""
+    """Aceita só link http(s), PR #n (n ≥ 1) ou caminho relativo de arquivo que exista em raiz."""
     if RE_EVIDENCIA_LINK.fullmatch(evidencia) or RE_EVIDENCIA_PR.fullmatch(evidencia):
         return True
     if not RE_EVIDENCIA_CAMINHO.fullmatch(evidencia):
@@ -81,7 +81,7 @@ def _evidencia_valida(evidencia: str, raiz: str) -> bool:
     raiz_abs = os.path.realpath(raiz)
     if candidato != raiz_abs and not candidato.startswith(raiz_abs + os.sep):
         return False
-    return os.path.exists(candidato)
+    return os.path.isfile(candidato)
 
 
 def _erros_aprovacao(tid: str, status: str, bloco, raiz: str) -> list[str]:

@@ -90,6 +90,12 @@ class TestValidacaoA2(unittest.TestCase):
             erros = _erros(_tarefa(aprovacao=dict(OK, evidencia=ev)))
             self.assertTrue(any("evidencia" in e for e in erros), (ev, erros))
 
+    def test_evidencia_diretorio_falha(self):
+        erros = _erros(_tarefa(aprovacao=dict(OK, evidencia="knowledge/")))
+        self.assertTrue(any("evidencia" in e for e in erros), erros)
+        erros = _erros(_tarefa(aprovacao=dict(OK, evidencia="backlog/../knowledge")))
+        self.assertTrue(any("evidencia" in e for e in erros), erros)
+
     def test_evidencia_caminho_inexistente_falha(self):
         erros = _erros(_tarefa(aprovacao=dict(OK, evidencia="knowledge/nao-existe.md")))
         self.assertTrue(any("evidencia" in e for e in erros), erros)
