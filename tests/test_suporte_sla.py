@@ -113,6 +113,14 @@ class TestSuporteSla(unittest.TestCase):
             # links quebrados em qualquer .md copiado quebram o cliente.
             self.assertEqual(erros, [], "\n".join(erros))
 
+    def test_devops_rollback_padrao_cloudflare(self):
+        """VTX-231: Vercel não é o caminho padrão; a ressalva do Hobby fica."""
+        devops = DEVOPS.read_text(encoding="utf-8")
+        self.assertNotIn("rollback na Vercel", devops)
+        self.assertNotIn("Vercel *production*", devops)
+        self.assertIn("rollback na Cloudflare", devops)
+        self.assertIn("Vercel** só com plano Pro aprovado (A2)", devops)
+
 
 if __name__ == "__main__":
     unittest.main()
