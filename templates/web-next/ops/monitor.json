@@ -1,0 +1,17 @@
+{
+  "_leia": "Registro do monitor de disponibilidade (VTX-233). Preencher no go-live seguindo docs/runbook.md, seção Saúde. Sem segredo aqui: nada de chave de API do provedor.",
+  "projeto": "__NOME_DO_PROJETO__",
+  "provedor": "uptimerobot",
+  "plano": "free",
+  "tipo": "http",
+  "caminho": "/api/health",
+  "status_esperado": 200,
+  "intervalo_minutos": 5,
+  "alerta": {
+    "canal": "email",
+    "destino": ""
+  },
+  "url_publica": "",
+  "url_do_monitor": "",
+  "configurado_em": ""
+}
