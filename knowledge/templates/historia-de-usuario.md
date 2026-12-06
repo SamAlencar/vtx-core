@@ -4,6 +4,7 @@
 
 ## Como usar
 
+- **Onde colar:** na seção 5 do PRD (`## 5.`), sob o épico (`###`). Por isso o bloco abre em negrito, como o PRD do med-hub (`**HU-04 (#4) · Must.**`), e não com título: `##` viraria seção irmã da 5.
 - **Id:** `HU-xx`, estável e nunca reutilizado. A issue cita o id, o PR cita a issue e o teste de aceite leva o id no nome (ex.: `test_hu04_aceite_obrigatorio`).
 - **Três partes (Jeffries):** cartão (a frase da história), conversa (dúvidas resolvidas com o cliente) e confirmação (os critérios de aceite). Sem confirmação, a história não entra na fila.
 - **Fonte:** toda história cita de onde veio (trecho da entrevista, documento, decisão do Samuel). Lacuna vira linha em "Dúvidas em aberto", nunca suposição.
@@ -33,7 +34,7 @@ A história só sai de "a fazer" quando passa no INVEST (Wake) e na Definition o
 
 ---
 
-## HU-xx · \<título curto\>
+**HU-xx · \<título curto\>**
 
 | Campo | Valor |
 |---|---|
@@ -94,7 +95,7 @@ HU-04 do [PRD do med-hub](../../projects/med-hub/docs/produto/PRD.md) (épico A,
 | Fonte | Item 4 do escopo do PRD (termos e privacidade) |
 | Depende de | HU-01 (o login leva ao aceite) |
 | NFRs afetados | NFR-04 (o registro do aceite fica em tabela com RLS: cada médico só vê o seu). NFR-07 cobre escrita via chat; o aceite não passa pelo chat, mas o registro segue o mesmo padrão (quem, quando, o quê) |
-| Dados pessoais | Conta do médico ligada à versão dos termos, data e hora do aceite; execução de contrato (art. 7º, V), linha da conta na seção 8 do PRD. A seção 8 não tem linha própria para o registro de aceite: lacuna anotada para o PRD |
+| Dados pessoais | Conta do médico ligada à versão dos termos, data e hora do aceite; execução de contrato (art. 7º, V), linha da conta na seção 8 do PRD. A seção 8 não tem linha própria para o registro de aceite: lacuna a registrar na seção 9 do PRD |
 
 **História:** Como médico, quero ler e aceitar os termos de uso, a política de privacidade e o contrato de serviço para saber como meus dados são tratados.
 
