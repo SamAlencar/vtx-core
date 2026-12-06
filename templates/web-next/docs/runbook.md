@@ -41,7 +41,7 @@ GitHub Pages serve página estática; este template é Next.js, então não é o
 
 ## Saúde, monitor e logs
 
-- **Health:** `GET /api/health` (ou `/` se ainda não houver rota de health) deve responder **200** sem autenticação. Neste template a rota `/api/health` ainda não existe; o monitor usa `/` até ela ser criada.
+- **Health:** `GET /api/health` responde **200** com `{"status":"ok"}`, sem autenticação e sem cache (`app/api/health/route.ts`). É liveness: não consulta o Supabase. O monitor aponta para essa rota.
 - **Monitor gratuito:** UptimeRobot ou Better Stack Uptime (tier free), intervalo 5 min, alerta para o e-mail do canal de suporte abaixo. Registrar aqui a URL do monitor após o go-live.
 - **URL do monitor:** _preencher no go-live_
 - Logs do preview Cloudflare: painel Pages/Workers (retenção curta no Free).

@@ -36,3 +36,9 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "PR #64 mesclado em 06/12/2026 via scripts/mesclar_pr.sh (squash a1306c4; veredito Aprovado na HEAD final d5f5912, CI 22/22). Hoje só rebases. Skills e ferramentas no diário de 05/12."
+  - id: VTX-232
+    titulo: "Rota GET /api/health no template web-next"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR aberto em 06/12/2026 (rodada das 12:36, uma tarefa só: cota semanal em 65,9% no domingo). Escolha: VTX-201 (próxima do proxima_tarefa.py) e VTX-197 seguem com A2 do Samuel; VTX-202 recorte 3 é grande para a cota; VTX-232 é pequena e técnica. Entregue: templates/web-next/app/api/health/route.ts (GET público, {status: ok}, Cache-Control no-store, dynamic force-dynamic, sem env nem Supabase: liveness) e tests/unit/api-health.test.ts; runbook deixa de dizer que a rota não existe e o monitor aponta para /api/health. Vira concluído no merge. Skills: writing-plans (docs/planos/2026-12-06-vtx-232.md), verification-before-completion (teste vermelho antes da rota; lint, typecheck, vitest 94 OK, build com ƒ /api/health, next start + curl = 200 com no-store, bootstrap --tipo web gera a rota e o teste, test_bootstrap_projeto OK, validar_backlog, verificar_links). Brainstorming não se aplica (sem spec nova). Bibliotecas: next, vitest. Ferramentas: npm, node, curl, git, gh. Como foi: ajudou; barato."
