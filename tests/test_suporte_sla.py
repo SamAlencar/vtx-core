@@ -83,7 +83,8 @@ class TestSuporteSla(unittest.TestCase):
         self.assertIn("knowledge/operacao/suporte-e-sla.md", runbook)
         self.assertIn("UptimeRobot", runbook)
         self.assertIn("/api/health", runbook)
-        self.assertIn("ainda não existe", runbook)
+        self.assertNotIn("ainda não existe", runbook)  # VTX-232: a rota existe
+        self.assertIn("app/api/health/route.ts", runbook)
         self.assertIn("suporte-e-sla.md", manut)
         self.assertIn("SLA técnico", manut)
         self.assertIn("suporte-e-sla.md", devops)
