@@ -5,7 +5,7 @@ Operação da API (DevOps/SRE).
 ## Rodar
 
 - Local: `npm run dev` (porta `PORT`, padrão 3000). Produção: `npm run build && npm start`.
-- Exige `SUPABASE_URL` (ver `.env.example`); sem ela o processo sai com código 1. `AUTH_DESATIVADA=1` só vale fora de `NODE_ENV=production`.
+- Exige `SUPABASE_URL` (ver `.env.example`); sem ela o processo sai com código 1 (`src/config.ts`). `AUTH_DESATIVADA=1` só vale com `HOST` em loopback e fora de `NODE_ENV=production`. `PORT` e `LIMITE_POR_MINUTO` inválidos também impedem a subida (falha fechada).
 - Falha ao baixar o JWKS do Supabase vira 500 com `traceId` (não 401); conferir rede e se o projeto usa chaves assimétricas (o JWKS vem vazio com o segredo legado).
 - Saúde: `GET /v1/saude` → 200 `{"status":"ok"}` sem autenticação. Contrato: `GET /openapi.json`.
 

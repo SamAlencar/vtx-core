@@ -50,8 +50,8 @@ export function criarAutenticadorSupabase(supabaseUrl: string, jwks?: JWTVerifyG
 export const USUARIO_DEV: Usuario = { id: "00000000-0000-4000-8000-000000000000", anonimo: false };
 export const autenticadorDesativado: Autenticador = async () => USUARIO_DEV;
 
-// RFC 6750 §2.1: "Bearer" + b64token.
-const BEARER = /^Bearer ([A-Za-z0-9\-._~+/]+=*)$/;
+// RFC 6750 §2.1: "Bearer" + b64token. O nome do esquema não diferencia maiúsculas (RFC 9110 §11.1).
+const BEARER = /^Bearer ([A-Za-z0-9\-._~+/]+=*)$/i;
 
 /** Extrai o token do cabeçalho Authorization; undefined se ausente ou fora do formato. */
 export function tokenDe(authorization: string | null): string | undefined {

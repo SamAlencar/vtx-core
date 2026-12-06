@@ -43,6 +43,11 @@ describe("autenticação", () => {
     expect(r.headers.get("www-authenticate") ?? "").toMatch(/^Bearer /);
   });
 
+  it("esquema em minúsculas (bearer) também vale", async () => {
+    const token = await emissor.token(USUARIO_A);
+    expect((await get(app(), "/v1/itens", { authorization: `bearer ${token}` })).status).toBe(200);
+  });
+
   it("sessão anônima do Supabase (is_anonymous) recebe 403", async () => {
     const r = await get(app(), "/v1/itens", await emissor.bearer(USUARIO_A, { anonimo: true }));
     expect(r.status).toBe(403);
