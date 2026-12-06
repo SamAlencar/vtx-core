@@ -200,6 +200,34 @@ class TestBootstrapProjeto(unittest.TestCase):
             self.assertEqual(falhas, [])
 
 
+    def test_memoria_do_projeto_em_todos_os_tipos(self):
+        """VTX-189: todo tipo gera docs/memoria/ a partir da fonte única e o AGENTS.md aponta para ela."""
+        try:
+            from test_agents_md import caminhos_de
+        except ModuleNotFoundError:
+            from tests.test_agents_md import caminhos_de
+
+        fonte = RAIZ / "knowledge/templates/memoria-projeto"
+        modelos = ("padroes.md", "decisions.md", "troubleshooting.md", "contexto-ativo.md", "observacoes.md")
+        for tipo in ("python", "web", "site", "api"):
+            with self.subTest(tipo=tipo), tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "demo"
+                r = _rodar(["bash", str(SCRIPT), "--tipo", tipo, "demo", str(dest)], cwd=str(RAIZ))
+                self.assertEqual(r.returncode, 0, r.stderr)
+                memoria = dest / "docs/memoria"
+                for nome in modelos:
+                    self.assertEqual((memoria / nome).read_bytes(), (fonte / nome).read_bytes(), nome)
+                self.assertTrue((memoria / "README.md").is_file())
+                self.assertIn("`docs/memoria/`", (dest / "AGENTS.md").read_text(encoding="utf-8"))
+                raiz = dest.resolve()
+                for doc in (memoria / "README.md", dest / "AGENTS.md"):
+                    for url, alvo in caminhos_de(doc, raiz=raiz):
+                        # No AGENTS.md só o ponteiro da memória; o CODEBASE_MAP é "crie quando o código existir".
+                        if doc.name == "AGENTS.md" and not url.startswith("docs/memoria"):
+                            continue
+                        self.assertTrue(alvo.is_relative_to(raiz), f"{doc.name}: {url} sai do projeto")
+                        self.assertTrue(alvo.exists(), f"{doc.name}: caminho ausente {url}")
+
     def test_tipo_invalido_falha(self):
         r = _rodar(["bash", str(SCRIPT), "--tipo", "cobol", "demo", "/tmp/x"], cwd=str(RAIZ))
         self.assertNotEqual(r.returncode, 0)
