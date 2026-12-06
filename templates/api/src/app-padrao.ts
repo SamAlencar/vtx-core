@@ -4,11 +4,14 @@ import { rotas } from "./contrato/rotas.ts";
 import { criarApp, type OpcoesApp } from "./http/app.ts";
 import { RepositorioItensMemoria, type RepositorioItens } from "./itens/repositorio.ts";
 
-export function criarAppPadrao(extra: { repositorio?: RepositorioItens; log?: OpcoesApp["log"] } = {}) {
+export type ExtraAppPadrao = Pick<OpcoesApp, "autenticar"> &
+  Partial<Pick<OpcoesApp, "cors" | "limite" | "log">> & { repositorio?: RepositorioItens };
+
+export function criarAppPadrao({ repositorio, ...resto }: ExtraAppPadrao) {
   return criarApp({
     rotas,
     documento: gerarDocumento(rotas),
-    contexto: { repositorio: extra.repositorio ?? new RepositorioItensMemoria() },
-    ...(extra.log && { log: extra.log }),
+    contexto: { repositorio: repositorio ?? new RepositorioItensMemoria() },
+    ...resto,
   });
 }

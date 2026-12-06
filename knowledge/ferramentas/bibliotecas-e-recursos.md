@@ -130,6 +130,7 @@ Pesquisa VTX-121. Nada novo instalado. Pins e licenças pela API do GitHub / pá
 | [Microsoft REST API Guidelines](https://github.com/microsoft/api-guidelines) | `1c58ca7` | CC-BY-4.0 | **adotado** | Citar e resumir, com atribuição |
 | [pino](https://github.com/pinojs/pino) (~18 mil estrelas) | `b5fac26` | MIT | **adotado** (VTX-023) | Logs JSON com `trace_id`; sem PII |
 | [zod-openapi](https://github.com/samchungy/zod-openapi) (~650 estrelas) | `4ae5375`; npm 6.0.3 | MIT | **adotado** no template de API (VTX-202, 05/12/2026) | Gera o `openapi.json` do Zod 4; conferir a major ao atualizar |
+| [jose](https://github.com/panva/jose) (~7,9 mil estrelas) | `6198cff`; npm 6.3.0 | MIT | **adotado** no template de API (VTX-202 recorte 2, 06/12/2026) | Verifica o JWT do Supabase pelo JWKS; é o exemplo da [doc do Supabase](https://supabase.com/docs/guides/auth/jwts) |
 | [openapi-typescript](https://github.com/openapi-ts/openapi-typescript) (~8 mil estrelas) | `d46a319` | MIT | em avaliação | Tipos a partir do contrato; não substitui o Zod |
 | [Drizzle ORM](https://github.com/drizzle-team/drizzle-orm) (~36 mil estrelas) | `3bcb6a2` | Apache-2.0 | em avaliação | Só com ADR, quando o Postgres não for o Supabase |
 | [Hono](https://github.com/honojs/hono) (~33 mil estrelas) | `9c2f294` | MIT | em avaliação | Alternativa ao Route Handler, só com ADR |
