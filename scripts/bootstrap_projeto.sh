@@ -104,6 +104,9 @@ mkdir -p "$DEST/.cursor/rules"
 cp "$ROOT/.cursor/rules/eficiencia-de-tokens.mdc" "$DEST/.cursor/rules/"
 cp "$ROOT/.cursor/rules/economia-de-contexto.mdc" "$DEST/.cursor/rules/"
 
+# Hook de segredos (VTX-190): mesma fonte da raiz, gitleaks na versão do CI.
+cp "$ROOT/.pre-commit-config.yaml" "$DEST/"
+
 # Memory bank (VTX-189): modelos da fonte única knowledge/templates/memoria-projeto/,
 # sem sobrescrever o que o template já trouxer. O README do catálogo cita
 # caminhos do vtx-core; o cliente recebe um README curto próprio.

@@ -37,6 +37,10 @@ A tela [`/assistente`](app/assistente/page.tsx) e o `POST /api/agentes/exemplo` 
 
 Para um provedor real, implemente a obtenção do modelo em `src/agentes/servicos/exemplo.ts` (`modeloPadrao`), instanciando o SDK só em `src/agentes/harness/`, com a chave só no servidor (veja [`.env.example`](.env.example)). Ligar um provedor real é A2.
 
+## Hook de segredos
+
+Instale uma vez: `pip install pre-commit && pre-commit install`. O hook roda [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1 antes de cada commit (`.pre-commit-config.yaml`). Não use `--no-verify`.
+
 ## Isolamento e segredos
 
 Este é o repositório do cliente: código, dados e *GitHub Secrets* ficam aqui, não no vtx-core. Use `.env` local e nunca o commite. Política: no vtx-core, `knowledge/seguranca/isolamento-clientes.md`.

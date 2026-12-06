@@ -60,3 +60,21 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR aberto em 06/12/2026 (rodada das 14:36, uma tarefa só: cota semanal em 67,6% no domingo). Escolha: VTX-201/197 seguem com A2 do Samuel; VTX-233 ficou destravada com a VTX-232 mesclada e é pequena. Entregue: templates/web-next/ops/monitor.json (registro versionado: provedor, plano free, HTTP em /api/health, 200, intervalo, alerta só e-mail, url_publica, url_do_monitor, configurado_em; sem segredo), tests/unit/monitor.test.ts (zod: intervalo >= mínimo do free, alerta só e-mail, URLs https, monitor registrado exige URL pública, e-mail e data; a rota existe) e runbook com os 5 passos do go-live (criar o monitor é parte do deploy de produção, A2). Fatos conferidos em 06/12/2026: UptimeRobot Free 50 monitores, 5 min, uso comercial permitido na página de preços (a restrição não comercial antiga caiu); Better Stack Free 10 monitores, 3 min. Vira concluído no merge. Skills: writing-plans (docs/planos/2026-12-06-vtx-233.md), verification-before-completion (mutação intervalo 1 derruba o teste; lint, typecheck, vitest 97 OK, build, bootstrap --tipo web leva ops/monitor.json com o nome trocado, unittest do vtx-core sem falha, verificar_links). Brainstorming leve (JSON registro × workflow cron no GitHub × Terraform do provedor; escolha: JSON, sem workflow nem segredo). Bibliotecas: zod, vitest. Ferramentas: npm, web search (preços UptimeRobot e Better Stack), git, gh. Como foi: ajudou; barato; a busca corrigiu a premissa de que o UptimeRobot Free proíbe uso comercial."
+  - id: VTX-233
+    titulo: "Monitor de disponibilidade gratuito configurado no template web"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #74 mesclado em 06/12/2026 na rodada das 18:36 (gh pr merge --squash --match-head-commit, squash af3f1e2; veredito Aprovado na HEAD final 4775da9, CI 22/22; sem etiqueta). Detalhes na entrada anterior da VTX-233 neste arquivo."
+  - id: VTX-231
+    titulo: "Alinhar o rollback do devops-sre.md ao padrão Cloudflare Pages"
+    area: "Operação"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #75 mesclado em 06/12/2026 na rodada das 18:36 (gh pr merge --squash --match-head-commit, squash cd8d731; veredito Aprovado na HEAD final ffffc44, CI 22/22; sem etiqueta). Detalhes na entrada anterior da VTX-231 neste arquivo."
+  - id: VTX-190
+    titulo: "Levar o pre-commit com gitleaks ao template de projeto"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR aberto em 06/12/2026 (rodada das 18:36, uma tarefa só: cota semanal em 69,7% no domingo). Escolha: VTX-201/197 seguem com A2 do Samuel; VTX-202 recorte 3 é grande para a cota; VTX-190 é pequena, técnica e tem a dependência (VTX-173) concluída. Entregue: scripts/bootstrap_projeto.sh copia o .pre-commit-config.yaml da raiz para todo tipo (python, web, site, api), fonte única com gitleaks 8.30.1 igual ao CI; seção Hook de segredos nos READMEs dos 4 templates; teste test_pre_commit_gitleaks_em_todos_os_tipos; plano em docs/planos/2026-12-06-vtx-190.md. Desvio documentado: o entregável templates/projeto/.pre-commit-config.yaml virou o arquivo no projeto gerado, não uma cópia no template, para a versão não divergir. Verificação: teste novo falhou antes (4 erros) e passou depois; tests.test_bootstrap_projeto 18 OK; suíte local 191 testes com os mesmos 6 erros de import da main (vtx_ifc e agente não instalados no box; o CI instala); markdownlint sem issues nos arquivos versionados; validar_backlog OK. Skills: writing-plans (ajudou a fixar a fonte única antes de codar), verification-before-completion (ajudou: comparei a suíte com a main para separar erro de ambiente). Ferramentas: unittest, markdownlint-cli2, gh. Custo baixo."

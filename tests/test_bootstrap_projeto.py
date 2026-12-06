@@ -229,6 +229,22 @@ class TestBootstrapProjeto(unittest.TestCase):
                         self.assertTrue(alvo.is_relative_to(raiz), f"{doc.name}: {url} sai do projeto")
                         self.assertTrue(alvo.exists(), f"{doc.name}: caminho ausente {url}")
 
+    def test_pre_commit_gitleaks_em_todos_os_tipos(self):
+        """VTX-190: todo tipo gera .pre-commit-config.yaml igual ao da raiz (gitleaks na versão do CI)."""
+        fonte = (RAIZ / ".pre-commit-config.yaml").read_bytes()
+        self.assertIn(b"v8.30.1", fonte)
+        ci = (RAIZ / ".github/workflows/testes.yml").read_text(encoding="utf-8")
+        self.assertIn('GITLEAKS_VERSION: "8.30.1"', ci)
+        for tipo in ("python", "web", "site", "api"):
+            with self.subTest(tipo=tipo), tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "demo"
+                r = _rodar(["bash", str(SCRIPT), "--tipo", tipo, "demo", str(dest)], cwd=str(RAIZ))
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual((dest / ".pre-commit-config.yaml").read_bytes(), fonte)
+                readme = (dest / "README.md").read_text(encoding="utf-8")
+                self.assertIn("pre-commit install", readme)
+                self.assertIn("gitleaks", readme)
+
     def test_tipo_invalido_falha(self):
         r = _rodar(["bash", str(SCRIPT), "--tipo", "cobol", "demo", "/tmp/x"], cwd=str(RAIZ))
         self.assertNotEqual(r.returncode, 0)
