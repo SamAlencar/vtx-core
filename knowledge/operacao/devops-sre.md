@@ -12,12 +12,13 @@
 | Ambiente | Onde | Como é criado | Deploy |
 |---|---|---|---|
 | dev | máquina local | `supabase start` (Docker) + `.env.local` | — |
-| homologação | Vercel *preview* + projeto Supabase de teste | merge na `main` | automático + *smoke test* |
-| produção | Vercel *production* + Supabase produção | tag `v*` | **aprovação de Samuel** + rollback pronto |
+| homologação | Cloudflare *preview* (Pages, ou Workers com OpenNext para Next.js) + projeto Supabase de teste | merge na `main` | automático + *smoke test* |
+| produção | Cloudflare *production* + Supabase produção | tag `v*` | **aprovação de Samuel** + rollback pronto |
 
 - Banco: só por **migração versionada** (`supabase/migrations/`, `supabase db push`); nunca alterar esquema pelo painel. Migração destrutiva (DROP, renomear coluna) em dois passos: expandir → migrar dados → contrair.
-- Configuração de plataforma: `vercel.json`, variáveis por ambiente; recursos de nuvem, se surgirem, em [OpenTofu](https://opentofu.org/) (open source) com `plan` revisado no PR.
-- Segredos: GitHub Environments / variáveis da Vercel e Supabase; rotação é decisão do Samuel.
+- Hospedagem padrão: **Cloudflare** (plano Free, uso comercial permitido), como no runbook do template web-next e no [suporte e SLA](suporte-e-sla.md). **Vercel** só com plano Pro aprovado (A2): o Hobby é para uso pessoal não comercial ([termos](https://vercel.com/docs/plans/hobby)).
+- Configuração de plataforma: `wrangler.toml` (ou o painel da Cloudflare, registrado no ADR), variáveis por ambiente; recursos de nuvem, se surgirem, em [OpenTofu](https://opentofu.org/) (open source) com `plan` revisado no PR.
+- Segredos: GitHub Environments / variáveis da Cloudflare e do Supabase; rotação é decisão do Samuel.
 - **Custo:** qualquer passagem de plano grátis para pago escala ao Samuel antes ([governança](../processos/governanca-e-aprovacoes.md)).
 
 ## 3. SLOs padrão VTX (ajustados por projeto no PRD)
@@ -38,7 +39,7 @@
 
 A tabela acima é a **meta interna de mitigação** e o prazo para avisar o Samuel. O **compromisso contratual de 1ª resposta** e as horas incluídas (níveis Essencial e Evolução) estão em [suporte-e-sla.md](suporte-e-sla.md) e não substituem esta meta. Os exemplos de Sev, o aviso ao Samuel e o nome do arquivo de postmortem (`docs/postmortems/AAAA-MM-DD-titulo.md`) são os mesmos nos dois documentos.
 
-Fluxo: detectar (alerta) → declarar severidade e um responsável → mitigar (rollback na Vercel, *feature flag* desligada, migração de reversão) → comunicar → **postmortem em até 5 dias úteis** para SEV1/2 em `docs/postmortems/AAAA-MM-DD-titulo.md` (linha do tempo, impacto, causa, o que ajudou, ações com dono e prazo; no template web-next o modelo é `docs/postmortems/0000-modelo.md`).
+Fluxo: detectar (alerta) → declarar severidade e um responsável → mitigar (rollback na Cloudflare para o deploy anterior, *feature flag* desligada, migração de reversão: o banco não volta junto com o deploy) → comunicar → **postmortem em até 5 dias úteis** para SEV1/2 em `docs/postmortems/AAAA-MM-DD-titulo.md` (linha do tempo, impacto, causa, o que ajudou, ações com dono e prazo; no template web-next o modelo é `docs/postmortems/0000-modelo.md`).
 
 ## 5. Runbook mínimo por projeto (`docs/runbook.md`)
 Como fazer deploy e rollback · como restaurar backup do banco (testado 1×/trimestre) · onde ver logs e alertas · contatos e limites de escalonamento · SLOs vigentes.
@@ -55,5 +56,5 @@ Como fazer deploy e rollback · como restaurar backup do banco (testado 1×/trim
 ## 7. Fontes
 - Google, [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/) (caps. SLOs, Eliminating Toil, Postmortem Culture) · [The SRE Workbook — Implementing SLOs](https://sre.google/workbook/implementing-slos/)
 - [DORA — capacidades](https://dora.dev/capabilities/) · [OpenTofu](https://opentofu.org/docs/)
-- [Supabase — migrações locais](https://supabase.com/docs/guides/deployment/database-migrations) · [Vercel — rollback](https://vercel.com/docs/instant-rollback)
+- [Supabase — migrações locais](https://supabase.com/docs/guides/deployment/database-migrations) · Cloudflare — rollback no [Pages](https://developers.cloudflare.com/pages/configuration/rollbacks/) e no [Workers](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/) · [Vercel — plano Hobby](https://vercel.com/docs/plans/hobby) (por que não é o padrão)
 - PagerDuty, [Incident Response Guide](https://response.pagerduty.com/) (guia aberto, ferramenta não adotada)
