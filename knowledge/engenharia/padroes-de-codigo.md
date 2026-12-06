@@ -15,7 +15,10 @@
 |---|---|---|---|
 | TypeScript/JS | [Prettier](https://prettier.io/) | [ESLint](https://eslint.org/) (config recomendada) | [`strict: true`](https://www.typescriptlang.org/tsconfig/#strict) |
 | Python | [Ruff format](https://docs.astral.sh/ruff/) | Ruff (inclui [PEP 8](https://peps.python.org/pep-0008/)) | type hints + mypy em módulos de regra |
+| Markdown | — | [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) 0.24.2 (MIT) | — |
 | Todos | [EditorConfig](https://editorconfig.org/) | — | — |
+
+**Markdown no vtx-core (VTX-181):** job `lint-markdown` do CI, config em `.markdownlint-cli2.jsonc` e versão fixada em `scripts/markdownlint/` (lockfile; `npm ci --ignore-scripts`). Ficam ligadas as regras que pegam defeito de renderização: HTML solto como `<sha>` (o GitHub some com ele; use crase ou crase dupla quando o trecho tem crase), parágrafo colado em tabela (vira linha da tabela), título H1 repetido, bloco de código sem linguagem, link de referência sem definição. Desligadas por serem só estilo e exigirem reformatar ~200 arquivos (medido em 05/12/2026: ~6.300 achados com a config padrão, 2.985 de MD013 e 1.155 de MD060): MD013 (linha longa), MD022/MD031/MD032/MD058 (linha em branco em volta de título, bloco, lista e tabela), MD028 (duas citações seguidas, padrão do cabeçalho dos docs; o GitHub renderiza separadas), MD034 (URL solta nas Fontes), MD036 (negrito como rótulo), MD049/MD050 (estilo de ênfase; colidem com os marcadores `__NOME__` dos templates) e MD060 (alinhamento de tabela). Fora do lint: `knowledge/ROADMAP.md` (gerado) e as skills copiadas de terceiros (cópia fiel). Local: `npm ci --ignore-scripts --prefix scripts/markdownlint && scripts/markdownlint/node_modules/.bin/markdownlint-cli2`.
 
 Tudo grátis e local, roda no pre-commit e na CI; **CI vermelha = PR não é revisado**. Commits em [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) (`feat:`, `fix:`, `docs:`).
 
@@ -56,4 +59,5 @@ Comentário de review: `sugestão: ALIQUOTA... depende da faixa; quando houver a
 ## 7. Fontes
 - Google, [Engineering Practices — Code Review](https://google.github.io/eng-practices/review/) e [What to look for](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
 - Fowler, [Code Smell](https://martinfowler.com/bliki/CodeSmell.html) · [Refactoring.Guru — cheiros de código](https://refactoring.guru/pt-br/refactoring/smells) · R. C. Martin, *Clean Code* (2008)
+- markdownlint: [markdownlint-cli2 v0.24.2 (README, `.markdownlint-cli2.jsonc`, `ignores`, `gitignore`)](https://github.com/DavidAnson/markdownlint-cli2/blob/v0.24.2/README.md) · [regras do markdownlint v0.42.2](https://github.com/DavidAnson/markdownlint/blob/v0.42.2/doc/Rules.md)
 - [Conventional Comments](https://conventionalcomments.org/) · [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) · [SmartBear — boas práticas de revisão](https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/)

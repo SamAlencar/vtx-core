@@ -64,7 +64,6 @@ As etapas 4 e 5 repetem por fluxo de dados. Nada vai para produção sem ter rod
 - [ ] Testado no sandbox; produção aprovada pelo Samuel
 - [ ] Runbook, alertas, documentação para consumidores e retrospectiva registrados
 
-
 ## Recursos por papel
 Áreas deste fluxo: backend e APIs, segurança, testes e QA, MCP. Fonte: [recursos.yaml](../../ferramentas/recursos.yaml) (narrativa em [bibliotecas-e-recursos.md](../../ferramentas/bibliotecas-e-recursos.md)). Usar só o que está **adotado**, listado nas seções dos agentes [Backend](../../../agents/dev-backend.md), [DevOps/SRE](../../../agents/devops-sre.md), [QA](../../../agents/qa.md), [Arquiteto](../../../agents/arquiteto.md). Em avaliação não entra no incremento sem piloto. Se esta página e o YAML divergirem, vale o YAML.
 

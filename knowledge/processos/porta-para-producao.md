@@ -12,12 +12,12 @@ O repositório privado no plano gratuito do GitHub não tem proteção de branch
 
 Limitações do portão, nesta versão:
 
-- Sys (autor) e Tzu (revisor) publicam com a mesma conta GitHub (`SamAlencar`). Filtrar o comentário por `user.login` não autentica o revisor. O script só aceita o formato do revisor, com a HEAD exata na primeira linha: `**Veredito: <texto>** (HEAD \`<sha>\`)`. O autor nunca escreve linha de Veredito. Separar a identidade do revisor (conta própria ou GitHub App) é a [VTX-227](../../backlog/projeto.yaml).
+- Sys (autor) e Tzu (revisor) publicam com a mesma conta GitHub (`SamAlencar`). Filtrar o comentário por `user.login` não autentica o revisor. O script só aceita o formato do revisor, com a HEAD exata na primeira linha: `` **Veredito: <texto>** (HEAD `<sha>`) ``. O autor nunca escreve linha de Veredito. Separar a identidade do revisor (conta própria ou GitHub App) é a [VTX-227](../../backlog/projeto.yaml).
 - O caráter sensível depende só da etiqueta "precisa do Samuel" no momento do merge. Se ela for removida, o script passa a exigir apenas **Aprovado**.
 
 ## 2. CI com autofix
 
-- Antes de abrir o PR, o agente roda localmente o que o CI roda. No vtx-core: `pip install -e ".[dev]"`, `ruff check --fix core scripts tests`, `mypy core/vtx_ifc`, `python -m unittest discover -s tests`, `python scripts/validar_backlog.py`, `python scripts/verificar_links.py`. O CI só verifica (`ruff check` e `mypy`, sem `--fix`).
+- Antes de abrir o PR, o agente roda localmente o que o CI roda. No vtx-core: `pip install -e ".[dev]"`, `ruff check --fix core scripts tests`, `mypy core/vtx_ifc`, `python -m unittest discover -s tests`, `python scripts/validar_backlog.py`, `python scripts/verificar_links.py` e o markdownlint (`npm ci --ignore-scripts --prefix scripts/markdownlint && scripts/markdownlint/node_modules/.bin/markdownlint-cli2`, VTX-181). O CI só verifica (`ruff check` e `mypy`, sem `--fix`).
 - CI vermelho: quem abriu o PR lê o log (`gh run view <id> --log-failed`), corrige na mesma branch e espera de novo. Até **3 tentativas**; na quarta, para, registra no PR o que tentou e escala ao orquestrador.
 - O autofix é feito pelo agente, não por um bot de CI com permissão de escrita (isso seria `contents: write` no workflow, mudança sensível).
 - Nunca "consertar" CI apagando teste, baixando limiar ou pulando check. Se o teste estiver errado, isso vai explícito na descrição do PR.

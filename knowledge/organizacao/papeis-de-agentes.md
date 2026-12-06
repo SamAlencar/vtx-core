@@ -6,11 +6,11 @@
 
 - **Papel = conjunto de responsabilidades (accountabilities), não cargo.** O Scrum Guide 2020 trocou "papéis" por
   *accountabilities*: Product Owner (valor do produto e backlog), Scrum Master (eficácia do time) e Developers
-  (incremento com qualidade, segundo a Definition of Done) [1][2]. Para agentes, isso significa: cada agente tem um
+  (incremento com qualidade, segundo a Definition of Done) [1], [2]. Para agentes, isso significa: cada agente tem um
   escopo claro de **o que entrega** e **pelo que responde**.
 - **Especialização + artefatos estruturados.** Frameworks multiagente de software (MetaGPT, ChatDev) mostram que
   agentes com papéis especializados que se comunicam por **documentos padronizados** (PRD, design, lista de tarefas,
-  testes) produzem resultados mais consistentes e com menos alucinação do que conversa livre [3][4].
+  testes) produzem resultados mais consistentes e com menos alucinação do que conversa livre [3], [4].
   O MetaGPT modela uma empresa com Product Manager, Arquiteto, Gerente de Projeto, Engenheiro e QA [3].
 - **Carga cognitiva limitada.** Team Topologies organiza times em quatro tipos (stream-aligned, platform, enabling,
   complicated-subsystem) para reduzir a carga cognitiva de quem entrega valor [5]. Para agentes, "carga cognitiva"
@@ -49,7 +49,7 @@ Princípio: **começar enxuto** (núcleo de 7 agentes) e ativar especialistas so
 
 ### 2.3 Fluxo padrão (SOP)
 
-```
+```text
 Cliente/Samuel → Produto (PRD) → Arquiteto (design/ADRs) → Orquestrador (tarefas)
    → Devs (código+testes) → QA (validação) → Segurança (se aplicável) → DevOps (deploy)
    → Orquestrador (registro no backlog → painel)

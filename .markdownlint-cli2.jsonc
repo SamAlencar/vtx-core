@@ -1,0 +1,27 @@
+{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD022": false,
+    "MD028": false,
+    "MD031": false,
+    "MD032": false,
+    "MD034": false,
+    "MD036": false,
+    "MD049": false,
+    "MD050": false,
+    "MD058": false,
+    "MD060": false,
+    "MD024": {"siblings_only": true},
+    "MD033": {"allowed_elements": ["a"]}
+  },
+  "globs": ["**/*.md"],
+  "gitignore": true,
+  "ignores": [
+    "**/node_modules/**",
+    "knowledge/ROADMAP.md",
+    ".cursor/skills/brainstorming/**",
+    ".cursor/skills/writing-plans/**",
+    ".cursor/skills/verification-before-completion/**"
+  ]
+}

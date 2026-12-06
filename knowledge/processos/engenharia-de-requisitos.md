@@ -27,7 +27,7 @@ Técnicas de elicitação por situação: entrevista (padrão), análise de docu
 ## 3. Como escrever
 
 **História de usuário** (Cohn), com critérios INVEST (independente, negociável, valiosa, estimável, pequena, testável):
-```
+```text
 Como <perfil>, quero <ação> para <benefício>.
 ```
 

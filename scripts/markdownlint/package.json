@@ -1,0 +1,9 @@
+{
+  "name": "vtx-core-markdownlint",
+  "private": true,
+  "description": "VTX-181: markdownlint-cli2 fixado para o lint de Markdown (local e CI).",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "markdownlint-cli2": "0.24.2"
+  }
+}

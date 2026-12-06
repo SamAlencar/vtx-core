@@ -74,7 +74,7 @@ Regras de sempre: só leitura dos repositórios (nunca rodar instaladores, hooks
 ## KokonutUI (kokonut-labs/kokonutui) — avaliado 2026-10-26
 - **O que é:** 100+ componentes React com Tailwind, shadcn/ui e Motion, distribuídos como registro do shadcn (o código é copiado para components/kokonutui/ e fica nosso). MIT, ~2,2k estrelas, commit d33a196. Tem versão Pro paga, que não usamos.
 - **Uso:** encaixa direto no stack (Next.js + Tailwind/shadcn). Fonte de componentes animados para sites (VTX, Tekto, med-hub) e telas da plataforma-projetos. Junto com thinking-orbs para estados de IA.
-- **Regras:** só componentes gratuitos; adicionar um a um pelo shadcn CLI fixando o commit (kokonut-labs/kokonutui/<nome>), revisar o código e as dependências antes do commit; passar pelos princípios de UX (animação com propósito, respeitar prefers-reduced-motion). MIT permite uso em clientes com atribuição.
+- **Regras:** só componentes gratuitos; adicionar um a um pelo shadcn CLI fixando o commit (kokonut-labs/kokonutui/`<nome>`), revisar o código e as dependências antes do commit; passar pelos princípios de UX (animação com propósito, respeitar prefers-reduced-motion). MIT permite uso em clientes com atribuição.
 - **Decisão:** adotar como biblioteca de componentes de referência.
 
 ## Cult UI (nolly-studio/cult-ui) — avaliado 2026-10-26

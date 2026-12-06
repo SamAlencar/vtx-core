@@ -15,7 +15,7 @@ Uma frase com o resultado esperado para o cliente.
 
 ## Histórias e critérios de aceite
 
-- Como <persona>, quero <ação>, para <valor>.
+- Como `<persona>`, quero `<ação>`, para `<valor>`.
   - Aceite: (dado / quando / então)
 
 ## Requisitos não funcionais
