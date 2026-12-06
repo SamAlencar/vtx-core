@@ -1727,7 +1727,7 @@ tarefas:
   area: Qualidade
   prioridade: 66
   status: concluído
-  entregavel: 'pyproject.toml + .markdownlint.json + .github/workflows/testes.yml'
+  entregavel: 'pyproject.toml + .markdownlint-cli2.jsonc + .github/workflows/testes.yml'
   notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P2 item 17. CI roda ruff e markdownlint com 0 erros. Ferramentas grátis. Pode apoiar-se no pyproject.toml da VTX-176, mas não depende dela (pode criar o arquivo se ainda não existir).'
 
 - id: VTX-182
