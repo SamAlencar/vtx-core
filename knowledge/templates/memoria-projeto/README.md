@@ -3,7 +3,7 @@
 > VTX-132 · Fase F12 · Ferramentas. Memória que sobrevive entre sessões, em Markdown versionado no git, lida **só quando a tarefa pedir**. Complementa o [mapa de codebase](../../engenharia/mapa-de-codebase.md) (estrutura) e os ADRs (decisões caras de reverter). Sem hooks, sem worker e sem serviço hospedado.
 
 ## 1. Conceitos essenciais
-- **Memory bank** = a pasta `docs/memoria/` no repositório do projeto, copiada a partir desta pasta-modelo.
+- **Memory bank** = a pasta `docs/memoria/` no repositório do projeto, copiada desta pasta-modelo pelo `scripts/bootstrap_projeto.sh` em todos os tipos (VTX-189; o README do cliente é um resumo próprio, sem links para o vtx-core).
 - Guarda o que a sessão seguinte precisa e que não cabe no mapa nem num ADR: jeito local, tentativa que falhou, alerta de segurança, estado do incremento aberto.
 - **Ponteiro sempre carregado; arquivo sob demanda** (camada 4 de [operação de agentes](../../processos/operacao-de-agentes.md)). Colar estes arquivos numa regra always-on gasta contexto à toa.
 - Segredos, tokens e dados pessoais **nunca** entram. Memória velha é pior do que memória nenhuma: quem muda o comportamento atualiza o arquivo no mesmo commit.

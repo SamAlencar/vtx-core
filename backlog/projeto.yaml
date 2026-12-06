@@ -1813,7 +1813,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 68
   status: a fazer
-  entregavel: scripts/bootstrap_projeto.sh + templates/projeto/docs/memoria/
+  entregavel: scripts/bootstrap_projeto.sh
   depende_de:
   - VTX-180
   notas: 'Seguimento da revisão do Tzu no PR #21 (item 5), 24/11/2026. Objetivo: o projeto gerado ter o memory bank (ou um ponteiro claro para o modelo em knowledge/templates/memoria-projeto/), já que a regra de tokens deixou docs/memoria/ em texto corrido. Arquivos afetados: templates/projeto/, scripts/bootstrap_projeto.sh, .cursor/rules/eficiencia-de-tokens.mdc se voltar a citar caminhos. Critério de aceite: o bootstrap gera docs/memoria/ (ou equivalente) no cliente; as crases das regras de tokens, se existirem, apontam para caminhos que existem no projeto gerado; o teste de bootstrap cobre isso.'

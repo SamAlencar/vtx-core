@@ -104,6 +104,34 @@ mkdir -p "$DEST/.cursor/rules"
 cp "$ROOT/.cursor/rules/eficiencia-de-tokens.mdc" "$DEST/.cursor/rules/"
 cp "$ROOT/.cursor/rules/economia-de-contexto.mdc" "$DEST/.cursor/rules/"
 
+# Memory bank (VTX-189): modelos da fonte única knowledge/templates/memoria-projeto/,
+# sem sobrescrever o que o template já trouxer. O README do catálogo cita
+# caminhos do vtx-core; o cliente recebe um README curto próprio.
+MEMORIA="$DEST/docs/memoria"
+mkdir -p "$MEMORIA"
+for modelo in padroes.md decisions.md troubleshooting.md contexto-ativo.md observacoes.md; do
+  [[ -e "$MEMORIA/$modelo" ]] || cp "$ROOT/knowledge/templates/memoria-projeto/$modelo" "$MEMORIA/"
+done
+if [[ ! -e "$MEMORIA/README.md" ]]; then
+  cat > "$MEMORIA/README.md" <<'MD'
+# Memory bank
+
+Memória entre sessões dos agentes, em Markdown versionado. Leia só o arquivo que a tarefa pedir; nunca carregue a pasta inteira.
+
+| Arquivo | Quando ler | Quando escrever |
+|---|---|---|
+| [padroes.md](padroes.md) | Ao implementar no assunto citado | Jeito local que se repete e não está num ADR |
+| [decisions.md](decisions.md) | Antes de reabrir um desvio | Decisão leve, ou ponteiro para o ADR em `docs/adr/` |
+| [troubleshooting.md](troubleshooting.md) | Ao bater no mesmo sintoma | Conserto não óbvio: `[Problema] -> [Falhou] -> [Solução]` |
+| [contexto-ativo.md](contexto-ativo.md) | No início de um incremento aberto | O que está aberto; enxugar ao fechar |
+| [observacoes.md](observacoes.md) | Busca por tipo ou data | Nota datada: `decision`, `bugfix` ou `security_alert` |
+
+Apague os exemplos `<...>` no primeiro uso. Quem muda o comportamento atualiza o arquivo no mesmo commit. Nunca entram segredos, tokens nem dados pessoais.
+
+Modelo e regras completas: [memória do projeto no vtx-core](https://github.com/SamAlencar/vtx-core/tree/main/knowledge/templates/memoria-projeto).
+MD
+fi
+
 # Troca o placeholder em arquivos de texto.
 while IFS= read -r -d '' arquivo; do
   if grep -q '__NOME_DO_PROJETO__' "$arquivo" 2>/dev/null; then
