@@ -33,7 +33,7 @@ afterEach(async () => {
 
 describe("servidor Node", () => {
   it("TRACE responde 405 com Allow e o servidor continua respondendo", async () => {
-    const porta = await subir(criarAppPadrao());
+    const porta = await subir(criarAppPadrao({ autenticar: async () => { throw new Error("sem auth neste teste"); } }));
     const trace = await enviar(porta, "TRACE");
     expect(trace.status).toBe(405);
     expect(trace.headers["allow"]).toBe(METODOS_ACEITOS);

@@ -5,13 +5,19 @@ import { randomUUID } from "node:crypto";
 import type * as z from "zod";
 import type { ErroCampo } from "../contrato/schemas.ts";
 import type { Contexto, Rota } from "../contrato/rota.ts";
-import { paraResponse, problema, type Resultado } from "./problema.ts";
+import { tokenDe, TokenInvalido, type Autenticador, type Usuario } from "./auth.ts";
+import { aplicarCors, responderPreflight, type OpcoesCors } from "./cors.ts";
+import { criarLimitador, type OpcoesLimite } from "./limite.ts";
+import { paraResponse, problema, TIPO_PROBLEMA, type Resultado } from "./problema.ts";
 
 export const TAMANHO_MAX_CORPO = 64 * 1024; // bytes
 
 export type OpcoesApp = {
   rotas: Rota[];
   contexto: Contexto;
+  autenticar: Autenticador; // obrigatório: rota sem `publica` exige JWT
+  cors?: OpcoesCors; // sem isto, nenhuma origem de navegador é liberada
+  limite?: OpcoesLimite; // rate limit por usuário autenticado
   documento?: unknown; // servido em GET /openapi.json
   tamanhoMaxCorpo?: number;
   log?: (registro: Record<string, unknown>) => void;
@@ -59,10 +65,17 @@ async function lerTexto(req: Request, limite: number): Promise<string> {
   return new TextDecoder().decode(Buffer.concat(partes));
 }
 
+/** 401 com WWW-Authenticate (RFC 6750 §3). */
+function naoAutenticado(tokenRuim: boolean): Resultado {
+  const desafio = tokenRuim ? 'Bearer realm="api", error="invalid_token"' : 'Bearer realm="api"';
+  return { ...problema(401, "Autenticação necessária", { detail: "Envie Authorization: Bearer <access token do Supabase>." }), headers: { "content-type": TIPO_PROBLEMA, "www-authenticate": desafio } };
+}
+
 export function criarApp(opcoes: OpcoesApp) {
   const compiladas = opcoes.rotas.map(compilar);
   const limite = opcoes.tamanhoMaxCorpo ?? TAMANHO_MAX_CORPO;
   const log = opcoes.log ?? ((r) => console.error(JSON.stringify(r)));
+  const limitar = opcoes.limite && criarLimitador(opcoes.limite);
 
   async function tratar(req: Request): Promise<Resultado> {
     const url = new URL(req.url);
@@ -79,6 +92,23 @@ export function criarApp(opcoes: OpcoesApp) {
     }
 
     const { rota } = alvo;
+
+    // Autenticação antes de ler o corpo: sem token válido, nada é processado.
+    let usuario: Usuario | null = null;
+    if (!rota.publica) {
+      const bruto = req.headers.get("authorization");
+      const token = tokenDe(bruto);
+      if (!token) return naoAutenticado(bruto !== null);
+      try {
+        usuario = await opcoes.autenticar(token);
+      } catch (err) {
+        if (err instanceof TokenInvalido) return naoAutenticado(true);
+        throw err;
+      }
+      if (usuario.anonimo && !rota.aceitaAnonimo) return problema(403, "Sessão anônima não pode usar esta rota", { detail: "Entre com uma conta permanente." });
+      const esperar = limitar ? limitar(usuario.id) : 0;
+      if (esperar > 0) return { ...problema(429, "Muitas requisições"), headers: { "content-type": TIPO_PROBLEMA, "retry-after": String(esperar) } };
+    }
     const e = rota.entrada ?? {};
     const grupos = alvo.regex.exec(url.pathname) ?? [];
     const brutos = { path: {} as Record<string, string>, query: Object.fromEntries(url.searchParams), header: Object.fromEntries(req.headers) };
@@ -120,19 +150,26 @@ export function criarApp(opcoes: OpcoesApp) {
       corpo: validar("corpo", e.corpo, corpoBruto),
     };
     if (erros.length > 0) return problema(422, "Dados inválidos", { errors: erros });
-    return rota.executar(entrada, opcoes.contexto);
+    return rota.executar(entrada, { ...opcoes.contexto, usuario });
+  }
+
+  async function responder(req: Request): Promise<Response> {
+    try {
+      return paraResponse(await tratar(req));
+    } catch (err) {
+      const traceId = randomUUID();
+      // Só a mensagem e o traceId; nunca o corpo da requisição (pode ter dado pessoal).
+      log({ nivel: "erro", traceId, metodo: req.method, caminho: new URL(req.url).pathname, erro: err instanceof Error ? err.message : String(err) });
+      return paraResponse(problema(500, "Erro interno", { traceId }));
+    }
   }
 
   return {
     async fetch(req: Request): Promise<Response> {
-      try {
-        return paraResponse(await tratar(req));
-      } catch (err) {
-        const traceId = randomUUID();
-        // Só a mensagem e o traceId; nunca o corpo da requisição (pode ter dado pessoal).
-        log({ nivel: "erro", traceId, metodo: req.method, caminho: new URL(req.url).pathname, erro: err instanceof Error ? err.message : String(err) });
-        return paraResponse(problema(500, "Erro interno", { traceId }));
-      }
+      // Preflight antes do roteador e da autenticação (o navegador não manda token nele).
+      const preflight = responderPreflight(req, opcoes.cors);
+      if (preflight) return preflight;
+      return aplicarCors(req, await responder(req), opcoes.cors);
     },
   };
 }

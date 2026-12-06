@@ -9,6 +9,7 @@
       "get": {
         "operationId": "saude",
         "summary": "Health check (sem autenticação).",
+        "security": [],
         "responses": {
           "200": {
             "description": "API no ar.",
@@ -37,6 +38,11 @@
       "post": {
         "operationId": "criarItem",
         "summary": "Cria um item (idempotente com Idempotency-Key).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "in": "header",
@@ -107,6 +113,26 @@
               }
             }
           },
+          "401": {
+            "description": "Sem token, token expirado ou de outro projeto (WWW-Authenticate: Bearer).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sessão anônima do Supabase (is_anonymous).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Idempotency-Key repetida com outro corpo.",
             "content": {
@@ -147,6 +173,16 @@
               }
             }
           },
+          "429": {
+            "description": "Limite de requisições do usuário; veja Retry-After.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Erro inesperado; traceId para o suporte.",
             "content": {
@@ -162,6 +198,11 @@
       "get": {
         "operationId": "listarItens",
         "summary": "Lista itens por cursor.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "in": "query",
@@ -194,8 +235,38 @@
               }
             }
           },
+          "401": {
+            "description": "Sem token, token expirado ou de outro projeto (WWW-Authenticate: Bearer).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sessão anônima do Supabase (is_anonymous).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Falhou na validação; errors[] por campo.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições do usuário; veja Retry-After.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -221,6 +292,11 @@
       "get": {
         "operationId": "obterItem",
         "summary": "Lê um item.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "in": "path",
@@ -247,8 +323,28 @@
               }
             }
           },
+          "401": {
+            "description": "Sem token, token expirado ou de outro projeto (WWW-Authenticate: Bearer).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sessão anônima do Supabase (is_anonymous).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "Não existe.",
+            "description": "Não existe ou é de outro usuário (como a RLS: não revela o id).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -259,6 +355,16 @@
           },
           "422": {
             "description": "Falhou na validação; errors[] por campo.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições do usuário; veja Retry-After.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -424,6 +530,14 @@
           "proximoCursor"
         ],
         "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access token do Supabase Auth (aud authenticated)."
       }
     }
   }

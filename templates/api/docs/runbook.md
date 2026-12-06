@@ -5,6 +5,8 @@ Operação da API (DevOps/SRE).
 ## Rodar
 
 - Local: `npm run dev` (porta `PORT`, padrão 3000). Produção: `npm run build && npm start`.
+- Exige `SUPABASE_URL` (ver `.env.example`); sem ela o processo sai com código 1. `AUTH_DESATIVADA=1` só vale fora de `NODE_ENV=production`.
+- Falha ao baixar o JWKS do Supabase vira 500 com `traceId` (não 401); conferir rede e se o projeto usa chaves assimétricas (o JWKS vem vazio com o segredo legado).
 - Saúde: `GET /v1/saude` → 200 `{"status":"ok"}` sem autenticação. Contrato: `GET /openapi.json`.
 
 ## Contrato
@@ -15,6 +17,11 @@ Operação da API (DevOps/SRE).
 ## Publicar
 
 Preview e produção são A2 (Samuel): hospedagem, custo e quem recebe dado pessoal. Nada é publicado por este template.
+
+## Proteção
+
+- CORS: só as origens de `CORS_ORIGENS`. Rate limit: `LIMITE_POR_MINUTO` por usuário, em memória e por instância; 429 traz `Retry-After`.
+- Com mais de uma instância ou em serverless, o contador não é global: ligue a regra de rate limit gratuita do WAF da hospedagem (por IP, inclusive no login).
 
 ## Incidentes
 

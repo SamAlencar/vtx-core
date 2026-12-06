@@ -21,6 +21,13 @@ function errosAutomaticos(rota: Rota): Record<string, RespostaDoc> {
         }
       : {}),
     ...(e.path || e.query || e.header || e.corpo ? { "422": erro("Falhou na validação; errors[] por campo.") } : {}),
+    ...(rota.publica
+      ? {}
+      : {
+          "401": erro("Sem token, token expirado ou de outro projeto (WWW-Authenticate: Bearer)."),
+          ...(rota.aceitaAnonimo ? {} : { "403": erro("Sessão anônima do Supabase (is_anonymous).") }),
+          "429": erro("Limite de requisições do usuário; veja Retry-After."),
+        }),
     "500": erro("Erro inesperado; traceId para o suporte."),
   };
 }
@@ -31,6 +38,7 @@ function operacao(rota: Rota): ZodOpenApiOperationObject {
   return {
     operationId: rota.operationId,
     summary: rota.resumo,
+    security: rota.publica ? [] : [{ bearerAuth: [] }],
     ...(e.path || e.query || e.header
       ? { requestParams: { ...(e.path && { path: e.path }), ...(e.query && { query: e.query }), ...(e.header && { header: e.header }) } }
       : {}),
@@ -55,6 +63,15 @@ export function gerarDocumento(rotas: Rota[] = rotasPadrao) {
   for (const rota of rotas) {
     paths[rota.caminho] = { ...paths[rota.caminho], [rota.metodo]: operacao(rota) };
   }
-  const doc: ZodOpenApiObject = { openapi: "3.1.0", info: INFO, paths };
+  const doc: ZodOpenApiObject = {
+    openapi: "3.1.0",
+    info: INFO,
+    paths,
+    components: {
+      securitySchemes: {
+        bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT", description: "Access token do Supabase Auth (aud authenticated)." },
+      },
+    },
+  };
   return createDocument(doc);
 }

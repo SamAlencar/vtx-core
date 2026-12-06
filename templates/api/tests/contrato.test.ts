@@ -5,6 +5,7 @@ import addFormats from "ajv-formats";
 import { describe, expect, it } from "vitest";
 import { criarAppPadrao } from "../src/app-padrao.ts";
 import { gerarDocumento } from "../src/contrato/openapi.ts";
+import { autenticado, criarEmissor, USUARIO_A } from "./apoio-auth.ts";
 
 // Teste de contrato: o openapi.json commitado é o gerado, é OpenAPI 3.1 válido
 // e toda resposta real da API bate com o schema que o documento promete.
@@ -27,6 +28,7 @@ type Cenario = {
   req: (ids: Record<string, string>) => Request;
   status: number;
   guardar?: string;
+  como?: "sem-token" | "anonimo"; // padrão: usuário A autenticado
 };
 
 const json = { "content-type": "application/json" };
@@ -62,6 +64,8 @@ const cenarios: Cenario[] = [
   { nome: "item inexistente", caminho: "/v1/itens/{id}", metodo: "get", req: () => new Request(`${BASE}/v1/itens/0b1c2d3e-0000-4000-8000-000000000000`), status: 404 },
   { nome: "id inválido", caminho: "/v1/itens/{id}", metodo: "get", req: () => new Request(`${BASE}/v1/itens/x`), status: 422 },
   { nome: "lista", caminho: "/v1/itens", metodo: "get", req: () => new Request(`${BASE}/v1/itens?limite=1`), status: 200 },
+  { nome: "sem token", caminho: "/v1/itens", metodo: "get", req: () => new Request(`${BASE}/v1/itens`), status: 401, como: "sem-token" },
+  { nome: "sessão anônima", caminho: "/v1/itens", metodo: "get", req: () => new Request(`${BASE}/v1/itens`), status: 403, como: "anonimo" },
   { nome: "lista com limite inválido", caminho: "/v1/itens", metodo: "get", req: () => new Request(`${BASE}/v1/itens?limite=0`), status: 422 },
 ];
 
@@ -77,11 +81,17 @@ describe("contrato OpenAPI", () => {
   });
 
   it("respostas reais seguem o documento e todo 2xx documentado é exercitado", async () => {
-    const app = criarAppPadrao();
+    const emissor = await criarEmissor();
+    const cru = criarAppPadrao({ autenticar: emissor.autenticar });
+    const apps = {
+      "sem-token": cru,
+      anonimo: autenticado(cru, await emissor.bearer(USUARIO_A, { anonimo: true })),
+      usuario: autenticado(cru, await emissor.bearer(USUARIO_A)),
+    };
     const ids: Record<string, string> = {};
     const exercitados = new Set<string>();
     for (const c of cenarios) {
-      const r = await app.fetch(c.req(ids));
+      const r = await apps[c.como ?? "usuario"].fetch(c.req(ids));
       expect(r.status, c.nome).toBe(c.status);
       const op = documento.paths?.[c.caminho]?.[c.metodo];
       const resposta = op?.responses?.[String(c.status)];

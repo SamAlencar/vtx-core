@@ -1,9 +1,19 @@
-import { describe, expect, it } from "vitest";
-import { criarAppPadrao } from "../src/app-padrao.ts";
+import { beforeAll, describe, expect, it } from "vitest";
+import { criarAppPadrao, type ExtraAppPadrao } from "../src/app-padrao.ts";
+import { autenticado, criarEmissor, USUARIO_A } from "./apoio-auth.ts";
 
 const BASE = "http://api.teste";
 
-function postItem(app: ReturnType<typeof criarAppPadrao>, corpo: unknown, headers: Record<string, string> = {}) {
+// Todas as chamadas como o usuário A (a autenticação tem testes próprios em auth.test.ts).
+let emissor: Awaited<ReturnType<typeof criarEmissor>>;
+let tokenA: Record<string, string>;
+beforeAll(async () => {
+  emissor = await criarEmissor();
+  tokenA = await emissor.bearer(USUARIO_A);
+});
+const appA = (extra: Partial<ExtraAppPadrao> = {}) => autenticado(criarAppPadrao({ autenticar: emissor.autenticar, ...extra }), tokenA);
+
+function postItem(app: ReturnType<typeof appA>, corpo: unknown, headers: Record<string, string> = {}) {
   return app.fetch(
     new Request(`${BASE}/v1/itens`, {
       method: "POST",
@@ -15,7 +25,7 @@ function postItem(app: ReturnType<typeof criarAppPadrao>, corpo: unknown, header
 
 describe("itens", () => {
   it("cria com 201 e Location, aparando o nome", async () => {
-    const app = criarAppPadrao();
+    const app = appA();
     const r = await postItem(app, { nome: "  Pedido de teste  ", extra: "ignorado" });
     expect(r.status).toBe(201);
     const item = await r.json();
@@ -28,7 +38,7 @@ describe("itens", () => {
   });
 
   it("422 em Problem Details com erro por campo", async () => {
-    const r = await postItem(criarAppPadrao(), { nome: "ab" });
+    const r = await postItem(appA(), { nome: "ab" });
     expect(r.status).toBe(422);
     expect(r.headers.get("content-type")).toBe("application/problem+json");
     const p = await r.json();
@@ -38,7 +48,7 @@ describe("itens", () => {
   });
 
   it("400 para JSON malformado, 415 sem JSON e 413 acima do limite", async () => {
-    const app = criarAppPadrao();
+    const app = appA();
     expect((await postItem(app, "{nome:")).status).toBe(400);
     const semTipo = await app.fetch(new Request(`${BASE}/v1/itens`, { method: "POST", body: "nome=x" }));
     expect(semTipo.status).toBe(415);
@@ -47,13 +57,13 @@ describe("itens", () => {
   });
 
   it("404 para id inexistente e id mal formado vira 422", async () => {
-    const app = criarAppPadrao();
+    const app = appA();
     expect((await app.fetch(new Request(`${BASE}/v1/itens/0b1c2d3e-0000-4000-8000-000000000000`))).status).toBe(404);
     expect((await app.fetch(new Request(`${BASE}/v1/itens/nao-e-uuid`))).status).toBe(422);
   });
 
   it("404 para rota inexistente e 405 com Allow para método errado", async () => {
-    const app = criarAppPadrao();
+    const app = appA();
     expect((await app.fetch(new Request(`${BASE}/v1/nada`))).status).toBe(404);
     const r = await app.fetch(new Request(`${BASE}/v1/saude`, { method: "DELETE" }));
     expect(r.status).toBe(405);
@@ -61,7 +71,7 @@ describe("itens", () => {
   });
 
   it("Idempotency-Key: repetição devolve o mesmo item; corpo diferente dá 409", async () => {
-    const app = criarAppPadrao();
+    const app = appA();
     const chave = { "idempotency-key": "pedido-123" };
     const a = await postItem(app, { nome: "Primeiro" }, chave);
     const b = await postItem(app, { nome: "Primeiro" }, chave);
@@ -74,7 +84,7 @@ describe("itens", () => {
   });
 
   it("lista paginada por cursor com limite máximo", async () => {
-    const app = criarAppPadrao();
+    const app = appA();
     for (const n of ["Item um", "Item dois", "Item três"]) await postItem(app, { nome: n });
     const p1 = await (await app.fetch(new Request(`${BASE}/v1/itens?limite=2`))).json();
     expect(p1.itens.map((i: { nome: string }) => i.nome)).toEqual(["Item um", "Item dois"]);
@@ -88,7 +98,7 @@ describe("itens", () => {
 
   it("500 genérico com traceId, sem detalhe interno", async () => {
     const logs: unknown[] = [];
-    const app = criarAppPadrao({
+    const app = appA({
       log: (r) => logs.push(r),
       repositorio: {
         criar: async () => { throw new Error("segredo do banco"); },

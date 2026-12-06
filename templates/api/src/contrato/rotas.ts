@@ -3,7 +3,7 @@
 import * as z from "zod";
 import { problema } from "../http/problema.ts";
 import { CursorInvalido } from "../itens/repositorio.ts";
-import { definirRota, type Rota } from "./rota.ts";
+import { definirRota, donoDe, type Rota } from "./rota.ts";
 import {
   CabecalhoIdempotencia,
   ConsultaLista,
@@ -23,6 +23,7 @@ export const rotas: Rota[] = [
     caminho: "/v1/saude",
     operationId: "saude",
     resumo: "Health check (sem autenticação).",
+    publica: true,
     respostas: { "200": { descricao: "API no ar.", schema: Saude } },
     executar: () => ({ status: 200, corpo: { status: "ok" } }),
   }),
@@ -38,7 +39,7 @@ export const rotas: Rota[] = [
       "409": { descricao: "Idempotency-Key repetida com outro corpo.", schema: Problema, tipo: "application/problem+json" },
     },
     executar: async ({ header, corpo }, ctx) => {
-      const r = await ctx.repositorio.criar(corpo, header["idempotency-key"]);
+      const r = await ctx.repositorio.criar(donoDe(ctx), corpo, header["idempotency-key"]);
       if (r.tipo === "conflito") return problema(409, "Idempotency-Key já usada com outro corpo");
       return { status: r.tipo === "criado" ? 201 : 200, corpo: r.item, headers: { location: local(r.item.id) } };
     },
@@ -52,7 +53,7 @@ export const rotas: Rota[] = [
     respostas: { "200": { descricao: "Página de itens.", schema: ListaItens } },
     executar: async ({ query }, ctx) => {
       try {
-        return { status: 200, corpo: await ctx.repositorio.listar(query.limite, query.cursor) };
+        return { status: 200, corpo: await ctx.repositorio.listar(donoDe(ctx), query.limite, query.cursor) };
       } catch (e) {
         if (e instanceof CursorInvalido) {
           return problema(422, "Dados inválidos", { errors: [{ local: "query", campo: "cursor", mensagem: "cursor inválido" }] });
@@ -69,10 +70,10 @@ export const rotas: Rota[] = [
     entrada: { path: ParamsItem },
     respostas: {
       "200": { descricao: "Item.", schema: Item },
-      "404": { descricao: "Não existe.", schema: Problema, tipo: "application/problem+json" },
+      "404": { descricao: "Não existe ou é de outro usuário (como a RLS: não revela o id).", schema: Problema, tipo: "application/problem+json" },
     },
     executar: async ({ path }, ctx) => {
-      const item = await ctx.repositorio.obter(path.id);
+      const item = await ctx.repositorio.obter(donoDe(ctx), path.id);
       return item ? { status: 200, corpo: item } : problema(404, "Item não encontrado");
     },
   }),
