@@ -26,6 +26,7 @@ As regras usam `globs` e só entram quando o contexto combina. O detalhe do pape
 - Contexto mínimo: busque com `rg` e leia trechos; não varra o repositório.
 - Memory bank e mapa de codebase são leitura sob demanda nos repositórios de cliente (modelos em [memoria-projeto](knowledge/templates/memoria-projeto/README.md) e [mapa de codebase](knowledge/engenharia/mapa-de-codebase.md)).
 - Skills em [`.cursor/skills/`](.cursor/skills/) sob demanda, conforme o SKILL.md de cada uma. Skill, regra ou MCP de terceiro só entra depois da [auditoria](knowledge/seguranca/auditoria-de-skills.md).
+- Push direto em `main` é recusado pelo hook `.githooks/pre-push`; instale uma vez por clone com `scripts/instalar_hooks.sh` (VTX-225).
 - Uma sessão não planeja, implementa e aprova a mesma entrega ([topologia de agentes](knowledge/processos/topologia-de-agentes.md)).
 
 ## Pronto

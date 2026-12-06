@@ -1,0 +1,15 @@
+#!/bin/sh
+# vtx-core VTX-225: recusa push que atualiza ou apaga a main.
+# Instale com scripts/instalar_hooks.sh. O git passa no stdin uma linha por ref:
+#   <local-ref> <local-sha> <remote-ref> <remote-sha>
+# e já resolveu o refspec, então `git push origin main`, `HEAD:main`, `:main`,
+# `--all` e `git push` sem argumentos com upstream em main chegam como
+# remote-ref = refs/heads/main. Limite: `git push --no-verify` pula este hook.
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push (VTX-225): push para main recusado ($local_ref -> $remote_ref em $1). Abra um PR e mescle por scripts/mesclar_pr.sh." >&2
+    status=1
+  fi
+done
+exit "$status"
