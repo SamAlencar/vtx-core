@@ -42,8 +42,14 @@ GitHub Pages serve página estática; este template é Next.js, então não é o
 ## Saúde, monitor e logs
 
 - **Health:** `GET /api/health` responde **200** com `{"status":"ok"}`, sem autenticação e sem cache (`app/api/health/route.ts`). É liveness: não consulta o Supabase. O monitor aponta para essa rota.
-- **Monitor gratuito:** UptimeRobot ou Better Stack Uptime (tier free), intervalo 5 min, alerta para o e-mail do canal de suporte abaixo. Registrar aqui a URL do monitor após o go-live.
-- **URL do monitor:** _preencher no go-live_
+- **Monitor gratuito:** um monitor HTTP só, em `/api/health`, alerta por e-mail (sem SMS, que é pago). Padrão: UptimeRobot Free (50 monitores, intervalo de 5 min, uso comercial permitido segundo [a página de preços](https://uptimerobot.com/pricing/), conferida em 06/12/2026). Alternativa: Better Stack Free (10 monitores, checagem a cada 3 min, [doc](https://betterstack.com/docs/uptime/check-frequency/)). Plano pago é A2.
+- **Registro versionado:** [`ops/monitor.json`](../ops/monitor.json). O teste `tests/unit/monitor.test.ts` barra intervalo abaixo do free, alerta que não seja e-mail e monitor registrado sem URL pública, e-mail e data.
+- **Configurar no go-live** (junto com o deploy de produção, que é A2):
+  1. Entrar no provedor com a conta da VTX ou do cliente (plano free, sem cartão).
+  2. Criar monitor HTTP(s) para `<url_publica>/api/health`, esperando 200, no intervalo de `intervalo_minutos`.
+  3. Alerta: só o e-mail do canal de suporte abaixo.
+  4. Abrir `<url_publica>/api/health` e conferir `{"status":"ok"}`; no painel, o monitor fica "Up".
+  5. Preencher em `ops/monitor.json`: `url_publica`, `alerta.destino`, `url_do_monitor` (página do monitor ou status page) e `configurado_em` (AAAA-MM-DD); rodar `npm test` e commitar.
 - Logs do preview Cloudflare: painel Pages/Workers (retenção curta no Free).
 
 ## Canal de suporte
