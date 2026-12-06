@@ -331,7 +331,7 @@ tarefas:
   fase: F5
   area: Base de Conhecimento
   prioridade: 63
-  status: a fazer
+  status: concluído
   entregavel: knowledge/gestao/gestao-de-projetos.md
 - id: VTX-030
   titulo: Estimativas e planejamento
@@ -1726,7 +1726,7 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 66
-  status: a fazer
+  status: concluído
   entregavel: 'pyproject.toml + .markdownlint.json + .github/workflows/testes.yml'
   notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P2 item 17. CI roda ruff e markdownlint com 0 erros. Ferramentas grátis. Pode apoiar-se no pyproject.toml da VTX-176, mas não depende dela (pode criar o arquivo se ainda não existir).'
 
@@ -1801,7 +1801,7 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 67
-  status: a fazer
+  status: concluído
   entregavel: knowledge/templates/cursor/README.md
   depende_de:
   - VTX-180
@@ -1812,7 +1812,7 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 68
-  status: a fazer
+  status: concluído
   entregavel: scripts/bootstrap_projeto.sh
   depende_de:
   - VTX-180
@@ -2106,7 +2106,7 @@ tarefas:
   fase: F1
   area: Qualidade
   prioridade: 65
-  status: a fazer
+  status: concluído
   entregavel: .githooks/pre-push
   notas: 'Seguimento da revisão do Tzu no PR #28 (item 1), 26/11/2026. O repositório privado no plano gratuito não tem proteção de branch (API 403); o .cursor/cli.json é hoje a única barreira técnica contra push direto em main, e não cobre git push sem argumentos nem contorno via Shell. Tarefa: hook de pre-push local que rejeita push para main (incluindo refspec e git push sem argumentos quando o upstream é main) e, quando o plano do GitHub permitir, ruleset de proteção. Arquivos: .githooks/pre-push (ou caminho equivalente documentado no AGENTS.md), teste do hook, knowledge/ferramentas/ia-dev/cursor.md §8. Aceite: o hook rejeita git push origin main, git push origin HEAD:main e git push sem argumentos com upstream em main, e deixa passar push da branch do PR; documentar o limite se o hook puder ser contornado com --no-verify (já negado no cli.json). Relacionada à VTX-214 (script de merge).'
 
