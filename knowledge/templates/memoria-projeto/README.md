@@ -20,7 +20,7 @@
 
 No projeto, o caminho canônico é `docs/memoria/`. Apague os exemplos ao copiar. Decisão que passa nos [três critérios de ADR](../../engenharia/arquitetura-de-software.md) continua em `docs/adr/`; aqui só se aponta para ela.
 
-Formato de troubleshooting, já usado na [regra de eficiência](../cursor/eficiencia-de-tokens.mdc):
+Formato de troubleshooting, já usado na [regra de eficiência](../../../.cursor/rules/eficiencia-de-tokens.mdc):
 
 ```text
 [Problema] -> [Falhou] -> [Solução]

@@ -129,10 +129,11 @@ class TestBootstrapProjeto(unittest.TestCase):
         ]
         for nome in nomes:
             fonte = (RAIZ / ".cursor" / "rules" / nome).read_bytes()
-            catalogo = (RAIZ / "knowledge" / "templates" / "cursor" / nome).read_bytes()
             template = (RAIZ / "templates" / "projeto" / ".cursor" / "rules" / nome).read_bytes()
-            self.assertEqual(fonte, catalogo, nome)
             self.assertEqual(fonte, template, nome)
+            # VTX-188: fonte única em .cursor/rules/; o catálogo não guarda cópia.
+            catalogo = RAIZ / "knowledge" / "templates" / "cursor" / nome
+            self.assertFalse(catalogo.exists(), f"cópia redundante de {nome} no catálogo")
 
     def test_regras_por_papel_do_projeto_gerado_citam_caminhos_existentes(self):
         try:
