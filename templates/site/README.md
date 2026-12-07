@@ -37,3 +37,7 @@ Validação com Zod em [`lib/contato.ts`](lib/contato.ts) e envio por `POST` JSO
 ## Preview e hospedagem
 
 Ver [docs/runbook.md](docs/runbook.md). Publicar (preview ou produção) é A2.
+
+## Hook de segredos
+
+Instale uma vez: `pip install pre-commit && pre-commit install`. O hook roda [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1 antes de cada commit (`.pre-commit-config.yaml`). Não use `--no-verify`.

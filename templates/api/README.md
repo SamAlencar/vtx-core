@@ -31,3 +31,7 @@ npm run build && npm start
 | Dados (troque a memória por Supabase) | `src/itens/repositorio.ts` |
 
 Agentes: leia [AGENTS.md](AGENTS.md).
+
+## Hook de segredos
+
+Instale uma vez: `pip install pre-commit && pre-commit install`. O hook roda [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1 antes de cada commit (`.pre-commit-config.yaml`). Não use `--no-verify`.

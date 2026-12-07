@@ -18,6 +18,10 @@ Repositório de cliente da VTX, gerado por `scripts/bootstrap_projeto.sh`.
 - `src/hello.py` e `tests/test_hello.py` — exemplo inicial (substitua pelo código do projeto)
 - `.env.example` — variáveis de ambiente; copie para `.env` e não commite o `.env`
 
+## Hook de segredos
+
+Instale uma vez: `pip install pre-commit && pre-commit install`. O hook roda [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1 antes de cada commit (`.pre-commit-config.yaml`). Não use `--no-verify`.
+
 ## Isolamento e segredos
 
 Este é o repositório do cliente: código, dados e *GitHub Secrets* ficam aqui, não no vtx-core. Use `.env` local (veja `.env.example`) e nunca o commite. Política: no vtx-core, `knowledge/seguranca/isolamento-clientes.md`.
