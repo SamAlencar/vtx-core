@@ -48,6 +48,14 @@ class TestHigieneSegredos(unittest.TestCase):
         self.assertIn("pre-commit install", readme)
         self.assertIn("gitleaks", readme)
 
+    def test_ci_valida_o_hook_pre_commit(self):
+        """VTX-191: o job qualidade valida o .pre-commit-config.yaml e roda o hook, além do gitleaks no diff."""
+        ci = (RAIZ / ".github/workflows/testes.yml").read_text(encoding="utf-8")
+        self.assertIn("pre-commit validate-config .pre-commit-config.yaml", ci)
+        self.assertIn("pre-commit run gitleaks --files .pre-commit-config.yaml", ci)
+        self.assertIn("./gitleaks detect", ci)
+        self.assertLess(ci.index("./gitleaks detect"), ci.index("pre-commit validate-config"))
+
 
 if __name__ == "__main__":
     unittest.main()
