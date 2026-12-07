@@ -12,3 +12,9 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR aberto em 07/12/2026 (rodada das 08:36, uma tarefa só: cota semanal em 71,2% na segunda). Escolha: VTX-201/197 seguem com A2 do Samuel; VTX-202 recorte 3 é grande para a cota; VTX-203 só com cliente de app; VTX-186 exige rodadas A/B; VTX-034 está no PR #69 esperando veredito; VTX-191 é pequena e tem a dependência (VTX-173) concluída. Entregue: passo 'Validar o hook pre-commit de gitleaks (VTX-191)' no job qualidade de .github/workflows/testes.yml (pre-commit 4.7.0 fixado, validate-config e pre-commit run gitleaks no próprio arquivo, depois do gitleaks no diff, que continua igual); teste tests/test_higiene_segredos.py::test_ci_valida_o_hook_pre_commit; plano em docs/planos/2026-12-07-vtx-191.md. Mexe em workflow: etiqueta precisa do Samuel (aval delegado ao revisor de IA). Vira concluído no merge. Skills: writing-plans (plano curto; ajudou a fixar o que fica no passo do diff e o que é novo), verification-before-completion (teste vermelho com o workflow da main e verde depois; vermelho manual: config sem hooks faz validate-config sair 1 e id gitleakz faz o run falhar; hook real instalado e Passed em ~14 s; unittest, validar_backlog, verificar_links, markdownlint, CI). Bibliotecas: pre-commit 4.7.0 (MIT). Ferramentas: venv, pre-commit, gh. Como foi: ajudou; barato."
+  - id: VTX-034
+    titulo: "Template de história de usuário e critérios de aceite"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #69 mesclado em 07/12/2026 (squash 1a3ffd2; veredito Aprovado do revisor de IA na HEAD final 1e2f5c9, CI 22/22, sem etiqueta: doc e teste). Rodada das 10:36 sem tarefa nova: cota semanal em 74,9% na segunda. Skills, ferramentas e entrega no diário de 05/12."
