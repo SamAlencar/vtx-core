@@ -247,3 +247,9 @@ jobs:
             ./gitleaks detect --no-banner --redact --log-opts="-1"
           fi
 
+      - name: Validar o hook pre-commit de gitleaks (VTX-191)
+        run: |
+          pip install pre-commit==4.7.0
+          pre-commit validate-config .pre-commit-config.yaml
+          pre-commit run gitleaks --files .pre-commit-config.yaml
+

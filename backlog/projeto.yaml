@@ -1824,7 +1824,7 @@ tarefas:
   area: Segurança
   prioridade: 69
   status: a fazer
-  entregavel: templates/projeto/.pre-commit-config.yaml
+  entregavel: scripts/bootstrap_projeto.sh
   depende_de:
   - VTX-173
   notas: 'Seguimento da revisão do Tzu no PR #21 (item 7), 24/11/2026. Objetivo: o repositório de cliente herdar a mesma higiene da raiz (hook local com gitleaks). Arquivos afetados: templates/projeto/.pre-commit-config.yaml, templates/projeto/README.md, scripts/bootstrap_projeto.sh se precisar. Critério de aceite: o projeto gerado pelo bootstrap tem .pre-commit-config.yaml com gitleaks na mesma versão do CI (8.30.1); o README do cliente documenta a instalação; o teste de bootstrap confere o arquivo.'
