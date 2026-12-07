@@ -31,7 +31,7 @@ Técnicas de elicitação por situação: entrevista (padrão), análise de docu
 Como <perfil>, quero <ação> para <benefício>.
 ```
 
-**Critérios de aceite** em Gherkin (viram teste automatizado pelo QA):
+**Critérios de aceite** em Gherkin (viram teste automatizado pelo QA). Modelo completo para copiar, com INVEST e exemplo: [história de usuário](../templates/historia-de-usuario.md).
 ```gherkin
 Cenário: horário já ocupado
   Dado que o horário 10h de 20/11 está reservado

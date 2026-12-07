@@ -72,6 +72,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 65 | [LGPD e compliance técnico](seguranca/lgpd-compliance.md) | Segurança | v1 | 2026-12-05 |
 | 66 | [Gestão de projetos, riscos e comunicação com cliente](gestao/gestao-de-projetos.md) | Gestão | v1 | 2026-12-05 |
 | 67 | [Estimativas e planejamento](gestao/estimativas.md) | Gestão | v1 | 2026-12-05 |
+| 68 | [Modelo de história de usuário e critérios de aceite](templates/historia-de-usuario.md) | Templates | v1 | 2026-12-05 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.
