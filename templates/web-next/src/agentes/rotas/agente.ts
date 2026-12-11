@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { usuarioDaRequisicao, type Usuario } from "@/lib/auth";
+import { criarLimitador, type Limitador, type OpcoesLimite } from "@/lib/http/limite";
 import { problema } from "@/lib/http/problema";
 import { entradaAssistente, saidaAssistente } from "@/src/agentes/contrato";
 import { ErroAgente, type CodigoErro } from "@/src/agentes/harness";
@@ -11,7 +13,35 @@ type ContextoRota = { params: Promise<{ agente: string }> };
 
 export type DepsRotaAgente = {
   executar?: (pedido: PedidoExemplo) => ReturnType<typeof executarExemplo>;
+  /** Usuário do Bearer (padrão: JWT do Supabase, `usuarioDaRequisicao`). */
+  autenticar?: (req: Request) => Promise<Usuario | null>;
+  /** Limitador pronto (testes) ou opções do limite por usuário. */
+  limitar?: Limitador;
+  limite?: OpcoesLimite;
 };
+
+/** VTX-226: 20 chamadas por usuário por minuto, por instância. */
+export const LIMITE_ROTA_AGENTE: OpcoesLimite = { maximo: 20, janelaMs: 60_000 };
+
+/** Chave do modo demo local (tela /assistente sem login, só com modelo falso). */
+export const USUARIO_DEMO_LOCAL = "demo-local";
+
+const limitarPadrao = criarLimitador(LIMITE_ROTA_AGENTE);
+
+function temBearer(req: Request): boolean {
+  return /^Bearer\s+.+$/i.test(req.headers.get("authorization") ?? "");
+}
+
+/**
+ * Sem login na tela /assistente: sem token, só segue no modo demo local, onde
+ * nenhum modelo pago roda (modelo falso ligado e fora de produção).
+ */
+function modoDemoLocal(): boolean {
+  return (
+    process.env.AGENT_MODELO_FALSO === "1" &&
+    process.env.NODE_ENV !== "production"
+  );
+}
 
 function statusDe(codigo: CodigoErro): number {
   if (codigo === "PARAMETRO_INVALIDO" || codigo === "REGRA_VIOLADA") {
@@ -78,12 +108,47 @@ function respostaErro(erro: ErroAgente): Response {
 
 export function criarPost(deps: DepsRotaAgente = {}) {
   const executar = deps.executar ?? executarExemplo;
+  const autenticar = deps.autenticar ?? usuarioDaRequisicao;
+  const limitar =
+    deps.limitar ??
+    (deps.limite ? criarLimitador(deps.limite) : limitarPadrao);
   return async function POST(req: Request, ctx: ContextoRota): Promise<Response> {
     const { agente } = await ctx.params;
     if (!AGENTES.has(agente)) {
       return NextResponse.json(
         problema(404, "Agente desconhecido", `Não há agente "${agente}".`),
         { status: 404 },
+      );
+    }
+
+    // VTX-226: autenticação e limite antes de ler o corpo e de usar o modelo.
+    const usuario = await autenticar(req);
+    let chave: string;
+    if (usuario) {
+      chave = usuario.id;
+    } else if (!temBearer(req) && modoDemoLocal()) {
+      chave = USUARIO_DEMO_LOCAL;
+    } else {
+      return NextResponse.json(
+        problema(
+          401,
+          "Não autenticado",
+          "Envie Authorization: Bearer com a sessão do usuário.",
+        ),
+        { status: 401 },
+      );
+    }
+    const esperar = limitar(chave);
+    if (esperar > 0) {
+      return NextResponse.json(
+        problema(
+          429,
+          "Muitas requisições",
+          `Limite de chamadas ao agente atingido. Tente de novo em ${esperar} s.`,
+          "about:blank",
+          { codigo: "LIMITE_EXCEDIDO" },
+        ),
+        { status: 429, headers: { "retry-after": String(esperar) } },
       );
     }
 

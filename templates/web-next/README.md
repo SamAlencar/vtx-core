@@ -37,6 +37,8 @@ A tela [`/assistente`](app/assistente/page.tsx) e o `POST /api/agentes/exemplo` 
 
 Para um provedor real, implemente a obtenção do modelo em `src/agentes/servicos/exemplo.ts` (`modeloPadrao`), instanciando o SDK só em `src/agentes/harness/`, com a chave só no servidor (veja [`.env.example`](.env.example)). Ligar um provedor real é A2.
 
+**Autenticação e limite (VTX-226):** `POST /api/agentes/[agente]` exige `Authorization: Bearer <jwt do Supabase>` (401 sem token válido) e aceita até 20 chamadas por usuário por minuto (429 com `Retry-After` e `codigo: "LIMITE_EXCEDIDO"` acima disso; contagem em memória, por instância). Exceção só para a tela `/assistente`, que não tem login: sem token, a rota segue como `demo-local` apenas com `AGENT_MODELO_FALSO=1` e fora de produção, onde nenhum modelo pago roda; o modo demo também tem limite. Token inválido nunca cai no modo demo.
+
 ## Hook de segredos
 
 Instale uma vez: `pip install pre-commit && pre-commit install`. O hook roda [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1 antes de cada commit (`.pre-commit-config.yaml`). Não use `--no-verify`.
