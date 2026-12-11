@@ -1291,7 +1291,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 86
   status: a fazer
-  entregavel: '.cursor/rules/ (common-*, typescript, react, react-native, python) e knowledge/templates/cursor/'
+  entregavel: '.cursor/rules/stacks/ (comum, typescript, react, react-native, python) e knowledge/templates/cursor/'
   depende_de:
   - VTX-017
   - VTX-058
