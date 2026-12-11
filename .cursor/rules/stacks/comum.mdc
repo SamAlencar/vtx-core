@@ -1,6 +1,6 @@
 ---
 description: Regras comuns de código para qualquer stack (adaptadas do ECC) — VTX-138
-globs: "**/*.ts,**/*.tsx,**/*.js,**/*.jsx,**/*.mjs,**/*.py,**/*.sh,**/*.sql"
+globs: "**/*.ts,**/*.tsx,**/*.js,**/*.jsx,**/*.mjs,**/*.py,**/*.sh"
 alwaysApply: false
 ---
 

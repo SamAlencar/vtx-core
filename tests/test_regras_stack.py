@@ -18,11 +18,12 @@ README = RAIZ / "knowledge" / "templates" / "cursor" / "README.md"
 LIMITE_LINHAS = 40
 
 # Exemplo real que cada regra precisa alcançar (fnmatch é só fumaça: * atravessa /).
-EXEMPLOS = {
+EXEMPLOS: dict[str, str | None] = {
     "comum.mdc": "templates/api/src/http/app.ts",
     "typescript.mdc": "templates/api/src/config.ts",
     "react.mdc": "templates/web-next/app/page.tsx",
-    "react-native.mdc": "templates/projeto/README.md",
+    # Ainda não há app Expo no repositório; o template virá em templates/app-expo/ (VTX-203).
+    "react-native.mdc": None,
     "python.mdc": "scripts/backlog_lib.py",
 }
 NAO_DEVE_CASAR = ["knowledge/INDEX.md", "backlog/projeto.yaml"]
@@ -57,7 +58,7 @@ class TestRegrasStack(unittest.TestCase):
         for nome, exemplo in EXEMPLOS.items():
             globs = _globs((PASTA / nome).read_text(encoding="utf-8"))
             self.assertTrue(globs, nome)
-            if nome != "react-native.mdc":
+            if exemplo is not None:
                 self.assertTrue((RAIZ / exemplo).is_file(), exemplo)
                 self.assertTrue(_casa(exemplo, globs), f"{nome}: {exemplo}")
             for c in NAO_DEVE_CASAR:
