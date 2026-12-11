@@ -1,6 +1,6 @@
-// Repositório do exemplo. Em memória para o template; no projeto real,
-// implemente a mesma interface com Supabase/Postgres (RLS por dono_id = auth.uid())
-// e mantenha os testes. Todo método recebe o dono: um usuário nunca vê o item de outro.
+// Repositório do exemplo. Em memória quando não há DATABASE_URL; com ela,
+// entra RepositorioItensPostgres (repositorio-postgres.ts): Postgres/Supabase com RLS por dono_id = auth.uid().
+// Mantenha os testes. Todo método recebe o dono: um usuário nunca vê o item de outro.
 import { createHash, randomUUID } from "node:crypto";
 import type { EntradaItem, Item, ListaItens } from "../contrato/schemas.ts";
 

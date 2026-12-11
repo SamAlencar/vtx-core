@@ -33,3 +33,4 @@ Passagem por artefato, um dono por etapa, quem produz não aprova. PR com testes
 
 - Sem segredo ou dado pessoal em prompt, commit ou chat. Use `.env` (veja [`.env.example`](.env.example)).
 - Sem publicação e sem serviço pago sem A2.
+- Tabela nova: migração em `supabase/migrations/` com RLS ligada e forçada, políticas por `auth.uid()` e sem acesso de `anon`. Migração com RLS/grants é revisada com atenção.
