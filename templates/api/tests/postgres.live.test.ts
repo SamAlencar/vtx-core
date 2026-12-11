@@ -108,6 +108,32 @@ describe.skipIf(!vivo)("Postgres com RLS (ao vivo)", () => {
     }
   });
 
+  it("conexão ociosa derrubada pelo banco não derruba o processo; a próxima consulta reconecta", async () => {
+    const registros: Record<string, unknown>[] = [];
+    const r = RepositorioItensPostgres.conectar(process.env.DATABASE_URL ?? "", (reg) => registros.push(reg));
+    try {
+      const item = await r.criar(USUARIO_A, { nome: "Antes da queda" });
+      expect(item.tipo).toBe("criado");
+      // Espera o erro chegar ao pool (o evento é assíncrono).
+      const caiu = new Promise<void>((ok) => {
+        const t = setInterval(() => {
+          if (registros.length > 0) {
+            clearInterval(t);
+            ok();
+          }
+        }, 50);
+      });
+      await admin.query("select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and usename = 'api_app' and pid <> pg_backend_pid()");
+      await Promise.race([caiu, new Promise((ok) => setTimeout(ok, 5000))]);
+      expect(registros).toContainEqual(expect.objectContaining({ nivel: "erro", msg: "conexao ociosa com o banco caiu" }));
+      expect(JSON.stringify(registros)).not.toContain("api_app@");
+      const depois = await r.listar(USUARIO_A, 100);
+      expect(depois.itens.map((i) => i.nome)).toContain("Antes da queda");
+    } finally {
+      await r.fechar();
+    }
+  });
+
   it("sem o filtro da aplicação a RLS ainda isola (consulta direta como A)", async () => {
     const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await c.connect();

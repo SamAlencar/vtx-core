@@ -83,12 +83,14 @@ describe("logs pino", () => {
     expect(ruim.headers.get("x-trace-id")).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it("redige campos sensíveis", () => {
+  it("redige campos sensíveis, um nível abaixo e na raiz", () => {
     const c = capturar();
     c.log({ nivel: "info", msg: "x", req: { authorization: "Bearer abc", cookie: "s=1" }, usuario: { email: "a@b.c", cpf: "1" } });
+    c.log({ nivel: "info", msg: "y", email: "raiz@b.c", cpf: "999", token: "tok-raiz", password: "pw-raiz" });
     const tudo = c.linhas.join("");
     expect(tudo).not.toContain("Bearer abc");
     expect(tudo).not.toContain("a@b.c");
+    for (const v of ["raiz@b.c", "999", "tok-raiz", "pw-raiz"]) expect(tudo).not.toContain(v);
     expect(tudo).toContain("[redigido]");
   });
 });

@@ -7,6 +7,13 @@ import { createHash } from "node:crypto";
 import pg from "pg";
 import type { EntradaItem, Item, ListaItens } from "../contrato/schemas.ts";
 import { CursorInvalido, type RepositorioItens, type ResultadoCriacao } from "./repositorio.ts";
+import type { Log } from "../log.ts";
+
+/** Só o código do erro do Postgres/rede (ex.: 57P01, ECONNREFUSED); nunca a mensagem, que pode trazer host ou usuário. */
+function codigoDoErro(err: unknown): string {
+  const c = (err as { code?: unknown } | null)?.code;
+  return typeof c === "string" ? c : "desconhecido";
+}
 
 const resumo = (entrada: EntradaItem) => createHash("sha256").update(JSON.stringify(entrada)).digest("hex");
 
@@ -44,8 +51,14 @@ export class RepositorioItensPostgres implements RepositorioItens {
     this.pool = pool;
   }
 
-  static conectar(databaseUrl: string): RepositorioItensPostgres {
-    return new RepositorioItensPostgres(new pg.Pool({ connectionString: databaseUrl, max: 10 }));
+  static conectar(databaseUrl: string, log: Log = () => undefined): RepositorioItensPostgres {
+    const pool = new pg.Pool({ connectionString: databaseUrl, max: 10 });
+    // Sem este listener, o erro de uma conexão ociosa (reinício do banco, failover,
+    // corte do pooler) vira "Unhandled 'error' event" e derruba o processo.
+    pool.on("error", (err) => {
+      log({ nivel: "erro", msg: "conexao ociosa com o banco caiu", codigo: codigoDoErro(err) });
+    });
+    return new RepositorioItensPostgres(pool);
   }
 
   async fechar(): Promise<void> {

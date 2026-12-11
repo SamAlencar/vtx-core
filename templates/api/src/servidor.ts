@@ -20,7 +20,7 @@ if (config.authDesativada) {
 
 const { autenticar, cors, limite, porta, host, databaseUrl } = config;
 const log = logPino(criarLogger(process.env));
-const repositorio = databaseUrl ? RepositorioItensPostgres.conectar(databaseUrl) : undefined;
+const repositorio = databaseUrl ? RepositorioItensPostgres.conectar(databaseUrl, log) : undefined;
 if (!repositorio) log({ nivel: "info", msg: "DATABASE_URL ausente: itens ficam em memória e somem ao reiniciar" });
 const app = criarAppPadrao({ autenticar, limite, log, ...(cors && { cors }), ...(repositorio && { repositorio }) });
 

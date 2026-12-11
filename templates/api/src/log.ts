@@ -17,6 +17,12 @@ export const CAMINHOS_REDIGIDOS = [
   "*.cpf",
   "*.email",
   "*.token",
+  // Também na raiz do registro (observação do revisor no PR #86).
+  "password",
+  "senha",
+  "cpf",
+  "email",
+  "token",
 ];
 
 const NIVEIS = new Set(["trace", "debug", "info", "warn", "error", "fatal", "silent"]);
