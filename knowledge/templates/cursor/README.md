@@ -14,3 +14,9 @@ Em cada repositório de projeto também entram, sob demanda (não always-on):
 O repositório de cliente gerado pelo [template de projeto](../projeto.md) (`scripts/bootstrap_projeto.sh`) já recebe essas regras em `.cursor/rules/`.
 
 A fonte única das regras de tokens/contexto é `.cursor/rules/` no vtx-core (VTX-188): esta pasta não guarda cópia, só o `.cursorignore` e este README. `scripts/bootstrap_projeto.sh` copia as duas regras da raiz para o repositório do cliente; `tests/test_bootstrap_projeto.py` confere que a cópia em `templates/projeto/.cursor/rules/` é igual à fonte e que nenhuma cópia volta para cá. Citações em crase nessas regras precisam existir também no projeto gerado.
+
+## Regras por stack (VTX-138)
+
+Em `.cursor/rules/stacks/`, todas sob demanda (`alwaysApply: false`, entram por glob): `comum.mdc` (forma, erros e fluxo para qualquer linguagem), `typescript.mdc`, `react.mdc`, `react-native.mdc` e `python.mdc`. Segurança, testes e APIs ficam nas regras por assunto em `.cursor/rules/assuntos/` (VTX-057/058), sem repetir aqui.
+
+Base: [affaan-m/ECC](https://github.com/affaan-m/ECC/tree/90606c8) (MIT, Copyright (c) Affaan Mustafa), pin `90606c8`, pastas `rules/common` e `.cursor/rules`. As regras foram reescritas em pt-BR e ajustadas ao padrão VTX; nenhum trecho foi copiado literalmente. Ficaram fora: seleção de modelos de um fornecedor, envelope próprio de resposta de API (a VTX usa Problem Details), black/isort (a VTX usa ruff format), "clonar projeto-esqueleto" (o esqueleto é o `scripts/bootstrap_projeto.sh`) e hooks (VTX-139). React e React Native não existem no ECC e saíram de `knowledge/tecnologia/`. O bootstrap ainda não copia essas regras para o projeto do cliente (VTX-061).
