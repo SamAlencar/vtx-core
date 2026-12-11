@@ -19,4 +19,4 @@ Orquestração de agente: prompts, tools, harness e memória.
 
 A fronteira é imposta pelo ESLint (`eslint.config.mjs`).
 
-A referência em `/assistente` só responde com `AGENT_MODELO_FALSO=1` (nunca em produção). O provedor real entra em `servicos/exemplo.ts`, com o SDK só neste `harness/`.
+A referência em `/assistente` só responde com `AGENT_MODELO_FALSO=1` (nunca em produção). A rota `POST /api/agentes/[agente]` exige usuário autenticado e limita 20 chamadas por usuário por minuto (VTX-226); sem token só passa no modo demo local (modelo falso, fora de produção), usado pela tela `/assistente`. O provedor real entra em `servicos/exemplo.ts`, com o SDK só neste `harness/`.
