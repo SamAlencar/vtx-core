@@ -120,3 +120,21 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR #97 aberto em 11/12/2026 (rodada das 18:26, segunda tarefa; a primeira foi a VTX-060). VTX-201, VTX-203, VTX-186, VTX-183, VTX-227 e VTX-206/207 seguem puladas pelos mesmos motivos. Entregue: scripts/sincronizar_regras.py (lista única GERIDOS, aplicar e --verificar, recusa destino dentro do vtx-core e link simbólico para fora); bootstrap_projeto.sh chama o script em vez de três cp; seção Ressincronizar em knowledge/templates/projeto.md; tests/test_sincronizar_regras.py; plano em docs/planos/2026-12-11-vtx-061.md. Regras de assuntos/ e stacks/ no cliente viraram a VTX-236. Etiqueta precisa do Samuel: bootstrap e arquivos de agente geridos. Vira concluído no merge. Skills: writing-plans (plano curto), brainstorming (script local × subtree × workflow com PR no cliente; escolhido o script, sem permissão em repositório de cliente), verification-before-completion (testes vermelhos antes, verdes depois; unittest, ruff, validar_backlog, verificar_links, markdownlint fora de .git; bootstrap seguido de --verificar sai com 0). Bibliotecas: stdlib (shutil, pathlib, subprocess). Ferramentas: venv vtx-core (ruff), git, gh. Como foi: ajudou; a revisão pegou o caso de link simbólico."
+  - id: VTX-060
+    titulo: "Template de repositório de projeto"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #96 aberto em 11/12/2026 (rodada das 18:26, primeira tarefa). Uso da franquia: 26,5%. VTX-201, VTX-203, VTX-186, VTX-183, VTX-227 e VTX-206/207 seguem puladas. Entregue: bloco de história de usuário da VTX-034 (campos, frase, Gherkin # language: pt, dúvidas e rastreabilidade até test_huxx_) nos PRDs de templates/{projeto,site,web-next}; plano de testes dos quatro tipos liga caso, história e teste; knowledge/templates/projeto.md sem a promessa vencida das VTX-033 a 038 (canceladas, exceto 034 e 038; relatórios ficam na VTX); tests/test_template_projeto_historias.py (4 testes); plano em docs/planos/2026-12-11-vtx-060.md. Vira concluído no merge. Skills: writing-plans (plano curto com foco de revisão em campo e link quebrado), verification-before-completion (3 testes vermelhos antes, verdes depois; unittest 252 com bootstrap, ruff, validar_backlog, verificar_links, markdownlint fora de .git). Bibliotecas: stdlib (re). Ferramentas: venv vtx-core (ruff), git, gh. Como foi: ajudou; barato."
+  - id: VTX-060
+    titulo: "Template de repositório de projeto"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #96 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash 65d2f4e; CI 22/22). Revisão: veredito 'Aprovado' na 1ª HEAD a1a8c19, com observação não bloqueante: o texto do campo Perfil poderia apontar a seção Personas. Skills, ferramentas e entrega na entrada anterior da VTX-060 neste arquivo."
+  - id: VTX-061
+    titulo: "Sincronização de regras e script de bootstrap de projetos"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #97 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash fc568f4; CI 22/22). Revisão: 1ª HEAD c8f5eed 'Aprovado com ressalvas' (backlog sem registro da entrega nem do que sobra; shutil.copyfile seguia link simbólico para fora do repositório; só a raiz exata do vtx-core era recusada). Corrigido na HEAD f18bba6: VTX-236 nova para as regras de assuntos/stacks no cliente, recusa de link para fora e de subpasta do vtx-core com teste, README do catálogo cursor atualizado; veredito 'Aprovado (aval do Samuel delegado ao Tzu)' nessa HEAD. Skills, ferramentas e entrega na entrada anterior da VTX-061 neste arquivo."
