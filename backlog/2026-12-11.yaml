@@ -42,3 +42,15 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR #83 aberto em 11/12/2026 (rodada das 10:32, segunda tarefa). Em 06/12 uma rodada pulou a VTX-234 como 'comercial (planos), fora do vtx-core'; o aceite do mestre, porém, é decidir e documentar em knowledge/operacao/suporte-e-sla.md, sem preço, então a tarefa é viável no vtx-core. Decisão do agente: manter a 1ª resposta igual e registrar o motivo. Entregue: nota 'Por que a 1ª resposta permanece igual nos dois níveis (VTX-234)' em knowledge/operacao/suporte-e-sla.md §2 (1ª resposta é confirmação pela mesma triagem e canal, não correção; níveis diferem em escopo e horas incluídas; meta interna já mais apertada; prazo menor no Evolução seria compromisso comercial novo; contrato pode apertar). Tempos e runbook do template sem mudança. tests/test_sla_niveis_vtx234.py (2 testes); plano em docs/planos/2026-12-11-vtx-234.md. Sem etiqueta: só base de conhecimento e teste. Vira concluído no merge. Skills: writing-plans (plano curto com a decisão e os motivos), brainstorming (diferenciar os tempos × manter e registrar; escolhido manter, por não criar compromisso comercial), verification-before-completion (teste vermelho sem a nota, verde com ela; unittest, ruff, mypy, validar_backlog, verificar_links, markdownlint nos arquivos). Bibliotecas: stdlib. Ferramentas: git, gh. Como foi: ajudou; barato."
+  - id: VTX-235
+    titulo: "Recuperar jobs de agente presos em processando"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #82 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash 23ad2ff; veredito 'Aprovado (aval do Samuel delegado ao Tzu)' do revisor de IA na HEAD final e386adb, CI 22/22, etiqueta precisa do Samuel: migração com funções security definer/grants e rota de agentes). Contagem corrigida (observação do revisor no PR #84): são 8 testes novos (5 em tests/integracao/jobs.test.ts e 3 em tests/unit/migracao-jobs-rls.test.ts), dos quais 4 vermelhos antes da mudança. Observação não bloqueante do revisor: o teto de pendentes conta e depois insere sem trava, então dois POST simultâneos do mesmo usuário podem passar de 5; o aceite sequencial está atendido. Skills, ferramentas e entrega na entrada anterior da VTX-235 neste arquivo."
+  - id: VTX-234
+    titulo: "Essencial e Evolução com SLA de 1ª resposta igual"
+    area: "Operação"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #83 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash 40e4cdf; veredito Aprovado do revisor de IA na HEAD final 5e6ca6c, CI 22/22, sem etiqueta). Skills, ferramentas e entrega na entrada anterior da VTX-234 neste arquivo."
