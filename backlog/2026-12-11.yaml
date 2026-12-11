@@ -78,3 +78,15 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR #90 aberto em 11/12/2026 (rodada das 14:36, segunda tarefa). Entregue: .cursor/rules/assuntos/frontend-seguranca.mdc (opt-in por glob em .tsx/.jsx/.css, config de app Next/Expo, lib/auth*, lib/env*, .env.example e migrações SQL; 27 linhas; resumo de frontend-web, mobile, ux-ui-acessibilidade, desenvolvimento-seguro e lgpd-compliance); tests/test_regras_assunto_frontend_seguranca.py (5 testes); plano em docs/planos/2026-12-11-vtx-058.md. Destrava a VTX-138. Etiqueta precisa do Samuel: regra de agente. Vira concluído no merge. Skills: writing-plans (plano curto, mesmo formato da VTX-057), verification-before-completion (5 testes vermelhos antes, verdes depois; unittest 232, ruff, validar_backlog, verificar_links, markdownlint fora de .git). Bibliotecas: stdlib (fnmatch). Ferramentas: venv vtx-core (ruff), git, gh. Como foi: ajudou; barato."
+  - id: VTX-057
+    titulo: "Regras por assunto com globs: testes e APIs"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #89 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash 97b7a5e; CI 22/22). Revisão: 1ª HEAD 5e8952c 'Aprovado' com observações não bloqueantes (exemplo de teste que não era arquivo real; fnmatch mais permissivo que o glob do Cursor; descrição citava 34 linhas). Aplicado na HEAD af26abc (exemplos reais e teste que confere a existência; nota sobre fnmatch no teste); veredito 'Aprovado (aval do Samuel delegado ao Tzu)' do revisor de IA nessa HEAD (etiqueta precisa do Samuel: regra de agente). Skills, ferramentas e entrega na entrada anterior da VTX-057 neste arquivo."
+  - id: VTX-058
+    titulo: "Regras por assunto com globs: frontend/mobile e segurança"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #90 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash a4b4c3c; CI 22/22). Revisão: 1ª HEAD 6d0eef2 'Aprovado com ressalvas' (glob não alcançava templates/api/src/http/auth.ts, a auth do template de API). Corrigido na HEAD c0d72ad: glob **/http/auth* e caminho no teste; glob redundante de migrações removido; veredito 'Aprovado (aval do Samuel delegado ao Tzu)' do revisor de IA nessa HEAD. Destrava a VTX-138. Skills, ferramentas e entrega na entrada anterior da VTX-058 neste arquivo."
