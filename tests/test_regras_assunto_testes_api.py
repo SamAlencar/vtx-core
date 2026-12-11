@@ -16,12 +16,12 @@ RAIZ = Path(__file__).resolve().parents[1]
 REGRA = RAIZ / ".cursor" / "rules" / "assuntos" / "testes-api.mdc"
 LIMITE_LINHAS = 40
 
-# Arquivos reais do repositório que a regra precisa alcançar.
+# Arquivos reais do repositório que a regra precisa alcançar (conferido no teste).
 DEVE_CASAR = [
     "tests/test_backlog.py",
-    "templates/web-next/tests/unit/x.test.ts",
+    "templates/web-next/tests/unit/api-health.test.ts",
     "templates/web-next/app/api/exemplo/route.ts",
-    "templates/api/src/http/rotas.ts",
+    "templates/api/src/http/app.ts",
     "templates/api/tests/contrato.test.ts",
 ]
 NAO_DEVE_CASAR = [
@@ -63,6 +63,11 @@ class TestRegraTestesApi(unittest.TestCase):
             self.assertTrue(_casa(c, globs), c)
         for c in NAO_DEVE_CASAR:
             self.assertFalse(_casa(c, globs), c)
+
+    def test_exemplos_positivos_existem(self):
+        # fnmatch deixa * atravessar /: serve de fumaça, não reproduz o Cursor.
+        for c in DEVE_CASAR:
+            self.assertTrue((RAIZ / c).is_file(), c)
 
     def test_curta(self):
         self.assertLessEqual(len(self.texto.splitlines()), LIMITE_LINHAS)
