@@ -18,3 +18,15 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR #79 aberto em 11/12/2026 (rodada das 08:36, segunda tarefa). O entregável knowledge/templates/relatorios.md não existia na main. Entregue: knowledge/templates/relatorios.md com modelo de relatório diário (Feito, Bloqueios, Próxima, Progresso; fonte o diário) e de sprint/semana (Meta, Entregas, Throughput, Progresso e previsão, Cota, Decisões A1/A2, Bloqueios e idade, Lições), checklist e fontes; linha 69 no INDEX; tests/test_relatorios.py (3 testes); plano em docs/planos/2026-12-11-vtx-038.md. Sem etiqueta: só base de conhecimento e teste. Vira concluído no merge. Skills: writing-plans (plano curto), brainstorming (dois arquivos × um arquivo com os dois modelos × gerador por script; escolha: um arquivo, sem gerador; ajudou a não duplicar o diário), verification-before-completion (teste vermelho antes, verde depois; unittest, ruff, validar_backlog, verificar_links, markdownlint). Bibliotecas: stdlib. Ferramentas: git, gh. Como foi: ajudou; barato."
+  - id: VTX-226
+    titulo: "Autenticação e limite de taxa na rota de agentes"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #78 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash f038f2c; veredito 'Aprovado (aval do Samuel delegado ao Tzu)' do revisor de IA na HEAD final f9172bc, CI verde, etiqueta precisa do Samuel: rota de agentes). Observação não bloqueante do revisor: o plano cita LIMITE_ROTA_AGENTE_MAX e LIMITE_ROTA_AGENTE_JANELA_MS, que não existem (o limite é constante fixa no código); corrigir o plano num seguimento. Skills, ferramentas e entrega na entrada anterior da VTX-226 neste arquivo."
+  - id: VTX-038
+    titulo: "Template de relatório diário e de sprint"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #79 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash a477e22; veredito Aprovado do revisor de IA na HEAD final 78d2111, CI verde, sem etiqueta). Skills, ferramentas e entrega na entrada anterior da VTX-038 neste arquivo."
