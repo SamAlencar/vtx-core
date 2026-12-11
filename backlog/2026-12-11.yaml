@@ -1,0 +1,20 @@
+data: "2026-12-11"
+tarefas:
+  - id: VTX-191
+    titulo: "Validar o hook pre-commit de gitleaks no CI"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Registro atrasado (rodadas de 08 a 10/12 pausadas por cota): PR #77 mesclado em 07/12/2026 (squash c442d18; veredito 'Aprovado (aval do Samuel delegado ao Tzu)' do revisor de IA na HEAD final 518518d, conferido nos comentários do PR). Skills, ferramentas e entrega no diário de 07/12."
+  - id: VTX-226
+    titulo: "Autenticação e limite de taxa na rota de agentes"
+    area: "Agentes"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #78 aberto em 11/12/2026 (rodada das 08:36, duas tarefas). Escolha: VTX-201/197/204/200 seguem esperando A2 ou dependência; VTX-202 recorte 3 é grande; VTX-203 só com cliente de app; VTX-186 exige rodadas A/B; VTX-226 é a próxima 'a fazer' por prioridade (71), com a dependência VTX-211 concluída. Entregue: criarPost em templates/web-next/src/agentes/rotas/agente.ts autentica pelo Bearer (usuarioDaRequisicao) e limita por usuário antes de ler o corpo e de chamar o agente (401 sem token válido; 429 RFC 9457 com codigo LIMITE_EXCEDIDO e Retry-After); lib/http/limite.ts (janela fixa em memória, 20/min por usuário, por instância, igual ao template de API); modo demo local só sem token, com AGENT_MODELO_FALSO=1 e fora de produção, para a tela /assistente sem login (token inválido nunca cai no modo demo); 7 testes novos em tests/integracao/rota-agente.test.ts e os 4 antigos passando a injetar usuário; README e src/agentes/AGENTS.md; plano em docs/planos/2026-12-11-vtx-226.md. Desvio do aceite literal: sem token, o modo demo local ainda responde; ali nenhum modelo pago roda. Mexe em rota de agentes: etiqueta precisa do Samuel (aval delegado ao revisor de IA). Vira concluído no merge. Skills: writing-plans (plano curto com a decisão da tela /assistente; ajudou a fixar ordem 401/429 antes do corpo e o modo demo), verification-before-completion (7 testes novos vermelhos antes, verdes depois; lint, typecheck, vitest 104 ok, evals, build, Playwright e2e 2/2, unittest, ruff, mypy, validar_backlog, verificar_links). Bibliotecas: Next.js, Zod, Vitest, Playwright (já no template); nenhuma nova. Ferramentas: npm, gh, git. Como foi: ajudou; médio (o modo demo precisou de cuidado para não abrir em produção)."
+  - id: VTX-038
+    titulo: "Template de relatório diário e de sprint"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #79 aberto em 11/12/2026 (rodada das 08:36, segunda tarefa). O entregável knowledge/templates/relatorios.md não existia na main. Entregue: knowledge/templates/relatorios.md com modelo de relatório diário (Feito, Bloqueios, Próxima, Progresso; fonte o diário) e de sprint/semana (Meta, Entregas, Throughput, Progresso e previsão, Cota, Decisões A1/A2, Bloqueios e idade, Lições), checklist e fontes; linha 69 no INDEX; tests/test_relatorios.py (3 testes); plano em docs/planos/2026-12-11-vtx-038.md. Sem etiqueta: só base de conhecimento e teste. Vira concluído no merge. Skills: writing-plans (plano curto), brainstorming (dois arquivos × um arquivo com os dois modelos × gerador por script; escolha: um arquivo, sem gerador; ajudou a não duplicar o diário), verification-before-completion (teste vermelho antes, verde depois; unittest, ruff, validar_backlog, verificar_links, markdownlint). Bibliotecas: stdlib. Ferramentas: git, gh. Como foi: ajudou; barato."
