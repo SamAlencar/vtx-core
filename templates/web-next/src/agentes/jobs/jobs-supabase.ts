@@ -71,21 +71,40 @@ export function repositorioJobsSupabase(
       }
       return jobDaLinha(data);
     },
-    async reivindicar(em) {
+    async reivindicar(em, opcoes) {
+      // Sem opções, a RPC mantém o comportamento da VTX-220 (só pendentes).
       const { data, error } = await cliente.rpc("jobs_reivindicar", {
         p_em: em,
+        ...(opcoes
+          ? {
+              p_abandonado_antes: opcoes.abandonadoAntes,
+              p_max_tentativas: opcoes.maxTentativas,
+            }
+          : {}),
       });
       if (error) {
         throw new Error(`jobs_reivindicar: ${error.message}`);
       }
       return jobDaLinha(data);
     },
-    async concluir(id, d) {
+    async contarAbertos(usuarioId) {
+      const { count, error } = await cliente
+        .from("jobs_agente")
+        .select("id", { count: "exact", head: true })
+        .eq("usuario_id", usuarioId)
+        .in("status", ["pendente", "processando"]);
+      if (error) {
+        throw new Error(`contar jobs: ${error.message}`);
+      }
+      return count ?? 0;
+    },
+    async concluir(id, d, tentativas) {
       const { data, error } = await cliente.rpc("jobs_concluir", {
         p_id: id,
         p_status: d.status,
         p_resultado: d.status === "concluido" ? d.resultado : null,
         p_erro: d.status === "falhou" ? d.erro : null,
+        ...(tentativas !== undefined ? { p_tentativas: tentativas } : {}),
       });
       if (error) {
         throw new Error(`jobs_concluir: ${error.message}`);
