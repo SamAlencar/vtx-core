@@ -17,6 +17,17 @@ scripts/bootstrap_projeto.sh [--tipo python|web|site|api] <nome> <destino>
 - `--tipo site` (VTX-201) copia [`templates/site/`](../../templates/site/): site/landing em Next.js 15 estático (`output: "export"`, gera `out/`), com landing, [formulário de contato](../../templates/site/app/contato/formulario.tsx) validado com Zod (envio para endpoint configurável; destino do dado pessoal é A2), [aviso de privacidade](../../templates/site/app/privacidade/page.tsx) (LGPD, modelo com lacunas), `robots.txt` e `sitemap.xml`. O [CI](../../templates/site/.github/workflows/ci.yml) roda gitleaks, lint, typecheck, test, build e Lighthouse local (`@lhci/cli`, ≥ 90 nas quatro categorias, sem upload). Deploy de preview não vem pronto: é A2, e o caminho (Cloudflare Pages servindo `out/`) está no runbook do template.
 - `--tipo api` (VTX-202) copia [`templates/api/`](../../templates/api/): API HTTP em Node 24 + TypeScript, sem framework (fetch handler padrão Web, roda em Node, Route Handler do Next ou Edge Function). O contrato fica em [`src/contrato/rotas.ts`](../../templates/api/src/contrato/rotas.ts): schemas Zod validam a borda e geram o [`openapi.json`](../../templates/api/openapi.json) (OpenAPI 3.1, `zod-openapi`); erros RFC 9457; exemplo `itens` com idempotência e cursor. O [teste de contrato](../../templates/api/tests/contrato.test.ts) valida respostas reais contra o documento (Ajv). O [CI](../../templates/api/.github/workflows/ci.yml) roda gitleaks, lint, typecheck, test, `openapi:check`, build e `npm audit --omit=dev`. Recorte 2 (06/12/2026): JWT do Supabase verificado pelo JWKS com `jose` (401/403, rotas protegidas por padrão), itens isolados por usuário, CORS por lista de origens e rate limit por usuário (429). Banco real com RLS e logs pino ficam para o próximo recorte; publicar é A2.
 
+## Ressincronizar (VTX-061)
+
+Quando uma regra de tokens/contexto ou o `.pre-commit-config.yaml` mudar no vtx-core, atualize os repositórios de cliente já criados com:
+
+```bash
+python scripts/sincronizar_regras.py --verificar <repo_do_cliente>  # só lista; sai com 1 se estiver desatualizado
+python scripts/sincronizar_regras.py <repo_do_cliente>              # copia o que mudou
+```
+
+A lista dos arquivos geridos (`GERIDOS`, em [sincronizar_regras.py](../../scripts/sincronizar_regras.py)) é a mesma que o bootstrap usa, e o script não toca outros arquivos. A mudança no cliente entra por PR revisado no repositório do cliente. As regras de `assuntos/` e `stacks/` ainda não são geridas, porque citam caminhos do vtx-core.
+
 ## Artefatos
 
 | Caminho no repositório do cliente | Dono |
