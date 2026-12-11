@@ -6,9 +6,11 @@ QA preenche a partir do PRD e dos critérios de aceite.
 
 ## Casos
 
-| ID | Critério de aceite | Tipo (unitário/integração/e2e) | Resultado |
-|---|---|---|---|
-| | | | |
+Um caso por cenário de aceite do PRD. O teste automatizado leva o id da história no nome (ex.: `test_huxx_<cenario>`).
+
+| ID | História e cenário | Teste | Tipo (unitário/integração/e2e) | Resultado |
+|---|---|---|---|---|
+| | HU-xx: | | | |
 
 ## Regressão
 

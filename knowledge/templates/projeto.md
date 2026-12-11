@@ -1,6 +1,6 @@
 # Template de repositório de cliente
 
-> VTX-170 · Fase F6. Ponteiro para o template usado pelo bootstrap. Os templates detalhados de PRD, história, ADR, testes, runbook e relatório (VTX-033 a 038) continuam a fazer; aqui entra só o esqueleto.
+> VTX-170 · Fase F6. Ponteiro para o template usado pelo bootstrap. O PRD e o plano de testes do cliente já trazem o bloco de história de usuário da [VTX-034](historia-de-usuario.md) (VTX-060). Os modelos separados de PRD, ADR, testes e runbook (VTX-033, 035 a 037) foram cancelados: o esqueleto basta. Os [relatórios](relatorios.md) são da operação da VTX e não vão para o cliente.
 
 ## Uso
 
