@@ -19,6 +19,8 @@ Valores iniciais da VTX; o contrato do cliente pode apertar, nunca afrouxar sem 
 | **Essencial** | SEV1: 4 h úteis · SEV2: 1 dia útil · SEV3: 3 dias úteis | 4 h | Incidente, bug bloqueante, regressão de segurança, restore orientado | Nova funcionalidade, redesign, migração de stack |
 | **Evolução** | Mesmos tempos do Essencial | 12 h | Essencial + perfectiva/preventiva pequena (deps, correção de UX, ajuste de relatório) | Projeto novo, mudança de provedor pago, campanha |
 
+**Por que a 1ª resposta permanece igual nos dois níveis (VTX-234):** a 1ª resposta é a confirmação de recebimento, severidade e próximo passo, feita pelo mesmo agente de triagem e pelo mesmo canal nos dois níveis; não é o prazo de correção, então encurtá-la no Evolução não acelera a solução. O que diferencia os níveis é o escopo e as horas incluídas (4 h × 12 h), não a reação a incidente: SEV1 e SEV2 são tratados igual nos dois. A meta interna de mitigação ([devops-sre.md](devops-sre.md)) já é bem mais apertada que este compromisso e vale para os dois níveis. Dar ao Evolução um prazo contratual menor criaria um compromisso novo com o cliente, ligado ao valor comercial do plano, que fica fora deste documento (dependência externa). Se um contrato pedir resposta mais curta, ele pode apertar estes tempos.
+
 **Regras comuns**
 
 - **Horário útil VTX:** dias úteis, 9h–18h (America/Sao_Paulo), salvo acordo explícito no PRD.
