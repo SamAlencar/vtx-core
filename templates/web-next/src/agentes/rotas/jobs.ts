@@ -11,6 +11,7 @@ import {
   type JobAgente,
   type RepositorioJobs,
 } from "@/src/agentes/jobs";
+import { TETO_JOBS_ABERTOS_POR_USUARIO } from "@/src/agentes/jobs/jobs";
 import { repositorioJobsPadrao } from "@/src/agentes/jobs/jobs-padrao";
 
 export type DepsRotasJobs = {
@@ -25,6 +26,8 @@ export type DepsRotasJobs = {
   timeoutJobMs?: number;
   /** Relógio em ms (testes). */
   agoraMs?: () => number;
+  /** Teto de jobs em aberto por usuário no POST (padrão TETO_JOBS_ABERTOS_POR_USUARIO). */
+  tetoAbertos?: number;
 };
 
 const entradaJob = entradaAssistente.extend({ agente: z.enum(["exemplo"]) });
@@ -81,6 +84,20 @@ export function criarPostJob(deps: DepsRotasJobs = {}) {
       return NextResponse.json(
         problema(422, "Entrada inválida", z.prettifyError(lido.error)),
         { status: 422 },
+      );
+    }
+    // VTX-235: teto de jobs em aberto (pendente + processando) por usuário.
+    const teto = deps.tetoAbertos ?? TETO_JOBS_ABERTOS_POR_USUARIO;
+    if ((await repositorio.contarAbertos(usuario.id)) >= teto) {
+      return NextResponse.json(
+        problema(
+          429,
+          "Muitos jobs em aberto",
+          `Você já tem ${teto} jobs pendentes ou em processamento. Aguarde algum terminar.`,
+          "about:blank",
+          { codigo: "LIMITE_JOBS_PENDENTES" },
+        ),
+        { status: 429 },
       );
     }
     const job = await repositorio.criar({
@@ -190,6 +207,7 @@ export function criarPostProcessar(deps: DepsRotasJobs = {}) {
       const job = await processarProximo({
         repositorio,
         executores: deps.executores,
+        timeoutJobMs: timeoutJob,
       });
       if (!job) {
         break;

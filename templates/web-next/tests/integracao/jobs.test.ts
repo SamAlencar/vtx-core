@@ -315,3 +315,126 @@ describe("jobs de agente (VTX-220)", () => {
     ).toBe("j");
   });
 });
+
+describe("jobs presos em processando (VTX-235)", () => {
+  const T0 = Date.UTC(2026, 11, 11, 12, 0, 0);
+  const iso = (ms: number) => new Date(ms).toISOString();
+
+  async function preso(
+    repositorio: ReturnType<typeof repositorioJobsEmMemoria>,
+    id: string,
+    vezes = 1,
+  ) {
+    await repositorio.criar({
+      id,
+      usuario_id: ANA.id,
+      agente: "exemplo",
+      entrada: { objetivo: "some 1 e 2" },
+    });
+    // Cada tentativa começa 120 s depois da anterior, então a anterior já está abandonada.
+    for (let i = 0; i < vezes; i += 1) {
+      const t = T0 + i * 120_000;
+      await repositorio.reivindicar(iso(t), {
+        abandonadoAntes: iso(t - 60_000),
+        maxTentativas: 3,
+      });
+    }
+  }
+
+  it("aceite: job em processando com iniciado_em velho volta a ser processado", async () => {
+    const repositorio = repositorioJobsEmMemoria(() => new Date(T0));
+    await preso(repositorio, "p1");
+    expect((await repositorio.buscar("p1", ANA.id))?.status).toBe(
+      "processando",
+    );
+
+    // 2 × AGENT_TIMEOUT_MS (30 s) depois, o worker seguinte retoma o job.
+    const depois = T0 + 2 * 30_000 + 1_000;
+    const job = await processarProximo({
+      repositorio,
+      executores: comModeloFalso,
+      agora: () => new Date(depois),
+      timeoutJobMs: 30_000,
+    });
+    expect(job?.id).toBe("p1");
+    expect(job?.status).toBe("concluido");
+    expect(job?.tentativas).toBe(2);
+  });
+
+  it("job em processando ainda dentro do prazo não é retomado", async () => {
+    const repositorio = repositorioJobsEmMemoria(() => new Date(T0));
+    await preso(repositorio, "p2");
+    const job = await processarProximo({
+      repositorio,
+      executores: comModeloFalso,
+      agora: () => new Date(T0 + 50_000),
+      timeoutJobMs: 30_000,
+    });
+    expect(job).toBeNull();
+    expect((await repositorio.buscar("p2", ANA.id))?.tentativas).toBe(1);
+  });
+
+  it("aceite: job abandonado acima do teto de tentativas vira falhou", async () => {
+    const repositorio = repositorioJobsEmMemoria(() => new Date(T0));
+    await preso(repositorio, "p3", 3);
+    expect((await repositorio.buscar("p3", ANA.id))?.tentativas).toBe(3);
+    const job = await processarProximo({
+      repositorio,
+      executores: comModeloFalso,
+      agora: () => new Date(T0 + 2 * 120_000 + 120_000),
+      timeoutJobMs: 30_000,
+    });
+    expect(job).toBeNull();
+    const fim = await repositorio.buscar("p3", ANA.id);
+    expect(fim?.status).toBe("falhou");
+    expect(fim?.erro).toBe("TIMEOUT: job abandonado");
+  });
+
+  it("conclusão de uma tentativa antiga não sobrescreve a retomada", async () => {
+    const repositorio = repositorioJobsEmMemoria(() => new Date(T0));
+    await preso(repositorio, "p4");
+    const retomado = await repositorio.reivindicar(iso(T0 + 120_000), {
+      abandonadoAntes: iso(T0 + 60_000),
+      maxTentativas: 3,
+    });
+    expect(retomado?.tentativas).toBe(2);
+    await expect(
+      repositorio.concluir("p4", { status: "concluido", resultado: {} }, 1),
+    ).rejects.toThrow();
+    expect((await repositorio.buscar("p4", ANA.id))?.status).toBe(
+      "processando",
+    );
+    const fim = await repositorio.concluir(
+      "p4",
+      { status: "concluido", resultado: { ok: true } },
+      2,
+    );
+    expect(fim.status).toBe("concluido");
+  });
+
+  it("aceite: usuário acima do teto de jobs em aberto recebe 429; outro usuário segue", async () => {
+    const t = montar();
+    for (let i = 0; i < 5; i += 1) {
+      expect(
+        (await t.post(json({ agente: "exemplo", objetivo: "x" }))).status,
+      ).toBe(202);
+    }
+    const sexto = await t.post(json({ agente: "exemplo", objetivo: "x" }));
+    expect(sexto.status).toBe(429);
+    const corpo = (await sexto.json()) as { codigo?: string; status: number };
+    expect(corpo.codigo).toBe("LIMITE_JOBS_PENDENTES");
+    expect(corpo.status).toBe(429);
+
+    t.como(BIA);
+    expect(
+      (await t.post(json({ agente: "exemplo", objetivo: "x" }))).status,
+    ).toBe(202);
+
+    // Um job concluído libera vaga para a Ana.
+    t.como(ANA);
+    await t.processar(worker("tk-worker"));
+    expect(
+      (await t.post(json({ agente: "exemplo", objetivo: "x" }))).status,
+    ).toBe(202);
+  });
+});

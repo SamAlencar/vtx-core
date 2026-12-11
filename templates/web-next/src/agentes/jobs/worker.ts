@@ -1,8 +1,18 @@
 import { z } from "zod";
 import { entradaAssistente, saidaAssistente } from "@/src/agentes/contrato";
-import { ErroAgente, type ResultadoAgente } from "@/src/agentes/harness";
+import {
+  ErroAgente,
+  lerTimeoutMs,
+  type ResultadoAgente,
+} from "@/src/agentes/harness";
 import { executarExemplo } from "@/src/agentes/servicos/exemplo";
-import type { JobAgente, RepositorioJobs } from "./jobs";
+import {
+  MAX_TENTATIVAS_JOB,
+  prazoAbandonoMs,
+  type DesfechoJob,
+  type JobAgente,
+  type RepositorioJobs,
+} from "./jobs";
 
 export type ExecutorJob = (
   entrada: unknown,
@@ -20,6 +30,8 @@ export type PedidoWorker = {
   /** Schema do resultado gravado; o padrão é o contrato do assistente. */
   saida?: z.ZodType;
   agora?: () => Date;
+  /** Prazo de um job; o padrão é AGENT_TIMEOUT_MS. Abandono = 2 × este valor. */
+  timeoutJobMs?: number;
 };
 
 function mensagemDeErro(erro: unknown): string {
@@ -35,6 +47,35 @@ function mensagemDeErro(erro: unknown): string {
 }
 
 /**
+ * Conclui só se o job ainda está na tentativa que este worker pegou (VTX-235).
+ * Se o job foi retomado por outro worker, a conclusão atrasada é descartada e
+ * o worker devolve o job como está no repositório.
+ */
+async function concluir(
+  repositorio: RepositorioJobs,
+  job: JobAgente,
+  desfecho: DesfechoJob,
+): Promise<JobAgente> {
+  try {
+    return await repositorio.concluir(job.id, desfecho, job.tentativas);
+  } catch (erro) {
+    const atual = await repositorio.buscar(job.id, job.usuario_id);
+    if (atual && atual.tentativas !== job.tentativas) {
+      console.warn(
+        JSON.stringify({
+          nivel: "warn",
+          origem: "worker-jobs",
+          job_id: job.id,
+          mensagem: `conclusão da tentativa ${job.tentativas} descartada; job retomado (tentativa ${atual.tentativas})`,
+        }),
+      );
+      return atual;
+    }
+    throw erro;
+  }
+}
+
+/**
  * Reivindica o job pendente mais antigo, executa o agente e grava o desfecho.
  * Devolve o job concluído ou que falhou; `null` se a fila estava vazia.
  */
@@ -45,13 +86,20 @@ export async function processarProximo(
   const executores = p.executores ?? executoresPadrao;
   const saida = p.saida ?? saidaAssistente;
 
-  const job = await p.repositorio.reivindicar(agora().toISOString());
+  const em = agora();
+  const timeoutJobMs = p.timeoutJobMs ?? lerTimeoutMs();
+  const job = await p.repositorio.reivindicar(em.toISOString(), {
+    abandonadoAntes: new Date(
+      em.getTime() - prazoAbandonoMs(timeoutJobMs),
+    ).toISOString(),
+    maxTentativas: MAX_TENTATIVAS_JOB,
+  });
   if (!job) {
     return null;
   }
   const executar = executores[job.agente];
   if (!executar) {
-    return p.repositorio.concluir(job.id, {
+    return concluir(p.repositorio, job, {
       status: "falhou",
       erro: `FUNCAO_DESCONHECIDA: agente ${job.agente}`,
     });
@@ -59,7 +107,7 @@ export async function processarProximo(
   try {
     const r = await executar(job.entrada);
     if (r.status === "PENDENTE_APROVACAO") {
-      return p.repositorio.concluir(job.id, {
+      return concluir(p.repositorio, job, {
         status: "falhou",
         erro: "REGRA_VIOLADA: tool crítica exige aprovação; use a rota síncrona",
       });
@@ -72,12 +120,12 @@ export async function processarProximo(
       dados: r.dados,
     });
     if (!lido.success) {
-      return p.repositorio.concluir(job.id, {
+      return concluir(p.repositorio, job, {
         status: "falhou",
         erro: "REGRA_VIOLADA: resultado fora do schema",
       });
     }
-    return p.repositorio.concluir(job.id, {
+    return concluir(p.repositorio, job, {
       status: "concluido",
       resultado: lido.data,
     });
@@ -90,7 +138,7 @@ export async function processarProximo(
         mensagem: erro instanceof Error ? erro.message : String(erro),
       }),
     );
-    return p.repositorio.concluir(job.id, {
+    return concluir(p.repositorio, job, {
       status: "falhou",
       erro: mensagemDeErro(erro),
     });

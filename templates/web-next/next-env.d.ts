@@ -1,5 +1,6 @@
 /// <reference types="next" />
 /// <reference types="next/image-types/global" />
+/// <reference path="./.next/types/routes.d.ts" />
 
-// Este arquivo entra no template para o `tsc --noEmit` passar antes do primeiro `next build`.
-// O Next pode reescrevê-lo depois do build; não commitar a cópia que aponta para `.next/`.
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.

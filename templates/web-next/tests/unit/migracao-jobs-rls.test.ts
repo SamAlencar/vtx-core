@@ -51,3 +51,57 @@ describe("migração jobs_agente (VTX-220)", () => {
     expect(corpo("jobs_concluir")).toMatch(/status = 'processando'/);
   });
 });
+
+describe("migração jobs_recuperar_presos (VTX-235)", () => {
+  const sql235 = readFileSync(
+    join(
+      process.cwd(),
+      "supabase/migrations/20261211000000_jobs_recuperar_presos.sql",
+    ),
+    "utf8",
+  );
+  const corpo235 = (nome: string) => {
+    const i = sql235.indexOf(`function public.${nome}(`);
+    return sql235.slice(i, sql235.indexOf("$$;", i));
+  };
+
+  it("RPCs novas seguem security definer, search_path fixo e EXECUTE só para service_role", () => {
+    for (const f of ["jobs_reivindicar", "jobs_concluir"]) {
+      const c = corpo235(f);
+      expect(c).toMatch(/security definer/);
+      expect(c).toMatch(/set search_path = pg_catalog, public/);
+      expect(sql235).toMatch(
+        new RegExp(
+          `revoke all on function public\\.${f}\\([^)]*\\) from public, anon, authenticated`,
+        ),
+      );
+      expect(sql235).toMatch(
+        new RegExp(
+          `grant execute on function public\\.${f}\\([^)]*\\) to service_role`,
+        ),
+      );
+    }
+    expect(sql235).not.toMatch(/grant [^;]*to (anon|authenticated)/);
+  });
+
+  it("retoma abandonado abaixo do teto, falha acima do teto e mantém skip locked", () => {
+    const c = corpo235("jobs_reivindicar");
+    expect(c).toMatch(/for update skip locked/);
+    expect(c).toMatch(/iniciado_em < p_abandonado_antes/);
+    expect(c).toMatch(/tentativas >= coalesce\(p_max_tentativas, 3\)/);
+    expect(c).toMatch(/tentativas < coalesce\(p_max_tentativas, 3\)/);
+    expect(c).toMatch(/'TIMEOUT: job abandonado'/);
+    expect(corpo235("jobs_concluir")).toMatch(
+      /p_tentativas is null or tentativas = p_tentativas/,
+    );
+  });
+
+  it("remove as assinaturas antigas para não deixar sobrecarga executável", () => {
+    expect(sql235).toMatch(
+      /drop function if exists public\.jobs_reivindicar\(timestamptz\);/,
+    );
+    expect(sql235).toMatch(
+      /drop function if exists public\.jobs_concluir\(uuid, text, jsonb, text\);/,
+    );
+  });
+});
