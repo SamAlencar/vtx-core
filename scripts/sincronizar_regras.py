@@ -44,8 +44,18 @@ def main(args: list[str]) -> int:
     if not destino.is_dir():
         print(f"Destino não é diretório: {destino}", file=sys.stderr)
         return 2
-    if destino == RAIZ:
-        print("O destino é o próprio vtx-core; nada a sincronizar.", file=sys.stderr)
+    if destino == RAIZ or RAIZ in destino.parents:
+        print("O destino está dentro do vtx-core; nada a sincronizar.", file=sys.stderr)
+        return 2
+    # Link simbólico no cliente não pode levar a escrita para fora do repositório.
+    fora = [
+        rel for rel in GERIDOS if not (destino / rel).resolve().is_relative_to(destino)
+    ]
+    if fora:
+        print(
+            f"Recusado: caminho fora do destino por link simbólico: {', '.join(fora)}",
+            file=sys.stderr,
+        )
         return 2
     faltam = diferentes(destino)
     if verificar:

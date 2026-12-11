@@ -53,6 +53,21 @@ class TestSincronizarRegras(unittest.TestCase):
         self.assertEqual(_rodar("/caminho/que/nao/existe").returncode, 2)
         self.assertEqual(_rodar(str(RAIZ)).returncode, 2)
 
+    def test_recusa_link_para_fora_e_subpasta_do_vtx_core(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            tempfile.TemporaryDirectory() as fora,
+        ):
+            dest = Path(tmp)
+            (dest / ".cursor").mkdir()
+            (dest / ".cursor" / "rules").symlink_to(fora, target_is_directory=True)
+            r = _rodar(tmp)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("link simbólico", r.stderr)
+            self.assertEqual(list(Path(fora).iterdir()), [])
+            self.assertFalse((dest / ".pre-commit-config.yaml").exists())
+        self.assertEqual(_rodar(str(RAIZ / "templates" / "projeto")).returncode, 2)
+
     def test_bootstrap_usa_a_mesma_lista(self):
         texto = BOOTSTRAP.read_text(encoding="utf-8")
         self.assertIn("scripts/sincronizar_regras.py", texto)

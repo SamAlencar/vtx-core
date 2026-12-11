@@ -536,7 +536,7 @@ tarefas:
   prioridade: 89
   status: a fazer
   entregavel: scripts/bootstrap_projeto.sh
-  notas: 'Reescopo após VTX-170 e a revisão do PR #18 (24/11/2026): scripts/bootstrap_projeto.sh já cria o esqueleto e troca o nome. Copia da raiz só as regras de tokens/contexto (teste de igualdade enquanto as cópias existem); as regras por papel ficam as do template, com caminhos do cliente. O que falta é uma fonte única contínua (VTX-180) e a ressincronização em repositórios já criados.'
+  notas: 'Reescopo após VTX-170 e a revisão do PR #18 (24/11/2026): scripts/bootstrap_projeto.sh já cria o esqueleto e troca o nome. Copia da raiz só as regras de tokens/contexto (teste de igualdade enquanto as cópias existem); as regras por papel ficam as do template, com caminhos do cliente. O que falta é uma fonte única contínua (VTX-180) e a ressincronização em repositórios já criados. Entrega de 11/12/2026 (PR #97): scripts/sincronizar_regras.py com a lista única GERIDOS (regras de tokens/contexto e .pre-commit-config.yaml), usada também pelo bootstrap, e o modo --verificar. As regras de assuntos/ e stacks/ no cliente saíram desta tarefa e foram para a VTX-236.'
 - id: VTX-062
   titulo: Ambiente dos agentes de nuvem (environment.json, segredos, permissões)
   fase: F9
@@ -2293,3 +2293,13 @@ tarefas:
   depende_de:
   - VTX-220
   notas: 'Follow-up da revisão do Tzu no PR #51 (VTX-220), 05/12/2026. O PR limita o tempo por chamada do worker (orçamento de 45 s, maxDuration 60 s), mas um job ainda pode ficar em processando se a função cair (deploy, crash, OOM). Tarefa: jobs_reivindicar passa a retomar job em processando com iniciado_em mais velho que um prazo (ex.: 2x AGENT_TIMEOUT_MS) e tentativas abaixo de um teto, e marca falhou (erro TIMEOUT: job abandonado) depois do teto, para a UI não consultar sem fim. Incluir também um teto de jobs pendentes por usuário em POST /api/agentes/jobs (sugestão do Tzu, evita custo com modelo real). Arquivos: migração nova em templates/web-next/supabase/migrations/, src/agentes/jobs/, src/agentes/rotas/jobs.ts, tests/integracao/jobs.test.ts. Aceite: teste local com job em processando e iniciado_em velho volta a ser processado; acima do teto vira falhou; usuário acima do teto de pendentes recebe 429.'
+- id: VTX-236
+  titulo: Regras de assuntos e stacks no repositório do cliente
+  fase: F9
+  area: Integração Cursor
+  prioridade: 93
+  status: a fazer
+  entregavel: scripts/sincronizar_regras.py + templates/projeto/.cursor/rules/
+  depende_de:
+  - VTX-061
+  notas: 'Follow-up da revisão do Tzu no PR #97 (VTX-061), 11/12/2026. As regras de .cursor/rules/assuntos/ (VTX-057/058) e .cursor/rules/stacks/ (VTX-138) citam caminhos do vtx-core (knowledge/...), que não existem no cliente, por isso não entram na lista GERIDOS. Tarefa: decidir entre versão própria do cliente (sem caminhos do vtx-core, como as regras por papel do template) ou referência em texto, e então incluí-las no bootstrap e na ressincronização. Aceite: projeto gerado pelos quatro tipos recebe as regras, com caminhos citados existentes no cliente (teste igual ao das regras por papel) e --verificar saindo com 0.'
