@@ -41,6 +41,11 @@ class TestOrquestracaoLlm(unittest.TestCase):
         self.assertIn("até 3 tentativas", texto)
         self.assertIn("AGENT_TIMEOUT_MS", harness)
         self.assertIn("AGENT_TIMEOUT_MS", texto)
+        # O fallback do harness não cobre saída fora do schema: a cascata é de quem chama.
+        self.assertIn("validarSaida", harness)
+        self.assertIn('new ErroAgente("ERRO_INTERNO"', harness)
+        self.assertIn("não saída fora do schema", texto)
+        self.assertNotIn("a falha sobe para o grande", texto)
 
     def test_fontes(self):
         fontes = DOC.read_text(encoding="utf-8").split("## 5. Fontes", 1)[1]

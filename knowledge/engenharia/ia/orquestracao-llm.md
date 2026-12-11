@@ -13,7 +13,7 @@
 ## 2. Metodologia
 
 1. **Classificar o pedido sem LLM quando der:** regra por tipo de tarefa (rota, tool pedida, tamanho da entrada). Pedido estruturado curto vai ao modelo pequeno; raciocínio longo, várias tools ou documento grande, ao grande.
-2. **Cascata com verificação:** saída do pequeno passa no schema e nas regras; se falhar, uma tentativa no grande, com o erro anexado. Registre quantas vezes subiu: se passar de ~30 %, o roteamento está errado.
+2. **Cascata com verificação, feita por quem chama:** saída do pequeno passa no schema e nas regras; se falhar, quem chama captura o `ERRO_INTERNO` do schema e roda `executarAgente` de novo com o grande, com o erro anexado. A subida por schema não é automática: o `fallback` do harness só cobre erro na chamada ao modelo, não saída fora do schema. Registre quantas vezes subiu: se passar de ~30 %, o roteamento está errado.
 3. **Modelos por configuração, não no código:** nome do modelo principal, do pequeno e do fallback em variável de ambiente validada na subida. Provedor independente: use a interface do AI SDK (`LanguageModel`), e nada de chamar o SDK de um fornecedor direto na regra de negócio.
 4. **Retry só no transitório:** até 3 tentativas com espera exponencial e jitter; respeite `retry-after` quando vier. O harness hoje espera 10 × 2ⁿ ms, sem jitter; com vários workers chamando o mesmo provedor, acrescente jitter. Desligue o retry interno do SDK (`maxRetries: 0`) para não multiplicar tentativas, como o harness já faz.
 5. **Prazo de ponta a ponta:** um `AbortSignal` para a execução inteira, tools incluídas (`AGENT_TIMEOUT_MS`). Prazo vencido devolve erro claro e não deixa job preso.
@@ -38,7 +38,7 @@ export function rotear(p: { tools: number; caracteres: number; estruturado: bool
 }
 ```
 
-A rota vai ao harness como `modelo` e `fallback`. A saída do pequeno ainda passa pelo schema, e a falha sobe para o grande.
+A rota vai ao harness como `modelo` e `fallback`, que cobre só erro na chamada (429, 5xx, 401). Saída fora do schema vira `ERRO_INTERNO` sem trocar de modelo; a subida para o grande é a cascata do passo 2, feita por quem chama. No caminho complexo, o pequeno como `fallback` só é aceitável para texto lido por pessoa; saída estruturada complexa deve falhar em vez de descer (passe `fallback` indefinido).
 
 ## 4. Checklist
 
