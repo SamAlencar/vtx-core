@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061).
+
+Uso: python scripts/sincronizar_regras.py [--verificar] <repo_do_cliente>
+
+Fonte única: a lista GERIDOS abaixo, usada também pelo bootstrap_projeto.sh.
+Sem --verificar, copia o que estiver diferente e lista o que mudou.
+Com --verificar, não escreve nada e sai com código 1 se algo estiver diferente.
+Nenhum outro arquivo do cliente é tocado.
+"""
+
+from __future__ import annotations
+
+import shutil
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+# Caminho relativo, igual na raiz do vtx-core e no repositório do cliente.
+GERIDOS = (
+    ".cursor/rules/eficiencia-de-tokens.mdc",
+    ".cursor/rules/economia-de-contexto.mdc",
+    ".pre-commit-config.yaml",
+)
+
+
+def diferentes(destino: Path) -> list[str]:
+    return [
+        rel
+        for rel in GERIDOS
+        if not (destino / rel).is_file()
+        or (destino / rel).read_bytes() != (RAIZ / rel).read_bytes()
+    ]
+
+
+def main(args: list[str]) -> int:
+    verificar = "--verificar" in args
+    resto = [a for a in args if a != "--verificar"]
+    if len(resto) != 1 or resto[0].startswith("-"):
+        print(__doc__.strip().splitlines()[2], file=sys.stderr)
+        return 2
+    destino = Path(resto[0]).resolve()
+    if not destino.is_dir():
+        print(f"Destino não é diretório: {destino}", file=sys.stderr)
+        return 2
+    if destino == RAIZ:
+        print("O destino é o próprio vtx-core; nada a sincronizar.", file=sys.stderr)
+        return 2
+    faltam = diferentes(destino)
+    if verificar:
+        for rel in faltam:
+            print(f"desatualizado: {rel}")
+        return 1 if faltam else 0
+    for rel in faltam:
+        (destino / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(RAIZ / rel, destino / rel)
+        print(f"atualizado: {rel}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

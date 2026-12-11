@@ -98,14 +98,11 @@ cp -a "$SRC"/. "$DEST"/
 shopt -u dotglob
 rm -rf "$DEST/node_modules" "$DEST/.next" "$DEST/out" "$DEST/dist" "$DEST/coverage" "$DEST/.lighthouseci"
 
-# Regras de tokens/contexto vêm da fonte do vtx-core.
-# As regras por papel ficam as do template (caminhos válidos no cliente).
-mkdir -p "$DEST/.cursor/rules"
-cp "$ROOT/.cursor/rules/eficiencia-de-tokens.mdc" "$DEST/.cursor/rules/"
-cp "$ROOT/.cursor/rules/economia-de-contexto.mdc" "$DEST/.cursor/rules/"
-
-# Hook de segredos (VTX-190): mesma fonte da raiz, gitleaks na versão do CI.
-cp "$ROOT/.pre-commit-config.yaml" "$DEST/"
+# Arquivos geridos pelo vtx-core (VTX-061): regras de tokens/contexto e hook de
+# segredos (VTX-190), da lista única em scripts/sincronizar_regras.py. O mesmo
+# script ressincroniza repositórios já criados. As regras por papel ficam as do
+# template (caminhos válidos no cliente).
+python3 "$ROOT/scripts/sincronizar_regras.py" "$DEST" >/dev/null
 
 # Memory bank (VTX-189): modelos da fonte única knowledge/templates/memoria-projeto/,
 # sem sobrescrever o que o template já trouxer. O README do catálogo cita
