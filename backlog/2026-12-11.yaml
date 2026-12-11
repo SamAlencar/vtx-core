@@ -90,3 +90,27 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "PR #90 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash a4b4c3c; CI 22/22). Revisão: 1ª HEAD 6d0eef2 'Aprovado com ressalvas' (glob não alcançava templates/api/src/http/auth.ts, a auth do template de API). Corrigido na HEAD c0d72ad: glob **/http/auth* e caminho no teste; glob redundante de migrações removido; veredito 'Aprovado (aval do Samuel delegado ao Tzu)' do revisor de IA nessa HEAD. Destrava a VTX-138. Skills, ferramentas e entrega na entrada anterior da VTX-058 neste arquivo."
+  - id: VTX-138
+    titulo: "Regras comuns e por stack em .cursor/rules a partir do ECC"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #93 aberto em 11/12/2026 (rodada das 16:29, primeira tarefa; a VTX-058 destravou). VTX-201, VTX-197, VTX-204, VTX-200, VTX-203, VTX-186, VTX-227 e VTX-183 seguem puladas pelos mesmos motivos. Entregue: .cursor/rules/stacks/ com comum, typescript, react, react-native e python (.mdc opt-in por glob, de 17 a 28 linhas, reescritas em pt-BR); atribuição MIT do ECC (pin 90606c8, licença conferida no pin) em knowledge/templates/cursor/README.md; tests/test_regras_stack.py (5 testes); plano em docs/planos/2026-12-11-vtx-138.md. Etiqueta precisa do Samuel: regra de agente de terceiro. Vira concluído no merge. Skills: writing-plans (plano curto), brainstorming (o que adotar do ECC e o que deixar de fora; decisões no plano), verification-before-completion (testes vermelhos antes, verdes depois; unittest, ruff, validar_backlog, verificar_links, markdownlint fora de .git). Bibliotecas: stdlib (fnmatch). Ferramentas: venv vtx-core (ruff), git, gh, httpFetch (licença no pin). Como foi: ajudou; o brainstorming evitou copiar o que a VTX não usa."
+  - id: VTX-148
+    titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
+    area: "IA aplicada"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #94 aberto em 11/12/2026 (rodada das 16:29, segunda tarefa). Entregue: knowledge/engenharia/ia/orquestracao-llm.md (roteamento por regra, cascata com verificação, modelos por variável de ambiente, retry só no transitório, prazo total, streaming só para pessoa, observabilidade, testes sem rede; exemplo rotear sobre LanguageModel do AI SDK); linha 70 do INDEX; tests/test_orquestracao_llm.py (4 testes, inclusive coerência com o harness); plano em docs/planos/2026-12-11-vtx-148.md. Sem código novo no template: o harness já recebe modelo e fallback. Vira concluído no merge. Skills: writing-plans (plano curto com foco de revisão na coerência com o harness), verification-before-completion (teste vermelho antes, verde depois; unittest 243, ruff, validar_backlog, verificar_links, markdownlint fora de .git; URLs das fontes com HTTP 200). Bibliotecas: nenhuma nova. Ferramentas: venv vtx-core (ruff), git, gh, httpFetch. Como foi: ajudou; o foco de revisão no harness acertou onde o Tzu achou a divergência."
+  - id: VTX-138
+    titulo: "Regras comuns e por stack em .cursor/rules a partir do ECC"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #93 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash d3b18e6; CI 22/22). Revisão: 1ª HEAD 56fc1f0 'Aprovado com ressalvas' (telas Expo em app/**/*.tsx casavam com react.mdc e recebiam regras só de Next; exemplo de RN no teste era enfeite; observações: texto do entregável, *.sql no comum, fronteira de ESLint só no web-next). Corrigido na HEAD e4ebd0e: itens 'Só Next' marcados e limite registrado no README, exemplo de RN como None com nota (template de app na VTX-203), *.sql fora do comum, ESLint 'quando houver'; veredito 'Aprovado (aval do Samuel delegado ao Tzu)' do revisor de IA nessa HEAD. Entregável do projeto.yaml ajustado para .cursor/rules/stacks/. Skills, ferramentas e entrega na entrada anterior da VTX-138 neste arquivo."
+  - id: VTX-148
+    titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #94 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash d9dd24d; CI 22/22). Revisão: 1ª HEAD d904216 'Aprovado com ressalvas' (o guia dizia que o fallback do harness sobe para o grande quando a saída falha no schema; no código, o fallback só cobre erro na chamada e a falha de schema vira ERRO_INTERNO). Corrigido na HEAD 0eb820f: cascata por schema descrita como responsabilidade de quem chama, teste trava a afirmação contra o harness, nota de que saída estruturada complexa não deve descer para o pequeno; veredito 'Aprovado' nessa HEAD. Skills, ferramentas e entrega na entrada anterior da VTX-148 neste arquivo."
