@@ -31,3 +31,25 @@ describe("configuração do servidor", () => {
     expect(lerConfig({ ...URL_OK, CORS_ORIGENS: "https://a.com, https://b.com," }).cors).toEqual({ origens: ["https://a.com", "https://b.com"] });
   });
 });
+
+// VTX-202 recorte 3: DATABASE_URL e LOG_LEVEL.
+describe("configuração do banco e do log (recorte 3)", () => {
+  it("DATABASE_URL postgres é aceita; ausente = memória", () => {
+    expect(lerConfig({ ...URL_OK, DATABASE_URL: "postgresql://api_app@localhost:5432/app" }).databaseUrl).toBe("postgresql://api_app@localhost:5432/app");
+    expect(lerConfig(URL_OK).databaseUrl).toBeUndefined();
+  });
+
+  it.each(["mysql://u:senha@h/db", "nao-e-url"])("DATABASE_URL=%j: recusa sem repetir a URL", (valor) => {
+    expect(() => lerConfig({ ...URL_OK, DATABASE_URL: valor })).toThrow(/DATABASE_URL/);
+    try {
+      lerConfig({ ...URL_OK, DATABASE_URL: valor });
+    } catch (e) {
+      expect((e as Error).message).not.toContain("senha");
+    }
+  });
+
+  it("LOG_LEVEL válido passa; inválido recusa", () => {
+    expect(lerConfig({ ...URL_OK, LOG_LEVEL: "debug" }).logLevel).toBe("debug");
+    expect(() => lerConfig({ ...URL_OK, LOG_LEVEL: "verbose" })).toThrow(/LOG_LEVEL/);
+  });
+});

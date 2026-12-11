@@ -23,6 +23,17 @@ export type OpcoesApp = {
   log?: (registro: Record<string, unknown>) => void;
 };
 
+type InfoRequisicao = { usuarioId?: string; erro?: string };
+
+const TRACEPARENT = /^[0-9a-f]{2}-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/;
+
+/** trace_id da requisição: o do traceparent (W3C) recebido, se válido; senão um UUID novo. */
+export function traceIdDe(req: Request): string {
+  const m = TRACEPARENT.exec(req.headers.get("traceparent") ?? "");
+  const id = m?.[1];
+  return id && !/^0+$/.test(id) ? id : randomUUID();
+}
+
 type Compilada = { rota: Rota; regex: RegExp; nomes: string[] };
 
 function compilar(rota: Rota): Compilada {
@@ -77,7 +88,7 @@ export function criarApp(opcoes: OpcoesApp) {
   const log = opcoes.log ?? ((r) => console.error(JSON.stringify(r)));
   const limitar = opcoes.limite && criarLimitador(opcoes.limite);
 
-  async function tratar(req: Request): Promise<Resultado> {
+  async function tratar(req: Request, info: InfoRequisicao): Promise<Resultado> {
     const url = new URL(req.url);
     const metodo = req.method.toLowerCase();
     if (url.pathname === "/openapi.json" && metodo === "get" && opcoes.documento) {
@@ -105,6 +116,7 @@ export function criarApp(opcoes: OpcoesApp) {
         if (err instanceof TokenInvalido) return naoAutenticado(true);
         throw err;
       }
+      info.usuarioId = usuario.id;
       if (usuario.anonimo && !rota.aceitaAnonimo) return problema(403, "Sessão anônima não pode usar esta rota", { detail: "Entre com uma conta permanente." });
       const esperar = limitar ? limitar(usuario.id) : 0;
       if (esperar > 0) return { ...problema(429, "Muitas requisições"), headers: { "content-type": TIPO_PROBLEMA, "retry-after": String(esperar) } };
@@ -153,23 +165,39 @@ export function criarApp(opcoes: OpcoesApp) {
     return rota.executar(entrada, { ...opcoes.contexto, usuario });
   }
 
-  async function responder(req: Request): Promise<Response> {
+  async function responder(req: Request, traceId: string, info: InfoRequisicao): Promise<Response> {
     try {
-      return paraResponse(await tratar(req));
+      return paraResponse(await tratar(req, info));
     } catch (err) {
-      const traceId = randomUUID();
-      // Só a mensagem e o traceId; nunca o corpo da requisição (pode ter dado pessoal).
-      log({ nivel: "erro", traceId, metodo: req.method, caminho: new URL(req.url).pathname, erro: err instanceof Error ? err.message : String(err) });
+      // A linha de log da requisição leva a mensagem e o traceId; nunca o corpo (pode ter dado pessoal).
+      info.erro = err instanceof Error ? err.message : String(err);
       return paraResponse(problema(500, "Erro interno", { traceId }));
     }
   }
 
   return {
     async fetch(req: Request): Promise<Response> {
+      const inicio = performance.now();
+      const traceId = traceIdDe(req);
+      const info: InfoRequisicao = {};
       // Preflight antes do roteador e da autenticação (o navegador não manda token nele).
       const preflight = responderPreflight(req, opcoes.cors);
-      if (preflight) return preflight;
-      return aplicarCors(req, await responder(req), opcoes.cors);
+      const resposta = preflight ?? aplicarCors(req, await responder(req, traceId, info), opcoes.cors);
+      resposta.headers.set("x-trace-id", traceId);
+      // Uma linha por requisição. Caminho sem query string; nunca cabeçalhos nem corpo.
+      log({
+        nivel: info.erro !== undefined || resposta.status >= 500 ? "erro" : "info",
+        msg: "requisicao",
+        trace_id: traceId,
+        traceId,
+        metodo: req.method,
+        caminho: new URL(req.url).pathname,
+        status: resposta.status,
+        duracao_ms: Math.round((performance.now() - inicio) * 10) / 10,
+        ...(info.usuarioId && { user_ref: info.usuarioId }),
+        ...(info.erro !== undefined && { erro: info.erro }),
+      });
+      return resposta;
     },
   };
 }

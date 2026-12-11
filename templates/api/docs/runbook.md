@@ -25,7 +25,8 @@ Preview e produção são A2 (Samuel): hospedagem, custo e quem recebe dado pess
 
 ## Incidentes
 
-500 traz `traceId` na resposta; procurar o mesmo `traceId` no log (JSON em stderr). O log não leva corpo de requisição. SEV1/SEV2 geram postmortem curto em `docs/postmortems/AAAA-MM-DD-titulo.md` (criar a pasta no primeiro).
+500 traz `traceId` na resposta; toda resposta traz `x-trace-id`. Procurar o mesmo valor em `trace_id` no log (JSON do pino em stdout, uma linha por requisição). O log não leva corpo de requisição, query string nem Authorization.
+- Banco: aplique `supabase/migrations/*.sql` no projeto (SQL editor ou CLI do Supabase) antes de ligar `DATABASE_URL`. Erro de conexão ou de permissão no banco vira 500 com `traceId`; confira `DATABASE_URL`, se o papel é membro de `authenticated` e se a migração foi aplicada. `permission denied for table itens` indica papel de login sem `grant authenticated`. SEV1/SEV2 geram postmortem curto em `docs/postmortems/AAAA-MM-DD-titulo.md` (criar a pasta no primeiro).
 
 ## Dependências
 

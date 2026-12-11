@@ -51,7 +51,7 @@ export function criarHandlerNode(app: AppFetch, log: Log = (r) => console.error(
     } catch (err) {
       const traceId = randomUUID();
       // Só a mensagem e o traceId; nunca o corpo da requisição.
-      log({ nivel: "erro", origem: "servidor", traceId, metodo: req.method, erro: err instanceof Error ? err.message : String(err) });
+      log({ nivel: "erro", msg: "erro no servidor", origem: "servidor", trace_id: traceId, traceId, metodo: req.method, erro: err instanceof Error ? err.message : String(err) });
       try {
         if (!res.headersSent) {
           await enviar(res, paraResponse(problema(500, "Erro interno", { traceId })));

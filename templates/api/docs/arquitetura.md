@@ -21,6 +21,20 @@ Visão e decisões (Arquiteto). ADRs em [0000-modelo.md](adr/0000-modelo.md).
 
 Trocar de alvo, banco ou framework (ex.: Hono) é ADR.
 
+## Persistência (VTX-202 recorte 3)
+
+- Com `DATABASE_URL`, `src/servidor.ts` usa `RepositorioItensPostgres` (`src/itens/repositorio-postgres.ts`, driver `pg`); sem ela, memória.
+- Migração [`supabase/migrations/20261211010000_itens.sql`](../supabase/migrations/20261211010000_itens.sql): `public.itens` e `public.itens_idempotencia`, RLS ligada e forçada, políticas por operação só para `authenticated` com `dono_id = (select auth.uid())`; `anon` e `public` sem acesso; `authenticated` só lê e insere.
+- Cada operação roda numa transação com `set local role authenticated` e `request.jwt.claims` com o `sub` do JWT já validado, então a RLS vale no banco. As consultas também filtram por `dono_id`.
+- O papel de login deve ser membro de `authenticated`, `noinherit`, sem BYPASSRLS e sem ser dono das tabelas. Não use `service_role` nem `postgres`: eles ignoram a RLS e, se algum caminho esquecer o `set local role`, vazariam dados entre usuários.
+- Idempotência: a chave fica em `itens_idempotencia`, por dono; criações simultâneas com a mesma chave são serializadas por `pg_advisory_xact_lock`.
+- Cursor: codifica a coluna `ordem` (ordem de criação), opaco como antes.
+
+## Logs (VTX-202 recorte 3)
+
+- `src/log.ts` (pino): JSON com `level`, `ts`, `service`, `env`; uma linha por requisição com `trace_id`, método, caminho sem query, status, `duracao_ms` e `user_ref` (id do usuário). O `trace_id` volta no cabeçalho `x-trace-id` e, no 500, no corpo (`traceId`). `traceparent` válido é reaproveitado.
+- `redact` cobre `authorization`, `cookie`, senha, CPF, e-mail e token. Corpo da requisição nunca é registrado. Nível por `LOG_LEVEL`.
+
 ## Pendências do template
 
-Repositório Supabase/Postgres com RLS (`dono_id = auth.uid()`), logs pino com `trace_id`.
+Nenhuma de código. Publicar (preview ou produção) é A2.
