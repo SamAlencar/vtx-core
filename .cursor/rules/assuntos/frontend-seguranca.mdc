@@ -1,6 +1,6 @@
 ---
 description: Frontend, mobile e segurança (estados, acessibilidade, segredos, RLS, LGPD) — VTX-058
-globs: "**/*.tsx,**/*.jsx,**/*.css,**/next.config.*,**/app.json,**/app.config.*,**/eas.json,**/lib/auth*,**/lib/env*,**/.env.example,**/supabase/migrations/**,**/*.sql"
+globs: "**/*.tsx,**/*.jsx,**/*.css,**/next.config.*,**/app.json,**/app.config.*,**/eas.json,**/lib/auth*,**/http/auth*,**/lib/env*,**/.env.example,**/*.sql"
 alwaysApply: false
 ---
 

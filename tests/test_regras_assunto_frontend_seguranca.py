@@ -22,6 +22,7 @@ DEVE_CASAR = [
     "templates/web-next/app/globals.css",
     "templates/web-next/next.config.ts",
     "templates/web-next/lib/auth.ts",
+    "templates/api/src/http/auth.ts",
     "templates/web-next/lib/env.ts",
     "templates/web-next/.env.example",
     "templates/web-next/supabase/migrations/20261204010000_jobs_agente.sql",
@@ -63,6 +64,12 @@ class TestRegraFrontendSeguranca(unittest.TestCase):
             self.assertTrue(_casa(c, globs), c)
         for c in NAO_DEVE_CASAR:
             self.assertFalse(_casa(c, globs), c)
+
+    def test_exemplos_de_template_existem(self):
+        # fnmatch deixa * atravessar /: serve de fumaça, não reproduz o Cursor.
+        for c in DEVE_CASAR:
+            if c.startswith("templates/"):
+                self.assertTrue((RAIZ / c).is_file(), c)
 
     def test_curta(self):
         self.assertLessEqual(len(self.texto.splitlines()), LIMITE_LINHAS)
