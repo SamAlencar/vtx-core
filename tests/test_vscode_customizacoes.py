@@ -2,8 +2,7 @@
 
 Falha nomeando o arquivo quando: regra nova no Cursor sem equivalente no
 VS Code (ou o contrário), applyTo divergente do glob, frontmatter inválido,
-JSON quebrado, segredo versionado ou caminho citado inexistente na raiz ou
-no cliente gerado.
+JSON quebrado ou segredo versionado.
 """
 
 from __future__ import annotations
@@ -77,6 +76,8 @@ class TestVscodeCustomizacoes(unittest.TestCase):
                     ).read_text(encoding="utf-8"),
                     "applyTo",
                 )
+                self.assertTrue(glob_raiz, f"{regra}.mdc: sem globs")
+                self.assertTrue(apply_raiz, f"{instrucao}.instructions.md: sem applyTo")
                 self.assertEqual(
                     apply_raiz, glob_raiz, f"{instrucao}.instructions.md: applyTo != globs"
                 )
@@ -96,6 +97,8 @@ class TestVscodeCustomizacoes(unittest.TestCase):
                     ).read_text(encoding="utf-8"),
                     "applyTo",
                 )
+                self.assertTrue(glob_cliente, f"cliente {regra}.mdc: sem globs")
+                self.assertTrue(apply_cliente, f"cliente {instrucao}: sem applyTo")
                 self.assertEqual(
                     apply_cliente,
                     glob_cliente,
@@ -104,6 +107,9 @@ class TestVscodeCustomizacoes(unittest.TestCase):
 
     def test_frontmatter_skills_prompts_agentes(self):
         for base in (RAIZ / ".github", RAIZ / "templates/projeto/.github"):
+            self.assertTrue(list((base / "skills").glob("*/SKILL.md")), str(base))
+            self.assertTrue(list((base / "prompts").glob("*.prompt.md")), str(base))
+            self.assertTrue(list((base / "agents").glob("*.agent.md")), str(base))
             for skill in (base / "skills").glob("*/SKILL.md"):
                 texto = skill.read_text(encoding="utf-8")
                 self.assertEqual(_campo(texto, "name"), skill.parent.name, str(skill))
@@ -132,6 +138,8 @@ class TestVscodeCustomizacoes(unittest.TestCase):
         self.assertTrue(
             (RAIZ / "templates/projeto/.github/copilot-instructions.md").is_file()
         )
+        # Nome errado já entrou uma vez (VTX-238): o Copilot não carrega
+        # muse-instructions.md, só copilot-instructions.md.
         self.assertFalse((RAIZ / ".github/muse-instructions.md").exists())
 
 

@@ -125,4 +125,4 @@ tarefas:
     area: "Integração VS Code"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. tests/test_vscode_customizacoes.py consolidado com cobertura exata, applyTo igual aos globs, frontmatter, JSON sem segredo e nome do arquivo global; plano em docs/planos/2026-12-12-vtx-243.md. Etiqueta precisa do Samuel. Vira concluído no merge, pela porta oficial."
+    notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. tests/test_vscode_customizacoes.py consolidado; plano em docs/planos/2026-12-12-vtx-243.md. Vira concluído no merge, pela porta oficial."
