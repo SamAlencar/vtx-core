@@ -348,3 +348,21 @@ tarefas:
     status: "a fazer"
     responsavel: "agente-orquestrador"
     notas: "Lote plug and play VTX-277 a VTX-288 incluído a pedido do Samuel em 12/12/2026, com documento de instruções para humano e agentes."
+  - id: VTX-277
+    titulo: "Comando único de partida"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução do lote plug and play a pedido do Samuel em 12/12/2026."
+  - id: VTX-278
+    titulo: "Roteador de papel"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução do lote plug and play a pedido do Samuel em 12/12/2026."
+  - id: VTX-281
+    titulo: "Mapa de contas e acessos"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução do lote plug and play a pedido do Samuel em 12/12/2026."
