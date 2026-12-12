@@ -18,3 +18,9 @@ tarefas:
     status: "a fazer"
     responsavel: "agente-orquestrador"
     notas: "Inclusão no backlog a pedido do Samuel em 12/12/2026 (execução pela Devi, via conector do GitHub, lote único): entram VTX-237 a VTX-244 no mestre, fase F9, prioridades 94 a 101 como proposta de bloco logo após a VTX-236, cobrindo fonte única/mapa, instruções globais e por caminho, prompt files, skills e agentes por papel, hooks e MCP, espelho no cliente, paridade no CI e piloto. Nenhum arquivo de customização é criado nesta inclusão; cada tarefa entra pela rotina normal, com etiqueta precisa do Samuel quando mexer em regra de agente. A auditoria completa do repositório não faz parte deste passo."
+  - id: VTX-237
+    titulo: "VS Code: fonte única e mapa Cursor para Copilot, sem duplicar regras"
+    area: "Integração VS Code"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Entregue: knowledge/templates/vscode/README.md com a decisão de fonte única (AGENTS.md e knowledge/ mandam; .cursor/ e .github/ são superfícies curtas), tabela de equivalência Cursor x VS Code/Copilot, o que não portar e a ordem VTX-238 a VTX-244; fase F9 renomeada para Integração com Cursor e VS Code e operação no mestre e no ROADMAP regenerado; INDEX linha 71; tests/test_vscode_mapa.py; plano em docs/planos/2026-12-12-vtx-237.md. Nenhum arquivo de customização criado, conforme o aceite. Etiqueta precisa do Samuel: decisão sobre regras de agente. Vira concluído no merge, pela porta oficial."
