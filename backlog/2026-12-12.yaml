@@ -252,3 +252,9 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR temático qualidade e exemplos, agrupado a pedido do Samuel."
+  - id: VTX-273
+    titulo: "Supply chain: SBOM, NOTICE e scanners"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático supply chain, sozinho por classe sensível, a pedido do Samuel."

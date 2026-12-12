@@ -96,6 +96,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 77 | [Golden paths anotados](engenharia/golden-paths.md) | Engenharia | v1 | 2026-12-12 |
 | 78 | [Verificação rápida por área](engenharia/verificacao-rapida.md) | Engenharia | v1 | 2026-12-12 |
 | 79 | [Evals de ambiente com agente limitado](engenharia/evals-de-ambiente.md) | Engenharia | v1 | 2026-12-12 |
+| 80 | [Supply chain de dependências](seguranca/supply-chain.md) | Segurança | v1 | 2026-12-12 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.
