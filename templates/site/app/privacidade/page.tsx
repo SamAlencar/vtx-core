@@ -6,6 +6,14 @@ export const metadata: Metadata = {
   description: `Como ${site.nome} trata os dados pessoais enviados por este site (LGPD).`,
 };
 
+// Controlador, encarregado e data vêm de variáveis opcionais, só para o preview de
+// demonstração (valores fictícios da VTX, sem dado pessoal de ninguém). Em site de
+// cliente, deixe as variáveis vazias e troque as lacunas pelos dados reais no go-live.
+const controlador =
+  process.env.NEXT_PUBLIC_PRIVACIDADE_CONTROLADOR?.trim() || "[Razão social, CNPJ e endereço do controlador.]";
+const encarregado = process.env.NEXT_PUBLIC_PRIVACIDADE_DPO?.trim() || "[nome e e-mail]";
+const atualizacao = process.env.NEXT_PUBLIC_PRIVACIDADE_ATUALIZACAO?.trim() || "[data]";
+
 // Modelo com lacunas [entre colchetes]. O texto final é do cliente e do jurídico
 // dele; não publique o site com lacunas abertas.
 export default function PrivacidadePage() {
@@ -17,7 +25,9 @@ export default function PrivacidadePage() {
         termos da Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).
       </p>
       <h2 className="text-xl font-semibold">Quem é o controlador</h2>
-      <p>[Razão social, CNPJ e endereço do controlador.] Encarregado (DPO): [nome e e-mail].</p>
+      <p>
+        {controlador} Encarregado (DPO): {encarregado}.
+      </p>
       <h2 className="text-xl font-semibold">Quais dados coletamos</h2>
       <p>
         Só o que você digita no formulário de contato: nome, e-mail e mensagem. O site não usa
@@ -52,7 +62,7 @@ export default function PrivacidadePage() {
         </a>
         . Também pode reclamar à ANPD.
       </p>
-      <p className="text-sm text-zinc-700">Última atualização: [data].</p>
+      <p className="text-sm text-zinc-700">Última atualização: {atualizacao}.</p>
     </article>
   );
 }
