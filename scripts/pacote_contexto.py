@@ -53,7 +53,16 @@ def pacote(tarefa_id, tarefas, responsavel=None):
         f"{d} ({por_id[d].get('status','?')})" if d in por_id else d for d in deps) or "nenhuma"))
     linhas.append("Regras aplicáveis: AGENTS.md, cartão de partida, governança A0-A3; "
                   "capacidade e escalação em knowledge/processos/capacidade-e-escalacao.md")
-    linhas.append("Verificação: python -m unittest discover tests; CI verde e veredito na HEAD exata antes do merge")
+    entregavel = t.get("entregavel") or ""
+    if not entregavel:
+        raise SystemExit(f"{tarefa_id}: sem entregável; verificação indefinida, pacote recusado")
+    if entregavel.endswith(".py"):
+        verificacao = "python -m unittest discover tests"
+    elif entregavel.endswith(".md"):
+        verificacao = "python scripts/verificar_links.py e leitura do documento"
+    else:
+        verificacao = "critério verificável registrado no plano da tarefa"
+    linhas.append(f"Verificação: {verificacao}; CI verde e veredito na HEAD exata antes do merge")
     linhas.append("Riscos A2: produção, gasto, comunicação externa, dado pessoal, credencial ou permissão nova param e pedem o Samuel")
     linhas.append("Leia nesta ordem (só isto para começar):")
     linhas += [f"- {d}" for d in docs]
