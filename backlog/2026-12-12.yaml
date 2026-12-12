@@ -24,3 +24,15 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Entregue: knowledge/templates/vscode/README.md com a decisão de fonte única (AGENTS.md e knowledge/ mandam; .cursor/ e .github/ são superfícies curtas), tabela de equivalência Cursor x VS Code/Copilot, o que não portar e a ordem VTX-238 a VTX-244; fase F9 renomeada para Integração com Cursor e VS Code e operação no mestre e no ROADMAP regenerado; INDEX linha 71; tests/test_vscode_mapa.py; plano em docs/planos/2026-12-12-vtx-237.md. Nenhum arquivo de customização criado, conforme o aceite. Etiqueta precisa do Samuel: decisão sobre regras de agente. Vira concluído no merge, pela porta oficial."
+  - id: VTX-237
+    titulo: "VS Code: fonte única e mapa Cursor para Copilot, sem duplicar regras"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #103 mesclado em 12/12/2026 (squash 77145d7), CI verde e veredito Aprovado (aval do Samuel delegado ao Tzu) na HEAD 5a6ca06. Mapa e decisão de fonte única em knowledge/templates/vscode/README.md; F9 renomeada para Integração com Cursor e VS Code e operação."
+  - id: VTX-238
+    titulo: "VS Code: instruções globais e por caminho (.github/copilot-instructions.md e instructions/)"
+    area: "Integração VS Code"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Entregue: .github/copilot-instructions.md curto com ponteiros para AGENTS.md e knowledge/; nove arquivos em .github/instructions/ espelhando assuntos, stacks e papéis do Cursor, com applyTo idêntico aos globs e referências internas na superfície do Copilot; tests/test_vscode_instrucoes.py travando a paridade já nesta entrega; plano em docs/planos/2026-12-12-vtx-238.md. Sem segredo versionado. Etiqueta precisa do Samuel: regras de agente. Vira concluído no merge, pela porta oficial."
