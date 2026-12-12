@@ -1,0 +1,1 @@
+{"hooks":{"preToolUse":[{"bash":"python3 .github/hooks/bloquear_segredo.py","timeoutSec":10,"type":"command"}],"sessionEnd":[{"bash":"python3 scripts/validar_backlog.py || true","timeoutSec":60,"type":"command"}]},"version":1}
