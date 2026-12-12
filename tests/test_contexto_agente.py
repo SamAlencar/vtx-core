@@ -4,7 +4,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
-from pacote_contexto import pacote  # noqa: E402
+from pacote_contexto import pacote  
 
 
 class TestContextoAgente(unittest.TestCase):
@@ -19,7 +19,8 @@ class TestContextoAgente(unittest.TestCase):
             {"id": "VTX-1", "titulo": "base", "status": "concluído"},
             {"id": "VTX-2", "titulo": "seguinte", "status": "a fazer",
              "prioridade": 1, "entregavel": "x.md", "aceite": "teste",
-             "depende_de": ["VTX-1"], "area": "Templates"},
+             "depende_de": ["VTX-1"], "area": "Templates",
+             "notas": "Origem. Aceite: teste verde."},
         ]
         saida = pacote("VTX-2", tarefas)
         self.assertIn("VTX-1 (concluído)", saida)
@@ -32,12 +33,16 @@ class TestContextoAgente(unittest.TestCase):
     def test_main_contra_backlog_real(self):
         from backlog_lib import carregar
         projeto, _dias = carregar(RAIZ / "backlog")
-        primeira = projeto["tarefas"][0]["id"]
-        saida = pacote(primeira, projeto["tarefas"])
-        self.assertIn(primeira, saida)
+        import contextlib, io
+        from pacote_contexto import main
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            main(["pacote_contexto.py", "VTX-263"])
+        self.assertIn("Aceite:", buf.getvalue())
+        self.assertIn("capacidade-e-escalacao", buf.getvalue())
 
     def test_matriz_e_memoria_existem(self):
-        for nome in ["matriz-capacidade.md", "memoria-de-projeto.md"]:
+        for nome in ["capacidade-e-escalacao.md", "memoria-de-projeto.md"]:
             self.assertTrue((RAIZ / "knowledge/processos" / nome).exists(), nome)
 
 

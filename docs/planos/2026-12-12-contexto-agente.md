@@ -5,4 +5,4 @@
 - [x] INDEX com roteiro por intenção e AGENTS apontando para o cartão.
 - [x] Matriz de capacidade por perfil, com escalação objetiva.
 - [x] Memória de projeto: frescor, compactação e checkpoint.
-- [x] Teste local do conjunto verde antes do envio.
+- [ ] CI verde e veredito na HEAD exata antes do merge.

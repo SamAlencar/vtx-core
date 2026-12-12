@@ -1,6 +1,6 @@
 # Memória de projeto: frescor e compactação
 
-Memória boa é curta, datada e conferível. O modelo de arquivos fica em `templates/memoria-projeto/`; aqui ficam as regras de manutenção.
+Memória boa é curta, datada e conferível. O modelo de arquivos fica em [template de memória](../templates/memoria-projeto/README.md); aqui ficam as regras de manutenção.
 
 ## O que guardar
 
