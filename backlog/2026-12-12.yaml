@@ -102,3 +102,15 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Hook preToolUse espelhando as negações de .cursor/cli.json, só nega e nunca aprova merge, deploy ou gasto; .vscode/mcp.json vazio, servidor ou credencial nova é A2; tests/test_vscode_hooks_mcp.py; plano em docs/planos/2026-12-12-vtx-241.md. Etiqueta precisa do Samuel. Vira concluído no merge, pela porta oficial."
+  - id: VTX-241
+    titulo: "VS Code: hooks de guardrail e MCP sem segredo (.github/hooks/ e .vscode/mcp.json)"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #115 mesclado em 12/12/2026 (squash 33be71a), CI verde e veredito Aprovado (aval do Samuel delegado ao Tzu) na HEAD 2ea2ec1."
+  - id: VTX-242
+    titulo: "VS Code: espelho no cliente via templates/projeto e sincronizar_regras"
+    area: "Integração VS Code"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Superfície VS Code do cliente em templates/projeto/.github/ e .vscode/mcp.json vazio, sem caminhos só do vtx-core; GERIDOS cobre a superfície e as skills fonte; tests/test_vscode_cliente.py; plano em docs/planos/2026-12-12-vtx-242.md. Etiqueta precisa do Samuel. Vira concluído no merge, pela porta oficial."

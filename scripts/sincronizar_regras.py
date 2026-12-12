@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061, VTX-236).
+"""Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061, VTX-236, VTX-242).
 
 Uso: python scripts/sincronizar_regras.py [--verificar] <repo_do_cliente>
 
@@ -18,7 +18,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 
 # Origem no vtx-core -> destino no repositório do cliente. As regras de
-# assuntos/stacks têm versão própria do cliente em templates/projeto/ (VTX-236),
+# assuntos/stacks e a superfície VS Code têm versão própria do cliente em
+# templates/projeto/ (VTX-236, VTX-242),
 # sem caminhos do vtx-core; as demais têm origem igual ao destino.
 GERIDOS = (
     (
@@ -57,6 +58,154 @@ GERIDOS = (
     (
         "templates/projeto/.cursor/rules/stacks/python.mdc",
         ".cursor/rules/stacks/python.mdc",
+    ),
+    (
+        "templates/projeto/.github/agents/arquiteto.agent.md",
+        ".github/agents/arquiteto.agent.md",
+    ),
+    (
+        "templates/projeto/.github/agents/dev-backend.agent.md",
+        ".github/agents/dev-backend.agent.md",
+    ),
+    (
+        "templates/projeto/.github/agents/dev-frontend-mobile.agent.md",
+        ".github/agents/dev-frontend-mobile.agent.md",
+    ),
+    (
+        "templates/projeto/.github/agents/devops-sre.agent.md",
+        ".github/agents/devops-sre.agent.md",
+    ),
+    (
+        "templates/projeto/.github/agents/orquestrador.agent.md",
+        ".github/agents/orquestrador.agent.md",
+    ),
+    (
+        "templates/projeto/.github/agents/produto.agent.md",
+        ".github/agents/produto.agent.md",
+    ),
+    (
+        "templates/projeto/.github/agents/qa.agent.md",
+        ".github/agents/qa.agent.md",
+    ),
+    (
+        "templates/projeto/.github/agents/revisor.agent.md",
+        ".github/agents/revisor.agent.md",
+    ),
+    (
+        "templates/projeto/.github/hooks/bloquear_segredo.py",
+        ".github/hooks/bloquear_segredo.py",
+    ),
+    (
+        "templates/projeto/.github/hooks/guardrails.json",
+        ".github/hooks/guardrails.json",
+    ),
+    (
+        "templates/projeto/.github/instructions/frontend-seguranca.instructions.md",
+        ".github/instructions/frontend-seguranca.instructions.md",
+    ),
+    (
+        "templates/projeto/.github/instructions/papel-execucao.instructions.md",
+        ".github/instructions/papel-execucao.instructions.md",
+    ),
+    (
+        "templates/projeto/.github/instructions/papel-planejamento.instructions.md",
+        ".github/instructions/papel-planejamento.instructions.md",
+    ),
+    (
+        "templates/projeto/.github/instructions/stack-comum.instructions.md",
+        ".github/instructions/stack-comum.instructions.md",
+    ),
+    (
+        "templates/projeto/.github/instructions/stack-python.instructions.md",
+        ".github/instructions/stack-python.instructions.md",
+    ),
+    (
+        "templates/projeto/.github/instructions/stack-react-native.instructions.md",
+        ".github/instructions/stack-react-native.instructions.md",
+    ),
+    (
+        "templates/projeto/.github/instructions/stack-react.instructions.md",
+        ".github/instructions/stack-react.instructions.md",
+    ),
+    (
+        "templates/projeto/.github/instructions/stack-typescript.instructions.md",
+        ".github/instructions/stack-typescript.instructions.md",
+    ),
+    (
+        "templates/projeto/.github/instructions/testes-api.instructions.md",
+        ".github/instructions/testes-api.instructions.md",
+    ),
+    (
+        "templates/projeto/.github/copilot-instructions.md",
+        ".github/copilot-instructions.md",
+    ),
+    (
+        "templates/projeto/.github/prompts/auditar-repositorio.prompt.md",
+        ".github/prompts/auditar-repositorio.prompt.md",
+    ),
+    (
+        "templates/projeto/.github/prompts/executar-tarefa.prompt.md",
+        ".github/prompts/executar-tarefa.prompt.md",
+    ),
+    (
+        "templates/projeto/.github/prompts/registrar-diario.prompt.md",
+        ".github/prompts/registrar-diario.prompt.md",
+    ),
+    (
+        "templates/projeto/.github/prompts/revisar-pr.prompt.md",
+        ".github/prompts/revisar-pr.prompt.md",
+    ),
+    (
+        "templates/projeto/.github/skills/brainstorming/SKILL.md",
+        ".github/skills/brainstorming/SKILL.md",
+    ),
+    (
+        "templates/projeto/.github/skills/diagramas/SKILL.md",
+        ".github/skills/diagramas/SKILL.md",
+    ),
+    (
+        "templates/projeto/.github/skills/ifc-python/SKILL.md",
+        ".github/skills/ifc-python/SKILL.md",
+    ),
+    (
+        "templates/projeto/.github/skills/ifc-web/SKILL.md",
+        ".github/skills/ifc-web/SKILL.md",
+    ),
+    (
+        "templates/projeto/.github/skills/verification-before-completion/SKILL.md",
+        ".github/skills/verification-before-completion/SKILL.md",
+    ),
+    (
+        "templates/projeto/.github/skills/writing-plans/SKILL.md",
+        ".github/skills/writing-plans/SKILL.md",
+    ),
+    (
+        "templates/projeto/.vscode/mcp.json",
+        ".vscode/mcp.json",
+    ),
+    (
+        ".cursor/skills/brainstorming/SKILL.md",
+        ".cursor/skills/brainstorming/SKILL.md",
+    ),
+    (
+        ".cursor/skills/diagramas/SKILL.md",
+        ".cursor/skills/diagramas/SKILL.md",
+    ),
+    (
+        ".cursor/skills/ifc-python/SKILL.md",
+        ".cursor/skills/ifc-python/SKILL.md",
+    ),
+    (
+        ".cursor/skills/ifc-web/SKILL.md",
+        ".cursor/skills/ifc-web/SKILL.md",
+    ),
+    (
+        ".cursor/skills/verification-before-completion/SKILL.md",
+        ".cursor/skills/verification-before-completion/SKILL.md",
+    ),
+    (
+        ".cursor/skills/writing-plans/SKILL.md",
+        ".cursor/skills/writing-plans/SKILL.md",
     ),
 )
 

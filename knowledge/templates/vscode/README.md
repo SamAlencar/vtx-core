@@ -52,3 +52,9 @@ Ficou de fora, com motivo: especialistas de `agents/especialistas.md` como agent
 - `.vscode/mcp.json` — dono: Orquestrador. Nasce com `servers: {}` porque nenhum servidor MCP está adotado; servidor novo ou credencial nova é A2 do Samuel, entra sem segredo no arquivo (variável de ambiente ou input do VS Code), menor privilégio e somente-leitura por padrão. Como desligar: remover o servidor do arquivo num PR revisado.
 
 Hook de guardrail: payload ilegível ou fora do formato resulta em allow (fail open), para não travar a sessão por erro de formato; as negações valem para os padrões conhecidos de segredo e comando destrutivo.
+
+## Cliente na VTX-242
+
+O repositório do cliente recebe a mesma superfície em versão própria, sem caminhos do vtx-core: `templates/projeto/.github/` (instrução global, nove instruções, quatro prompts, oito agentes, seis skills e hooks) e `templates/projeto/.vscode/mcp.json` vazio. A fonte das skills continua em `.cursor/skills/`, sincronizada junto. `GERIDOS` em `scripts/sincronizar_regras.py` mapeia origem e destino; bootstrap e ressincronização levam tudo aos quatro tipos, e `--verificar` confirma.
+
+Arquivos geridos no cliente incluem `.github/copilot-instructions.md` e `.vscode/mcp.json`: mudança local nesses arquivos é perdida na ressincronização; ajuste do cliente entra como tarefa no vtx-core ou sai da lista de geridos por decisão registrada.
