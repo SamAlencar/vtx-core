@@ -25,7 +25,7 @@ LIMITE_CHARS = 6000
 
 def _aceite(t):
     notas = t.get("notas", "") or ""
-    m = re.search(r"Aceite:\s*(.+)", notas, re.S)
+    m = re.search(r"Aceite:\s*(.+)", notas, re.DOTALL)
     if not m:
         raise SystemExit(f"{t['id']}: sem aceite nas notas; pacote recusado")
     return m.group(1).strip()
@@ -40,7 +40,7 @@ def pacote(tarefa_id, tarefas, responsavel=None):
     if not papel:
         raise SystemExit(f"{tarefa_id}: sem papel no diário; pacote recusado")
     papel = papel.removeprefix("agente-")
-    if not (RAIZ / "agents" / f"{papel}.md").exists() and papel != "orquestrador":
+    if not (RAIZ / "agents" / f"{papel}.md").exists():
         raise SystemExit(f"{tarefa_id}: papel sem arquivo agents/{papel}.md; pacote recusado")
     docs = [*BASE, f"agents/{papel}.md", *DOCS_POR_AREA.get(t.get("area", ""), [])]
     linhas = [f"# Pacote de contexto: {t['id']} {t.get('titulo','')}",
