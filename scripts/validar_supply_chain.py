@@ -1,5 +1,5 @@
-"""Confere o básico de supply chain: catálogo válido e sem versão flutuante
-nos documentos de pin. Somente leitura.
+"""Confere que o documento de versões pinadas não usa versão flutuante.
+Somente leitura; validação do catálogo fica em validar_catalogo.py.
 Uso: python scripts/validar_supply_chain.py
 """
 from pathlib import Path

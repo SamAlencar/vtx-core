@@ -5,7 +5,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from validar_supply_chain import validar  # noqa: E402
+from validar_supply_chain import validar
 
 
 class TestSupplyChain(unittest.TestCase):
