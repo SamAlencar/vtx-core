@@ -47,4 +47,5 @@ Decisão padrão: **não publicar** o med-hub como estudo de caso (site, portfó
 ## 8. Pendências do Samuel
 1. Autorização por escrito do colega para estudo de caso (sem ela, segue "não publicar").
 2. ~~A2 para criar o repositório do produto (VTX-197).~~ **Resolvida em 11/12/2026:** o Samuel deu o A2 e o Sys criou o repositório privado [SamAlencar/4medco-med-hub](https://github.com/SamAlencar/4medco-med-hub), ainda vazio (nome no padrão `4medco-*`, que o painel central lê). Registro: [decisões de 11/12/2026](../../../docs/decisoes/2026-12-11-decisoes-samuel.md).
+   - 12/12/2026: estrutura inicial feita pelo bootstrap (tipo web), CI verde; tarefas VTX-245 (HU-01), VTX-246 (HU-04) e VTX-247 (HU-02) no [backlog](../../../backlog/projeto.yaml) (VTX-197).
 3. Conta de homologação em nome do produto, se quiser preview hospedado.

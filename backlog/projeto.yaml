@@ -1909,7 +1909,7 @@ tarefas:
   - VTX-177
   - VTX-211
   - VTX-178
-  notas: 'Auditoria §7 item 6 (id sugerido VTX-191, mapeado para VTX-197). Objetivo: criar o repositório do med-hub pelo bootstrap e uma tarefa por história do incremento 1. Arquivos afetados: backlog/projeto.yaml (IDs MH-xxx ou VTX com área med-hub) e o repositório SamAlencar/med-hub (A2). Critério de aceite: cada tarefa cita a HU e usa os cenários Gherkin do PRD como aceite; CI verde no repositório novo; teste de isolamento entre parceiros (HU-22) se essa história entrar no incremento 1 (senão, tarefa seguinte, fora do teto). proxima_tarefa.py pode devolver tarefas do med-hub, mas o piloto não passa à frente do trabalho técnico F14 nem das 5 h/semana do Samuel reserváveis ao trilho de receita (dependência externa). Não há critério de fatura ou pagamento.'
+  notas: 'Auditoria §7 item 6 (id sugerido VTX-191, mapeado para VTX-197). Objetivo: criar o repositório do med-hub pelo bootstrap e uma tarefa por história do incremento 1. Arquivos afetados: backlog/projeto.yaml (IDs MH-xxx ou VTX com área med-hub) e o repositório SamAlencar/med-hub (A2). Critério de aceite: cada tarefa cita a HU e usa os cenários Gherkin do PRD como aceite; CI verde no repositório novo; teste de isolamento entre parceiros (HU-22) se essa história entrar no incremento 1 (senão, tarefa seguinte, fora do teto). proxima_tarefa.py pode devolver tarefas do med-hub, mas o piloto não passa à frente do trabalho técnico F14 nem das 5 h/semana do Samuel reserváveis ao trilho de receita (dependência externa). Não há critério de fatura ou pagamento. Em 12/12/2026: repositório SamAlencar/4medco-med-hub gerado pelo bootstrap (tipo web) com CI verde; tarefas do incremento 1 = VTX-245 (HU-01), VTX-246 (HU-04) e VTX-247 (HU-02). HU-22 (isolamento entre parceiros) é do incremento 3 e não entra no incremento 1: fica para tarefa seguinte, fora do teto; o teste de RLS por dono (médico A não lê dados do médico B, NFR-04 parcial) entra nas tarefas das tabelas (VTX-246 e VTX-247).'
 
 - id: VTX-204
   titulo: Build técnico do site da VTX
@@ -2384,3 +2384,38 @@ tarefas:
   depende_de:
   - VTX-243
   notas: 'Fechar a adaptação com uso real: executar uma tarefa pequena do backlog só pelo VS Code/Copilot (instruções, um prompt file e uma skill) e registrar no README da VTX-237 o que carregou, o que não carregou e os ajustes feitos, com um guia curto de operação (como invocar prompt, como conferir se a instrução por caminho entrou, como desligar hook/MCP). Aceite: registro do piloto com evidência (PR da tarefa) e nenhuma lacuna aberta sem virar tarefa nova no backlog.'
+
+- id: VTX-245
+  titulo: 'med-hub HU-01: cadastro, login e recuperação de senha'
+  fase: F14
+  area: med-hub
+  prioridade: 13
+  status: a fazer
+  entregavel: projects/med-hub/README.md
+  depende_de:
+  - VTX-197
+  notas: 'Incremento 1 do piloto (projects/med-hub/docs/plano.md §2), história HU-01 do PRD §5, no repositório SamAlencar/4medco-med-hub (PR lá; ponteiro do PR no README do med-hub). Supabase Auth (ADR-0002), só dados sintéticos, sem usuário externo. Aceite (Gherkin do PRD, sem mudar): Cenário: cadastro com e-mail confirmado | Dado que não tenho conta | Quando me cadastro com e-mail e senha de pelo menos 8 caracteres e confirmo o e-mail | Então consigo entrar e sou levado ao aceite de termos (HU-04) || Cenário: recuperar senha | Dado que tenho conta | Quando peço recuperação de senha | Então recebo um link por e-mail válido por 1 hora. Testes Vitest dos cenários e CI verde no repositório do produto. Pendência do Samuel antes de testar contra a nuvem: projeto Supabase de desenvolvimento no plano Free (login dele; nenhum agente cria conta). Até lá, Auth com cliente falso nos testes.'
+
+- id: VTX-246
+  titulo: 'med-hub HU-04: aceite de termos com versão, data e hora'
+  fase: F14
+  area: med-hub
+  prioridade: 14
+  status: a fazer
+  entregavel: projects/med-hub/README.md
+  depende_de:
+  - VTX-197
+  - VTX-245
+  notas: 'Incremento 1 do piloto (plano §2), história HU-04 do PRD §5, no repositório SamAlencar/4medco-med-hub. Migração da tabela de aceite de termos com RLS por dono e teste "médico A não lê dados do médico B" (NFR-04 parcial); SECURITY INVOKER por padrão e nenhuma função de SQL dinâmico (NFR-05 e NFR-06). Termos são rascunho interno marcado "sem validade jurídica". Aceite (Gherkin do PRD, sem mudar): Cenário: aceite obrigatório | Dado que entrei pela primeira vez | Quando tento usar o chat sem aceitar os termos | Então sou levado à tela de aceite || Cenário: registro do aceite | Quando aceito | Então o sistema guarda a versão dos termos, a data e a hora || Cenário: nova versão dos termos | Dado que os termos mudaram | Então peço aceite de novo no próximo acesso. Testes Vitest dos cenários e CI verde.'
+
+- id: VTX-247
+  titulo: 'med-hub HU-02: perfil do médico e CRM pelo chat com confirmação'
+  fase: F14
+  area: med-hub
+  prioridade: 15
+  status: a fazer
+  entregavel: projects/med-hub/README.md
+  depende_de:
+  - VTX-197
+  - VTX-246
+  notas: 'Incremento 1 do piloto (plano §2), história HU-02 do PRD §5, no repositório SamAlencar/4medco-med-hub. Perfil (nome, CPF, CRM/UF, especialidade, contato) com validação do CPF em src/dominio/; atualizar CRM pelo chat com o harness do template, tool crítica com confirmação (human-in-the-loop) e log de auditoria (NFR-07); migrações de perfil e auditoria com RLS por dono e teste "médico A não lê dados do médico B". Chat com modelo falso (respostas gravadas) nos evals; só dados sintéticos (CPF gerado, CRM fictício). Aceite (Gherkin do PRD, sem mudar): Cenário: atualizar CRM pelo chat | Dado que estou logado | Quando digo no chat "meu CRM é 123456-SP" e confirmo | Então o perfil passa a ter CRM 123456 e UF SP e a alteração fica no log de auditoria || Cenário: CPF inválido | Quando informo um CPF com dígito verificador errado | Então o sistema recusa e explica o motivo. Fecha o incremento com o e2e Playwright da jornada cadastro → aceite → perfil. Se atrasar, corta-se primeiro o HU-02 pelo chat, mantendo o perfil por tela (plano §4).'
