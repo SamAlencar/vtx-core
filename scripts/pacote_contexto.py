@@ -31,14 +31,12 @@ def _aceite(t):
     return m.group(1).strip()
 
 
-def pacote(tarefa_id, tarefas):
+def pacote(tarefa_id, tarefas, responsavel=None):
     por_id = {t["id"]: t for t in tarefas}
     if tarefa_id not in por_id:
         raise SystemExit(f"tarefa não encontrada: {tarefa_id}")
     t = por_id[tarefa_id]
-    papel = t.get("responsavel")
-    if not papel:
-        raise SystemExit(f"{tarefa_id}: sem responsavel no mestre; pacote recusado")
+    papel = responsavel or t.get("responsavel") or "agente-orquestrador"
     docs = BASE + [f"agents/{papel}.md"] + DOCS_POR_AREA.get(t.get("area", ""), [])
     linhas = [f"# Pacote de contexto: {t['id']} {t.get('titulo','')}",
               f"Status no mestre: {t.get('status','?')} | Prioridade: {t.get('prioridade','?')}",
@@ -65,8 +63,13 @@ def main(argv):
     if len(argv) != 2:
         raise SystemExit(__doc__)
     from backlog_lib import carregar
-    projeto, _dias = carregar(RAIZ / "backlog")
-    print(pacote(argv[1], projeto["tarefas"]))
+    projeto, dias = carregar(RAIZ / "backlog")
+    responsavel = None
+    for dia in dias:
+        for entrada in dia.get("tarefas", []):
+            if entrada.get("id") == argv[1] and entrada.get("responsavel"):
+                responsavel = entrada["responsavel"]
+    print(pacote(argv[1], projeto["tarefas"], responsavel))
 
 
 if __name__ == "__main__":
