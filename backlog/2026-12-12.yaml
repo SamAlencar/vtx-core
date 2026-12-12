@@ -1,0 +1,8 @@
+data: "2026-12-12"
+tarefas:
+  - id: VTX-236
+    titulo: "Regras de assuntos e stacks no repositório do cliente"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR desta entrega, aberto em 12/12/2026 a pedido do Samuel (execução pela Devi, via conector do GitHub, como teste oficial do fluxo). Decisão A1: versão própria do cliente, sem caminhos do vtx-core, com fonte em templates/projeto/.cursor/rules/assuntos/ e templates/projeto/.cursor/rules/stacks/; as regras da raiz mantêm os ponteiros para knowledge/. GERIDOS em scripts/sincronizar_regras.py passa a mapear origem no vtx-core para destino no cliente, então o bootstrap dos quatro tipos e a ressincronização levam as sete regras sem cp novo. Globs iguais aos da raiz, fora o glob templates/app-expo/**, que só existe no vtx-core. Testes: test_sincronizar_regras (lista, globs, opt-in, limite de linhas, nenhum caminho só do vtx-core) e test_bootstrap_projeto (quatro tipos recebem as regras, caminhos citados existem no projeto gerado e --verificar sai com 0). Plano em docs/planos/2026-12-12-vtx-236.md. Etiqueta precisa do Samuel: mexe em regras de agente geridas e no bootstrap (aval delegado ao revisor de IA). Vira concluído no merge, pela porta scripts/mesclar_pr.sh."
