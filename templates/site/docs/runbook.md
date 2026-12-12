@@ -27,14 +27,15 @@ O site é estático (`npm run build` gera `out/`). O padrão é **Cloudflare Pag
 
 ### Ativar o formulário (passo a passo do Samuel/Sys)
 
-Nenhum passo abaixo foi feito pelo template; cada um depende do login do Samuel.
+O template não faz estes passos sozinho. Em 12/12/2026 foram feitos para o preview do template (projeto Supabase `vtx-site-template-preview`, região `sa-east-1`, e o projeto Cloudflare Pages `vtx-site-template`, só preview); para um site de cliente, repetir com o projeto dele (A2).
 
 1. **Criar o projeto Supabase** (plano Free, região mais próxima do público; anotar a região, que responde ao país no aviso de privacidade). Conta do Samuel ou do cliente, aprovada por ele (A2).
 2. **Aplicar a migração** `supabase/migrations/20261212010000_contato.sql`: `npx supabase login`, `npx supabase link --project-ref <ref>` e `npx supabase db push`; ou colar o arquivo no SQL Editor do painel. Conferir no Table Editor que `contato_mensagens` aparece com RLS ligada e uma só policy (insert, `anon`).
 3. **Pegar as chaves** em Project Settings → API Keys: a **publicável** (`sb_publishable_...` ou a anon antiga) vai para o site; a secreta/`service_role` fica fora do repositório e do navegador.
 4. **Variáveis no Cloudflare Pages** (Settings → Environment variables, em Preview e Production): `NEXT_PUBLIC_CONTATO_ENDPOINT=https://<ref>.supabase.co/rest/v1/contato_mensagens` e `NEXT_PUBLIC_CONTATO_CHAVE_PUBLICA=<chave publicável>`. São embutidas no build: refazer o deploy depois de mudar.
 5. **Testar no preview**: enviar uma mensagem sintética, ver a linha no Table Editor e conferir que `GET` na mesma URL com a chave publicável devolve erro de permissão (anon não lê). Apagar a linha de teste.
-6. **Antes de publicar**: preencher país e prazo de retenção no aviso de privacidade (TODO) e, com o prazo definido, agendar a limpeza (`delete` pelo `service_role`). Produção é A2.
+6. **Antes de publicar**: país (Brasil, `sa-east-1`) e retenção (12 meses a partir do recebimento) já estão no aviso de privacidade, conforme o [ADR 0001](adr/0001-destino-formulario-contato.md). A limpeza das mensagens com mais de 12 meses roda por `pg_cron` (Free): aplicar `supabase/opcional/20261212020000_retencao_pg_cron.sql` no projeto (SQL Editor ou `execute_sql`) e conferir em `select * from cron.job`. No site de um cliente, confirmar a região e o prazo com ele. Produção é A2.
+7. **Preview de demonstração**: o preview tem formulário ativo, e o aviso de privacidade do template ainda tem as lacunas do controlador. Por isso o preview define `NEXT_PUBLIC_AVISO_DEMONSTRACAO` ("Site de demonstração: não envie dados pessoais reais..."), que exibe um aviso acima do formulário, e o Cloudflare serve o preview com `noindex`. Além disso, o preview preenche o aviso de privacidade com valores fictícios da VTX (`NEXT_PUBLIC_PRIVACIDADE_CONTROLADOR`, `NEXT_PUBLIC_PRIVACIDADE_DPO` e `NEXT_PUBLIC_PRIVACIDADE_ATUALIZACAO`: controlador "VTX, site de demonstração, sem razão social, CNPJ nem endereço reais" e e-mail `contato@example.com`; nenhum dado pessoal do Samuel). **Cada cliente troca esses valores pelos dados reais no go-live** (deixa as variáveis vazias e preenche controlador, DPO, e-mail e data no aviso) e remove o aviso de demonstração. Site de cliente não usa a variável do aviso de demonstração e preenche o controlador antes de abrir ao público. O formulário do preview fica aberto, sem login (decisão do Tzu, com o aviso de demonstração no lugar).
 - Mensagens são dado pessoal: retenção e acesso conforme o [aviso de privacidade](../app/privacidade/page.tsx).
 
 ## Rollback
@@ -63,6 +64,5 @@ Decidido pelo Samuel em 11/12/2026 ([registro](../../../docs/decisoes/2026-12-11
 
 Ainda falta:
 
-- **Criar o projeto no Cloudflare Pages** (conta da Cloudflare do Samuel; o deploy do preview depende do login dele). Nenhum projeto de hospedagem é criado pelo template nem pelo CI. Produção continua A2.
-- **Criar o projeto Supabase**, aplicar a migração e configurar as variáveis (passo a passo em "Ativar o formulário"). A migração com RLS e o envio direto à API REST já estão no template (VTX-201, 12/12/2026); falta só o que depende do login do Samuel.
-- **Prazo de retenção** das mensagens: não definido (TODO no ADR 0001 e no aviso de privacidade).
+- **Preview do template: feito em 12/12/2026** no Cloudflare Pages (plano Free, projeto `vtx-site-template`, deploy direto de `out/`, branch `preview`) com o projeto Supabase `vtx-site-template-preview` (Free, `sa-east-1`, migração aplicada, advisors de segurança sem alertas). Nenhum projeto de hospedagem é criado pelo template nem pelo CI. Produção continua A2.
+- **Retenção e país: decididos em 12/12/2026** (12 meses a partir do recebimento; dados no Brasil). A limpeza automática (`pg_cron`, diária às 06:17 UTC) já roda no projeto de preview; em cada cliente, aplicar o SQL opcional antes do go-live.

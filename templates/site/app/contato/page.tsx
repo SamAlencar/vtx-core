@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   description: `Fale com ${site.nome}: envie sua mensagem pelo formulário.`,
 };
 
+// Preview de demonstração (ADR 0001, atualização de 12/12/2026): com esta variável
+// preenchida, o formulário avisa que não deve receber dado pessoal real.
+const avisoDemonstracao = process.env.NEXT_PUBLIC_AVISO_DEMONSTRACAO?.trim();
+
 export default function ContatoPage() {
   return (
     <section className="flex max-w-xl flex-col gap-6 py-12">
@@ -19,6 +23,11 @@ export default function ContatoPage() {
         </Link>
         .
       </p>
+      {avisoDemonstracao ? (
+        <p role="note" className="rounded border border-amber-700 bg-amber-50 p-3 text-amber-950">
+          {avisoDemonstracao}
+        </p>
+      ) : null}
       <noscript>
         <p>
           O formulário precisa de JavaScript. Se preferir, escreva para{" "}
