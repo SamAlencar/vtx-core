@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
+import sys
 import re
 import unittest
 from pathlib import Path
@@ -76,3 +78,20 @@ class TestVscodeHooksMcp(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestHookFormatoOficial(unittest.TestCase):
+    def _rodar(self, payload):
+        r = subprocess.run(
+            [sys.executable, ".github/hooks/bloquear_segredo.py"],
+            input=json.dumps(payload), capture_output=True, text=True, check=True,
+        )
+        return json.loads(r.stdout)["permissionDecision"]
+
+    def test_toolArgs_string_json(self):
+        self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "cat .env"})}))
+        self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"path": ".env"})}))
+        self.assertEqual("allow", self._rodar({"toolArgs": json.dumps({"command": "cat .env.example"})}))
+        self.assertEqual("allow", self._rodar({"toolArgs": json.dumps({"command": "git push origin fix/main-menu"})}))
+        self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "git push origin main"})}))
+        self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "sudo ls"})}))
