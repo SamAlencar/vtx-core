@@ -2,7 +2,7 @@
 
 - [x] Cartão de partida curto, com A0 a A3, fluxo e parada.
 - [x] `scripts/pacote_contexto.py` somente leitura, com dependências e orçamento.
-- [x] INDEX com roteiro por intenção e AGENTS apontando para o cartão.
-- [x] Matriz de capacidade por perfil, com escalação objetiva.
-- [x] Memória de projeto: frescor, compactação e checkpoint.
+- [ ] INDEX com roteiro por intenção (parcial: faltam metadados por documento) e AGENTS apontando para o cartão.
+- [ ] Matriz de capacidade (parcial: falta classificar tarefas reais) por perfil, com escalação objetiva.
+- [ ] Memória de projeto (parcial: falta sinalizar observação vencida): frescor, compactação e checkpoint.
 - [ ] CI verde e veredito na HEAD exata antes do merge.

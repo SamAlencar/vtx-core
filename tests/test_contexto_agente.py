@@ -10,6 +10,7 @@ from pacote_contexto import pacote
 class TestContextoAgente(unittest.TestCase):
     def test_cartao_curto_e_completo(self):
         texto = (RAIZ / "knowledge/processos/cartao-de-partida.md").read_text()
+        # 6000 caracteres aproximam o orçamento de 2 mil tokens do aceite
         self.assertLess(len(texto), 6000)
         for termo in ["A2", "A3", "pacote_contexto", "veredito"]:
             self.assertIn(termo, texto)
@@ -18,7 +19,7 @@ class TestContextoAgente(unittest.TestCase):
         tarefas = [
             {"id": "VTX-1", "titulo": "base", "status": "concluído"},
             {"id": "VTX-2", "titulo": "seguinte", "status": "a fazer",
-             "prioridade": 1, "entregavel": "x.md", "aceite": "teste",
+             "prioridade": 1, "entregavel": "x.md",
              "depende_de": ["VTX-1"], "area": "Templates",
              "notas": "Origem. Aceite: teste verde.",
              "responsavel": "agente-orquestrador"},
