@@ -29,6 +29,13 @@ class TestContextoAgente(unittest.TestCase):
         with self.assertRaises(SystemExit):
             pacote("VTX-999", [])
 
+    def test_main_contra_backlog_real(self):
+        from backlog_lib import carregar
+        projeto, _dias = carregar(RAIZ / "backlog")
+        primeira = projeto["tarefas"][0]["id"]
+        saida = pacote(primeira, projeto["tarefas"])
+        self.assertIn(primeira, saida)
+
     def test_matriz_e_memoria_existem(self):
         for nome in ["matriz-capacidade.md", "memoria-de-projeto.md"]:
             self.assertTrue((RAIZ / "knowledge/processos" / nome).exists(), nome)

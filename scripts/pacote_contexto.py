@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Monta o pacote de contexto de uma tarefa do backlog.
 
 Uso: python scripts/pacote_contexto.py VTX-263
@@ -44,8 +43,8 @@ def main(argv):
     if len(argv) != 2:
         raise SystemExit(__doc__)
     from backlog_lib import carregar
-    dados = carregar(RAIZ / "backlog" / "projeto.yaml")
-    print(pacote(argv[1], dados["tarefas"]))
+    projeto, _dias = carregar(RAIZ / "backlog")
+    print(pacote(argv[1], projeto["tarefas"]))
 
 
 if __name__ == "__main__":
