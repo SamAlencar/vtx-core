@@ -58,7 +58,8 @@ GERIDOS = (
     (
         "templates/projeto/.cursor/rules/stacks/python.mdc",
         ".cursor/rules/stacks/python.mdc",
-    ),    (
+    ),
+    (
         "templates/projeto/.github/agents/arquiteto.agent.md",
         ".github/agents/arquiteto.agent.md",
     ),
