@@ -58,3 +58,20 @@ Hook de guardrail: payload ilegível ou fora do formato resulta em allow (fail o
 O repositório do cliente recebe a mesma superfície em versão própria, sem caminhos do vtx-core: `templates/projeto/.github/` (instrução global, nove instruções, quatro prompts, oito agentes, seis skills e hooks) e `templates/projeto/.vscode/mcp.json` vazio. A fonte das skills continua em `.cursor/skills/`, sincronizada junto. `GERIDOS` em `scripts/sincronizar_regras.py` mapeia origem e destino; bootstrap e ressincronização levam tudo aos quatro tipos, e `--verificar` confirma.
 
 Arquivos geridos no cliente incluem `.github/copilot-instructions.md` e `.vscode/mcp.json`: mudança local nesses arquivos é perdida na ressincronização; ajuste do cliente entra como tarefa no vtx-core ou sai da lista de geridos por decisão registrada.
+
+## Guia curto de operação (VTX-244)
+
+- **Invocar prompt:** no chat do VS Code, digite `/` e escolha `executar-tarefa`, `revisar-pr`, `registrar-diario` ou `auditar-repositorio`; informe o id da tarefa ou o número do PR. O prompt declara entradas e para em A2.
+- **Conferir instrução por caminho:** abra um arquivo que case com o `applyTo` (ex.: um `.py` para `stack-python`) e verifique nas referências/contexto do chat se a instrução entrou; se não entrou, confira o glob em `.github/instructions/` contra o caminho do arquivo antes de culpar o modelo.
+- **Skill:** dispara pela descrição quando a tarefa casa; para forçar, cite o nome da skill e peça para ler `.cursor/skills/<nome>/SKILL.md` (fonte única).
+- **Agente por papel:** selecione o agente (`orquestrador`, `revisor`, `qa` etc.) antes de começar; ferramenta fora do papel não está disponível por desenho, não é erro.
+- **Desligar hook/MCP:** hook sai removendo `.github/hooks/guardrails.json` num PR revisado; MCP sai removendo o servidor de `.vscode/mcp.json`. Desligar só localmente não muda o padrão do repositório e deve ser registrado no diário se durar mais de uma sessão.
+- **Deriva entre editores:** mudou regra num editor, mude no outro no mesmo PR; `tests/test_vscode_customizacoes.py` falha nomeando o arquivo quando a paridade quebra.
+
+## Registro do piloto (VTX-244)
+
+Piloto executado em 12/12/2026 pela Devi seguindo o fluxo do prompt `executar-tarefa` e a skill `verification-before-completion` (evidência antes da afirmação: teste local antes de cada envio, CI e veredito antes de cada merge), nas tarefas VTX-237 a VTX-243 desta adaptação. O que carregou: instrução global e instruções por caminho como superfície, prompts como contrato de fluxo, invólucros de skill apontando para a fonte, agentes com ferramentas mínimas e hook anti-segredo testado. O que não carregou de primeira: o nome do arquivo global saiu errado (`muse-instructions.md`) e só a revisão pegou — ajuste feito e travado por teste na VTX-238/VTX-243. Lacuna aberta: o piloto rodou pelo conector do GitHub, não dentro do VS Code do Samuel; a primeira sessão real no editor dele deve confirmar disparo de prompt/skill e entrada de instrução por caminho, e qualquer diferença vira tarefa nova no backlog.
+
+Hook de guardrail: payload ilegível ou fora do formato resulta em allow (fail open), para não travar a sessão por erro de formato; as negações valem para os padrões conhecidos de segredo e comando destrutivo.
+
+Arquivos geridos no cliente incluem `.github/copilot-instructions.md` e `.vscode/mcp.json`: mudança local nesses arquivos é perdida na ressincronização; ajuste do cliente entra como tarefa no vtx-core ou sai da lista de geridos por decisão registrada.

@@ -126,3 +126,15 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. tests/test_vscode_customizacoes.py consolidado; plano em docs/planos/2026-12-12-vtx-243.md. Vira concluído no merge, pela porta oficial."
+  - id: VTX-243
+    titulo: "VS Code: paridade Cursor x Copilot no CI"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #118 mesclado em 12/12/2026 (squash 971923f), CI verde e veredito Aprovado (aval do Samuel delegado ao Tzu) na HEAD 87109e6."
+  - id: VTX-244
+    titulo: "VS Code: piloto de uso real e guia de operação"
+    area: "Integração VS Code"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Guia curto e registro do piloto no mapa, com lacuna aberta da primeira sessão real no VS Code do Samuel; plano em docs/planos/2026-12-12-vtx-244.md. Vira concluído no merge, pela porta oficial."
