@@ -114,6 +114,48 @@ Papéis: Orquestrador (fluxo e registros), Produto (PRD), Arquiteto (formatos, A
 ## 11. Posição no backlog
 A F11 fica entre a F9 e a F8, prioridades 94 a 111. A F8 e a F10 vão de 112 a 128, mantendo a ordem relativa. A F12 (catálogo e recursos) vem antes, nas prioridades 36 a 62, o que atende à dependência. Se a F9 for antecipada, a F11 continua logo depois dela.
 
+## 12. Verificação do painel (VTX-249)
+
+`scripts/verificar_painel.py` confere, somente leitura, o `modulos/vtx.json` público do painel-central contra o `backlog/` do vtx-core. Saída 0 = ok, 1 = alerta, 2 = erro de leitura. Não lê token e não imprime o trecho sensível achado, só o caminho no JSON e o nome do padrão.
+
+```bash
+python3 scripts/verificar_painel.py                    # painel real x backlog local
+python3 scripts/verificar_painel.py --json --max-horas 6
+python3 scripts/verificar_painel.py --extra https://raw.githubusercontent.com/SamAlencar/painel-central/main/modulos/tek-docs.json
+```
+
+- **Frescor e reflexo:** compara total de tarefas, concluídas e data do último diário. O gerador do painel só comita quando algo muda, então commit antigo sem divergência não alerta. Alerta quando há divergência e a primeira mudança do backlog posterior ao último commit de `modulos/vtx.json` passou do limite (padrão 2 h: cron de 30 min mais atraso do agendador). Divergência com commit de dados posterior à mudança do backlog também alerta (gerador inconsistente). Rode num clone atualizado: o relógio vem do `git log` do backlog.
+- **Vazamento:** chave fora da allowlist do `schema/modulo.schema.json` do painel, chave privada do backlog (`notas`, `responsavel`, `entregavel`, `depende_de`, `aprovacao`...), padrões de e-mail, CPF, CNPJ, telefone, token, JWT e chave privada, e texto literal de `notas`/`entregavel` do backlog. Schema novo no painel pede atualizar a allowlist no script.
+- **Token do painel:** a confirmação de que o `PAINEL_LEITURA_TOKEN` cobre o vtx-core (se ele ficar privado) é feita pelo frescor observado, nunca lendo o secret. Painel parado depois da privatização = token sem o repositório; quem corrige é o dono do painel.
+- **Achado de 12/12/2026:** o cron `*/30` do `atualizar.yml` disparou só a cada 5 a 18 h entre 05 e 12/12/2026 (agendador do GitHub). Com isso o limite de 2 h alerta com frequência; o caminho é o painel aceitar o `repository_dispatch` (`projeto-atualizado`) já previsto, disparado no push do backlog, ou subir o limite. As duas opções são do dono do painel.
+
+**Pendente (A2, Tzu/Samuel):** workflow agendado no painel-central. Repositório de outro dono, então aqui fica só a proposta; o agendamento também sofre o atraso do GitHub.
+
+```yaml
+# painel-central/.github/workflows/verificar.yml (proposta, não aplicada)
+name: Verificar painel
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: SamAlencar/vtx-core
+          fetch-depth: 0              # git log do backlog
+          # se o vtx-core ficar privado: token: ${{ secrets.PAINEL_LEITURA_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml==6.0.3
+      - run: python3 scripts/verificar_painel.py  # saída 1 falha o job e o GitHub avisa por e-mail
+```
+
 ## Fontes
 - Base VTX: [SOP](../processos/fluxo-entre-agentes.md), [MVP/PoC](../processos/fluxos/mvp-poc.md), [catálogo de ferramentas](../ferramentas/README.md), [SCHEMA](../../backlog/SCHEMA.md).
 - GitHub Docs: "About GitHub Pages" (sites de repositórios privados são públicos fora do Enterprise); "fine-grained personal access tokens".
