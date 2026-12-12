@@ -228,3 +228,27 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR temático catálogo coringa, agrupado a pedido do Samuel para reduzir aprovações."
+  - id: VTX-268
+    titulo: "Golden paths anotados"
+    area: "Engenharia"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático qualidade e exemplos, agrupado a pedido do Samuel."
+  - id: VTX-269
+    titulo: "Verificação rápida por área"
+    area: "Engenharia"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático qualidade e exemplos, agrupado a pedido do Samuel."
+  - id: VTX-270
+    titulo: "Doctor de ambiente"
+    area: "Engenharia"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático qualidade e exemplos, agrupado a pedido do Samuel."
+  - id: VTX-275
+    titulo: "Evals de ambiente"
+    area: "Engenharia"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático qualidade e exemplos, agrupado a pedido do Samuel."
