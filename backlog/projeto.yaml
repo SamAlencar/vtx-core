@@ -2882,3 +2882,51 @@ tarefas:
   status: a fazer
   entregavel: knowledge/processos/evals-agentes.md
   notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Tempo de ciclo, retrabalho de revisão, CI vermelho evitável e custo por entrega, com registro por PR.'
+- id: VTX-289
+  titulo: 'Cofre de segredos para agentes'
+  fase: F3
+  area: Segurança
+  prioridade: 51
+  status: a fazer
+  entregavel: knowledge/seguranca/cofre-de-segredos.md
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Agente usa a chave sem ver o valor, por conta de serviço e menor privilégio; escolha da ferramenta registrada com custo A2 se houver.'
+- id: VTX-290
+  titulo: 'Rotação e revogação de segredos ensaiada'
+  fase: F3
+  area: Segurança
+  prioridade: 52
+  status: a fazer
+  entregavel: knowledge/seguranca/rotacao-de-segredos.md
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Ensaio registrado de rotação e revogação sem expor valor, com tempo medido.'
+- id: VTX-291
+  titulo: 'Dado pessoal e LGPD por projeto'
+  fase: F3
+  area: Segurança
+  prioridade: 53
+  status: a fazer
+  entregavel: knowledge/seguranca/lgpd-por-projeto.md
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Finalidade, base legal, retenção e acesso por projeto de cliente, com checklist de entrega.'
+- id: VTX-292
+  titulo: 'Login em ferramenta externa por conta de serviço'
+  fase: F3
+  area: Segurança
+  prioridade: 54
+  status: a fazer
+  entregavel: knowledge/operacao/contas-de-servico.md
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Fluxo aprovado por ferramenta, nunca conta pessoal compartilhada, com menor privilégio.'
+- id: VTX-293
+  titulo: 'Auditoria de uso de acessos'
+  fase: F3
+  area: Segurança
+  prioridade: 55
+  status: a fazer
+  entregavel: knowledge/seguranca/auditoria-de-acessos.md
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Registro de qual agente usou qual acesso, quando e para quê, sem registrar segredo.'
+- id: VTX-294
+  titulo: 'Varredura completa do histórico e rotação'
+  fase: F3
+  area: Segurança
+  prioridade: 56
+  status: a fazer
+  entregavel: relatório de varredura
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Histórico inteiro varrido, achados tratados ou descartados com motivo, rotação A2 do que for real.'
