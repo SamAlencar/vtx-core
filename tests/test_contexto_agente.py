@@ -90,6 +90,7 @@ class TestPapel(unittest.TestCase):
                                   "entregavel": "x.md",
                                   "responsavel": "agente-orquestrador"}])
         self.assertIn("agents/orquestrador.md", saida)
+        self.assertIn("Verificação: python scripts/verificar_links.py", saida)
 
 
 if __name__ == "__main__":
