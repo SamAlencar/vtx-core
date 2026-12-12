@@ -34,7 +34,8 @@ O template não faz estes passos sozinho. Em 12/12/2026 foram feitos para o prev
 3. **Pegar as chaves** em Project Settings → API Keys: a **publicável** (`sb_publishable_...` ou a anon antiga) vai para o site; a secreta/`service_role` fica fora do repositório e do navegador.
 4. **Variáveis no Cloudflare Pages** (Settings → Environment variables, em Preview e Production): `NEXT_PUBLIC_CONTATO_ENDPOINT=https://<ref>.supabase.co/rest/v1/contato_mensagens` e `NEXT_PUBLIC_CONTATO_CHAVE_PUBLICA=<chave publicável>`. São embutidas no build: refazer o deploy depois de mudar.
 5. **Testar no preview**: enviar uma mensagem sintética, ver a linha no Table Editor e conferir que `GET` na mesma URL com a chave publicável devolve erro de permissão (anon não lê). Apagar a linha de teste.
-6. **Antes de publicar**: país (Brasil, `sa-east-1`) e retenção (12 meses a partir do recebimento) já estão no aviso de privacidade, conforme o [ADR 0001](adr/0001-destino-formulario-contato.md); falta agendar a limpeza das mensagens com mais de 12 meses (`delete` pelo `service_role`) e, no site de um cliente, confirmar a região e o prazo com ele. Produção é A2.
+6. **Antes de publicar**: país (Brasil, `sa-east-1`) e retenção (12 meses a partir do recebimento) já estão no aviso de privacidade, conforme o [ADR 0001](adr/0001-destino-formulario-contato.md). A limpeza das mensagens com mais de 12 meses roda por `pg_cron` (Free): aplicar `supabase/opcional/20261212020000_retencao_pg_cron.sql` no projeto (SQL Editor ou `execute_sql`) e conferir em `select * from cron.job`. No site de um cliente, confirmar a região e o prazo com ele. Produção é A2.
+7. **Preview de demonstração**: o preview tem formulário ativo, e o aviso de privacidade do template ainda tem as lacunas do controlador. Por isso o preview define `NEXT_PUBLIC_AVISO_DEMONSTRACAO` ("Site de demonstração: não envie dados pessoais reais..."), que exibe um aviso acima do formulário, e o Cloudflare serve o preview com `noindex`. Site de cliente não usa essa variável e preenche o controlador antes de abrir ao público.
 - Mensagens são dado pessoal: retenção e acesso conforme o [aviso de privacidade](../app/privacidade/page.tsx).
 
 ## Rollback
@@ -64,4 +65,4 @@ Decidido pelo Samuel em 11/12/2026 ([registro](../../../docs/decisoes/2026-12-11
 Ainda falta:
 
 - **Preview do template: feito em 12/12/2026** no Cloudflare Pages (plano Free, projeto `vtx-site-template`, deploy direto de `out/`, branch `preview`) com o projeto Supabase `vtx-site-template-preview` (Free, `sa-east-1`, migração aplicada, advisors de segurança sem alertas). Nenhum projeto de hospedagem é criado pelo template nem pelo CI. Produção continua A2.
-- **Retenção e país: decididos em 12/12/2026** (12 meses a partir do recebimento; dados no Brasil). Falta agendar a limpeza automática antes do go-live de um cliente.
+- **Retenção e país: decididos em 12/12/2026** (12 meses a partir do recebimento; dados no Brasil). A limpeza automática (`pg_cron`, diária às 06:17 UTC) já roda no projeto de preview; em cada cliente, aplicar o SQL opcional antes do go-live.
