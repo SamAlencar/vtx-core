@@ -204,3 +204,27 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR temático contexto do agente, agrupado a pedido do Samuel para reduzir aprovações."
+  - id: VTX-266
+    titulo: "Catálogo coringa auditável"
+    area: "Ferramentas"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático catálogo coringa, agrupado a pedido do Samuel para reduzir aprovações."
+  - id: VTX-267
+    titulo: "Protocolo search-first"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático catálogo coringa, agrupado a pedido do Samuel para reduzir aprovações."
+  - id: VTX-274
+    titulo: "Catálogo por domínio"
+    area: "Ferramentas"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático catálogo coringa, agrupado a pedido do Samuel para reduzir aprovações."
+  - id: VTX-276
+    titulo: "Versões pinadas por stack"
+    area: "Ferramentas"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático catálogo coringa, agrupado a pedido do Samuel para reduzir aprovações."
