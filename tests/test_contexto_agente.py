@@ -61,3 +61,14 @@ class TestRoteamento(unittest.TestCase):
         erros = validar("## Roteiro por intenção\n[x](nao-existe.md)\n| # |",
                          RAIZ / "knowledge")
         self.assertEqual(len(erros), 1)
+
+
+class TestPapel(unittest.TestCase):
+    def test_sem_papel_recusa(self):
+        with self.assertRaises(SystemExit):
+            pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x"}])
+
+    def test_papel_mapeia_para_arquivo(self):
+        saida = pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x",
+                                  "responsavel": "agente-orquestrador"}])
+        self.assertIn("agents/orquestrador.md", saida)
