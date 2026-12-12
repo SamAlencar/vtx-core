@@ -35,7 +35,7 @@ PADROES_GIT = (
     r"gh\s+secret\b",
     r"gh\s+auth\s+token\b",
     r"gh\s+repo\s+delete\b",
-    r"(^|[;&|]\s*)sudo\b",
+    r"(?m)(^|[;&|(`]|\$\()\s*(\S*/)?sudo\b",
     r"(?m)(^|[;&|(`]|\$\()\s*(\S*/)?rm\b[^;&|\n]*(\s-[a-zA-Z]*[rR][a-zA-Z]*\b|\s--recursive\b)",
     r"\bfind\b[^;&|]*-delete\b",
 )
