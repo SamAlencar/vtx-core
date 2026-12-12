@@ -138,3 +138,15 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Guia curto e registro do piloto no mapa, com lacuna aberta da primeira sessão real no VS Code do Samuel; plano em docs/planos/2026-12-12-vtx-244.md. Vira concluído no merge, pela porta oficial."
+  - id: VTX-244
+    titulo: "VS Code: piloto de uso real e guia de operação"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #119 mesclado em 12/12/2026 (squash 005809f), CI verde e veredito Aprovado (aval do Samuel delegado ao Tzu) na HEAD db95343. Adaptação VS Code VTX-237 a VTX-244 completa."
+  - id: VTX-249
+    titulo: "Painel-central: monitoramento de atualização e alerta de parada"
+    area: "Plataforma interna"
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    notas: "Lote VTX-249 a VTX-276 incluído a pedido do Samuel em 12/12/2026, a partir das análises de lacunas do vtx-core e do ambiente para agentes. VTX-248 ficou reservada para a tarefa de previsão no ROADMAP em PR aberto."
