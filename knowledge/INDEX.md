@@ -100,6 +100,9 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 81 | [Pontos de aprovação e portões do GitHub](processos/pontos-de-aprovacao.md) | Processos | v1 | 2026-12-12 |
 | 82 | [Backup e restauração](operacao/backup-e-restauracao.md) | Operação | v1 | 2026-12-12 |
 | 83 | [Runbook de incidentes](operacao/incidentes.md) | Operação | v1 | 2026-12-12 |
+| 84 | [Handoff entre agentes](processos/handoff.md) | Processos | v1 | 2026-12-12 |
+| 85 | [Evals da operação de agentes](processos/evals-agentes.md) | Processos | v1 | 2026-12-12 |
+| 86 | [Auditoria periódica do repositório](processos/auditoria-periodica.md) | Processos | v1 | 2026-12-12 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.
