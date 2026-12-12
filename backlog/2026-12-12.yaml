@@ -60,3 +60,15 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR #107 mesclado em 12/12/2026 (squash a54421a; CI verde com 22 checks e veredito 'Aprovado (aval do Samuel delegado ao Tzu)' na HEAD exata 2dfb9c0, depois de duas rodadas de 'Aprovado com ressalvas' corrigidas no mesmo PR). Entrega na entrada anterior da VTX-201 neste arquivo. Segue em andamento: falta, com o login do Samuel, criar o projeto Supabase (Free), aplicar a migração, configurar NEXT_PUBLIC_CONTATO_ENDPOINT e NEXT_PUBLIC_CONTATO_CHAVE_PUBLICA e o preview no Cloudflare Pages (passo a passo em templates/site/docs/runbook.md, seção Ativar o formulário), e fechar país e prazo de retenção no aviso de privacidade antes de publicar; produção é A2."
+  - id: VTX-238
+    titulo: "VS Code: instruções globais e por caminho (.github/muse-instructions.md e instructions/)"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #104 mesclado em 12/12/2026 (squash ca8bb5d), CI verde e veredito Aprovado (aval do Samuel delegado ao Tzu) na HEAD e6561bf."
+  - id: VTX-239
+    titulo: "VS Code: prompt files dos fluxos repetíveis (.github/prompts/)"
+    area: "Integração VS Code"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Quatro prompt files invocáveis com / (executar-tarefa, revisar-pr, registrar-diario, auditar-repositorio), entradas, parada A2 e trava de que nenhum autoriza merge, deploy ou gasto; tests/test_vscode_prompts.py; plano em docs/planos/2026-12-12-vtx-239.md. Etiqueta precisa do Samuel. Vira concluído no merge, pela porta oficial."
