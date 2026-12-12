@@ -22,7 +22,7 @@ O site é estático (`npm run build` gera `out/`). O padrão é **Cloudflare Pag
 ## Formulário de contato
 
 - Se o envio falhar, o visitante vê "Não foi possível enviar agora" e o e-mail de contato. Conferir o endpoint, a chave publicável e os logs da API no painel do Supabase (Logs → API).
-- Limite: 30 mensagens por minuto no total e 3 por e-mail por hora (gatilho na migração) e 1 minuto entre envios no mesmo navegador. Sinal para abrir o ADR da função com captcha: spam frequente, ou avisos de limite (HTTP 429 nos logs da API) sem pico real de visitas, que indicam alguém esgotando o limite global de propósito ([ADR 0002](adr/0002-envio-direto-api-rest-supabase.md)).
+- Limite: 30 mensagens por minuto e 200 por 24 horas no total, e 3 por e-mail por hora (gatilho na migração; o teto diário protege a cota do plano Free) e 1 minuto entre envios no mesmo navegador. Sinal para abrir o ADR da função com captcha: spam frequente, ou avisos de limite (HTTP 429 nos logs da API) sem pico real de visitas, que indicam alguém esgotando o limite global de propósito ([ADR 0002](adr/0002-envio-direto-api-rest-supabase.md)).
 - Ler as mensagens: só no painel do Supabase (Table Editor) ou no servidor com `service_role`; nunca copiar dado pessoal para chat ou issue.
 
 ### Ativar o formulário (passo a passo do Samuel/Sys)

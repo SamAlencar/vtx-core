@@ -47,8 +47,9 @@ create policy contato_mensagens_insert_anon on public.contato_mensagens
   );
 -- Sem policy de select, update ou delete: com RLS ligada, isso nega tudo ao anon.
 
--- Limite básico contra abuso (protege a cota do plano Free): até 30 mensagens
--- por minuto no total e 3 por e-mail por hora. Fica num schema que a API REST
+-- Limite básico contra abuso: até 30 mensagens por minuto e 200 por 24 horas
+-- no total, e 3 por e-mail por hora. O teto de 24 horas é o que protege a cota
+-- do plano Free (pior caso ~0,5 MB/dia com mensagens de 2000 caracteres). Fica num schema que a API REST
 -- não expõe e não pode ser chamado por RPC (devolve trigger). O código PT429
 -- vira HTTP 429 no PostgREST. Troca aceita: o limite global pode ser esgotado
 -- por quem troca o e-mail (ver ADR 0002).
@@ -65,6 +66,12 @@ begin
     select count(*) from public.contato_mensagens
     where criado_em > now() - interval '1 minute'
   ) >= 30 then
+    raise exception 'limite de envios atingido; tente mais tarde' using errcode = 'PT429';
+  end if;
+  if (
+    select count(*) from public.contato_mensagens
+    where criado_em > now() - interval '24 hours'
+  ) >= 200 then
     raise exception 'limite de envios atingido; tente mais tarde' using errcode = 'PT429';
   end if;
   if (

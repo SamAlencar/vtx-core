@@ -9,7 +9,7 @@ const mensagens: Record<ResultadoEnvio, string> = {
   descartado: "Mensagem enviada. Obrigado! Responderemos em breve.",
   "nao-configurado":
     "O envio ainda não está configurado neste site. Use o e-mail de contato.",
-  limite: "Você acabou de enviar uma mensagem. Aguarde alguns minutos para enviar outra.",
+  limite: "Muitos envios agora. Tente de novo em alguns minutos.",
   falhou: "Não foi possível enviar agora. Tente de novo em alguns minutos.",
 };
 

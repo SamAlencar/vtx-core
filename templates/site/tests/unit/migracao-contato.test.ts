@@ -70,8 +70,14 @@ describe("migração do contato", () => {
     expect(sql).not.toMatch(/create (or replace )?function public\./);
   });
 
+  it("três tetos: 30 por minuto, 200 por 24 horas e 3 por e-mail por hora", () => {
+    expect(sql).toMatch(/interval '1 minute' \) >= 30 then/);
+    expect(sql).toMatch(/interval '24 hours' \) >= 200 then/);
+    expect(sql).toMatch(/interval '1 hour' \) >= 3 then/);
+  });
+
   it("limite levanta PT429 (HTTP 429 no PostgREST), não o P0001 genérico", () => {
-    expect(sql.match(/errcode = 'pt429'/g)).toHaveLength(2);
+    expect(sql.match(/errcode = 'pt429'/g)).toHaveLength(3);
     expect(sql).not.toContain("errcode = 'p0001'");
   });
 });

@@ -58,3 +58,16 @@ select 'Pessoa Teste', 'lote' || g || '@example.com', 'Mensagem de teste em lote
 from generate_series(1, 27) g;
 select pg_temp.espera_erro($q$insert into public.contato_mensagens (nome, email, mensagem, aceite_privacidade) values ('Pessoa Teste', 'ultimo@example.com', 'Mensagem de teste longa.', true)$q$, array['PT429']);
 reset role;
+
+-- Teto de 24 horas: 200 mensagens antigas (fora do minuto) já bloqueiam.
+truncate public.contato_mensagens;
+alter table public.contato_mensagens disable trigger contato_mensagens_limite;
+insert into public.contato_mensagens (nome, email, mensagem, aceite_privacidade, criado_em)
+select 'Pessoa Teste', 'dia' || g || '@example.com', 'Mensagem de teste do dia.', true, now() - interval '2 hours'
+from generate_series(1, 199) g;
+alter table public.contato_mensagens enable trigger contato_mensagens_limite;
+set role anon;
+insert into public.contato_mensagens (nome, email, mensagem, aceite_privacidade)
+values ('Pessoa Teste', 'dia-200@example.com', 'Mensagem de teste do dia.', true);
+select pg_temp.espera_erro($q$insert into public.contato_mensagens (nome, email, mensagem, aceite_privacidade) values ('Pessoa Teste', 'dia-201@example.com', 'Mensagem de teste do dia.', true)$q$, array['PT429']);
+reset role;
