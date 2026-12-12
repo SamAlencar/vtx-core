@@ -21,7 +21,10 @@ def validar(recursos):
         for campo in OBRIGATORIOS:
             if not r.get(campo):
                 erros.append(f"{rid}: falta {campo}")
-        if r.get("status") == "adotado" and "não declarada" in str(r.get("licenca", "")):
+        licenca = str(r.get("licenca", "")).lower()
+        sem_licenca = any(s in licenca for s in
+                          ["não declarada", "sem licença", "desconhecida", "source-available"])
+        if r.get("status") == "adotado" and sem_licenca:
             erros.append(f"{rid}: adotado sem licença declarada")
     return erros
 
