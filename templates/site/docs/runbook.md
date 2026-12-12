@@ -9,7 +9,7 @@ O site é estático (`npm run build` gera `out/`). O padrão é **Cloudflare Pag
 1. Repositório no GitHub do cliente (não no vtx-core).
 2. No painel da Cloudflare: Workers & Pages → criar projeto a partir do repositório (A2: conta e projeto são do cliente ou aprovados pelo Samuel).
 3. Build: `npm ci && npm run build`. Diretório de saída: `out`. Variável `NODE_VERSION=24`.
-4. Variáveis `NEXT_PUBLIC_SITE_URL` e `NEXT_PUBLIC_CONTATO_ENDPOINT` no painel (são públicas; nunca token).
+4. Variáveis `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTATO_ENDPOINT` e `NEXT_PUBLIC_CONTATO_CHAVE_PUBLICA` no painel (são públicas; nunca a chave `service_role`).
 5. Cada PR ganha uma URL de preview; produção é o branch `main` e é A2.
 
 **Vercel:** o plano Hobby é só para uso não comercial; site de cliente exige Vercel Pro (A2). **GitHub Pages** também serve `out/` (sem preview por PR).
@@ -21,7 +21,20 @@ O site é estático (`npm run build` gera `out/`). O padrão é **Cloudflare Pag
 
 ## Formulário de contato
 
-- Se o envio falhar, o visitante vê "Não foi possível enviar agora" e o e-mail de contato. Conferir o endpoint e os logs do destino escolhido no ADR.
+- Se o envio falhar, o visitante vê "Não foi possível enviar agora" e o e-mail de contato. Conferir o endpoint, a chave publicável e os logs da API no painel do Supabase (Logs → API).
+- Limite: 30 mensagens por minuto no total e 3 por e-mail por hora (gatilho na migração) e 1 minuto entre envios no mesmo navegador. Sinal para abrir o ADR da função com captcha: spam frequente, ou avisos de limite (HTTP 429 nos logs da API) sem pico real de visitas, que indicam alguém esgotando o limite global de propósito ([ADR 0002](adr/0002-envio-direto-api-rest-supabase.md)).
+- Ler as mensagens: só no painel do Supabase (Table Editor) ou no servidor com `service_role`; nunca copiar dado pessoal para chat ou issue.
+
+### Ativar o formulário (passo a passo do Samuel/Sys)
+
+Nenhum passo abaixo foi feito pelo template; cada um depende do login do Samuel.
+
+1. **Criar o projeto Supabase** (plano Free, região mais próxima do público; anotar a região, que responde ao país no aviso de privacidade). Conta do Samuel ou do cliente, aprovada por ele (A2).
+2. **Aplicar a migração** `supabase/migrations/20261212010000_contato.sql`: `npx supabase login`, `npx supabase link --project-ref <ref>` e `npx supabase db push`; ou colar o arquivo no SQL Editor do painel. Conferir no Table Editor que `contato_mensagens` aparece com RLS ligada e uma só policy (insert, `anon`).
+3. **Pegar as chaves** em Project Settings → API Keys: a **publicável** (`sb_publishable_...` ou a anon antiga) vai para o site; a secreta/`service_role` fica fora do repositório e do navegador.
+4. **Variáveis no Cloudflare Pages** (Settings → Environment variables, em Preview e Production): `NEXT_PUBLIC_CONTATO_ENDPOINT=https://<ref>.supabase.co/rest/v1/contato_mensagens` e `NEXT_PUBLIC_CONTATO_CHAVE_PUBLICA=<chave publicável>`. São embutidas no build: refazer o deploy depois de mudar.
+5. **Testar no preview**: enviar uma mensagem sintética, ver a linha no Table Editor e conferir que `GET` na mesma URL com a chave publicável devolve erro de permissão (anon não lê). Apagar a linha de teste.
+6. **Antes de publicar**: preencher país e prazo de retenção no aviso de privacidade (TODO) e, com o prazo definido, agendar a limpeza (`delete` pelo `service_role`). Produção é A2.
 - Mensagens são dado pessoal: retenção e acesso conforme o [aviso de privacidade](../app/privacidade/page.tsx).
 
 ## Rollback
@@ -51,5 +64,5 @@ Decidido pelo Samuel em 11/12/2026 ([registro](../../../docs/decisoes/2026-12-11
 Ainda falta:
 
 - **Criar o projeto no Cloudflare Pages** (conta da Cloudflare do Samuel; o deploy do preview depende do login dele). Nenhum projeto de hospedagem é criado pelo template nem pelo CI. Produção continua A2.
-- **Criar o projeto Supabase** e implementar a tabela, a migração com RLS e o endpoint que recebe o formulário (`NEXT_PUBLIC_CONTATO_ENDPOINT`). Nada disso existe ainda.
+- **Criar o projeto Supabase**, aplicar a migração e configurar as variáveis (passo a passo em "Ativar o formulário"). A migração com RLS e o envio direto à API REST já estão no template (VTX-201, 12/12/2026); falta só o que depende do login do Samuel.
 - **Prazo de retenção** das mensagens: não definido (TODO no ADR 0001 e no aviso de privacidade).

@@ -28,7 +28,10 @@ export default function ContatoPage() {
           .
         </p>
       </noscript>
-      <Formulario endpoint={process.env.NEXT_PUBLIC_CONTATO_ENDPOINT} />
+      <Formulario
+        endpoint={process.env.NEXT_PUBLIC_CONTATO_ENDPOINT}
+        chave={process.env.NEXT_PUBLIC_CONTATO_CHAVE_PUBLICA}
+      />
     </section>
   );
 }
