@@ -339,6 +339,7 @@ tarefas:
   area: Base de Conhecimento
   prioridade: 64
   status: a fazer
+  tamanho: P
   entregavel: knowledge/gestao/estimativas.md
   notas: 'Critério de aceite (auditoria §7, ajustado): estimativa calibrada contra o prazo real do incremento 1 do med-hub, com erro de no máximo 30%. O prazo do primeiro cliente pagante é dependência externa (agentes de vendas), não aceite deste repositório.'
 - id: VTX-031
@@ -543,6 +544,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 90
   status: a fazer
+  tamanho: P
   entregavel: .cursor/environment.json
   notas: 'Critério de aceite (auditoria §7): um agente de nuvem abre um PR verde no repositório do med-hub sem intervenção.'
 - id: VTX-063
@@ -551,6 +553,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 91
   status: a fazer
+  tamanho: G
   entregavel: knowledge/processos/orquestracao-cursor.md
   depende_de: &id001
   - VTX-066
@@ -567,6 +570,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 92
   status: a fazer
+  tamanho: P
   entregavel: knowledge/processos/pontos-de-aprovacao.md
 - id: VTX-065
   titulo: Teste de validação da integração com o Cursor
@@ -606,6 +610,7 @@ tarefas:
   area: Validação
   prioridade: 115
   status: aguardando
+  tamanho: M
   entregavel: projects/plataforma-projetos/
   depende_de: *id001
   notas: Classificar o piloto com o guia de triagem (VTX-066) e seguir o fluxo correspondente. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).
@@ -615,6 +620,7 @@ tarefas:
   area: Validação
   prioridade: 116
   status: aguardando
+  tamanho: G
   entregavel: projects/plataforma-projetos/
   depende_de:
   - VTX-066
@@ -641,6 +647,7 @@ tarefas:
   area: Validação
   prioridade: 117
   status: aguardando
+  tamanho: P
   entregavel: projects/plataforma-projetos/
   notas: 'Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-073
@@ -673,6 +680,7 @@ tarefas:
   area: Automação
   prioridade: 121
   status: aguardando
+  tamanho: P
   entregavel: scripts/arsenal/INVENTARIO.md
   notas: 'Adaptação do tek-team (acordo com Tek em 2026-10-16). Listar tarefas recorrentes que devem virar scripts testados, reaproveitando bibliotecas abertas; priorizar por frequência e economia de tokens. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-077
@@ -691,6 +699,7 @@ tarefas:
   area: Automação
   prioridade: 123
   status: aguardando
+  tamanho: M
   entregavel: scripts/arsenal/revisao.py
   depende_de:
   - VTX-076
@@ -701,6 +710,7 @@ tarefas:
   area: Automação
   prioridade: 124
   status: aguardando
+  tamanho: M
   entregavel: scripts/arsenal/seguranca.py
   depende_de:
   - VTX-076
@@ -711,6 +721,7 @@ tarefas:
   area: Automação
   prioridade: 125
   status: a fazer
+  tamanho: M
   entregavel: scripts/arsenal/prontidao_deploy.py
   depende_de:
   - VTX-076
@@ -721,6 +732,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 126
   status: aguardando
+  tamanho: P
   entregavel: skills/
   depende_de:
   - VTX-077
@@ -744,6 +756,7 @@ tarefas:
   area: Papéis
   prioridade: 128
   status: a fazer
+  tamanho: P
   entregavel: knowledge/papeis/administrativos/
   notas: 'Só executar quando a VTX estiver perto de atender o primeiro cliente; até lá, pular. Adaptar os papéis genéricos do tek-team. Assinaturas, atos jurídicos, pagamentos e obrigações fiscais ficam sempre com o Samuel.'
 - id: VTX-098
@@ -936,6 +949,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 96
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/docs/prd-mvp.md'
   depende_de:
   - VTX-114
@@ -946,6 +960,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 97
   status: aguardando
+  tamanho: P
   entregavel: 'registro/ + backlog/SCHEMA.md'
   depende_de:
   - VTX-086
@@ -956,6 +971,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 98
   status: aguardando
+  tamanho: P
   entregavel: 'registro/aprovacoes.yaml + backlog/SCHEMA.md'
   depende_de:
   - VTX-087
@@ -966,6 +982,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 99
   status: aguardando
+  tamanho: P
   entregavel: 'projects/CONEXOES.md + projects/<p>/conexoes.yaml'
   depende_de:
   - VTX-086
@@ -977,6 +994,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 100
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/gerador/'
   depende_de:
   - VTX-087
@@ -989,6 +1007,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 101
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/verificador/'
   depende_de:
   - VTX-115
@@ -1000,6 +1019,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 102
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/painel/'
   depende_de:
   - VTX-089
@@ -1010,6 +1030,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 103
   status: aguardando
+  tamanho: P
   entregavel: 'vtx-acompanhamento/painel/conexoes.md'
   depende_de:
   - VTX-116
@@ -1021,6 +1042,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 104
   status: aguardando
+  tamanho: P
   entregavel: 'vtx-acompanhamento/docs/adr/'
   depende_de:
   - VTX-117
@@ -1031,6 +1053,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 105
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-095
@@ -1041,6 +1064,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 106
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-096
@@ -1051,6 +1075,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 107
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-096
@@ -1061,6 +1086,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 108
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-096
@@ -1073,6 +1099,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 109
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-091
@@ -1085,6 +1112,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 110
   status: aguardando
+  tamanho: P
   entregavel: 'vtx-acompanhamento/docs/relatorio-mvp.md'
   depende_de:
   - VTX-093
@@ -1095,6 +1123,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 111
   status: aguardando
+  tamanho: M
   entregavel: 'vtx-acompanhamento/gerador/'
   depende_de:
   - VTX-094
@@ -1302,6 +1331,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 86
   status: aguardando
+  tamanho: P
   entregavel: '.cursor/hooks.json e scripts/hooks/ (padrão TT-060)'
   depende_de:
   - VTX-138
@@ -1384,6 +1414,7 @@ tarefas:
   area: Segurança
   prioridade: 102
   status: a fazer
+  tamanho: M
   entregavel: knowledge/seguranca/sandbox-codigo-ia.md
   depende_de:
   - VTX-020
@@ -1405,6 +1436,7 @@ tarefas:
   area: IA aplicada
   prioridade: 103
   status: a fazer
+  tamanho: M
   entregavel: knowledge/engenharia/ia/medicao-tokens-byok.md
   depende_de:
   - VTX-148
@@ -1416,6 +1448,7 @@ tarefas:
   area: Conformidade
   prioridade: 103
   status: a fazer
+  tamanho: M
   entregavel: knowledge/conformidade/ia-privacidade.md
   depende_de:
   - VTX-031
@@ -1438,6 +1471,7 @@ tarefas:
   area: Domínio BIM
   prioridade: 104
   status: aguardando
+  tamanho: G
   entregavel: projects/plataforma-projetos/docs/poc/
   depende_de:
   - VTX-144
@@ -1449,6 +1483,7 @@ tarefas:
   area: Engenharia
   prioridade: 105
   status: aguardando
+  tamanho: M
   entregavel: knowledge/engenharia/importacao-arquivos.md
   depende_de:
   - VTX-147
@@ -1459,6 +1494,7 @@ tarefas:
   area: Infraestrutura
   prioridade: 105
   status: aguardando
+  tamanho: P
   entregavel: knowledge/operacao/armazenamento-arquivos-grandes.md
   depende_de:
   - VTX-100
@@ -1469,6 +1505,7 @@ tarefas:
   area: Pagamentos
   prioridade: 106
   status: a fazer
+  tamanho: G
   entregavel: knowledge/engenharia/assinaturas-saas-br.md
   depende_de:
   - VTX-106
@@ -1479,6 +1516,7 @@ tarefas:
   area: Engenharia
   prioridade: 106
   status: a fazer
+  tamanho: G
   entregavel: knowledge/engenharia/saas-multitenant-auth.md
   depende_de:
   - VTX-100
@@ -1490,6 +1528,7 @@ tarefas:
   area: Domínio BIM
   prioridade: 107
   status: aguardando
+  tamanho: M
   entregavel: knowledge/engenharia/bim/comentarios-notificacoes.md
   depende_de:
   - VTX-144
@@ -1500,6 +1539,7 @@ tarefas:
   area: Engenharia
   prioridade: 107
   status: aguardando
+  tamanho: M
   entregavel: knowledge/engenharia/paginas-publicas-seo.md
   depende_de:
   - VTX-026
@@ -1510,6 +1550,7 @@ tarefas:
   area: Domínio BIM
   prioridade: 108
   status: aguardando
+  tamanho: M
   entregavel: '.cursor/skills/ifc-quantitativos/'
   depende_de:
   - VTX-145
@@ -1520,6 +1561,7 @@ tarefas:
   area: Jurídico
   prioridade: 108
   status: aguardando
+  tamanho: M
   entregavel: projects/plataforma-projetos/docs/juridico/
   depende_de:
   - VTX-031
@@ -1531,6 +1573,7 @@ tarefas:
   area: Validação
   prioridade: 109
   status: aguardando
+  tamanho: P
   entregavel: knowledge/processos/programa-alpha.md
   depende_de:
   - VTX-084
@@ -1541,6 +1584,7 @@ tarefas:
   area: IA aplicada
   prioridade: 109
   status: aguardando
+  tamanho: M
   entregavel: knowledge/engenharia/ia/dataset-fine-tuning.md
   depende_de:
   - VTX-150
@@ -1552,6 +1596,7 @@ tarefas:
   area: IA aplicada
   prioridade: 110
   status: aguardando
+  tamanho: M
   entregavel: knowledge/engenharia/ia/evals.md
   depende_de:
   - VTX-146
@@ -1562,6 +1607,7 @@ tarefas:
   area: Domínio BIM
   prioridade: 110
   status: aguardando
+  tamanho: P
   entregavel: projects/plataforma-projetos/conhecimento/tekto-ferramentas.md
   depende_de:
   - VTX-143
@@ -1572,6 +1618,7 @@ tarefas:
   area: Operação
   prioridade: 111
   status: aguardando
+  tamanho: P
   entregavel: knowledge/operacao/metricas-produto-saas.md
   depende_de:
   - VTX-022
@@ -1637,6 +1684,7 @@ tarefas:
   area: 'Base de Conhecimento'
   prioridade: 56
   status: aguardando
+  tamanho: P
   entregavel: '.github/pull_request_template.md + .github/CODEOWNERS + knowledge/processos/governanca-e-aprovacoes.md'
   notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P0 item 6. Exige aprovação do Samuel (A2): branch protection no plano atual é impossível (API 403); alternativas são tornar o repositório público, assinar o Pro, ou aceitar um job de CI que cobre review de outro papel. Não executar até o Samuel decidir.'
 
@@ -1747,6 +1795,7 @@ tarefas:
   area: Qualidade
   prioridade: 70
   status: a fazer
+  tamanho: M
   entregavel: 'projects/exemplo-agente/'
   depende_de:
   - VTX-170
@@ -1780,6 +1829,7 @@ tarefas:
   area: Ferramentas
   prioridade: 63
   status: a fazer
+  tamanho: P
   entregavel: knowledge/ferramentas/piloto-trail-code.md
   depende_de:
   - VTX-135
@@ -1791,6 +1841,7 @@ tarefas:
   area: Segurança
   prioridade: 90
   status: a fazer
+  tamanho: M
   entregavel: projects/med-hub/README.md + projects/plataforma-projetos/README.md
   depende_de:
   - VTX-175
@@ -1917,6 +1968,7 @@ tarefas:
   area: Templates
   prioridade: 5
   status: a fazer
+  tamanho: M
   entregavel: projects/site-vtx/README.md
   notas: 'Auditoria §7 item 11 (id sugerido VTX-198, mapeado para VTX-204), só o build técnico. Objetivo: ter o site da VTX no ar em hospedagem gratuita com uso comercial permitido, a partir de SamAlencar/vtx-systems-site. Arquivos afetados: projects/site-vtx/ (ponteiro e, se couber, o recorte técnico), projects/README.md. Critério de aceite: site publicado em hospedagem gratuita permitida para uso comercial, aviso de privacidade, Lighthouse de pelo menos 90; publicar é A2. Páginas de ofertas, formulário que vira lead e o funil comercial são dependências externas (agentes de marketing/vendas), não aceite desta tarefa.'
 
@@ -1944,6 +1996,7 @@ tarefas:
   area: Templates
   prioridade: 8
   status: a fazer
+  tamanho: M
   entregavel: templates/web-next/modulos/
   depende_de:
   - VTX-194
@@ -1973,6 +2026,7 @@ tarefas:
   area: Templates
   prioridade: 11
   status: a fazer
+  tamanho: M
   entregavel: templates/app-expo/
   notas: 'Auditoria §7 item 21 (id sugerido VTX-205, mapeado para VTX-203). Objetivo: evitar inventar estrutura no primeiro app. Arquivos afetados: templates/app-expo/. Critério de aceite: build de preview EAS no plano gratuito e CI com lint, typecheck e testes. Só entra na frente quando houver demanda real de app.'
 
@@ -1991,6 +2045,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 80
   status: a fazer
+  tamanho: P
   entregavel: AGENTS.md + .cursor/rules/papeis/
   notas: 'Fusão das VTX-053 a VTX-056 (auditoria §5). Objetivo: não recriar uma terceira camada; só enriquecer o que o uso real (med-hub ou entrega) mostrar que falta. Arquivos afetados: AGENTS.md, .cursor/rules/papeis/. Critério de aceite: uma lacuna observada em projeto real vira ajuste pontual nas regras já existentes, com teste de caminhos se couber; as tarefas 053 a 056 permanecem canceladas.'
 
@@ -2000,6 +2055,7 @@ tarefas:
   area: Diretrizes
   prioridade: 81
   status: a fazer
+  tamanho: P
   entregavel: agents/
   notas: 'Fusão das VTX-039 a VTX-046 e VTX-182 (auditoria §5). Objetivo: detalhar o papel que a lacuna exigir, sem criar camada paralela às regras já existentes. Arquivos afetados: agents/*.md e, se ainda fizer sentido, a tabela de Recursos. Critério de aceite: um projeto real justifica o detalhe; as tarefas 039 a 046 e 182 permanecem canceladas.'
 
@@ -2203,6 +2259,7 @@ tarefas:
   area: Processo
   prioridade: 72
   status: a fazer
+  tamanho: M
   entregavel: scripts/mesclar_pr.sh
   depende_de:
   - VTX-214
@@ -2347,6 +2404,7 @@ tarefas:
   area: Integração VS Code
   prioridade: 98
   status: a fazer
+  tamanho: P
   entregavel: .github/hooks/ + .vscode/mcp.json
   depende_de:
   - VTX-237
@@ -2357,6 +2415,7 @@ tarefas:
   area: Integração VS Code
   prioridade: 99
   status: a fazer
+  tamanho: P
   entregavel: templates/projeto/.github/ + templates/projeto/.vscode/mcp.json + scripts/sincronizar_regras.py
   depende_de:
   - VTX-238
@@ -2370,6 +2429,7 @@ tarefas:
   area: Integração VS Code
   prioridade: 100
   status: a fazer
+  tamanho: P
   entregavel: tests/test_vscode_customizacoes.py
   depende_de:
   - VTX-242
@@ -2380,6 +2440,7 @@ tarefas:
   area: Integração VS Code
   prioridade: 101
   status: a fazer
+  tamanho: P
   entregavel: knowledge/templates/vscode/README.md
   depende_de:
   - VTX-243
@@ -2391,6 +2452,7 @@ tarefas:
   area: med-hub
   prioridade: 13
   status: a fazer
+  tamanho: M
   entregavel: projects/med-hub/README.md
   depende_de:
   - VTX-197
@@ -2402,6 +2464,7 @@ tarefas:
   area: med-hub
   prioridade: 14
   status: a fazer
+  tamanho: P
   entregavel: projects/med-hub/README.md
   depende_de:
   - VTX-197
@@ -2414,6 +2477,7 @@ tarefas:
   area: med-hub
   prioridade: 15
   status: a fazer
+  tamanho: M
   entregavel: projects/med-hub/README.md
   depende_de:
   - VTX-197
@@ -2425,6 +2489,7 @@ tarefas:
   area: Plataforma interna
   prioridade: 6
   status: a fazer
+  tamanho: M
   entregavel: scripts/verificar_painel.py + workflow agendado no painel-central
   notas: 'Origem: análise de lacunas para o vtx-core ser totalmente funcional, aprovada pelo Samuel em 12/12/2026. Confirmar execução pós-privatização do vtx-core (token PAINEL_LEITURA_TOKEN inclui o repositório), alertar quando o commit de dados passar do limite de horas sem refletir mudança do backlog e testar que nenhum campo privado vaza para os JSON públicos. Aceite: alerta dispara em simulação de parada e silencia com painel atualizado.'
 - id: VTX-250
@@ -2433,6 +2498,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 12
   status: a fazer
+  tamanho: P
   entregavel: knowledge/processos/pontos-de-aprovacao.md
   depende_de:
   - VTX-064
@@ -2443,6 +2509,7 @@ tarefas:
   area: Segurança
   prioridade: 13
   status: a fazer
+  tamanho: M
   entregavel: knowledge/operacao/backup-e-restauracao.md + script de espelho
   notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Cópia dos repositórios fora do GitHub, restauração ensaiada num repositório descartável e registrada com data; destino do backup com custo é A2. Aceite: restauração completa a partir da cópia, sem acesso ao GitHub original, em ensaio registrado.'
 - id: VTX-252
@@ -2451,6 +2518,7 @@ tarefas:
   area: Segurança
   prioridade: 14
   status: a fazer
+  tamanho: P
   entregavel: relatório de varredura + rotação do que aparecer
   notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. O gitleaks do CI cobre só o diff; varrer o histórico inteiro do vtx-core e dos repositórios de cliente. Achado com segredo real pede rotação A2 e registro sem expor valor. Aceite: histórico varrido, achados tratados ou descartados com motivo.'
 - id: VTX-253
@@ -2459,6 +2527,7 @@ tarefas:
   area: Processo
   prioridade: 15
   status: a fazer
+  tamanho: M
   entregavel: knowledge/processos/handoff.md + validador
   depende_de:
   - VTX-087
@@ -2469,6 +2538,7 @@ tarefas:
   area: Qualidade
   prioridade: 16
   status: a fazer
+  tamanho: M
   entregavel: knowledge/processos/evals-agentes.md + registro por PR
   depende_de:
   - VTX-183
@@ -2479,6 +2549,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 17
   status: a fazer
+  tamanho: P
   entregavel: scripts/sincronizar_regras.py
   depende_de:
   - VTX-242
@@ -2489,6 +2560,7 @@ tarefas:
   area: Templates
   prioridade: 18
   status: a fazer
+  tamanho: P
   entregavel: templates/projeto/docs/suporte.md + checklist de encerramento
   depende_de:
   - VTX-201
@@ -2499,6 +2571,7 @@ tarefas:
   area: Processo
   prioridade: 19
   status: a fazer
+  tamanho: M
   entregavel: backlog/decisoes.yaml + validador
   notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Decisões A2 hoje vivem espalhadas em diários e no bloco aprovacao. Aceite: decisão A2 nova só vale registrada com pedido, resposta e evidência; diários citam o id da decisão e o validador recusa registro incompleto.'
 - id: VTX-258
@@ -2507,6 +2580,7 @@ tarefas:
   area: Operação
   prioridade: 20
   status: a fazer
+  tamanho: P
   entregavel: knowledge/operacao/incidentes.md
   depende_de:
   - VTX-249
@@ -2517,6 +2591,7 @@ tarefas:
   area: Engenharia
   prioridade: 21
   status: a fazer
+  tamanho: P
   entregavel: .github/dependabot.yml
   notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Verificar antes se já existe configuração fora das fontes locais. Aceite: PRs semanais agrupados por ecossistema, CI verde exigido e nada mescla sem veredito.'
 - id: VTX-260
@@ -2525,6 +2600,7 @@ tarefas:
   area: Qualidade
   prioridade: 22
   status: a fazer
+  tamanho: P
   entregavel: knowledge/processos/auditoria-periodica.md
   depende_de:
   - VTX-239
@@ -2535,6 +2611,7 @@ tarefas:
   area: Templates
   prioridade: 23
   status: a fazer
+  tamanho: P
   entregavel: templates/proposta-tecnica.md
   depende_de:
   - VTX-030
@@ -2545,6 +2622,7 @@ tarefas:
   area: Templates
   prioridade: 24
   status: a fazer
+  tamanho: P
   entregavel: templates/CHANGELOG.md
   depende_de:
   - VTX-242
@@ -2555,6 +2633,7 @@ tarefas:
   area: Processo
   prioridade: 25
   status: a fazer
+  tamanho: P
   entregavel: knowledge/processos/cartao-de-partida.md
   notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Entrada única e curta para agente novo ou com pouco contexto: papel, fluxo, resumo A0-A3, comandos de verificação, onde buscar exemplo e catálogo, quando parar e escalar, formato de handoff; aponta para SOP, governança e porta sem duplicar. Aceite: orçamento de até 2 mil tokens por teste automatizado e agente sem contexto prévio diz o próximo passo, o que é A2/A3 e como verificar tarefa simples só com o cartão e a tarefa.'
 - id: VTX-264
@@ -2563,6 +2642,7 @@ tarefas:
   area: Automação
   prioridade: 26
   status: a fazer
+  tamanho: M
   entregavel: scripts/pacote_contexto.py
   depende_de:
   - VTX-263
@@ -2573,6 +2653,7 @@ tarefas:
   area: Base de Conhecimento
   prioridade: 27
   status: a fazer
+  tamanho: M
   entregavel: knowledge/INDEX.md
   depende_de:
   - VTX-263
@@ -2583,6 +2664,7 @@ tarefas:
   area: Ferramentas
   prioridade: 28
   status: a fazer
+  tamanho: M
   entregavel: knowledge/ferramentas/recursos.yaml
   notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, pedido do Samuel de um leque de repositórios coringa. Evoluir o registro existente, sem catálogo paralelo: tipo, status, uso permitido, licença SPDX, pin, manutenção, auditoria, permissões, compatibilidade, receita, exemplo local, testes, remoção, custo, dono e próxima revisão; migrar primeiro os adotados. Aceite: schema validado no CI, item adotado sem licença, pin, auditoria ou receita falha, rejeitados e depreciados mantêm motivo e substituto.'
 - id: VTX-267
@@ -2591,6 +2673,7 @@ tarefas:
   area: Processo
   prioridade: 29
   status: a fazer
+  tamanho: P
   entregavel: knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md
   depende_de:
   - VTX-266
@@ -2601,6 +2684,7 @@ tarefas:
   area: Qualidade
   prioridade: 30
   status: a fazer
+  tamanho: G
   entregavel: knowledge/exemplos/
   depende_de:
   - VTX-183
@@ -2611,6 +2695,7 @@ tarefas:
   area: Automação
   prioridade: 31
   status: a fazer
+  tamanho: M
   entregavel: scripts/verificar.py
   notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Comando único que detecta áreas alteradas e roda verificações rápidas proporcionais, devolvendo resumo curto com arquivo, linha, causa provável e próximo comando; não substitui o CI completo. Aceite: mudanças em Python, TypeScript, Markdown e backlog escolhem verificações corretas e falha proposital produz resumo acionável sem despejar o log inteiro.'
 - id: VTX-270
@@ -2619,6 +2704,7 @@ tarefas:
   area: Integração Cursor
   prioridade: 32
   status: a fazer
+  tamanho: M
   entregavel: scripts/doctor.py
   depende_de:
   - VTX-062
@@ -2629,6 +2715,7 @@ tarefas:
   area: Processo
   prioridade: 33
   status: a fazer
+  tamanho: P
   entregavel: knowledge/processos/capacidade-e-escalacao.md
   depende_de:
   - VTX-063
@@ -2639,6 +2726,7 @@ tarefas:
   area: Processo
   prioridade: 34
   status: a fazer
+  tamanho: M
   entregavel: knowledge/templates/memoria-projeto/
   notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Data, dono, validade ou condição de revisão, tipo de registro e regra de compactação no memory bank; checkpoint de retomada entre sessões e agentes e limpeza de contexto ativo encerrado. Aceite: projeto gerado recebe os modelos novos, observação vencida ou sem data é sinalizada e o checkpoint permite retomar sem reler a conversa.'
 - id: VTX-273
@@ -2647,6 +2735,7 @@ tarefas:
   area: Segurança
   prioridade: 35
   status: a fazer
+  tamanho: G
   entregavel: knowledge/seguranca/ + validações no CI
   depende_de:
   - VTX-262
@@ -2658,6 +2747,7 @@ tarefas:
   area: Ferramentas
   prioridade: 36
   status: a fazer
+  tamanho: M
   entregavel: knowledge/ferramentas/recursos.yaml + receitas por domínio
   depende_de:
   - VTX-266
@@ -2669,6 +2759,7 @@ tarefas:
   area: Qualidade
   prioridade: 37
   status: a fazer
+  tamanho: M
   entregavel: knowledge/processos/evals-ambiente-agente.md
   depende_de:
   - VTX-254
@@ -2681,7 +2772,17 @@ tarefas:
   area: Ferramentas
   prioridade: 38
   status: a fazer
+  tamanho: P
   entregavel: knowledge/ferramentas/versoes-e-fontes.md
   depende_de:
   - VTX-266
   notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Versão adotada, documentação oficial, changelog, exemplo local e itens depreciados por stack. Aceite: agente confirma API e versão sem busca aleatória e divergência entre template, lockfile e registro falha ou gera alerta de revisão.'
+- id: VTX-248
+  titulo: Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)
+  fase: F5
+  area: Gestão
+  prioridade: 12
+  status: a fazer
+  tamanho: P
+  entregavel: knowledge/ROADMAP.md + scripts/previsao_backlog.py
+  notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção.'
