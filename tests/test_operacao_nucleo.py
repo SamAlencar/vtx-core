@@ -5,7 +5,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from verificar_painel import avaliar  # noqa: E402
+from verificar_painel import avaliar
 
 
 class TestOperacaoNucleo(unittest.TestCase):

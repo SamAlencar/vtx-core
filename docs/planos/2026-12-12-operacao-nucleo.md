@@ -1,6 +1,6 @@
 # Plano: operação do núcleo (VTX-249 a 252, 258, 259)
 
-- [x] Verificador de frescor do painel com alerta simulável.
+- [ ] Painel monitorado de fato (parcial: verificador de frescor pronto, leitura do commit e alerta pendentes).
 - [x] Portões do GitHub documentados.
 - [ ] Backup ensaiado (parcial: procedimento pronto, ensaio pendente).
 - [ ] Varredura completa do histórico (parcial).
