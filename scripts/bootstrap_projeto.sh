@@ -98,9 +98,10 @@ cp -a "$SRC"/. "$DEST"/
 shopt -u dotglob
 rm -rf "$DEST/node_modules" "$DEST/.next" "$DEST/out" "$DEST/dist" "$DEST/coverage" "$DEST/.lighthouseci"
 
-# Arquivos geridos pelo vtx-core (VTX-061): regras de tokens/contexto e hook de
-# segredos (VTX-190), da lista única em scripts/sincronizar_regras.py. O mesmo
-# script ressincroniza repositórios já criados. As regras por papel ficam as do
+# Arquivos geridos pelo vtx-core (VTX-061): regras de tokens/contexto, regras
+# de assuntos/stacks na versão do cliente (VTX-236) e hook de segredos
+# (VTX-190), da lista única em scripts/sincronizar_regras.py. O mesmo script
+# ressincroniza repositórios já criados. As regras por papel ficam as do
 # template (caminhos válidos no cliente).
 python3 "$ROOT/scripts/sincronizar_regras.py" "$DEST" >/dev/null
 

@@ -19,14 +19,14 @@ scripts/bootstrap_projeto.sh [--tipo python|web|site|api] <nome> <destino>
 
 ## Ressincronizar (VTX-061)
 
-Quando uma regra de tokens/contexto ou o `.pre-commit-config.yaml` mudar no vtx-core, atualize os repositórios de cliente já criados com:
+Quando uma regra gerida (tokens/contexto, assuntos, stacks) ou o `.pre-commit-config.yaml` mudar no vtx-core, atualize os repositórios de cliente já criados com:
 
 ```bash
 python scripts/sincronizar_regras.py --verificar <repo_do_cliente>  # só lista; sai com 1 se estiver desatualizado
 python scripts/sincronizar_regras.py <repo_do_cliente>              # copia o que mudou
 ```
 
-A lista dos arquivos geridos (`GERIDOS`, em [sincronizar_regras.py](../../scripts/sincronizar_regras.py)) é a mesma que o bootstrap usa, e o script não toca outros arquivos. A mudança no cliente entra por PR revisado no repositório do cliente. As regras de `assuntos/` e `stacks/` ainda não são geridas, porque citam caminhos do vtx-core.
+A lista dos arquivos geridos (`GERIDOS`, em [sincronizar_regras.py](../../scripts/sincronizar_regras.py)) é a mesma que o bootstrap usa, e o script não toca outros arquivos. A mudança no cliente entra por PR revisado no repositório do cliente. As regras de `assuntos/` e `stacks/` entram na versão própria do cliente (VTX-236), cuja fonte fica em `templates/projeto/.cursor/rules/assuntos/` e `templates/projeto/.cursor/rules/stacks/`, sem caminhos do vtx-core; as da raiz mantêm os ponteiros para `knowledge/`.
 
 ## Artefatos
 

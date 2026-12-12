@@ -245,6 +245,50 @@ class TestBootstrapProjeto(unittest.TestCase):
                 self.assertIn("pre-commit install", readme)
                 self.assertIn("gitleaks", readme)
 
+    def test_regras_assuntos_stacks_em_todos_os_tipos(self):
+        """VTX-236: todo tipo recebe assuntos/stacks (versão do cliente) e os caminhos citados existem."""
+        try:
+            from test_agents_md import caminhos_de
+        except ModuleNotFoundError:
+            from tests.test_agents_md import caminhos_de
+
+        regras = [
+            ".cursor/rules/assuntos/testes-api.mdc",
+            ".cursor/rules/assuntos/frontend-seguranca.mdc",
+            ".cursor/rules/stacks/comum.mdc",
+            ".cursor/rules/stacks/typescript.mdc",
+            ".cursor/rules/stacks/react.mdc",
+            ".cursor/rules/stacks/react-native.mdc",
+            ".cursor/rules/stacks/python.mdc",
+        ]
+        for tipo in ("python", "web", "site", "api"):
+            with self.subTest(tipo=tipo), tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "demo"
+                r = _rodar(["bash", str(SCRIPT), "--tipo", tipo, "demo", str(dest)], cwd=str(RAIZ))
+                self.assertEqual(r.returncode, 0, r.stderr)
+                raiz = dest.resolve()
+                falhas = []
+                for rel in regras:
+                    path = dest / rel
+                    self.assertTrue(path.is_file(), f"{tipo}: faltou {rel}")
+                    fonte = RAIZ / "templates" / "projeto" / rel
+                    self.assertEqual(path.read_bytes(), fonte.read_bytes(), f"{tipo}: {rel}")
+                    texto = path.read_text(encoding="utf-8")
+                    for trecho in ("knowledge/", "templates/", "backlog/", "agents/"):
+                        if trecho in texto:
+                            falhas.append(f"{tipo} {rel}: cita caminho do vtx-core ({trecho})")
+                    for url, alvo in caminhos_de(path, raiz=raiz):
+                        if not alvo.is_relative_to(raiz):
+                            falhas.append(f"{tipo} {rel}: {url} sai do projeto")
+                        elif not alvo.exists():
+                            falhas.append(f"{tipo} {rel}: caminho ausente {url}")
+                self.assertEqual(falhas, [])
+                sincronizar = RAIZ / "scripts" / "sincronizar_regras.py"
+                verificar = _rodar(
+                    [sys.executable, str(sincronizar), "--verificar", str(dest)]
+                )
+                self.assertEqual(verificar.returncode, 0, verificar.stdout + verificar.stderr)
+
     def test_tipo_invalido_falha(self):
         r = _rodar(["bash", str(SCRIPT), "--tipo", "cobol", "demo", "/tmp/x"], cwd=str(RAIZ))
         self.assertNotEqual(r.returncode, 0)
