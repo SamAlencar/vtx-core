@@ -39,4 +39,4 @@ A lista dos arquivos geridos (`GERIDOS`, em [sincronizar_regras.py](../../script
 | `docs/runbook.md`, `.github/workflows/` | DevOps/SRE |
 | `docs/memoria/` (memory bank, todos os tipos; VTX-189) | Quem muda o comportamento, no mesmo commit |
 
-O bootstrap copia os modelos de `docs/memoria/` da fonte única [memoria-projeto](memoria-projeto/README.md) e escreve um README curto próprio do cliente. No vtx-core, os mesmos arquivos ficam dentro de `projects/<proj>/`. Regras do Cursor vêm de [templates/cursor](cursor/README.md).
+O bootstrap copia os modelos de `docs/memoria/` da fonte única [memoria-projeto](memoria-projeto/README.md) e escreve um README curto próprio do cliente. No vtx-core, os mesmos arquivos ficam dentro de `projects/<proj>/`. Regras do Cursor vêm de [templates/cursor](cursor/README.md) e a superfície VS Code/Copilot do cliente, de `templates/projeto/.github/` (VTX-242), sincronizada pelo mesmo `GERIDOS`.

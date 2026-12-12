@@ -8,9 +8,14 @@ Repositório de cliente da VTX. Idioma: pt-BR. Trabalho vira artefato aqui; não
 2. Artefatos deste repositório: [PRD](docs/produto/PRD.md), [arquitetura](docs/arquitetura.md),
    [ADRs](docs/adr/0000-modelo.md), [plano](docs/plano.md), [testes](testes/plano.md) e
    [runbook](docs/runbook.md).
-3. Regras do Cursor em [`.cursor/rules/`](.cursor/rules/), inclusive
+3. Duas superfícies de agente, mesma governança: Cursor em
+   [`.cursor/rules/`](.cursor/rules/) (inclusive
    [planejamento](.cursor/rules/papeis/planejamento.mdc) e
-   [execução](.cursor/rules/papeis/execucao.mdc). Memory bank em `docs/memoria/` e
+   [execução](.cursor/rules/papeis/execucao.mdc)) e VS Code/Copilot em
+   [`.github/copilot-instructions.md`](.github/copilot-instructions.md),
+   [`.github/instructions/`](.github/instructions/),
+   [`.github/prompts/`](.github/prompts/), [`.github/agents/`](.github/agents/) e
+   [`.github/skills/`](.github/skills/). Memory bank em `docs/memoria/` e
    mapa de codebase em `docs/CODEBASE_MAP.md` (crie quando o código existir); leitura sob demanda.
 
 ## Governança A0–A3
