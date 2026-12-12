@@ -1,6 +1,6 @@
 ---
 name: "executar-tarefa"
-description: "Executar uma tarefa do plano do projeto: plano, branch, testes, diário e PR"
+description: "Executar uma tarefa do plano do projeto: plano, branch, testes, registro e PR"
 agent: "agent"
 ---
 

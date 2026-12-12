@@ -1,10 +1,10 @@
 ---
 name: "registrar-diario"
-description: "Registrar o diário do plano do projeto com status efetivo correto"
+description: "Registrar o status da tarefa no plano do projeto"
 agent: "agent"
 ---
 
-# Registrar o diário do backlog
+# Registrar o status no plano
 
 Registre a mudança de status indicada pelo Samuel em `docs/plano.md`.
 
