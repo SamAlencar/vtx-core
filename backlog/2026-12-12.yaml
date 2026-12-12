@@ -150,3 +150,9 @@ tarefas:
     status: "a fazer"
     responsavel: "agente-orquestrador"
     notas: "Lote VTX-249 a VTX-276 incluído a pedido do Samuel em 12/12/2026, a partir das análises de lacunas do vtx-core e do ambiente para agentes. VTX-248 ficou reservada para a tarefa de previsão no ROADMAP em PR aberto."
+  - id: VTX-249
+    titulo: "Painel-central: monitoramento de atualização e alerta de parada"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Rodada das 14:36 (tarefa única; franquia 67,5%). PR #123. Entregue: scripts/verificar_painel.py (frescor pela primeira mudança do backlog sem reflexo no painel, reflexo de total/concluídas/último diário e vazamento por allowlist do schema público, denylist e padrões sensíveis), tests/test_verificar_painel.py (12 testes sem rede) e seção 12 em knowledge/projetos-internos/plataforma-acompanhamento.md; execução real alertou parada (painel 143/236 em 11/12 x backlog 154/275 em 12/12, cron do painel disparando a cada 5 a 18 h), sem vazamento nos 11 módulos. Pendente (A2, Tzu/Samuel): workflow agendado no painel-central com o snippet do doc. Skills usadas: writing-plans, verification-before-completion; bibliotecas/ferramentas: Python stdlib (urllib, argparse), PyYAML via backlog_lib, gh api só leitura, ruff, markdownlint-cli2; como foi: tranquilo, o achado real foi o agendador do GitHub atrasando o cron de 30 min. Vira concluído no merge."
