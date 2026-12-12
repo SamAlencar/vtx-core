@@ -7,6 +7,7 @@ Plataforma chat-first para médicos PJ (3 MCPs), implementada pelos agentes da V
 - Aprovação de escopo (A2): 18/10/2026.
 - **Piloto interno** ([plano do incremento 1](docs/plano.md), VTX-196): HU-01, 02 e 04, data-alvo 31/01/2027, teto de 1,5 h/semana do Samuel. **Não há pagamento:** a VTX não fatura este piloto. Estudo de caso: não publicar sem autorização por escrito.
 - **Repositório do produto:** [SamAlencar/4medco-med-hub](https://github.com/SamAlencar/4medco-med-hub) (privado), gerado em 12/12/2026 por `scripts/bootstrap_projeto.sh --tipo web` com CI verde (VTX-197). Tarefas do incremento 1, nesta ordem: VTX-245 (HU-01), VTX-246 (HU-04) e VTX-247 (HU-02), no [backlog](../../backlog/projeto.yaml). HU-22 fica para o incremento 3.
+- **HU-01 (VTX-245):** PR [SamAlencar/4medco-med-hub#1](https://github.com/SamAlencar/4medco-med-hub/pull/1) (cadastro, login e recuperação de senha com Supabase Auth atrás de porta injetável, testes com cliente falso). Pendência do Samuel: projeto Supabase de desenvolvimento no plano Free.
 - ADR-0002 (Supabase) **aceito** em 24/10/2026, confirmado pela VTX-023 (stack de referência).
 
 ## Pendências
