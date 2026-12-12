@@ -4,7 +4,6 @@ Cada linha do roteiro precisa apontar para documento existente.
 Uso: python scripts/validar_roteamento.py
 """
 import re
-import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]

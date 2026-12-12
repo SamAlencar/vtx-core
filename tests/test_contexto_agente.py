@@ -4,9 +4,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
-from pacote_contexto import pacote  
-
-
+from pacote_contexto import pacote
 class TestContextoAgente(unittest.TestCase):
     def test_cartao_curto_e_completo(self):
         texto = (RAIZ / "knowledge/processos/cartao-de-partida.md").read_text()
@@ -20,7 +18,8 @@ class TestContextoAgente(unittest.TestCase):
             {"id": "VTX-2", "titulo": "seguinte", "status": "a fazer",
              "prioridade": 1, "entregavel": "x.md", "aceite": "teste",
              "depende_de": ["VTX-1"], "area": "Templates",
-             "notas": "Origem. Aceite: teste verde."},
+             "notas": "Origem. Aceite: teste verde.",
+             "responsavel": "agente-orquestrador"},
         ]
         saida = pacote("VTX-2", tarefas)
         self.assertIn("VTX-1 (concluído)", saida)
@@ -31,9 +30,8 @@ class TestContextoAgente(unittest.TestCase):
             pacote("VTX-999", [])
 
     def test_main_contra_backlog_real(self):
-        from backlog_lib import carregar
-        projeto, _dias = carregar(RAIZ / "backlog")
-        import contextlib, io
+        import contextlib
+        import io
         from pacote_contexto import main
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -48,3 +46,18 @@ class TestContextoAgente(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRoteamento(unittest.TestCase):
+    def test_roteiro_do_index_valido(self):
+        sys.path.insert(0, str(RAIZ / "scripts"))
+        from validar_roteamento import validar
+        texto = (RAIZ / "knowledge/INDEX.md").read_text()
+        # documentos citados existem no repositório real; aqui conferimos a seção
+        self.assertIn("## Roteiro por intenção", texto)
+        erros = validar("## Roteiro por intenção\n[x](processos/cartao-de-partida.md)\n| # |",
+                         RAIZ / "knowledge")
+        self.assertEqual(erros, [])
+        erros = validar("## Roteiro por intenção\n[x](nao-existe.md)\n| # |",
+                         RAIZ / "knowledge")
+        self.assertEqual(len(erros), 1)

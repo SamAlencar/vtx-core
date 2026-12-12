@@ -36,7 +36,9 @@ def pacote(tarefa_id, tarefas):
     if tarefa_id not in por_id:
         raise SystemExit(f"tarefa não encontrada: {tarefa_id}")
     t = por_id[tarefa_id]
-    papel = t.get("responsavel") or "agente-orquestrador"
+    papel = t.get("responsavel")
+    if not papel:
+        raise SystemExit(f"{tarefa_id}: sem responsavel no mestre; pacote recusado")
     docs = BASE + [f"agents/{papel}.md"] + DOCS_POR_AREA.get(t.get("area", ""), [])
     linhas = [f"# Pacote de contexto: {t['id']} {t.get('titulo','')}",
               f"Status no mestre: {t.get('status','?')} | Prioridade: {t.get('prioridade','?')}",
