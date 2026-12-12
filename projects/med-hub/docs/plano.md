@@ -35,7 +35,7 @@ Usar o med-hub como **piloto interno** para validar o pipeline de entrega da VTX
 ## 5. Teto de esforço do Samuel
 - **No máximo 1,5 h por semana** no piloto, dentro das 5 h/semana da F14; o trilho de receita vem primeiro ([SCHEMA](../../../backlog/SCHEMA.md)).
 - Os agentes decidem o resto e registram; vereditos de PR ficam com o Tzu.
-- Uso previsto (estimativa do agente): A2 para criar o repositório (cerca de 15 min, uma vez); conta de homologação em nome do produto, se e quando quiser preview (cerca de 30 min, uma vez); leitura do relatório final (cerca de 30 min, semana 10).
+- Uso previsto (estimativa do agente): A2 para criar o repositório (cerca de 15 min, uma vez; dado em 11/12/2026, repositório `SamAlencar/4medco-med-hub`); conta de homologação em nome do produto, se e quando quiser preview (cerca de 30 min, uma vez); leitura do relatório final (cerca de 30 min, semana 10).
 - Se uma semana precisar de mais de 1,5 h, o piloto para naquela semana. Subir o teto é A2.
 
 ## 6. Publicação (estudo de caso)
@@ -46,5 +46,5 @@ Decisão padrão: **não publicar** o med-hub como estudo de caso (site, portfó
 
 ## 8. Pendências do Samuel
 1. Autorização por escrito do colega para estudo de caso (sem ela, segue "não publicar").
-2. A2 para criar o repositório do produto (VTX-197).
+2. ~~A2 para criar o repositório do produto (VTX-197).~~ **Resolvida em 11/12/2026:** o Samuel deu o A2 e o Sys criou o repositório privado [SamAlencar/4medco-med-hub](https://github.com/SamAlencar/4medco-med-hub), ainda vazio (nome no padrão `4medco-*`, que o painel central lê). Registro: [decisões de 11/12/2026](../../../docs/decisoes/2026-12-11-decisoes-samuel.md).
 3. Conta de homologação em nome do produto, se quiser preview hospedado.
