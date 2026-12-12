@@ -4,6 +4,8 @@ description: "Auditar um repositório da VTX somente leitura e propor tarefas de
 agent: "agent"
 ---
 
+# Auditar repositório somente leitura
+
 Audite o repositório indicado pelo Samuel somente leitura: não altere arquivo, não abra PR, não mude configuração. O entregável é um relatório com achados e propostas de tarefa.
 
 Entradas: repositório, escopo da auditoria e o que já se sabe dele (`AGENTS.md`, `knowledge/INDEX.md` e backlog, quando existirem).

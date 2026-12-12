@@ -4,6 +4,8 @@ description: "Executar uma tarefa do backlog da VTX: plano, branch, testes, diá
 agent: "agent"
 ---
 
+# Executar tarefa do backlog
+
 Execute a tarefa do backlog indicada pelo Samuel (ou a próxima de `python scripts/proxima_tarefa.py`, se nenhuma for indicada), seguindo `AGENTS.md`, o SOP em `knowledge/processos/fluxo-entre-agentes.md` e a governança em `knowledge/processos/governanca-e-aprovacoes.md`.
 
 Entradas: id da tarefa, entregável e critério de aceite em `backlog/projeto.yaml`; dependências precisam estar `concluído` pelo status efetivo (diário mais recente em `backlog/`).

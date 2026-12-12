@@ -4,6 +4,8 @@ description: "Registrar o diário do backlog da VTX com status efetivo correto"
 agent: "agent"
 ---
 
+# Registrar o diário do backlog
+
 Registre a mudança de status indicada pelo Samuel no diário do backlog, seguindo `backlog/SCHEMA.md`.
 
 Entradas: id da tarefa, novo status (`a fazer`, `em andamento`, `concluído`, `aguardando` ou `cancelado`) e a evidência (PR, commit, teste ou decisão).
