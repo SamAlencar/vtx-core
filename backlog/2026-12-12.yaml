@@ -342,3 +342,9 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR temático processo e templates VTX-249 a 262, a pedido do Samuel. VTX-255 parcial: aviso no changelog, alerta no script pendente."
+  - id: VTX-277
+    titulo: "Comando único de partida plug and play"
+    area: "Integração Cursor"
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    notas: "Lote plug and play VTX-277 a VTX-288 incluído a pedido do Samuel em 12/12/2026, com documento de instruções para humano e agentes."

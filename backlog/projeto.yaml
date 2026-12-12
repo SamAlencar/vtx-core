@@ -2786,3 +2786,99 @@ tarefas:
   tamanho: P
   entregavel: knowledge/ROADMAP.md + scripts/previsao_backlog.py
   notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção.'
+- id: VTX-277
+  titulo: 'Comando único de partida plug and play'
+  fase: F9
+  area: Integração Cursor
+  prioridade: 39
+  status: a fazer
+  entregavel: scripts/partida.py + doctor na abertura
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Um comando instala hooks, confere ferramentas, valida o ambiente e diz o próximo passo; abrir o editor sem conhecimento prévio deixa o time pronto.'
+- id: VTX-278
+  titulo: 'Roteador de papel por intenção'
+  fase: F1
+  area: Processo
+  prioridade: 40
+  status: a fazer
+  entregavel: knowledge/processos/roteador-de-papel.md + script
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Dado o pedido em linguagem natural, indicar papel, prompt e pacote de contexto; teste com pedidos reais dos dois editores.'
+- id: VTX-279
+  titulo: 'Piloto real no Cursor e no VS Code do Samuel'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 41
+  status: a fazer
+  entregavel: knowledge/templates/vscode/README.md
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Sessão real nos dois editores registrando o que carregou e o que não carregou; diferença vira tarefa.'
+- id: VTX-280
+  titulo: 'README fiel à estrutura e à visibilidade atuais'
+  fase: F1
+  area: Processo
+  prioridade: 42
+  status: a fazer
+  entregavel: README.md
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: README menciona .github, cartão de partida, instruções de uso e o estado real de visibilidade, sem prometer o que não existe.'
+- id: VTX-281
+  titulo: 'Mapa de contas e acessos externos'
+  fase: F3
+  area: Segurança
+  prioridade: 43
+  status: a fazer
+  entregavel: knowledge/operacao/contas-e-acessos.md
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Contas, dono, finalidade e onde o acesso vive, sem segredo; painel, Drive e clientes mapeados.'
+- id: VTX-282
+  titulo: 'MCP mínimo somente-leitura aprovado'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 44
+  status: a fazer
+  entregavel: .vscode/mcp.json
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Um servidor somente-leitura adotado pelo catálogo, com pin, riscos e remoção registrados; credencial nova é A2.'
+- id: VTX-283
+  titulo: 'Onboarding de agente novo em 10 minutos'
+  fase: F1
+  area: Processo
+  prioridade: 45
+  status: a fazer
+  entregavel: docs/instrucoes-de-uso.md
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Agente sem contexto prévio, só com as instruções, executa tarefa simples e diz o que é A2 e A3.'
+- id: VTX-284
+  titulo: 'Health check de abertura do editor'
+  fase: F9
+  area: Integração Cursor
+  prioridade: 46
+  status: a fazer
+  entregavel: scripts/doctor.py
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Doctor confere hooks, regras, prompts, agentes e MCP, e aponta a correção exata de cada falha.'
+- id: VTX-285
+  titulo: 'Exemplo ponta a ponta plug and play'
+  fase: F8
+  area: Qualidade
+  prioridade: 47
+  status: a fazer
+  entregavel: knowledge/engenharia/golden-paths.md
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Do pedido ao merge num exemplo anotado, nos dois editores, com tempos e aprovações contadas.'
+- id: VTX-286
+  titulo: 'Redução de aprovações repetidas'
+  fase: F1
+  area: Processo
+  prioridade: 48
+  status: a fazer
+  entregavel: knowledge/processos/governanca-e-aprovacoes.md
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Medir aprovações por entrega e agrupar operações sem enfraquecer A2 nem a revisão independente.'
+- id: VTX-287
+  titulo: 'Cliente nasce com instruções próprias'
+  fase: F14
+  area: Templates
+  prioridade: 49
+  status: a fazer
+  entregavel: templates/projeto/docs/instrucoes-de-uso.md
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Template do cliente ganha instruções para humano e agentes, sincronizadas como arquivo gerido.'
+- id: VTX-288
+  titulo: 'Métricas da software house'
+  fase: F8
+  area: Qualidade
+  prioridade: 50
+  status: a fazer
+  entregavel: knowledge/processos/evals-agentes.md
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Tempo de ciclo, retrabalho de revisão, CI vermelho evitável e custo por entrega, com registro por PR.'
