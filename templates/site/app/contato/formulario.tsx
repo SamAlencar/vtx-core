@@ -9,13 +9,34 @@ const mensagens: Record<ResultadoEnvio, string> = {
   descartado: "Mensagem enviada. Obrigado! Responderemos em breve.",
   "nao-configurado":
     "O envio ainda não está configurado neste site. Use o e-mail de contato.",
+  limite: "Muitos envios agora. Tente de novo em alguns minutos.",
   falhou: "Não foi possível enviar agora. Tente de novo em alguns minutos.",
 };
+
+// Limite básico no navegador: guarda só a hora do último envio, sem dado pessoal.
+const CHAVE_ULTIMO_ENVIO = "contato:ultimo-envio";
+
+function lerUltimoEnvio(): number | null {
+  try {
+    const v = Number(window.sessionStorage.getItem(CHAVE_ULTIMO_ENVIO));
+    return Number.isFinite(v) && v > 0 ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function gravarUltimoEnvio(): void {
+  try {
+    window.sessionStorage.setItem(CHAVE_ULTIMO_ENVIO, String(Date.now()));
+  } catch {
+    // Sem sessionStorage (modo privado restrito): o banco ainda limita.
+  }
+}
 
 const campo =
   "w-full rounded-md border border-zinc-400 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900";
 
-export function Formulario({ endpoint }: { endpoint?: string }) {
+export function Formulario({ endpoint, chave }: { endpoint?: string; chave?: string }) {
   const [erros, setErros] = useState<Record<string, string>>({});
   const [estado, setEstado] = useState<ResultadoEnvio | "enviando" | null>(null);
 
@@ -38,8 +59,13 @@ export function Formulario({ endpoint }: { endpoint?: string }) {
     }
     setErros({});
     setEstado("enviando");
-    const resultado = await enviarContato(r.dados, { endpoint });
+    const resultado = await enviarContato(r.dados, {
+      endpoint,
+      chave,
+      ultimoEnvio: lerUltimoEnvio(),
+    });
     setEstado(resultado);
+    if (resultado === "enviado") gravarUltimoEnvio();
     if (resultado === "enviado" || resultado === "descartado") form.reset();
   }
 

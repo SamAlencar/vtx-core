@@ -27,5 +27,5 @@ Opção 2: as mensagens são gravadas numa **tabela no Supabase**.
 
 - O [aviso de privacidade](../../app/privacidade/page.tsx) passa a citar o Supabase como quem guarda as mensagens e o Cloudflare Pages como hospedagem; o país onde os dados ficam continua lacuna.
 - **TODO retenção:** o prazo de guarda das mensagens não foi definido. Não inventar prazo; decidir antes de publicar e preencher a lacuna do aviso.
-- Ainda falta criar o projeto Supabase (conta do Samuel ou aprovada por ele) e implementar a tabela, a migração com RLS e o endpoint. Nada disso está feito neste ADR.
+- Ainda falta criar o projeto Supabase (conta do Samuel ou aprovada por ele). A migração com RLS e o envio direto à API REST ficaram prontos no template em 12/12/2026 ([ADR 0002](0002-envio-direto-api-rest-supabase.md)); o passo a passo está no [runbook](../runbook.md).
 - Só planos gratuitos; qualquer custo é A2.

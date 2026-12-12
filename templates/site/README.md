@@ -32,7 +32,7 @@ O Lighthouse usa o Chrome instalado (no CI, o do runner; local, defina `CHROME_P
 
 ## Formulário de contato
 
-Validação com Zod em [`lib/contato.ts`](lib/contato.ts) e envio por `POST` JSON para `NEXT_PUBLIC_CONTATO_ENDPOINT`. Sem o endpoint, o formulário avisa que o envio não está configurado e não manda nada. Escolher quem recebe o dado pessoal do lead (função da hospedagem, Supabase Edge Function, serviço de formulário) é **A2**; registre a escolha em ADR e no aviso de privacidade. O endpoint vai para o navegador: nunca coloque token nele.
+Validação com Zod em [`lib/contato.ts`](lib/contato.ts) e envio por `POST` JSON para a tabela `public.contato_mensagens` do Supabase pela API REST (`NEXT_PUBLIC_CONTATO_ENDPOINT` e `NEXT_PUBLIC_CONTATO_CHAVE_PUBLICA`), com honeypot e intervalo mínimo entre envios. Migração com RLS em [`supabase/migrations/`](supabase/migrations/): o anônimo só insere; a leitura é só pelo `service_role` ([ADR 0001](docs/adr/0001-destino-formulario-contato.md) e [ADR 0002](docs/adr/0002-envio-direto-api-rest-supabase.md)). Sem o endpoint, o formulário avisa que o envio não está configurado e não manda nada. Nunca coloque a chave `service_role` em `NEXT_PUBLIC_*`: o site a recusa. Prova local da migração: `bash scripts/teste-postgres.sh` (Postgres local).
 
 ## Preview e hospedagem
 
