@@ -75,6 +75,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 68 | [Modelo de história de usuário e critérios de aceite](templates/historia-de-usuario.md) | Templates | v1 | 2026-12-05 |
 | 69 | [Modelo de relatório diário e de sprint](templates/relatorios.md) | Templates | v1 | 2026-12-11 |
 | 70 | [Orquestração de LLM: roteamento, streaming e fallback](engenharia/ia/orquestracao-llm.md) | Engenharia | v1 | 2026-12-11 |
+| 71 | [VS Code e Copilot: fonte única e mapa Cursor para Copilot](templates/vscode/README.md) | Templates | v1 | 2026-12-12 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.

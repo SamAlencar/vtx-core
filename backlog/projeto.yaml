@@ -33,7 +33,7 @@ fases:
 - id: F7
   nome: Diretrizes por papel
 - id: F9
-  nome: Integração com o Cursor e operação
+  nome: Integração com Cursor e VS Code e operação
 - id: F11
   nome: Plataforma de acompanhamento (projeto interno)
 - id: F13

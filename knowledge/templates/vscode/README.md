@@ -1,0 +1,41 @@
+# VS Code e Copilot (padrão VTX)
+
+> VTX-237 · Fase F9. Mapa de equivalência entre a superfície do Cursor, já adotada, e a do VS Code/Copilot, em adoção a pedido do Samuel (12/12/2026). Este documento é a decisão de fonte única; os arquivos de customização entram nas VTX-238 a VTX-244, nesta ordem.
+
+## Decisão: fonte única, superfícies curtas
+
+`AGENTS.md` e `knowledge/` mandam. `.cursor/rules/`, `.cursor/skills/` e `.github/` são superfícies de entrada de cada editor: ponteiros curtos e recortes por contexto, nunca duas cópias editáveis do mesmo texto.
+
+- Regra de comportamento (governança A0–A3, SOP entre agentes, porta de merge) vive em `AGENTS.md` e `knowledge/processos/`. A superfície de cada editor cita e resume em poucas linhas; divergência entre resumo e fonte resolve-se pela fonte, e o resumo é corrigido no mesmo PR.
+- Regra por contexto (assunto, stack, papel) tem uma versão por editor porque o mecanismo de disparo difere (`globs` no Cursor, `applyTo` no Copilot), mas o conteúdo técnico é o mesmo. Mudou uma, muda a outra no mesmo PR; a paridade automática é a VTX-243.
+- Skill é especialidade sob demanda: o texto mora na skill, e cada editor recebe o invólucro no seu formato. Skill de terceiro só entra depois da auditoria registrada em `knowledge/seguranca/auditoria-de-skills.md`.
+- No repositório do cliente vale a mesma decisão, com a versão sem caminhos do vtx-core (VTX-242), como já acontece com as regras do Cursor desde a VTX-236.
+
+## Mapa Cursor → VS Code/Copilot
+
+| Conceito | Cursor (atual) | VS Code/Copilot (alvo) | Tarefa |
+|---|---|---|---|
+| Regra sempre ativa | `AGENTS.md` + regras `alwaysApply` | `.github/copilot-instructions.md` | VTX-238 |
+| Regra por arquivo | `.cursor/rules/assuntos/`, `.cursor/rules/stacks/`, `.cursor/rules/papeis/` com `globs` | `.github/instructions/<nome>.instructions.md` com `applyTo` igual ao glob | VTX-238 |
+| Economia de contexto | `.cursor/rules/eficiencia-de-tokens.mdc`, `.cursor/rules/economia-de-contexto.mdc`, `.cursorignore` | instrução global curta + instrução por caminho; sem equivalente direto do `.cursorignore` | VTX-238 |
+| Comando reutilizável | processo em `knowledge/processos/` invocado na conversa | `.github/prompts/<nome>.prompt.md`, invocável com `/` | VTX-239 |
+| Skill sob demanda | `.cursor/skills/<nome>/SKILL.md` | `.github/skills/<nome>/SKILL.md` | VTX-240 |
+| Agente por papel | `agents/<papel>.md` + regra de papel | `.github/agents/<papel>.agent.md` com ferramentas mínimas | VTX-240 |
+| Guardrail determinístico | `.githooks/`, pre-commit, CI | `.github/hooks/*.json` só para o já adotado, sem aprovar merge/deploy/gasto | VTX-241 |
+| Ferramenta externa | MCP configurado por agente, após auditoria | `.vscode/mcp.json` sem segredo versionado, menor privilégio | VTX-241 |
+| Cliente | `templates/projeto/.cursor/rules/` via `GERIDOS` | `templates/projeto/.github/` + `templates/projeto/.vscode/mcp.json` via `GERIDOS` | VTX-242 |
+| Paridade | testes de regras e bootstrap | teste de paridade Cursor x Copilot no CI | VTX-243 |
+
+## O que não portar
+
+- Texto longo de processo: continua em `knowledge/`; prompt e instrução apontam, não copiam.
+- Seleção de modelo de um fornecedor, envelope próprio de resposta e formatador fora do padrão: já ficaram fora das regras por stack e continuam fora.
+- Hook ou MCP que aprove merge, deploy, gasto ou comunicação externa: isso é A2 do Samuel ou veredito do revisor, nunca automação de editor.
+- Servidor MCP novo ou credencial nova sem A2; segredo nunca versionado, nem em `.vscode/mcp.json`.
+- Regra que só existe num editor sem motivo registrado aqui: ou ganha equivalente, ou o motivo entra nesta tabela.
+
+## Ordem de execução
+
+VTX-237 (este mapa) → VTX-238 (instruções) → VTX-239 (prompts) e VTX-240 (skills/agentes) → VTX-241 (hooks/MCP) → VTX-242 (cliente) → VTX-243 (paridade no CI) → VTX-244 (piloto e guia). Cada tarefa entra pela rotina normal: plano curto, branch, testes, diário, PR com etiqueta "precisa do Samuel" quando mexer em regra de agente, merge só pela porta oficial.
+
+Referência de formato: [cheat sheet de customização do Copilot](https://docs.github.com/en/copilot/reference/customization-cheat-sheet) (consultada em 12/12/2026). Formato muda; antes de cada tarefa, conferir a referência vigente em vez de confiar neste mapa.

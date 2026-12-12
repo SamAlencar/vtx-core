@@ -32,7 +32,7 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 10. **VTX-227** Separar a identidade do revisor de IA no portão de merge → `scripts/mesclar_pr.sh`
 
-## F9 — Integração com o Cursor e operação
+## F9 — Integração com Cursor e VS Code e operação
 
 11. **VTX-206** Enriquecer AGENTS.md e regras por papel só quando o uso real mostrar lacuna → `AGENTS.md + .cursor/rules/papeis/`
 
@@ -40,7 +40,7 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 12. **VTX-207** Detalhar agents/*.md quando um projeto real mostrar a lacuna → `agents/`
 
-## F9 — Integração com o Cursor e operação
+## F9 — Integração com Cursor e VS Code e operação
 
 13. **VTX-139** Hooks do Cursor como guardrails locais (adaptados do ECC) → `.cursor/hooks.json e scripts/hooks/ (padrão TT-060)`
 14. **VTX-062** Ambiente dos agentes de nuvem (environment.json, segredos, permissões) → `.cursor/environment.json`
@@ -49,7 +49,7 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 15. **VTX-187** Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos → `projects/med-hub/README.md + projects/plataforma-projetos/README.md`
 
-## F9 — Integração com o Cursor e operação
+## F9 — Integração com Cursor e VS Code e operação
 
 16. **VTX-063** Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto → `knowledge/processos/orquestracao-cursor.md`
 17. **VTX-064** Pontos de aprovação do Samuel (branch protegida, revisões, release) → `knowledge/processos/pontos-de-aprovacao.md`
@@ -60,7 +60,7 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 20. **VTX-086** Plataforma: PRD do MVP, hipóteses e critérios de sucesso → `vtx-acompanhamento/docs/prd-mvp.md`
 
-## F9 — Integração com o Cursor e operação
+## F9 — Integração com Cursor e VS Code e operação
 
 21. **VTX-239** VS Code: prompt files dos fluxos repetíveis (.github/prompts/) → `.github/prompts/`
 
@@ -68,7 +68,7 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 22. **VTX-087** Formatos de registro: eventos, handoffs, decisões e custos → `registro/ + backlog/SCHEMA.md`
 
-## F9 — Integração com o Cursor e operação
+## F9 — Integração com Cursor e VS Code e operação
 
 23. **VTX-240** VS Code: skills e agentes por papel (.github/skills/ e .github/agents/) → `.github/skills/ + .github/agents/`
 
@@ -76,7 +76,7 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 24. **VTX-088** Formato da fila de aprovações do Samuel → `registro/aprovacoes.yaml + backlog/SCHEMA.md`
 
-## F9 — Integração com o Cursor e operação
+## F9 — Integração com Cursor e VS Code e operação
 
 25. **VTX-241** VS Code: hooks determinísticos e MCP com menor privilégio (.github/hooks/ e .vscode/mcp.json) → `.github/hooks/ + .vscode/mcp.json`
 
@@ -84,7 +84,7 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 26. **VTX-115** Esquema do manifesto de conexões por projeto → `projects/CONEXOES.md + projects/<p>/conexoes.yaml`
 
-## F9 — Integração com o Cursor e operação
+## F9 — Integração com Cursor e VS Code e operação
 
 27. **VTX-242** VS Code no repositório do cliente: template, bootstrap e ressincronização → `templates/projeto/.github/ + templates/projeto/.vscode/mcp.json + scripts/sincronizar_regras.py`
 
@@ -92,7 +92,7 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 28. **VTX-089** Gerador de dados da plataforma (JSON privado único) → `vtx-acompanhamento/gerador/`
 
-## F9 — Integração com o Cursor e operação
+## F9 — Integração com Cursor e VS Code e operação
 
 29. **VTX-243** VS Code: validação automática da paridade Cursor x Copilot no CI → `tests/test_vscode_customizacoes.py`
 
@@ -100,7 +100,7 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 30. **VTX-116** Verificador de status das conexões (somente leitura) → `vtx-acompanhamento/verificador/`
 
-## F9 — Integração com o Cursor e operação
+## F9 — Integração com Cursor e VS Code e operação
 
 31. **VTX-244** VS Code: piloto de uso real e guia curto de operação → `knowledge/templates/vscode/README.md`
 
