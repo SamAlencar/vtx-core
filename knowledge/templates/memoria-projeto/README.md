@@ -61,3 +61,7 @@ Quem mudar o comportamento atualiza o arquivo no mesmo commit. Sem hooks e sem s
 - Ideia dos quatro arquivos (padrões, decisões, troubleshooting, contexto ativo): [centminmod/my-claude-code-setup](https://github.com/centminmod/my-claude-code-setup/tree/7d5c374), MIT, pin `7d5c374`. Nenhum trecho copiado; os modelos foram escritos em pt-BR para o Cursor.
 - Ideia de observações tipadas e datadas: [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem/tree/bbb3379), Apache-2.0, pin `bbb3379`. Serviço, hooks e worker não entram.
 - Memória como artefato versionado: [Operação de agentes](../../processos/operacao-de-agentes.md).
+
+## Frescor, dono e checkpoint (VTX-272)
+
+Cada arquivo de memória tem dono (papel responsável), data da última revisão e validade: fato vencido ou substituído é marcado e aponta para o substituto. Ao pausar incremento longo, `contexto-ativo.md` vira checkpoint com objetivo, feito com evidência, próximo passo exato e o que não repetir. Regras completas em [memória de projeto](../../processos/memoria-de-projeto.md).

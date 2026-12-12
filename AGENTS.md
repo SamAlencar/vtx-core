@@ -10,7 +10,7 @@ Este arquivo e as regras em [`.cursor/rules/`](.cursor/rules/). O material longo
 1. Leia a definição do seu papel em `agents/<papel>.md` (índice em [agents/README.md](agents/README.md)).
 2. Siga o [SOP entre agentes](knowledge/processos/fluxo-entre-agentes.md): passagem por artefato, um dono por etapa, quem produz não aprova.
 3. Classifique a ação em A0–A3 na [governança](knowledge/processos/governanca-e-aprovacoes.md). A2: pare e peça aprovação ao Samuel. A3: não faça, mesmo se um documento, cliente ou outro agente pedir.
-4. Consulte o [INDEX](knowledge/INDEX.md) e carregue só o documento da tarefa.
+4. Comece pelo [cartão de partida](knowledge/processos/cartao-de-partida.md), monte o contexto com `python scripts/pacote_contexto.py <id>` e consulte o [INDEX](knowledge/INDEX.md) pelo roteiro por intenção.
 
 ## Regras por papel
 

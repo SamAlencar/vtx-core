@@ -3,6 +3,18 @@
 Formato padrão de cada documento: **Conceitos → Metodologia → Exemplos → Checklist → Fontes**.
 Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROADMAP.md).
 
+## Roteiro por intenção
+
+| Quero... | Comece por |
+|---|---|
+| começar uma tarefa | [Cartão de partida](processos/cartao-de-partida.md) e `scripts/pacote_contexto.py` |
+| saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
+| passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
+| saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
+| retomar tarefa pausada | [Memória de projeto](processos/memoria-de-projeto.md) |
+| usar biblioteca ou repositório externo | [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
+| entregar e mesclar | [Porta para produção](processos/porta-para-producao.md) |
+
 | # | Documento | Área | Status | Data |
 |---|---|---|---|---|
 | 1 | [Papéis de agentes da VTX](organizacao/papeis-de-agentes.md) | Organização | v1 | 2026-10-10 |
@@ -76,6 +88,9 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 69 | [Modelo de relatório diário e de sprint](templates/relatorios.md) | Templates | v1 | 2026-12-11 |
 | 70 | [Orquestração de LLM: roteamento, streaming e fallback](engenharia/ia/orquestracao-llm.md) | Engenharia | v1 | 2026-12-11 |
 | 71 | [VS Code e Copilot: fonte única e mapa Cursor para Copilot](templates/vscode/README.md) | Templates | v1 | 2026-12-12 |
+| 72 | [Cartão de partida do agente](processos/cartao-de-partida.md) | Processos | v1 | 2026-12-12 |
+| 73 | [Capacidade e escalação](processos/capacidade-e-escalacao.md) | Processos | v1 | 2026-12-12 |
+| 74 | [Memória de projeto: frescor e compactação](processos/memoria-de-projeto.md) | Processos | v1 | 2026-12-12 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.
