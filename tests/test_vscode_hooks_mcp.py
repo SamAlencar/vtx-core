@@ -90,6 +90,7 @@ class TestHookFormatoOficial(unittest.TestCase):
         self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "cat .env"})}))
         self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"path": ".env"})}))
         self.assertEqual("allow", self._rodar({"toolArgs": json.dumps({"command": "cat .env.example"})}))
+        self.assertEqual("allow", self._rodar({"toolArgs": json.dumps({"command": "git rm -r --cached x"})}))
         self.assertEqual("allow", self._rodar({"toolArgs": json.dumps({"command": "git push origin fix/main-menu"})}))
         self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "git push origin main"})}))
         self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "sudo ls"})}))
