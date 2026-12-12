@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-GLOBAL = RAIZ / ".github" / "muse-instructions.md"
+GLOBAL = RAIZ / ".github" / "copilot-instructions.md"
 
 MAPA = {
     ".cursor/rules/assuntos/testes-api.mdc": ".github/instructions/testes-api.instructions.md",
@@ -35,6 +35,14 @@ class TestVscodeInstrucoes(unittest.TestCase):
         for trecho in ("AGENTS.md", "A0", "A3", "mesclar_pr.sh", "knowledge/INDEX.md"):
             self.assertIn(trecho, texto, trecho)
         self.assertTrue((RAIZ / "AGENTS.md").is_file())
+
+    def test_nome_bate_com_o_mapa(self):
+        mapa = (RAIZ / "knowledge" / "templates" / "vscode" / "README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(".github/copilot-instructions.md", mapa)
+        self.assertTrue(GLOBAL.is_file())
+        self.assertFalse((RAIZ / ".github" / "muse-instructions.md").exists())
 
     def test_apply_to_igual_ao_glob(self):
         for origem, destino in MAPA.items():
