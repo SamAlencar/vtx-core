@@ -54,154 +54,146 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`.
 
 17. **VTX-063** Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto → `knowledge/processos/orquestracao-cursor.md`
 18. **VTX-064** Pontos de aprovação do Samuel (branch protegida, revisões, release) → `knowledge/processos/pontos-de-aprovacao.md`
-19. **VTX-238** VS Code: instruções globais e por caminho (.github/copilot-instructions.md e instructions/) → `.github/copilot-instructions.md + .github/instructions/`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-20. **VTX-086** Plataforma: PRD do MVP, hipóteses e critérios de sucesso → `vtx-acompanhamento/docs/prd-mvp.md`
+19. **VTX-086** Plataforma: PRD do MVP, hipóteses e critérios de sucesso → `vtx-acompanhamento/docs/prd-mvp.md`
+20. **VTX-087** Formatos de registro: eventos, handoffs, decisões e custos → `registro/ + backlog/SCHEMA.md`
 
 ## F9 — Integração com Cursor e VS Code e operação
 
-21. **VTX-239** VS Code: prompt files dos fluxos repetíveis (.github/prompts/) → `.github/prompts/`
+21. **VTX-240** VS Code: skills e agentes por papel (.github/skills/ e .github/agents/) → `.github/skills/ + .github/agents/`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-22. **VTX-087** Formatos de registro: eventos, handoffs, decisões e custos → `registro/ + backlog/SCHEMA.md`
+22. **VTX-088** Formato da fila de aprovações do Samuel → `registro/aprovacoes.yaml + backlog/SCHEMA.md`
 
 ## F9 — Integração com Cursor e VS Code e operação
 
-23. **VTX-240** VS Code: skills e agentes por papel (.github/skills/ e .github/agents/) → `.github/skills/ + .github/agents/`
+23. **VTX-241** VS Code: hooks determinísticos e MCP com menor privilégio (.github/hooks/ e .vscode/mcp.json) → `.github/hooks/ + .vscode/mcp.json`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-24. **VTX-088** Formato da fila de aprovações do Samuel → `registro/aprovacoes.yaml + backlog/SCHEMA.md`
+24. **VTX-115** Esquema do manifesto de conexões por projeto → `projects/CONEXOES.md + projects/<p>/conexoes.yaml`
 
 ## F9 — Integração com Cursor e VS Code e operação
 
-25. **VTX-241** VS Code: hooks determinísticos e MCP com menor privilégio (.github/hooks/ e .vscode/mcp.json) → `.github/hooks/ + .vscode/mcp.json`
+25. **VTX-242** VS Code no repositório do cliente: template, bootstrap e ressincronização → `templates/projeto/.github/ + templates/projeto/.vscode/mcp.json + scripts/sincronizar_regras.py`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-26. **VTX-115** Esquema do manifesto de conexões por projeto → `projects/CONEXOES.md + projects/<p>/conexoes.yaml`
+26. **VTX-089** Gerador de dados da plataforma (JSON privado único) → `vtx-acompanhamento/gerador/`
 
 ## F9 — Integração com Cursor e VS Code e operação
 
-27. **VTX-242** VS Code no repositório do cliente: template, bootstrap e ressincronização → `templates/projeto/.github/ + templates/projeto/.vscode/mcp.json + scripts/sincronizar_regras.py`
+27. **VTX-243** VS Code: validação automática da paridade Cursor x Copilot no CI → `tests/test_vscode_customizacoes.py`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-28. **VTX-089** Gerador de dados da plataforma (JSON privado único) → `vtx-acompanhamento/gerador/`
+28. **VTX-116** Verificador de status das conexões (somente leitura) → `vtx-acompanhamento/verificador/`
 
 ## F9 — Integração com Cursor e VS Code e operação
 
-29. **VTX-243** VS Code: validação automática da paridade Cursor x Copilot no CI → `tests/test_vscode_customizacoes.py`
+29. **VTX-244** VS Code: piloto de uso real e guia curto de operação → `knowledge/templates/vscode/README.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-30. **VTX-116** Verificador de status das conexões (somente leitura) → `vtx-acompanhamento/verificador/`
-
-## F9 — Integração com Cursor e VS Code e operação
-
-31. **VTX-244** VS Code: piloto de uso real e guia curto de operação → `knowledge/templates/vscode/README.md`
-
-## F11 — Plataforma de acompanhamento (projeto interno)
-
-32. **VTX-090** Painel Markdown (semana 1): portfólio, fases e progresso → `vtx-acompanhamento/painel/`
+30. **VTX-090** Painel Markdown (semana 1): portfólio, fases e progresso → `vtx-acompanhamento/painel/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-33. **VTX-147** Execução isolada de código gerado por IA (sandbox) → `knowledge/seguranca/sandbox-codigo-ia.md`
+31. **VTX-147** Execução isolada de código gerado por IA (sandbox) → `knowledge/seguranca/sandbox-codigo-ia.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-34. **VTX-117** Painel Markdown: conexões por projeto e alertas de conexão → `vtx-acompanhamento/painel/conexoes.md`
+32. **VTX-117** Painel Markdown: conexões por projeto e alertas de conexão → `vtx-acompanhamento/painel/conexoes.md`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-35. **VTX-149** Medição de tokens, franquia com pausa e chave própria (BYOK) → `knowledge/engenharia/ia/medicao-tokens-byok.md`
-36. **VTX-150** Privacidade em IA: retenção zero, não treino e LGPD nos prompts → `knowledge/conformidade/ia-privacidade.md`
+33. **VTX-149** Medição de tokens, franquia com pausa e chave própria (BYOK) → `knowledge/engenharia/ia/medicao-tokens-byok.md`
+34. **VTX-150** Privacidade em IA: retenção zero, não treino e LGPD nos prompts → `knowledge/conformidade/ia-privacidade.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-37. **VTX-095** Plataforma: ADR da interface web com acesso restrito → `vtx-acompanhamento/docs/adr/`
+35. **VTX-095** Plataforma: ADR da interface web com acesso restrito → `vtx-acompanhamento/docs/adr/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-38. **VTX-152** Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D → `projects/plataforma-projetos/docs/poc/`
+36. **VTX-152** Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D → `projects/plataforma-projetos/docs/poc/`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-39. **VTX-096** Interface web: estrutura, login restrito e portfólio → `vtx-acompanhamento/web/`
+37. **VTX-096** Interface web: estrutura, login restrito e portfólio → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-40. **VTX-153** Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX → `knowledge/engenharia/importacao-arquivos.md`
-41. **VTX-154** Armazenamento de arquivos grandes com custo zero inicial → `knowledge/operacao/armazenamento-arquivos-grandes.md`
+38. **VTX-153** Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX → `knowledge/engenharia/importacao-arquivos.md`
+39. **VTX-154** Armazenamento de arquivos grandes com custo zero inicial → `knowledge/operacao/armazenamento-arquivos-grandes.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-42. **VTX-091** Interface web: atividade dos agentes e handoffs → `vtx-acompanhamento/web/`
+40. **VTX-091** Interface web: atividade dos agentes e handoffs → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-43. **VTX-155** Assinaturas SaaS no Brasil: planos, créditos pré-pagos, Pix e webhooks → `knowledge/engenharia/assinaturas-saas-br.md`
-44. **VTX-156** SaaS multi-inquilino: login Google, papéis por disciplina e convites → `knowledge/engenharia/saas-multitenant-auth.md`
+41. **VTX-155** Assinaturas SaaS no Brasil: planos, créditos pré-pagos, Pix e webhooks → `knowledge/engenharia/assinaturas-saas-br.md`
+42. **VTX-156** SaaS multi-inquilino: login Google, papéis por disciplina e convites → `knowledge/engenharia/saas-multitenant-auth.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-45. **VTX-092** Interface web: fila de aprovações e registro de decisões → `vtx-acompanhamento/web/`
+43. **VTX-092** Interface web: fila de aprovações e registro de decisões → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-46. **VTX-157** Comentários no modelo 3D (BCF) e notificações de andamento → `knowledge/engenharia/bim/comentarios-notificacoes.md`
-47. **VTX-158** Páginas públicas de portfólio com SEO → `knowledge/engenharia/paginas-publicas-seo.md`
+44. **VTX-157** Comentários no modelo 3D (BCF) e notificações de andamento → `knowledge/engenharia/bim/comentarios-notificacoes.md`
+45. **VTX-158** Páginas públicas de portfólio com SEO → `knowledge/engenharia/paginas-publicas-seo.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-48. **VTX-118** Interface web: ferramentas e conexões por projeto → `vtx-acompanhamento/web/`
+46. **VTX-118** Interface web: ferramentas e conexões por projeto → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-49. **VTX-159** Quantitativos e memoriais gerados a partir do IFC → `.cursor/skills/ifc-quantitativos/`
-50. **VTX-160** Termos de uso, política de privacidade e mapa de dados do piloto → `projects/plataforma-projetos/docs/juridico/`
+47. **VTX-159** Quantitativos e memoriais gerados a partir do IFC → `.cursor/skills/ifc-quantitativos/`
+48. **VTX-160** Termos de uso, política de privacidade e mapa de dados do piloto → `projects/plataforma-projetos/docs/juridico/`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-51. **VTX-093** Interface web: métricas, custos e alertas → `vtx-acompanhamento/web/`
+49. **VTX-093** Interface web: métricas, custos e alertas → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-52. **VTX-161** Programa alpha com 5 a 10 projetistas → `knowledge/processos/programa-alpha.md`
-53. **VTX-162** Captura de dados para fine-tuning futuro (pedido → ação no IFC) → `knowledge/engenharia/ia/dataset-fine-tuning.md`
+50. **VTX-161** Programa alpha com 5 a 10 projetistas → `knowledge/processos/programa-alpha.md`
+51. **VTX-162** Captura de dados para fine-tuning futuro (pedido → ação no IFC) → `knowledge/engenharia/ia/dataset-fine-tuning.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-54. **VTX-094** Plataforma: uso real por uma semana e decisão continuar ou pivotar → `vtx-acompanhamento/docs/relatorio-mvp.md`
+52. **VTX-094** Plataforma: uso real por uma semana e decisão continuar ou pivotar → `vtx-acompanhamento/docs/relatorio-mvp.md`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-55. **VTX-163** Avaliação de qualidade da IA (evals de modelagem IFC) → `knowledge/engenharia/ia/evals.md`
-56. **VTX-164** Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model) → `projects/plataforma-projetos/conhecimento/tekto-ferramentas.md`
+53. **VTX-163** Avaliação de qualidade da IA (evals de modelagem IFC) → `knowledge/engenharia/ia/evals.md`
+54. **VTX-164** Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model) → `projects/plataforma-projetos/conhecimento/tekto-ferramentas.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-57. **VTX-097** Plataforma: incluir projetos de cliente e outros repositórios → `vtx-acompanhamento/gerador/`
+55. **VTX-097** Plataforma: incluir projetos de cliente e outros repositórios → `vtx-acompanhamento/gerador/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-58. **VTX-165** Métricas de produto SaaS (pagantes, churn, custo de IA por projeto) → `knowledge/operacao/metricas-produto-saas.md`
+56. **VTX-165** Métricas de produto SaaS (pagantes, churn, custo de IA por projeto) → `knowledge/operacao/metricas-produto-saas.md`
 
 ## F8 — Consolidação e validação
 
-59. **VTX-050** Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
-60. **VTX-051** Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
-61. **VTX-052** Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
+57. **VTX-050** Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
+58. **VTX-051** Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
+59. **VTX-052** Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
 
 ## F10 — Arsenal de scripts e papéis administrativos
 
-62. **VTX-076** Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
-63. **VTX-078** Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
-64. **VTX-079** Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
-65. **VTX-080** Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
-66. **VTX-081** Skills: receitas curtas que usam o arsenal de scripts → `skills/`
-67. **VTX-083** Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
+60. **VTX-076** Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
+61. **VTX-078** Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
+62. **VTX-079** Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
+63. **VTX-080** Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
+64. **VTX-081** Skills: receitas curtas que usam o arsenal de scripts → `skills/`
+65. **VTX-083** Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
