@@ -39,3 +39,9 @@
 VTX-237 (este mapa) → VTX-238 (instruções) → VTX-239 (prompts) e VTX-240 (skills/agentes) → VTX-241 (hooks/MCP) → VTX-242 (cliente) → VTX-243 (paridade no CI) → VTX-244 (piloto e guia). Cada tarefa entra pela rotina normal: plano curto, branch, testes, diário, PR com etiqueta "precisa do Samuel" quando mexer em regra de agente, merge só pela porta oficial.
 
 Referência de formato: [cheat sheet de customização do Copilot](https://docs.github.com/en/copilot/reference/customization-cheat-sheet) (consultada em 12/12/2026). Formato muda; antes de cada tarefa, conferir a referência vigente em vez de confiar neste mapa.
+
+## Portado na VTX-240 e o que ficou de fora
+
+Skills portadas como invólucro em `.github/skills/`, com fonte única em `.cursor/skills/`: `brainstorming`, `diagramas`, `ifc-python`, `ifc-web`, `verification-before-completion` e `writing-plans` — as seis já adotadas, nenhuma nova. Agentes em `.github/agents/`: `orquestrador`, `revisor`, `produto`, `arquiteto`, `dev-backend`, `dev-frontend-mobile`, `qa` e `devops-sre`, com ferramentas mínimas por papel (revisor só lê e busca; QA lê, busca e executa teste; quem implementa não aprova o próprio PR).
+
+Ficou de fora, com motivo: especialistas de `agents/especialistas.md` como agente próprio (são chamados sob demanda pelo papel dono da etapa; virar agente só quando o uso mostrar lacuna, como na VTX-207) e qualquer skill de terceiro não auditada (auditoria em `knowledge/seguranca/auditoria-de-skills.md` continua pré-requisito).

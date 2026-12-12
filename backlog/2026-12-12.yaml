@@ -72,3 +72,15 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Quatro prompt files invocáveis com / (executar-tarefa, revisar-pr, registrar-diario, auditar-repositorio), entradas, parada A2 e trava de que nenhum autoriza merge, deploy ou gasto; tests/test_vscode_prompts.py; plano em docs/planos/2026-12-12-vtx-239.md. Etiqueta precisa do Samuel. Vira concluído no merge, pela porta oficial."
+  - id: VTX-239
+    titulo: "VS Code: prompt files dos fluxos repetíveis (.github/prompts/)"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #111 mesclado em 12/12/2026 (squash 3301492), CI verde e veredito Aprovado (aval do Samuel delegado ao Tzu) na HEAD 8f1dacb."
+  - id: VTX-240
+    titulo: "VS Code: skills e agentes por papel (.github/skills/ e .github/agents/)"
+    area: "Integração VS Code"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução pela Devi via conector do GitHub, lote único, a pedido do Samuel em 12/12/2026. Seis invólucros de skill apontando para a fonte única em .cursor/skills/, oito agentes por papel com ferramentas mínimas e nenhum concedendo merge, deploy ou gasto; mapa atualizado; tests/test_vscode_skills_agentes.py; plano em docs/planos/2026-12-12-vtx-240.md. Etiqueta precisa do Samuel. Vira concluído no merge, pela porta oficial."
