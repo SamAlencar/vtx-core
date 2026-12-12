@@ -5,6 +5,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 from pacote_contexto import pacote
+
+
 class TestContextoAgente(unittest.TestCase):
     def test_cartao_curto_e_completo(self):
         texto = (RAIZ / "knowledge/processos/cartao-de-partida.md").read_text()
@@ -32,6 +34,7 @@ class TestContextoAgente(unittest.TestCase):
     def test_main_contra_backlog_real(self):
         import contextlib
         import io
+
         from pacote_contexto import main
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -43,9 +46,6 @@ class TestContextoAgente(unittest.TestCase):
         for nome in ["capacidade-e-escalacao.md", "memoria-de-projeto.md"]:
             self.assertTrue((RAIZ / "knowledge/processos" / nome).exists(), nome)
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestRoteamento(unittest.TestCase):
@@ -72,3 +72,7 @@ class TestPapel(unittest.TestCase):
         saida = pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x",
                                   "responsavel": "agente-orquestrador"}])
         self.assertIn("agents/orquestrador.md", saida)
+
+
+if __name__ == "__main__":
+    unittest.main()
