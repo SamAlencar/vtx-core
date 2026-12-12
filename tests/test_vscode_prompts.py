@@ -13,6 +13,7 @@ ESPERADOS = {
     "revisar-pr",
     "registrar-diario",
     "auditar-repositorio",
+    "buscar-repositorio",
 }
 LIMITE_LINHAS = 40
 
@@ -41,6 +42,7 @@ class TestVscodePrompts(unittest.TestCase):
             "revisar-pr": "knowledge/processos/porta-para-producao.md",
             "registrar-diario": "backlog/SCHEMA.md",
             "auditar-repositorio": "AGENTS.md",
+            "buscar-repositorio": "knowledge/processos/busca-de-repositorios.md",
         }
         for nome, caminho in ponteiros.items():
             texto = (PROMPTS / f"{nome}.prompt.md").read_text(encoding="utf-8")

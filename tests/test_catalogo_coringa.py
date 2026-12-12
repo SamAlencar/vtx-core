@@ -5,7 +5,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from validar_catalogo import validar  # noqa: E402
+from validar_catalogo import validar
 
 
 class TestCatalogoCoringa(unittest.TestCase):
