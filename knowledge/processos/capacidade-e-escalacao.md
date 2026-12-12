@@ -22,3 +22,9 @@ Nem todo agente tem a mesma janela de contexto ou o mesmo treino. A tarefa se ad
 Escale para perfil maior ou para o Samuel quando: o critério de aceite não é verificável; duas tentativas falham pelo mesmo motivo; a mudança toca classe sensível; falta decisão A2; o contexto necessário passa do dobro do pacote.
 
 Ao escalar, entregue: tarefa, ponto exato da trava, evidência do que foi tentado e a pergunta objetiva. Não entregue a conversa inteira.
+
+## Tarefas reais classificadas
+
+- Cartão de partida e pacote de contexto: perfil pequeno, com pacote fechado.
+- Catálogo coringa e protocolo search-first: perfil médio, por tocar licença e segurança.
+- Supply chain e varredura de segredos: perfil médio ou maior, com revisão independente.
