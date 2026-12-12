@@ -96,7 +96,8 @@ class TestHookFormatoOficial(unittest.TestCase):
         self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "sudo ls"})}))
         for cmd in ("rm -R build", "rm -f -r build", "rm --recursive build",
                     "git push origin HEAD:refs/heads/main", "git push origin feature:main",
-                    "cat .env.example.local"):
+                    "cat .env.example.local", " rm -rf build", "echo a\nrm -rf build",
+                    "/bin/rm -rf x", "$(rm -rf x)"):
             self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": cmd})}), cmd)
         for payload in ([], "x", None):
             self.assertEqual("allow", self._rodar(payload))
