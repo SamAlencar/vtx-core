@@ -150,3 +150,33 @@ tarefas:
     status: "a fazer"
     responsavel: "agente-orquestrador"
     notas: "Lote VTX-249 a VTX-276 incluído a pedido do Samuel em 12/12/2026, a partir das análises de lacunas do vtx-core e do ambiente para agentes. VTX-248 ficou reservada para a tarefa de previsão no ROADMAP em PR aberto."
+  - id: VTX-263
+    titulo: "Cartão de partida do agente"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático contexto do agente, agrupado a pedido do Samuel para reduzir aprovações."
+  - id: VTX-264
+    titulo: "Pacote de contexto por tarefa"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático contexto do agente, agrupado a pedido do Samuel para reduzir aprovações."
+  - id: VTX-265
+    titulo: "INDEX roteável por intenção"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático contexto do agente, agrupado a pedido do Samuel para reduzir aprovações."
+  - id: VTX-271
+    titulo: "Matriz de capacidade e escalação"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático contexto do agente, agrupado a pedido do Samuel para reduzir aprovações."
+  - id: VTX-272
+    titulo: "Memória de projeto com frescor"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR temático contexto do agente, agrupado a pedido do Samuel para reduzir aprovações."
