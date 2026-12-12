@@ -19,7 +19,11 @@ class TestCatalogoCoringa(unittest.TestCase):
                    "licenca": "não declarada", "status": "adotado",
                    "uso_agentes": "uso", "riscos": "risco",
                    "responsavel": "orquestrador", "revisado_em": "2026-12-12"}
-        self.assertTrue(validar([recurso]))
+        for licenca in ["não declarada", "sem licença declarada",
+                        "desconhecida", "source-available"]:
+            with self.subTest(licenca=licenca):
+                recurso["licenca"] = licenca
+                self.assertTrue(validar([recurso]))
 
     def test_protocolo_e_prompt_existem(self):
         protocolo = (RAIZ / "knowledge/processos/busca-de-repositorios.md").read_text()
