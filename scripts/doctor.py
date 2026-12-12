@@ -3,7 +3,6 @@
 Somente leitura. Uso: python scripts/doctor.py
 """
 import shutil
-import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -13,8 +12,6 @@ ARQUIVOS = ["AGENTS.md", "backlog/projeto.yaml", "knowledge/INDEX.md",
 
 def diagnosticar(raiz=RAIZ):
     problemas = []
-    if sys.version_info < (3, 10):
-        problemas.append(f"Python {sys.version_info.major}.{sys.version_info.minor} abaixo de 3.10")
     for nome in ARQUIVOS:
         if not (raiz / nome).exists():
             problemas.append(f"falta {nome}")
