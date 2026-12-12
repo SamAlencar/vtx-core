@@ -45,3 +45,10 @@ Referência de formato: [cheat sheet de customização do Copilot](https://docs.
 Skills portadas como invólucro em `.github/skills/`, com fonte única em `.cursor/skills/`: `brainstorming`, `diagramas`, `ifc-python`, `ifc-web`, `verification-before-completion` e `writing-plans` — as seis já adotadas, nenhuma nova. Agentes em `.github/agents/`: `orquestrador`, `revisor`, `produto`, `arquiteto`, `dev-backend`, `dev-frontend-mobile`, `qa` e `devops-sre`, com ferramentas mínimas por papel (revisor só lê e busca; QA lê, busca e executa teste; quem implementa não aprova o próprio PR).
 
 Ficou de fora, com motivo: especialistas de `agents/especialistas.md` como agente próprio (são chamados sob demanda pelo papel dono da etapa; virar agente só quando o uso mostrar lacuna, como na VTX-207) e qualquer skill de terceiro não auditada (auditoria em `knowledge/seguranca/auditoria-de-skills.md` continua pré-requisito).
+
+## Hooks e MCP na VTX-241
+
+- `.github/hooks/guardrails.json` — dono: Orquestrador. `preToolUse` nega ferramenta que toque segredo/credencial ou force push/`main`, espelhando `.cursor/cli.json`; `sessionEnd` roda `scripts/validar_backlog.py` sem bloquear. Permissão: só negar o já proibido, nunca aprovar merge, deploy ou gasto. Como desligar: remover o arquivo (ou a entrada do evento) num PR revisado; desligar localmente não muda o padrão do repositório.
+- `.vscode/mcp.json` — dono: Orquestrador. Nasce com `servers: {}` porque nenhum servidor MCP está adotado; servidor novo ou credencial nova é A2 do Samuel, entra sem segredo no arquivo (variável de ambiente ou input do VS Code), menor privilégio e somente-leitura por padrão. Como desligar: remover o servidor do arquivo num PR revisado.
+
+Hook de guardrail: payload ilegível ou fora do formato resulta em allow (fail open), para não travar a sessão por erro de formato; as negações valem para os padrões conhecidos de segredo e comando destrutivo.
