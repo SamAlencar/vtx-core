@@ -138,3 +138,39 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "PR #97 mesclado em 11/12/2026 via scripts/mesclar_pr.sh (squash fc568f4; CI 22/22). Revisão: 1ª HEAD c8f5eed 'Aprovado com ressalvas' (backlog sem registro da entrega nem do que sobra; shutil.copyfile seguia link simbólico para fora do repositório; só a raiz exata do vtx-core era recusada). Corrigido na HEAD f18bba6: VTX-236 nova para as regras de assuntos/stacks no cliente, recusa de link para fora e de subpasta do vtx-core com teste, README do catálogo cursor atualizado; veredito 'Aprovado (aval do Samuel delegado ao Tzu)' nessa HEAD. Skills, ferramentas e entrega na entrada anterior da VTX-061 neste arquivo."
+  - id: VTX-197
+    titulo: "med-hub: tarefas de entrega e repositório do piloto"
+    area: "med-hub"
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    aprovacao:
+      pedido_em: "2026-12-05"
+      respondido_em: "2026-12-11"
+      evidencia: "docs/decisoes/2026-12-11-decisoes-samuel.md"
+    notas: "Decisão do Samuel no chat do Sys em 11/12/2026: criar o repositório do piloto med-hub, privado, na conta dele (A2 dado). O Sys criou o repositório privado SamAlencar/4medco-med-hub, ainda vazio; o nome segue o padrão 4medco-*, que o painel central lê sozinho. Registro: docs/decisoes/2026-12-11-decisoes-samuel.md; projects/med-hub/docs/plano.md §8 item 2 marcado como resolvido. As dependências (VTX-196, 194, 210, 212, 177, 211, 178) estão concluídas. Volta para a fazer: a rotina diária faz o bootstrap do repositório e cria uma tarefa por história do incremento 1 (HU-01, HU-04, HU-02). Este registro não faz bootstrap nem push no repositório novo. Continua pendente com o Samuel só a autorização por escrito do colega para estudo de caso (não bloqueia a VTX-197)."
+  - id: VTX-201
+    titulo: "Template de site/landing"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    aprovacao:
+      pedido_em: "2026-12-05"
+      respondido_em: "2026-12-11"
+      evidencia: "docs/decisoes/2026-12-11-decisoes-samuel.md"
+    notas: "Decisões do Samuel no chat do Sys em 11/12/2026 sobre as duas pendências A2. (1) Preview: Cloudflare Pages, plano grátis (padrão do runbook). Nenhuma conta ou projeto foi criado; o deploy do preview ainda depende do login do Samuel na Cloudflare e da criação do projeto. (2) Destino do formulário de contato: tabela no Supabase; o visitante anônimo só insere (RLS), a leitura é só por service_role, e o aviso ao Samuel sai pelas mensagens da rotina, só com a quantidade de mensagens novas e um link, sem dado pessoal no chat. Registrado em templates/site/docs/adr/0001-destino-formulario-contato.md; templates/site/docs/runbook.md (Pendências que ficam com o Samuel) separa o decidido do que falta; templates/site/app/privacidade/page.tsx cita Supabase e Cloudflare Pages em «Com quem compartilhamos» e mantém as lacunas de país e de retenção (TODO retenção: prazo não definido, não inventado). Registro: docs/decisoes/2026-12-11-decisoes-samuel.md. Segue em andamento. Trabalho seguinte da VTX-201: criar o projeto Supabase, a tabela, a migração com RLS e o endpoint que recebe o formulário (NEXT_PUBLIC_CONTATO_ENDPOINT), e o deploy de preview no Cloudflare Pages; fechar país e prazo de retenção no aviso antes de publicar. Produção continua A2."
+  - id: VTX-227
+    titulo: "Separar a identidade do revisor de IA no portão de merge"
+    area: "Processo"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    aprovacao:
+      pedido_em: "2026-11-26"
+      respondido_em: "2026-12-11"
+      evidencia: "docs/decisoes/2026-12-11-decisoes-samuel.md"
+    notas: "Decisão do Samuel no chat do Sys em 11/12/2026: manter o revisor de IA na mesma conta do GitHub por enquanto. Fica aguardando por essa decisão; volta se o Samuel decidir dar ao revisor uma conta ou GitHub App própria. Enquanto isso, vale a limitação documentada: o portão não autentica o autor do veredito, e o autor nunca escreve linha de Veredito. Registro: docs/decisoes/2026-12-11-decisoes-samuel.md."
+  - id: VTX-050
+    titulo: "Projeto piloto: definição, triagem do tipo e PRD"
+    area: "Validação"
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    notas: "Decisão do Samuel no chat do Sys em 11/12/2026: começar o piloto plataforma-projetos agora. Isso levanta o adiamento «Adiado até 3 clientes pagantes» da auditoria de 24/11/2026 para esta tarefa. As dependências (VTX-066 a VTX-072) estão concluídas, então volta para a fazer. As outras tarefas adiadas pela mesma regra (VTX-051 e VTX-052, continuação do piloto, e as demais com essa nota) não mudam aqui. Registro: docs/decisoes/2026-12-11-decisoes-samuel.md."

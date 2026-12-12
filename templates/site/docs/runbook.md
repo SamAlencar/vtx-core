@@ -43,5 +43,13 @@ Republicar o deploy anterior no painel da hospedagem (ou o commit anterior no br
 
 ## Pendências que ficam com o Samuel (A2)
 
-- **Destino do formulário de contato:** quem recebe o dado pessoal do lead (`NEXT_PUBLIC_CONTATO_ENDPOINT`) não está configurado no template. Escolha é A2: registrar em ADR e no aviso de privacidade antes de ligar.
-- **Deploy de preview:** nenhum projeto de hospedagem é criado pelo template nem pelo CI. Subir preview ou produção é A2 (ver a seção de preview acima).
+Decidido pelo Samuel em 11/12/2026 ([registro](../../../docs/decisoes/2026-12-11-decisoes-samuel.md)):
+
+- **Destino do formulário de contato: decidido.** As mensagens vão para uma tabela no Supabase: o visitante anônimo só insere (RLS), a leitura é só por `service_role`, e o aviso ao Samuel sai pelas mensagens da rotina, só com a quantidade de mensagens novas e um link, sem dado pessoal no chat ([ADR 0001](adr/0001-destino-formulario-contato.md)).
+- **Hospedagem do preview: decidida.** Cloudflare Pages, plano Free (o padrão deste runbook).
+
+Ainda falta:
+
+- **Criar o projeto no Cloudflare Pages** (conta da Cloudflare do Samuel; o deploy do preview depende do login dele). Nenhum projeto de hospedagem é criado pelo template nem pelo CI. Produção continua A2.
+- **Criar o projeto Supabase** e implementar a tabela, a migração com RLS e o endpoint que recebe o formulário (`NEXT_PUBLIC_CONTATO_ENDPOINT`). Nada disso existe ainda.
+- **Prazo de retenção** das mensagens: não definido (TODO no ADR 0001 e no aviso de privacidade).

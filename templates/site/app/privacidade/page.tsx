@@ -29,8 +29,15 @@ export default function PrivacidadePage() {
         contrato, art. 7º, I e V). Não vendemos nem compartilhamos seus dados para marketing.
       </p>
       <h2 className="text-xl font-semibold">Com quem compartilhamos</h2>
-      <p>[Fornecedor que recebe o formulário e hospeda o site, e o país onde os dados ficam.]</p>
+      {/* Decisão do Samuel em 11/12/2026 (ADR 0001): mensagens numa tabela no Supabase;
+          preview no Cloudflare Pages. Falta o país onde os dados ficam. */}
+      <p>
+        As mensagens do formulário ficam guardadas no Supabase, e o site é hospedado no Cloudflare
+        Pages. País onde os dados ficam: [país].
+      </p>
       <h2 className="text-xl font-semibold">Por quanto tempo guardamos</h2>
+      {/* TODO retenção: prazo ainda não definido (decisão de 11/12/2026 não fixou prazo).
+          Não publicar com esta lacuna aberta. */}
       <p>[Prazo de retenção, por exemplo: 12 meses após o último contato], depois apagamos.</p>
       <h2 className="text-xl font-semibold">Seus direitos</h2>
       <p>
