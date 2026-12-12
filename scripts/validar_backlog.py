@@ -135,6 +135,8 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
             erros.append(f"{tid}: id fora do padrão VTX-000")
         if t.get("fase") not in ids_fase:
             erros.append(f"{tid}: fase {t.get('fase')!r} não está em fases")
+        if "tamanho" in t and t["tamanho"] not in ("P", "M", "G"):
+            erros.append(f"{tid}: tamanho {t['tamanho']!r} fora de P, M ou G (VTX-248)")
         try:
             int(t["prioridade"])
         except (TypeError, ValueError):

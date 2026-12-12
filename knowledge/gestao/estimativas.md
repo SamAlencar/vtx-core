@@ -69,6 +69,10 @@ Plano de base: [`projects/med-hub/docs/plano.md`](../../projects/med-hub/docs/pl
 
 **Calibração (aceite da VTX-030):** na retrospectiva do incremento, real = dias corridos entre o `respondido_em` do A2 da VTX-197 e o aceite do incremento. Com erro = |real − estimado| ÷ real ≤ 30% e estimado = 16, a previsão está calibrada se o real ficar entre **13 a 22** dias corridos. Fora disso, a retrospectiva registra qual fator errou e ajusta a seção 2.1. Enquanto o incremento não fecha, este aceite fica pendente.
 
+### 3.1 Previsão do backlog inteiro (VTX-248)
+
+O mesmo método roda sobre o backlog do vtx-core em [`scripts/previsao_backlog.py`](../../scripts/previsao_backlog.py), e o [`ROADMAP`](../ROADMAP.md) traz a tabela por fase. Toda tarefa aberta tem `tamanho` P, M ou G no `backlog/projeto.yaml`. A unidade é a tarefa dos dois lados: o throughput conta tarefas concluídas, e o histórico já mistura P e M, por isso P e M valem 1 tarefa e G vale 2 (volta ao refinamento antes de executar; a tabela mostra quantas G cada fase tem). A classe de referência é a janela dos últimos 28 dias de diário. **Otimista** = tarefas acumuladas em ordem de prioridade ÷ throughput P50 por dia ativo ÷ fração de dias ativos. **Realista** = o mesmo com o P15, ou a cadeia de dependências abertas (uma onda de revisão por dia ativo) quando ela for maior. Tarefas `aguardando` (inclusive as que só andam com demanda real, como VTX-203, 206 e 207) ficam sem data absoluta: mostram só a duração depois da liberação, porque a espera pelo Samuel ou por dependência externa domina o prazo (§1). A data-base é o diário mais recente, para o ROADMAP gerado ser reproduzível.
+
 ## 4. Checklist
 
 - [ ] Recorte decomposto em itens P/M; nenhum G; sem story points

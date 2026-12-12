@@ -150,3 +150,27 @@ tarefas:
     status: "a fazer"
     responsavel: "agente-orquestrador"
     notas: "Lote VTX-249 a VTX-276 incluído a pedido do Samuel em 12/12/2026, a partir das análises de lacunas do vtx-core e do ambiente para agentes. VTX-248 ficou reservada para a tarefa de previsão no ROADMAP em PR aberto."
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
+    area: "Gestão"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Rodada das 10:32 (primeira tarefa). Uso da franquia: 56,2%. Auditoria técnica: P0, P1 e P2 concluídos, exceto VTX-150 (aguardando VTX-031 e VTX-148). VTX-242 foi pelo PR #116 (Devi, mesclado) e a VTX-243 pelo PR #118 (Devi, mesclado). VTX-203, VTX-206 e VTX-207 passam a aguardando (condição de demanda real, abaixo), para a previsão não contar como executável o que só anda com projeto real (ressalva 2 do Tzu). VTX-245 a 247 seguem executáveis (Auth com cliente falso até o Samuel criar o projeto Supabase de desenvolvimento); ficam para a próxima rodada por serem M no repositório 4medco-med-hub. Vira concluído no merge."
+  - id: VTX-203
+    titulo: "Template de app Expo (só quando houver cliente de app)"
+    area: "Templates"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Aguarda demanda real de app (cliente ou piloto), como diz a nota da tarefa; até lá não entra na fila nem na previsão do ROADMAP como executável. Decisão do Samuel de 12/12: templates base enxutos, padrão novo só depois de 2 ou 3 clientes reais."
+  - id: VTX-206
+    titulo: "Enriquecer AGENTS.md e regras por papel só quando o uso real mostrar lacuna"
+    area: "Integração Cursor"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Aguarda lacuna observada em projeto real (med-hub ou entrega), critério de aceite da própria tarefa; até lá não é executável."
+  - id: VTX-207
+    titulo: "Detalhar agents/*.md quando um projeto real mostrar a lacuna"
+    area: "Diretrizes"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Aguarda projeto real que justifique o detalhe, critério de aceite da própria tarefa; até lá não é executável."
