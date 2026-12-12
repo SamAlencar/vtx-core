@@ -30,15 +30,19 @@ export default function PrivacidadePage() {
       </p>
       <h2 className="text-xl font-semibold">Com quem compartilhamos</h2>
       {/* Decisão do Samuel em 11/12/2026 (ADR 0001): mensagens numa tabela no Supabase;
-          preview no Cloudflare Pages. Falta o país onde os dados ficam. */}
+          preview no Cloudflare Pages. País e retenção definidos em 12/12/2026 (ADR 0001):
+          banco em sa-east-1 (São Paulo). Ao usar o template num cliente, confirme a região. */}
       <p>
-        As mensagens do formulário ficam guardadas no Supabase, e o site é hospedado no Cloudflare
-        Pages. País onde os dados ficam: [país].
+        As mensagens do formulário ficam guardadas no Supabase, em banco de dados localizado no
+        Brasil (região de São Paulo). O site em si, que é estático e não guarda seus dados, é
+        servido pelo Cloudflare Pages, que usa servidores em vários países.
       </p>
       <h2 className="text-xl font-semibold">Por quanto tempo guardamos</h2>
-      {/* TODO retenção: prazo ainda não definido (decisão de 11/12/2026 não fixou prazo).
-          Não publicar com esta lacuna aberta. */}
-      <p>[Prazo de retenção, por exemplo: 12 meses após o último contato], depois apagamos.</p>
+      {/* Retenção definida em 12/12/2026 (ADR 0001): 12 meses a partir do recebimento. */}
+      <p>
+        Guardamos cada mensagem por 12 meses a partir do recebimento e depois a apagamos. Se você
+        pedir a exclusão antes disso, apagamos antes.
+      </p>
       <h2 className="text-xl font-semibold">Seus direitos</h2>
       <p>
         Você pode pedir confirmação, acesso, correção, anonimização, portabilidade ou exclusão dos
