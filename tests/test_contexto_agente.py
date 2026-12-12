@@ -41,6 +41,13 @@ class TestContextoAgente(unittest.TestCase):
             main(["pacote_contexto.py", "VTX-263"])
         self.assertIn("Aceite:", buf.getvalue())
         self.assertIn("capacidade-e-escalacao", buf.getvalue())
+        for tid in ["VTX-263", "VTX-264", "VTX-265", "VTX-271", "VTX-272"]:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                main(["pacote_contexto.py", tid])
+            for linha in buf.getvalue().splitlines():
+                if linha.startswith("- "):
+                    self.assertTrue((RAIZ / linha[2:]).exists(), linha)
 
     def test_matriz_e_memoria_existem(self):
         for nome in ["capacidade-e-escalacao.md", "memoria-de-projeto.md"]:
