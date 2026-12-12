@@ -37,7 +37,7 @@ tarefas:
 - **cancelado:** a tarefa saiu de escopo (ex.: VTX-142). Não entra na fila, não conta como concluída e é excluída do total do progresso e do roadmap. **Motivo obrigatório** no campo `notas` (ex.: referência à auditoria ou à tarefa em que foi fundida).
 - **F14 (Primeiros clientes):** fase da frente, só com trabalho técnico neste repositório. Marketing, contabilidade/NFS-e, vendas, ofertas/preços, contrato, funil comercial e métricas de negócio são dependências externas — trabalho dos agentes de marketing, contabilidade e vendas, não do vtx-core. Quando o trilho de receita e o piloto interno med-hub competirem pelas 5 h/semana do Samuel, o trilho de receita vem primeiro.
 - Tarefas novas entram primeiro no mestre (com id, fase e prioridade); depois são citadas nos diários.
-- Campos opcionais PRIVADOS no mestre: `depende_de` (lista de ids) e `notas`.
+- Campos opcionais PRIVADOS no mestre: `depende_de` (lista de ids), `notas` e `tamanho` (`P` = 1 sessão, `M` = 2, `G` = grande demais, volta ao refinamento; método em [estimativas](../knowledge/gestao/estimativas.md)). Toda tarefa aberta tem `tamanho`; ele pesa a previsão por fase que `scripts/gerar_roadmap.py` escreve no `knowledge/ROADMAP.md` (VTX-248).
 - **aprovacao (VTX-174, PRIVADO, mestre ou diário):** marca a tarefa como A2 ([governança](../knowledge/processos/governanca-e-aprovacoes.md) §3) e guarda a evidência:
 
   ```yaml
