@@ -55,8 +55,7 @@ class TestRoteamento(unittest.TestCase):
         texto = (RAIZ / "knowledge/INDEX.md").read_text()
         # documentos citados existem no repositório real; aqui conferimos a seção
         self.assertIn("## Roteiro por intenção", texto)
-        erros = validar("## Roteiro por intenção\n[x](processos/cartao-de-partida.md)\n| # |",
-                         RAIZ / "knowledge")
+        erros = validar(texto, RAIZ / "knowledge")
         self.assertEqual(erros, [])
         erros = validar("## Roteiro por intenção\n[x](nao-existe.md)\n| # |",
                          RAIZ / "knowledge")
@@ -67,6 +66,11 @@ class TestPapel(unittest.TestCase):
     def test_sem_papel_recusa(self):
         with self.assertRaises(SystemExit):
             pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x"}])
+
+    def test_papel_sem_arquivo_recusa(self):
+        with self.assertRaises(SystemExit):
+            pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x",
+                              "responsavel": "agente-dba"}])
 
     def test_papel_mapeia_para_arquivo(self):
         saida = pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x",
