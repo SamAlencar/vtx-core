@@ -348,3 +348,9 @@ tarefas:
     status: "a fazer"
     responsavel: "agente-orquestrador"
     notas: "Lote plug and play VTX-277 a VTX-288 incluído a pedido do Samuel em 12/12/2026, com documento de instruções para humano e agentes."
+  - id: VTX-289
+    titulo: "Cofre de segredos para agentes"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Decisão A2-2026-12-12-segredos registrada: .env local, GitHub Secrets no CI e Bitwarden como cofre; 1Password descartado por custo."

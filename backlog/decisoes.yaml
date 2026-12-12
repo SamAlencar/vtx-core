@@ -1,2 +1,7 @@
 # Registro único de decisões A2. Decisão nova só vale com pedido, resposta e evidência.
-decisoes: []
+decisoes:
+  - id: A2-2026-12-12-segredos
+    pedido_em: "2026-12-12"
+    respondido_em: "2026-12-12"
+    evidencia: "conversa com o Samuel em 12/12/2026"
+    decisao: "Segredos: .env local fora do Git para desenvolvimento, GitHub Secrets e Environments para CI e deploy, Bitwarden como cofre quando o .env não bastar. 1Password descartado por custo."
