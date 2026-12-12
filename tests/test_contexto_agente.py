@@ -80,8 +80,14 @@ class TestPapel(unittest.TestCase):
             pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x",
                               "responsavel": "agente-dba"}])
 
+    def test_sem_entregavel_recusa(self):
+        with self.assertRaises(SystemExit):
+            pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x",
+                              "responsavel": "agente-orquestrador"}])
+
     def test_papel_mapeia_para_arquivo(self):
         saida = pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x",
+                                  "entregavel": "x.md",
                                   "responsavel": "agente-orquestrador"}])
         self.assertIn("agents/orquestrador.md", saida)
 
