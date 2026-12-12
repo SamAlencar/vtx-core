@@ -13,7 +13,8 @@ import re
 import sys
 
 PADROES_SEGREDO = (
-    r"(^|[/\s\"'])\.env(?!\.example\b)(\.[\w-]+)?($|[\s\"'])",
+    r"(^|[/\s\"'])\.env(?!\.example($|[\s\"']))(\.[\w-]+)?($|[\s\"'])",
+    r"\.env\.[\w-]+\.local($|[\s\"'])",
     r"\.(pem|key|p12|pfx)($|[\s\"'])",
     r"id_(rsa|ed25519)",
     r"\.ssh/",
@@ -26,7 +27,7 @@ PADROES_GIT = (
     r"git\s+push\b.*(--force\b|--force-with-lease\b|\s-f\b)",
     r"git\s+push\b[^;&|]*\s\+[\w./:-]+",
     r"git\s+push\b[^;&|]*(--delete\b|\s:[\w./-]+)",
-    r"git\s+push\b[^;&|]*\s(HEAD:main|refs/heads/main|main)\s*($|[;&|])",
+    r"git\s+push\b[^;&|]*[\s:](refs/heads/main|main)\s*($|[;&|])",
     r"git\s+reset\s+--hard\b",
     r"git\s+clean\b",
     r"git\s+commit\b[^;&|]*--no-verify\b",
@@ -35,7 +36,7 @@ PADROES_GIT = (
     r"gh\s+auth\s+token\b",
     r"gh\s+repo\s+delete\b",
     r"(^|[;&|]\s*)sudo\b",
-    r"\brm\s+-[a-z]*r[a-z]*f?\b",
+    r"\brm\b[^;&|]*(\s-[a-zA-Z]*[rR][a-zA-Z]*\b|\s--recursive\b)",
     r"\bfind\b[^;&|]*-delete\b",
 )
 
@@ -95,6 +96,8 @@ def decidir(payload: dict) -> dict:
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
+        if not isinstance(payload, dict):
+            payload = {}
     except (json.JSONDecodeError, ValueError):
         payload = {}
     print(json.dumps(decidir(payload), ensure_ascii=False))

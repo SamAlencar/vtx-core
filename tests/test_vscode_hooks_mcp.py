@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import subprocess
 import sys
-import re
 import unittest
 from pathlib import Path
 
@@ -76,8 +76,6 @@ class TestVscodeHooksMcp(unittest.TestCase):
         self.assertIn("mcp.json", mapa)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestHookFormatoOficial(unittest.TestCase):
@@ -95,3 +93,12 @@ class TestHookFormatoOficial(unittest.TestCase):
         self.assertEqual("allow", self._rodar({"toolArgs": json.dumps({"command": "git push origin fix/main-menu"})}))
         self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "git push origin main"})}))
         self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "sudo ls"})}))
+        for cmd in ("rm -R build", "rm -f -r build", "rm --recursive build",
+                    "git push origin HEAD:refs/heads/main", "git push origin feature:main",
+                    "cat .env.example.local"):
+            self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": cmd})}), cmd)
+        for payload in ([], "x", None):
+            self.assertEqual("allow", self._rodar(payload))
+
+if __name__ == "__main__":
+    unittest.main()
