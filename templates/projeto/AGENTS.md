@@ -27,6 +27,10 @@ Repositório de cliente da VTX. Idioma: pt-BR. Trabalho vira artefato aqui; não
 
 Passagem por artefato, um dono por etapa, quem produz não aprova. PR com testes e CI verde.
 
+## Fluxo e porta de merge
+
+Plano curto, branch a partir da `main`, implementação mínima com teste, registro do status em [plano](docs/plano.md) e PR pequeno. Merge só com CI verde na HEAD exata e veredito aprovado do revisor nessa HEAD; quem produz não aprova o próprio trabalho. Sem push direto na `main`.
+
 ## Conduta
 
 - Sem segredo ou dado pessoal em prompt, commit ou chat. Use `.env` (veja [`.env.example`](.env.example)).

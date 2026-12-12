@@ -56,3 +56,5 @@ Hook de guardrail: payload ilegível ou fora do formato resulta em allow (fail o
 ## Cliente na VTX-242
 
 O repositório do cliente recebe a mesma superfície em versão própria, sem caminhos do vtx-core: `templates/projeto/.github/` (instrução global, nove instruções, quatro prompts, oito agentes, seis skills e hooks) e `templates/projeto/.vscode/mcp.json` vazio. A fonte das skills continua em `.cursor/skills/`, sincronizada junto. `GERIDOS` em `scripts/sincronizar_regras.py` mapeia origem e destino; bootstrap e ressincronização levam tudo aos quatro tipos, e `--verificar` confirma.
+
+Arquivos geridos no cliente incluem `.github/copilot-instructions.md` e `.vscode/mcp.json`: mudança local nesses arquivos é perdida na ressincronização; ajuste do cliente entra como tarefa no vtx-core ou sai da lista de geridos por decisão registrada.

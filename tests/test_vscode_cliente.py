@@ -10,7 +10,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
-from sincronizar_regras import GERIDOS  # noqa: E402
+from sincronizar_regras import GERIDOS
 
 PROIBIDOS = ("knowledge/", "templates/projeto", "backlog/", "agents/orquestrador.md")
 
@@ -47,6 +47,7 @@ class TestVscodeCliente(unittest.TestCase):
                 [sys.executable, str(script), str(cliente)],
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertTrue((cliente / ".github" / "copilot-instructions.md").is_file())
@@ -55,6 +56,7 @@ class TestVscodeCliente(unittest.TestCase):
                 [sys.executable, str(script), "--verificar", str(cliente)],
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
