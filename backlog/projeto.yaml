@@ -2303,3 +2303,84 @@ tarefas:
   depende_de:
   - VTX-061
   notas: 'Follow-up da revisão do Tzu no PR #97 (VTX-061), 11/12/2026. As regras de .cursor/rules/assuntos/ (VTX-057/058) e .cursor/rules/stacks/ (VTX-138) citam caminhos do vtx-core (knowledge/...), que não existem no cliente, por isso não entram na lista GERIDOS. Tarefa: decidir entre versão própria do cliente (sem caminhos do vtx-core, como as regras por papel do template) ou referência em texto, e então incluí-las no bootstrap e na ressincronização. Aceite: projeto gerado pelos quatro tipos recebe as regras, com caminhos citados existentes no cliente (teste igual ao das regras por papel) e --verificar saindo com 0.'
+- id: VTX-237
+  titulo: 'VS Code: fonte única e mapa Cursor para Copilot, sem duplicar regras'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 94
+  status: a fazer
+  entregavel: knowledge/templates/vscode/README.md
+  notas: 'Pedido do Samuel em 12/12/2026: adaptar o vtx-core também ao VS Code, além do Cursor, começando por incluir as modificações no backlog. Tarefa fundacional: decidir e registrar a fonte única de cada regra (AGENTS.md e knowledge/ mandam; .cursor/rules/ e .github/ são superfícies geradas ou ponteiros curtos, nunca duas cópias editáveis do mesmo texto), com tabela de equivalência Cursor x VS Code/Copilot (regra sempre ativa, regra por glob, prompt/comando, skill, hook, MCP, agente por papel) e o que NÃO portar. Renomear a fase F9 para "Integração com Cursor e VS Code e operação" no backlog mestre. Aceite: README com o mapa, a decisão de fonte única e a ordem VTX-238 a VTX-244; nenhum arquivo de customização criado ainda nesta tarefa; INDEX da base de conhecimento atualizado e validar_backlog verde.'
+- id: VTX-238
+  titulo: 'VS Code: instruções globais e por caminho (.github/copilot-instructions.md e instructions/)'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 95
+  status: a fazer
+  entregavel: .github/copilot-instructions.md + .github/instructions/
+  depende_de:
+  - VTX-237
+  notas: 'Criar .github/copilot-instructions.md curto (idioma pt-BR, governança A0-A3, quem produz não aprova o próprio trabalho, porta de merge, economia de contexto) só com ponteiros para AGENTS.md e knowledge/, sem copiar SOP. Criar .github/instructions/<nome>.instructions.md com applyTo espelhando os globs atuais de .cursor/rules/assuntos/ (testes-api, frontend-seguranca), .cursor/rules/stacks/ (comum, typescript, react, react-native, python) e os papéis de templates/projeto/.cursor/rules/papeis/ (planejamento, execucao), na versão sem caminhos que só existem no vtx-core quando for para o cliente (VTX-242). Aceite: cada .instructions.md tem frontmatter válido com applyTo igual ao glob da regra Cursor correspondente (teste de paridade), nenhum caminho citado inexistente e limite de linhas igual ao das regras geridas.'
+- id: VTX-239
+  titulo: 'VS Code: prompt files dos fluxos repetíveis (.github/prompts/)'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 96
+  status: a fazer
+  entregavel: .github/prompts/
+  depende_de:
+  - VTX-238
+  notas: 'Criar .github/prompts/<nome>.prompt.md apenas para fluxos que a VTX já repete e que hoje vivem em knowledge/processos/: executar tarefa do backlog (plano, branch, testes, diário, PR), revisar PR pela porta oficial (CI verde e veredito na HEAD exata, sem autoaprovação), registrar o diário do backlog e auditar um repositório sem alterar nada. Frontmatter com description e agent/tools mínimos; corpo curto apontando para o processo em knowledge/, sem duplicar o SOP. Aceite: cada prompt é invocável com / no chat do VS Code, declara entradas e critério de parada (A2 para escopo, custo, produção, comunicação externa e credencial) e nenhum prompt autoriza merge, deploy ou gasto.'
+- id: VTX-240
+  titulo: 'VS Code: skills e agentes por papel (.github/skills/ e .github/agents/)'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 97
+  status: a fazer
+  entregavel: .github/skills/ + .github/agents/
+  depende_de:
+  - VTX-237
+  notas: 'Inventariar as skills já adotadas (registro de ferramentas e VTX-081) e portar só as adotadas para .github/skills/<nome>/SKILL.md com name/description no frontmatter, sem criar skill nova por entusiasmo. Criar .github/agents/<papel>.agent.md para os papéis que já existem (orquestrador e revisor, no mínimo) com ferramentas mínimas por papel: quem implementa não aprova o próprio PR e o revisor não escreve código na mesma entrega. Aceite: nenhuma skill/agente concede ferramenta além do papel, descrições disparam só na tarefa certa (teste de frontmatter e de caminhos) e o mapa da VTX-237 passa a listar o que foi portado e o que ficou de fora, com motivo.'
+- id: VTX-241
+  titulo: 'VS Code: hooks determinísticos e MCP com menor privilégio (.github/hooks/ e .vscode/mcp.json)'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 98
+  status: a fazer
+  entregavel: .github/hooks/ + .vscode/mcp.json
+  depende_de:
+  - VTX-237
+  notas: 'Hooks em .github/hooks/*.json só para guardrails determinísticos já adotados (ex.: bloquear leitura de segredo, rodar o validador do backlog ao fim da sessão), com script versionado, revisado e testado; hook nunca aprova merge, deploy ou gasto e falha fechado só onde o risco justifica. .vscode/mcp.json só com servidores já adotados no registro de ferramentas, sem segredo no arquivo (variável de ambiente ou input do VS Code), menor privilégio e somente-leitura por padrão; servidor novo ou credencial nova é A2 do Samuel. Aceite: JSON válido nos dois lugares, nenhum token/senha versionado (teste), cada servidor/hook listado no mapa da VTX-237 com dono, permissão e como desligar.'
+- id: VTX-242
+  titulo: 'VS Code no repositório do cliente: template, bootstrap e ressincronização'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 99
+  status: a fazer
+  entregavel: templates/projeto/.github/ + templates/projeto/.vscode/mcp.json + scripts/sincronizar_regras.py
+  depende_de:
+  - VTX-238
+  - VTX-239
+  - VTX-240
+  - VTX-241
+  notas: 'Espelhar a VTX-236 para o VS Code: versão própria do cliente das instruções/prompts/skills em templates/projeto/.github/, .vscode/mcp.json do cliente sem servidor nem caminho do vtx-core, e entrada na lista GERIDOS de scripts/sincronizar_regras.py (origem para destino) para o bootstrap dos quatro tipos e a ressincronização levarem tudo sem cópia duplicada. O AGENTS.md do template passa a apontar para as duas superfícies (Cursor e VS Code). Aceite: projeto gerado pelos quatro tipos recebe os arquivos, caminhos citados existem no cliente, --verificar sai com 0 e nenhum arquivo do cliente cita knowledge/ nem outro caminho só do vtx-core (teste igual ao da VTX-236).'
+- id: VTX-243
+  titulo: 'VS Code: validação automática da paridade Cursor x Copilot no CI'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 100
+  status: a fazer
+  entregavel: tests/test_vscode_customizacoes.py
+  depende_de:
+  - VTX-242
+  notas: 'Teste no CI que guarda a adaptação: frontmatter válido (applyTo, name/description de skill, description de prompt), globs iguais aos das regras Cursor correspondentes, JSON válido em .github/hooks/ e .vscode/mcp.json, nenhum segredo versionado, caminhos citados existentes na raiz e no cliente gerado, e paridade de cobertura (regra nova no Cursor sem equivalente no VS Code, ou o contrário, falha com mensagem que nomeia o arquivo). Aceite: o teste falha de propósito ao remover um equivalente ou quebrar um applyTo, passa na main e roda no job unittest existente, sem job novo.'
+- id: VTX-244
+  titulo: 'VS Code: piloto de uso real e guia curto de operação'
+  fase: F9
+  area: Integração VS Code
+  prioridade: 101
+  status: a fazer
+  entregavel: knowledge/templates/vscode/README.md
+  depende_de:
+  - VTX-243
+  notas: 'Fechar a adaptação com uso real: executar uma tarefa pequena do backlog só pelo VS Code/Copilot (instruções, um prompt file e uma skill) e registrar no README da VTX-237 o que carregou, o que não carregou e os ajustes feitos, com um guia curto de operação (como invocar prompt, como conferir se a instrução por caminho entrou, como desligar hook/MCP). Aceite: registro do piloto com evidência (PR da tarefa) e nenhuma lacuna aberta sem virar tarefa nova no backlog.'
