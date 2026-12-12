@@ -2419,3 +2419,269 @@ tarefas:
   - VTX-197
   - VTX-246
   notas: 'Incremento 1 do piloto (plano §2), história HU-02 do PRD §5, no repositório SamAlencar/4medco-med-hub. Perfil (nome, CPF, CRM/UF, especialidade, contato) com validação do CPF em src/dominio/; atualizar CRM pelo chat com o harness do template, tool crítica com confirmação (human-in-the-loop) e log de auditoria (NFR-07); migrações de perfil e auditoria com RLS por dono e teste "médico A não lê dados do médico B". Chat com modelo falso (respostas gravadas) nos evals; só dados sintéticos (CPF gerado, CRM fictício). Aceite (Gherkin do PRD, sem mudar): Cenário: atualizar CRM pelo chat | Dado que estou logado | Quando digo no chat "meu CRM é 123456-SP" e confirmo | Então o perfil passa a ter CRM 123456 e UF SP e a alteração fica no log de auditoria || Cenário: CPF inválido | Quando informo um CPF com dígito verificador errado | Então o sistema recusa e explica o motivo. Fecha o incremento com o e2e Playwright da jornada cadastro → aceite → perfil. Se atrasar, corta-se primeiro o HU-02 pelo chat, mantendo o perfil por tela (plano §4).'
+- id: VTX-249
+  titulo: 'Painel-central: monitoramento de atualização e alerta de parada'
+  fase: F11
+  area: Plataforma interna
+  prioridade: 6
+  status: a fazer
+  entregavel: scripts/verificar_painel.py + workflow agendado no painel-central
+  notas: 'Origem: análise de lacunas para o vtx-core ser totalmente funcional, aprovada pelo Samuel em 12/12/2026. Confirmar execução pós-privatização do vtx-core (token PAINEL_LEITURA_TOKEN inclui o repositório), alertar quando o commit de dados passar do limite de horas sem refletir mudança do backlog e testar que nenhum campo privado vaza para os JSON públicos. Aceite: alerta dispara em simulação de parada e silencia com painel atualizado.'
+- id: VTX-250
+  titulo: 'Proteção de branch e portões do GitHub verificados'
+  fase: F9
+  area: Integração Cursor
+  prioridade: 12
+  status: a fazer
+  entregavel: knowledge/processos/pontos-de-aprovacao.md
+  depende_de:
+  - VTX-064
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Verificar se a main exige PR, CI verde e revisão também pela API/conector, não só pelo hook local; configurar o que faltar é A2 do Samuel. Aceite: push direto recusado pela API em teste controlado e configuração registrada com evidência.'
+- id: VTX-251
+  titulo: 'Backup e restauração testada do núcleo e dos clientes'
+  fase: F3
+  area: Segurança
+  prioridade: 13
+  status: a fazer
+  entregavel: knowledge/operacao/backup-e-restauracao.md + script de espelho
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Cópia dos repositórios fora do GitHub, restauração ensaiada num repositório descartável e registrada com data; destino do backup com custo é A2. Aceite: restauração completa a partir da cópia, sem acesso ao GitHub original, em ensaio registrado.'
+- id: VTX-252
+  titulo: 'Varredura de segredos no histórico completo'
+  fase: F3
+  area: Segurança
+  prioridade: 14
+  status: a fazer
+  entregavel: relatório de varredura + rotação do que aparecer
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. O gitleaks do CI cobre só o diff; varrer o histórico inteiro do vtx-core e dos repositórios de cliente. Achado com segredo real pede rotação A2 e registro sem expor valor. Aceite: histórico varrido, achados tratados ou descartados com motivo.'
+- id: VTX-253
+  titulo: 'Schema de handoff entre agentes validável'
+  fase: F1
+  area: Processo
+  prioridade: 15
+  status: a fazer
+  entregavel: knowledge/processos/handoff.md + validador
+  depende_de:
+  - VTX-087
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Handoff hoje é convenção em prosa; definir campos obrigatórios (dono, artefato, critério de saída, dúvidas) com validador. Aceite: handoff sem campo obrigatório falha no validador e os prompts da VTX-239 passam a citar o schema.'
+- id: VTX-254
+  titulo: 'Evals da operação de agentes'
+  fase: F8
+  area: Qualidade
+  prioridade: 16
+  status: a fazer
+  entregavel: knowledge/processos/evals-agentes.md + registro por PR
+  depende_de:
+  - VTX-183
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Medir retrabalho, vereditos de revisão e tempo por tarefa a partir de PRs reais, com linha de base de um mês. Aceite: métricas coletadas sem trabalho manual por PR e primeira leitura registrada com ajustes propostos.'
+- id: VTX-255
+  titulo: 'Alerta de cliente defasado na ressincronização'
+  fase: F9
+  area: Integração Cursor
+  prioridade: 17
+  status: a fazer
+  entregavel: scripts/sincronizar_regras.py
+  depende_de:
+  - VTX-242
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. A ressincronização existe, mas nada avisa quando um cliente gerado fica defasado. Aceite: --verificar em lote lista clientes defasados sem escrever, com teste em cliente simulado.'
+- id: VTX-256
+  titulo: 'Ciclo de vida do cliente: suporte, manutenção e offboarding'
+  fase: F14
+  area: Templates
+  prioridade: 18
+  status: a fazer
+  entregavel: templates/projeto/docs/suporte.md + checklist de encerramento
+  depende_de:
+  - VTX-201
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Template pós-entrega: canal e SLA de suporte, manutenção técnica e revogação de acessos no encerramento. Aceite: cliente gerado recebe os documentos e o checklist cobre acessos, dados e código.'
+- id: VTX-257
+  titulo: 'Registro único de decisões A2'
+  fase: F1
+  area: Processo
+  prioridade: 19
+  status: a fazer
+  entregavel: backlog/decisoes.yaml + validador
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Decisões A2 hoje vivem espalhadas em diários e no bloco aprovacao. Aceite: decisão A2 nova só vale registrada com pedido, resposta e evidência; diários citam o id da decisão e o validador recusa registro incompleto.'
+- id: VTX-258
+  titulo: 'Runbook de incidentes do núcleo e do painel'
+  fase: F3
+  area: Operação
+  prioridade: 20
+  status: a fazer
+  entregavel: knowledge/operacao/incidentes.md
+  depende_de:
+  - VTX-249
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Cenários: painel parado, CI quebrado, segredo vazado, conta bloqueada. Aceite: cada cenário com dono, primeiro passo, escalação ao Samuel e critério de encerramento com pós-morte curto.'
+- id: VTX-259
+  titulo: 'Atualização automática de dependências'
+  fase: F2
+  area: Engenharia
+  prioridade: 21
+  status: a fazer
+  entregavel: .github/dependabot.yml
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Verificar antes se já existe configuração fora das fontes locais. Aceite: PRs semanais agrupados por ecossistema, CI verde exigido e nada mescla sem veredito.'
+- id: VTX-260
+  titulo: 'Auditoria periódica do repositório com geração de tarefas'
+  fase: F8
+  area: Qualidade
+  prioridade: 22
+  status: a fazer
+  entregavel: knowledge/processos/auditoria-periodica.md
+  depende_de:
+  - VTX-239
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Cadência definida de auditoria somente leitura (prompt auditar-repositorio), com achados virando tarefas ou descartados com motivo. Aceite: primeira auditoria executada na cadência e registro no diário.'
+- id: VTX-261
+  titulo: 'Template de estimativa e escopo técnico para proposta'
+  fase: F14
+  area: Templates
+  prioridade: 23
+  status: a fazer
+  entregavel: templates/proposta-tecnica.md
+  depende_de:
+  - VTX-030
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Só a parte técnica, conforme a fronteira da F14: escopo, fora de escopo, prazo, premissas e estimativa em horas. Aceite: template usado numa proposta real ou simulada e revisado pelo Samuel.'
+- id: VTX-262
+  titulo: 'Versionamento e changelog dos templates'
+  fase: F6
+  area: Templates
+  prioridade: 24
+  status: a fazer
+  entregavel: templates/CHANGELOG.md
+  depende_de:
+  - VTX-242
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Mudança em template gerado registra versão e impacto no cliente; a ressincronização cita a versão aplicada. Aceite: changelog iniciado com o estado atual e regra de bump escrita.'
+- id: VTX-263
+  titulo: 'Cartão de partida do agente em até 2 mil tokens'
+  fase: F1
+  area: Processo
+  prioridade: 25
+  status: a fazer
+  entregavel: knowledge/processos/cartao-de-partida.md
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Entrada única e curta para agente novo ou com pouco contexto: papel, fluxo, resumo A0-A3, comandos de verificação, onde buscar exemplo e catálogo, quando parar e escalar, formato de handoff; aponta para SOP, governança e porta sem duplicar. Aceite: orçamento de até 2 mil tokens por teste automatizado e agente sem contexto prévio diz o próximo passo, o que é A2/A3 e como verificar tarefa simples só com o cartão e a tarefa.'
+- id: VTX-264
+  titulo: 'Gerador de pacote de contexto por tarefa'
+  fase: F10
+  area: Automação
+  prioridade: 26
+  status: a fazer
+  entregavel: scripts/pacote_contexto.py
+  depende_de:
+  - VTX-263
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. A partir do id da tarefa, gera pacote mínimo: aceite, dependências, papel, regras aplicáveis, documentos roteados, exemplo parecido, recursos adotados, comandos de verificação e riscos A2; limita tamanho, cita caminhos e nunca inclui segredo. Aceite: pacote de três tarefas reais dentro do orçamento, determinístico, e falha clara se faltar aceite, papel ou verificação.'
+- id: VTX-265
+  titulo: 'INDEX da knowledge roteável por intenção'
+  fase: F1
+  area: Base de Conhecimento
+  prioridade: 27
+  status: a fazer
+  entregavel: knowledge/INDEX.md
+  depende_de:
+  - VTX-263
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Metadados de roteamento: gatilhos e palavras-chave, papel, stack, pré-requisitos, tamanho estimado, última revisão, exemplo canônico e quando não usar. Aceite: intenções comuns retornam o documento certo entre os três primeiros em busca simulada e validador recusa documento novo sem metadados mínimos.'
+- id: VTX-266
+  titulo: 'Catálogo coringa auditável de repositórios e recursos'
+  fase: F12
+  area: Ferramentas
+  prioridade: 28
+  status: a fazer
+  entregavel: knowledge/ferramentas/recursos.yaml
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, pedido do Samuel de um leque de repositórios coringa. Evoluir o registro existente, sem catálogo paralelo: tipo, status, uso permitido, licença SPDX, pin, manutenção, auditoria, permissões, compatibilidade, receita, exemplo local, testes, remoção, custo, dono e próxima revisão; migrar primeiro os adotados. Aceite: schema validado no CI, item adotado sem licença, pin, auditoria ou receita falha, rejeitados e depreciados mantêm motivo e substituto.'
+- id: VTX-267
+  titulo: 'Protocolo search-first de repositórios e prompt de busca'
+  fase: F1
+  area: Processo
+  prioridade: 29
+  status: a fazer
+  entregavel: knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md
+  depende_de:
+  - VTX-266
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, orientação para agentes buscarem repositórios que ajudem. Ordem: template ou módulo VTX, catálogo adotado, documentação oficial, candidato externo; timebox, eliminação rápida, pontuação, licença, supply chain, classificação A0-A3, registro ou ADR e proibições; espelhar nas superfícies Cursor e Copilot sem duplicar a fonte. Aceite: três buscas simuladas (biblioteca comum, skill ou MCP, candidato sem licença) terminam com decisão registrada e nenhum código de terceiro executado.'
+- id: VTX-268
+  titulo: 'Golden paths anotados para padrões recorrentes'
+  fase: F8
+  area: Qualidade
+  prioridade: 30
+  status: a fazer
+  entregavel: knowledge/exemplos/
+  depende_de:
+  - VTX-183
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Exemplos executáveis e anotados: endpoint autorizado, RLS usuário A x B, formulário acessível, webhook idempotente, migração e rollback, job com retry e validação IFC; cada um com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões. Aceite: exemplos rodam no CI ou têm teste de contrato e agente com pouco contexto adapta um deles sem ler a base inteira.'
+- id: VTX-269
+  titulo: 'Verificação rápida por área com resumo estruturado'
+  fase: F10
+  area: Automação
+  prioridade: 31
+  status: a fazer
+  entregavel: scripts/verificar.py
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Comando único que detecta áreas alteradas e roda verificações rápidas proporcionais, devolvendo resumo curto com arquivo, linha, causa provável e próximo comando; não substitui o CI completo. Aceite: mudanças em Python, TypeScript, Markdown e backlog escolhem verificações corretas e falha proposital produz resumo acionável sem despejar o log inteiro.'
+- id: VTX-270
+  titulo: 'Doctor de ambiente e toolchain reproduzível'
+  fase: F9
+  area: Integração Cursor
+  prioridade: 32
+  status: a fazer
+  entregavel: scripts/doctor.py
+  depende_de:
+  - VTX-062
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Verificar versões de Python, Node, gerenciadores, Git, ferramentas de lint e teste, hooks e variáveis obrigatórias sem imprimir segredo. Aceite: ambiente correto passa, versão errada ou ferramenta ausente falha com instrução de correção e nenhum segredo aparece na saída.'
+- id: VTX-271
+  titulo: 'Matriz de capacidade, contexto e escalação por tarefa'
+  fase: F1
+  area: Processo
+  prioridade: 33
+  status: a fazer
+  entregavel: knowledge/processos/capacidade-e-escalacao.md
+  depende_de:
+  - VTX-063
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Por tipo e risco de tarefa: contexto mínimo, ferramentas, tamanho máximo de lote, necessidade de exemplo, capacidade mínima recomendada, sinais de decomposição e gatilhos de escalação. Aceite: três tarefas reais classificadas sem ambiguidade e o pacote de contexto da VTX-264 usa a matriz.'
+- id: VTX-272
+  titulo: 'Memória de projeto com frescor, compactação e checkpoint'
+  fase: F1
+  area: Processo
+  prioridade: 34
+  status: a fazer
+  entregavel: knowledge/templates/memoria-projeto/
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Data, dono, validade ou condição de revisão, tipo de registro e regra de compactação no memory bank; checkpoint de retomada entre sessões e agentes e limpeza de contexto ativo encerrado. Aceite: projeto gerado recebe os modelos novos, observação vencida ou sem data é sinalizada e o checkpoint permite retomar sem reler a conversa.'
+- id: VTX-273
+  titulo: 'Supply chain de dependências: SBOM, NOTICE e scanners no CI'
+  fase: F3
+  area: Segurança
+  prioridade: 35
+  status: a fazer
+  entregavel: knowledge/seguranca/ + validações no CI
+  depende_de:
+  - VTX-262
+  - VTX-255
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Lockfile, pin, dependências transitivas, SBOM e NOTICE quando aplicável, licença de dependências, scanners já adotados e tratamento de achado; sem duplicar Dependabot nem varredura histórica. Aceite: PR com dependência nova mostra licença, vulnerabilidades e impacto transitivo e dependência sem licença compatível bloqueia ou exige A2 registrado.'
+- id: VTX-274
+  titulo: 'Catálogo coringa de auth, pagamentos BR, IFC e diagramas'
+  fase: F12
+  area: Ferramentas
+  prioridade: 36
+  status: a fazer
+  entregavel: knowledge/ferramentas/recursos.yaml + receitas por domínio
+  depende_de:
+  - VTX-266
+  - VTX-267
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Candidatos oficiais por domínio com licença, pin, manutenção, segurança, uso permitido e receita ou motivo de rejeição; piloto isolado quando necessário e nada entra em cliente só por estar no catálogo. Aceite: cada domínio tem opção adotada ou decisão explícita de não adotar, com próxima revisão.'
+- id: VTX-275
+  titulo: 'Evals de ambiente com agente e contexto limitados'
+  fase: F8
+  area: Qualidade
+  prioridade: 37
+  status: a fazer
+  entregavel: knowledge/processos/evals-ambiente-agente.md
+  depende_de:
+  - VTX-254
+  - VTX-264
+  - VTX-268
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Medir se cartão de partida, pacote de contexto, INDEX roteável e golden paths melhoram sucesso, tokens, ferramentas, retrabalho e violações de governança, com e sem os artefatos, sem inventar resultado. Aceite: linha de base registrada, critérios definidos e pelo menos uma melhoria ou remoção decidida pela medição.'
+- id: VTX-276
+  titulo: 'Versões e documentação oficial pinadas por stack'
+  fase: F12
+  area: Ferramentas
+  prioridade: 38
+  status: a fazer
+  entregavel: knowledge/ferramentas/versoes-e-fontes.md
+  depende_de:
+  - VTX-266
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Versão adotada, documentação oficial, changelog, exemplo local e itens depreciados por stack. Aceite: agente confirma API e versão sem busca aleatória e divergência entre template, lockfile e registro falha ou gera alerta de revisão.'
