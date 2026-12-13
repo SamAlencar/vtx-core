@@ -21,9 +21,9 @@ tarefas:
   - id: VTX-255
     titulo: "Alerta de cliente defasado na ressincronização"
     area: "Integração Cursor"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
-    notas: "Implementação em andamento na branch vtx-255-verificacao-lote-clientes: novo modo --verificar-lote lê manifesto local com caminhos relativos ou absolutos, lista arquivos geridos desatualizados e não escreve nos clientes. Testes simulam cliente atualizado, desatualizado, caminho inválido e manifesto vazio."
+    notas: "PR #168 integrado automaticamente; --verificar-lote lista clientes desatualizados sem escrever, aceita manifesto com caminhos relativos/absolutos, ignora duplicatas, valida destinos e retorna 0/1/2. tests/test_sincronizar_regras.py cobre cliente atualizado/desatualizado, ausência de escrita, manifesto vazio e destinos inválidos. CI 49133804466 verde. Dependência VTX-242 concluída no PR #116."
   - id: VTX-278
     titulo: "Roteador de papel por intenção"
     area: "Processo"
