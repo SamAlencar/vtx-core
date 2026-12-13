@@ -15,7 +15,7 @@ import sys
 import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from backlog_lib import CHAVES_APROVACAO, STATUS_VALIDOS, carregar
+from backlog_lib import CHAVES_APROVACAO, STATUS_VALIDOS, carregar, ler_yaml
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RE_ID = re.compile(r"^VTX-\d{3}$")
@@ -127,7 +127,10 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
     erros = []
     mestre_path = os.path.join(dir_backlog, "projeto.yaml")
     with open(mestre_path, encoding="utf-8") as fh:
-        mestre = yaml.safe_load(fh) or {}
+        try:
+            mestre = ler_yaml(fh) or {}
+        except yaml.YAMLError as exc:
+            return [f"projeto.yaml: YAML inválido ou chave duplicada: {exc}"]
     if not mestre.get("projeto"):
         erros.append("projeto.yaml: falta a chave 'projeto'")
     fases = mestre.get("fases") or []
@@ -165,7 +168,11 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
 
     for caminho in sorted(glob.glob(os.path.join(dir_backlog, "[0-9]" * 4 + "-" + "[0-9]" * 2 + "-" + "[0-9]" * 2 + ".yaml"))):
         with open(caminho, encoding="utf-8") as fh:
-            doc = yaml.safe_load(fh) or {}
+            try:
+                doc = ler_yaml(fh) or {}
+            except yaml.YAMLError as exc:
+                erros.append(f"{os.path.basename(caminho)}: YAML inválido ou chave duplicada: {exc}")
+                continue
         if not doc.get("data"):
             erros.append(f"{os.path.basename(caminho)}: falta 'data'")
         for t in doc.get("tarefas") or []:
@@ -180,7 +187,11 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
         for tid in repetidos:
             erros.append(f"{os.path.basename(caminho)}: {tid} repetida no mesmo diário; atualize a entrada existente")
 
-    projeto, _ = carregar(dir_backlog)
+    try:
+        projeto, _ = carregar(dir_backlog)
+    except yaml.YAMLError as exc:
+        erros.append(f"backlog: YAML inválido ou chave duplicada: {exc}")
+        return erros
     for t in projeto.get("tarefas", []):
         if "aprovacao" in t:
             erros += _erros_aprovacao(str(t.get("id")), t.get("status"), t["aprovacao"], raiz)

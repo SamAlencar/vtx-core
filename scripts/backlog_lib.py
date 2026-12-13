@@ -4,6 +4,30 @@ import os
 
 import yaml
 
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader que recusa chaves duplicadas em qualquer mapa YAML."""
+
+    def construct_mapping(self, node, deep=False):
+        self.flatten_mapping(node)
+        mapping = {}
+        for key_node, value_node in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if key in mapping:
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping",
+                    node.start_mark,
+                    f"chave duplicada {key!r}",
+                    key_node.start_mark,
+                )
+            mapping[key] = self.construct_object(value_node, deep=deep)
+        return mapping
+
+
+def ler_yaml(arquivo):
+    """Carrega YAML com validação estrita de chaves duplicadas."""
+    return yaml.load(arquivo, Loader=UniqueKeyLoader)
+
 STATUS_VALIDOS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
 # aguardando: bloqueada por aprovação/dependência externa; cancelado: fora da fila e do progresso.
 PADRAO_DIA = "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].yaml"
@@ -33,7 +57,7 @@ def carregar(dir_backlog):
     dias = []
     for caminho in sorted(glob.glob(os.path.join(dir_backlog, PADRAO_DIA))):
         with open(caminho, encoding="utf-8") as f:
-            doc = yaml.safe_load(f) or {}
+            doc = ler_yaml(f) or {}
         data = str(doc.get("data") or os.path.basename(caminho)[:10])
         dias.append({"data": data, "tarefas": doc.get("tarefas") or []})
     dias.sort(key=lambda d: d["data"])
@@ -42,7 +66,7 @@ def carregar(dir_backlog):
     mestre = os.path.join(dir_backlog, "projeto.yaml")
     if os.path.exists(mestre):
         with open(mestre, encoding="utf-8") as f:
-            projeto = yaml.safe_load(f) or projeto
+            projeto = ler_yaml(f) or projeto
     idx = {t["id"]: t for t in projeto.get("tarefas", [])}
     for dia in dias:  # ordem cronológica: o mais recente prevalece
         for t in dia["tarefas"]:
