@@ -144,12 +144,17 @@ def verificar(base: str = "main", raiz: Path = RAIZ, runner=subprocess.run, loca
         return 0, resumo
 
     verificacoes = resumo["verificacoes"]
-    python_files = [p for p in arquivos if Path(p).suffix in EXT_PYTHON]
+    python_files = [p for p in arquivos if Path(p).suffix in EXT_PYTHON and (raiz / p).is_file()]
     node_files = [
         p for p in arquivos
-        if Path(p).suffix in EXT_NODE or Path(p).name in EXT_NODE_CONFIG
+        if (Path(p).suffix in EXT_NODE or Path(p).name in EXT_NODE_CONFIG)
+        and (raiz / p).is_file()
     ]
-    markdown_files = [p for p in arquivos if Path(p).suffix in EXT_MARKDOWN]
+    markdown_changed = any(Path(p).suffix in EXT_MARKDOWN for p in arquivos)
+    markdown_files = [
+        p for p in arquivos
+        if Path(p).suffix in EXT_MARKDOWN and (raiz / p).is_file()
+    ]
     backlog_changed = any(
         p.startswith("backlog/") or p in {"scripts/backlog_lib.py", "scripts/validar_backlog.py"}
         for p in arquivos
@@ -258,7 +263,7 @@ def verificar(base: str = "main", raiz: Path = RAIZ, runner=subprocess.run, loca
         verificacoes.append(
             _executar("backlog", [sys.executable, "scripts/validar_backlog.py"], raiz, runner, arquivos)
         )
-    if markdown_files or backlog_changed:
+    if markdown_changed or backlog_changed:
         verificacoes.append(
             _executar("links", [sys.executable, "scripts/verificar_links.py"], raiz, runner, arquivos)
         )
