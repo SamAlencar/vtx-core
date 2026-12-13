@@ -156,7 +156,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 ## F12 — Catálogo de ferramentas
 
-34. **VTX-276** (P) Versões e documentação oficial pinadas por stack → `knowledge/ferramentas/versoes-e-fontes.md`
+34. **VTX-276** (P) Versões e documentação oficial pinadas por stack → `knowledge/ferramentas/versoes-pinadas.md`
 
 ## F9 — Integração com Cursor e VS Code e operação
 
