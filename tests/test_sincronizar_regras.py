@@ -6,13 +6,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 RAIZ = Path(__file__).resolve().parents[1]
 SCRIPT = RAIZ / "scripts" / "sincronizar_regras.py"
 BOOTSTRAP = RAIZ / "scripts" / "bootstrap_projeto.sh"
 sys.path.insert(0, str(RAIZ / "scripts"))
 from sincronizar_regras import GERIDOS, main, validar_versao
-from unittest.mock import patch
 
 
 def _rodar(*args: str) -> subprocess.CompletedProcess:
