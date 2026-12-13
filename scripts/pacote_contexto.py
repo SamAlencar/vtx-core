@@ -17,6 +17,7 @@ DOCS_POR_AREA = {
         "knowledge/processos/capacidade-e-escalacao.md",
     ],
     "Automação": [
+        "knowledge/processos/pacote-de-contexto.md",
         "knowledge/INDEX.md",
         "backlog/SCHEMA.md",
     ],
