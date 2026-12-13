@@ -27,6 +27,7 @@ RE_EVIDENCIA_PR = re.compile(r"^#[1-9]\d*$")
 RE_EVIDENCIA_CAMINHO = re.compile(r"^[\w.-]+(/[\w.#-]+)+$")
 EXTENSOES_CAMINHO = {".md", ".mdc", ".py", ".yml", ".yaml", ".sh", ".json", ".html", ".css"}
 
+
 def _caminhos_entregavel(texto: str) -> list[str]:
     if not texto or not str(texto).strip():
         return []
@@ -42,6 +43,7 @@ def _caminhos_entregavel(texto: str) -> list[str]:
             caminhos.append(token)
     return caminhos
 
+
 def _docs_knowledge(raiz: str) -> list[str]:
     base = os.path.join(raiz, "knowledge")
     docs = []
@@ -55,6 +57,7 @@ def _docs_knowledge(raiz: str) -> list[str]:
         docs.append(rel)
     return sorted(docs)
 
+
 def _data(valor) -> datetime.date | None:
     if isinstance(valor, datetime.datetime):
         return valor.date()
@@ -64,6 +67,7 @@ def _data(valor) -> datetime.date | None:
         return datetime.date.fromisoformat(str(valor))
     except ValueError:
         return None
+
 
 def _evidencia_valida(evidencia: str, raiz: str) -> bool:
     """Aceita só link http(s), PR #n (n ≥ 1) ou caminho relativo de arquivo que exista em raiz."""
@@ -78,6 +82,7 @@ def _evidencia_valida(evidencia: str, raiz: str) -> bool:
     if candidato != raiz_abs and not candidato.startswith(raiz_abs + os.sep):
         return False
     return os.path.isfile(candidato)
+
 
 def _erros_aprovacao(tid: str, status: str, bloco, raiz: str) -> list[str]:
     """VTX-174: confere o bloco `aprovacao` consolidado e recusa concluída A2 sem evidência."""
@@ -103,7 +108,9 @@ def _erros_aprovacao(tid: str, status: str, bloco, raiz: str) -> list[str]:
         erros.append(f"{tid}: concluída A2 sem evidência (aprovacao.respondido_em e aprovacao.evidencia)")
     return erros
 
+
 DIARIO_SEM_REPETIDOS_DESDE = "2026-12-12.yaml"
+
 
 def ids_repetidos(tarefas) -> list[str]:
     """Ids que aparecem mais de uma vez na mesma lista (diário ou mestre), na ordem da 1ª repetição."""
@@ -114,6 +121,7 @@ def ids_repetidos(tarefas) -> list[str]:
             repetidos.append(tid)
         vistos.add(tid)
     return repetidos
+
 
 RE_ID_DECISAO_A2 = re.compile(r"^A2-\d{4}-\d{3}$")
 ID_LEGADOS_A2 = {"A2-2026-12-12-segredos"}
@@ -297,6 +305,7 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
             erros.append(f"decisoes.yaml {did}: algum diário deve citar o ID na data da resposta ou depois")
     return erros
 
+
 def validar(raiz: str, dir_backlog: str) -> list[str]:
     erros = []
     mestre_path = os.path.join(dir_backlog, "projeto.yaml")
@@ -393,6 +402,7 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
             erros.append(f"knowledge/{rel} não aparece no INDEX.md")
     return erros
 
+
 def main(argv=None) -> int:
     argv = list(argv or sys.argv[1:])
     dir_backlog = os.path.abspath(argv[0] if argv else os.path.join(RAIZ, "backlog"))
@@ -402,6 +412,7 @@ def main(argv=None) -> int:
         return 1
     print("Backlog e INDEX válidos.")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
