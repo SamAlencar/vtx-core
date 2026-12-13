@@ -731,6 +731,10 @@
     {
       "consulta": "entregar e mesclar validar PR revisão CI porta para produção",
       "esperado": "knowledge/processos/porta-para-producao.md"
+    },
+    {
+      "consulta": "Gitleaks histórico Git segredos credenciais varredura completa",
+      "esperado": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md"
     }
   ],
   "fora_roteamento": [
