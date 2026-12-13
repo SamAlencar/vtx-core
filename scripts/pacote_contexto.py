@@ -29,7 +29,7 @@ PERFIL_POR_TAREFA = {
     "VTX-264": ("pequeno", "até ~32 mil tokens", "pacote fechado e verificação automática"),
     "VTX-266": ("médio", "~64 a 128 mil tokens", "avalia licença, manutenção, segurança e compatibilidade"),
     "VTX-267": ("médio", "~64 a 128 mil tokens", "exige julgamento comparativo de licença e segurança"),
-    "VTX-272": ("médio", "~64 a 128 mil tokens", "altera formato operacional, frescor e retomada da memória"),
+    "VTX-252": ("médio", "~64 a 128 mil tokens", "segurança do histórico Git; exige revisão independente"),\n    "VTX-272": ("médio", "~64 a 128 mil tokens", "altera formato operacional, frescor e retomada da memória"),
     "VTX-273": ("médio", "~64 a 128 mil tokens", "supply chain sensível; revisão independente obrigatória"),
 }
 
