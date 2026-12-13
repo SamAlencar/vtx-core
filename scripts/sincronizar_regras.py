@@ -2,6 +2,7 @@
 """Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061, VTX-236, VTX-242).
 
 Uso: python scripts/sincronizar_regras.py [--verificar] <repo_do_cliente>
+     python scripts/sincronizar_regras.py --verificar-lote <manifesto>
 
 Fonte única: a lista GERIDOS abaixo, usada também pelo bootstrap_projeto.sh.
 Sem --verificar, copia o que estiver diferente e lista o que mudou.
@@ -223,30 +224,88 @@ def diferentes(destino: Path) -> list[tuple[str, str]]:
     ]
 
 
-def main(args: list[str]) -> int:
-    verificar = "--verificar" in args
-    resto = [a for a in args if a != "--verificar"]
-    if len(resto) != 1 or resto[0].startswith("-"):
-        print(__doc__.strip().splitlines()[2], file=sys.stderr)
-        return 2
-    destino = Path(resto[0]).resolve()
+def validar_destino(destino: Path) -> str | None:
+    """Valida o diretório sem permitir escrita fora do repositório do cliente."""
     if not destino.is_dir():
-        print(f"Destino não é diretório: {destino}", file=sys.stderr)
-        return 2
+        return "destino não é diretório"
     if destino == RAIZ or RAIZ in destino.parents:
-        print("O destino está dentro do vtx-core; nada a sincronizar.", file=sys.stderr)
-        return 2
-    # Link simbólico no cliente não pode levar a escrita para fora do repositório.
+        return "destino está dentro do vtx-core"
     fora = [
         rel
         for _, rel in GERIDOS
         if not (destino / rel).resolve().is_relative_to(destino)
     ]
     if fora:
-        print(
-            f"Recusado: caminho fora do destino por link simbólico: {', '.join(fora)}",
-            file=sys.stderr,
-        )
+        return f"caminho fora do destino por link simbólico: {', '.join(fora)}"
+    return None
+
+
+def verificar_lote(manifesto: Path) -> int:
+    """Verifica vários repositórios sem escrever em nenhum deles."""
+    manifesto = manifesto.expanduser().resolve()
+    if not manifesto.is_file():
+        print(f"manifesto não encontrado: {manifesto}", file=sys.stderr)
+        return 2
+    entradas = [
+        linha.strip()
+        for linha in manifesto.read_text(encoding="utf-8").splitlines()
+        if linha.strip() and not linha.lstrip().startswith("#")
+    ]
+    if not entradas:
+        print("manifesto vazio: informe um diretório por linha", file=sys.stderr)
+        return 2
+
+    vistos: set[Path] = set()
+    verificados = 0
+    desatualizados = 0
+    invalidos = 0
+    for entrada in entradas:
+        caminho = Path(entrada).expanduser()
+        if not caminho.is_absolute():
+            caminho = manifesto.parent / caminho
+        destino = caminho.resolve()
+        if destino in vistos:
+            continue
+        vistos.add(destino)
+
+        erro = validar_destino(destino)
+        if erro:
+            print(f"inválido: {entrada}: {erro}", file=sys.stderr)
+            invalidos += 1
+            continue
+
+        verificados += 1
+        faltam = diferentes(destino)
+        if faltam:
+            desatualizados += 1
+            for _, rel in faltam:
+                print(f"desatualizado: {entrada}: {rel}")
+
+    print(
+        f"verificados: {verificados}; desatualizados: {desatualizados}; "
+        f"inválidos: {invalidos}"
+    )
+    if invalidos:
+        return 2
+    return 1 if desatualizados else 0
+
+
+def main(args: list[str]) -> int:
+    if args and args[0] == "--verificar-lote":
+        if len(args) != 2:
+            print(__doc__.strip(), file=sys.stderr)
+            return 2
+        return verificar_lote(Path(args[1]))
+
+    verificar = "--verificar" in args
+    resto = [a for a in args if a != "--verificar"]
+    if len(resto) != 1 or resto[0].startswith("-"):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    destino = Path(resto[0]).resolve()
+    erro = validar_destino(destino)
+    if erro:
+        print(f"Recusado: {erro}: {destino}", file=sys.stderr)
         return 2
     faltam = diferentes(destino)
     if verificar:
