@@ -187,7 +187,11 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
         for tid in repetidos:
             erros.append(f"{os.path.basename(caminho)}: {tid} repetida no mesmo diário; atualize a entrada existente")
 
-    projeto, _ = carregar(dir_backlog)
+    try:
+        projeto, _ = carregar(dir_backlog)
+    except yaml.YAMLError as exc:
+        erros.append(f"backlog: YAML inválido ou chave duplicada: {exc}")
+        return erros
     for t in projeto.get("tarefas", []):
         if "aprovacao" in t:
             erros += _erros_aprovacao(str(t.get("id")), t.get("status"), t["aprovacao"], raiz)
