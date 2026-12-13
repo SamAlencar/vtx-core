@@ -165,6 +165,8 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
     if vigente is None:
         erros.append("decisoes.yaml: vigente_desde precisa estar no formato AAAA-MM-DD")
         vigente = vigente_padrao
+    elif vigente != vigente_padrao:
+        erros.append("decisoes.yaml: vigente_desde é fixo em 2026-12-14; não retroceda nem adie a regra")
     decisoes = registro.get("decisoes")
     if not isinstance(decisoes, list):
         erros.append("decisoes.yaml: decisoes precisa ser uma lista")
