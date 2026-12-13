@@ -17,7 +17,7 @@ tarefas:
     area: "Processo"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Validador lê blocos O-NNN, trata data inválida e está citado no processo de memória."
+    notas: "Validador de memória no formato O-NNN, com datas ausentes, inválidas e vencidas cobertas por testes; uso manual documentado. A matriz de capacidade passa a classificar VTX-272 como perfil médio. Modelos completos, geração no projeto e checkpoint operacional continuam pendentes; tarefa permanece em andamento."
   - id: VTX-249
     titulo: "Painel monitorado"
     area: "Plataforma interna"
