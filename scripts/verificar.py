@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Executa verificações rápidas proporcionais aos arquivos alterados.
 
 Uso: python scripts/verificar.py [--base main]
