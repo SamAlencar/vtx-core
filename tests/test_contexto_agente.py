@@ -10,10 +10,45 @@ from pacote_contexto import pacote
 class TestContextoAgente(unittest.TestCase):
     def test_cartao_curto_e_completo(self):
         texto = (RAIZ / "knowledge/processos/cartao-de-partida.md").read_text()
-        # 6000 caracteres aproximam o orçamento de 2 mil tokens do aceite
-        self.assertLess(len(texto), 6000)
+        # Em tokenizadores byte-level, a quantidade de tokens nunca excede
+        # a quantidade de bytes UTF-8. O limite de bytes é um teto conservador.
+        self.assertLessEqual(len(texto.encode("utf-8")), 2000)
         for termo in ["A2", "A3", "pacote_contexto", "veredito"]:
             self.assertIn(termo, texto)
+
+
+    def test_partida_sem_historico_orienta_proximo_passo_e_verificacao(self):
+        import contextlib
+        import io
+
+        from pacote_contexto import main
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            main(["pacote_contexto.py", "VTX-263"])
+        pacote_real = buf.getvalue()
+        for termo in (
+            "VTX-263",
+            "Papel:",
+            "Entregável:",
+            "Aceite:",
+            "Dependências:",
+            "Verificação:",
+            "Riscos A2:",
+            "cartao-de-partida",
+            "capacidade-e-escalacao",
+        ):
+            self.assertIn(termo, pacote_real)
+
+        cartao = (RAIZ / "knowledge/processos/cartao-de-partida.md").read_text()
+        for instrucao in (
+            "python scripts/proxima_tarefa.py",
+            "python scripts/pacote_contexto.py",
+            "A2 pare e peça ao Samuel",
+            "A3 nunca faça",
+            "CI verde e veredito",
+        ):
+            self.assertIn(instrucao, cartao)
 
     def test_pacote_monta_tarefa_e_dependencias(self):
         tarefas = [
