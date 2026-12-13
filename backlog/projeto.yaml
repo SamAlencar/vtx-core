@@ -2719,7 +2719,7 @@ tarefas:
   status: em andamento
   tamanho: P
   entregavel: knowledge/processos/capacidade-e-escalacao.md
-  notas: 'Matriz ampliada para 13 tarefas com perfil explícito no pacote e tabela operacional de contexto mínimo, ferramentas/evidências, limite inicial de lote e gatilhos de decomposição/escalação. VTX-255/260/269/271/276/300 agora têm classificação e justificativa alinhadas entre código, documento e testes. Limites de lote são guardrails iniciais, não capacidade medida. Permanecem pendentes validação em tarefas reais adicionais e revisão independente; VTX-271 segue em andamento.'
+  notas: 'Matriz ampliada para 13 tarefas com perfil explícito no pacote e tabela operacional de contexto mínimo, ferramentas/evidências, limite inicial de lote e gatilhos de decomposição/escalação. VTX-255/260/269/271/276/300 agora têm classificação e justificativa alinhadas entre código, documento e testes. Limites de lote são guardrails iniciais, não capacidade medida. Aceite: três tarefas reais classificadas sem ambiguidade e pacote de contexto com perfil explícito coerente; testes verificam alinhamento entre documento e código. Permanecem pendentes validação em tarefas reais adicionais e revisão independente; VTX-271 segue em andamento.'
 - id: VTX-272
   titulo: 'Memória de projeto com frescor, compactação e checkpoint'
   fase: F1
