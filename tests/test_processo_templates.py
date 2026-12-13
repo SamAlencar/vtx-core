@@ -33,7 +33,7 @@ class TestProcessoTemplates(unittest.TestCase):
 class TestValidarDecisoesReal(unittest.TestCase):
     def test_decisoes_atuais_passam(self):
         import subprocess
-        raiz = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        raiz = Path(__file__).resolve().parent.parent
         r = subprocess.run([sys.executable, "scripts/validar_decisoes.py"], cwd=raiz,
                            capture_output=True, text=True, check=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

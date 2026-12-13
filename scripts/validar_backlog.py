@@ -109,6 +109,9 @@ def _erros_aprovacao(tid: str, status: str, bloco, raiz: str) -> list[str]:
     return erros
 
 
+DIARIO_SEM_REPETIDOS_DESDE = "2026-12-12.yaml"
+
+
 def ids_repetidos(tarefas) -> list[str]:
     """Ids que aparecem mais de uma vez na mesma lista (diário ou mestre), na ordem da 1ª repetição."""
     vistos, repetidos = set(), []
@@ -160,7 +163,7 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
     for tid in ids_repetidos(tarefas):
         erros.append(f"projeto.yaml: {tid} repetida no mestre")
 
-    for caminho in sorted(glob.glob(os.path.join(dir_backlog, "[0-9]" * 4 + "-[0-9]" * 2 + "-[0-9]" * 2 + ".yaml"))):
+    for caminho in sorted(glob.glob(os.path.join(dir_backlog, "[0-9]" * 4 + "-" + "[0-9]" * 2 + "-" + "[0-9]" * 2 + ".yaml"))):
         with open(caminho, encoding="utf-8") as fh:
             doc = yaml.safe_load(fh) or {}
         if not doc.get("data"):
@@ -172,7 +175,9 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
                 erros.append(f"{os.path.basename(caminho)} {tid}: faltam campos públicos {sorted(falta)}")
             if t.get("status") not in STATUS_VALIDOS:
                 erros.append(f"{os.path.basename(caminho)} {tid}: status {t.get('status')!r} inválido")
-        for tid in ids_repetidos(doc.get("tarefas")):
+        # Regra vale a partir de 12/12/2026; diários anteriores registravam mudança de status como entrada nova.
+        repetidos = ids_repetidos(doc.get("tarefas")) if os.path.basename(caminho) >= DIARIO_SEM_REPETIDOS_DESDE else []
+        for tid in repetidos:
             erros.append(f"{os.path.basename(caminho)}: {tid} repetida no mesmo diário; atualize a entrada existente")
 
     projeto, _ = carregar(dir_backlog)

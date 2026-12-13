@@ -58,4 +58,4 @@ tarefas:
 2. Executar a tarefa (um documento por sessão) e atualizar `knowledge/INDEX.md`.
 3. Criar/atualizar `backlog/AAAA-MM-DD.yaml` citando o id com o novo status e fazer push. O [painel público](https://samalencar.github.io/painel-central/) reflete a mudança na próxima atualização dele (cerca de 30 min), não por um workflow deste repositório.
 
-Cada id aparece no máximo uma vez por diário: mudança de status no mesmo dia atualiza a entrada existente (status e notas), sem acrescentar outra. O `scripts/validar_backlog.py` recusa id repetido no mesmo diário.
+Cada id aparece no máximo uma vez por diário: mudança de status no mesmo dia atualiza a entrada existente (status e notas), sem acrescentar outra. O `scripts/validar_backlog.py` recusa id repetido no mesmo diário a partir do diário de 2026-12-12 (antes disso a mudança de status entrava como entrada nova; esses diários ficam como estão). O mesmo validador recusa id repetido no mestre. Até este ajuste, o padrão de nome dos diários no validador estava errado e nenhum diário era conferido; agora todos são.

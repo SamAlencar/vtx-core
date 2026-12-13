@@ -1,8 +1,8 @@
 """Id repetido no mesmo diário é recusado pelo validar_backlog (correções pós-lote paralelo)."""
 import os
 import shutil
-import tempfile
 import sys
+import tempfile
 import unittest
 
 import yaml
