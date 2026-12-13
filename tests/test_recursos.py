@@ -16,7 +16,8 @@ CAMPOS_ADOTADO = {
 }
 STATUS = {"em avaliação", "adotado", "adotado com restrições", "descartado", "depreciado"}
 TIPOS = {"skill", "regras", "mcp", "componentes", "referência", "lista"}
-SPDX = re.compile(r"^(?:[A-Za-z0-9.+-]+|LicenseRef-[A-Za-z0-9.-]+)$")
+SPDX_IDS = {"MIT", "Apache-2.0", "CC-BY-SA-4.0", "CC-BY-4.0", "MPL-2.0", "LGPL-2.1-only"}
+LICENSE_REF = re.compile(r"^LicenseRef-[A-Za-z0-9.-]+$")
 PLACEHOLDERS = {"", "todo", "tbd", "pendente", "não informado", "nao informado"}
 
 
@@ -55,7 +56,9 @@ def validar_recurso(recurso):
             valor = recurso.get(campo)
             if not isinstance(valor, str) or valor.strip().lower() in PLACEHOLDERS:
                 erros.append(f"{rid}: {campo} ausente ou placeholder")
-        if not isinstance(recurso["licenca_spdx"], str) or not SPDX.fullmatch(recurso["licenca_spdx"]):
+        if not isinstance(recurso["licenca_spdx"], str) or not (
+            recurso["licenca_spdx"] in SPDX_IDS or LICENSE_REF.fullmatch(recurso["licenca_spdx"])
+        ):
             erros.append(f"{rid}: licenca_spdx inválida")
         auditoria = recurso["auditoria"]
         if not isinstance(auditoria, dict) or not {"data", "evidencia", "resultado"} <= set(auditoria):
