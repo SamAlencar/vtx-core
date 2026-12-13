@@ -45,7 +45,6 @@ O destino deve ser montado em volume independente; uma pasta no mesmo disco da
 máquina de trabalho não satisfaz, por si só, o requisito de cópia externa
 resiliente.
 
-
 ## Classes de ativos e política operacional proposta
 
 A política abaixo separa o que o backup Git já cobre do que exige outro mecanismo.
