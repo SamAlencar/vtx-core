@@ -16,7 +16,8 @@ Os recursos de bibliotecas, skills e MCPs por papel estão no final de cada arqu
 | Arquiteto | [arquiteto.md](arquiteto.md) | Arquitetura, ADRs, APIs |
 | Dev Backend | [dev-backend.md](dev-backend.md) | APIs, regras de negócio, dados |
 | Dev Frontend/Mobile | [dev-frontend-mobile.md](dev-frontend-mobile.md) | Interfaces web e mobile |
-| QA | [qa.md](qa.md) | Testes, revisão, aprovação |
+| QA | [qa.md](qa.md) | Testes e qualidade de produto |
+| Revisor | [revisor.md](revisor.md) | Revisão independente e veredito de PR |
 | DevOps/SRE | [devops-sre.md](devops-sre.md) | CI/CD, deploy, operação |
 | Especialistas | [especialistas.md](especialistas.md) | AppSec, UX/UI, Dados/IA, Docs, Pesquisa |
 
