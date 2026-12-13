@@ -149,7 +149,7 @@ def pacote(tarefa_id, tarefas, responsavel=None):
         f"Entregável: {entregavel}",
         f"Aceite: {aceite}",
         f"Dependências: {deps}",
-        "Regras: AGENTS.md; cartão de partida; governança A0–A3; SOP entre agentes.",
+        "Regras: AGENTS.md; cartão de partida; governança A0-A3; SOP entre agentes.",
         f"Exemplo parecido: {exemplo}",
         "Recursos adotados: " + ", ".join(recursos),
         f"Verificação: {verificacao}",
