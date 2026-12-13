@@ -37,7 +37,7 @@ instala recursos ou executa ações externas.
 | desenho técnico, stack, integração | arquiteto | executar-tarefa |
 | API, banco, regra de negócio | dev-backend | executar-tarefa |
 | tela, app, experiência | dev-frontend-mobile | executar-tarefa |
-| revisar PR, aprovar, bloquear | qa | revisar-pr |
+| revisar PR, aprovar, bloquear | revisor | revisar-pr |
 | testar, reproduzir defeito | qa | executar-tarefa |
 | CI, deploy, incidente | devops-sre | executar-tarefa |
 | biblioteca ou repositório externo | arquiteto | buscar-repositorio |
