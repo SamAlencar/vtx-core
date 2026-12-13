@@ -26,6 +26,8 @@ A cadência pode ser revista depois de três ciclos, com evidência de duração
 5. **Segurança e operação:** permissões mínimas, segredos, dependências, workflows, backup/restauração, incidentes, acessos e dados pessoais.
 6. **Templates e projetos gerados:** arquivos geridos, documentação de cliente, exemplos, configuração de CI e divergências entre fonte e template.
 7. **Integrações externas:** existência e estado observável das integrações; nunca presumir funcionamento com base apenas na configuração.
+8. **Catálogo e frescor documental:** `knowledge/INDEX.md`, catálogo e metadados de revisão; identificar documentos vencidos ou sem revisão registrada e encaminhar divergências à VTX-300, sem duplicar seu validador.
+9. **Desempenho do CI:** duração por workflow/job, tendência de lentidão, falhas intermitentes, cancelamentos e instabilidade. Distinguir regressão medida de percepção; registrar janela, runs comparados e limites da evidência.
 
 ## Método e amostragem
 
@@ -106,7 +108,8 @@ Cada achado deve conter:
 - [ ] Responsável e critério de aceite registrados.
 - [ ] Revisão independente concluída.
 - [ ] PR/commit e referência de fechamento registrados para achados resolvidos.
-- [ ] Diário atualizado com resumo, resultado e próximo passo.
+- [ ] Relatório de auditoria redigido e revisão independente registrada.
+- [ ] Após a auditoria somente-leitura e a revisão independente, o orquestrador (em tarefa/PR separado) atualiza o diário e o backlog com resumo, resultado, IDs de achados e próximos passos. O auditor não edita esses arquivos nem abre PR.
 
 ## Modelo do relatório
 
