@@ -1181,7 +1181,7 @@ recursos:
     riscos: "Plano Starter tem cota mensal baixa de ferramentas de leitura; estouro ou Professional é A2. Escrita no canvas (remota) é beta e deve virar recurso pago — não usar. Desktop MCP exige plano pago e app; fora. Não explorar o arquivo com dezenas de chamadas."
     responsavel: dev-frontend-mobile
     revisado_em: 2026-11-24
-    pin: "5e47908"
+    pin: "endpoint oficial https://mcp.figma.com/mcp; guia do servidor pin 5e47908; versão do serviço remoto não é controlável pelo cliente"
     manutencao: "monitorar documentação e endpoint oficial; versão remota não é controlável pelo cliente; revisar antes de cada uso sensível"
     auditoria:
       data: "2026-11-24"
