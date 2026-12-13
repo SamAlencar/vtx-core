@@ -282,3 +282,9 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "Job qualidade executa pre-commit validate-config e pre-commit run gitleaks --files .pre-commit-config.yaml; teste test_ci_valida_o_hook_pre_commit cobre a presença e a ordem dos comandos. Entregável: .github/workflows/testes.yml."
+  - id: VTX-190
+    titulo: "Levar o pre-commit com gitleaks ao template de projeto"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "O bootstrap chama scripts/sincronizar_regras.py; a lista GERIDOS copia o .pre-commit-config.yaml da fonte única do núcleo para todos os tipos. tests/test_bootstrap_projeto.py::test_pre_commit_gitleaks_em_todos_os_tipos confere a versão 8.30.1 em Python/Web/Site/API e o README gerado documenta pre-commit install. Dependência VTX-173 concluída."
