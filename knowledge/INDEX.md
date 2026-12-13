@@ -13,6 +13,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 
 | Quero... | Documento inicial |
 |---|---|
+| verificar alterações por área e rodar checks rápidos | [Verificador rápido](../scripts/verificar.py), [capacidade e escalação](processos/capacidade-e-escalacao.md) |
 | começar uma tarefa e carregar contexto | [Cartão de partida](processos/cartao-de-partida.md) |
 | montar pacote de contexto e reduzir tokens | [Pacote de contexto](processos/pacote-de-contexto.md) |
 | escolher papel/agente | [Roteador de papel](processos/roteador-de-papel.md) e `scripts/roteador_papel.py` |
