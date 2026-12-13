@@ -24,6 +24,12 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
 | fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
 | versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
+| saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
+| passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
+| saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
+| retomar tarefa pausada | [Memória de projeto](processos/memoria-de-projeto.md) |
+| usar biblioteca ou repositório externo | [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
+| entregar e mesclar | [Porta para produção](processos/porta-para-producao.md) |
 
 **Contrato para novos documentos roteáveis:** incluir entrada em roteamento.json com todos os metadados obrigatórios e uma intenção simulada que encontre o documento no top 3. Validar com `python scripts/validar_index.py` e `python -m unittest tests.test_validar_index`. Documentos fora da descoberta por intenção permanecem no catálogo geral, sem serem anunciados como roteáveis.
 
