@@ -27,7 +27,9 @@ class TestIndexRoteavel(unittest.TestCase):
             shutil.copytree(ROOT / "knowledge", root / "knowledge")
             (root / "knowledge/documento-novo.md").write_text("# Novo\n")
             errors = validar(self.data, root=root)
-            self.assertTrue(any("documento novo sem metadados" in error for error in errors))
+            self.assertTrue(
+                any("documento novo sem metadados" in error for error in errors)
+            )
 
     def test_exclusao_sem_justificativa_e_recusada(self):
         data = json.loads(json.dumps(self.data))
@@ -51,24 +53,33 @@ class TestIndexRoteavel(unittest.TestCase):
         data = json.loads(json.dumps(self.data))
         del data["documentos"][0]["caminho"]
         errors = validar(data)
-        self.assertTrue(any("caminho deve ser texto não vazio" in error for error in errors))
+        self.assertTrue(
+            any("caminho deve ser texto não vazio" in error for error in errors)
+        )
 
     def test_caminho_vazio_e_recusado(self):
         data = json.loads(json.dumps(self.data))
         data["documentos"][0]["caminho"] = ""
-        self.assertTrue(any("caminho deve ser texto não vazio" in error for error in validar(data)))
+        errors = validar(data)
+        self.assertTrue(
+            any("caminho deve ser texto não vazio" in error for error in errors)
+        )
 
     def test_lista_com_item_vazio_e_recusada(self):
         data = json.loads(json.dumps(self.data))
         data["documentos"][0]["gatilhos"] = ["   "]
         errors = validar(data)
-        self.assertTrue(any("gatilhos deve conter apenas textos não vazios" in error for error in errors))
+        self.assertTrue(
+            any("gatilhos deve conter apenas textos não vazios" in error for error in errors)
+        )
 
     def test_lista_com_tipo_invalido_e_recusada(self):
         data = json.loads(json.dumps(self.data))
         data["documentos"][0]["palavras_chave"] = "contexto"
         errors = validar(data)
-        self.assertTrue(any("palavras_chave deve ser lista não vazia" in error for error in errors))
+        self.assertTrue(
+            any("palavras_chave deve ser lista não vazia" in error for error in errors)
+        )
 
     def test_caminho_fora_do_repositorio_e_recusado(self):
         data = json.loads(json.dumps(self.data))
