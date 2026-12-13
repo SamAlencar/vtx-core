@@ -1,0 +1,43 @@
+# Catálogo documental: somente metadados com evidência explícita.
+# Ausência de registro é reportada pelo validador; não inferir proprietário,
+# maturidade ou data de revisão a partir do nome da pasta ou do Git.
+documentos:
+  - caminho: knowledge/processos/auditoria-periodica.md
+    tipo: processo
+    maturidade: validado
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-13"
+    revisar_em_dias: 90
+    evidencia: "VTX-260; procedimento aprovado e baseline em docs/auditorias."
+    referencias:
+      - knowledge/INDEX.md
+      - docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md
+  - caminho: knowledge/processos/roteador-de-papel.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-13"
+    revisar_em_dias: 30
+    evidencia: "VTX-278; implementação automatizada, piloto real ainda pendente na VTX-279."
+    referencias:
+      - knowledge/roteamento.json
+      - scripts/roteador_papel.py
+  - caminho: knowledge/processos/busca-de-repositorios.md
+    tipo: processo
+    maturidade: validado
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-12"
+    revisar_em_dias: 90
+    evidencia: "VTX-267; protocolo search-first aprovado e teste de consistência existente."
+    referencias:
+      - .github/prompts/buscar-repositorio.prompt.md
+      - knowledge/ferramentas/versoes-pinadas.md
+  - caminho: knowledge/processos/capacidade-e-escalacao.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-12"
+    revisar_em_dias: 30
+    evidencia: "VTX-271; matriz inicial de capacidade e escalação em uso piloto."
+    referencias:
+      - backlog/projeto.yaml
