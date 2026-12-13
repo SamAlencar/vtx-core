@@ -192,6 +192,10 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
                 erros.append(f"{rotulo}: registro legado precisa ter pedido e resposta anteriores à vigência")
             if not str(decisao.get("decisao") or "").strip():
                 erros.append(f"{rotulo}: decisão legada sem resumo")
+            for chave in ("evidencia", "decisao"):
+                valor = str(decisao.get(chave) or "").strip()
+                if any(padrao.search(valor) for padrao in PADROES_SENSIVEIS_DECISAO):
+                    erros.append(f"{rotulo}: {chave} contém padrão de dado sensível")
             continue
         if "pedido_em" in decisao or "decisao" in decisao:
             erros.append(f"{rotulo}: formato legado não permitido para decisões novas")
