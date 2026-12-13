@@ -6,12 +6,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 RAIZ = Path(__file__).resolve().parents[1]
 SCRIPT = RAIZ / "scripts" / "sincronizar_regras.py"
 BOOTSTRAP = RAIZ / "scripts" / "bootstrap_projeto.sh"
 sys.path.insert(0, str(RAIZ / "scripts"))
-from sincronizar_regras import GERIDOS
+from sincronizar_regras import GERIDOS, main, validar_versao
 
 
 def _rodar(*args: str) -> subprocess.CompletedProcess:
@@ -24,6 +25,19 @@ def _rodar(*args: str) -> subprocess.CompletedProcess:
 
 
 class TestSincronizarRegras(unittest.TestCase):
+    def test_formato_semver_e_rejeicao_antes_de_escrever(self):
+        self.assertEqual(validar_versao("1.2.3"), "1.2.3")
+        for versao in ("", "v1.2.3", "01.2.3", "1.2", "1.2.3-beta"):
+            with self.subTest(versao=versao), self.assertRaises(ValueError):
+                validar_versao(versao)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp)
+            (destino / "README.md").write_text("cliente\n", encoding="utf-8")
+            with patch("sincronizar_regras.versao_templates", side_effect=ValueError("inválida")):
+                self.assertEqual(main([tmp]), 2)
+            self.assertEqual(list(destino.iterdir()), [destino / "README.md"])
+
     def test_aplica_verifica_e_nao_toca_o_resto(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp)
@@ -37,14 +51,19 @@ class TestSincronizarRegras(unittest.TestCase):
                 )
                 self.assertIn(f"atualizado: {rel}", r.stdout)
             self.assertEqual(_rodar("--verificar", tmp).returncode, 0)
-            self.assertEqual(_rodar(tmp).stdout, "")
+            sem_alteracoes = _rodar(tmp)
+            self.assertEqual(sem_alteracoes.returncode, 0)
+            self.assertIn("versão aplicada: 1.0.0", sem_alteracoes.stdout)
+            self.assertEqual((dest / ".vtx" / "template-version").read_text(encoding="utf-8").strip(), "1.0.0")
             alvo = dest / GERIDOS[0][1]
             alvo.write_text("editado no cliente\n", encoding="utf-8")
             r = _rodar("--verificar", tmp)
             self.assertEqual(r.returncode, 1)
             self.assertEqual(r.stdout.strip(), f"desatualizado: {GERIDOS[0][1]}")
             self.assertEqual(alvo.read_text(encoding="utf-8"), "editado no cliente\n")
-            self.assertEqual(_rodar(tmp).stdout.strip(), f"atualizado: {GERIDOS[0][1]}")
+            atualizado = _rodar(tmp)
+            self.assertIn(f"atualizado: {GERIDOS[0][1]}", atualizado.stdout)
+            self.assertIn("versão aplicada: 1.0.0", atualizado.stdout)
             self.assertEqual(
                 (dest / "README.md").read_text(encoding="utf-8"), "cliente\n"
             )
@@ -115,6 +134,7 @@ class TestSincronizarRegras(unittest.TestCase):
             r = _rodar("--verificar-lote", str(manifesto))
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("verificados: 1; desatualizados: 0; inválidos: 0", r.stdout)
+            self.assertIn("versão esperada: 1.0.0", r.stdout)
 
     def test_verificar_lote_rejeita_manifesto_e_destinos_invalidos(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -140,6 +160,7 @@ class TestSincronizarRegras(unittest.TestCase):
 
     def test_assuntos_e_stacks_entram_na_lista(self):
         destinos = {rel for _, rel in GERIDOS}
+        self.assertIn(".vtx/template-version", destinos)
         for rel in (
             ".cursor/rules/assuntos/testes-api.mdc",
             ".cursor/rules/assuntos/frontend-seguranca.mdc",

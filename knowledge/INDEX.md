@@ -116,6 +116,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 97 | [Auditoria de maturidade do VTX-core](../docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md) | Processos | v1 | 2026-12-13 |
 | 98 | [Atualização de dependências com Dependabot](processos/atualizacao-dependencias.md) | Processos | v1 | 2026-12-13 |
 | 99 | [Pacote de contexto por tarefa](processos/pacote-de-contexto.md) | Processos | v1 | 2026-12-13 |
+| 100 | [Versionamento dos templates](processos/versionamento-templates.md) | Processos | v1 | 2026-12-13 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.
