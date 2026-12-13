@@ -2716,7 +2716,7 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 33
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/processos/capacidade-e-escalacao.md
   notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Por tipo e risco de tarefa: contexto mínimo, ferramentas, tamanho máximo de lote, necessidade de exemplo, capacidade mínima recomendada, sinais de decomposição e gatilhos de escalação. Aceite: três tarefas reais classificadas sem ambiguidade e o pacote de contexto da VTX-264 usa a matriz. Não depende da orquestração ampla VTX-063: a matriz é insumo independente para dimensionar tarefas.'
