@@ -720,12 +720,12 @@ tarefas:
   fase: F10
   area: Automação
   prioridade: 125
-  status: a fazer
+  status: aguardando
   tamanho: M
   entregavel: scripts/arsenal/prontidao_deploy.py
   depende_de:
   - VTX-076
-  notas: 'Checar testes, build, variáveis de ambiente, migrações, observabilidade e rollback antes do deploy; não executa deploy.'
+  notas: 'Aguardando a liberação comercial da frente F10 (gatilho: 3 clientes pagantes), conforme decisão registrada na auditoria de backlog de 24/11/2026. Após liberação, depende do inventário VTX-076; checa testes, build, variáveis de ambiente, migrações, observabilidade e rollback, sem executar deploy.'
 - id: VTX-081
   titulo: 'Skills: receitas curtas que usam o arsenal de scripts'
   fase: F10
@@ -755,10 +755,10 @@ tarefas:
   fase: F10
   area: Papéis
   prioridade: 128
-  status: a fazer
+  status: aguardando
   tamanho: P
   entregavel: knowledge/papeis/administrativos/
-  notas: 'Só executar quando a VTX estiver perto de atender o primeiro cliente; até lá, pular. Adaptar os papéis genéricos do tek-team. Assinaturas, atos jurídicos, pagamentos e obrigações fiscais ficam sempre com o Samuel.'
+  notas: 'Aguardando gatilho comercial: iniciar somente quando a VTX estiver próxima de atender o primeiro cliente. Não é trabalho executável antes disso. Adaptar os papéis genéricos do tek-team; assinaturas, atos jurídicos, pagamentos e obrigações fiscais permanecem sob responsabilidade do Samuel.'
 - id: VTX-098
   titulo: 'Base do catálogo de ferramentas (estrutura, modelo, critérios, matriz)'
   fase: F12
@@ -2487,7 +2487,7 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 6
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: scripts/verificar_painel.py + workflow agendado no painel-central
   notas: 'Origem: análise de lacunas para o vtx-core ser totalmente funcional, aprovada pelo Samuel em 12/12/2026. Confirmar execução pós-privatização do vtx-core (token PAINEL_LEITURA_TOKEN inclui o repositório), alertar quando o commit de dados passar do limite de horas sem refletir mudança do backlog e testar que nenhum campo privado vaza para os JSON públicos. Aceite: alerta dispara em simulação de parada e silencia com painel atualizado.'
@@ -2496,7 +2496,7 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 12
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/processos/pontos-de-aprovacao.md
   depende_de:
@@ -2507,7 +2507,7 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 13
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: knowledge/operacao/backup-e-restauracao.md + script de espelho + registro de ensaio
   notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-05. Cópia dos repositórios fora do GitHub e restauração ensaiada em repositório descartável, sem acesso ao GitHub original. Ampliar o escopo para classificar ativos, definir frequência e retenção por classe, registrar integridade e medir RPO/RTO observados; metas desejadas devem ser aprovadas por classe, não presumidas. Destino de backup com custo é A2. Aceite: restauração completa documentada, com data, ativo, integridade, tempo medido, desvios e evidência sanitizada.'
@@ -2517,7 +2517,7 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 14
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: relatório de varredura + rotação do que aparecer
   notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. O gitleaks do CI cobre só o diff; varrer o histórico inteiro do vtx-core e dos repositórios de cliente. Achado com segredo real pede rotação A2 e registro sem expor valor. Aceite: histórico varrido, achados tratados ou descartados com motivo.'
@@ -2690,7 +2690,7 @@ tarefas:
   entregavel: knowledge/exemplos/
   depende_de:
   - VTX-183
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Exemplos executáveis e anotados: endpoint autorizado, RLS usuário A x B, formulário acessível, webhook idempotente, migração e rollback, job com retry e validação IFC; cada um com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões. Aceite: exemplos rodam no CI ou têm teste de contrato e agente com pouco contexto adapta um deles sem ler a base inteira.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Decompor antes de iniciar em entregas independentes por padrão: (1) endpoint autorizado e RLS; (2) formulário acessível; (3) webhook idempotente e job com retry; (4) migração e rollback; (5) validação IFC. Cada exemplo deve conter entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões. Não executar como lote único. Aceite: exemplos rodam no CI ou têm teste de contrato e agente com pouco contexto adapta um deles sem ler a base inteira.'
 - id: VTX-269
   titulo: 'Verificação rápida por área com resumo estruturado'
   fase: F10
@@ -2710,7 +2710,7 @@ tarefas:
   entregavel: scripts/doctor.py
   depende_de:
   - VTX-062
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Verificar versões de Python, Node, gerenciadores, Git, ferramentas de lint e teste, hooks e variáveis obrigatórias sem imprimir segredo. Aceite: ambiente correto passa, versão errada ou ferramenta ausente falha com instrução de correção e nenhum segredo aparece na saída.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Verificar versões de Python, Node, gerenciadores, Git, ferramentas de lint e teste, hooks e variáveis obrigatórias sem imprimir segredo. Escopo do núcleo do Doctor: toolchain, versões, gerenciadores, Git, linters/testes e variáveis obrigatórias. A checagem específica de artefatos do editor (hooks, regras, prompts, agentes e MCP) é extensão VTX-284 no mesmo script, sem segundo health-check. Aceite: ambiente correto passa, versão errada ou ferramenta ausente falha com instrução de correção e nenhum segredo aparece na saída.'
 - id: VTX-271
   titulo: 'Matriz de capacidade, contexto e escalação por tarefa'
   fase: F1
@@ -2719,9 +2719,7 @@ tarefas:
   status: a fazer
   tamanho: P
   entregavel: knowledge/processos/capacidade-e-escalacao.md
-  depende_de:
-  - VTX-063
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Por tipo e risco de tarefa: contexto mínimo, ferramentas, tamanho máximo de lote, necessidade de exemplo, capacidade mínima recomendada, sinais de decomposição e gatilhos de escalação. Aceite: três tarefas reais classificadas sem ambiguidade e o pacote de contexto da VTX-264 usa a matriz.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Por tipo e risco de tarefa: contexto mínimo, ferramentas, tamanho máximo de lote, necessidade de exemplo, capacidade mínima recomendada, sinais de decomposição e gatilhos de escalação. Aceite: três tarefas reais classificadas sem ambiguidade e o pacote de contexto da VTX-264 usa a matriz. Não depende da orquestração ampla VTX-063: a matriz é insumo independente para dimensionar tarefas.'
 - id: VTX-272
   titulo: 'Memória de projeto com frescor, compactação e checkpoint'
   fase: F1
@@ -2742,7 +2740,7 @@ tarefas:
   depende_de:
   - VTX-262
   - VTX-255
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Lockfile, pin, dependências transitivas, SBOM e NOTICE quando aplicável, licença de dependências, scanners já adotados e tratamento de achado; sem duplicar Dependabot nem varredura histórica. Aceite: PR com dependência nova mostra licença, vulnerabilidades e impacto transitivo e dependência sem licença compatível bloqueia ou exige A2 registrado.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Decompor antes de iniciar em etapas com aceite próprio: (1) inventário de lockfiles, pins e dependências transitivas; (2) SBOM/NOTICE e licenças; (3) scanners e integração CI; (4) política de bloqueio, exceções A2 e tratamento de achados. Não duplicar Dependabot (VTX-259) nem varredura histórica de segredos (VTX-252); manter tamanho G até a decomposição formal em tarefas menores. Aceite: PR com dependência nova mostra licença, vulnerabilidades e impacto transitivo e dependência sem licença compatível bloqueia ou exige A2 registrado.'
 - id: VTX-274
   titulo: 'Catálogo coringa de auth, pagamentos BR, IFC e diagramas'
   fase: F12
@@ -2775,10 +2773,10 @@ tarefas:
   prioridade: 38
   status: a fazer
   tamanho: P
-  entregavel: knowledge/ferramentas/versoes-e-fontes.md
+  entregavel: knowledge/ferramentas/versoes-pinadas.md
   depende_de:
   - VTX-266
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Versão adotada, documentação oficial, changelog, exemplo local e itens depreciados por stack. Aceite: agente confirma API e versão sem busca aleatória e divergência entre template, lockfile e registro falha ou gera alerta de revisão.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Versão adotada, documentação oficial, changelog, exemplo local e itens depreciados por stack. Reutilizar knowledge/ferramentas/versoes-pinadas.md, que já é a fonte existente; não criar arquivo paralelo versoes-e-fontes.md. Aceite: agente confirma API e versão sem busca aleatória e divergência entre template, lockfile e registro falha ou gera alerta de revisão.'
 - id: VTX-248
   titulo: Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)
   fase: F5
@@ -2858,8 +2856,8 @@ tarefas:
   area: Integração Cursor
   prioridade: 46
   status: a fazer
-  entregavel: scripts/doctor.py
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Doctor confere hooks, regras, prompts, agentes e MCP, e aponta a correção exata de cada falha.'
+  entregavel: scripts/doctor.py (extensão da VTX-270)
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Complementa a VTX-270 no mesmo comando e arquivo; não criar segundo Doctor. Escopo desta tarefa: hooks, regras, prompts, agentes e MCP do editor, com diagnóstico e correção exata de cada falha. Aceite: testes cobrem ausência e configuração válida de cada categoria.'
 - id: VTX-285
   tamanho: M
   titulo: 'Exemplo ponta a ponta plug and play'
