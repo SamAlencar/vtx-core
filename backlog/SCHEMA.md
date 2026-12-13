@@ -66,7 +66,7 @@ A partir de `vigente_desde`, toda decisão A2 respondida deve ter um registro ce
 
 Cada entrada de diário que registra ou atualiza uma tarefa com decisão A2 respondida deve incluir `decisoes_a2: [A2-AAAA-NNN]`. O validador verifica completude, formato e unicidade dos IDs, datas coerentes, resultado, evidência, tarefa existente, referência válida no diário e presença da citação no diário da resposta ou posterior. A regra é prospectiva; diários anteriores à data de vigência não são reescritos. Entradas legadas anteriores a 14/12/2026 permanecem no arquivo com o formato histórico e não recebem campos ou evidências retroativas inventadas; o validador as preserva, mas só aplica o contrato novo às decisões registradas a partir da vigência.
 
-Como o repositório está público temporariamente, `pedido` e `resposta` devem conter apenas resumos publicáveis. Não inserir credenciais, dados pessoais, detalhes sigilosos nem o conteúdo integral da conversa; use evidência apontando para o registro apropriado.
+Somente o ID legado `A2-2026-12-12-segredos` é preservado no formato anterior; o validador não aceita novas entradas retrodatadas para usar o formato legado.\n\nComo o repositório está público temporariamente, `pedido`, `resposta` e `evidencia` devem conter apenas resumos e links publicáveis. Não inserir credenciais, dados pessoais, detalhes sigilosos nem o conteúdo integral da conversa; use evidência apontando para o registro apropriado.
 
 Exemplo:
 
