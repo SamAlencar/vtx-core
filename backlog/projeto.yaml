@@ -2623,12 +2623,12 @@ tarefas:
   fase: F6
   area: Templates
   prioridade: 24
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: templates/CHANGELOG.md
   depende_de:
   - VTX-242
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Mudança em template gerado registra versão e impacto no cliente; a ressincronização cita a versão aplicada. Aceite: changelog iniciado com o estado atual e regra de bump escrita.'
+  notas: 'Concluída no PR #179, integrado automaticamente em 13/12/2026 (merge 18f8e02). Revisão independente aprovada na HEAD 4be482d51c527319f3e4ad007d7adef2ae256f06; CI run 49148612735 success. Entrega: templates/VERSION como fonte SemVer, templates/CHANGELOG.md com baseline 1.0.0 e política de versão/impacto, marcador .vtx/template-version na sincronização, validação SemVer antes de escrever e testes de formatos inválidos/ausência de escrita. A VTX-242 já estava concluída (PR #116); nenhuma sincronização automática ou migração de cliente foi executada.'
 - id: VTX-263
   titulo: 'Cartão de partida do agente em até 2 mil tokens'
   fase: F1
