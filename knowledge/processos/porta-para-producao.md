@@ -24,11 +24,13 @@ Limitações do portão, nesta versão:
 
 ## 3. Revisão cruzada por IA
 
-- O revisor deve ser outra identidade autenticada no GitHub e outra sessão, com **contexto limpo** (lê o diff, a descrição e os documentos citados, não a conversa de quem escreveu) e, quando o plano oferecer, **modelo diferente** do autor ([topologia §4](topologia-de-agentes.md)).
-- A aprovação deve aparecer como review autenticado no GitHub por identidade diferente do autor; comentário de issue escrito pelo próprio autor, inclusive menção a `@tzu-vtx`, não comprova identidade do revisor. A identidade pretendida `tzu-vtx` só pode ser considerada ativa quando houver review autenticado da App/conta correspondente. O veredito fica escrito no PR, com a HEAD revisada: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, e a lista de achados com arquivo e linha.
-- O veredito vale para aquele commit. Push novo (inclusive rebase) pede veredito novo.
-- **Aprovado com ressalvas:** o autor aplica as ressalvas que o revisor marcou como "corrigir antes do merge", registra no PR o que mudou e pede veredito novo na HEAD final. O merge só acontece com veredito **Aprovado** do revisor de IA nessa HEAD final (ou **Aprovado (aval do Samuel delegado ao Tzu)** quando o PR tem a etiqueta). **Aprovado com ressalvas** na HEAD de merge não libera. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval. Em PR com a etiqueta "precisa do Samuel", o veredito na HEAD final precisa ser **Aprovado (aval do Samuel delegado ao Tzu)** (além do CI verde). O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva). Ressalva não bloqueante vira tarefa de acompanhamento.
-- Autor e revisor nunca são a mesma sessão. Aprovar o próprio trabalho é A3.
+- O revisor deve ser outra identidade autenticada no GitHub, com contexto limpo (lê diff, descrição, CI e documentos citados, não a conversa de quem escreveu) e, quando possível, modelo diferente do autor.
+- A identidade pretendida para revisão automatizada é `tzu-vtx`; porém, em 13/12/2026 não havia reviewer efetivamente solicitado/confirmado pela API e não há evidência de review autenticado dessa App. Comentário do autor mencionando `@tzu-vtx` não autentica o revisor e não conta como aprovação.
+- O veredito deve aparecer como review autenticado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Comentário de issue pode complementar, mas não substitui o review autenticado.
+- O veredito vale apenas para o commit revisado. Push novo, inclusive rebase, exige novo review na HEAD final.
+- **Aprovado com ressalvas:** o autor corrige os bloqueantes e solicita nova revisão. Somente **Aprovado** na HEAD final libera o PR para o fluxo de integração; ressalva não bloqueante vira tarefa de acompanhamento.
+- A revisão independente não substitui aprovação A2 do Samuel. Gastos, credenciais, permissões, dados pessoais, comunicação externa e produção exigem a aprovação humana definida na governança.
+- Autor e revisor nunca são a mesma identidade/sessão. Aprovar o próprio trabalho é A3.
 
 ## 4. Classes de risco
 
@@ -36,17 +38,17 @@ Limitações do portão, nesta versão:
 |---|---|---|---|
 | **Trivial** | Erro de digitação, status de backlog, ROADMAP regerado, link | CI verde + veredito do revisor | — |
 | **Normal** | Documento de processo, código com teste, template sem workflow | CI verde + veredito do revisor | Preview verde |
-| **Sensível** | Workflow de CI, permissões, ferramentas de agente, segredos, dependência ou skill nova, regra de governança | CI verde + veredito do revisor + etiqueta "precisa do Samuel" + «Aprovado (aval do Samuel delegado ao Tzu)» na HEAD final | Preview verde + smoke test |
-| **Crítica** | Produção de cliente, dado pessoal, pagamento, migração de banco, auth | Tudo da classe sensível (incluindo «Aprovado (aval do Samuel delegado ao Tzu)» na HEAD final) | Smoke test em staging e deploy em produção com A2 |
+| **Sensível** | Workflow de CI, permissões, ferramentas de agente, segredos, dependência ou skill nova, regra de governança | CI verde + review independente autenticado + aprovação A2 explícita do Samuel quando aplicável | Preview verde + smoke test |
+| **Crítica** | Produção de cliente, dado pessoal, pagamento, migração de banco, auth | CI verde + review independente autenticado + aprovação A2 explícita do Samuel | Smoke test em staging e deploy em produção com A2 |
 
 - Na dúvida entre duas classes, vale a mais alta (mesma regra da governança).
 - O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva).
-- **Trivial sem revisor** (merge só com CI verde) fica **adiado**: só depois que a VTX-214 conferir os checks por script e houver aceite no mesmo modo dos PRs sensíveis (veredito delegado do revisor de IA). Até lá, todo PR tem veredito do revisor. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval.
+- **Trivial sem revisor** (merge só com CI verde) fica **adiado**: todo PR exige review independente autenticado até que a política seja formalmente alterada. A aprovação A2 do Samuel continua obrigatória para as classes definidas na governança.
 - **Smoke test:** o mínimo que prova que o sistema sobe e o caminho principal responde (abrir a página inicial, chamar o endpoint de saúde, fazer login de teste). Fica no runbook do projeto e roda no preview ou no staging, nunca contra dado real de cliente.
 
 ## 5. Exemplo
 
-PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes locais, abre o PR com a etiqueta "precisa do Samuel", espera o CI, corrige um erro de YAML (1ª tentativa), recebe «Aprovado (aval do Samuel delegado ao Tzu)» do revisor de IA na HEAD nova e deixa o PR pronto. O merge acontece com CI verde e esse veredito. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval.
+PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e review independente autenticado na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. A política desejada é integração automática após os portões, mas, enquanto `allow_auto_merge=false` e a proteção de branch estiver desabilitada, o PR permanece aberto. Nenhum agente faz merge manual.
 
 ## 6. Checklist
 
