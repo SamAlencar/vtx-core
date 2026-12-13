@@ -31,6 +31,8 @@ def executar(comando: list[str], *, cwd: Path | None = None) -> str:
 
 
 def validar_url(url: str, numero: int) -> None:
+    if "?" in url or "#" in url:
+        raise ValueError(f"Parâmetros e fragmentos não são permitidos na URL da linha {numero}.")
     if SCP_URL.fullmatch(url):
         return
     partes = urlsplit(url)
