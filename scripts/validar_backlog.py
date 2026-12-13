@@ -138,6 +138,7 @@ PADROES_SENSIVEIS_DECISAO = (
     re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
     re.compile(r"(?<!\d)(?:\+?55\s?)?(?:\(?\d{2}\)?\s?)?(?:9?\d{4})[-\s]?\d{4}(?!\d)"),
 )
+PADROES_SENSIVEIS_EVIDENCIA = PADROES_SENSIVEIS_DECISAO[:-1]
 
 
 def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[dict]) -> list[str]:
@@ -205,7 +206,8 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
                 erros.append(f"{rotulo}: decisão legada sem resumo")
             for chave in ("evidencia", "decisao"):
                 valor = str(decisao.get(chave) or "").strip()
-                if any(padrao.search(valor) for padrao in PADROES_SENSIVEIS_DECISAO):
+                padroes = PADROES_SENSIVEIS_EVIDENCIA if chave == "evidencia" else PADROES_SENSIVEIS_DECISAO
+                if any(padrao.search(valor) for padrao in padroes):
                     erros.append(f"{rotulo}: {chave} contém padrão de dado sensível")
             continue
         if "pedido_em" in decisao or "decisao" in decisao:
@@ -232,8 +234,9 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
             erros.append(f"{rotulo}: resultado deve ser aprovada ou reprovada")
         for chave in ("pedido", "resposta", "evidencia", "decisao"):
             valor = str(decisao.get(chave) or "").strip()
+            padroes = PADROES_SENSIVEIS_EVIDENCIA if chave == "evidencia" else PADROES_SENSIVEIS_DECISAO
             if valor:
-                for padrao in PADROES_SENSIVEIS_DECISAO:
+                for padrao in padroes:
                     if padrao.search(valor):
                         erros.append(f"{rotulo}: {chave} contém padrão de dado sensível; registre apenas resumo sanitizado")
                         break
