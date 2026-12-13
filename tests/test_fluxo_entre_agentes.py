@@ -25,7 +25,7 @@ class TestFluxoEntreAgentes(unittest.TestCase):
         self.assertIn("allow_auto_merge=false", texto)
         self.assertIn("main.protected=false", texto)
         self.assertIn("VTX-250", texto)
-        self.assertIn("não comprova identidade do revisor", texto)
+        self.assertIn("não autentica o revisor", texto)
         self.assertIn("não executam merge manual", texto.lower())
         self.assertIn("permanece aberto", texto.lower())
         self.assertNotIn("aval do samuel delegado ao tzu", texto.lower())
