@@ -35,7 +35,7 @@ tarefas:
     area: "Segurança"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Ensaio local pontual anterior teve diff idêntico. Em implementação, scripts/backup.py espelha refs/objetos Git, executa git fsck e clona o espelho em diretório temporário para comparar refs; testes automatizados incluídos. Ainda não executado sobre inventário real nem em destino externo independente. Ativos não-Git (issues, PRs, Actions, releases, secrets, regras, wikis e LFS), frequência, retenção e RPO/RTO seguem pendentes. Destino com custo é decisão A2."
+    notas: "Ensaio local pontual anterior teve diff idêntico. PR #162 implementa espelhos Git sem --prune, snapshots .bundle datados e não sobrescritos, git fsck/bundle verify, restauração temporária, rejeição de URLs HTTP(S) com credenciais, relatórios datados e falhas por repositório com duração. Testes ampliados para caminho feliz, manifesto inválido, destino/URL divergentes, segunda execução e falha parcial. CI ainda precisa validar a revisão atual. Não executado sobre inventário real nem destino externo independente. Ativos não-Git, frequência, retenção, RPO/RTO e destino definitivo seguem pendentes; custo é decisão A2."
   - id: VTX-252
     titulo: "Varredura de segredos no histórico completo"
     area: "Segurança"
