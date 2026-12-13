@@ -2512,13 +2512,6 @@ tarefas:
   entregavel: knowledge/operacao/backup-e-restauracao.md + script de espelho + registro de ensaio
   notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-05. Cópia dos repositórios fora do GitHub e restauração ensaiada em repositório descartável, sem acesso ao GitHub original. Ampliar o escopo para classificar ativos, definir frequência e retenção por classe, registrar integridade e medir RPO/RTO observados; metas desejadas devem ser aprovadas por classe, não presumidas. Destino de backup com custo é A2. Aceite: restauração completa documentada, com data, ativo, integridade, tempo medido, desvios e evidência sanitizada.'
 
-  fase: F3
-  area: Segurança
-  prioridade: 13
-  status: a fazer
-  tamanho: M
-  entregavel: knowledge/operacao/backup-e-restauracao.md + script de espelho
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Cópia dos repositórios fora do GitHub, restauração ensaiada num repositório descartável e registrada com data; destino do backup com custo é A2. Aceite: restauração completa a partir da cópia, sem acesso ao GitHub original, em ensaio registrado.'
 - id: VTX-252
   titulo: 'Varredura de segredos no histórico completo'
   fase: F3
@@ -2551,15 +2544,7 @@ tarefas:
   - VTX-183
   notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-03. Escopo exclusivo: método de avaliação da qualidade dos agentes — casos/dataset, critérios de veredito, retrabalho atribuível, handoff incompleto, reabertura e tempo por tarefa; definir fórmula, unidade, fonte, janela, baseline e tratamento de ausências. Não catalogar métricas gerais da empresa nem duplicar VTX-288. Aceite: evals reproduzíveis a partir de PRs reais, registro por PR e primeira linha de base documentada.'
 
-  fase: F8
-  area: Qualidade
-  prioridade: 16
-  status: a fazer
-  tamanho: M
-  entregavel: knowledge/processos/evals-agentes.md + registro por PR
-  depende_de:
   - VTX-183
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Medir retrabalho, vereditos de revisão e tempo por tarefa a partir de PRs reais, com linha de base de um mês. Aceite: métricas coletadas sem trabalho manual por PR e primeira leitura registrada com ajustes propostos.'
 - id: VTX-255
   titulo: 'Alerta de cliente defasado na ressincronização'
   fase: F9
@@ -2603,15 +2588,7 @@ tarefas:
   - VTX-249
   notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-05. Cenários: painel parado, CI quebrado, segredo vazado e conta bloqueada. Completar com níveis de severidade, triagem, contenção, escalação ao Samuel, comunicação, recuperação, encerramento e pós-morte; relacionar severidade ao impacto e registrar tempos observados. Aceite: cada cenário tem responsável, primeiro passo, condição de escalação, critério de recuperação/encerramento e exemplo de registro sem segredo ou dado pessoal.'
 
-  fase: F3
-  area: Operação
-  prioridade: 20
-  status: a fazer
-  tamanho: P
-  entregavel: knowledge/operacao/incidentes.md
-  depende_de:
   - VTX-249
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Cenários: painel parado, CI quebrado, segredo vazado, conta bloqueada. Aceite: cada cenário com dono, primeiro passo, escalação ao Samuel e critério de encerramento com pós-morte curto.'
 - id: VTX-259
   titulo: 'Atualização automática de dependências'
   fase: F2
@@ -2924,13 +2901,6 @@ tarefas:
   - VTX-254
   notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-03. Escopo exclusivo: catálogo de indicadores operacionais da empresa (tempo de ciclo, CI vermelho evitável, custo por entrega e capacidade), com fórmula, numerador/denominador, fonte, janela, responsável, baseline e limiar de ação. Não redefinir o método/dataset de evals, que pertence à VTX-254. Aceite: cada indicador tem definição reproduzível, fonte identificada e decisão operacional associada.'
 
-  titulo: 'Métricas da software house'
-  fase: F8
-  area: Qualidade
-  prioridade: 50
-  status: a fazer
-  entregavel: knowledge/processos/evals-agentes.md
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Tempo de ciclo, retrabalho de revisão, CI vermelho evitável e custo por entrega, com registro por PR.'
 - id: VTX-289
   tamanho: M
   titulo: 'Cofre de segredos para agentes'
@@ -2989,16 +2959,8 @@ tarefas:
   - VTX-253
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-01. Não redefinir o schema/payload de handoff (VTX-253) nem retry/timeout do harness (VTX-177). Especificar somente estados e transições do ciclo de vida, aceite/rejeição de transferência, cancelamento, retomada e idempotência, com responsabilidades do agente emissor/receptor e comportamento em transições inválidas. Aceite: tabela de transições e testes automatizados cobrem caminho normal, rejeição, cancelamento, retomada, repetição idempotente e estado inválido.'
 
-  fase: F9
-  area: Integração de agentes
-  prioridade: 56
-  status: a fazer
-  tamanho: G
-  entregavel: knowledge/processos/contrato-execucao-agentes.md
-  depende_de:
   - VTX-063
   - VTX-278
-  notas: 'Origem: lacunas identificadas na análise estrutural do VTX-core. Definir contrato independente de editor/runtime para início, estados, handoff, conclusão, falha, retry, cancelamento, retomada e idempotência; especificar payload mínimo e adaptadores sem acoplar o núcleo a um orquestrador específico. Aceite: dois runtimes distintos conseguem executar e transferir uma tarefa de teste seguindo o mesmo contrato, com estados inválidos e repetição tratados de forma determinística.'
 - id: VTX-295
   titulo: 'Testes de integração ponta a ponta da operação reproduzível'
   fase: F8
@@ -3013,17 +2975,9 @@ tarefas:
   - VTX-285
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), lacuna de reprodutibilidade. Criar harness de integração que componha bootstrap, carregamento de instruções/contexto, execução de tarefa, verificações, revisão e preparação de merge, reutilizando scripts e golden paths existentes. A pasta tests/integration deve ser descoberta pelo comando de testes oficial e pelo CI (ou incorporada ao unittest discover já usado). Aceite: cenário limpo reproduzível em CI, falhas injetadas com diagnóstico esperado e evidências por etapa; sem duplicar testes unitários ou os artefatos dos golden paths.'
 
-  fase: F8
-  area: Qualidade
-  prioridade: 57
-  status: a fazer
-  tamanho: M
-  entregavel: tests/integration/ + documentação de execução
-  depende_de:
   - VTX-277
   - VTX-279
   - VTX-285
-  notas: 'Origem: lacunas identificadas na análise estrutural do VTX-core. Criar harness automatizado que valide o fluxo real de bootstrap de projeto, carregamento de instruções/contexto, execução de tarefa, verificações, revisão e preparação de merge; reutilizar os golden paths e scripts existentes, sem duplicar seus artefatos. Aceite: cenário limpo executado de forma reproduzível em CI, com falhas injetadas para validar diagnóstico e evidências de cada etapa.'
 - id: VTX-296
   titulo: 'Propagação de correlação do agente ao handoff e ao PR'
   fase: F8
@@ -3037,15 +2991,7 @@ tarefas:
   - VTX-253
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-01. Estender a telemetria existente da VTX-179 (run_id/trace_id e sanitização já implementados), sem criar novo sistema de eventos ou diretório paralelo. Definir e testar a propagação dos identificadores existentes pelo schema de handoff (VTX-253) e o vínculo verificável com PR/commit; não duplicar registro de tokens/custos. Aceite: um teste percorre execução → handoff → PR/commit e reconstrói a cadeia pelo identificador, sem revelar segredo ou PII.'
 
-  fase: F8
-  area: Qualidade
-  prioridade: 58
-  status: a fazer
-  tamanho: M
-  entregavel: knowledge/observabilidade/correlacao-de-execucoes.md + validações
-  depende_de:
   - VTX-087
-  notas: 'Origem: lacunas identificadas na análise estrutural do VTX-core. Complementar o formato de eventos/handoffs já previsto na VTX-087, sem criar um segundo registro de eventos: definir IDs de correlação e execução, propagação entre agentes, tarefas, sessões e projetos, vínculo com PR/commit e regras de sanitização. Aceite: uma execução de ponta a ponta pode ser reconstruída por um identificador único, inclusive após handoff, sem expor segredos ou dados pessoais desnecessários.'
 - id: VTX-297
   titulo: 'Política de concorrência, filas e bloqueios entre tarefas'
   fase: F1
@@ -3056,25 +3002,8 @@ tarefas:
   entregavel: knowledge/processos/concorrencia-e-filas.md + tests/test_concorrencia_tarefas.py
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), lacuna de coordenação operacional. Não redefinir isolamento entre clientes/arquivos/credenciais já estabelecido pela ADR VTX-175 em knowledge/seguranca/isolamento-clientes.md. Delimitar concorrência por recurso, filas, prioridade, locks, timeout de lock, prevenção de deadlock, liberação após falha e retomada. Aceite: testes concorrentes demonstram ordenação determinística, ausência de execução simultânea em recurso exclusivo e liberação/retomada após falha.'
 
-  fase: F1
-  area: Processo
-  prioridade: 59
-  status: a fazer
-  tamanho: G
-  entregavel: knowledge/operacao/concorrencia-e-isolamento.md + testes
   depende_de:
   - VTX-063
-  notas: 'Origem: lacunas identificadas na análise estrutural do VTX-core. Definir política operacional para tarefas simultâneas, filas, limites de concorrência, prioridade, bloqueios, recuperação e isolamento de contexto, arquivos, credenciais e artefatos entre projetos/clientes. Aceite: testes concorrentes demonstram ausência de vazamento de contexto/artefatos e comportamento previsível diante de disputa por recurso, falha e retomada.'
-
-
-  fase: F3
-  area: Operação
-  prioridade: 60
-  status: a fazer
-  tamanho: M
-  entregavel: knowledge/operacao/backup-e-restauracao.md + knowledge/operacao/incidentes.md
-  notas: 'Origem: auditoria de maturidade 13/12/2026, achado A-05. Completar os runbooks sem presumir metas: definir classes de ativos, frequência/retenção, critérios para RPO/RTO aprovados, integridade, severidade, triagem, contenção, comunicação, recuperação, encerramento e evidências. Aceite: ensaio de restauração em ambiente isolado e simulação de incidente com resultados registrados, responsáveis e tempos medidos; custos/impactos A2 permanecem sujeitos à aprovação.'
-
 - id: VTX-299
   titulo: 'Validar paridade funcional dos agentes entre runtimes'
   fase: F8
@@ -3088,17 +3017,8 @@ tarefas:
   - VTX-279
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-07 a validar funcionalmente. Reaproveitar VTX-243 e tests/test_vscode_*.py, que já verificam paridade de customizações e arquivos. Escopo novo: matriz de cobertura por papel entre fonte canônica agents/*.md e adaptadores Cursor/Copilot, comparando responsabilidades, limites A0–A3, entradas/saídas e critérios de conclusão sem exigir igualdade textual. Aceite: testes nomeiam o adaptador/papel que omite requisito essencial e diferenças específicas de runtime ficam documentadas.'
 
-  fase: F8
-  area: Qualidade
-  prioridade: 61
-  status: a fazer
-  tamanho: M
-  entregavel: tests/ + documentação de mapeamento dos agentes Cursor e VS Code
-  depende_de:
   - VTX-061
   - VTX-279
-  notas: 'Origem: auditoria de maturidade 13/12/2026, achado A-07. Comparar agents/*.md com adaptadores .github/agents, regras Cursor e templates de projeto/VS Code. Não exigir igualdade textual: verificar preservação de responsabilidade, limites A0-A3, referências, entradas/saídas e critérios de conclusão. Aceite: matriz de cobertura por papel e testes automatizados que falham quando um adaptador omite requisito essencial; diferenças específicas de runtime documentadas.'
-
 - id: VTX-300
   titulo: 'Metadados de maturidade e descoberta da base de conhecimento'
   fase: F8
@@ -3108,22 +3028,6 @@ tarefas:
   tamanho: M
   entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_validar_catalogo.py
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achados A-09 e A-11. Definir tipo documental, estado de maturidade (rascunho, experimental, validado, obsoleto), proprietário e data/regras de revisão no índice/catálogo. Estender validar_catalogo.py e seus testes existentes para detectar metadados ausentes, referências quebradas e revisão vencida, sem criar verificador genérico duplicado. O procedimento de auditoria periódica em si já é coberto pela VTX-260. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
-
-  fase: F8
-  area: Base de Conhecimento
-  prioridade: 62
-  status: a fazer
-  tamanho: M
-  entregavel: knowledge/INDEX.md + knowledge/processos/auditoria-periodica.md + scripts/validar_catalogo.py + tests/test_validar_catalogo.py
-  notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achados A-04, A-09 e A-11. Definir tipo documental, estado de maturidade (rascunho, experimental, validado, obsoleto), proprietário e data/regras de revisão; completar o procedimento de auditoria periódica com periodicidade, escopo, severidade, evidência e fechamento. Estender validar_catalogo.py e seus testes existentes, sem criar verificador genérico duplicado. Aceite: índice e catálogo identificam documentos sem metadados, links/refs quebrados e revisão vencida; auditoria gera achados rastreáveis e não autocertificados.'
-
-  fase: F8
-  area: Base de Conhecimento
-  prioridade: 62
-  status: a fazer
-  tamanho: M
-  entregavel: knowledge/INDEX.md + metadados documentais + validações
-  notas: 'Origem: auditoria de maturidade 13/12/2026, achados A-09 e A-11. Definir tipos documentais, estados de maturidade, proprietário e revisão; distinguir rascunho/experimental/validado/obsoleto sem confundir versão com validação. Reaproveitar verificar_links.py e validadores existentes; não criar verificador genérico duplicado. Aceite: índice consistente com metadados, links e referências validados no CI, documentos sem metadados identificados e transição de maturidade com evidência.'
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
@@ -3137,24 +3041,6 @@ tarefas:
   - VTX-287
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-08 a validar por perfil de projeto. Para arquitetura, plano, runbook, suporte e instruções, definir campos obrigatórios por tipo, risco e etapa; critério de não aplicável, responsável, evidência e gate. Preservar templates leves quando o artefato não se aplica. Aceite: dois perfis de projeto gerados em teste recebem os contratos aplicáveis; validador aponta omissões e aceita justificativas válidas de não aplicável.'
 
-  fase: F6
-  area: Templates
-  prioridade: 63
-  status: a fazer
-  tamanho: M
-  entregavel: templates/projeto/docs/ + validação no bootstrap
-  depende_de:
   - VTX-287
-  notas: 'Origem: auditoria de maturidade 13/12/2026, achado A-08. Para arquitetura, plano, runbook, suporte e instruções, definir campos obrigatórios por tipo de projeto, risco e etapa; critérios de não aplicável, responsável, evidência e gate que impede avanço. Preservar templates leves quando o artefato não se aplica. Aceite: projeto de teste em pelo menos dois perfis recebe os documentos corretos e o validador aponta campos/gates ausentes sem bloquear campos legitimamente não aplicáveis.'
-
-
-  fase: F8
-  area: Qualidade
-  prioridade: 64
-  status: a fazer
-  tamanho: P
-  entregavel: knowledge/processos/evals-agentes.md + knowledge/processos/metricas-software-house.md + backlog/projeto.yaml
-  depende_de:
   - VTX-254
   - VTX-288
-  notas: 'Origem: auditoria de maturidade 13/12/2026, achado A-03. Resolver sobreposição de escopo e entregável entre VTX-254 e VTX-288: separar método/instrumentação de avaliação dos agentes do catálogo de métricas operacionais da empresa, atualizar referências e evitar duas tarefas disputando o mesmo arquivo sem divisão explícita. Aceite: cada tarefa possui escopo, artefatos, fórmulas/fontes e critérios próprios, sem duplicidade de entrega.'
