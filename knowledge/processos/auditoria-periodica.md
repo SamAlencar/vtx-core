@@ -26,8 +26,8 @@ A cadência pode ser revista depois de três ciclos, com evidência de duração
 5. **Segurança e operação:** permissões mínimas, segredos, dependências, workflows, backup/restauração, incidentes, acessos e dados pessoais.
 6. **Templates e projetos gerados:** arquivos geridos, documentação de cliente, exemplos, configuração de CI e divergências entre fonte e template.
 7. **Integrações externas:** existência e estado observável das integrações; nunca presumir funcionamento com base apenas na configuração.
-8. **Catálogo e frescor documental:** `knowledge/INDEX.md`, catálogo e metadados de revisão; identificar documentos vencidos ou sem revisão registrada e encaminhar divergências à VTX-300, sem duplicar seu validador.
-9. **Desempenho do CI:** duração por workflow/job, tendência de lentidão, falhas intermitentes, cancelamentos e instabilidade. Distinguir regressão medida de percepção; registrar janela, runs comparados e limites da evidência.
+8. **Auditoria de catálogo/INDEX:** `knowledge/INDEX.md`, catálogo e metadados de revisão; identificar documentos vencidos ou sem revisão registrada e encaminhar divergências à VTX-300, sem duplicar seu validador.
+9. **Duração/instabilidade do CI:** duração por workflow/job, tendência de lentidão, falhas intermitentes, cancelamentos e instabilidade. Distinguir regressão medida de percepção; registrar janela, runs comparados e limites da evidência.
 
 ## Método e amostragem
 
