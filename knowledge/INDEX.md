@@ -41,6 +41,10 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 
 | Quero... | Comece por |
 |---|---|
+| consultar evidência de varredura de segredos do núcleo | [Relatório Gitleaks do vtx-core](seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md) |
+
+| Quero... | Comece por |
+|---|---|
 | começar uma tarefa | [Cartão de partida](processos/cartao-de-partida.md), [pacote de contexto](processos/pacote-de-contexto.md) e `scripts/pacote_contexto.py` |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
