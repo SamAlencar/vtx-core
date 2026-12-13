@@ -60,7 +60,6 @@ tarefas:
 
 Cada id aparece no máximo uma vez por diário: mudança de status no mesmo dia atualiza a entrada existente (status e notas), sem acrescentar outra. O `scripts/validar_backlog.py` recusa id repetido no mesmo diário a partir do diário de 2026-12-12 (antes disso a mudança de status entrava como entrada nova; esses diários ficam como estão). O mesmo validador recusa id repetido no mestre. Até este ajuste, o padrão de nome dos diários no validador estava errado e nenhum diário era conferido; agora todos são.
 
-
 ## 3. Registro central de decisões A2 — `backlog/decisoes.yaml` (VTX-257)
 
 A partir de `vigente_desde`, toda decisão A2 respondida deve ter um registro central com ID estável `A2-AAAA-NNN`, data do pedido, resumo sanitizado do pedido, data da resposta, resumo sanitizado da resposta, resultado (`aprovada` ou `reprovada`), evidência verificável (link, PR ou caminho existente) e, quando ligada a uma tarefa, `tarefa_id`. O registro não substitui o bloco `aprovacao` de VTX-174: ele consolida a decisão; o bloco continua sendo a evidência da aprovação na tarefa.
