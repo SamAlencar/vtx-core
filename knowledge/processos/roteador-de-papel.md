@@ -8,9 +8,11 @@ palavras-chave.
 ## Uso
 
 ```bash
-python scripts/roteador_papel.py "implementar endpoints REST e contrato OpenAPI" --editor cursor
+python scripts/roteador_papel.py \
+  "implementar endpoints REST e contrato OpenAPI" --editor cursor
 python scripts/roteador_papel.py "revisar PR e aprovar bloqueios" --editor vscode
-python scripts/roteador_papel.py "criar roteador de papel por intenção" --editor vscode --tarefa VTX-278
+python scripts/roteador_papel.py \
+  "criar roteador de papel por intenção" --editor vscode --tarefa VTX-278
 ```
 
 O comando é somente leitura. Não inicia agentes, abre o editor, cria PRs,
