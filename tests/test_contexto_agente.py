@@ -1,3 +1,5 @@
+import contextlib
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -122,7 +124,8 @@ class TestPapel(unittest.TestCase):
                               "responsavel": "agente-orquestrador"}])
 
     def test_papel_mapeia_para_arquivo(self):
-        saida = pacote("VTX-1", [{"id": "VTX-1", "notas": "Aceite: x",
+        saida = pacote("VTX-1", [{"id": "VTX-1", "area": "Processo",
+                                  "notas": "Aceite: x. Verificação: python -m unittest",
                                   "entregavel": "x.md",
                                   "responsavel": "agente-orquestrador"}])
         self.assertIn("agents/orquestrador.md", saida)
@@ -182,7 +185,7 @@ class TestPacoteContextoCompleto(unittest.TestCase):
 
     def test_recusa_orcamento_excedido(self):
         tarefa = self._tarefa_valida()
-        tarefa["notas"] += " Verificação: " + ("x" * (LIMITE_BYTES + 1))
+        tarefa["notas"] = "Aceite: " + ("x" * (LIMITE_BYTES + 1)) + " Verificação: python -m unittest"
         with self.assertRaisesRegex(SystemExit, "excede"):
             pacote(tarefa["id"], [tarefa], "agente-orquestrador")
 
