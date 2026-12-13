@@ -19,3 +19,7 @@ Quando a memória passar do tamanho útil: resuma por tema, apague detalhe opera
 ## Checkpoint
 
 Ao pausar uma tarefa longa, grave checkpoint: objetivo, feito com evidência, próximo passo exato e o que não repetir. Quem retoma lê o checkpoint e o pacote de contexto, não a conversa anterior.
+
+## Validação
+
+Antes de usar ou compactar memória, rode `python scripts/validar_memoria.py <arquivo-de-observacoes>`: ele sinaliza observação sem data, com data inválida ou vencida há mais de 180 dias, no formato real de blocos `## O-NNN`.

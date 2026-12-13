@@ -1,0 +1,20 @@
+# Diário de 2026-12-13
+tarefas:
+  - id: VTX-267
+    titulo: "Protocolo search-first"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Correções da revisão do Tzu no PR #143: validador no formato real, capacidade com IDs, plano honesto. Evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-271
+    titulo: "Capacidade e escalação"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Tarefas reais classificadas com IDs VTX e critério de perfil."
+  - id: VTX-272
+    titulo: "Memória de projeto"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Validador lê blocos O-NNN, trata data inválida e está citado no processo de memória."
