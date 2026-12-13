@@ -29,7 +29,7 @@ tarefas:
     area: "Integração Cursor"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Implementação em andamento na branch vtx-255-verificacao-lote-clientes: novo modo --verificar-lote lê manifesto local com caminhos relativos ou absolutos, lista arquivos geridos desatualizados e não escreve nos clientes. Testes simulam cliente atualizado, desatualizado, caminho inválido e manifesto vazio."
+    notas: "Correção de rastreabilidade: --verificar-lote e testes já estão na main; a CI main run 49175375250 concluiu com sucesso em 12/12 jobs, incluindo unittest. A branch antiga não é mais fonte de verdade. A dependência VTX-242 foi concluída pelo PR #116 (merge a40be12; CI run 48981669587 success). VTX-255 permanece em andamento até validar o inventário completo de repositórios-clientes gerados; nenhum inventário operacional foi localizado no vtx-core, e os projetos-piloto estão fora deste escopo. O modo em lote é somente leitura. A primeira CI do PR #204 rejeitou o status bloqueado porque o schema aceita apenas estados enumerados; status corrigido para em andamento."
   - id: VTX-278
     titulo: "Roteador de papel por intenção"
     area: "Processo"

@@ -2549,12 +2549,12 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 17
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: scripts/sincronizar_regras.py
   depende_de:
   - VTX-242
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. A ressincronização existe, mas nada avisa quando um cliente gerado fica defasado. Aceite: --verificar em lote lista clientes defasados sem escrever, com teste em cliente simulado.'
+  notas: 'A implementação de --verificar-lote e os testes de cliente atualizado/desatualizado, manifesto inválido/vazio e ausência de escrita já estão na main (scripts/sincronizar_regras.py; tests/test_sincronizar_regras.py). CI main run 49175375250 concluiu com sucesso em 12/12 jobs. A branch antiga vtx-255-verificacao-lote-clientes não é mais fonte de verdade. A dependência VTX-242 foi concluída pelo PR #116 (merge a40be12; CI run 48981669587 success). VTX-255 permanece em andamento até validar o inventário completo de repositórios-clientes gerados; nenhum inventário operacional foi localizado no vtx-core, e os projetos-piloto estão fora deste escopo.'
 - id: VTX-256
   titulo: 'Ciclo de vida do cliente: suporte, manutenção e offboarding'
   fase: F14
