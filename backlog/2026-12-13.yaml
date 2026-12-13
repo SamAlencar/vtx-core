@@ -24,6 +24,12 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Implementação em andamento na branch vtx-255-verificacao-lote-clientes: novo modo --verificar-lote lê manifesto local com caminhos relativos ou absolutos, lista arquivos geridos desatualizados e não escreve nos clientes. Testes simulam cliente atualizado, desatualizado, caminho inválido e manifesto vazio."
+  - id: VTX-278
+    titulo: "Roteador de papel por intenção"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Implementado script scripts/roteador_papel.py, que reutiliza roteamento.json e devolve papel, prompt, correspondências e contexto; aceita Cursor/VS Code e ID opcional para gerar pacote da tarefa. Testes automatizados usam pedidos representativos dos dois editores. Não houve sessão real no Cursor nem no VS Code; esse aceite operacional permanece na VTX-279."
   - id: VTX-267
     titulo: "Protocolo search-first"
     area: "Processo"

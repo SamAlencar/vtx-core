@@ -9,13 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "knowledge/roteamento.json"
 REQUIRED = (
-    "caminho", "gatilhos", "palavras_chave", "papel", "stack",
+    "caminho", "gatilhos", "palavras_chave", "papel", "prompt", "stack",
     "pre_requisitos", "tamanho_estimado", "ultima_revisao",
     "exemplo_canonico", "quando_nao_usar",
 )
 LIST_FIELDS = ("gatilhos", "palavras_chave", "stack", "pre_requisitos")
 TEXT_FIELDS = (
-    "papel", "tamanho_estimado", "ultima_revisao",
+    "papel", "prompt", "tamanho_estimado", "ultima_revisao",
     "exemplo_canonico", "quando_nao_usar",
 )
 STOP = {
@@ -116,6 +116,13 @@ def validar(data, root=ROOT):
                 date.fromisoformat(revision)
             except ValueError:
                 errors.append(f"{label}: ultima_revisao deve usar YYYY-MM-DD")
+        prompt = doc.get("prompt")
+        if isinstance(prompt, str) and prompt.strip():
+            prompt_path = root / ".github" / "prompts" / f"{prompt}.prompt.md"
+            if not prompt_path.is_file():
+                errors.append(
+                    f"{label}: prompt sem arquivo {prompt_path.relative_to(root)}"
+                )
         role = doc.get("papel")
         if isinstance(role, str) and role.strip():
             if not (root / "agents" / f"{role}.md").is_file():

@@ -39,6 +39,12 @@ class TestIndexRoteavel(unittest.TestCase):
             for error in validar(data)
         ))
 
+    def test_prompt_sem_arquivo_e_recusado(self):
+        data = json.loads(json.dumps(self.data))
+        data["documentos"][0]["prompt"] = "prompt-inexistente"
+        errors = validar(data)
+        self.assertTrue(any("prompt sem arquivo" in error for error in errors))
+
     def test_papel_sem_agente_e_recusado(self):
         data = json.loads(json.dumps(self.data))
         data["documentos"][0]["papel"] = "agente-inexistente"

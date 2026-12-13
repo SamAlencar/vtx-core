@@ -11,7 +11,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 |---|---|
 | começar uma tarefa e carregar contexto | [Cartão de partida](processos/cartao-de-partida.md) |
 | montar pacote de contexto e reduzir tokens | [Pacote de contexto](processos/pacote-de-contexto.md) |
-| escolher papel/agente | [Roteador de papel](processos/roteador-de-papel.md) |
+| escolher papel/agente | [Roteador de papel](processos/roteador-de-papel.md) e `scripts/roteador_papel.py` |
 | definir escopo e critérios de aceite | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) |
 | desenhar arquitetura e ADR | [Arquitetura de software](engenharia/arquitetura-de-software.md) |
 | projetar API e endpoints | [Design de APIs](tecnologia/design-de-apis.md) |
