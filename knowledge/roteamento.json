@@ -323,7 +323,7 @@
         "autorização",
         "vulnerabilidade"
       ],
-      "papel": "revisor",
+      "papel": "especialistas",
       "stack": [
         "OWASP",
         "ASVS",
@@ -579,7 +579,7 @@
         "veredito",
         "HEAD"
       ],
-      "papel": "revisor",
+      "papel": "qa",
       "stack": [
         "Git",
         "GitHub Actions",
