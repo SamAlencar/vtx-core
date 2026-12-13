@@ -30,3 +30,9 @@ tarefas:
     status: "aguardando"
     responsavel: "agente-orquestrador"
     notas: "Desenho registrado em pontos-de-aprovacao.md. Pendência nomeada: evidenciar a proteção real da main pela API ou configurações e, se divergir, configurar é A2 do Samuel. Não concluída sem essa evidência."
+  - id: VTX-251
+    titulo: "Backup e restauração testada"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Ensaio local de restauração em 13/12/2026: arquivo restaurado idêntico por diff. Pendência nomeada: destino definitivo do espelho, com custo é A2 do Samuel."
