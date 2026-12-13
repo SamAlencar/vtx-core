@@ -1,7 +1,7 @@
 import pathlib
 import re
 import unittest
-from datetime import date
+from datetime import date, timedelta
 
 import yaml
 
@@ -16,6 +16,7 @@ CAMPOS_ADOTADO = {
 }
 STATUS = {"em avaliação", "adotado", "adotado com restrições", "descartado", "depreciado"}
 TIPOS = {"skill", "regras", "mcp", "componentes", "referência", "lista"}
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 SPDX_IDS = {"MIT", "Apache-2.0", "CC-BY-SA-4.0", "CC-BY-4.0", "MPL-2.0", "LGPL-2.1-only"}
 LICENSE_REF = re.compile(r"^LicenseRef-[A-Za-z0-9.-]+$")
 PLACEHOLDERS = {"", "todo", "tbd", "pendente", "não informado", "nao informado"}
@@ -74,6 +75,11 @@ def validar_recurso(recurso):
         proxima = _data(recurso["proxima_revisao"])
         if proxima is None or (revisado and proxima <= revisado):
             erros.append(f"{rid}: proxima_revisao deve ser ISO posterior a revisado_em")
+        elif revisado and proxima > revisado + timedelta(days=90):
+            erros.append(f"{rid}: proxima_revisao excede o intervalo máximo de 90 dias")
+        exemplo = pathlib.Path(recurso["exemplo_local"])
+        if exemplo.is_absolute() or ".." in exemplo.parts or not (ROOT / exemplo).is_file():
+            erros.append(f"{rid}: exemplo_local deve apontar para arquivo existente dentro do repositório")
 
     if recurso["status"] in {"descartado", "depreciado"}:
         for campo in ("motivo_rejeicao", "substituto"):
@@ -84,7 +90,7 @@ def validar_recurso(recurso):
 
 class TestRecursos(unittest.TestCase):
     def test_catalogo_valido(self):
-        caminho = pathlib.Path(__file__).resolve().parent.parent / "knowledge/ferramentas/recursos.yaml"
+        caminho = ROOT / "knowledge/ferramentas/recursos.yaml"
         itens = yaml.safe_load(caminho.read_text(encoding="utf-8"))["recursos"]
         ids = [r["id"] for r in itens]
         self.assertEqual(len(ids), len(set(ids)))
@@ -132,6 +138,18 @@ class TestRecursos(unittest.TestCase):
         erros = validar_recurso(recurso)
         self.assertTrue(any("licenca_spdx" in erro for erro in erros))
         self.assertTrue(any("proxima_revisao" in erro for erro in erros))
+
+    def test_intervalo_de_revisao_nao_excede_90_dias(self):
+        recurso = self._adotado_valido()
+        recurso["proxima_revisao"] = "2027-03-14"
+        self.assertTrue(any("90 dias" in erro for erro in validar_recurso(recurso)))
+
+    def test_exemplo_local_precisa_existir_no_repositorio(self):
+        recurso = self._adotado_valido()
+        recurso["exemplo_local"] = "../fora.md"
+        self.assertTrue(any("exemplo_local" in erro for erro in validar_recurso(recurso)))
+        recurso["exemplo_local"] = "knowledge/arquivo-inexistente.md"
+        self.assertTrue(any("exemplo_local" in erro for erro in validar_recurso(recurso)))
 
     def test_descartado_ou_depreciado_exige_motivo_e_substituto(self):
         for status in ("descartado", "depreciado"):
