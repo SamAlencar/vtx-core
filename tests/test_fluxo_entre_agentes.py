@@ -26,8 +26,9 @@ class TestFluxoEntreAgentes(unittest.TestCase):
         self.assertIn("main.protected=false", texto)
         self.assertIn("VTX-250", texto)
         self.assertIn("não comprova identidade do revisor", texto)
-        self.assertIn("nenhum agente executa merge manual", texto.lower())
+        self.assertIn("agentes não executam merge manual", texto.lower())
         self.assertIn("permanece aberto", texto.lower())
+        self.assertNotIn("aval do samuel delegado ao tzu", texto.lower())
 
 
 if __name__ == "__main__":
