@@ -29,7 +29,7 @@ tarefas:
     area: "Integração Cursor"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Verificação em 13/12/2026: GET /repos/SamAlencar/vtx-core/branches/main retornou protected=false, protection.enabled=false e required_status_checks.enforcement_level=off; GET /repos/SamAlencar/vtx-core/rulesets retornou []. A main não tem proteção/rulesets ativos e aceita push direto. Continua em andamento: habilitar PR, CI verde e revisão é A2 do Samuel; depois testar que push direto é recusado e registrar evidência."
+    notas: "Estado observado em 13/12/2026: main sem proteção e sem rulesets (evidência registrada no PR #160). PR #163 prepara o check agregado ci-required, dependente dos onze jobs do workflow testes, e restringe push do workflow à main para evitar checks duplicados em commits de PR. CI e comportamento do agregador ainda precisam ser validados. Aplicar proteção administrativa e testar recusa de push direto permanecem decisão A2."
   - id: VTX-251
     titulo: "Backup e restauração testada"
     area: "Segurança"
