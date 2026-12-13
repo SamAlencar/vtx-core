@@ -22,6 +22,18 @@ DOCS_POR_AREA = {
 BASE = ["AGENTS.md", "knowledge/processos/cartao-de-partida.md", "backlog/SCHEMA.md"]
 LIMITE_CHARS = 6000
 
+# Classificações explícitas e justificadas na matriz de capacidade.
+# Não inferir perfil de uma tarefa desconhecida apenas pelo tamanho P/M/G.
+PERFIL_POR_TAREFA = {
+    "VTX-263": ("pequeno", "até ~32 mil tokens", "escopo fechado e verificação automática"),
+    "VTX-264": ("pequeno", "até ~32 mil tokens", "pacote fechado e verificação automática"),
+    "VTX-266": ("médio", "~64 a 128 mil tokens", "avalia licença, manutenção, segurança e compatibilidade"),
+    "VTX-267": ("médio", "~64 a 128 mil tokens", "exige julgamento comparativo de licença e segurança"),
+    "VTX-272": ("médio", "~64 a 128 mil tokens", "altera formato operacional, frescor e retomada da memória"),
+    "VTX-273": ("médio", "~64 a 128 mil tokens", "supply chain sensível; revisão independente obrigatória"),
+}
+
+
 
 def _aceite(t):
     notas = t.get("notas", "") or ""
@@ -43,10 +55,17 @@ def pacote(tarefa_id, tarefas, responsavel=None):
     if not (RAIZ / "agents" / f"{papel}.md").exists():
         raise SystemExit(f"{tarefa_id}: papel sem arquivo agents/{papel}.md; pacote recusado")
     docs = [*BASE, f"agents/{papel}.md", *DOCS_POR_AREA.get(t.get("area", ""), [])]
+    perfil = PERFIL_POR_TAREFA.get(tarefa_id)
+    perfil_texto = (
+        f"{perfil[0]} ({perfil[1]}) — {perfil[2]}"
+        if perfil
+        else "não classificado; aplique a matriz e registre a classificação antes de executar"
+    )
     linhas = [f"# Pacote de contexto: {t['id']} {t.get('titulo','')}",
               f"Status no mestre: {t.get('status','?')} | Prioridade: {t.get('prioridade','?')}",
               f"Papel: {papel} (leia agents/{papel}.md)",
               f"Entregável: {t.get('entregavel','-')}",
+              f"Perfil recomendado: {perfil_texto}",
               f"Aceite: {_aceite(t)}"]
     deps = t.get("depende_de", [])
     linhas.append("Dependências: " + (", ".join(
