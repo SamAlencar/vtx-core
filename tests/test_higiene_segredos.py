@@ -59,13 +59,21 @@ class TestHigieneSegredos(unittest.TestCase):
     def test_ci_gitleaks_varre_historico_completo(self):
         """VTX-252: impede regressão para varredura limitada ao diff/último commit."""
         ci = (RAIZ / ".github/workflows/testes.yml").read_text(encoding="utf-8")
-        self.assertIn("fetch-depth: 0", ci)
+        import re
+
+        job = re.search(r"(?ms)^  qualidade:\\s*\\n(.*?)(?=^  [A-Za-z0-9_-]+:\\s*$|\\Z)", ci)
+        self.assertIsNotNone(job, "o workflow deve declarar o job qualidade")
+        conteudo_job = job.group(1)
+        self.assertRegex(
+            conteudo_job,
+            r"(?m)^\\s*- uses: actions/checkout@v4\\s*\\n\\s*with:\\s*\\n\\s*fetch-depth: 0\\s*$",
+        )
         comando = next(
-            (linha for linha in ci.splitlines() if "./gitleaks detect" in linha),
+            (linha for linha in conteudo_job.splitlines() if "./gitleaks detect" in linha),
             "",
         )
         self.assertTrue(comando, "o job qualidade deve executar Gitleaks")
-        self.assertNotIn("--log-opts", ci)
+        self.assertNotIn("--log-opts", conteudo_job)
         self.assertIn("--redact", comando)
 
 
