@@ -42,7 +42,6 @@ Ao escalar, entregue: tarefa, ponto exato da trava, evidência do que foi tentad
 A classificação da VTX-252 cobre somente o núcleo; projetos-piloto permanecem fora do escopo desta fila.
 O `scripts/pacote_contexto.py` inclui o perfil explícito para essas tarefas no pacote gerado. Para uma tarefa ainda não classificada, o pacote declara isso sem inferir perfil a partir de `tamanho` P/M/G; a classificação deve ser registrada nesta matriz antes da execução. Segurança, permissão, credencial ou produção exige perfil médio ou maior e revisão independente.
 
-
 ## Matriz operacional de execução
 
 Use a linha da tarefa como limite inicial, não como meta de produtividade. Os lotes são deliberadamente pequenos para facilitar revisão e rollback. "Contexto mínimo" significa o conjunto que precisa estar disponível antes da primeira alteração; evidências adicionais são abertas sob demanda.
