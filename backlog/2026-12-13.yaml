@@ -48,6 +48,12 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Validador de memória no formato O-NNN, com datas ausentes, inválidas e vencidas cobertas por testes; uso manual documentado. A matriz de capacidade passa a classificar VTX-272 como perfil médio. Modelos completos, geração no projeto e checkpoint operacional continuam pendentes; tarefa permanece em andamento."
+  - id: VTX-300
+    titulo: "Metadados de maturidade e descoberta da base de conhecimento"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Incremento inicial em branch vtx-300-metadados-maturidade: catálogo estruturado com 4/107 documentos; validador detecta ausência, campos, maturidade/tipo, referências quebradas e revisão vencida. Cobertura restante de 103 documentos foi explicitamente reportada, sem inferir metadados."
   - id: VTX-249
     titulo: "Painel monitorado"
     area: "Plataforma interna"

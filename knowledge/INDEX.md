@@ -3,6 +3,10 @@
 Formato padrão de cada documento: **Conceitos → Metodologia → Exemplos → Checklist → Fontes**.
 Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROADMAP.md).
 
+## Catálogo e maturidade documental
+
+O [catálogo documental](catalogo.yaml) registra tipo, maturidade, proprietário, data e intervalo de revisão, evidência e referências verificáveis. O validador identifica documentos ainda sem registro, campos ausentes, referências quebradas e revisões vencidas. A ausência de metadados não é preenchida por inferência: cada documento entra no catálogo após revisão e evidência. Execute `python scripts/validar_catalogo.py`. A cobertura atual é incremental e os documentos não catalogados permanecem explicitamente pendentes.
+
 ## Busca por intenção (roteamento)
 
 A descoberta por intenção usa o registro estruturado [roteamento.json](roteamento.json). Cada documento roteável declara gatilhos, palavras-chave, papel recomendado, stack, pré-requisitos, tamanho estimado, última revisão, exemplo canônico e quando não usar.
