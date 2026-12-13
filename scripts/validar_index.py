@@ -120,7 +120,9 @@ def validar(data, root=ROOT):
         if isinstance(prompt, str) and prompt.strip():
             prompt_path = root / ".github" / "prompts" / f"{prompt}.prompt.md"
             if not prompt_path.is_file():
-                errors.append(f"{label}: prompt sem arquivo {prompt_path.relative_to(root)}")
+                errors.append(
+                    f"{label}: prompt sem arquivo {prompt_path.relative_to(root)}"
+                )
         role = doc.get("papel")
         if isinstance(role, str) and role.strip():
             if not (root / "agents" / f"{role}.md").is_file():
