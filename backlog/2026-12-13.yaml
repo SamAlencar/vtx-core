@@ -90,3 +90,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "33 itens adotados migrados com licença SPDX, pin, auditoria, receita e campos operacionais; descartados com motivo e substituto. Schema e testes negativos adicionados, incluindo teto de 90 dias e existência de exemplo local. Restam 31 itens em avaliação, sem promoção por inferência; dependências VTX-267 e VTX-276 ainda não concluídas."
+
+  - id: VTX-276
+    titulo: "Versões e documentação oficial pinadas por stack"
+    area: "Ferramentas"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Baseline documentada em knowledge/ferramentas/versoes-pinadas.md com fontes nos manifests/lockfiles de templates/api, templates/web-next, templates/site e pyproject.toml. API/Site alinhados a npm@11.21.1 (valor já usado por Web Next); test_versoes_pinadas.py verifica paridade e pins. Expo e lockfile Python declarados como lacunas, sem inventar versões. Aguardar CI e revisão independente."
