@@ -3,6 +3,30 @@
 Formato padrão de cada documento: **Conceitos → Metodologia → Exemplos → Checklist → Fontes**.
 Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROADMAP.md).
 
+## Busca por intenção (roteamento)
+
+A descoberta por intenção usa o registro estruturado [roteamento.json](roteamento.json). Cada documento roteável declara gatilhos, palavras-chave, papel recomendado, stack, pré-requisitos, tamanho estimado, última revisão, exemplo canônico e quando não usar.
+
+| Quero... | Documento inicial |
+|---|---|
+| começar uma tarefa e carregar contexto | [Cartão de partida](processos/cartao-de-partida.md) |
+| montar pacote de contexto e reduzir tokens | [Pacote de contexto](processos/pacote-de-contexto.md) |
+| escolher papel/agente | [Roteador de papel](processos/roteador-de-papel.md) |
+| definir escopo e critérios de aceite | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) |
+| desenhar arquitetura e ADR | [Arquitetura de software](engenharia/arquitetura-de-software.md) |
+| projetar API e endpoints | [Design de APIs](tecnologia/design-de-apis.md) |
+| modelar banco e dados | [Modelagem de dados](tecnologia/modelagem-de-dados.md) |
+| implementar interface web | [Frontend web](tecnologia/frontend-web.md) |
+| desenvolver aplicativo mobile | [Mobile](tecnologia/mobile.md) |
+| planejar testes e QA | [Testes e qualidade](engenharia/testes-e-qualidade.md) |
+| configurar Git e CI/CD | [Git e CI/CD](engenharia/git-e-ci-cd.md) |
+| revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md) |
+| instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
+| fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
+| versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
+
+**Contrato para novos documentos roteáveis:** incluir entrada em roteamento.json com todos os metadados obrigatórios e uma intenção simulada que encontre o documento no top 3. Validar com `python scripts/validar_index.py` e `python -m unittest tests.test_validar_index`. Documentos fora da descoberta por intenção permanecem no catálogo geral, sem serem anunciados como roteáveis.
+
 ## Roteiro por intenção
 
 | Quero... | Comece por |
