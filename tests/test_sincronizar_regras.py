@@ -80,14 +80,14 @@ class TestSincronizarRegras(unittest.TestCase):
 
             alvo = desatualizado / GERIDOS[0][1]
             alvo.parent.mkdir(parents=True, exist_ok=True)
-            alvo.write_text("alteração local do cliente\\n", encoding="utf-8")
+            alvo.write_text("alteração local do cliente\n", encoding="utf-8")
             ausente = desatualizado / GERIDOS[1][1]
             manifesto = raiz / "clientes.txt"
             manifesto.write_text(
-                "# caminhos relativos ao manifesto\\n"
-                "cliente-atualizado\\n"
-                "cliente-desatualizado\\n"
-                "cliente-desatualizado\\n",
+                "# caminhos relativos ao manifesto\n"
+                "cliente-atualizado\n"
+                "cliente-desatualizado\n"
+                "cliente-desatualizado\n",
                 encoding="utf-8",
             )
 
@@ -95,7 +95,7 @@ class TestSincronizarRegras(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stderr)
             self.assertIn("desatualizado: cliente-desatualizado:", r.stdout)
             self.assertIn("verificados: 2; desatualizados: 1; inválidos: 0", r.stdout)
-            self.assertEqual(alvo.read_text(encoding="utf-8"), "alteração local do cliente\\n")
+            self.assertEqual(alvo.read_text(encoding="utf-8"), "alteração local do cliente\n")
             self.assertFalse(ausente.exists())
             self.assertNotIn("atualizado:", r.stdout)
 
@@ -103,12 +103,12 @@ class TestSincronizarRegras(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
             manifesto = raiz / "clientes.txt"
-            manifesto.write_text("nao-existe\\n", encoding="utf-8")
+            manifesto.write_text("nao-existe\n", encoding="utf-8")
             r = _rodar("--verificar-lote", str(manifesto))
             self.assertEqual(r.returncode, 2)
             self.assertIn("inválido: nao-existe", r.stderr)
 
-            manifesto.write_text("# vazio\\n\\n", encoding="utf-8")
+            manifesto.write_text("# vazio\n\n", encoding="utf-8")
             r = _rodar("--verificar-lote", str(manifesto))
             self.assertEqual(r.returncode, 2)
             self.assertIn("manifesto vazio", r.stderr)
