@@ -21,12 +21,16 @@ RAIZ = Path(__file__).resolve().parents[1]
 VERSAO_ARQUIVO = RAIZ / "templates" / "VERSION"
 
 
-def versao_templates() -> str:
-    """Lê a versão SemVer do conjunto de templates."""
-    versao = VERSAO_ARQUIVO.read_text(encoding="utf-8").strip()
+def validar_versao(versao: str) -> str:
+    """Valida o formato SemVer MAJOR.MINOR.PATCH."""
     if not re.fullmatch(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)", versao):
-        raise ValueError(f"versão inválida em {VERSAO_ARQUIVO}: {versao!r}")
+        raise ValueError(f"versão SemVer inválida: {versao!r}")
     return versao
+
+
+def versao_templates() -> str:
+    """Lê e valida a versão SemVer do conjunto de templates."""
+    return validar_versao(VERSAO_ARQUIVO.read_text(encoding="utf-8").strip())
 
 # Origem no vtx-core -> destino no repositório do cliente. As regras de
 # assuntos/stacks e a superfície VS Code têm versão própria do cliente em
@@ -251,7 +255,7 @@ def validar_destino(destino: Path) -> str | None:
     return None
 
 
-def verificar_lote(manifesto: Path) -> int:
+def verificar_lote(manifesto: Path, versao: str) -> int:
     """Verifica vários repositórios sem escrever em nenhum deles."""
     manifesto = manifesto.expanduser().resolve()
     if not manifesto.is_file():
@@ -294,7 +298,7 @@ def verificar_lote(manifesto: Path) -> int:
 
     print(
         f"verificados: {verificados}; desatualizados: {desatualizados}; "
-        f"inválidos: {invalidos}; versão esperada: {versao_templates()}"
+        f"inválidos: {invalidos}; versão esperada: {versao}"
     )
     if invalidos:
         return 2
@@ -302,11 +306,17 @@ def verificar_lote(manifesto: Path) -> int:
 
 
 def main(args: list[str]) -> int:
+    try:
+        versao = versao_templates()
+    except (OSError, ValueError) as exc:
+        print(f"Erro na versão dos templates: {exc}", file=sys.stderr)
+        return 2
+
     if args and args[0] == "--verificar-lote":
         if len(args) != 2:
             print(__doc__.strip(), file=sys.stderr)
             return 2
-        return verificar_lote(Path(args[1]))
+        return verificar_lote(Path(args[1]), versao)
 
     verificar = "--verificar" in args
     resto = [a for a in args if a != "--verificar"]
@@ -327,7 +337,7 @@ def main(args: list[str]) -> int:
         (destino / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(RAIZ / origem, destino / rel)
         print(f"atualizado: {rel}")
-    print(f"versão aplicada: {versao_templates()}")
+    print(f"versão aplicada: {versao}")
     return 0
 
 
