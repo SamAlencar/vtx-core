@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061, VTX-236, VTX-242).
+"""Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061, VTX-236, VTX-242, VTX-262).
 
 Uso: python scripts/sincronizar_regras.py [--verificar] <repo_do_cliente>
      python scripts/sincronizar_regras.py --verificar-lote <manifesto>
 
-Fonte única: a lista GERIDOS abaixo, usada também pelo bootstrap_projeto.sh.
+Fonte única: a lista GERIDOS abaixo, usada também pelo bootstrap_projeto.sh. A versão SemVer em templates/VERSION é gravada em .vtx/template-version.
 Sem --verificar, copia o que estiver diferente e lista o que mudou.
 Com --verificar, não escreve nada e sai com código 1 se algo estiver diferente.
 Nenhum outro arquivo do cliente é tocado.
@@ -12,11 +12,21 @@ Nenhum outro arquivo do cliente é tocado.
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
+VERSAO_ARQUIVO = RAIZ / "templates" / "VERSION"
+
+
+def versao_templates() -> str:
+    """Lê a versão SemVer do conjunto de templates."""
+    versao = VERSAO_ARQUIVO.read_text(encoding="utf-8").strip()
+    if not re.fullmatch(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)", versao):
+        raise ValueError(f"versão inválida em {VERSAO_ARQUIVO}: {versao!r}")
+    return versao
 
 # Origem no vtx-core -> destino no repositório do cliente. As regras de
 # assuntos/stacks e a superfície VS Code têm versão própria do cliente em
@@ -212,6 +222,7 @@ GERIDOS = (
         ".cursor/skills/writing-plans/SKILL.md",
         ".cursor/skills/writing-plans/SKILL.md",
     ),
+    ("templates/VERSION", ".vtx/template-version"),
 )
 
 
@@ -283,7 +294,7 @@ def verificar_lote(manifesto: Path) -> int:
 
     print(
         f"verificados: {verificados}; desatualizados: {desatualizados}; "
-        f"inválidos: {invalidos}"
+        f"inválidos: {invalidos}; versão esperada: {versao_templates()}"
     )
     if invalidos:
         return 2
@@ -316,6 +327,7 @@ def main(args: list[str]) -> int:
         (destino / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(RAIZ / origem, destino / rel)
         print(f"atualizado: {rel}")
+    print(f"versão aplicada: {versao_templates()}")
     return 0
 
 
