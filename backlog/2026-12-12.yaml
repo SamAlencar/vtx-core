@@ -372,3 +372,33 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Execução do lote plug and play a pedido do Samuel em 12/12/2026."
+  - id: VTX-289
+    titulo: "Cofre de segredos"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293 a pedido do Samuel; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-290
+    titulo: "Rotação de segredos"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293 a pedido do Samuel; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-291
+    titulo: "LGPD por projeto"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293 a pedido do Samuel; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-292
+    titulo: "Contas de serviço"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293 a pedido do Samuel; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-293
+    titulo: "Auditoria de acessos"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293 a pedido do Samuel; evidência: ruff limpo e testes locais antes do push."

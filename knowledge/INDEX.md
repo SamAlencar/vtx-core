@@ -105,6 +105,11 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 86 | [Auditoria periódica do repositório](processos/auditoria-periodica.md) | Processos | v1 | 2026-12-12 |
 | 87 | [Roteador de papel por intenção](processos/roteador-de-papel.md) | Processos | v1 | 2026-12-12 |
 | 88 | [Mapa de contas e acessos](operacao/contas-e-acessos.md) | Operação | v1 | 2026-12-12 |
+| 89 | [Cofre de segredos para agentes](seguranca/cofre-de-segredos.md) | Segurança | v1 | 2026-12-12 |
+| 90 | [Rotação e revogação de segredos](seguranca/rotacao-de-segredos.md) | Segurança | v1 | 2026-12-12 |
+| 91 | [Dado pessoal e LGPD por projeto](seguranca/lgpd-por-projeto.md) | Segurança | v1 | 2026-12-12 |
+| 92 | [Contas de serviço](operacao/contas-de-servico.md) | Operação | v1 | 2026-12-12 |
+| 93 | [Auditoria de uso de acessos](seguranca/auditoria-de-acessos.md) | Segurança | v1 | 2026-12-12 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.
