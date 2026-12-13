@@ -1,41 +1,149 @@
-"""Valida o catálogo coringa em knowledge/ferramentas/recursos.yaml.
+"""Valida recursos externos e metadados de maturidade da knowledge.
 
-Recurso adotado precisa de licença, uso permitido, riscos, responsável e
-data de revisão. Uso: python scripts/validar_catalogo.py
+Uso: python scripts/validar_catalogo.py
 """
+from datetime import date, timedelta
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[1]
-OBRIGATORIOS = ["id", "nome", "link", "licenca", "status", "uso_agentes",
-                "riscos", "responsavel", "revisado_em"]
+ROOT = Path(__file__).resolve().parents[1]
+OBRIGATORIOS = [
+    "id", "nome", "link", "licenca", "status", "uso_agentes",
+    "riscos", "responsavel", "revisado_em",
+]
+DOC_FIELDS = (
+    "tipo", "maturidade", "proprietario", "revisado_em",
+    "revisar_em_dias", "evidencia",
+)
+MATURIDADES = {"rascunho", "experimental", "validado", "obsoleto"}
+TIPOS = {
+    "processo", "politica", "guia", "referencia", "template",
+    "ferramenta", "arquitetura", "relatorio",
+}
 
 
 def validar(recursos):
     erros = []
     vistos = set()
-    for r in recursos:
-        rid = r.get("id", "?")
+    for recurso in recursos:
+        rid = recurso.get("id", "?")
         if rid in vistos:
             erros.append(f"{rid}: id duplicado")
         vistos.add(rid)
         for campo in OBRIGATORIOS:
-            if not r.get(campo):
+            if not recurso.get(campo):
                 erros.append(f"{rid}: falta {campo}")
-        licenca = str(r.get("licenca", "")).lower()
-        sem_licenca = any(s in licenca for s in
-                          ["não declarada", "sem licença", "desconhecida", "source-available"])
-        if r.get("status") == "adotado" and sem_licenca:
+        licenca = str(recurso.get("licenca", "")).lower()
+        sem_licenca = any(
+            termo in licenca
+            for termo in (
+                "não declarada", "sem licença", "desconhecida",
+                "source-available",
+            )
+        )
+        if recurso.get("status") == "adotado" and sem_licenca:
             erros.append(f"{rid}: adotado sem licença declarada")
+    return erros
+
+
+def validar_documentos(catalogo, root=ROOT, hoje=None):
+    """Retorna achados; ausência de registro é reportada, não inventada."""
+    hoje = hoje or date.today()
+    erros = []
+    registros = catalogo.get("documentos", [])
+    por_caminho = {}
+    for indice, item in enumerate(registros):
+        if not isinstance(item, dict):
+            erros.append(f"documentos[{indice}]: registro deve ser objeto")
+            continue
+        caminho = item.get("caminho")
+        if not isinstance(caminho, str) or not caminho.strip():
+            erros.append(f"documentos[{indice}]: caminho inválido")
+            continue
+        if caminho in por_caminho:
+            erros.append(f"{caminho}: registro duplicado")
+        por_caminho[caminho] = item
+        for campo in DOC_FIELDS:
+            if item.get(campo) in (None, ""):
+                erros.append(f"{caminho}: metadado ausente: {campo}")
+        if item.get("tipo") and item["tipo"] not in TIPOS:
+            erros.append(f"{caminho}: tipo inválido: {item['tipo']}")
+        if item.get("maturidade") and item["maturidade"] not in MATURIDADES:
+            erros.append(
+                f"{caminho}: maturidade inválida: {item['maturidade']}"
+            )
+        revisado = item.get("revisado_em")
+        intervalo = item.get("revisar_em_dias")
+        if revisado and intervalo:
+            try:
+                data = date.fromisoformat(revisado)
+                if not isinstance(intervalo, int) or intervalo < 1:
+                    raise ValueError
+                if data + timedelta(days=intervalo) < hoje:
+                    erros.append(
+                        f"{caminho}: revisão vencida desde "
+                        f"{data + timedelta(days=intervalo)}"
+                    )
+            except (TypeError, ValueError):
+                erros.append(
+                    f"{caminho}: revisado_em ou revisar_em_dias inválido"
+                )
+        for referencia in item.get("referencias", []):
+            if not isinstance(referencia, str) or not referencia.strip():
+                erros.append(f"{caminho}: referência inválida")
+                continue
+            destino = (root / referencia).resolve()
+            try:
+                destino.relative_to(root.resolve())
+            except ValueError:
+                erros.append(
+                    f"{caminho}: referência fora do repositório: {referencia}"
+                )
+                continue
+            if not destino.is_file():
+                erros.append(
+                    f"{caminho}: referência quebrada: {referencia}"
+                )
+
+    knowledge = root / "knowledge"
+    arquivos = {
+        path.relative_to(root).as_posix()
+        for path in knowledge.rglob("*.md")
+        if path.name not in {"INDEX.md", "ROADMAP.md"}
+    }
+    for caminho in sorted(arquivos - set(por_caminho)):
+        erros.append(f"{caminho}: sem registro de metadados no catálogo")
+    for caminho in sorted(set(por_caminho) - arquivos):
+        erros.append(f"{caminho}: catálogo aponta para documento inexistente")
     return erros
 
 
 def main():
     import yaml
-    dados = yaml.safe_load((RAIZ / "knowledge/ferramentas/recursos.yaml").read_text())
-    erros = validar(dados["recursos"])
+
+    recursos = yaml.safe_load(
+        (ROOT / "knowledge/ferramentas/recursos.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    catalogo = yaml.safe_load(
+        (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+    )
+    erros = validar(recursos["recursos"])
+    erros.extend(validar_documentos(catalogo))
     if erros:
-        raise SystemExit("\n".join(erros))
-    print(f"catálogo ok: {len(dados['recursos'])} recursos")
+        print("\n".join(erros))
+        faltantes = sum("sem registro de metadados" in erro for erro in erros)
+        outros = len(erros) - faltantes
+        print(
+            f"\nCatálogo: {faltantes} documentos sem registro; "
+            f"{outros} inconsistências de metadados/referências."
+        )
+        if outros:
+            raise SystemExit(1)
+    print(
+        f"catálogo de recursos ok: {len(recursos['recursos'])} recursos; "
+        f"documentos catalogados: {len(catalogo['documentos'])}"
+    )
 
 
 if __name__ == "__main__":
