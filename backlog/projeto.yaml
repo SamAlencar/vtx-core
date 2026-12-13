@@ -2571,10 +2571,10 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 19
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: backlog/decisoes.yaml + validador
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Decisões A2 hoje vivem espalhadas em diários e no bloco aprovacao. Aceite: decisão A2 nova só vale registrada com pedido, resposta e evidência; diários citam o id da decisão e o validador recusa registro incompleto.'
+  notas: 'Implementação em PR dedicado: backlog/decisoes.yaml registra decisões respondidas com ID A2-AAAA-NNN, pedido, resposta, datas, resultado e evidência; o validador exige citação no diário a partir de 14/12/2026, recusa referências inexistentes, duplicidade e registro incompleto. A regra é prospectiva para não reescrever histórico. O repositório está público temporariamente: resumos do registro devem ser sanitizados.'
 - id: VTX-258
   titulo: 'Runbook de incidentes do núcleo e do painel'
   fase: F3
