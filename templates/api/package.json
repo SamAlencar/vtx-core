@@ -17,7 +17,7 @@
     "openapi:check": "node scripts/gerar-openapi.ts --check"
   },
   "dependencies": {
-    "jose": "^6.3.0",
+    "jose": "^6.3.1",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7",
