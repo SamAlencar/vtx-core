@@ -2574,7 +2574,7 @@ tarefas:
   status: a fazer
   tamanho: M
   entregavel: backlog/decisoes.yaml + validador
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Decisões A2 hoje vivem espalhadas em diários e no bloco aprovacao. Aceite: decisão A2 nova só vale registrada com pedido, resposta e evidência; diários citam o id da decisão e o validador recusa registro incompleto.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Decisões A2 hoje vivem espalhadas em diários e no bloco aprovacao. Aceite: decisão A2 nova só vale registrada com pedido, resposta e evidência; diários citam o id da decisão e o validador recusa registro incompleto. Implementação no PR #165: registro prospectivo em backlog/decisoes.yaml com IDs A2-AAAA-NNN; o validador único do backlog cruza aprovações respondidas no mestre e nos diários, exige registro correspondente e citação no diário, recusa campos incompletos, datas retroativas, referências inválidas e padrões sensíveis. O registro legado de 12/12 foi preservado sem inventar evidências.'
 - id: VTX-258
   titulo: 'Runbook de incidentes do núcleo e do painel'
   fase: F3

@@ -59,3 +59,28 @@ tarefas:
 3. Criar/atualizar `backlog/AAAA-MM-DD.yaml` citando o id com o novo status e fazer push. O [painel público](https://samalencar.github.io/painel-central/) reflete a mudança na próxima atualização dele (cerca de 30 min), não por um workflow deste repositório.
 
 Cada id aparece no máximo uma vez por diário: mudança de status no mesmo dia atualiza a entrada existente (status e notas), sem acrescentar outra. O `scripts/validar_backlog.py` recusa id repetido no mesmo diário a partir do diário de 2026-12-12 (antes disso a mudança de status entrava como entrada nova; esses diários ficam como estão). O mesmo validador recusa id repetido no mestre. Até este ajuste, o padrão de nome dos diários no validador estava errado e nenhum diário era conferido; agora todos são.
+
+## 3. Registro central de decisões A2 — `backlog/decisoes.yaml` (VTX-257)
+
+A partir da data fixa `2026-12-14` em `vigente_desde` (o validador recusa alteração dessa data), toda decisão A2 respondida deve ter um registro central com ID estável `A2-AAAA-NNN`, data do pedido, resumo sanitizado do pedido, data da resposta, resumo sanitizado da resposta, resultado (`aprovada` ou `reprovada`), evidência verificável (link, PR ou caminho existente) e, quando ligada a uma tarefa, `tarefa_id`. O registro não substitui o bloco `aprovacao` de VTX-174: ele consolida a decisão; o bloco continua sendo a evidência da aprovação na tarefa.
+
+Cada entrada de diário que registra ou atualiza uma tarefa com decisão A2 respondida deve incluir `decisoes_a2: [A2-AAAA-NNN]`. O validador verifica completude, formato e unicidade dos IDs, datas coerentes, resultado, evidência, tarefa existente, referência válida no diário e presença da citação no diário da resposta ou posterior. A regra é prospectiva; diários anteriores à data de vigência não são reescritos. Entradas legadas anteriores a 14/12/2026 permanecem no arquivo com o formato histórico e não recebem campos ou evidências retroativas inventadas; o validador as preserva, mas só aplica o contrato novo às decisões registradas a partir da vigência.
+
+Somente o ID legado `A2-2026-12-12-segredos` é preservado no formato anterior; o validador não aceita novas entradas retrodatadas para usar o formato legado.
+
+Como o repositório está público temporariamente, `pedido`, `resposta` e `evidencia` devem conter apenas resumos e links publicáveis. Não inserir credenciais, dados pessoais, detalhes sigilosos nem o conteúdo integral da conversa; use evidência apontando para o registro apropriado.
+
+Exemplo:
+
+```yaml
+vigente_desde: "2026-12-14"
+decisoes:
+  - id: A2-2026-001
+    data_pedido: "2026-12-14"
+    pedido: "Resumo público do pedido de aprovação."
+    respondido_em: "2026-12-14"
+    resposta: "Resumo público da resposta."
+    resultado: aprovada
+    evidencia: "https://github.com/owner/repo/pull/123"
+    tarefa_id: VTX-250
+```

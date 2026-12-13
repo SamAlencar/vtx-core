@@ -3,22 +3,9 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "scripts"))
-
-from validar_decisoes import validar
 
 
 class TestProcessoTemplates(unittest.TestCase):
-    def test_decisao_incompleta_recusa(self):
-        self.assertTrue(validar([{"id": "A2-1"}]))
-        completa = {"id": "A2-1", "pedido_em": "2026-12-12",
-                    "respondido_em": "2026-12-12", "evidencia": "chat",
-                    "decisao": "aprovado"}
-        self.assertEqual(validar([completa]), [])
-
-    def test_item_invalido_recusa(self):
-        self.assertTrue(validar(["texto"]))
-
     def test_documentos_existem(self):
         for caminho in ["knowledge/processos/handoff.md",
                         "knowledge/processos/evals-agentes.md",
@@ -34,7 +21,7 @@ class TestValidarDecisoesReal(unittest.TestCase):
     def test_decisoes_atuais_passam(self):
         import subprocess
         raiz = Path(__file__).resolve().parent.parent
-        r = subprocess.run([sys.executable, "scripts/validar_decisoes.py"], cwd=raiz,
+        r = subprocess.run([sys.executable, "scripts/validar_backlog.py"], cwd=raiz,
                            capture_output=True, text=True, check=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 

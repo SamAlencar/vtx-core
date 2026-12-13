@@ -36,6 +36,12 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Ensaio local pontual anterior teve diff idêntico. PR #162 implementa espelhos Git sem --prune, snapshots .bundle datados e não sobrescritos, git fsck/bundle verify, restauração temporária, rejeição de URLs HTTP(S) com credenciais, relatórios datados e falhas por repositório com duração. Testes ampliados para caminho feliz, manifesto inválido, destino/URL divergentes, segunda execução e falha parcial. Não executado sobre inventário real nem destino externo independente. Ativos não-Git, frequência, retenção, RPO/RTO e destino definitivo seguem pendentes; custo é decisão A2. O espelho não protege sozinho contra force push: a ref atualiza na próxima sincronização; o estado anterior só permanece nos bundles anteriores, portanto a retenção desses bundles é requisito de recuperação."
+  - id: VTX-257
+    titulo: "Registro único de decisões A2"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Criado registro central prospectivo, esquema e validador com referência nos diários. Vigência planejada em 14/12/2026; PR em revisão. Não retroagir histórico; resumos publicáveis apenas enquanto o repo estiver público."
   - id: VTX-252
     titulo: "Varredura de segredos no histórico completo"
     area: "Segurança"

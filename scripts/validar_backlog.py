@@ -123,6 +123,193 @@ def ids_repetidos(tarefas) -> list[str]:
     return repetidos
 
 
+RE_ID_DECISAO_A2 = re.compile(r"^A2-\d{4}-\d{3}$")
+ID_LEGADOS_A2 = {"A2-2026-12-12-segredos"}
+CHAVES_DECISAO_A2 = {
+    "id", "data_pedido", "pedido", "respondido_em", "resposta",
+    "resultado", "evidencia", "tarefa_id", "pedido_em", "decisao",
+}
+RESULTADOS_DECISAO_A2 = {"aprovada", "reprovada"}
+PADROES_SENSIVEIS_DECISAO = (
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"\b(?:ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|xox[baprs]-|sk-[A-Za-z0-9]{10,}|AKIA[0-9A-Z]{16})"),
+    re.compile(r"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"),
+    re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
+    re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
+    re.compile(r"(?<!\d)(?:\+?55\s?)?(?:\(?\d{2}\)?\s?)?(?:9?\d{4})[-\s]?\d{4}(?!\d)"),
+)
+PADROES_SENSIVEIS_EVIDENCIA = PADROES_SENSIVEIS_DECISAO[:-1]
+
+
+def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[dict]) -> list[str]:
+    """VTX-257: valida o registro central e as referências dos diários a decisões A2."""
+    caminho = os.path.join(dir_backlog, "decisoes.yaml")
+    vigente_padrao = datetime.date(2026, 12, 14)
+    if not os.path.isfile(caminho):
+        existe_aprovacao_nova = any(
+            isinstance(t.get("aprovacao"), dict)
+            and (_data(t["aprovacao"].get("respondido_em")) or datetime.date.min) >= vigente_padrao
+            for t in projeto.get("tarefas", [])
+        )
+        tem_referencia_nova = any(
+            (_data(d.get("data")) or datetime.date.min) >= vigente_padrao
+            and any("decisoes_a2" in t or "aprovacao" in t for t in d.get("tarefas", []))
+            for d in dias
+        )
+        return ["decisoes.yaml ausente: registre a decisão A2 antes de considerar a aprovação válida"] if (
+            existe_aprovacao_nova or tem_referencia_nova
+        ) else []
+
+    try:
+        with open(caminho, encoding="utf-8") as fh:
+            registro = ler_yaml(fh) or {}
+    except (OSError, yaml.YAMLError) as exc:
+        return [f"decisoes.yaml: não foi possível ler o registro ({type(exc).__name__})"]
+    if not isinstance(registro, dict):
+        return ["decisoes.yaml: raiz precisa ser um mapa"]
+    erros = [
+        f"decisoes.yaml: chave desconhecida {k!r}"
+        for k in sorted(set(registro) - {"vigente_desde", "decisoes"})
+    ]
+    vigente = _data(registro.get("vigente_desde"))
+    if vigente is None:
+        erros.append("decisoes.yaml: vigente_desde precisa estar no formato AAAA-MM-DD")
+        vigente = vigente_padrao
+    elif vigente != vigente_padrao:
+        erros.append("decisoes.yaml: vigente_desde é fixo em 2026-12-14; não retroceda nem adie a regra")
+    decisoes = registro.get("decisoes")
+    if not isinstance(decisoes, list):
+        erros.append("decisoes.yaml: decisoes precisa ser uma lista")
+        decisoes = []
+
+    tarefas = {str(t.get("id")): t for t in projeto.get("tarefas", [])}
+    ids, por_id = set(), {}
+    for n, decisao in enumerate(decisoes, 1):
+        rotulo = f"decisoes.yaml decisão[{n}]"
+        if not isinstance(decisao, dict):
+            erros.append(f"{rotulo}: cada decisão precisa ser um mapa")
+            continue
+        for chave in sorted(set(decisao) - CHAVES_DECISAO_A2):
+            erros.append(f"{rotulo}: chave desconhecida {chave!r}")
+        did = str(decisao.get("id") or "")
+        if did in ids:
+            erros.append(f"decisoes.yaml: id duplicado {did}")
+        ids.add(did)
+        por_id[did] = decisao
+
+        data_legada = _data(decisao.get("pedido_em"))
+        if did in ID_LEGADOS_A2:
+            respondido_legado = _data(decisao.get("respondido_em"))
+            if not data_legada or data_legada >= vigente or not respondido_legado or respondido_legado >= vigente:
+                erros.append(f"{rotulo}: registro legado precisa ter pedido e resposta anteriores à vigência")
+            if not str(decisao.get("decisao") or "").strip():
+                erros.append(f"{rotulo}: decisão legada sem resumo")
+            for chave in ("evidencia", "decisao"):
+                valor = str(decisao.get(chave) or "").strip()
+                padroes = PADROES_SENSIVEIS_EVIDENCIA if chave == "evidencia" else PADROES_SENSIVEIS_DECISAO
+                if any(padrao.search(valor) for padrao in padroes):
+                    erros.append(f"{rotulo}: {chave} contém padrão de dado sensível")
+            continue
+        if "pedido_em" in decisao or "decisao" in decisao:
+            erros.append(f"{rotulo}: formato legado não permitido para decisões novas")
+        if not RE_ID_DECISAO_A2.fullmatch(did):
+            erros.append(f"{rotulo}: ID novo deve seguir A2-AAAA-NNN")
+        for chave in ("data_pedido", "pedido", "respondido_em", "resposta", "resultado", "evidencia"):
+            if decisao.get(chave) in (None, ""):
+                erros.append(f"{rotulo}: campo obrigatório ausente: {chave}")
+        datas = {}
+        for chave in ("data_pedido", "respondido_em"):
+            if decisao.get(chave) in (None, ""):
+                continue
+            datas[chave] = _data(decisao[chave])
+            if datas[chave] is None:
+                erros.append(f"{rotulo}: {chave} fora do formato AAAA-MM-DD")
+        pedido, resposta = datas.get("data_pedido"), datas.get("respondido_em")
+        if pedido and pedido < vigente:
+            erros.append(f"{rotulo}: decisão nova não pode ser retrodatada para antes da vigência")
+        if pedido and resposta and resposta < pedido:
+            erros.append(f"{rotulo}: respondido_em anterior a data_pedido")
+        resultado = str(decisao.get("resultado") or "")
+        if resultado and resultado not in RESULTADOS_DECISAO_A2:
+            erros.append(f"{rotulo}: resultado deve ser aprovada ou reprovada")
+        for chave in ("pedido", "resposta", "evidencia", "decisao"):
+            valor = str(decisao.get(chave) or "").strip()
+            padroes = PADROES_SENSIVEIS_EVIDENCIA if chave == "evidencia" else PADROES_SENSIVEIS_DECISAO
+            if valor:
+                for padrao in padroes:
+                    if padrao.search(valor):
+                        erros.append(f"{rotulo}: {chave} contém padrão de dado sensível; registre apenas resumo sanitizado")
+                        break
+        evidencia = str(decisao.get("evidencia") or "").strip()
+        if evidencia and not _evidencia_valida(evidencia, raiz):
+            erros.append(f"{rotulo}: evidencia precisa ser link, PR (#n) ou caminho existente no repositório")
+        tarefa_id = str(decisao.get("tarefa_id") or "").strip()
+        if tarefa_id and tarefa_id not in tarefas:
+            erros.append(f"{rotulo}: tarefa_id {tarefa_id} não existe no backlog")
+
+    referencias = {}
+    for dia in dias:
+        data = _data(dia.get("data"))
+        if data is None or data < vigente:
+            continue
+        for tarefa in dia.get("tarefas", []):
+            tid = str(tarefa.get("id") or "")
+            refs = tarefa.get("decisoes_a2", [])
+            if refs is None:
+                refs = []
+            if not isinstance(refs, list):
+                erros.append(f"{dia['data']} {tid}: decisoes_a2 precisa ser uma lista de IDs")
+                refs = []
+            if len(refs) != len(set(str(x) for x in refs)):
+                erros.append(f"{dia['data']} {tid}: ID repetido em decisoes_a2")
+            for valor_ref in refs:
+                referencia = str(valor_ref)
+                if referencia not in ids:
+                    erros.append(f"{dia['data']} {tid}: decisão A2 {referencia} não existe em decisoes.yaml")
+                else:
+                    decisao = por_id[referencia]
+                    if decisao.get("tarefa_id") and str(decisao["tarefa_id"]) != tid:
+                        erros.append(f"{dia['data']} {tid}: decisão {referencia} pertence à tarefa {decisao['tarefa_id']}")
+                    referencias.setdefault(referencia, []).append((data, tid))
+
+            tarefa_mestre = tarefas.get(tid, {})
+            aprovacao = tarefa.get("aprovacao") or tarefa_mestre.get("aprovacao")
+            respondido_em = _data(aprovacao.get("respondido_em")) if isinstance(aprovacao, dict) else None
+            pedido_em = _data(aprovacao.get("pedido_em")) if isinstance(aprovacao, dict) else None
+            if pedido_em and pedido_em >= vigente and not respondido_em:
+                erros.append(f"{dia['data']} {tid}: aprovação A2 nova precisa de respondido_em válido")
+            if respondido_em and respondido_em >= vigente and not refs:
+                erros.append(f"{dia['data']} {tid}: decisão A2 respondida deve citar decisoes_a2")
+
+    for tid, tarefa in tarefas.items():
+        aprovacao = tarefa.get("aprovacao")
+        if not isinstance(aprovacao, dict):
+            continue
+        respondido_em = _data(aprovacao.get("respondido_em"))
+        pedido_em = _data(aprovacao.get("pedido_em"))
+        if pedido_em and pedido_em >= vigente and not respondido_em:
+            erros.append(f"{tid}: aprovação A2 nova precisa de respondido_em válido")
+        if respondido_em and respondido_em >= vigente:
+            correspondentes = [
+                d for d in decisoes
+                if isinstance(d, dict)
+                and str(d.get("tarefa_id") or "") == tid
+                and _data(d.get("respondido_em")) == respondido_em
+                and RE_ID_DECISAO_A2.fullmatch(str(d.get("id") or ""))
+            ]
+            if not correspondentes:
+                erros.append(f"{tid}: aprovação A2 respondida em {respondido_em} não tem decisão correspondente em decisoes.yaml")
+
+    for did, decisao in por_id.items():
+        if not RE_ID_DECISAO_A2.fullmatch(did):
+            continue
+        respondido = _data(decisao.get("respondido_em"))
+        referencias_decisao = referencias.get(did, [])
+        if respondido and not any(data >= respondido for data, _ in referencias_decisao):
+            erros.append(f"decisoes.yaml {did}: algum diário deve citar o ID na data da resposta ou depois")
+    return erros
+
+
 def validar(raiz: str, dir_backlog: str) -> list[str]:
     erros = []
     mestre_path = os.path.join(dir_backlog, "projeto.yaml")
@@ -188,13 +375,14 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
             erros.append(f"{os.path.basename(caminho)}: {tid} repetida no mesmo diário; atualize a entrada existente")
 
     try:
-        projeto, _ = carregar(dir_backlog)
+        projeto, dias = carregar(dir_backlog)
     except yaml.YAMLError as exc:
         erros.append(f"backlog: YAML inválido ou chave duplicada: {exc}")
         return erros
     for t in projeto.get("tarefas", []):
         if "aprovacao" in t:
             erros += _erros_aprovacao(str(t.get("id")), t.get("status"), t["aprovacao"], raiz)
+    erros += _validar_decisoes_a2(raiz, dir_backlog, projeto, dias)
     for t in projeto.get("tarefas", []):
         if t.get("status") != "concluído":
             continue
