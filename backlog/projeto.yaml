@@ -2801,9 +2801,9 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 40
-  status: a fazer
+  status: em andamento
   entregavel: knowledge/processos/roteador-de-papel.md + script
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Dado o pedido em linguagem natural, indicar papel, prompt e pacote de contexto; teste com pedidos reais dos dois editores.'
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Implementação: scripts/roteador_papel.py reutiliza o registro lexical da VTX-265, seleciona papel, prompt e pacote de contexto, com fallback explícito; suporta Cursor e VS Code e pode acrescentar pacote por ID. Testes automatizados usam pedidos representativos e verificam papel, prompt e instruções dos dois editores. A sessão interativa real ainda não foi executada; permanece no piloto VTX-279, portanto a VTX-278 segue em andamento até evidência real. Aceite: dado o pedido em linguagem natural, indicar papel, prompt e pacote de contexto; validar os dois adaptadores e registrar a limitação do teste automatizado.'
 - id: VTX-279
   tamanho: M
   titulo: 'Piloto real no Cursor e no VS Code do Samuel'
