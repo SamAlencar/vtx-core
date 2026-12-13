@@ -36,3 +36,9 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Ensaio local de restauração em 13/12/2026: arquivo restaurado idêntico por diff. Pendência nomeada: destino definitivo do espelho, com custo é A2 do Samuel."
+  - id: VTX-252
+    titulo: "Varredura de segredos no histórico completo"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Varredura parcial em 13/12/2026 sobre o backlog atual: zero padrões de token ou chave privada. Pendência nomeada: gitleaks sobre o histórico completo num clone, que este ambiente não tem; achado real pede rotação A2 sem expor valor."
