@@ -31,7 +31,7 @@ class TestCapacidadePacoteContexto(unittest.TestCase):
             "VTX-264": "pequeno",
             "VTX-266": "médio",
             "VTX-267": "médio",
-            "VTX-272": "médio",
+            "VTX-252": "médio",\n            "VTX-272": "médio",
             "VTX-273": "médio",
         }
         for tid, perfil in esperados.items():
