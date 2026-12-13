@@ -52,10 +52,12 @@ def score(query, doc):
     return 4 * len(terms & trigger_terms) + 2 * len(terms & keyword_terms)
 
 
+def _path(doc):
+    return str(doc.get("caminho", "")) if isinstance(doc, dict) else ""
+
+
 def buscar(query, docs, limite=3):
-    ranked = sorted(
-        docs, key=lambda doc: (-score(query, doc), str(doc.get("caminho", "")))
-    )
+    ranked = sorted(docs, key=lambda doc: (-score(query, doc), _path(doc)))
     return [
         doc["caminho"] for doc in ranked[:limite]
         if score(query, doc) > 0
