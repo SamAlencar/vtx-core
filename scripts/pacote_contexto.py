@@ -70,9 +70,9 @@ LIMITE_BYTES = 2000
 def _nota(tarefa, campo):
     """Extrai um único campo estruturado das notas, sem expor o texto livre."""
     notas = str(tarefa.get("notas", "") or "")
-    padrao = rf"(?:^|\\s){re.escape(campo)}:\\s*(.*?)(?=\\s+(?:Aceite|Verificação):|$)"
+    padrao = rf"(?:^|\s){re.escape(campo)}:\s*(.*?)(?=\s+(?:Aceite|Verificação):|$)"
     m = re.search(padrao, notas, re.IGNORECASE | re.DOTALL)
-    return re.sub(r"\\s+", " ", m.group(1)).strip() if m else ""
+    return re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
 
 
 def _aceite(tarefa):
@@ -157,7 +157,7 @@ def pacote(tarefa_id, tarefas, responsavel=None):
         *[f"- {caminho}" for caminho in docs],
         f"Orçamento: máximo de {LIMITE_BYTES} bytes UTF-8 (teto conservador de tokens).",
     ]
-    saida = "\\n".join(linhas)
+    saida = "\n".join(linhas)
     tamanho = len(saida.encode("utf-8"))
     if tamanho > LIMITE_BYTES:
         raise SystemExit(
