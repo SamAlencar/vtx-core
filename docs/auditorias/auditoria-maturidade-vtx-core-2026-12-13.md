@@ -128,6 +128,7 @@ Um documento curto não é automaticamente fraco. É insuficiente quando a respo
 
 - **Severidade:** média.
 - **Arquivos:** `scripts/verificar_links.py`, `scripts/validar_catalogo.py`, `scripts/validar_decisoes.py`, `knowledge/processos/auditoria-periodica.md`.
+- **Atualização posterior (VTX-257):** a validação de decisões A2 foi consolidada em `scripts/validar_backlog.py`; o script `scripts/validar_decisoes.py` foi removido para evitar contratos duplicados. Esta auditoria preserva a fotografia do repositório no momento em que foi elaborada.
 - **Evidência:** já existem verificadores especializados. A necessidade identificada não é criar outro verificador genérico de links, mas complementar o conjunto com integridade de metadados, maturidade, referências a tarefas/entregáveis e cobertura dos templates.
 - **Impacto:** uma nova ferramenta sobreposta aumentaria manutenção sem melhorar a garantia.
 - **Melhoria:** mapear as verificações existentes e adicionar apenas regras não cobertas, integrando-as ao CI.
