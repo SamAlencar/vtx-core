@@ -167,7 +167,7 @@ Um documento curto não é automaticamente fraco. É insuficiente quando a respo
 
 ## 8. Referências e descoberta
 
-Esta auditoria é o registro do ciclo associado ao [PR #154](https://github.com/SamAlencar/vtx-core/pull/154). O roteiro recorrente permanece em `knowledge/processos/auditoria-periodica.md` e sua evolução é coberta pela VTX-260; este relatório é uma evidência histórica, não substitui o procedimento.
+Esta auditoria é o registro do ciclo associado ao [PR #154](https://github.com/SamAlencar/vtx-core/pull/154). O roteiro recorrente permanece em `knowledge/processos/auditoria-periodica.md`; o aceite da VTX-260 foi ampliado neste PR para exigir cadência explícita, checklist versionado, severidade, responsável, evidência e vínculo de fechamento. Este relatório é uma evidência histórica, não substitui o procedimento.
 
 ## 9. Critério de encerramento da auditoria
 
