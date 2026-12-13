@@ -8,7 +8,7 @@
 2. **Revisão cruzada por IA** com contexto limpo e veredito na HEAD exata (§3).
 3. **Revisão humana calibrada por risco**, mais smoke test em staging quando a classe pede (§4).
 
-O repositório privado no plano gratuito do GitHub não tem proteção de branch, então a plataforma não bloqueia merge com CI vermelho. O caminho previsto é `scripts/mesclar_pr.sh <n>` (VTX-214): o script confere os checks (`gh pr checks --json name,state,bucket`) e o veredito na HEAD exata e só então chama `gh pr merge <n> --squash --match-head-commit <sha>`. Não use `gh pr merge` direto.
+A política operacional acordada é que PRs aprovados e com todos os portões verdes sejam integrados automaticamente; agentes não executam merge manual, não chamam a API de merge e não usam `scripts/mesclar_pr.sh`. **Estado verificado em 13/12/2026:** a API do repositório retornou `allow_auto_merge=false`, `main.protected=false` e nenhum ruleset (`[]`). Portanto, o auto-merge não está habilitado/comprovado neste repositório e PRs aprovados podem permanecer abertos. A configuração administrativa necessária está pendente na VTX-250. Até que seja comprovada, registrar o bloqueio e aguardar; não contornar com merge manual.
 
 Limitações do portão, nesta versão:
 
@@ -24,8 +24,8 @@ Limitações do portão, nesta versão:
 
 ## 3. Revisão cruzada por IA
 
-- O revisor é outra sessão, com **contexto limpo** (lê o diff, a descrição e os documentos citados, não a conversa de quem escreveu) e, quando o plano oferecer, **modelo diferente** do autor ([topologia §4](topologia-de-agentes.md)).
-- O veredito fica escrito no PR, com a HEAD revisada: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, e a lista de achados com arquivo e linha.
+- O revisor deve ser outra identidade autenticada no GitHub e outra sessão, com **contexto limpo** (lê o diff, a descrição e os documentos citados, não a conversa de quem escreveu) e, quando o plano oferecer, **modelo diferente** do autor ([topologia §4](topologia-de-agentes.md)).
+- A aprovação deve aparecer como review autenticado no GitHub por identidade diferente do autor; comentário de issue escrito pelo próprio autor, inclusive menção a `@tzu-vtx`, não comprova identidade do revisor. A identidade pretendida `tzu-vtx` só pode ser considerada ativa quando houver review autenticado da App/conta correspondente. O veredito fica escrito no PR, com a HEAD revisada: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, e a lista de achados com arquivo e linha.
 - O veredito vale para aquele commit. Push novo (inclusive rebase) pede veredito novo.
 - **Aprovado com ressalvas:** o autor aplica as ressalvas que o revisor marcou como "corrigir antes do merge", registra no PR o que mudou e pede veredito novo na HEAD final. O merge só acontece com veredito **Aprovado** do revisor de IA nessa HEAD final (ou **Aprovado (aval do Samuel delegado ao Tzu)** quando o PR tem a etiqueta). **Aprovado com ressalvas** na HEAD de merge não libera. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval. Em PR com a etiqueta "precisa do Samuel", o veredito na HEAD final precisa ser **Aprovado (aval do Samuel delegado ao Tzu)** (além do CI verde). O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva). Ressalva não bloqueante vira tarefa de acompanhamento.
 - Autor e revisor nunca são a mesma sessão. Aprovar o próprio trabalho é A3.
