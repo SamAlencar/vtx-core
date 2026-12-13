@@ -96,6 +96,10 @@ def validar_memoria(caminho, hoje=None, permitir_modelo=False):
         return [f"{caminho}: nenhum arquivo Markdown encontrado"]
     erros = []
     for arquivo in arquivos:
+        if not permitir_modelo:
+            for numero, linha in enumerate(arquivo.read_text(encoding="utf-8").splitlines(), 1):
+                if DATA_PLACEHOLDER.match(linha.strip()):
+                    erros.append(f"{arquivo}:{numero}: placeholder de data não permitido")
         erros.extend(validar_arquivo(arquivo, hoje, permitir_modelo))
         if arquivo.name == "observacoes.md":
             texto = arquivo.read_text(encoding="utf-8")
