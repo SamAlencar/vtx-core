@@ -42,6 +42,12 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Tarefas reais classificadas com IDs VTX e critério de perfil."
+  - id: VTX-269
+    titulo: "Verificação rápida por área com resumo estruturado"
+    area: "Automação"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #199: revisão independente apontou falha ao tratar arquivos deletados. Correção adicionada: caminhos inexistentes não são passados a lint/testes por arquivo; exclusão de Markdown ainda aciona verificação de links. Testes adicionados para exclusão de .py, .md e .ts. Índice e roadmap atualizados. Aguardar CI e nova revisão independente da HEAD corrigida."
   - id: VTX-272
     titulo: "Memória de projeto"
     area: "Processo"
