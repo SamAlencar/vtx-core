@@ -1,5 +1,53 @@
 data: "2026-12-13"
 tarefas:
+  - id: VTX-237
+    titulo: "VS Code: fonte única e mapa Cursor para Copilot"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #103, merge 77145d7526e923299ab5dbc27c1185b809297de6, CI 48968105818 success."
+  - id: VTX-238
+    titulo: "VS Code: instruções globais e por caminho"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #104, merge ca8bb5dbc2b5fdb61ea285724dcf01794713a653, CI 48969289639 success."
+  - id: VTX-239
+    titulo: "VS Code: prompt files dos fluxos repetíveis"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #111, merge 33014926b20af61ac5cb51ceb3ece57b0d564539, CI 48973176722 success."
+  - id: VTX-240
+    titulo: "VS Code: skills e agentes por papel"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #112, merge ae82dc94fe199c465fa582bca425b9608b32fdc1, CI 48973718203 success."
+  - id: VTX-241
+    titulo: "VS Code: hooks determinísticos e MCP com menor privilégio"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #115, merge 33be71a3878aae1c18063f9230cddf0a4deea47a, CI 48979027226 success."
+  - id: VTX-242
+    titulo: "VS Code no repositório do cliente: template, bootstrap e ressincronização"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #116, merge a40be12f615c277b9d21b53e729e07296698f797, CI 48981669587 success."
+  - id: VTX-243
+    titulo: "VS Code: validação automática da paridade Cursor x Copilot no CI"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #118, merge 971923f865ee2ef6fab0cbdecd69285ae1322514, CI 48983989559 success."
+  - id: VTX-244
+    titulo: "VS Code: piloto de uso real e guia curto de operação"
+    area: "Integração VS Code"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #119, merge 005809f1c025ee3df7071b5bbe1cfabb650dd455, CI 48986013105 success. Piloto via conector GitHub; sessão real nos editores do Samuel permanece na VTX-279."
   - id: VTX-263
     titulo: "Cartão de partida do agente em até 2 mil tokens"
     area: "Processo"
