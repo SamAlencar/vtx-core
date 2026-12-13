@@ -7,7 +7,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 
 | Quero... | Comece por |
 |---|---|
-| começar uma tarefa | [Cartão de partida](processos/cartao-de-partida.md) e `scripts/pacote_contexto.py` |
+| começar uma tarefa | [Cartão de partida](processos/cartao-de-partida.md), [pacote de contexto](processos/pacote-de-contexto.md) e `scripts/pacote_contexto.py` |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
@@ -115,6 +115,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 96 | [Redução de aprovações repetidas](processos/reducao-de-aprovacoes.md) | Processos | v1 | 2026-12-12 |
 | 97 | [Auditoria de maturidade do VTX-core](../docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md) | Processos | v1 | 2026-12-13 |
 | 98 | [Atualização de dependências com Dependabot](processos/atualizacao-dependencias.md) | Processos | v1 | 2026-12-13 |
+| 99 | [Pacote de contexto por tarefa](processos/pacote-de-contexto.md) | Processos | v1 | 2026-12-13 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.
