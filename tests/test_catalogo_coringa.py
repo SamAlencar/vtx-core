@@ -21,6 +21,24 @@ class TestCatalogoCoringa(unittest.TestCase):
         )
         self.assertEqual(validar(dados["recursos"]), [])
 
+    def test_guia_vscode_catalogado_com_maturidade_experimental(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        registro = next(
+            item for item in catalogo["documentos"]
+            if item["caminho"] == "knowledge/templates/vscode/README.md"
+        )
+        self.assertEqual(registro["tipo"], "guia")
+        self.assertEqual(registro["maturidade"], "experimental")
+        self.assertEqual(registro["proprietario"], "agente-orquestrador")
+        self.assertEqual(registro["revisado_em"], "2026-12-12")
+        self.assertIn("VTX-279", registro["evidencia"])
+        for referencia in registro["referencias"]:
+            self.assertTrue((ROOT / referencia).is_file(), referencia)
+
     def test_adotado_sem_licenca_recusa(self):
         recurso = {
             "id": "x",
