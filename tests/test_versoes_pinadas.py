@@ -1,0 +1,82 @@
+"""VTX-276: verifica a paridade entre manifests, lockfiles e catálogo de versões."""
+
+import json
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TEMPLATES = ("api", "web-next", "site")
+NPM_PIN = "npm@11.21.1"
+
+
+class TestVersoesPinadas(unittest.TestCase):
+    def test_templates_node_declararam_runtime_gerenciador_e_lockfile(self):
+        for nome in TEMPLATES:
+            with self.subTest(template=nome):
+                pasta = ROOT / "templates" / nome
+                pacote = json.loads(
+                    (pasta / "package.json").read_text(encoding="utf-8")
+                )
+                lock = json.loads(
+                    (pasta / "package-lock.json").read_text(encoding="utf-8")
+                )
+                self.assertEqual(pacote["engines"]["node"], "24.x")
+                self.assertEqual(pacote["packageManager"], NPM_PIN)
+                self.assertEqual(lock["lockfileVersion"], 3)
+                raiz = lock["packages"][""]
+                self.assertEqual(
+                    raiz.get("dependencies", {}), pacote.get("dependencies", {})
+                )
+                self.assertEqual(
+                    raiz.get("devDependencies", {}),
+                    pacote.get("devDependencies", {}),
+                )
+                for dependencia in (
+                    *pacote.get("dependencies", {}),
+                    *pacote.get("devDependencies", {}),
+                ):
+                    with self.subTest(template=nome, dependencia=dependencia):
+                        resolvida = lock["packages"].get(
+                            f"node_modules/{dependencia}"
+                        )
+                        self.assertIsNotNone(resolvida)
+                        self.assertTrue(resolvida.get("version"))
+
+    def test_python_tem_pins_diretos_exatos_e_requisito_de_runtime(self):
+        dados = tomllib.loads(
+            (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(dados["project"]["requires-python"], ">=3.12")
+        for requisito in (
+            *dados["project"]["dependencies"],
+            *dados["project"]["optional-dependencies"]["dev"],
+        ):
+            with self.subTest(requisito=requisito):
+                self.assertIn("==", requisito)
+
+    def test_documento_reflete_baseline_e_limites_reais(self):
+        texto = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
+            encoding="utf-8"
+        )
+        for trecho in (
+            "2026-12-13",
+            "npm@11.21.1",
+            "Node 24.x",
+            "Next 15.5.29",
+            "React/React DOM 19.3.1",
+            "Supabase JS 2.120.0",
+            "Playwright 1.65.2",
+            "Vitest 5.1.2",
+            "IfcOpenShell 0.9.0.post1",
+            "não há template Expo",
+            "não existe lockfile Python",
+            "https://nodejs.org/docs/latest/api/",
+            "https://nextjs.org/docs",
+            "https://docs.python.org/3/",
+        ):
+            self.assertIn(trecho.lower(), texto.lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
