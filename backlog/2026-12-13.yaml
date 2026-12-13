@@ -12,6 +12,12 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Implementação em PR #177: aceite, papel, entregável e verificação explícitos; exemplo e recursos roteados; três tarefas reais, determinismo e orçamento UTF-8 validados no CI."
+  - id: VTX-265
+    titulo: "INDEX da knowledge roteável por intenção"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #180 integrou o primeiro incremento, mas a revisão independente encontrou três bloqueios: inventário não detectava Markdown novo, não exigia intenção por documento e omitia seis destinos do roteiro transversal. PR #181 implementa inventário completo da knowledge, 21 documentos roteáveis com intenção top 3 e 88 exclusões com justificativa. CI e nova revisão independente pendentes; não marcar concluído antes do aceite na HEAD exata."
   - id: VTX-255
     titulo: "Alerta de cliente defasado na ressincronização"
     area: "Integração Cursor"

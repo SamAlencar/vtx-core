@@ -323,7 +323,7 @@
         "autorização",
         "vulnerabilidade"
       ],
-      "papel": "revisor",
+      "papel": "especialistas",
       "stack": [
         "OWASP",
         "ASVS",
@@ -421,6 +421,177 @@
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "templates/VERSION",
       "quando_nao_usar": "Não usar para versionar aplicação ou dependências."
+    },
+    {
+      "caminho": "knowledge/processos/governanca-e-aprovacoes.md",
+      "gatilhos": [
+        "saber se posso decidir sozinho",
+        "governança e aprovações",
+        "decisão A2",
+        "pedir aprovação"
+      ],
+      "palavras_chave": [
+        "governança",
+        "autonomia",
+        "Samuel",
+        "risco",
+        "aprovação",
+        "A2"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "VTX",
+        "GitHub"
+      ],
+      "pre_requisitos": [
+        "pedido e impacto identificados"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/processos/governanca-e-aprovacoes.md",
+      "quando_nao_usar": "Não substitui os portões específicos do fluxo de cada tipo de projeto."
+    },
+    {
+      "caminho": "knowledge/processos/fluxo-entre-agentes.md",
+      "gatilhos": [
+        "passar trabalho para outro agente",
+        "handoff entre agentes",
+        "coordenar etapas"
+      ],
+      "palavras_chave": [
+        "fluxo",
+        "handoff",
+        "agentes",
+        "WIP",
+        "responsabilidade"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "GitHub",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "tarefa triada e artefato de entrada"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/processos/fluxo-entre-agentes.md",
+      "quando_nao_usar": "Não substitui o fluxo especializado por tipo de projeto."
+    },
+    {
+      "caminho": "knowledge/processos/capacidade-e-escalacao.md",
+      "gatilhos": [
+        "saber meu limite de contexto",
+        "avaliar capacidade do agente",
+        "escalar tarefa"
+      ],
+      "palavras_chave": [
+        "capacidade",
+        "contexto",
+        "tokens",
+        "perfil",
+        "escalação"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "tarefa e pacote de contexto estimados"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/processos/capacidade-e-escalacao.md",
+      "quando_nao_usar": "Não substitui a medição real de contexto ou a decisão A2."
+    },
+    {
+      "caminho": "knowledge/processos/memoria-de-projeto.md",
+      "gatilhos": [
+        "retomar tarefa pausada",
+        "atualizar memória de projeto",
+        "criar checkpoint"
+      ],
+      "palavras_chave": [
+        "memória",
+        "frescor",
+        "compactação",
+        "checkpoint",
+        "retomada"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "VTX",
+        "Git"
+      ],
+      "pre_requisitos": [
+        "projeto e fonte atual identificados"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/templates/memoria-projeto/README.md",
+      "quando_nao_usar": "Não usar memória antiga sem conferir código e backlog atuais."
+    },
+    {
+      "caminho": "knowledge/ferramentas/bibliotecas-e-recursos.md",
+      "gatilhos": [
+        "usar biblioteca ou repositório externo",
+        "avaliar skill ou MCP",
+        "descobrir recurso externo"
+      ],
+      "palavras_chave": [
+        "biblioteca",
+        "repositório",
+        "skill",
+        "MCP",
+        "licença",
+        "pin"
+      ],
+      "papel": "arquiteto",
+      "stack": [
+        "Git",
+        "GitHub",
+        "MCP"
+      ],
+      "pre_requisitos": [
+        "necessidade técnica e restrições identificadas"
+      ],
+      "tamanho_estimado": "G",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/ferramentas/bibliotecas-e-recursos.md",
+      "quando_nao_usar": "Não autoriza instalação, envio de dados ou adoção com custo sem os portões aplicáveis."
+    },
+    {
+      "caminho": "knowledge/processos/porta-para-producao.md",
+      "gatilhos": [
+        "entregar e mesclar porta para produção",
+        "validar PR antes do merge",
+        "preparar publicação"
+      ],
+      "palavras_chave": [
+        "CI",
+        "revisão",
+        "merge",
+        "produção",
+        "veredito",
+        "HEAD"
+      ],
+      "papel": "qa",
+      "stack": [
+        "Git",
+        "GitHub Actions",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "PR aberto, HEAD identificada e critérios de aceite definidos"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/processos/porta-para-producao.md",
+      "quando_nao_usar": "Não autoriza deploy em produção, gasto, comunicação externa ou tratamento de dados pessoais."
     }
   ],
   "intencoes": [
@@ -483,6 +654,384 @@
     {
       "consulta": "versionar templates com SemVer changelog",
       "esperado": "knowledge/processos/versionamento-templates.md"
+    },
+    {
+      "consulta": "saber se posso decidir sozinho governança aprovações decisão A2",
+      "esperado": "knowledge/processos/governanca-e-aprovacoes.md"
+    },
+    {
+      "consulta": "passar trabalho para outro agente handoff fluxo entre agentes",
+      "esperado": "knowledge/processos/fluxo-entre-agentes.md"
+    },
+    {
+      "consulta": "saber meu limite de contexto capacidade do agente escalação",
+      "esperado": "knowledge/processos/capacidade-e-escalacao.md"
+    },
+    {
+      "consulta": "retomar tarefa pausada memória de projeto checkpoint",
+      "esperado": "knowledge/processos/memoria-de-projeto.md"
+    },
+    {
+      "consulta": "usar biblioteca ou repositório externo avaliar skill MCP licença",
+      "esperado": "knowledge/ferramentas/bibliotecas-e-recursos.md"
+    },
+    {
+      "consulta": "entregar e mesclar validar PR revisão CI porta para produção",
+      "esperado": "knowledge/processos/porta-para-producao.md"
+    }
+  ],
+  "fora_roteamento": [
+    {
+      "caminho": "knowledge/INDEX.md",
+      "motivo": "Índice de navegação da base; os destinos estão cadastrados separadamente."
+    },
+    {
+      "caminho": "knowledge/ROADMAP.md",
+      "motivo": "Plano de evolução e status; não é procedimento técnico para roteamento de tarefas."
+    },
+    {
+      "caminho": "knowledge/design/principios-de-ux.md",
+      "motivo": "Referência especializada de UX/design, acionada em tarefas de interface."
+    },
+    {
+      "caminho": "knowledge/engenharia/bim/versionamento-ifc.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/evals-de-ambiente.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/golden-paths.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/ia/funcoes-de-dominio.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/ia/orquestracao-llm.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/mapa-de-codebase.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/padroes-de-codigo.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/padroes-de-projeto-ddd.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/pagamentos.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/verificacao-rapida.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/ferramentas/README.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/avaliacoes/graphify.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/backend/appwrite.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/backend/firebase.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/backend/supabase.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/ci-cd/cloudflare.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/ci-cd/docker.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/ci-cd/github-actions.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/comunicacao/google-workspace.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/design/figma.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/hospedagem/vercel.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/ia-dev/cursor.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/mobile/expo.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/observabilidade/sentry.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/pagamentos/stripe-mercado-pago.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/piloto-trail-code.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/radar.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/revisao-periodica.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/ferramentas/versoes-pinadas.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
+      "caminho": "knowledge/gestao/estimativas.md",
+      "motivo": "Material de gestão especializado, acionado pelo planejamento e pelo papel de produto/orquestração."
+    },
+    {
+      "caminho": "knowledge/gestao/gestao-de-projetos.md",
+      "motivo": "Material de gestão especializado, acionado pelo planejamento e pelo papel de produto/orquestração."
+    },
+    {
+      "caminho": "knowledge/operacao/contas-de-servico.md",
+      "motivo": "Runbook ou referência operacional especializada; a entrada geral é observabilidade/backup e o incidente direciona ao procedimento específico."
+    },
+    {
+      "caminho": "knowledge/operacao/contas-e-acessos.md",
+      "motivo": "Runbook ou referência operacional especializada; a entrada geral é observabilidade/backup e o incidente direciona ao procedimento específico."
+    },
+    {
+      "caminho": "knowledge/operacao/devops-sre.md",
+      "motivo": "Runbook ou referência operacional especializada; a entrada geral é observabilidade/backup e o incidente direciona ao procedimento específico."
+    },
+    {
+      "caminho": "knowledge/operacao/hospedagem-por-cliente.md",
+      "motivo": "Runbook ou referência operacional especializada; a entrada geral é observabilidade/backup e o incidente direciona ao procedimento específico."
+    },
+    {
+      "caminho": "knowledge/operacao/incidentes.md",
+      "motivo": "Runbook ou referência operacional especializada; a entrada geral é observabilidade/backup e o incidente direciona ao procedimento específico."
+    },
+    {
+      "caminho": "knowledge/operacao/suporte-e-sla.md",
+      "motivo": "Runbook ou referência operacional especializada; a entrada geral é observabilidade/backup e o incidente direciona ao procedimento específico."
+    },
+    {
+      "caminho": "knowledge/organizacao/papeis-de-agentes.md",
+      "motivo": "Catálogo de papéis; a descoberta ocorre pelo roteador de papel."
+    },
+    {
+      "caminho": "knowledge/processos/atualizacao-dependencias.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/auditoria-periodica.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/busca-de-repositorios.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/evals-agentes.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/fluxos/agente-ia.md",
+      "motivo": "Fluxo específico de tipo de projeto, selecionado após a triagem; não é uma intenção transversal."
+    },
+    {
+      "caminho": "knowledge/processos/fluxos/api-integracoes.md",
+      "motivo": "Fluxo específico de tipo de projeto, selecionado após a triagem; não é uma intenção transversal."
+    },
+    {
+      "caminho": "knowledge/processos/fluxos/app-mobile.md",
+      "motivo": "Fluxo específico de tipo de projeto, selecionado após a triagem; não é uma intenção transversal."
+    },
+    {
+      "caminho": "knowledge/processos/fluxos/entrevista-cliente.md",
+      "motivo": "Fluxo específico de tipo de projeto, selecionado após a triagem; não é uma intenção transversal."
+    },
+    {
+      "caminho": "knowledge/processos/fluxos/manutencao-evolucao.md",
+      "motivo": "Fluxo específico de tipo de projeto, selecionado após a triagem; não é uma intenção transversal."
+    },
+    {
+      "caminho": "knowledge/processos/fluxos/mvp-poc.md",
+      "motivo": "Fluxo específico de tipo de projeto, selecionado após a triagem; não é uma intenção transversal."
+    },
+    {
+      "caminho": "knowledge/processos/fluxos/sistema-web-saas.md",
+      "motivo": "Fluxo específico de tipo de projeto, selecionado após a triagem; não é uma intenção transversal."
+    },
+    {
+      "caminho": "knowledge/processos/fluxos/site-landing-page.md",
+      "motivo": "Fluxo específico de tipo de projeto, selecionado após a triagem; não é uma intenção transversal."
+    },
+    {
+      "caminho": "knowledge/processos/fluxos/triagem.md",
+      "motivo": "Fluxo específico de tipo de projeto, selecionado após a triagem; não é uma intenção transversal."
+    },
+    {
+      "caminho": "knowledge/processos/handoff.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/metricas-software-house.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/onboarding-agente.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/operacao-de-agentes.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/orientacoes-agentes-ia.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/pesquisa-de-dominio.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/pontos-de-aprovacao.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/reducao-de-aprovacoes.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/scrum-kanban-agentes.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/processos/topologia-de-agentes.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
+    },
+    {
+      "caminho": "knowledge/projetos-internos/plataforma-acompanhamento.md",
+      "motivo": "Documento específico de projeto interno, não orientação transversal reutilizável."
+    },
+    {
+      "caminho": "knowledge/seguranca/auditoria-de-acessos.md",
+      "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
+    },
+    {
+      "caminho": "knowledge/seguranca/auditoria-de-skills.md",
+      "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
+    },
+    {
+      "caminho": "knowledge/seguranca/cofre-de-segredos.md",
+      "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
+    },
+    {
+      "caminho": "knowledge/seguranca/isolamento-clientes.md",
+      "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
+    },
+    {
+      "caminho": "knowledge/seguranca/lgpd-compliance.md",
+      "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
+    },
+    {
+      "caminho": "knowledge/seguranca/lgpd-por-projeto.md",
+      "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
+    },
+    {
+      "caminho": "knowledge/seguranca/rotacao-de-segredos.md",
+      "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
+    },
+    {
+      "caminho": "knowledge/seguranca/supply-chain.md",
+      "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
+    },
+    {
+      "caminho": "knowledge/tecnologia/competencias-especializadas.md",
+      "motivo": "Referência técnica específica de stack; é selecionada após arquitetura e delimitação do componente."
+    },
+    {
+      "caminho": "knowledge/tecnologia/stack-de-referencia.md",
+      "motivo": "Referência técnica específica de stack; é selecionada após arquitetura e delimitação do componente."
+    },
+    {
+      "caminho": "knowledge/tecnologia/ux-ui-acessibilidade.md",
+      "motivo": "Referência técnica específica de stack; é selecionada após arquitetura e delimitação do componente."
+    },
+    {
+      "caminho": "knowledge/templates/cursor/README.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/historia-de-usuario.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/memoria-projeto/README.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/memoria-projeto/contexto-ativo.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/memoria-projeto/decisions.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/memoria-projeto/observacoes.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/memoria-projeto/padroes.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/memoria-projeto/troubleshooting.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/projeto.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/relatorios.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/retrospectiva.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/vscode/README.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
     }
   ]
 }
