@@ -9,15 +9,15 @@ tarefas:
   - id: VTX-264
     titulo: "Gerador de pacote de contexto por tarefa"
     area: "Automação"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
-    notas: "Implementação em PR #177: aceite, papel, entregável e verificação explícitos; exemplo e recursos roteados; três tarefas reais, determinismo e orçamento UTF-8 validados no CI."
+    notas: "PR #177 integrado automaticamente em 13/12/2026 (merge 504fc348f9fa7a727edc70a2987f53a69a6cc70b). Gerador validado com três tarefas reais, determinismo, orçamento UTF-8, aceite, papel, entregável, verificação e contexto roteado; CI aprovado."
   - id: VTX-265
     titulo: "INDEX da knowledge roteável por intenção"
     area: "Base de Conhecimento"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
-    notas: "PR #180 integrou o primeiro incremento, mas a revisão independente encontrou três bloqueios: inventário não detectava Markdown novo, não exigia intenção por documento e omitia seis destinos do roteiro transversal. PR #181 implementa inventário completo da knowledge, 21 documentos roteáveis com intenção top 3 e 88 exclusões com justificativa. CI e nova revisão independente pendentes; não marcar concluído antes do aceite na HEAD exata."
+    notas: "PR #181 integrado automaticamente em 13/12/2026 (merge 92e142eaf601e0bda4288823e19dcbeb837bdbc5). Inventário completo: 109 Markdown, 21 roteáveis com intenção no top 3 e 88 exclusões justificadas; validador impede novos documentos sem classificação e verifica papéis/prompts. CI e revisão independente aprovados na HEAD final."
   - id: VTX-255
     titulo: "Alerta de cliente defasado na ressincronização"
     area: "Integração Cursor"
@@ -27,9 +27,9 @@ tarefas:
   - id: VTX-278
     titulo: "Roteador de papel por intenção"
     area: "Processo"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
-    notas: "Implementado script scripts/roteador_papel.py, que reutiliza roteamento.json e devolve papel, prompt, correspondências e contexto; aceita Cursor/VS Code e ID opcional para gerar pacote da tarefa. Testes automatizados usam pedidos representativos dos dois editores. Não houve sessão real no Cursor nem no VS Code; esse aceite operacional permanece na VTX-279."
+    notas: "PR #183 integrado automaticamente em 13/12/2026 (merge c3e54b644bc8be8cc90cc15637bd4d4892b103aa); follow-up da revisão independente PR #185 integrado (merge 869651d2d8d2fa45704a940643a1952e3f55054c). Roteador reutiliza roteamento.json, seleciona papel/prompt/contexto, suporta Cursor e VS Code e fallback explícito; testes automatizados e CI aprovados. Sessões reais nos editores foram explicitamente separadas na VTX-279, fora do escopo desta tarefa."
   - id: VTX-267
     titulo: "Protocolo search-first"
     area: "Processo"
