@@ -22,4 +22,4 @@ Ao pausar uma tarefa longa, grave checkpoint: objetivo, feito com evidência, pr
 
 ## Validação
 
-Antes de usar ou compactar memória, rode `python scripts/validar_memoria.py <arquivo-de-observacoes>`: ele sinaliza observação sem data, com data inválida ou vencida há mais de 180 dias, no formato real de blocos `## O-NNN`.
+Cada arquivo do memory bank declara responsável, data de revisão e validade em dias. Antes de usar ou compactar memória, rode `python scripts/validar_memoria.py docs/memoria/`: o comando valida esses metadados em todos os Markdown e também sinaliza observações sem data, com data inválida ou vencida. Para conferir os modelos ainda com placeholders, use `python scripts/validar_memoria.py --template knowledge/templates/memoria-projeto/`.
