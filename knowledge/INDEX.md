@@ -32,6 +32,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
 | retomar tarefa pausada | [Memória de projeto](processos/memoria-de-projeto.md) |
+| verificar alterações antes de commit/push | `python scripts/verificar.py [--base main]` (somente leitura; inclui commits, staged, unstaged e untracked) |
 | usar biblioteca ou repositório externo | [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
 | entregar e mesclar | [Porta para produção](processos/porta-para-producao.md) |
 
