@@ -2608,7 +2608,7 @@ tarefas:
   entregavel: knowledge/processos/auditoria-periodica.md
   depende_de:
   - VTX-239
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Cadência definida de auditoria somente leitura (prompt auditar-repositorio), com achados virando tarefas ou descartados com motivo. Aceite: primeira auditoria executada na cadência e registro no diário.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-04. Definir cadência explícita (mensal como padrão inicial, revisável), escopo mínimo, checklist versionado, comandos/amostragem, severidade, responsável, evidência e vínculo de cada achado a tarefa/PR; auditoria somente leitura pelo prompt auditar-repositorio. Aceite: procedimento permite repetir o ciclo, cada achado tem evidência, severidade, decisão (tarefa ou descarte justificado), responsável e referência de fechamento; primeira execução registrada no diário.'
 - id: VTX-261
   titulo: 'Template de estimativa e escopo técnico para proposta'
   fase: F14
@@ -3026,7 +3026,7 @@ tarefas:
   prioridade: 62
   status: a fazer
   tamanho: M
-  entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_validar_catalogo.py
+  entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_catalogo_coringa.py
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achados A-09 e A-11. Definir tipo documental, estado de maturidade (rascunho, experimental, validado, obsoleto), proprietário e data/regras de revisão no índice/catálogo. Estender validar_catalogo.py e seus testes existentes para detectar metadados ausentes, referências quebradas e revisão vencida, sem criar verificador genérico duplicado. O procedimento de auditoria periódica em si já é coberto pela VTX-260. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
 
 - id: VTX-301
