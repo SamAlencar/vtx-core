@@ -3001,9 +3001,6 @@ tarefas:
   tamanho: M
   entregavel: knowledge/processos/concorrencia-e-filas.md + tests/test_concorrencia_tarefas.py
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), lacuna de coordenação operacional. Não redefinir isolamento entre clientes/arquivos/credenciais já estabelecido pela ADR VTX-175 em knowledge/seguranca/isolamento-clientes.md. Delimitar concorrência por recurso, filas, prioridade, locks, timeout de lock, prevenção de deadlock, liberação após falha e retomada. Aceite: testes concorrentes demonstram ordenação determinística, ausência de execução simultânea em recurso exclusivo e liberação/retomada após falha.'
-
-  depende_de:
-  - VTX-063
 - id: VTX-299
   titulo: 'Validar paridade funcional dos agentes entre runtimes'
   fase: F8
