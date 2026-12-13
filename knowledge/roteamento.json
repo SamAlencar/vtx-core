@@ -26,7 +26,8 @@
       "tamanho_estimado": "P",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/processos/cartao-de-partida.md",
-      "quando_nao_usar": "Não substitui o procedimento técnico da tarefa."
+      "quando_nao_usar": "Não substitui o procedimento técnico da tarefa.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/processos/pacote-de-contexto.md",
@@ -53,7 +54,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "scripts/pacote_contexto.py",
-      "quando_nao_usar": "Não decide papel nem prioridade."
+      "quando_nao_usar": "Não decide papel nem prioridade.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/processos/roteador-de-papel.md",
@@ -80,7 +82,8 @@
       "tamanho_estimado": "P",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/processos/roteador-de-papel.md",
-      "quando_nao_usar": "Não substitui a busca de documentos técnicos."
+      "quando_nao_usar": "Não substitui a busca de documentos técnicos.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/processos/engenharia-de-requisitos.md",
@@ -106,7 +109,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/templates/historia-de-usuario.md",
-      "quando_nao_usar": "Não especifica arquitetura nem contrato de API."
+      "quando_nao_usar": "Não especifica arquitetura nem contrato de API.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/engenharia/arquitetura-de-software.md",
@@ -134,7 +138,8 @@
       "tamanho_estimado": "G",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/engenharia/arquitetura-de-software.md",
-      "quando_nao_usar": "Não usar para decisão local sem impacto arquitetural."
+      "quando_nao_usar": "Não usar para decisão local sem impacto arquitetural.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/tecnologia/design-de-apis.md",
@@ -163,7 +168,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/tecnologia/design-de-apis.md",
-      "quando_nao_usar": "Não cobre desenho de telas ou esquema físico isolado."
+      "quando_nao_usar": "Não cobre desenho de telas ou esquema físico isolado.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/tecnologia/modelagem-de-dados.md",
@@ -192,7 +198,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/tecnologia/modelagem-de-dados.md",
-      "quando_nao_usar": "Não decide provedor de hospedagem nem contrato HTTP."
+      "quando_nao_usar": "Não decide provedor de hospedagem nem contrato HTTP.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/tecnologia/frontend-web.md",
@@ -220,7 +227,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/tecnologia/frontend-web.md",
-      "quando_nao_usar": "Não usar para API ou aplicativo nativo."
+      "quando_nao_usar": "Não usar para API ou aplicativo nativo.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/tecnologia/mobile.md",
@@ -248,7 +256,8 @@
       "tamanho_estimado": "G",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/tecnologia/mobile.md",
-      "quando_nao_usar": "Não usar para site responsivo sem requisitos nativos."
+      "quando_nao_usar": "Não usar para site responsivo sem requisitos nativos.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/engenharia/testes-e-qualidade.md",
@@ -277,7 +286,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "tests/",
-      "quando_nao_usar": "Não substitui revisão de segurança."
+      "quando_nao_usar": "Não substitui revisão de segurança.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/engenharia/git-e-ci-cd.md",
@@ -307,7 +317,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": ".github/workflows/testes.yml",
-      "quando_nao_usar": "Não substitui estratégia de testes."
+      "quando_nao_usar": "Não substitui estratégia de testes.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/seguranca/desenvolvimento-seguro.md",
@@ -335,7 +346,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/seguranca/desenvolvimento-seguro.md",
-      "quando_nao_usar": "Não é runbook de incidente."
+      "quando_nao_usar": "Não é runbook de incidente.",
+      "prompt": "auditar-repositorio"
     },
     {
       "caminho": "knowledge/operacao/observabilidade.md",
@@ -364,7 +376,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/operacao/observabilidade.md",
-      "quando_nao_usar": "Não substitui análise de causa raiz."
+      "quando_nao_usar": "Não substitui análise de causa raiz.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/operacao/backup-e-restauracao.md",
@@ -392,7 +405,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "scripts/backup.py",
-      "quando_nao_usar": "Backup Git não cobre Actions, secrets ou ativos externos."
+      "quando_nao_usar": "Backup Git não cobre Actions, secrets ou ativos externos.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/processos/versionamento-templates.md",
@@ -420,7 +434,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "templates/VERSION",
-      "quando_nao_usar": "Não usar para versionar aplicação ou dependências."
+      "quando_nao_usar": "Não usar para versionar aplicação ou dependências.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/processos/governanca-e-aprovacoes.md",
@@ -450,7 +465,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/processos/governanca-e-aprovacoes.md",
-      "quando_nao_usar": "Não substitui os portões específicos do fluxo de cada tipo de projeto."
+      "quando_nao_usar": "Não substitui os portões específicos do fluxo de cada tipo de projeto.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/processos/fluxo-entre-agentes.md",
@@ -478,7 +494,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/processos/fluxo-entre-agentes.md",
-      "quando_nao_usar": "Não substitui o fluxo especializado por tipo de projeto."
+      "quando_nao_usar": "Não substitui o fluxo especializado por tipo de projeto.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/processos/capacidade-e-escalacao.md",
@@ -505,7 +522,8 @@
       "tamanho_estimado": "P",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/processos/capacidade-e-escalacao.md",
-      "quando_nao_usar": "Não substitui a medição real de contexto ou a decisão A2."
+      "quando_nao_usar": "Não substitui a medição real de contexto ou a decisão A2.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/processos/memoria-de-projeto.md",
@@ -533,7 +551,8 @@
       "tamanho_estimado": "P",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/templates/memoria-projeto/README.md",
-      "quando_nao_usar": "Não usar memória antiga sem conferir código e backlog atuais."
+      "quando_nao_usar": "Não usar memória antiga sem conferir código e backlog atuais.",
+      "prompt": "executar-tarefa"
     },
     {
       "caminho": "knowledge/ferramentas/bibliotecas-e-recursos.md",
@@ -562,14 +581,18 @@
       "tamanho_estimado": "G",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/ferramentas/bibliotecas-e-recursos.md",
-      "quando_nao_usar": "Não autoriza instalação, envio de dados ou adoção com custo sem os portões aplicáveis."
+      "quando_nao_usar": "Não autoriza instalação, envio de dados ou adoção com custo sem os portões aplicáveis.",
+      "prompt": "buscar-repositorio"
     },
     {
       "caminho": "knowledge/processos/porta-para-producao.md",
       "gatilhos": [
         "entregar e mesclar porta para produção",
         "validar PR antes do merge",
-        "preparar publicação"
+        "preparar publicação",
+        "revisar PR",
+        "aprovar PR",
+        "bloquear merge"
       ],
       "palavras_chave": [
         "CI",
@@ -591,7 +614,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-13",
       "exemplo_canonico": "knowledge/processos/porta-para-producao.md",
-      "quando_nao_usar": "Não autoriza deploy em produção, gasto, comunicação externa ou tratamento de dados pessoais."
+      "quando_nao_usar": "Não autoriza deploy em produção, gasto, comunicação externa ou tratamento de dados pessoais.",
+      "prompt": "revisar-pr"
     }
   ],
   "intencoes": [
