@@ -23,7 +23,7 @@ class TestRoteadorPapel(unittest.TestCase):
             "revisar PR e aprovar bloqueios antes do merge",
             editor="vscode",
         )
-        self.assertEqual(result["papel"], "qa")
+        self.assertEqual(result["papel"], "revisor")
         self.assertEqual(result["prompt"], "revisar-pr")
         self.assertIn(
             ".github/instructions/papel-execucao.instructions.md",
