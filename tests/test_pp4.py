@@ -5,7 +5,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from doctor import diagnosticar  # noqa: E402
+from doctor import diagnosticar
 
 
 class TestPP4(unittest.TestCase):
