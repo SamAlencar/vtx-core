@@ -109,7 +109,7 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
         if remoto != repositorio.url:
             raise RuntimeError(f"URL do espelho {repositorio.nome} diverge do manifesto.")
         # Sem --prune: refs removidas na origem não apagam o histórico local do espelho.
-        executar(["git", "remote", "update"], cwd=espelho)
+        executar(["git", "-c", "remote.origin.prune=false", "remote", "update"], cwd=espelho)
     else:
         executar(["git", "clone", "--mirror", repositorio.url, str(espelho)])
 
