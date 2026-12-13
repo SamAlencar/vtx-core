@@ -11,7 +11,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 SCRIPT = RAIZ / "scripts" / "sincronizar_regras.py"
 BOOTSTRAP = RAIZ / "scripts" / "bootstrap_projeto.sh"
 sys.path.insert(0, str(RAIZ / "scripts"))
-from sincronizar_regras import GERIDOS
+from sincronizar_regras import GERIDOS, main, validar_versao
+from unittest.mock import patch
 
 
 def _rodar(*args: str) -> subprocess.CompletedProcess:
@@ -24,6 +25,19 @@ def _rodar(*args: str) -> subprocess.CompletedProcess:
 
 
 class TestSincronizarRegras(unittest.TestCase):
+    def test_formato_semver_e_rejeicao_antes_de_escrever(self):
+        self.assertEqual(validar_versao("1.2.3"), "1.2.3")
+        for versao in ("", "v1.2.3", "01.2.3", "1.2", "1.2.3-beta"):
+            with self.subTest(versao=versao), self.assertRaises(ValueError):
+                validar_versao(versao)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp)
+            (destino / "README.md").write_text("cliente\\n", encoding="utf-8")
+            with patch("sincronizar_regras.versao_templates", side_effect=ValueError("inválida")):
+                self.assertEqual(main([tmp]), 2)
+            self.assertEqual(list(destino.iterdir()), [destino / "README.md"])
+
     def test_aplica_verifica_e_nao_toca_o_resto(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp)
