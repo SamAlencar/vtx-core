@@ -1,19 +1,24 @@
 ---
 name: "auditar-repositorio"
-description: "Auditar um repositório da VTX somente leitura e propor tarefas de backlog"
+description: "Auditar repositório somente leitura e propor tarefas de backlog"
 agent: "agent"
 ---
 
-# Auditar repositório somente leitura
+# Auditoria somente leitura
 
-Audite o repositório indicado pelo Samuel somente leitura: não altere arquivo, não abra PR, não mude configuração. O entregável é um relatório com achados e propostas de tarefa.
+Siga `knowledge/processos/auditoria-periodica.md`, fonte normativa para método, amostragem, severidade, achados e relatório. Em divergência, prevalece o procedimento; registre-a.
 
-Entradas: repositório, escopo da auditoria e o que já se sabe dele (`AGENTS.md`, `knowledge/INDEX.md` e backlog, quando existirem).
+**Entradas:**
+Registre repositório, escopo, data, branch/commit-base e relatório anterior. Leia instruções, `AGENTS.md` e `knowledge/INDEX.md`; anote ausências.
 
-Confira, citando caminho e linha de cada achado:
-1. Organização contra o objetivo declarado: estrutura, fonte única, documento órfão ou duplicado.
-2. Erros e falhas: caminho citado inexistente, teste que não roda, CI vermelho ou ausente, regra contraditória.
-3. Segurança e governança: segredo versionado, permissão ampla, produção sem portão, dado pessoal fora do lugar.
-4. Melhorias com custo e benefício estimados, separando correção de aperfeiçoamento.
+## Execução
+- Inspecione 100% dos arquivos alterados e configurações críticas; amostre o restante por área e declare limites.
+- Verifique evidências em arquivos, testes, workflows, histórico e runs. Separe confirmado, hipótese e Validar.
+- Cubra todo o escopo do procedimento, inclusive catálogo/INDEX vencido (VTX-300) e duração/instabilidade do CI.
+- Rode apenas comandos já disponíveis; ferramenta ausente = não executada. Não instale, baixe nem execute código de terceiros.
+- Regra: não altere arquivos, não crie tarefas e não abra PR; não acesse credenciais, faça deploy ou escrita externa. Compare achados com backlog/PRs existentes.
 
-Entregue os achados por severidade e, para cada um que merecer, a proposta de tarefa no formato do backlog (título, fase, área, prioridade sugerida, entregável, aceite), sem inserir nada no backlog por conta própria. Pare e peça aprovação ao Samuel (A2) antes de qualquer escrita, gasto, comunicação externa ou acesso a credencial. Este prompt não autoriza merge, deploy nem gasto.
+## Registro e entrega
+Use Crítico (P0), Alto (P1), Médio (P2), Baixo (P3) ou Validar. Para cada achado, registre ID, estado, evidência reproduzível, impacto, reprodução, recomendação, critério de aceite, responsável/papel, tarefa ou descarte justificado e referência de fechamento quando existir.
+Entregue relatório separado em `docs/auditorias/auditoria-<escopo>-AAAA-MM-DD.md`, conforme o procedimento. Inclua método/amostra, comandos/resultados, limitações, resumo por severidade, disposição, revisão independente e próximos passos.
+O auditor não atualiza diário/backlog. Após revisão independente, o orquestrador registra os resultados em tarefa/PR separado. Decisões A2 exigem aprovação explícita do Samuel. Não faça merge; a auditoria não autoriza merge. Não gere custos.
