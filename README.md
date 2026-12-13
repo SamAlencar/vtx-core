@@ -32,7 +32,7 @@ O repositório `vtx-core` é público no momento; o texto de visibilidade deve s
 
 ```text
 AGENTS.md                 Entrada e regras gerais para agentes
-agents/                   8 papéis canônicos, incluindo revisor independente
+agents/                   Papéis funcionais canônicos
 backlog/                  Backlog mestre, diários, decisões e schema
 core/                     Código compartilhado do núcleo
 docs/                     Instruções, planos, auditorias e decisões
@@ -57,7 +57,7 @@ Os diretórios `projects/med-hub` e `projects/plataforma-projetos` são dois pro
 
 ## Qualidade e segurança
 
-- Instale os hooks locais uma vez: `python scripts/instalar_hooks.sh` (ou siga o procedimento de [instruções de uso](docs/instrucoes-de-uso.md)).
+- Instale os hooks locais uma vez: `bash scripts/instalar_hooks.sh` (ou siga o procedimento de [instruções de uso](docs/instrucoes-de-uso.md)).
 - O CI executa verificações de qualidade e testes em [`.github/workflows/testes.yml`](.github/workflows/testes.yml).
 - `.env` e variantes são ignorados pelo Git; use [`.env.example`](.env.example) apenas como modelo sem valores reais.
 - Nunca use `--no-verify` para contornar proteções.
