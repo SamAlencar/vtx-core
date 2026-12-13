@@ -16,9 +16,9 @@ Registre repositório, escopo, data, branch/commit-base e relatório anterior. L
 - Verifique evidências em arquivos, testes, workflows, histórico e runs. Separe confirmado, hipótese e Validar.
 - Cubra todo o escopo do procedimento, inclusive catálogo/INDEX vencido (VTX-300) e duração/instabilidade do CI.
 - Rode apenas comandos já disponíveis; ferramenta ausente = não executada. Não instale, baixe nem execute código de terceiros.
-- Não altere arquivos, crie tarefas/PRs, acesse credenciais, faça deploy ou escrita externa. Compare achados com backlog/PRs existentes.
+- Não altere arquivos, não crie tarefas e não abra PR; não acesse credenciais, faça deploy ou escrita externa. Compare achados com backlog/PRs existentes.
 
 ## Registro e entrega
-Use Crítico (P0), Alto (P1), Médio (P2), Baixo (P3) ou Validar. Para cada achado, registre ID, estado, evidência reproduzível, impacto, reprodução, recomendação, critério de aceite, responsável, tarefa ou descarte justificado e referência de fechamento quando existir.
+Use Crítico (P0), Alto (P1), Médio (P2), Baixo (P3) ou Validar. Para cada achado, registre ID, estado, evidência reproduzível, impacto, reprodução, recomendação, critério de aceite, responsável/papel, tarefa ou descarte justificado e referência de fechamento quando existir.
 Entregue relatório separado em `docs/auditorias/auditoria-<escopo>-AAAA-MM-DD.md`, conforme o procedimento. Inclua método/amostra, comandos/resultados, limitações, resumo por severidade, disposição, revisão independente e próximos passos.
 O auditor não atualiza diário/backlog. Após revisão independente, o orquestrador registra os resultados em tarefa/PR separado. Decisões A2 exigem aprovação explícita do Samuel. Não faça merge nem gere custos.
