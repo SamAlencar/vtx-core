@@ -174,3 +174,33 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "Documento conferido: fluxo de branches, pipeline, exemplo, métricas DORA e checklist. Entregável: knowledge/engenharia/git-e-ci-cd.md."
+  - id: VTX-024
+    titulo: "Design de APIs"
+    area: "Tecnologia"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: contrato, desenho por endpoint, códigos de status, exemplo, checklist de PR e fontes. Entregável: knowledge/tecnologia/design-de-apis.md."
+  - id: VTX-025
+    titulo: "Modelagem de dados e bancos de dados"
+    area: "Tecnologia"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: metodologia de modelagem, migrações, exemplo, checklist e fontes. Entregável: knowledge/tecnologia/modelagem-de-dados.md."
+  - id: VTX-026
+    titulo: "Desenvolvimento frontend web"
+    area: "Tecnologia"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: metodologia por tela, implementação, exemplo, checklist de PR e fontes. Entregável: knowledge/tecnologia/frontend-web.md."
+  - id: VTX-027
+    titulo: "Desenvolvimento mobile"
+    area: "Tecnologia"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: metodologia mobile, configuração, exemplo, checklist de PR e fontes. Entregável: knowledge/tecnologia/mobile.md."
+  - id: VTX-028
+    titulo: "UX/UI e acessibilidade"
+    area: "Tecnologia"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: metodologia por tela, acessibilidade, exemplo, checklist e fontes. Entregável: knowledge/tecnologia/ux-ui-acessibilidade.md."
