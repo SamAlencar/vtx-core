@@ -1,53 +1,73 @@
-# VTX — Empresa de TI operada por agentes de IA
+# VTX — Núcleo operacional de uma software house operada por agentes
 
-A **VTX** é uma empresa de desenvolvimento de sistemas, aplicativos e plataformas operada por agentes de IA, sob supervisão humana (Samuel).
-Este repositório concentra o código, a base de conhecimento técnico e o backlog da empresa.
-Humanos e agentes começam por [docs/instrucoes-de-uso.md](docs/instrucoes-de-uso.md); agentes seguem pelo [AGENTS.md](AGENTS.md) e pelo cartão de partida. Partida rápida: `python scripts/partida.py`. Projetos de cliente novos saem de `templates/projeto/` via `scripts/bootstrap_projeto.sh`. Modelos avulsos: [changelog dos templates](templates/CHANGELOG.md), [proposta técnica](templates/proposta-tecnica.md) e [suporte do projeto do cliente](templates/projeto/docs/suporte.md).
+A **VTX** desenvolve sistemas, aplicativos e plataformas com agentes de IA sob supervisão humana. Este repositório reúne o núcleo compartilhado: código de automação, definições de agentes, regras, base de conhecimento, templates e backlog.
 
-## Arquitetura
+**Visibilidade:** este repositório está público temporariamente desde 12/12/2026. Trate todo commit, issue, PR, nome de branch e artefato como informação pública. Não inclua segredos, credenciais, dados pessoais, conteúdo de clientes ou notas internas sensíveis. A mudança de visibilidade não altera a política de isolamento: código e dados operacionais de cada cliente ficam em repositório próprio.
 
-| Componente | Onde | Função |
+## Começar
+
+- **Humano:** leia [Instruções de uso](docs/instrucoes-de-uso.md).
+- **Agente:** leia [AGENTS.md](AGENTS.md), identifique o papel em [agents/README.md](agents/README.md) e siga o cartão de partida.
+- **Partida/diagnóstico:** `python scripts/partida.py` e `python scripts/doctor.py`.
+- **Tarefa do backlog:** `python scripts/pacote_contexto.py VTX-123` (substitua pelo ID real).
+- **Roteamento por intenção:** `python scripts/roteador_papel.py "descreva o pedido" --editor cursor` (ou `vscode`).
+- **Novo repositório de cliente:** use `scripts/bootstrap_projeto.sh` e o conteúdo de `templates/projeto/`; não crie código de cliente em `projects/`.
+
+A execução dos comandos depende de Python e Git instalados. O roteador é lexical/determinístico e devolve sugestões de papel, prompt e contexto; não inicia agentes nem substitui a revisão humana/independente.
+
+## Arquitetura e operação
+
+| Componente | Local | Função |
 |---|---|---|
-| `vtx-core` (este repositório, público desde 12/12/2026) | GitHub | Código, base de conhecimento, definições de agentes, backlog diário |
-| [`painel-central`](https://github.com/SamAlencar/painel-central) (público) | [GitHub Pages](https://samalencar.github.io/painel-central/) | Painel de acompanhamento (Tekto, VTX, 4med.co, Dark Channel), com dados sanitizados |
-| Pasta "VTX - Empresa de Agentes IA" | Google Drive (conta VTX) | Gestão, projetos, documentos e relatórios |
+| Núcleo VTX | este repositório | Agentes, automação, governança, conhecimento e backlog |
+| Painel central | [repositório](https://github.com/SamAlencar/painel-central) · [site](https://samalencar.github.io/painel-central/) | Acompanhamento público com campos sanitizados |
+| Gestão e documentos | Google Drive da conta VTX | Arquivos de gestão e relatórios; não é sincronizado integralmente para este repositório |
+| Projetos-piloto | `projects/med-hub/` e `projects/plataforma-projetos/` | Ponteiros e documentação legada dos pilotos; não são diretórios para dados/segredos operacionais |
 
-O painel público lê o backlog deste repositório pela API do GitHub e se atualiza no próprio `painel-central` (workflow `atualizar.yml`, a cada 30 min). Não há workflow no vtx-core publicando o painel. Campos visíveis: `id`, `titulo`, `fase`, `area`, `prioridade`, `status`. Notas, responsáveis, caminhos e código não saem daqui. Como o vtx-core é público, nunca commitar segredos nem dados pessoais.
+O painel central lê o backlog pela API do GitHub e atualiza o site por workflow do próprio repositório `painel-central` (a cada 30 minutos). O vtx-core não publica o site. Os campos expostos no painel são `id`, `titulo`, `fase`, `area`, `prioridade` e `status`; notas, responsáveis, caminhos e código não fazem parte da exportação.
 
-A plataforma privada de acompanhamento (`SamAlencar/vtx-acompanhamento`, F11) é um projeto à parte e ainda não substitui o painel público.
+O repositório `vtx-core` é público no momento; o texto de visibilidade deve ser atualizado se essa condição mudar. A plataforma privada `vtx-acompanhamento` ainda é separada e não substitui o painel central.
 
-O repositório `vtx_painel` e o workflow `sincronizar-painel` (secret `PANEL_TOKEN`) foram aposentados em 24/11/2026 (VTX-171).
-
-## Estrutura
+## Estrutura atual
 
 ```text
-AGENTS.md         Camada 1 de contexto dos agentes (ponteiros para SOP, governança e papéis)
-knowledge/        Base de conhecimento (um tema por arquivo Markdown curto)
-  INDEX.md        Índice de todos os documentos
-  ROADMAP.md      Próximos temas a pesquisar, em ordem de prioridade
-agents/           Definições dos 7 papéis do núcleo + especialistas
-backlog/          Backlog mestre (projeto.yaml) + diário (AAAA-MM-DD.yaml) + SCHEMA.md
-projects/         Projetos de clientes / produtos (um subdiretório por projeto)
-templates/        Template de repositório de cliente (bootstrap em scripts/bootstrap_projeto.sh)
-scripts/          Scripts do backlog (proxima_tarefa, exportar_painel local, qualidade)
-tests/            Testes dos scripts do backlog (unittest)
-.cursor/rules     Regras do Cursor (eficiência, economia de contexto, papéis)
-.github/workflows CI de testes e qualidade (`testes.yml`)
+AGENTS.md                 Entrada e regras gerais para agentes
+agents/                   8 papéis canônicos, incluindo revisor independente
+backlog/                  Backlog mestre, diários, decisões e schema
+core/                     Código compartilhado do núcleo
+docs/                     Instruções, planos, auditorias e decisões
+knowledge/                Base de conhecimento e índice por intenção
+  INDEX.md                Índice e roteiro de consulta
+  ROADMAP.md              Fila derivada do backlog
+projects/                 Ponteiros/documentação legada de pilotos e sandboxes
+templates/                Templates para repositórios e artefatos de projeto
+scripts/                  Partida, doctor, contexto, roteamento e validação
+tests/                    Testes automatizados
+.cursor/rules/            Regras do Cursor
+.cursor/skills/           Skills locais do Cursor, sob demanda
+.github/agents/           Perfis de agentes para GitHub Copilot
+.github/instructions/     Instruções condicionais para Copilot/VS Code
+.github/prompts/          Prompts reutilizáveis
+.github/skills/           Skills para fluxos específicos
+.github/workflows/        CI e verificações automatizadas
+.vscode/mcp.json          Configuração MCP do VS Code
 ```
 
-## Qualidade e segredos
+Os diretórios `projects/med-hub` e `projects/plataforma-projetos` são dois projetos-piloto. `projects/sandbox-*` contém experimentos de ferramentas internas. Clientes e produtos não devem compartilhar credenciais, dados ou código operacional neste repositório.
 
-- Instale o hook local uma vez: `pip install pre-commit && pre-commit install`. Ele roda [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1, a mesma versão do job `qualidade` no CI. Não use `--no-verify`.
-- `.env` e variantes ficam no `.gitignore`; o modelo é [`.env.example`](.env.example).
+## Qualidade e segurança
 
-## Princípio de economia de tokens
+- Instale os hooks locais uma vez: `python scripts/instalar_hooks.sh` (ou siga o procedimento de [instruções de uso](docs/instrucoes-de-uso.md)).
+- O CI executa verificações de qualidade e testes em [`.github/workflows/testes.yml`](.github/workflows/testes.yml).
+- `.env` e variantes são ignorados pelo Git; use [`.env.example`](.env.example) apenas como modelo sem valores reais.
+- Nunca use `--no-verify` para contornar proteções.
+- Ações de risco seguem [governança e aprovações](knowledge/processos/governanca-e-aprovacoes.md); merge segue a [porta para produção](knowledge/processos/porta-para-producao.md).
 
-A base de conhecimento cresce **incrementalmente**: um tema por sessão, cada documento curto e autocontido
-(conceitos → metodologia → exemplos → checklist, com fontes). Os agentes consultam o `INDEX.md` e carregam
-apenas o documento necessário para a tarefa.
+## Princípios
 
-## Convenções
-
-- Idioma: português (pt-BR).
-- Todo trabalho do dia é registrado em `backlog/AAAA-MM-DD.yaml` seguindo `backlog/SCHEMA.md`.
-- Documentos de conhecimento citam fontes com links.
+- Idioma de trabalho: português (pt-BR).
+- Contexto mínimo: consulte [`knowledge/INDEX.md`](knowledge/INDEX.md) e carregue apenas os documentos relevantes.
+- Uma tarefa por vez, com artefato, teste e evidência verificável.
+- Quem produz não aprova a própria entrega.
+- Sem custo adicional, serviço pago ou operação em produção sem aprovação aplicável.
+- Toda mudança de trabalho deve ser registrada em `backlog/AAAA-MM-DD.yaml`, conforme [backlog/SCHEMA.md](backlog/SCHEMA.md).
