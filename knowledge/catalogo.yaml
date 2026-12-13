@@ -41,3 +41,14 @@ documentos:
     evidencia: "VTX-271; matriz inicial de capacidade e escalação em uso piloto."
     referencias:
       - backlog/projeto.yaml
+  - caminho: knowledge/templates/vscode/README.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-12"
+    revisar_em_dias: 30
+    evidencia: "VTX-237 a VTX-244; PRs #103, #104, #111, #112, #115, #116, #118 e #119 integrados com CI e revisão aprovados. O guia registra que a sequência foi exercitada pelo conector do GitHub, mas a sessão real no VS Code do Samuel permanece pendente na VTX-279."
+    referencias:
+      - backlog/2026-12-12.yaml
+      - tests/test_vscode_customizacoes.py
+      - docs/planos/2026-12-12-vtx-244.md
