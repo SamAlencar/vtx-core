@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import subprocess
 import sys
@@ -119,7 +121,8 @@ class TestBackup(unittest.TestCase):
                 encoding="utf-8",
             )
             with patch.object(sys, "argv", ["backup.py", "--manifesto", str(manifesto), "--destino", str(destino)]):
-                codigo = main()
+                with contextlib.redirect_stdout(io.StringIO()):
+                    codigo = main()
             relatorios = list(destino.glob("relatorio-backup-*.json"))
             self.assertEqual(codigo, 1)
             self.assertEqual(len(relatorios), 1)

@@ -57,6 +57,10 @@ Os bundles datados são imutáveis por execução, mas sua retenção e cópia p
 armazenamento externo ainda dependem de política operacional. A atualização do
 espelho não usa `--prune`; refs removidas na origem podem permanecer no espelho,
 enquanto cada bundle registra o conjunto de refs presente naquela execução.
+O espelho usa a refspec `+refs/*:refs/*`, então um force push na origem
+sobrescreve a ref correspondente no espelho na execução seguinte, e o `gc` pode
+descartar os commits antigos. Só os bundles anteriores preservam esse estado:
+a proteção contra force push depende da retenção dos bundles.
 
 ## Ensaio e evidências
 
