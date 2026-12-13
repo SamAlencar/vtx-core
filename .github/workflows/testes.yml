@@ -2,6 +2,7 @@ name: testes
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 # VTX-229: padrão do workflow. unittest, ifc-web, qualidade e os demais
@@ -255,3 +256,45 @@ jobs:
           pre-commit validate-config .pre-commit-config.yaml
           pre-commit run gitleaks --files .pre-commit-config.yaml
 
+
+  ci-required:
+    name: ci-required
+    if: always()
+    needs:
+      - unittest
+      - lint-python
+      - lint-markdown
+      - ifc-web
+      - web-next
+      - web-gerado
+      - site
+      - site-gerado
+      - api
+      - api-gerado
+      - qualidade
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Exigir sucesso de todos os jobs de CI
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+
+          resultados = json.loads(os.environ["NEEDS_JSON"])
+          falhas = {
+              nome: job["result"]
+              for nome, job in resultados.items()
+              if job["result"] != "success"
+          }
+          if falhas:
+              print("Jobs obrigatórios sem sucesso:")
+              for nome, resultado in sorted(falhas.items()):
+                  print(f"- {nome}: {resultado}")
+              sys.exit(1)
+          print(f"Todos os {len(resultados)} jobs obrigatórios concluíram com sucesso.")
+          PY
