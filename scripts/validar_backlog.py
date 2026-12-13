@@ -243,15 +243,15 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
                 refs = []
             if len(refs) != len(set(str(x) for x in refs)):
                 erros.append(f"{dia['data']} {tid}: ID repetido em decisoes_a2")
-            for ref in refs:
-                ref = str(ref)
-                if ref not in ids:
-                    erros.append(f"{dia['data']} {tid}: decisão A2 {ref} não existe em decisoes.yaml")
+            for valor_ref in refs:
+                referencia = str(valor_ref)
+                if referencia not in ids:
+                    erros.append(f"{dia['data']} {tid}: decisão A2 {referencia} não existe em decisoes.yaml")
                 else:
-                    decisao = por_id[ref]
+                    decisao = por_id[referencia]
                     if decisao.get("tarefa_id") and str(decisao["tarefa_id"]) != tid:
-                        erros.append(f"{dia['data']} {tid}: decisão {ref} pertence à tarefa {decisao['tarefa_id']}")
-                    referencias.setdefault(ref, []).append((data, tid))
+                        erros.append(f"{dia['data']} {tid}: decisão {referencia} pertence à tarefa {decisao['tarefa_id']}")
+                    referencias.setdefault(referencia, []).append((data, tid))
 
             tarefa_mestre = tarefas.get(tid, {})
             aprovacao = tarefa.get("aprovacao") or tarefa_mestre.get("aprovacao")
