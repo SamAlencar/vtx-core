@@ -28,10 +28,11 @@ documentos:
     proprietario: agente-orquestrador
     revisado_em: "2026-12-12"
     revisar_em_dias: 90
-    evidencia: "VTX-267; protocolo search-first aprovado e teste de consistência existente."
+    evidencia: "VTX-267; três simulações search-first documentadas; testes verificam decisões e fontes locais citadas, sem execução de código externo."
     referencias:
       - .github/prompts/buscar-repositorio.prompt.md
       - knowledge/ferramentas/versoes-pinadas.md
+      - docs/auditorias/vtx-267-simulacoes-search-first.md
   - caminho: knowledge/processos/capacidade-e-escalacao.md
     tipo: processo
     maturidade: experimental
