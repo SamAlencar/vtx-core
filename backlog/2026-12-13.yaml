@@ -35,10 +35,10 @@ tarefas:
     area: "Segurança"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Há ensaio local pontual de restauração com comparação idêntica do arquivo restaurado. Continua em andamento: faltam destino definitivo do espelho (decisão de custo A2), cobertura dos ativos e repositórios, política de frequência/retenção, verificação de integridade e medição documentada de RPO/RTO. O teste pontual não equivale ao aceite completo."
+    notas: "Ensaio local de restauração em 13/12/2026: arquivo restaurado idêntico por diff. Continua em andamento: faltam destino definitivo do espelho (decisão de custo A2), cobertura dos ativos e repositórios, política de frequência/retenção, verificação de integridade e medição documentada de RPO/RTO. O teste pontual não equivale ao aceite completo."
   - id: VTX-252
     titulo: "Varredura de segredos no histórico completo"
     area: "Segurança"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "A varredura histórica integral ainda não foi executada/concluída. O Gitleaks no CI cobre diffs e não substitui a inspeção de todo o histórico Git do vtx-core e dos repositórios de cliente. Registrar ferramenta/versão, escopo, commit de referência, resultado sanitizado e tratamento; qualquer segredo real exige rotação A2 sem registrar o valor."
+    notas: "Varredura parcial em 13/12/2026 sobre o backlog atual: zero padrões de token ou chave privada. Continua em andamento: falta executar Gitleaks no histórico Git completo em clone, abrangendo vtx-core e repositórios de clientes; o Gitleaks no CI cobre apenas diffs. Registrar ferramenta/versão, escopo, commit de referência, resultado sanitizado e tratamento; qualquer segredo real exige rotação A2 sem registrar o valor."
