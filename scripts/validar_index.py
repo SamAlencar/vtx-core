@@ -28,7 +28,10 @@ TEXT_FIELDS = (
     "exemplo_canonico",
     "quando_nao_usar",
 )
-STOP = {"a", "o", "os", "as", "de", "da", "do", "das", "dos", "e", "em", "para", "por", "com", "um", "uma", "quero"}
+STOP = {
+    "a", "o", "os", "as", "de", "da", "do", "das", "dos", "e", "em",
+    "para", "por", "com", "um", "uma", "quero",
+}
 
 
 def tokens(value):
@@ -49,8 +52,12 @@ def score(query, doc):
         triggers = []
     if not isinstance(keywords, list):
         keywords = []
-    triggers = set().union(*(tokens(item) for item in triggers if isinstance(item, str)))
-    keywords = set().union(*(tokens(item) for item in keywords if isinstance(item, str)))
+    triggers = set().union(
+        *(tokens(item) for item in triggers if isinstance(item, str))
+    )
+    keywords = set().union(
+        *(tokens(item) for item in keywords if isinstance(item, str))
+    )
     return 4 * len(terms & triggers) + 2 * len(terms & keywords)
 
 
@@ -71,6 +78,8 @@ def buscar(query, docs, limite=3):
 def validar(data):
     errors = []
     seen = set()
+    if not isinstance(data, dict):
+        return ["raiz do roteamento deve ser objeto"]
     docs = data.get("documentos", [])
 
     if not isinstance(docs, list):
@@ -85,7 +94,9 @@ def validar(data):
             continue
 
         path = doc.get("caminho")
-        if isinstance(path, str) and path.strip():
+        if not isinstance(path, str) or not path.strip():
+            errors.append(f"{label}: caminho deve ser texto não vazio")
+        else:
             label = path
             if path in seen:
                 errors.append(f"{path}: caminho duplicado")
@@ -99,19 +110,24 @@ def validar(data):
             value = doc.get(field)
             if not isinstance(value, list) or not value:
                 errors.append(f"{label}: {field} deve ser lista não vazia")
-            elif any(not isinstance(item, str) or not item.strip() for item in value):
-                errors.append(f"{label}: {field} deve conter apenas textos não vazios")
+            elif any(
+                not isinstance(item, str) or not item.strip() for item in value
+            ):
+                errors.append(
+                    f"{label}: {field} deve conter apenas textos não vazios"
+                )
 
         for field in TEXT_FIELDS:
             value = doc.get(field)
             if not isinstance(value, str) or not value.strip():
                 errors.append(f"{label}: {field} deve ser texto não vazio")
 
-        if doc.get("tamanho_estimado") not in {"P", "M", "G"}:
+        size = doc.get("tamanho_estimado")
+        if not isinstance(size, str) or size not in {"P", "M", "G"}:
             errors.append(f"{label}: tamanho_estimado deve ser P, M ou G")
 
         revision = doc.get("ultima_revisao")
-        if isinstance(revision, str):
+        if isinstance(revision, str) and revision.strip():
             try:
                 date.fromisoformat(revision)
             except ValueError:
