@@ -42,3 +42,9 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "A varredura histórica integral ainda não foi executada/concluída. O Gitleaks no CI cobre diffs e não substitui a inspeção de todo o histórico Git do vtx-core e dos repositórios de cliente. Registrar ferramenta/versão, escopo, commit de referência, resultado sanitizado e tratamento; qualquer segredo real exige rotação A2 sem registrar o valor."
+  - id: VTX-252
+    titulo: "Varredura de segredos no histórico completo"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Em andamento conforme priorização operacional de 13/12/2026. Ainda falta varrer o histórico Git completo do vtx-core e dos repositórios de clientes; Gitleaks no CI cobre apenas diffs. Achados reais exigem rotação A2 e registro sanitizado, sem copiar valores de segredos."
