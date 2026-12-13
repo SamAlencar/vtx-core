@@ -31,17 +31,13 @@ class TestIndexRoteavel(unittest.TestCase):
                 for error in validar(self.data, root=root)
             ))
 
-    def test_documento_novo_exige_justificativa_de_exclusao(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "knowledge").mkdir()
-            (root / "knowledge/roteavel.md").write_text("# Roteável\n")
-            data = {
-                "documentos": [],
-                "intencoes": [],
-                "fora_roteamento": [{"caminho":"knowledge/roteavel.md","motivo":"não é referência"}],
-            }
-            self.assertEqual(validar(data, root=root), [])
+    def test_exclusao_sem_justificativa_e_recusada(self):
+        data = json.loads(json.dumps(self.data))
+        data["fora_roteamento"][0]["motivo"] = ""
+        self.assertTrue(any(
+            "exclusão precisa de justificativa" in error
+            for error in validar(data)
+        ))
 
     def test_documento_roteavel_sem_intencao_e_recusado(self):
         data = json.loads(json.dumps(self.data))
