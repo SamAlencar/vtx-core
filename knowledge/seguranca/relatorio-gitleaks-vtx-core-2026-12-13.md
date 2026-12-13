@@ -19,4 +19,4 @@ O workflow atual repete a varredura no CI para os eventos configurados em `.gith
 
 ## Limite de escopo desta rodada
 
-Este relatório cobre exclusivamente o repositório `SamAlencar/vtx-core`. Os projetos-piloto foram deliberadamente excluídos da execução atual; nenhum resultado sobre eles é afirmado aqui.
+Este relatório cobre exclusivamente o repositório `SamAlencar/vtx-core`; não representa resultado de varredura em outros repositórios. Houve tentativas separadas nos projetos-piloto, mas ambas falharam e não comprovaram cobertura completa; as evidências e identificadores estão preservados em `backlog/2026-12-13.yaml`. Por orientação atual do Samuel, nenhuma nova execução ou alteração será feita nos pilotos nesta continuação. Isso não transforma as tentativas anteriores em resultados válidos nem encerra a pendência de escopo da VTX-252.
