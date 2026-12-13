@@ -109,6 +109,20 @@ def _erros_aprovacao(tid: str, status: str, bloco, raiz: str) -> list[str]:
     return erros
 
 
+DIARIO_SEM_REPETIDOS_DESDE = "2026-12-12.yaml"
+
+
+def ids_repetidos(tarefas) -> list[str]:
+    """Ids que aparecem mais de uma vez na mesma lista (diário ou mestre), na ordem da 1ª repetição."""
+    vistos, repetidos = set(), []
+    for t in tarefas or []:
+        tid = str((t or {}).get("id") or "")
+        if tid in vistos and tid not in repetidos:
+            repetidos.append(tid)
+        vistos.add(tid)
+    return repetidos
+
+
 def validar(raiz: str, dir_backlog: str) -> list[str]:
     erros = []
     mestre_path = os.path.join(dir_backlog, "projeto.yaml")
@@ -146,10 +160,10 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
         for dep in t.get("depende_de") or []:
             if dep not in {x.get("id") for x in tarefas}:
                 erros.append(f"{tid}: depende_de {dep} não existe")
-    if len(ids) != len(set(ids)):
-        erros.append("projeto.yaml: há ids repetidos")
+    for tid in ids_repetidos(tarefas):
+        erros.append(f"projeto.yaml: {tid} repetida no mestre")
 
-    for caminho in sorted(glob.glob(os.path.join(dir_backlog, "[0-9]" * 4 + "-[0-9]" * 2 + "-[0-9]" * 2 + ".yaml"))):
+    for caminho in sorted(glob.glob(os.path.join(dir_backlog, "[0-9]" * 4 + "-" + "[0-9]" * 2 + "-" + "[0-9]" * 2 + ".yaml"))):
         with open(caminho, encoding="utf-8") as fh:
             doc = yaml.safe_load(fh) or {}
         if not doc.get("data"):
@@ -161,6 +175,10 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
                 erros.append(f"{os.path.basename(caminho)} {tid}: faltam campos públicos {sorted(falta)}")
             if t.get("status") not in STATUS_VALIDOS:
                 erros.append(f"{os.path.basename(caminho)} {tid}: status {t.get('status')!r} inválido")
+        # Regra vale a partir de 12/12/2026; diários anteriores registravam mudança de status como entrada nova.
+        repetidos = ids_repetidos(doc.get("tarefas")) if os.path.basename(caminho) >= DIARIO_SEM_REPETIDOS_DESDE else []
+        for tid in repetidos:
+            erros.append(f"{os.path.basename(caminho)}: {tid} repetida no mesmo diário; atualize a entrada existente")
 
     projeto, _ = carregar(dir_backlog)
     for t in projeto.get("tarefas", []):
