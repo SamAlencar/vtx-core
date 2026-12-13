@@ -112,14 +112,21 @@ class TestBackup(unittest.TestCase):
             raiz = Path(temporario)
             manifesto = raiz / "repos.txt"
             destino = raiz / "backups"
-            manifesto.write_text("inexistente file:///caminho/que-nao-existe/repo.git\n", encoding="utf-8")
+            remoto, _ = criar_origem(raiz)
+            manifesto.write_text(
+                f"valido {remoto}\ninexistente file:///caminho/que-nao-existe/repo.git\n",
+                encoding="utf-8",
+            )
             with patch.object(sys, "argv", ["backup.py", "--manifesto", str(manifesto), "--destino", str(destino)]):
                 codigo = main()
             relatorios = list(destino.glob("relatorio-backup-*.json"))
             self.assertEqual(codigo, 1)
             self.assertEqual(len(relatorios), 1)
             dados = json.loads(relatorios[0].read_text(encoding="utf-8"))
-            self.assertEqual(dados["repositorios"][0]["status"], "falha")
+            self.assertEqual(
+                [item["status"] for item in dados["repositorios"]], ["ok", "falha"],
+            )
+            self.assertTrue((destino / str(dados["repositorios"][0]["snapshot"])).is_file())
             self.assertIn("duracao_total_segundos", dados)
 
 
