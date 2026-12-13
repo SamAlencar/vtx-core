@@ -21,7 +21,7 @@ class TestValidarDecisoesReal(unittest.TestCase):
     def test_decisoes_atuais_passam(self):
         import subprocess
         raiz = Path(__file__).resolve().parent.parent
-        r = subprocess.run([sys.executable, "scripts/validar_decisoes.py"], cwd=raiz,
+        r = subprocess.run([sys.executable, "scripts/validar_backlog.py"], cwd=raiz,
                            capture_output=True, text=True, check=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
