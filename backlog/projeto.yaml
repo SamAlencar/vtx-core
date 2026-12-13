@@ -2981,7 +2981,7 @@ tarefas:
   titulo: 'Máquina de estados do ciclo de vida de tarefas entre agentes'
   fase: F1
   area: Processo
-  prioridade: 56
+  prioridade: 98
   status: a fazer
   tamanho: M
   entregavel: knowledge/processos/contrato-execucao-agentes.md + tests/test_ciclo_vida_agentes.py
@@ -3028,7 +3028,7 @@ tarefas:
   titulo: 'Propagação de correlação do agente ao handoff e ao PR'
   fase: F8
   area: Qualidade
-  prioridade: 58
+  prioridade: 99
   status: a fazer
   tamanho: M
   entregavel: knowledge/operacao/observabilidade.md + tests/test_correlacao_handoff_pr.py
