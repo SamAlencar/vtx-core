@@ -90,3 +90,33 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "Entregável conferido na main após integração automática do PR #189. SOP cobre etapas, responsáveis, entradas/saídas, portões de QA e revisão independente, CI, aprovação humana para produção, handoff, devolução, escalonamento, WIP, retrospectiva e checklist operacional."
+  - id: VTX-066
+    titulo: "Guia de classificação e triagem de projetos (inclui híbridos)"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento já existente conferido: sete tipos, seis perguntas de decisão, regra de fluxo principal/módulos híbridos, incerteza, modelo de ficha, exemplos, checklist e fontes. Dependência VTX-010 atendida. Entregável: knowledge/processos/fluxos/triagem.md."
+  - id: VTX-067
+    titulo: "Fluxo de projeto: sistema web / plataforma SaaS"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento existente conferido: etapas, papéis, artefatos, aprovações, riscos, exemplo, checklist e fontes. Dependências VTX-010 e VTX-066 atendidas. Entregável: knowledge/processos/fluxos/sistema-web-saas.md."
+  - id: VTX-069
+    titulo: "Fluxo de projeto: API e integrações"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento existente conferido: contrato OpenAPI/AsyncAPI, etapas, papéis, segurança, idempotência, riscos, exemplo, checklist e fontes. Dependência VTX-010 atendida. Entregável: knowledge/processos/fluxos/api-integracoes.md."
+  - id: VTX-071
+    titulo: "Fluxo de projeto: manutenção e evolução de sistema existente"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento existente conferido: etapas, papéis, artefatos, portões, itens específicos, riscos, exemplo, checklist e fontes. Dependência VTX-010 atendida. Entregável: knowledge/processos/fluxos/manutencao-evolucao.md."
+  - id: VTX-072
+    titulo: "Fluxo de projeto: MVP / prova de conceito"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento existente conferido: etapas, papéis, artefatos, portões, itens específicos, riscos, exemplo, checklist e fontes. Dependência VTX-010 atendida. Entregável: knowledge/processos/fluxos/mvp-poc.md."
