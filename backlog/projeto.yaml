@@ -102,8 +102,9 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 10
-  status: a fazer
+  status: em andamento
   entregavel: knowledge/processos/fluxo-entre-agentes.md
+  notas: 'SOP cobre handoff, DoR/DoD, QA, revisão independente pela GitHub App tzu-vtx e auto-merge; não autoriza merge manual. CI e revisão da HEAD final pendentes.'
 - id: VTX-066
   titulo: Guia de classificação e triagem de projetos (inclui híbridos)
   fase: F1
