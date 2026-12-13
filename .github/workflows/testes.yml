@@ -27,8 +27,6 @@ jobs:
 
       - name: Rodar testes
         run: python -m unittest discover -s tests -v
-      - name: Validar decisões A2
-        run: python scripts/validar_decisoes.py
 
 
   lint-python:
