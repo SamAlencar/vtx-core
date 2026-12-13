@@ -18,7 +18,7 @@ class TestPlugPlay(unittest.TestCase):
             self.assertEqual(len(diagnosticar(Path(tmp))), 5)
 
     def test_roteador_e_mapa(self):
-        self.assertIn("revisor", (RAIZ / "knowledge/processos/roteador-de-papel.md").read_text())
+        self.assertIn("qa", (RAIZ / "knowledge/processos/roteador-de-papel.md").read_text())
         self.assertIn("Bitwarden", (RAIZ / "knowledge/operacao/contas-e-acessos.md").read_text())
 
 
