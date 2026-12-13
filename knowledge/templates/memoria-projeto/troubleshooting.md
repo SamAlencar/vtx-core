@@ -1,5 +1,11 @@
 # Troubleshooting
 
+## Controle de validade
+
+- Responsável: <papel responsável>
+- Revisado em: AAAA-MM-DD
+- Validade (dias): 180
+
 Consertos não óbvios. Formato obrigatório, uma entrada por sintoma, a mais nova no topo. Sem segredos e sem dados pessoais.
 
 ## T-001
