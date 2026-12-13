@@ -7,7 +7,8 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS = ["AGENTS.md", "backlog/projeto.yaml", "knowledge/INDEX.md",
-            "knowledge/processos/cartao-de-partida.md"]
+            "knowledge/processos/cartao-de-partida.md",
+            "docs/instrucoes-de-uso.md", ".github/prompts", ".cursor/rules"]
 
 
 def diagnosticar(raiz=RAIZ):

@@ -420,3 +420,21 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Execução VTX-277 a 293; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-284
+    titulo: "Health check de abertura"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-286
+    titulo: "Redução de aprovações"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-288
+    titulo: "Métricas da software house"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293; evidência: ruff limpo e testes locais antes do push."
