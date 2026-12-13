@@ -1,5 +1,11 @@
 data: "2026-12-13"
 tarefas:
+  - id: VTX-260
+    titulo: "Auditoria periódica do repositório com geração de tarefas"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Procedimento mensal somente-leitura documentado: escopo, amostragem, comandos, severidade, campos de achado, disposição (tarefa ou descarte justificado), responsáveis, revisão independente e referência de fechamento. Primeiro ciclo direcionado registrado no relatório docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md (PR #154), com limites explicitados. Não declarar auditoria integral: verificações técnicas amplas da seção 6 do relatório e fechamento dos achados continuam pendentes."
   - id: VTX-267
     titulo: "Protocolo search-first"
     area: "Processo"
