@@ -22,7 +22,7 @@ class TestAuditoriaPeriodica(unittest.TestCase):
             "ruff check",
             "catálogo/INDEX",
             "VTX-300",
-            "duração/instabilidade do CI",
+            "Duração/instabilidade do CI",
         ):
             self.assertIn(termo, PROCEDIMENTO)
 
