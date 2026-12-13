@@ -13,6 +13,7 @@ VALIDADE_PADRAO_DIAS = 180
 CABECALHO = re.compile(r"^## (O-\d+)\s*$")
 DATA_BLOCO = re.compile(r"^- Data: (\S+)\s*$")
 LINHA_SIMPLES = re.compile(r"^(\d{4}-\d{2}-\d{2}) \|")
+DATA_PLACEHOLDER = re.compile(r"^- (?:Revisado em|Atualizado em|Data|Desde): AAAA-MM-DD\\s*$")
 CAMPOS = {
     "Responsável": re.compile(r"^- Responsável: (.+?)\s*$"),
     "Revisado em": re.compile(r"^- Revisado em: (\S+)\s*$"),
