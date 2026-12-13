@@ -2544,7 +2544,6 @@ tarefas:
   - VTX-183
   notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-03. Escopo exclusivo: método de avaliação da qualidade dos agentes — casos/dataset, critérios de veredito, retrabalho atribuível, handoff incompleto, reabertura e tempo por tarefa; definir fórmula, unidade, fonte, janela, baseline e tratamento de ausências. Não catalogar métricas gerais da empresa nem duplicar VTX-288. Aceite: evals reproduzíveis a partir de PRs reais, registro por PR e primeira linha de base documentada.'
 
-  - VTX-183
 - id: VTX-255
   titulo: 'Alerta de cliente defasado na ressincronização'
   fase: F9
@@ -2588,7 +2587,6 @@ tarefas:
   - VTX-249
   notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-05. Cenários: painel parado, CI quebrado, segredo vazado e conta bloqueada. Completar com níveis de severidade, triagem, contenção, escalação ao Samuel, comunicação, recuperação, encerramento e pós-morte; relacionar severidade ao impacto e registrar tempos observados. Aceite: cada cenário tem responsável, primeiro passo, condição de escalação, critério de recuperação/encerramento e exemplo de registro sem segredo ou dado pessoal.'
 
-  - VTX-249
 - id: VTX-259
   titulo: 'Atualização automática de dependências'
   fase: F2
@@ -2959,8 +2957,6 @@ tarefas:
   - VTX-253
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-01. Não redefinir o schema/payload de handoff (VTX-253) nem retry/timeout do harness (VTX-177). Especificar somente estados e transições do ciclo de vida, aceite/rejeição de transferência, cancelamento, retomada e idempotência, com responsabilidades do agente emissor/receptor e comportamento em transições inválidas. Aceite: tabela de transições e testes automatizados cobrem caminho normal, rejeição, cancelamento, retomada, repetição idempotente e estado inválido.'
 
-  - VTX-063
-  - VTX-278
 - id: VTX-295
   titulo: 'Testes de integração ponta a ponta da operação reproduzível'
   fase: F8
@@ -2975,9 +2971,6 @@ tarefas:
   - VTX-285
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), lacuna de reprodutibilidade. Criar harness de integração que componha bootstrap, carregamento de instruções/contexto, execução de tarefa, verificações, revisão e preparação de merge, reutilizando scripts e golden paths existentes. A pasta tests/integration deve ser descoberta pelo comando de testes oficial e pelo CI (ou incorporada ao unittest discover já usado). Aceite: cenário limpo reproduzível em CI, falhas injetadas com diagnóstico esperado e evidências por etapa; sem duplicar testes unitários ou os artefatos dos golden paths.'
 
-  - VTX-277
-  - VTX-279
-  - VTX-285
 - id: VTX-296
   titulo: 'Propagação de correlação do agente ao handoff e ao PR'
   fase: F8
@@ -2991,7 +2984,6 @@ tarefas:
   - VTX-253
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-01. Estender a telemetria existente da VTX-179 (run_id/trace_id e sanitização já implementados), sem criar novo sistema de eventos ou diretório paralelo. Definir e testar a propagação dos identificadores existentes pelo schema de handoff (VTX-253) e o vínculo verificável com PR/commit; não duplicar registro de tokens/custos. Aceite: um teste percorre execução → handoff → PR/commit e reconstrói a cadeia pelo identificador, sem revelar segredo ou PII.'
 
-  - VTX-087
 - id: VTX-297
   titulo: 'Política de concorrência, filas e bloqueios entre tarefas'
   fase: F1
@@ -3014,8 +3006,6 @@ tarefas:
   - VTX-279
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-07 a validar funcionalmente. Reaproveitar VTX-243 e tests/test_vscode_*.py, que já verificam paridade de customizações e arquivos. Escopo novo: matriz de cobertura por papel entre fonte canônica agents/*.md e adaptadores Cursor/Copilot, comparando responsabilidades, limites A0–A3, entradas/saídas e critérios de conclusão sem exigir igualdade textual. Aceite: testes nomeiam o adaptador/papel que omite requisito essencial e diferenças específicas de runtime ficam documentadas.'
 
-  - VTX-061
-  - VTX-279
 - id: VTX-300
   titulo: 'Metadados de maturidade e descoberta da base de conhecimento'
   fase: F8
@@ -3037,7 +3027,3 @@ tarefas:
   depende_de:
   - VTX-287
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-08 a validar por perfil de projeto. Para arquitetura, plano, runbook, suporte e instruções, definir campos obrigatórios por tipo, risco e etapa; critério de não aplicável, responsável, evidência e gate. Preservar templates leves quando o artefato não se aplica. Aceite: dois perfis de projeto gerados em teste recebem os contratos aplicáveis; validador aponta omissões e aceita justificativas válidas de não aplicável.'
-
-  - VTX-287
-  - VTX-254
-  - VTX-288
