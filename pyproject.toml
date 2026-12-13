@@ -22,7 +22,7 @@ vtx_ifc = ["exemplo.ids", "schemas/*.xsd", "schemas/NOTICE.md"]
 
 [project.optional-dependencies]
 dev = [
-  "ruff==0.17.6",
+  "ruff==0.17.7",
   "mypy==2.4.1",
   "types-jsonschema==4.26.0.20261006",
 ]
