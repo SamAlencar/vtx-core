@@ -2674,12 +2674,12 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 29
-  status: em andamento
+  status: concluído
   tamanho: P
   entregavel: knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md + docs/auditorias/vtx-267-simulacoes-search-first.md + tests/test_busca_repositorios.py
   depende_de:
   - VTX-266
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, orientação para agentes buscarem repositórios que ajudem. Ordem: template ou módulo VTX, catálogo adotado, documentação oficial, candidato externo; timebox, eliminação rápida, pontuação, licença, supply chain, classificação A0-A3, registro ou ADR e proibições; espelhar nas superfícies Cursor e Copilot sem duplicar a fonte. Aceite: três buscas simuladas (biblioteca comum, skill ou MCP, candidato sem licença) terminam com decisão registrada e nenhum código de terceiro executado.'
+  notas: 'Concluída no PR #198, integrado automaticamente em 13/12/2026 (merge b121063f85859a82a6a2933853313626894ecf63). Revisão independente aprovada na HEAD 801bc3092294af10cbc5bc5e2f568a9a18308b8b e CI run 49177156425 success (12 checks). Três simulações documentais registram reuso de Zod local (A0), reuso de skill MIT com pin/licença conferidos (A0) e rejeição de candidato sem licença (não copiar); testes validam decisões e referências locais. Nenhum código externo foi clonado, instalado ou executado.'
 - id: VTX-268
   titulo: 'Golden paths anotados para padrões recorrentes'
   fase: F8
@@ -3012,7 +3012,7 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_catalogo_coringa.py
-  notas: 'Origem: achados A-09 e A-11 do PR #154. Incremento inicial: knowledge/catalogo.yaml registra metadados com evidência para 4 de 107 documentos Markdown catalogáveis; scripts/validar_catalogo.py detecta ausência de registro, campos ausentes, tipo/maturidade inválidos, referências locais quebradas/fora do repositório e revisão vencida. knowledge/INDEX.md documenta o processo e a cobertura incremental. Testes novos cobrem ausência, metadado, referência, vencimento e maturidade, preservando os testes do catálogo de recursos. Restam 103 documentos sem registro; não inferir proprietário, maturidade ou revisão. Tarefa permanece em andamento até curadoria dos registros restantes. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
+  notas: 'Origem: achados A-09 e A-11 do PR #154. Incremento inicial, incluindo o guia VS Code catalogado no PR #208 como experimental com evidência; knowledge/catalogo.yaml registra metadados com evidência para 5 de 107 documentos Markdown catalogáveis; scripts/validar_catalogo.py detecta ausência de registro, campos ausentes, tipo/maturidade inválidos, referências locais quebradas/fora do repositório e revisão vencida. knowledge/INDEX.md documenta o processo e a cobertura incremental. Testes novos cobrem ausência, metadado, referência, vencimento e maturidade, preservando os testes do catálogo de recursos. Restam 102 documentos sem registro; não inferir proprietário, maturidade ou revisão. Tarefa permanece em andamento até curadoria dos registros restantes. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
