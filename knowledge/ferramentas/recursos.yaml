@@ -13,13 +13,13 @@ recursos:
     uso_agentes: "Adotado com restrições (piloto VTX-127, pin b49177d, engine 0.1.27; no pin o npm é 4.10.0, a ponta em 24/11/2026 era 4.11.0). Usar `impeccable detect` em tela de frontend com checksum do manifesto, DO_NOT_TRACK=1 e IMPECCABLE_NO_TELEMETRY=1, no modelo de projects/sandbox-impeccable/scripts/rodar-detector.sh. A skill (SKILL.md, ~3,2 mil tokens) pode ser copiada com o pin só quando o fluxo de frontend pedir; referências só sob demanda. Não rodar `npx impeccable install` no vtx-core nem em projeto de cliente. Sem hooks automáticos, login, health ou regras Pro."
     riscos: "Engine é binário pré-compilado (~25 MiB) mesmo com código Apache-2.0 em crates/ e SHA-256 no manifesto: só executar depois de conferir o checksum do pin. Telemetria vem ligada por padrão (opt-out obrigatório). O instalador grava hook postToolUse em todo Write e oferece login. Não commitar o binário. Conta/Pro ficam fora (possível custo)."
     responsavel: dev-frontend-mobile
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "b49177d"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/pbakaus/impeccable"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "execução local apenas no caso de uso descrito; sem credenciais e sem hooks não auditados"
     compatibilidade: "área frontend-design; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -27,7 +27,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover a cópia/regra e suas referências dos editores/templates; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: anthropic-skills
     nome: "Anthropic Skills (inclui frontend-design)"
     area: skills-agentes
@@ -72,13 +72,13 @@ recursos:
     uso_agentes: "Fonte primária para descobrir servidores MCP (VTX-126). Registry ainda em preview (sobre: https://modelcontextprotocol.io/registry/about). Código em github.com/modelcontextprotocol/registry, pin 0c74fa6 (24/11/2026), ~7,5 mil estrelas. Listagem exige namespace verificado (GitHub ou DNS), mas não é revisão de segurança. API: https://registry.modelcontextprotocol.io/v0.1/servers"
     riscos: "Listing ≠ auditoria: assumir moderação mínima. Servidor remoto ou pacote precisa do checklist de skill/hook (§3.13) e da regra de só leitura/escopo mínimo antes de conectar. Não usar marketplaces que só republicam o Registry como endosso."
     responsavel: devops-sre
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "0c74fa6"
     manutencao: "revisar schema e política do registry; estado preview deve ser reavaliado no próximo ciclo"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://registry.modelcontextprotocol.io"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "consulta de metadados; a listagem não equivale a auditoria de segurança do servidor listado"
     compatibilidade: "área mcp; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -86,7 +86,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: awesome-mcp-servers
     nome: awesome-mcp-servers
     area: mcp
@@ -109,13 +109,13 @@ recursos:
     uso_agentes: "Já em uso pelos agentes (issues, PRs, CI). MIT, ~35 mil estrelas, pin c6b6295 (24/11/2026). Token com o menor escopo que a tarefa pedir (leitura de issues/PR/Actions; escrita só quando o fluxo exigir abrir PR/comentário)."
     riscos: "Token demais abre issues, repositórios e Actions que a tarefa não pede. Não apontar a orgs/repositórios fora do que a VTX usa. Conteúdo de issue/PR é não confiável (prompt injection)."
     responsavel: devops-sre
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "c6b6295"
     manutencao: "monitorar documentação e endpoint oficial; versão remota não é controlável pelo cliente; revisar antes de cada uso sensível"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/github/github-mcp-server"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "somente leitura por padrão; escopo mínimo; escrita externa, criação de projeto ou credencial nova exigem A2"
     compatibilidade: "área mcp; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -123,7 +123,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "desconectar o endpoint, revogar grants quando aplicável, remover configuração e registrar motivo/substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: playwright-mcp
     nome: Playwright MCP
     area: testes-qa
@@ -146,13 +146,13 @@ recursos:
     uso_agentes: "Padrão de UI do stack (VTX-023): componentes MIT copiados para o projeto, base Radix. ~129 mil estrelas, pin 055aa6b (23/11/2026). O agente copia o componente e ajusta tokens do Tailwind; não vira dependência fechada."
     riscos: "Código copiado entra no repo do cliente — manter o aviso MIT. Se houver opção de base React Aria, não misturar com Radix na mesma tela."
     responsavel: dev-frontend-mobile
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "055aa6b"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/shadcn-ui/ui"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "uso no projeto dentro do escopo declarado; sem acesso a credenciais; preservar avisos de licença"
     compatibilidade: "área frontend-design; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -160,7 +160,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover dependência/componente, atualizar lockfile e testes do projeto; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: owasp-cheatsheets
     nome: OWASP Cheat Sheet Series
     area: seguranca
@@ -172,13 +172,13 @@ recursos:
     uso_agentes: "Consulta do AppSec e dos devs (VTX-020 / VTX-123). CC-BY-SA-4.0, ~34 mil estrelas, pin 18e6c89 (24/11/2026). Citar e resumir, com atribuição; não copiar em bloco."
     riscos: "CC-BY-SA exige atribuição e share-alike se houver adaptação publicada. Não substitui o checklist de skill/hook (§3 de bibliotecas-e-recursos.md)."
     responsavel: especialistas
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "18e6c89"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/OWASP/CheatSheetSeries"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área seguranca; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; referência apoia entregas comerciais; atribuição e condições de reutilização seguem a licença registrada"
@@ -186,7 +186,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: graphify
     nome: Graphify
     area: skills-agentes
@@ -198,13 +198,13 @@ recursos:
     uso_agentes: "Opcional, só em repositórios grandes: montar o grafo (`graphify update`) antes de varrer código, para perguntas de impacto/chamadas. Não integrar via `graphify install` por enquanto. Avaliação: knowledge/ferramentas/avaliacoes/graphify.md (piloto Tek no tekto-model, ~49% menos contexto)."
     riscos: "Pasta graphify-out/ ~5 MB — obrigatório no .gitignore. Nunca ativar análise com IA (GEMINI_API_KEY); manter só AST local. Grafo envelhece a cada commit. `graphify install` cria skill/regra always-on — não usar ainda."
     responsavel: orquestrador
-    revisado_em: 2026-10-18
+    revisado_em: 2026-12-13
     pin: "PyPI graphifyy==0.9.92; AST local, sem integração install"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-10-18"
+      data: "2026-12-13"
       evidencia: "https://github.com/Graphify-Labs/graphify"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "execução local apenas no caso de uso descrito; sem credenciais e sem hooks não auditados"
     compatibilidade: "área skills-agentes; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -212,7 +212,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover a cópia/regra e suas referências dos editores/templates; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-01-16"
+    proxima_revisao: "2027-03-13"
   - id: agensi
     nome: "Agensi (marketplace MCP de skills)"
     area: skills-agentes
@@ -248,13 +248,13 @@ recursos:
     uso_agentes: "Planos de implementação passo a passo antes de executar tarefas do backlog (fatiar VTX-xxx em passos verificáveis). Em .cursor/skills/writing-plans, fixado em bb92a77741419a4ab5f06e711a283343f1ada0c3."
     riscos: "Só SKILL.md (sem scripts). Atualizar apenas por nova revisão com novo pin."
     responsavel: orquestrador
-    revisado_em: 2026-10-18
+    revisado_em: 2026-12-13
     pin: "bb92a77741419a4ab5f06e711a283343f1ada0c3"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-10-18"
+      data: "2026-12-13"
       evidencia: "https://github.com/obra/superpowers/tree/bb92a77741419a4ab5f06e711a283343f1ada0c3/skills/writing-plans"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "execução local apenas no caso de uso descrito; sem credenciais e sem hooks não auditados"
     compatibilidade: "área skills-agentes; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -262,7 +262,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover a cópia/regra e suas referências dos editores/templates; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-01-16"
+    proxima_revisao: "2027-03-13"
   - id: superpowers-brainstorming
     nome: "Superpowers — brainstorming"
     area: skills-agentes
@@ -274,13 +274,13 @@ recursos:
     uso_agentes: "Transformar ideia em especificação/PRD com perguntas, alternativas e design aprovado antes de planejar. Em .cursor/skills/brainstorming, fixado em bb92a77741419a4ab5f06e711a283343f1ada0c3."
     riscos: "Omitidos scripts/ (servidor web local) e visual-companion.md; hooks do repositório não instalados."
     responsavel: orquestrador
-    revisado_em: 2026-10-18
+    revisado_em: 2026-12-13
     pin: "bb92a77741419a4ab5f06e711a283343f1ada0c3"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-10-18"
+      data: "2026-12-13"
       evidencia: "https://github.com/obra/superpowers/tree/bb92a77741419a4ab5f06e711a283343f1ada0c3/skills/brainstorming"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "execução local apenas no caso de uso descrito; sem credenciais e sem hooks não auditados"
     compatibilidade: "área skills-agentes; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -288,7 +288,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover a cópia/regra e suas referências dos editores/templates; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-01-16"
+    proxima_revisao: "2027-03-13"
   - id: mattpocock-skills
     nome: "Matt Pocock — skills (coleção)"
     area: skills-agentes
@@ -333,13 +333,13 @@ recursos:
     uso_agentes: "Adaptado na VTX-132 (pin 7d5c374, MIT). Templates originais em pt-BR em knowledge/templates/memoria-projeto/ (padroes, decisions, troubleshooting, contexto-ativo, observacoes), copiados para docs/memoria/ de cada projeto e carregados sob demanda via ponteiro no AGENTS.md ou .cursor/rules. Nenhum trecho do origin foi copiado. Sem hooks e sem CLAUDE.md de terceiros."
     riscos: "Hooks e settings.json do origin executam comandos (notifier macOS) — não usar. Sugere provedores pagos — fora. Dúvida de identificação: 'Claude Code setup' também casa com garrytan/gstack (MIT) — fica como referência secundária."
     responsavel: orquestrador
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "7d5c374"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/centminmod/my-claude-code-setup/tree/7d5c374"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura local sob demanda; não executar scripts do repositório de origem"
     compatibilidade: "área skills-agentes; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -347,7 +347,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover a cópia/regra e suas referências dos editores/templates; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: claude-mem
     nome: "claude-mem (thedotmack) — memória persistente entre sessões"
     area: skills-agentes
@@ -394,13 +394,13 @@ recursos:
     uso_agentes: "Adotado com restrições (piloto VTX-135, pin b1211ef). No pin o npm é @nanonets/graft@0.23.1 e o binário é graft, não trail. Usar só no sandbox projects/sandbox-trail-code/ (script rodar-piloto.sh): DO_NOT_TRACK=1 antes do npm, HOME isolado, graft telemetry disable, e os comandos build/ask/skeleton/check sem --deep. Não ligar o MCP no vtx-core, não rodar init, não conectar workspace, não dar upgrade para fora do pin, não instalar na raiz nem com -g. Relato em knowledge/ferramentas/piloto-trail-code.md. O modelo decisão/preferência/guardrail em .trail/ não foi exercitado e segue como insumo da VTX-132."
     riscos: "Telemetria anônima LIGADA por padrão, inclusive ping no postinstall do npm — usar DO_NOT_TRACK=1 antes de instalar e 'graft telemetry disable'. 'graft init' lê transcrições e comentários de PRs e envia à Anthropic — não usar. 'graft build --deep' manda código ao provedor de LLM (custo) — não usar. Trail workspace envia aprendizados e buscas à Trail — não conectar. No piloto a instalação usa `npm ci --ignore-scripts`, então o postinstall não roda, qualquer que seja a versão do npm; mesmo assim o opt-out permanece obrigatório. Hooks do npm executam código: instalar só no sandbox. Nome: antes identificado por engano como grft-dev/graftcode."
     responsavel: arquiteto
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "b1211ef"
     manutencao: "monitorar documentação e endpoint oficial; versão remota não é controlável pelo cliente; revisar antes de cada uso sensível"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/trailhq/Trail-Code/tree/b1211ef"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "somente leitura por padrão; escopo mínimo; escrita externa, criação de projeto ou credencial nova exigem A2"
     compatibilidade: "área skills-agentes; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -408,7 +408,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "desconectar o endpoint, revogar grants quando aplicável, remover configuração e registrar motivo/substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: task-observer
     nome: "task-observer (rebelytics/one-skill-to-rule-them-all) — meta-skill de melhoria contínua de skills"
     area: skills-agentes
@@ -454,13 +454,13 @@ recursos:
     uso_agentes: "Padrão de tokens e utilitários do stack (VTX-023), junto com shadcn/ui. ~99 mil estrelas, pin f646ff8 (24/11/2026). O agente usa classes e variáveis do projeto, não inventa cor ou espaçamento solto."
     riscos: "Baixo. Preferir a versão já pinada no projeto; não puxar plugin pago nem gerador hospedado."
     responsavel: dev-frontend-mobile
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "f646ff8"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/tailwindlabs/tailwindcss"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "uso no projeto dentro do escopo declarado; sem acesso a credenciais; preservar avisos de licença"
     compatibilidade: "área frontend-design; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -468,7 +468,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover dependência/componente, atualizar lockfile e testes do projeto; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: radix-primitives
     nome: Radix Primitives
     area: frontend-design
@@ -480,13 +480,13 @@ recursos:
     uso_agentes: "Base acessível (teclado, foco, ARIA) dos componentes shadcn/ui do stack. MIT, ~20 mil estrelas, pin eb3a2b7 (14/10/2026). O agente não troca a base sem ADR."
     riscos: "Não misturar com React Aria na mesma tela. Manutenção um pouco mais lenta que o shadcn; conferir changelog do primitivo antes de atualizar."
     responsavel: dev-frontend-mobile
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "eb3a2b7"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/radix-ui/primitives"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "uso no projeto dentro do escopo declarado; sem acesso a credenciais; preservar avisos de licença"
     compatibilidade: "área frontend-design; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -494,7 +494,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover dependência/componente, atualizar lockfile e testes do projeto; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: axe-core
     nome: axe-core
     area: frontend-design
@@ -506,13 +506,13 @@ recursos:
     uso_agentes: "Motor de acessibilidade do stack (VTX-023 / VTX-028): `@axe-core/playwright` no fluxo principal, zero violação séria ou crítica. MPL-2.0, ~8 mil estrelas, pin 32d9bd5 (23/11/2026, branch develop). Docs da integração: https://playwright.dev/docs/accessibility-testing. O axe acha só parte dos problemas — o teste manual de teclado continua obrigatório."
     riscos: "MPL-2.0 é copyleft fraco: usar como dependência npm, não copiar o código para o repo do cliente. Não misturar com Pa11y/HTML CodeSniffer (outro motor, resultados divergentes). Produtos pagos da Deque (axe DevTools Pro) estão fora."
     responsavel: dev-frontend-mobile
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "32d9bd5"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/dequelabs/axe-core"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área frontend-design; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -520,7 +520,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: eslint-plugin-jsx-a11y
     nome: eslint-plugin-jsx-a11y
     area: frontend-design
@@ -543,13 +543,13 @@ recursos:
     uso_agentes: "Nível AA é o alvo do stack (VTX-026 / VTX-028): contraste 4,5:1, teclado, rótulos, alvo de toque 24×24 px, idioma pt-BR. Referência rápida: https://www.w3.org/WAI/WCAG22/quickref/. Citar e resumir; não copiar o texto da recomendação."
     riscos: "Nenhum de cadeia de suprimentos. A Lei 13.146/2015 (LBI) art. 63 também vale para sites de cliente no Brasil."
     responsavel: dev-frontend-mobile
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "W3C Recommendation WCAG 2.2, publicada em 2023-10-05"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://www.w3.org/TR/WCAG22/"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área frontend-design; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; referência apoia entregas comerciais; atribuição e condições de reutilização seguem a licença registrada"
@@ -557,7 +557,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: wai-aria-apg
     nome: "WAI-ARIA Authoring Practices Guide (APG)"
     area: frontend-design
@@ -569,13 +569,13 @@ recursos:
     uso_agentes: "Padrões de widget (dialog, tabs, combobox, menu) com teclado e ARIA corretos. Usar quando o shadcn/Radix não cobrir o caso ou quando o agente for revisar um componente customizado. Repositório de origem: https://github.com/w3c/aria-practices (pin f14b249, ativo em 18/11/2026)."
     riscos: "Citar e resumir, sem copiar exemplos longos. Preferir o padrão já implementado no Radix/shadcn quando existir."
     responsavel: dev-frontend-mobile
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "f14b249"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://www.w3.org/WAI/ARIA/apg/"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área frontend-design; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; referência apoia entregas comerciais; atribuição e condições de reutilização seguem a licença registrada"
@@ -583,7 +583,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: react-aria
     nome: React Aria (Adobe React Spectrum)
     area: frontend-design
@@ -607,13 +607,13 @@ recursos:
     uso_agentes: "Validação na borda do stack (VTX-023 / VTX-024): formulários, Route Handlers, webhooks e contrato de API. MIT, ~44 mil estrelas, pin d40c329 (22/11/2026). Schemas em packages/shared; o contrato é escrito e revisado antes do código."
     riscos: "Baixo. Fixar a versão major do projeto (Zod 3 vs 4) no ADR ou no package.json; geradores de OpenAPI precisam da mesma major."
     responsavel: dev-backend
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "d40c329"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/colinhacks/zod"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área backend-apis; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -621,7 +621,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: supabase-js
     nome: supabase-js
     area: backend-apis
@@ -633,13 +633,13 @@ recursos:
     uso_agentes: "Cliente oficial do backend padrão (VTX-023 / VTX-100): dados com RLS, Auth e Storage. MIT, ~4,6 mil estrelas, pin 840843d (19/11/2026). Tipos gerados com `supabase gen types`. Dados simples do app passam por supabase-js; regra de negócio, segredo ou integração vão para Route Handler ou Edge Function."
     riscos: "service_role só no servidor, nunca no cliente nem no chat. MCP do Supabase só em projeto de desenvolvimento, de preferência só leitura (VTX-100)."
     responsavel: dev-backend
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "840843d"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/supabase/supabase-js"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área backend-apis; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -647,7 +647,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: drizzle-orm
     nome: Drizzle ORM
     area: backend-apis
@@ -670,13 +670,13 @@ recursos:
     uso_agentes: "Formato do contrato de API (VTX-024). Spec 3.1 publicada em https://spec.openapis.org/oas/v3.1.0; repositório OAI/OpenAPI-Specification, pin 4f86429. O OpenAPI do projeto é gerado a partir dos schemas Zod e versionado no repo."
     riscos: "Baixo. Mudança de contrato só aditiva; quebra vai para /v2 com prazo."
     responsavel: dev-backend
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "4f86429"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://spec.openapis.org/oas/v3.1.0"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área backend-apis; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -684,7 +684,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: zod-openapi
     nome: zod-openapi (samchungy)
     area: backend-apis
@@ -718,13 +718,13 @@ recursos:
     uso_agentes: "Logger JSON do stack (VTX-023). MIT, ~18 mil estrelas, pin b5fac26 (22/11/2026). Todo 500 leva `trace_id`; sem dado pessoal nem segredo no log."
     riscos: "Baixo. Evitar pretty-print em produção; não logar corpo de webhook com PII."
     responsavel: dev-backend
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "b5fac26"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/pinojs/pino"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área backend-apis; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -732,7 +732,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: hono
     nome: Hono
     area: backend-apis
@@ -755,13 +755,13 @@ recursos:
     uso_agentes: "Referência de design REST já citada no VTX-024 (coleções, erros, paginação, idempotência). CC-BY-4.0, pin 1c58ca7 (30/10/2026). Citar e resumir, com atribuição."
     riscos: "Não copiar o texto em bloco. É guia, não contrato — o contrato do projeto continua sendo o OpenAPI/Zod."
     responsavel: dev-backend
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "1c58ca7"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/microsoft/api-guidelines"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área backend-apis; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; referência apoia entregas comerciais; atribuição e condições de reutilização seguem a licença registrada"
@@ -769,7 +769,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: rfc-9457
     nome: "RFC 9457 — Problem Details for HTTP APIs"
     area: backend-apis
@@ -781,13 +781,13 @@ recursos:
     uso_agentes: "Formato de erro do stack (VTX-024): `application/problem+json` com type, title, status, detail e errors[] por campo. Sem stack trace nem SQL na resposta."
     riscos: "Nenhum de cadeia de suprimentos. RFC 9110 (semântica HTTP) complementa e já está nas fontes do VTX-024."
     responsavel: dev-backend
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "RFC 9457, publicada em julho de 2023"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://www.rfc-editor.org/rfc/rfc9457"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área backend-apis; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; referência apoia entregas comerciais; atribuição e condições de reutilização seguem a licença registrada"
@@ -795,7 +795,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
 
   - id: playwright
     nome: Playwright
@@ -808,13 +808,13 @@ recursos:
     uso_agentes: "E2E web do stack (VTX-018 / VTX-023), com `@axe-core/playwright` no fluxo principal. Apache-2.0, ~101 mil estrelas, pin 0caa804 (24/11/2026). Poucos testes (5–15 fluxos críticos por projeto). O MCP (playwright-mcp) é separado e ainda está em avaliação."
     riscos: "Baixo no uso local/CI. Não gravar credencial de produção no `storageState`. Evitar suíte E2E inchada (pirâmide invertida)."
     responsavel: qa
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "0caa804"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/microsoft/playwright"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área testes-qa; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -822,7 +822,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: vitest
     nome: Vitest
     area: testes-qa
@@ -834,13 +834,13 @@ recursos:
     uso_agentes: "Runner de unidade/integração TypeScript do stack (VTX-018 / VTX-023). MIT, ~17 mil estrelas, pin e0e8e00 (24/11/2026). TDD obrigatório em regra de negócio; cobertura ≥ 80% só nesses módulos, com `vitest --coverage` (v8)."
     riscos: "Baixo. Jest permanece só no React Native (não misturar os dois no mesmo app web)."
     responsavel: qa
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "e0e8e00"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/vitest-dev/vitest"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área testes-qa; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -848,7 +848,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: testing-library
     nome: Testing Library (React)
     area: testes-qa
@@ -860,13 +860,13 @@ recursos:
     uso_agentes: "Testes de componente do stack (VTX-018): consultar pela papel/acessível, não por detalhe de implementação. MIT, ~20 mil estrelas, pin 20ce75f (27/08/2026). Docs: https://testing-library.com/"
     riscos: "Baixo. Último commit em agosto de 2026 (dentro da janela de 6 meses). Preferir queries `getByRole` / `getByLabelText`."
     responsavel: qa
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "20ce75f"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/testing-library/react-testing-library"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área testes-qa; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -874,7 +874,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: pytest
     nome: pytest
     area: testes-qa
@@ -886,13 +886,13 @@ recursos:
     uso_agentes: "Runner de testes Python do stack (scripts do arsenal, skill ifc-python, VTX-018). MIT, ~15 mil estrelas, pin 02576a5 (24/11/2026). Não substitui o Vitest no app TypeScript."
     riscos: "Baixo."
     responsavel: qa
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "02576a5"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/pytest-dev/pytest"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área testes-qa; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -900,7 +900,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: gitleaks
     nome: gitleaks
     area: seguranca
@@ -912,13 +912,13 @@ recursos:
     uso_agentes: "Detector de segredos no CI do stack (VTX-023 / desenvolvimento seguro). MIT, ~31 mil estrelas, pin 5f6ec56 (23/10/2026). Job `seguranca` verde é pré-requisito do review."
     riscos: "Baixo. Rodar local e na CI; nunca commitar o relatório com o próprio segredo. A action `gitleaks/gitleaks-action` deve ser pinada por SHA."
     responsavel: devops-sre
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "5f6ec56"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/gitleaks/gitleaks"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área seguranca; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -926,7 +926,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: semgrep-ce
     nome: Semgrep Community Edition
     area: seguranca
@@ -938,13 +938,13 @@ recursos:
     uso_agentes: "SAST local e no CI do stack (VTX-023). Só a Community Edition, LGPL-2.1, ~18 mil estrelas, pin c4dbe9e (20/11/2026, branch develop). Regras OSS; rodar offline no runner."
     riscos: "LGPL-2.1: usar o binário/CLI sem modificar, ou publicar as mudanças. Semgrep Code, Secrets, Supply Chain e o app/cloud comerciais estão FORA (pago → A2). Não enviar código de cliente para o serviço hospedado."
     responsavel: devops-sre
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "c4dbe9e"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/semgrep/semgrep"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área seguranca; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -952,7 +952,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: osv-scanner
     nome: OSV-Scanner
     area: seguranca
@@ -964,13 +964,13 @@ recursos:
     uso_agentes: "Varredura de CVEs nas dependências do stack (VTX-023, PW.4). Apache-2.0, ~12 mil estrelas, pin 66586f4 (23/11/2026). Lockfile obrigatório; PR sem CVE alta/crítica."
     riscos: "Baixo. Precisa de rede para a base OSV na CI; não substitui o pin de versão nem a revisão de skill/hook."
     responsavel: devops-sre
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "66586f4"
     manutencao: "revisar nova edição/recomendação e alterações dos termos; não há pacote local para atualizar"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/google/osv-scanner"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "leitura/citação ou uso no código conforme licença; sem acesso a credenciais"
     compatibilidade: "área seguranca; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -978,7 +978,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover referências locais e atualizar o status com motivo e substituto; não apagar histórico"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: trivy
     nome: Trivy
     area: seguranca
@@ -1013,13 +1013,13 @@ recursos:
     uso_agentes: "Obrigatória no fluxo VTX: não afirmar que testes/links/CI passaram sem rodar de novo. Já está em `.cursor/skills/verification-before-completion`, mesmo pin bb92a77741419a4ab5f06e711a283343f1ada0c3 das outras Superpowers adotadas. A tip do repo subiu para 22f0b46 (03/11/2026); não atualizar o pin sem revisar a cópia local."
     riscos: "Só SKILL.md (sem scripts). Atualizar apenas por nova revisão com novo pin, junto com writing-plans e brainstorming."
     responsavel: orquestrador
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "bb92a77741419a4ab5f06e711a283343f1ada0c3"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/obra/superpowers/tree/bb92a77741419a4ab5f06e711a283343f1ada0c3/skills/verification-before-completion"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "execução local apenas no caso de uso descrito; sem credenciais e sem hooks não auditados"
     compatibilidade: "área skills-agentes; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -1027,7 +1027,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover a cópia/regra e suas referências dos editores/templates; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: diataxis
     nome: "Diátaxis"
     area: documentacao
@@ -1116,13 +1116,13 @@ recursos:
     uso_agentes: "Adaptação MIT do cathrynlavery/diagram-design, pin 7a12007 (VTX-141). Skill em .cursor/skills/diagramas/: HTML+SVG autocontido com tema VTX provisório e fontes locais. Tipos nesta cópia: arquitetura, fluxograma, sequência. Usar em ADRs, docs e sites. Mermaid fica só no rascunho; não misturar as duas como fonte de verdade no mesmo ADR."
     riscos: "Não copiar scripts nem Google Fonts do repo de origem. O tema é provisório (não é marca oficial aprovada). Não ampliar a paleta por diagrama. Exportar PNG só com Playwright local."
     responsavel: orquestrador
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "7a12007"
     manutencao: "monitorar releases/commits upstream; atualizar somente com diff revisado, novo pin e testes"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/cathrynlavery/diagram-design"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "execução local apenas no caso de uso descrito; sem credenciais e sem hooks não auditados"
     compatibilidade: "área documentacao; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -1130,7 +1130,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "remover a cópia/regra e suas referências dos editores/templates; registrar motivo e substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
 
   - id: mcp-servers-reference
     nome: "MCP reference servers (filesystem, fetch)"
@@ -1154,13 +1154,13 @@ recursos:
     uso_agentes: "MCP oficial já conectado (VTX-100 / 23/10). Apache-2.0, ~3 mil estrelas, pin 56093a6 (24/11/2026). Docs: https://supabase.com/docs/guides/ai-tools/mcp. URL com `project_ref` do projeto de desenvolvimento, `read_only=true` e, se bastar, `features=database,docs`. Local: `http://localhost:54321/mcp` no `supabase start`."
     riscos: "Nunca apontar a produção nem a dado real de cliente. Sem `read_only` o servidor aplica migração e cria projeto. Conteúdo do banco é não confiável (prompt injection). `service_role` não entra no MCP."
     responsavel: devops-sre
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "56093a6"
     manutencao: "monitorar documentação e endpoint oficial; versão remota não é controlável pelo cliente; revisar antes de cada uso sensível"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://github.com/supabase/mcp"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "somente leitura por padrão; escopo mínimo; escrita externa, criação de projeto ou credencial nova exigem A2"
     compatibilidade: "área mcp; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
@@ -1168,7 +1168,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "desconectar o endpoint, revogar grants quando aplicável, remover configuração e registrar motivo/substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: figma-mcp
     nome: Figma MCP
     area: mcp
@@ -1180,13 +1180,13 @@ recursos:
     uso_agentes: "MCP remoto oficial já conectado (VTX-110), só para handoff de leitura (frame, variáveis, componentes). Endpoint `https://mcp.figma.com/mcp`. Guia: https://github.com/figma/mcp-server-guide (pin 5e47908, 24/11/2026). Limites e cota do Starter: ver `ferramentas/design/figma.md`. Gastar chamadas só no handoff final de cada tela."
     riscos: "Plano Starter tem cota mensal baixa de ferramentas de leitura; estouro ou Professional é A2. Escrita no canvas (remota) é beta e deve virar recurso pago — não usar. Desktop MCP exige plano pago e app; fora. Não explorar o arquivo com dezenas de chamadas."
     responsavel: dev-frontend-mobile
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "endpoint oficial https://mcp.figma.com/mcp; guia do servidor pin 5e47908; versão do serviço remoto não é controlável pelo cliente"
     manutencao: "monitorar documentação e endpoint oficial; versão remota não é controlável pelo cliente; revisar antes de cada uso sensível"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://developers.figma.com/docs/figma-mcp-server/"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "somente leitura por padrão; escopo mínimo; escrita externa, criação de projeto ou credencial nova exigem A2"
     compatibilidade: "área mcp; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; uso comercial sujeito aos termos e cotas do fornecedor; upgrade ou custo adicional exige A2"
@@ -1194,7 +1194,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "desconectar o endpoint, revogar grants quando aplicável, remover configuração e registrar motivo/substituto"
     custo: "serviço remoto sujeito a cotas/plano do fornecedor; nenhuma ampliação paga sem A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: vercel-mcp
     nome: Vercel MCP
     area: mcp
@@ -1206,13 +1206,13 @@ recursos:
     uso_agentes: "MCP remoto oficial já conectado (VTX-099). Endpoint `https://mcp.vercel.com`. Usar para ler projetos, deploys e logs. Mudança de produção continua só pelo Git (política do catálogo Vercel). Docs de ferramentas: https://vercel.com/docs/agent-resources/vercel-mcp/tools."
     riscos: "O servidor atual também expõe ferramentas de gerir projeto/deploy — não usar para criar projeto, alterar produção ou DNS. OAuth herda a permissão da conta: não ampliar o grant. Conferir sempre o domínio oficial (`mcp.vercel.com`)."
     responsavel: devops-sre
-    revisado_em: 2026-11-24
+    revisado_em: 2026-12-13
     pin: "endpoint oficial https://mcp.vercel.com; versão do servidor remoto não é controlável pelo cliente"
     manutencao: "monitorar documentação e endpoint oficial; versão remota não é controlável pelo cliente; revisar antes de cada uso sensível"
     auditoria:
-      data: "2026-11-24"
+      data: "2026-12-13"
       evidencia: "https://vercel.com/docs/agent-resources/vercel-mcp"
-      resultado: "licença, uso permitido, pin e riscos registrados; revisão documental"
+      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
     permissoes: "somente leitura por padrão; escopo mínimo; escrita externa, criação de projeto ou credencial nova exigem A2"
     compatibilidade: "área mcp; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; uso comercial sujeito aos termos e cotas do fornecedor; upgrade ou custo adicional exige A2"
@@ -1220,7 +1220,7 @@ recursos:
     testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
     remocao: "desconectar o endpoint, revogar grants quando aplicável, remover configuração e registrar motivo/substituto"
     custo: "serviço remoto sujeito a cotas/plano do fornecedor; nenhuma ampliação paga sem A2"
-    proxima_revisao: "2027-02-22"
+    proxima_revisao: "2027-03-13"
   - id: stripe-mcp
     nome: Stripe MCP / Agent Toolkit
     area: mcp
