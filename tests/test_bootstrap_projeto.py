@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -216,8 +217,19 @@ class TestBootstrapProjeto(unittest.TestCase):
                 r = _rodar(["bash", str(SCRIPT), "--tipo", tipo, "demo", str(dest)], cwd=str(RAIZ))
                 self.assertEqual(r.returncode, 0, r.stderr)
                 memoria = dest / "docs/memoria"
+                hoje = date.today().isoformat()
                 for nome in modelos:
-                    self.assertEqual((memoria / nome).read_bytes(), (fonte / nome).read_bytes(), nome)
+                    gerado = (memoria / nome).read_text(encoding="utf-8")
+                    modelo = (fonte / nome).read_text(encoding="utf-8")
+                    esperado = (
+                        modelo
+                        .replace("- Responsável: <papel responsável>", "- Responsável: responsável técnico do projeto")
+                        .replace("- Revisado em: AAAA-MM-DD", f"- Revisado em: {hoje}")
+                        .replace("- Atualizado em: AAAA-MM-DD", f"- Atualizado em: {hoje}")
+                        .replace("- Data: AAAA-MM-DD", f"- Data: {hoje}")
+                        .replace("- Desde: AAAA-MM-DD", f"- Desde: {hoje}")
+                    )
+                    self.assertEqual(gerado, esperado, nome)
                 self.assertTrue((memoria / "README.md").is_file())
                 self.assertIn("`docs/memoria/`", (dest / "AGENTS.md").read_text(encoding="utf-8"))
                 raiz = dest.resolve()
