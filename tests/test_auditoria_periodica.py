@@ -39,6 +39,8 @@ class TestAuditoriaPeriodica(unittest.TestCase):
             self.assertIn(campo, PROCEDIMENTO)
 
     def test_prompt_vinculado_ao_procedimento(self):
+        self.assertIn("fonte normativa", PROCEDIMENTO)
+        self.assertIn("porta de entrada operacional", PROCEDIMENTO)
         self.assertIn("knowledge/processos/auditoria-periodica.md", PROMPT)
         for termo in ("Crítico (P0)", "Alto (P1)", "Médio (P2)", "Baixo (P3)", "Validar"):
             self.assertIn(termo, PROMPT)
