@@ -438,3 +438,21 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Execução VTX-277 a 293; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-285
+    titulo: "Exemplo ponta a ponta"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Evidência: PRs #144 a #150; ruff e teste locais antes do push."
+  - id: VTX-279
+    titulo: "Piloto real nos editores"
+    area: "Qualidade"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Depende de sessão do Samuel no Cursor e no VS Code."
+  - id: VTX-282
+    titulo: "MCP mínimo somente-leitura"
+    area: "Qualidade"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Servidor novo é A2; aguarda escolha do Samuel."
