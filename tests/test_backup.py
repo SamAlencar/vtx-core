@@ -32,8 +32,9 @@ class TestBackup(unittest.TestCase):
             git(["add", "arquivo.txt"], cwd=trabalho)
             git(["commit", "-m", "inicial"], cwd=trabalho)
             git(["branch", "-M", "main"], cwd=trabalho)
+            git(["tag", "v1.0"], cwd=trabalho)
             git(["remote", "add", "origin", str(remoto)], cwd=trabalho)
-            git(["push", "-u", "origin", "main"], cwd=trabalho)
+            git(["push", "-u", "origin", "main", "--tags"], cwd=trabalho)
 
             resultado = espelhar(Repositorio("teste", str(remoto)), destino)
 
