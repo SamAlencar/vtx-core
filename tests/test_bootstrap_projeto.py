@@ -225,6 +225,7 @@ class TestBootstrapProjeto(unittest.TestCase):
                         modelo
                         .replace("- Responsável: <papel responsável>", "- Responsável: responsável técnico do projeto")
                         .replace("- Revisado em: AAAA-MM-DD", f"- Revisado em: {hoje}")
+                        .replace("- Atualizado em: AAAA-MM-DD", f"- Atualizado em: {hoje}")
                         .replace("- Data: AAAA-MM-DD", f"- Data: {hoje}")
                         .replace("- Desde: AAAA-MM-DD", f"- Desde: {hoje}")
                     )
