@@ -42,6 +42,12 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Matriz aplicada ao pacote de contexto com perfis explícitos para VTX-252/263/264/266/267/272/273; pacote não infere perfil para IDs ausentes. O teste compara perfil e justificativa entre tabela Markdown e código. Parcial nomeado: ampliar a matriz para as demais tarefas executáveis, com classificação baseada em risco/complexidade e revisão independente, permanece pendente; VTX-271 segue em andamento."
+  - id: VTX-269
+    titulo: "Verificação rápida por área com resumo estruturado"
+    area: "Automação"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Revisão independente identificou falha ao tratar arquivos deletados. Correção: caminhos inexistentes não são passados a lint/testes por arquivo; exclusão de Markdown ainda aciona verificação de links. Testes adicionados para exclusão de .py, .md e .ts. Índice e roadmap atualizados. Aguardar CI e nova revisão independente da HEAD corrigida."
   - id: VTX-272
     titulo: "Memória de projeto"
     area: "Processo"
