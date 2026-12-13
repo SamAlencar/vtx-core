@@ -2637,7 +2637,7 @@ tarefas:
   status: a fazer
   tamanho: P
   entregavel: knowledge/processos/cartao-de-partida.md
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Entrada única e curta para agente novo ou com pouco contexto: papel, fluxo, resumo A0-A3, comandos de verificação, onde buscar exemplo e catálogo, quando parar e escalar, formato de handoff; aponta para SOP, governança e porta sem duplicar. Aceite: orçamento de até 2 mil tokens por teste automatizado e agente sem contexto prévio diz o próximo passo, o que é A2/A3 e como verificar tarefa simples só com o cartão e a tarefa.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Entrada única e curta para agente novo ou com pouco contexto: papel, fluxo, resumo A0-A3, comandos de verificação, onde buscar exemplo e catálogo, quando parar e escalar, formato de handoff; aponta para SOP, governança e porta sem duplicar. Aceite: orçamento de até 2 mil tokens por teste automatizado e agente sem contexto prévio diz o próximo passo, o que é A2/A3 e como verificar tarefa simples só com o cartão e a tarefa. Verificação: python -m unittest discover -s tests -p test_contexto_agente.py -v.'
 - id: VTX-264
   titulo: 'Gerador de pacote de contexto por tarefa'
   fase: F10
@@ -2648,7 +2648,7 @@ tarefas:
   entregavel: scripts/pacote_contexto.py
   depende_de:
   - VTX-263
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. A partir do id da tarefa, gera pacote mínimo: aceite, dependências, papel, regras aplicáveis, documentos roteados, exemplo parecido, recursos adotados, comandos de verificação e riscos A2; limita tamanho, cita caminhos e nunca inclui segredo. Aceite: pacote de três tarefas reais dentro do orçamento, determinístico, e falha clara se faltar aceite, papel ou verificação.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. A partir do id da tarefa, gera pacote mínimo: aceite, dependências, papel, regras aplicáveis, documentos roteados, exemplo parecido, recursos adotados, comandos de verificação e riscos A2; limita tamanho, cita caminhos e nunca inclui segredo. Aceite: pacote de três tarefas reais dentro do orçamento, determinístico, e falha clara se faltar aceite, papel ou verificação. Verificação: python -m unittest discover -s tests -p test_contexto_agente.py -v.'
 - id: VTX-265
   titulo: 'INDEX da knowledge roteável por intenção'
   fase: F1
@@ -2659,7 +2659,7 @@ tarefas:
   entregavel: knowledge/INDEX.md
   depende_de:
   - VTX-263
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Metadados de roteamento: gatilhos e palavras-chave, papel, stack, pré-requisitos, tamanho estimado, última revisão, exemplo canônico e quando não usar. Aceite: intenções comuns retornam o documento certo entre os três primeiros em busca simulada e validador recusa documento novo sem metadados mínimos.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Metadados de roteamento: gatilhos e palavras-chave, papel, stack, pré-requisitos, tamanho estimado, última revisão, exemplo canônico e quando não usar. Aceite: intenções comuns retornam o documento certo entre os três primeiros em busca simulada e validador recusa documento novo sem metadados mínimos. Verificação: python -m unittest discover -s tests -v e python scripts/verificar_links.py.'
 - id: VTX-266
   titulo: 'Catálogo coringa auditável de repositórios e recursos'
   fase: F12
@@ -2719,7 +2719,7 @@ tarefas:
   status: a fazer
   tamanho: P
   entregavel: knowledge/processos/capacidade-e-escalacao.md
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Por tipo e risco de tarefa: contexto mínimo, ferramentas, tamanho máximo de lote, necessidade de exemplo, capacidade mínima recomendada, sinais de decomposição e gatilhos de escalação. Aceite: três tarefas reais classificadas sem ambiguidade e o pacote de contexto da VTX-264 usa a matriz. Não depende da orquestração ampla VTX-063: a matriz é insumo independente para dimensionar tarefas.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Por tipo e risco de tarefa: contexto mínimo, ferramentas, tamanho máximo de lote, necessidade de exemplo, capacidade mínima recomendada, sinais de decomposição e gatilhos de escalação. Aceite: três tarefas reais classificadas sem ambiguidade e o pacote de contexto da VTX-264 usa a matriz. Não depende da orquestração ampla VTX-063: a matriz é insumo independente para dimensionar tarefas. Verificação: python -m unittest discover -s tests -v e python scripts/verificar_links.py.'
 - id: VTX-272
   titulo: 'Memória de projeto com frescor, compactação e checkpoint'
   fase: F1
