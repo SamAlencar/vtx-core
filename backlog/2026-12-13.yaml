@@ -53,7 +53,7 @@ tarefas:
     area: "Base de Conhecimento"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Incremento inicial em branch vtx-300-metadados-maturidade: catálogo estruturado com 4/107 documentos; validador detecta ausência, campos, maturidade/tipo, referências quebradas e revisão vencida. Cobertura restante de 103 documentos foi explicitamente reportada, sem inferir metadados."
+    notas: "Incremento inicial: catálogo estruturado com 5/107 documentos; neste lote, knowledge/templates/vscode/README.md foi classificado como guia experimental, com proprietário, data e evidências sustentados pelos PRs VTX-237 a VTX-244. A sessão real no VS Code continua pendente na VTX-279, portanto maturidade não foi elevada a validado. Validador detecta ausência, campos, maturidade/tipo, referências quebradas e revisão vencida. Restam 102 documentos sem registro; não inferir metadados."
   - id: VTX-249
     titulo: "Painel monitorado"
     area: "Plataforma interna"
