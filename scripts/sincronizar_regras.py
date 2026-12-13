@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061, VTX-236, VTX-242).
+"""Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061, VTX-236, VTX-242, VTX-262).
 
 Uso: python scripts/sincronizar_regras.py [--verificar] <repo_do_cliente>
      python scripts/sincronizar_regras.py --verificar-lote <manifesto>
 
-Fonte única: a lista GERIDOS abaixo, usada também pelo bootstrap_projeto.sh.
+Fonte única: a lista GERIDOS abaixo, usada também pelo bootstrap_projeto.sh. A versão SemVer em templates/VERSION é gravada em .vtx/template-version.
 Sem --verificar, copia o que estiver diferente e lista o que mudou.
 Com --verificar, não escreve nada e sai com código 1 se algo estiver diferente.
 Nenhum outro arquivo do cliente é tocado.
