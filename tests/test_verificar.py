@@ -13,6 +13,10 @@ class TestVerificacaoRapida(unittest.TestCase):
     def test_detecta_commit_staged_unstaged_untracked_e_resume_falha(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
+            for relativo in ("scripts/exemplo.py", "templates/api/src/rota.ts", "docs/guia.md", "docs/novo.md"):
+                caminho = raiz / relativo
+                caminho.parent.mkdir(parents=True, exist_ok=True)
+                caminho.write_text("# fixture\n", encoding="utf-8")
             pacote = raiz / "templates/api"
             (pacote / "src").mkdir(parents=True)
             (pacote / "package.json").write_text(
@@ -74,6 +78,8 @@ class TestVerificacaoRapida(unittest.TestCase):
     def test_dependencia_markdown_ausente_nao_instala_e_roda_verificador_de_links(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
+            (raiz / "docs").mkdir()
+            (raiz / "docs/guia.md").write_text("# Guia\n", encoding="utf-8")
             chamadas = []
 
             def runner(comando, **kwargs):
@@ -93,6 +99,8 @@ class TestVerificacaoRapida(unittest.TestCase):
     def test_python_sem_teste_correspondente_fica_incompleto(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
+            (raiz / "scripts").mkdir()
+            (raiz / "scripts/sem_teste.py").write_text("pass\n", encoding="utf-8")
 
             def runner(comando, **kwargs):
                 if comando[0] == "git":
@@ -111,7 +119,8 @@ class TestVerificacaoRapida(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
             pacote = raiz / "web"
-            pacote.mkdir()
+            (pacote / "src").mkdir(parents=True)
+            (pacote / "src/app.ts").write_text("export {};\n", encoding="utf-8")
             (pacote / "package.json").write_text('{"scripts":{"lint":"eslint ."}}', encoding="utf-8")
             (pacote / "node_modules").mkdir()
 
