@@ -35,10 +35,7 @@ class TestRegistroDecisoesA2(unittest.TestCase):
                 yaml.safe_dump({"vigente_desde": vigente, "decisoes": decisoes}, allow_unicode=True, sort_keys=False),
                 encoding="utf-8",
             )
-            projeto = {"tarefas": [{"id": "VTX-250", "aprovacao": {
-                "pedido_em": "2026-12-14", "respondido_em": "2026-12-14",
-                "evidencia": "https://github.com/SamAlencar/vtx-core/pull/164",
-            }}]}
+            projeto = {"tarefas": [{"id": "VTX-250"}]}
             return _validar_decisoes_a2(str(raiz), str(backlog), projeto, list(dias))
 
     def test_decisao_completa_e_diario_referenciado_passam(self):
@@ -69,7 +66,10 @@ class TestRegistroDecisoesA2(unittest.TestCase):
 
     def test_diario_de_decisao_respondida_sem_id_falha(self):
         erros = self._validar([DECISAO], [{
-            "data": "2026-12-14", "tarefas": [{"id": "VTX-250"}]
+            "data": "2026-12-14", "tarefas": [{"id": "VTX-250", "aprovacao": {
+                "pedido_em": "2026-12-14", "respondido_em": "2026-12-14",
+                "evidencia": "https://github.com/SamAlencar/vtx-core/pull/164",
+            }}]
         }])
         self.assertTrue(any("deve citar decisoes_a2" in erro for erro in erros), erros)
 
