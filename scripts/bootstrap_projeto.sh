@@ -133,6 +133,27 @@ Modelo e regras completas: [memória do projeto no vtx-core](https://github.com/
 MD
 fi
 
+
+# Materializa o controle de validade: os modelos-fonte mantêm placeholders,
+# enquanto o projeto gerado recebe responsável e data concretos.
+if ! grep -q '^- Responsável:' "$MEMORIA/README.md"; then
+  cat >> "$MEMORIA/README.md" <<EOF
+
+## Controle de validade
+
+- Responsável: responsável técnico do projeto
+- Revisado em: $(date +%F)
+- Validade (dias): 180
+EOF
+fi
+for arquivo in "$MEMORIA"/*.md; do
+  sed -i \
+    -e 's/- Responsável: <papel responsável>/- Responsável: responsável técnico do projeto/' \
+    -e "s/- Revisado em: AAAA-MM-DD/- Revisado em: $(date +%F)/" \
+    "$arquivo"
+done
+python3 "$ROOT/scripts/validar_memoria.py" "$MEMORIA"
+
 # Troca o placeholder em arquivos de texto.
 while IFS= read -r -d '' arquivo; do
   if grep -q '__NOME_DO_PROJETO__' "$arquivo" 2>/dev/null; then
