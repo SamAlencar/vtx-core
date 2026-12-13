@@ -11,7 +11,7 @@ tarefas:
     area: "Automação"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Implementação em PR #174: aceite, papel, entregável e verificação explícitos; exemplo e recursos roteados; três tarefas reais, determinismo e orçamento UTF-8 validados no CI."
+    notas: "Implementação em PR #177: aceite, papel, entregável e verificação explícitos; exemplo e recursos roteados; três tarefas reais, determinismo e orçamento UTF-8 validados no CI."
   - id: VTX-255
     titulo: "Alerta de cliente defasado na ressincronização"
     area: "Integração Cursor"
