@@ -24,7 +24,7 @@ PLACEHOLDERS = {"", "todo", "tbd", "pendente", "não informado", "nao informado"
 def _data(valor):
     try:
         return date.fromisoformat(str(valor))
-    except ValueError:
+    except (TypeError, ValueError):
         return None
 
 
