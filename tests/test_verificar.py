@@ -59,7 +59,7 @@ class TestVerificacaoRapida(unittest.TestCase):
             self.assertEqual(resumo["resultado"], "falhou")
             self.assertEqual(
                 set(resumo["arquivos_alterados"]),
-                set(sum(comandos_git.values(), [])),
+                {arquivo for grupo in comandos_git.values() for arquivo in grupo},
             )
             areas = {item["area"] for item in resumo["verificacoes"]}
             self.assertTrue({"python", "python-testes", "typescript", "markdown", "backlog", "links"} <= areas)
