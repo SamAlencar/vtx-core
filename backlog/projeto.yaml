@@ -2520,7 +2520,7 @@ tarefas:
   status: em andamento
   tamanho: P
   entregavel: relatório de varredura + rotação do que aparecer
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. O job qualidade está sendo ajustado para checkout completo (fetch-depth: 0) e Gitleaks sem --log-opts, cobrindo o histórico disponível do vtx-core; aguarda CI real. Continua pendente definir e executar a cobertura dos repositórios de clientes: a lista de repositórios instalados não identifica quais são clientes e o workflow do núcleo não acessa automaticamente repositórios privados. Achado real exige rotação A2 e registro sanitizado. Aceite: histórico varrido, escopo dos repositórios definido e achados tratados ou descartados com motivo.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Gitleaks 8.30.1 executado no CI com fetch-depth: 0 e sem --log-opts: 572 commits e ~7,72 MB, sem vazamentos encontrados (run 49115919251, job 151086027339, commit 0190688b7cb5028340c30c3049ca8e1530222f2f). Resultado cobre somente o histórico do vtx-core. Continua pendente definir e executar a cobertura dos repositórios de clientes; a lista de repositórios instalados não identifica quais são clientes e o workflow do núcleo não acessa automaticamente repositórios privados. Achado real exige rotação A2 e registro sanitizado. Aceite: históricos abrangidos varridos, escopo dos repositórios definido e achados tratados ou descartados com motivo.'
 - id: VTX-253
   titulo: 'Schema de handoff entre agentes validável'
   fase: F1
