@@ -53,7 +53,7 @@ class TestAuditoriaPeriodica(unittest.TestCase):
     def test_somente_leitura_e_fluxo_de_registro(self):
         self.assertIn("somente leitura", PROMPT.lower())
         self.assertIn("não abra PR", PROMPT)
-        self.assertIn("não altere arquivos", PROMPT)
+        self.assertIn("não altere arquivos", PROMPT.lower())
         self.assertIn("orquestrador", PROMPT)
         self.assertIn("tarefa/PR separado", PROMPT)
         self.assertIn("auditor não atualiza diário/backlog", PROMPT)
