@@ -2634,7 +2634,7 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 25
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: knowledge/processos/cartao-de-partida.md
   notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Entrada única e curta para agente novo ou com pouco contexto: papel, fluxo, resumo A0-A3, comandos de verificação, onde buscar exemplo e catálogo, quando parar e escalar, formato de handoff; aponta para SOP, governança e porta sem duplicar. Aceite: orçamento de até 2 mil tokens por teste automatizado e agente sem contexto prévio diz o próximo passo, o que é A2/A3 e como verificar tarefa simples só com o cartão e a tarefa.'
@@ -2643,7 +2643,7 @@ tarefas:
   fase: F10
   area: Automação
   prioridade: 26
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: scripts/pacote_contexto.py
   depende_de:
