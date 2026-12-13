@@ -933,7 +933,7 @@ recursos:
     tipo: "referência"
     link: "https://github.com/semgrep/semgrep"
     licenca: LGPL-2.1
-    licenca_spdx: "LGPL-2.1"
+    licenca_spdx: "LGPL-2.1-only"
     status: "adotado"
     uso_agentes: "SAST local e no CI do stack (VTX-023). Só a Community Edition, LGPL-2.1, ~18 mil estrelas, pin c4dbe9e (20/11/2026, branch develop). Regras OSS; rodar offline no runner."
     riscos: "LGPL-2.1: usar o binário/CLI sem modificar, ou publicar as mudanças. Semgrep Code, Secrets, Supply Chain e o app/cloud comerciais estão FORA (pago → A2). Não enviar código de cliente para o serviço hospedado."
