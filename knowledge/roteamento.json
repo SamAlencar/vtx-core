@@ -616,6 +616,35 @@
       "exemplo_canonico": "knowledge/processos/porta-para-producao.md",
       "quando_nao_usar": "Não autoriza deploy em produção, gasto, comunicação externa ou tratamento de dados pessoais.",
       "prompt": "revisar-pr"
+    },
+    {
+      "caminho": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md",
+      "gatilhos": [
+        "consultar relatório de varredura de segredos",
+        "verificar resultado Gitleaks do núcleo",
+        "auditar histórico Git"
+      ],
+      "palavras_chave": [
+        "Gitleaks",
+        "segredos",
+        "histórico Git",
+        "vtx-core",
+        "varredura completa"
+      ],
+      "papel": "especialistas",
+      "stack": [
+        "Git",
+        "Gitleaks",
+        "GitHub Actions"
+      ],
+      "pre_requisitos": [
+        "repositório vtx-core identificado"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md",
+      "quando_nao_usar": "Não usar como prova sobre outros repositórios, arquivos não versionados ou commits posteriores.",
+      "prompt": "auditar-repositorio"
     }
   ],
   "intencoes": [
@@ -702,6 +731,10 @@
     {
       "consulta": "entregar e mesclar validar PR revisão CI porta para produção",
       "esperado": "knowledge/processos/porta-para-producao.md"
+    },
+    {
+      "consulta": "consultar resultado da varredura Gitleaks do histórico completo do vtx-core",
+      "esperado": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md"
     }
   ],
   "fora_roteamento": [
