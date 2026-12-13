@@ -2696,10 +2696,10 @@ tarefas:
   fase: F10
   area: Automação
   prioridade: 31
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: scripts/verificar.py
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Comando único que detecta áreas alteradas e roda verificações rápidas proporcionais, devolvendo resumo curto com arquivo, linha, causa provável e próximo comando; não substitui o CI completo. Aceite: mudanças em Python, TypeScript, Markdown e backlog escolhem verificações corretas e falha proposital produz resumo acionável sem despejar o log inteiro.'
+  notas: 'Implementação de scripts/verificar.py e testes em andamento. A revisão independente identificou que arquivos deletados eram encaminhados a lint/testes por arquivo; correção filtra caminhos inexistentes para verificações por arquivo, preserva o gatilho do verificador de links para Markdown deletado e adiciona testes de exclusão de .py/.md/.ts. O índice e o roadmap apontam para o script e testes. Não instala dependências; manter em andamento até CI e nova revisão independente na HEAD corrigida.'
 - id: VTX-270
   titulo: 'Doctor de ambiente e toolchain reproduzível'
   fase: F9
