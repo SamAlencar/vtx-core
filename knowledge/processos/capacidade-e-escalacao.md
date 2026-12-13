@@ -25,14 +25,11 @@ Ao escalar, entregue: tarefa, ponto exato da trava, evidência do que foi tentad
 
 ## Tarefas reais classificadas
 
-| Tarefa | Perfil | Justificativa observável |
-|---|---|---|
-| VTX-263 — cartão de partida | Pequeno | Escopo fechado e verificação automática. |
-| VTX-264 — pacote de contexto | Pequeno | Geração delimitada e verificação automática. |
-| VTX-266 — catálogo coringa | Médio | Avalia licença, manutenção, segurança e compatibilidade. |
-| VTX-267 — search-first | Médio | Exige julgamento comparativo de licença e segurança. |
-| VTX-252 — varredura de segredos | Médio | Segurança do histórico Git; falso negativo ou vazamento exige revisão independente. |
-| VTX-272 — memória de projeto | Médio | Altera formato operacional, frescor e retomada da memória. |
-| VTX-273 — supply chain | Médio | Segurança de dependências; revisão independente obrigatória. |
-
+- **VTX-263 — cartão de partida:** pequeno; escopo fechado e verificação automática.
+- **VTX-264 — pacote de contexto:** pequeno; geração delimitada e verificação automática.
+- **VTX-266 — catálogo coringa:** médio; avalia licença, manutenção, segurança e compatibilidade.
+- **VTX-267 — search-first:** médio; exige julgamento comparativo de licença e segurança.
+- **VTX-252 — varredura de segredos no núcleo:** médio; segurança do histórico Git; falso negativo ou vazamento exige revisão independente. Não inclui projetos-piloto.
+- **VTX-272 — memória de projeto:** médio; altera formato operacional, frescor e retomada da memória.
+- **VTX-273 — supply chain:** médio; segurança de dependências; revisão independente obrigatória.
 O `scripts/pacote_contexto.py` inclui o perfil explícito para essas tarefas no pacote gerado. Para uma tarefa ainda não classificada, o pacote declara isso sem inferir perfil a partir de `tamanho` P/M/G; a classificação deve ser registrada nesta matriz antes da execução. Segurança, permissão, credencial ou produção exige perfil médio ou maior e revisão independente.
