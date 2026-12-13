@@ -1,5 +1,11 @@
 # Memory bank do projeto (arquivos)
 
+## Controle de validade
+
+- Responsável: <papel responsável>
+- Revisado em: AAAA-MM-DD
+- Validade (dias): 180
+
 > VTX-132 · Fase F12 · Ferramentas. Memória que sobrevive entre sessões, em Markdown versionado no git, lida **só quando a tarefa pedir**. Complementa o [mapa de codebase](../../engenharia/mapa-de-codebase.md) (estrutura) e os ADRs (decisões caras de reverter). Sem hooks, sem worker e sem serviço hospedado.
 
 ## 1. Conceitos essenciais
