@@ -33,13 +33,16 @@ def tokens(value):
 
 def score(query, doc):
     terms = tokens(query)
-    triggers = set().union(*(tokens(item) for item in doc["gatilhos"]))
-    keywords = set().union(*(tokens(item) for item in doc["palavras_chave"]))
+    triggers = set().union(*(tokens(item) for item in doc.get("gatilhos", [])))
+    keywords = set().union(*(tokens(item) for item in doc.get("palavras_chave", [])))
     return 4 * len(terms & triggers) + 2 * len(terms & keywords)
 
 
 def buscar(query, docs, limite=3):
-    ranked = sorted(docs, key=lambda doc: (-score(query, doc), doc["caminho"]))
+    ranked = sorted(
+        docs,
+        key=lambda doc: (-score(query, doc), doc.get("caminho", "")),
+    )
     return [
         doc["caminho"]
         for doc in ranked[:limite]
