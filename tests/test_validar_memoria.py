@@ -33,10 +33,14 @@ class TestContratoMemoria(unittest.TestCase):
         path = self._arquivo(
             "# Memória\n\n## Controle de validade\n"
             "- Responsável: <papel>\n- Revisado em: 2026-12-01\n"
+            "- Validade (dias): 180\n"
         )
         erros = validar_arquivo(path, self.hoje)
-        self.assertTrue(any("Validade" in e for e in erros))
         self.assertTrue(any("placeholder" in e for e in erros))
+        ausente = self._arquivo(
+            "# Memória\n- Responsável: líder\n- Revisado em: 2026-12-01\n"
+        )
+        self.assertTrue(any("Validade" in e for e in validar_arquivo(ausente, self.hoje)))
 
     def test_data_invalida_e_vencimento(self):
         invalida = self._arquivo(
