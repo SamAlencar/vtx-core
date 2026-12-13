@@ -2,17 +2,17 @@
 
 A **VTX** é uma empresa de desenvolvimento de sistemas, aplicativos e plataformas operada por agentes de IA, sob supervisão humana (Samuel).
 Este repositório concentra o código, a base de conhecimento técnico e o backlog da empresa.
-Humanos e agentes começam por [docs/instrucoes-de-uso.md](docs/instrucoes-de-uso.md); agentes seguem pelo [AGENTS.md](AGENTS.md) e pelo cartão de partida. Partida rápida: `python scripts/partida.py`. Projetos de cliente novos saem de `templates/projeto/` via `scripts/bootstrap_projeto.sh`.
+Humanos e agentes começam por [docs/instrucoes-de-uso.md](docs/instrucoes-de-uso.md); agentes seguem pelo [AGENTS.md](AGENTS.md) e pelo cartão de partida. Partida rápida: `python scripts/partida.py`. Projetos de cliente novos saem de `templates/projeto/` via `scripts/bootstrap_projeto.sh`. Modelos avulsos: [changelog dos templates](templates/CHANGELOG.md), [proposta técnica](templates/proposta-tecnica.md) e [suporte do projeto do cliente](templates/projeto/docs/suporte.md).
 
 ## Arquitetura
 
 | Componente | Onde | Função |
 |---|---|---|
-| `vtx-core` (este repositório, privado) | GitHub | Código, base de conhecimento, definições de agentes, backlog diário |
+| `vtx-core` (este repositório, público desde 12/12/2026) | GitHub | Código, base de conhecimento, definições de agentes, backlog diário |
 | [`painel-central`](https://github.com/SamAlencar/painel-central) (público) | [GitHub Pages](https://samalencar.github.io/painel-central/) | Painel de acompanhamento (Tekto, VTX, 4med.co, Dark Channel), com dados sanitizados |
 | Pasta "VTX - Empresa de Agentes IA" | Google Drive (conta VTX) | Gestão, projetos, documentos e relatórios |
 
-O painel público lê o backlog deste repositório pela API do GitHub e se atualiza no próprio `painel-central` (workflow `atualizar.yml`, a cada 30 min). Não há workflow no vtx-core publicando o painel. Campos visíveis: `id`, `titulo`, `fase`, `area`, `prioridade`, `status`. Notas, responsáveis, caminhos e código não saem daqui.
+O painel público lê o backlog deste repositório pela API do GitHub e se atualiza no próprio `painel-central` (workflow `atualizar.yml`, a cada 30 min). Não há workflow no vtx-core publicando o painel. Campos visíveis: `id`, `titulo`, `fase`, `area`, `prioridade`, `status`. Notas, responsáveis, caminhos e código não saem daqui. Como o vtx-core é público, nunca commitar segredos nem dados pessoais.
 
 A plataforma privada de acompanhamento (`SamAlencar/vtx-acompanhamento`, F11) é um projeto à parte e ainda não substitui o painel público.
 

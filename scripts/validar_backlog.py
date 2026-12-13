@@ -109,6 +109,17 @@ def _erros_aprovacao(tid: str, status: str, bloco, raiz: str) -> list[str]:
     return erros
 
 
+def ids_repetidos(tarefas) -> list[str]:
+    """Ids que aparecem mais de uma vez na mesma lista (diário ou mestre), na ordem da 1ª repetição."""
+    vistos, repetidos = set(), []
+    for t in tarefas or []:
+        tid = str((t or {}).get("id") or "")
+        if tid in vistos and tid not in repetidos:
+            repetidos.append(tid)
+        vistos.add(tid)
+    return repetidos
+
+
 def validar(raiz: str, dir_backlog: str) -> list[str]:
     erros = []
     mestre_path = os.path.join(dir_backlog, "projeto.yaml")
@@ -161,6 +172,8 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
                 erros.append(f"{os.path.basename(caminho)} {tid}: faltam campos públicos {sorted(falta)}")
             if t.get("status") not in STATUS_VALIDOS:
                 erros.append(f"{os.path.basename(caminho)} {tid}: status {t.get('status')!r} inválido")
+        for tid in ids_repetidos(doc.get("tarefas")):
+            erros.append(f"{os.path.basename(caminho)}: {tid} repetida no mesmo diário; atualize a entrada existente")
 
     projeto, _ = carregar(dir_backlog)
     for t in projeto.get("tarefas", []):
