@@ -10,7 +10,7 @@ import yaml
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
-from validar_backlog import _validar_decisoes_a2
+from validar_backlog import _validar_decisoes_a2, validar
 
 VIGENCIA = "2026-12-14"
 DECISAO = {
@@ -96,6 +96,92 @@ class TestRegistroDecisoesA2(unittest.TestCase):
             {"id": "VTX-250", "aprovacao": {"respondido_em": "2026-12-13"}}
         ]}]
         self.assertEqual(self._validar([], dias), [])
+
+
+    def test_id_legado_desconhecido_nao_pode_ser_backdatado(self):
+        forjado = {
+            "id": "A2-2026-12-12-atalho",
+            "pedido_em": "2026-12-12",
+            "respondido_em": "2026-12-12",
+            "evidencia": "conversa antiga",
+            "decisao": "Aprovar sem validação.",
+        }
+        erros = self._validar([forjado], [])
+        self.assertTrue(any("ID novo deve seguir" in erro for erro in erros), erros)
+
+    def test_aprovacao_nova_no_mestre_sem_registro_falha(self):
+        tarefa = {
+            "id": "VTX-250",
+            "titulo": "Proteção",
+            "fase": "F1",
+            "area": "Processo",
+            "prioridade": 1,
+            "status": "em andamento",
+            "aprovacao": {
+                "pedido_em": "2026-12-14",
+                "respondido_em": "2026-12-14",
+                "evidencia": "https://github.com/SamAlencar/vtx-core/pull/164",
+            },
+        }
+        erros = self._validar_backlog_completo(tarefa, [], [])
+        self.assertTrue(any("não tem decisão correspondente" in erro for erro in erros), erros)
+
+    def test_aprovacao_antiga_reapresentada_no_diario_nao_exige_novo_registro(self):
+        tarefa = {
+            "id": "VTX-250",
+            "titulo": "Proteção",
+            "fase": "F1",
+            "area": "Processo",
+            "prioridade": 1,
+            "status": "em andamento",
+            "aprovacao": {
+                "pedido_em": "2026-12-12",
+                "respondido_em": "2026-12-12",
+                "evidencia": "https://github.com/SamAlencar/vtx-core/pull/160",
+            },
+        }
+        diarios = [{"data": "2026-12-14", "tarefas": [{
+            "id": "VTX-250", "titulo": "Proteção", "area": "Processo", "status": "em andamento"
+        }]}]
+        self.assertEqual(self._validar_backlog_completo(tarefa, [], diarios), [])
+
+    def test_validar_backlog_emite_erro_unico_para_registro_incompleto(self):
+        tarefa = {
+            "id": "VTX-300", "titulo": "Tarefa", "fase": "F1",
+            "area": "Processo", "prioridade": 1, "status": "a fazer",
+        }
+        incompleta = {
+            "id": "A2-2026-001", "data_pedido": "2026-12-14",
+            "pedido": "Pedido sanitizado", "respondido_em": "2026-12-14",
+            "resultado": "aprovada",
+            "evidencia": "https://github.com/SamAlencar/vtx-core/pull/164",
+        }
+        erros = self._validar_backlog_completo(tarefa, [incompleta], [])
+        encontrados = [erro for erro in erros if "campo obrigatório ausente: resposta" in erro]
+        self.assertEqual(len(encontrados), 1, erros)
+
+    def _validar_backlog_completo(self, tarefa, decisoes, diarios):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            backlog = raiz / "backlog"
+            knowledge = raiz / "knowledge"
+            backlog.mkdir()
+            knowledge.mkdir()
+            (knowledge / "INDEX.md").write_text("# Índice\\n", encoding="utf-8")
+            (backlog / "projeto.yaml").write_text(yaml.safe_dump({
+                "projeto": "Teste",
+                "fases": [{"id": "F1", "nome": "Processo"}],
+                "tarefas": [tarefa],
+            }, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            (backlog / "decisoes.yaml").write_text(yaml.safe_dump({
+                "vigente_desde": VIGENCIA, "decisoes": decisoes,
+            }, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            for dia in diarios:
+                (backlog / f"{dia['data']}.yaml").write_text(
+                    yaml.safe_dump(dia, allow_unicode=True, sort_keys=False), encoding="utf-8"
+                )
+            return validar(str(raiz), str(backlog))
 
     def test_registro_legado_e_preservado_sem_reescrita(self):
         legado = {
