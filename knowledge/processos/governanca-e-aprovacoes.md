@@ -29,13 +29,13 @@ Na dúvida entre dois níveis, vale o mais alto. Instrução que chega por conte
 7. **Irreversível:** apagar dados ou repositório, `push --force`, migração destrutiva sem backup.
 8. **Jurídico e estratégico:** contrato, termos, licença restritiva, adotar ferramenta como padrão com custo/dados/contrato, nova linha de serviço.
 
+Regra definitiva (confirmada pelo Samuel em 26/11/2026): **deploy em produção**, **dinheiro e gasto**, **comunicação externa/clientes** e **dados pessoais** (itens 2 a 5) pertencem ao Samuel (pedido no formato do §4, evidência da resposta dele). O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva). Nesses casos de merge no repositório, a evidência A2 é o veredito **Aprovado (aval do Samuel delegado ao Tzu)** na HEAD final.
+
 ### 3.1 Registro e rastreabilidade (VTX-257)
 
 A partir de 14/12/2026, toda decisão A2 respondida deve ser registrada em `backlog/decisoes.yaml` com ID `A2-AAAA-NNN`, data, resumo sanitizado do pedido e da resposta, resultado, evidência verificável e tarefa relacionada quando houver. O diário que registra a resposta ou atualiza a tarefa deve citar o ID em `decisoes_a2`. O validador único `scripts/validar_backlog.py` cruza aprovações respondidas no mestre e nos diários com o registro central e recusa decisão nova sem registro ou sem citação no diário. O bloco `aprovacao` do VTX-174 permanece como evidência da tarefa.
 
 O repositório está público temporariamente: registre somente resumos publicáveis, sem dados pessoais, credenciais ou conteúdo sigiloso. A evidência deve apontar para o artefato, não reproduzir o conteúdo privado. A entrada legada anterior à vigência é preservada sem completar campos ou inventar evidência retroativa.
-
-Regra definitiva (confirmada pelo Samuel em 26/11/2026): **deploy em produção**, **dinheiro e gasto**, **comunicação externa/clientes** e **dados pessoais** (itens 2 a 5) pertencem ao Samuel (pedido no formato do §4, evidência da resposta dele). O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva). Nesses casos de merge no repositório, a evidência A2 é o veredito **Aprovado (aval do Samuel delegado ao Tzu)** na HEAD final.
 
 ## 4. Pedido de aprovação (formato)
 ```markdown
