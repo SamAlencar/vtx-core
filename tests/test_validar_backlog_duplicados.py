@@ -10,8 +10,8 @@ import yaml
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(RAIZ, "scripts"))
 
-from validar_backlog import ids_repetidos, validar
 from backlog_lib import carregar
+from validar_backlog import ids_repetidos, validar
 
 
 class TestIdsRepetidos(unittest.TestCase):
