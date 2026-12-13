@@ -56,9 +56,9 @@ class TestContratoMemoria(unittest.TestCase):
 
     def test_placeholder_atualizado_em_rejeitado(self):
         path = self._arquivo(
-            "# Contexto ativo\\n- Responsável: líder\\n"
-            "- Revisado em: 2026-12-01\\n- Validade (dias): 180\\n"
-            "- Atualizado em: AAAA-MM-DD\\n"
+            "# Contexto ativo\n- Responsável: líder\n"
+            "- Revisado em: 2026-12-01\n- Validade (dias): 180\n"
+            "- Atualizado em: AAAA-MM-DD\n"
         )
         self.assertTrue(any("placeholder de data" in e for e in validar_memoria(path, self.hoje)))
 
