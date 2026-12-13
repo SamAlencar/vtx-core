@@ -48,6 +48,18 @@ class TestCapacidadePacoteContexto(unittest.TestCase):
                 saida = pacote(tid, [tarefa(tid)])
                 self.assertIn(f"Perfil recomendado: {perfil}", saida)
 
+    def test_matriz_operacional_cobre_tarefas_classificadas(self):
+        doc = (ROOT / "knowledge/processos/capacidade-e-escalacao.md").read_text(encoding="utf-8")
+        for tid in PERFIL_POR_TAREFA:
+            with self.subTest(tarefa=tid):
+                self.assertIn(f"| {tid} |", doc)
+        self.assertIn("Contexto mínimo", doc)
+        self.assertIn("Ferramentas e evidências", doc)
+        self.assertIn("Lote máximo inicial", doc)
+        self.assertIn("Decompor ou escalar quando", doc)
+        self.assertIn("até 5 documentos por lote", doc)
+        self.assertIn("qualquer necessidade de escrita", doc)
+
     def test_tarefa_sem_classificacao_nao_tem_perfil_inferido(self):
         saida = pacote("VTX-999", [tarefa("VTX-999")])
         self.assertIn("Perfil recomendado: não classificado", saida)
