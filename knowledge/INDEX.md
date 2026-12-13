@@ -154,3 +154,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto.
+
+## Verificação rápida por área
+
+Execute `python scripts/verificar.py --base main` para conferir arquivos em commits, staged, unstaged e untracked. O comando roteia Python, TypeScript/JavaScript, Markdown e backlog; não instala dependências e não substitui a CI completa. Resultado JSON inclui verificações, falhas/incompletudes, arquivo/linha, causa provável e próximo comando.
