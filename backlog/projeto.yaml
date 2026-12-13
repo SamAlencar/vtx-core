@@ -2554,7 +2554,7 @@ tarefas:
   entregavel: scripts/sincronizar_regras.py
   depende_de:
   - VTX-242
-  notas: 'A implementação de --verificar-lote e os testes de cliente atualizado/desatualizado, manifesto inválido/vazio e ausência de escrita já estão na main (scripts/sincronizar_regras.py; tests/test_sincronizar_regras.py). CI main run 49175375250 concluiu com sucesso em 12/12 jobs. A branch antiga vtx-255-verificacao-lote-clientes não é mais fonte de verdade. Status bloqueado até a dependência VTX-242 ser concluída e o inventário de clientes gerados poder ser validado no escopo completo; não declarar aceite final antes disso.'
+  notas: 'A implementação de --verificar-lote e os testes de cliente atualizado/desatualizado, manifesto inválido/vazio e ausência de escrita já estão na main (scripts/sincronizar_regras.py; tests/test_sincronizar_regras.py). CI main run 49175375250 concluiu com sucesso em 12/12 jobs. A branch antiga vtx-255-verificacao-lote-clientes não é mais fonte de verdade. A dependência VTX-242 foi concluída pelo PR #116 (merge a40be12; CI run 48981669587 success). VTX-255 permanece em andamento até validar o inventário completo de repositórios-clientes gerados; nenhum inventário operacional foi localizado no vtx-core, e os projetos-piloto estão fora deste escopo.'
 - id: VTX-256
   titulo: 'Ciclo de vida do cliente: suporte, manutenção e offboarding'
   fase: F14
