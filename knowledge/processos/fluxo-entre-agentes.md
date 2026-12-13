@@ -22,11 +22,12 @@ A stack de cada tipo de projeto está na [matriz ferramenta × fluxo](../ferrame
 | 2 | Arquitetura | Arquiteto | PRD | Documento de arquitetura + ADRs | Revisão do Orquestrador; Segurança se houver dado sensível |
 | 3 | Planejamento | Orquestrador | PRD + arquitetura | Issues pequenas, priorizadas, com dependências | Cada issue cabe em 1 PR |
 | 4 | Implementação | Dev Backend / Frontend-Mobile | Issue | PR com código, testes e descrição | CI verde |
-| 5 | Revisão e testes | QA | PR | Revisão + relatório de testes | Critérios de aceite atendidos |
+| 5 | Testes de produto | QA | PR + critérios de aceite | Relatório de testes funcionais e não funcionais | Critérios de aceite verificados; defeitos voltam ao Dev |
+| 5.5 | Revisão independente do PR | Revisor | PR, diff, CI, aceite e evidências | Veredito rastreável na HEAD exata, com achados e bloqueios | CI verde, conversas resolvidas, critérios verificados e aprovação de identidade diferente do autor; aprovação libera o merge automático |
 | 6 | Publicação | DevOps/SRE | PR aprovado | Release em homologação/produção, notas de versão | **Aprovação do Samuel (produção)** |
 | 7 | Operação e aprendizado | DevOps/SRE + Orquestrador | Release ou entrega aceita | Monitoramento, incidentes, [retrospectiva](../templates/retrospectiva.md) | Retrospectiva com no máximo 3 ajustes, cada um tarefa VTX ou PR |
 
-As etapas 4 e 5 se repetem por issue até o backlog do incremento acabar (ciclo curto, no estilo Scrum/Kanban).
+As etapas 4, 5 e 5.5 se repetem por issue até o backlog do incremento acabar (ciclo curto, no estilo Scrum/Kanban). O QA verifica o comportamento e os critérios de aceite; o Revisor faz a avaliação independente do PR. São responsabilidades distintas, mesmo quando usam evidências em comum. O autor não aprova o próprio PR. Após aprovação e portões obrigatórios verdes, o GitHub executa o merge automático; nenhum agente faz merge manual.
 
 ## 3. Regras de passagem (handoff)
 - **Formato:** toda passagem cita o artefato (caminho no repositório ou link da issue/PR), o que foi feito, o que falta e as dúvidas em aberto.
@@ -52,7 +53,9 @@ Pedido: "sistema de agendamento para clínica". Triagem → tipo *sistema web*. 
 - [ ] PRD aprovado pelo Samuel
 - [ ] Arquitetura e ADRs revisados
 - [ ] Issues pequenas, com critérios de aceite e dono
-- [ ] Nenhum PR aprovado pelo próprio autor
+- [ ] QA verificou os critérios de aceite e registrou evidências
+- [ ] Revisor independente aprovou a HEAD exata; autor não aprovou o próprio PR
+- [ ] CI e conversas obrigatórias estão resolvidos; merge ocorre pelo fluxo automático
 - [ ] Publicação em produção aprovada pelo Samuel
 - [ ] Retrospectiva registrada (no máximo 3 ajustes, cada um tarefa VTX ou PR; `verificar_retrospectiva.py` ok)
 
