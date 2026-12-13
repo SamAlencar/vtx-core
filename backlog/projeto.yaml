@@ -2674,9 +2674,9 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 29
-  status: a fazer
+  status: em andamento
   tamanho: P
-  entregavel: knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md
+  entregavel: knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md + docs/auditorias/vtx-267-simulacoes-search-first.md + tests/test_busca_repositorios.py
   depende_de:
   - VTX-266
   notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, orientação para agentes buscarem repositórios que ajudem. Ordem: template ou módulo VTX, catálogo adotado, documentação oficial, candidato externo; timebox, eliminação rápida, pontuação, licença, supply chain, classificação A0-A3, registro ou ADR e proibições; espelhar nas superfícies Cursor e Copilot sem duplicar a fonte. Aceite: três buscas simuladas (biblioteca comum, skill ou MCP, candidato sem licença) terminam com decisão registrada e nenhum código de terceiro executado.'
