@@ -1,33 +1,39 @@
-"""Sinaliza observação de memória vencida, sem data ou com data inválida.
+"""Valida metadados e frescor dos arquivos do memory bank.
 
-Formato real do repositório: blocos `## O-NNN` com linha `- Data: AAAA-MM-DD`
-(ver knowledge/templates/memoria-projeto/observacoes.md). Também aceita a
-linha simples `AAAA-MM-DD | tipo | resumo`.
-
-Uso: python scripts/validar_memoria.py <arquivo>
+Uso:
+  python scripts/validar_memoria.py <arquivo-ou-diretorio>
+  python scripts/validar_memoria.py --template <arquivo-ou-diretorio>
 """
 import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-VALIDADE_DIAS = 180
-CABECALHO = re.compile(r"^## (O-\d+)\s*$")
-DATA_BLOCO = re.compile(r"^- Data: (\S+)\s*$")
-LINHA_SIMPLES = re.compile(r"^(\d{4}-\d{2}-\d{2}) \|")
+VALIDADE_PADRAO_DIAS = 180
+CABECALHO = re.compile(r"^## (O-\\d+)\\s*$")
+DATA_BLOCO = re.compile(r"^- Data: (\\S+)\\s*$")
+LINHA_SIMPLES = re.compile(r"^(\\d{4}-\\d{2}-\\d{2}) \\|")
+CAMPOS = {
+    "Responsável": re.compile(r"^- Responsável: (.+?)\\s*$"),
+    "Revisado em": re.compile(r"^- Revisado em: (\\S+)\\s*$"),
+    "Validade (dias)": re.compile(r"^- Validade \\(dias\\): (\\d+)\\s*$"),
+}
 
 
-def _conferir(valor, rotulo, hoje, erros):
+def _conferir_data(valor, rotulo, hoje, validade, erros):
     try:
         data = date.fromisoformat(valor)
     except ValueError:
         erros.append(f"data inválida em {rotulo}: {valor}")
         return
-    if data < hoje - timedelta(days=VALIDADE_DIAS):
-        erros.append(f"vencida: {rotulo} ({valor})")
+    if data > hoje:
+        erros.append(f"data futura em {rotulo}: {valor}")
+    elif data < hoje - timedelta(days=validade):
+        erros.append(f"vencida: {rotulo} ({valor}; validade {validade} dias)")
 
 
 def validar(linhas, hoje=None):
+    """Compatibilidade: valida datas de observações no formato legado."""
     hoje = hoje or date.today()
     erros = []
     bloco = None
@@ -43,22 +49,70 @@ def validar(linhas, hoje=None):
         if m and bloco:
             bloco_tem_data = True
             if m.group(1) != "AAAA-MM-DD":
-                _conferir(m.group(1), bloco, hoje, erros)
+                _conferir_data(m.group(1), bloco, hoje, VALIDADE_PADRAO_DIAS, erros)
             continue
         m = LINHA_SIMPLES.match(linha.strip())
         if m:
-            _conferir(m.group(1), linha.strip()[:60], hoje, erros)
+            _conferir_data(m.group(1), linha.strip()[:60], hoje, VALIDADE_PADRAO_DIAS, erros)
     if bloco and not bloco_tem_data:
         erros.append(f"sem data: {bloco}")
     return erros
 
 
-def main(argv):
-    if len(argv) != 2:
-        raise SystemExit(__doc__)
-    erros = validar(Path(argv[1]).read_text().splitlines())
+def validar_arquivo(caminho, hoje=None, permitir_modelo=False):
+    hoje = hoje or date.today()
+    linhas = Path(caminho).read_text(encoding="utf-8").splitlines()
+    erros = []
+    valores = {}
+    for rotulo, padrao in CAMPOS.items():
+        encontrados = [m.group(1) for linha in linhas if (m := padrao.match(linha.strip()))]
+        if len(encontrados) != 1:
+            erros.append(f"{caminho}: esperado exatamente um campo '{rotulo}'")
+        else:
+            valores[rotulo] = encontrados[0]
     if erros:
-        raise SystemExit("\n".join(erros))
+        return erros
+
+    responsavel = valores["Responsável"]
+    if not responsavel.strip() or (
+        not permitir_modelo and ("<" in responsavel or ">" in responsavel)
+    ):
+        erros.append(f"{caminho}: responsável ausente ou placeholder")
+    revisado = valores["Revisado em"]
+    validade = int(valores["Validade (dias)"])
+    if validade <= 0:
+        erros.append(f"{caminho}: validade deve ser maior que zero")
+    if revisado == "AAAA-MM-DD" and permitir_modelo:
+        pass
+    else:
+        _conferir_data(revisado, f"{caminho} (revisado em)", hoje, validade, erros)
+    return erros
+
+
+def validar_memoria(caminho, hoje=None, permitir_modelo=False):
+    caminho = Path(caminho)
+    arquivos = sorted(caminho.glob("*.md")) if caminho.is_dir() else [caminho]
+    if not arquivos:
+        return [f"{caminho}: nenhum arquivo Markdown encontrado"]
+    erros = []
+    for arquivo in arquivos:
+        erros.extend(validar_arquivo(arquivo, hoje, permitir_modelo))
+        if arquivo.name == "observacoes.md":
+            erros.extend(
+                f"{arquivo}: {erro}"
+                for erro in validar(arquivo.read_text(encoding="utf-8").splitlines(), hoje)
+            )
+    return erros
+
+
+def main(argv):
+    permitir_modelo = len(argv) > 1 and argv[1] == "--template"
+    args = argv[2:] if permitir_modelo else argv[1:]
+    if len(args) != 1:
+        raise SystemExit(__doc__)
+    erros = validar_memoria(args[0], permitir_modelo=permitir_modelo)
+    if erros:
+        raise SystemExit("\\n".join(erros))
     print("memória ok")
 
 
