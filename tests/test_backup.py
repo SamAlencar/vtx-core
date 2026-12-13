@@ -102,6 +102,7 @@ class TestBackup(unittest.TestCase):
             git(["commit", "-m", "branch temporaria"], cwd=trabalho)
             git(["push", "origin", "temporaria"], cwd=trabalho)
             espelhar(Repositorio("teste", str(remoto)), destino)
+            git(["-C", str(destino / "teste.git"), "config", "remote.origin.prune", "true"])
             git(["push", "origin", "--delete", "temporaria"], cwd=trabalho)
             espelhar(Repositorio("teste", str(remoto)), destino)
             refs = git(["for-each-ref", "--format=%(refname)"], cwd=destino / "teste.git")
