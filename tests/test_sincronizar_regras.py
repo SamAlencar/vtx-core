@@ -96,9 +96,13 @@ class TestSincronizarRegras(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stderr)
             self.assertIn("desatualizado: cliente-desatualizado:", r.stdout)
             self.assertIn("verificados: 2; desatualizados: 1; inválidos: 0", r.stdout)
-            self.assertEqual(alvo.read_text(encoding="utf-8"), "alteração local do cliente\n")
+            self.assertEqual(
+                alvo.read_text(encoding="utf-8"), "alteração local do cliente\n"
+            )
             self.assertFalse(ausente.exists())
-            self.assertFalse(any(line.startswith("atualizado:") for line in r.stdout.splitlines()))
+            self.assertFalse(
+                any(line.startswith("atualizado:") for line in r.stdout.splitlines())
+            )
 
     def test_verificar_lote_todos_atualizados_retorna_zero(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -107,7 +111,7 @@ class TestSincronizarRegras(unittest.TestCase):
             cliente.mkdir()
             self.assertEqual(_rodar(str(cliente)).returncode, 0)
             manifesto = raiz / "clientes.txt"
-            manifesto.write_text("cliente\\n", encoding="utf-8")
+            manifesto.write_text("cliente\n", encoding="utf-8")
             r = _rodar("--verificar-lote", str(manifesto))
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("verificados: 1; desatualizados: 0; inválidos: 0", r.stdout)
