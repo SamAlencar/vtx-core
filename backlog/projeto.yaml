@@ -2601,12 +2601,12 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 22
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/processos/auditoria-periodica.md
   depende_de:
   - VTX-239
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-04. Definir cadência explícita (mensal como padrão inicial, revisável), escopo mínimo, checklist versionado, comandos/amostragem, severidade, responsável, evidência e vínculo de cada achado a tarefa/PR; auditoria somente leitura pelo prompt auditar-repositorio. Aceite: procedimento permite repetir o ciclo, cada achado tem evidência, severidade, decisão (tarefa ou descarte justificado), responsável e referência de fechamento; primeira execução registrada no diário.'
+  notas: 'Implementação do procedimento somente-leitura concluída no PR #169 (merge a3879b4); revisão independente aprovada na HEAD 562ef2b6e1a07bf6bd863c6bd9c858e809d28967 e CI run 49141042733 success. O procedimento define cadência, escopo, amostragem, comandos, severidade, disposição, responsáveis, checklist e modelo; o prompt auditar-repositorio aponta para a fonte normativa. O primeiro ciclo está registrado no relatório docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md (PR #154), com limites explícitos. Permanece em andamento até o fechamento verificado dos achados e a validação técnica ampla prevista no próprio PR #169.'
 - id: VTX-261
   titulo: 'Template de estimativa e escopo técnico para proposta'
   fase: F14
