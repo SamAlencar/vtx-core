@@ -102,6 +102,7 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 10
+  tamanho: M
   status: em andamento
   entregavel: knowledge/processos/fluxo-entre-agentes.md
   notas: 'SOP cobre handoff, DoR/DoD, QA, revisão independente pela GitHub App tzu-vtx e auto-merge; não autoriza merge manual. CI e revisão da HEAD final pendentes.'
