@@ -45,3 +45,7 @@ Toda adoção entra no catálogo com licença, pin, uso permitido, riscos, respo
 ## Proibições
 
 Nunca executar instalador opaco sem revisão. Nunca copiar sem licença. Nunca usar versão flutuante em template, skill ou MCP. Nunca esconder dependência nova no meio do diff.
+
+## Simulações de aceitação
+
+Três cenários locais de validação do fluxo estão registrados em [VTX-267 search-first](../../docs/auditorias/vtx-267-simulacoes-search-first.md): biblioteca comum, skill/MCP e candidato sem licença. São simulações documentais; não clonam, instalam ou executam código de terceiros. A suíte `tests/test_busca_repositorios.py` verifica as decisões e a existência/coerência das fontes locais citadas.
