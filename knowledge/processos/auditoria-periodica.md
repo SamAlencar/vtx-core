@@ -110,7 +110,7 @@ Cada achado deve conter:
 
 ## Modelo do relatório
 
-Use `docs/auditorias/AAAA-MM-DD-auditoria-<escopo>.md`. O relatório deve conter: objetivo, data/commit, escopo, método/amostra, comandos e resultados, limitações, resumo por severidade, tabela de achados, disposição de cada achado, revisão independente e próximos passos.
+Use `docs/auditorias/auditoria-<escopo>-AAAA-MM-DD.md` (mesmo padrão do primeiro ciclo). O relatório deve conter: objetivo, data/commit, escopo, método/amostra, comandos e resultados, limitações, resumo por severidade, tabela de achados, disposição de cada achado, revisão independente e próximos passos.
 
 ## Primeiro ciclo e evidência
 
