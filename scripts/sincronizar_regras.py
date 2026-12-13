@@ -60,6 +60,10 @@ GERIDOS = (
         ".cursor/rules/stacks/python.mdc",
     ),
     (
+        "templates/projeto/.github/prompts/buscar-repositorio.prompt.md",
+        ".github/prompts/buscar-repositorio.prompt.md",
+    ),
+    (
         "templates/projeto/.github/agents/arquiteto.agent.md",
         ".github/agents/arquiteto.agent.md",
     ),
