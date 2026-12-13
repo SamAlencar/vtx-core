@@ -156,6 +156,7 @@ def main() -> int:
 
     resultados: list[dict[str, object]] = []
     for repositorio in repositorios:
+        inicio_repositorio = time.monotonic()
         try:
             resultado = espelhar(repositorio, destino)
             resultado["status"] = "ok"
@@ -164,7 +165,7 @@ def main() -> int:
                 "nome": repositorio.nome,
                 "status": "falha",
                 "erro": str(erro),
-                "duracao_segundos": None,
+                "duracao_segundos": round(time.monotonic() - inicio_repositorio, 3),
             }
         resultados.append(resultado)
 
