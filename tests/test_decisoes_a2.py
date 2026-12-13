@@ -90,6 +90,11 @@ class TestRegistroDecisoesA2(unittest.TestCase):
             "data": "2026-12-14", "tarefas": [{"id": "VTX-250", "decisoes_a2": ["A2-2026-001"]}]
         }])
         self.assertTrue(any("sensível" in erro for erro in erros), erros)
+        ruim = dict(DECISAO, evidencia="https://example.com/contato/pessoa@example.com")
+        erros = self._validar([ruim], [{
+            "data": "2026-12-14", "tarefas": [{"id": "VTX-250", "decisoes_a2": ["A2-2026-001"]}]
+        }])
+        self.assertTrue(any("sensível" in erro for erro in erros), erros)
 
     def test_diario_anterior_a_vigencia_nao_e_exigido(self):
         dias = [{"data": "2026-12-13", "tarefas": [
