@@ -139,6 +139,7 @@ PADROES_SENSIVEIS_DECISAO = (
     re.compile(r"(?<!\d)(?:\+?55\s?)?(?:\(?\d{2}\)?\s?)?(?:9?\d{4})[-\s]?\d{4}(?!\d)"),
 )
 
+
 def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[dict]) -> list[str]:
     """VTX-257: valida o registro central e as referências dos diários a decisões A2."""
     caminho = os.path.join(dir_backlog, "decisoes.yaml")
