@@ -1,5 +1,11 @@
 data: "2026-12-13"
 tarefas:
+  - id: VTX-010
+    titulo: "Fluxo de trabalho entre agentes (SOP)"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "SOP e porta de produção corrigidos para refletir o estado real: allow_auto_merge=false, main.protected=false e rulesets=[] em 13/12/2026; VTX-250 segue pendente de configuração administrativa. Review deve ser autenticado e de identidade diferente do autor; comentários do autor não provam aprovação nem identidade da App tzu-vtx. Agentes não fazem merge manual; PRs aguardam a configuração automática. CI e revisão independente desta atualização pendentes."
   - id: VTX-263
     titulo: "Cartão de partida do agente em até 2 mil tokens"
     area: "Processo"
