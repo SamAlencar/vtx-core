@@ -2549,7 +2549,7 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 17
-  status: bloqueado
+  status: em andamento
   tamanho: P
   entregavel: scripts/sincronizar_regras.py
   depende_de:
