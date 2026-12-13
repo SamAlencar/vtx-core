@@ -1,5 +1,23 @@
 data: "2026-12-13"
 tarefas:
+  - id: VTX-263
+    titulo: "Cartão de partida do agente em até 2 mil tokens"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #172 integrado automaticamente; teste de contexto sem histórico e limite UTF-8 aprovados."
+  - id: VTX-264
+    titulo: "Gerador de pacote de contexto por tarefa"
+    area: "Automação"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Implementação do pacote mínimo com verificação explícita, exemplo, recursos e orçamento UTF-8; três tarefas reais em teste."
+  - id: VTX-265
+    titulo: "INDEX da knowledge roteável por intenção"
+    area: "Base de Conhecimento"
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    notas: "Tarefa real usada para validar o pacote de contexto; implementação da roteabilidade permanece pendente."
   - id: VTX-255
     titulo: "Alerta de cliente defasado na ressincronização"
     area: "Integração Cursor"
