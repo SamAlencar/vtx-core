@@ -293,14 +293,14 @@ def verificar_lote(manifesto: Path) -> int:
 def main(args: list[str]) -> int:
     if args and args[0] == "--verificar-lote":
         if len(args) != 2:
-            print(__doc__.strip().splitlines()[2], file=sys.stderr)
+            print(__doc__.strip(), file=sys.stderr)
             return 2
         return verificar_lote(Path(args[1]))
 
     verificar = "--verificar" in args
     resto = [a for a in args if a != "--verificar"]
     if len(resto) != 1 or resto[0].startswith("-"):
-        print(__doc__.strip().splitlines()[2], file=sys.stderr)
+        print(__doc__.strip(), file=sys.stderr)
         return 2
     destino = Path(resto[0]).resolve()
     erro = validar_destino(destino)
