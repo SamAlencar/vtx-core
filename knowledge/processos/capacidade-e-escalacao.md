@@ -28,4 +28,4 @@ Ao escalar, entregue: tarefa, ponto exato da trava, evidência do que foi tentad
 - VTX-263 cartão de partida e VTX-264 pacote de contexto: perfil pequeno, com pacote fechado. Critério: escopo fechado e verificação automática.
 - VTX-266 catálogo coringa e VTX-267 search-first: perfil médio. Critério: toca licença e segurança, exige julgamento comparativo.
 - VTX-273 supply chain e VTX-252 varredura de segredos: perfil médio ou maior, com revisão independente. Critério: erro aqui vaza segredo ou adota dependência ruim.
-| VTX-272 — memória de projeto | Médio | Altera formato operacional, frescor e retomada; exige validar datas ausentes, inválidas e vencidas e orientar checkpoint sem expor o conteúdo das notas. |
+- VTX-272 memória de projeto: perfil médio. Critério: altera formato operacional, frescor e retomada; exige validar datas ausentes, inválidas e vencidas e orientar checkpoint sem expor o conteúdo das notas.
