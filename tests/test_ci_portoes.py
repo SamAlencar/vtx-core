@@ -1,7 +1,6 @@
 """Regressão dos portões de CI usados pela proteção da main."""
 from __future__ import annotations
 
-import re
 import unittest
 from pathlib import Path
 
