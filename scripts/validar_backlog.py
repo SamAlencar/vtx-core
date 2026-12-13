@@ -125,7 +125,11 @@ def ids_repetidos(tarefas) -> list[str]:
 
 
 RE_ID_DECISAO_A2 = re.compile(r"^A2-\d{4}-\d{3}$")
-CHAVES_DECISAO_A2 = {"id", "data_pedido", "pedido", "respondido_em", "resposta", "resultado", "evidencia", "tarefa_id"}
+RE_ID_LEGADO_A2 = re.compile(r"^A2-\d{4}-\d{2}-\d{2}-[a-z0-9-]+$")
+CHAVES_DECISAO_A2 = {
+    "id", "data_pedido", "pedido", "respondido_em", "resposta",
+    "resultado", "evidencia", "tarefa_id", "pedido_em", "decisao",
+}
 RESULTADOS_DECISAO_A2 = {"aprovada", "reprovada"}
 PADROES_SENSIVEIS_DECISAO = (
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
@@ -140,9 +144,9 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
     """VTX-257: valida o registro central e as referências dos diários a decisões A2."""
     caminho = os.path.join(dir_backlog, "decisoes.yaml")
     if not os.path.isfile(caminho):
-        vigencia = datetime.date(2026, 12, 14)
+        vigencia_padrao = datetime.date(2026, 12, 14)
         novas_referencias = any(
-            (_data(d.get("data")) or datetime.date.min) >= vigencia
+            (_data(d.get("data")) or datetime.date.min) >= vigencia_padrao
             and any("decisoes_a2" in t or "aprovacao" in t for t in d.get("tarefas", []))
             for d in dias
         )
@@ -174,17 +178,29 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
             continue
         for chave in sorted(set(decisao) - CHAVES_DECISAO_A2):
             erros.append(f"{rotulo}: chave desconhecida {chave!r}")
-        for chave in ("id", "data_pedido", "pedido", "respondido_em", "resposta", "resultado", "evidencia"):
-            if decisao.get(chave) in (None, ""):
-                erros.append(f"{rotulo}: campo obrigatório ausente: {chave}")
         did = str(decisao.get("id") or "")
-        if not RE_ID_DECISAO_A2.fullmatch(did):
-            erros.append(f"{rotulo}: id deve seguir A2-AAAA-NNN")
-        elif did in ids:
+        if did in ids:
             erros.append(f"decisoes.yaml: id duplicado {did}")
         ids.add(did)
         por_id[did] = decisao
 
+        # Preserva entradas históricas anteriores à vigência sem inventar pedido,
+        # resposta ou evidência verificável que não foram registrados na época.
+        data_legada = _data(decisao.get("pedido_em"))
+        if data_legada and data_legada < vigente and "decisao" in decisao:
+            if not RE_ID_LEGADO_A2.fullmatch(did):
+                erros.append(f"{rotulo}: ID legado fora do formato A2-AAAA-MM-DD-slug")
+            if not str(decisao.get("decisao") or "").strip():
+                erros.append(f"{rotulo}: decisão legada sem resumo")
+            if decisao.get("respondido_em") and _data(decisao["respondido_em"]) is None:
+                erros.append(f"{rotulo}: respondido_em legado fora do formato AAAA-MM-DD")
+            continue
+
+        if not RE_ID_DECISAO_A2.fullmatch(did):
+            erros.append(f"{rotulo}: ID novo deve seguir A2-AAAA-NNN")
+        for chave in ("data_pedido", "pedido", "respondido_em", "resposta", "resultado", "evidencia"):
+            if decisao.get(chave) in (None, ""):
+                erros.append(f"{rotulo}: campo obrigatório ausente: {chave}")
         datas = {}
         for chave in ("data_pedido", "respondido_em"):
             if decisao.get(chave) in (None, ""):
@@ -244,6 +260,8 @@ def _validar_decisoes_a2(raiz: str, dir_backlog: str, projeto: dict, dias: list[
                 erros.append(f"{dia['data']} {tid}: decisão A2 respondida deve citar decisoes_a2")
 
     for did, decisao in por_id.items():
+        if not RE_ID_DECISAO_A2.fullmatch(did):
+            continue
         tarefa_id = str(decisao.get("tarefa_id") or "").strip()
         respondido = _data(decisao.get("respondido_em"))
         if tarefa_id and respondido:
@@ -324,6 +342,7 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
     for t in projeto.get("tarefas", []):
         if "aprovacao" in t:
             erros += _erros_aprovacao(str(t.get("id")), t.get("status"), t["aprovacao"], raiz)
+    erros += _validar_decisoes_a2(raiz, dir_backlog, projeto, dias)
     erros += _validar_decisoes_a2(raiz, dir_backlog, projeto, dias)
     for t in projeto.get("tarefas", []):
         if t.get("status") != "concluído":
