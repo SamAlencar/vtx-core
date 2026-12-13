@@ -216,3 +216,33 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "Modelos diário e de sprint com fontes dos indicadores, feito, bloqueios, próxima tarefa, throughput, previsão, cota, decisões, lições e checklist. Entregável: knowledge/templates/relatorios.md."
+  - id: VTX-057
+    titulo: "Regras por assunto com globs: testes e APIs"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Regra opt-in com globs específicos, instruções de teste/contratos/autorização e referências; sincronização para templates está coberta por tests/test_sincronizar_regras.py. Entregável: .cursor/rules/assuntos/testes-api.mdc."
+  - id: VTX-058
+    titulo: "Regras por assunto com globs: frontend/mobile e segurança"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Regra opt-in com globs para frontend/mobile/autenticação/ambiente/SQL e instruções de acessibilidade, segurança, RLS e LGPD; sincronização para templates testada. Entregável: .cursor/rules/assuntos/frontend-seguranca.mdc."
+  - id: VTX-060
+    titulo: "Template de repositório de projeto"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Template contém AGENTS.md com papéis e governança A0–A3, Cursor e VS Code, artefatos, memória, CI e runbook; templates F6 relevantes já estão disponíveis. Entregável: templates/projeto/."
+  - id: VTX-061
+    titulo: "Sincronização de regras e script de bootstrap de projetos"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Fonte única GERIDOS usada pelo bootstrap; --verificar e --verificar-lote não escrevem; testes cobrem sincronização, SemVer, segurança de caminhos, preservação de arquivos e consistência de globs. Entregável: scripts/sincronizar_regras.py."
+  - id: VTX-064
+    titulo: "Pontos de aprovação do Samuel (branch protegida, revisões, release)"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento registra portões desejados, ci-required, revisão independente, resolução de conversas, bloqueios e estado administrativo observado. A configuração administrativa em si segue separada na VTX-250. Entregável: knowledge/processos/pontos-de-aprovacao.md."
