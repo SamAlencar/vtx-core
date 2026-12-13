@@ -2571,7 +2571,7 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 19
-  status: em andamento
+  status: a fazer
   tamanho: M
   entregavel: backlog/decisoes.yaml + validador
   notas: 'Implementação em PR dedicado: backlog/decisoes.yaml registra decisões respondidas com ID A2-AAAA-NNN, pedido, resposta, datas, resultado e evidência; o validador exige citação no diário a partir de 14/12/2026, recusa referências inexistentes, duplicidade e registro incompleto. A regra é prospectiva para não reescrever histórico. O repositório está público temporariamente: resumos do registro devem ser sanitizados.'
