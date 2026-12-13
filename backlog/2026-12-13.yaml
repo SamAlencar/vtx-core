@@ -29,7 +29,7 @@ tarefas:
     area: "Integração Cursor"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Estado observado em 13/12/2026: main sem proteção e sem rulesets (evidência registrada no PR #160). PR #163 prepara o check agregado ci-required, dependente dos onze jobs do workflow testes, e restringe push do workflow à main para evitar checks duplicados em commits de PR. CI e comportamento do agregador ainda precisam ser validados. Aplicar proteção administrativa e testar recusa de push direto permanecem decisão A2."
+    notas: "Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Verificação em 13/12/2026 pela API: GET /branches/main retornou protected=false, protection.enabled=false e required_status_checks.enforcement_level=off; GET /rulesets retornou []. A main não tem proteção/rulesets ativos e aceita push direto. O check agregado ci-required foi integrado e validado no commit main 16ec75e76b50006a030f2c5a22bd16f5e9151b74, run 49121572948, com ci-required e os onze jobs success. Habilitar PR obrigatório, ci-required, revisão independente, conversas resolvidas e bloqueio de force-push/exclusão continua A2 do Samuel. Aceite completo: push direto recusado pela API em teste controlado e configuração registrada com evidência."
   - id: VTX-251
     titulo: "Backup e restauração testada"
     area: "Segurança"
