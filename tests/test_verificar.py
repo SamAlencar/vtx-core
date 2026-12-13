@@ -18,7 +18,7 @@ class TestVerificacaoRapida(unittest.TestCase):
                 caminho.parent.mkdir(parents=True, exist_ok=True)
                 caminho.write_text("# fixture\n", encoding="utf-8")
             pacote = raiz / "templates/api"
-            (pacote / "src").mkdir(parents=True)
+            (pacote / "src").mkdir(parents=True, exist_ok=True)
             (pacote / "package.json").write_text(
                 json.dumps({"scripts": {"lint": "eslint .", "typecheck": "tsc --noEmit", "test": "vitest run"}}),
                 encoding="utf-8",
