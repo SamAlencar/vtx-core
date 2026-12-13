@@ -116,6 +116,11 @@ def validar(data, root=ROOT):
                 date.fromisoformat(revision)
             except ValueError:
                 errors.append(f"{label}: ultima_revisao deve usar YYYY-MM-DD")
+        role = doc.get("papel")
+        if isinstance(role, str) and role.strip():
+            if not (root / "agents" / f"{role}.md").is_file():
+                errors.append(f"{label}: papel sem agente agents/{role}.md")
+
         for field in ("caminho", "exemplo_canonico"):
             value = doc.get(field)
             if not isinstance(value, str) or not value.strip():
