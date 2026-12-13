@@ -33,7 +33,7 @@ class TestSincronizarRegras(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             destino = Path(tmp)
-            (destino / "README.md").write_text("cliente\\n", encoding="utf-8")
+            (destino / "README.md").write_text("cliente\n", encoding="utf-8")
             with patch("sincronizar_regras.versao_templates", side_effect=ValueError("inválida")):
                 self.assertEqual(main([tmp]), 2)
             self.assertEqual(list(destino.iterdir()), [destino / "README.md"])
