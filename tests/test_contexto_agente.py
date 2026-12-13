@@ -4,7 +4,8 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
-from backlog_lib import carregar\nfrom pacote_contexto import LIMITE_BYTES, main, pacote
+from backlog_lib import carregar
+from pacote_contexto import LIMITE_BYTES, main, pacote
 
 
 class TestContextoAgente(unittest.TestCase):
