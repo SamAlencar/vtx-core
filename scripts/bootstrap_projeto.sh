@@ -147,12 +147,7 @@ if ! grep -q '^- Responsável:' "$MEMORIA/README.md"; then
 EOF
 fi
 for arquivo in "$MEMORIA"/*.md; do
-  sed -i \
-    -e 's/- Responsável: <papel responsável>/- Responsável: responsável técnico do projeto/' \
-    -e "s/- Revisado em: AAAA-MM-DD/- Revisado em: $(date +%F)/" \
-    -e "s/- Data: AAAA-MM-DD/- Data: $(date +%F)/" \\
-    -e "s/- Desde: AAAA-MM-DD/- Desde: $(date +%F)/" \\
-    "$arquivo"
+  sed -i -e 's/- Responsável: <papel responsável>/- Responsável: responsável técnico do projeto/' -e "s/- Revisado em: AAAA-MM-DD/- Revisado em: $(date +%F)/" -e "s/- Data: AAAA-MM-DD/- Data: $(date +%F)/" -e "s/- Desde: AAAA-MM-DD/- Desde: $(date +%F)/" "$arquivo"
 done
 python3 "$ROOT/scripts/validar_memoria.py" "$MEMORIA"
 
