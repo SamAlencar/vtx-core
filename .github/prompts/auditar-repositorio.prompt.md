@@ -8,7 +8,7 @@ agent: "agent"
 
 Siga `knowledge/processos/auditoria-periodica.md`, fonte normativa para método, amostragem, severidade, achados e relatório. Em divergência, prevalece o procedimento; registre-a.
 
-## Entradas:
+## Entradas
 Registre repositório, escopo, data, branch/commit-base e relatório anterior. Leia instruções, `AGENTS.md` e `knowledge/INDEX.md`; anote ausências.
 
 ## Execução
