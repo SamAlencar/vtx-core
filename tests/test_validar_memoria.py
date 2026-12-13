@@ -54,6 +54,14 @@ class TestContratoMemoria(unittest.TestCase):
         )
         self.assertTrue(any("vencida" in e for e in validar_arquivo(vencida, self.hoje)))
 
+    def test_placeholder_atualizado_em_rejeitado(self):
+        path = self._arquivo(
+            "# Contexto ativo\\n- Responsável: líder\\n"
+            "- Revisado em: 2026-12-01\\n- Validade (dias): 180\\n"
+            "- Atualizado em: AAAA-MM-DD\\n"
+        )
+        self.assertTrue(any("placeholder de data" in e for e in validar_memoria(path, self.hoje)))
+
     def test_placeholder_permitido_somente_em_modelo(self):
         path = RAIZ / "knowledge/templates/memoria-projeto/contexto-ativo.md"
         self.assertEqual(validar_arquivo(path, self.hoje, permitir_modelo=True), [])
@@ -76,7 +84,7 @@ class TestContratoMemoria(unittest.TestCase):
             for arquivo in memoria.glob("*.md"):
                 texto = arquivo.read_text(encoding="utf-8")
                 self.assertNotIn("- Responsável: <", texto)
-                self.assertNotIn("- Revisado em: AAAA-MM-DD", texto)
+                self.assertNotIn("- Revisado em: AAAA-MM-DD", texto)\n                self.assertNotIn("- Atualizado em: AAAA-MM-DD", texto)
                 self.assertNotIn("- Data: AAAA-MM-DD", texto)
                 self.assertNotIn("- Desde: AAAA-MM-DD", texto)
                 self.assertIn("- Validade (dias): 180", texto)
