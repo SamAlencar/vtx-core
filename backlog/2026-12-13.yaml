@@ -204,3 +204,15 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "Documento conferido: metodologia por tela, acessibilidade, exemplo, checklist e fontes. Entregável: knowledge/tecnologia/ux-ui-acessibilidade.md."
+  - id: VTX-034
+    titulo: "Template de história de usuário e critérios de aceite"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Modelo completo com modo de uso, Definition of Ready, INVEST, campos rastreáveis, critérios Gherkin, exemplo, Definition of Done e fontes. Entregável: knowledge/templates/historia-de-usuario.md."
+  - id: VTX-038
+    titulo: "Template de relatório diário e de sprint"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Modelos diário e de sprint com fontes dos indicadores, feito, bloqueios, próxima tarefa, throughput, previsão, cota, decisões, lições e checklist. Entregável: knowledge/templates/relatorios.md."
