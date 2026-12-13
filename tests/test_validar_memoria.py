@@ -1,0 +1,80 @@
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "scripts"))
+
+from validar_memoria import validar_arquivo, validar_memoria
+
+
+class TestContratoMemoria(unittest.TestCase):
+    hoje = date(2026, 12, 13)
+
+    def _arquivo(self, texto):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "contexto-ativo.md"
+        path.write_text(texto, encoding="utf-8")
+        return path
+
+    def test_metadados_validos(self):
+        path = self._arquivo(
+            "# Memória\n\n## Controle de validade\n"
+            "- Responsável: líder técnico\n- Revisado em: 2026-12-01\n"
+            "- Validade (dias): 180\n"
+        )
+        self.assertEqual(validar_arquivo(path, self.hoje), [])
+
+    def test_campo_ausente_e_placeholder_sao_rejeitados(self):
+        path = self._arquivo(
+            "# Memória\n\n## Controle de validade\n"
+            "- Responsável: <papel>\n- Revisado em: 2026-12-01\n"
+        )
+        erros = validar_arquivo(path, self.hoje)
+        self.assertTrue(any("Validade" in e for e in erros))
+        self.assertTrue(any("placeholder" in e for e in erros))
+
+    def test_data_invalida_e_vencimento(self):
+        invalida = self._arquivo(
+            "# Memória\n- Responsável: líder\n- Revisado em: 2026-13-01\n"
+            "- Validade (dias): 180\n"
+        )
+        self.assertTrue(any("inválida" in e for e in validar_arquivo(invalida, self.hoje)))
+        vencida = self._arquivo(
+            "# Memória\n- Responsável: líder\n- Revisado em: 2025-01-01\n"
+            "- Validade (dias): 30\n"
+        )
+        self.assertTrue(any("vencida" in e for e in validar_arquivo(vencida, self.hoje)))
+
+    def test_placeholder_permitido_somente_em_modelo(self):
+        path = RAIZ / "knowledge/templates/memoria-projeto/contexto-ativo.md"
+        self.assertEqual(validar_arquivo(path, self.hoje, permitir_modelo=True), [])
+        self.assertTrue(validar_arquivo(path, self.hoje, permitir_modelo=False))
+
+    def test_todos_os_modelos_tem_metadados(self):
+        pasta = RAIZ / "knowledge/templates/memoria-projeto"
+        self.assertEqual(validar_memoria(pasta, self.hoje, permitir_modelo=True), [])
+
+    def test_bootstrap_materializa_metadados_e_valida(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "projeto"
+            resultado = subprocess.run(
+                ["bash", str(RAIZ / "scripts/bootstrap_projeto.sh"), "demo", str(destino)],
+                cwd=RAIZ, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(resultado.returncode, 0, resultado.stdout + resultado.stderr)
+            memoria = destino / "docs/memoria"
+            self.assertEqual(validar_memoria(memoria), [])
+            for arquivo in memoria.glob("*.md"):
+                texto = arquivo.read_text(encoding="utf-8")
+                self.assertNotIn("- Responsável: <", texto)
+                self.assertNotIn("- Revisado em: AAAA-MM-DD", texto)
+                self.assertIn("- Validade (dias): 180", texto)
+
+
+if __name__ == "__main__":
+    unittest.main()
