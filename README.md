@@ -1,8 +1,8 @@
 # VTX — Empresa de TI operada por agentes de IA
 
 A **VTX** é uma empresa de desenvolvimento de sistemas, aplicativos e plataformas operada por agentes de IA, sob supervisão humana (Samuel).
-Este repositório **privado** concentra o código, a base de conhecimento técnico e o backlog da empresa.
-Agentes começam pelo [AGENTS.md](AGENTS.md). Projetos de cliente novos saem de `templates/projeto/` via `scripts/bootstrap_projeto.sh`.
+Este repositório concentra o código, a base de conhecimento técnico e o backlog da empresa.
+Humanos e agentes começam por [docs/instrucoes-de-uso.md](docs/instrucoes-de-uso.md); agentes seguem pelo [AGENTS.md](AGENTS.md) e pelo cartão de partida. Partida rápida: `python scripts/partida.py`. Projetos de cliente novos saem de `templates/projeto/` via `scripts/bootstrap_projeto.sh`.
 
 ## Arquitetura
 

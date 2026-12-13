@@ -402,3 +402,21 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Execução VTX-277 a 293 a pedido do Samuel; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-280
+    titulo: "README fiel"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-283
+    titulo: "Onboarding de agente"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293; evidência: ruff limpo e testes locais antes do push."
+  - id: VTX-287
+    titulo: "Cliente com instruções"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução VTX-277 a 293; evidência: ruff limpo e testes locais antes do push."
