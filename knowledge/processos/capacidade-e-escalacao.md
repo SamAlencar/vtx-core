@@ -29,7 +29,9 @@ Ao escalar, entregue: tarefa, ponto exato da trava, evidência do que foi tentad
 - **VTX-264 — pacote de contexto:** pequeno; pacote fechado e verificação automática.
 - **VTX-266 — catálogo coringa:** médio; avalia licença, manutenção, segurança e compatibilidade.
 - **VTX-267 — search-first:** médio; exige julgamento comparativo de licença e segurança.
-- **VTX-252 — varredura de segredos no núcleo:** médio; segurança do histórico Git; exige revisão independente. Não inclui projetos-piloto.
+- **VTX-252 — varredura de segredos no núcleo:** médio; segurança do histórico Git; exige revisão independente.
 - **VTX-272 — memória de projeto:** médio; altera formato operacional, frescor e retomada da memória.
 - **VTX-273 — supply chain:** médio; supply chain sensível; revisão independente obrigatória.
+
+A classificação da VTX-252 cobre somente o núcleo; projetos-piloto permanecem fora do escopo desta fila.
 O `scripts/pacote_contexto.py` inclui o perfil explícito para essas tarefas no pacote gerado. Para uma tarefa ainda não classificada, o pacote declara isso sem inferir perfil a partir de `tamanho` P/M/G; a classificação deve ser registrada nesta matriz antes da execução. Segurança, permissão, credencial ou produção exige perfil médio ou maior e revisão independente.
