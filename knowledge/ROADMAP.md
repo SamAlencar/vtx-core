@@ -22,9 +22,9 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F11 — Plataforma de acompanhamento (projeto interno) | 1 (1) | 17/12/2026 | 17/12/2026 | 16 (16) | 7 a 38 dias | — |
 | F13 — Capacidades para o piloto plataforma-projetos | 4 (6) | 09/01/2027 | 28/01/2027 | 13 (14) | 6 a 10 dias | 3 |
 | F8 — Consolidação e validação | 12 (13) | 09/01/2027 | 29/01/2027 | 2 (3) | 4 a 10 dias | 2 |
-| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 10/01/2027 | 31/01/2027 | 4 (4) | 4 a 10 dias | — |
+| F10 — Arsenal de scripts e papéis administrativos | 2 (2) | 23/12/2026 | 30/12/2026 | 6 (6) | 4 a 10 dias | — |
 
-- **Geral, só executáveis (71 tarefas):** otimista 10/01/2027, realista 31/01/2027.
+- **Geral, só executáveis (69 tarefas):** otimista 09/01/2027, realista 29/01/2027.
 - **Backlog inteiro (119 tarefas), se todas as liberações viessem na data-base:** otimista 29/01/2027, realista 04/03/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
@@ -188,7 +188,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 ## F9 — Integração com Cursor e VS Code e operação
 
-42. **VTX-284** (M) Health check de abertura do editor → `scripts/doctor.py`
+42. **VTX-284** (M) Health check de abertura do editor → `scripts/doctor.py (extensão da VTX-270)`
 
 ## F8 — Consolidação e validação
 

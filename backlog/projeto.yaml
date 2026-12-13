@@ -2710,7 +2710,7 @@ tarefas:
   entregavel: scripts/doctor.py
   depende_de:
   - VTX-062
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Verificar versões de Python, Node, gerenciadores, Git, ferramentas de lint e teste e variáveis obrigatórias sem imprimir segredo. Escopo do núcleo do Doctor: toolchain, versões, gerenciadores, Git, linters/testes e variáveis obrigatórias; hooks, regras, prompts, agentes e MCP do editor pertencem à extensão VTX-284. A checagem específica de artefatos do editor (hooks, regras, prompts, agentes e MCP) é extensão VTX-284 no mesmo script, sem segundo health-check. Aceite: ambiente correto passa, versão errada ou ferramenta ausente falha com instrução de correção e nenhum segredo aparece na saída.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Verificar versões de Python, Node, gerenciadores, Git, ferramentas de lint e teste e variáveis obrigatórias sem imprimir segredo. Escopo do núcleo do Doctor: toolchain, versões, gerenciadores, Git, linters/testes e variáveis obrigatórias. A checagem específica de artefatos do editor (hooks, regras, prompts, agentes e MCP) é extensão VTX-284 no mesmo script, sem segundo health-check. Aceite: ambiente correto passa, versão errada ou ferramenta ausente falha com instrução de correção e nenhum segredo aparece na saída.'
 - id: VTX-271
   titulo: 'Matriz de capacidade, contexto e escalação por tarefa'
   fase: F1
