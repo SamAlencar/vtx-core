@@ -10,13 +10,13 @@ from datetime import date, timedelta
 from pathlib import Path
 
 VALIDADE_PADRAO_DIAS = 180
-CABECALHO = re.compile(r"^## (O-\\d+)\\s*$")
-DATA_BLOCO = re.compile(r"^- Data: (\\S+)\\s*$")
-LINHA_SIMPLES = re.compile(r"^(\\d{4}-\\d{2}-\\d{2}) \\|")
+CABECALHO = re.compile(r"^## (O-\d+)\s*$")
+DATA_BLOCO = re.compile(r"^- Data: (\S+)\s*$")
+LINHA_SIMPLES = re.compile(r"^(\d{4}-\d{2}-\d{2}) \|")
 CAMPOS = {
-    "Responsável": re.compile(r"^- Responsável: (.+?)\\s*$"),
-    "Revisado em": re.compile(r"^- Revisado em: (\\S+)\\s*$"),
-    "Validade (dias)": re.compile(r"^- Validade \\(dias\\): (\\d+)\\s*$"),
+    "Responsável": re.compile(r"^- Responsável: (.+?)\s*$"),
+    "Revisado em": re.compile(r"^- Revisado em: (\S+)\s*$"),
+    "Validade (dias)": re.compile(r"^- Validade \(dias\): (\d+)\s*$"),
 }
 
 
@@ -112,7 +112,7 @@ def main(argv):
         raise SystemExit(__doc__)
     erros = validar_memoria(args[0], permitir_modelo=permitir_modelo)
     if erros:
-        raise SystemExit("\\n".join(erros))
+        raise SystemExit("\n".join(erros))
     print("memória ok")
 
 
