@@ -231,3 +231,20 @@ Campos: `id`, `nome`, `area`, `tipo` (skill | regras | mcp | componentes | refer
 ## Fontes
 - READMEs dos repositórios citados, consultados em 17/10/2026 (licença e atividade pela API do GitHub).
 - OpenSSF, *Concise Guide for Evaluating Open Source Software*: critérios de manutenção e cadeia de suprimentos.
+
+## 7. Contrato auditável do catálogo
+
+O registro único é `recursos.yaml`. Para itens **adotados** ou **adotados com restrições**, o CI exige:
+
+- `licenca` descritiva e `licenca_spdx` (identificador SPDX ou `LicenseRef-*` para termos proprietários/não padronizados);
+- `pin` explícito: versão, commit, edição normativa ou endpoint oficial com a limitação de versionamento remoto declarada;
+- `auditoria.data`, `auditoria.evidencia` e `auditoria.resultado`;
+- `receita` (incluindo declaração explícita quando não há receita direta);
+- manutenção, permissões, compatibilidade, exemplo local, testes, remoção, custo e `proxima_revisao`;
+- responsável e `revisado_em`, mantidos no registro existente.
+
+Para itens `descartado` ou `depreciado`, `motivo_rejeicao` e `substituto` são obrigatórios. Um item em avaliação não é tratado como aprovado e não pode ser copiado/instalado por inferência.
+
+A suíte `tests/test_recursos.py`, executada pelo job `unittest` do CI, valida estrutura, campos condicionais, datas, SPDX, pin, evidência, receita e justificativa de descarte. O teste valida o contrato do registro; não afirma que executou ou auditou funcionalmente cada upstream.
+
+Política operacional: revisão seguinte em até 90 dias; qualquer upgrade pago, nova credencial, permissão de escrita ou envio de dados a terceiros exige aprovação A2. A ausência de pin, licença, auditoria ou receita impede a adoção.
