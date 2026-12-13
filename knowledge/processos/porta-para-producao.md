@@ -42,7 +42,6 @@ Limitações do portão, nesta versão:
 | **Crítica** | Produção de cliente, dado pessoal, pagamento, migração de banco, auth | CI verde + review independente autenticado + aprovação A2 explícita do Samuel | Smoke test em staging e deploy em produção com A2 |
 
 - Na dúvida entre duas classes, vale a mais alta (mesma regra da governança).
-- O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva).
 - **Trivial sem revisor** (merge só com CI verde) fica **adiado**: todo PR exige review independente autenticado até que a política seja formalmente alterada. A aprovação A2 do Samuel continua obrigatória para as classes definidas na governança.
 - **Smoke test:** o mínimo que prova que o sistema sobe e o caminho principal responde (abrir a página inicial, chamar o endpoint de saúde, fazer login de teste). Fica no runbook do projeto e roda no preview ou no staging, nunca contra dado real de cliente.
 
@@ -55,7 +54,7 @@ PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O ag
 - [ ] Verificação local feita antes de abrir o PR
 - [ ] CI verde na HEAD final, sem teste removido nem limiar baixado
 - [ ] Veredito do revisor na HEAD final (depois de ressalvas, veredito novo nessa HEAD)
-- [ ] Classe de risco declarada na descrição do PR; etiqueta "precisa do Samuel" quando sensível ou crítica, com veredito «Aprovado (aval do Samuel delegado ao Tzu)» na HEAD final
+- [ ] Classe de risco declarada na descrição do PR; etiqueta "precisa do Samuel" quando sensível ou crítica, com aprovação A2 explícita do Samuel quando exigida
 - [ ] Smoke test em preview ou staging quando a classe pede
 
 ## Fontes
