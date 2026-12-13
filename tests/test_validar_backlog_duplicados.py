@@ -1,13 +1,16 @@
 """Id repetido no mesmo diário é recusado pelo validar_backlog (correções pós-lote paralelo)."""
 import os
-import subprocess
+import shutil
+import tempfile
 import sys
 import unittest
+
+import yaml
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(RAIZ, "scripts"))
 
-from validar_backlog import ids_repetidos
+from validar_backlog import ids_repetidos, validar
 
 
 class TestIdsRepetidos(unittest.TestCase):
@@ -20,11 +23,17 @@ class TestIdsRepetidos(unittest.TestCase):
         self.assertEqual(ids_repetidos(None), [])
 
 
-class TestValidarDecisoesReal(unittest.TestCase):
-    def test_decisoes_atuais_passam(self):
-        r = subprocess.run([sys.executable, "scripts/validar_decisoes.py"], cwd=RAIZ,
-                           capture_output=True, text=True, check=False)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+class TestValidarRecusaRepetido(unittest.TestCase):
+    def test_diario_com_id_repetido_falha(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = os.path.join(tmp, "backlog")
+            shutil.copytree(os.path.join(RAIZ, "backlog"), pasta)
+            entrada = {"id": "VTX-001", "titulo": "x", "area": "x", "status": "a fazer",
+                       "responsavel": "agente-orquestrador", "notas": "x"}
+            with open(os.path.join(pasta, "2099-01-01.yaml"), "w", encoding="utf-8") as fh:
+                yaml.safe_dump({"data": "2099-01-01", "tarefas": [entrada, dict(entrada)]}, fh, allow_unicode=True)
+            erros = validar(RAIZ, pasta)
+        self.assertTrue(any("VTX-001 repetida no mesmo diário" in e for e in erros), erros)
 
 
 if __name__ == "__main__":

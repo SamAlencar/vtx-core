@@ -157,8 +157,8 @@ def validar(raiz: str, dir_backlog: str) -> list[str]:
         for dep in t.get("depende_de") or []:
             if dep not in {x.get("id") for x in tarefas}:
                 erros.append(f"{tid}: depende_de {dep} não existe")
-    if len(ids) != len(set(ids)):
-        erros.append("projeto.yaml: há ids repetidos")
+    for tid in ids_repetidos(tarefas):
+        erros.append(f"projeto.yaml: {tid} repetida no mestre")
 
     for caminho in sorted(glob.glob(os.path.join(dir_backlog, "[0-9]" * 4 + "-[0-9]" * 2 + "-[0-9]" * 2 + ".yaml"))):
         with open(caminho, encoding="utf-8") as fh:

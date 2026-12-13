@@ -116,6 +116,8 @@ A F11 fica entre a F9 e a F8, prioridades 94 a 111. A F8 e a F10 vão de 112 a 1
 
 ## 12. Verificação do painel (VTX-249)
 
+Plano: [2026-12-12-vtx-249](../../docs/planos/2026-12-12-vtx-249.md).
+
 `scripts/verificar_painel.py` confere, somente leitura, o `modulos/vtx.json` público do painel-central contra o `backlog/` do vtx-core. Saída 0 = ok, 1 = alerta, 2 = erro de leitura. Não lê token e não imprime o trecho sensível achado, só o caminho no JSON e o nome do padrão.
 
 ```bash
