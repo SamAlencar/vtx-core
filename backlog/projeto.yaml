@@ -2501,7 +2501,7 @@ tarefas:
   entregavel: knowledge/processos/pontos-de-aprovacao.md
   depende_de:
   - VTX-064
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Verificar se a main exige PR, CI verde e revisão também pela API/conector, não só pelo hook local; configurar o que faltar é A2 do Samuel. Aceite: push direto recusado pela API em teste controlado e configuração registrada com evidência.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Verificação em 13/12/2026 pela API: GET /repos/SamAlencar/vtx-core/branches/main retornou protected=false, protection.enabled=false e required_status_checks.enforcement_level=off; GET /repos/SamAlencar/vtx-core/rulesets retornou []. A main não tem proteção/rulesets ativos e aceita push direto. Habilitar os portões desejados (PR, CI e revisão) é A2 do Samuel; aceite: push direto recusado pela API em teste controlado e configuração registrada com evidência.'
 - id: VTX-251
   titulo: 'Backup e restauração testada do núcleo e dos clientes'
   fase: F3

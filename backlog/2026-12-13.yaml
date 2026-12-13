@@ -29,7 +29,7 @@ tarefas:
     area: "Integração Cursor"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Desenho e portões documentados; PR #156 reúne evidência parcial. Continua em andamento: falta comprovar pela configuração/API que main exige PR, CI verde e revisão, e que push direto é recusado. A configuração de proteção que exigir alteração administrativa permanece A2; não presumir que esteja ativa ou desativada sem evidência."
+    notas: "Verificação em 13/12/2026: GET /repos/SamAlencar/vtx-core/branches/main retornou protected=false, protection.enabled=false e required_status_checks.enforcement_level=off; GET /repos/SamAlencar/vtx-core/rulesets retornou []. A main não tem proteção/rulesets ativos e aceita push direto. Continua em andamento: habilitar PR, CI verde e revisão é A2 do Samuel; depois testar que push direto é recusado e registrar evidência."
   - id: VTX-251
     titulo: "Backup e restauração testada"
     area: "Segurança"
