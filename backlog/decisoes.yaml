@@ -1,5 +1,7 @@
-# Registro único de decisões A2. Decisão nova só vale com pedido, resposta e evidência.
+vigente_desde: "2026-12-14"
 decisoes:
+  # Registro legado anterior à vigência do validador. Mantido sem completar campos
+  # nem inventar evidência retroativa; decisões novas usam A2-AAAA-NNN.
   - id: A2-2026-12-12-segredos
     pedido_em: "2026-12-12"
     respondido_em: "2026-12-12"
