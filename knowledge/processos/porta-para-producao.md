@@ -8,12 +8,14 @@
 2. **Revisão cruzada por IA** com contexto limpo e veredito na HEAD exata (§3).
 3. **Revisão humana calibrada por risco**, mais smoke test em staging quando a classe pede (§4).
 
-O repositório privado no plano gratuito do GitHub não tem proteção de branch, então a plataforma não bloqueia merge com CI vermelho. O caminho previsto é `scripts/mesclar_pr.sh <n>` (VTX-214): o script confere os checks (`gh pr checks --json name,state,bucket`) e o veredito na HEAD exata e só então chama `gh pr merge <n> --squash --match-head-commit <sha>`. Não use `gh pr merge` direto.
+A integração após os três portões é automática: quando os checks obrigatórios e o veredito independente estão aprovados na HEAD atual, o GitHub executa o auto-merge configurado. **Nenhum agente deve executar merge manual**, chamar `gh pr merge`, usar API de merge ou invocar `scripts/mesclar_pr.sh`. Esse script permanece legado e não faz parte do procedimento operacional. Se o auto-merge estiver indisponível ou bloqueado, registre o bloqueio e aguarde a automação/configuração administrativa; não contorne o gate.
 
-Limitações do portão, nesta versão:
+A proteção administrativa de branch pode não estar ativa no plano do repositório; por isso, a CI e o veredito na HEAD exata precisam ser verificados antes de deixar o PR elegível ao auto-merge. Não confunda a evidência de CI com proteção de branch ativa.
 
-- Sys (autor) e Tzu (revisor) publicam com a mesma conta GitHub (`SamAlencar`). Filtrar o comentário por `user.login` não autentica o revisor. O script só aceita o formato do revisor, com a HEAD exata na primeira linha: `` **Veredito: <texto>** (HEAD `<sha>`) ``. O autor nunca escreve linha de Veredito. Separar a identidade do revisor (conta própria ou GitHub App) é a [VTX-227](../../backlog/projeto.yaml).
-- O caráter sensível depende só da etiqueta "precisa do Samuel" no momento do merge. Se ela for removida, o script passa a exigir apenas **Aprovado**.
+Limitações e identidade do portão:
+
+- A revisão independente é publicada pela **GitHub App `tzu-vtx`**, com contexto limpo e veredito na HEAD exata. A identidade da App é o sinal de revisão; não se deve inferir independência apenas pelo campo `user.login` nem aceitar autoaprovação do agente autor.
+- O caráter sensível continua sujeito à etiqueta "precisa do Samuel" e aos gates A2 definidos na [governança](governanca-e-aprovacoes.md). Auto-merge não substitui aprovação humana exigida para produção, gastos, dados pessoais ou comunicação externa.
 
 ## 2. CI com autofix
 
@@ -24,8 +26,8 @@ Limitações do portão, nesta versão:
 
 ## 3. Revisão cruzada por IA
 
-- O revisor é outra sessão, com **contexto limpo** (lê o diff, a descrição e os documentos citados, não a conversa de quem escreveu) e, quando o plano oferecer, **modelo diferente** do autor ([topologia §4](topologia-de-agentes.md)).
-- O veredito fica escrito no PR, com a HEAD revisada: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, e a lista de achados com arquivo e linha.
+- O revisor é a **GitHub App `tzu-vtx`**, operando em sessão/contexto independente (lê o diff, a descrição e os documentos citados, não a conversa de quem escreveu) e, quando o plano oferecer, **modelo diferente** do autor ([topologia §4](topologia-de-agentes.md)).
+- O veredito da App fica escrito no PR, com a HEAD revisada: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, e a lista de achados com arquivo e linha.
 - O veredito vale para aquele commit. Push novo (inclusive rebase) pede veredito novo.
 - **Aprovado com ressalvas:** o autor aplica as ressalvas que o revisor marcou como "corrigir antes do merge", registra no PR o que mudou e pede veredito novo na HEAD final. O merge só acontece com veredito **Aprovado** do revisor de IA nessa HEAD final (ou **Aprovado (aval do Samuel delegado ao Tzu)** quando o PR tem a etiqueta). **Aprovado com ressalvas** na HEAD de merge não libera. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval. Em PR com a etiqueta "precisa do Samuel", o veredito na HEAD final precisa ser **Aprovado (aval do Samuel delegado ao Tzu)** (além do CI verde). O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva). Ressalva não bloqueante vira tarefa de acompanhamento.
 - Autor e revisor nunca são a mesma sessão. Aprovar o próprio trabalho é A3.
@@ -52,7 +54,8 @@ PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O ag
 
 - [ ] Verificação local feita antes de abrir o PR
 - [ ] CI verde na HEAD final, sem teste removido nem limiar baixado
-- [ ] Veredito do revisor na HEAD final (depois de ressalvas, veredito novo nessa HEAD)
+- [ ] Veredito da GitHub App `tzu-vtx` na HEAD final (depois de ressalvas, veredito novo nessa HEAD)
+- [ ] PR elegível ao auto-merge; nenhum agente executou merge manual
 - [ ] Classe de risco declarada na descrição do PR; etiqueta "precisa do Samuel" quando sensível ou crítica, com veredito «Aprovado (aval do Samuel delegado ao Tzu)» na HEAD final
 - [ ] Smoke test em preview ou staging quando a classe pede
 
