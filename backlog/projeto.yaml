@@ -725,7 +725,7 @@ tarefas:
   entregavel: scripts/arsenal/prontidao_deploy.py
   depende_de:
   - VTX-076
-  notas: 'Aguardando a liberação comercial da frente F10 (gatilho: 3 clientes pagantes), conforme decisão registrada na auditoria de backlog de 24/11/2026. Após liberação, depende do inventário VTX-076; checa testes, build, variáveis de ambiente, migrações, observabilidade e rollback, sem executar deploy.'
+  notas: 'Aguardando porque depende da VTX-076, adiada até o gatilho de 3 clientes pagantes (auditoria de backlog de 24/11/2026, §5). Após liberação da dependência, checa testes, build, variáveis de ambiente, migrações, observabilidade e rollback, sem executar deploy.'
 - id: VTX-081
   titulo: 'Skills: receitas curtas que usam o arsenal de scripts'
   fase: F10
@@ -2710,7 +2710,7 @@ tarefas:
   entregavel: scripts/doctor.py
   depende_de:
   - VTX-062
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Verificar versões de Python, Node, gerenciadores, Git, ferramentas de lint e teste, hooks e variáveis obrigatórias sem imprimir segredo. Escopo do núcleo do Doctor: toolchain, versões, gerenciadores, Git, linters/testes e variáveis obrigatórias. A checagem específica de artefatos do editor (hooks, regras, prompts, agentes e MCP) é extensão VTX-284 no mesmo script, sem segundo health-check. Aceite: ambiente correto passa, versão errada ou ferramenta ausente falha com instrução de correção e nenhum segredo aparece na saída.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Verificar versões de Python, Node, gerenciadores, Git, ferramentas de lint e teste e variáveis obrigatórias sem imprimir segredo. Escopo do núcleo do Doctor: toolchain, versões, gerenciadores, Git, linters/testes e variáveis obrigatórias; hooks, regras, prompts, agentes e MCP do editor pertencem à extensão VTX-284. A checagem específica de artefatos do editor (hooks, regras, prompts, agentes e MCP) é extensão VTX-284 no mesmo script, sem segundo health-check. Aceite: ambiente correto passa, versão errada ou ferramenta ausente falha com instrução de correção e nenhum segredo aparece na saída.'
 - id: VTX-271
   titulo: 'Matriz de capacidade, contexto e escalação por tarefa'
   fase: F1
@@ -2857,7 +2857,7 @@ tarefas:
   prioridade: 46
   status: a fazer
   entregavel: scripts/doctor.py (extensão da VTX-270)
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Complementa a VTX-270 no mesmo comando e arquivo; não criar segundo Doctor. Escopo desta tarefa: hooks, regras, prompts, agentes e MCP do editor, com diagnóstico e correção exata de cada falha. Aceite: testes cobrem ausência e configuração válida de cada categoria.'
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Complementa a VTX-270 no mesmo comando e arquivo; não criar segundo Doctor. Escopo desta tarefa: hooks, regras, prompts, agentes e MCP do editor, com diagnóstico e correção exata de cada falha. Aceite: Doctor confere hooks, regras, prompts, agentes e MCP, aponta a correção exata de cada falha e tem testes que cobrem ausência e configuração válida de cada categoria.'
 - id: VTX-285
   tamanho: M
   titulo: 'Exemplo ponta a ponta plug and play'
