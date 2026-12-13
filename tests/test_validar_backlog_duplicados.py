@@ -11,6 +11,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(RAIZ, "scripts"))
 
 from validar_backlog import ids_repetidos, validar
+from backlog_lib import carregar
 
 
 class TestIdsRepetidos(unittest.TestCase):
@@ -34,6 +35,24 @@ class TestValidarRecusaRepetido(unittest.TestCase):
                 yaml.safe_dump({"data": "2099-01-01", "tarefas": [entrada, dict(entrada)]}, fh, allow_unicode=True)
             erros = validar(RAIZ, pasta)
         self.assertTrue(any("VTX-001 repetida no mesmo diário" in e for e in erros), erros)
+
+
+    def test_mestre_com_chave_duplicada_falha(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = os.path.join(tmp, "backlog")
+            shutil.copytree(os.path.join(RAIZ, "backlog"), pasta)
+            caminho = os.path.join(pasta, "projeto.yaml")
+            with open(caminho, "a", encoding="utf-8") as fh:
+                fh.write("\n# teste de chave duplicada\nprojeto: sobrescrito\n")
+            erros = validar(RAIZ, pasta)
+        self.assertTrue(any("chave duplicada 'projeto'" in e for e in erros), erros)
+
+    def test_carregar_recusa_chave_duplicada(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            with open(os.path.join(pasta, "projeto.yaml"), "w", encoding="utf-8") as fh:
+                fh.write("projeto: teste\nprojeto: sobrescrito\ntarefas: []\n")
+            with self.assertRaises(yaml.YAMLError):
+                carregar(pasta)
 
 
 if __name__ == "__main__":
