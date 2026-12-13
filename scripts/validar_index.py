@@ -34,6 +34,8 @@ def tokens(value):
 
 
 def score(query, doc):
+    if not isinstance(doc, dict):
+        return 0
     terms = tokens(query)
     triggers = doc.get("gatilhos", [])
     keywords = doc.get("palavras_chave", [])
