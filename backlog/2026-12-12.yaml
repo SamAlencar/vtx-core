@@ -354,3 +354,21 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Decisão A2-2026-12-12-segredos registrada: .env local, GitHub Secrets no CI e Bitwarden como cofre; 1Password descartado por custo."
+  - id: VTX-277
+    titulo: "Comando único de partida"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução do lote plug and play a pedido do Samuel em 12/12/2026."
+  - id: VTX-278
+    titulo: "Roteador de papel"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução do lote plug and play a pedido do Samuel em 12/12/2026."
+  - id: VTX-281
+    titulo: "Mapa de contas e acessos"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Execução do lote plug and play a pedido do Samuel em 12/12/2026."
