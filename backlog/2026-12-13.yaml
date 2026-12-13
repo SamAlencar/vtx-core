@@ -18,6 +18,12 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "PR #181 integrado automaticamente em 13/12/2026 (merge 92e142eaf601e0bda4288823e19dcbeb837bdbc5). Inventário completo: 109 Markdown, 21 roteáveis com intenção no top 3 e 88 exclusões justificadas; validador impede novos documentos sem classificação e verifica papéis/prompts. CI e revisão independente aprovados na HEAD final."
+  - id: VTX-262
+    titulo: "Versionamento e changelog dos templates"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #179 integrado automaticamente em 13/12/2026 (merge 18f8e02); revisão independente aprovada na HEAD 4be482d51c527319f3e4ad007d7adef2ae256f06 e CI run 49148612735 success. VERSION SemVer, changelog 1.0.0, marcador de versão na sincronização e validação antes de qualquer escrita implementados. Nenhuma alteração automática foi aplicada a clientes."
   - id: VTX-255
     titulo: "Alerta de cliente defasado na ressincronização"
     area: "Integração Cursor"
