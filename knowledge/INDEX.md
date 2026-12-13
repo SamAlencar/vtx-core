@@ -32,7 +32,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
 | retomar tarefa pausada | [Memória de projeto](processos/memoria-de-projeto.md) |
-| usar biblioteca ou repositório externo | [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
+| usar biblioteca ou repositório externo | [Protocolo search-first](processos/busca-de-repositorios.md), [simulações VTX-267](../docs/auditorias/vtx-267-simulacoes-search-first.md) e [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
 | entregar e mesclar | [Porta para produção](processos/porta-para-producao.md) |
 
 **Contrato para novos documentos roteáveis:** incluir entrada em roteamento.json com todos os metadados obrigatórios e uma intenção simulada que encontre o documento no top 3. Validar com `python scripts/validar_index.py` e `python -m unittest tests.test_validar_index`. Documentos fora da descoberta por intenção permanecem no catálogo geral, sem serem anunciados como roteáveis.

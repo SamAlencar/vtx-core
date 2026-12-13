@@ -35,7 +35,7 @@ tarefas:
     area: "Processo"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Correções da revisão do Tzu no PR #143: validador no formato real, capacidade com IDs, plano honesto. Evidência: ruff limpo e testes locais antes do push."
+    notas: "Três simulações documentais: reuso de Zod no template API (A0), reuso da skill de diagramas com licença MIT e pin conferidos (A0), rejeição de Vercel Agent Skills sem licença declarada (não copiar). Testes verificam as fontes locais citadas e a decisão; nenhum código externo foi clonado, instalado ou executado. CI e revisão independente ainda pendentes; tarefa permanece em andamento."
   - id: VTX-271
     titulo: "Capacidade e escalação"
     area: "Processo"
