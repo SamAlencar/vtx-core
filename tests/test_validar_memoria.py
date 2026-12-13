@@ -84,7 +84,8 @@ class TestContratoMemoria(unittest.TestCase):
             for arquivo in memoria.glob("*.md"):
                 texto = arquivo.read_text(encoding="utf-8")
                 self.assertNotIn("- Responsável: <", texto)
-                self.assertNotIn("- Revisado em: AAAA-MM-DD", texto)\n                self.assertNotIn("- Atualizado em: AAAA-MM-DD", texto)
+                self.assertNotIn("- Revisado em: AAAA-MM-DD", texto)
+                self.assertNotIn("- Atualizado em: AAAA-MM-DD", texto)
                 self.assertNotIn("- Data: AAAA-MM-DD", texto)
                 self.assertNotIn("- Desde: AAAA-MM-DD", texto)
                 self.assertIn("- Validade (dias): 180", texto)
