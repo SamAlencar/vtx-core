@@ -2939,3 +2939,51 @@ tarefas:
   status: a fazer
   entregavel: knowledge/seguranca/auditoria-de-acessos.md
   notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Registro de qual agente usou qual acesso, quando e para quê, sem registrar segredo.'
+
+- id: VTX-294
+  titulo: 'Contrato de execução e interoperabilidade entre agentes'
+  fase: F9
+  area: Integração de agentes
+  prioridade: 56
+  status: a fazer
+  tamanho: G
+  entregavel: knowledge/processos/contrato-execucao-agentes.md
+  depende_de:
+  - VTX-063
+  - VTX-278
+  notas: 'Origem: lacunas identificadas na análise estrutural do VTX-core. Definir contrato independente de editor/runtime para início, estados, handoff, conclusão, falha, retry, cancelamento, retomada e idempotência; especificar payload mínimo e adaptadores sem acoplar o núcleo a um orquestrador específico. Aceite: dois runtimes distintos conseguem executar e transferir uma tarefa de teste seguindo o mesmo contrato, com estados inválidos e repetição tratados de forma determinística.'
+- id: VTX-295
+  titulo: 'Testes de integração ponta a ponta da operação reproduzível'
+  fase: F8
+  area: Qualidade
+  prioridade: 57
+  status: a fazer
+  tamanho: M
+  entregavel: tests/integration/ + documentação de execução
+  depende_de:
+  - VTX-277
+  - VTX-279
+  - VTX-285
+  notas: 'Origem: lacunas identificadas na análise estrutural do VTX-core. Criar harness automatizado que valide o fluxo real de bootstrap de projeto, carregamento de instruções/contexto, execução de tarefa, verificações, revisão e preparação de merge; reutilizar os golden paths e scripts existentes, sem duplicar seus artefatos. Aceite: cenário limpo executado de forma reproduzível em CI, com falhas injetadas para validar diagnóstico e evidências de cada etapa.'
+- id: VTX-296
+  titulo: 'Propagação de correlação e rastros entre execuções de agentes'
+  fase: F8
+  area: Qualidade
+  prioridade: 58
+  status: a fazer
+  tamanho: M
+  entregavel: knowledge/observabilidade/correlacao-de-execucoes.md + validações
+  depende_de:
+  - VTX-087
+  notas: 'Origem: lacunas identificadas na análise estrutural do VTX-core. Complementar o formato de eventos/handoffs já previsto na VTX-087, sem criar um segundo registro de eventos: definir IDs de correlação e execução, propagação entre agentes, tarefas, sessões e projetos, vínculo com PR/commit e regras de sanitização. Aceite: uma execução de ponta a ponta pode ser reconstruída por um identificador único, inclusive após handoff, sem expor segredos ou dados pessoais desnecessários.'
+- id: VTX-297
+  titulo: 'Concorrência, filas e isolamento operacional entre projetos'
+  fase: F1
+  area: Processo
+  prioridade: 59
+  status: a fazer
+  tamanho: G
+  entregavel: knowledge/operacao/concorrencia-e-isolamento.md + testes
+  depende_de:
+  - VTX-063
+  notas: 'Origem: lacunas identificadas na análise estrutural do VTX-core. Definir política operacional para tarefas simultâneas, filas, limites de concorrência, prioridade, bloqueios, recuperação e isolamento de contexto, arquivos, credenciais e artefatos entre projetos/clientes. Aceite: testes concorrentes demonstram ausência de vazamento de contexto/artefatos e comportamento previsível diante de disputa por recurso, falha e retomada.'
