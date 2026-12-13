@@ -53,3 +53,13 @@ documentos:
       - backlog/2026-12-12.yaml
       - tests/test_vscode_customizacoes.py
       - docs/planos/2026-12-12-vtx-244.md
+  - caminho: knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md
+    tipo: relatorio
+    maturidade: validado
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-13"
+    revisar_em_dias: 365
+    evidencia: "Workflow run 49115919251; Gitleaks 8.30.1 examinou 572 commits e ~7,72 MB do histórico disponível no HEAD 6f1d3c65aff725489c240310fcd1ac1b756586e6; resultado sem vazamentos."
+    referencias:
+      - .github/workflows/testes.yml
+      - knowledge/INDEX.md
