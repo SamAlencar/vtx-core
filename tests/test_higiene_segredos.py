@@ -1,6 +1,7 @@
 """VTX-173: .gitignore, .env.example e pre-commit com gitleaks na raiz."""
 from __future__ import annotations
 
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -49,12 +50,31 @@ class TestHigieneSegredos(unittest.TestCase):
         self.assertIn("gitleaks", readme)
 
     def test_ci_valida_o_hook_pre_commit(self):
-        """VTX-191: o job qualidade valida o .pre-commit-config.yaml e roda o hook, além do gitleaks no diff."""
+        """VTX-191: o job qualidade valida a configuração e executa o hook Gitleaks."""
         ci = (RAIZ / ".github/workflows/testes.yml").read_text(encoding="utf-8")
         self.assertIn("pre-commit validate-config .pre-commit-config.yaml", ci)
         self.assertIn("pre-commit run gitleaks --files .pre-commit-config.yaml", ci)
         self.assertIn("./gitleaks detect", ci)
         self.assertLess(ci.index("./gitleaks detect"), ci.index("pre-commit validate-config"))
+
+    def test_ci_gitleaks_varre_historico_completo(self):
+        """VTX-252: impede regressão para varredura limitada ao diff/último commit."""
+        ci = (RAIZ / ".github/workflows/testes.yml").read_text(encoding="utf-8")
+        job = re.search(r"(?ms)^  qualidade:\s*\n(.*?)(?=^  [A-Za-z0-9_-]+:\s*$|\Z)", ci)
+        self.assertIsNotNone(job, "o workflow deve declarar o job qualidade")
+        conteudo_job = job.group(1)
+        checkout_com_historico = re.search(
+            r"(?m)^\s*- uses: actions/checkout@v4\s*\n\s*with:\s*\n\s*fetch-depth: 0\s*$",
+            conteudo_job,
+        )
+        self.assertIsNotNone(checkout_com_historico, "o checkout do job qualidade deve usar fetch-depth: 0")
+        comando = next(
+            (linha for linha in conteudo_job.splitlines() if "./gitleaks detect" in linha),
+            "",
+        )
+        self.assertTrue(comando, "o job qualidade deve executar Gitleaks")
+        self.assertNotIn("--log-opts", comando)
+        self.assertIn("--redact", comando)
 
 
 if __name__ == "__main__":

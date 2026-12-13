@@ -237,17 +237,14 @@ jobs:
       - name: Verificar links relativos
         run: python scripts/verificar_links.py
 
-      - name: Gitleaks no diff
+      - name: Gitleaks no histórico completo
         env:
           GITLEAKS_VERSION: "8.30.1"
         run: |
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
-          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
-            ./gitleaks detect --no-banner --redact --log-opts="${BASE}..${GITHUB_SHA}"
-          else
-            ./gitleaks detect --no-banner --redact --log-opts="-1"
-          fi
+          # Este job faz checkout com fetch-depth: 0. Sem --log-opts, o Gitleaks
+          # examina o histórico Git completo disponível, não apenas o diff do PR.
+          ./gitleaks detect --no-banner --redact
 
       - name: Validar o hook pre-commit de gitleaks (VTX-191)
         run: |
