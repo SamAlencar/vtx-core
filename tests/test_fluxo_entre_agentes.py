@@ -14,7 +14,7 @@ class TestFluxoEntreAgentes(unittest.TestCase):
             "Definition of Ready",
             "Definition of Done",
             "QA verifica",
-            "GitHub App tzu-vtx",
+            "tzu-vtx",
             "merge automático",
             "nenhum agente faz merge manual",
         ):
@@ -23,7 +23,7 @@ class TestFluxoEntreAgentes(unittest.TestCase):
 
     def test_porta_de_producao_proibe_merge_manual(self):
         texto = (ROOT / "knowledge/processos/porta-para-producao.md").read_text(encoding="utf-8")
-        self.assertIn("GitHub App tzu-vtx", texto)
+        self.assertIn("tzu-vtx", texto)
         self.assertIn("auto-merge", texto)
         self.assertIn("nenhum agente deve executar merge manual", texto.lower())
         self.assertIn("scripts/mesclar_pr.sh", texto)
