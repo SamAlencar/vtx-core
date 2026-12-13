@@ -53,6 +53,7 @@ class TestBackup(unittest.TestCase):
             ("repo https://github.com/org/repo.git\nrepo https://github.com/org/outro.git\n", "duplicado"),
             ("repo https://\n", "URL"),
             ("repo https://usuario:segredo@github.com/org/repo.git\n", "credenciais"),
+            ("repo https://github.com/org/repo.git?token=segredo\n", "Parâmetros"),
         ]
         with tempfile.TemporaryDirectory() as temporario:
             manifesto = Path(temporario) / "repos.txt"
@@ -94,6 +95,17 @@ class TestBackup(unittest.TestCase):
             self.assertTrue((destino / str(primeiro["snapshot"])).exists())
             self.assertTrue((destino / str(segundo["snapshot"])).exists())
             self.assertEqual(segundo["restauracao"], "validada")
+
+            git(["checkout", "-b", "temporaria"], cwd=trabalho)
+            (trabalho / "temporaria.txt").write_text("branch\n", encoding="utf-8")
+            git(["add", "temporaria.txt"], cwd=trabalho)
+            git(["commit", "-m", "branch temporaria"], cwd=trabalho)
+            git(["push", "origin", "temporaria"], cwd=trabalho)
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            git(["push", "origin", "--delete", "temporaria"], cwd=trabalho)
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            refs = git(["for-each-ref", "--format=%(refname)"], cwd=destino / "teste.git")
+            self.assertIn("refs/heads/temporaria", refs)
 
     def test_main_registra_falha_por_repositorio_e_retorna_um(self):
         with tempfile.TemporaryDirectory() as temporario:
