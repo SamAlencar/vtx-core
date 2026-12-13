@@ -31,7 +31,8 @@ class TestCapacidadePacoteContexto(unittest.TestCase):
             "VTX-264": "pequeno",
             "VTX-266": "médio",
             "VTX-267": "médio",
-            "VTX-252": "médio",\n            "VTX-272": "médio",
+            "VTX-252": "médio",
+            "VTX-272": "médio",
             "VTX-273": "médio",
         }
         for tid, perfil in esperados.items():
@@ -48,8 +49,17 @@ class TestCapacidadePacoteContexto(unittest.TestCase):
 
     def test_matriz_documenta_as_mesmas_tarefas(self):
         doc = (ROOT / "knowledge/processos/capacidade-e-escalacao.md").read_text(encoding="utf-8")
-        for tid in PERFIL_POR_TAREFA:
-            self.assertIn(tid, doc)
+        linhas = [linha for linha in doc.splitlines() if linha.startswith("| VTX-")]
+        documentados = {}
+        for linha in linhas:
+            colunas = [parte.strip() for parte in linha.strip("|").split("|")]
+            tid = colunas[0].split(" — ", 1)[0]
+            documentados[tid] = (colunas[1].lower(), colunas[2])
+        for tid, (perfil, _janela, justificativa) in PERFIL_POR_TAREFA.items():
+            with self.subTest(tarefa=tid):
+                self.assertIn(tid, documentados)
+                self.assertEqual(documentados[tid][0], perfil)
+                self.assertEqual(documentados[tid][1], justificativa)
 
 
 if __name__ == "__main__":
