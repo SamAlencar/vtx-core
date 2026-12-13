@@ -52,7 +52,7 @@ class TestCapacidadePacoteContexto(unittest.TestCase):
         doc = (ROOT / "knowledge/processos/capacidade-e-escalacao.md").read_text(encoding="utf-8")
         documentados = {}
         for linha in doc.splitlines():
-            match = re.match(r"- \*\*(VTX-\d+) — .*?\*\*: (pequeno|médio|grande); (.+)\.$", linha)
+            match = re.match(r"- \*\*(VTX-\d+) — .*?:\*\* (pequeno|médio|grande); (.+)\.$", linha)
             if match:
                 documentados[match.group(1)] = (match.group(2), match.group(3))
         for tid, (perfil, _janela, justificativa) in PERFIL_POR_TAREFA.items():
