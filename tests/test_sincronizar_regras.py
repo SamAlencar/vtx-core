@@ -37,14 +37,19 @@ class TestSincronizarRegras(unittest.TestCase):
                 )
                 self.assertIn(f"atualizado: {rel}", r.stdout)
             self.assertEqual(_rodar("--verificar", tmp).returncode, 0)
-            self.assertEqual(_rodar(tmp).stdout, "")
+            sem_alteracoes = _rodar(tmp)
+            self.assertEqual(sem_alteracoes.returncode, 0)
+            self.assertIn("versão aplicada: 1.0.0", sem_alteracoes.stdout)
+            self.assertEqual((dest / ".vtx" / "template-version").read_text(encoding="utf-8").strip(), "1.0.0")
             alvo = dest / GERIDOS[0][1]
             alvo.write_text("editado no cliente\n", encoding="utf-8")
             r = _rodar("--verificar", tmp)
             self.assertEqual(r.returncode, 1)
             self.assertEqual(r.stdout.strip(), f"desatualizado: {GERIDOS[0][1]}")
             self.assertEqual(alvo.read_text(encoding="utf-8"), "editado no cliente\n")
-            self.assertEqual(_rodar(tmp).stdout.strip(), f"atualizado: {GERIDOS[0][1]}")
+            atualizado = _rodar(tmp)
+            self.assertIn(f"atualizado: {GERIDOS[0][1]}", atualizado.stdout)
+            self.assertIn("versão aplicada: 1.0.0", atualizado.stdout)
             self.assertEqual(
                 (dest / "README.md").read_text(encoding="utf-8"), "cliente\n"
             )
@@ -115,6 +120,7 @@ class TestSincronizarRegras(unittest.TestCase):
             r = _rodar("--verificar-lote", str(manifesto))
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("verificados: 1; desatualizados: 0; inválidos: 0", r.stdout)
+            self.assertIn("versão esperada: 1.0.0", r.stdout)
 
     def test_verificar_lote_rejeita_manifesto_e_destinos_invalidos(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -140,6 +146,7 @@ class TestSincronizarRegras(unittest.TestCase):
 
     def test_assuntos_e_stacks_entram_na_lista(self):
         destinos = {rel for _, rel in GERIDOS}
+        self.assertIn(".vtx/template-version", destinos)
         for rel in (
             ".cursor/rules/assuntos/testes-api.mdc",
             ".cursor/rules/assuntos/frontend-seguranca.mdc",
