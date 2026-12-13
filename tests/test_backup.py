@@ -1,0 +1,138 @@
+import contextlib
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "scripts"))
+
+from backup import Repositorio, espelhar, ler_manifesto, main
+
+
+def git(comando: list[str], cwd: Path | None = None) -> str:
+    return subprocess.run(
+        ["git", *comando], cwd=cwd, check=True, text=True, capture_output=True,
+    ).stdout.strip()
+
+
+def criar_origem(raiz: Path) -> tuple[Path, Path]:
+    remoto = raiz / "origem.git"
+    trabalho = raiz / "trabalho"
+    git(["init", "--bare", str(remoto)])
+    git(["init", str(trabalho)])
+    git(["config", "user.name", "Teste"], cwd=trabalho)
+    git(["config", "user.email", "teste@example.invalid"], cwd=trabalho)
+    (trabalho / "arquivo.txt").write_text("conteudo inicial\n", encoding="utf-8")
+    git(["add", "arquivo.txt"], cwd=trabalho)
+    git(["commit", "-m", "inicial"], cwd=trabalho)
+    git(["branch", "-M", "main"], cwd=trabalho)
+    git(["tag", "v1.0"], cwd=trabalho)
+    git(["remote", "add", "origin", str(remoto)], cwd=trabalho)
+    git(["push", "-u", "origin", "main", "--tags"], cwd=trabalho)
+    return remoto, trabalho
+
+
+class TestBackup(unittest.TestCase):
+    def test_cria_snapshot_bundle_e_valida_restauracao(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            destino.mkdir()
+            resultado = espelhar(Repositorio("teste", str(remoto)), destino)
+            self.assertEqual(resultado["restauracao"], "validada")
+            self.assertEqual(resultado["refs"], 2)
+            self.assertTrue((destino / "teste.git" / "HEAD").exists())
+            self.assertTrue((destino / str(resultado["snapshot"])).is_file())
+
+    def test_manifesto_rejeita_nome_duplicado_url_invalida_e_credenciais(self):
+        casos = [
+            ("repo https://github.com/org/repo.git\nrepo https://github.com/org/outro.git\n", "duplicado"),
+            ("repo https://\n", "URL"),
+            ("repo https://usuario:segredo@github.com/org/repo.git\n", "credenciais"),
+            ("repo https://github.com/org/repo.git?token=segredo\n", "Parâmetros"),
+        ]
+        with tempfile.TemporaryDirectory() as temporario:
+            manifesto = Path(temporario) / "repos.txt"
+            for conteudo, mensagem in casos:
+                manifesto.write_text(conteudo, encoding="utf-8")
+                with self.subTest(mensagem=mensagem), self.assertRaisesRegex(ValueError, mensagem):
+                    ler_manifesto(manifesto)
+
+    def test_recusa_destino_existente_que_nao_e_git(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            destino.mkdir()
+            (destino / "teste.git").mkdir()
+            with self.assertRaisesRegex(RuntimeError, "não é um repositório"):
+                espelhar(Repositorio("teste", str(remoto)), destino)
+
+    def test_recusa_url_de_origem_divergente(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            with self.assertRaisesRegex(RuntimeError, "diverge"):
+                espelhar(Repositorio("teste", str(raiz / "outra.git")), destino)
+
+    def test_segunda_execucao_atualiza_sem_prune_e_preserva_snapshots(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, trabalho = criar_origem(raiz)
+            destino = raiz / "backups"
+            primeiro = espelhar(Repositorio("teste", str(remoto)), destino)
+            (trabalho / "arquivo.txt").write_text("conteudo novo\n", encoding="utf-8")
+            git(["commit", "-am", "segundo"], cwd=trabalho)
+            git(["push", "origin", "main"], cwd=trabalho)
+            segundo = espelhar(Repositorio("teste", str(remoto)), destino)
+            self.assertNotEqual(primeiro["snapshot"], segundo["snapshot"])
+            self.assertTrue((destino / str(primeiro["snapshot"])).exists())
+            self.assertTrue((destino / str(segundo["snapshot"])).exists())
+            self.assertEqual(segundo["restauracao"], "validada")
+
+            git(["checkout", "-b", "temporaria"], cwd=trabalho)
+            (trabalho / "temporaria.txt").write_text("branch\n", encoding="utf-8")
+            git(["add", "temporaria.txt"], cwd=trabalho)
+            git(["commit", "-m", "branch temporaria"], cwd=trabalho)
+            git(["push", "origin", "temporaria"], cwd=trabalho)
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            git(["-C", str(destino / "teste.git"), "config", "remote.origin.prune", "true"])
+            git(["push", "origin", "--delete", "temporaria"], cwd=trabalho)
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            refs = git(["for-each-ref", "--format=%(refname)"], cwd=destino / "teste.git")
+            self.assertIn("refs/heads/temporaria", refs)
+
+    def test_main_registra_falha_por_repositorio_e_retorna_um(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            manifesto = raiz / "repos.txt"
+            destino = raiz / "backups"
+            remoto, _ = criar_origem(raiz)
+            manifesto.write_text(
+                f"valido {remoto}\ninexistente file:///caminho/que-nao-existe/repo.git\n",
+                encoding="utf-8",
+            )
+            with patch.object(sys, "argv", ["backup.py", "--manifesto", str(manifesto), "--destino", str(destino)]):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    codigo = main()
+            relatorios = list(destino.glob("relatorio-backup-*.json"))
+            self.assertEqual(codigo, 1)
+            self.assertEqual(len(relatorios), 1)
+            dados = json.loads(relatorios[0].read_text(encoding="utf-8"))
+            self.assertEqual(
+                [item["status"] for item in dados["repositorios"]], ["ok", "falha"],
+            )
+            self.assertTrue((destino / str(dados["repositorios"][0]["snapshot"])).is_file())
+            self.assertIn("duracao_total_segundos", dados)
+
+
+if __name__ == "__main__":
+    unittest.main()

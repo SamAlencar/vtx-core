@@ -1,0 +1,191 @@
+"""Cria snapshots verificáveis de repositórios Git sem propagar exclusões da origem."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+NOME_VALIDO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
+SCP_URL = re.compile(r"^[^\s@]+@[^\s:]+:.+$")
+
+
+@dataclass(frozen=True)
+class Repositorio:
+    nome: str
+    url: str
+
+
+def executar(comando: list[str], *, cwd: Path | None = None) -> str:
+    resultado = subprocess.run(
+        comando, cwd=cwd, check=True, text=True, capture_output=True,
+    )
+    return resultado.stdout.strip()
+
+
+def validar_url(url: str, numero: int) -> None:
+    if "?" in url or "#" in url:
+        raise ValueError(f"Parâmetros e fragmentos não são permitidos na URL da linha {numero}.")
+    if SCP_URL.fullmatch(url):
+        return
+    partes = urlsplit(url)
+    if partes.scheme in {"https", "http"}:
+        if not partes.hostname or partes.username is not None or partes.password is not None:
+            raise ValueError(f"URL com host ausente ou credenciais não permitidas na linha {numero}.")
+        if partes.scheme != "https":
+            raise ValueError(f"Use HTTPS na linha {numero}.")
+        return
+    if partes.scheme == "ssh":
+        if not partes.hostname or partes.password is not None:
+            raise ValueError(f"URL SSH inválida ou com senha na linha {numero}.")
+        return
+    if partes.scheme == "file" and partes.path:
+        return
+    if url.startswith("/") or re.match(r"^[A-Za-z]:[\\/]", url):
+        return
+    raise ValueError(f"URL Git inválida na linha {numero}.")
+
+
+def ler_manifesto(caminho: Path) -> list[Repositorio]:
+    repositorios: list[Repositorio] = []
+    nomes: set[str] = set()
+    for numero, linha in enumerate(caminho.read_text(encoding="utf-8").splitlines(), 1):
+        conteudo = linha.strip()
+        if not conteudo or conteudo.startswith("#"):
+            continue
+        partes = conteudo.split(maxsplit=1)
+        if len(partes) != 2 or not NOME_VALIDO.fullmatch(partes[0]):
+            raise ValueError(f"Manifesto inválido na linha {numero}; use: nome URL")
+        nome, url = partes
+        if nome in nomes:
+            raise ValueError(f"Nome duplicado no manifesto: {nome}")
+        validar_url(url, numero)
+        nomes.add(nome)
+        repositorios.append(Repositorio(nome, url))
+    if not repositorios:
+        raise ValueError("Manifesto sem repositórios.")
+    return repositorios
+
+
+def refs_git(repositorio: Path) -> dict[str, str]:
+    saida = executar(
+        ["git", "for-each-ref", "--format=%(refname) %(objectname)"],
+        cwd=repositorio,
+    )
+    return {
+        linha.split(" ", maxsplit=1)[0]: linha.split(" ", maxsplit=1)[1]
+        for linha in saida.splitlines() if linha.strip()
+    }
+
+
+def verificar_restauracao(bundle: Path, refs_originais: dict[str, str]) -> None:
+    with tempfile.TemporaryDirectory(prefix="vtx-restore-test-") as temporario:
+        restaurado = Path(temporario) / "restaurado.git"
+        executar(["git", "clone", "--mirror", str(bundle), str(restaurado)])
+        executar(["git", "fsck", "--full", "--strict"], cwd=restaurado)
+        if refs_git(restaurado) != refs_originais:
+            raise RuntimeError(f"Refs divergentes na restauração do snapshot {bundle.name}.")
+
+
+def nome_snapshot(nome: str, instante: datetime) -> str:
+    carimbo = instante.strftime("%Y%m%dT%H%M%S.%fZ")
+    return f"{nome}-{carimbo}.bundle"
+
+
+def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
+    inicio = time.monotonic()
+    espelho = destino / f"{repositorio.nome}.git"
+    if espelho.exists():
+        if not (espelho / "HEAD").is_file() or not (espelho / "config").is_file():
+            raise RuntimeError(f"Destino existe mas não é um repositório Git: {repositorio.nome}.")
+        remoto = executar(["git", "remote", "get-url", "origin"], cwd=espelho)
+        if remoto != repositorio.url:
+            raise RuntimeError(f"URL do espelho {repositorio.nome} diverge do manifesto.")
+        # Sem --prune: refs removidas na origem não apagam o histórico local do espelho.
+        executar(["git", "-c", "remote.origin.prune=false", "remote", "update"], cwd=espelho)
+    else:
+        executar(["git", "clone", "--mirror", repositorio.url, str(espelho)])
+
+    executar(["git", "fsck", "--full", "--strict"], cwd=espelho)
+    refs = refs_git(espelho)
+    instante = datetime.now(UTC)
+    bundle = destino / nome_snapshot(repositorio.nome, instante)
+    executar(["git", "bundle", "create", str(bundle), "--all"], cwd=espelho)
+    executar(["git", "bundle", "verify", str(bundle)], cwd=espelho)
+    verificar_restauracao(bundle, refs)
+    return {
+        "nome": repositorio.nome,
+        "snapshot": bundle.name,
+        "refs": len(refs),
+        "restauracao": "validada",
+        "duracao_segundos": round(time.monotonic() - inicio, 3),
+    }
+
+
+def gravar_relatorio(destino: Path, relatorio: dict[str, object]) -> Path:
+    instante = datetime.now(UTC)
+    carimbo = instante.strftime("%Y%m%dT%H%M%S.%fZ")
+    final = destino / f"relatorio-backup-{carimbo}.json"
+    temporario = destino / f".{final.name}.tmp"
+    temporario.write_text(
+        json.dumps(relatorio, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temporario.replace(final)
+    return final
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifesto", type=Path, required=True)
+    parser.add_argument("--destino", type=Path, required=True)
+    args = parser.parse_args()
+    inicio = time.monotonic()
+    try:
+        repositorios = ler_manifesto(args.manifesto)
+        destino = args.destino.expanduser().resolve()
+        destino.mkdir(parents=True, exist_ok=True)
+    except (OSError, ValueError) as erro:
+        print(f"Falha na preparação do backup: {erro}", file=sys.stderr)
+        return 1
+
+    resultados: list[dict[str, object]] = []
+    for repositorio in repositorios:
+        inicio_repositorio = time.monotonic()
+        try:
+            resultado = espelhar(repositorio, destino)
+            resultado["status"] = "ok"
+        except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as erro:
+            resultado = {
+                "nome": repositorio.nome,
+                "status": "falha",
+                "erro": str(erro),
+                "duracao_segundos": round(time.monotonic() - inicio_repositorio, 3),
+            }
+        resultados.append(resultado)
+
+    relatorio: dict[str, object] = {
+        "executado_em": datetime.now(UTC).isoformat(),
+        "duracao_total_segundos": round(time.monotonic() - inicio, 3),
+        "destino": str(destino),
+        "escopo": "snapshots bundle de refs e objetos Git; sem dados não-GitHub e sem objetos LFS",
+        "repositorios": resultados,
+    }
+    try:
+        caminho_relatorio = gravar_relatorio(destino, relatorio)
+    except OSError as erro:
+        print(f"Falha ao gravar relatório do backup: {erro}", file=sys.stderr)
+        return 1
+    print(json.dumps({**relatorio, "relatorio": caminho_relatorio.name}, ensure_ascii=False, indent=2))
+    return 0 if all(item["status"] == "ok" for item in resultados) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -98,7 +98,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 | 79 | [Evals de ambiente com agente limitado](engenharia/evals-de-ambiente.md) | Engenharia | v1 | 2026-12-12 |
 | 80 | [Supply chain de dependências](seguranca/supply-chain.md) | Segurança | v1 | 2026-12-12 |
 | 81 | [Pontos de aprovação e portões do GitHub](processos/pontos-de-aprovacao.md) | Processos | v1 | 2026-12-12 |
-| 82 | [Backup e restauração](operacao/backup-e-restauracao.md) | Operação | v1 | 2026-12-12 |
+| 82 | [Backup e restauração](operacao/backup-e-restauracao.md) | Operação | v1 | 2026-12-13 |
 | 83 | [Runbook de incidentes](operacao/incidentes.md) | Operação | v1 | 2026-12-12 |
 | 84 | [Handoff entre agentes](processos/handoff.md) | Processos | v1 | 2026-12-12 |
 | 85 | [Evals da operação de agentes](processos/evals-agentes.md) | Processos | v1 | 2026-12-12 |
