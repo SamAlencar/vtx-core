@@ -9,6 +9,7 @@ class UniqueKeyLoader(yaml.SafeLoader):
     """SafeLoader que recusa chaves duplicadas em qualquer mapa YAML."""
 
     def construct_mapping(self, node, deep=False):
+        self.flatten_mapping(node)
         mapping = {}
         for key_node, value_node in node.value:
             key = self.construct_object(key_node, deep=deep)
@@ -65,7 +66,7 @@ def carregar(dir_backlog):
     mestre = os.path.join(dir_backlog, "projeto.yaml")
     if os.path.exists(mestre):
         with open(mestre, encoding="utf-8") as f:
-            projeto = yaml.safe_load(f) or projeto
+            projeto = ler_yaml(f) or projeto
     idx = {t["id"]: t for t in projeto.get("tarefas", [])}
     for dia in dias:  # ordem cronológica: o mais recente prevalece
         for t in dia["tarefas"]:
