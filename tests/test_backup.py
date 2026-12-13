@@ -9,7 +9,7 @@ from unittest.mock import patch
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from backup import Repositorio, espelhar, ler_manifesto, main  # noqa: E402
+from backup import Repositorio, espelhar, ler_manifesto, main
 
 
 def git(comando: list[str], cwd: Path | None = None) -> str:
