@@ -54,6 +54,10 @@ class TestRegistroDecisoesA2(unittest.TestCase):
                 }])
                 self.assertTrue(any(chave in erro for erro in erros), erros)
 
+    def test_vigencia_nao_pode_ser_adiada_ou_antecipada(self):
+        erros = self._validar([], [], vigente="2026-12-15")
+        self.assertTrue(any("vigente_desde é fixo" in erro for erro in erros), erros)
+
     def test_id_duplicado_falha(self):
         erros = self._validar([DECISAO, dict(DECISAO)])
         self.assertTrue(any("duplicado" in erro for erro in erros), erros)
