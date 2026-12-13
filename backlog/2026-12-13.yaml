@@ -144,3 +144,33 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "Documento conferido: níveis de autonomia, aprovações A2, proibições, rastreabilidade, exceções, exemplo, checklist e fontes. Entregável: knowledge/processos/governanca-e-aprovacoes.md."
+  - id: VTX-015
+    titulo: "Arquitetura de software (estilos, C4, ADRs)"
+    area: "Engenharia de software"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: estilos e critérios de escolha, C4, ADR, arquitetura mínima, exemplo, checklist e referências. Entregável: knowledge/engenharia/arquitetura-de-software.md."
+  - id: VTX-016
+    titulo: "Padrões de projeto e DDD"
+    area: "Engenharia de software"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: DDD estratégico/tático, padrões úteis, critérios para não aplicar, exemplo, checklist e referências. Entregável: knowledge/engenharia/padroes-de-projeto-ddd.md."
+  - id: VTX-017
+    titulo: "Padrões de código, Clean Code e code review"
+    area: "Engenharia de software"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: princípios, automação de qualidade, política de PR, roteiro de revisão, exemplo e checklist. Entregável: knowledge/engenharia/padroes-de-codigo.md."
+  - id: VTX-018
+    titulo: "Estratégia de testes e qualidade"
+    area: "Engenharia de software"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: níveis e metodologia de testes, ferramentas, metas objetivas, exemplo e checklist. Entregável: knowledge/engenharia/testes-e-qualidade.md."
+  - id: VTX-019
+    titulo: "Git e CI/CD"
+    area: "Engenharia de software"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: fluxo de branches, pipeline, exemplo, métricas DORA e checklist. Entregável: knowledge/engenharia/git-e-ci-cd.md."
