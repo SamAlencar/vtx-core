@@ -24,3 +24,9 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "Aceite demonstrado em 13/12/2026: simulação de parada alerta com exit 1 e painel atualizado passa com exit 0, usando verificar_painel.py contra o backlog real."
+  - id: VTX-250
+    titulo: "Proteção de branch e portões do GitHub"
+    area: "Integração Cursor"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: "Desenho registrado em pontos-de-aprovacao.md. Pendência nomeada: evidenciar a proteção real da main pela API ou configurações e, se divergir, configurar é A2 do Samuel. Não concluída sem essa evidência."
