@@ -45,6 +45,54 @@ O destino deve ser montado em volume independente; uma pasta no mesmo disco da
 máquina de trabalho não satisfaz, por si só, o requisito de cópia externa
 resiliente.
 
+
+## Classes de ativos e política operacional proposta
+
+A política abaixo separa o que o backup Git já cobre do que exige outro mecanismo.
+As frequências e retenções são uma **proposta de operação sem serviço pago**,
+não uma garantia de proteção já ativa. Só podem ser executadas quando houver
+destino externo existente, independente da conta GitHub e com capacidade
+suficiente. Não criar bucket, VPS, assinatura ou armazenamento pago para
+cumprir esta tarefa.
+
+| Classe | Ativos | Mecanismo | Frequência proposta | Retenção proposta | Estado |
+|---|---|---|---|---|---|
+| A — código e histórico | Repositórios Git, branches, tags e refs | `scripts/backup.py`, espelho + bundle + restauração | Em cada dia útil com alteração; adicional antes de mudança destrutiva | 7 snapshots diários, 4 semanais e 3 mensais, sujeitos à capacidade | Automatizado em teste local; execução real pendente |
+| B — configuração de plataforma | Regras de branch, Actions, variáveis, secrets, permissões e configurações | Exportação/inventário específico por plataforma, sem valores secretos | Revisão mensal e antes/depois de mudança administrativa | Evidência sanitizada versionada; segredos permanecem no cofre | Não coberto pelo bundle Git |
+| C — colaboração e entrega | Issues, PRs, comentários, releases e anexos | Exportação via API ou ferramenta própria, a definir | Mensal como proposta inicial | 3 exportações mensais, se houver mecanismo e destino aprovados | Não coberto pelo bundle Git |
+| D — conhecimento e artefatos externos | Wikis, arquivos LFS, documentos de gestão e arquivos de projeto | Backup nativo da origem ou cópia versionada/criptografada conforme classificação | Conforme criticidade e mudança; definir por projeto | A definir com o responsável pelo ativo | Não coberto integralmente |
+| E — credenciais e dados pessoais | Tokens, senhas, chaves, bases e dados de clientes | Cofre/backup criptografado próprio, com controle de acesso e restauração segregada | Política do cofre e do projeto; nunca copiar para bundle público | Conforme política de segurança e retenção legal | Fora do escopo do script; não armazenar neste repositório |
+
+**Limite de custo:** se não existir destino externo já disponível, não há
+backup externo operacional. Nesse caso, registrar o bloqueio e manter apenas
+os ensaios locais; não chamar isso de proteção contra perda da conta GitHub.
+A retenção proposta deve ser revista se exceder a capacidade disponível. A
+eliminação de snapshots antigos nunca pode ocorrer antes de verificar que a
+retenção mínima continua atendida.
+
+## RPO e RTO: medição, não promessa
+
+- **RPO observado:** diferença entre o instante da última alteração recuperável
+  na origem e o instante do snapshot restaurável mais recente. Registrar
+  separadamente por classe; para Git, usar a data/hora do commit mais recente
+  coberto e declarar que alterações não commitadas não entram no cálculo.
+- **RTO observado:** tempo decorrido desde o início da restauração até a
+  validação de integridade e disponibilidade do ativo restaurado. Para Git,
+  registrar o tempo do clone do bundle, `git fsck` e comparação de refs.
+- **Meta desejada:** permanece **não definida**. Não converter a frequência
+  proposta em SLA. Samuel aprova metas de RPO/RTO por classe após observar
+  pelo menos um ensaio representativo.
+- **Registro mínimo do ensaio:** classe, ativo sanitizado, origem/destino
+  (sem URL privada), tamanho, instante do último dado recuperável, instante
+  do snapshot, RPO observado, início/fim da restauração, RTO observado,
+  integridade, refs/objetos verificados, falhas e limitações.
+
+O relatório atual do script mede duração do processo por repositório e total,
+além de registrar refs e validação. Ainda não separa RPO nem o tempo isolado
+da etapa de restauração; esses campos devem ser adicionados antes de usar o
+relatório como evidência completa de RPO/RTO. Não preencher métricas ausentes
+por estimativa.
+
 ## Limitações explícitas
 
 O snapshot bundle preserva refs e objetos Git alcançáveis no momento da execução.
