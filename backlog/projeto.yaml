@@ -3100,7 +3100,15 @@ tarefas:
   notas: 'Origem: auditoria de maturidade 13/12/2026, achado A-07. Comparar agents/*.md com adaptadores .github/agents, regras Cursor e templates de projeto/VS Code. Não exigir igualdade textual: verificar preservação de responsabilidade, limites A0-A3, referências, entradas/saídas e critérios de conclusão. Aceite: matriz de cobertura por papel e testes automatizados que falham quando um adaptador omite requisito essencial; diferenças específicas de runtime documentadas.'
 
 - id: VTX-300
-  titulo: 'Metadados de maturidade e auditoria da base de conhecimento'
+  titulo: 'Metadados de maturidade e descoberta da base de conhecimento'
+  fase: F8
+  area: Base de Conhecimento
+  prioridade: 62
+  status: a fazer
+  tamanho: M
+  entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_validar_catalogo.py
+  notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achados A-09 e A-11. Definir tipo documental, estado de maturidade (rascunho, experimental, validado, obsoleto), proprietário e data/regras de revisão no índice/catálogo. Estender validar_catalogo.py e seus testes existentes para detectar metadados ausentes, referências quebradas e revisão vencida, sem criar verificador genérico duplicado. O procedimento de auditoria periódica em si já é coberto pela VTX-260. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
+
   fase: F8
   area: Base de Conhecimento
   prioridade: 62
