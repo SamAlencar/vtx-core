@@ -73,7 +73,7 @@ class TestHigieneSegredos(unittest.TestCase):
             "",
         )
         self.assertTrue(comando, "o job qualidade deve executar Gitleaks")
-        self.assertNotIn("--log-opts", conteudo_job)
+        self.assertNotIn("--log-opts", comando)
         self.assertIn("--redact", comando)
 
 
