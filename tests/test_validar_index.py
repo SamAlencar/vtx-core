@@ -26,10 +26,8 @@ class TestIndexRoteavel(unittest.TestCase):
             root = Path(tmp)
             shutil.copytree(ROOT / "knowledge", root / "knowledge")
             (root / "knowledge/documento-novo.md").write_text("# Novo\n")
-            self.assertTrue(any(
-                "documento novo sem metadados" in error
-                for error in validar(self.data, root=root)
-            ))
+            errors = validar(self.data, root=root)
+            self.assertTrue(any("documento novo sem metadados" in error for error in errors))
 
     def test_exclusao_sem_justificativa_e_recusada(self):
         data = json.loads(json.dumps(self.data))
@@ -52,7 +50,8 @@ class TestIndexRoteavel(unittest.TestCase):
     def test_caminho_ausente_e_recusado(self):
         data = json.loads(json.dumps(self.data))
         del data["documentos"][0]["caminho"]
-        self.assertTrue(any("caminho deve ser texto não vazio" in error for error in validar(data)))
+        errors = validar(data)
+        self.assertTrue(any("caminho deve ser texto não vazio" in error for error in errors))
 
     def test_caminho_vazio_e_recusado(self):
         data = json.loads(json.dumps(self.data))
@@ -62,25 +61,32 @@ class TestIndexRoteavel(unittest.TestCase):
     def test_lista_com_item_vazio_e_recusada(self):
         data = json.loads(json.dumps(self.data))
         data["documentos"][0]["gatilhos"] = ["   "]
-        self.assertTrue(any("gatilhos deve conter apenas textos não vazios" in error for error in validar(data)))
+        errors = validar(data)
+        self.assertTrue(any("gatilhos deve conter apenas textos não vazios" in error for error in errors))
 
     def test_lista_com_tipo_invalido_e_recusada(self):
         data = json.loads(json.dumps(self.data))
         data["documentos"][0]["palavras_chave"] = "contexto"
-        self.assertTrue(any("palavras_chave deve ser lista não vazia" in error for error in validar(data)))
+        errors = validar(data)
+        self.assertTrue(any("palavras_chave deve ser lista não vazia" in error for error in errors))
 
     def test_caminho_fora_do_repositorio_e_recusado(self):
         data = json.loads(json.dumps(self.data))
         data["documentos"][0]["exemplo_canonico"] = "../fora.md"
-        self.assertTrue(any("fora do repositório" in error for error in validar(data)))
+        errors = validar(data)
+        self.assertTrue(any("fora do repositório" in error for error in errors))
 
     def test_caminho_duplicado_e_recusado(self):
         data = json.loads(json.dumps(self.data))
         data["documentos"].append(dict(data["documentos"][0]))
-        self.assertTrue(any("caminho duplicado" in error for error in validar(data)))
+        errors = validar(data)
+        self.assertTrue(any("caminho duplicado" in error for error in errors))
 
     def test_sem_correspondencia_nao_retorna_documento(self):
-        self.assertEqual(buscar("assunto sem correspondencia", self.data["documentos"]), [])
+        self.assertEqual(
+            buscar("assunto sem correspondencia", self.data["documentos"]),
+            [],
+        )
 
 
 if __name__ == "__main__":
