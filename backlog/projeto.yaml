@@ -102,8 +102,10 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 10
-  status: a fazer
-  entregavel: knowledge/processos/fluxo-entre-agentes.md
+  tamanho: M
+  status: em andamento
+  entregavel: knowledge/processos/fluxo-entre-agentes.md + knowledge/processos/porta-para-producao.md + tests/test_fluxo_entre_agentes.py
+  notas: 'SOP e porta de produção distinguem política desejada de configuração real: em 13/12/2026, allow_auto_merge=false, main.protected=false e rulesets=[]; VTX-250 continua pendente de configuração administrativa. Review precisa ser autenticado e de identidade diferente do autor; comentário do autor não prova revisão nem a App tzu-vtx. Agentes não fazem merge manual; até auto-merge ser habilitado e comprovado, PRs permanecem abertos. Tarefa segue em andamento.'
 - id: VTX-066
   titulo: Guia de classificação e triagem de projetos (inclui híbridos)
   fase: F1
