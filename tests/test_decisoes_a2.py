@@ -100,6 +100,26 @@ class TestRegistroDecisoesA2(unittest.TestCase):
         }])
         self.assertTrue(any("sensível" in erro for erro in erros), erros)
 
+    def test_urls_de_comentario_e_review_github_passam_como_evidencia(self):
+        for url in (
+            "https://github.com/SamAlencar/vtx-core/pull/165#issuecomment-7675224009",
+            "https://github.com/SamAlencar/vtx-core/pull/165#pullrequestreview-2876543210",
+        ):
+            with self.subTest(url=url):
+                registro = dict(DECISAO, evidencia=url)
+                diario = [{"data": "2026-12-14", "tarefas": [
+                    {"id": "VTX-250", "decisoes_a2": ["A2-2026-001"]}
+                ]}]
+                self.assertEqual(self._validar([registro], diario), [])
+
+    def test_telefone_real_em_resumo_e_rejeitado(self):
+        registro = dict(DECISAO, resposta="Ligar para +55 11 99999-1234.")
+        diario = [{"data": "2026-12-14", "tarefas": [
+            {"id": "VTX-250", "decisoes_a2": ["A2-2026-001"]}
+        ]}]
+        erros = self._validar([registro], diario)
+        self.assertTrue(any("sensível" in erro for erro in erros), erros)
+
     def test_diario_anterior_a_vigencia_nao_e_exigido(self):
         dias = [{"data": "2026-12-13", "tarefas": [
             {"id": "VTX-250", "aprovacao": {"respondido_em": "2026-12-13"}}
