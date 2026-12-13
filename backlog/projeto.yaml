@@ -2665,7 +2665,7 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 28
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: knowledge/ferramentas/recursos.yaml
   notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, pedido do Samuel de um leque de repositórios coringa. Evoluir o registro existente, sem catálogo paralelo: tipo, status, uso permitido, licença SPDX, pin, manutenção, auditoria, permissões, compatibilidade, receita, exemplo local, testes, remoção, custo, dono e próxima revisão; migrar primeiro os adotados. Aceite: schema validado no CI, item adotado sem licença, pin, auditoria ou receita falha, rejeitados e depreciados mantêm motivo e substituto.'
