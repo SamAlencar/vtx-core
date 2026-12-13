@@ -98,9 +98,12 @@ def validar_memoria(caminho, hoje=None, permitir_modelo=False):
     for arquivo in arquivos:
         erros.extend(validar_arquivo(arquivo, hoje, permitir_modelo))
         if arquivo.name == "observacoes.md":
+            texto = arquivo.read_text(encoding="utf-8")
+            if not permitir_modelo and "- Data: AAAA-MM-DD" in texto:
+                erros.append(f"{arquivo}: placeholder de data não permitido fora dos modelos")
             erros.extend(
                 f"{arquivo}: {erro}"
-                for erro in validar(arquivo.read_text(encoding="utf-8").splitlines(), hoje)
+                for erro in validar(texto.splitlines(), hoje)
             )
     return erros
 
