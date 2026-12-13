@@ -107,7 +107,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 ## F1 — Processo e operação de agentes
 
-21. **VTX-267** (P) Protocolo search-first de repositórios e prompt de busca → `knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md`
+21. **VTX-267** (P) Protocolo search-first de repositórios e prompt de busca → `knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md + docs/auditorias/vtx-267-simulacoes-search-first.md + tests/test_busca_repositorios.py`
 
 ## F8 — Consolidação e validação
 
