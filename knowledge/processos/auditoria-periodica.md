@@ -6,7 +6,7 @@ Executar uma inspeção reproduzível do núcleo VTX para identificar riscos, in
 
 A auditoria é **somente leitura**. O agente não altera arquivos, não abre PR, não muda configurações, não instala dependências, não acessa credenciais, não executa deploy e não envia comunicação externa. Achados são registrados em relatório e encaminhados ao fluxo normal de backlog; qualquer escrita posterior ocorre em tarefa/PR separado.
 
-O prompt `.github/prompts/auditar-repositorio.prompt.md` é a instrução operacional canônica e mantém esse limite.
+A execução pelo prompt `.github/prompts/auditar-repositorio.prompt.md` é a porta de entrada operacional. Este procedimento é a fonte normativa para método, amostragem, severidade, registro e relatório; o prompt deve segui-lo integralmente.
 
 ## Cadência e custo
 
