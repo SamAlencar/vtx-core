@@ -16,7 +16,7 @@ Registre repositório, escopo, data, branch/commit-base e relatório anterior. L
 - Verifique evidências em arquivos, testes, workflows, histórico e runs. Separe confirmado, hipótese e Validar.
 - Cubra todo o escopo do procedimento, inclusive catálogo/INDEX vencido (VTX-300) e duração/instabilidade do CI.
 - Rode apenas comandos já disponíveis; ferramenta ausente = não executada. Não instale, baixe nem execute código de terceiros.
-- O auditor não altere arquivos, não crie tarefas e não abra PR; não acesse credenciais, faça deploy ou escrita externa. Compare achados com backlog/PRs existentes.
+- Regra: não altere arquivos, não crie tarefas e não abra PR; não acesse credenciais, faça deploy ou escrita externa. Compare achados com backlog/PRs existentes.
 
 ## Registro e entrega
 Use Crítico (P0), Alto (P1), Médio (P2), Baixo (P3) ou Validar. Para cada achado, registre ID, estado, evidência reproduzível, impacto, reprodução, recomendação, critério de aceite, responsável/papel, tarefa ou descarte justificado e referência de fechamento quando existir.
