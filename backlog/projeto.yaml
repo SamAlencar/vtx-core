@@ -2648,7 +2648,7 @@ tarefas:
   entregavel: scripts/pacote_contexto.py
   depende_de:
   - VTX-263
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. A partir do id da tarefa, gera pacote mínimo: aceite, dependências, papel, regras aplicáveis, documentos roteados, exemplo parecido, recursos adotados, comandos de verificação e riscos A2; limita tamanho, cita caminhos e nunca inclui segredo. Aceite: pacote de três tarefas reais dentro do orçamento, determinístico, e falha clara se faltar aceite, papel ou verificação.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. A partir do id da tarefa, gera pacote mínimo: aceite, dependências, papel, regras aplicáveis, documentos roteados, exemplo parecido, recursos adotados, comandos de verificação e riscos A2; limita tamanho, cita caminhos e nunca inclui segredo. Aceite: pacote de três tarefas reais dentro do orçamento, determinístico, e falha clara se faltar aceite, papel ou verificação. Verificação: python -m unittest discover -s tests -p test_contexto_agente.py -v.'
 - id: VTX-265
   titulo: 'INDEX da knowledge roteável por intenção'
   fase: F1
