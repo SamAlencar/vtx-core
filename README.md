@@ -57,7 +57,7 @@ Os diretórios `projects/med-hub` e `projects/plataforma-projetos` são dois pro
 
 ## Qualidade e segurança
 
-- Instale os hooks locais uma vez: `bash scripts/instalar_hooks.sh` (ou siga o procedimento de [instruções de uso](docs/instrucoes-de-uso.md)).
+- Instale o hook local de `pre-push` uma vez: `bash scripts/instalar_hooks.sh`. Para o hook `pre-commit` do Gitleaks, instale `pre-commit` (`pip install pre-commit`) e rode `pre-commit install`; são hooks distintos.
 - O CI executa verificações de qualidade e testes em [`.github/workflows/testes.yml`](.github/workflows/testes.yml).
 - `.env` e variantes são ignorados pelo Git; use [`.env.example`](.env.example) apenas como modelo sem valores reais.
 - Nunca use `--no-verify` para contornar proteções.
