@@ -146,6 +146,7 @@ class TestSincronizarRegras(unittest.TestCase):
 
     def test_assuntos_e_stacks_entram_na_lista(self):
         destinos = {rel for _, rel in GERIDOS}
+        self.assertIn(".vtx/template-version", destinos)
         for rel in (
             ".cursor/rules/assuntos/testes-api.mdc",
             ".cursor/rules/assuntos/frontend-seguranca.mdc",
