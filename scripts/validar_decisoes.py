@@ -1,5 +1,9 @@
-#!/usr/bin/env python3
 """Compatibilidade: usa o validador único do backlog para decisões A2."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from validar_backlog import main
 
 
