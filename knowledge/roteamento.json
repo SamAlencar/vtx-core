@@ -1,0 +1,488 @@
+{
+  "schema_version": 1,
+  "documentos": [
+    {
+      "caminho": "knowledge/processos/cartao-de-partida.md",
+      "gatilhos": [
+        "começar tarefa",
+        "iniciar trabalho",
+        "retomar agente"
+      ],
+      "palavras_chave": [
+        "partida",
+        "instruções",
+        "contexto inicial",
+        "agente"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Git",
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "pedido definido"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/processos/cartao-de-partida.md",
+      "quando_nao_usar": "Não substitui o procedimento técnico da tarefa."
+    },
+    {
+      "caminho": "knowledge/processos/pacote-de-contexto.md",
+      "gatilhos": [
+        "montar contexto",
+        "limitar contexto",
+        "preparar pacote"
+      ],
+      "palavras_chave": [
+        "contexto",
+        "tokens",
+        "compactação",
+        "arquivos relevantes"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Python",
+        "Git",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "tarefa delimitada"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "scripts/pacote_contexto.py",
+      "quando_nao_usar": "Não decide papel nem prioridade."
+    },
+    {
+      "caminho": "knowledge/processos/roteador-de-papel.md",
+      "gatilhos": [
+        "escolher agente",
+        "definir papel",
+        "rotear pedido"
+      ],
+      "palavras_chave": [
+        "papel",
+        "agente",
+        "prompt",
+        "roteamento",
+        "intenção"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "pedido em linguagem natural"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/processos/roteador-de-papel.md",
+      "quando_nao_usar": "Não substitui a busca de documentos técnicos."
+    },
+    {
+      "caminho": "knowledge/processos/engenharia-de-requisitos.md",
+      "gatilhos": [
+        "levantar requisitos",
+        "definir escopo",
+        "critérios de aceite"
+      ],
+      "palavras_chave": [
+        "requisitos",
+        "escopo",
+        "histórias",
+        "aceite"
+      ],
+      "papel": "produto",
+      "stack": [
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "problema descrito"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/templates/historia-de-usuario.md",
+      "quando_nao_usar": "Não especifica arquitetura nem contrato de API."
+    },
+    {
+      "caminho": "knowledge/engenharia/arquitetura-de-software.md",
+      "gatilhos": [
+        "desenhar arquitetura",
+        "definir componentes",
+        "avaliar arquitetura"
+      ],
+      "palavras_chave": [
+        "arquitetura",
+        "C4",
+        "ADR",
+        "componentes",
+        "integração"
+      ],
+      "papel": "arquiteto",
+      "stack": [
+        "C4",
+        "ADR",
+        "UML"
+      ],
+      "pre_requisitos": [
+        "requisitos e restrições conhecidos"
+      ],
+      "tamanho_estimado": "G",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/engenharia/arquitetura-de-software.md",
+      "quando_nao_usar": "Não usar para decisão local sem impacto arquitetural."
+    },
+    {
+      "caminho": "knowledge/tecnologia/design-de-apis.md",
+      "gatilhos": [
+        "projetar API",
+        "definir endpoints",
+        "contrato HTTP"
+      ],
+      "palavras_chave": [
+        "API",
+        "REST",
+        "endpoint",
+        "OpenAPI",
+        "HTTP"
+      ],
+      "papel": "dev-backend",
+      "stack": [
+        "HTTP",
+        "REST",
+        "OpenAPI",
+        "JSON"
+      ],
+      "pre_requisitos": [
+        "casos de uso definidos"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/tecnologia/design-de-apis.md",
+      "quando_nao_usar": "Não cobre desenho de telas ou esquema físico isolado."
+    },
+    {
+      "caminho": "knowledge/tecnologia/modelagem-de-dados.md",
+      "gatilhos": [
+        "modelar banco",
+        "definir tabelas",
+        "relacionamentos de dados"
+      ],
+      "palavras_chave": [
+        "banco",
+        "dados",
+        "SQL",
+        "entidades",
+        "relacionamentos",
+        "índices"
+      ],
+      "papel": "dev-backend",
+      "stack": [
+        "SQL",
+        "PostgreSQL",
+        "Supabase"
+      ],
+      "pre_requisitos": [
+        "entidades identificadas"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/tecnologia/modelagem-de-dados.md",
+      "quando_nao_usar": "Não decide provedor de hospedagem nem contrato HTTP."
+    },
+    {
+      "caminho": "knowledge/tecnologia/frontend-web.md",
+      "gatilhos": [
+        "construir interface web",
+        "implementar frontend",
+        "componentes de tela"
+      ],
+      "palavras_chave": [
+        "frontend",
+        "web",
+        "React",
+        "Next.js",
+        "interface"
+      ],
+      "papel": "dev-frontend-mobile",
+      "stack": [
+        "TypeScript",
+        "React",
+        "Next.js"
+      ],
+      "pre_requisitos": [
+        "fluxo de interface definido"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/tecnologia/frontend-web.md",
+      "quando_nao_usar": "Não usar para API ou aplicativo nativo."
+    },
+    {
+      "caminho": "knowledge/tecnologia/mobile.md",
+      "gatilhos": [
+        "criar aplicativo mobile",
+        "desenvolver app",
+        "publicar aplicativo"
+      ],
+      "palavras_chave": [
+        "mobile",
+        "Android",
+        "iOS",
+        "Expo",
+        "React Native"
+      ],
+      "papel": "dev-frontend-mobile",
+      "stack": [
+        "React Native",
+        "Expo",
+        "EAS"
+      ],
+      "pre_requisitos": [
+        "plataformas alvo definidas"
+      ],
+      "tamanho_estimado": "G",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/tecnologia/mobile.md",
+      "quando_nao_usar": "Não usar para site responsivo sem requisitos nativos."
+    },
+    {
+      "caminho": "knowledge/engenharia/testes-e-qualidade.md",
+      "gatilhos": [
+        "planejar testes",
+        "reproduzir defeito",
+        "validar qualidade"
+      ],
+      "palavras_chave": [
+        "testes",
+        "QA",
+        "unitário",
+        "integração",
+        "regressão",
+        "defeito"
+      ],
+      "papel": "qa",
+      "stack": [
+        "pytest",
+        "unittest",
+        "Playwright"
+      ],
+      "pre_requisitos": [
+        "comportamento esperado descrito"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "tests/",
+      "quando_nao_usar": "Não substitui revisão de segurança."
+    },
+    {
+      "caminho": "knowledge/engenharia/git-e-ci-cd.md",
+      "gatilhos": [
+        "configurar CI",
+        "pipeline",
+        "GitHub Actions",
+        "deploy"
+      ],
+      "palavras_chave": [
+        "Git",
+        "CI",
+        "CD",
+        "workflow",
+        "Actions",
+        "pipeline"
+      ],
+      "papel": "devops-sre",
+      "stack": [
+        "Git",
+        "GitHub Actions",
+        "YAML"
+      ],
+      "pre_requisitos": [
+        "fluxo de branches definido"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": ".github/workflows/testes.yml",
+      "quando_nao_usar": "Não substitui estratégia de testes."
+    },
+    {
+      "caminho": "knowledge/seguranca/desenvolvimento-seguro.md",
+      "gatilhos": [
+        "revisar segurança",
+        "OWASP",
+        "proteger aplicação"
+      ],
+      "palavras_chave": [
+        "segurança",
+        "OWASP",
+        "autenticação",
+        "autorização",
+        "vulnerabilidade"
+      ],
+      "papel": "revisor",
+      "stack": [
+        "OWASP",
+        "ASVS",
+        "SSDF"
+      ],
+      "pre_requisitos": [
+        "ativos e fronteiras identificados"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/seguranca/desenvolvimento-seguro.md",
+      "quando_nao_usar": "Não é runbook de incidente."
+    },
+    {
+      "caminho": "knowledge/operacao/observabilidade.md",
+      "gatilhos": [
+        "adicionar logs",
+        "métricas e traces",
+        "diagnosticar produção"
+      ],
+      "palavras_chave": [
+        "observabilidade",
+        "logs",
+        "métricas",
+        "traces",
+        "telemetria",
+        "SLO"
+      ],
+      "papel": "devops-sre",
+      "stack": [
+        "OpenTelemetry",
+        "logs",
+        "métricas"
+      ],
+      "pre_requisitos": [
+        "serviço identificado"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/operacao/observabilidade.md",
+      "quando_nao_usar": "Não substitui análise de causa raiz."
+    },
+    {
+      "caminho": "knowledge/operacao/backup-e-restauracao.md",
+      "gatilhos": [
+        "fazer backup",
+        "restaurar repositório",
+        "testar recuperação"
+      ],
+      "palavras_chave": [
+        "backup",
+        "restauração",
+        "clone mirror",
+        "RPO",
+        "RTO"
+      ],
+      "papel": "devops-sre",
+      "stack": [
+        "Git",
+        "JSON",
+        "armazenamento"
+      ],
+      "pre_requisitos": [
+        "ativos e destino definidos"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "scripts/backup.py",
+      "quando_nao_usar": "Backup Git não cobre Actions, secrets ou ativos externos."
+    },
+    {
+      "caminho": "knowledge/processos/versionamento-templates.md",
+      "gatilhos": [
+        "versionar template",
+        "atualizar templates",
+        "sincronizar regras"
+      ],
+      "palavras_chave": [
+        "templates",
+        "SemVer",
+        "versão",
+        "changelog",
+        "sincronização"
+      ],
+      "papel": "arquiteto",
+      "stack": [
+        "Python",
+        "SemVer",
+        "Git"
+      ],
+      "pre_requisitos": [
+        "templates geridos identificados"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "templates/VERSION",
+      "quando_nao_usar": "Não usar para versionar aplicação ou dependências."
+    }
+  ],
+  "intencoes": [
+    {
+      "consulta": "quero começar uma tarefa e carregar o contexto certo",
+      "esperado": "knowledge/processos/cartao-de-partida.md"
+    },
+    {
+      "consulta": "montar pacote de contexto e reduzir tokens",
+      "esperado": "knowledge/processos/pacote-de-contexto.md"
+    },
+    {
+      "consulta": "qual agente ou papel deve receber este pedido",
+      "esperado": "knowledge/processos/roteador-de-papel.md"
+    },
+    {
+      "consulta": "definir escopo requisitos e critérios de aceite",
+      "esperado": "knowledge/processos/engenharia-de-requisitos.md"
+    },
+    {
+      "consulta": "desenhar arquitetura C4 e registrar ADR",
+      "esperado": "knowledge/engenharia/arquitetura-de-software.md"
+    },
+    {
+      "consulta": "criar endpoints REST e contrato OpenAPI",
+      "esperado": "knowledge/tecnologia/design-de-apis.md"
+    },
+    {
+      "consulta": "modelar tabelas banco PostgreSQL e índices",
+      "esperado": "knowledge/tecnologia/modelagem-de-dados.md"
+    },
+    {
+      "consulta": "implementar interface web React Next.js",
+      "esperado": "knowledge/tecnologia/frontend-web.md"
+    },
+    {
+      "consulta": "desenvolver aplicativo Android iOS Expo",
+      "esperado": "knowledge/tecnologia/mobile.md"
+    },
+    {
+      "consulta": "planejar testes unitários integração e regressão",
+      "esperado": "knowledge/engenharia/testes-e-qualidade.md"
+    },
+    {
+      "consulta": "configurar pipeline CI GitHub Actions",
+      "esperado": "knowledge/engenharia/git-e-ci-cd.md"
+    },
+    {
+      "consulta": "avaliar vulnerabilidades OWASP segurança",
+      "esperado": "knowledge/seguranca/desenvolvimento-seguro.md"
+    },
+    {
+      "consulta": "instrumentar logs métricas traces SLO",
+      "esperado": "knowledge/operacao/observabilidade.md"
+    },
+    {
+      "consulta": "backup e restauração de repositório Git",
+      "esperado": "knowledge/operacao/backup-e-restauracao.md"
+    },
+    {
+      "consulta": "versionar templates com SemVer changelog",
+      "esperado": "knowledge/processos/versionamento-templates.md"
+    }
+  ]
+}
