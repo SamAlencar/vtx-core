@@ -41,4 +41,4 @@ tarefas:
     area: "Segurança"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Varredura parcial em 13/12/2026 sobre o backlog atual: zero padrões de token ou chave privada. Continua em andamento: falta executar Gitleaks no histórico Git completo em clone, abrangendo vtx-core e repositórios de clientes; o Gitleaks no CI cobre apenas diffs. Registrar ferramenta/versão, escopo, commit de referência, resultado sanitizado e tratamento; qualquer segredo real exige rotação A2 sem registrar o valor."
+    notas: "Varredura parcial em 13/12/2026 sobre o backlog atual: zero padrões de token ou chave privada. Em branch de implementação, o job qualidade mantém fetch-depth: 0 e passa a executar Gitleaks sem --log-opts, cobrindo o histórico Git disponível do vtx-core; aguarda CI real. Continua pendente definir e executar a cobertura dos repositórios de clientes; a lista de repositórios instalados não identifica quais são clientes e workflows do núcleo não acessam automaticamente repositórios privados. Registrar versão, commit, escopo e resultado sanitizado; qualquer segredo real exige rotação A2 sem registrar o valor."
