@@ -49,12 +49,24 @@ class TestHigieneSegredos(unittest.TestCase):
         self.assertIn("gitleaks", readme)
 
     def test_ci_valida_o_hook_pre_commit(self):
-        """VTX-191: o job qualidade valida o .pre-commit-config.yaml e roda o hook, além do gitleaks no diff."""
+        """VTX-191: o job qualidade valida a configuração e executa o hook Gitleaks."""
         ci = (RAIZ / ".github/workflows/testes.yml").read_text(encoding="utf-8")
         self.assertIn("pre-commit validate-config .pre-commit-config.yaml", ci)
         self.assertIn("pre-commit run gitleaks --files .pre-commit-config.yaml", ci)
         self.assertIn("./gitleaks detect", ci)
         self.assertLess(ci.index("./gitleaks detect"), ci.index("pre-commit validate-config"))
+
+    def test_ci_gitleaks_varre_historico_completo(self):
+        """VTX-252: impede regressão para varredura limitada ao diff/último commit."""
+        ci = (RAIZ / ".github/workflows/testes.yml").read_text(encoding="utf-8")
+        self.assertIn("fetch-depth: 0", ci)
+        comando = next(
+            (linha for linha in ci.splitlines() if "./gitleaks detect" in linha),
+            "",
+        )
+        self.assertTrue(comando, "o job qualidade deve executar Gitleaks")
+        self.assertNotIn("--log-opts", ci)
+        self.assertIn("--redact", comando)
 
 
 if __name__ == "__main__":
