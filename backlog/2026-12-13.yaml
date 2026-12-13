@@ -41,7 +41,7 @@ tarefas:
     area: "Processo"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Tarefas reais classificadas com IDs VTX e critério de perfil."
+    notas: "Matriz aplicada ao pacote de contexto com perfis explícitos para VTX-252/263/264/266/267/272/273; pacote não infere perfil para IDs ausentes. O teste compara perfil e justificativa entre tabela Markdown e código. Parcial nomeado: ampliar a matriz para as demais tarefas executáveis, com classificação baseada em risco/complexidade e revisão independente, permanece pendente; VTX-271 segue em andamento."
   - id: VTX-272
     titulo: "Memória de projeto"
     area: "Processo"
