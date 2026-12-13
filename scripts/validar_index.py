@@ -155,7 +155,9 @@ def validar(data, root=ROOT):
     } if knowledge.exists() else set()
     declared = seen | set(excluded)
     for path in sorted(actual - declared):
-        errors.append(f"{path}: documento novo sem metadados nem justificativa de exclusão")
+        errors.append(
+            f"{path}: documento novo sem metadados nem justificativa de exclusão"
+        )
     for path in sorted(declared - actual):
         errors.append(f"{path}: documento declarado mas inexistente")
 
