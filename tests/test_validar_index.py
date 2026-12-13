@@ -76,7 +76,10 @@ class TestIndexRoteavel(unittest.TestCase):
         data["documentos"][0]["gatilhos"] = ["   "]
         errors = validar(data)
         self.assertTrue(
-            any("gatilhos deve conter apenas textos não vazios" in error for error in errors)
+            any(
+                "gatilhos deve conter apenas textos não vazios" in error
+                for error in errors
+            )
         )
 
     def test_lista_com_tipo_invalido_e_recusada(self):
