@@ -245,6 +245,6 @@ O registro único é `recursos.yaml`. Para itens **adotados** ou **adotados com 
 
 Para itens `descartado` ou `depreciado`, `motivo_rejeicao` e `substituto` são obrigatórios. Um item em avaliação não é tratado como aprovado e não pode ser copiado/instalado por inferência.
 
-A suíte `tests/test_recursos.py`, executada pelo job `unittest` do CI, valida estrutura, campos condicionais, datas, SPDX, pin, evidência, receita e justificativa de descarte. O teste valida o contrato do registro; não afirma que executou ou auditou funcionalmente cada upstream.
+A suíte `tests/test_recursos.py`, executada pelo job `unittest` do CI, valida estrutura, campos condicionais, datas, SPDX, pin, evidência, receita, justificativa de descarte, teto de 90 dias para a próxima revisão e existência de cada exemplo local. O teste valida o contrato do registro; não afirma que executou ou auditou funcionalmente cada upstream.
 
 Política operacional: revisão seguinte em até 90 dias; qualquer upgrade pago, nova credencial, permissão de escrita ou envio de dados a terceiros exige aprovação A2. A ausência de pin, licença, auditoria ou receita impede a adoção.
