@@ -177,7 +177,7 @@ def main():
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
     errors = validar(data)
     if errors:
-        raise SystemExit("\\n".join(errors))
+        raise SystemExit("\n".join(errors))
     print(
         f"INDEX roteável ok: {len(data['documentos'])} documentos; "
         f"{len(data.get('intencoes', []))} intenções no top 3"
