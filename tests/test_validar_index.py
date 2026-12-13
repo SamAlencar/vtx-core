@@ -39,6 +39,12 @@ class TestIndexRoteavel(unittest.TestCase):
             for error in validar(data)
         ))
 
+    def test_papel_sem_agente_e_recusado(self):
+        data = json.loads(json.dumps(self.data))
+        data["documentos"][0]["papel"] = "agente-inexistente"
+        errors = validar(data)
+        self.assertTrue(any("papel sem agente" in error for error in errors))
+
     def test_documento_roteavel_sem_intencao_e_recusado(self):
         data = json.loads(json.dumps(self.data))
         data["intencoes"] = [
