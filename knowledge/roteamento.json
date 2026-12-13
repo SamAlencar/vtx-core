@@ -616,6 +616,35 @@
       "exemplo_canonico": "knowledge/processos/porta-para-producao.md",
       "quando_nao_usar": "Não autoriza deploy em produção, gasto, comunicação externa ou tratamento de dados pessoais.",
       "prompt": "revisar-pr"
+    },
+    {
+      "caminho": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md",
+      "gatilhos": [
+        "verificar segredos no histórico do repositório",
+        "auditar vazamento de credenciais",
+        "consultar relatório Gitleaks"
+      ],
+      "palavras_chave": [
+        "Gitleaks",
+        "segredos",
+        "credenciais",
+        "histórico Git",
+        "fetch-depth"
+      ],
+      "papel": "especialistas",
+      "stack": [
+        "Git",
+        "GitHub Actions",
+        "Gitleaks"
+      ],
+      "pre_requisitos": [
+        "repositório e HEAD sob análise identificados"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-13",
+      "exemplo_canonico": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md",
+      "quando_nao_usar": "Não comprova ausência de segredos em arquivos não versionados, outros repositórios ou commits posteriores.",
+      "prompt": "auditar-repositorio"
     }
   ],
   "intencoes": [
