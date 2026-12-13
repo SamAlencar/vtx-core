@@ -135,6 +135,39 @@ class TestVerificacaoRapida(unittest.TestCase):
             (raiz / "src").mkdir(parents=True)
             self.assertEqual(_raizes_node(["src/app.ts"], raiz), [])
 
+    def test_arquivos_excluidos_nao_entram_em_lint_ou_testes_por_arquivo(self):
+        casos = (
+            ("scripts/removido.py", "python"),
+            ("docs/removido.md", "markdown"),
+            ("src/removido.ts", "typescript"),
+        )
+        for arquivo, area in casos:
+            with self.subTest(arquivo=arquivo), tempfile.TemporaryDirectory() as tmp:
+                raiz = Path(tmp)
+                chamadas = []
+
+                def runner(comando, **kwargs):
+                    chamadas.append(comando)
+                    if comando[0] == "git":
+                        saida = arquivo if comando[-1] == "main...HEAD" else ""
+                        return subprocess.CompletedProcess(comando, 0, saida, "")
+                    return subprocess.CompletedProcess(comando, 0, "", "")
+
+                ferramentas = {
+                    "ruff": "/fake/ruff",
+                    "npm": "/fake/npm",
+                    "markdownlint-cli2": "/fake/markdownlint-cli2",
+                }
+                codigo, resumo = verificar("main", raiz, runner, ferramentas.get)
+                self.assertEqual(codigo, 0, resumo)
+                self.assertEqual(resumo["arquivos_alterados"], [arquivo])
+                comandos = [cmd for cmd in chamadas if cmd[0] != "git"]
+                if area == "markdown":
+                    self.assertTrue(any("scripts/verificar_links.py" in cmd for cmd in comandos))
+                    self.assertFalse(any(cmd[0] == "/fake/markdownlint-cli2" for cmd in comandos))
+                else:
+                    self.assertEqual(comandos, [])
+
     def test_sem_arquivos_alterados_nao_roda_comandos(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
