@@ -120,3 +120,27 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "Documento existente conferido: etapas, papéis, artefatos, portões, itens específicos, riscos, exemplo, checklist e fontes. Dependência VTX-010 atendida. Entregável: knowledge/processos/fluxos/mvp-poc.md."
+  - id: VTX-011
+    titulo: "Engenharia de requisitos"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: ciclo de requisitos, PRD, histórias, mudanças, requisitos específicos de agentes, exemplo, checklist e fontes. Entregável: knowledge/processos/engenharia-de-requisitos.md."
+  - id: VTX-012
+    titulo: "Scrum e Kanban adaptados a agentes"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: modelo Scrumban, eventos assíncronos por artefato, limites de fluxo, métricas, exemplo, checklist e fontes. Entregável: knowledge/processos/scrum-kanban-agentes.md."
+  - id: VTX-013
+    titulo: "Operação de agentes: prompts, contexto e memória"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: camadas de contexto, anatomia de prompt, memória, compactação, handoff, anti-padrões, exemplo, checklist e fontes. Entregável: knowledge/processos/operacao-de-agentes.md."
+  - id: VTX-014
+    titulo: "Governança e aprovações (humano no circuito)"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Documento conferido: níveis de autonomia, aprovações A2, proibições, rastreabilidade, exceções, exemplo, checklist e fontes. Entregável: knowledge/processos/governanca-e-aprovacoes.md."
