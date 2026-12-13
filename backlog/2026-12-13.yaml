@@ -21,9 +21,9 @@ tarefas:
   - id: VTX-255
     titulo: "Alerta de cliente defasado na ressincronização"
     area: "Integração Cursor"
-    status: "bloqueado"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Correção de rastreabilidade: --verificar-lote e testes já estão na main; a CI main run 49175375250 concluiu com sucesso em 12/12 jobs, incluindo unittest. A branch antiga não é mais fonte de verdade. Dependência VTX-242 continua pendente, portanto não declarar aceite final até sua conclusão e validação do inventário de clientes gerados. O modo em lote é somente leitura."
+    notas: "Correção de rastreabilidade: --verificar-lote e testes já estão na main; a CI main run 49175375250 concluiu com sucesso em 12/12 jobs, incluindo unittest. A branch antiga não é mais fonte de verdade. A dependência VTX-242 continua pendente; manter VTX-255 em andamento e não declarar aceite final até sua conclusão e validação do inventário de clientes gerados. O modo em lote é somente leitura. A primeira CI do PR #204 rejeitou o status bloqueado porque o schema aceita apenas estados enumerados; status corrigido para em andamento."
   - id: VTX-278
     titulo: "Roteador de papel por intenção"
     area: "Processo"
