@@ -64,9 +64,30 @@ class TestIfcPython(unittest.TestCase):
         ruim = self.r.validar_ids(self._salvar(f2, "ruim.ifc"), ids)
         self.assertFalse(ruim["aprovado"])
         self.assertTrue(ruim["especificacoes"])
-        # O aceite exige diagnóstico legível, não somente um booleano.
         self.assertTrue(any(spec["falhas"] for spec in ruim["especificacoes"]))
-        json.dumps(ruim)  # o relatório deve ser serializável como JSON
+        json.dumps(ruim)
+
+    def test_esquema_ids_local_valida_exemplo_e_rejeita_xml_invalido(self):
+        schema = self.r.esquema_ids()
+        self.assertTrue(schema.is_valid(str(EXEMPLO_IDS)))
+
+        invalido = self.tmp / "ids-fora-do-xsd.ids"
+        invalido.write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<ids xmlns="http://standards.buildingsmart.org/IDS">'
+            "<elemento-nao-previsto/></ids>",
+            encoding="utf-8",
+        )
+        self.assertFalse(schema.is_valid(str(invalido)))
+
+    def test_validar_ids_com_xsd_local(self):
+        f = self.r.criar_modelo()
+        self.r.criar_parede(f, "Ext", 5.0, 0.2, 3.0, {"Pset_WallCommon": {"IsExternal": True}})
+        resultado = self.r.validar_ids(
+            self._salvar(f, "ids-xsd.ifc"), EXEMPLO_IDS, validar_xsd=True
+        )
+        self.assertTrue(resultado["aprovado"])
+        self.assertEqual(len(resultado["especificacoes"]), 1)
 
     def test_diff_por_globalid(self):
         a = self.r.criar_modelo()
