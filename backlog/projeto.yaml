@@ -3046,7 +3046,19 @@ tarefas:
     registro continuam pendentes. Não inferir proprietário, maturidade ou
     revisão. Aceite: índice e catálogo identificam documentos sem
     metadados, links/referências quebrados e revisão vencida; mudanças de
-    maturidade têm evidência.
+    maturidade têm evidência. Segundo lote: cinco registros adicionais
+    somente como curadoria pendente, sem maturidade, proprietário ou datas:
+    atualizacao-dependencias.md (PR #244, merge 7595fd3),
+    cartao-de-partida.md (PR #254, merge 7084565),
+    memoria-de-projeto.md (PR #191, merge e5420b3),
+    versionamento-templates.md (PR #179, merge 18f8e02) e
+    pontos-de-aprovacao.md (PR #245, merge bd8d2da). Cada PR comprova
+    alteração do documento e as referências locais foram verificadas.
+    PR #279, que integrou o primeiro lote, foi mesclado pela terceira
+    frente no merge 096852f. Total incremental agora: 6 registros completos
+    e 9 em curadoria pendente; pendentes não contam como maturidade validada.
+    Validador e testes cobrem os dois lotes, inclusive CLI sobre catálogo real.
+
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
   fase: F6
