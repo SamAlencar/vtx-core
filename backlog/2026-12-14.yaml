@@ -84,6 +84,13 @@ tarefas:
     responsavel: "agente-orquestrador"
     notas: "Incremento pequeno: tests/test_contexto_agente.py executa o pacote real de VTX-271, VTX-276 e VTX-300 e confere perfil médio, justificativa e presença de cada tarefa nas duas tabelas da matriz. O PR #247 foi aprovado na HEAD 56092aaccf09f028d472c957b992d7b1c1fddfd9, CI 12/12 incluindo ci-required, e integrado no merge c0030ced51a3ff4283c3466854b51936ca6be926. A regressão está integrada; isso não converte guardrails em capacidade medida nem encerra a tarefa. Permanecem pendentes validação em tarefas reais adicionais e evidência de uso operacional. Sem A2, credenciais, serviços externos ou alteração administrativa."
 
+  - id: VTX-276
+    titulo: "Versões e documentação oficial pinadas por stack"
+    area: "Ferramentas"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #273 atualiza a baseline Python com uv.lock: resolução transitiva e hashes SHA-256 para runtime/desenvolvimento; CI usa uv sync --locked e uv run --locked; Dependabot usa ecossistema uv. Limites explicitados como parciais: backend PEP 517 (setuptools>=68) não entra no uv.lock e é resolvido em ambiente isolado; pre-commit==4.7.0 tem CLI pinado, mas transitivas e ambientes dos hooks não são cobertos. Expo/React Native segue sem template. HEAD ce16ca64097ce7164519d2bfa2529c3d5c586a2b teve CI 12/12 verde; terceira frente revisora devolveu o aceite por ainda declarar Python sem lockfile. Esta atualização corrige o aceite e registra os limites, sem tratar revisão como aprovada. VTX-276 segue em andamento até revisão independente e avaliação dos parciais. ROADMAP deve permanecer sincronizado pelo gerador oficial scripts/gerar_roadmap.py."
+
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"

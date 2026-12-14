@@ -23,7 +23,7 @@ class TestDependabot(unittest.TestCase):
         updates = self.config["updates"]
         self.assertEqual(
             {item["package-ecosystem"] for item in updates},
-            {"pip", "npm", "github-actions"},
+            {"uv", "npm", "github-actions"},
         )
         for item in updates:
             with self.subTest(ecossistema=item["package-ecosystem"]):
@@ -56,11 +56,11 @@ class TestDependabot(unittest.TestCase):
     def test_escopo_de_diretorio_exato_por_ecossistema(self) -> None:
         updates = self.config["updates"]
         ecossistemas = [item["package-ecosystem"] for item in updates]
-        self.assertCountEqual(ecossistemas, ["pip", "npm", "github-actions"])
+        self.assertCountEqual(ecossistemas, ["uv", "npm", "github-actions"])
         self.assertEqual(len(ecossistemas), len(set(ecossistemas)))
 
         por_ecossistema = {item["package-ecosystem"]: item for item in updates}
-        for ecossistema in ("pip", "github-actions"):
+        for ecossistema in ("uv", "github-actions"):
             with self.subTest(ecossistema=ecossistema):
                 self.assertEqual(por_ecossistema[ecossistema].get("directory"), "/")
                 self.assertNotIn("directories", por_ecossistema[ecossistema])
