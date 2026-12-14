@@ -20,7 +20,6 @@ tarefas:
     responsavel: "agente-orquestrador"
     notas: "Onda 8 registrada em 14/12/2026. Execução local realizada pelo revisor final Devi após checkout via API do repositório privado SamAlencar/vtx-systems-site na HEAD completa 5b8e79657a1a502357efc1577b066eafd006d64f. Comandos: npm ci e npm run build; build exit 0, Next.js 14.1.0, 4/4 páginas estáticas, diretório out/ com 1,2 MB e 28 arquivos, index.html de 32 KB. Build estático real demonstrado; evidência também registrada em projects/site-vtx/README.md. Sem publicação, criação de conta, domínio, credencial ou gasto. VTX-204 permanece em andamento. Pendentes: aviso de privacidade com dados do controlador/retenção confirmados, Lighthouse >=90, atualização de next@14.1.0 por vulnerabilidade conhecida e A2 específica do Samuel para qualquer publicação."
 
-
   - id: VTX-200
     titulo: "Módulos reutilizáveis extraídos do med-hub"
     area: "Templates"
