@@ -261,3 +261,122 @@ tarefas:
     status: "a fazer"
     notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-094; sem dados pessoais."
     decisoes_a2: [A2-2026-001]
+  - id: VTX-143
+    titulo: 'Conhecimento de domínio BIM/IFC (IFC4/IFC4x3, IDS, openBIM)'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-144
+    titulo: 'Skill IFC no navegador (That Open Components e web-ifc)'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-145
+    titulo: 'Skill IFC no backend (IfcOpenShell 0.9, validação e IDS)'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-146
+    titulo: 'Padrão de biblioteca de funções de domínio para tool-calling da IA'
+    area: IA aplicada
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-147
+    titulo: 'Execução isolada de código gerado por IA (sandbox)'
+    area: Segurança
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-148
+    titulo: 'Orquestração de LLM: roteamento por modelo, streaming e fallback'
+    area: IA aplicada
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-149
+    titulo: 'Medição de tokens, franquia com pausa e chave própria (BYOK)'
+    area: IA aplicada
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-150
+    titulo: 'Privacidade em IA: retenção zero, não treino e LGPD nos prompts'
+    area: Conformidade
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-151
+    titulo: 'Versionamento de modelos IFC: versões, branches, diff e merge'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-157
+    titulo: 'Comentários no modelo 3D (BCF) e notificações de andamento'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-159
+    titulo: 'Quantitativos e memoriais gerados a partir do IFC'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-163
+    titulo: 'Avaliação de qualidade da IA (evals de modelagem IFC)'
+    area: IA aplicada
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-164
+    titulo: 'Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-250
+    titulo: 'Proteção de branch e portões do GitHub verificados'
+    area: Integração Cursor
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Ruleset 29515867 ativo em refs/heads/main; exige PR e checks unittest, lint-python, qualidade e ci-required, bloqueia exclusão e non-fast-forward. Revisão obrigatória, resolução de conversas e teste de recusa de push direto ainda pendentes; não concluir."
+  - id: VTX-152
+    titulo: 'Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-153
+    titulo: 'Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX'
+    area: Engenharia
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-154
+    titulo: 'Armazenamento de arquivos grandes com custo zero inicial'
+    area: Infraestrutura
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
