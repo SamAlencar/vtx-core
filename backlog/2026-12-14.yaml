@@ -1,0 +1,8 @@
+data: "2026-12-14"
+tarefas:
+  - id: VTX-283
+    titulo: "Onboarding de agente novo em 10 minutos"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Roteiro inicial criado em docs/instrucoes-de-uso.md: onboarding sem histórico, contexto mínimo, classificação A0-A3, exercício seguro e checkpoint. Pendente validação por CI, revisão independente e demonstração do aceite com agente sem contexto prévio."
