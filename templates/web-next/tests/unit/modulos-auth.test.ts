@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { criarPortaAuthSupabase } from "../../modulos/auth-supabase/src/adaptador";
 import { cadastrar, entrar, pedirRecuperacao, redefinirSenha, type PortaAuth, type ResultadoAuth } from "../../modulos/auth-supabase/src/conta";
@@ -27,6 +31,19 @@ describe("módulo auth-supabase", () => {
     expect(await pedirRecuperacao(p, { email: "teste@example.test" }, "/nova-senha")).toEqual({ ok: false, erro: "indisponivel" });
     expect(await redefinirSenha(p, { senha: "curta" })).toEqual({ ok: false, erro: "entrada_invalida" });
   });
+  it("compila o adaptador no layout de instalação documentado", () => {
+    const raiz = process.cwd();
+    const temporario = mkdtempSync(path.join(os.tmpdir(), "auth-supabase-install-"));
+    try {
+      const destino = path.join(temporario, "lib", "auth-supabase");
+      cpSync(path.join(raiz, "modulos/auth-supabase/src"), destino, { recursive: true });
+      const entrada = path.join(temporario, "verificacao.ts");
+      writeFileSync(entrada, 'import { criarPortaAuthSupabase } from "./lib/auth-supabase/adaptador";\nvoid criarPortaAuthSupabase;\n');
+      execFileSync("npx", ["tsc", "--noEmit", "--strict", "--skipLibCheck", "--moduleResolution", "bundler", "--module", "esnext", "--target", "ES2022", entrada], { cwd: raiz, stdio: "pipe" });
+    } finally {
+      rmSync(temporario, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("adaptador auth-supabase", () => {
@@ -36,5 +53,18 @@ describe("adaptador auth-supabase", () => {
     expect(await porta.entrar({ email: "teste@example.test", senha: "12345678" })).toEqual({ ok: false, erro: "credenciais_invalidas" });
     expect(await porta.cadastrar({ email: "teste@example.test", senha: "12345678" }, "/confirmar")).toEqual({ ok: false, erro: "indisponivel" });
     expect(await porta.enviarRecuperacao("teste@example.test", "/nova-senha")).toEqual({ ok: true });
+  });
+  it("converte rejeição de rede em indisponivel sem expor a mensagem interna", async () => {
+    const auth = {
+      signInWithPassword: vi.fn(async () => { throw new Error("ECONNRESET: host-interno.example.test"); }),
+      signUp: vi.fn(async () => ({ error: null })),
+      resetPasswordForEmail: vi.fn(async () => ({ error: null })),
+      updateUser: vi.fn(async () => ({ error: null })),
+    };
+    const porta = criarPortaAuthSupabase(auth as never);
+    const resultado = await porta.entrar({ email: "teste@example.test", senha: "12345678" });
+    expect(resultado).toEqual({ ok: false, erro: "indisponivel" });
+    expect(JSON.stringify(resultado)).not.toContain("host-interno.example.test");
+    expect(JSON.stringify(resultado)).not.toContain("ECONNRESET");
   });
 });
