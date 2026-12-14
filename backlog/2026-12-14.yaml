@@ -123,5 +123,7 @@ tarefas:
       registros completos continuam com contrato obrigatório. INDEX e testes
       atualizados. Parcial nomeado: 4 registros de proveniência em curadoria
       pendente; não são 4 documentos com maturidade validada. VTX-300 segue
-      em andamento até curadoria comprovada e aceite completo. ROADMAP deve
+      em andamento até curadoria comprovada e aceite completo. Aceite:
+      índice e catálogo identificam documentos sem metadados, links/referências
+      quebrados e revisão vencida; mudanças de maturidade têm evidência. ROADMAP deve
       permanecer derivado do gerador oficial scripts/gerar_roadmap.py.
