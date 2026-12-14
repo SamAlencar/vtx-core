@@ -92,3 +92,94 @@ Entrevista do sistema de agendamento: cliente diz "o sistema tem que ser rápido
 - Cucumber, *Gherkin Reference*: https://cucumber.io/docs/gherkin/reference/
 - ISO/IEC 25010:2023, *Product quality model*: https://www.iso.org/standard/78176.html
 - Lei 13.709/2018 (LGPD): https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+
+
+## 9. Identificação, estado e registro de requisitos
+
+Cada requisito deve ter um identificador estável, único no projeto e nunca reutilizado:
+
+- OBJ-001: objetivo de negócio;
+- REQ-F-001: requisito funcional;
+- REQ-NF-001: requisito não funcional;
+- CON-001: restrição;
+- ASM-001: premissa;
+- RISK-001: risco;
+- HU-001: história de usuário.
+
+O identificador permanece estável quando o texto é refinado. Se o significado mudar materialmente, criar nova versão ou novo requisito e registrar a substituição; não reciclar IDs.
+
+**Ciclo de vida:** proposto → em análise → aprovado → implementado → verificado. Estados terminais/alternativos: rejeitado, substituído e cancelado. Um requisito aprovado não pode ser alterado silenciosamente. Implementado significa que existe uma entrega associada; verificado exige evidência de que os critérios foram satisfeitos.
+
+**Registro mínimo por requisito:**
+
+| Campo | Regra |
+|---|---|
+| ID e tipo | Identificador estável e categoria |
+| Enunciado | Uma obrigação/necessidade por item, sem solução prematura |
+| Fonte | Pessoa, entrevista, documento, sistema ou decisão, com data/localização |
+| Justificativa | Problema ou objetivo que o requisito atende |
+| Prioridade | MoSCoW, com justificativa e responsável pela priorização |
+| Critério de aceite | Resultado observável e verificável |
+| Verificação | Teste, inspeção, análise ou demonstração; indicar evidência |
+| Dependências | IDs relacionados, ou “nenhuma” |
+| Estado e versão | Estado atual, responsável e histórico de alteração |
+
+Não inventar fontes, datas, métricas, aprovações ou evidências. Se a origem não estiver confirmada, registrar como hipótese e manter o requisito no estado proposto.
+
+## 10. Verificação, validação e rastreabilidade
+
+**Verificação** pergunta se o requisito está escrito corretamente e se a implementação o satisfaz. **Validação** pergunta se o conjunto de requisitos representa a necessidade real e o escopo aprovado. São atividades distintas:
+
+1. Produto confirma origem, valor, prioridade e entendimento com as partes interessadas.
+2. QA verifica atomicidade, clareza, testabilidade e cobertura dos critérios.
+3. Arquiteto verifica viabilidade, interfaces, dados, segurança, atributos de qualidade e impactos.
+4. O responsável pelo escopo aprova a baseline; mudança de escopo segue a regra de aprovação da seção 6.
+5. Na entrega, QA registra o método e a evidência da verificação. “Implementado” não é sinônimo de “verificado”.
+
+Manter uma matriz simples de rastreabilidade:
+
+| Origem/objetivo | Requisito/HU | Issue | PR/entrega | Teste/evidência |
+|---|---|---|---|---|
+| Entrevista/documento/decisão identificada | OBJ, REQ ou HU | Issue correspondente | PR que implementa | Teste ou evidência de inspeção |
+
+Toda linha deve permitir navegar da fonte até a evidência. Requisitos sem implementação ficam visíveis como pendentes; código sem requisito ou decisão associada deve ser justificado como trabalho técnico, correção ou débito, não disfarçado como requisito do cliente.
+
+**Métodos de verificação:** teste (executa comportamento), inspeção (examina artefato), análise (compara cálculo/modelo/limite) e demonstração (observa operação). Escolher o método capaz de provar o critério; não usar “revisado” como evidência genérica.
+
+## 11. Checklist de qualidade e atributos não funcionais
+
+Antes de aprovar um requisito, verificar:
+
+- [ ] Uma necessidade por enunciado; sem conjunções que escondam requisitos independentes.
+- [ ] Termos definidos no glossário; sem adjetivos subjetivos ou palavras vagas.
+- [ ] Condição, ator e resultado observável identificados quando aplicável.
+- [ ] Fonte, justificativa, prioridade e responsável identificados.
+- [ ] Critério de aceite verificável, inclusive para exceções e limites relevantes.
+- [ ] Viabilidade e dependências analisadas; conflitos resolvidos ou registrados.
+- [ ] Sem contradição com requisitos, restrições ou decisões aprovadas.
+- [ ] Método de verificação e evidência esperada definidos.
+- [ ] Impacto em dados pessoais, segurança, acessibilidade e operação avaliado.
+
+Para cada atributo de qualidade relevante, registrar **contexto, métrica, limiar, carga/condição e método de medição**. Não preencher um catálogo inteiro por formalidade: justificar “não aplicável” ou “não crítico” quando o atributo não se aplicar ao produto.
+
+Considerar, conforme o contexto, adequação funcional, eficiência de desempenho, compatibilidade, capacidade de interação, confiabilidade, segurança, manutenibilidade, flexibilidade e segurança operacional (safety), conforme o modelo de qualidade da ISO/IEC 25010:2023. Para cada atributo aplicável, converter a necessidade em cenário mensurável. Exemplo:
+
+- **Contexto:** API de consulta sob carga representativa de produção.
+- **Métrica/limiar:** p95 ≤ 500 ms, com 100 usuários simultâneos.
+- **Condição:** conjunto de dados e ambiente de teste registrados.
+- **Verificação:** teste de carga versionado; relatório anexado à issue/PR.
+
+Para segurança e privacidade, identificar ativos, atores, limites de confiança, dados tratados, finalidade/base legal, retenção, acesso, auditoria e resposta a falhas. Requisitos legais/regulatórios devem citar a fonte aplicável e ser validados por pessoa competente; o agente não declara conformidade jurídica por inferência.
+
+## 12. Controle de mudanças e baseline
+
+A baseline é o conjunto de requisitos aprovados para uma versão/escopo. Toda mudança posterior registra:
+
+1. requisito afetado e motivo/fonte da solicitação;
+2. comparação antes/depois, sem sobrescrever o histórico;
+3. impacto em escopo, prazo, custo, arquitetura, dados, segurança, testes e dependências;
+4. opções e recomendação, com incertezas explícitas;
+5. aprovação exigida pela governança antes de atualizar a baseline;
+6. atualização de histórias, issues, testes e matriz de rastreabilidade.
+
+Mudança não aprovada permanece proposta e não entra silenciosamente no desenvolvimento. Correções editoriais que não alterem significado podem ser registradas como revisão sem nova aprovação de escopo.
