@@ -35,12 +35,30 @@ class TestCapacidadePacoteContexto(unittest.TestCase):
             "VTX-252": "médio",
             "VTX-272": "médio",
             "VTX-273": "médio",
+            "VTX-255": "médio",
+            "VTX-260": "médio",
+            "VTX-269": "médio",
+            "VTX-271": "médio",
+            "VTX-276": "médio",
+            "VTX-300": "médio",
         }
         for tid, perfil in esperados.items():
             with self.subTest(tarefa=tid):
                 self.assertEqual(PERFIL_POR_TAREFA[tid][0], perfil)
                 saida = pacote(tid, [tarefa(tid)])
                 self.assertIn(f"Perfil recomendado: {perfil}", saida)
+
+    def test_matriz_operacional_cobre_tarefas_classificadas(self):
+        doc = (ROOT / "knowledge/processos/capacidade-e-escalacao.md").read_text(encoding="utf-8")
+        for tid in PERFIL_POR_TAREFA:
+            with self.subTest(tarefa=tid):
+                self.assertIn(f"| {tid} |", doc)
+        self.assertIn("Contexto mínimo", doc)
+        self.assertIn("Ferramentas e evidências", doc)
+        self.assertIn("Lote máximo inicial", doc)
+        self.assertIn("Decompor ou escalar quando", doc)
+        self.assertIn("até 5 documentos por lote", doc)
+        self.assertIn("qualquer necessidade de escrita", doc)
 
     def test_tarefa_sem_classificacao_nao_tem_perfil_inferido(self):
         saida = pacote("VTX-999", [tarefa("VTX-999")])

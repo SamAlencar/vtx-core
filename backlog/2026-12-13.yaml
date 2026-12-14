@@ -53,7 +53,7 @@ tarefas:
     area: "Processo"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Matriz aplicada ao pacote de contexto com perfis explícitos para VTX-252/263/264/266/267/272/273; pacote não infere perfil para IDs ausentes. O teste compara perfil e justificativa entre tabela Markdown e código. Parcial nomeado: ampliar a matriz para as demais tarefas executáveis, com classificação baseada em risco/complexidade e revisão independente, permanece pendente; VTX-271 segue em andamento."
+    notas: "Matriz ampliada para 13 tarefas com perfil explícito e tabela operacional de contexto mínimo, ferramentas/evidências, lote máximo inicial e gatilhos de decomposição/escalação. Código, documento e testes compartilham as classificações. Limites de lote são guardrails iniciais, não capacidade medida. Validação real adicional e revisão independente ainda pendentes; tarefa permanece em andamento."
   - id: VTX-272
     titulo: "Memória de projeto"
     area: "Processo"
@@ -109,9 +109,23 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Baseline documentada em knowledge/ferramentas/versoes-pinadas.md com fontes nos manifests/lockfiles de templates/api, templates/web-next, templates/site e pyproject.toml. API/Site alinhados a npm@11.21.1 (valor já usado por Web Next); test_versoes_pinadas.py verifica paridade e pins. Expo e lockfile Python declarados como lacunas, sem inventar versões. Aguardar CI e revisão independente."
+  - id: VTX-011
+    titulo: "Engenharia de requisitos"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Operacionalizado o ciclo de vida dos requisitos, IDs estáveis, registro mínimo, distinção verificação/validação, rastreabilidade até teste/evidência, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados. CI e revisão independente pendentes."
+
+  - id: VTX-012
+    titulo: "Scrum e Kanban adaptados a agentes"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #217: revisão independente solicitou ajustes na regra de integração, checklist e rastreabilidade. Regra atualizada: autor não integra o próprio trabalho; o verificador sincroniza, valida CI e revisão independente na HEAD exata e realiza o merge somente após todos os portões. Correções registradas nesta branch; branch sincronizada com a main atual e ROADMAP regenerado pelo verificador; nova CI e revisão na HEAD exata pendentes." 
+
   - id: VTX-248
     titulo: "Previsão de conclusão por fase e geral no ROADMAP"
     area: "Gestão"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Pedido e critérios de aceite preservados no backlog mestre. PR #219 separa contagens de tarefas distintas e unidades ponderadas (P/M=1, G=2). Revisão independente identificou divergência entre ROADMAP e gerador; correção de rastreabilidade e alinhamento ainda pendentes. Não considerar concluída até regeneração reproduzível, CI e revisão na HEAD atualizada."
+    notas: "Pedido e critérios de aceite preservados no backlog mestre. PR #219 separa contagens de tarefas distintas e unidades ponderadas (P/M=1, G=2). Revisão independente identificou divergência entre ROADMAP e gerador; branch sincronizada com a main atual e ROADMAP regenerado pelo gerador; CI e revisão na HEAD exata pendentes. Parcial: filtro F11/F13/clientes-pilotos."
