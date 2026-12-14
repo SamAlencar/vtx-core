@@ -109,3 +109,9 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Baseline documentada em knowledge/ferramentas/versoes-pinadas.md com fontes nos manifests/lockfiles de templates/api, templates/web-next, templates/site e pyproject.toml. API/Site alinhados a npm@11.21.1 (valor já usado por Web Next); test_versoes_pinadas.py verifica paridade e pins. Expo e lockfile Python declarados como lacunas, sem inventar versões. Aguardar CI e revisão independente."
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP"
+    area: "Gestão"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Pedido e critérios de aceite preservados no backlog mestre. PR #219 separa contagens de tarefas distintas e unidades ponderadas (P/M=1, G=2). Revisão independente identificou divergência entre ROADMAP e gerador; correção de rastreabilidade e alinhamento ainda pendentes. Não considerar concluída até regeneração reproduzível, CI e revisão na HEAD atualizada."
