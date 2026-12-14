@@ -127,7 +127,7 @@ Validação local e no CI (via unittest):
 
 ```bash
 python3 scripts/validar_aprovacoes.py
-python3 -m unittest tests.test_aprovacoes -v
+python3 -m unittest discover -s tests -p 'test_aprovacoes.py' -v
 ```
 
 O validador verifica estrutura, campos, estados, datas, unicidade e vínculo de decisões respondidas com o registro central. A fila não altera os gates A2/A3, não executa ações e não substitui a revisão independente por pessoa distinta do autor (VTX-064).
