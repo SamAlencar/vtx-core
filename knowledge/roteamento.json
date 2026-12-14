@@ -1089,6 +1089,10 @@
     {
       "caminho": "knowledge/templates/vscode/README.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/seguranca/sandbox-codigo-ia.md",
+      "motivo": "Política especializada de sandbox, consultada diretamente a partir da tarefa VTX-147 e da política geral de desenvolvimento seguro; não é ponto de entrada transversal."
     }
   ]
 }

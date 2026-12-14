@@ -295,10 +295,11 @@ tarefas:
   - id: VTX-147
     titulo: 'Execução isolada de código gerado por IA (sandbox)'
     area: Segurança
-    status: "a fazer"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
-    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+    notas: >-
+      Incremento documental e teste de contrato. Dependências internas VTX-020 e VTX-109 verificadas concluídas. Criado knowledge/seguranca/sandbox-codigo-ia.md com perfil Docker local para código gerado (sem rede, rootfs read-only, mount temporário somente leitura, usuário não root, capabilities removidas, no-new-privileges, limites de CPU/memória/processos/tempo e imagem local por digest) e perfil prescritivo separado para agentes em worktree descartável, sem segredos, home, outros projetos ou docker.sock. tests/test_sandbox_codigo_ia.py verifica o contrato documental e as dependências. Limite explícito: nenhum contêiner foi executado; o teste não prova fuga real, rede, arquivo-canário, isolamento entre projetos, timeout ou remoção; runtime Cursor/VS Code ainda não está forçado. Sem custo, serviço externo, MCP, credencial ou dado de cliente. VTX-147 permanece em andamento até ensaio real de isolamento e revisão independente.
   - id: VTX-148
     titulo: 'Orquestração de LLM: roteamento por modelo, streaming e fallback'
     area: IA aplicada
