@@ -117,9 +117,9 @@ class TestContextoAgente(unittest.TestCase):
         tarefa = {
             "id": "VTX-TESTE",
             "notas": (
-                "Origem: PR #1.\\n"
-                "Aceite: catálogo identifica referências quebradas e revisão vencida.\\n"
-                "\\nLote histórico: PR #2; PR #3."
+                "Origem: PR #1.\n"
+                "Aceite: catálogo identifica referências quebradas e revisão vencida.\n"
+                "\nLote histórico: PR #2; PR #3."
             ),
         }
         self.assertEqual(
