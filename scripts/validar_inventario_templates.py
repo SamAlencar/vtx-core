@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Valida inventário, classificação e versões dos quatro esqueletos VTX."""
 
 from __future__ import annotations
