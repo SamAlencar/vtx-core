@@ -1,9 +1,9 @@
 """Contrato mínimo da política pública de reporte de vulnerabilidades."""
+import pathlib
 import unittest
-from pathlib import Path
 
 
-RAIZ = Path(__file__).resolve().parents[1]
+RAIZ = pathlib.Path(__file__).resolve().parents[1]
 POLITICA = RAIZ / "SECURITY.md"
 
 
