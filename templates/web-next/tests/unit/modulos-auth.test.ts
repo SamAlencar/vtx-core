@@ -42,7 +42,7 @@ describe("módulo auth-supabase", () => {
       // Executa diretamente o tsc instalado no projeto em teste (template ou projeto gerado).
       const tscLocal = path.join(raiz, "node_modules", "typescript", "bin", "tsc");
       const compilacao = spawnSync(process.execPath, [
-        tscLocal, "--noEmit", "--strict", "--skipLibCheck",
+        tscLocal, "--ignoreConfig", "--noEmit", "--strict", "--skipLibCheck",
         "--moduleResolution", "bundler", "--module", "esnext",
         "--target", "ES2022", entrada,
       ], { cwd: raiz, encoding: "utf8" });
