@@ -124,12 +124,12 @@ def custo_por_cliente_dia(linhas: Iterable[dict]) -> dict[tuple[str, str], float
 
 
 class Telemetria:
-    """Grava execuções em JSONL e aplica orçamento diário por cliente (US$).
+    """Grava execuções em JSONL e reserva orçamento diário por cliente (US$).
 
-    O orçamento é um limite brando: só é conferido na entrada de `execucao()`.
-    Uma execução já iniciada pode passar do limite, e execuções paralelas podem
-    ler o mesmo gasto e passar juntas. `gasto_hoje` relê o arquivo inteiro a
-    cada conferência; em produção isso pede rotação diária ou um agregado.
+    O lock exclusivo por cliente/dia cobre a conferência, a execução e o registro
+    final, evitando aprovações concorrentes sobre a mesma margem. `gasto_hoje`
+    relê o arquivo inteiro a cada reserva; rotação diária ou agregado são
+    otimizações futuras.
     """
 
     def __init__(self, caminho: Path, orcamento_dia: dict[str, float] | None = None,
