@@ -115,3 +115,149 @@ tarefas:
       Aceite original: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.
       Curadoria incremental: 6 registros completos e 44 em curadoria pendente; pendentes não contam como maturidade validada. VTX-300 segue em andamento, sem inferir maturidade, proprietário ou revisão. Evidência individual por documento, PR/merge de origem e referências locais está em knowledge/catalogo.yaml.
       Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações: #279 (096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7), #294 (5858e6d). Nono lote no PR em revisão independente. ROADMAP derivado de scripts/gerar_roadmap.py.
+  - id: VTX-076
+    titulo: "Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts"
+    area: "Automação"
+    status: "em andamento"
+    notas: "F10 liberada pela decisão A2-2026-001; iniciar inventário. Nenhuma dependência interna anterior."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-078
+    titulo: "Script de checklist automatizado de revisão de código e qualidade"
+    area: "Automação"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; sequenciamento após VTX-076."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-079
+    titulo: "Script de verificações de segurança (dependências e segredos)"
+    area: "Automação"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; sequenciamento após VTX-076."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-080
+    titulo: "Script de verificação de prontidão para deploy"
+    area: "Automação"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; sequenciamento após VTX-076; não executa deploy."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-081
+    titulo: "Skills: receitas curtas que usam o arsenal de scripts"
+    area: "Integração Cursor"
+    status: "aguardando"
+    notas: "A2-2026-001 removeu somente o gatilho comercial; permanece aguardando porque depende de VTX-077, cancelada, e requer decisão de escopo."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-086
+    titulo: "Plataforma: PRD do MVP, hipóteses e critérios de sucesso"
+    area: "Plataforma interna"
+    status: "em andamento"
+    notas: "F11 liberada pela A2-2026-001; iniciar PRD e hipóteses. Aprovação explícita do Samuel sobre hipóteses e critérios permanece como portão."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-087
+    titulo: "Formatos de registro: eventos, handoffs, decisões e custos"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; iniciar após VTX-086."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-088
+    titulo: "Formato da fila de aprovações do Samuel"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-087 e alinhamento com VTX-064."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-115
+    titulo: "Esquema do manifesto de conexões por projeto"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; dependências VTX-086 e VTX-098 preservadas; segredos apenas por referência."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-089
+    titulo: "Gerador de dados da plataforma (JSON privado único)"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-087, VTX-088 e VTX-115."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-116
+    titulo: "Verificador de status das conexões (somente leitura)"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-115 e VTX-089; token novo em serviço continua exigindo aprovação do Samuel."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-090
+    titulo: "Painel Markdown (semana 1): portfólio, fases e progresso"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-089."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-117
+    titulo: "Painel Markdown: conexões por projeto e alertas de conexão"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-116 e VTX-090."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-095
+    titulo: "Plataforma: ADR da interface web com acesso restrito"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-117. Aprovação do Samuel para serviço e qualquer custo permanece obrigatória."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-096
+    titulo: "Interface web: estrutura, login restrito e portfólio"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-095; sem login permanece bloqueio de aceite."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-091
+    titulo: "Interface web: atividade dos agentes e handoffs"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-096."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-092
+    titulo: "Interface web: fila de aprovações e registro de decisões"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-096; ações de aprovação permanecem no GitHub."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-118
+    titulo: "Interface web: ferramentas e conexões por projeto"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; dependências VTX-096, VTX-117 e VTX-112 preservadas."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-093
+    titulo: "Interface web: métricas, custos e alertas"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-091, VTX-092 e VTX-118."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-094
+    titulo: "Plataforma: uso real por uma semana e decisão continuar ou pivotar"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-093; decisão de continuar/pivotar permanece com Samuel após o uso real."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-097
+    titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-094; sem dados pessoais."
+    decisoes_a2: [A2-2026-001]

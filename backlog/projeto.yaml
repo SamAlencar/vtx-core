@@ -691,10 +691,10 @@ tarefas:
   fase: F10
   area: Automação
   prioridade: 121
-  status: aguardando
+  status: em andamento
   tamanho: P
   entregavel: scripts/arsenal/INVENTARIO.md
-  notas: 'Adaptação do tek-team (acordo com Tek em 2026-10-16). Listar tarefas recorrentes que devem virar scripts testados, reaproveitando bibliotecas abertas; priorizar por frequência e economia de tokens. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Adaptação do tek-team (acordo com Tek em 2026-10-16). Listar tarefas recorrentes que devem virar scripts testados, reaproveitando bibliotecas abertas; priorizar por frequência e economia de tokens. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-077
   titulo: 'Script de estrutura inicial de projeto por tipo'
   fase: F10
@@ -710,34 +710,34 @@ tarefas:
   fase: F10
   area: Automação
   prioridade: 123
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: scripts/arsenal/revisao.py
   depende_de:
   - VTX-076
-  notas: 'Embrulhar linters/formatadores/testes existentes e o checklist de revisão da base de conhecimento. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Embrulhar linters/formatadores/testes existentes e o checklist de revisão da base de conhecimento. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-079
   titulo: 'Script de verificações de segurança (dependências e segredos)'
   fase: F10
   area: Automação
   prioridade: 124
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: scripts/arsenal/seguranca.py
   depende_de:
   - VTX-076
-  notas: 'Embrulhar ferramentas abertas de auditoria de dependências (npm audit, pip-audit, osv-scanner) e varredura de segredos (gitleaks). Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Embrulhar ferramentas abertas de auditoria de dependências (npm audit, pip-audit, osv-scanner) e varredura de segredos (gitleaks). A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-080
   titulo: 'Script de verificação de prontidão para deploy'
   fase: F10
   area: Automação
   prioridade: 125
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: scripts/arsenal/prontidao_deploy.py
   depende_de:
   - VTX-076
-  notas: 'Aguardando porque depende da VTX-076, adiada até o gatilho de 3 clientes pagantes (auditoria de backlog de 24/11/2026, §5). Após liberação da dependência, checa testes, build, variáveis de ambiente, migrações, observabilidade e rollback, sem executar deploy.'
+  notas: 'A decisão A2-2026-001 removeu o gatilho de 3 clientes pagantes; depende da conclusão da VTX-076 antes da execução. Após liberação da dependência, checa testes, build, variáveis de ambiente, migrações, observabilidade e rollback, sem executar deploy.'
 - id: VTX-081
   titulo: 'Skills: receitas curtas que usam o arsenal de scripts'
   fase: F10
@@ -751,7 +751,7 @@ tarefas:
   - VTX-078
   - VTX-079
   - VTX-080
-  notas: 'Receitas curtas para o Cursor e para os agentes chamarem os scripts do arsenal. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Receitas curtas para o Cursor e para os agentes chamarem os scripts do arsenal. O gatilho de 3 clientes foi removido pela decisão A2-2026-001; permanece aguardando porque depende de VTX-077, cancelada, exigindo decisão de escopo/refinamento antes de criar as receitas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-082
   titulo: 'Adotar o formato-fonte de agentes e os exportadores compartilhados'
   fase: F10
@@ -960,186 +960,186 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 96
-  status: aguardando
+  status: em andamento
   tamanho: M
   entregavel: 'vtx-acompanhamento/docs/prd-mvp.md'
   depende_de:
   - VTX-114
-  notas: 'Etapas 1 a 3 do mvp-poc. Portão: Samuel aprova hipóteses e critérios. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Etapas 1 a 3 do mvp-poc. Portão: Samuel aprova hipóteses e critérios. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-087
   titulo: 'Formatos de registro: eventos, handoffs, decisões e custos'
   fase: F11
   area: Plataforma interna
   prioridade: 97
-  status: aguardando
+  status: a fazer
   tamanho: P
   entregavel: 'registro/ + backlog/SCHEMA.md'
   depende_de:
   - VTX-086
-  notas: 'Campos PÚBLICO/PRIVADO e teste de validação. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Campos PÚBLICO/PRIVADO e teste de validação. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-088
   titulo: 'Formato da fila de aprovações do Samuel'
   fase: F11
   area: Plataforma interna
   prioridade: 98
-  status: aguardando
+  status: a fazer
   tamanho: P
   entregavel: 'registro/aprovacoes.yaml + backlog/SCHEMA.md'
   depende_de:
   - VTX-087
-  notas: 'Alinhar com VTX-064 (rótulo aprovacao-samuel). Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Alinhar com VTX-064 (rótulo aprovacao-samuel). A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-115
   titulo: 'Esquema do manifesto de conexões por projeto'
   fase: F11
   area: Plataforma interna
   prioridade: 99
-  status: aguardando
+  status: a fazer
   tamanho: P
   entregavel: 'projects/CONEXOES.md + projects/<p>/conexoes.yaml'
   depende_de:
   - VTX-086
   - VTX-098
-  notas: 'Ferramenta = id do catálogo F12; só referência de segredo (segredo_ref), nunca valor; validação no CI; manifestos de vtx-core e plataforma-projetos. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Ferramenta = id do catálogo F12; só referência de segredo (segredo_ref), nunca valor; validação no CI; manifestos de vtx-core e plataforma-projetos. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-089
   titulo: 'Gerador de dados da plataforma (JSON privado único)'
   fase: F11
   area: Plataforma interna
   prioridade: 100
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/gerador/'
   depende_de:
   - VTX-087
   - VTX-088
   - VTX-115
-  notas: 'Reaproveitar scripts/backlog_lib.py; somente leitura; testes de sanitização. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Reaproveitar scripts/backlog_lib.py; somente leitura; testes de sanitização. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-116
   titulo: 'Verificador de status das conexões (somente leitura)'
   fase: F11
   area: Plataforma interna
   prioridade: 101
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/verificador/'
   depende_de:
   - VTX-115
   - VTX-089
-  notas: 'Workflow agendado; etapa 1 sem segredos novos: API GitHub, HTTP, TLS, domínio, DNS. Token novo em serviço = aprovação do Samuel. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Workflow agendado; etapa 1 sem segredos novos: API GitHub, HTTP, TLS, domínio, DNS. Token novo em serviço = aprovação do Samuel. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-090
   titulo: 'Painel Markdown (semana 1): portfólio, fases e progresso'
   fase: F11
   area: Plataforma interna
   prioridade: 102
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/painel/'
   depende_de:
   - VTX-089
-  notas: 'Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-117
   titulo: 'Painel Markdown: conexões por projeto e alertas de conexão'
   fase: F11
   area: Plataforma interna
   prioridade: 103
-  status: aguardando
+  status: a fazer
   tamanho: P
   entregavel: 'vtx-acompanhamento/painel/conexoes.md'
   depende_de:
   - VTX-116
   - VTX-090
-  notas: 'Alertas: quebrada, sem verificação > 48 h, expirando em 30 dias. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Alertas: quebrada, sem verificação > 48 h, expirando em 30 dias. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-095
   titulo: 'Plataforma: ADR da interface web com acesso restrito'
   fase: F11
   area: Plataforma interna
   prioridade: 104
-  status: aguardando
+  status: a fazer
   tamanho: P
   entregavel: 'vtx-acompanhamento/docs/adr/'
   depende_de:
   - VTX-117
-  notas: 'Antecipado. Site estático + login (ex.: Cloudflare Pages + Access ou Vercel com proteção; Vercel Hobby serve por ser uso interno não comercial); limites, termos e cartão. Portão: Samuel aprova serviço e qualquer custo. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Antecipado. Site estático + login (ex.: Cloudflare Pages + Access ou Vercel com proteção; Vercel Hobby serve por ser uso interno não comercial); limites, termos e cartão. Portão: Samuel aprova serviço e qualquer custo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-096
   titulo: 'Interface web: estrutura, login restrito e portfólio'
   fase: F11
   area: Plataforma interna
   prioridade: 105
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-095
-  notas: 'Lê o mesmo JSON; sem backend; sem login = bloqueio. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Lê o mesmo JSON; sem backend; sem login = bloqueio. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-091
   titulo: 'Interface web: atividade dos agentes e handoffs'
   fase: F11
   area: Plataforma interna
   prioridade: 106
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-096
-  notas: 'Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-092
   titulo: 'Interface web: fila de aprovações e registro de decisões'
   fase: F11
   area: Plataforma interna
   prioridade: 107
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-096
-  notas: 'Links para aprovar no GitHub; sem ações na plataforma. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Links para aprovar no GitHub; sem ações na plataforma. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-118
   titulo: 'Interface web: ferramentas e conexões por projeto'
   fase: F11
   area: Plataforma interna
   prioridade: 108
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-096
   - VTX-117
   - VTX-112
-  notas: 'Filtros por projeto, ferramenta, ambiente e estado; link para o doc do catálogo. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Filtros por projeto, ferramenta, ambiente e estado; link para o doc do catálogo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-093
   titulo: 'Interface web: métricas, custos e alertas'
   fase: F11
   area: Plataforma interna
   prioridade: 109
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-091
   - VTX-092
   - VTX-118
-  notas: 'Vazão, lead time, retrabalho, CI, cota de tokens, planos ativos. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Vazão, lead time, retrabalho, CI, cota de tokens, planos ativos. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-094
   titulo: 'Plataforma: uso real por uma semana e decisão continuar ou pivotar'
   fase: F11
   area: Plataforma interna
   prioridade: 110
-  status: aguardando
+  status: a fazer
   tamanho: P
   entregavel: 'vtx-acompanhamento/docs/relatorio-mvp.md'
   depende_de:
   - VTX-093
-  notas: 'Etapas 5 a 6 do mvp-poc. Portão: Samuel decide. Avaliar se Supabase + auth se justifica. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Etapas 5 a 6 do mvp-poc. Portão: Samuel decide. Avaliar se Supabase + auth se justifica. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-097
   titulo: 'Plataforma: incluir projetos de cliente e outros repositórios'
   fase: F11
   area: Plataforma interna
   prioridade: 111
-  status: aguardando
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/gerador/'
   depende_de:
   - VTX-094
-  notas: 'Projetos por código/apelido, sem dados pessoais (LGPD). Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Projetos por código/apelido, sem dados pessoais (LGPD). A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-119
   titulo: 'Bibliotecas e recursos para agentes: processo e registro'
   fase: F12
