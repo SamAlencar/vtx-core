@@ -1018,7 +1018,7 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 101
-  status: em andamento
+  status: aguardando
   tamanho: M
   entregavel: 'vtx-acompanhamento/verificador/'
   depende_de:
