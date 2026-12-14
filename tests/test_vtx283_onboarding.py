@@ -19,7 +19,7 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
         self.assertIn(regra, cartao)
         self.assertIn("triagem e a seleção no backlog cabem ao Orquestrador", instrucoes)
         self.assertIn("python scripts/proxima_tarefa.py", instrucoes)
-        self.assertIn("nem execute o script para se autoatribuir", instrucoes)
+        self.assertIn("nem execute o script para se autoatribuir uma tarefa", instrucoes)
 
 
 if __name__ == "__main__":
