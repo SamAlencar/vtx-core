@@ -45,6 +45,8 @@ A tabela é um mapa inicial, não uma lista exaustiva nem uma regra de validaç�
 | Elétrica e SPDA | `IfcCableSegment`, `IfcCableCarrierSegment`, `IfcLightFixture`, `IfcOutlet`, `IfcSwitchingDevice`, `IfcElectricDistributionBoard`, `IfcAlarm` |
 | Climatização | `IfcDuctSegment`, `IfcAirTerminal`, `IfcFan`, `IfcAirToAirHeatRecovery` |
 | Infraestrutura e terraplenagem (IFC4.3) | `IfcAlignment`, `IfcRoad`, `IfcBridge`, `IfcFacility`, `IfcEarthworksCut`, `IfcEarthworksFill`, `IfcPavement`, `IfcCourse`, `IfcKerb` |
+
+Amostra automatizada de existência no esquema: o teste de contrato consulta as declarações oficiais carregadas pelo IfcOpenShell para IFC2X3, IFC4 e IFC4X3_ADD2. A amostra cobre entidades arquitetônicas/estruturais, de instalações e de infraestrutura; não é inventário exaustivo nem prova de suporte de qualquer ferramenta.
 | Gestão e planejamento | `IfcGroup`, `IfcZone`, `IfcTask`, `IfcCostItem`, `IfcGrid`, `IfcAnnotation` |
 
 Em IFC2X3, partes de instalações podem aparecer por meio de entidades genéricas de fluxo e seus tipos. Uma aplicação deve preservar o dado original e sinalizar informação não mapeada, em vez de inventar uma equivalência.
