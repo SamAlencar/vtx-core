@@ -420,3 +420,44 @@ documentos:
       - knowledge/seguranca/cofre-de-segredos.md
       - knowledge/operacao/contas-de-servico.md
       - knowledge/processos/governanca-e-aprovacoes.md
+
+  - caminho: knowledge/templates/retrospectiva.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #60 (merge 44ed0da), que adicionou o modelo de retrospectiva e seu verificador/testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/verificar_retrospectiva.py
+      - tests/test_retrospectiva.py
+      - knowledge/processos/fluxo-entre-agentes.md
+  - caminho: knowledge/templates/historia-de-usuario.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #69 (merge 1a3ffd2), que adicionou o modelo de história de usuário e critérios de aceite, com teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_historia_de_usuario.py
+      - knowledge/processos/engenharia-de-requisitos.md
+      - knowledge/processos/scrum-kanban-agentes.md
+  - caminho: knowledge/templates/relatorios.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #79 (merge a477e22), que adicionou o modelo de relatório diário e de sprint e seus testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_relatorios.py
+      - knowledge/processos/scrum-kanban-agentes.md
+      - backlog/SCHEMA.md
+  - caminho: knowledge/engenharia/ia/orquestracao-llm.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #94 (merge d9dd24d), que adicionou o guia de orquestração de LLM e seus testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_orquestracao_llm.py
+      - templates/web-next/src/agentes/harness/executar.ts
+      - knowledge/processos/topologia-de-agentes.md
+  - caminho: knowledge/engenharia/verificacao-rapida.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #126 (merge ab42b92), que adicionou a lista de verificação rápida por área junto com testes de qualidade. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/validar_catalogo.py
+      - scripts/verificar_links.py
+      - knowledge/INDEX.md
