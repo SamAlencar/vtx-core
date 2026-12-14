@@ -131,6 +131,10 @@ def _data(base: date, dias: int) -> str:
     return (base + timedelta(days=dias)).strftime("%d/%m/%Y")
 
 
+def _quantidade(n: int, singular: str, plural: str) -> str:
+    return f"{n} {singular if n == 1 else plural}"
+
+
 def _num(x: float) -> str:
     return f"{x:.1f}".replace(".", ",")
 
@@ -169,8 +173,8 @@ def secao_markdown(prev: dict, nomes: dict) -> list[str]:
         out.append(f"| {fid} — {nomes.get(fid, fid)} | {f['exec']} ({f['itens']}) | {ot} | {re_} | {ag} | {apos} | {f['g'] or '—'} |")
     out += [
         "",
-        f"- **Geral, só executáveis ({g['tarefas']} tarefas; {g['itens']} unidades de esforço):** otimista {_data(b, g['otimista'])}, realista {_data(b, g['realista'])}.",
-        f"- **Backlog inteiro ({g['tarefas'] + g['tarefas_ag']} tarefas; {g['itens'] + g['itens_ag']} unidades de esforço), se todas as liberações viessem na data-base:** "
+        f"- **Geral, só executáveis ({_quantidade(g['tarefas'], 'tarefa', 'tarefas')}; {_quantidade(g['itens'], 'unidade de esforço', 'unidades de esforço')}):** otimista {_data(b, g['otimista'])}, realista {_data(b, g['realista'])}.",
+        f"- **Backlog inteiro ({_quantidade(g['tarefas'] + g['tarefas_ag'], 'tarefa', 'tarefas')}; {_quantidade(g['itens'] + g['itens_ag'], 'unidade de esforço', 'unidades de esforço')}), se todas as liberações viessem na data-base:** "
         f"otimista {_data(b, g['tudo_otimista'])}, realista {_data(b, g['tudo_realista'])}. "
         "Cada semana de espera por liberação empurra essas datas.",
         "- Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).",
