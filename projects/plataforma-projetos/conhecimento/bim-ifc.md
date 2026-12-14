@@ -105,7 +105,26 @@ O levantamento de lacunas do projeto registra recursos de referência em tek-cat
 - [ ] Verificar estabilidade do GlobalId antes de usá-lo como chave de histórico.
 - [ ] Associar comentários BCF a referências de objetos sem presumir suporte integral ao padrão.
 
-## 10. Fontes públicas
+
+## 10. Glossário de referência
+
+| Termo | Significado neste documento | Limite de interpretação |
+|---|---|---|
+| **IFC** | Industry Foundation Classes: esquema e formato aberto para representar e intercambiar dados de ativos construídos. | Abrir um arquivo não comprova conformidade integral nem preservação de todos os dados. |
+| **openBIM** | Abordagem de colaboração e intercâmbio baseada em padrões abertos e fluxos interoperáveis. | Não é um produto, visualizador ou garantia automática de interoperabilidade. |
+| **STEP / SPF** | Estrutura textual de intercâmbio usada pelo arquivo IFC `.ifc`. | A extensão não identifica, por si só, o esquema; consultar `FILE_SCHEMA`. |
+| **IfcRoot** | Superclasse de entidades com identidade global no modelo IFC. | Nem toda entidade IFC deriva de `IfcRoot`; verificar o esquema. |
+| **GlobalId** | Identificador global associado a instâncias derivadas de `IfcRoot`. | Pode mudar em reexportações; não presumir estabilidade sem comparar a origem. |
+| **Pset** | Property Set: conjunto de propriedades associado a objetos ou tipos. | Nome e conteúdo dependem do esquema, elemento e especificação de troca. |
+| **Qto** | Quantity Set: conjunto de quantidades associado a elementos. | Quantidades ausentes não devem ser inferidas a partir de geometria ou de nomes. |
+| **IDS** | Information Delivery Specification: especificação legível por máquina para requisitos de informação em modelos IFC. | Não substitui validação sintática/esquema nem verificação geométrica. |
+| **BCF** | BIM Collaboration Format: formato aberto para tópicos, comentários e viewpoints de coordenação. | Referenciar BCF não significa implementar ou validar toda a API. |
+| **MVD** | Model View Definition: definição de vista/recorte de implementação para um intercâmbio IFC. | Registrar esquema e status publicado; política de implementação não equivale a MVD final. |
+| **bSDD** | buildingSMART Data Dictionary: dicionário de conceitos, classificações e propriedades. | A referência ao serviço não implica integração da plataforma. |
+
+O glossário padroniza o vocabulário usado nas tarefas seguintes; não declara implementação, certificação ou compatibilidade de ferramentas.
+
+## 11. Fontes públicas
 
 Fontes oficiais consultadas em 14/12/2026:
 
