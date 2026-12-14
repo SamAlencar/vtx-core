@@ -32,11 +32,12 @@ class TestScrumKanbanAgentes(unittest.TestCase):
         self.assertIn("marcados como", self.texto)
         self.assertIn("Bloqueado por mais de 1 dia ativo", self.texto)
 
-    def test_pr_aprovado_nao_autoriza_merge_manual(self):
-        self.assertIn("nenhum agente executa merge manual", self.texto)
-        self.assertIn("mecanismo automático do GitHub", self.texto)
-        self.assertIn("permanece aberto", self.texto)
-        self.assertIn("não contornar o bloqueio", self.texto)
+    def test_integracao_automatica_sem_merge_manual_pelo_agente(self):
+        self.assertIn("o autor do PR não mescla o próprio trabalho", self.texto)
+        self.assertIn("mecanismo de integração automática do GitHub", self.texto)
+        self.assertIn("Nenhum agente deve executar merge manual", self.texto)
+        self.assertIn("manter o PR aberto", self.texto)
+        self.assertIn("não contornar portões", self.texto)
 
     def test_eventos_sao_assincronos_e_por_artefato(self):
         self.assertIn("não pressupõe reunião diária", self.texto)
