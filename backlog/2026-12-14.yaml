@@ -167,8 +167,8 @@ tarefas:
   - id: VTX-088
     titulo: "Formato da fila de aprovações do Samuel"
     area: "Plataforma interna"
-    status: "a fazer"
-    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-087 e alinhamento com VTX-064."
+    status: "em andamento"
+    notas: "Contrato v1 em registro/aprovacoes.yaml e backlog/SCHEMA.md; validador offline e testes de estados, datas, IDs e vínculo com backlog/decisoes.yaml. Fila inicial vazia: nenhum pedido ou resposta criado. Somente índice operacional; resposta GitHub e registro central A2 continuam canônicos; sem ações pela plataforma. Dependência VTX-087 segue em andamento e o aceite final da VTX-088 permanece condicionado à sua revisão/integração e à revisão independente deste PR. Sem nova A2; A2-2026-001 citada apenas como liberação de fase."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-115
