@@ -1,10 +1,10 @@
 """VTX-179: telemetria por execução de agente."""
 import json
 import subprocess
-import threading
-from concurrent.futures import ThreadPoolExecutor
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
