@@ -3058,6 +3058,14 @@ tarefas:
     frente no merge 096852f. Total incremental agora: 6 registros completos
     e 9 em curadoria pendente; pendentes não contam como maturidade validada.
     Validador e testes cobrem os dois lotes, inclusive CLI sobre catálogo real.
+    Terceiro lote: cinco documentos adicionais somente como curadoria pendente:
+    onboarding-agente.md (PR #149, merge 3dbd10a), metricas-software-house.md
+    e reducao-de-aprovacoes.md (PR #150, merge 7fc3e09), handoff.md (PR #271,
+    merge 9cca00b) e fluxos/triagem.md (PR #27, merge 7fc6c8e). Os PRs e
+    referências locais foram conferidos; a evidência comprova proveniência,
+    não maturidade, proprietário ou datas de revisão. Total incremental:
+    6 registros completos e 14 em curadoria pendente; VTX-300 segue em
+    andamento e o aceite original permanece inalterado.
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
