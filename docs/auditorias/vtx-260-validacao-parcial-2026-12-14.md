@@ -1,0 +1,62 @@
+# VTX-260 — validação técnica parcial do repositório
+
+- **Data:** 2026-12-14
+- **Repositório/branch:** `SamAlencar/vtx-core` / `main`
+- **Commit-base examinado:** `b8bfca635ea66a4ad4719b62fb1bfb7069380ea7`
+- **Referência anterior registrada:** merge `4249dadb7a254bb464e652377024c32fed4571e0` (PR #239/#240)
+- **Natureza:** validação parcial, somente leitura; não é auditoria integral, pentest, certificação ou teste operacional completo.
+
+## 1. Escopo executado nesta rodada
+
+Foi feita uma verificação pontual, de baixo custo, baseada na API do GitHub e em leitura dos arquivos versionados. O intervalo entre a referência anterior e a HEAD examinada contém 139 commits. O diff agregado foi consultado, mas **não houve inspeção individual de 100% dos arquivos alterados**; por isso, o requisito de cobertura integral do procedimento permanece pendente.
+
+Arquivos/configurações lidos diretamente nesta rodada:
+
+- `.github/workflows/testes.yml` — workflow de CI atualmente único em `.github/workflows/`;
+- `.github/rulesets/protecao-main.json` — declaração versionada do ruleset;
+- `.github/hooks/bloquear_segredo.py` — hook fail-closed para payload inválido, segredos e comandos destrutivos;
+- `.github/prompts/auditar-repositorio.prompt.md` e `knowledge/processos/auditoria-periodica.md` — instruções e procedimento normativo;
+- `SECURITY.md`, `.pre-commit-config.yaml`, `pyproject.toml` e `backlog/SCHEMA.md`.
+
+Também foram consultados a árvore recursiva do repositório (1.071 entradas, sem truncamento), o backlog mestre/diário, a API de rulesets e a execução mais recente de CI da HEAD-base.
+
+## 2. Evidências verificadas
+
+| Verificação | Evidência | Resultado/limite |
+|---|---|---|
+| Integridade da árvore consultada | API GitHub: árvore recursiva de `main`, 1.071 entradas, `truncated=false` | Inventário estrutural obtido; não equivale à leitura individual de todos os arquivos. |
+| Superfície de CI | Apenas `.github/workflows/testes.yml` aparece na árvore atual de `.github/workflows/` | Workflow localizado e lido integralmente. |
+| CI da HEAD-base | Run [49401933793](https://github.com/SamAlencar/vtx-core/actions/runs/49401933793), evento `push`, HEAD `b8bfca635ea66a4ad4719b62fb1bfb7069380ea7` | **18/18 jobs concluídos com sucesso**, incluindo `unittest`, `lint-python`, `lint-markdown`, seis jobs `npm audit`, `qualidade` e `ci-required`. Evidência de CI automatizada, não de testes operacionais manuais. |
+| Conteúdo do job qualidade | Workflow executa validadores de backlog/catálogo/INDEX/roteamento/memória, paridade do ROADMAP, links, Gitleaks no histórico completo e validação do hook pre-commit | A execução do job `qualidade` passou no run acima. O hook pre-commit declara explicitamente limite de dependências transitivas não lockadas. |
+| Ruleset efetivo da main | API `GET /repos/SamAlencar/vtx-core/rulesets/29515867` | Ruleset “Proteção da main” com `enforcement=active`, condição `refs/heads/main`, bloqueio de exclusão/non-fast-forward, PR obrigatório e checks `unittest`, `lint-python`, `qualidade`, `ci-required`. `current_user_can_bypass=never`. |
+| Política de reporte | `SECURITY.md` | Reporte privado do GitHub é preferido quando habilitado; documento não anuncia canal alternativo não verificado nem SLA. |
+| Hook local | `.github/hooks/bloquear_segredo.py` | Código lido: payload ausente/ambíguo/inválido resulta em `deny`; padrões cobrem caminhos comuns de segredos e operações Git destrutivas. Não foi executado teste manual adicional nesta rodada. |
+
+## 3. Achado confirmado
+
+### A-12 — Divergência entre ruleset versionado e ruleset efetivo
+
+- **Severidade:** Médio (P2).
+- **Estado:** confirmado por comparação de fontes.
+- **Evidência versionada:** `.github/rulesets/protecao-main.json` declara `allowed_merge_methods: ["squash"]` e `strict_required_status_checks_policy: false`.
+- **Evidência efetiva:** API do ruleset ativo `29515867` retorna `allowed_merge_methods: ["merge", "squash", "rebase"]` e `strict_required_status_checks_policy: true`.
+- **Impacto:** o arquivo versionado não reproduz fielmente a configuração administrativa efetiva; revisões futuras podem interpretar incorretamente os métodos permitidos e a exigência de atualização da branch.
+- **Disposição:** existe item correlato VTX-250 (“Proteção de branch e portões do GitHub verificados”), cuja área/responsabilidade é Integração Cursor/F9. Esta frente de Qualidade não alterou o arquivo nem a configuração e não assumiu a tarefa de outra área. Encaminhar A-12 ao produtor responsável por VTX-250 para reconciliar a fonte declarativa com a configuração efetiva, preservando a decisão A2 já registrada.
+- **Critério de aceite sugerido:** declaração versionada e ruleset efetivo coerentes, com evidência de leitura posterior pela API; qualquer mudança administrativa segue o fluxo A2 aplicável.
+
+## 4. Verificações não realizadas / limites explícitos
+
+- Não foi feita inspeção individual de todos os 139 commits ou de 100% dos arquivos alterados desde a referência anterior.
+- A API de proteção clássica de branch retornou HTTP 403 (“Resource not accessible by integration”); portanto, essa superfície não foi confirmada por esse endpoint. O ruleset efetivo foi consultado separadamente e está ativo.
+- Não foram executados localmente comandos de bootstrap, testes, lint, restauração de backup ou testes de editores/runtimes; não foram instaladas dependências nem baixadas ferramentas.
+- Não foram testadas integrações externas, contas, credenciais, dados pessoais, sistemas de clientes, permissões de terceiros ou ambientes de produção.
+- Não houve teste controlado de push direto, restauração real, revisão de documentos fora da amostra ou medição de tendência/duração de múltiplos ciclos de CI.
+- A revisão independente deste relatório ainda está pendente.
+
+## 5. Estado da VTX-260
+
+**Parcial nomeado:** a configuração central de CI, o ruleset efetivo consultável, a declaração versionada, o hook fail-closed e a política de reporte foram inspecionados; a execução automatizada mais recente na HEAD-base passou 18/18 jobs. Foi identificado o achado A-12 e vinculado à VTX-250 existente.
+
+**Não declarar auditoria integral nem concluir VTX-260.** Permanecem pendentes a inspeção de 100% das alterações e configurações críticas, amostragem representativa das demais áreas, testes operacionais da seção 6 do procedimento, verificação das integrações/backup/restauração, análise de instabilidade do CI em janela comparável, disposição/revisão independente de todos os achados e validação técnica ampla prevista no aceite.
+
+Nenhuma configuração, permissão, visibilidade, credencial, branch protection, publicação, integração ou dado foi alterado. Nenhuma despesa foi incorrida. Nenhuma decisão A2 foi tomada ou presumida.
