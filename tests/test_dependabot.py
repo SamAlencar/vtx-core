@@ -60,12 +60,15 @@ class TestDependabot(unittest.TestCase):
         self.assertEqual(gate["if"], "always()")
         self.assertEqual(set(gate["needs"]), set(jobs) - {"ci-required"})
 
-    def test_politica_exige_ci_e_veredito_sem_merge_automatico(self) -> None:
+    def test_politica_exige_ci_aprovacao_e_merge_pelo_verificador(self) -> None:
         texto = self.politica.lower()
         self.assertIn("ci verde", texto)
         self.assertIn("veredito de aprovação", texto)
+        self.assertIn("na head exata revisada", texto)
         self.assertIn("não habilitar auto-merge", texto)
-        self.assertIn("nenhum agente executa merge manual", texto)
+        self.assertIn("não integra o próprio pr", texto)
+        self.assertIn("executa o merge manual", texto)
+        self.assertIn("auto-merge e aprovação automática desativados", texto)
 
 
 if __name__ == "__main__":
