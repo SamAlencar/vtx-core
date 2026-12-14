@@ -2,8 +2,7 @@
 """VTX-248: previsão de conclusão por fase (otimista e realista) a partir do throughput medido nos diários.
 
 Método de knowledge/gestao/estimativas.md (VTX-030): throughput por dia ativo, fração de dias ativos e faixa
-otimista a P85, sem story points. A unidade é a tarefa, nos dois lados: o throughput conta tarefas concluídas
-(o histórico já mistura P e M), então P e M valem 1 e G vale 2 (será quebrada no refinamento antes de executar).
+otimista a P85, sem story points. O relatório separa tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). O throughput histórico conta tarefas concluídas; a previsão aproxima G como duas tarefas equivalentes até sua decomposição.
 A data-base é a do diário mais recente, não o relógio, para o ROADMAP gerado ser reproduzível.
 Uso: python scripts/previsao_backlog.py [dir_backlog]
 """
@@ -17,7 +16,7 @@ from datetime import date, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from backlog_lib import carregar
 
-PESO = {"P": 1, "M": 1, "G": 2}  # em tarefas, a mesma unidade do throughput
+PESO = {"P": 1, "M": 1, "G": 2}  # unidades de esforço equivalentes; G será decomposta antes de executar
 PESO_SEM_TAMANHO = 1
 JANELA_DIAS = 28
 EXECUTAVEIS = {"a fazer", "em andamento"}
