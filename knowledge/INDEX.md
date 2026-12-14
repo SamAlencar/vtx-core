@@ -13,6 +13,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 
 | Quero... | Documento inicial |
 |---|---|
+| verificar alterações por área e rodar checks rápidos | [Verificador rápido](../scripts/verificar.py), [capacidade e escalação](processos/capacidade-e-escalacao.md) |
 | começar uma tarefa e carregar contexto | [Cartão de partida](processos/cartao-de-partida.md) |
 | montar pacote de contexto e reduzir tokens | [Pacote de contexto](processos/pacote-de-contexto.md) |
 | escolher papel/agente | [Roteador de papel](processos/roteador-de-papel.md) e `scripts/roteador_papel.py` |
@@ -24,7 +25,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | desenvolver aplicativo mobile | [Mobile](tecnologia/mobile.md) |
 | planejar testes e QA | [Testes e qualidade](engenharia/testes-e-qualidade.md) |
 | configurar Git e CI/CD | [Git e CI/CD](engenharia/git-e-ci-cd.md) |
-| revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md) |
+| revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md) e [relatório Gitleaks do núcleo](seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md) |
 | instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
 | fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
 | versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
@@ -32,7 +33,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
 | retomar tarefa pausada | [Memória de projeto](processos/memoria-de-projeto.md) |
-| usar biblioteca ou repositório externo | [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
+| usar biblioteca ou repositório externo | [Protocolo search-first](processos/busca-de-repositorios.md), [simulações VTX-267](../docs/auditorias/vtx-267-simulacoes-search-first.md) e [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
 | entregar e mesclar | [Porta para produção](processos/porta-para-producao.md) |
 
 **Contrato para novos documentos roteáveis:** incluir entrada em roteamento.json com todos os metadados obrigatórios e uma intenção simulada que encontre o documento no top 3. Validar com `python scripts/validar_index.py` e `python -m unittest tests.test_validar_index`. Documentos fora da descoberta por intenção permanecem no catálogo geral, sem serem anunciados como roteáveis.

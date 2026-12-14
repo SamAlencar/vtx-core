@@ -102,8 +102,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 10
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/fluxo-entre-agentes.md
+  notas: 'SOP em duas fases: desenvolvimento excepcional do repositório-base (verificador autorizado mescla após CI verde e revisão na HEAD exata; produtor não integra o próprio PR) e futura operação com clientes (integração automática, identidade diferente VTX-227 como meta). Estado allow_auto_merge=false registrado como pendência VTX-250. PR #220 sincronizado; CI e revisão na HEAD final pendentes. Aceite: documentos distinguem as fases, VTX-227 como meta, diário registrado e testes de contrato verdes.'
+
 - id: VTX-066
   titulo: Guia de classificação e triagem de projetos (inclui híbridos)
   fase: F1
@@ -205,22 +208,31 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 18
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/engenharia-de-requisitos.md
+  notas: 'Documento ampliado com IDs estáveis, ciclo de vida, registro mínimo, verificação versus validação, matriz de rastreabilidade, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados; CI e revisão independente pendentes.'
+
 - id: VTX-012
   titulo: Scrum e Kanban adaptados a agentes
   fase: F1
   area: Base de Conhecimento
   prioridade: 19
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/scrum-kanban-agentes.md
+  notas: 'Documento revisado para estados reais, métricas históricas, WIP e integração pelo verificador autorizado após CI verde e revisão na HEAD exata; VTX-012 segue em andamento até fechamento com evidência de uso real.'
+
 - id: VTX-013
   titulo: 'Operação de agentes: prompts, contexto e memória'
   fase: F1
   area: Base de Conhecimento
   prioridade: 20
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/operacao-de-agentes.md
+  notas: 'Documento revisado para prompt autocontido, checkpoint, hierarquia de instruções, conteúdo não confiável e proteção de secrets/PII. Revisão independente apontou três ajustes: qualificar a regra de merge, registrar o status no diário e unificar a nota de handoff com o checkpoint do §9. Correções aplicadas nesta branch; PR #218 aguarda sincronização com a main, CI e nova revisão na HEAD final. Parcial: evidência de uso real do prompt/checkpoint permanece necessária para conclusão.'
+
 - id: VTX-014
   titulo: Governança e aprovações (humano no circuito)
   fase: F1
@@ -2364,56 +2376,56 @@ tarefas:
   fase: F9
   area: Integração VS Code
   prioridade: 94
-  status: a fazer
+  status: concluído
   entregavel: knowledge/templates/vscode/README.md
-  notas: 'Pedido do Samuel em 12/12/2026: adaptar o vtx-core também ao VS Code, além do Cursor, começando por incluir as modificações no backlog. Tarefa fundacional: decidir e registrar a fonte única de cada regra (AGENTS.md e knowledge/ mandam; .cursor/rules/ e .github/ são superfícies geradas ou ponteiros curtos, nunca duas cópias editáveis do mesmo texto), com tabela de equivalência Cursor x VS Code/Copilot (regra sempre ativa, regra por glob, prompt/comando, skill, hook, MCP, agente por papel) e o que NÃO portar. Renomear a fase F9 para "Integração com Cursor e VS Code e operação" no backlog mestre. Aceite: README com o mapa, a decisão de fonte única e a ordem VTX-238 a VTX-244; nenhum arquivo de customização criado ainda nesta tarefa; INDEX da base de conhecimento atualizado e validar_backlog verde.'
+  notas: 'Concluída no PR #103, merge 77145d7526e923299ab5dbc27c1185b809297de6; CI run 48968105818 success. README estabelece fonte única e mapa de equivalência Cursor x Copilot, com ordem VTX-238 a VTX-244.'
 - id: VTX-238
   titulo: 'VS Code: instruções globais e por caminho (.github/copilot-instructions.md e instructions/)'
   fase: F9
   area: Integração VS Code
   prioridade: 95
-  status: a fazer
+  status: concluído
   entregavel: .github/copilot-instructions.md + .github/instructions/
   depende_de:
   - VTX-237
-  notas: 'Criar .github/copilot-instructions.md curto (idioma pt-BR, governança A0-A3, quem produz não aprova o próprio trabalho, porta de merge, economia de contexto) só com ponteiros para AGENTS.md e knowledge/, sem copiar SOP. Criar .github/instructions/<nome>.instructions.md com applyTo espelhando os globs atuais de .cursor/rules/assuntos/ (testes-api, frontend-seguranca), .cursor/rules/stacks/ (comum, typescript, react, react-native, python) e os papéis de templates/projeto/.cursor/rules/papeis/ (planejamento, execucao), na versão sem caminhos que só existem no vtx-core quando for para o cliente (VTX-242). Aceite: cada .instructions.md tem frontmatter válido com applyTo igual ao glob da regra Cursor correspondente (teste de paridade), nenhum caminho citado inexistente e limite de linhas igual ao das regras geridas.'
+  notas: 'Concluída no PR #104, merge ca8bb5dbc2b5fdb61ea285724dcf01794713a653; CI run 48969289639 success. Instruções globais e por caminho foram adicionadas com ponteiros curtos e applyTo alinhado.'
 - id: VTX-239
   titulo: 'VS Code: prompt files dos fluxos repetíveis (.github/prompts/)'
   fase: F9
   area: Integração VS Code
   prioridade: 96
-  status: a fazer
+  status: concluído
   entregavel: .github/prompts/
   depende_de:
   - VTX-238
-  notas: 'Criar .github/prompts/<nome>.prompt.md apenas para fluxos que a VTX já repete e que hoje vivem em knowledge/processos/: executar tarefa do backlog (plano, branch, testes, diário, PR), revisar PR pela porta oficial (CI verde e veredito na HEAD exata, sem autoaprovação), registrar o diário do backlog e auditar um repositório sem alterar nada. Frontmatter com description e agent/tools mínimos; corpo curto apontando para o processo em knowledge/, sem duplicar o SOP. Aceite: cada prompt é invocável com / no chat do VS Code, declara entradas e critério de parada (A2 para escopo, custo, produção, comunicação externa e credencial) e nenhum prompt autoriza merge, deploy ou gasto.'
+  notas: 'Concluída no PR #111, merge 33014926b20af61ac5cb51ceb3ece57b0d564539; CI run 48973176722 success. Prompt files dos fluxos repetíveis foram adicionados sem duplicar os processos de knowledge.'
 - id: VTX-240
   titulo: 'VS Code: skills e agentes por papel (.github/skills/ e .github/agents/)'
   fase: F9
   area: Integração VS Code
   prioridade: 97
-  status: a fazer
+  status: concluído
   entregavel: .github/skills/ + .github/agents/
   depende_de:
   - VTX-237
-  notas: 'Inventariar as skills já adotadas (registro de ferramentas e VTX-081) e portar só as adotadas para .github/skills/<nome>/SKILL.md com name/description no frontmatter, sem criar skill nova por entusiasmo. Criar .github/agents/<papel>.agent.md para os papéis que já existem (orquestrador e revisor, no mínimo) com ferramentas mínimas por papel: quem implementa não aprova o próprio PR e o revisor não escreve código na mesma entrega. Aceite: nenhuma skill/agente concede ferramenta além do papel, descrições disparam só na tarefa certa (teste de frontmatter e de caminhos) e o mapa da VTX-237 passa a listar o que foi portado e o que ficou de fora, com motivo.'
+  notas: 'Concluída no PR #112, merge ae82dc94fe199c465fa582bca425b9608b32fdc1; CI run 48973718203 success. Skills e agentes por papel foram portados com ferramentas mínimas e validação de frontmatter/caminhos.'
 - id: VTX-241
   titulo: 'VS Code: hooks determinísticos e MCP com menor privilégio (.github/hooks/ e .vscode/mcp.json)'
   fase: F9
   area: Integração VS Code
   prioridade: 98
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: .github/hooks/ + .vscode/mcp.json
   depende_de:
   - VTX-237
-  notas: 'Hooks em .github/hooks/*.json só para guardrails determinísticos já adotados (ex.: bloquear leitura de segredo, rodar o validador do backlog ao fim da sessão), com script versionado, revisado e testado; hook nunca aprova merge, deploy ou gasto e falha fechado só onde o risco justifica. .vscode/mcp.json só com servidores já adotados no registro de ferramentas, sem segredo no arquivo (variável de ambiente ou input do VS Code), menor privilégio e somente-leitura por padrão; servidor novo ou credencial nova é A2 do Samuel. Aceite: JSON válido nos dois lugares, nenhum token/senha versionado (teste), cada servidor/hook listado no mapa da VTX-237 com dono, permissão e como desligar.'
+  notas: 'Concluída no PR #115, merge 33be71a3878aae1c18063f9230cddf0a4deea47a; CI run 48979027226 success. Hooks determinísticos e configuração MCP sem segredo foram adicionados e validados.'
 - id: VTX-242
   titulo: 'VS Code no repositório do cliente: template, bootstrap e ressincronização'
   fase: F9
   area: Integração VS Code
   prioridade: 99
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: templates/projeto/.github/ + templates/projeto/.vscode/mcp.json + scripts/sincronizar_regras.py
   depende_de:
@@ -2421,29 +2433,29 @@ tarefas:
   - VTX-239
   - VTX-240
   - VTX-241
-  notas: 'Espelhar a VTX-236 para o VS Code: versão própria do cliente das instruções/prompts/skills em templates/projeto/.github/, .vscode/mcp.json do cliente sem servidor nem caminho do vtx-core, e entrada na lista GERIDOS de scripts/sincronizar_regras.py (origem para destino) para o bootstrap dos quatro tipos e a ressincronização levarem tudo sem cópia duplicada. O AGENTS.md do template passa a apontar para as duas superfícies (Cursor e VS Code). Aceite: projeto gerado pelos quatro tipos recebe os arquivos, caminhos citados existem no cliente, --verificar sai com 0 e nenhum arquivo do cliente cita knowledge/ nem outro caminho só do vtx-core (teste igual ao da VTX-236).'
+  notas: 'Concluída no PR #116, merge a40be12f615c277b9d21b53e729e07296698f797; CI run 48981669587 success. Template, bootstrap e GERIDOS passaram a incluir a superfície VS Code dos clientes; dependência da VTX-255 resolvida.'
 - id: VTX-243
   titulo: 'VS Code: validação automática da paridade Cursor x Copilot no CI'
   fase: F9
   area: Integração VS Code
   prioridade: 100
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: tests/test_vscode_customizacoes.py
   depende_de:
   - VTX-242
-  notas: 'Teste no CI que guarda a adaptação: frontmatter válido (applyTo, name/description de skill, description de prompt), globs iguais aos das regras Cursor correspondentes, JSON válido em .github/hooks/ e .vscode/mcp.json, nenhum segredo versionado, caminhos citados existentes na raiz e no cliente gerado, e paridade de cobertura (regra nova no Cursor sem equivalente no VS Code, ou o contrário, falha com mensagem que nomeia o arquivo). Aceite: o teste falha de propósito ao remover um equivalente ou quebrar um applyTo, passa na main e roda no job unittest existente, sem job novo.'
+  notas: 'Concluída no PR #118, merge 971923f865ee2ef6fab0cbdecd69285ae1322514; CI run 48983989559 success. Testes de paridade Cursor x Copilot foram adicionados ao job unittest.'
 - id: VTX-244
   titulo: 'VS Code: piloto de uso real e guia curto de operação'
   fase: F9
   area: Integração VS Code
   prioridade: 101
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: knowledge/templates/vscode/README.md
   depende_de:
   - VTX-243
-  notas: 'Fechar a adaptação com uso real: executar uma tarefa pequena do backlog só pelo VS Code/Copilot (instruções, um prompt file e uma skill) e registrar no README da VTX-237 o que carregou, o que não carregou e os ajustes feitos, com um guia curto de operação (como invocar prompt, como conferir se a instrução por caminho entrou, como desligar hook/MCP). Aceite: registro do piloto com evidência (PR da tarefa) e nenhuma lacuna aberta sem virar tarefa nova no backlog.'
+  notas: 'Concluída no PR #119, merge 005809f1c025ee3df7071b5bbe1cfabb650dd455; CI run 48986013105 success. Guia curto e registro do piloto via conector GitHub foram aprovados após correções. Limite preservado: sessão real nos editores do Samuel permanece na VTX-279.'
 
 - id: VTX-245
   titulo: 'med-hub HU-01: cadastro, login e recuperação de senha'
@@ -2549,12 +2561,12 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 17
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: scripts/sincronizar_regras.py
   depende_de:
   - VTX-242
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. A ressincronização existe, mas nada avisa quando um cliente gerado fica defasado. Aceite: --verificar em lote lista clientes defasados sem escrever, com teste em cliente simulado.'
+  notas: 'A implementação de --verificar-lote e os testes de cliente atualizado/desatualizado, manifesto inválido/vazio e ausência de escrita já estão na main (scripts/sincronizar_regras.py; tests/test_sincronizar_regras.py). CI main run 49175375250 concluiu com sucesso em 12/12 jobs. A branch antiga vtx-255-verificacao-lote-clientes não é mais fonte de verdade. A dependência VTX-242 foi concluída pelo PR #116 (merge a40be12; CI run 48981669587 success). VTX-255 permanece em andamento até validar o inventário completo de repositórios-clientes gerados; nenhum inventário operacional foi localizado no vtx-core, e os projetos-piloto estão fora deste escopo.'
 - id: VTX-256
   titulo: 'Ciclo de vida do cliente: suporte, manutenção e offboarding'
   fase: F14
@@ -2601,12 +2613,12 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 22
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/processos/auditoria-periodica.md
   depende_de:
   - VTX-239
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-04. Definir cadência explícita (mensal como padrão inicial, revisável), escopo mínimo, checklist versionado, comandos/amostragem, severidade, responsável, evidência e vínculo de cada achado a tarefa/PR; auditoria somente leitura pelo prompt auditar-repositorio. Aceite: procedimento permite repetir o ciclo, cada achado tem evidência, severidade, decisão (tarefa ou descarte justificado), responsável e referência de fechamento; primeira execução registrada no diário.'
+  notas: 'Implementação do procedimento somente-leitura concluída no PR #169 (merge a3879b4); revisão independente aprovada na HEAD 562ef2b6e1a07bf6bd863c6bd9c858e809d28967 e CI run 49141042733 success. O procedimento define cadência, escopo, amostragem, comandos, severidade, disposição, responsáveis, checklist e modelo; o prompt auditar-repositorio aponta para a fonte normativa. O primeiro ciclo está registrado no relatório docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md (PR #154), com limites explícitos. Permanece em andamento até o fechamento verificado dos achados e a validação técnica ampla prevista no próprio PR #169.'
 - id: VTX-261
   titulo: 'Template de estimativa e escopo técnico para proposta'
   fase: F14
@@ -2623,12 +2635,12 @@ tarefas:
   fase: F6
   area: Templates
   prioridade: 24
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: templates/CHANGELOG.md
   depende_de:
   - VTX-242
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Mudança em template gerado registra versão e impacto no cliente; a ressincronização cita a versão aplicada. Aceite: changelog iniciado com o estado atual e regra de bump escrita.'
+  notas: 'Concluída no PR #179, integrado em 13/12/2026 (merge 18f8e02c81e6af2c1f9aa0f2f6178268ea38bb9d). Revisão independente aprovada na HEAD 4be482d51c527319f3e4ad007d7adef2ae256f06; CI run 49148612735 success. Entrega: templates/VERSION como fonte SemVer, templates/CHANGELOG.md com baseline 1.0.0 e política de versão/impacto, marcador .vtx/template-version na sincronização, validação SemVer antes de escrever e testes para versões inválidas/ausência de escrita. A VTX-242 já estava concluída no PR #116. Nenhuma sincronização ou migração automática de clientes foi executada.'
 - id: VTX-263
   titulo: 'Cartão de partida do agente em até 2 mil tokens'
   fase: F1
@@ -2674,12 +2686,12 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 29
-  status: a fazer
+  status: concluído
   tamanho: P
-  entregavel: knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md
+  entregavel: knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md + docs/auditorias/vtx-267-simulacoes-search-first.md + tests/test_busca_repositorios.py
   depende_de:
   - VTX-266
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, orientação para agentes buscarem repositórios que ajudem. Ordem: template ou módulo VTX, catálogo adotado, documentação oficial, candidato externo; timebox, eliminação rápida, pontuação, licença, supply chain, classificação A0-A3, registro ou ADR e proibições; espelhar nas superfícies Cursor e Copilot sem duplicar a fonte. Aceite: três buscas simuladas (biblioteca comum, skill ou MCP, candidato sem licença) terminam com decisão registrada e nenhum código de terceiro executado.'
+  notas: 'Concluída no PR #198, integrado automaticamente em 13/12/2026 (merge b121063f85859a82a6a2933853313626894ecf63). Revisão independente aprovada na HEAD 801bc3092294af10cbc5bc5e2f568a9a18308b8b e CI run 49177156425 success (12 checks). Três simulações documentais registram reuso de Zod local (A0), reuso de skill MIT com pin/licença conferidos (A0) e rejeição de candidato sem licença (não copiar); testes validam decisões e referências locais. Nenhum código externo foi clonado, instalado ou executado.'
 - id: VTX-268
   titulo: 'Golden paths anotados para padrões recorrentes'
   fase: F8
@@ -2696,10 +2708,10 @@ tarefas:
   fase: F10
   area: Automação
   prioridade: 31
-  status: a fazer
+  status: em andamento
   tamanho: M
-  entregavel: scripts/verificar.py
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Comando único que detecta áreas alteradas e roda verificações rápidas proporcionais, devolvendo resumo curto com arquivo, linha, causa provável e próximo comando; não substitui o CI completo. Aceite: mudanças em Python, TypeScript, Markdown e backlog escolhem verificações corretas e falha proposital produz resumo acionável sem despejar o log inteiro.'
+  entregavel: scripts/verificar.py + tests/test_verificar.py
+  notas: 'Implementação de scripts/verificar.py e testes em andamento. A revisão independente identificou que arquivos deletados eram encaminhados a lint/testes por arquivo; correção filtra caminhos inexistentes para verificações por arquivo, preserva o gatilho do verificador de links para Markdown deletado e adiciona testes de exclusão de .py/.md/.ts. O índice e o roadmap apontam para o script e testes. Não instala dependências; manter em andamento até CI e nova revisão independente na HEAD corrigida.'
 - id: VTX-270
   titulo: 'Doctor de ambiente e toolchain reproduzível'
   fase: F9
@@ -2719,7 +2731,7 @@ tarefas:
   status: em andamento
   tamanho: P
   entregavel: knowledge/processos/capacidade-e-escalacao.md
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Por tipo e risco de tarefa: contexto mínimo, ferramentas, tamanho máximo de lote, necessidade de exemplo, capacidade mínima recomendada, sinais de decomposição e gatilhos de escalação. Aceite: três tarefas reais classificadas sem ambiguidade e o pacote de contexto da VTX-264 usa a matriz. Não depende da orquestração ampla VTX-063: a matriz é insumo independente para dimensionar tarefas.'
+  notas: 'Matriz ampliada para 13 tarefas com perfil explícito no pacote e tabela operacional de contexto mínimo, ferramentas/evidências, limite inicial de lote e gatilhos de decomposição/escalação. VTX-255/260/269/271/276/300 agora têm classificação e justificativa alinhadas entre código, documento e testes. Limites de lote são guardrails iniciais, não capacidade medida. Aceite: três tarefas reais classificadas sem ambiguidade e pacote de contexto com perfil explícito coerente; testes verificam alinhamento entre documento e código. Permanecem pendentes validação em tarefas reais adicionais e revisão independente; VTX-271 segue em andamento.'
 - id: VTX-272
   titulo: 'Memória de projeto com frescor, compactação e checkpoint'
   fase: F1
@@ -2771,21 +2783,22 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 38
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/ferramentas/versoes-pinadas.md
   depende_de:
   - VTX-266
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Versão adotada, documentação oficial, changelog, exemplo local e itens depreciados por stack. Reutilizar knowledge/ferramentas/versoes-pinadas.md, que já é a fonte existente; não criar arquivo paralelo versoes-e-fontes.md. Aceite: agente confirma API e versão sem busca aleatória e divergência entre template, lockfile e registro falha ou gera alerta de revisão.'
+  notas: 'Incremento sobre a fonte existente: baseline de Node/npm e versões resolvidas de API, Web Next e Site; pins diretos do pyproject; links oficiais; lacunas explícitas para Expo e lockfile Python. API e Site alinhados ao packageManager npm@11.21.1 já usado pelo Web Next. Testes comparam manifests, lockfiles e pins Python sem rede. Parcial: validar CI e revisão independente; a matriz não afirma versões upstream mais recentes.'
 - id: VTX-248
   titulo: Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)
   fase: F5
   area: Gestão
   prioridade: 12
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/ROADMAP.md + scripts/previsao_backlog.py
-  notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção.'
+  notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção. Incremento atual: corrigida a distinção entre tarefas distintas e unidades ponderadas (P/M=1, G=2); PR #219 aberto. Parcial: preservar a rastreabilidade do aceite, alinhar a saída gerada ao gerador e concluir revisão independente/CI na HEAD atualizada.'
+
 - id: VTX-277
   tamanho: M
   titulo: 'Comando único de partida plug and play'
@@ -3012,7 +3025,7 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_catalogo_coringa.py
-  notas: 'Origem: achados A-09 e A-11 do PR #154. Incremento inicial: knowledge/catalogo.yaml registra metadados com evidência para 4 de 107 documentos Markdown catalogáveis; scripts/validar_catalogo.py detecta ausência de registro, campos ausentes, tipo/maturidade inválidos, referências locais quebradas/fora do repositório e revisão vencida. knowledge/INDEX.md documenta o processo e a cobertura incremental. Testes novos cobrem ausência, metadado, referência, vencimento e maturidade, preservando os testes do catálogo de recursos. Restam 103 documentos sem registro; não inferir proprietário, maturidade ou revisão. Tarefa permanece em andamento até curadoria dos registros restantes. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
+  notas: 'Origem: achados A-09 e A-11 do PR #154. Incremento inicial, incluindo o guia VS Code catalogado no PR #208 como experimental e o relatório Gitleaks catalogado no PR #213, ambos com evidência; knowledge/catalogo.yaml registra metadados com evidência para 6 de 108 documentos Markdown catalogáveis; scripts/validar_catalogo.py detecta ausência de registro, campos ausentes, tipo/maturidade inválidos, referências locais quebradas/fora do repositório e revisão vencida. knowledge/INDEX.md documenta o processo e a cobertura incremental. Testes novos cobrem ausência, metadado, referência, vencimento e maturidade, preservando os testes do catálogo de recursos. Restam 102 documentos sem registro; não inferir proprietário, maturidade ou revisão. Tarefa permanece em andamento até curadoria dos registros restantes. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'

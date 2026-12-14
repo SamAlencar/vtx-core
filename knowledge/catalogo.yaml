@@ -28,10 +28,11 @@ documentos:
     proprietario: agente-orquestrador
     revisado_em: "2026-12-12"
     revisar_em_dias: 90
-    evidencia: "VTX-267; protocolo search-first aprovado e teste de consistência existente."
+    evidencia: "VTX-267; três simulações search-first documentadas; testes verificam decisões e fontes locais citadas, sem execução de código externo."
     referencias:
       - .github/prompts/buscar-repositorio.prompt.md
       - knowledge/ferramentas/versoes-pinadas.md
+      - docs/auditorias/vtx-267-simulacoes-search-first.md
   - caminho: knowledge/processos/capacidade-e-escalacao.md
     tipo: processo
     maturidade: experimental
@@ -41,3 +42,24 @@ documentos:
     evidencia: "VTX-271; matriz inicial de capacidade e escalação em uso piloto."
     referencias:
       - backlog/projeto.yaml
+  - caminho: knowledge/templates/vscode/README.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-12"
+    revisar_em_dias: 30
+    evidencia: "VTX-237 a VTX-244; PRs #103, #104, #111, #112, #115, #116, #118 e #119 integrados com CI e revisão aprovados. O guia registra que a sequência foi exercitada pelo conector do GitHub, mas a sessão real no VS Code do Samuel permanece pendente na VTX-279."
+    referencias:
+      - backlog/2026-12-12.yaml
+      - tests/test_vscode_customizacoes.py
+      - docs/planos/2026-12-12-vtx-244.md
+  - caminho: knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md
+    tipo: relatorio
+    maturidade: validado
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-13"
+    revisar_em_dias: 365
+    evidencia: "Workflow run 49115919251; Gitleaks 8.30.1 examinou 572 commits e ~7,72 MB do histórico disponível no HEAD 6f1d3c65aff725489c240310fcd1ac1b756586e6; resultado sem vazamentos."
+    referencias:
+      - .github/workflows/testes.yml
+      - knowledge/INDEX.md
