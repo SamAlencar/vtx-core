@@ -85,13 +85,15 @@ def refs_git(repositorio: Path) -> dict[str, str]:
     }
 
 
-def verificar_restauracao(bundle: Path, refs_originais: dict[str, str]) -> None:
+def verificar_restauracao(bundle: Path, refs_originais: dict[str, str]) -> float:
+    inicio = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="vtx-restore-test-") as temporario:
         restaurado = Path(temporario) / "restaurado.git"
         executar(["git", "clone", "--mirror", str(bundle), str(restaurado)])
         executar(["git", "fsck", "--full", "--strict"], cwd=restaurado)
         if refs_git(restaurado) != refs_originais:
             raise RuntimeError(f"Refs divergentes na restauração do snapshot {bundle.name}.")
+    return round(time.monotonic() - inicio, 3)
 
 
 def nome_snapshot(nome: str, instante: datetime) -> str:
@@ -115,15 +117,26 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
 
     executar(["git", "fsck", "--full", "--strict"], cwd=espelho)
     refs = refs_git(espelho)
+    ultimo_commit = executar(["git", "log", "-1", "--format=%cI", "--all"], cwd=espelho)
     instante = datetime.now(UTC)
     bundle = destino / nome_snapshot(repositorio.nome, instante)
     executar(["git", "bundle", "create", str(bundle), "--all"], cwd=espelho)
     executar(["git", "bundle", "verify", str(bundle)], cwd=espelho)
-    verificar_restauracao(bundle, refs)
+    rto = verificar_restauracao(bundle, refs)
+    rpo = (
+        max(0.0, (instante - datetime.fromisoformat(ultimo_commit)).total_seconds())
+        if ultimo_commit else None
+    )
     return {
         "nome": repositorio.nome,
         "snapshot": bundle.name,
+        "snapshot_em": instante.isoformat(),
+        "ultimo_dado_recuperavel_em": ultimo_commit or None,
+        "rpo_observado_segundos": round(rpo, 3) if rpo is not None else None,
+        "rto_observado_segundos": rto,
+        "bundle_bytes": bundle.stat().st_size,
         "refs": len(refs),
+        "integridade": "git-fsck-e-bundle-verify-ok",
         "restauracao": "validada",
         "duracao_segundos": round(time.monotonic() - inicio, 3),
     }

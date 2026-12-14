@@ -27,3 +27,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Atualização retrospectiva após a auditoria da onda 1. PR #220 mesclado em 661e96a7b88c6200f6a7481adfe3e1d471747549; HEAD revisada 51b857184a60f1589baccfdc5a290283710678a4, CI 12/12 e veredito aprovado nessa HEAD. O SOP e o mestre já descrevem corretamente a fase excepcional do repositório-base e a futura operação com clientes. Corrigido o registro desatualizado que dizia CI/revisão pendentes. Parcial nomeado mantido conforme veredito: VTX-227 (review por identidade distinta na operação com clientes) e VTX-250 (proteção administrativa da branch; A2 do Samuel). Sem alteração de configuração administrativa."
+
+  - id: VTX-251
+    titulo: "Backup e restauração testada do núcleo e dos clientes"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Onda 6 iniciada após fechamento da onda 5 (PR #235 integrado em 978e2cf). Incremento no branch vtx-251-rpo-rto-evidencias: scripts/backup.py passa a registrar instante do snapshot, data do commit mais recente recuperável, RPO aproximado para histórico Git, RTO isolado da restauração, tamanho do bundle e resultado de integridade; tests/test_backup.py cobre os campos e knowledge/operacao/backup-e-restauracao.md documenta fórmulas e limites. Ensaios continuam sintéticos/locais: não houve execução com manifesto real, cópia para destino externo, criação de armazenamento ou aprovação de metas RPO/RTO. Destino pago e metas por classe permanecem A2 do Samuel. Aguardar CI e revisão independente da HEAD do PR; aceite operacional completo ainda pendente."
