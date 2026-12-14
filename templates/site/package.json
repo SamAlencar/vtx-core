@@ -37,5 +37,6 @@
     "next": {
       "postcss": "$postcss"
     }
-  }
+  },
+  "packageManager": "npm@11.21.1"
 }

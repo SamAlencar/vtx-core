@@ -205,15 +205,21 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 18
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/engenharia-de-requisitos.md
+  notas: 'Documento ampliado com IDs estáveis, ciclo de vida, registro mínimo, verificação versus validação, matriz de rastreabilidade, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados; CI e revisão independente pendentes.'
+
 - id: VTX-012
   titulo: Scrum e Kanban adaptados a agentes
   fase: F1
   area: Base de Conhecimento
   prioridade: 19
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/scrum-kanban-agentes.md
+  notas: 'Documento revisado para estados reais, métricas históricas, WIP e integração pelo verificador autorizado após CI verde e revisão na HEAD exata; VTX-012 segue em andamento até fechamento com evidência de uso real.'
+
 - id: VTX-013
   titulo: 'Operação de agentes: prompts, contexto e memória'
   fase: F1
@@ -2549,12 +2555,12 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 17
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: scripts/sincronizar_regras.py
   depende_de:
   - VTX-242
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. A ressincronização existe, mas nada avisa quando um cliente gerado fica defasado. Aceite: --verificar em lote lista clientes defasados sem escrever, com teste em cliente simulado.'
+  notas: 'A implementação de --verificar-lote e os testes de cliente atualizado/desatualizado, manifesto inválido/vazio e ausência de escrita já estão na main (scripts/sincronizar_regras.py; tests/test_sincronizar_regras.py). CI main run 49175375250 concluiu com sucesso em 12/12 jobs. A branch antiga vtx-255-verificacao-lote-clientes não é mais fonte de verdade. A dependência VTX-242 foi concluída pelo PR #116 (merge a40be12; CI run 48981669587 success). VTX-255 permanece em andamento até validar o inventário completo de repositórios-clientes gerados; nenhum inventário operacional foi localizado no vtx-core, e os projetos-piloto estão fora deste escopo.'
 - id: VTX-256
   titulo: 'Ciclo de vida do cliente: suporte, manutenção e offboarding'
   fase: F14
@@ -2601,12 +2607,12 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 22
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/processos/auditoria-periodica.md
   depende_de:
   - VTX-239
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-04. Definir cadência explícita (mensal como padrão inicial, revisável), escopo mínimo, checklist versionado, comandos/amostragem, severidade, responsável, evidência e vínculo de cada achado a tarefa/PR; auditoria somente leitura pelo prompt auditar-repositorio. Aceite: procedimento permite repetir o ciclo, cada achado tem evidência, severidade, decisão (tarefa ou descarte justificado), responsável e referência de fechamento; primeira execução registrada no diário.'
+  notas: 'Implementação do procedimento somente-leitura concluída no PR #169 (merge a3879b4); revisão independente aprovada na HEAD 562ef2b6e1a07bf6bd863c6bd9c858e809d28967 e CI run 49141042733 success. O procedimento define cadência, escopo, amostragem, comandos, severidade, disposição, responsáveis, checklist e modelo; o prompt auditar-repositorio aponta para a fonte normativa. O primeiro ciclo está registrado no relatório docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md (PR #154), com limites explícitos. Permanece em andamento até o fechamento verificado dos achados e a validação técnica ampla prevista no próprio PR #169.'
 - id: VTX-261
   titulo: 'Template de estimativa e escopo técnico para proposta'
   fase: F14
@@ -2623,12 +2629,12 @@ tarefas:
   fase: F6
   area: Templates
   prioridade: 24
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: templates/CHANGELOG.md
   depende_de:
   - VTX-242
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Mudança em template gerado registra versão e impacto no cliente; a ressincronização cita a versão aplicada. Aceite: changelog iniciado com o estado atual e regra de bump escrita.'
+  notas: 'Concluída no PR #179, integrado em 13/12/2026 (merge 18f8e02c81e6af2c1f9aa0f2f6178268ea38bb9d). Revisão independente aprovada na HEAD 4be482d51c527319f3e4ad007d7adef2ae256f06; CI run 49148612735 success. Entrega: templates/VERSION como fonte SemVer, templates/CHANGELOG.md com baseline 1.0.0 e política de versão/impacto, marcador .vtx/template-version na sincronização, validação SemVer antes de escrever e testes para versões inválidas/ausência de escrita. A VTX-242 já estava concluída no PR #116. Nenhuma sincronização ou migração automática de clientes foi executada.'
 - id: VTX-263
   titulo: 'Cartão de partida do agente em até 2 mil tokens'
   fase: F1
@@ -2719,7 +2725,7 @@ tarefas:
   status: em andamento
   tamanho: P
   entregavel: knowledge/processos/capacidade-e-escalacao.md
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Por tipo e risco de tarefa: contexto mínimo, ferramentas, tamanho máximo de lote, necessidade de exemplo, capacidade mínima recomendada, sinais de decomposição e gatilhos de escalação. Aceite: três tarefas reais classificadas sem ambiguidade e o pacote de contexto da VTX-264 usa a matriz. Não depende da orquestração ampla VTX-063: a matriz é insumo independente para dimensionar tarefas.'
+  notas: 'Matriz ampliada para 13 tarefas com perfil explícito no pacote e tabela operacional de contexto mínimo, ferramentas/evidências, limite inicial de lote e gatilhos de decomposição/escalação. VTX-255/260/269/271/276/300 agora têm classificação e justificativa alinhadas entre código, documento e testes. Limites de lote são guardrails iniciais, não capacidade medida. Aceite: três tarefas reais classificadas sem ambiguidade e pacote de contexto com perfil explícito coerente; testes verificam alinhamento entre documento e código. Permanecem pendentes validação em tarefas reais adicionais e revisão independente; VTX-271 segue em andamento.'
 - id: VTX-272
   titulo: 'Memória de projeto com frescor, compactação e checkpoint'
   fase: F1
@@ -2771,21 +2777,22 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 38
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/ferramentas/versoes-pinadas.md
   depende_de:
   - VTX-266
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Versão adotada, documentação oficial, changelog, exemplo local e itens depreciados por stack. Reutilizar knowledge/ferramentas/versoes-pinadas.md, que já é a fonte existente; não criar arquivo paralelo versoes-e-fontes.md. Aceite: agente confirma API e versão sem busca aleatória e divergência entre template, lockfile e registro falha ou gera alerta de revisão.'
+  notas: 'Incremento sobre a fonte existente: baseline de Node/npm e versões resolvidas de API, Web Next e Site; pins diretos do pyproject; links oficiais; lacunas explícitas para Expo e lockfile Python. API e Site alinhados ao packageManager npm@11.21.1 já usado pelo Web Next. Testes comparam manifests, lockfiles e pins Python sem rede. Parcial: validar CI e revisão independente; a matriz não afirma versões upstream mais recentes.'
 - id: VTX-248
   titulo: Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)
   fase: F5
   area: Gestão
   prioridade: 12
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/ROADMAP.md + scripts/previsao_backlog.py
-  notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção.'
+  notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção. Incremento atual: corrigida a distinção entre tarefas distintas e unidades ponderadas (P/M=1, G=2); PR #219 aberto. Parcial: preservar a rastreabilidade do aceite, alinhar a saída gerada ao gerador e concluir revisão independente/CI na HEAD atualizada.'
+
 - id: VTX-277
   tamanho: M
   titulo: 'Comando único de partida plug and play'
@@ -3012,7 +3019,7 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_catalogo_coringa.py
-  notas: 'Origem: achados A-09 e A-11 do PR #154. Incremento inicial, incluindo o guia VS Code catalogado no PR #208 como experimental com evidência; knowledge/catalogo.yaml registra metadados com evidência para 5 de 107 documentos Markdown catalogáveis; scripts/validar_catalogo.py detecta ausência de registro, campos ausentes, tipo/maturidade inválidos, referências locais quebradas/fora do repositório e revisão vencida. knowledge/INDEX.md documenta o processo e a cobertura incremental. Testes novos cobrem ausência, metadado, referência, vencimento e maturidade, preservando os testes do catálogo de recursos. Restam 102 documentos sem registro; não inferir proprietário, maturidade ou revisão. Tarefa permanece em andamento até curadoria dos registros restantes. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
+  notas: 'Origem: achados A-09 e A-11 do PR #154. Incremento inicial, incluindo o guia VS Code catalogado no PR #208 como experimental e o relatório Gitleaks catalogado no PR #213, ambos com evidência; knowledge/catalogo.yaml registra metadados com evidência para 6 de 108 documentos Markdown catalogáveis; scripts/validar_catalogo.py detecta ausência de registro, campos ausentes, tipo/maturidade inválidos, referências locais quebradas/fora do repositório e revisão vencida. knowledge/INDEX.md documenta o processo e a cobertura incremental. Testes novos cobrem ausência, metadado, referência, vencimento e maturidade, preservando os testes do catálogo de recursos. Restam 102 documentos sem registro; não inferir proprietário, maturidade ou revisão. Tarefa permanece em andamento até curadoria dos registros restantes. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
