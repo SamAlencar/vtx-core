@@ -35,7 +35,6 @@ Executar `python scripts/validar_conexoes.py`. O CI chama o mesmo validador no j
 
 A entrega não inclui exemplos de conexão preenchidos: os dois manifestos permanecem vazios, inclusive para MCP. Uma futura inclusão deverá selecionar um ID real do catálogo, justificar escopos mínimos e passar pela revisão e pelos portões de autorização próprios.
 
-
 ## VTX-116 — consulta somente leitura
 
 Executar `python scripts/verificar_status_conexoes.py` para listar os metadados
