@@ -161,28 +161,28 @@ tarefas:
     titulo: "Formatos de registro: eventos, handoffs, decisões e custos"
     area: "Plataforma interna"
     status: "em andamento"
-    notas: "Incremento parcial: PR #2 em SamAlencar/vtx-acompanhamento permanece aberto; HEAD conferida: 55ae1956805c (SHA abreviado). Protótipo estático somente leitura, fixture sintética e contratos experimentais de evento/handoff/decisão/custo. Testes locais sobre a HEAD conferida: python3 -m unittest discover -s tests -v, 7/7 OK; repositório do protótipo sem workflow próprio, portanto sem CI automatizado declarado. Preview apenas local em 127.0.0.1. Sem dados reais, APIs, escrita, login, publicação, MCP ou custo. Terceira frente avisada para revisão independente; VTX-087 permanece em andamento até veredito. Nenhuma nova A2 ou aprovação criada; A2-2026-001 preserva somente o escopo F11 já liberado."
+    notas: "Entrega integrada: SamAlencar/vtx-acompanhamento PR #2, merge fc47e95633829f4401e068f6e8b94e225ac80412, HEAD revisada 947adb429d74ae11d91bd2ac79cd3b8eb74a0089. CI run 49411200127: 1/1 job verde; veredito independente APROVADO no comentário #7716385679. Preview somente leitura com fixture sintética, contratos experimentais e testes; sem dados reais, APIs, escrita, publicação, MCP ou custo. Não concluir ainda: dependência VTX-086 permanece em andamento no backlog e o veredito delimitou expressamente que não conclui VTX-087 nem libera gates dependentes. Aceite funcional final aguarda fechamento da VTX-086 e conferência do encadeamento de dependências. A2-2026-001 permanece apenas como liberação F11."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-088
     titulo: "Formato da fila de aprovações do Samuel"
     area: "Plataforma interna"
     status: "em andamento"
-    notas: "Contrato v1 em registro/aprovacoes.yaml e backlog/SCHEMA.md; validador offline e testes de estados, datas, IDs e vínculo com backlog/decisoes.yaml. Fila inicial vazia: nenhum pedido ou resposta criado. Somente índice operacional; resposta GitHub e registro central A2 continuam canônicos; sem ações pela plataforma. Dependência VTX-087 segue em andamento e o aceite final da VTX-088 permanece condicionado à sua revisão/integração e à revisão independente deste PR. Sem nova A2; A2-2026-001 citada apenas como liberação de fase."
+    notas: "Entrega integrada: SamAlencar/vtx-core PR #304, merge c485650d965143e23ecaf45b3c09fdd52828d4d2, HEAD revisada de15144715c34ff014cd26a0dfa472e35b824158. CI run 49390312528: 18/18 jobs verdes; veredito independente APROVADO no comentário #7713669816. Contrato v1, fila vazia, validador offline e testes unitários + integração CLI sobre YAML real. Mantidos: fila como índice, resposta GitHub e backlog/decisoes.yaml canônicos, silêncio nunca aprova, sem escrita pela plataforma/serviço externo/login/custo/dados reais. Não concluir: VTX-087 segue em andamento por depender de VTX-086 ainda não encerrada; o aceite funcional de VTX-088 depende do aceite da VTX-087. A2-2026-001 somente como liberação de fase."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-115
     titulo: "Esquema do manifesto de conexões por projeto"
     area: "Plataforma interna"
     status: "em andamento"
-    notas: "Contrato v1, JSON Schema, validador e testes adicionados no PR #313, sincronizado com a main f6cddbe506e96ac914ef9285926f0afad2615f02; aguardar CI e revisão independente na HEAD resultante. Manifesto vazio do piloto em PR #3 de SamAlencar/plataforma-projetos (HEAD 1ad01a6f0e8c428d49918a537df786cd8f83be31). MCP permanece vazio; sem valores de segredos, deploy, dados reais ou custo. Aguardar CI e revisão independente dos dois PRs."
+    notas: "Entrega integrada nos dois repositórios: SamAlencar/vtx-core PR #313, merge ce4e9f3eb8db913e0ebb938e955533d6e045b17b, HEAD revisada cbe2d832910528b30622095cfcc99e1ff00fea78, CI run 49409453077 18/18 verde, veredito APROVADO no comentário #7716182346; SamAlencar/plataforma-projetos PR #3, merge 6f2e1ee63454d87304056054cd23ddef565f0442, HEAD b8538b6fdef6ce93f349280e30fdcafc3dd95782, veredito APROVADO #7716712254. Schema, validador, testes e CI integrados; manifesto permanece conexoes: [], MCP vazio, sem valores de segredos, integração ativa, deploy, dados reais ou custo. Não concluir: a dependência VTX-086 ainda está em andamento; o contrato foi aceito tecnicamente, mas o gate de sequência da plataforma permanece pendente."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-089
     titulo: "Gerador de dados da plataforma (JSON privado único)"
     area: "Plataforma interna"
-    status: "a fazer"
-    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-087, VTX-088 e VTX-115."
+    status: "em andamento"
+    notas: "Implementação integrada: SamAlencar/vtx-acompanhamento PR #3, merge 48b4dd4ceaaaafa8168e46e6c8bde1244451ed20, HEAD revisada 7bb57f56759dcc3617d241beaf9359ccf3ff4b98. CI run 49414948675: 1/1 job verde, 17/17 testes Python, geração de integração em $RUNNER_TEMP com 302 tarefas e verificação Node 22; veredito independente APROVADO no comentário #7716847569. Gerador somente leitura usa scripts/backlog_lib.py, allowlist e bloqueio de padrões sensíveis; JSON operacional não foi publicado nem versionado. Não concluir nem consumir operacionalmente ainda: dependências VTX-087, VTX-088 e VTX-115 permanecem em andamento enquanto VTX-086 não for encerrada; antes de qualquer consumo, revisar classificação das fontes e o artefato privado gerado, pois o filtro por padrões não prova ausência de todo dado sensível. Sem publicação, deploy, serviço, token novo, MCP ou custo."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-116
