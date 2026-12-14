@@ -70,6 +70,7 @@ def pacote(tarefa_id, tarefas, responsavel=None):
     )
     linhas = [f"# Pacote de contexto: {t['id']} {t.get('titulo','')}",
               f"Status no mestre: {t.get('status','?')} | Prioridade: {t.get('prioridade','?')}",
+              f"Responsável individual: {responsavel or t.get('responsavel')}",
               f"Papel: {papel} (leia agents/{papel}.md)",
               f"Entregável: {t.get('entregavel','-')}",
               f"Perfil recomendado: {perfil_texto}",
