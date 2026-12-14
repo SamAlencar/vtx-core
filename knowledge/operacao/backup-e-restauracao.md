@@ -87,21 +87,27 @@ retenção mínima continua atendida.
   integridade, refs/objetos verificados, falhas e limitações.
 
 O relatório JSON por repositório registra:
-- `snapshot_em`: instante UTC de criação do bundle;
+- `snapshot_em`: instante UTC capturado imediatamente antes de iniciar
+  `git bundle create`; é a referência temporal usada no cálculo do RPO,
+  não o instante de conclusão da gravação do bundle;
 - `ultimo_dado_recuperavel_em`: data do commit mais recente alcançável por
   qualquer ref (`git log --all`, data do committer);
 - `rpo_observado_segundos`: diferença entre o instante do snapshot e a data
   do commit mais recente. É uma aproximação observável para o histórico Git,
   não mede alterações não commitadas nem dados externos ao Git;
-- `rto_observado_segundos`: tempo isolado para clonar o bundle em diretório
-  temporário, executar `git fsck` e comparar todas as refs;
+- `rto_observado_segundos`: tempo medido desde imediatamente antes da
+  criação do diretório temporário até depois de sua limpeza, incluindo clone
+  do bundle, `git fsck`, comparação de todas as refs e remoção do temporário;
 - `bundle_bytes` e `integridade`: tamanho do snapshot e resultado das
   verificações `bundle verify` + `fsck`.
 
 A duração total do processo e a duração por repositório continuam registradas
-separadamente. Se não houver commit alcançável, o RPO fica nulo; métricas
-ausentes não são preenchidas por estimativa. Esses valores são observações do
-ensaio local e não constituem metas/SLA nem comprovam cópia para destino externo.
+separadamente. Um repositório sem commits alcançáveis não gera bundle válido:
+`git bundle create --all` falha, a falha é registrada para esse repositório e
+não há relatório de métricas RPO/RTO para ele. Portanto, o campo RPO nulo não
+é produzido nesse cenário pela implementação atual. Métricas ausentes não
+são preenchidas por estimativa. Os valores são observações do ensaio local e
+não constituem metas/SLA nem comprovam cópia para destino externo.
 
 ## Limitações explícitas
 
