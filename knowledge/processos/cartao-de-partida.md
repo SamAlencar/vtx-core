@@ -27,7 +27,7 @@ Idioma pt-BR. Trabalho vira artefato no repositório, não fica só na conversa.
 
 - Critério verificável: teste, comando ou checklist, com evidência antes da afirmação.
 - Diário do dia em `backlog/AAAA-MM-DD.yaml` com o novo status.
-- Merge somente pelo verificador autorizado, via `scripts/mesclar_pr.sh <numero-do-pr>`; o script exige CI verde e veredito aprovado na HEAD exata. Não faça merge manual nem `gh pr merge` diretamente.
+- O verificador autorizado (Devi) integra pela API do GitHub somente após CI verde e veredito **Aprovado** na HEAD exata. O produtor não integra o próprio PR; auto-merge é proibido. `scripts/mesclar_pr.sh <n>` é ferramenta auxiliar opcional, não caminho exclusivo nem substituto da integração pela API.
 - Handoff curto: o que mudou, onde, o que falta. Sem copiar o artefato.
 
 ## Se travar
