@@ -1,4 +1,5 @@
 [build-system]
+# Parcial explícito: requisitos PEP 517 são instalados em ambiente isolado e não entram no uv.lock.
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
