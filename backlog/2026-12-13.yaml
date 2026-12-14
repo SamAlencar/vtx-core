@@ -1,5 +1,11 @@
 data: "2026-12-13"
 tarefas:
+  - id: VTX-262
+    titulo: "Versionamento e changelog dos templates"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #179 integrado em 13/12/2026 (merge 18f8e02c81e6af2c1f9aa0f2f6178268ea38bb9d); revisão independente aprovada na HEAD 4be482d51c527319f3e4ad007d7adef2ae256f06 e CI run 49148612735 success. VERSION SemVer, changelog 1.0.0, marcador .vtx/template-version e validação antes de escrever. Nenhuma migração automática de clientes."
   - id: VTX-263
     titulo: "Cartão de partida do agente em até 2 mil tokens"
     area: "Processo"
@@ -18,12 +24,18 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "PR #181 integrado automaticamente em 13/12/2026 (merge 92e142eaf601e0bda4288823e19dcbeb837bdbc5). Inventário completo: 109 Markdown, 21 roteáveis com intenção no top 3 e 88 exclusões justificadas; validador impede novos documentos sem classificação e verifica papéis/prompts. CI e revisão independente aprovados na HEAD final."
+  - id: VTX-260
+    titulo: "Auditoria periódica do repositório com geração de tarefas"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #169 integrado automaticamente (merge a3879b4); revisão independente aprovada na HEAD 562ef2b6e1a07bf6bd863c6bd9c858e809d28967 e CI run 49141042733 success. Procedimento somente-leitura, prompt alinhado, checklist e modelo de relatório concluídos. Primeiro ciclo: relatório PR #154. A tarefa permanece em andamento até fechamento verificado dos achados e validação técnica ampla; não confundir procedimento formalizado com auditoria integral concluída."
   - id: VTX-255
     titulo: "Alerta de cliente defasado na ressincronização"
     area: "Integração Cursor"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Implementação em andamento na branch vtx-255-verificacao-lote-clientes: novo modo --verificar-lote lê manifesto local com caminhos relativos ou absolutos, lista arquivos geridos desatualizados e não escreve nos clientes. Testes simulam cliente atualizado, desatualizado, caminho inválido e manifesto vazio."
+    notas: "Correção de rastreabilidade: --verificar-lote e testes já estão na main; a CI main run 49175375250 concluiu com sucesso em 12/12 jobs, incluindo unittest. A branch antiga não é mais fonte de verdade. A dependência VTX-242 foi concluída pelo PR #116 (merge a40be12; CI run 48981669587 success). VTX-255 permanece em andamento até validar o inventário completo de repositórios-clientes gerados; nenhum inventário operacional foi localizado no vtx-core, e os projetos-piloto estão fora deste escopo. O modo em lote é somente leitura. A primeira CI do PR #204 rejeitou o status bloqueado porque o schema aceita apenas estados enumerados; status corrigido para em andamento."
   - id: VTX-278
     titulo: "Roteador de papel por intenção"
     area: "Processo"
@@ -33,15 +45,15 @@ tarefas:
   - id: VTX-267
     titulo: "Protocolo search-first"
     area: "Processo"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
-    notas: "Três simulações documentais: reuso de Zod no template API (A0), reuso da skill de diagramas com licença MIT e pin conferidos (A0), rejeição de Vercel Agent Skills sem licença declarada (não copiar). Testes verificam as fontes locais citadas e a decisão; nenhum código externo foi clonado, instalado ou executado. CI e revisão independente ainda pendentes; tarefa permanece em andamento."
+    notas: "PR #198 integrado automaticamente em 13/12/2026 (merge b121063f85859a82a6a2933853313626894ecf63); revisão independente aprovada na HEAD 801bc3092294af10cbc5bc5e2f568a9a18308b8b e CI run 49177156425 success (12 checks). Três simulações documentais registram reuso de Zod local (A0), reuso de skill MIT com pin/licença conferidos (A0) e rejeição de candidato sem licença; nenhum código externo foi executado."
   - id: VTX-271
     titulo: "Capacidade e escalação"
     area: "Processo"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Matriz aplicada ao pacote de contexto com perfis explícitos para VTX-252/263/264/266/267/272/273; pacote não infere perfil para IDs ausentes. O teste compara perfil e justificativa entre tabela Markdown e código. Parcial nomeado: ampliar a matriz para as demais tarefas executáveis, com classificação baseada em risco/complexidade e revisão independente, permanece pendente; VTX-271 segue em andamento."
+    notas: "Matriz ampliada para 13 tarefas com perfil explícito e tabela operacional de contexto mínimo, ferramentas/evidências, lote máximo inicial e gatilhos de decomposição/escalação. Código, documento e testes compartilham as classificações. Limites de lote são guardrails iniciais, não capacidade medida. Validação real adicional e revisão independente ainda pendentes; tarefa permanece em andamento."
   - id: VTX-269
     titulo: "Verificação rápida por área com resumo estruturado"
     area: "Automação"
@@ -59,7 +71,7 @@ tarefas:
     area: "Base de Conhecimento"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Incremento inicial: catálogo estruturado com 5/107 documentos; neste lote, knowledge/templates/vscode/README.md foi classificado como guia experimental, com proprietário, data e evidências sustentados pelos PRs VTX-237 a VTX-244. A sessão real no VS Code continua pendente na VTX-279, portanto maturidade não foi elevada a validado. Validador detecta ausência, campos, maturidade/tipo, referências quebradas e revisão vencida. Restam 102 documentos sem registro; não inferir metadados."
+    notas: "Incremento inicial: catálogo estruturado com 6/108 documentos catalogáveis, incluindo o relatório Gitleaks catalogado no PR #213; knowledge/templates/vscode/README.md permanece classificado como guia experimental, com proprietário, data e evidências sustentados pelos PRs VTX-237 a VTX-244. A sessão real no VS Code continua pendente na VTX-279, portanto maturidade não foi elevada a validado. Validador detecta ausência, campos, maturidade/tipo, referências quebradas e revisão vencida. Restam 102 documentos sem registro; não inferir metadados."
   - id: VTX-249
     titulo: "Painel monitorado"
     area: "Plataforma interna"
@@ -89,10 +101,50 @@ tarefas:
     area: "Segurança"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Em 13/12/2026, Gitleaks 8.30.1 executado no CI com checkout fetch-depth: 0 e sem --log-opts: 572 commits, ~7,72 MB, nenhum vazamento encontrado. Evidência: workflow run 49115919251, job qualidade 151086027339, commit da branch do PR examinado pelo run 6f1d3c65aff725489c240310fcd1ac1b756586e6. Resultado limita-se ao histórico do vtx-core. Dois repositórios-piloto privados foram identificados fora deste repositório público. Na plataforma-projetos, PR #2 adiciona workflow Gitleaks 8.30.1 com fetch-depth: 0, push em master, pull_request e workflow_dispatch. Run 49131121314 falhou; tentativa 2 também falhou. Job não expôs steps/logs e download de logs retornou BlobNotFound; causa ainda não determinada. No Medhub, PR #2 adiciona fetch-depth: 0 ao checkout do job Gitleaks; run 49130853060 falhou nos jobs web e qualidade; tentativa 3 também falhou. Jobs sem steps/logs e download retornou BlobNotFound; causa ainda não determinada. Nenhum dos dois pilotos tem evidência de varredura completa bem-sucedida. Actions usa somente a franquia gratuita disponível, sem contratação. Qualquer segredo real exige rotação A2 sem registrar o valor."
+    notas: "Em 13/12/2026, Gitleaks 8.30.1 executado no CI com checkout fetch-depth: 0 e sem --log-opts: 572 commits, ~7,72 MB, nenhum vazamento encontrado. Evidência: workflow run 49115919251, job qualidade 151086027339, commit da branch do PR examinado pelo run 6f1d3c65aff725489c240310fcd1ac1b756586e6. Resultado limita-se ao histórico do vtx-core. Dois repositórios-piloto privados também tiveram tentativas de varredura: na plataforma-projetos, PR #2 adicionou workflow Gitleaks 8.30.1 com fetch-depth: 0, push em master, pull_request e workflow_dispatch; run 49131121314 falhou e tentativa 2 também falhou, sem steps/logs disponíveis e download retornando BlobNotFound. No Medhub, PR #2 adicionou fetch-depth: 0 ao checkout do job Gitleaks; run 49130853060 falhou nos jobs web e qualidade e tentativa 3 também falhou, sem steps/logs e com BlobNotFound. Nenhum dos dois pilotos tem evidência de varredura completa bem-sucedida. Por orientação atual do Samuel, os projetos-piloto ficam fora da execução desta continuação; as falhas anteriores permanecem registradas e não são tratadas como cobertura concluída. A lista de repositórios instalados não identifica quais são clientes e o workflow do núcleo não acessa automaticamente repositórios privados. VTX-252 permanece em andamento até revisão do relatório e definição/aceite do escopo completo de repositórios. Actions usa somente a franquia gratuita disponível, sem contratação. Qualquer segredo real exige rotação A2 sem registrar o valor."
   - id: VTX-266
     titulo: "Catálogo coringa auditável de repositórios e recursos"
     area: "Ferramentas"
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "33 itens adotados migrados com licença SPDX, pin, auditoria, receita e campos operacionais; descartados com motivo e substituto. Schema e testes negativos adicionados, incluindo teto de 90 dias e existência de exemplo local. Restam 31 itens em avaliação, sem promoção por inferência; dependências VTX-267 e VTX-276 ainda não concluídas."
+
+  - id: VTX-276
+    titulo: "Versões e documentação oficial pinadas por stack"
+    area: "Ferramentas"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Baseline documentada em knowledge/ferramentas/versoes-pinadas.md com fontes nos manifests/lockfiles de templates/api, templates/web-next, templates/site e pyproject.toml. API/Site alinhados a npm@11.21.1 (valor já usado por Web Next); test_versoes_pinadas.py verifica paridade e pins. Expo e lockfile Python declarados como lacunas, sem inventar versões. Aguardar CI e revisão independente."
+  - id: VTX-013
+    titulo: "Operação de agentes: prompts, contexto e memória"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #218: revisão independente apontou três ajustes: qualificar a regra de merge para atribuir a integração ao verificador autorizado após CI e revisão na HEAD exata; registrar o status no diário; e fazer a nota de handoff apontar para o checkpoint do §9 como fonte única. Correções aplicadas nesta branch; sincronização, CI e nova revisão na HEAD final pendentes. Parcial: evidência de uso real do prompt/checkpoint necessária para conclusão."
+  - id: VTX-011
+    titulo: "Engenharia de requisitos"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Operacionalizado o ciclo de vida dos requisitos, IDs estáveis, registro mínimo, distinção verificação/validação, rastreabilidade até teste/evidência, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados. CI e revisão independente pendentes."
+
+  - id: VTX-012
+    titulo: "Scrum e Kanban adaptados a agentes"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #217: revisão independente solicitou ajustes na regra de integração, checklist e rastreabilidade. Regra atualizada: autor não integra o próprio trabalho; o verificador sincroniza, valida CI e revisão independente na HEAD exata e realiza o merge somente após todos os portões. Correções registradas nesta branch; branch sincronizada com a main atual e ROADMAP regenerado pelo verificador; nova CI e revisão na HEAD exata pendentes." 
+
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP"
+    area: "Gestão"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Pedido e critérios de aceite preservados no backlog mestre. PR #219 separa contagens de tarefas distintas e unidades ponderadas (P/M=1, G=2). Revisão independente identificou divergência entre ROADMAP e gerador; branch sincronizada com a main atual e ROADMAP regenerado pelo gerador; CI e revisão na HEAD exata pendentes. Parcial: filtro F11/F13/clientes-pilotos."
+
+  - id: VTX-010
+    titulo: "Fluxo de trabalho entre agentes (SOP)"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #220 sincronizado com a main atual. SOP distingue fase excepcional atual de desenvolvimento do repositório-base (verificador autorizado mescla após CI verde e revisão aprovada na HEAD exata; produtor não integra o próprio PR) da futura operação com clientes (integração automática e review autenticado por identidade diferente). VTX-227 registrada como meta futura, sem gate atual de identidade. Mojibake verificado e ausente em porta-para-producao.md. ROADMAP regenerado pelo gerador oficial. CI e revisão na HEAD final pendentes."

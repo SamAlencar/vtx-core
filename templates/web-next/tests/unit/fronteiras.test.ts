@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const raiz = path.resolve(import.meta.dirname, "../..");
 
 function eslint(alvo: string) {
-  return spawnSync("npx", ["eslint", alvo], {
+  return spawnSync(process.execPath, [path.join(raiz, "node_modules/eslint/bin/eslint.js"), alvo], {
     cwd: raiz,
     encoding: "utf8",
     env: { ...process.env, npm_config_audit: "false", npm_config_fund: "false" },
@@ -17,7 +17,7 @@ function saida(r: ReturnType<typeof eslint>): string {
 }
 
 describe("fronteiras de camada", () => {
-  it("npx eslint tests/fronteiras/violacao.ts acusa as três importações", () => {
+  it("eslint local em tests/fronteiras/violacao.ts acusa as três importações", () => {
     const r = eslint("tests/fronteiras/violacao.ts");
     const texto = saida(r);
     expect(r.status, texto).not.toBe(0);
@@ -28,7 +28,7 @@ describe("fronteiras de camada", () => {
     expect(texto).toMatch(/src\/agentes(?!\/)/);
   });
 
-  it("npx eslint tests/fronteiras/sdk-fora-harness.ts barra o SDK fora do harness", () => {
+  it("eslint local em tests/fronteiras/sdk-fora-harness.ts barra o SDK fora do harness", () => {
     const r = eslint("tests/fronteiras/sdk-fora-harness.ts");
     const texto = saida(r);
     expect(r.status, texto).not.toBe(0);

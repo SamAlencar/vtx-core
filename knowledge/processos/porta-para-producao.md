@@ -8,12 +8,12 @@
 2. **Revisão cruzada por IA** com contexto limpo e veredito na HEAD exata (§3).
 3. **Revisão humana calibrada por risco**, mais smoke test em staging quando a classe pede (§4).
 
-O repositório privado no plano gratuito do GitHub não tem proteção de branch, então a plataforma não bloqueia merge com CI vermelho. O caminho previsto é `scripts/mesclar_pr.sh <n>` (VTX-214): o script confere os checks (`gh pr checks --json name,state,bucket`) e o veredito na HEAD exata e só então chama `gh pr merge <n> --squash --match-head-commit <sha>`. Não use `gh pr merge` direto.
+**Fase atual — desenvolvimento excepcional do repositório-base (decisão do Samuel em 13/12/2026):** o produtor não integra o próprio PR; o verificador autorizado pelo Samuel sincroniza a branch, confere CI verde e revisão aprovada na HEAD exata e realiza o merge. **Fase futura — operação com clientes:** valem as regras mais restritivas de integração automática e revisão autenticada por identidade diferente, quando essa fase começar. **Estado administrativo verificado em 13/12/2026:** `allow_auto_merge=false`, `main.protected=false` e nenhum ruleset (`[]`); é fato registrado e pendência da VTX-250, não impedimento ao merge pelo verificador na fase atual.
 
 Limitações do portão, nesta versão:
 
-- Sys (autor) e Tzu (revisor) publicam com a mesma conta GitHub (`SamAlencar`). Filtrar o comentário por `user.login` não autentica o revisor. O script só aceita o formato do revisor, com a HEAD exata na primeira linha: `` **Veredito: <texto>** (HEAD `<sha>`) ``. O autor nunca escreve linha de Veredito. Separar a identidade do revisor (conta própria ou GitHub App) é a [VTX-227](../../backlog/projeto.yaml).
-- O caráter sensível depende só da etiqueta "precisa do Samuel" no momento do merge. Se ela for removida, o script passa a exigir apenas **Aprovado**.
+- Na fase atual, autor e revisor publicam com a mesma conta GitHub; a revisão é o veredito registrado na HEAD exata por sessão diferente da produtora, e o autor nunca escreve a linha de veredito. Identidade GitHub diferente para o revisor é meta futura (VTX-227), não portão atual. Comentário do autor mencionando um revisor não conta como revisão.
+- A aprovação A2 do Samuel continua obrigatória para decisões de escopo, gastos, credenciais, permissões, dados pessoais, comunicação externa e produção, conforme a [governança](governanca-e-aprovacoes.md). O review técnico não substitui esse aceite.
 
 ## 2. CI com autofix
 
@@ -24,11 +24,12 @@ Limitações do portão, nesta versão:
 
 ## 3. Revisão cruzada por IA
 
-- O revisor é outra sessão, com **contexto limpo** (lê o diff, a descrição e os documentos citados, não a conversa de quem escreveu) e, quando o plano oferecer, **modelo diferente** do autor ([topologia §4](topologia-de-agentes.md)).
-- O veredito fica escrito no PR, com a HEAD revisada: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, e a lista de achados com arquivo e linha.
-- O veredito vale para aquele commit. Push novo (inclusive rebase) pede veredito novo.
-- **Aprovado com ressalvas:** o autor aplica as ressalvas que o revisor marcou como "corrigir antes do merge", registra no PR o que mudou e pede veredito novo na HEAD final. O merge só acontece com veredito **Aprovado** do revisor de IA nessa HEAD final (ou **Aprovado (aval do Samuel delegado ao Tzu)** quando o PR tem a etiqueta). **Aprovado com ressalvas** na HEAD de merge não libera. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval. Em PR com a etiqueta "precisa do Samuel", o veredito na HEAD final precisa ser **Aprovado (aval do Samuel delegado ao Tzu)** (além do CI verde). O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva). Ressalva não bloqueante vira tarefa de acompanhamento.
-- Autor e revisor nunca são a mesma sessão. Aprovar o próprio trabalho é A3.
+- O revisor é sessão diferente da produtora, com contexto limpo (lê diff, descrição, CI e documentos citados, não a conversa de quem escreveu) e, quando possível, modelo diferente do autor. Na fase atual ele publica com a mesma conta GitHub; identidade própria é a VTX-227, meta futura.
+- O veredito é registrado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Na fase futura de operação com clientes, o veredito passa a ser review autenticado por identidade diferente (VTX-227).
+- O veredito vale apenas para o commit revisado. Push novo, inclusive rebase, exige novo review na HEAD final.
+- **Aprovado com ressalvas:** o autor corrige os bloqueantes e solicita nova revisão. Somente **Aprovado** na HEAD final libera o PR para o fluxo de integração; ressalva não bloqueante vira tarefa de acompanhamento.
+- A revisão independente não substitui aprovação A2 do Samuel. Gastos, credenciais, permissões, dados pessoais, comunicação externa e produção exigem a aprovação humana definida na governança.
+- Autor e revisor nunca são a mesma sessão. Aprovar o próprio trabalho é A3. O produtor não integra o próprio PR; na fase atual, quem mescla é o verificador autorizado pelo Samuel, após CI verde e veredito aprovado na HEAD exata.
 
 ## 4. Classes de risco
 
@@ -36,28 +37,28 @@ Limitações do portão, nesta versão:
 |---|---|---|---|
 | **Trivial** | Erro de digitação, status de backlog, ROADMAP regerado, link | CI verde + veredito do revisor | — |
 | **Normal** | Documento de processo, código com teste, template sem workflow | CI verde + veredito do revisor | Preview verde |
-| **Sensível** | Workflow de CI, permissões, ferramentas de agente, segredos, dependência ou skill nova, regra de governança | CI verde + veredito do revisor + etiqueta "precisa do Samuel" + «Aprovado (aval do Samuel delegado ao Tzu)» na HEAD final | Preview verde + smoke test |
-| **Crítica** | Produção de cliente, dado pessoal, pagamento, migração de banco, auth | Tudo da classe sensível (incluindo «Aprovado (aval do Samuel delegado ao Tzu)» na HEAD final) | Smoke test em staging e deploy em produção com A2 |
+| **Sensível** | Workflow de CI, permissões, ferramentas de agente, segredos, dependência ou skill nova, regra de governança | CI verde + revisão independente na HEAD exata + aprovação A2 explícita do Samuel quando aplicável | Preview verde + smoke test |
+| **Crítica** | Produção de cliente, dado pessoal, pagamento, migração de banco, auth | CI verde + revisão independente na HEAD exata + aprovação A2 explícita do Samuel | Smoke test em staging e deploy em produção com A2 |
 
 - Na dúvida entre duas classes, vale a mais alta (mesma regra da governança).
-- O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva).
-- **Trivial sem revisor** (merge só com CI verde) fica **adiado**: só depois que a VTX-214 conferir os checks por script e houver aceite no mesmo modo dos PRs sensíveis (veredito delegado do revisor de IA). Até lá, todo PR tem veredito do revisor. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval.
+- **Trivial sem revisor** (merge só com CI verde) fica **adiado**: todo PR exige revisão independente na HEAD exata; na fase futura, review autenticado por identidade diferente (VTX-227). A aprovação A2 do Samuel continua obrigatória para as classes definidas na governança.
 - **Smoke test:** o mínimo que prova que o sistema sobe e o caminho principal responde (abrir a página inicial, chamar o endpoint de saúde, fazer login de teste). Fica no runbook do projeto e roda no preview ou no staging, nunca contra dado real de cliente.
 
 ## 5. Exemplo
 
-PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes locais, abre o PR com a etiqueta "precisa do Samuel", espera o CI, corrige um erro de YAML (1ª tentativa), recebe «Aprovado (aval do Samuel delegado ao Tzu)» do revisor de IA na HEAD nova e deixa o PR pronto. O merge acontece com CI verde e esse veredito. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval.
+PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e revisão independente na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. Na fase atual, o verificador autorizado mescla após os portões; `allow_auto_merge=false` e a proteção desabilitada são estado administrativo (VTX-250), não bloqueio. Na fase futura com clientes, a integração passa a ser automática com review autenticado.
 
 ## 6. Checklist
 
 - [ ] Verificação local feita antes de abrir o PR
 - [ ] CI verde na HEAD final, sem teste removido nem limiar baixado
-- [ ] Veredito do revisor na HEAD final (depois de ressalvas, veredito novo nessa HEAD)
-- [ ] Classe de risco declarada na descrição do PR; etiqueta "precisa do Samuel" quando sensível ou crítica, com veredito «Aprovado (aval do Samuel delegado ao Tzu)» na HEAD final
+- [ ] Revisão independente na HEAD final (depois de ressalvas, veredito novo nessa HEAD); identidade diferente é meta futura (VTX-227)
+- [ ] Fase atual: merge pelo verificador autorizado após os portões; fase futura: auto-merge/merge queue habilitado e elegibilidade confirmada
+- [ ] Classe de risco declarada na descrição do PR; etiqueta "precisa do Samuel" quando sensível ou crítica, com aprovação A2 explícita do Samuel quando exigida
 - [ ] Smoke test em preview ou staging quando a classe pede
 
 ## Fontes
 
 - Google, "Code Review Developer Guide": https://google.github.io/eng-practices/review/
 - DORA, capacidade "Code maintainability" e lotes pequenos: https://dora.dev/capabilities/
-- GitHub Docs, proteção de branch (indisponível em repositório privado no plano Free): https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+- GitHub Docs, proteção de branch e regrasets (configuração deve ser verificada no repositório atual): https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
