@@ -191,3 +191,20 @@ tarefas:
       completos; VTX-300 continua em andamento e o aceite original permanece
       inalterado. ROADMAP segue gerado exclusivamente por
       scripts/gerar_roadmap.py.
+      PR #288 integrado pela terceira frente no merge
+      0e023dd7eb95ce153c6ef211178c35963ff8cbf8.
+      Sexto lote nesta branch feat/vtx-300-lote-processos-06: quatro fluxos
+      (mvp-poc.md, sistema-web-saas.md, site-landing-page.md e
+      entrevista-cliente.md) com alterações nos respectivos arquivos
+      comprovadas pelo PR #3 (merge 21647ba); política
+      isolamento-clientes.md comprovada pelo PR #22 (merge 4eea6e9).
+      Commits históricos de criação foram registrados como apoio.
+      Referências locais foram verificadas; os cinco registros ficam
+      somente em curadoria pendente, sem inferir maturidade, proprietário
+      ou datas de revisão. Teste cobre caminhos, tipos, proveniência,
+      referências e ausência dos campos não comprovados; CLI real passa
+      a esperar 29 pendentes. Parcial nomeado: 29 registros em curadoria
+      pendente (4 + 5 + 5 + 5 + 5 + 5), não são documentos com maturidade
+      validada. Permanecem 6 registros completos; VTX-300 continua em
+      andamento e o aceite original permanece inalterado. ROADMAP segue
+      gerado exclusivamente por scripts/gerar_roadmap.py.

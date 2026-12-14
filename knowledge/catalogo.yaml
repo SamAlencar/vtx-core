@@ -268,3 +268,53 @@ documentos:
       - tests/test_supply_chain.py
       - docs/planos/2026-12-12-supply-chain.md
       - knowledge/INDEX.md
+
+  - caminho: knowledge/processos/fluxos/mvp-poc.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação 0596dc6 também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+      - knowledge/processos/fluxos/site-landing-page.md
+      - knowledge/processos/fluxo-entre-agentes.md
+  - caminho: knowledge/processos/fluxos/sistema-web-saas.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação e979d69 também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/engenharia/arquitetura-de-software.md
+      - knowledge/processos/fluxos/api-integracoes.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/operacao/hospedagem-por-cliente.md
+  - caminho: knowledge/processos/fluxos/site-landing-page.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação 0de21a0 também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/ferramentas/hospedagem/vercel.md
+      - knowledge/ferramentas/ci-cd/cloudflare.md
+  - caminho: knowledge/processos/fluxos/entrevista-cliente.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação abf3d4b também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/engenharia-de-requisitos.md
+      - knowledge/processos/pesquisa-de-dominio.md
+      - knowledge/templates/historia-de-usuario.md
+  - caminho: knowledge/seguranca/isolamento-clientes.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #22 (merge 4eea6e9), que adicionou esta política e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão para o catálogo."
+    referencias:
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - knowledge/seguranca/lgpd-compliance.md
+      - knowledge/templates/projeto.md
+      - projects/README.md
+      - tests/test_isolamento_clientes.py
