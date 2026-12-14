@@ -30,7 +30,8 @@
         "required_status_checks": [
           {"context": "unittest", "integration_id": 15368},
           {"context": "lint-python", "integration_id": 15368},
-          {"context": "qualidade", "integration_id": 15368}
+          {"context": "qualidade", "integration_id": 15368},
+          {"context": "ci-required", "integration_id": 15368}
         ]
       }
     }
