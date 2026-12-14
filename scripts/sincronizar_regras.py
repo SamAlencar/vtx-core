@@ -47,6 +47,10 @@ GERIDOS = (
     ),
     (".pre-commit-config.yaml", ".pre-commit-config.yaml"),
     (
+        "templates/projeto/docs/instrucoes-de-uso.md",
+        "docs/instrucoes-de-uso.md",
+    ),
+    (
         "templates/projeto/.cursor/rules/assuntos/testes-api.mdc",
         ".cursor/rules/assuntos/testes-api.mdc",
     ),
