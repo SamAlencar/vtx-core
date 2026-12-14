@@ -63,3 +63,36 @@ documentos:
     referencias:
       - .github/workflows/testes.yml
       - knowledge/INDEX.md
+
+  - caminho: knowledge/processos/fluxo-entre-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #220 (merge 661e96a), que alterou este SOP e adicionou testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_fluxo_entre_agentes.py
+      - knowledge/processos/porta-para-producao.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/porta-para-producao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #220 (merge 661e96a), que alterou este processo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/pacote-de-contexto.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #177 (merge 504fc34), que alterou este documento e o INDEX. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/pacote_contexto.py
+      - knowledge/INDEX.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/governanca-e-aprovacoes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #242 (merge 620a501), que alterou este documento e adicionou testes de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_governanca_aprovacoes.py
+      - knowledge/processos/porta-para-producao.md
+      - backlog/2026-12-14.yaml
