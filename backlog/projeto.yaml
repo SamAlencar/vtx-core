@@ -3073,6 +3073,22 @@ tarefas:
     b3ad2bf). Os cinco permanecem somente em curadoria pendente; referências
     locais foram verificadas. Total: 6 completos e 19 pendentes; aceite
     original preservado.
+    PR #286 integrou o quarto lote pela terceira frente no merge
+    bfb7e143f954d2d8cd9499e007af5c8ff1051f7e. Quinto lote nesta branch
+    feat/vtx-300-lote-processos-05: hospedagem-por-cliente.md (PR #26,
+    merge 8b67e78); devops-sre.md (PR #45, merge 9d6748c; ajuste posterior
+    PR #75, merge cd8d731); fluxos/agente-ia.md (PR #27, merge 7fc6c8e);
+    fluxos/manutencao-evolucao.md (PR #45, merge 9d6748c); supply-chain.md
+    (PR #127, merge 326e6f5). Os cinco PRs foram conferidos como alterações
+    dos documentos; referências locais verificadas. Registros permanecem
+    somente em curadoria pendente, sem maturidade, proprietário ou datas.
+    Teste cobre os cinco caminhos, tipos, proveniência, referências e ausência
+    dos campos não comprovados; CLI real passa a esperar 24 pendentes.
+    Parcial nomeado: 24 registros em curadoria pendente (4 + 5 + 5 + 5 + 5),
+    não são documentos com maturidade validada. Permanecem 6 registros
+    completos; VTX-300 segue em andamento e o aceite original permanece
+    inalterado. ROADMAP continua derivado exclusivamente de
+    scripts/gerar_roadmap.py.
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
