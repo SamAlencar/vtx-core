@@ -208,3 +208,20 @@ tarefas:
       validada. Permanecem 6 registros completos; VTX-300 continua em
       andamento e o aceite original permanece inalterado. ROADMAP segue
       gerado exclusivamente por scripts/gerar_roadmap.py.
+      PR #291 integrado pela terceira frente no merge
+      3d5a62a120cbd1438db94b165de45ee2495163d4.
+      Sétimo lote nesta branch feat/vtx-300-lote-processos-07:
+      api-integracoes.md (PR #3, merge 21647ba), app-mobile.md (PR #1,
+      merge 6c7bf77), lgpd-compliance.md (PR #63, merge b1a28d2),
+      gestao-de-projetos.md (PR #64, merge a1306c4) e estimativas.md
+      (PR #65, merge 64d518d). Os PRs de origem foram conferidos como
+      alterações dos respectivos documentos; referências locais verificadas.
+      Cinco registros somente em curadoria pendente, sem inferir maturidade,
+      proprietário ou revisão. Teste de contrato atualizado para os cinco
+      caminhos, tipos, proveniência, referências e ausência dos campos não
+      comprovados; CLI real passa a esperar 34 pendentes. Parcial nomeado:
+      34 registros em curadoria pendente (4 + 5 + 5 + 5 + 5 + 5 + 5),
+      não são documentos com maturidade validada. Permanecem 6 registros
+      completos; VTX-300 continua em andamento e o aceite original permanece
+      inalterado. ROADMAP segue gerado exclusivamente por
+      scripts/gerar_roadmap.py.
