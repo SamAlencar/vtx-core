@@ -168,8 +168,10 @@ def _aplicar_objeto(f, e, obj):
             novo = {**{p: None for p in velho if p not in props}, **props}
             if novo == velho:
                 continue
-            pset = f.by_id(existentes[nome]["id"]) if nome in existentes else \\
-                ifcopenshell.api.pset.add_pset(f, product=e, name=nome)
+            if nome in existentes:
+                pset = f.by_id(existentes[nome]["id"])
+            else:
+                pset = ifcopenshell.api.pset.add_pset(f, product=e, name=nome)
             ifcopenshell.api.pset.edit_pset(f, pset=pset, properties=novo)
         mudou = True
     if obj.get("andar") is not None and (atual["andar"] or {}).get("globalid") != obj["andar"]["globalid"]:
