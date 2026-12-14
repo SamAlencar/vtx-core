@@ -46,7 +46,12 @@ class TestBackup(unittest.TestCase):
             destino.mkdir()
             resultado = espelhar(Repositorio("teste", str(remoto)), destino)
             self.assertEqual(resultado["restauracao"], "validada")
+            self.assertEqual(resultado["integridade"], "git-fsck-e-bundle-verify-ok")
             self.assertEqual(resultado["refs"], 2)
+            self.assertGreater(resultado["bundle_bytes"], 0)
+            self.assertIsNotNone(resultado["ultimo_dado_recuperavel_em"])
+            self.assertGreaterEqual(resultado["rpo_observado_segundos"], 0)
+            self.assertGreaterEqual(resultado["rto_observado_segundos"], 0)
             self.assertTrue((destino / "teste.git" / "HEAD").exists())
             self.assertTrue((destino / str(resultado["snapshot"])).is_file())
 
