@@ -60,4 +60,3 @@ O achado é exposição de informação interna, não evidência de credencial o
 - [Relatório Gitleaks anterior](https://github.com/SamAlencar/vtx-core/blob/main/knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md)
 - [Workflow de testes](https://github.com/SamAlencar/vtx-core/blob/main/.github/workflows/testes.yml)
 - [Painel central](https://samalencar.github.io/painel-central/)
-
