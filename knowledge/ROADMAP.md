@@ -19,12 +19,12 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F6 — Templates de artefatos | 1 (1) | 31/12/2026 | 07/01/2027 | — | — | — |
 | F7 — Diretrizes por papel | 0 (0) | — | — | 1 (1) | 3 dias | — |
 | F9 — Integração com Cursor e VS Code e operação | 8 (9) | 02/01/2027 | 10/01/2027 | 4 (4) | 3 dias | 1 |
-| F11 — Plataforma de acompanhamento (projeto interno) | 12 (12) | 12/01/2027 | 26/01/2027 | — | — | — |
+| F11 — Plataforma de acompanhamento (projeto interno) | 11 (11) | 12/01/2027 | 25/01/2027 | 1 (1) | 3 dias | — |
 | F13 — Capacidades para o piloto plataforma-projetos | 18 (21) | 12/01/2027 | 25/01/2027 | 5 (5) | 3 a 11 dias | 3 |
 | F8 — Consolidação e validação | 13 (14) | 14/01/2027 | 28/01/2027 | 2 (3) | 3 a 13 dias | 2 |
-| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 14/01/2027 | 28/01/2027 | 2 (2) | 3 a 8 dias | — |
+| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 14/01/2027 | 27/01/2027 | 2 (2) | 3 a 8 dias | — |
 
-- **Geral, só executáveis (91 tarefas; 97 unidades de esforço):** otimista 14/01/2027, realista 28/01/2027.
+- **Geral, só executáveis (90 tarefas; 96 unidades de esforço):** otimista 14/01/2027, realista 28/01/2027.
 - **Backlog inteiro (110 tarefas; 117 unidades de esforço), se todas as liberações viessem na data-base:** otimista 21/01/2027, realista 07/02/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
