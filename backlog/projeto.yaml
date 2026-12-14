@@ -1384,6 +1384,7 @@ tarefas:
   fase: F13
   area: Domínio BIM
   prioridade: 100
+  tamanho: M
   status: a fazer
   entregavel: projects/plataforma-projetos/conhecimento/bim-ifc.md
   depende_de:
@@ -1396,6 +1397,7 @@ tarefas:
   fase: F13
   area: Domínio BIM
   prioridade: 100
+  tamanho: M
   status: a fazer
   entregavel: '.cursor/skills/ifc-web/'
   depende_de:
@@ -1409,6 +1411,7 @@ tarefas:
   fase: F13
   area: Domínio BIM
   prioridade: 101
+  tamanho: M
   status: a fazer
   entregavel: '.cursor/skills/ifc-python/'
   depende_de:
@@ -1421,6 +1424,7 @@ tarefas:
   fase: F13
   area: IA aplicada
   prioridade: 101
+  tamanho: M
   status: a fazer
   entregavel: knowledge/engenharia/ia/funcoes-de-dominio.md
   depende_de:
@@ -1447,6 +1451,7 @@ tarefas:
   fase: F13
   area: IA aplicada
   prioridade: 102
+  tamanho: M
   status: a fazer
   entregavel: knowledge/engenharia/ia/orquestracao-llm.md
   depende_de:
@@ -1487,6 +1492,7 @@ tarefas:
   fase: F13
   area: Domínio BIM
   prioridade: 104
+  tamanho: M
   status: a fazer
   entregavel: knowledge/engenharia/bim/versionamento-ifc.md
   depende_de:
