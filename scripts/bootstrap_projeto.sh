@@ -96,7 +96,17 @@ DEST="$(cd "$DEST" && pwd)"
 shopt -s dotglob
 cp -a "$SRC"/. "$DEST"/
 shopt -u dotglob
-rm -rf "$DEST/node_modules" "$DEST/.next" "$DEST/out" "$DEST/dist" "$DEST/coverage" "$DEST/.lighthouseci"
+# Remove somente caches e saídas reproduzíveis do projeto recém-copiado.
+# A busca é recursiva (inclusive em workspaces) e não segue symlinks.
+find "$DEST" -type d \\( \
+  -name node_modules -o -name .next -o -name out -o -name dist -o -name build \
+  -o -name coverage -o -name .lighthouseci -o -name .pytest_cache \
+  -o -name .mypy_cache -o -name .ruff_cache -o -name .cache \
+  -o -name __pycache__ -o -name .turbo -o -name .parcel-cache \
+  -o -name .svelte-kit -o -name .astro -o -name .nyc_output \
+  -o -name playwright-report -o -name test-results \
+\\) -prune -exec rm -rf -- {} +
+find "$DEST" -type f \\( -name '*.pyc' -o -name '*.pyo' -o -name '*.tsbuildinfo' -o -name '.DS_Store' \\) -delete
 
 # Arquivos geridos pelo vtx-core (VTX-061): regras de tokens/contexto, regras
 # de assuntos/stacks na versão do cliente (VTX-236) e hook de segredos
