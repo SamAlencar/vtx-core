@@ -13,6 +13,6 @@ Política: [isolamento por cliente](../knowledge/seguranca/isolamento-clientes.m
 
 Repositórios próprios, quando existirem — não pastas novas de código neste `projects/`:
 
-- site-vtx — base em [SamAlencar/vtx-systems-site](https://github.com/SamAlencar/vtx-systems-site) (Next.js, parcial, 03/2026); hospedagem gratuita.
+- [site-vtx](site-vtx/README.md) — build técnico em andamento; origem privada [SamAlencar/vtx-systems-site](https://github.com/SamAlencar/vtx-systems-site) (Next.js, base parcial de 03/2026). Hospedagem estática gratuita em avaliação; publicação bloqueada por A2.
 - site-med-hub — base em [SamAlencar/4medco-website](https://github.com/SamAlencar/4medco-website) (Vite + React + Tailwind, 12/2025).
 - site-tekto — parcialmente iniciado; repositório ainda não localizado (aguardando o Samuel indicar).
