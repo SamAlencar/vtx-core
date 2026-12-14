@@ -20,3 +20,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Onda iniciada em 14/12/2026. Dependência VTX-194 confirmada concluída. Referência técnica: PR #1 do repositório privado SamAlencar/4medco-med-hub (HEAD 1832cbc20eff56e04ea556ecd0561a295333916a), ainda aberto e não tratado como integrado; leitura somente. Criados dois módulos no template web-next: auth-supabase (domínio + adaptador Supabase) e dados-com-rls (migração demonstrativa com isolamento por auth.uid()). Testes unitários/estáticos adicionados ao conjunto do CI do template. Parcial: integração por segundo projeto (>=2 módulos em <=1 dia) ainda precisa ser demonstrada. Consentimento LGPD não foi antecipado: HU-04/VTX-246 ainda não tem implementação real a extrair. Sem projeto Supabase, credenciais ou deploy."
+
+  - id: VTX-010
+    titulo: "Fluxo de trabalho entre agentes (SOP)"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Atualização retrospectiva após a auditoria da onda 1. PR #220 mesclado em 661e96a7b88c6200f6a7481adfe3e1d471747549; HEAD revisada 51b857184a60f1589baccfdc5a290283710678a4, CI 12/12 e veredito aprovado nessa HEAD. O SOP e o mestre já descrevem corretamente a fase excepcional do repositório-base e a futura operação com clientes. Corrigido o registro desatualizado que dizia CI/revisão pendentes. Parcial nomeado mantido conforme veredito: VTX-227 (review por identidade distinta na operação com clientes) e VTX-250 (proteção administrativa da branch; A2 do Samuel). Sem alteração de configuração administrativa."
