@@ -16,7 +16,7 @@
 | 1. Sempre carregada | Regras do repo (`.cursor/rules`, `AGENTS.md`), descrições de skills | Toda sessão | Curta; só o que muda comportamento. Cada linha custa em todo turno |
 | 2. Papel | `agents/<papel>.md` | Toda sessão do papel | Missão, limites, DoD; aponta para a base |
 | 3. Tarefa | Prompt + artefato de entrada (PRD, issue, ADR) | Uma sessão | Autocontido: quem lê não viu a conversa anterior |
-| 4. Sob demanda | Docs da `knowledge/`, skills (`SKILL.md`), código | Quando o ponteiro dispara | Ler por busca (`rg`, Graphify em repos grandes), não varrer tudo |
+| 4. Sob demanda | Docs da `knowledge/`, skills (`SKILL.md`), código | Quando o ponteiro dispara | Ler por busca dirigida (`rg` e ferramentas já disponíveis); Graphify somente se já estiver instalado e autorizado, nunca como dependência obrigatória |
 | 5. Resultado | Saída de ferramentas, logs | Temporária | Resumir e descartar; salvar só o que vira evidência |
 
 A camada 1 está no [AGENTS.md](../../AGENTS.md) da raiz e nas regras de `.cursor/rules/`. As regras por papel (VTX-169) ficam em [`.cursor/rules/papeis/`](../../.cursor/rules/papeis/): `planejamento.mdc` (Orquestrador, Produto, Arquiteto) e `execucao.mdc` (Devs, QA, DevOps/SRE), com `globs` e `alwaysApply: false`. A camada 2 continua em `agents/<papel>.md`. Onde mora cada tipo de instrução (`AGENTS.md` por pasta, `SKILL.md`, `DESIGN.md`) e como orquestrador e subagentes dividem o trabalho: [topologia de agentes](topologia-de-agentes.md) (VTX-221).
@@ -32,7 +32,7 @@ Base/branch: <fonte de verdade e HEAD> · Escopo: <o que alterar> · Não tocar:
 Skills: <somente skills disponíveis e relevantes> · Escalar se: <condição> (níveis A0–A3)
 Evidência final: <testes, CI, diff, decisão ou link>
 ```
-Regras de escrita (Anthropic, OpenAI GPT-4.1 Guide, `writing-for-agents`):
+Regras de escrita (orientações de engenharia de contexto e guias de prompting):
 1. **Instrução positiva e específica:** diga o comportamento-alvo ("responda em pt-BR, até 10 linhas") em vez de só proibir.
 2. **Critério de pronto checável** em cada passo; critério vago leva a encerrar cedo demais.
 3. **Exemplos curtos e variados** quando o formato importa; um exemplo único vira molde rígido.
@@ -87,7 +87,7 @@ O prompt da sessão identifica uma tarefa executável do backlog, as dependênci
 - Liu et al., *Lost in the Middle* (2023): https://arxiv.org/abs/2307.03172
 - Packer et al., *MemGPT: Towards LLMs as Operating Systems* (2023): https://arxiv.org/abs/2310.08560
 - Cursor, *Rules*: https://cursor.com/docs/context/rules · *AGENTS.md*: https://agents.md
-- Pocock, M., skills `writing-for-agents` e `handoff` (pin 49dd158, em avaliação): https://github.com/mattpocock/skills
+- Pocock, M., coleção de skills de escrita e handoff (referência opcional; não é dependência operacional): https://github.com/mattpocock/skills
 - OWASP, *Top 10 for LLM Applications* (2025): https://genai.owasp.org/llm-top-10/
 
 
