@@ -110,6 +110,42 @@ class TestContextoAgente(unittest.TestCase):
                 self.assertIn(f"- **{tid}", matriz)
                 self.assertIn(f"| {tid} |", matriz)
 
+
+    def test_aceite_separa_criterio_do_historico(self):
+        from pacote_contexto import _aceite
+
+        tarefa = {
+            "id": "VTX-TESTE",
+            "notas": (
+                "Origem: PR #1.\n"
+                "Aceite: catálogo identifica referências quebradas e revisão vencida.\n"
+                "\nLote histórico: PR #2; PR #3."
+            ),
+        }
+        self.assertEqual(
+            _aceite(tarefa),
+            "catálogo identifica referências quebradas e revisão vencida.",
+        )
+
+    def test_pacote_vtx300_preserva_aceite_e_limite(self):
+        import contextlib
+        import io
+
+        from pacote_contexto import main
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            main(["pacote_contexto.py", "VTX-300"])
+        pacote_real = buf.getvalue()
+        self.assertLessEqual(len(pacote_real), 6000)
+        self.assertIn(
+            "Aceite: índice e catálogo identificam documentos sem metadados, "
+            "links/referências quebrados e revisão vencida; mudanças de "
+            "maturidade têm evidência.",
+            pacote_real,
+        )
+        self.assertNotIn("Lotes 1\u20138", pacote_real)
+
     def test_matriz_e_memoria_existem(self):
         for nome in ["capacidade-e-escalacao.md", "memoria-de-projeto.md"]:
             self.assertTrue((RAIZ / "knowledge/processos" / nome).exists(), nome)
