@@ -49,10 +49,14 @@ warn_unused_ignores = true
 # __init__.py contém somente docstring; schemas/*.xsd e exemplo.ids são dados, não código Python.
 [tool.vtx.coverage]
 threshold = 80
-source = ["core/vtx_ifc"]
 modules = [
   "core/vtx_ifc/funcoes.py",
   "core/vtx_ifc/objetos.py",
   "core/vtx_ifc/receitas.py",
 ]
-excluded = ["core/vtx_ifc/__init__.py"]
+
+# Cobertura: __init__.py contém somente docstring; XSD/IDS são dados, não lógica Python.
+[tool.coverage.run]
+branch = true
+source = ["core/vtx_ifc"]
+omit = ["core/vtx_ifc/__init__.py"]
