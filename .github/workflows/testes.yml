@@ -76,6 +76,33 @@ jobs:
       - name: markdownlint
         run: scripts/markdownlint/node_modules/.bin/markdownlint-cli2
 
+  npm-audit:
+    # Auditoria lockfile-first, sem instalar dependências nem executar scripts.
+    name: npm audit (${{ matrix.directory }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - .cursor/skills/ifc-web
+          - projects/sandbox-trail-code
+          - scripts/markdownlint
+          - templates/api
+          - templates/site
+          - templates/web-next
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Auditar dependências declaradas no lockfile
+        working-directory: ${{ matrix.directory }}
+        run: npm audit --audit-level=low
+
   ifc-web:
     runs-on: ubuntu-latest
     defaults:
@@ -287,6 +314,7 @@ jobs:
       - unittest
       - lint-python
       - lint-markdown
+      - npm-audit
       - ifc-web
       - web-next
       - web-gerado
