@@ -75,3 +75,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Incremento de regressão no PR #244, branch vtx-259-dependabot-regression. A configuração .github/dependabot.yml já existia; tests/test_dependabot.py cobre cadência semanal, limite por ecossistema, minor/patch agrupados, major npm individual, disparo de CI em PR e gate ci-required. Política atualizada: CI verde e veredito aprovado na HEAD exata; verificador/revisor final distinto do produtor executa merge manual; produtor não integra o próprio PR; auto-merge e aprovação automática proibidos. Correções de política, teste e diário registradas nesta branch; consultar a HEAD corrente diretamente no PR, sem manter hash histórico como referência. Nenhuma alteração administrativa ou decisão A2. Pendente: CI verde e revisão independente das correções na HEAD final do PR; manter em andamento até aceite."
+
+  - id: VTX-271
+    titulo: "Matriz de capacidade, contexto e escalação por tarefa"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Incremento pequeno: tests/test_contexto_agente.py executa o pacote real de VTX-271, VTX-276 e VTX-300 e confere perfil médio, justificativa e presença de cada tarefa nas duas tabelas da matriz. Isso acrescenta regressão explícita entre pacote, código e documento, sem converter guardrails em capacidade medida nem encerrar a tarefa. CI e revisão independente desta HEAD pendentes. Sem A2, credenciais, serviços externos ou alteração administrativa."

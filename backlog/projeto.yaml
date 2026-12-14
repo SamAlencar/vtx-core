@@ -2788,7 +2788,7 @@ tarefas:
   entregavel: knowledge/ferramentas/versoes-pinadas.md
   depende_de:
   - VTX-266
-  notas: 'Incremento sobre a fonte existente: baseline de Node/npm e versões resolvidas de API, Web Next e Site; pins diretos do pyproject; links oficiais; lacunas explícitas para Expo e lockfile Python. API e Site alinhados ao packageManager npm@11.21.1 já usado pelo Web Next. Testes comparam manifests, lockfiles e pins Python sem rede. Parcial: validar CI e revisão independente; a matriz não afirma versões upstream mais recentes.'
+  notas: 'Incremento sobre a fonte existente: baseline de Node/npm e versões resolvidas de API, Web Next e Site; pins diretos do pyproject; links oficiais; lacunas explícitas para Expo e lockfile Python. API e Site alinhados ao packageManager npm@11.21.1 já usado pelo Web Next. Testes comparam manifests, lockfiles e pins Python sem rede. Parcial: validar CI e revisão independente; a matriz não afirma versões upstream mais recentes. Aceite: pacote de contexto da VTX-276 é gerado com critério explícito; documento registra baseline Node/npm dos templates API, Web Next e Site, pins diretos Python, links de documentação oficial e limites conhecidos (Expo sem template e Python sem lockfile), sem afirmar atualização upstream nem cobertura inexistente.'
 - id: VTX-248
   titulo: Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)
   fase: F5
