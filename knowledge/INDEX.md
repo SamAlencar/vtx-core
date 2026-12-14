@@ -5,7 +5,7 @@ Um tema por arquivo, curto e autocontido. Próximos temas: ver [ROADMAP.md](ROAD
 
 ## Catálogo e maturidade documental
 
-O [catálogo documental](catalogo.yaml) registra tipo, maturidade, proprietário, data e intervalo de revisão, evidência e referências verificáveis. O validador identifica documentos ainda sem registro, campos ausentes, referências quebradas e revisões vencidas. A ausência de metadados não é preenchida por inferência: cada documento entra no catálogo após revisão e evidência. Execute `python scripts/validar_catalogo.py`. A cobertura atual é incremental e os documentos não catalogados permanecem explicitamente pendentes.
+O [catálogo documental](catalogo.yaml) registra tipo, maturidade, proprietário, data e intervalo de revisão, evidência e referências verificáveis. O validador identifica documentos ainda sem registro, campos ausentes, referências quebradas e revisões vencidas. Registros com `curadoria: pendente` documentam somente tipo, proveniência e referências verificáveis; não atribuem maturidade, proprietário ou data de revisão e não contam como metadados completos. A ausência de metadados não é preenchida por inferência: cada documento só recebe classificação completa após revisão e evidência. Execute `python scripts/validar_catalogo.py`. A cobertura é incremental; documentos sem registro e registros em curadoria pendente permanecem explicitamente identificados.
 
 ## Busca por intenção (roteamento)
 
