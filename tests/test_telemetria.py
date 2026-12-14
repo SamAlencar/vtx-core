@@ -1,6 +1,8 @@
 """VTX-179: telemetria por execução de agente."""
 import json
 import subprocess
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import tempfile
 import unittest
 from datetime import UTC, datetime
@@ -117,6 +119,48 @@ class TestTelemetria(unittest.TestCase):
         with self.t.execucao("beta", "dev"):
             pass
         self.assertEqual(len(ler(self.caminho)), 2)
+
+    def test_duas_reservas_simultaneas_nao_ultrapassam_orcamento(self):
+        t1 = Telemetria(self.caminho, orcamento_dia={"acme": 0.01}, agora=lambda: DIA)
+        t2 = Telemetria(self.caminho, orcamento_dia={"acme": 0.01}, agora=lambda: DIA)
+        primeira_entrou = threading.Event()
+        segunda_tentou = threading.Event()
+        liberar_primeira = threading.Event()
+
+        def primeira():
+            with t1.execucao("acme", "dev", reserva_usd=0.006) as ex:
+                primeira_entrou.set()
+                self.assertTrue(liberar_primeira.wait(timeout=5))
+                ex.somar(0, 0, 0.006)
+
+        def segunda():
+            self.assertTrue(primeira_entrou.wait(timeout=5))
+            segunda_tentou.set()
+            try:
+                with t2.execucao("acme", "dev", reserva_usd=0.006):
+                    return "aprovada"
+            except OrcamentoExcedido:
+                return "bloqueada"
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f1 = pool.submit(primeira)
+            self.assertTrue(primeira_entrou.wait(timeout=5))
+            f2 = pool.submit(segunda)
+            self.assertTrue(segunda_tentou.wait(timeout=5))
+            liberar_primeira.set()
+            f1.result(timeout=5)
+            resultado_segunda = f2.result(timeout=5)
+
+        self.assertEqual(resultado_segunda, "bloqueada")
+        self.assertEqual(len(ler(self.caminho)), 1)
+        self.assertEqual(self.t.gasto_hoje("acme"), 0.006)
+        self.assertLessEqual(self.t.gasto_hoje("acme"), 0.01)
+
+    def test_reserva_invalida_e_rejeitada(self):
+        for valor in (-0.001, float("inf"), float("nan")):
+            with self.subTest(valor=valor), self.assertRaises(ValueError):
+                with self.t.execucao("acme", "dev", reserva_usd=valor):
+                    pass
 
     def test_logs_de_agente_estao_no_gitignore(self):
         r = subprocess.run(
