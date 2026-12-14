@@ -1,4 +1,4 @@
-"""VTX-276: verifica a paridade entre manifests, lockfiles e catálogo de versões."""
+"""VTX-276: verifica paridade entre manifests, lockfiles e catálogo de versões."""
 
 import json
 import tomllib
@@ -8,6 +8,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ("api", "web-next", "site")
 NPM_PIN = "npm@11.21.1"
+PYTHON_PINS = {
+    "pyyaml": "6.0.4",
+    "ifcopenshell": "0.9.0.post1",
+    "ifctester": "0.9.0",
+    "jsonschema": "4.26.0",
+    "ruff": "0.17.7",
+    "mypy": "2.4.1",
+    "types-jsonschema": "4.26.0.20261006",
+}
 
 
 class TestVersoesPinadas(unittest.TestCase):
@@ -43,17 +52,39 @@ class TestVersoesPinadas(unittest.TestCase):
                         self.assertIsNotNone(resolvida)
                         self.assertTrue(resolvida.get("version"))
 
-    def test_python_tem_pins_diretos_exatos_e_requisito_de_runtime(self):
-        dados = tomllib.loads(
-            (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        )
+    def test_python_lockfile_congela_pins_diretos_e_hashes_transitivos(self):
+        dados = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
         self.assertEqual(dados["project"]["requires-python"], ">=3.12")
+        self.assertEqual(lock["requires-python"], dados["project"]["requires-python"])
+        pacotes = {pacote["name"]: pacote for pacote in lock["package"]}
+        for nome, versao in PYTHON_PINS.items():
+            with self.subTest(dependencia=nome):
+                self.assertEqual(pacotes[nome]["version"], versao)
+        for pacote in lock["package"]:
+            if pacote["source"].get("registry"):
+                artefatos = [
+                    artefato
+                    for artefato in [pacote.get("sdist"), *pacote.get("wheels", [])]
+                    if artefato is not None
+                ]
+                self.assertTrue(artefatos, pacote["name"])
+                self.assertTrue(
+                    all(
+                        artefato.get("hash", "").startswith("sha256:")
+                        for artefato in artefatos
+                    ),
+                    pacote["name"],
+                )
+
+    def test_python_lockfile_nao_altera_manifesto_direto(self):
+        dados = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         for requisito in (
             *dados["project"]["dependencies"],
             *dados["project"]["optional-dependencies"]["dev"],
         ):
-            with self.subTest(requisito=requisito):
-                self.assertIn("==", requisito)
+            nome, versao = requisito.split("==", maxsplit=1)
+            self.assertEqual(PYTHON_PINS[nome.replace("_", "-")], versao)
 
     def test_documento_reflete_baseline_e_limites_reais(self):
         texto = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
@@ -69,8 +100,7 @@ class TestVersoesPinadas(unittest.TestCase):
             "Playwright 1.65.2",
             "Vitest 5.1.2",
             "IfcOpenShell 0.9.0.post1",
-            "não há template Expo",
-            "não existe lockfile Python",
+            "uv.lock",
             "https://nodejs.org/docs/latest/api/",
             "https://nextjs.org/docs",
             "https://docs.python.org/3/",
