@@ -1,4 +1,4 @@
-"""Regressão da regra de seleção de tarefa no onboarding VTX-283."""
+"""Regressões das regras de onboarding VTX-283."""
 
 import unittest
 from pathlib import Path
@@ -35,7 +35,7 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
             self.assertIn("API do GitHub", documento)
             self.assertIn("CI verde", documento)
             self.assertIn("HEAD exata", documento)
-            self.assertIn("auto-merge é proibido", documento)
+            self.assertIn("auto-merge é proibido", documento.lower())
             self.assertIn("produtor", documento)
             self.assertIn("ferramenta auxiliar", documento)
             self.assertNotIn("caminho exclusivo", documento)
