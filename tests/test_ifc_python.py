@@ -3,6 +3,8 @@ import json
 import pathlib
 import tempfile
 import unittest
+
+import xmlschema
 from importlib.resources import files as _files
 
 from vtx_ifc import receitas as _receitas
@@ -88,6 +90,20 @@ class TestIfcPython(unittest.TestCase):
         )
         self.assertTrue(resultado["aprovado"])
         self.assertEqual(len(resultado["especificacoes"]), 1)
+
+    def test_validar_ids_rejeita_xml_invalido_antes_de_abrir_ifc(self):
+        invalido = self.tmp / "ids-estruturalmente-invalido.ids"
+        invalido.write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<ids xmlns="http://standards.buildingsmart.org/IDS">'
+            "<elemento-nao-previsto/></ids>",
+            encoding="utf-8",
+        )
+        # O IDS inválido deve falhar no XSD antes de tentar abrir o IFC inexistente.
+        with self.assertRaises(xmlschema.XMLSchemaValidationError):
+            self.r.validar_ids(
+                self.tmp / "nao-existe.ifc", invalido, validar_xsd=True
+            )
 
     def test_diff_por_globalid(self):
         a = self.r.criar_modelo()
