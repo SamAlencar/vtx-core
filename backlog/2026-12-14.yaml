@@ -54,4 +54,11 @@ tarefas:
     area: "Templates"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Incremento inicial: templates/projeto/docs/instrucoes-de-uso.md passa a trazer instruções próprias para pessoa responsável e agentes, com entrada, contexto mínimo, A0–A3, segurança e handoff. O arquivo foi incluído na lista única GERIDOS de scripts/sincronizar_regras.py; bootstrap já sincroniza os arquivos geridos. Testes ampliados para exigir o arquivo no projeto gerado e confirmar o mapeamento origem/destino. Branch vtx-287-instrucoes-projeto-cliente; PR #241 aberto para revisão, HEAD de implementação e correção de links eae78a263057687ceb67c5465503eab7902f2abc. CI ainda sem execução/status retornado na consulta; aguardar CI e revisão independente. Sem A2: nenhuma publicação, credencial, dado real ou serviço externo foi usado."
+    notas: "Evidência formal: PR #241 aprovado pelo revisor final na HEAD a94cd98; workflow testes run 49275054426 success, 12/12 jobs incluindo ci-required; merge confirmado em 240c66e92ac881052913b7b60f35bddfd210715b. O aceite funcional está atendido: instruções próprias para humano/agentes, A0–A3, segurança, handoff, arquivo gerido na lista GERIDOS e testes de bootstrap/sincronização. Sem pendência funcional. Pendente apenas atualizar o status para concluído e regenerar knowledge/ROADMAP.md pelo fluxo oficial na mesma alteração, para preservar o gate de consistência; até essa atualização, manter em andamento. Sem A2: nenhuma publicação, credencial, dado real ou serviço externo foi usado."
+
+  - id: VTX-286
+    titulo: "Redução de aprovações repetidas"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Incremento documental inicial: knowledge/processos/governanca-e-aprovacoes.md §4.1 separa pedidos A2, aprovações A2 por IDs A2-AAAA-NNN e revisão independente; permite agrupar operações A0/A1 reversíveis no mesmo escopo, mas mantém cada ação A2 itemizada com resposta/evidência própria e review independente por pessoa distinta do autor. Baseline histórico não foi inventado; protocolo mede as cinco próximas entregas concluídas. Testes novos em tests/test_governanca_aprovacoes.py. Branch vtx-286-agrupamento-aprovacoes-entrega; PR e CI pendentes. Escopo documental aprovado pelo Samuel em 12/12; nenhuma regra A2/A3 foi reduzida ou delegada."
