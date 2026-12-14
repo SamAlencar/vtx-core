@@ -1,6 +1,6 @@
 # __NOME_DO_PROJETO__
 
-Site/landing de cliente da VTX, gerado por `scripts/bootstrap_projeto.sh --tipo site`. Next.js 15 em modo estático (`output: "export"`): o build gera `out/`, que qualquer hospedagem estática serve.
+Site/landing de cliente da VTX, gerado por `scripts/bootstrap_projeto.sh --tipo site`. Next.js 16 em modo estático (`output: "export"`): o build gera `out/`, que qualquer hospedagem estática serve.
 
 ## Começar
 
@@ -8,7 +8,7 @@ Site/landing de cliente da VTX, gerado por `scripts/bootstrap_projeto.sh --tipo 
 2. Node 24 (`.nvmrc`), `npm ci` e `npm run dev`.
 3. Preencha o [PRD](docs/produto/PRD.md), os textos de `app/page.tsx` e `lib/site.ts` e as lacunas `[entre colchetes]` do [aviso de privacidade](app/privacidade/page.tsx).
 4. Copie [`.env.example`](.env.example) para `.env` (não commite o `.env`).
-5. O CI em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda gitleaks, `lint`, `typecheck`, `test`, `build` e Lighthouse, com `permissions: contents: read`.
+5. O CI em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda gitleaks, `lint` (ESLint CLI com flat config nativa do Next.js 16), `typecheck`, `test`, `build` e Lighthouse, com `permissions: contents: read`.
 
 ## Scripts
 
