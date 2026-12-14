@@ -1,0 +1,53 @@
+"""VTX-147: contrato documental do perfil Docker sandbox (não prova escape real)."""
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC = ROOT / "knowledge/seguranca/sandbox-codigo-ia.md"
+PROJETO = ROOT / "backlog/projeto.yaml"
+
+
+class TestSandboxCodigoIA(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.texto = DOC.read_text(encoding="utf-8")
+        cls.backlog = yaml.safe_load(PROJETO.read_text(encoding="utf-8"))
+
+    def test_dependencias_internas_concluidas(self):
+        tarefas = {item["id"]: item for item in self.backlog}
+        self.assertEqual(tarefas["VTX-020"]["status"], "concluído")
+        self.assertEqual(tarefas["VTX-109"]["status"], "concluído")
+        self.assertEqual(tarefas["VTX-147"]["depende_de"], ["VTX-020", "VTX-109"])
+
+    def test_perfil_de_codigo_exige_isolamento_e_limites(self):
+        for opcao in (
+            "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
+            "--security-opt=no-new-privileges:true", "--pids-limit=64",
+            "--memory=256m", "--cpus=1", "--user=65532:65532",
+            "--tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m", "readonly",
+            "timeout --signal=TERM --kill-after=5s 30s", "@sha256:",
+        ):
+            self.assertIn(opcao, self.texto)
+
+    def test_perfil_nao_monta_recursos_host_proibidos(self):
+        bloco = self.texto.split("## 3. Código gerado: scratch isolado", 1)[1].split(
+            "## 4. Execução dos próprios agentes", 1
+        )[0]
+        for proibido in ("--privileged", "--network=host", "/var/run/docker.sock", "~/.ssh"):
+            self.assertNotIn(proibido, bloco)
+        self.assertIn("somente o arquivo", bloco.lower())
+        self.assertIn(".env*", bloco)
+
+    def test_limites_e_pendencias_nao_sao_apresentados_como_aceite_real(self):
+        self.assertIn("não foram forçadas/ensaiadas", self.texto)
+        self.assertIn("não um teste de escape de contêiner", self.texto)
+        self.assertIn("tentativa real de acesso à rede", self.texto)
+        self.assertIn("worktree descartável", self.texto)
+
+
+if __name__ == "__main__":
+    unittest.main()
