@@ -29,15 +29,15 @@ class TestOrquestracaoLLM(unittest.TestCase):
         self.assertIn("caracteres não são equivalentes a tokens", self.texto)
 
     def test_retry_e_fallback_separam_falhas_transitorias_e_permanentes(self):
-        for termo in ("429", "5xx", "Retry-After", "jitter", "três tentativas totais"):
+        for termo in ("429", "5xx", "Retry-After", "jitter", "até 3 tentativas"):
             self.assertIn(termo, self.texto)
-        for termo in ("400/401/403", "falham imediatamente", "Não trocar silenciosamente"):
+        for termo in ("400/401/403", "não devem gerar retry transitório", "nunca trocar silenciosamente"):
             self.assertIn(termo, self.texto)
 
     def test_efeitos_exigem_idempotencia_e_validacao_completa(self):
         self.assertIn("chave de idempotência", self.texto)
         self.assertIn("resposta completa", self.texto)
-        self.assertIn("não executa tools", self.texto)
+        self.assertIn("não executar tools", self.texto)
 
     def test_streaming_nao_reinicia_apos_conteudo_emitido(self):
         self.assertIn("Depois de emitir conteúdo, não reiniciar transparentemente", self.texto)
@@ -47,7 +47,7 @@ class TestOrquestracaoLLM(unittest.TestCase):
     def test_limites_logs_e_estado_nao_alegam_integracao(self):
         self.assertIn("Timeout de ponta a ponta", self.texto)
         self.assertIn("Logs e métricas não devem permitir reconstruir prompt", self.texto)
-        self.assertIn("não declara integração de runtime", self.texto)
+        self.assertIn("não executa provedor", self.texto)
         self.assertIn("Não há provedor conectado", self.texto)
 
 
