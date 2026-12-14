@@ -3068,9 +3068,9 @@ tarefas:
     Origem: achados A-09 e A-11 do PR #154.
     Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.
 
-    Curadoria incremental: 6 registros completos e 44 em curadoria pendente. Pendentes não contam como maturidade validada. VTX-300 segue em andamento; não inferir maturidade, proprietário ou revisão. Cada registro pendente mantém tipo, PR/merge de origem e referências verificáveis em knowledge/catalogo.yaml.
+    Curadoria incremental: 6 registros completos e 49 em curadoria pendente. Pendentes não contam como maturidade validada. VTX-300 segue em andamento; não inferir maturidade, proprietário ou revisão. Cada registro pendente mantém tipo, PR/merge de origem e referências verificáveis em knowledge/catalogo.yaml.
 
-    Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações pela terceira frente: PR #279 (merge 096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7) e #294 (5858e6d). Nono lote no PR em revisão independente, sem mesclagem pelo produtor. Aceite original preservado. ROADMAP exclusivamente derivado de scripts/gerar_roadmap.py.
+    Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações pela terceira frente: PR #279 (merge 096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7) e #294 (5858e6d). Nono lote integrado pelo PR #298 (merge 0937bc5). Décimo lote: cinco registros de proveniência para templates Cursor e memory bank, PR #310 aberto para revisão independente; todos permanecem com curadoria pendente, sem inferir maturidade, proprietário ou revisão. Aceite original preservado. ROADMAP exclusivamente derivado de scripts/gerar_roadmap.py.
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
   fase: F6

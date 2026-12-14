@@ -23,7 +23,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
         self.assertIn("documentos com metadados completos: 6", resultado.stdout)
-        self.assertIn("curadoria pendente: 44", resultado.stdout)
+        self.assertIn("curadoria pendente: 49", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml
@@ -303,6 +303,41 @@ class TestCatalogoCoringa(unittest.TestCase):
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                 ):
                     self.assertNotIn(campo, item)
+
+    def test_decimo_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/templates/cursor/README.md": ("PR #101", "template"),
+            "knowledge/templates/memoria-projeto/README.md": ("PR #191", "template"),
+            "knowledge/templates/memoria-projeto/contexto-ativo.md": ("PR #191", "template"),
+            "knowledge/templates/memoria-projeto/decisions.md": ("PR #191", "template"),
+            "knowledge/templates/memoria-projeto/observacoes.md": ("PR #191", "template"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+        indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        self.assertIn("[Memory bank do projeto (modelos)](templates/memoria-projeto/README.md)", indice)
 
     def test_guia_vscode_catalogado_com_maturidade_experimental(self):
         import yaml

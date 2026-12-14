@@ -461,3 +461,50 @@ documentos:
       - scripts/validar_catalogo.py
       - scripts/verificar_links.py
       - knowledge/INDEX.md
+
+
+  - caminho: knowledge/templates/cursor/README.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #101 (merge 575bb16), que atualizou as regras do Cursor e este guia. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - .cursor/rules/eficiencia-de-tokens.mdc
+      - knowledge/engenharia/mapa-de-codebase.md
+      - knowledge/templates/memoria-projeto/README.md
+      - tests/test_bootstrap_projeto.py
+
+  - caminho: knowledge/templates/memoria-projeto/README.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que completou o contrato de frescor e metadados dos modelos de memória. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/memoria-de-projeto.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+
+  - caminho: knowledge/templates/memoria-projeto/contexto-ativo.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que completou o contrato de frescor e metadados dos modelos de memória. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+
+  - caminho: knowledge/templates/memoria-projeto/decisions.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que completou o contrato de frescor e metadados dos modelos de memória. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+
+  - caminho: knowledge/templates/memoria-projeto/observacoes.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que completou o contrato de frescor e metadados dos modelos de memória. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
