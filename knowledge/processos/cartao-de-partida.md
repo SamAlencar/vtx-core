@@ -11,7 +11,7 @@ Idioma pt-BR. Trabalho vira artefato no repositório, não fica só na conversa.
 
 1. Leia `AGENTS.md` e a definição do seu papel em `agents/<papel>.md`.
 2. Classifique a ação: A0 executa; A1 escolha reversível com registro; A2 pare e peça ao Samuel; A3 nunca faça.
-3. Pegue a tarefa com `python scripts/proxima_tarefa.py` ou pelo ID dado.
+3. Receba do Orquestrador um ID de tarefa e a designação/responsável. A triagem e a seleção no backlog cabem ao Orquestrador, que pode usar `python scripts/proxima_tarefa.py`; não execute esse script para se autoatribuir trabalho.
 4. Monte o contexto com `python scripts/pacote_contexto.py VTX-000` e leia só o que ele listar.
 5. Busque com `rg` e leia trechos. Não varra o repositório.
 

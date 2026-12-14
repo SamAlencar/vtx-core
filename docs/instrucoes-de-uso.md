@@ -37,7 +37,7 @@ Este roteiro é para um agente sem histórico da conversa, sem memória de sess�
 
 1. Identifique o repositório e confirme que está trabalhando em `vtx-core`, não em um repositório de cliente.
 2. Leia `AGENTS.md` e o cartão de partida em `knowledge/processos/cartao-de-partida.md`.
-3. Solicite ao Orquestrador um ID de tarefa e a designação/responsável; sem essa designação, não escolha trabalho por conta própria.
+3. Solicite ao Orquestrador um ID de tarefa e a designação/responsável; a triagem e a seleção no backlog cabem ao Orquestrador, que pode usar `python scripts/proxima_tarefa.py`. Sem essa designação, não escolha trabalho por conta própria nem execute o script para se autoatribuir uma tarefa.
 4. Responda para si: qual é o objetivo e qual é o resultado esperado? A identificação do papel e o critério de aceite serão confirmados pelo pacote de contexto na etapa seguinte.
 
 ### Minutos 2–4: obter contexto mínimo
