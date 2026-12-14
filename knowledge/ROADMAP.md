@@ -127,7 +127,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 ## F10 — Arsenal de scripts e papéis administrativos
 
-26. **VTX-269** (M) Verificação rápida por área com resumo estruturado → `scripts/verificar.py`
+26. **VTX-269** (M) Verificação rápida por área com resumo estruturado → `scripts/verificar.py + tests/test_verificar.py`
 
 ## F9 — Integração com Cursor e VS Code e operação
 

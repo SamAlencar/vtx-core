@@ -54,6 +54,12 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Matriz ampliada para 13 tarefas com perfil explícito e tabela operacional de contexto mínimo, ferramentas/evidências, lote máximo inicial e gatilhos de decomposição/escalação. Código, documento e testes compartilham as classificações. Limites de lote são guardrails iniciais, não capacidade medida. Validação real adicional e revisão independente ainda pendentes; tarefa permanece em andamento."
+  - id: VTX-269
+    titulo: "Verificação rápida por área com resumo estruturado"
+    area: "Automação"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Revisão independente identificou falha ao tratar arquivos deletados. Correção: caminhos inexistentes não são passados a lint/testes por arquivo; exclusão de Markdown ainda aciona verificação de links. Testes adicionados para exclusão de .py, .md e .ts. Índice e roadmap atualizados. Aguardar CI e nova revisão independente da HEAD corrigida."
   - id: VTX-272
     titulo: "Memória de projeto"
     area: "Processo"
