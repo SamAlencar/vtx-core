@@ -123,8 +123,8 @@ class TestDependabot(unittest.TestCase):
         )
         self.assertTrue(workflows, "ao menos um workflow GitHub Actions deve existir")
         padrao_linha = re.compile(
-            r"^\\s*-\\s+uses:\\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}"
-            r"\\s+#\\s+v\\d+\\.\\d+\\.\\d+\\s*$"
+            r"^\s*-\s+uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}"
+            r"\s+#\s+v\d+\.\d+\.\d+\s*$"
         )
         for caminho in workflows:
             with self.subTest(workflow=caminho.relative_to(RAIZ)):
@@ -132,7 +132,7 @@ class TestDependabot(unittest.TestCase):
                 yaml.safe_load(conteudo)
                 linhas = [
                     linha for linha in conteudo.splitlines()
-                    if re.match(r"^\\s*-\\s+uses:", linha)
+                    if re.match(r"^\s*-\s+uses:", linha)
                 ]
                 self.assertTrue(linhas, "workflow sem actions não precisa de pinagem")
                 for linha in linhas:
