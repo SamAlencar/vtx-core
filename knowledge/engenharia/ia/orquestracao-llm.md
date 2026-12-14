@@ -1,57 +1,93 @@
 # Orquestração de LLM: roteamento por modelo, streaming e fallback
 
-> VTX-148 · Fase F13 · Engenharia. Como um produto da VTX chama modelos de linguagem: qual modelo atende cada pedido, como a resposta chega ao usuário e o que acontece quando o provedor falha. Código de referência: `templates/web-next/src/agentes/harness/executar.ts` (harness da VTX-177, com timeout, retry e fallback). Modelos dos agentes de desenvolvimento são outro assunto: [topologia de agentes](../../processos/topologia-de-agentes.md).
+> VTX-148 · Fase F13 · Engenharia. Guia técnico independente de provedor para decidir qual classe de modelo atende cada pedido, entregar texto progressivamente e tratar falhas sem duplicar efeitos. Código de referência futuro: `templates/web-next/src/agentes/harness/executar.ts` (VTX-177). Modelos dos agentes de desenvolvimento são outro assunto: [topologia de agentes](../../processos/topologia-de-agentes.md).
 
-## 1. Conceitos
+## 1. Conceitos e fronteiras
 
-- **Roteamento:** escolher o modelo por pedido. A maioria é simples (classificar, extrair, resumir curto) e cabe num modelo pequeno, mais barato e rápido; só o resto vai ao grande. RouteLLM e FrugalGPT mostram que é possível manter a qualidade com corte relevante de custo.
-- **Cascata:** tentar primeiro o pequeno e subir para o grande só quando a saída falha numa checagem determinística (schema Zod, regra de domínio, IDS no IFC). É mais simples de auditar que um roteador treinado.
-- **Streaming:** mandar os tokens conforme chegam (SSE). Baixa o tempo até a primeira palavra, mas não o custo. Serve para texto mostrado a pessoa, não para saída estruturada que será validada inteira.
-- **Fallback:** modelo ou provedor alternativo quando o principal falha. Erro transitório (429, 5xx, timeout) tenta de novo com espera crescente; erro permanente (401, 403, pedido inválido) troca na hora ou falha.
-- **Limites:** passos do agente, prazo total, tokens de saída e pedidos por usuário. Sem limite, um laço de tool ou um usuário abusivo consome a franquia ([VTX-149](../../../backlog/projeto.yaml) trata medição e pausa).
+- **Roteamento:** selecionar uma classe de modelo a partir de sinais observáveis do pedido. Modelo pequeno pode reduzir latência e custo em tarefas simples; modelo maior fica reservado a raciocínio, contexto ou uso de ferramentas mais exigentes. Isso é uma hipótese de projeto a medir, não uma economia já comprovada.
+- **Cascata:** após a resposta do modelo pequeno, validar schema e regras determinísticas antes de aceitar. Uma resposta inválida pode motivar uma nova chamada ao modelo maior, desde que a operação ainda não tenha produzido efeitos externos.
+- **Streaming:** entregar texto incrementalmente para uma pessoa. Reduz o tempo até o primeiro conteúdo, mas não reduz por si só tokens nem custo. Não usar como substituto da validação integral de saídas estruturadas.
+- **Retry:** repetir uma chamada que falhou por condição transitória, respeitando orçamento e possibilidade segura de repetição.
+- **Fallback:** usar alternativa explicitamente configurada quando a política permitir. Não é sinônimo de retry nem deve esconder credencial inválida, pedido malformado ou falha de autorização.
+- **Limites:** prazo total, tentativas, passos/ferramentas, tokens de entrada e saída e cota por usuário/projeto. A medição e pausa de franquia pertencem à VTX-149.
 
-## 2. Metodologia
+## 2. Roteamento inicial (heurísticas, não benchmark)
 
-1. **Classificar o pedido sem LLM quando der:** regra por tipo de tarefa (rota, tool pedida, tamanho da entrada). Pedido estruturado curto vai ao modelo pequeno; raciocínio longo, várias tools ou documento grande, ao grande.
-2. **Cascata com verificação, feita por quem chama:** saída do pequeno passa no schema e nas regras; se falhar, quem chama captura o `ERRO_INTERNO` do schema e roda `executarAgente` de novo com o grande, com o erro anexado. A subida por schema não é automática: o `fallback` do harness só cobre erro na chamada ao modelo, não saída fora do schema. Registre quantas vezes subiu: se passar de ~30 %, o roteamento está errado.
-3. **Modelos por configuração, não no código:** nome do modelo principal, do pequeno e do fallback em variável de ambiente validada na subida. Provedor independente: use a interface do AI SDK (`LanguageModel`), e nada de chamar o SDK de um fornecedor direto na regra de negócio.
-4. **Retry só no transitório:** até 3 tentativas com espera exponencial e jitter; respeite `retry-after` quando vier. O harness hoje espera 10 × 2ⁿ ms, sem jitter; com vários workers chamando o mesmo provedor, acrescente jitter. Desligue o retry interno do SDK (`maxRetries: 0`) para não multiplicar tentativas, como o harness já faz.
-5. **Prazo de ponta a ponta:** um `AbortSignal` para a execução inteira, tools incluídas (`AGENT_TIMEOUT_MS`). Prazo vencido devolve erro claro e não deixa job preso.
-6. **Streaming no texto para pessoa:** `streamText` na rota que alimenta a tela; `generateText` com schema quando a saída alimenta código. Ao cancelar (usuário fecha a aba), o servidor aborta a chamada.
-7. **Observar:** log por chamada com `trace_id`, modelo, tokens de entrada/saída, latência, tentativa e se houve fallback; nunca o prompt com dado pessoal ([privacidade em IA, VTX-150](../../../backlog/projeto.yaml)).
-8. **Testar sem rede:** modelo falso (`AGENT_MODELO_FALSO`) para o caso feliz, 429 seguido de sucesso, 401 com fallback, timeout e saída fora do schema que sobe na cascata.
+Começar por regras determinísticas e configuráveis; não treinar roteador nem alegar qualidade/custo medidos sem dataset e avaliação. Os números abaixo são limites iniciais de engenharia para teste, não propriedades universais de modelos.
 
-## 3. Exemplo (independente de provedor)
+| Sinal do pedido | Rota inicial | Observação |
+|---|---|---|
+| Texto curto, classificação ou extração simples, sem tool ou com uma tool, saída curta | modelo pequeno | Só aceitar após validação determinística quando houver schema |
+| Várias tools, raciocínio em etapas, contexto longo ou saída estruturada complexa | modelo maior | Aplicar limites de contexto, passos e tokens |
+| Saída estruturada que controla ação ou alteração | modelo escolhido pelo risco + validação no servidor | Não executar ação com base em tokens parciais |
+| Pedido ambíguo ou fora da matriz | rota conservadora / pedir esclarecimento | Não escolher modelo caro automaticamente sem justificativa |
+
+Exemplo de regra inicial: considerar simples apenas pedido estruturado com no máximo uma tool e entrada abaixo de 4.000 caracteres. O limiar deve ser configurável por projeto e revisado com evals; caracteres não são equivalentes a tokens. Não registrar essa heurística como benchmark ou garantia de qualidade.
+
+## 3. Contrato de retry e fallback
+
+1. **Classificar a falha antes de repetir.** 429, 5xx e timeout podem ser transitórios; respeitar `Retry-After`, aplicar backoff exponencial com jitter e limitar a três tentativas totais por chamada (incluindo a primeira).
+2. **Não repetir erro permanente.** 400/401/403, schema inválido, falta de autorização e configuração inválida falham imediatamente e geram diagnóstico sanitizado. Não trocar silenciosamente de provedor para contornar 401/403; corrigir a configuração ou aguardar decisão autorizada.
+3. **Fallback é explícito.** Só usar destino alternativo previamente configurado e autorizado para a mesma classificação de dados, região, retenção e orçamento. Uma alternativa não herda automaticamente a autorização do modelo principal.
+4. **Repetição segura.** Antes de reexecutar pedido que possa chamar ferramentas, exigir idempotência no comando/efeito (chave de idempotência ou operação comprovadamente sem efeito). Nunca repetir uma ferramenta não idempotente só porque a resposta do modelo expirou.
+5. **Cascata por schema é separada.** Se a resposta completa do modelo pequeno falhar na validação, o chamador pode fazer uma nova chamada ao modelo maior, anexando apenas o erro sanitizado. Validar novamente no servidor. Não converter falha de regra de domínio em permissão para executar.
+6. **Orçamento único.** Timeout de ponta a ponta cobre chamadas, espera de retry e tools; tentativas internas do SDK ficam desligadas ou coordenadas para não multiplicar retries. Cancelamento propaga `AbortSignal` a todas as etapas.
+7. **Streaming não é retomado às cegas.** Antes do primeiro fragmento visível, pode-se selecionar fallback conforme a política. Depois de emitir conteúdo, não reiniciar transparentemente a resposta: abortar, marcar a resposta como incompleta e oferecer nova tentativa explícita, evitando texto duplicado ou contraditório.
+
+## 4. Streaming e saídas estruturadas
+
+- Usar streaming somente para texto destinado à leitura humana; expor estado de conclusão/cancelamento e propagar cancelamento do cliente ao servidor.
+- Para JSON, tool-calling e qualquer saída que determine alteração, aguardar a resposta completa, validar schema, autorização e regras de domínio no servidor; só então executar.
+- Não enviar prompts, tokens, documentos ou dados pessoais a logs. Registrar metadados mínimos: identificador de correlação, classe/modelo configurado, latência, tokens quando disponíveis, tentativas, fallback e resultado sanitizado.
+- Logs e métricas não devem permitir reconstruir prompt, resposta sensível ou segredo. Retenção e tratamento de dados dependem da política de privacidade (VTX-150).
+
+## 5. Exemplo de contrato (pseudocódigo independente de provedor)
 
 ```ts
-import type { LanguageModel } from "ai";
+type ClasseModelo = "pequeno" | "grande";
 
-type Rota = { modelo: LanguageModel; fallback?: LanguageModel; maxTokens: number };
+type Pedido = {
+  tools: number;
+  caracteres: number;
+  estruturado: boolean;
+  efeitoExterno: boolean;
+};
 
-export function rotear(p: { tools: number; caracteres: number; estruturado: boolean }, m: {
-  pequeno: LanguageModel; grande: LanguageModel;
-}): Rota {
+type Politica = {
+  classe: ClasseModelo;
+  maxTokensSaida: number;
+  maxTentativas: 3;
+  timeoutMs: number;
+  fallback?: ClasseModelo;
+};
+
+function rotear(p: Pedido): Politica {
   const simples = p.estruturado && p.tools <= 1 && p.caracteres < 4_000;
   return simples
-    ? { modelo: m.pequeno, fallback: m.grande, maxTokens: 800 }
-    : { modelo: m.grande, fallback: m.pequeno, maxTokens: 4_000 };
+    ? { classe: "pequeno", maxTokensSaida: 800, maxTentativas: 3, timeoutMs: 30_000, fallback: "grande" }
+    : { classe: "grande", maxTokensSaida: 4_000, maxTentativas: 3, timeoutMs: 60_000 };
 }
 ```
 
-A rota vai ao harness como `modelo` e `fallback`, que cobre só erro na chamada (429, 5xx, 401). Saída fora do schema vira `ERRO_INTERNO` sem trocar de modelo; a subida para o grande é a cascata do passo 2, feita por quem chama. No caminho complexo, o pequeno como `fallback` só é aceitável para texto lido por pessoa; saída estruturada complexa deve falhar em vez de descer (passe `fallback` indefinido).
+O exemplo apenas escolhe uma política; não chama provedor, não executa tools e não comprova desempenho. O adaptador concreto deve receber o modelo por configuração e implementar classificação de falhas, orçamento total, cancelamento e validação antes de qualquer efeito.
 
-## 4. Checklist
+## 6. Testes mínimos antes de integrar um provedor
 
-- [ ] Critério de roteamento escrito e testado (tabela pedido → modelo).
-- [ ] Modelos em variável de ambiente; nenhum nome de modelo na regra de negócio.
-- [ ] Retry só em 429/5xx/timeout, no máximo 3, com jitter; retry do SDK desligado.
-- [ ] Prazo total com `AbortSignal` cobrindo as tools; limite de passos e de tokens de saída.
-- [ ] Fallback testado com erro permanente e transitório.
-- [ ] Streaming só onde a saída vai para pessoa; cancelamento aborta no servidor.
-- [ ] Log com modelo, tokens, latência e fallback; sem dado pessoal no log.
-- [ ] Provedor novo ou plano pago é A2 ([governança](../../processos/governanca-e-aprovacoes.md)).
+- Modelo falso para caso feliz e seleção das duas classes por matriz de pedidos.
+- 429 com `Retry-After`, backoff/jitter e sucesso dentro do teto; 5xx e timeout limitados.
+- 400/401/403 sem retry nem fallback automático.
+- Fallback somente quando configurado e autorizado para a mesma classe de dados.
+- Resposta estruturada inválida não executa tool; cascata revalida a resposta completa.
+- Ferramenta com efeito não é repetida sem idempotência.
+- Cancelamento encerra chamada e tools; timeout total inclui esperas.
+- Streaming cancelado antes do primeiro fragmento pode seguir política de fallback; após fragmento emitido não reinicia automaticamente.
+- Logs não contêm prompt, resposta sensível, segredo ou dado pessoal.
 
-## 5. Fontes
+## 7. Estado e gates
+
+Este documento especifica o contrato; não declara integração de runtime, provedor, streaming em produção, benchmark, evals ou fallback operacional. Não há provedor conectado nem chave configurada por esta tarefa. VTX-149 cobre medição/franquia; VTX-150 cobre privacidade; VTX-163 cobre evals de qualidade. A implementação futura depende dessas políticas e de aprovação específica antes de provedor novo, envio de dados, credencial ou plano pago. Qualquer custo, conta ou publicação permanece A2 do Samuel.
+
+## 8. Fontes
 
 - AI SDK, geração e streaming de texto: https://ai-sdk.dev/docs/ai-sdk-core/generating-text
 - AI SDK, referência de `generateText` (`maxRetries`, `abortSignal`): https://ai-sdk.dev/docs/reference/ai-sdk-core/generate-text
