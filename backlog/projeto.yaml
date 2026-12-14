@@ -3111,7 +3111,23 @@ tarefas:
     validada. Permanecem 6 registros completos; VTX-300 segue em andamento,
     aceite original preservado. ROADMAP continua derivado exclusivamente
     de scripts/gerar_roadmap.py.
-    Oitavo lote nesta branch feat/vtx-300-lote-processos-08: scrum-kanban-agentes.md (PR #217, merge 81c9d7d); engenharia-de-requisitos.md (PR #216, merge fb33ac2); stack-de-referencia.md (PR #52, merge d1e5c49); lgpd-por-projeto.md (PR #148, merge fe1f443); contas-e-acessos.md (PR #246, merge 7ef67af). Os cinco PRs foram confirmados como alterações dos respectivos documentos; referências locais verificadas. Tipos registrados conforme o conteúdo: processo, processo, guia, guia e referencia. Os cinco registros permanecem somente em curadoria pendente, sem maturidade, proprietário ou datas de revisão. Teste de contrato cobre os cinco caminhos, tipos, proveniência, referências e ausência dos campos não comprovados; CLI real passa a esperar 39 pendentes. Parcial nomeado: 39 registros em curadoria pendente (4 + 7 lotes de 5), não são documentos com maturidade validada. Permanecem 6 registros completos; VTX-300 segue em andamento e o aceite original permanece inalterado. ROADMAP continua derivado exclusivamente de scripts/gerar_roadmap.py.
+    Oitavo lote nesta branch feat/vtx-300-lote-processos-08:
+    - scrum-kanban-agentes.md: PR #217 (merge 81c9d7d).
+    - engenharia-de-requisitos.md: PR #216 (merge fb33ac2).
+    - stack-de-referencia.md: PR #52 (merge d1e5c49).
+    - lgpd-por-projeto.md: PR #148 (merge fe1f443).
+    - contas-e-acessos.md: PR #246 (merge 7ef67af).
+    Os cinco PRs foram confirmados como alterações dos respectivos
+    documentos; referências locais verificadas. Tipos registrados conforme
+    o conteúdo: processo, processo, guia, guia e referencia. Os cinco
+    registros permanecem somente em curadoria pendente, sem maturidade,
+    proprietário ou datas de revisão. Teste de contrato cobre os cinco
+    caminhos, tipos, proveniência, referências e ausência dos campos não
+    comprovados; CLI real passa a esperar 39 pendentes. Parcial nomeado:
+    39 registros em curadoria pendente (4 + 7 lotes de 5), não são documentos
+    com maturidade validada. Permanecem 6 registros completos; VTX-300 segue
+    em andamento e o aceite original permanece inalterado. ROADMAP continua
+    derivado exclusivamente de scripts/gerar_roadmap.py.
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
