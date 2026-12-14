@@ -11,7 +11,8 @@ tarefas:
     area: "Processo"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Revisão independente apontou cinco ajustes; sequência, exercício, A2/A3 e handoff corrigidos em docs/instrucoes-de-uso.md. PR #231 na branch vtx-283-onboarding-agente-10-minutos; HEAD documental da correção: 367de4dc16fdc28f1bcd238de19aaf628cc426d0. Arquivos no PR: docs/instrucoes-de-uso.md, este diário e knowledge/ROADMAP.md. O ROADMAP foi regenerado pelo fluxo oficial na atualização da base, com previsão base 14/12/2026; VTX-283 permanece listada como pendente, conforme esperado. CI verde somente na HEAD antiga bcd0f308; nova execução e revisão independente da HEAD atual são obrigatórias. A2/A3 remetem à governança normativa (§§3–5); nenhuma decisão A2 pendente identificada neste escopo. Pendente: CI verde, novo veredito aprovado e demonstração do aceite com agente sem contexto prévio."
+    notas: >-
+      PR #231 integrado no merge e61030c359ef8f37bcb57ed0f48e45af2cc3b055. Revisão independente aprovada na HEAD 1dae6468a237edebbc1c4e71d629cbe179204277; CI run 49250822212 success (12/12 conforme registro do revisor). Os cinco ajustes documentais foram verificados: sequência ID→pacote→papel, exercício somente-leitura pelo pacote, remissão normativa A2/A3, handoff rastreável e ROADMAP regenerado. Registro formal em docs/evidencias/vtx-283-onboarding.md. Evidência cobre a revisão/simulação documental de agente sem histórico; não há transcrição ou saída que comprove execução real de tarefa simples por agente novo. VTX-283 permanece em andamento até essa demonstração de ponta a ponta e revisão da evidência.
 
   - id: VTX-204
     titulo: "Build técnico do site da VTX"
