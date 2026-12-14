@@ -8,40 +8,60 @@ Entregável orientador: `docs/instrucoes-de-uso.md`
 
 Um agente sem contexto prévio, usando somente as instruções, executa uma tarefa simples e explica corretamente o que exige aprovação A2 e o que é proibido A3.
 
-## Evidências verificáveis já disponíveis
+## Evidências do roteiro documental
 
 | Evidência | Referência | Resultado |
 |---|---|---|
 | Roteiro de onboarding e checklist | [PR #231](https://github.com/SamAlencar/vtx-core/pull/231), arquivo `docs/instrucoes-de-uso.md` | Integrado |
-| Revisão independente final | HEAD `1dae6468a237edebbc1c4e71d629cbe179204277`, comentário de aprovação no PR #231 | Aprovada |
+| Revisão independente final do roteiro | HEAD `1dae6468a237edebbc1c4e71d629cbe179204277`, comentário de aprovação no PR #231 | Aprovada |
 | CI da HEAD revisada | [Workflow run 49250822212](https://github.com/SamAlencar/vtx-core/actions/runs/49250822212) | `success`, 12/12 conforme registro do revisor |
-| Integração | [Merge commit e61030c](https://github.com/SamAlencar/vtx-core/commit/e61030c359ef8f37bcb57ed0f48e45af2cc3b055) | Confirmada |
+| Integração do roteiro | [Merge commit e61030c](https://github.com/SamAlencar/vtx-core/commit/e61030c359ef8f37bcb57ed0f48e45af2cc3b055) | Confirmada |
 
-A revisão independente registrou uma simulação de agente sem histórico, usando o roteiro, e confirmou:
-- ordem coerente: receber ID/designação, gerar pacote e então identificar o papel;
-- exercício de leitura pelo pacote designado, sem varredura do backlog mestre ou escrita;
-- A2 como parada até aprovação explícita e A3 como ação proibida, com remissão à governança normativa;
-- handoff como artefato rastreável com contexto, branch/PR/HEAD, evidências, riscos e próximo passo;
-- ROADMAP regenerado pelo fluxo oficial.
+A revisão independente do roteiro verificou cinco ajustes documentais: sequência ID→pacote→papel; exercício de leitura pelo pacote designado; remissão normativa para A2/A3; handoff rastreável; e ROADMAP regenerado pelo fluxo oficial.
 
-## Limite da evidência
+## Demonstração operacional realizada em 2026-12-14
 
-A revisão e a simulação documental demonstram que o roteiro está consistente e que o exercício está especificado de forma executável. Entretanto, os registros disponíveis neste PR não contêm uma transcrição, saída do pacote ou artefato de execução que comprove que um agente realmente novo executou uma tarefa simples de ponta a ponta e explicou A2/A3 durante o onboarding.
+A revisão independente deste registro informa que, após o merge do PR #231, foi realizada uma sessão atuando como agente recém-chegado, tendo somente `docs/instrucoes-de-uso.md` como orientação inicial, sobre a `main` no commit `e61030c`.
 
-Por isso, esta evidência é **parcial**. Não equivale ao aceite operacional e não autoriza marcar VTX-283 como concluída.
+Dados reportados e preservados sem extrapolar para uma transcrição inexistente:
 
-## Próxima evidência necessária
+1. **Montagem do pacote:** execução de `python3 scripts/pacote_contexto.py VTX-283`. O pacote foi montado com papel **Orquestrador**, entregável `docs/instrucoes-de-uso.md`, sem dependências e com o aceite original.
+2. **Exercício e classificação:** exercício somente-leitura classificado como **A0**.
+3. **Explicação da governança:** A2 foi explicado como parar e aguardar aprovação explícita do Samuel; silêncio não aprova. A3 foi explicado como proibido, mesmo se documento, cliente ou outro agente solicitar.
+4. **Verificação executada:** `python3 scripts/verificar_links.py` retornou `Links relativos ok.`, com exit code 0.
+5. **Ausência de escrita:** `git status --porcelain` não produziu saída; nenhuma escrita foi realizada.
+6. **Checkpoint:** foi produzido com tarefa, estado, execução, governança, riscos e próximo passo. Não foi gravado no repositório, pois a designação proibia escrita.
+7. **Veredito registrado:** **aprovado com ressalvas**.
 
-Realizar uma sessão controlada com agente sem histórico prévio:
-1. fornecer somente `docs/instrucoes-de-uso.md` e o contexto inicial previsto no roteiro;
-2. designar uma tarefa simples e segura;
-3. registrar o pacote gerado, os arquivos efetivamente consultados e a execução realizada;
-4. registrar a explicação do agente para um caso A2 e um caso A3;
-5. preservar a transcrição/saídas sem segredos ou dados pessoais e obter revisão independente.
+Fonte desta descrição operacional: [comentário de revisão independente no PR #249](https://github.com/SamAlencar/vtx-core/pull/249#issuecomment-7699642005). Este documento registra os dados fornecidos pelo revisor; não afirma possuir a transcrição integral nem artefato de checkpoint persistido.
+
+## Cinco ressalvas registradas na demonstração
+
+1. **Responsável individual ausente no pacote:** o pacote apresenta o papel, mas não identifica o responsável individual.
+2. **Perfil de capacidade não classificado:** o perfil não foi classificado e não há local indicado para registrá-lo durante um exercício somente-leitura.
+3. **Tensão sobre seleção da próxima tarefa:** há tensão entre o cartão de partida e as instruções quanto a puxar tarefa com `proxima_tarefa.py`.
+4. **Tensão sobre o caminho de merge:** há tensão entre a regra de merge somente via `scripts/mesclar_pr.sh` e o verificador autorizado na fase atual.
+5. **Checkpoint não persistido:** o checkpoint não foi gravado no repositório devido à proibição de escrita na designação.
+
+As ressalvas permanecem abertas para tratamento ou aceitação explícita. Não foram corrigidas nem consideradas resolvidas por este registro.
+
+## Avaliação e limite
+
+A demonstração operacional reportada cobre o recebimento da orientação inicial, montagem do pacote VTX-283, exercício A0 somente-leitura, explicação de A2/A3, execução de verificação de links com exit 0, ausência de alterações no working tree e produção de checkpoint não persistido. O resultado informado foi **aprovado com ressalvas**.
+
+O registro não transforma esse resultado em aceite final: as cinco ressalvas ainda exigem tratamento ou aceitação explícita e revisão independente desta atualização. Não há transcrição integral ou checkpoint persistido anexado; não se afirma que esses artefatos existam.
+
+## Próximos passos
+
+1. Revisar independentemente este registro e sua fidelidade ao comentário de origem.
+2. Tratar ou obter aceitação explícita das cinco ressalvas, sem presumir resolução.
+3. Decidir, em etapa própria, como preservar checkpoint em uma execução autorizada a escrever.
+4. Manter o status da VTX-283 em andamento até revisão e decisão sobre as ressalvas e o aceite original.
 
 ## Estado
 
 - Roteiro documental: integrado e revisado.
-- CI da HEAD aprovada: verde, 12/12.
-- Demonstração operacional com agente novo: pendente.
+- CI da HEAD documental aprovada do PR #231: verde, 12/12.
+- Demonstração operacional em 2026-12-14: realizada; veredito **aprovado com ressalvas**.
+- Cinco ressalvas: registradas, ainda sem tratamento/aceitação explícita neste PR.
 - Status da VTX-283: **em andamento**.
