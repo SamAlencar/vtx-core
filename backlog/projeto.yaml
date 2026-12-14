@@ -105,7 +105,7 @@ tarefas:
   tamanho: M
   status: em andamento
   entregavel: knowledge/processos/fluxo-entre-agentes.md
-  notas: 'SOP atualizado para review autenticado e estado real allow_auto_merge=false; agentes não fazem merge manual. PR #220 aberto, CI e revisão independente pendentes.'
+  notas: 'SOP em duas fases: desenvolvimento excepcional do repositório-base (verificador autorizado mescla após CI verde e revisão na HEAD exata; produtor não integra o próprio PR) e futura operação com clientes (integração automática, identidade diferente VTX-227 como meta). Estado allow_auto_merge=false registrado como pendência VTX-250. PR #220 sincronizado; CI e revisão na HEAD final pendentes. Aceite: documentos distinguem as fases, VTX-227 como meta, diário registrado e testes de contrato verdes.'
 
 - id: VTX-066
   titulo: Guia de classificação e triagem de projetos (inclui híbridos)
@@ -208,15 +208,21 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 18
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/engenharia-de-requisitos.md
+  notas: 'Documento ampliado com IDs estáveis, ciclo de vida, registro mínimo, verificação versus validação, matriz de rastreabilidade, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados; CI e revisão independente pendentes.'
+
 - id: VTX-012
   titulo: Scrum e Kanban adaptados a agentes
   fase: F1
   area: Base de Conhecimento
   prioridade: 19
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/scrum-kanban-agentes.md
+  notas: 'Documento revisado para estados reais, métricas históricas, WIP e integração pelo verificador autorizado após CI verde e revisão na HEAD exata; VTX-012 segue em andamento até fechamento com evidência de uso real.'
+
 - id: VTX-013
   titulo: 'Operação de agentes: prompts, contexto e memória'
   fase: F1
@@ -2677,12 +2683,12 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 29
-  status: em andamento
+  status: concluído
   tamanho: P
   entregavel: knowledge/processos/busca-de-repositorios.md + .github/prompts/buscar-repositorio.prompt.md + docs/auditorias/vtx-267-simulacoes-search-first.md + tests/test_busca_repositorios.py
   depende_de:
   - VTX-266
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, orientação para agentes buscarem repositórios que ajudem. Ordem: template ou módulo VTX, catálogo adotado, documentação oficial, candidato externo; timebox, eliminação rápida, pontuação, licença, supply chain, classificação A0-A3, registro ou ADR e proibições; espelhar nas superfícies Cursor e Copilot sem duplicar a fonte. Aceite: três buscas simuladas (biblioteca comum, skill ou MCP, candidato sem licença) terminam com decisão registrada e nenhum código de terceiro executado.'
+  notas: 'Concluída no PR #198, integrado automaticamente em 13/12/2026 (merge b121063f85859a82a6a2933853313626894ecf63). Revisão independente aprovada na HEAD 801bc3092294af10cbc5bc5e2f568a9a18308b8b e CI run 49177156425 success (12 checks). Três simulações documentais registram reuso de Zod local (A0), reuso de skill MIT com pin/licença conferidos (A0) e rejeição de candidato sem licença (não copiar); testes validam decisões e referências locais. Nenhum código externo foi clonado, instalado ou executado.'
 - id: VTX-268
   titulo: 'Golden paths anotados para padrões recorrentes'
   fase: F8
@@ -2785,10 +2791,11 @@ tarefas:
   fase: F5
   area: Gestão
   prioridade: 12
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/ROADMAP.md + scripts/previsao_backlog.py
-  notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção.'
+  notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção. Incremento atual: corrigida a distinção entre tarefas distintas e unidades ponderadas (P/M=1, G=2); PR #219 aberto. Parcial: preservar a rastreabilidade do aceite, alinhar a saída gerada ao gerador e concluir revisão independente/CI na HEAD atualizada.'
+
 - id: VTX-277
   tamanho: M
   titulo: 'Comando único de partida plug and play'
@@ -3015,7 +3022,7 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_catalogo_coringa.py
-  notas: 'Origem: achados A-09 e A-11 do PR #154. Incremento inicial: knowledge/catalogo.yaml registra metadados com evidência para 4 de 107 documentos Markdown catalogáveis; scripts/validar_catalogo.py detecta ausência de registro, campos ausentes, tipo/maturidade inválidos, referências locais quebradas/fora do repositório e revisão vencida. knowledge/INDEX.md documenta o processo e a cobertura incremental. Testes novos cobrem ausência, metadado, referência, vencimento e maturidade, preservando os testes do catálogo de recursos. Restam 103 documentos sem registro; não inferir proprietário, maturidade ou revisão. Tarefa permanece em andamento até curadoria dos registros restantes. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
+  notas: 'Origem: achados A-09 e A-11 do PR #154. Incremento inicial, incluindo o guia VS Code catalogado no PR #208 como experimental e o relatório Gitleaks catalogado no PR #213, ambos com evidência; knowledge/catalogo.yaml registra metadados com evidência para 6 de 108 documentos Markdown catalogáveis; scripts/validar_catalogo.py detecta ausência de registro, campos ausentes, tipo/maturidade inválidos, referências locais quebradas/fora do repositório e revisão vencida. knowledge/INDEX.md documenta o processo e a cobertura incremental. Testes novos cobrem ausência, metadado, referência, vencimento e maturidade, preservando os testes do catálogo de recursos. Restam 102 documentos sem registro; não inferir proprietário, maturidade ou revisão. Tarefa permanece em andamento até curadoria dos registros restantes. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'

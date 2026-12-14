@@ -8,11 +8,11 @@
 2. **Revisão cruzada por IA** com contexto limpo e veredito na HEAD exata (§3).
 3. **Revisão humana calibrada por risco**, mais smoke test em staging quando a classe pede (§4).
 
-A política operacional acordada é que PRs aprovados e com todos os portões verdes sejam integrados automaticamente; agentes não executam merge manual, não chamam a API de merge e não usam `scripts/mesclar_pr.sh`. **Estado verificado em 13/12/2026:** a API do repositório retornou `allow_auto_merge=false`, `main.protected=false` e nenhum ruleset (`[]`). Portanto, o auto-merge não está habilitado/comprovado neste repositório e PRs aprovados podem permanecer abertos. A configuração administrativa necessária está pendente na VTX-250. Até que seja comprovada, registrar o bloqueio e aguardar; não contornar com merge manual.
+**Fase atual — desenvolvimento excepcional do repositório-base (decisão do Samuel em 13/12/2026):** o produtor não integra o próprio PR; o verificador autorizado pelo Samuel sincroniza a branch, confere CI verde e revisão aprovada na HEAD exata e realiza o merge. **Fase futura — operação com clientes:** valem as regras mais restritivas de integração automática e revisão autenticada por identidade diferente, quando essa fase começar. **Estado administrativo verificado em 13/12/2026:** `allow_auto_merge=false`, `main.protected=false` e nenhum ruleset (`[]`); é fato registrado e pendência da VTX-250, não impedimento ao merge pelo verificador na fase atual.
 
 Limitações do portão, nesta versão:
 
-- A revisão independente precisa ser um review autenticado na HEAD exata, emitido por identidade diferente do autor. Comentário do autor mencionando `@tzu-vtx` não autentica o revisor nem libera integração.
+- Na fase atual, autor e revisor publicam com a mesma conta GitHub; a revisão é o veredito registrado na HEAD exata por sessão diferente da produtora, e o autor nunca escreve a linha de veredito. Identidade GitHub diferente para o revisor é meta futura (VTX-227), não portão atual. Comentário do autor mencionando um revisor não conta como revisão.
 - A aprovação A2 do Samuel continua obrigatória para decisões de escopo, gastos, credenciais, permissões, dados pessoais, comunicação externa e produção, conforme a [governança](governanca-e-aprovacoes.md). O review técnico não substitui esse aceite.
 
 ## 2. CI com autofix
@@ -24,13 +24,12 @@ Limitações do portão, nesta versão:
 
 ## 3. Revisão cruzada por IA
 
-- O revisor deve ser outra identidade autenticada no GitHub, com contexto limpo (lê diff, descrição, CI e documentos citados, não a conversa de quem escreveu) e, quando possível, modelo diferente do autor.
-- A identidade pretendida para revisão automatizada é `tzu-vtx`; porém, em 13/12/2026 não havia reviewer efetivamente solicitado/confirmado pela API e não há evidência de review autenticado dessa App. Comentário do autor mencionando `@tzu-vtx` não autentica o revisor e não conta como aprovação.
-- O veredito deve aparecer como review autenticado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Comentário de issue pode complementar, mas não substitui o review autenticado.
+- O revisor é sessão diferente da produtora, com contexto limpo (lê diff, descrição, CI e documentos citados, não a conversa de quem escreveu) e, quando possível, modelo diferente do autor. Na fase atual ele publica com a mesma conta GitHub; identidade própria é a VTX-227, meta futura.
+- O veredito é registrado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Na fase futura de operação com clientes, o veredito passa a ser review autenticado por identidade diferente (VTX-227).
 - O veredito vale apenas para o commit revisado. Push novo, inclusive rebase, exige novo review na HEAD final.
 - **Aprovado com ressalvas:** o autor corrige os bloqueantes e solicita nova revisão. Somente **Aprovado** na HEAD final libera o PR para o fluxo de integração; ressalva não bloqueante vira tarefa de acompanhamento.
 - A revisão independente não substitui aprovação A2 do Samuel. Gastos, credenciais, permissões, dados pessoais, comunicação externa e produção exigem a aprovação humana definida na governança.
-- Autor e revisor nunca são a mesma identidade/sessão. Aprovar o próprio trabalho é A3.
+- Autor e revisor nunca são a mesma sessão. Aprovar o próprio trabalho é A3. O produtor não integra o próprio PR; na fase atual, quem mescla é o verificador autorizado pelo Samuel, após CI verde e veredito aprovado na HEAD exata.
 
 ## 4. Classes de risco
 
@@ -38,23 +37,23 @@ Limitações do portão, nesta versão:
 |---|---|---|---|
 | **Trivial** | Erro de digitação, status de backlog, ROADMAP regerado, link | CI verde + veredito do revisor | — |
 | **Normal** | Documento de processo, código com teste, template sem workflow | CI verde + veredito do revisor | Preview verde |
-| **Sensível** | Workflow de CI, permissões, ferramentas de agente, segredos, dependência ou skill nova, regra de governança | CI verde + review independente autenticado + aprovação A2 explícita do Samuel quando aplicável | Preview verde + smoke test |
-| **Crítica** | Produção de cliente, dado pessoal, pagamento, migração de banco, auth | CI verde + review independente autenticado + aprovação A2 explícita do Samuel | Smoke test em staging e deploy em produção com A2 |
+| **Sensível** | Workflow de CI, permissões, ferramentas de agente, segredos, dependência ou skill nova, regra de governança | CI verde + revisão independente na HEAD exata + aprovação A2 explícita do Samuel quando aplicável | Preview verde + smoke test |
+| **Crítica** | Produção de cliente, dado pessoal, pagamento, migração de banco, auth | CI verde + revisão independente na HEAD exata + aprovação A2 explícita do Samuel | Smoke test em staging e deploy em produção com A2 |
 
 - Na dúvida entre duas classes, vale a mais alta (mesma regra da governança).
-- **Trivial sem revisor** (merge só com CI verde) fica **adiado**: todo PR exige review independente autenticado até que a política seja formalmente alterada. A aprovação A2 do Samuel continua obrigatória para as classes definidas na governança.
+- **Trivial sem revisor** (merge só com CI verde) fica **adiado**: todo PR exige revisão independente na HEAD exata; na fase futura, review autenticado por identidade diferente (VTX-227). A aprovação A2 do Samuel continua obrigatória para as classes definidas na governança.
 - **Smoke test:** o mínimo que prova que o sistema sobe e o caminho principal responde (abrir a página inicial, chamar o endpoint de saúde, fazer login de teste). Fica no runbook do projeto e roda no preview ou no staging, nunca contra dado real de cliente.
 
 ## 5. Exemplo
 
-PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e review independente autenticado na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. A política desejada é integração automática após os portões, mas, enquanto `allow_auto_merge=false` e a proteção de branch estiver desabilitada, o PR permanece aberto. Nenhum agente faz merge manual.
+PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e revisão independente na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. Na fase atual, o verificador autorizado mescla após os portões; `allow_auto_merge=false` e a proteção desabilitada são estado administrativo (VTX-250), não bloqueio. Na fase futura com clientes, a integração passa a ser automática com review autenticado.
 
 ## 6. Checklist
 
 - [ ] Verificação local feita antes de abrir o PR
 - [ ] CI verde na HEAD final, sem teste removido nem limiar baixado
-- [ ] Review autenticado e independente na HEAD final (depois de ressalvas, review novo nessa HEAD)
-- [ ] Auto-merge/merge queue habilitado e elegibilidade confirmada; se não, manter o PR aberto
+- [ ] Revisão independente na HEAD final (depois de ressalvas, veredito novo nessa HEAD); identidade diferente é meta futura (VTX-227)
+- [ ] Fase atual: merge pelo verificador autorizado após os portões; fase futura: auto-merge/merge queue habilitado e elegibilidade confirmada
 - [ ] Classe de risco declarada na descrição do PR; etiqueta "precisa do Samuel" quando sensível ou crítica, com aprovação A2 explícita do Samuel quando exigida
 - [ ] Smoke test em preview ou staging quando a classe pede
 

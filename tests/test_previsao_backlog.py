@@ -58,6 +58,32 @@ class TestPrever(unittest.TestCase):
         self.assertIn("| F1 — Um | 3 (3) | 02/03/2026 | 05/03/2026 |", texto)
         self.assertIn("| 1 (2) | 2 dias | 1 |", texto)
 
+    def test_contagem_de_tarefas_separada_de_unidades_de_esforco(self):
+        proj = {"tarefas": [
+            _t("X1", 1, tamanho="M"),
+            _t("X2", 2, tamanho="P"),
+            _t("X3", 3, status="aguardando", tamanho="G"),
+            _t("X4", 4, status="concluído"),
+        ]}
+        geral = prever(proj, self.dias)["geral"]
+        self.assertEqual(geral["tarefas"], 2)
+        self.assertEqual(geral["itens"], 2)
+        self.assertEqual(geral["tarefas_ag"], 1)
+        self.assertEqual(geral["itens_ag"], 2)
+
+    def test_resumo_nomeia_tarefas_e_unidades(self):
+        proj = {"tarefas": [
+            _t("X1", 1, tamanho="M"),
+            _t("X2", 2, status="aguardando", tamanho="G"),
+        ]}
+        linhas = secao_markdown(prever(proj, self.dias), {"F1": "Um"})
+        texto = chr(10).join(linhas)
+        self.assertIn("Executáveis (tarefas; unidades)", texto)
+        self.assertIn("| F1 — Um | 1 (1) |", texto)
+        self.assertIn("| 1 (2) |", texto)
+        self.assertIn("Geral, só executáveis (1 tarefa; 1 unidade de esforço)", texto)
+        self.assertIn("Backlog inteiro (2 tarefas; 3 unidades de esforço)", texto)
+
     def test_sem_tamanho_conta_uma_tarefa(self):
         t = _t("X1", 1)
         del t["tamanho"]
@@ -75,6 +101,9 @@ class TestRepositorio(unittest.TestCase):
         texto = (RAIZ / "knowledge/ROADMAP.md").read_text(encoding="utf-8")
         self.assertIn("## Previsão de conclusão", texto)
         self.assertIn("**Geral, só executáveis", texto)
+        self.assertIn("Executáveis (tarefas; unidades)", texto)
+        self.assertIn("unidades de esforço", texto)
+        self.assertNotIn("63 tarefas)", texto)
         self.assertIn("previsao_backlog.py", (RAIZ / "knowledge/gestao/estimativas.md").read_text(encoding="utf-8"))
 
 
