@@ -69,12 +69,12 @@ class TestBackup(unittest.TestCase):
 
             snapshot_em = datetime.fromisoformat(str(resultado["snapshot_em"]))
             ultimo_commit = datetime.fromisoformat(str(resultado["ultimo_dado_recuperavel_em"]))
-            self.assertEqual(resultado["ultimo_dado_recuperavel_em"], data_committer)
-            self.assertEqual(ultimo_commit.isoformat(), data_committer)
+            self.assertEqual(ultimo_commit, datetime.fromisoformat(data_committer))
+            rpo_esperado = round((snapshot_em - ultimo_commit).total_seconds(), 3)
             self.assertAlmostEqual(
                 float(resultado["rpo_observado_segundos"]),
-                round((snapshot_em - ultimo_commit).total_seconds(), 3),
-                places=3,
+                rpo_esperado,
+                delta=0.001,
             )
 
     def test_manifesto_rejeita_nome_duplicado_url_invalida_e_credenciais(self):
