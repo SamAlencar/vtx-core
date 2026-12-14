@@ -34,3 +34,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Onda 6 iniciada após fechamento da onda 5 (PR #235 integrado em 978e2cf). Incremento no branch vtx-251-rpo-rto-evidencias: scripts/backup.py passa a registrar instante do snapshot, data do commit mais recente recuperável, RPO aproximado para histórico Git, RTO isolado da restauração, tamanho do bundle e resultado de integridade; tests/test_backup.py cobre os campos e knowledge/operacao/backup-e-restauracao.md documenta fórmulas e limites. Ensaios continuam sintéticos/locais: não houve execução com manifesto real, cópia para destino externo, criação de armazenamento ou aprovação de metas RPO/RTO. Destino pago e metas por classe permanecem A2 do Samuel. Aguardar CI e revisão independente da HEAD do PR; aceite operacional completo ainda pendente."
+
+  - id: VTX-269
+    titulo: "Verificação rápida por área com resumo estruturado"
+    area: "Automação"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Aceite concluído: PR #211 integrado no merge 478d0e9c8c7893ec43b0c4cba04806f4f30d8e57; revisão independente aprovada na HEAD 79cf452acd81b2e61fd35d077dc22f7c50b0f998; CI run 49246161168 verde (12/12 jobs, incluindo ci-required); tests/test_verificar.py 7/7 localmente. Evidências cobrem roteamento por área, resumo acionável de falha intencional e tratamento de arquivos excluídos .py/.md/.ts, preservando verificação de links em Markdown excluído. Parcial encerrado após merge e portões completos."

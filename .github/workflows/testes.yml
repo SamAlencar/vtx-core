@@ -232,6 +232,8 @@ jobs:
 
       - name: Validar backlog e INDEX
         run: python scripts/validar_backlog.py
+      - name: Verificar ROADMAP gerado pelo script oficial
+        run: python scripts/gerar_roadmap.py && git diff --exit-code -- knowledge/ROADMAP.md
 
       - name: Verificar links relativos
         run: python scripts/verificar_links.py
