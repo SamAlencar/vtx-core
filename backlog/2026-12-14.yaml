@@ -112,18 +112,31 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: >-
-      Lote inicial em branch feat/vtx-300-lote-documentos-processos: quatro
-      documentos registrados com curadoria pendente, sem atribuir maturidade,
-      proprietário ou datas de revisão. Proveniência verificável: PR #220
-      (merge 661e96a) alterou fluxo-entre-agentes.md e
-      porta-para-producao.md; PR #177 (merge 504fc34) alterou
-      pacote-de-contexto.md; PR #242 (merge 620a501) alterou
-      governanca-e-aprovacoes.md. O validador exige tipo, evidência e
-      referências nos registros pendentes e proíbe metadados não comprovados;
-      registros completos continuam com contrato obrigatório. INDEX e testes
-      atualizados. Parcial nomeado: 4 registros de proveniência em curadoria
-      pendente; não são 4 documentos com maturidade validada. VTX-300 segue
-      em andamento até curadoria comprovada e aceite completo. Aceite:
-      índice e catálogo identificam documentos sem metadados, links/referências
-      quebrados e revisão vencida; mudanças de maturidade têm evidência. ROADMAP deve
-      permanecer derivado do gerador oficial scripts/gerar_roadmap.py.
+      Primeiro lote: PR #279 mesclado pela terceira frente no merge
+      096852fc6fa41513f2446c7fe3287b1a819e4f4d. Quatro documentos ficaram
+      registrados com curadoria pendente, sem atribuir maturidade,
+      proprietário ou datas de revisão. Proveniência: PR #220 (merge 661e96a)
+      para fluxo-entre-agentes.md e porta-para-producao.md; PR #177
+      (merge 504fc34) para pacote-de-contexto.md; PR #242 (merge 620a501)
+      para governanca-e-aprovacoes.md.
+      Segundo lote nesta branch feat/vtx-300-lote-processos-02: cinco novos
+      registros pendentes. atualizacao-dependencias.md: PR #244 (merge
+      7595fd3); cartao-de-partida.md: PR #254 (merge 7084565);
+      memoria-de-projeto.md: PR #191 (merge e5420b3);
+      versionamento-templates.md: PR #179 (merge 18f8e02);
+      pontos-de-aprovacao.md: PR #245 (merge bd8d2da). Cada PR comprova
+      alteração do documento; referências locais foram verificadas. Não
+      inferir maturidade, proprietário ou datas de revisão.
+      Validador exige tipo, evidência e referências nos registros pendentes,
+      proíbe metadados não comprovados e mantém campos obrigatórios nos
+      registros completos. Testes verificam a CLI no catálogo real e a
+      proveniência/referências dos cinco registros deste lote.
+      Parcial nomeado: 9 registros de proveniência em curadoria pendente
+      (4 do primeiro lote + 5 deste lote), não são documentos com maturidade
+      validada. Permanecem 6 registros completos; documentos ainda sem
+      registro continuam identificados. VTX-300 segue em andamento até
+      curadoria comprovada e aceite completo. Aceite original preservado:
+      índice e catálogo identificam documentos sem metadados,
+      links/referências quebrados e revisão vencida; mudanças de maturidade
+      têm evidência. ROADMAP deve permanecer derivado do gerador oficial
+      scripts/gerar_roadmap.py.
