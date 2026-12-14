@@ -102,8 +102,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 10
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/fluxo-entre-agentes.md
+  notas: 'SOP atualizado para review autenticado e estado real allow_auto_merge=false; agentes não fazem merge manual. PR #220 aberto, CI e revisão independente pendentes.'
+
 - id: VTX-066
   titulo: Guia de classificação e triagem de projetos (inclui híbridos)
   fase: F1
