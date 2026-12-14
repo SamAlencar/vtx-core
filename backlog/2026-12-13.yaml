@@ -122,3 +122,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR #217: revisão independente solicitou ajustes na regra de integração, checklist e rastreabilidade. Regra atualizada: autor não integra o próprio trabalho; o verificador sincroniza, valida CI e revisão independente na HEAD exata e realiza o merge somente após todos os portões. Correções registradas nesta branch; branch sincronizada com a main atual e ROADMAP regenerado pelo verificador; nova CI e revisão na HEAD exata pendentes." 
+
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP"
+    area: "Gestão"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Pedido e critérios de aceite preservados no backlog mestre. PR #219 separa contagens de tarefas distintas e unidades ponderadas (P/M=1, G=2). Revisão independente identificou divergência entre ROADMAP e gerador; branch sincronizada com a main atual e ROADMAP regenerado pelo gerador; CI e revisão na HEAD exata pendentes. Parcial: filtro F11/F13/clientes-pilotos."

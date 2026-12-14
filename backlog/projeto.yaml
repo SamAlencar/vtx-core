@@ -2788,10 +2788,11 @@ tarefas:
   fase: F5
   area: Gestão
   prioridade: 12
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/ROADMAP.md + scripts/previsao_backlog.py
-  notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção.'
+  notas: 'Pedido da rotina diária depois do P0 e P1 da auditoria técnica: definir e estimar toda tarefa restante e pôr no ROADMAP previsões de conclusão por fase e geral (otimista e realista). Campo tamanho (P, M, G) em toda tarefa aberta; previsão por throughput dos diários com o método da VTX-030 (knowledge/gestao/estimativas.md); data-base = diário mais recente, para o ROADMAP ser reproduzível. Aceite: tests/test_previsao_backlog.py, validar_backlog recusa tamanho fora de P/M/G e gerar_roadmap escreve a seção. Incremento atual: corrigida a distinção entre tarefas distintas e unidades ponderadas (P/M=1, G=2); PR #219 aberto. Parcial: preservar a rastreabilidade do aceite, alinhar a saída gerada ao gerador e concluir revisão independente/CI na HEAD atualizada.'
+
 - id: VTX-277
   tamanho: M
   titulo: 'Comando único de partida plug and play'
