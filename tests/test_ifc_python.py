@@ -3,9 +3,9 @@ import json
 import pathlib
 import tempfile
 import unittest
+from importlib.resources import files as _files
 
 import xmlschema
-from importlib.resources import files as _files
 
 from vtx_ifc import receitas as _receitas
 
