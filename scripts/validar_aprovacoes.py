@@ -21,13 +21,13 @@ CATEGORIAS = {
     "irreversivel", "juridico_estrategico",
 }
 STATUS = {"aguardando", "respondida", "retirada"}
-PADRAO_ID = re.compile(r"APR-\\d{4}-\\d{3}\\Z")
-PADRAO_TAREFA = re.compile(r"VTX-\\d{3}\\Z")
-PADRAO_A2 = re.compile(r"A2-\\d{4}-\\d{3}\\Z")
+PADRAO_ID = re.compile(r"APR-\d{4}-\d{3}\Z")
+PADRAO_TAREFA = re.compile(r"VTX-\d{3}\Z")
+PADRAO_A2 = re.compile(r"A2-\d{4}-\d{3}\Z")
 
 
 def _data_valida(valor: object) -> bool:
-    if not isinstance(valor, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", valor):
+    if not isinstance(valor, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", valor):
         return False
     try:
         dt.date.fromisoformat(valor)
@@ -143,7 +143,7 @@ def main() -> int:
         return 2
     erros = validar(documento, Path.cwd())
     if erros:
-        print("\\n".join(erros))
+        print("\n".join(erros))
         return 1
     print(f"Fila válida: {len(documento['aprovacoes'])} aprovação(ões).")
     return 0
