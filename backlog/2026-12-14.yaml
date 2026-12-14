@@ -153,36 +153,36 @@ tarefas:
   - id: VTX-086
     titulo: "Plataforma: PRD do MVP, hipóteses e critérios de sucesso"
     area: "Plataforma interna"
-    status: "em andamento"
-    notas: "PRD MVP F11 preparado no repositório privado SamAlencar/vtx-acompanhamento, PR #1, HEAD 787de7dc855806cd274e2ce90ec5c6e949da100d. Quatro hipóteses e critérios mensuráveis; decisões de Samuel registradas. Terceira frente avisada para revisão independente. Aprovação explícita de Samuel sobre hipóteses, critérios e apetite permanece pendente; VTX-086 segue em andamento."
+    status: "concluído"
+    notas: "Aceite concluído: SamAlencar/vtx-acompanhamento PR #1 integrado no merge 273a03fe2528d60de0df338b250b69217b04c920. Samuel aprovou H1-H4, critérios e apetite em 14/12/2026 (comentário #7714928735); revisão independente APROVADA na HEAD eb452e2cfd09db3b30e3d0fb6c7dc0d4f93491e7 (comentário #7715537909). CI run 49402954315 success; cinco testes do contrato passaram. PRD delimita preview sintético separado e painel interno privado com login; aprovação não autoriza deploy, publicação, produção, exposição de dados reais ou contratação. Dependência VTX-114 concluída. VTX-086 aceita e integrada; gates operacionais continuam independentes."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-087
     titulo: "Formatos de registro: eventos, handoffs, decisões e custos"
     area: "Plataforma interna"
-    status: "em andamento"
-    notas: "Incremento parcial: PR #2 em SamAlencar/vtx-acompanhamento permanece aberto; HEAD conferida: 55ae1956805c (SHA abreviado). Protótipo estático somente leitura, fixture sintética e contratos experimentais de evento/handoff/decisão/custo. Testes locais sobre a HEAD conferida: python3 -m unittest discover -s tests -v, 7/7 OK; repositório do protótipo sem workflow próprio, portanto sem CI automatizado declarado. Preview apenas local em 127.0.0.1. Sem dados reais, APIs, escrita, login, publicação, MCP ou custo. Terceira frente avisada para revisão independente; VTX-087 permanece em andamento até veredito. Nenhuma nova A2 ou aprovação criada; A2-2026-001 preserva somente o escopo F11 já liberado."
+    status: "concluído"
+    notas: "Aceite concluído após integração da dependência VTX-086: SamAlencar/vtx-acompanhamento PR #2, merge fc47e95633829f4401e068f6e8b94e225ac80412, HEAD revisada 947adb429d74ae11d91bd2ac79cd3b8eb74a0089. CI run 49411200127: 1/1 job verde; veredito independente APROVADO #7716385679. Preview somente leitura, fixture synthetic-demo e contratos experimentais de evento/handoff/decisão/custo; testes e DOM seguro; sem dados reais, APIs, escrita, publicação, MCP ou custo. VTX-086 agora concluída (PRD aprovado por Samuel e revisão independente). O veredito original não liberava gates dependentes naquela data; a dependência foi reconciliada separadamente antes deste aceite. Nenhuma A2 nova; A2-2026-001 somente liberação F11."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-088
     titulo: "Formato da fila de aprovações do Samuel"
     area: "Plataforma interna"
-    status: "em andamento"
-    notas: "Contrato v1 em registro/aprovacoes.yaml e backlog/SCHEMA.md; validador offline e testes de estados, datas, IDs e vínculo com backlog/decisoes.yaml. Fila inicial vazia: nenhum pedido ou resposta criado. Somente índice operacional; resposta GitHub e registro central A2 continuam canônicos; sem ações pela plataforma. Dependência VTX-087 segue em andamento e o aceite final da VTX-088 permanece condicionado à sua revisão/integração e à revisão independente deste PR. Sem nova A2; A2-2026-001 citada apenas como liberação de fase."
+    status: "concluído"
+    notas: "Aceite concluído após VTX-087: SamAlencar/vtx-core PR #304 integrado no merge c485650d965143e23ecaf45b3c09fdd52828d4d2; HEAD revisada de15144715c34ff014cd26a0dfa472e35b824158. CI run 49390312528: 18/18 jobs verdes; veredito independente APROVADO #7713669816. Contrato v1 em registro/aprovacoes.yaml, fila inicial vazia, validador offline e integração CLI lendo YAML real; testes unitários negativos preservados. VTX-087 agora concluída após aprovação de VTX-086, CI, revisão e merge. Fila continua somente índice; resposta GitHub e backlog/decisoes.yaml canônicos; silêncio nunca aprova; sem escrita pela plataforma/serviço externo/login/custo/dados reais. A2-2026-001 somente liberação F11."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-115
     titulo: "Esquema do manifesto de conexões por projeto"
     area: "Plataforma interna"
-    status: "em andamento"
-    notas: "Contrato v1, JSON Schema, validador e testes adicionados no PR #313, sincronizado com a main f6cddbe506e96ac914ef9285926f0afad2615f02; aguardar CI e revisão independente na HEAD resultante. Manifesto vazio do piloto em PR #3 de SamAlencar/plataforma-projetos (HEAD 1ad01a6f0e8c428d49918a537df786cd8f83be31). MCP permanece vazio; sem valores de segredos, deploy, dados reais ou custo. Aguardar CI e revisão independente dos dois PRs."
+    status: "concluído"
+    notas: "Aceite concluído: SamAlencar/vtx-core PR #313 integrado no merge ce4e9f3eb8db913e0ebb938e955533d6e045b17b; HEAD revisada cbe2d832910528b30622095cfcc99e1ff00fea78, CI run 49409453077 18/18 verde e veredito APROVADO #7716182346. Manifesto auxiliar SamAlencar/plataforma-projetos PR #3 integrado no merge 6f2e1ee63454d87304056054cd23ddef565f0442, veredito APROVADO #7716712254. Dependências VTX-086 e VTX-098 concluídas. Schema, validador, testes e CI integrados; manifestos continuam conexoes: [], MCP vazio, sem valores de segredos, integração ativa, deploy, dados reais ou custo. Contrato e manifesto aceitos; ativação de conexões/segredos/serviços continua fora do escopo."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-089
     titulo: "Gerador de dados da plataforma (JSON privado único)"
     area: "Plataforma interna"
-    status: "a fazer"
-    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-087, VTX-088 e VTX-115."
+    status: "concluído"
+    notas: "Aceite do entregável de código concluído após dependências VTX-087, VTX-088 e VTX-115: SamAlencar/vtx-acompanhamento PR #3 integrado no merge 48b4dd4ceaaaafa8168e46e6c8bde1244451ed20, HEAD revisada 7bb57f56759dcc3617d241beaf9359ccf3ff4b98. CI run 49414948675: 1/1 job verde, 17/17 testes Python, geração de integração em $RUNNER_TEMP com 302 tarefas e verificação Node 22; veredito independente APROVADO #7716847569. Gerador somente leitura usa scripts/backlog_lib.py, allowlist, bloqueio fail-closed de padrões conhecidos e gravação privada fora da árvore Git. Nenhum JSON operacional foi publicado ou versionado. Limite explícito: antes de qualquer consumo operacional, revisar classificação das fontes e o artefato privado gerado, pois o filtro por padrões não prova ausência de todo dado sensível. Sem publicação, deploy, serviço, token novo, MCP ou custo."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-116
@@ -297,7 +297,7 @@ tarefas:
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
     notas: >-
-      Revisão de aceite parcial em 14/12/2026. Biblioteca existente preservada em core/vtx_ifc/funcoes.py: catálogo JSON Schema Draft 2020-12 e três funções determinísticas (criar_parede, abrir_vao, lancar_pilar), com entrada dimensional em mm e respostas estruturadas. Reforçado contrato: nome não textual retorna FUNCAO_DESCONHECIDA sem exceção; ferramentas() entrega cópias profundas do schema para impedir mutação do validador do servidor; exceções inesperadas retornam ERRO_INTERNO genérico sem vazar mensagem interna. Testes adicionais cobrem os três limites; evidência em docs/evidencias/vtx-146-aceite-2026-12-14.md e documentação atualizada. PR incremental de aprofundamento: dois testes adicionais cobrem vão acima do topo sem mutação parcial e rejeição de IfcColumn como alvo; caso horizontal preexistente preservado. Evidência e limites registrados em docs/evidencias/vtx-146-aceite-2026-12-14.md; CI/revisão da nova HEAD pendentes. VTX-146 permanece em andamento. VTX-145 é dependência e permanece em andamento; TC-126, TC-127 e TM-261 seguem como referências pendentes, sem copiar ou integrar código Tek. Sem provedor LLM/MCP, execução de código livre, persistência de histórico ou custo novo. Aguardar CI completo, geração/verificação do ROADMAP pelo script oficial e revisão independente na HEAD exata; não concluir antes do veredito.
+      Revisão de aceite parcial em 14/12/2026. Biblioteca existente preservada em core/vtx_ifc/funcoes.py: catálogo JSON Schema Draft 2020-12 e três funções determinísticas (criar_parede, abrir_vao, lancar_pilar), com entrada dimensional em mm e respostas estruturadas. Reforçado contrato: nome não textual retorna FUNCAO_DESCONHECIDA sem exceção; ferramentas() entrega cópias profundas do schema para impedir mutação do validador do servidor; exceções inesperadas retornam ERRO_INTERNO genérico sem vazar mensagem interna. Testes adicionais cobrem os três limites; evidência em docs/evidencias/vtx-146-aceite-2026-12-14.md e documentação atualizada. VTX-145 é dependência e permanece em andamento; TC-126, TC-127 e TM-261 seguem como referências pendentes, sem copiar ou integrar código Tek. Sem provedor LLM/MCP, execução de código livre, persistência de histórico ou custo novo. Aguardar CI completo, geração/verificação do ROADMAP pelo script oficial e revisão independente na HEAD exata; não concluir antes do veredito.
   - id: VTX-147
     titulo: 'Execução isolada de código gerado por IA (sandbox)'
     area: Segurança
