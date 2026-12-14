@@ -178,7 +178,7 @@ documentos:
       - knowledge/processos/fluxos/agente-ia.md
       - knowledge/ferramentas/README.md
       - backlog/2026-11-24.yaml
-- caminho: knowledge/processos/operacao-de-agentes.md
+  - caminho: knowledge/processos/operacao-de-agentes.md
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #29 (merge dbc4a92), que alterou o processo de operação de agentes e documentos relacionados. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
