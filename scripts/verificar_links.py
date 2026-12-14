@@ -10,28 +10,34 @@ from urllib.parse import unquote, urlsplit
 
 RE_LINK = re.compile(r"!??\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))(?:\s+[^)]*)?\)")
 RE_HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$")
+RE_HTML_ID = re.compile(r"""<a\b[^>]*\bid\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 PONTUACAO_SLUG = str.maketrans("", "", string.punctuation.replace("-", "").replace("_", ""))
+
 
 def _eh_externo(url: str) -> bool:
     return url.lower().startswith(("//", "http://", "https://", "mailto:", "tel:", "data:"))
 
+
 def _ancoras_markdown(caminho: str) -> set[str]:
-    """Gera IDs de headings no estilo GitHub, incluindo sufixos duplicados."""
-    ancoras: set[str] = set()
-    ocorrencias: dict[str, int] = {}
+    """Gera IDs de headings GitHub e inclui âncoras HTML explícitas."""
     with open(caminho, encoding="utf-8") as fh:
-        for linha in fh:
-            match = RE_HEADING.match(linha.rstrip("\n"))
-            if not match:
-                continue
-            titulo = re.sub(r"\[([^]]+)\]\([^)]*\)", r"\1", match.group(1))
-            slug = re.sub(r"\s+", "-", titulo.lower().translate(PONTUACAO_SLUG).strip())
-            if not slug:
-                continue
-            indice = ocorrencias.get(slug, 0)
-            ocorrencias[slug] = indice + 1
-            ancoras.add(slug if indice == 0 else f"{slug}-{indice}")
+        texto = fh.read()
+
+    ancoras = set(RE_HTML_ID.findall(texto))
+    ocorrencias: dict[str, int] = {}
+    for linha in texto.splitlines():
+        match = RE_HEADING.match(linha)
+        if not match:
+            continue
+        titulo = re.sub(r"\[([^]]+)\]\([^)]*\)", r"\1", match.group(1))
+        slug = re.sub(r"\s+", "-", titulo.lower().translate(PONTUACAO_SLUG).strip())
+        if not slug:
+            continue
+        indice = ocorrencias.get(slug, 0)
+        ocorrencias[slug] = indice + 1
+        ancoras.add(slug if indice == 0 else f"{slug}-{indice}")
     return ancoras
+
 
 def verificar(raiz: str) -> list[str]:
     erros: list[str] = []
@@ -55,7 +61,10 @@ def verificar(raiz: str) -> list[str]:
                     continue
                 partes = urlsplit(url)
                 destino, fragmento = unquote(partes.path), unquote(partes.fragment)
-                alvo = os.path.realpath(os.path.normpath(os.path.join(os.path.dirname(caminho), destino)) if destino else caminho)
+                alvo = os.path.realpath(
+                    os.path.normpath(os.path.join(os.path.dirname(caminho), destino))
+                    if destino else caminho
+                )
                 try:
                     dentro_raiz = os.path.commonpath([raiz, alvo]) == raiz
                 except ValueError:
@@ -72,6 +81,7 @@ def verificar(raiz: str) -> list[str]:
                         erros.append(f"{rel_doc}: âncora inexistente #{fragmento} em {rel_alvo}")
     return erros
 
+
 def main(argv=None) -> int:
     argv = list(argv or sys.argv[1:])
     raiz = os.path.abspath(argv[0] if argv else os.path.join(os.path.dirname(__file__), ".."))
@@ -81,6 +91,7 @@ def main(argv=None) -> int:
         return 1
     print("Links relativos, âncoras e limites da raiz ok.")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
