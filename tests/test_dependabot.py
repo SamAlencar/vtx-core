@@ -1,6 +1,7 @@
 """Regressão da política de atualização automática de dependências."""
 from __future__ import annotations
 
+import re
 import unittest
 from pathlib import Path
 
@@ -109,6 +110,37 @@ class TestDependabot(unittest.TestCase):
         passo = job["steps"][-1]
         self.assertEqual(passo["run"], "npm audit --audit-level=low")
         self.assertEqual(passo["working-directory"], "${{ matrix.directory }}")
+
+
+    def test_github_actions_fixadas_por_sha_com_versao(self) -> None:
+        workflows = sorted(
+            caminho
+            for caminho in RAIZ.rglob("*.yml")
+            if ".github" in caminho.parts
+            and "workflows" in caminho.parts
+            and "node_modules" not in caminho.parts
+            and ".venv" not in caminho.parts
+        )
+        self.assertTrue(workflows, "ao menos um workflow GitHub Actions deve existir")
+        padrao_linha = re.compile(
+            r"^\s*-\s+uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}"
+            r"\s+#\s+v\d+\.\d+\.\d+\s*$"
+        )
+        for caminho in workflows:
+            with self.subTest(workflow=caminho.relative_to(RAIZ)):
+                conteudo = caminho.read_text(encoding="utf-8")
+                yaml.safe_load(conteudo)
+                linhas = [
+                    linha for linha in conteudo.splitlines()
+                    if re.match(r"^\s*-\s+uses:", linha)
+                ]
+                self.assertTrue(linhas, "workflow sem actions não precisa de pinagem")
+                for linha in linhas:
+                    self.assertRegex(
+                        linha,
+                        padrao_linha,
+                        "cada action deve usar SHA completo e comentário de versão",
+                    )
 
     def test_pr_executa_ci_e_gate_agrega_todos_os_jobs(self) -> None:
         workflow = self.workflow
