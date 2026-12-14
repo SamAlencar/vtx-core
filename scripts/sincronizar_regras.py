@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061, VTX-236, VTX-242, VTX-262).
 
-Uso: python scripts/sincronizar_regras.py [--verificar] <repo_do_cliente>
+Uso: python scripts/sincronizar_regras.py [--dry-run|--verificar] <repo_do_cliente>
      python scripts/sincronizar_regras.py --verificar-lote <manifesto>
 
 Fonte única: a lista GERIDOS abaixo, usada também pelo bootstrap_projeto.sh. A versão SemVer em templates/VERSION é gravada em .vtx/template-version.
 Sem --verificar, copia o que estiver diferente e lista o que mudou.
-Com --verificar, não escreve nada e sai com código 1 se algo estiver diferente.
-Nenhum outro arquivo do cliente é tocado.
+Com --dry-run (ou --verificar), não escreve nada e sai com código 1 se algo
+estiver diferente. Na aplicação, cada arquivo gerido existente e divergente
+é copiado antes da substituição para .vtx/backups/sincronizacao/<timestamp>/;
+arquivos ausentes não geram backup. Nenhum outro arquivo do cliente é tocado.
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from __future__ import annotations
 import re
 import shutil
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -322,8 +325,12 @@ def main(args: list[str]) -> int:
             return 2
         return verificar_lote(Path(args[1]), versao)
 
-    verificar = "--verificar" in args
-    resto = [a for a in args if a != "--verificar"]
+    modos_leitura = {"--verificar", "--dry-run"}
+    if sum(arg in modos_leitura for arg in args) > 1:
+        print("Use apenas uma opção de simulação: --dry-run ou --verificar.", file=sys.stderr)
+        return 2
+    verificar = any(arg in modos_leitura for arg in args)
+    resto = [a for a in args if a not in modos_leitura]
     if len(resto) != 1 or resto[0].startswith("-"):
         print(__doc__.strip(), file=sys.stderr)
         return 2
@@ -337,6 +344,30 @@ def main(args: list[str]) -> int:
         for _, rel in faltam:
             print(f"desatualizado: {rel}")
         return 1 if faltam else 0
+    divergentes_existentes = [
+        rel for _, rel in faltam if (destino / rel).is_file()
+    ]
+    pasta_backup = None
+    if divergentes_existentes:
+        carimbo = datetime.now(UTC).strftime("%Y%m%dT%H%M%S.%fZ")
+        pasta_backup = destino / ".vtx" / "backups" / "sincronizacao" / carimbo
+        try:
+            raiz_resolvida = destino.resolve()
+            if not pasta_backup.resolve().is_relative_to(raiz_resolvida):
+                raise ValueError("diretório de backup aponta para fora do destino")
+            if pasta_backup.exists():
+                raise FileExistsError(f"backup já existe: {pasta_backup}")
+            for rel in divergentes_existentes:
+                origem_backup = destino / rel
+                arquivo_backup = pasta_backup / rel
+                if not arquivo_backup.resolve().is_relative_to(raiz_resolvida):
+                    raise ValueError(f"caminho de backup fora do destino: {rel}")
+                arquivo_backup.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(origem_backup, arquivo_backup)
+        except (OSError, ValueError) as exc:
+            print(f"Falha ao preservar divergências; nenhum arquivo gerido foi atualizado: {exc}", file=sys.stderr)
+            return 2
+        print(f"backup das divergências: {pasta_backup.relative_to(destino)}")
     for origem, rel in faltam:
         (destino / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(RAIZ / origem, destino / rel)

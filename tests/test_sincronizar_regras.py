@@ -68,6 +68,53 @@ class TestSincronizarRegras(unittest.TestCase):
                 (dest / "README.md").read_text(encoding="utf-8"), "cliente\n"
             )
 
+
+    def test_dry_run_e_backup_de_divergencias_antes_de_sobrescrever(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            rel = GERIDOS[0][1]
+            alvo = dest / rel
+            alvo.parent.mkdir(parents=True)
+            alvo.write_text("alteração local importante\\n", encoding="utf-8")
+            (dest / "README.md").write_text("não tocar\\n", encoding="utf-8")
+
+            simulacao = _rodar("--dry-run", tmp)
+            self.assertEqual(simulacao.returncode, 1)
+            self.assertIn(f"desatualizado: {rel}", simulacao.stdout)
+            self.assertEqual(alvo.read_text(encoding="utf-8"), "alteração local importante\\n")
+            self.assertFalse((dest / ".vtx" / "backups").exists())
+            self.assertFalse((dest / GERIDOS[1][1]).exists())
+
+            aplicado = _rodar(tmp)
+            self.assertEqual(aplicado.returncode, 0, aplicado.stderr)
+            self.assertEqual(alvo.read_bytes(), (RAIZ / GERIDOS[0][0]).read_bytes())
+            backups = list((dest / ".vtx" / "backups" / "sincronizacao").glob("*/" + rel))
+            self.assertEqual(len(backups), 1)
+            self.assertEqual(backups[0].read_text(encoding="utf-8"), "alteração local importante\\n")
+            self.assertEqual((dest / "README.md").read_text(encoding="utf-8"), "não tocar\\n")
+            # O arquivo ausente foi criado, mas não aparece como backup.
+            self.assertFalse(list((dest / ".vtx" / "backups" / "sincronizacao").glob("*/" + GERIDOS[1][1])))
+
+    def test_backup_bloqueia_sincronizacao_com_link_externo(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as fora:
+            dest = Path(tmp)
+            rel = GERIDOS[0][1]
+            alvo = dest / rel
+            alvo.parent.mkdir(parents=True)
+            divergencia = "divergente\\n"
+            alvo.write_text(divergencia, encoding="utf-8")
+
+            # .vtx/backups é normal; somente sincronizacao aponta para fora.
+            backups = dest / ".vtx" / "backups"
+            backups.mkdir(parents=True)
+            (backups / "sincronizacao").symlink_to(fora, target_is_directory=True)
+
+            aplicado = _rodar(tmp)
+            self.assertEqual(aplicado.returncode, 2)
+            self.assertIn("diretório de backup aponta para fora do destino", aplicado.stderr)
+            self.assertEqual(alvo.read_text(encoding="utf-8"), divergencia)
+            self.assertEqual(list(Path(fora).iterdir()), [])
+
     def test_entradas_invalidas(self):
         self.assertEqual(_rodar().returncode, 2)
         self.assertEqual(_rodar("/caminho/que/nao/existe").returncode, 2)
