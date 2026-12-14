@@ -40,6 +40,22 @@ class TestDominioBimIfcDoc(unittest.TestCase):
         for entidade in ("IfcWall", "IfcBeam", "IfcPipeSegment", "IfcCableSegment", "IfcDuctSegment", "IfcAlignment"):
             self.assertIn(f"`{entidade}`", mapa)
 
+    def test_entidades_representativas_existem_nos_esquemas_oficiais(self):
+        import ifcopenshell.ifcopenshell_wrapper as wrapper
+
+        amostras = {
+            "IFC2X3": ("IfcWall", "IfcBeam", "IfcPipeSegment", "IfcCableSegment", "IfcDuctSegment"),
+            "IFC4": ("IfcWall", "IfcBeam", "IfcPipeSegment", "IfcCableSegment", "IfcDuctSegment"),
+            "IFC4X3_ADD2": ("IfcWall", "IfcBeam", "IfcAlignment", "IfcRoad", "IfcBridge"),
+        }
+        for nome_esquema, entidades in amostras.items():
+            with self.subTest(esquema=nome_esquema):
+                esquema = wrapper.schema_by_name(nome_esquema)
+                for entidade in entidades:
+                    with self.subTest(entidade=entidade):
+                        self.assertIsNotNone(esquema.declaration_by_name(entidade))
+
+
     def test_fontes_publicas_sao_linkadas_e_rastreaveis(self):
         fontes = self.texto.split("## 11. Fontes públicas", 1)[1]
         self.assertIn("buildingSMART", fontes)
