@@ -97,6 +97,7 @@ class TestFuncoesDominio(unittest.TestCase):
 
     def test_erro_interno_nao_vaza_detalhes(self):
         original = self.fn.FUNCOES["criar_parede"]["executar"]
+
         def falhar(_f, _args):
             raise RuntimeError("segredo-interno-/caminho/privado")
         self.fn.FUNCOES["criar_parede"]["executar"] = falhar
