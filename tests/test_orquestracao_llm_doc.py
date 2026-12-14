@@ -45,7 +45,7 @@ class TestOrquestracaoLLM(unittest.TestCase):
         self.assertIn("propagar cancelamento", self.texto)
 
     def test_limites_logs_e_estado_nao_alegam_integracao(self):
-        self.assertIn("timeout de ponta a ponta", self.texto)
+        self.assertIn("Timeout de ponta a ponta", self.texto)
         self.assertIn("Logs e métricas não devem permitir reconstruir prompt", self.texto)
         self.assertIn("não declara integração de runtime", self.texto)
         self.assertIn("Não há provedor conectado", self.texto)
