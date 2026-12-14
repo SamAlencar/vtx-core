@@ -26,7 +26,7 @@ def relatorio(linhas, branches_cobertos=0, branches_faltantes=0):
 
 
 class TestQualidadeCobertura(unittest.TestCase):
-    modulos = ["core/a.py", "core/b.py", "core/c.py"]
+    modulos = ("core/a.py", "core/b.py", "core/c.py")
 
     def test_gate_usa_linhas_e_nao_percent_covered_agregado(self):
         # 80% de linhas passa, mesmo com branches zerados.
