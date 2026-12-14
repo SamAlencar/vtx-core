@@ -5,7 +5,6 @@ import tempfile
 import unittest
 from importlib.resources import files as _files
 
-
 from vtx_ifc import receitas as _receitas
 
 EXEMPLO_IDS = pathlib.Path(_files("vtx_ifc").joinpath("exemplo.ids"))
