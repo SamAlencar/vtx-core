@@ -1,5 +1,11 @@
 data: "2026-12-14"
 tarefas:
+  - id: VTX-064
+    titulo: "Pontos de aprovação do Samuel (branch protegida, revisões, release)"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Incremento documental: knowledge/processos/pontos-de-aprovacao.md separa abertura/integração de PR, preparação de release, publicação e encerramento. Explicita que merge não autoriza produção e que deploy/publicação continua A2 individual do Samuel, inclusive com deploy automático após merge. Nenhuma configuração administrativa foi alterada. PR #245 na branch vtx-064-release-gates; CI e revisão independente pendentes. Pendente CI verde e revisão independente na HEAD final."
   - id: VTX-283
     titulo: "Onboarding de agente novo em 10 minutos"
     area: "Processo"
