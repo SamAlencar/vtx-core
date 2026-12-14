@@ -1,7 +1,6 @@
 import unittest
 
 import yaml
-
 from scripts.validar_conexoes import (
     SCHEMA_PATH,
     carregar_ferramentas,
