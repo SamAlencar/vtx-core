@@ -174,8 +174,8 @@ tarefas:
   - id: VTX-115
     titulo: "Esquema do manifesto de conexões por projeto"
     area: "Plataforma interna"
-    status: "a fazer"
-    notas: "Gatilho comercial removido pela A2-2026-001; dependências VTX-086 e VTX-098 preservadas; segredos apenas por referência."
+    status: "em andamento"
+    notas: "Contrato v1, JSON Schema, validador e testes adicionados no PR #313 (HEAD 6a210056c8e9291e30d2626fefb78e3e5db924de); CI run 49406099486 ainda aguardando. Manifesto vazio do piloto em PR #3 de SamAlencar/plataforma-projetos (HEAD 1ad01a6f0e8c428d49918a537df786cd8f83be31). MCP permanece vazio; sem valores de segredos, deploy, dados reais ou custo. Aguardar CI e revisão independente dos dois PRs."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-089
