@@ -74,6 +74,7 @@ class TestFilaAprovacoesCLI(unittest.TestCase):
         self.assertEqual(resultado.returncode, 1, resultado.stdout + resultado.stderr)
         self.assertIn("campos obrigatórios", resultado.stdout)
 
+
 class TestFilaAprovacoes(unittest.TestCase):
     def test_arquivo_vazio_valido(self):
         tmp, raiz = _raiz()
