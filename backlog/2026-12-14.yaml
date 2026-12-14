@@ -5,7 +5,7 @@ tarefas:
     area: "Processo"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Incremento documental: knowledge/processos/pontos-de-aprovacao.md separa abertura/integração de PR, preparação de release, publicação e encerramento. Explicita que merge não autoriza produção e que deploy/publicação continua A2 individual do Samuel, inclusive com deploy automático após merge. Nenhuma configuração administrativa foi alterada. PR #245 na branch vtx-064-release-gates, HEAD f9768015c696c220c16d64fb3465e27140344e0f; CI run 49283352249 em fila. Pendente CI verde e revisão independente na HEAD final."
+    notas: "Incremento documental: knowledge/processos/pontos-de-aprovacao.md separa abertura/integração de PR, preparação de release, publicação e encerramento. Explicita que merge não autoriza produção e que deploy/publicação continua A2 individual do Samuel, inclusive com deploy automático após merge. Nenhuma configuração administrativa foi alterada. PR #245 na branch vtx-064-release-gates; CI e revisão independente pendentes. Pendente CI verde e revisão independente na HEAD final."
   - id: VTX-283
     titulo: "Onboarding de agente novo em 10 minutos"
     area: "Processo"
