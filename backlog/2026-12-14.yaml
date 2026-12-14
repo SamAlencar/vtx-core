@@ -5,4 +5,4 @@ tarefas:
     area: "Processo"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Roteiro inicial criado em docs/instrucoes-de-uso.md: onboarding sem histórico, contexto mínimo, classificação A0-A3, exercício seguro e checkpoint. Pendente validação por CI, revisão independente e demonstração do aceite com agente sem contexto prévio."
+    notas: "Revisão independente apontou cinco ajustes; correções aplicadas em docs/instrucoes-de-uso.md na branch vtx-283-onboarding-agente-10-minutos. Handoff: PR #231; HEAD atual será registrada após este commit; arquivos alterados: docs/instrucoes-de-uso.md e este diário. CI anterior na HEAD bcd0f308 foi verde; CI deve ser revalidada na nova HEAD. A2/A3 remetem à governança normativa (§§3-5); decisões A2 pendentes: nenhuma identificada para este escopo. ROADMAP: VTX-283 já consta no ROADMAP da base porque o gerador inclui tarefas não concluídas nem canceladas, independentemente de status a fazer/em andamento; regeneração com a fonte atual não altera a saída. Pendente nova revisão independente e demonstração do aceite com agente sem contexto prévio."
