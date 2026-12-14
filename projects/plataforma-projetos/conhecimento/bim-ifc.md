@@ -1,89 +1,115 @@
 # Domínio BIM/IFC — base para a plataforma-projetos
 
-> VTX-143 · 31/10/2026 · fontes abertas (buildingSMART no GitHub, docs IfcOpenShell e That Open). Nomes de entidades conferidos com IfcOpenShell 0.9.0 nos esquemas IFC2X3, IFC4 e IFC4X3_ADD2. Sem texto de ABNT nem fonte paga.
+> VTX-143 · revisão 14/12/2026 · síntese técnica em pt-BR baseada em especificações e documentação pública da buildingSMART e dos projetos open-source relacionados. Não reproduz texto de normas ABNT/ISO nem conteúdo de fonte paga.
 
-## 1. Para que serve
-O núcleo da plataforma ("GitHub de projetos") é o arquivo IFC: a IA gera scripts IfcOpenShell que produzem uma nova versão, o navegador mostra o modelo (That Open/web-ifc) e o diff compara versões pelo GlobalId. Este doc dá o vocabulário e o mapa mínimo para VTX-144 (navegador), VTX-145 (backend), VTX-151/152 (versionamento e diff) e VTX-157 (comentários BCF).
+## 1. Objetivo e limites
 
-## 2. Versões do esquema
-| Esquema (`FILE_SCHEMA`) | Norma | Entidades* | Uso na plataforma |
-|---|---|---|---|
-| `IFC2X3` (TC1) | — (legado) | 653 | Ainda exportado por muitos softwares; **só leitura** e conversão. |
-| `IFC4` (ADD2 TC1) | ISO 16739-1:2018 (retirada) | 776 | Comum em edificações; ler e visualizar. |
-| `IFC4X3_ADD2` | ISO 16739-1:2024 | 876 | **Entregável padrão** (igual ao tekto-model, D-052); inclui infraestrutura (pontes, estradas, ferrovia, portos). |
+A plataforma trata o IFC como formato de intercâmbio do modelo e dos seus dados, não como substituto universal dos arquivos nativos de autoria. A base BIM/openBIM permite que ferramentas diferentes troquem informação estruturada, preservando a rastreabilidade do modelo.
 
-\*Contagem do IfcOpenShell 0.9.0 (`schema_by_name(...).entities()`). Regra: detectar o esquema no cabeçalho e nunca assumir IFC4X3; entidades como `IfcFacility`, `IfcRoad`, `IfcBridge`, `IfcAlignment`, `IfcEarthworksCut` e `IfcCourse` não existem no IFC4.
+Este documento estabelece vocabulário e conceitos para as tarefas seguintes: visualização no navegador (VTX-144), processamento/validação no backend (VTX-145), versionamento e diff (VTX-151/152), colaboração BCF (VTX-157) e quantitativos (VTX-159). Não implementa essas capacidades nem declara seus critérios atendidos.
 
-Formatos de arquivo: `.ifc` (texto STEP, ISO 10303-21, o padrão), `.ifcXML` e `.ifcZIP` (o `.ifc` compactado).
+## 2. IFC: versões, formatos e compatibilidade
 
-## 3. Como um modelo é organizado
-- **Identidade:** toda `IfcRoot` tem `GlobalId` (GUID de 128 bits comprimido em 22 caracteres). É a chave do diff e do merge; exportador que regera GlobalId a cada exportação quebra o histórico (risco a medir na VTX-151).
-- **Estrutura espacial** (`IfcRelAggregates`): `IfcProject` → `IfcSite` → `IfcBuilding` (ou `IfcFacility`/`IfcBridge`/`IfcRoad` no 4.3) → `IfcBuildingStorey` → `IfcSpace`.
-- **Elementos no espaço:** `IfcRelContainedInSpatialStructure` (pavimento contém paredes, vigas...).
-- **Tipos:** `IfcWallType` etc. via `IfcRelDefinesByType`; `PredefinedType` classifica (ex.: `SHEAR`), e `USERDEFINED` + `ObjectType` quando não há valor da lista.
-- **Propriedades e quantidades:** `IfcPropertySet` (ex.: `Pset_WallCommon`) e `IfcElementQuantity` (ex.: `Qto_WallBaseQuantities`) via `IfcRelDefinesByProperties`. Quantitativos (VTX-159) saem daqui.
-- **Materiais e aberturas:** `IfcMaterial`/`IfcMaterialLayerSet` via `IfcRelAssociatesMaterial`; vãos por `IfcOpeningElement` com `IfcRelVoidsElement` e `IfcRelFillsElement` (porta/janela).
-- **Classificação:** `IfcClassificationReference` liga a sistemas externos (ex.: bSDD, tabelas nacionais).
-
-## 4. Mapa de entidades por disciplina
-| Disciplina | Entidades principais (IFC4 e IFC4X3) | Só IFC4X3 |
+| Família | Identificador/esquema | Situação e uso de referência |
 |---|---|---|
-| Arquitetura | `IfcWall`, `IfcSlab`, `IfcRoof`, `IfcDoor`, `IfcWindow`, `IfcStair`, `IfcRamp`, `IfcCovering`, `IfcCurtainWall`, `IfcRailing`, `IfcSpace` | — |
-| Estrutura | `IfcBeam`, `IfcColumn`, `IfcSlab`, `IfcFooting`, `IfcPile`, `IfcMember`, `IfcPlate`, `IfcReinforcingBar`; análise: `IfcStructuralAnalysisModel`, `IfcStructuralCurveMember`, `IfcStructuralPointConnection` | — |
-| Hidrossanitário e incêndio | `IfcPipeSegment`, `IfcPipeFitting`, `IfcValve`, `IfcSanitaryTerminal`, `IfcFireSuppressionTerminal`, `IfcDistributionSystem` | — |
-| Elétrica e SPDA | `IfcCableSegment`, `IfcCableCarrierSegment`, `IfcLightFixture`, `IfcOutlet`, `IfcSwitchingDevice`, `IfcElectricDistributionBoard`, `IfcAlarm` | — |
-| Climatização | `IfcDuctSegment`, `IfcAirTerminal` | — |
-| Infra e terraplenagem | — | `IfcAlignment`, `IfcEarthworksCut`, `IfcEarthworksFill`, `IfcPavement`, `IfcCourse`, `IfcKerb` |
-| Gestão | `IfcGroup`, `IfcZone`, `IfcTask`, `IfcCostItem`, `IfcGrid`, `IfcAnnotation` | — |
+| IFC2x3 | `IFC2X3` (2.3.0.1 / TC1) | Versão oficial legada ainda encontrada em intercâmbios existentes. Tratar como entrada de compatibilidade; não presumir recursos de versões posteriores. |
+| IFC4 | `IFC4` (4.0.2.1 / ADD2 TC1) | Versão oficial para intercâmbio de edifícios. Verificar a MVD e a implementação do software de origem. |
+| IFC4.3 | `IFC4X3_ADD2` (4.3.2.0) | Versão oficial atual, publicada como ISO 16739-1:2024. Amplia a cobertura para infraestrutura, incluindo pontes, estradas, ferrovias, hidrovias e instalações portuárias. |
 
-No IFC2X3 as instalações usam entidades genéricas (`IfcFlowSegment`, `IfcFlowTerminal` com tipo); por isso a importação converte ou mostra como genérico.
+A identificação do esquema deve vir do cabeçalho `FILE_SCHEMA` do arquivo. Não inferir a versão pela extensão, pelo nome do arquivo ou pela disciplina. A presença de uma entidade depende do esquema declarado: uma entidade de infraestrutura do IFC4.3 não pode ser presumida em IFC4 ou IFC2X3.
 
-## 5. IDS, BCF, MVD e bSDD
-- **IDS 1.0** (buildingSMART, v1.0.0 em jun/2024): XML que diz *o que* o modelo precisa ter. Facetas: entity, attribute, property, classification, material e partOf, com restrições (enumeração, padrão, faixa). Valida requisitos, **não** geometria nem esquema. Ferramenta aberta: `ifctester` (IfcOpenShell, LGPL-3.0). Reaproveitar as regras do tek-catalog (`ids/*.ids`, `tools/ids_base.py`).
-- **BCF 3.0** (BCF-XML e BCF-API): tópico + comentários + *viewpoint* (câmera, recorte e componentes por `IfcGuid`). Base da VTX-157; no MVP basta guardar tópico, viewpoint e GlobalIds, com exportação `.bcfzip` depois.
-- **MVD** (Model View Definition): subconjunto do esquema para um uso, ex.: *Reference View* (coordenação e visualização) e *Design Transfer View* (IFC4). O navegador mira a Reference View.
-- **bSDD** (buildingSMART Data Dictionary): dicionário aberto de classes e propriedades para `IfcClassificationReference` e IDS.
+O formato de intercâmbio prevalente é `.ifc` (STEP Physical File Format). Também existem codificações como IFCXML e IFCZIP; suporte efetivo depende das ferramentas envolvidas. O IFC4.3 mantém documentação e definições oficiais publicadas pela buildingSMART. IFC4.4 e IFC5 aparecem como desenvolvimento, não como baseline de produção deste documento.
 
-## 6. Glossário
-| Termo | Significado |
+**Regra de compatibilidade:** detectar o esquema, validar a sintaxe e a conformidade com o esquema antes de interpretar entidades ou propriedades; preservar o arquivo original; conversões devem ser explícitas, rastreáveis e verificadas quanto a perdas. Não converter automaticamente todo arquivo para IFC4.3.
+
+## 3. Estrutura e identidade do modelo
+
+- **Projeto e contexto espacial:** `IfcProject`, `IfcSite`, `IfcBuilding`, `IfcBuildingStorey` e `IfcSpace`; em IFC4.3 há estruturas específicas de instalações e infraestrutura. Relações como `IfcRelAggregates` organizam hierarquias.
+- **Contenção espacial:** `IfcRelContainedInSpatialStructure` relaciona produtos a estruturas espaciais, por exemplo elementos a pavimentos.
+- **Tipos e ocorrências:** entidades de tipo (por exemplo, `IfcWallType`) descrevem definições reutilizáveis; ocorrências representam elementos no modelo. `PredefinedType` e `ObjectType` devem ser interpretados conforme o esquema.
+- **Propriedades e quantidades:** `IfcPropertySet` agrupa propriedades (Psets); `IfcElementQuantity` agrupa quantidades (Qto). Exemplos conhecidos incluem `Pset_WallCommon` e `Qto_WallBaseQuantities`; disponibilidade e conteúdo dependem do elemento, da versão e da especificação de troca.
+- **Materiais e aberturas:** relações associam materiais aos produtos; aberturas e elementos que as preenchem são representados por entidades e relações próprias.
+- **Classificação:** referências de classificação podem conectar elementos a sistemas externos, incluindo vocabulários publicados no bSDD.
+
+Entidades derivadas de `IfcRoot` possuem `GlobalId`, identificador usado para referenciar objetos entre entregas. Para comparação de versões, o GlobalId é uma chave útil, mas sua estabilidade depende do exportador e do fluxo de autoria: não presumir que dois objetos equivalentes manterão o mesmo identificador após qualquer reexportação.
+
+## 4. Mapa representativo de entidades por disciplina
+
+A tabela é um mapa inicial, não uma lista exaustiva nem uma regra de validação. Antes de processar uma entidade, conferir sua existência e aplicabilidade no esquema declarado pelo arquivo.
+
+| Disciplina/uso | Exemplos de entidades |
 |---|---|
-| BIM | Modelagem da informação da construção: modelo 3D com dados (não só desenho). |
-| openBIM | Troca por padrões abertos da buildingSMART (IFC, IDS, BCF, bSDD), sem prender a um software. |
-| IFC | Industry Foundation Classes: esquema de dados aberto (ISO 16739-1). |
-| GlobalId / IfcGuid | Identificador único e estável de um objeto IFC (22 caracteres). |
-| Entidade / instância | Classe do esquema (`IfcWall`) / objeto concreto no arquivo (`#123=IFCWALL(...)`). |
-| Pset / Qto | Conjunto de propriedades / de quantidades padronizados (`Pset_*`, `Qto_*`). |
-| PredefinedType | Subtipo enumerado de uma entidade. |
-| IDS | Information Delivery Specification: requisitos verificáveis por máquina. |
-| BCF | BIM Collaboration Format: apontamentos ligados a pontos de vista do modelo. |
-| MVD | Recorte do esquema exigido para um tipo de troca. |
-| LOD / LOIN | Nível de detalhe / nível de informação necessário em cada fase. |
-| Clash | Conflito geométrico entre disciplinas. |
-| Federação | Sobrepor modelos de várias disciplinas sem fundi-los. |
+| Arquitetura | `IfcWall`, `IfcSlab`, `IfcRoof`, `IfcDoor`, `IfcWindow`, `IfcStair`, `IfcRamp`, `IfcCovering`, `IfcCurtainWall`, `IfcRailing`, `IfcSpace` |
+| Estruturas | `IfcBeam`, `IfcColumn`, `IfcFooting`, `IfcPile`, `IfcMember`, `IfcPlate`, `IfcReinforcingBar`; análise estrutural usa entidades próprias |
+| Hidrossanitário e incêndio | `IfcPipeSegment`, `IfcPipeFitting`, `IfcValve`, `IfcSanitaryTerminal`, `IfcFireSuppressionTerminal`, `IfcDistributionSystem` |
+| Elétrica e SPDA | `IfcCableSegment`, `IfcCableCarrierSegment`, `IfcLightFixture`, `IfcOutlet`, `IfcSwitchingDevice`, `IfcElectricDistributionBoard`, `IfcAlarm` |
+| Climatização | `IfcDuctSegment`, `IfcAirTerminal`, `IfcFan`, `IfcAirToAirHeatRecovery` |
+| Infraestrutura e terraplenagem (IFC4.3) | `IfcAlignment`, `IfcRoad`, `IfcBridge`, `IfcFacility`, `IfcEarthworksCut`, `IfcEarthworksFill`, `IfcPavement`, `IfcCourse`, `IfcKerb` |
+| Gestão e planejamento | `IfcGroup`, `IfcZone`, `IfcTask`, `IfcCostItem`, `IfcGrid`, `IfcAnnotation` |
 
-## 7. Implicações para o piloto
-1. Detectar esquema e versão no upload; armazenar o original e um IFC4X3_ADD2 só quando a conversão for confiável.
-2. Diff por GlobalId + atributos/Psets (IfcDiff do IfcOpenShell como ponto de partida, VTX-151); geometria comparada à parte.
-3. Cada script gerado pela IA termina com validação de esquema e IDS base antes de virar versão (VTX-145).
-4. Disciplinas do convite (VTX-156) seguem o mapa da seção 4.
-5. Contexto Brasil: a Estratégia BIM BR (Decreto nº 10.306/2020) torna o IFC exigência crescente em obra pública.
+Em IFC2X3, partes de instalações podem aparecer por meio de entidades genéricas de fluxo e seus tipos. Uma aplicação deve preservar o dado original e sinalizar informação não mapeada, em vez de inventar uma equivalência.
 
-## 8. Tekto (consumir, não copiar)
-TK-032 (empacotar `ifc_base.py`, `ids_base.py`, `validar.py` do tek-catalog) e TM-261 (exemplos IfcOpenShell do tekto-model como funções) **ainda pendentes** em 31/10. Até lá, usar como estão: tek-catalog `ids/*.ids` (13 categorias, IDS 1.0 com ifctester 0.9.0) e tekto-model `exemplos/ifcopenshell/` e `docs/PLATAFORMA.md` (ida e volta IFC4X3_ADD2 validada no CI). Faltou: pacote instalável e funções de domínio com JSON de entrada.
+## 5. IDS: requisitos de informação verificáveis
 
-## 9. Checklist
-- [ ] Esquema detectado no cabeçalho antes de qualquer processamento.
-- [ ] Entidade usada existe no esquema do arquivo (seção 2).
-- [ ] GlobalId preservado entre versões geradas pela plataforma.
-- [ ] Modelo valida no esquema e no IDS base antes do commit.
-- [ ] Comentários guardam GlobalIds e viewpoint (compatível com BCF 3.0).
+**Information Delivery Specification (IDS) 1.0** é um padrão buildingSMART aprovado em 2024 para descrever requisitos de informação de forma legível por máquina e verificar modelos IFC. Um arquivo IDS contém especificações; cada especificação define:
 
-## 10. Fontes (acesso em 31/10/2026)
-- ISO 16739-1:2024 (catálogo, IFC 4.3): https://www.iso.org/standard/84123.html
-- IFC 4.x, fonte da documentação oficial: https://github.com/buildingSMART/IFC4.x-development (o site ifc43-docs.standards.buildingsmart.org bloqueia acesso automatizado, HTTP 403)
-- IDS 1.0 e manual das facetas: https://github.com/buildingSMART/IDS e https://github.com/buildingSMART/IDS/tree/development/Documentation
-- BCF: https://github.com/buildingSMART/BCF-XML e https://github.com/buildingSMART/BCF-API
-- bSDD: https://github.com/buildingSMART/bSDD
-- IfcOpenShell (ifctester, IfcDiff): https://docs.ifcopenshell.org/ifctester.html e https://docs.ifcopenshell.org/ifcdiff.html
-- That Open (web-ifc): https://docs.thatopen.com/ e https://github.com/ThatOpen/engine_web-ifc
-- Lacunas da VTX: [../docs/lacunas-vtx.md](../docs/lacunas-vtx.md)
+1. **Applicability:** quais objetos do modelo estão no escopo.
+2. **Requirements:** quais informações esses objetos devem atender.
+
+As seis facetas são:
+
+- **Entity:** classe IFC e, quando aplicável, tipo predefinido.
+- **Attribute:** atributo e valor/restrição.
+- **Classification:** sistema e código de classificação.
+- **Property:** conjunto, propriedade e valor/restrição.
+- **Material:** material exigido.
+- **PartOf:** relação/participação em outra parte do modelo.
+
+IDS verifica requisitos de informação cobertos pelas facetas. Não substitui validação sintática do arquivo ou do esquema IFC e não verifica, por si só, geometria, clash detection, cálculos dinâmicos, requisitos externos ao modelo ou se o modelo representa o estado construído. Essas verificações exigem outros métodos e ferramentas.
+
+## 6. BCF, MVD e bSDD
+
+- **BCF 3.0 (BIM Collaboration Format):** padrão aberto para tópicos de coordenação, comentários e viewpoints associados ao modelo. Um viewpoint pode registrar câmera, recorte e componentes referenciados por GUID. A plataforma pode usar tópico, comentário e referências a objetos como base de colaboração; isso não equivale a implementar toda a BCF-API ou garantir interoperabilidade sem testes.
+- **MVD (Model View Definition):** define uma vista/recorte de implementação do IFC para determinado intercâmbio. IFC4.3 documenta Reference View, Alignment Based Reference View e Design Transfer View. Declarar apenas “IFC4.3” não informa qual MVD o produtor entregou.
+- **bSDD (buildingSMART Data Dictionary):** serviço/dicionário para classes, propriedades, classificações e conceitos; pode apoiar vocabulários consistentes e requisitos IDS. A referência a bSDD não significa que a plataforma já tenha integração.
+
+## 7. Implicações para a plataforma
+
+1. No recebimento, preservar o original e identificar esquema, formato, unidades e contexto de coordenadas antes de qualquer transformação.
+2. Separar validação sintática/esquema, validação de requisitos IDS e verificações geométricas: são camadas distintas.
+3. Registrar a versão do esquema, MVD quando declarada, software/exportador quando conhecido e resultado das validações.
+4. Usar GlobalId como identificador de correspondência quando estável; tratar mudanças/perdas de GUID como caso explícito de reconciliação, não como prova automática de exclusão e inclusão.
+5. Não descartar entidades, propriedades ou relações desconhecidas durante importação/exportação. Informar limitações e preservar o arquivo de origem.
+6. Restringir quantitativos a propriedades/quantidades existentes e verificadas; não inferir dimensões ausentes.
+7. Manter os padrões abertos como contrato de intercâmbio; bibliotecas e visualizadores são implementações substituíveis, avaliadas separadamente por licença, suporte de esquema e testes.
+
+## 8. Relação com recursos Tekto
+
+O levantamento de lacunas do projeto registra recursos de referência em tek-catalog e tekto-model. A orientação é consumi-los como estão e não copiar/adaptar código nesta tarefa. Integrações, empacotamento, funções de domínio e alterações nos repositórios Tekto pertencem a tarefas próprias e dependências futuras; não são critério para concluir VTX-143.
+
+## 9. Checklist de domínio
+
+- [ ] Identificar `FILE_SCHEMA` antes de interpretar o modelo.
+- [ ] Confirmar que cada entidade e atributo é válido no esquema declarado.
+- [ ] Distinguir validação de esquema, IDS e validação geométrica.
+- [ ] Registrar MVD quando informada pelo produtor.
+- [ ] Preservar original, dados desconhecidos e proveniência de conversões.
+- [ ] Verificar estabilidade do GlobalId antes de usá-lo como chave de histórico.
+- [ ] Associar comentários BCF a referências de objetos sem presumir suporte integral ao padrão.
+
+## 10. Fontes públicas
+
+Fontes oficiais consultadas em 14/12/2026:
+
+- buildingSMART — [Industry Foundation Classes (IFC): versões e visão geral](https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/).
+- buildingSMART Technical — [IFC Schema Specifications: releases oficiais e em desenvolvimento](https://technical.buildingsmart.org/standards/ifc/ifc-schema-specifications/).
+- buildingSMART Standards — [documentação oficial IFC 4.3.2.0 / IFC4X3_ADD2](https://standards.buildingsmart.org/IFC/RELEASE/IFC4_3/).
+- ISO — [ISO 16739-1:2024, catálogo e resumo do escopo](https://www.iso.org/standard/84123.html). A norma integral é paga; este documento não a reproduz.
+- buildingSMART — [Information Delivery Specification (IDS)](https://www.buildingsmart.org/standards/bsi-standards/information-delivery-specification-ids/) e [manual/especificação no repositório oficial](https://github.com/buildingSMART/IDS).
+- buildingSMART Standards — [BCF 3.0 e versões publicadas](https://standards.buildingsmart.org/).
+- buildingSMART — [bSDD](https://github.com/buildingSMART/bSDD).
+- IfcOpenShell — [documentação](https://docs.ifcopenshell.org/), [IfcTester/IDS](https://docs.ifcopenshell.org/ifctester.html) e [IfcDiff](https://docs.ifcopenshell.org/ifcdiff.html).
+- That Open — [documentação](https://docs.thatopen.com/) e [web-ifc](https://github.com/ThatOpen/engine_web-ifc).
+- Contexto do projeto — [lacunas identificadas para a VTX](../docs/lacunas-vtx.md).
+
+`IFC4.3.2.0` é a versão oficial publicada; IFC4.4 e IFC5 aparecem como desenvolvimento nas páginas de releases consultadas. Contagens de entidades foram omitidas porque métricas de classes, tipos e declarações variam conforme o que cada fonte contabiliza.
