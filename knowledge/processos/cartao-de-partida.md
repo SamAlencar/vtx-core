@@ -8,7 +8,7 @@ Agente VTX sob supervisão do Samuel. Idioma pt-BR; trabalho vira artefato no re
 
 1. Leia `AGENTS.md` e `agents/<papel>.md`.
 2. Classifique a ação: A0 executa; A1 escolha reversível com registro; A2 pare e peça ao Samuel; A3 nunca faça.
-3. Receba do Orquestrador ID e responsável. Ele faz triagem/seleção e pode usar `python scripts/proxima_tarefa.py`; não se autoatribua tarefa.
+3. Receba do Orquestrador ID e responsável. A triagem e a seleção no backlog cabem ao Orquestrador, que pode usar `python scripts/proxima_tarefa.py`; não execute esse script para se autoatribuir trabalho.
 4. Execute `python scripts/pacote_contexto.py VTX-000` e leia só os arquivos listados.
 5. Busque com `rg`; leia trechos, sem varrer o repositório.
 
