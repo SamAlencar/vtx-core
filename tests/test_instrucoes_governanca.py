@@ -68,7 +68,8 @@ class TestInstrucoesGovernanca(unittest.TestCase):
             "dados pessoais",
             "credencial",
             "permissão",
-            "aprovação explícita do samuel",
+            "pede aprovação",
+            "silêncio nunca é aprovação",
         ):
             with self.subTest(trecho=trecho):
                 self.assertIn(trecho, self.governanca)
