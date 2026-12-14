@@ -21,7 +21,7 @@ MANIFESTOS = (
 )
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from validar_conexoes import carregar_ferramentas, validar_manifesto  # noqa: E402
+from validar_conexoes import carregar_ferramentas, validar_manifesto
 
 STATUS = ("planejada", "ativa", "desativada")
 
