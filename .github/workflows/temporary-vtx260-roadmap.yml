@@ -32,3 +32,5 @@ jobs:
           git rm .github/workflows/temporary-vtx260-roadmap.yml
           git commit -m "docs(roadmap): regenerar após VTX-302 aguardando"
           git push origin "HEAD:${BRANCH}"
+
+# Reexecucao controlada: workflow temporario restrito a esta branch.
