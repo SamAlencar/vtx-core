@@ -42,6 +42,25 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
             self.assertNotIn("único caminho previsto", texto)
             self.assertNotIn("executa exclusivamente `scripts/mesclar_pr.sh", texto)
 
+    def test_prompt_de_revisao_e_hook_refletem_governanca_vigente(self):
+        prompt = (ROOT / ".github/prompts/revisar-pr.prompt.md").read_text(
+            encoding="utf-8"
+        )
+        hook = (ROOT / ".githooks/pre-push").read_text(encoding="utf-8")
+
+        for texto in (prompt, hook):
+            self.assertIn("verificador autorizado", texto)
+            self.assertIn("API do GitHub", texto)
+            self.assertIn("CI verde", texto)
+            self.assertIn("HEAD exata", texto)
+            self.assertIn("auto-merge", texto.lower())
+            self.assertIn("auxiliar opcional", texto)
+            self.assertNotIn("mescle por scripts/mesclar_pr.sh", texto)
+        self.assertIn("produtor nunca integra", prompt.lower())
+        self.assertIn("Produtor não integra", hook)
+        self.assertIn("push para main recusado", hook)
+        self.assertIn("remote-ref = refs/heads/main", hook)
+
     def test_checkpoint_retroativo_persiste_limites_e_proveniencia(self):
         checkpoint = (
             ROOT / "docs/evidencias/vtx-283-checkpoint-2026-12-14.md"
