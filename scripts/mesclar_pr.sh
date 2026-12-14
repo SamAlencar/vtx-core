@@ -17,13 +17,17 @@ precisa() {
 }
 
 REPO="$(gh repo view --json nameWithOwner --jq '.nameWithOwner')"
-meta="$(gh pr view "$PR" --json headRefOid,state,labels,url)"
+meta="$(gh pr view "$PR" --json headRefOid,state,labels,url,author)"
 estado="$(printf '%s' "$meta" | jq -r '.state')"
 sha="$(printf '%s' "$meta" | jq -r '.headRefOid')"
 url="$(printf '%s' "$meta" | jq -r '.url')"
 sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name] | index("precisa do Samuel") | if . then "sim" else "nao" end')"
+autor="$(printf '%s' "$meta" | jq -r '.author.login // empty')"
+executor="$(gh api user --jq .login)"
 
 [[ "$estado" == "OPEN" ]] || precisa "PR #$PR não está aberto (estado=$estado)."
+[[ -n "$autor" && -n "$executor" ]] || precisa "não consegui identificar o autor do PR e o usuário GitHub autenticado."
+[[ "$autor" != "$executor" ]] || precisa "o usuário autenticado ($executor) é o autor do PR #$PR; produtor não pode integrar o próprio PR. O verificador autorizado deve integrar pela API do GitHub."
 [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || precisa "não consegui ler a HEAD do PR #$PR."
 
 curto="${sha:0:7}"

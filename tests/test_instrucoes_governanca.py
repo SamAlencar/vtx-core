@@ -14,6 +14,7 @@ TEMPLATES_CURSOR = (
 GOVERNANCA = RAIZ / "knowledge/processos/governanca-e-aprovacoes.md"
 FLUXO = RAIZ / "knowledge/processos/fluxo-entre-agentes.md"
 PORTA = RAIZ / "knowledge/processos/porta-para-producao.md"
+PROMPT_REVISOR = RAIZ / ".github/prompts/revisar-pr.prompt.md"
 
 
 def normalizar(texto: str) -> str:
@@ -29,6 +30,7 @@ class TestInstrucoesGovernanca(unittest.TestCase):
         cls.governanca = normalizar(GOVERNANCA.read_text(encoding="utf-8"))
         cls.fluxo = normalizar(FLUXO.read_text(encoding="utf-8"))
         cls.porta = normalizar(PORTA.read_text(encoding="utf-8"))
+        cls.prompt_revisor = normalizar(PROMPT_REVISOR.read_text(encoding="utf-8"))
 
     def test_copilot_reflete_regra_vigente_de_merge(self) -> None:
         for trecho in (
@@ -46,6 +48,17 @@ class TestInstrucoesGovernanca(unittest.TestCase):
         self.assertIn("verificador autorizado", self.fluxo)
         self.assertIn("o produtor não integra o próprio pr", self.fluxo)
         self.assertIn("allow_auto_merge=false", self.porta)
+
+    def test_prompt_revisor_preserva_autoridade_de_merge(self) -> None:
+        for trecho in (
+            "o produtor nunca integra o próprio pr",
+            "somente o verificador autorizado integra manualmente pela api do github",
+            "auto-merge é proibido",
+            "ferramenta auxiliar opcional",
+            "não é caminho exclusivo",
+        ):
+            with self.subTest(trecho=trecho):
+                self.assertIn(trecho, self.prompt_revisor)
 
     def test_cursor_nao_flexibiliza_a2_a3_em_execucao_autonoma(self) -> None:
         for trecho in (

@@ -36,7 +36,10 @@ def _check(*, name: str = "unittest", bucket: str, state: str) -> dict:
     return {"bucket": bucket, "name": name, "state": state}
 
 
-def _gh_stub(dir_tmp: Path, *, checks, labels, comments, estado="OPEN") -> Path:
+def _gh_stub(
+    dir_tmp: Path, *, checks, labels, comments, estado="OPEN",
+    autor="produtor", executor="verificador",
+) -> Path:
     binario = dir_tmp / "gh"
     payload = {
         "checks": checks,
@@ -44,6 +47,8 @@ def _gh_stub(dir_tmp: Path, *, checks, labels, comments, estado="OPEN") -> Path:
         "comments": comments,
         "estado": estado,
         "sha": SHA,
+        "autor": autor,
+        "executor": executor,
     }
     (dir_tmp / "payload.json").write_text(json.dumps(payload), encoding="utf-8")
     binario.write_text(
@@ -66,6 +71,7 @@ if args[:2] == ["pr", "view"]:
         "state": payload["estado"],
         "labels": labels,
         "url": "https://github.com/SamAlencar/vtx-core/pull/1",
+        "author": {{"login": payload["autor"]}},
     }}))
     sys.exit(0)
 if args[:2] == ["pr", "checks"]:
@@ -87,6 +93,9 @@ if args[:2] == ["pr", "checks"]:
         sys.exit(1)
     if "pending" in buckets:
         sys.exit(8)
+    sys.exit(0)
+if args[:2] == ["api", "user"]:
+    print(payload["executor"])
     sys.exit(0)
 if args[:1] == ["api"] and any("comments" in a for a in args):
     comments = payload["comments"]
@@ -146,6 +155,25 @@ class TestMesclarPr(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("Unknown JSON field", r.stderr)
             self.assertIn("conclusion", r.stderr)
+
+    def test_produtor_nao_pode_integrar_proprio_pr(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado")],
+                autor="samuel",
+                executor="samuel",
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("produtor não pode integrar", r.stderr)
+            comandos = (d / "gh.log").read_text()
+            self.assertIn("api user --jq .login", comandos)
+            self.assertNotIn("pr merge", comandos)
 
     def test_check_vermelho_nao_mescla(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -292,6 +320,7 @@ class TestMesclarPr(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
             merged = (d / "merged").read_text()
             self.assertIn("pr merge 1 --squash --match-head-commit " + SHA, merged)
+            self.assertNotIn("--auto", merged)
 
     def test_sensivel_com_aval_delegado_mescla(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
