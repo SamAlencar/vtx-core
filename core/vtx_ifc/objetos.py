@@ -80,7 +80,7 @@ def _por_gid(f, ref, classe):
         e = f.by_guid(ref["globalid"])
     except (RuntimeError, KeyError, TypeError, ValueError):
         return None
-    return e if e.is_a(classe) else None
+    return e if e is not None and e.is_a(classe) else None
 
 
 
@@ -112,8 +112,12 @@ def _validar_lote(f, objetos):
         desconhecidos = set(obj) - campos
         if desconhecidos:
             erros.append(_erro(gid, "campo_desconhecido", f"campos não reconhecidos: {', '.join(sorted(map(str, desconhecidos)))}"))
+        # Snapshots completos de extrair incluem campos somente leitura.
+        # Aceita-os quando inalterados; rejeita apenas tentativa de modificá-los.
+        atual = _objeto(elemento) if elemento is not None else None
         for campo in sorted(set(obj) & set(SOMENTE_LEITURA)):
-            erros.append(_erro(gid, "campo_somente_leitura", f"'{campo}' não é editável nesta camada"))
+            if atual is not None and obj[campo] != atual[campo]:
+                erros.append(_erro(gid, "campo_somente_leitura", f"'{campo}' não é editável nesta camada"))
 
         try:
             elemento = f.by_guid(gid)
@@ -209,10 +213,10 @@ def aplicar(f, objetos: list[dict]) -> dict:
         alterados = sum(_aplicar_objeto(f, elemento, obj) for _, elemento, obj in preparados)
         f.end_transaction()
         return {"alterados": alterados, "erros": []}
-    except Exception as exc:
+    except (RuntimeError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
         try:
             if f.transaction is not None:
                 f.discard_transaction()
-        except Exception as rollback_exc:
+        except (RuntimeError, ValueError, TypeError, KeyError, AttributeError, IndexError) as rollback_exc:
             return {"alterados": 0, "erros": [_erro(None, "falha_rollback", f"falha ao restaurar IFC: {rollback_exc}")]}
         return {"alterados": 0, "erros": [_erro(None, "falha_aplicacao", f"lote revertido: {exc}")]}
