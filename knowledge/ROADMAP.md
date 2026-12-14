@@ -10,21 +10,21 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 | Fase | Executáveis (tarefas; unidades) | Otimista | Realista | Aguardando (tarefas; unidades) | Após liberação | G a refinar |
 |---|---|---|---|---|---|---|
-| F14 — Primeiros clientes | 6 (6) | 28/12/2026 | 05/01/2027 | 3 (3) | 3 dias | — |
+| F14 — Primeiros clientes | 7 (7) | 28/12/2026 | 06/01/2027 | 2 (2) | 3 dias | — |
 | F1 — Processo e operação de agentes | 11 (11) | 04/01/2027 | 16/01/2027 | 2 (2) | 3 dias | — |
-| F2 — Engenharia de software | 1 (1) | 21/12/2026 | 24/12/2026 | — | — | — |
-| F3 — Segurança e operação | 11 (12) | 02/01/2027 | 13/01/2027 | — | — | 1 |
-| F12 — Catálogo de ferramentas | 4 (4) | 01/01/2027 | 11/01/2027 | — | — | — |
+| F2 — Engenharia de software | 1 (1) | 21/12/2026 | 25/12/2026 | — | — | — |
+| F3 — Segurança e operação | 11 (12) | 03/01/2027 | 14/01/2027 | — | — | 1 |
+| F12 — Catálogo de ferramentas | 4 (4) | 01/01/2027 | 12/01/2027 | — | — | — |
 | F5 — Gestão e conformidade | 1 (1) | 17/12/2026 | 20/12/2026 | 1 (1) | 3 dias | — |
-| F6 — Templates de artefatos | 1 (1) | 01/01/2027 | 12/01/2027 | — | — | — |
+| F6 — Templates de artefatos | 1 (1) | 02/01/2027 | 12/01/2027 | — | — | — |
 | F7 — Diretrizes por papel | 0 (0) | — | — | 1 (1) | 3 dias | — |
-| F9 — Integração com Cursor e VS Code e operação | 8 (9) | 03/01/2027 | 15/01/2027 | 4 (4) | 3 dias | 1 |
+| F9 — Integração com Cursor e VS Code e operação | 8 (9) | 04/01/2027 | 16/01/2027 | 4 (4) | 3 dias | 1 |
 | F11 — Plataforma de acompanhamento (projeto interno) | 1 (1) | 17/12/2026 | 17/12/2026 | 16 (16) | 6 a 34 dias | — |
-| F13 — Capacidades para o piloto plataforma-projetos | 4 (6) | 06/01/2027 | 20/01/2027 | 13 (14) | 5 a 8 dias | 3 |
-| F8 — Consolidação e validação | 12 (13) | 07/01/2027 | 20/01/2027 | 2 (3) | 3 a 9 dias | 2 |
+| F13 — Capacidades para o piloto plataforma-projetos | 4 (6) | 07/01/2027 | 20/01/2027 | 13 (14) | 5 a 8 dias | 3 |
+| F8 — Consolidação e validação | 12 (13) | 07/01/2027 | 21/01/2027 | 2 (3) | 3 a 9 dias | 2 |
 | F10 — Arsenal de scripts e papéis administrativos | 1 (1) | 23/12/2026 | 28/12/2026 | 6 (6) | 3 a 9 dias | — |
 
-- **Geral, só executáveis (61 tarefas; 66 unidades de esforço):** otimista 07/01/2027, realista 20/01/2027.
+- **Geral, só executáveis (62 tarefas; 67 unidades de esforço):** otimista 07/01/2027, realista 21/01/2027.
 - **Backlog inteiro (109 tarefas; 116 unidades de esforço), se todas as liberações viessem na data-base:** otimista 24/01/2027, realista 17/02/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
