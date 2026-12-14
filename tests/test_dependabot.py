@@ -52,6 +52,23 @@ class TestDependabot(unittest.TestCase):
                     f"diretório npm configurado não existe: {diretorio}",
                 )
 
+
+    def test_escopo_de_diretorio_exato_por_ecossistema(self) -> None:
+        updates = self.config["updates"]
+        ecossistemas = [item["package-ecosystem"] for item in updates]
+        self.assertCountEqual(ecossistemas, ["pip", "npm", "github-actions"])
+        self.assertEqual(len(ecossistemas), len(set(ecossistemas)))
+
+        por_ecossistema = {item["package-ecosystem"]: item for item in updates}
+        for ecossistema in ("pip", "github-actions"):
+            with self.subTest(ecossistema=ecossistema):
+                self.assertEqual(por_ecossistema[ecossistema].get("directory"), "/")
+                self.assertNotIn("directories", por_ecossistema[ecossistema])
+
+        npm = por_ecossistema["npm"]
+        self.assertNotIn("directory", npm)
+        self.assertTrue(npm.get("directories"))
+
     def test_agrupamentos_separam_major_de_minor_patch(self) -> None:
         for item in self.config["updates"]:
             ecossistema = item["package-ecosystem"]
