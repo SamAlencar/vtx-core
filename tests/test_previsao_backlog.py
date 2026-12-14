@@ -76,10 +76,13 @@ class TestPrever(unittest.TestCase):
             _t("X1", 1, tamanho="M"),
             _t("X2", 2, status="aguardando", tamanho="G"),
         ]}
-        texto = "\n".join(secao_markdown(prever(proj, self.dias), {"F1": "Um"}))
+        linhas = secao_markdown(prever(proj, self.dias), {"F1": "Um"})
+        texto = chr(10).join(linhas)
         self.assertIn("Executáveis (tarefas; unidades)", texto)
-        self.assertIn("1 tarefa; 1 unidade de esforço", texto)
-        self.assertIn("1 tarefa; 2 unidades de esforço", texto)
+        self.assertIn("| F1 — Um | 1 (1) |", texto)
+        self.assertIn("| 1 (2) |", texto)
+        self.assertIn("Geral, só executáveis (1 tarefa; 1 unidade de esforço)", texto)
+        self.assertIn("Backlog inteiro (2 tarefas; 3 unidades de esforço)", texto)
 
     def test_sem_tamanho_conta_uma_tarefa(self):
         t = _t("X1", 1)
