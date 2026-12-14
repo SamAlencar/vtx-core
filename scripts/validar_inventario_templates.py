@@ -10,7 +10,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVO_INVENTARIO = RAIZ / "templates" / "INVENTARIO.json"
-PADRAO_SEMVER = re.compile(r"(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\Z")
+PADRAO_SEMVER = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\Z")
 TIPOS = ("python", "api", "site", "web")
 
 
@@ -29,6 +29,11 @@ def arquivos_reais(diretorio: Path) -> set[str]:
         for p in diretorio.rglob("*")
         if p.is_file()
     }
+
+
+def comparar_arquivos(esperados: set[str], reais: set[str]) -> tuple[set[str], set[str]]:
+    """Retorna arquivos novos e arquivos removidos/ausentes."""
+    return reais - esperados, esperados - reais
 
 
 def validar(dados: dict, raiz: Path = RAIZ) -> list[str]:
@@ -51,9 +56,10 @@ def validar(dados: dict, raiz: Path = RAIZ) -> list[str]:
 
         esperados = set(esperados_geridos) | set(esperados_individuais)
         reais = arquivos_reais(diretorio)
-        for caminho in sorted(reais - esperados):
+        novos, removidos = comparar_arquivos(esperados, reais)
+        for caminho in sorted(novos):
             erros.append(f"{tipo}: arquivo novo/nao inventariado: {caminho}")
-        for caminho in sorted(esperados - reais):
+        for caminho in sorted(removidos):
             erros.append(f"{tipo}: arquivo removido/ausente: {caminho}")
 
         geridos_reais = {
@@ -65,9 +71,8 @@ def validar(dados: dict, raiz: Path = RAIZ) -> list[str]:
         if set(esperados_individuais) != reais - geridos_reais:
             erros.append(f"{tipo}: classificação de versionamento individual diverge")
 
-        arquivo_versao = diretorio / "VERSION"
         try:
-            versao = arquivo_versao.read_text(encoding="utf-8").strip()
+            versao = (diretorio / "VERSION").read_text(encoding="utf-8").strip()
         except OSError:
             versao = ""
         if not PADRAO_SEMVER.fullmatch(versao):
@@ -84,7 +89,7 @@ def main() -> int:
         print(f"Inventário inválido: {exc}", file=sys.stderr)
         return 2
     if erros:
-        print("\\n".join(erros), file=sys.stderr)
+        print("\n".join(erros), file=sys.stderr)
         return 1
     print("Inventário válido: quatro esqueletos, GERIDOS e versões SemVer conferidos.")
     return 0
