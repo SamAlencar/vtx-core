@@ -3065,7 +3065,14 @@ tarefas:
     referências locais foram conferidos; a evidência comprova proveniência,
     não maturidade, proprietário ou datas de revisão. Total incremental:
     6 registros completos e 14 em curadoria pendente; VTX-300 segue em
-    andamento e o aceite original permanece inalterado.
+    andamento e o aceite original permanece inalterado. PR #284 integrou o
+    terceiro lote pela terceira frente no merge 503e07b. Quarto lote nesta
+    branch: operação-de-agentes.md, orientacoes-agentes-ia.md e
+    topologia-de-agentes.md (PR #29, merge dbc4a92); suporte-e-sla.md
+    (PR #45, merge 9d6748c); backup-e-restauracao.md (PR #188, merge
+    b3ad2bf). Os cinco permanecem somente em curadoria pendente; referências
+    locais foram verificadas. Total: 6 completos e 19 pendentes; aceite
+    original preservado.
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
