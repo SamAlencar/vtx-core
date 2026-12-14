@@ -41,3 +41,10 @@ tarefas:
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: "Aceite concluído: PR #211 integrado no merge 478d0e9c8c7893ec43b0c4cba04806f4f30d8e57; revisão independente aprovada na HEAD 79cf452acd81b2e61fd35d077dc22f7c50b0f998; CI run 49246161168 verde (12/12 jobs, incluindo ci-required); tests/test_verificar.py 7/7 localmente. Evidências cobrem roteamento por área, resumo acionável de falha intencional e tratamento de arquivos excluídos .py/.md/.ts, preservando verificação de links em Markdown excluído. Parcial encerrado após merge e portões completos."
+
+  - id: VTX-260
+    titulo: "Auditoria periódica do repositório com geração de tarefas"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Validação técnica parcial em 14/12: workflow testes no PR #238, HEAD d57641d137edd5b8cb6ebbf001e53c87b49dd1df, run 49270387894 success (12/12 jobs). unittest: 471 testes em 18,291 s, OK (skipped=2); test_lint_sai_zero foi ignorado porque markdownlint-cli2 não estava instalado nesse job (job lint-markdown passou separadamente), e test_tipo_do_tek_model porque tekto-model não foi clonado (somente local). Job qualidade também passou backlog/INDEX, ROADMAP, links, Gitleaks histórico e hook pre-commit. Evidência e limites registrados no relatório docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md, seção 10. Parcial nomeado: CI automatizada validada nessa HEAD; pendem segunda execução identificada na HEAD de merge e testes operacionais da seção 6 (editores, paridade, restauração, inspeção integral de workflows/configurações e revisão fora da amostra). VTX-260 permanece em andamento; não declarar auditoria integral.";
