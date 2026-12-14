@@ -1,11 +1,13 @@
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from datetime import datetime
 from unittest.mock import patch
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -54,6 +56,26 @@ class TestBackup(unittest.TestCase):
             self.assertGreaterEqual(resultado["rto_observado_segundos"], 0)
             self.assertTrue((destino / "teste.git" / "HEAD").exists())
             self.assertTrue((destino / str(resultado["snapshot"])).is_file())
+
+    def test_rpo_usa_data_committer_conhecida_e_formula_do_snapshot(self):
+        data_committer = "2026-12-01T00:00:00+00:00"
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            with patch.dict(os.environ, {"GIT_COMMITTER_DATE": data_committer}):
+                remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            destino.mkdir()
+            resultado = espelhar(Repositorio("teste", str(remoto)), destino)
+
+            snapshot_em = datetime.fromisoformat(str(resultado["snapshot_em"]))
+            ultimo_commit = datetime.fromisoformat(str(resultado["ultimo_dado_recuperavel_em"]))
+            self.assertEqual(resultado["ultimo_dado_recuperavel_em"], data_committer)
+            self.assertEqual(ultimo_commit.isoformat(), data_committer)
+            self.assertAlmostEqual(
+                float(resultado["rpo_observado_segundos"]),
+                round((snapshot_em - ultimo_commit).total_seconds(), 3),
+                places=3,
+            )
 
     def test_manifesto_rejeita_nome_duplicado_url_invalida_e_credenciais(self):
         casos = [
