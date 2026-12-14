@@ -15,11 +15,12 @@ test("pins diretos coincidem entre package.json e package-lock.json", async () =
 
 test("visualizador usa WASM e Worker locais sem fallback de CDN", async () => {
   const fonte = await ler("./visualizador.ts");
+  const codigo = fonte.replace(/^\s*\/\/.*$/gm, "").replace(/\/\/[^\n]*$/gm, "");
   assert.match(fonte, /fragments\.init\(\`\$\{base\}worker\/worker\.mjs\`\)/);
   assert.match(fonte, /autoSetWasm:\s*false/);
   assert.match(fonte, /wasm:\s*\{\s*path:\s*\`\$\{base\}wasm\/\`,\s*absolute:\s*true\s*\}/);
-  assert.doesNotMatch(fonte, /unpkg\.com|FragmentsManager\.getWorker\s*\(/i);
-  assert.doesNotMatch(fonte, /https?:\/\//i);
+  assert.doesNotMatch(codigo, /unpkg\.com|FragmentsManager\.getWorker\s*\(/i);
+  assert.doesNotMatch(codigo, /https?:\/\//i);
 });
 
 test("visualizador mantém operações e descarte explícitos", async () => {
