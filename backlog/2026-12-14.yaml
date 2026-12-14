@@ -96,4 +96,4 @@ tarefas:
     area: "Qualidade"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Parcial nomeado: PR #276 adiciona medição de cobertura de linhas com branches e gate de 80% individual para core/vtx_ifc/funcoes.py, objetos.py e receitas.py, com testes do verificador e integração ao job unittest. HEAD inicial c3dab413; aguardando CI da HEAD final e números reais por módulo. VTX-018 permanece aberta e é dependência; não declarar aceite nem reduzir limiar se baseline ficar abaixo de 80%."
+    notas: "Parcial nomeado: PR #276 adiciona medição de cobertura de linhas com branches e gate de 80% individual para core/vtx_ifc/funcoes.py, objetos.py e receitas.py, com testes do verificador e integração ao job unittest. HEAD atual 1c0daebc8b69c3ed0a3ad5e06fe6f008b678f3e4; o endpoint de execuções/status ainda não apresenta run nem checks para esta HEAD, portanto os percentuais reais e o CI permanecem pendentes. VTX-018 permanece aberta e é dependência; não declarar aceite nem reduzir limiar se baseline ficar abaixo de 80%. VTX-018 permanece aberta e é dependência; não declarar aceite nem reduzir limiar se baseline ficar abaixo de 80%."
