@@ -144,7 +144,7 @@ class TestContextoAgente(unittest.TestCase):
             "maturidade têm evidência.",
             pacote_real,
         )
-        self.assertNotIn("Lotes 1–8", pacote_real)
+        self.assertNotIn("Lotes 1\u20138", pacote_real)
 
     def test_matriz_e_memoria_existem(self):
         for nome in ["capacidade-e-escalacao.md", "memoria-de-projeto.md"]:
