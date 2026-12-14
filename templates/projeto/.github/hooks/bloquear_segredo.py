@@ -1,7 +1,7 @@
 """Hook preToolUse (VTX-241): nega segredo, comando destrutivo ou payload inválido.
 
-Espelha os guardrails já adotados em `.cursor/cli.json` (deny de leitura/escrita
-de `.env`, chaves e credenciais; deny de push forçado, push direto em `main` e
+Espelha os guardrails já adotados em .cursor/cli.json (deny de leitura/escrita
+de .env, chaves e credenciais; deny de push forçado, push direto em main e
 comandos destrutivos). Payload ausente, ambíguo ou fora do contrato resulta em
 deny (fail closed). Hook nunca aprova merge, deploy ou gasto — só nega.
 """
@@ -13,31 +13,31 @@ import re
 import sys
 
 PADROES_SEGREDO = (
-    r"(^|[/\\s\\\"'])\\.env(?!\\.example($|[\\s\\\"']))(\\.[\\w-]+)?($|[\\s\\\"'])",
-    r"\\.env\\.[\\w-]+\\.local($|[\\s\\\"'])",
-    r"\\.(pem|key|p12|pfx)($|[\\s\\\"'])",
+    r"(^|[/\s\"'])\.env(?!\.example($|[\s\"']))(\.[\w-]+)?($|[\s\"'])",
+    r"\.env\.[\w-]+\.local($|[\s\"'])",
+    r"\.(pem|key|p12|pfx)($|[\s\"'])",
     r"id_(rsa|ed25519)",
-    r"\\.ssh/",
-    r"\\.aws/",
-    r"\\.config/gh/",
-    r"\\.docker/config\\.json",
-    r"\\.(npmrc|netrc)($|[\\s\\\"'])",
+    r"\.ssh/",
+    r"\.aws/",
+    r"\.config/gh/",
+    r"\.docker/config\.json",
+    r"\.(npmrc|netrc)($|[\s\"'])",
 )
 PADROES_GIT = (
-    r"git\\s+push\\b.*(--force\\b|--force-with-lease\\b|\\s-f\\b)",
-    r"git\\s+push\\b[^;&|]*\\s\\+[\\w./:-]+",
-    r"git\\s+push\\b[^;&|]*(--delete\\b|\\s:[\\w./-]+)",
-    r"git\\s+push\\b[^;&|]*[\\s:](refs/heads/main|main)\\s*($|[;&|])",
-    r"git\\s+reset\\s+--hard\\b",
-    r"git\\s+clean\\b",
-    r"git\\s+commit\\b[^;&|]*--no-verify\\b",
-    r"git\\s+filter-branch\\b",
-    r"gh\\s+secret\\b",
-    r"gh\\s+auth\\s+token\\b",
-    r"gh\\s+repo\\s+delete\\b",
-    r"(?m)(^|[;&|(`]|\\$\\()\\s*(\\S*/)?sudo\\b",
-    r"(?m)(^|[;&|(`]|\\$\\()\\s*(\\S*/)?rm\\b[^;&|\\n]*(\\s-[a-zA-Z]*[rR][a-zA-Z]*\\b|\\s--recursive\\b)",
-    r"\\bfind\\b[^;&|]*-delete\\b",
+    r"git\s+push\b.*(--force\b|--force-with-lease\b|\s-f\b)",
+    r"git\s+push\b[^;&|]*\s\+[\w./:-]+",
+    r"git\s+push\b[^;&|]*(--delete\b|\s:[\w./-]+)",
+    r"git\s+push\b[^;&|]*[\s:](refs/heads/main|main)\s*($|[;&|])",
+    r"git\s+reset\s+--hard\b",
+    r"git\s+clean\b",
+    r"git\s+commit\b[^;&|]*--no-verify\b",
+    r"git\s+filter-branch\b",
+    r"gh\s+secret\b",
+    r"gh\s+auth\s+token\b",
+    r"gh\s+repo\s+delete\b",
+    r"(?m)(^|[;&|(\x60]|\$\()\s*(\S*/)?sudo\b",
+    r"(?m)(^|[;&|(\x60]|\$\()\s*(\S*/)?rm\b[^;&|\n]*(\s-[a-zA-Z]*[rR][a-zA-Z]*\b|\s--recursive\b)",
+    r"\bfind\b[^;&|]*-delete\b",
 )
 
 MOTIVO_PAYLOAD_INVALIDO = (
@@ -80,7 +80,7 @@ def _texto(payload: object) -> str | None:
     if not isinstance(bruto, dict):
         return None
 
-    return "\\n".join(_valores(bruto))
+    return "\n".join(_valores(bruto))
 
 
 def decidir(payload: object) -> dict:
