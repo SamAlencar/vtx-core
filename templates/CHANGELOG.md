@@ -12,3 +12,9 @@ Mudanças no conjunto compartilhado gerido por `scripts/sincronizar_regras.py` r
 ## 2026-12-12
 
 - Registro inicial do changelog e do aviso de defasagem.
+
+## Versionamento individual dos esqueletos — baseline 1.0.0
+
+- Criados marcadores SemVer independentes em `templates/projeto/VERSION`, `templates/api/VERSION`, `templates/site/VERSION` e `templates/web-next/VERSION`.
+- Inventário inicial em `templates/INVENTARIO.json`: separa arquivos de `templates/projeto` sincronizados por `GERIDOS` dos arquivos versionados pelo esqueleto; os demais três esqueletos são versionados individualmente.
+- Impacto em clientes existentes: nenhum projeto é atualizado automaticamente. Novos bootstraps recebem o marcador do esqueleto escolhido; migrações em projetos já criados permanecem explícitas e documentadas.
