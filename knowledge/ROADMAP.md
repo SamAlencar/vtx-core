@@ -179,7 +179,6 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 40. **VTX-286** (M) Redução de aprovações repetidas → `knowledge/processos/governanca-e-aprovacoes.md`
 
-
 ## F8 — Consolidação e validação
 
 41. **VTX-288** (M) Métricas operacionais da software house → `knowledge/processos/metricas-software-house.md`
