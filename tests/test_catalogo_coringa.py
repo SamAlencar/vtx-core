@@ -1,3 +1,4 @@
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,6 +12,19 @@ from validar_catalogo import validar, validar_documentos
 
 
 class TestCatalogoCoringa(unittest.TestCase):
+    def test_validador_cli_catalogo_documental_real(self):
+        resultado = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/validar_catalogo.py")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            resultado.returncode, 0, resultado.stdout + resultado.stderr
+        )
+        self.assertIn("documentos com metadados completos: 6", resultado.stdout)
+        self.assertIn("curadoria pendente: 4", resultado.stdout)
+
     def test_catalogo_real_valido(self):
         import yaml
 
