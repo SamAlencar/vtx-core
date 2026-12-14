@@ -36,6 +36,7 @@ class TestDependabot(unittest.TestCase):
             if item["package-ecosystem"] == "npm"
         )
         esperados = [
+            "/.cursor/skills/ifc-web",
             "/templates/api",
             "/templates/site",
             "/templates/web-next",
@@ -95,6 +96,19 @@ class TestDependabot(unittest.TestCase):
                     ]
                 )
                 self.assertCountEqual(tipos_por_grupo, esperado)
+
+    def test_auditoria_npm_cobre_todos_os_lockfiles_versionados(self) -> None:
+        job = self.workflow["jobs"]["npm-audit"]
+        diretorios = job["strategy"]["matrix"]["directory"]
+        esperados = sorted(
+            str(caminho.parent.relative_to(RAIZ))
+            for caminho in RAIZ.rglob("package-lock.json")
+            if "node_modules" not in caminho.parts
+        )
+        self.assertEqual(sorted(diretorios), esperados)
+        passo = job["steps"][-1]
+        self.assertEqual(passo["run"], "npm audit --audit-level=low")
+        self.assertEqual(passo["working-directory"], "${{ matrix.directory }}")
 
     def test_pr_executa_ci_e_gate_agrega_todos_os_jobs(self) -> None:
         workflow = self.workflow
