@@ -2859,9 +2859,10 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 45
-  status: a fazer
+  status: em andamento
   entregavel: docs/instrucoes-de-uso.md
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Agente sem contexto prévio, só com as instruções, executa tarefa simples e diz o que é A2 e A3.'
+  notas: >-
+    Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: agente sem contexto prévio, só com as instruções, executa tarefa simples e diz o que é A2 e A3. Registro formal em docs/evidencias/vtx-283-onboarding.md: PR #231 integrado (merge e61030c), revisão independente aprovada na HEAD 1dae6468a237edebbc1c4e71d629cbe179204277 e CI run 49250822212 success (12/12 conforme registro do revisor). A revisão simulou agente sem histórico e confirmou a sequência, o uso do pacote de contexto, a distinção A2/A3 e o handoff. Limite: não há transcrição/saída anexada que comprove agente novo executando tarefa simples de ponta a ponta; aceite operacional permanece pendente.
 - id: VTX-284
   tamanho: M
   titulo: 'Health check de abertura do editor'
