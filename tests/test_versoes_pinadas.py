@@ -89,7 +89,7 @@ class TestVersoesPinadas(unittest.TestCase):
             "scripts/verificar_links.py",
         ):
             self.assertIn(f"uv run --locked python {script}", qualidade)
-        self.assertIn("pre-commit (parcial não lockado)", qualidade)
+        self.assertIn("pre-commit de gitleaks (parcial não lockado)", qualidade)
         self.assertIn("pip install pre-commit==4.7.0", qualidade)
         for linha in qualidade.splitlines():
             if "pip install " in linha:
@@ -104,7 +104,7 @@ class TestVersoesPinadas(unittest.TestCase):
 
     def test_nao_existe_template_expo_ou_react_native(self):
         templates = ROOT / "templates"
-        self.assertFalse((templates / "expo").exists())
+        self.assertFalse((templates / "expo").exists(), "não há template Expo")
         self.assertFalse((templates / "react-native").exists())
 
     def test_python_lockfile_nao_altera_manifesto_direto(self):
