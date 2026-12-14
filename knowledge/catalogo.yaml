@@ -138,3 +138,43 @@ documentos:
       - tests/test_aprovacao_a2.py
       - tests/test_governanca_aprovacoes.py
       - .github/workflows/testes.yml
+  - caminho: knowledge/processos/onboarding-agente.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #149 (merge 3dbd10a), que adicionou o onboarding e testes de existência. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_pp3.py
+      - templates/projeto/docs/instrucoes-de-uso.md
+      - docs/planos/2026-12-12-pp3.md
+  - caminho: knowledge/processos/metricas-software-house.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de métricas e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_pp4.py
+      - docs/planos/2026-12-12-pp4.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/reducao-de-aprovacoes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de redução de aprovações e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_pp4.py
+      - docs/planos/2026-12-12-pp4.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+  - caminho: knowledge/processos/handoff.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #271 (merge 9cca00b), que atualizou o contrato de handoff, schema, validador e testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_validar_handoff.py
+      - scripts/validar_handoff.py
+      - knowledge/processos/handoff.schema.json
+  - caminho: knowledge/processos/fluxos/triagem.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #27 (merge 7fc6c8e), que atualizou a triagem para incluir o fluxo de agente de IA e alterou documentos relacionados. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/agente-ia.md
+      - knowledge/ferramentas/README.md
+      - backlog/2026-11-24.yaml
