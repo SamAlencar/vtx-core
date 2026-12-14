@@ -219,8 +219,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 20
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/operacao-de-agentes.md
+  notas: 'Documento revisado para prompt autocontido, checkpoint, hierarquia de instruções, conteúdo não confiável e proteção de secrets/PII; PR #218 aberto, CI verde e revisão independente pendente.'
+
 - id: VTX-014
   titulo: Governança e aprovações (humano no circuito)
   fase: F1
