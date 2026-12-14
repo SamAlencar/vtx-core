@@ -22,11 +22,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar o pacote e o ruff (teste do bootstrap roda o Lint do projeto gerado)
-        run: pip install -e ".[dev]"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.10.0"
+
+      - name: Validar lockfile e sincronizar dependências Python
+        run: uv sync --locked --extra dev
 
       - name: Rodar testes
-        run: python -m unittest discover -s tests -v
+        run: uv run --locked python -m unittest discover -s tests -v
 
 
   lint-python:
@@ -40,11 +44,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar o pacote e as ferramentas
-        run: pip install -e ".[dev]"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.10.0"
+
+      - name: Validar lockfile e sincronizar dependências Python
+        run: uv sync --locked --extra dev
 
       - name: ruff e mypy
-        run: ruff check core scripts tests && mypy core/vtx_ifc
+        run: uv run --locked ruff check core scripts tests && uv run --locked mypy core/vtx_ifc
 
   lint-markdown:
     # VTX-181: markdownlint-cli2 fixado em scripts/markdownlint (lockfile) e
