@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """VTX-248: previsão de conclusão por fase (otimista e realista) a partir do throughput medido nos diários.
 
-Método de knowledge/gestao/estimativas.md (VTX-030): throughput por dia ativo, fração de dias ativos e faixa
-otimista a P85, sem story points. As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). O throughput histórico conta tarefas concluídas; a previsão aproxima G como duas tarefas equivalentes até sua decomposição.
+Método de knowledge/gestao/estimativas.md (VTX-030): throughput por dia com trabalho registrado, incluindo zeros, fração de dias ativos e faixa
+otimista a P85, sem story points. O numerador conta cada tarefa concluída uma única vez; o denominador inclui todos os dias com trabalho registrado, mesmo sem conclusão. As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). A previsão aproxima G como duas tarefas equivalentes até sua decomposição.
 A data-base é a do diário mais recente, não o relógio, para o ROADMAP gerado ser reproduzível.
 Uso: python scripts/previsao_backlog.py [dir_backlog]
 """
@@ -33,29 +33,43 @@ def _quantil(valores: list[float], q: float) -> float:
 
 
 def throughput(dias: list[dict], janela: int = JANELA_DIAS) -> dict:
-    """Tarefas concluídas pela primeira vez por dia com diário, na janela que termina no diário mais recente."""
+    """Mede conclusões por dia com trabalho registrado, incluindo dias ativos sem conclusão."""
     vistos: set[str] = set()
     por_dia: dict[str, int] = {}
+    dias_com_trabalho: set[str] = set()
     for d in sorted(dias, key=lambda x: x["data"]):
+        data = d["data"]
         n = 0
+        por_dia[data] = 0
         for t in d["tarefas"]:
-            if str(t.get("status", "")).strip().lower() == "concluído" and t.get("id") not in vistos:
-                vistos.add(t.get("id"))
+            status = str(t.get("status", "")).strip().lower()
+            if status in {"em andamento", "concluído"}:
+                dias_com_trabalho.add(data)
+            tid = t.get("id")
+            if status == "concluído" and tid and tid not in vistos:
+                vistos.add(tid)
                 n += 1
-        por_dia[d["data"]] = n
+        por_dia[data] = n
     if not por_dia:
         raise ValueError("sem diários: não há histórico para prever")
     base = date.fromisoformat(max(por_dia))
     inicio = base - timedelta(days=janela - 1)
-    ativos = [n for k, n in por_dia.items() if date.fromisoformat(k) >= inicio and n > 0]
+    ativos = [
+        por_dia[data]
+        for data in sorted(dias_com_trabalho)
+        if date.fromisoformat(data) >= inicio
+    ]
     if not ativos:
-        raise ValueError("nenhum dia ativo na janela")
+        raise ValueError("nenhum dia com trabalho registrado na janela")
+    p50 = _quantil(ativos, 0.5)
+    if p50 <= 0:
+        raise ValueError("throughput P50 zero: não há conclusões suficientes em dias ativos para prever")
     return {
         "base": base,
         "dias_ativos": len(ativos),
         "fracao": len(ativos) / janela,
-        "p50": _quantil(ativos, 0.5),
-        "p15": max(_quantil(ativos, 0.15), 1.0),
+        "p50": p50,
+        "p15": _quantil(ativos, 0.15),
     }
 
 
@@ -63,20 +77,37 @@ def peso(t: dict) -> int:
     return PESO.get(str(t.get("tamanho", "")).upper(), PESO_SEM_TAMANHO)
 
 
-def _ondas(t: dict, por_id: dict, memo: dict) -> int:
-    """Profundidade da cadeia de dependências ainda abertas (cada onda espera a revisão da anterior)."""
-    if t["id"] in memo:
-        return memo[t["id"]]
-    memo[t["id"]] = 1  # corta ciclo
-    deps = [por_id[d] for d in t.get("depende_de") or [] if d in por_id and por_id[d]["status"] not in ("concluído", "cancelado")]
-    memo[t["id"]] = 1 + max((_ondas(d, por_id, memo) for d in deps), default=0)
-    return memo[t["id"]]
+def _ondas(t: dict, por_id: dict, memo: dict, pilha: list[str] | None = None) -> int:
+    """Profundidade da cadeia aberta; ciclos são erro explícito com a sequência de tarefas."""
+    if pilha is None:
+        pilha = []
+    tid = t["id"]
+    if tid in pilha:
+        inicio = pilha.index(tid)
+        ciclo = pilha[inicio:] + [tid]
+        raise ValueError(f"ciclo em depende_de: {' -> '.join(ciclo)}")
+    if tid in memo:
+        return memo[tid]
+    pilha.append(tid)
+    try:
+        deps = [
+            por_id[d]
+            for d in t.get("depende_de") or []
+            if d in por_id and por_id[d]["status"] not in ("concluído", "cancelado")
+        ]
+        profundidade = 1 + max((_ondas(dep, por_id, memo, pilha) for dep in deps), default=0)
+    finally:
+        pilha.pop()
+    memo[tid] = profundidade
+    return profundidade
 
 
 def _corridos(itens: float, por_dia: float, ondas: int, fracao: float) -> int:
     """Dias corridos = max(itens ÷ throughput, ondas em sequência) dias ativos ÷ fração de dias ativos."""
     if itens <= 0:
         return 0
+    if por_dia <= 0:
+        raise ValueError("throughput zero: previsão indisponível sem conclusões em dias ativos")
     return math.ceil(max(itens / por_dia, ondas) / fracao)
 
 
@@ -155,7 +186,8 @@ def secao_markdown(prev: dict, nomes: dict) -> list[str]:
         f"Janela de {JANELA_DIAS} dias: {tp['dias_ativos']} dias ativos ({round(100 * tp['fracao'])}%), "
         f"throughput por dia ativo P50 {_num(tp['p50'])} e P15 {_num(tp['p15'])} tarefas. "
         "As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). "
-        "O throughput histórico conta tarefas concluídas; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. "
+        "Dia ativo é o diário com ao menos uma tarefa em andamento ou concluída; dias ativos sem nova conclusão entram com throughput zero. "
+        "Cada tarefa concluída conta uma única vez, na primeira data; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. "
         "Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). "
         "Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: "
         "a coluna mostra a duração depois da liberação.",
