@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Confere links relativos, âncoras Markdown e confinamento à raiz do repositório."""
 from __future__ import annotations
+
 import os
 import re
 import string
