@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """VTX-303: gate de linhas por módulo; branches são somente acompanhamento."""
 from __future__ import annotations
 
