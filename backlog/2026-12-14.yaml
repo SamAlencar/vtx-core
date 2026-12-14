@@ -13,3 +13,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Onda 2 iniciada em 14/12/2026. Origem privada SamAlencar/vtx-systems-site, HEAD 511f5eb0908d141a872336ee295015d20c33e8e4. Auditoria identificou Next.js 14.1.0/App Router, página institucional estática, contato por mailto/WhatsApp, sem formulário, checkout ou rotas de API no inventário revisado. README técnico criado em projects/site-vtx/README.md. Cloudflare Pages Free + output: export é candidato, sujeito à validação final dos termos/limites e build real. Não houve alteração/publicação na origem privada, criação de conta, domínio, credencial ou gasto. Pendentes: validar build e export estático na origem, concluir aviso de privacidade com dados confirmados, Lighthouse >=90 e A2 específica para publicação."
+
+  - id: VTX-200
+    titulo: "Módulos reutilizáveis extraídos do med-hub"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Onda iniciada em 14/12/2026. Dependência VTX-194 confirmada concluída. Referência técnica: PR #1 do repositório privado SamAlencar/4medco-med-hub (HEAD 1832cbc20eff56e04ea556ecd0561a295333916a), ainda aberto e não tratado como integrado; leitura somente. Criados dois módulos no template web-next: auth-supabase (domínio + adaptador Supabase) e dados-com-rls (migração demonstrativa com isolamento por auth.uid()). Testes unitários/estáticos adicionados ao conjunto do CI do template. Parcial: integração por segundo projeto (>=2 módulos em <=1 dia) ainda precisa ser demonstrada. Consentimento LGPD não foi antecipado: HU-04/VTX-246 ainda não tem implementação real a extrair. Sem projeto Supabase, credenciais ou deploy."

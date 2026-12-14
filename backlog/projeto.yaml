@@ -2006,12 +2006,12 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 8
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: templates/web-next/modulos/
   depende_de:
   - VTX-194
-  notas: 'Auditoria §7 item 18 (id sugerido VTX-202, mapeado para VTX-200). Objetivo: reaproveitar código, não só conhecimento. Arquivos afetados: templates/web-next/modulos/ (auth Supabase com RLS, consentimento LGPD, e o que for técnico no piloto). Critério de aceite: um segundo projeto integra pelo menos 2 módulos em 1 dia ou menos, com os testes dos módulos passando no CI do template. Módulo de cobrança recorrente da VTX fica de fora (faturamento é dependência externa).'
+  notas: 'Auditoria §7 item 18 (id sugerido VTX-202, mapeado para VTX-200). Objetivo: reaproveitar código, não só conhecimento. Incremento: módulos auth-supabase e dados-com-rls criados em templates/web-next/modulos/, com testes no CI do template. Parcial: integração por segundo projeto (>=2 módulos em <=1 dia) ainda pendente; consentimento LGPD depende da implementação real da HU-04 (VTX-246) e não foi antecipado. Cobrança recorrente fora do escopo.'
 
 - id: VTX-201
   titulo: Template de site/landing

@@ -46,3 +46,7 @@ Instale uma vez: `pip install pre-commit && pre-commit install`. O hook roda [gi
 ## Isolamento e segredos
 
 Este é o repositório do cliente: código, dados e *GitHub Secrets* ficam aqui, não no vtx-core. Use `.env` local e nunca o commite. Política: no vtx-core, `knowledge/seguranca/isolamento-clientes.md`.
+
+## Módulos reutilizáveis (VTX-200)
+
+Os módulos opcionais ficam em modulos/: auth-supabase (domínio + adaptador Supabase Auth) e dados-com-rls (migração de referência com RLS). Copie somente o que o projeto usar e siga o README de cada módulo. Os testes em tests/unit/modulos-*.test.ts rodam por npm test no CI do template. O SQL exige adaptação e ensaio com dois usuários. Consentimento LGPD será extraído após a implementação real e aprovada da HU-04; não congelar comportamento ainda não implementado.
