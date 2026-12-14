@@ -69,7 +69,6 @@ TC-126 (schema JSON estável das ferramentas MCP do tek-calc), TC-127 (catálogo
 - JSON Schema 2020-12: https://json-schema.org/draft/2020-12 · jsonschema (MIT): https://python-jsonschema.readthedocs.io/en/stable/
 - IfcOpenShell API 0.9: https://docs.ifcopenshell.org/autoapi/ifcopenshell/api/index.html
 
-
 ## 8. Revisão de aceite — 14/12/2026
 
 A implementação existente foi auditada sem recriar o catálogo. A revisão endurece três fronteiras do contrato:
