@@ -23,7 +23,7 @@ sha="$(printf '%s' "$meta" | jq -r '.headRefOid')"
 url="$(printf '%s' "$meta" | jq -r '.url')"
 sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name] | index("precisa do Samuel") | if . then "sim" else "nao" end')"
 autor="$(printf '%s' "$meta" | jq -r '.author.login // empty')"
-executor="$(gh api user --jq .login)""
+executor="$(gh api user --jq .login)"
 
 [[ "$estado" == "OPEN" ]] || precisa "PR #$PR não está aberto (estado=$estado)."
 [[ -n "$autor" && -n "$executor" ]] || precisa "não consegui identificar o autor do PR e o usuário GitHub autenticado."
