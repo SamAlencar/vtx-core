@@ -9,6 +9,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 from backlog_lib import carregar
+from gerar_roadmap import gerar_conteudo
 from previsao_backlog import prever, secao_markdown, throughput
 
 
@@ -27,6 +28,39 @@ class TestThroughput(unittest.TestCase):
         self.assertEqual(tp["base"], date(2026, 1, 29))
         self.assertEqual(tp["dias_ativos"], 2)  # 01/01 fora da janela de 28 dias; A não conta duas vezes
         self.assertEqual(tp["p50"], 2.0)
+
+    def test_dia_ativo_sem_conclusao_entra_no_denominador(self):
+        dias = [
+            _dia("2026-01-01", ["A", "B"]),
+            {"data": "2026-01-02", "tarefas": [{"id": "C", "status": "em andamento"}]},
+            {"data": "2026-01-03", "tarefas": [{"id": "D", "status": "a fazer"}]},
+            {"data": "2026-01-04", "tarefas": []},
+        ]
+        tp = throughput(dias)
+        self.assertEqual(tp["dias_ativos"], 2)
+        self.assertEqual(tp["fracao"], 2 / 28)
+        self.assertEqual(tp["p50"], 1.0)
+        self.assertAlmostEqual(tp["p15"], 0.3)  # sem piso artificial de throughput
+
+    def test_dia_sem_atividade_nao_conta_como_dia_ativo(self):
+        dias = [
+            {"data": "2026-01-01", "tarefas": [{"id": "A", "status": "a fazer"}]},
+            {"data": "2026-01-02", "tarefas": [{"id": "B", "status": "aguardando"}]},
+            {"data": "2026-01-03", "tarefas": []},
+            _dia("2026-01-04", ["C"]),
+        ]
+        tp = throughput(dias)
+        self.assertEqual(tp["dias_ativos"], 1)
+        self.assertEqual(tp["p50"], 1.0)
+
+    def test_varias_conclusoes_no_dia_e_id_repetido_contam_uma_vez(self):
+        dias = [
+            _dia("2026-01-01", ["A", "B", "C"]),
+            _dia("2026-01-02", ["A", "B", "D"]),
+        ]
+        tp = throughput(dias)
+        self.assertEqual(tp["dias_ativos"], 2)
+        self.assertEqual(tp["p50"], 2.0)  # [3, 1], sem contar A/B novamente
 
     def test_sem_diarios(self):
         with self.assertRaises(ValueError):
@@ -89,6 +123,14 @@ class TestPrever(unittest.TestCase):
         del t["tamanho"]
         self.assertEqual(prever({"tarefas": [t]}, self.dias)["geral"]["itens"], 1)
 
+    def test_ciclo_em_depende_de_e_rejeitado_com_tarefas_identificadas(self):
+        proj = {"tarefas": [
+            _t("VTX-A", 1, deps=["VTX-B"]),
+            _t("VTX-B", 2, deps=["VTX-A"]),
+        ]}
+        with self.assertRaisesRegex(ValueError, r"VTX-A -> VTX-B -> VTX-A"):
+            prever(proj, self.dias)
+
 
 class TestRepositorio(unittest.TestCase):
     def test_toda_tarefa_aberta_tem_tamanho(self):
@@ -105,6 +147,10 @@ class TestRepositorio(unittest.TestCase):
         self.assertIn("unidades de esforço", texto)
         self.assertNotIn("63 tarefas)", texto)
         self.assertIn("previsao_backlog.py", (RAIZ / "knowledge/gestao/estimativas.md").read_text(encoding="utf-8"))
+
+    def test_roadmap_versionado_corresponde_ao_gerador(self):
+        texto = (RAIZ / "knowledge/ROADMAP.md").read_text(encoding="utf-8")
+        self.assertEqual(gerar_conteudo(), texto)
 
 
 if __name__ == "__main__":
