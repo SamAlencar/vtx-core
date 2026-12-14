@@ -1,4 +1,4 @@
-"""VTX-225: o hook de pre-push recusa push para main; o ruleset pronto é coerente com o CI."""
+"""VTX-225: hook local e contrato do ruleset declarativo da main."""
 
 from __future__ import annotations
 
@@ -145,6 +145,8 @@ class TestHookPrePush(unittest.TestCase):
 
 
 class TestRulesetMain(unittest.TestCase):
+    """Testa o JSON versionado; não consulta nem comprova aplicação no GitHub."""
+
     def setUp(self) -> None:
         self.ruleset = json.loads(RULESET.read_text(encoding="utf-8"))
 
@@ -179,7 +181,10 @@ class TestRulesetMain(unittest.TestCase):
     def test_checks_existem_no_workflow(self) -> None:
         jobs = set(yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"])
         regras = {regra["type"]: regra for regra in self.ruleset["rules"]}
-        for check in regras["required_status_checks"]["parameters"]["required_status_checks"]:
+        checks = regras["required_status_checks"]["parameters"]["required_status_checks"]
+        contextos = {check["context"] for check in checks}
+        self.assertEqual(contextos, {"unittest", "lint-python", "qualidade", "ci-required"})
+        for check in checks:
             self.assertIn(check["context"], jobs)
             self.assertEqual(check["integration_id"], 15368)  # GitHub Actions (gh api /apps/github-actions)
 
