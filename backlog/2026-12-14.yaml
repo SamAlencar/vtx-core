@@ -68,4 +68,4 @@ tarefas:
     area: "Engenharia"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Incremento de regressão no PR #244, branch vtx-259-dependabot-regression. A configuração .github/dependabot.yml já existia; tests/test_dependabot.py agora fixa cadência semanal, limite por ecossistema, grupos minor/patch e tratamento separado de major, além do disparo de CI em PR, gate ci-required e política sem auto-merge. HEAD inicial ad0849d4e8965efb015c323fbc300fc4a78ad7a4. Nenhuma alteração administrativa ou decisão A2. Pendente: CI verde e revisão independente na HEAD final do PR; manter em andamento até aceite.";
+    notas: "Incremento de regressão no PR #244, branch vtx-259-dependabot-regression. A configuração .github/dependabot.yml já existia; tests/test_dependabot.py agora fixa cadência semanal, limite por ecossistema, grupos minor/patch e tratamento separado de major, além do disparo de CI em PR, gate ci-required e política sem auto-merge. HEAD atual 81ccbf4694c6aaa9db48c41f478ac4a9f551f348. Nenhuma alteração administrativa ou decisão A2. Pendente: CI verde e revisão independente na HEAD final do PR; manter em andamento até aceite.";
