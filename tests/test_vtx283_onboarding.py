@@ -1,4 +1,4 @@
-"""Regressão da regra de seleção de tarefa no onboarding VTX-283."""
+"""Regressões das regras de onboarding VTX-283."""
 
 import unittest
 from pathlib import Path
@@ -21,20 +21,26 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
         self.assertIn("python scripts/proxima_tarefa.py", instrucoes)
         self.assertIn("nem execute o script para se autoatribuir uma tarefa", instrucoes)
 
-    def test_cartao_e_instrucoes_determinam_script_exclusivo_de_merge(self):
+    def test_governanca_de_merge_reserva_api_ao_verificador(self):
+        agentes = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         cartao = (ROOT / "knowledge/processos/cartao-de-partida.md").read_text(
             encoding="utf-8"
         )
-        instrucoes = (ROOT / "docs/instrucoes-de-uso.md").read_text(encoding="utf-8")
-
-        comando = "scripts/mesclar_pr.sh <numero-do-pr>"
-        proibicao = "Não faça merge manual nem use `gh pr merge` diretamente"
-        self.assertIn(comando, cartao)
-        self.assertIn(comando, instrucoes)
-        self.assertIn(proibicao, instrucoes)
-        self.assertIn(
-            "Não faça merge manual nem `gh pr merge` diretamente", cartao
+        instrucoes = (ROOT / "docs/instrucoes-de-uso.md").read_text(
+            encoding="utf-8"
         )
+
+        for documento in (agentes, cartao, instrucoes):
+            self.assertIn("verificador autorizado", documento)
+            self.assertIn("API do GitHub", documento)
+            self.assertIn("CI verde", documento)
+            self.assertIn("HEAD exata", documento)
+            self.assertIn("auto-merge é proibido", documento.lower())
+            self.assertIn("produtor", documento)
+            self.assertIn("ferramenta auxiliar", documento)
+            texto = documento.lower()
+            self.assertNotIn("único caminho previsto", texto)
+            self.assertNotIn("executa exclusivamente `scripts/mesclar_pr.sh", texto)
 
 
 if __name__ == "__main__":
