@@ -154,21 +154,21 @@ tarefas:
     titulo: "Plataforma: PRD do MVP, hipóteses e critérios de sucesso"
     area: "Plataforma interna"
     status: "em andamento"
-    notas: "F11 liberada pela A2-2026-001; iniciar PRD e hipóteses. Aprovação explícita do Samuel sobre hipóteses e critérios permanece como portão."
+    notas: "PRD MVP F11 preparado no repositório privado SamAlencar/vtx-acompanhamento, PR #1, HEAD 787de7dc855806cd274e2ce90ec5c6e949da100d. Quatro hipóteses e critérios mensuráveis; decisões de Samuel registradas. Terceira frente avisada para revisão independente. Aprovação explícita de Samuel sobre hipóteses, critérios e apetite permanece pendente; VTX-086 segue em andamento."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-087
     titulo: "Formatos de registro: eventos, handoffs, decisões e custos"
     area: "Plataforma interna"
-    status: "a fazer"
-    notas: "Gatilho comercial removido pela A2-2026-001; iniciar após VTX-086."
+    status: "em andamento"
+    notas: "Incremento parcial: PR #2 em SamAlencar/vtx-acompanhamento permanece aberto; HEAD conferida: 55ae1956805c (SHA abreviado). Protótipo estático somente leitura, fixture sintética e contratos experimentais de evento/handoff/decisão/custo. Testes locais sobre a HEAD conferida: python3 -m unittest discover -s tests -v, 7/7 OK; repositório do protótipo sem workflow próprio, portanto sem CI automatizado declarado. Preview apenas local em 127.0.0.1. Sem dados reais, APIs, escrita, login, publicação, MCP ou custo. Terceira frente avisada para revisão independente; VTX-087 permanece em andamento até veredito. Nenhuma nova A2 ou aprovação criada; A2-2026-001 preserva somente o escopo F11 já liberado."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-088
     titulo: "Formato da fila de aprovações do Samuel"
     area: "Plataforma interna"
-    status: "a fazer"
-    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-087 e alinhamento com VTX-064."
+    status: "em andamento"
+    notas: "Contrato v1 em registro/aprovacoes.yaml e backlog/SCHEMA.md; validador offline e testes de estados, datas, IDs e vínculo com backlog/decisoes.yaml. Fila inicial vazia: nenhum pedido ou resposta criado. Somente índice operacional; resposta GitHub e registro central A2 continuam canônicos; sem ações pela plataforma. Dependência VTX-087 segue em andamento e o aceite final da VTX-088 permanece condicionado à sua revisão/integração e à revisão independente deste PR. Sem nova A2; A2-2026-001 citada apenas como liberação de fase."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-115

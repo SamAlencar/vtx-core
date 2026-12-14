@@ -85,3 +85,48 @@ decisoes:
     evidencia: "https://github.com/owner/repo/pull/123"
     tarefa_id: VTX-250
 ```
+
+## 4. Fila local de aprovações — `registro/aprovacoes.yaml` (VTX-088)
+
+A fila é um índice operacional de pedidos A2 e **não** é canal de resposta, mecanismo de autorização ou fonte de verdade da decisão. O Samuel responde no fluxo GitHub aplicável. A decisão respondida continua tendo como fonte canônica `backlog/decisoes.yaml` (VTX-257); a fila guarda apenas o ID da decisão, sem copiar a resposta ou a evidência.
+
+Contrato v1:
+
+```yaml
+versao: 1
+aprovacoes:
+  - id: APR-2026-001
+    tarefa_id: VTX-999
+    categoria: escopo_prazo
+    pedido: "Resumo curto e publicável do que precisa ser decidido."
+    motivo: "Por que a tarefa está bloqueada."
+    opcoes:
+      - "A) opção recomendada"
+      - "B) alternativa"
+    impacto_risco: "Impactos, custos, dados e reversibilidade."
+    pedido_em: "2026-12-14"
+    prazo_decisao: "2026-12-20"
+    status: aguardando
+```
+
+O exemplo é ilustrativo; a fila inicial permanece vazia e nenhum pedido ou aprovação é criado por esta entrega.
+
+- `id`: identificador estável `APR-AAAA-NNN`; não reutilizar.
+- `tarefa_id`: tarefa existente no backlog, formato `VTX-NNN`.
+- `categoria`: `escopo_prazo`, `dinheiro`, `producao_publicacao`, `comunicacao_externa`, `dados_lgpd`, `seguranca_acessos`, `irreversivel` ou `juridico_estrategico`.
+- `pedido`, `motivo` e `impacto_risco`: resumos sanitizados e publicáveis; nunca incluir dados pessoais, credenciais ou conteúdo privado.
+- `opcoes`: duas ou três opções textuais, incluindo não fazer quando aplicável; silêncio nunca é aprovação.
+- `pedido_em` e `prazo_decisao`: datas ISO `AAAA-MM-DD`; prazo não pode anteceder o pedido.
+- `status`: `aguardando`, `respondida` ou `retirada`. Pedido aguardando não pode conter campos de resposta.
+- Ao responder: adicionar `decisao_a2_id` (`A2-AAAA-NNN`) e `respondido_em`. O ID deve existir em `backlog/decisoes.yaml`; resultado e evidência permanecem exclusivamente no registro central. Não transformar comentário, CI ou merge em aprovação do Samuel.
+- Ao retirar: adicionar `encerrada_em` e `motivo_encerramento`; retirada não equivale a aprovação.
+- Campos desconhecidos são recusados. IDs de pedido e de decisão não podem se repetir na fila.
+
+Validação local e no CI (via unittest):
+
+```bash
+python3 scripts/validar_aprovacoes.py
+python3 -m unittest discover -s tests -p 'test_aprovacoes.py' -v
+```
+
+O validador verifica estrutura, campos, estados, datas, unicidade e vínculo de decisões respondidas com o registro central. A fila não altera os gates A2/A3, não executa ações e não substitui a revisão independente por pessoa distinta do autor (VTX-064).
