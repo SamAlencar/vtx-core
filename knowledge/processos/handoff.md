@@ -37,6 +37,8 @@ decisoes:
 proximo_passo: "Revisar o PR e conferir o CI na HEAD exata."
 ```
 
+O validador lê o payload YAML com `yaml.safe_load` e aplica o JSON Schema versionado.
+
 Valide antes de transferir:
 
 ```bash
