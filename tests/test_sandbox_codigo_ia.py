@@ -42,6 +42,14 @@ class TestSandboxCodigoIA(unittest.TestCase):
         self.assertIn("somente o arquivo", bloco.lower())
         self.assertIn(".env*", bloco)
 
+    def test_documento_fica_fora_do_roteamento_com_justificativa(self):
+        import json
+
+        rota = json.loads((ROOT / "knowledge/roteamento.json").read_text(encoding="utf-8"))
+        exclusoes = {item["caminho"]: item["motivo"] for item in rota["fora_roteamento"]}
+        self.assertIn("knowledge/seguranca/sandbox-codigo-ia.md", exclusoes)
+        self.assertTrue(exclusoes["knowledge/seguranca/sandbox-codigo-ia.md"].strip())
+
     def test_limites_e_pendencias_nao_sao_apresentados_como_aceite_real(self):
         self.assertIn("não foram forçadas/ensaiadas", self.texto)
         self.assertIn("não um teste de escape de contêiner", self.texto)
