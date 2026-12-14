@@ -94,6 +94,6 @@ tarefas:
   - id: VTX-303
     titulo: "Gate automatizado de cobertura quantitativa dos testes (80%)"
     area: "Qualidade"
-    status: "a fazer"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Nova tarefa cadastrada após auditoria de 14/12/2026; depende de VTX-018. Meta de 80% por módulo de regra de negócio, sem alteração de CI nesta etapa de cadastro."
+    notas: "Parcial nomeado: PR #276 adiciona medição de cobertura de linhas com branches e gate de 80% individual para core/vtx_ifc/funcoes.py, objetos.py e receitas.py, com testes do verificador e integração ao job unittest. HEAD inicial c3dab413; aguardando CI da HEAD final e números reais por módulo. VTX-018 permanece aberta e é dependência; não declarar aceite nem reduzir limiar se baseline ficar abaixo de 80%."
