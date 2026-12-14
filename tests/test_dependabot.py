@@ -32,24 +32,30 @@ class TestDependabot(unittest.TestCase):
 
     def test_agrupamentos_separam_major_de_minor_patch(self) -> None:
         for item in self.config["updates"]:
-            with self.subTest(ecossistema=item["package-ecosystem"]):
+            ecossistema = item["package-ecosystem"]
+            with self.subTest(ecossistema=ecossistema):
                 grupos = item["groups"]
                 self.assertTrue(grupos)
-                tipos = {
-                    tipo
-                    for grupo in grupos.values()
-                    for tipo in grupo.get("update-types", [])
-                }
-                self.assertIn("minor", tipos)
-                self.assertIn("patch", tipos)
-                if item["package-ecosystem"] == "npm":
-                    self.assertNotIn(
-                        "major",
-                        tipos,
-                        "major npm deve continuar em PR individual",
+                tipos_por_grupo = []
+                for nome, grupo in grupos.items():
+                    tipos = frozenset(grupo.get("update-types", []))
+                    self.assertTrue(tipos, f"{nome} precisa declarar update-types")
+                    self.assertTrue(grupo.get("patterns"), f"{nome} precisa declarar patterns")
+                    self.assertFalse(
+                        "major" in tipos and bool({"minor", "patch"} & tipos),
+                        f"{nome} não pode misturar major com minor/patch",
                     )
-                else:
-                    self.assertIn("major", tipos)
+                    tipos_por_grupo.append(tipos)
+
+                esperado = (
+                    [frozenset({"minor", "patch"})]
+                    if ecossistema == "npm"
+                    else [
+                        frozenset({"minor", "patch"}),
+                        frozenset({"major"}),
+                    ]
+                )
+                self.assertCountEqual(tipos_por_grupo, esperado)
 
     def test_pr_executa_ci_e_gate_agrega_todos_os_jobs(self) -> None:
         workflow = self.workflow
