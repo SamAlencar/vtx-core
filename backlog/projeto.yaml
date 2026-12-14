@@ -2832,9 +2832,9 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 42
-  status: a fazer
+  status: concluído
   entregavel: README.md
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: README menciona .github, cartão de partida, instruções de uso e o estado real de visibilidade, sem prometer o que não existe.'
+  notas: 'Concluída pelo PR #186, integrado automaticamente em 13/12/2026 (merge c52fa0fa189ddb777b94eff2deb92cccb5412d2e; CI run 49155927703 success). README documenta .github, cartão de partida, instruções de uso, estrutura, comandos reais e visibilidade pública temporária; explicita limites do painel e separação de dados de clientes.'
 - id: VTX-281
   tamanho: M
   titulo: 'Mapa de contas e acessos externos'

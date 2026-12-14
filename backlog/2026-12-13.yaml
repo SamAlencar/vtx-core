@@ -196,3 +196,9 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "PR #220 sincronizado com a main atual. SOP distingue fase excepcional atual de desenvolvimento do repositório-base (verificador autorizado mescla após CI verde e revisão aprovada na HEAD exata; produtor não integra o próprio PR) da futura operação com clientes (integração automática e review autenticado por identidade diferente). VTX-227 registrada como meta futura, sem gate atual de identidade. Mojibake verificado e ausente em porta-para-producao.md. ROADMAP regenerado pelo gerador oficial. CI e revisão na HEAD final pendentes."
+  - id: VTX-280
+    titulo: "README fiel à estrutura e à visibilidade atuais"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #186 integrado automaticamente em 13/12/2026; merge c52fa0fa189ddb777b94eff2deb92cccb5412d2e; CI run 49155927703 success. README confere com a estrutura e os comandos presentes, inclui .github, cartão de partida, instruções de uso e visibilidade pública temporária, sem prometer automação que não existe."
