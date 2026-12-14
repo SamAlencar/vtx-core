@@ -86,7 +86,6 @@ decisoes:
     tarefa_id: VTX-250
 ```
 
-
 ## 4. Fila local de aprovações — `registro/aprovacoes.yaml` (VTX-088)
 
 A fila é um índice operacional de pedidos A2 e **não** é canal de resposta, mecanismo de autorização ou fonte de verdade da decisão. O Samuel responde no fluxo GitHub aplicável. A decisão respondida continua tendo como fonte canônica `backlog/decisoes.yaml` (VTX-257); a fila guarda apenas o ID da decisão, sem copiar a resposta ou a evidência.
