@@ -22,7 +22,9 @@ DIA = datetime(2026, 11, 27, 12, tzinfo=UTC)
 RAIZ = Path(__file__).resolve().parents[1]
 
 
-def _reservar_em_processo(caminho, primeira, primeira_entrou, segunda_tentou, liberar_primeira, resultados):
+def _reservar_em_processo(
+    caminho, primeira, primeira_entrou, segunda_tentou, liberar_primeira, resultados
+):
     telemetria = Telemetria(
         Path(caminho), orcamento_dia={"acme": 0.01}, agora=lambda: DIA
     )
