@@ -320,6 +320,7 @@ class TestMesclarPr(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
             merged = (d / "merged").read_text()
             self.assertIn("pr merge 1 --squash --match-head-commit " + SHA, merged)
+            self.assertNotIn("--auto", merged)
 
     def test_sensivel_com_aval_delegado_mescla(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
