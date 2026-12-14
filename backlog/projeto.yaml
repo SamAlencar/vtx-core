@@ -1020,7 +1020,7 @@ tarefas:
   prioridade: 101
   status: concluído
   tamanho: M
-  entregavel: 'vtx-acompanhamento/verificador/'
+  entregavel: 'scripts/verificar_status_conexoes.py + tests/test_status_conexoes.py + projects/CONEXOES.md'
   depende_de:
   - VTX-115
   - VTX-089
