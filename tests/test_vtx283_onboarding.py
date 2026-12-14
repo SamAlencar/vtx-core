@@ -53,14 +53,13 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
             self.assertIn("API do GitHub", texto)
             self.assertIn("CI verde", texto)
             self.assertIn("HEAD exata", texto)
-            self.assertIn("Produtor não integra", texto) if texto is hook else self.assertIn(
-                "produtor nunca integra", texto.lower()
-            )
             self.assertIn("auto-merge", texto.lower())
             self.assertIn("auxiliar opcional", texto)
             self.assertNotIn("mescle por scripts/mesclar_pr.sh", texto)
+        self.assertIn("produtor nunca integra", prompt.lower())
+        self.assertIn("Produtor não integra", hook)
         self.assertIn("push para main recusado", hook)
-        self.assertIn('remote_ref = "refs/heads/main"', hook)
+        self.assertIn("remote-ref = refs/heads/main", hook)
 
     def test_checkpoint_retroativo_persiste_limites_e_proveniencia(self):
         checkpoint = (
