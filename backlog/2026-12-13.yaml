@@ -109,3 +109,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Baseline documentada em knowledge/ferramentas/versoes-pinadas.md com fontes nos manifests/lockfiles de templates/api, templates/web-next, templates/site e pyproject.toml. API/Site alinhados a npm@11.21.1 (valor já usado por Web Next); test_versoes_pinadas.py verifica paridade e pins. Expo e lockfile Python declarados como lacunas, sem inventar versões. Aguardar CI e revisão independente."
+
+  - id: VTX-012
+    titulo: "Scrum e Kanban adaptados a agentes"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #217: CI run 49187393003 success. Revisão independente solicitou ajustes na regra de integração, checklist e rastreabilidade. Regra mantida conforme decisão do Samuel: integração automática; nenhum agente faz merge manual. Correções registradas nesta branch; aguarda nova CI e revisão independente." 
