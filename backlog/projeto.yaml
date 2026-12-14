@@ -3044,7 +3044,7 @@ tarefas:
     o contrato. VTX-300 permanece em andamento: os quatro registros não
     satisfazem o aceite de metadados completos; os demais documentos sem
     registro continuam pendentes. Não inferir proprietário, maturidade ou
-    revisão. Aceite preservado: índice e catálogo identificam documentos sem
+    revisão. Aceite: índice e catálogo identificam documentos sem
     metadados, links/referências quebrados e revisão vencida; mudanças de
     maturidade têm evidência.
 - id: VTX-301
