@@ -77,6 +77,30 @@ class TestVersoesPinadas(unittest.TestCase):
                     pacote["name"],
                 )
 
+    def test_backend_build_pep517_e_limite_parcial_documentado(self):
+        dados = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+        requisitos = dados["build-system"]["requires"]
+        self.assertEqual(requisitos, ["setuptools>=68"])
+        self.assertEqual(dados["build-system"]["build-backend"], "setuptools.build_meta")
+        pacotes = {pacote["name"] for pacote in lock["package"]}
+        self.assertNotIn("setuptools", pacotes)
+        self.assertIn(
+            "não entram no uv.lock",
+            (ROOT / "pyproject.toml").read_text(encoding="utf-8"),
+        )
+        documento = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
+            encoding="utf-8"
+        ).lower()
+        for trecho in (
+            "backend de build pep 517",
+            "setuptools>=68",
+            "ambiente isolado",
+            "fora do uv.lock",
+            "parcial",
+        ):
+            self.assertIn(trecho, documento)
+
     def test_ci_python_e_dependabot_usam_uv_lockado(self):
         workflow = (ROOT / ".github/workflows/testes.yml").read_text(encoding="utf-8")
         qualidade = workflow.split("  qualidade:", maxsplit=1)[1].split(
