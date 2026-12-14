@@ -215,8 +215,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 19
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/scrum-kanban-agentes.md
+  notas: 'Documento revisado para estados reais, métricas históricas, WIP e integração pelo verificador autorizado após CI verde e revisão na HEAD exata; VTX-012 segue em andamento até fechamento com evidência de uso real.'
+
 - id: VTX-013
   titulo: 'Operação de agentes: prompts, contexto e memória'
   fase: F1
