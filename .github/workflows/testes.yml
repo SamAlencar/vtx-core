@@ -293,6 +293,12 @@ jobs:
 
       - name: Validar backlog e INDEX
         run: uv run --locked python scripts/validar_backlog.py
+      - name: Validar catálogo, índice roteável, roteiro e memória
+        run: |
+          uv run --locked python scripts/validar_catalogo.py
+          uv run --locked python scripts/validar_index.py
+          uv run --locked python scripts/validar_roteamento.py
+          uv run --locked python scripts/validar_memoria.py --template knowledge/templates/memoria-projeto
       - name: Verificar ROADMAP gerado pelo script oficial
         run: uv run --locked python scripts/gerar_roadmap.py && git diff --exit-code -- knowledge/ROADMAP.md
 
