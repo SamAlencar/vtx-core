@@ -302,6 +302,43 @@ class TestBootstrapProjeto(unittest.TestCase):
                 )
                 self.assertEqual(verificar.returncode, 0, verificar.stdout + verificar.stderr)
 
+    def test_versao_do_conjunto_compartilhado_em_todos_os_esqueletos(self):
+        """Todo bootstrap registra a versão aplicada do conjunto compartilhado."""
+        esperada = (RAIZ / "templates" / "VERSION").read_text(encoding="utf-8").strip()
+        for tipo in ("python", "web", "site", "api"):
+            with self.subTest(tipo=tipo), tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "demo"
+                r = _rodar(
+                    ["bash", str(SCRIPT), "--tipo", tipo, "demo", str(dest)],
+                    cwd=str(RAIZ),
+                )
+                self.assertEqual(r.returncode, 0, r.stderr)
+                marcador = dest / ".vtx" / "template-version"
+                self.assertTrue(marcador.is_file(), f"{tipo}: marcador ausente")
+                self.assertEqual(marcador.read_text(encoding="utf-8").strip(), esperada)
+
+    def test_site_template_alinha_next_eslint_readme_e_lock(self):
+        """O esqueleto site mantém Next e eslint-config-next na mesma major."""
+        raiz = RAIZ / "templates" / "site"
+        package = json.loads((raiz / "package.json").read_text(encoding="utf-8"))
+        lock = json.loads((raiz / "package-lock.json").read_text(encoding="utf-8"))
+        readme = (raiz / "README.md").read_text(encoding="utf-8")
+        eslint = (raiz / "eslint.config.mjs").read_text(encoding="utf-8")
+
+        next_spec = package["dependencies"]["next"]
+        eslint_spec = package["devDependencies"]["eslint-config-next"]
+        self.assertEqual(next_spec.split(".", 1)[0].lstrip("^~"), "16")
+        self.assertEqual(eslint_spec.split(".", 1)[0].lstrip("^~"), "16")
+        self.assertEqual(lock["packages"][""]["dependencies"]["next"], next_spec)
+        self.assertEqual(
+            lock["packages"][""]["devDependencies"]["eslint-config-next"],
+            eslint_spec,
+        )
+        self.assertIn("Next.js 16", readme)
+        self.assertIn('import nextVitals from "eslint-config-next/core-web-vitals";', eslint)
+        self.assertIn('import nextTs from "eslint-config-next/typescript";', eslint)
+        self.assertNotIn("FlatCompat", eslint)
+
     def test_tipo_invalido_falha(self):
         r = _rodar(["bash", str(SCRIPT), "--tipo", "cobol", "demo", "/tmp/x"], cwd=str(RAIZ))
         self.assertNotEqual(r.returncode, 0)
