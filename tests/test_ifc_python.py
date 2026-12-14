@@ -1,4 +1,5 @@
 """Testes da skill .cursor/skills/ifc-python (VTX-145)."""
+import json
 import pathlib
 import tempfile
 import unittest
@@ -63,6 +64,9 @@ class TestIfcPython(unittest.TestCase):
         ruim = self.r.validar_ids(self._salvar(f2, "ruim.ifc"), ids)
         self.assertFalse(ruim["aprovado"])
         self.assertTrue(ruim["especificacoes"])
+        # O aceite exige diagnóstico legível, não somente um booleano.
+        self.assertTrue(any(spec["falhas"] for spec in ruim["especificacoes"]))
+        json.dumps(ruim)  # o relatório deve ser serializável como JSON
 
     def test_diff_por_globalid(self):
         a = self.r.criar_modelo()
