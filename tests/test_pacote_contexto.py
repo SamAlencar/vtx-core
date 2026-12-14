@@ -46,6 +46,8 @@ class TestCapacidadePacoteContexto(unittest.TestCase):
             with self.subTest(tarefa=tid):
                 self.assertEqual(PERFIL_POR_TAREFA[tid][0], perfil)
                 saida = pacote(tid, [tarefa(tid)])
+                self.assertIn("Responsável individual: agente-orquestrador", saida)
+                self.assertIn("Papel: orquestrador", saida)
                 self.assertIn(f"Perfil recomendado: {perfil}", saida)
 
     def test_matriz_operacional_cobre_tarefas_classificadas(self):
