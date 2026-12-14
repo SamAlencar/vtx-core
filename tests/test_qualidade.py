@@ -74,7 +74,7 @@ class TestVerificarLinks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             pasta = Path(tmp)
             _escrever(pasta, "docs/alvo.md", "ok\n")
-            _escrever(pasta, "docs/a.md", "[x](alvo.md) [y](https://example.com) [z](#secao)\n")
+            _escrever(pasta, "docs/a.md", "# Secao\\n[x](alvo.md) [y](https://example.com) [z](#secao)\n")
             self.assertEqual(verificar(str(pasta)), [])
 
 
