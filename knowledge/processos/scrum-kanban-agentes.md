@@ -44,7 +44,7 @@
 4. **Definition of Done:** artefato salvo, critérios atendidos, testes/CI verdes (skill `verification-before-completion`), revisão independente na HEAD final, conversas resolvidas e backlog diário atualizado. Aprovação não equivale a integração.
 5. **Item grande demais** (não cabe numa sessão) volta para refinamento e é dividido.
 6. **Bloqueado por mais de 1 dia ativo** → pular para o próximo item e registrar; escalar se for decisão do Samuel.
-7. **Integração de PR:** o autor do PR não mescla o próprio trabalho. PR aprovado na HEAD exata, com CI verde e conversas resolvidas, segue o mecanismo de integração automática do GitHub configurado no repositório. Nenhum agente deve executar merge manual, usar script ou chamar API de merge. Se a integração automática não estiver habilitada ou não ocorrer, manter o PR aberto e escalar o bloqueio ao Samuel; não contornar portões nem presumir que a aprovação autoriza merge manual.
+7. **Integração de PR:** o autor não integra o próprio trabalho. O verificador responsável pelo ciclo do PR faz a sincronização da branch com a `main`, confirma a integridade do diff, acompanha a CI e obtém revisão independente aprovada na HEAD exata. Somente então, com CI verde, conversas resolvidas e todos os portões satisfeitos, o próprio verificador autorizado realiza o merge. Se qualquer condição falhar, mantém o PR aberto e comunica o bloqueio; nunca contorna regras de proteção.
 8. **Sem story points.** Tamanho em P/M/G: P = uma sessão delimitada, M = até duas sessões, G = decompor antes de executar. A previsão usa histórico recente de throughput e dias ativos, conforme `knowledge/gestao/estimativas.md` e `knowledge/ROADMAP.md`; não extrapolar uma meta fixa por semana.
 
 ## 6. Métricas acompanhadas (semanal)
