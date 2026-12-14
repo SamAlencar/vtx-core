@@ -161,7 +161,7 @@ tarefas:
     titulo: "Formatos de registro: eventos, handoffs, decisões e custos"
     area: "Plataforma interna"
     status: "em andamento"
-    notas: "Incremento parcial: PR #2 em SamAlencar/vtx-acompanhamento, HEAD 55ae1956805c8901ddeae4e8de7f0e569cee774c. Protótipo estático somente leitura com fixture sintética, contratos experimentais de evento/handoff/decisão/custo e teste Python; preview apenas local em 127.0.0.1. Sem dados reais, APIs, escrita, login, publicação, MCP ou custo. Terceira frente avisada; testes aguardam execução/revisão independente (repositório sem workflow de CI). VTX-087 permanece em andamento até veredito. Nenhuma nova A2 ou aprovação foi criada; referência A2-2026-001 preserva somente o escopo F11 já liberado." 
+    notas: "Incremento parcial: PR #2 em SamAlencar/vtx-acompanhamento permanece aberto. HEAD conferida pela API: 55ae1956805c8901ddeae4e8de7f0e569cee774c; 0dc7b38f8b2f4a10c762a22568de1264d94a4b87 é o commit-pai/base da correção de estilo, não a HEAD atual. Protótipo estático somente leitura com fixture sintética e contratos experimentais de evento/handoff/decisão/custo. Testes de contrato executados localmente sobre os conteúdos conferidos da HEAD atual: python3 -m unittest discover -s tests -v, 7/7 OK. O repositório privado não possui workflow de CI; portanto não há CI próprio do protótipo a declarar, e a execução local não substitui CI. Preview apenas local em 127.0.0.1. Sem dados reais, APIs, escrita, login, publicação, MCP ou custo. Terceira frente avisada para revisão independente; VTX-087 permanece em andamento até veredito. Nenhuma nova A2 ou aprovação foi criada; referência A2-2026-001 preserva somente o escopo F11 já liberado." 
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-088
