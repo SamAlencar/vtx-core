@@ -82,3 +82,10 @@ Testes adicionais em `tests/test_funcoes_dominio.py` cobrem esses três casos, i
 **Dependências e limites:** VTX-145 é dependência declarada e permanece em andamento; este trabalho usa `core/vtx_ifc/receitas.py`, mas não declara a VTX-145 concluída. TC-126, TC-127 e TM-261 seguem como dependências externas pendentes no registro original; nenhuma implementação Tek foi copiada ou integrada. Não há conexão com provedor LLM, servidor MCP, execução de código livre, persistência de histórico de chamadas ou aprovação automática de alterações. O versionamento de função + args no commit do modelo permanece responsabilidade da integração posterior.
 
 **Estado do aceite:** as três funções existentes (`criar_parede`, `abrir_vao`, `lancar_pilar`) e os testes anteriores foram preservados. VTX-146 permanece em andamento até CI completo e veredito independente na HEAD exata.
+
+
+## 9. Limites geométricos do vão — incremento de aceite
+
+Os testes de contrato também verificam as duas dimensões do vão contra a parede: extrapolação horizontal e elevação acima do topo retornam `REGRA_VIOLADA`. A regressão vertical confirma que a rejeição ocorre antes de criar `IfcOpeningElement` ou `IfcRelVoidsElement`. Um GlobalId válido de `IfcColumn` também é rejeitado como alvo de `abrir_vao`, sem criar abertura.
+
+Esses casos cobrem limites geométricos implementados pela função; não demonstram colisões com armaduras/instalações, espessura real de acabamentos, regras normativas, interferência espacial ou validação do projeto. A revisão do projetista continua necessária.
