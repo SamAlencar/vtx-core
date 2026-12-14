@@ -149,7 +149,11 @@ class TestCatalogoDocumental(unittest.TestCase):
             "evidencia": "PR #123 alterou o documento; proveniência não prova maturidade.",
             "referencias": ["knowledge/b.md"],
         }
-        self.assertEqual(self.validar_local([item]), [])
+        erros = self.validar_local([item])
+        self.assertFalse(any("metadado ausente" in erro for erro in erros))
+        self.assertTrue(
+            any("knowledge/b.md: sem registro de metadados" in erro for erro in erros)
+        )
         for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
             self.assertNotIn(campo, item)
 
