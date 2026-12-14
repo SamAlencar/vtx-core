@@ -154,7 +154,7 @@ tarefas:
     titulo: "Plataforma: PRD do MVP, hipóteses e critérios de sucesso"
     area: "Plataforma interna"
     status: "em andamento"
-    notas: "F11 liberada pela A2-2026-001; iniciar PRD e hipóteses. Aprovação explícita do Samuel sobre hipóteses e critérios permanece como portão."
+    notas: "PRD MVP F11 preparado no repositório privado SamAlencar/vtx-acompanhamento, PR #1, HEAD 787de7dc855806cd274e2ce90ec5c6e949da100d. Quatro hipóteses e critérios mensuráveis; decisões de Samuel registradas. Terceira frente avisada para revisão independente. Aprovação explícita de Samuel sobre hipóteses, critérios e apetite permanece pendente; VTX-086 segue em andamento."
     decisoes_a2: [A2-2026-001]
 
   - id: VTX-087
