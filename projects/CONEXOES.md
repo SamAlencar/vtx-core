@@ -33,16 +33,4 @@ Cada manifesto contém `schema_version: 1`, `projeto_id` estável e uma lista `c
 
 Executar `python scripts/validar_conexoes.py`. O CI chama o mesmo validador no job `qualidade`; os testes cobrem schema, IDs do catálogo, unicidade e rejeição de valores de segredo. O repositório do projeto replica apenas o manifesto vazio e referencia este contrato; a validação central não depende de clonar repositório privado.
 
-## Exemplo de item (ilustrativo, não ativo)
-
-```yaml
-- id: github-leitura
-  ferramenta_id: github-mcp-server
-  tipo: mcp
-  ambiente: dev
-  status: planejada
-  segredo_ref: github_secret:VTX_GITHUB_READONLY
-  escopos: [contents:read, pull_requests:read]
-```
-
-O exemplo não representa conexão existente ou autorização para preencher segredo. Não copiar para os manifestos sem revisão e aprovação dos portões aplicáveis.
+A entrega não inclui exemplos de conexão preenchidos: os dois manifestos permanecem vazios, inclusive para MCP. Uma futura inclusão deverá selecionar um ID real do catálogo, justificar escopos mínimos e passar pela revisão e pelos portões de autorização próprios.
