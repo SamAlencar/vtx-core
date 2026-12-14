@@ -1978,10 +1978,10 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 5
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: projects/site-vtx/README.md
-  notas: 'Auditoria §7 item 11 (id sugerido VTX-198, mapeado para VTX-204), só o build técnico. Objetivo: ter o site da VTX no ar em hospedagem gratuita com uso comercial permitido, a partir de SamAlencar/vtx-systems-site. Arquivos afetados: projects/site-vtx/ (ponteiro e, se couber, o recorte técnico), projects/README.md. Critério de aceite: site publicado em hospedagem gratuita permitida para uso comercial, aviso de privacidade, Lighthouse de pelo menos 90; publicar é A2. Páginas de ofertas, formulário que vira lead e o funil comercial são dependências externas (agentes de marketing/vendas), não aceite desta tarefa.'
+  notas: 'Auditoria §7 item 11 (id sugerido VTX-198, mapeado para VTX-204), só o build técnico. Objetivo: ter o site da VTX no ar em hospedagem gratuita com uso comercial permitido, a partir de SamAlencar/vtx-systems-site. Arquivos afetados: projects/site-vtx/ (ponteiro e, se couber, o recorte técnico), projects/README.md. Critério de aceite: site publicado em hospedagem gratuita permitida para uso comercial, aviso de privacidade, Lighthouse de pelo menos 90; publicar é A2. Páginas de ofertas, formulário que vira lead e o funil comercial são dependências externas (agentes de marketing/vendas), não aceite desta tarefa. Em 14/12/2026: auditoria técnica da origem privada (HEAD 511f5eb0908d141a872336ee295015d20c33e8e4); README técnico em projects/site-vtx/README.md. Candidato de hospedagem: Cloudflare Pages Free com exportação estática Next.js; restrições e limites documentados, sem criar projeto nem publicar. Pendente validar build estático, aviso de privacidade com dados do controlador/retenção confirmados, Lighthouse >=90 e decisão A2 para qualquer publicação. Nenhuma credencial, domínio ou dado privado foi copiado para este repositório.'
 
 - id: VTX-198
   titulo: 'Fluxo de projeto: agente de IA ou IA embutida'
