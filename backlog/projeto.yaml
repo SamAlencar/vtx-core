@@ -993,7 +993,7 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 99
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: 'projects/CONEXOES.md + projects/<p>/conexoes.yaml'
   depende_de:
