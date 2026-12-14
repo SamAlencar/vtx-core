@@ -10,10 +10,14 @@ class TestValidarHandoff(unittest.TestCase):
             "schema_version": 1,
             "origem": "agente-implementador",
             "destino": "agente-revisor",
+            "dono": "agente-implementador",
             "tarefa": "VTX-253: entregar schema validável",
+            "artefato": "knowledge/processos/handoff.md",
+            "criterio_saida": "Payload validado e evidência verificável presente.",
             "estado": "pronto",
             "evidencias": [{"tipo": "teste", "referencia": "tests/test_validar_handoff.py"}],
             "pendencias": [],
+            "duvidas": [],
             "decisoes": {"A1": ["Contrato sem transições de estado."], "A2": []},
             "proximo_passo": "Revisar o PR sem executar merge.",
         }
@@ -21,12 +25,23 @@ class TestValidarHandoff(unittest.TestCase):
     def test_handoff_completo_e_valido(self):
         self.assertEqual(validar_documento(self.handoff), [])
 
-    def test_campo_obrigatorio_ausente_falha(self):
-        for campo in ("schema_version", "origem", "destino", "tarefa", "estado", "evidencias",
-                      "pendencias", "decisoes", "proximo_passo"):
+    def test_cada_campo_obrigatorio_ausente_falha(self):
+        campos = (
+            "schema_version", "origem", "destino", "dono", "tarefa", "artefato",
+            "criterio_saida", "estado", "evidencias", "pendencias", "duvidas",
+            "decisoes", "proximo_passo",
+        )
+        for campo in campos:
             with self.subTest(campo=campo):
                 documento = dict(self.handoff)
                 documento.pop(campo)
+                self.assertTrue(validar_documento(documento), campo)
+
+    def test_campos_textuais_obrigatorios_vazios_falham(self):
+        for campo in ("dono", "artefato", "criterio_saida"):
+            with self.subTest(campo=campo):
+                documento = dict(self.handoff)
+                documento[campo] = " "
                 self.assertTrue(validar_documento(documento), campo)
 
     def test_estado_e_decisao_invalidos_falham(self):

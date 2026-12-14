@@ -10,6 +10,12 @@ Revise o PR indicado pelo Samuel seguindo a porta em `knowledge/processos/porta-
 
 Entradas: número do PR, tarefa correspondente no backlog e critério de aceite.
 
+Antes da revisão, valide o handoff recebido quando houver transferência entre agentes:
+- O contrato canônico é `knowledge/processos/handoff.schema.json`, explicado em `knowledge/processos/handoff.md`.
+- Execute `python scripts/validar_handoff.py caminho/do-handoff.yaml` na raiz do núcleo.
+- Se o payload estiver ausente quando a transferência exigir handoff, inválido ou sem evidência, recuse a transferência/revisão como não pronta e devolva ao emissor; não presuma campos, não complete dados por inferência e não contorne o validador.
+- Esses caminhos são do núcleo VTX; não os replique em templates de cliente onde não existem.
+
 Confira, na HEAD exata do PR:
 1. CI verde em todos os jobs obrigatórios, nessa HEAD.
 2. Diff dentro do escopo da tarefa; entregável, testes e diário coerentes com o aceite.

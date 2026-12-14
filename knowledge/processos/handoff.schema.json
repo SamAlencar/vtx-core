@@ -5,21 +5,18 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version",
-    "origem",
-    "destino",
-    "tarefa",
-    "estado",
-    "evidencias",
-    "pendencias",
-    "decisoes",
-    "proximo_passo"
+    "schema_version", "origem", "destino", "dono", "tarefa", "artefato",
+    "criterio_saida", "estado", "evidencias", "pendencias", "duvidas",
+    "decisoes", "proximo_passo"
   ],
   "properties": {
     "schema_version": { "const": 1 },
     "origem": { "type": "string", "minLength": 1 },
     "destino": { "type": "string", "minLength": 1 },
+    "dono": { "type": "string", "minLength": 1 },
     "tarefa": { "type": "string", "minLength": 1 },
+    "artefato": { "type": "string", "minLength": 1 },
+    "criterio_saida": { "type": "string", "minLength": 1 },
     "estado": {
       "type": "string",
       "enum": ["pronto", "em andamento", "bloqueado", "concluído"]
@@ -41,6 +38,10 @@
       }
     },
     "pendencias": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "duvidas": {
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
     },
