@@ -461,3 +461,13 @@ documentos:
       - scripts/validar_catalogo.py
       - scripts/verificar_links.py
       - knowledge/INDEX.md
+
+  - caminho: knowledge/seguranca/sandbox-codigo-ia.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "VTX-147; PR de 2026-12-14 cria o perfil Docker e teste de contrato. Proveniência e escopo documental registrados; isolamento real e execução dos agentes permanecem sem ensaio."
+    referencias:
+      - tests/test_sandbox_codigo_ia.py
+      - knowledge/ferramentas/ci-cd/docker.md
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - backlog/projeto.yaml
