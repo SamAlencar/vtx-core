@@ -93,7 +93,6 @@ Entrevista do sistema de agendamento: cliente diz "o sistema tem que ser rápido
 - ISO/IEC 25010:2023, *Product quality model*: https://www.iso.org/standard/78176.html
 - Lei 13.709/2018 (LGPD): https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
 
-
 ## 9. Identificação, estado e registro de requisitos
 
 Cada requisito deve ter um identificador estável, único no projeto e nunca reutilizado:
