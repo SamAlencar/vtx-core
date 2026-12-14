@@ -50,6 +50,20 @@ def validar(documento: object, raiz: Path) -> list[str]:
 
     ids: set[str] = set()
     decisoes: set[str] = set()
+    arquivo_projeto = raiz / "backlog" / "projeto.yaml"
+    ids_tarefas: set[str] = set()
+    if not arquivo_projeto.is_file():
+        erros.append("backlog/projeto.yaml não encontrado")
+    else:
+        try:
+            projeto = yaml.safe_load(arquivo_projeto.read_text(encoding="utf-8")) or {}
+            ids_tarefas = {
+                tarefa.get("id") for tarefa in projeto.get("tarefas", [])
+                if isinstance(tarefa, dict) and isinstance(tarefa.get("id"), str)
+            }
+        except (OSError, yaml.YAMLError):
+            erros.append("backlog/projeto.yaml não pôde ser lido")
+
     arquivo_decisoes = raiz / "backlog" / "decisoes.yaml"
     ids_centrais: set[str] = set()
     if arquivo_decisoes.is_file():
@@ -89,6 +103,8 @@ def validar(documento: object, raiz: Path) -> list[str]:
         tarefa = item.get("tarefa_id")
         if not isinstance(tarefa, str) or not PADRAO_TAREFA.fullmatch(tarefa):
             erros.append(f"{prefixo}.tarefa_id deve seguir VTX-NNN")
+        elif tarefa not in ids_tarefas:
+            erros.append(f"{prefixo}.tarefa_id não existe em backlog/projeto.yaml")
         if item.get("categoria") not in CATEGORIAS:
             erros.append(f"{prefixo}.categoria inválida")
         for campo in ("pedido", "motivo", "impacto_risco"):
