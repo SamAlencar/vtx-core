@@ -368,3 +368,55 @@ documentos:
       - knowledge/gestao/gestao-de-projetos.md
       - knowledge/templates/retrospectiva.md
       - backlog/SCHEMA.md
+
+
+  - caminho: knowledge/processos/scrum-kanban-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #217 (merge 81c9d7d), que alterou este processo de Scrum/Kanban adaptado à operação de agentes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/gestao/estimativas.md
+      - backlog/projeto.yaml
+      - backlog/2026-12-14.yaml
+      - knowledge/ROADMAP.md
+  - caminho: knowledge/processos/engenharia-de-requisitos.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #216 (merge fb33ac2), que alterou o processo de engenharia de requisitos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/templates/historia-de-usuario.md
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - knowledge/engenharia/testes-e-qualidade.md
+  - caminho: knowledge/tecnologia/stack-de-referencia.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #52 (merge d1e5c49), que alterou a stack de referência e alinhou o template web. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - tests/test_stack_referencia.py
+      - templates/web-next/package.json
+      - knowledge/operacao/devops-sre.md
+      - knowledge/engenharia/testes-e-qualidade.md
+  - caminho: knowledge/seguranca/lgpd-por-projeto.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), que alterou este documento de dados pessoais e LGPD por projeto. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/seguranca/lgpd-compliance.md
+      - knowledge/seguranca/cofre-de-segredos.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+  - caminho: knowledge/operacao/contas-e-acessos.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #246 (merge 7ef67af), que alterou este inventário documental de contas e acessos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/ferramentas/comunicacao/google-workspace.md
+      - knowledge/projetos-internos/plataforma-acompanhamento.md
+      - projects/README.md
+      - knowledge/seguranca/cofre-de-segredos.md
+      - knowledge/operacao/contas-de-servico.md
+      - knowledge/processos/governanca-e-aprovacoes.md
