@@ -6,9 +6,9 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`. Tamanho entre parênteses 
 
 ## Previsão de conclusão (base 13/12/2026)
 
-Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/previsao_backlog.py`. Janela de 28 dias: 10 dias ativos (36%), throughput por dia ativo P50 7,5 e P15 4,7 tarefas. A unidade é a tarefa nos dois lados: o throughput conta tarefas concluídas (o histórico já mistura P e M), então P e M valem 1 tarefa e G vale 2 (será quebrada no refinamento antes de executar). Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: a coluna mostra a duração depois da liberação.
+Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/previsao_backlog.py`. Janela de 28 dias: 10 dias ativos (36%), throughput por dia ativo P50 7,5 e P15 4,7 tarefas. As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). O throughput histórico conta tarefas concluídas; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: a coluna mostra a duração depois da liberação.
 
-| Fase | Executáveis (tarefas) | Otimista | Realista | Aguardando (tarefas) | Após liberação | G a refinar |
+| Fase | Executáveis (tarefas; unidades) | Otimista | Realista | Aguardando (tarefas; unidades) | Após liberação | G a refinar |
 |---|---|---|---|---|---|---|
 | F14 — Primeiros clientes | 6 (6) | 27/12/2026 | 04/01/2027 | 3 (3) | 3 dias | — |
 | F1 — Processo e operação de agentes | 9 (9) | 03/01/2027 | 15/01/2027 | 2 (2) | 3 dias | — |
@@ -24,8 +24,8 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F8 — Consolidação e validação | 12 (13) | 06/01/2027 | 20/01/2027 | 2 (3) | 3 a 9 dias | 2 |
 | F10 — Arsenal de scripts e papéis administrativos | 1 (1) | 21/12/2026 | 25/12/2026 | 6 (6) | 3 a 9 dias | — |
 
-- **Geral, só executáveis (63 tarefas):** otimista 06/01/2027, realista 20/01/2027.
-- **Backlog inteiro (113 tarefas), se todas as liberações viessem na data-base:** otimista 25/01/2027, realista 19/02/2027. Cada semana de espera por liberação empurra essas datas.
+- **Geral, só executáveis (58 tarefas; 63 unidades de esforço):** otimista 06/01/2027, realista 20/01/2027.
+- **Backlog inteiro (106 tarefas; 113 unidades de esforço), se todas as liberações viessem na data-base:** otimista 25/01/2027, realista 19/02/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
 ## F14 — Primeiros clientes
