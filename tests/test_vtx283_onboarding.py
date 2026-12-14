@@ -38,7 +38,9 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
             self.assertIn("auto-merge é proibido", documento.lower())
             self.assertIn("produtor", documento)
             self.assertIn("ferramenta auxiliar", documento)
-            self.assertNotIn("caminho exclusivo", documento)
+            texto = documento.lower()
+            self.assertNotIn("único caminho previsto", texto)
+            self.assertNotIn("executa exclusivamente `scripts/mesclar_pr.sh", texto)
 
 
 if __name__ == "__main__":
