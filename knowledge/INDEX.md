@@ -45,6 +45,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | Quero... | Comece por |
 |---|---|
 | começar uma tarefa | [Cartão de partida](processos/cartao-de-partida.md), [pacote de contexto](processos/pacote-de-contexto.md) e `scripts/pacote_contexto.py` |
+| consultar conceitos BIM/IFC/openBIM | [Domínio BIM/IFC — plataforma-projetos](../projects/plataforma-projetos/conhecimento/bim-ifc.md) (VTX-143) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
