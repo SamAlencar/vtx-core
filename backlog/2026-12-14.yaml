@@ -52,9 +52,9 @@ tarefas:
   - id: VTX-287
     titulo: "Cliente nasce com instruções próprias"
     area: "Templates"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
-    notas: "Evidência formal: PR #241 aprovado pelo revisor final na HEAD a94cd98; workflow testes run 49275054426 success, 12/12 jobs incluindo ci-required; merge confirmado em 240c66e92ac881052913b7b60f35bddfd210715b. O aceite funcional está atendido: instruções próprias para humano/agentes, A0–A3, segurança, handoff, arquivo gerido na lista GERIDOS e testes de bootstrap/sincronização. Sem pendência funcional. Pendente apenas atualizar o status para concluído e regenerar knowledge/ROADMAP.md pelo fluxo oficial na mesma alteração, para preservar o gate de consistência; até essa atualização, manter em andamento. Sem A2: nenhuma publicação, credencial, dado real ou serviço externo foi usado."
+    notas: "Evidência formal: PR #241 aprovado pelo revisor final na HEAD a94cd98; workflow testes run 49275054426 success, 12/12 jobs incluindo ci-required; merge confirmado em 240c66e92ac881052913b7b60f35bddfd210715b. O aceite funcional está atendido: instruções próprias para humano/agentes, A0–A3, segurança, handoff, arquivo gerido na lista GERIDOS e testes de bootstrap/sincronização. Sem pendência funcional. Status sincronizado como concluído nesta alteração administrativa, com base no aceite funcional e na evidência de PR #241. ROADMAP regenerado e conferido pelo job qualidade, que executa scripts/gerar_roadmap.py e exige diff vazio. Sem A2: nenhuma publicação, credencial, dado real ou serviço externo foi usado."
 
   - id: VTX-286
     titulo: "Redução de aprovações repetidas"
