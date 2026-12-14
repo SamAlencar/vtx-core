@@ -205,8 +205,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 18
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/engenharia-de-requisitos.md
+  notas: 'Documento ampliado com IDs estáveis, ciclo de vida, registro mínimo, verificação versus validação, matriz de rastreabilidade, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados; CI e revisão independente pendentes.'
+
 - id: VTX-012
   titulo: Scrum e Kanban adaptados a agentes
   fase: F1
@@ -215,7 +218,7 @@ tarefas:
   tamanho: M
   status: em andamento
   entregavel: knowledge/processos/scrum-kanban-agentes.md
-  notas: 'Documento revisado para estados reais, métricas históricas, WIP e regra de não fazer merge manual; PR #217 aberto, CI verde e revisão independente pendente.'
+  notas: 'Documento revisado para estados reais, métricas históricas, WIP e integração pelo verificador autorizado após CI verde e revisão na HEAD exata; VTX-012 segue em andamento até fechamento com evidência de uso real.'
 
 - id: VTX-013
   titulo: 'Operação de agentes: prompts, contexto e memória'
@@ -2722,7 +2725,7 @@ tarefas:
   status: em andamento
   tamanho: P
   entregavel: knowledge/processos/capacidade-e-escalacao.md
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Por tipo e risco de tarefa: contexto mínimo, ferramentas, tamanho máximo de lote, necessidade de exemplo, capacidade mínima recomendada, sinais de decomposição e gatilhos de escalação. Aceite: três tarefas reais classificadas sem ambiguidade e o pacote de contexto da VTX-264 usa a matriz. Não depende da orquestração ampla VTX-063: a matriz é insumo independente para dimensionar tarefas.'
+  notas: 'Matriz ampliada para 13 tarefas com perfil explícito no pacote e tabela operacional de contexto mínimo, ferramentas/evidências, limite inicial de lote e gatilhos de decomposição/escalação. VTX-255/260/269/271/276/300 agora têm classificação e justificativa alinhadas entre código, documento e testes. Limites de lote são guardrails iniciais, não capacidade medida. Aceite: três tarefas reais classificadas sem ambiguidade e pacote de contexto com perfil explícito coerente; testes verificam alinhamento entre documento e código. Permanecem pendentes validação em tarefas reais adicionais e revisão independente; VTX-271 segue em andamento.'
 - id: VTX-272
   titulo: 'Memória de projeto com frescor, compactação e checkpoint'
   fase: F1

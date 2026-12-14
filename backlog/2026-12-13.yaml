@@ -53,7 +53,7 @@ tarefas:
     area: "Processo"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Matriz aplicada ao pacote de contexto com perfis explícitos para VTX-252/263/264/266/267/272/273; pacote não infere perfil para IDs ausentes. O teste compara perfil e justificativa entre tabela Markdown e código. Parcial nomeado: ampliar a matriz para as demais tarefas executáveis, com classificação baseada em risco/complexidade e revisão independente, permanece pendente; VTX-271 segue em andamento."
+    notas: "Matriz ampliada para 13 tarefas com perfil explícito e tabela operacional de contexto mínimo, ferramentas/evidências, lote máximo inicial e gatilhos de decomposição/escalação. Código, documento e testes compartilham as classificações. Limites de lote são guardrails iniciais, não capacidade medida. Validação real adicional e revisão independente ainda pendentes; tarefa permanece em andamento."
   - id: VTX-272
     titulo: "Memória de projeto"
     area: "Processo"
@@ -95,7 +95,7 @@ tarefas:
     area: "Segurança"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Em 13/12/2026, Gitleaks 8.30.1 executado no CI com checkout fetch-depth: 0 e sem --log-opts: 572 commits, ~7,72 MB, nenhum vazamento encontrado. Evidência: workflow run 49115919251, job qualidade 151086027339, commit da branch do PR examinado pelo run 6f1d3c65aff725489c240310fcd1ac1b756586e6. Resultado limita-se ao histórico do vtx-core. Dois repositórios-piloto privados foram identificados fora deste repositório público. Na plataforma-projetos, PR #2 adiciona workflow Gitleaks 8.30.1 com fetch-depth: 0, push em master, pull_request e workflow_dispatch. Run 49131121314 falhou; tentativa 2 também falhou. Job não expôs steps/logs e download de logs retornou BlobNotFound; causa ainda não determinada. No Medhub, PR #2 adiciona fetch-depth: 0 ao checkout do job Gitleaks; run 49130853060 falhou nos jobs web e qualidade; tentativa 3 também falhou. Jobs sem steps/logs e download retornou BlobNotFound; causa ainda não determinada. Nenhum dos dois pilotos tem evidência de varredura completa bem-sucedida. Actions usa somente a franquia gratuita disponível, sem contratação. Qualquer segredo real exige rotação A2 sem registrar o valor."
+    notas: "Em 13/12/2026, Gitleaks 8.30.1 executado no CI com checkout fetch-depth: 0 e sem --log-opts: 572 commits, ~7,72 MB, nenhum vazamento encontrado. Evidência: workflow run 49115919251, job qualidade 151086027339, commit da branch do PR examinado pelo run 6f1d3c65aff725489c240310fcd1ac1b756586e6. Resultado limita-se ao histórico do vtx-core. Dois repositórios-piloto privados também tiveram tentativas de varredura: na plataforma-projetos, PR #2 adicionou workflow Gitleaks 8.30.1 com fetch-depth: 0, push em master, pull_request e workflow_dispatch; run 49131121314 falhou e tentativa 2 também falhou, sem steps/logs disponíveis e download retornando BlobNotFound. No Medhub, PR #2 adicionou fetch-depth: 0 ao checkout do job Gitleaks; run 49130853060 falhou nos jobs web e qualidade e tentativa 3 também falhou, sem steps/logs e com BlobNotFound. Nenhum dos dois pilotos tem evidência de varredura completa bem-sucedida. Por orientação atual do Samuel, os projetos-piloto ficam fora da execução desta continuação; as falhas anteriores permanecem registradas e não são tratadas como cobertura concluída. A lista de repositórios instalados não identifica quais são clientes e o workflow do núcleo não acessa automaticamente repositórios privados. VTX-252 permanece em andamento até revisão do relatório e definição/aceite do escopo completo de repositórios. Actions usa somente a franquia gratuita disponível, sem contratação. Qualquer segredo real exige rotação A2 sem registrar o valor."
   - id: VTX-266
     titulo: "Catálogo coringa auditável de repositórios e recursos"
     area: "Ferramentas"
@@ -109,10 +109,16 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Baseline documentada em knowledge/ferramentas/versoes-pinadas.md com fontes nos manifests/lockfiles de templates/api, templates/web-next, templates/site e pyproject.toml. API/Site alinhados a npm@11.21.1 (valor já usado por Web Next); test_versoes_pinadas.py verifica paridade e pins. Expo e lockfile Python declarados como lacunas, sem inventar versões. Aguardar CI e revisão independente."
+  - id: VTX-011
+    titulo: "Engenharia de requisitos"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Operacionalizado o ciclo de vida dos requisitos, IDs estáveis, registro mínimo, distinção verificação/validação, rastreabilidade até teste/evidência, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados. CI e revisão independente pendentes."
 
   - id: VTX-012
     titulo: "Scrum e Kanban adaptados a agentes"
     area: "Base de Conhecimento"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "PR #217: revisão independente solicitou ajustes na regra de integração, checklist e rastreabilidade. Regra atualizada: autor não integra o próprio trabalho; o verificador sincroniza, valida CI e revisão independente na HEAD exata e realiza o merge somente após todos os portões. Correções registradas nesta branch; sincronização e regeneração do ROADMAP pelo verificador, seguidas de nova CI e revisão, ainda pendentes." 
+    notas: "PR #217: revisão independente solicitou ajustes na regra de integração, checklist e rastreabilidade. Regra atualizada: autor não integra o próprio trabalho; o verificador sincroniza, valida CI e revisão independente na HEAD exata e realiza o merge somente após todos os portões. Correções registradas nesta branch; branch sincronizada com a main atual e ROADMAP regenerado pelo verificador; nova CI e revisão na HEAD exata pendentes." 
