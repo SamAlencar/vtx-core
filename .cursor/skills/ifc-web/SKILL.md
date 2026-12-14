@@ -1,16 +1,16 @@
 ---
 name: ifc-web
-description: Use ao abrir, navegar, selecionar ou extrair propriedades de modelos IFC no navegador (That Open Components 3.6 + Fragments + web-ifc), inclusive para destacar elementos alterados entre duas versões.
+description: Use ao abrir, navegar, selecionar ou extrair propriedades de modelos IFC no navegador (That Open Components 3.6.1 + Fragments 3.6.0 + web-ifc), inclusive para destacar elementos alterados entre duas versões.
 ---
 
 # IFC no navegador (That Open Components + web-ifc)
 
-Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; testes `extrair.test.mjs` com `fixtures/minimo-ifc2x3.ifc` e `fixtures/parede-ifc4.ifc`) e `visualizador.ts` (compila com `npm run typecheck` e `npm run build`). Backend e diff por GlobalId: skill `ifc-python`. Domínio: `projects/plataforma-projetos/conhecimento/bim-ifc.md`.
+Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; testes `extrair.test.mjs` com `fixtures/minimo-ifc2x3.ifc` e `fixtures/parede-ifc4.ifc`) e `visualizador.ts` (compila com `npm run typecheck` e `npm run build`). Backend e diff por GlobalId: skill `ifc-python`. O `visualizador.ts` compila, mas a renderização real no navegador e a seleção integrada à interface ainda não foram demonstradas; medição e prova visual pertencem à VTX-152 e à integração frontend dependente de VTX-026. Domínio: `projects/plataforma-projetos/conhecimento/bim-ifc.md`.
 
 ## Pacotes (pin exato, todos grátis)
 | Pacote | Versão | Licença | Papel |
 |---|---|---|---|
-| `@thatopen/components` | 3.6.0 | MIT | Mundo 3D, câmera, `IfcLoader`, `FragmentsManager` |
+| `@thatopen/components` | 3.6.1 | MIT | Mundo 3D, câmera, `IfcLoader`, `FragmentsManager` |
 | `@thatopen/fragments` | 3.6.0 | MIT | Formato Fragments + Worker (geometria fora da thread principal) |
 | `web-ifc` | 0.0.78 | MPL-2.0 | Parser IFC em WASM; usar sem modificar (MPL vale só para arquivos alterados) |
 | `three` / `camera-controls` | 0.187.0 / 3.1.2 | MIT | Peers exigidos pelos pacotes acima |
