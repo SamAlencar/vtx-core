@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { criarPortaAuthSupabase } from "../../modulos/auth-supabase/src/adaptador";
@@ -33,7 +32,7 @@ describe("módulo auth-supabase", () => {
   });
   it("compila o adaptador no layout de instalação documentado", () => {
     const raiz = process.cwd();
-    const temporario = mkdtempSync(path.join(os.tmpdir(), "auth-supabase-install-"));
+    const temporario = mkdtempSync(path.join(raiz, ".tmp-auth-supabase-install-"));
     try {
       const destino = path.join(temporario, "lib", "auth-supabase");
       cpSync(path.join(raiz, "modulos/auth-supabase/src"), destino, { recursive: true });
