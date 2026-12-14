@@ -35,7 +35,7 @@ Dados reportados e preservados sem extrapolar para uma transcrição inexistente
 
 Fonte desta descrição operacional: [comentário de revisão independente no PR #249](https://github.com/SamAlencar/vtx-core/pull/249#issuecomment-7699642005). Este documento registra os dados fornecidos pelo revisor; não afirma possuir a transcrição integral nem artefato de checkpoint persistido.
 
-## Cinco ressalvas registradas na demonstração
+## Ressalvas registradas na demonstração
 
 1. **Responsável individual ausente no pacote:** o pacote apresenta o papel, mas não identifica o responsável individual.
 2. **Perfil de capacidade não classificado:** o perfil não foi classificado e não há local indicado para registrá-lo durante um exercício somente-leitura.
@@ -43,13 +43,19 @@ Fonte desta descrição operacional: [comentário de revisão independente no PR
 4. **Tensão sobre o caminho de merge:** há tensão entre a regra de merge somente via `scripts/mesclar_pr.sh` e o verificador autorizado na fase atual.
 5. **Checkpoint não persistido:** o checkpoint não foi gravado no repositório devido à proibição de escrita na designação.
 
-As ressalvas permanecem abertas para tratamento ou aceitação explícita. Não foram corrigidas nem consideradas resolvidas por este registro.
+As cinco ressalvas foram registradas no momento da demonstração. O estado atualizado de cada uma está discriminado na seção Estado; este registro histórico não as considera resolvidas retroativamente.
 
 ## Follow-up da ressalva 2 — perfil de capacidade
 
 O PR #250 integrou a separação entre responsável cadastrado e papel (merge `0a1e262`), tratando a ressalva 1. Para a ressalva 2, o PR #251 propõe classificar **somente o exercício de onboarding demonstrado** como perfil pequeno (até ~32 mil tokens), por ser um exercício A0 de leitura com pacote delimitado e verificação automática. A classificação aparece no pacote gerado como `Perfil recomendado` e na matriz operacional. Ela não se estende às remediações das ressalvas, que exigem avaliação própria.
 
-A ressalva 2 permanece **submetida à revisão**, não encerrada: a revisão deve confirmar que a delimitação e a indicação no pacote resolvem a ausência de classificação/local de registro apontada. O PR #251 recebeu revisão com mudanças necessárias na HEAD `006bcc1` (CI 10/12), sem merge; este PR reapresenta a ressalva 2 após corrigir os pontos solicitados.
+A ressalva 2 foi tratada pelo PR #251, aprovado na HEAD `9f8c571f5bf679289d3b0824532c2312f1fffef3`, CI 12/12, e integrado no merge `cd0c070`. A classificação vale somente para o exercício A0 de onboarding demonstrado; não se estende às remediações das ressalvas nem ao trabalho restante da VTX-283.
+
+## Follow-up da ressalva 3 — seleção da próxima tarefa
+
+O cartão de partida e as instruções agora deixam explícito o mesmo limite: o Orquestrador faz a triagem e seleciona a tarefa, podendo usar `python scripts/proxima_tarefa.py`; o agente executor recebe o ID e a designação e não executa o script para se autoatribuir trabalho. Foi adicionada regressão em `tests/test_vtx283_onboarding.py` para manter essa regra alinhada nos dois documentos.
+
+A ressalva 3 fica **tratada neste PR**, sujeita à revisão independente e ao CI na HEAD final. As ressalvas 4 e 5 permanecem abertas.
 
 ## Avaliação e limite
 
@@ -60,7 +66,7 @@ O registro não transforma esse resultado em aceite final: as cinco ressalvas ai
 ## Próximos passos
 
 1. Revisar independentemente este registro e sua fidelidade ao comentário de origem.
-2. Tratar ou obter aceitação explícita das cinco ressalvas, sem presumir resolução.
+2. Tratar ou obter aceitação explícita das ressalvas 4 e 5, sem presumir resolução.
 3. Decidir, em etapa própria, como preservar checkpoint em uma execução autorizada a escrever.
 4. Manter o status da VTX-283 em andamento até revisão e decisão sobre as ressalvas e o aceite original.
 
@@ -70,6 +76,7 @@ O registro não transforma esse resultado em aceite final: as cinco ressalvas ai
 - CI da HEAD documental aprovada do PR #231: verde, 12/12.
 - Demonstração operacional em 2026-12-14: realizada; veredito **aprovado com ressalvas**.
 - Ressalva 1: tratada pelo PR #250, integrado no merge `0a1e262`.
-- Ressalva 2: submetida à revisão no PR #251; permanece aberta até aprovação independente.
-- Ressalvas 3–5: abertas.
+- Ressalva 2: tratada pelo PR #251, aprovado na HEAD `9f8c571`, CI 12/12 e integrado no merge `cd0c070`.
+- Ressalva 3: tratamento proposto neste PR, aguardando revisão independente e CI.
+- Ressalvas 4–5: abertas.
 - Status da VTX-283: **em andamento**.
