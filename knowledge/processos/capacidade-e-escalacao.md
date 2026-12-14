@@ -42,7 +42,7 @@ Ao escalar, entregue: tarefa, ponto exato da trava, evidência do que foi tentad
 A classificação da VTX-252 cobre somente o núcleo; projetos-piloto permanecem fora do escopo desta fila.
 O `scripts/pacote_contexto.py` inclui o perfil explícito para essas tarefas no pacote gerado. Para uma tarefa ainda não classificada, o pacote declara isso sem inferir perfil a partir de `tamanho` P/M/G; a classificação deve ser registrada nesta matriz antes da execução. Segurança, permissão, credencial ou produção exige perfil médio ou maior e revisão independente.
 
-- **VTX-283 — onboarding (escopo da demonstração):** pequeno; exercício de leitura A0 com pacote fechado e verificação automática. Esta classificação não se estende às remediações das ressalvas, que devem ser avaliadas individualmente.
+- **VTX-283 — onboarding (escopo da demonstração):** pequeno; exercício de onboarding delimitado, pacote fechado e verificação automática; não classifica as remediações das ressalvas.
 
 ## Matriz operacional de execução
 
