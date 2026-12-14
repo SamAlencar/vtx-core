@@ -12,6 +12,10 @@ def _raiz(central=True):
     tmp = tempfile.TemporaryDirectory()
     raiz = Path(tmp.name)
     (raiz / "backlog").mkdir()
+    (raiz / "backlog" / "projeto.yaml").write_text(
+        'projeto: Teste\nfases: []\ntarefas:\n  - id: VTX-088\n',
+        encoding="utf-8",
+    )
     if central:
         (raiz / "backlog" / "decisoes.yaml").write_text(
             'vigente_desde: "2026-12-14"\ndecisoes:\n'
@@ -91,6 +95,14 @@ class TestFilaAprovacoes(unittest.TestCase):
             item.pop("motivo_encerramento")
             self.assertTrue(any("motivo_encerramento" in erro
                                 for erro in validar({"versao": 1, "aprovacoes": [item]}, raiz)))
+
+    def test_tarefa_precisa_existir_no_backlog_mestre(self):
+        tmp, raiz = _raiz()
+        with tmp:
+            item = _item(tarefa_id="VTX-999")
+            erros = validar({"versao": 1, "aprovacoes": [item]}, raiz)
+            self.assertTrue(any("não existe em backlog/projeto.yaml" in erro
+                                for erro in erros))
 
     def test_categoria_e_tarefa_tem_formato_controlado(self):
         tmp, raiz = _raiz()
