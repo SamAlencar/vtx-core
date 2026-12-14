@@ -192,7 +192,6 @@ Os demais jobs — `web-gerado`, `qualidade`, `site-gerado`, `lint-python`, `ifc
 
 **Limite da evidência:** a execução foi na HEAD do PR, antes do merge `5a0b6d60c55bbd6c6ac270838c2baf4ed8f19f70`; não foi feita uma segunda execução identificada no commit de merge. Esta evidência cobre a suíte automatizada do CI nessa HEAD, mas não substitui os testes operacionais restantes da seção 6 (bootstrap real nos editores, paridade funcional, ensaio de restauração, inspeção integral de workflows/configurações e revisão fora da amostra). A auditoria permanece **parcial e em andamento**; não há certificação integral.
 
-
 ## 11. Evidência técnica parcial — CI na HEAD de merge 4249dad
 
 Após o merge do PR #239, o workflow `testes` foi executado novamente por evento `push` na branch `main`, diretamente sobre a HEAD de merge `4249dadb7a254bb464e652377024c32fed4571e0`. O run [49271830057](https://github.com/SamAlencar/vtx-core/actions/runs/49271830057) (run #1361) terminou com conclusão `success`: **12/12 jobs concluídos com sucesso**, incluindo `ci-required`. Os jobs foram `site`, `unittest`, `lint-python`, `api-gerado`, `site-gerado`, `ifc-web`, `web-next`, `qualidade`, `lint-markdown`, `web-gerado`, `api` e `ci-required`.
