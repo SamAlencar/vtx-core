@@ -1,6 +1,5 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { criarPortaAuthSupabase } from "../../modulos/auth-supabase/src/adaptador";
@@ -40,9 +39,8 @@ describe("módulo auth-supabase", () => {
       const entrada = path.join(temporario, "verificacao.ts");
       writeFileSync(entrada, 'import { criarPortaAuthSupabase } from "./lib/auth-supabase/adaptador";\nvoid criarPortaAuthSupabase;\n');
 
-      // Resolve o compilador instalado no próprio template; não depende do download/seleção via npx.
-      const requireLocal = createRequire(import.meta.url);
-      const tscLocal = requireLocal.resolve("typescript/bin/tsc");
+      // Executa diretamente o tsc instalado no projeto em teste (template ou projeto gerado).
+      const tscLocal = path.join(raiz, "node_modules", "typescript", "bin", "tsc");
       const compilacao = spawnSync(process.execPath, [
         tscLocal, "--noEmit", "--strict", "--skipLibCheck",
         "--moduleResolution", "bundler", "--module", "esnext",
