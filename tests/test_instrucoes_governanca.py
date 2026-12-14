@@ -9,6 +9,7 @@ COPILOT = RAIZ / ".github/copilot-instructions.md"
 CURSOR = RAIZ / ".cursor/rules/eficiencia-de-tokens.mdc"
 GOVERNANCA = RAIZ / "knowledge/processos/governanca-e-aprovacoes.md"
 FLUXO = RAIZ / "knowledge/processos/fluxo-entre-agentes.md"
+PORTA = RAIZ / "knowledge/processos/porta-para-producao.md"
 
 
 def normalizar(texto: str) -> str:
@@ -22,6 +23,7 @@ class TestInstrucoesGovernanca(unittest.TestCase):
         cls.cursor = normalizar(CURSOR.read_text(encoding="utf-8"))
         cls.governanca = normalizar(GOVERNANCA.read_text(encoding="utf-8"))
         cls.fluxo = normalizar(FLUXO.read_text(encoding="utf-8"))
+        cls.porta = normalizar(PORTA.read_text(encoding="utf-8"))
 
     def test_copilot_reflete_regra_vigente_de_merge(self) -> None:
         for trecho in (
@@ -38,7 +40,7 @@ class TestInstrucoesGovernanca(unittest.TestCase):
                 self.assertIn(trecho, self.copilot)
         self.assertIn("verificador autorizado", self.fluxo)
         self.assertIn("o produtor não integra o próprio pr", self.fluxo)
-        self.assertIn("não habilitar auto-merge", self.governanca)
+        self.assertIn("allow_auto_merge=false", self.porta)
 
     def test_cursor_nao_flexibiliza_a2_a3_em_execucao_autonoma(self) -> None:
         for trecho in (
