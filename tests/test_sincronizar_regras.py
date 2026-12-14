@@ -95,18 +95,24 @@ class TestSincronizarRegras(unittest.TestCase):
             # O arquivo ausente foi criado, mas não aparece como backup.
             self.assertFalse(list((dest / ".vtx" / "backups" / "sincronizacao").glob("*/" + GERIDOS[1][1])))
 
-    def test_backup_bloqueia_diretorio_de_backup_com_link_externo(self):
+    def test_backup_bloqueia_sincronizacao_com_link_externo(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as fora:
             dest = Path(tmp)
             rel = GERIDOS[0][1]
             alvo = dest / rel
             alvo.parent.mkdir(parents=True)
-            alvo.write_text("divergente\\n", encoding="utf-8")
-            (dest / ".vtx").symlink_to(fora, target_is_directory=True)
+            divergencia = "divergente\\n"
+            alvo.write_text(divergencia, encoding="utf-8")
+
+            # .vtx/backups é normal; somente sincronizacao aponta para fora.
+            backups = dest / ".vtx" / "backups"
+            backups.mkdir(parents=True)
+            (backups / "sincronizacao").symlink_to(fora, target_is_directory=True)
+
             aplicado = _rodar(tmp)
             self.assertEqual(aplicado.returncode, 2)
-            self.assertIn("Recusado: caminho fora do destino por link simbólico", aplicado.stderr)
-            self.assertEqual(alvo.read_text(encoding="utf-8"), "divergente\\n")
+            self.assertIn("diretório de backup aponta para fora do destino", aplicado.stderr)
+            self.assertEqual(alvo.read_text(encoding="utf-8"), divergencia)
             self.assertEqual(list(Path(fora).iterdir()), [])
 
     def test_entradas_invalidas(self):
