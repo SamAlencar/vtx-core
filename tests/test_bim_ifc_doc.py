@@ -44,7 +44,7 @@ class TestDominioBimIfcDoc(unittest.TestCase):
         import ifcopenshell.ifcopenshell_wrapper as wrapper
 
         amostras = {
-            "IFC2X3": ("IfcWall", "IfcBeam", "IfcPipeSegment", "IfcCableSegment", "IfcDuctSegment"),
+            "IFC2X3": ("IfcWall", "IfcBeam"),
             "IFC4": ("IfcWall", "IfcBeam", "IfcPipeSegment", "IfcCableSegment", "IfcDuctSegment"),
             "IFC4X3_ADD2": ("IfcWall", "IfcBeam", "IfcAlignment", "IfcRoad", "IfcBridge"),
         }
