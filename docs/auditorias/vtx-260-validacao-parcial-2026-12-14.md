@@ -53,7 +53,11 @@ Também foram consultados a árvore recursiva do repositório (1.071 entradas, s
 - Não houve teste controlado de push direto, restauração real, revisão de documentos fora da amostra ou medição de tendência/duração de múltiplos ciclos de CI.
 - A revisão independente deste relatório ainda está pendente.
 
-## 5. Sincronização do ROADMAP\n\nApós a mudança administrativa de status da VTX-302 para `aguardando`, o job `qualidade` apontou diferença legítima no ROADMAP. O arquivo foi regenerado por `uv run --locked python scripts/gerar_roadmap.py` em workflow temporário restrito à branch do PR; o commit resultante `82a6021ace3780d96793b090bb70e258680b353a` atualizou somente `knowledge/ROADMAP.md` e removeu o workflow temporário no mesmo commit. A árvore final do PR não mantém workflow temporário.\n\n## 6. Estado da VTX-260
+## 5. Sincronização do ROADMAP
+
+Após a mudança administrativa de status da VTX-302 para `aguardando`, o job `qualidade` apontou diferença legítima no ROADMAP. O arquivo foi regenerado por `uv run --locked python scripts/gerar_roadmap.py` em workflow temporário restrito à branch do PR; o commit resultante `82a6021ace3780d96793b090bb70e258680b353a` atualizou somente `knowledge/ROADMAP.md` e removeu o workflow temporário no mesmo commit. A árvore final do PR não mantém workflow temporário.
+
+## 6. Estado da VTX-260
 
 **Parcial nomeado:** a configuração central de CI, o ruleset efetivo consultável, a declaração versionada, o hook fail-closed e a política de reporte foram inspecionados; a execução automatizada mais recente na HEAD-base passou 18/18 jobs. Foi identificado o achado A-12 e vinculado à VTX-250 existente.
 
