@@ -61,19 +61,19 @@ A ressalva 3 foi tratada pelo PR #252, aprovado na HEAD `f5c00443d0d5b2c6180b3f2
 
 A redação do PR #253, aprovado e integrado no merge `ae9aa8c`, tornou `scripts/mesclar_pr.sh` obrigatório e exclusivo; este follow-up a corrige, pois ela contrariava a governança vigente para esta fase. O alinhamento correto é: o verificador autorizado (Devi) integra o PR pela API do GitHub somente depois de confirmar CI verde e veredito **Aprovado** na HEAD exata. O produtor nunca integra o próprio PR e auto-merge permanece proibido. `scripts/mesclar_pr.sh <n>` é ferramenta auxiliar opcional; não é autoridade de integração, caminho exclusivo nem requisito para a API.
 
-`AGENTS.md`, cartão de partida e instruções de uso foram alinhados a essa regra. O teste de regressão verifica a concordância entre as três orientações e que o script seja descrito como auxiliar, não exclusivo. A ressalva 4 fica **tratada por esta correção documental**, sujeita à revisão independente e ao CI na HEAD final. A ressalva 5 permanece aberta.
+`AGENTS.md`, cartão de partida e instruções de uso foram alinhados a essa regra. O teste de regressão verifica a concordância entre as três orientações e que o script seja descrito como auxiliar, não exclusivo. A ressalva 4 foi corrigida pela revisão de governança no PR #254, aprovado na HEAD `5e2a7e4`, CI 12/12 e integrado no merge `7084565`. A ressalva 5 recebe o checkpoint retrospectivo em `docs/evidencias/vtx-283-checkpoint-2026-12-14.md`; o arquivo distingue explicitamente os fatos preservados do conteúdo original não persistido. A eficácia desse tratamento aguarda revisão independente e CI deste follow-up.
 
 ## Avaliação e limite
 
 A demonstração operacional reportada cobre o recebimento da orientação inicial, montagem do pacote VTX-283, exercício A0 somente-leitura, explicação de A2/A3, execução de verificação de links com exit 0, ausência de alterações no working tree e produção de checkpoint não persistido. O resultado informado foi **aprovado com ressalvas**.
 
-O registro não transforma esse resultado em aceite final: as ressalvas 1–3 foram tratadas pelos PRs #250, #251 e #252; a ressalva 4 tem correção documental proposta neste follow-up, sujeita à revisão independente e CI; a ressalva 5 permanece aberta. Não há transcrição integral ou checkpoint persistido anexado; não se afirma que esses artefatos existam.
+O registro não transforma esse resultado em aceite final. As ressalvas 1–3 foram tratadas pelos PRs #250, #251 e #252; a ressalva 4 foi tratada pelo PR #254. Para a ressalva 5, este follow-up persiste um checkpoint retrospectivo limitado às evidências disponíveis. Não há transcrição integral nem recuperação literal do checkpoint original; não se afirma que esses artefatos existam.
 
 ## Próximos passos
 
 1. Revisar independentemente este registro e sua fidelidade ao comentário de origem.
-2. Tratar ou obter aceitação explícita da ressalva 5, sem presumir resolução.
-3. Decidir, em etapa própria, como preservar checkpoint em uma execução autorizada a escrever.
+2. Revisar independentemente o checkpoint retrospectivo e confirmar CI na HEAD exata.
+3. Revalidar o aceite original da VTX-283 em exercício autorizado a persistir evidências contemporâneas.
 4. Manter o status da VTX-283 em andamento até revisão e decisão sobre as ressalvas e o aceite original.
 
 ## Estado
@@ -84,6 +84,6 @@ O registro não transforma esse resultado em aceite final: as ressalvas 1–3 fo
 - Ressalva 1: tratada pelo PR #250, integrado no merge `0a1e262`.
 - Ressalva 2: tratada pelo PR #251, aprovado na HEAD `9f8c571`, CI 12/12 e integrado no merge `cd0c070`.
 - Ressalva 3: tratada pelo PR #252, aprovado na HEAD `f5c0044`, CI 12/12 e integrado no merge `5c08a83`.
-- Ressalva 4: correção de governança proposta neste follow-up; aguarda revisão independente e CI na HEAD final.
-- Ressalva 5: aberta.
+- Ressalva 4: tratada pelo PR #254, aprovado na HEAD `5e2a7e4`, CI 12/12 e integrado no merge `7084565`.
+- Ressalva 5: checkpoint retrospectivo persistido em `docs/evidencias/vtx-283-checkpoint-2026-12-14.md`; aguarda revisão independente e CI deste follow-up.
 - Status da VTX-283: **em andamento**.
