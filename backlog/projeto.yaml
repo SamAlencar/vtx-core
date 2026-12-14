@@ -205,8 +205,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 18
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/engenharia-de-requisitos.md
+  notas: 'Documento ampliado com IDs estáveis, ciclo de vida, registro mínimo, verificação versus validação, matriz de rastreabilidade, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados; CI e revisão independente pendentes.'
+
 - id: VTX-012
   titulo: Scrum e Kanban adaptados a agentes
   fase: F1

@@ -109,3 +109,9 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Baseline documentada em knowledge/ferramentas/versoes-pinadas.md com fontes nos manifests/lockfiles de templates/api, templates/web-next, templates/site e pyproject.toml. API/Site alinhados a npm@11.21.1 (valor já usado por Web Next); test_versoes_pinadas.py verifica paridade e pins. Expo e lockfile Python declarados como lacunas, sem inventar versões. Aguardar CI e revisão independente."
+  - id: VTX-011
+    titulo: "Engenharia de requisitos"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Operacionalizado o ciclo de vida dos requisitos, IDs estáveis, registro mínimo, distinção verificação/validação, rastreabilidade até teste/evidência, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados. CI e revisão independente pendentes."
