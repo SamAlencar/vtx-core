@@ -1,6 +1,6 @@
 # Funções de domínio para tool-calling da IA
 
-> VTX-146 · 31/10/2026 · Status: padrão adotado para a plataforma-projetos. Código de referência: `core/vtx_ifc/funcoes.py` (testes: `tests/test_funcoes_dominio.py`).
+> VTX-146 · 31/10/2026 · Revisão de aceite: 14/12/2026 · Status: em andamento até CI e revisão independente. Código de referência: `core/vtx_ifc/funcoes.py` (testes: `tests/test_funcoes_dominio.py`).
 
 ## 1. Por que
 Gerar script IfcOpenShell a cada pedido é lento (muitos tokens), difícil de revisar e arriscado de executar. Com funções de domínio a IA só **escolhe uma função e preenche parâmetros JSON**; o código determinístico, testado e versionado faz o resto. Script livre fica como exceção (regra 5 da skill `ifc-python`: processo isolado, nova versão, validação).
@@ -68,3 +68,18 @@ TC-126 (schema JSON estável das ferramentas MCP do tek-calc), TC-127 (catálogo
 - MCP, tools: https://modelcontextprotocol.io/specification/2025-06-18/server/tools
 - JSON Schema 2020-12: https://json-schema.org/draft/2020-12 · jsonschema (MIT): https://python-jsonschema.readthedocs.io/en/stable/
 - IfcOpenShell API 0.9: https://docs.ifcopenshell.org/autoapi/ifcopenshell/api/index.html
+
+
+## 8. Revisão de aceite — 14/12/2026
+
+A implementação existente foi auditada sem recriar o catálogo. A revisão endurece três fronteiras do contrato:
+
+- **Nome da ferramenta:** entrada que não seja texto, inclusive valor não hashable, retorna `FUNCAO_DESCONHECIDA` sem lançar exceção.
+- **Schema do catálogo:** `ferramentas()` devolve cópias profundas dos schemas. Um consumidor pode adaptar o JSON para seu provedor sem alterar a validação que `chamar()` executa no servidor.
+- **Erro interno:** exceções inesperadas retornam `ERRO_INTERNO` com mensagem genérica. Detalhes da exceção, caminhos locais e conteúdo potencialmente sensível não são devolvidos ao modelo.
+
+Testes adicionais em `tests/test_funcoes_dominio.py` cobrem esses três casos, inclusive tentativa de alterar `additionalProperties` pelo catálogo e verificação de que uma mensagem interna sentinela não vaza. O contrato de sucesso/erro e o catálogo continuam serializáveis em JSON.
+
+**Dependências e limites:** VTX-145 é dependência declarada e permanece em andamento; este trabalho usa `core/vtx_ifc/receitas.py`, mas não declara a VTX-145 concluída. TC-126, TC-127 e TM-261 seguem como dependências externas pendentes no registro original; nenhuma implementação Tek foi copiada ou integrada. Não há conexão com provedor LLM, servidor MCP, execução de código livre, persistência de histórico de chamadas ou aprovação automática de alterações. O versionamento de função + args no commit do modelo permanece responsabilidade da integração posterior.
+
+**Estado do aceite:** as três funções existentes (`criar_parede`, `abrir_vao`, `lancar_pilar`) e os testes anteriores foram preservados. VTX-146 permanece em andamento até CI completo e veredito independente na HEAD exata.
