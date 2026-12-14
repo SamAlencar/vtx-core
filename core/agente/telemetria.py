@@ -150,7 +150,7 @@ class Telemetria:
         if not math.isfinite(reserva_usd) or reserva_usd < 0:
             raise ValueError("reserva_usd deve ser um número finito não negativo")
         dia = self.agora().strftime("%Y-%m-%d")
-        chave = hashlib.sha256(f"{dia}:{cliente}".encode("utf-8")).hexdigest()
+        chave = hashlib.sha256(f"{dia}:{cliente}".encode()).hexdigest()
         pasta = self.caminho.parent / f".{self.caminho.name}.locks"
         pasta.mkdir(parents=True, exist_ok=True)
         with (pasta / f"{chave}.lock").open("a+", encoding="utf-8") as lock:
