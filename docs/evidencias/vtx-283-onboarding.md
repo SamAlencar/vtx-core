@@ -69,7 +69,7 @@ O registro não transforma esse resultado em aceite final: as cinco ressalvas ai
 - Roteiro documental: integrado e revisado.
 - CI da HEAD documental aprovada do PR #231: verde, 12/12.
 - Demonstração operacional em 2026-12-14: realizada; veredito **aprovado com ressalvas**.
-- Ressalva 1: tratada pelo PR #250, integrado no merge `+"`0a1e262`"+`.
+- Ressalva 1: tratada pelo PR #250, integrado no merge `0a1e262`.
 - Ressalva 2: submetida à revisão no PR #251; permanece aberta até aprovação independente.
 - Ressalvas 3–5: abertas.
 - Status da VTX-283: **em andamento**.
