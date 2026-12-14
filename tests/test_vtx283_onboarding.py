@@ -32,6 +32,9 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
         self.assertIn(comando, cartao)
         self.assertIn(comando, instrucoes)
         self.assertIn(proibicao, instrucoes)
+        self.assertIn(
+            "Não faça merge manual nem `gh pr merge` diretamente", cartao
+        )
 
 
 if __name__ == "__main__":

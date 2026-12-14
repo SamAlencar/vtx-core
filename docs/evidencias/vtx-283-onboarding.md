@@ -67,7 +67,7 @@ A ressalva 4 fica **tratada neste PR**, sujeita à revisão independente e ao CI
 
 A demonstração operacional reportada cobre o recebimento da orientação inicial, montagem do pacote VTX-283, exercício A0 somente-leitura, explicação de A2/A3, execução de verificação de links com exit 0, ausência de alterações no working tree e produção de checkpoint não persistido. O resultado informado foi **aprovado com ressalvas**.
 
-O registro não transforma esse resultado em aceite final: as cinco ressalvas ainda exigem tratamento ou aceitação explícita e revisão independente desta atualização. Não há transcrição integral ou checkpoint persistido anexado; não se afirma que esses artefatos existam.
+O registro não transforma esse resultado em aceite final: as ressalvas 1–3 foram tratadas pelos PRs #250, #251 e #252, a ressalva 4 está tratada neste PR sujeita à revisão independente e ao CI na HEAD final, e a ressalva 5 ainda exige tratamento ou aceitação explícita. Não há transcrição integral ou checkpoint persistido anexado; não se afirma que esses artefatos existam.
 
 ## Próximos passos
 
@@ -83,6 +83,7 @@ O registro não transforma esse resultado em aceite final: as cinco ressalvas ai
 - Demonstração operacional em 2026-12-14: realizada; veredito **aprovado com ressalvas**.
 - Ressalva 1: tratada pelo PR #250, integrado no merge `0a1e262`.
 - Ressalva 2: tratada pelo PR #251, aprovado na HEAD `9f8c571`, CI 12/12 e integrado no merge `cd0c070`.
-- Ressalva 3: tratamento proposto neste PR, aguardando revisão independente e CI.
-- Ressalvas 4–5: abertas.
+- Ressalva 3: tratada pelo PR #252, aprovado na HEAD `f5c0044`, CI 12/12 e integrado no merge `5c08a83`.
+- Ressalva 4: tratamento proposto neste PR, aguardando revisão independente e CI na HEAD final.
+- Ressalva 5: aberta.
 - Status da VTX-283: **em andamento**.
