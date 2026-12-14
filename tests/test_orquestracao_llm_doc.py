@@ -37,7 +37,7 @@ class TestOrquestracaoLLM(unittest.TestCase):
     def test_efeitos_exigem_idempotencia_e_validacao_completa(self):
         self.assertIn("chave de idempotência", self.texto)
         self.assertIn("resposta completa", self.texto)
-        self.assertIn("não executar tools", self.texto)
+        self.assertIn("Nunca repetir tool não idempotente", self.texto)
 
     def test_streaming_nao_reinicia_apos_conteudo_emitido(self):
         self.assertIn("Depois de emitir conteúdo, não reiniciar transparentemente", self.texto)
@@ -47,7 +47,7 @@ class TestOrquestracaoLLM(unittest.TestCase):
     def test_limites_logs_e_estado_nao_alegam_integracao(self):
         self.assertIn("Timeout de ponta a ponta", self.texto)
         self.assertIn("Logs e métricas não devem permitir reconstruir prompt", self.texto)
-        self.assertIn("não executa provedor", self.texto)
+        self.assertIn("não chama provedor", self.texto)
         self.assertIn("Não há provedor conectado", self.texto)
 
 
