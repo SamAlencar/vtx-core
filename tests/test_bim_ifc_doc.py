@@ -1,15 +1,17 @@
 """VTX-143: contrato documental da base de domínio BIM/IFC."""
 from __future__ import annotations
 
+import sys
 import unittest
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from backlog_lib import carregar
+
 DOC = ROOT / "projects/plataforma-projetos/conhecimento/bim-ifc.md"
 INDEX = ROOT / "knowledge/INDEX.md"
-PROJETO = ROOT / "backlog/projeto.yaml"
 
 
 class TestDominioBimIfcDoc(unittest.TestCase):
@@ -17,7 +19,8 @@ class TestDominioBimIfcDoc(unittest.TestCase):
     def setUpClass(cls):
         cls.texto = DOC.read_text(encoding="utf-8")
         cls.indice = INDEX.read_text(encoding="utf-8")
-        cls.backlog = yaml.safe_load(PROJETO.read_text(encoding="utf-8"))
+        # Status efetivo: diário mais recente que cita o ID, senão o mestre.
+        cls.backlog, _ = carregar(str(ROOT / "backlog"))
         cls.tarefas = {item["id"]: item for item in cls.backlog["tarefas"]}
 
     def test_dependencia_interna_e_escopo_preservados(self):

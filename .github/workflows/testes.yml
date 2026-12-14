@@ -296,6 +296,7 @@ jobs:
       - name: Validar catálogo, índice roteável, roteiro e memória
         run: |
           uv run --locked python scripts/validar_catalogo.py
+          uv run --locked python scripts/validar_conexoes.py
           uv run --locked python scripts/validar_index.py
           uv run --locked python scripts/validar_roteamento.py
           uv run --locked python scripts/validar_memoria.py --template knowledge/templates/memoria-projeto

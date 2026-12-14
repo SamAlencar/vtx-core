@@ -16,3 +16,8 @@ Repositórios próprios, quando existirem — não pastas novas de código neste
 - [site-vtx](site-vtx/README.md) — build técnico em andamento; origem privada [SamAlencar/vtx-systems-site](https://github.com/SamAlencar/vtx-systems-site) (Next.js, base parcial de 03/2026). Hospedagem estática gratuita em avaliação; publicação bloqueada por A2.
 - site-med-hub — base em [SamAlencar/4medco-website](https://github.com/SamAlencar/4medco-website) (Vite + React + Tailwind, 12/2025).
 - site-tekto — parcialmente iniciado; repositório ainda não localizado (aguardando o Samuel indicar).
+
+## Manifestos de conexões
+
+- [Contrato e schema VTX-115](CONEXOES.md).
+- [Manifesto do núcleo](vtx-core/conexoes.yaml) e [manifesto-ponteiro do piloto](plataforma-projetos/conexoes.yaml); o repositório privado do piloto mantém a cópia em sua raiz.
