@@ -1,5 +1,11 @@
 data: "2026-12-13"
 tarefas:
+  - id: VTX-262
+    titulo: "Versionamento e changelog dos templates"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "PR #179 integrado em 13/12/2026 (merge 18f8e02c81e6af2c1f9aa0f2f6178268ea38bb9d); revisão independente aprovada na HEAD 4be482d51c527319f3e4ad007d7adef2ae256f06 e CI run 49148612735 success. VERSION SemVer, changelog 1.0.0, marcador .vtx/template-version e validação antes de escrever. Nenhuma migração automática de clientes."
   - id: VTX-263
     titulo: "Cartão de partida do agente em até 2 mil tokens"
     area: "Processo"
