@@ -12,14 +12,14 @@ from validar_roteamento import validar
 class TestValidarRoteamento(unittest.TestCase):
     def test_secao_ausente_e_rejeitada(self):
         self.assertEqual(
-            validar("# Índice\\n\\n## Outros\\n", Path(".")),
+            validar("# Índice\n\n## Outros\n", Path(".")),
             ["INDEX sem seção de roteiro por intenção"],
         )
 
     def test_destino_inexistente_e_rejeitado(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
-            texto = "## Roteiro por intenção\\n- [Guia](ausente.md)\\n"
+            texto = "## Roteiro por intenção\n- [Guia](ausente.md)\n"
             erros = validar(texto, base)
             self.assertEqual(
                 erros,
@@ -29,8 +29,8 @@ class TestValidarRoteamento(unittest.TestCase):
     def test_destino_existente_e_aceito(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
-            (base / "guia.md").write_text("# Guia\\n", encoding="utf-8")
-            texto = "## Roteiro por intenção\\n- [Guia](guia.md)\\n"
+            (base / "guia.md").write_text("# Guia\n", encoding="utf-8")
+            texto = "## Roteiro por intenção\n- [Guia](guia.md)\n"
             self.assertEqual(validar(texto, base), [])
 
     def test_roteiro_real_e_valido(self):
