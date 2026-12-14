@@ -1,7 +1,7 @@
 """Regressão da regra de seleção de tarefa no onboarding VTX-283."""
 
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
