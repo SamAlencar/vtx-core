@@ -302,11 +302,12 @@ tarefas:
       Incremento documental e teste de contrato. Dependências internas VTX-020 e VTX-109 verificadas concluídas. Criado knowledge/seguranca/sandbox-codigo-ia.md com perfil Docker local para código gerado (sem rede, rootfs read-only, mount temporário somente leitura, usuário não root, capabilities removidas, no-new-privileges, limites de CPU/memória/processos/tempo e imagem local por digest) e perfil prescritivo separado para agentes em worktree descartável, sem segredos, home, outros projetos ou docker.sock. tests/test_sandbox_codigo_ia.py verifica o contrato documental e as dependências. Limite explícito: nenhum contêiner foi executado; o teste não prova fuga real, rede, arquivo-canário, isolamento entre projetos, timeout ou remoção; runtime Cursor/VS Code ainda não está forçado. Sem custo, serviço externo, MCP, credencial ou dado de cliente. VTX-147 permanece em andamento até ensaio real de isolamento e revisão independente.
   - id: VTX-148
     titulo: 'Orquestração de LLM: roteamento por modelo, streaming e fallback'
-    area: IA aplicada
-    status: "a fazer"
+    area: "IA aplicada"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
-    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+    notas: >-
+      Incremento documental e teste de contrato. Dependência interna VTX-023 (stack de referência) confirmada concluída. Revisado knowledge/engenharia/ia/orquestracao-llm.md: matriz de roteamento com heurísticas explicitamente não medidas; retry transitório separado de erro permanente; fallback condicionado à configuração/autorização e classe de dados; idempotência antes de repetir efeitos; timeout/cancelamento ponta a ponta; streaming sem reinício transparente após conteúdo parcial; validação completa antes de executar tools. Adicionado tests/test_orquestracao_llm_doc.py. Testes são estáticos/documentais: não comprovam provedor, rede, streaming real, benchmark ou qualidade. VTX-149, VTX-150 e VTX-163 permanecem independentes e pendentes. Sem conta, chave, provedor, MCP, envio de dados ou custo. Aguardar CI completo, ROADMAP pelo gerador oficial e revisão independente na HEAD exata; VTX-148 permanece em andamento.
   - id: VTX-149
     titulo: 'Medição de tokens, franquia com pausa e chave própria (BYOK)'
     area: IA aplicada
