@@ -30,6 +30,28 @@ class TestDependabot(unittest.TestCase):
                 self.assertEqual(item["schedule"]["interval"], "weekly")
                 self.assertEqual(item["open-pull-requests-limit"], 5)
 
+    def test_diretorios_npm_sao_exatos_unicos_e_existentes(self) -> None:
+        npm = next(
+            item for item in self.config["updates"]
+            if item["package-ecosystem"] == "npm"
+        )
+        esperados = [
+            "/templates/api",
+            "/templates/site",
+            "/templates/web-next",
+            "/scripts/markdownlint",
+        ]
+        diretorios = npm.get("directories", [])
+
+        self.assertEqual(diretorios, esperados)
+        self.assertEqual(len(diretorios), len(set(diretorios)))
+        for diretorio in diretorios:
+            with self.subTest(diretorio=diretorio):
+                self.assertTrue(
+                    (RAIZ / diretorio.lstrip("/")).is_dir(),
+                    f"diretório npm configurado não existe: {diretorio}",
+                )
+
     def test_agrupamentos_separam_major_de_minor_patch(self) -> None:
         for item in self.config["updates"]:
             ecossistema = item["package-ecosystem"]
