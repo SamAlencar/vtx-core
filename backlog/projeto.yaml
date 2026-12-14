@@ -2708,10 +2708,10 @@ tarefas:
   fase: F10
   area: Automação
   prioridade: 31
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: scripts/verificar.py + tests/test_verificar.py
-  notas: 'Implementação de scripts/verificar.py e testes em andamento. A revisão independente identificou que arquivos deletados eram encaminhados a lint/testes por arquivo; correção filtra caminhos inexistentes para verificações por arquivo, preserva o gatilho do verificador de links para Markdown deletado e adiciona testes de exclusão de .py/.md/.ts. O índice e o roadmap apontam para o script e testes. Não instala dependências; manter em andamento até CI e nova revisão independente na HEAD corrigida.'
+  notas: 'Aceite concluído com evidência: PR #211 integrado no merge 478d0e9c8c7893ec43b0c4cba04806f4f30d8e57; revisão independente aprovada na HEAD 79cf452acd81b2e61fd35d077dc22f7c50b0f998; CI run 49246161168 verde com 12/12 jobs, incluindo ci-required; tests/test_verificar.py passou 7/7 localmente. Os testes cobrem roteamento de Python/TypeScript/Markdown/backlog, resumo acionável de falha injetada (arquivo/linha/causa/próximo comando), ausência de dependências e exclusões .py/.md/.ts, mantendo links para Markdown deletado. Entregáveis: scripts/verificar.py + tests/test_verificar.py. Nenhum parcial restante.'
 - id: VTX-270
   titulo: 'Doctor de ambiente e toolchain reproduzível'
   fase: F9
