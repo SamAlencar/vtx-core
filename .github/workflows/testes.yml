@@ -226,6 +226,8 @@ jobs:
 
   qualidade:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -235,16 +237,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar dependências
-        run: pip install pyyaml
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.10.0"
+
+      - name: Validar lockfile e sincronizar dependências Python
+        run: uv sync --locked --extra dev
 
       - name: Validar backlog e INDEX
-        run: python scripts/validar_backlog.py
+        run: uv run --locked python scripts/validar_backlog.py
       - name: Verificar ROADMAP gerado pelo script oficial
-        run: python scripts/gerar_roadmap.py && git diff --exit-code -- knowledge/ROADMAP.md
+        run: uv run --locked python scripts/gerar_roadmap.py && git diff --exit-code -- knowledge/ROADMAP.md
 
       - name: Verificar links relativos
-        run: python scripts/verificar_links.py
+        run: uv run --locked python scripts/verificar_links.py
 
       - name: Gitleaks no histórico completo
         env:
@@ -262,7 +268,9 @@ jobs:
           # examina o histórico Git completo, não apenas o diff do PR.
           "$RUNNER_TEMP/gitleaks/gitleaks" detect --no-banner --redact
 
-      - name: Validar o hook pre-commit de gitleaks (VTX-191)
+      # Parcial nomeado: o CLI pre-commit é pinado, mas suas transitivas e
+      # os ambientes dos hooks são gerenciados pelo próprio pre-commit, fora do uv.lock.
+      - name: Validar o hook pre-commit de gitleaks (parcial não lockado)
         run: |
           pip install pre-commit==4.7.0
           pre-commit validate-config .pre-commit-config.yaml

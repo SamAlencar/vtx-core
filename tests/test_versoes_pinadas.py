@@ -77,6 +77,36 @@ class TestVersoesPinadas(unittest.TestCase):
                     pacote["name"],
                 )
 
+    def test_ci_python_e_dependabot_usam_uv_lockado(self):
+        workflow = (ROOT / ".github/workflows/testes.yml").read_text(encoding="utf-8")
+        qualidade = workflow.split("  qualidade:", maxsplit=1)[1].split(
+            "  ci-required:", maxsplit=1
+        )[0]
+        self.assertIn("uv sync --locked --extra dev", qualidade)
+        for script in (
+            "scripts/validar_backlog.py",
+            "scripts/gerar_roadmap.py",
+            "scripts/verificar_links.py",
+        ):
+            self.assertIn(f"uv run --locked python {script}", qualidade)
+        self.assertIn("pre-commit (parcial não lockado)", qualidade)
+        self.assertIn("pip install pre-commit==4.7.0", qualidade)
+        for linha in qualidade.splitlines():
+            if "pip install " in linha:
+                self.assertRegex(linha, r"pip install [^ ]+==[^ ]+$")
+        self.assertNotIn("pip install pyyaml", qualidade)
+
+        dependabot = (ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")
+        self.assertIn('package-ecosystem: "uv"', dependabot)
+        self.assertNotIn('package-ecosystem: "pip"', dependabot)
+        self.assertIn("python-minor-patch:", dependabot)
+        self.assertIn("python-major:", dependabot)
+
+    def test_nao_existe_template_expo_ou_react_native(self):
+        templates = ROOT / "templates"
+        self.assertFalse((templates / "expo").exists())
+        self.assertFalse((templates / "react-native").exists())
+
     def test_python_lockfile_nao_altera_manifesto_direto(self):
         dados = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         for requisito in (

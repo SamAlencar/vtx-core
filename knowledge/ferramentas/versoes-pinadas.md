@@ -28,7 +28,8 @@ Fonte: pyproject.toml.
 - Runtime: PyYAML 6.0.4, IfcOpenShell 0.9.0.post1, IfcTester 0.9.0 e jsonschema 4.26.0 (pins exatos ==).
 - Desenvolvimento: Ruff 0.17.7, mypy 2.4.1 e types-jsonschema 4.26.0.20261006 (pins exatos).
 - O uv.lock congela a resolução transitiva e os hashes SHA-256 gerados pelo uv 0.10.0, sem alterar os pins diretos do pyproject.toml.
-- CI usa uv sync --locked --extra dev para rejeitar divergência entre manifesto e lockfile; uv run --locked executa testes e ferramentas no ambiente sincronizado.
+- CI usa uv sync --locked --extra dev para rejeitar divergência entre manifesto e lockfile; uv run --locked executa testes e validadores Python no ambiente sincronizado. Dependabot usa o ecossistema uv para atualizar o lockfile junto ao manifesto.
+- Limite explícito: a validação do hook pre-commit permanece parcial e fora do uv.lock. O CLI é instalado com versão direta pinada (pre-commit==4.7.0), mas suas dependências transitivas e os ambientes dos hooks são gerenciados pelo próprio pre-commit e não são cobertos pelo lockfile Python.
 
 ## Superfícies sem pin adotado
 
@@ -45,4 +46,4 @@ Fonte: pyproject.toml.
 
 ## Verificação
 
-Execute uv lock --check e uv sync --locked --extra dev. Para a verificação local do catálogo, execute uv run --locked python -m unittest tests.test_versoes_pinadas -v. Os testes comparam manifestos Node, verificam pins diretos Python e conferem a presença de hashes SHA-256 no lockfile. Eles não consultam a internet nem afirmam que uma versão upstream continua sendo a mais recente.
+Execute uv lock --check e uv sync --locked --extra dev. Para a verificação local do catálogo, execute uv run --locked python -m unittest tests.test_versoes_pinadas -v. Os testes comparam manifestos Node, verificam pins diretos Python, hashes SHA-256, comandos Python lockados no CI, ecossistema uv do Dependabot, instalação pip sem versões livres e ausência de template Expo/React Native. Eles não consultam a internet nem afirmam que uma versão upstream continua sendo a mais recente.
