@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Valida um artefato de handoff contra o schema versionado da VTX."""
 from __future__ import annotations
 
