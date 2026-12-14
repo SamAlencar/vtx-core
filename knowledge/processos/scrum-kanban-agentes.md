@@ -19,42 +19,52 @@
 | Risco típico | Atraso | Alucinação, retrabalho, escopo inventado | DoD rígida, autor ≠ revisor |
 
 ## 3. Modelo VTX (híbrido "Scrumban")
-- **Cadência Scrum por fora:** incrementos de **1 semana** (sexta a sexta, alinhado ao resumo semanal), cada um com uma meta escrita em uma frase.
-- **Fluxo Kanban por dentro:** dentro do incremento, o trabalho é puxado em ordem de prioridade, um item por vez por agente.
+- **Cadência de planejamento:** planejar em incrementos curtos (referência semanal), mas iniciar uma nova onda somente após conferir capacidade, bloqueios, prioridades e a situação real do backlog. A semana é uma janela de revisão, não uma promessa de trabalho diário.
+- **Fluxo Kanban:** puxar o próximo item executável por prioridade e dependências; limitar WIP por agente e evitar abrir lotes de PR que disputem os mesmos arquivos de controle.
 - **Papéis:**
   - *Product Owner* = **Samuel** decide escopo e prioridade; o agente **Produto** prepara e refina o backlog para ele.
   - *Scrum Master / gestor de fluxo* = **Orquestrador**: cuida do quadro, WIP, bloqueios e cadência.
   - *Developers* = Arquiteto, Dev Backend, Dev Frontend-Mobile, QA, DevOps/SRE e especialistas.
-- **Quadro** (colunas = etapas do SOP): `A fazer` → `Requisitos` → `Arquitetura` → `Dev` → `QA` → `Aprovação Samuel` → `Concluído`. No vtx-core o quadro é o `backlog/` + painel; nos projetos de cliente, GitHub Projects/Issues (gratuito).
+- **Quadro do backlog:** os estados oficiais são `a fazer`, `em andamento`, `aguardando`, `concluído` e `cancelado`. Etapas internas de um PR (implementação, QA, revisão independente e aprovação humana quando exigida) são registradas no PR, não inventadas como novos estados do backlog. No vtx-core, a fonte de verdade é `backlog/projeto.yaml` conciliado com os diários; o ROADMAP é derivado.
 
 ## 4. Eventos adaptados (assíncronos, por artefato)
 
 | Evento | Como acontece na VTX | Artefato |
 |---|---|---|
 | Planejamento | Orquestrador escolhe a meta e os itens que cabem na cota da semana | Meta + lista de ids no resumo semanal |
-| Daily | Cada rotina diária registra o que fez e bloqueios | `backlog/AAAA-MM-DD.yaml` |
+| Status assíncrono | Cada sessão registra avanço, evidência, bloqueio e próximo passo; não pressupõe reunião diária nem atividade em todos os dias | `backlog/AAAA-MM-DD.yaml` |
 | Refinamento | Produto quebra itens grandes e completa critérios de aceite antes de entrarem em `Dev` | Backlog mestre atualizado |
 | Revisão | Demonstração do incremento ao Samuel com links | Resumo semanal (Drive + painel) |
 | Retrospectiva | 3 perguntas: o que funcionou, o que travou, o que mudar; 1 ação concreta | Seção "Lições" no relatório semanal |
 
 ## 5. Regras de fluxo
-1. **WIP = 1 por agente** e no máximo 2 itens em `Aprovação Samuel` por projeto; se encher, o fluxo para e o Orquestrador escala.
+1. **WIP = 1 tarefa ativa por agente.** Itens bloqueados devem ser marcados como `aguardando`, com motivo, responsável pela liberação e condição de retomada; não contam como trabalho ativo. Limite de aprovação humana deve ser respeitado, sem converter aprovação de PR em autorização para decisões A2.
 2. **Puxar, não empurrar:** um item só avança quando a etapa seguinte tem vaga e a DoD da etapa atual foi cumprida.
 3. **Definition of Ready:** critérios de aceite, dependências resolvidas, entregável e caminho definidos.
 4. **Definition of Done:** artefato salvo, testes/CI verdes (skill `verification-before-completion`), revisado por outro papel, backlog diário atualizado.
 5. **Item grande demais** (não cabe numa sessão) volta para refinamento e é dividido.
 6. **Bloqueado há mais de 1 dia** → pular para o próximo item e registrar; escalar se for decisão do Samuel.
-7. **Sem story points.** Tamanho em P/M/G (P = 1 sessão, M = 2, G = dividir). Previsão por throughput real (itens/semana), não por estimativa.
+7. **Sem story points.** Tamanho em P/M/G: P = uma sessão delimitada, M = até duas sessões, G = decompor antes de executar. A previsão usa histórico recente de throughput e dias ativos, conforme `knowledge/gestao/estimativas.md` e `knowledge/ROADMAP.md`; não extrapolar uma meta fixa por semana.
 
 ## 6. Métricas acompanhadas (semanal)
-- **Throughput:** tarefas concluídas na semana (meta atual: 14 = 2/dia).
-- **Progresso e previsão:** restantes ÷ throughput = semanas até o fim, comparado com o prazo.
-- **Idade dos itens** em andamento ou aguardando aprovação (alerta acima de 3 dias).
-- **Retrabalho:** itens que voltaram de QA/aprovação (meta: < 20%).
-- **Consumo de cota:** % da cota semanal usada; acima de 70% antes de quinta → reduzir ritmo (acordo com o Tek).
+- **Throughput:** itens concluídos por período, medidos a partir dos diários e do backlog; declarar janela, dias ativos e regra de contagem.
+- **Progresso e previsão:** usar a previsão gerada a partir do backlog atual; mostrar separadamente trabalho executável, aguardando liberação e dependências.
+- **Idade dos itens:** medir tempo corrido e dias ativos em andamento/aguardando; escalar por bloqueio real, não apenas por ultrapassar um número fixo de dias.
+- **Tempo de ciclo:** medir início → conclusão e identificar espera por CI, revisão ou decisão.
+- **Retrabalho:** registrar devoluções de QA/revisão e causa; não impor meta sem baseline confiável.
+- **Capacidade/cota:** registrar somente dados efetivamente disponíveis. Não inferir consumo, disponibilidade ou limite de tokens. Se não houver medição, declarar “não medido” e planejar conservadoramente.
 
-## 7. Exemplo: o próprio backlog da VTX
-Em 18/10/2026: 24 de 129 tarefas concluídas, throughput de 2/dia (14/semana). Restam 105 → cerca de 7,5 semanas → término previsto por volta de 10/12/2026, antes da meta de início de janeiro. Se o Samuel acrescentar tarefas ou a cota apertar (VTX cai para 1/dia), a previsão é recalculada no resumo semanal e o atraso é comunicado com antecedência.
+## 7. Exemplo: leitura do backlog atual
+
+O número de tarefas e a previsão mudam com novas entregas, dependências e liberações. Não reutilizar contagens antigas como se fossem atuais. Para responder “o que vem agora”:
+
+1. ler `backlog/projeto.yaml` e os diários relevantes;
+2. excluir tarefas canceladas e verificar dependências concluídas;
+3. distinguir `a fazer` executável de `aguardando` e de `em andamento`;
+4. consultar `knowledge/ROADMAP.md`, gerado a partir do estado efetivo, e recalcular se o backlog mudou;
+5. informar a data-base e a regra de contagem junto com qualquer número.
+
+O throughput é histórico, não uma meta imposta. Uma previsão não é compromisso nem autorização para ampliar escopo.
 
 ## 8. Checklist do Orquestrador
 - [ ] Meta da semana escrita em uma frase
@@ -62,7 +72,8 @@ Em 18/10/2026: 24 de 129 tarefas concluídas, throughput de 2/dia (14/semana). R
 - [ ] Nenhum agente com mais de 1 item ativo
 - [ ] Itens em `Dev` têm critérios de aceite (DoR)
 - [ ] DoD verificada com evidência antes de marcar concluído
-- [ ] Throughput, previsão e cota registrados no resumo semanal
+- [ ] Throughput, janela de medição, dias ativos e previsão registrados com data-base
+- [ ] Capacidade não medida identificada como desconhecida, sem inferir cota
 - [ ] Retrospectiva com 1 ação de melhoria
 
 ## Fontes
