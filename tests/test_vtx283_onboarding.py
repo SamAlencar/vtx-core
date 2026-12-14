@@ -42,6 +42,25 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
             self.assertNotIn("único caminho previsto", texto)
             self.assertNotIn("executa exclusivamente `scripts/mesclar_pr.sh", texto)
 
+    def test_checkpoint_retroativo_persiste_limites_e_proveniencia(self):
+        checkpoint = (
+            ROOT / "docs/evidencias/vtx-283-checkpoint-2026-12-14.md"
+        ).read_text(encoding="utf-8")
+        registro = (
+            ROOT / "docs/evidencias/vtx-283-onboarding.md"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("Natureza: registro retrospectivo", checkpoint)
+        self.assertIn("não é a transcrição", checkpoint)
+        self.assertIn("comentário de revisão independente no PR #249", checkpoint)
+        self.assertIn("git status", checkpoint)
+        self.assertIn("próximo passo", checkpoint.lower())
+        self.assertIn(
+            "docs/evidencias/vtx-283-checkpoint-2026-12-14.md", registro
+        )
+        self.assertIn("Ressalva 5: checkpoint retrospectivo persistido", registro)
+        self.assertIn("Status da VTX-283: **em andamento**", registro)
+
 
 if __name__ == "__main__":
     unittest.main()
