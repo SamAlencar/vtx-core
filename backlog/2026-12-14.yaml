@@ -54,7 +54,7 @@ tarefas:
     area: "Qualidade"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Validação técnica parcial em 14/12: workflow testes no PR #238, HEAD d57641d137edd5b8cb6ebbf001e53c87b49dd1df, run 49270387894 success (12/12 jobs). unittest: 471 testes em 18,291 s, OK (skipped=2); test_lint_sai_zero foi ignorado porque markdownlint-cli2 não estava instalado nesse job (job lint-markdown passou separadamente), e test_tipo_do_tek_model porque tekto-model não foi clonado (somente local). Job qualidade também passou backlog/INDEX, ROADMAP, links, Gitleaks histórico e hook pre-commit. Evidência e limites registrados no relatório docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md, seção 10. Parcial nomeado: CI automatizada validada nessa HEAD; pendem segunda execução identificada na HEAD de merge e testes operacionais da seção 6 (editores, paridade, restauração, inspeção integral de workflows/configurações e revisão fora da amostra). VTX-260 permanece em andamento; não declarar auditoria integral."
+    notas: "Validação técnica parcial anterior: workflow testes no PR #238, HEAD d57641d137edd5b8cb6ebbf001e53c87b49dd1df, run 49270387894 success (12/12 jobs); limites e skips locais permanecem descritos no relatório de maturidade, seção 10. Nova rodada somente leitura em 14/12, registrada em docs/auditorias/vtx-260-validacao-parcial-2026-12-14.md: commit-base b8bfca635ea66a4ad4719b62fb1bfb7069380ea7; leitura do workflow CI, ruleset versionado/efetivo, hook fail-closed, prompt/procedimento, SECURITY, pre-commit, pyproject e schema; árvore GitHub 1.071 entradas sem truncamento; run 49401933793 na HEAD-base success 18/18. Achado A-12 confirmado: divergência entre ruleset versionado (squash apenas; checks não estritos) e efetivo (merge/squash/rebase; checks estritos); correlato à VTX-250, encaminhar ao produtor de Integração Cursor sem alterar sua área. Parcial nomeado: não houve inspeção individual dos 139 commits/100% dos arquivos alterados, teste local/operacional, restauração, validação integral de integrações nem análise longitudinal de CI; API de branch protection clássica retornou 403; revisão independente pendente. VTX-260 permanece em andamento; não declarar auditoria integral."
 
   - id: VTX-287
     titulo: "Cliente nasce com instruções próprias"
@@ -94,9 +94,9 @@ tarefas:
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
-    status: "em andamento"
+    status: "aguardando"
     responsavel: "agente-orquestrador"
-    notas: "Inventário somente leitura concluído; relatório docs/auditorias/exposicao-publica-classificacao.md preparado para revisão independente. Registradas ocorrências de informação interna em superfície pública e encaminhamentos; sem alteração de visibilidade, permissões, publicação ou histórico. A2 permanece com Samuel para qualquer mudança de exposição. Manter em andamento até revisão da entrega."
+    notas: "Bloqueada aguardando A2 explícita de Samuel para qualquer saneamento ou mudança de exposição e revisão independente formal da entrega documental. Nenhuma alteração de visibilidade, permissões, histórico, publicação ou conteúdo publicado autorizada/executada. Inventário e relatório existentes permanecem disponíveis; retomar somente após as liberações correspondentes."
 
   - id: VTX-303
     titulo: "Gate automatizado de cobertura quantitativa dos testes (80%)"
