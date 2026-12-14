@@ -26,7 +26,7 @@
 3. **Modelos por configuração.** Use a interface `LanguageModel` do AI SDK; mantenha identificadores de modelo em configuração validada, não em regra de negócio.
 4. **Retry transitório.** O harness atual limita a até 3 tentativas (`TENTATIVAS_TRANSITORIAS = 3`) e desliga retry interno do SDK (`maxRetries: 0`) para evitar multiplicação. O atraso atual é `10 * 2 ** n` ms; não implementa jitter nem leitura de `Retry-After`. A política futura deve acrescentar jitter e respeitar `Retry-After` quando suportado. Não afirmar que jitter já está implementado.
 5. **Falhas permanentes e fallback.** 400/401/403 não devem gerar retry transitório. O harness atual tenta o fallback quando configurado após falha da chamada principal, inclusive autenticação; em 401/403 marca o principal inválido para não insistir nele na mesma execução. Portanto, fallback só deve ser configurado quando explicitamente autorizado para a mesma classificação de dados, região, retenção e orçamento; nunca trocar silenciosamente para contornar credencial inválida ou autorização ausente.
-6. **Prazo de ponta a ponta.** O harness usa `AGENT_TIMEOUT_MS` e `AbortSignal` para limitar a execução inteira, inclusive tools. O timeout cancela a execução e sinaliza às tools.
+6. **Prazo de ponta a ponta.** Timeout de ponta a ponta: o harness usa `AGENT_TIMEOUT_MS` e `AbortSignal` para limitar a execução inteira, inclusive tools. O timeout cancela a execução e sinaliza às tools.
 7. **Cascata por schema separada do fallback.** `validarSaida` valida a saída completa e lança `ErroAgente("ERRO_INTERNO", ...)`. O fallback do harness cobre falha na chamada ao modelo, não saída fora do schema. A aplicação chamadora pode decidir uma cascata controlada depois da validação, sem repetir efeitos externos. O harness não implementa subida automática de schema: não saída fora do schema.
 8. **Streaming e efeitos.** Streaming serve a texto para pessoa. Para JSON/tool-calling que altera estado, aguarde resposta completa, valide schema, autorização e regras de domínio. Depois de emitir conteúdo, não reiniciar transparentemente a resposta; abortar, marcar a resposta como incompleta e exigir nova tentativa explícita.
 9. **Retry seguro e idempotência.** Nunca repetir tool não idempotente por timeout ambíguo. Exigir chave de idempotência ou prova de ausência de efeito. Orçamento total deve incluir chamadas, esperas e tools; propagar cancelamento.
@@ -49,7 +49,7 @@ export function rotear(p: { tools: number; caracteres: number; estruturado: bool
 }
 ```
 
-A rota é apenas uma política de seleção; não chama provedor. O harness recebe `modelo` e `fallback`. A cascata de schema é decisão de quem chama, após validar a resposta completa. O fallback para autenticação só é seguro se o destino alternativo estiver previamente autorizado para os mesmos dados e orçamento.
+A rota é apenas uma política de seleção; não chama provedor. Não há provedor conectado por esta tarefa. O harness recebe `modelo` e `fallback`. A cascata de schema é decisão de quem chama, após validar a resposta completa. O fallback para autenticação só é seguro se o destino alternativo estiver previamente autorizado para os mesmos dados e orçamento.
 
 ## 4. Checklist
 
