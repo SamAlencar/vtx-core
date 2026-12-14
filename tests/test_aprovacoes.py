@@ -1,4 +1,6 @@
 """VTX-088: contrato, estados e vínculo da fila com o registro central A2."""
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +41,38 @@ def _item(**alteracoes):
     item.update(alteracoes)
     return item
 
+
+class TestFilaAprovacoesCLI(unittest.TestCase):
+    raiz_repo = Path(__file__).resolve().parents[1]
+    cli = raiz_repo / "scripts" / "validar_aprovacoes.py"
+
+    def test_cli_valida_yaml_real_do_repositorio(self):
+        resultado = subprocess.run(
+            [sys.executable, str(self.cli)],
+            cwd=self.raiz_repo,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(resultado.returncode, 0, resultado.stdout + resultado.stderr)
+        self.assertIn("Fila válida:", resultado.stdout)
+
+    def test_cli_rejeita_yaml_real_invalido(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            arquivo = Path(diretorio) / "aprovacoes-invalido.yaml"
+            arquivo.write_text(
+                "versao: 1\naprovacoes:\n  - id: APR-2026-001\n    status: aguardando\n",
+                encoding="utf-8",
+            )
+            resultado = subprocess.run(
+                [sys.executable, str(self.cli), str(arquivo)],
+                cwd=self.raiz_repo,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(resultado.returncode, 1, resultado.stdout + resultado.stderr)
+        self.assertIn("campos obrigatórios", resultado.stdout)
 
 class TestFilaAprovacoes(unittest.TestCase):
     def test_arquivo_vazio_valido(self):
