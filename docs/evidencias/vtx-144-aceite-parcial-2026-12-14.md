@@ -28,3 +28,11 @@ Somente a consistência estática do contrato descrito acima, sujeita à execuç
 ## Governança
 
 Somente base técnica F13 já liberada. Sem A2 nova, custo, conta, credencial, MCP, provedor, dados de cliente, publicação ou deploy.
+
+## Incremento adicional — preparação local de WASM e Worker
+
+- Criado `.cursor/skills/ifc-web/preparar-assets.mjs`: valida primeiro a presença dos dois arquivos locais em `node_modules` e então os copia para `dist/public/wasm/web-ifc.wasm` e `dist/public/worker/worker.mjs`.
+- O comando `npm run build` passa a executar essa preparação antes do bundle do visualizador.
+- Criado `preparar-assets.test.mjs`: fixtures temporárias verificam conteúdo/caminhos de saída e que uma origem ausente falha antes de deixar cópia parcial.
+- Nenhum download, navegador, servidor HTTP, Worker real ou WASM foi iniciado; não se comprova que um app hospedeiro publique os diretórios ou que a aba Rede fique livre de chamadas externas.
+- VTX-144 permanece **em andamento** até CI completo e revisão independente na HEAD exata; integração frontend continua dependente de VTX-026 e prova visual/medição de VTX-152.

@@ -15,7 +15,7 @@ Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; test
 | `web-ifc` | 0.0.78 | MPL-2.0 | Parser IFC em WASM; usar sem modificar (MPL vale só para arquivos alterados) |
 | `three` / `camera-controls` | 0.187.0 / 3.1.2 | MIT | Peers exigidos pelos pacotes acima |
 
-`npm ci && npm test && npm run typecheck && npm run build` (CI: job `ifc-web` em `testes.yml`).
+`npm ci && npm test && npm run typecheck && npm run build` (CI: job `ifc-web` em `testes.yml`). O build executa `preparar-assets.mjs` antes do bundle e copia `web-ifc.wasm` e `worker.mjs` de `node_modules` para `dist/public/wasm` e `dist/public/worker`; o app hospedeiro deve servir essa pasta na raiz do mesmo domínio.
 
 ## Receitas
 | Tarefa | Onde | Observação |
@@ -37,7 +37,7 @@ Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; test
 
 ## Aceite parcial verificado por contrato
 
-Os testes `visualizador.test.mjs` conferem estaticamente os pins declarados no manifesto e no lockfile, o uso de caminhos locais para WASM/Worker, a desativação do download automático do WASM e a superfície pública do visualizador. Esses testes protegem o contrato do código; **não** iniciam navegador, servidor HTTP, Worker ou WebAssembly.
+Os testes `preparar-assets.test.mjs` exercitam a cópia dos dois arquivos a partir de fixtures locais e a falha sem cópia parcial quando uma origem está ausente. Isso valida o estágio de preparação, não a entrega HTTP pelo app hospedeiro. Os testes `visualizador.test.mjs` conferem estaticamente os pins declarados no manifesto e no lockfile, o uso de caminhos locais para WASM/Worker, a desativação do download automático do WASM e a superfície pública do visualizador. Esses testes protegem o contrato do código; **não** iniciam navegador, servidor HTTP, Worker ou WebAssembly.
 
 A configuração aponta para `/wasm/` e `/worker/worker.mjs`, mas a cópia e a entrega desses arquivos por um app hospedeiro ainda precisam ser verificadas em execução. Também não foram demonstrados renderização visual real, seleção integrada à interface, registro do esquema em uma versão persistida, desempenho ou ausência de requisições externas na aba de rede. A integração frontend depende de VTX-026; prova visual e medição permanecem na VTX-152.
 
@@ -45,7 +45,7 @@ A configuração aponta para `/wasm/` e `/worker/worker.mjs`, mas a cópia e a e
 - [x] Pins exatos e `package-lock.json` versionado.
 - [ ] WASM e Worker servidos do próprio domínio (nenhuma requisição ao unpkg na aba Rede).
 - [ ] Esquema do arquivo exibido/registrado.
-- [x] Testes `node --test` para as receitas existentes e contrato estático do visualizador.
+- [x] Testes `node --test` para as receitas existentes, preparação dos assets e contrato estático do visualizador.
 
 ## Fontes
 - That Open Components (MIT): https://github.com/ThatOpen/engine_components
