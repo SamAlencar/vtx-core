@@ -1,16 +1,12 @@
 """Contrato mínimo da política pública de reporte de vulnerabilidades."""
-import pathlib
 import unittest
-
-
-RAIZ = pathlib.Path(__file__).resolve().parents[1]
-POLITICA = RAIZ / "SECURITY.md"
 
 
 class TestPoliticaSeguranca(unittest.TestCase):
     def test_politica_existe_e_define_fluxo_privado_sem_contato_inventado(self):
-        self.assertTrue(POLITICA.is_file())
-        texto = POLITICA.read_text(encoding="utf-8")
+        caminho = __file__.rsplit("/", 1)[0] + "/../SECURITY.md"
+        with open(caminho, encoding="utf-8") as arquivo:
+            texto = arquivo.read()
         normalizado = texto.casefold()
 
         for secao in (
@@ -32,10 +28,11 @@ class TestPoliticaSeguranca(unittest.TestCase):
         self.assertIn("canal privado alternativo verificado", normalizado)
         self.assertIn("não há prazo de resposta", normalizado)
 
-        # Não introduzir e-mail, endereço fictício ou placeholder de contato.
-        self.assertNotRegex(texto, r"(?i)mailto:")
-        self.assertNotRegex(texto, r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}")
-        self.assertNotRegex(texto, r"(?i)(seu[-_ ]?email|security@example|contato@example)")
+        # O documento não deve publicar e-mail, endereço fictício ou placeholder.
+        self.assertNotIn("@", texto)
+        self.assertNotIn("mailto:", normalizado)
+        self.assertNotIn("security@example", normalizado)
+        self.assertNotIn("contato@example", normalizado)
         self.assertNotIn("publicar detalhes", normalizado)
 
 
