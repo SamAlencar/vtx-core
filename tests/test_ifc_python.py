@@ -48,6 +48,16 @@ class TestIfcPython(unittest.TestCase):
         p = self.r.criar_parede(f, "P2", 2.0, 0.1, 2.5)
         self.assertEqual(self.r.ler_psets(p), {})
 
+    def test_criar_modelo_ifc2x3_serializa_e_reabre(self):
+        f = self.r.criar_modelo(schema="IFC2X3", nome="Projeto legado")
+        self.assertEqual(f.schema, "IFC2X3")
+        self.assertEqual(len(f.by_type("IfcProject")), 1)
+
+        g = ifcopenshell.open(str(self._salvar(f, "projeto-ifc2x3.ifc")))
+        self.assertEqual(g.schema, "IFC2X3")
+        self.assertEqual(g.by_type("IfcProject")[0].Name, "Projeto legado")
+        self.assertEqual(len(g.by_type("IfcBuildingStorey")), 1)
+
     def test_listar_ifc2x3(self):
         f = ifcopenshell.file(schema="IFC2X3")
         f.createIfcWall(ifcopenshell.guid.new(), None, "Antiga")
