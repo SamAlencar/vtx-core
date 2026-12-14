@@ -23,7 +23,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
         self.assertIn("documentos com metadados completos: 6", resultado.stdout)
-        self.assertIn("curadoria pendente: 24", resultado.stdout)
+        self.assertIn("curadoria pendente: 29", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml
@@ -149,6 +149,39 @@ class TestCatalogoCoringa(unittest.TestCase):
             "knowledge/processos/fluxos/agente-ia.md": ("PR #27", "processo"),
             "knowledge/processos/fluxos/manutencao-evolucao.md": ("PR #45", "processo"),
             "knowledge/seguranca/supply-chain.md": ("PR #127", "politica"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+
+    def test_sexto_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/fluxos/mvp-poc.md": ("PR #3", "processo"),
+            "knowledge/processos/fluxos/sistema-web-saas.md": ("PR #3", "processo"),
+            "knowledge/processos/fluxos/site-landing-page.md": ("PR #3", "processo"),
+            "knowledge/processos/fluxos/entrevista-cliente.md": ("PR #3", "processo"),
+            "knowledge/seguranca/isolamento-clientes.md": ("PR #22", "politica"),
         }
         registros = {
             item["caminho"]: item
