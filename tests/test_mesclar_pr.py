@@ -71,6 +71,7 @@ if args[:2] == ["pr", "view"]:
         "state": payload["estado"],
         "labels": labels,
         "url": "https://github.com/SamAlencar/vtx-core/pull/1",
+        "author": {{"login": payload["autor"]}},
     }}))
     sys.exit(0)
 if args[:2] == ["pr", "checks"]:
