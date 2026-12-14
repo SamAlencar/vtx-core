@@ -13,7 +13,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F14 — Primeiros clientes | 7 (7) | 21/12/2026 | 02/01/2027 | 1 (1) | 3 dias | — |
 | F1 — Processo e operação de agentes | 11 (11) | 03/01/2027 | 04/02/2027 | 2 (2) | 3 dias | — |
 | F2 — Engenharia de software | 1 (1) | 21/12/2026 | 31/12/2026 | — | — | — |
-| F3 — Segurança e operação | 12 (13) | 16/01/2027 | 11/03/2027 | — | — | 1 |
+| F3 — Segurança e operação | 11 (12) | 01/01/2027 | 29/01/2027 | 1 (1) | 3 dias | 1 |
 | F12 — Catálogo de ferramentas | 4 (4) | 30/12/2026 | 26/01/2027 | — | — | — |
 | F5 — Gestão e conformidade | 1 (1) | 17/12/2026 | 20/12/2026 | 1 (1) | 3 dias | — |
 | F6 — Templates de artefatos | 1 (1) | 31/12/2026 | 27/01/2027 | — | — | — |
@@ -21,10 +21,10 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F9 — Integração com Cursor e VS Code e operação | 8 (9) | 02/01/2027 | 01/02/2027 | 4 (4) | 3 a 4 dias | 1 |
 | F11 — Plataforma de acompanhamento (projeto interno) | 17 (17) | 14/01/2027 | 06/03/2027 | — | — | — |
 | F13 — Capacidades para o piloto plataforma-projetos | 18 (21) | 14/01/2027 | 05/03/2027 | 5 (5) | 3 a 11 dias | 3 |
-| F8 — Consolidação e validação | 13 (14) | 16/01/2027 | 12/03/2027 | 2 (3) | 3 a 13 dias | 2 |
+| F8 — Consolidação e validação | 13 (14) | 16/01/2027 | 11/03/2027 | 2 (3) | 3 a 13 dias | 2 |
 | F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 16/01/2027 | 10/03/2027 | 2 (2) | 3 a 8 dias | — |
 
-- **Geral, só executáveis (97 tarefas; 103 unidades de esforço):** otimista 16/01/2027, realista 12/03/2027.
+- **Geral, só executáveis (96 tarefas; 102 unidades de esforço):** otimista 16/01/2027, realista 11/03/2027.
 - **Backlog inteiro (115 tarefas; 122 unidades de esforço), se todas as liberações viessem na data-base:** otimista 22/01/2027, realista 28/03/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
