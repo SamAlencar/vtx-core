@@ -28,6 +28,7 @@ def tarefa(tid):
 class TestCapacidadePacoteContexto(unittest.TestCase):
     def test_tarefas_reais_tem_perfil_explicito(self):
         esperados = {
+            "VTX-283": "pequeno",
             "VTX-263": "pequeno",
             "VTX-264": "pequeno",
             "VTX-266": "médio",

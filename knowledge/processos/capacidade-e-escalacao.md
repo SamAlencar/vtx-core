@@ -42,6 +42,8 @@ Ao escalar, entregue: tarefa, ponto exato da trava, evidência do que foi tentad
 A classificação da VTX-252 cobre somente o núcleo; projetos-piloto permanecem fora do escopo desta fila.
 O `scripts/pacote_contexto.py` inclui o perfil explícito para essas tarefas no pacote gerado. Para uma tarefa ainda não classificada, o pacote declara isso sem inferir perfil a partir de `tamanho` P/M/G; a classificação deve ser registrada nesta matriz antes da execução. Segurança, permissão, credencial ou produção exige perfil médio ou maior e revisão independente.
 
+- **VTX-283 — onboarding (escopo da demonstração):** pequeno; exercício de onboarding delimitado, pacote fechado e verificação automática; não classifica as remediações das ressalvas.
+
 ## Matriz operacional de execução
 
 Use a linha da tarefa como limite inicial, não como meta de produtividade. Os lotes são deliberadamente pequenos para facilitar revisão e rollback. "Contexto mínimo" significa o conjunto que precisa estar disponível antes da primeira alteração; evidências adicionais são abertas sob demanda.
@@ -59,6 +61,7 @@ Use a linha da tarefa como limite inicial, não como meta de produtividade. Os l
 | VTX-260 | escopo de auditoria, checklist, histórico de achados e critérios de severidade | leitura do repositório, validadores e referências de PR | 1 subsistema ou até 5 achados | evidência insuficiente, conflito de responsabilidade ou achado de segurança |
 | VTX-269 | diff por área, scripts disponíveis e comandos documentados | Git, scripts locais, testes e saída estruturada | 1 área por execução | área desconhecida, comando destrutivo ou falha sem diagnóstico |
 | VTX-271 | backlog, matriz atual, mapa de perfis e testes do pacote | documentação, pacote_contexto.py e unittest | 1 grupo de até 6 tarefas | perfil contraditório, limite não sustentado ou regra transversal sensível |
+| VTX-283 | instruções de onboarding, tarefa designada, pacote e matriz de capacidade | pacote_contexto.py, leitura dos documentos e verificar_links.py | 1 exercício A0 somente-leitura | necessidade de escrita, decisão A2/A3 ou remediação fora do exercício |
 | VTX-276 | stack-alvo, manifests, lockfiles e fontes oficiais | manifests, lockfiles, docs oficiais e testes de consistência | 1 stack por lote | versão sem fonte, conflito de lockfile ou alteração de dependência |
 | VTX-300 | documento, metadados existentes, referências e critério de maturidade | catálogo YAML, validador, links e evidência documental | até 5 documentos por lote | proprietário/data/maturidade sem evidência ou referência quebrada |
 

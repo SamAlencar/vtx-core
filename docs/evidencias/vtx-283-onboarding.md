@@ -45,6 +45,12 @@ Fonte desta descrição operacional: [comentário de revisão independente no PR
 
 As ressalvas permanecem abertas para tratamento ou aceitação explícita. Não foram corrigidas nem consideradas resolvidas por este registro.
 
+## Follow-up da ressalva 2 — perfil de capacidade
+
+O PR #250 integrou a separação entre responsável cadastrado e papel (merge `0a1e262`), tratando a ressalva 1. Para a ressalva 2, o PR #251 propõe classificar **somente o exercício de onboarding demonstrado** como perfil pequeno (até ~32 mil tokens), por ser um exercício A0 de leitura com pacote delimitado e verificação automática. A classificação aparece no pacote gerado como `Perfil recomendado` e na matriz operacional. Ela não se estende às remediações das ressalvas, que exigem avaliação própria.
+
+A ressalva 2 permanece **submetida à revisão**, não encerrada: a revisão deve confirmar que a delimitação e a indicação no pacote resolvem a ausência de classificação/local de registro apontada. O PR #251 recebeu revisão com mudanças necessárias na HEAD `006bcc1` (CI 10/12), sem merge; este PR reapresenta a ressalva 2 após corrigir os pontos solicitados.
+
 ## Avaliação e limite
 
 A demonstração operacional reportada cobre o recebimento da orientação inicial, montagem do pacote VTX-283, exercício A0 somente-leitura, explicação de A2/A3, execução de verificação de links com exit 0, ausência de alterações no working tree e produção de checkpoint não persistido. O resultado informado foi **aprovado com ressalvas**.
@@ -63,5 +69,7 @@ O registro não transforma esse resultado em aceite final: as cinco ressalvas ai
 - Roteiro documental: integrado e revisado.
 - CI da HEAD documental aprovada do PR #231: verde, 12/12.
 - Demonstração operacional em 2026-12-14: realizada; veredito **aprovado com ressalvas**.
-- Cinco ressalvas: registradas, ainda sem tratamento/aceitação explícita neste PR.
+- Ressalva 1: tratada pelo PR #250, integrado no merge `0a1e262`.
+- Ressalva 2: submetida à revisão no PR #251; permanece aberta até aprovação independente.
+- Ressalvas 3–5: abertas.
 - Status da VTX-283: **em andamento**.
