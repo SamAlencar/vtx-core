@@ -98,6 +98,9 @@ class TestRepositorio(unittest.TestCase):
         texto = (RAIZ / "knowledge/ROADMAP.md").read_text(encoding="utf-8")
         self.assertIn("## Previsão de conclusão", texto)
         self.assertIn("**Geral, só executáveis", texto)
+        self.assertIn("Executáveis (tarefas; unidades)", texto)
+        self.assertIn("unidades de esforço", texto)
+        self.assertNotIn("63 tarefas)", texto)
         self.assertIn("previsao_backlog.py", (RAIZ / "knowledge/gestao/estimativas.md").read_text(encoding="utf-8"))
 
 
