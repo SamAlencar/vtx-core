@@ -109,3 +109,9 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Baseline documentada em knowledge/ferramentas/versoes-pinadas.md com fontes nos manifests/lockfiles de templates/api, templates/web-next, templates/site e pyproject.toml. API/Site alinhados a npm@11.21.1 (valor já usado por Web Next); test_versoes_pinadas.py verifica paridade e pins. Expo e lockfile Python declarados como lacunas, sem inventar versões. Aguardar CI e revisão independente."
+  - id: VTX-013
+    titulo: "Operação de agentes: prompts, contexto e memória"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #218: revisão independente apontou três ajustes: qualificar a regra de merge para atribuir a integração ao verificador autorizado após CI e revisão na HEAD exata; registrar o status no diário; e fazer a nota de handoff apontar para o checkpoint do §9 como fonte única. Correções aplicadas nesta branch; sincronização, CI e nova revisão na HEAD final pendentes. Parcial: evidência de uso real do prompt/checkpoint necessária para conclusão."
