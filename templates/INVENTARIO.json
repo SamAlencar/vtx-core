@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "descricao": "Inventário explícito dos arquivos versionados nos quatro esqueletos. Atualizar deliberadamente quando arquivos forem adicionados, removidos ou movidos.",
+  "descricao": "Inventário explícito dos arquivos dos quatro esqueletos. Toda inclusão, remoção ou movimentação exige atualização deliberada deste manifesto.",
   "templates": {
     "python": {
       "diretorio": "projeto",
