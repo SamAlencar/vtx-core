@@ -38,7 +38,7 @@ describe("módulo auth-supabase", () => {
       cpSync(path.join(raiz, "modulos/auth-supabase/src"), destino, { recursive: true });
       const entrada = path.join(temporario, "verificacao.ts");
       writeFileSync(entrada, 'import { criarPortaAuthSupabase } from "./lib/auth-supabase/adaptador";\nvoid criarPortaAuthSupabase;\n');
-      execFileSync("npx", ["tsc", "--noEmit", "--strict", "--skipLibCheck", "--moduleResolution", "bundler", "--module", "esnext", "--target", "ES2022", entrada], { cwd: raiz, stdio: "pipe" });
+      execFileSync("npx", ["tsc", "--ignoreConfig", "--noEmit", "--strict", "--skipLibCheck", "--moduleResolution", "bundler", "--module", "esnext", "--target", "ES2022", entrada], { cwd: raiz, stdio: "pipe" });
     } finally {
       rmSync(temporario, { recursive: true, force: true });
     }
