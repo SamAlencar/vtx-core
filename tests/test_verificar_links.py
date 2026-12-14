@@ -1,8 +1,10 @@
 from __future__ import annotations
+
 import os
 import tempfile
 import unittest
 from pathlib import Path
+
 from scripts.verificar_links import verificar
 
 class VerificarLinksTest(unittest.TestCase):
@@ -64,5 +66,5 @@ class VerificarLinksTest(unittest.TestCase):
         self.assertEqual(len(erros), 1)
         self.assertIn("link quebrado", erros[0])
 
-if __name__ == "__main__":
+\nif __name__ == "__main__":
     unittest.main()
