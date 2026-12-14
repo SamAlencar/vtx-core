@@ -46,7 +46,7 @@ def validar(documento: object, raiz: Path) -> list[str]:
         erros.append("versao deve ser 1")
     itens = documento.get("aprovacoes")
     if not isinstance(itens, list):
-        return erros + ["aprovacoes deve ser uma lista"]
+        return [*erros, "aprovacoes deve ser uma lista"]
 
     ids: set[str] = set()
     decisoes: set[str] = set()
