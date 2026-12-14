@@ -173,3 +173,21 @@ tarefas:
       catálogo identificam documentos sem metadados, referências quebradas e
       revisão vencida; mudanças de maturidade têm evidência. ROADMAP continua
       derivado exclusivamente do gerador oficial scripts/gerar_roadmap.py.
+      PR #286 integrado pela terceira frente no merge
+      bfb7e143f954d2d8cd9499e007af5c8ff1051f7e.
+      Quinto lote nesta branch feat/vtx-300-lote-processos-05: hospedagem-
+      por-cliente.md (PR #26, merge 8b67e78); devops-sre.md (PR #45,
+      merge 9d6748c; ajuste complementar PR #75, merge cd8d731);
+      fluxos/agente-ia.md (PR #27, merge 7fc6c8e);
+      fluxos/manutencao-evolucao.md (PR #45, merge 9d6748c);
+      supply-chain.md (PR #127, merge 326e6f5). Os PRs foram conferidos
+      como alterações dos documentos e as referências locais verificadas.
+      Os cinco registros ficam somente em curadoria pendente; nenhum campo
+      de maturidade, proprietário ou revisão foi inferido.
+      Teste cobre caminhos, tipos, proveniência, referências e ausência dos
+      campos não comprovados; CLI real passa a esperar 24 pendentes.
+      Parcial nomeado: 24 registros em curadoria pendente (4 + 5 + 5 + 5 + 5),
+      não são documentos com maturidade validada. Permanecem 6 registros
+      completos; VTX-300 continua em andamento e o aceite original permanece
+      inalterado. ROADMAP segue gerado exclusivamente por
+      scripts/gerar_roadmap.py.
