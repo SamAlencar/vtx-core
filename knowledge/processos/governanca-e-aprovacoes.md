@@ -47,7 +47,6 @@ O repositório está público temporariamente: registre somente resumos publicá
 ```
 Regras: pedidos agrupados no resumo diário ou semanal (um só lugar, para poupar o Samuel), no máximo 2 itens `Aprovação Samuel` por projeto (Scrumban §5) e **silêncio nunca é aprovação**.
 
-
 ### 4.1 Aprovações por entrega e agrupamento (VTX-286)
 
 A unidade de acompanhamento é a entrega identificada por tarefa e PR. Para cada entrega, registre separadamente:
