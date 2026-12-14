@@ -69,7 +69,7 @@ Se ainda não recebeu uma tarefa real, faça somente este exercício de leitura,
 3. Diga qual seria o primeiro passo reversível (A0), qual exemplo exigiria aprovação (A2) e qual exemplo é proibido (A3).
 4. Não escolha uma tarefa para executar nem altere o backlog sem designação do Orquestrador.
 
-Quando receber uma tarefa real, trabalhe somente nela: confirme o escopo, crie/ use uma branch própria, faça a menor alteração suficiente e execute a verificação indicada. Não faça deploy, gasto, comunicação externa, acesso a dados pessoais ou mudança de permissão sem a aprovação correspondente.
+Quando receber uma tarefa real, trabalhe somente nela: confirme o escopo, crie/use uma branch própria, faça a menor alteração suficiente e execute a verificação indicada. Não faça deploy, gasto, comunicação externa, acesso a dados pessoais ou mudança de permissão sem a aprovação correspondente.
 
 ### Minutos 8–10: entregar um checkpoint
 
