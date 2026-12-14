@@ -218,3 +218,53 @@ documentos:
       - scripts/backup.py
       - tests/test_backup.py
       - backlog/2026-12-13.yaml
+
+  - caminho: knowledge/operacao/hospedagem-por-cliente.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #26 (merge 8b67e78), que adicionou esta política técnica de hospedagem por cliente. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - backlog/SCHEMA.md
+      - templates/web-next/docs/runbook.md
+      - knowledge/ferramentas/hospedagem/vercel.md
+      - knowledge/ferramentas/ci-cd/cloudflare.md
+  - caminho: knowledge/operacao/devops-sre.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que alterou este guia operacional e o alinhamento de suporte; PR #75 (merge cd8d731) registra ajuste posterior de hospedagem/rollback. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - agents/devops-sre.md
+      - knowledge/engenharia/git-e-ci-cd.md
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - knowledge/operacao/observabilidade.md
+      - knowledge/operacao/suporte-e-sla.md
+      - templates/web-next/docs/postmortems/0000-modelo.md
+  - caminho: knowledge/processos/fluxos/agente-ia.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #27 (merge 7fc6c8e), que adicionou este fluxo de projeto para agente de IA ou IA embutida e atualizou a triagem relacionada. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - backlog/projeto.yaml
+      - knowledge/operacao/hospedagem-por-cliente.md
+      - knowledge/processos/porta-para-producao.md
+  - caminho: knowledge/processos/fluxos/manutencao-evolucao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que atualizou este fluxo de manutenção e evolução em conjunto com o pacote técnico de suporte. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/operacao/suporte-e-sla.md
+      - knowledge/operacao/devops-sre.md
+      - knowledge/ferramentas/README.md
+  - caminho: knowledge/seguranca/supply-chain.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #127 (merge 326e6f5), que adicionou a política de supply chain, seu validador e testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/validar_supply_chain.py
+      - tests/test_supply_chain.py
+      - docs/planos/2026-12-12-supply-chain.md
+      - knowledge/INDEX.md
