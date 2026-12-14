@@ -178,3 +178,43 @@ documentos:
       - knowledge/processos/fluxos/agente-ia.md
       - knowledge/ferramentas/README.md
       - backlog/2026-11-24.yaml
+- caminho: knowledge/processos/operacao-de-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que alterou o processo de operação de agentes e documentos relacionados. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_agents_md.py
+      - .cursor/rules/papeis/planejamento.mdc
+      - knowledge/processos/topologia-de-agentes.md
+  - caminho: knowledge/processos/orientacoes-agentes-ia.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que adicionou o mapeamento das orientações de agentes de IA. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-11-26-vtx-221-224.md
+      - knowledge/processos/topologia-de-agentes.md
+      - knowledge/seguranca/auditoria-de-skills.md
+  - caminho: knowledge/processos/topologia-de-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que adicionou a topologia de agentes e critérios de separação de papéis. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-11-26-vtx-221-224.md
+      - tests/test_agents_md.py
+      - knowledge/processos/operacao-de-agentes.md
+  - caminho: knowledge/operacao/suporte-e-sla.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que adicionou o pacote técnico de manutenção, SLA e suporte. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_suporte_sla.py
+      - knowledge/operacao/devops-sre.md
+      - templates/web-next/docs/runbook.md
+  - caminho: knowledge/operacao/backup-e-restauracao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #188 (merge b3ad2bf), que adicionou a política técnica de backup e restauração. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/backup.py
+      - tests/test_backup.py
+      - backlog/2026-12-13.yaml
