@@ -43,7 +43,7 @@ class TestSandboxCodigoIA(unittest.TestCase):
         self.assertIn('src="$SANDBOX_DIR",dst=/workspace,readonly', comando)
         self.assertNotIn('src="$HOME"', comando)
         self.assertNotIn('src="/"', comando)
-        self.assertIn("somente o arquivo", bloco.lower())
+        self.assertIn("somente o arquivo", bloco.lower().replace("**", ""))
         # .env* e ~/.ssh são citados como exclusões documentais, não mounts.
 
     def test_documento_fica_fora_do_roteamento_com_justificativa(self):
