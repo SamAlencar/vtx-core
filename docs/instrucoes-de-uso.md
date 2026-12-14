@@ -14,7 +14,7 @@ O `vtx-core` é o núcleo reutilizável da VTX, software house operada por agent
 2. Descreva o resultado desejado ou informe um ID do backlog; o Orquestrador deve confirmar escopo, prioridade, responsável e critério de aceite.
 3. Aprove somente decisões A2 (definição abaixo). Não é necessário aprovar cada escolha reversível.
 4. Acompanhe o andamento no `knowledge/ROADMAP.md` e no diário em `backlog/AAAA-MM-DD.yaml`.
-5. Na fase atual de desenvolvimento do repositório-base, o verificador autorizado é o único responsável pela integração e deve executar `scripts/mesclar_pr.sh <numero-do-pr>` como caminho exclusivo de merge; o script confere CI verde e veredito aprovado na HEAD exata antes de chamar o GitHub. Não faça merge manual nem use `gh pr merge` diretamente. O produtor não integra o próprio PR. Na futura operação com clientes, aplicam-se os portões formais de produção e identidade independente descritos no SOP.
+5. Na fase atual de desenvolvimento do repositório-base, o verificador autorizado (Devi) sincroniza e valida o PR e, após CI verde e veredito **Aprovado** na HEAD exata, faz a integração pela API do GitHub. O produtor não integra o próprio PR e auto-merge é proibido. `scripts/mesclar_pr.sh <n>` permanece como ferramenta auxiliar opcional, não como caminho exclusivo nem substituto da integração pela API. Na futura operação com clientes, aplicam-se os portões formais de produção e identidade independente descritos no SOP.
 
 ### Onde olhar
 
@@ -81,7 +81,7 @@ Registre o handoff como artefato no diário e, quando houver alteração version
 - **Riscos e dependências:** bloqueios, riscos conhecidos e dependências ainda abertas.
 - **Próximo passo:** uma ação objetiva, responsável e condição para retomada.
 
-Não deixe o handoff apenas na conversa: atualize o diário do dia e o corpo do PR para que outro agente consiga continuar sem depender do histórico. Quem produz não aprova o próprio trabalho. Na fase atual, o verificador autorizado sincroniza a branch e executa exclusivamente `scripts/mesclar_pr.sh <numero-do-pr>`, que confirma CI verde e revisão aprovada na HEAD exata antes de integrar; não há merge manual nem `gh pr merge` direto. O produtor não faz merge. A operação com clientes seguirá os portões próprios do SOP.
+Não deixe o handoff apenas na conversa: atualize o diário do dia e o corpo do PR para que outro agente consiga continuar sem depender do histórico. Quem produz não aprova o próprio trabalho. Na fase atual, o verificador autorizado (Devi) confirma CI verde e veredito **Aprovado** na HEAD exata e integra o PR pela API do GitHub. O produtor não faz merge do próprio PR e auto-merge é proibido. `scripts/mesclar_pr.sh <n>` é ferramenta auxiliar opcional, não caminho exclusivo. A operação com clientes seguirá os portões próprios do SOP.
 
 ### Checklist de saída do onboarding
 
