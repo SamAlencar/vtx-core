@@ -102,8 +102,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 10
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/fluxo-entre-agentes.md
+  notas: 'SOP em duas fases: desenvolvimento excepcional do repositório-base (verificador autorizado mescla após CI verde e revisão na HEAD exata; produtor não integra o próprio PR) e futura operação com clientes (integração automática, identidade diferente VTX-227 como meta). Estado allow_auto_merge=false registrado como pendência VTX-250. PR #220 sincronizado; CI e revisão na HEAD final pendentes. Aceite: documentos distinguem as fases, VTX-227 como meta, diário registrado e testes de contrato verdes.'
+
 - id: VTX-066
   titulo: Guia de classificação e triagem de projetos (inclui híbridos)
   fase: F1

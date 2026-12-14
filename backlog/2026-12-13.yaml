@@ -129,3 +129,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Pedido e critérios de aceite preservados no backlog mestre. PR #219 separa contagens de tarefas distintas e unidades ponderadas (P/M=1, G=2). Revisão independente identificou divergência entre ROADMAP e gerador; branch sincronizada com a main atual e ROADMAP regenerado pelo gerador; CI e revisão na HEAD exata pendentes. Parcial: filtro F11/F13/clientes-pilotos."
+
+  - id: VTX-010
+    titulo: "Fluxo de trabalho entre agentes (SOP)"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #220 sincronizado com a main atual. SOP distingue fase excepcional atual de desenvolvimento do repositório-base (verificador autorizado mescla após CI verde e revisão aprovada na HEAD exata; produtor não integra o próprio PR) da futura operação com clientes (integração automática e review autenticado por identidade diferente). VTX-227 registrada como meta futura, sem gate atual de identidade. Mojibake verificado e ausente em porta-para-producao.md. ROADMAP regenerado pelo gerador oficial. CI e revisão na HEAD final pendentes."
