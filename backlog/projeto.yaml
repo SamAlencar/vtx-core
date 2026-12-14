@@ -3026,8 +3026,27 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_catalogo_coringa.py
-  notas: 'Origem: achados A-09 e A-11 do PR #154. Incremento inicial, incluindo o guia VS Code catalogado no PR #208 como experimental e o relatório Gitleaks catalogado no PR #213, ambos com evidência; knowledge/catalogo.yaml registra metadados com evidência para 6 de 108 documentos Markdown catalogáveis; scripts/validar_catalogo.py detecta ausência de registro, campos ausentes, tipo/maturidade inválidos, referências locais quebradas/fora do repositório e revisão vencida. knowledge/INDEX.md documenta o processo e a cobertura incremental. Testes novos cobrem ausência, metadado, referência, vencimento e maturidade, preservando os testes do catálogo de recursos. Restam 102 documentos sem registro; não inferir proprietário, maturidade ou revisão. Tarefa permanece em andamento até curadoria dos registros restantes. Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.'
-
+  notas: >-
+    Origem: achados A-09 e A-11 do PR #154. Incremento inicial preservado:
+    6 registros completos em knowledge/catalogo.yaml; a cobertura permanece
+    incremental e o aceite original continua exigindo detecção de ausência,
+    campos ausentes, referências quebradas e revisão vencida. Lote documental
+    inicial: quatro documentos de processos registrados somente como
+    curadoria pendente, com tipo, proveniência por PR e referências locais:
+    fluxo-entre-agentes.md e porta-para-producao.md no PR #220 (merge 661e96a),
+    pacote-de-contexto.md no PR #177 (merge 504fc34) e
+    governanca-e-aprovacoes.md no PR #242 (merge 620a501). Esses PRs comprovam
+    alterações nos arquivos, não maturidade, proprietário ou data/intervalo
+    de revisão; tais campos foram deliberadamente omitidos. O validador
+    reconhece curadoria pendente, verifica tipo/evidência/referências e recusa
+    qualquer atribuição desses campos nesse estado; registros completos
+    continuam sujeitos a todos os campos obrigatórios. INDEX e testes cobrem
+    o contrato. VTX-300 permanece em andamento: os quatro registros não
+    satisfazem o aceite de metadados completos; os demais documentos sem
+    registro continuam pendentes. Não inferir proprietário, maturidade ou
+    revisão. Aceite: índice e catálogo identificam documentos sem
+    metadados, links/referências quebrados e revisão vencida; mudanças de
+    maturidade têm evidência.
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
   fase: F6

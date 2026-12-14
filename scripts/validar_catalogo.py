@@ -62,9 +62,21 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
         if caminho in por_caminho:
             erros.append(f"{caminho}: registro duplicado")
         por_caminho[caminho] = item
-        for campo in DOC_FIELDS:
+        curadoria = item.get("curadoria")
+        if curadoria not in (None, "pendente"):
+            erros.append(f"{caminho}: curadoria inválida: {curadoria}")
+        campos = ("tipo", "evidencia") if curadoria == "pendente" else DOC_FIELDS
+        for campo in campos:
             if item.get(campo) in (None, ""):
                 erros.append(f"{caminho}: metadado ausente: {campo}")
+        if curadoria == "pendente":
+            if not item.get("referencias"):
+                erros.append(f"{caminho}: curadoria pendente sem referências")
+            for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                if item.get(campo) not in (None, ""):
+                    erros.append(
+                        f"{caminho}: curadoria pendente não pode declarar {campo}"
+                    )
         if item.get("tipo") and item["tipo"] not in TIPOS:
             erros.append(f"{caminho}: tipo inválido: {item['tipo']}")
         if item.get("maturidade") and item["maturidade"] not in MATURIDADES:
@@ -140,9 +152,16 @@ def main():
         )
         if outros:
             raise SystemExit(1)
+    pendentes = sum(
+        item.get("curadoria") == "pendente"
+        for item in catalogo.get("documentos", [])
+    )
+    completos = len(catalogo.get("documentos", [])) - pendentes
+    sem_registro = sum("sem registro de metadados" in erro for erro in erros)
     print(
         f"catálogo de recursos ok: {len(recursos['recursos'])} recursos; "
-        f"documentos catalogados: {len(catalogo['documentos'])}"
+        f"documentos com metadados completos: {completos}; "
+        f"curadoria pendente: {pendentes}; sem registro: {sem_registro}"
     )
 
 

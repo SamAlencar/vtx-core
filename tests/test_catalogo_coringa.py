@@ -1,3 +1,4 @@
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,6 +12,19 @@ from validar_catalogo import validar, validar_documentos
 
 
 class TestCatalogoCoringa(unittest.TestCase):
+    def test_validador_cli_catalogo_documental_real(self):
+        resultado = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/validar_catalogo.py")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            resultado.returncode, 0, resultado.stdout + resultado.stderr
+        )
+        self.assertIn("documentos com metadados completos: 6", resultado.stdout)
+        self.assertIn("curadoria pendente: 4", resultado.stdout)
+
     def test_catalogo_real_valido(self):
         import yaml
 
@@ -140,6 +154,45 @@ class TestCatalogoDocumental(unittest.TestCase):
         item = self.registro(maturidade="pronto")
         erros = self.validar_local([item])
         self.assertTrue(any("maturidade inválida" in e for e in erros))
+
+    def test_registro_pendente_nao_inventa_maturidade_responsavel_ou_revisao(self):
+        item = {
+            "caminho": "knowledge/a.md",
+            "tipo": "processo",
+            "curadoria": "pendente",
+            "evidencia": "PR #123 alterou o documento; proveniência não prova maturidade.",
+            "referencias": ["knowledge/b.md"],
+        }
+        erros = self.validar_local([item])
+        self.assertFalse(any("metadado ausente" in erro for erro in erros))
+        self.assertTrue(
+            any("knowledge/b.md: sem registro de metadados" in erro for erro in erros)
+        )
+        for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+            self.assertNotIn(campo, item)
+
+    def test_registro_pendente_exige_evidencia_e_referencias(self):
+        item = {
+            "caminho": "knowledge/a.md",
+            "tipo": "processo",
+            "curadoria": "pendente",
+            "referencias": [],
+        }
+        erros = self.validar_local([item])
+        self.assertTrue(any("metadado ausente: evidencia" in e for e in erros))
+        self.assertTrue(any("curadoria pendente sem referências" in e for e in erros))
+
+    def test_registro_pendente_recusa_maturidade_inferida(self):
+        item = {
+            "caminho": "knowledge/a.md",
+            "tipo": "processo",
+            "curadoria": "pendente",
+            "maturidade": "validado",
+            "evidencia": "PR #123 alterou o documento.",
+            "referencias": ["knowledge/b.md"],
+        }
+        erros = self.validar_local([item])
+        self.assertTrue(any("não pode declarar maturidade" in e for e in erros))
 
     def test_referencia_fora_do_repositorio_e_recusada(self):
         item = self.registro(referencias=["../fora.md"])
