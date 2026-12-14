@@ -84,7 +84,7 @@ def _ondas(t: dict, por_id: dict, memo: dict, pilha: list[str] | None = None) ->
     tid = t["id"]
     if tid in pilha:
         inicio = pilha.index(tid)
-        ciclo = pilha[inicio:] + [tid]
+        ciclo = [*pilha[inicio:], tid]
         raise ValueError(f"ciclo em depende_de: {' -> '.join(ciclo)}")
     if tid in memo:
         return memo[tid]
