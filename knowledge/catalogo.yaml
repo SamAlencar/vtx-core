@@ -318,3 +318,53 @@ documentos:
       - knowledge/templates/projeto.md
       - projects/README.md
       - tests/test_isolamento_clientes.py
+
+  - caminho: knowledge/processos/fluxos/api-integracoes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou e revisou links deste fluxo na matriz ferramenta × fluxo; o PR alterou este arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/stack-de-referencia.md
+      - templates/api/README.md
+  - caminho: knowledge/processos/fluxos/app-mobile.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #1 (merge 6c7bf77), que adicionou este fluxo de projeto; PR #3 (merge 21647ba) também alterou o arquivo ao adicionar o link de retorno à matriz ferramenta × fluxo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/fluxos/api-integracoes.md
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/stack-de-referencia.md
+  - caminho: knowledge/seguranca/lgpd-compliance.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #63 (merge b1a28d2), que adicionou o guia técnico de LGPD e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/tecnologia/modelagem-de-dados.md
+      - knowledge/processos/fluxos/agente-ia.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+  - caminho: knowledge/gestao/gestao-de-projetos.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #64 (merge a1306c4), que adicionou o guia de gestão de projetos, riscos e comunicação com cliente e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/scrum-kanban-agentes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - knowledge/templates/retrospectiva.md
+      - knowledge/gestao/estimativas.md
+  - caminho: knowledge/gestao/estimativas.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #65 (merge 64d518d), que adicionou o guia de estimativas e planejamento calibradas com dados do repositório. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/scrum-kanban-agentes.md
+      - knowledge/gestao/gestao-de-projetos.md
+      - knowledge/templates/retrospectiva.md
+      - backlog/SCHEMA.md

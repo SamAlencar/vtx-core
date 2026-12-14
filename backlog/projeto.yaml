@@ -3090,6 +3090,28 @@ tarefas:
     inalterado. ROADMAP continua derivado exclusivamente de
     scripts/gerar_roadmap.py.
 
+
+    PR #288 integrou o quinto lote pela terceira frente no merge
+    0e023dd7eb95ce153c6ef211178c35963ff8cbf8. Sexto lote:
+    mvp-poc.md, sistema-web-saas.md, site-landing-page.md e
+    entrevista-cliente.md (PR #3, merge 21647ba, que alterou os arquivos
+    para links de retorno à matriz) e isolamento-clientes.md (PR #22,
+    merge 4eea6e9). PR #291 integrou o sexto lote pela terceira frente no
+    merge 3d5a62a120cbd1438db94b165de45ee2495163d4. Sétimo lote nesta
+    branch: api-integracoes.md (PR #3, merge 21647ba), app-mobile.md
+    (PR #1, merge 6c7bf77), lgpd-compliance.md (PR #63, merge b1a28d2),
+    gestao-de-projetos.md (PR #64, merge a1306c4) e estimativas.md
+    (PR #65, merge 64d518d). Os PRs foram conferidos como alterações dos
+    documentos e referências locais verificadas. Os cinco registros ficam
+    somente em curadoria pendente; nenhum campo de maturidade, proprietário
+    ou revisão foi inferido. Teste cobre caminhos, tipos, proveniência,
+    referências e ausência dos campos não comprovados; CLI real passa a
+    esperar 34 pendentes. Parcial nomeado: 34 registros em curadoria
+    pendente (4 + 5 + 5 + 5 + 5 + 5 + 5), não são documentos com maturidade
+    validada. Permanecem 6 registros completos; VTX-300 segue em andamento,
+    aceite original preservado. ROADMAP continua derivado exclusivamente
+    de scripts/gerar_roadmap.py.
+
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
   fase: F6

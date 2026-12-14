@@ -23,7 +23,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
         self.assertIn("documentos com metadados completos: 6", resultado.stdout)
-        self.assertIn("curadoria pendente: 29", resultado.stdout)
+        self.assertIn("curadoria pendente: 34", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml
@@ -182,6 +182,39 @@ class TestCatalogoCoringa(unittest.TestCase):
             "knowledge/processos/fluxos/site-landing-page.md": ("PR #3", "processo"),
             "knowledge/processos/fluxos/entrevista-cliente.md": ("PR #3", "processo"),
             "knowledge/seguranca/isolamento-clientes.md": ("PR #22", "politica"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+
+    def test_setimo_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/fluxos/api-integracoes.md": ("PR #3", "processo"),
+            "knowledge/processos/fluxos/app-mobile.md": ("PR #1", "processo"),
+            "knowledge/seguranca/lgpd-compliance.md": ("PR #63", "guia"),
+            "knowledge/gestao/gestao-de-projetos.md": ("PR #64", "guia"),
+            "knowledge/gestao/estimativas.md": ("PR #65", "guia"),
         }
         registros = {
             item["caminho"]: item
