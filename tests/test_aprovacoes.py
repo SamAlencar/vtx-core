@@ -14,8 +14,8 @@ def _raiz(central=True):
     (raiz / "backlog").mkdir()
     if central:
         (raiz / "backlog" / "decisoes.yaml").write_text(
-            'vigente_desde: "2026-12-14"\\ndecisoes:\\n'
-            '  - id: A2-2026-002\\n    resultado: aprovada\\n',
+            'vigente_desde: "2026-12-14"\ndecisoes:\n'
+            '  - id: A2-2026-002\n    resultado: aprovada\n',
             encoding="utf-8",
         )
     return tmp, raiz
