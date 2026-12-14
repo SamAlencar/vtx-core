@@ -22,7 +22,7 @@ class TestValidarHandoff(unittest.TestCase):
         self.assertEqual(validar_documento(self.handoff), [])
 
     def test_campo_obrigatorio_ausente_falha(self):
-        for campo in ("origem", "destino", "tarefa", "estado", "evidencias",
+        for campo in ("schema_version", "origem", "destino", "tarefa", "estado", "evidencias",
                       "pendencias", "decisoes", "proximo_passo"):
             with self.subTest(campo=campo):
                 documento = dict(self.handoff)
