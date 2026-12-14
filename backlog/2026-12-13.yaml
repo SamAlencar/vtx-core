@@ -45,9 +45,9 @@ tarefas:
   - id: VTX-267
     titulo: "Protocolo search-first"
     area: "Processo"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
-    notas: "Três simulações documentais: reuso de Zod no template API (A0), reuso da skill de diagramas com licença MIT e pin conferidos (A0), rejeição de Vercel Agent Skills sem licença declarada (não copiar). Testes verificam as fontes locais citadas e a decisão; nenhum código externo foi clonado, instalado ou executado. CI e revisão independente ainda pendentes; tarefa permanece em andamento."
+    notas: "PR #198 integrado automaticamente em 13/12/2026 (merge b121063f85859a82a6a2933853313626894ecf63); revisão independente aprovada na HEAD 801bc3092294af10cbc5bc5e2f568a9a18308b8b e CI run 49177156425 success (12 checks). Três simulações documentais registram reuso de Zod local (A0), reuso de skill MIT com pin/licença conferidos (A0) e rejeição de candidato sem licença; nenhum código externo foi executado."
   - id: VTX-271
     titulo: "Capacidade e escalação"
     area: "Processo"
@@ -65,7 +65,7 @@ tarefas:
     area: "Base de Conhecimento"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Incremento inicial: catálogo estruturado com 5/107 documentos; neste lote, knowledge/templates/vscode/README.md foi classificado como guia experimental, com proprietário, data e evidências sustentados pelos PRs VTX-237 a VTX-244. A sessão real no VS Code continua pendente na VTX-279, portanto maturidade não foi elevada a validado. Validador detecta ausência, campos, maturidade/tipo, referências quebradas e revisão vencida. Restam 102 documentos sem registro; não inferir metadados."
+    notas: "Incremento inicial: catálogo estruturado com 6/108 documentos catalogáveis, incluindo o relatório Gitleaks catalogado no PR #213; knowledge/templates/vscode/README.md permanece classificado como guia experimental, com proprietário, data e evidências sustentados pelos PRs VTX-237 a VTX-244. A sessão real no VS Code continua pendente na VTX-279, portanto maturidade não foi elevada a validado. Validador detecta ausência, campos, maturidade/tipo, referências quebradas e revisão vencida. Restam 102 documentos sem registro; não inferir metadados."
   - id: VTX-249
     titulo: "Painel monitorado"
     area: "Plataforma interna"
