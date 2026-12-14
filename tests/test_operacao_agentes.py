@@ -32,6 +32,15 @@ class TestOperacaoDeAgentes(unittest.TestCase):
         self.assertIn("tokens, credenciais e dados pessoais reais nunca entram", self.texto)
         self.assertIn("Nunca registrar valores de secrets", self.texto)
 
+    def test_handoff_aponta_para_checkpoint_unico(self):
+        self.assertIn("checkpoint mínimo do §9 como fonte única", self.texto)
+        self.assertNotIn("Nota de handoff (inspirada", self.texto)
+
+    def test_merge_e_responsabilidade_do_verificador_apos_portoes(self):
+        self.assertIn("a sessão produtora não integra o próprio PR", self.texto)
+        self.assertIn("o verificador autorizado realiza o merge", self.texto)
+        self.assertIn("CI verde, revisão independente aprovada na HEAD exata", self.texto)
+
     def test_nao_impoe_quantidade_fixa_de_tarefas_ou_ferramenta_opcional(self):
         self.assertIn("não é uma meta fixa", self.texto)
         self.assertIn("Graphify somente se já estiver instalado e autorizado", self.texto)
