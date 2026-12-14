@@ -76,7 +76,7 @@ class TestPrever(unittest.TestCase):
             _t("X1", 1, tamanho="M"),
             _t("X2", 2, status="aguardando", tamanho="G"),
         ]}
-        texto = "\\n".join(secao_markdown(prever(proj, self.dias), {"F1": "Um"}))
+        texto = "\n".join(secao_markdown(prever(proj, self.dias), {"F1": "Um"}))
         self.assertIn("Executáveis (tarefas; unidades)", texto)
         self.assertIn("1 tarefa; 1 unidade de esforço", texto)
         self.assertIn("1 tarefa; 2 unidades de esforço", texto)
