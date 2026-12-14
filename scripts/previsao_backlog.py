@@ -112,8 +112,12 @@ def prever(projeto: dict, dias: list[dict]) -> dict:
             f["apos_otimista"] = _corridos(f["itens_ag"], tp["p50"], 1, tp["fracao"])
             f["apos_realista"] = _corridos(f["itens_ag"], tp["p15"], f["ondas_ag"], tp["fracao"])
     itens_ag = sum(f["itens_ag"] for f in fases.values())
+    tarefas_exec = sum(f["exec"] for f in fases.values())
+    tarefas_ag = sum(f["aguardando"] for f in fases.values())
     ondas_ag = max((f["ondas_ag"] for f in fases.values()), default=0)
     geral = {
+        "tarefas": tarefas_exec,
+        "tarefas_ag": tarefas_ag,
         "itens": acum,
         "otimista": _corridos(acum, tp["p50"], 1, tp["fracao"]),
         "realista": _corridos(acum, tp["p15"], ondas_max, tp["fracao"]),
@@ -147,13 +151,13 @@ def secao_markdown(prev: dict, nomes: dict) -> list[str]:
         f"Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/previsao_backlog.py`. "
         f"Janela de {JANELA_DIAS} dias: {tp['dias_ativos']} dias ativos ({round(100 * tp['fracao'])}%), "
         f"throughput por dia ativo P50 {_num(tp['p50'])} e P15 {_num(tp['p15'])} tarefas. "
-        "A unidade é a tarefa nos dois lados: o throughput conta tarefas concluídas (o histórico já mistura P e M), "
-        "então P e M valem 1 tarefa e G vale 2 (será quebrada no refinamento antes de executar). "
+        "A tabela separa tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). "
+        "O throughput histórico conta tarefas concluídas; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. "
         "Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). "
         "Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: "
         "a coluna mostra a duração depois da liberação.",
         "",
-        "| Fase | Executáveis (tarefas) | Otimista | Realista | Aguardando (tarefas) | Após liberação | G a refinar |",
+        "| Fase | Executáveis (tarefas; unidades) | Otimista | Realista | Aguardando (tarefas; unidades) | Após liberação | G a refinar |",
         "|---|---|---|---|---|---|---|",
     ]
     ordem = [k for k in nomes if k in prev["fases"]] + [k for k in prev["fases"] if k not in nomes]
@@ -166,8 +170,8 @@ def secao_markdown(prev: dict, nomes: dict) -> list[str]:
         out.append(f"| {fid} — {nomes.get(fid, fid)} | {f['exec']} ({f['itens']}) | {ot} | {re_} | {ag} | {apos} | {f['g'] or '—'} |")
     out += [
         "",
-        f"- **Geral, só executáveis ({g['itens']} tarefas):** otimista {_data(b, g['otimista'])}, realista {_data(b, g['realista'])}.",
-        f"- **Backlog inteiro ({g['itens'] + g['itens_ag']} tarefas), se todas as liberações viessem na data-base:** "
+        f"- **Geral, só executáveis ({g['tarefas']} tarefas; {g['itens']} unidades de esforço):** otimista {_data(b, g['otimista'])}, realista {_data(b, g['realista'])}.",
+        f"- **Backlog inteiro ({g['tarefas'] + g['tarefas_ag']} tarefas; {g['itens'] + g['itens_ag']} unidades de esforço), se todas as liberações viessem na data-base:** "
         f"otimista {_data(b, g['tudo_otimista'])}, realista {_data(b, g['tudo_realista'])}. "
         "Cada semana de espera por liberação empurra essas datas.",
         "- Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).",
