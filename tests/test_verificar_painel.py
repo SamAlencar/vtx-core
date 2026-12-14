@@ -114,6 +114,22 @@ class TestFrescor(Base):
         self.assertFalse(res["ok"])
         self.assertIn("ainda diverge", res["alertas"][0])
 
+    def test_divergencia_sem_historico_de_mudanca_alerta(self):
+        # Sem timestamp confiável, divergência não pode ser tratada como painel em dia.
+        res = vp.verificar(
+            painel(0, 2, "2026-12-11"),
+            self.backlog,
+            AGORA,
+            2.0,
+            AGORA - timedelta(hours=8),
+            [],
+        )
+        self.assertFalse(res["ok"])
+        self.assertTrue(
+            any("não há data de mudança do backlog" in alerta for alerta in res["alertas"]),
+            res["alertas"],
+        )
+
 
 class TestVazamento(Base):
     def test_painel_real_sem_vazamento(self):

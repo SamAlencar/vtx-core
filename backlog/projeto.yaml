@@ -1018,27 +1018,24 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 101
-  status: aguardando
+  status: concluído
   tamanho: M
-  entregavel: 'vtx-acompanhamento/verificador/'
+  entregavel: 'scripts/verificar_status_conexoes.py + tests/test_status_conexoes.py + projects/CONEXOES.md'
   depende_de:
   - VTX-115
   - VTX-089
   notas: >-
-    Aceite: consultar localmente os dois manifestos de conexões, validar estrutura,
-    IDs e referências ao catálogo F12; listar metadados e contagens por status
-    declarado; tratar manifesto vazio; omitir integralmente segredo_ref e valores
-    de credenciais; falhas não podem ecoar conteúdo do manifesto. A palavra ativa
-    descreve apenas o estado declarado, sem afirmar conectividade, autenticação,
-    disponibilidade ou saúde. Não resolver segredos, ler ambiente, chamar rede,
-    escrever arquivos, gerar/publicar JSON, ativar conexões ou introduzir MCP,
-    serviço, token novo ou custo. Implementação parcial no PR #322: scripts/
-    verificar_status_conexoes.py, tests/test_status_conexoes.py e
-    projects/CONEXOES.md; CI anterior 18/18 na HEAD 4c9dc2d. Revisão independente
-    devolveu essa HEAD por reconciliação pendente do diário, backlog e ROADMAP;
-    manter em andamento até nova revisão aprovada e merge confirmado. Dependências
-    VTX-115 e VTX-089 integradas. A decisão A2-2026-001 removeu somente o gatilho
-    comercial; token novo em serviço e qualquer ativação continuam exigindo A2
+    Aceite concluído: verificador local dos dois manifestos, validação de estrutura,
+    IDs e catálogo F12, resumo por status declarado, manifesto vazio e saída sem
+    segredo_ref ou valores de credenciais. O estado ativa é declarativo; não prova
+    conectividade, autenticação, disponibilidade ou saúde. Sem resolução de segredos,
+    leitura de ambiente, rede, escrita, JSON, ativação, MCP, serviço, token novo,
+    deploy ou custo. PR #322 aprovado pela terceira frente na HEAD exata
+    764c707c207513cd149a4c7b38aabc12ad028a62; CI run 49421138327 completed/success,
+    18/18 jobs. Merge confirmado em e608cd5b7fd8ef447b1e3a1cd801598013fdf425.
+    CI pós-merge run 49421685196 completed/success, 18/18 jobs, na HEAD do merge.
+    Dependências VTX-115 e VTX-089 integradas. A2-2026-001 removeu somente o
+    gatilho comercial; ativação, segredo ou serviço continuam exigindo A2
     individual explícita de Samuel.
 - id: VTX-090
   titulo: 'Painel Markdown (semana 1): portfólio, fases e progresso'
