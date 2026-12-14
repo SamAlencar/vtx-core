@@ -1,5 +1,6 @@
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { criarPortaAuthSupabase } from "../../modulos/auth-supabase/src/adaptador";
@@ -38,7 +39,22 @@ describe("módulo auth-supabase", () => {
       cpSync(path.join(raiz, "modulos/auth-supabase/src"), destino, { recursive: true });
       const entrada = path.join(temporario, "verificacao.ts");
       writeFileSync(entrada, 'import { criarPortaAuthSupabase } from "./lib/auth-supabase/adaptador";\nvoid criarPortaAuthSupabase;\n');
-      execFileSync("npx", ["tsc", "--ignoreConfig", "--noEmit", "--strict", "--skipLibCheck", "--moduleResolution", "bundler", "--module", "esnext", "--target", "ES2022", entrada], { cwd: raiz, stdio: "pipe" });
+
+      // Resolve o compilador instalado no próprio template; não depende do download/seleção via npx.
+      const requireLocal = createRequire(import.meta.url);
+      const tscLocal = requireLocal.resolve("typescript/bin/tsc");
+      const compilacao = spawnSync(process.execPath, [
+        tscLocal, "--noEmit", "--strict", "--skipLibCheck",
+        "--moduleResolution", "bundler", "--module", "esnext",
+        "--target", "ES2022", entrada,
+      ], { cwd: raiz, encoding: "utf8" });
+      const diagnostico = [
+        `status: ${compilacao.status ?? "sem status"}`,
+        compilacao.error ? `erro ao iniciar: ${compilacao.error.message}` : "",
+        compilacao.stdout ? `stdout:\n${compilacao.stdout}` : "",
+        compilacao.stderr ? `stderr:\n${compilacao.stderr}` : "",
+      ].filter(Boolean).join("\n");
+      expect(compilacao.status, `TypeScript local falhou ao compilar a instalação.\n${diagnostico}`).toBe(0);
     } finally {
       rmSync(temporario, { recursive: true, force: true });
     }
