@@ -2607,7 +2607,7 @@ tarefas:
   status: em andamento
   tamanho: P
   entregavel: .github/dependabot.yml
-  notas: 'PR #244 integrado no merge 7595fd3; política alinhada à governança vigente e revisão independente aprovada na HEAD f8bd628 (CI 12/12). Aceite: PRs semanais agrupados por ecossistema, CI verde exigido e nada mescla sem veredito. Follow-ups abertos: teste precisa provar os conjuntos de update-types por grupo (major isolado de minor/patch; npm sem grupo major) e sincronização do status mestre com o diário. O gate ci-required já tem teste de falha para failure, skipped e cancelled em tests/test_ci_portoes.py. Aceite do follow-up permanece pendente até CI verde e revisão independente desta HEAD.'
+  notas: 'PR #244 integrado no merge 7595fd3; política alinhada à governança vigente e revisão independente aprovada na HEAD f8bd628 (CI 12/12). Follow-ups técnicos fechados pelo PR #248: HEAD aprovada 6377c4b4e539a5007f4785fd4c573bfba7ffe282, CI run 49289987075 success (12/12, incluindo ci-required), merge 13a3ead49471f1ec6761fb66e7cab8fa73ecfadc. O teste compara os conjuntos de update-types por grupo, exige major separado para pip e GitHub Actions e somente minor/patch para npm; também exige patterns e rejeita mistura de major com minor/patch. O teste do gate ci-required já cobre success, failure, skipped e cancelled. Status mestre sincronizado com o diário. Aceite: PRs semanais agrupados por ecossistema, CI verde exigido e nada mescla sem veredito. VTX-259 permanece em andamento; este registro não declara conclusão funcional nem altera configuração do Dependabot, branch protection ou permissões. Sem A2.'
 - id: VTX-260
   titulo: 'Auditoria periódica do repositório com geração de tarefas'
   fase: F8
