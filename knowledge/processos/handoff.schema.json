@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "handoff.schema.json",
+  "title": "VTX Agent Handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "origem",
+    "destino",
+    "tarefa",
+    "estado",
+    "evidencias",
+    "pendencias",
+    "decisoes",
+    "proximo_passo"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "origem": { "type": "string", "minLength": 1 },
+    "destino": { "type": "string", "minLength": 1 },
+    "tarefa": { "type": "string", "minLength": 1 },
+    "estado": {
+      "type": "string",
+      "enum": ["pronto", "em andamento", "bloqueado", "concluído"]
+    },
+    "evidencias": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tipo", "referencia"],
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": ["pr", "commit", "teste", "arquivo", "checklist", "outro"]
+          },
+          "referencia": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "pendencias": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "decisoes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A1", "A2"],
+      "properties": {
+        "A1": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "A2": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "proximo_passo": { "type": "string", "minLength": 1 }
+  }
+}

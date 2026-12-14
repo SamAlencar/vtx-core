@@ -1,0 +1,55 @@
+"""Contrato VTX-253: payload válido passa; campos ausentes e valores inválidos falham."""
+import unittest
+
+from scripts.validar_handoff import validar_documento
+
+
+class TestValidarHandoff(unittest.TestCase):
+    def setUp(self):
+        self.handoff = {
+            "schema_version": 1,
+            "origem": "agente-implementador",
+            "destino": "agente-revisor",
+            "tarefa": "VTX-253: entregar schema validável",
+            "estado": "pronto",
+            "evidencias": [{"tipo": "teste", "referencia": "tests/test_validar_handoff.py"}],
+            "pendencias": [],
+            "decisoes": {"A1": ["Contrato sem transições de estado."], "A2": []},
+            "proximo_passo": "Revisar o PR sem executar merge.",
+        }
+
+    def test_handoff_completo_e_valido(self):
+        self.assertEqual(validar_documento(self.handoff), [])
+
+    def test_campo_obrigatorio_ausente_falha(self):
+        for campo in ("origem", "destino", "tarefa", "estado", "evidencias",
+                      "pendencias", "decisoes", "proximo_passo"):
+            with self.subTest(campo=campo):
+                documento = dict(self.handoff)
+                documento.pop(campo)
+                self.assertTrue(validar_documento(documento), campo)
+
+    def test_estado_e_decisao_invalidos_falham(self):
+        documento = dict(self.handoff)
+        documento["estado"] = "autorizado"
+        self.assertTrue(validar_documento(documento))
+        documento = dict(self.handoff)
+        documento["decisoes"] = {"A1": []}
+        self.assertTrue(validar_documento(documento))
+
+    def test_evidencia_vazia_ou_sem_referencia_falha(self):
+        documento = dict(self.handoff)
+        documento["evidencias"] = []
+        self.assertTrue(validar_documento(documento))
+        documento = dict(self.handoff)
+        documento["evidencias"] = [{"tipo": "teste"}]
+        self.assertTrue(validar_documento(documento))
+
+    def test_chave_extra_falha(self):
+        documento = dict(self.handoff)
+        documento["aprovar_merge"] = True
+        self.assertTrue(validar_documento(documento))
+
+
+if __name__ == "__main__":
+    unittest.main()
