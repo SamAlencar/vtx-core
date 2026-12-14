@@ -51,7 +51,7 @@ Ficou de fora, com motivo: especialistas de `agents/especialistas.md` como agent
 - `.github/hooks/guardrails.json` — dono: Orquestrador. `preToolUse` nega ferramenta que toque segredo/credencial ou force push/`main`, espelhando `.cursor/cli.json`; `sessionEnd` roda `scripts/validar_backlog.py` sem bloquear. Permissão: só negar o já proibido, nunca aprovar merge, deploy ou gasto. Como desligar: remover o arquivo (ou a entrada do evento) num PR revisado; desligar localmente não muda o padrão do repositório.
 - `.vscode/mcp.json` — dono: Orquestrador. Nasce com `servers: {}` porque nenhum servidor MCP está adotado; servidor novo ou credencial nova é A2 do Samuel, entra sem segredo no arquivo (variável de ambiente ou input do VS Code), menor privilégio e somente-leitura por padrão. Como desligar: remover o servidor do arquivo num PR revisado.
 
-Hook de guardrail: payload ilegível ou fora do formato resulta em allow (fail open), para não travar a sessão por erro de formato; as negações valem para os padrões conhecidos de segredo e comando destrutivo.
+Hook de guardrail: payload inválido resulta em deny (fail closed). O hook exige um envelope inequívoco com `toolArgs` ou `tool_input` como objeto (ou JSON serializado em objeto); payload ausente, ambíguo, ilegível ou com argumentos de outro tipo bloqueia a chamada. Payload válido sem padrão proibido continua em allow; os padrões conhecidos de segredo e comando destrutivo continuam em deny.
 
 ## Cliente na VTX-242
 
