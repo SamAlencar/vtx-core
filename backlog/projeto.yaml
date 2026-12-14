@@ -2538,12 +2538,12 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 15
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: knowledge/processos/handoff.md + validador
   depende_de:
   - VTX-087
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Handoff hoje é convenção em prosa; definir campos obrigatórios (dono, artefato, critério de saída, dúvidas) com validador. Aceite: handoff sem campo obrigatório falha no validador e os prompts da VTX-239 passam a citar o schema.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Handoff hoje é convenção em prosa; definir campos obrigatórios (dono, artefato, critério de saída, dúvidas) com validador. Aceite: handoff sem campo obrigatório falha no validador e os prompts da VTX-239 passam a citar o schema. Parcial nomeado VTX-253-P1: contrato explícito e validador fail-closed, testes negativos por campo, prompts executar-tarefa/revisar-pr integrados. VTX-253 permanece em andamento até diário/ROADMAP gerado e revisão independente aprovar a HEAD final.'
 - id: VTX-254
   titulo: 'Evals da operação de agentes'
   fase: F8
