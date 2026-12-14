@@ -3,6 +3,7 @@ import json
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 
 TEK_MODEL = pathlib.Path("/workspace/repos/tekto-model/tests/dados/catalogo_parede_exemplo.ifc")
 from importlib.resources import files as _files
@@ -95,6 +96,46 @@ class TestObjetos(unittest.TestCase):
         logger = ifcopenshell.validate.json_logger()
         ifcopenshell.validate.validate(self.f, logger)
         self.assertEqual(logger.statements, [])
+
+    def test_lote_invalido_nao_muta_objeto_anterior(self):
+        antes = self.f.to_string()
+        lote = [
+            {"globalid": self.p1.GlobalId, "nome": "P1 alterada"},
+            {"globalid": self.p2.GlobalId, "nome": "P2", "classe": "IfcSlab"},
+        ]
+        res = self.o.aplicar(self.f, lote)
+        self.assertEqual(res["alterados"], 0)
+        self.assertIn("campo_somente_leitura", [e["codigo"] for e in res["erros"]])
+        self.assertEqual(self.f.to_string(), antes)
+
+    def test_referencia_invalida_no_lote_nao_muta(self):
+        antes = self.f.to_string()
+        lote = [
+            {"globalid": self.p1.GlobalId, "nome": "P1 alterada"},
+            {"globalid": self.p2.GlobalId, "andar": {"globalid": "0000000000000000000000"}},
+        ]
+        res = self.o.aplicar(self.f, lote)
+        self.assertEqual(res["alterados"], 0)
+        self.assertIn("referencia_invalida", [e["codigo"] for e in res["erros"]])
+        self.assertEqual(self.f.to_string(), antes)
+
+    def test_falha_na_segunda_operacao_reverte_lote_inteiro(self):
+        antes = self.f.to_string()
+        lote = [
+            {"globalid": self.p1.GlobalId, "nome": "P1 alterada"},
+            {"globalid": self.p2.GlobalId, "psets": {"Pset_Novo": {"Valor": 10}}},
+        ]
+        with patch.object(
+            ifcopenshell.api.pset,
+            "edit_pset",
+            side_effect=RuntimeError("falha injetada na segunda operação"),
+        ):
+            res = self.o.aplicar(self.f, lote)
+        self.assertEqual(res["alterados"], 0)
+        self.assertIn("falha_aplicacao", [e["codigo"] for e in res["erros"]])
+        self.assertEqual(self.f.to_string(), antes)
+        self.assertEqual(self.p1.Name, "P1")
+        self.assertNotIn("Pset_Novo", ifcopenshell.util.element.get_psets(self.p2, should_inherit=False))
 
     def test_globalid_inexistente_vira_erro(self):
         res = self.o.aplicar(self.f, [{"globalid": "0000000000000000000000", "nome": "x"}])
