@@ -962,7 +962,7 @@ tarefas:
   prioridade: 96
   status: em andamento
   tamanho: M
-  entregavel: 'vtx-acompanhamento/docs/prd-mvp.md'
+  entregavel: 'projects/vtx-acompanhamento/vtx-086-prd.md'
   depende_de:
   - VTX-114
   notas: 'Etapas 1 a 3 do mvp-poc. Portão: Samuel aprova hipóteses e critérios. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
@@ -973,7 +973,7 @@ tarefas:
   prioridade: 97
   status: a fazer
   tamanho: P
-  entregavel: 'registro/ + backlog/SCHEMA.md'
+  entregavel: 'projects/vtx-acompanhamento/vtx-087-registros.md'
   depende_de:
   - VTX-086
   notas: 'Campos PÚBLICO/PRIVADO e teste de validação. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
@@ -995,7 +995,7 @@ tarefas:
   prioridade: 99
   status: em andamento
   tamanho: P
-  entregavel: 'projects/CONEXOES.md + projects/<p>/conexoes.yaml'
+  entregavel: 'projects/CONEXOES.md'
   depende_de:
   - VTX-086
   - VTX-098
@@ -1007,7 +1007,7 @@ tarefas:
   prioridade: 100
   status: a fazer
   tamanho: M
-  entregavel: 'vtx-acompanhamento/gerador/'
+  entregavel: 'projects/vtx-acompanhamento/vtx-089-gerador.md'
   depende_de:
   - VTX-087
   - VTX-088
