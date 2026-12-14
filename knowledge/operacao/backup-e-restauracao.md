@@ -86,11 +86,22 @@ retenção mínima continua atendida.
   do snapshot, RPO observado, início/fim da restauração, RTO observado,
   integridade, refs/objetos verificados, falhas e limitações.
 
-O relatório atual do script mede duração do processo por repositório e total,
-além de registrar refs e validação. Ainda não separa RPO nem o tempo isolado
-da etapa de restauração; esses campos devem ser adicionados antes de usar o
-relatório como evidência completa de RPO/RTO. Não preencher métricas ausentes
-por estimativa.
+O relatório JSON por repositório registra:
+- `snapshot_em`: instante UTC de criação do bundle;
+- `ultimo_dado_recuperavel_em`: data do commit mais recente alcançável por
+  qualquer ref (`git log --all`, data do committer);
+- `rpo_observado_segundos`: diferença entre o instante do snapshot e a data
+  do commit mais recente. É uma aproximação observável para o histórico Git,
+  não mede alterações não commitadas nem dados externos ao Git;
+- `rto_observado_segundos`: tempo isolado para clonar o bundle em diretório
+  temporário, executar `git fsck` e comparar todas as refs;
+- `bundle_bytes` e `integridade`: tamanho do snapshot e resultado das
+  verificações `bundle verify` + `fsck`.
+
+A duração total do processo e a duração por repositório continuam registradas
+separadamente. Se não houver commit alcançável, o RPO fica nulo; métricas
+ausentes não são preenchidas por estimativa. Esses valores são observações do
+ensaio local e não constituem metas/SLA nem comprovam cópia para destino externo.
 
 ## Limitações explícitas
 
