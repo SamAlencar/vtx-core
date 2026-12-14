@@ -3026,109 +3026,13 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_catalogo_coringa.py
-  notas: >-
-    Origem: achados A-09 e A-11 do PR #154. Incremento inicial preservado:
-    6 registros completos em knowledge/catalogo.yaml; a cobertura permanece
-    incremental e o aceite original continua exigindo detecção de ausência,
-    campos ausentes, referências quebradas e revisão vencida. Lote documental
-    inicial: quatro documentos de processos registrados somente como
-    curadoria pendente, com tipo, proveniência por PR e referências locais:
-    fluxo-entre-agentes.md e porta-para-producao.md no PR #220 (merge 661e96a),
-    pacote-de-contexto.md no PR #177 (merge 504fc34) e
-    governanca-e-aprovacoes.md no PR #242 (merge 620a501). Esses PRs comprovam
-    alterações nos arquivos, não maturidade, proprietário ou data/intervalo
-    de revisão; tais campos foram deliberadamente omitidos. O validador
-    reconhece curadoria pendente, verifica tipo/evidência/referências e recusa
-    qualquer atribuição desses campos nesse estado; registros completos
-    continuam sujeitos a todos os campos obrigatórios. INDEX e testes cobrem
-    o contrato. VTX-300 permanece em andamento: os quatro registros não
-    satisfazem o aceite de metadados completos; os demais documentos sem
-    registro continuam pendentes. Não inferir proprietário, maturidade ou
-    revisão. Aceite: índice e catálogo identificam documentos sem
-    metadados, links/referências quebrados e revisão vencida; mudanças de
-    maturidade têm evidência. Segundo lote: cinco registros adicionais
-    somente como curadoria pendente, sem maturidade, proprietário ou datas:
-    atualizacao-dependencias.md (PR #244, merge 7595fd3),
-    cartao-de-partida.md (PR #254, merge 7084565),
-    memoria-de-projeto.md (PR #191, merge e5420b3),
-    versionamento-templates.md (PR #179, merge 18f8e02) e
-    pontos-de-aprovacao.md (PR #245, merge bd8d2da). Cada PR comprova
-    alteração do documento e as referências locais foram verificadas.
-    PR #279, que integrou o primeiro lote, foi mesclado pela terceira
-    frente no merge 096852f. Total incremental agora: 6 registros completos
-    e 9 em curadoria pendente; pendentes não contam como maturidade validada.
-    Validador e testes cobrem os dois lotes, inclusive CLI sobre catálogo real.
-    Segundo lote integrado pela terceira frente no PR #282 (merge 344bf7f).\n    Terceiro lote: cinco documentos adicionais somente como curadoria pendente:
-    onboarding-agente.md (PR #149, merge 3dbd10a), metricas-software-house.md
-    e reducao-de-aprovacoes.md (PR #150, merge 7fc3e09), handoff.md (PR #271,
-    merge 9cca00b) e fluxos/triagem.md (PR #27, merge 7fc6c8e). Os PRs e
-    referências locais foram conferidos; a evidência comprova proveniência,
-    não maturidade, proprietário ou datas de revisão. Total incremental:
-    6 registros completos e 14 em curadoria pendente; VTX-300 segue em
-    andamento e o aceite original permanece inalterado. PR #284 integrou o
-    terceiro lote pela terceira frente no merge 503e07b. Quarto lote nesta
-    branch: operação-de-agentes.md, orientacoes-agentes-ia.md e
-    topologia-de-agentes.md (PR #29, merge dbc4a92); suporte-e-sla.md
-    (PR #45, merge 9d6748c); backup-e-restauracao.md (PR #188, merge
-    b3ad2bf). Os cinco permanecem somente em curadoria pendente; referências
-    locais foram verificadas. Total: 6 completos e 19 pendentes; aceite
-    original preservado.
-    PR #286 integrou o quarto lote pela terceira frente no merge
-    bfb7e143f954d2d8cd9499e007af5c8ff1051f7e. Quinto lote nesta branch
-    feat/vtx-300-lote-processos-05: hospedagem-por-cliente.md (PR #26,
-    merge 8b67e78); devops-sre.md (PR #45, merge 9d6748c; ajuste posterior
-    PR #75, merge cd8d731); fluxos/agente-ia.md (PR #27, merge 7fc6c8e);
-    fluxos/manutencao-evolucao.md (PR #45, merge 9d6748c); supply-chain.md
-    (PR #127, merge 326e6f5). Os cinco PRs foram conferidos como alterações
-    dos documentos; referências locais verificadas. Registros permanecem
-    somente em curadoria pendente, sem maturidade, proprietário ou datas.
-    Teste cobre os cinco caminhos, tipos, proveniência, referências e ausência
-    dos campos não comprovados; CLI real passa a esperar 24 pendentes.
-    Parcial nomeado: 24 registros em curadoria pendente (4 + 5 + 5 + 5 + 5),
-    não são documentos com maturidade validada. Permanecem 6 registros
-    completos; VTX-300 segue em andamento e o aceite original permanece
-    inalterado. ROADMAP continua derivado exclusivamente de
-    scripts/gerar_roadmap.py.
+  notas: |
+    Origem: achados A-09 e A-11 do PR #154.
+    Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.
 
+    Curadoria incremental: 6 registros completos e 39 em curadoria pendente. Pendentes não contam como maturidade validada. VTX-300 segue em andamento; não inferir maturidade, proprietário ou revisão. Cada registro pendente mantém tipo, PR/merge de origem e referências verificáveis em knowledge/catalogo.yaml.
 
-    PR #288 integrou o quinto lote pela terceira frente no merge
-    0e023dd7eb95ce153c6ef211178c35963ff8cbf8. Sexto lote:
-    mvp-poc.md, sistema-web-saas.md, site-landing-page.md e
-    entrevista-cliente.md (PR #3, merge 21647ba, que alterou os arquivos
-    para links de retorno à matriz) e isolamento-clientes.md (PR #22,
-    merge 4eea6e9). PR #291 integrou o sexto lote pela terceira frente no
-    merge 3d5a62a120cbd1438db94b165de45ee2495163d4. Sétimo lote nesta
-    branch: api-integracoes.md (PR #3, merge 21647ba), app-mobile.md
-    (PR #1, merge 6c7bf77), lgpd-compliance.md (PR #63, merge b1a28d2),
-    gestao-de-projetos.md (PR #64, merge a1306c4) e estimativas.md
-    (PR #65, merge 64d518d). Os PRs foram conferidos como alterações dos
-    documentos e referências locais verificadas. Os cinco registros ficam
-    somente em curadoria pendente; nenhum campo de maturidade, proprietário
-    ou revisão foi inferido. Teste cobre caminhos, tipos, proveniência,
-    referências e ausência dos campos não comprovados; CLI real passa a
-    esperar 34 pendentes. Parcial nomeado: 34 registros em curadoria
-    pendente (4 + 5 + 5 + 5 + 5 + 5 + 5), não são documentos com maturidade
-    validada. Permanecem 6 registros completos; VTX-300 segue em andamento,
-    aceite original preservado. ROADMAP continua derivado exclusivamente
-    de scripts/gerar_roadmap.py.
-    Oitavo lote nesta branch feat/vtx-300-lote-processos-08:
-    - scrum-kanban-agentes.md: PR #217 (merge 81c9d7d).
-    - engenharia-de-requisitos.md: PR #216 (merge fb33ac2).
-    - stack-de-referencia.md: PR #52 (merge d1e5c49).
-    - lgpd-por-projeto.md: PR #148 (merge fe1f443).
-    - contas-e-acessos.md: PR #246 (merge 7ef67af).
-    Os cinco PRs foram confirmados como alterações dos respectivos
-    documentos; referências locais verificadas. Tipos registrados conforme
-    o conteúdo: processo, processo, guia, guia e referencia. Os cinco
-    registros permanecem somente em curadoria pendente, sem maturidade,
-    proprietário ou datas de revisão. Teste de contrato cobre os cinco
-    caminhos, tipos, proveniência, referências e ausência dos campos não
-    comprovados; CLI real passa a esperar 39 pendentes. Parcial nomeado:
-    39 registros em curadoria pendente (4 + 7 lotes de 5), não são documentos
-    com maturidade validada. Permanecem 6 registros completos; VTX-300 segue
-    em andamento e o aceite original permanece inalterado. ROADMAP continua
-    derivado exclusivamente de scripts/gerar_roadmap.py.
-
+    Lotes 1–8 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246. Integrações pela terceira frente: PR #279 (merge 096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a) e #292 (8fb7bf7). O oitavo lote está no PR #294, aguardando CI e revisão. Aceite original preservado. ROADMAP exclusivamente derivado de scripts/gerar_roadmap.py.
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
   fase: F6
