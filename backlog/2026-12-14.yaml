@@ -87,9 +87,9 @@ tarefas:
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
-    status: "a fazer"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
-    notas: "Nova tarefa cadastrada após auditoria de 14/12/2026. Sem alteração de visibilidade, permissões ou publicação; decisões A2 permanecem com Samuel."
+    notas: "Inventário somente leitura concluído; relatório docs/auditorias/exposicao-publica-classificacao.md preparado para revisão independente. Registradas ocorrências de informação interna em superfície pública e encaminhamentos; sem alteração de visibilidade, permissões, publicação ou histórico. A2 permanece com Samuel para qualquer mudança de exposição. Manter em andamento até revisão da entrega."
 
   - id: VTX-303
     titulo: "Gate automatizado de cobertura quantitativa dos testes (80%)"
