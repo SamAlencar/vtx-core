@@ -1018,13 +1018,28 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 101
-  status: a fazer
+  status: aguardando
   tamanho: M
   entregavel: 'vtx-acompanhamento/verificador/'
   depende_de:
   - VTX-115
   - VTX-089
-  notas: 'Workflow agendado; etapa 1 sem segredos novos: API GitHub, HTTP, TLS, domínio, DNS. Token novo em serviço = aprovação do Samuel. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: >-
+    Aceite: consultar localmente os dois manifestos de conexões, validar estrutura,
+    IDs e referências ao catálogo F12; listar metadados e contagens por status
+    declarado; tratar manifesto vazio; omitir integralmente segredo_ref e valores
+    de credenciais; falhas não podem ecoar conteúdo do manifesto. A palavra ativa
+    descreve apenas o estado declarado, sem afirmar conectividade, autenticação,
+    disponibilidade ou saúde. Não resolver segredos, ler ambiente, chamar rede,
+    escrever arquivos, gerar/publicar JSON, ativar conexões ou introduzir MCP,
+    serviço, token novo ou custo. Implementação parcial no PR #322: scripts/
+    verificar_status_conexoes.py, tests/test_status_conexoes.py e
+    projects/CONEXOES.md; CI anterior 18/18 na HEAD 4c9dc2d. Revisão independente
+    devolveu essa HEAD por reconciliação pendente do diário, backlog e ROADMAP;
+    manter em andamento até nova revisão aprovada e merge confirmado. Dependências
+    VTX-115 e VTX-089 integradas. A decisão A2-2026-001 removeu somente o gatilho
+    comercial; token novo em serviço e qualquer ativação continuam exigindo A2
+    individual explícita de Samuel.
 - id: VTX-090
   titulo: 'Painel Markdown (semana 1): portfólio, fases e progresso'
   fase: F11

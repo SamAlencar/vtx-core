@@ -34,3 +34,16 @@ Cada manifesto contém `schema_version: 1`, `projeto_id` estável e uma lista `c
 Executar `python scripts/validar_conexoes.py`. O CI chama o mesmo validador no job `qualidade`; os testes cobrem schema, IDs do catálogo, unicidade e rejeição de valores de segredo. O repositório do projeto replica apenas o manifesto vazio e referencia este contrato; a validação central não depende de clonar repositório privado.
 
 A entrega não inclui exemplos de conexão preenchidos: os dois manifestos permanecem vazios, inclusive para MCP. Uma futura inclusão deverá selecionar um ID real do catálogo, justificar escopos mínimos e passar pela revisão e pelos portões de autorização próprios.
+
+## VTX-116 — consulta somente leitura
+
+Executar `python scripts/verificar_status_conexoes.py` para listar os metadados
+declarados nos dois manifestos e contar os estados `planejada`, `ativa` e
+`desativada`. O relatório não imprime `segredo_ref` nem qualquer valor de
+credencial. Manifesto vazio é reportado explicitamente.
+
+O termo **status** é estritamente declarativo: `ativa` não comprova
+conectividade, autenticação, disponibilidade ou saúde do serviço. O verificador
+não resolve referências de segredo, não lê variáveis de ambiente, não chama
+serviços, não escreve arquivos e não gera JSON. Erros de validação são
+resumidos sem ecoar valores do manifesto.
