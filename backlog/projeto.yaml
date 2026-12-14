@@ -3039,3 +3039,48 @@ tarefas:
   depende_de:
   - VTX-287
   notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-08 a validar por perfil de projeto. Para arquitetura, plano, runbook, suporte e instruções, definir campos obrigatórios por tipo, risco e etapa; critério de não aplicável, responsável, evidência e gate. Preservar templates leves quando o artefato não se aplica. Aceite: dois perfis de projeto gerados em teste recebem os contratos aplicáveis; validador aponta omissões e aceita justificativas válidas de não aplicável.'
+
+- id: VTX-302
+  titulo: 'Auditoria de exposição pública e classificação de informações internas'
+  fase: F3
+  area: Segurança
+  prioridade: 129
+  status: a fazer
+  tamanho: M
+  entregavel: docs/auditorias/exposicao-publica-classificacao.md
+  notas: >-
+    Origem: lacuna remanescente da auditoria de maturidade e segurança de 14/12/2026.
+    Escopo: inventariar as superfícies públicas controladas pela VTX e referenciadas
+    pelo repositório (repositórios, páginas/domínios, releases/artefatos, workflows,
+    logs e documentação); classificar cada tipo de informação como público, interno
+    ou confidencial; registrar evidência, responsável, risco e tratamento recomendado.
+    Não alterar visibilidade, permissões, publicação ou conteúdo público nesta tarefa.
+    A2: não necessária para inventariar e classificar; qualquer mudança de visibilidade,
+    permissão ou publicação permanece aguardando decisão explícita e individual do Samuel.
+    Aceite: relatório lista 100% das superfícies públicas identificadas no inventário
+    com fonte verificável e classificação justificada; cada achado tem risco e
+    encaminhamento; validação documentada confirma ausência de segredos, dados
+    pessoais e informação operacional interna expostos, ou registra cada ocorrência
+    com evidência e plano de correção sem executar alteração sujeita a A2.
+
+- id: VTX-303
+  titulo: 'Gate automatizado de cobertura quantitativa dos testes (80%)'
+  fase: F8
+  area: Qualidade
+  prioridade: 130
+  status: a fazer
+  tamanho: M
+  entregavel: pyproject.toml + scripts/qualidade_cobertura.py + tests/test_cobertura.py + .github/workflows/testes.yml
+  depende_de:
+  - VTX-018
+  notas: >-
+    Origem: lacuna remanescente da auditoria de qualidade de 14/12/2026.
+    Escopo: medir cobertura automatizada dos módulos de regra de negócio, com
+    escopo de módulos explícito e exclusões justificadas; não confundir cobertura
+    de linhas com qualidade funcional nem inflar o índice por código gerado.
+    A2: não necessária para definir e executar o gate técnico; exceções futuras
+    que reduzam a meta ou removam módulos do escopo exigem decisão explícita do Samuel.
+    Aceite: CI publica relatório reproduzível por módulo e falha quando qualquer
+    módulo de regra de negócio incluído ficar abaixo de 80% de cobertura de linhas;
+    testes automatizados demonstram sucesso em 80% ou mais e falha abaixo de 80%;
+    o escopo e todas as exclusões têm justificativa versionada.
