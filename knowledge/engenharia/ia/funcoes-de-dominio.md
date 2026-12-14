@@ -83,7 +83,6 @@ Testes adicionais em `tests/test_funcoes_dominio.py` cobrem esses três casos, i
 
 **Estado do aceite:** as três funções existentes (`criar_parede`, `abrir_vao`, `lancar_pilar`) e os testes anteriores foram preservados. VTX-146 permanece em andamento até CI completo e veredito independente na HEAD exata.
 
-
 ## 9. Limites geométricos do vão — incremento de aceite
 
 Os testes de contrato também verificam as duas dimensões do vão contra a parede: extrapolação horizontal e elevação acima do topo retornam `REGRA_VIOLADA`. A regressão vertical confirma que a rejeição ocorre antes de criar `IfcOpeningElement` ou `IfcRelVoidsElement`. Um GlobalId válido de `IfcColumn` também é rejeitado como alvo de `abrir_vao`, sem criar abertura.
