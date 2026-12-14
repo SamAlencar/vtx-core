@@ -5,7 +5,7 @@ description: Use ao abrir, navegar, selecionar ou extrair propriedades de modelo
 
 # IFC no navegador (That Open Components + web-ifc)
 
-Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; testes `extrair.test.mjs` com `fixtures/minimo-ifc2x3.ifc` e `fixtures/parede-ifc4.ifc`) e `visualizador.ts` (compila com `npm run typecheck` e `npm run build`). Backend e diff por GlobalId: skill `ifc-python`. O `visualizador.ts` compila, mas a renderização real no navegador e a seleção integrada à interface ainda não foram demonstradas; medição e prova visual pertencem à VTX-152 e à integração frontend dependente de VTX-026. Domínio: `projects/plataforma-projetos/conhecimento/bim-ifc.md`.
+Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; testes `extrair.test.mjs` com `fixtures/minimo-ifc2x3.ifc` e `fixtures/parede-ifc4.ifc`) e `visualizador.ts` (compila com `npm run typecheck` e `npm run build`). O `visualizador.ts` compila, mas a renderização real no navegador e a seleção integrada à interface ainda não foram demonstradas; medição e prova visual pertencem à VTX-152 e à integração frontend dependente de VTX-026. Domínio: `projects/plataforma-projetos/conhecimento/bim-ifc.md`.
 
 ## Pacotes (pin exato, todos grátis)
 | Pacote | Versão | Licença | Papel |
@@ -35,11 +35,17 @@ Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; test
 5. Edição de geometria não acontece no navegador: o front só mostra e seleciona; a mudança volta como script/função para o backend (`ifc-python`), que gera a nova versão.
 6. Trate falha de WASM e arquivo inválido com mensagem ao usuário (as funções lançam erro com texto claro).
 
+## Aceite parcial verificado por contrato
+
+Os testes `visualizador.test.mjs` conferem estaticamente os pins declarados no manifesto e no lockfile, o uso de caminhos locais para WASM/Worker, a desativação do download automático do WASM e a superfície pública do visualizador. Esses testes protegem o contrato do código; **não** iniciam navegador, servidor HTTP, Worker ou WebAssembly.
+
+A configuração aponta para `/wasm/` e `/worker/worker.mjs`, mas a cópia e a entrega desses arquivos por um app hospedeiro ainda precisam ser verificadas em execução. Também não foram demonstrados renderização visual real, seleção integrada à interface, registro do esquema em uma versão persistida, desempenho ou ausência de requisições externas na aba de rede. A integração frontend depende de VTX-026; prova visual e medição permanecem na VTX-152.
+
 ## Checklist
-- [ ] Pins exatos e `package-lock.json` versionado.
+- [x] Pins exatos e `package-lock.json` versionado.
 - [ ] WASM e Worker servidos do próprio domínio (nenhuma requisição ao unpkg na aba Rede).
 - [ ] Esquema do arquivo exibido/registrado.
-- [ ] Teste `node --test` para cada receita nova.
+- [x] Testes `node --test` para as receitas existentes e contrato estático do visualizador.
 
 ## Fontes
 - That Open Components (MIT): https://github.com/ThatOpen/engine_components
