@@ -188,7 +188,7 @@ tarefas:
   - id: VTX-116
     titulo: "Verificador de status das conexões (somente leitura)"
     area: "Plataforma interna"
-    status: "em andamento"
+    status: "aguardando"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-001]
     notas: >-
