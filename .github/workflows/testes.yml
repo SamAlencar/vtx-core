@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# Cancela apenas execuções obsoletas da mesma PR ou referência.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 # VTX-229: padrão do workflow. unittest, ifc-web, qualidade e os demais
 # herdam contents: read (jobs que já declaram o mesmo ficam explícitos).
 permissions:
@@ -13,6 +18,7 @@ permissions:
 jobs:
   unittest:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -38,6 +44,7 @@ jobs:
 
   lint-python:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -58,6 +65,7 @@ jobs:
         run: uv run --locked ruff check core scripts tests && uv run --locked mypy core/vtx_ifc
 
   lint-markdown:
+    timeout-minutes: 10
     # VTX-181: markdownlint-cli2 fixado em scripts/markdownlint (lockfile) e
     # configurado em .markdownlint-cli2.jsonc na raiz.
     runs-on: ubuntu-latest
@@ -77,6 +85,7 @@ jobs:
         run: scripts/markdownlint/node_modules/.bin/markdownlint-cli2
 
   npm-audit:
+    timeout-minutes: 10
     # Auditoria lockfile-first, sem instalar dependências nem executar scripts.
     name: npm audit (${{ matrix.directory }})
     runs-on: ubuntu-latest
@@ -105,6 +114,7 @@ jobs:
 
   ifc-web:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: .cursor/skills/ifc-web
@@ -123,6 +133,7 @@ jobs:
 
   web-next:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     defaults:
@@ -142,6 +153,7 @@ jobs:
         run: npm run lint && npm run typecheck && npm test && npm run evals && npm run build
 
   web-gerado:
+    timeout-minutes: 35
     # VTX-209: gera um projeto pelo bootstrap e roda o pipeline dele, para pegar
     # quebra que só aparece no projeto gerado (nome, cópia de arquivos, lock).
     runs-on: ubuntu-latest
@@ -167,6 +179,7 @@ jobs:
         run: npx playwright install --with-deps chromium && npm run test:e2e
 
   site:
+    timeout-minutes: 25
     # VTX-201: template de site/landing (o Lighthouse roda no site-gerado).
     runs-on: ubuntu-latest
     permissions:
@@ -193,6 +206,7 @@ jobs:
         run: npm run lint && npm run typecheck && npm test && npm run build
 
   site-gerado:
+    timeout-minutes: 35
     # VTX-201: gera um site pelo bootstrap e roda o pipeline dele, com Lighthouse
     # local (@lhci/cli, Chrome do runner, >= 90 nas 4 categorias, sem upload).
     runs-on: ubuntu-latest
@@ -215,6 +229,7 @@ jobs:
         run: npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test && npm run build && npm run lighthouse
 
   api:
+    timeout-minutes: 20
     # VTX-202: template de API (OpenAPI do Zod, teste de contrato).
     runs-on: ubuntu-latest
     permissions:
@@ -236,6 +251,7 @@ jobs:
         run: npm run lint && npm run typecheck && npm test && npm run openapi:check && npm run build
 
   api-gerado:
+    timeout-minutes: 25
     # VTX-202: gera uma API pelo bootstrap e roda o pipeline dela.
     runs-on: ubuntu-latest
     permissions:
@@ -256,6 +272,7 @@ jobs:
 
   qualidade:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -276,6 +293,12 @@ jobs:
 
       - name: Validar backlog e INDEX
         run: uv run --locked python scripts/validar_backlog.py
+      - name: Validar catálogo, índice roteável, roteiro e memória
+        run: |
+          uv run --locked python scripts/validar_catalogo.py
+          uv run --locked python scripts/validar_index.py
+          uv run --locked python scripts/validar_roteamento.py
+          uv run --locked python scripts/validar_memoria.py --template knowledge/templates/memoria-projeto
       - name: Verificar ROADMAP gerado pelo script oficial
         run: uv run --locked python scripts/gerar_roadmap.py && git diff --exit-code -- knowledge/ROADMAP.md
 
@@ -309,6 +332,7 @@ jobs:
 
   ci-required:
     name: ci-required
+    timeout-minutes: 5
     if: always()
     needs:
       - unittest

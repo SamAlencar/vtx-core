@@ -63,3 +63,308 @@ documentos:
     referencias:
       - .github/workflows/testes.yml
       - knowledge/INDEX.md
+
+  - caminho: knowledge/processos/fluxo-entre-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #220 (merge 661e96a), que alterou este SOP e adicionou testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_fluxo_entre_agentes.py
+      - knowledge/processos/porta-para-producao.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/porta-para-producao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #220 (merge 661e96a), que alterou este processo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/pacote-de-contexto.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #177 (merge 504fc34), que alterou este documento e o INDEX. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/pacote_contexto.py
+      - knowledge/INDEX.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/governanca-e-aprovacoes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #242 (merge 620a501), que alterou este documento e adicionou testes de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_governanca_aprovacoes.py
+      - knowledge/processos/porta-para-producao.md
+      - backlog/2026-12-14.yaml
+
+  - caminho: knowledge/processos/atualizacao-dependencias.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #244 (merge 7595fd3), com alterações neste procedimento e nos testes da política Dependabot. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_dependabot.py
+      - .github/dependabot.yml
+      - knowledge/processos/pontos-de-aprovacao.md
+  - caminho: knowledge/processos/cartao-de-partida.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #254 (merge 7084565), com ajustes no cartão e regressões de onboarding. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_contexto_agente.py
+      - tests/test_vtx283_onboarding.py
+      - AGENTS.md
+  - caminho: knowledge/processos/memoria-de-projeto.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que atualizou as regras do memory bank. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_validar_memoria.py
+      - scripts/validar_memoria.py
+      - knowledge/templates/memoria-projeto/README.md
+  - caminho: knowledge/processos/versionamento-templates.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #179 (merge 18f8e02), que alterou o procedimento de versionamento SemVer dos templates. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_processo_templates.py
+      - scripts/sincronizar_regras.py
+      - templates/VERSION
+      - templates/CHANGELOG.md
+  - caminho: knowledge/processos/pontos-de-aprovacao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #245 (merge bd8d2da), que alterou os portões de aprovação e release. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_aprovacao_a2.py
+      - tests/test_governanca_aprovacoes.py
+      - .github/workflows/testes.yml
+  - caminho: knowledge/processos/onboarding-agente.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #149 (merge 3dbd10a), que adicionou o onboarding e testes de existência. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_pp3.py
+      - templates/projeto/docs/instrucoes-de-uso.md
+      - docs/planos/2026-12-12-pp3.md
+  - caminho: knowledge/processos/metricas-software-house.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de métricas e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_pp4.py
+      - docs/planos/2026-12-12-pp4.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/reducao-de-aprovacoes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de redução de aprovações e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_pp4.py
+      - docs/planos/2026-12-12-pp4.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+  - caminho: knowledge/processos/handoff.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #271 (merge 9cca00b), que atualizou o contrato de handoff, schema, validador e testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_validar_handoff.py
+      - scripts/validar_handoff.py
+      - knowledge/processos/handoff.schema.json
+  - caminho: knowledge/processos/fluxos/triagem.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #27 (merge 7fc6c8e), que atualizou a triagem para incluir o fluxo de agente de IA e alterou documentos relacionados. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/agente-ia.md
+      - knowledge/ferramentas/README.md
+      - backlog/2026-11-24.yaml
+  - caminho: knowledge/processos/operacao-de-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que alterou o processo de operação de agentes e documentos relacionados. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_agents_md.py
+      - .cursor/rules/papeis/planejamento.mdc
+      - knowledge/processos/topologia-de-agentes.md
+  - caminho: knowledge/processos/orientacoes-agentes-ia.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que adicionou o mapeamento das orientações de agentes de IA. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-11-26-vtx-221-224.md
+      - knowledge/processos/topologia-de-agentes.md
+      - knowledge/seguranca/auditoria-de-skills.md
+  - caminho: knowledge/processos/topologia-de-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que adicionou a topologia de agentes e critérios de separação de papéis. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-11-26-vtx-221-224.md
+      - tests/test_agents_md.py
+      - knowledge/processos/operacao-de-agentes.md
+  - caminho: knowledge/operacao/suporte-e-sla.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que adicionou o pacote técnico de manutenção, SLA e suporte. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_suporte_sla.py
+      - knowledge/operacao/devops-sre.md
+      - templates/web-next/docs/runbook.md
+  - caminho: knowledge/operacao/backup-e-restauracao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #188 (merge b3ad2bf), que adicionou a política técnica de backup e restauração. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/backup.py
+      - tests/test_backup.py
+      - backlog/2026-12-13.yaml
+
+  - caminho: knowledge/operacao/hospedagem-por-cliente.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #26 (merge 8b67e78), que adicionou esta política técnica de hospedagem por cliente. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - backlog/SCHEMA.md
+      - templates/web-next/docs/runbook.md
+      - knowledge/ferramentas/hospedagem/vercel.md
+      - knowledge/ferramentas/ci-cd/cloudflare.md
+  - caminho: knowledge/operacao/devops-sre.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que alterou este guia operacional e o alinhamento de suporte; PR #75 (merge cd8d731) registra ajuste posterior de hospedagem/rollback. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - agents/devops-sre.md
+      - knowledge/engenharia/git-e-ci-cd.md
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - knowledge/operacao/observabilidade.md
+      - knowledge/operacao/suporte-e-sla.md
+      - templates/web-next/docs/postmortems/0000-modelo.md
+  - caminho: knowledge/processos/fluxos/agente-ia.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #27 (merge 7fc6c8e), que adicionou este fluxo de projeto para agente de IA ou IA embutida e atualizou a triagem relacionada. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - backlog/projeto.yaml
+      - knowledge/operacao/hospedagem-por-cliente.md
+      - knowledge/processos/porta-para-producao.md
+  - caminho: knowledge/processos/fluxos/manutencao-evolucao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que atualizou este fluxo de manutenção e evolução em conjunto com o pacote técnico de suporte. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/operacao/suporte-e-sla.md
+      - knowledge/operacao/devops-sre.md
+      - knowledge/ferramentas/README.md
+  - caminho: knowledge/seguranca/supply-chain.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #127 (merge 326e6f5), que adicionou a política de supply chain, seu validador e testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/validar_supply_chain.py
+      - tests/test_supply_chain.py
+      - docs/planos/2026-12-12-supply-chain.md
+      - knowledge/INDEX.md
+
+  - caminho: knowledge/processos/fluxos/mvp-poc.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação 0596dc6 também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+      - knowledge/processos/fluxos/site-landing-page.md
+      - knowledge/processos/fluxo-entre-agentes.md
+  - caminho: knowledge/processos/fluxos/sistema-web-saas.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação e979d69 também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/engenharia/arquitetura-de-software.md
+      - knowledge/processos/fluxos/api-integracoes.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/operacao/hospedagem-por-cliente.md
+  - caminho: knowledge/processos/fluxos/site-landing-page.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação 0de21a0 também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/ferramentas/hospedagem/vercel.md
+      - knowledge/ferramentas/ci-cd/cloudflare.md
+  - caminho: knowledge/processos/fluxos/entrevista-cliente.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação abf3d4b também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/engenharia-de-requisitos.md
+      - knowledge/processos/pesquisa-de-dominio.md
+      - knowledge/templates/historia-de-usuario.md
+  - caminho: knowledge/seguranca/isolamento-clientes.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #22 (merge 4eea6e9), que adicionou esta política e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão para o catálogo."
+    referencias:
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - knowledge/seguranca/lgpd-compliance.md
+      - knowledge/templates/projeto.md
+      - projects/README.md
+      - tests/test_isolamento_clientes.py
+
+  - caminho: knowledge/processos/fluxos/api-integracoes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou e revisou links deste fluxo na matriz ferramenta × fluxo; o PR alterou este arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/stack-de-referencia.md
+      - templates/api/README.md
+  - caminho: knowledge/processos/fluxos/app-mobile.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #1 (merge 6c7bf77), que adicionou este fluxo de projeto; PR #3 (merge 21647ba) também alterou o arquivo ao adicionar o link de retorno à matriz ferramenta × fluxo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/fluxos/api-integracoes.md
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/stack-de-referencia.md
+  - caminho: knowledge/seguranca/lgpd-compliance.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #63 (merge b1a28d2), que adicionou o guia técnico de LGPD e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/tecnologia/modelagem-de-dados.md
+      - knowledge/processos/fluxos/agente-ia.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+  - caminho: knowledge/gestao/gestao-de-projetos.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #64 (merge a1306c4), que adicionou o guia de gestão de projetos, riscos e comunicação com cliente e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/scrum-kanban-agentes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - knowledge/templates/retrospectiva.md
+      - knowledge/gestao/estimativas.md
+  - caminho: knowledge/gestao/estimativas.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #65 (merge 64d518d), que adicionou o guia de estimativas e planejamento calibradas com dados do repositório. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/scrum-kanban-agentes.md
+      - knowledge/gestao/gestao-de-projetos.md
+      - knowledge/templates/retrospectiva.md
+      - backlog/SCHEMA.md
