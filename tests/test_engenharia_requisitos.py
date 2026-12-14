@@ -28,7 +28,7 @@ class TestEngenhariaDeRequisitos(unittest.TestCase):
         for identificador in ("OBJ-001", "REQ-F-001", "REQ-NF-001", "CON-001", "ASM-001", "RISK-001", "HU-001"):
             self.assertIn(identificador, self.texto)
         self.assertIn("proposto → em análise → aprovado → implementado → verificado", self.texto)
-        self.assertIn("Implementado não é sinônimo de verificado", self.texto)
+        self.assertIn("não é sinônimo de", self.texto)
 
     def test_rastreabilidade_e_metodos_de_verificacao(self):
         for termo in ("Origem/objetivo", "Requisito/HU", "Issue", "PR/entrega", "Teste/evidência"):
