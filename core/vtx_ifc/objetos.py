@@ -112,13 +112,6 @@ def _validar_lote(f, objetos):
         desconhecidos = set(obj) - campos
         if desconhecidos:
             erros.append(_erro(gid, "campo_desconhecido", f"campos não reconhecidos: {', '.join(sorted(map(str, desconhecidos)))}"))
-        # Snapshots completos de extrair incluem campos somente leitura.
-        # Aceita-os quando inalterados; rejeita apenas tentativa de modificá-los.
-        atual = _objeto(elemento) if elemento is not None else None
-        for campo in sorted(set(obj) & set(SOMENTE_LEITURA)):
-            if atual is not None and obj[campo] != atual[campo]:
-                erros.append(_erro(gid, "campo_somente_leitura", f"'{campo}' não é editável nesta camada"))
-
         try:
             elemento = f.by_guid(gid)
         except (RuntimeError, KeyError, TypeError, ValueError):
@@ -126,6 +119,13 @@ def _validar_lote(f, objetos):
         if elemento is None:
             erros.append(_erro(gid, "globalid_inexistente", "GlobalId não existe no IFC base"))
             continue
+
+        # Snapshots completos de extrair incluem campos somente leitura.
+        # Aceita-os quando inalterados; rejeita apenas tentativa de modificá-los.
+        atual = _objeto(elemento)
+        for campo in sorted(set(obj) & set(SOMENTE_LEITURA)):
+            if obj[campo] != atual[campo]:
+                erros.append(_erro(gid, "campo_somente_leitura", f"'{campo}' não é editável nesta camada"))
 
         if "nome" in obj and obj["nome"] is not None and not isinstance(obj["nome"], str):
             erros.append(_erro(gid, "valor_invalido", "'nome' deve ser texto ou null"))
@@ -213,10 +213,10 @@ def aplicar(f, objetos: list[dict]) -> dict:
         alterados = sum(_aplicar_objeto(f, elemento, obj) for _, elemento, obj in preparados)
         f.end_transaction()
         return {"alterados": alterados, "erros": []}
-    except (RuntimeError, ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
+    except Exception as exc:  # noqa: BLE001 - rollback deve cobrir qualquer falha da API IFC.
         try:
             if f.transaction is not None:
                 f.discard_transaction()
-        except (RuntimeError, ValueError, TypeError, KeyError, AttributeError, IndexError) as rollback_exc:
+        except Exception as rollback_exc:  # noqa: BLE001 - reporta falha mesmo se rollback lançar erro inesperado.
             return {"alterados": 0, "erros": [_erro(None, "falha_rollback", f"falha ao restaurar IFC: {rollback_exc}")]}
         return {"alterados": 0, "erros": [_erro(None, "falha_aplicacao", f"lote revertido: {exc}")]}

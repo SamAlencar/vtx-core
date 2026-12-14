@@ -101,7 +101,7 @@ class TestObjetos(unittest.TestCase):
         antes = self.f.to_string()
         lote = [
             {"globalid": self.p1.GlobalId, "nome": "P1 alterada"},
-            {"globalid": self.p2.GlobalId, "nome": "P2", "classe": "IfcWall"},
+            {"globalid": self.p2.GlobalId, "nome": "P2", "classe": "IfcSlab"},
         ]
         res = self.o.aplicar(self.f, lote)
         self.assertEqual(res["alterados"], 0)
