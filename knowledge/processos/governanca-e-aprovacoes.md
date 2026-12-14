@@ -47,6 +47,21 @@ O repositório está público temporariamente: registre somente resumos publicá
 ```
 Regras: pedidos agrupados no resumo diário ou semanal (um só lugar, para poupar o Samuel), no máximo 2 itens `Aprovação Samuel` por projeto (Scrumban §5) e **silêncio nunca é aprovação**.
 
+
+### 4.1 Aprovações por entrega e agrupamento (VTX-286)
+
+A unidade de acompanhamento é a entrega identificada por tarefa e PR. Para cada entrega, registre separadamente:
+
+- **Pedidos A2 apresentados:** quantidade de ações A2 individualizadas no resumo diário/semanal, mesmo quando reunidas na mesma mensagem.
+- **Aprovações A2 recebidas:** quantidade de IDs distintos `A2-AAAA-NNN` vinculados à entrega em `backlog/decisoes.yaml` e citados no diário. Não conte uma mensagem agrupada como uma única aprovação se ela contém decisões diferentes.
+- **Revisão independente:** resultado próprio do PR, registrado separadamente; não entra na contagem de aprovações A2 e não pode ser substituído por elas.
+
+Operações A0/A1 relacionadas, reversíveis e dentro do mesmo escopo podem ser agrupadas em um único PR/lote, com justificativa e testes comuns. Isso reduz fragmentação sem criar uma aprovação humana artificial.
+
+Pedidos A2 podem ser apresentados juntos no resumo para poupar contexto, mas cada ação deve permanecer itemizada com seu escopo, opções, impacto, prazo e resposta. Cada decisão exige autorização explícita e evidência própria conforme §§3–4 e 6; uma aprovação genérica do lote não autoriza ações distintas. Silêncio continua sem ser aprovação. Os limites A2/A3 e a exigência de revisão por pessoa distinta do autor permanecem inalterados.
+
+Não há baseline histórico confiável nesta etapa. A primeira medição será feita sobre as cinco próximas entregas concluídas, informando amostra, pedidos A2, aprovações A2 e revisões independentes separadamente; não inferir valores retroativos quando faltar registro.
+
 ## 5. Proibido (A3)
 Contornar login, captcha ou proteção; decompilar ou copiar texto, marca ou design de terceiros (vale para a engenharia reversa de SaaS de referência, que fica no comportamento público com conta legítima); usar credencial fora do que foi pedido; aprovar o próprio trabalho; expor segredo ou dado pessoal em prompt, commit, título público do backlog ou chat; contratar serviço pago sem A2.
 
