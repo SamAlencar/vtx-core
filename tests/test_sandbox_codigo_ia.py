@@ -56,7 +56,8 @@ class TestSandboxCodigoIA(unittest.TestCase):
 
     def test_limites_e_pendencias_nao_sao_apresentados_como_aceite_real(self):
         self.assertIn("não foram forçadas/ensaiadas", self.texto)
-        self.assertIn("um teste de escape de contêiner", self.texto)\n        self.assertIn("verificação estática", self.texto)
+        self.assertIn("um teste de escape de contêiner", self.texto)
+        self.assertIn("verificação estática", self.texto)
         self.assertIn("tentativa real de acesso à rede", self.texto)
         self.assertIn("worktree descartável", self.texto)
 
