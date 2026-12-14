@@ -160,7 +160,7 @@ tarefas:
   - id: VTX-087
     titulo: "Formatos de registro: eventos, handoffs, decisões e custos"
     area: "Plataforma interna"
-    status: "a fazer"
+    status: "em andamento"
     notas: "Incremento parcial: PR #2 em SamAlencar/vtx-acompanhamento permanece aberto; HEAD conferida: 55ae1956805c (SHA abreviado). Protótipo estático somente leitura, fixture sintética e contratos experimentais de evento/handoff/decisão/custo. Testes locais sobre a HEAD conferida: python3 -m unittest discover -s tests -v, 7/7 OK; repositório do protótipo sem workflow próprio, portanto sem CI automatizado declarado. Preview apenas local em 127.0.0.1. Sem dados reais, APIs, escrita, login, publicação, MCP ou custo. Terceira frente avisada para revisão independente; VTX-087 permanece em andamento até veredito. Nenhuma nova A2 ou aprovação criada; A2-2026-001 preserva somente o escopo F11 já liberado."
     decisoes_a2: [A2-2026-001]
 
