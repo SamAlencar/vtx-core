@@ -139,7 +139,7 @@ tarefas:
       índice e catálogo identificam documentos sem metadados,
       links/referências quebrados e revisão vencida; mudanças de maturidade
       têm evidência. ROADMAP deve permanecer derivado do gerador oficial
-      Terceiro lote nesta branch feat/vtx-300-lote-processos-03: cinco
+      Segundo lote: PR #282 mesclado pela terceira frente no merge\n      344bf7f7105c502a5b017e4e0771965b56cbf384.\n      Terceiro lote nesta branch feat/vtx-300-lote-processos-03: cinco
       registros pendentes. onboarding-agente.md: PR #149 (merge 3dbd10a);
       metricas-software-house.md e reducao-de-aprovacoes.md: PR #150
       (merge 7fc3e09); handoff.md: PR #271 (merge 9cca00b); fluxos/triagem.md:
