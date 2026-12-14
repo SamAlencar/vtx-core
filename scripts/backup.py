@@ -123,7 +123,10 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
     executar(["git", "bundle", "create", str(bundle), "--all"], cwd=espelho)
     executar(["git", "bundle", "verify", str(bundle)], cwd=espelho)
     rto = verificar_restauracao(bundle, refs)
-    rpo = max(0.0, (instante - datetime.fromisoformat(ultimo_commit)).total_seconds()) if ultimo_commit else None
+    rpo = (
+        max(0.0, (instante - datetime.fromisoformat(ultimo_commit)).total_seconds())
+        if ultimo_commit else None
+    )
     return {
         "nome": repositorio.nome,
         "snapshot": bundle.name,
