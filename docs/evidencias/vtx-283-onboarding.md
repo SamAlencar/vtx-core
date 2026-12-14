@@ -55,7 +55,13 @@ A ressalva 2 foi tratada pelo PR #251, aprovado na HEAD `9f8c571f5bf679289d3b082
 
 O cartão de partida e as instruções agora deixam explícito o mesmo limite: o Orquestrador faz a triagem e seleciona a tarefa, podendo usar `python scripts/proxima_tarefa.py`; o agente executor recebe o ID e a designação e não executa o script para se autoatribuir trabalho. Foi adicionada regressão em `tests/test_vtx283_onboarding.py` para manter essa regra alinhada nos dois documentos.
 
-A ressalva 3 fica **tratada neste PR**, sujeita à revisão independente e ao CI na HEAD final. As ressalvas 4 e 5 permanecem abertas.
+A ressalva 3 foi tratada pelo PR #252, aprovado na HEAD `f5c00443d0d5b2c6180b3f28eb8bdf00069b110e`, CI 12/12 e integrado no merge `5c08a837baab07aba432d82c26679a2914bef50d`. A ressalva 4 permanece aberta até revisão independente e CI do follow-up abaixo; a ressalva 5 permanece aberta.
+
+## Follow-up da ressalva 4 — caminho exclusivo de merge
+
+As instruções de uso e o cartão de partida agora determinam o mesmo procedimento: somente o verificador autorizado integra PRs na fase atual, executando `scripts/mesclar_pr.sh <numero-do-pr>`. O script valida CI verde e veredito aprovado na HEAD exata antes de chamar o GitHub; merge manual e `gh pr merge` direto ficam expressamente vedados. Foi adicionada regressão em `tests/test_vtx283_onboarding.py` para manter as duas orientações alinhadas e impedir que o onboarding volte a apresentar caminhos divergentes.
+
+A ressalva 4 fica **tratada neste PR**, sujeita à revisão independente e ao CI na HEAD final. A ressalva 5 permanece aberta.
 
 ## Avaliação e limite
 
@@ -66,7 +72,7 @@ O registro não transforma esse resultado em aceite final: as cinco ressalvas ai
 ## Próximos passos
 
 1. Revisar independentemente este registro e sua fidelidade ao comentário de origem.
-2. Tratar ou obter aceitação explícita das ressalvas 4 e 5, sem presumir resolução.
+2. Tratar ou obter aceitação explícita da ressalva 5, sem presumir resolução.
 3. Decidir, em etapa própria, como preservar checkpoint em uma execução autorizada a escrever.
 4. Manter o status da VTX-283 em andamento até revisão e decisão sobre as ressalvas e o aceite original.
 
