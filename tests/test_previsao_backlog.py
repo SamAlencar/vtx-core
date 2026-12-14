@@ -78,8 +78,8 @@ class TestPrever(unittest.TestCase):
         ]}
         texto = "\\n".join(secao_markdown(prever(proj, self.dias), {"F1": "Um"}))
         self.assertIn("Executáveis (tarefas; unidades)", texto)
-        self.assertIn("1 tarefas; 1 unidades de esforço", texto)
-        self.assertIn("1 tarefas; 2 unidades de esforço", texto)
+        self.assertIn("1 tarefa; 1 unidade de esforço", texto)
+        self.assertIn("1 tarefa; 2 unidades de esforço", texto)
 
     def test_sem_tamanho_conta_uma_tarefa(self):
         t = _t("X1", 1)
