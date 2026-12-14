@@ -65,7 +65,7 @@ class TestHigieneSegredos(unittest.TestCase):
         self.assertIsNotNone(job, "o workflow deve declarar o job qualidade")
         conteudo_job = job.group(1)
         checkout_com_historico = re.search(
-            r"(?m)^\s*- uses: actions/checkout@v[0-9]+\s*\n\s*with:\s*\n\s*fetch-depth: 0\s*$",
+            r"(?m)^\s*- uses: actions/checkout@[0-9a-f]{40}\s+# v[0-9]+\.[0-9]+\.[0-9]+\s*\n\s*with:\s*\n\s*fetch-depth: 0\s*$",
             conteudo_job,
         )
         self.assertIsNotNone(checkout_com_historico, "o checkout do job qualidade deve usar fetch-depth: 0")
