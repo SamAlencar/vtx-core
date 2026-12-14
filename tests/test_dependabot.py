@@ -53,7 +53,8 @@ class TestDependabot(unittest.TestCase):
 
     def test_pr_executa_ci_e_gate_agrega_todos_os_jobs(self) -> None:
         workflow = self.workflow
-        self.assertIn("pull_request", workflow["on"])
+        triggers = workflow.get("on", workflow.get(True, {}))
+        self.assertIn("pull_request", triggers)
         jobs = workflow["jobs"]
         gate = jobs["ci-required"]
         self.assertEqual(gate["if"], "always()")
