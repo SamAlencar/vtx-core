@@ -47,16 +47,15 @@ class TestDependabot(unittest.TestCase):
                     )
                     tipos_por_grupo.append(tipos)
 
-                observados = set(tipos_por_grupo)
                 esperado = (
-                    {frozenset({"minor", "patch"})}
+                    [frozenset({"minor", "patch"})]
                     if ecossistema == "npm"
-                    else {
+                    else [
                         frozenset({"minor", "patch"}),
                         frozenset({"major"}),
-                    }
+                    ]
                 )
-                self.assertEqual(observados, esperado)
+                self.assertCountEqual(tipos_por_grupo, esperado)
 
     def test_pr_executa_ci_e_gate_agrega_todos_os_jobs(self) -> None:
         workflow = self.workflow
