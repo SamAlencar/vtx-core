@@ -17,9 +17,15 @@ O código vive no pacote `vtx_ifc` (`core/vtx_ifc/`, `pip install -e .`). Receit
 | Parede | `criar_parede(f, nome, comp, esp, alt, psets)` | `IfcWall` (não `IfcWallStandardCase`, obsoleta no IFC4); valida medidas > 0. |
 | Listar | `listar(f, "IfcWall")` | Funciona em IFC2X3, IFC4 e IFC4X3; `by_type` inclui subclasses. |
 | Psets | `ler_psets(e)` / `definir_pset(f, e, {...})` | Elemento sem Pset devolve `{}`; herda do tipo. |
-| Validar | `validar_ids(ifc, ids)` | IDS 1.0 via ifctester; devolve `aprovado` + falhas por especificação (JSON). Exemplo: `vtx_ifc/exemplo.ids`. |
+| Validar | `validar_ids(ifc, ids, validar_xsd=False)` | IDS 1.0 via ifctester; devolve `aprovado` + falhas por especificação (JSON). Para IDS de terceiros, passe `validar_xsd=True` antes de avaliar requisitos. |
 | Tool-calling | `funcoes.chamar(f, nome, args)` / `funcoes.ferramentas()` | Funções de domínio com JSON Schema e erro estruturado (VTX-146); entrada em mm. |
 | Comparar | `diff_por_globalid(a, b)` | Adicionados/removidos/alterados (classe, nome, Psets; não geometria). Base da VTX-151. |
+
+## Validação IDS e XSD
+
+O XSD IDS 1.0 versionado em `core/vtx_ifc/schemas/ids-1.0.xsd` é cópia sem alteração do arquivo oficial buildingSMART indicado em `schemas/NOTICE.md`. `esquema_ids()` resolve os imports auxiliares por arquivos instalados localmente no pacote `xmlschema`; não precisa baixar os schemas W3C em tempo de validação. `validar_ids(..., validar_xsd=True)` solicita a validação estrutural do XML IDS antes da avaliação dos requisitos pelo ifctester. O padrão `False` mantém o comportamento existente para o IDS interno de exemplo; para IDS recebido de terceiros, prefira `True`.
+
+O contrato automatizado cobre o IDS de exemplo aceito pelo XSD, um XML com elemento não previsto rejeitado pelo XSD e a execução da validação funcional com `validar_xsd=True`. Isso não equivale a certificar todos os arquivos IDS possíveis nem a validar a qualidade semântica das regras de cada projeto.
 
 ## Camada de objetos (VTX-152)
 `vtx_ifc.objetos`: `extrair(f)` gera um objeto JSON por elemento (globalid, classe, nome, tipo, psets, qtos, materiais, andar, grupos) para Postgres `jsonb` e para a IA; `aplicar(f, objetos)` devolve ao IFC base só o que mudou (nome, psets, andar, grupos, tipo), nunca cria elemento e nunca lança (erros `globalid_inexistente`, `campo_somente_leitura`, `referencia_invalida`). Propriedade ausente no objeto é removida do Pset. Medição: `python .cursor/skills/ifc-python/medir_objetos.py N` (Postgres local). Relatório: `projects/plataforma-projetos/docs/poc/objetos-ifc.md`.
@@ -33,10 +39,10 @@ O código vive no pacote `vtx_ifc` (`core/vtx_ifc/`, `pip install -e .`). Receit
 6. `ids.open(caminho)` não valida o XML contra o XSD por padrão; use `validate=True` ao receber IDS de terceiros.
 
 ## Checklist
-- [ ] `f.schema` conferido e registrado na versão.
-- [ ] Unidades conferidas: API em metro; entidade crua e leitura de geometria na unidade do arquivo (`ifcopenshell.util.unit.calculate_unit_scale`).
-- [ ] IDS do projeto aprovado; falhas devolvidas ao usuário em texto.
-- [ ] Teste unitário para cada receita nova.
+- [x] XSD IDS 1.0 local aceita o exemplo e rejeita estrutura XML fora do schema (teste automatizado).
+- [x] `validar_ids(..., validar_xsd=True)` executado em teste com IDS estruturalmente válido.
+- [ ] IDS de terceiros de um projeto real revisado e validado; nenhum arquivo de cliente foi usado neste incremento.
+- [ ] Cada alteração real de modelo gera novo arquivo, validação IDS e `ifcopenshell.validate` antes do aceite.
 
 ## Fontes
 - Docs IfcOpenShell 0.9 (API): https://docs.ifcopenshell.org/autoapi/ifcopenshell/api/index.html
