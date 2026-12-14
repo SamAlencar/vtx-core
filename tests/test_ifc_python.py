@@ -3,6 +3,7 @@ import json
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 from importlib.resources import files as _files
 
 from vtx_ifc import receitas as _receitas
@@ -49,7 +50,40 @@ class TestIfcPython(unittest.TestCase):
         self.assertEqual(self.r.ler_psets(p), {})
 
     def test_criar_modelo_ifc2x3_serializa_e_reabre(self):
-        f = self.r.criar_modelo(schema="IFC2X3", nome="Projeto legado")
+        # IFC2X3 exige OwnerHistory. Configurar identidade sintética local
+        # evita depender de configuração global/credenciais do ambiente CI.
+        import ifcopenshell.api.owner
+
+        f = ifcopenshell.file(schema="IFC2X3")
+        pessoa = ifcopenshell.api.owner.add_person(
+            f, identification="VTX-TEST", family_name="Teste", given_name="CI"
+        )
+        organizacao = ifcopenshell.api.owner.add_organisation(
+            f, identification="VTX", name="VTX testes"
+        )
+        usuario = ifcopenshell.api.owner.add_person_and_organisation(
+            f, person=pessoa, organisation=organizacao
+        )
+        aplicacao = ifcopenshell.api.owner.add_application(
+            f,
+            application_developer=organizacao,
+            version="test",
+            application_full_name="VTX testes",
+            application_identifier="VTX-TEST",
+        )
+
+        with (
+            patch.object(
+                ifcopenshell.api.owner.settings, "get_user", return_value=usuario
+            ),
+            patch.object(
+                ifcopenshell.api.owner.settings,
+                "get_application",
+                return_value=aplicacao,
+            ),
+        ):
+            f = self.r.criar_modelo(schema="IFC2X3", nome="Projeto legado")
+
         self.assertEqual(f.schema, "IFC2X3")
         self.assertEqual(len(f.by_type("IfcProject")), 1)
 
