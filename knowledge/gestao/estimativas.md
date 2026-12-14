@@ -21,6 +21,7 @@
 ## 2. Metodologia
 
 1. **Decompor** o recorte do plano de base em itens P ou M (P = 1 sessão, M = 2; G volta ao refinamento), como na regra 7 do Scrum/Kanban: **sem story points** nem horas por tarefa.
+   - **Contagem × esforço:** o backlog conta cada tarefa uma vez; a previsão pode ponderar G como duas unidades de esforço até a decomposição. Exibir sempre as duas grandezas separadas. O throughput histórico é número de tarefas concluídas por dia ativo, portanto a equivalência de G é uma aproximação explícita, não uma medição direta.
 2. **Separar três números**, que têm causas diferentes:
    - **Esforço de agente** = itens ÷ throughput por dia ativo.
    - **Prazo corrido** = dias ativos necessários ÷ fração de dias ativos + esperas conhecidas (A2, dependências). Itens em sequência (uma onda de PR depende da anterior) contam pela latência de revisão, não pelo throughput.
