@@ -10,6 +10,7 @@ de geometria usam a unidade do arquivo, por isso o fator `calculate_unit_scale`.
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import deepcopy
 from typing import Any, TypedDict
 
 import ifcopenshell.api.feature
@@ -138,7 +139,8 @@ FUNCOES: dict[str, _Funcao] = {
 
 def ferramentas() -> list[dict]:
     """Catálogo no formato de tool-calling (name/description/input_schema) para a API da IA."""
-    return [{"name": n, "description": d["descricao"], "input_schema": d["schema"],
+    # Consumidores podem adaptar o payload sem alterar o schema validado no servidor.
+    return [{"name": n, "description": d["descricao"], "input_schema": deepcopy(d["schema"]),
              "x-versao-esquema": VERSAO_ESQUEMA} for n, d in FUNCOES.items()]
 
 
@@ -148,8 +150,8 @@ def _erro(codigo, mensagem, campo=None):
 
 def chamar(f, nome: str, args: dict) -> dict:
     """Único ponto de entrada da IA. Nunca lança exceção para o chamador."""
-    if nome not in FUNCOES:
-        return _erro("FUNCAO_DESCONHECIDA", f"função '{nome}' não existe; use ferramentas()")
+    if not isinstance(nome, str) or nome not in FUNCOES:
+        return _erro("FUNCAO_DESCONHECIDA", "nome de função inválido ou fora do catálogo; use ferramentas()")
     v = jsonschema.Draft202012Validator(FUNCOES[nome]["schema"])
     falhas = sorted(v.iter_errors(args), key=lambda e: list(e.path))
     if falhas:
@@ -160,5 +162,5 @@ def chamar(f, nome: str, args: dict) -> dict:
         return {"ok": True, "resultado": FUNCOES[nome]["executar"](f, args)}
     except ErroDominio as e:
         return _erro(e.codigo, e.mensagem, e.campo)
-    except Exception as e:  # noqa: BLE001 — falha interna: registra, não vaza stack para a IA
-        return _erro("ERRO_INTERNO", f"{type(e).__name__}: {e}")
+    except Exception:  # noqa: BLE001 — não expor detalhes internos ao modelo/chamador
+        return _erro("ERRO_INTERNO", "falha interna ao executar a função; interrompa e encaminhe para diagnóstico")

@@ -287,10 +287,11 @@ tarefas:
   - id: VTX-146
     titulo: 'Padrão de biblioteca de funções de domínio para tool-calling da IA'
     area: IA aplicada
-    status: "a fazer"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
-    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+    notas: >-
+      Revisão de aceite parcial em 14/12/2026. Biblioteca existente preservada em core/vtx_ifc/funcoes.py: catálogo JSON Schema Draft 2020-12 e três funções determinísticas (criar_parede, abrir_vao, lancar_pilar), com entrada dimensional em mm e respostas estruturadas. Reforçado contrato: nome não textual retorna FUNCAO_DESCONHECIDA sem exceção; ferramentas() entrega cópias profundas do schema para impedir mutação do validador do servidor; exceções inesperadas retornam ERRO_INTERNO genérico sem vazar mensagem interna. Testes adicionais cobrem os três limites; evidência em docs/evidencias/vtx-146-aceite-2026-12-14.md e documentação atualizada. VTX-145 é dependência e permanece em andamento; TC-126, TC-127 e TM-261 seguem como referências pendentes, sem copiar ou integrar código Tek. Sem provedor LLM/MCP, execução de código livre, persistência de histórico ou custo novo. Aguardar CI completo, geração/verificação do ROADMAP pelo script oficial e revisão independente na HEAD exata; não concluir antes do veredito.
   - id: VTX-147
     titulo: 'Execução isolada de código gerado por IA (sandbox)'
     area: Segurança

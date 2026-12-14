@@ -80,6 +80,38 @@ class TestFuncoesDominio(unittest.TestCase):
         self.assertEqual({t["name"] for t in tools}, {"criar_parede", "abrir_vao", "lancar_pilar"})
         json.dumps(tools)  # serializável para a API da IA
 
+    def test_nome_nao_textual_retorna_erro_sem_lancar(self):
+        r = self.fn.chamar(self.f, [], {})
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["erro"]["codigo"], "FUNCAO_DESCONHECIDA")
+
+    def test_catalogo_nao_expoe_schema_mutavel(self):
+        tools = self.fn.ferramentas()
+        tools[0]["input_schema"]["additionalProperties"] = True
+        tools[0]["input_schema"]["properties"]["campo_extra"] = {"type": "string"}
+        args = {"nome": "P1", "comprimento_mm": 5000, "espessura_mm": 150,
+                "altura_mm": 2800, "campo_extra": "não permitido"}
+        r = self.fn.chamar(self.f, "criar_parede", args)
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["erro"]["codigo"], "PARAMETRO_INVALIDO")
+
+    def test_erro_interno_nao_vaza_detalhes(self):
+        original = self.fn.FUNCOES["criar_parede"]["executar"]
+
+        def falhar(_f, _args):
+            raise RuntimeError("segredo-interno-/caminho/privado")
+        self.fn.FUNCOES["criar_parede"]["executar"] = falhar
+        try:
+            r = self.fn.chamar(self.f, "criar_parede", {
+                "nome": "P1", "comprimento_mm": 5000, "espessura_mm": 150, "altura_mm": 2800
+            })
+        finally:
+            self.fn.FUNCOES["criar_parede"]["executar"] = original
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["erro"]["codigo"], "ERRO_INTERNO")
+        self.assertNotIn("segredo-interno", r["erro"]["mensagem"])
+        json.dumps(r)
+
 
 if __name__ == "__main__":
     unittest.main()
