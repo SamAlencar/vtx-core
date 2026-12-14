@@ -13,7 +13,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F14 — Primeiros clientes | 7 (7) | 21/12/2026 | 02/01/2027 | 1 (1) | 3 dias | — |
 | F1 — Processo e operação de agentes | 11 (11) | 02/01/2027 | 02/02/2027 | 2 (2) | 3 dias | — |
 | F2 — Engenharia de software | 1 (1) | 21/12/2026 | 31/12/2026 | — | — | — |
-| F3 — Segurança e operação | 11 (12) | 01/01/2027 | 29/01/2027 | — | — | 1 |
+| F3 — Segurança e operação | 12 (13) | 05/01/2027 | 09/02/2027 | — | — | 1 |
 | F12 — Catálogo de ferramentas | 4 (4) | 30/12/2026 | 26/01/2027 | — | — | — |
 | F5 — Gestão e conformidade | 1 (1) | 17/12/2026 | 20/12/2026 | 1 (1) | 3 dias | — |
 | F6 — Templates de artefatos | 1 (1) | 31/12/2026 | 27/01/2027 | — | — | — |
@@ -21,11 +21,11 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F9 — Integração com Cursor e VS Code e operação | 8 (9) | 02/01/2027 | 01/02/2027 | 4 (4) | 3 a 4 dias | 1 |
 | F11 — Plataforma de acompanhamento (projeto interno) | 1 (1) | 17/12/2026 | 17/12/2026 | 16 (16) | 6 a 31 dias | — |
 | F13 — Capacidades para o piloto plataforma-projetos | 4 (6) | 04/01/2027 | 08/02/2027 | 13 (14) | 5 a 12 dias | 3 |
-| F8 — Consolidação e validação | 12 (13) | 04/01/2027 | 08/02/2027 | 2 (3) | 3 a 8 dias | 2 |
+| F8 — Consolidação e validação | 13 (14) | 05/01/2027 | 10/02/2027 | 2 (3) | 3 a 8 dias | 2 |
 | F10 — Arsenal de scripts e papéis administrativos | 0 (0) | — | — | 6 (6) | 3 a 8 dias | — |
 
-- **Geral, só executáveis (61 tarefas; 66 unidades de esforço):** otimista 04/01/2027, realista 08/02/2027.
-- **Backlog inteiro (107 tarefas; 114 unidades de esforço), se todas as liberações viessem na data-base:** otimista 20/01/2027, realista 21/03/2027. Cada semana de espera por liberação empurra essas datas.
+- **Geral, só executáveis (63 tarefas; 68 unidades de esforço):** otimista 05/01/2027, realista 10/02/2027.
+- **Backlog inteiro (109 tarefas; 116 unidades de esforço), se todas as liberações viessem na data-base:** otimista 20/01/2027, realista 23/03/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
 ## F14 — Primeiros clientes
@@ -371,3 +371,11 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 105. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
 106. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
 107. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
+
+## F3 — Segurança e operação
+
+108. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`
+
+## F8 — Consolidação e validação
+
+109. **VTX-303** (M) Gate automatizado de cobertura quantitativa dos testes (80%) → `pyproject.toml + scripts/qualidade_cobertura.py + tests/test_cobertura.py + .github/workflows/testes.yml`
