@@ -105,7 +105,7 @@ tarefas:
   tamanho: M
   status: em andamento
   entregavel: knowledge/processos/fluxo-entre-agentes.md
-  notas: 'SOP em duas fases: desenvolvimento excepcional do repositório-base (verificador autorizado mescla após CI verde e revisão na HEAD exata; produtor não integra o próprio PR) e futura operação com clientes (integração automática, identidade diferente VTX-227 como meta). Estado allow_auto_merge=false registrado como pendência VTX-250. PR #220 sincronizado; CI e revisão na HEAD final pendentes. Aceite: documentos distinguem as fases, VTX-227 como meta, diário registrado e testes de contrato verdes.'
+  notas: 'SOP em duas fases: desenvolvimento excepcional do repositório-base (verificador autorizado mescla após CI verde e revisão aprovada na HEAD exata; produtor não integra o próprio PR) e futura operação com clientes (integração automática, review autenticado por identidade diferente como meta VTX-227). PR #220 mesclado em 661e96a; HEAD revisada 51b857184a60f1589baccfdc5a290283710678a4, CI 12/12 e veredito aprovado nessa HEAD. Parcial nomeado: VTX-227 (identidade distinta na operação com clientes) e VTX-250 (proteção administrativa da branch; estado atual allow_auto_merge=false, main.protected=false, rulesets=[]). VTX-010 permanece em andamento conforme veredito, sem tratar essas pendências como implementadas.'
 
 - id: VTX-066
   titulo: Guia de classificação e triagem de projetos (inclui híbridos)
