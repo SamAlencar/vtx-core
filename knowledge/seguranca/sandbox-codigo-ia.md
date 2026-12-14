@@ -19,7 +19,7 @@ O contêiner reduz a superfície de acesso, mas **não é uma VM nem uma garanti
 ## 3. Código gerado: scratch isolado
 
 1. Criar diretório temporário novo, fora do checkout, contendo **somente** o arquivo de código a executar. Copiar o conteúdo; não usar symlink.
-2. Não copiar o repositório inteiro, `.git`, `.env*`, credenciais, `~/.ssh`, caches, sockets ou dados de clientes.
+2. Não copiar o repositório inteiro, `.git`, `.env*`, credenciais, diretórios SSH do usuário, caches, sockets ou dados de clientes. Essa enumeração é uma lista de exclusões: nenhum desses caminhos é origem ou destino de mount permitido.
 3. Definir `IMAGE_DIGEST` para uma imagem previamente aprovada e local, no formato `repositorio@sha256:<64 hex>`; confirmar o digest antes do uso.
 4. Executar com o seguinte perfil Linux (substituir somente os caminhos e o digest verificado):
 
