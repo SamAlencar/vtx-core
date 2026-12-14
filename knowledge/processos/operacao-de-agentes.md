@@ -56,7 +56,7 @@ Regras: **segredos, tokens, credenciais e dados pessoais reais nunca entram em m
 
 ## 5. Sessões longas: compactação e handoff
 - **Uma tarefa por sessão** é o padrão. O número de tarefas do dia não é uma meta fixa: selecionar pelo backlog executável, dependências e capacidade verificada. Se a sessão crescer demais, **compactar**: resumir decisões, pendências, branch/HEAD e caminhos dos arquivos, e seguir só com o resumo.
-- **Nota de handoff** (inspirada na skill `handoff`): objetivo, o que foi feito (com caminhos/commits), o que falta, dúvidas abertas, skills sugeridas. Aponta para artefatos em vez de copiá-los e não leva segredos.
+- **Nota de handoff:** usar o checkpoint mínimo do §9 como fonte única, sem manter uma lista paralela menor. Aponta para artefatos em vez de copiá-los e não leva segredos.
 - **Subagente** para pesquisa ampla: ele lê muito e devolve um resumo curto; o agente principal mantém o contexto limpo.
 
 ## 6. Anti-padrões
@@ -69,7 +69,7 @@ Regras: **segredos, tokens, credenciais e dados pessoais reais nunca entram em m
 | Requisito inventado | Lacuna preenchida por suposição | Devolver com pergunta (SOP §3) |
 
 ## 7. Exemplo: rotina de execução do núcleo VTX
-O prompt da sessão identifica uma tarefa executável do backlog, as dependências, o entregável, a branch/HEAD de origem, o que não deve ser tocado, o teste-alvo e a evidência de conclusão. Não fixa “duas tarefas por dia”: o lote depende do tamanho P/M/G, do contexto necessário, da fila de revisão e da capacidade efetivamente disponível. A sessão lê o cartão de partida, o pacote de contexto gerado para a tarefa e os documentos apontados; amplia a leitura sob demanda. Restrições padrão incluem não contratar serviços, não criar custos, não tocar projetos-piloto fora do escopo e não executar merge manual. A memória entre sessões é o backlog/diário e os artefatos versionados, não o histórico do chat.
+O prompt da sessão identifica uma tarefa executável do backlog, as dependências, o entregável, a branch/HEAD de origem, o que não deve ser tocado, o teste-alvo e a evidência de conclusão. Não fixa “duas tarefas por dia”: o lote depende do tamanho P/M/G, do contexto necessário, da fila de revisão e da capacidade efetivamente disponível. A sessão lê o cartão de partida, o pacote de contexto gerado para a tarefa e os documentos apontados; amplia a leitura sob demanda. Restrições padrão incluem não contratar serviços, não criar custos e não tocar projetos-piloto fora do escopo. A sessão produtora não integra o próprio PR; o verificador autorizado realiza o merge somente após CI verde, revisão independente aprovada na HEAD exata e resolução das conversas obrigatórias. A memória entre sessões é o backlog/diário e os artefatos versionados, não o histórico do chat.
 
 ## 8. Checklist
 - [ ] Prompt com papel, objetivo, entrada, saída, restrições, critério de pronto e condição de escalar
