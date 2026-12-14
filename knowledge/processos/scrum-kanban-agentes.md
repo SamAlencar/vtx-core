@@ -31,7 +31,7 @@
 
 | Evento | Como acontece na VTX | Artefato |
 |---|---|---|
-| Planejamento | Orquestrador escolhe a meta e os itens que cabem na cota da semana | Meta + lista de ids no resumo semanal |
+| Planejamento | Orquestrador escolhe a meta e os itens compatíveis com a capacidade efetivamente verificada | Meta + lista de IDs no resumo semanal |
 | Status assíncrono | Cada sessão registra avanço, evidência, bloqueio e próximo passo; não pressupõe reunião diária nem atividade em todos os dias | `backlog/AAAA-MM-DD.yaml` |
 | Refinamento | Produto quebra itens grandes e completa critérios de aceite antes de entrarem em `Dev` | Backlog mestre atualizado |
 | Revisão | Demonstração do incremento ao Samuel com links | Resumo semanal (Drive + painel) |
@@ -41,10 +41,11 @@
 1. **WIP = 1 tarefa ativa por agente.** Itens bloqueados devem ser marcados como `aguardando`, com motivo, responsável pela liberação e condição de retomada; não contam como trabalho ativo. Limite de aprovação humana deve ser respeitado, sem converter aprovação de PR em autorização para decisões A2.
 2. **Puxar, não empurrar:** um item só avança quando a etapa seguinte tem vaga e a DoD da etapa atual foi cumprida.
 3. **Definition of Ready:** critérios de aceite, dependências resolvidas, entregável e caminho definidos.
-4. **Definition of Done:** artefato salvo, testes/CI verdes (skill `verification-before-completion`), revisado por outro papel, backlog diário atualizado.
+4. **Definition of Done:** artefato salvo, critérios atendidos, testes/CI verdes (skill `verification-before-completion`), revisão independente na HEAD final, conversas resolvidas e backlog diário atualizado. Aprovação não equivale a integração.
 5. **Item grande demais** (não cabe numa sessão) volta para refinamento e é dividido.
-6. **Bloqueado há mais de 1 dia** → pular para o próximo item e registrar; escalar se for decisão do Samuel.
-7. **Sem story points.** Tamanho em P/M/G: P = uma sessão delimitada, M = até duas sessões, G = decompor antes de executar. A previsão usa histórico recente de throughput e dias ativos, conforme `knowledge/gestao/estimativas.md` e `knowledge/ROADMAP.md`; não extrapolar uma meta fixa por semana.
+6. **Bloqueado por mais de 1 dia ativo** → pular para o próximo item e registrar; escalar se for decisão do Samuel.
+7. **Integração de PR:** nenhum agente executa merge manual, usa script de merge ou chama API de merge. Só o mecanismo automático do GitHub pode integrar o PR se estiver habilitado no repositório. Se estiver desabilitado, o PR permanece aberto e a configuração é escalada ao Samuel; não contornar o bloqueio.
+8. **Sem story points.** Tamanho em P/M/G: P = uma sessão delimitada, M = até duas sessões, G = decompor antes de executar. A previsão usa histórico recente de throughput e dias ativos, conforme `knowledge/gestao/estimativas.md` e `knowledge/ROADMAP.md`; não extrapolar uma meta fixa por semana.
 
 ## 6. Métricas acompanhadas (semanal)
 - **Throughput:** itens concluídos por período, medidos a partir dos diários e do backlog; declarar janela, dias ativos e regra de contagem.
