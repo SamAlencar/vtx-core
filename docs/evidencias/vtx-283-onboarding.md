@@ -59,7 +59,7 @@ A ressalva 3 foi tratada pelo PR #252, aprovado na HEAD `f5c00443d0d5b2c6180b3f2
 
 ## Follow-up da ressalva 4 — autoridade de integração
 
-A redação anterior do PR #253 foi rejeitada na revisão: tornar `scripts/mesclar_pr.sh` obrigatório e exclusivo contrariava a governança vigente para esta fase. O alinhamento correto é: o verificador autorizado (Devi) integra o PR pela API do GitHub somente depois de confirmar CI verde e veredito **Aprovado** na HEAD exata. O produtor nunca integra o próprio PR e auto-merge permanece proibido. `scripts/mesclar_pr.sh <n>` é ferramenta auxiliar opcional; não é autoridade de integração, caminho exclusivo nem requisito para a API.
+A redação do PR #253, aprovado e integrado no merge `ae9aa8c`, tornou `scripts/mesclar_pr.sh` obrigatório e exclusivo; este follow-up a corrige, pois ela contrariava a governança vigente para esta fase. O alinhamento correto é: o verificador autorizado (Devi) integra o PR pela API do GitHub somente depois de confirmar CI verde e veredito **Aprovado** na HEAD exata. O produtor nunca integra o próprio PR e auto-merge permanece proibido. `scripts/mesclar_pr.sh <n>` é ferramenta auxiliar opcional; não é autoridade de integração, caminho exclusivo nem requisito para a API.
 
 `AGENTS.md`, cartão de partida e instruções de uso foram alinhados a essa regra. O teste de regressão verifica a concordância entre as três orientações e que o script seja descrito como auxiliar, não exclusivo. A ressalva 4 fica **tratada por esta correção documental**, sujeita à revisão independente e ao CI na HEAD final. A ressalva 5 permanece aberta.
 
