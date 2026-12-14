@@ -35,8 +35,8 @@ Registre no plano/diário e no PR: tarefa, resultado, arquivos alterados, branch
 
 ## Referências do projeto
 
-- Requisitos: [docs/produto/PRD.md](../produto/PRD.md)
-- Arquitetura e decisões: [docs/arquitetura.md](../arquitetura.md) e [docs/adr/](../adr/)
-- Plano: [docs/plano.md](../plano.md)
+- Requisitos: [docs/produto/PRD.md](produto/PRD.md)
+- Arquitetura e decisões: [docs/arquitetura.md](arquitetura.md) e [docs/adr/](adr/)
+- Plano: [docs/plano.md](plano.md)
 - Testes: [testes/plano.md](../../testes/plano.md)
-- Operação: [docs/runbook.md](../runbook.md)
+- Operação: [docs/runbook.md](runbook.md)
