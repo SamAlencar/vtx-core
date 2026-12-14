@@ -5,7 +5,6 @@ import tempfile
 import unittest
 from importlib.resources import files as _files
 
-import xmlschema
 
 from vtx_ifc import receitas as _receitas
 
@@ -13,7 +12,7 @@ EXEMPLO_IDS = pathlib.Path(_files("vtx_ifc").joinpath("exemplo.ids"))
 
 try:
     import ifcopenshell
-    import ifctester  # noqa: F401
+    from ifctester.ids import IdsXmlValidationError
     TEM_IFC = True
 except ImportError:
     TEM_IFC = False
@@ -100,7 +99,7 @@ class TestIfcPython(unittest.TestCase):
             encoding="utf-8",
         )
         # O IDS inválido deve falhar no XSD antes de tentar abrir o IFC inexistente.
-        with self.assertRaises(xmlschema.XMLSchemaValidationError):
+        with self.assertRaises(IdsXmlValidationError):
             self.r.validar_ids(
                 self.tmp / "nao-existe.ifc", invalido, validar_xsd=True
             )
