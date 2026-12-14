@@ -37,7 +37,7 @@ class TestOperacaoDeAgentes(unittest.TestCase):
         self.assertNotIn("Nota de handoff (inspirada", self.texto)
 
     def test_merge_e_responsabilidade_do_verificador_apos_portoes(self):
-        self.assertIn("a sessão produtora não integra o próprio PR", self.texto)
+        self.assertIn("A sessão produtora não integra o próprio PR", self.texto)
         self.assertIn("o verificador autorizado realiza o merge", self.texto)
         self.assertIn("CI verde, revisão independente aprovada na HEAD exata", self.texto)
 

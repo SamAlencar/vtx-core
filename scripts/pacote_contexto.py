@@ -32,6 +32,12 @@ PERFIL_POR_TAREFA = {
     "VTX-252": ("médio", "~64 a 128 mil tokens", "segurança do histórico Git; exige revisão independente"),
     "VTX-272": ("médio", "~64 a 128 mil tokens", "altera formato operacional, frescor e retomada da memória"),
     "VTX-273": ("médio", "~64 a 128 mil tokens", "supply chain sensível; revisão independente obrigatória"),
+    "VTX-255": ("médio", "~64 a 128 mil tokens", "exige inventário verificável e comparação somente-leitura entre múltiplos repositórios"),
+    "VTX-260": ("médio", "~64 a 128 mil tokens", "cruza evidências, severidade, decisão e rastreabilidade de achados"),
+    "VTX-269": ("médio", "~64 a 128 mil tokens", "coordena verificações distintas por área e resume falhas sem ocultar evidência"),
+    "VTX-271": ("médio", "~64 a 128 mil tokens", "define critérios transversais e exige consistência entre documento, código e testes"),
+    "VTX-276": ("médio", "~64 a 128 mil tokens", "concilia manifests, lockfiles e documentação oficial em ecossistemas diferentes"),
+    "VTX-300": ("médio", "~64 a 128 mil tokens", "curadoria de metadados e validação de referências sem inferência"),
 }
 
 
