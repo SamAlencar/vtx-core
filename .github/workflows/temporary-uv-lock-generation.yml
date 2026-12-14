@@ -1,10 +1,7 @@
 name: temporary-uv-lock-generation
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - ".github/workflows/temporary-uv-lock-generation.yml"
-      - "pyproject.toml"
+  push:
+    branches: ["tmp/vtx-276-uv-lock-generation"]
 permissions:
   contents: read
 jobs:
