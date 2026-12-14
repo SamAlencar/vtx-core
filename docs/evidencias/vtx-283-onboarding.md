@@ -55,18 +55,24 @@ A ressalva 2 foi tratada pelo PR #251, aprovado na HEAD `9f8c571f5bf679289d3b082
 
 O cartão de partida e as instruções agora deixam explícito o mesmo limite: o Orquestrador faz a triagem e seleciona a tarefa, podendo usar `python scripts/proxima_tarefa.py`; o agente executor recebe o ID e a designação e não executa o script para se autoatribuir trabalho. Foi adicionada regressão em `tests/test_vtx283_onboarding.py` para manter essa regra alinhada nos dois documentos.
 
-A ressalva 3 fica **tratada neste PR**, sujeita à revisão independente e ao CI na HEAD final. As ressalvas 4 e 5 permanecem abertas.
+A ressalva 3 foi tratada pelo PR #252, aprovado na HEAD `f5c00443d0d5b2c6180b3f28eb8bdf00069b110e`, CI 12/12 e integrado no merge `5c08a837baab07aba432d82c26679a2914bef50d`. A ressalva 4 permanece aberta até revisão independente e CI do follow-up abaixo; a ressalva 5 permanece aberta.
+
+## Follow-up da ressalva 4 — caminho exclusivo de merge
+
+As instruções de uso e o cartão de partida agora determinam o mesmo procedimento: somente o verificador autorizado integra PRs na fase atual, executando `scripts/mesclar_pr.sh <numero-do-pr>`. O script valida CI verde e veredito aprovado na HEAD exata antes de chamar o GitHub; merge manual e `gh pr merge` direto ficam expressamente vedados. Foi adicionada regressão em `tests/test_vtx283_onboarding.py` para manter as duas orientações alinhadas e impedir que o onboarding volte a apresentar caminhos divergentes.
+
+A ressalva 4 fica **tratada neste PR**, sujeita à revisão independente e ao CI na HEAD final. A ressalva 5 permanece aberta.
 
 ## Avaliação e limite
 
 A demonstração operacional reportada cobre o recebimento da orientação inicial, montagem do pacote VTX-283, exercício A0 somente-leitura, explicação de A2/A3, execução de verificação de links com exit 0, ausência de alterações no working tree e produção de checkpoint não persistido. O resultado informado foi **aprovado com ressalvas**.
 
-O registro não transforma esse resultado em aceite final: as cinco ressalvas ainda exigem tratamento ou aceitação explícita e revisão independente desta atualização. Não há transcrição integral ou checkpoint persistido anexado; não se afirma que esses artefatos existam.
+O registro não transforma esse resultado em aceite final: as ressalvas 1–3 foram tratadas pelos PRs #250, #251 e #252, a ressalva 4 está tratada neste PR sujeita à revisão independente e ao CI na HEAD final, e a ressalva 5 ainda exige tratamento ou aceitação explícita. Não há transcrição integral ou checkpoint persistido anexado; não se afirma que esses artefatos existam.
 
 ## Próximos passos
 
 1. Revisar independentemente este registro e sua fidelidade ao comentário de origem.
-2. Tratar ou obter aceitação explícita das ressalvas 4 e 5, sem presumir resolução.
+2. Tratar ou obter aceitação explícita da ressalva 5, sem presumir resolução.
 3. Decidir, em etapa própria, como preservar checkpoint em uma execução autorizada a escrever.
 4. Manter o status da VTX-283 em andamento até revisão e decisão sobre as ressalvas e o aceite original.
 
@@ -77,6 +83,7 @@ O registro não transforma esse resultado em aceite final: as cinco ressalvas ai
 - Demonstração operacional em 2026-12-14: realizada; veredito **aprovado com ressalvas**.
 - Ressalva 1: tratada pelo PR #250, integrado no merge `0a1e262`.
 - Ressalva 2: tratada pelo PR #251, aprovado na HEAD `9f8c571`, CI 12/12 e integrado no merge `cd0c070`.
-- Ressalva 3: tratamento proposto neste PR, aguardando revisão independente e CI.
-- Ressalvas 4–5: abertas.
+- Ressalva 3: tratada pelo PR #252, aprovado na HEAD `f5c0044`, CI 12/12 e integrado no merge `5c08a83`.
+- Ressalva 4: tratamento proposto neste PR, aguardando revisão independente e CI na HEAD final.
+- Ressalva 5: aberta.
 - Status da VTX-283: **em andamento**.

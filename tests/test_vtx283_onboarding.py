@@ -21,6 +21,21 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
         self.assertIn("python scripts/proxima_tarefa.py", instrucoes)
         self.assertIn("nem execute o script para se autoatribuir uma tarefa", instrucoes)
 
+    def test_cartao_e_instrucoes_determinam_script_exclusivo_de_merge(self):
+        cartao = (ROOT / "knowledge/processos/cartao-de-partida.md").read_text(
+            encoding="utf-8"
+        )
+        instrucoes = (ROOT / "docs/instrucoes-de-uso.md").read_text(encoding="utf-8")
+
+        comando = "scripts/mesclar_pr.sh <numero-do-pr>"
+        proibicao = "Não faça merge manual nem use `gh pr merge` diretamente"
+        self.assertIn(comando, cartao)
+        self.assertIn(comando, instrucoes)
+        self.assertIn(proibicao, instrucoes)
+        self.assertIn(
+            "Não faça merge manual nem `gh pr merge` diretamente", cartao
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
