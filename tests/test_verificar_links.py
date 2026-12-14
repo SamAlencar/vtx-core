@@ -7,6 +7,7 @@ from pathlib import Path
 
 from scripts.verificar_links import verificar
 
+
 class VerificarLinksTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -40,7 +41,10 @@ class VerificarLinksTest(unittest.TestCase):
         self.assertIn("âncora inexistente", erros[0])
 
     def test_aceita_ancora_no_mesmo_arquivo(self):
-        self.assertEqual(self._doc("# Título\n\n[ir](#titulo)"), [])
+        self.assertEqual(self._doc("# Título\n\n[ir](#título)"), [])
+
+    def test_aceita_id_html_explicito(self):
+        self.assertEqual(self._doc('<a id="matriz"></a>\n[ir](#matriz)'), [])
 
     def test_rejeita_caminho_que_escapa_da_raiz(self):
         erros = self._doc("[fora](../segredo.md)")
@@ -66,5 +70,6 @@ class VerificarLinksTest(unittest.TestCase):
         self.assertEqual(len(erros), 1)
         self.assertIn("link quebrado", erros[0])
 
-\nif __name__ == "__main__":
+
+if __name__ == "__main__":
     unittest.main()
