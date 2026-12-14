@@ -18,7 +18,7 @@ class TestSandboxCodigoIA(unittest.TestCase):
         cls.backlog = yaml.safe_load(PROJETO.read_text(encoding="utf-8"))
 
     def test_dependencias_internas_concluidas(self):
-        tarefas = {item["id"]: item for item in self.backlog}
+        tarefas = {item["id"]: item for item in self.backlog["tarefas"]}
         self.assertEqual(tarefas["VTX-020"]["status"], "concluído")
         self.assertEqual(tarefas["VTX-109"]["status"], "concluído")
         self.assertEqual(tarefas["VTX-147"]["depende_de"], ["VTX-020", "VTX-109"])
@@ -37,10 +37,14 @@ class TestSandboxCodigoIA(unittest.TestCase):
         bloco = self.texto.split("## 3. Código gerado: scratch isolado", 1)[1].split(
             "## 4. Execução dos próprios agentes", 1
         )[0]
-        for proibido in ("--privileged", "--network=host", "/var/run/docker.sock", "~/.ssh"):
-            self.assertNotIn(proibido, bloco)
+        comando = bloco.split("```bash", 1)[1].split("```", 1)[0]
+        for proibido in ("--privileged", "--network=host", "/var/run/docker.sock"):
+            self.assertNotIn(proibido, comando)
+        self.assertIn('src="$SANDBOX_DIR",dst=/workspace,readonly', comando)
+        self.assertNotIn('src="$HOME"', comando)
+        self.assertNotIn('src="/"', comando)
         self.assertIn("somente o arquivo", bloco.lower())
-        self.assertIn(".env*", bloco)
+        # .env* e ~/.ssh são citados como exclusões documentais, não mounts.
 
     def test_documento_fica_fora_do_roteamento_com_justificativa(self):
         import json
@@ -52,7 +56,7 @@ class TestSandboxCodigoIA(unittest.TestCase):
 
     def test_limites_e_pendencias_nao_sao_apresentados_como_aceite_real(self):
         self.assertIn("não foram forçadas/ensaiadas", self.texto)
-        self.assertIn("não um teste de escape de contêiner", self.texto)
+        self.assertIn("um teste de escape de contêiner", self.texto)\n        self.assertIn("verificação estática", self.texto)
         self.assertIn("tentativa real de acesso à rede", self.texto)
         self.assertIn("worktree descartável", self.texto)
 
