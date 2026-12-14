@@ -105,7 +105,6 @@ O levantamento de lacunas do projeto registra recursos de referência em tek-cat
 - [ ] Verificar estabilidade do GlobalId antes de usá-lo como chave de histórico.
 - [ ] Associar comentários BCF a referências de objetos sem presumir suporte integral ao padrão.
 
-
 ## 10. Glossário de referência
 
 | Termo | Significado neste documento | Limite de interpretação |
