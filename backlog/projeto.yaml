@@ -228,8 +228,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 20
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/processos/operacao-de-agentes.md
+  notas: 'Documento revisado para prompt autocontido, checkpoint, hierarquia de instruções, conteúdo não confiável e proteção de secrets/PII. Revisão independente apontou três ajustes: qualificar a regra de merge, registrar o status no diário e unificar a nota de handoff com o checkpoint do §9. Correções aplicadas nesta branch; PR #218 aguarda sincronização com a main, CI e nova revisão na HEAD final. Parcial: evidência de uso real do prompt/checkpoint permanece necessária para conclusão.'
+
 - id: VTX-014
   titulo: Governança e aprovações (humano no circuito)
   fase: F1
