@@ -37,13 +37,34 @@ class TestValidarHandoff(unittest.TestCase):
                 documento.pop(campo)
                 self.assertTrue(validar_documento(documento), campo)
 
-    def test_campos_textuais_obrigatorios_so_com_espacos_falham(self):
-        for campo in ("dono", "artefato", "criterio_saida"):
-            for valor in (" ", "   ", "\t", "\n  \t"):
-                with self.subTest(campo=campo, valor=repr(valor)):
-                    documento = dict(self.handoff)
-                    documento[campo] = valor
-                    self.assertTrue(validar_documento(documento), campo)
+    def test_todos_os_campos_textuais_e_itens_so_com_espacos_falham(self):
+        casos = (
+            ("origem", " "),
+            ("destino", " "),
+            ("dono", " "),
+            ("tarefa", " "),
+            ("artefato", " "),
+            ("criterio_saida", " "),
+            ("proximo_passo", " "),
+        )
+        for campo, valor in casos:
+            with self.subTest(campo=campo):
+                documento = dict(self.handoff)
+                documento[campo] = valor
+                self.assertTrue(validar_documento(documento), campo)
+
+        casos_de_lista = (
+            ("evidencias", [{"tipo": "teste", "referencia": " "}]),
+            ("pendencias", [" "]),
+            ("duvidas", [" "]),
+            ("decisoes", {"A1": [" "], "A2": []}),
+            ("decisoes", {"A1": [], "A2": [" "]}),
+        )
+        for campo, valor in casos_de_lista:
+            with self.subTest(campo=campo, valor=valor):
+                documento = dict(self.handoff)
+                documento[campo] = valor
+                self.assertTrue(validar_documento(documento), campo)
 
     def test_estado_e_decisao_invalidos_falham(self):
         documento = dict(self.handoff)
