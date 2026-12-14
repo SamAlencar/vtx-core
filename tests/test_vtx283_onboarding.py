@@ -28,7 +28,7 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
         instrucoes = (ROOT / "docs/instrucoes-de-uso.md").read_text(encoding="utf-8")
 
         comando = "scripts/mesclar_pr.sh <numero-do-pr>"
-        proibicao = "não faça merge manual nem `gh pr merge` diretamente"
+        proibicao = "Não faça merge manual nem use `gh pr merge` diretamente"
         self.assertIn(comando, cartao)
         self.assertIn(comando, instrucoes)
         self.assertIn(proibicao, instrucoes)
