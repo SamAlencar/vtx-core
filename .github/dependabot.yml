@@ -33,11 +33,8 @@ updates:
         update-types:
           - "minor"
           - "patch"
-      npm-major:
-        patterns:
-          - "*"
-        update-types:
-          - "major"
+      # Sem grupo npm-major: salto maior abre PR individual por dependência,
+      # para cada migração fechar com CI verde na própria HEAD (decisão 13/12/2026, PR #178).
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
