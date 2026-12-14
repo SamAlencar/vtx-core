@@ -16,6 +16,7 @@ PYTHON_PINS = {
     "ruff": "0.17.7",
     "mypy": "2.4.1",
     "types-jsonschema": "4.26.0.20261006",
+    "coverage": "7.10.6",
 }
 
 

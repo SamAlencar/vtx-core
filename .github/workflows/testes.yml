@@ -29,8 +29,11 @@ jobs:
       - name: Validar lockfile e sincronizar dependências Python
         run: uv sync --locked --extra dev
 
-      - name: Rodar testes
-        run: uv run --locked python -m unittest discover -s tests -v
+      - name: Testes e medição de cobertura por módulo
+        run: |
+          uv run --locked python -m coverage run -m unittest discover -s tests -v
+          uv run --locked python -m coverage json --pretty-print -o coverage.json
+          uv run --locked python scripts/qualidade_cobertura.py coverage.json
 
 
   lint-python:

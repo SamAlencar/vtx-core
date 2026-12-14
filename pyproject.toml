@@ -26,6 +26,7 @@ dev = [
   "ruff==0.17.7",
   "mypy==2.4.1",
   "types-jsonschema==4.26.0.20261006",
+  "coverage==7.10.6",
 ]
 
 [tool.ruff]
@@ -44,3 +45,19 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "RUF", "BLE", "EXE", "PLW", "FURB"]
 python_version = "3.12"
 packages = ["vtx_ifc"]
 warn_unused_ignores = true
+
+# VTX-303: apenas os três módulos de regra de negócio do pacote IFC entram no gate.
+# __init__.py contém somente docstring; schemas/*.xsd e exemplo.ids são dados, não código Python.
+[tool.vtx.coverage]
+threshold = 80
+modules = [
+  "core/vtx_ifc/funcoes.py",
+  "core/vtx_ifc/objetos.py",
+  "core/vtx_ifc/receitas.py",
+]
+
+# Cobertura: __init__.py contém somente docstring; XSD/IDS são dados, não lógica Python.
+[tool.coverage.run]
+branch = true
+source = ["core/vtx_ifc"]
+omit = ["core/vtx_ifc/__init__.py"]
