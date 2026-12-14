@@ -1,0 +1,28 @@
+name: temporary-uv-lock-generation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/temporary-uv-lock-generation.yml"
+      - "pyproject.toml"
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.10.0"
+      - name: Resolve current pinned manifest without changing it
+        run: |
+          uv lock --no-upgrade
+          git diff --exit-code -- pyproject.toml
+          test -s uv.lock
+      - name: Emit lockfile for recovery
+        run: |
+          echo "UV_LOCKFILE_BASE64_BEGIN"
+          base64 -w0 uv.lock
+          echo
+          echo "UV_LOCKFILE_BASE64_END"
