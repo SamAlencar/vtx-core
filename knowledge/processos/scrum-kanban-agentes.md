@@ -44,7 +44,7 @@
 4. **Definition of Done:** artefato salvo, critérios atendidos, testes/CI verdes (skill `verification-before-completion`), revisão independente na HEAD final, conversas resolvidas e backlog diário atualizado. Aprovação não equivale a integração.
 5. **Item grande demais** (não cabe numa sessão) volta para refinamento e é dividido.
 6. **Bloqueado por mais de 1 dia ativo** → pular para o próximo item e registrar; escalar se for decisão do Samuel.
-7. **Integração de PR:** nenhum agente executa merge manual, usa script de merge ou chama API de merge. Só o mecanismo automático do GitHub pode integrar o PR se estiver habilitado no repositório. Se estiver desabilitado, o PR permanece aberto e a configuração é escalada ao Samuel; não contornar o bloqueio.
+7. **Integração de PR:** o autor do PR não mescla o próprio trabalho. PR aprovado na HEAD exata, com CI verde e conversas resolvidas, segue o mecanismo de integração automática do GitHub configurado no repositório. Nenhum agente deve executar merge manual, usar script ou chamar API de merge. Se a integração automática não estiver habilitada ou não ocorrer, manter o PR aberto e escalar o bloqueio ao Samuel; não contornar portões nem presumir que a aprovação autoriza merge manual.
 8. **Sem story points.** Tamanho em P/M/G: P = uma sessão delimitada, M = até duas sessões, G = decompor antes de executar. A previsão usa histórico recente de throughput e dias ativos, conforme `knowledge/gestao/estimativas.md` e `knowledge/ROADMAP.md`; não extrapolar uma meta fixa por semana.
 
 ## 6. Métricas acompanhadas (semanal)
@@ -68,7 +68,7 @@ O número de tarefas e a previsão mudam com novas entregas, dependências e lib
 O throughput é histórico, não uma meta imposta. Uma previsão não é compromisso nem autorização para ampliar escopo.
 
 ## 8. Checklist do Orquestrador
-- [ ] Meta da semana escrita em uma frase
+- [ ] Janela de revisão definida sem promessa de volume diário
 - [ ] Quadro reflete o estado real (diário do dia salvo e painel sincronizado)
 - [ ] Nenhum agente com mais de 1 item ativo
 - [ ] Itens em `Dev` têm critérios de aceite (DoR)
