@@ -2,7 +2,7 @@
 """VTX-248: previsão de conclusão por fase (otimista e realista) a partir do throughput medido nos diários.
 
 Método de knowledge/gestao/estimativas.md (VTX-030): throughput por dia ativo, fração de dias ativos e faixa
-otimista a P85, sem story points. O relatório separa tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). O throughput histórico conta tarefas concluídas; a previsão aproxima G como duas tarefas equivalentes até sua decomposição.
+otimista a P85, sem story points. As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). O throughput histórico conta tarefas concluídas; a previsão aproxima G como duas tarefas equivalentes até sua decomposição.
 A data-base é a do diário mais recente, não o relógio, para o ROADMAP gerado ser reproduzível.
 Uso: python scripts/previsao_backlog.py [dir_backlog]
 """
@@ -154,7 +154,7 @@ def secao_markdown(prev: dict, nomes: dict) -> list[str]:
         f"Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/previsao_backlog.py`. "
         f"Janela de {JANELA_DIAS} dias: {tp['dias_ativos']} dias ativos ({round(100 * tp['fracao'])}%), "
         f"throughput por dia ativo P50 {_num(tp['p50'])} e P15 {_num(tp['p15'])} tarefas. "
-        "A tabela separa tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). "
+        "As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). "
         "O throughput histórico conta tarefas concluídas; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. "
         "Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). "
         "Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: "
