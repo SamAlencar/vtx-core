@@ -241,11 +241,18 @@ jobs:
       - name: Gitleaks no histórico completo
         env:
           GITLEAKS_VERSION: "8.30.1"
+          # SHA-256 publicado para gitleaks_8.30.1_linux_x64.tar.gz (linux/amd64).
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
         run: |
-          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          set -euo pipefail
+          arquivo_gitleaks="$RUNNER_TEMP/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o "$arquivo_gitleaks"
+          echo "${GITLEAKS_SHA256}  $arquivo_gitleaks" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$arquivo_gitleaks" -C "$RUNNER_TEMP/gitleaks" gitleaks
           # Este job faz checkout com fetch-depth: 0. Sem --log-opts, o Gitleaks
-          # examina o histórico Git completo disponível, não apenas o diff do PR.
-          ./gitleaks detect --no-banner --redact
+          # examina o histórico Git completo, não apenas o diff do PR.
+          "$RUNNER_TEMP/gitleaks/gitleaks" detect --no-banner --redact
 
       - name: Validar o hook pre-commit de gitleaks (VTX-191)
         run: |
