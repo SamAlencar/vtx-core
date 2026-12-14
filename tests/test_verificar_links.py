@@ -25,7 +25,7 @@ class VerificarLinksTest(unittest.TestCase):
         self.assertEqual(self._doc("[guia](docs/guia.md#instalação)"), [])
 
     def test_aceita_ancora_duplicada_com_sufixo(self):
-        self.assertEqual(self._doc("[guia](docs/guia.md#proximos-passos-1)"), [])
+        self.assertEqual(self._doc("[guia](docs/guia.md#próximos-passos-1)"), [])
 
     def test_rejeita_ancora_inexistente(self):
         erros = self._doc("[guia](docs/guia.md#nao-existe)")
