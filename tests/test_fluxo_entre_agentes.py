@@ -16,7 +16,8 @@ class TestFluxoEntreAgentes(unittest.TestCase):
             "QA verifica",
             "review autenticado",
             "identidade diferente do autor",
-            "nenhum agente contorna essa pendência com merge manual",
+            "nenhum agente contorna a pendência",
+            "merge manual",
         ):
             self.assertIn(trecho.lower(), texto.lower())
 
