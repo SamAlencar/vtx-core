@@ -14,9 +14,10 @@ RAIZ = Path(__file__).resolve().parents[1]
 HOOKS = RAIZ / ".github" / "hooks" / "guardrails.json"
 MCP = RAIZ / ".vscode" / "mcp.json"
 SCRIPT = RAIZ / ".github" / "hooks" / "bloquear_segredo.py"
+SCRIPT_TEMPLATE = RAIZ / "templates/projeto/.github/hooks/bloquear_segredo.py"
 
 
-def _decidir(payload: dict) -> dict:
+def _decidir(payload) -> dict:
     spec = importlib.util.spec_from_file_location("bloquear_segredo", SCRIPT)
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
@@ -41,6 +42,9 @@ class TestVscodeHooksMcp(unittest.TestCase):
                 re.search(r"(ghp_|github_pat_|sk-|AKIA|-----BEGIN)", texto), str(caminho)
             )
 
+    def test_copia_do_hook_no_template_permanece_identica(self):
+        self.assertEqual(SCRIPT.read_bytes(), SCRIPT_TEMPLATE.read_bytes())
+
     def test_hook_nega_segredo_e_git_perigoso(self):
         negados = [
             {"toolArgs": {"path": ".env"}},
@@ -56,16 +60,39 @@ class TestVscodeHooksMcp(unittest.TestCase):
                 self.assertEqual(decisao["permissionDecision"], "deny")
                 self.assertTrue(decisao["permissionDecisionReason"])
 
-    def test_hook_permite_trabalho_normal(self):
+    def test_hook_permite_trabalho_normal_com_envelope_valido(self):
         permitidos = [
             {"toolArgs": {"path": "knowledge/INDEX.md"}},
             {"toolArgs": {"command": "python3 -m unittest"}},
             {"toolArgs": {"command": "git push origin vtx-241-hooks"}},
-            {},
+            {"toolArgs": {}},
+            {"tool_input": {"command": "python3 -m unittest"}},
         ]
         for payload in permitidos:
             with self.subTest(payload=payload):
                 self.assertEqual(_decidir(payload)["permissionDecision"], "allow")
+
+    def test_payload_ausente_ou_estruturalmente_invalido_falha_fechado(self):
+        invalidos = [
+            None,
+            [],
+            "x",
+            7,
+            {},
+            {"toolArgs": None},
+            {"toolArgs": []},
+            {"toolArgs": "não é JSON"},
+            {"toolArgs": "[]"},
+            {"tool_input": None},
+            {"tool_input": "{"},
+            {"toolArgs": {}, "tool_input": {}},
+        ]
+        for payload in invalidos:
+            with self.subTest(payload=payload):
+                decisao = _decidir(payload)
+                self.assertEqual(decisao["permissionDecision"], "deny")
+                self.assertIn("payload", decisao["permissionDecisionReason"])
+                self.assertIn("fail-closed", decisao["permissionDecisionReason"])
 
     def test_mapa_registra_dono_permissao_e_desligar(self):
         mapa = (RAIZ / "knowledge" / "templates" / "vscode" / "README.md").read_text(
@@ -74,8 +101,7 @@ class TestVscodeHooksMcp(unittest.TestCase):
         self.assertIn("Hooks e MCP na VTX-241", mapa)
         self.assertIn("guardrails.json", mapa)
         self.assertIn("mcp.json", mapa)
-
-
+        self.assertIn("payload inválido resulta em deny (fail closed)", mapa)
 
 
 class TestHookFormatoOficial(unittest.TestCase):
@@ -83,6 +109,13 @@ class TestHookFormatoOficial(unittest.TestCase):
         r = subprocess.run(
             [sys.executable, ".github/hooks/bloquear_segredo.py"],
             input=json.dumps(payload), capture_output=True, text=True, check=True,
+        )
+        return json.loads(r.stdout)["permissionDecision"]
+
+    def _rodar_bruto(self, entrada):
+        r = subprocess.run(
+            [sys.executable, ".github/hooks/bloquear_segredo.py"],
+            input=entrada, capture_output=True, text=True, check=True,
         )
         return json.loads(r.stdout)["permissionDecision"]
 
@@ -96,11 +129,15 @@ class TestHookFormatoOficial(unittest.TestCase):
         self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": "sudo ls"})}))
         for cmd in ("rm -R build", "rm -f -r build", "rm --recursive build",
                     "git push origin HEAD:refs/heads/main", "git push origin feature:main",
-                    "cat .env.example.local", " rm -rf build", "echo a\nrm -rf build",
-                    "/bin/rm -rf x", "$(rm -rf x)", " sudo ls", "echo a\nsudo ls", "(sudo ls)", "$(sudo ls)"):
+                    "cat .env.example.local", " rm -rf build", "echo a\\nrm -rf build",
+                    "/bin/rm -rf x", "$(rm -rf x)", " sudo ls", "echo a\\nsudo ls", "(sudo ls)", "$(sudo ls)"):
             self.assertEqual("deny", self._rodar({"toolArgs": json.dumps({"command": cmd})}), cmd)
-        for payload in ([], "x", None):
-            self.assertEqual("allow", self._rodar(payload))
+
+    def test_entrada_stdin_ilegivel_falha_fechado(self):
+        self.assertEqual("deny", self._rodar_bruto("{"))
+        self.assertEqual("deny", self._rodar_bruto("null"))
+        self.assertEqual("deny", self._rodar_bruto("[]"))
+
 
 if __name__ == "__main__":
     unittest.main()
