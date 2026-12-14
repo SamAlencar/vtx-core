@@ -105,7 +105,7 @@ class TestSincronizarRegras(unittest.TestCase):
             (dest / ".vtx").symlink_to(fora, target_is_directory=True)
             aplicado = _rodar(tmp)
             self.assertEqual(aplicado.returncode, 2)
-            self.assertIn("nenhum arquivo gerido foi atualizado", aplicado.stderr)
+            self.assertIn("Recusado: caminho fora do destino por link simbólico", aplicado.stderr)
             self.assertEqual(alvo.read_text(encoding="utf-8"), "divergente\\n")
             self.assertEqual(list(Path(fora).iterdir()), [])
 
