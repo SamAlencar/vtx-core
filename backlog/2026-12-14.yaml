@@ -188,22 +188,23 @@ tarefas:
   - id: VTX-116
     titulo: "Verificador de status das conexões (somente leitura)"
     area: "Plataforma interna"
-    status: "aguardando"
+    status: "concluído"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-001]
     notas: >-
-      Implementação parcial no PR #322: verificador local somente leitura,
-      testes de manifesto vazio/ordenação/sanitização/semântica declarativa e
-      documentação em projects/CONEXOES.md. HEAD anterior
-      4c9dc2d9354d2a9b5a1903fddfcf5bb99549e998; CI run 49418820945 concluído
-      com sucesso, 18/18 jobs, 612 testes (2 skipped) e cobertura aprovada.
-      Terceira frente devolveu a HEAD sem aprovar: backlog/2026-12-14.yaml,
-      diário e ROADMAP ainda não reconciliados. Esta atualização registra o
-      aceite verificável e mantém status em andamento até nova revisão
-      independente aprovada e merge. Não há autorização para ativar conexões,
-      resolver segredo_ref, ler ambiente/credenciais, chamar serviços, publicar
-      JSON, usar MCP, criar serviço/token, deploy ou incorrer em custo. A2
-      permanece exclusiva de Samuel.
+      Aceite concluído após aprovação independente da terceira frente e merge do
+      PR #322. HEAD aprovada 764c707c207513cd149a4c7b38aabc12ad028a62; CI run
+      49421138327 completed/success, 18/18 jobs; merge commit
+      e608cd5b7fd8ef447b1e3a1cd801598013fdf425. CI pós-merge run 49421685196
+      completed/success, 18/18 jobs, na HEAD do merge. Entrega: scripts/
+      verificar_status_conexoes.py, tests/test_status_conexoes.py e
+      projects/CONEXOES.md. Testes cobrem manifesto vazio, resumo/ordenação,
+      omissão de segredo_ref e semântica declarativa. Guardrails: não resolve
+      segredos, não lê ambiente/credenciais, não chama rede, não escreve arquivos,
+      não gera/publica JSON, não ativa conexões e não introduz MCP, serviço,
+      token, deploy ou custo. Conclusão restrita ao verificador declarativo;
+      qualquer ativação ou integração externa continua dependente de A2 explícita
+      de Samuel.
   - id: VTX-090
     titulo: "Painel Markdown (semana 1): portfólio, fases e progresso"
     area: "Plataforma interna"
@@ -403,3 +404,25 @@ tarefas:
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
     notas: "Liberação da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+
+  - id: VTX-249
+    titulo: "Painel-central: monitoramento de atualização e alerta de parada"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Próxima F11 priorizada após o encerramento de VTX-116. Implementação já
+      existente em scripts/verificar_painel.py e tests/test_verificar_painel.py
+      (PRs #128 e #152): frescor do painel vs backlog, divergência, parada
+      simulada, silêncio quando atualizado, allowlist/segredos/textos privados
+      e códigos de saída da CLI. Incremento atual: teste de regressão para
+      divergência sem histórico de mudança conhecido, que deve falhar fechado.
+      O workflow público do painel-central run 49312798440 concluiu success
+      (3/3 jobs) em 14/12; o log confirma diagnóstico HTTP 200 somente para
+      tek-catalog e execução sem aviso de segredo ausente. Isso NÃO comprova
+      diretamente que PAINEL_LEITURA_TOKEN tem acesso a SamAlencar/vtx-core:
+      o workflow ainda não registra status HTTP para esse endpoint e o painel
+      publicado precede o merge de VTX-116. Manter VTX-249 em andamento até
+      confirmar acesso pós-privatização sem expor token, provar alerta/silêncio
+      em execução operacional e registrar evidência atualizada. Nenhum workflow
+      foi disparado manualmente; nenhum deploy/publicação foi provocado.
