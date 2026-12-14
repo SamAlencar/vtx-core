@@ -62,3 +62,10 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: "Incremento documental inicial: knowledge/processos/governanca-e-aprovacoes.md §4.1 separa pedidos A2, aprovações A2 por IDs A2-AAAA-NNN e revisão independente; permite agrupar operações A0/A1 reversíveis no mesmo escopo, mas mantém cada ação A2 itemizada com resposta/evidência própria e review independente por pessoa distinta do autor. Baseline histórico não foi inventado; protocolo mede as cinco próximas entregas concluídas. Testes novos em tests/test_governanca_aprovacoes.py. Branch vtx-286-agrupamento-aprovacoes-entrega; PR e CI pendentes. Escopo documental aprovado pelo Samuel em 12/12; nenhuma regra A2/A3 foi reduzida ou delegada."
+
+  - id: VTX-259
+    titulo: "Atualização automática de dependências"
+    area: "Engenharia"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Incremento de regressão no PR #244, branch vtx-259-dependabot-regression. A configuração .github/dependabot.yml já existia; tests/test_dependabot.py cobre cadência semanal, limite por ecossistema, minor/patch agrupados, major npm individual, disparo de CI em PR e gate ci-required. Política atualizada: CI verde e veredito aprovado na HEAD exata; verificador/revisor final distinto do produtor executa merge manual; produtor não integra o próprio PR; auto-merge e aprovação automática proibidos. Correções de política, teste e diário registradas nesta branch; consultar a HEAD corrente diretamente no PR, sem manter hash histórico como referência. Nenhuma alteração administrativa ou decisão A2. Pendente: CI verde e revisão independente das correções na HEAD final do PR; manter em andamento até aceite."
