@@ -37,12 +37,13 @@ class TestValidarHandoff(unittest.TestCase):
                 documento.pop(campo)
                 self.assertTrue(validar_documento(documento), campo)
 
-    def test_campos_textuais_obrigatorios_vazios_falham(self):
+    def test_campos_textuais_obrigatorios_so_com_espacos_falham(self):
         for campo in ("dono", "artefato", "criterio_saida"):
-            with self.subTest(campo=campo):
-                documento = dict(self.handoff)
-                documento[campo] = " "
-                self.assertTrue(validar_documento(documento), campo)
+            for valor in (" ", "   ", "\t", "\n  \t"):
+                with self.subTest(campo=campo, valor=repr(valor)):
+                    documento = dict(self.handoff)
+                    documento[campo] = valor
+                    self.assertTrue(validar_documento(documento), campo)
 
     def test_estado_e_decisao_invalidos_falham(self):
         documento = dict(self.handoff)
