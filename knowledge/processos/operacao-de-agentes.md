@@ -90,7 +90,6 @@ O prompt da sessão identifica uma tarefa executável do backlog, as dependênci
 - Pocock, M., coleção de skills de escrita e handoff (referência opcional; não é dependência operacional): https://github.com/mattpocock/skills
 - OWASP, *Top 10 for LLM Applications* (2025): https://genai.owasp.org/llm-top-10/
 
-
 ## 9. Checkpoint mínimo entre sessões
 
 Quando uma tarefa não termina na sessão atual, salvar um checkpoint no artefato de handoff/diário com:
