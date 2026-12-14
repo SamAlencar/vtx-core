@@ -21,7 +21,8 @@ Fora do escopo: páginas de ofertas, formulário de captação/lead e funil come
 
 - Repositório: [SamAlencar/vtx-systems-site](https://github.com/SamAlencar/vtx-systems-site) (privado).
 - Branch de referência: `main`.
-- HEAD consultada em 14/12/2026: `511f5eb0908d141a872336ee295015d20c33e8e4`.
+- HEAD da auditoria documental inicial em 14/12/2026: `511f5eb0908d141a872336ee295015d20c33e8e4`.
+- HEAD usada na validação real do build estático em 14/12/2026: `5b8e79657a1a502357efc1577b066eafd006d64f`.
 - Stack observada: Next.js 14.1.0 (App Router), React 18, TypeScript, Tailwind CSS, Framer Motion e Lucide React.
 - Estrutura observada: uma rota principal em `app/page.tsx`, layout em `app/layout.tsx` e componentes em `components/`.
 - Seções: Hero, Sobre, Serviços, Diferenciais, CTA, Contato e Rodapé.
@@ -30,7 +31,7 @@ Fora do escopo: páginas de ofertas, formulário de captação/lead e funil come
 - O inventário consultado não contém política de privacidade, sitemap, robots.txt, workflow de CI ou configuração de Lighthouse.
 - O `package.json` declara `build: next build`, `start: next start` e `lint: next lint`; dependências e lockfile pertencem à origem privada e devem ser alterados lá, não neste repositório.
 
-A auditoria foi documental via API do GitHub. **Não houve execução local de npm, build, teste de navegador ou Lighthouse**; portanto, compatibilidade estática e pontuação ainda não estão comprovadas.
+A auditoria inicial foi documental via API do GitHub. Em seguida, o revisor final (Devi) baixou a origem via API na HEAD `5b8e79657a1a502357efc1577b066eafd006d64f` e executou localmente `npm ci` e `npm run build`: ambos concluíram com sucesso, com `npm run build` em exit 0. O Next.js 14.1.0 gerou 4/4 páginas estáticas; `out/` contém 1,2 MB e 28 arquivos, e `out/index.html` tem 32 KB. Esta evidência comprova a execução do build estático nessa HEAD; não comprova Lighthouse, validação em navegador, aviso de privacidade nem publicação.
 
 ## 3. Hospedagem candidata
 
@@ -105,7 +106,7 @@ A meta não está comprovada nesta auditoria: nenhum relatório Lighthouse foi p
 
 ## 7. Checklist de conclusão
 
-- [ ] Build estático executado com sucesso no repositório privado e evidência vinculada ao commit.
+- [x] Build estático executado com sucesso no repositório privado e evidência vinculada ao commit `5b8e79657a1a502357efc1577b066eafd006d64f` (execução local pelo revisor final Devi: `npm ci` + `npm run build`, exit 0; 4/4 páginas estáticas; `out/` 1,2 MB/28 arquivos; `out/index.html` 32 KB).
 - [ ] Preview autorizado e validado, sem publicação de produção.
 - [ ] Aviso de privacidade finalizado com dados confirmados e link no rodapé.
 - [ ] Lighthouse mobile e desktop >= 90 nas quatro categorias, com relatórios anexados ao PR da origem.
@@ -115,7 +116,7 @@ A meta não está comprovada nesta auditoria: nenhum relatório Lighthouse foi p
 
 ## 8. Estado em 14/12/2026
 
-**Em andamento — preparação técnica/documental.** A origem foi identificada e inspecionada pela API. O candidato de hospedagem e o caminho estático estão documentados. Não houve alteração no repositório privado, build, Lighthouse, criação de conta, preview ou publicação. VTX-204 não pode ser marcada como concluída enquanto os itens acima permanecerem pendentes.
+**Em andamento — preparação técnica/documental.** A origem foi identificada e inspecionada pela API; o build estático foi executado localmente com sucesso na HEAD `5b8e79657a1a502357efc1577b066eafd006d64f`, conforme evidência e checklist acima. Não houve Lighthouse, validação em navegador, criação de conta, preview ou publicação. Permanecem pendentes: aviso de privacidade com dados confirmados, Lighthouse >=90 nas quatro categorias, atualização do Next.js 14.1.0 por vulnerabilidade conhecida, validação final dos termos/limites do host e decisão A2 do Samuel para publicação. VTX-204 não pode ser marcada como concluída enquanto esses itens permanecerem pendentes.
 
 ## Fontes oficiais
 
