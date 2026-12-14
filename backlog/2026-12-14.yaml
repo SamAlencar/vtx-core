@@ -272,10 +272,11 @@ tarefas:
   - id: VTX-144
     titulo: 'Skill IFC no navegador (That Open Components e web-ifc)'
     area: Domínio BIM
-    status: "a fazer"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
-    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+    notas: >-
+      Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem. Auditoria do entregável existente em .cursor/skills/ifc-web/: pacote, lockfile, extrator web-ifc, visualizador That Open, cinco testes Node e job ifc-web no CI. Corrigida divergência documental: @thatopen/components está pinado em 3.6.1 no package.json/lockfile (não 3.6.0 como dizia SKILL.md); @thatopen/fragments permanece 3.6.0. O extrator cobre IFC4 com Pset, elemento sem Pset, IFC2X3, falha de WASM e tipo desconhecido; typecheck/build do visualizador fazem parte do job. VTX-143 fornece agora a base de domínio revisada, mas segue em andamento no backlog e não é tratada como concluída. VTX-026 (frontend web) permanece a fazer e é dependência explícita: não declarar integração de seleção na interface concluída. A renderização real no navegador, medição e prova visual ficam para VTX-152. Aguardar CI completo e revisão independente na HEAD exata; VTX-144 permanece em andamento.
   - id: VTX-145
     titulo: 'Skill IFC no backend (IfcOpenShell 0.9, validação e IDS)'
     area: Domínio BIM
