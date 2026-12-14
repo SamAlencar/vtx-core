@@ -113,5 +113,31 @@ class TestFuncoesDominio(unittest.TestCase):
         json.dumps(r)
 
 
+    def test_vao_acima_da_altura_da_parede_nao_cria_abertura(self):
+        gid = self.parede()
+        antes = len(self.f.by_type("IfcOpeningElement"))
+        r = self.fn.chamar(self.f, "abrir_vao", {
+            "parede": gid, "largura_mm": 900, "altura_mm": 2100,
+            "peitoril_mm": 800, "posicao_mm": 1000,
+        })
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["erro"]["codigo"], "REGRA_VIOLADA")
+        self.assertEqual(r["erro"]["campo"], "altura_mm")
+        self.assertEqual(len(self.f.by_type("IfcOpeningElement")), antes)
+        self.assertEqual(len(self.f.by_type("IfcRelVoidsElement")), 0)
+
+    def test_vao_em_elemento_que_nao_e_parede_e_rejeitado(self):
+        coluna = ifcopenshell.api.root.create_entity(
+            self.f, ifc_class="IfcColumn", name="C1"
+        )
+        r = self.fn.chamar(self.f, "abrir_vao", {
+            "parede": coluna.GlobalId, "largura_mm": 900, "altura_mm": 2100,
+            "peitoril_mm": 0, "posicao_mm": 0,
+        })
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["erro"]["codigo"], "ELEMENTO_NAO_ENCONTRADO")
+        self.assertEqual(len(self.f.by_type("IfcOpeningElement")), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
