@@ -28,6 +28,31 @@ class TestCiPortoes(unittest.TestCase):
             r"(?ms)^on:\s*\n  push:\s*\n    branches:\s*\[main\]\s*\n  pull_request:",
         )
 
+    def test_concorrencia_cancela_apenas_execucoes_obsoletas_e_jobs_tem_timeout(self):
+        workflow = self.workflow
+        concorrencia = workflow.get("concurrency", {})
+        self.assertIn("github.workflow", concorrencia.get("group", ""))
+        self.assertIn("github.event.pull_request.number", concorrencia.get("group", ""))
+        self.assertIn("github.ref", concorrencia.get("group", ""))
+        self.assertIs(concorrencia.get("cancel-in-progress"), True)
+
+        # Todo job, inclusive o agregador, tem limite explícito e positivo.
+        # Os limites maiores ficam reservados aos pipelines gerados e Lighthouse/e2e.
+        self.assertEqual(set(self.jobs), {
+            "unittest", "lint-python", "lint-markdown", "npm-audit",
+            "ifc-web", "web-next", "web-gerado", "site", "site-gerado",
+            "api", "api-gerado", "qualidade", "ci-required",
+        })
+        for nome, job in self.jobs.items():
+            with self.subTest(job=nome):
+                self.assertIsInstance(job.get("timeout-minutes"), int)
+                self.assertGreater(job["timeout-minutes"], 0)
+                self.assertLessEqual(job["timeout-minutes"], 35)
+
+        self.assertEqual(self.jobs["ci-required"]["timeout-minutes"], 5)
+        self.assertGreaterEqual(self.jobs["web-gerado"]["timeout-minutes"], 30)
+        self.assertGreaterEqual(self.jobs["site-gerado"]["timeout-minutes"], 30)
+
     def test_ci_required_depende_de_todos_os_outros_jobs(self):
         self.assertEqual(self.gate["name"], "ci-required")
         self.assertEqual(self.gate["if"], "always()")
