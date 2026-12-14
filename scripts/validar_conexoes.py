@@ -26,7 +26,7 @@ def validar_manifesto(
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     erros: list[str] = []
     validator = jsonschema.Draft202012Validator(schema)
-    for erro in sorted(validator.iter_errors(manifesto), key=lambda item: list(item.path)):
+    for erro in sorted(validator.iter_errors(manifesto), key=lambda item: str(list(item.path))):
         caminho = ".".join(str(parte) for parte in erro.absolute_path) or "$"
         erros.append(f"{caminho}: {erro.message}")
     if erros:
