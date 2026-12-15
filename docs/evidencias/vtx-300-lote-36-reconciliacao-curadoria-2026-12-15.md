@@ -7,7 +7,7 @@ Base de verificação: `9ee8f1cd359436866a3103047a9b721063779532` (main após me
 
 A reconciliação confrontou os 104 registros com `curadoria: pendente` em `knowledge/catalogo.yaml` com as evidências individuais dos lotes 25–35 e as exclusões de escopo já estabelecidas. A matriz completa está em [vtx-300-lote-36-matriz-cobertura-curadoria-2026-12-15.csv](vtx-300-lote-36-matriz-cobertura-curadoria-2026-12-15.csv), com uma linha por registro pendente, referência documental e justificativa.
 
-O teste contratual valida que a matriz cobre exatamente o conjunto pendente do catálogo, sem duplicidades, e que cada referência de auditoria anterior aponta para relatório existente. A matriz não transforma proveniência em maturidade, não promove curadoria e não altera o catálogo.
+O teste contratual valida que a matriz cobre exatamente o conjunto pendente do catálogo, sem duplicidades; para cada auditoria anterior, exige que o relatório referenciado identifique o caminho do documento na seção de registros verificados (caminho completo ou sufixo inequívoco) e restringe as referências aos relatórios dos lotes 25–35. Também fixa os seis caminhos excluídos e confere os marcadores específicos de cada justificativa, além das contagens 97/1/6. A matriz não transforma proveniência em maturidade, não promove curadoria e não altera o catálogo.
 
 ## Resultado reproduzível
 
