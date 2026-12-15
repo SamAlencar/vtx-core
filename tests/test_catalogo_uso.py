@@ -23,6 +23,19 @@ ESPERADOS = {
     "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md": ("historico", "sob_demanda"),
 }
 
+ESPERADOS_LOTE_15 = {
+    "knowledge/templates/historia-de-usuario.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/relatorios.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/cursor/README.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/vscode/README.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/README.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/contexto-ativo.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/decisions.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/observacoes.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/padroes.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/troubleshooting.md": ("desenvolvimento", "sob_demanda"),
+}
+
 
 class TestCatalogoUsoCarga(unittest.TestCase):
     def test_lote_quatorze_classifica_itens_com_gatilhos_e_exclusoes(self):
@@ -97,6 +110,66 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         }
         self.assertTrue(
             any("deve ser sob_demanda" in erro for erro in validar_uso(item))
+        )
+
+    def test_lote_quinze_classifica_modelos_com_gatilhos_e_exclusoes(self):
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        registros = {item["caminho"]: item for item in catalogo["documentos"]}
+        self.assertTrue(set(ESPERADOS_LOTE_15).issubset(registros))
+        for caminho, (classe, carga) in ESPERADOS_LOTE_15.items():
+            with self.subTest(caminho=caminho):
+                uso = registros[caminho]["uso"]
+                self.assertEqual(uso["classe"], classe)
+                self.assertEqual(uso["carga"], carga)
+                self.assertTrue(uso["criterio"].strip())
+                self.assertTrue(uso["quando"].strip())
+                self.assertTrue(uso["nao_carregar_por_padrao"].strip())
+                self.assertEqual(validar_uso(registros[caminho]), [])
+        pendentes = set(ESPERADOS_LOTE_15) - {
+            "knowledge/templates/vscode/README.md"
+        }
+        for caminho in pendentes:
+            self.assertEqual(registros[caminho].get("curadoria"), "pendente")
+            for campo in (
+                "maturidade",
+                "proprietario",
+                "revisado_em",
+                "revisar_em_dias",
+            ):
+                self.assertNotIn(campo, registros[caminho])
+        self.assertEqual(
+            registros["knowledge/templates/vscode/README.md"].get("maturidade"),
+            "experimental",
+        )
+
+    def test_contagens_consolidadas_de_classificacao_e_curadoria(self):
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        documentos = catalogo["documentos"]
+        classificados = [item for item in documentos if "uso" in item]
+        self.assertEqual(len(documentos), 70)
+        self.assertEqual(len(classificados), 20)
+        classes = {
+            nome: 0 for nome in ("operacional", "desenvolvimento", "historico")
+        }
+        cargas = {nome: 0 for nome in ("prioritaria_enxuta", "sob_demanda")}
+        for item in classificados:
+            classes[item["uso"]["classe"]] += 1
+            cargas[item["uso"]["carga"]] += 1
+        self.assertEqual(
+            classes, {"operacional": 4, "desenvolvimento": 15, "historico": 1}
+        )
+        self.assertEqual(
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 17}
+        )
+        self.assertEqual(
+            sum(item.get("curadoria") == "pendente" for item in documentos), 64
+        )
+        self.assertEqual(
+            sum("curadoria" not in item for item in documentos), 6
         )
 
 
