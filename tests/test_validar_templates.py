@@ -206,6 +206,81 @@ class TestValidarTemplates(unittest.TestCase):
                     erros,
                 )
 
+    def test_documentos_condicionais_ausentes_sao_rejeitados_nos_quatro_esqueletos(self):
+        cenarios = (
+            (
+                "risco alto",
+                {"tipo_projeto": "interno", "risco": "alto", "etapa": "planejamento"},
+                "docs/runbook.md",
+            ),
+            (
+                "etapa de operação",
+                {"tipo_projeto": "interno", "risco": "baixo", "etapa": "operacao"},
+                "docs/runbook.md",
+            ),
+            (
+                "projeto cliente",
+                {"tipo_projeto": "cliente", "risco": "baixo", "etapa": "planejamento"},
+                "docs/suporte.md",
+            ),
+        )
+        for tipo in ("python", "api", "site", "web"):
+            with self.subTest(tipo=tipo), TemporaryDirectory() as tmp:
+                projeto = Path(tmp) / tipo
+                gerar_projeto(projeto, tipo)
+                perfil_path = projeto / "docs/perfil-projeto.yaml"
+                perfil_original = perfil_path.read_text(encoding="utf-8")
+                documentos_originais = {
+                    relativo: (
+                        (projeto / relativo).read_text(encoding="utf-8")
+                        if (projeto / relativo).is_file()
+                        else None
+                    )
+                    for _, _, relativo in cenarios
+                }
+
+                for nome, perfil, relativo in cenarios:
+                    with self.subTest(tipo=tipo, cenario=nome):
+                        perfil_path.write_text(
+                            yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
+                            encoding="utf-8",
+                        )
+                        caminho = projeto / relativo
+                        caminho.unlink(missing_ok=True)
+                        erros = validar(projeto)
+                        esperado = f"{relativo}: documento obrigatório ausente"
+                        self.assertIn(esperado, erros, erros)
+
+                        original = documentos_originais[relativo]
+                        if original is not None:
+                            caminho.write_text(original, encoding="utf-8")
+                        else:
+                            caminho.unlink(missing_ok=True)
+
+                perfil_path.write_text(perfil_original, encoding="utf-8")
+
+    def test_bloco_condicional_ausente_e_rejeitado_nos_quatro_esqueletos(self):
+        for tipo in ("python", "api", "site", "web"):
+            with self.subTest(tipo=tipo), TemporaryDirectory() as tmp:
+                projeto = Path(tmp) / tipo
+                gerar_projeto(projeto, tipo)
+                runbook = projeto / "docs/runbook.md"
+                conteudo = runbook.read_text(encoding="utf-8")
+                inicio = conteudo.find("<!-- vtx-contract")
+                self.assertNotEqual(inicio, -1, "runbook gerado sem bloco de contrato")
+                fim = conteudo.find("-->", inicio)
+                self.assertNotEqual(fim, -1, "bloco de contrato sem fechamento")
+                runbook.write_text(
+                    conteudo[:inicio] + conteudo[fim + len("-->"):],
+                    encoding="utf-8",
+                )
+                erros = validar(projeto)
+                self.assertIn(
+                    "docs/runbook.md: deve conter exatamente um bloco vtx-contract",
+                    erros,
+                    erros,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
