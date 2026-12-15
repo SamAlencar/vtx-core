@@ -6,6 +6,23 @@ export {
   type RotaRoteamento,
 } from "./roteamento";
 export {
+  criarRegistroUso,
+  concluirReserva,
+  permiteByok,
+  reservarFranquia,
+  totalizarTokens,
+  type EstadoFranquia,
+  type RegistroUso,
+  type ResultadoReserva,
+  type UsoTokens,
+} from "./medicao";
+export {
+  cifrarChaveByok,
+  decifrarChaveByok,
+  type ChaveCifrada,
+  type ContextoChave,
+} from "./chaves-byok";
+export {
   ErroAgente,
   ehErroAgente,
   executarAgente,
