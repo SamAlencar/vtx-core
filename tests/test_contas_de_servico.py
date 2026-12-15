@@ -29,7 +29,7 @@ class TestContasDeServico(unittest.TestCase):
             "ferramenta, organização/tenant",
             "finalidade concreta",
             "custo, plano, limites",
-            "aprovação a2 individual",
+            "aprovação a2 individual do samuel",
             "sem aprovação documentada, não autenticar",
         ):
             with self.subTest(termo=termo):
