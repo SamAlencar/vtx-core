@@ -9,7 +9,7 @@ Terceiro incremento técnico da VTX-293, baseado na main `a6993238a530fb36b1d887
 ## Entregas
 
 - `scripts/validar_eventos_auditoria.py`: valida cada linha JSON não vazia contra `knowledge/seguranca/auditoria-de-acessos.schema.json`, incluindo o verificador de formato RFC 3339.
-- `tests/test_validar_eventos_auditoria.py`: cobre evento válido, múltiplos eventos, linhas em branco, JSON malformado, violação de campo e ausência de valores sensíveis nas mensagens de erro.
+- `tests/test_validar_eventos_auditoria.py`: cobre evento válido, múltiplos eventos, linhas em branco, JSON malformado, violação de campo, timestamp fora do formato RFC 3339 e ausência de valores sensíveis nas mensagens de erro.
 - O validador não altera arquivos, não faz coleta, não redige conteúdo e não imprime os valores dos eventos rejeitados.
 
 ## Uso
@@ -26,6 +26,6 @@ O JSON Schema e este CLI verificam apenas estrutura e formato. Não detectam nem
 
 ## Verificação
 
-Os testes automatizados foram adicionados à descoberta padrão de `unittest`; aguardam execução pelo CI integral e revisão independente na HEAD exata. O diário `backlog/2026-12-15.yaml` não foi alterado nesta branch para evitar conflito com o PR #384, que já modifica esse mesmo arquivo; registrar a atualização após a consolidação das frentes concorrentes. ROADMAP não foi editado manualmente.
+A revisão independente e a execução integral do CI foram realizadas na HEAD `a8c629f497220614e175b24ea1f68137e2c64952` (18/18 checks verdes). Esta evidência registra a entrega original; a revisão acrescentou cobertura explícita para timestamp RFC 3339 inválido, que deve ser validada pelo CI da nova HEAD. O diário `backlog/2026-12-15.yaml` não foi alterado nesta branch para evitar conflito com o PR #384, que já modifica esse mesmo arquivo; registrar a atualização após a consolidação das frentes concorrentes. ROADMAP não foi editado manualmente.
 
 VTX-293 permanece parcial. O validador local não implementa coleta operacional nem comprova auditoria efetiva de contas.
