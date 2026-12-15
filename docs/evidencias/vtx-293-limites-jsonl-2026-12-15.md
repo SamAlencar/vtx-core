@@ -1,26 +1,24 @@
-# Evidência VTX-293 — sanitização dos diagnósticos do validador
+# Evidência VTX-293 — endurecimento do validador JSONL
 
 Data: 15/12/2026
 
 ## Escopo
 
-Quinto incremento técnico da VTX-293, baseado na main `19ed5c45db174620fa9e82d0df018f185bd171fc`. Corrige uma via de exposição em mensagens de erro do validador JSONL: nomes arbitrários de propriedades desconhecidas podiam aparecer no caminho do erro, apesar de os valores rejeitados serem omitidos.
+Sexto incremento técnico da VTX-293, baseado na main `123e436db3cc22552039e02d60ea8678a353a403`. Trata somente o processamento local de eventos JSONL previamente sanitizados, sem alterar o contrato do evento ou habilitar coleta.
 
 ## Entregas
 
-- `scripts/validar_eventos_auditoria.py`: caminhos de erro preservam somente nomes de campos definidos no schema; segmentos não reconhecidos são substituídos por `[campo-nao-reconhecido]`.
-- Ordenação dos diagnósticos usa o mesmo caminho sanitizado, evitando que a ordenação reintroduza nomes não confiáveis.
-- `tests/test_validar_eventos_auditoria.py`: teste sintético injeta um marcador no nome de uma propriedade desconhecida e confirma que o diagnóstico não o reproduz, mantendo a identificação genérica do campo.
-- Os diagnósticos para campos conhecidos, como `$.action`, continuam específicos.
-
-## Limites
-
-A correção reduz exposição acidental em diagnósticos, mas não é sanitizador de logs. A entrada continua sendo JSONL previamente sanitizado; não usar arquivos brutos. Não foram consultadas contas, permissões, sessões, fontes reais ou logs reais. Sem coleta, retenção, alertas, integração, alteração de acesso, A2, custo, deploy, publicação ou alteração do backlog/ROADMAP.
+- `scripts/validar_eventos_auditoria.py`: captura falhas de profundidade excessiva durante o parsing JSON e durante a avaliação do schema, convertendo-as em diagnósticos controlados por linha, sem traceback.
+- `tests/test_validar_eventos_auditoria.py`: adiciona regressão sintética com estrutura JSON profundamente aninhada e verifica rejeição controlada, sem exceção exposta.
+- Mantém limites de arquivo/linha, rejeição de chaves duplicadas, sanitização dos diagnósticos e contrato JSON Schema existentes.
 
 ## Verificação
 
-- Teste local: não executado nesta sessão.
-- CI e revisão independente: pendentes na HEAD do PR.
-- O caso novo é inteiramente sintético; não contém segredo ou dado pessoal real.
+- Caso novo é inteiramente sintético; não usa fonte, conta, sessão, log ou dado real.
+- Execução local não realizada nesta sessão de edição via API; exigir CI integral verde e revisão independente na HEAD exata antes de integração.
 
-VTX-293 permanece parcial. A auditoria operacional depende de fonte autorizada, consulta somente leitura, evidência sanitizada e revisão humana; qualquer alteração de acesso continua sujeita a A2.
+## Limites e governança
+
+O validador continua sendo somente leitura e aceita apenas JSONL previamente sanitizado. Não detecta nem redige todos os segredos/PII, não consulta sistemas externos, não altera permissões e não implementa coleta, retenção, alertas ou integração. Sem A2 nova, custo, deploy, publicação ou alteração manual do backlog/ROADMAP.
+
+VTX-293 permanece parcial.
