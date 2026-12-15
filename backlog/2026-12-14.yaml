@@ -374,7 +374,7 @@ tarefas:
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
     notas: >-
-      Incremento executável no PR desta rodada: medicao.ts implementa
+      PR #347: incremento executável; medicao.ts implementa
       totalização de tokens, registro mínimo sem prompt/resposta, reserva e
       finalização de franquia; chaves-byok.ts cifra/decifra com AES-256-GCM,
       IV aleatório e AAD vinculada a usuário/projeto/provedor, com gate Premium.
