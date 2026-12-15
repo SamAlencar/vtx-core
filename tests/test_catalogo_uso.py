@@ -421,7 +421,10 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                     self.assertTrue(uso[campo].strip())
                 self.assertEqual(validar_uso(item), [])
                 self.assertEqual(item.get("curadoria"), "pendente")
-                self.assertTrue(item["evidencia"].startswith("Origem verificável: commit "))
+                if caminho == "knowledge/ferramentas/versoes-pinadas.md":
+                    self.assertTrue(item["evidencia"].startswith("Histórico verificável do arquivo:"))
+                else:
+                    self.assertTrue(item["evidencia"].startswith("Origem verificável: commit "))
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
