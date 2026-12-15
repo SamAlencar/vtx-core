@@ -1,8 +1,9 @@
 """Primitivas locais e determinísticas para filas e recursos exclusivos."""
 
+import heapq
+
 from collections.abc import Iterator
 from contextlib import contextmanager
-import heapq
 from itertools import count
 from threading import Lock
 
