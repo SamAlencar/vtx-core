@@ -121,7 +121,7 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: >-
-      Parcial nomeado mantido; VTX-303 não é concluída por esta evidência. Evidência histórica anterior: workflow testes run 49338767536 na HEAD 44e580348e5d916ac43a988350169e5347e90cf9, CI 12/12, com funcoes.py 95,79% (91/95 linhas), objetos.py 81,76% (130/159) e receitas.py 97,40% (75/77); branches informativos, respectivamente, 72,22% (13/18), 70,73% (58/82) e 81,25% (13/16). Evidência atual da terceira frente: PR #276, HEAD cec697232dd304d49e461c237d2df8702470fb6f, workflow testes run 49340641914 concluído com sucesso em 12/12 jobs, incluindo unittest, qualidade e ci-required. O job unittest repetiu as mesmas medições reais: funcoes.py 95,79% (91/95), objetos.py 81,76% (130/159) e receitas.py 97,40% (75/77); todos os módulos atingem o mínimo de 80% de linhas. Branches permanecem indicadores separados e não participam do gate. O job qualidade executou scripts/gerar_roadmap.py e confirmou ROADMAP com 109 tarefas pendentes, sem diff após geração. A HEAD cec6972 está tecnicamente aprovada conforme informação da terceira frente. Atualização posterior: a terceira frente integrou PR #276 no merge f897301d8b47afdb590a838c7e976735df1e7a58; o PR está fechado como merged. A integração não conclui automaticamente a tarefa: VTX-303 permanece em andamento até validação final do aceite; VTX-018 permanece pendente (status a fazer no backlog mestre).
+      Parcial nomeado mantido; VTX-303 não é concluída por esta evidência. Evidência histórica anterior: workflow testes run 49338767536 na HEAD 44e580348e5d916ac43a988350169e5347e90cf9, CI 12/12, com funcoes.py 95,79% (91/95 linhas), objetos.py 81,76% (130/159) e receitas.py 97,40% (75/77); branches informativos, respectivamente, 72,22% (13/18), 70,73% (58/82) e 81,25% (13/16). Evidência atual da terceira frente: PR #276, HEAD cec697232dd304d49e461c237d2df8702470fb6f, workflow testes run 49340641914 concluído com sucesso em 12/12 jobs, incluindo unittest, qualidade e ci-required. O job unittest repetiu as mesmas medições reais: funcoes.py 95,79% (91/95), objetos.py 81,76% (130/159) e receitas.py 97,40% (75/77); todos os módulos atingem o mínimo de 80% de linhas. Branches permanecem indicadores separados e não participam do gate. O job qualidade executou scripts/gerar_roadmap.py e confirmou ROADMAP com 109 tarefas pendentes, sem diff após geração. A HEAD cec6972 está tecnicamente aprovada conforme informação da terceira frente. Atualização posterior: a terceira frente integrou PR #276 no merge f897301d8b47afdb590a838c7e976735df1e7a58; o PR está fechado como merged. A integração não conclui automaticamente a tarefa: VTX-303 permanece em andamento até validação final do aceite; VTX-018 está em andamento em PR separado; a dependência permanece bloqueante até merge. Próximo passo imediato após esse merge: reexecutar o CI integral na main atualizada, conferir no job unittest o relatório por módulo e validar o comportamento de aprovação em 80% e reprovação abaixo de 80%, além do escopo/exclusões. Não concluir VTX-303 antes de revisar essa evidência e seu aceite.
 
   - id: VTX-300
     titulo: "Metadados de maturidade e descoberta da base de conhecimento"
@@ -515,3 +515,25 @@ tarefas:
       aprovadora verificável; walkthrough ponta a ponta reproduzível e
       revisão independente. VTX-285 permanece em andamento; sem conclusão
       antecipada, A2, custo, publicação ou deploy.
+
+
+  - id: VTX-018
+    titulo: "Estratégia de testes e qualidade"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-qa"
+    notas: >-
+      Incremento documental parcial sobre a main 4d04138117bcdf6b7b30128eac8948a36d01aa04.
+      O documento knowledge/engenharia/testes-e-qualidade.md já existia e
+      continha pirâmide, ferramentas, metodologia, metas e checklist. Esta
+      entrega explicita a escolha do nível de teste, critérios de uso de
+      dependências reais/dobles, isolamento e dados sintéticos, reprodutibilidade,
+      evidência por PR, tratamento de skips/flaky e portões de CI na HEAD exata.
+      A cobertura é diferenciada de qualidade funcional e a VTX-303 permanece
+      como gate específico, sem duplicar seu escopo. Nenhum dado real/pessoal,
+      serviço pago, publicação ou deploy foi usado. A validação desta entrega
+      é documental via CI; não foi alegada execução local nem ensaio em projeto
+      de cliente. VTX-018 permanece parcial até CI integral verde e revisão
+      independente do documento/aceite. ROADMAP não requer alteração manual:
+      VTX-018 e VTX-303 permanecem executáveis, portanto a geração oficial
+      conserva a mesma lista/contagem; o job qualidade deve confirmar diff vazio.
