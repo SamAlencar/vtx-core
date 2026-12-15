@@ -17,6 +17,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 SCHEMA = RAIZ / "knowledge/seguranca/auditoria-de-acessos.schema.json"
 MAX_ARQUIVO_BYTES = 10 * 1024 * 1024
 MAX_LINHA_BYTES = 256 * 1024
+MAX_DIAGNOSTICOS = 100
 
 
 class JSONDuplicadoError(ValueError):
@@ -70,6 +71,11 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
     quantidade = 0
     erros: list[str] = []
     for numero, linha in enumerate(linhas, start=1):
+        if len(erros) >= MAX_DIAGNOSTICOS:
+            erros.append(
+                f"demais diagnósticos omitidos após {MAX_DIAGNOSTICOS} ocorrências"
+            )
+            break
         if len(linha.encode("utf-8")) > MAX_LINHA_BYTES:
             erros.append(f"linha {numero}: excede o limite de tamanho permitido")
             continue
