@@ -463,7 +463,7 @@ tarefas:
       upload retomável TUS/multipart, integridade SHA-256, deduplicação com
       isolamento por tenant, acesso/criptografia, backup e limiares para
       interromper antes de custo. Documento em
-      knowledge/operacao/armazenamento-arquivos-grandes.md; teste contratual em
+      docs/operacao/armazenamento-arquivos-grandes.md; teste contratual em
       tests/test_armazenamento_arquivos_grandes.py; evidência em
       docs/evidencias/vtx-154-armazenamento-arquivos-grandes-2026-12-14.md.
       Nenhuma conta, bucket, chave, serviço ou plano criado; sem upload real,
