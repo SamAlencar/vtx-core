@@ -95,6 +95,7 @@ def executar(
         os.chmod(root, 0o700)
         workspace = root / "workspace"
         workspace.mkdir(mode=0o755)
+        os.chmod(workspace, 0o755)
         main = workspace / "main.py"
         # Cria um arquivo novo; não copia metadados, links ou diretórios de origem.
         with main.open("xb") as output:
