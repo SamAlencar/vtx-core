@@ -25,7 +25,8 @@ tarefas:
     notas: >-
       Incremento parcial: scripts/concorrencia_tarefas.py implementa fila
       thread-safe com prioridade estável (FIFO em empates) e gerenciador de
-      recursos exclusivos por thread/processo, com timeout e liberação em
+      recursos exclusivos compartilhados entre threads da mesma instância,
+      com timeout e liberação em
       finally. knowledge/processos/concorrencia-e-filas.md delimita escopo,
       prevenção de deadlock, falhas, retomada e limites não distribuídos,
       preservando a ADR VTX-175. tests/test_concorrencia_tarefas.py cobre
