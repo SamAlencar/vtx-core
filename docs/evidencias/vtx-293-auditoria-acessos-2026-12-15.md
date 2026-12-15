@@ -24,8 +24,7 @@ Incremento documental e de contrato de teste para transformar o registro mínimo
 - [x] Sem A2, custo, deploy, publicação ou alteração administrativa.
 - [x] Sem alteração manual do ROADMAP.
 - [ ] Testes locais — não executados nesta sessão; validação integral aguardada no CI.
-- [x] CI integral verde na HEAD final exata (18/18 jobs); execução conferida após a atualização do contrato documental.
-- [x] Revisão independente registrada na HEAD final exata.
+- A validação do CI e o veredito independente são registrados no status e na conversa do PR, vinculados à HEAD final.
 
 ## Limites e pendências
 
