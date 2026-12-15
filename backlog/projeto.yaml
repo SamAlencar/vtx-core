@@ -1489,13 +1489,26 @@ tarefas:
   fase: F13
   area: IA aplicada
   prioridade: 103
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: knowledge/engenharia/ia/medicao-tokens-byok.md
   depende_de:
   - VTX-148
   - VTX-020
-  notas: 'Contabilizar tokens por usuário/projeto, pausar ao fim da franquia (sem cobrança automática), BYOK só no Premium com chave cifrada e nunca logada. Aceite: modelo de dados, fluxo e testes. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Reapontada para o med-hub como piloto interno (medição de tokens/franquia no produto 4med.co), não como faturamento da VTX. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: >-
+    Incremento executável no PR desta rodada: domínio provider-independent em
+    templates/web-next/src/agentes/harness/medicao.ts para totalização,
+    registro mínimo, reserva/finalização e pausa sem cobrança automática.
+    BYOK Premium em chaves-byok.ts usa AES-256-GCM, IV aleatório e AAD
+    vinculada a usuário/projeto/provedor. Testes Vitest cobrem contadores,
+    reserva, pausa, acesso Premium, cifra/decifra, adulteração e contexto.
+    Guia, evidência, índice e inventário de templates atualizados.
+    VTX-020 concluída; função de roteamento da VTX-148 integrada no PR #343,
+    mas VTX-148 permanece parcial. Não há adaptador de usage real, persistência
+    transacional/RLS, entitlement Premium operacional, vault/KMS ou rotação.
+    Sem chave real, provedor, conta, cobrança, dado de cliente ou custo.
+    A2-2026-002 respeitada; sem A2 nova. VTX-149 permanece em andamento até
+    CI integral verde e revisão independente na HEAD exata.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-150
