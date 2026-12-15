@@ -148,7 +148,6 @@ fi
 # enquanto o projeto gerado recebe responsável e data concretos.
 if ! grep -q '^- Responsável:' "$MEMORIA/README.md"; then
   cat >> "$MEMORIA/README.md" <<EOF
-
 ## Controle de validade
 
 - Responsável: responsável técnico do projeto
@@ -191,6 +190,10 @@ if lock.is_file():
     lock.write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 PY
 fi
+
+# O bootstrap só declara sucesso depois de validar os contratos do esqueleto
+# efetivamente gerado (perfil, aplicabilidade, justificativas e gates).
+python3 "$ROOT/scripts/validar_templates.py" --root "$DEST"
 
 if [[ ! -d "$DEST/.git" ]]; then
   git -C "$DEST" init -q

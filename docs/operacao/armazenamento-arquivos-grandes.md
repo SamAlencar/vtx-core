@@ -49,6 +49,11 @@ Não implementar upload real nesta tarefa: os protocolos acima são orientação
 - Usar chave imutável por versão. Para substituir um arquivo, criar nova versão e atualizar a referência lógica em transação; não sobrescrever silenciosamente o objeto anterior.
 - A deduplicação pode reduzir bytes armazenados, mas exige contagem de referências e coleta de objetos sem referência. Não excluir objeto enquanto existir referência válida ou retenção legal/operacional.
 
+### Incremento executável — deduplicação SHA-256 isolada por projeto
+
+IndiceDeduplicacaoProjeto demonstra a regra de deduplicação em memória: calcula SHA-256 de conteúdo bytes e usa a chave composta (projeto_id, hash). Uma repetição no mesmo projeto é sinalizada como duplicada; o mesmo hash em outro projeto é registrado independentemente e não é reportado como duplicidade. O índice guarda somente hash e tamanho, não mantém o conteúdo binário e não persiste estado.
+
+Este é um componente de domínio para testar a semântica de isolamento, não um adaptador de storage nem um controle de autorização. Não prova isolamento de banco/RLS, prevenção de canal lateral em uma API, persistência transacional, contagem de referências ou coleta de objetos. A integração deve autenticar e autorizar o projeto antes de consultar ou responder sobre qualquer hash.
 ## 4. Criptografia, acesso e backup
 
 - Tráfego somente por HTTPS/TLS. Manter buckets privados por padrão; URLs assinadas curtas e geradas após autorização. Não registrar URL assinada, token, conteúdo, nome sensível ou chave em logs.
@@ -98,4 +103,4 @@ Percentuais são **limiares propostos de proteção**, não limites nativos dos 
 
 ## 8. Limites e estado do aceite
 
-Este incremento entrega comparação documental, arquitetura, política de parada antes de custo e cálculo puro/testado dos limiares de alerta. Não comprova desempenho, disponibilidade, segurança contratual, custo efetivo, upload retomável integrado, deduplicação operacional, criptografia de ponta a ponta, telemetria, bloqueio de upload, backup externo nem restauração real. Nenhuma conta, bucket, chave, serviço ou plano foi criado/alterado. A escolha de provedor para produção, gasto, overage, upgrade, retenção contratual ou uso de dados de cliente permanece fora do escopo e exige decisão humana aplicável.
+Este incremento entrega comparação documental, arquitetura, política de parada antes de custo e cálculo puro/testado dos limiares de alerta. Não comprova desempenho, disponibilidade, segurança contratual, custo efetivo, upload retomável integrado, deduplicação persistente/operacional, isolamento em banco/RLS, criptografia de ponta a ponta, telemetria, bloqueio de upload, backup externo nem restauração real. Nenhuma conta, bucket, chave, serviço ou plano foi criado/alterado. A escolha de provedor para produção, gasto, overage, upgrade, retenção contratual ou uso de dados de cliente permanece fora do escopo e exige decisão humana aplicável.
