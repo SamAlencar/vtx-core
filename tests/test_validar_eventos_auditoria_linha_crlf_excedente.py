@@ -27,11 +27,8 @@ class TestLinhaCRLFExcedente(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = Path(diretorio) / "linha-crlf-excedente-sintetica.jsonl"
-            caminho.write_bytes(conteudo + b"\\r\\n")
-            self.assertEqual(
-                caminho.stat().st_size,
-                MAX_LINHA_BYTES + 3,
-            )
+            caminho.write_bytes(conteudo + b"\r\n")
+            self.assertEqual(caminho.stat().st_size, MAX_LINHA_BYTES + 3)
             quantidade, erros = validar_arquivo(caminho)
 
         self.assertEqual(quantidade, 0)
