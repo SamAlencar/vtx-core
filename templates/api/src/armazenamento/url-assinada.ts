@@ -64,7 +64,15 @@ export async function prepararUploadAssinado(
     sizeBytes: entrada.sizeBytes,
     ttlSeconds: TTL_SEGUNDOS,
   });
-  if (!UUID.test(reserva.reservationId)) throw new Error("identificador de reserva inválido");
+  if (!UUID.test(reserva.reservationId)) {
+    // A reserva já pode existir: tente liberá-la mesmo diante de resposta inválida.
+    try {
+      await deps.liberar(reserva.reservationId);
+    } catch {
+      throw new Error("identificador de reserva inválido e a reserva não pôde ser liberada; aguarda expiração");
+    }
+    throw new Error("identificador de reserva inválido; reserva liberada");
+  }
 
   // Chave opaca, imutável e limitada ao namespace do projeto.
   const objectKey = `${entrada.projectId}/${randomUUID()}`;
