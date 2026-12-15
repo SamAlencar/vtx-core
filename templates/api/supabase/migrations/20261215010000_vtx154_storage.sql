@@ -72,13 +72,13 @@ create policy vtx_storage_reservations_requester_select on public.vtx_storage_up
  for select to authenticated using (
    requested_by = (select auth.uid()) and exists (
      select 1 from public.vtx_storage_project_members m
-     where m.project_id = project_id and m.user_id = (select auth.uid())
+     where m.project_id = vtx_storage_upload_reservations.project_id and m.user_id = (select auth.uid())
    )
  );
 create policy vtx_storage_objects_member_select on public.vtx_storage_objects
  for select to authenticated using (exists (
    select 1 from public.vtx_storage_project_members m
-   where m.project_id = project_id and m.user_id = (select auth.uid())
+   where m.project_id = vtx_storage_objects.project_id and m.user_id = (select auth.uid())
  ));
 
 -- Bucket privado. Upload direto por authenticated não é concedido: a API reserva
