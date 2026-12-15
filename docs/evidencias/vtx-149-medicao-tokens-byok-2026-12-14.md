@@ -6,7 +6,7 @@
 - Criado templates/web-next/src/agentes/harness/chaves-byok.ts: cifra/decifra AES-256-GCM com IV aleatório, tag de autenticação e AAD vinculada a usuário/projeto/provedor. Chave mestra é fornecida pelo ambiente do servidor; nenhuma chave real foi criada ou usada.
 - Exportações adicionadas ao harness; inventário templates/INVENTARIO.json e knowledge/INDEX.md reconciliados.
 - Guia knowledge/engenharia/ia/medicao-tokens-byok.md descreve modelo de dados, fluxo, requisitos transacionais, segurança BYOK, exemplo e limites.
-- Vitest em templates/web-next/tests/unit/medicao-byok.test.ts cobre contadores, registro sem prompt/resposta, reserva dentro/fora da franquia, finalização, plano Premium, cifra/decifra, adulteração e contexto. Teste documental em tests/test_medicao_tokens_byok_doc.py verifica coerência entre guia, implementação e teste.
+- Vitest em templates/web-next/tests/unit/medicao-byok.test.ts cobre contadores, registro sem prompt/resposta, reserva dentro/fora da franquia, saldo zerado, overflow, finalização, plano Premium, cifra/decifra, adulteração e contexto. Teste documental em tests/test_medicao_tokens_byok_doc.py verifica coerência entre guia, implementação e teste.
 
 ## Dependências e governança
 
