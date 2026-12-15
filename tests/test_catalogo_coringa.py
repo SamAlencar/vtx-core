@@ -23,8 +23,8 @@ class TestCatalogoCoringa(unittest.TestCase):
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
         self.assertIn("documentos com metadados completos: 6", resultado.stdout)
-        self.assertIn("curadoria pendente: 65", resultado.stdout)
-        self.assertIn("sem registro: 39", resultado.stdout)
+        self.assertIn("curadoria pendente: 75", resultado.stdout)
+        self.assertIn("sem registro: 29", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml
@@ -648,6 +648,47 @@ class TestCatalogoDocumental(unittest.TestCase):
         item = self.registro(referencias=["../fora.md"])
         erros = self.validar_local([item])
         self.assertTrue(any("referência fora do repositório" in e for e in erros))
+
+
+    def test_vigesimo_primeiro_lote_registra_dez_documentos_com_proveniencia_e_curadoria_pendente(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/engenharia/padroes-de-codigo.md": "26563d0",
+            "knowledge/engenharia/padroes-de-projeto-ddd.md": "3a1b182",
+            "knowledge/engenharia/testes-e-qualidade.md": "1ba8e88",
+            "knowledge/engenharia/git-e-ci-cd.md": "1ba8e88",
+            "knowledge/tecnologia/design-de-apis.md": "3d88030",
+            "knowledge/tecnologia/modelagem-de-dados.md": "3d88030",
+            "knowledge/tecnologia/frontend-web.md": "07dd88f",
+            "knowledge/tecnologia/mobile.md": "07dd88f",
+            "knowledge/tecnologia/ux-ui-acessibilidade.md": "cd16906",
+            "knowledge/design/principios-de-ux.md": "ec1179b",
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, commit in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], "guia")
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(commit, item["evidencia"])
+                self.assertEqual(item["uso"]["classe"], "desenvolvimento")
+                self.assertEqual(item["uso"]["carga"], "sob_demanda")
+                for campo in ("criterio", "quando", "nao_carregar_por_padrao"):
+                    self.assertTrue(item["uso"][campo].strip())
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                    self.assertNotIn(campo, item)
 
 
 if __name__ == "__main__":
