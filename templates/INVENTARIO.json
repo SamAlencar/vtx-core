@@ -76,7 +76,7 @@
     },
     "api": {
       "diretorio": "api",
-      "versao": "1.3.0",
+      "versao": "1.4.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -143,7 +143,9 @@
         "tsconfig.build.json",
         "tsconfig.json",
         "VERSION",
-        "vitest.config.mts"
+        "vitest.config.mts",
+        "src/armazenamento/expirar-reservas.ts",
+        "tests/expirar-reservas-adaptador-vtx154.test.ts"
       ]
     },
     "site": {
