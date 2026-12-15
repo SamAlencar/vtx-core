@@ -47,7 +47,6 @@ O exemplo é para código Python e pressupõe que a imagem aprovada contenha `/u
 
 Após timeout, confirmar que o contêiner foi removido (`docker ps --no-trunc`) e limpar o diretório temporário. Não preservar saída ou artefato sem revisão.
 
-
 ### Runner de referência
 
 O wrapper executável `scripts/sandbox_codigo.py` implementa o perfil acima para um arquivo Python:
