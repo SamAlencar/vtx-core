@@ -6,6 +6,7 @@ from pathlib import Path
 
 from scripts.validar_catalogo import validar_documentos
 
+
 class TestVtx300Parte1Integridade(unittest.TestCase):
     def test_raiz_e_colecao_invalidas_sao_diagnosticadas(self):
         self.assertEqual(validar_documentos(None), ["catálogo: raiz deve ser um objeto"])
