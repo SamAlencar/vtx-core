@@ -1,21 +1,21 @@
 # VTX-300 — validação de itens individuais de referências (lote 47)
 
 Data: 15/12/2026  
-Base exata: `1575175a9dc39f845d26167389a6ff8c277cafa6` (main após merge do PR #437, lote 46).
+Base exata: `f0ca6a14ee680f61fd7c29d5405b851baa41d09d` (main informada para o PR #440).
 
 ## Escopo
 
-Incremento de cobertura contratual para entradas individuais da lista `referencias`: valores nulos, strings em branco e valores de tipo não textual devem gerar diagnóstico sem impedir o processamento de uma referência válida posterior.
+Incremento de cobertura contratual para entradas individuais da lista `referencias`: valores nulos, strings em branco e valores de tipo não textual devem gerar diagnóstico sem impedir o processamento de uma referência textual posterior.
 
 Arquivos do lote:
-- `tests/test_vtx300_lote47.py`: fixture temporária sintética com três itens inválidos e uma referência local válida ao final da lista.
+- `tests/test_vtx300_lote47.py`: fixture temporária sintética com três itens inválidos e, ao final, uma referência textual sintaticamente válida cujo destino não existe.
 - Esta evidência: registra cenário, asserções e limites.
 
-## Verificação prevista
+## Verificação
 
-O teste chama `validar_documentos` com uma raiz temporária isolada. Confirma exatamente três diagnósticos de referência inválida e ausência de diagnóstico de referência quebrada ou fora do repositório para a referência válida posterior.
+O teste chama `validar_documentos` com uma raiz temporária isolada. Confirma exatamente três diagnósticos de referência inválida e exatamente um diagnóstico `referência quebrada` para o caminho textual posterior. Esse diagnóstico positivo demonstra que o processamento continuou após os três itens inválidos; a ausência de diagnóstico, isoladamente, não seria evidência suficiente de continuidade.
 
-Execução local nesta sessão via API: não realizada. Aguardar CI integral na HEAD exata após abertura do PR.
+A execução local não foi realizada via API nesta sessão. O CI será reconfirmado na HEAD final após a correção.
 
 ## Limites
 
@@ -31,6 +31,6 @@ Execução local nesta sessão via API: não realizada. Aguardar CI integral na 
 - [x] Escopo disjunto do tipo da coleção (lote 45), dos registros inválidos (lote 46) e do tipo da coleção de referências (lote 44).
 - [x] Teste sintético dedicado e evidência própria.
 - [ ] Teste local executado.
-- [ ] CI integral verde na HEAD exata.
-- [ ] Revisão independente na HEAD exata.
+- [ ] CI integral verde na HEAD final.
+- [ ] Revisão independente na HEAD final.
 - [x] Produtor não mescla.
