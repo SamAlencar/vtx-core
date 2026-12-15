@@ -49,8 +49,17 @@ tarefas:
       docs/evidencias/vtx-301-bootstrap-python-2026-12-15.md. ROADMAP permanece
       sem alteração semântica e não foi editado manualmente; a tarefa segue parcial.
       Sem alteração no catálogo, isolamento, credenciais, dados pessoais, A2, custo,
-      deploy ou configuração administrativa. CI e revisão independente aguardados
-      na HEAD exata; produtor não mescla.
+      deploy ou configuração administrativa. PR #371 mesclado em
+      7e83cb39f4f00b0c98146c79443cb17f08d19f58; CI 18/18 verde na HEAD revisada
+      60d5c175b5129224f80e17def396b58ec83aee04 e veredito independente APROVADO
+      registrado em comentário. Incremento seguinte nomeado: matriz de regressão
+      das omissões condicionais nos quatro esqueletos (python, api, site e
+      web-next), cobrindo runbook ausente por risco alto/etapa de operação, suporte
+      ausente para cliente e bloco vtx-contract ausente em runbook presente. A
+      inspeção confirmou que o validador já rejeita esses casos; a lacuna era a
+      cobertura automatizada. Evidência em
+      docs/evidencias/vtx-301-matriz-condicionais-2026-12-15.md. CI e revisão desta
+      nova HEAD ainda pendentes; VTX-301 permanece parcial e produtor não mescla.
   - id: VTX-148
     titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
     area: "IA aplicada"
