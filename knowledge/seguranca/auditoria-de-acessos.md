@@ -86,7 +86,7 @@ Achados de possível exposição, uso indevido ou comprometimento seguem o fluxo
 
 ## 7. Contrato JSON do evento
 
-O [JSON Schema Draft 2020-12](auditoria-de-acessos.schema.json) formaliza o contrato do evento sanitizado. Ele valida estrutura, campos permitidos, categorias de ação/decisão/resultado e timestamp RFC 3339 em UTC terminado em `Z`. Campos opcionais de correlação e aprovação aceitam `null`; propriedades desconhecidas são recusadas. O schema não identifica nem redige PII/segredos e não torna logs brutos seguros para publicação: a sanitização e a autorização da fonte continuam pré-condições obrigatórias.
+O [JSON Schema Draft 2020-12](auditoria-de-acessos.schema.json) formaliza o contrato do evento sanitizado. As nove chaves centrais permanecem obrigatórias para tornar a lacuna visível, mas, quando a fonte não fornece o valor, cada uma aceita `null` ou a string literal `não fornecido`; isso não autoriza inferir nem fabricar dados. Quando presentes, os valores continuam sujeitos aos tipos, limites, enumerações e formato de timestamp RFC 3339 em UTC terminado em `Z`. Campos opcionais de correlação e aprovação podem ser omitidos ou receber `null`; propriedades desconhecidas são recusadas. O schema não identifica nem redige PII/segredos e não torna logs brutos seguros para publicação: a sanitização e a autorização da fonte continuam pré-condições obrigatórias.
 
 Exemplo de validação local no núcleo: `python -m unittest tests.test_auditoria_acessos -v`.
 
