@@ -77,6 +77,15 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertTrue(erros)
         self.assertNotIn(marcador, " ".join(erros))
 
+    def test_rejeita_timestamp_fora_do_formato_rfc3339(self):
+        evento = {**EVENTO_VALIDO, "timestamp_utc": "15/12/2026 12:00"}
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, json.dumps(evento))
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 1)
+        self.assertTrue(any("$.timestamp_utc" in erro for erro in erros))
+        self.assertNotIn("15/12/2026", " ".join(erros))
+
     def test_arquivo_vazio_e_valido_com_zero_eventos(self):
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, "\n  \n")
