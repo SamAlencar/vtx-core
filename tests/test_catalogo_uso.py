@@ -99,7 +99,6 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             any("deve ser sob_demanda" in erro for erro in validar_uso(item))
         )
 
-
     def test_lote_quinze_classifica_modelos_com_gatilhos_e_exclusoes(self):
         catalogo = yaml.safe_load(
             (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
@@ -115,12 +114,22 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(registros[caminho]), [])
-        pendentes = set(ESPERADOS_LOTE_15) - {"knowledge/templates/vscode/README.md"}
+        pendentes = set(ESPERADOS_LOTE_15) - {
+            "knowledge/templates/vscode/README.md"
+        }
         for caminho in pendentes:
             self.assertEqual(registros[caminho].get("curadoria"), "pendente")
-            for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+            for campo in (
+                "maturidade",
+                "proprietario",
+                "revisado_em",
+                "revisar_em_dias",
+            ):
                 self.assertNotIn(campo, registros[caminho])
-        self.assertEqual(registros["knowledge/templates/vscode/README.md"].get("maturidade"), "experimental")
+        self.assertEqual(
+            registros["knowledge/templates/vscode/README.md"].get("maturidade"),
+            "experimental",
+        )
 
     def test_contagens_consolidadas_de_classificacao_e_curadoria(self):
         catalogo = yaml.safe_load(
@@ -130,15 +139,25 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         classificados = [item for item in documentos if "uso" in item]
         self.assertEqual(len(documentos), 70)
         self.assertEqual(len(classificados), 20)
-        classes = {nome: 0 for nome in ("operacional", "desenvolvimento", "historico")}
+        classes = {
+            nome: 0 for nome in ("operacional", "desenvolvimento", "historico")
+        }
         cargas = {nome: 0 for nome in ("prioritaria_enxuta", "sob_demanda")}
         for item in classificados:
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
-        self.assertEqual(classes, {"operacional": 4, "desenvolvimento": 15, "historico": 1})
-        self.assertEqual(cargas, {"prioritaria_enxuta": 3, "sob_demanda": 17})
-        self.assertEqual(sum(item.get("curadoria") == "pendente" for item in documentos), 64)
-        self.assertEqual(sum("curadoria" not in item for item in documentos), 6)
+        self.assertEqual(
+            classes, {"operacional": 4, "desenvolvimento": 15, "historico": 1}
+        )
+        self.assertEqual(
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 17}
+        )
+        self.assertEqual(
+            sum(item.get("curadoria") == "pendente" for item in documentos), 64
+        )
+        self.assertEqual(
+            sum("curadoria" not in item for item in documentos), 6
+        )
 
 if __name__ == "__main__":
     unittest.main()
