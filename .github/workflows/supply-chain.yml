@@ -1,0 +1,76 @@
+name: supply-chain
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 8 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supply-chain-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sbom-and-vulnerabilities:
+    name: SBOM CycloneDX e vulnerabilidades (OSV-Scanner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Ação oficial OSV-Scanner v2.7.1, fixada no commit de release.
+      # Gera SBOM completo e consulta a base OSV; vulnerabilidades fazem o job falhar.
+      - name: Gerar SBOM CycloneDX e verificar vulnerabilidades
+        id: osv
+        continue-on-error: true
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932
+        with:
+          scan-args: |-
+            scan
+            source
+            --recursive
+            --format=cyclonedx-1.6
+            --all-packages
+            --output-file=bom.cdx.json
+            ./
+
+      - name: Validar estrutura do SBOM
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("bom.cdx.json")
+          if not path.is_file() or path.stat().st_size == 0:
+              raise SystemExit("OSV-Scanner não produziu bom.cdx.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          if data.get("bomFormat") != "CycloneDX":
+              raise SystemExit("SBOM sem bomFormat CycloneDX")
+          if not isinstance(data.get("components"), list) or not data["components"]:
+              raise SystemExit("SBOM sem inventário de componentes")
+          print(f"SBOM válido: {len(data['components'])} componentes")
+          PY
+
+      - name: Publicar SBOM como artefato da execução
+        if: always() && hashFiles('bom.cdx.json') != ''
+        uses: actions/upload-artifact@615b319bd27bb32c3d64dca6b6ed6974d5fbe653 # v6.0.0
+        with:
+          name: sbom-cyclonedx-${{ github.sha }}
+          path: bom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Exigir scanner concluído sem vulnerabilidades
+        if: always()
+        env:
+          SCANNER_OUTCOME: ${{ steps.osv.outcome }}
+        run: |
+          test -s bom.cdx.json
+          test "$SCANNER_OUTCOME" = success
