@@ -29,7 +29,8 @@ def diagnosticar(raiz=RAIZ):
             problemas.append(f"falta {caminho} ({descricao})")
     if shutil.which("git") is None:
         problemas.append("Git não encontrado no PATH")
-    if sys.version_info < (3, 12):
+    # A partida também diagnostica Python antigo do usuário (UP036 não se aplica).
+    if sys.version_info < (3, 12):  # noqa: UP036
         problemas.append("Python 3.12 ou superior é necessário")
     return problemas
 
@@ -59,7 +60,12 @@ def instalar_hook(raiz=RAIZ):
         raise RuntimeError(f"não foi possível localizar hooks do clone: {detalhe}")
 
     destino = Path(resultado.stdout.strip()) / "pre-push"
-    if destino.exists() and MARCA_HOOK not in destino.read_text(encoding="utf-8"):
+    if destino.is_symlink() or (destino.exists() and not destino.is_file()):
+        raise RuntimeError(
+            f"hook pre-push existente não é arquivo regular em {destino}; "
+            "não sobrescrevi."
+        )
+    if destino.exists() and MARCA_HOOK.encode() not in destino.read_bytes():
         raise RuntimeError(
             f"já existe hook pre-push de terceiros em {destino}; não sobrescrevi."
         )
