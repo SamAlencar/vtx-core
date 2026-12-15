@@ -5,7 +5,7 @@ Data: 15/12/2026
 ## Escopo e base
 
 - Repositório: `SamAlencar/vtx-core`.
-- Base solicitada e conferida: `d24ae19a62df7d7122d26ad82400cc245e2ddbb3`.
+- Base solicitada e conferida: `dc879a3b0bfca2806ca09ed5023e6a17992598c8`.
 - Tarefa: VTX-289, cofre de segredos para agentes.
 - Entregável: `knowledge/seguranca/cofre-de-segredos.md`.
 - Decisão preservada: `.env` local fora do Git; GitHub Secrets/Environments para CI/deploy; Bitwarden como cofre; 1Password descartado por custo.
