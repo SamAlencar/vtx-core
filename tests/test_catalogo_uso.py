@@ -92,6 +92,22 @@ ESPERADOS_LOTE_19 = {
     "knowledge/seguranca/lgpd-compliance.md": ("operacional", "sob_demanda"),
 }
 
+# Registros que completam a classificação estrutural sem promover curadoria.
+ESPERADOS_LOTE_20 = {
+    "knowledge/gestao/gestao-de-projetos.md": ("operacional", "sob_demanda"),
+    "knowledge/gestao/estimativas.md": ("operacional", "sob_demanda"),
+    "knowledge/processos/scrum-kanban-agentes.md": ("operacional", "sob_demanda"),
+    "knowledge/processos/engenharia-de-requisitos.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/seguranca/lgpd-por-projeto.md": ("operacional", "sob_demanda"),
+    "knowledge/operacao/contas-e-acessos.md": ("operacional", "sob_demanda"),
+    "knowledge/engenharia/ia/medicao-tokens-byok.md": ("operacional", "sob_demanda"),
+    "knowledge/engenharia/ia/orquestracao-llm.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/seguranca/sandbox-codigo-ia.md": ("operacional", "sob_demanda"),
+    "knowledge/seguranca/desenvolvimento-seguro.md": ("operacional", "sob_demanda"),
+    "knowledge/ferramentas/README.md": ("desenvolvimento", "sob_demanda"),
+}
+
+
 class TestCatalogoUsoCarga(unittest.TestCase):
     def test_lote_quatorze_classifica_itens_com_gatilhos_e_exclusoes(self):
         catalogo = yaml.safe_load(
@@ -310,6 +326,31 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 ):
                     self.assertNotIn(campo, item)
 
+
+    def test_lote_vinte_classifica_os_registros_restantes_sem_promover_curadoria(self):
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        registros = {item["caminho"]: item for item in catalogo["documentos"]}
+        self.assertEqual(len(ESPERADOS_LOTE_20), 11)
+        self.assertTrue(set(ESPERADOS_LOTE_20).issubset(registros))
+        for caminho, (classe, carga) in ESPERADOS_LOTE_20.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                uso = item["uso"]
+                self.assertEqual(uso["classe"], classe)
+                self.assertEqual(uso["carga"], carga)
+                self.assertTrue(uso["criterio"].strip())
+                self.assertTrue(uso["quando"].strip())
+                self.assertTrue(uso["nao_carregar_por_padrao"].strip())
+                self.assertEqual(validar_uso(item), [])
+                self.assertEqual(item.get("curadoria"), "pendente")
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                    self.assertNotIn(campo, item)
+
     def test_contagens_consolidadas_de_classificacao_e_curadoria(self):
         catalogo = yaml.safe_load(
             (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
@@ -318,7 +359,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         self.assertEqual(len({item["caminho"] for item in documentos}), len(documentos))
         classificados = [item for item in documentos if "uso" in item]
         self.assertEqual(len(documentos), 71)
-        self.assertEqual(len(classificados), 60)
+        self.assertEqual(len(classificados), 71)
         classes = {
             nome: 0 for nome in ("operacional", "desenvolvimento", "historico")
         }
@@ -327,10 +368,10 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
         self.assertEqual(
-            classes, {"operacional": 25, "desenvolvimento": 34, "historico": 1}
+            classes, {"operacional": 33, "desenvolvimento": 37, "historico": 1}
         )
         self.assertEqual(
-            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 57}
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 68}
         )
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in documentos), 65
@@ -338,7 +379,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         self.assertEqual(
             sum("curadoria" not in item for item in documentos), 6
         )
-        self.assertEqual(len(documentos) - len(classificados), 11
+        self.assertEqual(len(documentos) - len(classificados), 0
         )
 
 

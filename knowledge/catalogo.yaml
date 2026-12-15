@@ -587,6 +587,13 @@ documentos:
       - knowledge/processos/governanca-e-aprovacoes.md
       - knowledge/templates/retrospectiva.md
       - knowledge/gestao/estimativas.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Plano técnico, riscos, mudanças e acompanhamento de projeto."
+      quando: "Ao preparar ou acompanhar plano de base, riscos, marcos, status ou mudança de escopo técnico."
+      nao_carregar_por_padrao: "Não carregar em implementação isolada sem gestão de projeto; preço, contrato e comunicação externa permanecem fora deste guia."
+
   - caminho: knowledge/gestao/estimativas.md
     tipo: guia
     curadoria: pendente
@@ -596,7 +603,12 @@ documentos:
       - knowledge/gestao/gestao-de-projetos.md
       - knowledge/templates/retrospectiva.md
       - backlog/SCHEMA.md
-
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Método de estimativa de esforço e prazo técnico com dados históricos, faixas e incerteza."
+      quando: "Ao decompor trabalho, prever prazo, recalibrar throughput ou comparar estimativa com resultado."
+      nao_carregar_por_padrao: "Não carregar para definir preço ou proposta comercial; estimativas não são compromisso nem evidência de capacidade futura."
 
   - caminho: knowledge/processos/scrum-kanban-agentes.md
     tipo: processo
@@ -608,6 +620,13 @@ documentos:
       - backlog/projeto.yaml
       - backlog/2026-12-14.yaml
       - knowledge/ROADMAP.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Regras de fluxo, WIP, cadência e critérios de entrada/saída do trabalho dos agentes."
+      quando: "Ao planejar ondas, puxar tarefas, limitar trabalho em andamento ou revisar fluxo e métricas."
+      nao_carregar_por_padrao: "Não carregar em implementação de domínio sem decisão sobre fluxo; não substitui backlog, CI ou revisão independente."
+
   - caminho: knowledge/processos/engenharia-de-requisitos.md
     tipo: processo
     curadoria: pendente
@@ -618,6 +637,13 @@ documentos:
       - knowledge/processos/fluxo-entre-agentes.md
       - knowledge/processos/governanca-e-aprovacoes.md
       - knowledge/engenharia/testes-e-qualidade.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Método técnico para elicitar, especificar, validar e rastrear requisitos verificáveis."
+      quando: "Ao iniciar descoberta, escrever PRD/histórias, definir NFRs ou rastrear requisito até teste e PR."
+      nao_carregar_por_padrao: "Não carregar em execução de tarefa já especificada sem mudança de requisito; aprovação de escopo continua humana."
+
   - caminho: knowledge/tecnologia/stack-de-referencia.md
     tipo: guia
     curadoria: pendente
@@ -643,6 +669,13 @@ documentos:
       - knowledge/seguranca/cofre-de-segredos.md
       - knowledge/seguranca/isolamento-clientes.md
       - knowledge/processos/governanca-e-aprovacoes.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Checklist operacional de finalidade, base legal, dados, acesso, retenção e exclusão por projeto."
+      quando: "Ao iniciar ou alterar tratamento de dados pessoais em projeto de cliente ou preparar sua entrega documental."
+      nao_carregar_por_padrao: "Não carregar em projeto sem tratamento de dados pessoais; não autoriza tratamento nem substitui avaliação jurídica."
+
   - caminho: knowledge/operacao/contas-e-acessos.md
     tipo: referencia
     curadoria: pendente
@@ -654,6 +687,12 @@ documentos:
       - knowledge/seguranca/cofre-de-segredos.md
       - knowledge/operacao/contas-de-servico.md
       - knowledge/processos/governanca-e-aprovacoes.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Mapa documental de contas, responsáveis, finalidades e localização dos mecanismos de acesso."
+      quando: "Ao inventariar ou revisar contas e acessos documentados de um serviço ou projeto."
+      nao_carregar_por_padrao: "Não carregar valores de credenciais nem inferir permissões efetivas; o mapa não comprova acesso ativo nem substitui auditoria."
 
   - caminho: knowledge/templates/retrospectiva.md
     tipo: template
@@ -707,6 +746,13 @@ documentos:
       - tests/test_medicao_tokens_byok_doc.py
       - templates/web-next/src/agentes/harness/medicao.ts
       - templates/web-next/src/agentes/harness/chaves-byok.ts
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Contrato de domínio para franquia, medição de uso e envelope BYOK, com limites explícitos de integração."
+      quando: "Ao revisar medição, reserva/finalização de franquia ou desenho de armazenamento criptografado BYOK."
+      nao_carregar_por_padrao: "Não carregar chaves, ciphertexts reais ou configuração de cliente; não implica KMS, provedor ou persistência operacional conectados."
+
   - caminho: knowledge/engenharia/ia/orquestracao-llm.md
     tipo: guia
     curadoria: pendente
@@ -715,6 +761,13 @@ documentos:
       - tests/test_orquestracao_llm.py
       - templates/web-next/src/agentes/harness/executar.ts
       - knowledge/processos/topologia-de-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Arquitetura e regras técnicas de roteamento, retry, fallback, streaming e validação de saídas de LLM."
+      quando: "Ao alterar ou diagnosticar harness, política de roteamento, fallback, cancelamento ou validação de respostas."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem interação com LLM; heurísticas documentadas não são benchmark nem autorização de provedor/custo."
+
   - caminho: knowledge/engenharia/verificacao-rapida.md
     tipo: guia
     curadoria: pendente
@@ -739,6 +792,12 @@ documentos:
       - knowledge/ferramentas/ci-cd/docker.md
       - knowledge/seguranca/desenvolvimento-seguro.md
       - backlog/projeto.yaml
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política de contenção local para execução de código gerado por IA e seus limites de confiança."
+      quando: "Ao avaliar ou preparar execução isolada de código gerado em sandbox local."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento comum sem execução de código não confiável; não afirmar isolamento real ou garantia contra escape."
 
   - caminho: knowledge/templates/cursor/README.md
     tipo: template
@@ -902,6 +961,12 @@ documentos:
       - knowledge/seguranca/isolamento-clientes.md
       - knowledge/engenharia/git-e-ci-cd.md
       - tests/test_isolamento_clientes.py
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Controles de segurança por fase do desenvolvimento e checklist de revisão/AppSec."
+      quando: "Ao especificar, implementar ou revisar mudança que envolva autenticação, autorização, dados, dependências ou superfície de ataque."
+      nao_carregar_por_padrao: "Não carregar como checklist indiscriminado em alteração sem superfície de segurança; não substitui análise contextual nem ensaio."
 
   - caminho: knowledge/ferramentas/README.md
     tipo: referencia
@@ -913,6 +978,12 @@ documentos:
       - knowledge/ferramentas/recursos.yaml
       - knowledge/processos/fluxos/sistema-web-saas.md
       - knowledge/processos/fluxos/app-mobile.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Estrutura e critérios para consultar, comparar e registrar ferramentas e dependências técnicas da VTX."
+      quando: "Ao pesquisar, avaliar, adotar ou substituir ferramenta ou biblioteca, ou alterar o catálogo de ferramentas."
+      nao_carregar_por_padrao: "Não carregar quando a stack e as dependências já estão definidas e não serão alteradas; não autoriza adoção ou custo."
 
   - caminho: knowledge/operacao/contas-de-servico.md
     tipo: processo

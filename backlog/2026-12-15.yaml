@@ -11,6 +11,7 @@ tarefas:
       Lote 17: classificação estrutural de dez registros já catalogados, com proveniência e referências locais verificadas item a item: operacional/sob demanda — pontos de aprovação (PR #245, merge bd8d2da), atualização de dependências (PR #244, merge 7595fd3), operação de agentes (PR #29, merge dbc4a92) e triagem (PR #27, merge 7fc6c8e); desenvolvimento/sob demanda — onboarding de agente (PR #149, merge 3dbd10a), cartão de partida (PR #254, merge 7084565), memória de projeto (PR #191, merge e5420b3), topologia e orientações de agentes (PR #29, merge dbc4a92) e fluxo de projeto de IA (PR #27, merge 7fc6c8e). Antes: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 8 operacionais, 21 desenvolvimento, 1 histórico, 41 sem classificação; cargas 3 prioritárias enxutas, 27 sob demanda. Depois: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 12 operacionais, 27 desenvolvimento, 1 histórico, 31 sem classificação; cargas 3 prioritárias enxutas, 37 sob demanda. Curadoria mantida pendente nos dez itens; sem alteração de maturidade, proprietário ou datas. VTX-300 permanece em andamento/parcial. Sem A2, custo, publicação ou deploy.
 
       Lote 19: classificação estrutural de dez registros existentes, sem alteração de curadoria: operacional/sob demanda — manutenção e evolução (PR #45, merge 9d6748c), supply chain (PR #127, merge 326e6f5), isolamento por cliente (PR #22, merge 4eea6e9) e LGPD/compliance técnico (PR #63, merge b1a28d2); desenvolvimento/sob demanda — MVP/PoC, sistema web/SaaS, site/landing page e entrevista de descoberta (PR #3, merge 21647ba), API/integrações (PR #3, merge 21647ba) e app mobile (PR #1, merge 6c7bf77; PR #3, merge 21647ba). Os dez registros mantêm curadoria pendente; critérios, gatilhos e exclusões foram registrados sem alterar maturidade, proprietário ou revisão. Referências locais existentes preservadas. Antes: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 21 operacionais, 28 desenvolvimento, 1 histórico, 21 sem classificação; cargas 3 prioritárias enxutas e 47 sob demanda. Depois: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 25 operacionais, 34 desenvolvimento, 1 histórico, 11 sem classificação; cargas 3 prioritárias enxutas e 57 sob demanda. VTX-300 permanece parcial. Sem A2, custo, publicação ou deploy.
+      Lote 20: classificados os onze registros restantes, sem alteração da curadoria. Operacional/sob demanda: gestão de projetos, estimativas, Scrum/Kanban, LGPD por projeto, contas e acessos, medição de tokens/BYOK, sandbox local e desenvolvimento seguro; desenvolvimento/sob demanda: engenharia de requisitos, orquestração de LLM e catálogo de ferramentas. Antes: 71 registros, 60 classificados e 11 sem classificação; classes 25 operacionais, 34 desenvolvimento e 1 histórico; 6 completos, 65 pendentes e 39 documentos sem registro. Depois: 71/71 classificados; classes 33 operacionais, 37 desenvolvimento e 1 histórico; 6 completos, 65 pendentes e 39 documentos sem registro. Curadoria não promovida. VTX-300 segue parcial.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
@@ -56,3 +57,13 @@ tarefas:
       e exige nova execução integral na HEAD atualizada antes da revisão
       independente. Checkout sem DNS; validação local não executada. VTX-148
       permanece parcial.
+  - id: VTX-301
+    titulo: "Contratos condicionais e gates dos templates de projeto"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-templates"
+    notas: >-
+      Incremento parcial no PR #361. Perfil declarativo e contratos condicionais
+      de arquitetura, plano, runbook, suporte e instruções; aguardando CI integral
+      e revisão independente na HEAD exata. Nenhuma alteração foi feita nos
+      arquivos ou na implementação do PR #361.
