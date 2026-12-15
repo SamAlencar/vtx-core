@@ -18,6 +18,10 @@ Repositório de cliente da VTX, gerado por `scripts/bootstrap_projeto.sh`.
 - `src/hello.py` e `tests/test_hello.py` — exemplo inicial (substitua pelo código do projeto)
 - `.env.example` — variáveis de ambiente; copie para `.env` e não commite o `.env`
 
+## Perfil e contratos dos documentos
+
+Ajuste `docs/perfil-projeto.yaml` ao tipo, risco e etapa reais. Os documentos de arquitetura, plano, runbook, suporte e instruções carregam um bloco `vtx-contract` com responsável, evidência e gate. Quando um artefato não se aplicar, registre justificativa objetiva; documentos condicionais tornam-se obrigatórios conforme perfil. A validação dos perfis e dos casos de não aplicável é executada pelo pipeline do vtx-core.
+
 ## Hook de segredos
 
 Instale uma vez: `pip install pre-commit && pre-commit install`. O hook roda [gitleaks](https://github.com/gitleaks/gitleaks) 8.30.1 antes de cada commit (`.pre-commit-config.yaml`). Não use `--no-verify`.
