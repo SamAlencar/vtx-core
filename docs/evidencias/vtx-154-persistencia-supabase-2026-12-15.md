@@ -10,7 +10,7 @@ Data: 2026-12-15
 - Reserva de bytes com bloqueio da linha do projeto (FOR UPDATE), soma de reservas pendentes não expiradas e rejeição acima da cota.
 - Deduplicação por SHA-256 dentro do projeto; bytes usados aumentam apenas para conteúdo novo.
 - Bucket vtx-project-files privado, com limite de 50 MB por objeto e sem upload direto autenticado que contorne a reserva.
-- Testes Vitest estáticos para o contrato SQL, RLS e cota.
+- Testes Vitest para o contrato SQL e para o caminho servidor-servidor de confirmação: cliente sem EXECUTE, download do objeto privado, tamanho real e SHA-256 calculado sobre os bytes.
 
 ## Arquivos
 
@@ -19,7 +19,7 @@ Data: 2026-12-15
 - docs/operacao/armazenamento-arquivos-grandes.md
 - docs/evidencias/vtx-154-persistencia-supabase-2026-12-15.md
 
-## Verificação e reconciliação
+## Correção do bloqueio de confirmação direta\n\nA função `vtx_storage_confirmar_upload` não concede mais EXECUTE a `authenticated`, `anon` ou `public`; somente `service_role` pode chamá-la. O backend confiável deriva `requestedBy` da identidade já autenticada, baixa o objeto do bucket privado, calcula tamanho e SHA-256 sobre os bytes recebidos e só então invoca a RPC. A migração também confere a existência da linha em `storage.objects`, o bucket esperado e a igualdade entre tamanho físico, reserva e tamanho verificado pelo backend. Chaves e credenciais permanecem exclusivamente no ambiente servidor.\n\nTestes com `fetch` simulado cobrem hash/tamanho calculados, objeto ausente, falha de leitura e chave inválida; não fazem conexão remota.\n\n## Verificação e reconciliação
 
 Os testes estáticos entram no CI do PR. Não foi executado PostgreSQL/Supabase real. A migração não foi aplicada a projeto remoto ou produção; nenhum upload, download, URL assinada, leitura de quota real ou reconciliação com objetos físicos foi executado. Nenhuma chave foi solicitada, enviada ou usada e nenhum dado pessoal foi utilizado.
 
@@ -38,4 +38,4 @@ O nome do projeto Cloudflare Pages não bloqueia a prova de persistência Supaba
 
 ## Limites
 
-A migração é artefato versionado, não foi aplicada. O bucket só será criado quando ela for aplicada. A confirmação de metadados pressupõe que o backend já verificou upload e checksum. RPCs ainda não foram integradas à API, URLs assinadas e reconciliador físico ainda não foram implementados. VTX-154 permanece parcial/em andamento.
+A migração é artefato versionado, não foi aplicada. O bucket só será criado quando ela for aplicada. A confirmação agora exige caminho servidor-servidor com verificação dos bytes e RPC restrita a `service_role`; a integração completa do fluxo de reserva/URL assinada à API, aplicação da migração no dev e reconciliador físico ainda não foram implementados. VTX-154 permanece parcial/em andamento.

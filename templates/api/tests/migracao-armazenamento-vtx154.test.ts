@@ -48,6 +48,15 @@ describe("migração de persistência VTX-154", () => {
     expect(sql).toContain("used_bytes = used_bytes + v_size");
     expect(sql).toContain("status = 'committed'");
   });
+  it("bloqueia confirmação pelo cliente e exige service_role + objeto e tamanho verificados", () => {
+    expect(sql).toContain("coalesce(auth.role(), '') <> 'service_role'");
+    expect(sql).toContain("from storage.objects o");
+    expect(sql).toContain("o.bucket_id = 'vtx-project-files' and o.name = p_object_key");
+    expect(sql).toContain("v_storage_size <> v_size or p_verified_size_bytes <> v_size");
+    expect(sql).toContain("revoke all on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) from public, anon, authenticated");
+    expect(sql).toContain("to service_role");
+    expect(sql).not.toMatch(/grant execute on function public\\.vtx_storage_confirmar_upload[^;]*to authenticated/);
+  });
   it("libera reserva e limita sua validade", () => {
     expect(sql).toContain("status = 'released'");
     expect(sql).toContain("interval '2 hours'");
