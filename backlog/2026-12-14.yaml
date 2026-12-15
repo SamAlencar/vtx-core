@@ -113,8 +113,8 @@ tarefas:
     responsavel: "agente-orquestrador"
     notas: |
       Aceite original: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.
-      Curadoria incremental: 6 registros completos e 44 em curadoria pendente; pendentes não contam como maturidade validada. VTX-300 segue em andamento, sem inferir maturidade, proprietário ou revisão. Evidência individual por documento, PR/merge de origem e referências locais está em knowledge/catalogo.yaml.
-      Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações: #279 (096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7), #294 (5858e6d). Nono lote no PR em revisão independente. ROADMAP derivado de scripts/gerar_roadmap.py.
+      Curadoria incremental: 6 registros completos, 55 em curadoria pendente e 48 documentos ainda sem registro no catálogo; pendentes não contam como maturidade validada. VTX-300 segue em andamento, sem inferir maturidade, proprietário ou revisão. Evidência individual por documento, PR/merge de origem e referências locais está em knowledge/catalogo.yaml.
+      Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações: #279 (096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7), #294 (5858e6d); nono lote #298 (0937bc5). Décimo lote integrado pelo PR #310 (merge a2ce993). Décimo primeiro lote: cinco registros com proveniência no PR #13 (merge 3e036c4) e atualização dos modelos de memória no PR #191 (merge e5420b3); PR #330 aguarda revisão independente. Os cinco registros permanecem com curadoria pendente. ROADMAP derivado de scripts/gerar_roadmap.py.
   - id: VTX-076
     titulo: "Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts"
     area: "Automação"
