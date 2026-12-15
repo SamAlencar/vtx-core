@@ -87,6 +87,17 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(erros, ["linha 1: JSON inválido ou com chave duplicada"])
         self.assertNotIn(marcador, " ".join(erros))
 
+    def test_json_excessivamente_aninhado_falha_sem_traceback(self):
+        linha = "[" * 10000 + "0" + "]" * 10000
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, linha)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(
+            erros,
+            ["linha 1: JSON excede a profundidade de processamento"],
+        )
+
     def test_nao_exibe_valores_rejeitados_por_tipo_ou_enum(self):
         marcador = "TOKEN-FICTICIO-NAO-EXIBIR"
         evento = {**EVENTO_VALIDO, "decision": marcador}
