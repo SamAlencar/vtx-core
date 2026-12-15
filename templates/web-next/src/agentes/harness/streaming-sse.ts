@@ -7,7 +7,7 @@ const encoder = new TextEncoder();
 const HEARTBEAT_PADRAO_MS = 15_000;
 
 function evento(evento: string, dados: unknown): Uint8Array {
-  return encoder.encode(`event: ${evento}\\ndata: ${JSON.stringify(dados)}\\n\\n`);
+  return encoder.encode(`event: ${evento}\ndata: ${JSON.stringify(dados)}\n\n`);
 }
 
 type ResultadoPull =
@@ -73,7 +73,7 @@ export function criarRespostaSseTexto(
 
         if (cancelado) return;
         if (resultado.tipo === "heartbeat") {
-          controller.enqueue(encoder.encode(": keep-alive\\n\\n"));
+          controller.enqueue(encoder.encode(": keep-alive\n\n"));
           return;
         }
 
@@ -83,7 +83,7 @@ export function criarRespostaSseTexto(
           controller.close();
           return;
         }
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(resultado.proximo.value)}\\n\\n`));
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(resultado.proximo.value)}\n\n`));
       } catch (erro) {
         if (cancelado) return;
         if (erro instanceof StreamingInterrompidoError) {
