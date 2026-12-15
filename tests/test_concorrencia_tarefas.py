@@ -1,8 +1,8 @@
 """Testes determinísticos das filas e dos bloqueios locais."""
 
-from threading import Barrier, Lock, Thread
 import time
 import unittest
+from threading import Barrier, Lock, Thread
 
 from scripts.concorrencia_tarefas import FilaPrioridade, GerenciadorRecursos
 
