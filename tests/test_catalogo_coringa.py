@@ -23,8 +23,8 @@ class TestCatalogoCoringa(unittest.TestCase):
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
         self.assertIn("documentos com metadados completos: 6", resultado.stdout)
-        self.assertIn("curadoria pendente: 65", resultado.stdout)
-        self.assertIn("sem registro: 39", resultado.stdout)
+        self.assertIn("curadoria pendente: 75", resultado.stdout)
+        self.assertIn("sem registro: 29", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml
