@@ -239,3 +239,8 @@ O lote 26 verificou individualmente dez registros operacionais ainda pendentes a
 ### VTX-300 — auditoria de curadoria, lote 27
 
 O lote 27 verificou individualmente dez registros operacionais ainda pendentes após os lotes 25 e 26: LGPD/compliance técnico, gestão de projetos, estimativas, Scrum/Kanban para agentes, LGPD por projeto, contas e acessos, medição de tokens/franquia/BYOK, sandbox local para código de IA, desenvolvimento seguro e radar de ferramentas. Conteúdo, limites declarados, proveniência e referências locais foram conferidos por registro. Nenhum foi promovido; os dez permanecem em `curadoria: pendente`, sem inferir maturidade, proprietário ou datas de revisão. Relatório: [auditoria do lote 27](../docs/evidencias/vtx-300-lote-27-auditoria-curadoria-2026-12-15.md). Contagem inalterada: 110 registros, 104 pendentes, 6 completos e nenhum sem registro.
+
+
+### VTX-300 — auditoria de curadoria, lote 28
+
+O lote 28 verificou os sete registros operacionais restantes com curadoria pendente fora dos lotes 25–27: comunicação/Google Workspace, pagamentos, revisão periódica de ferramentas, incidentes, observabilidade, evals de agentes e auditoria de skills/regras/MCP. Conteúdo, limites, proveniência e referências locais foram conferidos individualmente. Nenhum registro foi promovido; os sete permanecem em `curadoria: pendente`, sem inferir maturidade, proprietário ou datas de revisão. Não se completou artificialmente o lote com registros de desenvolvimento. Relatório: [auditoria do lote 28](../docs/evidencias/vtx-300-lote-28-auditoria-curadoria-2026-12-15.md). Contagem inalterada: 110 registros, 104 pendentes, 6 completos e nenhum sem registro.
