@@ -37,6 +37,20 @@ ESPERADOS_LOTE_15 = {
 }
 
 
+ESPERADOS_LOTE_16 = {
+    "knowledge/processos/porta-para-producao.md": ("operacional", "sob_demanda"),
+    "knowledge/processos/governanca-e-aprovacoes.md": ("operacional", "sob_demanda"),
+    "knowledge/processos/handoff.md": ("operacional", "sob_demanda"),
+    "knowledge/operacao/backup-e-restauracao.md": ("operacional", "sob_demanda"),
+    "knowledge/processos/versionamento-templates.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/processos/pacote-de-contexto.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/engenharia/mapa-de-codebase.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/engenharia/arquitetura-de-software.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/tecnologia/stack-de-referencia.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/ferramentas/bibliotecas-e-recursos.md": ("desenvolvimento", "sob_demanda"),
+}
+
+
 class TestCatalogoUsoCarga(unittest.TestCase):
     def test_lote_quatorze_classifica_itens_com_gatilhos_e_exclusoes(self):
         catalogo = yaml.safe_load(
@@ -144,14 +158,40 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             "experimental",
         )
 
+    def test_lote_dezesseis_classifica_processos_com_gatilhos_e_exclusoes(self):
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        registros = {item["caminho"]: item for item in catalogo["documentos"]}
+        self.assertTrue(set(ESPERADOS_LOTE_16).issubset(registros))
+        for caminho, (classe, carga) in ESPERADOS_LOTE_16.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                uso = item["uso"]
+                self.assertEqual(uso["classe"], classe)
+                self.assertEqual(uso["carga"], carga)
+                self.assertTrue(uso["criterio"].strip())
+                self.assertTrue(uso["quando"].strip())
+                self.assertTrue(uso["nao_carregar_por_padrao"].strip())
+                self.assertEqual(validar_uso(item), [])
+                self.assertEqual(item.get("curadoria"), "pendente")
+                for campo in (
+                    "maturidade",
+                    "proprietario",
+                    "revisado_em",
+                    "revisar_em_dias",
+                ):
+                    self.assertNotIn(campo, item)
+
     def test_contagens_consolidadas_de_classificacao_e_curadoria(self):
         catalogo = yaml.safe_load(
             (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
         )
         documentos = catalogo["documentos"]
+        self.assertEqual(len({item["caminho"] for item in documentos}), len(documentos))
         classificados = [item for item in documentos if "uso" in item]
         self.assertEqual(len(documentos), 71)
-        self.assertEqual(len(classificados), 20)
+        self.assertEqual(len(classificados), 30)
         classes = {
             nome: 0 for nome in ("operacional", "desenvolvimento", "historico")
         }
@@ -160,16 +200,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
         self.assertEqual(
-            classes, {"operacional": 4, "desenvolvimento": 15, "historico": 1}
+            classes, {"operacional": 8, "desenvolvimento": 21, "historico": 1}
         )
         self.assertEqual(
-            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 17}
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 27}
         )
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in documentos), 65
         )
         self.assertEqual(
             sum("curadoria" not in item for item in documentos), 6
+        )
+        self.assertEqual(len(documentos) - len(classificados), 41
         )
 
 
