@@ -18,20 +18,50 @@
   ],
   "properties": {
     "event_id": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 128
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "não fornecido"
+        }
+      ]
     },
     "timestamp_utc": {
-      "type": "string",
-      "format": "date-time",
-      "pattern": "Z$",
-      "description": "Timestamp RFC 3339 em UTC, terminado em Z."
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "Timestamp RFC 3339 em UTC, terminado em Z."
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "não fornecido"
+        }
+      ]
     },
     "actor_role": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 128
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "não fornecido"
+        }
+      ]
     },
     "actor_ref": {
       "type": [
@@ -41,30 +71,70 @@
       "maxLength": 128
     },
     "access_ref": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 128
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "não fornecido"
+        }
+      ]
     },
     "resource_ref": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 256
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "não fornecido"
+        }
+      ]
     },
     "action": {
-      "type": "string",
-      "enum": [
-        "leitura",
-        "escrita",
-        "administração",
-        "exportação",
-        "autenticação",
-        "revogação"
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "leitura",
+            "escrita",
+            "administração",
+            "exportação",
+            "autenticação",
+            "revogação"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "não fornecido"
+        }
       ]
     },
     "purpose": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 512
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "não fornecido"
+        }
+      ]
     },
     "task_ref": {
       "type": [
@@ -74,20 +144,40 @@
       "maxLength": 128
     },
     "decision": {
-      "type": "string",
-      "enum": [
-        "permitido",
-        "negado",
-        "nao_verificavel"
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "permitido",
+            "negado",
+            "nao_verificavel"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "não fornecido"
+        }
       ]
     },
     "result": {
-      "type": "string",
-      "enum": [
-        "sucesso",
-        "falha",
-        "cancelado",
-        "nao_observado"
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "sucesso",
+            "falha",
+            "cancelado",
+            "nao_observado"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "não fornecido"
+        }
       ]
     },
     "approval_ref": {
