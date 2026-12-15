@@ -14,10 +14,7 @@ class TestVtx300Lote47(unittest.TestCase):
             (raiz / "knowledge").mkdir()
             (raiz / "docs").mkdir()
             (raiz / "knowledge/guia.md").write_text(
-                "Guia sintético.\\n", encoding="utf-8"
-            )
-            (raiz / "docs/referencia.md").write_text(
-                "Referência sintética.\\n", encoding="utf-8"
+                "Guia sintético.\n", encoding="utf-8"
             )
 
             catalogo = {
@@ -31,7 +28,7 @@ class TestVtx300Lote47(unittest.TestCase):
                             None,
                             "   ",
                             7,
-                            "docs/referencia.md",
+                            "docs/referencia-ausente.md",
                         ],
                     }
                 ]
@@ -42,11 +39,13 @@ class TestVtx300Lote47(unittest.TestCase):
         self.assertEqual(
             sum("referência inválida" in erro for erro in erros), 3, erros
         )
-        self.assertFalse(
-            any("referência quebrada" in erro for erro in erros), erros
-        )
-        self.assertFalse(
-            any("referência fora do repositório" in erro for erro in erros),
+        # O achado da referência posterior prova que o loop não foi interrompido.
+        self.assertEqual(
+            sum(
+                "referência quebrada: docs/referencia-ausente.md" in erro
+                for erro in erros
+            ),
+            1,
             erros,
         )
 
