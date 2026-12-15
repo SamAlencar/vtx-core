@@ -144,6 +144,31 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             "experimental",
         )
 
+    def test_lote_dezesseis_classifica_processos_com_gatilhos_e_exclusoes(self):
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        registros = {item["caminho"]: item for item in catalogo["documentos"]}
+        self.assertTrue(set(ESPERADOS_LOTE_16).issubset(registros))
+        for caminho, (classe, carga) in ESPERADOS_LOTE_16.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                uso = item["uso"]
+                self.assertEqual(uso["classe"], classe)
+                self.assertEqual(uso["carga"], carga)
+                self.assertTrue(uso["criterio"].strip())
+                self.assertTrue(uso["quando"].strip())
+                self.assertTrue(uso["nao_carregar_por_padrao"].strip())
+                self.assertEqual(validar_uso(item), [])
+                self.assertEqual(item.get("curadoria"), "pendente")
+                for campo in (
+                    "maturidade",
+                    "proprietario",
+                    "revisado_em",
+                    "revisar_em_dias",
+                ):
+                    self.assertNotIn(campo, item)
+
     def test_contagens_consolidadas_de_classificacao_e_curadoria(self):
         catalogo = yaml.safe_load(
             (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
@@ -151,7 +176,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         documentos = catalogo["documentos"]
         classificados = [item for item in documentos if "uso" in item]
         self.assertEqual(len(documentos), 70)
-        self.assertEqual(len(classificados), 20)
+        self.assertEqual(len(classificados), 30)
         classes = {
             nome: 0 for nome in ("operacional", "desenvolvimento", "historico")
         }
@@ -160,10 +185,10 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
         self.assertEqual(
-            classes, {"operacional": 4, "desenvolvimento": 15, "historico": 1}
+            classes, {"operacional": 8, "desenvolvimento": 21, "historico": 1}
         )
         self.assertEqual(
-            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 17}
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 27}
         )
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in documentos), 64
