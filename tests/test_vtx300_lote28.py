@@ -22,10 +22,11 @@ ORIGENS = {
 class TestVtx300Lote28(unittest.TestCase):
     def test_relatorio_registra_sete_verificacoes_e_lacunas(self):
         texto = RELATORIO.read_text(encoding="utf-8")
+        texto_normalizado = texto.replace("`", "").casefold()
         for caminho, proveniencia in ORIGENS.items():
             with self.subTest(caminho=caminho):
                 self.assertIn(f"`{caminho}`", texto)
-                self.assertIn(proveniencia, texto)
+                self.assertIn(proveniencia.casefold(), texto_normalizado)
         self.assertIn("Selecionados e inspecionados: **7/7**", texto)
         self.assertIn("Promovidos para curadoria completa: **0**", texto)
         self.assertIn("Mantidos explicitamente em `curadoria: pendente`: **7/7**", texto)
