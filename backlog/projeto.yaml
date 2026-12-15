@@ -1496,7 +1496,7 @@ tarefas:
   - VTX-148
   - VTX-020
   notas: >-
-    Incremento executável no PR desta rodada: domínio provider-independent em
+    PR #347: incremento executável com domínio provider-independent em
     templates/web-next/src/agentes/harness/medicao.ts para totalização,
     registro mínimo, reserva/finalização e pausa sem cobrança automática.
     BYOK Premium em chaves-byok.ts usa AES-256-GCM, IV aleatório e AAD
