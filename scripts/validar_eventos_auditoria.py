@@ -1,4 +1,4 @@
-""""Valida eventos JSONL já sanitizados contra o contrato VTX-293.
+"""Valida eventos JSONL já sanitizados contra o contrato VTX-293.
 
 O comando é somente leitura e não sanitiza nem torna logs brutos seguros.
 """
