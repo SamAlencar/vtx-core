@@ -65,7 +65,6 @@ Após a mudança administrativa de status da VTX-302 para `aguardando`, o job `q
 
 Nenhuma configuração, permissão, visibilidade, credencial, branch protection, publicação, integração ou dado foi alterado. Nenhuma despesa foi incorrida. Nenhuma decisão A2 foi tomada ou presumida.
 
-
 ## 7. Amostra de duração e estabilidade do CI (incremento em 14/12/2026)
 
 A pendência de duração/instabilidade recebeu uma primeira medição reproduzível por leitura dos logs dos jobs, sem executar código localmente. Foram selecionadas oito execuções do workflow `testes`, evento `push`, todas concluídas em 14/12/2026. Em cada execução, os 18 jobs terminaram com sucesso (18/18); não houve falha, cancelamento ou job ignorado na amostra.
