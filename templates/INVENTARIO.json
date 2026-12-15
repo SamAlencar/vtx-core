@@ -145,7 +145,8 @@
         "VERSION",
         "vitest.config.mts",
         "src/armazenamento/expirar-reservas.ts",
-        "tests/expirar-reservas-adaptador-vtx154.test.ts"
+        "tests/expirar-reservas-adaptador-vtx154.test.ts",
+        "src/armazenamento/validar-envelope-rpc.ts"
       ]
     },
     "site": {
