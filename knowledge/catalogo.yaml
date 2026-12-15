@@ -517,3 +517,50 @@ documentos:
       - knowledge/templates/memoria-projeto/README.md
       - scripts/validar_memoria.py
       - tests/test_validar_memoria.py
+
+
+  - caminho: knowledge/templates/memoria-projeto/padroes.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que adicionou o modelo de padrões locais; PR #191 (merge e5420b3) acrescentou os campos de validade. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+
+  - caminho: knowledge/templates/memoria-projeto/troubleshooting.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que adicionou o modelo de troubleshooting; PR #191 (merge e5420b3) acrescentou os campos de validade. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+
+  - caminho: knowledge/engenharia/mapa-de-codebase.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que adicionou o mapa de codebase e o modelo por projeto. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    referencias:
+      - knowledge/engenharia/arquitetura-de-software.md
+      - knowledge/templates/memoria-projeto/README.md
+      - knowledge/INDEX.md
+
+  - caminho: knowledge/engenharia/arquitetura-de-software.md
+    tipo: arquitetura
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que atualizou o documento de arquitetura e alinhou suas referências ao mapa de codebase e à memória de projeto. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    referencias:
+      - knowledge/engenharia/padroes-de-projeto-ddd.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+      - knowledge/templates/memoria-projeto/decisions.md
+
+  - caminho: knowledge/ferramentas/bibliotecas-e-recursos.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que atualizou a orientação sobre bibliotecas e recursos para agentes. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/processos/pesquisa-de-dominio.md
+      - knowledge/seguranca/supply-chain.md

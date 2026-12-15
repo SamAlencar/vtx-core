@@ -4,6 +4,7 @@ import pathlib
 import tempfile
 import unittest
 from importlib.resources import files as _files
+from unittest.mock import patch
 
 from vtx_ifc import receitas as _receitas
 
@@ -47,6 +48,73 @@ class TestIfcPython(unittest.TestCase):
         f = self.r.criar_modelo()
         p = self.r.criar_parede(f, "P2", 2.0, 0.1, 2.5)
         self.assertEqual(self.r.ler_psets(p), {})
+
+    def test_criar_parede_rejeita_dimensoes_nao_positivas_sem_efeito_colateral(self):
+        for campo in ("comprimento", "espessura", "altura"):
+            for valor in (0, -0.1):
+                with self.subTest(campo=campo, valor=valor):
+                    f = self.r.criar_modelo()
+                    dimensoes = {
+                        "comprimento": 5.0,
+                        "espessura": 0.2,
+                        "altura": 3.0,
+                    }
+                    dimensoes[campo] = valor
+
+                    with self.assertRaisesRegex(ValueError, f"{campo} deve ser > 0"):
+                        self.r.criar_parede(
+                            f,
+                            "Parede inválida",
+                            dimensoes["comprimento"],
+                            dimensoes["espessura"],
+                            dimensoes["altura"],
+                        )
+
+                    # IfcOpenShell retorna tupla; a asserção deve respeitar o tipo.
+                    self.assertEqual(f.by_type("IfcWall"), ())
+
+    def test_criar_modelo_ifc2x3_serializa_e_reabre(self):
+        # IFC2X3 exige OwnerHistory. Configurar identidade sintética local
+        # evita depender de configuração global/credenciais do ambiente CI.
+        import ifcopenshell.api.owner
+
+        f = ifcopenshell.file(schema="IFC2X3")
+        pessoa = ifcopenshell.api.owner.add_person(
+            f, identification="VTX-TEST", family_name="Teste", given_name="CI"
+        )
+        organizacao = ifcopenshell.api.owner.add_organisation(
+            f, identification="VTX", name="VTX testes"
+        )
+        usuario = ifcopenshell.api.owner.add_person_and_organisation(
+            f, person=pessoa, organisation=organizacao
+        )
+        aplicacao = ifcopenshell.api.owner.add_application(
+            f,
+            application_developer=organizacao,
+            version="test",
+            application_full_name="VTX testes",
+            application_identifier="VTX-TEST",
+        )
+
+        with (
+            patch.object(
+                ifcopenshell.api.owner.settings, "get_user", return_value=usuario
+            ),
+            patch.object(
+                ifcopenshell.api.owner.settings,
+                "get_application",
+                return_value=aplicacao,
+            ),
+        ):
+            f = self.r.criar_modelo(schema="IFC2X3", nome="Projeto legado")
+
+        self.assertEqual(f.schema, "IFC2X3")
+        self.assertEqual(len(f.by_type("IfcProject")), 1)
+
+        g = ifcopenshell.open(str(self._salvar(f, "projeto-ifc2x3.ifc")))
+        self.assertEqual(g.schema, "IFC2X3")
+        self.assertEqual(g.by_type("IfcProject")[0].Name, "Projeto legado")
+        self.assertEqual(len(g.by_type("IfcBuildingStorey")), 1)
 
     def test_listar_ifc2x3(self):
         f = ifcopenshell.file(schema="IFC2X3")
