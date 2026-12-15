@@ -131,7 +131,7 @@ class TestAuditoriaAcessos(unittest.TestCase):
         self.assertIn("sem alteração automática", self.normalizado)
         self.assertIn("não corresponde a conta, pessoa, projeto ou evento real", self.normalizado)
         self.assertIn("https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final", self.texto)
-        self.assertIn("https://cheatsheetseries.owasp.org/cheatsheets/logging-cheat-sheet.html", self.normalizado)
+        self.assertIn("https://cheatsheetseries.owasp.org/cheatsheets/logging_cheat_sheet.html", self.normalizado)
 
 
 if __name__ == "__main__":
