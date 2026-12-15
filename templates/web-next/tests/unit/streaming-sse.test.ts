@@ -7,13 +7,13 @@ async function* fragmentos(...valores: string[]) {
 
 describe("criarRespostaSseTexto", () => {
   it("serializa fragmentos como eventos SSE sem alterar texto ou ordem", async () => {
-    const resposta = criarRespostaSseTexto(fragmentos("A", "", "linha\\ncom quebra", "B"));
+    const resposta = criarRespostaSseTexto(fragmentos("A", "", "linha\ncom quebra", "B"));
 
     expect(resposta.status).toBe(200);
     expect(resposta.headers.get("content-type")).toBe("text/event-stream; charset=utf-8");
     expect(resposta.headers.get("cache-control")).toBe("no-cache, no-transform");
     expect(await resposta.text()).toBe(
-      'data: "A"\\n\\ndata: "linha\\\\ncom quebra"\\n\\ndata: "B"\\n\\n',
+      'data: "A"\n\ndata: "linha\\\ncom quebra"\n\ndata: "B"\n\n',
     );
   });
 
@@ -28,8 +28,8 @@ describe("criarRespostaSseTexto", () => {
     const leitor = resposta.body!.getReader();
     const decodificador = new TextDecoder();
 
-    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\\n\\n");
-    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\\n\\n");
+    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\n\n");
+    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\n\n");
     await leitor.cancel();
   });
 
@@ -52,13 +52,13 @@ describe("criarRespostaSseTexto", () => {
     const leitor = resposta.body!.getReader();
     const decodificador = new TextDecoder();
 
-    expect(decodificador.decode((await leitor.read()).value)).toBe('data: "parcial"\\n\\n');
+    expect(decodificador.decode((await leitor.read()).value)).toBe('data: "parcial"\n\n');
     const proximaLeitura = leitor.read();
     externo.abort();
     const interrupcao = await proximaLeitura;
 
     expect(decodificador.decode(interrupcao.value)).toBe(
-      'event: interrompido\\ndata: {"chunksEmitidos":1}\\n\\n',
+      'event: interrompido\ndata: {"chunksEmitidos":1}\n\n',
     );
     expect(await leitor.read()).toMatchObject({ done: true });
   });
@@ -100,7 +100,7 @@ describe("criarRespostaSseTexto", () => {
     const decodificador = new TextDecoder();
 
     expect(decodificador.decode((await leitor.read()).value)).toBe(
-      'event: erro\\ndata: {"codigo":"ERRO_STREAMING"}\\n\\n',
+      'event: erro\ndata: {"codigo":"ERRO_STREAMING"}\n\n',
     );
     expect(await leitor.read()).toMatchObject({ done: true });
   });
@@ -118,7 +118,7 @@ describe("criarRespostaSseTexto", () => {
     const decodificador = new TextDecoder();
 
     expect(decodificador.decode((await leitor.read()).value)).toBe(
-      'event: interrompido\\ndata: {"chunksEmitidos":0}\\n\\n',
+      'event: interrompido\ndata: {"chunksEmitidos":0}\n\n',
     );
     expect(proximo).not.toHaveBeenCalled();
     expect(retorno).toHaveBeenCalledTimes(1);
