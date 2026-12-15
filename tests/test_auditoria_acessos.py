@@ -104,6 +104,27 @@ class TestAuditoriaAcessos(unittest.TestCase):
         registro["trace_id"] = None
         self.assertEqual(list(self.validador.iter_errors(registro)), [])
 
+    def test_schema_exige_representacao_explicita_de_dados_indisponiveis(self):
+        registro = {
+            "event_id": None,
+            "timestamp_utc": "não fornecido",
+            "actor_role": "não fornecido",
+            "access_ref": None,
+            "resource_ref": "não fornecido",
+            "action": None,
+            "purpose": "não fornecido",
+            "decision": "nao_verificavel",
+            "result": None,
+        }
+        self.assertEqual(list(self.validador.iter_errors(registro)), [])
+
+        sem_campo = {**registro}
+        sem_campo.pop("access_ref")
+        self.assertTrue(list(self.validador.iter_errors(sem_campo)))
+
+        valor_invalido = {**registro, "action": "compartilhar"}
+        self.assertTrue(list(self.validador.iter_errors(valor_invalido)))
+
     def test_nao_permite_copiar_segredos_ou_dados_pessoais(self):
         for termo in (
             "senhas",
