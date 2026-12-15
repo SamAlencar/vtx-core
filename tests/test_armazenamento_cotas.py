@@ -8,7 +8,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "core"))
 
-from vtx_ifc.armazenamento import avaliar_nova_carga, calcular_limiar_alerta
+from concurrent.futures import ThreadPoolExecutor
+
+from vtx_ifc.armazenamento import (
+    RegistroReservasMemoria,
+    avaliar_nova_carga,
+    calcular_limiar_alerta,
+)
 
 
 class TestCalcularLimiarAlerta(unittest.TestCase):
@@ -71,6 +77,56 @@ class TestCalcularLimiarAlerta(unittest.TestCase):
         for valores in ((-1, 100, 1), (0, 0, 1), (0, 100, -1)):
             with self.subTest(valores=valores), self.assertRaises(ValueError):
                 avaliar_nova_carga(*valores)
+
+
+    def test_reserva_reduz_disponibilidade_ate_liberacao(self):
+        registro = RegistroReservasMemoria()
+        primeira = registro.reservar("p1", 0, 100, 60)
+        segunda = registro.reservar("p1", 0, 100, 50)
+        self.assertTrue(primeira["autorizado"])
+        self.assertFalse(segunda["autorizado"])
+        self.assertIsNone(segunda["reserva_id"])
+        self.assertTrue(registro.liberar(primeira["reserva_id"]))
+        terceira = registro.reservar("p1", 0, 100, 50)
+        self.assertTrue(terceira["autorizado"])
+
+    def test_reservas_sao_isoladas_por_projeto(self):
+        registro = RegistroReservasMemoria()
+        primeira = registro.reservar("p1", 0, 100, 80)
+        segunda = registro.reservar("p2", 0, 100, 80)
+        self.assertTrue(primeira["autorizado"])
+        self.assertTrue(segunda["autorizado"])
+
+    def test_reservas_concorrentes_nao_ultrapassam_a_cota(self):
+        registro = RegistroReservasMemoria()
+        with ThreadPoolExecutor(max_workers=10) as executor:
+            resultados = list(
+                executor.map(
+                    lambda _: registro.reservar("p1", 0, 100, 30),
+                    range(10),
+                )
+            )
+        self.assertEqual(
+            sum(resultado["autorizado"] for resultado in resultados), 3
+        )
+        self.assertEqual(
+            sum(
+                registro.liberar(resultado["reserva_id"])
+                for resultado in resultados
+                if resultado["reserva_id"] is not None
+            ),
+            3,
+        )
+
+    def test_liberacao_repetida_e_segura_e_id_validado(self):
+        registro = RegistroReservasMemoria()
+        reserva = registro.reservar("p1", 0, 100, 10)["reserva_id"]
+        self.assertTrue(registro.liberar(reserva))
+        self.assertFalse(registro.liberar(reserva))
+        with self.assertRaises(TypeError):
+            registro.liberar(True)
+        with self.assertRaises(ValueError):
+            registro.reservar(" ", 0, 100, 1)
 
 
 if __name__ == "__main__":
