@@ -67,7 +67,6 @@ A contagem de 829 arquivos na seção 2 é a fotografia da auditoria original, b
 
 Esta atualização é estrutural e documental. Ela não revalida por si só visibilidade, permissões, logs, artefatos, histórico ou repositórios externos descritos nas seções anteriores. O achado de informação interna no repositório público continua sem saneamento: visibilidade, permissões, publicação e conteúdo público permanecem decisões separadas, não executadas nesta entrega.
 
-
 ## 8. Complemento de inventário e revalidação — 15/12/2026
 
 **Base desta rodada:** `main` em `b303cb5ffeb3c6080808c9289d354c8777c118af`. Esta seção amplia a auditoria anterior para as demais superfícies diretamente referenciadas no README do núcleo; não substitui nem reescreve os achados históricos acima.
