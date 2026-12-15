@@ -155,7 +155,11 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 98 | [Atualização de dependências com Dependabot](processos/atualizacao-dependencias.md) | Processos | v1 | 2026-12-13 |
 | 99 | [Pacote de contexto por tarefa](processos/pacote-de-contexto.md) | Processos | v1 | 2026-12-13 |
 | 100 | [Versionamento dos templates](processos/versionamento-templates.md) | Processos | v1 | 2026-12-13 |
+| 101 | [Padrões locais do projeto](templates/memoria-projeto/padroes.md) | Templates | v1 | 2026-12-13 |
+| 102 | [Troubleshooting do projeto](templates/memoria-projeto/troubleshooting.md) | Templates | v1 | 2026-12-13 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
 - [Competências especializadas](tecnologia/competencias-especializadas.md) — OpenBIM/IFC, WebGL, automação CAD/BIM, Web3, L2, contêineres, armazenamento imutável, segurança e rastreabilidade; ativadas por projeto. Lote 9: modelo de retrospectiva (PR #60, merge 44ed0da), modelo de história de usuário (PR #69, merge 1a3ffd2), modelo de relatórios diário/sprint (PR #79, merge a477e22), guia de orquestração de LLM (PR #94, merge d9dd24d) e verificação rápida por área (PR #126, merge ab42b92). Os cinco PRs foram confirmados como integrados e alteraram os documentos correspondentes; registros permanecem em curadoria pendente, sem inferir maturidade, proprietário ou revisão.
+
+Lote 10: cinco registros de proveniência dos templates Cursor e memory bank, integrados pelo PR #310 (merge a2ce993), todos ainda em curadoria pendente. Lote 11: padrões locais e troubleshooting (PR #13, merge 3e036c4; atualização de validade no PR #191, merge e5420b3), mapa de codebase, arquitetura de software e bibliotecas/recursos (PR #13, merge 3e036c4); os cinco registros permanecem em curadoria pendente.
