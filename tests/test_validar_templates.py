@@ -206,7 +206,6 @@ class TestValidarTemplates(unittest.TestCase):
                     erros,
                 )
 
-
     def test_documentos_condicionais_ausentes_sao_rejeitados_nos_quatro_esqueletos(self):
         cenarios = (
             (
