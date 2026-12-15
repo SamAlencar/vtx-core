@@ -54,6 +54,25 @@ class TestPlugPlay(unittest.TestCase):
                     instalar_hook(raiz)
             self.assertEqual(destino.read_text(), "# hook de terceiro\n")
 
+    def test_nao_sobrescreve_hook_binario_de_terceiros(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            origem = raiz / ".githooks" / "pre-push"
+            origem.parent.mkdir()
+            origem.write_text("# vtx-core VTX-225\n")
+            hooks = raiz / ".git" / "hooks"
+            hooks.mkdir(parents=True)
+            destino = hooks / "pre-push"
+            destino.write_bytes(b"\xff\xfe hook binario")
+            respostas = [
+                SimpleNamespace(returncode=1, stdout="", stderr=""),
+                SimpleNamespace(returncode=0, stdout=str(hooks), stderr=""),
+            ]
+            with patch("partida.subprocess.run", side_effect=respostas):
+                with self.assertRaisesRegex(RuntimeError, "não sobrescrevi"):
+                    instalar_hook(raiz)
+            self.assertEqual(destino.read_bytes(), b"\xff\xfe hook binario")
+
     def test_respeita_core_hooks_path(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
