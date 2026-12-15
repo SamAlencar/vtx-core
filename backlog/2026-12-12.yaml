@@ -280,8 +280,9 @@ tarefas:
     titulo: "Cofre de segredos para agentes"
     area: "Segurança"
     status: "em andamento"
-    responsavel: "agente-orquestrador"
-    notas: "Execução VTX-277 a 293 a pedido do Samuel; evidência: ruff limpo e testes locais antes do push. Registro anterior do mesmo dia (entrada duplicada unificada no PR de correções pós-lote paralelo): Decisão A2-2026-12-12-segredos registrada: .env local, GitHub Secrets no CI e Bitwarden como cofre; 1Password descartado por custo. Relação: amplia a VTX-062 (segredos dos agentes de nuvem) e a VTX-224 (deny rules e segredos fora do contexto do agente)."
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Incremento documental consolidado no PR da VTX-289: procedimento ampliado com fronteiras agente/executor confiável, menor privilégio por projeto/ambiente, fluxos locais e GitHub Actions/Environments, Bitwarden administrativo, proibições, resposta a exposição e checklist de evidência sanitizada. Decisão A2-2026-12-12-segredos preservada: .env local fora do Git, GitHub Secrets/Environments para CI/deploy, Bitwarden como cofre e 1Password descartado por custo. .gitignore e .cursorignore já excluíam .env/.env.*; INDEX e catálogo já indexavam o documento. Testes ampliados para decisão, isolamento, fluxo CI, exclusões e padrões de credenciais. Evidência: docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md. Bloqueio nomeado: não há executor isolado nem integração Bitwarden→executor autorizados e comprovados; portanto não se demonstra uso por agente sem capacidade de ler o valor. Nenhuma conta, chave, Secret, Environment, permissão ou integração criada/consultada; sem segredo, custo, deploy, publicação ou A2. VTX-289 permanece em andamento/parcial até evidência operacional autorizada. ROADMAP somente pelo gerador oficial; produtor não mescla.
   - id: VTX-290
     titulo: "Rotação e revogação de segredos ensaiada"
     area: "Segurança"
