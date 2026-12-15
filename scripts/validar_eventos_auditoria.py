@@ -18,10 +18,46 @@ SCHEMA = RAIZ / "knowledge/seguranca/auditoria-de-acessos.schema.json"
 MAX_ARQUIVO_BYTES = 10 * 1024 * 1024
 MAX_LINHA_BYTES = 256 * 1024
 MAX_DIAGNOSTICOS = 100
+MAX_DIGITOS_INTEIRO_JSON = 128
 
 
 class JSONDuplicadoError(ValueError):
     """Indica chave repetida em objeto JSON."""
+
+
+class JSONConstanteInvalidaError(ValueError):
+    """Indica constante não padronizada aceita pelo parser permissivo."""
+
+
+class JSONNumeroInvalidoError(ValueError):
+    """Indica literal inteiro acima do limite seguro de conversão."""
+
+
+class JSONUnicodeInvalidoError(ValueError):
+    """Indica surrogate UTF-16 isolado em string JSON."""
+
+
+def _inteiro_json(valor: str) -> int:
+    """Converte inteiros JSON somente até o limite explícito de dígitos."""
+    if len(valor.lstrip("-")) > MAX_DIGITOS_INTEIRO_JSON:
+        raise JSONNumeroInvalidoError
+    return int(valor)
+
+
+def _contem_surrogate(valor: Any) -> bool:
+    """Detecta surrogate UTF-16 isolado em qualquer string da estrutura JSON."""
+    pendentes = [valor]
+    while pendentes:
+        atual = pendentes.pop()
+        if isinstance(atual, str):
+            if any(0xD800 <= ord(caractere) <= 0xDFFF for caractere in atual):
+                return True
+        elif isinstance(atual, dict):
+            for chave, item in atual.items():
+                pendentes.extend((chave, item))
+        elif isinstance(atual, list):
+            pendentes.extend(atual)
+    return False
 
 
 def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -31,6 +67,11 @@ def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any
             raise JSONDuplicadoError
         objeto[chave] = valor
     return objeto
+
+
+def _rejeitar_constante_json(valor: str) -> None:
+    """Rejeita NaN e infinitos, que não pertencem à sintaxe JSON."""
+    raise JSONConstanteInvalidaError
 
 
 def _caminho_erro(
@@ -99,15 +140,26 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             continue
         try:
             evento = json.loads(
-                linha, object_pairs_hook=_objeto_sem_chaves_duplicadas
+                linha,
+                object_pairs_hook=_objeto_sem_chaves_duplicadas,
+                parse_constant=_rejeitar_constante_json,
+                parse_int=_inteiro_json,
             )
+            if _contem_surrogate(evento):
+                raise JSONUnicodeInvalidoError
         except RecursionError:
             if not registrar_erro(
                 f"linha {numero}: JSON excede a profundidade de processamento"
             ):
                 break
             continue
-        except (json.JSONDecodeError, JSONDuplicadoError):
+        except (
+            json.JSONDecodeError,
+            JSONDuplicadoError,
+            JSONConstanteInvalidaError,
+            JSONNumeroInvalidoError,
+            JSONUnicodeInvalidoError,
+        ):
             if not registrar_erro(
                 f"linha {numero}: JSON inválido ou com chave duplicada"
             ):

@@ -10,6 +10,7 @@ from pathlib import Path
 from scripts.validar_eventos_auditoria import (
     MAX_ARQUIVO_BYTES,
     MAX_DIAGNOSTICOS,
+    MAX_DIGITOS_INTEIRO_JSON,
     MAX_LINHA_BYTES,
     main,
     validar_arquivo,
@@ -106,6 +107,70 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(quantidade, 0)
         self.assertEqual(erros, ["linha 1: JSON inválido ou com chave duplicada"])
         self.assertNotIn(marcador, " ".join(erros))
+
+    def test_rejeita_inteiro_acima_do_limite_sem_traceback_ou_eco(self):
+        numero = "9" * (MAX_DIGITOS_INTEIRO_JSON + 1)
+        linha = json.dumps(EVENTO_VALIDO).replace(
+            '"purpose": "validar-ci"',
+            '"purpose": ' + numero,
+        )
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, linha)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(
+            erros,
+            ["linha 1: JSON inválido ou com chave duplicada"],
+        )
+        self.assertNotIn(numero, " ".join(erros))
+
+    def test_rejeita_surrogate_unicode_isolado_sem_expor_conteudo(self):
+        linha = json.dumps(EVENTO_VALIDO).replace(
+            '"purpose": "validar-ci"',
+            '"purpose": "\\ud800"',
+        )
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, linha)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(
+            erros,
+            ["linha 1: JSON inválido ou com chave duplicada"],
+        )
+        self.assertNotIn("d800", " ".join(erros))
+
+    def test_rejeita_surrogate_em_chave_json(self):
+        linha = json.dumps(EVENTO_VALIDO).replace(
+            '"purpose": "validar-ci"',
+            '"\\ud800": "valor-ficticio"',
+        )
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, linha)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(
+            erros,
+            ["linha 1: JSON inválido ou com chave duplicada"],
+        )
+
+    def test_rejeita_constantes_nao_padronizadas_sem_expor_valores(self):
+        for constante in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(constante=constante):
+                linha = json.dumps(EVENTO_VALIDO).replace(
+                    '"purpose": "validar-ci"',
+                    '"purpose": ' + constante,
+                )
+                with tempfile.TemporaryDirectory() as diretorio:
+                    caminho = self.gravar(diretorio, linha)
+                    quantidade, erros = validar_arquivo(caminho)
+                self.assertEqual(quantidade, 0)
+                self.assertEqual(
+                    erros,
+                    [
+                        "linha 1: JSON inválido ou com chave duplicada"
+                    ],
+                )
+                self.assertNotIn(constante, " ".join(erros))
 
     def test_json_excessivamente_aninhado_falha_sem_traceback(self):
         linha = "[" * 10000 + "0" + "]" * 10000
