@@ -200,17 +200,13 @@ begin
 end;
 $$;
 
-revoke all on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) from public, anon, authenticated;
 revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) from public, anon;
-revoke all on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) from public, anon, authenticated;
 revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
 grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
-grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) to service_role;
 -- Confirmação exclusivamente servidor-servidor: service_role nunca vai ao cliente.
-grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) to service_role;
-grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
 revoke all on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) from public, anon, authenticated;
 grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) to service_role;
+grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
 ) then
    raise exception 'chave deve ser aleatória e limitada ao projeto' using errcode = '22023';
  end if;
@@ -258,7 +254,6 @@ end;
 $$;
 
 revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) from public, anon;
-revoke all on function public.vtx_storage_confirmar_upload(uuid,text,text,text) from public, anon;
 revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
 grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
 grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
@@ -306,7 +301,6 @@ end;
 $$;
 
 revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) from public, anon;
-revoke all on function public.vtx_storage_confirmar_upload(uuid,text,text,text) from public, anon;
 revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
 grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
 grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
@@ -351,7 +345,6 @@ end;
 $$;
 
 revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) from public, anon;
-revoke all on function public.vtx_storage_confirmar_upload(uuid,text,text,text) from public, anon;
 revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
 grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
 grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
