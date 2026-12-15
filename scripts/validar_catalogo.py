@@ -1,4 +1,4 @@
-""""Valida recursos externos e metadados de maturidade da knowledge.
+"""Valida recursos externos e metadados de maturidade da knowledge.
 
 Uso: python scripts/validar_catalogo.py
 """
@@ -187,11 +187,11 @@ def main():
     erros = validar(recursos["recursos"])
     erros.extend(validar_documentos(catalogo))
     if erros:
-        print("\\n".join(erros))
+        print("\n".join(erros))
         faltantes = sum("sem registro de metadados" in erro for erro in erros)
         outros = len(erros) - faltantes
         print(
-            f"\\nCatálogo: {faltantes} documentos sem registro; "
+            f"\nCatálogo: {faltantes} documentos sem registro; "
             f"{outros} inconsistências de metadados/referências."
         )
         if outros:
