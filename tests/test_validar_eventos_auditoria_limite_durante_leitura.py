@@ -4,10 +4,10 @@ import io
 import json
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from scripts.validar_eventos_auditoria import MAX_ARQUIVO_BYTES, validar_arquivo
-import unittest.mock
 
 
 EVENTO_VALIDO = {
@@ -45,7 +45,7 @@ class TestLimiteArquivoDuranteLeitura(unittest.TestCase):
 
             with (
                 unittest.mock.patch.object(Path, "stat", autospec=True, side_effect=stat_controlado),
-                patch.object(Path, "open", autospec=True, side_effect=open_controlado),
+                unittest.mock.patch.object(Path, "open", autospec=True, side_effect=open_controlado),
             ):
                 quantidade, erros = validar_arquivo(caminho)
 
