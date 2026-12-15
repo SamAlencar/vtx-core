@@ -6,7 +6,6 @@ O comando é somente leitura e não sanitiza nem torna logs brutos seguros.
 from __future__ import annotations
 
 import argparse
-import io
 import json
 import sys
 from pathlib import Path
@@ -150,7 +149,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                             return 0, ["arquivo excede o limite de tamanho permitido"]
 
                 conteudo_linha = bruta[:-1] if bruta.endswith(b"\n") else bruta
-                if conteudo_linha.endswith(b"\\r"):
+                if conteudo_linha.endswith(b"\r"):
                     conteudo_linha = conteudo_linha[:-1]
                 if len(conteudo_linha) > MAX_LINHA_BYTES:
                     excedeu_linha = True
