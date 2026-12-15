@@ -8,7 +8,6 @@ from types import SimpleNamespace
 
 from scripts.doctor import ARQUIVOS_BASE, diagnosticar
 
-
 VERSOES = {
     "--version": "uv 0.10.0",
     "node": "v24.1.0",
@@ -116,7 +115,8 @@ class TestDoctor(unittest.TestCase):
 
     def test_variaveis_ativas_sao_exigidas_sem_expor_valores(self):
         (self.raiz / ".env.example").write_text(
-            "# TOKEN_OPCIONAL=\nAPI_ENDPOINT=https://example.invalid\n",
+            "# TOKEN_OPCIONAL=\nAPI_ENDPOINT=https://example.invalid\n"
+            "export OUTRA_OBRIGATORIA=\n",
             encoding="utf-8",
         )
         problemas = diagnosticar(
@@ -128,6 +128,7 @@ class TestDoctor(unittest.TestCase):
         )
         texto = "\n".join(problemas)
         self.assertIn("API_ENDPOINT", texto)
+        self.assertIn("OUTRA_OBRIGATORIA", texto)
         self.assertNotIn("example.invalid", texto)
         self.assertNotIn("TOKEN_OPCIONAL", texto)
 
@@ -143,6 +144,28 @@ class TestDoctor(unittest.TestCase):
         )
         self.assertEqual(problemas, [])
         self.assertNotIn(segredo, "\n".join(problemas))
+
+    def test_ferramentas_python_usam_projeto_da_raiz(self):
+        comandos = []
+
+        def executar(comando):
+            comandos.append(list(comando))
+            return self.executar_ok(comando)
+
+        problemas = diagnosticar(
+            self.raiz,
+            ambiente={},
+            localizar=self.localizar,
+            executar=executar,
+            versao_python=(3, 12, 0),
+        )
+        self.assertEqual(problemas, [])
+        comandos_uv = [c for c in comandos if Path(c[0]).name == "uv" and len(c) > 2]
+        self.assertTrue(comandos_uv)
+        for comando in comandos_uv:
+            self.assertIn("--project", comando)
+            self.assertIn(str(self.raiz), comando)
+            self.assertIn("--no-sync", comando)
 
     def test_ausencia_de_arquivo_base_falha(self):
         (self.raiz / "AGENTS.md").unlink()
