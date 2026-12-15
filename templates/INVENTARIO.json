@@ -4,7 +4,7 @@
   "templates": {
     "python": {
       "diretorio": "projeto",
-      "versao": "1.0.0",
+      "versao": "1.1.0",
       "arquivos_geridos": [
         ".cursor/rules/assuntos/frontend-seguranca.mdc",
         ".cursor/rules/assuntos/testes-api.mdc",
@@ -60,6 +60,8 @@
         "VERSION",
         "docs/adr/0000-modelo.md",
         "docs/arquitetura.md",
+        "docs/instrucoes-template.md",
+        "docs/perfil-projeto.yaml",
         "docs/plano.md",
         "docs/produto/PRD.md",
         "docs/runbook.md",

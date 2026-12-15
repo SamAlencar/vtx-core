@@ -20,6 +20,25 @@ tarefas:
     notas: |
       Incremento documental parcial: inventário das superfícies públicas identificadas nas referências do vtx-core e verificação de metadados dos repositórios vtx-core, painel-central e vtx-acompanhamento; site GitHub Pages e workflows incluídos. Achados: vtx-acompanhamento consta como public na API embora seu README o rotule privado; o PRD interno está acessível. O módulo modulos/vtx.json do painel público contém resumo, métricas, atividades e notas além da whitelist declarada no README; o filtro sanitizar.py não garante classificação semântica. vtx-core é público temporariamente e expõe backlog/documentação operacional. Run vtx-core #1912 (ID 49449755998) com 18/18 jobs success e Gitleaks no histórico do próprio núcleo; run acompanhamento #22 (ID 49444462375) com testes, sem Gitleaks visível. Sem prova de ausência global de segredos/PII nos outros históricos, logs/artefatos ou superfícies não inspecionadas. Achados complementares B-01 a B-03 registrados com risco e encaminhamento na seção 8 de docs/auditorias/exposicao-publica-classificacao.md; achados originais A-01 a A-05 preservados. VTX-302 permanece parcial; correções de visibilidade/publicação aguardam decisão A2. Nenhuma alteração externa, administrativa ou de publicação executada.
 
+  - id: VTX-301
+    titulo: "Contratos condicionais e gates dos templates de projeto"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: >-
+      PR #361: incremento parcial com perfil declarativo em
+      templates/projeto/docs/perfil-projeto.yaml e blocos vtx-contract em
+      arquitetura, plano, runbook, suporte e instruções complementares. scripts/validar_templates.py
+      aplica obrigatoriedade por tipo de projeto, risco e etapa, exige responsável,
+      evidência e gate e aceita não aplicável somente com justificativa objetiva.
+      tests/test_validar_templates.py gera dois projetos pelo bootstrap e verifica
+      perfil interno/baixo/planejamento e cliente/alto/operação, omissão de
+      justificativa, documento condicional e gate de segurança. Inventário e versão individual do esqueleto Python atualizados (1.1.0); o
+      arquivo de instruções gerais GERIDO foi preservado sem alteração. CI e revisão independente ainda pendentes; tarefa permanece parcial até evidência na
+      HEAD exata; a entrada única deste diário consolida os incrementos do PR #361
+      e a sincronização com a main pós-#363. Sem alteração no catálogo, ROADMAP,
+      isolamento, credenciais, dados pessoais, A2, custo, deploy ou configuração
+      administrativa.
   - id: VTX-148
     titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
     area: "IA aplicada"
