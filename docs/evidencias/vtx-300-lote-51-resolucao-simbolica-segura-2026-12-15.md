@@ -1,7 +1,7 @@
 # VTX-300 — tratar ciclos de links simbólicos na resolução de referências (lote 51)
 
 Data: 15/12/2026  
-Base sincronizada: `f4b66a310b80dfc9fef492b8e3bfb723a36e423d`.
+Base sincronizada: `72c1e86cacc6ae9591d2fb85b7a39a0dbed1e1fe` (merge da main na branch: `d4650eeacc0d17f1a7893f00d868c383656beb01`).
 
 ## Escopo
 
@@ -32,7 +32,7 @@ Execução local não realizada nesta sessão via API do GitHub. Exigir CI integ
 
 ## Sincronização
 
-A branch foi sincronizada com a main em `f4b66a310b80dfc9fef492b8e3bfb723a36e423d`, preservando o incremento do lote 51.
+A branch foi sincronizada com a main em `72c1e86cacc6ae9591d2fb85b7a39a0dbed1e1fe` pelo merge `d4650eeacc0d17f1a7893f00d868c383656beb01`, preservando o incremento do lote 51.
 
 ## Limites
 
