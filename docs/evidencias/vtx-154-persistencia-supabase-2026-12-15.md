@@ -8,7 +8,7 @@ Data: 2026-12-15
 - RLS habilitada e forçada nas quatro tabelas; leitura autenticada limitada aos vínculos de projeto.
 - Escritas por funções transacionais com SECURITY DEFINER, validação de auth.uid() e papel owner/editor.
 - Reserva de bytes com bloqueio da linha do projeto (FOR UPDATE), soma de reservas pendentes não expiradas e rejeição acima da cota.
-- Confirmação idempotente por SHA-256 dentro do projeto; bytes usados aumentam apenas para conteúdo novo.
+- Deduplicação por SHA-256 dentro do projeto; bytes usados aumentam apenas para conteúdo novo.
 - Bucket vtx-project-files privado, com limite de 50 MiB por objeto e sem upload direto autenticado que contorne a reserva.
 - Testes Vitest estáticos para o contrato SQL, RLS e cota.
 
