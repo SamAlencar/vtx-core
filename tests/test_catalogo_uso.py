@@ -71,6 +71,20 @@ class TestCatalogoUsoCarga(unittest.TestCase):
     def test_registros_anteriores_sem_uso_continuam_validos(self):
         self.assertEqual(validar_uso({"caminho": "knowledge/legado.md"}), [])
 
+    def test_rejeita_tipos_invalidos_sem_excecao(self):
+        item = {
+            "uso": {
+                "classe": [],
+                "carga": {},
+                "criterio": "critério",
+                "quando": "gatilho",
+                "nao_carregar_por_padrao": "exclusão",
+            }
+        }
+        erros = validar_uso(item)
+        self.assertTrue(any("uso.classe inválida" in erro for erro in erros))
+        self.assertTrue(any("uso.carga inválida" in erro for erro in erros))
+
     def test_rejeita_classe_e_carga_incompativeis(self):
         item = {
             "uso": {

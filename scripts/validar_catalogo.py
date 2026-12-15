@@ -47,7 +47,7 @@ def validar_uso(item):
         not isinstance(carga, str) or carga not in CARGAS_USO
     ):
         erros.append(f"uso.carga inválida: {carga}")
-    if classe in {"desenvolvimento", "historico"} and carga != "sob_demanda":
+    if classe in ("desenvolvimento", "historico") and carga != "sob_demanda":
         erros.append(f"uso.carga deve ser sob_demanda para {classe}")
     return erros
 
