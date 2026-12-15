@@ -63,6 +63,12 @@ documentos:
     referencias:
       - .github/workflows/testes.yml
       - knowledge/INDEX.md
+    uso:
+      classe: historico
+      carga: sob_demanda
+      criterio: "Registra o resultado pontual de uma execução passada e seus limites de cobertura."
+      quando: "Somente ao consultar a execução histórica 49115919251 ou contextualizar uma auditoria daquele HEAD."
+      nao_carregar_por_padrao: "Não carregar como evidência do estado atual nem em cada PR; não extrapolar o resultado para commits posteriores ou outros repositórios."
 
   - caminho: knowledge/processos/fluxo-entre-agentes.md
     tipo: processo
@@ -429,6 +435,13 @@ documentos:
       - scripts/verificar_retrospectiva.py
       - tests/test_retrospectiva.py
       - knowledge/processos/fluxo-entre-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "É um modelo a copiar e preencher após uma entrega encerrada."
+      quando: "Até dois dias úteis após merge final ou aceite de uma entrega, conforme o próprio modelo."
+      nao_carregar_por_padrao: "Não carregar durante a execução da entrega; não editar o modelo original nem incluir dados pessoais ou segredos."
+
   - caminho: knowledge/templates/historia-de-usuario.md
     tipo: template
     curadoria: pendente
@@ -461,6 +474,12 @@ documentos:
       - scripts/validar_catalogo.py
       - scripts/verificar_links.py
       - knowledge/INDEX.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Ajuda a selecionar verificações mínimas durante a preparação de uma mudança."
+      quando: "Ao preparar um PR e escolher verificações iniciais para a área alterada."
+      nao_carregar_por_padrao: "Não carregar como contexto geral de runtime; não substitui CI completo nem revisão independente."
 
   - caminho: knowledge/seguranca/sandbox-codigo-ia.md
     tipo: politica
@@ -595,6 +614,12 @@ documentos:
       - docs/planos/2026-12-12-segredos.md
       - knowledge/operacao/contas-e-acessos.md
       - knowledge/seguranca/isolamento-clientes.md
+    uso:
+      classe: operacional
+      carga: prioritaria_enxuta
+      criterio: "Define criação, menor privilégio e encerramento de contas técnicas usadas na operação."
+      quando: "Ao provisionar, revisar ou encerrar uma conta de serviço de projeto."
+      nao_carregar_por_padrao: "Não carregar valores de credenciais, arquivos .env ou instruções de outros projetos; o documento não concede acesso."
 
   - caminho: knowledge/seguranca/auditoria-de-acessos.md
     tipo: processo
@@ -605,6 +630,12 @@ documentos:
       - docs/planos/2026-12-12-segredos.md
       - knowledge/operacao/contas-e-acessos.md
       - knowledge/seguranca/cofre-de-segredos.md
+    uso:
+      classe: operacional
+      carga: prioritaria_enxuta
+      criterio: "Define o registro e a revisão recorrente dos acessos efetivamente usados."
+      quando: "No ciclo mensal de revisão de acessos, em offboarding ou ao investigar um acesso específico."
+      nao_carregar_por_padrao: "Não carregar valores de segredos nem históricos completos sem relação com a revisão em curso."
 
   - caminho: knowledge/seguranca/cofre-de-segredos.md
     tipo: politica
@@ -615,6 +646,12 @@ documentos:
       - docs/planos/2026-12-12-segredos.md
       - knowledge/seguranca/rotacao-de-segredos.md
       - knowledge/operacao/contas-de-servico.md
+    uso:
+      classe: operacional
+      carga: prioritaria_enxuta
+      criterio: "Estabelece o procedimento de armazenamento e consumo de credenciais por projeto e ambiente."
+      quando: "Ao configurar ou operar credenciais locais, CI ou deploy dentro de autorização já existente."
+      nao_carregar_por_padrao: "Nunca carregar ou copiar valores de segredos; não carregar configurações de clientes ou ambientes não envolvidos."
 
   - caminho: knowledge/seguranca/rotacao-de-segredos.md
     tipo: processo
@@ -625,6 +662,12 @@ documentos:
       - docs/planos/2026-12-12-segredos.md
       - knowledge/seguranca/cofre-de-segredos.md
       - knowledge/operacao/contas-de-servico.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "É um procedimento acionado por evento, não necessário para tarefas comuns."
+      quando: "Somente durante rotação, revogação ou suspeita de exposição; respeitar os portões de aprovação existentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas comuns de desenvolvimento; não incluir valores de segredos em contexto, logs ou comentários."
 
   - caminho: knowledge/templates/projeto.md
     tipo: template
@@ -634,6 +677,12 @@ documentos:
       - tests/test_bootstrap_projeto.py
       - templates/projeto/README.md
       - knowledge/INDEX.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Orienta a criação ou alteração da estrutura de repositórios de cliente via bootstrap."
+      quando: "Ao criar um repositório de cliente ou alterar o contrato/estrutura do bootstrap."
+      nao_carregar_por_padrao: "Não carregar em tarefas de operação diária, suporte ou manutenção sem mudança no template."
 
   - caminho: knowledge/engenharia/evals-de-ambiente.md
     tipo: guia
@@ -643,6 +692,12 @@ documentos:
       - docs/planos/2026-12-12-qualidade-exemplos.md
       - tests/test_qualidade_exemplos.py
       - knowledge/INDEX.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Define cenários para construir ou revisar avaliações de ambiente de agentes."
+      quando: "Ao implementar ou alterar evals, orçamento de contexto ou cenários de onboarding de agentes."
+      nao_carregar_por_padrao: "Não carregar em execução rotineira de tarefas que não alterem evals; não tratar checklist como resultado medido."
 
   - caminho: knowledge/engenharia/golden-paths.md
     tipo: guia
@@ -652,3 +707,9 @@ documentos:
       - docs/planos/2026-12-12-qualidade-exemplos.md
       - tests/test_qualidade_exemplos.py
       - knowledge/INDEX.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Oferece exemplos anotados para construir fluxos e implementar mudanças."
+      quando: "Ao planejar um novo fluxo, iniciar uma implementação semelhante ou revisar uma prática de engenharia."
+      nao_carregar_por_padrao: "Não carregar integralmente em tarefas sem relação com os exemplos; selecionar somente o caminho pertinente."
