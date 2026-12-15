@@ -16,3 +16,21 @@ tarefas:
     responsavel: "agente-qualidade-seguranca"
     notas: |
       Incremento documental parcial: inventário das superfícies públicas identificadas nas referências do vtx-core e verificação de metadados dos repositórios vtx-core, painel-central e vtx-acompanhamento; site GitHub Pages e workflows incluídos. Achados: vtx-acompanhamento consta como public na API embora seu README o rotule privado; o PRD interno está acessível. O módulo modulos/vtx.json do painel público contém resumo, métricas, atividades e notas além da whitelist declarada no README; o filtro sanitizar.py não garante classificação semântica. vtx-core é público temporariamente e expõe backlog/documentação operacional. Run vtx-core #1912 (ID 49449755998) com 18/18 jobs success e Gitleaks no histórico do próprio núcleo; run acompanhamento #22 (ID 49444462375) com testes, sem Gitleaks visível. Sem prova de ausência global de segredos/PII nos outros históricos, logs/artefatos ou superfícies não inspecionadas. Achados complementares B-01 a B-03 registrados com risco e encaminhamento na seção 8 de docs/auditorias/exposicao-publica-classificacao.md; achados originais A-01 a A-05 preservados. VTX-302 permanece parcial; correções de visibilidade/publicação aguardam decisão A2. Nenhuma alteração externa, administrativa ou de publicação executada.
+
+  - id: VTX-297
+    titulo: "Política de concorrência, filas e bloqueios entre tarefas"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: >-
+      Incremento parcial: scripts/concorrencia_tarefas.py implementa fila
+      thread-safe com prioridade estável (FIFO em empates) e gerenciador de
+      recursos exclusivos por thread/processo, com timeout e liberação em
+      finally. knowledge/processos/concorrencia-e-filas.md delimita escopo,
+      prevenção de deadlock, falhas, retomada e limites não distribuídos,
+      preservando a ADR VTX-175. tests/test_concorrencia_tarefas.py cobre
+      ordenação, exclusão mútua, timeout, liberação após exceção e retomada.
+      Testes e CI ainda pendentes; VTX-297 permanece parcial até execução
+      integral no CI e revisão independente na HEAD exata. Sem alteração de
+      isolamento de clientes, credenciais, dados pessoais, A2 ou configuração
+      administrativa.
