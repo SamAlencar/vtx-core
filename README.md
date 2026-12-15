@@ -8,12 +8,13 @@ A **VTX** desenvolve sistemas, aplicativos e plataformas com agentes de IA sob s
 
 - **Humano:** leia [Instruções de uso](docs/instrucoes-de-uso.md).
 - **Agente:** leia [AGENTS.md](AGENTS.md), identifique o papel em [agents/README.md](agents/README.md) e siga o cartão de partida.
-- **Partida/diagnóstico:** `python scripts/partida.py` e `python scripts/doctor.py`.
+- **Partida única:** execute `python scripts/partida.py`; o comando valida o ambiente, chama o Doctor e instala o hook local `pre-push` sem sobrescrever hooks de terceiros. Use `--check-only` para diagnóstico sem alterações.
+- **Abertura do editor:** VS Code e Cursor executam a tarefa de partida ao abrir a pasta (pode ser necessário autorizar tarefas automáticas na primeira abertura).
 - **Tarefa do backlog:** `python scripts/pacote_contexto.py VTX-123` (substitua pelo ID real).
 - **Roteamento por intenção:** `python scripts/roteador_papel.py "descreva o pedido" --editor cursor` (ou `vscode`).
 - **Novo repositório de cliente:** use `scripts/bootstrap_projeto.sh` e o conteúdo de `templates/projeto/`; não crie código de cliente em `projects/`.
 
-A execução dos comandos depende de Python e Git instalados. O roteador é lexical/determinístico e devolve sugestões de papel, prompt e contexto; não inicia agentes nem substitui a revisão humana/independente.
+A execução depende de Python 3.12+ e Git instalados. A partida não instala ferramentas do sistema, não cria credenciais, não altera configurações globais e não substitui revisão humana/independente. Se houver `core.hooksPath` ou hook `pre-push` de terceiros, o comando falha de forma explícita sem sobrescrevê-lo.
 
 ## Arquitetura e operação
 
@@ -54,7 +55,7 @@ Os diretórios `projects/med-hub` e `projects/plataforma-projetos` são document
 
 ## Qualidade e segurança
 
-- Instale o hook local de `pre-push` uma vez: `bash scripts/instalar_hooks.sh`. Para o hook `pre-commit` do gitleaks, instale `pre-commit` (`pip install pre-commit`) e rode `pre-commit install`; são hooks distintos.
+- O comando de partida instala o hook local de `pre-push`. Para o hook `pre-commit` do gitleaks, instale `pre-commit` (`pip install pre-commit`) e rode `pre-commit install`; são hooks distintos.
 - O CI executa verificações de qualidade e testes em [`.github/workflows/testes.yml`](.github/workflows/testes.yml).
 - `.env` e variantes são ignorados pelo Git; use [`.env.example`](.env.example) apenas como modelo sem valores reais.
 - Nunca use `--no-verify` para contornar proteções.
