@@ -172,7 +172,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                     if not registrar_erro(f"linha {numero}: UTF-8 inválido"):
                         break
                     continue
-                if not linha.strip():
+                if not linha.strip(" \t\r"):
                     continue
                 try:
                     evento = json.loads(
