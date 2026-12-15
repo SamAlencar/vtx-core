@@ -27,7 +27,7 @@ CAMPOS = (
     "evidencia",
     "gate",
 )
-PADRAO_CONTRATO = re.compile(r"<!--\s*vtx-contract\s*\n(.*?)\n-->", re.DOTALL)
+PADRAO_CONTRATO = re.compile(r"<!--\\s*vtx-contract\\s*\\n(.*?)\\n-->", re.DOTALL)
 
 
 def _obrigatorio(documento: str, perfil: dict) -> bool:
@@ -67,8 +67,10 @@ def validar(raiz: Path) -> list[str]:
 
     for nome, relativo in DOCUMENTOS.items():
         caminho = raiz / relativo
+        obrigatorio = _obrigatorio(nome, perfil)
         if not caminho.is_file():
-            erros.append(f"{relativo}: documento obrigatório ausente")
+            if obrigatorio:
+                erros.append(f"{relativo}: documento obrigatório ausente")
             continue
         conteudo = caminho.read_text(encoding="utf-8")
         blocos = PADRAO_CONTRATO.findall(conteudo)
@@ -98,7 +100,7 @@ def validar(raiz: Path) -> list[str]:
             "nao_aplicavel",
         }:
             erros.append(f"{relativo}: aplicabilidade deve ser aplicavel ou nao_aplicavel")
-        elif _obrigatorio(nome, perfil) and aplicabilidade != "aplicavel":
+        elif obrigatorio and aplicabilidade != "aplicavel":
             erros.append(f"{relativo}: documento condicional deve ser aplicável neste perfil")
         elif aplicabilidade == "nao_aplicavel":
             justificativa = contrato.get("justificativa")
@@ -130,7 +132,7 @@ def main() -> int:
     args = parser.parse_args()
     erros = validar(args.root)
     if erros:
-        print("\n".join(erros))
+        print("\\n".join(erros))
         return 1
     print(f"Contratos válidos: {args.root}")
     return 0
