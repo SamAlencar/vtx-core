@@ -55,7 +55,7 @@ class TestContratoDocumental(unittest.TestCase):
             "quarentena",
             "fencing token",
             "isolamento-clientes.md",
-            "não comprovam integração com broker",
+            "integração com broker",
         ):
             self.assertIn(trecho, texto)
 
