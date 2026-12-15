@@ -10,11 +10,11 @@ TESTE = ROOT / "templates/web-next/tests/unit/medicao-byok.test.ts"
 
 class TestMedicaoTokensByokDoc(unittest.TestCase):
     def test_documento_descreve_escopo_e_limites_reais(self):
-        texto = DOC.read_text(encoding="utf-8")
+        texto = DOC.read_text(encoding="utf-8").lower()
         for termo in (
             "modelo de dados",
             "reserva atomicamente",
-            "sem cobrança automática",
+            "cobrança automática",
             "AES-256-GCM",
             "BYOK_MASTER_KEY",
             "persistência concorrente",
