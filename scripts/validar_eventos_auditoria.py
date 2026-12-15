@@ -33,11 +33,31 @@ class JSONNumeroInvalidoError(ValueError):
     """Indica literal inteiro acima do limite seguro de conversão."""
 
 
+class JSONUnicodeInvalidoError(ValueError):
+    """Indica surrogate UTF-16 isolado em string JSON."""
+
+
 def _inteiro_json(valor: str) -> int:
     """Converte inteiros JSON somente até o limite explícito de dígitos."""
     if len(valor.lstrip("-")) > MAX_DIGITOS_INTEIRO_JSON:
         raise JSONNumeroInvalidoError
     return int(valor)
+
+
+def _contem_surrogate(valor: Any) -> bool:
+    """Detecta surrogate UTF-16 isolado em qualquer string da estrutura JSON."""
+    pendentes = [valor]
+    while pendentes:
+        atual = pendentes.pop()
+        if isinstance(atual, str):
+            if any(0xD800 <= ord(caractere) <= 0xDFFF for caractere in atual):
+                return True
+        elif isinstance(atual, dict):
+            for chave, item in atual.items():
+                pendentes.extend((chave, item))
+        elif isinstance(atual, list):
+            pendentes.extend(atual)
+    return False
 
 
 def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -125,6 +145,8 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                 parse_constant=_rejeitar_constante_json,
                 parse_int=_inteiro_json,
             )
+            if _contem_surrogate(evento):
+                raise JSONUnicodeInvalidoError
         except RecursionError:
             if not registrar_erro(
                 f"linha {numero}: JSON excede a profundidade de processamento"
@@ -136,6 +158,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             JSONDuplicadoError,
             JSONConstanteInvalidaError,
             JSONNumeroInvalidoError,
+            JSONUnicodeInvalidoError,
         ):
             if not registrar_erro(
                 f"linha {numero}: JSON inválido ou com chave duplicada"
