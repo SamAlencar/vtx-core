@@ -90,8 +90,7 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
         return ["documentos: coleção ausente"]
     registros = catalogo["documentos"]
     if not isinstance(registros, list):
-        erros.append("documentos: coleção deve ser uma lista")
-        registros = []
+        return ["documentos: coleção deve ser uma lista"]
     por_caminho = {}
     for indice, item in enumerate(registros):
         if not isinstance(item, dict):
@@ -115,8 +114,10 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
         )
         for campo in campos_texto:
             valor = item.get(campo)
-            if not isinstance(valor, str) or not valor.strip():
-                erros.append(f"{caminho}: metadado ausente ou inválido: {campo}")
+            if valor is None or valor == "":
+                erros.append(f"{caminho}: metadado ausente: {campo}")
+            elif not isinstance(valor, str) or not valor.strip():
+                erros.append(f"{caminho}: metadado inválido: {campo}")
         intervalo = item.get("revisar_em_dias")
         if curadoria != "pendente":
             if intervalo is None:
