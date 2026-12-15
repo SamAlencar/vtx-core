@@ -101,8 +101,12 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
         for campo in campos:
             if item.get(campo) in (None, ""):
                 erros.append(f"{caminho}: metadado ausente: {campo}")
+        referencias = item.get("referencias", [])
+        if not isinstance(referencias, list):
+            erros.append(f"{caminho}: referências devem ser uma lista")
+            referencias = []
         if curadoria == "pendente":
-            if not item.get("referencias"):
+            if not referencias:
                 erros.append(f"{caminho}: curadoria pendente sem referências")
             for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                 if item.get(campo) not in (None, ""):
@@ -131,7 +135,7 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                 erros.append(
                     f"{caminho}: revisado_em ou revisar_em_dias inválido"
                 )
-        for referencia in item.get("referencias", []):
+        for referencia in referencias:
             if not isinstance(referencia, str) or not referencia.strip():
                 erros.append(f"{caminho}: referência inválida")
                 continue
