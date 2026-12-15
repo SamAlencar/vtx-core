@@ -1,13 +1,14 @@
 """Contratos opcionais de classe de uso e carga do catálogo VTX-300."""
+import sys
 import unittest
 from pathlib import Path
 
 import yaml
 
-
-from scripts.validar_catalogo import validar_uso
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from validar_catalogo import validar_uso
 
 ESPERADOS = {
     "knowledge/operacao/contas-de-servico.md": ("operacional", "prioritaria_enxuta"),
