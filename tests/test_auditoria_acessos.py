@@ -4,8 +4,11 @@ import json
 import unittest
 from pathlib import Path
 
+import jsonschema
+
 RAIZ = Path(__file__).resolve().parents[1]
 DOCUMENTO = RAIZ / "knowledge/seguranca/auditoria-de-acessos.md"
+SCHEMA = RAIZ / "knowledge/seguranca/auditoria-de-acessos.schema.json"
 
 
 class TestAuditoriaAcessos(unittest.TestCase):
@@ -13,6 +16,10 @@ class TestAuditoriaAcessos(unittest.TestCase):
     def setUpClass(cls):
         cls.texto = DOCUMENTO.read_text(encoding="utf-8")
         cls.normalizado = cls.texto.casefold()
+        cls.schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+        cls.validador = jsonschema.Draft202012Validator(
+            cls.schema, format_checker=jsonschema.FormatChecker()
+        )
 
     def test_cobre_rastreabilidade_e_revisao(self):
         for campo in (
@@ -69,6 +76,33 @@ class TestAuditoriaAcessos(unittest.TestCase):
         self.assertEqual(registro["decision"], "permitido")
         self.assertEqual(registro["result"], "sucesso")
         self.assertIsNone(registro["approval_ref"])
+        self.assertEqual(list(self.validador.iter_errors(registro)), [])
+
+    def test_schema_recusa_eventos_invalidos(self):
+        exemplo = self.texto.split("~~~json", 1)[1].split("~~~", 1)[0]
+        registro = json.loads(exemplo)
+
+        casos_invalidos = (
+            ({**registro, "decision": "talvez"}, "decision"),
+            ({**registro, "result": "ok"}, "result"),
+            ({**registro, "action": "compartilhar"}, "action"),
+            ({**registro, "timestamp_utc": "15/12/2026"}, "timestamp_utc"),
+            ({**registro, "timestamp_utc": "2026-12-15T12:00:00-03:00"}, "timestamp_utc"),
+            ({**registro, "campo_extra": "nao permitido"}, "campo_extra"),
+            ({**registro, "purpose": ""}, "purpose"),
+        )
+        for evento, campo in casos_invalidos:
+            with self.subTest(campo=campo, evento=evento):
+                self.assertTrue(list(self.validador.iter_errors(evento)))
+
+    def test_schema_aceita_campos_opcionais_ausentes_ou_nulos(self):
+        exemplo = self.texto.split("~~~json", 1)[1].split("~~~", 1)[0]
+        registro = json.loads(exemplo)
+        registro.pop("actor_ref")
+        registro.pop("task_ref")
+        registro["run_id"] = None
+        registro["trace_id"] = None
+        self.assertEqual(list(self.validador.iter_errors(registro)), [])
 
     def test_nao_permite_copiar_segredos_ou_dados_pessoais(self):
         for termo in (
