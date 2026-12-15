@@ -102,7 +102,13 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             schema, format_checker=jsonschema.FormatChecker()
         )
         campos_conhecidos = set(schema.get("properties", {}))
-    except (OSError, UnicodeError, json.JSONDecodeError, jsonschema.SchemaError):
+    except (
+        OSError,
+        UnicodeError,
+        json.JSONDecodeError,
+        jsonschema.SchemaError,
+        RecursionError,
+    ):
         return 0, ["não foi possível ler o arquivo ou o schema"]
 
     quantidade = 0
