@@ -1578,12 +1578,22 @@ tarefas:
   fase: F13
   area: Infraestrutura
   prioridade: 105
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: knowledge/operacao/armazenamento-arquivos-grandes.md
   depende_de:
   - VTX-100
-  notas: 'Limites das camadas grátis (Supabase Storage, Cloudflare R2 etc.), upload em partes, deduplicação de versões, cifragem e backup. Aceite: comparativo e limite de alerta antes de custo. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: >-
+    Incremento documental no PR F13: comparativo Supabase Storage Free ×
+    Cloudflare R2 Standard, limites oficiais de armazenamento/arquivo/egress/
+    operações, TUS e multipart, hash e deduplicação isolada por tenant,
+    acesso privado, criptografia, backup e limiares fail-closed antes de custo.
+    Evidência em docs/evidencias/vtx-154-armazenamento-arquivos-grandes-2026-12-14.md;
+    teste contratual em tests/test_armazenamento_arquivos_grandes.py.
+    Nenhuma conta, bucket, chave, serviço ou plano foi criado. Sem upload real,
+    medição, backup externo ou restauração; testes locais não executados por
+    ausência de DNS no sandbox. Aguardar CI integral e revisão independente
+    na HEAD exata; VTX-154 permanece em andamento/parcial.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
