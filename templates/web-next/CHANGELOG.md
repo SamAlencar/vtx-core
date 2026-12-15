@@ -1,5 +1,11 @@
 # Changelog — template web-next
 
+## 1.2.0 — 2026-12-15
+
+- O adaptador SSE envia comentários `: keep-alive` a cada 15 segundos por padrão enquanto a fonte não produz fragmentos; o intervalo pode ser configurado pelo chamador.
+- A desconexão do leitor aborta a espera pendente, solicita `return()` à fonte e não aguarda indefinidamente uma operação que ignore cancelamento.
+- Testes Vitest cobrem heartbeats repetidos e desconexão durante `next()` pendente. A adoção continua manual e opt-in.
+
 ## 1.1.0 — 2026-12-15
 
 - Adicionados `src/agentes/harness/streaming-sse.ts` e o teste `tests/unit/streaming-sse.test.ts`: adaptador HTTP SSE genérico para fontes `AsyncIterable<string>`, com serialização segura de eventos, cancelamento externo/do leitor e erro genérico sem exposição de mensagens internas.
