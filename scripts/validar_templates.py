@@ -27,13 +27,15 @@ CAMPOS = (
     "evidencia",
     "gate",
 )
-PADRAO_CONTRATO = re.compile(r"<!--\s*vtx-contract\s*\n(.*?)\n-->", re.DOTALL)
+PADRAO_CONTRATO = re.compile(r"<!--\\s*vtx-contract\\s*\\n(.*?)\\n-->", re.DOTALL)
 
 
 def _obrigatorio(documento: str, perfil: dict) -> bool:
-    """Aplica os gates condicionais por tipo, risco e etapa."""
-    if documento in {"arquitetura", "plano", "instrucoes"}:
+    """Aplica os gates; instruções complementares são específicas do template Python."""
+    if documento in {"arquitetura", "plano"}:
         return True
+    if documento == "instrucoes":
+        return False
     if documento == "runbook":
         return perfil["risco"] == "alto" or perfil["etapa"] == "operacao"
     if documento == "suporte":
@@ -132,7 +134,7 @@ def main() -> int:
     args = parser.parse_args()
     erros = validar(args.root)
     if erros:
-        print("\n".join(erros))
+        print("\\n".join(erros))
         return 1
     print(f"Contratos válidos: {args.root}")
     return 0
