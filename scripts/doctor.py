@@ -147,20 +147,25 @@ def diagnosticar(
         _checar_comando([git, "--version"], executar, problemas, "reinstale Git e confira o PATH")
 
     if uv is not None:
-        for ferramenta, versao_esperada in FERRAMENTAS_PYTHON.items():
-            saida = _checar_comando(
-                [uv, "run", "--locked", "--no-sync", ferramenta, "--version"],
-                executar,
-                problemas,
-                "execute uv sync --locked --extra dev",
+        if not (raiz / ".venv").is_dir():
+            problemas.append(
+                "ambiente .venv não encontrado; execute uv sync --locked --extra dev"
             )
-            if saida is not None and _versao(saida) != tuple(
-                map(int, versao_esperada.split("."))
-            ):
-                problemas.append(
-                    f"{ferramenta} {saida}; sincronize o ambiente com "
-                    "uv sync --locked --extra dev"
+        else:
+            for ferramenta, versao_esperada in FERRAMENTAS_PYTHON.items():
+                saida = _checar_comando(
+                    [uv, "run", "--locked", "--no-sync", ferramenta, "--version"],
+                    executar,
+                    problemas,
+                    "execute uv sync --locked --extra dev",
                 )
+                if saida is not None and _versao(saida) != tuple(
+                    map(int, versao_esperada.split("."))
+                ):
+                    problemas.append(
+                        f"{ferramenta} {saida}; sincronize o ambiente com "
+                        "uv sync --locked --extra dev"
+                    )
 
     arquivo_env = raiz / ".env.example"
     if not arquivo_env.is_file():
