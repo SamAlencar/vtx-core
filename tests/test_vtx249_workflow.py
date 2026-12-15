@@ -1,6 +1,6 @@
 """VTX-249: contrato de segurança do watchdog agendado somente leitura."""
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 import yaml
 
