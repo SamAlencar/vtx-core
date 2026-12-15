@@ -79,6 +79,11 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             evento = json.loads(
                 linha, object_pairs_hook=_objeto_sem_chaves_duplicadas
             )
+        except RecursionError:
+            erros.append(
+                f"linha {numero}: JSON excede a profundidade de processamento"
+            )
+            continue
         except (json.JSONDecodeError, JSONDuplicadoError):
             erros.append(f"linha {numero}: JSON inválido ou com chave duplicada")
             continue
@@ -88,14 +93,20 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             erros.append(f"linha {numero}: $ deve ser um objeto JSON")
             continue
 
-        for erro in sorted(
-            validador.iter_errors(evento),
-            key=lambda item: _caminho_erro(item, campos_conhecidos),
-        ):
-            caminho_erro = _caminho_erro(erro, campos_conhecidos)
+        try:
+            erros_validacao = sorted(
+                validador.iter_errors(evento),
+                key=lambda item: _caminho_erro(item, campos_conhecidos),
+            )
+            for erro in erros_validacao:
+                caminho_erro = _caminho_erro(erro, campos_conhecidos)
+                erros.append(
+                    f"linha {numero}: {caminho_erro} "
+                    f"não atende ao schema ({erro.validator})"
+                )
+        except RecursionError:
             erros.append(
-                f"linha {numero}: {caminho_erro} "
-                f"não atende ao schema ({erro.validator})"
+                f"linha {numero}: estrutura excede a profundidade de validação"
             )
     return quantidade, erros
 
