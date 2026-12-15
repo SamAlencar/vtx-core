@@ -88,6 +88,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #220 (merge 661e96a), que alterou este processo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Processo de portões para integrar PRs e, em projetos de cliente, preparar a passagem controlada à produção."
+      quando: "Ao preparar, revisar ou integrar um PR, ou planejar uma liberação para produção."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem PR ou liberação; não substitui CI verde, veredito na HEAD exata nem aprovação humana exigida."
     referencias:
       - knowledge/processos/fluxo-entre-agentes.md
       - knowledge/processos/governanca-e-aprovacoes.md
@@ -96,6 +102,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #177 (merge 504fc34), que alterou este documento e o INDEX. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Especificação técnica do gerador determinístico de contexto por tarefa e de seus contratos de entrada/saída."
+      quando: "Ao modificar, testar ou diagnosticar a montagem de pacote de contexto do backlog."
+      nao_carregar_por_padrao: "Não carregar como contexto geral de toda tarefa; o pacote gerado é somente leitura e deve ser solicitado pelo fluxo pertinente."
     referencias:
       - scripts/pacote_contexto.py
       - knowledge/INDEX.md
@@ -104,6 +116,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #242 (merge 620a501), que alterou este documento e adicionou testes de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Regra operacional para limites de autonomia, decisões humanas e escalonamento de ações de maior impacto."
+      quando: "Quando uma tarefa exigir determinar autonomia, escalonar uma decisão ou preparar um pedido de aprovação."
+      nao_carregar_por_padrao: "Não carregar em tarefas rotineiras reversíveis sem decisão de governança; não interpreta silêncio como aprovação."
     referencias:
       - tests/test_governanca_aprovacoes.py
       - knowledge/processos/porta-para-producao.md
@@ -137,6 +155,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #179 (merge 18f8e02), que alterou o procedimento de versionamento SemVer dos templates. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Procedimento técnico para versionar, sincronizar e validar o conjunto de templates e suas migrações."
+      quando: "Ao alterar templates geridos, atualizar versão/changelog ou investigar defasagem de sincronização."
+      nao_carregar_por_padrao: "Não carregar em tarefas que apenas consomem templates sem alterá-los."
     referencias:
       - tests/test_processo_templates.py
       - scripts/sincronizar_regras.py
@@ -178,6 +202,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #271 (merge 9cca00b), que atualizou o contrato de handoff, schema, validador e testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Contrato operacional de transferência de trabalho entre agentes, com dono, artefato, critério de saída e evidências."
+      quando: "Ao transferir uma tarefa entre agentes ou validar um payload de handoff."
+      nao_carregar_por_padrao: "Não carregar enquanto a tarefa permanece com o mesmo responsável e não há transferência; o exemplo não autoriza execução."
     referencias:
       - tests/test_validar_handoff.py
       - scripts/validar_handoff.py
@@ -226,6 +256,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #188 (merge b3ad2bf), que adicionou a política técnica de backup e restauração. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de operação para planejar, executar e verificar cópias de segurança e restauração."
+      quando: "Ao preparar ou revisar uma rotina de backup, restaurar um repositório ou verificar a recuperação."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento sem atividade de backup/restauração; não tratar procedimento como evidência de restauração real."
     referencias:
       - scripts/backup.py
       - tests/test_backup.py
@@ -406,6 +442,12 @@ documentos:
     tipo: guia
     curadoria: pendente
     evidencia: "Origem verificável: PR #52 (merge d1e5c49), que alterou a stack de referência e alinhou o template web. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de escolha da stack padrão e dos critérios técnicos para iniciar ou desviar de uma solução."
+      quando: "No início de um projeto, ao escolher tecnologias ou justificar desvio da stack por ADR."
+      nao_carregar_por_padrao: "Não carregar em tarefas que já operam dentro da stack definida e não exigem decisão tecnológica."
     referencias:
       - knowledge/ferramentas/README.md
       - tests/test_stack_referencia.py
@@ -620,6 +662,12 @@ documentos:
     tipo: guia
     curadoria: pendente
     evidencia: "Origem verificável: PR #13 (merge 3e036c4), que adicionou o mapa de codebase e o modelo por projeto. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Método e modelo para mapear a estrutura navegável de um repositório durante onboarding ou manutenção."
+      quando: "Ao criar ou atualizar o mapa de codebase de um projeto, ou realizar onboarding que exija visão estrutural."
+      nao_carregar_por_padrao: "Não carregar em tarefas localizadas que não cruzam módulos; o mapa não substitui o código nem a arquitetura."
     referencias:
       - knowledge/engenharia/arquitetura-de-software.md
       - knowledge/templates/memoria-projeto/README.md
@@ -629,6 +677,12 @@ documentos:
     tipo: arquitetura
     curadoria: pendente
     evidencia: "Origem verificável: PR #13 (merge 3e036c4), que atualizou o documento de arquitetura e alinhou suas referências ao mapa de codebase e à memória de projeto. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica para decisões arquiteturais, estilos, C4 e registros ADR de sistemas."
+      quando: "Ao desenhar, revisar ou alterar arquitetura, fronteiras de módulos ou decisões técnicas duráveis."
+      nao_carregar_por_padrao: "Não carregar em correções pontuais sem impacto arquitetural; não substitui requisitos e evidências do projeto."
     referencias:
       - knowledge/engenharia/padroes-de-projeto-ddd.md
       - knowledge/processos/fluxos/sistema-web-saas.md
@@ -638,6 +692,12 @@ documentos:
     tipo: referencia
     curadoria: pendente
     evidencia: "Origem verificável: PR #13 (merge 3e036c4), que atualizou a orientação sobre bibliotecas e recursos para agentes. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Orientação para pesquisar e selecionar bibliotecas e recursos técnicos com avaliação de adequação e referências."
+      quando: "Ao pesquisar, avaliar, adotar ou substituir uma biblioteca, skill, recurso ou componente."
+      nao_carregar_por_padrao: "Não carregar em implementação que já tem dependências decididas; não implica adoção automática de qualquer recurso listado."
     referencias:
       - knowledge/ferramentas/README.md
       - knowledge/ferramentas/recursos.yaml
