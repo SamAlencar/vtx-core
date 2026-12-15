@@ -50,7 +50,7 @@ tarefas:
   - id: VTX-301
     titulo: "Contratos condicionais e gates dos templates de projeto"
     area: "Templates"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-qualidade-seguranca"
     notas: >-
       PR #361: perfil declarativo, contratos em arquitetura, plano, runbook,
@@ -92,6 +92,16 @@ tarefas:
       até CI verde, revisão independente e merge deste PR; conclusão e
       ROADMAP regenerado pelo gerador oficial ficam para o fechamento
       pós-merge. Sem tocar VTX-292, VTX-154, VTX-300, VTX-259 ou VTX-255.
+      Fechamento formal pós-merge (2026-12-15 à noite): o PR #465 foi
+      revisado e aprovado na HEAD dc41d03d com CI 18/18 verde e mesclado
+      (merge f0309ed2, merged=true confirmado pela API); a evidência
+      mesclada em docs/evidencias/vtx-301-fechamento-aceite-2026-12-15.md
+      e os testes de omissão cobrem o aceite mestre inteiro (dois perfis
+      gerados em teste recebem os contratos aplicáveis; validador aponta
+      omissões e aceita justificativas válidas de não aplicável). VTX-301
+      concluída com evidência; ROADMAP regenerado pelo gerador oficial
+      neste mesmo diff. Sem A2, custo, publicação, segredo ou dado pessoal;
+      produtor não mescla.
   - id: VTX-148
     titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
     area: "IA aplicada"
