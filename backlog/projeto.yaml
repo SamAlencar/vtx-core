@@ -1580,7 +1580,7 @@ tarefas:
   prioridade: 105
   status: em andamento
   tamanho: P
-  entregavel: knowledge/operacao/armazenamento-arquivos-grandes.md
+  entregavel: docs/operacao/armazenamento-arquivos-grandes.md
   depende_de:
   - VTX-100
   notas: >-
