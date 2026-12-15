@@ -47,7 +47,7 @@ def promover_perfil_cliente_alto(destino: Path) -> None:
             texto = texto.replace(
                 "aplicabilidade: nao_aplicavel", "aplicabilidade: aplicavel"
             )
-            texto = "\\n".join(
+            texto = "\n".join(
                 linha for linha in texto.splitlines()
                 if not linha.startswith("justificativa:")
             )
@@ -124,7 +124,7 @@ class TestValidarTemplates(unittest.TestCase):
             gerar_projeto(projeto)
             suporte = projeto / "docs/suporte.md"
             texto = suporte.read_text(encoding="utf-8")
-            texto = "\\n".join(
+            texto = "\n".join(
                 linha for linha in texto.splitlines()
                 if not linha.startswith("justificativa:")
             )
