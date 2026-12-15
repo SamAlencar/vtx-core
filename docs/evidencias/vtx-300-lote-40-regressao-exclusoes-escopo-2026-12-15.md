@@ -1,7 +1,7 @@
 # VTX-300 — regressão do conjunto de exclusões de escopo (lote 40)
 
 Data: 15/12/2026  
-Base: `8bcf7921239f5668d7c333f8b94def854e815dc1` (main atual, após o PR #417; descendente do merge #416).
+Base do PR: `ddff050954fe3bd9446893fdc40582b246895a21` (main sincronizada no momento da revisão).
 
 ## Escopo
 
@@ -30,7 +30,8 @@ Incremento repetitivo e disjunto dos lotes 36–39: tornar explícito em teste o
 - [x] Apenas leitura de YAML/CSV e arquivos locais; sem rede, serviços, contas ou credenciais.
 - [x] Nenhum documento-fonte, metadado do catálogo, matriz ou ROADMAP alterado.
 - [x] Exclusões F13/IFC, pilotos Graphify/Trail-Code e F11 preservadas; VTX-010 fora do escopo.
-- [ ] CI integral verde e revisão independente na HEAD exata — aguardados após abertura do PR.
+- [x] CI integral 18/18 verde na HEAD original `b16f3fc680983de1a58058f56c50d6fa91e070c2`.
+- [ ] Após a correção documental desta revisão, aguardar CI integral verde e revisão independente na nova HEAD exata.
 
 Este contrato protege o limite de escopo; não constitui auditoria de conteúdo nem evidência de maturidade. Nenhum registro é promovido. VTX-300 permanece parcial.
 
