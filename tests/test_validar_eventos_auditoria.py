@@ -132,7 +132,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
     def test_rejeita_surrogate_unicode_isolado_sem_expor_conteudo(self):
         linha = json.dumps(EVENTO_VALIDO).replace(
             '"purpose": "validar-ci"',
-            '"purpose": "\ud800"',
+            '"purpose": "\\ud800"',
         )
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, linha)
@@ -147,7 +147,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
     def test_rejeita_surrogate_em_chave_json(self):
         linha = json.dumps(EVENTO_VALIDO).replace(
             '"purpose": "validar-ci"',
-            '"\ud800": "valor-ficticio"',
+            '"\\ud800": "valor-ficticio"',
         )
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, linha)
