@@ -17,6 +17,10 @@ Lote 21 de registro documental (VTX-300): dez documentos anteriormente sem regis
 
 Lote 22 de registro documental (VTX-300): dez fichas de ferramentas sem registro — Appwrite, Firebase, Supabase, Cloudflare, Docker, GitHub Actions, Google Workspace, Figma, Vercel e Cursor. A proveniência foi conferida no histórico de cada arquivo e as referências locais foram registradas; nove itens classificados como desenvolvimento/sob demanda e Google Workspace como operacional/sob demanda. Todos permanecem com curadoria pendente, sem inferir maturidade, proprietário ou revisão.
 
+### VTX-300 — Parte 2/3: auditoria documental e reconciliação final
+
+A Parte 2 reconcilia a matriz do lote 36 com o catálogo e a árvore atual: 104/104 registros pendentes, 97 auditorias anteriores, um documento auditado no lote 36 e seis exclusões explícitas (F13/IFC/competências especializadas, pilotos Graphify/Trail-Code e F11). O teste dedicado confere igualdade do conjunto pendente, existência de documentos e relatórios, distribuição 97/1/6 e ausência de documentos sem registro. Nenhum registro foi promovido; a Parte 3/3 de curadoria e maturidade permanece aberta. Evidência: [Parte 2 — reconciliação final](../docs/evidencias/vtx-300-parte-2-reconciliacao-final-2026-12-15.md).
+
 ### VTX-300 — Parte 1/3: descoberta e integridade automatizadas
 
 A Parte 1 consolida o contrato automatizado de descoberta e integridade: o validador identifica documentos sem registro, registros órfãos/duplicados, metadados ausentes ou mal tipados, uso inválido, referências ausentes/quebradas/fora do repositório, aliases equivalentes e ciclos de resolução, além de revisão vencida. O contrato não infere maturidade, proprietário ou revisão para registros pendentes. Evidência e regressões integradas: [Parte 1 — integridade e descoberta](../docs/evidencias/vtx-300-parte-1-integridade-descoberta-2026-12-15.md). A base em aa1dad3 contém 110 registros (104 pendentes, 6 completos) e a matriz do lote 36 reconcilia 104 entradas, incluindo seis exclusões de escopo. A Parte 1 não promove curadoria. Partes restantes: Parte 2 — auditoria documental e reconciliação final da cobertura elegível; Parte 3 — curadoria e metadados de maturidade/revisão somente quando houver evidência suficiente.
@@ -157,7 +161,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 87 | [Roteador de papel por intenção](processos/roteador-de-papel.md) | Processos | v1 | 2026-12-12 |
 | 88 | [Mapa de contas e acessos](operacao/contas-e-acessos.md) | Operação | v1 | 2026-12-12 |
 | 89 | [Cofre de segredos para agentes](seguranca/cofre-de-segredos.md) | Segurança | v1 | 2026-12-12 |
-| 90 | [Rotação e revogação de segredos](seguranca/rotacao-de-segredos.md) | Segurança | v1 | 2026-12-12 |
+| 90 | [Rotação e revogação de segredos](seguranca/rotacao-de-segredos.md) | Segurança | v2 | 2026-12-15 |
 | 91 | [Dado pessoal e LGPD por projeto](seguranca/lgpd-por-projeto.md) | Segurança | v1 | 2026-12-12 |
 | 92 | [Contas de serviço](operacao/contas-de-servico.md) | Operação | v1 | 2026-12-12 |
 | 93 | [Auditoria de uso de acessos](seguranca/auditoria-de-acessos.md) | Segurança | v1 | 2026-12-12 |
