@@ -1,5 +1,6 @@
 """Contrato da reconciliação da fila VTX-300, lote 36."""
 
+import csv
 import unittest
 from pathlib import Path
 
@@ -9,42 +10,69 @@ ROOT = Path(__file__).resolve().parents[1]
 RELATORIO = (
     ROOT / "docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md"
 )
-LOTES_ANTERIORES = range(29, 36)
+MATRIZ = (
+    ROOT / "docs/evidencias/vtx-300-lote-36-matriz-cobertura-curadoria-2026-12-15.csv"
+)
+STATUS_VALIDOS = {"auditoria_anterior", "auditado_lote_36", "exclusao_escopo"}
 
 
 class TestVtx300Lote36(unittest.TestCase):
-    def test_reconciliacao_preserva_limites_e_resultado(self):
-        texto = RELATORIO.read_text(encoding="utf-8")
-        self.assertIn("9ee8f1cd359436866a3103047a9b721063779532", texto)
-        self.assertIn("Novos registros de desenvolvimento elegíveis", texto)
-        self.assertIn("identificados: **0**", texto)
-        self.assertIn("Registros promovidos para curadoria completa: **0**", texto)
-        self.assertIn(
-            "110 registros; 104 pendentes; 6 completos; 0 sem registro", texto
-        )
-        self.assertIn("VTX-010 permanece parcial e fora do escopo", texto)
-        self.assertIn("Produtor não mescla.", texto)
-
-        for lote in LOTES_ANTERIORES:
-            with self.subTest(lote=lote):
-                caminho = ROOT / (
-                    "docs/evidencias/"
-                    f"vtx-300-lote-{lote}-auditoria-curadoria-2026-12-15.md"
-                )
-                self.assertTrue(caminho.is_file(), caminho)
-
-    def test_catalogo_mantem_contagem_e_pendencias(self):
+    def test_matriz_cobre_exatamente_todos_os_pendentes(self):
         catalogo = yaml.safe_load(
             (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
         )
-        documentos = catalogo["documentos"]
-        self.assertEqual(len(documentos), 110)
-        pendentes = sum(
-            item.get("curadoria") == "pendente" for item in documentos
+        pendentes = {
+            item["caminho"]
+            for item in catalogo["documentos"]
+            if item.get("curadoria") == "pendente"
+        }
+        with MATRIZ.open(encoding="utf-8", newline="") as arquivo:
+            linhas = list(csv.DictReader(arquivo))
+
+        caminhos = [linha["caminho"] for linha in linhas]
+        self.assertEqual(len(linhas), 104)
+        self.assertEqual(len(caminhos), len(set(caminhos)))
+        self.assertEqual(set(caminhos), pendentes)
+
+        for linha in linhas:
+            with self.subTest(caminho=linha["caminho"]):
+                self.assertIn(linha["status"], STATUS_VALIDOS)
+                self.assertTrue(linha["referencia"])
+                self.assertTrue(linha["justificativa"])
+                if linha["status"] == "auditoria_anterior":
+                    self.assertTrue((ROOT / linha["referencia"]).is_file())
+                elif linha["status"] == "auditado_lote_36":
+                    self.assertEqual(
+                        linha["caminho"],
+                        "knowledge/seguranca/rotacao-de-segredos.md",
+                    )
+                    self.assertIn("cinco etapas", RELATORIO.read_text(encoding="utf-8"))
+                else:
+                    self.assertIn("fora do escopo", linha["justificativa"])
+
+        contagens = {
+            status: sum(linha["status"] == status for linha in linhas)
+            for status in STATUS_VALIDOS
+        }
+        self.assertEqual(
+            contagens,
+            {
+                "auditoria_anterior": 97,
+                "auditado_lote_36": 1,
+                "exclusao_escopo": 6,
+            },
         )
-        completos = sum("curadoria" not in item for item in documentos)
-        self.assertEqual(pendentes, 104)
-        self.assertEqual(completos, 6)
+
+    def test_relatorio_preserva_limites_e_contagens(self):
+        texto = RELATORIO.read_text(encoding="utf-8")
+        self.assertIn("104/104", texto)
+        self.assertIn("**97**", texto)
+        self.assertIn("**1**", texto)
+        self.assertIn("**6**", texto)
+        self.assertIn("**0**", texto)
+        self.assertIn("110 registros; 104 pendentes; 6 completos; 0 sem registro", texto)
+        self.assertIn("VTX-010 permanece parcial e fora do escopo", texto)
+        self.assertIn("Produtor não mescla.", texto)
 
 
 if __name__ == "__main__":
