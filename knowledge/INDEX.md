@@ -208,3 +208,17 @@ Os dez registros já existiam no catálogo e no índice. PRs de origem foram con
 - Classe: 12 operacionais, 27 de desenvolvimento, 1 histórico/referência e 31 sem classificação.
 - Carga: 3 prioritários enxutos e 37 sob demanda.
 - A classificação cobre 40 registros; a curadoria segue independente e VTX-300 permanece parcial.
+
+### Lote 19 — fluxos de projeto e políticas operacionais (10 registros)
+
+- **Operacional / sob demanda:** `processos/fluxos/manutencao-evolucao.md`, `seguranca/supply-chain.md`, `seguranca/isolamento-clientes.md` e `seguranca/lgpd-compliance.md`.
+- **Desenvolvimento / sob demanda:** `processos/fluxos/mvp-poc.md`, `processos/fluxos/sistema-web-saas.md`, `processos/fluxos/site-landing-page.md`, `processos/fluxos/entrevista-cliente.md`, `processos/fluxos/api-integracoes.md` e `processos/fluxos/app-mobile.md`.
+
+Os dez registros já existiam no catálogo. As referências locais registradas foram preservadas e são verificadas pelo teste de contrato. Todos permanecem com `curadoria: pendente`; não foram inferidos maturidade, proprietário ou datas de revisão. A classificação descreve somente uso e carga, sem avaliar qualidade, operação real ou aceite da VTX-300.
+
+### Contagem consolidada após o lote 19
+
+- Catálogo: 71 registros; 6 completos, 65 com curadoria pendente e 39 documentos sem registro.
+- Classe: 25 operacionais, 34 de desenvolvimento, 1 histórico/referência e 11 sem classificação.
+- Carga: 3 prioritários enxutos e 57 sob demanda.
+- A classificação cobre 60 registros; a curadoria segue independente e VTX-300 permanece parcial.
