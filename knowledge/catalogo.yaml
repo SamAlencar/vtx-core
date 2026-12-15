@@ -476,6 +476,15 @@ documentos:
       criterio: "Modelos de relatório diário e de sprint usados no fluxo de acompanhamento de desenvolvimento."
       quando: "Carregar ao preparar relatório diário ou de sprint a partir do backlog e dos PRs correspondentes."
       nao_carregar_por_padrao: "Não carregar durante implementação comum nem substituir o diário oficial do backlog pelo modelo."
+  - caminho: knowledge/engenharia/ia/medicao-tokens-byok.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #347, que adicionou a especificação, implementação de domínio e testes de medição/franquia/BYOK. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/evidencias/vtx-149-medicao-tokens-byok-2026-12-14.md
+      - tests/test_medicao_tokens_byok_doc.py
+      - templates/web-next/src/agentes/harness/medicao.ts
+      - templates/web-next/src/agentes/harness/chaves-byok.ts
   - caminho: knowledge/engenharia/ia/orquestracao-llm.md
     tipo: guia
     curadoria: pendente

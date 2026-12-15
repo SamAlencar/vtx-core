@@ -369,12 +369,25 @@ tarefas:
       autorizado não são alegados. VTX-148 permanece em andamento até CI
       integral e revisão independente na HEAD exata.
   - id: VTX-149
-    titulo: 'Medição de tokens, franquia com pausa e chave própria (BYOK)'
-    area: IA aplicada
-    status: "a fazer"
+    titulo: "Medição de tokens, franquia com pausa e chave própria (BYOK)"
+    area: "IA aplicada"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
-    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+    notas: >-
+      PR #347: incremento executável; medicao.ts implementa
+      totalização de tokens, registro mínimo sem prompt/resposta, reserva e
+      finalização de franquia; chaves-byok.ts cifra/decifra com AES-256-GCM,
+      IV aleatório e AAD vinculada a usuário/projeto/provedor, com gate Premium.
+      Vitest cobre contadores, reserva dentro/fora do limite, finalização,
+      Premium, cifra/decifra, adulteração e vínculo de contexto. Guia em
+      knowledge/engenharia/ia/medicao-tokens-byok.md; evidência em
+      docs/evidencias/vtx-149-medicao-tokens-byok-2026-12-14.md.
+      VTX-020 concluída e roteador da VTX-148 integrado; VTX-148 permanece
+      parcial. Persistência transacional/RLS, usage real, entitlement Premium,
+      vault/KMS e rotação não foram integrados. Sem chave real, provedor,
+      conta, cobrança, dado de cliente ou custo. Sem A2 nova; CI e revisão
+      independente na HEAD exata pendentes.
   - id: VTX-150
     titulo: 'Privacidade em IA: retenção zero, não treino e LGPD nos prompts'
     area: Conformidade
