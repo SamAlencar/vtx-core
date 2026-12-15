@@ -66,6 +66,18 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertIn("$.action", stderr.getvalue())
         self.assertNotIn(marcador, stderr.getvalue())
 
+    def test_nao_exibe_nome_de_propriedade_desconhecida(self):
+        marcador = "CHAVE-PRIVADA-NAO-EXIBIR"
+        evento = {**EVENTO_VALIDO, marcador: "valor-ficticio"}
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, json.dumps(evento))
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                codigo = main([str(caminho)])
+        self.assertEqual(codigo, 1)
+        self.assertIn("[campo-nao-reconhecido]", stderr.getvalue())
+        self.assertNotIn(marcador, stderr.getvalue())
+
     def test_json_malformado_e_reportado_sem_conteudo(self):
         marcador = "CONTEUDO-PRIVADO-NAO-EXIBIR"
         with tempfile.TemporaryDirectory() as diretorio:
@@ -103,9 +115,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
 
     def test_rejeita_chaves_duplicadas_sem_expor_valor(self):
         marcador = "SEGREDO-FICTICIO-NAO-EXIBIR"
-        linha = (
-            '{"event_id":"evt-demo","event_id":"' + marcador + '"}'
-        )
+        linha = '{"event_id":"evt-demo","event_id":"' + marcador + '"}'
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, linha)
             quantidade, erros = validar_arquivo(caminho)

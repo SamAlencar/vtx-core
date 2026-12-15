@@ -32,8 +32,20 @@ def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any
     return objeto
 
 
-def _caminho_erro(erro: jsonschema.ValidationError) -> str:
-    partes = [str(parte) for parte in erro.absolute_path]
+def _caminho_erro(
+    erro: jsonschema.ValidationError, campos_conhecidos: set[str]
+) -> str:
+    """Formata o caminho sem ecoar nomes arbitrários vindos da entrada."""
+    partes: list[str] = []
+    for parte in erro.absolute_path:
+        if isinstance(parte, str):
+            partes.append(
+                parte if parte in campos_conhecidos else "[campo-nao-reconhecido]"
+            )
+        else:
+            partes.append(str(parte))
+    if erro.validator == "additionalProperties":
+        partes.append("[campo-nao-reconhecido]")
     return "$" if not partes else "$." + ".".join(partes)
 
 
@@ -50,6 +62,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
         validador = jsonschema.Draft202012Validator(
             schema, format_checker=jsonschema.FormatChecker()
         )
+        campos_conhecidos = set(schema.get("properties", {}))
         linhas = texto.splitlines()
     except (OSError, UnicodeError, json.JSONDecodeError, jsonschema.SchemaError):
         return 0, ["não foi possível ler o arquivo ou o schema"]
@@ -75,9 +88,13 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             erros.append(f"linha {numero}: $ deve ser um objeto JSON")
             continue
 
-        for erro in sorted(validador.iter_errors(evento), key=_caminho_erro):
+        for erro in sorted(
+            validador.iter_errors(evento),
+            key=lambda item: _caminho_erro(item, campos_conhecidos),
+        ):
+            caminho_erro = _caminho_erro(erro, campos_conhecidos)
             erros.append(
-                f"linha {numero}: {_caminho_erro(erro)} "
+                f"linha {numero}: {caminho_erro} "
                 f"não atende ao schema ({erro.validator})"
             )
     return quantidade, erros
