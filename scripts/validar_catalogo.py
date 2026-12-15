@@ -20,6 +20,37 @@ TIPOS = {
     "ferramenta", "arquitetura", "relatorio",
 }
 
+CLASSES_USO = {"operacional", "desenvolvimento", "historico"}
+CARGAS_USO = {"prioritaria_enxuta", "sob_demanda"}
+
+
+def validar_uso(item):
+    """Valida classificação de navegação/carga; ausência é retrocompatível."""
+    if "uso" not in item:
+        return []
+    uso = item["uso"]
+    if not isinstance(uso, dict):
+        return ["uso deve ser um objeto"]
+    erros = []
+    obrigatorios = ("classe", "carga", "criterio", "quando", "nao_carregar_por_padrao")
+    for campo in obrigatorios:
+        valor = uso.get(campo)
+        if not isinstance(valor, str) or not valor.strip():
+            erros.append(f"uso.{campo} ausente ou inválido")
+    classe = uso.get("classe")
+    carga = uso.get("carga")
+    if classe is not None and (
+        not isinstance(classe, str) or classe not in CLASSES_USO
+    ):
+        erros.append(f"uso.classe inválida: {classe}")
+    if carga is not None and (
+        not isinstance(carga, str) or carga not in CARGAS_USO
+    ):
+        erros.append(f"uso.carga inválida: {carga}")
+    if classe in ("desenvolvimento", "historico") and carga != "sob_demanda":
+        erros.append(f"uso.carga deve ser sob_demanda para {classe}")
+    return erros
+
 
 def validar(recursos):
     erros = []
@@ -63,6 +94,7 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
             erros.append(f"{caminho}: registro duplicado")
         por_caminho[caminho] = item
         curadoria = item.get("curadoria")
+        erros.extend(f"{caminho}: {erro}" for erro in validar_uso(item))
         if curadoria not in (None, "pendente"):
             erros.append(f"{caminho}: curadoria inválida: {curadoria}")
         campos = ("tipo", "evidencia") if curadoria == "pendente" else DOC_FIELDS
