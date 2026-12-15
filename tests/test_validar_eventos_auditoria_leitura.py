@@ -5,8 +5,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.validar_eventos_auditoria import validar_arquivo
 from unittest.mock import patch
+
+from scripts.validar_eventos_auditoria import validar_arquivo
 
 
 EVENTO_SINTETICO = {
