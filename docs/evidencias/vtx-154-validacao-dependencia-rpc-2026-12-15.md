@@ -1,7 +1,7 @@
 # Evidência VTX-154 — validação da dependência RPC injetada
 
 Data: 15/12/2026  
-Base exata: `f4b66a310b80dfc9fef492b8e3bfb723a36e423d`.
+Base exata: `27614fc717f1ddf56efb37247436ab35e5f157f3`.
 
 ## Escopo
 
