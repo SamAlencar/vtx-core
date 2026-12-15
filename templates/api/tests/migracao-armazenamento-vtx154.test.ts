@@ -24,7 +24,7 @@ describe("migração de persistência VTX-154", () => {
       expect(sql).not.toContain(`grant insert on table ${tabela} to authenticated`);
       expect(sql).not.toContain(`grant update on table ${tabela} to authenticated`);
     }
-    expect(sql).not.toMatch(/to (anon|public)\b/);
+    expect(sql).not.toMatch(/\bto\s+(anon|public)\b/);
   });
   it("políticas de leitura exigem identidade autenticada", () => {
     const policies = sql.match(/create policy[\s\S]*?;/g) ?? [];
