@@ -23,8 +23,8 @@ class TestCatalogoCoringa(unittest.TestCase):
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
         self.assertIn("documentos com metadados completos: 6", resultado.stdout)
-        self.assertIn("curadoria pendente: 57", resultado.stdout)
-        self.assertIn("sem registro: 46", resultado.stdout)
+        self.assertIn("curadoria pendente: 61", resultado.stdout)
+        self.assertIn("sem registro: 42", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml
@@ -478,6 +478,47 @@ class TestCatalogoCoringa(unittest.TestCase):
             "[Catálogo de ferramentas](ferramentas/README.md)",
             indice,
         )
+
+
+    def test_decimo_terceiro_lote_registra_documentos_do_pr148_sem_inferencias(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/operacao/contas-de-servico.md": "processo",
+            "knowledge/seguranca/auditoria-de-acessos.md": "processo",
+            "knowledge/seguranca/cofre-de-segredos.md": "politica",
+            "knowledge/seguranca/rotacao-de-segredos.md": "processo",
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, tipo in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn("PR #148", item["evidencia"])
+                self.assertIn("fe1f443", item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade",
+                    "proprietario",
+                    "revisado_em",
+                    "revisar_em_dias",
+                ):
+                    self.assertNotIn(campo, item)
+
+        indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        for caminho in esperados:
+            self.assertIn(caminho.removeprefix("knowledge/"), indice)
 
 
 
