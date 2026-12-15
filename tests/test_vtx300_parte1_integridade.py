@@ -1,9 +1,10 @@
 """VTX-300 — Parte 1: contrato integrado de descoberta e integridade."""
 
+import datetime
 import tempfile
 import unittest
-import datetime
 from pathlib import Path
+
 from scripts.validar_catalogo import validar_documentos
 
 class TestVtx300Parte1Integridade(unittest.TestCase):
