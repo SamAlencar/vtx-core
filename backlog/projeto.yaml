@@ -267,7 +267,8 @@ tarefas:
   area: Base de Conhecimento
   prioridade: 25
   status: concluído
-  entregavel: knowledge/engenharia/testes-e-qualidade.md  notas: >-
+  entregavel: knowledge/engenharia/testes-e-qualidade.md
+  notas: >-
     Status mestre sincronizado com o registro de conclusão já existente em
     backlog/2026-10-22.yaml. A entrega knowledge/engenharia/testes-e-qualidade.md
     foi produzida e verificada naquela rodada (pirâmide, critério de aceite
