@@ -44,6 +44,8 @@ def _caminho_erro(
             )
         else:
             partes.append(str(parte))
+    if erro.validator == "additionalProperties":
+        partes.append("[campo-nao-reconhecido]")
     return "$" if not partes else "$." + ".".join(partes)
 
 
