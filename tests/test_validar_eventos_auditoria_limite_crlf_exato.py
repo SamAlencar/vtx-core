@@ -26,8 +26,8 @@ class TestLimiteArquivoCRLFExato(unittest.TestCase):
             validar_arquivo,
         )
 
-        primeira_linha = json.dumps(EVENTO_VALIDO).encode("utf-8") + b"\\r\\n"
-        linha_branca = (b" " * MAX_LINHA_BYTES) + b"\\r\\n"
+        primeira_linha = json.dumps(EVENTO_VALIDO).encode("utf-8") + b"\r\n"
+        linha_branca = (b" " * MAX_LINHA_BYTES) + b"\r\n"
         restante = MAX_ARQUIVO_BYTES
 
         with tempfile.TemporaryDirectory() as diretorio:
