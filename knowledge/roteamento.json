@@ -739,14 +739,6 @@
   ],
   "fora_roteamento": [
     {
-      "caminho": "knowledge/INDEX.md",
-      "motivo": "Índice de navegação da base; os destinos estão cadastrados separadamente."
-    },
-    {
-      "caminho": "knowledge/ROADMAP.md",
-      "motivo": "Plano de evolução e status; não é procedimento técnico para roteamento de tarefas."
-    },
-    {
       "caminho": "knowledge/design/principios-de-ux.md",
       "motivo": "Referência especializada de UX/design, acionada em tarefas de interface."
     },
@@ -765,6 +757,10 @@
     {
       "caminho": "knowledge/engenharia/ia/funcoes-de-dominio.md",
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/ia/medicao-tokens-byok.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto e permanece acessível pelo INDEX."
     },
     {
       "caminho": "knowledge/engenharia/ia/orquestracao-llm.md",
@@ -789,10 +785,6 @@
     {
       "caminho": "knowledge/engenharia/verificacao-rapida.md",
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
-    },
-    {
-      "caminho": "knowledge/ferramentas/README.md",
-      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
     },
     {
       "caminho": "knowledge/ferramentas/avaliacoes/graphify.md",
@@ -859,6 +851,10 @@
       "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
     },
     {
+      "caminho": "knowledge/ferramentas/README.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
       "caminho": "knowledge/ferramentas/revisao-periodica.md",
       "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
     },
@@ -873,6 +869,10 @@
     {
       "caminho": "knowledge/gestao/gestao-de-projetos.md",
       "motivo": "Material de gestão especializado, acionado pelo planejamento e pelo papel de produto/orquestração."
+    },
+    {
+      "caminho": "knowledge/INDEX.md",
+      "motivo": "Índice de navegação da base; os destinos estão cadastrados separadamente."
     },
     {
       "caminho": "knowledge/operacao/contas-de-servico.md",
@@ -999,6 +999,10 @@
       "motivo": "Documento específico de projeto interno, não orientação transversal reutilizável."
     },
     {
+      "caminho": "knowledge/ROADMAP.md",
+      "motivo": "Plano de evolução e status; não é procedimento técnico para roteamento de tarefas."
+    },
+    {
       "caminho": "knowledge/seguranca/auditoria-de-acessos.md",
       "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
     },
@@ -1027,6 +1031,10 @@
       "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
     },
     {
+      "caminho": "knowledge/seguranca/sandbox-codigo-ia.md",
+      "motivo": "Política especializada de sandbox, consultada diretamente a partir da tarefa VTX-147 e da política geral de desenvolvimento seguro; não é ponto de entrada transversal."
+    },
+    {
       "caminho": "knowledge/seguranca/supply-chain.md",
       "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
     },
@@ -1051,10 +1059,6 @@
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
     },
     {
-      "caminho": "knowledge/templates/memoria-projeto/README.md",
-      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
-    },
-    {
       "caminho": "knowledge/templates/memoria-projeto/contexto-ativo.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
     },
@@ -1068,6 +1072,10 @@
     },
     {
       "caminho": "knowledge/templates/memoria-projeto/padroes.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/memoria-projeto/README.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
     },
     {
@@ -1089,10 +1097,6 @@
     {
       "caminho": "knowledge/templates/vscode/README.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
-    },
-    {
-      "caminho": "knowledge/seguranca/sandbox-codigo-ia.md",
-      "motivo": "Política especializada de sandbox, consultada diretamente a partir da tarefa VTX-147 e da política geral de desenvolvimento seguro; não é ponto de entrada transversal."
     }
   ]
 }
