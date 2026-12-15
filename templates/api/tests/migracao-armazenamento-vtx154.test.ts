@@ -53,10 +53,10 @@ describe("migração de persistência VTX-154", () => {
     expect(sql).toContain("interval '2 hours'");
     expect(sql).toContain("interval '24 hours'");
   });
-  it("declara bucket privado com limite de 50 MiB", () => {
-    expect(sql).toContain("'vtx-project-files', 'vtx-project-files', false, 52428800");
+  it("declara bucket privado com limite de 50 MB", () => {
+    expect(sql).toContain("'vtx-project-files', 'vtx-project-files', false, 50000000");
     expect(sql).toContain("public = false");
-    expect(sql).toContain("file_size_limit <= 52428800");
+    expect(sql).toContain("file_size_limit <= 50000000");
   });
   it("não libera upload direto no storage.objects", () => {
     expect(sql).not.toMatch(/create policy[\s\S]*?on storage\.objects/);
