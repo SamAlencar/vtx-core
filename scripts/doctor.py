@@ -10,8 +10,8 @@ import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS_BASE = (
