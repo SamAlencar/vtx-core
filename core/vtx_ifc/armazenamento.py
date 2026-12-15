@@ -44,7 +44,9 @@ class IndiceDeduplicacaoProjeto:
     def __init__(self) -> None:
         self._arquivos: dict[tuple[str, str], int] = {}
 
-    def registrar(self, projeto_id: str, conteudo: bytes) -> dict[str, int | str | bool]:
+    def registrar(
+        self, projeto_id: str, conteudo: bytes
+    ) -> dict[str, int | str | bool]:
         """Registra conteúdo e informa duplicidade somente no projeto informado."""
         if not isinstance(projeto_id, str) or not projeto_id.strip():
             raise ValueError("projeto_id deve ser uma string não vazia")
