@@ -59,3 +59,19 @@ tarefas:
       e exige nova execução integral na HEAD atualizada antes da revisão
       independente. Checkout sem DNS; validação local não executada. VTX-148
       permanece parcial.
+      Incremento adicional nesta branch: streaming-sse.ts adapta
+      AsyncIterable<string> a Response SSE; fragmentos são serializados como
+      JSON em data, abort externo emite evento interrompido com contagem e
+      cancelamento do leitor aborta a fonte. Testes Vitest cobrem cabeçalhos,
+      ordem/serialização, fragmentos vazios e cancelamentos externo e do
+      cliente. Erros internos não são expostos. Sem streamText, rota Next.js,
+      provedor, cliente, runtime, rede, credencial, custo ou deploy. Evidência
+      em docs/evidencias/vtx-148-sse-2026-12-15.md. CI e revisão independente
+      na HEAD exata ainda pendentes; VTX-148 permanece parcial.
+      Inventário do template web-next reconciliado: CHANGELOG.md,
+      src/agentes/harness/streaming-sse.ts e
+      tests/unit/streaming-sse.test.ts registrados em
+      templates/INVENTARIO.json; VERSION elevada de 1.0.0 para 1.1.0 e
+      CHANGELOG individual criado com migração manual opt-in. CI inicial
+      detectou as lacunas de inventário e uma asserção documental; ambas
+      corrigidas nesta atualização, aguardando nova execução integral.
