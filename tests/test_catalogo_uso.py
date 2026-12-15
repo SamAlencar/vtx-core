@@ -4,6 +4,7 @@ from pathlib import Path
 
 import yaml
 
+
 from scripts.validar_catalogo import validar_uso
 
 ROOT = Path(__file__).resolve().parents[1]
