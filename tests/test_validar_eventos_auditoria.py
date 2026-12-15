@@ -121,7 +121,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
                 self.assertEqual(
                     erros,
                     [
-                        "linha 1: JSON inválido ou com chave duplicada/constante inválida"
+                        "linha 1: JSON inválido ou com chave duplicada"
                     ],
                 )
                 self.assertNotIn(constante, " ".join(erros))
