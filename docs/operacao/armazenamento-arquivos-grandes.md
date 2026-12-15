@@ -118,12 +118,11 @@ em todos os caminhos de sucesso/falha. Não usar como enforcement de produção.
 
 Este incremento entrega comparação documental, arquitetura, política de parada antes de custo e cálculo puro/testado dos limiares de alerta. Não comprova desempenho, disponibilidade, segurança contratual, custo efetivo, upload retomável integrado, deduplicação persistente/operacional, isolamento em banco/RLS, criptografia de ponta a ponta, telemetria, bloqueio de upload, backup externo nem restauração real. Nenhuma conta, bucket, chave, serviço ou plano foi criado/alterado. A escolha de provedor para produção, gasto, overage, upgrade, retenção contratual ou uso de dados de cliente permanece fora do escopo e exige decisão humana aplicável.
 
-
 ## 10. Persistência Supabase preparada (VTX-154)
 
 A migração templates/api/supabase/migrations/20261215010000_vtx154_storage.sql materializa metadados de projetos, membros, reservas de bytes e objetos com SHA-256. As quatro tabelas ativam e forçam RLS. A tabela de membros não permite autoinscrição: vínculos são provisionados pelo backend confiável. A leitura autenticada é limitada ao vínculo/projeto; escrita ocorre por funções SECURITY DEFINER que validam auth.uid() e papel owner/editor.
 
-A reserva bloqueia a linha do projeto com FOR UPDATE, soma reservas pendentes ainda válidas e impede que bytes usados + reservados + solicitados ultrapassem a cota. A confirmação registra o objeto por hash dentro do projeto e contabiliza bytes somente quando o conteúdo ainda não existe. A liberação é idempotente. Reservas vencidas deixam de consumir capacidade mesmo antes da limpeza física.
+A reserva bloqueia a linha do projeto com FOR UPDATE, soma reservas pendentes ainda válidas e impede que bytes usados + reservados + solicitados ultrapassem a cota. A confirmação registra o objeto por hash dentro do projeto e contabiliza bytes somente quando o conteúdo ainda não existe; hashes repetidos no mesmo projeto retornam o objeto já registrado sem somar bytes novamente. A liberação é idempotente. Reservas vencidas deixam de consumir capacidade mesmo antes da limpeza física.
 
 O bucket vtx-project-files é privado e limitado a 50 MiB por arquivo. Não há política de upload direto para authenticated: o fluxo pretendido é reservar no banco e o backend emitir URL assinada curta após autorização. Nenhuma chave ou URL assinada é armazenada no banco.
 
