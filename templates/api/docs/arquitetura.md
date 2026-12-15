@@ -38,3 +38,15 @@ Trocar de alvo, banco ou framework (ex.: Hono) é ADR.
 ## Pendências do template
 
 Nenhuma de código. Publicar (preview ou produção) é A2.
+
+## Contrato de qualidade VTX
+
+<!-- vtx-contract
+tipo_projeto: interno
+risco: baixo
+etapa: planejamento
+aplicabilidade: aplicavel
+responsavel: "Arquiteto"
+evidencia: "Diagrama e decisões registrados neste documento e nos ADRs."
+gate: "Revisão de arquitetura antes da primeira implementação."
+-->
