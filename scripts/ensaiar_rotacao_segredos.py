@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Ensaio local de rotação/revogação com valores sintéticos somente em memória."""
 
 import json
