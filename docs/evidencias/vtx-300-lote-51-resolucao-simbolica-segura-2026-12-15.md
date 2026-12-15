@@ -9,7 +9,7 @@ Incremento disjunto dos lotes 44–50. A validação de referências documentais
 
 ## Arquivos
 
-- `scripts/validar_catalogo.py`: captura `OSError` e `RuntimeError` durante `Path.resolve()`; mantém `ValueError` de confinamento como referência fora do repositório.
+- `scripts/validar_catalogo.py`: captura `OSError`, `RuntimeError` e `ValueError` durante `Path.resolve()` (incluindo caminhos com NUL); mantém `ValueError` de confinamento como referência fora do repositório.
 - `tests/test_vtx300_lote51.py`: fixture temporária com ciclo simbólico e arquivo válido posterior.
 - Esta evidência: método, asserções, diagnóstico do CI, correção e limites.
 
@@ -26,7 +26,7 @@ A correção foi registrada na branch do PR. O CI precisa ser reexecutado e conf
 
 ## Verificação
 
-O teste dedicado cria dois links simbólicos em ciclo. Confirma um diagnóstico de referência não resolvível e confirma que a referência válida seguinte não é classificada como quebrada. Em plataformas sem suporte à criação de links simbólicos, o teste é marcado como skipped. Os testes legados dos lotes 48 e coringa protegem o diagnóstico específico para referências externas.
+O teste dedicado cobre caminho com NUL e dois links simbólicos em ciclo. Confirma diagnósticos de referência não resolvível e que a referência válida seguinte não é classificada como quebrada. Em plataformas sem suporte à criação de links simbólicos, o teste é marcado como skipped. Os testes legados dos lotes 48 e coringa protegem o diagnóstico específico para referências externas.
 
 Execução local não realizada nesta sessão via API do GitHub. Exigir CI integral verde na HEAD exata do PR.
 
