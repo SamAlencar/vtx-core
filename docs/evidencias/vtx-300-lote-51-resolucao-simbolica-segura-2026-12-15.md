@@ -5,17 +5,28 @@ Base sincronizada: `f4b66a310b80dfc9fef492b8e3bfb723a36e423d`.
 
 ## Escopo
 
-Incremento disjunto dos lotes 44–50. A validação de referências documentais agora captura falhas de resolução de caminhos (incluindo ciclos de links simbólicos) e registra diagnóstico por referência, em vez de interromper a execução do catálogo. A validação prossegue para referências posteriores. A distinção entre caminhos não resolvíveis e caminhos resolvidos fora do repositório preserva o contrato de diagnóstico anterior.
+Incremento disjunto dos lotes 44–50. A validação de referências documentais captura falhas de resolução de caminhos (incluindo ciclos de links simbólicos) e registra diagnóstico por referência, em vez de interromper a execução do catálogo. A validação prossegue para referências posteriores. A distinção entre caminhos não resolvíveis e caminhos resolvidos fora do repositório preserva o contrato de diagnóstico anterior.
 
 ## Arquivos
 
-- `scripts/validar_catalogo.py`: captura `OSError` e `RuntimeError` durante resolução e mantém `ValueError` de confinamento como referência fora do repositório.
+- `scripts/validar_catalogo.py`: captura `OSError` e `RuntimeError` durante `Path.resolve()`; mantém `ValueError` de confinamento como referência fora do repositório.
 - `tests/test_vtx300_lote51.py`: fixture temporária com ciclo simbólico e arquivo válido posterior.
-- Esta evidência: método, asserções e limites.
+- Esta evidência: método, asserções, diagnóstico do CI, correção e limites.
+
+## Diagnóstico do CI e correção
+
+Na execução do workflow `testes` (run `49623682205`), job `unittest` (job `152825563506`), na HEAD `581707ff9cfaab5218f8dc404645967aac8975a2`, foram executados 804 testes: 2 falharam e 2 foram skipped. As falhas eram:
+
+- `tests/test_catalogo_coringa.py::test_referencia_fora_do_repositorio_e_recusada`: esperava o diagnóstico legado `referência fora do repositório`.
+- `tests/test_vtx300_lote48.py::test_referencia_simbolica_externa_e_rejeitada_e_interna_e_aceita`: esperava a mesma distinção para link simbólico externo.
+
+Causa: o bloco de exceção tratava `ValueError` de `relative_to()` como falha genérica de resolução. A correção separa as operações: a exceção `OSError`/`RuntimeError` de `resolve()` gera `referência inválida ou não resolvível`; o `ValueError` de `relative_to()` gera `referência fora do repositório`. O teste dedicado do ciclo simbólico passou na execução anterior.
+
+A correção foi registrada na branch do PR. O CI precisa ser reexecutado e confirmado verde na HEAD final exata; não se declara sucesso antes dessa confirmação.
 
 ## Verificação
 
-O teste dedicado cria dois links simbólicos em ciclo. Confirma um diagnóstico de referência não resolvível e confirma que a referência válida seguinte não é classificada como quebrada. Em plataformas sem suporte à criação de links simbólicos, o teste é marcado como skipped. Os testes legados dos lotes 48 e coringa também verificam a mensagem específica para referências externas.
+O teste dedicado cria dois links simbólicos em ciclo. Confirma um diagnóstico de referência não resolvível e confirma que a referência válida seguinte não é classificada como quebrada. Em plataformas sem suporte à criação de links simbólicos, o teste é marcado como skipped. Os testes legados dos lotes 48 e coringa protegem o diagnóstico específico para referências externas.
 
 Execução local não realizada nesta sessão via API do GitHub. Exigir CI integral verde na HEAD exata do PR.
 
@@ -36,7 +47,8 @@ A branch foi sincronizada com a main em `f4b66a310b80dfc9fef492b8e3bfb723a36e423
 - [x] Incremento disjunto dos lotes 44–50.
 - [x] Implementação, teste dedicado e evidência.
 - [x] Sincronização com a main informada.
-- [ ] Teste local executado nesta sessão.
-- [ ] CI integral verde na HEAD exata.
-- [ ] Revisão independente na HEAD exata.
+- [x] Causa das duas falhas do CI identificada e correção registrada na branch.
+- [ ] Testes locais executados nesta sessão.
+- [ ] CI integral verde na HEAD final exata.
+- [ ] Revisão independente na HEAD final exata.
 - [x] Produtor não mescla.
