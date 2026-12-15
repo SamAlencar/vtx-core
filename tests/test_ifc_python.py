@@ -49,6 +49,29 @@ class TestIfcPython(unittest.TestCase):
         p = self.r.criar_parede(f, "P2", 2.0, 0.1, 2.5)
         self.assertEqual(self.r.ler_psets(p), {})
 
+    def test_criar_parede_rejeita_dimensoes_nao_positivas_sem_efeito_colateral(self):
+        for campo in ("comprimento", "espessura", "altura"):
+            for valor in (0, -0.1):
+                with self.subTest(campo=campo, valor=valor):
+                    f = self.r.criar_modelo()
+                    dimensoes = {
+                        "comprimento": 5.0,
+                        "espessura": 0.2,
+                        "altura": 3.0,
+                    }
+                    dimensoes[campo] = valor
+
+                    with self.assertRaisesRegex(ValueError, f"{campo} deve ser > 0"):
+                        self.r.criar_parede(
+                            f,
+                            "Parede inválida",
+                            dimensoes["comprimento"],
+                            dimensoes["espessura"],
+                            dimensoes["altura"],
+                        )
+
+                    self.assertEqual(f.by_type("IfcWall"), [])
+
     def test_criar_modelo_ifc2x3_serializa_e_reabre(self):
         # IFC2X3 exige OwnerHistory. Configurar identidade sintética local
         # evita depender de configuração global/credenciais do ambiente CI.
