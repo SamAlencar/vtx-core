@@ -14,6 +14,7 @@ Vigésimo incremento técnico, restrito à regressão do limite máximo de 10 Mi
 ## Verificação e limites
 
 - Teste determinístico adicionado em `tests/test_validar_eventos_auditoria_limite_durante_leitura.py`.
+- Imports do teste organizados conforme os grupos exigidos pelo Ruff após sincronização com a `main`.
 - Exigir CI integral verde e revisão independente na HEAD exata.
 - Sem alteração de produção, JSON Schema, procedimento operacional, coleta, integração, retenção, permissões, A2, custo, deploy ou publicação.
 - Sem logs reais, fontes externas, segredos ou dados pessoais.
