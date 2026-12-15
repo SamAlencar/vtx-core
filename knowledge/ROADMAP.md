@@ -13,7 +13,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F14 — Primeiros clientes | 7 (7) | 22/12/2026 | 31/12/2026 | 1 (1) | 3 dias | — |
 | F1 — Processo e operação de agentes | 11 (11) | 01/01/2027 | 26/01/2027 | 2 (2) | 3 dias | — |
 | F2 — Engenharia de software | 1 (1) | 21/12/2026 | 30/12/2026 | — | — | — |
-| F3 — Segurança e operação | 11 (12) | 31/12/2026 | 23/01/2027 | 1 (1) | 3 dias | 1 |
+| F3 — Segurança e operação | 12 (13) | 12/01/2027 | 21/02/2027 | — | — | 1 |
 | F12 — Catálogo de ferramentas | 4 (4) | 30/12/2026 | 20/01/2027 | — | — | — |
 | F5 — Gestão e conformidade | 1 (1) | 18/12/2026 | 20/12/2026 | 1 (1) | 3 dias | — |
 | F6 — Templates de artefatos | 1 (1) | 30/12/2026 | 21/01/2027 | — | — | — |
@@ -24,7 +24,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F8 — Consolidação e validação | 12 (13) | 11/01/2027 | 18/02/2027 | 2 (3) | 3 a 12 dias | 2 |
 | F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 12/01/2027 | 21/02/2027 | 2 (2) | 3 a 7 dias | — |
 
-- **Geral, só executáveis (89 tarefas; 95 unidades de esforço):** otimista 12/01/2027, realista 21/02/2027.
+- **Geral, só executáveis (90 tarefas; 96 unidades de esforço):** otimista 12/01/2027, realista 21/02/2027.
 - **Backlog inteiro (108 tarefas; 115 unidades de esforço), se todas as liberações viessem na data-base:** otimista 18/01/2027, realista 07/03/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
