@@ -269,6 +269,7 @@
         "src/agentes/harness/executar.ts",
         "src/agentes/harness/index.ts",
         "src/agentes/harness/modelo-falso.ts",
+        "src/agentes/harness/roteamento.ts",
         "src/agentes/jobs/index.ts",
         "src/agentes/jobs/jobs-padrao.ts",
         "src/agentes/jobs/jobs-supabase.ts",
