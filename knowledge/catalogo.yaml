@@ -625,3 +625,30 @@ documentos:
       - docs/planos/2026-12-12-segredos.md
       - knowledge/seguranca/cofre-de-segredos.md
       - knowledge/operacao/contas-de-servico.md
+
+  - caminho: knowledge/templates/projeto.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #101 (merge 575bb16), que atualizou o template de repositório de cliente e seus contratos de bootstrap. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_bootstrap_projeto.py
+      - templates/projeto/README.md
+      - knowledge/INDEX.md
+
+  - caminho: knowledge/engenharia/evals-de-ambiente.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #126 (merge ab42b92), que atualizou este guia no pacote de qualidade e exemplos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-12-12-qualidade-exemplos.md
+      - tests/test_qualidade_exemplos.py
+      - knowledge/INDEX.md
+
+  - caminho: knowledge/engenharia/golden-paths.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #126 (merge ab42b92), que atualizou os exemplos anotados no pacote de qualidade e exemplos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-12-12-qualidade-exemplos.md
+      - tests/test_qualidade_exemplos.py
+      - knowledge/INDEX.md
