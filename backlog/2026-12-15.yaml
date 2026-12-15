@@ -107,4 +107,4 @@ tarefas:
       docs/evidencias/vtx-154-deduplicacao-sha256-2026-12-15.md. Não há
       persistência, RLS, autorização, upload, storage ou integração externa;
       nenhuma conta, bucket, credencial ou custo. CI e revisão independente
-      na HEAD exata pendentes; VTX-154 permanece parcial.
+      na HEAD exata pendentes; VTX-154 permanece parcial. Incremento nesta branch: avaliar_nova_carga calcula bytes disponíveis, uso projetado, limiar projetado e decisão fail-closed quando a carga excederia a cota ou o uso já está acima dela. Testes sintéticos cobrem carga permitida, excesso, uso excedido, limite exato e entradas inválidas. É pré-validação pura: não reserva espaço, não resolve concorrência e não executa upload. Evidência em docs/evidencias/vtx-154-preflight-carga-2026-12-15.md.
