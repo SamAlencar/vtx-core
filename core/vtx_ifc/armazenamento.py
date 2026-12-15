@@ -3,6 +3,8 @@
 O módulo não consulta provedores nem executa operações de armazenamento.
 """
 
+from hashlib import sha256
+
 LIMIARES_ALERTA = (70, 85, 95)
 
 
@@ -28,9 +30,6 @@ def calcular_limiar_alerta(uso_bytes: int, cota_bytes: int) -> int | None:
         if uso_bytes * 100 >= cota_bytes * limiar
     )
     return max(atingidos, default=None)
-
-
-from hashlib import sha256
 
 
 class IndiceDeduplicacaoProjeto:
