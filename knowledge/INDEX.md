@@ -164,7 +164,6 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 
 Lote 10: cinco registros de proveniência dos templates Cursor e memory bank, integrados pelo PR #310 (merge a2ce993), todos ainda em curadoria pendente. Lote 11: padrões locais e troubleshooting (PR #13, merge 3e036c4; atualização de validade no PR #191, merge e5420b3), mapa de codebase, arquitetura de software e bibliotecas/recursos (PR #13, merge 3e036c4); os cinco registros permanecem em curadoria pendente. Lote 12: desenvolvimento seguro (PR #22, merge 4eea6e9) e catálogo de ferramentas (PR #3, merge 21647ba); ambos os documentos já constam do índice e entram no catálogo apenas com proveniência pendente, sem atribuição de maturidade, proprietário ou revisão. Lote 13: sete registros em três grupos de proveniência — contas de serviço, auditoria de acessos, cofre e rotação de segredos (PR #148, merge fe1f443; quatro itens); template de repositório de cliente (PR #101, merge 575bb16; um item); evals de ambiente e golden paths (PR #126, merge ab42b92; dois itens). Referências locais conferidas individualmente; todos permanecem em curadoria pendente. Nenhum valor de segredo foi consultado ou incluído.
 
-
 ## Mapa de uso e carga do catálogo (VTX-300, lote 14)
 
 A classificação orienta descoberta e montagem de contexto; não avalia qualidade, maturidade ou aceite de curadoria. O campo opcional `uso` em `knowledge/catalogo.yaml` é aditivo e retrocompatível. Registros antigos sem esse campo continuam válidos.
