@@ -1,7 +1,7 @@
 # VTX-300 — regressão do conjunto de exclusões de escopo (lote 40)
 
 Data: 15/12/2026  
-Base: main atual após o PR #416.
+Base: `8bcf7921239f5668d7c333f8b94def854e815dc1` (main atual, após o PR #417; descendente do merge #416).
 
 ## Escopo
 
