@@ -135,6 +135,12 @@ documentos:
       - tests/test_dependabot.py
       - .github/dependabot.yml
       - knowledge/processos/pontos-de-aprovacao.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento recorrente para atualização controlada de dependências e GitHub Actions com revisão independente."
+      quando: "Ao revisar ou integrar PR de Dependabot, planejar atualização semanal ou investigar política de agrupamento."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento de funcionalidade sem alteração de dependências; não autoriza relaxar CI ou revisão."
   - caminho: knowledge/processos/cartao-de-partida.md
     tipo: processo
     curadoria: pendente
@@ -143,6 +149,12 @@ documentos:
       - tests/test_contexto_agente.py
       - tests/test_vtx283_onboarding.py
       - AGENTS.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Contrato de bootstrap que orienta o agente sobre papel, limites, contexto, execução e evidências."
+      quando: "Ao revisar o bootstrap/instruções de agentes ou investigar divergência no início de uma tarefa."
+      nao_carregar_por_padrao: "Não carregar integralmente em tarefas de domínio sem alteração do bootstrap; não substitui instruções específicas do projeto."
   - caminho: knowledge/processos/memoria-de-projeto.md
     tipo: processo
     curadoria: pendente
@@ -151,6 +163,12 @@ documentos:
       - tests/test_validar_memoria.py
       - scripts/validar_memoria.py
       - knowledge/templates/memoria-projeto/README.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Especifica o modelo técnico de frescor, checkpoint e compactação da memória persistente de projeto."
+      quando: "Ao criar, validar, compactar ou revisar arquivos de memória de um projeto."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem uso de memória de projeto; não tratar memória antiga como fonte atual sem conferência."
   - caminho: knowledge/processos/versionamento-templates.md
     tipo: processo
     curadoria: pendente
@@ -174,6 +192,12 @@ documentos:
       - tests/test_aprovacao_a2.py
       - tests/test_governanca_aprovacoes.py
       - .github/workflows/testes.yml
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Define os portões de revisão, aprovação e integração aplicáveis ao ciclo de PR e release."
+      quando: "Ao preparar ou revisar um PR, verificar condições de integração ou planejar um release."
+      nao_carregar_por_padrao: "Não carregar em tarefas de exploração ou implementação sem PR/release; não substitui aprovação humana nem autoriza integração."
   - caminho: knowledge/processos/onboarding-agente.md
     tipo: processo
     curadoria: pendente
@@ -182,6 +206,12 @@ documentos:
       - tests/test_pp3.py
       - templates/projeto/docs/instrucoes-de-uso.md
       - docs/planos/2026-12-12-pp3.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de configuração inicial e preparação de um novo agente para atuar nos repositórios VTX."
+      quando: "Ao incorporar um novo agente ou revisar o procedimento de onboarding e seus comandos."
+      nao_carregar_por_padrao: "Não carregar em sessões rotineiras de agentes já configurados nem tratar passos documentados como evidência de execução."
   - caminho: knowledge/processos/metricas-software-house.md
     tipo: processo
     curadoria: pendente
@@ -220,6 +250,12 @@ documentos:
       - knowledge/processos/fluxos/agente-ia.md
       - knowledge/ferramentas/README.md
       - backlog/2026-11-24.yaml
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de entrada para identificar o tipo de projeto, escolher fluxo principal e registrar a ficha de triagem."
+      quando: "Na entrada de um projeto novo, mudança relevante de escopo ou identificação de projeto híbrido."
+      nao_carregar_por_padrao: "Não carregar em execução rotineira após a triagem concluída, salvo reclassificação justificada."
   - caminho: knowledge/processos/operacao-de-agentes.md
     tipo: processo
     curadoria: pendente
@@ -228,6 +264,12 @@ documentos:
       - tests/test_agents_md.py
       - .cursor/rules/papeis/planejamento.mdc
       - knowledge/processos/topologia-de-agentes.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento para definir instruções de tarefa, contexto e memória durante a operação dos agentes."
+      quando: "Ao preparar uma sessão, ajustar instruções/contexto ou manter memória operacional dos agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas de produto sem interação com agentes; não substitui governança nem autoriza o agente a aprovar o próprio trabalho."
   - caminho: knowledge/processos/orientacoes-agentes-ia.md
     tipo: processo
     curadoria: pendente
@@ -236,6 +278,12 @@ documentos:
       - docs/planos/2026-11-26-vtx-221-224.md
       - knowledge/processos/topologia-de-agentes.md
       - knowledge/seguranca/auditoria-de-skills.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Mapa de correspondência das orientações de agentes de IA com os artefatos e instruções mantidos no repositório."
+      quando: "Ao revisar, localizar ou atualizar as orientações canônicas e seus pontos de aplicação nos agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem alteração das instruções dos agentes; não presume que toda orientação mapeada foi executada ou validada em runtime."
   - caminho: knowledge/processos/topologia-de-agentes.md
     tipo: processo
     curadoria: pendente
@@ -244,6 +292,12 @@ documentos:
       - docs/planos/2026-11-26-vtx-221-224.md
       - tests/test_agents_md.py
       - knowledge/processos/operacao-de-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de arquitetura organizacional para papéis, delegação e composição da topologia de agentes."
+      quando: "Ao desenhar, alterar ou diagnosticar a divisão de papéis e a coordenação entre agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas executadas por um único papel sem mudança de topologia; não autoriza um agente a acumular produção e revisão."
   - caminho: knowledge/operacao/suporte-e-sla.md
     tipo: processo
     curadoria: pendente
@@ -297,6 +351,12 @@ documentos:
       - backlog/projeto.yaml
       - knowledge/operacao/hospedagem-por-cliente.md
       - knowledge/processos/porta-para-producao.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo técnico de referência para projetos cujo produto principal é um agente ou recurso de IA embutido."
+      quando: "Ao triar em profundidade, planejar ou implementar um projeto de agente de IA/IA embutida."
+      nao_carregar_por_padrao: "Não carregar em projetos sem componente de IA nem confundir requisitos do fluxo com aceite de implementação."
   - caminho: knowledge/processos/fluxos/manutencao-evolucao.md
     tipo: processo
     curadoria: pendente
