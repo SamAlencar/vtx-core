@@ -67,6 +67,12 @@ class TestLgpdPorProjeto(unittest.TestCase):
             with self.subTest(termo=termo):
                 self.assertIn(termo, texto)
 
+    def test_incidentes_cobrem_comunicacao_e_retencao_regulatoria(self):
+        texto = DOCUMENTO.read_text(encoding="utf-8").casefold()
+        self.assertIn("três dias úteis", texto)
+        self.assertIn("cinco anos", texto)
+        self.assertIn("resolução cd/anpd nº 15/2024", texto)
+
     def test_referencia_ao_guia_geral_e_fontes_primarias(self):
         texto = DOCUMENTO.read_text(encoding="utf-8")
         self.assertIn("[LGPD e compliance técnico](lgpd-compliance.md)", texto)
