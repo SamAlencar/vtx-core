@@ -159,6 +159,8 @@ tarefas:
       Incremento preparatório no PR #435: RPC aditiva vtx_storage_expirar_reservas_lote(integer), lote padrão 250 e teto 1.000, seleção determinística por vencimento/ID com FOR UPDATE SKIP LOCKED e autorização service_role. Teste Vitest estrutural e evidência própria; não comprova execução PostgreSQL nem concorrência real. Migração não aplicada; sem conexão, credenciais, serviço externo, custo, deploy ou produção. VTX-154 permanece parcial; produtor não mescla.
       Incremento preparatório no PR #442: adaptador server-side injetável para chamar vtx_storage_expirar_reservas_lote, com validação de limite e contagem retornada; teste Vitest mockado e evidência própria. Não cria cliente Supabase, scheduler, worker nem execução automática. Sem serviço externo, chaves, custo, deploy, produção ou dado pessoal. VTX-154 permanece parcial; produtor não mescla.
 
+      Incremento preparatório adicional: adicionado contrato pgTAP em templates/api/supabase/tests/vtx154_storage.test.sql para existência das quatro tabelas, RLS forçada, bucket privado/limite, políticas de leitura e privilégios de reserva/confirmação/expiração. Evidência: docs/evidencias/vtx-154-pgtap-preparacao-2026-12-15.md. A suíte requer Supabase local/CLI/Docker e ainda não foi executada; não comprova RLS comportamental, concorrência real ou persistência remota. Nome e project_ref do Supabase Free de desenvolvimento continuam necessários para a etapa remota autorizada; nome do Cloudflare Pages só para validação hospedada posterior. Sem chaves, serviços externos, custo, deploy, produção ou dados pessoais. VTX-154 permanece parcial; produtor não mescla.
+
   - id: VTX-293
     titulo: "Auditoria de uso de acessos"
     area: "Segurança"
