@@ -34,6 +34,7 @@ class TestDoctor(unittest.TestCase):
         (self.raiz / ".env.example").write_text(
             "# OPCIONAL=valor\n", encoding="utf-8"
         )
+        (self.raiz / ".venv").mkdir()
         self.caminhos = {
             "uv": "/bin/uv",
             "node": "/bin/node",
