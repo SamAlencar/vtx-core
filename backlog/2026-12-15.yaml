@@ -24,13 +24,16 @@ tarefas:
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
     notas: >-
-      Incremento adicional F13 no PR desta rodada: iterarTextoSeguro passa a
-      competir a espera pendente de iterator.next() com AbortSignal, rejeitando
-      imediatamente com StreamingInterrompidoError e contagem de fragmentos.
-      Solicita iterator.return() uma única vez sem bloquear o consumidor.
-      Vitest cobre fonte com next() pendente, abort e chamada única a return(),
-      preservando ordem, filtragem de vazio e rejeição de tipo inválido.
-      Não integra streamText/SSE/provedor/runtime; a fonte deve honrar return()
-      e propagar seu próprio cancelamento para interromper operação interna.
-      Checkout sem DNS; validação local não executada. Aguardar CI integral e
-      revisão independente na HEAD exata. VTX-148 permanece parcial.
+      Incremento adicional F13 no PR #360: iterarTextoSeguro compete a espera
+      pendente de iterator.next() com AbortSignal, rejeita imediatamente com
+      StreamingInterrompidoError e contagem de fragmentos, e solicita
+      iterator.return() uma única vez sem bloquear o consumidor. Vitest cobre
+      fonte com next() pendente, abort e chamada única a return(), preservando
+      ordem, filtragem de vazio e rejeição de tipo inválido. Não integra
+      streamText/SSE/provedor/runtime; a fonte deve honrar return() e propagar
+      seu próprio cancelamento para interromper operação interna. CI run
+      49455028667 (#1941) concluiu 18/18 success na HEAD de implementação
+      eb2c811f519c548d032505ba082a10fde6ea47ee. Este commit registra a evidência
+      e exige nova execução integral na HEAD atualizada antes da revisão
+      independente. Checkout sem DNS; validação local não executada. VTX-148
+      permanece parcial.
