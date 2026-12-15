@@ -15,6 +15,8 @@ Décimo lote de classificação estrutural (VTX-300, lote 20): gestão de projet
 
 Lote 21 de registro documental (VTX-300): dez documentos anteriormente sem registro — padrões de código, padrões de projeto/DDD, testes e qualidade, Git/CI/CD, design de APIs, modelagem de dados, frontend web, mobile, UX/UI/acessibilidade e princípios de UX. Cada entrada registra proveniência por identificador curto do commit de origem no histórico do arquivo, referências locais verificáveis e classificação desenvolvimento/sob demanda; curadoria permanece pendente. A evidência de origem não comprova maturidade, proprietário ou revisão. Nenhum desses metadados foi inferido.
 
+Lote 22 de registro documental (VTX-300): dez fichas de ferramentas sem registro — Appwrite, Firebase, Supabase, Cloudflare, Docker, GitHub Actions, Google Workspace, Figma, Vercel e Cursor. A proveniência foi conferida no histórico de cada arquivo e as referências locais foram registradas; nove itens classificados como desenvolvimento/sob demanda e Google Workspace como operacional/sob demanda. Todos permanecem com curadoria pendente, sem inferir maturidade, proprietário ou revisão.
+
 ## Busca por intenção (roteamento)
 
 A descoberta por intenção usa o registro estruturado [roteamento.json](roteamento.json). Cada documento roteável declara gatilhos, palavras-chave, papel recomendado, stack, pré-requisitos, tamanho estimado, última revisão, exemplo canônico e quando não usar.

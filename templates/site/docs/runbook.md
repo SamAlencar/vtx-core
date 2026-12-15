@@ -66,3 +66,16 @@ Ainda falta:
 
 - **Preview do template: feito em 12/12/2026** no Cloudflare Pages (plano Free, projeto `vtx-site-template`, deploy direto de `out/`, branch `preview`) com o projeto Supabase `vtx-site-template-preview` (Free, `sa-east-1`, migração aplicada, advisors de segurança sem alertas). Nenhum projeto de hospedagem é criado pelo template nem pelo CI. Produção continua A2.
 - **Retenção e país: decididos em 12/12/2026** (12 meses a partir do recebimento; dados no Brasil). A limpeza automática (`pg_cron`, diária às 06:17 UTC) já roda no projeto de preview; em cada cliente, aplicar o SQL opcional antes do go-live.
+
+## Contrato de qualidade VTX
+
+<!-- vtx-contract
+tipo_projeto: interno
+risco: baixo
+etapa: planejamento
+aplicabilidade: nao_aplicavel
+justificativa: "Operação ainda não iniciada; instruções serão revistas antes do go-live."
+responsavel: "DevOps/SRE"
+evidencia: "Critérios de ativação e operação serão conferidos no primeiro go-live."
+gate: "Revisar e aprovar o runbook antes de habilitar ambiente operacional."
+-->

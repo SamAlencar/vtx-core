@@ -108,6 +108,21 @@ ESPERADOS_LOTE_20 = {
 }
 
 
+ESPERADOS_LOTE_22 = {
+    "knowledge/ferramentas/backend/appwrite.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/ferramentas/backend/firebase.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/ferramentas/backend/supabase.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/ferramentas/ci-cd/cloudflare.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/ferramentas/ci-cd/docker.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/ferramentas/ci-cd/github-actions.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/ferramentas/comunicacao/google-workspace.md": ("operacional", "sob_demanda"),
+    "knowledge/ferramentas/design/figma.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/ferramentas/hospedagem/vercel.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/ferramentas/ia-dev/cursor.md": ("desenvolvimento", "sob_demanda"),
+}
+
+
+
 class TestCatalogoUsoCarga(unittest.TestCase):
     def test_lote_quatorze_classifica_itens_com_gatilhos_e_exclusoes(self):
         catalogo = yaml.safe_load(
@@ -351,6 +366,31 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                     self.assertNotIn(campo, item)
 
+
+    def test_lote_vinte_e_dois_registra_dez_fichas_com_proveniencia_e_curadoria_pendente(self):
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        registros = {item["caminho"]: item for item in catalogo["documentos"]}
+        self.assertEqual(len(ESPERADOS_LOTE_22), 10)
+        self.assertTrue(set(ESPERADOS_LOTE_22).issubset(registros))
+        for caminho, (classe, carga) in ESPERADOS_LOTE_22.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                uso = item["uso"]
+                self.assertEqual(uso["classe"], classe)
+                self.assertEqual(uso["carga"], carga)
+                self.assertTrue(uso["criterio"].strip())
+                self.assertTrue(uso["quando"].strip())
+                self.assertTrue(uso["nao_carregar_por_padrao"].strip())
+                self.assertEqual(validar_uso(item), [])
+                self.assertEqual(item.get("curadoria"), "pendente")
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                    self.assertNotIn(campo, item)
+
     def test_contagens_consolidadas_de_classificacao_e_curadoria(self):
         catalogo = yaml.safe_load(
             (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
@@ -358,8 +398,8 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         documentos = catalogo["documentos"]
         self.assertEqual(len({item["caminho"] for item in documentos}), len(documentos))
         classificados = [item for item in documentos if "uso" in item]
-        self.assertEqual(len(documentos), 81)
-        self.assertEqual(len(classificados), 81)
+        self.assertEqual(len(documentos), 91)
+        self.assertEqual(len(classificados), 91)
         classes = {
             nome: 0 for nome in ("operacional", "desenvolvimento", "historico")
         }
@@ -368,13 +408,13 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
         self.assertEqual(
-            classes, {"operacional": 33, "desenvolvimento": 47, "historico": 1}
+            classes, {"operacional": 34, "desenvolvimento": 56, "historico": 1}
         )
         self.assertEqual(
-            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 78}
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 88}
         )
         self.assertEqual(
-            sum(item.get("curadoria") == "pendente" for item in documentos), 75
+            sum(item.get("curadoria") == "pendente" for item in documentos), 85
         )
         self.assertEqual(
             sum("curadoria" not in item for item in documentos), 6

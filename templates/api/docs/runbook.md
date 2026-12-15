@@ -31,3 +31,16 @@ Preview e produção são A2 (Samuel): hospedagem, custo e quem recebe dado pess
 ## Dependências
 
 `npm audit --omit=dev` sem alerta antes de cada entrega, ou alerta registrado aqui com motivo e prazo.
+
+## Contrato de qualidade VTX
+
+<!-- vtx-contract
+tipo_projeto: interno
+risco: baixo
+etapa: planejamento
+aplicabilidade: nao_aplicavel
+justificativa: "Operação ainda não iniciada; instruções serão revistas antes do go-live."
+responsavel: "DevOps/SRE"
+evidencia: "Critérios de ativação e operação serão conferidos no primeiro go-live."
+gate: "Revisar e aprovar o runbook antes de habilitar ambiente operacional."
+-->
