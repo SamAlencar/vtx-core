@@ -22,7 +22,7 @@ A franquia é uma linha lógica por usuário/projeto e período: limite_tokens, 
 
 1. O servidor autentica o usuário e resolve o projeto e o plano a partir de fonte confiável; não aceita plano Premium informado pelo cliente.
 2. Antes da chamada, estima um teto de tokens e reserva atomicamente a quantidade na franquia do usuário/projeto.
-3. Se consumidos + reservados + estimativa > limite, a execução é pausada antes de chamar o modelo. Não há cobrança automática nem tentativa de ampliar a franquia.
+3. Se consumidos + reservados + estimativa superar o limite, ou o saldo já estiver zerado, a execução é pausada antes de chamar o modelo. Não há cobrança automática nem tentativa de ampliar a franquia.
 4. Ao terminar, o adaptador fornece contagem real. A reserva é liberada e o consumo real é debitado, inclusive em falha quando houver uso reportado. Se o uso real superar a estimativa, registrar o estouro e pausar ao atingir/superar o limite.
 5. Persistência concorrente deve executar reserva/finalização em transação serializável ou UPDATE condicional atômico por usuário/projeto/período. A função pura deste pacote não substitui esse lock/controle no banco.
 
