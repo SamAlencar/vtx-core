@@ -263,6 +263,7 @@ class TestSincronizarRegras(unittest.TestCase):
                 ' {"nome": "b", "caminho": "x"}]}'
             ),
             '{"clientes": [{"nome": "a", "caminho": "nao-existe"}]}',
+            '{"clientes": [{"nome": "a\\ndesatualizado: falso", "caminho": "x"}]}',
         ]
         with tempfile.TemporaryDirectory() as tmp:
             inventario = Path(tmp) / "inventario.json"

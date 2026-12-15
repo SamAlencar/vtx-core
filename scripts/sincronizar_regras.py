@@ -382,6 +382,12 @@ def verificar_inventario(inventario: Path, versao: str) -> int:
         if not isinstance(caminho_bruto, str) or not caminho_bruto.strip():
             print(f"inventário inválido: {rotulo}.caminho vazio", file=sys.stderr)
             return 2
+        if any(ord(c) < 32 or ord(c) == 127 for c in nome.strip() + caminho_bruto.strip()):
+            print(
+                f"inventário inválido: {rotulo} com caractere de controle",
+                file=sys.stderr,
+            )
+            return 2
         chave = nome.strip().casefold()
         if chave in nomes:
             print(f"inventário inválido: nome duplicado: {nome.strip()}", file=sys.stderr)
