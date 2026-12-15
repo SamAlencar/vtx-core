@@ -16,7 +16,7 @@ class TestFalhaIOFechamentoFluxo(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = Path(diretorio) / "eventos-sinteticos.jsonl"
-            caminho.write_bytes(b"{}\\n")
+            caminho.write_bytes(b"{}\n")
             abrir_original = Path.open
 
             class FluxoComFalhaNoFechamento(io.BytesIO):
@@ -26,7 +26,7 @@ class TestFalhaIOFechamentoFluxo(unittest.TestCase):
 
             def abrir_controlado(instancia, *args, **kwargs):
                 if instancia == caminho:
-                    return FluxoComFalhaNoFechamento(b"{}\\n")
+                    return FluxoComFalhaNoFechamento(b"{}\n")
                 return abrir_original(instancia, *args, **kwargs)
 
             with patch.object(
