@@ -1,6 +1,7 @@
 # VTX-270 — Doctor de ambiente e toolchain
 
-Data: 2026-12-15  
+Data: 2026-12-15
+
 Escopo: núcleo do Doctor; a extensão de artefatos do editor permanece na VTX-284.
 
 ## Comando
