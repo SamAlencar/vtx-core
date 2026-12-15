@@ -2,7 +2,7 @@
 
 import tempfile
 import unittest
-from datetime import date
+import datetime
 from pathlib import Path
 from scripts.validar_catalogo import validar_documentos
 
@@ -25,7 +25,7 @@ class TestVtx300Parte1Integridade(unittest.TestCase):
                        "criterio": "critério", "quando": "gatilho",
                        "nao_carregar_por_padrao": "exclusão"},
                 "referencias": "docs/ref.md"}]}
-            erros = validar_documentos(catalogo, root=root, hoje=date(2026, 12, 15))
+            erros = validar_documentos(catalogo, root=root, hoje=datetime.date(2026, 12, 15))
 
         texto = "\n".join(erros)
         for esperado in ("documentos[0]: registro deve ser objeto",
