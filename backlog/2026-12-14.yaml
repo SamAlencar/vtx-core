@@ -413,18 +413,22 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-orquestrador"
     notas: >-
-      Próxima F11 priorizada após o encerramento de VTX-116. Implementação já
+      Próxima F11 priorizada após o encerramento de VTX-116. Implementação
       existente em scripts/verificar_painel.py e tests/test_verificar_painel.py
-      (PRs #128 e #152): frescor do painel vs backlog, divergência, parada
-      simulada, silêncio quando atualizado, allowlist/segredos/textos privados
-      e códigos de saída da CLI. Incremento atual: teste de regressão para
-      divergência sem histórico de mudança conhecido, que deve falhar fechado.
-      O workflow público do painel-central run 49312798440 concluiu success
-      (3/3 jobs) em 14/12; o log confirma diagnóstico HTTP 200 somente para
-      tek-catalog e execução sem aviso de segredo ausente. Isso NÃO comprova
-      diretamente que PAINEL_LEITURA_TOKEN tem acesso a SamAlencar/vtx-core:
-      o workflow ainda não registra status HTTP para esse endpoint e o painel
-      publicado precede o merge de VTX-116. Manter VTX-249 em andamento até
-      confirmar acesso pós-privatização sem expor token, provar alerta/silêncio
-      em execução operacional e registrar evidência atualizada. Nenhum workflow
-      foi disparado manualmente; nenhum deploy/publicação foi provocado.
+      cobre frescor, divergência, parada simulada, silêncio quando atualizado,
+      allowlist/segredos/textos privados e códigos de saída. Regressão anterior
+      cobre divergência sem histórico de mudança (falha fechada). Este PR
+      acrescenta teste de JSON malformado: exit 2 e stderr sem ecoar o conteúdo.
+      Evidência em docs/evidencias/vtx-249-2026-12-14.md.
+      Inspeção somente leitura do workflow agendado painel-central run
+      49312798440: success, 3/3 jobs (gerar, build e deploy). O passo de
+      diagnóstico executa GET somente nos endpoints de tek-catalog e recebe
+      HTTP 200; não consulta endpoint de SamAlencar/vtx-core. A ausência de
+      aviso de segredo ausente e a variável GH_TOKEN mascarada não comprovam
+      acesso ao repositório vtx-core. O JSON público atual foi lido e informa
+      atualizado_em 2026-12-14T12:00:00-03:00, status saudável e progresso
+      160/300; isso comprova disponibilidade do artefato, não execução do
+      verificador contra o backlog pós-merge nem reflexo do merge VTX-116.
+      Manter VTX-249 em andamento até obter execução operacional com evidência
+      pós-merge e demonstrar o reflexo/alerta. Nenhum workflow foi disparado
+      manualmente e nenhum deploy/publicação foi provocado por este trabalho.
