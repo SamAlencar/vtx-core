@@ -47,7 +47,7 @@ class TestAuditoriaAcessos(unittest.TestCase):
             "## 4. o que nunca registrar no vtx-core",
             "## 5. rotina de auditoria",
             "## 6. critérios para avaliar achados",
-            "## 8. checklist de fechamento",
+            "## 9. checklist de fechamento",
         ):
             self.assertIn(secao, self.normalizado)
 
@@ -56,7 +56,7 @@ class TestAuditoriaAcessos(unittest.TestCase):
         self.assertIn("aguarda a2", self.normalizado)
 
     def test_exemplo_sintetico_e_json_valido_com_rastreabilidade(self):
-        exemplo = self.texto.split("~~~json", 1)[1].split("~~~", 1)[0]
+        exemplo = self.texto.split("```json", 1)[1].split("```", 1)[0]
         registro = json.loads(exemplo)
         campos_obrigatorios = {
             "event_id",
@@ -79,7 +79,7 @@ class TestAuditoriaAcessos(unittest.TestCase):
         self.assertEqual(list(self.validador.iter_errors(registro)), [])
 
     def test_schema_recusa_eventos_invalidos(self):
-        exemplo = self.texto.split("~~~json", 1)[1].split("~~~", 1)[0]
+        exemplo = self.texto.split("```json", 1)[1].split("```", 1)[0]
         registro = json.loads(exemplo)
 
         casos_invalidos = (
@@ -96,7 +96,7 @@ class TestAuditoriaAcessos(unittest.TestCase):
                 self.assertTrue(list(self.validador.iter_errors(evento)))
 
     def test_schema_aceita_campos_opcionais_ausentes_ou_nulos(self):
-        exemplo = self.texto.split("~~~json", 1)[1].split("~~~", 1)[0]
+        exemplo = self.texto.split("```json", 1)[1].split("```", 1)[0]
         registro = json.loads(exemplo)
         registro.pop("actor_ref")
         registro.pop("task_ref")
@@ -119,7 +119,7 @@ class TestAuditoriaAcessos(unittest.TestCase):
             with self.subTest(termo=termo):
                 self.assertIn(termo, self.normalizado)
 
-        exemplo = self.texto.split("~~~json", 1)[1].split("~~~", 1)[0]
+        exemplo = self.texto.split("```json", 1)[1].split("```", 1)[0]
         self.assertNotRegex(exemplo, r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
         self.assertNotIn("@", exemplo)
         self.assertNotRegex(exemplo, r"(?i)(ghp_|sk-|bearer\s)")
@@ -131,7 +131,7 @@ class TestAuditoriaAcessos(unittest.TestCase):
         self.assertIn("sem alteração automática", self.normalizado)
         self.assertIn("não corresponde a conta, pessoa, projeto ou evento real", self.normalizado)
         self.assertIn("https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final", self.texto)
-        self.assertIn("https://cheatsheetseries.owasp.org/cheatsheets/logging_cheat_sheet.html", self.normalizado)
+        self.assertIn("https://cheatsheetseries.owasp.org/cheatsheets/logging-cheat-sheet.html", self.normalizado)
 
 
 if __name__ == "__main__":
