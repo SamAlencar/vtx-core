@@ -56,7 +56,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(erros, [])
 
     def test_processa_muitas_linhas_em_branco_sem_alterar_contagem(self):
-        conteudo = ("\\n" * 100000) + json.dumps(EVENTO_VALIDO)
+        conteudo = ("\n" * 100000) + json.dumps(EVENTO_VALIDO)
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, conteudo)
             quantidade, erros = validar_arquivo(caminho)
