@@ -250,3 +250,26 @@ tarefas:
       VTX-279; por isso VTX-277 permanece em andamento e o ROADMAP gerado não
       muda (status segue pendente). Sem custo, publicação, segredo, dado
       pessoal ou alteração administrativa/global. Produtor não mescla.
+
+  - id: VTX-273
+    titulo: "Supply chain de dependências: SBOM, NOTICE e scanners no CI"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Incremento parcial delimitado no PR #473: workflow dedicado
+      .github/workflows/supply-chain.yml (PR, push na main e agenda semanal)
+      com OSV-Scanner action v2.7.1 fixada por SHA completo, SBOM CycloneDX
+      1.6 com todos os pacotes extraídos, validação estrutural, artefato por
+      30 dias e falha fechada para vulnerabilidade, erro do scanner ou
+      ausência de SBOM; testes de contrato em tests/test_supply_chain_gate.py
+      e evidência em docs/evidencias/vtx-273-incremento-parcial-2026-12-15.md.
+      Dependências VTX-262 e VTX-255 concluídas; inventário de clientes vazio
+      é válido hoje, então a cobertura é a do próprio vtx-core. Parcial
+      nomeada (tarefa G, aceite integral não fechado): falta allowlist SPDX
+      aprovada e gate de licença com bloqueio ou A2 registrado, NOTICE com
+      proveniência verificável, pin da imagem Docker do scanner por digest
+      (hoje tag v2.7.1 no action.yml upstream) e cobertura de repositórios
+      de clientes quando existirem. Sem custo, publicação, segredo, dado
+      pessoal ou A2; status segue pendente e o ROADMAP gerado não muda.
+      Produtor não mescla.
