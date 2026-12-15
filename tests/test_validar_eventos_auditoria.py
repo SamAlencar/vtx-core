@@ -166,7 +166,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
 
 
     def test_limita_diagnosticos_para_arquivo_com_muitas_linhas_invalidas(self):
-        conteudo = "\\n".join("{" for _ in range(MAX_DIAGNOSTICOS + 5))
+        conteudo = chr(10).join("{" for _ in range(MAX_DIAGNOSTICOS + 5))
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, conteudo)
             quantidade, erros = validar_arquivo(caminho)
