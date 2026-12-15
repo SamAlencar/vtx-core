@@ -38,9 +38,20 @@ describe("adaptador server-side de expiração VTX-154", () => {
     },
   );
 
-  it("propaga falha da RPC sem expor detalhes do provedor", async () => {
+  it("normaliza erro retornado pela RPC sem expor detalhes do provedor", async () => {
     const deps = dependencias(null, { message: "detalhe interno simulado" });
     await expect(expirarReservasLote(deps)).rejects.toThrow("RPC de expiração de reservas indisponível");
+  });
+
+  it("normaliza rejeição da Promise da RPC sem expor a mensagem original", async () => {
+    const deps = dependencias();
+    vi.mocked(deps.rpc).mockRejectedValue(new Error("segredo interno do transporte"));
+    const erro = await expirarReservasLote(deps).catch((rejeicao: unknown) => rejeicao);
+
+    expect(erro).toBeInstanceOf(Error);
+    expect((erro as Error).message).toBe("RPC de expiração de reservas indisponível");
+    expect((erro as Error).message).not.toContain("segredo interno do transporte");
+    expect(deps.rpc).toHaveBeenCalledTimes(1);
   });
 
   it.each([null, "2", -1, 1.2, 251, Number.MAX_SAFE_INTEGER])(

@@ -32,9 +32,15 @@ export async function expirarReservasLote(
     throw new Error("limite de expiração deve ser um inteiro entre 1 e 1000");
   }
 
-  const resposta = await deps.rpc("vtx_storage_expirar_reservas_lote", {
-    p_limite: limite,
-  });
+  let resposta: RespostaRpc;
+  try {
+    resposta = await deps.rpc("vtx_storage_expirar_reservas_lote", {
+      p_limite: limite,
+    });
+  } catch {
+    throw new Error("RPC de expiração de reservas indisponível");
+  }
+
   if (resposta.error !== null && resposta.error !== undefined) {
     throw new Error("RPC de expiração de reservas indisponível");
   }
