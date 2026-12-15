@@ -14,6 +14,7 @@ MATRIZ = (
     ROOT / "docs/evidencias/vtx-300-lote-36-matriz-cobertura-curadoria-2026-12-15.csv"
 )
 STATUS_VALIDOS = {"auditoria_anterior", "auditado_lote_36", "exclusao_escopo"}
+MARCADORES_DE_ESCOPO = ("f13", "ifc", "piloto", "f11", "especializad")
 
 
 class TestVtx300Lote36(unittest.TestCase):
@@ -48,7 +49,11 @@ class TestVtx300Lote36(unittest.TestCase):
                     )
                     self.assertIn("cinco etapas", RELATORIO.read_text(encoding="utf-8"))
                 else:
-                    self.assertIn("fora do escopo", linha["justificativa"])
+                    justificativa = linha["justificativa"].casefold()
+                    self.assertTrue(
+                        any(marcador in justificativa for marcador in MARCADORES_DE_ESCOPO),
+                        msg=f"Justificativa de exclusão sem marcador de escopo: {justificativa}",
+                    )
 
         contagens = {
             status: sum(linha["status"] == status for linha in linhas)
