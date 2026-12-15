@@ -150,12 +150,12 @@
         "run_id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "\\\\S"
+          "pattern": "\\S"
         },
         "trace_id": {
           "type": "string",
           "minLength": 1,
-          "pattern": "\\\\S"
+          "pattern": "\\S"
         }
       }
     }
