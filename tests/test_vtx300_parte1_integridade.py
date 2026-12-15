@@ -31,9 +31,9 @@ class TestVtx300Parte1Integridade(unittest.TestCase):
         texto = "\n".join(erros)
         for esperado in ("documentos[0]: registro deve ser objeto",
                          "documentos[1]: caminho inválido",
-                         "metadado ausente ou inválido: tipo",
-                         "metadado ausente ou inválido: maturidade",
-                         "metadado ausente ou inválido: proprietario",
+                         "metadado inválido: tipo",
+                         "metadado inválido: maturidade",
+                         "metadado inválido: proprietario",
                          "revisado_em inválido", "revisar_em_dias inválido",
                          "uso.classe inválida", "referências devem ser uma lista"):
             with self.subTest(esperado=esperado):
