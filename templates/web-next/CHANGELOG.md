@@ -1,5 +1,10 @@
 # Changelog — template web-next
 
+## 1.3.0 — 2026-12-15
+
+- Adicionado `docs/suporte.md` com contrato condicional para perfil cliente, critérios de canal, escopo, SLA e encerramento.
+- Para projetos existentes, copiar e adaptar o documento manualmente; nenhum projeto gerado é atualizado automaticamente.
+
 ## 1.1.0 — 2026-12-15
 
 - Adicionados `src/agentes/harness/streaming-sse.ts` e o teste `tests/unit/streaming-sse.test.ts`: adaptador HTTP SSE genérico para fontes `AsyncIterable<string>`, com serialização segura de eventos, cancelamento externo/do leitor e erro genérico sem exposição de mensagens internas.
