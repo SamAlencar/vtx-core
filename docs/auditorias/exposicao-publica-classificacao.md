@@ -61,7 +61,6 @@ O achado é exposição de informação interna, não evidência de credencial o
 - [Workflow de testes](https://github.com/SamAlencar/vtx-core/blob/main/.github/workflows/testes.yml)
 - [Painel central](https://samalencar.github.io/painel-central/)
 
-
 ## 7. Atualização estrutural da árvore — 14/12/2026
 
 A contagem de 829 arquivos na seção 2 é a fotografia da auditoria original, baseada na HEAD `96b95bc1fceb3896eaee9e4a3beb0164147b9dcf`; não é a contagem atual. Na `main` posterior `0d5d987f5513c33dcaebf0d40209b03121bfa114`, a árvore recursiva consultada pela API contém **881 arquivos versionados**. Foram confirmadas as contagens: `templates/` 299, `docs/` 139, `knowledge/` 116 e `tests/` 99. A distribuição completa, a distinção entre operação e desenvolvimento do próprio repositório e a política de carga constam no [Mapa de classificação do repositório](mapa-classificacao-repositorio.md).
