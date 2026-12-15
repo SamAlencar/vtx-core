@@ -323,6 +323,7 @@
         "tests/unit/modulos-auth.test.ts",
         "tests/unit/modulos-rls.test.ts",
         "tests/unit/monitor.test.ts",
+        "tests/unit/roteamento.test.ts",
         "tsconfig.json",
         "vitest.config.mts"
       ]

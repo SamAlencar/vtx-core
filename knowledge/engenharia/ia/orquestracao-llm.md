@@ -54,7 +54,7 @@ const resultado = await executarAgente({
 });
 ```
 
-A função retorna classe, referência do modelo, orçamento máximo de saída e motivo da decisão. O limiar padrão de 4.000 caracteres é configurável e não equivale a tokens nem constitui benchmark. `fallbackAutorizado` é apenas ilustrativo: não existe fallback padrão nem autorização inferida pela função.
+A função retorna classe, referência do modelo, orçamento máximo de saída e motivo da decisão. Não há provedor conectado por esta entrega; a função pura não chama provedor. O limiar padrão de 4.000 caracteres é configurável e não equivale a tokens nem constitui benchmark. `fallbackAutorizado` é apenas ilustrativo: não existe fallback padrão nem autorização inferida pela função.
 
 O harness atual usa `generateText`; este incremento não declara streaming operacional. O guia define streaming como superfície separada para texto humano: conteúdo parcial não pode disparar tool/efeito; após emissão, erro ou cancelamento deixa a resposta incompleta e não reinicia silenciosamente. O adaptador de streaming real permanece fora deste incremento.
 ## 4. Checklist
