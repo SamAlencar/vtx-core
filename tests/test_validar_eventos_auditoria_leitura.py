@@ -2,12 +2,13 @@
 
 import tempfile
 import unittest
-from hashlib import sha256
-from json import dumps
 from pathlib import Path
 from unittest.mock import patch
 
 from scripts.validar_eventos_auditoria import validar_arquivo
+
+hashlib = __import__("hashlib")
+json = __import__("json")
 
 
 EVENTO_SINTETICO = {
@@ -27,9 +28,9 @@ class TestLeituraSinteticaArquivoAuditoria(unittest.TestCase):
     def test_le_arquivo_sintetico_em_modo_binario_sem_alterar_fonte(self):
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = Path(diretorio) / "eventos-sinteticos.jsonl"
-            conteudo = (dumps(EVENTO_SINTETICO) + "\n").encode("utf-8")
+            conteudo = (json.dumps(EVENTO_SINTETICO) + "\n").encode("utf-8")
             caminho.write_bytes(conteudo)
-            hash_antes = sha256(caminho.read_bytes()).hexdigest()
+            hash_antes = hashlib.sha256(caminho.read_bytes()).hexdigest()
 
             abrir_original = Path.open
             modos_abertura = []
@@ -45,7 +46,7 @@ class TestLeituraSinteticaArquivoAuditoria(unittest.TestCase):
             ):
                 quantidade, erros = validar_arquivo(caminho)
 
-            hash_depois = sha256(caminho.read_bytes()).hexdigest()
+            hash_depois = hashlib.sha256(caminho.read_bytes()).hexdigest()
 
         self.assertEqual(quantidade, 1)
         self.assertEqual(erros, [])
