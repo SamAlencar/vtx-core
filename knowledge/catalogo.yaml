@@ -1036,18 +1036,20 @@ documentos:
   - caminho: knowledge/seguranca/rotacao-de-segredos.md
     tipo: processo
     curadoria: pendente
-    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    evidencia: "VTX-290; procedimento ampliado com ordem de rotação, critérios de validação, rollback, comunicação e ensaio sintético com medição sanitizada. A evidência de CI comprova somente o simulador local; rotação real permanece dependente de A2."
     referencias:
       - tests/test_segredos.py
-      - docs/planos/2026-12-12-segredos.md
+      - tests/test_rotacao_segredos.py
+      - scripts/ensaiar_rotacao_segredos.py
+      - docs/evidencias/vtx-290-ensaio-rotacao-2026-12-15.md
       - knowledge/seguranca/cofre-de-segredos.md
       - knowledge/operacao/contas-de-servico.md
     uso:
       classe: operacional
       carga: sob_demanda
-      criterio: "É um procedimento acionado por evento, não necessário para tarefas comuns."
+      criterio: "Procedimento de rotação e revogação com ensaio sintético e critérios operacionais sanitizados."
       quando: "Somente durante rotação, revogação ou suspeita de exposição; respeitar os portões de aprovação existentes."
-      nao_carregar_por_padrao: "Não carregar em tarefas comuns de desenvolvimento; não incluir valores de segredos em contexto, logs ou comentários."
+      nao_carregar_por_padrao: "Não carregar em tarefas comuns; não autoriza alteração real de credenciais, contas, Secrets, Environments ou permissões sem A2."
 
   - caminho: knowledge/templates/projeto.md
     tipo: template
