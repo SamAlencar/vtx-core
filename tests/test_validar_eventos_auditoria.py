@@ -6,6 +6,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.validar_eventos_auditoria import (
     MAX_ARQUIVO_BYTES,
@@ -373,6 +374,45 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(codigo, 1)
         self.assertIn("não foi possível ler o arquivo ou o schema", stderr.getvalue())
         self.assertNotIn("CAMINHO-INTERNO-NAO-EXIBIR", stderr.getvalue())
+
+    def test_falha_de_leitura_apos_evento_valido_descarta_contagem_parcial(self):
+        evento = json.dumps(EVENTO_VALIDO).encode("utf-8") + b"\n"
+        marcador = "FALHA-INTERNA-NAO-EXIBIR"
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, evento)
+            abrir_original = Path.open
+
+            class FluxoComFalhaAposPrimeiroRegistro(io.BytesIO):
+                def __init__(self, conteudo):
+                    super().__init__(conteudo)
+                    self.primeira_leitura = True
+
+                def readline(self, size=-1):
+                    if self.primeira_leitura:
+                        self.primeira_leitura = False
+                        return super().readline(size)
+                    raise OSError(marcador)
+
+            def abrir_com_falha(instancia, *args, **kwargs):
+                if instancia == caminho:
+                    return FluxoComFalhaAposPrimeiroRegistro(evento)
+                return abrir_original(instancia, *args, **kwargs)
+
+            with patch.object(Path, "open", autospec=True, side_effect=abrir_com_falha):
+                quantidade, erros = validar_arquivo(caminho)
+                stderr = io.StringIO()
+                with contextlib.redirect_stderr(stderr):
+                    codigo = main([str(caminho)])
+
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(erros, ["não foi possível ler o arquivo ou o schema"])
+        self.assertEqual(codigo, 1)
+        self.assertEqual(
+            stderr.getvalue().strip(),
+            "não foi possível ler o arquivo ou o schema",
+        )
+        self.assertNotIn(marcador, stderr.getvalue())
+        self.assertNotIn(str(caminho), stderr.getvalue())
 
     def test_schema_invalido_falha_de_forma_generica_sem_expor_caminho(self):
         with tempfile.TemporaryDirectory() as diretorio:
