@@ -663,18 +663,19 @@ documentos:
   - caminho: knowledge/seguranca/lgpd-por-projeto.md
     tipo: guia
     curadoria: pendente
-    evidencia: "Origem verificável: PR #148 (merge fe1f443), que alterou este documento de dados pessoais e LGPD por projeto. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), que criou o documento inicial. Incremento VTX-291: guia operacional ampliado com registro preenchível por categoria/finalidade, matriz de acesso, retenção e eliminação, fornecedores/transferências, direitos, incidentes e checklist de entrega; teste de contrato em tests/test_lgpd_por_projeto.py. Curadoria permanece pendente; esta atualização não atribui proprietário ou data de revisão."
     referencias:
       - knowledge/seguranca/lgpd-compliance.md
       - knowledge/seguranca/cofre-de-segredos.md
       - knowledge/seguranca/isolamento-clientes.md
       - knowledge/processos/governanca-e-aprovacoes.md
+      - tests/test_lgpd_por_projeto.py
     uso:
       classe: operacional
       carga: sob_demanda
-      criterio: "Checklist operacional de finalidade, base legal, dados, acesso, retenção e exclusão por projeto."
+      criterio: "Registro por projeto de finalidade, base legal, categorias, papéis, acesso, retenção, eliminação e evidências, com checklist de entrega."
       quando: "Ao iniciar ou alterar tratamento de dados pessoais em projeto de cliente ou preparar sua entrega documental."
-      nao_carregar_por_padrao: "Não carregar em projeto sem tratamento de dados pessoais; não autoriza tratamento nem substitui avaliação jurídica."
+      nao_carregar_por_padrao: "Não carregar em projeto sem tratamento de dados pessoais; não autoriza coleta, importação, acesso ou compartilhamento nem substitui avaliação jurídica/A2."
 
   - caminho: knowledge/operacao/contas-e-acessos.md
     tipo: referencia
