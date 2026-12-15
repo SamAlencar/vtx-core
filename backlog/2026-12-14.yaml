@@ -113,8 +113,8 @@ tarefas:
     responsavel: "agente-orquestrador"
     notas: |
       Aceite original: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.
-      Curadoria incremental: 6 registros completos, 57 em curadoria pendente e 46 documentos ainda sem registro no catálogo; pendentes não contam como maturidade validada. VTX-300 segue em andamento, sem inferir maturidade, proprietário ou revisão. Evidência individual por documento, PR/merge de origem e referências locais está em knowledge/catalogo.yaml.
-      Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações: #279 (096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7), #294 (5858e6d); nono lote #298 (0937bc5). Décimo lote integrado pelo PR #310 (merge a2ce993). Décimo primeiro lote: cinco registros com proveniência no PR #13 (merge 3e036c4) e atualização dos modelos de memória no PR #191 (merge e5420b3); PR #330 integrado, com os cinco registros ainda pendentes de curadoria. Décimo segundo lote: desenvolvimento seguro (PR #22, merge 4eea6e9) e catálogo de ferramentas (PR #3, merge 21647ba), dois registros com referências locais verificadas e curadoria pendente; este incremento aguarda revisão independente. ROADMAP derivado de scripts/gerar_roadmap.py.
+      Curadoria incremental na cadeia empilhada PR #336 (lote 12) + lote 13: 6 registros completos, 64 em curadoria pendente e 39 documentos sem registro; antes do lote 13, a HEAD do PR #336 tinha 6 completos, 57 pendentes e 46 sem registro. PR #336 integrado no merge cbb3868; o lote 13 permanece em revisão. A contagem 6/64/39 descreve a cadeia após o lote 13, ainda não integrada à main. Pendentes não contam como maturidade validada. VTX-300 segue em andamento, sem inferir maturidade, proprietário ou revisão. Evidência individual por documento, PR/merge de origem e referências locais está em knowledge/catalogo.yaml.
+      Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações: #279 (096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7), #294 (5858e6d); nono lote #298 (0937bc5). Décimo lote integrado pelo PR #310 (merge a2ce993). Décimo primeiro lote: cinco registros com proveniência no PR #13 (merge 3e036c4) e atualização dos modelos de memória no PR #191 (merge e5420b3); PR #330 integrado, com os cinco registros ainda pendentes de curadoria. Décimo segundo lote: desenvolvimento seguro (PR #22, merge 4eea6e9) e catálogo de ferramentas (PR #3, merge 21647ba), dois registros com referências locais verificadas e curadoria pendente; PR #336 integrado no merge cbb3868; o lote 13 permanece em revisão. Décimo terceiro lote: sete documentos em três grupos de proveniência — quatro do PR #148 (merge fe1f443), um do PR #101 (merge 575bb16) e dois do PR #126 (merge ab42b92); todos com curadoria pendente e referências locais verificadas item a item. O lote 13 foi desenvolvido sobre a HEAD do PR #336, agora integrada; aguarda CI/revisão próprios e permanece não integrado. ROADMAP derivado de scripts/gerar_roadmap.py.
   - id: VTX-076
     titulo: "Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts"
     area: "Automação"
@@ -332,7 +332,7 @@ tarefas:
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
     notas: >-
-      Dependências internas VTX-020 e VTX-109 verificadas concluídas. Base documental e testes de contrato existentes preservados. Incremento no PR desta rodada: scripts/sandbox_codigo.py implementa runner Python para Docker Engine local; valida referência repositório@sha256 e presença exata no inventário local, não faz pull, aceita somente arquivo regular não symlink até 1 MiB, copia apenas main.py para scratch fora do checkout e usa rede none, rootfs/mount read-only, UID/GID 65532, cap-drop ALL, no-new-privileges, limites 256 MiB/1 CPU/64 PIDs/timeout até 30 s, tmpfs restrito e limpeza por CID. tests/test_sandbox_execucao.py usa Docker simulado para flags, digest, scratch de arquivo único, falha fechada e limpeza após timeout; não prova isolamento do kernel. Evidência atualizada em docs/evidencias/vtx-147-sandbox-2026-12-14.md. Não houve Docker real, imagem aprovada fornecida, pull, canário de rede/arquivo, ensaio de outro projeto, timeout/limites reais ou execução de agente Cursor/VS Code; runtime do editor ainda não está imposto. Sem custo, serviço externo, MCP, segredo, credencial ou dado de cliente. VTX-147 permanece em andamento até ensaios operacionais e revisão independente.
+      Incremento documental e teste de contrato. Dependências internas VTX-020 e VTX-109 verificadas concluídas. Criado knowledge/seguranca/sandbox-codigo-ia.md com perfil Docker local para código gerado (sem rede, rootfs read-only, mount temporário somente leitura, usuário não root, capabilities removidas, no-new-privileges, limites de CPU/memória/processos/tempo e imagem local por digest) e perfil prescritivo separado para agentes em worktree descartável, sem segredos, home, outros projetos ou docker.sock. tests/test_sandbox_codigo_ia.py verifica o contrato documental e as dependências. Limite explícito: nenhum contêiner foi executado; o teste não prova fuga real, rede, arquivo-canário, isolamento entre projetos, timeout ou remoção; runtime Cursor/VS Code ainda não está forçado. Sem custo, serviço externo, MCP, credencial ou dado de cliente. Novo incremento de testes no PR: dois testes estáticos cobrem o perfil prescritivo de worktree dos agentes (workspace único, exclusão de credenciais/host, rede desligada, usuário não root, rootfs somente leitura e mount gravável restrito) e impedem que a documentação apresente prescrição como execução. Evidência atualizada em docs/evidencias/vtx-147-sandbox-2026-12-14.md. Não executa Docker nem prova isolamento operacional; VTX-147 permanece em andamento até ensaios reais e revisão independente.
   - id: VTX-148
     titulo: 'Orquestração de LLM: roteamento por modelo, streaming e fallback'
     area: "IA aplicada"
@@ -451,3 +451,27 @@ tarefas:
       Evidência e limites em docs/evidencias/vtx-249-watchdog-2026-12-14.md.
       Primeira execução agendada ainda pendente; workflow painel-central externo
       segue sem evidência de leitura de vtx-core. VTX-249 permanece em andamento.
+
+  - id: VTX-285
+    titulo: "Exemplo ponta a ponta plug and play"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-qa"
+    notas: >-
+      Incremento documental parcial do PR #337, rebaseado na main
+      08730c635c9790b65184eb2f00e53ace67b825a3. A seção VTX-285 em knowledge/engenharia/golden-paths.md
+      distingue fluxo descrito de evidência real. API GitHub confirma PRs
+      #144, #147, #148, #149 e #150 criados e mesclados; tempos abertura
+      → merge em UTC: 13m41s, 12m23s, 7m52s, 4m39s e 20m12s. Esses intervalos
+      são ciclo de PR, não tempo de trabalho no editor. PR #146 foi fechado
+      sem merge; #145 é registro de decisão A2, não execução do caminho.
+      Nos cinco PRs, GET reviews retornou lista vazia; a API de comentários
+      retornou 11 comentários, todos da conta SamAlencar e com veredito
+      Mudanças necessárias. Não inferir aprovação independente nem contagem
+      de aprovações a partir disso. Não foi encontrada evidência de execuções
+      identificadas separadamente em Cursor e VS Code. Pendências nomeadas:
+      evidência de uso real dos dois editores; tempo de trabalho medido em
+      cada editor; contagem rastreável de aprovações por execução e identidade
+      aprovadora verificável; walkthrough ponta a ponta reproduzível e
+      revisão independente. VTX-285 permanece em andamento; sem conclusão
+      antecipada, A2, custo, publicação ou deploy.
