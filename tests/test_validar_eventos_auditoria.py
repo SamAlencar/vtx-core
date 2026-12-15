@@ -382,7 +382,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             quantidade, erros = validar_arquivo(caminho, schema_path)
         self.assertEqual(quantidade, 0)
         self.assertEqual(erros, ["não foi possível ler o arquivo ou o schema"])
-        self.assertNotIn("SCHEMA-INTERNO-NAO-EXIBIR", " ".join(erros"))
+        self.assertNotIn("SCHEMA-INTERNO-NAO-EXIBIR", " ".join(erros))
 
 
 if __name__ == "__main__":
