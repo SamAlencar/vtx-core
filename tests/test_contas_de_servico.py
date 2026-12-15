@@ -18,7 +18,7 @@ class TestContasDeServico(unittest.TestCase):
             "identidade técnica dedicada",
             "nunca usar, compartilhar",
             "conta pessoal",
-            "por projeto e ambiente",
+            "cada projeto e ambiente recebe identidade própria",
         ):
             with self.subTest(termo=termo):
                 self.assertIn(termo, self.normalizado)
