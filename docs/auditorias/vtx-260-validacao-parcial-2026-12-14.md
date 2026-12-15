@@ -64,3 +64,34 @@ Após a mudança administrativa de status da VTX-302 para `aguardando`, o job `q
 **Não declarar auditoria integral nem concluir VTX-260.** Permanecem pendentes a inspeção de 100% das alterações e configurações críticas, amostragem representativa das demais áreas, testes operacionais da seção 6 do procedimento, verificação das integrações/backup/restauração, análise de instabilidade do CI em janela comparável, disposição/revisão independente de todos os achados e validação técnica ampla prevista no aceite.
 
 Nenhuma configuração, permissão, visibilidade, credencial, branch protection, publicação, integração ou dado foi alterado. Nenhuma despesa foi incorrida. Nenhuma decisão A2 foi tomada ou presumida.
+
+## 7. Amostra de duração e estabilidade do CI (incremento em 14/12/2026)
+
+A pendência de duração/instabilidade recebeu uma primeira medição reproduzível por leitura dos logs dos jobs, sem executar código localmente. Foram selecionadas oito execuções do workflow `testes`, evento `push`, todas concluídas em 14/12/2026. Em cada execução, os 18 jobs terminaram com sucesso (18/18); não houve falha, cancelamento ou job ignorado na amostra.
+
+| Run | HEAD (prefixo) | Jobs | unittest (s) | qualidade (s) | ci-required (s) |
+|---|---|---:|---:|---:|---:|
+| [49416653500](https://github.com/SamAlencar/vtx-core/actions/runs/49416653500) | `a68c417` | 18/18 | 53,180 | 31,660 | 0,268 |
+| [49418063704](https://github.com/SamAlencar/vtx-core/actions/runs/49418063704) | `99e7531` | 18/18 | 51,175 | 36,962 | 0,314 |
+| [49421685196](https://github.com/SamAlencar/vtx-core/actions/runs/49421685196) | `e608cd5` | 18/18 | 57,388 | 44,178 | 0,383 |
+| [49422708054](https://github.com/SamAlencar/vtx-core/actions/runs/49422708054) | `8d6711f` | 18/18 | 74,511 | 46,723 | 0,279 |
+| [49423714689](https://github.com/SamAlencar/vtx-core/actions/runs/49423714689) | `c8ca6c5` | 18/18 | 68,552 | 42,235 | 0,305 |
+| [49406200240](https://github.com/SamAlencar/vtx-core/actions/runs/49406200240) | `b371d67` | 18/18 | 67,396 | 33,290 | 0,228 |
+| [49408337002](https://github.com/SamAlencar/vtx-core/actions/runs/49408337002) | `2afc73f` | 18/18 | 54,532 | 34,494 | 1,569 |
+| [49424359504](https://github.com/SamAlencar/vtx-core/actions/runs/49424359504) | `5811c89` | 18/18 | 56,300 | 39,863 | 0,247 |
+
+**Resumo da amostra (segundos):**
+
+| Job | Mínimo | Mediana | Máximo |
+|---|---:|---:|---:|
+| `unittest` | 51,175 | 56,844 | 74,511 |
+| `qualidade` | 31,660 | 38,413 | 46,723 |
+| `ci-required` | 0,228 | 0,292 | 1,569 |
+
+**Método e limites:** duração calculada pela diferença entre o primeiro e o último timestamp presentes no log de cada job. É uma aproximação observável do tempo no runner, não o campo oficial de duração da API; inclui inicialização/finalização que apareçam nos logs e não mede espera em fila. A amostra cobre oito execuções push concentradas em uma única data e janela inferior a duas horas; não demonstra tendência mensal, comportamento de PR, causas de flutuação, nem estabilidade longitudinal. Não foram inferidos resultados de outros jobs a partir dessas três métricas: a conclusão 18/18 foi verificada separadamente para cada run pela API de jobs.
+
+**Correção de síntese anterior:** os valores de mínimo/mediana/máximo agora foram recalculados diretamente dos timestamps acima; esta tabela substitui qualquer resumo numérico aproximado comunicado antes desta consolidação.
+
+## 8. Validações desta alteração documental
+
+Nenhum teste, lint ou gerador foi executado localmente. A alteração será submetida ao workflow obrigatório do PR, que executa `unittest` com medição de cobertura, `ruff`/mypy, markdownlint, validadores de backlog e a verificação de paridade do ROADMAP por `scripts/gerar_roadmap.py`. O resultado do CI será reportado somente para a HEAD exata do PR. Como o status VTX-260 permanece `em andamento`, a atualização do diário não altera o conjunto de tarefas pendentes nem deve alterar o conteúdo gerado do ROADMAP.
