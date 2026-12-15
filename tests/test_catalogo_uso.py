@@ -331,6 +331,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
         )
         registros = {item["caminho"]: item for item in catalogo["documentos"]}
+        self.assertEqual(len(ESPERADOS_LOTE_20), 11)
         self.assertTrue(set(ESPERADOS_LOTE_20).issubset(registros))
         for caminho, (classe, carga) in ESPERADOS_LOTE_20.items():
             with self.subTest(caminho=caminho):
