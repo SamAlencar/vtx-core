@@ -9,6 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "knowledge/engenharia/ia/orquestracao-llm.md"
 PROJETO = ROOT / "backlog/projeto.yaml"
+ROTEAMENTO = ROOT / "templates/web-next/src/agentes/harness/roteamento.ts"
 
 
 class TestOrquestracaoLLM(unittest.TestCase):
@@ -47,8 +48,15 @@ class TestOrquestracaoLLM(unittest.TestCase):
     def test_limites_logs_e_estado_nao_alegam_integracao(self):
         self.assertIn("Timeout de ponta a ponta", self.texto)
         self.assertIn("Logs e métricas não devem permitir reconstruir prompt", self.texto)
-        self.assertIn("não chama provedor", self.texto)
+        self.assertIn("Não importa SDK nem chama provedor", ROTEAMENTO.read_text(encoding="utf-8"))
         self.assertIn("Não há provedor conectado", self.texto)
+
+
+    def test_exemplo_executavel_e_independente_de_provedor_tem_funcao_testada(self):
+        codigo = ROTEAMENTO.read_text(encoding="utf-8")
+        self.assertIn("export function rotearModelo", codigo)
+        self.assertIn("ModelosRoteamento", codigo)
+        self.assertIn("não declara streaming operacional", self.texto)
 
 
 if __name__ == "__main__":
