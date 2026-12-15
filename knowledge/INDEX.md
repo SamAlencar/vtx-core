@@ -54,6 +54,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
+| coordenar tarefas concorrentes, filas e locks | [Concorrência e filas](processos/concorrencia-e-filas.md) (VTX-297) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
 | retomar tarefa pausada | [Memória de projeto](processos/memoria-de-projeto.md) |
 | usar biblioteca ou repositório externo | [Protocolo search-first](processos/busca-de-repositorios.md), [simulações VTX-267](../docs/auditorias/vtx-267-simulacoes-search-first.md) e [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
