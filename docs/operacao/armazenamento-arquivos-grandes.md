@@ -54,7 +54,7 @@ Não implementar upload real nesta tarefa: os protocolos acima são orientação
 - Tráfego somente por HTTPS/TLS. Manter buckets privados por padrão; URLs assinadas curtas e geradas após autorização. Não registrar URL assinada, token, conteúdo, nome sensível ou chave em logs.
 - No Supabase, usar JWT do usuário e RLS para autorização por projeto; a chave service_role ignora RLS e só pode existir no servidor, nunca em browser, prompt ou log.
 - No R2, usar credenciais de escopo mínimo e separadas por ambiente. Não reutilizar credenciais de administração no cliente. A criptografia em repouso gerenciada pelo R2 é controle do provedor, não substitui gestão de acesso, política de retenção ou avaliação contratual.
-- Backup não é sinônimo de replicação nem versionamento. Definir cópia independente da conta/provedor, retenção, teste de restauração e RPO/RTO medidos. O guia [Backup e restauração](backup-e-restauracao.md) já determina que destino externo, retenção paga e infraestrutura adicional são A2; sem destino externo existente, registrar a limitação e não alegar backup externo operacional.
+- Backup não é sinônimo de replicação nem versionamento. Definir cópia independente da conta/provedor, retenção, teste de restauração e RPO/RTO medidos. O guia [Backup e restauração](../../knowledge/operacao/backup-e-restauracao.md) já determina que destino externo, retenção paga e infraestrutura adicional são A2; sem destino externo existente, registrar a limitação e não alegar backup externo operacional.
 - Nunca incluir arquivos reais de cliente, modelos BIM privados, dumps, credenciais ou dados pessoais em fixtures, commits ou testes. Usar arquivos sintéticos.
 
 ## 5. Limites de alerta e parada antes de custo
