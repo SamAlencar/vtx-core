@@ -27,11 +27,11 @@ describe("expiração de reservas VTX-154 em lotes", () => {
   it("é restrita ao backend confiável e valida limite finito", () => {
     expect(sql).toContain("security definer");
     expect(sql).toContain("set search_path = pg_catalog, public, auth");
-    expect(sql).toContain(
-      "revoke all on function public.vtx_storage_expirar_reservas_lote(integer) from public, anon, authenticated",
+    expect(sql).toMatch(
+      /revoke all on function public\\.vtx_storage_expirar_reservas_lote\\(integer\\)\\s+from public, anon, authenticated/,
     );
-    expect(sql).toContain(
-      "grant execute on function public.vtx_storage_expirar_reservas_lote(integer) to service_role",
+    expect(sql).toMatch(
+      /grant execute on function public\\.vtx_storage_expirar_reservas_lote\\(integer\\)\\s+to service_role/,
     );
     const corpo = corpoDaExpiracaoEmLote();
     expect(corpo).toContain("coalesce(auth.role(), '') <> 'service_role'");
