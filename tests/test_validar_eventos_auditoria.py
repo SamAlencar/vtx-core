@@ -1,4 +1,4 @@
-"""VTX-293: validação local de eventos JSONL sanitizados."""
+""""VTX-293: validação local de eventos JSONL sanitizados."""
 
 import contextlib
 import io
@@ -47,6 +47,20 @@ class TestValidarEventosAuditoria(unittest.TestCase):
     def test_valida_varios_eventos_e_ignora_linhas_em_branco(self):
         conteudo = "\n".join(
             (json.dumps(EVENTO_VALIDO), "", json.dumps(EVENTO_VALIDO))
+        )
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, conteudo)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 2)
+        self.assertEqual(erros, [])
+
+    def test_preserva_separador_unicode_dentro_de_string_e_aceita_crlf(self):
+        evento = {**EVENTO_VALIDO, "purpose": "auditoria\u2028sintetica"}
+        conteudo = (
+            json.dumps(evento, ensure_ascii=False)
+            + "\r\n"
+            + json.dumps(EVENTO_VALIDO)
+            + "\r\n"
         )
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, conteudo)
