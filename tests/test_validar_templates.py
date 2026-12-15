@@ -6,9 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import yaml
-
 from scripts.validar_templates import validar
-
 
 RAIZ = Path(__file__).resolve().parents[1]
 BOOTSTRAP = RAIZ / "scripts/bootstrap_projeto.sh"

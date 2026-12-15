@@ -6,7 +6,6 @@ from pathlib import Path
 
 import yaml
 
-
 DOCUMENTOS = {
     "arquitetura": "docs/arquitetura.md",
     "plano": "docs/plano.md",
