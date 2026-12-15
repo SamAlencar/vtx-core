@@ -209,6 +209,8 @@ grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,tex
 -- Confirmação exclusivamente servidor-servidor: service_role nunca vai ao cliente.
 grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) to service_role;
 grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
+revoke all on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) from public, anon, authenticated;
+grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) to service_role;
 ) then
    raise exception 'chave deve ser aleatória e limitada ao projeto' using errcode = '22023';
  end if;
