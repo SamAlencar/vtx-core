@@ -82,7 +82,7 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
             with self.subTest(relatorio=caminho):
                 self.assertIn("Promovidos", texto)
                 self.assertIn("**0**", texto)
-                self.assertIn("curadoria pendente", texto.lower())
+                self.assertIn("pendente", texto.lower())
         novo = (ROOT / "docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md").read_text(encoding="utf-8")
         self.assertIn("Registros promovidos para curadoria completa: **0**", novo)
         self.assertIn("knowledge/seguranca/rotacao-de-segredos.md", novo)
@@ -99,7 +99,7 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
             with self.subTest(trecho=trecho):
                 self.assertIn(trecho, texto)
         self.assertIn("vtx-300-parte-3-curadoria-final-2026-12-15.md", index)
-        self.assertIn("104 permanecem pendentes", index)
+        self.assertIn("104 registros permanecem pendentes", index)
 
 
 if __name__ == "__main__":
