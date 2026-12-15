@@ -9,11 +9,27 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import jsonschema
 
 RAIZ = Path(__file__).resolve().parents[1]
 SCHEMA = RAIZ / "knowledge/seguranca/auditoria-de-acessos.schema.json"
+MAX_ARQUIVO_BYTES = 10 * 1024 * 1024
+MAX_LINHA_BYTES = 256 * 1024
+
+
+class JSONDuplicadoError(ValueError):
+    """Indica chave repetida em objeto JSON."""
+
+
+def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any]:
+    objeto: dict[str, Any] = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            raise JSONDuplicadoError
+        objeto[chave] = valor
+    return objeto
 
 
 def _caminho_erro(erro: jsonschema.ValidationError) -> str:
@@ -22,29 +38,43 @@ def _caminho_erro(erro: jsonschema.ValidationError) -> str:
 
 
 def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, list[str]]:
-    """Valida linhas JSON não vazias sem incluir valores dos eventos nos erros."""
+    """Valida JSONL limitado em tamanho sem incluir valores dos eventos nos erros."""
     try:
+        with caminho.open("rb") as arquivo:
+            conteudo = arquivo.read(MAX_ARQUIVO_BYTES + 1)
+        if len(conteudo) > MAX_ARQUIVO_BYTES:
+            return 0, ["arquivo excede o limite de tamanho permitido"]
+        texto = conteudo.decode("utf-8")
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         jsonschema.Draft202012Validator.check_schema(schema)
         validador = jsonschema.Draft202012Validator(
             schema, format_checker=jsonschema.FormatChecker()
         )
-        linhas = caminho.read_text(encoding="utf-8").splitlines()
+        linhas = texto.splitlines()
     except (OSError, UnicodeError, json.JSONDecodeError, jsonschema.SchemaError):
         return 0, ["não foi possível ler o arquivo ou o schema"]
 
     quantidade = 0
     erros: list[str] = []
-    for numero, texto in enumerate(linhas, start=1):
-        if not texto.strip():
+    for numero, linha in enumerate(linhas, start=1):
+        if not linha.strip():
+            continue
+        if len(linha.encode("utf-8")) > MAX_LINHA_BYTES:
+            erros.append(f"linha {numero}: excede o limite de tamanho permitido")
             continue
         try:
-            evento = json.loads(texto)
-        except json.JSONDecodeError:
-            erros.append(f"linha {numero}: JSON inválido")
+            evento = json.loads(
+                linha, object_pairs_hook=_objeto_sem_chaves_duplicadas
+            )
+        except (json.JSONDecodeError, JSONDuplicadoError):
+            erros.append(f"linha {numero}: JSON inválido ou com chave duplicada")
             continue
 
         quantidade += 1
+        if not isinstance(evento, dict):
+            erros.append(f"linha {numero}: $ deve ser um objeto JSON")
+            continue
+
         for erro in sorted(validador.iter_errors(evento), key=_caminho_erro):
             erros.append(
                 f"linha {numero}: {_caminho_erro(erro)} "
