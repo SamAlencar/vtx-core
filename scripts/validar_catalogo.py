@@ -149,7 +149,7 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
             referencias_vistas.add(referencia)
             try:
                 destino = (root / referencia).resolve()
-            except (OSError, RuntimeError):
+            except (OSError, RuntimeError, ValueError):
                 erros.append(
                     f"{caminho}: referência inválida ou não resolvível: {referencia}"
                 )
