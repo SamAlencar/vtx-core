@@ -41,9 +41,16 @@ tarefas:
       arquitetura, plano e runbook nos esqueletos api, site e web-next; teste de
       bootstrap gera os três tipos, valida os contratos e confirma runbook obrigatório
       sob risco alto. Inventário atualizado e versões individuais elevadas. a entrada única deste diário consolida os incrementos do PR #361
-      e a sincronização com a main pós-#363. Sem alteração no catálogo, ROADMAP,
-      isolamento, credenciais, dados pessoais, A2, custo, deploy ou configuração
-      administrativa.
+      e a sincronização com a main pós-#363. Incremento adicional proposto neste PR:
+      bootstrap executa scripts/validar_templates.py --root no destino materializado
+      antes de declarar a criação concluída; teste específico confirma o gate no
+      caminho padrão Python, e os testes dos três esqueletos web também verificam
+      a pós-condição do bootstrap. Evidência em
+      docs/evidencias/vtx-301-bootstrap-python-2026-12-15.md. ROADMAP permanece
+      sem alteração semântica e não foi editado manualmente; a tarefa segue parcial.
+      Sem alteração no catálogo, isolamento, credenciais, dados pessoais, A2, custo,
+      deploy ou configuração administrativa. CI e revisão independente aguardados
+      na HEAD exata; produtor não mescla.
   - id: VTX-148
     titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
     area: "IA aplicada"
@@ -97,7 +104,7 @@ tarefas:
       docs/evidencias/vtx-154-armazenamento-arquivos-grandes-2026-12-15.md.
       Nenhuma alteração de template; inventário não aplicável. Nenhuma conta,
       bucket, chave, serviço, plano, telemetria ou integração criada. CI e
-      revisão independente na HEAD exata pendentes; VTX-154 permanece parcial.
+      revisão independente na HEAD exata pendentes; VTX-154 permanece parcial. Incremento nesta branch: avaliar_nova_carga calcula bytes disponíveis, uso projetado, limiar projetado e decisão fail-closed quando a carga excederia a cota ou o uso já está acima dela. Testes sintéticos cobrem carga permitida, excesso, uso excedido, limite exato e entradas inválidas. É pré-validação pura: não reserva espaço, não resolve concorrência e não executa upload. Evidência em docs/evidencias/vtx-154-preflight-carga-2026-12-15.md.
       Incremento seguinte: IndiceDeduplicacaoProjeto calcula SHA-256 e usa chave
       composta por projeto_id + hash; repetição no mesmo projeto é duplicada,
       mas conteúdo idêntico em projetos diferentes é registrado de forma
@@ -107,4 +114,4 @@ tarefas:
       docs/evidencias/vtx-154-deduplicacao-sha256-2026-12-15.md. Não há
       persistência, RLS, autorização, upload, storage ou integração externa;
       nenhuma conta, bucket, credencial ou custo. CI e revisão independente
-      na HEAD exata pendentes; VTX-154 permanece parcial. Incremento nesta branch: avaliar_nova_carga calcula bytes disponíveis, uso projetado, limiar projetado e decisão fail-closed quando a carga excederia a cota ou o uso já está acima dela. Testes sintéticos cobrem carga permitida, excesso, uso excedido, limite exato e entradas inválidas. É pré-validação pura: não reserva espaço, não resolve concorrência e não executa upload. Evidência em docs/evidencias/vtx-154-preflight-carga-2026-12-15.md.
+      na HEAD exata pendentes; VTX-154 permanece parcial.
