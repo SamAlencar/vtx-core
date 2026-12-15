@@ -23,8 +23,8 @@ class TestCatalogoCoringa(unittest.TestCase):
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
         self.assertIn("documentos com metadados completos: 6", resultado.stdout)
-        self.assertIn("curadoria pendente: 61", resultado.stdout)
-        self.assertIn("sem registro: 42", resultado.stdout)
+        self.assertIn("curadoria pendente: 64", resultado.stdout)
+        self.assertIn("sem registro: 39", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml
@@ -480,17 +480,34 @@ class TestCatalogoCoringa(unittest.TestCase):
         )
 
 
-    def test_decimo_terceiro_lote_registra_documentos_do_pr148_sem_inferencias(self):
+    def test_decimo_terceiro_lote_registra_grupos_de_proveniencia_sem_inferencias(self):
         import yaml
 
         catalogo = yaml.safe_load(
             (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
         )
         esperados = {
-            "knowledge/operacao/contas-de-servico.md": "processo",
-            "knowledge/seguranca/auditoria-de-acessos.md": "processo",
-            "knowledge/seguranca/cofre-de-segredos.md": "politica",
-            "knowledge/seguranca/rotacao-de-segredos.md": "processo",
+            "knowledge/operacao/contas-de-servico.md": (
+                "PR #148", "fe1f443", "processo"
+            ),
+            "knowledge/seguranca/auditoria-de-acessos.md": (
+                "PR #148", "fe1f443", "processo"
+            ),
+            "knowledge/seguranca/cofre-de-segredos.md": (
+                "PR #148", "fe1f443", "politica"
+            ),
+            "knowledge/seguranca/rotacao-de-segredos.md": (
+                "PR #148", "fe1f443", "processo"
+            ),
+            "knowledge/templates/projeto.md": (
+                "PR #101", "575bb16", "template"
+            ),
+            "knowledge/engenharia/evals-de-ambiente.md": (
+                "PR #126", "ab42b92", "guia"
+            ),
+            "knowledge/engenharia/golden-paths.md": (
+                "PR #126", "ab42b92", "guia"
+            ),
         }
         registros = {
             item["caminho"]: item
@@ -498,13 +515,13 @@ class TestCatalogoCoringa(unittest.TestCase):
             if item["caminho"] in esperados
         }
         self.assertEqual(set(registros), set(esperados))
-        for caminho, tipo in esperados.items():
+        for caminho, (pr, merge, tipo) in esperados.items():
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
                 self.assertEqual(item["curadoria"], "pendente")
-                self.assertIn("PR #148", item["evidencia"])
-                self.assertIn("fe1f443", item["evidencia"])
+                self.assertIn(pr, item["evidencia"])
+                self.assertIn(merge, item["evidencia"])
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
