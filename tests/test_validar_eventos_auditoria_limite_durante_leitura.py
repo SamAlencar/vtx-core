@@ -5,7 +5,6 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 from scripts.validar_eventos_auditoria import MAX_ARQUIVO_BYTES, validar_arquivo
@@ -36,7 +35,7 @@ class TestLimiteArquivoDuranteLeitura(unittest.TestCase):
 
             def stat_controlado(instancia, *args, **kwargs):
                 if instancia == caminho:
-                    return SimpleNamespace(st_size=0)
+                    return type("StatSintetico", (), {"st_size": 0})()
                 return stat_original(instancia, *args, **kwargs)
 
             def open_controlado(instancia, *args, **kwargs):
