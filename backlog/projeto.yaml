@@ -2942,9 +2942,27 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 47
-  status: a fazer
+  status: em andamento
   entregavel: knowledge/engenharia/golden-paths.md
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Do pedido ao merge num exemplo anotado, nos dois editores, com tempos e aprovações contadas.'
+  notas: >-
+    Origem: análise plug and play aprovada pelo Samuel em 12/12/2026.
+    Aceite original preservado: do pedido ao merge em exemplo anotado nos dois
+    editores, com tempos e aprovações contadas.
+    Incremento documental parcial neste PR: a documentação separa o fluxo
+    de referência da evidência encontrada pela API. PRs #144, #147, #148,
+    #149 e #150 têm criação e merge verificáveis; tempos abertura → merge
+    (UTC): 13m41s, 12m23s, 7m52s, 4m39s e 20m12s. São tempos de ciclo do PR,
+    não tempo de trabalho no editor. PR #146 foi fechado sem merge; PR #145
+    registra decisão A2 e não conta como execução do caminho. A API retornou
+    zero submissões formais de review nos cinco PRs e 11 comentários de
+    revisão, todos sob a conta SamAlencar e todos com veredito Mudanças
+    necessárias; isso não comprova contagem de aprovações independentes.
+    Não há artefato verificável que identifique uso de Cursor e VS Code em
+    execuções distintas. Pendências: evidência real de execução nos dois
+    editores; tempo de trabalho medido por editor (não tempo de ciclo do PR);
+    contagem rastreável de aprovações por execução, com identidade/ato
+    aprovador verificável; walkthrough ponta a ponta reproduzível e revisado.
+    VTX-285 permanece em andamento; não declarar aceite completo.
 - id: VTX-286
   tamanho: M
   titulo: 'Redução de aprovações repetidas'
