@@ -7,7 +7,6 @@ from datetime import date
 from pathlib import Path
 
 from scripts.validar_catalogo import validar_documentos
-
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
