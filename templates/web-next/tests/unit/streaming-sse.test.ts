@@ -64,7 +64,7 @@ describe("criarRespostaSseTexto", () => {
   });
 
   it("encerra sem esperar next() pendente quando o cliente desconecta", async () => {
-    const retorno = vi.fn(async () => ({ done: true as const, value: undefined }));
+    const retorno = vi.fn(() => new Promise<IteratorResult<string>>(() => undefined));
     const fonte: AsyncIterable<string> = {
       [Symbol.asyncIterator]: () => ({
         next: () => new Promise<IteratorResult<string>>(() => undefined),
