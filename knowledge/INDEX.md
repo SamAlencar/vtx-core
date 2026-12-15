@@ -17,6 +17,10 @@ Lote 21 de registro documental (VTX-300): dez documentos anteriormente sem regis
 
 Lote 22 de registro documental (VTX-300): dez fichas de ferramentas sem registro — Appwrite, Firebase, Supabase, Cloudflare, Docker, GitHub Actions, Google Workspace, Figma, Vercel e Cursor. A proveniência foi conferida no histórico de cada arquivo e as referências locais foram registradas; nove itens classificados como desenvolvimento/sob demanda e Google Workspace como operacional/sob demanda. Todos permanecem com curadoria pendente, sem inferir maturidade, proprietário ou revisão.
 
+### VTX-300 — Parte 1/3: descoberta e integridade automatizadas
+
+A Parte 1 consolida o contrato automatizado de descoberta e integridade: o validador identifica documentos sem registro, registros órfãos/duplicados, metadados ausentes ou mal tipados, uso inválido, referências ausentes/quebradas/fora do repositório, aliases equivalentes e ciclos de resolução, além de revisão vencida. O contrato não infere maturidade, proprietário ou revisão para registros pendentes. Evidência e regressões integradas: [Parte 1 — integridade e descoberta](../docs/evidencias/vtx-300-parte-1-integridade-descoberta-2026-12-15.md). A base em aa1dad3 contém 110 registros (104 pendentes, 6 completos) e a matriz do lote 36 reconcilia 104 entradas, incluindo seis exclusões de escopo. A Parte 1 não promove curadoria. Partes restantes: Parte 2 — auditoria documental e reconciliação final da cobertura elegível; Parte 3 — curadoria e metadados de maturidade/revisão somente quando houver evidência suficiente.
+
 ## Busca por intenção (roteamento)
 
 A descoberta por intenção usa o registro estruturado [roteamento.json](roteamento.json). Cada documento roteável declara gatilhos, palavras-chave, papel recomendado, stack, pré-requisitos, tamanho estimado, última revisão, exemplo canônico e quando não usar.
