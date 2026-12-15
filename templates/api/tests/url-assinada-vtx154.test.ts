@@ -1,0 +1,99 @@
+import { describe, expect, it, vi } from "vitest";
+import { prepararUploadAssinado, type DependenciasUploadAssinado } from "../src/armazenamento/url-assinada.ts";
+
+const entrada = {
+  projectId: "33333333-3333-4333-8333-333333333333",
+  requestedBy: "22222222-2222-4222-8222-222222222222",
+  sizeBytes: 1024,
+  contentType: "application/octet-stream",
+};
+const reservaId = "11111111-1111-4111-8111-111111111111";
+const agora = 1_800_000_000_000;
+
+function dependencias(overrides: Partial<DependenciasUploadAssinado> = {}): DependenciasUploadAssinado {
+  return {
+    autorizarProjeto: vi.fn(async () => undefined),
+    reservar: vi.fn(async () => ({ reservationId: reservaId })),
+    criarUrlAssinada: vi.fn(async () => ({
+      signedUrl: "https://storage.invalid/upload/signed-token-sintetico",
+      expiresAt: agora / 1000 + 600,
+    })),
+    liberar: vi.fn(async () => undefined),
+    agora: () => agora,
+    ...overrides,
+  };
+}
+
+describe("preparação server-side de URL assinada VTX-154", () => {
+  it("autoriza, reserva e só então emite URL HTTPS limitada a 10 minutos", async () => {
+    const ordem: string[] = [];
+    const deps = dependencias({
+      autorizarProjeto: vi.fn(async () => { ordem.push("autorizar"); }),
+      reservar: vi.fn(async () => { ordem.push("reservar"); return { reservationId: reservaId }; }),
+      criarUrlAssinada: vi.fn(async (arg) => {
+        ordem.push("assinar");
+        expect(arg.expiresInSeconds).toBe(600);
+        expect(arg.upsert).toBe(false);
+        expect(arg.objectKey).toMatch(new RegExp(`^${entrada.projectId}/[0-9a-f-]{36}$`));
+        return { signedUrl: "https://storage.invalid/signed", expiresAt: agora / 1000 + 600 };
+      }),
+    });
+    const resultado = await prepararUploadAssinado(entrada, deps);
+    expect(ordem).toEqual(["autorizar", "reservar", "assinar"]);
+    expect(deps.reservar).toHaveBeenCalledWith({
+      projectId: entrada.projectId, requestedBy: entrada.requestedBy,
+      sizeBytes: entrada.sizeBytes, ttlSeconds: 600,
+    });
+    expect(resultado.reservationId).toBe(reservaId);
+    expect(resultado.signedUrl).toBe("https://storage.invalid/signed");
+    expect(resultado.expiresAt).toBe(agora / 1000 + 600);
+    expect(deps.liberar).not.toHaveBeenCalled();
+  });
+
+  it("não reserva nem emite URL quando a autorização falha", async () => {
+    const deps = dependencias({ autorizarProjeto: vi.fn(async () => { throw new Error("não autorizado"); }) });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("não autorizado");
+    expect(deps.reservar).not.toHaveBeenCalled();
+    expect(deps.criarUrlAssinada).not.toHaveBeenCalled();
+  });
+
+  it("libera a reserva se o provedor falhar ao assinar", async () => {
+    const deps = dependencias({ criarUrlAssinada: vi.fn(async () => { throw new Error("falha simulada"); }) });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("falha simulada");
+    expect(deps.liberar).toHaveBeenCalledWith(reservaId);
+  });
+
+  it("falha fechado se o provedor retornar URL com validade superior a 10 minutos", async () => {
+    const deps = dependencias({
+      criarUrlAssinada: vi.fn(async () => ({
+        signedUrl: "https://storage.invalid/signed",
+        expiresAt: agora / 1000 + 7200,
+      })),
+    });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("validade máxima de 10 minutos");
+    expect(deps.liberar).toHaveBeenCalledWith(reservaId);
+  });
+
+  it("não aceita URL não HTTPS e libera a reserva", async () => {
+    const deps = dependencias({
+      criarUrlAssinada: vi.fn(async () => ({ signedUrl: "http://storage.invalid/signed", expiresAt: agora / 1000 + 60 })),
+    });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("validade máxima de 10 minutos");
+    expect(deps.liberar).toHaveBeenCalledWith(reservaId);
+  });
+
+  it("rejeita tamanho inválido antes de qualquer dependência", async () => {
+    const deps = dependencias();
+    await expect(prepararUploadAssinado({ ...entrada, sizeBytes: 50_000_001 }, deps)).rejects.toThrow("tamanho de upload inválido");
+    expect(deps.autorizarProjeto).not.toHaveBeenCalled();
+    expect(deps.reservar).not.toHaveBeenCalled();
+  });
+
+  it("não esconde falha ao liberar reserva após falha na emissão", async () => {
+    const deps = dependencias({
+      criarUrlAssinada: vi.fn(async () => { throw new Error("falha simulada"); }),
+      liberar: vi.fn(async () => { throw new Error("falha limpeza"); }),
+    });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("reserva não pôde ser liberada");
+  });
+});
