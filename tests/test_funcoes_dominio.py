@@ -139,5 +139,26 @@ class TestFuncoesDominio(unittest.TestCase):
         self.assertEqual(len(self.f.by_type("IfcOpeningElement")), 0)
 
 
+    def test_argumentos_raiz_nao_objeto_retornam_erro_estruturado(self):
+        for args in (None, [], "texto", 42):
+            with self.subTest(tipo=type(args).__name__):
+                antes = {
+                    "IfcWall": len(self.f.by_type("IfcWall")),
+                    "IfcOpeningElement": len(self.f.by_type("IfcOpeningElement")),
+                    "IfcColumn": len(self.f.by_type("IfcColumn")),
+                }
+                resultado = self.fn.chamar(self.f, "criar_parede", args)
+                self.assertFalse(resultado["ok"])
+                self.assertEqual(resultado["erro"]["codigo"], "PARAMETRO_INVALIDO")
+                self.assertIsNone(resultado["erro"]["campo"])
+                json.dumps(resultado)
+                depois = {
+                    "IfcWall": len(self.f.by_type("IfcWall")),
+                    "IfcOpeningElement": len(self.f.by_type("IfcOpeningElement")),
+                    "IfcColumn": len(self.f.by_type("IfcColumn")),
+                }
+                self.assertEqual(depois, antes)
+
+
 if __name__ == "__main__":
     unittest.main()
