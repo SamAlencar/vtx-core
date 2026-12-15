@@ -30,30 +30,27 @@ O repositório `vtx-core` é público no momento; o texto de visibilidade deve s
 
 ## Estrutura atual
 
+A estrutura detalhada, a classificação entre operação e desenvolvimento do próprio repositório e a política de carga por diretório estão no [Mapa de classificação do repositório](docs/auditorias/mapa-classificacao-repositorio.md). O snapshot auditado na main de 14/12/2026 contém 881 arquivos versionados.
+
 ```text
 AGENTS.md                 Entrada e regras gerais para agentes
-agents/                   Papéis funcionais canônicos
-backlog/                  Backlog mestre, diários, decisões e schema
+agents/                   Papéis funcionais canônicos (selecionar um)
+backlog/                  Backlog mestre, diários e decisões do próprio núcleo
 core/                     Código compartilhado do núcleo
-docs/                     Instruções, planos, auditorias e decisões
-knowledge/                Base de conhecimento e índice por intenção
-  INDEX.md                Índice e roteiro de consulta
-  ROADMAP.md              Fila derivada do backlog
-projects/                 Ponteiros/documentação legada de pilotos e sandboxes
-templates/                Templates para repositórios e artefatos de projeto
-scripts/                  Partida, doctor, contexto, roteamento e validação
-tests/                    Testes automatizados
-.cursor/rules/            Regras do Cursor
-.cursor/skills/           Skills locais do Cursor, sob demanda
-.github/agents/           Perfis de agentes para GitHub Copilot
-.github/instructions/     Instruções condicionais para Copilot/VS Code
-.github/prompts/          Prompts reutilizáveis
-.github/skills/           Skills para fluxos específicos
-.github/workflows/        CI e verificações automatizadas
-.vscode/mcp.json          Configuração MCP do VS Code
+docs/                     Instruções e memória de engenharia do próprio repositório
+knowledge/                Conhecimento operacional, descoberto por intenção
+projects/                 Documentação/experimentos de projetos internos e pilotos
+templates/                Modelos para gerar outros repositórios (não runtime de cliente)
+scripts/                  Ferramentas de desenvolvimento/operação técnica do núcleo
+tests/                    Testes do próprio vtx-core
+.cursor/                  Regras e skills específicas do Cursor
+.github/                  Adaptadores, instruções e automações do GitHub/Copilot
+.vscode/                  Configuração do VS Code
+.githooks/                Hook local do fluxo Git
+registro/                 Registro de aprovações do próprio núcleo
 ```
 
-Os diretórios `projects/med-hub` e `projects/plataforma-projetos` são dois projetos-piloto. `projects/sandbox-*` contém experimentos de ferramentas internas. Clientes e produtos não devem compartilhar credenciais, dados ou código operacional neste repositório.
+Os diretórios `projects/med-hub` e `projects/plataforma-projetos` são documentação/ponteiros de pilotos; `projects/sandbox-*` contém experimentos internos. `templates/` é fonte para bootstrap e deve ser aberto somente quando o tipo de projeto for escolhido. `tests/`, `scripts/` e as configurações de editor/CI mantêm o próprio repositório; não são carregados integralmente como contexto operacional de cliente. Clientes e produtos não devem compartilhar credenciais, dados ou código operacional neste repositório.
 
 ## Qualidade e segurança
 

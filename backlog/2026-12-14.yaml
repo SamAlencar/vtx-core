@@ -96,7 +96,24 @@ tarefas:
     area: "Segurança"
     status: "aguardando"
     responsavel: "agente-orquestrador"
-    notas: "Bloqueada aguardando A2 explícita de Samuel para qualquer saneamento ou mudança de exposição e revisão independente formal da entrega documental. Nenhuma alteração de visibilidade, permissões, histórico, publicação ou conteúdo publicado autorizada/executada. Inventário e relatório existentes permanecem disponíveis; retomar somente após as liberações correspondentes."
+    notas: >-
+      Incremento somente documental/estrutural, sem transição de status:
+      snapshot da main 0d5d987f5513c33dcaebf0d40209b03121bfa114 consultado
+      pela API GitHub, árvore recursiva com 881 arquivos versionados.
+      Contagens confirmadas: templates 299, docs 139, knowledge 116 e tests 99.
+      Mapa em docs/auditorias/mapa-classificacao-repositorio.md classifica
+      diretórios por finalidade, público e política de carga e distingue
+      operação do núcleo, desenvolvimento do próprio vtx-core e templates
+      para repositórios derivados. README, AGENTS e instruções de uso apontam
+      para o mapa. .cursorignore, .gitignore e validadores não foram alterados:
+      não há evidência para ocultar diretórios inteiros nem criar validador
+      paralelo. ROADMAP permanece igual ao gerado pelo script oficial porque
+      VTX-302 continua aguardando e não houve mudança de status efetivo.
+      Este subartefato não completa o inventário das superfícies públicas nem
+      a validação de exposição. Não houve saneamento, mudança de visibilidade,
+      permissão, publicação ou deploy. VTX-302 permanece aguardando revisão
+      independente e decisão A2 de Samuel para qualquer ação de exposição
+      ou saneamento.
 
   - id: VTX-303
     titulo: "Gate automatizado de cobertura quantitativa dos testes (80%)"
