@@ -1,4 +1,4 @@
-""""Contrato da reconciliação da fila VTX-300, lote 36."""
+"""Contrato da reconciliação da fila VTX-300, lote 36."""
 
 import csv
 import unittest
@@ -40,7 +40,9 @@ def secao_registros_verificados(texto):
         None,
     )
     if inicio is None:
-        raise AssertionError("relatório sem seção de registros verificados individualmente")
+        raise AssertionError(
+            "relatório sem seção de registros verificados individualmente"
+        )
 
     fim = next(
         (
@@ -50,7 +52,7 @@ def secao_registros_verificados(texto):
         ),
         len(linhas),
     )
-    return "\\n".join(linhas[inicio + 1 : fim])
+    return "\n".join(linhas[inicio + 1 : fim])
 
 
 class TestVtx300Lote36(unittest.TestCase):
