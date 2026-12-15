@@ -1235,3 +1235,143 @@ documentos:
     referencias:
       - knowledge/tecnologia/ux-ui-acessibilidade.md
       - knowledge/tecnologia/frontend-web.md
+
+- caminho: knowledge/ferramentas/backend/appwrite.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit f7c94d9 registra a ficha de Appwrite. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica para avaliar Appwrite como backend, BaaS e alternativa ao backend padrão."
+      quando: "Ao comparar provedores backend ou atender requisito explícito de Appwrite, SDK mobile ou self-host."
+      nao_carregar_por_padrao: "Não carregar em projetos que seguem o backend padrão sem requisito de alternativa; não autoriza contratação, self-host ou gasto."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/backend/supabase.md
+
+  - caminho: knowledge/ferramentas/backend/firebase.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 36b5bb1 registra a ficha de Firebase. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica para avaliar serviços Firebase, limites de uso e alternativas de integração."
+      quando: "Ao projetar backend ou app que exija serviços Google/Firebase, push, Crashlytics ou Analytics."
+      nao_carregar_por_padrao: "Não carregar em projetos sem requisito Firebase; não implica adoção, criação de projeto ou habilitação de plano pago."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/backend/supabase.md
+
+  - caminho: knowledge/ferramentas/backend/supabase.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit d721845 registra a ficha de Supabase. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica do backend padrão baseado em PostgreSQL, autenticação, storage e políticas RLS."
+      quando: "Ao projetar ou manter aplicações que utilizem Supabase, Postgres, Auth, Storage ou Realtime."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem dependência de backend Supabase; não autoriza plano pago, produção ou alteração de dados."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/stack-de-referencia.md
+
+  - caminho: knowledge/ferramentas/ci-cd/cloudflare.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 6e178a8 registra a ficha de Cloudflare. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica de DNS, CDN, proteção de borda, Pages, Workers e controle de acesso."
+      quando: "Ao avaliar hospedagem, DNS, proteção de aplicações ou alternativas de execução na borda."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem impacto em rede ou hospedagem; não autoriza mudança de DNS, publicação ou contratação."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/hospedagem/vercel.md
+
+  - caminho: knowledge/ferramentas/ci-cd/docker.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 6e178a8 registra a ficha de Docker. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de contêineres e ambientes reproduzíveis para desenvolvimento, testes e execução."
+      quando: "Ao configurar ambientes locais, testes de integração, imagens ou execução em contêineres."
+      nao_carregar_por_padrao: "Não carregar em aplicações atendidas integralmente por serviços gerenciados; não implica provisionar servidor ou infraestrutura."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/operacao/devops-sre.md
+
+  - caminho: knowledge/ferramentas/ci-cd/github-actions.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit d721845 registra a ficha de GitHub Actions. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência prática de workflows, automação de CI e execução de tarefas no GitHub."
+      quando: "Ao criar, revisar ou diagnosticar workflows de integração contínua e automações do repositório."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem automação GitHub; não autoriza bypass de checks, revisão ou política de integração."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/engenharia/git-e-ci-cd.md
+
+  - caminho: knowledge/ferramentas/comunicacao/google-workspace.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 4391123 registra a ficha de comunicação e gestão Google. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Referência operacional dos canais de comunicação, agenda, reuniões e gestão documental."
+      quando: "Ao preparar comunicação, reunião, relatório ou organizar documentos e rotinas administrativas."
+      nao_carregar_por_padrao: "Não carregar em implementação técnica sem necessidade de comunicação; não autoriza enviar mensagens, acessar dados ou contratar Workspace."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+
+  - caminho: knowledge/ferramentas/design/figma.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 4391123 registra a ficha de Figma. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de design de interfaces, prototipação, tokens e handoff para implementação."
+      quando: "Ao planejar telas, protótipos, fluxos visuais ou integrar decisões de design ao frontend."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem interface ou alteração visual; não substitui requisitos nem validação com usuários."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/frontend-web.md
+
+  - caminho: knowledge/ferramentas/hospedagem/vercel.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 8b67e78 registra atualização da ficha de Vercel no contexto da política de hospedagem. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de hospedagem e fluxo de deploy para aplicações web, especialmente Next.js."
+      quando: "Ao comparar hospedagem, previews de PR, execução serverless ou restrições de plano."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem hospedagem web; não autoriza deploy, uso comercial em plano restrito ou contratação."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/operacao/hospedagem-por-cliente.md
+
+  - caminho: knowledge/ferramentas/ia-dev/cursor.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 16d411d registra atualização da ficha de Cursor e das regras de tokens. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de IDE com agentes, regras, skills e integração MCP no fluxo de desenvolvimento."
+      quando: "Ao configurar ou diagnosticar Cursor, agentes locais, regras, skills ou uso do editor nos projetos."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem uso ou alteração do ambiente de desenvolvimento; não autoriza Cloud Agents ou consumo pago."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/templates/cursor/README.md
