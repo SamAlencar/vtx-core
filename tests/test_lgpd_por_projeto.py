@@ -25,7 +25,7 @@ class TestLgpdPorProjeto(unittest.TestCase):
             "3.1 Modelo preenchível",
             "Sistemas / país",
             "Aprovação / evidência",
-            "uma linha por categoria de dado e finalidade",
+            "Uma linha por categoria de dado e finalidade",
         ):
             with self.subTest(termo=termo):
                 self.assertIn(termo, texto)
