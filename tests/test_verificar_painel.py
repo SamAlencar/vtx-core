@@ -4,7 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import UTC, datetime, timedelta
 from io import StringIO
 
@@ -176,6 +176,20 @@ class TestCli(Base):
         res = json.loads(texto)
         self.assertFalse(res["ok"])
         self.assertIn("painel parado", res["alertas"][0])
+
+    def test_json_invalido_retorna_2_sem_repetir_conteudo(self):
+        marcador = "CONTEUDO_PRIVADO_DE_TESTE"
+        caminho = os.path.join(self.backlog, "painel-invalido.json")
+        with open(caminho, "w", encoding="utf-8") as f:
+            f.write('{"nota":"' + marcador + '"')
+
+        saida = StringIO()
+        with redirect_stderr(saida):
+            codigo = vp.main(["--painel", caminho, "--backlog", self.backlog])
+
+        self.assertEqual(codigo, 2)
+        self.assertIn("JSONDecodeError", saida.getvalue())
+        self.assertNotIn(marcador, saida.getvalue())
 
     def test_sem_data_de_commit_usa_atualizado_em_sem_rede(self):
         commits = os.path.join(self.backlog, "commits.json")

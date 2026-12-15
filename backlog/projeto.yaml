@@ -2552,7 +2552,21 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: scripts/verificar_painel.py + workflow agendado no painel-central
-  notas: 'Origem: análise de lacunas para o vtx-core ser totalmente funcional, aprovada pelo Samuel em 12/12/2026. Confirmar execução pós-privatização do vtx-core (token PAINEL_LEITURA_TOKEN inclui o repositório), alertar quando o commit de dados passar do limite de horas sem refletir mudança do backlog e testar que nenhum campo privado vaza para os JSON públicos. Aceite: alerta dispara em simulação de parada e silencia com painel atualizado.'
+  notas: >-
+    Origem: análise de lacunas aprovada em 12/12/2026. Aceite técnico local
+    existente: alerta em simulação de parada, silêncio com painel atualizado,
+    comparação com backlog, falha fechada sem histórico confiável e sanitização
+    de campos privados. PR deste incremento acrescenta teste de JSON malformado:
+    exit 2 sem ecoar o conteúdo do arquivo. Evidência em
+    docs/evidencias/vtx-249-2026-12-14.md.
+    Execução agendada painel-central #49312798440 terminou success (3/3 jobs),
+    mas o diagnóstico HTTP 200 cobre apenas tek-catalog; não consulta
+    SamAlencar/vtx-core. O JSON público foi lido com atualizado_em
+    2026-12-14T12:00:00-03:00, status saudável, progresso 160/300; não prova
+    execução do verificador contra backlog pós-merge nem acesso por token.
+    VTX-249 permanece em andamento até evidência operacional pós-merge e
+    confirmação do reflexo/alerta. Nenhum dispatch manual, deploy, publicação,
+    leitura de token ou alteração no repositório painel-central foi realizado.
 - id: VTX-250
   titulo: 'Proteção de branch e portões do GitHub verificados'
   fase: F9
