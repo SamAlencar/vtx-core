@@ -152,4 +152,4 @@ tarefas:
       Evidência em docs/evidencias/vtx-154-reserva-concorrente-2026-12-15.md.
       Protótipo volátil: não persiste, não coordena instâncias, não confirma
       upload e não substitui reserva transacional em banco. VTX-154 permanece
-      parcial; sem conta, bucket, credencial, provedor ou custo.
+      parcial; sem conta, bucket, credencial, provedor ou custo. Incremento de persistência preparado no PR #412: migração Supabase com RLS, reservas transacionais e metadados SHA-256, bucket privado de 50 MB e testes estáticos. Migração não aplicada; sem conexão, chaves, upload real ou dados pessoais. Falta identificar/configurar Supabase dev fora do chat, aplicar migração no dev, executar testes PostgreSQL/RLS com usuários sintéticos, integrar RPC/URLs assinadas, validar upload/download e reconciliar objetos físicos. Cloudflare Pages não é dependência para essa evidência. CI em nova rodada; VTX-154 permanece parcial; produtor não mescla.
