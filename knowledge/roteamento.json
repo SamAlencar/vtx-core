@@ -645,6 +645,36 @@
       "exemplo_canonico": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md",
       "quando_nao_usar": "Não comprova ausência de segredos em arquivos não versionados, outros repositórios ou commits posteriores.",
       "prompt": "auditar-repositorio"
+    },
+    {
+      "caminho": "knowledge/operacao/contas-de-servico.md",
+      "gatilhos": [
+        "login em ferramenta externa",
+        "conta de serviço",
+        "identidade técnica"
+      ],
+      "palavras_chave": [
+        "service principal",
+        "OIDC",
+        "OAuth",
+        "menor privilégio",
+        "offboarding"
+      ],
+      "papel": "seguranca",
+      "stack": [
+        "OAuth",
+        "OIDC",
+        "GitHub",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "ferramenta e finalidade identificadas",
+        "A2 antes de autenticar"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-15",
+      "exemplo_canonico": "knowledge/operacao/contas-de-servico.md",
+      "quando_nao_usar": "Não autoriza criar contas, conceder permissões ou autenticar sem aprovação A2."
     }
   ],
   "intencoes": [
