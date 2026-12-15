@@ -91,14 +91,39 @@ class TestVtx300Lote36(unittest.TestCase):
                         encoding="utf-8"
                     )
                     registros_verificados = secao_registros_verificados(relatorio)
-                    caminho_curto = linha["caminho"][len("knowledge/") :]
-                    self.assertTrue(
-                        f"\x60{linha['caminho']}\x60" in registros_verificados
-                        or f"\x60{caminho_curto}\x60" in registros_verificados,
+                    referencias = {
+                        trecho.split("\x60", 2)[1]
+                        for trecho in registros_verificados.split("\x60")[1::2]
+                        if trecho.strip()
+                    }
+                    correspondencias = {
+                        caminho
+                        for caminho in caminhos
+                        if any(
+                            caminho == referencia
+                            or caminho.endswith(f"/{referencia}")
+                            for referencia in referencias
+                        )
+                    }
+                    self.assertIn(
+                        linha["caminho"],
+                        correspondencias,
                         msg=(
                             f"{linha['referencia']} não identifica "
                             f"{linha['caminho']} na seção de registros verificados"
                         ),
+                    )
+                    self.assertEqual(
+                        sum(
+                            caminho == linha["caminho"]
+                            or any(
+                                caminho.endswith(f"/{referencia}")
+                                for referencia in referencias
+                            )
+                            for caminho in caminhos
+                        ),
+                        1,
+                        msg=f"referência ambígua para {linha['caminho']}",
                     )
                 elif linha["status"] == "auditado_lote_36":
                     self.assertEqual(
