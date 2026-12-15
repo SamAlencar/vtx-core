@@ -29,6 +29,10 @@ describe("medição de tokens e franquia", () => {
     expect(() => totalizarTokens({ tokensEntrada: 10, tokensSaida: 2, tokensEntradaCache: 11 })).toThrow("não pode superar");
   });
 
+  it("rejeita soma de tokens fora do inteiro seguro", () => {
+    expect(() => totalizarTokens({ tokensEntrada: Number.MAX_SAFE_INTEGER, tokensSaida: 1 })).toThrow("inteiro seguro");
+  });
+
   it("cria registro mínimo sem prompt ou resposta", () => {
     const registro = criarRegistroUso({
       execucaoId: "run_01",
@@ -65,6 +69,13 @@ describe("medição de tokens e franquia", () => {
       estado: { limiteTokens: 1000, consumidosTokens: 700, reservadosTokens: 100 },
       motivo: "franquia_insuficiente",
     });
+  });
+
+  it("não autoriza nova reserva com saldo zerado, mesmo estimativa zero", () => {
+    expect(reservarFranquia(
+      { limiteTokens: 1000, consumidosTokens: 1000, reservadosTokens: 0 },
+      0,
+    ).status).toBe("pausada");
   });
 
   it("fecha reserva, debita uso real e pausa ao atingir o limite", () => {
