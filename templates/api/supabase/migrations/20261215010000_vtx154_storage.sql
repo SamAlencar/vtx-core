@@ -128,6 +128,8 @@ begin
 end;
 $$;
 
+drop function if exists public.vtx_storage_confirmar_upload(uuid,text,text,text);
+
 create or replace function public.vtx_storage_confirmar_upload(
  p_reservation_id uuid, p_requested_by uuid, p_object_key text,
  p_sha256 text, p_verified_size_bytes bigint, p_content_type text
@@ -198,10 +200,12 @@ begin
 end;
 $$;
 
+revoke all on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) from public, anon, authenticated;
 revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) from public, anon;
 revoke all on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) from public, anon, authenticated;
 revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
 grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
+grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) to service_role;
 -- Confirmação exclusivamente servidor-servidor: service_role nunca vai ao cliente.
 grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) to service_role;
 grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
@@ -255,7 +259,6 @@ revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) 
 revoke all on function public.vtx_storage_confirmar_upload(uuid,text,text,text) from public, anon;
 revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
 grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
-grant execute on function public.vtx_storage_confirmar_upload(uuid,text,text,text) to authenticated;
 grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
 ;
  if not found then raise exception 'objeto ausente ou tamanho indisponível no Storage' using errcode = 'P0002'; end if;
@@ -304,7 +307,6 @@ revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) 
 revoke all on function public.vtx_storage_confirmar_upload(uuid,text,text,text) from public, anon;
 revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
 grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
-grant execute on function public.vtx_storage_confirmar_upload(uuid,text,text,text) to authenticated;
 grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
  then
    raise exception 'SHA-256 calculado pelo backend inválido' using errcode = '22023';
@@ -350,5 +352,4 @@ revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) 
 revoke all on function public.vtx_storage_confirmar_upload(uuid,text,text,text) from public, anon;
 revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
 grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
-grant execute on function public.vtx_storage_confirmar_upload(uuid,text,text,text) to authenticated;
 grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
