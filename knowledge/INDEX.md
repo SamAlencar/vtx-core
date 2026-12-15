@@ -35,7 +35,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | desenvolver aplicativo mobile | [Mobile](tecnologia/mobile.md) |
 | planejar testes e QA | [Testes e qualidade](engenharia/testes-e-qualidade.md) |
 | configurar Git e CI/CD | [Git e CI/CD](engenharia/git-e-ci-cd.md) |
-| revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md), [sandbox local para código de IA](seguranca/sandbox-codigo-ia.md) (VTX-147) e [relatório Gitleaks do núcleo](seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md) |
+| revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md), [auditoria de uso de acessos](seguranca/auditoria-de-acessos.md), [sandbox local para código de IA](seguranca/sandbox-codigo-ia.md) (VTX-147) e [relatório Gitleaks do núcleo](seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md) |
 | instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
 | medir tokens, controlar franquia e BYOK | [Medição de tokens, franquia e BYOK](engenharia/ia/medicao-tokens-byok.md) (VTX-149) |
 | fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
