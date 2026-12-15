@@ -39,7 +39,28 @@ export function criarRespostaSseTexto(
     signalExterno?.addEventListener("abort", abortarExternamente, { once: true });
   }
 
-  const iterador = iterarTextoSeguro(fonte, abortador.signal)[Symbol.asyncIterator]();
+  const iteradorFonte = fonte[Symbol.asyncIterator]();
+  let retornoFonteSolicitado = false;
+  const solicitarRetornoFonte = () => {
+    if (retornoFonteSolicitado) return;
+    retornoFonteSolicitado = true;
+    try {
+      const encerramento = iteradorFonte.return?.();
+      if (encerramento) void Promise.resolve(encerramento).catch(() => undefined);
+    } catch {
+      // O encerramento da fonte não deve expor erro interno ao cliente.
+    }
+  };
+  const fonteAdaptada: AsyncIterable<string> = {
+    [Symbol.asyncIterator]: () => ({
+      next: () => iteradorFonte.next(),
+      return: async () => {
+        solicitarRetornoFonte();
+        return { done: true, value: undefined };
+      },
+    }),
+  };
+  const iterador = iterarTextoSeguro(fonteAdaptada, abortador.signal)[Symbol.asyncIterator]();
   let cancelado = false;
   let finalizado = false;
   let puxando = false;
@@ -109,8 +130,10 @@ export function criarRespostaSseTexto(
       cancelado = true;
       finalizar();
       abortador.abort();
-      // Não aguardar o gerador intermediário: seu signal solicita return()
-      // diretamente à fonte mesmo quando next() nunca termina.
+      // Solicitar diretamente também cobre cancelamento antes do primeiro pull,
+      // quando o gerador intermediário ainda não iniciou seu corpo/finally.
+      solicitarRetornoFonte();
+      // Não aguardar o gerador intermediário: next() pode nunca se resolver.
       try {
         const encerramento = iterador.return?.();
         if (encerramento) void Promise.resolve(encerramento).catch(() => undefined);
