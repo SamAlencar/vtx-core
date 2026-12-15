@@ -19,7 +19,7 @@ DOCUMENTOS = {
 }
 
 
-def gerar_projeto(destino: Path, tipo: str = "python") -> None:
+def gerar_projeto(destino: Path, tipo: str = "python") -> str:
     resultado = subprocess.run(
         ["bash", str(BOOTSTRAP), "--tipo", tipo, "demo", str(destino)],
         cwd=RAIZ,
@@ -29,6 +29,7 @@ def gerar_projeto(destino: Path, tipo: str = "python") -> None:
     )
     if resultado.returncode:
         raise AssertionError(resultado.stdout + resultado.stderr)
+    return resultado.stdout
 
 
 def promover_perfil_cliente_alto(destino: Path) -> None:
@@ -64,6 +65,14 @@ def promover_perfil_cliente_alto(destino: Path) -> None:
 
 
 class TestValidarTemplates(unittest.TestCase):
+    def test_bootstrap_python_so_conclui_apos_validar_contratos(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "python"
+            saida = gerar_projeto(projeto)
+            self.assertIn("Contratos válidos:", saida)
+            self.assertTrue((projeto / "docs/perfil-projeto.yaml").is_file())
+            self.assertEqual(validar(projeto), [])
+
     def test_dois_perfis_gerados_recebem_contratos_condicionais(self):
         with TemporaryDirectory() as tmp:
             simples = Path(tmp) / "interno"
@@ -168,12 +177,12 @@ class TestValidarTemplates(unittest.TestCase):
                 erros,
             )
 
-
     def test_contratos_nos_tres_esqueletos_web_gerados(self):
         for tipo in ("api", "site", "web"):
             with self.subTest(tipo=tipo), TemporaryDirectory() as tmp:
                 projeto = Path(tmp) / tipo
-                gerar_projeto(projeto, tipo)
+                saida = gerar_projeto(projeto, tipo)
+                self.assertIn("Contratos válidos:", saida)
                 self.assertEqual(validar(projeto), [])
 
                 # O runbook passa a ser obrigatório quando o risco é alto,
