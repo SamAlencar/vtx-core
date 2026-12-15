@@ -96,7 +96,7 @@ python scripts/ensaiar_rotacao_segredos.py
 python -m unittest tests.test_rotacao_segredos -v
 ```
 
-O script gera credenciais aleatórias descartáveis em memória e simula: credencial antiga válida; candidata que falha na validação e rollback antes da revogação; nova candidata válida; cutover com sobreposição controlada; revogação da antiga; autenticação nova aceita e antiga negada. Mede o tempo de decorrido com relógio monotônico e imprime somente JSON sanitizado com etapas, duração em milissegundos e indicadores booleanos.
+O script gera credenciais aleatórias descartáveis em memória e simula: credencial antiga válida; candidata que falha na validação e rollback antes da revogação; nova candidata válida; cutover com sobreposição controlada; revogação da antiga; autenticação nova aceita e antiga negada. Mede o tempo decorrido com relógio monotônico e imprime somente JSON sanitizado com etapas, duração em milissegundos e indicadores booleanos.
 
 O ensaio não grava arquivos, não lê `.env`/ambiente, não chama rede, não cria contas/Secrets/Environments/permissões e não altera serviço. Não é teste de Bitwarden, GitHub, fornecedor ou rotação real. Reproduzir com `python scripts/ensaiar_rotacao_segredos.py`; a saída contém a medição daquela execução, que deve ser registrada na evidência sem qualquer valor sintético.
 
