@@ -47,6 +47,26 @@ O exemplo é para código Python e pressupõe que a imagem aprovada contenha `/u
 
 Após timeout, confirmar que o contêiner foi removido (`docker ps --no-trunc`) e limpar o diretório temporário. Não preservar saída ou artefato sem revisão.
 
+
+### Runner de referência
+
+O wrapper executável `scripts/sandbox_codigo.py` implementa o perfil acima para um arquivo Python:
+
+```bash
+VTX_SANDBOX_IMAGE='repositorio@sha256:<64 hex>' \
+  python scripts/sandbox_codigo.py --codigo /caminho/main.py
+```
+
+O runner:
+- exige digest imutável e confirma que o digest exato já consta no inventário local do Docker; não faz pull;
+- aceita somente arquivo regular, não symlink, com até 1 MiB; cria scratch novo fora do checkout e copia apenas `main.py`;
+- usa workspace legível pelo UID 65532, mas mount somente leitura; não monta o arquivo de origem nem qualquer diretório do projeto;
+- fixa rede desligada, rootfs read-only, usuário não root, capabilities removidas, no-new-privileges e limites de CPU, memória, processos e tempo;
+- não captura nem repassa stdout/stderr do código não confiável; retorna somente o exit code;
+- usa `--rm` e tenta remoção explícita pelo CID em saída/timeout. Se o daemon não responder, a confirmação manual continua necessária.
+
+Exemplo de chamada não significa que exista imagem aprovada no host. O digest deve ser previamente escolhido e verificado pelo operador; o runner falha fechado se a imagem não estiver local.
+
 ## 4. Execução dos próprios agentes de desenvolvimento
 
 O perfil de agente é distinto do scratch de código: preparar um **worktree descartável da tarefa**, contendo somente o repositório e os arquivos necessários à tarefa. Montar apenas esse diretório como workspace; não montar o diretório pai, outros repositórios ou home do usuário.
@@ -61,9 +81,9 @@ O perfil de agente é distinto do scratch de código: preparar um **worktree des
 
 ## 5. Testes e evidência
 
-O teste de contrato em `tests/test_sandbox_codigo_ia.py` verifica presença dos controles obrigatórios, dependências concluídas e ausência de opções explicitamente proibidas no exemplo. Isso é uma verificação estática do padrão, **não** um teste de escape de contêiner.
+O teste de contrato em `tests/test_sandbox_codigo_ia.py` verifica dependências, controles documentais e limites. `tests/test_sandbox_execucao.py` cobre o runner com Docker simulado: digest, scratch de arquivo único, flags restritivas, falha fechada e tentativa de remoção por timeout. Os testes simulados verificam montagem do comando, **não** executam Docker nem provam isolamento do kernel.
 
-Ainda pendem: executar o perfil em Docker Engine local com imagem digestada aprovada; tentativa real de acesso à rede, leitura de arquivo-canário do host e acesso a diretório de outro projeto; comprovar timeout/limites e remoção do contêiner; e ensaio de um agente real em worktree descartável. Só depois desses ensaios o aceite de isolamento pode ser considerado completo.
+Ainda pendem: executar o runner em Docker Engine local com imagem digestada aprovada; tentativa real de acesso à rede, leitura de arquivo-canário do host e acesso a diretório de outro projeto; comprovar timeout/limites e remoção do contêiner; e ensaio de um agente real em worktree descartável. Também falta impor o wrapper ao runtime Cursor/VS Code, o que exige integração e decisão operacional próprias. Só depois desses ensaios o aceite de isolamento pode ser considerado completo.
 
 ## 6. Referências
 
