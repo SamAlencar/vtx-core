@@ -26,17 +26,20 @@ CAMPOS_NAO_INFERIVEIS = (
 class TestVtx300Lote42(unittest.TestCase):
     def test_fila_pendente_tem_contrato_de_carga_e_evidencia(self):
         catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
-        pendentes = {
-            item["caminho"]: item
+        pendentes_lista = [
+            item
             for item in catalogo["documentos"]
             if item.get("curadoria") == "pendente"
-        }
+        ]
+        caminhos_catalogo = [item["caminho"] for item in pendentes_lista]
+        self.assertEqual(len(pendentes_lista), 104)
+        self.assertEqual(len(caminhos_catalogo), len(set(caminhos_catalogo)))
+        pendentes = {item["caminho"]: item for item in pendentes_lista}
 
         with MATRIZ.open(encoding="utf-8", newline="") as arquivo:
             linhas = list(csv.DictReader(arquivo))
 
         caminhos_matriz = {linha["caminho"] for linha in linhas}
-        self.assertEqual(len(pendentes), 104)
         self.assertEqual(len(linhas), 104)
         self.assertEqual(caminhos_matriz, set(pendentes))
 
