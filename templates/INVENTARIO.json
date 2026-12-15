@@ -76,7 +76,7 @@
     },
     "api": {
       "diretorio": "api",
-      "versao": "1.1.0",
+      "versao": "1.2.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -131,12 +131,14 @@
         "tsconfig.build.json",
         "tsconfig.json",
         "vitest.config.mts",
-        "docs/perfil-projeto.yaml"
+        "docs/perfil-projeto.yaml",
+        "docs/suporte.md",
+        "CHANGELOG.md"
       ]
     },
     "site": {
       "diretorio": "site",
-      "versao": "1.1.0",
+      "versao": "1.2.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -186,12 +188,14 @@
         "tests/unit/site.test.ts",
         "tsconfig.json",
         "vitest.config.mts",
-        "docs/perfil-projeto.yaml"
+        "docs/perfil-projeto.yaml",
+        "docs/suporte.md",
+        "CHANGELOG.md"
       ]
     },
     "web": {
       "diretorio": "web-next",
-      "versao": "1.2.0",
+      "versao": "1.3.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/agentes.mdc",
@@ -338,7 +342,8 @@
         "tsconfig.json",
         "VERSION",
         "vitest.config.mts",
-        "docs/perfil-projeto.yaml"
+        "docs/perfil-projeto.yaml",
+        "docs/suporte.md"
       ]
     }
   }
