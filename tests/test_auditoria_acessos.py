@@ -86,9 +86,9 @@ class TestAuditoriaAcessos(unittest.TestCase):
                 self.assertIn(termo, self.normalizado)
 
         exemplo = self.texto.split("```json", 1)[1].split("```", 1)[0]
-        self.assertNotRegex(exemplo, r"\\b\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}\\b")
+        self.assertNotRegex(exemplo, r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
         self.assertNotIn("@", exemplo)
-        self.assertNotRegex(exemplo, r"(?i)(ghp_|sk-|bearer\\s)")
+        self.assertNotRegex(exemplo, r"(?i)(ghp_|sk-|bearer\s)")
 
     def test_fontes_e_limites_sao_explicitos(self):
         self.assertIn("não verificável", self.normalizado)
