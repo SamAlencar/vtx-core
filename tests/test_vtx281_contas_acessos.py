@@ -22,7 +22,7 @@ class TestVTX281MapaContasAcessos(unittest.TestCase):
 
     def test_inventario_de_clientes_tem_estado_e_fonte(self):
         self.assertIn("Nenhum cliente gerado registrado em 15/12/2026", MAPA)
-        self.assertIn("inventário vazio é válido", MAPA)
+        self.assertIn("inventário operacional vazio é válido", MAPA)
         self.assertIn("VTX-255 (PR #467)", MAPA)
         self.assertIn("fora dos projetos-piloto", MAPA)
         self.assertIn("inventário privado", MAPA)
