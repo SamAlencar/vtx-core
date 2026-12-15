@@ -104,9 +104,7 @@
         "scripts/teste-postgres.sh",
         "src/app-padrao.ts",
         "src/armazenamento/confirmacao-confiavel.ts",
-        "src/armazenamento/expirar-reservas.ts",
         "src/armazenamento/url-assinada.ts",
-        "src/armazenamento/validar-envelope-rpc.ts",
         "src/config.ts",
         "src/contrato/openapi.ts",
         "src/contrato/rota.ts",
@@ -133,7 +131,6 @@
         "tests/confirmacao-confiavel-vtx154.test.ts",
         "tests/contrato.test.ts",
         "tests/cors-limite.test.ts",
-        "tests/expirar-reservas-adaptador-vtx154.test.ts",
         "tests/expirar-reservas-lote-vtx154.test.ts",
         "tests/expirar-reservas-vtx154.test.ts",
         "tests/itens.test.ts",
@@ -146,7 +143,10 @@
         "tsconfig.build.json",
         "tsconfig.json",
         "VERSION",
-        "vitest.config.mts"
+        "vitest.config.mts",
+        "src/armazenamento/expirar-reservas.ts",
+        "tests/expirar-reservas-adaptador-vtx154.test.ts",
+        "src/armazenamento/validar-envelope-rpc.ts"
       ]
     },
     "site": {
