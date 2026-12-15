@@ -1,4 +1,4 @@
-"""Valida eventos JSONL já sanitizados contra o contrato VTX-293.
+""""Valida eventos JSONL já sanitizados contra o contrato VTX-293.
 
 O comando é somente leitura e não sanitiza nem torna logs brutos seguros.
 """
@@ -57,10 +57,10 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
     quantidade = 0
     erros: list[str] = []
     for numero, linha in enumerate(linhas, start=1):
-        if not linha.strip():
-            continue
         if len(linha.encode("utf-8")) > MAX_LINHA_BYTES:
             erros.append(f"linha {numero}: excede o limite de tamanho permitido")
+            continue
+        if not linha.strip():
             continue
         try:
             evento = json.loads(
