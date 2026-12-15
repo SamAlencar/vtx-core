@@ -1,6 +1,6 @@
 # Armazenamento de arquivos grandes com custo zero inicial
 
-> VTX-154 · Fase F13 · Infraestrutura · incremento técnico documental de 2026-12-14.
+> VTX-154 · Fase F13 · Infraestrutura · incremento técnico de 2026-12-15.
 >
 > Este documento compara limites públicos e define uma arquitetura de referência que não ativa serviços, não cria contas, buckets ou recursos e não autoriza gasto. O plano gratuito é um teto operacional, não uma garantia de disponibilidade nem uma licença para ultrapassar cotas.
 
@@ -70,7 +70,9 @@ A aplicação deve operar em modo **fail-closed**: não solicitar upgrade, não 
 | Operações R2 próximas da franquia | Reduzir listagens/polls, usar paginação/cache e pausar tarefas não essenciais |
 | Qualquer indicação de cobrança, overage ou upgrade | Interromper operação que possa gerar cobrança e escalar para decisão A2 do Samuel |
 
-Percentuais são **limiares propostos de proteção**, não limites nativos dos provedores nem medições atuais. O alerta requer telemetria de consumo por organização e operação; não foi implementado ou conectado neste incremento. Não se deve armazenar métricas de uso que identifiquem titulares ou nomes de arquivos.
+A função pura `vtx_ifc.armazenamento.calcular_limiar_alerta(uso_bytes, cota_bytes)` implementa os limiares determinísticos: retorna `None` abaixo de 70%, ou o maior limiar atingido entre 70, 85 e 95. A comparação é inteira, sem arredondamento; valores acima de 100% permanecem no nível crítico 95. A função valida tipos inteiros, rejeita booleanos, uso negativo e cota nula/negativa. Ela não lê telemetria, não consulta provedor e não bloqueia uploads por conta própria.
+
+Percentuais são **limiares propostos de proteção**, não limites nativos dos provedores nem medições atuais. A função de cálculo está implementada e testada; telemetria, alertas, bloqueio no fluxo de upload e integração com provedores continuam fora deste incremento. Não se deve armazenar métricas de uso que identifiquem titulares ou nomes de arquivos.
 
 ## 6. Regras para uma futura implementação
 
@@ -96,4 +98,4 @@ Percentuais são **limiares propostos de proteção**, não limites nativos dos 
 
 ## 8. Limites e estado do aceite
 
-Este incremento entrega comparação documental, arquitetura, política de parada antes de custo e contrato de testes. Não comprova desempenho, disponibilidade, segurança contratual, custo efetivo, upload retomável integrado, deduplicação operacional, criptografia de ponta a ponta, backup externo nem restauração real. Nenhuma conta, bucket, chave, serviço ou plano foi criado/alterado. A escolha de provedor para produção, gasto, overage, upgrade, retenção contratual ou uso de dados de cliente permanece fora do escopo e exige decisão humana aplicável.
+Este incremento entrega comparação documental, arquitetura, política de parada antes de custo e cálculo puro/testado dos limiares de alerta. Não comprova desempenho, disponibilidade, segurança contratual, custo efetivo, upload retomável integrado, deduplicação operacional, criptografia de ponta a ponta, telemetria, bloqueio de upload, backup externo nem restauração real. Nenhuma conta, bucket, chave, serviço ou plano foi criado/alterado. A escolha de provedor para produção, gasto, overage, upgrade, retenção contratual ou uso de dados de cliente permanece fora do escopo e exige decisão humana aplicável.
