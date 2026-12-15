@@ -347,7 +347,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
 
     def test_utf8_invalido_com_crlf_preserva_registro_final_sem_lf(self):
         conteudo = (
-            b"\\xff\\r\\n"
+            b"\xff\r\n"
             + json.dumps(EVENTO_VALIDO).encode("utf-8")
         )
         with tempfile.TemporaryDirectory() as diretorio:
