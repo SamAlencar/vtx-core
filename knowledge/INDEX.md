@@ -9,6 +9,8 @@ O [catálogo documental](catalogo.yaml) registra tipo, maturidade, proprietário
 
 Oitavo lote de proveniência pendente: Scrum/Kanban para agentes (PR #217, merge 81c9d7d), engenharia de requisitos (PR #216, merge fb33ac2), stack de referência (PR #52, merge d1e5c49), LGPD por projeto (PR #148, merge fe1f443) e inventário de contas e acessos (PR #246, merge 7ef67af). Os cinco PRs foram conferidos como alterações dos respectivos arquivos; referências locais verificadas. Os registros permanecem em curadoria pendente, sem inferir maturidade, proprietário ou revisão.
 
+Nono lote de classificação estrutural (VTX-300, lote 18): auditoria periódica, roteador de papel, busca de repositórios, capacidade e escalação, fluxo entre agentes, métricas da software house, redução de aprovações, suporte e SLA, hospedagem por cliente e DevOps/SRE. Os dez registros receberam somente classe de uso, carga sob demanda, critério, gatilho e exclusão do contexto padrão. As referências e a proveniência existentes foram preservadas; registros já completos mantêm seus metadados e os demais continuam em curadoria pendente. A classificação não comprova maturidade, operação real ou aceite da VTX-300.
+
 ## Busca por intenção (roteamento)
 
 A descoberta por intenção usa o registro estruturado [roteamento.json](roteamento.json). Cada documento roteável declara gatilhos, palavras-chave, papel recomendado, stack, pré-requisitos, tamanho estimado, última revisão, exemplo canônico e quando não usar.
