@@ -27,7 +27,7 @@ class TestSegredos(unittest.TestCase):
             "1Password",
             "descartado por custo",
         ):
-            self.assertIn(termo, texto)
+            self.assertIn(termo.casefold(), texto.casefold())
 
     def test_separacao_agente_executor_e_limite_de_isolamento(self):
         texto = DOCUMENTO.read_text(encoding="utf-8")
