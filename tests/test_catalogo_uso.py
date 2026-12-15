@@ -92,6 +92,20 @@ ESPERADOS_LOTE_19 = {
     "knowledge/seguranca/lgpd-compliance.md": ("operacional", "sob_demanda"),
 }
 
+ESPERADOS_LOTE_20 = {
+    "knowledge/gestao/gestao-de-projetos.md": ("operacional", "sob_demanda"),
+    "knowledge/gestao/estimativas.md": ("operacional", "sob_demanda"),
+    "knowledge/processos/scrum-kanban-agentes.md": ("operacional", "sob_demanda"),
+    "knowledge/processos/engenharia-de-requisitos.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/seguranca/lgpd-por-projeto.md": ("operacional", "sob_demanda"),
+    "knowledge/operacao/contas-e-acessos.md": ("operacional", "sob_demanda"),
+    "knowledge/engenharia/ia/medicao-tokens-byok.md": ("operacional", "sob_demanda"),
+    "knowledge/engenharia/ia/orquestracao-llm.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/seguranca/sandbox-codigo-ia.md": ("operacional", "sob_demanda"),
+    "knowledge/seguranca/desenvolvimento-seguro.md": ("operacional", "sob_demanda"),
+    "knowledge/ferramentas/README.md": ("desenvolvimento", "sob_demanda"),
+}
+
 class TestCatalogoUsoCarga(unittest.TestCase):
     def test_lote_quatorze_classifica_itens_com_gatilhos_e_exclusoes(self):
         catalogo = yaml.safe_load(
