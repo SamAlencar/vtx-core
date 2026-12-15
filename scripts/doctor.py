@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS_BASE = (
@@ -105,6 +105,13 @@ def diagnosticar(
         problemas.append(
             f"Python {'.'.join(map(str, python_atual))}; instale Python >=3.12"
         )
+
+    _checar_comando(
+        [sys.executable, "-m", "unittest", "--help"],
+        executar,
+        problemas,
+        "use o interpretador Python >=3.12 com unittest da biblioteca padrão",
+    )
 
     uv = localizar("uv")
     if uv is None:
