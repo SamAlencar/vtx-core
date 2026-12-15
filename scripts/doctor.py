@@ -1,32 +1,185 @@
-"""Doctor de ambiente: confere o mínimo para um agente trabalhar no vtx-core.
+"""Doctor de ambiente e toolchain do vtx-core.
 
-Somente leitura. Uso: python scripts/doctor.py
+Somente leitura: não instala, atualiza, altera arquivos nem imprime valores de
+variáveis de ambiente. Uso: python scripts/doctor.py
 """
+from __future__ import annotations
+
+import os
+import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
+from typing import Callable, Mapping, Sequence
 
 RAIZ = Path(__file__).resolve().parents[1]
-ARQUIVOS = ["AGENTS.md", "backlog/projeto.yaml", "knowledge/INDEX.md",
-            "knowledge/processos/cartao-de-partida.md",
-            "docs/instrucoes-de-uso.md", ".github/prompts", ".cursor/rules"]
+ARQUIVOS_BASE = (
+    "AGENTS.md",
+    "backlog/projeto.yaml",
+    "knowledge/INDEX.md",
+    "knowledge/processos/cartao-de-partida.md",
+    "docs/instrucoes-de-uso.md",
+    ".github/prompts",
+    ".cursor/rules",
+)
+PYTHON_MINIMO = (3, 12)
+NODE_MAJOR = 24
+NPM_VERSAO = "11.21.1"
+UV_VERSAO = "0.10.0"
+FERRAMENTAS_PYTHON = {
+    "ruff": "0.17.7",
+    "mypy": "2.4.1",
+    "coverage": "7.10.6",
+}
+RE_VERSAO = re.compile(r"(?<!\\d)(\\d+)\\.(\\d+)\\.(\\d+)(?!\\d)")
+RE_VARIAVEL = re.compile(r"^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=")
 
 
-def diagnosticar(raiz=RAIZ):
-    problemas = []
-    for nome in ARQUIVOS:
+def _executar(comando: Sequence[str]):
+    return subprocess.run(
+        list(comando),
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+
+
+def _versao(texto: str) -> tuple[int, int, int] | None:
+    encontrada = RE_VERSAO.search(texto)
+    if encontrada is None:
+        return None
+    return tuple(int(parte) for parte in encontrada.groups())
+
+
+def _checar_comando(
+    comando: Sequence[str],
+    executar: Callable[[Sequence[str]], object],
+    problemas: list[str],
+    instrucao: str,
+) -> str | None:
+    try:
+        resultado = executar(comando)
+    except (OSError, subprocess.TimeoutExpired):
+        problemas.append(f"falha ao executar {comando[-1]}: {instrucao}")
+        return None
+
+    if getattr(resultado, "returncode", 1) != 0:
+        problemas.append(f"{comando[-1]} indisponível ou falhou: {instrucao}")
+        return None
+    return (getattr(resultado, "stdout", "") or "").strip()
+
+
+def _variaveis_obrigatorias(arquivo: Path) -> list[str]:
+    if not arquivo.is_file():
+        return []
+    nomes = []
+    for linha in arquivo.read_text(encoding="utf-8").splitlines():
+        if linha.lstrip().startswith("#"):
+            continue
+        encontrada = RE_VARIAVEL.match(linha)
+        if encontrada:
+            nomes.append(encontrada.group(1))
+    return sorted(set(nomes))
+
+
+def diagnosticar(
+    raiz: Path = RAIZ,
+    *,
+    ambiente: Mapping[str, str] | None = None,
+    localizar: Callable[[str], str | None] = shutil.which,
+    executar: Callable[[Sequence[str]], object] = _executar,
+    versao_python: tuple[int, int, int] | None = None,
+) -> list[str]:
+    """Retorna problemas acionáveis; nunca inclui valores de ambiente."""
+    problemas: list[str] = []
+    env = os.environ if ambiente is None else ambiente
+
+    for nome in ARQUIVOS_BASE:
         if not (raiz / nome).exists():
-            problemas.append(f"falta {nome}")
-    if shutil.which("git") is None:
-        problemas.append("git não encontrado no PATH")
+            problemas.append(f"falta {nome}; restaure o arquivo/diretório no repositório")
+
+    python_atual = versao_python or sys.version_info[:3]
+    if python_atual < PYTHON_MINIMO:
+        problemas.append(
+            f"Python {'.'.join(map(str, python_atual))}; instale Python >=3.12"
+        )
+
+    uv = localizar("uv")
+    if uv is None:
+        problemas.append("uv não encontrado no PATH; instale uv 0.10.0")
+    else:
+        saida = _checar_comando([uv, "--version"], executar, problemas, "instale uv 0.10.0")
+        if saida is not None and _versao(saida) != tuple(map(int, UV_VERSAO.split("."))):
+            problemas.append(f"uv {saida}; use exatamente uv {UV_VERSAO}")
+
+    node = localizar("node")
+    if node is None:
+        problemas.append("Node.js não encontrado no PATH; instale Node 24.x")
+    else:
+        saida = _checar_comando([node, "--version"], executar, problemas, "instale Node 24.x")
+        versao = _versao(saida or "")
+        if saida is not None and (versao is None or versao[0] != NODE_MAJOR):
+            problemas.append(f"Node.js {saida}; use Node {NODE_MAJOR}.x")
+
+    npm = localizar("npm")
+    if npm is None:
+        problemas.append("npm não encontrado no PATH; instale npm " + NPM_VERSAO)
+    else:
+        saida = _checar_comando([npm, "--version"], executar, problemas, "instale npm " + NPM_VERSAO)
+        if saida is not None and _versao(saida) != tuple(map(int, NPM_VERSAO.split("."))):
+            problemas.append(f"npm {saida}; use exatamente npm {NPM_VERSAO}")
+
+    git = localizar("git")
+    if git is None:
+        problemas.append("Git não encontrado no PATH; instale Git e disponibilize-o no PATH")
+    else:
+        _checar_comando([git, "--version"], executar, problemas, "reinstale Git e confira o PATH")
+
+    if uv is not None:
+        for ferramenta, versao_esperada in FERRAMENTAS_PYTHON.items():
+            saida = _checar_comando(
+                [uv, "run", "--locked", "--no-sync", ferramenta, "--version"],
+                executar,
+                problemas,
+                "execute uv sync --locked --extra dev",
+            )
+            if saida is not None and _versao(saida) != tuple(
+                map(int, versao_esperada.split("."))
+            ):
+                problemas.append(
+                    f"{ferramenta} {saida}; sincronize o ambiente com "
+                    "uv sync --locked --extra dev"
+                )
+
+    arquivo_env = raiz / ".env.example"
+    if not arquivo_env.is_file():
+        problemas.append(".env.example ausente; declare nele somente nomes de variáveis necessárias")
+    else:
+        ausentes = [
+            nome
+            for nome in _variaveis_obrigatorias(arquivo_env)
+            if not str(env.get(nome, "")).strip()
+        ]
+        if ausentes:
+            problemas.append(
+                "variáveis obrigatórias ausentes: "
+                + ", ".join(ausentes)
+                + "; defina-as no ambiente sem compartilhar seus valores"
+            )
+
     return problemas
 
 
-def main():
+def main() -> int:
     problemas = diagnosticar()
     if problemas:
-        raise SystemExit("\n".join(problemas))
-    print("ambiente ok")
+        print("\n".join(f"- {problema}" for problema in problemas))
+        return 1
+    print("ambiente ok: toolchain, ferramentas e variáveis obrigatórias")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
