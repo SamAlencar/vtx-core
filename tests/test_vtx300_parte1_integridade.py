@@ -1,4 +1,5 @@
 """VTX-300 — Parte 1: contrato integrado de descoberta e integridade."""
+
 import tempfile
 import unittest
 from datetime import date
