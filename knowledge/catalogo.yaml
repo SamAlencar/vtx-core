@@ -1375,3 +1375,134 @@ documentos:
     referencias:
       - knowledge/ferramentas/README.md
       - knowledge/templates/cursor/README.md
+
+  - caminho: knowledge/engenharia/bim/versionamento-ifc.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "VTX-151; proposta de ADR datada de 31/10/2026, com medições locais e alternativas de versionamento IFC. O próprio documento mantém a decisão como proposta."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de arquitetura para identidade, snapshots, diff semântico, branches e merge de modelos IFC."
+      quando: "Ao projetar ou revisar versionamento, comparação ou merge de modelos IFC na plataforma BIM."
+      nao_carregar_por_padrao: "Não carregar em tarefas BIM sem versionamento de modelos; não tratar a proposta como decisão aprovada nem como validação com arquivos reais de produção."
+    referencias:
+      - knowledge/tecnologia/modelagem-de-dados.md
+      - .cursor/skills/ifc-python/SKILL.md
+  - caminho: knowledge/engenharia/ia/funcoes-de-dominio.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "VTX-146; documento identifica código de referência em core/vtx_ifc/funcoes.py e testes em tests/test_funcoes_dominio.py, e registra status em andamento até CI e revisão independente."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Contrato técnico de tool-calling por funções de domínio determinísticas, schemas JSON e erros estruturados para operações IFC."
+      quando: "Ao implementar, testar ou revisar ferramentas de domínio disponibilizadas à IA para manipular modelos IFC."
+      nao_carregar_por_padrao: "Não carregar em tarefas de IA sem tool-calling de domínio ou operações IFC; não confundir validação geométrica com verificação normativa."
+    referencias:
+      - tests/test_funcoes_dominio.py
+      - .cursor/skills/ifc-python/SKILL.md
+  - caminho: knowledge/engenharia/pagamentos.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Decisão registrada no documento: Samuel definiu Stripe como gateway principal em 23/10/2026 e Mercado Pago como alternativa quando exigido pelo cliente."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Padrão operacional de integração de pagamentos, checkout hospedado, webhooks, idempotência e proteção de credenciais."
+      quando: "Ao planejar ou revisar cobrança, checkout, assinaturas, webhooks ou conciliação em um projeto VTX."
+      nao_carregar_por_padrao: "Não carregar em projetos sem pagamento; não autoriza ativação de conta live, contratação, aceite de taxas ou uso de credenciais reais."
+    referencias:
+      - knowledge/ferramentas/pagamentos/stripe-mercado-pago.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+  - caminho: knowledge/ferramentas/avaliacoes/graphify.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Avaliação documentada do piloto no tekto-model em 18/10/2026; o texto registra medições, limites e decisão de uso opcional local, sem integração aos assistentes."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Registro de avaliação e guardrails para gerar e consultar grafo local de código com Graphify."
+      quando: "Ao avaliar navegação estrutural em repositório grande ou reproduzir o piloto de análise estática por AST."
+      nao_carregar_por_padrao: "Não carregar em perguntas conceituais ou repositórios pequenos; não ativar análise com IA, chave Gemini ou integração automática."
+    referencias:
+      - knowledge/engenharia/mapa-de-codebase.md
+      - knowledge/ferramentas/README.md
+  - caminho: knowledge/ferramentas/mobile/expo.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "VTX-105; guia registra Expo/EAS, revisão em 30/10/2026, critérios de uso e restrições de custo e publicação."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de stack e operação Expo/EAS para aplicações React Native, builds, atualizações e publicação mobile."
+      quando: "Ao avaliar ou implementar app mobile quando o ADR de stack escolher React Native/Expo."
+      nao_carregar_por_padrao: "Não carregar em projetos Flutter, nativos ou sem app mobile; não autoriza plano pago, contas de loja, build em nuvem ou submissão."
+    referencias:
+      - knowledge/processos/fluxos/app-mobile.md
+      - knowledge/tecnologia/mobile.md
+  - caminho: knowledge/ferramentas/observabilidade/sentry.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "VTX-107; guia identifica Sentry, registra revisão em 31/10/2026 e descreve critérios de uso e limites em relação à observabilidade do projeto."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de rastreamento de erros e desempenho por SDK, releases e integração com observabilidade de aplicações."
+      quando: "Ao avaliar ou configurar captura de erros e desempenho em SaaS, APIs ou aplicativos."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem observabilidade de aplicação; não substituir logs, política de privacidade ou avaliação de plano e custos."
+    referencias:
+      - knowledge/operacao/observabilidade.md
+      - knowledge/tecnologia/stack-de-referencia.md
+  - caminho: knowledge/ferramentas/pagamentos/stripe-mercado-pago.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Ficha comparativa revisada em 31/10/2026; o documento registra Stripe como padrão e Mercado Pago como alternativa, com preços e formas de pagamento consultados naquela data."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Comparação técnica e operacional entre Stripe e Mercado Pago para escolha de gateway e implementação de pagamentos."
+      quando: "Ao desenhar integração de pagamento, comparar Pix, boleto, cartão, checkout, assinaturas ou webhooks."
+      nao_carregar_por_padrao: "Não carregar em projetos sem cobrança; preços e disponibilidade são históricos e devem ser reconferidos antes de qualquer decisão comercial ou ativação."
+    referencias:
+      - knowledge/engenharia/pagamentos.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+  - caminho: knowledge/ferramentas/piloto-trail-code.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "VTX-135; piloto local documentado em 24/11/2026, com pin trailhq/Trail-Code@b1211ef, medições versionadas e restrições explícitas de execução."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Procedimento e evidência do piloto isolado do Trail-code/Graft para mapa estrutural de repositório."
+      quando: "Ao reproduzir ou auditar o piloto no sandbox-trail-code ou consultar os resultados medidos do mapa de código."
+      nao_carregar_por_padrao: "Não carregar para uso geral do Cursor nem instalar na raiz; não executar init, build --deep, upgrade, workspace remoto ou MCP."
+    referencias:
+      - projects/sandbox-trail-code/scripts/rodar-piloto.sh
+      - knowledge/engenharia/mapa-de-codebase.md
+  - caminho: knowledge/ferramentas/radar.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Princípios e política de radar registrados com atribuição explícita a Samuel em 24/10/2026 e 23/10/2026; documento delimita avaliação interna, licença e restrição de custos."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Processo de triagem e registro de ferramentas e repositórios candidatos para uso interno da VTX."
+      quando: "Ao avaliar candidato técnico novo, registrar licença, telemetria, custo, decisão e possível aproveitamento no ambiente interno."
+      nao_carregar_por_padrao: "Não carregar em tarefas de implementação sem avaliação de ferramenta; não autoriza executar código de terceiros, contratar serviços ou copiar código sem licença compatível."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+  - caminho: knowledge/ferramentas/revisao-periodica.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "VTX-113 e VTX-129; o documento define revisão trimestral do catálogo dentro da manutenção quinzenal e rodízio de áreas de recursos, com pedidos A2 separados."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de revisão periódica do catálogo de ferramentas e recursos, incluindo custos, limites, versões, segurança e uso."
+      quando: "No ciclo de manutenção previsto para janeiro, abril, julho e outubro, ou diante de gatilho relevante de segurança, preço, limite ou termos."
+      nao_carregar_por_padrao: "Não carregar em tarefas comuns de desenvolvimento; não promover adoção nem autorizar custo, contrato ou dado pessoal sem aprovação aplicável."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/processos/operacao-de-agentes.md
