@@ -266,8 +266,17 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 25
-  status: a fazer
+  status: em andamento
   entregavel: knowledge/engenharia/testes-e-qualidade.md
+  notas: >-
+    Incremento documental parcial: o entregável já existente foi ampliado com
+    seleção explícita entre unidade/integração/E2E/estático, isolamento e
+    reprodutibilidade dos testes, proteção de dados sintéticos, evidência
+    rastreável por PR e portões de CI na HEAD exata. O texto separa cobertura
+    de qualidade funcional e remete o gate quantitativo à VTX-303. Aguardar
+    CI integral e revisão independente; não declarar aceite completo antes
+    do veredito. Não houve ensaio em projeto/ambiente de cliente nem execução
+    local alegada por este registro.
 - id: VTX-019
   titulo: Git e CI/CD
   fase: F2
@@ -3184,7 +3193,7 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 130
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: pyproject.toml + scripts/qualidade_cobertura.py + tests/test_cobertura.py + .github/workflows/testes.yml
   depende_de:
