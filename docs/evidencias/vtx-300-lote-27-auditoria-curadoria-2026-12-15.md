@@ -37,3 +37,7 @@ A permanência em curadoria pendente é deliberada: as fontes demonstram conteú
 ## Limites
 
 Sem A2 nova, alteração de decisão, custo, conta, credencial, segredo, dado pessoal, permissão, deploy ou publicação. A leitura dos documentos de LGPD, contas e BYOK não executou operações em sistemas externos. VTX-147 e VTX-149 permanecem nos estados registrados em seus respectivos backlogs; nenhuma dessas frentes foi concluída ou alterada. ROADMAP não foi editado manualmente. VTX-010 permanece parcial e fora do escopo. VTX-300 permanece parcial.
+
+## Sincronização da branch
+
+Após a auditoria, a branch foi sincronizada com a `main` em `a6993238a530fb36b1d887d89464d523303a0dbb` por merge commit `3df69cd644cd9c2d2811245c0150d621c0849a5d`. A base histórica da verificação dos dez registros permanece `a65ad3dd512ecb4e5079b8df3d374afa709f50b3`; a sincronização não alterou o escopo nem as contagens da auditoria.
