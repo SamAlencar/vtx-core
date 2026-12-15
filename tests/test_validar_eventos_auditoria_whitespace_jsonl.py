@@ -23,7 +23,7 @@ EVENTO_VALIDO = {
 
 class TestWhitespaceJSONL(unittest.TestCase):
     def test_rejeita_linha_formada_por_whitespace_unicode_nao_json(self):
-        for caractere in ("\\u00a0", "\\u2003"):
+        for caractere in ("\u00a0", "\u2003"):
             with self.subTest(codepoint=f"U+{ord(caractere):04X}"):
                 conteudo = caractere + "\n" + json.dumps(EVENTO_VALIDO)
                 with tempfile.TemporaryDirectory() as diretorio:
@@ -35,7 +35,7 @@ class TestWhitespaceJSONL(unittest.TestCase):
                 self.assertEqual(erros, ["linha 1: JSON malformado"])
 
     def test_ignora_linha_vazia_com_whitespace_ascii_json(self):
-        conteudo = " \\t\\r\\n" + json.dumps(EVENTO_VALIDO)
+        conteudo = " \t\r\n" + json.dumps(EVENTO_VALIDO)
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = Path(diretorio) / "eventos.jsonl"
             caminho.write_text(conteudo, encoding="utf-8")
