@@ -1455,7 +1455,7 @@ tarefas:
   depende_de:
   - VTX-020
   - VTX-109
-  notas: 'Incremento documental e teste de contrato; dependências VTX-020 e VTX-109 verificadas concluídas. Perfil Docker local documentado para código gerado e perfil prescritivo para agentes em worktree descartável. Teste estático não prova escape real nem execução isolada dos agentes; ensaios Docker reais, arquivo-canário, rede, timeout, limites, remoção e imposição no runtime Cursor/VS Code permanecem pendentes. Sem custo ou serviço externo.'
+  notas: 'Dependências VTX-020 e VTX-109 concluídas. Incremento: runner scripts/sandbox_codigo.py exige imagem local por digest, scratch temporário de arquivo único, Docker sem rede/rootfs read-only, UID não root, capabilities removidas, no-new-privileges e limites de recursos/tempo; testes com Docker simulado cobrem flags, digest, falha fechada e limpeza em timeout. Parcial nomeado: ainda sem ensaio Docker real com arquivo-canário/rede/outro projeto/timeout/limites/remoção, sem imagem aprovada fornecida e sem imposição no runtime Cursor/VS Code. Sem pull, custo, serviço externo ou credencial. VTX-147 permanece em andamento.'
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-148
@@ -2942,27 +2942,9 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 47
-  status: em andamento
+  status: a fazer
   entregavel: knowledge/engenharia/golden-paths.md
-  notas: >-
-    Origem: análise plug and play aprovada pelo Samuel em 12/12/2026.
-    Aceite original preservado: do pedido ao merge em exemplo anotado nos dois
-    editores, com tempos e aprovações contadas.
-    Incremento documental parcial neste PR: a documentação separa o fluxo
-    de referência da evidência encontrada pela API. PRs #144, #147, #148,
-    #149 e #150 têm criação e merge verificáveis; tempos abertura → merge
-    (UTC): 13m41s, 12m23s, 7m52s, 4m39s e 20m12s. São tempos de ciclo do PR,
-    não tempo de trabalho no editor. PR #146 foi fechado sem merge; PR #145
-    registra decisão A2 e não conta como execução do caminho. A API retornou
-    zero submissões formais de review nos cinco PRs e 11 comentários de
-    revisão, todos sob a conta SamAlencar e todos com veredito Mudanças
-    necessárias; isso não comprova contagem de aprovações independentes.
-    Não há artefato verificável que identifique uso de Cursor e VS Code em
-    execuções distintas. Pendências: evidência real de execução nos dois
-    editores; tempo de trabalho medido por editor (não tempo de ciclo do PR);
-    contagem rastreável de aprovações por execução, com identidade/ato
-    aprovador verificável; walkthrough ponta a ponta reproduzível e revisado.
-    VTX-285 permanece em andamento; não declarar aceite completo.
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Do pedido ao merge num exemplo anotado, nos dois editores, com tempos e aprovações contadas.'
 - id: VTX-286
   tamanho: M
   titulo: 'Redução de aprovações repetidas'
@@ -3112,9 +3094,9 @@ tarefas:
     Origem: achados A-09 e A-11 do PR #154.
     Aceite: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.
 
-    Curadoria incremental na cadeia empilhada PR #336 (lote 12) + lote 13: 6 registros completos, 64 em curadoria pendente e 39 documentos sem registro. A HEAD do PR #336 antes do lote 13 tinha 6 completos, 57 pendentes e 46 sem registro. PR #336 já integrado no merge cbb3868; 64/39 descreve o estado após o lote 13 e só passa a refletir main após a integração deste PR. Pendentes não contam como maturidade validada. VTX-300 segue em andamento; não inferir maturidade, proprietário ou revisão. Cada registro pendente mantém tipo, PR/merge de origem e referências verificáveis em knowledge/catalogo.yaml.
+    Curadoria incremental: 6 registros completos e 57 em curadoria pendente; 46 documentos ainda sem registro no catálogo. Pendentes não contam como maturidade validada. VTX-300 segue em andamento; não inferir maturidade, proprietário ou revisão. Cada registro pendente mantém tipo, PR/merge de origem e referências verificáveis em knowledge/catalogo.yaml.
 
-    Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações pela terceira frente: PR #279 (merge 096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7) e #294 (5858e6d). Nono lote integrado pelo PR #298 (merge 0937bc5). Décimo lote integrado pelo PR #310 (merge a2ce993), com cinco registros de templates Cursor e memory bank. Décimo primeiro lote: cinco registros — padrões locais e troubleshooting (PR #13, merge 3e036c4; metadados de validade atualizados no PR #191, merge e5420b3), mapa de codebase, arquitetura de software e bibliotecas/recursos (PR #13, merge 3e036c4). PR #330 integrado; os cinco registros permanecem em curadoria pendente. Décimo segundo lote: desenvolvimento seguro (PR #22, merge 4eea6e9) e catálogo de ferramentas (PR #3, merge 21647ba); dois registros adicionados somente com proveniência e referências verificáveis, ambos pendentes de curadoria; PR #336 integrado no merge cbb3868; o lote 13 permanece em revisão. A contagem 6/64/39 descreve a cadeia após o lote 13, ainda não integrada à main. Décimo terceiro lote empilhado sobre a HEAD do PR #336: sete documentos em três grupos de proveniência — quatro do PR #148 (merge fe1f443), um do PR #101 (merge 575bb16) e dois do PR #126 (merge ab42b92). Todos pendentes de curadoria; referências locais conferidas item a item, sem metadados inferidos. Contagem empilhada após os dois lotes: 6 completos, 64 pendentes, 39 sem registro. Aceite original preservado; VTX-300 segue parcial. ROADMAP exclusivamente derivado de scripts/gerar_roadmap.py.
+    Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações pela terceira frente: PR #279 (merge 096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7) e #294 (5858e6d). Nono lote integrado pelo PR #298 (merge 0937bc5). Décimo lote integrado pelo PR #310 (merge a2ce993), com cinco registros de templates Cursor e memory bank. Décimo primeiro lote: cinco registros — padrões locais e troubleshooting (PR #13, merge 3e036c4; metadados de validade atualizados no PR #191, merge e5420b3), mapa de codebase, arquitetura de software e bibliotecas/recursos (PR #13, merge 3e036c4). PR #330 integrado; os cinco registros permanecem em curadoria pendente. Décimo segundo lote: desenvolvimento seguro (PR #22, merge 4eea6e9) e catálogo de ferramentas (PR #3, merge 21647ba); dois registros adicionados somente com proveniência e referências verificáveis, ambos pendentes de curadoria. Aceite original preservado. ROADMAP exclusivamente derivado de scripts/gerar_roadmap.py.
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
   fase: F6
