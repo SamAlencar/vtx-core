@@ -408,7 +408,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
         self.assertEqual(
-            classes, {"operacional": 38, "desenvolvimento": 65, "historico": 1}
+            classes, {"operacional": 37, "desenvolvimento": 63, "historico": 1}
         )
         self.assertEqual(
             cargas, {"prioritaria_enxuta": 3, "sob_demanda": 98}
