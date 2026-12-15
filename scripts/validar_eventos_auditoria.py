@@ -139,17 +139,17 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                 excedeu_linha = False
                 if (
                     len(bruta) == MAX_LINHA_BYTES + 2
-                    and not bruta.endswith(b"\n")
+                    and not bruta.endswith(b"\\n")
                 ):
                     excedeu_linha = True
-                    while bruta and not bruta.endswith(b"\n"):
+                    while bruta and not bruta.endswith(b"\\n"):
                         bruta = arquivo.readline(MAX_LINHA_BYTES + 2)
                         bytes_lidos += len(bruta)
                         if bytes_lidos > MAX_ARQUIVO_BYTES:
                             return 0, ["arquivo excede o limite de tamanho permitido"]
 
-                conteudo_linha = bruta[:-1] if bruta.endswith(b"\n") else bruta
-                if conteudo_linha.endswith(b"\r"):
+                conteudo_linha = bruta[:-1] if bruta.endswith(b"\\n") else bruta
+                if conteudo_linha.endswith(b"\\r"):
                     conteudo_linha = conteudo_linha[:-1]
                 if len(conteudo_linha) > MAX_LINHA_BYTES:
                     excedeu_linha = True
@@ -183,16 +183,20 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                     ):
                         break
                     continue
-                except (
-                    json.JSONDecodeError,
-                    JSONDuplicadoError,
-                    JSONConstanteInvalidaError,
-                    JSONNumeroInvalidoError,
-                    JSONUnicodeInvalidoError,
-                ):
-                    if not registrar_erro(
-                        f"linha {numero}: JSON inválido ou com chave duplicada"
-                    ):
+                except json.JSONDecodeError:
+                    diagnostico = "JSON malformado"
+                except JSONDuplicadoError:
+                    diagnostico = "JSON contém chave duplicada"
+                except JSONConstanteInvalidaError:
+                    diagnostico = "constante JSON não permitida"
+                except JSONNumeroInvalidoError:
+                    diagnostico = "inteiro JSON excede limite de dígitos"
+                except JSONUnicodeInvalidoError:
+                    diagnostico = "Unicode inválido (surrogate isolado)"
+                else:
+                    diagnostico = ""
+                if diagnostico:
+                    if not registrar_erro(f"linha {numero}: {diagnostico}"):
                         break
                     continue
 
@@ -222,6 +226,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
         return 0, ["não foi possível ler o arquivo ou o schema"]
 
     return quantidade, erros
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
