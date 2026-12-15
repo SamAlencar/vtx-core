@@ -20,6 +20,8 @@ ARQUIVOS_BASE = (
     "knowledge/INDEX.md",
     "knowledge/processos/cartao-de-partida.md",
     "docs/instrucoes-de-uso.md",
+    "pyproject.toml",
+    "uv.lock",
     ".github/prompts",
     ".cursor/rules",
 )
@@ -164,17 +166,22 @@ def diagnosticar(
     if not arquivo_env.is_file():
         problemas.append(".env.example ausente; declare nele somente nomes de variáveis necessárias")
     else:
-        ausentes = [
-            nome
-            for nome in _variaveis_obrigatorias(arquivo_env)
-            if not str(env.get(nome, "")).strip()
-        ]
-        if ausentes:
-            problemas.append(
-                "variáveis obrigatórias ausentes: "
-                + ", ".join(ausentes)
-                + "; defina-as no ambiente sem compartilhar seus valores"
-            )
+        try:
+            obrigatorias = _variaveis_obrigatorias(arquivo_env)
+        except (OSError, UnicodeError):
+            problemas.append(".env.example não pôde ser lido; confira o arquivo e suas permissões")
+        else:
+            ausentes = [
+                nome
+                for nome in obrigatorias
+                if not str(env.get(nome, "")).strip()
+            ]
+            if ausentes:
+                problemas.append(
+                    "variáveis obrigatórias ausentes: "
+                    + ", ".join(ausentes)
+                    + "; defina-as no ambiente sem compartilhar seus valores"
+                )
 
     return problemas
 
