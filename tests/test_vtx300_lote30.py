@@ -32,6 +32,15 @@ class TestVtx300Lote30(unittest.TestCase):
         )
         self.assertIn("maturidade, proprietário, data e intervalo de revisão", texto)
 
+    def test_index_registra_os_cinco_documentos_e_o_relatorio(self):
+        indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        for caminho in ORIGENS:
+            with self.subTest(caminho=caminho):
+                self.assertIn(caminho.removeprefix("knowledge/"), indice)
+        self.assertIn(
+            "vtx-300-lote-30-auditoria-curadoria-2026-12-15.md", indice
+        )
+
     def test_catalogo_preserva_pendencia_referencias_e_campos_ausentes(self):
         catalogo = yaml.safe_load(
             (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
