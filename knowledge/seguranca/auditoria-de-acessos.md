@@ -49,7 +49,6 @@ Cada evento deve conter, sempre que a origem fornecer a informação:
 
 Campos ausentes na fonte ficam explicitamente como null ou “não fornecido”; não preencher por inferência. Registrar separadamente a fonte, o intervalo consultado e quem/papel realizou a revisão, sem inserir identidade pessoal no documento público.
 
-
 ### 3.1 Como responder à pergunta de auditoria
 
 A unidade de registro é **um evento de uso por agente, acesso e ação**. Para responder sem ambiguidade a “qual agente usou qual acesso, quando e para quê”, correlacione:
