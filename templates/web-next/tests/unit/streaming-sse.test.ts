@@ -7,13 +7,13 @@ async function* fragmentos(...valores: string[]) {
 
 describe("criarRespostaSseTexto", () => {
   it("serializa fragmentos como eventos SSE sem alterar texto ou ordem", async () => {
-    const resposta = criarRespostaSseTexto(fragmentos("A", "", "linha\ncom quebra", "B"));
+    const resposta = criarRespostaSseTexto(fragmentos("A", "", "linha\\ncom quebra", "B"));
 
     expect(resposta.status).toBe(200);
     expect(resposta.headers.get("content-type")).toBe("text/event-stream; charset=utf-8");
     expect(resposta.headers.get("cache-control")).toBe("no-cache, no-transform");
     expect(await resposta.text()).toBe(
-      'data: "A"\n\ndata: "linha\\ncom quebra"\n\ndata: "B"\n\n',
+      'data: "A"\\n\\ndata: "linha\\\\ncom quebra"\\n\\ndata: "B"\\n\\n',
     );
   });
 
@@ -28,8 +28,8 @@ describe("criarRespostaSseTexto", () => {
     const leitor = resposta.body!.getReader();
     const decodificador = new TextDecoder();
 
-    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\n\n");
-    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\n\n");
+    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\\n\\n");
+    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\\n\\n");
     await leitor.cancel();
   });
 
@@ -52,13 +52,13 @@ describe("criarRespostaSseTexto", () => {
     const leitor = resposta.body!.getReader();
     const decodificador = new TextDecoder();
 
-    expect(decodificador.decode((await leitor.read()).value)).toBe('data: "parcial"\n\n');
+    expect(decodificador.decode((await leitor.read()).value)).toBe('data: "parcial"\\n\\n');
     const proximaLeitura = leitor.read();
     externo.abort();
     const interrupcao = await proximaLeitura;
 
     expect(decodificador.decode(interrupcao.value)).toBe(
-      'event: interrompido\ndata: {"chunksEmitidos":1}\n\n',
+      'event: interrompido\\ndata: {"chunksEmitidos":1}\\n\\n',
     );
     expect(await leitor.read()).toMatchObject({ done: true });
   });
@@ -90,4 +90,47 @@ describe("criarRespostaSseTexto", () => {
     expect(retorno).toHaveBeenCalledTimes(1);
     await expect(leituraPendente).resolves.toMatchObject({ done: true });
   });
+
+  it("converte falha da fonte em evento genérico sem expor a mensagem interna", async () => {
+    async function* fonteComErro() {
+      throw new Error("segredo interno que não pode chegar ao cliente");
+    }
+    const resposta = criarRespostaSseTexto(fonteComErro());
+    const leitor = resposta.body!.getReader();
+    const decodificador = new TextDecoder();
+
+    expect(decodificador.decode((await leitor.read()).value)).toBe(
+      'event: erro\\ndata: {"codigo":"ERRO_STREAMING"}\\n\\n',
+    );
+    expect(await leitor.read()).toMatchObject({ done: true });
+  });
+
+  it("interrompe antes da primeira leitura quando o signal já chegou abortado", async () => {
+    const externo = new AbortController();
+    externo.abort("motivo interno");
+    const proximo = vi.fn(async () => ({ done: false as const, value: "não emitir" }));
+    const retorno = vi.fn(async () => ({ done: true as const, value: undefined }));
+    const fonte: AsyncIterable<string> = {
+      [Symbol.asyncIterator]: () => ({ next: proximo, return: retorno }),
+    };
+    const resposta = criarRespostaSseTexto(fonte, externo.signal);
+    const leitor = resposta.body!.getReader();
+    const decodificador = new TextDecoder();
+
+    expect(decodificador.decode((await leitor.read()).value)).toBe(
+      'event: interrompido\\ndata: {"chunksEmitidos":0}\\n\\n',
+    );
+    expect(proximo).not.toHaveBeenCalled();
+    expect(retorno).toHaveBeenCalledTimes(1);
+    expect(await leitor.read()).toMatchObject({ done: true });
+  });
+
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    "rejeita intervalo de heartbeat inválido (%s)",
+    (intervaloHeartbeatMs) => {
+      expect(() =>
+        criarRespostaSseTexto(fragmentos("A"), undefined, { intervaloHeartbeatMs }),
+      ).toThrow(RangeError);
+    },
+  );
 });
