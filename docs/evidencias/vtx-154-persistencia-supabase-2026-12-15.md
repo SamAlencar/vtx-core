@@ -9,7 +9,7 @@ Data: 2026-12-15
 - Escritas por funções transacionais com SECURITY DEFINER, validação de auth.uid() e papel owner/editor.
 - Reserva de bytes com bloqueio da linha do projeto (FOR UPDATE), soma de reservas pendentes não expiradas e rejeição acima da cota.
 - Deduplicação por SHA-256 dentro do projeto; bytes usados aumentam apenas para conteúdo novo.
-- Bucket vtx-project-files privado, com limite de 50 MiB por objeto e sem upload direto autenticado que contorne a reserva.
+- Bucket vtx-project-files privado, com limite de 50 MB por objeto e sem upload direto autenticado que contorne a reserva.
 - Testes Vitest estáticos para o contrato SQL, RLS e cota.
 
 ## Arquivos
@@ -27,7 +27,7 @@ Os testes estáticos entram no CI do PR. Não foi executado PostgreSQL/Supabase 
 
 1. Identificar o projeto Supabase de desenvolvimento já criado (nome e project_ref) e confirmar que é dev, não produção. O identificador deve ser configurado no ambiente autorizado, não precisa ser enviado neste chat.
 2. Configurar segredos fora do chat no ambiente restrito: URL do projeto e credencial de servidor adequada ao fluxo escolhido. Nunca versionar nem colar valores em PR, log ou conversa.
-3. Aplicar a migração somente no projeto dev e confirmar o bucket privado e o limite de 50 MiB.
+3. Aplicar a migração somente no projeto dev e confirmar o bucket privado e o limite de 50 MB.
 4. Executar testes PostgreSQL/RLS com dois usuários sintéticos e dois projetos: leitura cruzada negada, viewer sem permissão de reserva, owner/editor autorizado, concorrência no limite, expiração/liberação e confirmação idempotente.
 5. Integrar as RPCs ao backend e emitir URLs assinadas somente após autorização e reserva.
 6. Executar upload/download sintético real no bucket privado, validar SHA-256 e testar falha/retomada.
