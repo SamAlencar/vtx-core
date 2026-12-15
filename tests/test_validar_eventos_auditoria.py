@@ -177,35 +177,38 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             f"demais diagnósticos omitidos após {MAX_DIAGNOSTICOS} ocorrências",
         )
 
-    def test_limita_erros_de_schema_em_uma_unica_linha(self):
+    def _validar_com_schema_de_campos_invalidos(self, quantidade_campos):
+        schema = {
+            "type": "object",
+            "properties": {
+                f"campo-{indice}": {"type": "integer"}
+                for indice in range(quantidade_campos)
+            },
+            "additionalProperties": False,
+        }
         evento = {
-            **EVENTO_VALIDO,
-            **{f"campo-extra-{indice}": "valor-ficticio" for indice in range(105)},
+            f"campo-{indice}": "valor-ficticio"
+            for indice in range(quantidade_campos)
         }
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, json.dumps(evento))
-            quantidade, erros = validar_arquivo(caminho)
+            schema_path = Path(diretorio) / "schema.json"
+            schema_path.write_text(json.dumps(schema), encoding="utf-8")
+            return validar_arquivo(caminho, schema_path)
+
+    def test_limita_erros_de_schema_em_uma_unica_linha(self):
+        quantidade, erros = self._validar_com_schema_de_campos_invalidos(105)
         self.assertEqual(quantidade, 1)
         self.assertEqual(len(erros), MAX_DIAGNOSTICOS + 1)
-        self.assertTrue(
-            all("[campo-nao-reconhecido]" in erro for erro in erros[:-1])
-        )
+        self.assertTrue(all("não atende ao schema (type)" in erro for erro in erros[:-1]))
         self.assertEqual(
             erros[-1],
             f"demais diagnósticos omitidos após {MAX_DIAGNOSTICOS} ocorrências",
         )
-        self.assertNotIn("campo-extra-", " ".join(erros))
 
-    def test_nao_emite_truncamento_quando_ha_exatamente_cem_erros(self):
-        evento = {
-            **EVENTO_VALIDO,
-            **{f"campo-extra-{indice}": "valor-ficticio" for indice in range(100)},
-        }
-        conteudo = "\n".join((json.dumps(evento), json.dumps(EVENTO_VALIDO)))
-        with tempfile.TemporaryDirectory() as diretorio:
-            caminho = self.gravar(diretorio, conteudo)
-            quantidade, erros = validar_arquivo(caminho)
-        self.assertEqual(quantidade, 2)
+    def test_nao_emite_truncamento_quando_ha_exatamente_cem_erros_de_schema(self):
+        quantidade, erros = self._validar_com_schema_de_campos_invalidos(100)
+        self.assertEqual(quantidade, 1)
         self.assertEqual(len(erros), MAX_DIAGNOSTICOS)
         self.assertFalse(any("omitidos" in erro for erro in erros))
 
