@@ -15,11 +15,11 @@ PR_URL = "https://github.com/SamAlencar/vtx-core/pull/999"
 def extrair_bloco_pr(texto: str) -> dict[str, str]:
     """Extrai apenas os quatro campos definidos no bloco de rastreabilidade."""
     padrao = (
-        r"### Rastreabilidade da execução\\s+"
-        r"- run_id: ([^\\s]+)\\s+"
-        r"- trace_id: ([^\\s]+)\\s+"
-        r"- handoff: (https://[^\\s]+)\\s+"
-        r"- commit: ([0-9a-f]{40})(?:\\s|$)"
+        r"### Rastreabilidade da execução\s+"
+        r"- run_id: ([^\s]+)\s+"
+        r"- trace_id: ([^\s]+)\s+"
+        r"- handoff: (https://[^\s]+)\s+"
+        r"- commit: ([0-9a-f]{40})(?:\s|$)"
     )
     match = re.search(padrao, texto)
     if not match:
