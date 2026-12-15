@@ -4,28 +4,28 @@ Gerado por `scripts/gerar_roadmap.py` a partir do status efetivo do backlog (mes
 Só entram tarefas ainda não concluídas nem canceladas, em ordem de prioridade. Próxima: `python scripts/proxima_tarefa.py`.
 Ao concluir um documento, adicioná-lo ao `INDEX.md`. Tamanho entre parênteses (P, M ou G; VTX-248).
 
-## Previsão de conclusão (base 14/12/2026)
+## Previsão de conclusão (base 15/12/2026)
 
-Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/previsao_backlog.py`. Janela de 28 dias: 11 dias ativos (39%), throughput por dia ativo P50 8,0 e P15 5,5 tarefas. As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). Dia ativo é o diário com ao menos uma tarefa em andamento ou concluída; dias ativos sem nova conclusão entram com throughput zero. Cada tarefa concluída conta uma única vez, na primeira data; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: a coluna mostra a duração depois da liberação.
+Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/previsao_backlog.py`. Janela de 28 dias: 12 dias ativos (43%), throughput por dia ativo P50 8,0 e P15 3,3 tarefas. As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). Dia ativo é o diário com ao menos uma tarefa em andamento ou concluída; dias ativos sem nova conclusão entram com throughput zero. Cada tarefa concluída conta uma única vez, na primeira data; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: a coluna mostra a duração depois da liberação.
 
 | Fase | Executáveis (tarefas; unidades) | Otimista | Realista | Aguardando (tarefas; unidades) | Após liberação | G a refinar |
 |---|---|---|---|---|---|---|
-| F14 — Primeiros clientes | 7 (7) | 21/12/2026 | 25/12/2026 | 1 (1) | 3 dias | — |
-| F1 — Processo e operação de agentes | 11 (11) | 02/01/2027 | 10/01/2027 | 2 (2) | 3 dias | — |
-| F2 — Engenharia de software | 1 (1) | 21/12/2026 | 24/12/2026 | — | — | — |
-| F3 — Segurança e operação | 11 (12) | 01/01/2027 | 08/01/2027 | 1 (1) | 3 dias | 1 |
-| F12 — Catálogo de ferramentas | 4 (4) | 30/12/2026 | 07/01/2027 | — | — | — |
-| F5 — Gestão e conformidade | 1 (1) | 17/12/2026 | 20/12/2026 | 1 (1) | 3 dias | — |
-| F6 — Templates de artefatos | 1 (1) | 31/12/2026 | 07/01/2027 | — | — | — |
+| F14 — Primeiros clientes | 7 (7) | 22/12/2026 | 31/12/2026 | 1 (1) | 3 dias | — |
+| F1 — Processo e operação de agentes | 11 (11) | 01/01/2027 | 26/01/2027 | 2 (2) | 3 dias | — |
+| F2 — Engenharia de software | 1 (1) | 21/12/2026 | 30/12/2026 | — | — | — |
+| F3 — Segurança e operação | 11 (12) | 31/12/2026 | 23/01/2027 | 1 (1) | 3 dias | 1 |
+| F12 — Catálogo de ferramentas | 4 (4) | 30/12/2026 | 20/01/2027 | — | — | — |
+| F5 — Gestão e conformidade | 1 (1) | 18/12/2026 | 20/12/2026 | 1 (1) | 3 dias | — |
+| F6 — Templates de artefatos | 1 (1) | 30/12/2026 | 21/01/2027 | — | — | — |
 | F7 — Diretrizes por papel | 0 (0) | — | — | 1 (1) | 3 dias | — |
-| F9 — Integração com Cursor e VS Code e operação | 8 (9) | 02/01/2027 | 10/01/2027 | 4 (4) | 3 dias | 1 |
-| F11 — Plataforma de acompanhamento (projeto interno) | 11 (11) | 12/01/2027 | 25/01/2027 | — | — | — |
-| F13 — Capacidades para o piloto plataforma-projetos | 18 (21) | 12/01/2027 | 25/01/2027 | 5 (5) | 3 a 11 dias | 3 |
-| F8 — Consolidação e validação | 13 (14) | 14/01/2027 | 28/01/2027 | 2 (3) | 3 a 13 dias | 2 |
-| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 14/01/2027 | 27/01/2027 | 2 (2) | 3 a 8 dias | — |
+| F9 — Integração com Cursor e VS Code e operação | 8 (9) | 01/01/2027 | 25/01/2027 | 4 (4) | 3 dias | 1 |
+| F11 — Plataforma de acompanhamento (projeto interno) | 11 (11) | 11/01/2027 | 17/02/2027 | — | — | — |
+| F13 — Capacidades para o piloto plataforma-projetos | 18 (21) | 10/01/2027 | 16/02/2027 | 5 (5) | 3 a 10 dias | 3 |
+| F8 — Consolidação e validação | 13 (14) | 12/01/2027 | 21/02/2027 | 2 (3) | 3 a 12 dias | 2 |
+| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 12/01/2027 | 21/02/2027 | 2 (2) | 3 a 7 dias | — |
 
-- **Geral, só executáveis (90 tarefas; 96 unidades de esforço):** otimista 14/01/2027, realista 28/01/2027.
-- **Backlog inteiro (109 tarefas; 116 unidades de esforço), se todas as liberações viessem na data-base:** otimista 20/01/2027, realista 06/02/2027. Cada semana de espera por liberação empurra essas datas.
+- **Geral, só executáveis (90 tarefas; 96 unidades de esforço):** otimista 12/01/2027, realista 21/02/2027.
+- **Backlog inteiro (109 tarefas; 116 unidades de esforço), se todas as liberações viessem na data-base:** otimista 18/01/2027, realista 08/03/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
 ## F14 — Primeiros clientes
