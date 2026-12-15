@@ -24,15 +24,15 @@ describe("migração de persistência VTX-154", () => {
       expect(sql).not.toContain(`grant insert on table ${tabela} to authenticated`);
       expect(sql).not.toContain(`grant update on table ${tabela} to authenticated`);
     }
-    expect(sql).not.toMatch(/to (anon|public)\\b/);
+    expect(sql).not.toMatch(/to (anon|public)\b/);
   });
   it("políticas de leitura exigem identidade autenticada", () => {
-    const policies = sql.match(/create policy[\\s\\S]*?;/g) ?? [];
+    const policies = sql.match(/create policy[\s\S]*?;/g) ?? [];
     expect(policies).toHaveLength(4);
     for (const policy of policies) {
       expect(policy).toContain("to authenticated");
       expect(policy).toContain("(select auth.uid())");
-      expect(policy).not.toMatch(/using \\(true\\)|with check \\(true\\)/);
+      expect(policy).not.toMatch(/using \(true\)|with check \(true\)/);
     }
   });
   it("reserva serializa por projeto e considera reservas pendentes não expiradas", () => {
@@ -59,6 +59,6 @@ describe("migração de persistência VTX-154", () => {
     expect(sql).toContain("file_size_limit <= 52428800");
   });
   it("não libera upload direto no storage.objects", () => {
-    expect(sql).not.toMatch(/create policy[\\s\\S]*?on storage\\.objects/);
+    expect(sql).not.toMatch(/create policy[\s\S]*?on storage\.objects/);
   });
 });
