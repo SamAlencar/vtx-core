@@ -334,13 +334,21 @@ tarefas:
     notas: >-
       Dependências internas VTX-020 e VTX-109 verificadas concluídas. Base documental e testes de contrato existentes preservados. Incremento no PR desta rodada: scripts/sandbox_codigo.py implementa runner Python para Docker Engine local; valida referência repositório@sha256 e presença exata no inventário local, não faz pull, aceita somente arquivo regular não symlink até 1 MiB, copia apenas main.py para scratch fora do checkout e usa rede none, rootfs/mount read-only, UID/GID 65532, cap-drop ALL, no-new-privileges, limites 256 MiB/1 CPU/64 PIDs/timeout até 30 s, tmpfs restrito e limpeza por CID. tests/test_sandbox_execucao.py usa Docker simulado para flags, digest, scratch de arquivo único, falha fechada e limpeza após timeout; não prova isolamento do kernel. Evidência atualizada em docs/evidencias/vtx-147-sandbox-2026-12-14.md. Não houve Docker real, imagem aprovada fornecida, pull, canário de rede/arquivo, ensaio de outro projeto, timeout/limites reais ou execução de agente Cursor/VS Code; runtime do editor ainda não está imposto. Sem custo, serviço externo, MCP, segredo, credencial ou dado de cliente. VTX-147 permanece em andamento até ensaios operacionais e revisão independente.
   - id: VTX-148
-    titulo: 'Orquestração de LLM: roteamento por modelo, streaming e fallback'
-    area: "IA aplicada"
-    status: "em andamento"
-    responsavel: "agente-orquestrador"
-    decisoes_a2: [A2-2026-002]
-    notas: >-
-      Incremento documental e teste de contrato. Dependência interna VTX-023 (stack de referência) confirmada concluída. Revisado knowledge/engenharia/ia/orquestracao-llm.md: matriz de roteamento com heurísticas explicitamente não medidas; retry transitório separado de erro permanente; fallback condicionado à configuração/autorização e classe de dados; idempotência antes de repetir efeitos; timeout/cancelamento ponta a ponta; streaming sem reinício transparente após conteúdo parcial; validação completa antes de executar tools. Adicionado tests/test_orquestracao_llm_doc.py. Testes são estáticos/documentais: não comprovam provedor, rede, streaming real, benchmark ou qualidade. VTX-149, VTX-150 e VTX-163 permanecem independentes e pendentes. Sem conta, chave, provedor, MCP, envio de dados ou custo. Aguardar CI completo, ROADMAP pelo gerador oficial e revisão independente na HEAD exata; VTX-148 permanece em andamento.
+  titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
+  area: "IA aplicada"
+  status: "em andamento"
+  responsavel: "agente-orquestrador"
+  decisoes_a2: [A2-2026-002]
+  notas: >-
+    Incremento executável no PR desta rodada: rotearModelo é função pura
+    independente de SDK/provedor; testes Vitest cobrem roteamento simples,
+    fronteira exclusiva, múltiplas tools, pedido não estruturado, contexto
+    longo, raciocínio multietapas, saída complexa e configuração inválida.
+    Guia e teste documental atualizados; evidência em
+    docs/evidencias/vtx-148-roteamento-llm-2026-12-14.md. O harness segue
+    usando generateText; streaming real, provedor, benchmark e fallback
+    autorizado não são alegados. VTX-148 permanece em andamento até CI
+    integral e revisão independente na HEAD exata.
   - id: VTX-149
     titulo: 'Medição de tokens, franquia com pausa e chave própria (BYOK)'
     area: IA aplicada
