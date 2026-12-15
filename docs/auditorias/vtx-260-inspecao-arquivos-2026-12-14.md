@@ -56,7 +56,7 @@ A leitura individual não significa que todo o diff agregado foi inspecionado: o
 |---|---|---|
 | Ref de main | Feito | API `refs/heads/main` → `11cb410355af3b30172f404c272a8ab65d61b6cf`. |
 | Compare | Feito | 41 commits à frente, 0 atrás, 71 arquivos no diff. |
-| Workflow pós-merge | Feito | Run `49440435955` foi executado na HEAD-base anterior `540948efca7f467f13e8a74327a617f59c24684d`, com **18/18 success**. A main avançou para `11cb410355af3b30172f404c272a8ab65d61b6cf`; run push `49441129453` estava em andamento na consulta. O CI deste PR validará a HEAD sincronizada atual. |
+| Workflow pós-merge | Feito | Run `49440435955` foi executado na HEAD-base anterior `540948efca7f467f13e8a74327a617f59c24684d`, com **18/18 success**. A main avançou para `11cb410355af3b30172f404c272a8ab65d61b6cf`; run push `49441129453` concluiu success com **18/18 jobs**. O CI deste PR validará a HEAD sincronizada atual. |
 | CI PR #344 | Feito | Run `49439669395`, HEAD `ccfea4617c4bb2df6e95ff37628ea696c518827f`, **18/18 success**. |
 | Amostras em datas distintas | Parcial | Run `49178629610` em 13/12: 12/12 success; `49331124712` em 14/12: 12/12 success; `49440435955` em 15/12: 18/18 success. Três datas consecutivas confirmam execuções bem-sucedidas nesses pontos, mas não sustentam tendência mensal, taxa estatística de falha ou estabilidade longitudinal. |
 | Ruleset efetivo | Feito | API retornou ruleset 29515867 ativo, sem bypass; exige PR, bloqueia exclusão/non-fast-forward e exige unittest, lint-python, qualidade e ci-required com checks estritos. |
