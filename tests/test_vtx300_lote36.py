@@ -1,4 +1,4 @@
-"""Contrato da reconciliação da fila VTX-300, lote 36."""
+""""Contrato da reconciliação da fila VTX-300, lote 36."""
 
 import csv
 import unittest
@@ -26,6 +26,31 @@ EXCLUSOES_ESPERADAS = {
     "knowledge/projetos-internos/plataforma-acompanhamento.md": ("f11",),
     "knowledge/tecnologia/competencias-especializadas.md": ("f13", "especializad"),
 }
+
+
+def secao_registros_verificados(texto):
+    """Retorna somente a seção tabular de registros verificados individualmente."""
+    linhas = texto.splitlines()
+    inicio = next(
+        (
+            indice
+            for indice, linha in enumerate(linhas)
+            if linha.strip() == "## Registros verificados individualmente"
+        ),
+        None,
+    )
+    if inicio is None:
+        raise AssertionError("relatório sem seção de registros verificados individualmente")
+
+    fim = next(
+        (
+            indice
+            for indice in range(inicio + 1, len(linhas))
+            if linhas[indice].startswith("## ")
+        ),
+        len(linhas),
+    )
+    return "\\n".join(linhas[inicio + 1 : fim])
 
 
 class TestVtx300Lote36(unittest.TestCase):
@@ -63,13 +88,14 @@ class TestVtx300Lote36(unittest.TestCase):
                     relatorio = (ROOT / linha["referencia"]).read_text(
                         encoding="utf-8"
                     )
+                    registros_verificados = secao_registros_verificados(relatorio)
                     caminho_curto = linha["caminho"][len("knowledge/") :]
                     self.assertTrue(
-                        f"`{linha['caminho']}`" in relatorio
-                        or f"`{caminho_curto}`" in relatorio,
+                        f"\x60{linha['caminho']}\x60" in registros_verificados
+                        or f"\x60{caminho_curto}\x60" in registros_verificados,
                         msg=(
                             f"{linha['referencia']} não identifica "
-                            f"{linha['caminho']} como registro verificado"
+                            f"{linha['caminho']} na seção de registros verificados"
                         ),
                     )
                 elif linha["status"] == "auditado_lote_36":
