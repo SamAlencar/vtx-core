@@ -1,0 +1,71 @@
+"""VTX-300 lote 42: contrato de carga e evidência dos 104 pendentes."""
+
+import csv
+import unittest
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOGO = ROOT / "knowledge/catalogo.yaml"
+MATRIZ = (
+    ROOT
+    / "docs/evidencias/vtx-300-lote-36-matriz-cobertura-curadoria-2026-12-15.csv"
+)
+CLASSES = {"operacional", "desenvolvimento", "historico"}
+CARGAS = {"prioritaria_enxuta", "sob_demanda"}
+CAMPOS_USO = ("criterio", "quando", "nao_carregar_por_padrao")
+CAMPOS_NAO_INFERIVEIS = (
+    "maturidade",
+    "proprietario",
+    "revisado_em",
+    "revisar_em_dias",
+)
+
+
+class TestVtx300Lote42(unittest.TestCase):
+    def test_fila_pendente_tem_contrato_de_carga_e_evidencia(self):
+        catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
+        pendentes = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item.get("curadoria") == "pendente"
+        }
+
+        with MATRIZ.open(encoding="utf-8", newline="") as arquivo:
+            linhas = list(csv.DictReader(arquivo))
+
+        caminhos_matriz = {linha["caminho"] for linha in linhas}
+        self.assertEqual(len(pendentes), 104)
+        self.assertEqual(len(linhas), 104)
+        self.assertEqual(caminhos_matriz, set(pendentes))
+
+        for linha in linhas:
+            caminho = linha["caminho"]
+            item = pendentes[caminho]
+            with self.subTest(caminho=caminho):
+                self.assertTrue(item.get("evidencia", "").strip())
+                referencias = item.get("referencias")
+                self.assertIsInstance(referencias, list)
+                self.assertTrue(referencias)
+                for referencia in referencias:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+
+                uso = item.get("uso")
+                self.assertIsInstance(uso, dict)
+                classe = uso.get("classe")
+                carga = uso.get("carga")
+                self.assertIn(classe, CLASSES)
+                self.assertIn(carga, CARGAS)
+                if classe in {"desenvolvimento", "historico"}:
+                    self.assertEqual(carga, "sob_demanda")
+                for campo in CAMPOS_USO:
+                    valor = uso.get(campo)
+                    self.assertIsInstance(valor, str)
+                    self.assertTrue(valor.strip())
+                for campo in CAMPOS_NAO_INFERIVEIS:
+                    self.assertNotIn(campo, item)
+
+
+if __name__ == "__main__":
+    unittest.main()
