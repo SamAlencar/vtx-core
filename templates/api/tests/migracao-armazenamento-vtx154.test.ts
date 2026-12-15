@@ -75,7 +75,7 @@ describe("migração de persistência VTX-154", () => {
   });
 
   it("RPC só concede EXECUTE a service_role e revoga papéis cliente", () => {
-    const grants = sql.slice(sql.lastIndexOf("-- confirmação exclusivamente servidor-servidor."));
+    const grants = sql.slice(sql.lastIndexOf("revoke all on function public.vtx_storage_confirmar_upload("));
     expect(grants).toContain("from public, anon, authenticated");
     expect(grants).toMatch(/grant execute on function public\.vtx_storage_confirmar_upload\([\s\S]*?to service_role;/);
     expect(grants).not.toMatch(/to\s+(public|anon|authenticated)\s*;/);
