@@ -57,6 +57,23 @@ describe("preparação server-side de URL assinada VTX-154", () => {
     expect(deps.criarUrlAssinada).not.toHaveBeenCalled();
   });
 
+  it("libera a reserva quando o identificador retornado é inválido", async () => {
+    const deps = dependencias({ reservar: vi.fn(async () => ({ reservationId: "id-invalido" })) });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("identificador de reserva inválido; reserva liberada");
+    expect(deps.liberar).toHaveBeenCalledWith("id-invalido");
+    expect(deps.criarUrlAssinada).not.toHaveBeenCalled();
+  });
+
+  it("explicita falha de limpeza após identificador de reserva inválido", async () => {
+    const deps = dependencias({
+      reservar: vi.fn(async () => ({ reservationId: "id-invalido" })),
+      liberar: vi.fn(async () => { throw new Error("falha limpeza"); }),
+    });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("reserva não pôde ser liberada");
+    expect(deps.liberar).toHaveBeenCalledWith("id-invalido");
+    expect(deps.criarUrlAssinada).not.toHaveBeenCalled();
+  });
+
   it("libera a reserva se o provedor falhar ao assinar", async () => {
     const deps = dependencias({ criarUrlAssinada: vi.fn(async () => { throw new Error("falha simulada"); }) });
     await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("falha simulada");
