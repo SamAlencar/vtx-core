@@ -115,3 +115,13 @@ tarefas:
       persistência, RLS, autorização, upload, storage ou integração externa;
       nenhuma conta, bucket, credencial ou custo. CI e revisão independente
       na HEAD exata pendentes; VTX-154 permanece parcial.
+      Incremento adicional nesta branch: RegistroReservasMemoria coordena
+      reservas de cota sob Lock dentro de um único processo, somando reservas
+      ativas ao uso informado e isolando a contagem por projeto. liberar remove
+      reserva ativa e é idempotente para identificador já liberado. Testes
+      cobrem concorrência com dez tentativas simultâneas, limite de três
+      reservas de 30 bytes em cota de 100, isolamento, liberação e validação.
+      Evidência em docs/evidencias/vtx-154-reserva-concorrente-2026-12-15.md.
+      Protótipo volátil: não persiste, não coordena instâncias, não confirma
+      upload e não substitui reserva transacional em banco. VTX-154 permanece
+      parcial; sem conta, bucket, credencial, provedor ou custo.
