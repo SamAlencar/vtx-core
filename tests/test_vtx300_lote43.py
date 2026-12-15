@@ -36,7 +36,7 @@ class TestVtx300Lote43(unittest.TestCase):
                         self.assertFalse(posix.is_absolute())
                         self.assertEqual(posix.as_posix(), referencia)
                         self.assertNotIn("..", posix.parts)
-                        self.assertNotIn("\\\\", referencia)
+                        self.assertNotIn("\\", referencia)
                         destino = (ROOT / Path(*posix.parts)).resolve()
                         self.assertTrue(destino.is_relative_to(raiz))
                         self.assertTrue(destino.is_file())
