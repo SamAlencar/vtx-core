@@ -84,7 +84,13 @@ Mesmo quando uma plataforma exige identidade humana em seu log nativo, não copi
 
 Achados de possível exposição, uso indevido ou comprometimento seguem o fluxo de [incidentes](../operacao/incidentes.md) e a política de [desenvolvimento seguro](desenvolvimento-seguro.md). A auditoria não faz teste de intrusão nem tenta contornar controles.
 
-## 7. Exemplo sintético
+## 7. Contrato JSON do evento
+
+O [JSON Schema Draft 2020-12](auditoria-de-acessos.schema.json) formaliza o contrato do evento sanitizado. As nove chaves centrais permanecem obrigatórias para tornar a lacuna visível, mas, quando a fonte não fornece o valor, cada uma aceita `null` ou a string literal `não fornecido`; isso não autoriza inferir nem fabricar dados. Quando presentes, os valores continuam sujeitos aos tipos, limites, enumerações e formato de timestamp RFC 3339 em UTC terminado em `Z`. Campos opcionais de correlação e aprovação podem ser omitidos ou receber `null`; propriedades desconhecidas são recusadas. O schema não identifica nem redige PII/segredos e não torna logs brutos seguros para publicação: a sanitização e a autorização da fonte continuam pré-condições obrigatórias.
+
+Exemplo de validação local no núcleo: `python -m unittest tests.test_auditoria_acessos -v`.
+
+## 8. Exemplo sintético
 
 O exemplo abaixo é fictício e não corresponde a conta, pessoa, projeto ou evento real:
 
@@ -109,7 +115,7 @@ O exemplo abaixo é fictício e não corresponde a conta, pessoa, projeto ou eve
 
 O exemplo mostra a estrutura, não um formato obrigatório de API. A adaptação a uma plataforma deve preservar os limites de minimização e ser validada antes de uso.
 
-## 8. Checklist de fechamento
+## 9. Checklist de fechamento
 
 - [ ] Escopo, período e fonte autorizada estão identificados.
 - [ ] Eventos permitidos, negados, falhos e privilegiados foram considerados quando disponíveis.
