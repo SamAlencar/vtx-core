@@ -1,3 +1,5 @@
+import { ehEnvelopeRpcValido } from "./validar-envelope-rpc.ts";
+
 export const LIMITE_PADRAO_EXPIRACAO_RESERVAS = 250;
 export const LIMITE_MAXIMO_EXPIRACAO_RESERVAS = 1_000;
 
@@ -54,15 +56,7 @@ export async function expirarReservasLote(
     throw new Error("RPC de expiração de reservas indisponível");
   }
 
-  let envelopeValido: boolean;
-  try {
-    // Array.isArray pode lançar TypeError ao receber um Proxy revogado.
-    envelopeValido =
-      resposta !== null && typeof resposta === "object" && !Array.isArray(resposta);
-  } catch {
-    throw new Error("resposta inválida da RPC de expiração de reservas");
-  }
-  if (!envelopeValido) {
+  if (!ehEnvelopeRpcValido(resposta)) {
     throw new Error("resposta inválida da RPC de expiração de reservas");
   }
 
