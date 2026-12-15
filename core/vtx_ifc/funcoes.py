@@ -156,7 +156,8 @@ def chamar(f, nome: str, args: dict) -> dict:
     falhas = sorted(v.iter_errors(args), key=lambda e: list(e.path))
     if falhas:
         e = falhas[0]
-        campo = e.path[0] if e.path else (e.message.split("'")[1] if "'" in e.message else None)
+        # Erro na raiz (ex.: args não é objeto) não aponta para um campo específico.
+        campo = e.path[0] if e.path else None
         return _erro("PARAMETRO_INVALIDO", e.message, campo)
     try:
         return {"ok": True, "resultado": FUNCOES[nome]["executar"](f, args)}
