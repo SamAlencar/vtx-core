@@ -1,0 +1,106 @@
+"""VTX-300 — Parte 3: curadoria final sem inferência de metadados."""
+
+import csv
+import unittest
+from collections import Counter
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOGO = ROOT / "knowledge/catalogo.yaml"
+MATRIZ = ROOT / "docs/evidencias/vtx-300-lote-36-matriz-cobertura-curadoria-2026-12-15.csv"
+EVIDENCIA = ROOT / "docs/evidencias/vtx-300-parte-3-curadoria-final-2026-12-15.md"
+RELATORIOS_ANTERIORES = {
+    f"docs/evidencias/vtx-300-lote-{n}-auditoria-curadoria-2026-12-15.md"
+    for n in range(25, 36)
+}
+EXCLUSOES = {
+    "knowledge/engenharia/bim/versionamento-ifc.md",
+    "knowledge/engenharia/ia/funcoes-de-dominio.md",
+    "knowledge/ferramentas/avaliacoes/graphify.md",
+    "knowledge/ferramentas/piloto-trail-code.md",
+    "knowledge/projetos-internos/plataforma-acompanhamento.md",
+    "knowledge/tecnologia/competencias-especializadas.md",
+}
+
+
+def carregar_matriz():
+    with MATRIZ.open(encoding="utf-8", newline="") as arquivo:
+        leitor = csv.DictReader(arquivo)
+        if leitor.fieldnames != [
+            "caminho", "classe", "status", "referencia", "justificativa"
+        ]:
+            raise AssertionError("cabeçalho inesperado na matriz")
+        return list(leitor)
+
+
+class TestVtx300Parte3Curadoria(unittest.TestCase):
+    def test_cobertura_exata_e_nenhum_metadado_inferido(self):
+        catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
+        registros = catalogo["documentos"]
+        pendentes = [x for x in registros if x.get("curadoria") == "pendente"]
+        completos = [x for x in registros if x.get("curadoria") != "pendente"]
+        linhas = carregar_matriz()
+        caminhos = [x["caminho"] for x in linhas]
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (110, 104, 6))
+        self.assertEqual(len(caminhos), 104)
+        self.assertEqual(len(caminhos), len(set(caminhos)))
+        self.assertEqual(set(caminhos), {x["caminho"] for x in pendentes})
+        for item in pendentes:
+            for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                self.assertNotIn(campo, item, f"{item['caminho']}: {campo} não pode ser inferido")
+
+    def test_distribuicao_auditoria_e_exclusoes(self):
+        linhas = carregar_matriz()
+        self.assertEqual(Counter(x["status"] for x in linhas), {
+            "auditoria_anterior": 97, "auditado_lote_36": 1, "exclusao_escopo": 6
+        })
+        self.assertEqual(
+            {x["caminho"] for x in linhas if x["status"] == "exclusao_escopo"},
+            EXCLUSOES,
+        )
+        novo = [x["caminho"] for x in linhas if x["status"] == "auditado_lote_36"]
+        self.assertEqual(novo, ["knowledge/seguranca/rotacao-de-segredos.md"])
+
+    def test_cada_documento_e_relatorio_referenciado_existe(self):
+        for item in carregar_matriz():
+            with self.subTest(documento=item["caminho"]):
+                self.assertTrue((ROOT / item["caminho"]).is_file())
+            with self.subTest(referencia=item["referencia"]):
+                self.assertTrue((ROOT / item["referencia"]).is_file())
+            self.assertTrue(item["justificativa"].strip())
+        self.assertEqual(
+            {x["referencia"] for x in carregar_matriz()
+             if x["status"] == "auditoria_anterior"},
+            RELATORIOS_ANTERIORES,
+        )
+
+    def test_relatorios_individuais_registram_zero_promocoes(self):
+        for caminho in sorted(RELATORIOS_ANTERIORES):
+            texto = (ROOT / caminho).read_text(encoding="utf-8")
+            with self.subTest(relatorio=caminho):
+                self.assertIn("Promovidos", texto)
+                self.assertIn("**0**", texto)
+                self.assertIn("pendente", texto.lower())
+        novo = (ROOT / "docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md").read_text(encoding="utf-8")
+        self.assertIn("Registros promovidos para curadoria completa: **0**", novo)
+        self.assertIn("knowledge/seguranca/rotacao-de-segredos.md", novo)
+
+    def test_evidencia_e_index_registram_decisao_final_e_limites(self):
+        texto = EVIDENCIA.read_text(encoding="utf-8")
+        index = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        for trecho in (
+            "20ae2a951e0a087d0a8fc6a82dd3cf1ae0f83092",
+            "104/104", "97", "104 permanecem pendentes",
+            "responsável formal", "aceite explícito", "intervalo",
+            "VTX-010 permanece parcial", "Produtor não mescla",
+        ):
+            with self.subTest(trecho=trecho):
+                self.assertIn(trecho, texto)
+        self.assertIn("vtx-300-parte-3-curadoria-final-2026-12-15.md", index)
+        self.assertIn("104 registros permanecem pendentes", index)
+
+
+if __name__ == "__main__":
+    unittest.main()
