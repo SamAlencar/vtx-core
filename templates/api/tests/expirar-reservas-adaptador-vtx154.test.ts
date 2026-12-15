@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { ehEnvelopeRpcValido } from "../src/armazenamento/validar-envelope-rpc.ts";
 import {
   expirarReservasLote,
   LIMITE_MAXIMO_EXPIRACAO_RESERVAS,
@@ -82,7 +83,13 @@ describe("adaptador server-side de expiração VTX-154", () => {
     },
   );
 
-  it("normaliza envelope retornado como Proxy revogado", async () => {
+  it("rejeita Proxy revogado na validação estrutural isolada", () => {
+    const revogavel = Proxy.revocable({}, {});
+    revogavel.revoke();
+    expect(ehEnvelopeRpcValido(revogavel.proxy)).toBe(false);
+  });
+
+  it("normaliza Proxy revogado rejeitado durante resolução da Promise RPC", async () => {
     const deps = dependencias();
     const revogavel = Proxy.revocable({}, {});
     revogavel.revoke();
@@ -90,7 +97,8 @@ describe("adaptador server-side de expiração VTX-154", () => {
 
     const erro = await expirarReservasLote(deps).catch((rejeicao: unknown) => rejeicao);
     expect(erro).toBeInstanceOf(Error);
-    expect((erro as Error).message).toBe("resposta inválida da RPC de expiração de reservas");
+    // A assimilação da Promise inspeciona "then" e rejeita antes da validação do envelope.
+    expect((erro as Error).message).toBe("RPC de expiração de reservas indisponível");
     expect((erro as Error).message).not.toContain("revoked");
     expect(deps.rpc).toHaveBeenCalledTimes(1);
   });
