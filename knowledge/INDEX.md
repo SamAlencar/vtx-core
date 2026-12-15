@@ -160,7 +160,8 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 100 | [Versionamento dos templates](processos/versionamento-templates.md) | Processos | v1 | 2026-12-13 |
 | 101 | [Padrões locais do projeto](templates/memoria-projeto/padroes.md) | Templates | v1 | 2026-12-13 |
 | 102 | [Troubleshooting do projeto](templates/memoria-projeto/troubleshooting.md) | Templates | v1 | 2026-12-13 |
-| 103 | [Armazenamento de arquivos grandes](../docs/operacao/armazenamento-arquivos-grandes.md) | Operação | parcial | 2026-12-14 |\n| 104 | [Concorrência, filas e bloqueios entre tarefas](processos/concorrencia-e-filas.md) | Processos | parcial | 2026-12-15 |
+| 103 | [Armazenamento de arquivos grandes](../docs/operacao/armazenamento-arquivos-grandes.md) | Operação | parcial | 2026-12-14 |
+| 104 | [Concorrência, filas e bloqueios entre tarefas](processos/concorrencia-e-filas.md) | Processos | parcial | 2026-12-15 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
