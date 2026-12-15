@@ -23,6 +23,19 @@ ESPERADOS = {
     "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md": ("historico", "sob_demanda"),
 }
 
+ESPERADOS_LOTE_15 = {
+    "knowledge/templates/historia-de-usuario.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/relatorios.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/cursor/README.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/vscode/README.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/README.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/contexto-ativo.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/decisions.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/observacoes.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/padroes.md": ("desenvolvimento", "sob_demanda"),
+    "knowledge/templates/memoria-projeto/troubleshooting.md": ("desenvolvimento", "sob_demanda"),
+}
+
 
 class TestCatalogoUsoCarga(unittest.TestCase):
     def test_lote_quatorze_classifica_itens_com_gatilhos_e_exclusoes(self):
