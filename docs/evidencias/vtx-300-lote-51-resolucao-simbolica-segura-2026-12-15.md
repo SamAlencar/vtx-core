@@ -26,7 +26,7 @@ A correção foi registrada na branch do PR. O CI precisa ser reexecutado e conf
 
 ## Verificação
 
-O teste dedicado cobre caminho com NUL e dois links simbólicos em ciclo. Confirma diagnósticos de referência não resolvível e que a referência válida seguinte não é classificada como quebrada. Em plataformas sem suporte à criação de links simbólicos, o teste é marcado como skipped. Os testes legados dos lotes 48 e coringa protegem o diagnóstico específico para referências externas.
+Dois testes dedicados e independentes cobrem os casos. Um cria dois links simbólicos em ciclo, confirma o diagnóstico de referência não resolvível e que a referência válida seguinte não é classificada como quebrada; em plataformas sem suporte a links simbólicos, somente esse teste é marcado como skipped. O outro cobre caminho com NUL e a continuidade para referência válida posterior, sem depender de links simbólicos. Os testes legados dos lotes 48 e coringa protegem o diagnóstico específico para referências externas.
 
 Execução local não realizada nesta sessão via API do GitHub. Exigir CI integral verde na HEAD exata do PR.
 
