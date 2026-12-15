@@ -14,8 +14,9 @@ Sexto incremento técnico da VTX-293, baseado na main `123e436db3cc22552039e02d6
 
 ## Verificação
 
+- Limita a 100 diagnósticos por arquivo e interrompe o processamento após o limite, acrescentando uma única mensagem de truncamento; isso evita crescimento ilimitado da lista de erros e saída desproporcional em arquivos com muitas linhas inválidas.
 - Caso novo é inteiramente sintético; não usa fonte, conta, sessão, log ou dado real.
-- Execução local não realizada nesta sessão de edição via API; exigir CI integral verde e revisão independente na HEAD exata antes de integração.
+- Teste de regressão adicionado para 105 linhas JSON inválidas, verificando exatamente 100 diagnósticos e uma mensagem de truncamento. Execução local não realizada nesta sessão de edição via API; exigir CI integral verde e revisão independente na HEAD exata antes de integração.
 
 ## Limites e governança
 
