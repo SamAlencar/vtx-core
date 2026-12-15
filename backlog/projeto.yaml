@@ -1464,11 +1464,24 @@ tarefas:
   area: IA aplicada
   prioridade: 102
   tamanho: M
-  status: a fazer
+  status: em andamento
   entregavel: knowledge/engenharia/ia/orquestracao-llm.md
   depende_de:
   - VTX-023
-  notas: 'Modelo pequeno para pedidos simples, grande para complexos, streaming de respostas, retries e limites. Aceite: guia com critérios de roteamento e exemplo independente de provedor. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Reapontada para o med-hub como piloto interno (orquestração de LLM no incremento do piloto), não como cobrança da VTX. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: >-
+    Incremento executável deste PR: função pura rotearModelo em
+    templates/web-next/src/agentes/harness/roteamento.ts, sem SDK ou rede;
+    roteia somente pedidos estruturados curtos (até uma tool e abaixo do
+    limiar configurável) para classe pequena e usa classe grande nos casos
+    ambíguos/complexos. Retorna classe, modelo, orçamento e motivo; não
+    escolhe fallback nem infere autorização. Testes Vitest cobrem fronteira,
+    múltiplas tools, pedido não estruturado, contexto longo, raciocínio,
+    saída complexa, configuração e entradas inválidas. Guia e teste
+    documental atualizados; evidência em docs/evidencias/vtx-148-roteamento-llm-2026-12-14.md.
+    O harness ainda usa generateText; streaming operacional, provedor real,
+    benchmark e política de fallback autorizada não são alegados. Sem rede,
+    credencial, serviço externo ou custo. VTX-148 permanece em andamento até
+    CI e revisão independente na HEAD exata.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-149
