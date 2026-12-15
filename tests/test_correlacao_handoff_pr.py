@@ -87,6 +87,18 @@ class TestCorrelacaoHandoffPR(unittest.TestCase):
             for dado in ("segredo-nao-deve-existir", "ana@example.com", "Bearer abc123"):
                 self.assertNotIn(dado, serializado)
 
+    def test_correlacao_incompleta_ou_vazia_falha_no_schema(self):
+        base = {
+            "schema_version": 1, "origem": "a", "destino": "b", "dono": "b",
+            "tarefa": "t", "artefato": "a.md", "criterio_saida": "ok",
+            "estado": "pronto", "evidencias": [{"tipo": "teste", "referencia": "x"}],
+            "pendencias": [], "duvidas": [], "decisoes": {"A1": [], "A2": []},
+            "proximo_passo": "revisar",
+        }
+        for correlacao in ({"run_id": "run"}, {"run_id": " ", "trace_id": "trace"}):
+            with self.subTest(correlacao=correlacao):
+                self.assertTrue(validar_documento({**base, "correlacao": correlacao}))
+
     def test_ids_divergentes_nao_formam_cadeia(self):
         handoff = {
             "run_id": "run-a",
