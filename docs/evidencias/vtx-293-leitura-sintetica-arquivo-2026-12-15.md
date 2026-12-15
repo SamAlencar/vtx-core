@@ -24,6 +24,7 @@ VTX-293 permanece parcial. Este teste comprova apenas o comportamento local de l
 - [x] Branch criada diretamente da main informada.
 - [x] Escopo limitado a um teste sintético e sua evidência.
 - [x] PR #428 preservado e sem arquivos compartilhados alterados.
+- [x] Correção local do lint de imports aplicada no teste.
 - [ ] CI integral verde na HEAD exata.
 - [ ] Revisão independente na HEAD exata.
 - [x] Produtor não mescla.
