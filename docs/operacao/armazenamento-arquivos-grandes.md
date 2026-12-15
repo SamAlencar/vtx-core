@@ -101,6 +101,20 @@ Percentuais são **limiares propostos de proteção**, não limites nativos dos 
 - Cloudflare, [R2 limits](https://developers.cloudflare.com/r2/platform/limits/): limites técnicos publicados.
 - Cloudflare, [R2 data security](https://developers.cloudflare.com/r2/reference/data-security/): criptografia AES-256 em repouso e TLS em trânsito.
 
-## 8. Limites e estado do aceite
+## 8. Protótipo de reserva concorrente em memória
+
+`vtx_ifc.armazenamento.RegistroReservasMemoria` fornece uma referência executável
+para reservar bytes de forma atômica dentro de um único processo. A operação
+considera o uso informado pelo chamador mais as reservas ativas do mesmo projeto,
+e rejeita novas reservas que ultrapassem a cota. `liberar(reserva_id)` encerra
+uma reserva ativa e é idempotente para identificadores já liberados.
+
+O bloqueio é local ao objeto/processo: não persiste reservas, não coordena
+múltiplas instâncias, não confirma upload e não substitui transação/lock no banco.
+O chamador deve manter a reserva durante a transferência e liberá-la ou reconciliá-la
+em todos os caminhos de sucesso/falha. Não usar como enforcement de produção.
+
+## 9. Limites e estado do aceite
+
 
 Este incremento entrega comparação documental, arquitetura, política de parada antes de custo e cálculo puro/testado dos limiares de alerta. Não comprova desempenho, disponibilidade, segurança contratual, custo efetivo, upload retomável integrado, deduplicação persistente/operacional, isolamento em banco/RLS, criptografia de ponta a ponta, telemetria, bloqueio de upload, backup externo nem restauração real. Nenhuma conta, bucket, chave, serviço ou plano foi criado/alterado. A escolha de provedor para produção, gasto, overage, upgrade, retenção contratual ou uso de dados de cliente permanece fora do escopo e exige decisão humana aplicável.
