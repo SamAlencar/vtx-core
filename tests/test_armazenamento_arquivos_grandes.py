@@ -52,12 +52,12 @@ class TestArmazenamentoArquivosGrandes(unittest.TestCase):
 
     def test_backup_e_limites_nao_sao_alegados(self):
         self.assertIn("não alegar backup externo operacional", self.texto)
-        self.assertIn("não comprova desempenho", self.texto)
+        self.assertIn("Não comprova desempenho", self.texto)
         self.assertIn("Nenhuma conta, bucket, chave, serviço ou plano foi criado/alterado", self.texto)
 
     def test_documento_esta_indexado(self):
         self.assertIn(
-            "../knowledge/operacao/armazenamento-arquivos-grandes.md",
+            "../docs/operacao/armazenamento-arquivos-grandes.md",
             self.indice,
         )
 
