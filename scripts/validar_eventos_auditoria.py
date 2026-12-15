@@ -6,6 +6,7 @@ O comando é somente leitura e não sanitiza nem torna logs brutos seguros.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import sys
 from pathlib import Path
@@ -106,9 +107,9 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
         )
         campos_conhecidos = set(schema.get("properties", {}))
         # JSONL delimita registros por LF (com CR opcional antes dele).
-        # str.splitlines() também divide em U+0085/U+2028/U+2029, que podem
-        # aparecer legitimamente dentro de strings JSON e não são delimitadores JSONL.
-        linhas = texto.split("\n")
+        # StringIO itera por LF sem materializar uma lista de todas as linhas;
+        # U+0085/U+2028/U+2029 dentro de strings JSON permanecem intactos.
+        linhas = io.StringIO(texto)
     except (OSError, UnicodeError, json.JSONDecodeError, jsonschema.SchemaError):
         return 0, ["não foi possível ler o arquivo ou o schema"]
 
