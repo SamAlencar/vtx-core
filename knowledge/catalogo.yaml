@@ -1621,7 +1621,7 @@ documentos:
   - caminho: knowledge/ferramentas/versoes-pinadas.md
     tipo: referencia
     curadoria: pendente
-    evidencia: "Origem verificável: commit f897301d8b47afdb590a838c7e976735df1e7a58 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    evidencia: "Histórico verificável do arquivo: commit 02162b3412a1508e1310c2cb5e8530868ba3b578 adicionou o documento; commit ae6adbd0df4e6fbe4a8c033148142e89b909c4e2 ampliou a baseline e as fontes oficiais; commit 8341b608f2390a29ab87ba3d90ce34b7979391b5 atualizou a seção Python/uv.lock. Os três commits alteraram este arquivo. A proveniência comprova origem, não maturidade, proprietário ou data de revisão."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
