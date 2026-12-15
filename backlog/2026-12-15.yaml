@@ -28,38 +28,35 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-qualidade-seguranca"
     notas: >-
-      PR #361: incremento parcial com perfil declarativo em
-      templates/projeto/docs/perfil-projeto.yaml e blocos vtx-contract em
-      arquitetura, plano, runbook, suporte e instruções complementares. scripts/validar_templates.py
-      aplica obrigatoriedade por tipo de projeto, risco e etapa, exige responsável,
-      evidência e gate e aceita não aplicável somente com justificativa objetiva.
-      tests/test_validar_templates.py gera dois projetos pelo bootstrap e verifica
-      perfil interno/baixo/planejamento e cliente/alto/operação, omissão de
-      justificativa, documento condicional e gate de segurança. Inventário e versão individual do esqueleto Python atualizados (1.1.0); o
-      arquivo de instruções gerais GERIDO foi preservado sem alteração. CI e revisão independente ainda pendentes; tarefa permanece parcial até evidência na
-      HEAD exata. Incremento adicional no PR #368: perfil declarativo e contratos em
-      arquitetura, plano e runbook nos esqueletos api, site e web-next; teste de
-      bootstrap gera os três tipos, valida os contratos e confirma runbook obrigatório
-      sob risco alto. Inventário atualizado e versões individuais elevadas. a entrada única deste diário consolida os incrementos do PR #361
-      e a sincronização com a main pós-#363. Incremento adicional proposto neste PR:
-      bootstrap executa scripts/validar_templates.py --root no destino materializado
-      antes de declarar a criação concluída; teste específico confirma o gate no
-      caminho padrão Python, e os testes dos três esqueletos web também verificam
-      a pós-condição do bootstrap. Evidência em
-      docs/evidencias/vtx-301-bootstrap-python-2026-12-15.md. ROADMAP permanece
-      sem alteração semântica e não foi editado manualmente; a tarefa segue parcial.
-      Sem alteração no catálogo, isolamento, credenciais, dados pessoais, A2, custo,
-      deploy ou configuração administrativa. PR #371 mesclado em
-      7e83cb39f4f00b0c98146c79443cb17f08d19f58; CI 18/18 verde na HEAD revisada
-      60d5c175b5129224f80e17def396b58ec83aee04 e veredito independente APROVADO
-      registrado em comentário. Incremento seguinte nomeado: matriz de regressão
-      das omissões condicionais nos quatro esqueletos (python, api, site e
-      web-next), cobrindo runbook ausente por risco alto/etapa de operação, suporte
-      ausente para cliente e bloco vtx-contract ausente em runbook presente. A
-      inspeção confirmou que o validador já rejeita esses casos; a lacuna era a
-      cobertura automatizada. Evidência em
-      docs/evidencias/vtx-301-matriz-condicionais-2026-12-15.md. CI e revisão desta
-      nova HEAD ainda pendentes; VTX-301 permanece parcial e produtor não mescla.
+      PR #361: perfil declarativo, contratos em arquitetura, plano, runbook,
+      suporte e instruções complementares no esqueleto Python; validador por
+      tipo/risco/etapa, campos de responsável/evidência/gate e justificativa
+      objetiva para não aplicável. Testes cobrem perfis interno/baixo/planejamento
+      e cliente/alto/operação. PR #368: contratos e perfil nos esqueletos api,
+      site e web-next, com inventário e versões individuais atualizados. PR #371:
+      bootstrap valida o destino materializado antes de declarar sucesso.
+      PR #376: matriz de regressão de omissões de runbook por risco/etapa,
+      suporte para cliente e bloco vtx-contract ausente nos quatro esqueletos;
+      PR mesclado em d59c64b9d4bbed74d129a54dc3fc6833720d5ce3, CI 18/18 verde
+      e revisão independente aprovada na HEAD exata.
+      Inspeção pós-#376 identificou lacuna de aceite ainda executável: os
+      esqueletos api, site e web-next não materializavam docs/suporte.md.
+      Embora o validador corretamente rejeitasse perfil cliente sem esse
+      documento, não havia como gerar e validar positivamente um perfil cliente
+      nesses três esqueletos. Incremento nomeado nesta branch: adicionar
+      docs/suporte.md com contrato inicial não aplicável justificado nos
+      esqueletos api/site/web-next, atualizar inventário, versões e changelogs,
+      e testar perfil cliente/alto/operação nos quatro tipos após promover
+      contratos aplicáveis. Evidência própria em
+      docs/evidencias/vtx-301-perfil-cliente-quatro-esqueletos-2026-12-15.md.
+      VTX-301 permanece parcial até os critérios restantes serem cobertos,
+      incluindo confirmação integral do aceite mestre e evidência na HEAD
+      exata. ROADMAP não editado manualmente; status efetivo não muda. Sem
+      alteração em VTX-300, F13, VTX-302, isolamento, credenciais, dados
+      pessoais, A2, custos, deploy, publicação ou configuração administrativa.
+      Testes locais não executados: não há checkout local disponível nesta
+      sessão. Aguardar CI integral e revisão independente nesta HEAD exata;
+      produtor não mescla.
   - id: VTX-148
     titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
     area: "IA aplicada"
