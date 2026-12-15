@@ -139,6 +139,7 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                     f"{caminho}: revisado_em ou revisar_em_dias inválido"
                 )
         referencias_vistas = set()
+        destinos_vistos = {}
         for referencia in referencias:
             if not isinstance(referencia, str) or not referencia.strip():
                 erros.append(f"{caminho}: referência inválida")
@@ -165,6 +166,15 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                 erros.append(
                     f"{caminho}: referência quebrada: {referencia}"
                 )
+                continue
+            referencia_anterior = destinos_vistos.get(destino)
+            if referencia_anterior is not None:
+                erros.append(
+                    f"{caminho}: referência equivalente duplicada: "
+                    f"{referencia} (mesmo destino de {referencia_anterior})"
+                )
+                continue
+            destinos_vistos[destino] = referencia
 
     knowledge = root / "knowledge"
     arquivos = {
