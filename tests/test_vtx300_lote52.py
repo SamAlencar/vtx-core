@@ -14,16 +14,16 @@ class TestVtx300Lote52(unittest.TestCase):
             (root / "knowledge").mkdir(parents=True)
             (root / "docs/sub").mkdir(parents=True)
             (root / "knowledge/guia-a.md").write_text(
-                "Guia A.\\n", encoding="utf-8"
+                "Guia A.\n", encoding="utf-8"
             )
             (root / "knowledge/guia-b.md").write_text(
-                "Guia B.\\n", encoding="utf-8"
+                "Guia B.\n", encoding="utf-8"
             )
             (root / "docs/referencia.md").write_text(
-                "Referência.\\n", encoding="utf-8"
+                "Referência.\n", encoding="utf-8"
             )
             (root / "docs/outra.md").write_text(
-                "Outra referência.\\n", encoding="utf-8"
+                "Outra referência.\n", encoding="utf-8"
             )
             catalogo = {
                 "documentos": [
