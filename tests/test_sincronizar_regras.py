@@ -1,5 +1,6 @@
-"""VTX-061/236: ressincronização dos arquivos geridos em repositórios de cliente já criados."""
+"""VTX-061/236/255: ressincronização dos arquivos geridos e alerta de cliente defasado."""
 
+import json
 import re
 import subprocess
 import sys
@@ -198,6 +199,83 @@ class TestSincronizarRegras(unittest.TestCase):
             self.assertIn("manifesto vazio", r.stderr)
 
         self.assertEqual(_rodar("--verificar-lote").returncode, 2)
+
+    def test_verificar_inventario_vazio_e_valido(self):
+        # VTX-255: sem cliente gerado registrado, o inventário completo é
+        # vazio e a verificação passa sem escrever em lugar nenhum.
+        with tempfile.TemporaryDirectory() as tmp:
+            inventario = Path(tmp) / "inventario.json"
+            inventario.write_text('{"clientes": []}', encoding="utf-8")
+            r = _rodar("--verificar-inventario", str(inventario))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("inventário vazio", r.stdout)
+            self.assertIn("verificados: 0; desatualizados: 0; inválidos: 0", r.stdout)
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["inventario.json"])
+
+    def test_verificar_inventario_alerta_defasado_sem_escrever(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            atualizado = raiz / "cliente-a"
+            defasado = raiz / "cliente-b"
+            atualizado.mkdir()
+            defasado.mkdir()
+            self.assertEqual(_rodar(str(atualizado)).returncode, 0)
+            alvo = defasado / GERIDOS[0][1]
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            alvo.write_text("alteração local do cliente\n", encoding="utf-8")
+            inventario = raiz / "inventario.json"
+            inventario.write_text(
+                json.dumps(
+                    {
+                        "clientes": [
+                            {"nome": "cliente-a", "caminho": "cliente-a"},
+                            {"nome": "cliente-b", "caminho": "cliente-b"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            r = _rodar("--verificar-inventario", str(inventario))
+            self.assertEqual(r.returncode, 1, r.stderr)
+            self.assertIn("desatualizado: cliente-b:", r.stdout)
+            self.assertNotIn("desatualizado: cliente-a:", r.stdout)
+            self.assertIn("verificados: 2; desatualizados: 1; inválidos: 0", r.stdout)
+            self.assertEqual(
+                alvo.read_text(encoding="utf-8"), "alteração local do cliente\n"
+            )
+            self.assertFalse((defasado / GERIDOS[1][1]).exists())
+
+    def test_verificar_inventario_rejeita_esquema_e_duplicados(self):
+        casos = [
+            "não-json",
+            "[]",
+            '{"clientes": {}}',
+            '{"clientes": [{"nome": "a"}]}',
+            '{"clientes": [{"nome": "a", "caminho": "x", "extra": 1}]}',
+            '{"clientes": [{"nome": " ", "caminho": "x"}]}',
+            '{"clientes": [{"nome": "a", "caminho": ""}]}',
+            (
+                '{"clientes": [{"nome": "a", "caminho": "x"},'
+                ' {"nome": "A", "caminho": "y"}]}'
+            ),
+            (
+                '{"clientes": [{"nome": "a", "caminho": "x"},'
+                ' {"nome": "b", "caminho": "x"}]}'
+            ),
+            '{"clientes": [{"nome": "a", "caminho": "nao-existe"}]}',
+            '{"clientes": [{"nome": "a\\ndesatualizado: falso", "caminho": "x"}]}',
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            inventario = Path(tmp) / "inventario.json"
+            for caso in casos:
+                inventario.write_text(caso, encoding="utf-8")
+                r = _rodar("--verificar-inventario", str(inventario))
+                self.assertEqual(r.returncode, 2, caso)
+        self.assertEqual(_rodar("--verificar-inventario").returncode, 2)
+        self.assertEqual(
+            _rodar("--verificar-inventario", "/nao/existe/inventario.json").returncode,
+            2,
+        )
 
     def test_bootstrap_usa_a_mesma_lista(self):
         texto = BOOTSTRAP.read_text(encoding="utf-8")

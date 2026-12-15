@@ -197,6 +197,14 @@ tarefas:
     notas: |
       Fechamento com evidência funcional: .github/dependabot.yml mantém uv, npm e github-actions semanais com limite de 5 PRs abertos, major separado de minor/patch e npm major individual. Execução comprovada pelos PRs abertos do Dependabot: #278 no grupo python-minor-patch e #225, #226, #228, #229 e #230 como saltos maiores individuais de npm, nenhum mesclado sem CI verde e veredito na HEAD exata. Evidência completa em docs/evidencias/vtx-259-fechamento-2026-12-15.md; tests/test_dependabot.py cobre configuração, agrupamentos, gate ci-required e política de merge pelo verificador. Saltos maiores abertos seguem como migração própria, um por PR. Sem alteração administrativa, de configuração ou decisão A2. Produtor não mescla.
 
+  - id: VTX-255
+    titulo: "Alerta de cliente defasado na ressincronização"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote completo: scripts/sincronizar_regras.py ganhou o modo somente leitura --verificar-inventario sobre o mesmo núcleo do --verificar-lote, com esquema estrito {"clientes": [{"nome", "caminho"}]}, rejeição de campos extras, nome/caminho vazios ou duplicados e destino inválido, alerta por cliente defasado com resumo e códigos de saída 0/1/2, sem escrever nos repositórios listados. Inventário vazio é válido e corresponde ao estado atual fora dos projetos-piloto: nenhum cliente gerado registrado e nenhum inventário operacional localizado no vtx-core; o inventário real deve ficar fora deste repositório, em local privado, por nomear repositórios de clientes. Testes novos cobrem inventário vazio sem escrita, alerta só do defasado preservando alteração local e rejeições de esquema/duplicados; evidência em docs/evidencias/vtx-255-inventario-clientes-2026-12-15.md. Dependência VTX-242 já concluída (PR #116). Sem A2, custo, publicação, segredo ou dado pessoal. ROADMAP regenerado pelo gerador oficial na revisão (107 tarefas pendentes), pois o status sai da lista de pendentes; produtor não mescla.
+
   - id: VTX-292
     titulo: "Login em ferramenta externa por conta de serviço"
     area: "Segurança"
