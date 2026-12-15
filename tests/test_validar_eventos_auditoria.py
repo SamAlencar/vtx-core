@@ -304,14 +304,20 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(len(erros), MAX_DIAGNOSTICOS)
         self.assertFalse(any("omitidos" in erro for erro in erros))
 
-    def test_rejeita_utf8_invalido_sem_reproduzir_bytes(self):
+    def test_rejeita_utf8_invalido_com_diagnostico_por_linha(self):
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, b"\xff")
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 0)
-        self.assertEqual(
-            erros, ["não foi possível ler o arquivo ou o schema"]
-        )
+        self.assertEqual(erros, ["linha 1: UTF-8 inválido"])
+
+    def test_utf8_invalido_nao_impede_validar_registros_seguintes(self):
+        conteudo = b"\xff\n" + json.dumps(EVENTO_VALIDO).encode("utf-8") + b"\n"
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, conteudo)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 1)
+        self.assertEqual(erros, ["linha 1: UTF-8 inválido"])
 
 
     def test_descarta_linha_excessiva_ate_lf_e_valida_a_seguinte(self):

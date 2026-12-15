@@ -160,7 +160,12 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                         break
                     continue
 
-                linha = conteudo_linha.decode("utf-8")
+                try:
+                    linha = conteudo_linha.decode("utf-8")
+                except UnicodeDecodeError:
+                    if not registrar_erro(f"linha {numero}: UTF-8 inválido"):
+                        break
+                    continue
                 if not linha.strip():
                     continue
                 try:
