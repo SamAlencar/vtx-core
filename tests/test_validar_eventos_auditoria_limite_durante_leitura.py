@@ -4,8 +4,8 @@ import io
 import json
 import tempfile
 import unittest
-import unittest.mock
 from pathlib import Path
+from unittest import mock
 
 from scripts.validar_eventos_auditoria import MAX_ARQUIVO_BYTES, validar_arquivo
 
@@ -25,7 +25,7 @@ EVENTO_VALIDO = {
 
 class TestLimiteArquivoDuranteLeitura(unittest.TestCase):
     def test_rejeita_arquivo_que_ultrapassa_limite_apos_stat_inicial(self):
-        primeira_linha = json.dumps(EVENTO_VALIDO).encode("utf-8") + b"\\n"
+        primeira_linha = json.dumps(EVENTO_VALIDO).encode("utf-8") + b"\n"
         conteudo = primeira_linha + (b"x" * (MAX_ARQUIVO_BYTES + 1))
 
         with tempfile.TemporaryDirectory() as diretorio:
@@ -44,8 +44,8 @@ class TestLimiteArquivoDuranteLeitura(unittest.TestCase):
                 return open_original(instancia, *args, **kwargs)
 
             with (
-                unittest.mock.patch.object(Path, "stat", autospec=True, side_effect=stat_controlado),
-                unittest.mock.patch.object(Path, "open", autospec=True, side_effect=open_controlado),
+                mock.patch.object(Path, "stat", autospec=True, side_effect=stat_controlado),
+                mock.patch.object(Path, "open", autospec=True, side_effect=open_controlado),
             ):
                 quantidade, erros = validar_arquivo(caminho)
 
