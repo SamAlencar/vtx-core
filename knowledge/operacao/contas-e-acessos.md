@@ -8,7 +8,7 @@ Sem segredo aqui: só conta, dono, finalidade e onde o acesso vive. Este mapa re
 |---|---|---|---|---|
 | GitHub SamAlencar | Samuel | Repositórios e CI | Login do Samuel; acesso de agentes pelo conector autorizado | Conta e uso documentados; permissões por repositório devem ser conferidas na tarefa específica |
 | painel-central | Samuel | Painel público de acompanhamento | Repositório `SamAlencar/painel-central` e GitHub Pages | Publicação pública documentada; administração no GitHub. Workflow, permissões e eventual secret de leitura não foram auditados |
-| Google (Gmail, Drive, Agenda e Meet) | Samuel | Comunicação, arquivos e reuniões da VTX e projetos | Conta Google; agentes usam conectores OAuth do Grok Bot, sem receber a senha | Conta gratuita e pasta "VTX - Empresa de Agentes IA" documentadas; permissões efetivas por pasta não foram auditadas |
+| Google (Gmail, Drive, Agenda e Meet) | Samuel | Comunicação, arquivos e reuniões da VTX e projetos | Conta Google; pasta `VTX - Empresa de Agentes IA`; agentes usam conectores OAuth do Grok Bot, sem receber a senha | Conta gratuita e localização do Drive documentadas; permissões efetivas por pasta, arquivo e conector não foram auditadas |
 | Supabase dev | Samuel | Piloto med-hub e site | Variáveis locais e GitHub Secrets, conforme ambiente | Referências documentadas; projeto e permissões atuais não foram verificados |
 | Cloudflare Pages | Samuel | Preview/hospedagem do site | Login do Samuel | Serviço previsto/documentado; conta e projeto ativos não foram verificados |
 | Bitwarden | Samuel | Cofre de segredos | Conta do Samuel | Política documentada; existência, plano e permissões efetivas da conta não foram auditados |
