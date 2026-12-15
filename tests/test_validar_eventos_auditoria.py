@@ -54,19 +54,24 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(quantidade, 2)
         self.assertEqual(erros, [])
 
-    def test_preserva_separador_unicode_dentro_de_string_e_aceita_crlf(self):
-        evento = {**EVENTO_VALIDO, "purpose": "auditoria\u2028sintetica"}
-        conteudo = (
-            json.dumps(evento, ensure_ascii=False)
-            + "\r\n"
-            + json.dumps(EVENTO_VALIDO)
-            + "\r\n"
-        )
-        with tempfile.TemporaryDirectory() as diretorio:
-            caminho = self.gravar(diretorio, conteudo)
-            quantidade, erros = validar_arquivo(caminho)
-        self.assertEqual(quantidade, 2)
-        self.assertEqual(erros, [])
+    def test_preserva_separadores_unicode_dentro_de_string_e_aceita_crlf(self):
+        for separador in ("\u0085", "\u2028", "\u2029"):
+            with self.subTest(separador=f"U+{ord(separador):04X}"):
+                evento = {
+                    **EVENTO_VALIDO,
+                    "purpose": f"auditoria{separador}sintetica",
+                }
+                conteudo = (
+                    json.dumps(evento, ensure_ascii=False)
+                    + "\r\n"
+                    + json.dumps(EVENTO_VALIDO)
+                    + "\r\n"
+                )
+                with tempfile.TemporaryDirectory() as diretorio:
+                    caminho = self.gravar(diretorio, conteudo)
+                    quantidade, erros = validar_arquivo(caminho)
+                self.assertEqual(quantidade, 2)
+                self.assertEqual(erros, [])
 
     def test_informa_linha_e_campo_sem_reproduzir_valor_sensivel(self):
         marcador = "VALOR-SENSIVEL-NAO-EXIBIR"
