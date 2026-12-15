@@ -46,7 +46,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(erros, [])
 
     def test_valida_varios_eventos_e_ignora_linhas_em_branco(self):
-        conteudo = "\\n".join(
+        conteudo = "\n".join(
             (json.dumps(EVENTO_VALIDO), "", json.dumps(EVENTO_VALIDO))
         )
         with tempfile.TemporaryDirectory() as diretorio:
@@ -56,7 +56,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(erros, [])
 
     def test_processa_muitas_linhas_em_branco_sem_alterar_contagem(self):
-        conteudo = ("\\n" * 100000) + json.dumps(EVENTO_VALIDO)
+        conteudo = ("\n" * 100000) + json.dumps(EVENTO_VALIDO)
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, conteudo)
             quantidade, erros = validar_arquivo(caminho)
@@ -64,7 +64,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(erros, [])
 
     def test_preserva_separadores_unicode_dentro_de_string_e_aceita_crlf(self):
-        for separador in ("\\u0085", "\\u2028", "\\u2029"):
+        for separador in ("\u0085", "\u2028", "\u2029"):
             with self.subTest(separador=f"U+{ord(separador):04X}"):
                 evento = {
                     **EVENTO_VALIDO,
@@ -72,9 +72,9 @@ class TestValidarEventosAuditoria(unittest.TestCase):
                 }
                 conteudo = (
                     json.dumps(evento, ensure_ascii=False)
-                    + "\\r\\n"
+                    + "\r\n"
                     + json.dumps(EVENTO_VALIDO)
-                    + "\\r\\n"
+                    + "\r\n"
                 )
                 with tempfile.TemporaryDirectory() as diretorio:
                     caminho = self.gravar(diretorio, conteudo)
@@ -132,7 +132,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
     def test_rejeita_surrogate_unicode_isolado_sem_expor_conteudo(self):
         linha = json.dumps(EVENTO_VALIDO).replace(
             '"purpose": "validar-ci"',
-            '"purpose": "\\ud800"',
+            '"purpose": "\ud800"',
         )
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, linha)
@@ -147,7 +147,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
     def test_rejeita_surrogate_em_chave_json(self):
         linha = json.dumps(EVENTO_VALIDO).replace(
             '"purpose": "validar-ci"',
-            '"\\ud800": "valor-ficticio"',
+            '"\ud800": "valor-ficticio"',
         )
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, linha)
@@ -207,7 +207,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
 
     def test_arquivo_vazio_e_valido_com_zero_eventos(self):
         with tempfile.TemporaryDirectory() as diretorio:
-            caminho = self.gravar(diretorio, "\\n  \\n")
+            caminho = self.gravar(diretorio, "\n  \n")
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 0)
         self.assertEqual(erros, [])
@@ -299,13 +299,13 @@ class TestValidarEventosAuditoria(unittest.TestCase):
 
     def test_rejeita_utf8_invalido_com_diagnostico_por_linha(self):
         with tempfile.TemporaryDirectory() as diretorio:
-            caminho = self.gravar(diretorio, b"\\xff")
+            caminho = self.gravar(diretorio, b"\xff")
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 0)
         self.assertEqual(erros, ["linha 1: UTF-8 inválido"])
 
     def test_utf8_invalido_nao_impede_validar_registros_seguintes(self):
-        conteudo = b"\\xff\\n" + json.dumps(EVENTO_VALIDO).encode("utf-8") + b"\\n"
+        conteudo = b"\xff\n" + json.dumps(EVENTO_VALIDO).encode("utf-8") + b"\n"
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, conteudo)
             quantidade, erros = validar_arquivo(caminho)
@@ -315,7 +315,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
     def test_descarta_linha_excessiva_ate_lf_e_valida_a_seguinte(self):
         conteudo = (
             b"x" * (MAX_LINHA_BYTES + 100)
-            + b"\\n"
+            + b"\n"
             + json.dumps(EVENTO_VALIDO).encode("utf-8")
         )
         with tempfile.TemporaryDirectory() as diretorio:
@@ -332,14 +332,14 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             MAX_LINHA_BYTES - len(linha.encode("utf-8"))
         )
         with tempfile.TemporaryDirectory() as diretorio:
-            caminho = self.gravar(diretorio, preenchimento + linha + "\\r\\n")
+            caminho = self.gravar(diretorio, preenchimento + linha + "\r\n")
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 1)
         self.assertEqual(erros, [])
 
     def test_utf8_invalido_com_crlf_preserva_registro_final_sem_lf(self):
         conteudo = (
-            b"\\xff\\r\\n"
+            b"\xff\r\n"
             + json.dumps(EVENTO_VALIDO).encode("utf-8")
         )
         with tempfile.TemporaryDirectory() as diretorio:
@@ -351,7 +351,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
     def test_utf8_invalido_no_fim_preserva_evento_anterior_e_numero_da_linha(self):
         conteudo = (
             json.dumps(EVENTO_VALIDO).encode("utf-8")
-            + b"\\r\\n\\r\\n\\xff"
+            + b"\r\n\r\n\xff"
         )
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, conteudo)
