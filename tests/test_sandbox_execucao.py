@@ -3,12 +3,15 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import sandbox_codigo
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import sandbox_codigo  # noqa: E402
 
 
 DIGEST = "python@sha256:" + "a" * 64
@@ -46,7 +49,7 @@ class TestSandboxExecucao(unittest.TestCase):
 
     def test_executa_somente_arquivo_em_perfil_restrito_e_limpa_container(self):
         calls = []
-        with patch("scripts.sandbox_codigo.subprocess.run", side_effect=self._docker_simulado(calls)):
+        with patch("sandbox_codigo.subprocess.run", side_effect=self._docker_simulado(calls)):
             code = sandbox_codigo.executar(self.source, DIGEST)
         self.assertEqual(code, 0)
         run_command = next(command for command, _ in calls if command[1] == "run")
