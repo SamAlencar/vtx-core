@@ -7,14 +7,30 @@ async function* fragmentos(...valores: string[]) {
 
 describe("criarRespostaSseTexto", () => {
   it("serializa fragmentos como eventos SSE sem alterar texto ou ordem", async () => {
-    const resposta = criarRespostaSseTexto(fragmentos("A", "", "linha\ncom quebra", "B"));
+    const resposta = criarRespostaSseTexto(fragmentos("A", "", "linha\\ncom quebra", "B"));
 
     expect(resposta.status).toBe(200);
     expect(resposta.headers.get("content-type")).toBe("text/event-stream; charset=utf-8");
     expect(resposta.headers.get("cache-control")).toBe("no-cache, no-transform");
     expect(await resposta.text()).toBe(
-      'data: "A"\n\ndata: "linha\\ncom quebra"\n\ndata: "B"\n\n',
+      'data: "A"\\n\\ndata: "linha\\\\ncom quebra"\\n\\ndata: "B"\\n\\n',
     );
+  });
+
+  it("envia heartbeat periódico enquanto a fonte aguarda novos fragmentos", async () => {
+    const fonte: AsyncIterable<string> = {
+      [Symbol.asyncIterator]: () => ({
+        next: () => new Promise<IteratorResult<string>>(() => undefined),
+        return: vi.fn(async () => ({ done: true as const, value: undefined })),
+      }),
+    };
+    const resposta = criarRespostaSseTexto(fonte, undefined, { intervaloHeartbeatMs: 5 });
+    const leitor = resposta.body!.getReader();
+    const decodificador = new TextDecoder();
+
+    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\\n\\n");
+    expect(decodificador.decode((await leitor.read()).value)).toBe(": keep-alive\\n\\n");
+    await leitor.cancel();
   });
 
   it("emite evento de interrupção com a contagem já enviada", async () => {
@@ -36,36 +52,28 @@ describe("criarRespostaSseTexto", () => {
     const leitor = resposta.body!.getReader();
     const decodificador = new TextDecoder();
 
-    expect(decodificador.decode((await leitor.read()).value)).toBe('data: "parcial"\n\n');
+    expect(decodificador.decode((await leitor.read()).value)).toBe('data: "parcial"\\n\\n');
     const proximaLeitura = leitor.read();
     externo.abort();
     const interrupcao = await proximaLeitura;
 
     expect(decodificador.decode(interrupcao.value)).toBe(
-      'event: interrompido\ndata: {"chunksEmitidos":1}\n\n',
+      'event: interrompido\\ndata: {"chunksEmitidos":1}\\n\\n',
     );
     expect(await leitor.read()).toMatchObject({ done: true });
   });
 
-  it("propaga cancelamento do cliente à fonte e encerra a iteração", async () => {
-    let chamadasNext = 0;
+  it("encerra sem esperar next() pendente quando o cliente desconecta", async () => {
     const retorno = vi.fn(async () => ({ done: true as const, value: undefined }));
     const fonte: AsyncIterable<string> = {
       [Symbol.asyncIterator]: () => ({
-        next: () => {
-          chamadasNext += 1;
-          if (chamadasNext === 1) {
-            return Promise.resolve({ done: false as const, value: "parcial" });
-          }
-          return new Promise<IteratorResult<string>>(() => undefined);
-        },
+        next: () => new Promise<IteratorResult<string>>(() => undefined),
         return: retorno,
       }),
     };
-    const resposta = criarRespostaSseTexto(fonte);
+    const resposta = criarRespostaSseTexto(fonte, undefined, { intervaloHeartbeatMs: 60_000 });
     const leitor = resposta.body!.getReader();
 
-    await leitor.read();
     await leitor.cancel("cliente desconectou");
 
     expect(retorno).toHaveBeenCalledTimes(1);
