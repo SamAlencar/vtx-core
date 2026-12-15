@@ -1,4 +1,4 @@
-"""Valida recursos externos e metadados de maturidade da knowledge.
+""""Valida recursos externos e metadados de maturidade da knowledge.
 
 Uso: python scripts/validar_catalogo.py
 """
@@ -147,12 +147,12 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                 erros.append(f"{caminho}: referência duplicada: {referencia}")
                 continue
             referencias_vistas.add(referencia)
-            destino = (root / referencia).resolve()
             try:
+                destino = (root / referencia).resolve()
                 destino.relative_to(root.resolve())
-            except ValueError:
+            except (OSError, RuntimeError, ValueError):
                 erros.append(
-                    f"{caminho}: referência fora do repositório: {referencia}"
+                    f"{caminho}: referência inválida ou não resolvível: {referencia}"
                 )
                 continue
             if not destino.is_file():
@@ -187,11 +187,11 @@ def main():
     erros = validar(recursos["recursos"])
     erros.extend(validar_documentos(catalogo))
     if erros:
-        print("\n".join(erros))
+        print("\\n".join(erros))
         faltantes = sum("sem registro de metadados" in erro for erro in erros)
         outros = len(erros) - faltantes
         print(
-            f"\nCatálogo: {faltantes} documentos sem registro; "
+            f"\\nCatálogo: {faltantes} documentos sem registro; "
             f"{outros} inconsistências de metadados/referências."
         )
         if outros:
