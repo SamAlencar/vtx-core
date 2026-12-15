@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "core"))
 
-from vtx_ifc.armazenamento import calcular_limiar_alerta
+from vtx_ifc.armazenamento import avaliar_nova_carga, calcular_limiar_alerta
 
 
 class TestCalcularLimiarAlerta(unittest.TestCase):
@@ -42,6 +42,35 @@ class TestCalcularLimiarAlerta(unittest.TestCase):
             with self.subTest(uso=uso, cota=cota):
                 with self.assertRaises(ValueError):
                     calcular_limiar_alerta(uso, cota)
+
+    def test_preflight_autoriza_carga_que_cabe_na_cota(self):
+        resultado = avaliar_nova_carga(700, 1000, 100)
+        self.assertEqual(resultado, {"autorizado": True, "bytes_disponiveis": 300, "uso_projetado_bytes": 800, "limiar_alerta_projetado": 70})
+
+    def test_preflight_rejeita_carga_que_ultrapassa_cota(self):
+        resultado = avaliar_nova_carga(900, 1000, 101)
+        self.assertFalse(resultado["autorizado"])
+        self.assertEqual(resultado["bytes_disponiveis"], 100)
+        self.assertEqual(resultado["uso_projetado_bytes"], 1001)
+        self.assertEqual(resultado["limiar_alerta_projetado"], 95)
+
+    def test_preflight_bloqueia_uso_ja_acima_da_cota(self):
+        resultado = avaliar_nova_carga(1100, 1000, 0)
+        self.assertFalse(resultado["autorizado"])
+        self.assertEqual(resultado["bytes_disponiveis"], 0)
+
+    def test_preflight_aceita_zero_bytes_no_limite_exato(self):
+        resultado = avaliar_nova_carga(1000, 1000, 0)
+        self.assertTrue(resultado["autorizado"])
+        self.assertEqual(resultado["bytes_disponiveis"], 0)
+
+    def test_preflight_rejeita_tipos_e_valores_invalidos(self):
+        for valores in ((True, 100, 1), (0, 100, False), (0.0, 100, 1)):
+            with self.subTest(valores=valores), self.assertRaises(TypeError):
+                avaliar_nova_carga(*valores)
+        for valores in ((-1, 100, 1), (0, 0, 1), (0, 100, -1)):
+            with self.subTest(valores=valores), self.assertRaises(ValueError):
+                avaliar_nova_carga(*valores)
 
 
 if __name__ == "__main__":

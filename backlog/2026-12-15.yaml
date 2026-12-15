@@ -104,7 +104,7 @@ tarefas:
       docs/evidencias/vtx-154-armazenamento-arquivos-grandes-2026-12-15.md.
       Nenhuma alteração de template; inventário não aplicável. Nenhuma conta,
       bucket, chave, serviço, plano, telemetria ou integração criada. CI e
-      revisão independente na HEAD exata pendentes; VTX-154 permanece parcial.
+      revisão independente na HEAD exata pendentes; VTX-154 permanece parcial. Incremento nesta branch: avaliar_nova_carga calcula bytes disponíveis, uso projetado, limiar projetado e decisão fail-closed quando a carga excederia a cota ou o uso já está acima dela. Testes sintéticos cobrem carga permitida, excesso, uso excedido, limite exato e entradas inválidas. É pré-validação pura: não reserva espaço, não resolve concorrência e não executa upload. Evidência em docs/evidencias/vtx-154-preflight-carga-2026-12-15.md.
       Incremento seguinte: IndiceDeduplicacaoProjeto calcula SHA-256 e usa chave
       composta por projeto_id + hash; repetição no mesmo projeto é duplicada,
       mas conteúdo idêntico em projetos diferentes é registrado de forma
