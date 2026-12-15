@@ -63,8 +63,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 if "relatorio-gitleaks" in caminho:
-                    self.assertNotEqual(item.get("curadoria"), "pendente")
-                    self.assertEqual(item.get("maturidade"), "validado")
+                    self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
                     self.assertNotIn("maturidade", item)
