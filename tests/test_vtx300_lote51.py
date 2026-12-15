@@ -1,4 +1,4 @@
-"""VTX-300 lote 51: ciclos de links simbólicos não interrompem a validação."""
+"""VTX-300 lote 51: falhas de resolução não interrompem a validação."""
 
 import tempfile
 import unittest
@@ -35,7 +35,6 @@ class TestVtx300Lote51(unittest.TestCase):
                         "curadoria": "pendente",
                         "evidencia": "fixture sintético do lote 51",
                         "referencias": [
-                            "docs/invalida\x00path",
                             "docs/ciclo-a",
                             "docs/arquivo-valido.md",
                         ],
@@ -47,13 +46,55 @@ class TestVtx300Lote51(unittest.TestCase):
         nao_resoluveis = [
             erro for erro in erros if "referência inválida ou não resolvível" in erro
         ]
-        self.assertEqual(len(nao_resoluveis), 2, erros)
+        self.assertEqual(len(nao_resoluveis), 1, erros)
         self.assertTrue(
-            any("referência inválida ou não resolvível: docs/invalida" in erro for erro in nao_resoluveis),
+            any(
+                "referência inválida ou não resolvível: docs/ciclo-a" in erro
+                for erro in nao_resoluveis
+            ),
             erros,
         )
+        self.assertFalse(
+            any("referência quebrada: docs/arquivo-valido.md" in erro for erro in erros),
+            erros,
+        )
+
+    def test_caminho_com_nul_e_reportado_e_referencia_posterior_e_processada(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            root = Path(temporario) / "repositorio"
+            (root / "knowledge").mkdir(parents=True)
+            (root / "docs").mkdir()
+            (root / "knowledge/guia.md").write_text(
+                "Guia sintético.\n", encoding="utf-8"
+            )
+            (root / "docs/arquivo-valido.md").write_text(
+                "Referência sintética.\n", encoding="utf-8"
+            )
+            catalogo = {
+                "documentos": [
+                    {
+                        "caminho": "knowledge/guia.md",
+                        "tipo": "guia",
+                        "curadoria": "pendente",
+                        "evidencia": "fixture sintético do lote 51",
+                        "referencias": [
+                            "docs/invalida\x00path",
+                            "docs/arquivo-valido.md",
+                        ],
+                    }
+                ]
+            }
+            erros = validar_documentos(catalogo, root=root)
+
+        nao_resoluveis = [
+            erro for erro in erros if "referência inválida ou não resolvível" in erro
+        ]
+        self.assertEqual(len(nao_resoluveis), 1, erros)
         self.assertTrue(
-            any("referência inválida ou não resolvível: docs/ciclo-a" in erro for erro in nao_resoluveis),
+            any(
+                "referência inválida ou não resolvível: docs/invalida" in erro
+                for erro in nao_resoluveis
+            ),
             erros,
         )
         self.assertFalse(
