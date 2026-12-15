@@ -13,7 +13,7 @@ describe("criarRespostaSseTexto", () => {
     expect(resposta.headers.get("content-type")).toBe("text/event-stream; charset=utf-8");
     expect(resposta.headers.get("cache-control")).toBe("no-cache, no-transform");
     expect(await resposta.text()).toBe(
-      'data: "A"\n\ndata: "linha\\\ncom quebra"\n\ndata: "B"\n\n',
+      'data: "A"\n\ndata: "linha\\ncom quebra"\n\ndata: "B"\n\n',
     );
   });
 
