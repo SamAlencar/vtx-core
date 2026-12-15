@@ -1,5 +1,13 @@
 # Changelog — template api
 
+## 1.5.0 — 2026-12-15
+
+- Rejeitada resposta RPC nula ou não-objeto no adaptador de expiração, com erro controlado e testes mockados.
+
+## 1.4.0 — 2026-12-15
+
+- Adicionado adaptador server-side injetável para chamar a RPC de expiração limitada de reservas, com validação de limite e resposta. Sem cliente Supabase, agendamento ou execução automática.
+
 ## 1.3.0 — 2026-12-15
 
 - Adicionada migração preparatória para expiração limitada de reservas pendentes em lotes, com teste estrutural dedicado. Aplicação e validação PostgreSQL permanecem pendentes em ambiente dev autorizado.
