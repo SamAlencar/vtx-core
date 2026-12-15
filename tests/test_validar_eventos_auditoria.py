@@ -9,6 +9,7 @@ from pathlib import Path
 
 from scripts.validar_eventos_auditoria import (
     MAX_ARQUIVO_BYTES,
+    MAX_DIAGNOSTICOS,
     MAX_LINHA_BYTES,
     main,
     validar_arquivo,
@@ -162,6 +163,54 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(
             erros, ["arquivo excede o limite de tamanho permitido"]
         )
+
+    def test_limita_diagnosticos_para_arquivo_com_muitas_linhas_invalidas(self):
+        conteudo = chr(10).join("{" for _ in range(MAX_DIAGNOSTICOS + 5))
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, conteudo)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(len(erros), MAX_DIAGNOSTICOS + 1)
+        self.assertTrue(all(erro.startswith("linha ") for erro in erros[:-1]))
+        self.assertEqual(
+            erros[-1],
+            f"demais diagnósticos omitidos após {MAX_DIAGNOSTICOS} ocorrências",
+        )
+
+    def _validar_com_schema_de_campos_invalidos(self, quantidade_campos):
+        schema = {
+            "type": "object",
+            "properties": {
+                f"campo-{indice}": {"type": "integer"}
+                for indice in range(quantidade_campos)
+            },
+            "additionalProperties": False,
+        }
+        evento = {
+            f"campo-{indice}": "valor-ficticio"
+            for indice in range(quantidade_campos)
+        }
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, json.dumps(evento))
+            schema_path = Path(diretorio) / "schema.json"
+            schema_path.write_text(json.dumps(schema), encoding="utf-8")
+            return validar_arquivo(caminho, schema_path)
+
+    def test_limita_erros_de_schema_em_uma_unica_linha(self):
+        quantidade, erros = self._validar_com_schema_de_campos_invalidos(105)
+        self.assertEqual(quantidade, 1)
+        self.assertEqual(len(erros), MAX_DIAGNOSTICOS + 1)
+        self.assertTrue(all("não atende ao schema (type)" in erro for erro in erros[:-1]))
+        self.assertEqual(
+            erros[-1],
+            f"demais diagnósticos omitidos após {MAX_DIAGNOSTICOS} ocorrências",
+        )
+
+    def test_nao_emite_truncamento_quando_ha_exatamente_cem_erros_de_schema(self):
+        quantidade, erros = self._validar_com_schema_de_campos_invalidos(100)
+        self.assertEqual(quantidade, 1)
+        self.assertEqual(len(erros), MAX_DIAGNOSTICOS)
+        self.assertFalse(any("omitidos" in erro for erro in erros))
 
     def test_rejeita_utf8_invalido_sem_reproduzir_bytes(self):
         with tempfile.TemporaryDirectory() as diretorio:
