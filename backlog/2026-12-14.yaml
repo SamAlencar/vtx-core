@@ -387,13 +387,6 @@ tarefas:
       vault/KMS e rotação não foram integrados. Sem chave real, provedor,
       conta, cobrança, dado de cliente ou custo. Sem A2 nova; CI e revisão
       independente na HEAD exata pendentes.
-  - id: VTX-149
-    titulo: 'Medição de tokens, franquia com pausa e chave própria (BYOK)'
-    area: IA aplicada
-    status: "a fazer"
-    responsavel: "agente-orquestrador"
-    decisoes_a2: [A2-2026-002]
-    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
   - id: VTX-150
     titulo: 'Privacidade em IA: retenção zero, não treino e LGPD nos prompts'
     area: Conformidade
