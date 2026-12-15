@@ -25,6 +25,10 @@ describe("medição de tokens e franquia", () => {
     expect(totalizarTokens({ tokensEntrada: 120, tokensSaida: 30, tokensEntradaCache: 40 })).toBe(150);
   });
 
+  it("rejeita tokens em cache acima da entrada", () => {
+    expect(() => totalizarTokens({ tokensEntrada: 10, tokensSaida: 2, tokensEntradaCache: 11 })).toThrow("não pode superar");
+  });
+
   it("cria registro mínimo sem prompt ou resposta", () => {
     const registro = criarRegistroUso({
       execucaoId: "run_01",
@@ -83,6 +87,18 @@ describe("medição de tokens e franquia", () => {
     )).toEqual({
       estado: { limiteTokens: 1000, consumidosTokens: 950, reservadosTokens: 0 },
       pausada: false,
+      excedeuReserva: true,
+    });
+  });
+
+  it("pausa quando o uso real supera o saldo disponível", () => {
+    expect(concluirReserva(
+      { limiteTokens: 1000, consumidosTokens: 900, reservadosTokens: 100 },
+      100,
+      150,
+    )).toEqual({
+      estado: { limiteTokens: 1000, consumidosTokens: 1050, reservadosTokens: 0 },
+      pausada: true,
       excedeuReserva: true,
     });
   });
