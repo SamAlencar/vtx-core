@@ -7,7 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.validar_eventos_auditoria import main, validar_arquivo
+from scripts.validar_eventos_auditoria import (
+    MAX_ARQUIVO_BYTES,
+    MAX_LINHA_BYTES,
+    main,
+    validar_arquivo,
+)
 
 EVENTO_VALIDO = {
     "event_id": "evt-demo-0001",
@@ -23,9 +28,12 @@ EVENTO_VALIDO = {
 
 
 class TestValidarEventosAuditoria(unittest.TestCase):
-    def gravar(self, diretorio: str, conteudo: str) -> Path:
+    def gravar(self, diretorio: str, conteudo: str | bytes) -> Path:
         caminho = Path(diretorio) / "eventos.jsonl"
-        caminho.write_text(conteudo, encoding="utf-8")
+        if isinstance(conteudo, bytes):
+            caminho.write_bytes(conteudo)
+        else:
+            caminho.write_text(conteudo, encoding="utf-8")
         return caminho
 
     def test_aceita_evento_sintetico_valido(self):
@@ -64,7 +72,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             caminho = self.gravar(diretorio, '{"campo": "' + marcador)
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 0)
-        self.assertEqual(erros, ["linha 1: JSON inválido"])
+        self.assertEqual(erros, ["linha 1: JSON inválido ou com chave duplicada"])
         self.assertNotIn(marcador, " ".join(erros))
 
     def test_nao_exibe_valores_rejeitados_por_tipo_ou_enum(self):
@@ -92,6 +100,56 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 0)
         self.assertEqual(erros, [])
+
+    def test_rejeita_chaves_duplicadas_sem_expor_valor(self):
+        marcador = "SEGREDO-FICTICIO-NAO-EXIBIR"
+        linha = (
+            '{"event_id":"evt-demo","event_id":"' + marcador + '"}'
+        )
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, linha)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(
+            erros, ["linha 1: JSON inválido ou com chave duplicada"]
+        )
+        self.assertNotIn(marcador, " ".join(erros))
+
+    def test_rejeita_raiz_que_nao_seja_objeto(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, '["evento"]')
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 1)
+        self.assertEqual(erros, ["linha 1: $ deve ser um objeto JSON"])
+
+    def test_rejeita_linha_acima_do_limite(self):
+        linha = " " * (MAX_LINHA_BYTES + 1)
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, linha)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(
+            erros, ["linha 1: excede o limite de tamanho permitido"]
+        )
+
+    def test_rejeita_arquivo_acima_do_limite(self):
+        conteudo = b" " * (MAX_ARQUIVO_BYTES + 1)
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, conteudo)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(
+            erros, ["arquivo excede o limite de tamanho permitido"]
+        )
+
+    def test_rejeita_utf8_invalido_sem_reproduzir_bytes(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, b"\xff")
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(
+            erros, ["não foi possível ler o arquivo ou o schema"]
+        )
 
 
 if __name__ == "__main__":
