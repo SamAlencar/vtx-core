@@ -115,7 +115,7 @@ O exemplo abaixo é fictício e não corresponde a conta, pessoa, projeto ou eve
 
 O exemplo mostra a estrutura, não um formato obrigatório de API. A adaptação a uma plataforma deve preservar os limites de minimização e ser validada antes de uso.
 
-## 8. Checklist de fechamento
+## 9. Checklist de fechamento
 
 - [ ] Escopo, período e fonte autorizada estão identificados.
 - [ ] Eventos permitidos, negados, falhos e privilegiados foram considerados quando disponíveis.
