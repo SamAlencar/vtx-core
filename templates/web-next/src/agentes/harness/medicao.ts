@@ -51,7 +51,11 @@ export function totalizarTokens(uso: UsoTokens): number {
   if (cache > entrada) {
     throw new RangeError("tokensEntradaCache não pode superar tokensEntrada.");
   }
-  return entrada + saida;
+  const total = entrada + saida;
+  if (!Number.isSafeInteger(total)) {
+    throw new RangeError("total de tokens excede o inteiro seguro.");
+  }
+  return total;
 }
 
 /** Cria um registro mínimo: nunca recebe prompt, resposta, chave ou dado pessoal. */
@@ -93,7 +97,7 @@ export function reservarFranquia(
   if (!Number.isSafeInteger(comprometido)) {
     throw new RangeError("compromisso de tokens excede o inteiro seguro.");
   }
-  if (comprometido > limiteTokens) {
+  if (comprometido > limiteTokens || (comprometido === limiteTokens && estimativa === 0)) {
     return { status: "pausada", estado: atual, motivo: "franquia_insuficiente" };
   }
   return {
