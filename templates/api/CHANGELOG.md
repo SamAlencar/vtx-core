@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.7.0 — 2026-12-15
+
+- Adicionada configuração Supabase local e ensaio pgTAP para o contrato de armazenamento VTX-154: tabelas, RLS forçada, bucket privado, políticas e privilégios das RPCs. A execução PostgreSQL real permanece pendente.
+
 ## 1.6.0 — 2026-12-15
 
 - Normalizada a falha ao ler propriedades `error`/`data` de envelopes RPC não-JSON (getters/proxies), com testes mockados e sem expor exceções internas.
