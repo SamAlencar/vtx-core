@@ -15,3 +15,14 @@ Passos reversíveis para voltar a versão anterior.
 ## Incidentes
 
 Quem avisar, o que registrar, o que é A2 (apagar dados, cobrança, falar com o cliente).
+
+<!-- vtx-contract
+tipo_projeto: interno
+risco: baixo
+etapa: planejamento
+aplicabilidade: nao_aplicavel
+responsavel: DevOps/SRE
+evidencia: Perfil interno em planejamento, sem serviço implantado ou operação contínua.
+gate: Reavaliar antes de iniciar operação ou elevar o risco.
+justificativa: O perfil interno ainda não possui serviço implantado nem operação contínua; revisar este artefato antes da primeira operação.
+-->
