@@ -60,7 +60,8 @@ def executar(
     source = Path(codigo)
     if source.is_symlink() or not source.is_file():
         raise SandboxError("código deve ser arquivo regular, não symlink")
-    payload = source.read_bytes()
+    with source.open("rb") as stream:
+        payload = stream.read(_MAX_SOURCE_BYTES + 1)
     if not payload or len(payload) > _MAX_SOURCE_BYTES:
         raise SandboxError("código vazio ou acima do limite de 1 MiB")
 
@@ -93,12 +94,12 @@ def executar(
         root = Path(temporary)
         os.chmod(root, 0o700)
         workspace = root / "workspace"
-        workspace.mkdir(mode=0o700)
+        workspace.mkdir(mode=0o755)
         main = workspace / "main.py"
         # Cria um arquivo novo; não copia metadados, links ou diretórios de origem.
         with main.open("xb") as output:
             output.write(payload)
-        os.chmod(main, 0o400)
+        os.chmod(main, 0o444)
         cidfile = root / "container.id"
         command = [
             docker_bin,
