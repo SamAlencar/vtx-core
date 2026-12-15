@@ -429,6 +429,13 @@ tarefas:
       atualizado_em 2026-12-14T12:00:00-03:00, status saudável e progresso
       160/300; isso comprova disponibilidade do artefato, não execução do
       verificador contra o backlog pós-merge nem reflexo do merge VTX-116.
-      Manter VTX-249 em andamento até obter execução operacional com evidência
-      pós-merge e demonstrar o reflexo/alerta. Nenhum workflow foi disparado
-      manualmente e nenhum deploy/publicação foi provocado por este trabalho.
+      PR #327 integrado em 4318c188b44e8272486dad4bee84ba3df1b82f59.
+      Novo incremento cria watchdog somente leitura em
+      .github/workflows/vtx-249-verificar-painel.yml, cron 17/47, contents:read,
+      sem secrets, escrita, dispatch manual, publicação ou deploy. O workflow
+      interno executará scripts/verificar_painel.py contra o backlog do checkout
+      e JSON público; falha do job sinaliza divergência/erro. Teste
+      tests/test_vtx249_workflow.py valida cron, gatilho exclusivo e limites.
+      Evidência e limites em docs/evidencias/vtx-249-watchdog-2026-12-14.md.
+      Primeira execução agendada ainda pendente; workflow painel-central externo
+      segue sem evidência de leitura de vtx-core. VTX-249 permanece em andamento.
