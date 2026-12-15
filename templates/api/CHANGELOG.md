@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.6.0 — 2026-12-15
+
+- Normalizada a falha ao ler propriedades `error`/`data` de envelopes RPC não-JSON (getters/proxies), com testes mockados e sem expor exceções internas.
+
 ## 1.5.0 — 2026-12-15
 
 - Rejeitada resposta RPC nula ou não-objeto no adaptador de expiração, com erro controlado e testes mockados.

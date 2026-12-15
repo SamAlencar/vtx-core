@@ -45,16 +45,27 @@ export async function expirarReservasLote(
     throw new Error("resposta inválida da RPC de expiração de reservas");
   }
 
-  if (resposta.error !== null && resposta.error !== undefined) {
+  let erroRpc: unknown;
+  let dadosRpc: unknown;
+  try {
+    // Respostas injetadas podem ser objetos não-JSON (ex.: getters/proxies).
+    // Falhas ao ler propriedades também são tratadas como envelope inválido.
+    erroRpc = resposta.error;
+    dadosRpc = resposta.data;
+  } catch {
+    throw new Error("resposta inválida da RPC de expiração de reservas");
+  }
+
+  if (erroRpc !== null && erroRpc !== undefined) {
     throw new Error("RPC de expiração de reservas indisponível");
   }
   if (
-    typeof resposta.data !== "number" ||
-    !Number.isSafeInteger(resposta.data) ||
-    resposta.data < 0 ||
-    resposta.data > limite
+    typeof dadosRpc !== "number" ||
+    !Number.isSafeInteger(dadosRpc) ||
+    dadosRpc < 0 ||
+    dadosRpc > limite
   ) {
     throw new Error("resposta inválida da RPC de expiração de reservas");
   }
-  return resposta.data;
+  return dadosRpc;
 }
