@@ -159,5 +159,6 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             sum("curadoria" not in item for item in documentos), 6
         )
 
+
 if __name__ == "__main__":
     unittest.main()
