@@ -165,12 +165,12 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 
 Lote 10: cinco registros de proveniência dos templates Cursor e memory bank, integrados pelo PR #310 (merge a2ce993), todos ainda em curadoria pendente. Lote 11: padrões locais e troubleshooting (PR #13, merge 3e036c4; atualização de validade no PR #191, merge e5420b3), mapa de codebase, arquitetura de software e bibliotecas/recursos (PR #13, merge 3e036c4); os cinco registros permanecem em curadoria pendente. Lote 12: desenvolvimento seguro (PR #22, merge 4eea6e9) e catálogo de ferramentas (PR #3, merge 21647ba); ambos os documentos já constam do índice e entram no catálogo apenas com proveniência pendente, sem atribuição de maturidade, proprietário ou revisão. Lote 13: sete registros em três grupos de proveniência — contas de serviço, auditoria de acessos, cofre e rotação de segredos (PR #148, merge fe1f443; quatro itens); template de repositório de cliente (PR #101, merge 575bb16; um item); evals de ambiente e golden paths (PR #126, merge ab42b92; dois itens). Referências locais conferidas individualmente; todos permanecem em curadoria pendente. Nenhum valor de segredo foi consultado ou incluído.
 
-## Mapa de uso e carga do catálogo (VTX-300, lotes 14–15)
+## Mapa de uso e carga do catálogo (VTX-300, lotes 14–16)
 
 A classificação orienta descoberta e montagem de contexto; não avalia qualidade, maturidade ou aceite de curadoria. O campo opcional `uso` em `knowledge/catalogo.yaml` é aditivo e retrocompatível. Registros antigos sem esse campo continuam válidos.
 
-- **Operacional (4):** contas de serviço, auditoria de acessos e cofre de segredos são candidatos à carga prioritária enxuta no contexto operacional pertinente; rotação de segredos é sob demanda, somente em rotação/revogação/suspeita de exposição. Não carregar valores de credenciais, arquivos .env ou dados de outros projetos.
-- **Desenvolvimento (15):** template de projeto, evals de ambiente, golden paths, verificação rápida, modelo de retrospectiva e os dez itens do lote 15 (história de usuário, relatórios diário/sprint, guias Cursor e VS Code/Copilot e cinco modelos do memory bank). Carregar somente no gatilho de bootstrap, trabalho em evals, fluxo semelhante, preparação de PR, retrospectiva, requisitos/relatórios ou configuração do editor/memória; não ingerir o grupo inteiro por padrão.
+- **Operacional (8):** contas de serviço, auditoria de acessos e cofre de segredos são candidatos à carga prioritária enxuta no contexto operacional pertinente; rotação de segredos, porta para produção, governança e aprovações, handoff e backup/restauração são sob demanda, acionados pelo procedimento operacional pertinente. Não carregar valores de credenciais, arquivos .env ou dados de outros projetos.
+- **Desenvolvimento (21):** template de projeto, evals de ambiente, golden paths, verificação rápida, modelo de retrospectiva, os dez itens do lote 15 e os seis itens de desenvolvimento do lote 16 (versionamento de templates, pacote de contexto, mapa de codebase, arquitetura de software, stack de referência e bibliotecas/recursos). Carregar somente no gatilho de bootstrap, trabalho em evals, fluxo semelhante, preparação de PR, retrospectiva, requisitos/relatórios, configuração do editor/memória, manutenção de templates, mapeamento ou decisão técnica; não ingerir o grupo inteiro por padrão.
 - **Histórico/referência (1):** relatório Gitleaks de 2026-12-13, carregar apenas para consultar a execução histórica e seus limites; nunca tratá-lo como evidência do estado atual.
 
 Em todos os itens, `quando` define o gatilho e `nao_carregar_por_padrao` explicita a exclusão. A ausência de `uso` não implica classe presumida: permanece sem classificação até lote com evidência.
@@ -185,9 +185,16 @@ Em todos os itens, `quando` define o gatilho e `nao_carregar_por_padrao` explici
 
 Os dez itens são classificados como desenvolvimento e carga sob demanda, com gatilho e exclusão por registro. Nove continuam com curadoria pendente; `templates/vscode/README.md` conserva seus metadados existentes. Não houve promoção de curadoria, maturidade ou proprietário.
 
-### Contagem consolidada após o lote 15
+### Lote 16 — processos operacionais e referências de desenvolvimento (10 registros)
 
-- Catálogo: 70 registros; 6 completos, 64 com curadoria pendente e 39 documentos sem registro.
-- Classe: 4 operacionais, 15 de desenvolvimento, 1 histórico/referência e 50 sem classificação.
-- Carga: 3 prioritários enxutos e 17 sob demanda.
-- A classificação cobre 20 registros; a curadoria segue independente e VTX-300 permanece parcial.
+- **Operacional / sob demanda:** `processos/porta-para-producao.md` (PR #220, merge `661e96a`), `processos/governanca-e-aprovacoes.md` (PR #242, merge `620a501`), `processos/handoff.md` (PR #271, merge `9cca00b`) e `operacao/backup-e-restauracao.md` (PR #188, merge `b3ad2bf`). Cada registro define o gatilho operacional específico e a exclusão do contexto padrão.
+- **Desenvolvimento / sob demanda:** `processos/versionamento-templates.md` (PR #179, merge `18f8e02`), `processos/pacote-de-contexto.md` (PR #177, merge `504fc34`), `engenharia/mapa-de-codebase.md`, `engenharia/arquitetura-de-software.md` e `ferramentas/bibliotecas-e-recursos.md` (PR #13, merge `3e036c4`), e `tecnologia/stack-de-referencia.md` (PR #52, merge `d1e5c49`). Proveniência e referências locais existentes foram mantidas; todos os dez registros permanecem com curadoria pendente, sem atribuição de maturidade, proprietário ou datas.
+
+A classificação do lote 16 descreve estrutura de uso e carga, não qualidade nem aceite de curadoria.
+
+### Contagem consolidada após o lote 16
+
+- Catálogo: 71 registros; 6 completos, 65 com curadoria pendente e 39 documentos sem registro.
+- Classe: 8 operacionais, 21 de desenvolvimento, 1 histórico/referência e 41 sem classificação.
+- Carga: 3 prioritários enxutos e 27 sob demanda.
+- A classificação cobre 30 registros; a curadoria segue independente e VTX-300 permanece parcial.
