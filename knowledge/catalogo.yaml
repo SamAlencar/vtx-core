@@ -9,6 +9,12 @@ documentos:
     revisado_em: "2026-12-13"
     revisar_em_dias: 90
     evidencia: "VTX-260; procedimento aprovado e baseline em docs/auditorias."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de auditoria periódica somente leitura para identificar riscos, inconsistências e lacunas no núcleo VTX."
+      quando: "Ao executar auditoria mensal ou extraordinária, revisar achados ou preparar encaminhamento ao backlog."
+      nao_carregar_por_padrao: "Não carregar para implementar correções ou alterar configuração; a auditoria é diagnóstico, não certificação de segurança ou prontidão."
     referencias:
       - knowledge/INDEX.md
       - docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md
@@ -19,6 +25,12 @@ documentos:
     revisado_em: "2026-12-13"
     revisar_em_dias: 30
     evidencia: "VTX-278; implementação automatizada, piloto real ainda pendente na VTX-279."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Especificação do roteador lexical por intenção e da montagem de pacote de contexto por papel e editor."
+      quando: "Ao alterar, testar ou diagnosticar scripts/roteador_papel.py, knowledge/roteamento.json ou a seleção de papel, prompt e contexto."
+      nao_carregar_por_padrao: "Não carregar em tarefas comuns sem alteração do roteador; não é classificador semântico nem inicia agentes."
     referencias:
       - knowledge/roteamento.json
       - scripts/roteador_papel.py
@@ -29,6 +41,12 @@ documentos:
     revisado_em: "2026-12-12"
     revisar_em_dias: 90
     evidencia: "VTX-267; três simulações search-first documentadas; testes verificam decisões e fontes locais citadas, sem execução de código externo."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Protocolo search-first para localizar, avaliar e auditar componentes, bibliotecas e repositórios antes de adotar."
+      quando: "Ao avaliar reutilização, dependência externa, biblioteca, skill, MCP ou recurso técnico."
+      nao_carregar_por_padrao: "Não carregar quando a regra de negócio é específica, uma solução já adotada resolve ou a alteração é pequena e óbvia."
     referencias:
       - .github/prompts/buscar-repositorio.prompt.md
       - knowledge/ferramentas/versoes-pinadas.md
@@ -40,6 +58,12 @@ documentos:
     revisado_em: "2026-12-12"
     revisar_em_dias: 30
     evidencia: "VTX-271; matriz inicial de capacidade e escalação em uso piloto."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Matriz de capacidade e escalação para dimensionar tarefas, contexto e necessidade de perfil maior ou revisão independente."
+      quando: "Ao dividir tarefa, avaliar limite de contexto, risco, tentativas repetidas ou necessidade de escalar."
+      nao_carregar_por_padrao: "Não carregar em execução localizada já dimensionada; não substitui governança nem permite autoaprovação."
     referencias:
       - backlog/projeto.yaml
   - caminho: knowledge/templates/vscode/README.md
@@ -80,6 +104,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #220 (merge 661e96a), que alterou este SOP e adicionou testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "SOP de passagem de trabalho entre papéis por artefatos, responsabilidades e critérios de saída."
+      quando: "Ao planejar ou executar handoff, definir etapas, donos, entradas, saídas e revisão entre agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefa individual sem transferência; a conversa não substitui artefato nem evidência."
     referencias:
       - tests/test_fluxo_entre_agentes.py
       - knowledge/processos/porta-para-producao.md
@@ -216,6 +246,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de métricas e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Métricas de ciclo de PR, revisão, CI e decisões para orientar melhoria operacional da software house."
+      quando: "Ao consolidar indicadores de entrega, revisar tendência mensal ou transformar piora de métrica em tarefa."
+      nao_carregar_por_padrao: "Não carregar durante implementação sem análise de desempenho do fluxo; métrica isolada não comprova produtividade."
     referencias:
       - tests/test_pp4.py
       - docs/planos/2026-12-12-pp4.md
@@ -224,6 +260,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de redução de aprovações e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Práticas de preparação e agrupamento de entregas para reduzir aprovações repetidas sem enfraquecer os portões."
+      quando: "Ao planejar lotes, preparar escrita, agrupar mudanças afins ou reduzir retrabalho de revisão."
+      nao_carregar_por_padrao: "Não carregar em implementação rotineira sem coordenação de entregas; não reduz exigência de A2 nem de revisão independente."
     referencias:
       - tests/test_pp4.py
       - docs/planos/2026-12-12-pp4.md
@@ -302,6 +344,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #45 (merge 9d6748c), que adicionou o pacote técnico de manutenção, SLA e suporte. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Pacote técnico de manutenção, níveis de suporte, tempos de resposta, horas e tratamento de incidentes."
+      quando: "Ao definir ou revisar suporte técnico, triagem, severidade, SLA ou postmortem de projeto."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento de funcionalidade sem impacto no suporte; não define preço nem comprova operação real."
     referencias:
       - tests/test_suporte_sla.py
       - knowledge/operacao/devops-sre.md
@@ -325,6 +373,12 @@ documentos:
     tipo: politica
     curadoria: pendente
     evidencia: "Origem verificável: PR #26 (merge 8b67e78), que adicionou esta política técnica de hospedagem por cliente. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política técnica de isolamento de contas, domínios, ambientes e responsabilidades de hospedagem por cliente."
+      quando: "Ao projetar ou revisar hospedagem, preview, DNS, segredos por ambiente ou separação de contas de cliente."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento local sem decisão de hospedagem; não autoriza deploy, upgrade ou gasto."
     referencias:
       - knowledge/processos/governanca-e-aprovacoes.md
       - backlog/SCHEMA.md
@@ -335,6 +389,12 @@ documentos:
     tipo: processo
     curadoria: pendente
     evidencia: "Origem verificável: PR #45 (merge 9d6748c), que alterou este guia operacional e o alinhamento de suporte; PR #75 (merge cd8d731) registra ajuste posterior de hospedagem/rollback. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Referência operacional de IaC, ambientes, SLI/SLO, error budget, incidentes e manutenção pós-merge."
+      quando: "Ao planejar ou diagnosticar infraestrutura, CI/CD, observabilidade, SLO, incidente ou recuperação."
+      nao_carregar_por_padrao: "Não carregar em alterações de domínio sem impacto operacional; não substitui runbook específico nem aprovação exigida."
     referencias:
       - agents/devops-sre.md
       - knowledge/engenharia/git-e-ci-cd.md
