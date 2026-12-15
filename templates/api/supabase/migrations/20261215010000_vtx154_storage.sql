@@ -84,15 +84,15 @@ create policy vtx_storage_objects_member_select on public.vtx_storage_objects
 -- Bucket privado. Upload direto por authenticated não é concedido: a API reserva
 -- a cota e só então emite URL assinada após autorizar o usuário.
 insert into storage.buckets (id, name, public, file_size_limit)
-values ('vtx-project-files', 'vtx-project-files', false, 52428800)
+values ('vtx-project-files', 'vtx-project-files', false, 50000000)
 on conflict (id) do nothing;
 do $$
 begin
  if not exists (
    select 1 from storage.buckets where id = 'vtx-project-files'
-     and public = false and file_size_limit is not null and file_size_limit <= 52428800
+     and public = false and file_size_limit is not null and file_size_limit <= 50000000
  ) then
-   raise exception 'bucket vtx-project-files precisa ser privado e limitar cada arquivo a no máximo 50 MiB';
+   raise exception 'bucket vtx-project-files precisa ser privado e limitar cada arquivo a no máximo 50 MB';
  end if;
 end
 $$;
