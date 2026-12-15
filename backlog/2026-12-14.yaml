@@ -368,6 +368,13 @@ tarefas:
       usando generateText; streaming real, provedor, benchmark e fallback
       autorizado não são alegados. VTX-148 permanece em andamento até CI
       integral e revisão independente na HEAD exata.
+      Incremento F13 submetido nesta PR: contrato puro de streaming
+      textual em streaming-seguro.ts, com teste de ordem, fragmentos vazios,
+      cancelamento e rejeição de valor não textual. Não integra streamText,
+      SSE, provedor ou runtime; cancelamento é observado na próxima fronteira
+      de fragmento. Validação local não executada por ausência de DNS; CI e
+      revisão independente na HEAD exata pendentes. VTX-148 permanece parcial.
+
   - id: VTX-149
     titulo: "Medição de tokens, franquia com pausa e chave própria (BYOK)"
     area: "IA aplicada"
