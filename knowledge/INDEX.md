@@ -11,7 +11,6 @@ Oitavo lote de proveniência pendente: Scrum/Kanban para agentes (PR #217, merge
 
 Nono lote de classificação estrutural (VTX-300, lote 18): auditoria periódica, roteador de papel, busca de repositórios, capacidade e escalação, fluxo entre agentes, métricas da software house, redução de aprovações, suporte e SLA, hospedagem por cliente e DevOps/SRE. Os dez registros receberam somente classe de uso, carga sob demanda, critério, gatilho e exclusão do contexto padrão. As referências e a proveniência existentes foram preservadas; registros já completos mantêm seus metadados e os demais continuam em curadoria pendente. A classificação não comprova maturidade, operação real ou aceite da VTX-300.
 
-
 Décimo lote de classificação estrutural (VTX-300, lote 20): gestão de projetos, estimativas, Scrum/Kanban, LGPD por projeto, contas e acessos, medição de tokens/BYOK, sandbox local e desenvolvimento seguro classificados como operacional/sob demanda; engenharia de requisitos, orquestração de LLM e catálogo de ferramentas como desenvolvimento/sob demanda. Os onze registros existentes receberam critério, gatilho e exclusão do contexto padrão; referências e proveniência foram preservadas. Curadoria permanece pendente nos onze; não houve inferência de maturidade, proprietário ou revisão. A classificação estrutural atinge 71/71 registros, mas não conclui a VTX-300 nem promove curadoria.
 
 ## Busca por intenção (roteamento)
