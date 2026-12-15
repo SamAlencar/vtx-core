@@ -5,7 +5,7 @@ Idioma: pt-BR. Trabalho vira artefato no repositório; não fica só na conversa
 
 ## Camada 1 (sempre)
 
-Este arquivo e as regras em [`.cursor/rules/`](.cursor/rules/). O material longo fica atrás de ponteiros; não copie documentos inteiros no prompt.
+Este arquivo é a camada sempre. As regras em [`.cursor/rules/`](.cursor/rules/) são condicionais aos globs/assuntos do editor; não as trate como carga universal. O material longo fica atrás de ponteiros; não copie documentos inteiros no prompt.
 
 1. Leia a definição do seu papel em `agents/<papel>.md` (índice em [agents/README.md](agents/README.md)).
 2. Siga o [SOP entre agentes](knowledge/processos/fluxo-entre-agentes.md): passagem por artefato, um dono por etapa, quem produz não aprova.
