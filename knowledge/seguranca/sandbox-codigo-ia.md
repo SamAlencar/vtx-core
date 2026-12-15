@@ -80,9 +80,9 @@ O perfil de agente é distinto do scratch de código: preparar um **worktree des
 
 ## 5. Testes e evidência
 
-O teste de contrato em `tests/test_sandbox_codigo_ia.py` verifica dependências, controles documentais e limites. `tests/test_sandbox_execucao.py` cobre o runner com Docker simulado: digest, scratch de arquivo único, flags restritivas, falha fechada e tentativa de remoção por timeout. Os testes simulados verificam montagem do comando, **não** executam Docker nem provam isolamento do kernel.
+O teste de contrato em `tests/test_sandbox_codigo_ia.py` verifica dependências, controles documentais e limites. `tests/test_sandbox_execucao.py` cobre o runner com Docker simulado: digest, scratch de arquivo único, flags restritivas, falha fechada e tentativa de remoção por timeout. Os testes simulados são verificação estática da montagem do comando; **não** executam Docker nem provam isolamento do kernel.
 
-Ainda pendem: executar o runner em Docker Engine local com imagem digestada aprovada; tentativa real de acesso à rede, leitura de arquivo-canário do host e acesso a diretório de outro projeto; comprovar timeout/limites e remoção do contêiner; e ensaio de um agente real em worktree descartável. Também falta impor o wrapper ao runtime Cursor/VS Code, o que exige integração e decisão operacional próprias. Só depois desses ensaios o aceite de isolamento pode ser considerado completo.
+Ainda pendem: executar o runner em Docker Engine local com imagem digestada aprovada; um teste de escape de contêiner; tentativa real de acesso à rede, leitura de arquivo-canário do host e acesso a diretório de outro projeto; comprovar timeout/limites e remoção do contêiner; e ensaio de um agente real em worktree descartável. Também falta impor o wrapper ao runtime Cursor/VS Code, o que exige integração e decisão operacional próprias. Só depois desses ensaios o aceite de isolamento pode ser considerado completo.
 
 ## 6. Referências
 

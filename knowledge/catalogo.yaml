@@ -564,3 +564,24 @@ documentos:
       - knowledge/ferramentas/recursos.yaml
       - knowledge/processos/pesquisa-de-dominio.md
       - knowledge/seguranca/supply-chain.md
+
+  - caminho: knowledge/seguranca/desenvolvimento-seguro.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #22 (merge 4eea6e9), que adicionou este guia de segurança no desenvolvimento e seu contrato de teste. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/INDEX.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/engenharia/git-e-ci-cd.md
+      - tests/test_isolamento_clientes.py
+
+  - caminho: knowledge/ferramentas/README.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que atualizou a matriz ferramenta × fluxo e os links de retorno. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/INDEX.md
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/processos/fluxos/sistema-web-saas.md
+      - knowledge/processos/fluxos/app-mobile.md

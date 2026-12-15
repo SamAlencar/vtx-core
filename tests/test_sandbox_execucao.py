@@ -11,8 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import sandbox_codigo  # noqa: E402
-
+import sandbox_codigo
 
 DIGEST = "python@sha256:" + "a" * 64
 CONTAINER_ID = "b" * 64
