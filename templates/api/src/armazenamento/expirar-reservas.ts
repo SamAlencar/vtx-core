@@ -32,9 +32,22 @@ export async function expirarReservasLote(
     throw new Error("limite de expiração deve ser um inteiro entre 1 e 1000");
   }
 
+  let rpc: DependenciasExpiracaoReservas["rpc"];
+  try {
+    if (deps === null || typeof deps !== "object" || Array.isArray(deps)) {
+      throw new Error("dependência inválida");
+    }
+    rpc = deps.rpc;
+    if (typeof rpc !== "function") {
+      throw new Error("dependência inválida");
+    }
+  } catch {
+    throw new Error("dependência RPC de expiração inválida");
+  }
+
   let resposta: RespostaRpc;
   try {
-    resposta = await deps.rpc("vtx_storage_expirar_reservas_lote", {
+    resposta = await rpc.call(deps, "vtx_storage_expirar_reservas_lote", {
       p_limite: limite,
     });
   } catch {
