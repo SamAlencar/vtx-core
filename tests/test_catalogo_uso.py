@@ -217,7 +217,9 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
                     self.assertNotIn(campo, item)
 
     def test_contagens_consolidadas_de_classificacao_e_curadoria(self):
