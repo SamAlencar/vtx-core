@@ -1,7 +1,7 @@
 # Evidência VTX-293 — whitespace JSONL estrito
 
 Data: 15/12/2026  
-Base exata: `568795af1f19557c52231d3d5f07fec92f5d7f84`.
+Base sincronizada: `24c6bfa156317886550aca364019c7834374db54`.
 
 ## Escopo
 
@@ -19,7 +19,7 @@ Incremento isolado do parser JSONL para não classificar caracteres Unicode de e
 
 - Teste dedicado: `tests/test_validar_eventos_auditoria_whitespace_jsonl.py`.
 - Comando direcionado: `uv run --locked python -m unittest tests.test_validar_eventos_auditoria_whitespace_jsonl -v`.
-- Teste local não executado nesta sessão via API; exigir CI integral verde na HEAD exata.
+- Teste local não executado nesta sessão via API; exigir CI integral verde na HEAD exata após sincronização.
 - Alterações limitadas ao validador, teste dedicado e esta evidência; schema, procedimento, backlog e ROADMAP não alterados.
 
 ## Limites
