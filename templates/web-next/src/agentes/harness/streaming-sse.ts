@@ -118,7 +118,7 @@ export function criarRespostaSseTexto(
         // Cancelamento do transporte não deve expor erro interno ao cliente.
       }
     },
-  });
+  }, { highWaterMark: 0 });
 
   return new Response(corpo, {
     status: 200,
