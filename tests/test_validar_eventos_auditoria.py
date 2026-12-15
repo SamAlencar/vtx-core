@@ -314,5 +314,31 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         )
 
 
+    def test_descarta_linha_excessiva_ate_lf_e_valida_a_seguinte(self):
+        conteudo = (
+            b"x" * (MAX_LINHA_BYTES + 100)
+            + b"\n"
+            + json.dumps(EVENTO_VALIDO).encode("utf-8")
+        )
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, conteudo)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 1)
+        self.assertEqual(
+            erros, ["linha 1: excede o limite de tamanho permitido"]
+        )
+
+    def test_aceita_linha_no_limite_com_crlf(self):
+        linha = json.dumps(EVENTO_VALIDO)
+        preenchimento = " " * (
+            MAX_LINHA_BYTES - len(linha.encode("utf-8"))
+        )
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, preenchimento + linha + "\r\n")
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 1)
+        self.assertEqual(erros, [])
+
+
 if __name__ == "__main__":
     unittest.main()
