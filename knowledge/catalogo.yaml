@@ -1236,7 +1236,7 @@ documentos:
       - knowledge/tecnologia/ux-ui-acessibilidade.md
       - knowledge/tecnologia/frontend-web.md
 
-- caminho: knowledge/ferramentas/backend/appwrite.md
+  - caminho: knowledge/ferramentas/backend/appwrite.md
     tipo: guia
     curadoria: pendente
     evidencia: "Histórico do arquivo: commit f7c94d9 registra a ficha de Appwrite. A proveniência não comprova maturidade, proprietário ou data de revisão."
