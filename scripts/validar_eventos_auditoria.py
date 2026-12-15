@@ -1,4 +1,4 @@
-"""Valida eventos JSONL já sanitizados contra o contrato VTX-293.
+""""Valida eventos JSONL já sanitizados contra o contrato VTX-293.
 
 O comando é somente leitura e não sanitiza nem torna logs brutos seguros.
 """
@@ -24,6 +24,10 @@ class JSONDuplicadoError(ValueError):
     """Indica chave repetida em objeto JSON."""
 
 
+class JSONConstanteInvalidaError(ValueError):
+    """Indica constante não padronizada aceita pelo parser permissivo."""
+
+
 def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any]:
     objeto: dict[str, Any] = {}
     for chave, valor in pares:
@@ -31,6 +35,11 @@ def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any
             raise JSONDuplicadoError
         objeto[chave] = valor
     return objeto
+
+
+def _rejeitar_constante_json(valor: str) -> None:
+    """Rejeita NaN e infinitos, que não pertencem à sintaxe JSON."""
+    raise JSONConstanteInvalidaError
 
 
 def _caminho_erro(
@@ -99,7 +108,9 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             continue
         try:
             evento = json.loads(
-                linha, object_pairs_hook=_objeto_sem_chaves_duplicadas
+                linha,
+                object_pairs_hook=_objeto_sem_chaves_duplicadas,
+                parse_constant=_rejeitar_constante_json,
             )
         except RecursionError:
             if not registrar_erro(
@@ -107,9 +118,13 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             ):
                 break
             continue
-        except (json.JSONDecodeError, JSONDuplicadoError):
+        except (
+            json.JSONDecodeError,
+            JSONDuplicadoError,
+            JSONConstanteInvalidaError,
+        ):
             if not registrar_erro(
-                f"linha {numero}: JSON inválido ou com chave duplicada"
+                f"linha {numero}: JSON inválido ou com chave duplicada/constante inválida"
             ):
                 break
             continue
