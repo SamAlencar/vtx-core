@@ -30,7 +30,7 @@ tarefas:
       evidência e gate e aceita não aplicável somente com justificativa objetiva.
       tests/test_validar_templates.py gera dois projetos pelo bootstrap e verifica
       perfil interno/baixo/planejamento e cliente/alto/operação, omissão de
-      justificativa, documento condicional e gate de segurança. CI e revisão
-      independente ainda pendentes; tarefa permanece parcial até evidência na
+      justificativa, documento condicional e gate de segurança. Inventário e versões individuais/shared atualizados (python 1.1.0; conjunto
+      compartilhado 1.1.0). CI e revisão independente ainda pendentes; tarefa permanece parcial até evidência na
       HEAD exata. Sem alteração no catálogo, ROADMAP, isolamento, credenciais,
       dados pessoais, A2, custo, deploy ou configuração administrativa.
