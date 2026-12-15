@@ -2719,7 +2719,7 @@ tarefas:
   fase: F10
   area: Automação
   prioridade: 26
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: scripts/pacote_contexto.py
   depende_de:
