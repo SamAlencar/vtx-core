@@ -98,3 +98,13 @@ tarefas:
       Nenhuma alteração de template; inventário não aplicável. Nenhuma conta,
       bucket, chave, serviço, plano, telemetria ou integração criada. CI e
       revisão independente na HEAD exata pendentes; VTX-154 permanece parcial.
+      Incremento seguinte: IndiceDeduplicacaoProjeto calcula SHA-256 e usa chave
+      composta por projeto_id + hash; repetição no mesmo projeto é duplicada,
+      mas conteúdo idêntico em projetos diferentes é registrado de forma
+      independente. Índice efêmero em memória guarda somente hash/tamanho.
+      Testes sintéticos cobrem hash, tamanho, repetição, isolamento entre
+      projetos, conteúdos distintos e entradas inválidas. Evidência em
+      docs/evidencias/vtx-154-deduplicacao-sha256-2026-12-15.md. Não há
+      persistência, RLS, autorização, upload, storage ou integração externa;
+      nenhuma conta, bucket, credencial ou custo. CI e revisão independente
+      na HEAD exata pendentes; VTX-154 permanece parcial.
