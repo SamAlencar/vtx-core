@@ -317,7 +317,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
     def test_descarta_linha_excessiva_ate_lf_e_valida_a_seguinte(self):
         conteudo = (
             b"x" * (MAX_LINHA_BYTES + 100)
-            + b"\\n"
+            + b"\n"
             + json.dumps(EVENTO_VALIDO).encode("utf-8")
         )
         with tempfile.TemporaryDirectory() as diretorio:
@@ -334,7 +334,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             MAX_LINHA_BYTES - len(linha.encode("utf-8"))
         )
         with tempfile.TemporaryDirectory() as diretorio:
-            caminho = self.gravar(diretorio, preenchimento + linha + "\\r\\n")
+            caminho = self.gravar(diretorio, preenchimento + linha + "\r\n")
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 1)
         self.assertEqual(erros, [])
