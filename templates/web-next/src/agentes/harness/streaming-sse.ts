@@ -7,7 +7,7 @@ const encoder = new TextEncoder();
 const HEARTBEAT_PADRAO_MS = 15_000;
 
 function evento(evento: string, dados: unknown): Uint8Array {
-  return encoder.encode(`event: ${evento}\ndata: ${JSON.stringify(dados)}\n\n`);
+  return encoder.encode(`event: ${evento}\\ndata: ${JSON.stringify(dados)}\\n\\n`);
 }
 
 type ResultadoPull =
@@ -42,6 +42,7 @@ export function criarRespostaSseTexto(
   const iterador = iterarTextoSeguro(fonte, abortador.signal)[Symbol.asyncIterator]();
   let cancelado = false;
   let finalizado = false;
+  let puxando = false;
   let proximoPendente: Promise<IteratorResult<string, void>> | null = null;
 
   const finalizar = () => {
@@ -50,59 +51,69 @@ export function criarRespostaSseTexto(
     signalExterno?.removeEventListener("abort", abortarExternamente);
   };
 
-  const corpo = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      if (cancelado || finalizado) return;
+  const executarPull = async (controller: ReadableStreamDefaultController<Uint8Array>) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
       proximoPendente ??= iterador.next();
+      const timeoutHeartbeat = new Promise<ResultadoPull>((resolve) => {
+        timer = setTimeout(
+          () => resolve({ tipo: "heartbeat" }),
+          intervaloHeartbeatMs,
+        );
+      });
+      const resultado = await Promise.race([
+        proximoPendente.then((proximo): ResultadoPull => ({
+          tipo: "fragmento",
+          proximo,
+        })),
+        timeoutHeartbeat,
+      ]);
 
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      try {
-        const timeoutHeartbeat = new Promise<ResultadoPull>((resolve) => {
-          timer = setTimeout(
-            () => resolve({ tipo: "heartbeat" }),
-            intervaloHeartbeatMs,
-          );
-        });
-        const resultado = await Promise.race([
-          proximoPendente.then((proximo): ResultadoPull => ({
-            tipo: "fragmento",
-            proximo,
-          })),
-          timeoutHeartbeat,
-        ]);
+      if (cancelado || finalizado) return;
+      if (resultado.tipo === "heartbeat") {
+        controller.enqueue(encoder.encode(": keep-alive\\n\\n"));
+        return;
+      }
 
-        if (cancelado) return;
-        if (resultado.tipo === "heartbeat") {
-          controller.enqueue(encoder.encode(": keep-alive\n\n"));
-          return;
-        }
-
-        proximoPendente = null;
-        if (resultado.proximo.done) {
-          finalizar();
-          controller.close();
-          return;
-        }
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(resultado.proximo.value)}\n\n`));
-      } catch (erro) {
-        if (cancelado) return;
-        if (erro instanceof StreamingInterrompidoError) {
-          controller.enqueue(evento("interrompido", { chunksEmitidos: erro.chunksEmitidos }));
-        } else {
-          controller.enqueue(evento("erro", { codigo: "ERRO_STREAMING" }));
-        }
+      proximoPendente = null;
+      if (resultado.proximo.done) {
         finalizar();
         controller.close();
-      } finally {
-        if (timer !== undefined) clearTimeout(timer);
+        return;
       }
+      controller.enqueue(encoder.encode(`data: ${JSON.stringify(resultado.proximo.value)}\\n\\n`));
+    } catch (erro) {
+      if (cancelado || finalizado) return;
+      if (erro instanceof StreamingInterrompidoError) {
+        controller.enqueue(evento("interrompido", { chunksEmitidos: erro.chunksEmitidos }));
+      } else {
+        controller.enqueue(evento("erro", { codigo: "ERRO_STREAMING" }));
+      }
+      finalizar();
+      controller.close();
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+      puxando = false;
+    }
+  };
+
+  const corpo = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      // Não devolver a Promise de executarPull: um pull pendente bloquearia
+      // a chamada ao cancel() do stream até a fonte resolver next().
+      if (cancelado || finalizado || puxando) return;
+      puxando = true;
+      void executarPull(controller);
     },
-    async cancel() {
+    cancel() {
       cancelado = true;
       finalizar();
       abortador.abort();
+      // Não aguardar o gerador intermediário: seu signal solicita return()
+      // diretamente à fonte mesmo quando next() nunca termina.
       try {
-        await iterador.return?.();
+        const encerramento = iterador.return?.();
+        if (encerramento) void Promise.resolve(encerramento).catch(() => undefined);
       } catch {
         // Cancelamento do transporte não deve expor erro interno ao cliente.
       }
