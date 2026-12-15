@@ -1,0 +1,173 @@
+"""VTX-301: contratos condicionais nos documentos do template de projeto."""
+
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import yaml
+from scripts.validar_templates import validar
+
+RAIZ = Path(__file__).resolve().parents[1]
+BOOTSTRAP = RAIZ / "scripts/bootstrap_projeto.sh"
+DOCUMENTOS = {
+    "arquitetura": "docs/arquitetura.md",
+    "plano": "docs/plano.md",
+    "runbook": "docs/runbook.md",
+    "suporte": "docs/suporte.md",
+    "instrucoes": "docs/instrucoes-template.md",
+}
+
+
+def gerar_projeto(destino: Path) -> None:
+    resultado = subprocess.run(
+        ["bash", str(BOOTSTRAP), "demo", str(destino)],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if resultado.returncode:
+        raise AssertionError(resultado.stdout + resultado.stderr)
+
+
+def promover_perfil_cliente_alto(destino: Path) -> None:
+    perfil = {"tipo_projeto": "cliente", "risco": "alto", "etapa": "operacao"}
+    (destino / "docs/perfil-projeto.yaml").write_text(
+        yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+    )
+    for nome, relativo in DOCUMENTOS.items():
+        caminho = destino / relativo
+        texto = caminho.read_text(encoding="utf-8")
+        texto = texto.replace("tipo_projeto: interno", "tipo_projeto: cliente")
+        texto = texto.replace("risco: baixo", "risco: alto")
+        texto = texto.replace("etapa: planejamento", "etapa: operacao")
+        if nome in {"runbook", "suporte"}:
+            texto = texto.replace(
+                "aplicabilidade: nao_aplicavel", "aplicabilidade: aplicavel"
+            )
+            texto = "\n".join(
+                linha for linha in texto.splitlines()
+                if not linha.startswith("justificativa:")
+            )
+        if nome in {"arquitetura", "runbook"}:
+            texto = texto.replace(
+                "gate: Revisão de arquitetura antes do início da implementação.",
+                "gate: Revisão de segurança antes da operação.",
+            )
+            texto = texto.replace(
+                "gate: Reavaliar antes de iniciar operação ou elevar o risco.",
+                "gate: Revisão de segurança e rollback testado antes da operação.",
+            )
+        caminho.write_text(texto, encoding="utf-8")
+
+
+class TestValidarTemplates(unittest.TestCase):
+    def test_dois_perfis_gerados_recebem_contratos_condicionais(self):
+        with TemporaryDirectory() as tmp:
+            simples = Path(tmp) / "interno"
+            gerar_projeto(simples)
+            self.assertEqual(validar(simples), [])
+
+            cliente = Path(tmp) / "cliente"
+            gerar_projeto(cliente)
+            promover_perfil_cliente_alto(cliente)
+            self.assertEqual(validar(cliente), [])
+
+    def test_ausencia_fisica_de_condicionais_e_permitida_no_perfil_interno(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "interno"
+            gerar_projeto(projeto)
+            (projeto / DOCUMENTOS["runbook"]).unlink()
+            (projeto / DOCUMENTOS["suporte"]).unlink()
+            self.assertEqual(validar(projeto), [])
+
+    def test_runbook_ausente_e_erro_quando_risco_alto_ou_operacao(self):
+        for perfil in (
+            {"tipo_projeto": "interno", "risco": "alto", "etapa": "planejamento"},
+            {"tipo_projeto": "interno", "risco": "baixo", "etapa": "operacao"},
+        ):
+            with self.subTest(perfil=perfil), TemporaryDirectory() as tmp:
+                projeto = Path(tmp) / "interno"
+                gerar_projeto(projeto)
+                (projeto / "docs/perfil-projeto.yaml").write_text(
+                    yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
+                    encoding="utf-8",
+                )
+                (projeto / DOCUMENTOS["runbook"]).unlink()
+                erros = validar(projeto)
+                self.assertTrue(
+                    any("runbook.md" in erro and "obrigatório ausente" in erro for erro in erros),
+                    erros,
+                )
+
+    def test_suporte_ausente_e_erro_para_perfil_cliente(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "cliente"
+            gerar_projeto(projeto)
+            perfil = {"tipo_projeto": "cliente", "risco": "baixo", "etapa": "planejamento"}
+            (projeto / "docs/perfil-projeto.yaml").write_text(
+                yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
+                encoding="utf-8",
+            )
+            (projeto / DOCUMENTOS["suporte"]).unlink()
+            erros = validar(projeto)
+            self.assertTrue(
+                any("suporte.md" in erro and "obrigatório ausente" in erro for erro in erros),
+                erros,
+            )
+
+    def test_nao_aplicavel_exige_justificativa(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "interno"
+            gerar_projeto(projeto)
+            suporte = projeto / "docs/suporte.md"
+            texto = suporte.read_text(encoding="utf-8")
+            texto = "\n".join(
+                linha for linha in texto.splitlines()
+                if not linha.startswith("justificativa:")
+            )
+            suporte.write_text(texto, encoding="utf-8")
+            erros = validar(projeto)
+            self.assertTrue(any("justificativa" in erro for erro in erros), erros)
+
+    def test_documento_condicional_nao_pode_ser_omitido_quando_obrigatorio(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "cliente"
+            gerar_projeto(projeto)
+            perfil = {
+                "tipo_projeto": "cliente",
+                "risco": "baixo",
+                "etapa": "planejamento",
+            }
+            (projeto / "docs/perfil-projeto.yaml").write_text(
+                yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
+                encoding="utf-8",
+            )
+            erros = validar(projeto)
+            self.assertTrue(
+                any("suporte.md" in erro and "deve ser aplicável" in erro for erro in erros),
+                erros,
+            )
+
+    def test_risco_alto_exige_gate_de_seguranca(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "cliente"
+            gerar_projeto(projeto)
+            promover_perfil_cliente_alto(projeto)
+            arquitetura = projeto / "docs/arquitetura.md"
+            texto = arquitetura.read_text(encoding="utf-8").replace(
+                "gate: Revisão de segurança antes da operação.",
+                "gate: Revisão técnica antes da operação.",
+            )
+            arquitetura.write_text(texto, encoding="utf-8")
+            erros = validar(projeto)
+            self.assertTrue(
+                any("revisão de segurança" in erro for erro in erros),
+                erros,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

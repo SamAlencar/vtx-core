@@ -29,6 +29,8 @@ OBRIGATORIOS = [
     "docs/adr/0000-modelo.md",
     "docs/plano.md",
     "docs/instrucoes-de-uso.md",
+    "docs/instrucoes-template.md",
+    "docs/perfil-projeto.yaml",
     "docs/runbook.md",
     "testes/plano.md",
     "src/hello.py",
