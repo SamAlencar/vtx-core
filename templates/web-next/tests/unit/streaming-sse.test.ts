@@ -64,18 +64,23 @@ describe("criarRespostaSseTexto", () => {
   });
 
   it("encerra sem esperar next() pendente quando o cliente desconecta", async () => {
+    const proximo = vi.fn(() => new Promise<IteratorResult<string>>(() => undefined));
     const retorno = vi.fn(() => new Promise<IteratorResult<string>>(() => undefined));
     const fonte: AsyncIterable<string> = {
       [Symbol.asyncIterator]: () => ({
-        next: () => new Promise<IteratorResult<string>>(() => undefined),
+        next: proximo,
         return: retorno,
       }),
     };
     const resposta = criarRespostaSseTexto(fonte, undefined, { intervaloHeartbeatMs: 60_000 });
     const leitor = resposta.body!.getReader();
+    const leituraPendente = leitor.read();
+    await Promise.resolve();
 
+    expect(proximo).toHaveBeenCalledTimes(1);
     await leitor.cancel("cliente desconectou");
 
     expect(retorno).toHaveBeenCalledTimes(1);
+    await expect(leituraPendente).resolves.toMatchObject({ done: true });
   });
 });
