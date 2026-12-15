@@ -140,16 +140,16 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                 excedeu_linha = False
                 if (
                     len(bruta) == MAX_LINHA_BYTES + 2
-                    and not bruta.endswith(b"\\n")
+                    and not bruta.endswith(b"\n")
                 ):
                     excedeu_linha = True
-                    while bruta and not bruta.endswith(b"\\n"):
+                    while bruta and not bruta.endswith(b"\n"):
                         bruta = arquivo.readline(MAX_LINHA_BYTES + 2)
                         bytes_lidos += len(bruta)
                         if bytes_lidos > MAX_ARQUIVO_BYTES:
                             return 0, ["arquivo excede o limite de tamanho permitido"]
 
-                conteudo_linha = bruta[:-1] if bruta.endswith(b"\\n") else bruta
+                conteudo_linha = bruta[:-1] if bruta.endswith(b"\n") else bruta
                 if conteudo_linha.endswith(b"\\r"):
                     conteudo_linha = conteudo_linha[:-1]
                 if len(conteudo_linha) > MAX_LINHA_BYTES:
