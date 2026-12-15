@@ -124,7 +124,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             JSONConstanteInvalidaError,
         ):
             if not registrar_erro(
-                f"linha {numero}: JSON inválido ou com chave duplicada/constante inválida"
+                f"linha {numero}: JSON inválido ou com chave duplicada"
             ):
                 break
             continue
