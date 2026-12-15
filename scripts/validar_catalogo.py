@@ -147,7 +147,13 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                 erros.append(f"{caminho}: referência duplicada: {referencia}")
                 continue
             referencias_vistas.add(referencia)
-            destino = (root / referencia).resolve()
+            try:
+                destino = (root / referencia).resolve()
+            except (OSError, RuntimeError, ValueError):
+                erros.append(
+                    f"{caminho}: referência inválida ou não resolvível: {referencia}"
+                )
+                continue
             try:
                 destino.relative_to(root.resolve())
             except ValueError:
