@@ -1,6 +1,5 @@
 """VTX-293: contrato documental para auditoria de uso de acessos."""
 
-import re
 import unittest
 from pathlib import Path
 
