@@ -6,8 +6,8 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from scripts.validar_catalogo import validar_documentos
 import yaml
+from scripts.validar_catalogo import validar_documentos
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGO = ROOT / "knowledge/catalogo.yaml"
