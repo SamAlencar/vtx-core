@@ -76,7 +76,7 @@
     },
     "api": {
       "diretorio": "api",
-      "versao": "1.2.0",
+      "versao": "1.3.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -123,6 +123,7 @@
         "supabase/migrations/20261211010000_itens.sql",
         "supabase/migrations/20261215010000_vtx154_storage.sql",
         "supabase/migrations/20261215020000_vtx154_expirar_reservas.sql",
+        "supabase/migrations/20261215030000_vtx154_expirar_reservas_lote.sql",
         "testes/plano.md",
         "tests/apoio-auth.ts",
         "tests/auth.test.ts",
@@ -130,6 +131,7 @@
         "tests/confirmacao-confiavel-vtx154.test.ts",
         "tests/contrato.test.ts",
         "tests/cors-limite.test.ts",
+        "tests/expirar-reservas-lote-vtx154.test.ts",
         "tests/expirar-reservas-vtx154.test.ts",
         "tests/itens.test.ts",
         "tests/log.test.ts",
