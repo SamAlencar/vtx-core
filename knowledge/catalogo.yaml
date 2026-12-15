@@ -53,6 +53,12 @@ documentos:
       - backlog/2026-12-12.yaml
       - tests/test_vscode_customizacoes.py
       - docs/planos/2026-12-12-vtx-244.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de adoção, paridade e operação das superfícies VS Code/Copilot no fluxo de engenharia."
+      quando: "Carregar ao configurar ou diagnosticar instruções, prompts, skills, agentes, hooks ou MCP do VS Code/Copilot."
+      nao_carregar_por_padrao: "Não carregar em tarefas de produto ou operação que não alterem a integração VS Code/Copilot."
   - caminho: knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md
     tipo: relatorio
     maturidade: validado
@@ -450,6 +456,12 @@ documentos:
       - tests/test_historia_de_usuario.py
       - knowledge/processos/engenharia-de-requisitos.md
       - knowledge/processos/scrum-kanban-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo reutilizável para especificar histórias e critérios de aceite em incrementos de produto."
+      quando: "Carregar ao elaborar ou revisar histórias de usuário, PRD e critérios de aceite de um projeto."
+      nao_carregar_por_padrao: "Não carregar em tarefas operacionais, manutenção sem mudança de escopo ou quando não houver trabalho de requisitos."
   - caminho: knowledge/templates/relatorios.md
     tipo: template
     curadoria: pendente
@@ -458,6 +470,12 @@ documentos:
       - tests/test_relatorios.py
       - knowledge/processos/scrum-kanban-agentes.md
       - backlog/SCHEMA.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelos de relatório diário e de sprint usados no fluxo de acompanhamento de desenvolvimento."
+      quando: "Carregar ao preparar relatório diário ou de sprint a partir do backlog e dos PRs correspondentes."
+      nao_carregar_por_padrao: "Não carregar durante implementação comum nem substituir o diário oficial do backlog pelo modelo."
   - caminho: knowledge/engenharia/ia/orquestracao-llm.md
     tipo: guia
     curadoria: pendente
@@ -500,6 +518,12 @@ documentos:
       - knowledge/engenharia/mapa-de-codebase.md
       - knowledge/templates/memoria-projeto/README.md
       - tests/test_bootstrap_projeto.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de bootstrap e configuração das superfícies do editor Cursor em repositórios derivados."
+      quando: "Carregar ao configurar, sincronizar ou diagnosticar regras e bootstrap do Cursor em projeto."
+      nao_carregar_por_padrao: "Não carregar em operação de cliente sem tarefa relacionada ao Cursor ou ao bootstrap de editor."
 
   - caminho: knowledge/templates/memoria-projeto/README.md
     tipo: template
@@ -509,6 +533,12 @@ documentos:
       - knowledge/processos/memoria-de-projeto.md
       - scripts/validar_memoria.py
       - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Contrato e índice dos modelos de memory bank copiados para repositórios de projeto."
+      quando: "Carregar ao criar, validar ou atualizar o memory bank de um projeto."
+      nao_carregar_por_padrao: "Não carregar em toda sessão; o README orienta leitura seletiva dos arquivos de memória."
 
   - caminho: knowledge/templates/memoria-projeto/contexto-ativo.md
     tipo: template
@@ -518,6 +548,12 @@ documentos:
       - knowledge/templates/memoria-projeto/README.md
       - scripts/validar_memoria.py
       - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo para registrar estado e próximo passo de um incremento de desenvolvimento em andamento."
+      quando: "Carregar no início ou na passagem de contexto de um incremento já aberto."
+      nao_carregar_por_padrao: "Não carregar quando não houver incremento ativo nem manter histórico de tarefas encerradas neste arquivo."
 
   - caminho: knowledge/templates/memoria-projeto/decisions.md
     tipo: template
@@ -527,6 +563,12 @@ documentos:
       - knowledge/templates/memoria-projeto/README.md
       - scripts/validar_memoria.py
       - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo de registro de decisões leves de implementação que não exigem ADR."
+      quando: "Carregar antes de retomar ou registrar decisão leve de projeto."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem decisão pendente; decisões caras de reverter pertencem a ADR."
 
   - caminho: knowledge/templates/memoria-projeto/observacoes.md
     tipo: template
@@ -536,6 +578,12 @@ documentos:
       - knowledge/templates/memoria-projeto/README.md
       - scripts/validar_memoria.py
       - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo de notas tipadas para preservar contexto útil entre sessões de desenvolvimento."
+      quando: "Carregar ao registrar ou consultar observações por tipo/data em um projeto."
+      nao_carregar_por_padrao: "Não carregar integralmente em toda sessão; consultar somente quando a tarefa pedir histórico tipado."
 
 
   - caminho: knowledge/templates/memoria-projeto/padroes.md
@@ -546,6 +594,12 @@ documentos:
       - knowledge/templates/memoria-projeto/README.md
       - scripts/validar_memoria.py
       - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo para registrar convenções locais recorrentes de implementação não cobertas por mapa ou ADR."
+      quando: "Carregar ao estabelecer, atualizar ou consultar padrão local de um projeto."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem implementação no assunto documentado nem substituir mapa de codebase ou ADR."
 
   - caminho: knowledge/templates/memoria-projeto/troubleshooting.md
     tipo: template
@@ -555,6 +609,12 @@ documentos:
       - knowledge/templates/memoria-projeto/README.md
       - scripts/validar_memoria.py
       - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo de registro de sintomas, tentativas e soluções de problemas técnicos não óbvios."
+      quando: "Carregar ao registrar ou consultar correção não óbvia para sintoma recorrente."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem troubleshooting relacionado nem incluir segredos ou dados pessoais."
 
   - caminho: knowledge/engenharia/mapa-de-codebase.md
     tipo: guia
