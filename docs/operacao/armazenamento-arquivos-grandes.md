@@ -70,7 +70,7 @@ A aplicação deve operar em modo **fail-closed**: não solicitar upgrade, não 
 | Operações R2 próximas da franquia | Reduzir listagens/polls, usar paginação/cache e pausar tarefas não essenciais |
 | Qualquer indicação de cobrança, overage ou upgrade | Interromper operação que possa gerar cobrança e escalar para decisão A2 do Samuel |
 
-A função pura `vtx_ifc.armazenamento.calcular_limiar_alerta(uso_bytes, cota_bytes)` implementa os limiares determinísticos: retorna `None` abaixo de 70%, ou o maior limiar atingido entre 70, 85 e 95. A comparação é inteira, sem arredondamento; valores acima de 100% permanecem no nível crítico 95. A função valida tipos inteiros, rejeita booleanos, uso negativo e cota nula/negativa. Ela não lê telemetria, não consulta provedor e não bloqueia uploads por conta própria.
+A função pura `vtx_ifc.armazenamento.calcular_limiar_alerta(uso_bytes, cota_bytes)` implementa os limiares determinísticos: retorna `None` abaixo de 70%, ou o maior limiar atingido entre 70, 85 e 95. A comparação é inteira, sem arredondamento; valores acima de 100% permanecem no nível crítico 95. A função valida tipos inteiros, rejeita booleanos, uso negativo e cota nula/negativa. Ela não lê telemetria, não consulta provedor e não bloqueia uploads por conta própria. O bloqueio operacional de uploads no fluxo de armazenamento não foi implementado neste incremento.
 
 Percentuais são **limiares propostos de proteção**, não limites nativos dos provedores nem medições atuais. A função de cálculo está implementada e testada; telemetria, alertas, bloqueio no fluxo de upload e integração com provedores continuam fora deste incremento. Não se deve armazenar métricas de uso que identifiquem titulares ou nomes de arquivos.
 
