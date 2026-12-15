@@ -1,9 +1,9 @@
 """VTX-293: leitura sintética do arquivo de auditoria sem escrita."""
 
-import hashlib
-import json
 import tempfile
 import unittest
+from hashlib import sha256
+from json import dumps
 from pathlib import Path
 from unittest.mock import patch
 
@@ -27,9 +27,9 @@ class TestLeituraSinteticaArquivoAuditoria(unittest.TestCase):
     def test_le_arquivo_sintetico_em_modo_binario_sem_alterar_fonte(self):
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = Path(diretorio) / "eventos-sinteticos.jsonl"
-            conteudo = (json.dumps(EVENTO_SINTETICO) + "\n").encode("utf-8")
+            conteudo = (dumps(EVENTO_SINTETICO) + "\n").encode("utf-8")
             caminho.write_bytes(conteudo)
-            hash_antes = hashlib.sha256(caminho.read_bytes()).hexdigest()
+            hash_antes = sha256(caminho.read_bytes()).hexdigest()
 
             abrir_original = Path.open
             modos_abertura = []
@@ -45,7 +45,7 @@ class TestLeituraSinteticaArquivoAuditoria(unittest.TestCase):
             ):
                 quantidade, erros = validar_arquivo(caminho)
 
-            hash_depois = hashlib.sha256(caminho.read_bytes()).hexdigest()
+            hash_depois = sha256(caminho.read_bytes()).hexdigest()
 
         self.assertEqual(quantidade, 1)
         self.assertEqual(erros, [])
