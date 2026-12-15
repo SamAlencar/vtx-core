@@ -31,7 +31,7 @@ que o mesmo percurso foi executado nos dois editores:
 1. Humano abre o repositório e pede em linguagem natural.
 2. Agente lê instruções e cartão de partida, escolhe papel pelo roteador.
 3. Tarefas entram no backlog com aceite e tamanho; ROADMAP regenerado.
-4. Execução em PRs temáticos, um por vez, com verificações antes de cada push.
+4. Execução em PRs temáticos, um por vez, com ruff e suíte antes de cada push.
 5. Revisor independente confere CI e diff; correção volta em novo push.
 6. Merge só com CI verde e veredito na HEAD exata; diário registra o estado.
 7. Aprovações humanas ficam registradas por cartão/ação; não se presume aprovação
