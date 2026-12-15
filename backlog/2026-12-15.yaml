@@ -81,7 +81,17 @@ tarefas:
       pessoais, A2, custos, deploy, publicação ou configuração administrativa.
       Testes locais não executados: não há checkout local disponível nesta
       sessão. Aguardar CI integral e revisão independente nesta HEAD exata;
-      produtor não mescla.
+      produtor não mescla. Fechamento do aceite (subagente produtor,
+      2026-12-15 à noite): mapeamento integral do aceite mestre em
+      docs/evidencias/vtx-301-fechamento-aceite-2026-12-15.md e testes de
+      omissão que faltavam (campo obrigatório ausente, divergência
+      contrato x perfil, aplicabilidade inválida e não aplicável em
+      obrigatório, justificativa curta rejeitada e válida aceita, perfil
+      ausente/inválido, bloco duplicado, documento obrigatório ausente),
+      sem alterar validador nem templates. VTX-301 permanece em andamento
+      até CI verde, revisão independente e merge deste PR; conclusão e
+      ROADMAP regenerado pelo gerador oficial ficam para o fechamento
+      pós-merge. Sem tocar VTX-292, VTX-154, VTX-300, VTX-259 ou VTX-255.
   - id: VTX-148
     titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
     area: "IA aplicada"

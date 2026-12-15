@@ -290,6 +290,132 @@ class TestValidarTemplates(unittest.TestCase):
                     erros,
                 )
 
+    def test_campo_obrigatorio_ausente_e_apontado_por_documento(self):
+        for campo in ("responsavel", "evidencia", "gate"):
+            with self.subTest(campo=campo), TemporaryDirectory() as tmp:
+                projeto = Path(tmp) / "interno"
+                gerar_projeto(projeto)
+                arquitetura = projeto / "docs/arquitetura.md"
+                texto = "\n".join(
+                    linha
+                    for linha in arquitetura.read_text(encoding="utf-8").splitlines()
+                    if not linha.startswith(f"{campo}:")
+                )
+                arquitetura.write_text(texto, encoding="utf-8")
+                erros = validar(projeto)
+                self.assertIn(
+                    f"docs/arquitetura.md: campo obrigatório ausente: {campo}",
+                    erros,
+                    erros,
+                )
+
+    def test_contrato_divergente_do_perfil_e_apontado(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "interno"
+            gerar_projeto(projeto)
+            plano = projeto / "docs/plano.md"
+            texto = plano.read_text(encoding="utf-8").replace(
+                "risco: baixo", "risco: alto", 1
+            )
+            plano.write_text(texto, encoding="utf-8")
+            erros = validar(projeto)
+            self.assertIn(
+                "docs/plano.md: risco diverge de docs/perfil-projeto.yaml",
+                erros,
+                erros,
+            )
+
+    def test_aplicabilidade_invalida_e_nao_aplicavel_em_obrigatorio(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "interno"
+            gerar_projeto(projeto)
+            arquitetura = projeto / "docs/arquitetura.md"
+            original = arquitetura.read_text(encoding="utf-8")
+
+            arquitetura.write_text(
+                original.replace("aplicabilidade: aplicavel", "aplicabilidade: talvez", 1),
+                encoding="utf-8",
+            )
+            erros = validar(projeto)
+            self.assertTrue(
+                any("aplicabilidade deve ser" in erro for erro in erros), erros
+            )
+
+            arquitetura.write_text(
+                original.replace(
+                    "aplicabilidade: aplicavel", "aplicabilidade: nao_aplicavel", 1
+                ),
+                encoding="utf-8",
+            )
+            erros = validar(projeto)
+            self.assertTrue(
+                any("deve ser aplicável neste perfil" in erro for erro in erros),
+                erros,
+            )
+
+    def test_justificativa_curta_rejeitada_e_valida_aceita(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "interno"
+            gerar_projeto(projeto)
+            # Perfil interno gerado: runbook/suporte nao_aplicavel com
+            # justificativa objetiva válida são aceitos sem erros.
+            self.assertEqual(validar(projeto), [])
+
+            suporte = projeto / "docs/suporte.md"
+            linhas = [
+                "justificativa: nao precisa."
+                if linha.startswith("justificativa:")
+                else linha
+                for linha in suporte.read_text(encoding="utf-8").splitlines()
+            ]
+            suporte.write_text("\n".join(linhas), encoding="utf-8")
+            erros = validar(projeto)
+            self.assertTrue(
+                any("justificativa objetiva" in erro for erro in erros), erros
+            )
+
+    def test_perfil_ausente_ou_invalido_e_apontado(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "interno"
+            gerar_projeto(projeto)
+            perfil = projeto / "docs/perfil-projeto.yaml"
+
+            perfil.unlink()
+            self.assertEqual(
+                validar(projeto), ["docs/perfil-projeto.yaml: perfil ausente"]
+            )
+
+            perfil.write_text(
+                "tipo_projeto: parceiro\nrisco: baixo\netapa: planejamento\n",
+                encoding="utf-8",
+            )
+            erros = validar(projeto)
+            self.assertTrue(
+                any("tipo_projeto deve ser um de" in erro for erro in erros), erros
+            )
+
+    def test_bloco_duplicado_e_documento_obrigatorio_ausente(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "interno"
+            gerar_projeto(projeto)
+            plano = projeto / "docs/plano.md"
+            texto = plano.read_text(encoding="utf-8")
+            inicio = texto.find("<!-- vtx-contract")
+            fim = texto.find("-->", inicio) + len("-->")
+            plano.write_text(texto + "\n" + texto[inicio:fim] + "\n", encoding="utf-8")
+            erros = validar(projeto)
+            self.assertIn(
+                "docs/plano.md: deve conter exatamente um bloco vtx-contract",
+                erros,
+                erros,
+            )
+
+            (projeto / "docs/arquitetura.md").unlink()
+            erros = validar(projeto)
+            self.assertIn(
+                "docs/arquitetura.md: documento obrigatório ausente", erros, erros
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
