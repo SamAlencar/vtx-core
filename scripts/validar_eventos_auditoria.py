@@ -1,4 +1,4 @@
-"""Valida eventos JSONL já sanitizados contra o contrato VTX-293.
+""""Valida eventos JSONL já sanitizados contra o contrato VTX-293.
 
 O comando é somente leitura e não sanitiza nem torna logs brutos seguros.
 """
@@ -64,7 +64,10 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             schema, format_checker=jsonschema.FormatChecker()
         )
         campos_conhecidos = set(schema.get("properties", {}))
-        linhas = texto.splitlines()
+        # JSONL delimita registros por LF (com CR opcional antes dele).
+        # str.splitlines() também divide em U+0085/U+2028/U+2029, que podem
+        # aparecer legitimamente dentro de strings JSON e não são delimitadores JSONL.
+        linhas = texto.split("\n")
     except (OSError, UnicodeError, json.JSONDecodeError, jsonschema.SchemaError):
         return 0, ["não foi possível ler o arquivo ou o schema"]
 
@@ -85,6 +88,8 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
         return True
 
     for numero, linha in enumerate(linhas, start=1):
+        if linha.endswith("\r"):
+            linha = linha[:-1]
         if len(linha.encode("utf-8")) > MAX_LINHA_BYTES:
             if not registrar_erro(
                 f"linha {numero}: excede o limite de tamanho permitido"
