@@ -3192,8 +3192,9 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 130
-  status: em andamento
+  status: concluído
   tamanho: M
+  notas: 'Aceite registrado após PR #351 mesclado: gate de linhas mínimo 80% aprovado nos três módulos (funcoes.py 98,96%; objetos.py 81,76%; receitas.py 98,70%), testes de fronteira demonstram aprovação acima e reprovação abaixo do limiar; workflow testes #1896 concluído 18/18 na HEAD avaliada do PR #351. Branches são métricas informativas, não parte do gate. Fechamento administrativo registrado neste PR.'
   entregavel: pyproject.toml + scripts/qualidade_cobertura.py + tests/test_cobertura.py + .github/workflows/testes.yml
   depende_de:
   - VTX-018

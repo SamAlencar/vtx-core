@@ -118,11 +118,23 @@ tarefas:
   - id: VTX-303
     titulo: "Gate automatizado de cobertura quantitativa dos testes (80%)"
     area: "Qualidade"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
     notas: >-
-      Parcial nomeado mantido; VTX-303 não é concluída por esta evidência. Evidência histórica anterior: workflow testes run 49338767536 na HEAD 44e580348e5d916ac43a988350169e5347e90cf9, CI 12/12, com funcoes.py 95,79% (91/95 linhas), objetos.py 81,76% (130/159) e receitas.py 97,40% (75/77); branches informativos, respectivamente, 72,22% (13/18), 70,73% (58/82) e 81,25% (13/16). Evidência atual da terceira frente: PR #276, HEAD cec697232dd304d49e461c237d2df8702470fb6f, workflow testes run 49340641914 concluído com sucesso em 12/12 jobs, incluindo unittest, qualidade e ci-required. O job unittest repetiu as mesmas medições reais: funcoes.py 95,79% (91/95), objetos.py 81,76% (130/159) e receitas.py 97,40% (75/77); todos os módulos atingem o mínimo de 80% de linhas. Branches permanecem indicadores separados e não participam do gate. O job qualidade executou scripts/gerar_roadmap.py e confirmou ROADMAP com 109 tarefas pendentes, sem diff após geração. A HEAD cec6972 está tecnicamente aprovada conforme informação da terceira frente. Atualização posterior: a terceira frente integrou PR #276 no merge f897301d8b47afdb590a838c7e976735df1e7a58; o PR está fechado como merged. A integração não conclui automaticamente a tarefa: VTX-303 permanece em andamento até validação final do aceite; A consulta ao diário backlog/2026-10-22.yaml confirma VTX-018 concluída; o status mestre estava desatualizado e foi sincronizado para concluído. A dependência da VTX-303 está satisfeita. Implementação existente auditada na main: escopo de três módulos em pyproject.toml, gate por módulo em scripts/qualidade_cobertura.py, testes de fronteira e falhas em tests/test_cobertura.py e execução com relatório no job unittest de .github/workflows/testes.yml. CI atual run #1895 (49446433874), HEAD 29b7c7b495f9f704ead8aba16c58674df1cbca00: 18/18 jobs success. Job unittest: 645 testes em 51,243 s, 2 skipped; relatório por módulo: funcoes.py 98,96% (95/96 linhas; branches 77,78%, 14/18), objetos.py 81,76% (130/159; branches 70,73%, 58/82), receitas.py 98,70% (76/77; branches 87,50%, 14/16). Gate de linhas aprovado nos três módulos; branches informativos. Job qualidade confirmou ROADMAP com 109 tarefas e diff vazio após o gerador oficial. Próximo passo: CI integral verde na HEAD exata e revisão independente do aceite; solicitar revisão independente; VTX-303 permanece parcial até aceite/revisão.
-
+      Aceite registrado após PR #351 mesclado. Gate de linhas mínimo 80%
+      aprovado nos três módulos: funcoes.py 98,96% (95/96 linhas),
+      objetos.py 81,76% (130/159) e receitas.py 98,70% (76/77).
+      Testes de fronteira demonstram aprovação acima e reprovação abaixo
+      do limiar; branches permanecem métricas informativas e não integram
+      o gate. Workflow testes #1896 concluído com sucesso em 18/18 jobs
+      na HEAD avaliada do PR #351. O PR #351 foi integrado no merge
+      64b9ec69c49fbd465cb42369833128ef6f5f3e46. A implementação existente
+      inclui escopo em pyproject.toml, gate em scripts/qualidade_cobertura.py,
+      testes em tests/test_cobertura.py e execução com relatório no job
+      unittest de .github/workflows/testes.yml. O aceite técnico está
+      registrado; este PR reconcilia o status administrativo no backlog
+      mestre e no diário. ROADMAP será conferido pelo job qualidade,
+      executando o gerador oficial scripts/gerar_roadmap.py na HEAD exata.
   - id: VTX-300
     titulo: "Metadados de maturidade e descoberta da base de conhecimento"
     area: "Base de Conhecimento"
