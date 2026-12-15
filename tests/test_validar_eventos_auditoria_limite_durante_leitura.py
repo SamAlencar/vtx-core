@@ -7,9 +7,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts.validar_eventos_auditoria import MAX_ARQUIVO_BYTES, validar_arquivo
-
-
 EVENTO_VALIDO = {
     "event_id": "evt-demo-0001",
     "timestamp_utc": "2026-12-15T12:00:00Z",
@@ -25,6 +22,8 @@ EVENTO_VALIDO = {
 
 class TestLimiteArquivoDuranteLeitura(unittest.TestCase):
     def test_rejeita_arquivo_que_ultrapassa_limite_apos_stat_inicial(self):
+        from scripts.validar_eventos_auditoria import MAX_ARQUIVO_BYTES, validar_arquivo
+
         primeira_linha = json.dumps(EVENTO_VALIDO).encode("utf-8") + b"\n"
         conteudo = primeira_linha + (b"x" * (MAX_ARQUIVO_BYTES + 1))
 
