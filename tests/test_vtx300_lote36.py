@@ -92,7 +92,7 @@ class TestVtx300Lote36(unittest.TestCase):
                     )
                     registros_verificados = secao_registros_verificados(relatorio)
                     referencias = {
-                        trecho.split("\x60", 2)[1]
+                        trecho.strip()
                         for trecho in registros_verificados.split("\x60")[1::2]
                         if trecho.strip()
                     }
