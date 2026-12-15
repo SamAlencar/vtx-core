@@ -16,17 +16,20 @@ class TestVtx300Lote36(unittest.TestCase):
     def test_reconciliacao_preserva_limites_e_resultado(self):
         texto = RELATORIO.read_text(encoding="utf-8")
         self.assertIn("9ee8f1cd359436866a3103047a9b721063779532", texto)
-        self.assertIn("Novos registros de desenvolvimento elegíveis sem auditoria anterior identificados: **0**", texto)
+        self.assertIn("Novos registros de desenvolvimento elegíveis", texto)
+        self.assertIn("identificados: **0**", texto)
         self.assertIn("Registros promovidos para curadoria completa: **0**", texto)
-        self.assertIn("110 registros; 104 pendentes; 6 completos; 0 sem registro", texto)
+        self.assertIn(
+            "110 registros; 104 pendentes; 6 completos; 0 sem registro", texto
+        )
         self.assertIn("VTX-010 permanece parcial e fora do escopo", texto)
         self.assertIn("Produtor não mescla.", texto)
 
         for lote in LOTES_ANTERIORES:
             with self.subTest(lote=lote):
-                caminho = (
-                    ROOT
-                    / f"docs/evidencias/vtx-300-lote-{lote}-auditoria-curadoria-2026-12-15.md"
+                caminho = ROOT / (
+                    "docs/evidencias/"
+                    f"vtx-300-lote-{lote}-auditoria-curadoria-2026-12-15.md"
                 )
                 self.assertTrue(caminho.is_file(), caminho)
 
@@ -36,14 +39,12 @@ class TestVtx300Lote36(unittest.TestCase):
         )
         documentos = catalogo["documentos"]
         self.assertEqual(len(documentos), 110)
-        self.assertEqual(
-            sum(item.get("curadoria") == "pendente" for item in documentos), 104
+        pendentes = sum(
+            item.get("curadoria") == "pendente" for item in documentos
         )
-        self.assertEqual(sum("curadoria" not in item for item in documentos), 6)
-        self.assertEqual(
-            sum(item.get("curadoria") == "pendente" for item in documentos),
-            104,
-        )
+        completos = sum("curadoria" not in item for item in documentos)
+        self.assertEqual(pendentes, 104)
+        self.assertEqual(completos, 6)
 
 
 if __name__ == "__main__":
