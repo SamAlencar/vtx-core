@@ -23,7 +23,7 @@ Confrontar a matriz individual do lote 36 com `knowledge/catalogo.yaml`, os rela
 | Documentos sem registro na descoberta atual | 0 |
 | Registros promovidos nesta parte | 0 |
 
-A matriz cobre exatamente os 104 caminhos pendentes, sem duplicidades. As 12 referências distintas são os relatórios dos lotes 25 a 35 e a reconciliação do lote 36. Cada uma das 97 auditorias anteriores está vinculada individualmente à seção de registros verificados do respectivo relatório; o único registro auditado no lote 36 é `knowledge/seguranca/rotacao-de-segredos.md`.
+A matriz cobre 104/104 caminhos pendentes, sem duplicidades. As 12 referências distintas são os relatórios dos lotes 25 a 35 e a reconciliação do lote 36. Cada uma das 97 auditorias anteriores está vinculada individualmente à seção de registros verificados do respectivo relatório; o único registro auditado no lote 36 é `knowledge/seguranca/rotacao-de-segredos.md`.
 
 ## Exclusões de escopo conferidas
 
