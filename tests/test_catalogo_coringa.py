@@ -23,8 +23,8 @@ class TestCatalogoCoringa(unittest.TestCase):
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
         self.assertIn("documentos com metadados completos: 6", resultado.stdout)
-        self.assertIn("curadoria pendente: 55", resultado.stdout)
-        self.assertIn("sem registro: 48", resultado.stdout)
+        self.assertIn("curadoria pendente: 57", resultado.stdout)
+        self.assertIn("sem registro: 46", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml
@@ -431,6 +431,53 @@ class TestCatalogoCoringa(unittest.TestCase):
         indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
         self.assertIn("[Padrões locais do projeto](templates/memoria-projeto/padroes.md)", indice)
         self.assertIn("[Troubleshooting do projeto](templates/memoria-projeto/troubleshooting.md)", indice)
+
+
+    def test_decimo_segundo_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/seguranca/desenvolvimento-seguro.md": (
+                "PR #22",
+                "politica",
+            ),
+            "knowledge/ferramentas/README.md": ("PR #3", "referencia"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade",
+                    "proprietario",
+                    "revisado_em",
+                    "revisar_em_dias",
+                ):
+                    self.assertNotIn(campo, item)
+
+        indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        self.assertIn(
+            "[Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md)",
+            indice,
+        )
+        self.assertIn(
+            "[Catálogo de ferramentas](ferramentas/README.md)",
+            indice,
+        )
 
 
 
