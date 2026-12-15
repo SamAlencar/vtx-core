@@ -1,4 +1,11 @@
 export {
+  rotearModelo,
+  type ConfigRoteamento,
+  type ModelosRoteamento,
+  type PedidoRoteamento,
+  type RotaRoteamento,
+} from "./roteamento";
+export {
   ErroAgente,
   ehErroAgente,
   executarAgente,
