@@ -212,3 +212,12 @@ tarefas:
     responsavel: "agente-qualidade-seguranca"
     notas: |
       Pacote documental e de testes consolidado: guia operacional define identidade técnica dedicada por ferramenta, projeto e ambiente, proibição de conta pessoal compartilhada, aprovação A2 individual de Samuel antes de qualquer autenticação, escolha de método (OIDC/OAuth/token técnico), menor privilégio, fluxo de provisionamento, uso, auditoria, revisão e offboarding, registro não secreto e checklist. Teste de contrato em tests/test_contas_de_servico.py; registro no índice e no roteamento por intenção. Pendência real para o aceite operacional: nenhuma ferramenta foi aprovada nem conta de serviço provisionada ou testada; portanto não há evidência de fluxo executado em ferramenta real. VTX-292 permanece parcial até aprovação A2 de uma ferramenta concreta e provisionamento/teste pelo responsável autorizado, com evidência sanitizada. Sem custo, deploy, segredo, dado pessoal ou criação de conta. ROADMAP conferido pelo gerador oficial; como o status permanece pendente, a lista gerada deve permanecer inalterada.
+
+
+  - id: VTX-281
+    titulo: "Mapa de contas e acessos externos"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Reconciliação documental da VTX-281: mapa ampliado para identificar o repositório e a publicação do painel-central, a pasta Google Drive e o modelo OAuth, o estado de Supabase/Cloudflare/Bitwarden, e a ausência de identidade técnica provisionada. Inventário de clientes reconciliado com VTX-255 / PR #467: inventário operacional vazio é válido em 15/12/2026 porque ainda não há repositório de cliente gerado fora dos pilotos; inventário futuro deve ficar em local privado. Pilotos permanecem internos. Teste de contrato em tests/test_vtx281_contas_acessos.py; evidência em docs/evidencias/vtx-281-mapa-contas-2026-12-15.md. Sem login, consulta externa, leitura de permissões/sessões/billing/secrets, criação de conta, alteração de acesso, custo, dado de cliente ou A2. Parcial até confirmação autorizada de eventuais contas/repositórios externos fora do fluxo controlado e validação das permissões efetivas. Produtor não mescla.
