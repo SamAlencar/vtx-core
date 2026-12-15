@@ -32,8 +32,8 @@ FERRAMENTAS_PYTHON = {
     "mypy": "2.4.1",
     "coverage": "7.10.6",
 }
-RE_VERSAO = re.compile(r"(?<!\\d)(\\d+)\\.(\\d+)\\.(\\d+)(?!\\d)")
-RE_VARIAVEL = re.compile(r"^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=")
+RE_VERSAO = re.compile(r"(?<!\d)(\d+)\.(\d+)\.(\d+)(?!\d)")
+RE_VARIAVEL = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
 
 def _executar(comando: Sequence[str]):
