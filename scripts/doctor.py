@@ -25,6 +25,8 @@ ARQUIVOS_BASE = (
     ".github/prompts",
     ".cursor/rules",
 )
+# Compatibilidade: nome anterior usado por testes e consumidores existentes.
+ARQUIVOS = ARQUIVOS_BASE
 PYTHON_MINIMO = (3, 12)
 NODE_MAJOR = 24
 NPM_VERSAO = "11.21.1"
@@ -35,7 +37,7 @@ FERRAMENTAS_PYTHON = {
     "coverage": "7.10.6",
 }
 RE_VERSAO = re.compile(r"(?<!\d)(\d+)\.(\d+)\.(\d+)(?!\d)")
-RE_VARIAVEL = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
+RE_VARIAVEL = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
 
 def _executar(comando: Sequence[str]):
@@ -155,7 +157,16 @@ def diagnosticar(
         else:
             for ferramenta, versao_esperada in FERRAMENTAS_PYTHON.items():
                 saida = _checar_comando(
-                    [uv, "run", "--locked", "--no-sync", ferramenta, "--version"],
+                    [
+                        uv,
+                        "run",
+                        "--project",
+                        str(raiz),
+                        "--locked",
+                        "--no-sync",
+                        ferramenta,
+                        "--version",
+                    ],
                     executar,
                     problemas,
                     "execute uv sync --locked --extra dev",
