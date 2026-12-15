@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from backlog_lib import carregar
 
-DOC = ROOT / "knowledge/operacao/armazenamento-arquivos-grandes.md"
+DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 INDEX = ROOT / "knowledge/INDEX.md"
 
 
