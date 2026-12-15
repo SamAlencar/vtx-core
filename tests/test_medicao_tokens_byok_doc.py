@@ -15,8 +15,8 @@ class TestMedicaoTokensByokDoc(unittest.TestCase):
             "modelo de dados",
             "reserva atomicamente",
             "cobrança automática",
-            "AES-256-GCM",
-            "BYOK_MASTER_KEY",
+            "aes-256-gcm",
+            "byok_master_key",
             "persistência concorrente",
             "não comprovam persistência concorrente",
         ):
