@@ -2958,9 +2958,9 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 43
-  status: a fazer
+  status: em andamento
   entregavel: knowledge/operacao/contas-e-acessos.md
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Contas, dono, finalidade e onde o acesso vive, sem segredo; painel, Drive e clientes mapeados.'
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Mapa documental ampliado e reconciliado: contas, dono, finalidade e local do acesso; painel e Drive identificados; pilotos separados de clientes. PR #246 criou o mapa; PR #467 (VTX-255) confirmou que o inventário operacional vazio é válido em 15/12/2026, pois ainda não há repositório de cliente gerado fora dos pilotos. PR #464 (VTX-292) define conta de serviço, mas nenhuma foi provisionada. Parcial: nenhuma plataforma externa foi consultada; permissões efetivas, sessões, billing e secrets continuam não verificados; confirmação de eventuais contas/repositórios fora do fluxo controlado depende de informação e autorização explícitas do Samuel. Sem segredo e sem A2.'
 - id: VTX-282
   tamanho: M
   titulo: 'MCP mínimo somente-leitura aprovado'
