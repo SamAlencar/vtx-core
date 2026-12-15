@@ -1,30 +1,26 @@
-# Evidência VTX-293 — limites de entrada do validador JSONL
+# Evidência VTX-293 — sanitização dos diagnósticos do validador
 
 Data: 15/12/2026
 
 ## Escopo
 
-Quarto incremento técnico da VTX-293, a partir da main `bbed8871a7a8e4a58beaeab70237fea385a19ef1`. O trabalho endurece a fronteira de entrada do CLI local já existente; não amplia o validador para coleta ou sanitização.
+Quinto incremento técnico da VTX-293, baseado na main `19ed5c45db174620fa9e82d0df018f185bd171fc`. Corrige uma via de exposição em mensagens de erro do validador JSONL: nomes arbitrários de propriedades desconhecidas podiam aparecer no caminho do erro, apesar de os valores rejeitados serem omitidos.
 
 ## Entregas
 
-- `scripts/validar_eventos_auditoria.py`: limita a leitura a 10 MiB por arquivo e 256 KiB por linha, rejeitando entradas acima dos limites antes de validar os eventos.
-- Rejeita objetos JSON com chaves duplicadas, inclusive em estruturas aninhadas, para impedir interpretação ambígua entre parsers.
-- Exige que cada linha não vazia tenha um objeto JSON na raiz.
-- Rejeita bytes que não sejam UTF-8 válido.
-- Mantém mensagens de erro sem reproduzir conteúdo, valores rejeitados ou bytes de entrada.
-- `tests/test_validar_eventos_auditoria.py`: adiciona casos sintéticos para arquivo/linha acima do limite, chaves duplicadas, raiz não objeto e UTF-8 inválido.
+- `scripts/validar_eventos_auditoria.py`: caminhos de erro preservam somente nomes de campos definidos no schema; segmentos não reconhecidos são substituídos por `[campo-nao-reconhecido]`.
+- Ordenação dos diagnósticos usa o mesmo caminho sanitizado, evitando que a ordenação reintroduza nomes não confiáveis.
+- `tests/test_validar_eventos_auditoria.py`: teste sintético injeta um marcador no nome de uma propriedade desconhecida e confirma que o diagnóstico não o reproduz, mantendo a identificação genérica do campo.
+- Os diagnósticos para campos conhecidos, como `$.action`, continuam específicos.
 
-## Limites de segurança
+## Limites
 
-O CLI continua sendo somente leitura e aceita apenas arquivos JSONL previamente sanitizados. Limites de tamanho e rejeição de chaves duplicadas reduzem risco de consumo excessivo e ambiguidade de parsing; não detectam nem removem PII, tokens, senhas, cookies, IPs ou conteúdo privado. Não usar com logs brutos. Nenhuma conta, permissão, sessão, fonte real ou log real foi consultado. Nenhuma coleta, retenção, alerta, integração, alteração de acesso, A2, custo, deploy ou publicação foi realizada.
+A correção reduz exposição acidental em diagnósticos, mas não é sanitizador de logs. A entrada continua sendo JSONL previamente sanitizado; não usar arquivos brutos. Não foram consultadas contas, permissões, sessões, fontes reais ou logs reais. Sem coleta, retenção, alertas, integração, alteração de acesso, A2, custo, deploy, publicação ou alteração do backlog/ROADMAP.
 
 ## Verificação
 
-- Testes locais: não executados nesta sessão; aguardar CI integral na HEAD do PR.
-- Os novos testes são inteiramente sintéticos e não contêm dados de contas ou eventos reais.
-- A revisão independente deve conferir o diff e o CI na HEAD exata.
-- O PR é disjunto da VTX-300/catálogo e não altera `backlog/2026-12-15.yaml`, compartilhado por PRs concorrentes.
-- ROADMAP não foi editado manualmente.
+- Teste local: não executado nesta sessão.
+- CI e revisão independente: pendentes na HEAD do PR.
+- O caso novo é inteiramente sintético; não contém segredo ou dado pessoal real.
 
-VTX-293 permanece parcial. Este incremento endurece apenas o validador local; não comprova sanitização nem auditoria operacional de contas.
+VTX-293 permanece parcial. A auditoria operacional depende de fonte autorizada, consulta somente leitura, evidência sanitizada e revisão humana; qualquer alteração de acesso continua sujeita a A2.
