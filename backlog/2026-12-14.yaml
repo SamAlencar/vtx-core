@@ -451,3 +451,27 @@ tarefas:
       Evidência e limites em docs/evidencias/vtx-249-watchdog-2026-12-14.md.
       Primeira execução agendada ainda pendente; workflow painel-central externo
       segue sem evidência de leitura de vtx-core. VTX-249 permanece em andamento.
+
+  - id: VTX-285
+    titulo: "Exemplo ponta a ponta plug and play"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-qa"
+    notas: >-
+      Incremento documental parcial do PR #337, rebaseado na main
+      08730c635c9790b65184eb2f00e53ace67b825a3. A seção VTX-285 em knowledge/engenharia/golden-paths.md
+      distingue fluxo descrito de evidência real. API GitHub confirma PRs
+      #144, #147, #148, #149 e #150 criados e mesclados; tempos abertura
+      → merge em UTC: 13m41s, 12m23s, 7m52s, 4m39s e 20m12s. Esses intervalos
+      são ciclo de PR, não tempo de trabalho no editor. PR #146 foi fechado
+      sem merge; #145 é registro de decisão A2, não execução do caminho.
+      Nos cinco PRs, GET reviews retornou lista vazia; a API de comentários
+      retornou 11 comentários, todos da conta SamAlencar e com veredito
+      Mudanças necessárias. Não inferir aprovação independente nem contagem
+      de aprovações a partir disso. Não foi encontrada evidência de execuções
+      identificadas separadamente em Cursor e VS Code. Pendências nomeadas:
+      evidência de uso real dos dois editores; tempo de trabalho medido em
+      cada editor; contagem rastreável de aprovações por execução e identidade
+      aprovadora verificável; walkthrough ponta a ponta reproduzível e
+      revisão independente. VTX-285 permanece em andamento; sem conclusão
+      antecipada, A2, custo, publicação ou deploy.
