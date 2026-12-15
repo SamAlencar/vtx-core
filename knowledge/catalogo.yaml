@@ -585,3 +585,43 @@ documentos:
       - knowledge/ferramentas/recursos.yaml
       - knowledge/processos/fluxos/sistema-web-saas.md
       - knowledge/processos/fluxos/app-mobile.md
+
+  - caminho: knowledge/operacao/contas-de-servico.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_segredos.py
+      - docs/planos/2026-12-12-segredos.md
+      - knowledge/operacao/contas-e-acessos.md
+      - knowledge/seguranca/isolamento-clientes.md
+
+  - caminho: knowledge/seguranca/auditoria-de-acessos.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_segredos.py
+      - docs/planos/2026-12-12-segredos.md
+      - knowledge/operacao/contas-e-acessos.md
+      - knowledge/seguranca/cofre-de-segredos.md
+
+  - caminho: knowledge/seguranca/cofre-de-segredos.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_segredos.py
+      - docs/planos/2026-12-12-segredos.md
+      - knowledge/seguranca/rotacao-de-segredos.md
+      - knowledge/operacao/contas-de-servico.md
+
+  - caminho: knowledge/seguranca/rotacao-de-segredos.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_segredos.py
+      - docs/planos/2026-12-12-segredos.md
+      - knowledge/seguranca/cofre-de-segredos.md
+      - knowledge/operacao/contas-de-servico.md
