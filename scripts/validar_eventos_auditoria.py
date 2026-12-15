@@ -67,7 +67,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
         # JSONL delimita registros por LF (com CR opcional antes dele).
         # str.splitlines() também divide em U+0085/U+2028/U+2029, que podem
         # aparecer legitimamente dentro de strings JSON e não são delimitadores JSONL.
-        linhas = texto.split("\\n")
+        linhas = texto.split("\n")
     except (OSError, UnicodeError, json.JSONDecodeError, jsonschema.SchemaError):
         return 0, ["não foi possível ler o arquivo ou o schema"]
 
@@ -88,7 +88,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
         return True
 
     for numero, linha_original in enumerate(linhas, start=1):
-        linha = linha_original.removesuffix("\\r")
+        linha = linha_original.removesuffix("\r")
         if len(linha.encode("utf-8")) > MAX_LINHA_BYTES:
             if not registrar_erro(
                 f"linha {numero}: excede o limite de tamanho permitido"
