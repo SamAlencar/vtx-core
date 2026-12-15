@@ -3,8 +3,8 @@ import json
 import pathlib
 import tempfile
 import unittest
-from unittest.mock import patch
 from importlib.resources import files as _files
+from unittest.mock import patch
 
 from vtx_ifc import receitas as _receitas
 
