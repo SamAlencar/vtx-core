@@ -17,6 +17,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 SCHEMA = RAIZ / "knowledge/seguranca/auditoria-de-acessos.schema.json"
 MAX_ARQUIVO_BYTES = 10 * 1024 * 1024
 MAX_LINHA_BYTES = 256 * 1024
+MAX_DIAGNOSTICOS = 100
 
 
 class JSONDuplicadoError(ValueError):
@@ -69,9 +70,26 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
 
     quantidade = 0
     erros: list[str] = []
+    truncado = False
+
+    def registrar_erro(diagnostico: str) -> bool:
+        """Registra até o teto; retorna False ao encontrar o diagnóstico excedente."""
+        nonlocal truncado
+        if len(erros) >= MAX_DIAGNOSTICOS:
+            erros.append(
+                f"demais diagnósticos omitidos após {MAX_DIAGNOSTICOS} ocorrências"
+            )
+            truncado = True
+            return False
+        erros.append(diagnostico)
+        return True
+
     for numero, linha in enumerate(linhas, start=1):
         if len(linha.encode("utf-8")) > MAX_LINHA_BYTES:
-            erros.append(f"linha {numero}: excede o limite de tamanho permitido")
+            if not registrar_erro(
+                f"linha {numero}: excede o limite de tamanho permitido"
+            ):
+                break
             continue
         if not linha.strip():
             continue
@@ -80,34 +98,41 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                 linha, object_pairs_hook=_objeto_sem_chaves_duplicadas
             )
         except RecursionError:
-            erros.append(
+            if not registrar_erro(
                 f"linha {numero}: JSON excede a profundidade de processamento"
-            )
+            ):
+                break
             continue
         except (json.JSONDecodeError, JSONDuplicadoError):
-            erros.append(f"linha {numero}: JSON inválido ou com chave duplicada")
+            if not registrar_erro(
+                f"linha {numero}: JSON inválido ou com chave duplicada"
+            ):
+                break
             continue
 
         quantidade += 1
         if not isinstance(evento, dict):
-            erros.append(f"linha {numero}: $ deve ser um objeto JSON")
+            if not registrar_erro(f"linha {numero}: $ deve ser um objeto JSON"):
+                break
             continue
 
         try:
-            erros_validacao = sorted(
-                validador.iter_errors(evento),
-                key=lambda item: _caminho_erro(item, campos_conhecidos),
-            )
-            for erro in erros_validacao:
+            # iter_errors é consumido sob demanda: não materializar nem ordenar
+            # toda a coleção, pois uma única linha pode gerar muitos erros.
+            for erro in validador.iter_errors(evento):
                 caminho_erro = _caminho_erro(erro, campos_conhecidos)
-                erros.append(
+                if not registrar_erro(
                     f"linha {numero}: {caminho_erro} "
                     f"não atende ao schema ({erro.validator})"
-                )
+                ):
+                    break
+            if truncado:
+                break
         except RecursionError:
-            erros.append(
+            if not registrar_erro(
                 f"linha {numero}: estrutura excede a profundidade de validação"
-            )
+            ):
+                break
     return quantidade, erros
 
 
