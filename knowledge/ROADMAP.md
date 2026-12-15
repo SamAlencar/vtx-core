@@ -299,7 +299,7 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 ## F13 — Capacidades para o piloto plataforma-projetos
 
 80. **VTX-153** (M) Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX → `knowledge/engenharia/importacao-arquivos.md`
-81. **VTX-154** (P) Armazenamento de arquivos grandes com custo zero inicial → `knowledge/operacao/armazenamento-arquivos-grandes.md`
+81. **VTX-154** (P) Armazenamento de arquivos grandes com custo zero inicial → `docs/operacao/armazenamento-arquivos-grandes.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
