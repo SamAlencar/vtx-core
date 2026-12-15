@@ -1,14 +1,10 @@
 """VTX-300 — Parte 1: contrato integrado de descoberta e integridade."""
-import sys
 import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-
-from validar_catalogo import validar_documentos
+from scripts.validar_catalogo import validar_documentos
 
 class TestVtx300Parte1Integridade(unittest.TestCase):
     def test_raiz_e_colecao_invalidas_sao_diagnosticadas(self):
