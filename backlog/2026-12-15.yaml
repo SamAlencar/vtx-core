@@ -231,3 +231,22 @@ tarefas:
     responsavel: "agente-qualidade-seguranca"
     notas: |
       Reconciliação documental da VTX-281: mapa ampliado para identificar o repositório e a publicação do painel-central, a pasta Google Drive e o modelo OAuth, o estado de Supabase/Cloudflare/Bitwarden, e a ausência de identidade técnica provisionada. Inventário de clientes reconciliado com VTX-255 / PR #467: inventário operacional vazio é válido em 15/12/2026 porque ainda não há repositório de cliente gerado fora dos pilotos; inventário futuro deve ficar em local privado. Pilotos permanecem internos. Teste de contrato em tests/test_vtx281_contas_acessos.py; evidência em docs/evidencias/vtx-281-mapa-contas-2026-12-15.md. Sem login, consulta externa, leitura de permissões/sessões/billing/secrets, criação de conta, alteração de acesso, custo, dado de cliente ou A2. Parcial até confirmação autorizada de eventuais contas/repositórios externos fora do fluxo controlado e validação das permissões efetivas. Produtor não mescla.
+
+  - id: VTX-277
+    titulo: "Comando único de partida plug and play"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote entregue no PR #471: scripts/partida.py valida estrutura, Git e
+      Python 3.12+, executa o Doctor, instala o hook .githooks/pre-push sem
+      core.hooksPath e sem sobrescrever hook de terceiros (inclusive binário,
+      symlink ou não regular), informa o próximo passo e oferece --check-only;
+      .vscode/tasks.json agenda a partida ao abrir a pasta. Testes em
+      tests/test_plug_play.py; evidência em
+      docs/evidencias/vtx-277-partida-2026-12-15.md. Parcial nomeada: falta a
+      evidência de abertura real do editor deixando o time pronto (autorização
+      inicial de tarefas de pasta pode ser exigida), a comprovar no piloto
+      VTX-279; por isso VTX-277 permanece em andamento e o ROADMAP gerado não
+      muda (status segue pendente). Sem custo, publicação, segredo, dado
+      pessoal ou alteração administrativa/global. Produtor não mescla.
