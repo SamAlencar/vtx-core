@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamAlencar/vtx-core/blob/main/knowledge/seguranca/auditoria-de-acessos.schema.json",
+  "title": "Evento sanitizado de auditoria de acesso",
+  "description": "Contrato para evento sintético ou previamente sanitizado. Não autoriza coleta nem publicação de logs reais.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "timestamp_utc",
+    "actor_role",
+    "access_ref",
+    "resource_ref",
+    "action",
+    "purpose",
+    "decision",
+    "result"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "Timestamp RFC 3339 em UTC, terminado em Z."
+    },
+    "actor_role": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "actor_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "access_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "resource_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "leitura",
+        "escrita",
+        "administração",
+        "exportação",
+        "autenticação",
+        "revogação"
+      ]
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "task_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "permitido",
+        "negado",
+        "nao_verificavel"
+      ]
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "sucesso",
+        "falha",
+        "cancelado",
+        "nao_observado"
+      ]
+    },
+    "approval_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "trace_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    }
+  }
+}
