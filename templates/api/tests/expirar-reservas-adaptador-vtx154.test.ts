@@ -82,6 +82,19 @@ describe("adaptador server-side de expiração VTX-154", () => {
     },
   );
 
+  it("normaliza envelope retornado como Proxy revogado", async () => {
+    const deps = dependencias();
+    const revogavel = Proxy.revocable({}, {});
+    revogavel.revoke();
+    vi.mocked(deps.rpc).mockResolvedValue(revogavel.proxy as never);
+
+    const erro = await expirarReservasLote(deps).catch((rejeicao: unknown) => rejeicao);
+    expect(erro).toBeInstanceOf(Error);
+    expect((erro as Error).message).toBe("resposta inválida da RPC de expiração de reservas");
+    expect((erro as Error).message).not.toContain("revoked");
+    expect(deps.rpc).toHaveBeenCalledTimes(1);
+  });
+
   it.each(["error", "data"] as const)(
     "normaliza falha ao ler a propriedade RPC %s",
     async (propriedade) => {
