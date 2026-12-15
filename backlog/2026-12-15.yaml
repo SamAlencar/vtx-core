@@ -95,6 +95,8 @@ tarefas:
       detectou as lacunas de inventário e uma asserção documental; ambas
       corrigidas nesta atualização, aguardando nova execução integral.
 
+      Incremento seguinte: streaming-sse.ts mantém uma única chamada next() pendente e envia comentário SSE `: keep-alive` a cada 15 s por padrão durante ociosidade (intervalo configurável). Cancelamento do leitor aborta a espera pendente e solicita return() à fonte uma única vez, sem esperar outro fragmento. Testes Vitest cobrem dois heartbeats sucessivos e desconexão durante next() pendente. Contrato de eventos data/interrompido/erro preservado; sem integração streamText, rota, cliente ou provedor. Evidência complementar em docs/evidencias/vtx-148-sse-2026-12-15.md. Validação local não executada; CI e revisão independente na HEAD exata pendentes. VTX-148 permanece parcial; produtor não mescla.
+
   - id: VTX-154
     titulo: "Armazenamento de arquivos grandes com custo zero inicial"
     area: "Infraestrutura"
