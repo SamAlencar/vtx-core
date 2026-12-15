@@ -113,16 +113,30 @@ class TestVtx300Lote36(unittest.TestCase):
                             f"{linha['caminho']} na seção de registros verificados"
                         ),
                     )
+                    referencias_correspondentes = [
+                        referencia
+                        for referencia in referencias
+                        if linha["caminho"] == referencia
+                        or linha["caminho"].endswith(f"/{referencia}")
+                    ]
                     self.assertEqual(
-                        sum(
-                            caminho == linha["caminho"]
-                            or any(
-                                caminho.endswith(f"/{referencia}")
-                                for referencia in referencias
-                            )
-                            for caminho in caminhos
-                        ),
+                        len(referencias_correspondentes),
                         1,
+                        msg=(
+                            "relatório deve identificar o documento por uma "
+                            f"única referência: {linha['caminho']}"
+                        ),
+                    )
+                    referencia_documento = referencias_correspondentes[0]
+                    caminhos_correspondentes = [
+                        caminho
+                        for caminho in caminhos
+                        if caminho == referencia_documento
+                        or caminho.endswith(f"/{referencia_documento}")
+                    ]
+                    self.assertEqual(
+                        caminhos_correspondentes,
+                        [linha["caminho"]],
                         msg=f"referência ambígua para {linha['caminho']}",
                     )
                 elif linha["status"] == "auditado_lote_36":
