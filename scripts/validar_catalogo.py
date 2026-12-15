@@ -39,9 +39,13 @@ def validar_uso(item):
             erros.append(f"uso.{campo} ausente ou inválido")
     classe = uso.get("classe")
     carga = uso.get("carga")
-    if classe and classe not in CLASSES_USO:
+    if classe is not None and (
+        not isinstance(classe, str) or classe not in CLASSES_USO
+    ):
         erros.append(f"uso.classe inválida: {classe}")
-    if carga and carga not in CARGAS_USO:
+    if carga is not None and (
+        not isinstance(carga, str) or carga not in CARGAS_USO
+    ):
         erros.append(f"uso.carga inválida: {carga}")
     if classe in {"desenvolvimento", "historico"} and carga != "sob_demanda":
         erros.append(f"uso.carga deve ser sob_demanda para {classe}")
