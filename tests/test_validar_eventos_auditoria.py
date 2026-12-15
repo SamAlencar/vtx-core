@@ -107,6 +107,25 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(erros, ["linha 1: JSON inválido ou com chave duplicada"])
         self.assertNotIn(marcador, " ".join(erros))
 
+    def test_rejeita_constantes_nao_padronizadas_sem_expor_valores(self):
+        for constante in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(constante=constante):
+                linha = json.dumps(EVENTO_VALIDO).replace(
+                    '"purpose": "validar-ci"',
+                    '"purpose": ' + constante,
+                )
+                with tempfile.TemporaryDirectory() as diretorio:
+                    caminho = self.gravar(diretorio, linha)
+                    quantidade, erros = validar_arquivo(caminho)
+                self.assertEqual(quantidade, 0)
+                self.assertEqual(
+                    erros,
+                    [
+                        "linha 1: JSON inválido ou com chave duplicada"
+                    ],
+                )
+                self.assertNotIn(constante, " ".join(erros))
+
     def test_json_excessivamente_aninhado_falha_sem_traceback(self):
         linha = "[" * 10000 + "0" + "]" * 10000
         with tempfile.TemporaryDirectory() as diretorio:
