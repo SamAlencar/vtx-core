@@ -81,6 +81,9 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
     hoje = hoje or date.today()
     erros = []
     registros = catalogo.get("documentos", [])
+    if not isinstance(registros, list):
+        erros.append("documentos: coleção deve ser uma lista")
+        registros = []
     por_caminho = {}
     for indice, item in enumerate(registros):
         if not isinstance(item, dict):
