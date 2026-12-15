@@ -35,6 +35,7 @@ class TestVtx300Lote51(unittest.TestCase):
                         "curadoria": "pendente",
                         "evidencia": "fixture sintético do lote 51",
                         "referencias": [
+                            "docs/invalida\x00path",
                             "docs/ciclo-a",
                             "docs/arquivo-valido.md",
                         ],
@@ -46,8 +47,15 @@ class TestVtx300Lote51(unittest.TestCase):
         nao_resoluveis = [
             erro for erro in erros if "referência inválida ou não resolvível" in erro
         ]
-        self.assertEqual(len(nao_resoluveis), 1, erros)
-        self.assertIn("referência inválida ou não resolvível: docs/ciclo-a", nao_resoluveis[0])
+        self.assertEqual(len(nao_resoluveis), 2, erros)
+        self.assertTrue(
+            any("referência inválida ou não resolvível: docs/invalida" in erro for erro in nao_resoluveis),
+            erros,
+        )
+        self.assertTrue(
+            any("referência inválida ou não resolvível: docs/ciclo-a" in erro for erro in nao_resoluveis),
+            erros,
+        )
         self.assertFalse(
             any("referência quebrada: docs/arquivo-valido.md" in erro for erro in erros),
             erros,
