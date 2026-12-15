@@ -10,7 +10,7 @@
 
 GitHub Compare API entre a referência anterior e a main atual: **41 commits à frente, 0 atrás e 71 arquivos no diff agregado**. A contagem anterior de 38 commits/60 arquivos foi superada pela integração posterior de PRs; esta rodada usa a HEAD atual acima.
 
-Não se deve interpretar a lista como 65 arquivos pertencentes à VTX-260. O diff contém entregas independentes. Permanecem fora da inspeção técnica desta tarefa, sem revisão de mérito nem alteração:
+Não se deve interpretar a lista como 71 arquivos pertencentes à VTX-260. O diff contém entregas independentes. Permanecem fora da inspeção técnica desta tarefa, sem revisão de mérito nem alteração:
 - F11 / VTX-249 / painel e acompanhamento;
 - F13 / BIM-IFC, sandbox e roteamento LLM;
 - F10 / `scripts/arsenal`;
