@@ -38,6 +38,39 @@ describe("adaptador server-side de expiração VTX-154", () => {
     },
   );
 
+  it.each([null, {}, [], { rpc: null }, { rpc: "nao-funcao" }])(
+    "rejeita dependência RPC inválida sem tentar executar (%s)",
+    async (deps) => {
+      await expect(expirarReservasLote(deps as never))
+        .rejects.toThrow("dependência RPC de expiração inválida");
+    },
+  );
+
+  it("normaliza exceção ao ler a propriedade rpc da dependência", async () => {
+    const deps = Object.defineProperty({}, "rpc", {
+      get() {
+        throw new Error("detalhe interno simulado");
+      },
+    });
+
+    const erro = await expirarReservasLote(deps as never).catch((rejeicao: unknown) => rejeicao);
+    expect(erro).toBeInstanceOf(Error);
+    expect((erro as Error).message).toBe("dependência RPC de expiração inválida");
+    expect((erro as Error).message).not.toContain("detalhe interno simulado");
+  });
+
+  it("preserva o contexto da dependência ao invocar o método RPC", async () => {
+    const deps = {
+      chamadas: 0,
+      async rpc() {
+        this.chamadas += 1;
+        return { data: 2, error: null };
+      },
+    };
+    await expect(expirarReservasLote(deps)).resolves.toBe(2);
+    expect(deps.chamadas).toBe(1);
+  });
+
   it.each([null, "resposta inesperada", 42, []])(
     "rejeita envelope RPC malformado (%s) com erro controlado",
     async (resposta) => {
@@ -91,6 +124,16 @@ describe("adaptador server-side de expiração VTX-154", () => {
       await expect(expirarReservasLote(deps, 250)).rejects.toThrow("resposta inválida");
     },
   );
+
+  it("normaliza exceção síncrona da função RPC sem expor detalhes internos", async () => {
+    const deps = {
+      rpc() {
+        throw new Error("detalhe interno do transporte");
+      },
+    };
+    const erro = await expirarReservasLote(deps).catch((rejeicao: unknown) => rejeicao);
+    expect((erro as Error).message).toBe("RPC de expiração de reservas indisponível");
+  });
 
   it("não tenta novamente nem executa scheduler implicitamente", async () => {
     const deps = dependencias(1);
