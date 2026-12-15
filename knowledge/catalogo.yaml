@@ -1093,3 +1093,145 @@ documentos:
       criterio: "Oferece exemplos anotados para construir fluxos e implementar mudanças."
       quando: "Ao planejar um novo fluxo, iniciar uma implementação semelhante ou revisar uma prática de engenharia."
       nao_carregar_por_padrao: "Não carregar integralmente em tarefas sem relação com os exemplos; selecionar somente o caminho pertinente."
+
+  - caminho: knowledge/engenharia/padroes-de-codigo.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 26563d0 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de práticas de implementação, legibilidade e revisão de código."
+      quando: "Ao implementar, refatorar ou revisar código de aplicação."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem alteração de código; não substitui requisitos nem revisão independente."
+    referencias:
+      - knowledge/engenharia/testes-e-qualidade.md
+      - knowledge/engenharia/padroes-de-projeto-ddd.md
+
+  - caminho: knowledge/engenharia/padroes-de-projeto-ddd.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 3a1b182 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de modelagem de domínio e seleção de padrões de projeto."
+      quando: "Ao definir limites de domínio, modelar conceitos ou escolher padrões estruturais."
+      nao_carregar_por_padrao: "Não carregar em correções localizadas sem impacto no domínio ou na estrutura; não justifica abstração especulativa."
+    referencias:
+      - knowledge/engenharia/arquitetura-de-software.md
+      - knowledge/engenharia/padroes-de-codigo.md
+
+  - caminho: knowledge/engenharia/testes-e-qualidade.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 1ba8e88 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Estratégia de testes automatizados e critérios de qualidade de software."
+      quando: "Ao planejar, implementar ou revisar testes e critérios de qualidade."
+      nao_carregar_por_padrao: "Não carregar em tarefas documentais sem alteração de software; não trata teste como garantia absoluta."
+    referencias:
+      - knowledge/engenharia/padroes-de-codigo.md
+      - knowledge/engenharia/git-e-ci-cd.md
+
+  - caminho: knowledge/engenharia/git-e-ci-cd.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 1ba8e88 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de versionamento, integração contínua e fluxo de pull requests."
+      quando: "Ao criar branches, preparar PRs ou alterar automações de CI/CD."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem versionamento ou integração; não autoriza bypass de CI ou revisão."
+    referencias:
+      - knowledge/engenharia/padroes-de-codigo.md
+      - knowledge/engenharia/testes-e-qualidade.md
+
+  - caminho: knowledge/tecnologia/design-de-apis.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 3d88030 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de desenho de contratos, endpoints e semântica de APIs."
+      quando: "Ao projetar ou alterar contratos e endpoints de API."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem fronteira de API; não substitui análise de segurança nem contrato específico do projeto."
+    referencias:
+      - knowledge/tecnologia/modelagem-de-dados.md
+      - knowledge/seguranca/desenvolvimento-seguro.md
+
+  - caminho: knowledge/tecnologia/modelagem-de-dados.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 3d88030 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de modelagem relacional, integridade, migrações e proteção de dados."
+      quando: "Ao desenhar entidades, relações, políticas de acesso ou migrações de banco."
+      nao_carregar_por_padrao: "Não carregar quando não houver alteração de dados; não substitui análise de privacidade nem validação de migração."
+    referencias:
+      - knowledge/tecnologia/design-de-apis.md
+      - knowledge/seguranca/isolamento-clientes.md
+
+  - caminho: knowledge/tecnologia/frontend-web.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 07dd88f no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de arquitetura e implementação de interfaces web."
+      quando: "Ao implementar ou revisar telas e componentes web."
+      nao_carregar_por_padrao: "Não carregar em tarefas backend ou infraestrutura sem impacto na interface web."
+    referencias:
+      - knowledge/tecnologia/design-de-apis.md
+      - knowledge/tecnologia/mobile.md
+      - knowledge/tecnologia/ux-ui-acessibilidade.md
+
+  - caminho: knowledge/tecnologia/mobile.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 07dd88f no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de desenvolvimento de aplicativos móveis e decisões de plataforma."
+      quando: "Ao avaliar ou implementar funcionalidades de aplicativo móvel."
+      nao_carregar_por_padrao: "Não carregar em tarefas web sem requisito móvel; não implica contratação de serviço ou conta."
+    referencias:
+      - knowledge/tecnologia/frontend-web.md
+      - knowledge/tecnologia/design-de-apis.md
+
+  - caminho: knowledge/tecnologia/ux-ui-acessibilidade.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit cd16906 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de experiência, interface e acessibilidade em produtos digitais."
+      quando: "Ao desenhar fluxos, componentes ou validar acessibilidade de interfaces."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem interface; checklist não substitui teste com usuários ou tecnologia assistiva."
+    referencias:
+      - knowledge/tecnologia/frontend-web.md
+      - knowledge/tecnologia/mobile.md
+      - knowledge/design/principios-de-ux.md
+
+  - caminho: knowledge/design/principios-de-ux.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit ec1179b no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Princípios de experiência do usuário para orientar decisões de interação."
+      quando: "Ao definir fluxos de interação, hierarquia de informação ou reduzir fricção."
+      nao_carregar_por_padrao: "Não carregar em implementação sem impacto na experiência; princípios não substituem pesquisa contextual."
+    referencias:
+      - knowledge/tecnologia/ux-ui-acessibilidade.md
+      - knowledge/tecnologia/frontend-web.md
