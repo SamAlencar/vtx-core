@@ -1,5 +1,6 @@
 """VTX-301: contratos condicionais nos documentos do template de projeto."""
 
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -38,29 +39,28 @@ def promover_perfil_cliente_alto(destino: Path) -> None:
         yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
         encoding="utf-8",
     )
+    padrao = re.compile(r"(<!--\s*vtx-contract\s*\n)(.*?)(\n-->)", re.DOTALL)
     for nome, relativo in DOCUMENTOS.items():
         caminho = destino / relativo
+        if not caminho.is_file():
+            continue
         texto = caminho.read_text(encoding="utf-8")
-        texto = texto.replace("tipo_projeto: interno", "tipo_projeto: cliente")
-        texto = texto.replace("risco: baixo", "risco: alto")
-        texto = texto.replace("etapa: planejamento", "etapa: operacao")
+        correspondencias = list(padrao.finditer(texto))
+        if len(correspondencias) != 1:
+            raise AssertionError(f"{relativo}: esperado exatamente um bloco vtx-contract")
+        contrato = yaml.safe_load(correspondencias[0].group(2))
+        contrato.update(perfil)
         if nome in {"runbook", "suporte"}:
-            texto = texto.replace(
-                "aplicabilidade: nao_aplicavel", "aplicabilidade: aplicavel"
-            )
-            texto = "\n".join(
-                linha for linha in texto.splitlines()
-                if not linha.startswith("justificativa:")
-            )
+            contrato["aplicabilidade"] = "aplicavel"
+            contrato.pop("justificativa", None)
         if nome in {"arquitetura", "runbook"}:
-            texto = texto.replace(
-                "gate: Revisão de arquitetura antes do início da implementação.",
-                "gate: Revisão de segurança antes da operação.",
-            )
-            texto = texto.replace(
-                "gate: Reavaliar antes de iniciar operação ou elevar o risco.",
-                "gate: Revisão de segurança e rollback testado antes da operação.",
-            )
+            contrato["gate"] = "Revisão de segurança antes da operação."
+        bloco = (
+            correspondencias[0].group(1)
+            + yaml.safe_dump(contrato, allow_unicode=True, sort_keys=False).rstrip()
+            + correspondencias[0].group(3)
+        )
+        texto = padrao.sub(lambda _: bloco, texto, count=1)
         caminho.write_text(texto, encoding="utf-8")
 
 
@@ -83,6 +83,15 @@ class TestValidarTemplates(unittest.TestCase):
             gerar_projeto(cliente)
             promover_perfil_cliente_alto(cliente)
             self.assertEqual(validar(cliente), [])
+
+    def test_perfil_cliente_alto_operacao_recebe_contratos_nos_quatro_esqueletos(self):
+        for tipo in ("python", "api", "site", "web"):
+            with self.subTest(tipo=tipo), TemporaryDirectory() as tmp:
+                projeto = Path(tmp) / tipo
+                gerar_projeto(projeto, tipo)
+                promover_perfil_cliente_alto(projeto)
+                self.assertTrue((projeto / DOCUMENTOS["suporte"]).is_file())
+                self.assertEqual(validar(projeto), [])
 
     def test_ausencia_fisica_de_condicionais_e_permitida_no_perfil_interno(self):
         with TemporaryDirectory() as tmp:

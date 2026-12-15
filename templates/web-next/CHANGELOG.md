@@ -1,10 +1,15 @@
 # Changelog — template web-next
 
-## 1.2.0 — 2026-12-15
+## 1.4.0 — 2026-12-15
 
 - O adaptador SSE envia comentários `: keep-alive` a cada 15 segundos por padrão enquanto a fonte não produz fragmentos; o intervalo pode ser configurado pelo chamador.
 - A desconexão do leitor aborta a espera pendente, solicita `return()` à fonte e não aguarda indefinidamente uma operação que ignore cancelamento.
 - Testes Vitest cobrem heartbeats repetidos e desconexão durante `next()` pendente. A adoção continua manual e opt-in.
+
+## 1.3.0 — 2026-12-15
+
+- Adicionado `docs/suporte.md` com contrato condicional para perfil cliente, critérios de canal, escopo, SLA e encerramento.
+- Para projetos existentes, copiar e adaptar o documento manualmente; nenhum projeto gerado é atualizado automaticamente.
 
 ## 1.1.0 — 2026-12-15
 

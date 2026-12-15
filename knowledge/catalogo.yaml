@@ -1506,3 +1506,129 @@ documentos:
     referencias:
       - knowledge/ferramentas/README.md
       - knowledge/processos/operacao-de-agentes.md
+  - caminho: knowledge/operacao/incidentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: commit c542841784184fbb1bd812409ebcb086f813db24 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Runbook de resposta inicial, contenção e registro de incidentes operacionais do núcleo VTX."
+      quando: "Ao identificar falha operacional, incidente de CI/serviço, exposição de segredo ou necessidade de registrar causa e prevenção."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento rotineiro sem incidente; não autoriza rotação, comunicação externa ou alteração administrativa sem a aprovação aplicável."
+    referencias:
+      - docs/planos/2026-12-12-operacao-nucleo.md
+      - tests/test_operacao_nucleo.py
+      - knowledge/operacao/backup-e-restauracao.md
+  - caminho: knowledge/operacao/observabilidade.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 17c38e6bffe0bcf2fafce5051ed9ec08e4d6e686 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Referência de instrumentação, sinais, alertas, rastreabilidade e proteção de dados em logs e telemetria."
+      quando: "Ao projetar, instrumentar ou diagnosticar logs, métricas, traces, alertas, SLOs ou telemetria de agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem observabilidade; não autoriza ativar serviços, enviar dados a terceiros ou registrar PII/segredos."
+    referencias:
+      - core/agente/telemetria.py
+      - tests/test_telemetria.py
+      - knowledge/operacao/devops-sre.md
+  - caminho: knowledge/organizacao/papeis-de-agentes.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 19808833b806ed9e9565a5a02a61cb3c35cc2955 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência organizacional de responsabilidades, especializações, artefatos e limites dos papéis de agentes."
+      quando: "Ao desenhar ou revisar a divisão de responsabilidades, os papéis do núcleo ou a ativação de especialistas."
+      nao_carregar_por_padrao: "Não carregar em implementação isolada sem mudança de papéis; a proposta não comprova aprovação ou operação atual dos agentes."
+    referencias:
+      - agents/README.md
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/INDEX.md
+  - caminho: knowledge/processos/evals-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 1f0afe1f41db978e9b33836f1d8839c27cb17da6 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de avaliação da operação de agentes por evidências de retrabalho, revisão, CI e handoff."
+      quando: "Ao analisar qualidade recorrente das entregas, consolidar causas de revisão ou transformar padrões operacionais em melhoria."
+      nao_carregar_por_padrao: "Não carregar em tarefa pontual sem avaliação de processo; métricas isoladas não autorizam classificar desempenho individual nem substituir revisão."
+    referencias:
+      - docs/planos/2026-12-12-processo-templates.md
+      - tests/test_processo_templates.py
+      - knowledge/processos/auditoria-periodica.md
+  - caminho: knowledge/processos/pesquisa-de-dominio.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 26563d0800a9088ea50d3c538a62d23ecbb9142f (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Método de pesquisa de domínio para converter fontes, processos e riscos do setor em conhecimento e requisitos de projeto."
+      quando: "Após entrevista e triagem de um projeto de cliente, antes do PRD, ou ao reaproveitar e atualizar uma base de domínio."
+      nao_carregar_por_padrao: "Não carregar em tarefas internas sem descoberta de domínio; não autoriza contornar controles de acesso, copiar normas pagas ou tratar hipóteses como fatos."
+    referencias:
+      - projects/med-hub/conhecimento/pesquisa-dominio.md
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/processos/fluxo-entre-agentes.md
+  - caminho: knowledge/projetos-internos/plataforma-acompanhamento.md
+    tipo: arquitetura
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 3d3496ccb1435c9a5fdf45d6a92748e3ebbb1092 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Visão de arquitetura, escopo, módulos, fontes de verdade e restrições da plataforma interna de acompanhamento."
+      quando: "Ao avaliar, documentar ou alterar contratos, dados, arquitetura e limites da plataforma de acompanhamento."
+      nao_carregar_por_padrao: "Não carregar em tarefas gerais do vtx-core; o documento não autoriza alterações no repositório externo, publicação, criação de contas ou contratação."
+    referencias:
+      - docs/planos/2026-12-12-vtx-249.md
+      - scripts/verificar_painel.py
+      - tests/test_verificar_painel.py
+  - caminho: knowledge/seguranca/auditoria-de-skills.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: commit dbc4a9219ca80b22be35bce61fb76b4a1ef26849 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Checklist de segurança para avaliar skills, regras, prompts e servidores MCP de terceiros como dependências."
+      quando: "Antes de incorporar, atualizar ou executar conteúdo de terceiros em skills, regras de editor ou integrações MCP."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem dependência de terceiros; registro e checklist não equivalem a aprovação de instalação ou autorização para executar código."
+    referencias:
+      - knowledge/processos/porta-para-producao.md
+      - knowledge/processos/orientacoes-agentes-ia.md
+      - tests/test_instrucoes_governanca.py
+  - caminho: knowledge/tecnologia/competencias-especializadas.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 7f82f5bbcfab1d0fb5e966f00e2e12187c60c085 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Mapa de competências técnicas especializadas que complementam o stack de referência e são ativadas conforme requisitos."
+      quando: "Ao classificar necessidade de especialidade em OpenBIM/IFC, computação gráfica, CAD/BIM, segurança ou outra área listada."
+      nao_carregar_por_padrao: "Não carregar em projetos sem requisito correspondente; a lista não determina adoção de tecnologia, cria tarefa nem aprova custo ou complexidade."
+    referencias:
+      - knowledge/tecnologia/stack-de-referencia.md
+      - knowledge/engenharia/arquitetura-de-software.md
+      - knowledge/ferramentas/README.md
+  - caminho: knowledge/ferramentas/versoes-pinadas.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Origem verificável: commit f897301d8b47afdb590a838c7e976735df1e7a58 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Baseline técnica das versões e resoluções declaradas pelos manifests e lockfiles dos templates e do núcleo."
+      quando: "Ao instalar dependências, atualizar manifests/lockfiles, diagnosticar divergência de versão ou revisar compatibilidade da stack."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem dependências; a baseline não afirma ser a versão mais recente e não autoriza atualização sem PR e CI."
+    referencias:
+      - tests/test_versoes_pinadas.py
+      - pyproject.toml
+      - uv.lock
