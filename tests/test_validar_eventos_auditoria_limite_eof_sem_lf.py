@@ -30,7 +30,7 @@ class TestLinhaExatamenteNoLimiteSemLfFinal(unittest.TestCase):
             caminho = Path(diretorio) / "eventos.jsonl"
             caminho.write_bytes(conteudo)
             self.assertEqual(caminho.stat().st_size, MAX_LINHA_BYTES)
-            self.assertFalse(caminho.read_bytes().endswith(b"\\n"))
+            self.assertFalse(caminho.read_bytes().endswith(b"\n"))
             quantidade, erros = validar_arquivo(caminho)
 
         self.assertEqual(quantidade, 1)
