@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import yaml
+
 from scripts.validar_templates import validar
 
 
