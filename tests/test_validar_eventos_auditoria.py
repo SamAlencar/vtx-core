@@ -164,7 +164,6 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             erros, ["arquivo excede o limite de tamanho permitido"]
         )
 
-
     def test_limita_diagnosticos_para_arquivo_com_muitas_linhas_invalidas(self):
         conteudo = chr(10).join("{" for _ in range(MAX_DIAGNOSTICOS + 5))
         with tempfile.TemporaryDirectory() as diretorio:
@@ -177,6 +176,38 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             erros[-1],
             f"demais diagnósticos omitidos após {MAX_DIAGNOSTICOS} ocorrências",
         )
+
+    def test_limita_erros_de_schema_em_uma_unica_linha(self):
+        evento = {
+            **EVENTO_VALIDO,
+            **{f"campo-extra-{indice}": "valor-ficticio" for indice in range(105)},
+        }
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, json.dumps(evento))
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 1)
+        self.assertEqual(len(erros), MAX_DIAGNOSTICOS + 1)
+        self.assertTrue(
+            all("[campo-nao-reconhecido]" in erro for erro in erros[:-1])
+        )
+        self.assertEqual(
+            erros[-1],
+            f"demais diagnósticos omitidos após {MAX_DIAGNOSTICOS} ocorrências",
+        )
+        self.assertNotIn("campo-extra-", " ".join(erros))
+
+    def test_nao_emite_truncamento_quando_ha_exatamente_cem_erros(self):
+        evento = {
+            **EVENTO_VALIDO,
+            **{f"campo-extra-{indice}": "valor-ficticio" for indice in range(100)},
+        }
+        conteudo = "\n".join((json.dumps(evento), json.dumps(EVENTO_VALIDO)))
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, conteudo)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 2)
+        self.assertEqual(len(erros), MAX_DIAGNOSTICOS)
+        self.assertFalse(any("omitidos" in erro for erro in erros))
 
     def test_rejeita_utf8_invalido_sem_reproduzir_bytes(self):
         with tempfile.TemporaryDirectory() as diretorio:
