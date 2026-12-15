@@ -13,6 +13,8 @@ Nono lote de classificação estrutural (VTX-300, lote 18): auditoria periódica
 
 Décimo lote de classificação estrutural (VTX-300, lote 20): gestão de projetos, estimativas, Scrum/Kanban, LGPD por projeto, contas e acessos, medição de tokens/BYOK, sandbox local e desenvolvimento seguro classificados como operacional/sob demanda; engenharia de requisitos, orquestração de LLM e catálogo de ferramentas como desenvolvimento/sob demanda. Os onze registros existentes receberam critério, gatilho e exclusão do contexto padrão; referências e proveniência foram preservadas. Curadoria permanece pendente nos onze; não houve inferência de maturidade, proprietário ou revisão. A classificação estrutural atinge 71/71 registros, mas não conclui a VTX-300 nem promove curadoria.
 
+Lote 21 de registro documental (VTX-300): dez documentos anteriormente sem registro — padrões de código, padrões de projeto/DDD, testes e qualidade, Git/CI/CD, design de APIs, modelagem de dados, frontend web, mobile, UX/UI/acessibilidade e princípios de UX. Cada entrada registra proveniência por identificador curto do commit de origem no histórico do arquivo, referências locais verificáveis e classificação desenvolvimento/sob demanda; curadoria permanece pendente. A evidência de origem não comprova maturidade, proprietário ou revisão. Nenhum desses metadados foi inferido.
+
 ## Busca por intenção (roteamento)
 
 A descoberta por intenção usa o registro estruturado [roteamento.json](roteamento.json). Cada documento roteável declara gatilhos, palavras-chave, papel recomendado, stack, pré-requisitos, tamanho estimado, última revisão, exemplo canônico e quando não usar.
