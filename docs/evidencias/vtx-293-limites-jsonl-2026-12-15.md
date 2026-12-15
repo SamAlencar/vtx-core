@@ -9,7 +9,7 @@ Sexto incremento técnico da VTX-293, baseado na main `123e436db3cc22552039e02d6
 ## Entregas
 
 - `scripts/validar_eventos_auditoria.py`: captura falhas de profundidade excessiva durante o parsing JSON e durante a avaliação do schema, convertendo-as em diagnósticos controlados por linha, sem traceback.
-- `tests/test_validar_eventos_auditoria.py`: adiciona regressão sintética com estrutura JSON profundamente aninhada e verifica rejeição controlada, sem exceção exposta.
+- `tests/test_validar_eventos_auditoria.py`: adiciona regressão sintética com 10.000 níveis de arrays, acima do limite de recursão do parser Python, e verifica rejeição controlada, sem exceção exposta.
 - Mantém limites de arquivo/linha, rejeição de chaves duplicadas, sanitização dos diagnósticos e contrato JSON Schema existentes.
 
 ## Verificação
