@@ -345,6 +345,17 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(quantidade, 1)
         self.assertEqual(erros, [])
 
+    def test_utf8_invalido_com_crlf_preserva_registro_final_sem_lf(self):
+        conteudo = (
+            b"\xff\r\n"
+            + json.dumps(EVENTO_VALIDO).encode("utf-8")
+        )
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, conteudo)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 1)
+        self.assertEqual(erros, ["linha 1: UTF-8 inválido"])
+
 
 if __name__ == "__main__":
     unittest.main()
