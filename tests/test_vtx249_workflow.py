@@ -1,11 +1,11 @@
 """VTX-249: contrato de segurança do watchdog agendado somente leitura."""
-import pathlib
 import unittest
+from pathlib import Path
 
 import yaml
 
 
-RAIZ = pathlib.Path(__file__).resolve().parents[1]
+RAIZ = Path(__file__).resolve().parents[1]
 WORKFLOW = RAIZ / ".github" / "workflows" / "vtx-249-verificar-painel.yml"
 
 
