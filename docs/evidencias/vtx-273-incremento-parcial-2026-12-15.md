@@ -18,7 +18,7 @@ Nenhum resultado de execução do workflow desta branch é alegado neste documen
 
 ## Bloqueios para o aceite integral
 
-- VTX-255: inventário completo dos repositórios de clientes não concluído; a cobertura aqui é somente do vtx-core.
+- Cobertura além do vtx-core: a VTX-255 foi concluída (PR #467) com inventário operacional vazio válido (nenhum repositório de cliente fora dos pilotos); repositórios futuros entram na varredura quando existirem e forem registrados no inventário privado.
 - Allowlist SPDX: falta decisão documentada para classificar licenças de dependências transitivas; desconhecido não equivale a permitido.
 - NOTICE: faltam avisos de terceiros reunidos a partir de fontes verificáveis; SBOM não substitui NOTICE.
 - Revisão independente e CI verde na HEAD exata continuam obrigatórios antes de merge.
