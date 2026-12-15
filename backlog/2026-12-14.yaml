@@ -54,7 +54,7 @@ tarefas:
     area: "Qualidade"
     status: "em andamento"
     responsavel: "agente-orquestrador"
-notas: "Continuidade VTX-260 registrada em docs/auditorias/vtx-260-inspecao-arquivos-2026-12-14.md. Branch sincronizada com main 11cb410355af3b30172f404c272a8ab65d61b6cf; Compare API desde b8bfca635ea66a4ad4719b62fb1bfb7069380ea7: 41 commits à frente, 0 atrás, 71 arquivos. Inspeção individual de 19 arquivos de governança/qualidade com blob SHAs no relatório; demais caminhos do diff classificados como F11/F13/F10/arsenal/VTX-300/VTX-302/VTX-303 ou entregas disjuntas, sem aprovação técnica nesta tarefa. Run push 49440435955 na base anterior 540948efca7f467f13e8a74327a617f59c24684d success 18/18; main atual run 49441129453 estava em andamento na consulta. PR #344 run 49439669395 success 18/18. Amostras em 13/12 (49178629610 12/12), 14/12 (49331124712 12/12) e 15/12 (49440435955 18/18): insuficientes para tendência mensal. Ruleset efetivo 29515867 ativo; divergência A-12 com versão declarativa segue encaminhada à VTX-250. ROADMAP não editado manualmente; job qualidade verifica geração oficial. Testes locais/editor/push controlado, restauração real, integrações externas e série longitudinal ampla continuam pendentes. VTX-260 permanece parcial/em andamento; sem A2, custo, publicação, deploy, dados pessoais ou alterações administrativas. Produtor não mescla."
+    notas: "Continuidade VTX-260 registrada em docs/auditorias/vtx-260-inspecao-arquivos-2026-12-14.md. Branch sincronizada com main 11cb410355af3b30172f404c272a8ab65d61b6cf; Compare API desde b8bfca635ea66a4ad4719b62fb1bfb7069380ea7: 41 commits à frente, 0 atrás, 71 arquivos. Inspeção individual de 19 arquivos de governança/qualidade com blob SHAs no relatório; demais caminhos do diff classificados como F11/F13/F10/arsenal/VTX-300/VTX-302/VTX-303 ou entregas disjuntas, sem aprovação técnica nesta tarefa. Run push 49440435955 na base anterior 540948efca7f467f13e8a74327a617f59c24684d success 18/18; main atual run 49441129453 estava em andamento na consulta. PR #344 run 49439669395 success 18/18. Amostras em 13/12 (49178629610 12/12), 14/12 (49331124712 12/12) e 15/12 (49440435955 18/18): insuficientes para tendência mensal. Ruleset efetivo 29515867 ativo; divergência A-12 com versão declarativa segue encaminhada à VTX-250. ROADMAP não editado manualmente; job qualidade verifica geração oficial. Testes locais/editor/push controlado, restauração real, integrações externas e série longitudinal ampla continuam pendentes. VTX-260 permanece parcial/em andamento; sem A2, custo, publicação, deploy, dados pessoais ou alterações administrativas. Produtor não mescla."
 
   - id: VTX-287
     titulo: "Cliente nasce com instruções próprias"
@@ -352,13 +352,21 @@ notas: "Continuidade VTX-260 registrada em docs/auditorias/vtx-260-inspecao-arqu
     notas: >-
       Dependências internas VTX-020 e VTX-109 verificadas concluídas. Base documental e testes de contrato existentes preservados. Incremento no PR desta rodada: scripts/sandbox_codigo.py implementa runner Python para Docker Engine local; valida referência repositório@sha256 e presença exata no inventário local, não faz pull, aceita somente arquivo regular não symlink até 1 MiB, copia apenas main.py para scratch fora do checkout e usa rede none, rootfs/mount read-only, UID/GID 65532, cap-drop ALL, no-new-privileges, limites 256 MiB/1 CPU/64 PIDs/timeout até 30 s, tmpfs restrito e limpeza por CID. tests/test_sandbox_execucao.py usa Docker simulado para flags, digest, scratch de arquivo único, falha fechada e limpeza após timeout; não prova isolamento do kernel. Evidência atualizada em docs/evidencias/vtx-147-sandbox-2026-12-14.md. Não houve Docker real, imagem aprovada fornecida, pull, canário de rede/arquivo, ensaio de outro projeto, timeout/limites reais ou execução de agente Cursor/VS Code; runtime do editor ainda não está imposto. Sem custo, serviço externo, MCP, segredo, credencial ou dado de cliente. VTX-147 permanece em andamento até ensaios operacionais e revisão independente.
   - id: VTX-148
-    titulo: 'Orquestração de LLM: roteamento por modelo, streaming e fallback'
+    titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
     area: "IA aplicada"
     status: "em andamento"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
     notas: >-
-      Incremento documental e teste de contrato. Dependência interna VTX-023 (stack de referência) confirmada concluída. Revisado knowledge/engenharia/ia/orquestracao-llm.md: matriz de roteamento com heurísticas explicitamente não medidas; retry transitório separado de erro permanente; fallback condicionado à configuração/autorização e classe de dados; idempotência antes de repetir efeitos; timeout/cancelamento ponta a ponta; streaming sem reinício transparente após conteúdo parcial; validação completa antes de executar tools. Adicionado tests/test_orquestracao_llm_doc.py. Testes são estáticos/documentais: não comprovam provedor, rede, streaming real, benchmark ou qualidade. VTX-149, VTX-150 e VTX-163 permanecem independentes e pendentes. Sem conta, chave, provedor, MCP, envio de dados ou custo. Aguardar CI completo, ROADMAP pelo gerador oficial e revisão independente na HEAD exata; VTX-148 permanece em andamento.
+      Incremento executável no PR desta rodada: rotearModelo é função pura
+      independente de SDK/provedor; testes Vitest cobrem roteamento simples,
+      fronteira exclusiva, múltiplas tools, pedido não estruturado, contexto
+      longo, raciocínio multietapas, saída complexa e configuração inválida.
+      Guia e teste documental atualizados; evidência em
+      docs/evidencias/vtx-148-roteamento-llm-2026-12-14.md. O harness segue
+      usando generateText; streaming real, provedor, benchmark e fallback
+      autorizado não são alegados. VTX-148 permanece em andamento até CI
+      integral e revisão independente na HEAD exata.
   - id: VTX-149
     titulo: 'Medição de tokens, franquia com pausa e chave própria (BYOK)'
     area: IA aplicada
