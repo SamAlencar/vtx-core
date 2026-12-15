@@ -209,7 +209,6 @@ Os dez registros já existiam no catálogo e no índice. PRs de origem foram con
 - Carga: 3 prioritários enxutos e 37 sob demanda.
 - A classificação cobre 40 registros; a curadoria segue independente e VTX-300 permanece parcial.
 
-
 ### Lote 19 — fluxos de projeto e políticas operacionais (10 registros)
 
 - **Operacional / sob demanda:** `processos/fluxos/manutencao-evolucao.md`, `seguranca/supply-chain.md`, `seguranca/isolamento-clientes.md` e `seguranca/lgpd-compliance.md`.
