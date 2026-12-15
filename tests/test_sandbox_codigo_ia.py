@@ -62,5 +62,37 @@ class TestSandboxCodigoIA(unittest.TestCase):
         self.assertIn("worktree descartável", self.texto)
 
 
+    def test_perfil_agente_isola_worktree_e_restringe_acessos(self):
+        bloco = self.texto.split(
+            "## 4. Execução dos próprios agentes de desenvolvimento", 1
+        )[1].split("## 5. Testes e evidência", 1)[0]
+        for requisito in (
+            "worktree descartável",
+            "Montar apenas esse diretório como workspace",
+            "Não incluir",
+            ".env*",
+            "~/.ssh",
+            "tokens",
+            "/var/run/docker.sock",
+            "Rede desligada por padrão",
+            "usuário não root",
+            "rootfs somente leitura",
+            "workspace da tarefa como único mount gravável",
+            "capabilities removidas",
+            "no-new-privileges",
+        ):
+            with self.subTest(requisito=requisito):
+                self.assertIn(requisito, bloco)
+
+    def test_perfil_agente_permanece_prescritivo_sem_fingir_execucao(self):
+        bloco = self.texto.split(
+            "## 4. Execução dos próprios agentes de desenvolvimento", 1
+        )[1].split("## 5. Testes e evidência", 1)[0]
+        self.assertIn("perfil é prescritivo", bloco)
+        self.assertIn("não foram forçadas/ensaiadas", bloco)
+        self.assertIn("não recebe credenciais Git", bloco)
+        self.assertIn("Não montar", bloco)
+
+
 if __name__ == "__main__":
     unittest.main()
