@@ -1036,7 +1036,7 @@ documentos:
   - caminho: knowledge/seguranca/rotacao-de-segredos.md
     tipo: processo
     curadoria: pendente
-    evidencia: "VTX-290; procedimento ampliado com ordem de rotação, critérios de validação, rollback, comunicação e ensaio sintético com medição sanitizada. A evidência de CI comprova somente o simulador local; rotação real permanece dependente de A2."
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), que criou o documento original e o teste de existência; isso comprova proveniência, não maturidade. Incremento VTX-290: procedimento ampliado com ordem de rotação, validação, rollback, comunicação e ensaio sintético medido. CI comprova somente o simulador local; rotação real permanece dependente de A2."
     referencias:
       - tests/test_segredos.py
       - tests/test_rotacao_segredos.py
