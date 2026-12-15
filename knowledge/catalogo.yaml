@@ -1635,3 +1635,20 @@ documentos:
       - tests/test_versoes_pinadas.py
       - pyproject.toml
       - uv.lock
+  - caminho: knowledge/processos/concorrencia-e-filas.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 30
+    evidencia: "VTX-297 (PR #469): política e ensaios sintéticos em tests/test_concorrencia_tarefas.py demonstram ordenação determinística, exclusão mútua e liberação/retomada após falha; sem broker, persistência distribuída ou runtime implantado, por isso experimental."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política de coordenação de tarefas concorrentes: filas prioridade/FIFO, locks por recurso, timeout, prevenção de deadlock, retry e quarentena."
+      quando: "Ao coordenar tarefas em paralelo, disputar recurso exclusivo, desenhar fila/lock ou diagnosticar bloqueio entre tarefas."
+      nao_carregar_por_padrao: "Não carregar em tarefa individual sem concorrência; não substitui isolamento entre clientes (VTX-175), autorização nem implementação de fila distribuída."
+    referencias:
+      - tests/test_concorrencia_tarefas.py
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/seguranca/isolamento-clientes.md
