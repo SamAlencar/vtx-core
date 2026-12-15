@@ -47,7 +47,7 @@ def promover_perfil_cliente_alto(destino: Path) -> None:
             texto = texto.replace(
                 "aplicabilidade: nao_aplicavel", "aplicabilidade: aplicavel"
             )
-            texto = "\n".join(
+            texto = "\\n".join(
                 linha for linha in texto.splitlines()
                 if not linha.startswith("justificativa:")
             )
@@ -75,13 +75,56 @@ class TestValidarTemplates(unittest.TestCase):
             promover_perfil_cliente_alto(cliente)
             self.assertEqual(validar(cliente), [])
 
+    def test_ausencia_fisica_de_condicionais_e_permitida_no_perfil_interno(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "interno"
+            gerar_projeto(projeto)
+            (projeto / DOCUMENTOS["runbook"]).unlink()
+            (projeto / DOCUMENTOS["suporte"]).unlink()
+            self.assertEqual(validar(projeto), [])
+
+    def test_runbook_ausente_e_erro_quando_risco_alto_ou_operacao(self):
+        for perfil in (
+            {"tipo_projeto": "interno", "risco": "alto", "etapa": "planejamento"},
+            {"tipo_projeto": "interno", "risco": "baixo", "etapa": "operacao"},
+        ):
+            with self.subTest(perfil=perfil), TemporaryDirectory() as tmp:
+                projeto = Path(tmp) / "interno"
+                gerar_projeto(projeto)
+                (projeto / "docs/perfil-projeto.yaml").write_text(
+                    yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
+                    encoding="utf-8",
+                )
+                (projeto / DOCUMENTOS["runbook"]).unlink()
+                erros = validar(projeto)
+                self.assertTrue(
+                    any("runbook.md" in erro and "obrigatório ausente" in erro for erro in erros),
+                    erros,
+                )
+
+    def test_suporte_ausente_e_erro_para_perfil_cliente(self):
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "cliente"
+            gerar_projeto(projeto)
+            perfil = {"tipo_projeto": "cliente", "risco": "baixo", "etapa": "planejamento"}
+            (projeto / "docs/perfil-projeto.yaml").write_text(
+                yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
+                encoding="utf-8",
+            )
+            (projeto / DOCUMENTOS["suporte"]).unlink()
+            erros = validar(projeto)
+            self.assertTrue(
+                any("suporte.md" in erro and "obrigatório ausente" in erro for erro in erros),
+                erros,
+            )
+
     def test_nao_aplicavel_exige_justificativa(self):
         with TemporaryDirectory() as tmp:
             projeto = Path(tmp) / "interno"
             gerar_projeto(projeto)
             suporte = projeto / "docs/suporte.md"
             texto = suporte.read_text(encoding="utf-8")
-            texto = "\n".join(
+            texto = "\\n".join(
                 linha for linha in texto.splitlines()
                 if not linha.startswith("justificativa:")
             )
