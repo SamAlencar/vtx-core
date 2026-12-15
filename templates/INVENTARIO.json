@@ -271,6 +271,7 @@
         "src/agentes/harness/medicao.ts",
         "src/agentes/harness/modelo-falso.ts",
         "src/agentes/harness/roteamento.ts",
+        "src/agentes/harness/streaming-seguro.ts",
         "src/agentes/jobs/index.ts",
         "src/agentes/jobs/jobs-padrao.ts",
         "src/agentes/jobs/jobs-supabase.ts",
@@ -326,6 +327,7 @@
         "tests/unit/modulos-rls.test.ts",
         "tests/unit/monitor.test.ts",
         "tests/unit/roteamento.test.ts",
+        "tests/unit/streaming-seguro.test.ts",
         "tsconfig.json",
         "VERSION",
         "vitest.config.mts"
