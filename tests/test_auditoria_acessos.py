@@ -155,5 +155,29 @@ class TestAuditoriaAcessos(unittest.TestCase):
         self.assertIn("https://cheatsheetseries.owasp.org/cheatsheets/logging_cheat_sheet.html", self.normalizado)
 
 
+    def test_registro_identifica_agente_acesso_instante_e_finalidade(self):
+        exemplo = self.texto.split("~~~json", 1)[1].split("~~~", 1)[0]
+        registro = json.loads(exemplo)
+
+        self.assertEqual(registro["actor_role"], "agente-qa")
+        self.assertEqual(registro["actor_ref"], "agent-demo-01")
+        self.assertEqual(registro["access_ref"], "github-readonly")
+        self.assertEqual(registro["timestamp_utc"], "2026-12-15T12:00:00Z")
+        self.assertEqual(registro["purpose"], "validar-ci")
+        self.assertEqual(registro["task_ref"], "VTX-DEMO")
+        self.assertRegex(registro["timestamp_utc"], r"^\\d{4}-\\d{2}-\\d{2}T.*Z$")
+        self.assertEqual(list(self.validador.iter_errors(registro)), [])
+
+    def test_schema_registra_tambem_acesso_negado_e_falha(self):
+        exemplo = self.texto.split("~~~json", 1)[1].split("~~~", 1)[0]
+        registro = json.loads(exemplo)
+        registro.update(decision="negado", result="falha")
+
+        self.assertEqual(list(self.validador.iter_errors(registro)), [])
+        self.assertEqual(registro["actor_role"], "agente-qa")
+        self.assertEqual(registro["access_ref"], "github-readonly")
+        self.assertEqual(registro["purpose"], "validar-ci")
+
+
 if __name__ == "__main__":
     unittest.main()
