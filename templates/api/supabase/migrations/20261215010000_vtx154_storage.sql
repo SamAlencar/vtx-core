@@ -94,7 +94,7 @@ begin
  ) then
    raise exception 'bucket vtx-project-files precisa ser privado e limitar cada arquivo a no máximo 50 MB';
  end if;
-end
+end;
 $$;
 
 create or replace function public.vtx_storage_reservar_upload(
@@ -130,172 +130,148 @@ $$;
 
 drop function if exists public.vtx_storage_confirmar_upload(uuid,text,text,text);
 
+-- O backend baixa os bytes do bucket privado, calcula SHA-256 e tamanho reais,
+-- e passa esses valores verificados. A RPC confirma existência e tamanho no
+-- catálogo do Storage antes de persistir metadados ou consumir quota.
 create or replace function public.vtx_storage_confirmar_upload(
- p_reservation_id uuid, p_requested_by uuid, p_object_key text,
- p_sha256 text, p_verified_size_bytes bigint, p_content_type text
+ p_reservation_id uuid,
+ p_requested_by uuid,
+ p_object_key text,
+ p_sha256 text,
+ p_verified_size_bytes bigint,
+ p_content_type text
 ) returns table (object_id uuid, duplicado boolean)
-language plpgsql security definer set search_path = pg_catalog, public, auth, storage as $
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth, storage
+as $$
 declare
- v_user uuid := p_requested_by; v_project uuid; v_size bigint; v_status text;
- v_object uuid; v_existing_size bigint; v_storage_size bigint;
+ v_user uuid := p_requested_by;
+ v_project uuid;
+ v_size bigint;
+ v_status text;
+ v_object uuid;
+ v_existing_size bigint;
+ v_storage_size bigint;
+ v_storage_metadata_size text;
 begin
- -- Único chamador permitido: backend com service_role. O cliente authenticated
- -- nunca recebe EXECUTE; o backend baixa o objeto e calcula SHA-256 sobre os bytes.
+ -- Somente service_role pode invocar esta função; authenticated/anon/public
+ -- não recebem EXECUTE. O service key permanece exclusivamente no backend.
  if coalesce(auth.role(), '') <> 'service_role' then
    raise exception 'confirmação exige backend confiável' using errcode = '42501';
  end if;
- if v_user is null then raise exception 'solicitante inválido' using errcode = '22023'; end if;
- if p_sha256 is null or p_sha256 !~ '^[0-9a-f]{64}$' then raise exception 'SHA-256 inválido' using errcode = '22023'; end if;
+ if v_user is null then
+   raise exception 'solicitante inválido' using errcode = '22023';
+ end if;
+ if p_sha256 is null or p_sha256 !~ '^[0-9a-f]{64}$' then
+   raise exception 'SHA-256 calculado pelo backend inválido' using errcode = '22023';
+ end if;
+ if p_verified_size_bytes is null or p_verified_size_bytes <= 0 then
+   raise exception 'tamanho verificado pelo backend inválido' using errcode = '22023';
+ end if;
  if p_content_type is null or char_length(p_content_type) not between 1 and 160 then
    raise exception 'content-type inválido' using errcode = '22023';
  end if;
- select project_id into v_project from public.vtx_storage_upload_reservations
-   where id = p_reservation_id and requested_by = v_user;
- if not found then raise exception 'reserva inexistente ou não autorizada' using errcode = '42501'; end if;
- if not exists (select 1 from public.vtx_storage_project_members
-   where project_id = v_project and user_id = v_user and role in ('owner','editor')) then
+
+ select r.project_id, r.size_bytes, r.status
+   into v_project, v_size, v_status
+   from public.vtx_storage_upload_reservations r
+   where r.id = p_reservation_id and r.requested_by = v_user
+   for update;
+ if not found then
+   raise exception 'reserva inexistente ou não autorizada' using errcode = '42501';
+ end if;
+ if not exists (
+   select 1 from public.vtx_storage_project_members m
+   where m.project_id = v_project and m.user_id = v_user and m.role in ('owner','editor')
+ ) then
    raise exception 'projeto não autorizado' using errcode = '42501';
  end if;
- perform 1 from public.vtx_storage_projects where id = v_project for update;
- select size_bytes, status into v_size, v_status
-   from public.vtx_storage_upload_reservations where id = p_reservation_id for update;
+ perform 1 from public.vtx_storage_projects p where p.id = v_project for update;
+ if not found then
+   raise exception 'projeto inexistente' using errcode = 'P0002';
+ end if;
  if v_status <> 'pending' or not exists (
-   select 1 from public.vtx_storage_upload_reservations where id = p_reservation_id and expires_at > now()
- ) then raise exception 'reserva não está ativa' using errcode = '55000'; end if;
- if p_object_key is null or p_object_key !~ ('^' || v_project::text || '/[0-9a-f-]{36}
- insert into public.vtx_storage_objects(project_id,reservation_id,object_key,sha256,size_bytes,content_type)
- values (v_project,p_reservation_id,p_object_key,p_sha256,v_size,p_content_type)
- on conflict (project_id,sha256) do nothing returning id into v_object;
- if v_object is null then
-   select id,size_bytes into v_object,v_existing_size from public.vtx_storage_objects
-    where project_id = v_project and sha256 = p_sha256;
-   if v_existing_size <> v_size then raise exception 'mesmo hash com tamanho divergente' using errcode = '23514'; end if;
-   duplicado := true;
- else
-   update public.vtx_storage_projects set used_bytes = used_bytes + v_size where id = v_project;
-   duplicado := false;
+   select 1 from public.vtx_storage_upload_reservations r
+   where r.id = p_reservation_id and r.expires_at > now()
+ ) then
+   raise exception 'reserva não está ativa' using errcode = '55000';
  end if;
- update public.vtx_storage_upload_reservations set status = 'committed', completed_at = now()
-  where id = p_reservation_id;
- object_id := v_object;
- return next;
-end;
-$$;
+ if p_object_key is null
+    or p_object_key !~ ('^' || v_project::text || '/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$') then
+   raise exception 'chave deve ser UUID aleatório limitado ao projeto' using errcode = '22023';
+ end if;
 
-create or replace function public.vtx_storage_liberar_upload(p_reservation_id uuid)
-returns boolean language plpgsql security definer set search_path = pg_catalog, public, auth as $$
-declare v_user uuid := auth.uid(); v_project uuid; v_status text;
-begin
- if v_user is null then raise exception 'autenticação obrigatória' using errcode = '28000'; end if;
- select project_id,status into v_project,v_status from public.vtx_storage_upload_reservations
-  where id = p_reservation_id and requested_by = v_user for update;
- if not found then return false; end if;
- if not exists (select 1 from public.vtx_storage_project_members
-  where project_id = v_project and user_id = v_user and role in ('owner','editor')) then
-  raise exception 'projeto não autorizado' using errcode = '42501';
- end if;
- if v_status <> 'pending' then return false; end if;
- update public.vtx_storage_upload_reservations set status = 'released' where id = p_reservation_id;
- return true;
-end;
-$$;
-
-revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) from public, anon;
-revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
-grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
--- Confirmação exclusivamente servidor-servidor: service_role nunca vai ao cliente.
-revoke all on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) from public, anon, authenticated;
-grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text) to service_role;
-grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
-) then
-   raise exception 'chave deve ser aleatória e limitada ao projeto' using errcode = '22023';
- end if;
- -- A linha em storage.objects comprova existência no bucket esperado e o tamanho
- -- persistido pelo Storage. O hash é calculado pelo backend sobre o corpo baixado.
- select (o.metadata->>'size')::bigint into v_storage_size
+ -- A existência é verificada no bucket privado esperado. A conversão só ocorre
+ -- após validar que metadata.size contém exclusivamente dígitos.
+ select o.metadata->>'size'
+   into v_storage_metadata_size
    from storage.objects o
-   where o.bucket_id = 'vtx-project-files' and o.name = p_object_key
-     and coalesce(o.metadata->>'size', '') ~ '^[0-9]+
- insert into public.vtx_storage_objects(project_id,reservation_id,object_key,sha256,size_bytes,content_type)
- values (v_project,p_reservation_id,p_object_key,p_sha256,v_size,p_content_type)
- on conflict (project_id,sha256) do nothing returning id into v_object;
- if v_object is null then
-   select id,size_bytes into v_object,v_existing_size from public.vtx_storage_objects
-    where project_id = v_project and sha256 = p_sha256;
-   if v_existing_size <> v_size then raise exception 'mesmo hash com tamanho divergente' using errcode = '23514'; end if;
-   duplicado := true;
- else
-   update public.vtx_storage_projects set used_bytes = used_bytes + v_size where id = v_project;
-   duplicado := false;
+   where o.bucket_id = 'vtx-project-files' and o.name = p_object_key;
+ if not found or v_storage_metadata_size is null or v_storage_metadata_size !~ '^[0-9]+$' then
+   raise exception 'objeto ausente ou tamanho indisponível no Storage' using errcode = 'P0002';
  end if;
- update public.vtx_storage_upload_reservations set status = 'committed', completed_at = now()
-  where id = p_reservation_id;
- object_id := v_object;
- return next;
-end;
-$$;
-
-create or replace function public.vtx_storage_liberar_upload(p_reservation_id uuid)
-returns boolean language plpgsql security definer set search_path = pg_catalog, public, auth as $$
-declare v_user uuid := auth.uid(); v_project uuid; v_status text;
-begin
- if v_user is null then raise exception 'autenticação obrigatória' using errcode = '28000'; end if;
- select project_id,status into v_project,v_status from public.vtx_storage_upload_reservations
-  where id = p_reservation_id and requested_by = v_user for update;
- if not found then return false; end if;
- if not exists (select 1 from public.vtx_storage_project_members
-  where project_id = v_project and user_id = v_user and role in ('owner','editor')) then
-  raise exception 'projeto não autorizado' using errcode = '42501';
- end if;
- if v_status <> 'pending' then return false; end if;
- update public.vtx_storage_upload_reservations set status = 'released' where id = p_reservation_id;
- return true;
-end;
-$$;
-
-revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) from public, anon;
-revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
-grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
-grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
-;
- if not found then raise exception 'objeto ausente ou tamanho indisponível no Storage' using errcode = 'P0002'; end if;
+ v_storage_size := v_storage_metadata_size::bigint;
  if v_storage_size <> v_size or p_verified_size_bytes <> v_size then
    raise exception 'tamanho do objeto diverge da reserva' using errcode = '23514';
  end if;
- if p_sha256 is null or p_sha256 !~ '^[0-9a-f]{64}
+
+ -- SHA-256 é calculado no backend sobre os bytes efetivamente baixados.
+ -- A RPC só aceita a chamada do service_role e nunca confia em valor do cliente.
  insert into public.vtx_storage_objects(project_id,reservation_id,object_key,sha256,size_bytes,content_type)
  values (v_project,p_reservation_id,p_object_key,p_sha256,v_size,p_content_type)
  on conflict (project_id,sha256) do nothing returning id into v_object;
  if v_object is null then
-   select id,size_bytes into v_object,v_existing_size from public.vtx_storage_objects
-    where project_id = v_project and sha256 = p_sha256;
-   if v_existing_size <> v_size then raise exception 'mesmo hash com tamanho divergente' using errcode = '23514'; end if;
+   select o.id,o.size_bytes into v_object,v_existing_size
+     from public.vtx_storage_objects o
+     where o.project_id = v_project and o.sha256 = p_sha256;
+   if v_existing_size is distinct from v_size then
+     raise exception 'mesmo hash com tamanho divergente' using errcode = '23514';
+   end if;
    duplicado := true;
  else
-   update public.vtx_storage_projects set used_bytes = used_bytes + v_size where id = v_project;
+   update public.vtx_storage_projects
+     set used_bytes = used_bytes + v_size
+     where id = v_project;
    duplicado := false;
  end if;
- update public.vtx_storage_upload_reservations set status = 'committed', completed_at = now()
-  where id = p_reservation_id;
+ update public.vtx_storage_upload_reservations
+   set status = 'committed', completed_at = now()
+   where id = p_reservation_id;
  object_id := v_object;
  return next;
 end;
 $$;
 
 create or replace function public.vtx_storage_liberar_upload(p_reservation_id uuid)
-returns boolean language plpgsql security definer set search_path = pg_catalog, public, auth as $$
-declare v_user uuid := auth.uid(); v_project uuid; v_status text;
+returns boolean
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth
+as $$
+declare
+ v_user uuid := auth.uid();
+ v_project uuid;
+ v_status text;
 begin
- if v_user is null then raise exception 'autenticação obrigatória' using errcode = '28000'; end if;
- select project_id,status into v_project,v_status from public.vtx_storage_upload_reservations
-  where id = p_reservation_id and requested_by = v_user for update;
+ if v_user is null then
+   raise exception 'autenticação obrigatória' using errcode = '28000';
+ end if;
+ select project_id,status into v_project,v_status
+   from public.vtx_storage_upload_reservations
+   where id = p_reservation_id and requested_by = v_user
+   for update;
  if not found then return false; end if;
- if not exists (select 1 from public.vtx_storage_project_members
-  where project_id = v_project and user_id = v_user and role in ('owner','editor')) then
-  raise exception 'projeto não autorizado' using errcode = '42501';
+ if not exists (
+   select 1 from public.vtx_storage_project_members
+   where project_id = v_project and user_id = v_user and role in ('owner','editor')
+ ) then
+   raise exception 'projeto não autorizado' using errcode = '42501';
  end if;
  if v_status <> 'pending' then return false; end if;
- update public.vtx_storage_upload_reservations set status = 'released' where id = p_reservation_id;
+ update public.vtx_storage_upload_reservations
+   set status = 'released'
+   where id = p_reservation_id;
  return true;
 end;
 $$;
@@ -304,47 +280,9 @@ revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) 
 revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
 grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
 grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
- then
-   raise exception 'SHA-256 calculado pelo backend inválido' using errcode = '22023';
- end if;
- insert into public.vtx_storage_objects(project_id,reservation_id,object_key,sha256,size_bytes,content_type)
- values (v_project,p_reservation_id,p_object_key,p_sha256,v_size,p_content_type)
- on conflict (project_id,sha256) do nothing returning id into v_object;
- if v_object is null then
-   select id,size_bytes into v_object,v_existing_size from public.vtx_storage_objects
-    where project_id = v_project and sha256 = p_sha256;
-   if v_existing_size <> v_size then raise exception 'mesmo hash com tamanho divergente' using errcode = '23514'; end if;
-   duplicado := true;
- else
-   update public.vtx_storage_projects set used_bytes = used_bytes + v_size where id = v_project;
-   duplicado := false;
- end if;
- update public.vtx_storage_upload_reservations set status = 'committed', completed_at = now()
-  where id = p_reservation_id;
- object_id := v_object;
- return next;
-end;
-$$;
 
-create or replace function public.vtx_storage_liberar_upload(p_reservation_id uuid)
-returns boolean language plpgsql security definer set search_path = pg_catalog, public, auth as $$
-declare v_user uuid := auth.uid(); v_project uuid; v_status text;
-begin
- if v_user is null then raise exception 'autenticação obrigatória' using errcode = '28000'; end if;
- select project_id,status into v_project,v_status from public.vtx_storage_upload_reservations
-  where id = p_reservation_id and requested_by = v_user for update;
- if not found then return false; end if;
- if not exists (select 1 from public.vtx_storage_project_members
-  where project_id = v_project and user_id = v_user and role in ('owner','editor')) then
-  raise exception 'projeto não autorizado' using errcode = '42501';
- end if;
- if v_status <> 'pending' then return false; end if;
- update public.vtx_storage_upload_reservations set status = 'released' where id = p_reservation_id;
- return true;
-end;
-$$;
-
-revoke all on function public.vtx_storage_reservar_upload(uuid,bigint,interval) from public, anon;
-revoke all on function public.vtx_storage_liberar_upload(uuid) from public, anon;
-grant execute on function public.vtx_storage_reservar_upload(uuid,bigint,interval) to authenticated;
-grant execute on function public.vtx_storage_liberar_upload(uuid) to authenticated;
+-- Confirmação exclusivamente servidor-servidor.
+revoke all on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text)
+  from public, anon, authenticated;
+grant execute on function public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text)
+  to service_role;
