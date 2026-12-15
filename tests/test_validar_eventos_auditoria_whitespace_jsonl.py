@@ -1,9 +1,9 @@
 """VTX-293: somente whitespace permitido pelo JSON pode formar linha vazia."""
 
 import json
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from scripts.validar_eventos_auditoria import validar_arquivo
 
