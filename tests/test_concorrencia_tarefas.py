@@ -155,6 +155,30 @@ class TestConcorrenciaSintetica(unittest.TestCase):
         self.assertTrue(lock.acquire(timeout=0.1))
         lock.release()
 
+    def test_retomada_apos_falha_conclui_sem_lock_orfao(self) -> None:
+        locks = {"recurso": threading.Lock()}
+        tentativas: list[int] = []
+
+        def executar(tentativa: int) -> str:
+            self.assertTrue(
+                acquire_resources(locks, ("recurso",), timeout=0.5)
+            )
+            try:
+                tentativas.append(tentativa)
+                if tentativa == 1:
+                    raise RuntimeError("falha sintética")
+                return "concluída"
+            finally:
+                release_resources(locks, ("recurso",))
+
+        with self.assertRaisesRegex(RuntimeError, "falha sintética"):
+            executar(1)
+        # A retomada só avança porque a falha liberou o recurso.
+        self.assertEqual(executar(2), "concluída")
+        self.assertEqual(tentativas, [1, 2])
+        self.assertTrue(locks["recurso"].acquire(timeout=0.1))
+        locks["recurso"].release()
+
     def test_falha_na_aquisicao_parcial_libera_locks_anteriores(self) -> None:
         locks = {"a": threading.Lock(), "b": threading.Lock()}
         locks["b"].acquire()
