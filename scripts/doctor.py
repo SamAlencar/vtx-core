@@ -61,14 +61,15 @@ def _checar_comando(
     problemas: list[str],
     instrucao: str,
 ) -> str | None:
+    alvo = comando[-2] if comando[-1] in {"--version", "--help"} else comando[-1]
     try:
         resultado = executar(comando)
     except (OSError, subprocess.TimeoutExpired):
-        problemas.append(f"falha ao executar {comando[-1]}: {instrucao}")
+        problemas.append(f"falha ao executar {alvo}: {instrucao}")
         return None
 
     if getattr(resultado, "returncode", 1) != 0:
-        problemas.append(f"{comando[-1]} indisponível ou falhou: {instrucao}")
+        problemas.append(f"{alvo} indisponível ou falhou: {instrucao}")
         return None
     return (getattr(resultado, "stdout", "") or "").strip()
 
