@@ -183,16 +183,20 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                     ):
                         break
                     continue
-                except (
-                    json.JSONDecodeError,
-                    JSONDuplicadoError,
-                    JSONConstanteInvalidaError,
-                    JSONNumeroInvalidoError,
-                    JSONUnicodeInvalidoError,
-                ):
-                    if not registrar_erro(
-                        f"linha {numero}: JSON inválido ou com chave duplicada"
-                    ):
+                except json.JSONDecodeError:
+                    diagnostico = "JSON malformado"
+                except JSONDuplicadoError:
+                    diagnostico = "JSON contém chave duplicada"
+                except JSONConstanteInvalidaError:
+                    diagnostico = "constante JSON não permitida"
+                except JSONNumeroInvalidoError:
+                    diagnostico = "inteiro JSON excede limite de dígitos"
+                except JSONUnicodeInvalidoError:
+                    diagnostico = "Unicode inválido (surrogate isolado)"
+                else:
+                    diagnostico = ""
+                if diagnostico:
+                    if not registrar_erro(f"linha {numero}: {diagnostico}"):
                         break
                     continue
 
@@ -222,6 +226,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
         return 0, ["não foi possível ler o arquivo ou o schema"]
 
     return quantidade, erros
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(

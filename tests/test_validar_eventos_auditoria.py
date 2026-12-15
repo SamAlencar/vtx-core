@@ -113,7 +113,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             caminho = self.gravar(diretorio, '{"campo": "' + marcador)
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 0)
-        self.assertEqual(erros, ["linha 1: JSON inválido ou com chave duplicada"])
+        self.assertEqual(erros, ["linha 1: JSON malformado"])
         self.assertNotIn(marcador, " ".join(erros))
 
     def test_rejeita_inteiro_acima_do_limite_sem_traceback_ou_eco(self):
@@ -126,10 +126,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             caminho = self.gravar(diretorio, linha)
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 0)
-        self.assertEqual(
-            erros,
-            ["linha 1: JSON inválido ou com chave duplicada"],
-        )
+        self.assertEqual(erros, ["linha 1: inteiro JSON excede limite de dígitos"])
         self.assertNotIn(numero, " ".join(erros))
 
     def test_rejeita_surrogate_unicode_isolado_sem_expor_conteudo(self):
@@ -143,7 +140,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(quantidade, 0)
         self.assertEqual(
             erros,
-            ["linha 1: JSON inválido ou com chave duplicada"],
+            ["linha 1: Unicode inválido (surrogate isolado)"],
         )
         self.assertNotIn("d800", " ".join(erros))
 
@@ -158,7 +155,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(quantidade, 0)
         self.assertEqual(
             erros,
-            ["linha 1: JSON inválido ou com chave duplicada"],
+            ["linha 1: Unicode inválido (surrogate isolado)"],
         )
 
     def test_rejeita_constantes_nao_padronizadas_sem_expor_valores(self):
@@ -174,9 +171,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
                 self.assertEqual(quantidade, 0)
                 self.assertEqual(
                     erros,
-                    [
-                        "linha 1: JSON inválido ou com chave duplicada"
-                    ],
+                    ["linha 1: constante JSON não permitida"],
                 )
                 self.assertNotIn(constante, " ".join(erros))
 
@@ -224,9 +219,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             caminho = self.gravar(diretorio, linha)
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 0)
-        self.assertEqual(
-            erros, ["linha 1: JSON inválido ou com chave duplicada"]
-        )
+        self.assertEqual(erros, ["linha 1: JSON contém chave duplicada"])
         self.assertNotIn(marcador, " ".join(erros))
 
     def test_rejeita_raiz_que_nao_seja_objeto(self):
@@ -319,7 +312,6 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(quantidade, 1)
         self.assertEqual(erros, ["linha 1: UTF-8 inválido"])
 
-
     def test_descarta_linha_excessiva_ate_lf_e_valida_a_seguinte(self):
         conteudo = (
             b"x" * (MAX_LINHA_BYTES + 100)
@@ -356,7 +348,6 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(quantidade, 1)
         self.assertEqual(erros, ["linha 1: UTF-8 inválido"])
 
-
     def test_utf8_invalido_no_fim_preserva_evento_anterior_e_numero_da_linha(self):
         conteudo = (
             json.dumps(EVENTO_VALIDO).encode("utf-8")
@@ -367,7 +358,6 @@ class TestValidarEventosAuditoria(unittest.TestCase):
             quantidade, erros = validar_arquivo(caminho)
         self.assertEqual(quantidade, 1)
         self.assertEqual(erros, ["linha 3: UTF-8 inválido"])
-
 
 
 if __name__ == "__main__":
