@@ -114,3 +114,97 @@ describe("preparação server-side de URL assinada VTX-154", () => {
     await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("reserva não pôde ser liberada");
   });
 });
+
+
+describe("preparação server-side de URL assinada para download VTX-154", () => {
+  const downloadEntrada = {
+    projectId: entrada.projectId,
+    requestedBy: entrada.requestedBy,
+    objectId: "55555555-5555-4555-8555-555555555555",
+  };
+  const objectKey = `${entrada.projectId}/66666666-6666-4666-8666-666666666666`;
+
+  function depsDownload(overrides: Partial<import("../src/armazenamento/url-assinada.ts").DependenciasDownloadAssinado> = {}) {
+    return {
+      autorizarLeitura: vi.fn(async () => undefined),
+      resolverObjeto: vi.fn(async () => ({ objectKey })),
+      criarUrlDownload: vi.fn(async () => ({
+        signedUrl: "https://storage.invalid/download/token-sintetico",
+        expiresAt: agora / 1000 + 300,
+      })),
+      agora: () => agora,
+      ...overrides,
+    };
+  }
+
+  it("autoriza antes de consultar metadados e emitir URL de leitura de até cinco minutos", async () => {
+    const { prepararDownloadAssinado } = await import("../src/armazenamento/url-assinada.ts");
+    const ordem: string[] = [];
+    const deps = depsDownload({
+      autorizarLeitura: vi.fn(async () => { ordem.push("autorizar"); }),
+      resolverObjeto: vi.fn(async () => { ordem.push("resolver"); return { objectKey }; }),
+      criarUrlDownload: vi.fn(async (arg) => {
+        ordem.push("assinar");
+        expect(arg).toEqual({ objectKey, expiresInSeconds: 300, download: false });
+        return { signedUrl: "https://storage.invalid/download", expiresAt: agora / 1000 + 300 };
+      }),
+    });
+
+    const resultado = await prepararDownloadAssinado(downloadEntrada, deps);
+    expect(ordem).toEqual(["autorizar", "resolver", "assinar"]);
+    expect(resultado).toEqual({
+      signedUrl: "https://storage.invalid/download",
+      expiresAt: agora / 1000 + 300,
+    });
+  });
+
+  it("não consulta nem emite URL quando a autorização falha", async () => {
+    const { prepararDownloadAssinado } = await import("../src/armazenamento/url-assinada.ts");
+    const deps = depsDownload({
+      autorizarLeitura: vi.fn(async () => { throw new Error("não autorizado"); }),
+    });
+    await expect(prepararDownloadAssinado(downloadEntrada, deps)).rejects.toThrow("não autorizado");
+    expect(deps.resolverObjeto).not.toHaveBeenCalled();
+    expect(deps.criarUrlDownload).not.toHaveBeenCalled();
+  });
+
+  it("não emite URL para objeto ausente nem para chave de outro projeto", async () => {
+    const { prepararDownloadAssinado } = await import("../src/armazenamento/url-assinada.ts");
+    const ausente = depsDownload({ resolverObjeto: vi.fn(async () => null) });
+    await expect(prepararDownloadAssinado(downloadEntrada, ausente)).rejects.toThrow("objeto não encontrado");
+    expect(ausente.criarUrlDownload).not.toHaveBeenCalled();
+
+    const cruzado = depsDownload({ resolverObjeto: vi.fn(async () => ({
+      objectKey: "77777777-7777-4777-8777-777777777777/66666666-6666-4666-8666-666666666666",
+    })) });
+    await expect(prepararDownloadAssinado(downloadEntrada, cruzado)).rejects.toThrow("não pertence ao projeto");
+    expect(cruzado.criarUrlDownload).not.toHaveBeenCalled();
+  });
+
+  it("rejeita validade acima de cinco minutos e URL sem HTTPS", async () => {
+    const { prepararDownloadAssinado } = await import("../src/armazenamento/url-assinada.ts");
+    const longa = depsDownload({
+      criarUrlDownload: vi.fn(async () => ({
+        signedUrl: "https://storage.invalid/download",
+        expiresAt: agora / 1000 + 301,
+      })),
+    });
+    await expect(prepararDownloadAssinado(downloadEntrada, longa)).rejects.toThrow("validade máxima de 5 minutos");
+
+    const insegura = depsDownload({
+      criarUrlDownload: vi.fn(async () => ({
+        signedUrl: "http://storage.invalid/download",
+        expiresAt: agora / 1000 + 60,
+      })),
+    });
+    await expect(prepararDownloadAssinado(downloadEntrada, insegura)).rejects.toThrow("validade máxima de 5 minutos");
+  });
+
+  it("normaliza falha do provedor sem expor detalhes internos", async () => {
+    const { prepararDownloadAssinado } = await import("../src/armazenamento/url-assinada.ts");
+    const deps = depsDownload({
+      criarUrlDownload: vi.fn(async () => { throw new Error("token interno do provedor"); }),
+    });
+    await expect(prepararDownloadAssinado(downloadEntrada, deps)).rejects.toThrow("não foi possível emitir acesso temporário");
+  });
+});

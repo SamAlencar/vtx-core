@@ -111,3 +111,92 @@ export async function prepararUploadAssinado(
     throw erro;
   }
 }
+
+
+const TTL_DOWNLOAD_SEGUNDOS = 5 * 60;
+
+export type PrepararDownloadAssinado = {
+  projectId: string;
+  /** Identidade obtida exclusivamente da sessão validada no backend. */
+  requestedBy: string;
+  objectId: string;
+};
+
+export type DependenciasDownloadAssinado = {
+  /** Deve validar vínculo e papel de leitura antes de consultar o objeto. */
+  autorizarLeitura(input: { projectId: string; requestedBy: string }): Promise<void>;
+  /** Consulta metadados somente depois da autorização; null representa não encontrado. */
+  resolverObjeto(input: { projectId: string; objectId: string }): Promise<{ objectKey: string } | null>;
+  criarUrlDownload(input: {
+    objectKey: string;
+    expiresInSeconds: number;
+    download: false;
+  }): Promise<{ signedUrl: string; expiresAt: number }>;
+  agora?: () => number;
+};
+
+export type DownloadAssinadoPreparado = {
+  signedUrl: string;
+  expiresAt: number;
+};
+
+/**
+ * Emite acesso temporário de leitura após autorização do projeto.
+ * A URL é um bearer secret: entregar somente ao solicitante autorizado e nunca
+ * persistir, registrar em log ou incluir em telemetria.
+ */
+export async function prepararDownloadAssinado(
+  entrada: PrepararDownloadAssinado,
+  deps: DependenciasDownloadAssinado,
+): Promise<DownloadAssinadoPreparado> {
+  if (
+    !UUID.test(entrada.projectId) ||
+    !UUID.test(entrada.requestedBy) ||
+    !UUID.test(entrada.objectId)
+  ) {
+    throw new Error("identidade, projeto ou objeto inválido");
+  }
+
+  await deps.autorizarLeitura({
+    projectId: entrada.projectId,
+    requestedBy: entrada.requestedBy,
+  });
+
+  const objeto = await deps.resolverObjeto({
+    projectId: entrada.projectId,
+    objectId: entrada.objectId,
+  });
+  if (!objeto || typeof objeto.objectKey !== "string") {
+    throw new Error("objeto não encontrado");
+  }
+
+  // Impede que metadados inconsistentes gerem uma URL fora do namespace autorizado.
+  if (!new RegExp(`^${entrada.projectId}/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`, "i").test(objeto.objectKey)) {
+    throw new Error("objeto não pertence ao projeto autorizado");
+  }
+
+  const agora = deps.agora ?? Date.now;
+  const inicio = Math.floor(agora() / 1000);
+  let assinada: { signedUrl: string; expiresAt: number };
+  try {
+    assinada = await deps.criarUrlDownload({
+      objectKey: objeto.objectKey,
+      expiresInSeconds: TTL_DOWNLOAD_SEGUNDOS,
+      download: false,
+    });
+  } catch {
+    throw new Error("não foi possível emitir acesso temporário ao objeto");
+  }
+
+  if (
+    typeof assinada.signedUrl !== "string" ||
+    !assinada.signedUrl.startsWith("https://") ||
+    !Number.isSafeInteger(assinada.expiresAt) ||
+    assinada.expiresAt <= inicio ||
+    assinada.expiresAt > inicio + TTL_DOWNLOAD_SEGUNDOS
+  ) {
+    throw new Error("provedor não confirmou URL HTTPS com validade máxima de 5 minutos");
+  }
+
+  return { signedUrl: assinada.signedUrl, expiresAt: assinada.expiresAt };
+}
