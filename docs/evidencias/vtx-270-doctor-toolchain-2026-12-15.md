@@ -25,7 +25,7 @@ O comando é somente leitura. Retorna código 0 e a mensagem "ambiente ok" quand
 | Cobertura | coverage 7.10.6 pelo ambiente lockado |
 | Testes | módulo unittest do interpretador Python |
 | Estrutura mínima | arquivos e diretórios de entrada do núcleo |
-| Variáveis | atribuições ativas em .env.example são obrigatórias; comentários são ignorados |
+| Variáveis | atribuições ativas em .env.example são obrigatórias, inclusive com prefixo export; comentários são ignorados |
 
 As versões correspondem à baseline documentada em knowledge/ferramentas/versoes-pinadas.md e aos pins de pyproject.toml. O Node/npm correspondem aos manifests dos templates mantidos pelo núcleo.
 
@@ -33,7 +33,7 @@ As versões correspondem à baseline documentada em knowledge/ferramentas/versoe
 
 - Somente nomes de variáveis ausentes podem aparecer na mensagem; valores nunca são lidos de .env nem impressos.
 - O .env.example da raiz não declara variáveis ativas obrigatórias nesta baseline; os exemplos dos templates não são confundidos com configuração do próprio núcleo.
-- uv run --locked --no-sync não sincroniza nem instala dependências.
+- uv run --project <raiz> --locked --no-sync não sincroniza nem instala dependências e usa o ambiente da raiz diagnosticada, não o diretório corrente.
 - O Doctor não altera arquivos, permissões, configuração, serviços ou ambiente.
 - Hooks, regras, prompts, agentes e MCP do editor continuam fora deste incremento e pertencem à VTX-284, no mesmo scripts/doctor.py.
 
