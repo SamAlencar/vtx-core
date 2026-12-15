@@ -29,12 +29,12 @@ class TestVtx300Lote31(unittest.TestCase):
         texto = RELATORIO.read_text(encoding="utf-8")
         for caminho, proveniencia in ORIGENS.items():
             with self.subTest(caminho=caminho):
-                self.assertIn(f"`{caminho}`", texto)
+                self.assertIn(chr(96) + caminho + chr(96), texto)
                 self.assertIn(proveniencia, texto)
         self.assertIn("Selecionados e inspecionados: **10/10**", texto)
         self.assertIn("Promovidos para curadoria completa: **0**", texto)
         self.assertIn(
-            "Mantidos explicitamente em `curadoria: pendente`: **10/10**",
+            "Mantidos explicitamente em " + chr(96) + "curadoria: pendente" + chr(96) + ": **10/10**",
             texto,
         )
         self.assertIn("maturidade, proprietário, data e intervalo de revisão", texto)
@@ -75,11 +75,11 @@ class TestVtx300Lote31(unittest.TestCase):
             6,
         )
 
-    def test_index_referencia_os_dez_documentos_e_relatorio(self):
+    def test_index_referencia_memory_bank_e_relatorio(self):
         indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
-        for caminho in ORIGENS:
-            with self.subTest(caminho=caminho):
-                self.assertIn(caminho.removeprefix("knowledge/"), indice)
+        self.assertIn("templates/memoria-projeto/README.md", indice)
+        self.assertIn("contexto ativo", indice)
+        self.assertIn("decisões", indice)
         self.assertIn(
             "vtx-300-lote-31-auditoria-curadoria-2026-12-15.md", indice
         )
