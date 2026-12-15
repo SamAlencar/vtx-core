@@ -14,7 +14,18 @@ MATRIZ = (
     ROOT / "docs/evidencias/vtx-300-lote-36-matriz-cobertura-curadoria-2026-12-15.csv"
 )
 STATUS_VALIDOS = {"auditoria_anterior", "auditado_lote_36", "exclusao_escopo"}
-MARCADORES_DE_ESCOPO = ("f13", "ifc", "piloto", "f11", "especializad")
+RELATORIOS_ANTERIORES = {
+    f"docs/evidencias/vtx-300-lote-{lote}-auditoria-curadoria-2026-12-15.md"
+    for lote in range(25, 36)
+}
+EXCLUSOES_ESPERADAS = {
+    "knowledge/engenharia/bim/versionamento-ifc.md": ("f13", "ifc"),
+    "knowledge/engenharia/ia/funcoes-de-dominio.md": ("f13", "ifc"),
+    "knowledge/ferramentas/avaliacoes/graphify.md": ("piloto", "graphify"),
+    "knowledge/ferramentas/piloto-trail-code.md": ("piloto", "trail-code"),
+    "knowledge/projetos-internos/plataforma-acompanhamento.md": ("f11",),
+    "knowledge/tecnologia/competencias-especializadas.md": ("f13", "especializad"),
+}
 
 
 class TestVtx300Lote36(unittest.TestCase):
@@ -35,24 +46,58 @@ class TestVtx300Lote36(unittest.TestCase):
         self.assertEqual(len(caminhos), len(set(caminhos)))
         self.assertEqual(set(caminhos), pendentes)
 
+        exclusoes = {
+            linha["caminho"]: linha
+            for linha in linhas
+            if linha["status"] == "exclusao_escopo"
+        }
+        self.assertEqual(set(exclusoes), set(EXCLUSOES_ESPERADAS))
+
         for linha in linhas:
             with self.subTest(caminho=linha["caminho"]):
                 self.assertIn(linha["status"], STATUS_VALIDOS)
                 self.assertTrue(linha["referencia"])
                 self.assertTrue(linha["justificativa"])
                 if linha["status"] == "auditoria_anterior":
-                    self.assertTrue((ROOT / linha["referencia"]).is_file())
+                    self.assertIn(linha["referencia"], RELATORIOS_ANTERIORES)
+                    relatorio = (ROOT / linha["referencia"]).read_text(
+                        encoding="utf-8"
+                    )
+                    caminho_curto = linha["caminho"][len("knowledge/") :]
+                    self.assertTrue(
+                        f"`{linha['caminho']}`" in relatorio
+                        or f"`{caminho_curto}`" in relatorio,
+                        msg=(
+                            f"{linha['referencia']} não identifica "
+                            f"{linha['caminho']} como registro verificado"
+                        ),
+                    )
                 elif linha["status"] == "auditado_lote_36":
                     self.assertEqual(
                         linha["caminho"],
                         "knowledge/seguranca/rotacao-de-segredos.md",
                     )
-                    self.assertIn("cinco etapas", RELATORIO.read_text(encoding="utf-8"))
+                    self.assertEqual(
+                        linha["referencia"],
+                        "docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md",
+                    )
+                    self.assertIn(
+                        "cinco etapas", RELATORIO.read_text(encoding="utf-8")
+                    )
                 else:
                     justificativa = linha["justificativa"].casefold()
-                    self.assertTrue(
-                        any(marcador in justificativa for marcador in MARCADORES_DE_ESCOPO),
-                        msg=f"Justificativa de exclusão sem marcador de escopo: {justificativa}",
+                    for marcador in EXCLUSOES_ESPERADAS[linha["caminho"]]:
+                        self.assertIn(
+                            marcador,
+                            justificativa,
+                            msg=(
+                                f"Exclusão {linha['caminho']} sem motivo "
+                                f"específico {marcador!r}"
+                            ),
+                        )
+                    self.assertEqual(
+                        linha["referencia"],
+                        "docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md",
                     )
 
         contagens = {
