@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-RELATORIO = ROOT / "docs/evidencias/vtx-300-lote-28-auditoria-curadoria-2026-12-15.md"
+RELATORIO = (ROOT / "docs/evidencias/" / "vtx-300-lote-28-auditoria-curadoria-2026-12-15.md")
 
 ORIGENS = {
     "knowledge/ferramentas/comunicacao/google-workspace.md": "commit 4391123",
@@ -51,12 +51,16 @@ class TestVtx300Lote28(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                campos = ("maturidade", "proprietario", "revisado_em", "revisar_em_dias")
+                for campo in campos:
                     self.assertNotIn(campo, item)
 
         self.assertEqual(len(catalogo["documentos"]), 110)
         self.assertEqual(
-            sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
+            sum(
+                item.get("curadoria") == "pendente"
+                for item in catalogo["documentos"]
+            ),
             104,
         )
         self.assertEqual(
