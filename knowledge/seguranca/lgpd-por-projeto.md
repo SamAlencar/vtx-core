@@ -214,4 +214,3 @@ Fontes primárias e referências:
 - ANPD. Regulamentações vigentes e atos normativos: https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd
 - VTX. [LGPD e compliance técnico](lgpd-compliance.md), para controles de implementação, direitos, retenção, segurança e incidentes.
 - VTX. [Governança e aprovações](../processos/governanca-e-aprovacoes.md), para os portões A2/A3.
-
