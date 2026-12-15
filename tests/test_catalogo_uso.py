@@ -92,6 +92,7 @@ ESPERADOS_LOTE_19 = {
     "knowledge/seguranca/lgpd-compliance.md": ("operacional", "sob_demanda"),
 }
 
+# Registros que completam a classificação estrutural sem promover curadoria.
 ESPERADOS_LOTE_20 = {
     "knowledge/gestao/gestao-de-projetos.md": ("operacional", "sob_demanda"),
     "knowledge/gestao/estimativas.md": ("operacional", "sob_demanda"),
