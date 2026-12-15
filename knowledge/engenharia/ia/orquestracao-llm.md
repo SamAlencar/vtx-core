@@ -32,28 +32,34 @@
 9. **Retry seguro e idempotência.** Nunca repetir tool não idempotente por timeout ambíguo. Exigir chave de idempotência ou prova de ausência de efeito. Orçamento total deve incluir chamadas, esperas e tools; propagar cancelamento.
 10. **Observabilidade.** Registrar metadados mínimos (trace_id, modelo configurado, tokens quando disponíveis, latência, tentativas e fallback), sem prompt, resposta sensível, segredo ou dado pessoal. Logs e métricas não devem permitir reconstruir prompt.
 
-## 3. Exemplo
+## 3. Exemplo executável e independente de provedor
+
+A política executável fica em `templates/web-next/src/agentes/harness/roteamento.ts`. Ela recebe referências de modelos já configurados e classifica o pedido sem importar SDK, fazer rede ou selecionar silenciosamente provedor. Somente pedidos estruturados, curtos e com zero ou uma tool usam a classe pequena; os demais seguem a rota conservadora grande.
 
 ```ts
-import type { LanguageModel } from "ai";
+import { rotearModelo } from "@/src/agentes/harness/roteamento";
 
-type Rota = { modelo: LanguageModel; fallback?: LanguageModel; maxTokens: number };
+const rota = rotearModelo(
+  { estruturado: true, tools: 1, caracteres: 1200 },
+  { pequeno: modeloPequenoConfigurado, grande: modeloGrandeConfigurado },
+);
 
-export function rotear(p: { tools: number; caracteres: number; estruturado: boolean }, m: {
-  pequeno: LanguageModel; grande: LanguageModel;
-}): Rota {
-  const simples = p.estruturado && p.tools <= 1 && p.caracteres < 4_000;
-  return simples
-    ? { modelo: m.pequeno, fallback: m.grande, maxTokens: 800 }
-    : { modelo: m.grande, maxTokens: 4_000 };
-}
+// O chamador injeta rota.modelo no harness.
+// Fallback permanece separado e só é passado se autorizado para os mesmos dados.
+const resultado = await executarAgente({
+  objetivo,
+  tools,
+  modelo: rota.modelo,
+  fallback: fallbackAutorizado,
+});
 ```
 
-A rota é apenas uma política de seleção; não chama provedor. Não há provedor conectado por esta tarefa. O harness recebe `modelo` e `fallback`. A cascata de schema é decisão de quem chama, após validar a resposta completa. O fallback para autenticação só é seguro se o destino alternativo estiver previamente autorizado para os mesmos dados e orçamento.
+A função retorna classe, referência do modelo, orçamento máximo de saída e motivo da decisão. Não há provedor conectado por esta entrega; a função pura não chama provedor. O limiar padrão de 4.000 caracteres é configurável e não equivale a tokens nem constitui benchmark. `fallbackAutorizado` é apenas ilustrativo: não existe fallback padrão nem autorização inferida pela função.
 
+O harness atual usa `generateText`; este incremento não declara streaming operacional. O guia define streaming como superfície separada para texto humano: conteúdo parcial não pode disparar tool/efeito; após emissão, erro ou cancelamento deixa a resposta incompleta e não reinicia silenciosamente. O adaptador de streaming real permanece fora deste incremento.
 ## 4. Checklist
 
-- [ ] Critério de roteamento escrito e testado (matriz pedido → classe/modelo).
+- [x] Critério de roteamento escrito e testado (matriz pedido → classe/modelo), com função pura e testes de fronteira em Vitest.
 - [ ] Modelos em configuração; nenhum nome de modelo fixo na regra de negócio.
 - [ ] Retry transitório limitado a até 3 tentativas; retry do SDK desligado (`maxRetries: 0`); jitter/`Retry-After` ainda são evolução, não comportamento atual do harness.
 - [ ] Prazo total com `AbortSignal` cobrindo tools (`AGENT_TIMEOUT_MS`); limites de passos e tokens.
