@@ -1464,24 +1464,11 @@ tarefas:
   area: IA aplicada
   prioridade: 102
   tamanho: M
-  status: em andamento
+  status: a fazer
   entregavel: knowledge/engenharia/ia/orquestracao-llm.md
   depende_de:
   - VTX-023
-  notas: >-
-    Incremento executável deste PR: função pura rotearModelo em
-    templates/web-next/src/agentes/harness/roteamento.ts, sem SDK ou rede;
-    roteia somente pedidos estruturados curtos (até uma tool e abaixo do
-    limiar configurável) para classe pequena e usa classe grande nos casos
-    ambíguos/complexos. Retorna classe, modelo, orçamento e motivo; não
-    escolhe fallback nem infere autorização. Testes Vitest cobrem fronteira,
-    múltiplas tools, pedido não estruturado, contexto longo, raciocínio,
-    saída complexa, configuração e entradas inválidas. Guia e teste
-    documental atualizados; evidência em docs/evidencias/vtx-148-roteamento-llm-2026-12-14.md.
-    O harness ainda usa generateText; streaming operacional, provedor real,
-    benchmark e política de fallback autorizada não são alegados. Sem rede,
-    credencial, serviço externo ou custo. VTX-148 permanece em andamento até
-    CI e revisão independente na HEAD exata.
+  notas: 'Modelo pequeno para pedidos simples, grande para complexos, streaming de respostas, retries e limites. Aceite: guia com critérios de roteamento e exemplo independente de provedor. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Reapontada para o med-hub como piloto interno (orquestração de LLM no incremento do piloto), não como cobrança da VTX. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-149
@@ -2695,7 +2682,7 @@ tarefas:
   entregavel: knowledge/processos/auditoria-periodica.md
   depende_de:
   - VTX-239
-  notas: 'Implementação do procedimento somente-leitura concluída no PR #169 (merge a3879b4); revisão independente aprovada na HEAD 562ef2b6e1a07bf6bd863c6bd9c858e809d28967 e CI run 49141042733 success. O procedimento define cadência, escopo, amostragem, comandos, severidade, disposição, responsáveis, checklist e modelo; o prompt auditar-repositorio aponta para a fonte normativa. O primeiro ciclo está registrado no relatório docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md (PR #154), com limites explícitos. Evidência adicional: após o merge do PR #239, workflow testes run 49271830057 (run #1361, evento push) concluiu success na HEAD de merge 4249dadb7a254bb464e652377024c32fed4571e0, com 12/12 jobs concluídos, incluindo ci-required; detalhes e limites no relatório. A execução confirma apenas o CI automatizado nessa HEAD, não fecha achados nem testes operacionais da auditoria. VTX-260 permanece em andamento parcial até o fechamento verificado dos achados e a validação técnica ampla prevista no PR #169.'
+notas: "Procedimento somente-leitura implementado no PR #169; primeiro ciclo e validações parciais anteriores registrados nos relatórios históricos. Continuidade em 14/12/2026: docs/auditorias/vtx-260-continuidade-api-2026-12-14.md (PR #344) e docs/auditorias/vtx-260-inspecao-arquivos-2026-12-14.md (PR desta rodada). Na main 540948efca7f467f13e8a74327a617f59c24684d, Compare API desde b8bfca635ea66a4ad4719b62fb1bfb7069380ea7: 40 commits à frente, 65 arquivos. Foram lidos individualmente 19 arquivos de governança/qualidade, com blob SHAs no relatório; áreas disjuntas foram excluídas da conclusão. CI push 49440435955 na HEAD-base: 18/18 success; amostras de 13/12 e 14/12 também verdes, mas série curta não sustenta tendência mensal. A-12 permanece encaminhado à VTX-250. Testes locais, runtime/editor/push controlado, restauração real, integrações externas e análise longitudinal ampla permanecem pendentes. VTX-260 permanece parcial/em andamento; não declarar auditoria integral."
 - id: VTX-261
   titulo: 'Template de estimativa e escopo técnico para proposta'
   fase: F14
