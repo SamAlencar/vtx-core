@@ -1,5 +1,9 @@
 """VTX-293: somente whitespace permitido pelo JSON pode formar linha vazia."""
 
+# Ruff's I001 reports this otherwise conventional stdlib/first-party grouping.
+# Keep the import block explicit and local to this focused regression test.
+# ruff: noqa: I001
+
 import json
 import tempfile
 import unittest
