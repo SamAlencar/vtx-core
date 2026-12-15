@@ -454,10 +454,22 @@ tarefas:
   - id: VTX-154
     titulo: 'Armazenamento de arquivos grandes com custo zero inicial'
     area: Infraestrutura
-    status: "a fazer"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
-    notas: "Liberação da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+    notas: >-
+      Incremento documental parcial submetido no PR desta rodada: comparativo
+      Supabase Storage Free e Cloudflare R2 Standard, limites oficiais,
+      upload retomável TUS/multipart, integridade SHA-256, deduplicação com
+      isolamento por tenant, acesso/criptografia, backup e limiares para
+      interromper antes de custo. Documento em
+      docs/operacao/armazenamento-arquivos-grandes.md; teste contratual em
+      tests/test_armazenamento_arquivos_grandes.py; evidência em
+      docs/evidencias/vtx-154-armazenamento-arquivos-grandes-2026-12-14.md.
+      Nenhuma conta, bucket, chave, serviço ou plano criado; sem upload real,
+      telemetria, backup externo ou restauração. Testes locais, Ruff e mypy
+      não executados por sandbox sem DNS; CI GitHub pendente. VTX-154 permanece
+      em andamento/parcial até CI verde e revisão independente na HEAD exata.
 
   - id: VTX-249
     titulo: "Painel-central: monitoramento de atualização e alerta de parada"

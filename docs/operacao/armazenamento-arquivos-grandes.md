@@ -1,0 +1,99 @@
+# Armazenamento de arquivos grandes com custo zero inicial
+
+> VTX-154 · Fase F13 · Infraestrutura · incremento técnico documental de 2026-12-14.
+>
+> Este documento compara limites públicos e define uma arquitetura de referência que não ativa serviços, não cria contas, buckets ou recursos e não autoriza gasto. O plano gratuito é um teto operacional, não uma garantia de disponibilidade nem uma licença para ultrapassar cotas.
+
+## 1. Decisão técnica dentro do escopo
+
+Para o MVP que já usa Supabase, manter o **Supabase Storage como primeira opção** enquanto os arquivos couberem nos limites do plano Free e a aplicação precisar de autorização integrada por RLS. A migração para armazenamento de objetos separado só deve ser considerada quando houver evidência de que os limites de arquivo, armazenamento ou tráfego impedem o caso de uso.
+
+Cloudflare R2 é uma alternativa técnica de object storage com API S3 e franquia mensal gratuita para Standard, mas não é "custo zero garantido": exige ativação de uma assinatura R2 na conta Cloudflare, consumo de operações e armazenamento é contabilizado, e o uso acima das franquias é tarifado. Não criar assinatura nem bucket nesta tarefa.
+
+| Critério | Supabase Storage Free | Cloudflare R2 Standard |
+|---|---|---|
+| Armazenamento incluído | 1 GB por organização | 10 GB-mês por mês |
+| Tamanho máximo por arquivo | 50 MB no Free | 5 GiB em PUT simples; até 5 TiB via multipart (limite de upload publicado: 4,995 TiB) |
+| Transferência de saída | 5 GB cacheada + 5 GB não cacheada no Free, compartilhados na organização | Egress para Internet sem tarifa |
+| Operações | Não há franquia separada por operação publicada na tabela de Storage consultada | 1 milhão de operações Classe A e 10 milhões Classe B/mês |
+| Upload retomável | TUS; recomendado para arquivos acima de 6 MB; blocos de 6 MiB na documentação do produto | Multipart; partes independentes e retomáveis, até 10.000 partes |
+| Integração de autorização | Auth + políticas RLS do Supabase; cuidado: secret/service-role ignora RLS | S3-compatible; autorização e isolamento devem ser implementados na aplicação/credenciais |
+| Criptografia em repouso | Verificar a configuração/termos do projeto e do provedor; não inferir controles contratuais | AES-256 gerenciado pelo provedor, automático; TLS em trânsito |
+| Adequação inicial | Preferível para o MVP já baseado em Supabase, dentro das cotas | Alternativa para objetos grandes ou egress alto, somente após análise de custo e autorização |
+
+**Atenção à unidade:** GB-mês do R2 mede armazenamento médio durante o ciclo, não um limite fixo de tamanho de arquivo. As franquias de operação são mensais. A franquia Free do Supabase é compartilhada pela organização e inclui banco, Storage e Functions na medição de egress; não multiplicar a cota pelo número de projetos.
+
+## 2. Upload confiável e retomável
+
+### Supabase Storage
+
+- Usar upload padrão apenas para objetos pequenos e rede estável.
+- Para arquivos acima de 6 MB ou rede instável, preferir o endpoint resumable baseado em TUS. A documentação recomenda TUS e informa URL de upload com validade de até 24 horas; se expirar, iniciar outra sessão.
+- O tamanho global máximo do plano Free é 50 MB. Definir limites menores por bucket conforme tipo e necessidade, nunca confiar apenas no limite global.
+- Preferir caminho imutável por versão/objeto. Evitar sobrescrita (upsert) como padrão: concorrência no mesmo caminho pode resultar em conflito ou substituição.
+
+### Cloudflare R2
+
+- PUT simples para objetos pequenos/médios (até 5 GiB por limite publicado); multipart para objetos grandes, paralelismo ou retomada.
+- Multipart suporta até 10.000 partes; cada parte entre 5 MiB e 5 GiB. Persistir o identificador de upload e os ETags/identificadores das partes somente no estado da operação, sem expor credenciais.
+- Concluir o multipart apenas após validar que todas as partes esperadas foram enviadas; abortar sessões incompletas por política de limpeza. A implementação precisa tratar retry idempotente e colisões de chave.
+
+Não implementar upload real nesta tarefa: os protocolos acima são orientação arquitetural, não evidência de integração.
+
+## 3. Identidade, deduplicação e integridade
+
+- Separar **identidade lógica** do arquivo (projeto, objeto, versão) da chave física no storage. Não colocar nome de cliente, CPF, e-mail ou outro dado pessoal na chave.
+- Calcular SHA-256 no servidor ou em processo confiável após o recebimento. Registrar tamanho em bytes, hash, MIME detectado, extensão declarada, autor lógico, instante e estado de validação.
+- Deduplicação deve ser por hash **dentro do escopo de autorização**. Não revelar a um usuário que outro projeto/cliente já possui um hash igual. Uma chave global deduplicada pode criar canal lateral de existência; preferir namespace por tenant/projeto ou uma tabela de referência com RLS e autorização verificada antes de responder.
+- Hash não substitui validação de conteúdo. Verificar assinatura/magic bytes, extensão permitida, tamanho, malware quando houver scanner aprovado e regras de negócio antes de disponibilizar o objeto.
+- Usar chave imutável por versão. Para substituir um arquivo, criar nova versão e atualizar a referência lógica em transação; não sobrescrever silenciosamente o objeto anterior.
+- A deduplicação pode reduzir bytes armazenados, mas exige contagem de referências e coleta de objetos sem referência. Não excluir objeto enquanto existir referência válida ou retenção legal/operacional.
+
+## 4. Criptografia, acesso e backup
+
+- Tráfego somente por HTTPS/TLS. Manter buckets privados por padrão; URLs assinadas curtas e geradas após autorização. Não registrar URL assinada, token, conteúdo, nome sensível ou chave em logs.
+- No Supabase, usar JWT do usuário e RLS para autorização por projeto; a chave service_role ignora RLS e só pode existir no servidor, nunca em browser, prompt ou log.
+- No R2, usar credenciais de escopo mínimo e separadas por ambiente. Não reutilizar credenciais de administração no cliente. A criptografia em repouso gerenciada pelo R2 é controle do provedor, não substitui gestão de acesso, política de retenção ou avaliação contratual.
+- Backup não é sinônimo de replicação nem versionamento. Definir cópia independente da conta/provedor, retenção, teste de restauração e RPO/RTO medidos. O guia [Backup e restauração](../../knowledge/operacao/backup-e-restauracao.md) já determina que destino externo, retenção paga e infraestrutura adicional são A2; sem destino externo existente, registrar a limitação e não alegar backup externo operacional.
+- Nunca incluir arquivos reais de cliente, modelos BIM privados, dumps, credenciais ou dados pessoais em fixtures, commits ou testes. Usar arquivos sintéticos.
+
+## 5. Limites de alerta e parada antes de custo
+
+A aplicação deve operar em modo **fail-closed**: não solicitar upgrade, não habilitar overage, não mudar plano e não criar serviço automaticamente.
+
+| Sinal | Ação técnica antes de atingir o limite |
+|---|---|
+| 70% da cota mensal de armazenamento ou transferência | Aviso interno de capacidade; estimar tendência usando consumo observado, sem extrapolar como garantia |
+| 85% da cota | Pausar novas cargas não essenciais; preservar leitura e exclusão autorizada |
+| 95% da cota ou resposta de quota excedida | Bloquear novos uploads com erro explícito e recuperável; não tentar outro provedor automaticamente |
+| Limite de tamanho por objeto excedido | Rejeitar antes do upload; orientar particionamento apenas se o provedor e o fluxo aprovados suportarem |
+| Operações R2 próximas da franquia | Reduzir listagens/polls, usar paginação/cache e pausar tarefas não essenciais |
+| Qualquer indicação de cobrança, overage ou upgrade | Interromper operação que possa gerar cobrança e escalar para decisão A2 do Samuel |
+
+Percentuais são **limiares propostos de proteção**, não limites nativos dos provedores nem medições atuais. O alerta requer telemetria de consumo por organização e operação; não foi implementado ou conectado neste incremento. Não se deve armazenar métricas de uso que identifiquem titulares ou nomes de arquivos.
+
+## 6. Regras para uma futura implementação
+
+1. Definir cota lógica por organização/projeto menor que a cota externa, com reserva de margem para operações internas e crescimento.
+2. Antes de aceitar upload, validar autorização, tipo, tamanho, cota lógica e espaço disponível observado.
+3. Criar registro de upload pendente com identificador aleatório; armazenar o objeto em chave imutável e privada.
+4. Receber em blocos retomáveis; validar checksum final, tamanho real e conteúdo.
+5. Em transação, publicar referência lógica e contabilizar bytes apenas após validação. Em falha, manter estado recuperável e limpar temporários por rotina idempotente.
+6. Registrar somente identificadores não sensíveis, bytes, hash, status, duração e código de falha. Não registrar URL assinada, credencial, conteúdo ou nome de arquivo sensível.
+7. Implementar reconciliação periódica entre objetos e referências lógicas; qualquer exclusão deve respeitar autorização, retenção e referências.
+8. Testar falha no meio do upload, repetição de parte, sessão expirada, colisão, checksum incorreto, quota excedida, usuário sem acesso e restauração de backup.
+
+## 7. Fontes oficiais consultadas em 14/12/2026
+
+- Supabase, [Storage pricing](https://supabase.com/docs/guides/storage/pricing): 1 GB no Free e medição de armazenamento.
+- Supabase, [Storage upload limits](https://supabase.com/docs/guides/storage/uploads/file-limits): limite de 50 MB no Free.
+- Supabase, [Bandwidth & Storage Egress](https://supabase.com/docs/guides/storage/serving/bandwidth): 5 GB cacheados + 5 GB não cacheados no Free.
+- Supabase, [Resumable uploads](https://supabase.com/docs/guides/storage/uploads/resumable-uploads): TUS, recomendação acima de 6 MB e validade da sessão.
+- Cloudflare, [R2 pricing](https://developers.cloudflare.com/r2/pricing/): franquias mensais e egress sem tarifa.
+- Cloudflare, [R2 upload objects](https://developers.cloudflare.com/r2/objects/upload-objects/): PUT e multipart, partes e limites.
+- Cloudflare, [R2 limits](https://developers.cloudflare.com/r2/platform/limits/): limites técnicos publicados.
+- Cloudflare, [R2 data security](https://developers.cloudflare.com/r2/reference/data-security/): criptografia AES-256 em repouso e TLS em trânsito.
+
+## 8. Limites e estado do aceite
+
+Este incremento entrega comparação documental, arquitetura, política de parada antes de custo e contrato de testes. Não comprova desempenho, disponibilidade, segurança contratual, custo efetivo, upload retomável integrado, deduplicação operacional, criptografia de ponta a ponta, backup externo nem restauração real. Nenhuma conta, bucket, chave, serviço ou plano foi criado/alterado. A escolha de provedor para produção, gasto, overage, upgrade, retenção contratual ou uso de dados de cliente permanece fora do escopo e exige decisão humana aplicável.
