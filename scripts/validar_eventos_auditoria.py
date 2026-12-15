@@ -93,29 +93,23 @@ def _caminho_erro(
 
 
 def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, list[str]]:
-    """Valida JSONL limitado em tamanho sem incluir valores dos eventos nos erros."""
+    """Valida JSONL por linha, com limites de arquivo e registro e sem carga integral."""
     try:
-        with caminho.open("rb") as arquivo:
-            conteudo = arquivo.read(MAX_ARQUIVO_BYTES + 1)
-        if len(conteudo) > MAX_ARQUIVO_BYTES:
+        if caminho.stat().st_size > MAX_ARQUIVO_BYTES:
             return 0, ["arquivo excede o limite de tamanho permitido"]
-        texto = conteudo.decode("utf-8")
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         jsonschema.Draft202012Validator.check_schema(schema)
         validador = jsonschema.Draft202012Validator(
             schema, format_checker=jsonschema.FormatChecker()
         )
         campos_conhecidos = set(schema.get("properties", {}))
-        # JSONL delimita registros por LF (com CR opcional antes dele).
-        # StringIO itera por LF sem materializar uma lista de todas as linhas;
-        # U+0085/U+2028/U+2029 dentro de strings JSON permanecem intactos.
-        linhas = io.StringIO(texto)
     except (OSError, UnicodeError, json.JSONDecodeError, jsonschema.SchemaError):
         return 0, ["não foi possível ler o arquivo ou o schema"]
 
     quantidade = 0
     erros: list[str] = []
     truncado = False
+    bytes_lidos = 0
 
     def registrar_erro(diagnostico: str) -> bool:
         """Registra até o teto; retorna False ao encontrar o diagnóstico excedente."""
@@ -129,69 +123,101 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
         erros.append(diagnostico)
         return True
 
-    for numero, linha_original in enumerate(linhas, start=1):
-        linha = linha_original.removesuffix("\r")
-        if len(linha.encode("utf-8")) > MAX_LINHA_BYTES:
-            if not registrar_erro(
-                f"linha {numero}: excede o limite de tamanho permitido"
-            ):
-                break
-            continue
-        if not linha.strip():
-            continue
-        try:
-            evento = json.loads(
-                linha,
-                object_pairs_hook=_objeto_sem_chaves_duplicadas,
-                parse_constant=_rejeitar_constante_json,
-                parse_int=_inteiro_json,
-            )
-            if _contem_surrogate(evento):
-                raise JSONUnicodeInvalidoError
-        except RecursionError:
-            if not registrar_erro(
-                f"linha {numero}: JSON excede a profundidade de processamento"
-            ):
-                break
-            continue
-        except (
-            json.JSONDecodeError,
-            JSONDuplicadoError,
-            JSONConstanteInvalidaError,
-            JSONNumeroInvalidoError,
-            JSONUnicodeInvalidoError,
-        ):
-            if not registrar_erro(
-                f"linha {numero}: JSON inválido ou com chave duplicada"
-            ):
-                break
-            continue
-
-        quantidade += 1
-        if not isinstance(evento, dict):
-            if not registrar_erro(f"linha {numero}: $ deve ser um objeto JSON"):
-                break
-            continue
-
-        try:
-            # iter_errors é consumido sob demanda: não materializar nem ordenar
-            # toda a coleção, pois uma única linha pode gerar muitos erros.
-            for erro in validador.iter_errors(evento):
-                caminho_erro = _caminho_erro(erro, campos_conhecidos)
-                if not registrar_erro(
-                    f"linha {numero}: {caminho_erro} "
-                    f"não atende ao schema ({erro.validator})"
-                ):
+    try:
+        with caminho.open("rb") as arquivo:
+            numero = 0
+            while True:
+                # O limite de leitura inclui espaço para CRLF; uma linha maior
+                # é descartada até LF sem ser carregada integralmente.
+                bruta = arquivo.readline(MAX_LINHA_BYTES + 2)
+                if not bruta:
                     break
-            if truncado:
-                break
-        except RecursionError:
-            if not registrar_erro(
-                f"linha {numero}: estrutura excede a profundidade de validação"
-            ):
-                break
-    return quantidade, erros
+                bytes_lidos += len(bruta)
+                if bytes_lidos > MAX_ARQUIVO_BYTES:
+                    return 0, ["arquivo excede o limite de tamanho permitido"]
+                numero += 1
 
+                excedeu_linha = False
+                if (
+                    len(bruta) == MAX_LINHA_BYTES + 2
+                    and not bruta.endswith(b"\\n")
+                ):
+                    excedeu_linha = True
+                    while bruta and not bruta.endswith(b"\\n"):
+                        bruta = arquivo.readline(MAX_LINHA_BYTES + 2)
+                        bytes_lidos += len(bruta)
+                        if bytes_lidos > MAX_ARQUIVO_BYTES:
+                            return 0, ["arquivo excede o limite de tamanho permitido"]
+
+                conteudo_linha = bruta[:-1] if bruta.endswith(b"\\n") else bruta
+                if conteudo_linha.endswith(b"\\r"):
+                    conteudo_linha = conteudo_linha[:-1]
+                if len(conteudo_linha) > MAX_LINHA_BYTES:
+                    excedeu_linha = True
+                if excedeu_linha:
+                    if not registrar_erro(
+                        f"linha {numero}: excede o limite de tamanho permitido"
+                    ):
+                        break
+                    continue
+
+                linha = conteudo_linha.decode("utf-8")
+                if not linha.strip():
+                    continue
+                try:
+                    evento = json.loads(
+                        linha,
+                        object_pairs_hook=_objeto_sem_chaves_duplicadas,
+                        parse_constant=_rejeitar_constante_json,
+                        parse_int=_inteiro_json,
+                    )
+                    if _contem_surrogate(evento):
+                        raise JSONUnicodeInvalidoError
+                except RecursionError:
+                    if not registrar_erro(
+                        f"linha {numero}: JSON excede a profundidade de processamento"
+                    ):
+                        break
+                    continue
+                except (
+                    json.JSONDecodeError,
+                    JSONDuplicadoError,
+                    JSONConstanteInvalidaError,
+                    JSONNumeroInvalidoError,
+                    JSONUnicodeInvalidoError,
+                ):
+                    if not registrar_erro(
+                        f"linha {numero}: JSON inválido ou com chave duplicada"
+                    ):
+                        break
+                    continue
+
+                quantidade += 1
+                if not isinstance(evento, dict):
+                    if not registrar_erro(f"linha {numero}: $ deve ser um objeto JSON"):
+                        break
+                    continue
+
+                try:
+                    # iter_errors é consumido sob demanda, sem materializar a coleção.
+                    for erro in validador.iter_errors(evento):
+                        caminho_erro = _caminho_erro(erro, campos_conhecidos)
+                        if not registrar_erro(
+                            f"linha {numero}: {caminho_erro} "
+                            f"não atende ao schema ({erro.validator})"
+                        ):
+                            break
+                    if truncado:
+                        break
+                except RecursionError:
+                    if not registrar_erro(
+                        f"linha {numero}: estrutura excede a profundidade de validação"
+                    ):
+                        break
+    except (OSError, UnicodeError):
+        return 0, ["não foi possível ler o arquivo ou o schema"]
+
+    return quantidade, erros
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
