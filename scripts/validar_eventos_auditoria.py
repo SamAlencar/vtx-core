@@ -18,6 +18,7 @@ SCHEMA = RAIZ / "knowledge/seguranca/auditoria-de-acessos.schema.json"
 MAX_ARQUIVO_BYTES = 10 * 1024 * 1024
 MAX_LINHA_BYTES = 256 * 1024
 MAX_DIAGNOSTICOS = 100
+MAX_DIGITOS_INTEIRO_JSON = 128
 
 
 class JSONDuplicadoError(ValueError):
@@ -26,6 +27,17 @@ class JSONDuplicadoError(ValueError):
 
 class JSONConstanteInvalidaError(ValueError):
     """Indica constante não padronizada aceita pelo parser permissivo."""
+
+
+class JSONNumeroInvalidoError(ValueError):
+    """Indica literal inteiro acima do limite seguro de conversão."""
+
+
+def _inteiro_json(valor: str) -> int:
+    """Converte inteiros JSON somente até o limite explícito de dígitos."""
+    if len(valor.lstrip("-")) > MAX_DIGITOS_INTEIRO_JSON:
+        raise JSONNumeroInvalidoError
+    return int(valor)
 
 
 def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -111,6 +123,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
                 linha,
                 object_pairs_hook=_objeto_sem_chaves_duplicadas,
                 parse_constant=_rejeitar_constante_json,
+                parse_int=_inteiro_json,
             )
         except RecursionError:
             if not registrar_erro(
@@ -122,6 +135,7 @@ def validar_arquivo(caminho: Path, schema_path: Path = SCHEMA) -> tuple[int, lis
             json.JSONDecodeError,
             JSONDuplicadoError,
             JSONConstanteInvalidaError,
+            JSONNumeroInvalidoError,
         ):
             if not registrar_erro(
                 f"linha {numero}: JSON inválido ou com chave duplicada"
