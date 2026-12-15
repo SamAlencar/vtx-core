@@ -7,7 +7,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 CAMINHO = "knowledge/ferramentas/versoes-pinadas.md"
-RELATORIO = ROOT / "docs/evidencias/vtx-300-lote-37-proveniencia-versoes-pinadas-2026-12-15.md"
+RELATORIO = (
+    ROOT
+    / "docs/evidencias/vtx-300-lote-37-proveniencia-versoes-pinadas-2026-12-15.md"
+)
 SHAS_CORRETOS = (
     "02162b3412a1508e1310c2cb5e8530868ba3b578",
     "ae6adbd0df4e6fbe4a8c033148142e89b909c4e2",
@@ -18,8 +21,11 @@ SHA_INCORRETO = "f897301d8b47afdb590a838c7e976735df1e7a58"
 
 class TestVtx300Lote37(unittest.TestCase):
     def test_catalogo_aponta_para_commits_que_alteraram_o_arquivo(self):
-        catalogo = yaml.safe_load((ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8"))
-        registros = [item for item in catalogo["documentos"] if item["caminho"] == CAMINHO]
+        texto = (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        catalogo = yaml.safe_load(texto)
+        registros = [
+            item for item in catalogo["documentos"] if item["caminho"] == CAMINHO
+        ]
         self.assertEqual(len(registros), 1)
         self.assertEqual(registros[0]["curadoria"], "pendente")
         for sha in SHAS_CORRETOS:
@@ -34,7 +40,8 @@ class TestVtx300Lote37(unittest.TestCase):
                 self.assertIn(sha, texto)
         self.assertIn(SHA_INCORRETO, texto)
         self.assertIn("não altera o documento", texto)
-        self.assertIn("**110 registros; 104 pendentes; 6 completos; 0 sem registro**", texto)
+        contagem = "**110 registros; 104 pendentes; 6 completos; 0 sem registro**"
+        self.assertIn(contagem, texto)
         self.assertIn("VTX-010 permanece parcial e fora do escopo", texto)
         self.assertIn("Produtor não mescla.", texto)
 
