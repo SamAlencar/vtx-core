@@ -25,9 +25,9 @@ export async function confirmarUploadConfiavel(
   if (!/^[0-9a-f-]{36}$/i.test(entrada.reservationId) || !/^[0-9a-f-]{36}$/i.test(entrada.requestedBy)) {
     throw new Error("identificador inválido");
   }
-  if (!/^[0-9a-f-]{36}\\/[0-9a-f-]{36}$/i.test(entrada.objectKey)) throw new Error("chave de objeto inválida");
+  if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}$/i.test(entrada.objectKey)) throw new Error("chave de objeto inválida");
 
-  const base = entrada.supabaseUrl.replace(/\\/+$/, "");
+  const base = entrada.supabaseUrl.replace(/\/+$/, "");
   const caminho = entrada.objectKey.split("/").map(encodeURIComponent).join("/");
   const headers = { apikey: entrada.serviceRoleKey, authorization: `Bearer ${entrada.serviceRoleKey}` };
   const objeto = await fetcher(`${base}/storage/v1/object/authenticated/vtx-project-files/${caminho}`, { headers });
