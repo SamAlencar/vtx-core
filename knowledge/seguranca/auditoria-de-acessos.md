@@ -49,6 +49,20 @@ Cada evento deve conter, sempre que a origem fornecer a informação:
 
 Campos ausentes na fonte ficam explicitamente como null ou “não fornecido”; não preencher por inferência. Registrar separadamente a fonte, o intervalo consultado e quem/papel realizou a revisão, sem inserir identidade pessoal no documento público.
 
+
+### 3.1 Como responder à pergunta de auditoria
+
+A unidade de registro é **um evento de uso por agente, acesso e ação**. Para responder sem ambiguidade a “qual agente usou qual acesso, quando e para quê”, correlacione:
+
+- **Quem:** `actor_role` identifica o papel/agente; `actor_ref` é uma referência técnica opaca e estável, quando a origem a fornecer.
+- **Qual acesso:** `access_ref` é o apelido não secreto do acesso já cadastrado (por exemplo, `github-readonly`); nunca usar nome de usuário, token, chave, cookie ou valor de configuração.
+- **Quando:** `timestamp_utc` registra o instante do evento observado na origem, em UTC/RFC 3339. Não usar horário de coleta como se fosse horário de uso.
+- **Para quê:** `purpose` descreve a finalidade objetiva; `task_ref` e `run_id`/ `trace_id` correlacionam a tarefa e a execução sem copiar seu conteúdo privado.
+
+Se uma execução utilizar acessos diferentes, emitir um evento por combinação de acesso e ação relevante. Autenticação, autorização, ação privilegiada e falha devem ser eventos distintos quando a origem assim os expuser. Eventos negados ou malsucedidos também são registros; não registrar somente sucessos. Campos que a fonte não fornecer permanecem explicitamente nulos ou como `não fornecido`, e a cobertura deve declarar a lacuna. Nunca deduzir agente, acesso, instante ou finalidade a partir do nome de uma branch, commit, sessão ou arquivo.
+
+O exemplo da seção 8 demonstra a correlação agente → acesso → instante → finalidade com identificadores fictícios. Ele é um fixture de contrato, não um evento observado. Um registro operacional só pode ser produzido após consulta autorizada, somente leitura, à fonte nativa e sanitização antes de qualquer exportação. O vtx-core não mantém logs brutos nem substitui o sistema de auditoria da plataforma de origem.
+
 ## 4. O que nunca registrar no vtx-core
 
 Não copiar para o repositório, diário, PR, evidência ou chat:
