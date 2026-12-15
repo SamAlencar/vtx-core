@@ -9,6 +9,7 @@ from pathlib import Path
 
 from scripts.validar_eventos_auditoria import (
     MAX_ARQUIVO_BYTES,
+    MAX_DIAGNOSTICOS,
     MAX_LINHA_BYTES,
     main,
     validar_arquivo,
@@ -161,6 +162,20 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(quantidade, 0)
         self.assertEqual(
             erros, ["arquivo excede o limite de tamanho permitido"]
+        )
+
+
+    def test_limita_diagnosticos_para_arquivo_com_muitas_linhas_invalidas(self):
+        conteudo = "\\n".join("{" for _ in range(MAX_DIAGNOSTICOS + 5))
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, conteudo)
+            quantidade, erros = validar_arquivo(caminho)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(len(erros), MAX_DIAGNOSTICOS + 1)
+        self.assertTrue(all(erro.startswith("linha ") for erro in erros[:-1]))
+        self.assertEqual(
+            erros[-1],
+            f"demais diagnósticos omitidos após {MAX_DIAGNOSTICOS} ocorrências",
         )
 
     def test_rejeita_utf8_invalido_sem_reproduzir_bytes(self):
