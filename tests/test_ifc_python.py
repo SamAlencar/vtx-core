@@ -70,7 +70,8 @@ class TestIfcPython(unittest.TestCase):
                             dimensoes["altura"],
                         )
 
-                    self.assertEqual(f.by_type("IfcWall"), [])
+                    # IfcOpenShell retorna tupla; a asserção deve respeitar o tipo.
+                    self.assertEqual(f.by_type("IfcWall"), ())
 
     def test_criar_modelo_ifc2x3_serializa_e_reabre(self):
         # IFC2X3 exige OwnerHistory. Configurar identidade sintética local
