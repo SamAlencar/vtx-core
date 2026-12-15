@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 import yaml
+
 RAIZ = Path(__file__).resolve().parents[1]
 WORKFLOW = RAIZ / ".github" / "workflows" / "vtx-249-verificar-painel.yml"
 
