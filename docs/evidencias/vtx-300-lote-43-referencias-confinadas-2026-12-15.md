@@ -16,18 +16,20 @@ Teste dedicado: `tests/test_vtx300_lote43.py`.
 Para cada referência dos registros pendentes, exige:
 - lista presente e não vazia, sem referências duplicadas;
 - caminho relativo em formato POSIX normalizado;
+- rejeição explícita de prefixos de unidade Windows (`C:/...`, inclusive formas relativas `C:...`) e caminhos UNC;
 - ausência de caminho absoluto e de segmentos de travessia (`..`);
 - resolução final dentro da raiz do repositório, inclusive após resolução de links simbólicos;
 - destino existente e correspondente a arquivo regular.
 
-A verificação complementa o teste do lote 42: existência isolada de um destino não basta se o caminho puder escapar da raiz do repositório.
+O teste sintético cobre prefixos `C:`, caminhos UNC com barras e barras invertidas e um caminho POSIX relativo válido. A verificação complementa o teste do lote 42: existência isolada de um destino não basta se o caminho puder escapar da raiz do repositório.
 
 ## Checklist e limites
 
 - [x] Branch criada diretamente da main informada.
 - [x] Teste dedicado para a fila pendente completa.
-- [x] Evidência própria com critérios e limites.
-- [x] Apenas dois arquivos novos; sem sobreposição de caminhos com os PRs abertos.
+- [x] Testes sintéticos para unidade Windows e UNC.
+- [x] Evidência própria atualizada com critérios e limites.
+- [x] Apenas dois arquivos do lote; sem sobreposição de caminhos com os PRs abertos.
 - [x] Sem alteração de catálogo, matriz, documentos-fonte, INDEX ou ROADMAP.
 - [ ] CI integral verde na HEAD exata.
 - [ ] Revisão independente na HEAD exata.
