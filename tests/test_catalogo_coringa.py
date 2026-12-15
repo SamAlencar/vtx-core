@@ -690,6 +690,53 @@ class TestCatalogoDocumental(unittest.TestCase):
                 for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                     self.assertNotIn(campo, item)
 
+    def test_lote_vinte_e_seis_audita_dez_operacionais_sem_promover_curadoria(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/fluxo-entre-agentes.md": "PR #220",
+            "knowledge/processos/metricas-software-house.md": "PR #150",
+            "knowledge/processos/reducao-de-aprovacoes.md": "PR #150",
+            "knowledge/processos/handoff.md": "PR #271",
+            "knowledge/processos/fluxos/triagem.md": "PR #27",
+            "knowledge/operacao/hospedagem-por-cliente.md": "PR #26",
+            "knowledge/operacao/devops-sre.md": "PR #45",
+            "knowledge/processos/fluxos/manutencao-evolucao.md": "PR #45",
+            "knowledge/seguranca/supply-chain.md": "PR #127",
+            "knowledge/seguranca/isolamento-clientes.md": "PR #22",
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        self.assertEqual(len(esperados), 10)
+        for caminho, origem in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(origem, item["evidencia"])
+                self.assertEqual(item["uso"]["classe"], "operacional")
+                self.assertEqual(item["uso"]["carga"], "sob_demanda")
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                    self.assertNotIn(campo, item)
+
+        self.assertEqual(len(catalogo["documentos"]), 110)
+        self.assertEqual(
+            sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
+            104,
+        )
+        self.assertEqual(
+            sum("curadoria" not in item for item in catalogo["documentos"]), 6
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
