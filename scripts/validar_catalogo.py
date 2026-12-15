@@ -138,10 +138,15 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                 erros.append(
                     f"{caminho}: revisado_em ou revisar_em_dias inválido"
                 )
+        referencias_vistas = set()
         for referencia in referencias:
             if not isinstance(referencia, str) or not referencia.strip():
                 erros.append(f"{caminho}: referência inválida")
                 continue
+            if referencia in referencias_vistas:
+                erros.append(f"{caminho}: referência duplicada: {referencia}")
+                continue
+            referencias_vistas.add(referencia)
             destino = (root / referencia).resolve()
             try:
                 destino.relative_to(root.resolve())
