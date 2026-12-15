@@ -196,3 +196,11 @@ tarefas:
     responsavel: "agente-orquestrador"
     notas: |
       Fechamento com evidência funcional: .github/dependabot.yml mantém uv, npm e github-actions semanais com limite de 5 PRs abertos, major separado de minor/patch e npm major individual. Execução comprovada pelos PRs abertos do Dependabot: #278 no grupo python-minor-patch e #225, #226, #228, #229 e #230 como saltos maiores individuais de npm, nenhum mesclado sem CI verde e veredito na HEAD exata. Evidência completa em docs/evidencias/vtx-259-fechamento-2026-12-15.md; tests/test_dependabot.py cobre configuração, agrupamentos, gate ci-required e política de merge pelo verificador. Saltos maiores abertos seguem como migração própria, um por PR. Sem alteração administrativa, de configuração ou decisão A2. Produtor não mescla.
+
+  - id: VTX-292
+    titulo: "Login em ferramenta externa por conta de serviço"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Pacote documental e de testes consolidado: guia operacional define identidade técnica dedicada por ferramenta, projeto e ambiente, proibição de conta pessoal compartilhada, aprovação A2 individual de Samuel antes de qualquer autenticação, escolha de método (OIDC/OAuth/token técnico), menor privilégio, fluxo de provisionamento, uso, auditoria, revisão e offboarding, registro não secreto e checklist. Teste de contrato em tests/test_contas_de_servico.py; registro no índice e no roteamento por intenção. Pendência real para o aceite operacional: nenhuma ferramenta foi aprovada nem conta de serviço provisionada ou testada; portanto não há evidência de fluxo executado em ferramenta real. VTX-292 permanece parcial até aprovação A2 de uma ferramenta concreta e provisionamento/teste pelo responsável autorizado, com evidência sanitizada. Sem custo, deploy, segredo, dado pessoal ou criação de conta. ROADMAP conferido pelo gerador oficial; como o status permanece pendente, a lista gerada deve permanecer inalterada.
