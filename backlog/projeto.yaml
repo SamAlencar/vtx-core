@@ -3194,7 +3194,6 @@ tarefas:
   prioridade: 130
   status: concluído
   tamanho: M
-  notas: 'Aceite registrado após PR #351 mesclado: gate de linhas mínimo 80% aprovado nos três módulos (funcoes.py 98,96%; objetos.py 81,76%; receitas.py 98,70%), testes de fronteira demonstram aprovação acima e reprovação abaixo do limiar; workflow testes #1896 concluído 18/18 na HEAD avaliada do PR #351. Branches são métricas informativas, não parte do gate. Fechamento administrativo registrado neste PR.'
   entregavel: pyproject.toml + scripts/qualidade_cobertura.py + tests/test_cobertura.py + .github/workflows/testes.yml
   depende_de:
   - VTX-018
@@ -3215,5 +3214,6 @@ tarefas:
     GITHUB_STEP_SUMMARY; tests/test_cobertura.py cobre aprovação em 80%, reprovação
     abaixo do limiar, módulos ausentes, contagens inválidas e branches informativos;
     .github/workflows/testes.yml executa cobertura + gate no job unittest. VTX-303
-    permanece em andamento até CI verde atual na HEAD exata, evidência atual por
-    módulo e revisão independente do aceite.
+    concluída após aceite registrado: gate aprovado nos três módulos (98,96%,
+    81,76% e 98,70%), testes de fronteira acima/abaixo de 80% e workflow #1896
+    com 18/18 jobs na HEAD avaliada do PR #351, já mesclado.
