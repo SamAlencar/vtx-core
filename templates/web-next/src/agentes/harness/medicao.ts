@@ -89,7 +89,11 @@ export function reservarFranquia(
   const reservadosTokens = inteiroNaoNegativo(estado.reservadosTokens, "reservadosTokens");
   const estimativa = inteiroNaoNegativo(estimativaTokens, "estimativaTokens");
   const atual = { limiteTokens, consumidosTokens, reservadosTokens };
-  if (consumidosTokens + reservadosTokens + estimativa > limiteTokens) {
+  const comprometido = consumidosTokens + reservadosTokens + estimativa;
+  if (!Number.isSafeInteger(comprometido)) {
+    throw new RangeError("compromisso de tokens excede o inteiro seguro.");
+  }
+  if (comprometido > limiteTokens) {
     return { status: "pausada", estado: atual, motivo: "franquia_insuficiente" };
   }
   return {
@@ -113,9 +117,13 @@ export function concluirReserva(
   if (reserva > reservadosTokens) {
     throw new RangeError("tokensReservados excede a reserva em aberto.");
   }
+  const novoConsumo = consumidosTokens + uso;
+  if (!Number.isSafeInteger(novoConsumo)) {
+    throw new RangeError("consumo de tokens excede o inteiro seguro.");
+  }
   const novoEstado = {
     limiteTokens,
-    consumidosTokens: consumidosTokens + uso,
+    consumidosTokens: novoConsumo,
     reservadosTokens: reservadosTokens - reserva,
   };
   return {
