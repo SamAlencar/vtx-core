@@ -360,5 +360,30 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertEqual(erros, ["linha 3: UTF-8 inválido"])
 
 
+    def test_falha_de_leitura_do_arquivo_e_generica_sem_expor_caminho(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = Path(diretorio) / "CAMINHO-INTERNO-NAO-EXIBIR"
+            caminho.mkdir()
+            quantidade, erros = validar_arquivo(caminho)
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                codigo = main([str(caminho)])
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(erros, ["não foi possível ler o arquivo ou o schema"])
+        self.assertEqual(codigo, 1)
+        self.assertIn("não foi possível ler o arquivo ou o schema", stderr.getvalue())
+        self.assertNotIn("CAMINHO-INTERNO-NAO-EXIBIR", stderr.getvalue())
+
+    def test_schema_invalido_falha_de_forma_generica_sem_expor_caminho(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = self.gravar(diretorio, json.dumps(EVENTO_VALIDO))
+            schema_path = Path(diretorio) / "SCHEMA-INTERNO-NAO-EXIBIR.json"
+            schema_path.write_text('{"type": "tipo-inexistente"}', encoding="utf-8")
+            quantidade, erros = validar_arquivo(caminho, schema_path)
+        self.assertEqual(quantidade, 0)
+        self.assertEqual(erros, ["não foi possível ler o arquivo ou o schema"])
+        self.assertNotIn("SCHEMA-INTERNO-NAO-EXIBIR", " ".join(erros"))
+
+
 if __name__ == "__main__":
     unittest.main()
