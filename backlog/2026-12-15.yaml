@@ -75,3 +75,21 @@ tarefas:
       CHANGELOG individual criado com migração manual opt-in. CI inicial
       detectou as lacunas de inventário e uma asserção documental; ambas
       corrigidas nesta atualização, aguardando nova execução integral.
+
+  - id: VTX-154
+    titulo: "Armazenamento de arquivos grandes com custo zero inicial"
+    area: "Infraestrutura"
+    status: "em andamento"
+    responsavel: "agente-produtor-f13"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Incremento funcional parcial: core/vtx_ifc/armazenamento.py implementa
+      calcular_limiar_alerta(uso_bytes, cota_bytes), retornando None abaixo
+      de 70% ou o maior limiar atingido entre 70/85/95%, por comparação inteira
+      sem arredondamento. Testes sintéticos cobrem fronteiras, excesso de cota,
+      entradas inválidas e booleanos. Documento atualizado em
+      docs/operacao/armazenamento-arquivos-grandes.md e evidência em
+      docs/evidencias/vtx-154-armazenamento-arquivos-grandes-2026-12-15.md.
+      Nenhuma alteração de template; inventário não aplicável. Nenhuma conta,
+      bucket, chave, serviço, plano, telemetria ou integração criada. CI e
+      revisão independente na HEAD exata pendentes; VTX-154 permanece parcial.
