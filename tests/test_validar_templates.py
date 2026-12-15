@@ -19,9 +19,9 @@ DOCUMENTOS = {
 }
 
 
-def gerar_projeto(destino: Path) -> None:
+def gerar_projeto(destino: Path, tipo: str = "python") -> None:
     resultado = subprocess.run(
-        ["bash", str(BOOTSTRAP), "demo", str(destino)],
+        ["bash", str(BOOTSTRAP), "--tipo", tipo, "demo", str(destino)],
         cwd=RAIZ,
         capture_output=True,
         text=True,
@@ -167,6 +167,35 @@ class TestValidarTemplates(unittest.TestCase):
                 any("revisão de segurança" in erro for erro in erros),
                 erros,
             )
+
+
+    def test_contratos_nos_tres_esqueletos_web_gerados(self):
+        for tipo in ("api", "site", "web"):
+            with self.subTest(tipo=tipo), TemporaryDirectory() as tmp:
+                projeto = Path(tmp) / tipo
+                gerar_projeto(projeto, tipo)
+                self.assertEqual(validar(projeto), [])
+
+                # O runbook passa a ser obrigatório quando o risco é alto,
+                # inclusive nos esqueletos especializados.
+                perfil = {
+                    "tipo_projeto": "interno",
+                    "risco": "alto",
+                    "etapa": "planejamento",
+                }
+                (projeto / "docs/perfil-projeto.yaml").write_text(
+                    yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
+                    encoding="utf-8",
+                )
+                (projeto / "docs/runbook.md").unlink()
+                erros = validar(projeto)
+                self.assertTrue(
+                    any(
+                        "runbook.md" in erro and "documento obrigatório ausente" in erro
+                        for erro in erros
+                    ),
+                    erros,
+                )
 
 
 if __name__ == "__main__":
