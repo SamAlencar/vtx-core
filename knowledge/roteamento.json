@@ -660,7 +660,7 @@
         "menor privilégio",
         "offboarding"
       ],
-      "papel": "seguranca",
+      "papel": "devops-sre",
       "stack": [
         "OAuth",
         "OIDC",
@@ -674,7 +674,8 @@
       "tamanho_estimado": "M",
       "ultima_revisao": "2026-12-15",
       "exemplo_canonico": "knowledge/operacao/contas-de-servico.md",
-      "quando_nao_usar": "Não autoriza criar contas, conceder permissões ou autenticar sem aprovação A2."
+      "quando_nao_usar": "Não autoriza criar contas, conceder permissões ou autenticar sem aprovação A2.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -765,6 +766,10 @@
     {
       "consulta": "Gitleaks histórico Git segredos credenciais varredura completa",
       "esperado": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md"
+    },
+    {
+      "consulta": "login em ferramenta externa com conta de serviço identidade técnica OIDC OAuth",
+      "esperado": "knowledge/operacao/contas-de-servico.md"
     }
   ],
   "fora_roteamento": [
@@ -903,10 +908,6 @@
     {
       "caminho": "knowledge/INDEX.md",
       "motivo": "Índice de navegação da base; os destinos estão cadastrados separadamente."
-    },
-    {
-      "caminho": "knowledge/operacao/contas-de-servico.md",
-      "motivo": "Runbook ou referência operacional especializada; a entrada geral é observabilidade/backup e o incidente direciona ao procedimento específico."
     },
     {
       "caminho": "knowledge/operacao/contas-e-acessos.md",

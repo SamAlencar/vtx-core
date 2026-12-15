@@ -68,6 +68,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
 | retomar tarefa pausada | [Memória de projeto](processos/memoria-de-projeto.md) |
 | usar biblioteca ou repositório externo | [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
+| acessar ferramenta externa por conta de serviço | [Contas de serviço](operacao/contas-de-servico.md) e [cofre de segredos](seguranca/cofre-de-segredos.md) |
 | entregar e mesclar | [Porta para produção](processos/porta-para-producao.md) |
 
 | # | Documento | Área | Status | Data |
