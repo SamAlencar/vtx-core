@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   iterarTextoSeguro,
   StreamingInterrompidoError,
@@ -33,6 +33,35 @@ describe("iterarTextoSeguro", () => {
     controlador.abort();
     const fluxo = iterarTextoSeguro(fragmentos("não emitir"), controlador.signal);
     await expect(fluxo.next()).rejects.toBeInstanceOf(StreamingInterrompidoError);
+  });
+
+  it("interrompe a espera por um próximo fragmento pendente e solicita return à fonte", async () => {
+    const controlador = new AbortController();
+    let chamadasNext = 0;
+    const retorno = vi.fn(async () => ({ done: true as const, value: undefined }));
+    const fonte: AsyncIterable<string> = {
+      [Symbol.asyncIterator]: () => ({
+        next: () => {
+          chamadasNext += 1;
+          if (chamadasNext === 1) {
+            return Promise.resolve({ done: false as const, value: "parcial" });
+          }
+          return new Promise<IteratorResult<string>>(() => undefined);
+        },
+        return: retorno,
+      }),
+    };
+    const fluxo = iterarTextoSeguro(fonte, controlador.signal);
+
+    expect(await fluxo.next()).toEqual({ value: "parcial", done: false });
+    const proximoPendente = fluxo.next();
+    controlador.abort();
+
+    await expect(proximoPendente).rejects.toMatchObject({
+      name: "StreamingInterrompidoError",
+      chunksEmitidos: 1,
+    });
+    expect(retorno).toHaveBeenCalledTimes(1);
   });
 
   it("rejeita valores que não sejam texto em tempo de execução", async () => {
