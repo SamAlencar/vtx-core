@@ -20,3 +20,12 @@
 A validação local não foi executada neste ambiente porque o clone do repositório não pôde resolver `github.com`. A suíte Vitest, typecheck/build e teste documental ficam cobertos pelo CI do PR; os resultados só serão registrados após execução na HEAD exata. O job oficial `qualidade` deve regenerar/verificar o ROADMAP; não houve edição manual do ROADMAP.
 
 VTX-148 permanece em andamento até CI integral verde e revisão independente na HEAD exata.
+
+## Incremento adicional — contrato de streaming textual seguro
+
+- `templates/web-next/src/agentes/harness/streaming-seguro.ts` define `iterarTextoSeguro`, adaptador puro de `AsyncIterable<string>`: preserva ordem, ignora fragmentos vazios e rejeita valores não textuais.
+- O cancelamento é observado em fronteiras de fragmentos e lança `StreamingInterrompidoError` com `chunksEmitidos`; isso permite ao consumidor distinguir resposta completa de parcial/incompleta.
+- O contrato não aceita tool calls, não executa efeitos e não concatena fallback/retry. Após primeira emissão, falha/cancelamento exige encerrar a resposta incompleta.
+- `templates/web-next/tests/unit/streaming-seguro.test.ts` cobre ordem, fragmentos vazios, cancelamento antes/depois da primeira emissão e rejeição de valor não textual.
+- Limite explícito: o harness ainda usa `generateText`; não foi integrado `streamText`, rota SSE, cliente ou provedor. O cancelamento é observado na próxima fronteira de fragmento, não interrompe uma fonte bloqueada que não produza novo fragmento. Não há teste de rede, provedor ou runtime.
+- Validação local não executada: checkout sem DNS. Vitest/typecheck/lint/build ficam para CI nesta PR; registrar somente resultados efetivos na HEAD exata.

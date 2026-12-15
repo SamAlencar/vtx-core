@@ -1489,6 +1489,15 @@ tarefas:
     benchmark e política de fallback autorizada não são alegados. Sem rede,
     credencial, serviço externo ou custo. VTX-148 permanece em andamento até
     CI e revisão independente na HEAD exata.
+    Incremento F13 no PR desta rodada: contrato puro de streaming textual em
+    templates/web-next/src/agentes/harness/streaming-seguro.ts; aceita apenas
+    fragmentos de texto, preserva ordem, rejeita valores não textuais e
+    sinaliza cancelamento como resposta incompleta com contagem emitida.
+    Vitest cobre ordem, fragmentos vazios, cancelamento antes/depois da emissão
+    e tipo inválido. Não integra streamText/SSE/provedor nem interrompe fonte
+    bloqueada sem novo fragmento. Validação local não executada por ausência
+    de DNS; aguardar CI e revisão independente na HEAD exata. VTX-148 segue
+    parcial, sem alegação de streaming operacional.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-149

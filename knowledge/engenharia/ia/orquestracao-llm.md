@@ -56,7 +56,7 @@ const resultado = await executarAgente({
 
 A função retorna classe, referência do modelo, orçamento máximo de saída e motivo da decisão. Não há provedor conectado por esta entrega; a função pura não chama provedor. O limiar padrão de 4.000 caracteres é configurável e não equivale a tokens nem constitui benchmark. `fallbackAutorizado` é apenas ilustrativo: não existe fallback padrão nem autorização inferida pela função.
 
-O harness atual usa `generateText`; este incremento não declara streaming operacional. O guia define streaming como superfície separada para texto humano: conteúdo parcial não pode disparar tool/efeito; após emissão, erro ou cancelamento deixa a resposta incompleta e não reinicia silenciosamente. O adaptador de streaming real permanece fora deste incremento.
+O harness atual usa `generateText`; este incremento não declara streaming operacional. O contrato de transporte `iterarTextoSeguro` em `streaming-seguro.ts` aceita somente fragmentos textuais, preserva a ordem, ignora fragmentos vazios e sinaliza cancelamento como `StreamingInterrompidoError`, com a quantidade já emitida. A verificação ocorre em fronteiras de fragmentos; o consumidor deve encerrar a resposta como incompleta e não concatenar fallback/retry após qualquer emissão. O adaptador AI SDK/SSE e a integração com runtime permanecem pendentes.
 ## 4. Checklist
 
 - [x] Critério de roteamento escrito e testado (matriz pedido → classe/modelo), com função pura e testes de fronteira em Vitest.

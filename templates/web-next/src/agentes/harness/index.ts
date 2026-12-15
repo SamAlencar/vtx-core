@@ -1,4 +1,8 @@
 export {
+  iterarTextoSeguro,
+  StreamingInterrompidoError,
+} from "./streaming-seguro";
+export {
   rotearModelo,
   type ConfigRoteamento,
   type ModelosRoteamento,
