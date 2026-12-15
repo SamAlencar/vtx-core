@@ -2,9 +2,8 @@
 
 import argparse
 import re
-from pathlib import Path
-
 import yaml
+from pathlib import Path
 
 
 DOCUMENTOS = {
@@ -12,7 +11,7 @@ DOCUMENTOS = {
     "plano": "docs/plano.md",
     "runbook": "docs/runbook.md",
     "suporte": "docs/suporte.md",
-    "instrucoes": "docs/instrucoes-de-uso.md",
+    "instrucoes": "docs/instrucoes-template.md",
 }
 VALORES = {
     "tipo_projeto": {"interno", "cliente"},

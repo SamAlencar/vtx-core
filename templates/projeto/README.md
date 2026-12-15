@@ -13,6 +13,7 @@ Repositório de cliente da VTX, gerado por `scripts/bootstrap_projeto.sh`.
 - `docs/produto/PRD.md` — requisitos (Produto)
 - `docs/arquitetura.md` e `docs/adr/` — arquitetura e decisões (Arquiteto)
 - `docs/plano.md` — plano do incremento (Orquestrador)
+- `docs/instrucoes-template.md` — instruções complementares e contratos do template Python
 - `testes/plano.md` — plano de testes (QA)
 - `docs/runbook.md` — operação e rollback (DevOps/SRE)
 - `src/hello.py` e `tests/test_hello.py` — exemplo inicial (substitua pelo código do projeto)
@@ -20,7 +21,7 @@ Repositório de cliente da VTX, gerado por `scripts/bootstrap_projeto.sh`.
 
 ## Perfil e contratos dos documentos
 
-Ajuste `docs/perfil-projeto.yaml` ao tipo, risco e etapa reais. Os documentos de arquitetura, plano, runbook, suporte e instruções carregam um bloco `vtx-contract` com responsável, evidência e gate. Quando um artefato não se aplicar, registre justificativa objetiva; documentos condicionais tornam-se obrigatórios conforme perfil. A validação dos perfis e dos casos de não aplicável é executada pelo pipeline do vtx-core.
+Ajuste `docs/perfil-projeto.yaml` ao tipo, risco e etapa reais. Os documentos de arquitetura, plano, runbook, suporte e instruções complementares carregam um bloco `vtx-contract` com responsável, evidência e gate. Quando um artefato não se aplicar, registre justificativa objetiva; documentos condicionais tornam-se obrigatórios conforme perfil. A validação dos perfis e dos casos de não aplicável é executada pelo pipeline do vtx-core.
 
 ## Hook de segredos
 

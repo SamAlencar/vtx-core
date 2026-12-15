@@ -1,17 +1,10 @@
 # Changelog dos templates
 
-## 2026-12-15 — conjunto compartilhado 1.1.0
-
-- Atualizadas as instruções de uso geridas para explicitar o perfil do projeto e os contratos condicionais dos artefatos, preservando os portões A0–A3 e a revisão independente.
-- Tipos afetados: python, api, site e web, pois o arquivo gerido `docs/instrucoes-de-uso.md` é sincronizado para os quatro esqueletos.
-- Impacto em clientes já gerados: nenhuma atualização automática. A próxima sincronização explícita poderá substituir o arquivo gerido após backup; revisar diferenças locais antes de aplicar.
-
 ## 2026-12-15 — esqueleto python 1.1.0
 
-- Adicionado `docs/perfil-projeto.yaml` e contratos condicionais de arquitetura, plano, runbook, suporte e instruções.
+- Adicionados `docs/perfil-projeto.yaml` e `docs/instrucoes-template.md`, com contratos condicionais para arquitetura, plano, runbook, suporte e instruções complementares.
 - Perfil interno/baixo/planejamento mantém runbook e suporte como não aplicáveis mediante justificativa; perfil cliente, risco alto ou etapa de operação ativa os gates correspondentes.
 - Impacto em projetos já gerados: nenhum arquivo é alterado automaticamente. Aplicar os novos documentos e preencher o perfil manualmente ou gerar um novo projeto; validar os contratos antes de uso.
-
 
 Mudanças no conjunto compartilhado gerido por `scripts/sincronizar_regras.py` registram versão, motivo e impacto em cliente existente. O marcador `.vtx/template-version` identifica a versão aplicada desse conjunto; esqueletos específicos são copiados no bootstrap e exigem migração manual quando incompatíveis. Cliente defasado é avisado na ressincronização, nunca atualizado em silêncio.
 

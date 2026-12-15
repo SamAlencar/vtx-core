@@ -60,6 +60,7 @@
         "VERSION",
         "docs/adr/0000-modelo.md",
         "docs/arquitetura.md",
+        "docs/instrucoes-template.md",
         "docs/perfil-projeto.yaml",
         "docs/plano.md",
         "docs/produto/PRD.md",

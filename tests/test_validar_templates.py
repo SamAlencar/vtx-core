@@ -2,11 +2,9 @@
 
 import subprocess
 import unittest
+import yaml
 from pathlib import Path
 from tempfile import TemporaryDirectory
-
-import yaml
-
 from scripts.validar_templates import validar
 
 
@@ -17,7 +15,7 @@ DOCUMENTOS = {
     "plano": "docs/plano.md",
     "runbook": "docs/runbook.md",
     "suporte": "docs/suporte.md",
-    "instrucoes": "docs/instrucoes-de-uso.md",
+    "instrucoes": "docs/instrucoes-template.md",
 }
 
 
