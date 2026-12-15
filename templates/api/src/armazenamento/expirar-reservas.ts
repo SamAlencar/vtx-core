@@ -41,6 +41,10 @@ export async function expirarReservasLote(
     throw new Error("RPC de expiração de reservas indisponível");
   }
 
+  if (resposta === null || typeof resposta !== "object" || Array.isArray(resposta)) {
+    throw new Error("resposta inválida da RPC de expiração de reservas");
+  }
+
   if (resposta.error !== null && resposta.error !== undefined) {
     throw new Error("RPC de expiração de reservas indisponível");
   }
