@@ -1,4 +1,4 @@
-""""VTX-293: validação local de eventos JSONL sanitizados."""
+"""VTX-293: validação local de eventos JSONL sanitizados."""
 
 import contextlib
 import io
