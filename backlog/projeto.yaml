@@ -266,8 +266,15 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 25
-  status: a fazer
+  status: concluído
   entregavel: knowledge/engenharia/testes-e-qualidade.md
+  notas: >-
+    Status mestre sincronizado com o registro de conclusão já existente em
+    backlog/2026-10-22.yaml. A entrega knowledge/engenharia/testes-e-qualidade.md
+    foi produzida e verificada naquela rodada (pirâmide, critério de aceite
+    ligado a teste, metodologia, metas, checklist, fontes, links e unittest).
+    Não reabrir nem duplicar a tarefa; a divergência era somente o status mestre
+    desatualizado. A dependência da VTX-303 está satisfeita.
 - id: VTX-019
   titulo: Git e CI/CD
   fase: F2
@@ -3186,7 +3193,7 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 130
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: pyproject.toml + scripts/qualidade_cobertura.py + tests/test_cobertura.py + .github/workflows/testes.yml
   depende_de:
@@ -3202,3 +3209,11 @@ tarefas:
     módulo de regra de negócio incluído ficar abaixo de 80% de cobertura de linhas;
     testes automatizados demonstram sucesso em 80% ou mais e falha abaixo de 80%;
     o escopo e todas as exclusões têm justificativa versionada.
+    Dependência VTX-018 confirmada concluída pelo diário 2026-10-22. Implementação
+    existente inspecionada: pyproject.toml define três módulos de regra de negócio;
+    scripts/qualidade_cobertura.py aplica o limiar por módulo e publica resumo em
+    GITHUB_STEP_SUMMARY; tests/test_cobertura.py cobre aprovação em 80%, reprovação
+    abaixo do limiar, módulos ausentes, contagens inválidas e branches informativos;
+    .github/workflows/testes.yml executa cobertura + gate no job unittest. VTX-303
+    permanece em andamento até CI verde atual na HEAD exata, evidência atual por
+    módulo e revisão independente do aceite.
