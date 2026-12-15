@@ -427,6 +427,12 @@ documentos:
       - knowledge/operacao/suporte-e-sla.md
       - knowledge/operacao/devops-sre.md
       - knowledge/ferramentas/README.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Fluxo de manutenção corretiva, adaptativa, perfectiva e preventiva de sistema existente, com diagnóstico, testes de caracterização, mudança reversível e linha de base."
+      quando: "Quando a triagem classificar o projeto como manutenção/evolução ou uma entrega exigir correção, adaptação, melhoria ou prevenção em sistema existente."
+      nao_carregar_por_padrao: "Não carregar em projeto novo sem sistema legado nem como autorização para alterar produção; o fluxo técnico original e os portões de mudança continuam aplicáveis."
   - caminho: knowledge/seguranca/supply-chain.md
     tipo: politica
     curadoria: pendente
@@ -437,6 +443,12 @@ documentos:
       - docs/planos/2026-12-12-supply-chain.md
       - knowledge/INDEX.md
 
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política de seleção, fixação e acompanhamento de dependências de terceiros, licenças, lockfiles, SBOM e verificações no CI."
+      quando: "Ao avaliar ou adotar dependência, revisar origem/licença, atualizar versões, gerar inventário de componentes ou tratar achado de supply chain."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem dependência externa nem interpretar política como evidência de varredura executada ou aprovação automática de ferramenta."
   - caminho: knowledge/processos/fluxos/mvp-poc.md
     tipo: processo
     curadoria: pendente
@@ -447,6 +459,12 @@ documentos:
       - knowledge/processos/fluxos/sistema-web-saas.md
       - knowledge/processos/fluxos/site-landing-page.md
       - knowledge/processos/fluxo-entre-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de descoberta e validação de hipóteses por PoC, protótipo, MVP ou piloto, com escopo e critério de sucesso definidos antes da implementação."
+      quando: "Quando a triagem selecionar MVP/PoC ou a tarefa precisar testar viabilidade técnica, entendimento de interface ou hipótese de valor antes de investir no produto completo."
+      nao_carregar_por_padrao: "Não carregar para manutenção de produto existente nem confundir PoC/protótipo com produto pronto, piloto executado ou autorização de gasto."
   - caminho: knowledge/processos/fluxos/sistema-web-saas.md
     tipo: processo
     curadoria: pendente
@@ -457,6 +475,12 @@ documentos:
       - knowledge/processos/fluxos/api-integracoes.md
       - knowledge/seguranca/isolamento-clientes.md
       - knowledge/operacao/hospedagem-por-cliente.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de construção de sistema web/SaaS, incluindo requisitos, arquitetura, tenancy, incrementos verticais, testes e operação contínua."
+      quando: "Quando a triagem selecionar sistema web/SaaS ou uma entrega precisar planejar ou implementar módulo web com usuários, regras de negócio e persistência."
+      nao_carregar_por_padrao: "Não carregar para site institucional estático, app nativo ou integração sem interface própria; decisões de escopo, arquitetura e operação mantêm seus portões."
   - caminho: knowledge/processos/fluxos/site-landing-page.md
     tipo: processo
     curadoria: pendente
@@ -466,6 +490,12 @@ documentos:
       - knowledge/processos/fluxos/entrevista-cliente.md
       - knowledge/ferramentas/hospedagem/vercel.md
       - knowledge/ferramentas/ci-cd/cloudflare.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de produção de site institucional ou landing page, cobrindo conteúdo, UX, SEO, acessibilidade, implementação e validação da conversão."
+      quando: "Quando a triagem selecionar site/landing page ou outro fluxo precisar de uma superfície pública de conteúdo ou conversão."
+      nao_carregar_por_padrao: "Não carregar para aplicações com regras de negócio complexas nem assumir publicação, domínio, serviço pago ou coleta de leads sem decisão aplicável."
   - caminho: knowledge/processos/fluxos/entrevista-cliente.md
     tipo: processo
     curadoria: pendente
@@ -476,6 +506,12 @@ documentos:
       - knowledge/processos/engenharia-de-requisitos.md
       - knowledge/processos/pesquisa-de-dominio.md
       - knowledge/templates/historia-de-usuario.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Roteiro de descoberta e elicitação para entender problema, usuários, comportamento passado, restrições e resultados desejados antes de definir solução e backlog."
+      quando: "No início da descoberta de qualquer projeto, após triagem, para preparar ou conduzir entrevista e sintetizar briefing e requisitos."
+      nao_carregar_por_padrao: "Não carregar em execução técnica sem etapa de descoberta nem tratar opiniões, elogios ou hipóteses como evidência de demanda ou aceite."
   - caminho: knowledge/seguranca/isolamento-clientes.md
     tipo: politica
     curadoria: pendente
@@ -487,6 +523,12 @@ documentos:
       - projects/README.md
       - tests/test_isolamento_clientes.py
 
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política e ADR de separação de repositórios, contexto, código, dados e credenciais por cliente/produto."
+      quando: "Ao criar, revisar ou operar repositório de cliente, definir fronteiras de contexto ou verificar que artefatos de clientes distintos não sejam misturados."
+      nao_carregar_por_padrao: "Não carregar em tarefas internas sem contexto de cliente; não autoriza criar repositório, alterar permissões ou mover dados sem os portões exigidos."
   - caminho: knowledge/processos/fluxos/api-integracoes.md
     tipo: processo
     curadoria: pendente
@@ -497,6 +539,12 @@ documentos:
       - knowledge/ferramentas/README.md
       - knowledge/tecnologia/stack-de-referencia.md
       - templates/api/README.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de entrega de APIs, webhooks e integrações, com contrato primeiro, estilos síncrono/assíncrono/lote, idempotência e adaptadores."
+      quando: "Quando a triagem selecionar API/integrações ou uma entrega precisar conectar sistemas, expor contrato ou trocar dados com parceiro."
+      nao_carregar_por_padrao: "Não carregar em funcionalidades sem integração nem iniciar conexão real, compartilhar credenciais ou contatar parceiro sem autorização."
   - caminho: knowledge/processos/fluxos/app-mobile.md
     tipo: processo
     curadoria: pendente
@@ -507,6 +555,12 @@ documentos:
       - knowledge/processos/fluxos/api-integracoes.md
       - knowledge/ferramentas/README.md
       - knowledge/tecnologia/stack-de-referencia.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de desenvolvimento de aplicativo Android/iOS, incluindo requisitos de plataforma, UX, arquitetura, integração, testes em aparelho e distribuição."
+      quando: "Quando a triagem selecionar app mobile ou uma entrega exigir aplicativo instalado e recursos nativos do dispositivo."
+      nao_carregar_por_padrao: "Não carregar em sistemas web responsivos ou APIs sem aplicativo; não implica publicação em loja, assinatura ou uso de serviço pago."
   - caminho: knowledge/seguranca/lgpd-compliance.md
     tipo: guia
     curadoria: pendente
@@ -517,6 +571,12 @@ documentos:
       - knowledge/tecnologia/modelagem-de-dados.md
       - knowledge/processos/fluxos/agente-ia.md
       - knowledge/processos/governanca-e-aprovacoes.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Guia técnico para incorporar requisitos de proteção de dados, minimização, acesso, retenção e controles de privacidade no desenvolvimento."
+      quando: "Ao modelar dados pessoais, revisar requisitos técnicos de privacidade ou preparar controles de LGPD para um projeto."
+      nao_carregar_por_padrao: "Não carregar como parecer jurídico nem decidir base legal, papéis, retenção contratual, DPA ou comunicação de incidente; essas decisões permanecem com o cliente/Samuel e assessoria jurídica."
   - caminho: knowledge/gestao/gestao-de-projetos.md
     tipo: guia
     curadoria: pendente

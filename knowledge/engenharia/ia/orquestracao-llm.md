@@ -56,7 +56,8 @@ const resultado = await executarAgente({
 
 A função retorna classe, referência do modelo, orçamento máximo de saída e motivo da decisão. Não há provedor conectado por esta entrega; a função pura não chama provedor. O limiar padrão de 4.000 caracteres é configurável e não equivale a tokens nem constitui benchmark. `fallbackAutorizado` é apenas ilustrativo: não existe fallback padrão nem autorização inferida pela função.
 
-O harness atual usa `generateText`; este incremento não declara streaming operacional. O contrato de transporte `iterarTextoSeguro` em `streaming-seguro.ts` aceita somente fragmentos textuais, preserva a ordem, ignora fragmentos vazios e sinaliza cancelamento como `StreamingInterrompidoError`, com a quantidade já emitida. A verificação ocorre em fronteiras de fragmentos; o consumidor deve encerrar a resposta como incompleta e não concatenar fallback/retry após qualquer emissão. O adaptador AI SDK/SSE e a integração com runtime permanecem pendentes.
+O harness atual usa `generateText`; este incremento não declara streaming operacional. O contrato de transporte `iterarTextoSeguro` em `streaming-seguro.ts` aceita somente fragmentos textuais, preserva a ordem e ignora fragmentos vazios. O `AbortSignal` interrompe imediatamente a espera do consumidor por `next()`, sinaliza `StreamingInterrompidoError` com a quantidade emitida e solicita `return()` no iterador de origem sem aguardar seu encerramento. A fonte precisa implementar `return()` para receber esse pedido; uma operação interna que ignore o contrato não pode ser forçada a parar. O consumidor deve encerrar a resposta como incompleta e não concatenar fallback/retry após qualquer emissão. O adaptador AI SDK/SSE e a integração com runtime permanecem pendentes.
+
 ## 4. Checklist
 
 - [x] Critério de roteamento escrito e testado (matriz pedido → classe/modelo), com função pura e testes de fronteira em Vitest.
@@ -65,7 +66,7 @@ O harness atual usa `generateText`; este incremento não declara streaming opera
 - [ ] Prazo total com `AbortSignal` cobrindo tools (`AGENT_TIMEOUT_MS`); limites de passos e tokens.
 - [ ] Fallback configurado somente com autorização explícita para a mesma classe de dados; 401/403 não repetem o modelo principal na execução.
 - [ ] Saída estruturada validada integralmente antes de qualquer efeito; fallback de chamada não é cascata de schema.
-- [ ] Streaming apenas para texto destinado a pessoa; cancelamento aborta no servidor e não reinicia resposta já parcialmente emitida.
+- [ ] Streaming apenas para texto destinado a pessoa; cancelamento interrompe a espera pendente do consumidor e solicita o encerramento do iterador; resposta parcial permanece incompleta.
 - [ ] Logs sem prompt, segredo ou dado pessoal.
 - [ ] Provedor novo, credencial, envio de dados ou plano pago sujeitos a A2 ([governança](../../processos/governanca-e-aprovacoes.md)).
 
