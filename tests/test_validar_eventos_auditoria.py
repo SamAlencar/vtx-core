@@ -88,7 +88,7 @@ class TestValidarEventosAuditoria(unittest.TestCase):
         self.assertNotIn(marcador, " ".join(erros))
 
     def test_json_excessivamente_aninhado_falha_sem_traceback(self):
-        linha = "[" * 2000 + "0" + "]" * 2000
+        linha = "[" * 10000 + "0" + "]" * 10000
         with tempfile.TemporaryDirectory() as diretorio:
             caminho = self.gravar(diretorio, linha)
             quantidade, erros = validar_arquivo(caminho)
