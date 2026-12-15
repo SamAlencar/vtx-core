@@ -16,7 +16,7 @@ Este documento define o padrão; não cria conta, não inicia sessão, não conc
 
 ## 2. Portão de aprovação por ferramenta
 
-Antes de qualquer autenticação, o responsável pelo projeto deve registrar e obter aprovação A2 individual para a ferramenta e o caso de uso. A decisão deve identificar:
+Antes de qualquer autenticação, o responsável pelo projeto deve registrar o pedido e obter aprovação A2 individual do Samuel, conforme [governança e aprovações](../processos/governanca-e-aprovacoes.md), para a ferramenta e o caso de uso. O responsável operacional pela conta não substitui o aprovador A2. A decisão deve identificar:
 
 1. ferramenta, organização/tenant e URL oficial de acesso (sem URL privada com token);
 2. finalidade concreta e tarefa que justifica o acesso;
