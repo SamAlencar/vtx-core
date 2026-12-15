@@ -138,7 +138,7 @@ A VTX, quando operadora, presta assistência técnica ao controlador e não resp
 
 Manter no runbook do projeto o canal de escalonamento e a obrigação de avisar imediatamente o controlador quando houver suspeita de incidente com dado pessoal. Preservar evidência na fonte autorizada, conter dentro das permissões aprovadas e não apagar rastros nem fazer comunicação externa por conta própria.
 
-O controlador avalia risco/dano relevante e decide a comunicação à ANPD e aos titulares nos prazos da regulamentação aplicável. A equipe técnica fornece fatos verificáveis: sistemas afetados, categorias, janela conhecida, medidas de contenção e limitações. Registrar todo incidente conforme a política e o prazo legal aplicável; não incluir conteúdo pessoal no relatório público.
+O controlador avalia risco/dano relevante e decide a comunicação à ANPD e aos titulares nos prazos da regulamentação aplicável; quando incidente sujeito à Resolução CD/ANPD nº 15/2024, observar a comunicação em até três dias úteis (art. 6º) e as hipóteses e regras de complementação previstas na norma. A equipe técnica fornece fatos verificáveis: sistemas afetados, categorias, janela conhecida, medidas de contenção e limitações. Registrar todo incidente, comunicado ou não, por no mínimo cinco anos, conforme a Resolução CD/ANPD nº 15/2024, art. 10; não incluir conteúdo pessoal no relatório público.
 
 ## 8. Fornecedores, compartilhamento e transferência internacional
 
