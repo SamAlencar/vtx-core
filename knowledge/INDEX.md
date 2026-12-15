@@ -228,3 +228,8 @@ Os dez registros já existiam no catálogo. As referências locais registradas f
 - Classe: 25 operacionais, 34 de desenvolvimento, 1 histórico/referência e 11 sem classificação.
 - Carga: 3 prioritários enxutos e 57 sob demanda.
 - A classificação cobre 60 registros; a curadoria segue independente e VTX-300 permanece parcial.
+
+
+### VTX-300 — auditoria de curadoria, lote 25
+
+O lote 25 verificou individualmente dez registros operacionais com curadoria pendente, priorizando carga prioritária e operacional: contas de serviço, auditoria de acessos, cofre de segredos, porta para produção, governança e aprovações, atualização de dependências, pontos de aprovação, operação de agentes, backup/restauração e suporte/SLA. A evidência disponível comprova conteúdo, finalidade, proveniência ou papéis do processo, mas não comprova em conjunto proprietário documental, aceite de maturidade e data efetiva de revisão. Por isso, nenhum registro foi promovido; os dez permanecem explicitamente pendentes. Relatório: [auditoria do lote 25](../docs/evidencias/vtx-300-lote-25-auditoria-curadoria-2026-12-15.md). Contagem inalterada: 110 registros, 104 pendentes, 6 completos e nenhum sem registro.
