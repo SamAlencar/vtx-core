@@ -46,6 +46,7 @@
         ".github/skills/ifc-web/SKILL.md",
         ".github/skills/verification-before-completion/SKILL.md",
         ".github/skills/writing-plans/SKILL.md",
+        ".pre-commit-config.yaml",
         ".vscode/mcp.json",
         "docs/instrucoes-de-uso.md"
       ],
@@ -217,7 +218,7 @@
     },
     "web": {
       "diretorio": "web-next",
-      "versao": "1.5.0",
+      "versao": "1.6.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/agentes.mdc",
@@ -325,6 +326,7 @@
         "src/agentes/tools/exemplo.ts",
         "src/dominio/AGENTS.md",
         "src/dominio/exemplo/index.ts",
+        "src/multitenant/politica.ts",
         "supabase/functions/disparar-worker-agente/index.ts",
         "supabase/migrations/20261127000000_acoes_pendentes.sql",
         "supabase/migrations/20261204000000_memoria_sessao.sql",
@@ -352,10 +354,12 @@
         "tests/unit/fronteiras.test.ts",
         "tests/unit/harness.test.ts",
         "tests/unit/medicao-byok.test.ts",
+        "tests/unit/multitenant-politica.test.ts",
         "tests/unit/migracao-acoes-rls.test.ts",
         "tests/unit/migracao-jobs-rls.test.ts",
         "tests/unit/migracao-memoria-rls.test.ts",
         "tests/unit/modulos-auth.test.ts",
+        "tests/unit/modulos-consumidor.test.ts",
         "tests/unit/modulos-rls.test.ts",
         "tests/unit/monitor.test.ts",
         "tests/unit/roteamento.test.ts",
