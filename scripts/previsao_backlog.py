@@ -20,6 +20,7 @@ PESO = {"P": 1, "M": 1, "G": 2}  # unidades de esforço equivalentes; G será de
 PESO_SEM_TAMANHO = 1
 JANELA_DIAS = 28
 EXECUTAVEIS = {"a fazer", "em andamento"}
+FASES_PILOTO = {"F11", "F13"}  # pilotos: acompanhamento (F11) e plataforma-projetos (F13); subtotal fora deles no resumo
 
 
 def _quantil(valores: list[float], q: float) -> float:
@@ -123,12 +124,17 @@ def prever(projeto: dict, dias: list[dict]) -> dict:
     memo: dict = {}
     fases: dict[str, dict] = {}
     acum, ondas_max = 0, 0
+    fora_tarefas, fora_itens, fora_ondas = 0, 0, 0
     for t in ts:
         f = fases.setdefault(t["fase"], {"exec": 0, "itens": 0, "aguardando": 0, "itens_ag": 0, "ondas_ag": 0, "g": 0})
         f["g"] += str(t.get("tamanho", "")).upper() == "G"  # coluna "G a refinar"
         if t["status"] in EXECUTAVEIS:
             acum += peso(t)
             ondas_max = max(ondas_max, _ondas(t, por_id, memo))
+            if t["fase"] not in FASES_PILOTO:
+                fora_tarefas += 1
+                fora_itens += peso(t)
+                fora_ondas = max(fora_ondas, _ondas(t, por_id, memo))
             f["exec"] += 1
             f["itens"] += peso(t)
             f["otimista"] = _corridos(acum, tp["p50"], 1, tp["fracao"])
@@ -152,6 +158,10 @@ def prever(projeto: dict, dias: list[dict]) -> dict:
         "otimista": _corridos(acum, tp["p50"], 1, tp["fracao"]),
         "realista": _corridos(acum, tp["p15"], ondas_max, tp["fracao"]),
         "itens_ag": itens_ag,
+        "tarefas_fora_pilotos": fora_tarefas,
+        "itens_fora_pilotos": fora_itens,
+        "otimista_fora_pilotos": _corridos(fora_itens, tp["p50"], 1, tp["fracao"]),
+        "realista_fora_pilotos": _corridos(fora_itens, tp["p15"], fora_ondas, tp["fracao"]),
         "tudo_otimista": _corridos(acum + itens_ag, tp["p50"], 1, tp["fracao"]),
         "tudo_realista": _corridos(acum + itens_ag, tp["p15"], max(ondas_max, ondas_ag), tp["fracao"]),
     }
@@ -206,6 +216,7 @@ def secao_markdown(prev: dict, nomes: dict) -> list[str]:
     out += [
         "",
         f"- **Geral, só executáveis ({_quantidade(g['tarefas'], 'tarefa', 'tarefas')}; {_quantidade(g['itens'], 'unidade de esforço', 'unidades de esforço')}):** otimista {_data(b, g['otimista'])}, realista {_data(b, g['realista'])}.",
+        f"- **Fora dos pilotos (F11/F13), só executáveis ({_quantidade(g['tarefas_fora_pilotos'], 'tarefa', 'tarefas')}; {_quantidade(g['itens_fora_pilotos'], 'unidade de esforço', 'unidades de esforço')}):** otimista {_data(b, g['otimista_fora_pilotos'])}, realista {_data(b, g['realista_fora_pilotos'])}. Os pilotos seguem nas linhas por fase e no geral acima.",
         f"- **Backlog inteiro ({_quantidade(g['tarefas'] + g['tarefas_ag'], 'tarefa', 'tarefas')}; {_quantidade(g['itens'] + g['itens_ag'], 'unidade de esforço', 'unidades de esforço')}), se todas as liberações viessem na data-base:** "
         f"otimista {_data(b, g['tudo_otimista'])}, realista {_data(b, g['tudo_realista'])}. "
         "Cada semana de espera por liberação empurra essas datas.",
