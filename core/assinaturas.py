@@ -156,8 +156,12 @@ def aplicar_evento(conta: ContaAssinatura, evento: dict) -> str:
             conta.estado = "carencia"
             conta.carencia_termina_em = ocorrido_em + timedelta(days=CARENCIA_DIAS)
     elif tipo == "pagamento.regularizado":
-        conta.estado = "ativa"
+        # Regularização restaura carência/suspensão e zera o saldo devedor
+        # de reembolso; não descancela uma assinatura cancelada.
+        if conta.estado in ("carencia", "suspensa"):
+            conta.estado = "ativa"
         conta.carencia_termina_em = None
+        conta.saldo_devedor = 0
     elif tipo == "assinatura.cancelada":
         # Acesso e créditos valem até o fim do ciclo já pago; a virada
         # sem renovação é que encerra (ver encerrar_ciclo).

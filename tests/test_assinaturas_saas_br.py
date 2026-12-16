@@ -261,6 +261,13 @@ class TestReembolso(unittest.TestCase):
         self.assertEqual(conta.saldo_devedor, 40)
         with self.assertRaises(AssinaturaErro):
             conta.consumir(1)
+        aplicar_evento(
+            conta,
+            evento(
+                "evt-4", "pagamento.regularizado", quando=T0 + timedelta(hours=3)
+            ),
+        )
+        self.assertEqual(conta.saldo_devedor, 0)
 
 
 class TestContratoDocumental(unittest.TestCase):
