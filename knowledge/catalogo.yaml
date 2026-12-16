@@ -1038,8 +1038,12 @@ documentos:
   - caminho: knowledge/seguranca/cofre-de-segredos.md
     tipo: politica
     curadoria: pendente
-    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Fechamento VTX-289 em 2026-12-15: executor de referência e testes sintéticos referenciados abaixo, evidência em docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md. Isso comprova proveniência e o fechamento da tarefa, não maturidade, proprietário ou data de revisão; curadoria segue pendente."
     referencias:
+      - scripts/executor_seguro.py
+      - scripts/executor_seguro_registro.json
+      - tests/test_executor_seguro.py
+      - docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md
       - tests/test_segredos.py
       - docs/planos/2026-12-12-segredos.md
       - knowledge/seguranca/rotacao-de-segredos.md

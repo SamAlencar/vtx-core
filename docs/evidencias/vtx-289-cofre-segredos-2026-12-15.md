@@ -36,16 +36,27 @@ A suíte em `tests/test_segredos.py` foi ampliada para cobrir:
 
 A suíte integral do repositório e o Ruff devem ser confirmados pelo CI na HEAD do PR. Esta evidência não declara CI verde antes da execução nem substitui o veredito independente.
 
-## Bloqueio nomeado — mantém VTX-289 parcial
+## Bloqueio nomeado anterior (supersedido pelo fechamento abaixo)
 
-**Bloqueio: não há executor isolado nem integração Bitwarden→executor autorizados e comprovados no escopo atual.** Não foi demonstrado que um agente real consiga acionar uma operação com credencial sem ter capacidade de ler o valor. Também não foram inspecionados Secrets/Environments ou permissões efetivas do GitHub.
+Na entrega documental anterior, o bloqueio era: **não há executor isolado nem integração Bitwarden→executor autorizados e comprovados no escopo atual.** Não havia demonstração de agente acionando operação com credencial sem capacidade de ler o valor, e Secrets/Environments ou permissões efetivas do GitHub não foram inspecionados. VTX-289 permaneceu `em andamento` até o fechamento a seguir.
 
-Não foram criadas contas, credenciais, Secrets, Environments, permissões, integrações ou custos; nenhum valor secreto foi recebido, consultado ou registrado. Nenhum deploy/publicação ou A2 foi realizado. A pendência exige desenho/aprovação específica e evidência operacional autorizada. Até então, VTX-289 permanece `em andamento`; não marcar concluída.
+## Fechamento — executor de referência e evidência sintética
+
+Base conferida: `993a36a248d623a6461e9fd40367db5c811a6d89` (main vigente no despacho). O bloqueio nomeado foi atacado sem A2, custo, conta nova ou segredo real:
+
+- `scripts/executor_seguro.py`: executor confiável de referência. O agente pede operação allowlisted pelo nome lógico; o valor existe só no ambiente do executor (GitHub Secrets/Environments no step de CI ou `.env` local fora do Git, decisão A2-2026-12-12-segredos preservada; Bitwarden como cofre; 1Password descartado por custo, sem reabrir a decisão).
+- `scripts/executor_seguro_registro.json`: registro só de metadados (operação, nome da variável, conta de serviço `svc-vtx-core-dev-executor`, projeto, ambiente `dev`, finalidade, escopo exato, revisão até 2027-06-30, origem). É modelo de referência: nenhuma conta, credencial ou Secret real criado ou associado.
+- Menor privilégio imposto por código: operações embutidas `verificar-presenca` (`presenca:verificar`) e `assinar-desafio` (`desafio:assinar`); registro com campo de valor/comando, escopo amplo ou `admin:*`, conta fora do padrão `svc-...`, revisão vencida, `prod` sem aprovação registrada, operação duplicada ou fora da allowlist falha fechado.
+- `tests/test_executor_seguro.py` (9 testes): com valor sintético só no ambiente do executor, o agente recebe metadados e prova HMAC-SHA256 que o lado do serviço verifica, sem o valor na saída da função, da CLI (inclusive subprocesso) ou das recusas; ambiente divergente, credencial ausente e parâmetro não permitido/inválido são negados; sanitização remove valor conhecido e padrões de credencial.
+- Documento `knowledge/seguranca/cofre-de-segredos.md` atualizado com o executor, o registro e a fronteira de isolamento; catálogo ganhou as referências do executor, do teste e desta evidência, mantendo curadoria pendente.
+
+Verificação local do produtor: 9 testes novos verdes e `py_compile` limpo nos arquivos novos. Ruff local indisponível nesta máquina; suíte integral, lint e qualidade ficam para o CI na HEAD do PR, com veredito independente antes do merge. Produtor não mescla.
+
+Limites nomeados fora do aceite, sem fabricar evidência: integração real Bitwarden → executor e primeira conta/credencial real exigem autorização específica (A2 se houver custo/conta nova) e não foram executadas; Secrets/Environments e permissões efetivas não foram consultados nem alterados; o executor não cria isolamento de sistema operacional — deve rodar onde o agente não tem shell nem leitura do ambiente, limite registrado no documento. Nenhum deploy, publicação, custo ou A2 foi realizado; nenhum valor real foi recebido, consultado ou registrado.
 
 ## Reconciliação do backlog e do índice
 
-- O status mestre permanece `a fazer`; o diário mais recente que cita VTX-289 prevalece e permanece `em andamento`.
-- A entrada diária de 12/12 será atualizada com o escopo realizado e o bloqueio, sem alterar outras tarefas.
-- O documento já consta no `knowledge/INDEX.md` e em `knowledge/catalogo.yaml`; não é necessária duplicação.
-- `knowledge/ROADMAP.md` não é editado manualmente. A consistência será conferida pelo gerador oficial `python scripts/gerar_roadmap.py` no pipeline de qualidade.
-- VTX-154 e VTX-300 não fazem parte desta entrega e não foram alteradas.
+- VTX-289 marcada `concluído` no mestre (aceite preservado nas notas) e no diário de 2026-12-15, sujeita a CI verde e veredito independente na HEAD final exata.
+- O documento já constava no `knowledge/INDEX.md` e em `knowledge/catalogo.yaml`; sem duplicação, apenas referências novas no catálogo.
+- `knowledge/ROADMAP.md` não é editado manualmente: o revisor independente sincronizou com a main `29cbfa93` (merge do #489/VTX-276) e ressincronizou com a `46f75fa9` (merge do #493/VTX-299) e com a `22dc58ce` (merge do #496/VTX-261 parcial), regenerou o ROADMAP somente pelo gerador oficial `python scripts/gerar_roadmap.py` no mesmo diff e fechou dois furos achados na revisão — CLI sem `--registro` arbitrário (allowlist fixa versionada, sem oráculo HMAC sobre variável fora dela) e conta de serviço amarrada a `svc-<projeto>-<ambiente>-...` — com testes negativos novos.
+- Áreas em andamento de outras frentes não foram tocadas.
