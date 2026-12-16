@@ -145,6 +145,7 @@ class TestContratoMemoria(unittest.TestCase):
             )
             self.assertEqual(retomada.returncode, 0, retomada.stdout + retomada.stderr)
             self.assertIn("checkpoint ok", retomada.stdout)
+            self.assertIn("Próximo passo: executar pytest e corrigir falhas", retomada.stdout)
 
 
 if __name__ == "__main__":
