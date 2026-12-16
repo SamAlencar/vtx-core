@@ -281,8 +281,9 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 26
-  status: a fazer
+  status: concluído
   entregavel: knowledge/engenharia/git-e-ci-cd.md
+  notas: 'Reconciliação e alinhamento em 2026-12-16: o diário de 2026-10-22 já registrava a tarefa como concluída e ela já estava fora do ROADMAP gerado, com o mestre defasado em a fazer. O guia foi alinhado ao estado real (jobs e controles de .github/workflows/testes.yml, ruleset 29515867 sem aprovação formal obrigatória, auto-merge desabilitado, sem workflow de deploy automático do núcleo), com exercício sintético em docs/evidencias/vtx-019-exercicio-git-ci-cd-2026-12-16.md e teste de contrato em tests/test_git_ci_cd_doc.py. PR duplicado #535 fechado sem merge na revisão do par; pacote de referência é o PR #538. Limites: revisão independente segue regra operacional, não exigência do ruleset (VTX-250); identidade GitHub distinta é a VTX-227; publicação/deploy segue A2.'
 - id: VTX-020
   titulo: Segurança no desenvolvimento (OWASP, SSDF)
   fase: F3
