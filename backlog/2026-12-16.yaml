@@ -1403,7 +1403,7 @@ tarefas:
   - id: VTX-204
     titulo: "Build técnico do site da VTX"
     area: "Templates"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-produtor-vtx"
     decisoes_a2: [A2-2026-005]
     notas: |
@@ -1462,6 +1462,39 @@ tarefas:
       ou autorizar o app GitHub da Cloudflare no
       repositório, e validar a URL do preview.
       Produtor não mescla.
+      Fechamento em 2026-12-16 ~18:26-18:30
+      (America/Sao_Paulo): Samuel escolheu a opção mais
+      robusta (integração Git), instalou/autorizou o app
+      Cloudflare Workers and Pages somente no repositório
+      privado SamAlencar/vtx-systems-site e concluiu o
+      vínculo no painel, destravando a API. Projeto Pages
+      gratuito vtx-systems-site-preview criado pela API
+      conectado ao GitHub (owner SamAlencar, repo
+      vtx-systems-site), branch de produção producao
+      (criada no repo na mesma HEAD da main),
+      production_deployments_enabled=false,
+      preview_deployment_setting=custom com
+      preview_branch_includes=[main], build
+      npm run build, saída out. Deployment preview
+      68ce2114-2568-4929-9b54-bd325b9624a7, branch main,
+      commit 0a364dba1b5e59e1e3ff5fe7a18af210e567c661,
+      ambiente preview, stage deploy success, URL
+      https://68ce2114.vtx-systems-site-preview.pages.dev
+      e alias
+      https://main.vtx-systems-site-preview.pages.dev.
+      Página inicial e /privacidade validadas no ar
+      (controlador e contato confirmados na página).
+      Deployments automáticos do projeto duplicado
+      vtx-site-template desligados (production false,
+      preview none). Sem produção, domínio ou custo;
+      decisão A2-2026-005. Aceite integral evidenciado:
+      site publicado em hospedagem gratuita (Cloudflare
+      Pages Free, preview), aviso de privacidade no ar e
+      Lighthouse >= 90 já evidenciado (mobile mediana 94,
+      desktop 100). VTX-204 concluída com evidência em
+      docs/evidencias/vtx-204-preview-cloudflare-2026-12-16.md.
+      Produção/domínio próprio seguem fora desta tarefa e
+      exigem nova decisão A2. Produtor não mescla.
 
   - id: VTX-246
     titulo: "med-hub HU-04: aceite de termos com versão, data e hora"
