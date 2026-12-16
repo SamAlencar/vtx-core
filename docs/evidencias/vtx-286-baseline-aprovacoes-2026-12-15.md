@@ -29,7 +29,7 @@ Data da coleta: 2026-12-15 (horário local de Brasília). Repositório de consol
 | Pedido A2 de fase | 1 | Liberação F11, anterior às entregas |
 | IDs A2 distintos vinculados | 1 | A2-2026-001, referenciado em cinco entregas |
 | Vínculos tarefa–ID A2 | 5 | Um vínculo por tarefa; não são cinco aprovações |
-| Revisões independentes aprovadas | 5/5 | Uma revisão/veredito por entrega |
+| Revisões independentes aprovadas | 6/6 PRs | Cinco tarefas; VTX-115 teve revisão no PR principal e no auxiliar |
 | Agrupamentos A0/A1 observados | Não medido | Os registros não demonstram operações relacionadas e reversíveis de mesmo escopo |
 | Oportunidades de agrupamento A0/A1 | Não medido | Ausência de evidência não significa ausência de oportunidade |
 
