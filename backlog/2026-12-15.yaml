@@ -1,5 +1,12 @@
 data: "2026-12-15"
 tarefas:
+  - id: VTX-010
+    titulo: "Fluxo de trabalho entre agentes (SOP)"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação documental do estado administrativo observável em 15/12/2026. Ruleset 29515867 ativo na main exige PR e checks unittest, lint-python, qualidade e ci-required; bloqueia exclusão e non-fast-forward. Ainda não exige aprovação (required_approving_review_count=0) nem resolução de conversas (required_review_thread_resolution=false); allow_auto_merge=false. Endpoint de detalhes de proteção inacessível à integração e recusa de push direto não ensaiada. Nenhuma configuração administrativa alterada. VTX-010 permanece parcial: VTX-227 (review autenticado por identidade diferente na futura operação com clientes) e VTX-250 (completar gates administrativos e evidência de push recusado). PR #220 e PR #234 preservados como evidência histórica; sem nova conclusão ou A2.
   - id: VTX-300
     titulo: "Metadados de maturidade e descoberta da base de conhecimento"
     area: "Base de Conhecimento"
@@ -939,8 +946,8 @@ tarefas:
     notas: >-
       Fechamento com a evidência de uso real que faltava, em
       docs/evidencias/vtx-012-uso-real-2026-12-15.md, sobre a main
-      6804e376 (80 pendentes; 79 com este fechamento): quadro do diário
-      do dia com 29 concluídas, 8 em andamento parciais nomeadas e
+      d03a8928 (80 pendentes; 79 com este fechamento): quadro do diário
+      do dia com 29 concluídas, 9 em andamento parciais nomeadas e
       VTX-030 aguardando; throughput
       reproduzido dos diários pelo método de estimativas (janela de 28
       dias, 12 dias ativos, P50 8,5 e P15 5,9 tarefas por dia ativo,

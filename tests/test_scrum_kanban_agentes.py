@@ -91,9 +91,9 @@ class TestEvidenciaUsoReal(unittest.TestCase):
 
     def test_quadro_do_dia_confere_com_o_diario(self):
         concluidas = self._ids_listados("Concluídas no dia (29)")
-        em_andamento = self._ids_listados("Em andamento no dia (8)")
+        em_andamento = self._ids_listados("Em andamento no dia (9)")
         self.assertEqual(len(concluidas), 29)
-        self.assertEqual(len(em_andamento), 8)
+        self.assertEqual(len(em_andamento), 9)
         for tarefa in concluidas:
             self.assertEqual(self._status_no_diario(tarefa), "concluído", tarefa)
         for tarefa in em_andamento:
