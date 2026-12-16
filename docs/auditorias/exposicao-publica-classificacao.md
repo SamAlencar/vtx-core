@@ -162,3 +162,41 @@ cobertura (B-07/B-09) e, se quiser cobertura plena dos outros três pelo
 agendamento, um token de leitura próprio. Nenhuma visibilidade,
 permissão, publicação, workflow externo ou artefato foi alterado;
 ROADMAP não muda enquanto o status efetivo continuar pendente.
+
+## 12. Inventário completo do owner: nove repositórios (2026-12-16)
+
+A rodada completa está em
+[evidência VTX-302 do inventário do owner](../evidencias/vtx-302-inventario-owner-2026-12-16.md).
+As rodadas anteriores inventariaram os repositórios referenciados pelo
+`vtx-core`; o inventário do owner mostra **nove repositórios, todos
+públicos**: além dos quatro conhecidos, `4medco-med-hub`,
+`acestep-runpod`, `percept-drive`, `pub-policy` (Pages legacy) e
+`tek-token` estavam fora da matriz. Secret scanning e push protection
+estão habilitados, com 0 alertas abertos, em `painel-central`,
+`acestep-runpod`, `pub-policy` e `tek-token`; desabilitados em
+`vtx-core`, `vtx-acompanhamento`, `plataforma-projetos`,
+`4medco-med-hub` e `percept-drive`. Só o `vtx-core` tem branch padrão
+protegida. Totais: 699 artefatos, 4.270 runs, uma release pública sem
+assets (`percept-drive` `v1.0.0`).
+
+Amostra nova de conteúdo, só por contagens: dois artefatos
+`.dockerbuild` do `acestep-runpod` (gzip, não ZIP — o auditor passou a
+descomprimir gzip com teto e escanear) e o `github-pages` mais recente
+do painel, sem token/chave/CPF/bearer; logs inteiros de jobs do
+`4medco-med-hub`, `acestep-runpod` e `pub-policy`, sem padrão sensível
+e com atribuições mascaradas. Amostra acumulada: 7 de 699 artefatos e
+11 logs de 4.270 runs; ausência absoluta não é afirmada.
+
+Classificação: `4medco-med-hub` é **interno exposto presumido**
+(piloto referenciado, público, sem secret scanning nem proteção);
+`acestep-runpod`, `percept-drive`, `pub-policy` e `tek-token` são
+**públicos com intenção não registrada no `vtx-core`**. Novo achado
+B-10 (médio): cinco repositórios públicos fora do inventário —
+encaminhamento executado nesta rodada (inventário do owner e cobertura
+contínua ampliada para os nove, com `workflow_dispatch` somente-leitura
+para provar o run sem esperar o agendamento) e restante A2 de Samuel:
+confirmar a intenção dos quatro não referenciados e decidir sobre
+secret scanning/proteção (B-07/B-09 ampliados) e token de leitura para
+cobertura plena dos outros oito pelo agendamento. Nenhuma visibilidade,
+permissão, proteção, publicação ou artefato foi alterado; ROADMAP não
+muda enquanto o status efetivo continuar pendente.
