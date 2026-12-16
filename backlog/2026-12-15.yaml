@@ -752,3 +752,34 @@ tarefas:
       regenerar só pelo gerador oficial no mesmo diff. Sem A2 nova,
       custo, publicação, deploy, segredo, dado pessoal ou alteração
       administrativa. Produtor não mescla.
+
+  - id: VTX-291
+    titulo: "Dado pessoal e LGPD por projeto"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Pacote completo do aceite neste PR sobre a main 73c8e6db: o guia
+      knowledge/seguranca/lgpd-por-projeto.md já existia com registro
+      preenchível, matriz de acesso, retenção/eliminação, fornecedores,
+      direitos, incidentes e checklist, mas a VTX-291 seguia a fazer e o
+      registro era só prosa. Fechamento com registro estruturado
+      verificável por scripts/validar_registro_lgpd.py (fail-closed:
+      placeholder, finalidade genérica, artigo incompatível com a classe
+      do dado, legítimo interesse sem balanceamento, consentimento sem
+      revogação, retenção indefinida, função genérica, agente de IA em
+      conteúdo de produção sem exceção aprovada, transferência sem
+      mecanismo, checklist pendente e dado pessoal real no registro
+      reprovam), exemplo sintético completo sem dado pessoal real em
+      docs/evidencias/vtx-291-registro-sintetico.yaml (três linhas
+      categoria/finalidade, checklist de 11 itens sem pendência) e
+      testes tests/test_registro_lgpd.py com controles negativos.
+      Evidência: docs/evidencias/vtx-291-lgpd-por-projeto-2026-12-15.md.
+      Limites nomeados: validador não escolhe base legal nem certifica
+      conformidade; registro real nasce no repositório do cliente com
+      decisão do controlador e A2 de Samuel; adoção nos esqueletos é a
+      VTX-266, não tocada. ROADMAP regenerado somente pelo gerador
+      oficial no mesmo diff. Sem A2 executada, custo, publicação, deploy,
+      segredo, dado pessoal real ou alteração administrativa. Produtor
+      não mescla; merge sequencial após CI verde e veredito independente
+      na HEAD final exata.

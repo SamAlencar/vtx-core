@@ -169,7 +169,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 88 | [Mapa de contas e acessos](operacao/contas-e-acessos.md) | Operação | v2 | 2026-12-15 |
 | 89 | [Cofre de segredos para agentes](seguranca/cofre-de-segredos.md) | Segurança | v1 | 2026-12-12 |
 | 90 | [Rotação e revogação de segredos](seguranca/rotacao-de-segredos.md) | Segurança | v2 | 2026-12-15 |
-| 91 | [Dado pessoal e LGPD por projeto](seguranca/lgpd-por-projeto.md) | Segurança | v2 | 2026-12-15 |
+| 91 | [Dado pessoal e LGPD por projeto](seguranca/lgpd-por-projeto.md) | Segurança | v3 | 2026-12-15 |
 | 92 | [Contas de serviço](operacao/contas-de-servico.md) | Operação | v1 | 2026-12-12 |
 | 93 | [Auditoria de uso de acessos](seguranca/auditoria-de-acessos.md) | Segurança | v1 | 2026-12-12 |
 | 94 | [Onboarding de agente novo](processos/onboarding-agente.md) | Processos | v1 | 2026-12-12 |

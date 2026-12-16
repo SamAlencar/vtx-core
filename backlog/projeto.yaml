@@ -3102,9 +3102,9 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 53
-  status: a fazer
+  status: concluído
   entregavel: knowledge/seguranca/lgpd-por-projeto.md
-  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Finalidade, base legal, retenção e acesso por projeto de cliente, com checklist de entrega.'
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Finalidade, base legal, retenção e acesso por projeto de cliente, com checklist de entrega. Concluída com evidência em 2026-12-15: guia com registro por categoria/finalidade, base legal por finalidade, acesso por função/ambiente e retenção/eliminação; registro estruturado verificável por scripts/validar_registro_lgpd.py (fail-closed), exemplo sintético completo sem dado pessoal real em docs/evidencias/vtx-291-registro-sintetico.yaml, checklist de entrega obrigatório no registro e testes em tests/test_registro_lgpd.py. Evidência: docs/evidencias/vtx-291-lgpd-por-projeto-2026-12-15.md. Limites: validador não escolhe base legal nem certifica conformidade; registro real nasce no repositório do cliente com decisão do controlador e A2 de Samuel; adoção nos esqueletos é a VTX-266.'
 - id: VTX-292
   tamanho: M
   titulo: 'Login em ferramenta externa por conta de serviço'
