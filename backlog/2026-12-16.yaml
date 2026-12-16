@@ -1661,3 +1661,23 @@ tarefas:
       a tarefa não fecha; nenhum dado real publicado. Evidência em
       docs/evidencias/vtx-095-096-interface-web-2026-12-16.md.
       ROADMAP regenerado pelo gerador oficial. Produtor não mescla.
+
+  - id: VTX-051
+    titulo: "Projeto piloto: execução do fluxo completo"
+    area: "Validação"
+    status: "em andamento"
+    responsavel: "agente-piloto"
+    decisoes_a2: [A2-2026-011]
+    notas: |
+      Antecipação decidida por Samuel em 2026-12-16 20:57
+      (A2-2026-011): testar o fluxo real entre agentes com dado
+      sintético, sem cliente, custo, publicação ou dado real, sem
+      esperar as capacidades F13 centrais nem a validação
+      comercial (VTX-160/161). Dependências históricas preservadas
+      no mestre; o que faltar da base vira achado para a VTX-052.
+      Execução despachada em frentes disjuntas no
+      SamAlencar/plataforma-projetos seguindo o PRD aprovado
+      (A2-2026-009). Tarefa segue em andamento; não fecha sem
+      aceite integral e evidência. Evidência em
+      docs/evidencias/vtx-051-piloto-antecipado-2026-12-16.md.
+      ROADMAP regenerado pelo gerador oficial.

@@ -652,7 +652,7 @@ tarefas:
   fase: F8
   area: Validação
   prioridade: 116
-  status: aguardando
+  status: em andamento
   tamanho: G
   entregavel: projects/plataforma-projetos/
   depende_de:
@@ -673,7 +673,7 @@ tarefas:
   - VTX-156
   - VTX-160
   - VTX-161
-  notas: Executar o piloto seguindo o fluxo do tipo escolhido, via agentes do Cursor. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).
+  notas: 'Executar o piloto seguindo o fluxo do tipo escolhido, via agentes. Histórico: adiado até 3 clientes pagantes (auditoria de backlog 24/11/2026, §5) e aguardando dependências F13/validação comercial listadas em depende_de. Antecipado por Samuel em 2026-12-16 20:57 (A2-2026-011): fluxo real entre agentes com dado sintético, sem cliente, custo, publicação ou dado real; o que faltar da base vira achado para a VTX-052. Aceite: fluxo completo do PRD aprovado (A2-2026-009) executado no SamAlencar/plataforma-projetos com produtores/revisores independentes, testes e CI verde, achados registrados; não fecha sem evidência integral.'
 - id: VTX-052
   titulo: 'Projeto piloto: retrospectiva e ajustes na base'
   fase: F8

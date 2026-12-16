@@ -78,3 +78,11 @@ decisoes:
     resposta: "Samuel aprovou em 2026-12-16 20:39 (America/Sao_Paulo) a opção A: escopo e corte do MVP como propostos nas seções 5-6 do PRD (conta/tenant/papéis com isolamento testado, upload de IFC preservando o original, visualização no navegador, versionamento com diff semântico e comentários BCF, IA embutida só com aprovação humana registrada, quantitativos de propriedades verificadas e planos/créditos só em modo de teste; fora do MVP: app mobile, portfólio público, termos/LGPD publicados, alpha com projetistas reais, fine-tuning, preços/4D e edição paramétrica completa) e a classificação sistema-web-saas + módulo agente-ia. Limites explícitos: a aprovação não autoriza custo, publicação, dado real nem a execução do piloto; a VTX-051 segue aguardando as capacidades F13 centrais e não foi despachada, a VTX-052 segue aguardando a execução, e a decisão é reversível antes da VTX-051. VTX-050 concluída com evidência."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md"
+  - id: A2-2026-011
+    tarefa_id: VTX-051
+    data_pedido: "2026-12-16"
+    pedido: "Projeto piloto plataforma-projetos (VTX-051): antecipar a execução do fluxo completo entre agentes com dado sintético, sem esperar as capacidades F13 centrais nem a validação comercial (VTX-160/161), ou manter aguardando as dependências."
+    respondido_em: "2026-12-16"
+    resposta: "Samuel decidiu em 2026-12-16 20:57 (America/Sao_Paulo) antecipar o piloto com dado sintético para testar o fluxo real entre agentes, sem cliente, sem custo, sem publicação e sem dado real. O que faltar da base F13 vira achado do piloto para a VTX-052, não pré-requisito. As dependências históricas da VTX-051 ficam registradas no backlog; a antecipação não fecha VTX-051/052 sem aceite integral e evidência, não autoriza provedor real de LLM, gateway, deploy público nem credencial nova. Nota de numeração: A2-2026-010 está reservada no pacote preparado da VTX-249 aguardando autorização de Samuel, por isso esta decisão usa o próximo número livre na main, A2-2026-011."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-051-piloto-antecipado-2026-12-16.md"
