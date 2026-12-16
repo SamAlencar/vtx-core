@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  ErroAgente,
   StreamingInterrompidoError,
   transmitirTextoAgente,
 } from "@/src/agentes/harness";
@@ -34,7 +33,7 @@ describe("transmitirTextoAgente", () => {
       })) {
         recebidos.push(fragmento);
       }
-    }).rejects.toBeInstanceOf(ErroAgente);
+    }).rejects.toBeInstanceOf(StreamingInterrompidoError);
     expect(recebidos).toEqual(["parcial"]);
   });
 

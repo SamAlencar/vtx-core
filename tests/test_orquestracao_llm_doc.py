@@ -59,8 +59,6 @@ class TestOrquestracaoLLM(unittest.TestCase):
         self.assertIn("não declara streaming operacional", self.texto)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestFechamentoVTX148(unittest.TestCase):
@@ -102,3 +100,7 @@ class TestFechamentoVTX148(unittest.TestCase):
     def test_limite_de_tokens_de_saida(self):
         self.assertIn("maxTokensSaida", self.executar)
         self.assertIn("maxOutputTokens", self.executar)
+
+
+if __name__ == "__main__":
+    unittest.main()

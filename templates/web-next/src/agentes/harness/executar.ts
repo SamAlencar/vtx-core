@@ -245,12 +245,44 @@ export function calcularAtrasoRetryMs(
   return Math.min(Math.max(comJitter, retryAfterMs), ATRASO_RETRY_MAX_MS);
 }
 
-async function dormir(ms: number, esperar?: (ms: number) => Promise<void>) {
-  if (esperar) {
-    await esperar(ms);
+/**
+ * Espera entre tentativas limitada pelo prazo total: se o signal disparar
+ * (timeout da execução), a espera encerra na hora com TIMEOUT em vez de
+ * segurar a execução pelo `Retry-After` inteiro.
+ */
+async function dormir(
+  ms: number,
+  esperar: ((ms: number) => Promise<void>) | undefined,
+  signal: AbortSignal,
+) {
+  if (signal.aborted) {
+    throw new ErroAgente("TIMEOUT", "A execução excedeu o timeoutMs.");
+  }
+  if (!esperar) {
+    await new Promise<void>((resolve, reject) => {
+      const temporizador = setTimeout(() => {
+        signal.removeEventListener("abort", aoAbortar);
+        resolve();
+      }, ms);
+      const aoAbortar = () => {
+        clearTimeout(temporizador);
+        reject(new ErroAgente("TIMEOUT", "A execução excedeu o timeoutMs."));
+      };
+      signal.addEventListener("abort", aoAbortar, { once: true });
+    });
     return;
   }
-  await new Promise((ok) => setTimeout(ok, ms));
+  let aoAbortar: () => void = () => undefined;
+  const abortada = new Promise<never>((_, reject) => {
+    aoAbortar = () =>
+      reject(new ErroAgente("TIMEOUT", "A execução excedeu o timeoutMs."));
+    signal.addEventListener("abort", aoAbortar, { once: true });
+  });
+  try {
+    await Promise.race([esperar(ms), abortada]);
+  } finally {
+    signal.removeEventListener("abort", aoAbortar);
+  }
 }
 
 /** Encerra com TIMEOUT se o signal disparar enquanto a promessa ainda corre. */
@@ -331,7 +363,7 @@ async function gerarPasso(args: {
         if (!ehTransitorio(erro) || n === TENTATIVAS_TRANSITORIAS - 1) {
           break;
         }
-        await dormir(calcularAtrasoRetryMs(n, erro), args.esperar);
+        await dormir(calcularAtrasoRetryMs(n, erro), args.esperar, args.signal);
       }
     }
     throw ultimo;

@@ -25,8 +25,8 @@ export type PedidoTextoStream = {
  * Não há fallback nem retry aqui: depois do primeiro fragmento emitido,
  * falha, timeout ou cancelamento encerram a resposta como incompleta
  * (`StreamingInterrompidoError` com a contagem emitida) e exigem nova
- * tentativa explícita de quem chama. Erros do modelo antes ou durante a
- * emissão viram `ErroAgente` genérico, sem propagar mensagem do provedor.
+ * tentativa explícita de quem chama. Erro do modelo antes da primeira
+ * emissão vira `ErroAgente` genérico, sem propagar mensagem do provedor.
  * O retry do SDK fica desligado (`maxRetries: 0`), como no caminho completo.
  */
 export async function* transmitirTextoAgente(
@@ -66,6 +66,9 @@ export async function* transmitirTextoAgente(
       yield fragmento;
     }
     if (erroModelo !== undefined) {
+      // Já houve emissão: a resposta parcial está incompleta e não pode ser
+      // completada por fallback/retry concatenados.
+      if (emitidos > 0) throw new StreamingInterrompidoError(emitidos);
       throw new ErroAgente(
         "ERRO_INTERNO",
         "Falha ao transmitir o texto do modelo.",
@@ -75,9 +78,10 @@ export async function* transmitirTextoAgente(
     if (erro instanceof StreamingInterrompidoError) {
       throw erro;
     }
-    if (controlador.signal.aborted) {
+    if (controlador.signal.aborted || emitidos > 0) {
       throw new StreamingInterrompidoError(emitidos);
     }
+    if (erro instanceof ErroAgente) throw erro;
     throw new ErroAgente("ERRO_INTERNO", "Falha ao transmitir o texto do modelo.");
   } finally {
     clearTimeout(temporizador);

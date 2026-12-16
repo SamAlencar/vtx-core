@@ -504,4 +504,33 @@ describe("executarAgente", () => {
     });
     expect(calcularAtrasoRetryMs(0, retryAfterLongo, () => 0)).toBe(60_000);
   });
+
+  it("Retry-After longo não fura o prazo total da execução", async () => {
+    let chamadas = 0;
+    const principal = new MockLanguageModelV4({
+      doGenerate: async () => {
+        chamadas += 1;
+        throw new APICallError({
+          message: "limite de taxa",
+          url: "http://exemplo.local/modelo",
+          requestBodyValues: {},
+          statusCode: 429,
+          isRetryable: true,
+          responseHeaders: { "retry-after": "3600" },
+        });
+      },
+    });
+    const inicio = Date.now();
+    await expect(
+      executarAgente({
+        objetivo: "some 1 e 2",
+        tools: [somar],
+        modelo: principal,
+        maxIteracoes: 2,
+        timeoutMs: 100,
+      }),
+    ).rejects.toMatchObject({ codigo: "TIMEOUT" } satisfies Partial<ErroAgente>);
+    expect(Date.now() - inicio).toBeLessThan(3000);
+    expect(chamadas).toBe(1);
+  });
 });
