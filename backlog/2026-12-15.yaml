@@ -911,42 +911,12 @@ tarefas:
       enfraquecer A2 nem a revisão independente. Sem alteração dos limites A2/A3, sem custo, publicação,
       credenciais ou dados pessoais.
 
-<<<<<<< HEAD
-  - id: VTX-064
-    titulo: "Pontos de aprovação do Samuel (branch protegida, revisões, release)"
-=======
   - id: VTX-139
     titulo: "Hooks do Cursor como guardrails locais"
->>>>>>> origin/main
     area: "Integração Cursor"
     status: "concluído"
     responsavel: "agente-orquestrador"
     notas: >-
-<<<<<<< HEAD
-      VTX-064 concluída com evidência: fechamento formal da parcial
-      nomeada do PR #495 (merge 73c8e6db), que reconciliou
-      knowledge/processos/pontos-de-aprovacao.md com o estado real.
-      Reverificação somente-leitura pela API sobre a main eb845f8b:
-      branches/main protected=true; ruleset 29515867 Proteção da main
-      ativo em refs/heads/main, bloqueio de exclusão e
-      non-fast-forward, PR obrigatório e checks unittest, lint-python,
-      qualidade e ci-required. Lacunas nomeadas sem maquiagem:
-      required_approving_review_count=0,
-      dismiss_stale_reviews_on_push=false e
-      required_review_thread_resolution=false — revisão independente é
-      regra de processo, ainda não exigência administrativa. Marcos de
-      PR, merge, release e produção com condição verificável e
-      autoridade; publicação exige A2 individual do Samuel e merge na
-      main não é release. Evidência em
-      docs/evidencias/vtx-064-fechamento-2026-12-15.md, contrato em
-      tests/test_pontos_aprovacao.py, VTX-064 concluído no mestre.
-      ROADMAP só pelo gerador oficial no mesmo diff. Lacunas
-      administrativas e teste controlado de recusa de push direto
-      seguem na VTX-250 (em andamento, dependente), sem alteração
-      administrativa ou A2 executado. Sem custo, conta nova, segredo,
-      dado pessoal ou publicação. Produtor não mescla.
-
-=======
       Antecipada por decisão de Samuel em 2026-12-14, sem aguardar 3
       clientes pagantes. Entregue .cursor/hooks.json com
       beforeShellExecution e beforeReadFile fail-closed e afterFileEdit
@@ -970,7 +940,35 @@ tarefas:
       docs/evidencias/vtx-139-hooks-cursor-2026-12-15.md. ROADMAP
       regenerado somente pelo gerador oficial. Sem rede, telemetria,
       dependência nova, custo, A2, segredo ou dado pessoal.
->>>>>>> origin/main
+  - id: VTX-064
+    titulo: "Pontos de aprovação do Samuel (branch protegida, revisões, release)"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      VTX-064 concluída com evidência: fechamento formal da parcial
+      nomeada do PR #495 (merge 73c8e6db), que reconciliou
+      knowledge/processos/pontos-de-aprovacao.md com o estado real.
+      Reverificação somente-leitura pela API sobre a main eb845f8b:
+      branches/main protected=true; ruleset 29515867 Proteção da main
+      ativo em refs/heads/main, bloqueio de exclusão e
+      non-fast-forward, PR obrigatório e checks unittest, lint-python,
+      qualidade e ci-required. Lacunas nomeadas sem maquiagem:
+      required_approving_review_count=0,
+      dismiss_stale_reviews_on_push=false e
+      required_review_thread_resolution=false — revisão independente é
+      regra de processo, ainda não exigência administrativa. Marcos de
+      PR, merge, release e produção com condição verificável e
+      autoridade; publicação exige A2 individual do Samuel e merge na
+      main não é release. Evidência em
+      docs/evidencias/vtx-064-fechamento-2026-12-15.md, contrato em
+      tests/test_pontos_aprovacao.py, VTX-064 concluído no mestre.
+      ROADMAP só pelo gerador oficial no mesmo diff. Lacunas
+      administrativas e teste controlado de recusa de push direto
+      seguem na VTX-250 (em andamento, dependente), sem alteração
+      administrativa ou A2 executado. Sem custo, conta nova, segredo,
+      dado pessoal ou publicação. Produtor não mescla.
+
   - id: VTX-248
     titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
     area: "Gestão"
