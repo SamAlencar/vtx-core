@@ -4,7 +4,7 @@
 
 ## Objetivo e limites
 
-Definir como uma tarefa muda de responsável e de estado durante sua execução por agentes. Este documento trata do ciclo de vida operacional: não altera o payload YAML nem o JSON Schema de `knowledge/processos/handoff.md`, e não redefine retry, timeout ou política de retentativa do harness (VTX-177).
+Definir como uma tarefa muda de responsável e de estado durante sua execução por agentes. Este documento trata do ciclo de vida operacional: não altera o payload YAML descrito em `knowledge/processos/handoff.md` nem o JSON Schema `knowledge/processos/handoff.schema.json`, e não redefine retry, timeout ou política de retentativa do harness (VTX-177).
 
 O handoff continua sendo a mensagem/artefato de transferência. O ciclo de vida descrito aqui é a máquina que governa a aceitação dessa transferência e a execução subsequente. Declarar `estado: pronto` no payload, isoladamente, não efetua uma transição.
 
