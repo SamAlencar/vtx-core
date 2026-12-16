@@ -164,7 +164,7 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
         }
         self.assertEqual(
             set(caminhos),
-            {x["caminho"] for x in pendentes} | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62,
+            {x["caminho"] for x in pendentes} | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62 | promovidos_lote63,
         )
         for item in pendentes:
             for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
