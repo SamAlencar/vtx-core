@@ -1740,12 +1740,12 @@ tarefas:
   fase: F13
   area: Domínio BIM
   prioridade: 110
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: projects/plataforma-projetos/conhecimento/tekto-ferramentas.md
   depende_de:
   - VTX-143
-  notas: 'Maturidade, interface (API/CLI), licença e o que falta para entrar na v1. Aceite: tabela ferramenta × pronta/parcial/ausente. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TC-127, TD-086. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'Maturidade, interface (API/CLI), licença e o que falta para entrar na v1. Aceite: tabela ferramenta × pronta/parcial/ausente. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TC-127, TD-086. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. Concluída com evidência em 2026-12-16: inventário em projects/plataforma-projetos/conhecimento/tekto-ferramentas.md classifica tek-calc pronta (consumo MCP), tek-docs/tek-catalog/tek-model/tek-studio parciais e paramétricos/diff tek/quantitativos-preços-4D tek ausentes, com maturidade, interface, licença não informada no insumo (confirmar antes de embutir/copiar) e pendência por linha; teste de contrato tests/test_tekto_ferramentas.py e evidência docs/evidencias/vtx-164-inventario-tekto-2026-12-16.md. Limites: repositórios tek não reverificados (insumo do Eng de 31/10/2026), TC-127/TD-086 sem mapeamento por ferramenta, integração real do tek-calc nas tarefas consumidoras.'
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-165
