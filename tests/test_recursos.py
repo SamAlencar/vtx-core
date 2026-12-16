@@ -175,6 +175,7 @@ class TestRecursos(unittest.TestCase):
         texto_evidencia = evidencia.read_text(encoding="utf-8")
         for recurso in avaliacao:
             self.assertIn(f"`{recurso['id']}`", texto_evidencia)
+            self.assertIn(f"| `{recurso['id']}` | manter_em_avaliacao |", texto_evidencia)
         for recurso in avaliacao:
             with self.subTest(recurso=recurso["id"]):
                 curadoria = recurso.get("curadoria_vtx266")
