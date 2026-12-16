@@ -32,7 +32,7 @@ revisão obrigatória e resolução das conversas.
   entrada), reconciliando o mestre sem mudar o status efetivo.
 - ROADMAP regenerado somente pelo gerador oficial
   `scripts/gerar_roadmap.py` a partir dos arquivos do backlog
-  obtidos pela API: 74 tarefas pendentes, VTX-101 fora.
+  obtidos pela API: 73 tarefas pendentes, VTX-101 fora.
 
 ## Limites
 
