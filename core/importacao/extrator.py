@@ -193,17 +193,27 @@ def _pdf(dados: bytes, base: dict) -> ResultadoImportacao:
             "pdf_protegido", "PDF protegido por senha não é importado"
         )
     textos: list = []
-    for bruto in re.findall(rb"stream\r?\n(.*?)endstream", dados, re.S):
+    total_descomprimido = 0
+    for bruto in re.findall(rb"stream\r?\n(.*?)endstream", dados, re.DOTALL):
         conteudo = bruto.rstrip(b"\r\n")
         try:
-            conteudo = zlib.decompress(conteudo)
+            # Teto fail-closed: fluxo comprimido não pode virar bomba de
+            # memória; descomprime no máximo o limite total + 1 byte.
+            restante = MAX_BYTES_DESCOMPRIMIDOS - total_descomprimido
+            conteudo = zlib.decompressobj().decompress(conteudo, restante + 1)
         except zlib.error:
             pass  # fluxo sem compressão: segue como está
+        total_descomprimido += len(conteudo)
+        if total_descomprimido > MAX_BYTES_DESCOMPRIMIDOS:
+            raise ErroImportacao(
+                "pdf_fluxo_muito_grande",
+                "fluxos do PDF descomprimidos acima do limite",
+            )
         if b"Tj" not in conteudo and b"TJ" not in conteudo:
             continue
         for literal in re.findall(rb"\((?:\\.|[^\\()])*\)\s*Tj", conteudo):
             textos.append(_pdf_literal(literal))
-        for arranjo in re.findall(rb"\[(.*?)\]\s*TJ", conteudo, re.S):
+        for arranjo in re.findall(rb"\[(.*?)\]\s*TJ", conteudo, re.DOTALL):
             partes = [
                 _pdf_literal(p)
                 for p in re.findall(rb"\((?:\\.|[^\\()])*\)", arranjo)
@@ -266,7 +276,7 @@ def _abrir_zip_seguro(dados: bytes) -> zipfile.ZipFile:
             raise ErroImportacao(
                 "zip_razao_de_compressao", f"razão de compressão suspeita: {nome}"
             )
-    if any("vbaProject" in n or n.endswith(".bin") and "macros" in n for n in nomes):
+    if any("vbaProject" in n or (n.endswith(".bin") and "macros" in n) for n in nomes):
         raise ErroImportacao(
             "macro_nao_aceita", "macro não é executada nem aceita neste caminho"
         )
@@ -278,7 +288,14 @@ def _xml_seguro(pacote: zipfile.ZipFile, nome: str) -> ElementTree.Element:
     if info.file_size > MAX_BYTES_PARTE_XML:
         raise ErroImportacao("xml_muito_grande", f"parte XML acima do limite: {nome}")
     bruto = pacote.read(nome)
-    if b"<!DOCTYPE" in bruto or b"<!ENTITY" in bruto:
+    # DTD/entidade em qualquer codificação comum (UTF-8/16/32): a checagem
+    # só em ASCII deixaria XML UTF-16 passar com entidade interna (XXE).
+    marcadores = [
+        marcador.encode(codificacao)
+        for marcador in ("<!DOCTYPE", "<!ENTITY")
+        for codificacao in ("utf-8", "utf-16-le", "utf-16-be", "utf-32-le", "utf-32-be")
+    ]
+    if any(marcador in bruto for marcador in marcadores):
         raise ErroImportacao("xml_com_dtd", "XML com DTD/entidade é recusado (XXE)")
     try:
         return ElementTree.fromstring(bruto)
@@ -349,7 +366,8 @@ def _xlsx(
         no.get("name", "") for no in livro.iter() if _local(no.tag) == "sheet"
     ]
     folhas = sorted(
-        n for n in nomes if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)
+        (n for n in nomes if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)),
+        key=lambda n: int(re.search(r"sheet(\d+)\.xml", n).group(1)),
     )
     avisos: list = []
     if any(n.startswith("xl/externalLinks/") for n in nomes):

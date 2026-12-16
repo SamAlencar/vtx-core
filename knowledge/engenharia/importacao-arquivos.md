@@ -42,12 +42,15 @@ aceite, nenhuma dependência nova é justificada.
 2. DWG: registrar anexo somente-leitura e parar; nunca converter aqui.
 3. DXF em texto: ler pares de códigos de grupo; coletar entidades, camadas
    e textos TEXT/MTEXT. DXF binário é recusado com código próprio.
-4. PDF: recusar protegido por senha; extrair texto dos fluxos sem OCR.
+4. PDF: recusar protegido por senha; extrair texto dos fluxos sem OCR,
+   com teto de 100 MiB para o total descomprimido dos fluxos (bomba de
+   descompressão é recusada sem materializar o conteúdo inteiro).
    PDF só de imagem devolve aviso explícito de nenhum texto extraível.
 5. DOCX/XLSX: abrir o ZIP com limites fail-closed — no máximo 2.000
    entradas, 100 MiB descomprimidos, razão de compressão até 200, sem
    caminho fora do pacote, sem link simbólico, sem entrada duplicada ou
-   protegida e sem macro. XML com DTD/entidade é recusado (XXE) e cada
+   protegida e sem macro. XML com DTD/entidade é recusado (XXE) em
+   qualquer codificação comum (UTF-8/16/32) e cada
    parte XML tem teto de 10 MiB.
 6. Devolver texto limpo (sem caracteres de controle), metadados
    (nome, tamanho, SHA-256, ação somente-leitura) e avisos; texto acima de

@@ -11,6 +11,7 @@ import zlib
 from pathlib import Path
 
 from importacao import ErroImportacao, extrair_bytes
+from importacao import extrator as modulo_extrator
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "knowledge/engenharia/importacao-arquivos.md"
@@ -193,6 +194,64 @@ class TestRecusasFailClosed(unittest.TestCase):
         )
         self.assertEqual(
             self.codigo(fora, "x.docx"), "zip_caminho_fora_do_pacote"
+        )
+
+
+    def test_pdf_fluxo_descomprimido_acima_do_limite(self):
+        # Bomba de descompressão: fluxo pequeno que expande além do teto
+        # é recusado sem materializar o conteúdo inteiro.
+        fluxo = zlib.compress(b"(A) Tj " * 10000)
+        pdf = (
+            b"%PDF-1.7\n1 0 obj<</Filter/FlateDecode>>stream\n"
+            + fluxo
+            + b"\nendstream endobj\n%%EOF"
+        )
+        limite = modulo_extrator.MAX_BYTES_DESCOMPRIMIDOS
+        modulo_extrator.MAX_BYTES_DESCOMPRIMIDOS = 1024
+        try:
+            self.assertEqual(
+                self.codigo(pdf, "x.pdf"), "pdf_fluxo_muito_grande"
+            )
+        finally:
+            modulo_extrator.MAX_BYTES_DESCOMPRIMIDOS = limite
+
+    def test_xxe_em_xml_utf16_recusado(self):
+        documento = (
+            '<?xml version="1.0" encoding="UTF-16"?>'
+            '<!DOCTYPE w [<!ENTITY x "y">]><w:document/>'
+        ).encode("utf-16")
+        xxe = zip_bytes({"word/document.xml": documento})
+        self.assertEqual(self.codigo(xxe, "x.docx"), "xml_com_dtd")
+
+    def test_xlsx_folhas_em_ordem_numerica(self):
+        livro = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<workbook xmlns="http://schemas.openxmlformats.org/'
+            'spreadsheetml/2006/main"><sheets>'
+            '<sheet name="Segunda" sheetId="2"/>'
+            '<sheet name="Decima" sheetId="10"/></sheets></workbook>'
+        )
+
+        def folha(texto):
+            return (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<worksheet xmlns="http://schemas.openxmlformats.org/'
+                'spreadsheetml/2006/main"><sheetData>'
+                f'<row><c t="inlineStr"><is><t>{texto}</t></is></c></row>'
+                "</sheetData></worksheet>"
+            )
+
+        pacote = zip_bytes(
+            {
+                "xl/workbook.xml": livro,
+                "xl/worksheets/sheet2.xml": folha("conteudo da segunda"),
+                "xl/worksheets/sheet10.xml": folha("conteudo da decima"),
+            }
+        )
+        resultado = extrair_bytes(pacote, "x.xlsx")
+        self.assertLess(
+            resultado.texto.index("conteudo da segunda"),
+            resultado.texto.index("conteudo da decima"),
         )
 
 

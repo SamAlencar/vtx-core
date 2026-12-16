@@ -24,15 +24,17 @@ sobre `f4e648d7` (75 pendentes) e reaplicada sobre a base nova. Sem branch ou PR
   valor em cache, sem recalcular fórmula.
 - **Fail-closed:** recusas com código estável para arquivo vazio, formato
   desconhecido, extensão divergente do conteúdo, PDF protegido, DXF
-  binário, XML com DTD/entidade (XXE), macro, zip-bomb por razão de
-  compressão e caminho fora do pacote. Limites: 25 MiB de entrada, 2.000
-  entradas ZIP, 100 MiB descomprimidos, 10 MiB por parte XML e 1.000.000
+  binário, XML com DTD/entidade (XXE, inclusive em UTF-16/32), macro,
+  zip-bomb por razão de compressão, fluxo de PDF descomprimido acima do
+  teto e caminho fora do pacote. Limites: 25 MiB de entrada, 2.000
+  entradas ZIP, 100 MiB descomprimidos (ZIP e fluxos de PDF), 10 MiB por
+  parte XML e 1.000.000
   de caracteres de texto com truncamento avisado.
 
 ## Verificação do produtor
 
 - `PYTHONPATH=core python3 -m unittest tests.test_importacao_arquivos`:
-  13 testes, todos verdes localmente (extração, recusas e contrato do
+  16 testes, todos verdes localmente (extração, recusas e contrato do
   documento/INDEX/roteamento).
 - INDEX (item 109 e intenção) e `roteamento.json` (documento e intenção)
   no mesmo pacote; registro no `catalogo.yaml` fica na fila de curadoria

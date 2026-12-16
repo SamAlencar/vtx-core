@@ -72,7 +72,7 @@ tarefas:
       executar macro, fórmula ou link externo, limites fail-closed
       contra zip-bomb, XXE e caminho fora do pacote. Exemplo de
       extração exercitado com arquivos sintéticos em
-      tests/test_importacao_arquivos.py (13 testes); evidência em
+      tests/test_importacao_arquivos.py (16 testes); evidência em
       docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md;
       INDEX e roteamento.json no mesmo pacote; registro no
       catalogo.yaml fica na fila de curadoria da VTX-300 (sem
