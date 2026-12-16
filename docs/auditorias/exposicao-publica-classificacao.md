@@ -137,3 +137,28 @@ tarefa própria) e B-09 (médio, branches padrão sem proteção fora do
 artefato foi alterado. A VTX-302 permanece parcial nomeada até a decisão
 A2 sobre secret scanning/proteção e cobertura automatizada contínua;
 ROADMAP não muda enquanto o status efetivo continuar pendente.
+
+## 11. Cobertura contínua somente-leitura (2026-12-16)
+
+A cobertura automatizada contínua pedida na seção 10 foi entregue em
+seguida, sobre a `main` `463c0474`, e a rodada completa está em
+[evidência VTX-302 de cobertura contínua](../evidencias/vtx-302-cobertura-continua-2026-12-16.md):
+`scripts/auditar_superficies_publicas.py` inventaria os quatro
+repositórios e amostra artefatos/logs só por contagens de padrões, sem
+imprimir valor de segredo, e
+`.github/workflows/vtx-302-auditar-superficies.yml` agenda a auditoria
+diária (06:23 UTC) com permissões apenas de leitura e sem segredo
+configurado. Testes em `tests/test_auditar_superficies_publicas.py`.
+Amostra acumulada: 4 de 618 artefatos e 8 logs de 4.095 runs, sem
+token/chave/CPF/bearer; ausência absoluta não é afirmada.
+
+Limites nomeados: o primeiro run agendado ainda não ocorreu (workflow
+sem runs até 2026-12-16), e o token do job alcança o `vtx-core`; nos
+outros repositórios, endpoints que exigem permissão neles aparecem como
+lacunas nomeadas no relatório do run. A VTX-302 permanece parcial
+nomeada somente até decisão A2 de Samuel sobre: habilitar secret
+scanning/push protection e proteção de branch nos repositórios sem
+cobertura (B-07/B-09) e, se quiser cobertura plena dos outros três pelo
+agendamento, um token de leitura próprio. Nenhuma visibilidade,
+permissão, publicação, workflow externo ou artefato foi alterado;
+ROADMAP não muda enquanto o status efetivo continuar pendente.
