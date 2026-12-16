@@ -156,11 +156,10 @@ class TestObjetos(unittest.TestCase):
         self.o.aplicar(self.f, list(objs.values()))
         self.assertFalse(ids())
 
-
     def test_aplicar_diferenca_envia_so_alterados(self):
         antes = self.o.extrair(self.f)
         depois = json.loads(json.dumps(antes))
-        alvo = [x for x in depois if x["globalid"] == self.p2.GlobalId][0]
+        alvo = next(x for x in depois if x["globalid"] == self.p2.GlobalId)
         alvo["nome"] = "P2-diff"
         alvo["psets"]["Pset_WallCommon"] = {"IsExternal": False}
         res = self.o.aplicar_diferenca(self.f, antes, depois)
