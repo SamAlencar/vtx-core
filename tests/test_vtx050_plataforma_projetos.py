@@ -2,8 +2,8 @@
 
 Verifica que a ficha de triagem segue o modelo do guia VTX-066, que a
 classificação é SaaS + módulo de IA, e que o PRD cobre definição, triagem,
-escopo do MVP, histórias, requisitos não funcionais e a decisão pendente
-do Samuel — sem promover a tarefa a concluída.
+escopo do MVP aprovado, histórias, requisitos não funcionais e a decisão
+A2-2026-009 do Samuel que concluiu a VTX-050.
 """
 
 import os
@@ -51,14 +51,15 @@ class TestVtx050(unittest.TestCase):
         for secao in (
             "## 1. Definição do projeto",
             "## 2. Triagem do tipo (guia VTX-066)",
-            "## 5. Escopo do MVP proposto",
+            "## 5. Escopo do MVP aprovado",
             "## 6. Histórias de usuário (MoSCoW)",
             "## 7. Requisitos não funcionais",
-            "## 10. Decisão pendente do Samuel",
+            "## 10. Decisão do Samuel (portão da etapa 1) — aprovada",
         ):
             self.assertIn(secao, prd)
         self.assertIn("sistema-web-saas", prd)
-        self.assertIn("aguardando aprovação de escopo", prd)
+        self.assertIn("aprovados por Samuel em 2026-12-16", prd)
+        self.assertIn("A2-2026-009", prd)
 
     def test_links_do_prd_existem(self):
         for alvo in (

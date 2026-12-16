@@ -37,3 +37,17 @@ Correção do revisor independente: a ficha nasceu como `ficha.yaml` e o CI
 reprovou em `test_isolamento_clientes` (legado em `projects/` só aceita
 `.md`/diagrama, VTX-175); convertida para `ficha.md` com o mesmo YAML em
 bloco, referências e teste de contrato atualizados, sem mudar a triagem.
+
+## Fechamento — aprovação do Samuel (2026-12-16 20:39)
+
+Samuel aprovou o escopo e o corte do MVP como propostos (opção A da
+seção 10 do PRD), decisão **A2-2026-009** em `backlog/decisoes.yaml`.
+Com isso o portão da etapa 1 do fluxo VTX-067 está cumprido, a
+classificação `sistema-web-saas` + módulo `agente-ia` fica firme e o
+aceite integral da VTX-050 (definição, triagem pelo guia VTX-066, fluxo
+correspondente e PRD) está evidenciado: VTX-050 **concluída**.
+
+Limites explícitos registrados: a aprovação não autoriza custo,
+publicação, dado real nem a execução do piloto. VTX-051 segue
+`aguardando` as capacidades F13 centrais e não foi despachada; VTX-052
+segue `aguardando` a execução. Decisão reversível antes da VTX-051.
