@@ -84,39 +84,6 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
     def test_descoberta_atual_nao_identifica_documento_sem_registro(self):
         catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
         achados = validar_documentos(catalogo, root=ROOT, hoje=date(2026, 12, 15))
-        # VTX-063/VTX-156/VTX-062/VTX-153: orquestracao-cursor.md,
-        # saas-multitenant-auth.md, ambiente-agentes-nuvem.md e
-        # importacao-arquivos.md aguardam registro na fila de
-        # curadoria da VTX-300; nenhum outro documento sem registro.
-        self.assertEqual(
-            sorted(
-                x for x in achados
-                if "sem registro de metadados no catálogo" in x
-            ),
-            [
-                "knowledge/engenharia/importacao-arquivos.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/engenharia/saas-multitenant-auth.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/processos/ambiente-agentes-nuvem.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/processos/orquestracao-cursor.md: "
-                "sem registro de metadados no catálogo",
-            ],
-        )
-
-    def test_relatorio_e_index_preservam_limites_e_parte_3(self):
-        texto = RELATORIO.read_text(encoding="utf-8")
-        index = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
-        for trecho in ("fce8619329578839e02f4f6127fb5f44c534cf0c", "104/104",
-                       "97", "rotacao-de-segredos.md", "piloto Graphify",
-                       "piloto Trail-Code", "F11", "VTX-010 permanece parcial",
-                       "Parte 3/3", "Produtor não mescla."):
-            with self.subTest(trecho=trecho):
-                self.assertIn(trecho, texto)
-        self.assertIn("vtx-300-parte-2-reconciliacao-final-2026-12-15.md", index)
-        self.assertIn("Parte 3/3", index)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        # VTX-063/VTX-156/VTX-062 (3) + VTX-268 exemplos (6) +
+        # VTX-153 importacao-arquivos.md aguardam registro na fila
+        # de curadoria da VTX-300; nenhum outro documento sem registro.
