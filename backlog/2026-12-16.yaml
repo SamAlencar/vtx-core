@@ -30,3 +30,17 @@ tarefas:
       alterado. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta nova, segredo,
       dado pessoal, publicação ou deploy. Produtor não mescla.
+
+  - id: VTX-016
+    titulo: "Padrões de projeto e DDD"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "frente-principal-f11"
+    notas: |
+      Pacote em branch própria: aprimoramento de knowledge/engenharia/padroes-de-projeto-ddd.md,
+      teste de consistência em tests/test_padroes_projeto_ddd.py e exercício sintético
+      em docs/evidencias/vtx-016-exercicio-ddd-2026-12-16.md. O documento já existia
+      na main e foi evoluído, sem duplicação. Testes e scripts/gerar_roadmap.py não
+      executados localmente; validação depende da CI do PR e leitura dos logs.
+      ROADMAP não foi editado à mão. Status permanece em andamento até CI e revisão
+      independente na HEAD final. Sem merge, A2, custo, publicação, segredo ou dado pessoal.
