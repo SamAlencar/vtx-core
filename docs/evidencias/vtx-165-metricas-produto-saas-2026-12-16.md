@@ -5,8 +5,9 @@
 Eventos e painel das métricas do briefing com ferramenta
 grátis/auto-hospedada, sem dados pessoais; aceite: plano de eventos e
 consultas. Dependências: VTX-022 concluída; VTX-149 (medição de
-tokens/custo) em fechamento no PR #547; base técnica F13 liberada pela
-decisão A2-2026-002 já registrada.
+tokens/custo) em fechamento no PR #547; a decisão A2-2026-002 libera só VTX-143–154, 157, 159, 163 e 164 e
+mantém a VTX-165 aguardando decisão do Samuel — este pacote NÃO está
+aprovado nem mesclado até liberação expressa.
 
 ## Entrega
 

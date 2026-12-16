@@ -1753,14 +1753,13 @@ tarefas:
   fase: F13
   area: Operação
   prioridade: 111
-  status: concluído
+  status: aguardando
   tamanho: P
   entregavel: knowledge/operacao/metricas-produto-saas.md
   depende_de:
   - VTX-022
   - VTX-149
-  notas: 'Eventos e painel das métricas do briefing com ferramenta grátis/auto-hospedada, sem dados pessoais. Aceite: plano de eventos e consultas. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Concluída com evidência em 2026-12-16: plano de eventos fechado e consultas em knowledge/operacao/metricas-produto-saas.md (pagantes, churn, MRR/ARPA, receita e custo de IA por projeto, sem dado pessoal, consultas no Postgres que o produto já usa), política pura fail-closed em core/metricas_saas.py e 15 testes sintéticos em tests/test_metricas_produto_saas.py; evidência em docs/evidencias/vtx-165-metricas-produto-saas-2026-12-16.md. Limites: nenhuma tabela/painel/conta criada e nenhum número real afirmado; eventos de produção nascem no produto adotante (fontes VTX-149/VTX-155).'
-  decisoes_a2: [A2-2026-002]
+  notas: 'Eventos e painel das métricas do briefing com ferramenta grátis/auto-hospedada, sem dados pessoais. Aceite: plano de eventos e consultas. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Revisão independente em 2026-12-16 (PR #549): pacote produzido, mas NÃO aprovado nem mesclado — a A2-2026-002 libera só VTX-143–154, 157, 159, 163 e 164 e mantém a VTX-165 aguardando decisão do Samuel; status revertido para aguardando até liberação expressa.'
 
 - id: VTX-166
   titulo: 'Corrigir links quebrados, INDEX e o gerador do roadmap (auditoria P0 item 5)'

@@ -85,29 +85,20 @@ tarefas:
   - id: VTX-165
     titulo: "Métricas de produto SaaS (pagantes, churn, custo de IA por projeto)"
     area: "Operação"
-    status: "concluído"
+    status: "aguardando"
     responsavel: "agente-produtor-vtx"
-    decisoes_a2: [A2-2026-002]
     notas: |
-      Concluída com evidência em 2026-12-16 sobre a main a18e87ad
-      (73 pendentes). Aceite do mestre (plano de eventos e consultas,
-      ferramenta grátis/auto-hospedada, sem dados pessoais) entregue em
-      knowledge/operacao/metricas-produto-saas.md: 7 tipos fechados de
-      evento, tabela eventos_produto, definições de pagantes, novos
-      pagantes, cancelamentos, churn, MRR/ARPA, receita, pagamentos
-      falhos e custo de IA por projeto, consultas Postgres de
-      referência, reconciliação mensal com o gateway e checklist de
-      adoção. Política pura fail-closed em core/metricas_saas.py
-      (recusa dado pessoal sem ecoar valor, tipo/campo fora do plano,
-      valor inválido, timestamp sem UTC e evento duplicado; taxa sem
-      denominador é ausência, não zero) com 15 testes sintéticos em
-      tests/test_metricas_produto_saas.py. Evidência em
-      docs/evidencias/vtx-165-metricas-produto-saas-2026-12-16.md;
-      INDEX 109 e roteamento com intenção; registro no catalogo.yaml
-      na fila de curadoria da VTX-300 (sem registro: 2 nomeado).
-      ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py.
-      Limites: nenhuma tabela, painel, conta ou ferramenta criada e
-      nenhum número real afirmado; eventos de produção nascem no
-      produto adotante, com VTX-149/VTX-155 como fontes. Sem A2 novo,
-      custo, conta, segredo, dado pessoal ou publicação. Produtor não
-      mescla.
+      Revisão independente em 2026-12-16 (PR #549): NÃO aprovada como
+      concluída e NÃO mesclar. A decisão A2-2026-002 em
+      backlog/decisoes.yaml libera exclusivamente a base técnica F13
+      (VTX-143–154, 157, 159, 163 e 164) e mantém expressamente a
+      VTX-165 (métricas SaaS) aguardando, junto de VTX-158/160/161/162.
+      O pacote produzido (plano de eventos e consultas em
+      knowledge/operacao/metricas-produto-saas.md, política
+      core/metricas_saas.py e testes sintéticos) fica na branch do
+      PR #549 aguardando decisão do Samuel de liberar a VTX-165;
+      marcação de concluído revertida no mestre e neste diário (uma
+      entrada por tarefa) e ROADMAP regenerado só pelo gerador
+      oficial scripts/gerar_roadmap.py. Sem liberação expressa, nada
+      desta tarefa entra na main. Sem A2 novo executado, custo, conta,
+      segredo, dado pessoal ou publicação.
