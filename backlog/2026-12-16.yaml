@@ -54,3 +54,10 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-015
+    titulo: "Arquitetura de software (estilos, C4, ADRs)"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-produtor"
+    notas: |
+      Incremento transportado para branch nova baseada na main atual: exercício sintético em docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md e teste contratual em tests/test_arquitetura_software.py. O guia existente, INDEX e roteamento foram mantidos sem duplicação. CI e paridade do ROADMAP pelo gerador oficial ainda precisam ser verificadas na HEAD do PR; status permanece em andamento. Sem arquitetura de produção, fornecedor, gasto, segredo, dado pessoal, publicação, deploy ou A2.
