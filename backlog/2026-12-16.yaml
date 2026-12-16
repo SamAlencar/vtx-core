@@ -82,3 +82,25 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+
+  - id: VTX-302
+    titulo: "Auditoria de exposição pública e classificação de informações internas"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Revalidação somente-leitura pelo conector GitHub em
+      docs/evidencias/vtx-302-revalidacao-superficies-2026-12-16.md e
+      atualização de docs/auditorias/exposicao-publica-classificacao.md.
+      Três repositórios referenciados permanecem públicos; pelo menos
+      300 refs enumeradas no vtx-core; workflows do painel-central e
+      vtx-acompanhamento sem Gitleaks; 375 artefatos SBOM no vtx-core
+      e um artefato Pages no painel. Payload do painel mantém campos
+      operacionais além do contrato mínimo e sanitização sem allowlist
+      semântica explícita. Achados B-04 a B-06 registrados com risco e
+      encaminhamento. Não foram lidos logs brutos nem conteúdo de artefatos;
+      ausência absoluta de segredo/PII não é afirmada. Nenhum repositório
+      externo, workflow, artefato, permissão, visibilidade ou publicação
+      foi alterado. VTX-302 permanece parcial até cobertura e inspeção
+      suficientes. ROADMAP não alterado; status efetivo segue pendente.
+      Sem A2, custo, segredo, dado pessoal ou publicação. Produtor não mescla.
