@@ -3243,7 +3243,7 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 129
-  status: em andamento
+  status: a fazer
   tamanho: M
   entregavel: docs/auditorias/exposicao-publica-classificacao.md
   notas: >-
