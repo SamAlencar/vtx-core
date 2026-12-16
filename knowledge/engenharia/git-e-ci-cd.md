@@ -67,7 +67,7 @@ Qualquer publicação em produção, comunicação externa, gasto ou uso de dado
 
 ## 5. Exemplo sintético de ponta a ponta
 
-Uma tarefa documental VTX-XYZ altera um guia e acrescenta teste de contrato:
+Uma tarefa documental VTX-XYZ altera um guia e acrescenta teste de contrato. O exercício registrado desta tarefa está em [docs/evidencias/vtx-019-exercicio-git-ci-cd-2026-12-16.md](../../docs/evidencias/vtx-019-exercicio-git-ci-cd-2026-12-16.md):
 
 1. O produtor consulta main, cria docs/VTX-XYZ-guia e implementa apenas os arquivos do escopo.
 2. Executa os testes locais disponíveis e abre PR com aceite, comandos e evidências.

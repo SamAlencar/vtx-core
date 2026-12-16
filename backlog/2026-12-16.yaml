@@ -54,3 +54,34 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-019
+    titulo: "Git e CI/CD"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência (reconciliação e alinhamento). O diário de
+      2026-10-22 já registrava a VTX-019 como concluída e a tarefa já
+      estava fora do ROADMAP gerado (74 pendentes na base); o mestre
+      seguia defasado em a fazer e foi reconciliado para concluído, sem
+      mudar o status efetivo nem a contagem. O guia
+      knowledge/engenharia/git-e-ci-cd.md foi alinhado ao estado real:
+      jobs e controles de .github/workflows/testes.yml (incluindo
+      ci-required, permissões mínimas, actions fixadas por SHA,
+      lockfiles e Gitleaks no histórico), ruleset 29515867 exigindo PR e
+      checks mas sem aprovação formal obrigatória nem resolução de
+      conversas, auto-merge desabilitado e nenhum workflow de deploy
+      automático do núcleo identificado (afirmações antigas de CD
+      homologação/produção e metas DORA removidas). Exercício sintético
+      em docs/evidencias/vtx-019-exercicio-git-ci-cd-2026-12-16.md e
+      teste de contrato em tests/test_git_ci_cd_doc.py amarrando os jobs
+      documentados ao workflow real. Par duplicado: o PR #535 (principal)
+      foi fechado sem merge na revisão, com comentário apontando este
+      pacote (#538, F10) como referência; nenhum dos dois foi mesclado na
+      decisão. INDEX e roteamento já apontavam para o guia. ROADMAP não
+      editado manualmente: paridade pelo gerador oficial
+      scripts/gerar_roadmap.py na CI/revisão, sem mudança de contagem
+      esperada. Limites: revisão independente é regra operacional, não
+      exigência do ruleset (VTX-250); identidade distinta é a VTX-227;
+      publicação/deploy segue A2. Sem A2 novo, custo, conta, segredo,
+      dado pessoal ou publicação. Produtor não mescla.

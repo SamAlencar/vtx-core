@@ -34,10 +34,15 @@ O teste tests/test_git_ci_cd_doc.py verifica:
 - ausência de afirmações de CD/deploy automático não comprovadas;
 - existência dos caminhos internos referenciados.
 
-A execução efetiva do teste e da suíte completa será registrada pelo GitHub Actions no PR desta tarefa. Até a conclusão da CI, não se declara teste aprovado.
+A execução efetiva do teste e da suíte completa é a do GitHub Actions no PR desta tarefa, na HEAD final exata do veredito de revisão; nenhum resultado é declarado fora dessa execução.
 
 ## Limites
 
 - A integração atual não comprova que a proteção administrativa exige aprovação formal ou resolução de threads; a política de revisão independente é operacional.
 - Não foram criados ambientes, secrets, tags, releases, runners ou serviços pagos.
 - Não houve deploy, publicação, alteração de branch protection nem decisão A2.
+
+## Reconciliação e duplicação
+
+- O diário de 2026-10-22 já registrava a VTX-019 como `concluído` e a tarefa já estava fora do ROADMAP gerado; o mestre seguia defasado em `a fazer`. Esta entrega alinha o guia ao estado real e reconcilia o mestre para `concluído`, com uma entrada no diário de 2026-12-16, sem mudar o status efetivo nem a contagem de pendentes.
+- Houve um PR duplicado da mesma tarefa (#535, frente principal). Na revisão do par, este pacote (#538, F10) foi escolhido como referência por documentar os jobs e controles reais do workflow e remover afirmações de CD não comprovadas; o #535 foi fechado sem merge, com comentário apontando para cá. Nenhum dos dois foi mesclado na decisão.
