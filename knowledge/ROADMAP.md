@@ -11,18 +11,18 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | Fase | Executáveis (tarefas; unidades) | Otimista | Realista | Aguardando (tarefas; unidades) | Após liberação | G a refinar |
 |---|---|---|---|---|---|---|
 | F14 — Primeiros clientes | 2 (2) | 19/12/2026 | 21/12/2026 | 1 (1) | 3 dias | — |
-| F1 — Processo e operação de agentes | 2 (2) | 20/12/2026 | 21/12/2026 | 1 (1) | 3 dias | — |
-| F3 — Segurança e operação | 6 (7) | 24/12/2026 | 29/12/2026 | — | — | 1 |
+| F1 — Processo e operação de agentes | 2 (2) | 19/12/2026 | 21/12/2026 | 1 (1) | 3 dias | — |
+| F3 — Segurança e operação | 5 (5) | 24/12/2026 | 29/12/2026 | — | — | — |
 | F5 — Gestão e conformidade | 0 (0) | — | — | 1 (1) | 3 dias | — |
-| F9 — Integração com Cursor e VS Code e operação | 2 (2) | 20/12/2026 | 21/12/2026 | 2 (2) | 3 dias | — |
-| F11 — Plataforma de acompanhamento (projeto interno) | 8 (8) | 23/12/2026 | 29/12/2026 | 1 (1) | 3 dias | — |
+| F9 — Integração com Cursor e VS Code e operação | 2 (2) | 19/12/2026 | 21/12/2026 | 2 (2) | 3 dias | — |
+| F11 — Plataforma de acompanhamento (projeto interno) | 8 (8) | 22/12/2026 | 29/12/2026 | 1 (1) | 3 dias | — |
 | F13 — Capacidades para o piloto plataforma-projetos | 3 (4) | 21/12/2026 | 23/12/2026 | 4 (4) | 3 a 5 dias | 1 |
-| F8 — Consolidação e validação | 3 (3) | 23/12/2026 | 29/12/2026 | 2 (3) | 3 a 7 dias | 1 |
-| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 24/12/2026 | 29/12/2026 | 2 (2) | 3 a 7 dias | — |
+| F8 — Consolidação e validação | 3 (3) | 22/12/2026 | 29/12/2026 | 2 (3) | 3 a 7 dias | 1 |
+| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 23/12/2026 | 29/12/2026 | 2 (2) | 3 a 7 dias | — |
 
-- **Geral, só executáveis (30 tarefas; 32 unidades de esforço):** otimista 24/12/2026, realista 29/12/2026.
-- **Fora dos pilotos (F11/F13), só executáveis (19 tarefas; 20 unidades de esforço):** otimista 21/12/2026, realista 23/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
-- **Backlog inteiro (44 tarefas; 47 unidades de esforço), se todas as liberações viessem na data-base:** otimista 28/12/2026, realista 01/01/2027. Cada semana de espera por liberação empurra essas datas.
+- **Geral, só executáveis (29 tarefas; 30 unidades de esforço):** otimista 24/12/2026, realista 29/12/2026.
+- **Fora dos pilotos (F11/F13), só executáveis (18 tarefas; 18 unidades de esforço):** otimista 21/12/2026, realista 23/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
+- **Backlog inteiro (43 tarefas; 45 unidades de esforço), se todas as liberações viessem na data-base:** otimista 27/12/2026, realista 01/01/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
 ## F14 — Primeiros clientes
@@ -54,113 +54,109 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 8. **VTX-261** (P) Template de estimativa e escopo técnico para proposta → `templates/proposta-tecnica.md`
 
-## F3 — Segurança e operação
-
-9. **VTX-273** (G) Supply chain de dependências: SBOM, NOTICE e scanners no CI → `knowledge/seguranca/ + validações no CI`
-
 ## F9 — Integração com Cursor e VS Code e operação
 
-10. **VTX-279** (M) Piloto real no Cursor e no VS Code do Samuel → `knowledge/templates/vscode/README.md`
-11. **VTX-282** (M) MCP mínimo somente-leitura aprovado → `.vscode/mcp.json`
+9. **VTX-279** (M) Piloto real no Cursor e no VS Code do Samuel → `knowledge/templates/vscode/README.md`
+10. **VTX-282** (M) MCP mínimo somente-leitura aprovado → `.vscode/mcp.json`
 
 ## F8 — Consolidação e validação
 
-12. **VTX-285** (M) Exemplo ponta a ponta plug and play → `knowledge/engenharia/golden-paths.md`
+11. **VTX-285** (M) Exemplo ponta a ponta plug and play → `knowledge/engenharia/golden-paths.md`
 
 ## F3 — Segurança e operação
 
-13. **VTX-292** (M) Login em ferramenta externa por conta de serviço → `knowledge/operacao/contas-de-servico.md`
+12. **VTX-292** (M) Login em ferramenta externa por conta de serviço → `knowledge/operacao/contas-de-servico.md`
 
 ## F1 — Processo e operação de agentes
 
-14. **VTX-172** (P) Revisão obrigatória antes do merge (auditoria P0 item 6) → `.github/pull_request_template.md + .github/CODEOWNERS + knowledge/processos/governanca-e-aprovacoes.md`
+13. **VTX-172** (P) Revisão obrigatória antes do merge (auditoria P0 item 6) → `.github/pull_request_template.md + .github/CODEOWNERS + knowledge/processos/governanca-e-aprovacoes.md`
 
 ## F8 — Consolidação e validação
 
-15. **VTX-300** (M) Metadados de maturidade e descoberta da base de conhecimento → `knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_catalogo_coringa.py`
+14. **VTX-300** (M) Metadados de maturidade e descoberta da base de conhecimento → `knowledge/INDEX.md + scripts/validar_catalogo.py + tests/test_catalogo_coringa.py`
 
 ## F5 — Gestão e conformidade
 
-16. **VTX-030** (P) Estimativas e planejamento → `knowledge/gestao/estimativas.md`
+15. **VTX-030** (P) Estimativas e planejamento → `knowledge/gestao/estimativas.md`
 
 ## F1 — Processo e operação de agentes
 
-17. **VTX-227** (M) Separar a identidade do revisor de IA no portão de merge → `scripts/mesclar_pr.sh`
+16. **VTX-227** (M) Separar a identidade do revisor de IA no portão de merge → `scripts/mesclar_pr.sh`
 
 ## F9 — Integração com Cursor e VS Code e operação
 
-18. **VTX-062** (P) Ambiente dos agentes de nuvem (environment.json, segredos, permissões) → `.cursor/environment.json`
+17. **VTX-062** (P) Ambiente dos agentes de nuvem (environment.json, segredos, permissões) → `.cursor/environment.json`
 
 ## F3 — Segurança e operação
 
-19. **VTX-187** (M) Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos → `projects/med-hub/README.md + projects/plataforma-projetos/README.md`
+18. **VTX-187** (M) Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos → `projects/med-hub/README.md + projects/plataforma-projetos/README.md`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-20. **VTX-147** (M) Execução isolada de código gerado por IA (sandbox) → `knowledge/seguranca/sandbox-codigo-ia.md`
+19. **VTX-147** (M) Execução isolada de código gerado por IA (sandbox) → `knowledge/seguranca/sandbox-codigo-ia.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-21. **VTX-095** (P) Plataforma: ADR da interface web com acesso restrito → `vtx-acompanhamento/docs/adr/`
+20. **VTX-095** (P) Plataforma: ADR da interface web com acesso restrito → `vtx-acompanhamento/docs/adr/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-22. **VTX-152** (G) Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D → `projects/plataforma-projetos/docs/poc/`
+21. **VTX-152** (G) Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D → `projects/plataforma-projetos/docs/poc/`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-23. **VTX-096** (M) Interface web: estrutura, login restrito e portfólio → `vtx-acompanhamento/web/`
+22. **VTX-096** (M) Interface web: estrutura, login restrito e portfólio → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-24. **VTX-154** (P) Armazenamento de arquivos grandes com custo zero inicial → `docs/operacao/armazenamento-arquivos-grandes.md`
+23. **VTX-154** (P) Armazenamento de arquivos grandes com custo zero inicial → `docs/operacao/armazenamento-arquivos-grandes.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-25. **VTX-091** (M) Interface web: atividade dos agentes e handoffs → `vtx-acompanhamento/web/`
-26. **VTX-092** (M) Interface web: fila de aprovações e registro de decisões → `vtx-acompanhamento/web/`
+24. **VTX-091** (M) Interface web: atividade dos agentes e handoffs → `vtx-acompanhamento/web/`
+25. **VTX-092** (M) Interface web: fila de aprovações e registro de decisões → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-27. **VTX-158** (M) Páginas públicas de portfólio com SEO → `knowledge/engenharia/paginas-publicas-seo.md`
+26. **VTX-158** (M) Páginas públicas de portfólio com SEO → `knowledge/engenharia/paginas-publicas-seo.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-28. **VTX-118** (M) Interface web: ferramentas e conexões por projeto → `vtx-acompanhamento/web/`
+27. **VTX-118** (M) Interface web: ferramentas e conexões por projeto → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-29. **VTX-160** (M) Termos de uso, política de privacidade e mapa de dados do piloto → `projects/plataforma-projetos/docs/juridico/`
+28. **VTX-160** (M) Termos de uso, política de privacidade e mapa de dados do piloto → `projects/plataforma-projetos/docs/juridico/`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-30. **VTX-093** (M) Interface web: métricas, custos e alertas → `vtx-acompanhamento/web/`
+29. **VTX-093** (M) Interface web: métricas, custos e alertas → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-31. **VTX-161** (P) Programa alpha com 5 a 10 projetistas → `knowledge/processos/programa-alpha.md`
-32. **VTX-162** (M) Captura de dados para fine-tuning futuro (pedido → ação no IFC) → `knowledge/engenharia/ia/dataset-fine-tuning.md`
+30. **VTX-161** (P) Programa alpha com 5 a 10 projetistas → `knowledge/processos/programa-alpha.md`
+31. **VTX-162** (M) Captura de dados para fine-tuning futuro (pedido → ação no IFC) → `knowledge/engenharia/ia/dataset-fine-tuning.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-33. **VTX-094** (P) Plataforma: uso real por uma semana e decisão continuar ou pivotar → `vtx-acompanhamento/docs/relatorio-mvp.md`
-34. **VTX-097** (M) Plataforma: incluir projetos de cliente e outros repositórios → `vtx-acompanhamento/gerador/`
+32. **VTX-094** (P) Plataforma: uso real por uma semana e decisão continuar ou pivotar → `vtx-acompanhamento/docs/relatorio-mvp.md`
+33. **VTX-097** (M) Plataforma: incluir projetos de cliente e outros repositórios → `vtx-acompanhamento/gerador/`
 
 ## F8 — Consolidação e validação
 
-35. **VTX-050** (M) Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
-36. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
-37. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
+34. **VTX-050** (M) Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
+35. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
+36. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
 
 ## F10 — Arsenal de scripts e papéis administrativos
 
-38. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
-39. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
-40. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
-41. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
-42. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
-43. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
+37. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
+38. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
+39. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
+40. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
+41. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
+42. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
 
 ## F3 — Segurança e operação
 
-44. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`
+43. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`

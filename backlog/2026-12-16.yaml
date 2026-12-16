@@ -1464,3 +1464,38 @@ tarefas:
       somente pelo gerador oficial scripts/gerar_roadmap.py.
       Sem custo, A2, deploy, segredo ou dado pessoal. Produtor
       não mescla.
+  - id: VTX-273
+    titulo: "Supply chain de dependências: SBOM, NOTICE e scanners no CI"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-004]
+    notas: |
+      Concluída com evidência em 2026-12-16 no PR #529, após Samuel
+      aprovar às 14:30 a recomendação conservadora da proposta:
+      allowlist SPDX só com licenças permissivas conhecidas, NOTICE
+      gerado e registrado e imagem do scanner por digest imutável,
+      sem custo novo e reversível por PR. Implementação: workflow
+      supply-chain roda a imagem oficial OSV-Scanner v2.7.1 pelo
+      digest multi-arch
+      sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243
+      (conferido no registry GHCR contra a tag v2.7.1; a tag mutável
+      não é mais usada), gera SBOM CycloneDX como artefato e falha
+      com vulnerabilidade; scripts/validar_licencas_supply_chain.py
+      valida fail-closed as licenças dos lockfiles npm e do
+      inventário Python curado contra o uv.lock (o SBOM do scanner
+      não traz licenças), confere o NOTICE da raiz gerado dos
+      lockfiles e publica resumo com licenças e diretas x
+      transitivas no step summary e no artefato. Inventário real de
+      2026-12-16: 1703 pacotes nos lockfiles, 67 diretos e 1636
+      transitivos, SBOM com 1027 componentes; 34 exceções nominais
+      pré-existentes fora da allowlist (MPL-2.0, LGPL-3.0-or-later
+      e classificadores GPL) vinculadas à A2-2026-004 com revisão
+      em 2027-03-16; pacote novo fora da allowlist bloqueia o CI e
+      exceção nova exige A2 novo registrado. Evidência em
+      docs/evidencias/vtx-273-supply-chain-2026-12-16.md e testes
+      tests/test_supply_chain_licencas.py e
+      tests/test_supply_chain_gate.py. Conclusão sujeita a CI verde
+      e veredito independente na HEAD final exata; produtor não
+      mescla nem revisa o próprio PR. ROADMAP somente pelo gerador
+      oficial. Sem custo, segredo ou dado pessoal.

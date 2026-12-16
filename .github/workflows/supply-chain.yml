@@ -24,21 +24,20 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Ação oficial OSV-Scanner v2.7.1, fixada no commit de release.
+      # Imagem oficial OSV-Scanner v2.7.1 fixada por digest imutável do
+      # índice multi-arch (A2-2026-004); a tag v2.7.1 é mutável e não é usada.
       # Gera SBOM completo e consulta a base OSV; vulnerabilidades fazem o job falhar.
       - name: Gerar SBOM CycloneDX e verificar vulnerabilidades
         id: osv
         continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932
-        with:
-          scan-args: |-
-            scan
-            source
-            --recursive
-            --format=cyclonedx-1-6
-            --all-packages
-            --output-file=bom.cdx.json
-            ./
+        env:
+          GOTOOLCHAIN: auto
+        run: |
+          docker run --rm -e GOTOOLCHAIN \
+            -v "$GITHUB_WORKSPACE:/src" -w /src \
+            ghcr.io/google/osv-scanner-action@sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243 \
+            scan source --recursive --format=cyclonedx-1-6 --all-packages \
+            --output-file=bom.cdx.json ./
 
       - name: Validar estrutura do SBOM
         if: always()
@@ -58,12 +57,22 @@ jobs:
           print(f"SBOM válido: {len(data['components'])} componentes")
           PY
 
+      - name: Validar licenças (allowlist SPDX) e NOTICE
+        if: always()
+        run: |
+          python scripts/validar_licencas_supply_chain.py \
+            --notice NOTICE --resumo supply-chain-resumo.md --sbom bom.cdx.json
+          cat supply-chain-resumo.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Publicar SBOM como artefato da execução
         if: always() && hashFiles('bom.cdx.json') != ''
         uses: actions/upload-artifact@615b319bd27bb32c3d64dca6b6ed6974d5fbe653 # v6.0.0
         with:
           name: sbom-cyclonedx-${{ github.sha }}
-          path: bom.cdx.json
+          path: |
+            bom.cdx.json
+            NOTICE
+            supply-chain-resumo.md
           if-no-files-found: error
           retention-days: 30
 

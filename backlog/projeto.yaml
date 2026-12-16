@@ -2997,13 +2997,13 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 35
-  status: a fazer
+  status: concluído
   tamanho: G
   entregavel: knowledge/seguranca/ + validações no CI
   depende_de:
   - VTX-262
   - VTX-255
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Decompor antes de iniciar em etapas com aceite próprio: (1) inventário de lockfiles, pins e dependências transitivas; (2) SBOM/NOTICE e licenças; (3) scanners e integração CI; (4) política de bloqueio, exceções A2 e tratamento de achados. Não duplicar Dependabot (VTX-259) nem varredura histórica de segredos (VTX-252); manter tamanho G até a decomposição formal em tarefas menores. Aceite: PR com dependência nova mostra licença, vulnerabilidades e impacto transitivo e dependência sem licença compatível bloqueia ou exige A2 registrado.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Decompor antes de iniciar em etapas com aceite próprio: (1) inventário de lockfiles, pins e dependências transitivas; (2) SBOM/NOTICE e licenças; (3) scanners e integração CI; (4) política de bloqueio, exceções A2 e tratamento de achados. Não duplicar Dependabot (VTX-259) nem varredura histórica de segredos (VTX-252); manter tamanho G até a decomposição formal em tarefas menores. Aceite: PR com dependência nova mostra licença, vulnerabilidades e impacto transitivo e dependência sem licença compatível bloqueia ou exige A2 registrado. Concluída com evidência em 2026-12-16 (PR #529, decisão A2-2026-004 de Samuel às 14:30): imagem do OSV-Scanner v2.7.1 fixada pelo digest multi-arch sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243, SBOM CycloneDX como artefato, gate fail-closed de licenças com allowlist SPDX só permissiva sobre os lockfiles npm e o inventário Python curado conferido contra o uv.lock, NOTICE gerado e registrado na raiz com conferência de atualidade no CI, resumo no step summary/artefato com licenças e diretas x transitivas e exceções nominais pré-existentes (MPL/LGPL/GPL) vinculadas à A2-2026-004 com revisão em 2027-03-16; pacote novo fora da allowlist bloqueia e exceção nova exige A2 novo. Evidência em docs/evidencias/vtx-273-supply-chain-2026-12-16.md; conclusão sujeita a CI verde e veredito independente na HEAD final exata, produtor não mescla.'
 - id: VTX-274
   titulo: 'Catálogo coringa de auth, pagamentos BR, IFC e diagramas'
   fase: F12
