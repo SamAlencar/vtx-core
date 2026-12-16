@@ -203,3 +203,82 @@ tarefas:
       aprovação aplicável. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
       pessoal ou publicação. Produtor não mescla.
+  - id: VTX-153
+    titulo: "Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX"
+    area: "Engenharia"
+    status: "concluído"
+    responsavel: "agente-dev-backend"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 025e7a14.
+      Matriz formato × ferramenta × licença em
+      knowledge/engenharia/importacao-arquivos.md (biblioteca padrão
+      adotada; LibreCAD GPL-2.0 só em processo separado, ezdxf MIT,
+      pypdf BSD-3-Clause, PyMuPDF AGPL-3.0 rejeitado para embutir,
+      python-docx MIT, openpyxl MIT como candidatas sem adoção) e
+      extrator somente-leitura em core/importacao/: DWG como anexo
+      (versão, tamanho, SHA-256), DXF/PDF/DOCX/XLSX extraídos sem
+      executar macro, fórmula ou link externo, limites fail-closed
+      contra zip-bomb, XXE e caminho fora do pacote. Exemplo de
+      extração exercitado com arquivos sintéticos em
+      tests/test_importacao_arquivos.py (16 testes); evidência em
+      docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md;
+      INDEX e roteamento.json no mesmo pacote; registro no
+      catalogo.yaml fica na fila de curadoria da VTX-300 (sem
+      registro: 4 nomeado, junto de VTX-063/VTX-156/VTX-062). Limites
+      nomeados: arquivo real de
+      cliente, conversão de DWG executada (processo separado,
+      VTX-147) e OCR seguem fora do aceite. ROADMAP somente pelo
+      gerador oficial scripts/gerar_roadmap.py. Sem A2 novo, custo,
+      conta, segredo, dado pessoal, publicação ou deploy. Produtor
+      não mescla.
+  - id: VTX-227
+    titulo: "Separar a identidade do revisor de IA no portão de merge"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada em 2026-12-16 sobre a main 2d463b29 (70 pendentes;
+      nenhum PR aberto da VTX-227 na largada). Mecanismo do aceite pronto:
+      scripts/mesclar_pr.sh lê a allowlist VTX_REVISOR_LOGINS do ambiente
+      (caixa-insensível, sufixo [bot] de GitHub App aceito) e, com ela
+      configurada, só aceita veredito de login listado e distinto do autor
+      do PR na HEAD exata; outra identidade, autor listado por engano e
+      login inválido/vazio recusam com mensagem nomeada, e veredito de
+      outra identidade não sobrescreve o do revisor. Sem a variável, avisa
+      explicitamente que vale a fase atual sem identidade distinta, nunca
+      em silêncio. Testes com stub gh em tests/test_mesclar_pr.py: 22 OK
+      localmente, 6 novos de identidade; bash -n OK; ruff indisponível no
+      ambiente local, lint pelo CI na HEAD exata. Documentação alinhada em
+      knowledge/processos/porta-para-producao.md e AGENTS.md; evidência em
+      docs/evidencias/vtx-227-identidade-revisor-2026-12-16.md. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Pendência com
+      dono Samuel (A2/conta): criar/configurar conta ou GitHub App do
+      revisor, definir VTX_REVISOR_LOGINS no ambiente do verificador e
+      evidência real de aceite/recusa; nenhuma conta criada, sem custo,
+      segredo, dado pessoal, publicação ou deploy. VTX-227 segue em
+      andamento, não concluída. Produtor não mescla o próprio PR.
+  - id: VTX-268
+    titulo: "Golden paths anotados para padrões recorrentes"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16, ressincronizada pelo revisor com a main 7f97c95e (69 pendentes; ROADMAP gerado com 68). As cinco entregas nomeadas
+      do mestre estão em knowledge/exemplos/: README com protocolo de
+      adaptação por agente com pouco contexto e os padrões 01 endpoint
+      autorizado e RLS, 02 formulário acessível, 03 webhook
+      idempotente e job com retry, 04 migração e rollback e 05
+      validação IFC, cada um com entrada, arquivos, código mínimo,
+      testes, comandos, erros comuns, anti-padrões e adaptação.
+      Contrato em tests/test_golden_paths_exemplos.py: seções e
+      invariantes por padrão, blocos Python executados com dado
+      sintético e exercício de adaptação de cada padrão. INDEX linha
+      111 e roteamento.json no mesmo pacote; registro no catalogo.yaml
+      fica na fila de curadoria da VTX-300 (sem registro: 9 no total — os 6 novos mais os da VTX-063, VTX-156 e VTX-062).
+      Evidência em docs/evidencias/vtx-268-golden-paths-exemplos-2026-12-16.md.
+      Limites: exemplos sintéticos, integrações reais são do projeto
+      adotante; VTX-183 concluída na main. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. Sem A2 novo, custo, conta, segredo, dado pessoal
+      ou publicação. Produtor não mescla.
