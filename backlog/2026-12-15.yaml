@@ -946,8 +946,8 @@ tarefas:
     notas: >-
       Fechamento com a evidência de uso real que faltava, em
       docs/evidencias/vtx-012-uso-real-2026-12-15.md, sobre a main
-      d03a8928 (80 pendentes; 79 com este fechamento): quadro do diário
-      do dia com 29 concluídas, 9 em andamento parciais nomeadas e
+      9707c166 (79 pendentes; 78 com este fechamento): quadro do diário
+      do dia com 30 concluídas, 9 em andamento parciais nomeadas e
       VTX-030 aguardando; throughput
       reproduzido dos diários pelo método de estimativas (janela de 28
       dias, 12 dias ativos, P50 8,5 e P15 5,9 tarefas por dia ativo,
@@ -962,3 +962,28 @@ tarefas:
       VTX-012 concluída com evidência. ROADMAP só pelo gerador oficial
       no mesmo diff. Sem A2, custo, conta nova, segredo, dado pessoal
       ou publicação. Produtor não mescla.
+
+  - id: VTX-206
+    titulo: "Enriquecer AGENTS.md e regras por papel só quando o uso real mostrar lacuna"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Lacuna observada na operação real de 2026-12-15: valor sintético de
+      teste em formato de credencial (PR #502/VTX-293, regra
+      generic-api-key, commit 77af4c40; PR #507/VTX-139, regra
+      curl-auth-header, commit 9127925d) fez o gitleaks, que varre o
+      histórico de todas as refs, derrubar o qualidade/ci-required de PRs
+      alheios, exigindo fingerprint exato no .gitleaksignore; AGENTS.md e
+      a regra de execução só diziam sem segredo, sem orientar o caso
+      sintético. Ajuste pontual nas regras já existentes, sem terceira
+      camada: AGENTS.md (Conduta) e .cursor/rules/papeis/execucao.mdc
+      mandam montar valor sintético em tempo de execução, nunca como
+      literal, e reservam fingerprint a falso positivo histórico exato e
+      justificado, sem afrouxar regra. Evidência em
+      docs/evidencias/vtx-206-lacuna-valor-sintetico-2026-12-15.md;
+      testes de contrato e de caminhos em tests/test_agents_md.py,
+      incluindo VTX-053 a VTX-056 permanecendo canceladas, conforme o
+      aceite. VTX-206 concluída com evidência; ROADMAP regenerado só pelo
+      gerador oficial no mesmo diff. Sem A2, custo, conta nova, segredo,
+      dado pessoal ou publicação; produtor não mescla.

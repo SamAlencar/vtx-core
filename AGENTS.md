@@ -21,7 +21,7 @@ As regras usam `globs` e só entram quando o contexto combina. O detalhe do pape
 
 ## Conduta
 
-- Sem segredo, credencial ou dado pessoal em prompt, commit, título de backlog ou chat.
+- Sem segredo, credencial ou dado pessoal em prompt, commit, título de backlog ou chat. Valor sintético de teste também não entra como literal em formato de credencial (cabeçalho de autorização, chave ou token): monte-o em tempo de execução, porque o scanner de segredos varre o histórico de todas as refs e um falso positivo derruba o CI de PRs alheios (lacuna da VTX-206, evidência em `docs/evidencias/vtx-206-lacuna-valor-sintetico-2026-12-15.md`).
 - Sem serviço pago e sem produção sem A2.
 - Contexto mínimo: busque com `rg` e leia trechos; não varra o repositório.
 - Distinga operação do núcleo e desenvolvimento do próprio repositório pelo [mapa de classificação](docs/auditorias/mapa-classificacao-repositorio.md); templates, testes, scripts e adaptadores de editor/CI são carregados somente quando a tarefa exigir.
