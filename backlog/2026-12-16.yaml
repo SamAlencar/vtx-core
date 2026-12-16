@@ -1359,11 +1359,20 @@ tarefas:
       build, next 14.2.35, out/ servido com GET / 200); CI
       não rodou na origem (repo privado sem runner) —
       limitação nomeada, não CI verde.
-      Pendências nomeadas: publicação/deploy é A2 de Samuel e
-      o aviso de privacidade (site PR #1) aguarda dados do
-      controlador/retenção confirmados. VTX-204 permanece em
-      andamento, sem publicação, custo, segredo ou dado
-      pessoal. Produtor não mescla.
+      Aviso de privacidade mesclado na origem em 2026-12-16:
+      SamAlencar/vtx-systems-site PR #1, HEAD c9265848,
+      merge 0a364dba, com dados confirmados por Samuel
+      (controlador VTX SYSTEMS SOLUCOES EM TECNOLOGIA LTDA,
+      nome fantasia VTX SYSTEMS, CNPJ 65.514.134/0001-76,
+      Presidente Prudente/SP sem endereço completo, e-mail
+      samuel.vtxsystems@gmail.com, retenção confirmada como
+      estava na página). Evidência: build local real; CI não
+      executado na origem (repositório privado sem runner) —
+      limitação nomeada, não CI verde.
+      Pendência nomeada restante: publicação/deploy do site
+      é decisão A2 de Samuel, não autorizada. VTX-204
+      permanece em andamento, sem publicação, custo ou
+      segredo. Produtor não mescla.
 
   - id: VTX-246
     titulo: "med-hub HU-04: aceite de termos com versão, data e hora"

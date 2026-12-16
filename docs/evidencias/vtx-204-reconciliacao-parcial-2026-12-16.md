@@ -32,8 +32,22 @@ A VTX-204 permanece **em andamento (parcial nomeada)**; nada foi publicado.
 
 1. Publicação/deploy do site: decisão A2 de Samuel. Nenhuma publicação, deploy,
    domínio ou custo foi executado nesta reconciliação.
-2. Aviso de privacidade (site PR #1): faltam os dados do controlador e de retenção
-   confirmados por Samuel para fechar o texto.
+2. Aviso de privacidade: fechado na origem (ver seção abaixo); não é mais
+   pendência.
+
+## Aviso de privacidade mesclado na origem (2026-12-16)
+
+- PR #1 do `vtx-systems-site`: aviso de privacidade mesclado, HEAD `c9265848`,
+  merge `0a364dba`.
+- Dados confirmados por Samuel em 2026-12-16: controlador
+  VTX SYSTEMS SOLUCOES EM TECNOLOGIA LTDA, nome fantasia VTX SYSTEMS,
+  CNPJ 65.514.134/0001-76, Presidente Prudente/SP sem endereço completo,
+  e-mail samuel.vtxsystems@gmail.com, retenção confirmada como estava na
+  página.
+- Evidência: build local real. CI não executado na origem (repositório
+  privado sem runner) — limitação nomeada, não CI verde.
+- Pendência restante da VTX-204: somente publicação/deploy do site, decisão
+  A2 de Samuel, não autorizada. A tarefa segue parcial nomeada.
 
 ## Reconciliação no backlog
 
