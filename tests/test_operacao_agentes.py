@@ -1,5 +1,6 @@
 """VTX-013: valida prompt, checkpoint e segurança de contexto."""
 
+import re
 import unittest
 from pathlib import Path
 
@@ -45,6 +46,32 @@ class TestOperacaoDeAgentes(unittest.TestCase):
         self.assertIn("não é uma meta fixa", self.texto)
         self.assertIn("Graphify somente se já estiver instalado e autorizado", self.texto)
         self.assertNotIn("objetivo (2 tarefas)", self.texto)
+
+
+class TestEvidenciaUsoRealV013(unittest.TestCase):
+    """VTX-013: o resíduo do aceite era evidência de uso real do prompt/checkpoint."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.evidencia = (ROOT / "docs/evidencias/vtx-013-uso-real-prompt-checkpoint-2026-12-15.md").read_text(encoding="utf-8")
+        cls.diario = (ROOT / "backlog/2026-12-15.yaml").read_text(encoding="utf-8")
+        cls.mestre = (ROOT / "backlog/projeto.yaml").read_text(encoding="utf-8")
+
+    def test_evidencia_cita_instantaneo_e_residuo_do_aceite(self):
+        for termo in ("7b304a46bdaaa893a2d06a6bea083981aec5cea8", "PR #218", "uso real do prompt/checkpoint", "VTX-272", "VTX-279"):
+            self.assertIn(termo, self.evidencia)
+
+    def test_diario_do_dia_sustenta_o_piso_do_instantaneo_sem_duplicar(self):
+        ids = re.findall(r"^  - id: (VTX-\d+)$", self.diario, flags=re.MULTILINE)
+        self.assertGreaterEqual(len(ids), 34)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertGreaterEqual(self.diario.count('status: "concluído"'), 24)
+
+    def test_vtx013_concluida_no_mestre_e_no_diario(self):
+        bloco = re.search(r"- id: VTX-013\n(?:.*\n)*?  status: (\S.*)", self.mestre)
+        self.assertIsNotNone(bloco)
+        self.assertEqual(bloco.group(1).strip(), "concluído")
+        self.assertIn("- id: VTX-013", self.diario)
 
 
 if __name__ == "__main__":
