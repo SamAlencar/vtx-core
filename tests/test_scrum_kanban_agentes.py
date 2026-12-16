@@ -79,7 +79,7 @@ class TestEvidenciaUsoReal(unittest.TestCase):
         )
         self.assertEqual(len(linhas), 12)
         serie = sorted(int(valor) for _, valor in linhas)
-        self.assertEqual(serie, [2, 4, 7, 7, 8, 8, 9, 11, 12, 12, 28, 34])
+        self.assertEqual(serie, [2, 4, 7, 7, 8, 8, 9, 11, 12, 12, 29, 34])
         self.assertEqual(statistics.median(serie), 8.5)
         posicao = (len(serie) - 1) * 0.15
         base = int(posicao)
@@ -90,9 +90,9 @@ class TestEvidenciaUsoReal(unittest.TestCase):
         self.assertIn("12 dias ativos em 28 dias corridos (43%)", self.evidencia)
 
     def test_quadro_do_dia_confere_com_o_diario(self):
-        concluidas = self._ids_listados("Concluídas no dia (29)")
+        concluidas = self._ids_listados("Concluídas no dia (30)")
         em_andamento = self._ids_listados("Em andamento no dia (9)")
-        self.assertEqual(len(concluidas), 29)
+        self.assertEqual(len(concluidas), 30)
         self.assertEqual(len(em_andamento), 9)
         for tarefa in concluidas:
             self.assertEqual(self._status_no_diario(tarefa), "concluído", tarefa)

@@ -221,7 +221,7 @@ tarefas:
   tamanho: M
   status: concluído
   entregavel: knowledge/processos/scrum-kanban-agentes.md
-  notas: 'Documento revisado para estados reais, métricas históricas, WIP e integração pelo verificador autorizado após CI verde e revisão na HEAD exata. Fechamento com evidência de uso real em docs/evidencias/vtx-012-uso-real-2026-12-15.md: quadro e estados do diário de 2026-12-15 (29 concluídas, 9 em andamento parciais nomeadas, 1 aguardando), throughput reproduzido dos diários (janela de 28 dias, 12 dias ativos, P50 8,5 e P15 5,9 tarefas por dia ativo), eventos assíncronos por artefato, regras de fluxo em uso e checklist do Orquestrador preenchido; tempo de ciclo por item, retrabalho consolidado e capacidade/cota seguem não medidos e declarados. VTX-012 concluída com evidência.'
+  notas: 'Documento revisado para estados reais, métricas históricas, WIP e integração pelo verificador autorizado após CI verde e revisão na HEAD exata. Fechamento com evidência de uso real em docs/evidencias/vtx-012-uso-real-2026-12-15.md: quadro e estados do diário de 2026-12-15 (30 concluídas, 9 em andamento parciais nomeadas, 1 aguardando), throughput reproduzido dos diários (janela de 28 dias, 12 dias ativos, P50 8,5 e P15 5,9 tarefas por dia ativo), eventos assíncronos por artefato, regras de fluxo em uso e checklist do Orquestrador preenchido; tempo de ciclo por item, retrabalho consolidado e capacidade/cota seguem não medidos e declarados. VTX-012 concluída com evidência.'
 
 - id: VTX-013
   titulo: 'Operação de agentes: prompts, contexto e memória'
