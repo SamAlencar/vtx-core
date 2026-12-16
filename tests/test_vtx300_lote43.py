@@ -39,7 +39,7 @@ class TestVtx300Lote43(unittest.TestCase):
             for item in catalogo["documentos"]
             if item.get("curadoria") == "pendente"
         ]
-        self.assertEqual(len(pendentes), 104)
+        self.assertEqual(len(pendentes), 98)
         raiz = ROOT.resolve()
 
         for item in pendentes:
