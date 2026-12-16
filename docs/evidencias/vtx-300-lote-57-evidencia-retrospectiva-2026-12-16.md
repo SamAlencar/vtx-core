@@ -59,8 +59,8 @@ experimental.
 - Antes (base `acefd8eb`): 134 registros, 54 completos, 80 pendentes, 0 sem registro.
 - Depois: **134 registros, 64 completos, 70 pendentes, 0 sem registro**.
 - Matriz histórica do lote 36 preservada sem edição:
-  104 = 70 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55
-  + 2 no lote 56 + 10 no lote 57. Testes históricos atualizados para essa
+  104 = 70 pendentes, 6 promovidos no lote 53, 7 no lote 54, 9 no lote 55,
+  2 no lote 56 e 10 no lote 57. Testes históricos atualizados para essa
   igualdade, sem apagar relatórios.
 - `knowledge/ferramentas/recursos.yaml` não foi tocado; templates também não.
 

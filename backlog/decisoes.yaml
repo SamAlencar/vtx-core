@@ -23,6 +23,7 @@ decisoes:
     resultado: aprovada
     evidencia: "backlog/2026-12-14.yaml"
   - id: A2-2026-003
+    tarefa_id: VTX-300
     data_pedido: "2026-12-16"
     pedido: "Critério de curadoria da VTX-300: os 80 registros pendentes não têm o trio documento, testes e arquivo de evidência das tarefas antigas; opções eram evidência retrospectiva verificável em lotes, critério alternativo mais frouxo ou manter o critério estrito e congelar o catálogo."
     respondido_em: "2026-12-16"
