@@ -2480,11 +2480,25 @@ tarefas:
   fase: F13
   area: Templates
   prioridade: 76
-  status: a fazer
-  entregavel: templates/web-next/supabase/migrations/
+  status: concluído
+  entregavel: templates/web-next/supabase/migrations/20261211000000_jobs_recuperar_presos.sql
   depende_de:
   - VTX-220
-  notas: 'Follow-up da revisão do Tzu no PR #51 (VTX-220), 05/12/2026. O PR limita o tempo por chamada do worker (orçamento de 45 s, maxDuration 60 s), mas um job ainda pode ficar em processando se a função cair (deploy, crash, OOM). Tarefa: jobs_reivindicar passa a retomar job em processando com iniciado_em mais velho que um prazo (ex.: 2x AGENT_TIMEOUT_MS) e tentativas abaixo de um teto, e marca falhou (erro TIMEOUT: job abandonado) depois do teto, para a UI não consultar sem fim. Incluir também um teto de jobs pendentes por usuário em POST /api/agentes/jobs (sugestão do Tzu, evita custo com modelo real). Arquivos: migração nova em templates/web-next/supabase/migrations/, src/agentes/jobs/, src/agentes/rotas/jobs.ts, tests/integracao/jobs.test.ts. Aceite: teste local com job em processando e iniciado_em velho volta a ser processado; acima do teto vira falhou; usuário acima do teto de pendentes recebe 429.'
+  notas: >-
+    Implementação integrada na main pelo PR #82 (squash 23ad2ff, 11/12/2026);
+    PR #85 encerrado como superado pelo PR #88, que integrou seu conteúdo
+    (squash 259acff). Veredito aprovado na HEAD e386adbb27a8c853a5b9a9e72a28e597c2f8b3c3;
+    CI 22/22. Migração jobs_reivindicar retoma jobs abandonados após 2 ×
+    AGENT_TIMEOUT_MS, com teto de 3 tentativas, skip locked e falha terminal
+    TIMEOUT: job abandonado; jobs_concluir recusa conclusão de tentativa antiga.
+    Worker/memória/Supabase sincronizados; POST /api/agentes/jobs aplica teto
+    sequencial de 5 jobs abertos por usuário e responde 429.
+    Testes: 5 de integração e 3 da migração/RLS; prova ao vivo em PostgreSQL 17.
+    Limite conhecido não bloqueante: a contagem e inserção de jobs não são
+    serializadas, então POSTs simultâneos do mesmo usuário podem exceder 5.
+    O aceite sequencial foi aprovado; não afirmar enforcement concorrente.
+    Etiqueta precisa do Samuel: migração com funções security definer/grants
+    e rota de agentes. Registro reconciliado com o diário 2026-12-11.
 - id: VTX-236
   titulo: Regras de assuntos e stacks no repositório do cliente
   fase: F9
