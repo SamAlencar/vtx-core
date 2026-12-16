@@ -155,15 +155,3 @@ tarefas:
       Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
       ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
       pelo status concluído do diário original.
-  - id: VTX-101
-    titulo: "Ferramenta: GitHub e GitHub Actions"
-    area: "Ferramentas"
-    status: "concluído"
-    responsavel: "agente-orquestrador"
-    notas: |
-      Reconciliação de status em 2026-12-16: o mestre ainda indicava
-      "a fazer", mas o diário 2026-10-28 já registrava a conclusão com
-      evidência descritiva; o entregável knowledge/ferramentas/ci-cd/github-actions.md está presente na main.
-      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
-      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
-      pelo status concluído do diário original.
