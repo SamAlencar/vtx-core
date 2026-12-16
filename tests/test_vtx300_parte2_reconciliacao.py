@@ -84,9 +84,9 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
     def test_descoberta_atual_nao_identifica_documento_sem_registro(self):
         catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
         achados = validar_documentos(catalogo, root=ROOT, hoje=date(2026, 12, 15))
-        # VTX-063/VTX-156/VTX-157: orquestracao-cursor.md,
-        # saas-multitenant-auth.md e comentarios-notificacoes.md
-        # aguardam registro na fila de
+        # VTX-063/VTX-156/VTX-062/VTX-157: orquestracao-cursor.md,
+        # saas-multitenant-auth.md, ambiente-agentes-nuvem.md e
+        # comentarios-notificacoes.md aguardam registro na fila de
         # curadoria da VTX-300; nenhum outro documento sem registro.
         self.assertEqual(
             [x for x in achados if "sem registro de metadados no catálogo" in x],
@@ -94,6 +94,8 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
                 "knowledge/engenharia/bim/comentarios-notificacoes.md: "
                 "sem registro de metadados no catálogo",
                 "knowledge/engenharia/saas-multitenant-auth.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/processos/ambiente-agentes-nuvem.md: "
                 "sem registro de metadados no catálogo",
                 "knowledge/processos/orquestracao-cursor.md: "
                 "sem registro de metadados no catálogo",

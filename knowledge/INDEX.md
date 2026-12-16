@@ -40,6 +40,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | montar pacote de contexto e reduzir tokens | [Pacote de contexto](processos/pacote-de-contexto.md) |
 | escolher papel/agente | [Roteador de papel](processos/roteador-de-papel.md) e `scripts/roteador_papel.py` |
 | orquestrar issues, PRs e agentes de nuvem por tipo de projeto | [Orquestração com issues, PRs e agentes de nuvem](processos/orquestracao-cursor.md) |
+| configurar o ambiente de nuvem do agente (environment.json, segredos, permissões) | [Ambiente dos agentes de nuvem](processos/ambiente-agentes-nuvem.md) |
 | definir escopo e critérios de aceite | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) |
 | desenhar arquitetura e ADR | [Arquitetura de software](engenharia/arquitetura-de-software.md) |
 | projetar API e endpoints | [Design de APIs](tecnologia/design-de-apis.md) |
@@ -191,7 +192,8 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 107 | [Hooks locais do Cursor](templates/cursor/hooks.md) | Templates | v1 | 2026-12-15 |
 | 108 | [Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto](processos/orquestracao-cursor.md) | Processos | v1 | 2026-12-16 |
 | 109 | [SaaS multi-inquilino: login Google, papéis por disciplina e convites](engenharia/saas-multitenant-auth.md) | Engenharia | v1 | 2026-12-16 |
-| 110 | [Comentários no modelo 3D (BCF) e notificações de andamento](engenharia/bim/comentarios-notificacoes.md) | Engenharia | v1 | 2026-12-16 |
+| 110 | [Ambiente dos agentes de nuvem](processos/ambiente-agentes-nuvem.md) | Processos | parcial | 2026-12-16 |
+| 111 | [Comentários no modelo 3D (BCF) e notificações de andamento](engenharia/bim/comentarios-notificacoes.md) | Engenharia | v1 | 2026-12-16 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.

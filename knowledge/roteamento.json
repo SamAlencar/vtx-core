@@ -770,6 +770,37 @@
       "prompt": "executar-tarefa"
     },
     {
+      "caminho": "knowledge/processos/ambiente-agentes-nuvem.md",
+      "gatilhos": [
+        "configurar ambiente de nuvem do agente",
+        "environment.json do cursor",
+        "segredos e permissões do agente de nuvem"
+      ],
+      "palavras_chave": [
+        "ambiente de nuvem",
+        "environment.json",
+        "cursor",
+        "segredos",
+        "permissões",
+        "egress",
+        "mcp"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "Cursor",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "repositório com lockfile e suíte executável sem credencial"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "tests/test_ambiente_nuvem.py",
+      "quando_nao_usar": "Não cria conta, ambiente nem segredo no provedor; a prova do PR verde no produto é do Samuel (VTX-062) e o piloto no editor é a VTX-279.",
+      "prompt": "executar-tarefa"
+    },
+    {
       "caminho": "knowledge/engenharia/bim/comentarios-notificacoes.md",
       "gatilhos": [
         "comentar no modelo 3D",
@@ -905,6 +936,10 @@
     {
       "consulta": "orquestrar issues com labels e agentes de nuvem por tipo de projeto",
       "esperado": "knowledge/processos/orquestracao-cursor.md"
+    },
+    {
+      "consulta": "configurar environment.json agente de nuvem segredos permissões egress mcp desligado",
+      "esperado": "knowledge/processos/ambiente-agentes-nuvem.md"
     },
     {
       "consulta": "comentário BCF ancorado em elemento e vista com notificação e opt-out no modelo 3D",
