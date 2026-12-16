@@ -5,7 +5,7 @@ Idioma: pt-BR. Trabalho vira artefato no repositório; não fica só na conversa
 
 ## Camada 1 (sempre)
 
-Este arquivo e as regras em [`.cursor/rules/`](.cursor/rules/). O material longo fica atrás de ponteiros; não copie documentos inteiros no prompt.
+Este arquivo é a camada sempre. As regras em [`.cursor/rules/`](.cursor/rules/) são condicionais aos globs/assuntos do editor; não as trate como carga universal. O material longo fica atrás de ponteiros; não copie documentos inteiros no prompt.
 
 1. Leia a definição do seu papel em `agents/<papel>.md` (índice em [agents/README.md](agents/README.md)).
 2. Siga o [SOP entre agentes](knowledge/processos/fluxo-entre-agentes.md): passagem por artefato, um dono por etapa, quem produz não aprova.
@@ -21,9 +21,10 @@ As regras usam `globs` e só entram quando o contexto combina. O detalhe do pape
 
 ## Conduta
 
-- Sem segredo, credencial ou dado pessoal em prompt, commit, título de backlog ou chat.
+- Sem segredo, credencial ou dado pessoal em prompt, commit, título de backlog ou chat. Valor sintético de teste também não entra como literal em formato de credencial (cabeçalho de autorização, chave ou token): monte-o em tempo de execução, porque o scanner de segredos varre o histórico de todas as refs e um falso positivo derruba o CI de PRs alheios (lacuna da VTX-206, evidência em `docs/evidencias/vtx-206-lacuna-valor-sintetico-2026-12-15.md`).
 - Sem serviço pago e sem produção sem A2.
 - Contexto mínimo: busque com `rg` e leia trechos; não varra o repositório.
+- Distinga operação do núcleo e desenvolvimento do próprio repositório pelo [mapa de classificação](docs/auditorias/mapa-classificacao-repositorio.md); templates, testes, scripts e adaptadores de editor/CI são carregados somente quando a tarefa exigir.
 - Memory bank e mapa de codebase são leitura sob demanda nos repositórios de cliente (modelos em [memoria-projeto](knowledge/templates/memoria-projeto/README.md) e [mapa de codebase](knowledge/engenharia/mapa-de-codebase.md)).
 - Skills em [`.cursor/skills/`](.cursor/skills/) sob demanda, conforme o SKILL.md de cada uma. Skill, regra ou MCP de terceiro só entra depois da [auditoria](knowledge/seguranca/auditoria-de-skills.md).
 - Push direto em `main` é recusado pelo hook `.githooks/pre-push`; instale uma vez por clone com `scripts/instalar_hooks.sh` (VTX-225).
@@ -31,4 +32,4 @@ As regras usam `globs` e só entram quando o contexto combina. O detalhe do pape
 
 ## Pronto
 
-Só encerre com critério verificável (teste, comando ou checklist). Merge só pela [porta para produção](knowledge/processos/porta-para-producao.md), via `scripts/mesclar_pr.sh <n>` (único caminho previsto): o script só chama `gh pr merge` com CI verde e veredito do revisor de IA na HEAD exata (depois de aplicar ressalvas, pede-se veredito novo nessa HEAD). O formato reconhecido é `` **Veredito: <texto>** (HEAD `<sha>`) `` na primeira linha do comentário, citando a HEAD exata; na HEAD de merge só passa **Aprovado** (ou **Aprovado (aval do Samuel delegado ao Tzu)** em PR com a etiqueta "precisa do Samuel"). Limitação: Sys (autor) e o revisor publicam com a mesma conta GitHub, então o script não autentica o autor do comentário — o autor nunca escreve linha de Veredito (separar a identidade do revisor é a VTX-227). O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval. O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva). O handoff aponta caminhos e o que falta, sem copiar o artefato.
+Só encerre com critério verificável (teste, comando ou checklist). Merge é responsabilidade exclusiva do verificador autorizado, nunca do produtor: após confirmar CI verde e veredito **Aprovado** na HEAD exata, o verificador integra o PR pela API do GitHub. Auto-merge é proibido. `scripts/mesclar_pr.sh <n>` é ferramenta auxiliar opcional, não é caminho exclusivo nem substitui a autoridade do verificador ou a integração pela API. Depois de aplicar ressalvas, exige-se novo veredito na HEAD atual. O formato reconhecido é `` **Veredito: <texto>** (HEAD `<sha>`) `` na primeira linha do comentário, citando a HEAD exata; na HEAD de merge só passa **Aprovado** (ou **Aprovado (aval do Samuel delegado ao Tzu)** em PR com a etiqueta "precisa do Samuel"). Identidade do revisor (VTX-227): com `VTX_REVISOR_LOGINS` configurada, `scripts/mesclar_pr.sh` só aceita veredito de login listado e distinto do autor do PR (outra identidade, autor listado ou login inválido recusam); sem a variável, avisa que vale a fase atual — Sys (autor) e o revisor ainda publicam com a mesma conta GitHub até Samuel configurar a conta/GitHub App do revisor e a variável, e o autor nunca escreve linha de Veredito. O autor (Sys) não pede aprovação ao Samuel; o revisor de IA pode consultar a opinião dele antes de dar o aval. O aval delegado ao Tzu cobre o merge de PRs e mudanças de permissões, acessos e ferramentas de agente no repositório; não cobre deploy em produção, dinheiro e gasto, comunicação externa/clientes nem dados pessoais, que pertencem ao Samuel (regra definitiva). O handoff aponta caminhos e o que falta, sem copiar o artefato.

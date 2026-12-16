@@ -178,3 +178,22 @@ A auditoria só deve ser considerada encerrada quando:
 - a suíte e os testes operacionais definidos na seção 6 tiverem resultados registrados;
 - as correções forem verificadas por agente diferente daquele que as implementou, conforme a governança;
 - o índice e artefatos gerados estiverem sincronizados.
+
+## 10. Evidência técnica parcial — 14/12/2026
+
+A primeira verificação técnica da seção 6 foi confrontada com a execução completa do workflow de CI no PR #238, na HEAD `d57641d137edd5b8cb6ebbf001e53c87b49dd1df`. O run [49270387894](https://github.com/SamAlencar/vtx-core/actions/runs/49270387894) do workflow `testes` (run #1357, evento `pull_request`) terminou com sucesso: **12/12 jobs**, incluindo `ci-required`.
+
+No job `unittest` (ID `151586846381`), o log registra **471 testes em 18,291 s**, resultado `OK (skipped=2)`. Os dois testes ignorados e motivos registrados foram:
+
+- `test_lint_sai_zero`: `markdownlint-cli2` não instalado nesse job; a verificação correspondente foi executada separadamente no job `lint-markdown`, que concluiu com sucesso.
+- `test_tipo_do_tek_model`: `tekto-model` não clonado (teste restrito ao ambiente local).
+
+Os demais jobs — `web-gerado`, `qualidade`, `site-gerado`, `lint-python`, `ifc-web`, `web-next`, `api-gerado`, `site`, `lint-markdown`, `api` e `ci-required` — também concluíram com sucesso. Em `qualidade`, passaram validação do backlog/INDEX, sincronismo do ROADMAP, links relativos, Gitleaks no histórico completo e validação do hook pre-commit.
+
+**Limite da evidência:** a execução foi na HEAD do PR, antes do merge `5a0b6d60c55bbd6c6ac270838c2baf4ed8f19f70`; não foi feita uma segunda execução identificada no commit de merge. Esta evidência cobre a suíte automatizada do CI nessa HEAD, mas não substitui os testes operacionais restantes da seção 6 (bootstrap real nos editores, paridade funcional, ensaio de restauração, inspeção integral de workflows/configurações e revisão fora da amostra). A auditoria permanece **parcial e em andamento**; não há certificação integral.
+
+## 11. Evidência técnica parcial — CI na HEAD de merge 4249dad
+
+Após o merge do PR #239, o workflow `testes` foi executado novamente por evento `push` na branch `main`, diretamente sobre a HEAD de merge `4249dadb7a254bb464e652377024c32fed4571e0`. O run [49271830057](https://github.com/SamAlencar/vtx-core/actions/runs/49271830057) (run #1361) terminou com conclusão `success`: **12/12 jobs concluídos com sucesso**, incluindo `ci-required`. Os jobs foram `site`, `unittest`, `lint-python`, `api-gerado`, `site-gerado`, `ifc-web`, `web-next`, `qualidade`, `lint-markdown`, `web-gerado`, `api` e `ci-required`.
+
+**Limite da evidência:** esta execução confirma o CI automatizado na HEAD de merge indicada. Não demonstra os testes operacionais restantes da seção 6, não fecha os achados da auditoria e não altera o status da VTX-260. A auditoria e a VTX-260 permanecem **parciais e em andamento**.

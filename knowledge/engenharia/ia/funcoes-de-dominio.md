@@ -1,6 +1,6 @@
 # Funções de domínio para tool-calling da IA
 
-> VTX-146 · 31/10/2026 · Status: padrão adotado para a plataforma-projetos. Código de referência: `core/vtx_ifc/funcoes.py` (testes: `tests/test_funcoes_dominio.py`).
+> VTX-146 · 31/10/2026 · Revisão de aceite: 14/12/2026 · Fechamento: 16/12/2026 · Status: concluído com evidência neste pacote, sujeito a CI verde e revisão independente na HEAD exata antes do merge sequencial. Código de referência: `core/vtx_ifc/funcoes.py` (testes: `tests/test_funcoes_dominio.py`; evidência: `docs/evidencias/vtx-146-fechamento-2026-12-16.md`).
 
 ## 1. Por que
 Gerar script IfcOpenShell a cada pedido é lento (muitos tokens), difícil de revisar e arriscado de executar. Com funções de domínio a IA só **escolhe uma função e preenche parâmetros JSON**; o código determinístico, testado e versionado faz o resto. Script livre fica como exceção (regra 5 da skill `ifc-python`: processo isolado, nova versão, validação).
@@ -57,10 +57,10 @@ Os testes conferem também a geometria gerada (pilar 0,2 × 0,4 × 2,8 m) e `ifc
 TC-126 (schema JSON estável das ferramentas MCP do tek-calc), TC-127 (catálogo) e TM-261 (exemplos IfcOpenShell como funções) ainda **pendentes** em 31/10. Este padrão foi feito sem eles; quando saírem, as funções de cálculo do tek-calc entram no mesmo catálogo pelo formato acima e TM-261/262 podem substituir `_parede`/`_pilar` por import do tekto-model, sem copiar código.
 
 ## 7. Checklist
-- [ ] Schema com `additionalProperties: false`, limites e unidade no nome.
-- [ ] Erros só pelos 5 códigos; mensagem em pt-BR com valor recebido e limite.
-- [ ] Teste de geometria/unidade para função que cria elemento.
-- [ ] Função + versão + args gravados no commit do modelo.
+- [x] Schema com `additionalProperties: false`, limites e unidade no nome.
+- [x] Erros só pelos 5 códigos; mensagem em pt-BR com valor recebido e limite.
+- [x] Teste de geometria/unidade para função que cria elemento.
+- [ ] Função + versão + args gravados no commit do modelo (integração posterior; fora deste pacote).
 
 ## Fontes
 - OpenAI, function calling: https://platform.openai.com/docs/guides/function-calling · structured outputs: https://platform.openai.com/docs/guides/structured-outputs
@@ -68,3 +68,36 @@ TC-126 (schema JSON estável das ferramentas MCP do tek-calc), TC-127 (catálogo
 - MCP, tools: https://modelcontextprotocol.io/specification/2025-06-18/server/tools
 - JSON Schema 2020-12: https://json-schema.org/draft/2020-12 · jsonschema (MIT): https://python-jsonschema.readthedocs.io/en/stable/
 - IfcOpenShell API 0.9: https://docs.ifcopenshell.org/autoapi/ifcopenshell/api/index.html
+
+## 8. Revisão de aceite — 14/12/2026
+
+A implementação existente foi auditada sem recriar o catálogo. A revisão endurece três fronteiras do contrato:
+
+- **Nome da ferramenta:** entrada que não seja texto, inclusive valor não hashable, retorna `FUNCAO_DESCONHECIDA` sem lançar exceção.
+- **Schema do catálogo:** `ferramentas()` devolve cópias profundas dos schemas. Um consumidor pode adaptar o JSON para seu provedor sem alterar a validação que `chamar()` executa no servidor.
+- **Erro interno:** exceções inesperadas retornam `ERRO_INTERNO` com mensagem genérica. Detalhes da exceção, caminhos locais e conteúdo potencialmente sensível não são devolvidos ao modelo.
+
+Testes adicionais em `tests/test_funcoes_dominio.py` cobrem esses três casos, inclusive tentativa de alterar `additionalProperties` pelo catálogo e verificação de que uma mensagem interna sentinela não vaza. O contrato de sucesso/erro e o catálogo continuam serializáveis em JSON.
+
+**Dependências e limites:** VTX-145 é dependência declarada e permanece em andamento; este trabalho usa `core/vtx_ifc/receitas.py`, mas não declara a VTX-145 concluída. TC-126, TC-127 e TM-261 seguem como dependências externas pendentes no registro original; nenhuma implementação Tek foi copiada ou integrada. Não há conexão com provedor LLM, servidor MCP, execução de código livre, persistência de histórico de chamadas ou aprovação automática de alterações. O versionamento de função + args no commit do modelo permanece responsabilidade da integração posterior.
+
+**Estado do aceite à época:** as três funções existentes (`criar_parede`, `abrir_vao`, `lancar_pilar`) e os testes anteriores foram preservados; o fechamento está na seção 10.
+
+## 9. Limites geométricos do vão — incremento de aceite
+
+Os testes de contrato também verificam as duas dimensões do vão contra a parede: extrapolação horizontal e elevação acima do topo retornam `REGRA_VIOLADA`. A regressão vertical confirma que a rejeição ocorre antes de criar `IfcOpeningElement` ou `IfcRelVoidsElement`. Um GlobalId válido de `IfcColumn` também é rejeitado como alvo de `abrir_vao`, sem criar abertura.
+
+Esses casos cobrem limites geométricos implementados pela função; não demonstram colisões com armaduras/instalações, espessura real de acabamentos, regras normativas, interferência espacial ou validação do projeto. A revisão do projetista continua necessária.
+
+## 10. Fechamento — 16/12/2026
+
+Auditoria do contrato contra o checklist da seção 7 encontrou quatro lacunas, todas reproduzidas antes da correção e fechadas neste pacote (`VERSAO_ESQUEMA` 0.1.0 → 0.2.0, porque os schemas ficaram mais restritos):
+
+- **Número não finito:** `NaN` atravessava a validação — o JSON Schema não expressa "finito" e toda comparação com `NaN` é falsa, então `minimum`/`maximum` não o barravam e o valor chegava à geometria. `chamar()` agora rejeita `NaN`/`Infinity`/`-Infinity` em qualquer campo com `PARAMETRO_INVALIDO` antes do schema, sem criar elemento.
+- **Mensagens em pt-BR:** `PARAMETRO_INVALIDO` devolvia a mensagem crua do jsonschema em inglês (ex.: `-1 is less than or equal to the minimum of 0`), contra o checklist. Agora cada erro vira mensagem em pt-BR com campo, valor recebido e limite (ex.: `campo 'altura_mm' deve ser maior que 0; valor recebido: -1`); campo obrigatório ausente e campo extra também apontam o `campo` exato, em vez de `null`.
+- **Nome só com espaços:** `"   "` passava em `minLength: 1`. O schema de `nome` ganhou `pattern: \S` (exige ao menos um caractere não-espaço) em `criar_parede` e `lancar_pilar`.
+- **Teto em `peitoril_mm`/`posicao_mm`:** eram os únicos campos de medida sem `maximum`. Passaram ao mesmo teto das demais medidas, 100000 mm (100 m); a regra de domínio do vão continua barrando o que não cabe na parede concreta.
+
+Testes novos em `tests/test_funcoes_dominio.py` (13 → 17) cobrem as quatro lacunas, inclusive não-criação de elemento na rejeição e ausência de trechos em inglês nas mensagens. Aceite do mestre — padrão, contrato de erro, testes e exemplo com 3 funções — fica evidenciado em `docs/evidencias/vtx-146-fechamento-2026-12-16.md`.
+
+**Limites preservados:** VTX-145 (dependência declarada) segue aberta e não é declarada concluída por este pacote; TC-126, TC-127 e TM-261 seguem pendências externas que não bloqueiam o padrão; não há conexão com provedor LLM, servidor MCP, execução de código livre nem gravação de função + versão + args no commit do modelo — isso é da integração posterior. Regra de domínio continua não sendo norma: o projetista revisa e assina.

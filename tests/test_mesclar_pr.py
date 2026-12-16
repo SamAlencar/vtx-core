@@ -1,4 +1,4 @@
-"""VTX-214: o script de merge não chama gh pr merge com check ruim ou sem veredito."""
+"""VTX-214/VTX-227: merge só com CI verde e veredito da identidade do revisor."""
 
 from __future__ import annotations
 
@@ -36,7 +36,10 @@ def _check(*, name: str = "unittest", bucket: str, state: str) -> dict:
     return {"bucket": bucket, "name": name, "state": state}
 
 
-def _gh_stub(dir_tmp: Path, *, checks, labels, comments, estado="OPEN") -> Path:
+def _gh_stub(
+    dir_tmp: Path, *, checks, labels, comments, estado="OPEN",
+    autor="produtor", executor="verificador",
+) -> Path:
     binario = dir_tmp / "gh"
     payload = {
         "checks": checks,
@@ -44,6 +47,8 @@ def _gh_stub(dir_tmp: Path, *, checks, labels, comments, estado="OPEN") -> Path:
         "comments": comments,
         "estado": estado,
         "sha": SHA,
+        "autor": autor,
+        "executor": executor,
     }
     (dir_tmp / "payload.json").write_text(json.dumps(payload), encoding="utf-8")
     binario.write_text(
@@ -66,6 +71,7 @@ if args[:2] == ["pr", "view"]:
         "state": payload["estado"],
         "labels": labels,
         "url": "https://github.com/SamAlencar/vtx-core/pull/1",
+        "author": {{"login": payload["autor"]}},
     }}))
     sys.exit(0)
 if args[:2] == ["pr", "checks"]:
@@ -88,6 +94,9 @@ if args[:2] == ["pr", "checks"]:
     if "pending" in buckets:
         sys.exit(8)
     sys.exit(0)
+if args[:2] == ["api", "user"]:
+    print(payload["executor"])
+    sys.exit(0)
 if args[:1] == ["api"] and any("comments" in a for a in args):
     comments = payload["comments"]
     if "--paginate" not in args:
@@ -106,10 +115,14 @@ sys.exit(2)
     return dir_tmp / "gh.log"
 
 
-def _rodar(dir_tmp: Path) -> subprocess.CompletedProcess[str]:
+def _rodar(dir_tmp: Path, revisores: str | None = "revisor-ia") -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env["PATH"] = f"{dir_tmp}:{env['PATH']}"
     env["GH_CONFIG_DIR"] = str(dir_tmp / "ghconfig")
+    if revisores is None:
+        env.pop("VTX_REVISOR_LOGINS", None)
+    else:
+        env["VTX_REVISOR_LOGINS"] = revisores
     return subprocess.run(
         ["bash", str(SCRIPT), "1"],
         check=False,
@@ -120,8 +133,11 @@ def _rodar(dir_tmp: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
-def _comentario(veredito: str, sha: str = CURTO) -> dict:
-    return {"body": f"**Veredito: {veredito}** (HEAD `{sha}`)\n\nTexto."}
+def _comentario(veredito: str, sha: str = CURTO, login: str = "revisor-ia") -> dict:
+    return {
+        "body": f"**Veredito: {veredito}** (HEAD `{sha}`)\n\nTexto.",
+        "user": {"login": login},
+    }
 
 
 class TestMesclarPr(unittest.TestCase):
@@ -146,6 +162,25 @@ class TestMesclarPr(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("Unknown JSON field", r.stderr)
             self.assertIn("conclusion", r.stderr)
+
+    def test_produtor_nao_pode_integrar_proprio_pr(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado")],
+                autor="samuel",
+                executor="samuel",
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("produtor não pode integrar", r.stderr)
+            comandos = (d / "gh.log").read_text()
+            self.assertIn("api user --jq .login", comandos)
+            self.assertNotIn("pr merge", comandos)
 
     def test_check_vermelho_nao_mescla(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -292,6 +327,7 @@ class TestMesclarPr(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
             merged = (d / "merged").read_text()
             self.assertIn("pr merge 1 --squash --match-head-commit " + SHA, merged)
+            self.assertNotIn("--auto", merged)
 
     def test_sensivel_com_aval_delegado_mescla(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -335,6 +371,100 @@ class TestMesclarPr(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0, r.stderr)
             self.assertFalse((d / "merged").exists())
             self.assertIn("não está aberto", r.stderr)
+
+    def test_veredito_de_outra_identidade_nao_mescla(self) -> None:
+        # Aceite VTX-227: formato de veredito publicado por identidade fora
+        # da allowlist configurada é recusado, mesmo com CI verde.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado", login="intruso")],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("identidade fora de VTX_REVISOR_LOGINS", r.stderr)
+
+    def test_veredito_do_autor_na_allowlist_nao_mescla(self) -> None:
+        # Autor listado por engano na allowlist continua sem poder aprovar
+        # o próprio PR: a distinção autor != revisor é do portão.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado", login="produtor")],
+            )
+            r = _rodar(d, revisores="produtor,revisor-ia")
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("próprio autor", r.stderr)
+
+    def test_veredito_da_identidade_do_revisor_mescla_e_registra_login(self) -> None:
+        # Aceite VTX-227: veredito da identidade configurada, na HEAD exata,
+        # libera; login de GitHub App ([bot]) e caixa alta são aceitos.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado", login="Revisor-IA[bot]")],
+            )
+            r = _rodar(d, revisores=" outro-revisor , revisor-ia[bot] ")
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            self.assertTrue((d / "merged").exists())
+            self.assertIn("revisor: revisor-ia[bot]", r.stdout)
+
+    def test_veredito_de_outra_identidade_nao_sobrescreve_o_do_revisor(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[
+                    _comentario("Aprovado"),
+                    _comentario("Mudanças necessárias", login="intruso"),
+                ],
+            )
+            r = _rodar(d)
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            self.assertTrue((d / "merged").exists())
+
+    def test_login_invalido_na_allowlist_recusa(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado")],
+            )
+            r = _rodar(d, revisores="revisor-ia,login com espaco")
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("login inválido", r.stderr)
+
+    def test_sem_allowlist_avisa_fase_atual_e_mantem_portao_anterior(self) -> None:
+        # Sem identidade distinta configurada vale a fase atual registrada
+        # (mesma conta, sessão distinta), com aviso — nunca em silêncio.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado", login="samuel")],
+            )
+            r = _rodar(d, revisores=None)
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            self.assertTrue((d / "merged").exists())
+            self.assertIn("VTX_REVISOR_LOGINS não configurada", r.stderr)
 
 
 if __name__ == "__main__":

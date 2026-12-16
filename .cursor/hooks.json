@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {"command": "python scripts/hooks/guardrails.py before-shell", "timeout": 5, "failClosed": true}
+    ],
+    "beforeReadFile": [
+      {"command": "python scripts/hooks/guardrails.py before-read", "timeout": 5, "failClosed": true}
+    ],
+    "afterFileEdit": [
+      {"command": "python scripts/hooks/guardrails.py after-edit", "timeout": 25}
+    ]
+  }
+}

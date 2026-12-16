@@ -87,10 +87,17 @@ describe("logs pino", () => {
     const c = capturar();
     c.log({ nivel: "info", msg: "x", req: { authorization: "Bearer abc", cookie: "s=1" }, usuario: { email: "a@b.c", cpf: "1" } });
     c.log({ nivel: "info", msg: "y", email: "raiz@b.c", cpf: "999", token: "tok-raiz", password: "pw-raiz" });
-    const tudo = c.linhas.join("");
-    expect(tudo).not.toContain("Bearer abc");
-    expect(tudo).not.toContain("a@b.c");
-    for (const v of ["raiz@b.c", "999", "tok-raiz", "pw-raiz"]) expect(tudo).not.toContain(v);
-    expect(tudo).toContain("[redigido]");
+    const registros = c.registros();
+    expect(registros).toHaveLength(2);
+    expect(registros[0]).toMatchObject({
+      req: { authorization: "[redigido]", cookie: "[redigido]" },
+      usuario: { email: "[redigido]", cpf: "[redigido]" },
+    });
+    expect(registros[1]).toMatchObject({
+      email: "[redigido]",
+      cpf: "[redigido]",
+      token: "[redigido]",
+      password: "[redigido]",
+    });
   });
 });

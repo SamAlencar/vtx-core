@@ -9,6 +9,12 @@ documentos:
     revisado_em: "2026-12-13"
     revisar_em_dias: 90
     evidencia: "VTX-260; procedimento aprovado e baseline em docs/auditorias."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de auditoria periódica somente leitura para identificar riscos, inconsistências e lacunas no núcleo VTX."
+      quando: "Ao executar auditoria mensal ou extraordinária, revisar achados ou preparar encaminhamento ao backlog."
+      nao_carregar_por_padrao: "Não carregar para implementar correções ou alterar configuração; a auditoria é diagnóstico, não certificação de segurança ou prontidão."
     referencias:
       - knowledge/INDEX.md
       - docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md
@@ -19,6 +25,12 @@ documentos:
     revisado_em: "2026-12-13"
     revisar_em_dias: 30
     evidencia: "VTX-278; implementação automatizada, piloto real ainda pendente na VTX-279."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Especificação do roteador lexical por intenção e da montagem de pacote de contexto por papel e editor."
+      quando: "Ao alterar, testar ou diagnosticar scripts/roteador_papel.py, knowledge/roteamento.json ou a seleção de papel, prompt e contexto."
+      nao_carregar_por_padrao: "Não carregar em tarefas comuns sem alteração do roteador; não é classificador semântico nem inicia agentes."
     referencias:
       - knowledge/roteamento.json
       - scripts/roteador_papel.py
@@ -29,6 +41,12 @@ documentos:
     revisado_em: "2026-12-12"
     revisar_em_dias: 90
     evidencia: "VTX-267; três simulações search-first documentadas; testes verificam decisões e fontes locais citadas, sem execução de código externo."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Protocolo search-first para localizar, avaliar e auditar componentes, bibliotecas e repositórios antes de adotar."
+      quando: "Ao avaliar reutilização, dependência externa, biblioteca, skill, MCP ou recurso técnico."
+      nao_carregar_por_padrao: "Não carregar quando a regra de negócio é específica, uma solução já adotada resolve ou a alteração é pequena e óbvia."
     referencias:
       - .github/prompts/buscar-repositorio.prompt.md
       - knowledge/ferramentas/versoes-pinadas.md
@@ -40,6 +58,12 @@ documentos:
     revisado_em: "2026-12-12"
     revisar_em_dias: 30
     evidencia: "VTX-271; matriz inicial de capacidade e escalação em uso piloto."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Matriz de capacidade e escalação para dimensionar tarefas, contexto e necessidade de perfil maior ou revisão independente."
+      quando: "Ao dividir tarefa, avaliar limite de contexto, risco, tentativas repetidas ou necessidade de escalar."
+      nao_carregar_por_padrao: "Não carregar em execução localizada já dimensionada; não substitui governança nem permite autoaprovação."
     referencias:
       - backlog/projeto.yaml
   - caminho: knowledge/templates/vscode/README.md
@@ -53,6 +77,12 @@ documentos:
       - backlog/2026-12-12.yaml
       - tests/test_vscode_customizacoes.py
       - docs/planos/2026-12-12-vtx-244.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de adoção, paridade e operação das superfícies VS Code/Copilot no fluxo de engenharia."
+      quando: "Carregar ao configurar ou diagnosticar instruções, prompts, skills, agentes, hooks ou MCP do VS Code/Copilot."
+      nao_carregar_por_padrao: "Não carregar em tarefas de produto ou operação que não alterem a integração VS Code/Copilot."
   - caminho: knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md
     tipo: relatorio
     maturidade: validado
@@ -63,3 +93,1978 @@ documentos:
     referencias:
       - .github/workflows/testes.yml
       - knowledge/INDEX.md
+    uso:
+      classe: historico
+      carga: sob_demanda
+      criterio: "Registra o resultado pontual de uma execução passada e seus limites de cobertura."
+      quando: "Somente ao consultar a execução histórica 49115919251 ou contextualizar uma auditoria daquele HEAD."
+      nao_carregar_por_padrao: "Não carregar como evidência do estado atual nem em cada PR; não extrapolar o resultado para commits posteriores ou outros repositórios."
+
+  - caminho: knowledge/processos/fluxo-entre-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #220 (merge 661e96a), que alterou este SOP e adicionou testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "SOP de passagem de trabalho entre papéis por artefatos, responsabilidades e critérios de saída."
+      quando: "Ao planejar ou executar handoff, definir etapas, donos, entradas, saídas e revisão entre agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefa individual sem transferência; a conversa não substitui artefato nem evidência."
+    referencias:
+      - tests/test_fluxo_entre_agentes.py
+      - knowledge/processos/porta-para-producao.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/porta-para-producao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #220 (merge 661e96a), que alterou este processo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Processo de portões para integrar PRs e, em projetos de cliente, preparar a passagem controlada à produção."
+      quando: "Ao preparar, revisar ou integrar um PR, ou planejar uma liberação para produção."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem PR ou liberação; não substitui CI verde, veredito na HEAD exata nem aprovação humana exigida."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/pacote-de-contexto.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #177 (merge 504fc34), que alterou este documento e o INDEX. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Especificação técnica do gerador determinístico de contexto por tarefa e de seus contratos de entrada/saída."
+      quando: "Ao modificar, testar ou diagnosticar a montagem de pacote de contexto do backlog."
+      nao_carregar_por_padrao: "Não carregar como contexto geral de toda tarefa; o pacote gerado é somente leitura e deve ser solicitado pelo fluxo pertinente."
+    referencias:
+      - scripts/pacote_contexto.py
+      - knowledge/INDEX.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/governanca-e-aprovacoes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #242 (merge 620a501), que alterou este documento e adicionou testes de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Regra operacional para limites de autonomia, decisões humanas e escalonamento de ações de maior impacto."
+      quando: "Quando uma tarefa exigir determinar autonomia, escalonar uma decisão ou preparar um pedido de aprovação."
+      nao_carregar_por_padrao: "Não carregar em tarefas rotineiras reversíveis sem decisão de governança; não interpreta silêncio como aprovação."
+    referencias:
+      - tests/test_governanca_aprovacoes.py
+      - knowledge/processos/porta-para-producao.md
+      - backlog/2026-12-14.yaml
+
+  - caminho: knowledge/processos/atualizacao-dependencias.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #244 (merge 7595fd3), com alterações neste procedimento e nos testes da política Dependabot. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_dependabot.py
+      - .github/dependabot.yml
+      - knowledge/processos/pontos-de-aprovacao.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento recorrente para atualização controlada de dependências e GitHub Actions com revisão independente."
+      quando: "Ao revisar ou integrar PR de Dependabot, planejar atualização semanal ou investigar política de agrupamento."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento de funcionalidade sem alteração de dependências; não autoriza relaxar CI ou revisão."
+  - caminho: knowledge/processos/cartao-de-partida.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #254 (merge 7084565), com ajustes no cartão e regressões de onboarding. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_contexto_agente.py
+      - tests/test_vtx283_onboarding.py
+      - AGENTS.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Contrato de bootstrap que orienta o agente sobre papel, limites, contexto, execução e evidências."
+      quando: "Ao revisar o bootstrap/instruções de agentes ou investigar divergência no início de uma tarefa."
+      nao_carregar_por_padrao: "Não carregar integralmente em tarefas de domínio sem alteração do bootstrap; não substitui instruções específicas do projeto."
+  - caminho: knowledge/processos/memoria-de-projeto.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que atualizou as regras do memory bank. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_validar_memoria.py
+      - scripts/validar_memoria.py
+      - knowledge/templates/memoria-projeto/README.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Especifica o modelo técnico de frescor, checkpoint e compactação da memória persistente de projeto."
+      quando: "Ao criar, validar, compactar ou revisar arquivos de memória de um projeto."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem uso de memória de projeto; não tratar memória antiga como fonte atual sem conferência."
+  - caminho: knowledge/processos/versionamento-templates.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #179 (merge 18f8e02), que alterou o procedimento de versionamento SemVer dos templates. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Procedimento técnico para versionar, sincronizar e validar o conjunto de templates e suas migrações."
+      quando: "Ao alterar templates geridos, atualizar versão/changelog ou investigar defasagem de sincronização."
+      nao_carregar_por_padrao: "Não carregar em tarefas que apenas consomem templates sem alterá-los."
+    referencias:
+      - tests/test_processo_templates.py
+      - scripts/sincronizar_regras.py
+      - templates/VERSION
+      - templates/CHANGELOG.md
+  - caminho: knowledge/processos/pontos-de-aprovacao.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-064 concluída com evidência em 2026-12-15 (reverificação somente-leitura pela API do ruleset 29515867 e contrato em tests/test_pontos_aprovacao.py; evidência em docs/evidencias/vtx-064-fechamento-2026-12-15.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador (responsável registrado da VTX-300), maturidade experimental porque revisão obrigatória administrativa e resolução de conversas seguem lacunas da VTX-250; publicação segue exigindo A2 individual."
+    referencias:
+      - tests/test_aprovacao_a2.py
+      - tests/test_governanca_aprovacoes.py
+      - .github/workflows/testes.yml
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Define os portões de revisão, aprovação e integração aplicáveis ao ciclo de PR e release."
+      quando: "Ao preparar ou revisar um PR, verificar condições de integração ou planejar um release."
+      nao_carregar_por_padrao: "Não carregar em tarefas de exploração ou implementação sem PR/release; não substitui aprovação humana nem autoriza integração."
+  - caminho: knowledge/processos/onboarding-agente.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #149 (merge 3dbd10a), que adicionou o onboarding e testes de existência. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_pp3.py
+      - templates/projeto/docs/instrucoes-de-uso.md
+      - docs/planos/2026-12-12-pp3.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de configuração inicial e preparação de um novo agente para atuar nos repositórios VTX."
+      quando: "Ao incorporar um novo agente ou revisar o procedimento de onboarding e seus comandos."
+      nao_carregar_por_padrao: "Não carregar em sessões rotineiras de agentes já configurados nem tratar passos documentados como evidência de execução."
+  - caminho: knowledge/processos/metricas-software-house.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de métricas e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Métricas de ciclo de PR, revisão, CI e decisões para orientar melhoria operacional da software house."
+      quando: "Ao consolidar indicadores de entrega, revisar tendência mensal ou transformar piora de métrica em tarefa."
+      nao_carregar_por_padrao: "Não carregar durante implementação sem análise de desempenho do fluxo; métrica isolada não comprova produtividade."
+    referencias:
+      - tests/test_pp4.py
+      - docs/planos/2026-12-12-pp4.md
+      - backlog/projeto.yaml
+  - caminho: knowledge/processos/evals-ambiente-agente.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 30
+    evidencia: "VTX-275; ablação determinística com linha de base e decisão registradas, harness em scripts/evals_ambiente.py e testes em tests/test_evals_ambiente.py; sucesso real e retrabalho não medidos até VTX-254/VTX-268."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Método, critérios, linha de base e decisão dos evals de ambiente com contexto limitado."
+      quando: "Ao alterar cartão de partida, pacote de contexto, INDEX roteável, golden paths ou o orçamento de contexto inicial."
+      nao_carregar_por_padrao: "Não carregar na partida de tarefas comuns; o contexto inicial padrão é cartão mais pacote."
+    referencias:
+      - scripts/evals_ambiente.py
+      - tests/test_evals_ambiente.py
+      - docs/evidencias/vtx-275-evals-ambiente-2026-12-15.md
+  - caminho: knowledge/processos/reducao-de-aprovacoes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de redução de aprovações e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Práticas de preparação e agrupamento de entregas para reduzir aprovações repetidas sem enfraquecer os portões."
+      quando: "Ao planejar lotes, preparar escrita, agrupar mudanças afins ou reduzir retrabalho de revisão."
+      nao_carregar_por_padrao: "Não carregar em implementação rotineira sem coordenação de entregas; não reduz exigência de A2 nem de revisão independente."
+    referencias:
+      - tests/test_pp4.py
+      - docs/planos/2026-12-12-pp4.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+  - caminho: knowledge/processos/handoff.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #271 (merge 9cca00b), que atualizou o contrato de handoff, schema, validador e testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Contrato operacional de transferência de trabalho entre agentes, com dono, artefato, critério de saída e evidências."
+      quando: "Ao transferir uma tarefa entre agentes ou validar um payload de handoff."
+      nao_carregar_por_padrao: "Não carregar enquanto a tarefa permanece com o mesmo responsável e não há transferência; o exemplo não autoriza execução."
+    referencias:
+      - tests/test_validar_handoff.py
+      - scripts/validar_handoff.py
+      - knowledge/processos/handoff.schema.json
+  - caminho: knowledge/processos/fluxos/triagem.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #27 (merge 7fc6c8e), que atualizou a triagem para incluir o fluxo de agente de IA e alterou documentos relacionados. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/agente-ia.md
+      - knowledge/ferramentas/README.md
+      - backlog/2026-11-24.yaml
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de entrada para identificar o tipo de projeto, escolher fluxo principal e registrar a ficha de triagem."
+      quando: "Na entrada de um projeto novo, mudança relevante de escopo ou identificação de projeto híbrido."
+      nao_carregar_por_padrao: "Não carregar em execução rotineira após a triagem concluída, salvo reclassificação justificada."
+  - caminho: knowledge/processos/operacao-de-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que alterou o processo de operação de agentes e documentos relacionados. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_agents_md.py
+      - .cursor/rules/papeis/planejamento.mdc
+      - knowledge/processos/topologia-de-agentes.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento para definir instruções de tarefa, contexto e memória durante a operação dos agentes."
+      quando: "Ao preparar uma sessão, ajustar instruções/contexto ou manter memória operacional dos agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas de produto sem interação com agentes; não substitui governança nem autoriza o agente a aprovar o próprio trabalho."
+  - caminho: knowledge/processos/orientacoes-agentes-ia.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que adicionou o mapeamento das orientações de agentes de IA. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-11-26-vtx-221-224.md
+      - knowledge/processos/topologia-de-agentes.md
+      - knowledge/seguranca/auditoria-de-skills.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Mapa de correspondência das orientações de agentes de IA com os artefatos e instruções mantidos no repositório."
+      quando: "Ao revisar, localizar ou atualizar as orientações canônicas e seus pontos de aplicação nos agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem alteração das instruções dos agentes; não presume que toda orientação mapeada foi executada ou validada em runtime."
+  - caminho: knowledge/processos/topologia-de-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que adicionou a topologia de agentes e critérios de separação de papéis. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-11-26-vtx-221-224.md
+      - tests/test_agents_md.py
+      - knowledge/processos/operacao-de-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de arquitetura organizacional para papéis, delegação e composição da topologia de agentes."
+      quando: "Ao desenhar, alterar ou diagnosticar a divisão de papéis e a coordenação entre agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas executadas por um único papel sem mudança de topologia; não autoriza um agente a acumular produção e revisão."
+  - caminho: knowledge/operacao/suporte-e-sla.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que adicionou o pacote técnico de manutenção, SLA e suporte. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Pacote técnico de manutenção, níveis de suporte, tempos de resposta, horas e tratamento de incidentes."
+      quando: "Ao definir ou revisar suporte técnico, triagem, severidade, SLA ou postmortem de projeto."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento de funcionalidade sem impacto no suporte; não define preço nem comprova operação real."
+    referencias:
+      - tests/test_suporte_sla.py
+      - knowledge/operacao/devops-sre.md
+      - templates/web-next/docs/runbook.md
+  - caminho: knowledge/operacao/backup-e-restauracao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #188 (merge b3ad2bf), que adicionou a política técnica de backup e restauração. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de operação para planejar, executar e verificar cópias de segurança e restauração."
+      quando: "Ao preparar ou revisar uma rotina de backup, restaurar um repositório ou verificar a recuperação."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento sem atividade de backup/restauração; não tratar procedimento como evidência de restauração real."
+    referencias:
+      - scripts/backup.py
+      - tests/test_backup.py
+      - backlog/2026-12-13.yaml
+
+  - caminho: knowledge/operacao/hospedagem-por-cliente.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #26 (merge 8b67e78), que adicionou esta política técnica de hospedagem por cliente. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política técnica de isolamento de contas, domínios, ambientes e responsabilidades de hospedagem por cliente."
+      quando: "Ao projetar ou revisar hospedagem, preview, DNS, segredos por ambiente ou separação de contas de cliente."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento local sem decisão de hospedagem; não autoriza deploy, upgrade ou gasto."
+    referencias:
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - backlog/SCHEMA.md
+      - templates/web-next/docs/runbook.md
+      - knowledge/ferramentas/hospedagem/vercel.md
+      - knowledge/ferramentas/ci-cd/cloudflare.md
+  - caminho: knowledge/operacao/devops-sre.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que alterou este guia operacional e o alinhamento de suporte; PR #75 (merge cd8d731) registra ajuste posterior de hospedagem/rollback. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Referência operacional de IaC, ambientes, SLI/SLO, error budget, incidentes e manutenção pós-merge."
+      quando: "Ao planejar ou diagnosticar infraestrutura, CI/CD, observabilidade, SLO, incidente ou recuperação."
+      nao_carregar_por_padrao: "Não carregar em alterações de domínio sem impacto operacional; não substitui runbook específico nem aprovação exigida."
+    referencias:
+      - agents/devops-sre.md
+      - knowledge/engenharia/git-e-ci-cd.md
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - knowledge/operacao/observabilidade.md
+      - knowledge/operacao/suporte-e-sla.md
+      - templates/web-next/docs/postmortems/0000-modelo.md
+  - caminho: knowledge/processos/fluxos/agente-ia.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #27 (merge 7fc6c8e), que adicionou este fluxo de projeto para agente de IA ou IA embutida e atualizou a triagem relacionada. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - backlog/projeto.yaml
+      - knowledge/operacao/hospedagem-por-cliente.md
+      - knowledge/processos/porta-para-producao.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo técnico de referência para projetos cujo produto principal é um agente ou recurso de IA embutido."
+      quando: "Ao triar em profundidade, planejar ou implementar um projeto de agente de IA/IA embutida."
+      nao_carregar_por_padrao: "Não carregar em projetos sem componente de IA nem confundir requisitos do fluxo com aceite de implementação."
+  - caminho: knowledge/processos/fluxos/manutencao-evolucao.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que atualizou este fluxo de manutenção e evolução em conjunto com o pacote técnico de suporte. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/operacao/suporte-e-sla.md
+      - knowledge/operacao/devops-sre.md
+      - knowledge/ferramentas/README.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Fluxo de manutenção corretiva, adaptativa, perfectiva e preventiva de sistema existente, com diagnóstico, testes de caracterização, mudança reversível e linha de base."
+      quando: "Quando a triagem classificar o projeto como manutenção/evolução ou uma entrega exigir correção, adaptação, melhoria ou prevenção em sistema existente."
+      nao_carregar_por_padrao: "Não carregar em projeto novo sem sistema legado nem como autorização para alterar produção; o fluxo técnico original e os portões de mudança continuam aplicáveis."
+  - caminho: knowledge/seguranca/supply-chain.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #127 (merge 326e6f5), que adicionou a política de supply chain, seu validador e testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/validar_supply_chain.py
+      - tests/test_supply_chain.py
+      - docs/planos/2026-12-12-supply-chain.md
+      - knowledge/INDEX.md
+
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política de seleção, fixação e acompanhamento de dependências de terceiros, licenças, lockfiles, SBOM e verificações no CI."
+      quando: "Ao avaliar ou adotar dependência, revisar origem/licença, atualizar versões, gerar inventário de componentes ou tratar achado de supply chain."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem dependência externa nem interpretar política como evidência de varredura executada ou aprovação automática de ferramenta."
+  - caminho: knowledge/processos/fluxos/mvp-poc.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação 0596dc6 também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+      - knowledge/processos/fluxos/site-landing-page.md
+      - knowledge/processos/fluxo-entre-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de descoberta e validação de hipóteses por PoC, protótipo, MVP ou piloto, com escopo e critério de sucesso definidos antes da implementação."
+      quando: "Quando a triagem selecionar MVP/PoC ou a tarefa precisar testar viabilidade técnica, entendimento de interface ou hipótese de valor antes de investir no produto completo."
+      nao_carregar_por_padrao: "Não carregar para manutenção de produto existente nem confundir PoC/protótipo com produto pronto, piloto executado ou autorização de gasto."
+  - caminho: knowledge/processos/fluxos/sistema-web-saas.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação e979d69 também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/engenharia/arquitetura-de-software.md
+      - knowledge/processos/fluxos/api-integracoes.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/operacao/hospedagem-por-cliente.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de construção de sistema web/SaaS, incluindo requisitos, arquitetura, tenancy, incrementos verticais, testes e operação contínua."
+      quando: "Quando a triagem selecionar sistema web/SaaS ou uma entrega precisar planejar ou implementar módulo web com usuários, regras de negócio e persistência."
+      nao_carregar_por_padrao: "Não carregar para site institucional estático, app nativo ou integração sem interface própria; decisões de escopo, arquitetura e operação mantêm seus portões."
+  - caminho: knowledge/processos/fluxos/site-landing-page.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação 0de21a0 também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/ferramentas/hospedagem/vercel.md
+      - knowledge/ferramentas/ci-cd/cloudflare.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de produção de site institucional ou landing page, cobrindo conteúdo, UX, SEO, acessibilidade, implementação e validação da conversão."
+      quando: "Quando a triagem selecionar site/landing page ou outro fluxo precisar de uma superfície pública de conteúdo ou conversão."
+      nao_carregar_por_padrao: "Não carregar para aplicações com regras de negócio complexas nem assumir publicação, domínio, serviço pago ou coleta de leads sem decisão aplicável."
+  - caminho: knowledge/processos/fluxos/entrevista-cliente.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou o link de retorno à matriz ferramenta × fluxo neste documento. O commit de criação abf3d4b também está no histórico do arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/engenharia-de-requisitos.md
+      - knowledge/processos/pesquisa-de-dominio.md
+      - knowledge/templates/historia-de-usuario.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Roteiro de descoberta e elicitação para entender problema, usuários, comportamento passado, restrições e resultados desejados antes de definir solução e backlog."
+      quando: "No início da descoberta de qualquer projeto, após triagem, para preparar ou conduzir entrevista e sintetizar briefing e requisitos."
+      nao_carregar_por_padrao: "Não carregar em execução técnica sem etapa de descoberta nem tratar opiniões, elogios ou hipóteses como evidência de demanda ou aceite."
+  - caminho: knowledge/seguranca/isolamento-clientes.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #22 (merge 4eea6e9), que adicionou esta política e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão para o catálogo."
+    referencias:
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - knowledge/seguranca/lgpd-compliance.md
+      - knowledge/templates/projeto.md
+      - projects/README.md
+      - tests/test_isolamento_clientes.py
+
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política e ADR de separação de repositórios, contexto, código, dados e credenciais por cliente/produto."
+      quando: "Ao criar, revisar ou operar repositório de cliente, definir fronteiras de contexto ou verificar que artefatos de clientes distintos não sejam misturados."
+      nao_carregar_por_padrao: "Não carregar em tarefas internas sem contexto de cliente; não autoriza criar repositório, alterar permissões ou mover dados sem os portões exigidos."
+  - caminho: knowledge/processos/fluxos/api-integracoes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que adicionou e revisou links deste fluxo na matriz ferramenta × fluxo; o PR alterou este arquivo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/stack-de-referencia.md
+      - templates/api/README.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de entrega de APIs, webhooks e integrações, com contrato primeiro, estilos síncrono/assíncrono/lote, idempotência e adaptadores."
+      quando: "Quando a triagem selecionar API/integrações ou uma entrega precisar conectar sistemas, expor contrato ou trocar dados com parceiro."
+      nao_carregar_por_padrao: "Não carregar em funcionalidades sem integração nem iniciar conexão real, compartilhar credenciais ou contatar parceiro sem autorização."
+  - caminho: knowledge/processos/fluxos/app-mobile.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #1 (merge 6c7bf77), que adicionou este fluxo de projeto; PR #3 (merge 21647ba) também alterou o arquivo ao adicionar o link de retorno à matriz ferramenta × fluxo. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/triagem.md
+      - knowledge/processos/fluxos/api-integracoes.md
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/stack-de-referencia.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Fluxo de desenvolvimento de aplicativo Android/iOS, incluindo requisitos de plataforma, UX, arquitetura, integração, testes em aparelho e distribuição."
+      quando: "Quando a triagem selecionar app mobile ou uma entrega exigir aplicativo instalado e recursos nativos do dispositivo."
+      nao_carregar_por_padrao: "Não carregar em sistemas web responsivos ou APIs sem aplicativo; não implica publicação em loja, assinatura ou uso de serviço pago."
+  - caminho: knowledge/seguranca/lgpd-compliance.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #63 (merge b1a28d2), que adicionou o guia técnico de LGPD e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/tecnologia/modelagem-de-dados.md
+      - knowledge/processos/fluxos/agente-ia.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Guia técnico para incorporar requisitos de proteção de dados, minimização, acesso, retenção e controles de privacidade no desenvolvimento."
+      quando: "Ao modelar dados pessoais, revisar requisitos técnicos de privacidade ou preparar controles de LGPD para um projeto."
+      nao_carregar_por_padrao: "Não carregar como parecer jurídico nem decidir base legal, papéis, retenção contratual, DPA ou comunicação de incidente; essas decisões permanecem com o cliente/Samuel e assessoria jurídica."
+  - caminho: knowledge/gestao/gestao-de-projetos.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #64 (merge a1306c4), que adicionou o guia de gestão de projetos, riscos e comunicação com cliente e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/scrum-kanban-agentes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - knowledge/templates/retrospectiva.md
+      - knowledge/gestao/estimativas.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Plano técnico, riscos, mudanças e acompanhamento de projeto."
+      quando: "Ao preparar ou acompanhar plano de base, riscos, marcos, status ou mudança de escopo técnico."
+      nao_carregar_por_padrao: "Não carregar em implementação isolada sem gestão de projeto; preço, contrato e comunicação externa permanecem fora deste guia."
+
+  - caminho: knowledge/gestao/estimativas.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #65 (merge 64d518d), que adicionou o guia de estimativas e planejamento calibradas com dados do repositório. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/scrum-kanban-agentes.md
+      - knowledge/gestao/gestao-de-projetos.md
+      - knowledge/templates/retrospectiva.md
+      - backlog/SCHEMA.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Método de estimativa de esforço e prazo técnico com dados históricos, faixas e incerteza."
+      quando: "Ao decompor trabalho, prever prazo, recalibrar throughput ou comparar estimativa com resultado."
+      nao_carregar_por_padrao: "Não carregar para definir preço ou proposta comercial; estimativas não são compromisso nem evidência de capacidade futura."
+
+  - caminho: knowledge/processos/scrum-kanban-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #217 (merge 81c9d7d), que alterou este processo de Scrum/Kanban adaptado à operação de agentes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/gestao/estimativas.md
+      - backlog/projeto.yaml
+      - backlog/2026-12-14.yaml
+      - knowledge/ROADMAP.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Regras de fluxo, WIP, cadência e critérios de entrada/saída do trabalho dos agentes."
+      quando: "Ao planejar ondas, puxar tarefas, limitar trabalho em andamento ou revisar fluxo e métricas."
+      nao_carregar_por_padrao: "Não carregar em implementação de domínio sem decisão sobre fluxo; não substitui backlog, CI ou revisão independente."
+
+  - caminho: knowledge/processos/engenharia-de-requisitos.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #216 (merge fb33ac2), que alterou o processo de engenharia de requisitos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/templates/historia-de-usuario.md
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - knowledge/engenharia/testes-e-qualidade.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Método técnico para elicitar, especificar, validar e rastrear requisitos verificáveis."
+      quando: "Ao iniciar descoberta, escrever PRD/histórias, definir NFRs ou rastrear requisito até teste e PR."
+      nao_carregar_por_padrao: "Não carregar em execução de tarefa já especificada sem mudança de requisito; aprovação de escopo continua humana."
+
+  - caminho: knowledge/tecnologia/stack-de-referencia.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #52 (merge d1e5c49), que alterou a stack de referência e alinhou o template web. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de escolha da stack padrão e dos critérios técnicos para iniciar ou desviar de uma solução."
+      quando: "No início de um projeto, ao escolher tecnologias ou justificar desvio da stack por ADR."
+      nao_carregar_por_padrao: "Não carregar em tarefas que já operam dentro da stack definida e não exigem decisão tecnológica."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - tests/test_stack_referencia.py
+      - templates/web-next/package.json
+      - knowledge/operacao/devops-sre.md
+      - knowledge/engenharia/testes-e-qualidade.md
+  - caminho: knowledge/seguranca/lgpd-por-projeto.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-291 concluída com evidência em 2026-12-15 (registro por categoria/finalidade, validador fail-closed scripts/validar_registro_lgpd.py, exemplo sintético e testes em tests/test_registro_lgpd.py; evidência em docs/evidencias/vtx-291-lgpd-por-projeto-2026-12-15.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque o validador não escolhe base legal nem certifica conformidade e o registro real exige decisão do controlador e A2."
+    referencias:
+      - knowledge/seguranca/lgpd-compliance.md
+      - knowledge/seguranca/cofre-de-segredos.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - tests/test_lgpd_por_projeto.py
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Registro por projeto de finalidade, base legal, categorias, papéis, acesso, retenção, eliminação e evidências, com checklist de entrega."
+      quando: "Ao iniciar ou alterar tratamento de dados pessoais em projeto de cliente ou preparar sua entrega documental."
+      nao_carregar_por_padrao: "Não carregar em projeto sem tratamento de dados pessoais; não autoriza coleta, importação, acesso ou compartilhamento nem substitui avaliação jurídica/A2."
+
+  - caminho: knowledge/operacao/contas-e-acessos.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #246 (merge 7ef67af), que alterou este inventário documental de contas e acessos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/ferramentas/comunicacao/google-workspace.md
+      - knowledge/projetos-internos/plataforma-acompanhamento.md
+      - projects/README.md
+      - knowledge/seguranca/cofre-de-segredos.md
+      - knowledge/operacao/contas-de-servico.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Mapa documental de contas, responsáveis, finalidades e localização dos mecanismos de acesso."
+      quando: "Ao inventariar ou revisar contas e acessos documentados de um serviço ou projeto."
+      nao_carregar_por_padrao: "Não carregar valores de credenciais nem inferir permissões efetivas; o mapa não comprova acesso ativo nem substitui auditoria."
+
+  - caminho: knowledge/templates/retrospectiva.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #60 (merge 44ed0da), que adicionou o modelo de retrospectiva e seu verificador/testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/verificar_retrospectiva.py
+      - tests/test_retrospectiva.py
+      - knowledge/processos/fluxo-entre-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "É um modelo a copiar e preencher após uma entrega encerrada."
+      quando: "Até dois dias úteis após merge final ou aceite de uma entrega, conforme o próprio modelo."
+      nao_carregar_por_padrao: "Não carregar durante a execução da entrega; não editar o modelo original nem incluir dados pessoais ou segredos."
+
+  - caminho: knowledge/templates/historia-de-usuario.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #69 (merge 1a3ffd2), que adicionou o modelo de história de usuário e critérios de aceite, com teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_historia_de_usuario.py
+      - knowledge/processos/engenharia-de-requisitos.md
+      - knowledge/processos/scrum-kanban-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo reutilizável para especificar histórias e critérios de aceite em incrementos de produto."
+      quando: "Carregar ao elaborar ou revisar histórias de usuário, PRD e critérios de aceite de um projeto."
+      nao_carregar_por_padrao: "Não carregar em tarefas operacionais, manutenção sem mudança de escopo ou quando não houver trabalho de requisitos."
+  - caminho: knowledge/templates/relatorios.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #79 (merge a477e22), que adicionou o modelo de relatório diário e de sprint e seus testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_relatorios.py
+      - knowledge/processos/scrum-kanban-agentes.md
+      - backlog/SCHEMA.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelos de relatório diário e de sprint usados no fluxo de acompanhamento de desenvolvimento."
+      quando: "Carregar ao preparar relatório diário ou de sprint a partir do backlog e dos PRs correspondentes."
+      nao_carregar_por_padrao: "Não carregar durante implementação comum nem substituir o diário oficial do backlog pelo modelo."
+  - caminho: knowledge/engenharia/ia/medicao-tokens-byok.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-149 concluída com evidência em 2026-12-16 (domínio de medição/franquia e envelope BYOK AES-256-GCM com testes Vitest; fechamento em docs/evidencias/vtx-149-fechamento-medicao-byok-2026-12-16.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque adaptador de usage real, persistência transacional/RLS, entitlement Premium e vault/KMS/rotação são do produto adotante."
+    referencias:
+      - docs/evidencias/vtx-149-medicao-tokens-byok-2026-12-14.md
+      - tests/test_medicao_tokens_byok_doc.py
+      - templates/web-next/src/agentes/harness/medicao.ts
+      - templates/web-next/src/agentes/harness/chaves-byok.ts
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Contrato de domínio para franquia, medição de uso e envelope BYOK, com limites explícitos de integração."
+      quando: "Ao revisar medição, reserva/finalização de franquia ou desenho de armazenamento criptografado BYOK."
+      nao_carregar_por_padrao: "Não carregar chaves, ciphertexts reais ou configuração de cliente; não implica KMS, provedor ou persistência operacional conectados."
+
+  - caminho: knowledge/engenharia/ia/orquestracao-llm.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-148 concluída com evidência em 2026-12-16 (roteamento puro rotearModelo com testes Vitest de fronteira/tools/contexto/configuração inválida; fechamento em docs/evidencias/vtx-148-fechamento-2026-12-16.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque provedor real, benchmark e política de fallback autorizada não foram exercitados."
+    referencias:
+      - tests/test_orquestracao_llm.py
+      - templates/web-next/src/agentes/harness/executar.ts
+      - knowledge/processos/topologia-de-agentes.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Arquitetura e regras técnicas de roteamento, retry, fallback, streaming e validação de saídas de LLM."
+      quando: "Ao alterar ou diagnosticar harness, política de roteamento, fallback, cancelamento ou validação de respostas."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem interação com LLM; heurísticas documentadas não são benchmark nem autorização de provedor/custo."
+
+  - caminho: knowledge/engenharia/verificacao-rapida.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #126 (merge ab42b92), que adicionou a lista de verificação rápida por área junto com testes de qualidade. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - scripts/validar_catalogo.py
+      - scripts/verificar_links.py
+      - knowledge/INDEX.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Ajuda a selecionar verificações mínimas durante a preparação de uma mudança."
+      quando: "Ao preparar um PR e escolher verificações iniciais para a área alterada."
+      nao_carregar_por_padrao: "Não carregar como contexto geral de runtime; não substitui CI completo nem revisão independente."
+
+  - caminho: knowledge/seguranca/sandbox-codigo-ia.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "VTX-147; PR de 2026-12-14 cria o perfil Docker e teste de contrato. Proveniência e escopo documental registrados; isolamento real e execução dos agentes permanecem sem ensaio."
+    referencias:
+      - tests/test_sandbox_codigo_ia.py
+      - knowledge/ferramentas/ci-cd/docker.md
+      - knowledge/seguranca/desenvolvimento-seguro.md
+      - backlog/projeto.yaml
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política de contenção local para execução de código gerado por IA e seus limites de confiança."
+      quando: "Ao avaliar ou preparar execução isolada de código gerado em sandbox local."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento comum sem execução de código não confiável; não afirmar isolamento real ou garantia contra escape."
+
+  - caminho: knowledge/templates/cursor/README.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #101 (merge 575bb16), que atualizou as regras do Cursor e este guia. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - .cursor/rules/eficiencia-de-tokens.mdc
+      - knowledge/engenharia/mapa-de-codebase.md
+      - knowledge/templates/memoria-projeto/README.md
+      - tests/test_bootstrap_projeto.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de bootstrap e configuração das superfícies do editor Cursor em repositórios derivados."
+      quando: "Carregar ao configurar, sincronizar ou diagnosticar regras e bootstrap do Cursor em projeto."
+      nao_carregar_por_padrao: "Não carregar em operação de cliente sem tarefa relacionada ao Cursor ou ao bootstrap de editor."
+
+  - caminho: knowledge/templates/cursor/hooks.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 90
+    evidencia: "VTX-139; hooks em .cursor/hooks.json e scripts/hooks/guardrails.py cobertos por tests/test_cursor_hooks.py no CI. Uso real no editor segue no piloto VTX-279."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia dos hooks locais do Cursor: eventos, políticas de bloqueio, formatação opcional e limites dos guardrails."
+      quando: "Ao alterar .cursor/hooks.json, scripts/hooks/ ou diagnosticar bloqueio de shell/leitura no Cursor."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem relação com o Cursor; guardrail local não substitui sandbox, CI ou revisão."
+    referencias:
+      - .cursor/hooks.json
+      - scripts/hooks/guardrails.py
+      - tests/test_cursor_hooks.py
+      - knowledge/templates/cursor/README.md
+
+  - caminho: knowledge/templates/memoria-projeto/README.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que completou o contrato de frescor e metadados dos modelos de memória. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/processos/memoria-de-projeto.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Contrato e índice dos modelos de memory bank copiados para repositórios de projeto."
+      quando: "Carregar ao criar, validar ou atualizar o memory bank de um projeto."
+      nao_carregar_por_padrao: "Não carregar em toda sessão; o README orienta leitura seletiva dos arquivos de memória."
+
+  - caminho: knowledge/templates/memoria-projeto/contexto-ativo.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que completou o contrato de frescor e metadados dos modelos de memória. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo para registrar estado e próximo passo de um incremento de desenvolvimento em andamento."
+      quando: "Carregar no início ou na passagem de contexto de um incremento já aberto."
+      nao_carregar_por_padrao: "Não carregar quando não houver incremento ativo nem manter histórico de tarefas encerradas neste arquivo."
+
+  - caminho: knowledge/templates/memoria-projeto/decisions.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que completou o contrato de frescor e metadados dos modelos de memória. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo de registro de decisões leves de implementação que não exigem ADR."
+      quando: "Carregar antes de retomar ou registrar decisão leve de projeto."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem decisão pendente; decisões caras de reverter pertencem a ADR."
+
+  - caminho: knowledge/templates/memoria-projeto/observacoes.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #191 (merge e5420b3), que completou o contrato de frescor e metadados dos modelos de memória. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo de notas tipadas para preservar contexto útil entre sessões de desenvolvimento."
+      quando: "Carregar ao registrar ou consultar observações por tipo/data em um projeto."
+      nao_carregar_por_padrao: "Não carregar integralmente em toda sessão; consultar somente quando a tarefa pedir histórico tipado."
+
+
+  - caminho: knowledge/templates/memoria-projeto/padroes.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que adicionou o modelo de padrões locais; PR #191 (merge e5420b3) acrescentou os campos de validade. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo para registrar convenções locais recorrentes de implementação não cobertas por mapa ou ADR."
+      quando: "Carregar ao estabelecer, atualizar ou consultar padrão local de um projeto."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem implementação no assunto documentado nem substituir mapa de codebase ou ADR."
+
+  - caminho: knowledge/templates/memoria-projeto/troubleshooting.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que adicionou o modelo de troubleshooting; PR #191 (merge e5420b3) acrescentou os campos de validade. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    referencias:
+      - knowledge/templates/memoria-projeto/README.md
+      - scripts/validar_memoria.py
+      - tests/test_validar_memoria.py
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo de registro de sintomas, tentativas e soluções de problemas técnicos não óbvios."
+      quando: "Carregar ao registrar ou consultar correção não óbvia para sintoma recorrente."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem troubleshooting relacionado nem incluir segredos ou dados pessoais."
+
+  - caminho: knowledge/engenharia/mapa-de-codebase.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que adicionou o mapa de codebase e o modelo por projeto. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Método e modelo para mapear a estrutura navegável de um repositório durante onboarding ou manutenção."
+      quando: "Ao criar ou atualizar o mapa de codebase de um projeto, ou realizar onboarding que exija visão estrutural."
+      nao_carregar_por_padrao: "Não carregar em tarefas localizadas que não cruzam módulos; o mapa não substitui o código nem a arquitetura."
+    referencias:
+      - knowledge/engenharia/arquitetura-de-software.md
+      - knowledge/templates/memoria-projeto/README.md
+      - knowledge/INDEX.md
+
+  - caminho: knowledge/engenharia/arquitetura-de-software.md
+    tipo: arquitetura
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que atualizou o documento de arquitetura e alinhou suas referências ao mapa de codebase e à memória de projeto. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica para decisões arquiteturais, estilos, C4 e registros ADR de sistemas."
+      quando: "Ao desenhar, revisar ou alterar arquitetura, fronteiras de módulos ou decisões técnicas duráveis."
+      nao_carregar_por_padrao: "Não carregar em correções pontuais sem impacto arquitetural; não substitui requisitos e evidências do projeto."
+    referencias:
+      - knowledge/engenharia/padroes-de-projeto-ddd.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+      - knowledge/templates/memoria-projeto/decisions.md
+
+  - caminho: knowledge/ferramentas/bibliotecas-e-recursos.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que atualizou a orientação sobre bibliotecas e recursos para agentes. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Orientação para pesquisar e selecionar bibliotecas e recursos técnicos com avaliação de adequação e referências."
+      quando: "Ao pesquisar, avaliar, adotar ou substituir uma biblioteca, skill, recurso ou componente."
+      nao_carregar_por_padrao: "Não carregar em implementação que já tem dependências decididas; não implica adoção automática de qualquer recurso listado."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/processos/pesquisa-de-dominio.md
+      - knowledge/seguranca/supply-chain.md
+
+  - caminho: knowledge/seguranca/desenvolvimento-seguro.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #22 (merge 4eea6e9), que adicionou este guia de segurança no desenvolvimento e seu contrato de teste. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/INDEX.md
+      - knowledge/seguranca/isolamento-clientes.md
+      - knowledge/engenharia/git-e-ci-cd.md
+      - tests/test_isolamento_clientes.py
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Controles de segurança por fase do desenvolvimento e checklist de revisão/AppSec."
+      quando: "Ao especificar, implementar ou revisar mudança que envolva autenticação, autorização, dados, dependências ou superfície de ataque."
+      nao_carregar_por_padrao: "Não carregar como checklist indiscriminado em alteração sem superfície de segurança; não substitui análise contextual nem ensaio."
+
+  - caminho: knowledge/ferramentas/README.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #3 (merge 21647ba), que atualizou a matriz ferramenta × fluxo e os links de retorno. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - knowledge/INDEX.md
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/processos/fluxos/sistema-web-saas.md
+      - knowledge/processos/fluxos/app-mobile.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Estrutura e critérios para consultar, comparar e registrar ferramentas e dependências técnicas da VTX."
+      quando: "Ao pesquisar, avaliar, adotar ou substituir ferramenta ou biblioteca, ou alterar o catálogo de ferramentas."
+      nao_carregar_por_padrao: "Não carregar quando a stack e as dependências já estão definidas e não serão alteradas; não autoriza adoção ou custo."
+
+  - caminho: knowledge/operacao/contas-de-servico.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_segredos.py
+      - docs/planos/2026-12-12-segredos.md
+      - knowledge/operacao/contas-e-acessos.md
+      - knowledge/seguranca/isolamento-clientes.md
+    uso:
+      classe: operacional
+      carga: prioritaria_enxuta
+      criterio: "Define criação, menor privilégio e encerramento de contas técnicas usadas na operação."
+      quando: "Ao provisionar, revisar ou encerrar uma conta de serviço de projeto."
+      nao_carregar_por_padrao: "Não carregar valores de credenciais, arquivos .env ou instruções de outros projetos; o documento não concede acesso."
+
+  - caminho: knowledge/seguranca/auditoria-de-acessos.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Fechamento VTX-293 em 2026-12-15: registrador append-only com cadeia de hashes e demonstração executada referenciados abaixo, evidência em docs/evidencias/vtx-293-registro-uso-2026-12-15.md. Isso comprova proveniência e o fechamento da tarefa, não maturidade, proprietário ou data de revisão; curadoria segue pendente."
+    referencias:
+      - scripts/registrar_uso_acesso.py
+      - scripts/validar_eventos_auditoria.py
+      - tests/test_registrar_uso_acesso.py
+      - docs/evidencias/vtx-293-registro-uso-2026-12-15.md
+      - tests/test_segredos.py
+      - docs/planos/2026-12-12-segredos.md
+      - knowledge/operacao/contas-e-acessos.md
+      - knowledge/seguranca/cofre-de-segredos.md
+    uso:
+      classe: operacional
+      carga: prioritaria_enxuta
+      criterio: "Define o registro e a revisão recorrente dos acessos efetivamente usados."
+      quando: "No ciclo mensal de revisão de acessos, em offboarding ou ao investigar um acesso específico."
+      nao_carregar_por_padrao: "Não carregar valores de segredos nem históricos completos sem relação com a revisão em curso."
+
+  - caminho: knowledge/seguranca/cofre-de-segredos.md
+    tipo: politica
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-289 concluída com evidência em 2026-12-15 (decisão de segredos preservada, executor de referência scripts/executor_seguro.py e testes sintéticos em tests/test_executor_seguro.py; evidência em docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque integração real com o cofre e primeira credencial real exigem autorização específica."
+    referencias:
+      - scripts/executor_seguro.py
+      - scripts/executor_seguro_registro.json
+      - tests/test_executor_seguro.py
+      - docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md
+      - tests/test_segredos.py
+      - docs/planos/2026-12-12-segredos.md
+      - knowledge/seguranca/rotacao-de-segredos.md
+      - knowledge/operacao/contas-de-servico.md
+    uso:
+      classe: operacional
+      carga: prioritaria_enxuta
+      criterio: "Estabelece o procedimento de armazenamento e consumo de credenciais por projeto e ambiente."
+      quando: "Ao configurar ou operar credenciais locais, CI ou deploy dentro de autorização já existente."
+      nao_carregar_por_padrao: "Nunca carregar ou copiar valores de segredos; não carregar configurações de clientes ou ambientes não envolvidos."
+
+  - caminho: knowledge/seguranca/rotacao-de-segredos.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-290 concluída com evidência em 2026-12-15 (ensaio sintético completo scripts/ensaiar_rotacao_segredos.py com tempo medido e 8 testes; evidência em docs/evidencias/vtx-290-ensaio-rotacao-2026-12-15.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque rotação real segue exigindo A2 específica."
+    referencias:
+      - tests/test_segredos.py
+      - tests/test_rotacao_segredos.py
+      - scripts/ensaiar_rotacao_segredos.py
+      - docs/evidencias/vtx-290-ensaio-rotacao-2026-12-15.md
+      - knowledge/seguranca/cofre-de-segredos.md
+      - knowledge/operacao/contas-de-servico.md
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de rotação e revogação com ensaio sintético e critérios operacionais sanitizados."
+      quando: "Somente durante rotação, revogação ou suspeita de exposição; respeitar os portões de aprovação existentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas comuns; não autoriza alteração real de credenciais, contas, Secrets, Environments ou permissões sem A2."
+
+  - caminho: knowledge/templates/projeto.md
+    tipo: template
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #101 (merge 575bb16), que atualizou o template de repositório de cliente e seus contratos de bootstrap. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_bootstrap_projeto.py
+      - templates/projeto/README.md
+      - knowledge/INDEX.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Orienta a criação ou alteração da estrutura de repositórios de cliente via bootstrap."
+      quando: "Ao criar um repositório de cliente ou alterar o contrato/estrutura do bootstrap."
+      nao_carregar_por_padrao: "Não carregar em tarefas de operação diária, suporte ou manutenção sem mudança no template."
+
+  - caminho: knowledge/engenharia/evals-de-ambiente.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #126 (merge ab42b92), que atualizou este guia no pacote de qualidade e exemplos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-12-12-qualidade-exemplos.md
+      - tests/test_qualidade_exemplos.py
+      - knowledge/INDEX.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Define cenários para construir ou revisar avaliações de ambiente de agentes."
+      quando: "Ao implementar ou alterar evals, orçamento de contexto ou cenários de onboarding de agentes."
+      nao_carregar_por_padrao: "Não carregar em execução rotineira de tarefas que não alterem evals; não tratar checklist como resultado medido."
+
+  - caminho: knowledge/engenharia/golden-paths.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: PR #126 (merge ab42b92), que atualizou os exemplos anotados no pacote de qualidade e exemplos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - docs/planos/2026-12-12-qualidade-exemplos.md
+      - tests/test_qualidade_exemplos.py
+      - knowledge/INDEX.md
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Oferece exemplos anotados para construir fluxos e implementar mudanças."
+      quando: "Ao planejar um novo fluxo, iniciar uma implementação semelhante ou revisar uma prática de engenharia."
+      nao_carregar_por_padrao: "Não carregar integralmente em tarefas sem relação com os exemplos; selecionar somente o caminho pertinente."
+
+  - caminho: knowledge/engenharia/testes-ponta-a-ponta.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-qa
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 90
+    evidencia: "VTX-295; harness em tests/integration/ compondo bootstrap, contexto, execução, verificações, revisão e preparação de merge, com cenário limpo e falhas injetadas cobertos por testes no CI. Piloto real de editor segue na VTX-279."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia do harness de integração ponta a ponta da operação reproduzível, suas etapas, falhas injetadas e limites."
+      quando: "Ao alterar tests/integration/, bootstrap, pacote de contexto, handoff ou o portão de merge, ou ao diagnosticar quebra da operação composta."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem relação com a operação composta; cenário sintético não comprova carregamento real de editor (VTX-279)."
+    referencias:
+      - tests/integration/test_operacao_ponta_a_ponta.py
+      - knowledge/engenharia/golden-paths.md
+      - docs/evidencias/vtx-295-testes-ponta-a-ponta-2026-12-15.md
+  - caminho: knowledge/engenharia/padroes-de-codigo.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 26563d0 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de práticas de implementação, legibilidade e revisão de código."
+      quando: "Ao implementar, refatorar ou revisar código de aplicação."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem alteração de código; não substitui requisitos nem revisão independente."
+    referencias:
+      - knowledge/engenharia/testes-e-qualidade.md
+      - knowledge/engenharia/padroes-de-projeto-ddd.md
+
+  - caminho: knowledge/engenharia/padroes-de-projeto-ddd.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 3a1b182 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de modelagem de domínio e seleção de padrões de projeto."
+      quando: "Ao definir limites de domínio, modelar conceitos ou escolher padrões estruturais."
+      nao_carregar_por_padrao: "Não carregar em correções localizadas sem impacto no domínio ou na estrutura; não justifica abstração especulativa."
+    referencias:
+      - knowledge/engenharia/arquitetura-de-software.md
+      - knowledge/engenharia/padroes-de-codigo.md
+
+  - caminho: knowledge/engenharia/testes-e-qualidade.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 1ba8e88 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Estratégia de testes automatizados e critérios de qualidade de software."
+      quando: "Ao planejar, implementar ou revisar testes e critérios de qualidade."
+      nao_carregar_por_padrao: "Não carregar em tarefas documentais sem alteração de software; não trata teste como garantia absoluta."
+    referencias:
+      - knowledge/engenharia/padroes-de-codigo.md
+      - knowledge/engenharia/git-e-ci-cd.md
+
+  - caminho: knowledge/engenharia/git-e-ci-cd.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 1ba8e88 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de versionamento, integração contínua e fluxo de pull requests."
+      quando: "Ao criar branches, preparar PRs ou alterar automações de CI/CD."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem versionamento ou integração; não autoriza bypass de CI ou revisão."
+    referencias:
+      - knowledge/engenharia/padroes-de-codigo.md
+      - knowledge/engenharia/testes-e-qualidade.md
+
+  - caminho: knowledge/tecnologia/design-de-apis.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 3d88030 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de desenho de contratos, endpoints e semântica de APIs."
+      quando: "Ao projetar ou alterar contratos e endpoints de API."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem fronteira de API; não substitui análise de segurança nem contrato específico do projeto."
+    referencias:
+      - knowledge/tecnologia/modelagem-de-dados.md
+      - knowledge/seguranca/desenvolvimento-seguro.md
+
+  - caminho: knowledge/tecnologia/modelagem-de-dados.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 3d88030 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de modelagem relacional, integridade, migrações e proteção de dados."
+      quando: "Ao desenhar entidades, relações, políticas de acesso ou migrações de banco."
+      nao_carregar_por_padrao: "Não carregar quando não houver alteração de dados; não substitui análise de privacidade nem validação de migração."
+    referencias:
+      - knowledge/tecnologia/design-de-apis.md
+      - knowledge/seguranca/isolamento-clientes.md
+
+  - caminho: knowledge/tecnologia/frontend-web.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 07dd88f no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de arquitetura e implementação de interfaces web."
+      quando: "Ao implementar ou revisar telas e componentes web."
+      nao_carregar_por_padrao: "Não carregar em tarefas backend ou infraestrutura sem impacto na interface web."
+    referencias:
+      - knowledge/tecnologia/design-de-apis.md
+      - knowledge/tecnologia/mobile.md
+      - knowledge/tecnologia/ux-ui-acessibilidade.md
+
+  - caminho: knowledge/tecnologia/mobile.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit 07dd88f no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de desenvolvimento de aplicativos móveis e decisões de plataforma."
+      quando: "Ao avaliar ou implementar funcionalidades de aplicativo móvel."
+      nao_carregar_por_padrao: "Não carregar em tarefas web sem requisito móvel; não implica contratação de serviço ou conta."
+    referencias:
+      - knowledge/tecnologia/frontend-web.md
+      - knowledge/tecnologia/design-de-apis.md
+
+  - caminho: knowledge/tecnologia/ux-ui-acessibilidade.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit cd16906 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia de experiência, interface e acessibilidade em produtos digitais."
+      quando: "Ao desenhar fluxos, componentes ou validar acessibilidade de interfaces."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem interface; checklist não substitui teste com usuários ou tecnologia assistiva."
+    referencias:
+      - knowledge/tecnologia/frontend-web.md
+      - knowledge/tecnologia/mobile.md
+      - knowledge/design/principios-de-ux.md
+
+  - caminho: knowledge/design/principios-de-ux.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Proveniência verificável: commit ec1179b no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Princípios de experiência do usuário para orientar decisões de interação."
+      quando: "Ao definir fluxos de interação, hierarquia de informação ou reduzir fricção."
+      nao_carregar_por_padrao: "Não carregar em implementação sem impacto na experiência; princípios não substituem pesquisa contextual."
+    referencias:
+      - knowledge/tecnologia/ux-ui-acessibilidade.md
+      - knowledge/tecnologia/frontend-web.md
+
+  - caminho: knowledge/ferramentas/backend/appwrite.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit f7c94d9 registra a ficha de Appwrite. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica para avaliar Appwrite como backend, BaaS e alternativa ao backend padrão."
+      quando: "Ao comparar provedores backend ou atender requisito explícito de Appwrite, SDK mobile ou self-host."
+      nao_carregar_por_padrao: "Não carregar em projetos que seguem o backend padrão sem requisito de alternativa; não autoriza contratação, self-host ou gasto."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/backend/supabase.md
+
+  - caminho: knowledge/ferramentas/backend/firebase.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 36b5bb1 registra a ficha de Firebase. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica para avaliar serviços Firebase, limites de uso e alternativas de integração."
+      quando: "Ao projetar backend ou app que exija serviços Google/Firebase, push, Crashlytics ou Analytics."
+      nao_carregar_por_padrao: "Não carregar em projetos sem requisito Firebase; não implica adoção, criação de projeto ou habilitação de plano pago."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/backend/supabase.md
+
+  - caminho: knowledge/ferramentas/backend/supabase.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit d721845 registra a ficha de Supabase. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica do backend padrão baseado em PostgreSQL, autenticação, storage e políticas RLS."
+      quando: "Ao projetar ou manter aplicações que utilizem Supabase, Postgres, Auth, Storage ou Realtime."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem dependência de backend Supabase; não autoriza plano pago, produção ou alteração de dados."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/stack-de-referencia.md
+
+  - caminho: knowledge/ferramentas/ci-cd/cloudflare.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 6e178a8 registra a ficha de Cloudflare. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência técnica de DNS, CDN, proteção de borda, Pages, Workers e controle de acesso."
+      quando: "Ao avaliar hospedagem, DNS, proteção de aplicações ou alternativas de execução na borda."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem impacto em rede ou hospedagem; não autoriza mudança de DNS, publicação ou contratação."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/hospedagem/vercel.md
+
+  - caminho: knowledge/ferramentas/ci-cd/docker.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 6e178a8 registra a ficha de Docker. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de contêineres e ambientes reproduzíveis para desenvolvimento, testes e execução."
+      quando: "Ao configurar ambientes locais, testes de integração, imagens ou execução em contêineres."
+      nao_carregar_por_padrao: "Não carregar em aplicações atendidas integralmente por serviços gerenciados; não implica provisionar servidor ou infraestrutura."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/operacao/devops-sre.md
+
+  - caminho: knowledge/ferramentas/ci-cd/github-actions.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit d721845 registra a ficha de GitHub Actions. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência prática de workflows, automação de CI e execução de tarefas no GitHub."
+      quando: "Ao criar, revisar ou diagnosticar workflows de integração contínua e automações do repositório."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem automação GitHub; não autoriza bypass de checks, revisão ou política de integração."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/engenharia/git-e-ci-cd.md
+
+  - caminho: knowledge/ferramentas/comunicacao/google-workspace.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 4391123 registra a ficha de comunicação e gestão Google. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Referência operacional dos canais de comunicação, agenda, reuniões e gestão documental."
+      quando: "Ao preparar comunicação, reunião, relatório ou organizar documentos e rotinas administrativas."
+      nao_carregar_por_padrao: "Não carregar em implementação técnica sem necessidade de comunicação; não autoriza enviar mensagens, acessar dados ou contratar Workspace."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+
+  - caminho: knowledge/ferramentas/design/figma.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 4391123 registra a ficha de Figma. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de design de interfaces, prototipação, tokens e handoff para implementação."
+      quando: "Ao planejar telas, protótipos, fluxos visuais ou integrar decisões de design ao frontend."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem interface ou alteração visual; não substitui requisitos nem validação com usuários."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/tecnologia/frontend-web.md
+
+  - caminho: knowledge/ferramentas/hospedagem/vercel.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 8b67e78 registra atualização da ficha de Vercel no contexto da política de hospedagem. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de hospedagem e fluxo de deploy para aplicações web, especialmente Next.js."
+      quando: "Ao comparar hospedagem, previews de PR, execução serverless ou restrições de plano."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem hospedagem web; não autoriza deploy, uso comercial em plano restrito ou contratação."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/operacao/hospedagem-por-cliente.md
+
+  - caminho: knowledge/ferramentas/ia-dev/cursor.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Histórico do arquivo: commit 16d411d registra atualização da ficha de Cursor e das regras de tokens. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de IDE com agentes, regras, skills e integração MCP no fluxo de desenvolvimento."
+      quando: "Ao configurar ou diagnosticar Cursor, agentes locais, regras, skills ou uso do editor nos projetos."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem uso ou alteração do ambiente de desenvolvimento; não autoriza Cloud Agents ou consumo pago."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/templates/cursor/README.md
+
+  - caminho: knowledge/engenharia/bim/versionamento-ifc.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "VTX-151; proposta de ADR datada de 31/10/2026, com medições locais e alternativas de versionamento IFC. O próprio documento mantém a decisão como proposta."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de arquitetura para identidade, snapshots, diff semântico, branches e merge de modelos IFC."
+      quando: "Ao projetar ou revisar versionamento, comparação ou merge de modelos IFC na plataforma BIM."
+      nao_carregar_por_padrao: "Não carregar em tarefas BIM sem versionamento de modelos; não tratar a proposta como decisão aprovada nem como validação com arquivos reais de produção."
+    referencias:
+      - knowledge/tecnologia/modelagem-de-dados.md
+      - .cursor/skills/ifc-python/SKILL.md
+  - caminho: knowledge/engenharia/ia/funcoes-de-dominio.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "VTX-146; documento identifica código de referência em core/vtx_ifc/funcoes.py e testes em tests/test_funcoes_dominio.py, e registra status em andamento até CI e revisão independente."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Contrato técnico de tool-calling por funções de domínio determinísticas, schemas JSON e erros estruturados para operações IFC."
+      quando: "Ao implementar, testar ou revisar ferramentas de domínio disponibilizadas à IA para manipular modelos IFC."
+      nao_carregar_por_padrao: "Não carregar em tarefas de IA sem tool-calling de domínio ou operações IFC; não confundir validação geométrica com verificação normativa."
+    referencias:
+      - tests/test_funcoes_dominio.py
+      - .cursor/skills/ifc-python/SKILL.md
+  - caminho: knowledge/engenharia/pagamentos.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Decisão registrada no documento: Samuel definiu Stripe como gateway principal em 23/10/2026 e Mercado Pago como alternativa quando exigido pelo cliente."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Padrão operacional de integração de pagamentos, checkout hospedado, webhooks, idempotência e proteção de credenciais."
+      quando: "Ao planejar ou revisar cobrança, checkout, assinaturas, webhooks ou conciliação em um projeto VTX."
+      nao_carregar_por_padrao: "Não carregar em projetos sem pagamento; não autoriza ativação de conta live, contratação, aceite de taxas ou uso de credenciais reais."
+    referencias:
+      - knowledge/ferramentas/pagamentos/stripe-mercado-pago.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+  - caminho: knowledge/ferramentas/avaliacoes/graphify.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Avaliação documentada do piloto no tekto-model em 18/10/2026; o texto registra medições, limites e decisão de uso opcional local, sem integração aos assistentes."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Registro de avaliação e guardrails para gerar e consultar grafo local de código com Graphify."
+      quando: "Ao avaliar navegação estrutural em repositório grande ou reproduzir o piloto de análise estática por AST."
+      nao_carregar_por_padrao: "Não carregar em perguntas conceituais ou repositórios pequenos; não ativar análise com IA, chave Gemini ou integração automática."
+    referencias:
+      - knowledge/engenharia/mapa-de-codebase.md
+      - knowledge/ferramentas/README.md
+  - caminho: knowledge/ferramentas/mobile/expo.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "VTX-105; guia registra Expo/EAS, revisão em 30/10/2026, critérios de uso e restrições de custo e publicação."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de stack e operação Expo/EAS para aplicações React Native, builds, atualizações e publicação mobile."
+      quando: "Ao avaliar ou implementar app mobile quando o ADR de stack escolher React Native/Expo."
+      nao_carregar_por_padrao: "Não carregar em projetos Flutter, nativos ou sem app mobile; não autoriza plano pago, contas de loja, build em nuvem ou submissão."
+    referencias:
+      - knowledge/processos/fluxos/app-mobile.md
+      - knowledge/tecnologia/mobile.md
+  - caminho: knowledge/ferramentas/observabilidade/sentry.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "VTX-107; guia identifica Sentry, registra revisão em 31/10/2026 e descreve critérios de uso e limites em relação à observabilidade do projeto."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência de rastreamento de erros e desempenho por SDK, releases e integração com observabilidade de aplicações."
+      quando: "Ao avaliar ou configurar captura de erros e desempenho em SaaS, APIs ou aplicativos."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem observabilidade de aplicação; não substituir logs, política de privacidade ou avaliação de plano e custos."
+    referencias:
+      - knowledge/operacao/observabilidade.md
+      - knowledge/tecnologia/stack-de-referencia.md
+  - caminho: knowledge/ferramentas/pagamentos/stripe-mercado-pago.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Ficha comparativa revisada em 31/10/2026; o documento registra Stripe como padrão e Mercado Pago como alternativa, com preços e formas de pagamento consultados naquela data."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Comparação técnica e operacional entre Stripe e Mercado Pago para escolha de gateway e implementação de pagamentos."
+      quando: "Ao desenhar integração de pagamento, comparar Pix, boleto, cartão, checkout, assinaturas ou webhooks."
+      nao_carregar_por_padrao: "Não carregar em projetos sem cobrança; preços e disponibilidade são históricos e devem ser reconferidos antes de qualquer decisão comercial ou ativação."
+    referencias:
+      - knowledge/engenharia/pagamentos.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+  - caminho: knowledge/ferramentas/piloto-trail-code.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "VTX-135; piloto local documentado em 24/11/2026, com pin trailhq/Trail-Code@b1211ef, medições versionadas e restrições explícitas de execução."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Procedimento e evidência do piloto isolado do Trail-code/Graft para mapa estrutural de repositório."
+      quando: "Ao reproduzir ou auditar o piloto no sandbox-trail-code ou consultar os resultados medidos do mapa de código."
+      nao_carregar_por_padrao: "Não carregar para uso geral do Cursor nem instalar na raiz; não executar init, build --deep, upgrade, workspace remoto ou MCP."
+    referencias:
+      - projects/sandbox-trail-code/scripts/rodar-piloto.sh
+      - knowledge/engenharia/mapa-de-codebase.md
+  - caminho: knowledge/ferramentas/radar.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Princípios e política de radar registrados com atribuição explícita a Samuel em 24/10/2026 e 23/10/2026; documento delimita avaliação interna, licença e restrição de custos."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Processo de triagem e registro de ferramentas e repositórios candidatos para uso interno da VTX."
+      quando: "Ao avaliar candidato técnico novo, registrar licença, telemetria, custo, decisão e possível aproveitamento no ambiente interno."
+      nao_carregar_por_padrao: "Não carregar em tarefas de implementação sem avaliação de ferramenta; não autoriza executar código de terceiros, contratar serviços ou copiar código sem licença compatível."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+  - caminho: knowledge/ferramentas/revisao-periodica.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "VTX-113 e VTX-129; o documento define revisão trimestral do catálogo dentro da manutenção quinzenal e rodízio de áreas de recursos, com pedidos A2 separados."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de revisão periódica do catálogo de ferramentas e recursos, incluindo custos, limites, versões, segurança e uso."
+      quando: "No ciclo de manutenção previsto para janeiro, abril, julho e outubro, ou diante de gatilho relevante de segurança, preço, limite ou termos."
+      nao_carregar_por_padrao: "Não carregar em tarefas comuns de desenvolvimento; não promover adoção nem autorizar custo, contrato ou dado pessoal sem aprovação aplicável."
+    referencias:
+      - knowledge/ferramentas/README.md
+      - knowledge/processos/operacao-de-agentes.md
+  - caminho: knowledge/operacao/incidentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: commit c542841784184fbb1bd812409ebcb086f813db24 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Runbook de resposta inicial, contenção e registro de incidentes operacionais do núcleo VTX."
+      quando: "Ao identificar falha operacional, incidente de CI/serviço, exposição de segredo ou necessidade de registrar causa e prevenção."
+      nao_carregar_por_padrao: "Não carregar em desenvolvimento rotineiro sem incidente; não autoriza rotação, comunicação externa ou alteração administrativa sem a aprovação aplicável."
+    referencias:
+      - docs/planos/2026-12-12-operacao-nucleo.md
+      - tests/test_operacao_nucleo.py
+      - knowledge/operacao/backup-e-restauracao.md
+  - caminho: knowledge/operacao/observabilidade.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 17c38e6bffe0bcf2fafce5051ed9ec08e4d6e686 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Referência de instrumentação, sinais, alertas, rastreabilidade e proteção de dados em logs e telemetria."
+      quando: "Ao projetar, instrumentar ou diagnosticar logs, métricas, traces, alertas, SLOs ou telemetria de agentes."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem observabilidade; não autoriza ativar serviços, enviar dados a terceiros ou registrar PII/segredos."
+    referencias:
+      - core/agente/telemetria.py
+      - tests/test_telemetria.py
+      - knowledge/operacao/devops-sre.md
+  - caminho: knowledge/organizacao/papeis-de-agentes.md
+    tipo: guia
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 19808833b806ed9e9565a5a02a61cb3c35cc2955 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Referência organizacional de responsabilidades, especializações, artefatos e limites dos papéis de agentes."
+      quando: "Ao desenhar ou revisar a divisão de responsabilidades, os papéis do núcleo ou a ativação de especialistas."
+      nao_carregar_por_padrao: "Não carregar em implementação isolada sem mudança de papéis; a proposta não comprova aprovação ou operação atual dos agentes."
+    referencias:
+      - agents/README.md
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/INDEX.md
+  - caminho: knowledge/processos/evals-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 1f0afe1f41db978e9b33836f1d8839c27cb17da6 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Procedimento de avaliação da operação de agentes por evidências de retrabalho, revisão, CI e handoff."
+      quando: "Ao analisar qualidade recorrente das entregas, consolidar causas de revisão ou transformar padrões operacionais em melhoria."
+      nao_carregar_por_padrao: "Não carregar em tarefa pontual sem avaliação de processo; métricas isoladas não autorizam classificar desempenho individual nem substituir revisão."
+    referencias:
+      - docs/planos/2026-12-12-processo-templates.md
+      - tests/test_processo_templates.py
+      - knowledge/processos/auditoria-periodica.md
+  - caminho: knowledge/processos/pesquisa-de-dominio.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 26563d0800a9088ea50d3c538a62d23ecbb9142f (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Método de pesquisa de domínio para converter fontes, processos e riscos do setor em conhecimento e requisitos de projeto."
+      quando: "Após entrevista e triagem de um projeto de cliente, antes do PRD, ou ao reaproveitar e atualizar uma base de domínio."
+      nao_carregar_por_padrao: "Não carregar em tarefas internas sem descoberta de domínio; não autoriza contornar controles de acesso, copiar normas pagas ou tratar hipóteses como fatos."
+    referencias:
+      - projects/med-hub/conhecimento/pesquisa-dominio.md
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/processos/fluxo-entre-agentes.md
+  - caminho: knowledge/projetos-internos/plataforma-acompanhamento.md
+    tipo: arquitetura
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 3d3496ccb1435c9a5fdf45d6a92748e3ebbb1092 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Visão de arquitetura, escopo, módulos, fontes de verdade e restrições da plataforma interna de acompanhamento."
+      quando: "Ao avaliar, documentar ou alterar contratos, dados, arquitetura e limites da plataforma de acompanhamento."
+      nao_carregar_por_padrao: "Não carregar em tarefas gerais do vtx-core; o documento não autoriza alterações no repositório externo, publicação, criação de contas ou contratação."
+    referencias:
+      - docs/planos/2026-12-12-vtx-249.md
+      - scripts/verificar_painel.py
+      - tests/test_verificar_painel.py
+  - caminho: knowledge/seguranca/auditoria-de-skills.md
+    tipo: politica
+    curadoria: pendente
+    evidencia: "Origem verificável: commit dbc4a9219ca80b22be35bce61fb76b4a1ef26849 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Checklist de segurança para avaliar skills, regras, prompts e servidores MCP de terceiros como dependências."
+      quando: "Antes de incorporar, atualizar ou executar conteúdo de terceiros em skills, regras de editor ou integrações MCP."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem dependência de terceiros; registro e checklist não equivalem a aprovação de instalação ou autorização para executar código."
+    referencias:
+      - knowledge/processos/porta-para-producao.md
+      - knowledge/processos/orientacoes-agentes-ia.md
+      - tests/test_instrucoes_governanca.py
+  - caminho: knowledge/tecnologia/competencias-especializadas.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Origem verificável: commit 7f82f5bbcfab1d0fb5e966f00e2e12187c60c085 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Mapa de competências técnicas especializadas que complementam o stack de referência e são ativadas conforme requisitos."
+      quando: "Ao classificar necessidade de especialidade em OpenBIM/IFC, computação gráfica, CAD/BIM, segurança ou outra área listada."
+      nao_carregar_por_padrao: "Não carregar em projetos sem requisito correspondente; a lista não determina adoção de tecnologia, cria tarefa nem aprova custo ou complexidade."
+    referencias:
+      - knowledge/tecnologia/stack-de-referencia.md
+      - knowledge/engenharia/arquitetura-de-software.md
+      - knowledge/ferramentas/README.md
+  - caminho: knowledge/ferramentas/versoes-pinadas.md
+    tipo: referencia
+    curadoria: pendente
+    evidencia: "Histórico verificável do arquivo: commit 02162b3412a1508e1310c2cb5e8530868ba3b578 adicionou o documento; commit ae6adbd0df4e6fbe4a8c033148142e89b909c4e2 ampliou a baseline e as fontes oficiais; commit 8341b608f2390a29ab87ba3d90ce34b7979391b5 atualizou a seção Python/uv.lock. Os três commits alteraram este arquivo. A proveniência comprova origem, não maturidade, proprietário ou data de revisão."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Baseline técnica das versões e resoluções declaradas pelos manifests e lockfiles dos templates e do núcleo."
+      quando: "Ao instalar dependências, atualizar manifests/lockfiles, diagnosticar divergência de versão ou revisar compatibilidade da stack."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem dependências; a baseline não afirma ser a versão mais recente e não autoriza atualização sem PR e CI."
+    referencias:
+      - tests/test_versoes_pinadas.py
+      - pyproject.toml
+      - uv.lock
+  - caminho: knowledge/processos/concorrencia-e-filas.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 30
+    evidencia: "VTX-297 (PR #469): política e ensaios sintéticos em tests/test_concorrencia_tarefas.py demonstram ordenação determinística, exclusão mútua e liberação/retomada após falha; sem broker, persistência distribuída ou runtime implantado, por isso experimental."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Política de coordenação de tarefas concorrentes: filas prioridade/FIFO, locks por recurso, timeout, prevenção de deadlock, retry e quarentena."
+      quando: "Ao coordenar tarefas em paralelo, disputar recurso exclusivo, desenhar fila/lock ou diagnosticar bloqueio entre tarefas."
+      nao_carregar_por_padrao: "Não carregar em tarefa individual sem concorrência; não substitui isolamento entre clientes (VTX-175), autorização nem implementação de fila distribuída."
+    referencias:
+      - tests/test_concorrencia_tarefas.py
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/seguranca/isolamento-clientes.md
+
+  - caminho: knowledge/processos/contrato-execucao-agentes.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 30
+    evidencia: "VTX-294 (PR #479): contrato e implementação local de referência em scripts/ciclo_vida_agentes.py com testes em tests/test_ciclo_vida_agentes.py cobrem transições, aceite/rejeição, cancelamento, suspensão/retomada, replay idempotente, conflito de event_id e estado/transição inválidos; deduplicação em memória, sem persistência atômica distribuída, por isso experimental."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Contrato operacional de estados, transferências, aceite/rejeição, suspensão, retomada, cancelamento e idempotência de tarefas entre agentes."
+      quando: "Ao implementar ou revisar execução de tarefas delegadas, handoffs, recuperação de execução ou deduplicação de comandos."
+      nao_carregar_por_padrao: "Não substitui o schema de handoff, o harness de retry/timeout, a persistência transacional nem a governança de aprovações."
+    referencias:
+      - knowledge/processos/handoff.md
+      - scripts/ciclo_vida_agentes.py
+      - tests/test_ciclo_vida_agentes.py
+
+  - caminho: knowledge/conformidade/ia-privacidade.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-150 concluída com evidência em 2026-12-16 (checklist por provedor e minimização, política pura fail-closed core/privacidade_ia.py e testes sintéticos; evidência em docs/evidencias/vtx-150-ia-privacidade-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque nenhum provedor está pré-aprovado e conta/DPA/ZDR reais são A2."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Checklist por provedor de IA (não treino, ZDR, retenção, DPA, transferência, subprocessadores, BYOK) e regra de minimização de dados nos prompts."
+      quando: "Ao avaliar provedor de IA, desenhar prompt com dado pessoal ou revisar retenção/treino."
+      nao_carregar_por_padrao: "Não carregar como aprovação de provedor; conta, DPA e ZDR reais exigem A2."
+    referencias:
+      - core/privacidade_ia.py
+      - tests/test_privacidade_ia.py
+      - docs/evidencias/vtx-150-ia-privacidade-2026-12-16.md
+
+  - caminho: knowledge/engenharia/assinaturas-saas-br.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-155 concluída com evidência em 2026-12-16 (planos, créditos pré-pagos, Pix recorrente, webhooks HMAC idempotentes, carência/cancelamento/downgrade/reembolso em política pura core/assinaturas.py com testes sintéticos; evidência em docs/evidencias/vtx-155-assinaturas-saas-br-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque gateway, conta e modo live são decisão do projeto/Samuel."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Padrão de assinaturas SaaS no Brasil: planos, franquia e créditos, Pix, webhooks, carência e reembolso."
+      quando: "Ao desenhar ou revisar cobrança recorrente, créditos ou webhooks de pagamento."
+      nao_carregar_por_padrao: "Não carregar como escolha de gateway nem autorização de conta, cobrança ou modo live."
+    referencias:
+      - core/assinaturas.py
+      - tests/test_assinaturas_saas_br.py
+      - docs/evidencias/vtx-155-assinaturas-saas-br-2026-12-16.md
+
+  - caminho: knowledge/engenharia/bim/comentarios-notificacoes.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-157 concluída com evidência em 2026-12-16 (tópico ancorado em GlobalId/vista, mapeamento BCF, estados com reabertura, notificações com opt-out e idempotência em core/comentarios_bcf.py com testes sintéticos; evidência em docs/evidencias/vtx-157-comentarios-bcf-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque transporte de e-mail, visualizador e .bcfzip em ferramenta real não foram exercitados."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Padrão de comentários ancorados no modelo 3D compatível com BCF e notificações de andamento com opt-out."
+      quando: "Ao implementar comentários em modelo, notificações ou interoperabilidade BCF."
+      nao_carregar_por_padrao: "Não carregar como prova de envio real de e-mail ou de visualizador; transporte é do projeto adotante."
+    referencias:
+      - core/comentarios_bcf.py
+      - tests/test_comentarios_bcf.py
+      - docs/evidencias/vtx-157-comentarios-bcf-2026-12-16.md
+
+  - caminho: knowledge/engenharia/ia/evals.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-163 concluída com evidência em 2026-12-16 (harness scripts/evals_ifc.py com 10 pedidos de referência, IDS gerada e validação fail-closed no subconjunto declarado, 16 testes sintéticos; evidência em docs/evidencias/vtx-163-evals-ifc-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque nenhum modelo/prompt real foi avaliado e conformidade IDS completa é do motor real."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Procedimento de evals de modelagem IFC e troca de modelo/prompt com regressão bloqueante até causa nomeada."
+      quando: "Ao trocar modelo ou prompt de modelagem, rodar a suíte de referência ou investigar regressão."
+      nao_carregar_por_padrao: "Não carregar como baseline real de modelo; primeira baseline real nasce quando a plataforma rodar a suíte."
+    referencias:
+      - scripts/evals_ifc.py
+      - tests/test_evals_ifc.py
+      - docs/evidencias/vtx-163-evals-ifc-2026-12-16.md
+
+  - caminho: knowledge/engenharia/importacao-arquivos.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-153 concluída com evidência em 2026-12-16 (matriz formato x ferramenta x licença e extrator somente-leitura core/importacao/ só com biblioteca padrão; evidência em docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque conversão DWG real e arquivos de cliente não foram exercitados."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Matriz de importação DWG/DXF/PDF/DOCX/XLSX com licença por ferramenta e extração somente-leitura."
+      quando: "Ao importar arquivo de cliente, escolher ferramenta de conversão ou revisar licença de biblioteca."
+      nao_carregar_por_padrao: "Não embutir código GPL nem tratar DWG como editável; conversão é processo separado autorizado."
+    referencias:
+      - core/importacao/extrator.py
+      - tests/test_importacao_arquivos.py
+      - docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md
+
+  - caminho: knowledge/engenharia/saas-multitenant-auth.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-156 concluída com evidência em 2026-12-16 (modelo de permissões, login Google OIDC/PKCE, convites com hash/expiração/uso único, RLS e política pura com testes de isolamento; evidência em docs/evidencias/vtx-156-multitenant-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque OAuth/convite reais e migração RLS dependem de conta/projeto não informados."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo multi-inquilino: organizações, papéis por disciplina, convites e isolamento RLS entre inquilinos."
+      quando: "Ao desenhar autenticação, papéis, convites ou políticas RLS de SaaS."
+      nao_carregar_por_padrao: "Não carregar como prova de OAuth real nem autorização de conta/projeto externo."
+    referencias:
+      - templates/web-next/src/multitenant/politica.ts
+      - tests/test_saas_multitenant.py
+      - docs/evidencias/vtx-156-multitenant-2026-12-16.md
+
+  - caminho: knowledge/exemplos/README.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (cinco exemplos autocontidos com protocolo de adaptação com pouco contexto e contrato em tests/test_golden_paths_exemplos.py; evidência em docs/evidencias/vtx-268-golden-paths-exemplos-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque exemplos são sintéticos e integrações reais são do projeto adotante."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Índice e protocolo de adaptação dos cinco golden paths por padrão para agente com pouco contexto."
+      quando: "Ao começar tarefa coberta por um dos cinco padrões ou adaptar exemplo ao projeto."
+      nao_carregar_por_padrao: "Não carregar todos os exemplos por padrão; carregar só o padrão da tarefa."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - docs/evidencias/vtx-268-golden-paths-exemplos-2026-12-16.md
+      - knowledge/engenharia/golden-paths.md
+
+  - caminho: knowledge/exemplos/01-endpoint-autorizado-rls.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de endpoint autorizado e RLS com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de endpoint autorizado com RLS para adaptar com pouco contexto."
+      quando: "Ao criar endpoint autenticado/autorizado ou política RLS."
+      nao_carregar_por_padrao: "Não copiar como código de produção sem adaptar autorização e testes ao projeto."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/exemplos/02-formulario-acessivel.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de formulário acessível com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de formulário acessível para adaptar com pouco contexto."
+      quando: "Ao criar ou revisar formulário, validação e acessibilidade."
+      nao_carregar_por_padrao: "Não substituir teste com usuário real nem auditoria de acessibilidade do projeto."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/exemplos/03-webhook-idempotente-job-retry.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de webhook idempotente e job com retry com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de webhook idempotente e job com retry para adaptar com pouco contexto."
+      quando: "Ao receber webhook, desenhar idempotência ou retry de job."
+      nao_carregar_por_padrao: "Não carregar como integração real com provedor; assinatura e replay reais são do projeto."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/exemplos/04-migracao-e-rollback.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de migração e rollback com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de migração com rollback para adaptar com pouco contexto."
+      quando: "Ao escrever migração de banco ou plano de rollback."
+      nao_carregar_por_padrao: "Não executar migração real a partir do exemplo sem ensaio e autorização do projeto."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/exemplos/05-validacao-ifc.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de validação IFC com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético sem modelo real de cliente."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de validação IFC para adaptar com pouco contexto."
+      quando: "Ao validar modelo IFC ou desenhar checagem de propriedades."
+      nao_carregar_por_padrao: "Não tratar como conformidade IDS completa nem revisão do projetista."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/processos/ambiente-agentes-nuvem.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-062 parcial nomeada com pacote entregue em 2026-12-16 (environment.json no schema oficial, validador fail-closed scripts/validar_ambiente_nuvem.py e testes; evidência em docs/evidencias/vtx-062-ambiente-nuvem-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque a prova real exige conta/ambiente Cursor do Samuel e o repositório do med-hub."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Ambiente de nuvem do agente: instalação reproduzível, egress restrito, segredo só pelo nome e protocolo da prova real."
+      quando: "Ao configurar ambiente de nuvem, egress ou permissões mínimas de agente."
+      nao_carregar_por_padrao: "Não carregar valor de segredo nem tratar como prova real executada; prova é da VTX-062."
+    referencias:
+      - scripts/validar_ambiente_nuvem.py
+      - tests/test_ambiente_nuvem.py
+      - docs/evidencias/vtx-062-ambiente-nuvem-2026-12-16.md
+
+  - caminho: knowledge/processos/orquestracao-cursor.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-063 concluída com evidência em 2026-12-16 (mapeamento de fluxos para labels, papéis e agentes de nuvem, exercício sintético em cinco casos e testes de contrato; evidência em docs/evidencias/vtx-063-orquestracao-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque nenhuma label/conta/agente foi criado e uso real é o piloto VTX-279."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Orquestração com issues, labels, papéis executores e agentes de nuvem, um agente por issue e revisor distinto."
+      quando: "Ao triar issue, atribuir papel/agente ou desenhar fluxo no Cursor/nuvem."
+      nao_carregar_por_padrao: "Não carregar como criação de label, conta ou agente; uso real é o piloto VTX-279."
+    referencias:
+      - tests/test_orquestracao_cursor.py
+      - docs/evidencias/vtx-063-orquestracao-2026-12-16.md
+      - knowledge/processos/fluxo-entre-agentes.md
+
+  - caminho: knowledge/ferramentas/receitas/auth.md
+    tipo: referencia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-274 (PR #561): decisão e receita de autenticação (Supabase Auth com restrições + jose; Auth.js e Better Auth não adotados agora); metadados oficiais conferidos na API do GitHub em 2026-12-16, nenhum upstream instalado ou executado e nenhum piloto novo, por isso experimental. Próxima revisão 2027-03-16."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Receita de domínio VTX-274: decisão e receita de autenticação (Supabase Auth com restrições + jose; Auth.js e Better Auth não adotados agora)."
+      quando: "Ao escolher ou revisar autenticação de projeto, sessão ou biblioteca de auth."
+      nao_carregar_por_padrao: "Não carregar fora da decisão do domínio; estar no catálogo não autoriza adoção em cliente, custo, conta ou dado real sem ADR e piloto isolado."
+    referencias:
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md
+
+  - caminho: knowledge/ferramentas/receitas/pagamentos-br.md
+    tipo: referencia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-274 (PR #561): decisão e receita de pagamentos no Brasil (Stripe principal e Mercado Pago alternativa, com restrições; agentes só em modo de teste); metadados oficiais conferidos na API do GitHub em 2026-12-16, nenhum upstream instalado ou executado e nenhum piloto novo, por isso experimental. Próxima revisão 2027-03-16."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Receita de domínio VTX-274: decisão e receita de pagamentos no Brasil (Stripe principal e Mercado Pago alternativa, com restrições; agentes só em modo de teste)."
+      quando: "Ao escolher ou revisar provedor de pagamento, checkout ou cobrança em projeto brasileiro."
+      nao_carregar_por_padrao: "Não carregar fora da decisão do domínio; estar no catálogo não autoriza adoção em cliente, custo, conta ou dado real sem ADR e piloto isolado."
+    referencias:
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md
+
+  - caminho: knowledge/ferramentas/receitas/ifc.md
+    tipo: referencia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-274 (PR #561): decisão e receita IFC/BIM (IfcOpenShell, web-ifc e That Open Components com restrições e pins das skills); metadados oficiais conferidos na API do GitHub em 2026-12-16, nenhum upstream instalado ou executado e nenhum piloto novo, por isso experimental. Próxima revisão 2027-03-16."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Receita de domínio VTX-274: decisão e receita IFC/BIM (IfcOpenShell, web-ifc e That Open Components com restrições e pins das skills)."
+      quando: "Ao escolher ou revisar biblioteca IFC/BIM, leitura de modelo ou visualização 3D."
+      nao_carregar_por_padrao: "Não carregar fora da decisão do domínio; estar no catálogo não autoriza adoção em cliente, custo, conta ou dado real sem ADR e piloto isolado."
+    referencias:
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md
+
+  - caminho: knowledge/ferramentas/receitas/diagramas.md
+    tipo: referencia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-274 (PR #561): decisão e receita de diagramas (diagramas editoriais adotado; Mermaid segue em avaliação, sem promoção); metadados oficiais conferidos na API do GitHub em 2026-12-16, nenhum upstream instalado ou executado e nenhum piloto novo, por isso experimental. Próxima revisão 2027-03-16."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Receita de domínio VTX-274: decisão e receita de diagramas (diagramas editoriais adotado; Mermaid segue em avaliação, sem promoção)."
+      quando: "Ao escolher ou revisar ferramenta de diagramas em documento ou projeto."
+      nao_carregar_por_padrao: "Não carregar fora da decisão do domínio; estar no catálogo não autoriza adoção em cliente, custo, conta ou dado real sem ADR e piloto isolado."
+    referencias:
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md

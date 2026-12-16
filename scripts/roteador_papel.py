@@ -9,7 +9,7 @@ import argparse
 import json
 from pathlib import Path
 
-from validar_index import buscar, score, validar
+from validar_index import buscar, score, tokens, validar
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "knowledge/roteamento.json"
@@ -47,6 +47,31 @@ EDITOR_CONTEXT = {
 PLANNING_ROLES = {"produto", "arquiteto", "orquestrador"}
 
 
+def _destino_canonico(query, intencoes, ranked):
+    """Retorna o destino da intenção canônica mais específica e não ambígua."""
+    termos = tokens(query)
+    caminhos_disponiveis = {doc["caminho"] for doc in ranked}
+    candidatos = []
+    for intencao in intencoes:
+        if not isinstance(intencao, dict):
+            continue
+        consulta = intencao.get("consulta")
+        esperado = intencao.get("esperado")
+        if not isinstance(consulta, str) or not isinstance(esperado, str):
+            continue
+        if esperado not in caminhos_disponiveis:
+            continue
+        sobreposicao = len(termos & tokens(consulta))
+        if sobreposicao >= 2:
+            candidatos.append((sobreposicao, esperado))
+
+    if not candidatos:
+        return None
+    melhor = max(pontos for pontos, _ in candidatos)
+    destinos = {destino for pontos, destino in candidatos if pontos == melhor}
+    return next(iter(destinos)) if len(destinos) == 1 else None
+
+
 def rotear(query, editor=None, tarefa_id=None):
     if not isinstance(query, str) or not query.strip():
         raise ValueError("pedido deve ser texto não vazio")
@@ -71,7 +96,11 @@ def rotear(query, editor=None, tarefa_id=None):
         prompt = "executar-tarefa"
         primary = "knowledge/processos/roteador-de-papel.md"
     else:
-        selected = ranked[0]
+        destino = _destino_canonico(query, data.get("intencoes", []), ranked)
+        selected = next(
+            (doc for doc in ranked if doc["caminho"] == destino),
+            ranked[0],
+        )
         role = selected["papel"]
         prompt = selected["prompt"]
         primary = selected["caminho"]

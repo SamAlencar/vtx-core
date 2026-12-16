@@ -1,5 +1,6 @@
-"""VTX-061/236: ressincronização dos arquivos geridos em repositórios de cliente já criados."""
+"""VTX-061/236/255: ressincronização dos arquivos geridos e alerta de cliente defasado."""
 
+import json
 import re
 import subprocess
 import sys
@@ -67,6 +68,53 @@ class TestSincronizarRegras(unittest.TestCase):
             self.assertEqual(
                 (dest / "README.md").read_text(encoding="utf-8"), "cliente\n"
             )
+
+
+    def test_dry_run_e_backup_de_divergencias_antes_de_sobrescrever(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            rel = GERIDOS[0][1]
+            alvo = dest / rel
+            alvo.parent.mkdir(parents=True)
+            alvo.write_text("alteração local importante\\n", encoding="utf-8")
+            (dest / "README.md").write_text("não tocar\\n", encoding="utf-8")
+
+            simulacao = _rodar("--dry-run", tmp)
+            self.assertEqual(simulacao.returncode, 1)
+            self.assertIn(f"desatualizado: {rel}", simulacao.stdout)
+            self.assertEqual(alvo.read_text(encoding="utf-8"), "alteração local importante\\n")
+            self.assertFalse((dest / ".vtx" / "backups").exists())
+            self.assertFalse((dest / GERIDOS[1][1]).exists())
+
+            aplicado = _rodar(tmp)
+            self.assertEqual(aplicado.returncode, 0, aplicado.stderr)
+            self.assertEqual(alvo.read_bytes(), (RAIZ / GERIDOS[0][0]).read_bytes())
+            backups = list((dest / ".vtx" / "backups" / "sincronizacao").glob("*/" + rel))
+            self.assertEqual(len(backups), 1)
+            self.assertEqual(backups[0].read_text(encoding="utf-8"), "alteração local importante\\n")
+            self.assertEqual((dest / "README.md").read_text(encoding="utf-8"), "não tocar\\n")
+            # O arquivo ausente foi criado, mas não aparece como backup.
+            self.assertFalse(list((dest / ".vtx" / "backups" / "sincronizacao").glob("*/" + GERIDOS[1][1])))
+
+    def test_backup_bloqueia_sincronizacao_com_link_externo(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as fora:
+            dest = Path(tmp)
+            rel = GERIDOS[0][1]
+            alvo = dest / rel
+            alvo.parent.mkdir(parents=True)
+            divergencia = "divergente\\n"
+            alvo.write_text(divergencia, encoding="utf-8")
+
+            # .vtx/backups é normal; somente sincronizacao aponta para fora.
+            backups = dest / ".vtx" / "backups"
+            backups.mkdir(parents=True)
+            (backups / "sincronizacao").symlink_to(fora, target_is_directory=True)
+
+            aplicado = _rodar(tmp)
+            self.assertEqual(aplicado.returncode, 2)
+            self.assertIn("diretório de backup aponta para fora do destino", aplicado.stderr)
+            self.assertEqual(alvo.read_text(encoding="utf-8"), divergencia)
+            self.assertEqual(list(Path(fora).iterdir()), [])
 
     def test_entradas_invalidas(self):
         self.assertEqual(_rodar().returncode, 2)
@@ -152,6 +200,83 @@ class TestSincronizarRegras(unittest.TestCase):
 
         self.assertEqual(_rodar("--verificar-lote").returncode, 2)
 
+    def test_verificar_inventario_vazio_e_valido(self):
+        # VTX-255: sem cliente gerado registrado, o inventário completo é
+        # vazio e a verificação passa sem escrever em lugar nenhum.
+        with tempfile.TemporaryDirectory() as tmp:
+            inventario = Path(tmp) / "inventario.json"
+            inventario.write_text('{"clientes": []}', encoding="utf-8")
+            r = _rodar("--verificar-inventario", str(inventario))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("inventário vazio", r.stdout)
+            self.assertIn("verificados: 0; desatualizados: 0; inválidos: 0", r.stdout)
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["inventario.json"])
+
+    def test_verificar_inventario_alerta_defasado_sem_escrever(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            atualizado = raiz / "cliente-a"
+            defasado = raiz / "cliente-b"
+            atualizado.mkdir()
+            defasado.mkdir()
+            self.assertEqual(_rodar(str(atualizado)).returncode, 0)
+            alvo = defasado / GERIDOS[0][1]
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            alvo.write_text("alteração local do cliente\n", encoding="utf-8")
+            inventario = raiz / "inventario.json"
+            inventario.write_text(
+                json.dumps(
+                    {
+                        "clientes": [
+                            {"nome": "cliente-a", "caminho": "cliente-a"},
+                            {"nome": "cliente-b", "caminho": "cliente-b"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            r = _rodar("--verificar-inventario", str(inventario))
+            self.assertEqual(r.returncode, 1, r.stderr)
+            self.assertIn("desatualizado: cliente-b:", r.stdout)
+            self.assertNotIn("desatualizado: cliente-a:", r.stdout)
+            self.assertIn("verificados: 2; desatualizados: 1; inválidos: 0", r.stdout)
+            self.assertEqual(
+                alvo.read_text(encoding="utf-8"), "alteração local do cliente\n"
+            )
+            self.assertFalse((defasado / GERIDOS[1][1]).exists())
+
+    def test_verificar_inventario_rejeita_esquema_e_duplicados(self):
+        casos = [
+            "não-json",
+            "[]",
+            '{"clientes": {}}',
+            '{"clientes": [{"nome": "a"}]}',
+            '{"clientes": [{"nome": "a", "caminho": "x", "extra": 1}]}',
+            '{"clientes": [{"nome": " ", "caminho": "x"}]}',
+            '{"clientes": [{"nome": "a", "caminho": ""}]}',
+            (
+                '{"clientes": [{"nome": "a", "caminho": "x"},'
+                ' {"nome": "A", "caminho": "y"}]}'
+            ),
+            (
+                '{"clientes": [{"nome": "a", "caminho": "x"},'
+                ' {"nome": "b", "caminho": "x"}]}'
+            ),
+            '{"clientes": [{"nome": "a", "caminho": "nao-existe"}]}',
+            '{"clientes": [{"nome": "a\\ndesatualizado: falso", "caminho": "x"}]}',
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            inventario = Path(tmp) / "inventario.json"
+            for caso in casos:
+                inventario.write_text(caso, encoding="utf-8")
+                r = _rodar("--verificar-inventario", str(inventario))
+                self.assertEqual(r.returncode, 2, caso)
+        self.assertEqual(_rodar("--verificar-inventario").returncode, 2)
+        self.assertEqual(
+            _rodar("--verificar-inventario", "/nao/existe/inventario.json").returncode,
+            2,
+        )
+
     def test_bootstrap_usa_a_mesma_lista(self):
         texto = BOOTSTRAP.read_text(encoding="utf-8")
         self.assertIn("scripts/sincronizar_regras.py", texto)
@@ -161,6 +286,11 @@ class TestSincronizarRegras(unittest.TestCase):
     def test_assuntos_e_stacks_entram_na_lista(self):
         destinos = {rel for _, rel in GERIDOS}
         self.assertIn(".vtx/template-version", destinos)
+        self.assertIn("docs/instrucoes-de-uso.md", destinos)
+        self.assertIn(
+            ("templates/projeto/docs/instrucoes-de-uso.md", "docs/instrucoes-de-uso.md"),
+            GERIDOS,
+        )
         for rel in (
             ".cursor/rules/assuntos/testes-api.mdc",
             ".cursor/rules/assuntos/frontend-seguranca.mdc",

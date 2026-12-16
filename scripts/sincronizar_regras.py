@@ -1,20 +1,32 @@
 #!/usr/bin/env python3
 """Sincroniza os arquivos geridos pelo vtx-core num repositório de cliente (VTX-061, VTX-236, VTX-242, VTX-262).
 
-Uso: python scripts/sincronizar_regras.py [--verificar] <repo_do_cliente>
+Uso: python scripts/sincronizar_regras.py [--dry-run|--verificar] <repo_do_cliente>
      python scripts/sincronizar_regras.py --verificar-lote <manifesto>
+     python scripts/sincronizar_regras.py --verificar-inventario <inventario.json>
+
+O inventário operacional de clientes é um JSON no formato
+{"clientes": [{"nome": "...", "caminho": "..."}]} e deve ficar fora deste
+repositório (privado), pois nomeia repositórios de clientes. A verificação
+do inventário é somente leitura: valida o esquema, rejeita nomes/caminhos
+duplicados e alerta cada cliente defasado em relação aos arquivos geridos.
+Inventário vazio é válido e significa nenhum cliente gerado registrado.
 
 Fonte única: a lista GERIDOS abaixo, usada também pelo bootstrap_projeto.sh. A versão SemVer em templates/VERSION é gravada em .vtx/template-version.
 Sem --verificar, copia o que estiver diferente e lista o que mudou.
-Com --verificar, não escreve nada e sai com código 1 se algo estiver diferente.
-Nenhum outro arquivo do cliente é tocado.
+Com --dry-run (ou --verificar), não escreve nada e sai com código 1 se algo
+estiver diferente. Na aplicação, cada arquivo gerido existente e divergente
+é copiado antes da substituição para .vtx/backups/sincronizacao/<timestamp>/;
+arquivos ausentes não geram backup. Nenhum outro arquivo do cliente é tocado.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -46,6 +58,10 @@ GERIDOS = (
         ".cursor/rules/economia-de-contexto.mdc",
     ),
     (".pre-commit-config.yaml", ".pre-commit-config.yaml"),
+    (
+        "templates/projeto/docs/instrucoes-de-uso.md",
+        "docs/instrucoes-de-uso.md",
+    ),
     (
         "templates/projeto/.cursor/rules/assuntos/testes-api.mdc",
         ".cursor/rules/assuntos/testes-api.mdc",
@@ -255,6 +271,44 @@ def validar_destino(destino: Path) -> str | None:
     return None
 
 
+def _verificar_destinos(
+    entradas: list[tuple[str, Path]], versao: str, *, duplicado_invalido: bool
+) -> int:
+    """Verifica destinos nomeados sem escrever em nenhum deles."""
+    vistos: set[Path] = set()
+    verificados = 0
+    desatualizados = 0
+    invalidos = 0
+    for rotulo, destino in entradas:
+        if destino in vistos:
+            if duplicado_invalido:
+                print(f"inválido: {rotulo}: caminho duplicado no inventário", file=sys.stderr)
+                invalidos += 1
+            continue
+        vistos.add(destino)
+
+        erro = validar_destino(destino)
+        if erro:
+            print(f"inválido: {rotulo}: {erro}", file=sys.stderr)
+            invalidos += 1
+            continue
+
+        verificados += 1
+        faltam = diferentes(destino)
+        if faltam:
+            desatualizados += 1
+            for _, rel in faltam:
+                print(f"desatualizado: {rotulo}: {rel}")
+
+    print(
+        f"verificados: {verificados}; desatualizados: {desatualizados}; "
+        f"inválidos: {invalidos}; versão esperada: {versao}"
+    )
+    if invalidos:
+        return 2
+    return 1 if desatualizados else 0
+
+
 def verificar_lote(manifesto: Path, versao: str) -> int:
     """Verifica vários repositórios sem escrever em nenhum deles."""
     manifesto = manifesto.expanduser().resolve()
@@ -270,39 +324,80 @@ def verificar_lote(manifesto: Path, versao: str) -> int:
         print("manifesto vazio: informe um diretório por linha", file=sys.stderr)
         return 2
 
-    vistos: set[Path] = set()
-    verificados = 0
-    desatualizados = 0
-    invalidos = 0
+    destinos = []
     for entrada in entradas:
         caminho = Path(entrada).expanduser()
         if not caminho.is_absolute():
             caminho = manifesto.parent / caminho
-        destino = caminho.resolve()
-        if destino in vistos:
-            continue
-        vistos.add(destino)
+        destinos.append((entrada, caminho.resolve()))
+    return _verificar_destinos(destinos, versao, duplicado_invalido=False)
 
-        erro = validar_destino(destino)
-        if erro:
-            print(f"inválido: {entrada}: {erro}", file=sys.stderr)
-            invalidos += 1
-            continue
 
-        verificados += 1
-        faltam = diferentes(destino)
-        if faltam:
-            desatualizados += 1
-            for _, rel in faltam:
-                print(f"desatualizado: {entrada}: {rel}")
+def verificar_inventario(inventario: Path, versao: str) -> int:
+    """Valida o inventário completo de clientes e alerta os defasados.
 
-    print(
-        f"verificados: {verificados}; desatualizados: {desatualizados}; "
-        f"inválidos: {invalidos}; versão esperada: {versao}"
-    )
-    if invalidos:
+    Esquema estrito: {"clientes": [{"nome": str, "caminho": str}]}.
+    Nome e caminho são obrigatórios, não vazios e únicos; campos extras
+    são rejeitados para o inventário não virar depósito de dado de cliente.
+    Somente leitura: nenhum repositório listado é escrito.
+    """
+    inventario = inventario.expanduser().resolve()
+    if not inventario.is_file():
+        print(f"inventário não encontrado: {inventario}", file=sys.stderr)
         return 2
-    return 1 if desatualizados else 0
+    try:
+        dados = json.loads(inventario.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        print(f"inventário inválido: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(dados, dict) or set(dados) != {"clientes"}:
+        print('inventário inválido: esperado objeto com a chave "clientes"', file=sys.stderr)
+        return 2
+    clientes = dados["clientes"]
+    if not isinstance(clientes, list):
+        print('inventário inválido: "clientes" deve ser uma lista', file=sys.stderr)
+        return 2
+    if not clientes:
+        print(
+            "inventário vazio: nenhum cliente gerado registrado; "
+            f"verificados: 0; desatualizados: 0; inválidos: 0; versão esperada: {versao}"
+        )
+        return 0
+
+    destinos: list[tuple[str, Path]] = []
+    nomes: set[str] = set()
+    for indice, cliente in enumerate(clientes):
+        rotulo = f"clientes[{indice}]"
+        if not isinstance(cliente, dict) or set(cliente) != {"nome", "caminho"}:
+            print(
+                f'inventário inválido: {rotulo} deve ter só "nome" e "caminho"',
+                file=sys.stderr,
+            )
+            return 2
+        nome = cliente["nome"]
+        caminho_bruto = cliente["caminho"]
+        if not isinstance(nome, str) or not nome.strip():
+            print(f"inventário inválido: {rotulo}.nome vazio", file=sys.stderr)
+            return 2
+        if not isinstance(caminho_bruto, str) or not caminho_bruto.strip():
+            print(f"inventário inválido: {rotulo}.caminho vazio", file=sys.stderr)
+            return 2
+        if any(ord(c) < 32 or ord(c) == 127 for c in nome.strip() + caminho_bruto.strip()):
+            print(
+                f"inventário inválido: {rotulo} com caractere de controle",
+                file=sys.stderr,
+            )
+            return 2
+        chave = nome.strip().casefold()
+        if chave in nomes:
+            print(f"inventário inválido: nome duplicado: {nome.strip()}", file=sys.stderr)
+            return 2
+        nomes.add(chave)
+        caminho = Path(caminho_bruto.strip()).expanduser()
+        if not caminho.is_absolute():
+            caminho = inventario.parent / caminho
+        destinos.append((nome.strip(), caminho.resolve()))
+    return _verificar_destinos(destinos, versao, duplicado_invalido=True)
 
 
 def main(args: list[str]) -> int:
@@ -318,8 +413,18 @@ def main(args: list[str]) -> int:
             return 2
         return verificar_lote(Path(args[1]), versao)
 
-    verificar = "--verificar" in args
-    resto = [a for a in args if a != "--verificar"]
+    if args and args[0] == "--verificar-inventario":
+        if len(args) != 2:
+            print(__doc__.strip(), file=sys.stderr)
+            return 2
+        return verificar_inventario(Path(args[1]), versao)
+
+    modos_leitura = {"--verificar", "--dry-run"}
+    if sum(arg in modos_leitura for arg in args) > 1:
+        print("Use apenas uma opção de simulação: --dry-run ou --verificar.", file=sys.stderr)
+        return 2
+    verificar = any(arg in modos_leitura for arg in args)
+    resto = [a for a in args if a not in modos_leitura]
     if len(resto) != 1 or resto[0].startswith("-"):
         print(__doc__.strip(), file=sys.stderr)
         return 2
@@ -333,6 +438,30 @@ def main(args: list[str]) -> int:
         for _, rel in faltam:
             print(f"desatualizado: {rel}")
         return 1 if faltam else 0
+    divergentes_existentes = [
+        rel for _, rel in faltam if (destino / rel).is_file()
+    ]
+    pasta_backup = None
+    if divergentes_existentes:
+        carimbo = datetime.now(UTC).strftime("%Y%m%dT%H%M%S.%fZ")
+        pasta_backup = destino / ".vtx" / "backups" / "sincronizacao" / carimbo
+        try:
+            raiz_resolvida = destino.resolve()
+            if not pasta_backup.resolve().is_relative_to(raiz_resolvida):
+                raise ValueError("diretório de backup aponta para fora do destino")
+            if pasta_backup.exists():
+                raise FileExistsError(f"backup já existe: {pasta_backup}")
+            for rel in divergentes_existentes:
+                origem_backup = destino / rel
+                arquivo_backup = pasta_backup / rel
+                if not arquivo_backup.resolve().is_relative_to(raiz_resolvida):
+                    raise ValueError(f"caminho de backup fora do destino: {rel}")
+                arquivo_backup.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(origem_backup, arquivo_backup)
+        except (OSError, ValueError) as exc:
+            print(f"Falha ao preservar divergências; nenhum arquivo gerido foi atualizado: {exc}", file=sys.stderr)
+            return 2
+        print(f"backup das divergências: {pasta_backup.relative_to(destino)}")
     for origem, rel in faltam:
         (destino / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(RAIZ / origem, destino / rel)

@@ -83,3 +83,42 @@ export function modeloGravado(passos: PassoGravado[]): ModeloAgente {
     },
   });
 }
+
+/**
+ * Modelo de referência de streaming para testes: emite os fragmentos dados,
+ * sem rede. Com `erroAposFragmentos`, falha no meio da transmissão para
+ * exercitar a resposta parcial incompleta (VTX-148).
+ */
+export function modeloFalsoTextoStream(
+  fragmentos: string[],
+  opcoes: { erroAposFragmentos?: boolean } = {},
+): ModeloAgente {
+  return new MockLanguageModelV4({
+    doStream: async () => ({
+      stream: new ReadableStream({
+        start(controller) {
+          controller.enqueue({ type: "stream-start" as const, warnings: [] });
+          controller.enqueue({ type: "text-start" as const, id: "texto" });
+          for (const delta of fragmentos) {
+            controller.enqueue({ type: "text-delta" as const, id: "texto", delta });
+          }
+          if (opcoes.erroAposFragmentos) {
+            controller.enqueue({
+              type: "error" as const,
+              error: new Error("falha simulada no meio do streaming"),
+            });
+            controller.close();
+            return;
+          }
+          controller.enqueue({ type: "text-end" as const, id: "texto" });
+          controller.enqueue({
+            type: "finish" as const,
+            finishReason: { unified: "stop" as const, raw: undefined },
+            usage: uso,
+          });
+          controller.close();
+        },
+      }),
+    }),
+  });
+}

@@ -1,0 +1,1143 @@
+data: "2026-12-15"
+tarefas:
+  - id: VTX-010
+    titulo: "Fluxo de trabalho entre agentes (SOP)"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação documental do estado administrativo observável em 15/12/2026. Ruleset 29515867 ativo na main exige PR e checks unittest, lint-python, qualidade e ci-required; bloqueia exclusão e non-fast-forward. Ainda não exige aprovação (required_approving_review_count=0) nem resolução de conversas (required_review_thread_resolution=false); allow_auto_merge=false. Endpoint de detalhes de proteção inacessível à integração e recusa de push direto não ensaiada. Nenhuma configuração administrativa alterada. VTX-010 permanece parcial: VTX-227 (review autenticado por identidade diferente na futura operação com clientes) e VTX-250 (completar gates administrativos e evidência de push recusado). PR #220 e PR #234 preservados como evidência histórica; sem nova conclusão ou A2.
+  - id: VTX-300
+    titulo: "Metadados de maturidade e descoberta da base de conhecimento"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Lote 16: classificação estrutural de dez registros já existentes, com evidência de proveniência e referências locais: operacional/sob demanda — porta para produção (PR #220, merge 661e96a), governança e aprovações (PR #242, merge 620a501), handoff (PR #271, merge 9cca00b), backup e restauração (PR #188, merge b3ad2bf); desenvolvimento/sob demanda — versionamento de templates (PR #179, merge 18f8e02), pacote de contexto (PR #177, merge 504fc34), mapa de codebase, arquitetura de software e bibliotecas/recursos (PR #13, merge 3e036c4), stack de referência (PR #52, merge d1e5c49). Critério, gatilho de carregamento e exclusão do contexto padrão registrados em cada entrada. Curadoria mantida pendente nos dez itens; sem inferir maturidade, proprietário ou datas de revisão. Contagem antes: 71 registros; 6 completos, 65 pendentes, 39 documentos sem registro; classes 4 operacionais, 15 desenvolvimento, 1 histórico, 51 sem classificação; cargas 3 prioritárias enxutas, 17 sob demanda. Depois: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 8 operacionais, 21 desenvolvimento, 1 histórico, 41 sem classificação; cargas 3 prioritárias enxutas, 27 sob demanda. VTX-300 permanece em andamento/parcial. Sem A2, custo, publicação ou deploy.
+      Lote 18: classificação estrutural de dez registros já existentes, sem alteração de curadoria: operacional/sob demanda — auditoria periódica (VTX-260), busca de repositórios (VTX-267), capacidade e escalação (VTX-271), fluxo entre agentes (PR #220, merge 661e96a), métricas e redução de aprovações (PR #150, merge 7fc3e09), suporte e SLA (PR #45, merge 9d6748c), hospedagem por cliente (PR #26, merge 8b67e78) e DevOps/SRE (PR #45, merge 9d6748c); desenvolvimento/sob demanda — roteador de papel (VTX-278). Critérios, gatilhos e exclusões incluídos; quatro registros mantêm metadados completos existentes e seis permanecem pendentes de curadoria. Antes: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 12 operacionais, 27 desenvolvimento, 1 histórico, 31 sem classificação; cargas 3 prioritárias enxutas, 37 sob demanda. Depois: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 21 operacionais, 28 desenvolvimento, 1 histórico, 21 sem classificação; cargas 3 prioritárias enxutas, 47 sob demanda. VTX-300 permanece parcial; sem inferir maturidade, proprietário ou revisão. Sem A2, custo, publicação ou deploy.
+      Lote 17: classificação estrutural de dez registros já catalogados, com proveniência e referências locais verificadas item a item: operacional/sob demanda — pontos de aprovação (PR #245, merge bd8d2da), atualização de dependências (PR #244, merge 7595fd3), operação de agentes (PR #29, merge dbc4a92) e triagem (PR #27, merge 7fc6c8e); desenvolvimento/sob demanda — onboarding de agente (PR #149, merge 3dbd10a), cartão de partida (PR #254, merge 7084565), memória de projeto (PR #191, merge e5420b3), topologia e orientações de agentes (PR #29, merge dbc4a92) e fluxo de projeto de IA (PR #27, merge 7fc6c8e). Antes: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 8 operacionais, 21 desenvolvimento, 1 histórico, 41 sem classificação; cargas 3 prioritárias enxutas, 27 sob demanda. Depois: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 12 operacionais, 27 desenvolvimento, 1 histórico, 31 sem classificação; cargas 3 prioritárias enxutas, 37 sob demanda. Curadoria mantida pendente nos dez itens; sem alteração de maturidade, proprietário ou datas. VTX-300 permanece em andamento/parcial. Sem A2, custo, publicação ou deploy.
+
+      Lote 19: classificação estrutural de dez registros existentes, sem alteração de curadoria: operacional/sob demanda — manutenção e evolução (PR #45, merge 9d6748c), supply chain (PR #127, merge 326e6f5), isolamento por cliente (PR #22, merge 4eea6e9) e LGPD/compliance técnico (PR #63, merge b1a28d2); desenvolvimento/sob demanda — MVP/PoC, sistema web/SaaS, site/landing page e entrevista de descoberta (PR #3, merge 21647ba), API/integrações (PR #3, merge 21647ba) e app mobile (PR #1, merge 6c7bf77; PR #3, merge 21647ba). Os dez registros mantêm curadoria pendente; critérios, gatilhos e exclusões foram registrados sem alterar maturidade, proprietário ou revisão. Referências locais existentes preservadas. Antes: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 21 operacionais, 28 desenvolvimento, 1 histórico, 21 sem classificação; cargas 3 prioritárias enxutas e 47 sob demanda. Depois: 71 registros; 6 completos, 65 pendentes, 39 sem registro; classes 25 operacionais, 34 desenvolvimento, 1 histórico, 11 sem classificação; cargas 3 prioritárias enxutas e 57 sob demanda. VTX-300 permanece parcial. Sem A2, custo, publicação ou deploy.
+      Lote 20: classificados os onze registros restantes, sem alteração da curadoria. Operacional/sob demanda: gestão de projetos, estimativas, Scrum/Kanban, LGPD por projeto, contas e acessos, medição de tokens/BYOK, sandbox local e desenvolvimento seguro; desenvolvimento/sob demanda: engenharia de requisitos, orquestração de LLM e catálogo de ferramentas. Antes: 71 registros, 60 classificados e 11 sem classificação; classes 25 operacionais, 34 desenvolvimento e 1 histórico; 6 completos, 65 pendentes e 39 documentos sem registro. Depois: 71/71 classificados; classes 33 operacionais, 37 desenvolvimento e 1 histórico; 6 completos, 65 pendentes e 39 documentos sem registro. Curadoria não promovida. VTX-300 segue parcial.
+      Lote 21: registrados dez documentos que estavam sem entrada no catálogo: padrões de código, padrões de projeto/DDD, testes e qualidade, Git/CI/CD, design de APIs, modelagem de dados, frontend web, mobile, UX/UI/acessibilidade e princípios de UX. Para cada item, o histórico do arquivo foi consultado e a proveniência registrada pelo identificador curto do commit de origem; referências locais foram verificadas. Todos classificados como desenvolvimento/sob demanda, com critério, gatilho e exclusão do contexto padrão; curadoria pendente e sem inferir maturidade, proprietário ou revisão. Antes: 71 registros, 6 completos, 65 pendentes e 39 documentos sem registro; 33 operacionais, 37 desenvolvimento e 1 histórico; 3 prioritárias enxutas e 57 sob demanda. Depois: 81 registros, 6 completos, 75 pendentes e 29 documentos sem registro; 33 operacionais, 47 desenvolvimento e 1 histórico; 3 prioritárias enxutas e 78 sob demanda. VTX-300 permanece parcial. Sem A2, custo, publicação ou deploy.
+      Lote 22: registrados dez documentos de referência de ferramentas sem entrada no catálogo: Appwrite, Firebase, Supabase, Cloudflare, Docker, GitHub Actions, Google Workspace, Figma, Vercel e Cursor. Histórico dos arquivos consultado e commits de proveniência anotados; referências locais verificáveis incluídas. Nove classificados como desenvolvimento/sob demanda e Google Workspace como operacional/sob demanda; todos com curadoria pendente e sem inferir maturidade, proprietário ou revisão. Antes: 81 registros, 6 completos, 75 pendentes e 29 documentos sem registro; 33 operacionais, 47 desenvolvimento e 1 histórico; 3 prioritárias enxutas e 78 sob demanda. Depois: 91 registros, 6 completos, 85 pendentes e 19 documentos sem registro; 34 operacionais, 56 desenvolvimento e 1 histórico; 3 prioritárias enxutas e 88 sob demanda. VTX-300 permanece parcial. Sem A2, custo, publicação ou deploy.
+      Lote 24: registrados os nove documentos restantes sem entrada no catálogo: runbook de incidentes, observabilidade, papéis de agentes, evals de agentes, pesquisa de domínio, plataforma de acompanhamento, auditoria de skills, competências especializadas e versões pinadas. A proveniência foi conferida no histórico de cada arquivo e registrada por SHA completo; referências locais verificáveis incluídas. Quatro itens classificados como operacional/sob demanda e cinco como desenvolvimento/sob demanda. Todos permanecem com curadoria pendente, sem inferir maturidade, proprietário ou datas de revisão. Antes: 101 registros, 6 completos, 95 pendentes e 9 documentos sem registro; 37 operacionais, 63 desenvolvimento e 1 histórico; 3 prioritárias enxutas e 98 sob demanda. Depois: 110 registros, 6 completos, 104 pendentes e 0 documentos sem registro; 41 operacionais, 68 desenvolvimento e 1 histórico; 3 prioritárias enxutas e 107 sob demanda. VTX-300 permanece parcial pela curadoria pendente. Sem A2, custo, publicação ou deploy.
+      Lote 25: auditoria documental individual de dez registros operacionais, integrada pelo PR #381 (merge `54212ec871af5d1638cc08cd5e75e997c6e4ae31`). Contas de serviço, auditoria de acessos e cofre de segredos (carga prioritária), porta para produção, governança e aprovações, atualização de dependências, pontos de aprovação, operação de agentes, backup/restauração e suporte/SLA. Nenhum foi promovido; todos permanecem pendentes por ausência de evidência conjunta de proprietário documental, aceite de maturidade e revisão datada. Contagem: 110 registros, 104 pendentes, 6 completos, 0 sem registro. VTX-300 permanece parcial.
+      Lote 26: auditoria documental individual de dez registros operacionais remanescentes: fluxo entre agentes (PR #220, merge 661e96a), métricas da software house e redução de aprovações (PR #150, merge 7fc3e09), handoff (PR #271, merge 9cca00b), triagem (PR #27, merge 7fc6c8e), hospedagem por cliente (PR #26, merge 8b67e78), DevOps/SRE e manutenção/evolução (PR #45, merge 9d6748c; ajuste DevOps/SRE no PR #75, merge cd8d731), supply chain (PR #127, merge 326e6f5) e isolamento por cliente (PR #22, merge 4eea6e9). Conteúdo-fonte e proveniência foram examinados item a item; referências catalogadas preservadas e cobertas por teste de existência na CI. Nenhum promovido: os dez seguem com curadoria pendente, sem inferir maturidade, proprietário ou datas de revisão. Antes/depois: 110 registros, 104 pendentes, 6 completos, 0 sem registro. Sem A2, custo, deploy, publicação ou alteração do ROADMAP. VTX-300 permanece parcial; VTX-010 não foi alterada nem concluída.
+      Lote 27: auditoria documental individual de dez registros operacionais ainda pendentes após os lotes 25 e 26: LGPD/compliance técnico (PR #63, merge b1a28d2), gestão de projetos (PR #64, merge a1306c4), estimativas (PR #65, merge 64d518d), Scrum/Kanban (PR #217, merge 81c9d7d), LGPD por projeto (PR #148, merge fe1f443), contas e acessos (PR #246, merge 7ef67af), medição de tokens/BYOK (PR #347), sandbox local (VTX-147; PRs #311, #331 e #340), desenvolvimento seguro (PR #22, merge 4eea6e9) e radar de ferramentas (decisões de Samuel em 23 e 24/10/2026). Conteúdo, limites, proveniência e referências locais verificados individualmente. Nenhum promovido: os dez permanecem com curadoria pendente, sem inferir maturidade, proprietário ou datas de revisão. Antes/depois: 110 registros, 104 pendentes, 6 completos, 0 sem registro. Sem A2 nova, custo, deploy, publicação ou alteração do ROADMAP. VTX-300 permanece parcial.
+      Lote 28: auditoria documental individual dos sete registros operacionais restantes com curadoria pendente fora dos lotes 25–27: comunicação/Google Workspace, padrão de pagamentos, revisão periódica de ferramentas, runbook de incidentes, observabilidade, evals da operação de agentes e auditoria de skills/regras/MCP. Proveniência e referências locais verificadas individualmente. Nenhum promovido; os sete permanecem em curadoria pendente, sem inferir maturidade, proprietário ou revisão. Não se completou artificialmente o lote com registros de desenvolvimento. Antes/depois: 110 registros, 104 pendentes, 6 completos, 0 sem registro. Sem A2, custo, contas, credenciais, dados pessoais, permissões, deploy, publicação ou alteração manual do ROADMAP. VTX-300 permanece parcial.
+      Lote 29: auditoria documental individual de dez registros de desenvolvimento ainda com curadoria pendente: pacote de contexto (PR #177, merge 504fc34), cartão de partida (PR #254, merge 7084565), memória de projeto (PR #191, merge e5420b3), versionamento de templates (PR #179, merge 18f8e02), onboarding de agente (PR #149, merge 3dbd10a), orientações e topologia de agentes (PR #29, merge dbc4a92), fluxo de agente/IA (PR #27, merge 7fc6c8e), MVP/PoC e sistema web/SaaS (PR #3, merge 21647ba). Conteúdo, limites, proveniência e referências locais verificados individualmente. Nenhum promovido; os dez permanecem em curadoria pendente, sem inferir maturidade, proprietário ou datas de revisão. Antes/depois: 110 registros, 104 pendentes, 6 completos, 0 sem registro. Sem A2, custo, contas, credenciais, dados pessoais, permissões, deploy ou publicação. VTX-300 permanece parcial.
+      Lote 30: auditoria documental individual dos cinco primeiros registros de desenvolvimento ainda pendentes após o lote 29: fluxo de site/landing page (PR #3, merge 21647ba), entrevista de descoberta (PR #3, merge 21647ba), API e integrações (PR #3, merge 21647ba), app mobile (PR #1, merge 6c7bf77; PR #3, merge 21647ba) e engenharia de requisitos (PR #216, merge fb33ac2). Conteúdo, limites, proveniência e referências locais verificados individualmente. Nenhum promovido; os cinco permanecem em curadoria pendente, sem inferir maturidade, proprietário ou datas de revisão. Antes/depois: 110 registros, 104 pendentes, 6 completos, 0 sem registro. Sem A2, custo, contas, credenciais, dados pessoais, permissões, deploy ou publicação. VTX-300 permanece parcial; VTX-010 não foi alterada nem concluída.
+      Lote 31: auditoria documental individual dos dez primeiros registros de desenvolvimento ainda pendentes após o lote 30, respeitando a ordem do catálogo e ignorando registros operacionais intercalados: stack de referência (PR #52, merge d1e5c49), retrospectiva (PR #60, merge 44ed0da), história de usuário (PR #69, merge 1a3ffd2), relatórios (PR #79, merge a477e22), orquestração de LLM (PR #94, merge d9dd24d), verificação rápida (PR #126, merge ab42b92), regras do Cursor (PR #101, merge 575bb16) e README/contexto ativo/decisões do memory bank (PR #191, merge e5420b3). Conteúdo, limites, proveniência e referências locais verificados individualmente; todos os PRs de origem estão mesclados e todas as referências locais existem na base. Nenhum promovido: os dez permanecem em curadoria pendente, sem inferir maturidade, proprietário ou datas de revisão. Antes/depois: 110 registros, 104 pendentes, 6 completos, 0 sem registro. Sem A2 nova, custo, contas, credenciais, dados pessoais, permissões, deploy, publicação ou alteração manual do ROADMAP. VTX-300 permanece parcial; VTX-010 permanece parcial e fora do escopo. Produtor não mescla.
+
+      Lote 32: auditoria documental individual dos dez próximos registros de desenvolvimento ainda pendentes após o lote 31, respeitando a ordem do catálogo e ignorando registros operacionais intercalados: observações tipadas, padrões locais e troubleshooting (PR #191); mapa de codebase, arquitetura de software e bibliotecas/recursos (PR #13); catálogo de ferramentas (PR #3); template de projeto (PR #101); evals de ambiente e golden paths (PR #126). Conteúdo, proveniência e referências locais verificados individualmente. Nenhum promovido; os dez permanecem em curadoria pendente, sem inferir maturidade, proprietário ou datas de revisão. Contagem inalterada: 110 registros, 104 pendentes, 6 completos e 0 sem registro. VTX-300 permanece parcial. Sem A2, custo, contas, credenciais, dados pessoais, permissões, deploy ou publicação. ROADMAP não editado manualmente; produtor não mescla.\n
+      Lote 33: auditoria documental individual dos dez próximos registros de desenvolvimento com curadoria pendente após o lote 32: padrões de código (commit 26563d0), padrões de projeto/DDD (3a1b182), testes e qualidade e Git/CI-CD (1ba8e88), design de APIs e modelagem de dados (3d88030), frontend web e mobile (07dd88f), UX/UI e acessibilidade (cd16906) e princípios de UX (ec1179b). Conteúdo, proveniência e referências locais verificados individualmente. Nenhum promovido; os dez permanecem pendentes, sem inferir maturidade, proprietário ou datas de revisão. Contagem inalterada: 110 registros, 104 pendentes, 6 completos e 0 sem registro. VTX-300 permanece parcial; VTX-010 permanece parcial e fora do escopo. Sem A2, custo, contas, credenciais, dados pessoais, permissões, deploy ou publicação; ROADMAP não editado manualmente. Produtor não mescla.
+      Lote 34: auditoria documental individual dos nove próximos registros de desenvolvimento com curadoria pendente relativos às fichas de ferramentas: Appwrite (commit f7c94d9), Firebase (36b5bb1), Supabase e GitHub Actions (d721845), Cloudflare e Docker (6e178a8), Figma (4391123), Vercel (8b67e78) e Cursor (f7c94d9; atualização 16d411d). Conteúdo, limites, proveniência e referências locais verificados individualmente. Nenhum promovido; os nove permanecem pendentes, sem inferir maturidade, proprietário ou datas de revisão. Contagem inalterada: 110 registros, 104 pendentes, 6 completos e 0 sem registro. O item BIM/IFC vinculado à frente F13/piloto não foi incorporado ao lote. VTX-300 permanece parcial; VTX-010 permanece parcial e fora do escopo. Sem A2, custo, contas, credenciais, dados pessoais, permissões, deploy ou publicação; ROADMAP não editado manualmente. Testes locais não executados nesta sessão via API; aguardar CI integral e revisão independente na HEAD exata. Produtor não mescla.
+      Lote 35: auditoria documental individual dos seis próximos registros de desenvolvimento elegíveis após o lote 34: Expo/EAS (commit 36b5bb1), Sentry e Stripe/Mercado Pago (daf984f), papéis de agentes (1980883), pesquisa de domínio (26563d0) e versões pinadas (criação 02162b3; atualizações ae6adbd e 8341b60). Conteúdo, limites, proveniência e referências locais verificados individualmente. Nenhum promovido; os seis permanecem pendentes, sem inferir maturidade, proprietário ou datas de revisão. A referência de proveniência no catálogo para versões pinadas aponta f897301, commit que não altera o arquivo; divergência registrada no relatório, sem alteração do catálogo. Contagem inalterada: 110 registros, 104 pendentes, 6 completos e 0 sem registro. Itens ligados a IFC/F13, pilotos, F11 e classe operacional excluídos; VTX-300 permanece parcial; VTX-010 permanece parcial e fora do escopo. Sem A2, custo, contas, credenciais, dados pessoais, permissões, deploy ou publicação; ROADMAP não editado manualmente. Testes locais não executados nesta sessão via API; aguardar CI integral e revisão independente na HEAD exata. Produtor não mescla.
+
+      Lote 36: reconciliação reproduzível dos 104 registros pendentes por matriz individual. 97 têm auditoria individual anterior referenciada (lotes 25–35); um novo registro elegível, knowledge/seguranca/rotacao-de-segredos.md, foi auditado neste lote e permanece pendente; seis foram excluídos por escopo explícito (F13/IFC/competências especializadas, pilotos Graphify/Trail-Code e F11). Nenhum registro promovido; catálogo preservado em 110 registros, 104 pendentes, 6 completos e 0 sem registro. Matriz CSV, teste de cobertura exata e relatório: docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md. Sem A2, custo, contas, credenciais, dados pessoais, permissões, deploy ou publicação. ROADMAP não editado manualmente. Testes locais não executados nesta sessão via API; aguardar CI integral e revisão independente na HEAD exata. Produtor não mescla.
+      Lote 37: retificação factual da proveniência de knowledge/ferramentas/versoes-pinadas.md após o achado do lote 35. Histórico conferido: 02162b3412a1508e1310c2cb5e8530868ba3b578 adicionou o arquivo; ae6adbd0df4e6fbe4a8c033148142e89b909c4e2 ampliou baseline/fontes; 8341b608f2390a29ab87ba3d90ce34b7979391b5 atualizou Python/uv.lock. O SHA f897301d8b47afdb590a838c7e976735df1e7a58 não altera esse documento e foi removido da evidência do catálogo. Curadoria permanece pendente; nenhum metadado de maturidade, proprietário ou revisão foi inferido. Contagem inalterada: 110 registros, 104 pendentes, 6 completos e 0 sem registro. Relatório e teste contratual adicionados. Sem A2, custo, contas, credenciais, dados pessoais, permissões, deploy ou publicação; ROADMAP não editado manualmente. Aguardar CI integral e revisão independente na HEAD exata. Produtor não mescla.
+      Lote 38: reconciliação pós-lote 37 na base 1d0920abe5d4c973f86087a275a0512ebf8c1e42. A matriz do lote 36 continua cobrindo exatamente os 104 registros pendentes: 97 auditorias anteriores, 1 registro auditado no lote 36 e 6 exclusões explícitas; zero lacunas e zero novos registros elegíveis disjuntos após a retificação do lote 37. Nenhuma auditoria repetida, promoção de curadoria ou inferência de maturidade/proprietário/revisão. Catálogo e ROADMAP não alterados; VTX-300 permanece parcial e VTX-010 fora do escopo. Sem A2, custo, contas, credenciais, segredos, dados pessoais, permissões, deploy ou publicação. Produtor não mescla.
+      Lote 39: contrato automatizado de integridade referencial da matriz de cobertura do lote 36. Teste dedicado valida cabeçalho e domínio dos campos, caminhos relativos sem travessia, existência dos 104 documentos de origem e dos relatórios de evidência referenciados, além da contagem de linhas e referências distintas. Incremento complementar à igualdade de cobertura do lote 38: não repete auditorias, não altera catálogo/matriz/ROADMAP, não promove curadoria nem infere maturidade, proprietário ou revisão. VTX-300 permanece parcial; VTX-010 e exclusões F13/IFC, pilotos e F11 preservados. Sem A2, custo, contas, credenciais, segredos, dados pessoais, permissões, deploy ou publicação. CI e revisão independente na HEAD exata aguardados; produtor não mescla.
+      Lotes 40–52: contratos incrementais já integrados para preservar exclusões F13/F11 e integridade da matriz (40), classe/carga alinhadas entre matriz e catálogo (41–42), confinamento, formato e existência de referências (43–49), duplicidade textual (50), resolução segura de ciclos/caminhos inválidos (51) e aliases equivalentes após resolução (52; PR #452, merge aa1dad3). Evidências individuais em docs/evidencias/vtx-300-lote-40-* até vtx-300-lote-52-* e testes dedicados tests/test_vtx300_lote40.py até tests/test_vtx300_lote52.py. A Parte 1/3 desta execução fecha o contrato integrado de descoberta/integridade, com robustez de schema e tipos; não promove curadoria.
+      Particionamento explícito do restante: Parte 1/3 — descoberta e integridade automatizadas (este PR); Parte 2/3 — auditoria documental e reconciliação final da cobertura elegível, validando a matriz 104/104 contra os artefatos e a base atual; Parte 3/3 — curadoria e metadados de maturidade, proprietário e revisão somente onde houver evidência explícita. VTX-300 permanece em andamento até Partes 2 e 3; 104 registros seguem pendentes e nenhum é promovido por inferência.
+      Parte 2/3: reconciliação documental final na base fce8619329578839e02f4f6127fb5f44c534cf0c. A matriz do lote 36 cobre exatamente os 104 registros pendentes: 97 auditorias anteriores (lotes 25–35), 1 auditoria do lote 36 e 6 exclusões explícitas. Os 104 documentos e as 12 referências de evidência existem; não há duplicidades nem documentos sem registro na descoberta atual. Catálogo preservado em 110 registros, 104 pendentes e 6 completos; nenhuma promoção ou inferência. Teste tests/test_vtx300_parte2_reconciliacao.py e relatório docs/evidencias/vtx-300-parte-2-reconciliacao-final-2026-12-15.md. F13/IFC/competências especializadas, pilotos Graphify/Trail-Code e F11 permanecem excluídos; VTX-010 parcial e fora do escopo. Sem A2, custo, contas, credenciais, segredos, dados pessoais, permissões, deploy ou publicação. ROADMAP não editado manualmente. Parte 3/3 continua aberta; CI integral e revisão independente na HEAD exata aguardados. Produtor não mescla.
+
+      Parte 3/3 (15/12/2026; base 20ae2a951e0a087d0a8fc6a82dd3cf1ae0f83092): curadoria final da cobertura 104/104 reconciliada. Reexaminadas 97 auditorias individuais dos lotes 25–35, o registro novo do lote 36 e seis exclusões explícitas; as fontes não demonstram em conjunto responsável formal, aceite explícito de maturidade e revisão datada/intervalo. Nenhum registro promovido; 110 no catálogo, 104 pendentes, 6 completos, 0 sem registro. Catálogo e documentos-fonte preservados. Teste tests/test_vtx300_parte3_curadoria.py e evidência docs/evidencias/vtx-300-parte-3-curadoria-final-2026-12-15.md. VTX-300 permanece parcial por bloqueio nomeado: evidência formal de owner documental, aceite de maturidade e revisão; VTX-010 permanece parcial e fora do escopo. Sem A2, custo, contas, credenciais, segredos, dados pessoais, permissões, deploy ou publicação. ROADMAP não editado manualmente; produtor não mescla. CI integral e revisão independente na HEAD exata pendentes.
+
+
+  - id: VTX-302
+    titulo: "Auditoria de exposição pública e classificação de informações internas"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Incremento documental parcial: inventário das superfícies públicas identificadas nas referências do vtx-core e verificação de metadados dos repositórios vtx-core, painel-central e vtx-acompanhamento; site GitHub Pages e workflows incluídos. Achados: vtx-acompanhamento consta como public na API embora seu README o rotule privado; o PRD interno está acessível. O módulo modulos/vtx.json do painel público contém resumo, métricas, atividades e notas além da whitelist declarada no README; o filtro sanitizar.py não garante classificação semântica. vtx-core é público temporariamente e expõe backlog/documentação operacional. Run vtx-core #1912 (ID 49449755998) com 18/18 jobs success e Gitleaks no histórico do próprio núcleo; run acompanhamento #22 (ID 49444462375) com testes, sem Gitleaks visível. Sem prova de ausência global de segredos/PII nos outros históricos, logs/artefatos ou superfícies não inspecionadas. Achados complementares B-01 a B-03 registrados com risco e encaminhamento na seção 8 de docs/auditorias/exposicao-publica-classificacao.md; achados originais A-01 a A-05 preservados. VTX-302 permanece parcial; correções de visibilidade/publicação aguardam decisão A2. Nenhuma alteração externa, administrativa ou de publicação executada.
+
+  - id: VTX-301
+    titulo: "Contratos condicionais e gates dos templates de projeto"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-qualidade-seguranca"
+    notas: >-
+      PR #361: perfil declarativo, contratos em arquitetura, plano, runbook,
+      suporte e instruções complementares no esqueleto Python; validador por
+      tipo/risco/etapa, campos de responsável/evidência/gate e justificativa
+      objetiva para não aplicável. Testes cobrem perfis interno/baixo/planejamento
+      e cliente/alto/operação. PR #368: contratos e perfil nos esqueletos api,
+      site e web-next, com inventário e versões individuais atualizados. PR #371:
+      bootstrap valida o destino materializado antes de declarar sucesso.
+      PR #376: matriz de regressão de omissões de runbook por risco/etapa,
+      suporte para cliente e bloco vtx-contract ausente nos quatro esqueletos;
+      PR mesclado em d59c64b9d4bbed74d129a54dc3fc6833720d5ce3, CI 18/18 verde
+      e revisão independente aprovada na HEAD exata.
+      Inspeção pós-#376 identificou lacuna de aceite ainda executável: os
+      esqueletos api, site e web-next não materializavam docs/suporte.md.
+      Embora o validador corretamente rejeitasse perfil cliente sem esse
+      documento, não havia como gerar e validar positivamente um perfil cliente
+      nesses três esqueletos. Incremento nomeado nesta branch: adicionar
+      docs/suporte.md com contrato inicial não aplicável justificado nos
+      esqueletos api/site/web-next, atualizar inventário, versões e changelogs,
+      e testar perfil cliente/alto/operação nos quatro tipos após promover
+      contratos aplicáveis. Evidência própria em
+      docs/evidencias/vtx-301-perfil-cliente-quatro-esqueletos-2026-12-15.md.
+      VTX-301 permanece parcial até os critérios restantes serem cobertos,
+      incluindo confirmação integral do aceite mestre e evidência na HEAD
+      exata. ROADMAP não editado manualmente; status efetivo não muda. Sem
+      alteração em VTX-300, F13, VTX-302, isolamento, credenciais, dados
+      pessoais, A2, custos, deploy, publicação ou configuração administrativa.
+      Testes locais não executados: não há checkout local disponível nesta
+      sessão. Aguardar CI integral e revisão independente nesta HEAD exata;
+      produtor não mescla. Fechamento do aceite (subagente produtor,
+      2026-12-15 à noite): mapeamento integral do aceite mestre em
+      docs/evidencias/vtx-301-fechamento-aceite-2026-12-15.md e testes de
+      omissão que faltavam (campo obrigatório ausente, divergência
+      contrato x perfil, aplicabilidade inválida e não aplicável em
+      obrigatório, justificativa curta rejeitada e válida aceita, perfil
+      ausente/inválido, bloco duplicado, documento obrigatório ausente),
+      sem alterar validador nem templates. VTX-301 permanece em andamento
+      até CI verde, revisão independente e merge deste PR; conclusão e
+      ROADMAP regenerado pelo gerador oficial ficam para o fechamento
+      pós-merge. Sem tocar VTX-292, VTX-154, VTX-300, VTX-259 ou VTX-255.
+      Fechamento formal pós-merge (2026-12-15 à noite): o PR #465 foi
+      revisado e aprovado na HEAD dc41d03d com CI 18/18 verde e mesclado
+      (merge f0309ed2, merged=true confirmado pela API); a evidência
+      mesclada em docs/evidencias/vtx-301-fechamento-aceite-2026-12-15.md
+      e os testes de omissão cobrem o aceite mestre inteiro (dois perfis
+      gerados em teste recebem os contratos aplicáveis; validador aponta
+      omissões e aceita justificativas válidas de não aplicável). VTX-301
+      concluída com evidência; ROADMAP regenerado pelo gerador oficial
+      neste mesmo diff. Sem A2, custo, publicação, segredo ou dado pessoal;
+      produtor não mescla.
+  - id: VTX-148
+    titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
+    area: "IA aplicada"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Incremento adicional F13 no PR #360: iterarTextoSeguro compete a espera
+      pendente de iterator.next() com AbortSignal, rejeita imediatamente com
+      StreamingInterrompidoError e contagem de fragmentos, e solicita
+      iterator.return() uma única vez sem bloquear o consumidor. Vitest cobre
+      fonte com next() pendente, abort e chamada única a return(), preservando
+      ordem, filtragem de vazio e rejeição de tipo inválido. Não integra
+      streamText/SSE/provedor/runtime; a fonte deve honrar return() e propagar
+      seu próprio cancelamento para interromper operação interna. CI run
+      49455028667 (#1941) concluiu 18/18 success na HEAD de implementação
+      eb2c811f519c548d032505ba082a10fde6ea47ee. Este commit registra a evidência
+      e exige nova execução integral na HEAD atualizada antes da revisão
+      independente. Checkout sem DNS; validação local não executada. VTX-148
+      permanece parcial.
+      Incremento adicional nesta branch: streaming-sse.ts adapta
+      AsyncIterable<string> a Response SSE; fragmentos são serializados como
+      JSON em data, abort externo emite evento interrompido com contagem e
+      cancelamento do leitor aborta a fonte. Testes Vitest cobrem cabeçalhos,
+      ordem/serialização, fragmentos vazios e cancelamentos externo e do
+      cliente. Erros internos não são expostos. Sem streamText, rota Next.js,
+      provedor, cliente, runtime, rede, credencial, custo ou deploy. Evidência
+      em docs/evidencias/vtx-148-sse-2026-12-15.md. CI e revisão independente
+      na HEAD exata ainda pendentes; VTX-148 permanece parcial.
+      Inventário do template web-next reconciliado: CHANGELOG.md,
+      src/agentes/harness/streaming-sse.ts e
+      tests/unit/streaming-sse.test.ts registrados em
+      templates/INVENTARIO.json; VERSION elevada de 1.0.0 para 1.1.0 e
+      CHANGELOG individual criado com migração manual opt-in. CI inicial
+      detectou as lacunas de inventário e uma asserção documental; ambas
+      corrigidas nesta atualização, aguardando nova execução integral.
+
+      Incremento seguinte: streaming-sse.ts mantém uma única chamada next() pendente e envia comentário SSE `: keep-alive` a cada 15 s por padrão durante ociosidade (intervalo configurável). Cancelamento do leitor aborta a espera pendente e solicita return() à fonte uma única vez, sem esperar outro fragmento. Testes Vitest cobrem dois heartbeats sucessivos e desconexão durante next() pendente. Contrato de eventos data/interrompido/erro preservado; sem integração streamText, rota, cliente ou provedor. Evidência complementar em docs/evidencias/vtx-148-sse-2026-12-15.md. Validação local não executada; CI e revisão independente na HEAD exata pendentes. VTX-148 permanece parcial; produtor não mescla.
+
+  - id: VTX-154
+    titulo: "Armazenamento de arquivos grandes com custo zero inicial"
+    area: "Infraestrutura"
+    status: "em andamento"
+    responsavel: "agente-produtor-f13"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Incremento funcional parcial: core/vtx_ifc/armazenamento.py implementa
+      calcular_limiar_alerta(uso_bytes, cota_bytes), retornando None abaixo
+      de 70% ou o maior limiar atingido entre 70/85/95%, por comparação inteira
+      sem arredondamento. Testes sintéticos cobrem fronteiras, excesso de cota,
+      entradas inválidas e booleanos. Documento atualizado em
+      docs/operacao/armazenamento-arquivos-grandes.md e evidência em
+      docs/evidencias/vtx-154-armazenamento-arquivos-grandes-2026-12-15.md.
+      Nenhuma alteração de template; inventário não aplicável. Nenhuma conta,
+      bucket, chave, serviço, plano, telemetria ou integração criada. CI e
+      revisão independente na HEAD exata pendentes; VTX-154 permanece parcial. Incremento nesta branch: avaliar_nova_carga calcula bytes disponíveis, uso projetado, limiar projetado e decisão fail-closed quando a carga excederia a cota ou o uso já está acima dela. Testes sintéticos cobrem carga permitida, excesso, uso excedido, limite exato e entradas inválidas. É pré-validação pura: não reserva espaço, não resolve concorrência e não executa upload. Evidência em docs/evidencias/vtx-154-preflight-carga-2026-12-15.md.
+      Incremento seguinte: IndiceDeduplicacaoProjeto calcula SHA-256 e usa chave
+      composta por projeto_id + hash; repetição no mesmo projeto é duplicada,
+      mas conteúdo idêntico em projetos diferentes é registrado de forma
+      independente. Índice efêmero em memória guarda somente hash/tamanho.
+      Testes sintéticos cobrem hash, tamanho, repetição, isolamento entre
+      projetos, conteúdos distintos e entradas inválidas. Evidência em
+      docs/evidencias/vtx-154-deduplicacao-sha256-2026-12-15.md. Não há
+      persistência, RLS, autorização, upload, storage ou integração externa;
+      nenhuma conta, bucket, credencial ou custo. CI e revisão independente
+      na HEAD exata pendentes; VTX-154 permanece parcial.
+      Incremento adicional nesta branch: RegistroReservasMemoria coordena
+      reservas de cota sob Lock dentro de um único processo, somando reservas
+      ativas ao uso informado e isolando a contagem por projeto. liberar remove
+      reserva ativa e é idempotente para identificador já liberado. Testes
+      cobrem concorrência com dez tentativas simultâneas, limite de três
+      reservas de 30 bytes em cota de 100, isolamento, liberação e validação.
+      Evidência em docs/evidencias/vtx-154-reserva-concorrente-2026-12-15.md.
+      Protótipo volátil: não persiste, não coordena instâncias, não confirma
+      upload e não substitui reserva transacional em banco. VTX-154 permanece
+      parcial; sem conta, bucket, credencial, provedor ou custo. Incremento de persistência preparado no PR #412: migração Supabase com RLS, reservas transacionais e metadados SHA-256, bucket privado de 50 MB e testes estáticos. Migração não aplicada; sem conexão, chaves, upload real ou dados pessoais. Falta identificar/configurar Supabase dev fora do chat, aplicar migração no dev, executar testes PostgreSQL/RLS com usuários sintéticos, integrar RPC/URLs assinadas, validar upload/download e reconciliar objetos físicos. Cloudflare Pages não é dependência para essa evidência. CI em nova rodada; VTX-154 permanece parcial; produtor não mescla.
+      Incremento preparatório no PR #435: RPC aditiva vtx_storage_expirar_reservas_lote(integer), lote padrão 250 e teto 1.000, seleção determinística por vencimento/ID com FOR UPDATE SKIP LOCKED e autorização service_role. Teste Vitest estrutural e evidência própria; não comprova execução PostgreSQL nem concorrência real. Migração não aplicada; sem conexão, credenciais, serviço externo, custo, deploy ou produção. VTX-154 permanece parcial; produtor não mescla.
+      Incremento preparatório no PR #442: adaptador server-side injetável para chamar vtx_storage_expirar_reservas_lote, com validação de limite e contagem retornada; teste Vitest mockado e evidência própria. Não cria cliente Supabase, scheduler, worker nem execução automática. Sem serviço externo, chaves, custo, deploy, produção ou dado pessoal. VTX-154 permanece parcial; produtor não mescla.
+
+      Incremento preparatório adicional: adicionado contrato pgTAP em templates/api/supabase/tests/vtx154_storage.test.sql para existência das quatro tabelas, RLS forçada, bucket privado/limite, políticas de leitura e privilégios de reserva/confirmação/expiração. Evidência: docs/evidencias/vtx-154-pgtap-preparacao-2026-12-15.md. A suíte requer Supabase local/CLI/Docker e ainda não foi executada; não comprova RLS comportamental, concorrência real ou persistência remota. Nome e project_ref do Supabase Free de desenvolvimento continuam necessários para a etapa remota autorizada; nome do Cloudflare Pages só para validação hospedada posterior. Sem chaves, serviços externos, custo, deploy, produção ou dados pessoais. VTX-154 permanece parcial; produtor não mescla.
+      Incremento preparatório no PR #484: adaptador concreto supabase-js com cliente autenticado (membership/RLS, reserva/liberação) e cliente service_role isolado para download assinado de até 5 minutos; upload assinado fail-closed porque a validade fixa de 2 horas do Supabase excede o teto de 10 minutos, sem relaxar o limite. Testes sintéticos e evidência em docs/evidencias/vtx-154-adaptador-supabase-2026-12-15.md. Falta decisão de Samuel sobre o upload (server-proxy mantendo 10 minutos ou revisão coordenada para 2 horas) e o nome/project_ref do Supabase Free de desenvolvimento para persistência real; Cloudflare Pages só para validação hospedada posterior. Sem conexão, chaves, custo, deploy, produção ou dado pessoal. VTX-154 permanece parcial; produtor não mescla.
+      Incremento seguinte: Samuel decidiu em 2026-12-15 22:53 o teto de upload de 2 horas (validade fixa do Supabase). Aplicado com revisão coordenada de reserva/expiração/limpeza: orquestração reserva 8.100 s (2h da URL + 15 min de confirmação) e pede URL de 7.200 s; adaptador emite pelo service_role com upsert desligado, recusa validade pedida diferente de 7.200 s e TTL de reserva diferente de 8.100 s sem chamar provedor/RPC; migração aditiva 20261215040000 aperta o teto da RPC de reserva de 24h para 2h15; expiração em lote só libera reservas vencidas, após URL e margem; tolerância de relógio de 60 s só na conferência do expiresAt. Testes Vitest atualizados/novos (56 nos seis arquivos VTX-154 da API e suíte completa do template com 146 testes, verdes localmente; typecheck/lint limpos; ROADMAP pelo gerador oficial sem diff, 89 pendentes) e evidência em docs/evidencias/vtx-154-upload-2h-2026-12-15.md. VTX-154 segue parcial: falta nome/project_ref do Supabase Free de desenvolvimento para persistência real e a limpeza física de órfãos; Cloudflare Pages só para validação hospedada posterior. Sem conexão, chaves, custo, deploy, produção ou dado pessoal; produtor não mescla.
+
+  - id: VTX-293
+    titulo: "Auditoria de uso de acessos"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Pacote documental e de testes consolidado: procedimento explicita evento individual por agente/papel, referência opaca do agente, apelido não secreto do acesso, timestamp UTC observado e finalidade vinculada à tarefa/execução; inclui eventos negados/falhos, lacunas explícitas, consulta autorizada somente leitura e proibição de segredos/dados pessoais/logs brutos. JSON Schema e validador JSONL preexistentes reconciliados; testes ampliados para rastreabilidade agente-acesso-instante-finalidade e acesso negado; evidência em docs/evidencias/vtx-293-fechamento-2026-12-15.md. Pendência real para o aceite operacional: não foi disponibilizada/conectada uma fonte autorizada de eventos de auditoria; portanto não há como comprovar um registro observado de agente, acesso, instante e finalidade nem cobertura de contas. Nenhuma fonte real, conta, sessão, permissão ou log foi consultado; nenhum evento foi inventado. VTX-293 permanece parcial até consulta somente leitura a fonte autorizada e registro sanitizado com cobertura/limitações. Sem A2, custo, deploy, segredo, dado pessoal ou alteração de acesso. ROADMAP será conferido pelo gerador oficial no CI; como o status permanece pendente, a lista gerada deve permanecer inalterada.
+
+      Fechamento com evidência em 2026-12-15 (noite): a pendência operacional acima foi resolvida sem inventar evento nem consultar conta real — o aceite literal (registro de qual agente usou qual acesso, quando e para quê, sem registrar segredo) passou a ter registrador executável de referência, scripts/registrar_uso_acesso.py: append-only com cadeia de hashes SHA-256 (adulteração/remoção/reordenação detectáveis; registrar sobre cadeia quebrada recusado), event_id e timestamp UTC gerados no ato, eventos negados registrados, consulta por agente/acesso/tarefa e recusa fail-closed sem eco de credencial/e-mail/CPF/URL. Demonstração executada de verdade com acesso sintético: 3 eventos registrados (leitura permitida, administração negada, leitura de revisão), cadeia verificada com hash final 094df59c, eventos extraídos validados pelo validador oficial (OK: 3 eventos) e tentativa de registrar finalidade com senha recusada sem gravar nada. Evidência em docs/evidencias/vtx-293-registro-uso-2026-12-15.md; testes em tests/test_registrar_uso_acesso.py. Limites nomeados fora do aceite: o arquivo local não é WORM nem substitui o log nativo de cada plataforma; conectar fonte real de auditoria e ancorar o hash final externamente exige A2 por fonte. Nenhuma conta, sessão, permissão, log real, segredo ou dado pessoal; sem custo, deploy ou alteração de acesso. ROADMAP regenerado só pelo gerador oficial.
+
+  - id: VTX-290
+    titulo: "Rotação e revogação de segredos ensaiada"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Concluída com evidência pelo ensaio sintético completo: scripts/ensaiar_rotacao_segredos.py simula autoridade emissora e três consumidores sintéticos (local, CI e serviço) com valores descartáveis só em memória; candidata com escopo insuficiente é recusada no health check com rollback pré-revogação e revogação da defeituosa; substituta com escopo mínimo exato é validada; cutover consumidor a consumidor recusa fail-closed revogar a antiga com consumidor órfão; após migrar 3/3, a antiga é revogada e rejeitada, a nova é aceita e rollback pós-revogação é recusado (irreversível). Tempo medido por etapa e total com relógio monotônico (execução registrada em 2026-12-15 22:52 America/Sao_Paulo: total 0,097 ms), saída sanitizada sem nenhum valor. tests/test_rotacao_segredos.py com 8 testes verdes localmente, incluindo controles negativos da autoridade; evidência em docs/evidencias/vtx-290-ensaio-rotacao-2026-12-15.md e procedimento em knowledge/seguranca/rotacao-de-segredos.md. Aceite do mestre cumprido: ensaio registrado de rotação e revogação sem expor valor, com tempo medido. Nenhuma credencial real, conta, Secret, Environment ou permissão foi acessada ou alterada; rotação real futura continua exigindo A2 específica de Samuel, como portão operacional fora deste aceite. ROADMAP regenerado só pelo gerador oficial no mesmo diff. Produtor não mescla.
+
+  - id: VTX-259
+    titulo: "Atualização automática de dependências"
+    area: "Engenharia"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Fechamento com evidência funcional: .github/dependabot.yml mantém uv, npm e github-actions semanais com limite de 5 PRs abertos, major separado de minor/patch e npm major individual. Execução comprovada pelos PRs abertos do Dependabot: #278 no grupo python-minor-patch e #225, #226, #228, #229 e #230 como saltos maiores individuais de npm, nenhum mesclado sem CI verde e veredito na HEAD exata. Evidência completa em docs/evidencias/vtx-259-fechamento-2026-12-15.md; tests/test_dependabot.py cobre configuração, agrupamentos, gate ci-required e política de merge pelo verificador. Saltos maiores abertos seguem como migração própria, um por PR. Sem alteração administrativa, de configuração ou decisão A2. Produtor não mescla.
+
+  - id: VTX-255
+    titulo: "Alerta de cliente defasado na ressincronização"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote completo: scripts/sincronizar_regras.py ganhou o modo somente leitura --verificar-inventario sobre o mesmo núcleo do --verificar-lote, com esquema estrito {"clientes": [{"nome", "caminho"}]}, rejeição de campos extras, nome/caminho vazios ou duplicados e destino inválido, alerta por cliente defasado com resumo e códigos de saída 0/1/2, sem escrever nos repositórios listados. Inventário vazio é válido e corresponde ao estado atual fora dos projetos-piloto: nenhum cliente gerado registrado e nenhum inventário operacional localizado no vtx-core; o inventário real deve ficar fora deste repositório, em local privado, por nomear repositórios de clientes. Testes novos cobrem inventário vazio sem escrita, alerta só do defasado preservando alteração local e rejeições de esquema/duplicados; evidência em docs/evidencias/vtx-255-inventario-clientes-2026-12-15.md. Dependência VTX-242 já concluída (PR #116). Sem A2, custo, publicação, segredo ou dado pessoal. ROADMAP regenerado pelo gerador oficial na revisão (107 tarefas pendentes), pois o status sai da lista de pendentes; produtor não mescla.
+
+  - id: VTX-292
+    titulo: "Login em ferramenta externa por conta de serviço"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Pacote documental e de testes consolidado: guia operacional define identidade técnica dedicada por ferramenta, projeto e ambiente, proibição de conta pessoal compartilhada, aprovação A2 individual de Samuel antes de qualquer autenticação, escolha de método (OIDC/OAuth/token técnico), menor privilégio, fluxo de provisionamento, uso, auditoria, revisão e offboarding, registro não secreto e checklist. Teste de contrato em tests/test_contas_de_servico.py; registro no índice e no roteamento por intenção. Pendência real para o aceite operacional: nenhuma ferramenta foi aprovada nem conta de serviço provisionada ou testada; portanto não há evidência de fluxo executado em ferramenta real. VTX-292 permanece parcial até aprovação A2 de uma ferramenta concreta e provisionamento/teste pelo responsável autorizado, com evidência sanitizada. Sem custo, deploy, segredo, dado pessoal ou criação de conta. ROADMAP conferido pelo gerador oficial; como o status permanece pendente, a lista gerada deve permanecer inalterada.
+
+  - id: VTX-297
+    titulo: "Política de concorrência, filas e bloqueios entre tarefas"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote completo do aceite mestre (entregável knowledge/processos/concorrencia-e-filas.md + tests/test_concorrencia_tarefas.py): a política define ordenação por prioridade/FIFO, WIP/cotas, seleção sem head-of-line blocking, locks por recurso, timeout finito, aquisição em ordem canônica, prevenção de deadlock, liberação em todos os caminhos, retry limitado/idempotente, checkpoint/retomada, quarentena e telemetria sanitizada, sem alterar o isolamento VTX-175 (um repositório por cliente, segregação de código/dados/credenciais). Evidência: tests/test_concorrencia_tarefas.py demonstra ordenação determinística, exclusão mútua sob 8 threads/160 operações (máximo simultâneo = 1), timeout sem furar lock ocupado, aquisição multi-recurso em ordem canônica sem deadlock com ordens declaradas opostas, liberação após exceção, retomada após falha concluindo sem lock órfão e rollback de aquisição parcial; documento registrado no INDEX e no roteamento por intenção (knowledge/roteamento.json). Revisão independente corrigiu o CI vermelho inicial (qualidade/unittest: documento novo sem registro de metadados/roteamento) registrando o documento e a intenção simulada, e sincronizou com a main preservando a VTX-281 no diário. Limite nomeado da evidência: os ensaios são modelo em memória e não comprovam broker, persistência distribuída ou operação multi-host; nenhuma implementação/runtime foi implantada nem declarada disponível — capacidade futura exige implementação e validação próprias. ROADMAP regenerado somente pelo gerador oficial. Sem A2, custo, serviço externo, produção, credencial, dado pessoal ou publicação. Produtor não mescla; merge sequencial guardado pela coordenação.
+
+  - id: VTX-281
+    titulo: "Mapa de contas e acessos externos"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Reconciliação documental da VTX-281: mapa ampliado para identificar o repositório e a publicação do painel-central, a pasta Google Drive e o modelo OAuth, o estado de Supabase/Cloudflare/Bitwarden, e a ausência de identidade técnica provisionada. Inventário de clientes reconciliado com VTX-255 / PR #467: inventário operacional vazio é válido em 15/12/2026 porque ainda não há repositório de cliente gerado fora dos pilotos; inventário futuro deve ficar em local privado. Pilotos permanecem internos. Teste de contrato em tests/test_vtx281_contas_acessos.py; evidência em docs/evidencias/vtx-281-mapa-contas-2026-12-15.md. Sem login, consulta externa, leitura de permissões/sessões/billing/secrets, criação de conta, alteração de acesso, custo, dado de cliente ou A2. Parcial até confirmação autorizada de eventuais contas/repositórios externos fora do fluxo controlado e validação das permissões efetivas. Produtor não mescla.
+      Fechamento em 15/12/2026 sobre a main 0692930b: verificação somente-leitura pela API do GitHub nos sete repositórios (existência, visibilidade e branch padrão; token da coordenação alcança todos com escrita/administração), corrigindo plataforma-projetos/vtx-acompanhamento de "a confirmar" para repositórios distintos públicos temporariamente para o CI e incluindo 4medco-website privado. Contas em uso reconciliadas com estado da evidência por linha (Google/Drive OAuth, ChatGPT, Cursor/VS Code, Supabase Free e Cloudflare Pages criados pelo Samuel com nomes pendentes dele, Bitwarden pelo padrão de 12/12/2026, nenhuma conta de serviço provisionada) e manutenção do mapa definida. Evidência em docs/evidencias/vtx-281-fechamento-2026-12-15.md; testes ampliados em tests/test_vtx281_contas_acessos.py; ROADMAP só pelo gerador oficial. Limites fora do aceite: permissões/sessões/billing das plataformas não auditados; conta fora do fluxo controlado só entra por informação do Samuel. Sem segredo real, conta nova, custo, dado pessoal ou A2. VTX-281 concluída com evidência; produtor não mescla.
+
+  - id: VTX-277
+    titulo: "Comando único de partida plug and play"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote entregue no PR #471: scripts/partida.py valida estrutura, Git e
+      Python 3.12+, executa o Doctor, instala o hook .githooks/pre-push sem
+      core.hooksPath e sem sobrescrever hook de terceiros (inclusive binário,
+      symlink ou não regular), informa o próximo passo e oferece --check-only;
+      .vscode/tasks.json agenda a partida ao abrir a pasta. Testes em
+      tests/test_plug_play.py; evidência em
+      docs/evidencias/vtx-277-partida-2026-12-15.md. Parcial nomeada: falta a
+      evidência de abertura real do editor deixando o time pronto (autorização
+      inicial de tarefas de pasta pode ser exigida), a comprovar no piloto
+      VTX-279; por isso VTX-277 permanece em andamento e o ROADMAP gerado não
+      muda (status segue pendente). Sem custo, publicação, segredo, dado
+      pessoal ou alteração administrativa/global. Produtor não mescla.
+
+  - id: VTX-273
+    titulo: "Supply chain de dependências: SBOM, NOTICE e scanners no CI"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Incremento parcial delimitado no PR #473: workflow dedicado
+      .github/workflows/supply-chain.yml (PR, push na main e agenda semanal)
+      com OSV-Scanner action v2.7.1 fixada por SHA completo, SBOM CycloneDX
+      1.6 com todos os pacotes extraídos, validação estrutural, artefato por
+      30 dias e falha fechada para vulnerabilidade, erro do scanner ou
+      ausência de SBOM; testes de contrato em tests/test_supply_chain_gate.py
+      e evidência em docs/evidencias/vtx-273-incremento-parcial-2026-12-15.md.
+      Dependências VTX-262 e VTX-255 concluídas; inventário de clientes vazio
+      é válido hoje, então a cobertura é a do próprio vtx-core. Parcial
+      nomeada (tarefa G, aceite integral não fechado): falta allowlist SPDX
+      aprovada e gate de licença com bloqueio ou A2 registrado, NOTICE com
+      proveniência verificável, pin da imagem Docker do scanner por digest
+      (hoje tag v2.7.1 no action.yml upstream) e cobertura de repositórios
+      de clientes quando existirem. Sem custo, publicação, segredo, dado
+      pessoal ou A2; status segue pendente e o ROADMAP gerado não muda.
+      Produtor não mescla.
+
+  - id: VTX-284
+    titulo: "Health check de abertura do editor"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor"
+    notas: |
+      Incremento no Doctor único scripts/doctor.py: valida hooks versionados
+      (.githooks/pre-push, instalador, guardrails e script referenciado), regras
+      .cursor/rules, prompts .github/prompts, agentes .github/agents e agents/,
+      e JSON .vscode/mcp.json com servers objeto. Mensagens apontam arquivo e
+      correção concreta; testes contratuais cobrem configuração válida,
+      ausência das categorias, JSON inválido/schema inválido e hook sem script.
+      Evidência: docs/evidencias/vtx-284-health-check-editor-2026-12-15.md.
+      Revisão independente corrigiu o CI vermelho (import json ausente nos
+      testes), passou a exigir permissão de execução do hook/instalador com
+      correção chmod exata, validou todos os comandos de guardrails.json e
+      cada servidor MCP (command ou url), com testes novos; 13 testes do
+      Doctor OK localmente. Aceite mestre coberto: cinco categorias
+      conferidas no Doctor único, correção exata por falha e testes de
+      ausência e configuração válida por categoria. Limite nomeado: não
+      inicia editor/MCP nem prova carregamento real no editor — isso é o
+      piloto VTX-279, fora do aceite desta tarefa. Doctor é
+      somente leitura. Sem custo, instalação, segredo, publicação, deploy,
+      dado pessoal ou A2. Produtor não mescla.
+  - id: VTX-258
+    titulo: "Runbook de incidentes do núcleo e do painel"
+    area: "Operação"
+    status: "concluído"
+    responsavel: "agente-devops-sre"
+    notas: |
+      Aceite documental evidenciado: runbook ampliado com matriz SEV-1 a SEV-4, triagem, contenção, árvore de decisão, fluxo de resposta, papéis, escalação ao Samuel/A2, comunicação, tempos observados, recuperação, encerramento e pós-morte. Cada cenário (painel parado, CI quebrado, segredo vazado e conta operacional bloqueada) tem responsável, primeiro passo, condição de escalação, critério de recuperação/encerramento e exemplo de registro sanitizado e fictício, sem segredo ou dado pessoal; modelo YAML completo no runbook. Teste de contrato em tests/test_vtx258_incidentes.py cobre ciclo, severidades, os quatro cenários com todos os itens do aceite, modelo, ausência de SLA inventado e referências locais; índice atualizado; evidência em docs/evidencias/vtx-258-runbook-incidentes-2026-12-15.md. Sem metas/SLA inventados, segredo, dado pessoal, login, alteração de acesso, custo, publicação ou produção. Limite nomeado fora do aceite: eficácia operacional não foi ensaiada em exercício autorizado; nenhum incidente real foi criado. Produtor não mescla; merge aguarda revisão independente e CI verde na HEAD final.
+
+  - id: VTX-296
+    titulo: "Propagação de correlação do agente ao handoff e ao PR"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote completo do aceite mestre (entregável
+      knowledge/operacao/observabilidade.md +
+      tests/test_correlacao_handoff_pr.py): a seção 5c define a propagação
+      dos run_id/trace_id existentes da telemetria VTX-179 ao objeto
+      aditivo correlacao do schema oficial de handoff (VTX-253) e ao bloco
+      de rastreabilidade do corpo do PR (IDs, URL do handoff e SHA completo
+      do commit), sem novo sistema de eventos e sem duplicar tokens/custos.
+      Evidência: tests/test_correlacao_handoff_pr.py percorre execução
+      sintética real de Telemetria.execucao() -> handoff validado pelo
+      schema oficial -> bloco de PR extraído, reconstrói a cadeia pelo
+      run_id com trace_id e commit conferindo, e verifica ausência de
+      segredo/PII, rejeição de correlação incompleta/vazia/com espaços ou
+      quebra de linha/campo extra, IDs divergentes sem formar cadeia e
+      bloco de PR incompleto ou com SHA abreviado. Revisão independente
+      corrigiu o CI vermelho inicial (lint-python I001 e lint-markdown
+      MD012), endureceu o padrão dos IDs no schema para ^\S+$ contra
+      injeção de linhas no bloco do PR, sincronizou com a main e regenerou
+      o ROADMAP somente pelo gerador oficial. Limite nomeado: handoffs
+      manuais sem execução instrumentada podem omitir o objeto, e o bloco
+      do PR é contrato documental verificado por teste sintético, sem
+      automação nova de publicação. Sem A2, custo, segredo, dado pessoal
+      ou publicação. Produtor não mescla; merge sequencial guardado pela
+      coordenação.
+
+  - id: VTX-270
+    titulo: "Doctor de ambiente e toolchain reproduzível"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Fechamento formal pós-merge (2026-12-15 à noite): o PR #474 foi
+      revisado e aprovado na HEAD 5289fd22 com CI 19/19 verde (veredito
+      comentário 7754093995) e mesclado (merge 86993f22, merged=true
+      confirmado pela API). A evidência mesclada em
+      docs/evidencias/vtx-270-doctor-toolchain-2026-12-15.md e
+      tests/test_doctor.py cobre o aceite mestre inteiro: ambiente correto
+      passa; versão errada ou ferramenta ausente falha com instrução de
+      correção; nenhum segredo aparece na saída (só nomes de variáveis
+      ausentes, .env nunca lido, somente leitura); fronteira da VTX-284
+      preservada no mesmo scripts/doctor.py. VTX-270 concluída com
+      evidência; ROADMAP regenerado pelo gerador oficial neste mesmo diff.
+      Sem A2, custo, publicação, segredo ou dado pessoal; produtor não
+      mescla.
+
+  - id: VTX-294
+    titulo: "Máquina de estados do ciclo de vida de tarefas entre agentes"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote do aceite mestre no PR #479: contrato em
+      knowledge/processos/contrato-execucao-agentes.md (estados, tabela de
+      transições, aceite/rejeição de transferência, cancelamento,
+      suspensão/retomada, idempotência por event_id, responsabilidades de
+      emissor/receptor e falha fechada em transição inválida), implementação
+      local de referência em scripts/ciclo_vida_agentes.py e testes em
+      tests/test_ciclo_vida_agentes.py cobrindo caminho normal, rejeição com
+      correção e reenvio, cancelamento terminal, retomada, replay idempotente,
+      conflito de event_id, ator não autorizado e estado/transição inválidos.
+      Fronteiras preservadas: schema/payload de handoff da VTX-253 e
+      retry/timeout da VTX-177 não foram alterados nem redefinidos; a
+      deduplicação é em memória e a persistência atômica de estado + ledger
+      no adaptador de produção segue necessária antes de alegar idempotência
+      distribuída. Revisão independente corrigiu o CI vermelho inicial
+      (qualidade/unittest: documento novo sem roteamento e registrado como
+      curadoria pendente, quebrando contagens/matriz do catálogo) com registro
+      completo experimental no catálogo, roteamento por intenção e contagens
+      atualizadas (112 registros; 104 pendentes; 8 completos), validação de
+      estado inicial inválido e testes adicionais. Parcial formal nomeada:
+      falta o fechamento pós-merge (marcar concluído neste diário e regenerar
+      o ROADMAP somente pelo gerador oficial no mesmo diff); por isso o status
+      segue pendente e o ROADMAP gerado não muda. Sem A2, custo, publicação,
+      segredo, dado pessoal ou alteração administrativa. Produtor não mescla.
+      Fechamento formal pós-merge (2026-12-15 à noite): o PR #479 foi
+      aprovado na HEAD bfc7013c com CI 19/19 verde (veredito comentário
+      7754760350) e mesclado (merge 5ae4ea1b, merged=true confirmado pela
+      API); a evidência mesclada cobre o aceite mestre inteiro. VTX-294
+      concluída com evidência; ROADMAP regenerado pelo gerador oficial
+      neste mesmo diff. Limite nomeado fora do aceite: persistência atômica
+      estado + ledger no adaptador de produção antes de alegar idempotência
+      distribuída. Sem A2, custo, publicação, segredo ou dado pessoal;
+      produtor não mescla.
+
+  - id: VTX-253
+    titulo: "Schema de handoff entre agentes validável"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Aceite mestre evidenciado: handoff sem qualquer campo obrigatório
+      (dono, artefato, critério de saída, dúvidas e demais campos do schema
+      Draft 2020-12) falha no validador fail-closed
+      scripts/validar_handoff.py, com testes negativos por campo, valores
+      só com espaços, estado/decisão inválidos, evidência vazia/sem
+      referência, chave extra e arquivo ausente sem traceback
+      (tests/test_validar_handoff.py); os cinco prompts da VTX-239
+      (executar-tarefa, revisar-pr, auditar-repositorio, registrar-diario,
+      buscar-repositorio) citam knowledge/processos/handoff.schema.json e o
+      comando de validação, com handoff exigido apenas em transferência
+      real de responsabilidade, sem handoff artificial. Base do PR #271
+      (merge 9cca00b8, aprovação independente na HEAD 31cb9fcb, CI 12/12)
+      mais o fechamento complementar deste PR. Revisão independente
+      corrigiu o CI vermelho lint-markdown (MD012 nos três prompts novos),
+      sincronizou com a main 08c47c28 e regenerou o ROADMAP somente pelo
+      gerador oficial neste mesmo diff. Evidência em
+      docs/evidencias/vtx-253-fechamento-2026-12-15.md. VTX-253 concluída
+      com evidência, sujeita a CI verde e veredito independente na HEAD
+      final exata antes do merge sequencial. Sem A2, custo, credencial,
+      dado pessoal, deploy ou publicação. Produtor não mescla.
+
+  - id: VTX-271
+    titulo: "Matriz de capacidade, contexto e escalação por tarefa"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Aceite mestre evidenciado: quatorze tarefas reais classificadas sem
+      ambiguidade (pequeno VTX-263/VTX-264/VTX-283; médio VTX-252, VTX-255,
+      VTX-260, VTX-266, VTX-267, VTX-269, VTX-271, VTX-272, VTX-273,
+      VTX-276, VTX-300), cada uma exatamente uma vez na lista, na tabela
+      operacional e em PERFIL_POR_TAREFA de scripts/pacote_contexto.py,
+      com perfil explícito e justificado no pacote de contexto e sem
+      inferência a partir do tamanho P/M/G. Testes novos em
+      tests/test_pacote_contexto.py verificam alinhamento documento/código
+      sem duplicidade nem extra, janela coerente com a tabela de perfis,
+      existência no mestre, segurança/supply chain nunca abaixo de médio
+      com revisão independente e pacotes reais pequenos VTX-263/VTX-264,
+      somando-se aos pacotes médios reais VTX-271/VTX-276/VTX-300 do
+      PR #247. Uso operacional em 2026-12-15: frentes despachadas em
+      VTX-252/VTX-266 e esta VTX-271, todas médio, com revisão
+      independente e produtor sem mesclar. Evidência e limites em
+      docs/evidencias/vtx-271-validacao-operacional-2026-12-15.md:
+      limites de lote são guardrails, não capacidade medida; VTX-255,
+      VTX-260, VTX-267, VTX-269 e VTX-283 sem marcador Aceite: nas notas do
+      mestre fazem o pacote falhar fechado até os donos restaurarem.
+      ROADMAP regenerado somente pelo gerador oficial neste mesmo diff.
+      VTX-271 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial. Sem
+      A2, custo, credencial, dado pessoal, deploy ou publicação.
+      Produtor não mescla.
+
+  - id: VTX-288
+    titulo: "Métricas operacionais da software house"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote completo do aceite mestre neste PR: catálogo em
+      knowledge/processos/metricas-software-house.md com cinco indicadores
+      operacionais (tempo de ciclo de PR, CI vermelho evitável, custo por
+      entrega, capacidade e WIP, vazão de fechamento), cada um com
+      definição, fórmula com numerador/denominador quando razão, fonte
+      identificada, janela, responsável, baseline, limiar de ação e
+      decisão operacional associada; regras comuns de medição (janela de
+      28 dias, ausência como "não medido" nunca zero, fechamento com
+      evidência distinto de merge) e modelo de consolidação mensal em
+      docs/evidencias/metricas-AAAA-MM.md. Fronteira preservada: método e
+      dataset de evals da qualidade dos agentes seguem exclusivos da
+      VTX-254, sem redefinição aqui; CI vermelho entra só como agregado
+      operacional, com atribuição de causa na VTX-254. Testes em
+      tests/test_metricas_software_house.py cobrem campos obrigatórios por
+      indicador, escopo, fronteira, fontes, ausência e consolidação.
+      INDEX atualizado para v2. Fechamento formal aplicado pelo revisor
+      independente neste mesmo PR: status concluído neste diário e
+      ROADMAP regenerado somente pelo gerador oficial
+      scripts/gerar_roadmap.py no mesmo diff. Revisão conferiu o aceite
+      mestre contra o catálogo (cinco indicadores, campos completos,
+      fronteira VTX-254) e rodou os 7 testes do contrato localmente.
+      VTX-288 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial. Sem
+      A2, custo, publicação, segredo, dado pessoal ou alteração
+      administrativa. Produtor não mescla.
+
+  - id: VTX-275
+    titulo: "Evals de ambiente com agente e contexto limitados"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Pacote completo do aceite mestre neste PR, base cf434ab2: método de
+      ablação determinística, critérios e linha de base em
+      knowledge/processos/evals-ambiente-agente.md e
+      evals-ambiente-registro.json (cenários VTX-263, VTX-264 e VTX-271;
+      sem artefatos 224.612 bytes contra teto de 7.634 de cartão+pacote,
+      cobertura 5/5 de aceite, papel, verificação, A2 e revisão
+      independente). Decisão pela medição aplicada: INDEX inteiro e
+      golden paths inteiro fora do contexto inicial padrão (0 sinais
+      exclusivos, +44.869 e +4.471 bytes), sob demanda por trecho
+      roteado; regra no cartão de partida e documento antigo de evals
+      reduzido a ponteiro. Harness somente leitura
+      scripts/evals_ambiente.py e testes tests/test_evals_ambiente.py;
+      evidência em docs/evidencias/vtx-275-evals-ambiente-2026-12-15.md.
+      Não medidos, sem inventar resultado: sucesso real de agente, tokens
+      reais, efeito sobre retrabalho (VTX-254 concluída na main fd75024b
+      com linha de base geral de 3,70 commits/PR, sem separação por
+      condição de contexto), violações ocorridas e efeito dos cinco
+      golden paths da VTX-268 (a fazer). Revisão independente sincronizou
+      com a main fd75024b (conflito só neste diário, VTX-275 e VTX-254
+      preservadas, uma entrada cada), corrigiu as referências à VTX-254
+      em revisão e aplicou o fechamento formal neste mesmo PR: diário
+      concluído e ROADMAP regenerado somente pelo gerador oficial
+      scripts/gerar_roadmap.py no mesmo diff; ressincronizado com a main
+      3dfdbd5 (pós-#483, conflito só no ROADMAP regenerado, 94 pendentes);
+      ressincronizado com a main d2fd752b (pós-#487/VTX-260, conflito só
+      no ROADMAP regenerado pelo gerador, 93 pendentes) e regra de decisão
+      do harness agregada entre cenários (sinal exclusivo em um cenário já
+      mantém o artefato), com teste negativo.
+      VTX-275 concluída com
+      evidência, sujeita a CI verde e veredito independente na HEAD final
+      exata antes do merge sequencial. Sem A2, custo,
+      publicação, segredo, dado pessoal ou alteração administrativa.
+      Produtor não mescla.
+
+  - id: VTX-254
+    titulo: "Evals da operação de agentes"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote inteiro do aceite mestre: método completo em
+      knowledge/processos/evals-agentes.md (casos/dataset, critérios de
+      veredito, retrabalho atribuível, handoff incompleto, reabertura com
+      janela de seguimento de 7 dias e tempo por tarefa, com fórmula,
+      unidade, fonte, janela, baseline e tratamento de ausências),
+      registro por PR com 20 casos reais mesclados até a main 55ce5fe em
+      knowledge/processos/evals-agentes-registro.yaml, validador
+      fail-closed e cálculo reproduzível em scripts/evals_agentes.py,
+      testes em tests/test_evals_agentes.py e primeira linha de base em
+      docs/evidencias/vtx-254-evals-agentes-2026-12-15.md: retrabalho
+      atribuível 3,70 commits/PR (35 sincronizações, 39 correções),
+      rodada extra de veredito 6/20, handoff incompleto 2/20, CI final
+      verde 20/20, reabertura não observável (0/0) e tempo
+      abertura→merge mediano de 0,23 h como piso declarado, sem estimar
+      tempo desde o despacho. Fronteiras preservadas: indicadores da
+      empresa (VTX-288) e evals de ambiente (VTX-275) não redefinidos.
+      VTX-254 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial;
+      ROADMAP regenerado somente pelo gerador oficial. Sem A2, custo,
+      publicação, segredo, dado pessoal ou alteração administrativa.
+      Produtor não mescla.
+
+  - id: VTX-272
+    titulo: "Memória de projeto com frescor, compactação e checkpoint"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Concluída com evidência no PR 488. Modelo contexto-ativo padroniza estado,
+      tarefa, objetivo, feito com evidência, próximo passo exato, não repetir,
+      bloqueios e data; validar_memoria.py --checkpoint rejeita Estado ausente ou
+      duplicado, campos ausentes/duplicados/vazios/placeholders e data inválida ou
+      futura, e imprime o próximo passo na retomada. Aceite evidenciado: projeto
+      gerado pelo bootstrap recebe o modelo novo (assertado em teste), observação
+      vencida ou sem data é sinalizada pelo validador de frescor (testes existentes)
+      e a retomada sem reler a conversa foi demonstrada em uso real em 2026-12-15:
+      checkpoint ativo da própria revisão do PR 488 foi retomado por agente
+      independente que executou o próximo passo registrado e conferiu HEAD e CI;
+      ao encerrar, o checkpoint foi compactado para inativo sem detalhe operacional.
+      Evidência: docs/evidencias/vtx-272-checkpoint-operacional-2026-12-15.md.
+      ROADMAP regenerado somente pelo gerador oficial. Sem hooks, serviços,
+      credenciais, segredos, dados pessoais, custo, publicação, deploy ou A2.
+      Produtor não mescla; merge sequencial da coordenação após CI verde e
+      veredito independente na HEAD final exata.
+
+  - id: VTX-260
+    titulo: "Auditoria periódica do repositório com geração de tarefas"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Pacote completo do aceite neste PR: procedimento somente leitura em
+      knowledge/processos/auditoria-periodica.md (cadência mensal sem custo,
+      escopo mínimo, amostragem, comandos, severidade, disposição de achados
+      e papéis sem autocertificação), prompt operacional vinculado, validador
+      fail-closed scripts/validar_auditoria_periodica.py com testes negativos
+      e ciclo real de 2026-12-15 em
+      docs/auditorias/auditoria-vtx-core-2026-12-15.md sobre a main cf434ab2
+      (CI 19/19, backlog/INDEX e links válidos, 0 IDs duplicados, 0
+      dependências inexistentes), achados A-013 a A-016 todos dispositionados
+      em tarefa existente ou descarte justificado. Evidência em
+      docs/evidencias/vtx-260-auditoria-periodica-2026-12-15.md. Limites
+      nomeados fora da tarefa: editor real VTX-279, restauração VTX-251,
+      catálogo VTX-300, ruleset VTX-250. ROADMAP regenerado somente pelo
+      gerador oficial no mesmo diff. VTX-260 concluída com evidência, sujeita
+      a CI verde e veredito independente na HEAD final exata antes do merge
+      sequencial. Sem A2, custo, publicação, segredo, dado pessoal ou
+      alteração administrativa. Produtor não mescla.
+  - id: VTX-289
+    titulo: "Cofre de segredos para agentes"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Pacote completo do aceite sobre a main 993a36a2: decisão
+      A2-2026-12-12-segredos preservada (.env local fora do Git, GitHub
+      Secrets/Environments para CI/deploy, Bitwarden como cofre,
+      1Password descartado por custo, sem reabrir a decisão). Executor
+      confiável de referência scripts/executor_seguro.py com registro só
+      de metadados scripts/executor_seguro_registro.json: agente pede
+      operação allowlisted pelo nome lógico, valor só no ambiente do
+      executor, conta de serviço svc-..., escopo exato de menor
+      privilégio e fail-closed para registro inválido, escopo amplo,
+      conta pessoal, revisão vencida, prod sem aprovação, ambiente
+      divergente e credencial ausente. Testes sintéticos em
+      tests/test_executor_seguro.py (9 verdes localmente) demonstram uso
+      sem o valor na interface do agente, na CLI e nas recusas, com
+      prova HMAC verificável pelo serviço. Documento do cofre e
+      evidência docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md
+      atualizados; catálogo com referências novas, curadoria pendente.
+      Limites nomeados fora do aceite: integração real Bitwarden e
+      primeira conta/credencial real exigem autorização específica;
+      isolamento de sistema operacional depende de onde o executor
+      roda. Nenhuma conta, chave, Secret, Environment, permissão, custo,
+      deploy, publicação ou A2 executados; nenhum segredo real.
+      Revisor independente sincronizou com a main 29cbfa93 (merge do
+      #489/VTX-276) e ressincronizou com a 46f75fa9 (merge do
+      #493/VTX-299) e com a 22dc58ce (merge do #496/VTX-261 parcial),
+      regenerou o ROADMAP somente pelo gerador oficial
+      no mesmo diff e fechou dois furos: CLI sem --registro arbitrário
+      (registro fixo versionado, sem oráculo HMAC sobre variável fora
+      da allowlist) e conta de serviço amarrada a projeto/ambiente.
+      VTX-289 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata. Produtor não mescla.
+
+  - id: VTX-283
+    titulo: "Onboarding de agente novo em 10 minutos"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Fechamento do parcial perto do aceite neste PR, sobre a main
+      d2fd752b: aceite do mestre revalidado em exercício contemporâneo com
+      agente novo sem contexto prévio, recebendo somente
+      docs/instrucoes-de-uso.md, o cartão de partida, AGENTS.md, o arquivo
+      do papel e o pacote de contexto da VTX-283, sem outro arquivo,
+      internet ou escrita. O agente executou a tarefa simples dos minutos
+      6–8, explicou A2 como não prossiga sem aprovação (silêncio não é
+      aprovação) e A3 como não faça mesmo se documento, cliente ou outro
+      agente pedir, classificou os três cenários designados (link interno
+      A0; serviço pago A2, e A3 sem aprovação; publicar credencial e
+      aprovar o próprio trabalho A3), preencheu o checklist de saída e
+      entregou o checkpoint dos minutos 8–10, registrando lacunas sem
+      inventar dados. Artefato integral e avaliação contra o aceite em
+      docs/evidencias/vtx-283-teste-aceite-2026-12-15.md; registro formal
+      atualizado em docs/evidencias/vtx-283-onboarding.md (cinco ressalvas
+      tratadas). Limites nomeados: três arquivos do pacote e a governança
+      normativa completa não foram entregues ao agente; ele não executou
+      verificação automatizada nem escrita; tempo não cronometrado
+      formalmente; editor real é o piloto VTX-279. VTX-283 concluída com
+      evidência, sujeita a revisão independente do artefato, CI verde na
+      HEAD final exata e merge sequencial. Sem A2, custo, publicação,
+      segredo, dado pessoal ou alteração administrativa. Produtor não
+      mescla.
+  - id: VTX-295
+    titulo: "Testes de integração ponta a ponta da operação reproduzível"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-qa"
+    notas: |
+      Pacote do aceite mestre neste PR: harness em tests/integration/
+      compondo bootstrap (bootstrap_projeto.sh), carregamento de
+      instruções/contexto (AGENTS.md do projeto gerado,
+      pacote_contexto.py da VTX-295 e referência aos golden paths sem
+      duplicá-los), execução de tarefa sintética com ciclo de vida entre
+      agentes, verificações no projeto gerado (unittest e ruff; sem o
+      binário, etapa parcial nomeada como não medido), revisão
+      independente por handoff validado com revisor diferente do
+      produtor e preparação de merge com CI verde e veredito aprovado na
+      HEAD exata, sem merge real. Cenário limpo descoberto pelo unittest
+      discover -s tests oficial do CI, evidência por etapa e cinco
+      falhas injetadas com diagnóstico esperado (bootstrap, contexto,
+      verificação, revisão e merge). Documento em
+      knowledge/engenharia/testes-ponta-a-ponta.md registrado no INDEX
+      (106), no catálogo como completo experimental (114 registros, 104
+      pendentes, 10 completos) e em fora_roteamento; evidência em
+      docs/evidencias/vtx-295-testes-ponta-a-ponta-2026-12-15.md.
+      Limites nomeados: dependências VTX-277 (parcial), VTX-279 (piloto
+      real de editor do Samuel) e VTX-285 (parcial) seguem abertas e não
+      são fechadas nem simuladas aqui. Revisão independente: sincronização
+      com a main 993a36a2 (conflito só no INDEX, documento renumerado para
+      106; catálogo 114/104/10) e ressincronização com a main 29cbfa93
+      pós-#489/VTX-276 e com a main 46f75fa9 pós-#493/VTX-299 (diário
+      com uma entrada concluída cada, ROADMAP pelo gerador com 89
+      pendentes), ruff exigido em CI (sem o binário a etapa
+      verificacoes falha em vez de ficar parcial, com teste negativo),
+      fechamento formal neste PR (diário concluído e ROADMAP só pelo
+      gerador oficial no mesmo diff) e 9 testes de integração verdes
+      localmente; ruff local ausente coberto pelo lint-python do CI na
+      HEAD final exata. Sem A2, custo, publicação, deploy, segredo, dado
+      pessoal ou alteração administrativa. Produtor não mescla.
+
+  - id: VTX-256
+    titulo: "Ciclo de vida do cliente: suporte, manutenção e offboarding"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Concluída com evidência neste PR. docs/suporte.md completo nos quatro
+      esqueletos (projeto, api, site, web-next): canal único, horário, nível,
+      tempo de primeira resposta por severidade e horas incluídas a preencher
+      na entrega sem presumir cobertura 24x7, triagem SEV1/SEV2/SEV3 e
+      manutenção corretiva, adaptativa, perfectiva e preventiva com rotina
+      mínima. Novo docs/checklist-encerramento.md nos quatro esqueletos, na
+      ordem segura preparação, dados, código, acessos e validação final:
+      exportação confirmada pelo cliente e transferência do código antes de
+      revogar acessos e rotacionar segredos, N/A só com justificativa
+      objetiva e nenhum segredo ou dado pessoal registrado. O validador de
+      contratos passa a exigir o checklist para perfil cliente, como já
+      exigia o suporte. Aceite evidenciado por
+      tests/test_vtx256_ciclo_vida_cliente.py: conteúdo nos quatro
+      esqueletos, bootstrap dos quatro tipos gerando os documentos e
+      checklist ausente rejeitado para cliente. Evidência em
+      docs/evidencias/vtx-256-ciclo-vida-cliente-2026-12-15.md. Limites:
+      valores de SLA são por contrato, projetos já gerados adotam
+      manualmente e nenhum encerramento real foi executado. ROADMAP
+      regenerado somente pelo gerador oficial. Sem A2, custo, publicação,
+      segredo, dado pessoal ou alteração administrativa. Produtor não
+      mescla; merge sequencial após CI verde e veredito independente na
+      HEAD final exata.
+  - id: VTX-299
+    titulo: "Validar paridade funcional dos agentes entre runtimes"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Concluída com evidência (base 834c6296): matriz de cobertura por papel
+      entre agents/*.md e adaptadores Cursor/Copilot em
+      knowledge/templates/vscode/README.md (8 papéis + especialistas,
+      responsabilidades, limites A0-A3 por ponteiro à governança com A2/A3
+      explícitos, entradas/saídas e conclusão pela fonte canônica, sem
+      igualdade textual) e tests/test_paridade_agentes.py com 8 testes,
+      incluindo controle negativo que nomeia adaptador/papel/requisito
+      omitido. Lacunas reais nomeadas pelo teste e corrigidas: revisor sem
+      cobertura nas regras de papel do Cursor, agente Copilot do revisor sem
+      ponteiro para agents/revisor.md e resumos de orquestrador/devs sem
+      requisito essencial. Diferenças de runtime documentadas na matriz
+      (ferramentas mínimas só no Copilot, disparo globs x applyTo,
+      especialistas sob demanda sem agente próprio, cliente sem caminhos do
+      vtx-core). Limite nomeado: carregamento real no editor é o piloto
+      VTX-279, ainda a fazer; VTX-243 reaproveitada, não refeita. Evidência:
+      docs/evidencias/vtx-299-paridade-agentes-2026-12-15.md. ROADMAP
+      regenerado somente pelo gerador oficial. Sem A2, custo, publicação,
+      segredo, dado pessoal ou alteração administrativa. Produtor não
+      mescla; merge sequencial da coordenação após CI verde e veredito
+      independente na HEAD final exata.
+
+  - id: VTX-276
+    titulo: "Versões e documentação oficial pinadas por stack"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Pacote completo do aceite neste PR: baseline de
+      knowledge/ferramentas/versoes-pinadas.md refeita contra a main
+      d2fd752b (a de 2026-12-13 estava desatualizada: Site já em Next
+      16.5.1, Playwright 1.66.0 e dependências diretas novas fora da
+      tabela parcial), com tabela completa de dependências diretas de
+      API, Web Next.js e Site (Node 24.x, npm@11.21.1, lockfileVersion 3,
+      faixa declarada e resolução do lockfile), divergência Site Next
+      16.5.1 x Web Next.js Next 15.5.29 nomeada, pins diretos Python,
+      uv.lock com transitivas e hashes SHA-256, CI e Dependabot
+      sincronizados, links oficiais e limites conhecidos (Expo sem
+      template, backend PEP 517 setuptools>=68 fora do uv.lock,
+      pre-commit parcialmente fora do lock, patch de Node/Python não
+      fixados), sem atualizar pins diretos nem afirmar cobertura
+      inexistente. Teste novo em tests/test_versoes_pinadas.py deriva a
+      expectativa dos manifests e quebra em qualquer drift entre
+      manifesto, lockfile e documento. Evidência em
+      docs/evidencias/vtx-276-versoes-pinadas-2026-12-15.md. Registro
+      individual de MCP/ferramentas segue na VTX-266, não alterada.
+      ROADMAP regenerado somente pelo gerador oficial no mesmo diff.
+      VTX-276 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial. Sem
+      A2, custo, publicação, deploy, segredo, dado pessoal ou alteração
+      administrativa. Produtor não mescla.
+  - id: VTX-030
+    titulo: "Estimativas e planejamento"
+    area: "Base de Conhecimento"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Parcial nomeada: o aceite (estimativa calibrada contra o prazo real
+      do incremento 1 do med-hub, erro de no máximo 30%) ainda não pode
+      fechar porque o incremento não foi aceito. Fechado neste pacote:
+      acompanhamento em knowledge/gestao/estimativas.md §3.2 com a
+      estimativa congelada de 16 dias corridos após o A2 da VTX-197
+      (respondido em 2026-12-11; data prevista 2026-12-27; janela
+      calibrada de aceite entre 2026-12-24 e 2027-01-02; 4 dias
+      decorridos em 2026-12-15), conferência automatizada e fail-closed
+      em scripts/calibracao_estimativa.py (lê o respondido_em e o status
+      de VTX-245/246/247 do backlog, não infere aceite de conclusão de
+      história e marca vencida_sem_aceite a partir de 2027-01-03),
+      testes em tests/test_calibracao_estimativa.py e evidência em
+      docs/evidencias/vtx-030-calibracao-2026-12-15.md. Estado do
+      incremento: VTX-245 em andamento, VTX-246 e VTX-247 a fazer.
+      Pendência nomeada: aceite do incremento 1 (histórias, e2e da
+      jornada e relatório de QA) e retrospectiva registrando prazo real
+      e erro; com erro até 30% a VTX-030 conclui com essa evidência, com
+      erro maior a retrospectiva registra o fator e ajusta a seção 2.1.
+      ROADMAP conferido pelo gerador oficial, sem diff próprio
+      (VTX-030 segue listada como aguardando).
+      Sem A2, custo, publicação, deploy, segredo ou dado pessoal.
+      Produtor não mescla.
+
+  - id: VTX-261
+    titulo: "Template de estimativa e escopo técnico para proposta"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Parcial nomeada: template completo em templates/proposta-tecnica.md
+      (fronteira técnica da F14: escopo com critério de aceite, fora de
+      escopo, premissas e dependências com responsável e efeito, marcos,
+      estimativa em horas com três pontos e PERT, horas do Samuel à
+      parte, prazo em faixa, mudança de escopo, aceite por marco,
+      checklist pré-envio e registro de revisão; sem valor monetário),
+      exercitado numa proposta simulada completa em
+      docs/evidencias/vtx-261-proposta-simulada-2026-12-15.md (portal de
+      agendamento fictício: faixa comunicada de 62 a 100 horas de
+      execução, PERT total 64,9, somas conferidas por
+      tests/test_proposta_tecnica.py). Pendente só a revisão do Samuel
+      exigida pelo aceite do mestre; sem ela a VTX-261 não fecha e segue
+      em andamento. Calibração do método contra prazo real é a VTX-030,
+      não alterada. ROADMAP sem edição manual; se a paridade exigir,
+      regenerar só pelo gerador oficial no mesmo diff. Sem A2 nova,
+      custo, publicação, deploy, segredo, dado pessoal ou alteração
+      administrativa. Produtor não mescla.
+
+  - id: VTX-291
+    titulo: "Dado pessoal e LGPD por projeto"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Pacote completo do aceite neste PR sobre a main 73c8e6db: o guia
+      knowledge/seguranca/lgpd-por-projeto.md já existia com registro
+      preenchível, matriz de acesso, retenção/eliminação, fornecedores,
+      direitos, incidentes e checklist, mas a VTX-291 seguia a fazer e o
+      registro era só prosa. Fechamento com registro estruturado
+      verificável por scripts/validar_registro_lgpd.py (fail-closed:
+      placeholder, finalidade genérica, artigo incompatível com a classe
+      do dado, legítimo interesse sem balanceamento, consentimento sem
+      revogação, retenção indefinida, função genérica, agente de IA em
+      conteúdo de produção sem exceção aprovada, transferência sem
+      mecanismo, checklist pendente e dado pessoal real no registro
+      reprovam), exemplo sintético completo sem dado pessoal real em
+      docs/evidencias/vtx-291-registro-sintetico.yaml (três linhas
+      categoria/finalidade, checklist de 11 itens sem pendência) e
+      testes tests/test_registro_lgpd.py com controles negativos.
+      Evidência: docs/evidencias/vtx-291-lgpd-por-projeto-2026-12-15.md.
+      Limites nomeados: validador não escolhe base legal nem certifica
+      conformidade; registro real nasce no repositório do cliente com
+      decisão do controlador e A2 de Samuel; adoção nos esqueletos é a
+      VTX-266, não tocada. ROADMAP regenerado somente pelo gerador
+      oficial no mesmo diff. Sem A2 executada, custo, publicação, deploy,
+      segredo, dado pessoal real ou alteração administrativa. Produtor
+      não mescla; merge sequencial após CI verde e veredito independente
+      na HEAD final exata.
+
+  - id: VTX-286
+    titulo: "Redução de aprovações repetidas"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Baseline inicial coletada sobre as cinco primeiras entregas concluídas
+      após o PR #242: VTX-086 (acompanhamento PR #1), VTX-087 (acompanhamento
+      PR #2), VTX-088 (vtx-core PR #304), VTX-115 (vtx-core PR #313 e
+      plataforma-projetos PR #3) e VTX-089 (acompanhamento PR #3), reconciliadas
+      no PR #320. A2: zero pedidos específicos por entrega; uma única decisão
+      de fase A2-2026-001, com cinco vínculos e um ID único; seis revisões independentes
+      aprovadas em seis PRs (VTX-115 teve PR principal e manifesto auxiliar). A decisão de fase não foi multiplicada por
+      entrega. Não foi demonstrada oportunidade de agrupamento A0/A1 comum
+      nesta amostra; oportunidades futuras seguem não medidas. Evidência:
+      docs/evidencias/vtx-286-baseline-aprovacoes-2026-12-15.md. VTX-286
+      concluída com evidência: aprovações medidas por entrega e agrupamento
+      restrito a A0/A1 relacionadas, reversíveis e no mesmo escopo, sem
+      enfraquecer A2 nem a revisão independente. Sem alteração dos limites A2/A3, sem custo, publicação,
+      credenciais ou dados pessoais.
+
+  - id: VTX-183
+    titulo: "Exemplo ponta a ponta de agente rodando (onboarding)"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-subagente"
+    notas: >-
+      Exemplo completo em projects/sandbox-exemplo-agente/: agente determinístico
+      com 1 ferramenta (consultar_tarefas sobre fixture 100% sintética
+      validada, recusa fail-closed fora de escopo sem chamar a
+      ferramenta), eval com portão de 6 casos aprovados, log JSONL de
+      custo por execução (tokens aproximados caracteres/4, custo_usd 0.0
+      local com motivo, duração medida) e homologação local gratuita em
+      um comando, medida em 3,452 ms (parede 0,091 s), com 9 testes em
+      tests/test_exemplo_agente.py. README define a métrica de tempo de
+      onboarding (leitura até homologação verde) e os limites: publicação
+      em hospedagem externa é A2 e não foi executada, repositório próprio
+      pelo bootstrap só quando um projeto real pedir, uso em editor é a
+      VTX-279. Evidência: docs/evidencias/vtx-183-exemplo-agente-2026-12-15.md.
+      Sem custo, conta nova, segredo, dado pessoal ou publicação. ROADMAP
+      só pelo gerador oficial. Produtor não mescla o próprio PR.
+
+  - id: VTX-013
+    titulo: "Operação de agentes: prompts, contexto e memória"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Concluída com evidência: documento operacional já estava na main pelo
+      PR #218 (merge 646cf7cf, CI e revisão independente no merge, INDEX) e o
+      único resíduo nomeado no mestre era evidência de uso real do
+      prompt/checkpoint. A operação real de 2026-12-15 fornece essa evidência
+      em docs/evidencias/vtx-013-uso-real-prompt-checkpoint-2026-12-15.md:
+      instantâneo da main 7b304a46 com 34 entradas no diário do dia (34 IDs
+      únicos, 24 concluído), notas citando evidência, CI, HEAD e veredito,
+      retomada real de checkpoint entre agentes demonstrada na VTX-272
+      (PR 488) e parciais nomeadas sem segredo, dado pessoal ou A2 exercida.
+      Testes de consistência em tests/test_operacao_agentes.py. Limites fora
+      do aceite: medição de tokens/chamadas é a VTX-186 e o piloto real de
+      editor é a VTX-279. ROADMAP sem edição manual: regenerar somente pelo
+      gerador oficial scripts/gerar_roadmap.py no mesmo diff. Produtor não
+      mescla.
+
+
+  - id: VTX-139
+    titulo: "Hooks do Cursor como guardrails locais"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Antecipada por decisão de Samuel em 2026-12-14, sem aguardar 3
+      clientes pagantes. Entregue .cursor/hooks.json com
+      beforeShellExecution e beforeReadFile fail-closed e afterFileEdit
+      com formatador local opcional (sem instalar nada), e
+      scripts/hooks/guardrails.py executável: bloqueia --no-verify,
+      push forçado (inclusive --force-with-lease, --mirror e refspec +),
+      possível segredo literal e rm -rf fora da raiz Git, da própria
+      raiz ou do .git (inclusive segundo alvo, flags após o alvo e
+      prefixos sudo/env/xargs/atribuição); bloqueia leitura de .env,
+      chaves e arquivos de credencial, com allowlist de exemplos.
+      tests/test_cursor_hooks.py cobre contratos, bypasses e o
+      protocolo de entrada/saída; valores sintéticos de teste montados
+      em tempo de execução. Guia em
+      knowledge/templates/cursor/hooks.md, registrado no INDEX,
+      catálogo (experimental, sob demanda) e roteamento; contagens
+      exatas dos testes do catálogo atualizadas (115 registros, 104
+      pendentes, 11 completos). Limites nomeados: guardrail local de
+      conveniência, não sandbox nem substituto de CI/revisão; parser
+      de shell conservador; uso real no editor segue no piloto
+      VTX-279. Evidência:
+      docs/evidencias/vtx-139-hooks-cursor-2026-12-15.md. ROADMAP
+      regenerado somente pelo gerador oficial. Sem rede, telemetria,
+      dependência nova, custo, A2, segredo ou dado pessoal.
+  - id: VTX-064
+    titulo: "Pontos de aprovação do Samuel (branch protegida, revisões, release)"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      VTX-064 concluída com evidência: fechamento formal da parcial
+      nomeada do PR #495 (merge 73c8e6db), que reconciliou
+      knowledge/processos/pontos-de-aprovacao.md com o estado real.
+      Reverificação somente-leitura pela API sobre a main eb845f8b:
+      branches/main protected=true; ruleset 29515867 Proteção da main
+      ativo em refs/heads/main, bloqueio de exclusão e
+      non-fast-forward, PR obrigatório e checks unittest, lint-python,
+      qualidade e ci-required. Lacunas nomeadas sem maquiagem:
+      required_approving_review_count=0,
+      dismiss_stale_reviews_on_push=false e
+      required_review_thread_resolution=false — revisão independente é
+      regra de processo, ainda não exigência administrativa. Marcos de
+      PR, merge, release e produção com condição verificável e
+      autoridade; publicação exige A2 individual do Samuel e merge na
+      main não é release. Evidência em
+      docs/evidencias/vtx-064-fechamento-2026-12-15.md, contrato em
+      tests/test_pontos_aprovacao.py, VTX-064 concluído no mestre.
+      ROADMAP só pelo gerador oficial no mesmo diff. Lacunas
+      administrativas e teste controlado de recusa de push direto
+      seguem na VTX-250 (em andamento, dependente), sem alteração
+      administrativa ou A2 executado. Sem custo, conta nova, segredo,
+      dado pessoal ou publicação. Produtor não mescla.
+
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
+    area: "Gestão"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Concluída com evidência em 2026-12-15. Aceite do mestre conferido
+      item a item contra a main c752eb21: tamanho P/M/G em toda tarefa
+      aberta, previsão por throughput dos diários (método VTX-030),
+      data-base no diário mais recente, tests/test_previsao_backlog.py
+      (janela, dia ativo, primeira conclusão, aguardando sem data,
+      ciclo rejeitado, tarefas distintas versus unidades de esforço e
+      paridade do ROADMAP com o gerador), validar_backlog recusando
+      tamanho fora de P/M/G e gerar_roadmap escrevendo a seção de
+      previsão. Lacuna do filtro de pilotos fechada neste pacote: o
+      resumo passa a trazer o subtotal executável fora dos pilotos
+      F11/F13, com tarefas, unidades e datas otimista/realista
+      próprias e teste sintético; os pilotos seguem nas linhas por
+      fase e nos totais gerais. Método registrado em
+      knowledge/gestao/estimativas.md §3.1. Evidência em
+      docs/evidencias/vtx-248-previsao-roadmap-2026-12-15.md. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. VTX-248 concluída com evidência, sujeita a CI
+      verde e veredito independente na HEAD final exata antes do merge
+      sequencial. Sem A2, custo, conta nova, segredo, dado pessoal,
+      publicação ou deploy. Produtor não mescla.
+
+  - id: VTX-012
+    titulo: "Scrum e Kanban adaptados a agentes"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Fechamento com a evidência de uso real que faltava, em
+      docs/evidencias/vtx-012-uso-real-2026-12-15.md, sobre a main
+      dcb6aa5f (77 pendentes; 76 com este fechamento): quadro do diário
+      do dia com 32 concluídas, 9 em andamento parciais nomeadas e
+      VTX-030 aguardando; throughput
+      reproduzido dos diários pelo método de estimativas (janela de 28
+      dias, 12 dias ativos, P50 8,5 e P15 5,9 tarefas por dia ativo,
+      conferindo com a previsão do ROADMAP gerado); eventos assíncronos
+      por artefato, WIP = 1 por agente em áreas disjuntas, DoR/DoD,
+      retrospectiva com a ação de despachar tarefa inteira em vez de
+      incrementos e checklist do Orquestrador preenchido. Testes de
+      consistência em tests/test_scrum_kanban_agentes.py derivam a série
+      e o quadro dos artefatos. Limites declarados: tempo de ciclo por
+      item, retrabalho consolidado e capacidade/cota não medidos; uso em
+      projeto de cliente é das tarefas de fluxo, fora do aceite.
+      VTX-012 concluída com evidência. ROADMAP só pelo gerador oficial
+      no mesmo diff. Sem A2, custo, conta nova, segredo, dado pessoal
+      ou publicação. Produtor não mescla.
+
+  - id: VTX-011
+    titulo: "Engenharia de requisitos"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Fechamento com evidência: o documento operacional
+      knowledge/processos/engenharia-de-requisitos.md (IDs estáveis, ciclo
+      de vida, registro mínimo, verificação versus validação, matriz de
+      rastreabilidade, NFRs mensuráveis, checklist de qualidade e controle
+      de baseline) foi entregue pelo PR #216, merge fb33ac2d, com CI e
+      revisão independente, e consta do knowledge/INDEX.md. Este pacote
+      aplica o documento de ponta a ponta num exercício sintético
+      (docs/evidencias/vtx-011-exercicio-requisitos-2026-12-15.md):
+      registro mínimo com oito itens e estados só do ciclo de vida,
+      premissa mantida como proposto, implementado distinto de
+      verificado, critério Gherkin, NFR com contexto/métrica/limiar/
+      carga/método, matriz fonte até evidência, mudança de baseline com
+      impacto e aprovação, checklist conferida. Testes de consistência do
+      exercício em tests/test_engenharia_requisitos.py. Limite fora do
+      aceite: uso em projeto real com PRD aprovado acontece nas tarefas de
+      fluxo que consomem o documento. ROADMAP regenerado só pelo gerador
+      oficial no mesmo diff. Sem A2, custo, conta nova, segredo, dado
+      pessoal ou publicação. Produtor não mescla.
+
+  - id: VTX-206
+    titulo: "Enriquecer AGENTS.md e regras por papel só quando o uso real mostrar lacuna"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Lacuna observada na operação real de 2026-12-15: valor sintético de
+      teste em formato de credencial (PR #502/VTX-293, regra
+      generic-api-key, commit 77af4c40; PR #507/VTX-139, regra
+      curl-auth-header, commit 9127925d) fez o gitleaks, que varre o
+      histórico de todas as refs, derrubar o qualidade/ci-required de PRs
+      alheios, exigindo fingerprint exato no .gitleaksignore; AGENTS.md e
+      a regra de execução só diziam sem segredo, sem orientar o caso
+      sintético. Ajuste pontual nas regras já existentes, sem terceira
+      camada: AGENTS.md (Conduta) e .cursor/rules/papeis/execucao.mdc
+      mandam montar valor sintético em tempo de execução, nunca como
+      literal, e reservam fingerprint a falso positivo histórico exato e
+      justificado, sem afrouxar regra. Evidência em
+      docs/evidencias/vtx-206-lacuna-valor-sintetico-2026-12-15.md;
+      testes de contrato e de caminhos em tests/test_agents_md.py,
+      incluindo VTX-053 a VTX-056 permanecendo canceladas, conforme o
+      aceite. VTX-206 concluída com evidência; ROADMAP regenerado só pelo
+      gerador oficial no mesmo diff. Sem A2, custo, conta nova, segredo,
+      dado pessoal ou publicação; produtor não mescla.
+
+  - id: VTX-207
+    titulo: "Detalhar agents/*.md quando um projeto real mostrar a lacuna"
+    area: "Diretrizes"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência: a operação real do vtx-core em 2026-12-15
+      mostrou a lacuna — agents/revisor.md dizia que o revisor não altera
+      a implementação revisada e não faz merge manual, contra a decisão
+      de Samuel (2026-12-15) de o revisor corrigir o PR em revisão,
+      inclusive CI vermelho, sincronizar com a main, regenerar o ROADMAP
+      somente pelo gerador oficial, registrar a correção, dar veredito
+      na HEAD final exata e mesclar sequencialmente, sem devolver ao
+      produtor, ampliar escopo ou executar A2. Detalhe pontual só em
+      agents/revisor.md, sem camada paralela e sem tocar a tabela de
+      Recursos; evidência em
+      docs/evidencias/vtx-207-lacuna-revisor-2026-12-15.md e contrato em
+      tests/test_papel_revisor.py (correção/merge autorizados nas
+      condições decididas, proibição antiga ausente, produtor não revisa
+      nem mescla o próprio PR, limites A2/A3 preservados). VTX-039 a
+      VTX-046 e VTX-182 conferidas canceladas no mestre sobre a main
+      6804e376; nenhuma reaberta. Identidade distinta do revisor segue
+      na VTX-227. ROADMAP regenerado somente pelo gerador oficial
+      scripts/gerar_roadmap.py no mesmo diff pelo revisor, se a paridade
+      o exigir. Sujeita a CI verde e veredito independente na HEAD final
+      exata antes do merge sequencial. Sem A2, custo, conta, segredo,
+      dado pessoal ou publicação. Produtor não mescla.

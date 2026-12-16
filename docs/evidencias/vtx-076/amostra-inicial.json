@@ -1,0 +1,46 @@
+{
+  "data_coleta_inicial": "2026-12-14",
+  "head_main_consultada": "f46004ad4e7eedd09c3ac11649da99227728b935",
+  "periodo_de_coleta": {
+    "inicio": "2026-12-15",
+    "fim": "2027-01-13"
+  },
+  "historico_git_por_arquivo": {
+    "scripts/pacote_contexto.py": {
+      "commits_que_tocaram_arquivo": 9,
+      "commits": [
+        "5858e6d6b47bf0848dab80b3f02737749ca28f6c",
+        "cd0c070882dfded9ebe35521b1a0676b349854e6",
+        "0a1e262342db380dc340f16327267e4a61262b08",
+        "4638a69de1b2b4cc1d31417757388aa2401be488",
+        "7838a7739a3197cf575a17d29e22b21da639e47d",
+        "4f2ea99a30f83c34dd38b1c8b7e1d3af98000f77",
+        "10b191ab1e9abdb26937ce8c0d3ce5d02308afbe",
+        "15f3a0bb110fb1c8058773f1a371f85eb41e5683",
+        "c423530799f7a4f832d3886f75f8bfd95f0f4a8b"
+      ]
+    },
+    "scripts/gerar_roadmap.py": {
+      "commits_que_tocaram_arquivo": 6,
+      "commits": [
+        "922afa3498d7728b513fe80a25ba36bb2dfa9e05",
+        "cfc68c7cf554668c6805a5b50b3e919ca0e600d7",
+        "a2777afc725b4bdc0f8727190bfb9f89d71eb6c3",
+        "2e3aebcf69169a3fafddb6faf97f3c38b2e4d163",
+        "1cf14c9d61c2273f72ec3a51de5c0444618b8ce4",
+        "77b575514b9e6e6c8efab90a3a2097d8e3773b0a"
+      ]
+    },
+    "core/agente/telemetria.py": {
+      "commits_que_tocaram_arquivo": 2,
+      "commits": [
+        "17c38e6bffe0bcf2fafce5051ed9ec08e4d6e686",
+        "b8128953c79f73bf77bfe9c1afe10ce26d289a0e"
+      ]
+    }
+  },
+  "invocacoes_observadas": 0,
+  "comparacoes_de_tokens": 0,
+  "economia_de_tokens": null,
+  "interpretacao": "Os commits por arquivo medem manutencao do codigo, nao invocacoes. Nenhum log de execucao versionado e elegivel foi localizado na amostra inicial; portanto frequencia real e economia de tokens permanecem sem medicao."
+}
