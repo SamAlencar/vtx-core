@@ -62,13 +62,13 @@ acesso, conta ou log real:
 
 ## Testes
 
-`tests/test_registrar_uso_acesso.py` (7 testes): resposta
+`tests/test_registrar_uso_acesso.py` (8 testes após a correção de revisão): resposta
 quem/acesso/quando/para quê com filtros; evento negado registrado;
 conformidade com schema + validador existentes; adulteração e remoção
 quebram a cadeia; registrar recusa cadeia já quebrada; segredo/dado
 pessoal recusados sem eco (8 casos); CLI registrar/verificar/consultar
 e recusa sem gravar. Rodados junto de `tests.test_auditoria_acessos`:
-16 testes OK localmente.
+16 testes OK localmente na entrega do produtor; o revisor rodou os 8 testes do registrador localmente (OK) após as correções abaixo.
 
 ## Limites nomeados (fora do aceite literal)
 
@@ -86,3 +86,20 @@ e recusa sem gravar. Rodados junto de `tests.test_auditoria_acessos`:
 
 Sem segredo, dado pessoal, custo, deploy, publicação ou A2. Produtor
 não mescla.
+
+## Correções da revisão independente
+
+- `lint-python` vermelho (RUF100): removidos os dois `noqa: E402` não
+  usados no teste.
+- `qualidade` vermelho (gitleaks, 1 achado): o valor sintético de teste
+  após a palavra de credencial na finalidade disparava a regra
+  `generic-api-key`. Não é segredo real; o teste passou a montar o valor
+  em tempo de execução e o achado histórico do commit do produtor foi
+  registrado por fingerprint exato em `.gitleaksignore` (o gitleaks
+  varre o histórico inteiro), sem afrouxar nenhuma regra.
+- Endurecimento do registrador: `event_id` fora do padrão `evt-...` é
+  recusado (antes um chamador da API poderia embutir valor arbitrário
+  nesse campo), `event_id` repetido é recusado, leitura da cadeia +
+  acréscimo sob trava exclusiva do arquivo e permissão 0600 garantida
+  mesmo em arquivo preexistente mais aberto, com teste novo cobrindo os
+  três pontos.

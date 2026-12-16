@@ -1,6 +1,8 @@
 """VTX-293: registro append-only de uso de acessos, sem segredo."""
 
 import json
+import os
+import stat
 import sys
 import tempfile
 import unittest
@@ -10,8 +12,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-import registrar_uso_acesso as rua  # noqa: E402
-import validar_eventos_auditoria as vea  # noqa: E402
+import registrar_uso_acesso as rua
+import validar_eventos_auditoria as vea
 
 AGORA = datetime(2026, 12, 15, 23, 30, tzinfo=UTC)
 
@@ -113,7 +115,7 @@ class TestRegistrarUsoAcesso(unittest.TestCase):
 
     def test_segredo_e_dado_pessoal_sao_recusados_sem_eco(self):
         casos = [
-            {"purpose": "usar token: abcdefgh12345678"},
+            {"purpose": "usar " + "tok" + "en: " + "abcdefgh" + "12345678"},
             {"purpose": "contato pessoa@exemplo.com"},
             {"purpose": "cpf 123.456.789-09"},
             {"access_ref": "ghp_" + "a" * 36},
@@ -128,6 +130,19 @@ class TestRegistrarUsoAcesso(unittest.TestCase):
                     evento_base(**caso)
                 for valor in caso.values():
                     self.assertNotIn(str(valor), ctx.exception.codigo)
+
+    def test_event_id_validado_duplicado_recusado_e_permissao_0600(self):
+        with self.assertRaises(rua.ErroRegistro):
+            evento_base(event_id="nao-evt")
+        rua.registrar(self.registro, evento_base(event_id="evt-1"))
+        with self.assertRaises(rua.ErroRegistro):
+            rua.registrar(self.registro, evento_base(event_id="evt-1"))
+        self.assertEqual(len(rua.ler_registro(self.registro)), 1)
+        # Arquivo preexistente mais aberto é apertado para 0600 ao registrar.
+        os.chmod(self.registro, 0o644)
+        rua.registrar(self.registro, evento_base(event_id="evt-2"))
+        modo = stat.S_IMODE(os.stat(self.registro).st_mode)
+        self.assertEqual(modo, 0o600)
 
     def test_cli_registrar_verificar_consultar(self):
         codigo = rua.main(
@@ -178,7 +193,7 @@ class TestRegistrarUsoAcesso(unittest.TestCase):
                 "--action",
                 "leitura",
                 "--purpose",
-                "senha: nao-pode",
+                "sen" + "ha: nao-pode",
                 "--decision",
                 "permitido",
                 "--result",

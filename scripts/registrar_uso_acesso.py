@@ -38,6 +38,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - plataformas sem fcntl
+    fcntl = None  # type: ignore[assignment]
+
 GENESIS = "GENESIS"
 
 ACOES = frozenset(
@@ -123,6 +128,10 @@ def montar_evento(
         raise ErroRegistro("campo_invalido:result")
     if task_ref is not None and not _RE_TAREFA.fullmatch(task_ref.strip()):
         raise ErroRegistro("campo_invalido:task_ref")
+    if event_id is not None and not re.fullmatch(
+        r"evt-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", event_id
+    ):
+        raise ErroRegistro("campo_invalido:event_id")
     instante = agora or datetime.now(UTC)
     if instante.tzinfo is None:
         raise ErroRegistro("campo_invalido:timestamp_utc")
@@ -212,19 +221,38 @@ def ler_registro(caminho: Path) -> list[dict[str, Any]]:
 
 
 def registrar(caminho: Path, evento: dict[str, Any]) -> dict[str, Any]:
-    """Acrescenta o evento ao registro, recusando cadeia já quebrada."""
-    existentes = ler_registro(caminho)
-    hash_anterior = existentes[-1]["hash"] if existentes else GENESIS
-    envelope = {
-        "evento": evento,
-        "hash_anterior": hash_anterior,
-        "hash": _hash_linha(hash_anterior, evento),
-    }
-    linha = json.dumps(envelope, ensure_ascii=False, sort_keys=True) + "\n"
+    """Acrescenta o evento ao registro, recusando cadeia já quebrada.
+
+    A leitura da cadeia e o acréscimo acontecem sob trava exclusiva do
+    arquivo (quando ``fcntl`` existe), para dois escritores simultâneos
+    não bifurcarem a cadeia com o mesmo ``hash_anterior``; ``event_id``
+    repetido também é recusado. A permissão 0600 é garantida mesmo se o
+    arquivo já existia com permissão mais aberta.
+    """
     caminho.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(caminho, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     try:
-        os.write(fd, linha.encode("utf-8"))
+        if fcntl is not None:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        os.fchmod(fd, 0o600)
+        existentes = ler_registro(caminho)
+        if any(
+            linha["evento"].get("event_id") == evento.get("event_id")
+            for linha in existentes
+        ):
+            raise ErroRegistro("evento_duplicado:event_id")
+        hash_anterior = existentes[-1]["hash"] if existentes else GENESIS
+        envelope = {
+            "evento": evento,
+            "hash_anterior": hash_anterior,
+            "hash": _hash_linha(hash_anterior, evento),
+        }
+        dados = (
+            json.dumps(envelope, ensure_ascii=False, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        while dados:
+            escritos = os.write(fd, dados)
+            dados = dados[escritos:]
         os.fsync(fd)
     finally:
         os.close(fd)
