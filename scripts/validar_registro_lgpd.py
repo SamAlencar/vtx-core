@@ -8,8 +8,8 @@ artigo compativel com a classe do dado, papeis, sistemas/pais, acesso por
 funcao e ambiente, retencao com prazo ou evento de termino, eliminacao com
 ciclo de backup, direitos/incidentes e checklist de entrega sem item
 pendente. Placeholder, finalidade generica, retencao indefinida, acesso
-generico, acesso de desenvolvimento/QA/agente de IA a conteudo de producao
-sem excecao aprovada, transferencia internacional sem mecanismo e dado
+generico, acesso de desenvolvimento/QA/agente de IA a producao
+sem excecao aprovada (qualquer operacao, inclusive em texto livre), transferencia internacional sem mecanismo e dado
 pessoal real no proprio registro reprovam a validacao.
 
 O validador confere completude e coerencia interna; nao escolhe base legal,
@@ -22,6 +22,7 @@ Uso: python scripts/validar_registro_lgpd.py <registro.yaml>
 import argparse
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import yaml
@@ -70,7 +71,18 @@ OPERACOES = {
 }
 AMBIENTES = {"producao", "homologacao", "desenvolvimento"}
 FUNCOES_GENERICAS = {"todos", "equipe", "admin", "administrador", "geral", "usuarios"}
-FUNCOES_SEM_CONTEUDO_PRODUCAO = {"desenvolvimento", "qa", "agente_ia"}
+TOKENS_GENERICOS = {"todos", "todas", "equipe", "admin", "geral", "usuarios"}
+TOKENS_SEM_PRODUCAO = {
+    "desenvolvimento",
+    "desenvolvedor",
+    "desenvolvedores",
+    "dev",
+    "qa",
+    "quality",
+    "assurance",
+    "teste",
+    "testes",
+}
 ACOES_VENCIMENTO = {"eliminar", "anonimizar", "bloquear"}
 EVENTOS_TERMINO = {
     "encerramento_contrato",
@@ -99,7 +111,20 @@ FINALIDADES_GENERICAS = {
     "uso interno",
     "funcionamento do sistema",
 }
-PADRAO_CPF = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
+PADRAO_CPF = re.compile(r"\b(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})\b")
+PADRAO_PLACEHOLDER = re.compile(
+    r"<[^>]+>|\b(?:todo|fixme|xxx|tbd)\b|a preencher|preencher depois|lorem ipsum",
+    re.IGNORECASE,
+)
+ITENS_NAO_DISPENSAVEIS = {
+    "inventario_finalidade_base_legal",
+    "papeis_controlador_operador",
+    "retencao_eliminacao",
+    "matriz_acesso",
+    "direitos_titular",
+    "incidente_runbook",
+    "pendencias_aceite_controlador",
+}
 PADRAO_EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]+\b")
 PADRAO_PRAZO = re.compile(r"^\d+\s+(dias|meses|anos)$")
 
@@ -108,11 +133,36 @@ def _texto(valor: object) -> str:
     return valor.strip() if isinstance(valor, str) else ""
 
 
+def _normalizar(texto: str) -> str:
+    sem_acento = "".join(
+        caractere
+        for caractere in unicodedata.normalize("NFKD", texto)
+        if not unicodedata.combining(caractere)
+    )
+    return re.sub(r"[^a-z0-9]+", "_", sem_acento.casefold()).strip("_")
+
+
+def _funcao_generica(funcao: str) -> bool:
+    normalizada = _normalizar(funcao)
+    return normalizada in FUNCOES_GENERICAS or bool(set(normalizada.split("_")) & TOKENS_GENERICOS)
+
+
+def _funcao_sem_producao(funcao: str) -> bool:
+    tokens = set(_normalizar(funcao).split("_"))
+    return bool(
+        tokens & TOKENS_SEM_PRODUCAO
+        or {"agente", "ia"} <= tokens
+        or {"inteligencia", "artificial"} <= tokens
+        or tokens == {"ia"}
+    )
+
+
 def _strings(valor: object):
     if isinstance(valor, str):
         yield valor
     elif isinstance(valor, dict):
-        for item in valor.values():
+        for chave, item in valor.items():
+            yield from _strings(chave)
             yield from _strings(item)
     elif isinstance(valor, list):
         for item in valor:
@@ -136,7 +186,7 @@ def _validar_acesso(erros: list[str], contexto: str, acesso: object) -> None:
             erros.append(f"{onde}: deve ser um mapa funcao/ambiente/operacoes/justificativa")
             continue
         funcao = _exigir_texto(erros, onde, "funcao", item.get("funcao"))
-        if funcao.casefold() in FUNCOES_GENERICAS:
+        if _funcao_generica(funcao):
             erros.append(f"{onde}: funcao generica nao e acesso por funcao: {funcao!r}")
         ambiente = _texto(item.get("ambiente"))
         if ambiente not in AMBIENTES:
@@ -149,19 +199,22 @@ def _validar_acesso(erros: list[str], contexto: str, acesso: object) -> None:
             if operacao not in OPERACOES:
                 erros.append(f"{onde}: operacao fora do vocabulario: {operacao!r}")
         _exigir_texto(erros, onde, "justificativa", item.get("justificativa"), minimo=15)
-        if (
-            funcao.casefold() in FUNCOES_SEM_CONTEUDO_PRODUCAO
-            and ambiente == "producao"
-            and {"consulta", "exportacao"} & set(operacoes)
-        ):
+        if _funcao_sem_producao(funcao) and ambiente == "producao" and operacoes:
             excepcional = item.get("excepcional")
             if not isinstance(excepcional, dict):
                 erros.append(
-                    f"{onde}: {funcao} com consulta/exportacao em producao exige "
-                    "excecao com justificativa, janela e aprovacao"
+                    f"{onde}: {funcao} com acesso a producao exige excecao com "
+                    "justificativa, escopo, janela, responsavel, trilha de auditoria e aprovacao"
                 )
             else:
-                for campo in ("justificativa", "janela", "aprovacao"):
+                for campo in (
+                    "justificativa",
+                    "escopo",
+                    "janela",
+                    "responsavel",
+                    "trilha_auditoria",
+                    "aprovacao",
+                ):
                     _exigir_texto(erros, onde, f"excepcional.{campo}", excepcional.get(campo), minimo=8)
 
 
@@ -180,7 +233,7 @@ def _validar_registro(erros: list[str], registro: object, vistos: set[str], pare
     categoria = _exigir_texto(erros, contexto, "categoria", registro.get("categoria"), minimo=10)
     _exigir_texto(erros, contexto, "titulares", registro.get("titulares"), minimo=5)
     finalidade = _exigir_texto(erros, contexto, "finalidade", registro.get("finalidade"), minimo=25)
-    if finalidade.casefold() in FINALIDADES_GENERICAS:
+    if any(_normalizar(generica) in _normalizar(finalidade) for generica in FINALIDADES_GENERICAS):
         erros.append(f"{contexto}: finalidade generica nao sustenta tratamento: {finalidade!r}")
     _exigir_texto(erros, contexto, "necessidade", registro.get("necessidade"), minimo=20)
     par = (categoria.casefold(), finalidade.casefold())
@@ -198,6 +251,9 @@ def _validar_registro(erros: list[str], registro: object, vistos: set[str], pare
         base = {}
     hipotese = _texto(base.get("hipotese"))
     artigo = base.get("artigo")
+    if type(artigo) is not int:
+        erros.append(f"{contexto}: base_legal.artigo deve ser inteiro: {artigo!r}")
+        artigo = None
     if classe in ARTIGOS_POR_CLASSE and artigo not in ARTIGOS_POR_CLASSE[classe]:
         erros.append(
             f"{contexto}: artigo {artigo!r} incompativel com a classe {classe!r} "
@@ -256,6 +312,8 @@ def _validar_registro(erros: list[str], registro: object, vistos: set[str], pare
     prazo = _texto(retencao.get("prazo_ou_evento"))
     if prazo.casefold() in {"indefinido", "indeterminado", "permanente"}:
         erros.append(f"{contexto}: retencao indefinida nao e prazo nem evento de termino")
+    elif PADRAO_PRAZO.fullmatch(prazo) and int(prazo.split()[0]) < 1:
+        erros.append(f"{contexto}: prazo_ou_evento deve ser positivo: {prazo!r}")
     elif not (PADRAO_PRAZO.fullmatch(prazo) or prazo in EVENTOS_TERMINO):
         erros.append(
             f"{contexto}: prazo_ou_evento deve ser '<n> dias|meses|anos' ou evento "
@@ -281,7 +339,12 @@ def validar(dados: object) -> list[str]:
         return ["registro deve ser um mapa YAML com projeto, registros e checklist_entrega"]
 
     for texto in _strings(dados):
-        if "[" in texto or "]" in texto or texto.strip().casefold() in {"tbd", "a definir", "xxx"}:
+        if (
+            "[" in texto
+            or "]" in texto
+            or texto.strip().casefold() in {"tbd", "a definir", "xxx"}
+            or PADRAO_PLACEHOLDER.search(texto)
+        ):
             erros.append(f"placeholder nao preenchido no registro: {texto.strip()!r}")
         if PADRAO_CPF.search(texto) or PADRAO_EMAIL.search(texto):
             erros.append("registro nao deve conter dado pessoal real (padrao de CPF ou e-mail encontrado)")
@@ -300,6 +363,8 @@ def validar(dados: object) -> list[str]:
         ("data", 8),
     ):
         _exigir_texto(erros, "projeto", campo, projeto.get(campo), minimo=minimo)
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", _texto(projeto.get("data"))):
+        erros.append("projeto: data deve seguir AAAA-MM-DD")
     ambientes = projeto.get("ambientes")
     if not isinstance(ambientes, list) or not ambientes or not set(ambientes) <= AMBIENTES:
         erros.append(f"projeto: ambientes deve ser lista nao vazia de {sorted(AMBIENTES)}")
@@ -313,7 +378,9 @@ def validar(dados: object) -> list[str]:
             erros.append(f"secao '{secao}' ausente")
             continue
         for campo in campos:
-            _exigir_texto(erros, secao, campo, bloco.get(campo), minimo=5)
+            valor = _exigir_texto(erros, secao, campo, bloco.get(campo), minimo=5)
+            if campo == "responsavel_funcao" and _funcao_generica(valor):
+                erros.append(f"{secao}: responsavel_funcao generica: {valor!r}")
 
     registros = dados.get("registros")
     if not isinstance(registros, list) or not registros:
@@ -339,6 +406,8 @@ def validar(dados: object) -> list[str]:
             elif status == "concluido":
                 _exigir_texto(erros, f"checklist {item}", "evidencia", entrada.get("evidencia"), minimo=10)
             elif status == "nao_aplicavel":
+                if item in ITENS_NAO_DISPENSAVEIS:
+                    erros.append(f"checklist_entrega: item obrigatorio nao pode ser nao_aplicavel: {item}")
                 _exigir_texto(erros, f"checklist {item}", "justificativa", entrada.get("justificativa"), minimo=15)
             else:
                 erros.append(f"checklist_entrega: status invalido em {item}: {status!r}")

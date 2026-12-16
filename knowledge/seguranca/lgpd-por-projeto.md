@@ -65,7 +65,7 @@ Para cada finalidade, registrar também a origem do dado, operações realizadas
 
 ### 3.2 Registro verificável por máquina
 
-A tabela acima tem uma forma estruturada equivalente em YAML, validada de forma fail-closed por `scripts/validar_registro_lgpd.py` (uso: `python scripts/validar_registro_lgpd.py <registro.yaml>`). O validador reprova, entre outros: placeholder não preenchido, finalidade genérica, base legal com artigo incompatível com a classe do dado (comum no art. 7º, sensível no art. 11, criança/adolescente no art. 14), legítimo interesse sem balanceamento, consentimento sem forma de revogação, retenção “indefinida” ou sem prazo/evento de término, acesso por função genérica, consulta/exportação de conteúdo de produção por desenvolvimento, QA ou agente de IA sem exceção justificada com janela e aprovação, sistema fora do Brasil sem mecanismo de transferência, checklist de entrega com item pendente ou ausente e dado pessoal real (padrão de CPF ou e-mail) dentro do próprio registro.
+A tabela acima tem uma forma estruturada equivalente em YAML, validada de forma fail-closed por `scripts/validar_registro_lgpd.py` (uso: `python scripts/validar_registro_lgpd.py <registro.yaml>`). O validador reprova, entre outros: placeholder não preenchido, finalidade genérica, base legal com artigo incompatível com a classe do dado (comum no art. 7º, sensível no art. 11, criança/adolescente no art. 14), legítimo interesse sem balanceamento, consentimento sem forma de revogação, retenção “indefinida” ou sem prazo/evento de término, acesso por função genérica (inclusive em texto livre, como “todos os operadores”), qualquer operação em produção por desenvolvimento, QA ou agente de IA — também quando a função vem escrita em texto livre, como “agente de IA” ou “desenvolvedor”, e não só consulta/exportação — sem exceção com justificativa, escopo, janela, responsável, trilha de auditoria e aprovação, sistema fora do Brasil sem mecanismo de transferência, checklist de entrega com item pendente ou ausente e dado pessoal real (padrão de CPF ou e-mail) dentro do próprio registro.
 
 O exemplo completo e sintético — projeto, cliente, controlador, operador e decisões fictícios, só categorias, nenhum dado pessoal real — está em `docs/evidencias/vtx-291-registro-sintetico.yaml` e é exercitado por `tests/test_registro_lgpd.py`, inclusive nos controles negativos. O validador confere completude e coerência interna do registro; ele não escolhe base legal, não certifica conformidade e não substitui a decisão do controlador nem a aprovação A2 de Samuel. Registro de projeto real nasce no repositório daquele cliente, preenchido a partir deste modelo.
 
@@ -179,7 +179,7 @@ A evidência deve ser sanitizada: usar referências opacas, IDs de tarefa, nomes
 
 ## 10. Checklist de execução e entrega
 
-O checklist de entrega também é item obrigatório do registro estruturado da seção 3.2: item `pendente` ou ausente reprova no validador e bloqueia a entrega; `nao_aplicavel` exige justificativa e `concluido` exige evidência.
+O checklist de entrega também é item obrigatório do registro estruturado da seção 3.2: item `pendente` ou ausente reprova no validador e bloqueia a entrega; `nao_aplicavel` exige justificativa e `concluido` exige evidência. Itens centrais do aceite — inventário/finalidade/base legal, papéis, retenção/eliminação, matriz de acesso, direitos do titular, runbook de incidente e pendências/aceite do controlador — não podem ser marcados `nao_aplicavel`.
 
 ### Antes de desenvolver ou integrar
 

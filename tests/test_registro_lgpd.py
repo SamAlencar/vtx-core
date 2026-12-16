@@ -99,7 +99,10 @@ class TestRegistroLgpd(unittest.TestCase):
         self.assertTrue(any("exige excecao" in erro for erro in validar(dados)))
         dados["registros"][0]["acesso"][-1]["excepcional"] = {
             "justificativa": "incidente simulado com escopo minimo",
+            "escopo": "somente metadados da conta ficticia afetada",
             "janela": "janela simulada de uma hora",
+            "responsavel": "suporte_operacao",
+            "trilha_auditoria": "registro opaco do acesso excepcional simulado",
             "aprovacao": "aprovacao simulada registrada",
         }
         self.assertEqual(validar(dados), [])
@@ -132,6 +135,57 @@ class TestRegistroLgpd(unittest.TestCase):
         erros = validar(dados)
         self.assertTrue(any("id duplicado" in erro for erro in erros))
         self.assertTrue(any("categoria/finalidade duplicada" in erro for erro in erros))
+
+    def test_contornos_de_texto_livre_e_checklist_reprovam(self):
+        # Funcao restrita escrita em texto livre nao contorna a regra de producao,
+        # nem com operacao destrutiva em vez de consulta/exportacao.
+        for funcao, operacoes in (
+            ("agente de IA", ["consulta"]),
+            ("desenvolvedor", ["eliminacao"]),
+            ("agente_ia", ["eliminacao", "compartilhamento"]),
+            ("quality assurance", ["alteracao"]),
+        ):
+            with self.subTest(funcao=funcao):
+                dados = carregar_exemplo()
+                dados["registros"][0]["acesso"].append(
+                    {
+                        "funcao": funcao,
+                        "ambiente": "producao",
+                        "operacoes": operacoes,
+                        "justificativa": "acesso direto a dados reais em producao",
+                    }
+                )
+                self.assertTrue(any("exige excecao" in erro for erro in validar(dados)))
+        dados = carregar_exemplo()
+        dados["registros"][0]["acesso"][0]["funcao"] = "todos os operadores"
+        self.assertTrue(any("funcao generica" in erro for erro in validar(dados)))
+        dados = carregar_exemplo()
+        dados["direitos_titular"]["responsavel_funcao"] = "todos"
+        self.assertTrue(any("responsavel_funcao generica" in erro for erro in validar(dados)))
+        dados = carregar_exemplo()
+        dados["projeto"]["controlador"] = "<preencher controlador> TODO"
+        self.assertTrue(any("placeholder" in erro for erro in validar(dados)))
+        dados = carregar_exemplo()
+        dados["registros"][0]["evidencia"] = "titular 12345678901 conferido no desenho"
+        self.assertTrue(any("dado pessoal real" in erro for erro in validar(dados)))
+        dados = carregar_exemplo()
+        dados["registros"][0]["retencao"]["prazo_ou_evento"] = "0 dias"
+        self.assertTrue(any("prazo_ou_evento deve ser positivo" in erro for erro in validar(dados)))
+        dados = carregar_exemplo()
+        dados["registros"][0]["finalidade"] = (
+            "melhorar o servico para todos os usuarios da plataforma sempre"
+        )
+        self.assertTrue(any("finalidade generica" in erro for erro in validar(dados)))
+        dados = carregar_exemplo()
+        dados["registros"][0]["base_legal"]["artigo"] = 7.0
+        self.assertTrue(any("artigo deve ser inteiro" in erro for erro in validar(dados)))
+        dados = carregar_exemplo()
+        for item in dados["checklist_entrega"]:
+            dados["checklist_entrega"][item] = {
+                "status": "nao_aplicavel",
+                "justificativa": "nao se aplica a este projeto simulado",
+            }
+        self.assertTrue(any("nao pode ser nao_aplicavel" in erro for erro in validar(dados)))
 
     def test_guia_aponta_validador_e_exemplo(self):
         texto = GUIA.read_text(encoding="utf-8")
