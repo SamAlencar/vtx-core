@@ -799,3 +799,32 @@ tarefas:
     responsavel: "agente-produtor"
     notas: |
       Concluída com evidência. O guia knowledge/engenharia/arquitetura-de-software.md, o INDEX e o roteamento já estavam na main e a conclusão já constava em backlog/2026-10-20.yaml; este PR reconcilia o status mestre (estava "a fazer") e reforça o fechamento com exercício sintético em docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md (3 metas mensuráveis, comparação de estilos, C4 níveis 1 e 2 em Mermaid, ADR com contexto/decisão/alternativas/consequências, riscos e rastreabilidade) e teste contratual em tests/test_arquitetura_software.py. ROADMAP regenerado somente pelo gerador oficial scripts/gerar_roadmap.py. Limites: exercício inteiramente fictício, não prova arquitetura implantada, desempenho ou disponibilidade reais. Sem arquitetura de produção, fornecedor, gasto, segredo, dado pessoal, publicação, deploy ou A2. Produtor não mescla.
+  - id: VTX-090
+    titulo: "Painel Markdown (semana 1): portfólio, fases e progresso"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 94cdb779. O painel
+      já estava implementado e integrado em vtx-acompanhamento/painel/ pelo
+      PR #4 daquele repositório (merge 219f5f74 em 2026-12-15, HEAD revisada
+      fadd9f96): gerador/painel.py gera portfolio.md (progresso global,
+      elegíveis, bloqueadas) e fases.md (progresso por fase, canceladas fora
+      do denominador) do JSON privado VTX-089, somente leitura, fora da
+      árvore Git e com modo 0600; faltava reconciliar este backlog, que
+      seguia a fazer. Lacunas fechadas no PR #6 do vtx-acompanhamento:
+      fonte e data da coleta no cabeçalho dos dois relatórios (fases.md não
+      citava nenhuma), comando documentado python3 gerador/painel.py
+      corrigido (falhava com ModuleNotFoundError) e evidência em
+      painel/EVIDENCIA-VTX-090.md. Validação com dados reais em 2026-12-16,
+      saída fora da árvore e não versionada: JSON com 302 tarefas, progresso
+      78% (209/269 não canceladas), pendentes do painel iguais aos 60 do
+      ROADMAP na mesma coleta, divergência zero; 7 testes sintéticos verdes
+      (tests.test_painel). Limites: relatório real privado e local, pois o
+      repositório está público temporariamente; status declarativo, sem
+      prova de execução ou saúde; não duplica o painel-central público
+      sanitizado; conexões/alertas são a VTX-117. ROADMAP somente pelo
+      gerador oficial scripts/gerar_roadmap.py. Sem A2 novo, custo, deploy,
+      publicação, segredo, dado pessoal ou mudança administrativa.
+      Produtor não mescla.
+    decisoes_a2: [A2-2026-001]
