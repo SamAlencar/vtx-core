@@ -247,6 +247,8 @@ class TestBootstrapProjeto(unittest.TestCase):
     def test_pre_commit_gitleaks_em_todos_os_tipos(self):
         """VTX-190: todo tipo gera .pre-commit-config.yaml igual ao da raiz (gitleaks na versão do CI)."""
         fonte = (RAIZ / ".pre-commit-config.yaml").read_bytes()
+        template = (RAIZ / "templates/projeto/.pre-commit-config.yaml").read_bytes()
+        self.assertEqual(template, fonte, "template deve carregar o hook da mesma fonte/versionamento")
         self.assertIn(b"v8.30.1", fonte)
         ci = (RAIZ / ".github/workflows/testes.yml").read_text(encoding="utf-8")
         self.assertIn('GITLEAKS_VERSION: "8.30.1"', ci)

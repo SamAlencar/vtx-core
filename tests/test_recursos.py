@@ -81,6 +81,23 @@ def validar_recurso(recurso):
         if exemplo.is_absolute() or ".." in exemplo.parts or not (ROOT / exemplo).is_file():
             erros.append(f"{rid}: exemplo_local deve apontar para arquivo existente dentro do repositório")
 
+    if recurso["status"] == "em avaliação":
+        curadoria = recurso.get("curadoria_vtx266")
+        if not isinstance(curadoria, dict):
+            erros.append(f"{rid}: curadoria_vtx266 obrigatória em avaliação")
+        else:
+            if curadoria.get("decisao") != "manter_em_avaliacao":
+                erros.append(f"{rid}: curadoria_vtx266.decisao deve ser manter_em_avaliacao")
+            for campo in ("motivo", "resultado"):
+                if not str(curadoria.get(campo, "")).strip():
+                    erros.append(f"{rid}: curadoria_vtx266.{campo} obrigatório")
+            if not str(curadoria.get("evidencia", "")).startswith(
+                "https://api.github.com/repos/"
+            ):
+                erros.append(f"{rid}: curadoria_vtx266.evidencia deve ser endpoint oficial")
+            if _data(curadoria.get("verificado_em")) is None:
+                erros.append(f"{rid}: curadoria_vtx266.verificado_em deve ser ISO")
+
     if recurso["status"] in {"descartado", "depreciado"}:
         for campo in ("motivo_rejeicao", "substituto"):
             if not str(recurso.get(campo, "")).strip():
@@ -163,6 +180,45 @@ class TestRecursos(unittest.TestCase):
                 erros = validar_recurso(recurso)
                 self.assertTrue(any("motivo_rejeicao" in erro for erro in erros))
                 self.assertTrue(any("substituto" in erro for erro in erros))
+
+    def test_curadoria_individual_dos_31_recursos_em_avaliacao(self):
+        caminho = ROOT / "knowledge/ferramentas/recursos.yaml"
+        itens = yaml.safe_load(caminho.read_text(encoding="utf-8"))["recursos"]
+        avaliacao = [r for r in itens if r["status"] == "em avaliação"]
+        self.assertEqual(len(avaliacao), 31)
+        evidencia = ROOT / "docs/evidencias/vtx-266-curadoria-31-recursos-2026-12-16.md"
+        self.assertTrue(evidencia.is_file())
+        texto_evidencia = evidencia.read_text(encoding="utf-8")
+        for recurso in avaliacao:
+            self.assertIn(f"`{recurso['id']}`", texto_evidencia)
+            self.assertIn(f"| `{recurso['id']}` | manter_em_avaliacao |", texto_evidencia)
+        for recurso in avaliacao:
+            with self.subTest(recurso=recurso["id"]):
+                curadoria = recurso.get("curadoria_vtx266")
+                self.assertIsInstance(curadoria, dict)
+                self.assertEqual(curadoria.get("decisao"), "manter_em_avaliacao")
+                self.assertTrue(curadoria.get("motivo", "").strip())
+                self.assertTrue(curadoria.get("resultado", "").strip())
+                self.assertTrue(curadoria.get("evidencia", "").startswith("https://api.github.com/repos/"))
+                self.assertEqual(curadoria.get("verificado_em"), "2026-12-16")
+                self.assertIn("não comprova compatibilidade funcional", curadoria["resultado"])
+
+    def test_em_avaliacao_sem_curadoria_falha(self):
+        recurso = {
+            "id": "exemplo", "nome": "Exemplo", "area": "mcp", "tipo": "mcp",
+            "link": "https://example.test", "licenca": "MIT",
+            "status": "em avaliação", "uso_agentes": "avaliar",
+            "riscos": "risco", "responsavel": "devops-sre",
+            "revisado_em": "2026-12-16",
+        }
+        self.assertTrue(any("curadoria_vtx266" in e for e in validar_recurso(recurso)))
+        recurso["curadoria_vtx266"] = {"decisao": "promover", "motivo": "x",
+                                       "resultado": "y", "evidencia": "https://example.test",
+                                       "verificado_em": "16/12/2026"}
+        erros = validar_recurso(recurso)
+        self.assertTrue(any("decisao" in e for e in erros))
+        self.assertTrue(any("evidencia" in e for e in erros))
+        self.assertTrue(any("verificado_em" in e for e in erros))
 
 
 if __name__ == "__main__":
