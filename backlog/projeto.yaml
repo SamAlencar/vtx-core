@@ -2151,6 +2151,7 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 10
+  tamanho: G
   status: em andamento
   entregavel: templates/api/
   notas: 'Auditoria §7 item 20 (id sugerido VTX-204, mapeado para VTX-202). Objetivo: atender integrações e APIs sem inventar estrutura. Arquivos afetados: templates/api/, bootstrap --tipo api. Critério de aceite: OpenAPI gerado, validação com Zod, teste de contrato e CI verde.'
