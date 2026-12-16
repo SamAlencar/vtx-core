@@ -32,8 +32,7 @@ ao med-hub como piloto interno.
   INDEX e roteamento, e os limites abertos continuam nomeados.
 - INDEX (entrada e intenção) e `roteamento.json`
   (`fora_roteamento`, referência especializada de engenharia, como as
-  demais da área). Sem registro novo no `catalogo.yaml`: entra na fila
-  de curadoria da VTX-300, sem reescrever contagens dela.
+  demais da área). Registro experimental no `catalogo.yaml` com evidência e limites; contagens da VTX-300 não reescritas além do registro novo.
 
 ## Limites fora do aceite
 
