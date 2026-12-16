@@ -1244,6 +1244,10 @@
     {
       "caminho": "knowledge/templates/vscode/README.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/engenharia/saas-multitenant-auth.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto e permanece acessível pelo INDEX."
     }
   ]
 }
