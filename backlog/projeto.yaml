@@ -3177,13 +3177,13 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 61
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: tests/test_paridade_agentes.py + knowledge/templates/vscode/README.md
   depende_de:
   - VTX-243
   - VTX-279
-  notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-07 a validar funcionalmente. Reaproveitar VTX-243 e tests/test_vscode_*.py, que já verificam paridade de customizações e arquivos. Escopo novo: matriz de cobertura por papel entre fonte canônica agents/*.md e adaptadores Cursor/Copilot, comparando responsabilidades, limites A0–A3, entradas/saídas e critérios de conclusão sem exigir igualdade textual. Aceite: testes nomeiam o adaptador/papel que omite requisito essencial e diferenças específicas de runtime ficam documentadas.'
+  notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), achado A-07 a validar funcionalmente. Reaproveitar VTX-243 e tests/test_vscode_*.py, que já verificam paridade de customizações e arquivos. Escopo novo: matriz de cobertura por papel entre fonte canônica agents/*.md e adaptadores Cursor/Copilot, comparando responsabilidades, limites A0–A3, entradas/saídas e critérios de conclusão sem exigir igualdade textual. Aceite: testes nomeiam o adaptador/papel que omite requisito essencial e diferenças específicas de runtime ficam documentadas. Concluída com evidência em 2026-12-15 (base 834c6296): matriz por papel (8 papéis + especialistas) em knowledge/templates/vscode/README.md e tests/test_paridade_agentes.py (8 testes, com controle negativo que nomeia adaptador/papel/requisito omitido). Lacunas reais corrigidas: revisor sem cobertura nas regras de papel do Cursor (regra papeis/execucao e espelho papel-execucao passaram a cobri-lo), agente Copilot do revisor sem ponteiro para agents/revisor.md e resumos de orquestrador/devs sem requisito essencial nas regras. Diferenças de runtime documentadas na matriz (ferramentas mínimas só no Copilot, disparo globs x applyTo, especialistas sob demanda sem agente próprio, cliente sem caminhos do vtx-core). Limite nomeado: carregamento real no editor é o piloto VTX-279, ainda a fazer. Evidência: docs/evidencias/vtx-299-paridade-agentes-2026-12-15.md.'
 
 - id: VTX-300
   titulo: 'Metadados de maturidade e descoberta da base de conhecimento'
