@@ -82,3 +82,33 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+  - id: VTX-144
+    titulo: "Skill IFC no navegador (That Open Components e web-ifc)"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main a18e87ad
+      (73 pendentes, pós-merge da VTX-143). Aceite do mestre já estava
+      na main: skill .cursor/skills/ifc-web/ com pins exatos e
+      licenças registradas (@thatopen/components 3.6.1 MIT,
+      @thatopen/fragments 3.6.0 MIT, web-ifc 0.0.78 MPL-2.0),
+      exemplo mínimo extrair.mjs e visualizador.ts, fixtures
+      IFC2X3/IFC4 e testes node/contrato no CI. Lacunas fechadas
+      neste pacote: contrato puro fail-closed contrato.mjs
+      compartilhado por extrair.mjs e visualizador.ts — recusa de CDN
+      em wasmPath/base, barra final garantida de WASM/Worker, bytes
+      vazios/não binários, tipo não textual, ids inválidos, GlobalId
+      fora do formato, cor/nome inválidos e Pset sem nome (nunca
+      chave "undefined") falham com erro claro antes do WASM/Worker;
+      novo fecharModelo. Testes: 6 puros em contrato.test.mjs (verdes
+      localmente) e caso fail-closed em extrair.test.mjs; suíte
+      completa pelo CI. Evidência em
+      docs/evidencias/vtx-144-fechamento-skill-ifc-web-2026-12-16.md.
+      Limites fora do aceite: renderização real no navegador, seleção
+      integrada, entrega HTTP de WASM/Worker pelo app hospedeiro e
+      desempenho são VTX-152 e integração frontend VTX-026. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
+      novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
