@@ -2713,6 +2713,17 @@ tarefas:
     cadência do watchdog interno não comprovada (1 run em ~12 h, cron de
     30 min; dono operação VTX/Devi) e reconferência da convergência de feitos
     no próximo ciclo do painel (dono produtor VTX-249).
+    Reconferência 2026-12-16 tarde (main 645423cc, 43 pendentes; evidência em
+    docs/evidencias/vtx-249-reconferencia-2026-12-16.md): convergência
+    fechada como lag normal de ciclo — run agendado externo 49852281471
+    success publicou 225/302, verificador independente do painel-central
+    49852630346 success, verificador local ok (feitos 225 x 226, limite 2 h).
+    Segue em andamento por uma pendência: cadência real muito abaixo do cron
+    nos dois repositórios (interno: 2 runs agendados em ~22 h, último
+    49761345362 em 2026-12-16T09:12:58Z; painel: intervalos de ~11-12 h
+    contra cron de 30 min) — dono operação VTX/Devi, com decisão de Samuel
+    se a saída exigir gatilho fora do schedule do GitHub ou aceitação
+    explícita da cadência real. Sem dispatch, deploy, token novo ou custo.
 - id: VTX-250
   titulo: 'Proteção de branch e portões do GitHub verificados'
   fase: F9

@@ -1139,6 +1139,20 @@ tarefas:
       ciclo do painel — dono produtor VTX-249. Sem dispatch, deploy,
       token novo, custo, segredo ou alteração externa. Produtor não
       mescla.
+      Reconferência da tarde (main 645423cc, 43 pendentes; evidência em
+      docs/evidencias/vtx-249-reconferencia-2026-12-16.md): convergência
+      fechada como lag normal — run externo agendado 49852281471 success
+      (2026-12-16T16:55:16Z) publicou feitos 225/302, verificador
+      independente do painel-central 49852630346 success, verificador
+      local ok sem alerta/vazamento (225 x 226 dentro do limite de 2 h);
+      testes locais 15 OK. Permanece em andamento por uma pendência:
+      cadência real do watchdog muito abaixo do cron de 30 min nos dois
+      repositórios (interno: só 2 runs agendados, último 49761345362 em
+      2026-12-16T09:12:58Z, ~8,8 h sem ciclo até a coleta; painel:
+      intervalos de ~11-12 h) — dono operação VTX/Devi, decisão de Samuel
+      se exigir gatilho fora do schedule do GitHub ou aceitação da
+      cadência real. Sem dispatch, deploy, token novo, custo ou alteração
+      externa. Produtor não mescla.
   - id: VTX-300
     titulo: Metadados de maturidade e descoberta da base de conhecimento
     area: Base de Conhecimento
