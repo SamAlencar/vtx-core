@@ -75,6 +75,8 @@ class TestDoctor(unittest.TestCase):
             executavel = Path(comando[0]).name
             if executavel == "node":
                 return SimpleNamespace(returncode=0, stdout="v22.4.0", stderr="")
+            if executavel == "npm":
+                return SimpleNamespace(returncode=0, stdout="10.9.4", stderr="")
             if executavel == "uv" and len(comando) > 2 and comando[-2] == "ruff":
                 return SimpleNamespace(returncode=0, stdout="ruff 0.16.0", stderr="")
             return resultado
@@ -89,6 +91,7 @@ class TestDoctor(unittest.TestCase):
         texto = "\n".join(problemas)
         self.assertIn("Python 3.11.9", texto)
         self.assertIn("Node.js v22.4.0", texto)
+        self.assertIn("npm 10.9.4", texto)
         self.assertIn("ruff 0.16.0", texto)
 
     def test_ferramentas_ausentes_falham_com_instrucao(self):
