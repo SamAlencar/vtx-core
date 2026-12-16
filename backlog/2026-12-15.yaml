@@ -392,3 +392,11 @@ tarefas:
       o ROADMAP somente pelo gerador oficial no mesmo diff); por isso o status
       segue pendente e o ROADMAP gerado não muda. Sem A2, custo, publicação,
       segredo, dado pessoal ou alteração administrativa. Produtor não mescla.
+
+  - id: VTX-253
+    titulo: "Schema de handoff entre agentes validável"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento complementar ao PR #271 (merge 9cca00b8a0d6314ab727f54448af17bd4ffb086d, aprovação independente de Devi na HEAD 31cb9fcbce185edc9707afacc1ac5b5c9c530522, CI 12/12). O contrato Draft 2020-12, validador fail-closed, campos obrigatórios, testes negativos e prompts executar-tarefa/revisar-pr já estão mesclados. Nesta branch, a CLI trata arquivo ausente/ilegível sem traceback; os cinco prompts da VTX-239 foram avaliados e agora referenciam schema/validador, exigindo handoff apenas em transferência real. Testes novos cobrem arquivo ausente e referência ao contrato nos cinco prompts. Evidência em docs/evidencias/vtx-253-fechamento-2026-12-15.md. VTX-253 permanece em andamento até CI verde, aprovação independente na HEAD final e fechamento pós-merge. ROADMAP gerado permanece inalterado enquanto a tarefa segue aberta. Sem A2, custo, credencial, dado pessoal, deploy ou publicação. Produtor não mescla.
