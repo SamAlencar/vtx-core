@@ -316,35 +316,35 @@ tarefas:
   fase: F4
   area: Base de Conhecimento
   prioridade: 31
-  status: a fazer
+  status: concluído
   entregavel: knowledge/tecnologia/design-de-apis.md
 - id: VTX-025
   titulo: Modelagem de dados e bancos de dados
   fase: F4
   area: Base de Conhecimento
   prioridade: 32
-  status: a fazer
+  status: concluído
   entregavel: knowledge/tecnologia/modelagem-de-dados.md
 - id: VTX-026
   titulo: Desenvolvimento frontend web
   fase: F4
   area: Base de Conhecimento
   prioridade: 33
-  status: a fazer
+  status: concluído
   entregavel: knowledge/tecnologia/frontend-web.md
 - id: VTX-027
   titulo: Desenvolvimento mobile
   fase: F4
   area: Base de Conhecimento
   prioridade: 34
-  status: a fazer
+  status: concluído
   entregavel: knowledge/tecnologia/mobile.md
 - id: VTX-028
   titulo: UX/UI e acessibilidade
   fase: F4
   area: Base de Conhecimento
   prioridade: 35
-  status: a fazer
+  status: concluído
   entregavel: knowledge/tecnologia/ux-ui-acessibilidade.md
 - id: VTX-029
   titulo: Gestão de projetos, riscos e comunicação com cliente
@@ -802,7 +802,7 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 38
-  status: a fazer
+  status: concluído
   entregavel: 'knowledge/ferramentas/backend/supabase.md'
   depende_de:
   - VTX-098
@@ -812,7 +812,7 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 39
-  status: a fazer
+  status: concluído
   entregavel: 'knowledge/ferramentas/ci-cd/github-actions.md'
   depende_de:
   - VTX-098
