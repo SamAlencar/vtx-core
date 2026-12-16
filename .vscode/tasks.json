@@ -1,18 +1,29 @@
 {
-  "version": "2.0.0",
   "tasks": [
     {
+      "args": [
+        "scripts/partida.py"
+      ],
+      "command": "python3",
       "label": "VTX: partida e diagnóstico",
-      "type": "process",
-      "command": "python",
-      "args": ["scripts/partida.py"],
-      "problemMatcher": [],
-      "runOptions": { "runOn": "folderOpen" },
       "presentation": {
-        "reveal": "silent",
+        "clear": false,
         "panel": "dedicated",
-        "clear": false
+        "reveal": "silent"
+      },
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "type": "process",
+      "windows": {
+        "args": [
+          "-3",
+          "scripts/partida.py"
+        ],
+        "command": "py"
       }
     }
-  ]
+  ],
+  "version": "2.0.0"
 }
