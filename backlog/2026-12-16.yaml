@@ -178,6 +178,7 @@ tarefas:
       andamento. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
       pessoal ou publicação. Produtor não mescla.
+
   - id: VTX-256
     titulo: "Ciclo de vida do cliente: suporte, manutenção e offboarding"
     area: "Templates"
@@ -587,3 +588,20 @@ tarefas:
       somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
       novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-202
+    titulo: "Template de API"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação com evidência em docs/evidencias/vtx-202-template-api-2026-12-16.md,
+      indexada em knowledge/INDEX.md. A tarefa já estava concluída no diário de
+      11/12/2026: recorte 1 no PR #58 (05/12), recorte 2 no PR #70 (06/12) e
+      recorte 3 (Postgres/Supabase com RLS e logs pino) no PR #86, mesclado em
+      11/12 (squash 280085a; CI 22/22; prova ao vivo 7/7 em Postgres 17).
+      Aceite conferido na árvore: bootstrap --tipo api, OpenAPI 3.1 derivado de
+      Zod, teste de contrato (Swagger Parser/Ajv), jobs api/api-gerado e npm
+      audit de templates/api. O mestre seguia a fazer sem reconciliação e foi
+      corrigido para concluído (tamanho G pelos três recortes); ROADMAP somente
+      pelo gerador oficial scripts/gerar_roadmap.py. Publicar segue A2 e não faz
+      parte da tarefa. Sem custo, conta, segredo, dado pessoal ou deploy.

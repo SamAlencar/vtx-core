@@ -2164,9 +2164,10 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 10
-  status: a fazer
+  tamanho: G
+  status: concluído
   entregavel: templates/api/
-  notas: 'Auditoria §7 item 20 (id sugerido VTX-204, mapeado para VTX-202). Objetivo: atender integrações e APIs sem inventar estrutura. Arquivos afetados: templates/api/, bootstrap --tipo api. Critério de aceite: OpenAPI gerado, validação com Zod, teste de contrato e CI verde.'
+  notas: 'Auditoria §7 item 20 (id sugerido VTX-204, mapeado para VTX-202). Objetivo: atender integrações e APIs sem inventar estrutura. Arquivos afetados: templates/api/, bootstrap --tipo api. Critério de aceite: OpenAPI gerado, validação com Zod, teste de contrato e CI verde. Concluída com evidência nos três recortes: recorte 1 no PR #58 (05/12/2026), recorte 2 no PR #70 (06/12/2026) e recorte 3 (repositório Postgres/Supabase com RLS e logs pino) no PR #86, mesclado em 11/12/2026 (squash 280085a; CI 22/22; prova ao vivo 7/7 em Postgres 17), registrado como concluído no diário de 11/12. O mestre seguia a fazer sem reconciliação; reconciliado em 16/12/2026 com evidência em docs/evidencias/vtx-202-template-api-2026-12-16.md. Publicar segue A2 e não faz parte da tarefa.'
 
 - id: VTX-203
   titulo: Template de app Expo (só quando houver cliente de app)
