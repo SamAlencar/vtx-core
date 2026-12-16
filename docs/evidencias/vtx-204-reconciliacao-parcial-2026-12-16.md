@@ -2,7 +2,9 @@
 
 Build técnico do site da VTX. Esta evidência reconcilia no `vtx-core` o que já foi
 executado e mesclado no repositório de origem `SamAlencar/vtx-systems-site`.
-A VTX-204 permanece **em andamento (parcial nomeada)**; nada foi publicado.
+A VTX-204 permanece **em andamento (parcial nomeada)**; o preview gratuito foi
+aprovado por Samuel em 2026-12-16 14:58 (A2-2026-005), mas nada foi publicado
+ainda por falta do nome/conexão do projeto Cloudflare Pages.
 
 ## Evidência na origem (já mesclada)
 
@@ -60,3 +62,23 @@ A VTX-204 permanece **em andamento (parcial nomeada)**; nada foi publicado.
 
 Sem custo, publicação/deploy, segredo, dado pessoal ou A2 executado.
 Produtor não mescla nem revisa o próprio PR.
+
+## Preview gratuito aprovado, publicação pendente (2026-12-16 14:58)
+
+- Decisão A2-2026-005: Samuel aprovou publicar o preview gratuito do site,
+  sem produção, domínio próprio ou custo novo.
+- Conferência na origem: `SamAlencar/vtx-systems-site` privado, `main`
+  `0a364dba`, exportação estática pronta (`output: "export"`, saída `out/`),
+  mas sem workflow de deploy, sem `wrangler.toml` e sem configuração de
+  preview; só workflows manuais de build e Lighthouse.
+- Rota recomendada: Cloudflare Pages gratuito com integração Git ao
+  repositório privado, comando de build `npm run build` e diretório de saída
+  `out`. Isso não exige tornar o repositório público nem chave no chat.
+- Falta exatamente: Samuel informar o nome do projeto Cloudflare Pages já
+  criado e conectar o repositório `SamAlencar/vtx-systems-site` a esse
+  projeto no painel da Cloudflare (ou autorizar rota alternativa). Sem isso,
+  qualquer URL seria inventada.
+- GitHub Pages não foi usado: em repositório privado ele exigiria plano pago
+  ou tornar o repositório público, nenhum dos dois autorizado nesta decisão.
+- Após a conexão, validar a URL do preview (página inicial e `/privacidade`)
+  e só então reconciliar a VTX-204 como concluída ou parcial nomeada.
