@@ -6,24 +6,32 @@
 - CI verde obrigatório antes do merge, usando um único check agregado estável: `ci-required`.
 - O check agregado só passa quando todos os jobs da workflow `testes` concluem com sucesso: `unittest`, `lint-python`, `lint-markdown`, `ifc-web`, `web-next`, `web-gerado`, `site`, `site-gerado`, `api`, `api-gerado` e `qualidade`.
 - Push da workflow de CI é limitado à `main`; branches de PR são validadas pelo evento `pull_request`, evitando duplicidade de checks com o mesmo nome no SHA do PR.
-- Exigir revisão aprovada por identidade diferente do autor, descartar aprovações obsoletas após novos commits e exigir resolução das conversas.
+- Exigir ao menos uma revisão aprovada por identidade diferente do autor, descartar aprovações obsoletas após novos commits e exigir resolução das conversas.
 - Bloquear force-push e exclusão da branch principal.
 - Etiqueta "precisa do Samuel" em mudança de regra, permissão ou ferramenta de agente.
 
-## Estado observado em 13/12/2026
+## Estado observado em 15/12/2026
 
-A consulta de leitura à API do GitHub retornou:
+Consultas de leitura à API do GitHub:
 
-- `GET /repos/SamAlencar/vtx-core/branches/main`: `protected: false`, `protection.enabled: false` e `required_status_checks.enforcement_level: off`.
-- `GET /repos/SamAlencar/vtx-core/rulesets`: lista vazia (`[]`).
+- `GET /repos/SamAlencar/vtx-core/branches/main`: `protected: true`; a branch está sob proteção.
+- `GET /repos/SamAlencar/vtx-core/rulesets/29515867`: ruleset `Proteção da main`, `enforcement: active`, aplicado a `refs/heads/main`.
+- Regras ativas: bloqueio de exclusão, bloqueio de non-fast-forward, PR obrigatório e checks obrigatórios `unittest`, `lint-python`, `qualidade` e `ci-required`.
+- Lacunas ainda verificadas no ruleset: `required_approving_review_count: 0`, `dismiss_stale_reviews_on_push: false` e `required_review_thread_resolution: false`.
 
-Conclusão: a `main` não tem proteção de branch nem rulesets ativos e aceita push direto. Os itens acima são o desenho-alvo, não uma configuração já aplicada. A VTX-250 permanece em andamento; habilitar a proteção é decisão A2 do Samuel.
+Conclusão: a proteção administrativa da `main` está ativa, mas o portão de revisão independente ainda não está completo no ruleset. Não afirmar que há exigência administrativa de aprovação, descarte de aprovação obsoleta ou resolução de conversas enquanto esses campos não forem configurados e consultados novamente. Também não há evidência registrada de teste controlado que demonstre a recusa de push direto. A VTX-250 permanece em andamento para fechar essas lacunas. Qualquer alteração de proteção continua sujeita à aprovação A2 aplicável; este documento não autoriza mudança administrativa.
 
 ## Verificação
 
-O PR VTX-250 de CI adiciona o check agregado `ci-required`, que evita depender de uma lista mutável de onze contextos de jobs. O evento `push` fica restrito à `main`, enquanto PRs continuam executando o workflow. Após o merge, confirmar pela API que `ci-required` aparece no SHA do PR e então configurar a proteção para exigir esse check, PR e revisão.
+Após cada alteração de proteção:
 
-Check `ci-required` confirmado no commit atual de `main` (`16ec75e`, run `49121572948`) com `success`; os onze jobs também passaram. A regra administrativa continua ausente: API ainda retorna `protected=false`, `protection.enabled=false`, enforcement `off` e nenhum ruleset. Após a configuração administrativa, testar por API que push direto é recusado e confirmar PR, CI verde e revisão. Registrar data e evidência no diário. Divergência entre o desenho e a configuração vira tarefa, não ajuste silencioso. Mudança de proteção é A2.
+1. Consultar `GET /repos/SamAlencar/vtx-core/branches/main` e o ruleset aplicado à `refs/heads/main`.
+2. Confirmar que o enforcement está ativo e que PR obrigatório, checks, quantidade mínima de aprovações, descarte de aprovações obsoletas e resolução de conversas correspondem à política aprovada.
+3. Confirmar checks verdes na HEAD exata do PR.
+4. Executar teste controlado e autorizado de tentativa de push direto, sem contornar a proteção nem alterar a `main`; registrar o resultado observável. Se o teste não puder ser feito com segurança, registrar a limitação, sem declarar o comportamento comprovado.
+5. Registrar data, endpoint, identificador do ruleset e resultado no diário. Divergência entre desenho e configuração vira tarefa, não ajuste silencioso.
+
+O check agregado `ci-required` evita depender de uma lista mutável de contextos de jobs. O evento `push` da workflow de CI fica restrito à `main`, enquanto PRs continuam executando pelo evento `pull_request`. A confirmação do check em um SHA não comprova, por si só, que as regras administrativas estejam exigindo revisão.
 
 ## Marcos de aprovação: PR, release e produção
 
