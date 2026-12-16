@@ -189,6 +189,8 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 106 | [Testes de integração ponta a ponta da operação reproduzível](engenharia/testes-ponta-a-ponta.md) | Engenharia | v1 | 2026-12-15 |
 | 107 | [Hooks locais do Cursor](templates/cursor/hooks.md) | Templates | v1 | 2026-12-15 |
 | 108 | [Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto](processos/orquestracao-cursor.md) | Processos | v1 | 2026-12-16 |
+| 109 | [Golden paths anotados por padrão](exemplos/README.md) | Engenharia | v1 | 2026-12-16 |
+- [Golden paths por padrão](exemplos/README.md) — cinco exemplos autocontidos (VTX-268): [endpoint autorizado e RLS](exemplos/01-endpoint-autorizado-rls.md), [formulário acessível](exemplos/02-formulario-acessivel.md), [webhook idempotente e job com retry](exemplos/03-webhook-idempotente-job-retry.md), [migração e rollback](exemplos/04-migracao-e-rollback.md) e [validação IFC](exemplos/05-validacao-ifc.md); contrato em `tests/test_golden_paths_exemplos.py`. Registro no catálogo documental fica na fila de curadoria da VTX-300 (sem registro: 6 nomeados).
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
