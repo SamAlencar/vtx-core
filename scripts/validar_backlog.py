@@ -25,6 +25,8 @@ CHAVES_DIA = {"id", "titulo", "area", "status"}
 RE_EVIDENCIA_LINK = re.compile(r"^https?://\S+$")
 RE_EVIDENCIA_PR = re.compile(r"^#[1-9]\d*$")
 RE_EVIDENCIA_CAMINHO = re.compile(r"^[\w.-]+(/[\w.#-]+)+$")
+# Credencial embutida em link (usuario:senha@host) nunca é evidência publicável.
+RE_EVIDENCIA_CREDENCIAL = re.compile(r"^https?://[^/\s@]+@")
 EXTENSOES_CAMINHO = {".md", ".mdc", ".py", ".yml", ".yaml", ".sh", ".json", ".html", ".css"}
 
 
@@ -104,6 +106,12 @@ def _erros_aprovacao(tid: str, status: str, bloco, raiz: str) -> list[str]:
     evidencia = str(bloco.get("evidencia") or "").strip()
     if evidencia and not _evidencia_valida(evidencia, raiz):
         erros.append(f"{tid}: aprovacao.evidencia precisa ser link, PR (#n) ou caminho no repositório")
+    # Mesmos padrões sensíveis do registro central (VTX-257): a evidência aponta
+    # o registro, nunca carrega token, e-mail, documento ou credencial embutida.
+    # O valor não é ecoado no erro para não republicar o dado recusado.
+    if evidencia and (RE_EVIDENCIA_CREDENCIAL.search(evidencia)
+                      or any(padrao.search(evidencia) for padrao in PADROES_SENSIVEIS_EVIDENCIA)):
+        erros.append(f"{tid}: aprovacao.evidencia contém padrão de dado sensível ou credencial embutida; registre apenas link, PR ou caminho publicável")
     if status == "concluído" and ("respondido_em" not in datas or not evidencia):
         erros.append(f"{tid}: concluída A2 sem evidência (aprovacao.respondido_em e aprovacao.evidencia)")
     return erros
