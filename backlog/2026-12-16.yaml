@@ -715,3 +715,28 @@ tarefas:
       evidência; ROADMAP conferido só pelo gerador oficial a partir de
       arquivos obtidos pela API, com saída idêntica à versionada (73
       pendentes após a VTX-143, sem edição manual). Produtor não mescla; merge sequencial da coordenação.
+  - id: VTX-101
+    titulo: "Ferramenta: GitHub e GitHub Actions"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-catalogo"
+    notas: |
+      Concluída com evidência. A ficha prática
+      knowledge/ferramentas/ci-cd/github-actions.md (modelo de 10
+      seções, concluída no diário de 2026-10-28 e já fora do ROADMAP
+      gerado) foi revisada em 2026-12-16: removida a orientação
+      obsoleta de merge pelo próprio agente produtor; auto-merge
+      nativo desabilitado, produtor não mescla o próprio PR,
+      verificador autorizado só integra com CI verde e revisão
+      independente na HEAD exata, e a operação com clientes exige
+      identidade distinta e resolução das conversas. Teste de
+      contrato em tests/test_guia_github_actions.py impede a
+      regressão da regra; evidência em
+      docs/evidencias/vtx-101-github-actions-2026-12-16.md; INDEX
+      com a data de revisão atualizada. O mestre estava defasado
+      (a fazer) e foi reconciliado para concluído sem mudar o status
+      efetivo nem a contagem do ROADMAP (73 pendentes), regenerado
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem
+      alteração de plano, permissões, workflow ou configuração
+      administrativa; sem A2 novo, custo, segredo, dado pessoal ou
+      publicação. Produtor não mescla.

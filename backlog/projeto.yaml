@@ -813,11 +813,11 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 39
-  status: a fazer
+  status: concluído
   entregavel: 'knowledge/ferramentas/ci-cd/github-actions.md'
   depende_de:
   - VTX-098
-  notas: 'Uso prático; teoria de Git e CI/CD fica na VTX-019.'
+  notas: 'Concluída com evidência: ficha prática no modelo de 10 seções (diário de 2026-10-28), revisada em 2026-12-16 para a governança vigente — auto-merge nativo desabilitado, produtor não mescla o próprio PR, verificador autorizado só integra com CI verde e revisão independente na HEAD exata; operação com clientes exige identidade distinta e conversas resolvidas. Teste de contrato em tests/test_guia_github_actions.py; evidência em docs/evidencias/vtx-101-github-actions-2026-12-16.md. Teoria de Git e CI/CD permanece na VTX-019. Sem alteração de plano, permissões ou configuração administrativa.'
 - id: VTX-102
   titulo: 'Ferramenta: Cursor (regras, agentes locais e na nuvem)'
   fase: F12
