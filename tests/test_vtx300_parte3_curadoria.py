@@ -43,10 +43,47 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (115, 104, 11))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (133, 80, 53))
         self.assertEqual(len(caminhos), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        self.assertEqual(set(caminhos), {x["caminho"] for x in pendentes})
+        # Matriz histórica de 104 = 80 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56
+        # com evidência formal posterior à Parte 3.
+        promovidos_lote53 = {
+            "knowledge/processos/pontos-de-aprovacao.md",
+            "knowledge/engenharia/ia/medicao-tokens-byok.md",
+            "knowledge/engenharia/ia/orquestracao-llm.md",
+            "knowledge/seguranca/lgpd-por-projeto.md",
+            "knowledge/seguranca/cofre-de-segredos.md",
+            "knowledge/seguranca/rotacao-de-segredos.md",
+        }
+        promovidos_lote54 = {
+            "knowledge/operacao/devops-sre.md",
+            "knowledge/gestao/estimativas.md",
+            "knowledge/operacao/contas-e-acessos.md",
+            "knowledge/seguranca/auditoria-de-acessos.md",
+            "knowledge/engenharia/padroes-de-projeto-ddd.md",
+            "knowledge/ferramentas/ci-cd/github-actions.md",
+            "knowledge/processos/evals-agentes.md",
+        }
+        promovidos_lote55 = {
+            "knowledge/processos/handoff.md",
+            "knowledge/processos/operacao-de-agentes.md",
+            "knowledge/operacao/suporte-e-sla.md",
+            "knowledge/processos/scrum-kanban-agentes.md",
+            "knowledge/processos/engenharia-de-requisitos.md",
+            "knowledge/engenharia/arquitetura-de-software.md",
+            "knowledge/engenharia/git-e-ci-cd.md",
+            "knowledge/operacao/incidentes.md",
+            "knowledge/ferramentas/versoes-pinadas.md",
+        }
+        promovidos_lote56 = {
+            "knowledge/processos/governanca-e-aprovacoes.md",
+            "knowledge/processos/atualizacao-dependencias.md",
+        }
+        self.assertEqual(
+            set(caminhos),
+            {x["caminho"] for x in pendentes} | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56,
+        )
         for item in pendentes:
             for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                 self.assertNotIn(campo, item, f"{item['caminho']}: {campo} não pode ser inferido")

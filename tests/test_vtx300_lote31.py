@@ -54,25 +54,33 @@ class TestVtx300Lote31(unittest.TestCase):
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                self.assertEqual(item["curadoria"], "pendente")
+                # Lote 53 promoveu orquestração de LLM (VTX-148 concluída).
+                if caminho == "knowledge/engenharia/ia/orquestracao-llm.md":
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                    self.assertEqual(item["proprietario"], "agente-orquestrador")
+                    self.assertEqual(item["revisado_em"], "2026-12-16")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
                 self.assertEqual(item["uso"]["classe"], "desenvolvimento")
                 self.assertEqual(item["uso"]["carga"], "sob_demanda")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in (
-                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
-                ):
-                    self.assertNotIn(campo, item)
+                if "curadoria" in item:
+                    for campo in (
+                        "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
 
-        self.assertEqual(len(catalogo["documentos"]), 115)
+        self.assertEqual(len(catalogo["documentos"]), 133)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            104,
+            80,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            11,
+            53,
         )
 
     def test_index_referencia_memory_bank_e_relatorio(self):

@@ -96,3 +96,44 @@ A evidência de Gitleaks cobre somente o histórico do `vtx-core` no run citado.
 ### 8.4 Estado da VTX-302
 
 O complemento confirma novas superfícies e ocorrências de informação interna exposta, com evidência, classificação, risco e encaminhamento. A VTX-302 permanece **em andamento/parcial** até que a cobertura de segredo/PII dos históricos, logs e artefatos restantes seja demonstrada e os itens fora do escopo de inspeção sejam inventariados. Qualquer correção de visibilidade, permissão, conteúdo publicado ou workflow que altere publicação depende de decisão A2 aplicável. Este complemento não altera repositórios externos, F11, painel, permissões, visibilidade, publicação ou ROADMAP.
+
+## 9. Revalidação de workflows, branches e artefatos — 16/12/2026
+
+A revalidação somente-leitura e sua matriz completa estão em [evidência VTX-302 de 16/12](../evidencias/vtx-302-revalidacao-superficies-2026-12-16.md). Foram observados três repositórios públicos, pelo menos 300 refs no vtx-core, ausência de Gitleaks nos workflows consultados do painel-central e vtx-acompanhamento, 375 artefatos SBOM no vtx-core e um artefato Pages no painel. Os nomes dos campos publicados pelo painel e a ausência de allowlist semântica foram rechecados sem reproduzir valores operacionais.
+
+Novos achados: B-04 (alto, cobertura de secret scanning não demonstrada nos outros dois repositórios), B-05 (médio, inventário de artefatos sem inspeção de conteúdo e metadado de expiração inconsistente no Pages) e B-06 (médio, pelo menos 300 refs públicas no vtx-core revelam metadados de trabalho). Não foram lidos logs brutos nem conteúdos de artefatos, e não se declara ausência absoluta de segredos/PII. Nenhum repositório externo, workflow, artefato, permissão, visibilidade ou publicação foi alterado. A VTX-302 permanece parcial; ROADMAP não muda enquanto o status efetivo continuar pendente.
+
+## 10. Cobertura de logs, artefatos e secret scanning — 16/12/2026
+
+A rodada completa, com matriz por repositório, está em
+[evidência VTX-302 de cobertura](../evidencias/vtx-302-cobertura-logs-artefatos-2026-12-16.md).
+O inventário passa a cobrir também `SamAlencar/plataforma-projetos`
+(público, `master` sem proteção, 8 arquivos de idealização, 0 artefatos,
+0 releases): **interno exposto**. Nos quatro repositórios não há releases;
+só o `vtx-core` tem branch padrão protegida e só o `painel-central` tem
+Pages e secret scanning do GitHub habilitado (0 alertas abertos).
+
+Secret scanning e push protection estão **desabilitados** em `vtx-core`,
+`vtx-acompanhamento` e `plataforma-projetos` (API 404); code scanning não
+tem análise e Dependabot alerts estão desabilitados nos quatro. O
+`vtx-core` compensa parcialmente com Gitleaks no CI; `vtx-acompanhamento`
+não tem Gitleaks no workflow e, na `plataforma-projetos`, o workflow
+`gitleaks` consta registrado mas o arquivo não existe na `master`, a única
+execução localizada falhou e o log expirou.
+
+Conteúdo inspecionado por amostragem nomeada, só com contagens de padrões
+e sem reproduzir valores: SBOM mais recente do `vtx-core` (1.102
+componentes; 0 token/chave/CPF; e-mails de mantenedores de pacotes) e
+artefato Pages do painel (0 em todas as categorias); logs de 4 jobs nos
+quatro repositórios (0 token/chave privada/CPF; atribuições de
+secret/token mascaradas). Amostra de 2 de 546 artefatos e 4 de 3.941 runs:
+ausência absoluta não é afirmada.
+
+Novos achados: B-07 (alto, secret scanning desabilitado em 3 de 4
+repositórios — habilitar é A2 de Samuel), B-08 (médio, gitleaks da
+plataforma fora da branch padrão — dono `agente-qualidade-seguranca`, em
+tarefa própria) e B-09 (médio, branches padrão sem proteção fora do
+`vtx-core` — A2). Nenhuma visibilidade, permissão, publicação, workflow ou
+artefato foi alterado. A VTX-302 permanece parcial nomeada até a decisão
+A2 sobre secret scanning/proteção e cobertura automatizada contínua;
+ROADMAP não muda enquanto o status efetivo continuar pendente.

@@ -33,10 +33,43 @@ class TestVtx300Lote38(unittest.TestCase):
             linhas = list(csv.DictReader(arquivo))
 
         caminhos = [linha["caminho"] for linha in linhas]
-        self.assertEqual(len(pendentes), 104)
+        self.assertEqual(len(pendentes), 80)
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        self.assertEqual(set(caminhos), pendentes)
+        # Matriz histórica de 104 = 80 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56.
+        promovidos_lote53 = {
+            "knowledge/processos/pontos-de-aprovacao.md",
+            "knowledge/engenharia/ia/medicao-tokens-byok.md",
+            "knowledge/engenharia/ia/orquestracao-llm.md",
+            "knowledge/seguranca/lgpd-por-projeto.md",
+            "knowledge/seguranca/cofre-de-segredos.md",
+            "knowledge/seguranca/rotacao-de-segredos.md",
+        }
+        promovidos_lote54 = {
+            "knowledge/operacao/devops-sre.md",
+            "knowledge/gestao/estimativas.md",
+            "knowledge/operacao/contas-e-acessos.md",
+            "knowledge/seguranca/auditoria-de-acessos.md",
+            "knowledge/engenharia/padroes-de-projeto-ddd.md",
+            "knowledge/ferramentas/ci-cd/github-actions.md",
+            "knowledge/processos/evals-agentes.md",
+        }
+        promovidos_lote55 = {
+            "knowledge/processos/handoff.md",
+            "knowledge/processos/operacao-de-agentes.md",
+            "knowledge/operacao/suporte-e-sla.md",
+            "knowledge/processos/scrum-kanban-agentes.md",
+            "knowledge/processos/engenharia-de-requisitos.md",
+            "knowledge/engenharia/arquitetura-de-software.md",
+            "knowledge/engenharia/git-e-ci-cd.md",
+            "knowledge/operacao/incidentes.md",
+            "knowledge/ferramentas/versoes-pinadas.md",
+        }
+        promovidos_lote56 = {
+            "knowledge/processos/governanca-e-aprovacoes.md",
+            "knowledge/processos/atualizacao-dependencias.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56)
 
         contagens = Counter(linha["status"] for linha in linhas)
         self.assertEqual(

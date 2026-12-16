@@ -18,7 +18,7 @@ Regras que nunca são relaxadas silenciosamente:
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from fractions import Fraction
 
 TIPOS_EVENTO = frozenset(
@@ -72,10 +72,10 @@ def _instante(valor: object, campo: str) -> datetime:
     if not isinstance(valor, str) or not valor.endswith("Z"):
         raise EventoInvalido(f"{campo} deve ser timestamp ISO em UTC com sufixo Z")
     try:
-        instante = datetime.fromisoformat(valor[:-1] + "+00:00")
+        instante = datetime.fromisoformat(valor)
     except ValueError as erro:
         raise EventoInvalido(f"{campo} não é timestamp ISO válido") from erro
-    if instante.tzinfo != timezone.utc:
+    if instante.tzinfo != UTC:
         raise EventoInvalido(f"{campo} deve estar em UTC")
     return instante
 

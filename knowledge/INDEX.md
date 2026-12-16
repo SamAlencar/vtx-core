@@ -25,6 +25,22 @@ A Parte 2 reconcilia a matriz do lote 36 com o catálogo e a árvore atual: 104/
 
 A Parte 3 examinou a cobertura elegível reconciliada: 97 auditorias individuais anteriores (lotes 25–35), um registro novo auditado no lote 36 e seis exclusões explícitas. Nenhum dos 98 registros elegíveis dispõe da evidência conjunta exigida para responsável formal, aceite de maturidade e revisão datada/intervalo; por isso, 104 registros permanecem pendentes e nenhum metadado foi inferido. A VTX-300 mestre continua parcial até que essa evidência seja produzida por processo autorizado. Teste: `tests/test_vtx300_parte3_curadoria.py`. Evidência: [Parte 3 — curadoria final](../docs/evidencias/vtx-300-parte-3-curadoria-final-2026-12-15.md).
 
+### VTX-300 — lote 53: curadoria com evidência formal
+
+O lote 53 (16/12/2026, base `31236d19`) curou 20 registros somente com evidência formal por registro: 6 promovidos da fila pendente cujas tarefas já estavam concluídas com evidência (pontos de aprovação VTX-064, orquestração de LLM VTX-148, medição/BYOK VTX-149, cofre VTX-289, rotação VTX-290 e LGPD por projeto VTX-291) e 14 registrados da fila sem registro (VTX-062 parcial nomeada, VTX-063, VTX-150, VTX-153, VTX-155, VTX-156, VTX-157, VTX-163 e os seis da VTX-268). Cada um recebeu proprietário `agente-orquestrador`, maturidade `experimental` com limite nomeado, revisão em 2026-12-16 com intervalo de 30/90 dias, evidência citando tarefa/testes/arquivo de evidência e referências locais. Contagem na base: 129 registros, 31 completos, 98 pendentes e 0 sem registro; ressincronizado contra a main `b6207329` com as 4 receitas da VTX-274/#561, contagem combinada recalculada: 133 registros, 35 completos, 98 pendentes e 0 sem registro; a matriz histórica do lote 36 (104) é preservada como 98 pendentes + 6 promovidos. Os 98 restantes seguem pendentes sem metadado inferido e a VTX-300 permanece parcial. Evidência: [lote 53 — curadoria com evidência formal](../docs/evidencias/vtx-300-lote-53-curadoria-evidencia-formal-2026-12-16.md). Teste: `tests/test_vtx300_lote53.py`.
+
+### VTX-300 — lote 54: curadoria com evidência formal
+
+O lote 54 (16/12/2026, base `f143a7a6`) promoveu 7 registros da fila pendente somente com evidência formal por registro, cujas tarefas já estavam concluídas com evidência no mestre (documento, testes e arquivo de evidência): DevOps/SRE (VTX-231), estimativas (VTX-248), contas e acessos (VTX-281), auditoria de acessos (VTX-293), padrões de projeto/DDD (VTX-016), ficha GitHub Actions (VTX-101) e evals de agentes (VTX-254). Cada um recebeu proprietário `agente-orquestrador`, maturidade `experimental` com limite nomeado, revisão em 2026-12-16 com intervalo de 30/90 dias e referências locais. As exclusões de escopo F13/IFC da matriz (VTX-151/VTX-146) não foram promovidas. Contagem: 133 registros, 42 completos, 91 pendentes e 0 sem registro; a matriz histórica do lote 36 (104) é preservada como 91 pendentes + 6 promovidos no lote 53 + 7 no lote 54. Os 91 restantes seguem pendentes sem metadado inferido e a VTX-300 permanece parcial. Evidência: [lote 54 — curadoria com evidência formal](../docs/evidencias/vtx-300-lote-54-curadoria-evidencia-formal-2026-12-16.md). Teste: `tests/test_vtx300_lote54.py`.
+
+### VTX-300 — lote 55: curadoria com evidência formal
+
+O lote 55 (16/12/2026, base `81eacf06`) promoveu 9 registros da fila pendente somente com evidência formal por registro, cujas tarefas já estavam concluídas com evidência no mestre ou no diário (documento, testes e arquivo de evidência): handoff (VTX-253), operação de agentes (VTX-013), suporte e SLA (VTX-199 com fechamento VTX-232), Scrum/Kanban para agentes (VTX-012), engenharia de requisitos (VTX-011), arquitetura de software (VTX-015), Git e CI/CD (VTX-019), incidentes (VTX-258) e versões pinadas (VTX-276). Cada um recebeu proprietário `agente-orquestrador`, maturidade `experimental` com limite nomeado, revisão em 2026-12-16 com intervalo de 30/90 dias e referências locais. As seis exclusões de escopo da matriz do lote 36 (incluindo piloto Trail-code VTX-186 e as F13/IFC VTX-151/VTX-146) não foram promovidas. Contagem: 133 registros, 51 completos, 82 pendentes e 0 sem registro; a matriz histórica do lote 36 (104) é preservada como 82 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55. Os 82 restantes seguem pendentes sem metadado inferido e a VTX-300 permanece parcial. Evidência: [lote 55 — curadoria com evidência formal](../docs/evidencias/vtx-300-lote-55-curadoria-evidencia-formal-2026-12-16.md). Teste: `tests/test_vtx300_lote55.py`.
+
+### VTX-300 — lote 56: curadoria com evidência formal
+
+O lote 56 (16/12/2026, base `e176b447`) promoveu 2 registros da fila pendente somente com evidência formal por registro, cujas tarefas já estavam concluídas com evidência no mestre (documento, testes e arquivo de evidência existentes na árvore): governança e aprovações (VTX-286) e atualização de dependências (VTX-259). Cada um recebeu proprietário `agente-orquestrador`, maturidade `experimental` com limite nomeado, revisão em 2026-12-16 com intervalo de 30 dias e referências locais. As seis exclusões de escopo da matriz do lote 36 (incluindo piloto Trail-code VTX-186 e as F13/IFC VTX-151/VTX-146) não foram promovidas. Contagem: 133 registros, 53 completos, 80 pendentes e 0 sem registro; a matriz histórica do lote 36 (104) é preservada como 80 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56. Os 80 restantes seguem pendentes sem metadado inferido e a VTX-300 permanece parcial. Evidência: [lote 56 — curadoria com evidência formal](../docs/evidencias/vtx-300-lote-56-curadoria-evidencia-formal-2026-12-16.md). Teste: `tests/test_vtx300_lote56.py`.
+
 ### VTX-300 — Parte 1/3: descoberta e integridade automatizadas
 
 A Parte 1 consolida o contrato automatizado de descoberta e integridade: o validador identifica documentos sem registro, registros órfãos/duplicados, metadados ausentes ou mal tipados, uso inválido, referências ausentes/quebradas/fora do repositório, aliases equivalentes e ciclos de resolução, além de revisão vencida. O contrato não infere maturidade, proprietário ou revisão para registros pendentes. Evidência e regressões integradas: [Parte 1 — integridade e descoberta](../docs/evidencias/vtx-300-parte-1-integridade-descoberta-2026-12-15.md). A base em aa1dad3 contém 110 registros (104 pendentes, 6 completos) e a matriz do lote 36 reconcilia 104 entradas, incluindo seis exclusões de escopo. A Parte 1 não promove curadoria. Partes restantes: Parte 2 — auditoria documental e reconciliação final da cobertura elegível; Parte 3 — curadoria e metadados de maturidade/revisão somente quando houver evidência suficiente.
@@ -40,6 +56,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | montar pacote de contexto e reduzir tokens | [Pacote de contexto](processos/pacote-de-contexto.md) |
 | escolher papel/agente | [Roteador de papel](processos/roteador-de-papel.md) e `scripts/roteador_papel.py` |
 | orquestrar issues, PRs e agentes de nuvem por tipo de projeto | [Orquestração com issues, PRs e agentes de nuvem](processos/orquestracao-cursor.md) |
+| configurar o ambiente de nuvem do agente (environment.json, segredos, permissões) | [Ambiente dos agentes de nuvem](processos/ambiente-agentes-nuvem.md) |
 | definir escopo e critérios de aceite | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) |
 | desenhar arquitetura e ADR | [Arquitetura de software](engenharia/arquitetura-de-software.md) |
 | projetar API e endpoints | [Design de APIs](tecnologia/design-de-apis.md) |
@@ -54,6 +71,10 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | medir pagantes, churn e custo de IA por projeto | [Métricas de produto SaaS](operacao/metricas-produto-saas.md) (VTX-165) |
 | responder a incidente operacional | [Runbook de incidentes](operacao/incidentes.md) |
 | medir tokens, controlar franquia e BYOK | [Medição de tokens, franquia e BYOK](engenharia/ia/medicao-tokens-byok.md) (VTX-149) |
+| mandar dado pessoal para um provedor de IA sem vazar | [Privacidade em IA](conformidade/ia-privacidade.md) (VTX-150) e [LGPD e compliance](seguranca/lgpd-compliance.md) |
+| SaaS multi-inquilino, papéis e convites | [SaaS multi-inquilino: login Google, papéis por disciplina e convites](engenharia/saas-multitenant-auth.md) (VTX-156) |
+| importar DWG/DXF/PDF/DOCX/XLSX e extrair texto | [Importação de arquivos](engenharia/importacao-arquivos.md) (VTX-153) |
+| avaliar a qualidade da IA que modela IFC e detectar regressão | [Evals de modelagem IFC](engenharia/ia/evals.md) (VTX-163) |
 | fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
 | versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
@@ -72,6 +93,8 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 |---|---|
 | começar uma tarefa | [Cartão de partida](processos/cartao-de-partida.md), [pacote de contexto](processos/pacote-de-contexto.md) e `scripts/pacote_contexto.py` |
 | consultar conceitos BIM/IFC/openBIM | [Domínio BIM/IFC — plataforma-projetos](../projects/plataforma-projetos/conhecimento/bim-ifc.md) (VTX-143) |
+| saber o que a Tekto já tem para a v1 (Calc, Docs, Model) | [Inventário das ferramentas Tekto](../projects/plataforma-projetos/conhecimento/tekto-ferramentas.md) (VTX-164) |
+| definir o piloto plataforma-projetos (triagem e PRD) | [PRD da plataforma-projetos](../projects/plataforma-projetos/docs/produto/PRD.md) (VTX-050, parcial: aguarda aprovação de escopo/MVP do Samuel) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
@@ -96,6 +119,11 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 11 | [Projeto interno: plataforma de acompanhamento](projetos-internos/plataforma-acompanhamento.md) | Projetos internos | v1 | 2026-12-12 |
 | 12 | [Catálogo de ferramentas](ferramentas/README.md) | Ferramentas | v1 | 2026-11-24 |
 | 13 | [Bibliotecas e recursos para agentes](ferramentas/bibliotecas-e-recursos.md) | Ferramentas | v1 | 2026-11-24 |
+| 117 | [Receita de domínio — Auth (VTX-274)](ferramentas/receitas/auth.md) | Ferramentas | v1 | 2026-12-16 |
+| 118 | [Receita de domínio — Pagamentos BR (VTX-274)](ferramentas/receitas/pagamentos-br.md) | Ferramentas | v1 | 2026-12-16 |
+| 119 | [Receita de domínio — IFC/BIM (VTX-274)](ferramentas/receitas/ifc.md) | Ferramentas | v1 | 2026-12-16 |
+| 120 | [Receita de domínio — Diagramas (VTX-274)](ferramentas/receitas/diagramas.md) | Ferramentas | v1 | 2026-12-16 |
+| 121 | [Métricas de produto SaaS (pagantes, churn, custo de IA por projeto)](operacao/metricas-produto-saas.md) | Operação | v1 | 2026-12-16 |
 | 14 | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) | Processos | v1 | 2026-10-18 |
 | 15 | [Scrum e Kanban adaptados a agentes](processos/scrum-kanban-agentes.md) | Processos | v1 | 2026-10-18 |
 | 16 | [Operação de agentes: prompts, contexto e memória](processos/operacao-de-agentes.md) | Processos | v1 | 2026-10-19 |
@@ -119,7 +147,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 32 | [UX/UI e acessibilidade](tecnologia/ux-ui-acessibilidade.md) | Tecnologia | v1 | 2026-10-27 |
 | 33 | [Vercel](ferramentas/hospedagem/vercel.md) | Ferramentas | v1 | 2026-10-27 |
 | 34 | [Supabase](ferramentas/backend/supabase.md) | Ferramentas | v1 | 2026-10-28 |
-| 35 | [GitHub e GitHub Actions](ferramentas/ci-cd/github-actions.md) | Ferramentas | v1 | 2026-10-28 |
+| 35 | [GitHub e GitHub Actions](ferramentas/ci-cd/github-actions.md) | Ferramentas | v1 | 2026-12-16 |
 | 36 | [Cursor](ferramentas/ia-dev/cursor.md) | Ferramentas | v1 | 2026-10-29 |
 | 37 | [Appwrite](ferramentas/backend/appwrite.md) | Ferramentas | v1 | 2026-10-29 |
 | 38 | [Firebase](ferramentas/backend/firebase.md) | Ferramentas | v1 | 2026-10-30 |
@@ -190,7 +218,15 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 106 | [Testes de integração ponta a ponta da operação reproduzível](engenharia/testes-ponta-a-ponta.md) | Engenharia | v1 | 2026-12-15 |
 | 107 | [Hooks locais do Cursor](templates/cursor/hooks.md) | Templates | v1 | 2026-12-15 |
 | 108 | [Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto](processos/orquestracao-cursor.md) | Processos | v1 | 2026-12-16 |
-| 109 | [Métricas de produto SaaS (pagantes, churn, custo de IA por projeto)](operacao/metricas-produto-saas.md) | Operação | v1 | 2026-12-16 |
+| 109 | [SaaS multi-inquilino: login Google, papéis por disciplina e convites](engenharia/saas-multitenant-auth.md) | Engenharia | v1 | 2026-12-16 |
+| 110 | [Ambiente dos agentes de nuvem](processos/ambiente-agentes-nuvem.md) | Processos | parcial | 2026-12-16 |
+| 111 | [Golden paths anotados por padrão](exemplos/README.md) | Engenharia | v1 | 2026-12-16 |
+| 112 | [Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX](engenharia/importacao-arquivos.md) | Engenharia | v1 | 2026-12-16 |
+| 113 | [Avaliação de qualidade da IA: evals de modelagem IFC](engenharia/ia/evals.md) | Engenharia | v1 | 2026-12-16 |
+| 114 | [Comentários no modelo 3D (BCF) e notificações de andamento](engenharia/bim/comentarios-notificacoes.md) | Engenharia | v1 | 2026-12-16 |
+| 115 | [Privacidade em IA: retenção zero, não treino e LGPD nos prompts](conformidade/ia-privacidade.md) | Conformidade | v1 | 2026-12-16 |
+| 116 | [Assinaturas SaaS no Brasil: planos, créditos pré-pagos, Pix e webhooks](engenharia/assinaturas-saas-br.md) | Engenharia | v1 | 2026-12-16 |
+- [Golden paths por padrão](exemplos/README.md) — cinco exemplos autocontidos (VTX-268): [endpoint autorizado e RLS](exemplos/01-endpoint-autorizado-rls.md), [formulário acessível](exemplos/02-formulario-acessivel.md), [webhook idempotente e job com retry](exemplos/03-webhook-idempotente-job-retry.md), [migração e rollback](exemplos/04-migracao-e-rollback.md) e [validação IFC](exemplos/05-validacao-ifc.md); contrato em `tests/test_golden_paths_exemplos.py`. Registros no catálogo documental curados no lote 53 da VTX-300 (sem registro: 0).
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
@@ -305,3 +341,11 @@ O lote 37 corrigiu a referência de origem de `knowledge/ferramentas/versoes-pin
 ### VTX-300 — reconciliação pós-lote 37, lote 38
 
 O lote 38 conferiu a cobertura do catálogo após a retificação do lote 37: os 104 registros pendentes continuam cobertos pela matriz do lote 36 (97 auditorias anteriores, 1 registro auditado no lote 36 e 6 exclusões explícitas), sem duplicidades ou lacunas. Nenhum novo registro elegível disjunto foi identificado; não se repetiram auditorias nem se reintroduziram itens F13/IFC, pilotos ou F11. Nenhum metadado foi promovido ou inferido; VTX-300 permanece parcial. Relatório: [reconciliação pós-lote 37](../docs/evidencias/vtx-300-lote-38-reconciliacao-pos-lote37-2026-12-15.md). ROADMAP e catálogo não alterados; produtor não mescla.
+
+### VTX-251 — redação de origem em falhas do backup
+
+O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git`) quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). O ensaio externo e o aceite operacional permanecem pendentes.
+
+## Evidências de tarefas
+
+- [VTX-202 — evidência do template de API](../docs/evidencias/vtx-202-template-api-2026-12-16.md): mapeamento dos critérios do backlog para bootstrap, OpenAPI/Zod, teste de contrato e jobs de CI.

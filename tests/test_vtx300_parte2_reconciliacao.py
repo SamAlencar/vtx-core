@@ -36,17 +36,50 @@ def carregar_matriz():
 
 
 class TestVtx300Parte2Reconciliacao(unittest.TestCase):
-    def test_catalogo_e_matriz_cobrem_exatamente_os_104_pendentes(self):
+    def test_catalogo_e_matriz_cobrem_pendentes_e_promovidos_lote53(self):
         catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
         registros = catalogo["documentos"]
         pendentes = {x["caminho"] for x in registros if x.get("curadoria") == "pendente"}
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (115, 104, 11))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (134, 80, 54))
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        self.assertEqual(set(caminhos), pendentes)
+        # Matriz histórica de 104 = 80 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56.
+        promovidos_lote53 = {
+            "knowledge/processos/pontos-de-aprovacao.md",
+            "knowledge/engenharia/ia/medicao-tokens-byok.md",
+            "knowledge/engenharia/ia/orquestracao-llm.md",
+            "knowledge/seguranca/lgpd-por-projeto.md",
+            "knowledge/seguranca/cofre-de-segredos.md",
+            "knowledge/seguranca/rotacao-de-segredos.md",
+        }
+        promovidos_lote54 = {
+            "knowledge/operacao/devops-sre.md",
+            "knowledge/gestao/estimativas.md",
+            "knowledge/operacao/contas-e-acessos.md",
+            "knowledge/seguranca/auditoria-de-acessos.md",
+            "knowledge/engenharia/padroes-de-projeto-ddd.md",
+            "knowledge/ferramentas/ci-cd/github-actions.md",
+            "knowledge/processos/evals-agentes.md",
+        }
+        promovidos_lote55 = {
+            "knowledge/processos/handoff.md",
+            "knowledge/processos/operacao-de-agentes.md",
+            "knowledge/operacao/suporte-e-sla.md",
+            "knowledge/processos/scrum-kanban-agentes.md",
+            "knowledge/processos/engenharia-de-requisitos.md",
+            "knowledge/engenharia/arquitetura-de-software.md",
+            "knowledge/engenharia/git-e-ci-cd.md",
+            "knowledge/operacao/incidentes.md",
+            "knowledge/ferramentas/versoes-pinadas.md",
+        }
+        promovidos_lote56 = {
+            "knowledge/processos/governanca-e-aprovacoes.md",
+            "knowledge/processos/atualizacao-dependencias.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56)
 
     def test_auditorias_novo_registro_e_exclusoes_sao_disjuntos(self):
         linhas = carregar_matriz()
@@ -84,14 +117,11 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
     def test_descoberta_atual_nao_identifica_documento_sem_registro(self):
         catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
         achados = validar_documentos(catalogo, root=ROOT, hoje=date(2026, 12, 15))
-        # VTX-063: orquestracao-cursor.md aguarda registro na fila de
-        # curadoria da VTX-300; nenhum outro documento sem registro.
+        # Lote 53 registrou os 14 documentos que aguardavam na fila da
+        # VTX-300; nenhum documento sem registro.
         self.assertEqual(
             [x for x in achados if "sem registro de metadados no catálogo" in x],
-            [
-                "knowledge/processos/orquestracao-cursor.md: "
-                "sem registro de metadados no catálogo"
-            ],
+            [],
         )
 
     def test_relatorio_e_index_preservam_limites_e_parte_3(self):

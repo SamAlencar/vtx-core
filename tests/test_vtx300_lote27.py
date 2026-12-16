@@ -47,23 +47,40 @@ class TestVtx300Lote27(unittest.TestCase):
         for caminho, origem in ORIGENS.items():
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                self.assertEqual(item["curadoria"], "pendente")
-                self.assertIn(origem, item["evidencia"])
+                # Lote 53 promoveu LGPD por projeto (VTX-291) e medição/BYOK
+                # (VTX-149) com evidência formal; demais seguem pendentes.
+                if caminho in {
+                    "knowledge/seguranca/lgpd-por-projeto.md",
+                    "knowledge/engenharia/ia/medicao-tokens-byok.md",
+                    "knowledge/gestao/estimativas.md",
+                    "knowledge/operacao/contas-e-acessos.md",
+                    "knowledge/processos/scrum-kanban-agentes.md",  # lote 55
+                }:
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                    self.assertEqual(item["proprietario"], "agente-orquestrador")
+                    self.assertEqual(item["revisado_em"], "2026-12-16")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
+                    self.assertIn(origem, item["evidencia"])
                 self.assertEqual(item["uso"]["classe"], "operacional")
                 self.assertEqual(item["uso"]["carga"], "sob_demanda")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
-                    self.assertNotIn(campo, item)
+                if "curadoria" in item:
+                    for campo in (
+                        "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
 
-        self.assertEqual(len(catalogo["documentos"]), 115)
+        self.assertEqual(len(catalogo["documentos"]), 133)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            104,
+            80,
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in catalogo["documentos"]), 11
+            sum("curadoria" not in item for item in catalogo["documentos"]), 53
         )
 
     def test_index_referencia_os_dez_documentos_e_relatorio(self):

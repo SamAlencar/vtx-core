@@ -121,7 +121,7 @@ class TestMetricas(unittest.TestCase):
 class TestValidacaoFailClosed(unittest.TestCase):
     def test_dado_pessoal_recusado_sem_ecoar_valor(self):
         bruto = evento("e1", "conta_criada", INICIO, plano="free")
-        campo = sorted(CAMPOS_PESSOAIS_PROIBIDOS)[0]
+        campo = min(CAMPOS_PESSOAIS_PROIBIDOS)
         bruto[campo] = "valor-sintetico"
         with self.assertRaises(EventoInvalido) as ctx:
             validar_evento(bruto)
