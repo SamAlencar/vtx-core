@@ -2151,3 +2151,22 @@ documentos:
       - knowledge/ferramentas/recursos.yaml
       - knowledge/ferramentas/bibliotecas-e-recursos.md
       - docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md
+
+  - caminho: knowledge/operacao/metricas-produto-saas.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-165 concluída com evidência em 2026-12-16 (PR #549; plano de eventos e consultas Postgres, política fail-closed core/metricas_saas.py e testes sintéticos; evidência em docs/evidencias/vtx-165-metricas-produto-saas-2026-12-16.md). Experimental porque nenhuma tabela, painel ou conta foi criada e nenhum número real é afirmado; adoção e primeira série histórica nascem no produto adotante."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Plano de eventos e consultas de métricas SaaS: pagantes, churn, MRR e custo de IA por projeto, sem dado pessoal."
+      quando: "Ao definir eventos de assinatura, pagamento e uso de IA ou consultar métricas do produto SaaS."
+      nao_carregar_por_padrao: "Não carregar como criação de tabela, painel ou conta; definições podem ser revistas quando o alpha existir."
+    referencias:
+      - knowledge/INDEX.md
+      - docs/evidencias/vtx-165-metricas-produto-saas-2026-12-16.md
+      - core/metricas_saas.py
+      - tests/test_metricas_produto_saas.py
