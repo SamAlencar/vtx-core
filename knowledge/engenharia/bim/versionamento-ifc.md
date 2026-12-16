@@ -65,7 +65,7 @@ Adotar **D (snapshot completo + índice por elemento)** no MVP, identidade por G
 - [ ] Commit só via script IfcOpenShell que preserva GlobalId; validar IDS + `ifcopenshell.validate`.
 - [ ] Detector de GlobalId regerado no upload + casamento heurístico.
 - [ ] Diff de geometria em fila assíncrona com timeout.
-- [ ] Merge 3 vias com teste: sem conflito, conflito de Pset, remoção × edição.
+- [x] Merge 3 vias com teste: sem conflito, conflito de Pset, remoção × edição (simulação sintética em `tests/test_versionamento_ifc.py`, §11; implementação real segue nas tarefas próprias).
 - [ ] Repetir a medição da seção 3 com arquivos reais grandes (VTX-152).
 
 ## 10. Fontes (acesso em 31/10/2026)
@@ -76,3 +76,18 @@ Adotar **D (snapshot completo + índice por elemento)** no MVP, identidade por G
 - BIMserver (AGPL-3.0): https://github.com/opensourceBIM/BIMserver
 - IFC5 (alfa): https://github.com/buildingSMART/IFC5-development
 - Tekto: itens TM-262, TM-263 e TS-090 (VTX-F13) ainda pendentes; nada consumido deles nesta tarefa.
+
+## 11. Exercício sintético de fechamento (16/12/2026, VTX-151)
+
+As regras dos §§2 e 6 foram exercitadas em simulação sintética
+(modelo de referência mínimo em `tests/test_versionamento_ifc.py`, não é
+código de produto): merge sem conflito com propriedades distintas e
+elemento novo; conflito de Pset na mesma propriedade sem aplicar valor;
+remoção × edição e remoção × nova relação `IfcRelVoidsElement` como
+conflito obrigatório; remoção sem edição do outro lado aplicada; e o
+detector de GlobalId regerado suspeitando só quando >50% dos ids são
+novos e a contagem por classe é igual (edição normal e troca de classes
+não suspeitam). Mapeamento do aceite e limites em
+[`docs/evidencias/vtx-151-fechamento-versionamento-ifc-2026-12-16.md`](../../../docs/evidencias/vtx-151-fechamento-versionamento-ifc-2026-12-16.md).
+Os demais itens do checklist da §9 são implementação futura (VTX-144,
+VTX-145, VTX-152), fora do aceite deste ADR.
