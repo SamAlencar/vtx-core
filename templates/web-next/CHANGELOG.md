@@ -1,5 +1,10 @@
 # Changelog — template web-next
 
+## 1.6.0 — 2026-12-16
+
+- Medição/BYOK fail-closed (VTX-149): envelope BYOK validado na leitura (IV/tag/ciphertext em base64 canônica e tamanhos exatos, erro genérico sem ecoar segredo, chave decifrada revalidada), contexto do AAD só com referências opacas aparadas e campo extra recusado, chave do provedor com espaços nas pontas recusada e registro mínimo com timestamp ISO 8601 em UTC existente, referências opacas e cache omitido normalizado para zero.
+- Para projetos existentes, copiar e adaptar `src/agentes/harness/medicao.ts` e `chaves-byok.ts` manualmente; nenhum projeto gerado é atualizado automaticamente.
+
 ## 1.5.0 — 2026-12-15
 
 - Ciclo de vida do cliente (VTX-256): `docs/suporte.md` completo (canal, SLA, severidade, manutenção técnica) e novo `docs/checklist-encerramento.md` cobrindo acessos, dados e código; ambos obrigatórios para perfil cliente no validador de contratos.

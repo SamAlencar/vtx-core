@@ -105,9 +105,10 @@ tarefas:
       docs/evidencias/vtx-149-fechamento-medicao-byok-2026-12-16.md.
       Limites fora do domínio: adaptador real de usage, persistência
       transacional/RLS, entitlement Premium operacional e
-      vault/KMS/rotação são do produto adotante; bump de
-      VERSION/CHANGELOG/INVENTARIO do template fica para o revisor
-      após sincronizar com o PR #517, que já altera esses arquivos.
-      ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py.
+      vault/KMS/rotação são do produto adotante; bump do template
+      web-next para 1.6.0 aplicado na revisão (o PR #517 também
+      altera esses arquivos; quem mesclar depois ressincroniza).
+      ROADMAP regenerado só pelo gerador oficial
+      scripts/gerar_roadmap.py (73 → 72 pendentes).
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.

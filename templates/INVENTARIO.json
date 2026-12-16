@@ -217,7 +217,7 @@
     },
     "web": {
       "diretorio": "web-next",
-      "versao": "1.5.0",
+      "versao": "1.6.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/agentes.mdc",

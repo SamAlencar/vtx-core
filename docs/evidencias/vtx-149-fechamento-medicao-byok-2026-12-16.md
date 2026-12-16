@@ -49,16 +49,16 @@ segredo real); o guia foi reconciliado sem apagar os limites.
   no banco.
 - Gestão operacional da chave mestra, vault/KMS e rotação seguem
   decisão/infraestrutura do projeto concreto.
-- Bump de `VERSION`/`CHANGELOG`/`templates/INVENTARIO.json` do
-  template não foi feito neste pacote porque o PR #517 (VTX-148) já
-  altera esses arquivos; o revisor sincroniza e aplica a convenção de
-  versionamento após o merge sequencial, se exigido.
+- Bump do template web-next para 1.6.0 (`VERSION`/`CHANGELOG`/
+  `templates/INVENTARIO.json`) aplicado na revisão; o PR #517
+  (VTX-148) também altera esses arquivos e quem mesclar depois
+  ressincroniza o versionamento.
 
 ## Governança
 
 Somente base técnica F13 já liberada pela A2-2026-002. Sem A2 novo,
 custo, conta, credencial, provedor, chave real, dado pessoal,
-cobrança, publicação ou deploy. ROADMAP somente pelo gerador oficial
-`scripts/gerar_roadmap.py` (revisor regenera no mesmo diff se a
-paridade divergir). Produtor não mescla o próprio PR; fechamento
+cobrança, publicação ou deploy. ROADMAP regenerado somente pelo gerador
+oficial `scripts/gerar_roadmap.py` no mesmo diff (73 → 72
+pendentes). Produtor não mescla o próprio PR; fechamento
 depende de CI verde e revisão independente na HEAD final exata.
