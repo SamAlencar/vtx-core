@@ -178,6 +178,31 @@ tarefas:
       andamento. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
       pessoal ou publicação. Produtor não mescla.
+  - id: VTX-256
+    titulo: "Ciclo de vida do cliente: suporte, manutenção e offboarding"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência; fechamento formal em 2026-12-16 sobre a
+      main 025e7a14. O aceite já estava entregue e registrado como
+      concluído no diário de 2026-12-15 (docs/suporte.md completo e
+      docs/checklist-encerramento.md nos quatro esqueletos, ordem segura
+      dados/código antes de acessos, checklist obrigatório para perfil
+      cliente no validador, geração dos quatro tipos testada), mas o
+      mestre seguia `a fazer` — reconciliado para `concluído` neste PR,
+      sem mudar o status efetivo nem a contagem do ROADMAP. Lacuna
+      fechada: teste fail-closed do suporte ausente para perfil cliente
+      em tests/test_vtx256_ciclo_vida_cliente.py (o validador já tratava
+      suporte e encerramento como obrigatórios para cliente; só o
+      checklist tinha teste de ausência). Evidência em
+      docs/evidencias/vtx-256-fechamento-2026-12-16.md. Limites: SLA,
+      canal e horas são campos por contrato, sem compromisso comercial
+      novo; projetos já gerados adotam manualmente; encerramento real
+      com cliente e revogação em terceiros dependem de caso concreto e
+      aprovação aplicável. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
+      pessoal ou publicação. Produtor não mescla.
   - id: VTX-153
     titulo: "Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX"
     area: "Engenharia"

@@ -2710,12 +2710,12 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 18
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: templates/projeto/docs/suporte.md + checklist de encerramento
   depende_de:
   - VTX-201
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Template pós-entrega: canal e SLA de suporte, manutenção técnica e revogação de acessos no encerramento. Fechamento em 2026-12-15: docs/suporte.md completo e novo docs/checklist-encerramento.md nos quatro esqueletos, checklist obrigatório para perfil cliente no validador de contratos e testes de geração nos quatro tipos; evidência em docs/evidencias/vtx-256-ciclo-vida-cliente-2026-12-15.md. Aceite: cliente gerado recebe os documentos e o checklist cobre acessos, dados e código.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Template pós-entrega: canal e SLA de suporte, manutenção técnica e revogação de acessos no encerramento. Fechamento em 2026-12-15: docs/suporte.md completo e novo docs/checklist-encerramento.md nos quatro esqueletos, checklist obrigatório para perfil cliente no validador de contratos e testes de geração nos quatro tipos; evidência em docs/evidencias/vtx-256-ciclo-vida-cliente-2026-12-15.md. Aceite: cliente gerado recebe os documentos e o checklist cobre acessos, dados e código. Fechamento formal em 2026-12-16: status efetivo já era concluído pelo diário de 2026-12-15 e o mestre estava defasado; teste fail-closed do suporte ausente para perfil cliente acrescentado e evidência em docs/evidencias/vtx-256-fechamento-2026-12-16.md.'
 - id: VTX-257
   titulo: 'Registro único de decisões A2'
   fase: F1
