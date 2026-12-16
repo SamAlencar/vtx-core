@@ -107,12 +107,12 @@ A meta não está comprovada nesta auditoria: nenhum relatório Lighthouse foi p
 ## 7. Checklist de conclusão
 
 - [x] Build estático executado com sucesso no repositório privado e evidência vinculada ao commit `5b8e79657a1a502357efc1577b066eafd006d64f` (execução local pelo revisor final Devi: `npm ci` + `npm run build`, exit 0; 4/4 páginas estáticas; `out/` 1,2 MB/28 arquivos; `out/index.html` 32 KB).
-- [ ] Preview autorizado e validado, sem publicação de produção.
-- [ ] Aviso de privacidade finalizado com dados confirmados e link no rodapé.
-- [ ] Lighthouse mobile e desktop >= 90 nas quatro categorias, com relatórios anexados ao PR da origem.
-- [ ] Termos/limites do host revalidados na data de publicação e ausência de custos confirmada.
+- [x] Preview autorizado e validado, sem publicação de produção (2026-12-16, alias `https://main.vtx-systems-site-preview.pages.dev`).
+- [x] Aviso de privacidade finalizado com dados confirmados e validado no ar em `/privacidade` (2026-12-16).
+- [x] Lighthouse mobile e desktop >= 90 nas quatro categorias, com relatórios anexados ao PR da origem (mobile mediana 94; desktop 100/100/100/100).
+- [x] Termos/limites do host revalidados na data de publicação e ausência de custos confirmada (Cloudflare Pages Free, preview gratuito, sem custo novo).
 - [ ] Domínio, DNS e publicação de produção autorizados em decisão A2 explícita do Samuel.
-- [ ] URL publicada e evidências registradas após a autorização.
+- [x] URL publicada e evidências registradas após a autorização (`docs/evidencias/vtx-204-preview-cloudflare-2026-12-16.md`).
 
 ## 8. Estado em 14/12/2026
 
@@ -125,3 +125,23 @@ A meta não está comprovada nesta auditoria: nenhum relatório Lighthouse foi p
 - [Cloudflare — Self-Serve Subscription Agreement](https://www.cloudflare.com/terms/)
 - [Cloudflare — Developer Platform Service-Specific Terms](https://www.cloudflare.com/service-specific-terms-developer-platform/)
 - [Cloudflare — Plans](https://www.cloudflare.com/plans/)
+
+## 9. Estado final em 16/12/2026 — preview publicado, VTX-204 concluída
+
+Samuel escolheu a opção mais robusta (integração Git) e autorizou o app
+Cloudflare Workers and Pages somente no repositório privado
+`SamAlencar/vtx-systems-site`, concluindo o vínculo no painel da Cloudflare.
+O projeto Pages gratuito `vtx-systems-site-preview` foi criado pela API
+conectado ao GitHub, com branch de produção `producao`,
+`production_deployments_enabled=false`, preview automático somente da
+branch `main`, build `npm run build` e saída `out`.
+
+Deployment preview `68ce2114-2568-4929-9b54-bd325b9624a7` (branch `main`,
+commit `0a364dba1b5e59e1e3ff5fe7a18af210e567c661`, ambiente preview, stage
+deploy success): URL do deployment
+`https://68ce2114.vtx-systems-site-preview.pages.dev` e alias estável
+`https://main.vtx-systems-site-preview.pages.dev`. Página inicial e
+`/privacidade` validadas no ar. Sem produção, domínio próprio ou custo
+(decisão A2-2026-005); produção/domínio seguem exigindo nova decisão A2.
+Evidência completa em
+`docs/evidencias/vtx-204-preview-cloudflare-2026-12-16.md`.
