@@ -1838,11 +1838,11 @@ tarefas:
   fase: F1
   area: 'Base de Conhecimento'
   prioridade: 58
-  status: a fazer
+  status: concluído
   entregavel: 'backlog/SCHEMA.md + scripts/validar_backlog.py'
   depende_de:
   - VTX-167
-  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P1 item 13. O status aguardando já existe (VTX-167). Falta o campo aprovacao (pedido_em, respondido_em, evidencia) e o validador recusar concluído em tarefa A2 sem evidencia. Relacionada à VTX-088 (fila de aprovações), que continua a fazer.'
+  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P1 item 13. O status aguardando já existe (VTX-167). Falta o campo aprovacao (pedido_em, respondido_em, evidencia) e o validador recusar concluído em tarefa A2 sem evidencia. Relacionada à VTX-088 (fila de aprovações), que continua a fazer. Fechamento em 2026-12-16: campo aprovacao no SCHEMA, validador recusando concluído A2 sem respondido_em/evidencia e testes em tests/test_aprovacao_a2.py já estavam na main; lacuna fechada com a recusa de evidência com padrão de dado sensível ou credencial embutida em link (mesmos padrões do registro central da VTX-257, sem ecoar o valor), testes fail-closed novos e evidência em docs/evidencias/vtx-174-fechamento-aprovacao-a2-2026-12-16.md. Limite documentado: tarefa A2 sem o bloco não é detectada pelo validador (revisão quinzenal da governança). Sem A2 novo.'
 
 - id: VTX-175
   titulo: Política de isolamento por cliente
