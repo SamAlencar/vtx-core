@@ -27,7 +27,7 @@ A Parte 3 examinou a cobertura elegível reconciliada: 97 auditorias individuais
 
 ### VTX-300 — lote 53: curadoria com evidência formal
 
-O lote 53 (16/12/2026, base `31236d19`) curou 20 registros somente com evidência formal por registro: 6 promovidos da fila pendente cujas tarefas já estavam concluídas com evidência (pontos de aprovação VTX-064, orquestração de LLM VTX-148, medição/BYOK VTX-149, cofre VTX-289, rotação VTX-290 e LGPD por projeto VTX-291) e 14 registrados da fila sem registro (VTX-062 parcial nomeada, VTX-063, VTX-150, VTX-153, VTX-155, VTX-156, VTX-157, VTX-163 e os seis da VTX-268). Cada um recebeu proprietário `agente-orquestrador`, maturidade `experimental` com limite nomeado, revisão em 2026-12-16 com intervalo de 30/90 dias, evidência citando tarefa/testes/arquivo de evidência e referências locais. Contagem: 129 registros, 31 completos, 98 pendentes e 0 sem registro; a matriz histórica do lote 36 (104) é preservada como 98 pendentes + 6 promovidos. Os 98 restantes seguem pendentes sem metadado inferido e a VTX-300 permanece parcial. Evidência: [lote 53 — curadoria com evidência formal](../docs/evidencias/vtx-300-lote-53-curadoria-evidencia-formal-2026-12-16.md). Teste: `tests/test_vtx300_lote53.py`.
+O lote 53 (16/12/2026, base `31236d19`) curou 20 registros somente com evidência formal por registro: 6 promovidos da fila pendente cujas tarefas já estavam concluídas com evidência (pontos de aprovação VTX-064, orquestração de LLM VTX-148, medição/BYOK VTX-149, cofre VTX-289, rotação VTX-290 e LGPD por projeto VTX-291) e 14 registrados da fila sem registro (VTX-062 parcial nomeada, VTX-063, VTX-150, VTX-153, VTX-155, VTX-156, VTX-157, VTX-163 e os seis da VTX-268). Cada um recebeu proprietário `agente-orquestrador`, maturidade `experimental` com limite nomeado, revisão em 2026-12-16 com intervalo de 30/90 dias, evidência citando tarefa/testes/arquivo de evidência e referências locais. Contagem na base: 129 registros, 31 completos, 98 pendentes e 0 sem registro; ressincronizado contra a main `b6207329` com as 4 receitas da VTX-274/#561, contagem combinada recalculada: 133 registros, 35 completos, 98 pendentes e 0 sem registro; a matriz histórica do lote 36 (104) é preservada como 98 pendentes + 6 promovidos. Os 98 restantes seguem pendentes sem metadado inferido e a VTX-300 permanece parcial. Evidência: [lote 53 — curadoria com evidência formal](../docs/evidencias/vtx-300-lote-53-curadoria-evidencia-formal-2026-12-16.md). Teste: `tests/test_vtx300_lote53.py`.
 
 ### VTX-300 — Parte 1/3: descoberta e integridade automatizadas
 
@@ -81,6 +81,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | começar uma tarefa | [Cartão de partida](processos/cartao-de-partida.md), [pacote de contexto](processos/pacote-de-contexto.md) e `scripts/pacote_contexto.py` |
 | consultar conceitos BIM/IFC/openBIM | [Domínio BIM/IFC — plataforma-projetos](../projects/plataforma-projetos/conhecimento/bim-ifc.md) (VTX-143) |
 | saber o que a Tekto já tem para a v1 (Calc, Docs, Model) | [Inventário das ferramentas Tekto](../projects/plataforma-projetos/conhecimento/tekto-ferramentas.md) (VTX-164) |
+| definir o piloto plataforma-projetos (triagem e PRD) | [PRD da plataforma-projetos](../projects/plataforma-projetos/docs/produto/PRD.md) (VTX-050, parcial: aguarda aprovação de escopo/MVP do Samuel) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
@@ -105,6 +106,10 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 11 | [Projeto interno: plataforma de acompanhamento](projetos-internos/plataforma-acompanhamento.md) | Projetos internos | v1 | 2026-12-12 |
 | 12 | [Catálogo de ferramentas](ferramentas/README.md) | Ferramentas | v1 | 2026-11-24 |
 | 13 | [Bibliotecas e recursos para agentes](ferramentas/bibliotecas-e-recursos.md) | Ferramentas | v1 | 2026-11-24 |
+| 117 | [Receita de domínio — Auth (VTX-274)](ferramentas/receitas/auth.md) | Ferramentas | v1 | 2026-12-16 |
+| 118 | [Receita de domínio — Pagamentos BR (VTX-274)](ferramentas/receitas/pagamentos-br.md) | Ferramentas | v1 | 2026-12-16 |
+| 119 | [Receita de domínio — IFC/BIM (VTX-274)](ferramentas/receitas/ifc.md) | Ferramentas | v1 | 2026-12-16 |
+| 120 | [Receita de domínio — Diagramas (VTX-274)](ferramentas/receitas/diagramas.md) | Ferramentas | v1 | 2026-12-16 |
 | 14 | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) | Processos | v1 | 2026-10-18 |
 | 15 | [Scrum e Kanban adaptados a agentes](processos/scrum-kanban-agentes.md) | Processos | v1 | 2026-10-18 |
 | 16 | [Operação de agentes: prompts, contexto e memória](processos/operacao-de-agentes.md) | Processos | v1 | 2026-10-19 |

@@ -43,7 +43,7 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (129, 98, 31))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (133, 98, 35))
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
         # Matriz histórica de 104 = 98 pendentes + 6 promovidos no lote 53.

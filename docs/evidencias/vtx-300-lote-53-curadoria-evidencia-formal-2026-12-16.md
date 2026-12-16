@@ -52,7 +52,8 @@ evidência, classificação de uso e referências locais existentes.
 
 - Antes (base `31236d19`): 115 registros, 11 completos, 104 pendentes,
   14 documentos sem registro.
-- Depois: **129 registros, 31 completos, 98 pendentes, 0 sem registro**.
+- Depois (base `31236d19`): **129 registros, 31 completos, 98 pendentes, 0 sem registro**.
+- Ressincronização do revisor contra a main `b6207329` (que já trazia as 4 receitas completas da VTX-274/#561: 119 registros/15 completos/104 pendentes): contagem combinada recalculada **133 registros, 35 completos, 98 pendentes, 0 sem registro**, preservando os 20 registros do lote 53 e os 4 do #561, sem alterar registro curado além das contagens e sem tocar `knowledge/ferramentas/recursos.yaml`.
 - A matriz histórica do lote 36 (104 linhas) é preservada sem edição:
   104 = 98 pendentes atuais + 6 promovidos neste lote. Os testes históricos
   foram atualizados para essa igualdade, sem apagar a matriz nem os
@@ -68,5 +69,5 @@ evidência, classificação de uso e referências locais existentes.
 - Maturidade `experimental` não alega operação real: cada evidência nomeia o
   limite (provedor/conta/A2/piloto) que mantém o documento experimental.
 - Sem A2, custo, deploy, publicação, segredo ou dado pessoal. ROADMAP somente
-  pelo gerador oficial `scripts/gerar_roadmap.py` (51 pendentes, sem mudança
+  pelo gerador oficial `scripts/gerar_roadmap.py` (50 pendentes na main ressincronizada, sem mudança
   de status da VTX-300).

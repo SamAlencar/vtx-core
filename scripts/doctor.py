@@ -39,7 +39,7 @@ UV_VERSAO = "0.10.0"
 FERRAMENTAS_PYTHON = {
     "ruff": "0.17.7",
     "mypy": "2.4.1",
-    "coverage": "7.10.6",
+    "coverage": "7.18.0",
 }
 RE_VERSAO = re.compile(r"(?<!\d)(\d+)\.(\d+)\.(\d+)(?!\d)")
 RE_VARIAVEL = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=")

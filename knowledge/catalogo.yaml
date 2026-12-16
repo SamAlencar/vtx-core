@@ -1996,3 +1996,75 @@ documentos:
       - tests/test_orquestracao_cursor.py
       - docs/evidencias/vtx-063-orquestracao-2026-12-16.md
       - knowledge/processos/fluxo-entre-agentes.md
+
+  - caminho: knowledge/ferramentas/receitas/auth.md
+    tipo: referencia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-274 (PR #561): decisão e receita de autenticação (Supabase Auth com restrições + jose; Auth.js e Better Auth não adotados agora); metadados oficiais conferidos na API do GitHub em 2026-12-16, nenhum upstream instalado ou executado e nenhum piloto novo, por isso experimental. Próxima revisão 2027-03-16."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Receita de domínio VTX-274: decisão e receita de autenticação (Supabase Auth com restrições + jose; Auth.js e Better Auth não adotados agora)."
+      quando: "Ao escolher ou revisar autenticação de projeto, sessão ou biblioteca de auth."
+      nao_carregar_por_padrao: "Não carregar fora da decisão do domínio; estar no catálogo não autoriza adoção em cliente, custo, conta ou dado real sem ADR e piloto isolado."
+    referencias:
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md
+
+  - caminho: knowledge/ferramentas/receitas/pagamentos-br.md
+    tipo: referencia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-274 (PR #561): decisão e receita de pagamentos no Brasil (Stripe principal e Mercado Pago alternativa, com restrições; agentes só em modo de teste); metadados oficiais conferidos na API do GitHub em 2026-12-16, nenhum upstream instalado ou executado e nenhum piloto novo, por isso experimental. Próxima revisão 2027-03-16."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Receita de domínio VTX-274: decisão e receita de pagamentos no Brasil (Stripe principal e Mercado Pago alternativa, com restrições; agentes só em modo de teste)."
+      quando: "Ao escolher ou revisar provedor de pagamento, checkout ou cobrança em projeto brasileiro."
+      nao_carregar_por_padrao: "Não carregar fora da decisão do domínio; estar no catálogo não autoriza adoção em cliente, custo, conta ou dado real sem ADR e piloto isolado."
+    referencias:
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md
+
+  - caminho: knowledge/ferramentas/receitas/ifc.md
+    tipo: referencia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-274 (PR #561): decisão e receita IFC/BIM (IfcOpenShell, web-ifc e That Open Components com restrições e pins das skills); metadados oficiais conferidos na API do GitHub em 2026-12-16, nenhum upstream instalado ou executado e nenhum piloto novo, por isso experimental. Próxima revisão 2027-03-16."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Receita de domínio VTX-274: decisão e receita IFC/BIM (IfcOpenShell, web-ifc e That Open Components com restrições e pins das skills)."
+      quando: "Ao escolher ou revisar biblioteca IFC/BIM, leitura de modelo ou visualização 3D."
+      nao_carregar_por_padrao: "Não carregar fora da decisão do domínio; estar no catálogo não autoriza adoção em cliente, custo, conta ou dado real sem ADR e piloto isolado."
+    referencias:
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md
+
+  - caminho: knowledge/ferramentas/receitas/diagramas.md
+    tipo: referencia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-274 (PR #561): decisão e receita de diagramas (diagramas editoriais adotado; Mermaid segue em avaliação, sem promoção); metadados oficiais conferidos na API do GitHub em 2026-12-16, nenhum upstream instalado ou executado e nenhum piloto novo, por isso experimental. Próxima revisão 2027-03-16."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Receita de domínio VTX-274: decisão e receita de diagramas (diagramas editoriais adotado; Mermaid segue em avaliação, sem promoção)."
+      quando: "Ao escolher ou revisar ferramenta de diagramas em documento ou projeto."
+      nao_carregar_por_padrao: "Não carregar fora da decisão do domínio; estar no catálogo não autoriza adoção em cliente, custo, conta ou dado real sem ADR e piloto isolado."
+    referencias:
+      - knowledge/ferramentas/recursos.yaml
+      - knowledge/ferramentas/bibliotecas-e-recursos.md
+      - docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md

@@ -4,7 +4,9 @@ Plataforma de projetos de engenharia/arquitetura: ambiente BIM/IFC flexível ond
 
 - Ideação e contexto: [SamAlencar/plataforma-projetos](https://github.com/SamAlencar/plataforma-projetos) (inclui docs/TEKTO.md).
 - Entrevista do cliente (VTX-084): 31/10/2026.
-- Próximas etapas: pesquisa de domínio (VTX-130) → PRD (VTX-050) → capacidades da F13 (VTX-143..165) → execução do fluxo (VTX-051).
+- Triagem (VTX-050, parcial nomeada): [ficha.md](ficha.md) — fluxo principal sistema-web-saas + módulo agente-ia; classificação firme só após aprovação do escopo pelo Samuel.
+- PRD (VTX-050): [docs/produto/PRD.md](docs/produto/PRD.md) — definição, triagem fundamentada e escopo/MVP propostos, aguardando aprovação do Samuel (seção 10 do PRD).
+- Próximas etapas: aprovação do PRD → capacidades da F13 (VTX-143..165) → execução do fluxo (VTX-051, aguardando).
 - Lacunas da VTX para este projeto: [docs/lacunas-vtx.md](docs/lacunas-vtx.md).
 - Domínio BIM/IFC (VTX-143): [conhecimento/bim-ifc.md](conhecimento/bim-ifc.md).
 - Inventário das ferramentas Tekto para a v1 (VTX-164): [conhecimento/tekto-ferramentas.md](conhecimento/tekto-ferramentas.md).

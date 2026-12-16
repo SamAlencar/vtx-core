@@ -67,7 +67,7 @@ class TestVtx300Lote53(unittest.TestCase):
         pendentes = [x for x in documentos if x.get("curadoria") == "pendente"]
         completos = [x for x in documentos if x.get("curadoria") != "pendente"]
         self.assertEqual(
-            (len(documentos), len(completos), len(pendentes)), (129, 31, 98)
+            (len(documentos), len(completos), len(pendentes)), (133, 35, 98)
         )
         for item in pendentes:
             for campo in (
@@ -76,7 +76,7 @@ class TestVtx300Lote53(unittest.TestCase):
                 self.assertNotIn(campo, item, item["caminho"])
         texto = EVIDENCIA.read_text(encoding="utf-8")
         for trecho in (
-            "129 registros, 31 completos, 98 pendentes, 0 sem registro",
+            "133 registros, 35 completos, 98 pendentes, 0 sem registro",
             "VTX-300 segue **parcial/em andamento**",
             "recursos.yaml` não foi tocado",
             "Produtor não mescla",

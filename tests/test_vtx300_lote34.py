@@ -48,7 +48,7 @@ class TestVtx300Lote34(unittest.TestCase):
             if item["caminho"] in ORIGENS
         }
         self.assertEqual(set(registros), set(ORIGENS))
-        self.assertEqual(len(catalogo["documentos"]), 129)
+        self.assertEqual(len(catalogo["documentos"]), 133)
 
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
@@ -67,7 +67,7 @@ class TestVtx300Lote34(unittest.TestCase):
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            31,
+            35,
         )
 
 

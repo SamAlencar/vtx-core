@@ -642,11 +642,11 @@ tarefas:
   fase: F8
   area: Validação
   prioridade: 115
-  status: aguardando
+  status: em andamento
   tamanho: M
   entregavel: projects/plataforma-projetos/
   depende_de: *id001
-  notas: Classificar o piloto com o guia de triagem (VTX-066) e seguir o fluxo correspondente. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).
+  notas: 'Classificar o piloto com o guia de triagem (VTX-066) e seguir o fluxo correspondente. Adiado até 3 clientes pagantes (auditoria 24/11/2026, §5); Samuel levantou o adiamento em 11/12/2026. Parcial nomeada em 16/12/2026: ficha de triagem (sistema-web-saas + módulo agente-ia) e PRD com escopo/MVP propostos em projects/plataforma-projetos/ (ficha.md, docs/produto/PRD.md), evidência em docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md. Pendência com dono Samuel: aprovar escopo e corte do MVP (portão etapa 1 do fluxo VTX-067; opções na seção 10 do PRD) — sem isso a classificação não fica firme e a tarefa não fecha. VTX-051/052 seguem aguardando.'
 - id: VTX-051
   titulo: 'Projeto piloto: execução do fluxo completo'
   fase: F8
@@ -1098,12 +1098,12 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 104
-  status: a fazer
+  status: aguardando
   tamanho: P
   entregavel: 'vtx-acompanhamento/docs/adr/'
   depende_de:
   - VTX-117
-  notas: 'Antecipado. Site estático + login (ex.: Cloudflare Pages + Access ou Vercel com proteção; Vercel Hobby serve por ser uso interno não comercial); limites, termos e cartão. Portão: Samuel aprova serviço e qualquer custo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Antecipado. Site estático + login (ex.: Cloudflare Pages + Access ou Vercel com proteção; Vercel Hobby serve por ser uso interno não comercial); limites, termos e cartão. Portão: Samuel aprova serviço e qualquer custo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Parcial nomeada em 2026-12-16: ADR proposto em docs/evidencias/vtx-095-adr-interface-web-2026-12-16.md comparando Cloudflare Pages + Access (Free, até 50 usuários, cartão exigido no onboarding do Zero Trust mesmo com cobrança US$ 0), Vercel Hobby (sem Password Protection e restrito a uso pessoal/não comercial) e Vercel Pro + senha (custo recorrente); recomendação Cloudflare. Segue aguardando a decisão A2 de Samuel aprovar serviço/cartão e nomear e-mails autorizados; nenhuma ativação, conta, deploy ou publicação feita. Com a decisão, gravar o ADR aceito em vtx-acompanhamento/docs/adr/ e liberar a VTX-096.'
 - id: VTX-096
   titulo: 'Interface web: estrutura, login restrito e portfólio'
   fase: F11
@@ -3009,13 +3009,13 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 36
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/ferramentas/recursos.yaml + receitas por domínio
   depende_de:
   - VTX-266
   - VTX-267
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Candidatos oficiais por domínio com licença, pin, manutenção, segurança, uso permitido e receita ou motivo de rejeição; piloto isolado quando necessário e nada entra em cliente só por estar no catálogo. Aceite: cada domínio tem opção adotada ou decisão explícita de não adotar, com próxima revisão.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Candidatos oficiais por domínio com licença, pin, manutenção, segurança, uso permitido e receita ou motivo de rejeição; piloto isolado quando necessário e nada entra em cliente só por estar no catálogo. Aceite: cada domínio tem opção adotada ou decisão explícita de não adotar, com próxima revisão. Concluída com evidência em 2026-12-16 sobre a main 0693ce5d (docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md), sujeita a CI verde e veredito independente na HEAD final exata; produtor não mescla. Nove registros novos em recursos.yaml (supabase-auth e jose; stripe-node e mercadopago-sdk-nodejs com restrições e só modo de teste para agentes; ifcopenshell LGPL-3.0, web-ifc MPL-2.0 e thatopen-components com restrições e pins das skills; authjs e better-auth descartados com motivo e substituto) e receitas por domínio em knowledge/ferramentas/receitas/ (auth, pagamentos-br, ifc, diagramas; diagramas editoriais já adotado e Mermaid segue em avaliação), próxima revisão 2027-03-16, teste de domínio em tests/test_recursos.py e ROADMAP só pelo gerador oficial. Limites: metadados oficiais conferidos na API do GitHub em 2026-12-16 mais uso/decisão já registrados; nenhum upstream instalado/executado, nenhum piloto novo, SDKs de pagamento sem pin de template até o primeiro projeto fixar no lockfile/ADR; nada entra em cliente só por estar no catálogo. Sem custo, conta, segredo, dado pessoal, publicação, deploy ou A2.'
 - id: VTX-275
   titulo: 'Evals de ambiente com agente e contexto limitados'
   fase: F8
@@ -3341,7 +3341,7 @@ tarefas:
 
     Parte 3/3 (15/12/2026; base 20ae2a951e0a087d0a8fc6a82dd3cf1ae0f83092): curadoria final da matriz 104/104. Foram reconciliadas 97 auditorias individuais dos lotes 25–35, 1 auditoria nova do lote 36 e 6 exclusões explícitas. As auditorias documentam conteúdo, proveniência e lacunas, mas não comprovam em conjunto proprietário documental formal, aceite de maturidade e revisão datada/intervalo; nenhum registro foi promovido. Catálogo preservado em 110 registros, 104 pendentes, 6 completos e 0 sem registro. Evidência em docs/evidencias/vtx-300-parte-3-curadoria-final-2026-12-15.md; teste em tests/test_vtx300_parte3_curadoria.py. VTX-300 continua em andamento/parcial até produção autorizada das evidências faltantes. Sem A2, custo, contas, credenciais, segredos, dados pessoais, permissões, deploy ou publicação; ROADMAP não editado manualmente. Produtor não mescla.
 
-    Lote 53 (16/12/2026; base 31236d19): curadoria com evidência formal de 20 registros — 6 promovidos da fila pendente com tarefa concluída com evidência (VTX-064 pontos de aprovação, VTX-148 orquestração de LLM, VTX-149 medição/BYOK, VTX-289 cofre, VTX-290 rotação, VTX-291 LGPD por projeto) e 14 registrados da fila sem registro (VTX-062 parcial nomeada, VTX-063, VTX-150, VTX-153, VTX-155, VTX-156, VTX-157, VTX-163 e seis da VTX-268). Cada registro: proprietário agente-orquestrador, maturidade experimental com limite nomeado, revisado_em 2026-12-16, intervalo 30/90 dias, evidência citando tarefa/testes/arquivo de evidência e referências locais. Contagem: 115 registros/11 completos/104 pendentes/14 sem registro antes; 129/31/98/0 depois. Matriz histórica do lote 36 preservada (104 = 98 pendentes + 6 promovidos) e testes históricos atualizados para essa igualdade. Evidência em docs/evidencias/vtx-300-lote-53-curadoria-evidencia-formal-2026-12-16.md; teste tests/test_vtx300_lote53.py; INDEX atualizado; recursos.yaml da VTX-274 não tocado. VTX-300 segue em andamento/parcial: 98 registros pendentes sem evidência conjunta de proprietário/maturidade/revisão, sem inferência. Sem A2, custo, deploy, publicação, segredo ou dado pessoal; ROADMAP só pelo gerador oficial. Produtor não mescla.
+    Lote 53 (16/12/2026; base 31236d19): curadoria com evidência formal de 20 registros — 6 promovidos da fila pendente com tarefa concluída com evidência (VTX-064 pontos de aprovação, VTX-148 orquestração de LLM, VTX-149 medição/BYOK, VTX-289 cofre, VTX-290 rotação, VTX-291 LGPD por projeto) e 14 registrados da fila sem registro (VTX-062 parcial nomeada, VTX-063, VTX-150, VTX-153, VTX-155, VTX-156, VTX-157, VTX-163 e seis da VTX-268). Cada registro: proprietário agente-orquestrador, maturidade experimental com limite nomeado, revisado_em 2026-12-16, intervalo 30/90 dias, evidência citando tarefa/testes/arquivo de evidência e referências locais. Contagem: 115 registros/11 completos/104 pendentes/14 sem registro antes; 129/31/98/0 depois na base; ressincronizado contra a main b6207329 (4 receitas completas da VTX-274/#561 já mescladas), contagem combinada recalculada 133 registros/35 completos/98 pendentes/0 sem registro, sem perder os 20 do lote 53 nem os 4 do #561. Matriz histórica do lote 36 preservada (104 = 98 pendentes + 6 promovidos) e testes históricos atualizados para essa igualdade. Evidência em docs/evidencias/vtx-300-lote-53-curadoria-evidencia-formal-2026-12-16.md; teste tests/test_vtx300_lote53.py; INDEX atualizado; recursos.yaml da VTX-274 não tocado. VTX-300 segue em andamento/parcial: 98 registros pendentes sem evidência conjunta de proprietário/maturidade/revisão, sem inferência. Sem A2, custo, deploy, publicação, segredo ou dado pessoal; ROADMAP só pelo gerador oficial. Produtor não mescla.
 
 - id: VTX-301
   titulo: 'Contratos condicionais e gates dos templates de projeto'
