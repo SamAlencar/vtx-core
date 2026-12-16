@@ -2773,12 +2773,12 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 23
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: templates/proposta-tecnica.md
   depende_de:
   - VTX-030
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Só a parte técnica, conforme a fronteira da F14: escopo, fora de escopo, prazo, premissas e estimativa em horas. Aceite: template usado numa proposta real ou simulada e revisado pelo Samuel.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Só a parte técnica, conforme a fronteira da F14: escopo, fora de escopo, prazo, premissas e estimativa em horas. Aceite: template usado numa proposta real ou simulada e revisado pelo Samuel. Parcial nomeada em 2026-12-15: template completo em templates/proposta-tecnica.md (escopo, fora de escopo, premissas, marcos, estimativa em horas com três pontos/PERT, prazo, mudança de escopo, aceite e checklist, sem valor monetário) exercitado numa proposta simulada completa em docs/evidencias/vtx-261-proposta-simulada-2026-12-15.md, com somas e PERT conferidos por tests/test_proposta_tecnica.py. Pendente só a revisão do Samuel exigida pelo aceite; sem ela a tarefa não fecha. Calibração do método contra prazo real segue na VTX-030.'
 - id: VTX-262
   titulo: 'Versionamento e changelog dos templates'
   fase: F6

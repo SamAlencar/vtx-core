@@ -12,13 +12,13 @@ Data da coleta: 2026-12-15 (horário local de Brasília). Repositório de consol
 
 ## Amostra auditável
 
-| Tarefa | Entrega/PR de origem | A2 vinculado | Pedido A2 específico | Revisão independente |
-|---|---|---|---:|---|
-| VTX-086 | `SamAlencar/vtx-acompanhamento#1` | A2-2026-001 | 0 | APROVADO — comentário #7715537909; Samuel aprovou H1–H4/critério/apetite no #7714928735 |
-| VTX-087 | `SamAlencar/vtx-acompanhamento#2` | A2-2026-001 | 0 | APROVADO — comentário #7716385679 |
-| VTX-088 | `SamAlencar/vtx-core#304` | A2-2026-001 | 0 | APROVADO — comentário #7713669816 |
-| VTX-115 | `SamAlencar/vtx-core#313` e `SamAlencar/plataforma-projetos#3` | A2-2026-001 | 0 | APROVADO — comentários #7716182346 e #7716712254 |
-| VTX-089 | `SamAlencar/vtx-acompanhamento#3` | A2-2026-001 | 0 | APROVADO — comentário #7716847569 |
+| Tarefa | Entrega/PR de origem | Merge/CI da entrega | A2 vinculado | Pedido A2 específico | Revisão independente |
+|---|---|---|---|---:|---|
+| VTX-086 | `SamAlencar/vtx-acompanhamento#1` | merge `273a03fe`; CI 49402954315 success | A2-2026-001 | 0 | APROVADO — comentário #7715537909; Samuel aprovou H1–H4/critério/apetite no #7714928735 |
+| VTX-087 | `SamAlencar/vtx-acompanhamento#2` | merge `fc47e956`; CI 49411200127 1/1 | A2-2026-001 | 0 | APROVADO — comentário #7716385679 |
+| VTX-088 | `SamAlencar/vtx-core#304` | merge `c485650d`; CI 49390312528 18/18 | A2-2026-001 | 0 | APROVADO — comentário #7713669816 |
+| VTX-115 | `SamAlencar/vtx-core#313` e `SamAlencar/plataforma-projetos#3` | merges `ce4e9f3e` e `6f2e1ee6`; CI 49409453077 18/18 no PR principal | A2-2026-001 | 0 | APROVADO — comentários #7716182346 e #7716712254 |
+| VTX-089 | `SamAlencar/vtx-acompanhamento#3` | merge `48b4dd4c`; CI 49414948675 1/1 | A2-2026-001 | 0 | APROVADO — comentário #7716847569 |
 
 ## Resultado
 
