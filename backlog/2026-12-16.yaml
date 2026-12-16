@@ -82,6 +82,557 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+  - id: VTX-156
+    titulo: "SaaS multi-inquilino: login Google, papéis por disciplina e convites"
+    area: "Engenharia"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento em 2026-12-16 sobre a main b592177a (72 pendentes, pós-#509/VTX-013; largada em 6523754f):
+      dependências VTX-100 e VTX-025 concluídas. Modelo de permissões em
+      knowledge/engenharia/saas-multitenant-auth.md — organização como
+      inquilino (organizacao_id em toda linha), projetos por organização,
+      matriz papel × ação (dono, colega por disciplina, contratante só
+      leitura e comentário), login Google OIDC/PKCE vinculado ao sub,
+      convites com token só em hash, expiração, uso único, revogação e
+      teto de papel, último dono protegido e padrão RLS por organização
+      com exemplo SQL. Política pura e sem provedor em
+      templates/web-next/src/multitenant/politica.ts; testes Vitest de
+      isolamento entre inquilinos (organização, projeto e disciplina),
+      convites e último dono com dados sintéticos; contrato documental em
+      tests/test_saas_multitenant.py; evidência em
+      docs/evidencias/vtx-156-multitenant-2026-12-16.md; INDEX (109) e
+      roteamento.json (fora_roteamento) atualizados; registro no
+      catalogo.yaml fica na fila de curadoria da VTX-300 (sem
+      registro: 2 nomeado, sem reescrever contagens/matriz);
+      inventário de templates com os dois
+      arquivos novos do esqueleto web. Limites fora do
+      aceite: OAuth Google, convite por e-mail e migração RLS em banco
+      real do piloto dependem da conta/projeto ainda não informados por
+      Samuel (nenhuma chave no chat) e são a integração no produto, que
+      deve cumprir este modelo. Sem A2 novo, custo, conta nova, segredo,
+      dado pessoal ou publicação. Produtor não mescla o próprio PR.
+  - id: VTX-146
+    titulo: "Padrão de biblioteca de funções de domínio para tool-calling da IA"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main d03a8928
+      (80 pendentes; iniciado sobre 28e0c9ce e ressincronizado
+      conforme a main avançou), sem branch/PR prévio da tarefa. Aceite do mestre
+      conferido item a item: padrão documentado em
+      knowledge/engenharia/ia/funcoes-de-dominio.md (INDEX já presente),
+      catálogo ferramentas() e ponto único chamar() em
+      core/vtx_ifc/funcoes.py, contrato de erro com 5 códigos, exemplo
+      com criar_parede, abrir_vao e lancar_pilar e testes de
+      geometria/unidade. Lacunas reproduzidas na base e fechadas neste
+      pacote: NaN atravessava a validação do JSON Schema e retornava
+      ok (agora número não finito é rejeitado antes do schema, sem
+      criar elemento); mensagens de PARAMETRO_INVALIDO saíam em inglês
+      do jsonschema (agora pt-BR com campo, valor recebido e limite, e
+      campo ausente/extra apontam o campo exato); nome só com espaços
+      passava (pattern \S no schema); peitoril_mm e posicao_mm não
+      tinham teto (maximum 100000, como as demais medidas).
+      VERSAO_ESQUEMA 0.1.0 para 0.2.0. Testes 13 para 17 em
+      tests/test_funcoes_dominio.py. Evidência em
+      docs/evidencias/vtx-146-fechamento-2026-12-16.md. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. Limites: VTX-145 segue aberta e não é declarada
+      concluída; TC-126, TC-127 e TM-261 seguem pendências externas
+      que não bloqueiam; sem provedor LLM, servidor MCP, código livre
+      ou gravação de função + versão + args no commit do modelo
+      (integração posterior). VTX-146 concluída com evidência, sujeita
+      a CI verde e veredito independente na HEAD final exata antes do
+      merge sequencial. Sem A2 nova, custo, conta nova, segredo, dado
+      pessoal, publicação ou deploy. Produtor não mescla.
+  - id: VTX-062
+    titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote do vtx-core entregue sobre a main 2d463b29 (70 pendentes):
+      .cursor/environment.json criado no schema oficial do Cursor
+      conferido em 2026-12-16 (baseInstall uv==0.10.0, install
+      idempotente uv sync --locked --extra dev com smoke test,
+      disableAllMcpServers true alinhado ao MCP vazio da VTX-282,
+      egress network_settings_only só para pypi.org e
+      files.pythonhosted.org, enable_testing false, nenhum segredo
+      embutido), validador puro fail-closed
+      scripts/validar_ambiente_nuvem.py (recusa campo fora da
+      política, MCP ligado, egress aberto/fora da lista/duplicado,
+      segredo embutido e comando perigoso, sem ecoar o valor),
+      testes sintéticos em tests/test_ambiente_nuvem.py, documento
+      knowledge/processos/ambiente-agentes-nuvem.md (segredo futuro
+      somente pelo nome no cofre do provedor, permissões mínimas,
+      protocolo do PR verde), evidência em
+      docs/evidencias/vtx-062-ambiente-nuvem-2026-12-16.md, INDEX
+      linha 110 e roteamento.json com intenção; registro no
+      catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 3
+      nomeado, junto da VTX-063 e da VTX-156). Parcial nomeada: o aceite literal
+      (agente de nuvem abrir PR verde no repositório do med-hub sem
+      intervenção) exige a conta/ambiente Cursor do Samuel e o
+      repositório do produto, com imagem base Python 3.12+ a
+      confirmar; sem essa evidência real a VTX-062 permanece em
+      andamento. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
+      pessoal ou publicação. Produtor não mescla.
+
+  - id: VTX-256
+    titulo: "Ciclo de vida do cliente: suporte, manutenção e offboarding"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência; fechamento formal em 2026-12-16 sobre a
+      main 025e7a14. O aceite já estava entregue e registrado como
+      concluído no diário de 2026-12-15 (docs/suporte.md completo e
+      docs/checklist-encerramento.md nos quatro esqueletos, ordem segura
+      dados/código antes de acessos, checklist obrigatório para perfil
+      cliente no validador, geração dos quatro tipos testada), mas o
+      mestre seguia `a fazer` — reconciliado para `concluído` neste PR,
+      sem mudar o status efetivo nem a contagem do ROADMAP. Lacuna
+      fechada: teste fail-closed do suporte ausente para perfil cliente
+      em tests/test_vtx256_ciclo_vida_cliente.py (o validador já tratava
+      suporte e encerramento como obrigatórios para cliente; só o
+      checklist tinha teste de ausência). Evidência em
+      docs/evidencias/vtx-256-fechamento-2026-12-16.md. Limites: SLA,
+      canal e horas são campos por contrato, sem compromisso comercial
+      novo; projetos já gerados adotam manualmente; encerramento real
+      com cliente e revogação em terceiros dependem de caso concreto e
+      aprovação aplicável. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
+      pessoal ou publicação. Produtor não mescla.
+  - id: VTX-153
+    titulo: "Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX"
+    area: "Engenharia"
+    status: "concluído"
+    responsavel: "agente-dev-backend"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 025e7a14.
+      Matriz formato × ferramenta × licença em
+      knowledge/engenharia/importacao-arquivos.md (biblioteca padrão
+      adotada; LibreCAD GPL-2.0 só em processo separado, ezdxf MIT,
+      pypdf BSD-3-Clause, PyMuPDF AGPL-3.0 rejeitado para embutir,
+      python-docx MIT, openpyxl MIT como candidatas sem adoção) e
+      extrator somente-leitura em core/importacao/: DWG como anexo
+      (versão, tamanho, SHA-256), DXF/PDF/DOCX/XLSX extraídos sem
+      executar macro, fórmula ou link externo, limites fail-closed
+      contra zip-bomb, XXE e caminho fora do pacote. Exemplo de
+      extração exercitado com arquivos sintéticos em
+      tests/test_importacao_arquivos.py (16 testes); evidência em
+      docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md;
+      INDEX e roteamento.json no mesmo pacote; registro no
+      catalogo.yaml fica na fila de curadoria da VTX-300 (sem
+      registro: 4 nomeado, junto de VTX-063/VTX-156/VTX-062). Limites
+      nomeados: arquivo real de
+      cliente, conversão de DWG executada (processo separado,
+      VTX-147) e OCR seguem fora do aceite. ROADMAP somente pelo
+      gerador oficial scripts/gerar_roadmap.py. Sem A2 novo, custo,
+      conta, segredo, dado pessoal, publicação ou deploy. Produtor
+      não mescla.
+  - id: VTX-227
+    titulo: "Separar a identidade do revisor de IA no portão de merge"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada em 2026-12-16 sobre a main 2d463b29 (70 pendentes;
+      nenhum PR aberto da VTX-227 na largada). Mecanismo do aceite pronto:
+      scripts/mesclar_pr.sh lê a allowlist VTX_REVISOR_LOGINS do ambiente
+      (caixa-insensível, sufixo [bot] de GitHub App aceito) e, com ela
+      configurada, só aceita veredito de login listado e distinto do autor
+      do PR na HEAD exata; outra identidade, autor listado por engano e
+      login inválido/vazio recusam com mensagem nomeada, e veredito de
+      outra identidade não sobrescreve o do revisor. Sem a variável, avisa
+      explicitamente que vale a fase atual sem identidade distinta, nunca
+      em silêncio. Testes com stub gh em tests/test_mesclar_pr.py: 22 OK
+      localmente, 6 novos de identidade; bash -n OK; ruff indisponível no
+      ambiente local, lint pelo CI na HEAD exata. Documentação alinhada em
+      knowledge/processos/porta-para-producao.md e AGENTS.md; evidência em
+      docs/evidencias/vtx-227-identidade-revisor-2026-12-16.md. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Pendência com
+      dono Samuel (A2/conta): criar/configurar conta ou GitHub App do
+      revisor, definir VTX_REVISOR_LOGINS no ambiente do verificador e
+      evidência real de aceite/recusa; nenhuma conta criada, sem custo,
+      segredo, dado pessoal, publicação ou deploy. VTX-227 segue em
+      andamento, não concluída. Produtor não mescla o próprio PR.
+  - id: VTX-268
+    titulo: "Golden paths anotados para padrões recorrentes"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16, ressincronizada pelo revisor com a main 7f97c95e (69 pendentes; ROADMAP gerado com 68). As cinco entregas nomeadas
+      do mestre estão em knowledge/exemplos/: README com protocolo de
+      adaptação por agente com pouco contexto e os padrões 01 endpoint
+      autorizado e RLS, 02 formulário acessível, 03 webhook
+      idempotente e job com retry, 04 migração e rollback e 05
+      validação IFC, cada um com entrada, arquivos, código mínimo,
+      testes, comandos, erros comuns, anti-padrões e adaptação.
+      Contrato em tests/test_golden_paths_exemplos.py: seções e
+      invariantes por padrão, blocos Python executados com dado
+      sintético e exercício de adaptação de cada padrão. INDEX linha
+      111 e roteamento.json no mesmo pacote; registro no catalogo.yaml
+      fica na fila de curadoria da VTX-300 (sem registro: 9 no total — os 6 novos mais os da VTX-063, VTX-156 e VTX-062).
+      Evidência em docs/evidencias/vtx-268-golden-paths-exemplos-2026-12-16.md.
+      Limites: exemplos sintéticos, integrações reais são do projeto
+      adotante; VTX-183 concluída na main. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. Sem A2 novo, custo, conta, segredo, dado pessoal
+      ou publicação. Produtor não mescla.
+  - id: VTX-231
+    titulo: "Alinhar o rollback do devops-sre.md ao padrão Cloudflare Pages"
+    area: "Operação"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento formal com evidência, ressincronizado pelo revisor com a
+      main 5378c95b (65 pendentes, pós-merge #547/VTX-149 na cadeia sequencial). O alinhamento de
+      conteúdo já estava mesclado no PR #75 em 2026-12-06 (diário
+      2026-12-06: concluído, squash cd8d731, CI 22/22) e a tarefa já
+      estava fora do ROADMAP pelo status efetivo; o mestre seguia defasado
+      em a fazer e foi reconciliado para concluído, sem mudar status efetivo
+      nem contagem. Lacuna fechada: novo tests/test_devops_sre.py trava o
+      aceite (hospedagem padrão Cloudflare Free com uso comercial permitido,
+      rollback na Cloudflare com fontes Pages/Workers, Vercel só com Pro
+      aprovado em A2 e ressalva do Hobby não comercial, links relativos
+      resolvendo e INDEX apontando para o documento), 5 testes verdes no CI.
+      Evidência em docs/evidencias/vtx-231-fechamento-devops-sre-2026-12-16.md.
+      ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py
+      (paridade com a main conferida: 65 pendentes, sem diff).
+      Limites: nenhum deploy, rollback real, conta ou plano criado/alterado;
+      hospedagem de projeto concreto e plano pago seguem A2 do Samuel.
+      Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
+
+  - id: VTX-149
+    titulo: "Medição de tokens, franquia com pausa e chave própria (BYOK)"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Domínio já estava na main desde
+      2026-12-14 (medicao.ts totalização/registro mínimo/reserva/pausa,
+      chaves-byok.ts AES-256-GCM com AAD, guia e testes), mas a tarefa
+      seguia em andamento sem fechamento formal. Lacunas fechadas neste
+      PR com testes Vitest sintéticos: envelope BYOK validado
+      fail-closed na leitura (IV de 12 bytes, tag de 16 bytes e
+      ciphertext não vazio em base64 canônica; erro genérico sem ecoar
+      segredo; chave decifrada revalidada), contexto do AAD só com
+      referências opacas aparadas e campo extra recusado, chave do
+      provedor com espaços nas pontas recusada e registro mínimo com
+      timestamp ISO 8601 em UTC existente, referências opacas e cache
+      omitido normalizado para zero. Evidência em
+      docs/evidencias/vtx-149-fechamento-medicao-byok-2026-12-16.md.
+      Limites fora do domínio: adaptador real de usage, persistência
+      transacional/RLS, entitlement Premium operacional e
+      vault/KMS/rotação são do produto adotante; bump do template
+      web-next para 1.6.0 aplicado na revisão (o PR #517 também
+      altera esses arquivos; quem mesclar depois ressincroniza).
+      ROADMAP regenerado só pelo gerador oficial
+      scripts/gerar_roadmap.py (66 → 65 pendentes na ressincronização
+      da cadeia sequencial com a main 908f2c48).
+      Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
+  - id: VTX-200
+    titulo: "Módulos reutilizáveis extraídos do med-hub"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência; pacote sobre a main a18e87ad (73 pendentes)
+      ressincronizado pelo revisor sobre a main b2c37ccc (70 pendentes,
+      pós-merge da parcial VTX-062), ROADMAP pelo gerador oficial com 69
+      pendentes. Módulos auth-supabase e dados-com-rls já estavam em
+      templates/web-next/modulos/ com testes no CI; o fechamento
+      demonstra a integração por segundo projeto com consumidor sintético
+      em templates/web-next/tests/unit/modulos-consumidor.test.ts: copia
+      os dois módulos no layout documentado, renomeia a tabela da
+      migração preservando RLS por dono (USING e WITH CHECK), compila o
+      consumidor com o TypeScript do template e executa cadastro, login
+      e recuperação com cliente falso e dados sintéticos (três passos,
+      abaixo do teto de 1 dia do aceite). Endurecimento fail-closed:
+      destino pós-login só interno (inclusive %2f/%5c e controle
+      codificado recusados), URL de retorno HTTPS ou localhost sem
+      credencial embutida, espaço ou barra invertida, senha sem
+      só-espaços e com teto de 72 bytes UTF-8, e-mail normalizado,
+      adaptador sem cliente ou com código de erro desconhecido falha
+      fechado com indisponivel. Bump do template em 1.6.0
+      (VERSION/CHANGELOG/INVENTARIO, com o teste do consumidor
+      inventariado). Evidência em
+      docs/evidencias/vtx-200-fechamento-modulos-2026-12-16.md; READMEs
+      dos módulos reconciliados. Limites: consumidor sintético não
+      substitui ensaio com Supabase/Postgres reais nem teste com dois
+      usuários no banco do projeto adotante; consentimento LGPD segue na
+      VTX-246 e cobrança fora do escopo. Sem A2, custo, conta, segredo,
+      dado pessoal ou publicação. Produtor não mescla.
+
+  - id: VTX-163
+    titulo: "Avaliação de qualidade da IA (evals de modelagem IFC)"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Harness local scripts/evals_ifc.py
+      (somente biblioteca padrão) com os 10 pedidos de referência de
+      modelagem, IDS gerada por caso e validação automática do IFC
+      resultante no subconjunto IDS declarado (entidade + propriedade
+      com tipo, fail-closed para faceta fora do subconjunto,
+      DOCTYPE/ENTITY, caso ausente e desconhecido), comparação de
+      regressão entre execuções e CLI com baseline para troca de
+      modelo/prompt. Documento knowledge/engenharia/ia/evals.md,
+      16 testes sintéticos em tests/test_evals_ifc.py, evidência em
+      docs/evidencias/vtx-163-evals-ifc-2026-12-16.md, INDEX 113 e
+      roteamento no mesmo pacote; registro no catalogo.yaml na fila
+      de curadoria da VTX-300. Limites: nenhum modelo/prompt real
+      avaliado ainda; conformidade IDS completa é do motor real
+      (ifctester, VTX-145) e da revisão do projetista. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py
+      (65 → 64 pendentes na ressincronização da cadeia sequencial
+      com a main 159d2a5a; INDEX renumerado para 113, pois a main
+      ocupou o 112 com a VTX-153; sem registro: 11 na fila VTX-300). Sem A2
+      novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
+
+  - id: VTX-159
+    titulo: "Quantitativos e memoriais gerados a partir do IFC"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Skill
+      .cursor/skills/ifc-quantitativos/ com extrator somente-leitura
+      em biblioteca padrão (core/vtx_ifc/quantitativos.py): extrai
+      IfcElementQuantity ligado ao elemento ou herdado do tipo,
+      com unidade declarada (sem unidade, diz unidade do projeto
+      em vez de presumir metro), totaliza por quantidade/unidade,
+      gera XLSX (detalhe por elemento e totais) e rascunho de
+      memorial com checklist de revisão do projetista. Fail-closed:
+      referência quebrada, valor inválido e duplicidade são erro
+      nomeado; conjunto órfão e elemento sem quantidades são
+      explícitos e quantidade ausente nunca é estimada. Teste em
+      modelo de exemplo sintético (duas paredes, laje, porta sem
+      quantidades, conjunto órfão) em
+      tests/test_ifc_quantitativos.py, 9 testes; evidência em
+      docs/evidencias/vtx-159-quantitativos-ifc-2026-12-16.md.
+      Limites: modelo real de cliente, memorial assinado e
+      responsabilidade técnica são do projeto concreto e do
+      projetista; sem texto de norma. Dependência VTX-145 já na
+      main (fechamento formal no PR #522). ROADMAP somente pelo
+      gerador oficial scripts/gerar_roadmap.py (64 → 63 pendentes
+      na ressincronização da cadeia sequencial com a main b72a0b53). Sem A2 novo, custo,
+      conta, segredo, dado pessoal ou publicação. Produtor não
+      mescla.
+
+  - id: VTX-024
+    titulo: "Design de APIs"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-25 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/design-de-apis.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-025
+    titulo: "Modelagem de dados e bancos de dados"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-25 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/modelagem-de-dados.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-026
+    titulo: "Desenvolvimento frontend web"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-26 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/frontend-web.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-027
+    titulo: "Desenvolvimento mobile"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-26 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/mobile.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-028
+    titulo: "UX/UI e acessibilidade"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-27 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/ux-ui-acessibilidade.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-100
+    titulo: "Ferramenta: Supabase (banco, auth, storage)"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-28 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/ferramentas/backend/supabase.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+
+  - id: VTX-302
+    titulo: "Auditoria de exposição pública e classificação de informações internas"
+    area: "Segurança"
+    status: "a fazer"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Revalidação somente-leitura pelo conector GitHub em
+      docs/evidencias/vtx-302-revalidacao-superficies-2026-12-16.md e
+      atualização de docs/auditorias/exposicao-publica-classificacao.md.
+      Três repositórios referenciados permanecem públicos; pelo menos
+      300 refs enumeradas no vtx-core; workflows do painel-central e
+      vtx-acompanhamento sem Gitleaks; 375 artefatos SBOM no vtx-core
+      e um artefato Pages no painel. Payload do painel mantém campos
+      operacionais além do contrato mínimo e sanitização sem allowlist
+      semântica explícita. Achados B-04 a B-06 registrados com risco e
+      encaminhamento. Não foram lidos logs brutos nem conteúdo de artefatos;
+      ausência absoluta de segredo/PII não é afirmada. Nenhum repositório
+      externo, workflow, artefato, permissão, visibilidade ou publicação
+      foi alterado. VTX-302 permanece parcial até cobertura e inspeção
+      suficientes. ROADMAP não alterado; status efetivo segue pendente.
+      Sem A2, custo, segredo, dado pessoal ou publicação. Produtor não mescla.
+  - id: VTX-164
+    titulo: "Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Entregável
+      projects/plataforma-projetos/conhecimento/tekto-ferramentas.md
+      classifica, a partir do insumo do Eng de 31/10/2026 em
+      lacunas-vtx.md, tek-calc pronta para a v1 por consumo MCP,
+      tek-docs, tek-catalog, tek-model e tek-studio parciais e
+      elementos paramétricos, diff de IFC tek e
+      quantitativos/preços/4D tek ausentes, com maturidade,
+      interface, licença e pendência nomeada por linha. Licença de
+      nenhum repositório tek consta do insumo: registrada como não
+      informada, pendência obrigatória antes de embutir, copiar ou
+      redistribuir; consumo por interface sem cópia é a regra da
+      divisão Tekto/VTX. Teste de contrato
+      tests/test_tekto_ferramentas.py (7 testes) e evidência em
+      docs/evidencias/vtx-164-inventario-tekto-2026-12-16.md;
+      roteiro por intenção do INDEX e README do piloto apontando o
+      inventário. Limites: repositórios tek não reverificados
+      (números datados de 31/10/2026), TC-127/TD-086 sem mapeamento
+      por ferramenta, integração real do tek-calc nas tarefas
+      consumidoras VTX-146/VTX-159, nenhum MCP chamado. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py no
+      mesmo diff ou, se a paridade falhar, pelo revisor com o
+      gerador. Sem A2 novo, custo, conta, segredo, dado pessoal ou
+      publicação. Produtor não mescla.
+  - id: VTX-144
+    titulo: "Skill IFC no navegador (That Open Components e web-ifc)"
+    area: "Domínio BIM"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Parcial nomeada em 2026-12-16 (correção do revisor independente) sobre a main a18e87ad
+      (73 pendentes, pós-merge da VTX-143). Aceite do mestre já estava
+      na main: skill .cursor/skills/ifc-web/ com pins exatos e
+      licenças registradas (@thatopen/components 3.6.1 MIT,
+      @thatopen/fragments 3.6.0 MIT, web-ifc 0.0.78 MPL-2.0),
+      exemplo mínimo extrair.mjs e visualizador.ts, fixtures
+      IFC2X3/IFC4 e testes node/contrato no CI. Lacunas fechadas
+      neste pacote: contrato puro fail-closed contrato.mjs
+      compartilhado por extrair.mjs e visualizador.ts — recusa de CDN
+      em wasmPath/base, barra final garantida de WASM/Worker, bytes
+      vazios/não binários, tipo não textual, ids inválidos, GlobalId
+      fora do formato, cor/nome inválidos e Pset sem nome (nunca
+      chave "undefined") falham com erro claro antes do WASM/Worker;
+      novo fecharModelo. Testes: 6 puros em contrato.test.mjs (verdes
+      localmente) e caso fail-closed em extrair.test.mjs; suíte
+      completa pelo CI. Evidência em
+      docs/evidencias/vtx-144-fechamento-skill-ifc-web-2026-12-16.md.
+      Pendência nomeada para concluir (dono VTX-152/integração
+      VTX-026): execução real no navegador do exemplo mínimo —
+      carregar, navegar e selecionar no visualizador, com
+      WASM/Worker servidos do próprio domínio e sem requisição
+      externa comprovada; desempenho também é VTX-152. A própria
+      SKILL.md mantém «Aceite parcial verificado por contrato» e o
+      item de WASM/Worker desmarcado, por isso o revisor rebaixou o
+      fechamento a parcial: VTX-144 segue em andamento. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
+      novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
+  - id: VTX-202
+    titulo: "Template de API"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação com evidência em docs/evidencias/vtx-202-template-api-2026-12-16.md,
+      indexada em knowledge/INDEX.md. A tarefa já estava concluída no diário de
+      11/12/2026: recorte 1 no PR #58 (05/12), recorte 2 no PR #70 (06/12) e
+      recorte 3 (Postgres/Supabase com RLS e logs pino) no PR #86, mesclado em
+      11/12 (squash 280085a; CI 22/22; prova ao vivo 7/7 em Postgres 17).
+      Aceite conferido na árvore: bootstrap --tipo api, OpenAPI 3.1 derivado de
+      Zod, teste de contrato (Swagger Parser/Ajv), jobs api/api-gerado e npm
+      audit de templates/api. O mestre seguia a fazer sem reconciliação e foi
+      corrigido para concluído (tamanho G pelos três recortes); ROADMAP somente
+      pelo gerador oficial scripts/gerar_roadmap.py. Publicar segue A2 e não faz
+      parte da tarefa. Sem custo, conta, segredo, dado pessoal ou deploy.
+  - id: VTX-157
+    titulo: "Comentários no modelo 3D (BCF) e notificações de andamento"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência em 2026-12-16. Aceite do mestre (padrão e
+      exemplo): knowledge/engenharia/bim/comentarios-notificacoes.md com
+      tópico ancorado em elemento (GlobalId) e vista (câmera em
+      perspectiva), preso à versão do modelo, mapeamento para BCF-XML
+      markup.bcf, máquina de estados aberto/em_andamento/resolvido/
+      fechado com reabertura e fechado sem comentário novo, e
+      notificações por plataforma e e-mail com opção de sair (opt-out
+      total, do tópico e do e-mail), autor não notificado do próprio
+      ato e idempotência por (evento_id, usuario_id, canal). Política
+      executável pura fail-closed em core/comentarios_bcf.py e testes
+      sintéticos em tests/test_comentarios_bcf.py; evidência em
+      docs/evidencias/vtx-157-comentarios-bcf-2026-12-16.md; INDEX 114
+      e roteamento com intenção no mesmo pacote; registro no
+      catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 12
+      nomeado). Limites: nenhum e-mail enviado nem conta/provedor
+      contratado (transporte do projeto adotante), visualizador real e
+      snapshot VTX-144/VTX-152, .bcfzip em ferramenta de cliente real
+      não exercitado, persistência/papéis/RLS do projeto. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
+      novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
   - id: VTX-174
     titulo: "Human-in-the-loop verificável (evidência de aprovação A2)"
     area: "Base de Conhecimento"

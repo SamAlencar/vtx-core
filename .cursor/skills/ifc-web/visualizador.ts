@@ -7,8 +7,18 @@ import {
   FragmentsManager, IfcLoader,
 } from "@thatopen/components";
 import type { FragmentsModel } from "@thatopen/fragments";
+import {
+  validarBytesIFC, validarCaminhoLocal, validarCor, validarGuids,
+  validarIdInteiro, validarNomeModelo,
+} from "./contrato.mjs";
 
 export async function criarVisualizador(container: HTMLElement, base = "/") {
+  // Contrato fail-closed (VTX-144): base é caminho do próprio domínio,
+  // nunca CDN; barra final garantida para WASM/Worker não quebrarem.
+  base = validarCaminhoLocal(base, "base do visualizador");
+  if (!container || typeof container.appendChild !== "function") {
+    throw new Error("container do visualizador inválido");
+  }
   const components = new Components();
   const world = components.get(Worlds).create<SimpleScene, OrthoPerspectiveCamera, SimpleRenderer>();
   world.scene = new SimpleScene(components);
@@ -31,21 +41,23 @@ export async function criarVisualizador(container: HTMLElement, base = "/") {
 
   /** Converte o IFC em Fragments (no Worker) e mostra. Para arquivo grande, guarde o .frag convertido. */
   async function carregar(bytes: Uint8Array, nome: string): Promise<FragmentsModel> {
-    const model = await loader.load(bytes, true, nome);
+    const model = await loader.load(validarBytesIFC(bytes), true, validarNomeModelo(nome));
     await world.camera.fitToItems();
     return model;
   }
 
   /** Pinta elementos por GlobalId (ex.: diff da VTX-151: verde adicionado, amarelo alterado). */
   async function destacar(model: FragmentsModel, guids: string[], cor = "#f5c400") {
+    guids = validarGuids(guids);
     const ids = (await model.getLocalIdsByGuids(guids)).filter((i): i is number => i !== null);
-    await model.setColor(ids, new Color(cor));
+    await model.setColor(ids, new Color(validarCor(cor)));
     await fragments.core.update(true);
     return ids.length;
   }
 
   /** Atributos e Psets de um elemento, para o painel de propriedades. */
   async function dados(model: FragmentsModel, localId: number) {
+    localId = validarIdInteiro(localId, "localId", { permitirZero: true });
     const [item] = await model.getItemsData([localId], { relations: { IsDefinedBy: { attributes: true, relations: true } } });
     return item;
   }
