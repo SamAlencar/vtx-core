@@ -247,6 +247,12 @@ tarefas:
   prioridade: 22
   status: a fazer
   entregavel: knowledge/engenharia/arquitetura-de-software.md
+  notas: >-
+    Incremento transportado para branch nova baseada na main atual: exercício sintético em
+    docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md e teste contratual em
+    tests/test_arquitetura_software.py. Guia existente, INDEX e roteamento preservados.
+    CI e paridade do ROADMAP pelo gerador oficial ainda pendentes na HEAD do PR;
+    manter em andamento até validação e revisão independente.
 - id: VTX-016
   titulo: Padrões de projeto e DDD
   fase: F2
