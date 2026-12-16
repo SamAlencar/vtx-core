@@ -245,8 +245,10 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 22
-  status: a fazer
+  status: em andamento
   entregavel: knowledge/engenharia/arquitetura-de-software.md
+  notas: >-
+    Guia já existente cobre estilos, C4 níveis 1 e 2, ADR e governança. Incremento desta rodada: exercício sintético e teste contratual em docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md e tests/test_arquitetura_software.py. Ainda não concluída: CI/testes e paridade do ROADMAP pelo gerador oficial precisam ser confirmados na HEAD final; execução local indisponível nesta sessão. Sem arquitetura de produção, fornecedor, gasto, dados pessoais ou A2.
 - id: VTX-016
   titulo: Padrões de projeto e DDD
   fase: F2
