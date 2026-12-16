@@ -208,7 +208,89 @@ def diagnosticar(
                     + "; defina-as no ambiente sem compartilhar seus valores"
                 )
 
+    _diagnosticar_editor(raiz, problemas)
     return problemas
+
+def _arquivos_validos(diretorio: Path, padrao: str = "**/*") -> list[Path]:
+    """Lista arquivos regulares não vazios sob um diretório."""
+    if not diretorio.is_dir():
+        return []
+    return sorted(
+        caminho for caminho in diretorio.glob(padrao)
+        if caminho.is_file() and caminho.stat().st_size > 0
+    )
+
+
+def _checar_json(caminho: Path, problemas: list[str], instrucao: str):
+    """Carrega JSON de configuração e informa erro de sintaxe sem expor conteúdo."""
+    try:
+        import json
+        return json.loads(caminho.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        problemas.append(f"falta {caminho.relative_to(RAIZ)}; {instrucao}")
+    except (OSError, UnicodeError):
+        problemas.append(f"não foi possível ler {caminho.relative_to(RAIZ)}; confira arquivo e permissões")
+    except ValueError as erro:
+        problemas.append(
+            f"{caminho.relative_to(RAIZ)} contém JSON inválido "
+            f"(linha {getattr(erro, 'lineno', '?')}, coluna {getattr(erro, 'colno', '?')}); "
+            f"corrija a sintaxe JSON: {instrucao}"
+        )
+    return None
+
+
+def _diagnosticar_editor(raiz: Path, problemas: list[str]) -> None:
+    """Verifica integrações locais do Cursor e VS Code, sem executar hooks/MCP."""
+    hook = raiz / ".githooks" / "pre-push"
+    instalador = raiz / "scripts" / "instalar_hooks.sh"
+    if not hook.is_file() or hook.stat().st_size == 0:
+        problemas.append("falta .githooks/pre-push; restaure o hook versionado e revise sua proteção da main")
+    if not instalador.is_file() or instalador.stat().st_size == 0:
+        problemas.append("falta scripts/instalar_hooks.sh; restaure o instalador e execute-o manualmente no clone")
+    guardrails_path = raiz / ".github" / "hooks" / "guardrails.json"
+    guardrails = _checar_json(
+        guardrails_path, problemas,
+        "restaure hooks.preToolUse e o comando .github/hooks/bloquear_segredo.py",
+    )
+    if guardrails is not None:
+        hooks = guardrails.get("hooks") if isinstance(guardrails, dict) else None
+        pre = hooks.get("preToolUse") if isinstance(hooks, dict) else None
+        comando = pre[0].get("bash") if isinstance(pre, list) and pre and isinstance(pre[0], dict) else None
+        if guardrails.get("version") != 1 or not isinstance(comando, str) or not comando.strip():
+            problemas.append(" .github/hooks/guardrails.json: configure version=1 e hooks.preToolUse[0].bash com o comando do hook")
+        else:
+            alvo = comando.split()[1] if len(comando.split()) > 1 else ""
+            if alvo and not (raiz / alvo).is_file():
+                problemas.append(f".github/hooks/guardrails.json referencia {alvo} ausente; restaure o script ou corrija o caminho bash")
+    script_hook = raiz / ".github" / "hooks" / "bloquear_segredo.py"
+    if not script_hook.is_file() or script_hook.stat().st_size == 0:
+        problemas.append("falta .github/hooks/bloquear_segredo.py; restaure o hook de proteção referenciado por guardrails.json")
+
+    categorias = (
+        (".cursor/rules", "regras", "adicione ao menos um arquivo .mdc não vazio em .cursor/rules/"),
+        (".github/prompts", "prompts", "adicione ao menos um arquivo .prompt.md não vazio em .github/prompts/"),
+        (".github/agents", "agentes GitHub", "adicione ao menos um arquivo .agent.md não vazio em .github/agents/"),
+        ("agents", "agentes do núcleo", "adicione ao menos um arquivo .md não vazio em agents/"),
+    )
+    for relativo, rotulo, correcao in categorias:
+        pasta = raiz / relativo
+        padrao = "**/*.mdc" if relativo.endswith("rules") else (
+            "**/*.prompt.md" if relativo.endswith("prompts") else (
+                "**/*.agent.md" if relativo.endswith(".agents") else "**/*.md"
+            )
+        )
+        if not _arquivos_validos(pasta, padrao):
+            problemas.append(f"sem arquivos válidos para {rotulo} em {relativo}; {correcao}")
+
+    mcp_path = raiz / ".vscode" / "mcp.json"
+    mcp = _checar_json(
+        mcp_path, problemas,
+        "crie .vscode/mcp.json com objeto raiz e propriedade servers (objeto)",
+    )
+    if mcp is not None and (
+        not isinstance(mcp, dict) or not isinstance(mcp.get("servers"), dict)
+    ):
+        problemas.append(".vscode/mcp.json: configure um objeto JSON raiz com servers como objeto; exemplo mínimo: {\\"servers\\": {}}")
 
 
 def main() -> int:
