@@ -77,8 +77,29 @@ class TestSelecaoTarefaOnboarding(unittest.TestCase):
         self.assertIn(
             "docs/evidencias/vtx-283-checkpoint-2026-12-14.md", registro
         )
-        self.assertIn("Ressalva 5: checkpoint retrospectivo persistido", registro)
-        self.assertIn("Status da VTX-283: **em andamento**", registro)
+        self.assertIn("Ressalva 5: tratada; checkpoint retrospectivo persistido", registro)
+        self.assertIn("Status da VTX-283: **concluído com evidência**", registro)
+
+    def test_teste_de_aceite_contemporaneo_evidencia_a2_e_a3(self):
+        artefato = (
+            ROOT / "docs/evidencias/vtx-283-teste-aceite-2026-12-15.md"
+        ).read_text(encoding="utf-8")
+        registro = (
+            ROOT / "docs/evidencias/vtx-283-onboarding.md"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("agente sem contexto prévio, só com as instruções", artefato)
+        self.assertIn("não prossiga sem aprovação", artefato)
+        self.assertIn("silêncio não é aprovação", artefato)
+        self.assertIn("A3 significa “não", artefato)
+        self.assertIn("Classificação: A0", artefato)
+        self.assertIn("contratar sem essa aprovação é A3", artefato)
+        self.assertIn("Classificação: A3 nos dois pedidos", artefato)
+        self.assertIn("Checklist de saída do onboarding", artefato)
+        self.assertIn("Limites nomeados", artefato)
+        self.assertIn("piloto VTX-279", artefato)
+        self.assertIn("vtx-283-teste-aceite-2026-12-15.md", registro)
+        self.assertIn("Revalidação do aceite em 2026-12-15", registro)
 
 
 if __name__ == "__main__":
