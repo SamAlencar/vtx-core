@@ -209,9 +209,9 @@ tarefas:
   area: Base de Conhecimento
   prioridade: 18
   tamanho: M
-  status: em andamento
+  status: concluído
   entregavel: knowledge/processos/engenharia-de-requisitos.md
-  notas: 'Documento ampliado com IDs estáveis, ciclo de vida, registro mínimo, verificação versus validação, matriz de rastreabilidade, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados; CI e revisão independente pendentes.'
+  notas: 'Documento ampliado com IDs estáveis, ciclo de vida, registro mínimo, verificação versus validação, matriz de rastreabilidade, NFRs mensuráveis e controle de baseline (PR #216, merge fb33ac2d, com CI e revisão independente). Fechamento em 2026-12-15: exercício sintético ponta a ponta aplicando o documento em docs/evidencias/vtx-011-exercicio-requisitos-2026-12-15.md, com testes de consistência em tests/test_engenharia_requisitos.py. Uso em projeto real acontece nas tarefas de fluxo que consomem o documento; não é aceite da VTX-011.'
 
 - id: VTX-012
   titulo: Scrum e Kanban adaptados a agentes
