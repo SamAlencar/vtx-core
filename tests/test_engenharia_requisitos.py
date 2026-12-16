@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "knowledge/processos/engenharia-de-requisitos.md"
 INDEX = ROOT / "knowledge/INDEX.md"
+EXERCICIO = ROOT / "docs/evidencias/vtx-011-exercicio-requisitos-2026-12-15.md"
 
 
 class TestEngenhariaDeRequisitos(unittest.TestCase):
@@ -42,6 +43,44 @@ class TestEngenhariaDeRequisitos(unittest.TestCase):
 
     def test_mudanca_de_baseline_exige_impacto_e_aprovacao(self):
         for termo in ("impacto em escopo, prazo, custo, arquitetura, dados, segurança, testes e dependências", "aprovação exigida pela governança", "não entra silenciosamente no desenvolvimento"):
+            self.assertIn(termo, self.texto)
+
+
+class TestExercicioSintetico(unittest.TestCase):
+    """O exercício aplica o documento sem violar as próprias regras."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.texto = EXERCICIO.read_text(encoding="utf-8")
+        secao_registro = cls.texto.split("## 1. Registro mínimo", 1)[1].split("## 2.", 1)[0]
+        cls.registro = [
+            linha
+            for linha in secao_registro.splitlines()
+            if linha.startswith("| ") and " | " in linha and linha.split("|")[1].strip()[:3] in {"OBJ", "HU-", "REQ", "CON", "ASM", "RIS"}
+        ]
+
+    def test_ids_unicos_e_estados_do_ciclo_de_vida(self):
+        ids = [linha.split("|")[1].strip() for linha in self.registro]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertGreaterEqual(len(ids), 8)
+        estados = {"proposto", "em análise", "aprovado", "implementado", "verificado", "rejeitado", "substituído", "cancelado"}
+        for linha in self.registro:
+            self.assertIn(linha.rstrip("|").split("|")[-1].strip(), estados)
+
+    def test_todo_requisito_aparece_na_rastreabilidade(self):
+        matriz = self.texto.split("## 4. Matriz de rastreabilidade", 1)[1].split("## 5.", 1)[0]
+        for linha in self.registro:
+            identificador = linha.split("|")[1].strip()
+            if identificador.startswith(("REQ", "HU-")):
+                self.assertIn(identificador, matriz)
+
+    def test_premissa_nao_vira_requisito_e_implementado_nao_e_verificado(self):
+        self.assertIn("ASM-001 permanece", self.texto)
+        self.assertIn("`proposto`", self.texto)
+        self.assertIn("não é declarado `verificado` sem evidência", self.texto)
+
+    def test_nfr_e_baseline_seguem_o_documento(self):
+        for termo in ("p95 ≤ 500 ms", "100 usuários simultâneos", "aprovação exigida pela governança", "não entra silenciosamente no"):
             self.assertIn(termo, self.texto)
 
 
