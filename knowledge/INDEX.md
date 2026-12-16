@@ -54,7 +54,6 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
 | responder a incidente operacional | [Runbook de incidentes](operacao/incidentes.md) |
 | medir tokens, controlar franquia e BYOK | [Medição de tokens, franquia e BYOK](engenharia/ia/medicao-tokens-byok.md) (VTX-149) |
-| avaliar a qualidade da IA que modela IFC e detectar regressão | [Evals de modelagem IFC](engenharia/ia/evals.md) (VTX-163) |
 | SaaS multi-inquilino, papéis e convites | [SaaS multi-inquilino: login Google, papéis por disciplina e convites](engenharia/saas-multitenant-auth.md) (VTX-156) |
 | fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
 | versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
@@ -195,7 +194,6 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 109 | [SaaS multi-inquilino: login Google, papéis por disciplina e convites](engenharia/saas-multitenant-auth.md) | Engenharia | v1 | 2026-12-16 |
 | 110 | [Ambiente dos agentes de nuvem](processos/ambiente-agentes-nuvem.md) | Processos | parcial | 2026-12-16 |
 | 111 | [Golden paths anotados por padrão](exemplos/README.md) | Engenharia | v1 | 2026-12-16 |
-| 112 | [Avaliação de qualidade da IA: evals de modelagem IFC](engenharia/ia/evals.md) | Engenharia | v1 | 2026-12-16 |
 - [Golden paths por padrão](exemplos/README.md) — cinco exemplos autocontidos (VTX-268): [endpoint autorizado e RLS](exemplos/01-endpoint-autorizado-rls.md), [formulário acessível](exemplos/02-formulario-acessivel.md), [webhook idempotente e job com retry](exemplos/03-webhook-idempotente-job-retry.md), [migração e rollback](exemplos/04-migracao-e-rollback.md) e [validação IFC](exemplos/05-validacao-ifc.md); contrato em `tests/test_golden_paths_exemplos.py`. Registro no catálogo documental fica na fila de curadoria da VTX-300 (sem registro: 9 no total — os 6 novos mais os da VTX-063, VTX-156 e VTX-062).
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
