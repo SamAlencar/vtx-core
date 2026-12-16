@@ -883,8 +883,9 @@ tarefas:
     notas: >-
       Fechamento com a evidência de uso real que faltava, em
       docs/evidencias/vtx-012-uso-real-2026-12-15.md, sobre a main
-      57e68da4 (83 pendentes): quadro do diário do dia com 25 concluídas,
-      9 em andamento parciais nomeadas e VTX-030 aguardando; throughput
+      9d86414f (82 pendentes; 81 com este fechamento): quadro do diário
+      do dia com 27 concluídas, 8 em andamento parciais nomeadas e
+      VTX-030 aguardando; throughput
       reproduzido dos diários pelo método de estimativas (janela de 28
       dias, 12 dias ativos, P50 8,5 e P15 5,9 tarefas por dia ativo,
       conferindo com a previsão do ROADMAP gerado); eventos assíncronos
