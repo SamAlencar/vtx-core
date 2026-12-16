@@ -1098,12 +1098,12 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 104
-  status: a fazer
+  status: aguardando
   tamanho: P
   entregavel: 'vtx-acompanhamento/docs/adr/'
   depende_de:
   - VTX-117
-  notas: 'Antecipado. Site estático + login (ex.: Cloudflare Pages + Access ou Vercel com proteção; Vercel Hobby serve por ser uso interno não comercial); limites, termos e cartão. Portão: Samuel aprova serviço e qualquer custo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Antecipado. Site estático + login (ex.: Cloudflare Pages + Access ou Vercel com proteção; Vercel Hobby serve por ser uso interno não comercial); limites, termos e cartão. Portão: Samuel aprova serviço e qualquer custo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Parcial nomeada em 2026-12-16: ADR proposto em docs/evidencias/vtx-095-adr-interface-web-2026-12-16.md comparando Cloudflare Pages + Access (Free, até 50 usuários, cartão exigido no onboarding do Zero Trust mesmo com cobrança US$ 0), Vercel Hobby (sem Password Protection e restrito a uso pessoal/não comercial) e Vercel Pro + senha (custo recorrente); recomendação Cloudflare. Segue aguardando a decisão A2 de Samuel aprovar serviço/cartão e nomear e-mails autorizados; nenhuma ativação, conta, deploy ou publicação feita. Com a decisão, gravar o ADR aceito em vtx-acompanhamento/docs/adr/ e liberar a VTX-096.'
 - id: VTX-096
   titulo: 'Interface web: estrutura, login restrito e portfólio'
   fase: F11
