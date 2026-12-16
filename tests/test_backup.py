@@ -9,14 +9,22 @@ import sys
 import tempfile
 import time
 import unittest
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from backup import Repositorio, espelhar, ler_manifesto, main
+from backup import (
+    PoliticaRetencao,
+    Repositorio,
+    aplicar_retencao,
+    espelhar,
+    ler_manifesto,
+    main,
+    selecionar_retencao,
+)
 
 
 def git(comando: list[str], cwd: Path | None = None) -> str:
@@ -274,6 +282,63 @@ class TestBackup(unittest.TestCase):
             corrompido.write_bytes(dados[: len(dados) // 2])
             with self.assertRaises(subprocess.CalledProcessError):
                 git(["clone", str(corrompido), str(raiz / "restaurado")])
+
+
+
+class TestRetencao(unittest.TestCase):
+    def _snapshots(self, dias_atras):
+        referencia = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
+        return [
+            (f"teste-{(referencia - timedelta(days=d)).strftime('%Y%m%dT%H%M%S.%fZ')}.bundle",
+             referencia - timedelta(days=d))
+            for d in dias_atras
+        ]
+
+    def test_gfs_mantem_janelas_e_remove_excedente(self):
+        # 30 dias seguidos: 7 diários + semanais/mensais dentro das janelas.
+        manter, remover = selecionar_retencao(
+            self._snapshots(range(30)), PoliticaRetencao(),
+        )
+        self.assertEqual(len(manter) + len(remover), 30)
+        self.assertIn(self._snapshots([0])[0][0], manter)
+        self.assertIn(self._snapshots([29])[0][0], remover)
+        self.assertLessEqual(len(manter), 7 + 4 + 3)
+
+    def test_nunca_remove_o_mais_recente_nem_com_politica_minima(self):
+        manter, remover = selecionar_retencao(
+            self._snapshots([0, 90, 180]), PoliticaRetencao(1, 0, 0),
+        )
+        self.assertEqual(manter, [self._snapshots([0])[0][0]])
+        self.assertEqual(len(remover), 2)
+
+    def test_politica_invalida_falha_fechado(self):
+        with self.assertRaises(ValueError):
+            selecionar_retencao(self._snapshots([0]), PoliticaRetencao(0, 4, 3))
+
+    def test_simulacao_nao_apaga_e_aplicacao_so_remove_excedente_do_repo(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = Path(temporario)
+            for arquivo, _ in self._snapshots([0, 40, 80]):
+                (destino / arquivo).write_bytes(b"bundle")
+            (destino / "outro-20200101T000000.000000Z.bundle").write_bytes(b"x")
+            (destino / "teste-manual.bundle").write_bytes(b"x")
+            politica = PoliticaRetencao(1, 0, 0)
+            simulacao = aplicar_retencao(destino, "teste", politica, aplicar=False)
+            self.assertEqual(simulacao["modo"], "simulacao")
+            self.assertEqual(len(simulacao["removeria"]), 2)
+            self.assertEqual(len(list(destino.glob("*.bundle"))), 5)
+            aplicado = aplicar_retencao(
+                destino, "teste", politica, aplicar=True,
+                protegido=self._snapshots([0])[0][0],
+            )
+            self.assertEqual(len(aplicado["removidos"]), 2)
+            restantes = {p.name for p in destino.glob("*.bundle")}
+            self.assertIn(self._snapshots([0])[0][0], restantes)
+            self.assertIn("outro-20200101T000000.000000Z.bundle", restantes)
+            self.assertIn("teste-manual.bundle", restantes)
+            self.assertEqual(
+                aplicado["nao_reconhecidos_preservados"], ["teste-manual.bundle"],
+            )
 
 
 if __name__ == "__main__":

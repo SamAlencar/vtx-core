@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -142,6 +142,99 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
     }
 
 
+@dataclass(frozen=True)
+class PoliticaRetencao:
+    """Retenção proposta da classe A (docs): diários/semanais/mensais."""
+
+    diarios: int = 7
+    semanais: int = 4
+    mensais: int = 3
+
+    def validar(self) -> None:
+        if self.diarios < 1 or self.semanais < 0 or self.mensais < 0:
+            raise ValueError("Retenção exige ao menos 1 snapshot diário.")
+
+
+def _instante_snapshot(nome: str, arquivo: str) -> datetime | None:
+    prefixo = f"{nome}-"
+    if not arquivo.startswith(prefixo) or not arquivo.endswith(".bundle"):
+        return None
+    carimbo = arquivo[len(prefixo):-len(".bundle")]
+    try:
+        return datetime.strptime(carimbo, "%Y%m%dT%H%M%S.%fZ").replace(tzinfo=UTC)
+    except ValueError:
+        return None
+
+
+def selecionar_retencao(
+    snapshots: list[tuple[str, datetime]], politica: PoliticaRetencao,
+) -> tuple[list[str], list[str]]:
+    """GFS relativo ao snapshot mais recente: mantém o mais novo de cada
+    dia/semana ISO/mês dentro das janelas; nunca remove o mais recente."""
+    politica.validar()
+    ordenados = sorted(snapshots, key=lambda item: item[1], reverse=True)
+    if not ordenados:
+        return [], []
+    referencia: date = ordenados[0][1].date()
+    manter: set[str] = {ordenados[0][0]}
+
+    def reter(chave, janela_dias: int, limite: int) -> None:
+        vistos: set = set()
+        for arquivo, instante in ordenados:
+            if (referencia - instante.date()).days >= janela_dias:
+                continue
+            grupo = chave(instante)
+            if grupo in vistos or len(vistos) >= limite:
+                continue
+            vistos.add(grupo)
+            manter.add(arquivo)
+
+    reter(lambda i: i.date(), politica.diarios, politica.diarios)
+    reter(lambda i: i.date().isocalendar()[:2], politica.semanais * 7, politica.semanais)
+    reter(lambda i: (i.year, i.month), politica.mensais * 31, politica.mensais)
+    return (
+        [a for a, _ in ordenados if a in manter],
+        [a for a, _ in ordenados if a not in manter],
+    )
+
+
+def aplicar_retencao(
+    destino: Path, nome: str, politica: PoliticaRetencao, *, aplicar: bool,
+    protegido: str | None = None,
+) -> dict[str, object]:
+    """Dry-run por padrão; só apaga bundles datados do próprio repositório,
+    fora da retenção, nunca o mais recente nem o snapshot recém-criado.
+    Arquivos com nome não reconhecido são preservados e listados."""
+    reconhecidos: list[tuple[str, datetime]] = []
+    nao_reconhecidos: list[str] = []
+    for arquivo in sorted(destino.glob(f"{nome}-*.bundle")):
+        instante = _instante_snapshot(nome, arquivo.name)
+        if instante is None:
+            nao_reconhecidos.append(arquivo.name)
+        else:
+            reconhecidos.append((arquivo.name, instante))
+    manter, remover = selecionar_retencao(reconhecidos, politica)
+    if protegido is not None and protegido in remover:
+        remover.remove(protegido)
+        manter.append(protegido)
+    removidos: list[str] = []
+    if aplicar:
+        for arquivo in remover:
+            (destino / arquivo).unlink()
+            removidos.append(arquivo)
+    return {
+        "politica": {
+            "diarios": politica.diarios,
+            "semanais": politica.semanais,
+            "mensais": politica.mensais,
+        },
+        "modo": "aplicada" if aplicar else "simulacao",
+        "manter": manter,
+        "removeria" if not aplicar else "removidos": removidos if aplicar else remover,
+        "nao_reconhecidos_preservados": nao_reconhecidos,
+    }
+
+
 def redigir_origem(texto: str, url: str) -> str:
     """Remove a URL de origem e a variante com/sem `.git` de uma mensagem."""
     variantes = {url, url.removesuffix(".git"), f"{url}.git"}
@@ -167,9 +260,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifesto", type=Path, required=True)
     parser.add_argument("--destino", type=Path, required=True)
+    parser.add_argument("--retencao-diarios", type=int, default=7)
+    parser.add_argument("--retencao-semanais", type=int, default=4)
+    parser.add_argument("--retencao-mensais", type=int, default=3)
+    parser.add_argument(
+        "--aplicar-retencao", action="store_true",
+        help="apaga bundles fora da retenção; sem a flag, só simula no relatório",
+    )
     args = parser.parse_args()
     inicio = time.monotonic()
     try:
+        politica = PoliticaRetencao(
+            diarios=args.retencao_diarios,
+            semanais=args.retencao_semanais,
+            mensais=args.retencao_mensais,
+        )
+        politica.validar()
         repositorios = ler_manifesto(args.manifesto)
         destino = args.destino.expanduser().resolve()
         destino.mkdir(parents=True, exist_ok=True)
@@ -182,6 +288,11 @@ def main() -> int:
         inicio_repositorio = time.monotonic()
         try:
             resultado = espelhar(repositorio, destino)
+            resultado["retencao"] = aplicar_retencao(
+                destino, repositorio.nome, politica,
+                aplicar=args.aplicar_retencao,
+                protegido=str(resultado["snapshot"]),
+            )
             resultado["status"] = "ok"
         except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as erro:
             resultado = {

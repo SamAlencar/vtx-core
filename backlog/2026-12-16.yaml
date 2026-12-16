@@ -1073,6 +1073,16 @@ tarefas:
       observados em repo sintético minúsculo não são meta/SLA. Sem custo, conta,
       credencial, segredo, dado pessoal ou alteração de produção. Status permanece em andamento; ROADMAP
       regenerado só pelo gerador oficial.
+      Retenção de bundles da classe A automatizada em 16/12/2026 (parcial
+      nomeada): GFS 7 diários/4 semanais/3 mensais em scripts/backup.py,
+      simulação por padrão no relatório JSON e remoção só com
+      --aplicar-retencao, nunca do mais recente nem do snapshot novo;
+      ensaio local descartável com 3 bundles antigos (simulação não apagou,
+      aplicação removeu só o excedente) e 4 testes novos (14/14 no arquivo).
+      Evidência docs/evidencias/vtx-251-retencao-bundles-2026-12-16.md.
+      Seguem pendentes manifesto real, destino externo (custo é A2), metas
+      RPO/RTO e validação operacional por classe (dono: Samuel) e
+      inventário de ativos fora do Git.
   - id: VTX-148
     titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
     area: "IA aplicada"
