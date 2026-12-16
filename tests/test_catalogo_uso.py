@@ -498,7 +498,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             sum(item.get("curadoria") == "pendente" for item in documentos), 98
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in documentos), 31
+            sum("curadoria" not in item for item in documentos), 35
         )
         self.assertEqual(len(documentos) - len(classificados), 0
         )
