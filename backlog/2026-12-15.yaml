@@ -754,3 +754,24 @@ tarefas:
       regenerar só pelo gerador oficial no mesmo diff. Sem A2 nova,
       custo, publicação, deploy, segredo, dado pessoal ou alteração
       administrativa. Produtor não mescla.
+
+  - id: VTX-286
+    titulo: "Redução de aprovações repetidas"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Baseline inicial coletada sobre as cinco primeiras entregas concluídas
+      após o PR #242: VTX-086 (acompanhamento PR #1), VTX-087 (acompanhamento
+      PR #2), VTX-088 (vtx-core PR #304), VTX-115 (vtx-core PR #313 e
+      plataforma-projetos PR #3) e VTX-089 (acompanhamento PR #3), reconciliadas
+      no PR #320. A2: zero pedidos específicos por entrega; uma única decisão
+      de fase A2-2026-001, com cinco vínculos e um ID único; seis revisões independentes
+      aprovadas em seis PRs (VTX-115 teve PR principal e manifesto auxiliar). A decisão de fase não foi multiplicada por
+      entrega. Não foi demonstrada oportunidade de agrupamento A0/A1 comum
+      nesta amostra; oportunidades futuras seguem não medidas. Evidência:
+      docs/evidencias/vtx-286-baseline-aprovacoes-2026-12-15.md. VTX-286
+      concluída com evidência: aprovações medidas por entrega e agrupamento
+      restrito a A0/A1 relacionadas, reversíveis e no mesmo escopo, sem
+      enfraquecer A2 nem a revisão independente. Sem alteração dos limites A2/A3, sem custo, publicação,
+      credenciais ou dados pessoais.
