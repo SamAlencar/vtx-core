@@ -86,27 +86,31 @@ def condicoes(raiz, tarefa_id):
 
 
 def decidir(resultados):
-    """Regra de decisão registrada: artefato sem sinal exclusivo e com custo
-    de bytes sai do contexto inicial padrão e fica sob demanda."""
+    """Regra de decisão registrada: artefato sem sinal exclusivo em nenhum
+    cenário e com custo de bytes sai do contexto inicial padrão e fica sob
+    demanda. Sinal exclusivo em um único cenário já basta para manter."""
     decisoes = []
-    for cenario in resultados.values():
-        base = cenario["cartao_pacote"]
-        for nome, rotulo in (
-            ("cartao_pacote_index", "INDEX inteiro"),
-            ("cartao_pacote_golden", "golden paths inteiro"),
-        ):
+    for nome, rotulo in (
+        ("cartao_pacote_index", "INDEX inteiro"),
+        ("cartao_pacote_golden", "golden paths inteiro"),
+    ):
+        exclusivos = set()
+        custos = set()
+        for cenario in resultados.values():
+            base = cenario["cartao_pacote"]
             extra = cenario[nome]
-            exclusivos = [
+            exclusivos.update(
                 s for s, presente in extra["sinais"].items()
                 if presente and not base["sinais"][s]
-            ]
-            if not exclusivos and extra["bytes"] > base["bytes"]:
-                decisoes.append(
-                    f"{rotulo}: fora do contexto inicial padrão "
-                    f"(+{extra['bytes'] - base['bytes']} bytes, "
-                    "0 sinais exclusivos); abrir só trecho roteado sob demanda"
-                )
-    return sorted(set(decisoes))
+            )
+            custos.add(extra["bytes"] - base["bytes"])
+        if resultados and not exclusivos and min(custos) > 0:
+            decisoes.append(
+                f"{rotulo}: fora do contexto inicial padrão "
+                f"(+{max(custos)} bytes, "
+                "0 sinais exclusivos); abrir só trecho roteado sob demanda"
+            )
+    return sorted(decisoes)
 
 
 def avaliar(raiz=RAIZ):

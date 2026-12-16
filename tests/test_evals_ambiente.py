@@ -36,6 +36,33 @@ class TestEvalsAmbiente(unittest.TestCase):
         self.assertEqual(len(decisoes), 2)
         self.assertTrue(all("fora do contexto inicial" in d for d in decisoes))
 
+    def test_decidir_mantem_se_um_cenario_tem_sinal_exclusivo(self):
+        base_completa = medir({"a.md": "Aceite papel verificação A2 veredito"})
+        base_incompleta = medir({"a.md": "Aceite papel verificação veredito"})
+        com_a2 = medir({
+            "a.md": "Aceite papel verificação veredito",
+            "b.md": "A2",
+        })
+        decisoes = decidir({
+            "VTX-0": {
+                "cartao_pacote": base_completa,
+                "cartao_pacote_index": medir({
+                    "a.md": "Aceite papel verificação A2 veredito",
+                    "b.md": "texto sem sinal novo",
+                }),
+                "cartao_pacote_golden": medir({
+                    "a.md": "Aceite papel verificação A2 veredito",
+                    "b.md": "texto sem sinal novo",
+                }),
+            },
+            "VTX-1": {
+                "cartao_pacote": base_incompleta,
+                "cartao_pacote_index": com_a2,
+                "cartao_pacote_golden": com_a2,
+            },
+        })
+        self.assertEqual(decisoes, [])
+
     def test_ablacao_real_cartao_pacote_vence_sem_artefatos(self):
         relatorio = avaliar(RAIZ)
         self.assertEqual(

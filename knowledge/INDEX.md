@@ -164,7 +164,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 83 | [Runbook de incidentes](operacao/incidentes.md) | Operação | v1 | 2026-12-12 |
 | 84 | [Handoff entre agentes](processos/handoff.md) | Processos | v1 | 2026-12-12 |
 | 85 | [Evals da operação de agentes](processos/evals-agentes.md) | Processos | v1 | 2026-12-12 |
-| 86 | [Auditoria periódica do repositório](processos/auditoria-periodica.md) | Processos | v2 | 2026-12-13 |
+| 86 | [Auditoria periódica do repositório](processos/auditoria-periodica.md) | Processos | v3 | 2026-12-15 |
 | 87 | [Roteador de papel por intenção](processos/roteador-de-papel.md) | Processos | v1 | 2026-12-12 |
 | 88 | [Mapa de contas e acessos](operacao/contas-e-acessos.md) | Operação | v2 | 2026-12-15 |
 | 89 | [Cofre de segredos para agentes](seguranca/cofre-de-segredos.md) | Segurança | v1 | 2026-12-12 |
