@@ -282,3 +282,35 @@ tarefas:
       regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
       no mesmo diff. Sem A2 novo, custo, conta, segredo, dado pessoal
       ou publicação. Produtor não mescla.
+  - id: VTX-200
+    titulo: "Módulos reutilizáveis extraídos do med-hub"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência; pacote sobre a main a18e87ad (73 pendentes)
+      ressincronizado pelo revisor sobre a main b2c37ccc (70 pendentes,
+      pós-merge da parcial VTX-062), ROADMAP pelo gerador oficial com 69
+      pendentes. Módulos auth-supabase e dados-com-rls já estavam em
+      templates/web-next/modulos/ com testes no CI; o fechamento
+      demonstra a integração por segundo projeto com consumidor sintético
+      em templates/web-next/tests/unit/modulos-consumidor.test.ts: copia
+      os dois módulos no layout documentado, renomeia a tabela da
+      migração preservando RLS por dono (USING e WITH CHECK), compila o
+      consumidor com o TypeScript do template e executa cadastro, login
+      e recuperação com cliente falso e dados sintéticos (três passos,
+      abaixo do teto de 1 dia do aceite). Endurecimento fail-closed:
+      destino pós-login só interno (inclusive %2f/%5c e controle
+      codificado recusados), URL de retorno HTTPS ou localhost sem
+      credencial embutida, espaço ou barra invertida, senha sem
+      só-espaços e com teto de 72 bytes UTF-8, e-mail normalizado,
+      adaptador sem cliente ou com código de erro desconhecido falha
+      fechado com indisponivel. Bump do template em 1.6.0
+      (VERSION/CHANGELOG/INVENTARIO, com o teste do consumidor
+      inventariado). Evidência em
+      docs/evidencias/vtx-200-fechamento-modulos-2026-12-16.md; READMEs
+      dos módulos reconciliados. Limites: consumidor sintético não
+      substitui ensaio com Supabase/Postgres reais nem teste com dois
+      usuários no banco do projeto adotante; consentimento LGPD segue na
+      VTX-246 e cobrança fora do escopo. Sem A2, custo, conta, segredo,
+      dado pessoal ou publicação. Produtor não mescla.

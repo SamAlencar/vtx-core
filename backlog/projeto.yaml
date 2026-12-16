@@ -2130,12 +2130,12 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 8
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: templates/web-next/modulos/
   depende_de:
   - VTX-194
-  notas: 'Auditoria §7 item 18 (id sugerido VTX-202, mapeado para VTX-200). Objetivo: reaproveitar código, não só conhecimento. Incremento: módulos auth-supabase e dados-com-rls criados em templates/web-next/modulos/, com testes no CI do template. Parcial: integração por segundo projeto (>=2 módulos em <=1 dia) ainda pendente; consentimento LGPD depende da implementação real da HU-04 (VTX-246) e não foi antecipado. Cobrança recorrente fora do escopo.'
+  notas: 'Auditoria §7 item 18 (id sugerido VTX-202, mapeado para VTX-200). Objetivo: reaproveitar código, não só conhecimento. Concluída com evidência em 2026-12-16: módulos auth-supabase e dados-com-rls em templates/web-next/modulos/ integrados por consumidor sintético segundo projeto em templates/web-next/tests/unit/modulos-consumidor.test.ts (copia os dois módulos no layout documentado, renomeia a tabela da migração preservando RLS por dono, compila com o TypeScript do template e executa cadastro/login/recuperação com cliente falso — três passos, muito abaixo do teto de 1 dia do aceite). Endurecimento fail-closed no fechamento: destino pós-login só interno (open redirect recusado), URL de retorno HTTPS ou localhost sem credencial embutida, senha sem só-espaços e com teto de 72 bytes UTF-8, e-mail normalizado, adaptador sem cliente falha fechado. Evidência em docs/evidencias/vtx-200-fechamento-modulos-2026-12-16.md. Limites: consumidor sintético não substitui ensaio com Supabase/Postgres reais nem teste com dois usuários no banco do projeto adotante; consentimento LGPD depende da implementação real da HU-04 (VTX-246) e não foi antecipado; cobrança recorrente fora do escopo. Sem A2, custo, conta, segredo, dado pessoal ou publicação.'
 
 - id: VTX-201
   titulo: Template de site/landing
