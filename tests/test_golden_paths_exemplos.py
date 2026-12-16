@@ -65,7 +65,7 @@ SECOES = (
 
 
 def blocos(texto, linguagem):
-    return re.findall(rf"```{linguagem}\n(.*?)```", texto, re.S)
+    return re.findall(rf"```{linguagem}\n(.*?)```", texto, re.DOTALL)
 
 
 def carregar(arquivo):
@@ -73,7 +73,7 @@ def carregar(arquivo):
     texto = (EXEMPLOS / arquivo).read_text(encoding="utf-8")
     namespace = {}
     for bloco in blocos(texto, "python"):
-        exec(compile(bloco, arquivo, "exec"), namespace)  # noqa: S102
+        exec(compile(bloco, arquivo, "exec"), namespace)
     return namespace
 
 
