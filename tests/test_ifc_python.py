@@ -1,5 +1,6 @@
 """Testes da skill .cursor/skills/ifc-python (VTX-145)."""
 import json
+import math
 import pathlib
 import tempfile
 import unittest
@@ -61,7 +62,7 @@ class TestIfcPython(unittest.TestCase):
                     }
                     dimensoes[campo] = valor
 
-                    with self.assertRaisesRegex(ValueError, f"{campo} deve ser > 0"):
+                    with self.assertRaisesRegex(ValueError, f"{campo} deve ser número finito > 0"):
                         self.r.criar_parede(
                             f,
                             "Parede inválida",
@@ -115,6 +116,61 @@ class TestIfcPython(unittest.TestCase):
         self.assertEqual(g.schema, "IFC2X3")
         self.assertEqual(g.by_type("IfcProject")[0].Name, "Projeto legado")
         self.assertEqual(len(g.by_type("IfcBuildingStorey")), 1)
+
+    def test_criar_parede_rejeita_dimensoes_nao_finitas_sem_efeito_colateral(self):
+        for campo in ("comprimento", "espessura", "altura"):
+            for valor in (math.nan, math.inf, -math.inf):
+                with self.subTest(campo=campo, valor=valor):
+                    f = self.r.criar_modelo()
+                    dimensoes = {"comprimento": 5.0, "espessura": 0.2, "altura": 3.0}
+                    dimensoes[campo] = valor
+                    with self.assertRaisesRegex(
+                        ValueError, f"{campo} deve ser número finito > 0"
+                    ):
+                        self.r.criar_parede(
+                            f, "Parede inválida", dimensoes["comprimento"],
+                            dimensoes["espessura"], dimensoes["altura"],
+                        )
+                    self.assertEqual(f.by_type("IfcWall"), ())
+
+    def test_nome_vazio_e_recusado_em_modelo_e_parede(self):
+        for nome in ("", "   "):
+            with self.subTest(nome=nome):
+                with self.assertRaisesRegex(ValueError, "nome deve ser texto não vazio"):
+                    self.r.criar_modelo(nome=nome)
+                f = self.r.criar_modelo()
+                with self.assertRaisesRegex(ValueError, "nome deve ser texto não vazio"):
+                    self.r.criar_parede(f, nome, 5.0, 0.2, 3.0)
+                self.assertEqual(f.by_type("IfcWall"), ())
+
+    def test_criar_modelo_rejeita_esquema_nao_suportado(self):
+        with self.assertRaisesRegex(ValueError, "esquema IFC não suportado"):
+            self.r.criar_modelo(schema="IFC5")
+
+    def test_criar_modelo_ifc4x3_add2_da_skill(self):
+        f = self.r.criar_modelo(schema="IFC4X3_ADD2")
+        self.assertTrue(f.schema.startswith("IFC4X3"))
+        self.assertEqual(len(f.by_type("IfcBuildingStorey")), 1)
+
+    def test_criar_parede_sem_pavimento_falha_com_mensagem_clara(self):
+        f = ifcopenshell.file(schema="IFC4")
+        with self.assertRaisesRegex(ValueError, "modelo sem pavimento"):
+            self.r.criar_parede(f, "P1", 5.0, 0.2, 3.0)
+        self.assertEqual(f.by_type("IfcWall"), ())
+
+    def test_diff_por_globalid_ordenado(self):
+        a = self.r.criar_modelo()
+        b = self.r.criar_modelo()
+        for nome in ("P1", "P2", "P3"):
+            self.r.criar_parede(b, nome, 3.0, 0.15, 3.0)
+        d = self.r.diff_por_globalid(a, b)
+        ids = [x["GlobalId"] for x in d["adicionados"]]
+        self.assertEqual(ids, sorted(ids))
+        d2 = self.r.diff_por_globalid(b, a)
+        ids2 = [x["GlobalId"] for x in d2["removidos"]]
+        self.assertEqual(ids2, sorted(ids2))
+        self.assertEqual(ids, ids2)
+
 
     def test_listar_ifc2x3(self):
         f = ifcopenshell.file(schema="IFC2X3")

@@ -102,6 +102,10 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 11 | [Projeto interno: plataforma de acompanhamento](projetos-internos/plataforma-acompanhamento.md) | Projetos internos | v1 | 2026-12-12 |
 | 12 | [Catálogo de ferramentas](ferramentas/README.md) | Ferramentas | v1 | 2026-11-24 |
 | 13 | [Bibliotecas e recursos para agentes](ferramentas/bibliotecas-e-recursos.md) | Ferramentas | v1 | 2026-11-24 |
+| 117 | [Receita de domínio — Auth (VTX-274)](ferramentas/receitas/auth.md) | Ferramentas | v1 | 2026-12-16 |
+| 118 | [Receita de domínio — Pagamentos BR (VTX-274)](ferramentas/receitas/pagamentos-br.md) | Ferramentas | v1 | 2026-12-16 |
+| 119 | [Receita de domínio — IFC/BIM (VTX-274)](ferramentas/receitas/ifc.md) | Ferramentas | v1 | 2026-12-16 |
+| 120 | [Receita de domínio — Diagramas (VTX-274)](ferramentas/receitas/diagramas.md) | Ferramentas | v1 | 2026-12-16 |
 | 14 | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) | Processos | v1 | 2026-10-18 |
 | 15 | [Scrum e Kanban adaptados a agentes](processos/scrum-kanban-agentes.md) | Processos | v1 | 2026-10-18 |
 | 16 | [Operação de agentes: prompts, contexto e memória](processos/operacao-de-agentes.md) | Processos | v1 | 2026-10-19 |
@@ -319,6 +323,10 @@ O lote 37 corrigiu a referência de origem de `knowledge/ferramentas/versoes-pin
 ### VTX-300 — reconciliação pós-lote 37, lote 38
 
 O lote 38 conferiu a cobertura do catálogo após a retificação do lote 37: os 104 registros pendentes continuam cobertos pela matriz do lote 36 (97 auditorias anteriores, 1 registro auditado no lote 36 e 6 exclusões explícitas), sem duplicidades ou lacunas. Nenhum novo registro elegível disjunto foi identificado; não se repetiram auditorias nem se reintroduziram itens F13/IFC, pilotos ou F11. Nenhum metadado foi promovido ou inferido; VTX-300 permanece parcial. Relatório: [reconciliação pós-lote 37](../docs/evidencias/vtx-300-lote-38-reconciliacao-pos-lote37-2026-12-15.md). ROADMAP e catálogo não alterados; produtor não mescla.
+
+### VTX-251 — redação de origem em falhas do backup
+
+O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git`) quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). O ensaio externo e o aceite operacional permanecem pendentes.
 
 ## Evidências de tarefas
 

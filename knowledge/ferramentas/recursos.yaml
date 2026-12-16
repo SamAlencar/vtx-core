@@ -1418,3 +1418,276 @@ recursos:
     riscos: "Chave live ou permissão de escrita em cobrança está proibida (A2 / A3). Não instalar até um piloto em modo teste. Não enviar dado real de cliente."
     responsavel: dev-backend
     revisado_em: 2026-11-24
+  - revisado_em: &id001 2026-12-16
+    proxima_revisao: '2027-03-16'
+    manutencao: monitorar releases/commits upstream; atualizar pin somente com diff revisado e testes da
+      área verdes
+    auditoria:
+      data: '2026-12-16'
+      evidencia: https://api.github.com/repos/supabase/auth
+      resultado: licença SPDX e último push conferidos na API oficial do GitHub em 2026-12-16; adoção apoiada
+        no uso/decisão já registrados na VTX; upstream não executado nem auditado funcionalmente nesta tarefa
+    remocao: remover a referência/receita, registrar motivo e substituto no catálogo e no diário; não apagar
+      histórico
+    custo: sem taxa de licença no uso registrado; plano pago, conta nova ou custo novo exige decisão do
+      Samuel (A2)
+    id: supabase-auth
+    nome: Supabase Auth
+    area: auth
+    tipo: referência
+    link: https://github.com/supabase/auth
+    licenca: MIT
+    licenca_spdx: MIT
+    status: adotado com restrições
+    uso_agentes: 'Provedor de auth padrão da VTX (OAuth/OIDC com PKCE, login Google) nos templates e no
+      piloto med-hub. Autorização é linha de membro + RLS, nunca só autenticação. Receita em knowledge/ferramentas/receitas/auth.md;
+      nada entra em cliente só por estar no catálogo: ADR e piloto isolado antes de dado real.'
+    riscos: Versão do servidor hospedado não é controlável pelo cliente; service_role vazada ignora RLS
+      (só servidor/cofre); conta/plano/dado pessoal real exige decisão do Samuel.
+    responsavel: dev-backend
+    pin: '@supabase/supabase-js ^2.120.0 em templates/web-next (lockfile do projeto fixa a resolução); servidor
+      Supabase Auth hospedado sem versão controlável pelo cliente'
+    permissoes: projeto de desenvolvimento/piloto isolado; service_role somente no servidor; sem dado pessoal
+      real sem A2
+    compatibilidade: área auth; templates web-next/api e padrão SaaS multi-inquilino (VTX-156)
+    receita: knowledge/ferramentas/receitas/auth.md
+    exemplo_local: templates/web-next/modulos/auth-supabase/README.md
+    testes: tests/test_recursos.py valida o registro; testes do módulo auth-supabase e da política multi-inquilino
+      cobrem o uso local
+  - revisado_em: *id001
+    proxima_revisao: '2027-03-16'
+    manutencao: monitorar releases/commits upstream; atualizar pin somente com diff revisado e testes da
+      área verdes
+    auditoria:
+      data: '2026-12-16'
+      evidencia: https://api.github.com/repos/panva/jose
+      resultado: licença SPDX e último push conferidos na API oficial do GitHub em 2026-12-16; adoção apoiada
+        no uso/decisão já registrados na VTX; upstream não executado nem auditado funcionalmente nesta tarefa
+    remocao: remover a referência/receita, registrar motivo e substituto no catálogo e no diário; não apagar
+      histórico
+    custo: sem taxa de licença no uso registrado; plano pago, conta nova ou custo novo exige decisão do
+      Samuel (A2)
+    id: jose
+    nome: jose (JWT/JWKS)
+    area: auth
+    tipo: componentes
+    link: https://github.com/panva/jose
+    licenca: MIT
+    licenca_spdx: MIT
+    status: adotado
+    uso_agentes: Verificação de JWT do provedor de auth pelo JWKS no template de API. Nunca confiar em claim
+      sem assinatura verificada. Receita em knowledge/ferramentas/receitas/auth.md.
+    riscos: Configuração errada de issuer/audience/JWKS aceita token indevido; manter testes de token inválido/expirado.
+    responsavel: dev-backend
+    pin: jose ^6.3.1 em templates/api (lockfile do projeto fixa a resolução)
+    permissoes: execução local no servidor; sem credencial própria, só chave pública do JWKS
+    compatibilidade: área auth; template de API TypeScript
+    receita: knowledge/ferramentas/receitas/auth.md
+    exemplo_local: templates/api/src/http/auth.ts
+    testes: tests/test_recursos.py valida o registro; templates/api/tests/auth.test.ts cobre a verificação
+      local
+  - id: authjs
+    nome: Auth.js (NextAuth)
+    area: auth
+    tipo: componentes
+    link: https://github.com/nextauthjs/next-auth
+    licenca: ISC
+    status: descartado
+    uso_agentes: 'Não usar agora. Candidato oficial avaliado na VTX-274: licença ISC, último push observado
+      em 2026-07-22 na API do GitHub, bem anterior aos demais candidatos de auth.'
+    riscos: Duplicaria a fronteira de auth já integrada aos templates via Supabase Auth, sem evidência de
+      ganho; manutenção observada mais lenta.
+    responsavel: dev-backend
+    revisado_em: *id001
+    motivo_rejeicao: 'não adotar agora: duplicaria o Supabase Auth já adotado nos templates e o último push
+      observado (2026-07-22) é anterior ao dos demais candidatos; reavaliar somente se a VTX sair do Supabase,
+      com piloto isolado'
+    substituto: supabase-auth (e jose para verificação de JWT)
+  - id: better-auth
+    nome: Better Auth
+    area: auth
+    tipo: componentes
+    link: https://github.com/better-auth/better-auth
+    licenca: MIT
+    status: descartado
+    uso_agentes: 'Não usar agora. Candidato oficial avaliado na VTX-274: licença MIT e manutenção ativa
+      (push em 2026-12-16), mas sem piloto isolado na VTX.'
+    riscos: Trocar a fronteira de auth sem piloto nem necessidade não coberta pelo Supabase Auth geraria
+      retrabalho e risco de sessão/RLS.
+    responsavel: dev-backend
+    revisado_em: *id001
+    motivo_rejeicao: 'não adotar agora: sem piloto isolado na VTX e sem requisito que o Supabase Auth não
+      cubra; reavaliar na próxima revisão (2027-03-16) ou se surgir requisito de auth self-hosted, com piloto
+      e ADR'
+    substituto: supabase-auth (e jose para verificação de JWT)
+  - revisado_em: *id001
+    proxima_revisao: '2027-03-16'
+    manutencao: monitorar releases/commits upstream; atualizar pin somente com diff revisado e testes da
+      área verdes
+    auditoria:
+      data: '2026-12-16'
+      evidencia: https://api.github.com/repos/stripe/stripe-node
+      resultado: licença SPDX e último push conferidos na API oficial do GitHub em 2026-12-16; adoção apoiada
+        no uso/decisão já registrados na VTX; upstream não executado nem auditado funcionalmente nesta tarefa
+    remocao: remover a referência/receita, registrar motivo e substituto no catálogo e no diário; não apagar
+      histórico
+    custo: sem taxa de licença no uso registrado; plano pago, conta nova ou custo novo exige decisão do
+      Samuel (A2)
+    id: stripe-node
+    nome: Stripe (SDK oficial Node)
+    area: pagamentos-br
+    tipo: componentes
+    link: https://github.com/stripe/stripe-node
+    licenca: MIT
+    licenca_spdx: MIT
+    status: adotado com restrições
+    uso_agentes: 'Gateway principal da VTX (decisão do Samuel em 2026-10-23): checkout hospedado, boleto
+      e cartão BR; Pix só por convite para empresa BR. Agentes só em modo de teste com chave restrita; conta,
+      modo live, taxas e contrato são do Samuel. Receita em knowledge/ferramentas/receitas/pagamentos-br.md.'
+    riscos: Dinheiro real, chave live e dado do pagador (CPF/CNPJ no boleto) são fronteiras A2/LGPD; webhook
+      sem assinatura ou sem idempotência corrompe o estado do pedido.
+    responsavel: dev-backend
+    pin: SDK oficial stripe-node; nenhum template instala ainda — o primeiro projeto fixa a versão exata
+      no lockfile e registra o pin no ADR antes do piloto; sem pin registrado, não usar
+    permissoes: somente modo de teste com chave restrita; chave secreta e segredo de webhook só no servidor/cofre
+    compatibilidade: área pagamentos-br; padrão de pagamentos e ficha Stripe/Mercado Pago já registrados
+    receita: knowledge/ferramentas/receitas/pagamentos-br.md
+    exemplo_local: knowledge/engenharia/pagamentos.md
+    testes: tests/test_recursos.py valida o registro; integração futura exige teste automático por evento
+      de webhook em modo de teste
+  - revisado_em: *id001
+    proxima_revisao: '2027-03-16'
+    manutencao: monitorar releases/commits upstream; atualizar pin somente com diff revisado e testes da
+      área verdes
+    auditoria:
+      data: '2026-12-16'
+      evidencia: https://api.github.com/repos/mercadopago/sdk-nodejs
+      resultado: licença SPDX e último push conferidos na API oficial do GitHub em 2026-12-16; adoção apoiada
+        no uso/decisão já registrados na VTX; upstream não executado nem auditado funcionalmente nesta tarefa
+    remocao: remover a referência/receita, registrar motivo e substituto no catálogo e no diário; não apagar
+      histórico
+    custo: sem taxa de licença no uso registrado; plano pago, conta nova ou custo novo exige decisão do
+      Samuel (A2)
+    id: mercadopago-sdk-nodejs
+    nome: Mercado Pago (SDK oficial Node)
+    area: pagamentos-br
+    tipo: componentes
+    link: https://github.com/mercadopago/sdk-nodejs
+    licenca: MIT
+    licenca_spdx: MIT
+    status: adotado com restrições
+    uso_agentes: Alternativa de pagamentos BR quando Pix sem convite for essencial, o cliente já tiver conta
+      Mercado Pago ou exigir. Mesmas regras de webhook assinado/idempotente e modo de teste da receita.
+      Receita em knowledge/ferramentas/receitas/pagamentos-br.md.
+    riscos: Segunda integração para manter; taxas e prazos diferem da Stripe e mudam — conferir na revisão;
+      dinheiro real e conta são do Samuel.
+    responsavel: dev-backend
+    pin: SDK oficial mercadopago/sdk-nodejs; nenhum template instala ainda — o primeiro projeto fixa a versão
+      exata no lockfile e registra o pin no ADR antes do piloto; sem pin registrado, não usar
+    permissoes: somente credenciais de teste/sandbox; segredo de webhook só no servidor/cofre
+    compatibilidade: área pagamentos-br; alternativa registrada na ficha Stripe/Mercado Pago
+    receita: knowledge/ferramentas/receitas/pagamentos-br.md
+    exemplo_local: knowledge/ferramentas/pagamentos/stripe-mercado-pago.md
+    testes: tests/test_recursos.py valida o registro; integração futura exige teste automático por notificação/webhook
+      em sandbox
+  - revisado_em: *id001
+    proxima_revisao: '2027-03-16'
+    manutencao: monitorar releases/commits upstream; atualizar pin somente com diff revisado e testes da
+      área verdes
+    auditoria:
+      data: '2026-12-16'
+      evidencia: https://api.github.com/repos/IfcOpenShell/IfcOpenShell
+      resultado: licença SPDX e último push conferidos na API oficial do GitHub em 2026-12-16; adoção apoiada
+        no uso/decisão já registrados na VTX; upstream não executado nem auditado funcionalmente nesta tarefa
+    remocao: remover a referência/receita, registrar motivo e substituto no catálogo e no diário; não apagar
+      histórico
+    custo: sem taxa de licença no uso registrado; plano pago, conta nova ou custo novo exige decisão do
+      Samuel (A2)
+    id: ifcopenshell
+    nome: IfcOpenShell (+ ifctester)
+    area: ifc-bim
+    tipo: componentes
+    link: https://github.com/IfcOpenShell/IfcOpenShell
+    licenca: LGPL-3.0
+    licenca_spdx: LGPL-3.0-only
+    status: adotado com restrições
+    uso_agentes: Leitura, objetos, quantitativos e validação IDS de IFC em Python, via skill ifc-python
+      e pacote core/vtx_ifc. Uso por import, sem copiar nem modificar o upstream. Receita em knowledge/ferramentas/receitas/ifc.md;
+      modelo de cliente só em piloto isolado autorizado.
+    riscos: 'LGPL-3.0: modificação, redistribuição ou empacotamento em produto de cliente exige revisão
+      das obrigações antes; modelo IFC de cliente é dado do cliente e não vai para serviço externo nem fixture
+      pública.'
+    responsavel: especialistas
+    pin: ifcopenshell 0.9.0.post1 e ifctester 0.9.0 (origem registrada em .cursor/skills/ifc-python/ORIGEM.md)
+    permissoes: execução local isolada sobre arquivo autorizado; sem credencial e sem envio a terceiros
+    compatibilidade: área ifc-bim; skill ifc-python, core/vtx_ifc e suíte tests/test_ifc_*.py
+    receita: knowledge/ferramentas/receitas/ifc.md
+    exemplo_local: .cursor/skills/ifc-python/SKILL.md
+    testes: tests/test_recursos.py valida o registro; tests/test_ifc_python.py, tests/test_ifc_quantitativos.py
+      e tests/test_vtx_ifc_pacote.py cobrem o uso local
+  - revisado_em: *id001
+    proxima_revisao: '2027-03-16'
+    manutencao: monitorar releases/commits upstream; atualizar pin somente com diff revisado e testes da
+      área verdes
+    auditoria:
+      data: '2026-12-16'
+      evidencia: https://api.github.com/repos/ThatOpen/engine_web-ifc
+      resultado: licença SPDX e último push conferidos na API oficial do GitHub em 2026-12-16; adoção apoiada
+        no uso/decisão já registrados na VTX; upstream não executado nem auditado funcionalmente nesta tarefa
+    remocao: remover a referência/receita, registrar motivo e substituto no catálogo e no diário; não apagar
+      histórico
+    custo: sem taxa de licença no uso registrado; plano pago, conta nova ou custo novo exige decisão do
+      Samuel (A2)
+    id: web-ifc
+    nome: web-ifc (That Open)
+    area: ifc-bim
+    tipo: componentes
+    link: https://github.com/ThatOpen/engine_web-ifc
+    licenca: MPL-2.0
+    licenca_spdx: MPL-2.0
+    status: adotado com restrições
+    uso_agentes: Parse de IFC no navegador na skill ifc-web, com assets WASM preparados localmente e sem
+      CDN. Uso como dependência pinada, sem copiar nem modificar o upstream. Receita em knowledge/ferramentas/receitas/ifc.md.
+    riscos: 'MPL-2.0: modificação de arquivos cobertos exige revisão das obrigações; arquivo IFC não confiável
+      roda isolado no navegador, sem credencial; desempenho depende de tamanho/schema do modelo.'
+    responsavel: especialistas
+    pin: web-ifc 0.0.78 em .cursor/skills/ifc-web/package.json (lockfile da skill fixa a resolução)
+    permissoes: execução local no navegador; sem envio do modelo a terceiros
+    compatibilidade: área ifc-bim; skill ifc-web e fixtures sintéticas IFC2x3/IFC4
+    receita: knowledge/ferramentas/receitas/ifc.md
+    exemplo_local: .cursor/skills/ifc-web/SKILL.md
+    testes: tests/test_recursos.py valida o registro; testes .test.mjs da skill ifc-web cobrem extração
+      e assets
+  - revisado_em: *id001
+    proxima_revisao: '2027-03-16'
+    manutencao: monitorar releases/commits upstream; atualizar pin somente com diff revisado e testes da
+      área verdes
+    auditoria:
+      data: '2026-12-16'
+      evidencia: https://api.github.com/repos/ThatOpen/engine_components
+      resultado: licença SPDX e último push conferidos na API oficial do GitHub em 2026-12-16; adoção apoiada
+        no uso/decisão já registrados na VTX; upstream não executado nem auditado funcionalmente nesta tarefa
+    remocao: remover a referência/receita, registrar motivo e substituto no catálogo e no diário; não apagar
+      histórico
+    custo: sem taxa de licença no uso registrado; plano pago, conta nova ou custo novo exige decisão do
+      Samuel (A2)
+    id: thatopen-components
+    nome: That Open Components/Fragments
+    area: ifc-bim
+    tipo: componentes
+    link: https://github.com/ThatOpen/engine_components
+    licenca: MIT
+    licenca_spdx: MIT
+    status: adotado com restrições
+    uso_agentes: Visualizador IFC web na skill ifc-web, sobre o web-ifc pinado. Receita em knowledge/ferramentas/receitas/ifc.md;
+      visualizador de cliente só após piloto isolado com modelo autorizado.
+    riscos: Superfície grande de dependências web; trocar pin sem a suíte da skill pode quebrar o visualizador;
+      modelo de cliente não vai para serviço externo.
+    responsavel: especialistas
+    pin: '@thatopen/components 3.6.1 e @thatopen/fragments 3.6.0 em .cursor/skills/ifc-web/package.json'
+    permissoes: execução local no navegador; sem credencial e sem envio do modelo a terceiros
+    compatibilidade: área ifc-bim; skill ifc-web
+    receita: knowledge/ferramentas/receitas/ifc.md
+    exemplo_local: .cursor/skills/ifc-web/SKILL.md
+    testes: tests/test_recursos.py valida o registro; visualizador.test.mjs da skill ifc-web cobre o uso
+      local

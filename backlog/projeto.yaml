@@ -601,9 +601,10 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 92
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: knowledge/processos/pontos-de-aprovacao.md
+  notas: 'VTX-064 concluída com evidência em 2026-12-15: documento reconciliado com o estado real no PR #495 (merge 73c8e6db, parcial nomeada só pelo fechamento formal) e reverificado somente-leitura pela API sobre a main eb845f8b — branches/main protected=true; ruleset 29515867 Proteção da main ativo em refs/heads/main, com bloqueio de exclusão e non-fast-forward, PR obrigatório e checks unittest, lint-python, qualidade e ci-required. Lacunas nomeadas sem maquiagem: required_approving_review_count=0, dismiss_stale_reviews_on_push=false e required_review_thread_resolution=false; revisão independente segue regra de processo, ainda não exigência administrativa. Marcos de PR, merge, release e produção documentados, com publicação exigindo A2 individual do Samuel e merge na main não valendo como release. Evidência em docs/evidencias/vtx-064-fechamento-2026-12-15.md e contrato em tests/test_pontos_aprovacao.py. Lacunas administrativas e teste controlado de recusa de push direto seguem na VTX-250 (em andamento, dependente), sem alteração administrativa ou A2 executado neste fechamento. Sem custo, conta nova, segredo, dado pessoal ou publicação.'
 - id: VTX-065
   titulo: Teste de validação da integração com o Cursor
   fase: F9
@@ -1062,24 +1063,36 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 102
-  status: a fazer
+  status: concluído
   tamanho: M
-  entregavel: 'vtx-acompanhamento/painel/'
+  entregavel: 'projects/vtx-acompanhamento/vtx-090-painel.md'
   depende_de:
   - VTX-089
-  notas: 'A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: >-
+    Aceite concluído: painel Markdown de portfólio, fases e progresso em
+    vtx-acompanhamento/painel/ (gerador/painel.py gera portfolio.md e fases.md
+    do JSON privado VTX-089, somente leitura, fora da árvore Git, modo 0600),
+    integrado no PR #4 do vtx-acompanhamento (merge 219f5f74, 2026-12-15) e
+    validado com dados reais em 2026-12-16: pendentes do painel iguais aos 60
+    do ROADMAP na mesma coleta, divergência zero; fonte e data da coleta no
+    cabeçalho dos dois relatórios e evidência em
+    vtx-acompanhamento/painel/EVIDENCIA-VTX-090.md (PR #6 daquele repositório).
+    Relatório real não é versionado nem publicado (repositório público
+    temporariamente); não duplica o painel-central público sanitizado.
+    Conexões/alertas são a VTX-117. A decisão A2-2026-001, respondida por
+    Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes.
 - id: VTX-117
   titulo: 'Painel Markdown: conexões por projeto e alertas de conexão'
   fase: F11
   area: Plataforma interna
   prioridade: 103
-  status: a fazer
+  status: concluído
   tamanho: P
-  entregavel: 'vtx-acompanhamento/painel/conexoes.md'
+  entregavel: 'docs/evidencias/vtx-117-fechamento-2026-12-16.md'
   depende_de:
   - VTX-116
   - VTX-090
-  notas: 'Alertas: quebrada, sem verificação > 48 h, expirando em 30 dias. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Alertas: quebrada, sem verificação > 48 h, expirando em 30 dias. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Concluída em 2026-12-16 com evidência verificável no SamAlencar/vtx-acompanhamento: PR #4 (merge 219f5f74, conexões por projeto), PR #5 (merge a3af12f8, alertas >48 h e expiração em 30 dias) e PR #7 (merge fbdb4f53, HEAD 77e534d8 sobre base 4c8ae98c do PR #6/VTX-090, CI success, alerta de conexão quebrada por resultado declarado e painel/EVIDENCIA-VTX-117.md). Dependência VTX-090 entregue lá (PR #6); reconciliação dela no vtx-core segue no PR #559 aprovado aguardando a cadeia de merge. VTX-095 (depende desta) continua fora: exige aprovação A2 de serviço/custo de Samuel. Evidência: docs/evidencias/vtx-117-fechamento-2026-12-16.md.'
 - id: VTX-095
   titulo: 'Plataforma: ADR da interface web com acesso restrito'
   fase: F11
@@ -1444,7 +1457,7 @@ tarefas:
   area: Domínio BIM
   prioridade: 101
   tamanho: M
-  status: a fazer
+  status: concluído
   entregavel: '.cursor/skills/ifc-python/'
   depende_de:
   - VTX-143
@@ -1484,7 +1497,7 @@ tarefas:
   area: IA aplicada
   prioridade: 102
   tamanho: M
-  status: em andamento
+  status: concluído
   entregavel: knowledge/engenharia/ia/orquestracao-llm.md
   depende_de:
   - VTX-023
@@ -1510,7 +1523,16 @@ tarefas:
     e tipo inválido. Não integra streamText/SSE/provedor nem interrompe fonte
     bloqueada sem novo fragmento. Validação local não executada por ausência
     de DNS; aguardar CI e revisão independente na HEAD exata. VTX-148 segue
-    parcial, sem alegação de streaming operacional.
+    parcial, sem alegação de streaming operacional. Fechamento em
+    16/12/2026: transmitirTextoAgente com streamText só para texto (sem
+    tools/efeitos, sem fallback/retry após emissão parcial), retry com
+    jitter e Retry-After limitado ao prazo total, fallback só com
+    autorização explícita registrada (FallbackAgente, recusado antes da
+    chamada se incompleta), maxTokensSaida e checklist do guia fechado 9/9;
+    evidência em docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem
+    provedor, conta, credencial, rede ou custo; provedor real segue A2.
+    VTX-148 concluída com evidência, pendente só de CI verde na HEAD exata,
+    revisão independente e merge sequencial.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-149
@@ -2216,10 +2238,10 @@ tarefas:
   fase: F7
   area: Diretrizes
   prioridade: 81
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: agents/
-  notas: 'Fusão das VTX-039 a VTX-046 e VTX-182 (auditoria §5). Objetivo: detalhar o papel que a lacuna exigir, sem criar camada paralela às regras já existentes. Arquivos afetados: agents/*.md e, se ainda fizer sentido, a tabela de Recursos. Critério de aceite: um projeto real justifica o detalhe; as tarefas 039 a 046 e 182 permanecem canceladas.'
+  notas: 'Fusão das VTX-039 a VTX-046 e VTX-182 (auditoria §5). Objetivo: detalhar o papel que a lacuna exigir, sem criar camada paralela às regras já existentes. Arquivos afetados: agents/*.md e, se ainda fizer sentido, a tabela de Recursos. Critério de aceite: um projeto real justifica o detalhe; as tarefas 039 a 046 e 182 permanecem canceladas. Concluída com evidência em 2026-12-16: a operação real do vtx-core em 2026-12-15 mostrou a lacuna — agents/revisor.md proibia alterar a implementação revisada e fazer merge, contra a decisão de Samuel de o revisor corrigir o PR em revisão (inclusive CI vermelho), sincronizar, regenerar o ROADMAP pelo gerador oficial, registrar a correção, dar veredito na HEAD final exata e mesclar sequencialmente. Detalhe pontual só em agents/revisor.md, evidência em docs/evidencias/vtx-207-lacuna-revisor-2026-12-15.md, contrato em tests/test_papel_revisor.py; VTX-039 a VTX-046 e VTX-182 conferidas canceladas no mestre. Identidade distinta do revisor segue na VTX-227. Sem A2, custo, conta, segredo, dado pessoal ou publicação.'
 
 - id: VTX-208
   titulo: Tratar o alerta de npm audit do template web-next (postcss no Next)
@@ -2682,6 +2704,15 @@ tarefas:
     VTX-249 permanece em andamento até evidência operacional pós-merge e
     confirmação do reflexo/alerta. Nenhum dispatch manual, deploy, publicação,
     leitura de token ou alteração no repositório painel-central foi realizado.
+    Atualização 2026-12-16 (main a77b266b, 60 pendentes; evidência em
+    docs/evidencias/vtx-249-operacional-2026-12-16.md): run agendado interno
+    49632541024 success executou o verificador pós-merge; run agendado externo
+    do painel-central 49729066484 success publicou JSON com fonte na API do
+    vtx-core/backlog, total 302 e diário 2026-12-16 conferindo; verificador
+    local ok com aviso de defasagem feitos 199 x 209. Segue em andamento:
+    cadência do watchdog interno não comprovada (1 run em ~12 h, cron de
+    30 min; dono operação VTX/Devi) e reconferência da convergência de feitos
+    no próximo ciclo do painel (dono produtor VTX-249).
 - id: VTX-250
   titulo: 'Proteção de branch e portões do GitHub verificados'
   fase: F9
@@ -2978,13 +3009,13 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 36
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/ferramentas/recursos.yaml + receitas por domínio
   depende_de:
   - VTX-266
   - VTX-267
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Candidatos oficiais por domínio com licença, pin, manutenção, segurança, uso permitido e receita ou motivo de rejeição; piloto isolado quando necessário e nada entra em cliente só por estar no catálogo. Aceite: cada domínio tem opção adotada ou decisão explícita de não adotar, com próxima revisão.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Candidatos oficiais por domínio com licença, pin, manutenção, segurança, uso permitido e receita ou motivo de rejeição; piloto isolado quando necessário e nada entra em cliente só por estar no catálogo. Aceite: cada domínio tem opção adotada ou decisão explícita de não adotar, com próxima revisão. Concluída com evidência em 2026-12-16 sobre a main 0693ce5d (docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md), sujeita a CI verde e veredito independente na HEAD final exata; produtor não mescla. Nove registros novos em recursos.yaml (supabase-auth e jose; stripe-node e mercadopago-sdk-nodejs com restrições e só modo de teste para agentes; ifcopenshell LGPL-3.0, web-ifc MPL-2.0 e thatopen-components com restrições e pins das skills; authjs e better-auth descartados com motivo e substituto) e receitas por domínio em knowledge/ferramentas/receitas/ (auth, pagamentos-br, ifc, diagramas; diagramas editoriais já adotado e Mermaid segue em avaliação), próxima revisão 2027-03-16, teste de domínio em tests/test_recursos.py e ROADMAP só pelo gerador oficial. Limites: metadados oficiais conferidos na API do GitHub em 2026-12-16 mais uso/decisão já registrados; nenhum upstream instalado/executado, nenhum piloto novo, SDKs de pagamento sem pin de template até o primeiro projeto fixar no lockfile/ADR; nada entra em cliente só por estar no catálogo. Sem custo, conta, segredo, dado pessoal, publicação, deploy ou A2.'
 - id: VTX-275
   titulo: 'Evals de ambiente com agente e contexto limitados'
   fase: F8
@@ -3025,9 +3056,9 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 39
-  status: a fazer
+  status: concluído
   entregavel: scripts/partida.py + doctor na abertura
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Um comando instala hooks, confere ferramentas, valida o ambiente e diz o próximo passo; abrir o editor sem conhecimento prévio deixa o time pronto.'
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Um comando instala hooks, confere ferramentas, valida o ambiente e diz o próximo passo; abrir o editor sem conhecimento prévio deixa o time pronto. Concluída com evidência em 2026-12-16 (docs/evidencias/vtx-277-fechamento-partida-2026-12-16.md): partida valida estrutura completa (inclui doctor, hook versionado e tarefa de abertura), exige Git e Python 3.12+, executa o Doctor antes de instalar o hook pre-push sem sobrescrever terceiros e de forma idempotente, informa o próximo passo e é agendada em folderOpen com python3 (py -3 no Windows); main() e contrato da tarefa sob teste em tests/test_plug_play.py. Limite nomeado fora do aceite: abertura real nos editores do Samuel, com autorização inicial de tarefas de pasta, é o piloto VTX-279. Sem A2, custo, conta, segredo, dado pessoal ou publicação.'
 - id: VTX-278
   tamanho: M
   titulo: 'Roteador de papel por intenção'
@@ -3143,7 +3174,7 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 50
-  status: a fazer
+  status: concluído
   entregavel: knowledge/processos/metricas-software-house.md
   depende_de:
   - VTX-254
@@ -3344,7 +3375,7 @@ tarefas:
     encaminhamento; validação documentada confirma ausência de segredos, dados
     pessoais e informação operacional interna expostos, ou registra cada ocorrência
     com evidência e plano de correção sem executar alteração sujeita a A2.
-    Revalidação de 16/12/2026 em docs/evidencias/vtx-302-revalidacao-superficies-2026-12-16.md: três repositórios públicos; pelo menos 300 refs no vtx-core; workflows do painel-central e vtx-acompanhamento sem Gitleaks; 375 artefatos SBOM no vtx-core e um Pages no painel. Conteúdo de logs/artefatos não inspecionado; sem alegação de ausência absoluta. VTX-302 segue parcial até cobertura e inspeção suficientes.
+    Revalidação de 16/12/2026 em docs/evidencias/vtx-302-revalidacao-superficies-2026-12-16.md: três repositórios públicos; pelo menos 300 refs no vtx-core; workflows do painel-central e vtx-acompanhamento sem Gitleaks; 375 artefatos SBOM no vtx-core e um Pages no painel. Conteúdo de logs/artefatos não inspecionado; sem alegação de ausência absoluta. VTX-302 segue parcial até cobertura e inspeção suficientes. Cobertura de 16/12/2026 em docs/evidencias/vtx-302-cobertura-logs-artefatos-2026-12-16.md: quatro repositórios inventariados (inclui plataforma-projetos), secret scanning desabilitado em três deles, amostra nomeada de logs/artefatos sem token/chave/CPF; achados B-07 a B-09. VTX-302 segue parcial nomeada até A2 de Samuel sobre secret scanning/proteção de branch e cobertura automatizada contínua.
 
 - id: VTX-303
   titulo: 'Gate automatizado de cobertura quantitativa dos testes (80%)'

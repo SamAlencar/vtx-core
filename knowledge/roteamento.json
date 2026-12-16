@@ -1455,6 +1455,22 @@
     {
       "caminho": "knowledge/exemplos/05-validacao-ifc.md",
       "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/auth.md",
+      "motivo": "Receita de domínio especializada de autenticação (VTX-274); é selecionada após a decisão de arquitetura/auth do projeto, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/pagamentos-br.md",
+      "motivo": "Receita de domínio especializada de pagamentos BR (VTX-274); é selecionada após a decisão de provedor/checkout do projeto, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/ifc.md",
+      "motivo": "Receita de domínio especializada IFC/BIM (VTX-274); é selecionada após arquitetura ou requisito BIM do projeto, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/diagramas.md",
+      "motivo": "Receita de domínio especializada de diagramas (VTX-274); é selecionada quando o documento ou projeto pede diagrama, não pelo roteador geral."
     }
   ]
 }

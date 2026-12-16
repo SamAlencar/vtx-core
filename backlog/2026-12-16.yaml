@@ -551,6 +551,22 @@ tarefas:
       foi alterado. VTX-302 permanece parcial até cobertura e inspeção
       suficientes. ROADMAP não alterado; status efetivo segue pendente.
       Sem A2, custo, segredo, dado pessoal ou publicação. Produtor não mescla.
+      Cobertura executada em seguida, somente-leitura pela API, nos quatro
+      repositórios referenciados, incluindo plataforma-projetos (antes fora
+      do inventário), em
+      docs/evidencias/vtx-302-cobertura-logs-artefatos-2026-12-16.md e
+      seção 10 de docs/auditorias/exposicao-publica-classificacao.md, com
+      teste de contrato tests/test_vtx302_exposicao_publica.py. Secret
+      scanning desabilitado em vtx-core, vtx-acompanhamento e
+      plataforma-projetos; painel-central habilitado com 0 alertas.
+      Amostra nomeada de conteúdo: SBOM e artefato Pages sem
+      token/chave/CPF e logs de 4 jobs com atribuições mascaradas;
+      ausência absoluta não afirmada (2 de 546 artefatos, 4 de 3.941
+      runs). Achados B-07 a B-09 com risco e encaminhamento. Pendência
+      nomeada: habilitar secret scanning/push protection e proteção de
+      branch é A2 de Samuel; gitleaks da plataforma fora da master fica
+      com agente-qualidade-seguranca em tarefa própria. VTX-302 segue
+      parcial nomeada; ROADMAP inalterado, status efetivo pendente.
   - id: VTX-164
     titulo: "Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)"
     area: "Domínio BIM"
@@ -876,6 +892,198 @@ tarefas:
       custo, conta, segredo, dado pessoal ou publicação. ROADMAP
       somente pelo gerador oficial scripts/gerar_roadmap.py. Produtor
       não mescla.
+  - id: VTX-145
+    titulo: "Skill IFC no backend (IfcOpenShell 0.9, validação e IDS)"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main f4e648d7.
+      Skill .cursor/skills/ifc-python/ e receitas
+      core/vtx_ifc/receitas.py (leitura, criação, Psets, IDS/XSD,
+      diff por GlobalId) já estavam na main com pins
+      ifcopenshell==0.9.0.post1/ifctester==0.9.0; este pacote fecha
+      as lacunas restantes: dimensão NaN/infinita recusada (antes
+      atravessava a guarda v <= 0), esquema validado em tempo de
+      execução incluindo IFC4X3_ADD2 que a skill já mandava usar,
+      nome vazio/só espaços recusado em modelo e parede, parede
+      sem pavimento com erro claro e sem efeito colateral (antes
+      IndexError após criar a entidade) e diff ordenado por
+      GlobalId. Seis testes novos em tests/test_ifc_python.py
+      (16 no arquivo); skill reconciliada. Evidência em
+      docs/evidencias/vtx-145-fechamento-skill-ifc-2026-12-16.md.
+      ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Limites nomeados: IDS/modelo de
+      cliente real e validação de cada alteração real seguem fora
+      do aceite (checklist da skill); dependência VTX-143 com
+      documento na main e fechamento no PR #513. Sem A2 novo
+      (A2-2026-002 já registrada), custo, conta, segredo, dado
+      pessoal, publicação ou deploy. Produtor não mescla.
+  - id: VTX-277
+    titulo: "Comando único de partida plug and play"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência sobre a main 6c50eded. O incremento de
+      2026-12-15 (scripts/partida.py, .vscode/tasks.json em folderOpen,
+      tests/test_plug_play.py) já estava na main com a tarefa aberta; este
+      pacote fecha as lacunas do próprio comando: diagnóstico estrutural
+      passa a conferir scripts/doctor.py, .githooks/pre-push e
+      .vscode/tasks.json; main() sob teste (check-only não instala, doctor
+      verde instala o hook, doctor vermelho não instala, estrutura
+      incompleta falha antes do doctor, próximo passo impresso);
+      reinstalação idempotente sobre o hook próprio sob teste; tarefa de
+      abertura usa python3 (py -3 no Windows) em vez de python, sob teste
+      de contrato. Evidência em
+      docs/evidencias/vtx-277-fechamento-partida-2026-12-16.md, com o
+      aceite conferido item a item. Limite nomeado fora do aceite:
+      abertura real nos editores do Samuel, com autorização inicial de
+      tarefas de pasta, é o piloto VTX-279. ROADMAP só pelo gerador
+      oficial. Sem A2, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
+  - id: VTX-251
+    titulo: "Backup e restauração testada do núcleo e dos clientes"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Incremento de segurança: scripts/backup.py agora redige a URL da origem (e a variante
+      com/sem sufixo .git) em mensagens de falha registradas no relatório JSON,
+      preservando status de falha e código de saída. Regressão adicionada
+      em tests/test_backup.py com falha sintética de git clone e leitura
+      do relatório. Evidência: docs/evidencias/vtx-251-redacao-origem-2026-12-16.md.
+      Regressão executada pelo CI do PR (resultado na HEAD final no veredito
+      de revisão); não houve backup real. Permanecem pendentes manifesto
+      real autorizado, destino externo independente já disponível,
+      inventário/cobertura de ativos fora do Git, classificação/frequência/
+      retenção por classe, metas de RPO/RTO (destino com custo é A2) e
+      ensaio operacional de restauração documentado. Sem custo, conta,
+      credencial, segredo, dado pessoal ou alteração de produção. Status permanece em andamento; ROADMAP
+      regenerado só pelo gerador oficial.
+  - id: VTX-148
+    titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Fechamento em 16/12/2026: transmitirTextoAgente (streamText só para
+      texto, sem tools/efeitos, parcial incompleta sem fallback/retry),
+      retry com jitter e Retry-After limitado ao prazo total, fallback só
+      com autorização explícita registrada (FallbackAgente), maxTokensSaida
+      e checklist do guia fechado 9/9; testes Vitest de streaming/gate/retry
+      e contrato documental; template web-next 2.0.0 com inventário
+      atualizado. Evidência em
+      docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem provedor, conta,
+      credencial, rede, custo ou dado pessoal; provedor real segue A2.
+      VTX-148 concluída com evidência; produtor não mescla.
+  - id: VTX-090
+    titulo: "Painel Markdown (semana 1): portfólio, fases e progresso"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 94cdb779. O painel
+      já estava implementado e integrado em vtx-acompanhamento/painel/ pelo
+      PR #4 daquele repositório (merge 219f5f74 em 2026-12-15, HEAD revisada
+      fadd9f96): gerador/painel.py gera portfolio.md (progresso global,
+      elegíveis, bloqueadas) e fases.md (progresso por fase, canceladas fora
+      do denominador) do JSON privado VTX-089, somente leitura, fora da
+      árvore Git e com modo 0600; faltava reconciliar este backlog, que
+      seguia a fazer. Lacunas fechadas no PR #6 do vtx-acompanhamento:
+      fonte e data da coleta no cabeçalho dos dois relatórios (fases.md não
+      citava nenhuma), comando documentado python3 gerador/painel.py
+      corrigido (falhava com ModuleNotFoundError) e evidência em
+      painel/EVIDENCIA-VTX-090.md. Validação com dados reais em 2026-12-16,
+      saída fora da árvore e não versionada: JSON com 302 tarefas, progresso
+      78% (209/269 não canceladas), pendentes do painel iguais aos 60 do
+      ROADMAP na mesma coleta, divergência zero; 7 testes sintéticos verdes
+      (tests.test_painel). Limites: relatório real privado e local, pois o
+      repositório está público temporariamente; status declarativo, sem
+      prova de execução ou saúde; não duplica o painel-central público
+      sanitizado; conexões/alertas são a VTX-117. ROADMAP somente pelo
+      gerador oficial scripts/gerar_roadmap.py. Sem A2 novo, custo, deploy,
+      publicação, segredo, dado pessoal ou mudança administrativa.
+      Produtor não mescla.
+    decisoes_a2: [A2-2026-001]
+  - id: VTX-117
+    titulo: "Painel Markdown: conexões por projeto e alertas de conexão"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-f11"
+    notas: |
+      Fechamento em 2026-12-16 por reconciliação com evidência
+      verificável do entregável já mesclado no
+      SamAlencar/vtx-acompanhamento: PR #4 (merge 219f5f74,
+      conexões por projeto em painel/conexoes.md), PR #5 (merge
+      a3af12f8, alertas sem verificação > 48 h e expirando em
+      30 dias) e PR #7 (merge fbdb4f53, HEAD final 77e534d8
+      sobre a base 4c8ae98c do PR #6/VTX-090, CI success,
+      alerta de conexão quebrada por resultado declarado,
+      testes sintéticos 21/21 e painel/EVIDENCIA-VTX-117.md).
+      Aceite coberto por inteiro; status/timestamp/resultado
+      são declarados e não provam conectividade — fonte de
+      observação real ou credencial exigiria A2 próprio, fora
+      deste aceite. Dependência VTX-090 entregue no
+      vtx-acompanhamento (PR #6); a reconciliação dela no
+      vtx-core segue no PR #559 aprovado aguardando a cadeia
+      de merge. VTX-095, que depende desta, fica fora: exige
+      aprovação A2 de serviço/custo de Samuel. Evidência em
+      docs/evidencias/vtx-117-fechamento-2026-12-16.md.
+      ROADMAP regenerado pelo gerador oficial. Sem custo,
+      deploy, segredo, dado pessoal ou publicação. Produtor
+      não mescla.
+  - id: VTX-249
+    titulo: "Painel-central: monitoramento de atualização e alerta de parada"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Evidência operacional pós-merge coletada somente leitura em
+      2026-12-16 sobre a main a77b266b (60 pendentes), registrada em
+      docs/evidencias/vtx-249-operacional-2026-12-16.md: run agendado
+      interno 49632541024 (2026-12-15T19:52:30Z, head 72c1e86c, success)
+      executou o verificador contra o backlog pós-merge; run agendado
+      externo do painel-central 49729066484 (2026-12-16T05:45:39Z,
+      success) publicou modulos/vtx.json com fonte declarada na API do
+      vtx-core/backlog, total 302 e diário 2026-12-16 conferindo com o
+      backlog atual. Verificador local: ok, sem alerta/vazamento, aviso
+      de defasagem feitos painel 199 x backlog 209 dentro do limite.
+      Testes locais test_verificar_painel + test_vtx249_workflow: 15 OK;
+      ROADMAP pelo gerador oficial com paridade e contagem inalterada.
+      Permanece em andamento, sem fechar: (1) cadência do watchdog
+      interno não comprovada (1 run agendado em ~12 h contra cron de
+      30 min) — dono operação VTX/Devi observando próximos ciclos, sem
+      dispatch; (2) reconferir convergência de feitos após o próximo
+      ciclo do painel — dono produtor VTX-249. Sem dispatch, deploy,
+      token novo, custo, segredo ou alteração externa. Produtor não
+      mescla.
+  - id: VTX-274
+    titulo: "Catálogo coringa de auth, pagamentos BR, IFC e diagramas"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-produtor"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 0693ce5d.
+      Nove registros novos em knowledge/ferramentas/recursos.yaml e
+      receitas por domínio em knowledge/ferramentas/receitas/
+      (auth: Supabase Auth com restrições + jose, Auth.js e Better
+      Auth não adotados agora com motivo e substituto; pagamentos
+      BR: Stripe principal e Mercado Pago alternativa com restrições,
+      só modo de teste para agentes; IFC: IfcOpenShell LGPL-3.0,
+      web-ifc MPL-2.0 e That Open MIT com restrições e pins das
+      skills; diagramas: diagramas editoriais já adotado, Mermaid
+      segue em avaliação), próxima revisão 2027-03-16, evidência em
+      docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md e
+      teste de domínio em tests/test_recursos.py. Licença e último
+      push dos candidatos conferidos na API oficial do GitHub;
+      nenhum upstream instalado ou executado, nenhum piloto novo e
+      nada entra em cliente só por estar no catálogo. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem
+      custo, conta, segredo, dado pessoal, publicação, deploy ou
+      A2. Produtor não mescla.
   - id: VTX-050
     titulo: "Projeto piloto: definição, triagem do tipo e PRD"
     area: "Validação"

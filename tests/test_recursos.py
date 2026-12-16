@@ -17,7 +17,7 @@ CAMPOS_ADOTADO = {
 STATUS = {"em avaliação", "adotado", "adotado com restrições", "descartado", "depreciado"}
 TIPOS = {"skill", "regras", "mcp", "componentes", "referência", "lista"}
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SPDX_IDS = {"MIT", "Apache-2.0", "CC-BY-SA-4.0", "CC-BY-4.0", "MPL-2.0", "LGPL-2.1-only"}
+SPDX_IDS = {"MIT", "Apache-2.0", "CC-BY-SA-4.0", "CC-BY-4.0", "MPL-2.0", "LGPL-2.1-only", "LGPL-3.0-only"}
 LICENSE_REF = re.compile(r"^LicenseRef-[A-Za-z0-9.-]+$")
 PLACEHOLDERS = {"", "todo", "tbd", "pendente", "não informado", "nao informado"}
 
@@ -219,6 +219,41 @@ class TestRecursos(unittest.TestCase):
         self.assertTrue(any("decisao" in e for e in erros))
         self.assertTrue(any("evidencia" in e for e in erros))
         self.assertTrue(any("verificado_em" in e for e in erros))
+
+    def test_vtx274_cada_dominio_tem_decisao_receita_e_revisao(self):
+        caminho = ROOT / "knowledge/ferramentas/recursos.yaml"
+        itens = {r["id"]: r for r in yaml.safe_load(caminho.read_text(encoding="utf-8"))["recursos"]}
+        dominios = {
+            "auth": (["supabase-auth", "jose", "authjs", "better-auth"], "receitas/auth.md"),
+            "pagamentos-br": (["stripe-node", "mercadopago-sdk-nodejs"], "receitas/pagamentos-br.md"),
+            "ifc-bim": (["ifcopenshell", "web-ifc", "thatopen-components"], "receitas/ifc.md"),
+            "diagramas": (["diagramas-editoriais", "mermaid"], "receitas/diagramas.md"),
+        }
+        for dominio, (ids, receita) in dominios.items():
+            with self.subTest(dominio=dominio):
+                for rid in ids:
+                    self.assertIn(rid, itens)
+                adotados = [itens[i] for i in ids
+                            if itens[i]["status"] in {"adotado", "adotado com restrições"}]
+                self.assertTrue(adotados, f"{dominio} sem opção adotada")
+                for recurso in adotados:
+                    self.assertTrue(_data(recurso["proxima_revisao"]))
+                    self.assertTrue(recurso["pin"].strip())
+                    self.assertTrue(recurso["licenca_spdx"].strip())
+                arquivo = ROOT / "knowledge/ferramentas" / receita
+                self.assertTrue(arquivo.is_file(), receita)
+                texto = arquivo.read_text(encoding="utf-8")
+                self.assertIn("próxima revisão", texto)
+                self.assertIn("catálogo", texto)
+                for rid in ids:
+                    self.assertIn(f"`{rid}`", texto)
+        for rid in ("authjs", "better-auth"):
+            self.assertEqual(itens[rid]["status"], "descartado")
+            self.assertTrue(itens[rid]["motivo_rejeicao"].strip())
+            self.assertTrue(itens[rid]["substituto"].strip())
+        self.assertEqual(itens["mermaid"]["status"], "em avaliação")
+        evidencia = ROOT / "docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md"
+        self.assertTrue(evidencia.is_file())
 
 
 if __name__ == "__main__":
