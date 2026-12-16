@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from functools import cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 import ifcopenshell
 import ifcopenshell.api.aggregate
@@ -45,7 +45,11 @@ def criar_modelo(
             f"(válidos: {', '.join(ESQUEMAS_SUPORTADOS)})"
         )
     nome = _validar_nome(nome)
-    f = ifcopenshell.api.project.create_file(version=schema)
+    # O stub do IfcOpenShell 0.9 ainda não declara IFC4X3_ADD2 no Literal de
+    # create_file, embora o runtime aceite (coberto por teste); cast só de tipo.
+    f = ifcopenshell.api.project.create_file(
+        version=cast(Literal["IFC2X3", "IFC4", "IFC4X3"], schema)
+    )
     projeto = ifcopenshell.api.root.create_entity(f, ifc_class="IfcProject", name=nome)
     ifcopenshell.api.unit.assign_unit(f)  # padrão: milímetro, m², m³
     modelo = ifcopenshell.api.context.add_context(f, context_type="Model")
