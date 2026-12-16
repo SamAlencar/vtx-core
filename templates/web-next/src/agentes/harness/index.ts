@@ -2,6 +2,11 @@ export {
   iterarTextoSeguro,
   StreamingInterrompidoError,
 } from "./streaming-seguro";
+export { criarRespostaSseTexto } from "./streaming-sse";
+export {
+  transmitirTextoAgente,
+  type PedidoTextoStream,
+} from "./streaming-texto";
 export {
   rotearModelo,
   type ConfigRoteamento,
@@ -27,6 +32,7 @@ export {
   type ContextoChave,
 } from "./chaves-byok";
 export {
+  calcularAtrasoRetryMs,
   ErroAgente,
   ehErroAgente,
   executarAgente,
@@ -34,7 +40,9 @@ export {
   lerTimeoutMs,
   retomarAgente,
   type AprovacaoAgente,
+  type AutorizacaoFallback,
   type CodigoErro,
+  type FallbackAgente,
   type ContextoTool,
   type ModeloAgente,
   type PedidoAgente,

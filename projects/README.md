@@ -8,6 +8,7 @@ Política: [isolamento por cliente](../knowledge/seguranca/isolamento-clientes.m
 - [med-hub](med-hub/) — 4med.co, em paralelo ao piloto (20/10/2026). PRD e ADRs ainda neste repositório (legado, a migrar para o repositório do produto — VTX-187). Sem código de aplicativo nem segredo.
 - [sandbox-impeccable](sandbox-impeccable/) — piloto da skill/detector Impeccable (VTX-127); é sandbox de ferramenta da VTX, não repositório de cliente.
 - [sandbox-trail-code](sandbox-trail-code/) — piloto do Trail-code / graft map (VTX-135); é sandbox de ferramenta da VTX, não repositório de cliente.
+- [sandbox-exemplo-agente](sandbox-exemplo-agente/) — exemplo ponta a ponta de agente rodando (VTX-183): 1 ferramenta, eval, log de custo e homologação local gratuita, com dados sintéticos; é sandbox de exemplo da VTX, não repositório de cliente.
 
 ## Na fila (fluxo site/landing page, depois do piloto e do med-hub; ordem a confirmar)
 

@@ -2,7 +2,14 @@ import { APICallError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { ErroAgente, executarAgente, type ToolDefinicao } from "@/src/agentes/harness";
+import {
+  calcularAtrasoRetryMs,
+  ErroAgente,
+  executarAgente,
+  type FallbackAgente,
+  type ModeloAgente,
+  type ToolDefinicao,
+} from "@/src/agentes/harness";
 
 const uso = {
   inputTokens: {
@@ -101,6 +108,18 @@ function erroTransitorio() {
   });
 }
 
+function fallbackAutorizado(modelo: ModeloAgente): FallbackAgente {
+  return {
+    modelo,
+    autorizacao: {
+      classeDados: "interna",
+      regiao: "mesma do principal",
+      retencao: "zero",
+      orcamento: "mesmo teto do principal",
+    },
+  };
+}
+
 describe("executarAgente", () => {
   it("para em maxIteracoes", async () => {
     const modelo = modeloSequencia([
@@ -167,7 +186,7 @@ describe("executarAgente", () => {
 
   it("falha do modelo principal usa o fallback", async () => {
     const principal = modeloSequencia([{ tipo: "erro", erro: erroTransitorio() }]);
-    const fallback = modeloTexto('{"total":3}');
+    const fallback = fallbackAutorizado(modeloTexto('{"total":3}'));
     const r = await executarAgente({
       objetivo: "some 1 e 2",
       tools: [somar],
@@ -247,7 +266,7 @@ describe("executarAgente", () => {
         }),
       },
     ]);
-    const fallback = modeloTexto('{"total":3}');
+    const fallback = fallbackAutorizado(modeloTexto('{"total":3}'));
     const r = await executarAgente({
       objetivo: "some 1 e 2",
       tools: [somar],
@@ -361,11 +380,13 @@ describe("executarAgente", () => {
         });
       },
     });
-    const fallback = modeloSequencia([
-      { tipo: "tool", nome: "somar", input: { a: 1, b: 2 } },
-      { tipo: "tool", nome: "somar", input: { a: 1, b: 2 } },
-      { tipo: "texto", texto: '{"total":3}' },
-    ]);
+    const fallback = fallbackAutorizado(
+      modeloSequencia([
+        { tipo: "tool", nome: "somar", input: { a: 1, b: 2 } },
+        { tipo: "tool", nome: "somar", input: { a: 1, b: 2 } },
+        { tipo: "texto", texto: '{"total":3}' },
+      ]),
+    );
     const r = await executarAgente({
       objetivo: "some 1 e 2",
       tools: [somar],
@@ -389,10 +410,12 @@ describe("executarAgente", () => {
         throw erroTransitorio();
       },
     });
-    const fallback = modeloSequencia([
-      { tipo: "tool", nome: "somar", input: { a: 1, b: 2 } },
-      { tipo: "texto", texto: '{"total":3}' },
-    ]);
+    const fallback = fallbackAutorizado(
+      modeloSequencia([
+        { tipo: "tool", nome: "somar", input: { a: 1, b: 2 } },
+        { tipo: "texto", texto: '{"total":3}' },
+      ]),
+    );
     await executarAgente({
       objetivo: "some 1 e 2",
       tools: [somar],
@@ -420,5 +443,94 @@ describe("executarAgente", () => {
       executarAgente({ objetivo: "some", tools: [critica], modelo, maxIteracoes: 2, timeoutMs: 2000 }),
     ).rejects.toMatchObject({ codigo: "REGRA_VIOLADA" } satisfies Partial<ErroAgente>);
     expect(executou).toBe(false);
+  });
+
+  it("fallback sem autorização completa é recusado antes de chamar o modelo", async () => {
+    let chamouPrincipal = false;
+    const principal = new MockLanguageModelV4({
+      doGenerate: async () => {
+        chamouPrincipal = true;
+        throw erroTransitorio();
+      },
+    });
+    const fallback = {
+      modelo: modeloTexto('{"total":3}'),
+      autorizacao: { classeDados: "interna", regiao: "", retencao: "zero", orcamento: "teto" },
+    } as FallbackAgente;
+    await expect(
+      executarAgente({
+        objetivo: "some 1 e 2",
+        tools: [somar],
+        modelo: principal,
+        fallback,
+        maxIteracoes: 2,
+        timeoutMs: 2000,
+        esperar: async () => undefined,
+      }),
+    ).rejects.toMatchObject({ codigo: "REGRA_VIOLADA", campo: "regiao" } satisfies Partial<ErroAgente>);
+    expect(chamouPrincipal).toBe(false);
+  });
+
+  it("atraso de retry tem jitter e respeita Retry-After com teto", () => {
+    // Sem Retry-After: metade fixa + jitter da outra metade.
+    expect(calcularAtrasoRetryMs(0, erroTransitorio(), () => 0)).toBe(5);
+    expect(calcularAtrasoRetryMs(0, erroTransitorio(), () => 1)).toBe(10);
+    expect(calcularAtrasoRetryMs(2, erroTransitorio(), () => 0)).toBe(20);
+    const comRetryAfter = new APICallError({
+      message: "limite de taxa",
+      url: "http://exemplo.local/modelo",
+      requestBodyValues: {},
+      statusCode: 429,
+      isRetryable: true,
+      responseHeaders: { "Retry-After": "2" },
+    });
+    expect(calcularAtrasoRetryMs(0, comRetryAfter, () => 0)).toBe(2000);
+    const retryAfterData = new APICallError({
+      message: "limite de taxa",
+      url: "http://exemplo.local/modelo",
+      requestBodyValues: {},
+      statusCode: 429,
+      isRetryable: true,
+      responseHeaders: { "retry-after": new Date(1_700_000_005_000).toUTCString() },
+    });
+    expect(calcularAtrasoRetryMs(0, retryAfterData, () => 0, 1_700_000_000_000)).toBe(5000);
+    const retryAfterLongo = new APICallError({
+      message: "limite de taxa",
+      url: "http://exemplo.local/modelo",
+      requestBodyValues: {},
+      statusCode: 429,
+      isRetryable: true,
+      responseHeaders: { "retry-after": "3600" },
+    });
+    expect(calcularAtrasoRetryMs(0, retryAfterLongo, () => 0)).toBe(60_000);
+  });
+
+  it("Retry-After longo não fura o prazo total da execução", async () => {
+    let chamadas = 0;
+    const principal = new MockLanguageModelV4({
+      doGenerate: async () => {
+        chamadas += 1;
+        throw new APICallError({
+          message: "limite de taxa",
+          url: "http://exemplo.local/modelo",
+          requestBodyValues: {},
+          statusCode: 429,
+          isRetryable: true,
+          responseHeaders: { "retry-after": "3600" },
+        });
+      },
+    });
+    const inicio = Date.now();
+    await expect(
+      executarAgente({
+        objetivo: "some 1 e 2",
+        tools: [somar],
+        modelo: principal,
+        maxIteracoes: 2,
+        timeoutMs: 100,
+      }),
+    ).rejects.toMatchObject({ codigo: "TIMEOUT" } satisfies Partial<ErroAgente>);
+    expect(Date.now() - inicio).toBeLessThan(3000);
+    expect(chamadas).toBe(1);
   });
 });
