@@ -429,6 +429,37 @@ tarefas:
       final exata antes do merge sequencial. Sem A2, custo, credencial,
       dado pessoal, deploy ou publicação. Produtor não mescla.
 
+  - id: VTX-288
+    titulo: "Métricas operacionais da software house"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote completo do aceite mestre neste PR: catálogo em
+      knowledge/processos/metricas-software-house.md com cinco indicadores
+      operacionais (tempo de ciclo de PR, CI vermelho evitável, custo por
+      entrega, capacidade e WIP, vazão de fechamento), cada um com
+      definição, fórmula com numerador/denominador quando razão, fonte
+      identificada, janela, responsável, baseline, limiar de ação e
+      decisão operacional associada; regras comuns de medição (janela de
+      28 dias, ausência como "não medido" nunca zero, fechamento com
+      evidência distinto de merge) e modelo de consolidação mensal em
+      docs/evidencias/metricas-AAAA-MM.md. Fronteira preservada: método e
+      dataset de evals da qualidade dos agentes seguem exclusivos da
+      VTX-254, sem redefinição aqui; CI vermelho entra só como agregado
+      operacional, com atribuição de causa na VTX-254. Testes em
+      tests/test_metricas_software_house.py cobrem campos obrigatórios por
+      indicador, escopo, fronteira, fontes, ausência e consolidação.
+      INDEX atualizado para v2. Fechamento formal aplicado pelo revisor
+      independente neste mesmo PR: status concluído neste diário e
+      ROADMAP regenerado somente pelo gerador oficial
+      scripts/gerar_roadmap.py no mesmo diff. Revisão conferiu o aceite
+      mestre contra o catálogo (cinco indicadores, campos completos,
+      fronteira VTX-254) e rodou os 7 testes do contrato localmente.
+      VTX-288 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial. Sem
+      A2, custo, publicação, segredo, dado pessoal ou alteração
+      administrativa. Produtor não mescla.
   - id: VTX-254
     titulo: "Evals da operação de agentes"
     area: "Qualidade"

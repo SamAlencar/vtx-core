@@ -118,7 +118,7 @@ evidência completa em
 | Commits por PR (mediana; total) | 8,5; 161 |
 | Retrabalho atribuível por PR (sincronizações + correções) | 3,70 commits/PR (35 sincronizações, 39 correções) |
 | PRs com rodada extra de veredito | 6/20 (30,0%) |
-| Veredito final | 13 aprovados, 4 aprovados parciais, 3 sem veredito explícito |
+| Veredito final | 12 aprovados, 5 aprovados parciais, 3 sem veredito explícito |
 | CI final verde na HEAD mesclada | 20/20 |
 | Handoff incompleto | 2/20 (10,0%) |
 | Reabertura observada | 0/0 (não observável) |
