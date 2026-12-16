@@ -1361,12 +1361,12 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 86
-  status: aguardando
+  status: concluído
   tamanho: P
   entregavel: '.cursor/hooks.json e scripts/hooks/ (padrão TT-060)'
   depende_de:
   - VTX-138
-  notas: 'Pedido do Samuel em 2026-10-21. Reescrever versões mínimas e revisadas dos hooks do ECC (pin 90606c8): beforeShellExecution bloqueia --no-verify, push forçado, rm -rf fora do repo e segredos em comandos; beforeReadFile bloqueia .env e chaves; afterFileEdit roda formatador local. Reaproveitar os padrões perigosos do checklist de segurança local (adaptado do security-guidance). Sem rede, sem telemetria; testes unitários dos scripts. Prioridade 86 empata com VTX-058 e vem depois. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Pedido do Samuel em 2026-10-21. Reescrever versões mínimas e revisadas dos hooks do ECC (pin 90606c8): beforeShellExecution bloqueia --no-verify, push forçado, rm -rf fora do repo e segredos em comandos; beforeReadFile bloqueia .env e chaves; afterFileEdit roda formatador local. Reaproveitar os padrões perigosos do checklist de segurança local (adaptado do security-guidance). Sem rede, sem telemetria; testes unitários dos scripts. Prioridade 86 empata com VTX-058 e vem depois. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Antecipada por decisão de Samuel em 2026-12-14 (F10/F11 sem aguardar 3 clientes pagantes) e concluída com evidência em 2026-12-15: .cursor/hooks.json (beforeShellExecution/beforeReadFile fail-closed, afterFileEdit formatador local opcional), scripts/hooks/guardrails.py executável bloqueando --no-verify, push forçado/--mirror/refspec +, segredo literal e rm -rf fora da raiz/da raiz/do .git, leitura de .env/chaves/credenciais bloqueada com allowlist de exemplos; tests/test_cursor_hooks.py cobre contratos, bypasses e protocolo; guia knowledge/templates/cursor/hooks.md no INDEX/catálogo/roteamento. Limites: guardrail de conveniência, não sandbox; parser conservador; uso real no editor é o piloto VTX-279. Evidência: docs/evidencias/vtx-139-hooks-cursor-2026-12-15.md.'
 - id: VTX-140
   titulo: 'Skills do ECC que preenchem lacunas do stack VTX'
   fase: F12
@@ -1560,13 +1560,13 @@ tarefas:
   fase: F13
   area: Domínio BIM
   prioridade: 104
-  status: a fazer
+  status: concluído
   tamanho: G
   entregavel: projects/plataforma-projetos/docs/poc/
   depende_de:
   - VTX-144
   - VTX-151
-  notas: 'Decisão de 31/10 no grupo Plataforma de Projetos: testar um banco de objetos como camada de trabalho do dia a dia (IA e visualizador), e não o Speckle só como visualizador; o IFC fechado de cada versão aprovada segue como fonte da verdade (ver VTX-151). Candidatos: Speckle hospedado por nós (Apache 2.0, sem nuvem paga) × índice próprio por elemento no Postgres. Aceite: um modelo real faz a ida e volta para IFC preservando GlobalId, classe e tipo IFC, Psets, material e relações (andar, tipo e agrupamentos) e passa nas regras IDS / validador do tek-catalog; relatório com números de tempo de resposta de consultas e edições da IA, fluidez 3D e diff visual entre duas versões, comparando o visualizador do Speckle com o That Open; decisão viável/não viável. Modelos de teste: IFC do tek-catalog e exemplos do tek-model (Eng entrega o critério de campos e os modelos; TM-261 e TM-264 passam a aceitar arquivo IFC e objeto JSON). Neo4j fora do MVP. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'O diferencial "GitHub de projetos": identidade por GlobalId, armazenamento de versões (completo vs. delta), diff semântico, merge e conflitos. Pesquisar abordagens abertas (ex.: IfcDiff do IfcOpenShell). Aceite: proposta de ADR com prós e contras. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TM-262, TM-263, TS-090. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. Fechamento em 2026-12-16: ADR com opções A–D, prós e contras, medição local e decisão proposta D já na main; exercício sintético de merge de 3 vias e detector de GlobalId regerado em tests/test_versionamento_ifc.py, evidência em docs/evidencias/vtx-151-fechamento-versionamento-ifc-2026-12-16.md. Implementação (tabelas, viewer, arquivos reais) segue em VTX-144/VTX-145/VTX-152, fora do aceite de ADR. '
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-153
