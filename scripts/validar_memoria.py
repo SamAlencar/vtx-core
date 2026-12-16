@@ -159,6 +159,21 @@ def validar_memoria(caminho, hoje=None, permitir_modelo=False):
 
 
 def main(argv):
+    if len(argv) == 3 and argv[1] == "--checkpoint":
+        caminho = Path(argv[2])
+        erros = validar_checkpoint(caminho)
+        if erros:
+            raise SystemExit("\n".join(erros))
+        print("checkpoint ok")
+        texto = caminho.read_text(encoding="utf-8")
+        if re.search(r"^- Estado: ativo\s*$", texto, re.MULTILINE):
+            proximo = re.search(
+                r"^- Próximo passo exato: (.+?)\s*$", texto, re.MULTILINE
+            )
+            print(f"Próximo passo: {proximo.group(1)}")
+        else:
+            print("Checkpoint inativo; não há retomada pendente.")
+        return
     permitir_modelo = len(argv) > 1 and argv[1] == "--template"
     args = argv[2:] if permitir_modelo else argv[1:]
     if len(args) != 1:
