@@ -1,6 +1,6 @@
 # VTX-019 — exercício sintético de Git e CI/CD
 
-Data: 2026-12-16. Base examinada: \`main\` em \`025e7a14ac569f8dc908ac7854ff098c3b60895a\`.
+Data: 2026-12-16. Base examinada: `main` em `d9f7a08b0c0e870f52532a290169635ab4ecb480`.
 
 ## Objetivo
 
@@ -8,15 +8,15 @@ Aplicar o guia de Git e CI/CD a situações fictícias e verificar que CI, revis
 
 ## Premissas observadas na base
 
-A documentação administrativa registrada em \`knowledge/processos/pontos-de-aprovacao.md\` (consulta de 15/12/2026) declara:
+A documentação administrativa registrada em `knowledge/processos/pontos-de-aprovacao.md` (consulta de 15/12/2026) declara:
 
-- \`main\` protegida, PR obrigatório, checks \`unittest\`, \`lint-python\`, \`qualidade\` e \`ci-required\`;
+- `main` protegida, PR obrigatório, checks `unittest`, `lint-python`, `qualidade` e `ci-required`;
 - exclusão e non-fast-forward bloqueados;
 - zero aprovações obrigatórias configuradas no ruleset consultado e resolução de conversas não exigida;
 - auto-merge desabilitado;
 - teste controlado de recusa de push direto não realizado.
 
-A política de processo, descrita em \`knowledge/processos/fluxo-entre-agentes.md\`, exige veredito independente na HEAD exata, CI verde e merge pelo verificador autorizado. O produtor não integra o próprio PR. Deploy em produção/publicação permanece A2 do Samuel conforme \`knowledge/processos/governanca-e-aprovacoes.md\`.
+A política de processo, descrita em `knowledge/processos/fluxo-entre-agentes.md`, exige veredito independente na HEAD exata, CI verde e merge pelo verificador autorizado. O produtor não integra o próprio PR. Deploy em produção/publicação permanece A2 do Samuel conforme `knowledge/processos/governanca-e-aprovacoes.md`.
 
 ## Cenários e decisões esperadas
 
