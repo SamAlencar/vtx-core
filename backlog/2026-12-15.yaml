@@ -911,6 +911,35 @@ tarefas:
       enfraquecer A2 nem a revisão independente. Sem alteração dos limites A2/A3, sem custo, publicação,
       credenciais ou dados pessoais.
 
+  - id: VTX-139
+    titulo: "Hooks do Cursor como guardrails locais"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Antecipada por decisão de Samuel em 2026-12-14, sem aguardar 3
+      clientes pagantes. Entregue .cursor/hooks.json com
+      beforeShellExecution e beforeReadFile fail-closed e afterFileEdit
+      com formatador local opcional (sem instalar nada), e
+      scripts/hooks/guardrails.py executável: bloqueia --no-verify,
+      push forçado (inclusive --force-with-lease, --mirror e refspec +),
+      possível segredo literal e rm -rf fora da raiz Git, da própria
+      raiz ou do .git (inclusive segundo alvo, flags após o alvo e
+      prefixos sudo/env/xargs/atribuição); bloqueia leitura de .env,
+      chaves e arquivos de credencial, com allowlist de exemplos.
+      tests/test_cursor_hooks.py cobre contratos, bypasses e o
+      protocolo de entrada/saída; valores sintéticos de teste montados
+      em tempo de execução. Guia em
+      knowledge/templates/cursor/hooks.md, registrado no INDEX,
+      catálogo (experimental, sob demanda) e roteamento; contagens
+      exatas dos testes do catálogo atualizadas (115 registros, 104
+      pendentes, 11 completos). Limites nomeados: guardrail local de
+      conveniência, não sandbox nem substituto de CI/revisão; parser
+      de shell conservador; uso real no editor segue no piloto
+      VTX-279. Evidência:
+      docs/evidencias/vtx-139-hooks-cursor-2026-12-15.md. ROADMAP
+      regenerado somente pelo gerador oficial. Sem rede, telemetria,
+      dependência nova, custo, A2, segredo ou dado pessoal.
   - id: VTX-248
     titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
     area: "Gestão"
