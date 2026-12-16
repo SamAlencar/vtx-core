@@ -301,7 +301,6 @@ O lote 37 corrigiu a referência de origem de `knowledge/ferramentas/versoes-pin
 
 O lote 38 conferiu a cobertura do catálogo após a retificação do lote 37: os 104 registros pendentes continuam cobertos pela matriz do lote 36 (97 auditorias anteriores, 1 registro auditado no lote 36 e 6 exclusões explícitas), sem duplicidades ou lacunas. Nenhum novo registro elegível disjunto foi identificado; não se repetiram auditorias nem se reintroduziram itens F13/IFC, pilotos ou F11. Nenhum metadado foi promovido ou inferido; VTX-300 permanece parcial. Relatório: [reconciliação pós-lote 37](../docs/evidencias/vtx-300-lote-38-reconciliacao-pos-lote37-2026-12-15.md). ROADMAP e catálogo não alterados; produtor não mescla.
 
-
 ### VTX-251 — redação de origem em falhas do backup
 
 O relatório do backup redige a URL de origem quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). O ensaio externo e o aceite operacional permanecem pendentes.

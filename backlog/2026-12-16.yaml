@@ -11,9 +11,11 @@ tarefas:
       preservando status de falha e código de saída. Regressão adicionada
       em tests/test_backup.py com falha sintética de git clone e leitura
       do relatório. Evidência: docs/evidencias/vtx-251-redacao-origem-2026-12-16.md.
-      O teste aguarda execução no CI do PR; não houve backup real. Permanecem
-      pendentes manifesto real, destino externo independente já disponível,
-      inventário/cobertura de ativos fora do Git e ensaio operacional de
-      restauração. Sem custo, conta, credencial, segredo, dado pessoal ou
-      alteração de produção. Status permanece em andamento; ROADMAP não
+      Regressão executada pelo CI do PR (resultado na HEAD final no veredito
+      de revisão); não houve backup real. Permanecem pendentes manifesto
+      real autorizado, destino externo independente já disponível,
+      inventário/cobertura de ativos fora do Git, classificação/frequência/
+      retenção por classe, metas de RPO/RTO (destino com custo é A2) e
+      ensaio operacional de restauração documentado. Sem custo, conta,
+      credencial, segredo, dado pessoal ou alteração de produção. Status permanece em andamento; ROADMAP não
       foi editado manualmente.

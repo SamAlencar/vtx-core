@@ -167,7 +167,7 @@ class TestBackup(unittest.TestCase):
             manifesto = raiz / "repos.txt"
             destino = raiz / "backups"
             origem = "https://github.com/organizacao/repositorio-privado.git"
-            manifesto.write_text(f"privado {origem}\\n", encoding="utf-8")
+            manifesto.write_text(f"privado {origem}\n", encoding="utf-8")
             falha_git = subprocess.CalledProcessError(
                 128, ["git", "clone", origem],
             )

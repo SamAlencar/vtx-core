@@ -1,7 +1,7 @@
 # Evidência — VTX-251: redação de origem em falhas do backup
 
 Data: 2026-12-16
-Base: `9707c1666bec1a352d3689abee558c4a8c3f57dd`
+Base do produtor: `9707c1666bec1a352d3689abee558c4a8c3f57dd`; a revisão sincronizou o PR com a main vigente (HEAD/base finais no veredito de revisão).
 
 ## Alteração
 
@@ -17,9 +17,9 @@ Foi adicionado `test_relatorio_redige_url_de_origem_quando_git_falha` em `tests/
 
 - O teste é sintético e não executa backup de repositório real.
 - Nenhum manifesto real, URL privada, credencial ou destino externo foi usado.
-- O aceite operacional da VTX-251 continua pendente: manifesto real autorizado, destino externo independente já disponível, inventário e política de cobertura para ativos fora do Git, e restauração operacional documentada.
+- O aceite operacional da VTX-251 continua pendente: manifesto real autorizado, destino externo independente já disponível, inventário e política de cobertura para ativos fora do Git, classificação/frequência/retenção por classe e metas de RPO/RTO (destino com custo é decisão A2 de Samuel), e restauração operacional documentada com data, ativo, integridade, tempo medido e desvios.
 - Nenhum custo, serviço, conta ou credencial foi criado ou utilizado.
 
 ## Verificação
 
-A regressão está incluída para execução pelo CI do PR. Não se declara resultado de teste local ou CI antes da execução na HEAD do PR.
+A regressão é executada pelo CI do PR e foi reproduzida localmente pela revisão (a primeira versão do teste escrevia `\n` literal no manifesto e falhava; corrigida na revisão). O resultado na HEAD final consta do veredito de revisão; nenhuma declaração de aprovação precede esse resultado.
