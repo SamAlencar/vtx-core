@@ -1063,12 +1063,24 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 102
-  status: a fazer
+  status: concluído
   tamanho: M
-  entregavel: 'vtx-acompanhamento/painel/'
+  entregavel: 'projects/vtx-acompanhamento/vtx-090-painel.md'
   depende_de:
   - VTX-089
-  notas: 'A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: >-
+    Aceite concluído: painel Markdown de portfólio, fases e progresso em
+    vtx-acompanhamento/painel/ (gerador/painel.py gera portfolio.md e fases.md
+    do JSON privado VTX-089, somente leitura, fora da árvore Git, modo 0600),
+    integrado no PR #4 do vtx-acompanhamento (merge 219f5f74, 2026-12-15) e
+    validado com dados reais em 2026-12-16: pendentes do painel iguais aos 60
+    do ROADMAP na mesma coleta, divergência zero; fonte e data da coleta no
+    cabeçalho dos dois relatórios e evidência em
+    vtx-acompanhamento/painel/EVIDENCIA-VTX-090.md (PR #6 daquele repositório).
+    Relatório real não é versionado nem publicado (repositório público
+    temporariamente); não duplica o painel-central público sanitizado.
+    Conexões/alertas são a VTX-117. A decisão A2-2026-001, respondida por
+    Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes.
 - id: VTX-117
   titulo: 'Painel Markdown: conexões por projeto e alertas de conexão'
   fase: F11
