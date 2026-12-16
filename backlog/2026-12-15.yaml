@@ -305,6 +305,13 @@ tarefas:
       piloto VTX-279, fora do aceite desta tarefa. Doctor é
       somente leitura. Sem custo, instalação, segredo, publicação, deploy,
       dado pessoal ou A2. Produtor não mescla.
+  - id: VTX-258
+    titulo: "Runbook de incidentes do núcleo e do painel"
+    area: "Operação"
+    status: "concluído"
+    responsavel: "agente-devops-sre"
+    notas: |
+      Aceite documental evidenciado: runbook ampliado com matriz SEV-1 a SEV-4, triagem, contenção, árvore de decisão, fluxo de resposta, papéis, escalação ao Samuel/A2, comunicação, tempos observados, recuperação, encerramento e pós-morte. Cada cenário (painel parado, CI quebrado, segredo vazado e conta operacional bloqueada) tem responsável, primeiro passo, condição de escalação, critério de recuperação/encerramento e exemplo de registro sanitizado e fictício, sem segredo ou dado pessoal; modelo YAML completo no runbook. Teste de contrato em tests/test_vtx258_incidentes.py cobre ciclo, severidades, os quatro cenários com todos os itens do aceite, modelo, ausência de SLA inventado e referências locais; índice atualizado; evidência em docs/evidencias/vtx-258-runbook-incidentes-2026-12-15.md. Sem metas/SLA inventados, segredo, dado pessoal, login, alteração de acesso, custo, publicação ou produção. Limite nomeado fora do aceite: eficácia operacional não foi ensaiada em exercício autorizado; nenhum incidente real foi criado. Produtor não mescla; merge aguarda revisão independente e CI verde na HEAD final.
 
   - id: VTX-296
     titulo: "Propagação de correlação do agente ao handoff e ao PR"
