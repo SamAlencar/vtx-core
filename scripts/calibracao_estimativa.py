@@ -3,7 +3,7 @@
 
 A estimativa registrada em knowledge/gestao/estimativas.md §3 é de 16 dias
 corridos (P85) após o A2 da VTX-197, com aceite de calibração
-erro = |real − estimado| ÷ real ≤ 30%. Este script não reestima: a estimativa
+erro = |real - estimado| ÷ real ≤ 30%. Este script não reestima: a estimativa
 fica congelada para a conferência ser honesta. Ele lê o `respondido_em` do A2
 da VTX-197 e o status das histórias do incremento (VTX-245, VTX-246, VTX-247)
 do backlog e diz, para uma data de referência, se a calibração está pendente,
@@ -35,7 +35,7 @@ HISTORIAS_INCREMENTO = ("VTX-245", "VTX-246", "VTX-247")
 
 
 def faixa_calibrada(estimado: int, tolerancia: float = TOLERANCIA) -> tuple[int, int]:
-    """Intervalo fechado de dias reais com |real − estimado| ÷ real ≤ tolerância."""
+    """Intervalo fechado de dias reais com |real - estimado| ÷ real ≤ tolerância."""
     if estimado <= 0:
         raise ValueError("estimado deve ser positivo")
     if not 0 < tolerancia < 1:
