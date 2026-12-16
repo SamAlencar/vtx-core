@@ -22,7 +22,9 @@ class TestExpressaoSpdx(unittest.TestCase):
 
     def test_copyleft_desconhecida_e_ausente_bloqueiam(self):
         self.assertFalse(expressao_permitida("GPL-3.0-only", PERMITIDAS))
-        self.assertFalse(expressao_permitida("Apache-2.0 AND LGPL-3.0-or-later", PERMITIDAS))
+        self.assertFalse(
+            expressao_permitida("Apache-2.0 AND LGPL-3.0-or-later", PERMITIDAS)
+        )
         self.assertFalse(expressao_permitida("LicenseRef-Proprietaria", PERMITIDAS))
         self.assertFalse(expressao_permitida("", PERMITIDAS))
 

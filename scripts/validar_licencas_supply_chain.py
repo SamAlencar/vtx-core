@@ -33,7 +33,8 @@ OPERADORES = {"AND", "OR", "WITH"}
 
 
 def identificadores(expressao):
-    return [t for t in re.findall(r"[A-Za-z0-9.+-]+", expressao or "") if t not in OPERADORES]
+    tokens = re.findall(r"[A-Za-z0-9.+-]+", expressao or "")
+    return [t for t in tokens if t not in OPERADORES]
 
 
 def expressao_permitida(expressao, permitidas):
@@ -177,7 +178,8 @@ def gerar_resumo(pacotes, sbom=None):
         f"({diretas} diretos, {len(pacotes) - diretas} transitivos)",
     ]
     if sbom is not None:
-        linhas.append(f"- Componentes no SBOM CycloneDX: {len(sbom.get('components', []))}")
+        total = len(sbom.get("components", []))
+        linhas.append(f"- Componentes no SBOM CycloneDX: {total}")
     linhas += ["", "## Licenças", ""]
     for licenca, total in sorted(por_licenca.items()):
         linhas.append(f"- {licenca}: {total}")
@@ -186,7 +188,9 @@ def gerar_resumo(pacotes, sbom=None):
          for p in pacotes if p.get("excecao_a2")}
     )
     linhas += ["", "## Exceções A2 em uso", ""]
-    linhas += [f"- {e} {n} ({l}) — {d}" for e, n, l, d in excecoes] or ["- nenhuma"]
+    linhas += [f"- {e} {n} ({l}) — {d}" for e, n, l, d in excecoes] or [
+        "- nenhuma"
+    ]
     return "\n".join(linhas) + "\n"
 
 
