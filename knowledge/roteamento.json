@@ -1283,6 +1283,30 @@
     {
       "caminho": "knowledge/engenharia/saas-multitenant-auth.md",
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto e permanece acessível pelo INDEX."
+    },
+    {
+      "caminho": "knowledge/exemplos/README.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/01-endpoint-autorizado-rls.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/02-formulario-acessivel.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/03-webhook-idempotente-job-retry.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/04-migracao-e-rollback.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/05-validacao-ifc.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
     }
   ]
 }
