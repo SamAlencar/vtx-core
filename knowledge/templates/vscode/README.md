@@ -71,3 +71,29 @@ Arquivos geridos no cliente incluem `.github/copilot-instructions.md` e `.vscode
 ## Registro do piloto (VTX-244)
 
 Piloto executado em 12/12/2026 pela Devi seguindo o fluxo do prompt `executar-tarefa` e a skill `verification-before-completion` (evidência antes da afirmação: CI verde e veredito do revisor na HEAD exata de cada PR antes de cada merge), nas tarefas VTX-237 a VTX-243 desta adaptação. O que carregou: instrução global e instruções por caminho como superfície, prompts como contrato de fluxo, invólucros de skill apontando para a fonte, agentes com ferramentas mínimas e hook anti-segredo testado. O que não carregou de primeira: o nome do arquivo global saiu errado (`muse-instructions.md`) e só a revisão pegou; ajuste feito e travado por teste na VTX-238/VTX-243. Lacuna aberta: o piloto rodou pelo conector do GitHub, não dentro do VS Code do Samuel; a primeira sessão real no editor dele deve confirmar disparo de prompt/skill e entrada de instrução por caminho, e qualquer diferença vira tarefa nova no backlog.
+
+## Matriz de paridade funcional por papel (VTX-299)
+
+Paridade funcional, sem igualdade textual: a fonte canônica é `agents/<papel>.md` (missão, responsabilidades, entradas, saídas, ferramentas/permissões, limites e Definition of Done); cada adaptador é superfície curta que aponta para a fonte e repete só o requisito essencial do papel. `tests/test_paridade_agentes.py` guarda a matriz no CI e falha nomeando adaptador, papel e requisito omitido. A paridade de customizações e arquivos continua na VTX-243 (`tests/test_vscode_customizacoes.py`).
+
+| Papel | Fonte canônica | Cursor | Copilot | Requisito essencial repetido no adaptador |
+|---|---|---|---|---|
+| `orquestrador` | `agents/orquestrador.md` | regra `papeis/planejamento` | `.github/agents/orquestrador.agent.md` + instrução `papel-planejamento` | fatiamento, backlog e handoff; não implementa feature, sem merge de código e sem deploy |
+| `produto` | `agents/produto.md` | regra `papeis/planejamento` | `.github/agents/produto.agent.md` + instrução `papel-planejamento` | PRD e histórias com aceite testável; não inventa requisito |
+| `arquiteto` | `agents/arquiteto.md` | regra `papeis/planejamento` | `.github/agents/arquiteto.agent.md` + instrução `papel-planejamento` | arquitetura e ADRs; decisão relevante e reversível é A1, irreversível ou cara é A2 |
+| `dev-backend` | `agents/dev-backend.md` | regra `papeis/execucao` | `.github/agents/dev-backend.agent.md` + instrução `papel-execucao` | API, dados e testes com CI verde; não aprova o próprio PR |
+| `dev-frontend-mobile` | `agents/dev-frontend-mobile.md` | regra `papeis/execucao` | `.github/agents/dev-frontend-mobile.agent.md` + instrução `papel-execucao` | interface web/mobile e testes com CI verde; não aprova o próprio PR |
+| `qa` | `agents/qa.md` | regra `papeis/execucao` | `.github/agents/qa.agent.md` + instrução `papel-execucao` | plano de testes, roda a suíte e aprova ou reprova o PR; não implementa feature e não faz deploy |
+| `revisor` | `agents/revisor.md` | regra `papeis/execucao` | `.github/agents/revisor.agent.md` + instrução `papel-execucao` | revisa PR pela porta oficial e entrega veredito na HEAD exata; não escreve código na entrega revisada e não aprova o próprio trabalho |
+| `devops-sre` | `agents/devops-sre.md` | regra `papeis/execucao` | `.github/agents/devops-sre.agent.md` + instrução `papel-execucao` | workflows, runbook e rollback testado; deploy em produção e credencial pedem A2, segredo nunca no código |
+| `especialistas` | `agents/especialistas.md` | regra `papeis/execucao` (especialista chamado) | sem agente próprio | chamados sob demanda pelo papel dono da etapa; definição completa quando o especialista for ativado pela primeira vez |
+
+Limites A0–A3: os quatro níveis vivem em `knowledge/processos/governanca-e-aprovacoes.md` (A0 decide, A1 decide e registra, A2 pede aprovação, A3 proibido) e todo adaptador aponta para lá. A2 e A3 são repetidos explicitamente em cada agente Copilot; nas regras de papel, A2 é explícito e A1 aparece onde o papel decide e registra (arquiteto/planejamento). A0 e o A1 dos demais papéis valem pelo ponteiro à governança, sem repetição em cada superfície — divergência entre resumo e fonte resolve-se pela fonte.
+
+Diferenças específicas de runtime, por desenho:
+
+- **Ferramentas:** o Copilot declara ferramentas mínimas por papel no frontmatter (`revisor` só `read`/`search`; `qa` sem `edit`; planejamento sem `execute`); o Cursor não tem restrição de ferramentas por papel na regra — vale o limite escrito no papel e na governança, sem restrição de ferramentas equivalente.
+- **Disparo:** Cursor dispara regra por `globs`, Copilot por `applyTo` igual ao glob (VTX-243) e agente por seleção explícita; o conteúdo técnico da regra de papel é o mesmo nos dois.
+- **Especialistas:** sem agente Copilot próprio (sob demanda, acima); no Cursor entram pela regra de execução como especialista chamado.
+- **Cliente:** `templates/projeto/` recebe a mesma superfície sem caminhos do vtx-core (VTX-242); a matriz acima é a do vtx-core e a versão do cliente não aponta para `agents/` daqui.
+- **Carregamento real no editor:** esta matriz prova paridade do conteúdo versionado; o disparo real no Cursor e no VS Code do Samuel é o piloto VTX-279, ainda aberto — diferença encontrada lá vira tarefa nova, não ajuste silencioso aqui.
