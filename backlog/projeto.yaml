@@ -1406,11 +1406,11 @@ tarefas:
   area: Domínio BIM
   prioridade: 100
   tamanho: M
-  status: a fazer
+  status: concluído
   entregavel: projects/plataforma-projetos/conhecimento/bim-ifc.md
   depende_de:
   - VTX-130
-  notas: 'Esquema IFC, entidades principais por disciplina, IDS e BCF, a partir de fontes abertas da buildingSMART. Aceite: glossário, mapa de entidades por disciplina e links de fonte. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TK-032, TM-261. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'Esquema IFC, entidades principais por disciplina, IDS e BCF, a partir de fontes abertas da buildingSMART. Aceite: glossário, mapa de entidades por disciplina e links de fonte. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TK-032, TM-261. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. Fechamento em 2026-12-16: tabela do mapa corrigida (Gestão e planejamento), glossário completo com STEP/SPF e IfcRoot sob teste, exercício sintético FILE_SCHEMA → disciplina/entidade → camada de validação e evidência em docs/evidencias/vtx-143-exercicio-sintetico-2026-12-16.md; VTX-143 concluído com evidência, sem A2 novo.'
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-144
