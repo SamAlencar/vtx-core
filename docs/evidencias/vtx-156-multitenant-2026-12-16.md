@@ -19,10 +19,12 @@ ao med-hub como piloto interno.
   hash, expiração, uso único, revogação e teto de papel, e padrão RLS
   por organização com exemplo SQL e privilégio mínimo.
 - `templates/web-next/src/multitenant/politica.ts`: a mesma matriz em
-  código puro e sem provedor — `pode()` nega por padrão e barra
-  qualquer ação entre organizações antes de olhar o papel;
-  `validarConvite()` recusa expirado/usado/revogado/acima do teto com
-  motivo nomeado; `podeRemoverMembro()` protege o último dono.
+  código puro e sem provedor — `pode()` nega por padrão (inclusive
+  identificador vazio e papel inválido) e barra qualquer ação entre
+  organizações antes de olhar o papel; `validarConvite()` recusa
+  expirado/usado/revogado, convidante que não é dono, e-mail ou hash
+  de token divergente, com motivo nomeado; `podeRemoverMembro()`
+  protege o último dono sem contar linha duplicada.
 - `templates/web-next/tests/unit/multitenant-politica.test.ts`:
   isolamento entre inquilinos (dono da organização B não lê, edita,
   convida nem administra a A), projeto não convidado, colega só edita
@@ -30,9 +32,11 @@ ao med-hub como piloto interno.
   último dono — tudo com dados sintéticos.
 - `tests/test_saas_multitenant.py`: contrato entre documento, código,
   INDEX e roteamento, e os limites abertos continuam nomeados.
-- INDEX (entrada e intenção) e `roteamento.json`
+- INDEX 109 (entrada e intenção) e `roteamento.json`
   (`fora_roteamento`, referência especializada de engenharia, como as
-  demais da área). Registro experimental no `catalogo.yaml` com evidência e limites; contagens da VTX-300 não reescritas além do registro novo.
+  demais da área). Registro no `catalogo.yaml` fica na fila de
+  curadoria da VTX-300 (`sem registro: 2` nomeado nos testes do
+  catálogo, junto da VTX-063), sem reescrever contagens/matriz.
 
 ## Limites fora do aceite
 
@@ -47,7 +51,12 @@ ao med-hub como piloto interno.
 
 ## Verificação
 
-Produtor operou só pela API (clone local não executado); testes
-Vitest/Python, typecheck, lint e ruff são confirmados pelo CI na HEAD
-do PR. VTX-156 `concluído` no mestre e no diário; ROADMAP só pelo
+Produtor e revisor operaram só pela API; testes Vitest/Python,
+typecheck, lint e ruff são confirmados pelo CI na HEAD final do PR.
+Revisão independente corrigiu: registro no catálogo que quebrava as
+contagens da VTX-300 (14 falhas), convite que colega/contratante
+podia validar para papel menor, aceite sem conferir e-mail/hash,
+exemplo RLS que abria projeto não convidado e disciplina alheia, e
+sincronização com a main vigente (INDEX 109, diário uma entrada por
+tarefa). VTX-156 `concluído` no mestre e no diário; ROADMAP só pelo
 gerador oficial.

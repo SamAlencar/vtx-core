@@ -53,8 +53,14 @@ const MATRIZ: Readonly<Record<Papel, ReadonlySet<Acao>>> = {
  * nega tudo, inclusive para o dono da outra organização.
  */
 export function pode(membro: Membro, acao: Acao, recurso: Recurso): boolean {
+  // Negar por padrão também para entrada inválida em tempo de execução:
+  // identificador vazio não casa com outro vazio, e papel/ação fora da
+  // matriz não concede nada (nem lança exceção).
+  if (!membro.organizacaoId || !recurso.organizacaoId || !recurso.projetoId) {
+    return false;
+  }
   if (membro.organizacaoId !== recurso.organizacaoId) return false;
-  if (!MATRIZ[membro.papel].has(acao)) return false;
+  if (!MATRIZ[membro.papel]?.has(acao)) return false;
   if (membro.papel === "dono") return true;
   if (!membro.projetos.includes(recurso.projetoId)) return false;
   // Colega só edita dentro da própria disciplina; leitura e comentário
@@ -73,6 +79,8 @@ export function pode(membro: Membro, acao: Acao, recurso: Recurso): boolean {
 export interface Convite {
   organizacaoId: string;
   papel: Papel;
+  /** E-mail convidado; o aceite só vale para esse e-mail. */
+  emailConvidado: string;
   /** Hash do token enviado por e-mail; o token puro nunca é guardado. */
   tokenHash: string;
   expiraEm: Date;
@@ -82,7 +90,23 @@ export interface Convite {
 
 export type ResultadoConvite =
   | { ok: true }
-  | { ok: false; motivo: "expirado" | "usado" | "revogado" | "papel_excede_convidante" };
+  | {
+      ok: false;
+      motivo:
+        | "expirado"
+        | "usado"
+        | "revogado"
+        | "papel_excede_convidante"
+        | "email_divergente"
+        | "token_invalido";
+    };
+
+export interface AceiteConvite {
+  /** E-mail da conta que aceita (já autenticada pelo provedor). */
+  email: string;
+  /** Hash do token apresentado no link, conferido contra o guardado. */
+  tokenHash: string;
+}
 
 const NIVEL: Readonly<Record<Papel, number>> = {
   contratante: 1,
@@ -91,14 +115,16 @@ const NIVEL: Readonly<Record<Papel, number>> = {
 };
 
 /**
- * Valida um convite no aceite: uso único, expiração, revogação e teto
- * de papel — ninguém concede papel acima do próprio, e só o dono
- * concede o papel de dono.
+ * Valida um convite no aceite: uso único, expiração, revogação, teto
+ * de papel, e-mail convidado e hash do token apresentado. Pela matriz,
+ * só o dono convida — colega e contratante não convidam nem papel
+ * igual ou menor que o próprio.
  */
 export function validarConvite(
   convite: Convite,
   convidante: Membro,
   agora: Date,
+  aceite: AceiteConvite,
 ): ResultadoConvite {
   if (convite.revogadoEm !== null) return { ok: false, motivo: "revogado" };
   if (convite.usadoEm !== null) return { ok: false, motivo: "usado" };
@@ -106,11 +132,23 @@ export function validarConvite(
     return { ok: false, motivo: "expirado" };
   }
   if (
+    !convite.organizacaoId ||
     convidante.organizacaoId !== convite.organizacaoId ||
-    NIVEL[convite.papel] > NIVEL[convidante.papel] ||
-    (convite.papel === "dono" && convidante.papel !== "dono")
+    convidante.papel !== "dono" ||
+    !(convite.papel in NIVEL) ||
+    NIVEL[convite.papel] > NIVEL[convidante.papel]
   ) {
     return { ok: false, motivo: "papel_excede_convidante" };
+  }
+  if (
+    !convite.emailConvidado.trim() ||
+    aceite.email.trim().toLowerCase() !==
+      convite.emailConvidado.trim().toLowerCase()
+  ) {
+    return { ok: false, motivo: "email_divergente" };
+  }
+  if (!convite.tokenHash || aceite.tokenHash !== convite.tokenHash) {
+    return { ok: false, motivo: "token_invalido" };
   }
   return { ok: true };
 }
@@ -120,9 +158,22 @@ export function podeRemoverMembro(
   membros: readonly Membro[],
   alvo: Membro,
 ): boolean {
-  if (alvo.papel !== "dono") return true;
-  const donos = membros.filter(
-    (m) => m.organizacaoId === alvo.organizacaoId && m.papel === "dono",
+  // Alvo precisa existir na lista (mesmo usuário, organização e papel);
+  // duplicidade de linhas não conta como segundo dono.
+  const existe = membros.some(
+    (m) =>
+      m.usuarioId === alvo.usuarioId &&
+      m.organizacaoId === alvo.organizacaoId &&
+      m.papel === alvo.papel,
   );
-  return donos.length > 1;
+  if (!existe || !alvo.organizacaoId) return false;
+  if (alvo.papel !== "dono") return true;
+  const donos = new Set(
+    membros
+      .filter(
+        (m) => m.organizacaoId === alvo.organizacaoId && m.papel === "dono",
+      )
+      .map((m) => m.usuarioId),
+  );
+  return donos.size > 1;
 }

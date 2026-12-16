@@ -45,6 +45,10 @@ disciplina (ex.: modelo estrutural × elétrico).
   (Supabase Auth no template); sem senha própria guardada.
 - Vincular a conta pelo identificador estável do provedor
   (`sub`), nunca só pelo e-mail, que pode mudar ou ser reutilizado.
+  No banco, uma tabela de usuários guarda o par único
+  (provedor, `sub`) ao lado do identificador interno que o RLS usa
+  (`auth.uid()` no Supabase): o `sub` do Google não é o `auth.uid()`,
+  e a política nunca compara os dois diretamente.
 - Primeiro acesso sem convite: criar organização própria (vira dono)
   ou aguardar convite; nunca entrar em organização alheia por domínio
   de e-mail sem decisão explícita do dono.
@@ -57,10 +61,15 @@ disciplina (ex.: modelo estrutural × elétrico).
 - Token aleatório de uso único, guardado só como hash
   (`tokenHash`); o token puro vai no link e nunca é persistido.
 - Expiração curta (7 dias no modelo), revogação pelo dono a qualquer
-  momento e aceite vinculado ao e-mail convidado.
-- Teto de papel: ninguém concede papel acima do próprio e só o dono
-  concede `dono` (`validarConvite()` recusa com motivo nomeado:
-  `expirado`, `usado`, `revogado`, `papel_excede_convidante`).
+  momento e aceite vinculado ao e-mail convidado (`emailConvidado`).
+- Só o dono convida (matriz acima): colega e contratante não
+  convidam nem papel igual ou menor que o próprio, e ninguém concede
+  papel acima do próprio (`validarConvite()` recusa com motivo
+  nomeado: `expirado`, `usado`, `revogado`,
+  `papel_excede_convidante`). O aceite confere ainda o e-mail
+  convidado e o hash do token apresentado (`email_divergente`,
+  `token_invalido`); e-mail certo com token errado não entra, e
+  vice-versa.
 - O último dono não pode ser removido nem rebaixado
   (`podeRemoverMembro()`); transferência de propriedade é ato do dono
   atual, registrado.
@@ -73,30 +82,79 @@ filtro montado pelo cliente:
 
 ```sql
 alter table public.projetos enable row level security;
+alter table public.recursos enable row level security;
 
+-- Leitura do projeto: dono da organização ou membro convidado para
+-- este projeto (membros_projetos). Ser membro da organização, sozinho,
+-- não abre projeto não convidado para colega/contratante.
 create policy projetos_leitura on public.projetos
   for select to authenticated
   using (exists (
     select 1 from public.membros m
     where m.organizacao_id = projetos.organizacao_id
       and m.usuario_id = (select auth.uid())
+      and (m.papel = 'dono' or exists (
+        select 1 from public.membros_projetos mp
+        where mp.organizacao_id = projetos.organizacao_id
+          and mp.projeto_id = projetos.id
+          and mp.usuario_id = m.usuario_id
+      ))
   ));
 
-create policy projetos_escrita on public.projetos
+-- Escrita de recurso: dono, ou colega convidado para o projeto e com
+-- a disciplina do recurso (membros_disciplinas). Contratante nunca
+-- escreve; comentário é tabela própria, com leitura do projeto.
+create policy recursos_escrita on public.recursos
   for update to authenticated
   using (exists (
     select 1 from public.membros m
-    where m.organizacao_id = projetos.organizacao_id
+    where m.organizacao_id = recursos.organizacao_id
       and m.usuario_id = (select auth.uid())
-      and m.papel in ('dono', 'colega')
+      and (m.papel = 'dono' or (
+        m.papel = 'colega'
+        and exists (
+          select 1 from public.membros_projetos mp
+          where mp.organizacao_id = recursos.organizacao_id
+            and mp.projeto_id = recursos.projeto_id
+            and mp.usuario_id = m.usuario_id
+        )
+        and exists (
+          select 1 from public.membros_disciplinas md
+          where md.organizacao_id = recursos.organizacao_id
+            and md.usuario_id = m.usuario_id
+            and md.disciplina = recursos.disciplina
+        )
+      ))
   ))
   with check (exists (
     select 1 from public.membros m
-    where m.organizacao_id = projetos.organizacao_id
+    where m.organizacao_id = recursos.organizacao_id
       and m.usuario_id = (select auth.uid())
-      and m.papel in ('dono', 'colega')
+      and (m.papel = 'dono' or (
+        m.papel = 'colega'
+        and exists (
+          select 1 from public.membros_projetos mp
+          where mp.organizacao_id = recursos.organizacao_id
+            and mp.projeto_id = recursos.projeto_id
+            and mp.usuario_id = m.usuario_id
+        )
+        and exists (
+          select 1 from public.membros_disciplinas md
+          where md.organizacao_id = recursos.organizacao_id
+            and md.usuario_id = m.usuario_id
+            and md.disciplina = recursos.disciplina
+        )
+      ))
   ));
 ```
+
+O `with check` repete a condição do `using`: sem isso, quem pode
+atualizar uma linha poderia movê-la para outra organização/projeto/
+disciplina. Na migração real, extrair a condição para função
+auxiliar testada em vez de duplicar à mão, e nunca usar
+`with check (true)`. Inserção e exclusão seguem a mesma matriz
+(dono, ou colega na própria disciplina do projeto convidado), e a
+tabela de membros só o dono altera.
 
 Regras que acompanham: revogar privilégios amplos e conceder só as
 operações explícitas ao papel `authenticated` (padrão do módulo
@@ -116,7 +174,9 @@ Exercício sintético completo nos testes Vitest do template
   mas lê e comenta o projeto inteiro;
 - contratante lê e comenta, nunca edita;
 - convite expirado, já usado ou revogado é recusado com motivo;
-  colega não convida dono; dono de outra organização não convida;
+  só o dono convida (colega/contratante nem papel menor); aceite com
+  e-mail ou token divergente é recusado; dono de outra organização
+  não convida;
 - último dono não é removível.
 
 ## 4. Checklist

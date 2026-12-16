@@ -737,6 +737,37 @@
       "exemplo_canonico": "tests/test_ciclo_vida_agentes.py",
       "quando_nao_usar": "Não substitui o schema de handoff da VTX-253, retry/timeout da VTX-177 nem persistência transacional do adaptador de produção.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/processos/orquestracao-cursor.md",
+      "gatilhos": [
+        "orquestrar issues e agentes de nuvem",
+        "labels por tipo de projeto",
+        "despachar agente de nuvem"
+      ],
+      "palavras_chave": [
+        "orquestração",
+        "issues",
+        "labels",
+        "agentes de nuvem",
+        "cursor",
+        "tipo de projeto"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "GitHub",
+        "Cursor",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "projeto triado com tipo principal definido"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/processos/orquestracao-cursor.md",
+      "quando_nao_usar": "Não cria labels, contas nem agentes; não substitui o fluxo especializado do tipo de projeto.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -839,6 +870,10 @@
     {
       "consulta": "máquina de estados ciclo de vida tarefa agentes aceite rejeição cancelamento retomada idempotência",
       "esperado": "knowledge/processos/contrato-execucao-agentes.md"
+    },
+    {
+      "consulta": "orquestrar issues com labels e agentes de nuvem por tipo de projeto",
+      "esperado": "knowledge/processos/orquestracao-cursor.md"
     }
   ],
   "fora_roteamento": [

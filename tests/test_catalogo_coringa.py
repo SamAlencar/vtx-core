@@ -24,7 +24,7 @@ class TestCatalogoCoringa(unittest.TestCase):
         )
         self.assertIn("documentos com metadados completos: 11", resultado.stdout)
         self.assertIn("curadoria pendente: 104", resultado.stdout)
-        self.assertIn("sem registro: 0", resultado.stdout)
+        self.assertIn("sem registro: 2", resultado.stdout)  # VTX-063/VTX-156: orquestracao-cursor e saas-multitenant-auth na fila de curadoria da VTX-300
 
     def test_catalogo_real_valido(self):
         import yaml

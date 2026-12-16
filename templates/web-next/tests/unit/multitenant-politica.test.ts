@@ -94,14 +94,20 @@ describe("convites (VTX-156)", () => {
   const base: Convite = {
     organizacaoId: "org-a",
     papel: "colega",
+    emailConvidado: "convidada@exemplo.invalid",
     tokenHash: "hash-sintetico",
     expiraEm: new Date("2026-12-23T12:00:00Z"),
     usadoEm: null,
     revogadoEm: null,
   };
 
+  const aceite = {
+    email: "Convidada@exemplo.invalid",
+    tokenHash: "hash-sintetico",
+  };
+
   it("convite válido do dono é aceito", () => {
-    expect(validarConvite(base, donoA, agora)).toEqual({ ok: true });
+    expect(validarConvite(base, donoA, agora, aceite)).toEqual({ ok: true });
   });
 
   it("expirado, usado e revogado são recusados com motivo", () => {
@@ -110,13 +116,14 @@ describe("convites (VTX-156)", () => {
         { ...base, expiraEm: new Date("2026-12-16T12:00:00Z") },
         donoA,
         agora,
+        aceite,
       ),
     ).toEqual({ ok: false, motivo: "expirado" });
-    expect(validarConvite({ ...base, usadoEm: agora }, donoA, agora)).toEqual({
+    expect(validarConvite({ ...base, usadoEm: agora }, donoA, agora, aceite)).toEqual({
       ok: false,
       motivo: "usado",
     });
-    expect(validarConvite({ ...base, revogadoEm: agora }, donoA, agora)).toEqual({
+    expect(validarConvite({ ...base, revogadoEm: agora }, donoA, agora, aceite)).toEqual({
       ok: false,
       motivo: "revogado",
     });
@@ -124,12 +131,39 @@ describe("convites (VTX-156)", () => {
 
   it("ninguém concede papel acima do próprio nem convida para outra organização", () => {
     expect(
-      validarConvite({ ...base, papel: "dono" }, colegaA, agora),
+      validarConvite({ ...base, papel: "dono" }, colegaA, agora, aceite),
     ).toEqual({ ok: false, motivo: "papel_excede_convidante" });
-    expect(validarConvite(base, donoB, agora)).toEqual({
+    expect(validarConvite(base, donoB, agora, aceite)).toEqual({
       ok: false,
       motivo: "papel_excede_convidante",
     });
+  });
+
+  it("só o dono convida: colega e contratante não convidam nem papel menor", () => {
+    expect(validarConvite(base, colegaA, agora, aceite)).toEqual({
+      ok: false,
+      motivo: "papel_excede_convidante",
+    });
+    expect(
+      validarConvite(
+        { ...base, papel: "contratante" },
+        contratanteA,
+        agora,
+        aceite,
+      ),
+    ).toEqual({ ok: false, motivo: "papel_excede_convidante" });
+  });
+
+  it("aceite exige o e-mail convidado e o hash do token apresentado", () => {
+    expect(
+      validarConvite(base, donoA, agora, {
+        ...aceite,
+        email: "outra@exemplo.invalid",
+      }),
+    ).toEqual({ ok: false, motivo: "email_divergente" });
+    expect(
+      validarConvite(base, donoA, agora, { ...aceite, tokenHash: "outro" }),
+    ).toEqual({ ok: false, motivo: "token_invalido" });
   });
 });
 
@@ -139,5 +173,26 @@ describe("último dono (VTX-156)", () => {
     const segundoDono: Membro = { ...donoA, usuarioId: "u-dono-a2" };
     expect(podeRemoverMembro([donoA, segundoDono], donoA)).toBe(true);
     expect(podeRemoverMembro([donoA, colegaA], colegaA)).toBe(true);
+  });
+
+  it("linha duplicada não vira segundo dono e alvo inexistente não remove", () => {
+    expect(podeRemoverMembro([donoA, donoA, colegaA], donoA)).toBe(false);
+    expect(podeRemoverMembro([colegaA], donoA)).toBe(false);
+  });
+
+  it("identificador vazio e papel inválido negam sem lançar", () => {
+    expect(
+      pode({ ...donoA, organizacaoId: "" }, "projeto.ler", {
+        ...modeloEstrutural,
+        organizacaoId: "",
+      }),
+    ).toBe(false);
+    expect(
+      pode(
+        { ...donoA, papel: "admin" as Membro["papel"] },
+        "projeto.ler",
+        modeloEstrutural,
+      ),
+    ).toBe(false);
   });
 });

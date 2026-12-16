@@ -44,6 +44,9 @@ class TestSaasMultitenant(unittest.TestCase):
             "enable row level security",
             "auth.uid()",
             "tokenHash",
+            "emailConvidado",
+            "membros_projetos",
+            "membros_disciplinas",
             "expirado",
             "revogado",
             "papel_excede_convidante",
@@ -51,7 +54,14 @@ class TestSaasMultitenant(unittest.TestCase):
             "PKCE",
         ):
             self.assertIn(termo, self.doc)
-        for motivo in ("expirado", "usado", "revogado", "papel_excede_convidante"):
+        for motivo in (
+            "expirado",
+            "usado",
+            "revogado",
+            "papel_excede_convidante",
+            "email_divergente",
+            "token_invalido",
+        ):
             self.assertIn(f'"{motivo}"', self.politica)
             self.assertIn(motivo, self.teste_ts)
 
