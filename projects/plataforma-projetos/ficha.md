@@ -1,3 +1,12 @@
+# Ficha do projeto — plataforma-projetos (VTX-050)
+
+Saída da triagem (guia VTX-066, seção 5), preenchida na VTX-050. Fica em
+`.md` com o YAML em bloco porque `projects/plataforma-projetos/` é legado
+do core e, pela política de isolamento (VTX-175), só aceita documentação
+(`.md`) e diagrama. A classificação só fica firme após a aprovação do
+escopo pelo Samuel (guia de triagem, passo 6; fluxo SaaS VTX-067, etapa 1).
+
+```yaml
 # Ficha do projeto — saída da triagem (VTX-066, seção 5), preenchida na VTX-050.
 # A classificação só fica firme após a aprovação do escopo pelo Samuel
 # (guia de triagem, passo 6; fluxo SaaS VTX-067, etapa 1).
@@ -18,3 +27,4 @@ riscos_escalonar: ["LGPD (contas e dados de usuários)", "pagamento (assinaturas
 duvidas_para_samuel:
   - "Aprovar o escopo e o corte do MVP propostos no PRD (docs/produto/PRD.md, seção 10) — portão da etapa 1 do fluxo VTX-067."
   - "Confirmar o nome definitivo do projeto (hoje provisório: plataforma-projetos)."
+```

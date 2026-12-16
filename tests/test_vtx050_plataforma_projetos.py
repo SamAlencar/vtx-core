@@ -22,7 +22,9 @@ def ler(*partes):
 
 class TestVtx050(unittest.TestCase):
     def test_ficha_segue_modelo_da_triagem(self):
-        ficha = yaml.safe_load(ler(PROJETO, "ficha.yaml"))
+        texto = ler(PROJETO, "ficha.md")
+        bloco = texto.split("```yaml", 1)[1].split("```", 1)[0]
+        ficha = yaml.safe_load(bloco)
         for campo in (
             "projeto",
             "pedido",
@@ -60,7 +62,7 @@ class TestVtx050(unittest.TestCase):
 
     def test_links_do_prd_existem(self):
         for alvo in (
-            os.path.join(PROJETO, "ficha.yaml"),
+            os.path.join(PROJETO, "ficha.md"),
             os.path.join(PROJETO, "docs", "lacunas-vtx.md"),
             os.path.join(PROJETO, "conhecimento", "bim-ifc.md"),
             os.path.join(PROJETO, "conhecimento", "tekto-ferramentas.md"),

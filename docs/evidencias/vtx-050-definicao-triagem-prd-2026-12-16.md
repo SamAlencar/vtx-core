@@ -8,7 +8,7 @@ cobria a VTX-050 ao despachar (conferido via API, `list-prs`).
 | Item do aceite | Evidência |
 |---|---|
 | Definição do piloto | `projects/plataforma-projetos/docs/produto/PRD.md` §1 e §3, a partir do briefing/entrevista de 31/10/2026 já registrados no README do projeto e em `docs/lacunas-vtx.md` |
-| Triagem do tipo pelo guia VTX-066 | `projects/plataforma-projetos/ficha.yaml` (modelo da §5 do guia) + PRD §2 com as 6 perguntas respondidas na ordem: principal `sistema-web-saas` (VTX-067), módulo obrigatório `agente-ia` (VTX-198), incerteza média/alta, riscos LGPD/pagamento/custo escalonados |
+| Triagem do tipo pelo guia VTX-066 | `projects/plataforma-projetos/ficha.md` (modelo da §5 do guia) + PRD §2 com as 6 perguntas respondidas na ordem: principal `sistema-web-saas` (VTX-067), módulo obrigatório `agente-ia` (VTX-198), incerteza média/alta, riscos LGPD/pagamento/custo escalonados |
 | Seguir o fluxo correspondente | PRD estruturado como artefato da etapa 1 do fluxo VTX-067 (personas/papéis, histórias, RNF, LGPD), com o portão "Samuel aprova escopo e MVP" nomeado na §10 |
 | PRD | PRD §§4–9: objetivos/métricas sem meta inventada, escopo do MVP proposto e fora de escopo, histórias MoSCoW, RNF, dependências F13 com estados próprios, riscos |
 | Dependências VTX-066..072 concluídas | Diário de 2026-12-11 (VTX-050 volta a `a fazer`) e `docs/decisoes/2026-12-11-decisoes-samuel.md` §5 |
@@ -32,3 +32,8 @@ foi tomada e não é do produtor inventar: opções A/B/C e recomendação estã
 na §10 do PRD. Até lá, VTX-050 fica `em andamento` (parcial nomeada, dono
 Samuel) e VTX-051/VTX-052 seguem `aguardando`. Nenhum custo, publicação,
 segredo, dado pessoal ou A2 foi executado.
+
+Correção do revisor independente: a ficha nasceu como `ficha.yaml` e o CI
+reprovou em `test_isolamento_clientes` (legado em `projects/` só aceita
+`.md`/diagrama, VTX-175); convertida para `ficha.md` com o mesmo YAML em
+bloco, referências e teste de contrato atualizados, sem mudar a triagem.

@@ -27,7 +27,7 @@ confirmar licença (inventário VTX-164:
 
 ## 2. Triagem do tipo (guia VTX-066)
 
-Ficha completa em [`../../ficha.yaml`](../../ficha.yaml). As 6 perguntas de
+Ficha completa em [`../../ficha.md`](../../ficha.md). As 6 perguntas de
 decisão do guia, na ordem:
 
 | # | Pergunta | Resposta | Por quê |

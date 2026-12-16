@@ -884,7 +884,7 @@ tarefas:
     notas: |
       Parcial nomeada em 2026-12-16 sobre a main 0693ce5d. Definição,
       triagem e PRD entregues em projects/plataforma-projetos/:
-      ficha.yaml no modelo do guia VTX-066 (fluxo principal
+      ficha.md no modelo do guia VTX-066 (fluxo principal
       sistema-web-saas VTX-067 + módulo obrigatório agente-ia VTX-198,
       6 perguntas respondidas na ordem, incerteza requisitos média /
       tecnologia alta, riscos LGPD/pagamento/custo escalonados) e
