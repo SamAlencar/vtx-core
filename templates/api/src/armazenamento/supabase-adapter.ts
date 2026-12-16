@@ -89,6 +89,11 @@ export function criarDependenciasSupabase(
   const upload: DependenciasUploadAssinado = {
     autorizarProjeto,
     async reservar(input) {
+      if (!uuid(input.projectId) || !uuid(input.requestedBy) ||
+          !Number.isSafeInteger(input.sizeBytes) || input.sizeBytes < 1 ||
+          !Number.isSafeInteger(input.ttlSeconds) || input.ttlSeconds < 1 || input.ttlSeconds > 600) {
+        throw new Error("reserva de cota inválida");
+      }
       let resultado: Resultado<unknown>;
       try {
         resultado = await userClient.rpc("vtx_storage_reservar_upload", {
@@ -120,7 +125,9 @@ export function criarDependenciasSupabase(
       } catch {
         throw falhaProvedor();
       }
-      exigirSucesso(resultado);
+      // A RPC retorna false quando a reserva não existe ou não está pendente:
+      // não declarar liberada uma reserva que o banco não confirmou.
+      if (exigirSucesso(resultado) !== true) throw falhaProvedor();
     },
     agora,
   };
@@ -139,7 +146,9 @@ export function criarDependenciasSupabase(
       if (resultado.error !== null && resultado.error !== undefined) throw falhaProvedor();
       if (resultado.data === null) return null;
       const registro = resultado.data;
-      if (typeof registro !== "object" || registro === null || !("object_key" in registro) || typeof registro.object_key !== "string") {
+      if (typeof registro !== "object" || registro === null || !("object_key" in registro) || typeof registro.object_key !== "string" ||
+          !chaveValida(registro.object_key) ||
+          !registro.object_key.toLowerCase().startsWith(`${input.projectId.toLowerCase()}/`)) {
         throw new Error("metadado de objeto inválido");
       }
       return { objectKey: registro.object_key };

@@ -9,18 +9,18 @@ const objeto = "55555555-5555-4555-8555-555555555555";
 const chave = `${projeto}/66666666-6666-4666-8666-666666666666`;
 const agora = 1_800_000_000_000;
 
-function cliente(role: string | null = "owner") {
+function cliente(role: string | null = "owner", opcoes: { objectKey?: string; liberar?: boolean } = {}) {
   let tabelaAtual = "";
   const maybeSingle = vi.fn(async () => ({
-    data: role === null ? null : tabelaAtual === "vtx_storage_project_members" ? { role } : { object_key: chave },
+    data: role === null ? null : tabelaAtual === "vtx_storage_project_members" ? { role } : { object_key: opcoes.objectKey ?? chave },
     error: null,
   }));
   type ConsultaFake = { eq(coluna: string, valor: string): ConsultaFake; maybeSingle: typeof maybeSingle };
   const consulta: ConsultaFake = { eq: () => consulta, maybeSingle };
   const select = vi.fn(() => consulta);
   const from = vi.fn((tabela: string) => { tabelaAtual = tabela; return { select }; });
-  const rpc = vi.fn(async (nome: string, _args: Record<string, unknown>) => ({
-    data: nome === "vtx_storage_reservar_upload" ? reserva : true,
+  const rpc = vi.fn(async (nome: string) => ({
+    data: nome === "vtx_storage_reservar_upload" ? reserva : (opcoes.liberar ?? true),
     error: null,
   }));
   const createSignedUrl = vi.fn(async () => ({
@@ -99,6 +99,29 @@ describe("adaptador Supabase Storage VTX-154", () => {
     await expect(deps.liberar(reserva)).resolves.toBeUndefined();
     expect(user.rpc).toHaveBeenCalledWith("vtx_storage_liberar_upload", { p_reservation_id: reserva });
     expect(service.rpc).not.toHaveBeenCalled();
+  });
+
+  it("rejeita reserva inválida sem chamar a RPC", async () => {
+    const user = cliente("editor");
+    const deps = criarDependenciasSupabase(user.result, cliente().result);
+    await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 0, ttlSeconds: 600 }))
+      .rejects.toThrow("reserva de cota inválida");
+    await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 10, ttlSeconds: 601 }))
+      .rejects.toThrow("reserva de cota inválida");
+    expect(user.rpc).not.toHaveBeenCalled();
+  });
+
+  it("não declara liberada reserva que a RPC não confirmou", async () => {
+    const user = cliente("owner", { liberar: false });
+    const deps = criarDependenciasSupabase(user.result, cliente().result);
+    await expect(deps.liberar(reserva)).rejects.toThrow("operação de armazenamento indisponível");
+  });
+
+  it("rejeita metadado de objeto fora do namespace do projeto", async () => {
+    const user = cliente("viewer", { objectKey: "44444444-4444-4444-8444-444444444444/66666666-6666-4666-8666-666666666666" });
+    const deps = criarDependenciasSupabase(user.result, cliente().result);
+    await expect(deps.resolverObjeto({ projectId: projeto, objectId: objeto }))
+      .rejects.toThrow("metadado de objeto inválido");
   });
 
   it("normaliza erro do provedor sem expor detalhe", async () => {
