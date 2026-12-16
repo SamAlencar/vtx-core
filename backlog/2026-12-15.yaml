@@ -768,6 +768,34 @@ tarefas:
       independente na HEAD final exata antes do merge sequencial. Sem
       A2, custo, publicação, deploy, segredo, dado pessoal ou alteração
       administrativa. Produtor não mescla.
+  - id: VTX-030
+    titulo: "Estimativas e planejamento"
+    area: "Base de Conhecimento"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Parcial nomeada: o aceite (estimativa calibrada contra o prazo real
+      do incremento 1 do med-hub, erro de no máximo 30%) ainda não pode
+      fechar porque o incremento não foi aceito. Fechado neste pacote:
+      acompanhamento em knowledge/gestao/estimativas.md §3.2 com a
+      estimativa congelada de 16 dias corridos após o A2 da VTX-197
+      (respondido em 2026-12-11; data prevista 2026-12-27; janela
+      calibrada de aceite entre 2026-12-24 e 2027-01-02; 4 dias
+      decorridos em 2026-12-15), conferência automatizada e fail-closed
+      em scripts/calibracao_estimativa.py (lê o respondido_em e o status
+      de VTX-245/246/247 do backlog, não infere aceite de conclusão de
+      história e marca vencida_sem_aceite a partir de 2027-01-03),
+      testes em tests/test_calibracao_estimativa.py e evidência em
+      docs/evidencias/vtx-030-calibracao-2026-12-15.md. Estado do
+      incremento: VTX-245 em andamento, VTX-246 e VTX-247 a fazer.
+      Pendência nomeada: aceite do incremento 1 (histórias, e2e da
+      jornada e relatório de QA) e retrospectiva registrando prazo real
+      e erro; com erro até 30% a VTX-030 conclui com essa evidência, com
+      erro maior a retrospectiva registra o fator e ajusta a seção 2.1.
+      ROADMAP conferido pelo gerador oficial, sem diff próprio
+      (VTX-030 segue listada como aguardando).
+      Sem A2, custo, publicação, deploy, segredo ou dado pessoal.
+      Produtor não mescla.
 
   - id: VTX-261
     titulo: "Template de estimativa e escopo técnico para proposta"
