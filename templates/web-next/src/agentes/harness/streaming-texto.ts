@@ -43,6 +43,7 @@ export async function* transmitirTextoAgente(
   }
 
   let emitidos = 0;
+  let erroModelo: unknown;
   try {
     const resultado = streamText({
       model: pedido.modelo,
@@ -50,8 +51,12 @@ export async function* transmitirTextoAgente(
       prompt: pedido.objetivo,
       abortSignal: controlador.signal,
       maxRetries: 0,
-      // O erro é tratado no consumo do textStream, sem log com conteúdo.
-      onError: () => undefined,
+      // O textStream encerra sem rejeitar quando o modelo emite erro no
+      // meio da transmissão; capturamos aqui, sem log com conteúdo, e
+      // encerramos como incompleta logo após o consumo.
+      onError: ({ error }) => {
+        erroModelo = error;
+      },
     });
     for await (const fragmento of iterarTextoSeguro(
       resultado.textStream,
@@ -59,6 +64,12 @@ export async function* transmitirTextoAgente(
     )) {
       emitidos += 1;
       yield fragmento;
+    }
+    if (erroModelo !== undefined) {
+      throw new ErroAgente(
+        "ERRO_INTERNO",
+        "Falha ao transmitir o texto do modelo.",
+      );
     }
   } catch (erro) {
     if (erro instanceof StreamingInterrompidoError) {
