@@ -2875,10 +2875,30 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 28
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: knowledge/ferramentas/recursos.yaml
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, pedido do Samuel de um leque de repositórios coringa. Evoluir o registro existente, sem catálogo paralelo: tipo, status, uso permitido, licença SPDX, pin, manutenção, auditoria, permissões, compatibilidade, receita, exemplo local, testes, remoção, custo, dono e próxima revisão; migrar primeiro os adotados. Aceite: schema validado no CI, item adotado sem licença, pin, auditoria ou receita falha, rejeitados e depreciados mantêm motivo e substituto.'
+  notas: >-
+    Origem: análise do ambiente para agentes aprovada pelo Samuel em
+    12/12/2026, pedido do Samuel de um leque de repositórios coringa.
+    Registro existente evoluído, sem catálogo paralelo: tipo, status,
+    uso permitido, licença SPDX, pin, manutenção, auditoria, permissões,
+    compatibilidade, receita, exemplo local, testes, remoção, custo,
+    dono e próxima revisão. Contrato dos 33 adotados/adotados com
+    restrições e dos dois descartados entregue pelo PR #195 (merge
+    2708daf); schema validado no CI por tests/test_recursos.py — item
+    adotado sem licença, pin, auditoria ou receita falha, e
+    rejeitado/depreciado exige motivo e substituto. Curadoria
+    individual dos 31 itens em avaliação concluída em 2026-12-16
+    (docs/evidencias/vtx-266-curadoria-31-recursos-2026-12-16.md e
+    curadoria_vtx266 no registro, exigida pelo validador): decisão,
+    motivo específico, endpoint oficial, resultado observado e data por
+    item; todos mantidos em avaliação porque metadados de repositório
+    não comprovam compatibilidade, segurança, pin reproduzível nem
+    piloto — promoção futura exige evidência própria por item, sem
+    promoção automática. Nenhum upstream foi clonado, instalado ou
+    executado e nenhum pin foi inferido.
+
 - id: VTX-267
   titulo: 'Protocolo search-first de repositórios e prompt de busca'
   fase: F1

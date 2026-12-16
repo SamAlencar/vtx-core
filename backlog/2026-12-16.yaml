@@ -799,3 +799,27 @@ tarefas:
     responsavel: "agente-produtor"
     notas: |
       Concluída com evidência. O guia knowledge/engenharia/arquitetura-de-software.md, o INDEX e o roteamento já estavam na main e a conclusão já constava em backlog/2026-10-20.yaml; este PR reconcilia o status mestre (estava "a fazer") e reforça o fechamento com exercício sintético em docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md (3 metas mensuráveis, comparação de estilos, C4 níveis 1 e 2 em Mermaid, ADR com contexto/decisão/alternativas/consequências, riscos e rastreabilidade) e teste contratual em tests/test_arquitetura_software.py. ROADMAP regenerado somente pelo gerador oficial scripts/gerar_roadmap.py. Limites: exercício inteiramente fictício, não prova arquitetura implantada, desempenho ou disponibilidade reais. Sem arquitetura de produção, fornecedor, gasto, segredo, dado pessoal, publicação, deploy ou A2. Produtor não mescla.
+  - id: VTX-266
+    titulo: "Catálogo coringa auditável de repositórios e recursos"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Curadoria individual dos 31 recursos em avaliação entregue neste PR.
+      Cada registro recebe curadoria_vtx266 com decisão manter_em_avaliacao,
+      motivo específico, endpoint oficial consultado, resultado observado e
+      data 2026-12-16; relatório em
+      docs/evidencias/vtx-266-curadoria-31-recursos-2026-12-16.md.
+      Evidência limitada a metadados públicos do repositório (licença SPDX
+      exposta/ausente/NOASSERTION e último push); isso não prova compatibilidade,
+      segurança funcional ou pin reproduzível. Não houve promoção automática,
+      pin inventado, clone, instalação ou execução upstream.
+      tests/test_recursos.py exige exatamente 31 decisões e presença dos 31 IDs
+      no relatório, e o validador de schema exige curadoria_vtx266 completa em
+      todo item em avaliação. Revisão independente corrigiu os endpoints
+      canônicos meta/docusaurus e vale-cli/vale (LICENSE MIT lida pela API) e
+      motivos que citavam a VTX-032 cancelada. VTX-266 concluída com evidência:
+      aceite do mestre (schema no CI, adotado sem licença/pin/auditoria/receita
+      falha, rejeitado/depreciado com motivo e substituto) mais a curadoria
+      31/31; os 31 seguem em avaliação e promoção futura exige evidência
+      própria por item. ROADMAP regenerado só pelo gerador oficial.
