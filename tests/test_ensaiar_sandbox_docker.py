@@ -1,0 +1,88 @@
+"""VTX-147: testes do ensaio Docker real (executor simulado; CI roda o real)."""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import ensaiar_sandbox_docker as ensaio
+import sandbox_codigo
+
+DIGEST = "python@sha256:" + "a" * 64
+
+
+class TestEnsaioSandboxDocker(unittest.TestCase):
+    def test_sondas_cobrem_canario_rede_limites_e_privilegios(self):
+        sondas = ensaio.montar_sondas(
+            Path("/tmp/host/canario.txt"), Path("/tmp/host/outro/segredo.txt")
+        )
+        self.assertEqual(
+            set(sondas),
+            {
+                "execucao-basica",
+                "canario-e-outro-projeto",
+                "rede-desligada",
+                "escrita-restrita",
+                "privilegios-removidos",
+                "limites-cgroup",
+                "limite-memoria",
+                "limite-processos",
+            },
+        )
+        self.assertIn("/tmp/host/canario.txt", sondas["canario-e-outro-projeto"])
+        self.assertIn("/tmp/host/outro/segredo.txt", sondas["canario-e-outro-projeto"])
+        self.assertIn("create_connection", sondas["rede-desligada"])
+        self.assertIn("memory.max", sondas["limites-cgroup"])
+        for codigo in sondas.values():
+            compile(codigo, "<sonda>", "exec")  # sonda é Python válido
+
+    def test_ensaio_aprova_quando_isolamento_se_mantem(self):
+        chamadas = []
+
+        def executor(codigo, imagem, *, timeout_s):
+            chamadas.append((Path(codigo).name, imagem, timeout_s))
+            if imagem == ensaio.DIGEST_AUSENTE:
+                raise sandbox_codigo.SandboxError("imagem ausente")
+            if "timeout" in Path(codigo).name:
+                raise sandbox_codigo.SandboxError("timeout")
+            return 0
+
+        resultados = ensaio.executar_ensaio(
+            DIGEST, executor=executor, listar_containers=lambda: set()
+        )
+        self.assertTrue(all(aprovado for _, aprovado, _ in resultados), resultados)
+        nomes = [nome for nome, _, _ in resultados]
+        self.assertIn("timeout-e-remocao", nomes)
+        self.assertIn("digest-ausente-falha-fechado", nomes)
+        self.assertTrue(all(imagem == DIGEST for _, imagem, _ in chamadas[:-1]))
+
+    def test_violacao_e_residuo_reprovam(self):
+        def executor(codigo, imagem, *, timeout_s):
+            if imagem == ensaio.DIGEST_AUSENTE or "timeout" in Path(codigo).name:
+                raise sandbox_codigo.SandboxError("esperado")
+            return ensaio.VIOLACAO
+
+        resultados = ensaio.executar_ensaio(
+            DIGEST, executor=executor, listar_containers=lambda: set()
+        )
+        reprovadas = [nome for nome, aprovado, _ in resultados if not aprovado]
+        self.assertIn("canario-e-outro-projeto", reprovadas)
+        self.assertIn("rede-desligada", reprovadas)
+
+        residuos = iter([set(), {"abc"}] * 30)
+        resultados = ensaio.executar_ensaio(
+            DIGEST,
+            executor=lambda codigo, imagem, *, timeout_s: (
+                (_ for _ in ()).throw(sandbox_codigo.SandboxError("x"))
+                if imagem == ensaio.DIGEST_AUSENTE or "timeout" in Path(codigo).name
+                else 0
+            ),
+            listar_containers=lambda: next(residuos),
+        )
+        self.assertFalse(all(aprovado for _, aprovado, _ in resultados))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -56,9 +56,12 @@ class TestSandboxCodigoIA(unittest.TestCase):
 
     def test_limites_e_pendencias_nao_sao_apresentados_como_aceite_real(self):
         self.assertIn("não foram forçadas/ensaiadas", self.texto)
-        self.assertIn("um teste de escape de contêiner", self.texto)
         self.assertIn("verificação estática", self.texto)
-        self.assertIn("tentativa real de acesso à rede", self.texto)
+        # Ensaio real existe no CI, mas as pendências seguem nomeadas.
+        self.assertIn("vtx-147-ensaio-sandbox.yml", self.texto)
+        self.assertIn("ensaiar_sandbox_docker.py", self.texto)
+        self.assertIn("imagem aprovada para uso operacional", self.texto)
+        self.assertIn("VTX-147 permanece em andamento", self.texto)
         self.assertIn("worktree descartável", self.texto)
 
 

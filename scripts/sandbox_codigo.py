@@ -69,26 +69,40 @@ def executar(
     if info.returncode != 0:
         raise SandboxError("Docker Engine indisponível")
 
-    inspected = _run(
-        [
-            docker_bin,
-            "image",
-            "inspect",
-            "--format",
-            "{{json .RepoDigests}}",
-            imagem_digest,
-        ],
-        timeout=5,
-        stdout=subprocess.PIPE,
-    )
-    if inspected.returncode != 0:
+    # O digest pode ser o RepoDigest de imagem vinda de registry ou o ID
+    # (hash da configuração) de imagem construída localmente, que não tem
+    # RepoDigests. Nos dois casos a execução usa o ID imutável confirmado
+    # no inventário local, com --pull=never: nada é baixado nem resolvido
+    # por tag mutável.
+    digest = imagem_digest.rsplit("@", 1)[1]
+    image_id = ""
+    for alvo in (imagem_digest, digest):
+        inspected = _run(
+            [
+                docker_bin,
+                "image",
+                "inspect",
+                "--format",
+                "{{.Id}} {{json .RepoDigests}}",
+                alvo,
+            ],
+            timeout=5,
+            stdout=subprocess.PIPE,
+        )
+        if inspected.returncode != 0:
+            continue
+        try:
+            id_local, _, digests_json = (inspected.stdout or b"").decode().partition(" ")
+            digests = json.loads(digests_json or "[]")
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise SandboxError("resposta inválida ao inspecionar digest local") from exc
+        if id_local == digest or (
+            isinstance(digests, list) and imagem_digest in digests
+        ):
+            image_id = id_local
+            break
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", image_id):
         raise SandboxError("imagem digestada não está disponível localmente")
-    try:
-        digests = json.loads(inspected.stdout or "[]")
-    except (TypeError, json.JSONDecodeError) as exc:
-        raise SandboxError("resposta inválida ao inspecionar digest local") from exc
-    if not isinstance(digests, list) or imagem_digest not in digests:
-        raise SandboxError("digest exato não consta na imagem local")
 
     with tempfile.TemporaryDirectory(prefix="vtx-sandbox-") as temporary:
         root = Path(temporary)
@@ -122,7 +136,7 @@ def executar(
             f"type=bind,src={workspace},dst=/workspace,readonly",
             "--workdir=/workspace",
             "--entrypoint=/usr/bin/python3",
-            imagem_digest,
+            image_id,
             "/workspace/main.py",
         ]
         try:
