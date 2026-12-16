@@ -676,8 +676,8 @@ tarefas:
       PR #2), VTX-088 (vtx-core PR #304), VTX-115 (vtx-core PR #313 e
       plataforma-projetos PR #3) e VTX-089 (acompanhamento PR #3), reconciliadas
       no PR #320. A2: zero pedidos específicos por entrega; uma única decisão
-      de fase A2-2026-001, com cinco vínculos e um ID único; cinco revisões
-      independentes aprovadas. A decisão de fase não foi multiplicada por
+      de fase A2-2026-001, com cinco vínculos e um ID único; seis revisões independentes
+      aprovadas em seis PRs (VTX-115 teve PR principal e manifesto auxiliar). A decisão de fase não foi multiplicada por
       entrega. Não foi demonstrada oportunidade de agrupamento A0/A1 comum
       nesta amostra; oportunidades futuras seguem não medidas. Evidência:
       docs/evidencias/vtx-286-baseline-aprovacoes-2026-12-15.md. Status
