@@ -4,6 +4,8 @@
 
 - Medição/BYOK fail-closed (VTX-149): envelope BYOK validado na leitura (IV/tag/ciphertext em base64 canônica e tamanhos exatos, erro genérico sem ecoar segredo, chave decifrada revalidada), contexto do AAD só com referências opacas aparadas e campo extra recusado, chave do provedor com espaços nas pontas recusada e registro mínimo com timestamp ISO 8601 em UTC existente, referências opacas e cache omitido normalizado para zero.
 - Para projetos existentes, copiar e adaptar `src/agentes/harness/medicao.ts` e `chaves-byok.ts` manualmente; nenhum projeto gerado é atualizado automaticamente.
+- Módulos reutilizáveis (VTX-200): consumidor sintético segundo projeto integra `auth-supabase` e `dados-com-rls` em teste; o domínio de conta passa a recusar destino pós-login externo (open redirect, inclusive `%2f`/`%5c`), URL de retorno relativa ou HTTP externa (localhost liberado), senha só de espaços ou acima de 72 bytes UTF-8, e normaliza o e-mail; adaptador sem cliente falha fechado com `indisponivel`.
+- Compatibilidade: validação mais estrita pode recusar entradas antes aceitas; projetos existentes adotam copiando os módulos manualmente, nenhum projeto gerado é atualizado automaticamente.
 
 ## 1.5.0 — 2026-12-15
 

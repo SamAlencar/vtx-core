@@ -358,6 +358,7 @@
         "tests/unit/migracao-jobs-rls.test.ts",
         "tests/unit/migracao-memoria-rls.test.ts",
         "tests/unit/modulos-auth.test.ts",
+        "tests/unit/modulos-consumidor.test.ts",
         "tests/unit/modulos-rls.test.ts",
         "tests/unit/monitor.test.ts",
         "tests/unit/roteamento.test.ts",
