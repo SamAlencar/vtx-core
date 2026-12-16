@@ -1,12 +1,13 @@
 """Contratos dos guardrails locais do Cursor (VTX-139)."""
 from __future__ import annotations
 
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.hooks.guardrails import _sensitive_path, inspect_shell
+from scripts.hooks.guardrails import _sensitive_path, inspect_shell, main
 
 
 class CursorHooksTests(unittest.TestCase):
@@ -28,8 +29,9 @@ class CursorHooksTests(unittest.TestCase):
                 self.assertIsNotNone(inspect_shell(command, None))
 
     def test_blocks_secret_literal(self):
-        self.assertIsNotNone(inspect_shell("export API_KEY=abcdefghijklmnop", None))
-        self.assertIsNotNone(inspect_shell("curl -H 'Authorization: Bearer abcdefghijklmnop'", None))
+        valor = "sintetico-" + "0123456789abcdef"
+        self.assertIsNotNone(inspect_shell(f"export API_KEY={valor}", None))
+        self.assertIsNotNone(inspect_shell(f"curl -H 'Authorization: Bearer {valor}'", None))
 
     def test_allows_normal_shell_command(self):
         self.assertIsNone(inspect_shell("git status --short", None))
@@ -63,6 +65,45 @@ class CursorHooksTests(unittest.TestCase):
         for path in ("/repo/.env.example", "/repo/.env.sample", "/repo/.env.template", "/repo/.env.test.example"):
             with self.subTest(path=path):
                 self.assertFalse(_sensitive_path(path))
+
+    def test_blocks_rm_rf_second_target_root_and_git(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            root.mkdir()
+            (root / ".git").mkdir()
+            for command in ("rm -rf build ../outside", "rm -rf .", "rm -rf .git",
+                            "rm ../outside -rf", "rm -rf -- ../outside"):
+                with self.subTest(command=command):
+                    self.assertIsNotNone(inspect_shell(command, str(root)))
+
+    def test_blocks_rm_rf_behind_prefixes(self):
+        for command in ("FOO=bar rm -rf /etc", "xargs rm -rf /etc", "sudo rm -rf /etc"):
+            with self.subTest(command=command):
+                self.assertIsNotNone(inspect_shell(command, None))
+
+    def test_blocks_mirror_push(self):
+        self.assertIsNotNone(inspect_shell("git push --mirror origin", None))
+
+    def test_blocks_credential_files_without_extension(self):
+        for path in ("/repo/.envrc", "/home/user/.aws/credentials", "/repo/.npmrc", "/repo/.netrc"):
+            with self.subTest(path=path):
+                self.assertTrue(_sensitive_path(path))
+
+    def test_main_protocol_fail_closed(self):
+        import contextlib
+        import sys
+        from unittest import mock
+
+        for payload, expected in (('{"command": "git status"}', 0),
+                                  ('{"command": "git push --force origin main"}', 2),
+                                  ("nao-json", 2)):
+            out = io.StringIO()
+            with mock.patch.object(sys, "stdin", io.StringIO(payload)), contextlib.redirect_stdout(out):
+                self.assertEqual(main(["before-shell"]), expected)
+        out = io.StringIO()
+        with mock.patch.object(sys, "stdin", io.StringIO('{"file_path": "/repo/.env"}')), contextlib.redirect_stdout(out):
+            self.assertEqual(main(["before-read"]), 2)
+            self.assertIn('"deny"', out.getvalue())
 
 
 if __name__ == "__main__":

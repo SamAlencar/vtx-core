@@ -1361,12 +1361,12 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 86
-  status: aguardando
+  status: concluído
   tamanho: P
   entregavel: '.cursor/hooks.json e scripts/hooks/ (padrão TT-060)'
   depende_de:
   - VTX-138
-  notas: 'Pedido do Samuel em 2026-10-21. Reescrever versões mínimas e revisadas dos hooks do ECC (pin 90606c8): beforeShellExecution bloqueia --no-verify, push forçado, rm -rf fora do repo e segredos em comandos; beforeReadFile bloqueia .env e chaves; afterFileEdit roda formatador local. Reaproveitar os padrões perigosos do checklist de segurança local (adaptado do security-guidance). Sem rede, sem telemetria; testes unitários dos scripts. Prioridade 86 empata com VTX-058 e vem depois. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Pedido do Samuel em 2026-10-21. Reescrever versões mínimas e revisadas dos hooks do ECC (pin 90606c8): beforeShellExecution bloqueia --no-verify, push forçado, rm -rf fora do repo e segredos em comandos; beforeReadFile bloqueia .env e chaves; afterFileEdit roda formatador local. Reaproveitar os padrões perigosos do checklist de segurança local (adaptado do security-guidance). Sem rede, sem telemetria; testes unitários dos scripts. Prioridade 86 empata com VTX-058 e vem depois. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Antecipada por decisão de Samuel em 2026-12-14 (F10/F11 sem aguardar 3 clientes pagantes) e concluída com evidência em 2026-12-15: .cursor/hooks.json (beforeShellExecution/beforeReadFile fail-closed, afterFileEdit formatador local opcional), scripts/hooks/guardrails.py executável bloqueando --no-verify, push forçado/--mirror/refspec +, segredo literal e rm -rf fora da raiz/da raiz/do .git, leitura de .env/chaves/credenciais bloqueada com allowlist de exemplos; tests/test_cursor_hooks.py cobre contratos, bypasses e protocolo; guia knowledge/templates/cursor/hooks.md no INDEX/catálogo/roteamento. Limites: guardrail de conveniência, não sandbox; parser conservador; uso real no editor é o piloto VTX-279. Evidência: docs/evidencias/vtx-139-hooks-cursor-2026-12-15.md.'
 - id: VTX-140
   titulo: 'Skills do ECC que preenchem lacunas do stack VTX'
   fase: F12
@@ -1611,10 +1611,19 @@ tarefas:
     upload/download sintéticos continuam bloqueados pelo projeto Supabase
     Free de desenvolvimento não identificado; Cloudflare Pages só será
     necessário para validação hospedada posterior. O adaptador concreto foi
-    preparado no PR #484, mas upload assinado permanece fail-closed: a URL
-    Supabase tem validade fixa de 2 horas, incompatível com o teto de 10 min.
-    Falta decisão de Samuel entre manter 10 min e adotar upload server-proxy,
-    ou revisar coordenadamente validade/reserva/expiração/limpeza para 2 horas.
+    preparado no PR #484 com upload fail-closed pelo teto de 10 min. Samuel
+    decidiu em 2026-12-15 22:53 o teto de upload de 2 horas (validade fixa do
+    Supabase); incremento seguinte aplica a decisão com revisão coordenada:
+    URL de 7.200 s emitida pelo service_role sem upsert, reserva de cota de
+    2h15 (URL + 15 min de confirmação) na orquestração/adaptador e teto da RPC
+    de reserva no banco apertado de 24h para 2h15 por migração aditiva;
+    expiração em lote só libera depois da URL e da margem. Evidência em
+    docs/evidencias/vtx-154-upload-2h-2026-12-15.md. VTX-154 segue parcial:
+    falta o nome/project_ref do Supabase Free de desenvolvimento para
+    persistência real (migração aplicada, pgTAP, RLS comportamental,
+    concorrência, upload/download sintéticos) e a limpeza física de órfãos;
+    Cloudflare Pages só para validação hospedada posterior. Sem chaves no
+    chat, custo, produção ou dado pessoal.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
@@ -2990,9 +2999,9 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 43
-  status: em andamento
+  status: concluído
   entregavel: knowledge/operacao/contas-e-acessos.md
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Mapa documental ampliado e reconciliado: contas, dono, finalidade e local do acesso; painel e Drive identificados; pilotos separados de clientes. PR #246 criou o mapa; PR #467 (VTX-255) confirmou que o inventário operacional vazio é válido em 15/12/2026, pois ainda não há repositório de cliente gerado fora dos pilotos. PR #464 (VTX-292) define conta de serviço, mas nenhuma foi provisionada. Parcial: nenhuma plataforma externa foi consultada; permissões efetivas, sessões, billing e secrets continuam não verificados; confirmação de eventuais contas/repositórios fora do fluxo controlado depende de informação e autorização explícitas do Samuel. Sem segredo e sem A2.'
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: mapa de contas e acessos externos com conta, dono, finalidade e local do acesso, sem segredo; painel e Drive identificados; pilotos separados de clientes. Concluída com evidência em 15/12/2026: mapa reconciliado e verificado somente-leitura pela API do GitHub nos sete repositórios (vtx-core, vtx-acompanhamento e plataforma-projetos públicos temporariamente para o CI, painel-central público; 4medco-med-hub, vtx-systems-site e 4medco-website privados; branch padrão registrada, master na plataforma-projetos), corrigindo o estado anterior a confirmar do PR #468. Contas em uso registradas com estado da evidência por linha: Google/Drive com OAuth, ChatGPT das frentes, Cursor/VS Code, Supabase Free e Cloudflare Pages criados pelo Samuel com nomes ainda não informados, Bitwarden pelo padrão de 12/12/2026 e nenhuma conta de serviço provisionada (VTX-292 aguarda A2). Inventário de clientes vazio válido fora dos pilotos (VTX-255/PR #467). Manutenção do mapa definida (dono, atualização no mesmo PR da mudança, gatilhos de revisão). Evidência: docs/evidencias/vtx-281-fechamento-2026-12-15.md e tests/test_vtx281_contas_acessos.py. Limites fora do aceite: permissões efetivas/sessões/billing das plataformas não auditados; nomes Supabase/Cloudflare dependem do Samuel; conta fora do fluxo controlado só entra por informação dele. Sem segredo real, conta nova, custo ou A2.'
 - id: VTX-282
   tamanho: M
   titulo: 'MCP mínimo somente-leitura aprovado'
@@ -3102,9 +3111,9 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 53
-  status: a fazer
+  status: concluído
   entregavel: knowledge/seguranca/lgpd-por-projeto.md
-  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Finalidade, base legal, retenção e acesso por projeto de cliente, com checklist de entrega.'
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Finalidade, base legal, retenção e acesso por projeto de cliente, com checklist de entrega. Concluída com evidência em 2026-12-15: guia com registro por categoria/finalidade, base legal por finalidade, acesso por função/ambiente e retenção/eliminação; registro estruturado verificável por scripts/validar_registro_lgpd.py (fail-closed), exemplo sintético completo sem dado pessoal real em docs/evidencias/vtx-291-registro-sintetico.yaml, checklist de entrega obrigatório no registro e testes em tests/test_registro_lgpd.py. Evidência: docs/evidencias/vtx-291-lgpd-por-projeto-2026-12-15.md. Limites: validador não escolhe base legal nem certifica conformidade; registro real nasce no repositório do cliente com decisão do controlador e A2 de Samuel; adoção nos esqueletos é a VTX-266.'
 - id: VTX-292
   tamanho: M
   titulo: 'Login em ferramenta externa por conta de serviço'

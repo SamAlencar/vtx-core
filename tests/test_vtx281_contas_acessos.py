@@ -43,10 +43,42 @@ class TestVTX281MapaContasAcessos(unittest.TestCase):
             r"gh[pousr]_[A-Za-z0-9]{20,}",
             r"sk_live_[A-Za-z0-9]+",
             r"AIza[0-9A-Za-z_-]{20,}",
+            r"github_pat_[A-Za-z0-9_]{20,}",
+            r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
         )
         for padrao in padroes:
             with self.subTest(padrao=padrao):
                 self.assertIsNone(re.search(padrao, MAPA))
+
+    def test_repositorios_verificados_com_visibilidade_e_branch(self):
+        for trecho in (
+            "`SamAlencar/vtx-core`",
+            "`SamAlencar/painel-central`",
+            "`SamAlencar/vtx-acompanhamento`",
+            "`SamAlencar/plataforma-projetos`",
+            "`SamAlencar/4medco-med-hub`",
+            "`SamAlencar/vtx-systems-site`",
+            "`SamAlencar/4medco-website`",
+            "público temporariamente",
+            "branch padrão `master`",
+            "Verificação somente-leitura pela API do GitHub em 15/12/2026",
+        ):
+            with self.subTest(trecho=trecho):
+                self.assertIn(trecho, MAPA)
+        self.assertNotIn("nome provisório", MAPA)
+        self.assertNotIn("externo a confirmar", MAPA)
+
+    def test_contas_em_uso_e_manutencao_do_mapa(self):
+        for trecho in (
+            "ChatGPT",
+            "Cursor e VS Code",
+            "## Manutenção do mapa",
+            "Dono do mapa: Samuel",
+            "só entra no mapa quando o Samuel informar",
+            "Nomes dos projetos Supabase Free e Cloudflare Pages seguem pendentes",
+        ):
+            with self.subTest(trecho=trecho):
+                self.assertIn(trecho, MAPA)
 
 
 if __name__ == "__main__":

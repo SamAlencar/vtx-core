@@ -13,13 +13,13 @@ from pathlib import Path
 from typing import Any
 
 ENV_ALLOWLIST = {".env.example", ".env.sample", ".env.template", ".env.test.example"}
-SENSITIVE_NAMES = {"id_rsa", "id_ed25519", "id_ecdsa", "credentials.json", "service-account.json", "secrets.json"}
+SENSITIVE_NAMES = {"id_rsa", "id_ed25519", "id_ecdsa", "credentials.json", "service-account.json", "secrets.json", "credentials", ".envrc", ".npmrc", ".pypirc", ".netrc"}
 SECRET_VALUE = re.compile(
     r"""(?ix)(?:api[_-]?key|access[_-]?key|client[_-]?secret|password|passwd|secret|token)\s*=\s*["']?[^\s"'$]{8,}|\bBearer\s+[A-Za-z0-9._~+/=-]{16,}|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"""
 )
 NO_VERIFY = re.compile(r"(?<![\w-])--no-verify(?![\w-])")
 FORCE_PUSH = re.compile(
-    r"""(?ix)\bgit(?:(?:\s+(?:-C|-c|--git-dir|--work-tree)\s+\S+)|(?:\s+-[^\s]+))*\s+push\b[^;&|\n]*(?:--force(?:-with-lease)?\b|(?<!\S)-f(?!\S)|(?<!\S)\+[^\s]+)"""
+    r"""(?ix)\bgit(?:(?:\s+(?:-C|-c|--git-dir|--work-tree)\s+\S+)|(?:\s+-[^\s]+))*\s+push\b[^;&|\n]*(?:--force(?:-with-lease)?\b|--mirror\b|(?<!\S)-f(?!\S)|(?<!\S)\+[^\s]+)"""
 )
 COMMAND_BOUNDARY = {";", "&&", "||", "|", "|&", "(", "{", "\n"}
 
@@ -59,6 +59,9 @@ def _is_inside(path: Path, root: Path) -> bool:
         return False
 
 
+PREFIX_COMMANDS = {"sudo", "env", "command", "xargs", "nice", "time"}
+
+
 def _rm_rf_targets(command: str, cwd: Path) -> list[Path] | None:
     """Alvos de rm recursivo/forçado; None indica remoção ambígua."""
     try:
@@ -70,20 +73,24 @@ def _rm_rf_targets(command: str, cwd: Path) -> list[Path] | None:
         if token != "rm":
             continue
         previous = tokens[index - 1] if index else None
-        if index and previous not in COMMAND_BOUNDARY and previous != "sudo" and not (previous and previous.endswith("=")):
+        assignment = bool(previous and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", previous))
+        if index and previous not in COMMAND_BOUNDARY and previous not in PREFIX_COMMANDS and not assignment:
             continue
         flags: set[str] = set()
         args: list[str] = []
+        literal = False
         for item in tokens[index + 1:]:
-            if item == "--":
+            if item in COMMAND_BOUNDARY:
+                break
+            if item == "--" and not literal:
+                literal = True
                 continue
-            if item.startswith("-") and item != "-":
+            if not literal and item.startswith("-") and item != "-":
                 flags.update(item[1:])
                 if item.startswith("--"):
                     flags.add(item)
             else:
                 args.append(item)
-                break
         if ("r" in flags or "R" in flags or "--recursive" in flags) and ("f" in flags or "--force" in flags):
             if not args:
                 return None
@@ -107,8 +114,11 @@ def inspect_shell(command: str, cwd: str | None) -> str | None:
     root = _repo_root(cwd)
     if targets and root is None:
         return "Não foi possível identificar a raiz Git; rm -rf não será autorizado."
-    if root is not None and any(not _is_inside(target, root) for target in targets):
-        return "rm -rf fora da raiz do repositório é proibido."
+    if root is not None and any(
+        not _is_inside(target, root) or target == root or _is_inside(target, root / ".git")
+        for target in targets
+    ):
+        return "rm -rf fora da raiz do repositório, da própria raiz ou do .git é proibido."
     return None
 
 

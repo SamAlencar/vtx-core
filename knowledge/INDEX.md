@@ -167,10 +167,10 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 85 | [Evals da operação de agentes](processos/evals-agentes.md) | Processos | v1 | 2026-12-12 |
 | 86 | [Auditoria periódica do repositório](processos/auditoria-periodica.md) | Processos | v3 | 2026-12-15 |
 | 87 | [Roteador de papel por intenção](processos/roteador-de-papel.md) | Processos | v1 | 2026-12-12 |
-| 88 | [Mapa de contas e acessos](operacao/contas-e-acessos.md) | Operação | v2 | 2026-12-15 |
+| 88 | [Mapa de contas e acessos](operacao/contas-e-acessos.md) | Operação | v3 | 2026-12-15 |
 | 89 | [Cofre de segredos para agentes](seguranca/cofre-de-segredos.md) | Segurança | v1 | 2026-12-12 |
 | 90 | [Rotação e revogação de segredos](seguranca/rotacao-de-segredos.md) | Segurança | v2 | 2026-12-15 |
-| 91 | [Dado pessoal e LGPD por projeto](seguranca/lgpd-por-projeto.md) | Segurança | v2 | 2026-12-15 |
+| 91 | [Dado pessoal e LGPD por projeto](seguranca/lgpd-por-projeto.md) | Segurança | v3 | 2026-12-15 |
 | 92 | [Contas de serviço](operacao/contas-de-servico.md) | Operação | v1 | 2026-12-12 |
 | 93 | [Auditoria de uso de acessos](seguranca/auditoria-de-acessos.md) | Segurança | v1 | 2026-12-12 |
 | 94 | [Onboarding de agente novo](processos/onboarding-agente.md) | Processos | v1 | 2026-12-12 |
@@ -186,6 +186,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 104 | [Contrato de execução e ciclo de vida de tarefas entre agentes](processos/contrato-execucao-agentes.md) | Processos | v1 | 2026-12-15 |
 | 105 | [Evals de ambiente com agente e contexto limitados](processos/evals-ambiente-agente.md) | Processos | v1 | 2026-12-15 |
 | 106 | [Testes de integração ponta a ponta da operação reproduzível](engenharia/testes-ponta-a-ponta.md) | Engenharia | v1 | 2026-12-15 |
+| 107 | [Hooks locais do Cursor](templates/cursor/hooks.md) | Templates | v1 | 2026-12-15 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.

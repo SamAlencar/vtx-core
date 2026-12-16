@@ -183,6 +183,7 @@ tarefas:
 
       Incremento preparatório adicional: adicionado contrato pgTAP em templates/api/supabase/tests/vtx154_storage.test.sql para existência das quatro tabelas, RLS forçada, bucket privado/limite, políticas de leitura e privilégios de reserva/confirmação/expiração. Evidência: docs/evidencias/vtx-154-pgtap-preparacao-2026-12-15.md. A suíte requer Supabase local/CLI/Docker e ainda não foi executada; não comprova RLS comportamental, concorrência real ou persistência remota. Nome e project_ref do Supabase Free de desenvolvimento continuam necessários para a etapa remota autorizada; nome do Cloudflare Pages só para validação hospedada posterior. Sem chaves, serviços externos, custo, deploy, produção ou dados pessoais. VTX-154 permanece parcial; produtor não mescla.
       Incremento preparatório no PR #484: adaptador concreto supabase-js com cliente autenticado (membership/RLS, reserva/liberação) e cliente service_role isolado para download assinado de até 5 minutos; upload assinado fail-closed porque a validade fixa de 2 horas do Supabase excede o teto de 10 minutos, sem relaxar o limite. Testes sintéticos e evidência em docs/evidencias/vtx-154-adaptador-supabase-2026-12-15.md. Falta decisão de Samuel sobre o upload (server-proxy mantendo 10 minutos ou revisão coordenada para 2 horas) e o nome/project_ref do Supabase Free de desenvolvimento para persistência real; Cloudflare Pages só para validação hospedada posterior. Sem conexão, chaves, custo, deploy, produção ou dado pessoal. VTX-154 permanece parcial; produtor não mescla.
+      Incremento seguinte: Samuel decidiu em 2026-12-15 22:53 o teto de upload de 2 horas (validade fixa do Supabase). Aplicado com revisão coordenada de reserva/expiração/limpeza: orquestração reserva 8.100 s (2h da URL + 15 min de confirmação) e pede URL de 7.200 s; adaptador emite pelo service_role com upsert desligado, recusa validade pedida diferente de 7.200 s e TTL de reserva diferente de 8.100 s sem chamar provedor/RPC; migração aditiva 20261215040000 aperta o teto da RPC de reserva de 24h para 2h15; expiração em lote só libera reservas vencidas, após URL e margem; tolerância de relógio de 60 s só na conferência do expiresAt. Testes Vitest atualizados/novos (56 nos seis arquivos VTX-154 da API e suíte completa do template com 146 testes, verdes localmente; typecheck/lint limpos; ROADMAP pelo gerador oficial sem diff, 89 pendentes) e evidência em docs/evidencias/vtx-154-upload-2h-2026-12-15.md. VTX-154 segue parcial: falta nome/project_ref do Supabase Free de desenvolvimento para persistência real e a limpeza física de órfãos; Cloudflare Pages só para validação hospedada posterior. Sem conexão, chaves, custo, deploy, produção ou dado pessoal; produtor não mescla.
 
   - id: VTX-293
     titulo: "Auditoria de uso de acessos"
@@ -237,10 +238,11 @@ tarefas:
   - id: VTX-281
     titulo: "Mapa de contas e acessos externos"
     area: "Segurança"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-qualidade-seguranca"
     notas: |
       Reconciliação documental da VTX-281: mapa ampliado para identificar o repositório e a publicação do painel-central, a pasta Google Drive e o modelo OAuth, o estado de Supabase/Cloudflare/Bitwarden, e a ausência de identidade técnica provisionada. Inventário de clientes reconciliado com VTX-255 / PR #467: inventário operacional vazio é válido em 15/12/2026 porque ainda não há repositório de cliente gerado fora dos pilotos; inventário futuro deve ficar em local privado. Pilotos permanecem internos. Teste de contrato em tests/test_vtx281_contas_acessos.py; evidência em docs/evidencias/vtx-281-mapa-contas-2026-12-15.md. Sem login, consulta externa, leitura de permissões/sessões/billing/secrets, criação de conta, alteração de acesso, custo, dado de cliente ou A2. Parcial até confirmação autorizada de eventuais contas/repositórios externos fora do fluxo controlado e validação das permissões efetivas. Produtor não mescla.
+      Fechamento em 15/12/2026 sobre a main 0692930b: verificação somente-leitura pela API do GitHub nos sete repositórios (existência, visibilidade e branch padrão; token da coordenação alcança todos com escrita/administração), corrigindo plataforma-projetos/vtx-acompanhamento de "a confirmar" para repositórios distintos públicos temporariamente para o CI e incluindo 4medco-website privado. Contas em uso reconciliadas com estado da evidência por linha (Google/Drive OAuth, ChatGPT, Cursor/VS Code, Supabase Free e Cloudflare Pages criados pelo Samuel com nomes pendentes dele, Bitwarden pelo padrão de 12/12/2026, nenhuma conta de serviço provisionada) e manutenção do mapa definida. Evidência em docs/evidencias/vtx-281-fechamento-2026-12-15.md; testes ampliados em tests/test_vtx281_contas_acessos.py; ROADMAP só pelo gerador oficial. Limites fora do aceite: permissões/sessões/billing das plataformas não auditados; conta fora do fluxo controlado só entra por informação do Samuel. Sem segredo real, conta nova, custo, dado pessoal ou A2. VTX-281 concluída com evidência; produtor não mescla.
 
   - id: VTX-277
     titulo: "Comando único de partida plug and play"
@@ -821,6 +823,37 @@ tarefas:
       custo, publicação, deploy, segredo, dado pessoal ou alteração
       administrativa. Produtor não mescla.
 
+  - id: VTX-291
+    titulo: "Dado pessoal e LGPD por projeto"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Pacote completo do aceite neste PR sobre a main 73c8e6db: o guia
+      knowledge/seguranca/lgpd-por-projeto.md já existia com registro
+      preenchível, matriz de acesso, retenção/eliminação, fornecedores,
+      direitos, incidentes e checklist, mas a VTX-291 seguia a fazer e o
+      registro era só prosa. Fechamento com registro estruturado
+      verificável por scripts/validar_registro_lgpd.py (fail-closed:
+      placeholder, finalidade genérica, artigo incompatível com a classe
+      do dado, legítimo interesse sem balanceamento, consentimento sem
+      revogação, retenção indefinida, função genérica, agente de IA em
+      conteúdo de produção sem exceção aprovada, transferência sem
+      mecanismo, checklist pendente e dado pessoal real no registro
+      reprovam), exemplo sintético completo sem dado pessoal real em
+      docs/evidencias/vtx-291-registro-sintetico.yaml (três linhas
+      categoria/finalidade, checklist de 11 itens sem pendência) e
+      testes tests/test_registro_lgpd.py com controles negativos.
+      Evidência: docs/evidencias/vtx-291-lgpd-por-projeto-2026-12-15.md.
+      Limites nomeados: validador não escolhe base legal nem certifica
+      conformidade; registro real nasce no repositório do cliente com
+      decisão do controlador e A2 de Samuel; adoção nos esqueletos é a
+      VTX-266, não tocada. ROADMAP regenerado somente pelo gerador
+      oficial no mesmo diff. Sem A2 executada, custo, publicação, deploy,
+      segredo, dado pessoal real ou alteração administrativa. Produtor
+      não mescla; merge sequencial após CI verde e veredito independente
+      na HEAD final exata.
+
   - id: VTX-286
     titulo: "Redução de aprovações repetidas"
     area: "Processo"
@@ -841,3 +874,33 @@ tarefas:
       restrito a A0/A1 relacionadas, reversíveis e no mesmo escopo, sem
       enfraquecer A2 nem a revisão independente. Sem alteração dos limites A2/A3, sem custo, publicação,
       credenciais ou dados pessoais.
+
+  - id: VTX-139
+    titulo: "Hooks do Cursor como guardrails locais"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Antecipada por decisão de Samuel em 2026-12-14, sem aguardar 3
+      clientes pagantes. Entregue .cursor/hooks.json com
+      beforeShellExecution e beforeReadFile fail-closed e afterFileEdit
+      com formatador local opcional (sem instalar nada), e
+      scripts/hooks/guardrails.py executável: bloqueia --no-verify,
+      push forçado (inclusive --force-with-lease, --mirror e refspec +),
+      possível segredo literal e rm -rf fora da raiz Git, da própria
+      raiz ou do .git (inclusive segundo alvo, flags após o alvo e
+      prefixos sudo/env/xargs/atribuição); bloqueia leitura de .env,
+      chaves e arquivos de credencial, com allowlist de exemplos.
+      tests/test_cursor_hooks.py cobre contratos, bypasses e o
+      protocolo de entrada/saída; valores sintéticos de teste montados
+      em tempo de execução. Guia em
+      knowledge/templates/cursor/hooks.md, registrado no INDEX,
+      catálogo (experimental, sob demanda) e roteamento; contagens
+      exatas dos testes do catálogo atualizadas (115 registros, 104
+      pendentes, 11 completos). Limites nomeados: guardrail local de
+      conveniência, não sandbox nem substituto de CI/revisão; parser
+      de shell conservador; uso real no editor segue no piloto
+      VTX-279. Evidência:
+      docs/evidencias/vtx-139-hooks-cursor-2026-12-15.md. ROADMAP
+      regenerado somente pelo gerador oficial. Sem rede, telemetria,
+      dependência nova, custo, A2, segredo ou dado pessoal.
