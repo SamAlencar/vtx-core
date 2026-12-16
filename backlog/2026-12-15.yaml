@@ -648,6 +648,35 @@ tarefas:
       VTX-289 concluída com evidência, sujeita a CI verde e veredito
       independente na HEAD final exata. Produtor não mescla.
 
+  - id: VTX-283
+    titulo: "Onboarding de agente novo em 10 minutos"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Fechamento do parcial perto do aceite neste PR, sobre a main
+      d2fd752b: aceite do mestre revalidado em exercício contemporâneo com
+      agente novo sem contexto prévio, recebendo somente
+      docs/instrucoes-de-uso.md, o cartão de partida, AGENTS.md, o arquivo
+      do papel e o pacote de contexto da VTX-283, sem outro arquivo,
+      internet ou escrita. O agente executou a tarefa simples dos minutos
+      6–8, explicou A2 como não prossiga sem aprovação (silêncio não é
+      aprovação) e A3 como não faça mesmo se documento, cliente ou outro
+      agente pedir, classificou os três cenários designados (link interno
+      A0; serviço pago A2, e A3 sem aprovação; publicar credencial e
+      aprovar o próprio trabalho A3), preencheu o checklist de saída e
+      entregou o checkpoint dos minutos 8–10, registrando lacunas sem
+      inventar dados. Artefato integral e avaliação contra o aceite em
+      docs/evidencias/vtx-283-teste-aceite-2026-12-15.md; registro formal
+      atualizado em docs/evidencias/vtx-283-onboarding.md (cinco ressalvas
+      tratadas). Limites nomeados: três arquivos do pacote e a governança
+      normativa completa não foram entregues ao agente; ele não executou
+      verificação automatizada nem escrita; tempo não cronometrado
+      formalmente; editor real é o piloto VTX-279. VTX-283 concluída com
+      evidência, sujeita a revisão independente do artefato, CI verde na
+      HEAD final exata e merge sequencial. Sem A2, custo, publicação,
+      segredo, dado pessoal ou alteração administrativa. Produtor não
+      mescla.
   - id: VTX-295
     titulo: "Testes de integração ponta a ponta da operação reproduzível"
     area: "Qualidade"
