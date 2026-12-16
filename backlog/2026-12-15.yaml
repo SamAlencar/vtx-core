@@ -644,6 +644,34 @@ tarefas:
       VTX-289 concluída com evidência, sujeita a CI verde e veredito
       independente na HEAD final exata. Produtor não mescla.
 
+  - id: VTX-256
+    titulo: "Ciclo de vida do cliente: suporte, manutenção e offboarding"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Concluída com evidência neste PR. docs/suporte.md completo nos quatro
+      esqueletos (projeto, api, site, web-next): canal único, horário, nível,
+      tempo de primeira resposta por severidade e horas incluídas a preencher
+      na entrega sem presumir cobertura 24x7, triagem SEV1/SEV2/SEV3 e
+      manutenção corretiva, adaptativa, perfectiva e preventiva com rotina
+      mínima. Novo docs/checklist-encerramento.md nos quatro esqueletos, na
+      ordem segura preparação, dados, código, acessos e validação final:
+      exportação confirmada pelo cliente e transferência do código antes de
+      revogar acessos e rotacionar segredos, N/A só com justificativa
+      objetiva e nenhum segredo ou dado pessoal registrado. O validador de
+      contratos passa a exigir o checklist para perfil cliente, como já
+      exigia o suporte. Aceite evidenciado por
+      tests/test_vtx256_ciclo_vida_cliente.py: conteúdo nos quatro
+      esqueletos, bootstrap dos quatro tipos gerando os documentos e
+      checklist ausente rejeitado para cliente. Evidência em
+      docs/evidencias/vtx-256-ciclo-vida-cliente-2026-12-15.md. Limites:
+      valores de SLA são por contrato, projetos já gerados adotam
+      manualmente e nenhum encerramento real foi executado. ROADMAP
+      regenerado somente pelo gerador oficial. Sem A2, custo, publicação,
+      segredo, dado pessoal ou alteração administrativa. Produtor não
+      mescla; merge sequencial após CI verde e veredito independente na
+      HEAD final exata.
   - id: VTX-299
     titulo: "Validar paridade funcional dos agentes entre runtimes"
     area: "Qualidade"
