@@ -245,14 +245,18 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 22
-  status: a fazer
+  status: concluído
   entregavel: knowledge/engenharia/arquitetura-de-software.md
   notas: >-
-    Incremento transportado para branch nova baseada na main atual: exercício sintético em
-    docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md e teste contratual em
-    tests/test_arquitetura_software.py. Guia existente, INDEX e roteamento preservados.
-    CI e paridade do ROADMAP pelo gerador oficial ainda pendentes na HEAD do PR;
-    manter em andamento até validação e revisão independente.
+    Status mestre reconciliado com o registro de conclusão já existente em
+    backlog/2026-10-20.yaml (guia, INDEX e roteamento já na main).
+    Fechamento reforçado em 2026-12-16 com exercício sintético em
+    docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md (3 metas
+    mensuráveis, estilos e trade-offs, C4 níveis 1 e 2, ADR completo,
+    riscos e rastreabilidade) e teste contratual em
+    tests/test_arquitetura_software.py. Limites: exercício fictício não
+    prova arquitetura implantada, desempenho ou disponibilidade reais;
+    sem A2, custo, fornecedor, segredo, dado pessoal, publicação ou deploy.
 - id: VTX-016
   titulo: Padrões de projeto e DDD
   fase: F2

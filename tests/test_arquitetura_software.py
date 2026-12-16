@@ -1,6 +1,6 @@
 """Contrato documental e exercício sintético da VTX-015 (somente biblioteca padrão)."""
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIA = ROOT / "knowledge/engenharia/arquitetura-de-software.md"
@@ -66,7 +66,7 @@ class TestArquiteturaSoftware(unittest.TestCase):
             "Riscos e rastreabilidade",
             "não solicita nem registra aprovação A2",
             "Nenhuma decisão de produção",
-            "não foi realizada",
+            "CI na HEAD final exata",
         ):
             with self.subTest(termo=termo):
                 self.assertIn(termo, self.evidencia)

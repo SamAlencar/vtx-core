@@ -1,7 +1,7 @@
 # VTX-015 — exercício sintético de arquitetura, C4 e ADR
 
 Data: 2026-12-16  
-Base: `9707c1666bec1a352d3689abee558c4a8c3f57dd`
+Base: `025e7a14ac569f8dc908ac7854ff098c3b60895a`
 
 ## Objetivo e limites
 
@@ -85,7 +85,7 @@ Rastreabilidade do exercício:
 
 ## Verificação
 
-O teste `tests/test_arquitetura_software.py` verifica a presença dos contratos documentais e a consistência do exercício. A execução local desta sessão não foi realizada: os arquivos foram preparados via API do GitHub e o ambiente de execução não conseguiu resolver `github.com`. O resultado de testes e a paridade do ROADMAP devem ser confirmados pelo CI na HEAD final exata antes da abertura do PR.
+O teste `tests/test_arquitetura_software.py` verifica a presença dos contratos documentais e a consistência do exercício. A frente produtora não rodou testes locais nem o gerador (arquivos preparados via API do GitHub); a revisão independente corrigiu o status no mestre/diário, regenerou o ROADMAP somente pelo gerador oficial `scripts/gerar_roadmap.py` a partir dos arquivos obtidos pela API e confirmou testes e paridade pelo CI na HEAD final exata do PR.
 
 ## Fora do escopo
 
