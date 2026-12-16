@@ -38,3 +38,11 @@ decisoes:
     resposta: "Samuel aprovou a recomendação conservadora em 2026-12-16 14:30: allowlist só com licenças permissivas conhecidas (SPDX), NOTICE gerado e registrado a partir dos lockfiles e imagem do OSV-Scanner fixada por digest imutável, sem custo novo e reversível por PR. Dependências pré-existentes fora da allowlist (MPL-2.0, LGPL-3.0-or-later e classificadores GPL do inventário de 2026-12-16) ficam como exceções nominais vinculadas a esta decisão, com revisão em 2027-03-16; pacote novo fora da allowlist bloqueia o CI e exceção nova exige A2 novo registrado."
     resultado: aprovada
     evidencia: "backlog/2026-12-16.yaml"
+  - id: A2-2026-005
+    tarefa_id: VTX-204
+    data_pedido: "2026-12-16"
+    pedido: "Publicação do site da VTX-204: preview gratuito agora ou manter sem publicar; produção e domínio próprio fora desta decisão."
+    respondido_em: "2026-12-16"
+    resposta: "Samuel aprovou em 2026-12-16 14:58 publicar o preview gratuito do site (SamAlencar/vtx-systems-site), sem produção, sem domínio próprio e sem custo novo. Conferência na origem em 2026-12-16: repositório privado, main 0a364dba, sem workflow nem configuração de deploy/preview (só workflows manuais de build/Lighthouse) e sem nome de projeto Cloudflare Pages informado. A publicação depende de Samuel informar o nome do projeto Cloudflare Pages e conectar o repositório no painel da Cloudflare (integração Git, build npm run build, saída out), ou autorizar rota alternativa; nenhuma chave deve ir ao chat, nenhum repositório foi tornado público e nada foi publicado ainda. VTX-204 segue parcial nomeada até a URL do preview ser validada."
+    resultado: aprovada
+    evidencia: "backlog/2026-12-16.yaml"
