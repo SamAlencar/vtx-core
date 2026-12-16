@@ -37,7 +37,7 @@ Nenhum provedor é pré-aprovado por este documento: contratar, assinar DPA, ped
 
 1. **Classificar** antes de montar: sintético, pessoal ou sensível. Sensível para aqui — não vai ao prompt nem redigido por padrão.
 2. **Remover o que o modelo não precisa**: nome, CPF, RG, e-mail, telefone, endereço, dado de terceiro e anexo sem filtro ficam fora; entra ID interno ou placeholder (`[CPF]`, `[EMAIL]`), reidentificado só no servidor.
-3. **Redigir por máquina** como segunda barreira: `minimizar_prompt` troca padrões de CPF, e-mail, telefone e cartão por placeholder e devolve só tipo e contagem dos achados — o valor original não vai para log, trace nem eval.
+3. **Redigir por máquina** como segunda barreira: `minimizar_prompt` troca padrões de CPF (com ou sem pontuação), e-mail, telefone (inclusive celular sem máscara) e cartão por placeholder e devolve só tipo e contagem dos achados — o valor original não vai para log, trace nem eval.
 4. **Contexto mínimo**: só o trecho necessário à tarefa; histórico de conversa e arquivo inteiro só com finalidade registrada no PRD.
 5. **Logs, traces e evals sem conteúdo pessoal**: registrar classe do dado, provedor/modelo, versão do prompt e contagem de redações; eval só com sintético.
 6. **Saída que decide sobre a pessoa**: guardar insumo minimizado e versão do modelo para revisão (art. 20), sem guardar o dado bruto que a minimização removeu.

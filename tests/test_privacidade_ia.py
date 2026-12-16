@@ -66,6 +66,14 @@ class TestMinimizarPrompt(unittest.TestCase):
         self.assertNotIn(cartao, texto)
         self.assertEqual(achados, {"telefone": 1, "cartao": 1})
 
+    def test_redige_cpf_e_celular_sem_mascara(self):
+        cpf_puro = "".join(["123", "456", "789", "09"])
+        celular = "".join(["11", "9", "8765", "4321"])
+        texto, achados = priv.minimizar_prompt(f"{cpf_puro} e {celular}")
+        self.assertNotIn(cpf_puro, texto)
+        self.assertNotIn(celular, texto)
+        self.assertEqual(achados, {"cpf": 1, "telefone": 1})
+
     def test_texto_limpo_passa_intacto(self):
         texto, achados = priv.minimizar_prompt("resuma o projeto ficticio")
         self.assertEqual(texto, "resuma o projeto ficticio")

@@ -42,10 +42,16 @@ CAMPOS_OBRIGATORIOS = (
 _CAMPOS_TEXTO = ("provedor", "modelo", "endpoint", "regiao", "fonte")
 
 _PADROES = (
-    ("cpf", re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")),
     ("email", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")),
-    ("telefone", re.compile(r"\(?\b\d{2}\)?\s?9?\d{4}-\d{4}\b")),
+    # Telefone antes do CPF puro: celular sem máscara tem 11 dígitos.
+    (
+        "telefone",
+        re.compile(r"\(?\b\d{2}\)?\s?9?\d{4}-\d{4}\b|\b\d{2}9\d{8}\b"),
+    ),
     ("cartao", re.compile(r"\b(?:\d{4}[ -]?){3}\d{4}\b")),
+    # CPF com ou sem pontuação; 11 dígitos restantes são tratados como
+    # identificador e redigidos (fail-closed, mesmo com falso positivo).
+    ("cpf", re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{11}\b")),
 )
 
 
