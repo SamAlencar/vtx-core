@@ -1084,3 +1084,28 @@ tarefas:
       somente pelo gerador oficial scripts/gerar_roadmap.py. Sem
       custo, conta, segredo, dado pessoal, publicação, deploy ou
       A2. Produtor não mescla.
+  - id: VTX-050
+    titulo: "Projeto piloto: definição, triagem do tipo e PRD"
+    area: "Validação"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Parcial nomeada em 2026-12-16 sobre a main 0693ce5d. Definição,
+      triagem e PRD entregues em projects/plataforma-projetos/:
+      ficha.md no modelo do guia VTX-066 (fluxo principal
+      sistema-web-saas VTX-067 + módulo obrigatório agente-ia VTX-198,
+      6 perguntas respondidas na ordem, incerteza requisitos média /
+      tecnologia alta, riscos LGPD/pagamento/custo escalonados) e
+      docs/produto/PRD.md (definição, problema/usuário, escopo do MVP
+      proposto, histórias MoSCoW, requisitos não funcionais,
+      dependências F13 com estados próprios sem promoção). Teste de
+      contrato tests/test_vtx050_plataforma_projetos.py e evidência em
+      docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md;
+      INDEX e README do projeto no mesmo pacote. Pendência nomeada com
+      dono Samuel: aprovar escopo e corte do MVP (portão da etapa 1 do
+      fluxo VTX-067; opções A/B/C e recomendação na seção 10 do PRD) e
+      confirmar o nome definitivo — sem essa aprovação a classificação
+      não fica firme e a tarefa não fecha. VTX-051/052 seguem
+      aguardando. Sem A2 executado, custo, publicação, segredo ou dado
+      pessoal. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Produtor não mescla.
