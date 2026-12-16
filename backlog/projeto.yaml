@@ -1740,12 +1740,12 @@ tarefas:
   fase: F13
   area: IA aplicada
   prioridade: 110
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/engenharia/ia/evals.md
   depende_de:
   - VTX-146
-  notas: 'Conjunto de pedidos de referência, validação automática do IFC resultante (IDS) e regressão a cada troca de modelo/prompt. Aceite: harness local e 10 casos. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TC-128. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'Concluída com evidência em 2026-12-16: harness local scripts/evals_ifc.py (somente biblioteca padrão) com os 10 pedidos de referência de modelagem, IDS gerada por caso e validação automática do IFC resultante no subconjunto IDS declarado (aplicabilidade por entidade e requisito de propriedade com tipo, fail-closed para faceta fora do subconjunto, DOCTYPE/ENTITY, caso ausente e caso desconhecido), comparação de regressão/melhorias entre execuções e CLI com baseline para a troca de modelo/prompt; documento knowledge/engenharia/ia/evals.md com o procedimento de troca (regressão bloqueia até causa nomeada) e 16 testes sintéticos em tests/test_evals_ifc.py. Evidência em docs/evidencias/vtx-163-evals-ifc-2026-12-16.md; INDEX 113 e roteamento no mesmo pacote; registro no catalogo.yaml na fila de curadoria da VTX-300. Limites nomeados: nenhum modelo/prompt real avaliado (primeira baseline real quando a plataforma rodar a suíte), conformidade IDS completa e geometria são do motor real (ifctester, VTX-145) e da revisão do projetista, leitor STEP mínimo. Base de funções de domínio da VTX-146 já na main, fechamento formal dela no PR #515. Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.'
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-164
