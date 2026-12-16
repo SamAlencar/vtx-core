@@ -9,7 +9,10 @@ const objeto = "55555555-5555-4555-8555-555555555555";
 const chave = `${projeto}/66666666-6666-4666-8666-666666666666`;
 const agora = 1_800_000_000_000;
 
-function cliente(role: string | null = "owner", opcoes: { objectKey?: string; liberar?: boolean } = {}) {
+function cliente(
+  role: string | null = "owner",
+  opcoes: { objectKey?: string; liberar?: boolean; uploadPath?: string } = {},
+) {
   let tabelaAtual = "";
   const maybeSingle = vi.fn(async () => ({
     data: role === null ? null : tabelaAtual === "vtx_storage_project_members" ? { role } : { object_key: opcoes.objectKey ?? chave },
@@ -26,9 +29,17 @@ function cliente(role: string | null = "owner", opcoes: { objectKey?: string; li
   const createSignedUrl = vi.fn(async () => ({
     data: { signedUrl: "https://storage.invalid/download/signed-token-sintetico" }, error: null,
   }));
-  const storageFrom = vi.fn(() => ({ createSignedUrl }));
+  const createSignedUploadUrl = vi.fn(async (caminho: string) => ({
+    data: {
+      signedUrl: "https://storage.invalid/upload/signed-token-sintetico",
+      token: "token-sintetico",
+      path: opcoes.uploadPath ?? caminho,
+    },
+    error: null,
+  }));
+  const storageFrom = vi.fn(() => ({ createSignedUrl, createSignedUploadUrl }));
   const result: ClienteSupabaseArmazenamento = { from, rpc, storage: { from: storageFrom } };
-  return { result, from, rpc, storageFrom, createSignedUrl };
+  return { result, from, rpc, storageFrom, createSignedUrl, createSignedUploadUrl };
 }
 
 describe("adaptador Supabase Storage VTX-154", () => {
@@ -37,10 +48,10 @@ describe("adaptador Supabase Storage VTX-154", () => {
     const service = cliente();
     const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
     await deps.autorizarProjeto({ projectId: projeto, requestedBy: usuario });
-    const reservado = await deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 4096, ttlSeconds: 600 });
+    const reservado = await deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 4096, ttlSeconds: 8100 });
     expect(reservado).toEqual({ reservationId: reserva });
     expect(user.rpc).toHaveBeenCalledWith("vtx_storage_reservar_upload", {
-      p_project_id: projeto, p_size_bytes: 4096, p_ttl: "600 seconds",
+      p_project_id: projeto, p_size_bytes: 4096, p_ttl: "8100 seconds",
     });
     await expect(deps.resolverObjeto({ projectId: projeto, objectId: objeto })).resolves.toEqual({ objectKey: chave });
     expect(user.from).toHaveBeenCalledWith("vtx_storage_objects");
@@ -56,28 +67,67 @@ describe("adaptador Supabase Storage VTX-154", () => {
     expect(service.storageFrom).not.toHaveBeenCalled();
   });
 
-  it("bloqueia upload porque o token Supabase dura 2h, sem emitir credencial incompatível", async () => {
+  it("emite URL de upload de 2h no cliente privilegiado, sem upsert e sem tocar o cliente do usuário", async () => {
     const user = cliente("editor");
     const service = cliente();
     const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
     await expect(deps.criarUrlAssinada({
-      objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 600, upsert: false,
-    })).rejects.toThrow("validade fixa de 2 horas excede o limite de 10 minutos");
-    expect(service.storageFrom).not.toHaveBeenCalled();
+      objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 7200, upsert: false,
+    })).resolves.toEqual({
+      signedUrl: "https://storage.invalid/upload/signed-token-sintetico",
+      expiresAt: agora / 1000 + 7200,
+    });
+    expect(service.storageFrom).toHaveBeenCalledWith("vtx-project-files");
+    expect(service.createSignedUploadUrl).toHaveBeenCalledWith(chave, { upsert: false });
+    expect(user.storageFrom).not.toHaveBeenCalled();
   });
 
-  it("libera a reserva se a emissão incompatível falhar na orquestração", async () => {
+  it.each([600, 7199, 7201])(
+    "recusa validade pedida de %ss sem chamar o provedor: o token fixo é de 2h",
+    async (expiresInSeconds) => {
+      const service = cliente();
+      const deps = criarDependenciasSupabase(cliente("editor").result, service.result, { agora: () => agora });
+      await expect(deps.criarUrlAssinada({
+        objectKey: chave, contentType: "application/octet-stream", expiresInSeconds, upsert: false,
+      })).rejects.toThrow("chave ou validade de upload inválida");
+      expect(service.storageFrom).not.toHaveBeenCalled();
+    },
+  );
+
+  it("orquestração completa: autoriza, reserva 2h15 e emite URL de 2h sem liberar", async () => {
     const user = cliente("editor");
     const service = cliente();
     const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
+    const resultado = await prepararUploadAssinado({
+      projectId: projeto, requestedBy: usuario, sizeBytes: 4096, contentType: "application/octet-stream",
+    }, deps);
+    expect(resultado.reservationId).toBe(reserva);
+    expect(resultado.objectKey).toMatch(new RegExp(`^${projeto}/[0-9a-f-]{36}$`));
+    expect(resultado.expiresAt).toBe(agora / 1000 + 7200);
+    expect(user.rpc).toHaveBeenCalledWith("vtx_storage_reservar_upload", {
+      p_project_id: projeto, p_size_bytes: 4096, p_ttl: "8100 seconds",
+    });
+    expect(user.rpc).not.toHaveBeenCalledWith("vtx_storage_liberar_upload", expect.anything());
+    expect(service.createSignedUploadUrl).toHaveBeenCalledWith(resultado.objectKey, { upsert: false });
+  });
+
+  it("libera a reserva se o provedor falhar ao cunhar a URL de upload", async () => {
+    const user = cliente("editor");
+    const service = cliente();
+    service.createSignedUploadUrl.mockRejectedValueOnce(new Error("detalhe interno do provedor"));
+    const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
     await expect(prepararUploadAssinado({
       projectId: projeto, requestedBy: usuario, sizeBytes: 4096, contentType: "application/octet-stream",
-    }, deps)).rejects.toThrow("validade fixa de 2 horas");
-    expect(user.rpc).toHaveBeenCalledWith("vtx_storage_reservar_upload", {
-      p_project_id: projeto, p_size_bytes: 4096, p_ttl: "600 seconds",
-    });
+    }, deps)).rejects.toThrow("operação de armazenamento indisponível");
     expect(user.rpc).toHaveBeenCalledWith("vtx_storage_liberar_upload", { p_reservation_id: reserva });
-    expect(service.storageFrom).not.toHaveBeenCalled();
+  });
+
+  it("rejeita resposta do provedor com path divergente da chave reservada", async () => {
+    const service = cliente("owner", { uploadPath: `${projeto}/77777777-7777-4777-8777-777777777777` });
+    const deps = criarDependenciasSupabase(cliente("editor").result, service.result, { agora: () => agora });
+    await expect(deps.criarUrlAssinada({
+      objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 7200, upsert: false,
+    })).rejects.toThrow("operação de armazenamento indisponível");
   });
 
   it("permite leitura viewer e assina download no cliente privilegiado por até cinco minutos", async () => {
@@ -104,9 +154,12 @@ describe("adaptador Supabase Storage VTX-154", () => {
   it("rejeita reserva inválida sem chamar a RPC", async () => {
     const user = cliente("editor");
     const deps = criarDependenciasSupabase(user.result, cliente().result);
-    await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 0, ttlSeconds: 600 }))
+    await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 0, ttlSeconds: 8100 }))
       .rejects.toThrow("reserva de cota inválida");
-    await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 10, ttlSeconds: 601 }))
+    await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 10, ttlSeconds: 8101 }))
+      .rejects.toThrow("reserva de cota inválida");
+    // 7200 venceria junto com a URL, sem margem para a confirmação.
+    await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 10, ttlSeconds: 7200 }))
       .rejects.toThrow("reserva de cota inválida");
     expect(user.rpc).not.toHaveBeenCalled();
   });
@@ -129,7 +182,7 @@ describe("adaptador Supabase Storage VTX-154", () => {
     const service = cliente();
     user.rpc.mockRejectedValueOnce(new Error("token secreto do provedor"));
     const deps = criarDependenciasSupabase(user.result, service.result);
-    await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 10, ttlSeconds: 600 }))
+    await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 10, ttlSeconds: 8100 }))
       .rejects.toThrow("operação de armazenamento indisponível");
   });
 });
