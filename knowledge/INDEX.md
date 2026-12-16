@@ -77,6 +77,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | começar uma tarefa | [Cartão de partida](processos/cartao-de-partida.md), [pacote de contexto](processos/pacote-de-contexto.md) e `scripts/pacote_contexto.py` |
 | consultar conceitos BIM/IFC/openBIM | [Domínio BIM/IFC — plataforma-projetos](../projects/plataforma-projetos/conhecimento/bim-ifc.md) (VTX-143) |
 | saber o que a Tekto já tem para a v1 (Calc, Docs, Model) | [Inventário das ferramentas Tekto](../projects/plataforma-projetos/conhecimento/tekto-ferramentas.md) (VTX-164) |
+| definir o piloto plataforma-projetos (triagem e PRD) | [PRD da plataforma-projetos](../projects/plataforma-projetos/docs/produto/PRD.md) (VTX-050, parcial: aguarda aprovação de escopo/MVP do Samuel) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
@@ -101,6 +102,10 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 11 | [Projeto interno: plataforma de acompanhamento](projetos-internos/plataforma-acompanhamento.md) | Projetos internos | v1 | 2026-12-12 |
 | 12 | [Catálogo de ferramentas](ferramentas/README.md) | Ferramentas | v1 | 2026-11-24 |
 | 13 | [Bibliotecas e recursos para agentes](ferramentas/bibliotecas-e-recursos.md) | Ferramentas | v1 | 2026-11-24 |
+| 117 | [Receita de domínio — Auth (VTX-274)](ferramentas/receitas/auth.md) | Ferramentas | v1 | 2026-12-16 |
+| 118 | [Receita de domínio — Pagamentos BR (VTX-274)](ferramentas/receitas/pagamentos-br.md) | Ferramentas | v1 | 2026-12-16 |
+| 119 | [Receita de domínio — IFC/BIM (VTX-274)](ferramentas/receitas/ifc.md) | Ferramentas | v1 | 2026-12-16 |
+| 120 | [Receita de domínio — Diagramas (VTX-274)](ferramentas/receitas/diagramas.md) | Ferramentas | v1 | 2026-12-16 |
 | 14 | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) | Processos | v1 | 2026-10-18 |
 | 15 | [Scrum e Kanban adaptados a agentes](processos/scrum-kanban-agentes.md) | Processos | v1 | 2026-10-18 |
 | 16 | [Operação de agentes: prompts, contexto e memória](processos/operacao-de-agentes.md) | Processos | v1 | 2026-10-19 |

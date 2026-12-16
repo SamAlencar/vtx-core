@@ -551,6 +551,22 @@ tarefas:
       foi alterado. VTX-302 permanece parcial até cobertura e inspeção
       suficientes. ROADMAP não alterado; status efetivo segue pendente.
       Sem A2, custo, segredo, dado pessoal ou publicação. Produtor não mescla.
+      Cobertura executada em seguida, somente-leitura pela API, nos quatro
+      repositórios referenciados, incluindo plataforma-projetos (antes fora
+      do inventário), em
+      docs/evidencias/vtx-302-cobertura-logs-artefatos-2026-12-16.md e
+      seção 10 de docs/auditorias/exposicao-publica-classificacao.md, com
+      teste de contrato tests/test_vtx302_exposicao_publica.py. Secret
+      scanning desabilitado em vtx-core, vtx-acompanhamento e
+      plataforma-projetos; painel-central habilitado com 0 alertas.
+      Amostra nomeada de conteúdo: SBOM e artefato Pages sem
+      token/chave/CPF e logs de 4 jobs com atribuições mascaradas;
+      ausência absoluta não afirmada (2 de 546 artefatos, 4 de 3.941
+      runs). Achados B-07 a B-09 com risco e encaminhamento. Pendência
+      nomeada: habilitar secret scanning/push protection e proteção de
+      branch é A2 de Samuel; gitleaks da plataforma fora da master fica
+      com agente-qualidade-seguranca em tarefa própria. VTX-302 segue
+      parcial nomeada; ROADMAP inalterado, status efetivo pendente.
   - id: VTX-164
     titulo: "Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)"
     area: "Domínio BIM"
@@ -1044,6 +1060,55 @@ tarefas:
       ciclo do painel — dono produtor VTX-249. Sem dispatch, deploy,
       token novo, custo, segredo ou alteração externa. Produtor não
       mescla.
+  - id: VTX-274
+    titulo: "Catálogo coringa de auth, pagamentos BR, IFC e diagramas"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-produtor"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 0693ce5d.
+      Nove registros novos em knowledge/ferramentas/recursos.yaml e
+      receitas por domínio em knowledge/ferramentas/receitas/
+      (auth: Supabase Auth com restrições + jose, Auth.js e Better
+      Auth não adotados agora com motivo e substituto; pagamentos
+      BR: Stripe principal e Mercado Pago alternativa com restrições,
+      só modo de teste para agentes; IFC: IfcOpenShell LGPL-3.0,
+      web-ifc MPL-2.0 e That Open MIT com restrições e pins das
+      skills; diagramas: diagramas editoriais já adotado, Mermaid
+      segue em avaliação), próxima revisão 2027-03-16, evidência em
+      docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md e
+      teste de domínio em tests/test_recursos.py. Licença e último
+      push dos candidatos conferidos na API oficial do GitHub;
+      nenhum upstream instalado ou executado, nenhum piloto novo e
+      nada entra em cliente só por estar no catálogo. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem
+      custo, conta, segredo, dado pessoal, publicação, deploy ou
+      A2. Produtor não mescla.
+  - id: VTX-050
+    titulo: "Projeto piloto: definição, triagem do tipo e PRD"
+    area: "Validação"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Parcial nomeada em 2026-12-16 sobre a main 0693ce5d. Definição,
+      triagem e PRD entregues em projects/plataforma-projetos/:
+      ficha.md no modelo do guia VTX-066 (fluxo principal
+      sistema-web-saas VTX-067 + módulo obrigatório agente-ia VTX-198,
+      6 perguntas respondidas na ordem, incerteza requisitos média /
+      tecnologia alta, riscos LGPD/pagamento/custo escalonados) e
+      docs/produto/PRD.md (definição, problema/usuário, escopo do MVP
+      proposto, histórias MoSCoW, requisitos não funcionais,
+      dependências F13 com estados próprios sem promoção). Teste de
+      contrato tests/test_vtx050_plataforma_projetos.py e evidência em
+      docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md;
+      INDEX e README do projeto no mesmo pacote. Pendência nomeada com
+      dono Samuel: aprovar escopo e corte do MVP (portão da etapa 1 do
+      fluxo VTX-067; opções A/B/C e recomendação na seção 10 do PRD) e
+      confirmar o nome definitivo — sem essa aprovação a classificação
+      não fica firme e a tarefa não fecha. VTX-051/052 seguem
+      aguardando. Sem A2 executado, custo, publicação, segredo ou dado
+      pessoal. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Produtor não mescla.
   - id: VTX-095
     titulo: "Plataforma: ADR da interface web com acesso restrito"
     area: "Plataforma interna"

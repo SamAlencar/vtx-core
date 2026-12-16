@@ -642,11 +642,11 @@ tarefas:
   fase: F8
   area: Validação
   prioridade: 115
-  status: aguardando
+  status: em andamento
   tamanho: M
   entregavel: projects/plataforma-projetos/
   depende_de: *id001
-  notas: Classificar o piloto com o guia de triagem (VTX-066) e seguir o fluxo correspondente. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).
+  notas: 'Classificar o piloto com o guia de triagem (VTX-066) e seguir o fluxo correspondente. Adiado até 3 clientes pagantes (auditoria 24/11/2026, §5); Samuel levantou o adiamento em 11/12/2026. Parcial nomeada em 16/12/2026: ficha de triagem (sistema-web-saas + módulo agente-ia) e PRD com escopo/MVP propostos em projects/plataforma-projetos/ (ficha.md, docs/produto/PRD.md), evidência em docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md. Pendência com dono Samuel: aprovar escopo e corte do MVP (portão etapa 1 do fluxo VTX-067; opções na seção 10 do PRD) — sem isso a classificação não fica firme e a tarefa não fecha. VTX-051/052 seguem aguardando.'
 - id: VTX-051
   titulo: 'Projeto piloto: execução do fluxo completo'
   fase: F8
@@ -3009,13 +3009,13 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 36
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/ferramentas/recursos.yaml + receitas por domínio
   depende_de:
   - VTX-266
   - VTX-267
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Candidatos oficiais por domínio com licença, pin, manutenção, segurança, uso permitido e receita ou motivo de rejeição; piloto isolado quando necessário e nada entra em cliente só por estar no catálogo. Aceite: cada domínio tem opção adotada ou decisão explícita de não adotar, com próxima revisão.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Candidatos oficiais por domínio com licença, pin, manutenção, segurança, uso permitido e receita ou motivo de rejeição; piloto isolado quando necessário e nada entra em cliente só por estar no catálogo. Aceite: cada domínio tem opção adotada ou decisão explícita de não adotar, com próxima revisão. Concluída com evidência em 2026-12-16 sobre a main 0693ce5d (docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md), sujeita a CI verde e veredito independente na HEAD final exata; produtor não mescla. Nove registros novos em recursos.yaml (supabase-auth e jose; stripe-node e mercadopago-sdk-nodejs com restrições e só modo de teste para agentes; ifcopenshell LGPL-3.0, web-ifc MPL-2.0 e thatopen-components com restrições e pins das skills; authjs e better-auth descartados com motivo e substituto) e receitas por domínio em knowledge/ferramentas/receitas/ (auth, pagamentos-br, ifc, diagramas; diagramas editoriais já adotado e Mermaid segue em avaliação), próxima revisão 2027-03-16, teste de domínio em tests/test_recursos.py e ROADMAP só pelo gerador oficial. Limites: metadados oficiais conferidos na API do GitHub em 2026-12-16 mais uso/decisão já registrados; nenhum upstream instalado/executado, nenhum piloto novo, SDKs de pagamento sem pin de template até o primeiro projeto fixar no lockfile/ADR; nada entra em cliente só por estar no catálogo. Sem custo, conta, segredo, dado pessoal, publicação, deploy ou A2.'
 - id: VTX-275
   titulo: 'Evals de ambiente com agente e contexto limitados'
   fase: F8
@@ -3375,7 +3375,7 @@ tarefas:
     encaminhamento; validação documentada confirma ausência de segredos, dados
     pessoais e informação operacional interna expostos, ou registra cada ocorrência
     com evidência e plano de correção sem executar alteração sujeita a A2.
-    Revalidação de 16/12/2026 em docs/evidencias/vtx-302-revalidacao-superficies-2026-12-16.md: três repositórios públicos; pelo menos 300 refs no vtx-core; workflows do painel-central e vtx-acompanhamento sem Gitleaks; 375 artefatos SBOM no vtx-core e um Pages no painel. Conteúdo de logs/artefatos não inspecionado; sem alegação de ausência absoluta. VTX-302 segue parcial até cobertura e inspeção suficientes.
+    Revalidação de 16/12/2026 em docs/evidencias/vtx-302-revalidacao-superficies-2026-12-16.md: três repositórios públicos; pelo menos 300 refs no vtx-core; workflows do painel-central e vtx-acompanhamento sem Gitleaks; 375 artefatos SBOM no vtx-core e um Pages no painel. Conteúdo de logs/artefatos não inspecionado; sem alegação de ausência absoluta. VTX-302 segue parcial até cobertura e inspeção suficientes. Cobertura de 16/12/2026 em docs/evidencias/vtx-302-cobertura-logs-artefatos-2026-12-16.md: quatro repositórios inventariados (inclui plataforma-projetos), secret scanning desabilitado em três deles, amostra nomeada de logs/artefatos sem token/chave/CPF; achados B-07 a B-09. VTX-302 segue parcial nomeada até A2 de Samuel sobre secret scanning/proteção de branch e cobertura automatizada contínua.
 
 - id: VTX-303
   titulo: 'Gate automatizado de cobertura quantitativa dos testes (80%)'
