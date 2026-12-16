@@ -16,7 +16,7 @@ function dependencias(overrides: Partial<DependenciasUploadAssinado> = {}): Depe
     reservar: vi.fn(async () => ({ reservationId: reservaId })),
     criarUrlAssinada: vi.fn(async () => ({
       signedUrl: "https://storage.invalid/upload/signed-token-sintetico",
-      expiresAt: agora / 1000 + 600,
+      expiresAt: agora / 1000 + 7200,
     })),
     liberar: vi.fn(async () => undefined),
     agora: () => agora,
@@ -25,28 +25,28 @@ function dependencias(overrides: Partial<DependenciasUploadAssinado> = {}): Depe
 }
 
 describe("preparação server-side de URL assinada VTX-154", () => {
-  it("autoriza, reserva e só então emite URL HTTPS limitada a 10 minutos", async () => {
+  it("autoriza, reserva por 2h15 e só então emite URL HTTPS limitada a 2 horas", async () => {
     const ordem: string[] = [];
     const deps = dependencias({
       autorizarProjeto: vi.fn(async () => { ordem.push("autorizar"); }),
       reservar: vi.fn(async () => { ordem.push("reservar"); return { reservationId: reservaId }; }),
       criarUrlAssinada: vi.fn(async (arg) => {
         ordem.push("assinar");
-        expect(arg.expiresInSeconds).toBe(600);
+        expect(arg.expiresInSeconds).toBe(7200);
         expect(arg.upsert).toBe(false);
         expect(arg.objectKey).toMatch(new RegExp(`^${entrada.projectId}/[0-9a-f-]{36}$`));
-        return { signedUrl: "https://storage.invalid/signed", expiresAt: agora / 1000 + 600 };
+        return { signedUrl: "https://storage.invalid/signed", expiresAt: agora / 1000 + 7200 };
       }),
     });
     const resultado = await prepararUploadAssinado(entrada, deps);
     expect(ordem).toEqual(["autorizar", "reservar", "assinar"]);
     expect(deps.reservar).toHaveBeenCalledWith({
       projectId: entrada.projectId, requestedBy: entrada.requestedBy,
-      sizeBytes: entrada.sizeBytes, ttlSeconds: 600,
+      sizeBytes: entrada.sizeBytes, ttlSeconds: 8100,
     });
     expect(resultado.reservationId).toBe(reservaId);
     expect(resultado.signedUrl).toBe("https://storage.invalid/signed");
-    expect(resultado.expiresAt).toBe(agora / 1000 + 600);
+    expect(resultado.expiresAt).toBe(agora / 1000 + 7200);
     expect(deps.liberar).not.toHaveBeenCalled();
   });
 
@@ -80,22 +80,34 @@ describe("preparação server-side de URL assinada VTX-154", () => {
     expect(deps.liberar).toHaveBeenCalledWith(reservaId);
   });
 
-  it("falha fechado se o provedor retornar URL com validade superior a 10 minutos", async () => {
+  it("falha fechado se o provedor retornar URL com validade superior a 2 horas", async () => {
     const deps = dependencias({
       criarUrlAssinada: vi.fn(async () => ({
         signedUrl: "https://storage.invalid/signed",
-        expiresAt: agora / 1000 + 7200,
+        expiresAt: agora / 1000 + 7200 + 61,
       })),
     });
-    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("validade máxima de 10 minutos");
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("validade máxima de 2 horas");
     expect(deps.liberar).toHaveBeenCalledWith(reservaId);
+  });
+
+  it("aceita expiresAt dentro da tolerância de relógio da emissão", async () => {
+    const deps = dependencias({
+      criarUrlAssinada: vi.fn(async () => ({
+        signedUrl: "https://storage.invalid/signed",
+        expiresAt: agora / 1000 + 7200 + 60,
+      })),
+    });
+    const resultado = await prepararUploadAssinado(entrada, deps);
+    expect(resultado.expiresAt).toBe(agora / 1000 + 7260);
+    expect(deps.liberar).not.toHaveBeenCalled();
   });
 
   it("não aceita URL não HTTPS e libera a reserva", async () => {
     const deps = dependencias({
       criarUrlAssinada: vi.fn(async () => ({ signedUrl: "http://storage.invalid/signed", expiresAt: agora / 1000 + 60 })),
     });
-    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("validade máxima de 10 minutos");
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("validade máxima de 2 horas");
     expect(deps.liberar).toHaveBeenCalledWith(reservaId);
   });
 
