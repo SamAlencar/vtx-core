@@ -202,7 +202,8 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 113 | [Avaliação de qualidade da IA: evals de modelagem IFC](engenharia/ia/evals.md) | Engenharia | v1 | 2026-12-16 |
 | 114 | [Comentários no modelo 3D (BCF) e notificações de andamento](engenharia/bim/comentarios-notificacoes.md) | Engenharia | v1 | 2026-12-16 |
 | 115 | [Privacidade em IA: retenção zero, não treino e LGPD nos prompts](conformidade/ia-privacidade.md) | Conformidade | v1 | 2026-12-16 |
-- [Golden paths por padrão](exemplos/README.md) — cinco exemplos autocontidos (VTX-268): [endpoint autorizado e RLS](exemplos/01-endpoint-autorizado-rls.md), [formulário acessível](exemplos/02-formulario-acessivel.md), [webhook idempotente e job com retry](exemplos/03-webhook-idempotente-job-retry.md), [migração e rollback](exemplos/04-migracao-e-rollback.md) e [validação IFC](exemplos/05-validacao-ifc.md); contrato em `tests/test_golden_paths_exemplos.py`. Registro no catálogo documental fica na fila de curadoria da VTX-300 (sem registro: 13 no total — os 6 novos mais os da VTX-063, VTX-156, VTX-062, VTX-153, VTX-163, VTX-157 e VTX-150).
+| 116 | [Assinaturas SaaS no Brasil: planos, créditos pré-pagos, Pix e webhooks](engenharia/assinaturas-saas-br.md) | Engenharia | v1 | 2026-12-16 |
+- [Golden paths por padrão](exemplos/README.md) — cinco exemplos autocontidos (VTX-268): [endpoint autorizado e RLS](exemplos/01-endpoint-autorizado-rls.md), [formulário acessível](exemplos/02-formulario-acessivel.md), [webhook idempotente e job com retry](exemplos/03-webhook-idempotente-job-retry.md), [migração e rollback](exemplos/04-migracao-e-rollback.md) e [validação IFC](exemplos/05-validacao-ifc.md); contrato em `tests/test_golden_paths_exemplos.py`. Registro no catálogo documental fica na fila de curadoria da VTX-300 (sem registro: 14 no total — os 6 novos mais os da VTX-063, VTX-156, VTX-062, VTX-153, VTX-163, VTX-157, VTX-150 e VTX-155).
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
@@ -317,6 +318,10 @@ O lote 37 corrigiu a referência de origem de `knowledge/ferramentas/versoes-pin
 ### VTX-300 — reconciliação pós-lote 37, lote 38
 
 O lote 38 conferiu a cobertura do catálogo após a retificação do lote 37: os 104 registros pendentes continuam cobertos pela matriz do lote 36 (97 auditorias anteriores, 1 registro auditado no lote 36 e 6 exclusões explícitas), sem duplicidades ou lacunas. Nenhum novo registro elegível disjunto foi identificado; não se repetiram auditorias nem se reintroduziram itens F13/IFC, pilotos ou F11. Nenhum metadado foi promovido ou inferido; VTX-300 permanece parcial. Relatório: [reconciliação pós-lote 37](../docs/evidencias/vtx-300-lote-38-reconciliacao-pos-lote37-2026-12-15.md). ROADMAP e catálogo não alterados; produtor não mescla.
+
+### VTX-251 — redação de origem em falhas do backup
+
+O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git`) quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). O ensaio externo e o aceite operacional permanecem pendentes.
 
 ## Evidências de tarefas
 

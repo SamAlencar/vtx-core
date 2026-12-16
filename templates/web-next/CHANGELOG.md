@@ -1,5 +1,10 @@
 # Changelog — template web-next
 
+## 2.0.0 — 2026-12-16
+
+- Orquestração de LLM completa no harness (VTX-148): novo `transmitirTextoAgente` (`src/agentes/harness/streaming-texto.ts`) com `streamText` só para texto, sem tools/efeitos e sem fallback/retry após emissão parcial; retry transitório com jitter e `Retry-After`; limite `maxTokensSaida`.
+- **Mudança incompatível:** `fallback` deixa de ser o modelo solto e passa a `FallbackAgente` (`{ modelo, autorizacao }`, com classe de dados, região, retenção e orçamento); sem autorização completa o harness recusa antes de chamar o modelo. Migração manual: envolver o modelo atual e registrar a autorização; projetos já gerados não são atualizados automaticamente.
+
 ## 1.6.0 — 2026-12-16
 
 - Medição/BYOK fail-closed (VTX-149): envelope BYOK validado na leitura (IV/tag/ciphertext em base64 canônica e tamanhos exatos, erro genérico sem ecoar segredo, chave decifrada revalidada), contexto do AAD só com referências opacas aparadas e campo extra recusado, chave do provedor com espaços nas pontas recusada e registro mínimo com timestamp ISO 8601 em UTC existente, referências opacas e cache omitido normalizado para zero.
