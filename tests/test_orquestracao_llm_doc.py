@@ -51,14 +51,13 @@ class TestOrquestracaoLLM(unittest.TestCase):
         self.assertIn("Não importa SDK nem chama provedor", ROTEAMENTO.read_text(encoding="utf-8"))
         self.assertIn("Não há provedor conectado", self.texto)
 
-
     def test_exemplo_executavel_e_independente_de_provedor_tem_funcao_testada(self):
         codigo = ROTEAMENTO.read_text(encoding="utf-8")
         self.assertIn("export function rotearModelo", codigo)
         self.assertIn("ModelosRoteamento", codigo)
-        self.assertIn("não declara streaming operacional", self.texto)
-
-
+        # Fechamento VTX-148: streaming no harness, sem rota/cliente/provedor.
+        self.assertIn("transmitirTextoAgente", self.texto)
+        self.assertIn("Não há rota Next.js, cliente nem provedor conectado", self.texto)
 
 
 class TestFechamentoVTX148(unittest.TestCase):
@@ -95,7 +94,18 @@ class TestFechamentoVTX148(unittest.TestCase):
         self.assertIn("streamText", self.streaming)
         self.assertIn("maxRetries: 0", self.streaming)
         self.assertIn("iterarTextoSeguro", self.streaming)
-        self.assertNotIn("fallback", self.streaming.split("*/", 1)[1])
+        # Sem fallback/retry no código (comentários podem nomear a regra).
+        codigo = self.streaming
+        while "/*" in codigo:
+            inicio = codigo.index("/*")
+            fim = codigo.index("*/", inicio) + 2
+            codigo = codigo[:inicio] + codigo[fim:]
+        codigo = "\n".join(
+            linha for linha in codigo.splitlines()
+            if not linha.lstrip().startswith("//")
+        )
+        self.assertNotIn("fallback", codigo.lower())
+        self.assertNotIn("FallbackAgente", codigo)
 
     def test_limite_de_tokens_de_saida(self):
         self.assertIn("maxTokensSaida", self.executar)
