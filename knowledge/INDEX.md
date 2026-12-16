@@ -344,7 +344,7 @@ O lote 38 conferiu a cobertura do catálogo após a retificação do lote 37: os
 
 ### VTX-251 — redação de origem em falhas do backup
 
-O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git`) quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). O ensaio externo e o aceite operacional permanecem pendentes.
+O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git`) quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). Ensaio local de restauração em repositório descartável executado em 2026-12-16 (perda simulada, restauração só do bundle com `-b main`, HEAD/arquivos/branch/tag conferidos, bundle corrompido recusado): evidência em [VTX-251 — ensaio de restauração](../docs/evidencias/vtx-251-ensaio-restauracao-2026-12-16.md). O ensaio externo com manifesto real, destino externo e metas de RPO/RTO (custo é A2) e o aceite operacional permanecem pendentes; VTX-251 segue parcial.
 
 ## Evidências de tarefas
 
