@@ -54,3 +54,31 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-153
+    titulo: "Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX"
+    area: "Engenharia"
+    status: "concluído"
+    responsavel: "agente-dev-backend"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 025e7a14.
+      Matriz formato × ferramenta × licença em
+      knowledge/engenharia/importacao-arquivos.md (biblioteca padrão
+      adotada; LibreCAD GPL-2.0 só em processo separado, ezdxf MIT,
+      pypdf BSD-3-Clause, PyMuPDF AGPL-3.0 rejeitado para embutir,
+      python-docx MIT, openpyxl MIT como candidatas sem adoção) e
+      extrator somente-leitura em core/importacao/: DWG como anexo
+      (versão, tamanho, SHA-256), DXF/PDF/DOCX/XLSX extraídos sem
+      executar macro, fórmula ou link externo, limites fail-closed
+      contra zip-bomb, XXE e caminho fora do pacote. Exemplo de
+      extração exercitado com arquivos sintéticos em
+      tests/test_importacao_arquivos.py (13 testes); evidência em
+      docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md;
+      INDEX e roteamento.json no mesmo pacote; registro no
+      catalogo.yaml fica na fila de curadoria da VTX-300 (sem
+      registro: 2 nomeado). Limites nomeados: arquivo real de
+      cliente, conversão de DWG executada (processo separado,
+      VTX-147) e OCR seguem fora do aceite. ROADMAP somente pelo
+      gerador oficial scripts/gerar_roadmap.py. Sem A2 novo, custo,
+      conta, segredo, dado pessoal, publicação ou deploy. Produtor
+      não mescla.
