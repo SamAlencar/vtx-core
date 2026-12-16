@@ -26,8 +26,8 @@ class TestCatalogoCoringa(unittest.TestCase):
         self.assertIn("curadoria pendente: 104", resultado.stdout)
         # VTX-063/VTX-156/VTX-062 (3) + VTX-268 exemplos (6) +
         # VTX-153 importacao-arquivos + VTX-163 evals +
-        # VTX-157 comentarios-notificacoes, na fila da VTX-300
-        self.assertIn("sem registro: 12", resultado.stdout)
+        # VTX-157 comentarios-notificacoes + VTX-150 ia-privacidade, na fila da VTX-300
+        self.assertIn("sem registro: 13", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml

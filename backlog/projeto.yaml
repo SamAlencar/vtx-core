@@ -1547,13 +1547,13 @@ tarefas:
   fase: F13
   area: Conformidade
   prioridade: 103
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/conformidade/ia-privacidade.md
   depende_de:
   - VTX-031
   - VTX-148
-  notas: 'ZDR depende de aprovação do provedor; minimização de dados nos prompts; em BYOK vale a conta do projetista. Aceite: checklist por provedor e regra de minimização. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Reapontada para o med-hub como piloto interno (privacidade e LGPD nos prompts do piloto). Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'Concluída com evidência em 2026-12-16: knowledge/conformidade/ia-privacidade.md com checklist por provedor (não treino, ZDR aprovado, retenção zero, DPA, transferência, subprocessadores, BYOK com titular, revisão de 180 dias) e regra de minimização; política pura fail-closed em core/privacidade_ia.py com testes sintéticos em tests/test_privacidade_ia.py; evidência em docs/evidencias/vtx-150-ia-privacidade-2026-12-16.md. Limites: nenhum provedor pré-aprovado (conta/DPA/ZDR reais são A2 do Samuel) e redator no harness é do projeto concreto. ZDR depende de aprovação do provedor; minimização de dados nos prompts; em BYOK vale a conta do projetista. Aceite: checklist por provedor e regra de minimização. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Reapontada para o med-hub como piloto interno (privacidade e LGPD nos prompts do piloto). Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-151
