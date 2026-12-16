@@ -62,3 +62,11 @@ decisoes:
     resposta: "Samuel aprovou em 2026-12-16 18:44 habilitar push protection onde for gratuito, sem custo novo. Execução em 2026-12-16 sobre o inventário completo do owner (nove repositórios públicos, todos com secret scanning habilitado pela A2-2026-006): já habilitada em painel-central, acestep-runpod, pub-policy e tek-token; habilitada pela API, com verificação posterior, em vtx-core, vtx-acompanhamento, plataforma-projetos, 4medco-med-hub e percept-drive. Nove de nove com secret scanning e push protection habilitados, sem custo; nenhum repositório privado foi alterado, nenhuma visibilidade ou billing mudou. VTX-302 segue parcial nomeada pelos demais itens: proteção de branch (B-09), intenção dos repositórios não referenciados, token de leitura para cobertura plena pelo agendamento e primeiro run comprovado da cobertura contínua."
     resultado: aprovada
     evidencia: "backlog/2026-12-16.yaml"
+  - id: A2-2026-008
+    tarefa_id: VTX-095
+    data_pedido: "2026-12-16"
+    pedido: "Interface interna de acompanhamento (VTX-095): aprovar Cloudflare Pages + Access Free (cartão no onboarding do Zero Trust mesmo com cobrança US$ 0 e e-mails autorizados), escolher Vercel ou manter o painel local."
+    respondido_em: "2026-12-16"
+    resposta: "Samuel aprovou em 2026-12-16 18:45 Cloudflare Pages + Access Free, ativou o Zero Trust Free e autorizou somente o e-mail da VTX às 18:49. ADR aceito gravado em SamAlencar/vtx-acompanhamento docs/adr/0001-interface-web-acesso-restrito.md (PR #8, merge 92a5e4dd) com condições vinculantes: proteger produção, previews e eventual domínio antes de dado real, Allow só com e-mails nomeados, login por PIN, teste negativo registrado, build sem segredo (só fixture sintética nesta etapa) e teto de 50 usuários com nova A2 acima disso. VTX-095 concluída com evidência. VTX-096: código web/ mesclado (PR #9, merge 6879a358), mas a publicação protegida na Cloudflare aguarda aprovação do cartão de escrita, que expirou sem resposta; sem teste negativo a VTX-096 segue parcial nomeada e nenhum dado real foi publicado."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-095-096-interface-web-2026-12-16.md"

@@ -1280,32 +1280,21 @@ tarefas:
   - id: VTX-095
     titulo: "Plataforma: ADR da interface web com acesso restrito"
     area: "Plataforma interna"
-    status: "aguardando"
+    status: "concluído"
     responsavel: "agente-f11"
     notas: |
-      Parcial nomeada em 2026-12-16 sobre a main a0fdfbeb, com a
-      dependência VTX-117 concluída e mesclada e a VTX-090 concluída.
-      Entregue tudo o que não depende de decisão: ADR proposto em
-      docs/evidencias/vtx-095-adr-interface-web-2026-12-16.md com
-      contexto, requisitos (login em produção, previews e domínio
-      próprio; sem segredo no build), comparação datada de limites,
-      termos e cartão — Cloudflare Pages + Access Free (500
-      builds/mês; Access US$ 0 até 50 usuários, depois US$ 7 por
-      todos os assentos; cartão exigido no onboarding do Zero Trust
-      mesmo sem cobrança; botão do Pages protege só previews),
-      Vercel Hobby (Password Protection indisponível e uso restrito
-      a pessoal/não comercial), Vercel Pro + senha (custo recorrente)
-      e manter o painel local. Recomendação: Cloudflare, com
-      condições de ativação e teste negativo sem login. Pendência
-      nomeada, dono Samuel: decisão A2 aprovar o serviço e o cartão
-      do onboarding (cobrança US$ 0 nos limites) e nomear os e-mails
-      autorizados; opções registradas no ADR. Nenhuma conta,
-      ativação, deploy, publicação, custo ou dado pessoal. Com a
-      decisão, gravar o ADR aceito em vtx-acompanhamento/docs/adr/
-      e liberar a VTX-096. ROADMAP regenerado pelo gerador oficial.
-      Produtor não mescla.
-    decisoes_a2: [A2-2026-001]
-
+      Concluída com evidência em 2026-12-16. Samuel aprovou às 18:45
+      Cloudflare Pages + Access Free (A2-2026-008), ativou o Zero
+      Trust Free e autorizou somente samuel.vtxsystems@gmail.com às
+      18:49. ADR aceito em SamAlencar/vtx-acompanhamento
+      docs/adr/0001-interface-web-acesso-restrito.md (PR #8, HEAD
+      be97c0b6, CI success, veredito independente na HEAD exata,
+      merge 92a5e4dd confirmado), com condições vinculantes de
+      ativação. Proposta comparada preservada em
+      docs/evidencias/vtx-095-adr-interface-web-2026-12-16.md e
+      evidência em docs/evidencias/vtx-095-096-interface-web-2026-12-16.md.
+      ROADMAP regenerado pelo gerador oficial. Produtor não mescla.
+    decisoes_a2: [A2-2026-001, A2-2026-008]
   - id: VTX-186
     titulo: "A/B do mapa Trail-code e decisão sobre o MCP"
     area: "Ferramentas"
@@ -1645,3 +1634,26 @@ tarefas:
       e veredito independente na HEAD final exata; produtor não
       mescla nem revisa o próprio PR. ROADMAP somente pelo gerador
       oficial. Sem custo, segredo ou dado pessoal.
+
+  - id: VTX-096
+    titulo: "Interface web: estrutura, login restrito e portfólio"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-f11"
+    notas: |
+      Parcial nomeada em 2026-12-16 sobre a A2-2026-008. Código
+      entregue e mesclado no SamAlencar/vtx-acompanhamento: web/
+      estrutura + portfólio somente leitura sem backend, lendo o
+      mesmo JSON (nesta etapa só data/preview.synthetic.json, sem
+      dado real/segredo), DOM seguro e fronteira sem login =
+      bloqueio declarada; PR #9, HEAD 8e90367c, CI success na HEAD
+      exata, veredito independente, merge 6879a358 confirmado.
+      Pendência nomeada, dona a aprovação de Samuel: a chamada
+      agrupada à API da Cloudflare (Access em produção e previews
+      com Allow só para o e-mail autorizado + projeto Pages
+      conectado ao GitHub) não executou porque o cartão de
+      aprovação da escrita expirou sem resposta e a URL ainda não
+      resolve. Sem publicação protegida e teste negativo registrado
+      a tarefa não fecha; nenhum dado real publicado. Evidência em
+      docs/evidencias/vtx-095-096-interface-web-2026-12-16.md.
+      ROADMAP regenerado pelo gerador oficial. Produtor não mescla.
