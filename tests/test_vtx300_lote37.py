@@ -27,10 +27,14 @@ class TestVtx300Lote37(unittest.TestCase):
             item for item in catalogo["documentos"] if item["caminho"] == CAMINHO
         ]
         self.assertEqual(len(registros), 1)
-        self.assertEqual(registros[0]["curadoria"], "pendente")
+        # Promovido no lote 55 com evidência formal da VTX-276; a
+        # proveniência dos commits segue no relatório do lote 37.
+        self.assertNotIn("curadoria", registros[0])
+        self.assertEqual(registros[0]["maturidade"], "experimental")
+        self.assertIn("lote 55", registros[0]["evidencia"])
         for sha in SHAS_CORRETOS:
             with self.subTest(sha=sha):
-                self.assertIn(sha, registros[0]["evidencia"])
+                self.assertIn(sha, RELATORIO.read_text(encoding="utf-8"))
         self.assertNotIn(SHA_INCORRETO, registros[0]["evidencia"])
 
     def test_relatorio_documenta_correcao_e_limites(self):

@@ -8,7 +8,7 @@ A **VTX** desenvolve sistemas, aplicativos e plataformas com agentes de IA sob s
 
 - **Humano:** leia [Instruções de uso](docs/instrucoes-de-uso.md).
 - **Agente:** leia [AGENTS.md](AGENTS.md), identifique o papel em [agents/README.md](agents/README.md) e siga o cartão de partida.
-- **Partida única:** execute `python scripts/partida.py`; o comando valida o ambiente, chama o Doctor e instala o hook local `pre-push` sem sobrescrever hooks de terceiros. Use `--check-only` para diagnóstico sem alterações.
+- **Partida única:** execute `python3 scripts/partida.py` (Windows: `py -3 scripts/partida.py`); o comando valida o ambiente, chama o Doctor, instala o hook local `pre-push` sem sobrescrever hooks de terceiros e diz o próximo passo. Use `--check-only` para diagnóstico sem alterações.
 - **Abertura do editor:** VS Code e Cursor executam a tarefa de partida ao abrir a pasta (pode ser necessário autorizar tarefas automáticas na primeira abertura).
 - **Tarefa do backlog:** `python scripts/pacote_contexto.py VTX-123` (substitua pelo ID real).
 - **Roteamento por intenção:** `python scripts/roteador_papel.py "descreva o pedido" --editor cursor` (ou `vscode`).

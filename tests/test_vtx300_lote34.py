@@ -48,12 +48,16 @@ class TestVtx300Lote34(unittest.TestCase):
             if item["caminho"] in ORIGENS
         }
         self.assertEqual(set(registros), set(ORIGENS))
-        self.assertEqual(len(catalogo["documentos"]), 115)
+        self.assertEqual(len(catalogo["documentos"]), 134)
 
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                self.assertEqual(item["curadoria"], "pendente")
+                if caminho in {"knowledge/ferramentas/ci-cd/github-actions.md", "knowledge/ferramentas/backend/appwrite.md", "knowledge/ferramentas/backend/firebase.md", "knowledge/ferramentas/backend/supabase.md", "knowledge/ferramentas/ci-cd/cloudflare.md", "knowledge/ferramentas/ci-cd/docker.md", "knowledge/ferramentas/design/figma.md", "knowledge/ferramentas/hospedagem/vercel.md", "knowledge/ferramentas/ia-dev/cursor.md"}:  # lote 54 formal; lote 62 retrospectivo
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
                 self.assertEqual(item["uso"]["classe"], "desenvolvimento")
                 self.assertEqual(item["uso"]["carga"], "sob_demanda")
                 self.assertTrue((ROOT / caminho).is_file())
@@ -63,11 +67,11 @@ class TestVtx300Lote34(unittest.TestCase):
 
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            104,
+            12,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            11,
+            122,
         )
 
 

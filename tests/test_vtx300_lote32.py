@@ -53,12 +53,26 @@ class TestVtx300Lote32(unittest.TestCase):
             if item["caminho"] in ORIGENS
         }
         self.assertEqual(set(registros), set(ORIGENS))
-        self.assertEqual(len(catalogo["documentos"]), 115)
+        self.assertEqual(len(catalogo["documentos"]), 134)
 
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                self.assertEqual(item["curadoria"], "pendente")
+                if caminho in {
+                    "knowledge/engenharia/arquitetura-de-software.md",  # lote 55
+                    "knowledge/templates/projeto.md",  # lote 58 retrospectivo
+                    "knowledge/engenharia/evals-de-ambiente.md",  # lote 58
+                    "knowledge/templates/memoria-projeto/observacoes.md",  # lote 59
+                    "knowledge/templates/memoria-projeto/padroes.md",  # lote 59
+                    "knowledge/templates/memoria-projeto/troubleshooting.md",  # lote 59
+                    "knowledge/engenharia/mapa-de-codebase.md",  # lote 61
+                    "knowledge/ferramentas/bibliotecas-e-recursos.md",  # lote 61
+                    "knowledge/ferramentas/README.md",  # lote 62
+                }:
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
                 self.assertEqual(item["uso"]["classe"], "desenvolvimento")
                 self.assertEqual(item["uso"]["carga"], "sob_demanda")
                 self.assertTrue((ROOT / caminho).is_file())
@@ -68,11 +82,11 @@ class TestVtx300Lote32(unittest.TestCase):
 
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            104,
+            12,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            11,
+            122,
         )
 
 

@@ -16,7 +16,7 @@ VERSOES = {
     "git": "git version 2.50.1",
     "ruff": "ruff 0.17.7",
     "mypy": "mypy 2.4.1 (compiled: yes)",
-    "coverage": "Coverage.py, version 7.10.6",
+    "coverage": "Coverage.py, version 7.18.0",
 }
 
 

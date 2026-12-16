@@ -133,6 +133,9 @@ jobs:
       - name: Testes, tipos e bundle
         run: npm test && npm run typecheck && npm run build
 
+      - name: Harness e2e IFC no navegador (VTX-144, sem rede externa)
+        run: node e2e/executar.mjs
+
   web-next:
     runs-on: ubuntu-latest
     timeout-minutes: 30

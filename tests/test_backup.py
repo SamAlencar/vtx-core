@@ -1,10 +1,13 @@
 import contextlib
+import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime
 from pathlib import Path
@@ -159,6 +162,118 @@ class TestBackup(unittest.TestCase):
             )
             self.assertTrue((destino / str(dados["repositorios"][0]["snapshot"])).is_file())
             self.assertIn("duracao_total_segundos", dados)
+
+
+    def test_relatorio_redige_url_de_origem_quando_git_falha(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            manifesto = raiz / "repos.txt"
+            destino = raiz / "backups"
+            origem = "https://github.com/organizacao/repositorio-privado.git"
+            manifesto.write_text(f"privado {origem}\n", encoding="utf-8")
+            falha_git = subprocess.CalledProcessError(
+                128, ["git", "clone", origem, origem.removesuffix(".git")],
+            )
+            with patch("backup.espelhar", side_effect=falha_git):
+                with patch.object(
+                    sys, "argv",
+                    ["backup.py", "--manifesto", str(manifesto), "--destino", str(destino)],
+                ):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        codigo = main()
+
+            self.assertEqual(codigo, 1)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            erro = str(dados["repositorios"][0]["erro"])
+            self.assertNotIn(origem, erro)
+            self.assertNotIn("organizacao/repositorio-privado", erro)
+            self.assertIn("[origem redigida]", erro)
+
+    def test_ensaio_restauracao_em_repo_descartavel_apos_perda_da_origem(self):
+        """Ensaio VTX-251: backup pelo script, perda simulada e restauração só do bundle."""
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, trabalho = criar_origem(raiz)
+            (trabalho / "docs").mkdir()
+            (trabalho / "docs" / "guia.md").write_text("# Guia sintético\n", encoding="utf-8")
+            (trabalho / "arquivo.txt").write_text("conteudo versao dois\n", encoding="utf-8")
+            git(["add", "-A"], cwd=trabalho)
+            git(["commit", "-m", "segundo"], cwd=trabalho)
+            git(["push", "origin", "main"], cwd=trabalho)
+            git(["checkout", "-b", "feature"], cwd=trabalho)
+            (trabalho / "feature.txt").write_text("branch feature\n", encoding="utf-8")
+            git(["add", "feature.txt"], cwd=trabalho)
+            git(["commit", "-m", "feature"], cwd=trabalho)
+            git(["push", "origin", "feature"], cwd=trabalho)
+            git(["checkout", "main"], cwd=trabalho)
+            head_esperado = git(["rev-parse", "HEAD"], cwd=trabalho)
+            hashes_esperados = {
+                nome: hashlib.sha256((trabalho / nome).read_bytes()).hexdigest()
+                for nome in ("arquivo.txt", "docs/guia.md")
+            }
+
+            manifesto = raiz / "repos.txt"
+            destino = raiz / "backups"
+            manifesto.write_text(f"teste {remoto}\n", encoding="utf-8")
+            with patch.object(
+                sys, "argv",
+                ["backup.py", "--manifesto", str(manifesto), "--destino", str(destino)],
+            ):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    codigo = main()
+            self.assertEqual(codigo, 0)
+            relatorio = json.loads(
+                next(destino.glob("relatorio-backup-*.json")).read_text(encoding="utf-8")
+            )
+            item = relatorio["repositorios"][0]
+            self.assertEqual(item["status"], "ok")
+            self.assertEqual(item["integridade"], "git-fsck-e-bundle-verify-ok")
+            self.assertEqual(item["restauracao"], "validada")
+            self.assertGreaterEqual(item["refs"], 3)  # main, feature, tag v1.0
+            bundle = destino / str(item["snapshot"])
+            self.assertTrue(bundle.is_file())
+
+            # Perda simulada: origem, trabalho e espelho somem; resta só o bundle.
+            shutil.rmtree(remoto)
+            shutil.rmtree(trabalho)
+            shutil.rmtree(destino / "teste.git")
+
+            restaurado = raiz / "restaurado"
+            inicio = time.monotonic()
+            # Bundle de espelho não carrega HEAD simbólico utilizável: a
+            # restauração escolhe a branch explicitamente com -b.
+            git(["clone", "-b", "main", str(bundle), str(restaurado)])
+            git(["fsck", "--full", "--strict"], cwd=restaurado)
+            git(["bundle", "verify", str(bundle)], cwd=restaurado)
+            duracao_restauracao = time.monotonic() - inicio
+            self.assertGreaterEqual(duracao_restauracao, 0)
+
+            self.assertEqual(git(["rev-parse", "HEAD"], cwd=restaurado), head_esperado)
+            self.assertEqual(git(["branch", "--show-current"], cwd=restaurado), "main")
+            for nome, hash_esperado in hashes_esperados.items():
+                hash_restaurado = hashlib.sha256(
+                    (restaurado / nome).read_bytes()
+                ).hexdigest()
+                self.assertEqual(hash_restaurado, hash_esperado, nome)
+            self.assertEqual(
+                git(["show", "origin/feature:feature.txt"], cwd=restaurado),
+                "branch feature",
+            )
+            self.assertTrue(git(["rev-parse", "v1.0^{commit}"], cwd=restaurado))
+
+    def test_bundle_corrompido_falha_na_restauracao(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            resultado = espelhar(Repositorio("teste", str(remoto)), destino)
+            bundle = destino / str(resultado["snapshot"])
+            corrompido = raiz / "corrompido.bundle"
+            dados = bundle.read_bytes()
+            corrompido.write_bytes(dados[: len(dados) // 2])
+            with self.assertRaises(subprocess.CalledProcessError):
+                git(["clone", str(corrompido), str(raiz / "restaurado")])
 
 
 if __name__ == "__main__":

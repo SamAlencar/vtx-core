@@ -1,0 +1,574 @@
+{
+  "build": {
+    "chamadas": 1,
+    "tempo_s": 1.48,
+    "tokens_saida": 73,
+    "resumo": [
+      "✓ wiring: 321 nodes (238 function, 44 file, 23 class, 16 method), 872 edges, 44 cards [python]",
+      "parsed: 44 of 44 files (0 replayed from cache)"
+    ]
+  },
+  "perguntas": [
+    {
+      "pergunta": "onde o backlog mestre e os diários são carregados e mesclados",
+      "simbolo": "carregar",
+      "esperado": "scripts/backlog_lib.py",
+      "sem_mapa": {
+        "chamadas": 2,
+        "tokens": 1240,
+        "tokens_busca": 454,
+        "arquivos_lidos": [
+          "scripts/backlog_lib.py"
+        ],
+        "candidatos_definicao": [
+          "scripts/backlog_lib.py"
+        ],
+        "arquivo_definicao": "scripts/backlog_lib.py",
+        "sucesso": true
+      },
+      "com_mapa": {
+        "chamadas": 2,
+        "tokens": 428,
+        "tokens_ask": 250,
+        "arquivos_citados": [
+          "previsao_backlog.py",
+          "proxima_tarefa.py",
+          "scripts/backlog_lib.py",
+          "scripts/calibracao_estimativa.py",
+          "scripts/gerar_roadmap.py",
+          "scripts/previsao_backlog.py",
+          "scripts/proxima_tarefa.py",
+          "scripts/validar_backlog.py",
+          "scripts/verificar_painel.py",
+          "scripts/verificar_retrospectiva.py"
+        ],
+        "fallback": false,
+        "sucesso": true
+      }
+    },
+    {
+      "pergunta": "onde o backlog é validado contra o schema",
+      "simbolo": "validar",
+      "esperado": "scripts/validar_backlog.py",
+      "sem_mapa": {
+        "chamadas": 2,
+        "tokens": 5668,
+        "tokens_busca": 541,
+        "arquivos_lidos": [
+          "scripts/validar_backlog.py"
+        ],
+        "candidatos_definicao": [
+          "scripts/validar_auditoria_periodica.py",
+          "scripts/validar_templates.py",
+          "scripts/validar_aprovacoes.py",
+          "scripts/validar_backlog.py",
+          "scripts/validar_catalogo.py",
+          "scripts/validar_index.py",
+          "scripts/validar_inventario_templates.py",
+          "scripts/validar_memoria.py",
+          "scripts/validar_registro_lgpd.py",
+          "scripts/validar_roteamento.py",
+          "scripts/validar_supply_chain.py"
+        ],
+        "arquivo_definicao": "scripts/validar_backlog.py",
+        "sucesso": true
+      },
+      "com_mapa": {
+        "chamadas": 2,
+        "tokens": 512,
+        "tokens_ask": 225,
+        "arquivos_citados": [
+          "previsao_backlog.py",
+          "scripts/backlog_lib.py",
+          "scripts/calibracao_estimativa.py",
+          "scripts/previsao_backlog.py",
+          "scripts/validar_backlog.py",
+          "scripts/validar_eventos_auditoria.py",
+          "scripts/validar_handoff.py",
+          "scripts/verificar_painel.py",
+          "scripts/verificar_retrospectiva.py",
+          "validar_backlog.py",
+          "validar_eventos_auditoria.py",
+          "verificar_painel.py"
+        ],
+        "fallback": false,
+        "sucesso": true
+      }
+    },
+    {
+      "pergunta": "onde o conteúdo do roadmap é gerado",
+      "simbolo": "gerar_conteudo",
+      "esperado": "scripts/gerar_roadmap.py",
+      "sem_mapa": {
+        "chamadas": 2,
+        "tokens": 591,
+        "tokens_busca": 29,
+        "arquivos_lidos": [
+          "scripts/gerar_roadmap.py"
+        ],
+        "candidatos_definicao": [
+          "scripts/gerar_roadmap.py"
+        ],
+        "arquivo_definicao": "scripts/gerar_roadmap.py",
+        "sucesso": true
+      },
+      "com_mapa": {
+        "chamadas": 2,
+        "tokens": 343,
+        "tokens_ask": 233,
+        "arquivos_citados": [
+          "gerar_roadmap.py",
+          "medir_uso.py",
+          "previsao_backlog.py",
+          "scripts/arsenal/medir_uso.py",
+          "scripts/ciclo_vida_agentes.py",
+          "scripts/gerar_roadmap.py",
+          "scripts/previsao_backlog.py",
+          "scripts/validar_registro_lgpd.py",
+          "scripts/validar_templates.py",
+          "scripts/verificar_status_conexoes.py",
+          "scripts/vtx154_reconciliacao.py"
+        ],
+        "fallback": false,
+        "sucesso": true
+      }
+    },
+    {
+      "pergunta": "onde o painel público é verificado contra o backlog",
+      "simbolo": "verificar",
+      "esperado": "scripts/verificar_painel.py",
+      "sem_mapa": {
+        "chamadas": 2,
+        "tokens": 4056,
+        "tokens_busca": 580,
+        "arquivos_lidos": [
+          "scripts/verificar_painel.py"
+        ],
+        "candidatos_definicao": [
+          "scripts/verificar.py",
+          "scripts/verificar_painel.py",
+          "scripts/verificar_links.py"
+        ],
+        "arquivo_definicao": "scripts/verificar_painel.py",
+        "sucesso": true
+      },
+      "com_mapa": {
+        "chamadas": 2,
+        "tokens": 579,
+        "tokens_ask": 236,
+        "arquivos_citados": [
+          "exportar_painel.py",
+          "previsao_backlog.py",
+          "scripts/backlog_lib.py",
+          "scripts/calibracao_estimativa.py",
+          "scripts/exportar_painel.py",
+          "scripts/previsao_backlog.py",
+          "scripts/validar_backlog.py",
+          "scripts/validar_registro_lgpd.py",
+          "scripts/verificar_painel.py",
+          "scripts/verificar_retrospectiva.py",
+          "validar_backlog.py",
+          "verificar_painel.py"
+        ],
+        "fallback": false,
+        "sucesso": true
+      }
+    },
+    {
+      "pergunta": "onde código é executado na sandbox com limites",
+      "simbolo": "executar",
+      "esperado": "scripts/sandbox_codigo.py",
+      "sem_mapa": {
+        "chamadas": 2,
+        "tokens": 2408,
+        "tokens_busca": 935,
+        "arquivos_lidos": [
+          "scripts/sandbox_codigo.py"
+        ],
+        "candidatos_definicao": [
+          "scripts/backup.py",
+          "scripts/executor_seguro.py",
+          "scripts/sandbox_codigo.py"
+        ],
+        "arquivo_definicao": "scripts/sandbox_codigo.py",
+        "sucesso": true
+      },
+      "com_mapa": {
+        "chamadas": 2,
+        "tokens": 457,
+        "tokens_ask": 270,
+        "arquivos_citados": [
+          "scripts/arsenal/medir_uso.py",
+          "scripts/backup.py",
+          "scripts/previsao_backlog.py",
+          "scripts/sandbox_codigo.py",
+          "scripts/validar_registro_lgpd.py",
+          "scripts/verificar.py",
+          "scripts/verificar_links.py",
+          "scripts/verificar_retrospectiva.py",
+          "verificar_retrospectiva.py"
+        ],
+        "fallback": false,
+        "sucesso": true
+      }
+    },
+    {
+      "pergunta": "onde a previsão de término do backlog é calculada",
+      "simbolo": "prever",
+      "esperado": "scripts/previsao_backlog.py",
+      "sem_mapa": {
+        "chamadas": 2,
+        "tokens": 2975,
+        "tokens_busca": 192,
+        "arquivos_lidos": [
+          "scripts/previsao_backlog.py"
+        ],
+        "candidatos_definicao": [
+          "scripts/previsao_backlog.py"
+        ],
+        "arquivo_definicao": "scripts/previsao_backlog.py",
+        "sucesso": true
+      },
+      "com_mapa": {
+        "chamadas": 2,
+        "tokens": 562,
+        "tokens_ask": 248,
+        "arquivos_citados": [
+          "gerar_roadmap.py",
+          "previsao_backlog.py",
+          "scripts/backlog_lib.py",
+          "scripts/calibracao_estimativa.py",
+          "scripts/gerar_roadmap.py",
+          "scripts/previsao_backlog.py",
+          "scripts/validar_backlog.py",
+          "scripts/validar_registro_lgpd.py",
+          "scripts/verificar_painel.py",
+          "scripts/verificar_retrospectiva.py",
+          "validar_backlog.py"
+        ],
+        "fallback": false,
+        "sucesso": true
+      }
+    },
+    {
+      "pergunta": "onde os documentos do catálogo de recursos são validados",
+      "simbolo": "validar_documentos",
+      "esperado": "scripts/validar_catalogo.py",
+      "sem_mapa": {
+        "chamadas": 2,
+        "tokens": 2554,
+        "tokens_busca": 41,
+        "arquivos_lidos": [
+          "scripts/validar_catalogo.py"
+        ],
+        "candidatos_definicao": [
+          "scripts/validar_catalogo.py"
+        ],
+        "arquivo_definicao": "scripts/validar_catalogo.py",
+        "sucesso": true
+      },
+      "com_mapa": {
+        "chamadas": 2,
+        "tokens": 352,
+        "tokens_ask": 208,
+        "arquivos_citados": [
+          "scripts/backlog_lib.py",
+          "scripts/validar_catalogo.py",
+          "scripts/validar_conexoes.py",
+          "scripts/validar_index.py",
+          "scripts/validar_registro_lgpd.py",
+          "scripts/validar_supply_chain.py",
+          "scripts/validar_templates.py",
+          "scripts/verificar_status_conexoes.py",
+          "validar_index.py",
+          "validar_supply_chain.py",
+          "validar_templates.py",
+          "verificar_status_conexoes.py"
+        ],
+        "fallback": false,
+        "sucesso": true
+      }
+    },
+    {
+      "pergunta": "onde as dependências de uma tarefa são conferidas para escolher a próxima",
+      "simbolo": "_deps_ok",
+      "esperado": "scripts/proxima_tarefa.py",
+      "sem_mapa": {
+        "chamadas": 2,
+        "tokens": 433,
+        "tokens_busca": 72,
+        "arquivos_lidos": [
+          "scripts/proxima_tarefa.py"
+        ],
+        "candidatos_definicao": [
+          "scripts/proxima_tarefa.py"
+        ],
+        "arquivo_definicao": "scripts/proxima_tarefa.py",
+        "sucesso": true
+      },
+      "com_mapa": {
+        "chamadas": 2,
+        "tokens": 330,
+        "tokens_ask": 234,
+        "arquivos_citados": [
+          "pacote_contexto.py",
+          "proxima_tarefa.py",
+          "scripts/backlog_lib.py",
+          "scripts/ciclo_vida_agentes.py",
+          "scripts/evals_ambiente.py",
+          "scripts/gerar_roadmap.py",
+          "scripts/pacote_contexto.py",
+          "scripts/partida.py",
+          "scripts/previsao_backlog.py",
+          "scripts/proxima_tarefa.py"
+        ],
+        "fallback": false,
+        "sucesso": true
+      }
+    }
+  ],
+  "totais": {
+    "perguntas": 8,
+    "sem_mapa": {
+      "chamadas": 16,
+      "tokens": 19925,
+      "sucessos": 8
+    },
+    "com_mapa": {
+      "chamadas": 16,
+      "tokens": 3563,
+      "sucessos": 8,
+      "fallbacks": 0
+    }
+  },
+  "skeleton_agregado": {
+    "arquivos": 44,
+    "chamadas_por_braco": 44,
+    "tokens_completo": 81692,
+    "tokens_skeleton": 9674,
+    "razao_total": 0.1184,
+    "razao_mediana_por_arquivo": 0.1356,
+    "detalhe": [
+      {
+        "arquivo": "scripts/arsenal/medir_uso.py",
+        "tokens_completo": 1390,
+        "tokens_skeleton": 224
+      },
+      {
+        "arquivo": "scripts/backlog_lib.py",
+        "tokens_completo": 786,
+        "tokens_skeleton": 178
+      },
+      {
+        "arquivo": "scripts/backup.py",
+        "tokens_completo": 2102,
+        "tokens_skeleton": 323
+      },
+      {
+        "arquivo": "scripts/calibracao_estimativa.py",
+        "tokens_completo": 1419,
+        "tokens_skeleton": 208
+      },
+      {
+        "arquivo": "scripts/ciclo_vida_agentes.py",
+        "tokens_completo": 930,
+        "tokens_skeleton": 188
+      },
+      {
+        "arquivo": "scripts/doctor.py",
+        "tokens_completo": 3396,
+        "tokens_skeleton": 362
+      },
+      {
+        "arquivo": "scripts/ensaiar_rotacao_segredos.py",
+        "tokens_completo": 2426,
+        "tokens_skeleton": 412
+      },
+      {
+        "arquivo": "scripts/evals_agentes.py",
+        "tokens_completo": 2650,
+        "tokens_skeleton": 300
+      },
+      {
+        "arquivo": "scripts/evals_ambiente.py",
+        "tokens_completo": 1298,
+        "tokens_skeleton": 176
+      },
+      {
+        "arquivo": "scripts/evals_ifc.py",
+        "tokens_completo": 4458,
+        "tokens_skeleton": 450
+      },
+      {
+        "arquivo": "scripts/executor_seguro.py",
+        "tokens_completo": 3059,
+        "tokens_skeleton": 327
+      },
+      {
+        "arquivo": "scripts/exportar_painel.py",
+        "tokens_completo": 490,
+        "tokens_skeleton": 97
+      },
+      {
+        "arquivo": "scripts/gerar_roadmap.py",
+        "tokens_completo": 562,
+        "tokens_skeleton": 110
+      },
+      {
+        "arquivo": "scripts/hooks/guardrails.py",
+        "tokens_completo": 2078,
+        "tokens_skeleton": 272
+      },
+      {
+        "arquivo": "scripts/pacote_contexto.py",
+        "tokens_completo": 1564,
+        "tokens_skeleton": 125
+      },
+      {
+        "arquivo": "scripts/partida.py",
+        "tokens_completo": 1117,
+        "tokens_skeleton": 151
+      },
+      {
+        "arquivo": "scripts/previsao_backlog.py",
+        "tokens_completo": 2783,
+        "tokens_skeleton": 314
+      },
+      {
+        "arquivo": "scripts/proxima_tarefa.py",
+        "tokens_completo": 361,
+        "tokens_skeleton": 96
+      },
+      {
+        "arquivo": "scripts/qualidade_cobertura.py",
+        "tokens_completo": 1455,
+        "tokens_skeleton": 206
+      },
+      {
+        "arquivo": "scripts/registrar_uso_acesso.py",
+        "tokens_completo": 3426,
+        "tokens_skeleton": 492
+      },
+      {
+        "arquivo": "scripts/roteador_papel.py",
+        "tokens_completo": 1466,
+        "tokens_skeleton": 136
+      },
+      {
+        "arquivo": "scripts/sandbox_codigo.py",
+        "tokens_completo": 1473,
+        "tokens_skeleton": 187
+      },
+      {
+        "arquivo": "scripts/sincronizar_regras.py",
+        "tokens_completo": 4352,
+        "tokens_skeleton": 268
+      },
+      {
+        "arquivo": "scripts/validar_ambiente_nuvem.py",
+        "tokens_completo": 1576,
+        "tokens_skeleton": 150
+      },
+      {
+        "arquivo": "scripts/validar_aprovacoes.py",
+        "tokens_completo": 1843,
+        "tokens_skeleton": 136
+      },
+      {
+        "arquivo": "scripts/validar_auditoria_periodica.py",
+        "tokens_completo": 1196,
+        "tokens_skeleton": 138
+      },
+      {
+        "arquivo": "scripts/validar_backlog.py",
+        "tokens_completo": 5127,
+        "tokens_skeleton": 287
+      },
+      {
+        "arquivo": "scripts/validar_catalogo.py",
+        "tokens_completo": 2513,
+        "tokens_skeleton": 144
+      },
+      {
+        "arquivo": "scripts/validar_conexoes.py",
+        "tokens_completo": 637,
+        "tokens_skeleton": 155
+      },
+      {
+        "arquivo": "scripts/validar_eventos_auditoria.py",
+        "tokens_completo": 2324,
+        "tokens_skeleton": 368
+      },
+      {
+        "arquivo": "scripts/validar_handoff.py",
+        "tokens_completo": 478,
+        "tokens_skeleton": 155
+      },
+      {
+        "arquivo": "scripts/validar_index.py",
+        "tokens_completo": 2033,
+        "tokens_skeleton": 158
+      },
+      {
+        "arquivo": "scripts/validar_inventario_templates.py",
+        "tokens_completo": 970,
+        "tokens_skeleton": 199
+      },
+      {
+        "arquivo": "scripts/validar_memoria.py",
+        "tokens_completo": 1821,
+        "tokens_skeleton": 202
+      },
+      {
+        "arquivo": "scripts/validar_registro_lgpd.py",
+        "tokens_completo": 4608,
+        "tokens_skeleton": 316
+      },
+      {
+        "arquivo": "scripts/validar_roteamento.py",
+        "tokens_completo": 219,
+        "tokens_skeleton": 106
+      },
+      {
+        "arquivo": "scripts/validar_supply_chain.py",
+        "tokens_completo": 162,
+        "tokens_skeleton": 106
+      },
+      {
+        "arquivo": "scripts/validar_templates.py",
+        "tokens_completo": 1296,
+        "tokens_skeleton": 135
+      },
+      {
+        "arquivo": "scripts/verificar.py",
+        "tokens_completo": 2975,
+        "tokens_skeleton": 271
+      },
+      {
+        "arquivo": "scripts/verificar_links.py",
+        "tokens_completo": 971,
+        "tokens_skeleton": 152
+      },
+      {
+        "arquivo": "scripts/verificar_painel.py",
+        "tokens_completo": 3476,
+        "tokens_skeleton": 343
+      },
+      {
+        "arquivo": "scripts/verificar_retrospectiva.py",
+        "tokens_completo": 988,
+        "tokens_skeleton": 204
+      },
+      {
+        "arquivo": "scripts/verificar_status_conexoes.py",
+        "tokens_completo": 689,
+        "tokens_skeleton": 153
+      },
+      {
+        "arquivo": "scripts/vtx154_reconciliacao.py",
+        "tokens_completo": 749,
+        "tokens_skeleton": 194
+      }
+    ]
+  }
+}

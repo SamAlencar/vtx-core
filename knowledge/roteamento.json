@@ -768,6 +768,196 @@
       "exemplo_canonico": "knowledge/processos/orquestracao-cursor.md",
       "quando_nao_usar": "Não cria labels, contas nem agentes; não substitui o fluxo especializado do tipo de projeto.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/processos/ambiente-agentes-nuvem.md",
+      "gatilhos": [
+        "configurar ambiente de nuvem do agente",
+        "environment.json do cursor",
+        "segredos e permissões do agente de nuvem"
+      ],
+      "palavras_chave": [
+        "ambiente de nuvem",
+        "environment.json",
+        "cursor",
+        "segredos",
+        "permissões",
+        "egress",
+        "mcp"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "Cursor",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "repositório com lockfile e suíte executável sem credencial"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "tests/test_ambiente_nuvem.py",
+      "quando_nao_usar": "Não cria conta, ambiente nem segredo no provedor; a prova do PR verde no produto é do Samuel (VTX-062) e o piloto no editor é a VTX-279.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/importacao-arquivos.md",
+      "gatilhos": [
+        "importar DWG DXF PDF DOCX XLSX",
+        "extrair texto de arquivo importado",
+        "matriz de licenças de importação"
+      ],
+      "palavras_chave": [
+        "importação",
+        "dwg",
+        "dxf",
+        "pdf",
+        "docx",
+        "xlsx",
+        "extração",
+        "licença"
+      ],
+      "papel": "dev-backend",
+      "stack": [
+        "Python",
+        "biblioteca padrão"
+      ],
+      "pre_requisitos": [
+        "arquivo dentro do teto de tamanho do extrator"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/engenharia/importacao-arquivos.md",
+      "quando_nao_usar": "Não converte DWG, não faz OCR e não executa macro, fórmula ou link externo do arquivo.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/ia/evals.md",
+      "gatilhos": [
+        "avaliar modelo de IA que modela IFC",
+        "trocar modelo ou prompt de modelagem",
+        "detectar regressão em evals IFC"
+      ],
+      "palavras_chave": [
+        "evals",
+        "IFC",
+        "IDS",
+        "regressão",
+        "modelo",
+        "prompt",
+        "qualidade da IA"
+      ],
+      "papel": "revisor",
+      "stack": [
+        "Python",
+        "IFC",
+        "IDS",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "IFCs resultantes dos pedidos de referência"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "scripts/evals_ifc.py",
+      "quando_nao_usar": "Não substitui conformidade IDS completa nem revisão do projetista.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/bim/comentarios-notificacoes.md",
+      "gatilhos": [
+        "comentar no modelo 3D",
+        "tópico BCF ancorado",
+        "notificar andamento do modelo"
+      ],
+      "palavras_chave": [
+        "BCF",
+        "comentário",
+        "GlobalId",
+        "vista",
+        "notificação",
+        "opt-out"
+      ],
+      "papel": "especialistas",
+      "stack": [
+        "Markdown",
+        "IFC",
+        "BCF",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "modelo IFC versionado com GlobalId estável"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/engenharia/bim/comentarios-notificacoes.md",
+      "quando_nao_usar": "Não envia e-mail nem substitui o visualizador; transporte e persistência são do projeto adotante.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/conformidade/ia-privacidade.md",
+      "gatilhos": [
+        "privacidade em IA",
+        "retenção zero ZDR",
+        "não treino do provedor",
+        "minimização de dados no prompt"
+      ],
+      "palavras_chave": [
+        "privacidade",
+        "LGPD",
+        "ZDR",
+        "retenção zero",
+        "não treino",
+        "minimização",
+        "BYOK",
+        "prompt"
+      ],
+      "papel": "especialistas",
+      "stack": [
+        "Markdown",
+        "Python",
+        "LGPD"
+      ],
+      "pre_requisitos": [
+        "classe do dado definida",
+        "registro do provedor conferido na fonte"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/conformidade/ia-privacidade.md",
+      "quando_nao_usar": "Não aprova provedor nem substitui DPA/ZDR reais; contratação é decisão do Samuel.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/operacao/metricas-produto-saas.md",
+      "gatilhos": [
+        "medir pagantes e churn",
+        "custo de IA por projeto",
+        "métricas de produto SaaS"
+      ],
+      "palavras_chave": [
+        "métricas",
+        "pagantes",
+        "churn",
+        "MRR",
+        "custo de IA",
+        "eventos"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Postgres",
+        "Python",
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "eventos de assinatura, pagamento e uso de IA definidos"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/operacao/metricas-produto-saas.md",
+      "quando_nao_usar": "Não cria painel, conta ou ferramenta; não substitui a medição de tokens da VTX-149 nem o relatório financeiro do gateway.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -874,6 +1064,30 @@
     {
       "consulta": "orquestrar issues com labels e agentes de nuvem por tipo de projeto",
       "esperado": "knowledge/processos/orquestracao-cursor.md"
+    },
+    {
+      "consulta": "configurar environment.json agente de nuvem segredos permissões egress mcp desligado",
+      "esperado": "knowledge/processos/ambiente-agentes-nuvem.md"
+    },
+    {
+      "consulta": "importar DWG DXF PDF DOCX XLSX e extrair texto com licença registrada",
+      "esperado": "knowledge/engenharia/importacao-arquivos.md"
+    },
+    {
+      "consulta": "avaliar qualidade da IA evals modelagem IFC IDS regressão trocar modelo prompt",
+      "esperado": "knowledge/engenharia/ia/evals.md"
+    },
+    {
+      "consulta": "comentário BCF ancorado em elemento e vista com notificação e opt-out no modelo 3D",
+      "esperado": "knowledge/engenharia/bim/comentarios-notificacoes.md"
+    },
+    {
+      "consulta": "checklist de privacidade para provedor de IA com retenção zero e minimização no prompt",
+      "esperado": "knowledge/conformidade/ia-privacidade.md"
+    },
+    {
+      "consulta": "medir pagantes, churn e custo de IA por projeto do SaaS",
+      "esperado": "knowledge/operacao/metricas-produto-saas.md"
     }
   ],
   "fora_roteamento": [
@@ -919,6 +1133,10 @@
     },
     {
       "caminho": "knowledge/engenharia/padroes-de-projeto-ddd.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/assinaturas-saas-br.md",
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
     },
     {
@@ -1244,6 +1462,50 @@
     {
       "caminho": "knowledge/templates/vscode/README.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/engenharia/saas-multitenant-auth.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto e permanece acessível pelo INDEX."
+    },
+    {
+      "caminho": "knowledge/exemplos/README.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/01-endpoint-autorizado-rls.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/02-formulario-acessivel.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/03-webhook-idempotente-job-retry.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/04-migracao-e-rollback.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/05-validacao-ifc.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/auth.md",
+      "motivo": "Receita de domínio especializada de autenticação (VTX-274); é selecionada após a decisão de arquitetura/auth do projeto, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/pagamentos-br.md",
+      "motivo": "Receita de domínio especializada de pagamentos BR (VTX-274); é selecionada após a decisão de provedor/checkout do projeto, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/ifc.md",
+      "motivo": "Receita de domínio especializada IFC/BIM (VTX-274); é selecionada após arquitetura ou requisito BIM do projeto, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/diagramas.md",
+      "motivo": "Receita de domínio especializada de diagramas (VTX-274); é selecionada quando o documento ou projeto pede diagrama, não pelo roteador geral."
     }
   ]
 }

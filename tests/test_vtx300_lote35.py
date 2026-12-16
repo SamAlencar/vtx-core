@@ -52,12 +52,16 @@ class TestVtx300Lote35(unittest.TestCase):
             if item["caminho"] in ORIGENS
         }
         self.assertEqual(set(registros), set(ORIGENS))
-        self.assertEqual(len(catalogo["documentos"]), 115)
+        self.assertEqual(len(catalogo["documentos"]), 134)
 
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                self.assertEqual(item["curadoria"], "pendente")
+                if caminho in ORIGENS:  # versoes-pinadas lote 55; demais lote 63 retrospectivo
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
                 self.assertEqual(item["uso"]["classe"], "desenvolvimento")
                 self.assertEqual(item["uso"]["carga"], "sob_demanda")
                 self.assertTrue((ROOT / caminho).is_file())
@@ -67,11 +71,11 @@ class TestVtx300Lote35(unittest.TestCase):
 
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            104,
+            12,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            11,
+            122,
         )
 
 

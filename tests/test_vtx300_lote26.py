@@ -40,14 +40,19 @@ class TestVtx300Lote26(unittest.TestCase):
         for caminho in DOCUMENTOS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in {"knowledge/operacao/devops-sre.md", "knowledge/processos/handoff.md", "knowledge/processos/metricas-software-house.md", "knowledge/processos/reducao-de-aprovacoes.md", "knowledge/seguranca/supply-chain.md", "knowledge/seguranca/isolamento-clientes.md", "knowledge/operacao/hospedagem-por-cliente.md", "knowledge/processos/fluxos/triagem.md", "knowledge/processos/fluxos/manutencao-evolucao.md"}:  # lote 57 retrospectivo;  # promovidos nos lotes 54/55 com evidência formal
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertEqual(item["uso"]["classe"], "operacional")
                 self.assertEqual(item["uso"]["carga"], "sob_demanda")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
-                    self.assertNotIn(campo, item)
+                if caminho not in {"knowledge/operacao/devops-sre.md", "knowledge/processos/handoff.md", "knowledge/processos/metricas-software-house.md", "knowledge/processos/reducao-de-aprovacoes.md", "knowledge/seguranca/supply-chain.md", "knowledge/seguranca/isolamento-clientes.md", "knowledge/operacao/hospedagem-por-cliente.md", "knowledge/processos/fluxos/triagem.md", "knowledge/processos/fluxos/manutencao-evolucao.md"}:  # lote 57 retrospectivo;
+                    for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                        self.assertNotIn(campo, item)
 
 
 if __name__ == "__main__":

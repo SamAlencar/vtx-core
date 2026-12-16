@@ -1,5 +1,17 @@
 # Changelog — template web-next
 
+## 2.0.0 — 2026-12-16
+
+- Orquestração de LLM completa no harness (VTX-148): novo `transmitirTextoAgente` (`src/agentes/harness/streaming-texto.ts`) com `streamText` só para texto, sem tools/efeitos e sem fallback/retry após emissão parcial; retry transitório com jitter e `Retry-After`; limite `maxTokensSaida`.
+- **Mudança incompatível:** `fallback` deixa de ser o modelo solto e passa a `FallbackAgente` (`{ modelo, autorizacao }`, com classe de dados, região, retenção e orçamento); sem autorização completa o harness recusa antes de chamar o modelo. Migração manual: envolver o modelo atual e registrar a autorização; projetos já gerados não são atualizados automaticamente.
+
+## 1.6.0 — 2026-12-16
+
+- Medição/BYOK fail-closed (VTX-149): envelope BYOK validado na leitura (IV/tag/ciphertext em base64 canônica e tamanhos exatos, erro genérico sem ecoar segredo, chave decifrada revalidada), contexto do AAD só com referências opacas aparadas e campo extra recusado, chave do provedor com espaços nas pontas recusada e registro mínimo com timestamp ISO 8601 em UTC existente, referências opacas e cache omitido normalizado para zero.
+- Para projetos existentes, copiar e adaptar `src/agentes/harness/medicao.ts` e `chaves-byok.ts` manualmente; nenhum projeto gerado é atualizado automaticamente.
+- Módulos reutilizáveis (VTX-200): consumidor sintético segundo projeto integra `auth-supabase` e `dados-com-rls` em teste; o domínio de conta passa a recusar destino pós-login externo (open redirect, inclusive `%2f`/`%5c`), URL de retorno relativa ou HTTP externa (localhost liberado), senha só de espaços ou acima de 72 bytes UTF-8, e normaliza o e-mail; adaptador sem cliente falha fechado com `indisponivel`.
+- Compatibilidade: validação mais estrita pode recusar entradas antes aceitas; projetos existentes adotam copiando os módulos manualmente, nenhum projeto gerado é atualizado automaticamente.
+
 ## 1.5.0 — 2026-12-15
 
 - Ciclo de vida do cliente (VTX-256): `docs/suporte.md` completo (canal, SLA, severidade, manutenção técnica) e novo `docs/checklist-encerramento.md` cobrindo acessos, dados e código; ambos obrigatórios para perfil cliente no validador de contratos.

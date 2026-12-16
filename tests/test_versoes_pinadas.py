@@ -16,7 +16,7 @@ PYTHON_PINS = {
     "ruff": "0.17.7",
     "mypy": "2.4.1",
     "types-jsonschema": "4.26.0.20261006",
-    "coverage": "7.10.6",
+    "coverage": "7.18.0",
 }
 
 
@@ -221,7 +221,7 @@ class TestVersoesPinadas(unittest.TestCase):
             "2026-12-15",
             "npm@11.21.1",
             "Node 24.x",
-            "Next 15.5.29",
+            "Next 16.5.1",
             "next | runtime | ^16.5.1 | 16.5.1",
             "react | runtime | ^19.3.1 | 19.3.1",
             "@supabase/supabase-js | runtime | ^2.120.0 | 2.120.0",

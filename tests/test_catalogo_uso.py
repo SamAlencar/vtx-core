@@ -6,6 +6,143 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Lote 53 (2026-12-16) promoveu estes registros com evidência formal;
+# a classificação de uso dos lotes históricos foi preservada.
+PROMOVIDOS_LOTE53 = {
+    "knowledge/processos/pontos-de-aprovacao.md",
+    "knowledge/engenharia/ia/medicao-tokens-byok.md",
+    "knowledge/engenharia/ia/orquestracao-llm.md",
+    "knowledge/seguranca/lgpd-por-projeto.md",
+    "knowledge/seguranca/cofre-de-segredos.md",
+    "knowledge/seguranca/rotacao-de-segredos.md",
+}
+# Lote 54 (2026-12-16): promovidos com evidência formal das tarefas
+# concluídas VTX-231/248/281/293/016/101/254.
+PROMOVIDOS_LOTE54 = {
+    "knowledge/operacao/devops-sre.md",
+    "knowledge/gestao/estimativas.md",
+    "knowledge/operacao/contas-e-acessos.md",
+    "knowledge/seguranca/auditoria-de-acessos.md",
+    "knowledge/engenharia/padroes-de-projeto-ddd.md",
+    "knowledge/ferramentas/ci-cd/github-actions.md",
+    "knowledge/processos/evals-agentes.md",
+}
+# Lote 55 (2026-12-16): promovidos com evidência formal das tarefas
+# concluídas VTX-253/013/199+232/012/011/015/019/258/276.
+PROMOVIDOS_LOTE55 = {
+    "knowledge/processos/handoff.md",
+    "knowledge/processos/operacao-de-agentes.md",
+    "knowledge/operacao/suporte-e-sla.md",
+    "knowledge/processos/scrum-kanban-agentes.md",
+    "knowledge/processos/engenharia-de-requisitos.md",
+    "knowledge/engenharia/arquitetura-de-software.md",
+    "knowledge/engenharia/git-e-ci-cd.md",
+    "knowledge/operacao/incidentes.md",
+    "knowledge/ferramentas/versoes-pinadas.md",
+}
+# Lote 56 (2026-12-16): promovidos com evidência formal das tarefas
+# concluídas VTX-286/259.
+PROMOVIDOS_LOTE56 = {
+    "knowledge/processos/governanca-e-aprovacoes.md",
+    "knowledge/processos/atualizacao-dependencias.md",
+}
+# Lote 57 (2026-12-16): promovidos com evidência retrospectiva
+# verificável (A2-2026-003), limite nomeado por registro.
+PROMOVIDOS_LOTE57 = {
+    "knowledge/processos/cartao-de-partida.md",
+    "knowledge/processos/metricas-software-house.md",
+    "knowledge/processos/reducao-de-aprovacoes.md",
+    "knowledge/processos/topologia-de-agentes.md",
+    "knowledge/seguranca/isolamento-clientes.md",
+    "knowledge/tecnologia/stack-de-referencia.md",
+    "knowledge/templates/retrospectiva.md",
+    "knowledge/seguranca/desenvolvimento-seguro.md",
+    "knowledge/seguranca/auditoria-de-skills.md",
+    "knowledge/seguranca/supply-chain.md",
+}
+# Lote 58 (2026-12-16): promovidos com evidência retrospectiva
+# verificável (A2-2026-003), limite nomeado por registro.
+PROMOVIDOS_LOTE58 = {
+    "knowledge/processos/memoria-de-projeto.md",
+    "knowledge/processos/versionamento-templates.md",
+    "knowledge/processos/onboarding-agente.md",
+    "knowledge/templates/historia-de-usuario.md",
+    "knowledge/templates/relatorios.md",
+    "knowledge/templates/cursor/README.md",
+    "knowledge/templates/projeto.md",
+    "knowledge/engenharia/evals-de-ambiente.md",
+    "knowledge/operacao/observabilidade.md",
+    "knowledge/templates/memoria-projeto/README.md",
+}
+# Lote 59 (2026-12-16): promovidos com evidência retrospectiva
+# verificável (A2-2026-003), limite nomeado por registro.
+PROMOVIDOS_LOTE59 = {
+    "knowledge/templates/memoria-projeto/contexto-ativo.md",
+    "knowledge/templates/memoria-projeto/decisions.md",
+    "knowledge/templates/memoria-projeto/observacoes.md",
+    "knowledge/templates/memoria-projeto/padroes.md",
+    "knowledge/templates/memoria-projeto/troubleshooting.md",
+    "knowledge/gestao/gestao-de-projetos.md",
+    "knowledge/engenharia/verificacao-rapida.md",
+    "knowledge/processos/porta-para-producao.md",
+    "knowledge/processos/pacote-de-contexto.md",
+    "knowledge/tecnologia/design-de-apis.md",
+}
+# Lote 60 (2026-12-16): promovidos com evidência retrospectiva
+# verificável (A2-2026-003), limite nomeado por registro.
+PROMOVIDOS_LOTE60 = {
+    "knowledge/engenharia/padroes-de-codigo.md",
+    "knowledge/engenharia/testes-e-qualidade.md",
+    "knowledge/tecnologia/modelagem-de-dados.md",
+    "knowledge/tecnologia/frontend-web.md",
+    "knowledge/tecnologia/mobile.md",
+    "knowledge/tecnologia/ux-ui-acessibilidade.md",
+    "knowledge/operacao/hospedagem-por-cliente.md",
+    "knowledge/processos/fluxos/agente-ia.md",
+    "knowledge/processos/fluxos/site-landing-page.md",
+    "knowledge/processos/fluxos/app-mobile.md",
+}
+# Lote 61 (2026-12-16): promovidos com evidência retrospectiva
+# verificável (A2-2026-003), limite nomeado por registro.
+PROMOVIDOS_LOTE61 = {
+    "knowledge/processos/fluxos/triagem.md",
+    "knowledge/processos/fluxos/manutencao-evolucao.md",
+    "knowledge/processos/fluxos/mvp-poc.md",
+    "knowledge/processos/fluxos/sistema-web-saas.md",
+    "knowledge/processos/fluxos/entrevista-cliente.md",
+    "knowledge/processos/fluxos/api-integracoes.md",
+    "knowledge/processos/orientacoes-agentes-ia.md",
+    "knowledge/engenharia/mapa-de-codebase.md",
+    "knowledge/ferramentas/bibliotecas-e-recursos.md",
+    "knowledge/design/principios-de-ux.md",
+}
+# Lote 62 (2026-12-16): promovidos com evidência retrospectiva
+# verificável (A2-2026-003), limite nomeado por registro.
+PROMOVIDOS_LOTE62 = {
+    "knowledge/ferramentas/README.md",
+    "knowledge/ferramentas/backend/appwrite.md",
+    "knowledge/ferramentas/backend/firebase.md",
+    "knowledge/ferramentas/backend/supabase.md",
+    "knowledge/ferramentas/ci-cd/cloudflare.md",
+    "knowledge/ferramentas/ci-cd/docker.md",
+    "knowledge/ferramentas/comunicacao/google-workspace.md",
+    "knowledge/ferramentas/design/figma.md",
+    "knowledge/ferramentas/hospedagem/vercel.md",
+    "knowledge/ferramentas/ia-dev/cursor.md",
+}
+# Lote 63 (2026-12-16): promovidos com evidência retrospectiva
+# verificável (A2-2026-003), limite nomeado por registro.
+PROMOVIDOS_LOTE63 = {
+    "knowledge/engenharia/pagamentos.md",
+    "knowledge/ferramentas/mobile/expo.md",
+    "knowledge/ferramentas/observabilidade/sentry.md",
+    "knowledge/ferramentas/pagamentos/stripe-mercado-pago.md",
+    "knowledge/ferramentas/radar.md",
+    "knowledge/ferramentas/revisao-periodica.md",
+    "knowledge/organizacao/papeis-de-agentes.md",
+    "knowledge/processos/pesquisa-de-dominio.md",
+}
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from validar_catalogo import validar_uso
@@ -174,7 +311,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         for caminho in ESPERADOS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                if "relatorio-gitleaks" in caminho:
+                if "relatorio-gitleaks" in caminho or caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
                     self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
@@ -226,9 +363,12 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(registros[caminho]), [])
-        pendentes = set(ESPERADOS_LOTE_15) - {
-            "knowledge/templates/vscode/README.md"
-        }
+        pendentes = (
+            set(ESPERADOS_LOTE_15)
+            - {"knowledge/templates/vscode/README.md"}
+            - PROMOVIDOS_LOTE58  # lote 58 retrospectivo
+        - PROMOVIDOS_LOTE59 - PROMOVIDOS_LOTE60 - PROMOVIDOS_LOTE61 - PROMOVIDOS_LOTE62 - PROMOVIDOS_LOTE63  # lotes retrospectivos
+        )
         for caminho in pendentes:
             self.assertEqual(registros[caminho].get("curadoria"), "pendente")
             for campo in (
@@ -259,14 +399,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
-                for campo in (
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    for campo in (
                     "maturidade",
                     "proprietario",
                     "revisado_em",
                     "revisar_em_dias",
-                ):
-                    self.assertNotIn(campo, item)
+                    ):
+                        self.assertNotIn(campo, item)
 
     def test_lote_dezessete_classifica_registros_com_proveniencia_pendente(self):
         catalogo = yaml.safe_load(
@@ -284,14 +428,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in (
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    for campo in (
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
-                ):
-                    self.assertNotIn(campo, item)
+                    ):
+                        self.assertNotIn(campo, item)
 
     def test_lote_dezoito_classifica_registros_com_criterios_e_referencias(self):
         catalogo = yaml.safe_load(
@@ -318,7 +466,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho in completos_antes:
+                if caminho in completos_antes or caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
                     self.assertNotIn("curadoria", item)
                     self.assertIn("maturidade", item)
                 else:
@@ -345,14 +493,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in (
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    for campo in (
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
-                ):
-                    self.assertNotIn(campo, item)
+                    ):
+                        self.assertNotIn(campo, item)
 
 
     def test_lote_vinte_classifica_os_registros_restantes_sem_promover_curadoria(self):
@@ -372,12 +524,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
-                    self.assertNotIn(campo, item)
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    for campo in (
+                        "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
 
 
     def test_lote_vinte_e_dois_registra_dez_fichas_com_proveniencia_e_curadoria_pendente(self):
@@ -397,12 +555,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
-                    self.assertNotIn(campo, item)
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    for campo in (
+                        "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
 
     def test_lote_vinte_e_quatro_registra_nove_documentos_sem_promover_curadoria(self):
         catalogo = yaml.safe_load(
@@ -420,16 +584,24 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 for campo in ("criterio", "quando", "nao_carregar_por_padrao"):
                     self.assertTrue(uso[campo].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
-                if caminho == "knowledge/ferramentas/versoes-pinadas.md":
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    self.assertTrue("lote 5" in item["evidencia"] or "lote 63" in item["evidencia"])
+                elif caminho == "knowledge/ferramentas/versoes-pinadas.md":
                     self.assertTrue(item["evidencia"].startswith("Histórico verificável do arquivo:"))
                 else:
                     self.assertTrue(item["evidencia"].startswith("Origem verificável: commit "))
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
-                    self.assertNotIn(campo, item)
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
+                    for campo in (
+                        "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
 
     def test_contagens_consolidadas_de_classificacao_e_curadoria(self):
         catalogo = yaml.safe_load(
@@ -438,8 +610,8 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         documentos = catalogo["documentos"]
         self.assertEqual(len({item["caminho"] for item in documentos}), len(documentos))
         classificados = [item for item in documentos if "uso" in item]
-        self.assertEqual(len(documentos), 115)
-        self.assertEqual(len(classificados), 115)
+        self.assertEqual(len(documentos), 134)
+        self.assertEqual(len(classificados), 134)
         classes = {
             nome: 0 for nome in ("operacional", "desenvolvimento", "historico")
         }
@@ -448,16 +620,16 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
         self.assertEqual(
-            classes, {"operacional": 43, "desenvolvimento": 71, "historico": 1}
+            classes, {"operacional": 47, "desenvolvimento": 86, "historico": 1}
         )
         self.assertEqual(
-            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 112}
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 131}
         )
         self.assertEqual(
-            sum(item.get("curadoria") == "pendente" for item in documentos), 104
+            sum(item.get("curadoria") == "pendente" for item in documentos), 12
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in documentos), 11
+            sum("curadoria" not in item for item in documentos), 122
         )
         self.assertEqual(len(documentos) - len(classificados), 0
         )

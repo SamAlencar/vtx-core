@@ -31,7 +31,7 @@ class TestSandboxExecucao(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0)
             if command[1:3] == ["image", "inspect"]:
                 return subprocess.CompletedProcess(
-                    command, 0, stdout=json.dumps([DIGEST]).encode()
+                    command, 0, stdout=f"sha256:{'c' * 64} {json.dumps([DIGEST])}".encode()
                 )
             if command[1] == "run":
                 cidfile = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--cidfile=")))
@@ -56,7 +56,7 @@ class TestSandboxExecucao(unittest.TestCase):
             "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
             "--security-opt=no-new-privileges:true", "--pids-limit=64",
             "--memory=256m", "--cpus=1", "--user=65532:65532",
-            "/tmp:rw,noexec,nosuid,nodev,size=16m", "--entrypoint=/usr/bin/python3",
+            "/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777", "--entrypoint=/usr/bin/python3",
         ):
             self.assertIn(flag, run_command)
         self.assertIn(["docker", "rm", "--force", CONTAINER_ID], [c for c, _ in calls])
@@ -68,7 +68,7 @@ class TestSandboxExecucao(unittest.TestCase):
             if command[1] == "info":
                 return subprocess.CompletedProcess(command, 0)
             if command[1:3] == ["image", "inspect"]:
-                return subprocess.CompletedProcess(command, 0, stdout=json.dumps([DIGEST]).encode())
+                return subprocess.CompletedProcess(command, 0, stdout=f"sha256:{'c' * 64} {json.dumps([DIGEST])}".encode())
             if command[1] == "run":
                 cidfile = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--cidfile=")))
                 cidfile.write_text(CONTAINER_ID, encoding="ascii")
@@ -94,12 +94,43 @@ class TestSandboxExecucao(unittest.TestCase):
             if command[1] == "info":
                 return subprocess.CompletedProcess(command, 0)
             if command[1:3] == ["image", "inspect"]:
-                return subprocess.CompletedProcess(command, 0, stdout=b"[]")
+                return subprocess.CompletedProcess(
+                    command, 0, stdout=f"sha256:{'d' * 64} []".encode()
+                )
             self.fail("não deveria iniciar contêiner")
 
         with patch("scripts.sandbox_codigo.subprocess.run", side_effect=run):
             with self.assertRaises(sandbox_codigo.SandboxError):
                 sandbox_codigo.executar(self.source, DIGEST)
+
+    def test_imagem_local_por_id_sem_repo_digests_executa_pelo_id(self):
+        # Imagem construída localmente não tem RepoDigests; o digest é o
+        # ID (hash da configuração) e a execução usa esse ID imutável.
+        calls = []
+
+        def run(command, **kwargs):
+            calls.append(command)
+            if command[1] == "info":
+                return subprocess.CompletedProcess(command, 0)
+            if command[1:3] == ["image", "inspect"]:
+                if command[-1] == DIGEST:  # name@digest não resolve local
+                    return subprocess.CompletedProcess(command, 1)
+                return subprocess.CompletedProcess(
+                    command, 0, stdout=f"sha256:{'a' * 64} []".encode()
+                )
+            if command[1] == "run":
+                cidfile = Path(next(arg.split("=", 1)[1] for arg in command if arg.startswith("--cidfile=")))
+                cidfile.write_text(CONTAINER_ID, encoding="ascii")
+                return subprocess.CompletedProcess(command, 0)
+            if command[1:3] == ["rm", "--force"]:
+                return subprocess.CompletedProcess(command, 0)
+            self.fail(f"comando Docker inesperado: {command}")
+
+        with patch("sandbox_codigo.subprocess.run", side_effect=run):
+            self.assertEqual(sandbox_codigo.executar(self.source, DIGEST), 0)
+        run_command = next(command for command in calls if command[1] == "run")
+        self.assertIn("sha256:" + "a" * 64, run_command)
+        self.assertNotIn(DIGEST, run_command)
 
     def test_symlink_e_arquivo_vazio_sao_rejeitados(self):
         link = Path(self.temporary.name) / "link.py"
