@@ -19,7 +19,7 @@ SECRET_VALUE = re.compile(
 )
 NO_VERIFY = re.compile(r"(?<![\w-])--no-verify(?![\w-])")
 FORCE_PUSH = re.compile(
-    r"""(?ix)\bgit(?:\s+-[^\s]+)*\s+push\b[^;&|\n]*(?:--force(?:-with-lease)?\b|(?<!\S)-f(?!\S)|(?<!\S)\+[^\s]+)"""
+    r"""(?ix)\bgit(?:(?:\s+(?:-C|-c|--git-dir|--work-tree)\s+\S+)|(?:\s+-[^\s]+))*\s+push\b[^;&|\n]*(?:--force(?:-with-lease)?\b|(?<!\S)-f(?!\S)|(?<!\S)\+[^\s]+)"""
 )
 COMMAND_BOUNDARY = {";", "&&", "||", "|", "|&", "(", "{", "\n"}
 
