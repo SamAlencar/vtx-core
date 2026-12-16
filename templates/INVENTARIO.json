@@ -218,7 +218,7 @@
     },
     "web": {
       "diretorio": "web-next",
-      "versao": "1.6.0",
+      "versao": "2.0.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/agentes.mdc",
@@ -305,6 +305,7 @@
         "src/agentes/harness/roteamento.ts",
         "src/agentes/harness/streaming-seguro.ts",
         "src/agentes/harness/streaming-sse.ts",
+        "src/agentes/harness/streaming-texto.ts",
         "src/agentes/jobs/index.ts",
         "src/agentes/jobs/jobs-padrao.ts",
         "src/agentes/jobs/jobs-supabase.ts",
@@ -365,6 +366,7 @@
         "tests/unit/roteamento.test.ts",
         "tests/unit/streaming-seguro.test.ts",
         "tests/unit/streaming-sse.test.ts",
+        "tests/unit/streaming-texto.test.ts",
         "tsconfig.json",
         "VERSION",
         "vitest.config.mts",
