@@ -56,7 +56,7 @@ class TestAgrupamentoAprovacoes(unittest.TestCase):
         texto = evidencia.read_text(encoding="utf-8")
         for tarefa in ("VTX-086", "VTX-087", "VTX-088", "VTX-115", "VTX-089"):
             self.assertIn(tarefa, texto)
-        self.assertIn("5/5", texto)
+        self.assertIn("6/6", texto)
         self.assertIn("A2-2026-001", texto)
 
 
