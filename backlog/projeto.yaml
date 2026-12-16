@@ -2838,7 +2838,25 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: knowledge/ferramentas/recursos.yaml
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026, pedido do Samuel de um leque de repositórios coringa. Evoluir o registro existente, sem catálogo paralelo: tipo, status, uso permitido, licença SPDX, pin, manutenção, auditoria, permissões, compatibilidade, receita, exemplo local, testes, remoção, custo, dono e próxima revisão; migrar primeiro os adotados. Aceite: schema validado no CI, item adotado sem licença, pin, auditoria ou receita falha, rejeitados e depreciados mantêm motivo e substituto.'
+  notas: >-
+    Origem: análise do ambiente para agentes aprovada pelo Samuel em
+    12/12/2026, pedido do Samuel de um leque de repositórios coringa.
+    Evoluir o registro existente, sem catálogo paralelo. O contrato dos
+    33 adotados/adotados com restrições e dos dois descartados foi
+    entregue pelo PR #195 (merge 2708daf); os 31 itens em avaliação
+    permaneceram sem promoção automática.
+    Curadoria individual dos 31 itens registrada em
+    docs/evidencias/vtx-266-curadoria-31-recursos-2026-12-16.md e em
+    curadoria_vtx266 no próprio registro: decisão, motivo, endpoint
+    oficial consultado, resultado observado e data 2026-12-16. Foram
+    mantidos em avaliação quando licença/SPDX, compatibilidade, pin
+    reproduzível, risco ou piloto não estavam comprovados; nenhum pin
+    foi inferido da data de push. Teste
+    test_curadoria_individual_dos_31_recursos_em_avaliacao exige
+    cobertura 31/31 e vínculo com a evidência. Nenhum upstream foi
+    clonado, instalado ou executado. VTX-266 permanece em andamento
+    até CI verde e revisão independente na HEAD exata; ROADMAP não
+    alterado porque o status efetivo não mudou.
 - id: VTX-267
   titulo: 'Protocolo search-first de repositórios e prompt de busca'
   fase: F1
