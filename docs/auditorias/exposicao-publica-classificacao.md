@@ -223,3 +223,24 @@ protection, proteção de branch (B-09), intenção dos repositórios não
 referenciados, token de leitura para cobertura plena pelo agendamento
 e o primeiro run comprovado da cobertura contínua. ROADMAP não muda
 enquanto o status efetivo continuar pendente.
+
+## 14. Push protection habilitada nos nove repositórios (2026-12-16)
+
+Por decisão A2-2026-007 de Samuel em 2026-12-16 18:44 — habilitar
+push protection onde for gratuito, sem custo novo — a rodada completa
+está em
+[evidência VTX-302 da push protection](../evidencias/vtx-302-push-protection-2026-12-16.md).
+Os nove repositórios públicos do owner já tinham secret scanning
+habilitado (A2-2026-006): `painel-central`, `acestep-runpod`,
+`pub-policy` e `tek-token` já tinham push protection habilitada;
+`vtx-core`, `vtx-acompanhamento`, `plataforma-projetos`,
+`4medco-med-hub` e `percept-drive` foram habilitados pela API com
+verificação posterior. Resultado: **nove de nove com secret scanning
+e push protection habilitados**, sem custo, sem mudança de
+visibilidade ou billing e sem tocar repositório privado.
+
+A VTX-302 permanece parcial nomeada até decisão A2 sobre proteção de
+branch (B-09), intenção dos repositórios não referenciados, token de
+leitura para cobertura plena pelo agendamento e o primeiro run
+comprovado da cobertura contínua. ROADMAP não muda enquanto o status
+efetivo continuar pendente.
