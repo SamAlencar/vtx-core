@@ -1260,3 +1260,25 @@ tarefas:
       ou ferramenta criada; nenhum número real afirmado; sem dado
       pessoal, custo, segredo ou publicação. Definições podem ser
       revistas quando o alpha existir, sem reabrir esta tarefa.
+
+  - id: VTX-245
+    titulo: "med-hub HU-01: cadastro, login e recuperação de senha"
+    area: "med-hub"
+    status: "concluído"
+    responsavel: "revisor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 no repositório do
+      produto SamAlencar/4medco-med-hub, PR #1 mesclado
+      (merge c3618b30c86d25f8aa31e21ebac95f3369eef2e2), HEAD
+      final exata 1832cbc20eff56e04ea556ecd0561a295333916a,
+      CI verde nessa HEAD (qualidade e web), veredito do
+      revisor no comentário 7771615173. O repositório ficou
+      público temporariamente por autorização do Samuel para
+      o CI rodar. Aceite Gherkin coberto por testes Vitest com
+      porta falsa: cadastro com e-mail confirmado leva ao
+      aceite de termos, senha mínima de 8, link de recuperação
+      válido por 1 hora e resposta igual para e-mail sem conta.
+      Pendência nomeada preservada: projeto Supabase de
+      desenvolvimento no plano Free é do Samuel; até lá, Auth
+      com cliente falso, como o aceite prevê. ROADMAP somente
+      pelo gerador oficial.
