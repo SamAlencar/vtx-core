@@ -103,6 +103,16 @@ class TestAvaliacao(unittest.TestCase):
         self.assertFalse(resultado["aprovado"])
         self.assertTrue(any("esperado IFCBOOLEAN" in e for e in resultado["erros"]))
 
+    def test_valor_sem_tipo_reprova_quando_ids_declara_tipo(self):
+        caso = evals_ifc.CASOS[0]
+        for valor in ("$", ".T."):
+            ifc = ifc_sintetico(caso).replace("IFCBOOLEAN(.T.)", valor)
+            resultado = evals_ifc.avaliar_caso(caso, ifc)
+            self.assertFalse(resultado["aprovado"], valor)
+            self.assertTrue(
+                any("esperado IFCBOOLEAN" in e for e in resultado["erros"]), valor
+            )
+
     def test_ifc_malformado_reprova_sem_excecao(self):
         resultado = evals_ifc.avaliar_caso(evals_ifc.CASOS[0], "isto não é IFC")
         self.assertFalse(resultado["aprovado"])
@@ -137,6 +147,15 @@ class TestIdsFailClosed(unittest.TestCase):
         )
         erros = evals_ifc.validar_ids(self.modelo(), ids)
         self.assertTrue(any("XXE" in e for e in erros))
+
+    def test_faceta_de_aplicabilidade_fora_do_subconjunto_e_recusada(self):
+        ids = evals_ifc.gerar_ids(evals_ifc.CASOS[0]).replace(
+            "</applicability>",
+            "<material><value><simpleValue>alvenaria</simpleValue></value>"
+            "</material></applicability>",
+        )
+        erros = evals_ifc.validar_ids(self.modelo(), ids)
+        self.assertTrue(any("aplicabilidade" in e for e in erros))
 
     def test_ids_malformado_e_sem_especificacao(self):
         self.assertTrue(evals_ifc.validar_ids(self.modelo(), "<ids>"))
@@ -177,17 +196,30 @@ class TestCli(unittest.TestCase):
                 manifesto[caso.id] = str(caminho)
             manifesto_path = base / "resultados.json"
             manifesto_path.write_text(json.dumps(manifesto), encoding="utf-8")
-            codigo = evals_ifc.main(
-                [
-                    "--resultados",
-                    str(manifesto_path),
-                    "--modelo",
-                    "sintetico",
-                    "--prompt-versao",
-                    "teste",
-                ]
-            )
-            self.assertEqual(codigo, 0)
+            argv = [
+                "--resultados",
+                str(manifesto_path),
+                "--modelo",
+                "sintetico",
+                "--prompt-versao",
+                "teste",
+            ]
+            self.assertEqual(evals_ifc.main(argv), 0)
+
+            manifesto["caso-inventado"] = manifesto["parede-externa"]
+            manifesto_path.write_text(json.dumps(manifesto), encoding="utf-8")
+            self.assertEqual(evals_ifc.main(argv), 1)
+            del manifesto["caso-inventado"]
+            manifesto_path.write_text(json.dumps(manifesto), encoding="utf-8")
+
+            baseline_path = base / "baseline.json"
+            baseline_path.write_text(json.dumps({"casos": []}), encoding="utf-8")
+            self.assertEqual(evals_ifc.main(argv + ["--baseline", str(baseline_path)]), 1)
+
+            manifesto_path.write_text("{invalido", encoding="utf-8")
+            self.assertEqual(evals_ifc.main(argv), 2)
+            manifesto_path.write_text(json.dumps({"parede-externa": 1}), encoding="utf-8")
+            self.assertEqual(evals_ifc.main(argv), 2)
 
 
 if __name__ == "__main__":

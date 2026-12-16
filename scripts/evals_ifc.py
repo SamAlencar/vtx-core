@@ -307,6 +307,14 @@ def validar_ids(modelo: ModeloIFC, ids_xml: str) -> list[str]:
         entidade = _valor_simples(
             _filho(entidade_el, "name") if entidade_el is not None else None
         )
+        if aplicabilidade is not None:
+            for faceta in aplicabilidade:
+                if _nome_local(faceta.tag) != "entity":
+                    erros.append(
+                        f"{nome_spec}: faceta de aplicabilidade "
+                        f"'{_nome_local(faceta.tag)}' fora do subconjunto IDS "
+                        "do harness (usar motor IDS completo)"
+                    )
         if not entidade:
             erros.append(f"{nome_spec}: aplicabilidade sem entidade (fora do subconjunto)")
             continue
@@ -338,14 +346,11 @@ def validar_ids(modelo: ModeloIFC, ids_xml: str) -> list[str]:
                     erros.append(
                         f"{nome_spec}: {entidade} #{ref} sem {pset}.{base}"
                     )
-                elif (
-                    tipo_esperado
-                    and propriedades[(pset, base)] is not None
-                    and propriedades[(pset, base)] != tipo_esperado.upper()
-                ):
+                elif tipo_esperado and propriedades[(pset, base)] != tipo_esperado.upper():
                     erros.append(
                         f"{nome_spec}: {pset}.{base} com tipo "
-                        f"{propriedades[(pset, base)]}, esperado {tipo_esperado}"
+                        f"{propriedades[(pset, base)] or '(ausente/sem tipo)'}, "
+                        f"esperado {tipo_esperado}"
                     )
     return erros
 
@@ -436,23 +441,44 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    manifesto = json.loads(Path(args.resultados).read_text(encoding="utf-8"))
-    if not isinstance(manifesto, dict):
-        print("manifesto de resultados deve ser um objeto JSON", file=sys.stderr)
+    try:
+        manifesto = json.loads(Path(args.resultados).read_text(encoding="utf-8"))
+        if not isinstance(manifesto, dict) or not all(
+            isinstance(caso, str) and isinstance(caminho, str)
+            for caso, caminho in manifesto.items()
+        ):
+            print(
+                "manifesto de resultados deve ser um objeto JSON "
+                "{caso_id: caminho_do_ifc}",
+                file=sys.stderr,
+            )
+            return 2
+        resultados = {
+            caso: Path(caminho).read_text(encoding="utf-8")
+            for caso, caminho in manifesto.items()
+        }
+        anterior = None
+        if args.baseline:
+            anterior = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
+            if not isinstance(anterior, dict):
+                print("baseline deve ser um objeto JSON de relatório", file=sys.stderr)
+                return 2
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erro:
+        print(f"entrada inválida: {erro}", file=sys.stderr)
         return 2
-    resultados = {
-        str(caso): Path(caminho).read_text(encoding="utf-8")
-        for caso, caminho in manifesto.items()
-    }
     relatorio = executar_suite(
         resultados, modelo=args.modelo, prompt_versao=args.prompt_versao
     )
-    if args.baseline:
-        anterior = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
+    if anterior is not None:
         relatorio["regressao"] = comparar_regressao(anterior, relatorio)
     print(json.dumps(relatorio, ensure_ascii=False, indent=2))
-    regressoes = relatorio.get("regressao", {}).get("regressoes", [])
-    if relatorio["aprovados"] != relatorio["total"] or regressoes:
+    regressao = relatorio.get("regressao", {})
+    if (
+        relatorio["aprovados"] != relatorio["total"]
+        or relatorio["desconhecidos"]
+        or regressao.get("regressoes")
+        or (anterior is not None and not regressao.get("comparavel"))
+    ):
         return 1
     return 0
 
