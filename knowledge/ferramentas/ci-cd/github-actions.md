@@ -1,5 +1,5 @@
 # GitHub e GitHub Actions
-> CI/CD e infraestrutura · Status: **adotado** (repositórios e CI de toda a VTX) · Revisado em 2026-10-28 · VTX-101
+> CI/CD e infraestrutura · Status: **adotado** (repositórios e CI de toda a VTX) · Revisado em 2026-12-16 · VTX-101
 
 ## 1. O que é
 GitHub guarda o código, os PRs e as revisões; o Actions roda os workflows (`.github/workflows/*.yml`) a cada push, PR ou horário. Aqui fica o **uso prático**; a teoria de branches, pipeline e DORA está em [Git e CI/CD](../../engenharia/git-e-ci-cd.md) (VTX-019).
@@ -17,7 +17,7 @@ GitHub guarda o código, os PRs e as revisões; o Actions roda os workflows (`.g
 
 ## 4. Custo e plano gratuito (conferido em 28/10/2026)
 - **Conta do Samuel = GitHub Free** (confirmado pela API em 28/10). Repo **público**: Actions grátis sem limite nos runners padrão. Repo **privado**: 2.000 min/mês, 500 MB de artefatos/pacotes e 10 GB de cache por repositório; zera todo mês.
-- **Limite do Free em repo privado:** branch protection, rulesets, environments e auto-merge nativo **não existem** (API responde "Upgrade to GitHub Pro"). Por isso o "PR com merge automático no CI verde" da VTX é feito pelo agente: `gh pr checks <n> --watch` e, se verde, `gh pr merge <n> --squash --delete-branch`.
+- **Limite do Free em repo privado:** branch protection, rulesets, environments e auto-merge nativo **não existem** (API responde "Upgrade to GitHub Pro"). O auto-merge nativo permanece desabilitado (`allow_auto_merge=false`). O produtor não integra o próprio PR. No fluxo excepcional de desenvolvimento do repositório-base, somente o verificador autorizado pode sincronizar e mesclar após CI verde e revisão independente aprovada na HEAD exata; a operação com clientes exige identidade distinta, revisão obrigatória e resolução das conversas. Nunca contornar proteção nem tratar CI verde isoladamente como autorização de merge.
 - **Alerta A2:** GitHub Pro/Team, orçamento de Actions acima do grátis ou runner maior são **decisão do Samuel**. Sem orçamento, o Actions só para ao estourar (não cobra).
 
 ## 5. Nos fluxos
@@ -55,7 +55,7 @@ DevOps escreve e mantém workflows, secrets e environments; Dev Backend/Frontend
 - [ ] Deploy de produção só após aprovação do Samuel
 
 ## 10. Registro de adoção e Fontes
-**ADR curto (28/10/2026):** *Contexto:* todos os repos já estão no GitHub (conta Free). *Opções:* GitHub Actions, GitLab CI, runner próprio. *Decisão:* Actions nos runners padrão, dentro do grátis; merge após CI verde feito pelo agente com `gh`, já que o auto-merge nativo exige Pro em repo privado. *Consequência:* tornar um repo público ou assinar o Pro é decisão do Samuel (A2).
+**ADR curto (revisado em 2026-12-16):** *Contexto:* GitHub hospeda o código e Actions executa CI. *Opções:* Actions, GitLab CI, runner próprio. *Decisão:* Actions nos runners padrão, com permissões mínimas e auto-merge nativo desabilitado. Produtor não mescla o próprio PR; integração depende de verificador autorizado, CI verde e revisão independente na HEAD exata. A operação com clientes exige identidade distinta e conversas resolvidas. *Consequência:* plano pago, runner maior ou orçamento adicional continuam decisão A2 do Samuel.
 - Cobrança e cota grátis do Actions: https://docs.github.com/en/billing/concepts/product-billing/github-actions
 - Auto-merge (disponibilidade por plano): https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository
 - Rulesets: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets
