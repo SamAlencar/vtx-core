@@ -85,11 +85,11 @@ tarefas:
   - id: VTX-144
     titulo: "Skill IFC no navegador (That Open Components e web-ifc)"
     area: "Domínio BIM"
-    status: "concluído"
+    status: "em andamento"
     responsavel: "agente-produtor-vtx"
     decisoes_a2: [A2-2026-002]
     notas: |
-      Concluída com evidência em 2026-12-16 sobre a main a18e87ad
+      Parcial nomeada em 2026-12-16 (correção do revisor independente) sobre a main a18e87ad
       (73 pendentes, pós-merge da VTX-143). Aceite do mestre já estava
       na main: skill .cursor/skills/ifc-web/ com pins exatos e
       licenças registradas (@thatopen/components 3.6.1 MIT,
@@ -106,9 +106,14 @@ tarefas:
       localmente) e caso fail-closed em extrair.test.mjs; suíte
       completa pelo CI. Evidência em
       docs/evidencias/vtx-144-fechamento-skill-ifc-web-2026-12-16.md.
-      Limites fora do aceite: renderização real no navegador, seleção
-      integrada, entrega HTTP de WASM/Worker pelo app hospedeiro e
-      desempenho são VTX-152 e integração frontend VTX-026. ROADMAP
+      Pendência nomeada para concluir (dono VTX-152/integração
+      VTX-026): execução real no navegador do exemplo mínimo —
+      carregar, navegar e selecionar no visualizador, com
+      WASM/Worker servidos do próprio domínio e sem requisição
+      externa comprovada; desempenho também é VTX-152. A própria
+      SKILL.md mantém «Aceite parcial verificado por contrato» e o
+      item de WASM/Worker desmarcado, por isso o revisor rebaixou o
+      fechamento a parcial: VTX-144 segue em andamento. ROADMAP
       somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
       novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.

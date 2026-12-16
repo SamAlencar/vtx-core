@@ -1,4 +1,4 @@
-# VTX-144 — Fechamento da skill IFC no navegador (evidência)
+# VTX-144 — Skill IFC no navegador: parcial nomeada (evidência)
 
 Data: 2026-12-16 · Base: main `a18e87ad5969c4579becf144342bf20445f43926`
 (73 pendentes, pós-merge da VTX-143; escolha registrada sobre `d9f7a08b`) · Produtor subagente, só pela API; sem merge pelo produtor.
@@ -64,12 +64,22 @@ atravessavam sem erro claro. Novo contrato puro compartilhado
 - `visualizador.test.mjs` e `preparar-assets.test.mjs` existentes seguem
   cobrindo pins, caminhos locais e preparação de assets.
 
-## Limites nomeados (fora do aceite)
+## Pendência nomeada — parcial, não concluída (revisor independente)
 
-Renderização real no navegador, seleção integrada à interface, entrega
-HTTP de WASM/Worker pelo app hospedeiro (com conferência de ausência de
-requisições externas), registro do esquema numa versão persistida e
-desempenho com arquivo real: VTX-152 e integração frontend VTX-026.
+O aceite do mestre pede exemplo mínimo testado localmente para carregar,
+navegar, selecionar e extrair propriedades. Extrair está testado
+(`extrair.test.mjs`, fixtures IFC2X3/IFC4) e o visualizador compila e
+faz build no CI, mas carregar/navegar/selecionar no navegador nunca
+rodou: a própria `SKILL.md` mantém a seção «Aceite parcial verificado
+por contrato» e o item «WASM e Worker servidos do próprio domínio»
+desmarcado. Por isso o revisor corrigiu o fechamento para **parcial
+nomeada** (`em andamento` no mestre e no diário).
+
+Pendência com dono VTX-152/integração VTX-026: execução real no
+navegador do exemplo mínimo (carregar, navegar, selecionar), entrega
+HTTP de WASM/Worker pelo app hospedeiro com conferência de ausência de
+requisições externas, registro do esquema numa versão persistida e
+desempenho com arquivo real. Só com essa evidência a VTX-144 conclui.
 Nenhum modelo de cliente, conta, custo, segredo, dado pessoal ou
 publicação. ROADMAP somente pelo gerador oficial
 `scripts/gerar_roadmap.py`.
