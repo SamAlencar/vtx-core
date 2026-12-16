@@ -165,5 +165,22 @@ class TestRecursos(unittest.TestCase):
                 self.assertTrue(any("substituto" in erro for erro in erros))
 
 
+    def test_curadoria_individual_dos_31_recursos_em_avaliacao(self):
+        caminho = ROOT / "knowledge/ferramentas/recursos.yaml"
+        itens = yaml.safe_load(caminho.read_text(encoding="utf-8"))["recursos"]
+        avaliacao = [r for r in itens if r["status"] == "em avaliação"]
+        self.assertEqual(len(avaliacao), 31)
+        for recurso in avaliacao:
+            with self.subTest(recurso=recurso["id"]):
+                curadoria = recurso.get("curadoria_vtx266")
+                self.assertIsInstance(curadoria, dict)
+                self.assertEqual(curadoria.get("decisao"), "manter_em_avaliacao")
+                self.assertTrue(curadoria.get("motivo", "").strip())
+                self.assertTrue(curadoria.get("resultado", "").strip())
+                self.assertTrue(curadoria.get("evidencia", "").startswith("https://api.github.com/repos/"))
+                self.assertEqual(curadoria.get("verificado_em"), "2026-12-16")
+                self.assertIn("não comprova compatibilidade funcional", curadoria["resultado"])
+
+
 if __name__ == "__main__":
     unittest.main()
