@@ -589,7 +589,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
                 if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57 | PROMOVIDOS_LOTE58 | PROMOVIDOS_LOTE59 | PROMOVIDOS_LOTE60 | PROMOVIDOS_LOTE61 | PROMOVIDOS_LOTE62 | PROMOVIDOS_LOTE63):
-                    self.assertIn("lote 5", item["evidencia"])
+                    self.assertTrue("lote 5" in item["evidencia"] or "lote 63" in item["evidencia"])
                 elif caminho == "knowledge/ferramentas/versoes-pinadas.md":
                     self.assertTrue(item["evidencia"].startswith("Histórico verificável do arquivo:"))
                 else:
@@ -626,7 +626,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             cargas, {"prioritaria_enxuta": 3, "sob_demanda": 131}
         )
         self.assertEqual(
-            sum(item.get("curadoria") == "pendente" for item in documentos), 20
+            sum(item.get("curadoria") == "pendente" for item in documentos), 12
         )
         self.assertEqual(
             sum("curadoria" not in item for item in documentos), 122
