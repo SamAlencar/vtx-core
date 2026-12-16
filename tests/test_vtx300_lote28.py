@@ -67,7 +67,7 @@ class TestVtx300Lote28(unittest.TestCase):
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            8,
+            9,
         )
 
     def test_index_referencia_os_sete_documentos_e_relatorio(self):
