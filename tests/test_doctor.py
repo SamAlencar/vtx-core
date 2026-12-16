@@ -182,5 +182,75 @@ class TestDoctor(unittest.TestCase):
         self.assertTrue(any("falta AGENTS.md" in item for item in problemas))
 
 
+
+class TestDoctorEditor(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.raiz = Path(self.tmp.name)
+        for pasta in (".githooks", "scripts", ".github/hooks", ".github/prompts",
+                      ".github/agents", ".cursor/rules", ".vscode", "agents"):
+            (self.raiz / pasta).mkdir(parents=True, exist_ok=True)
+        (self.raiz / ".githooks/pre-push").write_text("#!/bin/sh\\n", encoding="utf-8")
+        (self.raiz / "scripts/instalar_hooks.sh").write_text("#!/bin/sh\\n", encoding="utf-8")
+        (self.raiz / ".github/hooks/bloquear_segredo.py").write_text("pass\\n", encoding="utf-8")
+        (self.raiz / ".github/hooks/guardrails.json").write_text(
+            json.dumps({"version": 1, "hooks": {"preToolUse": [{"bash": "python3 .github/hooks/bloquear_segredo.py"}]}}),
+            encoding="utf-8")
+        (self.raiz / ".github/prompts/executar.prompt.md").write_text("# Prompt\\n", encoding="utf-8")
+        (self.raiz / ".github/agents/qa.agent.md").write_text("# QA\\n", encoding="utf-8")
+        (self.raiz / ".cursor/rules/base.mdc").write_text("# Regra\\n", encoding="utf-8")
+        (self.raiz / "agents/qa.md").write_text("# QA\\n", encoding="utf-8")
+        (self.raiz / ".vscode/mcp.json").write_text('{"servers": {}}', encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_cinco_categorias_validas_nao_geram_diagnostico(self):
+        problemas = []
+        from scripts.doctor import _diagnosticar_editor
+        _diagnosticar_editor(self.raiz, problemas)
+        self.assertEqual(problemas, [])
+
+    def test_ausencia_de_cada_categoria_indica_correcao_exata(self):
+        from scripts.doctor import _diagnosticar_editor
+        casos = [
+            (".githooks/pre-push", ".githooks/pre-push"),
+            (".cursor/rules/base.mdc", ".cursor/rules"),
+            (".github/prompts/executar.prompt.md", ".github/prompts"),
+            (".github/agents/qa.agent.md", ".github/agents"),
+            ("agents/qa.md", "agents"),
+            (".vscode/mcp.json", ".vscode/mcp.json"),
+        ]
+        for arquivo, esperado in casos:
+            with self.subTest(arquivo=arquivo):
+                caminho = self.raiz / arquivo
+                conteudo = caminho.read_bytes()
+                caminho.unlink()
+                problemas = []
+                _diagnosticar_editor(self.raiz, problemas)
+                self.assertTrue(any(esperado in item for item in problemas), problemas)
+                caminho.parent.mkdir(parents=True, exist_ok=True)
+                caminho.write_bytes(conteudo)
+
+    def test_json_mcp_invalido_e_schema_invalido_sao_diagnosticados(self):
+        from scripts.doctor import _diagnosticar_editor
+        mcp = self.raiz / ".vscode/mcp.json"
+        mcp.write_text("{", encoding="utf-8")
+        problemas = []
+        _diagnosticar_editor(self.raiz, problemas)
+        self.assertTrue(any(".vscode/mcp.json contém JSON inválido" in item for item in problemas))
+        mcp.write_text('{"servers": []}', encoding="utf-8")
+        problemas = []
+        _diagnosticar_editor(self.raiz, problemas)
+        self.assertTrue(any("servers como objeto" in item for item in problemas))
+
+    def test_hook_referencia_script_ausente(self):
+        from scripts.doctor import _diagnosticar_editor
+        (self.raiz / ".github/hooks/bloquear_segredo.py").unlink()
+        problemas = []
+        _diagnosticar_editor(self.raiz, problemas)
+        self.assertTrue(any("bloquear_segredo.py" in item for item in problemas))
+
+
 if __name__ == "__main__":
     unittest.main()
