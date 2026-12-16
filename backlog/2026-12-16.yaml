@@ -1418,3 +1418,31 @@ tarefas:
       (piloto VTX-279). VTX-147 permanece em andamento. ROADMAP somente
       pelo gerador oficial. Sem custo, segredo, dado pessoal, publicação
       ou deploy. Produtor não mescla.
+
+  - id: VTX-030
+    titulo: "Estimativas e planejamento"
+    area: "Base de Conhecimento"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada preparatória em 2026-12-16, sem declarar
+      aceite de Samuel nem calibração. Histórias do incremento 1
+      do med-hub concluídas em 2026-12-16 no
+      SamAlencar/4medco-med-hub (VTX-245 PR #1 merge c3618b30,
+      VTX-246 PR #3 merge e6f9b830, VTX-247 PR #4 merge
+      b8f13a00; CI verde nas HEADs finais e e2e da jornada
+      verde) e relatório de QA (item 7 do plano) preparado em
+      testes/relatorio-qa-incremento-1.md naquele repositório
+      (PR #5, aguardando revisão independente e merge), com
+      limites nomeados: Supabase Free real pendente do Samuel
+      e modelo real do chat futuro/A2. Acompanhamento do §3.2
+      de knowledge/gestao/estimativas.md atualizado para
+      16/12/2026 (5 dias decorridos desde o A2 de 2026-12-11;
+      janela calibrada de aceite 2026-12-24 a 2027-01-02;
+      aceite em 16/12 daria erro de 220%, fora da faixa).
+      Pendências nomeadas: aceite registrado de Samuel sobre o
+      incremento e retrospectiva com prazo real e erro.
+      VTX-030 permanece aguardando, não concluída. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py.
+      Sem custo, A2, deploy, segredo ou dado pessoal. Produtor
+      não mescla.
