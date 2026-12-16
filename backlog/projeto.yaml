@@ -601,9 +601,10 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 92
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: knowledge/processos/pontos-de-aprovacao.md
+  notas: 'VTX-064 concluída com evidência em 2026-12-15: documento reconciliado com o estado real no PR #495 (merge 73c8e6db, parcial nomeada só pelo fechamento formal) e reverificado somente-leitura pela API sobre a main eb845f8b — branches/main protected=true; ruleset 29515867 Proteção da main ativo em refs/heads/main, com bloqueio de exclusão e non-fast-forward, PR obrigatório e checks unittest, lint-python, qualidade e ci-required. Lacunas nomeadas sem maquiagem: required_approving_review_count=0, dismiss_stale_reviews_on_push=false e required_review_thread_resolution=false; revisão independente segue regra de processo, ainda não exigência administrativa. Marcos de PR, merge, release e produção documentados, com publicação exigindo A2 individual do Samuel e merge na main não valendo como release. Evidência em docs/evidencias/vtx-064-fechamento-2026-12-15.md e contrato em tests/test_pontos_aprovacao.py. Lacunas administrativas e teste controlado de recusa de push direto seguem na VTX-250 (em andamento, dependente), sem alteração administrativa ou A2 executado neste fechamento. Sem custo, conta nova, segredo, dado pessoal ou publicação.'
 - id: VTX-065
   titulo: Teste de validação da integração com o Cursor
   fase: F9
