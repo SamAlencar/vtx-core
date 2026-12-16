@@ -96,5 +96,6 @@ tarefas:
       concorrente em ordem canônica, liberação após exceção, retomada e
       liberação parcial. Evidências: commits 68eb88d, 65d71c4, 49c5eca e
       b98919a; INDEX já referencia VTX-297. Ensaios em memória não comprovam
-      broker ou execução distribuída/multi-host. ROADMAP não alterado
-      manualmente; tarefa concluída fica fora da lista gerada de pendências.
+      broker ou execução distribuída/multi-host. O arquivo contém 9
+      métodos de teste unittest. ROADMAP não alterado manualmente; tarefa
+      concluída fica fora da lista gerada de pendências.
