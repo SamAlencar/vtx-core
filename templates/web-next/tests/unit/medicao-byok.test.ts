@@ -114,6 +114,47 @@ describe("medição de tokens e franquia", () => {
     });
   });
 
+  it("rejeita registro com referência com espaços ou timestamp não UTC", () => {
+    const base = {
+      execucaoId: "run_01",
+      usuarioRef: "usr_opaque_01",
+      projetoRef: "prj_opaque_02",
+      modeloRef: "modelo-configurado",
+      tokensEntrada: 100,
+      tokensSaida: 25,
+      tokensEntradaCache: 10,
+      registradoEm: "2026-12-14T12:00:00.000Z",
+    };
+    expect(() => criarRegistroUso({ ...base, usuarioRef: "nome da pessoa" })).toThrow(
+      "referência opaca",
+    );
+    expect(() => criarRegistroUso({ ...base, registradoEm: "14/12/2026 12:00" })).toThrow(
+      "ISO 8601 em UTC",
+    );
+    expect(() => criarRegistroUso({ ...base, registradoEm: "2026-12-14T12:00:00-03:00" })).toThrow(
+      "ISO 8601 em UTC",
+    );
+    // 30 de fevereiro não existe: não pode virar 2 de março em silêncio.
+    expect(() => criarRegistroUso({ ...base, registradoEm: "2026-02-30T12:00:00Z" })).toThrow(
+      "ISO 8601 em UTC",
+    );
+  });
+
+  it("normaliza cache omitido por chamador JavaScript para zero", () => {
+    const semCache = {
+      execucaoId: "run_02",
+      usuarioRef: "usr_opaque_01",
+      projetoRef: "prj_opaque_02",
+      modeloRef: "modelo-configurado",
+      tokensEntrada: 100,
+      tokensSaida: 25,
+      registradoEm: "2026-12-14T12:00:00Z",
+    } as unknown as Parameters<typeof criarRegistroUso>[0];
+    const registro = criarRegistroUso(semCache);
+    expect(registro.tokensEntradaCache).toBe(0);
+    expect(registro.tokensTotais).toBe(125);
+  });
+
   it.each([
     [{ limiteTokens: -1, consumidosTokens: 0, reservadosTokens: 0 }, 1],
     [{ limiteTokens: 10, consumidosTokens: 1.2, reservadosTokens: 0 }, 1],
@@ -149,6 +190,61 @@ describe("BYOK cifrada", () => {
     const envelope = cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, contexto);
     const adulterado = { ...envelope, ciphertext: Buffer.from("alterado").toString("base64") };
     expect(() => decifrarChaveByok("premium", adulterado, chaveMestra, contexto)).toThrow();
+  });
+
+  it("apara o contexto no AAD e recusa campo extra ou com espaços internos", () => {
+    const envelope = cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, {
+      ...contexto,
+      usuarioRef: "  usr_opaque_01  ",
+    });
+    expect(decifrarChaveByok("premium", envelope, chaveMestra, contexto)).toBe("segredo-de-teste");
+    const comExtra = { ...contexto, tenantRef: "outro" } as unknown as ContextoChave;
+    expect(() => cifrarChaveByok("premium", "segredo", chaveMestra, comExtra)).toThrow(
+      "não suportado",
+    );
+    expect(() =>
+      cifrarChaveByok("premium", "segredo", chaveMestra, { ...contexto, provedor: "meu provedor" }),
+    ).toThrow("referência opaca");
+  });
+
+  it("recusa chave do provedor com espaços ou quebra de linha nas pontas", () => {
+    expect(() => cifrarChaveByok("premium", "segredo-de-teste\n", chaveMestra, contexto)).toThrow(
+      "espaços nas pontas",
+    );
+    expect(() => cifrarChaveByok("premium", " segredo-de-teste", chaveMestra, contexto)).toThrow(
+      "espaços nas pontas",
+    );
+  });
+
+  it("recusa envelope malformado antes de decifrar", () => {
+    const envelope = cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, contexto);
+    const casos = [
+      { ...envelope, iv: Buffer.alloc(8).toString("base64") },
+      { ...envelope, tag: Buffer.alloc(8).toString("base64") },
+      { ...envelope, iv: "!!!nao-e-base64!!!" },
+      { ...envelope, ciphertext: "" },
+      { ...envelope, ciphertext: "%%%lixo%%%" },
+    ];
+    for (const caso of casos) {
+      expect(() => decifrarChaveByok("premium", caso, chaveMestra, contexto)).toThrow(
+        "Envelope BYOK inválido",
+      );
+    }
+    const nulo = null as unknown as typeof envelope;
+    expect(() => decifrarChaveByok("premium", nulo, chaveMestra, contexto)).toThrow(
+      "Envelope BYOK inválido",
+    );
+  });
+
+  it("adulteração e contexto divergente geram erro genérico sem vazar segredo", () => {
+    const envelope = cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, contexto);
+    const adulterado = { ...envelope, ciphertext: Buffer.from("alterado").toString("base64") };
+    expect(() => decifrarChaveByok("premium", adulterado, chaveMestra, contexto)).toThrow(
+      "Envelope BYOK inválido ou contexto divergente.",
+    );
+    expect(() =>
+      decifrarChaveByok("premium", envelope, chaveMestra, { ...contexto, provedor: "outro" }),
+    ).toThrow("Envelope BYOK inválido ou contexto divergente.");
   });
 
   it("rejeita chave mestra ausente ou com tamanho incorreto", () => {

@@ -24,8 +24,8 @@
 
    Exemplo de regra inicial: considerar simples pedido estruturado com no máximo uma tool e entrada abaixo de 4.000 caracteres. O limiar é configurável; caracteres não são equivalentes a tokens. Não registrar essa heurística como benchmark ou garantia de qualidade.
 3. **Modelos por configuração.** Use a interface `LanguageModel` do AI SDK; mantenha identificadores de modelo em configuração validada, não em regra de negócio.
-4. **Retry transitório.** Falhas transitórias 429, 5xx e timeout podem ser repetidas dentro do orçamento. O harness atual limita a até 3 tentativas (`TENTATIVAS_TRANSITORIAS = 3`) e desliga retry interno do SDK (`maxRetries: 0`) para evitar multiplicação. O atraso atual é `10 * 2 ** n` ms; não implementa jitter nem leitura de `Retry-After`. A política futura deve acrescentar jitter e respeitar `Retry-After` quando suportado. Não afirmar que jitter já está implementado.
-5. **Falhas permanentes e fallback.** 400/401/403 não devem gerar retry transitório. O harness atual tenta o fallback quando configurado após falha da chamada principal, inclusive autenticação; em 401/403 marca o principal inválido para não insistir nele na mesma execução. Portanto, fallback só deve ser configurado quando explicitamente autorizado para a mesma classificação de dados, região, retenção e orçamento; nunca trocar silenciosamente para contornar credencial inválida ou autorização ausente.
+4. **Retry transitório.** Falhas transitórias 429, 5xx e timeout podem ser repetidas dentro do orçamento. O harness limita a até 3 tentativas (`TENTATIVAS_TRANSITORIAS = 3`) e desliga retry interno do SDK (`maxRetries: 0`) para evitar multiplicação. O atraso (`calcularAtrasoRetryMs`) é backoff exponencial curto (`10 * 2 ** n` ms) com jitter de metade do valor e respeita o `Retry-After` do provedor — segundos ou data HTTP — quando ele for maior, com teto de 60 s e sempre limitado pelo prazo total da execução.
+5. **Falhas permanentes e fallback.** 400/401/403 não devem gerar retry transitório. O harness tenta o fallback após falha da chamada principal, inclusive autenticação; em 401/403 marca o principal inválido para não insistir nele na mesma execução. O fallback só existe com autorização explícita registrada (`FallbackAgente.autorizacao`: mesma classificação de dados, região, retenção e orçamento); autorização ausente ou incompleta é recusada com `REGRA_VIOLADA` antes de qualquer chamada ao modelo — nunca trocar silenciosamente para contornar credencial inválida ou autorização ausente.
 6. **Prazo de ponta a ponta.** Timeout de ponta a ponta: o harness usa `AGENT_TIMEOUT_MS` e `AbortSignal` para limitar a execução inteira, inclusive tools. O timeout cancela a execução e sinaliza às tools.
 7. **Cascata por schema separada do fallback.** `validarSaida` valida a saída completa e lança `ErroAgente("ERRO_INTERNO", ...)`. O fallback do harness cobre falha na chamada ao modelo, não saída fora do schema. A aplicação chamadora pode decidir uma cascata controlada depois da validação, sem repetir efeitos externos. O harness não implementa subida automática de schema: não saída fora do schema.
 8. **Streaming e efeitos.** Streaming serve a texto para pessoa. Para JSON/tool-calling que altera estado, aguarde resposta completa, valide schema, autorização e regras de domínio. Depois de emitir conteúdo, não reiniciar transparentemente a resposta; abortar, marcar a resposta como incompleta e exigir nova tentativa explícita.
@@ -50,25 +50,34 @@ const resultado = await executarAgente({
   objetivo,
   tools,
   modelo: rota.modelo,
-  fallback: fallbackAutorizado,
+  maxTokensSaida: rota.maxTokens,
+  fallback: {
+    modelo: modeloFallbackConfigurado,
+    autorizacao: {
+      classeDados: "interna",
+      regiao: "mesma do principal",
+      retencao: "zero",
+      orcamento: "mesmo teto do principal",
+    },
+  },
 });
 ```
 
-A função retorna classe, referência do modelo, orçamento máximo de saída e motivo da decisão. Não há provedor conectado por esta entrega; a função pura não chama provedor. O limiar padrão de 4.000 caracteres é configurável e não equivale a tokens nem constitui benchmark. `fallbackAutorizado` é apenas ilustrativo: não existe fallback padrão nem autorização inferida pela função.
+A função retorna classe, referência do modelo, orçamento máximo de saída e motivo da decisão. Não há provedor conectado por esta entrega; a função pura não chama provedor. O limiar padrão de 4.000 caracteres é configurável e não equivale a tokens nem constitui benchmark. Não existe fallback padrão nem autorização inferida: quem chama registra a autorização explícita ou o harness recusa o fallback.
 
-O harness de agente atual usa `generateText`; embora exista um adaptador HTTP genérico descrito abaixo, esta entrega não declara streaming operacional no harness de agente nem integra um provedor. O transporte HTTP independente de provedor está em `streaming-sse.ts`: `criarRespostaSseTexto` adapta um `AsyncIterable<string>` a `Response` com `Content-Type: text/event-stream`, serializa cada fragmento como JSON em evento `data` e não interpreta texto como sintaxe SSE. O `AbortSignal` externo produz evento `interrompido` com a contagem já emitida; enquanto a fonte está ociosa, o transporte envia comentários SSE `: keep-alive` a cada 15 s por padrão (intervalo configurável), sem criar eventos de aplicação. Desconexão/cancelamento do leitor aborta a espera pendente, solicita `return()` à fonte e não aguarda um novo fragmento para liberar o consumidor. Erros internos são expostos somente como código genérico `ERRO_STREAMING`, sem propagar mensagens potencialmente sensíveis. O contrato `iterarTextoSeguro` continua responsável por filtrar fragmentos vazios, rejeitar valores não textuais e solicitar `return()` sem bloquear o consumidor. Não há integração com `streamText`, rota Next.js, cliente, provedor ou runtime do produto; o chamador ainda deve conectar uma fonte autorizada e encerrar qualquer resposta parcial sem concatenar fallback/retry.
+O caminho completo do harness usa `generateText` (tools e saída estruturada validadas integralmente). Para texto destinado a pessoa, `transmitirTextoAgente` (`streaming-texto.ts`) usa `streamText` sem tools e sem efeitos, com `maxRetries: 0`, prazo total por `AbortSignal` e cancelamento externo: cada fragmento passa pelo contrato `iterarTextoSeguro` (filtra vazios, rejeita não textuais, solicita `return()` sem bloquear o consumidor) e, depois da primeira emissão, falha, timeout ou cancelamento encerram a resposta como incompleta (`StreamingInterrompidoError` com a contagem emitida), sem fallback nem retry concatenados. Erros do modelo viram `ErroAgente` genérico, sem propagar mensagem do provedor. O transporte HTTP independente de provedor está em `streaming-sse.ts`: `criarRespostaSseTexto` adapta um `AsyncIterable<string>` a `Response` com `Content-Type: text/event-stream`, serializa cada fragmento como JSON em evento `data` e não interpreta texto como sintaxe SSE. O `AbortSignal` externo produz evento `interrompido` com a contagem já emitida; enquanto a fonte está ociosa, o transporte envia comentários SSE `: keep-alive` a cada 15 s por padrão (intervalo configurável), sem criar eventos de aplicação. Desconexão/cancelamento do leitor aborta a espera pendente, solicita `return()` à fonte e não aguarda um novo fragmento para liberar o consumidor. Erros internos são expostos somente como código genérico `ERRO_STREAMING`, sem propagar mensagens potencialmente sensíveis. Não há rota Next.js, cliente nem provedor conectado: conectar um provedor real continua sujeito a A2, e o exemplo executável usa o modelo falso de streaming (`modeloFalsoTextoStream`), sem rede.
 
 ## 4. Checklist
 
 - [x] Critério de roteamento escrito e testado (matriz pedido → classe/modelo), com função pura e testes de fronteira em Vitest.
-- [ ] Modelos em configuração; nenhum nome de modelo fixo na regra de negócio.
-- [ ] Retry transitório limitado a até 3 tentativas; retry do SDK desligado (`maxRetries: 0`); jitter/`Retry-After` ainda são evolução, não comportamento atual do harness.
-- [ ] Prazo total com `AbortSignal` cobrindo tools (`AGENT_TIMEOUT_MS`); limites de passos e tokens.
-- [ ] Fallback configurado somente com autorização explícita para a mesma classe de dados; 401/403 não repetem o modelo principal na execução.
-- [ ] Saída estruturada validada integralmente antes de qualquer efeito; fallback de chamada não é cascata de schema.
-- [ ] Streaming apenas para texto destinado a pessoa; cancelamento interrompe a espera pendente do consumidor e solicita o encerramento do iterador; resposta parcial permanece incompleta.
-- [ ] Logs sem prompt, segredo ou dado pessoal.
-- [ ] Provedor novo, credencial, envio de dados ou plano pago sujeitos a A2 ([governança](../../processos/governanca-e-aprovacoes.md)).
+- [x] Modelos em configuração; nenhum nome de modelo fixo na regra de negócio (o harness recebe referências `LanguageModel`).
+- [x] Retry transitório limitado a até 3 tentativas; retry do SDK desligado (`maxRetries: 0`); jitter e `Retry-After` (segundos ou data HTTP, teto de 60 s) implementados em `calcularAtrasoRetryMs` e testados.
+- [x] Prazo total com `AbortSignal` cobrindo tools (`AGENT_TIMEOUT_MS`); limites de passos (`maxIteracoes`) e de tokens de saída (`maxTokensSaida`).
+- [x] Fallback somente com autorização explícita registrada para a mesma classe de dados, região, retenção e orçamento — recusado antes da chamada se incompleta; 401/403 não repetem o modelo principal na execução.
+- [x] Saída estruturada validada integralmente antes de qualquer efeito; fallback de chamada não é cascata de schema.
+- [x] Streaming apenas para texto destinado a pessoa (`transmitirTextoAgente`, sem tools/efeitos); cancelamento interrompe a espera pendente do consumidor e solicita o encerramento do iterador; resposta parcial permanece incompleta, sem fallback/retry concatenados.
+- [x] Logs sem prompt, segredo ou dado pessoal (o harness só expõe `trace_id` e metadados de execução).
+- [x] Provedor novo, credencial, envio de dados ou plano pago sujeitos a A2 ([governança](../../processos/governanca-e-aprovacoes.md)) — regra vigente; nenhum provedor conectado nesta entrega.
 
 ## 5. Fontes
 
