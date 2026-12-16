@@ -93,22 +93,22 @@ class TestContratoMemoria(unittest.TestCase):
 
     def test_checkpoint_ativo_exige_campos_de_handoff(self):
         path = self._arquivo(
-            "# Contexto ativo\\n- Estado: ativo\\n"
-            "- Incremento / tarefa: VTX-272\\n"
-            "- Objetivo atual: validar retomada\\n"
-            "- Feito com evidência: tests/test_validar_memoria.py\\n"
-            "- Próximo passo exato: executar CI e revisar a HEAD\\n"
-            "- Não repetir: não presumir uso real sem evidência\\n"
-            "- Bloqueios: nenhum\\n- Atualizado em: 2026-12-13\\n"
+            "# Contexto ativo\n- Estado: ativo\n"
+            "- Incremento / tarefa: VTX-272\n"
+            "- Objetivo atual: validar retomada\n"
+            "- Feito com evidência: tests/test_validar_memoria.py\n"
+            "- Próximo passo exato: executar CI e revisar a HEAD\n"
+            "- Não repetir: não presumir uso real sem evidência\n"
+            "- Bloqueios: nenhum\n- Atualizado em: 2026-12-13\n"
         )
         self.assertEqual(validar_checkpoint(path), [])
 
     def test_checkpoint_ativo_incompleto_e_rejeitado(self):
         path = self._arquivo(
-            "# Contexto ativo\\n- Estado: ativo\\n"
-            "- Incremento / tarefa: VTX-272\\n"
-            "- Objetivo atual: <uma frase>\\n"
-            "- Atualizado em: 2026-12-13\\n"
+            "# Contexto ativo\n- Estado: ativo\n"
+            "- Incremento / tarefa: VTX-272\n"
+            "- Objetivo atual: <uma frase>\n"
+            "- Atualizado em: 2026-12-13\n"
         )
         erros = validar_checkpoint(path)
         self.assertTrue(any("Objetivo atual" in erro for erro in erros))
@@ -124,18 +124,18 @@ class TestContratoMemoria(unittest.TestCase):
             self.assertEqual(criado.returncode, 0, criado.stdout + criado.stderr)
             checkpoint = destino / "docs/memoria/contexto-ativo.md"
             checkpoint.write_text(
-                "# Contexto ativo\\n"
-                "- Responsável: agente técnico\\n"
-                "- Revisado em: 2026-12-13\\n"
-                "- Validade (dias): 180\\n"
-                "- Estado: ativo\\n"
-                "- Incremento / tarefa: DEMO-01\\n"
-                "- Objetivo atual: concluir validação de contrato\\n"
-                "- Feito com evidência: src/ e tests/ criados no commit abc1234\\n"
-                "- Próximo passo exato: executar pytest e corrigir falhas\\n"
-                "- Não repetir: reinstalação já concluída, dependências no lockfile\\n"
-                "- Bloqueios: nenhum\\n"
-                "- Atualizado em: 2026-12-13\\n",
+                "# Contexto ativo\n"
+                "- Responsável: agente técnico\n"
+                "- Revisado em: 2026-12-13\n"
+                "- Validade (dias): 180\n"
+                "- Estado: ativo\n"
+                "- Incremento / tarefa: DEMO-01\n"
+                "- Objetivo atual: concluir validação de contrato\n"
+                "- Feito com evidência: src/ e tests/ criados no commit abc1234\n"
+                "- Próximo passo exato: executar pytest e corrigir falhas\n"
+                "- Não repetir: reinstalação já concluída, dependências no lockfile\n"
+                "- Bloqueios: nenhum\n"
+                "- Atualizado em: 2026-12-13\n",
                 encoding="utf-8",
             )
             retomada = subprocess.run(
