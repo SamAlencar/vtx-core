@@ -67,7 +67,7 @@ class TestVtx300Lote53(unittest.TestCase):
         pendentes = [x for x in documentos if x.get("curadoria") == "pendente"]
         completos = [x for x in documentos if x.get("curadoria") != "pendente"]
         self.assertEqual(
-            (len(documentos), len(completos), len(pendentes)), (133, 35, 98)
+            (len(documentos), len(completos), len(pendentes)), (133, 42, 91)
         )
         for item in pendentes:
             for campo in (

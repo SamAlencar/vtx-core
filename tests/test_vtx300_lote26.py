@@ -40,14 +40,19 @@ class TestVtx300Lote26(unittest.TestCase):
         for caminho in DOCUMENTOS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho == "knowledge/operacao/devops-sre.md":  # promovido no lote 54 com evidência formal
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertEqual(item["uso"]["classe"], "operacional")
                 self.assertEqual(item["uso"]["carga"], "sob_demanda")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
-                    self.assertNotIn(campo, item)
+                if caminho != "knowledge/operacao/devops-sre.md":
+                    for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                        self.assertNotIn(campo, item)
 
 
 if __name__ == "__main__":
