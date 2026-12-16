@@ -396,3 +396,34 @@ tarefas:
       ocupou o 112 com a VTX-153; sem registro: 11 na fila VTX-300). Sem A2
       novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+
+  - id: VTX-159
+    titulo: "Quantitativos e memoriais gerados a partir do IFC"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Skill
+      .cursor/skills/ifc-quantitativos/ com extrator somente-leitura
+      em biblioteca padrão (core/vtx_ifc/quantitativos.py): extrai
+      IfcElementQuantity ligado ao elemento ou herdado do tipo,
+      com unidade declarada (sem unidade, diz unidade do projeto
+      em vez de presumir metro), totaliza por quantidade/unidade,
+      gera XLSX (detalhe por elemento e totais) e rascunho de
+      memorial com checklist de revisão do projetista. Fail-closed:
+      referência quebrada, valor inválido e duplicidade são erro
+      nomeado; conjunto órfão e elemento sem quantidades são
+      explícitos e quantidade ausente nunca é estimada. Teste em
+      modelo de exemplo sintético (duas paredes, laje, porta sem
+      quantidades, conjunto órfão) em
+      tests/test_ifc_quantitativos.py, 9 testes; evidência em
+      docs/evidencias/vtx-159-quantitativos-ifc-2026-12-16.md.
+      Limites: modelo real de cliente, memorial assinado e
+      responsabilidade técnica são do projeto concreto e do
+      projetista; sem texto de norma. Dependência VTX-145 já na
+      main (fechamento formal no PR #522). ROADMAP somente pelo
+      gerador oficial scripts/gerar_roadmap.py (64 → 63 pendentes
+      na ressincronização da cadeia sequencial com a main b72a0b53). Sem A2 novo, custo,
+      conta, segredo, dado pessoal ou publicação. Produtor não
+      mescla.

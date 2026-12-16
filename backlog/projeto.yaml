@@ -1692,12 +1692,12 @@ tarefas:
   fase: F13
   area: Domínio BIM
   prioridade: 108
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: '.cursor/skills/ifc-quantitativos/'
   depende_de:
   - VTX-145
-  notas: 'Extrair quantidades (IfcElementQuantity) para XLSX e montar memoriais descritivos com revisão do projetista. Sem copiar texto de norma. Aceite: skill com teste em modelo de exemplo. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TC-129, TD-085. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'Extrair quantidades (IfcElementQuantity) para XLSX e montar memoriais descritivos com revisão do projetista. Sem copiar texto de norma. Aceite: skill com teste em modelo de exemplo. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TC-129, TD-085. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem.  Fechamento em 2026-12-16: skill .cursor/skills/ifc-quantitativos/ com extrator somente-leitura em biblioteca padrão (core/vtx_ifc/quantitativos.py) que extrai IfcElementQuantity por elemento/tipo para XLSX (detalhe e totais) e rascunho de memorial com revisão do projetista, fail-closed e sem inventar quantidade ausente; 9 testes em modelo de exemplo sintético em tests/test_ifc_quantitativos.py e evidência docs/evidencias/vtx-159-quantitativos-ifc-2026-12-16.md. Modelo real de cliente, memorial assinado e responsabilidade técnica seguem do projeto concreto; sem texto de norma.'
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-160
