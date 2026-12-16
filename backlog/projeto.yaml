@@ -209,9 +209,9 @@ tarefas:
   area: Base de Conhecimento
   prioridade: 18
   tamanho: M
-  status: em andamento
+  status: concluído
   entregavel: knowledge/processos/engenharia-de-requisitos.md
-  notas: 'Documento ampliado com IDs estáveis, ciclo de vida, registro mínimo, verificação versus validação, matriz de rastreabilidade, NFRs mensuráveis e controle de baseline. Testes de contrato adicionados; CI e revisão independente pendentes.'
+  notas: 'Documento ampliado com IDs estáveis, ciclo de vida, registro mínimo, verificação versus validação, matriz de rastreabilidade, NFRs mensuráveis e controle de baseline (PR #216, merge fb33ac2d, com CI e revisão independente). Fechamento em 2026-12-15: exercício sintético ponta a ponta aplicando o documento em docs/evidencias/vtx-011-exercicio-requisitos-2026-12-15.md, com testes de consistência em tests/test_engenharia_requisitos.py. Uso em projeto real acontece nas tarefas de fluxo que consomem o documento; não é aceite da VTX-011.'
 
 - id: VTX-012
   titulo: Scrum e Kanban adaptados a agentes
@@ -2178,10 +2178,10 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 80
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: AGENTS.md + .cursor/rules/papeis/
-  notas: 'Fusão das VTX-053 a VTX-056 (auditoria §5). Objetivo: não recriar uma terceira camada; só enriquecer o que o uso real (med-hub ou entrega) mostrar que falta. Arquivos afetados: AGENTS.md, .cursor/rules/papeis/. Critério de aceite: uma lacuna observada em projeto real vira ajuste pontual nas regras já existentes, com teste de caminhos se couber; as tarefas 053 a 056 permanecem canceladas.'
+  notas: 'Fusão das VTX-053 a VTX-056 (auditoria §5). Objetivo: não recriar uma terceira camada; só enriquecer o que o uso real (med-hub ou entrega) mostrar que falta. Arquivos afetados: AGENTS.md, .cursor/rules/papeis/. Critério de aceite: uma lacuna observada em projeto real vira ajuste pontual nas regras já existentes, com teste de caminhos se couber; as tarefas 053 a 056 permanecem canceladas. Concluída com evidência em 2026-12-15/16: a lacuna observada na operação real foi valor sintético de teste em formato de credencial (PR #502/VTX-293, regra generic-api-key; PR #507/VTX-139, regra curl-auth-header) fazendo o gitleaks, que varre todas as refs, derrubar o CI de PRs alheios e exigir fingerprint exato no .gitleaksignore; as regras vigentes só diziam sem segredo. Ajuste pontual sem terceira camada: AGENTS.md (Conduta) e .cursor/rules/papeis/execucao.mdc orientam montar valor sintético em tempo de execução, nunca como literal, com fingerprint só para falso positivo histórico exato e justificado. Evidência em docs/evidencias/vtx-206-lacuna-valor-sintetico-2026-12-15.md; testes de contrato e de caminhos em tests/test_agents_md.py, incluindo VTX-053 a VTX-056 canceladas. ROADMAP regenerado só pelo gerador oficial no mesmo diff. Sem A2, custo, conta nova, segredo, dado pessoal ou publicação; produtor não mescla.'
 
 - id: VTX-207
   titulo: Detalhar agents/*.md quando um projeto real mostrar a lacuna
