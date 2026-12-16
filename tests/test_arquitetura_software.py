@@ -62,7 +62,7 @@ class TestArquiteturaSoftware(unittest.TestCase):
     def test_limites_e_rastreabilidade_estao_explicitos(self):
         for termo in (
             "inteiramente fictício",
-            "não representa arquitetura implantada",
+            "Não representa arquitetura implantada",
             "Riscos e rastreabilidade",
             "não solicita nem registra aprovação A2",
             "Nenhuma decisão de produção",
