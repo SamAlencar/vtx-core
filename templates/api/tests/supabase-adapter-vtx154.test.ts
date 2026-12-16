@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { prepararUploadAssinado } from "../src/armazenamento/url-assinada.ts";
 import { criarDependenciasSupabase, type ClienteSupabaseArmazenamento } from "../src/armazenamento/supabase-adapter.ts";
 
 const projeto = "33333333-3333-4333-8333-333333333333";
@@ -22,32 +23,28 @@ function cliente(role: string | null = "owner") {
     data: nome === "vtx_storage_reservar_upload" ? reserva : true,
     error: null,
   }));
-  const createSignedUploadUrl = vi.fn(async () => ({
-    data: { signedUrl: "https://storage.invalid/upload/signed-token-sintetico" }, error: null,
-  }));
   const createSignedUrl = vi.fn(async () => ({
     data: { signedUrl: "https://storage.invalid/download/signed-token-sintetico" }, error: null,
   }));
-  const storageFrom = vi.fn(() => ({ createSignedUploadUrl, createSignedUrl }));
+  const storageFrom = vi.fn(() => ({ createSignedUrl }));
   const result: ClienteSupabaseArmazenamento = { from, rpc, storage: { from: storageFrom } };
-  return { result, from, rpc, storageFrom, createSignedUploadUrl, createSignedUrl };
+  return { result, from, rpc, storageFrom, createSignedUrl };
 }
 
-describe("adaptador concreto Supabase Storage VTX-154", () => {
-  it("usa cliente autenticado para membership/reserva e service_role apenas para assinar upload", async () => {
+describe("adaptador Supabase Storage VTX-154", () => {
+  it("usa cliente autenticado para membership/reserva e consulta metadados sob RLS", async () => {
     const user = cliente("editor");
     const service = cliente();
     const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
     await deps.autorizarProjeto({ projectId: projeto, requestedBy: usuario });
     const reservado = await deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 4096, ttlSeconds: 600 });
-    const assinado = await deps.criarUrlAssinada({ objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 600, upsert: false });
     expect(reservado).toEqual({ reservationId: reserva });
-    expect(assinado).toEqual({ signedUrl: "https://storage.invalid/upload/signed-token-sintetico", expiresAt: agora / 1000 + 600 });
     expect(user.rpc).toHaveBeenCalledWith("vtx_storage_reservar_upload", {
       p_project_id: projeto, p_size_bytes: 4096, p_ttl: "600 seconds",
     });
-    expect(user.createSignedUploadUrl).not.toHaveBeenCalled();
-    expect(service.createSignedUploadUrl).toHaveBeenCalledWith(chave, { upsert: false });
+    await expect(deps.resolverObjeto({ projectId: projeto, objectId: objeto })).resolves.toEqual({ objectKey: chave });
+    expect(user.from).toHaveBeenCalledWith("vtx_storage_objects");
+    expect(service.from).not.toHaveBeenCalled();
   });
 
   it.each(["viewer", null, "unknown"])("nega upload sem papel owner/editor (%s)", async (role) => {
@@ -56,23 +53,38 @@ describe("adaptador concreto Supabase Storage VTX-154", () => {
     const deps = criarDependenciasSupabase(user.result, service.result);
     await expect(deps.autorizarProjeto({ projectId: projeto, requestedBy: usuario })).rejects.toThrow("projeto não autorizado");
     expect(user.rpc).not.toHaveBeenCalled();
-    expect(service.createSignedUploadUrl).not.toHaveBeenCalled();
+    expect(service.storageFrom).not.toHaveBeenCalled();
   });
 
-  it("permite leitura viewer e consulta metadados com o cliente sob RLS", async () => {
-    const user = cliente("viewer");
+  it("bloqueia upload porque o token Supabase dura 2h, sem emitir credencial incompatível", async () => {
+    const user = cliente("editor");
     const service = cliente();
-    const deps = criarDependenciasSupabase(user.result, service.result);
-    await expect(deps.autorizarLeitura({ projectId: projeto, requestedBy: usuario })).resolves.toBeUndefined();
-    await expect(deps.resolverObjeto({ projectId: projeto, objectId: objeto })).resolves.toEqual({ objectKey: chave });
-    expect(user.from).toHaveBeenCalledWith("vtx_storage_objects");
-    expect(service.from).not.toHaveBeenCalled();
+    const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
+    await expect(deps.criarUrlAssinada({
+      objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 600, upsert: false,
+    })).rejects.toThrow("validade fixa de 2 horas excede o limite de 10 minutos");
+    expect(service.storageFrom).not.toHaveBeenCalled();
   });
 
-  it("assina download no cliente privilegiado e limita validade a cinco minutos", async () => {
+  it("libera a reserva se a emissão incompatível falhar na orquestração", async () => {
+    const user = cliente("editor");
+    const service = cliente();
+    const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
+    await expect(prepararUploadAssinado({
+      projectId: projeto, requestedBy: usuario, sizeBytes: 4096, contentType: "application/octet-stream",
+    }, deps)).rejects.toThrow("validade fixa de 2 horas");
+    expect(user.rpc).toHaveBeenCalledWith("vtx_storage_reservar_upload", {
+      p_project_id: projeto, p_size_bytes: 4096, p_ttl: "600 seconds",
+    });
+    expect(user.rpc).toHaveBeenCalledWith("vtx_storage_liberar_upload", { p_reservation_id: reserva });
+    expect(service.storageFrom).not.toHaveBeenCalled();
+  });
+
+  it("permite leitura viewer e assina download no cliente privilegiado por até cinco minutos", async () => {
     const user = cliente("viewer");
     const service = cliente();
     const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
+    await expect(deps.autorizarLeitura({ projectId: projeto, requestedBy: usuario })).resolves.toBeUndefined();
     await expect(deps.criarUrlDownload({ objectKey: chave, expiresInSeconds: 300, download: false }))
       .resolves.toEqual({ signedUrl: "https://storage.invalid/download/signed-token-sintetico", expiresAt: agora / 1000 + 300 });
     expect(service.createSignedUrl).toHaveBeenCalledWith(chave, 300, { download: false });
@@ -96,16 +108,5 @@ describe("adaptador concreto Supabase Storage VTX-154", () => {
     const deps = criarDependenciasSupabase(user.result, service.result);
     await expect(deps.reservar({ projectId: projeto, requestedBy: usuario, sizeBytes: 10, ttlSeconds: 600 }))
       .rejects.toThrow("operação de armazenamento indisponível");
-  });
-
-  it("rejeita URL insegura e chave física fora do formato", async () => {
-    const user = cliente();
-    const service = cliente();
-    service.createSignedUploadUrl.mockResolvedValueOnce({ data: { signedUrl: "http://storage.invalid/signed" }, error: null });
-    const deps = criarDependenciasSupabase(user.result, service.result, { agora: () => agora });
-    await expect(deps.criarUrlAssinada({ objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 600, upsert: false }))
-      .rejects.toThrow("operação de armazenamento indisponível");
-    await expect(deps.criarUrlAssinada({ objectKey: "../fora", contentType: "application/octet-stream", expiresInSeconds: 600, upsert: false }))
-      .rejects.toThrow("chave de objeto ou política de upload inválida");
   });
 });

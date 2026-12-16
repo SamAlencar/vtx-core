@@ -2,7 +2,7 @@
 
 ## 1.8.0 — 2026-12-15
 
-- Adicionado adaptador Supabase Storage que separa cliente autenticado (membership, RLS e RPCs de reserva/liberação) de cliente privilegiado (somente emissão de URLs assinadas), com testes sintéticos. A conexão e a persistência reais permanecem pendentes.
+- Adicionado adaptador Supabase Storage para membership/RLS, reserva/liberação e download assinado com cliente privilegiado isolado. Upload assinado permanece fail-closed: a validade fixa de 2 horas do Supabase excede o teto de 10 minutos da orquestração; testes sintéticos e evidência registram o bloqueio. Conexão e persistência reais permanecem pendentes.
 
 ## 1.7.0 — 2026-12-15
 

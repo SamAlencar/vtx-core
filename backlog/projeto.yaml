@@ -1610,7 +1610,11 @@ tarefas:
     HEAD final. Persistência real, RLS comportamental, concorrência e
     upload/download sintéticos continuam bloqueados pelo projeto Supabase
     Free de desenvolvimento não identificado; Cloudflare Pages só será
-    necessário para validação hospedada posterior.
+    necessário para validação hospedada posterior. O adaptador concreto foi
+    preparado no PR #484, mas upload assinado permanece fail-closed: a URL
+    Supabase tem validade fixa de 2 horas, incompatível com o teto de 10 min.
+    Falta decisão de Samuel entre manter 10 min e adotar upload server-proxy,
+    ou revisar coordenadamente validade/reserva/expiração/limpeza para 2 horas.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

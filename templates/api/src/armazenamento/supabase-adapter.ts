@@ -1,11 +1,11 @@
 import type { DependenciasDownloadAssinado, DependenciasUploadAssinado } from "./url-assinada.ts";
 
 const BUCKET_PADRAO = "vtx-project-files";
+const BLOQUEIO_UPLOAD = "upload assinado Supabase bloqueado: validade fixa de 2 horas excede o limite de 10 minutos";
 type Resultado<T> = { data: T | null; error: unknown | null };
 type Consulta = { eq(coluna: string, valor: string): Consulta; maybeSingle(): PromiseLike<Resultado<unknown>> };
 type Tabela = { select(colunas: string): Consulta };
 type StorageBucket = {
-  createSignedUploadUrl(caminho: string, opcoes: { upsert: false }): Promise<Resultado<{ signedUrl?: string }>>;
   createSignedUrl(caminho: string, validadeSegundos: number, opcoes: { download: false }): Promise<Resultado<{ signedUrl?: string }>>;
 };
 export type ClienteSupabaseArmazenamento = {
@@ -43,10 +43,12 @@ function chaveValida(valor: string): boolean {
 }
 
 /**
- * Adapta clientes Supabase já construídos às portas de upload/download.
- * userClient deve carregar o JWT da sessão autenticada; serviceClient deve
- * usar service_role e permanecer exclusivamente no backend.
- * Nenhum cliente é criado e nenhuma chamada externa ocorre na construção.
+ * Adapta clientes Supabase já construídos às portas de armazenamento.
+ * userClient carrega o JWT da sessão autenticada; serviceClient usa service_role
+ * e permanece exclusivamente no backend. Nenhum cliente é criado aqui.
+ *
+ * Upload assinado permanece fail-closed: Supabase fixa a validade desse token
+ * em 2 horas, acima do limite de 10 minutos da orquestração VTX-154.
  */
 export function criarDependenciasSupabase(
   userClient: ClienteSupabaseArmazenamento,
@@ -106,14 +108,9 @@ export function criarDependenciasSupabase(
           !Number.isSafeInteger(input.expiresInSeconds) || input.expiresInSeconds < 1 || input.expiresInSeconds > 600) {
         throw new Error("chave ou validade de upload inválida");
       }
-      let resultado: Resultado<{ signedUrl?: string }>;
-      try {
-        resultado = await serviceClient.storage.from(bucket).createSignedUploadUrl(input.objectKey, { upsert: false });
-      } catch {
-        throw falhaProvedor();
-      }
-      const dados = exigirSucesso(resultado);
-      return { signedUrl: exigirUrl(dados.signedUrl), expiresAt: Math.floor(agora() / 1000) + input.expiresInSeconds };
+      // Não chama o provedor: o token Supabase seria válido por 2h e não pode
+      // cumprir o teto de 10 min nem ser revogado individualmente.
+      throw new Error(BLOQUEIO_UPLOAD);
     },
     async liberar(reservationId) {
       if (!uuid(reservationId)) throw new Error("identificador de reserva inválido");
