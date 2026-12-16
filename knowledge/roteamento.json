@@ -498,6 +498,36 @@
       "prompt": "executar-tarefa"
     },
     {
+      "caminho": "knowledge/processos/concorrencia-e-filas.md",
+      "gatilhos": [
+        "coordenar tarefas concorrentes",
+        "organizar fila de tarefas",
+        "evitar deadlock entre tarefas"
+      ],
+      "palavras_chave": [
+        "concorrência",
+        "filas",
+        "locks",
+        "deadlock",
+        "timeout",
+        "retry",
+        "quarentena"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "tarefas e recursos exclusivos identificados"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-15",
+      "exemplo_canonico": "tests/test_concorrencia_tarefas.py",
+      "quando_nao_usar": "Não substitui isolamento entre clientes, autorização ou implementação de broker/fila distribuída.",
+      "prompt": "executar-tarefa"
+    },
+    {
       "caminho": "knowledge/processos/capacidade-e-escalacao.md",
       "gatilhos": [
         "saber meu limite de contexto",
@@ -746,6 +776,10 @@
     {
       "consulta": "passar trabalho para outro agente handoff fluxo entre agentes",
       "esperado": "knowledge/processos/fluxo-entre-agentes.md"
+    },
+    {
+      "consulta": "coordenar tarefas concorrentes filas locks deadlock timeout",
+      "esperado": "knowledge/processos/concorrencia-e-filas.md"
     },
     {
       "consulta": "saber meu limite de contexto capacidade do agente escalação",
