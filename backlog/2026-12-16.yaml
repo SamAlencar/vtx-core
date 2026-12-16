@@ -60,7 +60,7 @@ tarefas:
     status: "concluído"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Fechamento em 2026-12-16 sobre a main 025e7a14 (74 pendentes, pós-#519/VTX-151; largada em 6523754f):
+      Fechamento em 2026-12-16 sobre a main d9f7a08b (74 pendentes, pós-#525/VTX-017; largada em 6523754f):
       dependências VTX-100 e VTX-025 concluídas. Modelo de permissões em
       knowledge/engenharia/saas-multitenant-auth.md — organização como
       inquilino (organizacao_id em toda linha), projetos por organização,
