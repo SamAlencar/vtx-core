@@ -33,10 +33,10 @@ class TestVtx300Lote38(unittest.TestCase):
             linhas = list(csv.DictReader(arquivo))
 
         caminhos = [linha["caminho"] for linha in linhas]
-        self.assertEqual(len(pendentes), 50)
+        self.assertEqual(len(pendentes), 40)
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 50 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59.
+        # Matriz histórica de 104 = 40 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
             "knowledge/engenharia/ia/medicao-tokens-byok.md",
@@ -105,7 +105,19 @@ class TestVtx300Lote38(unittest.TestCase):
             "knowledge/processos/pacote-de-contexto.md",
             "knowledge/tecnologia/design-de-apis.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59)
+        promovidos_lote60 = {
+            "knowledge/engenharia/padroes-de-codigo.md",
+            "knowledge/engenharia/testes-e-qualidade.md",
+            "knowledge/tecnologia/modelagem-de-dados.md",
+            "knowledge/tecnologia/frontend-web.md",
+            "knowledge/tecnologia/mobile.md",
+            "knowledge/tecnologia/ux-ui-acessibilidade.md",
+            "knowledge/operacao/hospedagem-por-cliente.md",
+            "knowledge/processos/fluxos/agente-ia.md",
+            "knowledge/processos/fluxos/site-landing-page.md",
+            "knowledge/processos/fluxos/app-mobile.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60)
 
         contagens = Counter(linha["status"] for linha in linhas)
         self.assertEqual(

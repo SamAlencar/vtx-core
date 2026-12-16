@@ -71,8 +71,8 @@ class TestVtx300Lote36(unittest.TestCase):
         caminhos = [linha["caminho"] for linha in linhas]
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 50 pendentes atuais + 6 promovidos no
-        # lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 com evidência formal e 10 no lote 57, 10 no lote 58 e 10 no lote 59 com evidência retrospectiva (2026-12-16).
+        # Matriz histórica de 104 = 40 pendentes atuais + 6 promovidos no
+        # lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 com evidência formal e 10 no lote 57, 10 no lote 58 e 10 no lote 59 e 10 no lote 60 com evidência retrospectiva (2026-12-16).
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
             "knowledge/engenharia/ia/medicao-tokens-byok.md",
@@ -141,8 +141,20 @@ class TestVtx300Lote36(unittest.TestCase):
             "knowledge/processos/pacote-de-contexto.md",
             "knowledge/tecnologia/design-de-apis.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59)
-        self.assertEqual(len(pendentes), 50)
+        promovidos_lote60 = {
+            "knowledge/engenharia/padroes-de-codigo.md",
+            "knowledge/engenharia/testes-e-qualidade.md",
+            "knowledge/tecnologia/modelagem-de-dados.md",
+            "knowledge/tecnologia/frontend-web.md",
+            "knowledge/tecnologia/mobile.md",
+            "knowledge/tecnologia/ux-ui-acessibilidade.md",
+            "knowledge/operacao/hospedagem-por-cliente.md",
+            "knowledge/processos/fluxos/agente-ia.md",
+            "knowledge/processos/fluxos/site-landing-page.md",
+            "knowledge/processos/fluxos/app-mobile.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60)
+        self.assertEqual(len(pendentes), 40)
 
         exclusoes = {
             linha["caminho"]: linha

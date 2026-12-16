@@ -32,7 +32,7 @@ class TestVtx300Lote42(unittest.TestCase):
             if item.get("curadoria") == "pendente"
         ]
         caminhos_catalogo = [item["caminho"] for item in pendentes_lista]
-        self.assertEqual(len(pendentes_lista), 50)
+        self.assertEqual(len(pendentes_lista), 40)
         self.assertEqual(len(caminhos_catalogo), len(set(caminhos_catalogo)))
         pendentes = {item["caminho"]: item for item in pendentes_lista}
 
@@ -41,7 +41,7 @@ class TestVtx300Lote42(unittest.TestCase):
 
         caminhos_matriz = {linha["caminho"] for linha in linhas}
         self.assertEqual(len(linhas), 104)
-        # Matriz histórica de 104 = 50 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59;
+        # Matriz histórica de 104 = 40 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60;
         # o contrato abaixo segue valendo para os pendentes atuais.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
@@ -111,11 +111,23 @@ class TestVtx300Lote42(unittest.TestCase):
             "knowledge/processos/pacote-de-contexto.md",
             "knowledge/tecnologia/design-de-apis.md",
         }
-        self.assertEqual(caminhos_matriz, set(pendentes) | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59)
+        promovidos_lote60 = {
+            "knowledge/engenharia/padroes-de-codigo.md",
+            "knowledge/engenharia/testes-e-qualidade.md",
+            "knowledge/tecnologia/modelagem-de-dados.md",
+            "knowledge/tecnologia/frontend-web.md",
+            "knowledge/tecnologia/mobile.md",
+            "knowledge/tecnologia/ux-ui-acessibilidade.md",
+            "knowledge/operacao/hospedagem-por-cliente.md",
+            "knowledge/processos/fluxos/agente-ia.md",
+            "knowledge/processos/fluxos/site-landing-page.md",
+            "knowledge/processos/fluxos/app-mobile.md",
+        }
+        self.assertEqual(caminhos_matriz, set(pendentes) | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60)
 
         for linha in linhas:
             caminho = linha["caminho"]
-            if caminho in promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59:
+            if caminho in promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60:
                 continue
             item = pendentes[caminho]
             with self.subTest(caminho=caminho):
