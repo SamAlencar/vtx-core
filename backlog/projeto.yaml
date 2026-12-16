@@ -2986,7 +2986,7 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 46
-  status: em andamento
+  status: concluído
   entregavel: scripts/doctor.py (extensão da VTX-270)
   notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Complementa a VTX-270 no mesmo comando e arquivo; não criar segundo Doctor. Escopo desta tarefa: hooks, regras, prompts, agentes e MCP do editor, com diagnóstico e correção exata de cada falha. Aceite: Doctor confere hooks, regras, prompts, agentes e MCP, aponta a correção exata de cada falha e tem testes que cobrem ausência e configuração válida de cada categoria.'
 - id: VTX-285

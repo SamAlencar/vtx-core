@@ -284,7 +284,7 @@ tarefas:
   - id: VTX-284
     titulo: "Health check de abertura do editor"
     area: "Integração Cursor"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-produtor"
     notas: |
       Incremento no Doctor único scripts/doctor.py: valida hooks versionados
@@ -294,7 +294,14 @@ tarefas:
       correção concreta; testes contratuais cobrem configuração válida,
       ausência das categorias, JSON inválido/schema inválido e hook sem script.
       Evidência: docs/evidencias/vtx-284-health-check-editor-2026-12-15.md.
-      Limite: não inicia editor/MCP nem prova carregamento real; CI, revisão
-      independente e evidência de abertura real continuam pendentes. Doctor é
+      Revisão independente corrigiu o CI vermelho (import json ausente nos
+      testes), passou a exigir permissão de execução do hook/instalador com
+      correção chmod exata, validou todos os comandos de guardrails.json e
+      cada servidor MCP (command ou url), com testes novos; 13 testes do
+      Doctor OK localmente. Aceite mestre coberto: cinco categorias
+      conferidas no Doctor único, correção exata por falha e testes de
+      ausência e configuração válida por categoria. Limite nomeado: não
+      inicia editor/MCP nem prova carregamento real no editor — isso é o
+      piloto VTX-279, fora do aceite desta tarefa. Doctor é
       somente leitura. Sem custo, instalação, segredo, publicação, deploy,
       dado pessoal ou A2. Produtor não mescla.

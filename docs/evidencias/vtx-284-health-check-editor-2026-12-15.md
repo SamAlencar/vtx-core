@@ -31,8 +31,12 @@ JSON MCP inválido/schema inválido e referência de hook sem script.
 - O escopo não valida disponibilidade externa de servidores MCP nem se o
   editor realmente carregou regras/agentes; isso exigiria abrir o editor e
   evidência operacional.
-- A execução local da suíte não foi realizada nesta sessão de integração via
-  API. CI e revisão independente na HEAD exata permanecem gates obrigatórios.
+- Revisão independente: corrigido o import `json` ausente nos testes (causa
+  do CI vermelho), exigida permissão de execução de hook/instalador com
+  correção `chmod +x` exata, validados todos os eventos de
+  `guardrails.json` e cada servidor MCP (`command` ou `url`); 13 testes de
+  `tests/test_doctor.py` OK localmente e CI verde na HEAD final exata é o
+  gate do veredito.
 - Não houve custo, instalação, credenciais, alteração global, publicação,
   deploy, dado pessoal ou decisão A2.
 - Produtor não mescla; auto-merge permanece proibido.

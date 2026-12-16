@@ -1,6 +1,7 @@
 """Testes contratuais do Doctor de ambiente (VTX-270)."""
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,7 +40,9 @@ class TestDoctor(unittest.TestCase):
                       ".github/agents", ".cursor/rules", ".vscode", "agents"):
             (self.raiz / pasta).mkdir(parents=True, exist_ok=True)
         (self.raiz / ".githooks/pre-push").write_text("#!/bin/sh\n", encoding="utf-8")
+        (self.raiz / ".githooks/pre-push").chmod(0o755)
         (self.raiz / "scripts/instalar_hooks.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+        (self.raiz / "scripts/instalar_hooks.sh").chmod(0o755)
         (self.raiz / ".github/hooks/bloquear_segredo.py").write_text("pass\n", encoding="utf-8")
         (self.raiz / ".github/hooks/guardrails.json").write_text(
             json.dumps({"version": 1, "hooks": {"preToolUse": [{"bash": "python3 .github/hooks/bloquear_segredo.py"}]}}),
@@ -197,7 +200,6 @@ class TestDoctor(unittest.TestCase):
         self.assertTrue(any("falta AGENTS.md" in item for item in problemas))
 
 
-
 class TestDoctorEditor(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -206,7 +208,9 @@ class TestDoctorEditor(unittest.TestCase):
                       ".github/agents", ".cursor/rules", ".vscode", "agents"):
             (self.raiz / pasta).mkdir(parents=True, exist_ok=True)
         (self.raiz / ".githooks/pre-push").write_text("#!/bin/sh\n", encoding="utf-8")
+        (self.raiz / ".githooks/pre-push").chmod(0o755)
         (self.raiz / "scripts/instalar_hooks.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+        (self.raiz / "scripts/instalar_hooks.sh").chmod(0o755)
         (self.raiz / ".github/hooks/bloquear_segredo.py").write_text("pass\n", encoding="utf-8")
         (self.raiz / ".github/hooks/guardrails.json").write_text(
             json.dumps({"version": 1, "hooks": {"preToolUse": [{"bash": "python3 .github/hooks/bloquear_segredo.py"}]}}),
@@ -258,6 +262,23 @@ class TestDoctorEditor(unittest.TestCase):
         problemas = []
         _diagnosticar_editor(self.raiz, problemas)
         self.assertTrue(any("servers como objeto" in item for item in problemas))
+
+    def test_hook_sem_permissao_de_execucao_indica_chmod(self):
+        from scripts.doctor import _diagnosticar_editor
+        (self.raiz / ".githooks/pre-push").chmod(0o644)
+        problemas = []
+        _diagnosticar_editor(self.raiz, problemas)
+        self.assertTrue(any("chmod +x .githooks/pre-push" in item for item in problemas), problemas)
+
+    def test_servidor_mcp_sem_command_ou_url_eh_diagnosticado(self):
+        from scripts.doctor import _diagnosticar_editor
+        (self.raiz / ".vscode/mcp.json").write_text(
+            json.dumps({"servers": {"quebrado": {"args": []}, "ok": {"command": "uvx"}}}),
+            encoding="utf-8")
+        problemas = []
+        _diagnosticar_editor(self.raiz, problemas)
+        self.assertTrue(any("servidor MCP 'quebrado'" in item for item in problemas), problemas)
+        self.assertFalse(any("servidor MCP 'ok'" in item for item in problemas), problemas)
 
     def test_hook_referencia_script_ausente(self):
         from scripts.doctor import _diagnosticar_editor
