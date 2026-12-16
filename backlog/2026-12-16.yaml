@@ -17,5 +17,6 @@ tarefas:
       inventário/cobertura de ativos fora do Git, classificação/frequência/
       retenção por classe, metas de RPO/RTO (destino com custo é A2) e
       ensaio operacional de restauração documentado. Sem custo, conta,
-      credencial, segredo, dado pessoal ou alteração de produção. Status permanece em andamento; ROADMAP não
-      foi editado manualmente.
+      credencial, segredo, dado pessoal ou alteração de produção. Status permanece em andamento; ROADMAP
+      regenerado só pelo gerador oficial (o diário novo muda a data-base
+      da previsão).
