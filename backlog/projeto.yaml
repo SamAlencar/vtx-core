@@ -3025,9 +3025,9 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 39
-  status: a fazer
+  status: concluído
   entregavel: scripts/partida.py + doctor na abertura
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Um comando instala hooks, confere ferramentas, valida o ambiente e diz o próximo passo; abrir o editor sem conhecimento prévio deixa o time pronto.'
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Um comando instala hooks, confere ferramentas, valida o ambiente e diz o próximo passo; abrir o editor sem conhecimento prévio deixa o time pronto. Concluída com evidência em 2026-12-16 (docs/evidencias/vtx-277-fechamento-partida-2026-12-16.md): partida valida estrutura completa (inclui doctor, hook versionado e tarefa de abertura), exige Git e Python 3.12+, executa o Doctor antes de instalar o hook pre-push sem sobrescrever terceiros e de forma idempotente, informa o próximo passo e é agendada em folderOpen com python3 (py -3 no Windows); main() e contrato da tarefa sob teste em tests/test_plug_play.py. Limite nomeado fora do aceite: abertura real nos editores do Samuel, com autorização inicial de tarefas de pasta, é o piloto VTX-279. Sem A2, custo, conta, segredo, dado pessoal ou publicação.'
 - id: VTX-278
   tamanho: M
   titulo: 'Roteador de papel por intenção'

@@ -17,20 +17,24 @@ CHECAGENS = {
     ".cursor/rules": "regras do Cursor",
     ".github/prompts": "prompts do Copilot",
     "backlog/projeto.yaml": "fila de tarefas",
+    "scripts/doctor.py": "diagnóstico de ferramentas da partida",
+    ".githooks/pre-push": "hook local instalado pela partida",
+    ".vscode/tasks.json": "tarefa de abertura do editor",
 }
 MARCA_HOOK = "vtx-core VTX-225"
 
 
-def diagnosticar(raiz=RAIZ):
+def diagnosticar(raiz=RAIZ, localizar=shutil.which, versao_python=None):
     """Retorna ausências estruturais sem alterar o clone."""
     problemas = []
     for caminho, descricao in CHECAGENS.items():
         if not (raiz / caminho).exists():
             problemas.append(f"falta {caminho} ({descricao})")
-    if shutil.which("git") is None:
-        problemas.append("Git não encontrado no PATH")
-    # A partida também diagnostica Python antigo do usuário (UP036 não se aplica).
-    if sys.version_info < (3, 12):  # noqa: UP036
+    if localizar("git") is None:
+        problemas.append("Git não encontrado no PATH; instale o Git e repita a partida")
+    # A partida também diagnostica Python antigo do usuário.
+    versao = versao_python or sys.version_info
+    if versao < (3, 12):
         problemas.append("Python 3.12 ou superior é necessário")
     return problemas
 
@@ -76,7 +80,7 @@ def instalar_hook(raiz=RAIZ):
     return destino
 
 
-def main(argv=None):
+def main(argv=None, raiz=RAIZ, executar=subprocess.run, instalar=instalar_hook):
     parser = argparse.ArgumentParser(description="Preparar o ambiente de trabalho VTX.")
     parser.add_argument(
         "--check-only", action="store_true",
@@ -84,26 +88,30 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
 
-    problemas = diagnosticar()
+    problemas = diagnosticar(raiz)
     if problemas:
         raise SystemExit("\n".join(problemas))
 
-    doctor = subprocess.run(
-        [sys.executable, str(RAIZ / "scripts" / "doctor.py")],
-        cwd=RAIZ, check=False,
+    doctor = executar(
+        [sys.executable, str(raiz / "scripts" / "doctor.py")],
+        cwd=raiz, check=False,
     )
     if doctor.returncode:
-        raise SystemExit(f"Doctor encontrou problemas (código {doctor.returncode}).")
+        raise SystemExit(
+            f"Doctor encontrou problemas (código {doctor.returncode}); "
+            "corrija os itens acima e repita a partida."
+        )
 
     if not args.check_only:
         try:
-            destino = instalar_hook()
+            destino = instalar(raiz)
         except (OSError, RuntimeError) as erro:
             raise SystemExit(f"partida interrompida: {erro}") from erro
         print(f"hook pre-push instalado: {destino}")
 
     print("ambiente pronto: leia AGENTS.md e docs/instrucoes-de-uso.md.")
     print("próximo passo: solicite uma tarefa ou informe um ID do backlog.")
+    return 0
 
 
 if __name__ == "__main__":

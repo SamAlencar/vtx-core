@@ -904,3 +904,26 @@ tarefas:
       documento na main e fechamento no PR #513. Sem A2 novo
       (A2-2026-002 já registrada), custo, conta, segredo, dado
       pessoal, publicação ou deploy. Produtor não mescla.
+  - id: VTX-277
+    titulo: "Comando único de partida plug and play"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência sobre a main 6c50eded. O incremento de
+      2026-12-15 (scripts/partida.py, .vscode/tasks.json em folderOpen,
+      tests/test_plug_play.py) já estava na main com a tarefa aberta; este
+      pacote fecha as lacunas do próprio comando: diagnóstico estrutural
+      passa a conferir scripts/doctor.py, .githooks/pre-push e
+      .vscode/tasks.json; main() sob teste (check-only não instala, doctor
+      verde instala o hook, doctor vermelho não instala, estrutura
+      incompleta falha antes do doctor, próximo passo impresso);
+      reinstalação idempotente sobre o hook próprio sob teste; tarefa de
+      abertura usa python3 (py -3 no Windows) em vez de python, sob teste
+      de contrato. Evidência em
+      docs/evidencias/vtx-277-fechamento-partida-2026-12-16.md, com o
+      aceite conferido item a item. Limite nomeado fora do aceite:
+      abertura real nos editores do Samuel, com autorização inicial de
+      tarefas de pasta, é o piloto VTX-279. ROADMAP só pelo gerador
+      oficial. Sem A2, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
