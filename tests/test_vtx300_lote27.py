@@ -52,6 +52,8 @@ class TestVtx300Lote27(unittest.TestCase):
                 if caminho in {
                     "knowledge/seguranca/lgpd-por-projeto.md",
                     "knowledge/engenharia/ia/medicao-tokens-byok.md",
+                    "knowledge/gestao/estimativas.md",
+                    "knowledge/operacao/contas-e-acessos.md",
                 }:
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
@@ -74,10 +76,10 @@ class TestVtx300Lote27(unittest.TestCase):
         self.assertEqual(len(catalogo["documentos"]), 133)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            98,
+            91,
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in catalogo["documentos"]), 35
+            sum("curadoria" not in item for item in catalogo["documentos"]), 42
         )
 
     def test_index_referencia_os_dez_documentos_e_relatorio(self):

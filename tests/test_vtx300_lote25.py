@@ -41,6 +41,7 @@ class TestVtx300Lote25(unittest.TestCase):
         promovidos = {
             "knowledge/seguranca/cofre-de-segredos.md",
             "knowledge/processos/pontos-de-aprovacao.md",
+            "knowledge/seguranca/auditoria-de-acessos.md",
         }
         for caminho in DOCUMENTOS:
             with self.subTest(caminho=caminho):

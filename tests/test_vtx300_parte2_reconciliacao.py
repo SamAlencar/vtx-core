@@ -43,10 +43,10 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (133, 98, 35))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (133, 91, 42))
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 98 pendentes + 6 promovidos no lote 53.
+        # Matriz histórica de 104 = 91 pendentes + 6 promovidos no lote 53 + 7 no lote 54.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
             "knowledge/engenharia/ia/medicao-tokens-byok.md",
@@ -55,7 +55,16 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
             "knowledge/seguranca/cofre-de-segredos.md",
             "knowledge/seguranca/rotacao-de-segredos.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53)
+        promovidos_lote54 = {
+            "knowledge/operacao/devops-sre.md",
+            "knowledge/gestao/estimativas.md",
+            "knowledge/operacao/contas-e-acessos.md",
+            "knowledge/seguranca/auditoria-de-acessos.md",
+            "knowledge/engenharia/padroes-de-projeto-ddd.md",
+            "knowledge/ferramentas/ci-cd/github-actions.md",
+            "knowledge/processos/evals-agentes.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54)
 
     def test_auditorias_novo_registro_e_exclusoes_sao_disjuntos(self):
         linhas = carregar_matriz()

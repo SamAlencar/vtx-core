@@ -407,8 +407,11 @@ documentos:
       - knowledge/ferramentas/ci-cd/cloudflare.md
   - caminho: knowledge/operacao/devops-sre.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que alterou este guia operacional e o alinhamento de suporte; PR #75 (merge cd8d731) registra ajuste posterior de hospedagem/rollback. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-231 concluída com evidência no mestre (documento, tests/test_devops_sre.py e docs/evidencias/vtx-231-fechamento-devops-sre-2026-12-16.md); curadoria do lote 54 da VTX-300 em 2026-12-16, maturidade experimental — limite: sem deploy/rollback real, conta ou plano alterado."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -416,6 +419,8 @@ documentos:
       quando: "Ao planejar ou diagnosticar infraestrutura, CI/CD, observabilidade, SLO, incidente ou recuperação."
       nao_carregar_por_padrao: "Não carregar em alterações de domínio sem impacto operacional; não substitui runbook específico nem aprovação exigida."
     referencias:
+      - docs/evidencias/vtx-231-fechamento-devops-sre-2026-12-16.md
+      - tests/test_devops_sre.py
       - agents/devops-sre.md
       - knowledge/engenharia/git-e-ci-cd.md
       - knowledge/seguranca/desenvolvimento-seguro.md
@@ -616,9 +621,14 @@ documentos:
 
   - caminho: knowledge/gestao/estimativas.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #65 (merge 64d518d), que adicionou o guia de estimativas e planejamento calibradas com dados do repositório. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-248 concluída com evidência no mestre (documento, tests/test_previsao_backlog.py e docs/evidencias/vtx-248-previsao-roadmap-2026-12-15.md); curadoria do lote 54 da VTX-300 em 2026-12-16, maturidade experimental — limite: previsão por throughput dos diários, não promessa de data."
     referencias:
+      - docs/evidencias/vtx-248-previsao-roadmap-2026-12-15.md
+      - tests/test_previsao_backlog.py
       - knowledge/processos/scrum-kanban-agentes.md
       - knowledge/gestao/gestao-de-projetos.md
       - knowledge/templates/retrospectiva.md
@@ -702,9 +712,14 @@ documentos:
 
   - caminho: knowledge/operacao/contas-e-acessos.md
     tipo: referencia
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #246 (merge 7ef67af), que alterou este inventário documental de contas e acessos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-281 concluída com evidência no mestre (documento, tests/test_vtx281_contas_acessos.py e docs/evidencias/vtx-281-fechamento-2026-12-15.md); curadoria do lote 54 da VTX-300 em 2026-12-16, maturidade experimental — limite: permissões efetivas/sessões/billing não auditados; nomes Supabase/Cloudflare dependem de Samuel."
     referencias:
+      - docs/evidencias/vtx-281-fechamento-2026-12-15.md
+      - tests/test_vtx281_contas_acessos.py
       - knowledge/ferramentas/comunicacao/google-workspace.md
       - knowledge/projetos-internos/plataforma-acompanhamento.md
       - projects/README.md
@@ -1052,8 +1067,11 @@ documentos:
 
   - caminho: knowledge/seguranca/auditoria-de-acessos.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Fechamento VTX-293 em 2026-12-15: registrador append-only com cadeia de hashes e demonstração executada referenciados abaixo, evidência em docs/evidencias/vtx-293-registro-uso-2026-12-15.md. Isso comprova proveniência e o fechamento da tarefa, não maturidade, proprietário ou data de revisão; curadoria segue pendente."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-293 concluída com evidência no mestre (documento, tests/test_registrar_uso_acesso.py e docs/evidencias/vtx-293-registro-uso-2026-12-15.md); curadoria do lote 54 da VTX-300 em 2026-12-16, maturidade experimental — limite: arquivo local não é WORM nem substitui o log nativo; fonte real exige A2 por fonte."
     referencias:
       - scripts/registrar_uso_acesso.py
       - scripts/validar_eventos_auditoria.py
@@ -1192,8 +1210,11 @@ documentos:
 
   - caminho: knowledge/engenharia/padroes-de-projeto-ddd.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Proveniência verificável: commit 3a1b182 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-016 concluída com evidência no mestre (documento, tests/test_padroes_projeto_ddd.py e docs/evidencias/vtx-016-exercicio-ddd-2026-12-16.md); curadoria do lote 54 da VTX-300 em 2026-12-16, maturidade experimental — limite: exercício fictício, sem prova de uso em cliente real."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1201,6 +1222,8 @@ documentos:
       quando: "Ao definir limites de domínio, modelar conceitos ou escolher padrões estruturais."
       nao_carregar_por_padrao: "Não carregar em correções localizadas sem impacto no domínio ou na estrutura; não justifica abstração especulativa."
     referencias:
+      - docs/evidencias/vtx-016-exercicio-ddd-2026-12-16.md
+      - tests/test_padroes_projeto_ddd.py
       - knowledge/engenharia/arquitetura-de-software.md
       - knowledge/engenharia/padroes-de-codigo.md
 
@@ -1390,8 +1413,11 @@ documentos:
 
   - caminho: knowledge/ferramentas/ci-cd/github-actions.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit d721845 registra a ficha de GitHub Actions. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-101 concluída com evidência no mestre (documento, tests/test_guia_github_actions.py e docs/evidencias/vtx-101-github-actions-2026-12-16.md); curadoria do lote 54 da VTX-300 em 2026-12-16, maturidade experimental — limite: operação com clientes exige identidade distinta; sem alteração de plano/permissões."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1399,6 +1425,8 @@ documentos:
       quando: "Ao criar, revisar ou diagnosticar workflows de integração contínua e automações do repositório."
       nao_carregar_por_padrao: "Não carregar em tarefas sem automação GitHub; não autoriza bypass de checks, revisão ou política de integração."
     referencias:
+      - docs/evidencias/vtx-101-github-actions-2026-12-16.md
+      - tests/test_guia_github_actions.py
       - knowledge/ferramentas/README.md
       - knowledge/engenharia/git-e-ci-cd.md
 
@@ -1632,8 +1660,11 @@ documentos:
       - knowledge/INDEX.md
   - caminho: knowledge/processos/evals-agentes.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: commit 1f0afe1f41db978e9b33836f1d8839c27cb17da6 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-254 concluída com evidência no mestre (documento, tests/test_evals_agentes.py e docs/evidencias/vtx-254-evals-agentes-2026-12-15.md); curadoria do lote 54 da VTX-300 em 2026-12-16, maturidade experimental — limite: linha de base inicial; reabertura não observável na janela de 7 dias."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -1641,6 +1672,8 @@ documentos:
       quando: "Ao analisar qualidade recorrente das entregas, consolidar causas de revisão ou transformar padrões operacionais em melhoria."
       nao_carregar_por_padrao: "Não carregar em tarefa pontual sem avaliação de processo; métricas isoladas não autorizam classificar desempenho individual nem substituir revisão."
     referencias:
+      - docs/evidencias/vtx-254-evals-agentes-2026-12-15.md
+      - tests/test_evals_agentes.py
       - docs/planos/2026-12-12-processo-templates.md
       - tests/test_processo_templates.py
       - knowledge/processos/auditoria-periodica.md

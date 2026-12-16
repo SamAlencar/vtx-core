@@ -53,7 +53,11 @@ class TestVtx300Lote34(unittest.TestCase):
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                self.assertEqual(item["curadoria"], "pendente")
+                if caminho == "knowledge/ferramentas/ci-cd/github-actions.md":  # promovido no lote 54 com evidência formal
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
                 self.assertEqual(item["uso"]["classe"], "desenvolvimento")
                 self.assertEqual(item["uso"]["carga"], "sob_demanda")
                 self.assertTrue((ROOT / caminho).is_file())
@@ -63,11 +67,11 @@ class TestVtx300Lote34(unittest.TestCase):
 
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            98,
+            91,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            35,
+            42,
         )
 
 
