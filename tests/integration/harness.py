@@ -36,8 +36,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from ciclo_vida_agentes import CicloVidaTarefa, Estado  # noqa: E402
-from validar_handoff import validar_documento  # noqa: E402
+from ciclo_vida_agentes import CicloVidaTarefa, Estado
+from validar_handoff import validar_documento
 
 ETAPAS = (
     "bootstrap",
