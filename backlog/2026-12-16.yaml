@@ -1314,3 +1314,24 @@ tarefas:
       executáveis no gerador); regenerar só pelo gerador oficial se a
       paridade do CI apontar. Sem custo, publicação, deploy, segredo,
       dado pessoal ou A2 novo. Produtor não mescla.
+
+  - id: VTX-204
+    titulo: "Build técnico do site da VTX"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação parcial nomeada em 2026-12-16. Na origem
+      SamAlencar/vtx-systems-site, já mesclados: PR #3 com
+      next/eslint-config-next 14.1.0 para 14.2.35 (merge
+      3952eb3f) e PR #4 de Lighthouse (HEAD bea355ad, merge
+      8abed25e, veredito 7772266588; mobile mediana 94,
+      acessibilidade/best-practices/SEO 100; desktop
+      100/100/100/100), sem CI na origem (Actions privado sem
+      runner). Evidência em
+      docs/evidencias/vtx-204-reconciliacao-parcial-2026-12-16.md.
+      Pendências nomeadas: publicação é A2 de Samuel e o aviso
+      de privacidade aguarda dados do controlador/retenção
+      confirmados. VTX-204 permanece em andamento, sem
+      publicação, custo, segredo ou dado pessoal. Produtor não
+      mescla.
