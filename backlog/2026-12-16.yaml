@@ -54,3 +54,28 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+
+  - id: VTX-163
+    titulo: "Avaliação de qualidade da IA (evals de modelagem IFC)"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Harness local scripts/evals_ifc.py
+      (somente biblioteca padrão) com os 10 pedidos de referência de
+      modelagem, IDS gerada por caso e validação automática do IFC
+      resultante no subconjunto IDS declarado (entidade + propriedade
+      com tipo, fail-closed para faceta fora do subconjunto,
+      DOCTYPE/ENTITY, caso ausente e desconhecido), comparação de
+      regressão entre execuções e CLI com baseline para troca de
+      modelo/prompt. Documento knowledge/engenharia/ia/evals.md,
+      14 testes sintéticos em tests/test_evals_ifc.py, evidência em
+      docs/evidencias/vtx-163-evals-ifc-2026-12-16.md, INDEX 109 e
+      roteamento no mesmo pacote; registro no catalogo.yaml na fila
+      de curadoria da VTX-300. Limites: nenhum modelo/prompt real
+      avaliado ainda; conformidade IDS completa é do motor real
+      (ifctester, VTX-145) e da revisão do projetista. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
+      novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.

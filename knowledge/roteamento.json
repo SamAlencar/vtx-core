@@ -768,6 +768,38 @@
       "exemplo_canonico": "knowledge/processos/orquestracao-cursor.md",
       "quando_nao_usar": "Não cria labels, contas nem agentes; não substitui o fluxo especializado do tipo de projeto.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/ia/evals.md",
+      "gatilhos": [
+        "avaliar modelo de IA que modela IFC",
+        "trocar modelo ou prompt de modelagem",
+        "detectar regressão em evals IFC"
+      ],
+      "palavras_chave": [
+        "evals",
+        "IFC",
+        "IDS",
+        "regressão",
+        "modelo",
+        "prompt",
+        "qualidade da IA"
+      ],
+      "papel": "revisor",
+      "stack": [
+        "Python",
+        "IFC",
+        "IDS",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "IFCs resultantes dos pedidos de referência"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "scripts/evals_ifc.py",
+      "quando_nao_usar": "Não substitui conformidade IDS completa nem revisão do projetista.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [

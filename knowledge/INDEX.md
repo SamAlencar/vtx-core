@@ -53,6 +53,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
 | responder a incidente operacional | [Runbook de incidentes](operacao/incidentes.md) |
 | medir tokens, controlar franquia e BYOK | [Medição de tokens, franquia e BYOK](engenharia/ia/medicao-tokens-byok.md) (VTX-149) |
+| avaliar a qualidade da IA que modela IFC e detectar regressão | [Evals de modelagem IFC](engenharia/ia/evals.md) (VTX-163) |
 | fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
 | versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
@@ -189,6 +190,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 106 | [Testes de integração ponta a ponta da operação reproduzível](engenharia/testes-ponta-a-ponta.md) | Engenharia | v1 | 2026-12-15 |
 | 107 | [Hooks locais do Cursor](templates/cursor/hooks.md) | Templates | v1 | 2026-12-15 |
 | 108 | [Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto](processos/orquestracao-cursor.md) | Processos | v1 | 2026-12-16 |
+| 109 | [Avaliação de qualidade da IA: evals de modelagem IFC](engenharia/ia/evals.md) | Engenharia | v1 | 2026-12-16 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
