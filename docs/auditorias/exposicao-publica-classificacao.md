@@ -200,3 +200,26 @@ secret scanning/proteção (B-07/B-09 ampliados) e token de leitura para
 cobertura plena dos outros oito pelo agendamento. Nenhuma visibilidade,
 permissão, proteção, publicação ou artefato foi alterado; ROADMAP não
 muda enquanto o status efetivo continuar pendente.
+
+## 13. Secret scanning habilitado nos nove repositórios (2026-12-16)
+
+Por decisão A2-2026-006 de Samuel em 2026-12-16 15:10 — habilitar
+secret scanning onde for gratuito, sem custo novo — a rodada completa
+está em
+[evidência VTX-302 do secret scanning](../evidencias/vtx-302-secret-scanning-2026-12-16.md).
+O inventário completo do owner tem nove repositórios, todos públicos:
+`painel-central`, `acestep-runpod`, `pub-policy` e `tek-token` já
+tinham secret scanning habilitado; `vtx-core`, `vtx-acompanhamento`,
+`plataforma-projetos`, `4medco-med-hub` e `percept-drive` foram
+habilitados pela API com verificação posterior. Resultado: **nove de
+nove com secret scanning habilitado**, sem custo, sem mudança de
+visibilidade ou billing e sem tocar repositório privado. O achado B-07
+fica resolvido quanto ao secret scanning.
+
+Push protection não foi alterada nesta decisão: segue habilitada nos
+quatro anteriores e desabilitada nos cinco recém-habilitados. A
+VTX-302 permanece parcial nomeada até decisão A2 sobre push
+protection, proteção de branch (B-09), intenção dos repositórios não
+referenciados, token de leitura para cobertura plena pelo agendamento
+e o primeiro run comprovado da cobertura contínua. ROADMAP não muda
+enquanto o status efetivo continuar pendente.
