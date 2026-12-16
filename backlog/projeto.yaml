@@ -1547,12 +1547,12 @@ tarefas:
   area: Domínio BIM
   prioridade: 104
   tamanho: M
-  status: a fazer
+  status: concluído
   entregavel: knowledge/engenharia/bim/versionamento-ifc.md
   depende_de:
   - VTX-145
   - VTX-025
-  notas: 'O diferencial "GitHub de projetos": identidade por GlobalId, armazenamento de versões (completo vs. delta), diff semântico, merge e conflitos. Pesquisar abordagens abertas (ex.: IfcDiff do IfcOpenShell). Aceite: proposta de ADR com prós e contras. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TM-262, TM-263, TS-090. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'O diferencial "GitHub de projetos": identidade por GlobalId, armazenamento de versões (completo vs. delta), diff semântico, merge e conflitos. Pesquisar abordagens abertas (ex.: IfcDiff do IfcOpenShell). Aceite: proposta de ADR com prós e contras. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TM-262, TM-263, TS-090. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. Fechamento em 2026-12-16: ADR com opções A–D, prós e contras, medição local e decisão proposta D já na main; exercício sintético de merge de 3 vias e detector de GlobalId regerado em tests/test_versionamento_ifc.py, evidência em docs/evidencias/vtx-151-fechamento-versionamento-ifc-2026-12-16.md. Implementação (tabelas, viewer, arquivos reais) segue em VTX-144/VTX-145/VTX-152, fora do aceite de ADR. '
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-152
