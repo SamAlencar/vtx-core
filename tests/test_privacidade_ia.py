@@ -8,7 +8,7 @@ vigente, dado pessoal não sai; dado sensível nunca vai ao prompt.
 import importlib.util
 import json
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +39,7 @@ def registro_aprovado(**ajustes):
         "subprocessadores": [],
         "regiao": "exemplo",
         "exclusao_solicitavel": True,
+        "byok": False,
         "fonte": "documento-ficticio",
         "revisado_em": HOJE,
     }
@@ -56,6 +57,14 @@ class TestMinimizarPrompt(unittest.TestCase):
         self.assertIn("[CPF]", texto)
         self.assertIn("[EMAIL]", texto)
         self.assertEqual(achados, {"cpf": 1, "email": 1})
+
+    def test_redige_telefone_e_cartao(self):
+        telefone = "(" + "11" + ") " + "98765" + "-" + "4321"
+        cartao = " ".join(["4111", "1111", "1111", "1111"])
+        texto, achados = priv.minimizar_prompt(f"{telefone} {cartao}")
+        self.assertNotIn(telefone, texto)
+        self.assertNotIn(cartao, texto)
+        self.assertEqual(achados, {"telefone": 1, "cartao": 1})
 
     def test_texto_limpo_passa_intacto(self):
         texto, achados = priv.minimizar_prompt("resuma o projeto ficticio")
@@ -104,6 +113,22 @@ class TestChecklistProvedor(unittest.TestCase):
         )
         aprovado = registro_aprovado(byok=True, titular_conta_byok="cliente")
         self.assertEqual(priv.pendencias_provedor(aprovado, HOJE), [])
+
+    def test_tipos_invalidos_bloqueiam_sem_quebrar(self):
+        for ajustes in (
+            {"retencao_dias": False},
+            {"provedor": "   "},
+            {"subprocessadores": [""]},
+            {"byok": "sim"},
+            {"revisado_em": datetime(2026, 12, 16)},
+        ):
+            with self.subTest(ajustes=ajustes):
+                self.assertTrue(
+                    priv.pendencias_provedor(registro_aprovado(**ajustes), HOJE)
+                )
+        sem_byok = registro_aprovado()
+        del sem_byok["byok"]
+        self.assertTrue(priv.pendencias_provedor(sem_byok, HOJE))
 
 
 class TestDecidirEnvio(unittest.TestCase):

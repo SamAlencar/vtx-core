@@ -34,9 +34,12 @@ CAMPOS_OBRIGATORIOS = (
     "subprocessadores",
     "regiao",
     "exclusao_solicitavel",
+    "byok",
     "fonte",
     "revisado_em",
 )
+
+_CAMPOS_TEXTO = ("provedor", "modelo", "endpoint", "regiao", "fonte")
 
 _PADROES = (
     ("cpf", re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")),
@@ -70,25 +73,40 @@ def pendencias_provedor(registro: dict, hoje: date) -> list[str]:
     ]
     if pendencias:
         return pendencias
+    for campo in _CAMPOS_TEXTO:
+        valor = registro[campo]
+        if not isinstance(valor, str) or not valor.strip():
+            pendencias.append(f"campo de texto vazio ou inválido: {campo}")
     if registro["nao_treina"] is not True:
         pendencias.append("não treino não confirmado por contrato/fonte")
     if registro["retencao_zero_aprovada"] is not True:
         pendencias.append("retenção zero (ZDR) não aprovada pelo provedor")
-    if registro["retencao_dias"] != 0:
+    retencao = registro["retencao_dias"]
+    if type(retencao) is not int or retencao != 0:
         pendencias.append("retenção declarada diferente de zero dias")
     if registro["dpa_assinado"] is not True:
         pendencias.append("DPA não assinado")
     if registro["mecanismo_transferencia"] not in MECANISMOS_TRANSFERENCIA:
         pendencias.append("mecanismo de transferência internacional inválido")
-    if not isinstance(registro["subprocessadores"], list):
-        pendencias.append("subprocessadores devem ser lista (vazia se nenhum)")
+    subprocessadores = registro["subprocessadores"]
+    if not isinstance(subprocessadores, list) or any(
+        not isinstance(item, str) or not item.strip()
+        for item in subprocessadores
+    ):
+        pendencias.append(
+            "subprocessadores devem ser lista de nomes (vazia se nenhum)"
+        )
     if registro["exclusao_solicitavel"] is not True:
         pendencias.append("exclusão de dados não solicitável ao provedor")
-    if registro.get("byok") is True and not registro.get("titular_conta_byok"):
-        pendencias.append("BYOK sem titular da conta registrado")
+    if not isinstance(registro["byok"], bool):
+        pendencias.append("byok deve ser booleano explícito")
+    elif registro["byok"]:
+        titular = registro.get("titular_conta_byok")
+        if not isinstance(titular, str) or not titular.strip():
+            pendencias.append("BYOK sem titular da conta registrado")
     revisado = registro["revisado_em"]
-    if not isinstance(revisado, date):
-        pendencias.append("revisado_em deve ser data")
+    if type(revisado) is not date or type(hoje) is not date:
+        pendencias.append("revisado_em e hoje devem ser datas")
     elif revisado > hoje:
         pendencias.append("revisão datada no futuro")
     elif hoje - revisado > timedelta(days=VALIDADE_REVISAO_DIAS):
