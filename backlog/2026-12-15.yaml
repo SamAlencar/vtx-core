@@ -983,6 +983,35 @@ tarefas:
       docs/evidencias/vtx-139-hooks-cursor-2026-12-15.md. ROADMAP
       regenerado somente pelo gerador oficial. Sem rede, telemetria,
       dependência nova, custo, A2, segredo ou dado pessoal.
+  - id: VTX-064
+    titulo: "Pontos de aprovação do Samuel (branch protegida, revisões, release)"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      VTX-064 concluída com evidência: fechamento formal da parcial
+      nomeada do PR #495 (merge 73c8e6db), que reconciliou
+      knowledge/processos/pontos-de-aprovacao.md com o estado real.
+      Reverificação somente-leitura pela API sobre a main eb845f8b:
+      branches/main protected=true; ruleset 29515867 Proteção da main
+      ativo em refs/heads/main, bloqueio de exclusão e
+      non-fast-forward, PR obrigatório e checks unittest, lint-python,
+      qualidade e ci-required. Lacunas nomeadas sem maquiagem:
+      required_approving_review_count=0,
+      dismiss_stale_reviews_on_push=false e
+      required_review_thread_resolution=false — revisão independente é
+      regra de processo, ainda não exigência administrativa. Marcos de
+      PR, merge, release e produção com condição verificável e
+      autoridade; publicação exige A2 individual do Samuel e merge na
+      main não é release. Evidência em
+      docs/evidencias/vtx-064-fechamento-2026-12-15.md, contrato em
+      tests/test_pontos_aprovacao.py, VTX-064 concluído no mestre.
+      ROADMAP só pelo gerador oficial no mesmo diff. Lacunas
+      administrativas e teste controlado de recusa de push direto
+      seguem na VTX-250 (em andamento, dependente), sem alteração
+      administrativa ou A2 executado. Sem custo, conta nova, segredo,
+      dado pessoal ou publicação. Produtor não mescla.
+
   - id: VTX-248
     titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
     area: "Gestão"
@@ -1084,3 +1113,31 @@ tarefas:
       aceite. VTX-206 concluída com evidência; ROADMAP regenerado só pelo
       gerador oficial no mesmo diff. Sem A2, custo, conta nova, segredo,
       dado pessoal ou publicação; produtor não mescla.
+
+  - id: VTX-207
+    titulo: "Detalhar agents/*.md quando um projeto real mostrar a lacuna"
+    area: "Diretrizes"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência: a operação real do vtx-core em 2026-12-15
+      mostrou a lacuna — agents/revisor.md dizia que o revisor não altera
+      a implementação revisada e não faz merge manual, contra a decisão
+      de Samuel (2026-12-15) de o revisor corrigir o PR em revisão,
+      inclusive CI vermelho, sincronizar com a main, regenerar o ROADMAP
+      somente pelo gerador oficial, registrar a correção, dar veredito
+      na HEAD final exata e mesclar sequencialmente, sem devolver ao
+      produtor, ampliar escopo ou executar A2. Detalhe pontual só em
+      agents/revisor.md, sem camada paralela e sem tocar a tabela de
+      Recursos; evidência em
+      docs/evidencias/vtx-207-lacuna-revisor-2026-12-15.md e contrato em
+      tests/test_papel_revisor.py (correção/merge autorizados nas
+      condições decididas, proibição antiga ausente, produtor não revisa
+      nem mescla o próprio PR, limites A2/A3 preservados). VTX-039 a
+      VTX-046 e VTX-182 conferidas canceladas no mestre sobre a main
+      6804e376; nenhuma reaberta. Identidade distinta do revisor segue
+      na VTX-227. ROADMAP regenerado somente pelo gerador oficial
+      scripts/gerar_roadmap.py no mesmo diff pelo revisor, se a paridade
+      o exigir. Sujeita a CI verde e veredito independente na HEAD final
+      exata antes do merge sequencial. Sem A2, custo, conta, segredo,
+      dado pessoal ou publicação. Produtor não mescla.

@@ -13,13 +13,13 @@ O código vive no pacote `vtx_ifc` (`core/vtx_ifc/`, `pip install -e .`). Receit
 ## Receitas
 | Tarefa | Função | Observação |
 |---|---|---|
-| Modelo novo | `criar_modelo(schema="IFC4")` | Projeto, unidade do arquivo mm (a API recebe metro e converte), contexto Body, Site/Edifício/Pavimento. Para infraestrutura use `"IFC4X3_ADD2"`. |
-| Parede | `criar_parede(f, nome, comp, esp, alt, psets)` | `IfcWall` (não `IfcWallStandardCase`, obsoleta no IFC4); valida medidas > 0. |
+| Modelo novo | `criar_modelo(schema="IFC4")` | Projeto, unidade do arquivo mm (a API recebe metro e converte), contexto Body, Site/Edifício/Pavimento. Esquemas aceitos: `IFC2X3`, `IFC4`, `IFC4X3` e `IFC4X3_ADD2` (infraestrutura); outro valor é recusado com `ValueError` antes de criar o arquivo, assim como nome vazio. |
+| Parede | `criar_parede(f, nome, comp, esp, alt, psets)` | `IfcWall` (não `IfcWallStandardCase`, obsoleta no IFC4); valida nome não vazio e medidas finitas > 0 (NaN/infinito recusados); modelo sem pavimento ou sem contexto Body falha com mensagem clara, sem criar entidade. |
 | Listar | `listar(f, "IfcWall")` | Funciona em IFC2X3, IFC4 e IFC4X3; `by_type` inclui subclasses. |
 | Psets | `ler_psets(e)` / `definir_pset(f, e, {...})` | Elemento sem Pset devolve `{}`; herda do tipo. |
 | Validar | `validar_ids(ifc, ids, validar_xsd=False)` | IDS 1.0 via ifctester; devolve `aprovado` + falhas por especificação (JSON). Para IDS de terceiros, passe `validar_xsd=True` antes de avaliar requisitos. |
 | Tool-calling | `funcoes.chamar(f, nome, args)` / `funcoes.ferramentas()` | Funções de domínio com JSON Schema e erro estruturado (VTX-146); entrada em mm. |
-| Comparar | `diff_por_globalid(a, b)` | Adicionados/removidos/alterados (classe, nome, Psets; não geometria). Base da VTX-151. |
+| Comparar | `diff_por_globalid(a, b)` | Adicionados/removidos/alterados (classe, nome, Psets; não geometria), listas ordenadas por GlobalId. Base da VTX-151. |
 
 ## Validação IDS e XSD
 
@@ -41,6 +41,7 @@ O contrato automatizado cobre o IDS de exemplo aceito pelo XSD, um XML com eleme
 ## Checklist
 - [x] XSD IDS 1.0 local aceita o exemplo e rejeita estrutura XML fora do schema (teste automatizado).
 - [x] `validar_ids(..., validar_xsd=True)` executado em teste com IDS estruturalmente válido.
+- [x] Receitas recusam dimensão NaN/infinita, nome vazio, esquema não suportado e modelo sem pavimento sem efeito colateral; `IFC4X3_ADD2` criado em teste e diff ordenado por GlobalId (testes automatizados).
 - [ ] IDS de terceiros de um projeto real revisado e validado; nenhum arquivo de cliente foi usado neste incremento.
 - [ ] Cada alteração real de modelo gera novo arquivo, validação IDS e `ifcopenshell.validate` antes do aceite.
 
