@@ -65,7 +65,7 @@ A primeira amostra foi fechada com as cinco primeiras entregas concluídas após
 
 - **Pedidos A2 específicos por entrega:** 0/5.
 - **Autorização A2 de fase:** 1 pedido e 1 aprovação, registrada como `A2-2026-001` para liberação da F11. O mesmo ID aparece vinculado às cinco entregas; são cinco vínculos, mas apenas um ID/ato de autorização, não cinco aprovações independentes.
-- **Revisões independentes:** 5/5 com veredito APROVADO, uma por entrega; a aprovação do PR não foi contada como aprovação A2.
+- **Revisões independentes:** 6/6 PRs com veredito APROVADO (cinco tarefas; VTX-115 exigiu PR principal e PR auxiliar); a aprovação do PR não foi contada como aprovação A2.
 - **Agrupamento A0/A1:** nenhuma oportunidade de mesmo escopo/reversibilidade foi demonstrada nos registros desta amostra; portanto, agrupamentos realizados e oportunidades evitáveis ficam como não medidos, não como zero de oportunidade.
 
 Amostra, PRs de origem, merges, CI, vereditos e regra de contagem estão discriminados em [docs/evidencias/vtx-286-baseline-aprovacoes-2026-12-15.md](../../docs/evidencias/vtx-286-baseline-aprovacoes-2026-12-15.md). A baseline descreve somente este recorte; não autoriza ações novas, não altera A2/A3 e não dispensa revisão independente por entrega. Valores sem registro verificável permanecem não medidos; não inferir histórico retroativo.
