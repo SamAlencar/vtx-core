@@ -362,3 +362,33 @@ tarefas:
       evidência; ROADMAP regenerado pelo gerador oficial neste mesmo diff.
       Sem A2, custo, publicação, segredo ou dado pessoal; produtor não
       mescla.
+
+  - id: VTX-294
+    titulo: "Máquina de estados do ciclo de vida de tarefas entre agentes"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote do aceite mestre no PR #479: contrato em
+      knowledge/processos/contrato-execucao-agentes.md (estados, tabela de
+      transições, aceite/rejeição de transferência, cancelamento,
+      suspensão/retomada, idempotência por event_id, responsabilidades de
+      emissor/receptor e falha fechada em transição inválida), implementação
+      local de referência em scripts/ciclo_vida_agentes.py e testes em
+      tests/test_ciclo_vida_agentes.py cobrindo caminho normal, rejeição com
+      correção e reenvio, cancelamento terminal, retomada, replay idempotente,
+      conflito de event_id, ator não autorizado e estado/transição inválidos.
+      Fronteiras preservadas: schema/payload de handoff da VTX-253 e
+      retry/timeout da VTX-177 não foram alterados nem redefinidos; a
+      deduplicação é em memória e a persistência atômica de estado + ledger
+      no adaptador de produção segue necessária antes de alegar idempotência
+      distribuída. Revisão independente corrigiu o CI vermelho inicial
+      (qualidade/unittest: documento novo sem roteamento e registrado como
+      curadoria pendente, quebrando contagens/matriz do catálogo) com registro
+      completo experimental no catálogo, roteamento por intenção e contagens
+      atualizadas (112 registros; 104 pendentes; 8 completos), validação de
+      estado inicial inválido e testes adicionais. Parcial formal nomeada:
+      falta o fechamento pós-merge (marcar concluído neste diário e regenerar
+      o ROADMAP somente pelo gerador oficial no mesmo diff); por isso o status
+      segue pendente e o ROADMAP gerado não muda. Sem A2, custo, publicação,
+      segredo, dado pessoal ou alteração administrativa. Produtor não mescla.

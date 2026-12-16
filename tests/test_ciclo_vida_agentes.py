@@ -89,6 +89,42 @@ class TestCicloVidaAgentes(unittest.TestCase):
             self.emitir(tarefa, "aceitar", "emissor", 1)
         self.assertEqual(tarefa.estado, Estado.AGUARDANDO_ACEITE)
 
+    def test_estado_inicial_invalido_falha_fechado(self):
+        with self.assertRaises(TransicaoInvalida):
+            CicloVidaTarefa("inexistente")  # type: ignore[arg-type]
+
+    def test_concluida_e_terminal(self):
+        tarefa = CicloVidaTarefa(Estado.EM_EXECUCAO)
+        self.emitir(tarefa, "concluir", "executor", 1)
+        with self.assertRaises(TransicaoInvalida):
+            self.emitir(tarefa, "retomar", "executor", 2)
+        self.assertEqual(tarefa.estado, Estado.CONCLUIDA)
+
+    def test_cancelamento_de_criada_e_de_suspensa(self):
+        for inicial in (Estado.CRIADA, Estado.SUSPENSA):
+            with self.subTest(inicial=inicial):
+                tarefa = CicloVidaTarefa(inicial)
+                self.assertEqual(
+                    self.emitir(tarefa, "cancelar", "responsavel", 1),
+                    Estado.CANCELADA,
+                )
+
+    def test_retomada_pelo_executor(self):
+        tarefa = CicloVidaTarefa(Estado.SUSPENSA)
+        self.assertEqual(
+            self.emitir(tarefa, "retomar", "executor", 1),
+            Estado.EM_EXECUCAO,
+        )
+
+    def test_falha_nao_consome_event_id(self):
+        tarefa = CicloVidaTarefa()
+        with self.assertRaises(TransicaoInvalida):
+            self.emitir(tarefa, "aceitar", "receptor", 1)
+        self.assertEqual(
+            self.emitir(tarefa, "iniciar", "executor", 1),
+            Estado.EM_EXECUCAO,
+        )
+
     def test_event_id_vazio_falha_sem_mutacao(self):
         tarefa = CicloVidaTarefa()
         with self.assertRaises(ValueError):

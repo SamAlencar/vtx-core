@@ -1655,8 +1655,11 @@ documentos:
 
   - caminho: knowledge/processos/contrato-execucao-agentes.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "PR #479 (VTX-294): documento e testes automatizados de máquina de estados; proveniência registrada, sem inferir maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 30
+    evidencia: "VTX-294 (PR #479): contrato e implementação local de referência em scripts/ciclo_vida_agentes.py com testes em tests/test_ciclo_vida_agentes.py cobrem transições, aceite/rejeição, cancelamento, suspensão/retomada, replay idempotente, conflito de event_id e estado/transição inválidos; deduplicação em memória, sem persistência atômica distribuída, por isso experimental."
     uso:
       classe: operacional
       carga: sob_demanda

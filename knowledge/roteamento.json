@@ -706,6 +706,37 @@
       "exemplo_canonico": "knowledge/operacao/contas-de-servico.md",
       "quando_nao_usar": "Não autoriza criar contas, conceder permissões ou autenticar sem aprovação A2.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/processos/contrato-execucao-agentes.md",
+      "gatilhos": [
+        "definir ciclo de vida de tarefa entre agentes",
+        "aceitar ou rejeitar transferência de tarefa",
+        "cancelar ou retomar tarefa delegada"
+      ],
+      "palavras_chave": [
+        "máquina de estados",
+        "ciclo de vida",
+        "aceite",
+        "rejeição",
+        "cancelamento",
+        "retomada",
+        "idempotência",
+        "event_id"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "tarefa e agentes emissor/receptor identificados"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-15",
+      "exemplo_canonico": "tests/test_ciclo_vida_agentes.py",
+      "quando_nao_usar": "Não substitui o schema de handoff da VTX-253, retry/timeout da VTX-177 nem persistência transacional do adaptador de produção.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -804,6 +835,10 @@
     {
       "consulta": "login em ferramenta externa com conta de serviço identidade técnica OIDC OAuth",
       "esperado": "knowledge/operacao/contas-de-servico.md"
+    },
+    {
+      "consulta": "máquina de estados ciclo de vida tarefa agentes aceite rejeição cancelamento retomada idempotência",
+      "esperado": "knowledge/processos/contrato-execucao-agentes.md"
     }
   ],
   "fora_roteamento": [

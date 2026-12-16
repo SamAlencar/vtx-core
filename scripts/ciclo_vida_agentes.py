@@ -64,6 +64,12 @@ class CicloVidaTarefa:
     estado: Estado = Estado.CRIADA
     _eventos: dict[str, tuple[str, str]] = field(default_factory=dict, repr=False)
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.estado, Estado):
+            raise TransicaoInvalida(
+                f"estado inicial inválido: {self.estado!r}"
+            )
+
     def aplicar(self, evento: str, *, event_id: str, ator: str) -> Estado:
         if not isinstance(event_id, str) or not event_id.strip():
             raise ValueError("event_id deve ser uma string não vazia")
