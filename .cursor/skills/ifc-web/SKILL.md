@@ -12,7 +12,7 @@ Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; test
 |---|---|---|---|
 | `@thatopen/components` | 3.6.1 | MIT | Mundo 3D, câmera, `IfcLoader`, `FragmentsManager` |
 | `@thatopen/fragments` | 3.6.0 | MIT | Formato Fragments + Worker (geometria fora da thread principal) |
-| `web-ifc` | 0.0.78 | MPL-2.0 | Parser IFC em WASM; usar sem modificar (MPL vale só para arquivos alterados) |
+| `web-ifc` | 0.0.79 | MPL-2.0 | Parser IFC em WASM; usar sem modificar (MPL vale só para arquivos alterados) |
 | `three` / `camera-controls` | 0.187.0 / 3.1.2 | MIT | Peers exigidos pelos pacotes acima |
 
 `npm ci && npm test && npm run typecheck && npm run build` (CI: job `ifc-web` em `testes.yml`). O build executa `preparar-assets.mjs` antes do bundle e copia `web-ifc.wasm` e `worker.mjs` de `node_modules` para `dist/public/wasm` e `dist/public/worker`; o app hospedeiro deve servir essa pasta na raiz do mesmo domínio.
@@ -40,6 +40,8 @@ Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; test
 ## Aceite parcial verificado por contrato
 
 Os testes `preparar-assets.test.mjs` exercitam a cópia dos dois arquivos a partir de fixtures locais e a falha sem cópia parcial quando uma origem está ausente. Isso valida o estágio de preparação, não a entrega HTTP pelo app hospedeiro. Os testes `contrato.test.mjs` exercitam o contrato puro compartilhado por `extrair.mjs` e `visualizador.ts` (recusa de CDN, bytes/ids/GlobalIds inválidos). Os testes `visualizador.test.mjs` conferem estaticamente os pins declarados no manifesto e no lockfile, o uso de caminhos locais para WASM/Worker, a desativação do download automático do WASM e a superfície pública do visualizador. Esses testes protegem o contrato do código; **não** iniciam navegador, servidor HTTP, Worker ou WebAssembly.
+
+O harness `e2e/` (VTX-144) executa o exemplo mínimo num Chrome/Chromium headless já instalado, sem dependência nova e sem rede externa: serve só uma allowlist local (página, bundle, `/wasm/web-ifc.wasm`, `/worker/worker.mjs` e a fixture IFC4) em `127.0.0.1`, carrega o modelo, seleciona por raycast (`selecionar`, coordenadas de clique em px), destaca por GlobalId, lê os dados/Psets, navega com a câmera e confere pixels renderizados; reprova se qualquer requisição sair da origem local ou se WASM/Worker não forem servidos com HTTP 200 do próprio domínio. Roda no job `ifc-web` do CI após o build (`node e2e/executar.mjs`; local: `npm run test:e2e`, Chrome fora do PATH via `VTX_CHROME_BIN`). A execução real local de 2026-12-16 expôs e corrigiu o pin do `web-ifc`: 0.0.78 quebrava o carregamento (`StreamMeshes` chamado com 4 argumentos, binding WASM esperando 3); 0.0.79 carrega/seleciona/navega/renderiza. O item do checklist abaixo só é marcado com o job `ifc-web` verde no CI na HEAD avaliada — até lá, VTX-144 segue parcial nomeada.
 
 A configuração aponta para `/wasm/` e `/worker/worker.mjs`, mas a cópia e a entrega desses arquivos por um app hospedeiro ainda precisam ser verificadas em execução. Também não foram demonstrados renderização visual real, seleção integrada à interface, registro do esquema em uma versão persistida, desempenho ou ausência de requisições externas na aba de rede. A integração frontend depende de VTX-026; prova visual e medição permanecem na VTX-152.
 

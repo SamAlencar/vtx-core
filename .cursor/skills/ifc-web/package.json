@@ -5,14 +5,15 @@
   "scripts": {
     "test": "node --test",
     "build": "node preparar-assets.mjs && esbuild visualizador.ts --bundle --format=esm --outfile=dist/visualizador.js --log-level=warning",
-    "typecheck": "tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom --skipLibCheck visualizador.ts"
+    "typecheck": "tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom --skipLibCheck visualizador.ts",
+    "test:e2e": "npm run build && node e2e/executar.mjs"
   },
   "dependencies": {
     "@thatopen/components": "3.6.1",
     "@thatopen/fragments": "3.6.0",
     "camera-controls": "3.1.2",
     "three": "0.187.0",
-    "web-ifc": "0.0.78"
+    "web-ifc": "0.0.79"
   },
   "devDependencies": {
     "@types/three": "0.187.0",

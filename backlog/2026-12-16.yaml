@@ -650,6 +650,26 @@ tarefas:
       somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
       novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+      Harness e2e em 2026-12-16 sobre a main 463c0474 (49 pendentes),
+      atacando a pendência nomeada acima: .cursor/skills/ifc-web/e2e/
+      (executar.mjs serve allowlist local em 127.0.0.1 e dirige Chrome
+      headless via CDP, sem dependência nova nem rede externa;
+      pagina.mjs carrega a fixture IFC4, seleciona por raycast, destaca
+      por GlobalId, lê dados/Psets, navega com a câmera e confere
+      pixels; executar.test.mjs com 7 testes puros da validação),
+      passo novo no job ifc-web de .github/workflows/testes.yml após o
+      build, selecionar() novo no visualizador.ts e pin web-ifc
+      corrigido de 0.0.78 para 0.0.79 (0.0.78 quebrava o carregamento:
+      StreamMeshes com 4 argumentos contra binding WASM de 3, exposto
+      pela primeira execução real). Evidência local do produtor:
+      npm test 25/25 e E2E VTX-144 OK em Chromium headless (WASM/Worker
+      HTTP 200 da origem local, nenhuma requisição externa), em
+      docs/evidencias/vtx-144-harness-e2e-ifc-web-2026-12-16.md.
+      VTX-144 segue em andamento, parcial nomeada: fecha só com o job
+      ifc-web verde no CI na HEAD final avaliada pelo revisor;
+      integração no app hospedeiro é VTX-026 e desempenho/arquivo real
+      é VTX-152. Sem A2 novo, custo, segredo, dado pessoal ou
+      publicação. Produtor não mescla.
   - id: VTX-202
     titulo: "Template de API"
     area: "Templates"

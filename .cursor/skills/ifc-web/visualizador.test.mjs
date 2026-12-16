@@ -27,6 +27,7 @@ test("visualizador mantém operações e descarte explícitos", async () => {
   const fonte = await ler("./visualizador.ts");
   for (const trecho of [
     "async function carregar(",
+    "async function selecionar(",
     "async function destacar(",
     "getLocalIdsByGuids(guids)",
     "async function dados(",

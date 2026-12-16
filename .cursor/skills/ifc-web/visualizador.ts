@@ -1,7 +1,7 @@
 // Visualizador mínimo: That Open Components 3.6 (MIT) + Fragments + web-ifc (MPL-2.0).
 // Sem CDN em runtime: sirva /wasm/web-ifc.wasm e /worker/worker.mjs do próprio app
 // (copie de node_modules/web-ifc/ e node_modules/@thatopen/fragments/dist/Worker/).
-import { Color } from "three";
+import { Color, Vector2 } from "three";
 import {
   Components, Worlds, SimpleScene, SimpleRenderer, OrthoPerspectiveCamera,
   FragmentsManager, IfcLoader,
@@ -46,6 +46,22 @@ export async function criarVisualizador(container: HTMLElement, base = "/") {
     return model;
   }
 
+  /** Seleção por clique: raycast do Fragments a partir das coordenadas de cliente (px). */
+  async function selecionar(model: FragmentsModel, canvas: HTMLCanvasElement, clienteX: number, clienteY: number) {
+    if (!canvas || typeof canvas.getBoundingClientRect !== "function") {
+      throw new Error("canvas do visualizador inválido para selecionar");
+    }
+    if (!Number.isFinite(clienteX) || !Number.isFinite(clienteY)) {
+      throw new Error("coordenadas do clique inválidas para selecionar");
+    }
+    const hit = await model.raycast({
+      camera: world.camera.three,
+      mouse: new Vector2(clienteX, clienteY),
+      dom: canvas,
+    });
+    return hit && Number.isInteger(hit.localId) ? hit.localId : null;
+  }
+
   /** Pinta elementos por GlobalId (ex.: diff da VTX-151: verde adicionado, amarelo alterado). */
   async function destacar(model: FragmentsModel, guids: string[], cor = "#f5c400") {
     guids = validarGuids(guids);
@@ -62,5 +78,5 @@ export async function criarVisualizador(container: HTMLElement, base = "/") {
     return item;
   }
 
-  return { components, world, carregar, destacar, dados, descartar: () => components.dispose() };
+  return { components, world, carregar, selecionar, destacar, dados, descartar: () => components.dispose() };
 }
