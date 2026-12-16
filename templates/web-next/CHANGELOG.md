@@ -1,5 +1,10 @@
 # Changelog — template web-next
 
+## 2.0.0 — 2026-12-16
+
+- Orquestração de LLM completa no harness (VTX-148): novo `transmitirTextoAgente` (`src/agentes/harness/streaming-texto.ts`) com `streamText` só para texto, sem tools/efeitos e sem fallback/retry após emissão parcial; retry transitório com jitter e `Retry-After`; limite `maxTokensSaida`.
+- **Mudança incompatível:** `fallback` deixa de ser o modelo solto e passa a `FallbackAgente` (`{ modelo, autorizacao }`, com classe de dados, região, retenção e orçamento); sem autorização completa o harness recusa antes de chamar o modelo. Migração manual: envolver o modelo atual e registrar a autorização; projetos já gerados não são atualizados automaticamente.
+
 ## 1.5.0 — 2026-12-15
 
 - Ciclo de vida do cliente (VTX-256): `docs/suporte.md` completo (canal, SLA, severidade, manutenção técnica) e novo `docs/checklist-encerramento.md` cobrindo acessos, dados e código; ambos obrigatórios para perfil cliente no validador de contratos.

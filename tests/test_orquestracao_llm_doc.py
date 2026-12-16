@@ -61,3 +61,44 @@ class TestOrquestracaoLLM(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFechamentoVTX148(unittest.TestCase):
+    """Fechamento: checklist sem item aberto e gaps do harness implementados."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.texto = DOC.read_text(encoding="utf-8")
+        raiz = ROOT
+        cls.executar = (
+            raiz / "templates/web-next/src/agentes/harness/executar.ts"
+        ).read_text(encoding="utf-8")
+        cls.streaming = (
+            raiz / "templates/web-next/src/agentes/harness/streaming-texto.ts"
+        ).read_text(encoding="utf-8")
+
+    def test_checklist_sem_item_aberto(self):
+        checklist = self.texto.split("## 4. Checklist", 1)[1].split("## 5. Fontes", 1)[0]
+        self.assertNotIn("- [ ]", checklist)
+        self.assertGreaterEqual(checklist.count("- [x]"), 9)
+
+    def test_retry_com_jitter_e_retry_after(self):
+        self.assertIn("calcularAtrasoRetryMs", self.executar)
+        self.assertIn("retry-after", self.executar)
+        self.assertIn("calcularAtrasoRetryMs", self.texto)
+
+    def test_fallback_exige_autorizacao_explicita(self):
+        self.assertIn("FallbackAgente", self.executar)
+        self.assertIn("validarFallback", self.executar)
+        for campo in ("classeDados", "regiao", "retencao", "orcamento"):
+            self.assertIn(campo, self.executar)
+
+    def test_streaming_no_harness_sem_fallback(self):
+        self.assertIn("streamText", self.streaming)
+        self.assertIn("maxRetries: 0", self.streaming)
+        self.assertIn("iterarTextoSeguro", self.streaming)
+        self.assertNotIn("fallback", self.streaming.split("*/", 1)[1])
+
+    def test_limite_de_tokens_de_saida(self):
+        self.assertIn("maxTokensSaida", self.executar)
+        self.assertIn("maxOutputTokens", self.executar)

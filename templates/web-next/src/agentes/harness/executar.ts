@@ -16,6 +16,58 @@ import { ErroAgente } from "./erros";
 
 export type ModeloAgente = LanguageModel;
 
+/**
+ * Autorização explícita do fallback (VTX-148): o modelo alternativo só pode
+ * receber o pedido se estiver autorizado para a mesma classificação de dados,
+ * região, retenção e orçamento do principal. Sem isso, o harness recusa o
+ * fallback antes de qualquer chamada — nunca troca silenciosamente para
+ * contornar credencial inválida ou autorização ausente.
+ */
+export type AutorizacaoFallback = {
+  classeDados: string;
+  regiao: string;
+  retencao: string;
+  orcamento: string;
+};
+
+export type FallbackAgente = {
+  modelo: ModeloAgente;
+  autorizacao: AutorizacaoFallback;
+};
+
+function validarLimites(maxTokensSaida: number | undefined): void {
+  if (
+    maxTokensSaida !== undefined &&
+    (!Number.isInteger(maxTokensSaida) || maxTokensSaida <= 0)
+  ) {
+    throw new ErroAgente(
+      "PARAMETRO_INVALIDO",
+      "maxTokensSaida deve ser um inteiro positivo.",
+      "maxTokensSaida",
+    );
+  }
+}
+
+function validarFallback(fallback: FallbackAgente | undefined): void {
+  if (!fallback) return;
+  const campos: Array<keyof AutorizacaoFallback> = [
+    "classeDados",
+    "regiao",
+    "retencao",
+    "orcamento",
+  ];
+  for (const campo of campos) {
+    const valor = fallback.autorizacao?.[campo];
+    if (typeof valor !== "string" || valor.trim().length === 0) {
+      throw new ErroAgente(
+        "REGRA_VIOLADA",
+        `Fallback sem autorização explícita completa: campo ${campo} ausente.`,
+        campo,
+      );
+    }
+  }
+}
+
 /** Contexto repassado à tool: o signal dispara no TIMEOUT e ao fim da execução. */
 export type ContextoTool = { signal: AbortSignal };
 
@@ -55,14 +107,18 @@ export type PedidoAgente<Saida = unknown> = {
   tools: ToolRegistro[];
   modelo: ModeloAgente;
   maxIteracoes?: number;
+  /** Teto de tokens de saída por chamada (orçamento da rota, VTX-148). */
+  maxTokensSaida?: number;
   /** Prazo da execução inteira, inclusive das tools — não só da chamada ao modelo. */
   timeoutMs?: number;
   /**
-   * Modelo alternativo se o principal falhar, inclusive em erro não transitório
-   * (por exemplo 401). Erro transitório (429, 5xx, isRetryable) ainda tenta
-   * retry com backoff no modelo corrente antes de trocar.
+   * Modelo alternativo autorizado se o principal falhar, inclusive em erro
+   * não transitório (por exemplo 401). Exige `autorizacao` completa para a
+   * mesma classe de dados, região, retenção e orçamento (VTX-148). Erro
+   * transitório (429, 5xx, isRetryable) ainda tenta retry com backoff no
+   * modelo corrente antes de trocar.
    */
-  fallback?: ModeloAgente;
+  fallback?: FallbackAgente;
   saida?: z.ZodType<Saida>;
   /** Obrigatório se alguma tool for crítica; sem ele a chamada crítica falha com REGRA_VIOLADA. */
   aprovacao?: AprovacaoAgente;
@@ -87,8 +143,9 @@ export type PedidoRetomada<Saida = unknown> = {
   modelo: ModeloAgente;
   sistema?: string;
   saida?: z.ZodType<Saida>;
-  fallback?: ModeloAgente;
+  fallback?: FallbackAgente;
   maxIteracoes?: number;
+  maxTokensSaida?: number;
   timeoutMs?: number;
   esperar?: (ms: number) => Promise<void>;
   aprovacao?: AprovacaoAgente;
@@ -152,6 +209,42 @@ function ehTransitorio(erro: unknown): boolean {
   return false;
 }
 
+/** Teto do atraso entre tentativas, mesmo se o provedor pedir mais. */
+const ATRASO_RETRY_MAX_MS = 60_000;
+
+/**
+ * Atraso do retry transitório (VTX-148): backoff exponencial curto
+ * (`10 * 2 ** n` ms) com jitter de metade do valor, respeitando o
+ * `Retry-After` do provedor (segundos ou data HTTP) quando ele for maior,
+ * limitado a `ATRASO_RETRY_MAX_MS` e ao prazo da execução pelo signal.
+ */
+export function calcularAtrasoRetryMs(
+  tentativa: number,
+  erro: unknown,
+  aleatorio: () => number = Math.random,
+  agora: number = Date.now(),
+): number {
+  const base = 10 * 2 ** tentativa;
+  const comJitter = Math.round(base / 2 + aleatorio() * (base / 2));
+  let retryAfterMs = 0;
+  if (APICallError.isInstance(erro)) {
+    const cabecalhos = erro.responseHeaders ?? {};
+    const bruto = Object.entries(cabecalhos).find(
+      ([nome]) => nome.toLowerCase() === "retry-after",
+    )?.[1];
+    if (bruto) {
+      const segundos = Number(bruto);
+      if (Number.isFinite(segundos) && segundos >= 0) {
+        retryAfterMs = segundos * 1000;
+      } else {
+        const data = Date.parse(bruto);
+        if (Number.isFinite(data)) retryAfterMs = Math.max(0, data - agora);
+      }
+    }
+  }
+  return Math.min(Math.max(comJitter, retryAfterMs), ATRASO_RETRY_MAX_MS);
+}
+
 async function dormir(ms: number, esperar?: (ms: number) => Promise<void>) {
   if (esperar) {
     await esperar(ms);
@@ -208,7 +301,8 @@ async function gerarPasso(args: {
   tools: ToolRegistro[];
   signal: AbortSignal;
   esperar?: (ms: number) => Promise<void>;
-  fallback?: ModeloAgente;
+  fallback?: FallbackAgente;
+  maxTokensSaida?: number;
   sistema?: string;
   /** Circuit breaker da execução: true depois de 401/403 do principal. */
   disjuntor: { principalInvalido: boolean };
@@ -219,6 +313,7 @@ async function gerarPasso(args: {
       messages: args.mensagens,
       ...(args.sistema ? { instructions: args.sistema } : {}),
       tools: ferramentasSdk(args.tools),
+      ...(args.maxTokensSaida ? { maxOutputTokens: args.maxTokensSaida } : {}),
       abortSignal: args.signal,
       maxRetries: 0,
     });
@@ -236,7 +331,7 @@ async function gerarPasso(args: {
         if (!ehTransitorio(erro) || n === TENTATIVAS_TRANSITORIAS - 1) {
           break;
         }
-        await dormir(10 * 2 ** n, args.esperar);
+        await dormir(calcularAtrasoRetryMs(n, erro), args.esperar);
       }
     }
     throw ultimo;
@@ -260,7 +355,7 @@ async function gerarPasso(args: {
     }
     if (args.fallback) {
       try {
-        return await chamarComRetry(args.fallback);
+        return await chamarComRetry(args.fallback.modelo);
       } catch (erroFallback) {
         if (erroFallback instanceof ErroAgente) {
           throw erroFallback;
@@ -301,6 +396,8 @@ function validarSaida<Saida>(texto: string, saida?: z.ZodType<Saida>): Saida | u
 export async function executarAgente<Saida = unknown>(
   pedido: PedidoAgente<Saida>,
 ): Promise<ResultadoAgente<Saida>> {
+  validarFallback(pedido.fallback);
+  validarLimites(pedido.maxTokensSaida);
   const timeoutMs = pedido.timeoutMs ?? lerTimeoutMs();
   const trace_id = crypto.randomUUID();
   const inicio = Date.now();
@@ -360,6 +457,8 @@ export async function retomarAgente<Saida = unknown>(
       acao.trace_id,
     );
   }
+  validarFallback(pedido.fallback);
+  validarLimites(pedido.maxTokensSaida);
   const timeoutMs = pedido.timeoutMs ?? lerTimeoutMs();
   const inicio = Date.now();
   const controlador = new AbortController();
@@ -387,6 +486,7 @@ export async function retomarAgente<Saida = unknown>(
     tools: pedido.tools,
     modelo: pedido.modelo,
     maxIteracoes: pedido.maxIteracoes ?? ctx.maxIteracoes,
+    maxTokensSaida: pedido.maxTokensSaida,
     timeoutMs,
     fallback: pedido.fallback,
     saida: pedido.saida,
@@ -448,6 +548,7 @@ async function rodarLoop<Saida>(args: {
       signal: controlador.signal,
       esperar: pedido.esperar,
       fallback: pedido.fallback,
+      maxTokensSaida: pedido.maxTokensSaida,
       sistema: pedido.sistema,
       disjuntor,
     });
