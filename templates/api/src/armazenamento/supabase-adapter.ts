@@ -1,12 +1,20 @@
-import type { DependenciasDownloadAssinado, DependenciasUploadAssinado } from "./url-assinada.ts";
+import {
+  TTL_RESERVA_UPLOAD_SEGUNDOS,
+  VALIDADE_UPLOAD_ASSINADO_SEGUNDOS,
+  type DependenciasDownloadAssinado,
+  type DependenciasUploadAssinado,
+} from "./url-assinada.ts";
 
 const BUCKET_PADRAO = "vtx-project-files";
-const BLOQUEIO_UPLOAD = "upload assinado Supabase bloqueado: validade fixa de 2 horas excede o limite de 10 minutos";
 type Resultado<T> = { data: T | null; error: unknown | null };
 type Consulta = { eq(coluna: string, valor: string): Consulta; maybeSingle(): PromiseLike<Resultado<unknown>> };
 type Tabela = { select(colunas: string): Consulta };
 type StorageBucket = {
   createSignedUrl(caminho: string, validadeSegundos: number, opcoes: { download: false }): Promise<Resultado<{ signedUrl?: string }>>;
+  createSignedUploadUrl(
+    caminho: string,
+    opcoes: { upsert: false },
+  ): Promise<Resultado<{ signedUrl?: string; token?: string; path?: string }>>;
 };
 export type ClienteSupabaseArmazenamento = {
   from(tabela: string): Tabela;
@@ -47,8 +55,13 @@ function chaveValida(valor: string): boolean {
  * userClient carrega o JWT da sessão autenticada; serviceClient usa service_role
  * e permanece exclusivamente no backend. Nenhum cliente é criado aqui.
  *
- * Upload assinado permanece fail-closed: Supabase fixa a validade desse token
- * em 2 horas, acima do limite de 10 minutos da orquestração VTX-154.
+ * A URL de upload é cunhada pelo serviceClient, nunca pelo userClient: não há
+ * política de INSERT em storage.objects para authenticated, e concedê-la
+ * permitiria upload direto furando a reserva de cota. O Supabase fixa a
+ * validade dessa URL em 2 horas (teto decidido por Samuel em 2026-12-15
+ * 22:53), sem prazo menor nem revogação individual; por isso a reserva exige
+ * TTL exato de 2h15 e a emissão exige validade pedida exata de 2h — pedir
+ * menos seria declarar uma validade que o provedor não cumpre.
  */
 export function criarDependenciasSupabase(
   userClient: ClienteSupabaseArmazenamento,
@@ -89,9 +102,11 @@ export function criarDependenciasSupabase(
   const upload: DependenciasUploadAssinado = {
     autorizarProjeto,
     async reservar(input) {
+      // TTL exato coordenado: reserva mais curta venceria com a URL de 2h
+      // ainda viva; mais longa seguraria cota além do necessário.
       if (!uuid(input.projectId) || !uuid(input.requestedBy) ||
           !Number.isSafeInteger(input.sizeBytes) || input.sizeBytes < 1 ||
-          !Number.isSafeInteger(input.ttlSeconds) || input.ttlSeconds < 1 || input.ttlSeconds > 600) {
+          input.ttlSeconds !== TTL_RESERVA_UPLOAD_SEGUNDOS) {
         throw new Error("reserva de cota inválida");
       }
       let resultado: Resultado<unknown>;
@@ -109,13 +124,31 @@ export function criarDependenciasSupabase(
       return { reservationId: id };
     },
     async criarUrlAssinada(input) {
+      // Validade exata: o provedor sempre emite 2h. Pedir menos não encurta o
+      // token e pedir mais excede o teto decidido; ambos falham fechados sem
+      // chamar o provedor. O content-type não é vinculado pelo provedor à URL:
+      // quem o confere é a confirmação confiável sobre os bytes baixados.
       if (input.upsert !== false || !chaveValida(input.objectKey) ||
-          !Number.isSafeInteger(input.expiresInSeconds) || input.expiresInSeconds < 1 || input.expiresInSeconds > 600) {
+          input.expiresInSeconds !== VALIDADE_UPLOAD_ASSINADO_SEGUNDOS ||
+          typeof input.contentType !== "string" ||
+          input.contentType.length < 1 || input.contentType.length > 160) {
         throw new Error("chave ou validade de upload inválida");
       }
-      // Não chama o provedor: o token Supabase seria válido por 2h e não pode
-      // cumprir o teto de 10 min nem ser revogado individualmente.
-      throw new Error(BLOQUEIO_UPLOAD);
+      const inicio = Math.floor(agora() / 1000);
+      let resultado: Resultado<{ signedUrl?: string; token?: string; path?: string }>;
+      try {
+        resultado = await serviceClient.storage.from(bucket).createSignedUploadUrl(
+          input.objectKey, { upsert: false },
+        );
+      } catch {
+        throw falhaProvedor();
+      }
+      const dados = exigirSucesso(resultado);
+      if (dados.path !== undefined && dados.path !== input.objectKey) throw falhaProvedor();
+      return {
+        signedUrl: exigirUrl(dados.signedUrl),
+        expiresAt: inicio + VALIDADE_UPLOAD_ASSINADO_SEGUNDOS,
+      };
     },
     async liberar(reservationId) {
       if (!uuid(reservationId)) throw new Error("identificador de reserva inválido");
