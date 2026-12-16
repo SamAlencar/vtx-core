@@ -1631,12 +1631,13 @@ tarefas:
   fase: F13
   area: Pagamentos
   prioridade: 106
-  status: a fazer
+  status: concluído
   tamanho: G
   entregavel: knowledge/engenharia/assinaturas-saas-br.md
   depende_de:
   - VTX-106
-  notas: 'Estende knowledge/engenharia/pagamentos.md: Free/Pro/Premium, compra de créditos extras, Pix recorrente, webhooks verificados, só modo de teste. Escolha do gateway (Asaas preferido pelo Samuel, Stripe principal hoje) fica para ADR do projeto e ficha do Asaas vai ao radar. Dinheiro real com o Samuel. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Reapontada para o med-hub como piloto interno: assinatura do produto 4med.co, não a cobrança da VTX a clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Concluída com evidência em 2026-12-16 sobre a main 025e7a14. Documento knowledge/engenharia/assinaturas-saas-br.md estende o padrão de pagamentos: planos Free/Pro/Premium com franquia de créditos por ciclo, créditos extras pré-pagos em pacotes fechados sem expiração na virada, Pix recorrente como método preferencial (cartão alternativo), webhooks com assinatura HMAC verificada, idempotência por event_id e rejeição de evento fora de ordem, carência de 7 dias com suspensão ao esgotar, cancelamento até o fim do ciclo pago, downgrade no próximo ciclo e reembolso revogando créditos não consumidos com saldo devedor bloqueando consumo. Política pura executável em core/assinaturas.py e testes sintéticos em tests/test_assinaturas_saas_br.py (planos/créditos, Pix/carência, webhook assinado/duplicado/inválido/fora de ordem, reembolso, contrato documental e INDEX); evidência em docs/evidencias/vtx-155-assinaturas-saas-br-2026-12-16.md. Só modo de teste/simulado: escolha do gateway segue ADR do projeto, ficha do Asaas no radar quando o ADR abrir, conta/contrato/modo live e dinheiro real são do Samuel; nenhuma conta, chave, custo, dado pessoal ou publicação. Registro no catalogo.yaml fica na fila de curadoria da VTX-300 (sem registro nomeado nos testes de catálogo). ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py.'
+
 - id: VTX-156
   titulo: 'SaaS multi-inquilino: login Google, papéis por disciplina e convites'
   fase: F13

@@ -189,6 +189,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 106 | [Testes de integração ponta a ponta da operação reproduzível](engenharia/testes-ponta-a-ponta.md) | Engenharia | v1 | 2026-12-15 |
 | 107 | [Hooks locais do Cursor](templates/cursor/hooks.md) | Templates | v1 | 2026-12-15 |
 | 108 | [Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto](processos/orquestracao-cursor.md) | Processos | v1 | 2026-12-16 |
+| 109 | [Assinaturas SaaS no Brasil: planos, créditos pré-pagos, Pix e webhooks](engenharia/assinaturas-saas-br.md) | Engenharia | v1 | 2026-12-16 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
