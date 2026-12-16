@@ -97,7 +97,6 @@ A evidência de Gitleaks cobre somente o histórico do `vtx-core` no run citado.
 
 O complemento confirma novas superfícies e ocorrências de informação interna exposta, com evidência, classificação, risco e encaminhamento. A VTX-302 permanece **em andamento/parcial** até que a cobertura de segredo/PII dos históricos, logs e artefatos restantes seja demonstrada e os itens fora do escopo de inspeção sejam inventariados. Qualquer correção de visibilidade, permissão, conteúdo publicado ou workflow que altere publicação depende de decisão A2 aplicável. Este complemento não altera repositórios externos, F11, painel, permissões, visibilidade, publicação ou ROADMAP.
 
-
 ## 9. Revalidação de workflows, branches e artefatos — 16/12/2026
 
 A revalidação somente-leitura e sua matriz completa estão em [evidência VTX-302 de 16/12](../evidencias/vtx-302-revalidacao-superficies-2026-12-16.md). Foram observados três repositórios públicos, pelo menos 300 refs no vtx-core, ausência de Gitleaks nos workflows consultados do painel-central e vtx-acompanhamento, 375 artefatos SBOM no vtx-core e um artefato Pages no painel. Os nomes dos campos publicados pelo painel e a ausência de allowlist semântica foram rechecados sem reproduzir valores operacionais.
