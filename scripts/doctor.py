@@ -227,12 +227,12 @@ def _checar_json(caminho: Path, problemas: list[str], instrucao: str):
         import json
         return json.loads(caminho.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        problemas.append(f"falta {caminho.relative_to(RAIZ)}; {instrucao}")
+        problemas.append(f"falta {caminho.relative_to(raiz)}; {instrucao}")
     except (OSError, UnicodeError):
-        problemas.append(f"não foi possível ler {caminho.relative_to(RAIZ)}; confira arquivo e permissões")
+        problemas.append(f"não foi possível ler {caminho.relative_to(raiz)}; confira arquivo e permissões")
     except ValueError as erro:
         problemas.append(
-            f"{caminho.relative_to(RAIZ)} contém JSON inválido "
+            f"{caminho.relative_to(raiz)} contém JSON inválido "
             f"(linha {getattr(erro, 'lineno', '?')}, coluna {getattr(erro, 'colno', '?')}); "
             f"corrija a sintaxe JSON: {instrucao}"
         )
@@ -256,7 +256,7 @@ def _diagnosticar_editor(raiz: Path, problemas: list[str]) -> None:
         hooks = guardrails.get("hooks") if isinstance(guardrails, dict) else None
         pre = hooks.get("preToolUse") if isinstance(hooks, dict) else None
         comando = pre[0].get("bash") if isinstance(pre, list) and pre and isinstance(pre[0], dict) else None
-        if guardrails.get("version") != 1 or not isinstance(comando, str) or not comando.strip():
+        if not isinstance(guardrails, dict) or guardrails.get("version") != 1 or not isinstance(comando, str) or not comando.strip():
             problemas.append(" .github/hooks/guardrails.json: configure version=1 e hooks.preToolUse[0].bash com o comando do hook")
         else:
             alvo = comando.split()[1] if len(comando.split()) > 1 else ""
