@@ -22,7 +22,8 @@ Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; test
 |---|---|---|
 | Abrir e saber o esquema | `abrirModelo(api, bytes)` | Devolve `schema` (IFC2X3/IFC4/IFC4X3); registre-o na versão. |
 | Listar elementos | `listarElementos(api, id, "IFCWALL")` | Tipo desconhecido gera erro claro; inclui subtipos. |
-| Propriedades | `propriedades(api, id, expressID)` | `{Pset: {prop: valor}}`; sem Pset devolve `{}`. |
+| Propriedades | `propriedades(api, id, expressID)` | `{Pset: {prop: valor}}`; sem Pset devolve `{}`; Pset/propriedade sem nome é erro, nunca chave `"undefined"`. |
+| Fechar | `fecharModelo(api, id)` | Libera o modelo; id inválido é erro. |
 | Ver em 3D | `criarVisualizador(div).carregar(bytes)` | Converte IFC em Fragments no Worker. |
 | Destacar diff | `destacar(model, guids, cor)` | Casa por GlobalId (mesma chave da VTX-151). |
 | Painel de dados | `dados(model, localId)` | Atributos + `IsDefinedBy` (Psets). |
@@ -34,17 +35,18 @@ Exemplo testado: `extrair.mjs` (web-ifc, roda igual no Node e no navegador; test
 4. Arquivo grande: converta IFC em `.frag` uma vez (no backend ou no primeiro upload) e guarde; reabrir `.frag` é bem mais rápido que reconverter. Números reais ficam na VTX-152.
 5. Edição de geometria não acontece no navegador: o front só mostra e seleciona; a mudança volta como script/função para o backend (`ifc-python`), que gera a nova versão.
 6. Trate falha de WASM e arquivo inválido com mensagem ao usuário (as funções lançam erro com texto claro).
+7. **Contrato fail-closed (`contrato.mjs`, VTX-144):** `iniciar(wasmPath)` e `criarVisualizador(container, base)` recusam URL externa/protocol-relative, `..` e barra invertida — a regra "sem CDN" é imposta no código, não só documentada — e garantem a barra final dos caminhos de WASM/Worker. Bytes vazios/não binários, tipo não textual, ids fracionários/negativos, GlobalId fora do formato de 22 caracteres, cor fora de `#rrggbb` e nome de modelo com caminho falham com erro claro antes de tocar WASM/Worker. Testes puros em `contrato.test.mjs` (sem rede nem navegador).
 
 ## Aceite parcial verificado por contrato
 
-Os testes `preparar-assets.test.mjs` exercitam a cópia dos dois arquivos a partir de fixtures locais e a falha sem cópia parcial quando uma origem está ausente. Isso valida o estágio de preparação, não a entrega HTTP pelo app hospedeiro. Os testes `visualizador.test.mjs` conferem estaticamente os pins declarados no manifesto e no lockfile, o uso de caminhos locais para WASM/Worker, a desativação do download automático do WASM e a superfície pública do visualizador. Esses testes protegem o contrato do código; **não** iniciam navegador, servidor HTTP, Worker ou WebAssembly.
+Os testes `preparar-assets.test.mjs` exercitam a cópia dos dois arquivos a partir de fixtures locais e a falha sem cópia parcial quando uma origem está ausente. Isso valida o estágio de preparação, não a entrega HTTP pelo app hospedeiro. Os testes `contrato.test.mjs` exercitam o contrato puro compartilhado por `extrair.mjs` e `visualizador.ts` (recusa de CDN, bytes/ids/GlobalIds inválidos). Os testes `visualizador.test.mjs` conferem estaticamente os pins declarados no manifesto e no lockfile, o uso de caminhos locais para WASM/Worker, a desativação do download automático do WASM e a superfície pública do visualizador. Esses testes protegem o contrato do código; **não** iniciam navegador, servidor HTTP, Worker ou WebAssembly.
 
 A configuração aponta para `/wasm/` e `/worker/worker.mjs`, mas a cópia e a entrega desses arquivos por um app hospedeiro ainda precisam ser verificadas em execução. Também não foram demonstrados renderização visual real, seleção integrada à interface, registro do esquema em uma versão persistida, desempenho ou ausência de requisições externas na aba de rede. A integração frontend depende de VTX-026; prova visual e medição permanecem na VTX-152.
 
 ## Checklist
 - [x] Pins exatos e `package-lock.json` versionado.
 - [ ] WASM e Worker servidos do próprio domínio (nenhuma requisição ao unpkg na aba Rede).
-- [ ] Esquema do arquivo exibido/registrado.
+- [x] Esquema do arquivo devolvido por `abrirModelo` e coberto por teste (IFC4 e IFC2X3); exibição/registro na versão é do app hospedeiro.
 - [x] Testes `node --test` para as receitas existentes, preparação dos assets e contrato estático do visualizador.
 
 ## Fontes
