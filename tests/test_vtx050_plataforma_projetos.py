@@ -2,8 +2,8 @@
 
 Verifica que a ficha de triagem segue o modelo do guia VTX-066, que a
 classificação é SaaS + módulo de IA, e que o PRD cobre definição, triagem,
-escopo do MVP, histórias, requisitos não funcionais e a decisão pendente
-do Samuel — sem promover a tarefa a concluída.
+escopo do MVP aprovado, histórias, requisitos não funcionais e a decisão
+A2-2026-009 do Samuel que concluiu a VTX-050.
 """
 
 import os
