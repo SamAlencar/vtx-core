@@ -36,10 +36,10 @@ sobre `f4e648d7` (75 pendentes) e reaplicada sobre a base nova. Sem branch ou PR
 - `PYTHONPATH=core python3 -m unittest tests.test_importacao_arquivos`:
   16 testes, todos verdes localmente (extração, recusas e contrato do
   documento/INDEX/roteamento).
-- INDEX (item 109 e intenção) e `roteamento.json` (documento e intenção)
+- INDEX (item 110 e intenção) e `roteamento.json` (documento e intenção)
   no mesmo pacote; registro no `catalogo.yaml` fica na fila de curadoria
-  da VTX-300 (`sem registro: 2` nomeado nos testes do catálogo, junto da
-  VTX-063), sem reescrever contagens ou matriz da VTX-300.
+  da VTX-300 (`sem registro: 3` nomeado nos testes do catálogo, junto de
+  VTX-063/VTX-156), sem reescrever contagens ou matriz da VTX-300.
 - ROADMAP regenerado somente pelo gerador oficial
   `scripts/gerar_roadmap.py` no mesmo diff.
 - Suíte completa, ruff e markdownlint ficam para o CI do PR; produtor não
