@@ -23,7 +23,7 @@ Aumentar a validade para duas horas amplia a janela de exposição do bearer tok
 
 ## Testes e limites
 
-A suíte `templates/api/tests/supabase-adapter-vtx154.test.ts` cobre papéis, separação dos clientes, reserva/liberação, consulta sob RLS, download assinado e bloqueio fail-closed do upload incompatível.
+A suíte `templates/api/tests/supabase-adapter-vtx154.test.ts` cobre papéis, separação dos clientes, reserva/liberação, consulta sob RLS, download assinado e bloqueio fail-closed do upload incompatível. A revisão independente endureceu o adaptador: reserva com tamanho/TTL inválidos é rejeitada antes da RPC, liberação só é declarada com confirmação `true` da RPC e metadado de objeto fora do namespace do projeto é rejeitado, cada um com teste sintético.
 
 Testes adicionados; execução local não alegada nesta sessão via API. Aguardar CI integral na HEAD exata. Não houve conexão Supabase/PostgreSQL, migração aplicada, pgTAP executado, upload/download real ou prova de persistência. Sem chaves, credenciais, conta, bucket remoto, custo, deploy, produção ou dado pessoal.
 
