@@ -1712,3 +1712,17 @@ documentos:
       - knowledge/processos/handoff.md
       - scripts/ciclo_vida_agentes.py
       - tests/test_ciclo_vida_agentes.py
+  - caminho: knowledge/processos/orquestracao-cursor.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "VTX-063; mapa de fluxos para labels, papéis e agentes de nuvem com exercício sintético e testes de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    referencias:
+      - tests/test_orquestracao_cursor.py
+      - docs/evidencias/vtx-063-orquestracao-2026-12-16.md
+      - knowledge/roteamento.json
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Convenção de orquestração: labels de issue por tipo de projeto, papel responsável, estado e aprovação, com despacho de agentes de nuvem e ciclo issue-PR."
+      quando: "Ao triar um projeto, abrir issues para agentes de nuvem ou conferir labels, papéis e portões de um fluxo."
+      nao_carregar_por_padrao: "Não carregar em execução comum de tarefa já despachada; não cria labels, contas nem agentes e não substitui o fluxo do tipo de projeto."
