@@ -269,6 +269,24 @@ class TestReembolso(unittest.TestCase):
         )
         self.assertEqual(conta.saldo_devedor, 0)
 
+    def test_reembolso_nao_positivo_e_recusado_sem_cunhar_creditos(self):
+        conta = conta_pro()
+        conta.creditos_extras = 10
+        for creditos in (0, -100, True):
+            with self.subTest(creditos=creditos):
+                with self.assertRaises(AssinaturaErro):
+                    aplicar_evento(
+                        conta,
+                        evento(
+                            f"evt-reembolso-{creditos}",
+                            "creditos.reembolsados",
+                            quando=T0 + timedelta(hours=1),
+                            creditos=creditos,
+                        ),
+                    )
+                self.assertEqual(conta.creditos_extras, 10)
+                self.assertEqual(conta.saldo_devedor, 0)
+
 
 class TestContratoDocumental(unittest.TestCase):
     def test_documento_cobre_aceite_e_limites(self):

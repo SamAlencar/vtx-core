@@ -177,6 +177,8 @@ def aplicar_evento(conta: ContaAssinatura, evento: dict) -> str:
         # Revoga o que ainda não foi consumido; o já consumido vira saldo
         # devedor e bloqueia novo consumo até regularização.
         revogar = evento["creditos"]
+        if not isinstance(revogar, int) or isinstance(revogar, bool) or revogar <= 0:
+            raise AssinaturaErro("reembolso deve revogar créditos positivos")
         disponivel = conta.creditos_extras
         conta.creditos_extras = max(0, disponivel - revogar)
         conta.saldo_devedor += max(0, revogar - disponivel)
