@@ -1,0 +1,9 @@
+data: "2026-12-16"
+tarefas:
+  - id: VTX-015
+    titulo: "Arquitetura de software (estilos, C4, ADRs)"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-produtor"
+    notas: |
+      Incremento preparado na branch feat/vtx-015-arquitetura-c4-adr sobre main 9707c1666bec1a352d3689abee558c4a8c3f57dd: exercício sintético de arquitetura em docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md e teste contratual em tests/test_arquitetura_software.py. O guia existente foi conferido e já cobre estilos, C4 e ADR; INDEX e roteamento já apontam para ele, sem duplicação. Ainda parcial: testes/CI não foram executados nesta sessão e a paridade do ROADMAP deve ser gerada/verificada pelo scripts/gerar_roadmap.py em ambiente com o repositório; não editar manualmente. Sem arquitetura de produção, fornecedor, gasto, segredo, dado pessoal ou A2. PR não aberto enquanto o pacote não estiver integralmente verificado.
