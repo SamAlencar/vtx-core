@@ -182,14 +182,17 @@ tarefas:
   - id: VTX-202
     titulo: "Template de API"
     area: "Templates"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Evidência documental em docs/evidencias/vtx-202-template-api-2026-12-16.md,
-      indexada em knowledge/INDEX.md. Aceite conferido: bootstrap --tipo api,
-      OpenAPI 3.1 derivado de Zod, teste de contrato (Swagger Parser/Ajv),
-      jobs api/api-gerado e npm audit de templates/api.
-      Main sincronizada em b2c37ccc32cd49af365813b92363725ddd9430ff; tarefa com três recortes, tamanho G no mestre
-      (registro existente descreve o recorte 3 como grande). VTX-202 permanece
-      em andamento; ROADMAP será validado/regenerado pelo gerador oficial na CI.
-      Sem A2, custo, conta, segredo, dado pessoal, publicação ou deploy.
+      Reconciliação com evidência em docs/evidencias/vtx-202-template-api-2026-12-16.md,
+      indexada em knowledge/INDEX.md. A tarefa já estava concluída no diário de
+      11/12/2026: recorte 1 no PR #58 (05/12), recorte 2 no PR #70 (06/12) e
+      recorte 3 (Postgres/Supabase com RLS e logs pino) no PR #86, mesclado em
+      11/12 (squash 280085a; CI 22/22; prova ao vivo 7/7 em Postgres 17).
+      Aceite conferido na árvore: bootstrap --tipo api, OpenAPI 3.1 derivado de
+      Zod, teste de contrato (Swagger Parser/Ajv), jobs api/api-gerado e npm
+      audit de templates/api. O mestre seguia a fazer sem reconciliação e foi
+      corrigido para concluído (tamanho G pelos três recortes); ROADMAP somente
+      pelo gerador oficial scripts/gerar_roadmap.py. Publicar segue A2 e não faz
+      parte da tarefa. Sem custo, conta, segredo, dado pessoal ou deploy.
