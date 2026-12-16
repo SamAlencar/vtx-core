@@ -48,6 +48,20 @@ PROMOVIDOS_LOTE56 = {
     "knowledge/processos/governanca-e-aprovacoes.md",
     "knowledge/processos/atualizacao-dependencias.md",
 }
+# Lote 57 (2026-12-16): promovidos com evidência retrospectiva
+# verificável (A2-2026-003), limite nomeado por registro.
+PROMOVIDOS_LOTE57 = {
+    "knowledge/processos/cartao-de-partida.md",
+    "knowledge/processos/metricas-software-house.md",
+    "knowledge/processos/reducao-de-aprovacoes.md",
+    "knowledge/processos/topologia-de-agentes.md",
+    "knowledge/seguranca/isolamento-clientes.md",
+    "knowledge/tecnologia/stack-de-referencia.md",
+    "knowledge/templates/retrospectiva.md",
+    "knowledge/seguranca/desenvolvimento-seguro.md",
+    "knowledge/seguranca/auditoria-de-skills.md",
+    "knowledge/seguranca/supply-chain.md",
+}
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from validar_catalogo import validar, validar_documentos
@@ -64,8 +78,8 @@ class TestCatalogoCoringa(unittest.TestCase):
         self.assertEqual(
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
-        self.assertIn("documentos com metadados completos: 54", resultado.stdout)
-        self.assertIn("curadoria pendente: 80", resultado.stdout)
+        self.assertIn("documentos com metadados completos: 64", resultado.stdout)
+        self.assertIn("curadoria pendente: 70", resultado.stdout)
         # Lote 53 registrou os 14 documentos da fila (VTX-062/063/150/153/
         # 155/156/157/163/268) e promoveu 6 pendentes com evidência formal.
         self.assertIn("sem registro: 0", resultado.stdout)
@@ -103,19 +117,19 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], "processo")
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                     self.assertEqual(item["proprietario"], "agente-orquestrador")
                     self.assertEqual(item["revisado_em"], "2026-12-16")
                 else:
                     self.assertEqual(item["curadoria"], "pendente")
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertIn(pr, item["evidencia"])
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     for campo in (
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -146,7 +160,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], "processo")
-                if caminho in PROMOVIDOS_LOTE55:  # promovido no lote 55 com evidência formal
+                if caminho in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):  # lotes 55/57
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -155,7 +169,7 @@ class TestCatalogoCoringa(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in PROMOVIDOS_LOTE55:
+                if caminho not in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -184,7 +198,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], "processo")
-                if caminho in PROMOVIDOS_LOTE55:  # promovido no lote 55 com evidência formal
+                if caminho in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):  # lotes 55/57
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -193,7 +207,7 @@ class TestCatalogoCoringa(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in PROMOVIDOS_LOTE55:
+                if caminho not in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -223,7 +237,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -232,7 +246,7 @@ class TestCatalogoCoringa(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -261,7 +275,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
-                if caminho in PROMOVIDOS_LOTE55:  # promovido no lote 55 com evidência formal
+                if caminho in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):  # lotes 55/57
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -270,7 +284,7 @@ class TestCatalogoCoringa(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in PROMOVIDOS_LOTE55:
+                if caminho not in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -299,7 +313,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -308,7 +322,7 @@ class TestCatalogoCoringa(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -338,19 +352,19 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                     self.assertEqual(item["proprietario"], "agente-orquestrador")
                     self.assertEqual(item["revisado_em"], "2026-12-16")
                 else:
                     self.assertEqual(item["curadoria"], "pendente")
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertIn(pr, item["evidencia"])
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     for campo in (
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -380,19 +394,19 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                     self.assertEqual(item["proprietario"], "agente-orquestrador")
                     self.assertEqual(item["revisado_em"], "2026-12-16")
                 else:
                     self.assertEqual(item["curadoria"], "pendente")
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertIn(pr, item["evidencia"])
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     for campo in (
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -421,7 +435,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
-                if caminho in PROMOVIDOS_LOTE55:  # promovido no lote 55 com evidência formal
+                if caminho in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):  # lotes 55/57
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -430,7 +444,7 @@ class TestCatalogoCoringa(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in PROMOVIDOS_LOTE55:
+                if caminho not in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -515,7 +529,7 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
-                if caminho in PROMOVIDOS_LOTE55:  # promovido no lote 55 com evidência formal
+                if caminho in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):  # lotes 55/57
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -526,7 +540,7 @@ class TestCatalogoCoringa(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in PROMOVIDOS_LOTE55:
+                if caminho not in (PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE57):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -559,18 +573,23 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
-                self.assertEqual(item["curadoria"], "pendente")
+                if caminho in PROMOVIDOS_LOTE57:  # lote 57 retrospectivo
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
                 self.assertIn(pr, item["evidencia"])
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in (
-                    "maturidade",
-                    "proprietario",
-                    "revisado_em",
-                    "revisar_em_dias",
-                ):
-                    self.assertNotIn(campo, item)
+                if caminho not in PROMOVIDOS_LOTE57:
+                    for campo in (
+                        "maturidade",
+                        "proprietario",
+                        "revisado_em",
+                        "revisar_em_dias",
+                    ):
+                        self.assertNotIn(campo, item)
 
         indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
         self.assertIn(
@@ -622,21 +641,21 @@ class TestCatalogoCoringa(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], tipo)
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                     self.assertEqual(item["proprietario"], "agente-orquestrador")
                     self.assertEqual(item["revisado_em"], "2026-12-16")
                 else:
                     self.assertEqual(item["curadoria"], "pendente")
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertIn(pr, item["evidencia"])
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertIn(merge, item["evidencia"])
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     for campo in (
                     "maturidade",
                     "proprietario",
@@ -790,7 +809,7 @@ class TestCatalogoDocumental(unittest.TestCase):
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
                 self.assertEqual(item["tipo"], "guia")
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -803,7 +822,7 @@ class TestCatalogoDocumental(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                         self.assertNotIn(campo, item)
 
@@ -835,7 +854,7 @@ class TestCatalogoDocumental(unittest.TestCase):
         for caminho, origem in esperados.items():
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -846,17 +865,17 @@ class TestCatalogoDocumental(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55 | PROMOVIDOS_LOTE56 | PROMOVIDOS_LOTE57):
                     for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                         self.assertNotIn(campo, item)
 
         self.assertEqual(len(catalogo["documentos"]), 134)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            80,
+            70,
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in catalogo["documentos"]), 54
+            sum("curadoria" not in item for item in catalogo["documentos"]), 64
         )
 
 

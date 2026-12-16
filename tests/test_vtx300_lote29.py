@@ -49,19 +49,28 @@ class TestVtx300Lote29(unittest.TestCase):
         self.assertEqual(set(registros), set(ORIGENS))
         self.assertEqual(len(ORIGENS), 10)
 
+        promovidos57 = {
+            "knowledge/processos/cartao-de-partida.md",
+            "knowledge/processos/topologia-de-agentes.md",
+        }
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                self.assertEqual(item["curadoria"], "pendente")
+                if caminho in promovidos57:  # lote 57 retrospectivo
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
                 self.assertEqual(item["uso"]["classe"], "desenvolvimento")
                 self.assertEqual(item["uso"]["carga"], "sob_demanda")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in (
-                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
-                ):
-                    self.assertNotIn(campo, item)
+                if caminho not in promovidos57:
+                    for campo in (
+                        "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
 
         self.assertEqual(len(catalogo["documentos"]), 134)
         self.assertEqual(
@@ -69,11 +78,11 @@ class TestVtx300Lote29(unittest.TestCase):
                 item.get("curadoria") == "pendente"
                 for item in catalogo["documentos"]
             ),
-            80,
+            70,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            54,
+            64,
         )
 
     def test_index_referencia_os_dez_documentos_e_relatorio(self):

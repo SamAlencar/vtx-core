@@ -22,3 +22,11 @@ decisoes:
     resposta: "Aprovada a liberação exclusiva da base técnica F13 (VTX-143–154, 157, 159, 163 e 164) e do trabalho de evidência do ruleset em VTX-250. Permanecem aguardando VTX-158 (SEO), VTX-160 (termos/LGPD), VTX-161 (alpha), VTX-162 (fine-tuning) e VTX-165 (métricas SaaS); também permanecem aguardando os itens F13 não incluídos na liberação. Repositório público por enquanto; backup por espelho privado gratuito; MCP permanece vazio; preview do site somente gratuito. A proteção ativa da main foi verificada por ruleset, mas VTX-250 não é concluída: ainda faltam os controles de revisão/resolução de conversas e evidência de recusa de push direto."
     resultado: aprovada
     evidencia: "backlog/2026-12-14.yaml"
+  - id: A2-2026-003
+    tarefa_id: VTX-300
+    data_pedido: "2026-12-16"
+    pedido: "Critério de curadoria da VTX-300: os 80 registros pendentes não têm o trio documento, testes e arquivo de evidência das tarefas antigas; opções eram evidência retrospectiva verificável em lotes, critério alternativo mais frouxo ou manter o critério estrito e congelar o catálogo."
+    respondido_em: "2026-12-16"
+    resposta: "Samuel escolheu evidência retrospectiva verificável em lotes: por lote de cerca de dez registros, gerar arquivo de evidência citando o PR ou merge de origem já registrado no catálogo e teste existente ou novo teste de contrato, promovendo somente então como experimental com limite nomeado, sem inventar proprietário, datas ou maturidade e sem critério frouxo. As seis exclusões de escopo da matriz do lote 36 e registros de tarefas não concluídas continuam fora."
+    resultado: aprovada
+    evidencia: "backlog/2026-12-16.yaml"
