@@ -833,6 +833,25 @@ documentos:
       quando: "Carregar ao configurar, sincronizar ou diagnosticar regras e bootstrap do Cursor em projeto."
       nao_carregar_por_padrao: "Não carregar em operação de cliente sem tarefa relacionada ao Cursor ou ao bootstrap de editor."
 
+  - caminho: knowledge/templates/cursor/hooks.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 90
+    evidencia: "VTX-139; hooks em .cursor/hooks.json e scripts/hooks/guardrails.py cobertos por tests/test_cursor_hooks.py no CI. Uso real no editor segue no piloto VTX-279."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia dos hooks locais do Cursor: eventos, políticas de bloqueio, formatação opcional e limites dos guardrails."
+      quando: "Ao alterar .cursor/hooks.json, scripts/hooks/ ou diagnosticar bloqueio de shell/leitura no Cursor."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem relação com o Cursor; guardrail local não substitui sandbox, CI ou revisão."
+    referencias:
+      - .cursor/hooks.json
+      - scripts/hooks/guardrails.py
+      - tests/test_cursor_hooks.py
+      - knowledge/templates/cursor/README.md
+
   - caminho: knowledge/templates/memoria-projeto/README.md
     tipo: template
     curadoria: pendente

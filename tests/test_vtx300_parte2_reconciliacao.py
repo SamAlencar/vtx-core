@@ -43,7 +43,7 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (114, 104, 10))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (115, 104, 11))
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
         self.assertEqual(set(caminhos), pendentes)
