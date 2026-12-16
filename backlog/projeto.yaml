@@ -3082,7 +3082,7 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 50
-  status: a fazer
+  status: concluído
   entregavel: knowledge/processos/metricas-software-house.md
   depende_de:
   - VTX-254
