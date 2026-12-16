@@ -31,14 +31,14 @@ Crítico (P0): 0. Alto (P1): 0. Médio (P2): 2. Baixo (P3): 2. Validar: 0 como s
 | ID | Severidade | Estado | Evidência | Responsável | Critério de aceite | Disposição |
 |---|---|---|---|---|---|---|
 | A-013 | Médio (P2) | confirmado | 51 das 97 tarefas pendentes sem "Aceite:" nas notas do mestre em `backlog/projeto.yaml` (incluía a própria VTX-260) | orquestrador | cada tarefa pendente com aceite verificável no mestre antes do despacho | VTX-260 (reverificar a cada ciclo; dono de cada tarefa restaura o aceite) |
-| A-014 | Baixo (P3) | validar | 23 entregáveis ausentes em tarefas pendentes; nenhum caminho real ausente em tarefa concluída | orquestrador | reavaliar no próximo ciclo se algum concluído perder o entregável | descarte: entregável ausente é esperado em tarefa ainda não executada |
+| A-014 | Baixo (P3) | validar | 34 entregáveis de caminho único (sem espaços nem "+") ausentes em tarefas pendentes; 0 ausentes em tarefas concluídas pelo mesmo método | orquestrador | reavaliar no próximo ciclo se algum concluído perder o entregável | descarte: entregável ausente é esperado em tarefa ainda não executada |
 | A-015 | Médio (P2) | confirmado | `.github/rulesets/protecao-main.json` ainda declara `allowed_merge_methods: ["squash"]` e `strict_required_status_checks_policy: false`, divergente do ruleset efetivo registrado em 2026-12-14 (achado A-12) | orquestrador | declaração versionada e ruleset efetivo coerentes, com leitura posterior pela API | VTX-250 |
 | A-016 | Baixo (P3) | confirmado | VTX-260 sem aceite no mestre e pendências de outras tarefas (editor real, restauração, integrações) registradas como se fossem dela | orquestrador | aceite restaurado no mestre e pendências nomeadas nas tarefas donas | VTX-260 (corrigido no PR deste ciclo) |
 
 ## Disposição e próximos passos
 
 - A-013: nenhuma tarefa nova criada (proposta nova entra no backlog só após decisão de Samuel); a auditoria periódica reverifica a contagem a cada ciclo e o despacho de tarefa sem aceite deve restaurar o aceite antes de produzir. A VTX-260 saiu da lista neste ciclo.
-- A-014: descarte justificado acima; os três falsos positivos em tarefas concluídas eram texto livre no campo entregável ("validador", "script"), não caminho.
+- A-014: descarte justificado acima; contagem reproduzível na commit-base pelo campo `entregavel` de caminho único (sem espaços nem "+") ausente na árvore: 34 pendentes e 0 concluídas (campos compostos/texto livre fora do método, para não gerar falso positivo).
 - A-015: segue com a VTX-250, sem alteração administrativa nesta auditoria; o ruleset efetivo não foi relido neste ciclo (o helper de API não expõe essa leitura), portanto a divergência é confirmada contra o registro de 2026-12-14, não contra leitura nova.
 - A-016: corrigido no PR deste ciclo (aceite no mestre, diário e evidência); editor real é VTX-279, restauração é VTX-251, catálogo/INDEX é VTX-300 — nenhum deles bloqueia o procedimento de auditoria.
 - Revisão independente: pendente por desenho — o produtor deste ciclo não aprova o próprio PR; o revisor confere evidência, severidade e disposição na HEAD exata antes do merge.

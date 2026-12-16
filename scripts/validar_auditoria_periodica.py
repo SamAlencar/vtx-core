@@ -31,8 +31,8 @@ def validar(relatorio: str, ids_backlog: set[str]) -> list[str]:
     """Retorna a lista de erros; vazia significa relatório válido."""
     erros: list[str] = []
     for campo in CAMPOS_CABECALHO:
-        if campo not in relatorio:
-            erros.append(f"campo de cabeçalho ausente: {campo}")
+        if not re.search(rf"^[-*]?[ \t]*{re.escape(campo)}[ \t]*\S", relatorio, re.MULTILINE):
+            erros.append(f"campo de cabeçalho ausente ou vazio: {campo}")
     secao = re.search(r"^## Achados\s*$(.*?)(?=^## |\Z)", relatorio, re.MULTILINE | re.DOTALL)
     if secao is None:
         return [*erros, "seção '## Achados' ausente"]
@@ -41,6 +41,11 @@ def validar(relatorio: str, ids_backlog: set[str]) -> list[str]:
         return [*erros, "tabela de achados ausente ou sem achados"]
     if tuple(_celulas(linhas[0])) != COLUNAS:
         erros.append(f"cabeçalho da tabela deve ser: {' | '.join(COLUNAS)}")
+    separador = _celulas(linhas[1])
+    if len(separador) != len(COLUNAS) or not all(
+        re.fullmatch(r":?-{3,}:?", celula) for celula in separador
+    ):
+        erros.append("linha separadora da tabela de achados inválida")
     vistos: set[str] = set()
     for linha in linhas[2:]:
         celulas = _celulas(linha)
@@ -60,12 +65,14 @@ def validar(relatorio: str, ids_backlog: set[str]) -> list[str]:
         for nome, valor in (("evidência", evidencia), ("responsável", responsavel), ("critério de aceite", aceite)):
             if not valor:
                 erros.append(f"{id_achado}: {nome} vazia")
-        tarefa = re.search(r"VTX-\d+", disposicao)
+        tarefa = re.match(r"VTX-\d+", disposicao)
         if disposicao.lower().startswith("descarte:"):
             if len(disposicao.split(":", 1)[1].strip()) < 20:
                 erros.append(f"{id_achado}: descarte sem justificativa suficiente")
         elif tarefa is None:
-            erros.append(f"{id_achado}: disposição sem tarefa VTX nem descarte justificado")
+            erros.append(
+                f"{id_achado}: disposição deve começar com tarefa VTX ou descarte justificado"
+            )
         elif tarefa.group(0) not in ids_backlog:
             erros.append(f"{id_achado}: disposição cita tarefa inexistente no backlog: {tarefa.group(0)}")
     return erros

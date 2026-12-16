@@ -50,6 +50,18 @@ class TestValidarAuditoriaPeriodica(unittest.TestCase):
     def test_sem_cabecalho_ou_secao_falha(self):
         self.assertTrue(modulo.validar("# Auditoria\n", IDS))
 
+    def test_cabecalho_vazio_falha_fechado(self):
+        relatorio = VALIDO.replace("- Data: 2026-12-15", "- Data:")
+        self.assertTrue(any("cabeçalho" in erro for erro in modulo.validar(relatorio, IDS)))
+
+    def test_disposicao_que_so_menciona_tarefa_falha(self):
+        relatorio = VALIDO.replace("VTX-260 |", "não encaminhar à VTX-260 |")
+        self.assertTrue(any("disposição" in erro for erro in modulo.validar(relatorio, IDS)))
+
+    def test_separador_invalido_falha(self):
+        relatorio = VALIDO.replace("|---|---|---|---|---|---|---|", "| x |")
+        self.assertTrue(any("separadora" in erro for erro in modulo.validar(relatorio, IDS)))
+
     def test_ciclo_2026_12_15_valido_contra_backlog_real(self):
         import re
 
