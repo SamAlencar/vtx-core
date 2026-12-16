@@ -41,10 +41,16 @@ quando há erro. Erro nunca é só cor.
 def validar(dados):
     """Retorna dict campo -> mensagem; vazio significa válido."""
     erros = {}
-    email = (dados.get("email") or "").strip()
-    if "@" not in email or email.startswith("@") or email.endswith("@"):
+    if not isinstance(dados, dict):
+        dados = {}
+    bruto = dados.get("email")
+    email = bruto.strip() if isinstance(bruto, str) else ""
+    partes = email.split("@")
+    if (len(partes) != 2 or not all(partes) or "." not in partes[1]
+            or any(c.isspace() for c in email) or len(email) > 254):
         erros["email"] = "Informe um e-mail válido, como nome@exemplo.com."
-    mensagem = (dados.get("mensagem") or "").strip()
+    bruto = dados.get("mensagem")
+    mensagem = bruto.strip() if isinstance(bruto, str) else ""
     if not 1 <= len(mensagem) <= 2000:
         erros["mensagem"] = "Escreva a mensagem (até 2000 caracteres)."
     return erros

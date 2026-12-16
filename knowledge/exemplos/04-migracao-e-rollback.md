@@ -24,19 +24,35 @@ com coluna nova anulável e escrita dupla no código; só contrair
 depois que nenhum código lê o formato antigo.
 
 ```sql
--- expandir (reversível: basta dropar a coluna nova)
+-- expandir: coluna nova anulável; o nome antigo continua legível.
 alter table pessoas add column sobrenome text;
+-- backfill em lote retomável (repita até afetar 0 linhas): o
+-- sobrenome é tudo após o primeiro espaço e `nome` vira só o
+-- primeiro nome, na mesma atualização — sem isso a leitura
+-- tolerante duplicaria o sobrenome.
 update pessoas
-   set sobrenome = split_part(nome, ' ', 2)
- where sobrenome is null and position(' ' in nome) > 0;
+   set sobrenome = substring(nome from position(' ' in nome) + 1),
+       nome = split_part(nome, ' ', 1)
+ where id in (select id from pessoas
+               where sobrenome is null and position(' ' in nome) > 0
+               limit 1000);
+-- rollback do expandir: recombine antes de dropar a coluna.
+-- update pessoas set nome = trim(nome || ' ' || coalesce(sobrenome, ''));
+-- alter table pessoas drop column sobrenome;
 ```
 
 ```python
 def nome_completo(pessoa):
     """Leitura tolerante durante a transição: novo ou antigo."""
-    if pessoa.get("sobrenome"):
-        return f"{pessoa['nome']} {pessoa['sobrenome']}".strip()
-    return pessoa["nome"]
+    if not isinstance(pessoa, dict):
+        raise ValueError("pessoa inválida")
+    nome = pessoa.get("nome")
+    if not isinstance(nome, str) or not nome.strip():
+        raise ValueError("nome ausente")
+    sobrenome = pessoa.get("sobrenome")
+    if isinstance(sobrenome, str) and sobrenome.strip():
+        return f"{nome.strip()} {sobrenome.strip()}"
+    return nome.strip()
 ```
 
 Regras do padrão: migração pequena e nomeada por etapa; nada de

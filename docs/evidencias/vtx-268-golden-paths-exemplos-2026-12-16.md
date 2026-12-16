@@ -40,7 +40,8 @@ inteira.
   IFC recusa esquema/GlobalId inválidos).
 - INDEX (linha 109) e `roteamento.json` (`fora_roteamento`)
   registram os seis documentos; registro no catálogo documental
-  fica na fila de curadoria da VTX-300 (sem registro: 6 nomeados).
+  fica na fila de curadoria da VTX-300 (sem registro: 7 no total —
+  os 6 novos mais o da VTX-063).
 
 ## Limites nomeados
 

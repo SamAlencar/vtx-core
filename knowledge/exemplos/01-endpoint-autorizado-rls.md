@@ -39,6 +39,8 @@ create policy recursos_do_dono on recursos
 def listar_recursos(sessao, banco):
     """Lista só os recursos do dono autenticado; sem sessão, recusa."""
     dono_id = getattr(sessao, "dono_id", None)
+    if isinstance(dono_id, str):
+        dono_id = dono_id.strip()
     if not dono_id:
         return 401, {"erro": "não autenticado"}
     linhas = banco.consultar(

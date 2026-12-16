@@ -32,6 +32,8 @@ ESQUEMAS_ACEITOS = {"IFC4", "IFC4X3"}
 
 def validar_cabecalho(texto):
     """Camada 1+2: sintaxe STEP e esquema declarado; recusa cedo."""
+    if not isinstance(texto, str) or not texto:
+        return ["arquivo vazio ou não textual"]
     if "ISO-10303-21;" not in texto[:512]:
         return ["arquivo não é STEP/SPF (cabeçalho ausente)"]
     achado = re.search(r"FILE_SCHEMA\(\('([^']+)'\)\)", texto[:4096])
@@ -44,10 +46,14 @@ def validar_cabecalho(texto):
 
 def validar_global_ids(ids):
     """Camada de identidade: formato e unicidade, sem inventar id."""
+    if not isinstance(ids, (list, tuple)):
+        return ["lista de GlobalId ausente"]
     erros = [f"GlobalId fora do formato: {i!r}" for i in ids
-             if not GLOBAL_ID.match(i or "")]
+             if not isinstance(i, str) or not GLOBAL_ID.match(i)]
     vistos, duplicados = set(), set()
     for i in ids:
+        if not isinstance(i, str):
+            continue
         if i in vistos:
             duplicados.add(i)
         vistos.add(i)

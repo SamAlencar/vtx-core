@@ -33,6 +33,7 @@ PADROES = {
     "03-webhook-idempotente-job-retry.md": (
         "compare_digest",
         "duplicado",
+        "registrar_com_outbox",
         "Retry-After",
         "jitter",
     ),
@@ -41,6 +42,7 @@ PADROES = {
         "contrair",
         "rollback",
         "backfill",
+        "substring(nome from position",
     ),
     "05-validacao-ifc.md": (
         "FILE_SCHEMA",
@@ -120,6 +122,12 @@ class TestGoldenPathsExemplos(unittest.TestCase):
         banco = Banco()
         status, _ = ns["listar_recursos"](object(), banco)
         self.assertEqual(status, 401)
+
+        class SessaoVazia:
+            dono_id = "   "
+
+        status, _ = ns["listar_recursos"](SessaoVazia(), banco)
+        self.assertEqual(status, 401)
         status, corpo = ns["listar_recursos"](Sessao(), banco)
         self.assertEqual(status, 200)
         self.assertEqual(banco.parametros, ("dono-a",))
@@ -132,6 +140,9 @@ class TestGoldenPathsExemplos(unittest.TestCase):
         )
         erros = ns["validar"]({"email": "sem-arroba", "mensagem": " "})
         self.assertEqual(sorted(erros), ["email", "mensagem"])
+        erros = ns["validar"]({"email": "a@b@c.com", "mensagem": 42})
+        self.assertEqual(sorted(erros), ["email", "mensagem"])
+        self.assertEqual(sorted(ns["validar"](None)), ["email", "mensagem"])
 
     def test_adaptacao_webhook_assinatura_e_retry_com_teto(self):
         ns = carregar("03-webhook-idempotente-job-retry.md")
@@ -141,6 +152,31 @@ class TestGoldenPathsExemplos(unittest.TestCase):
         self.assertTrue(ns["assinatura_valida"](corpo, assinatura, segredo))
         self.assertFalse(ns["assinatura_valida"](corpo, "0" * 64, segredo))
         self.assertFalse(ns["assinatura_valida"](corpo, None, segredo))
+        self.assertFalse(ns["assinatura_valida"](corpo, 123, segredo))
+        self.assertFalse(ns["assinatura_valida"](corpo, assinatura, b""))
+
+        class Eventos:
+            def __init__(self):
+                self.registrados = set()
+
+            def interpretar(self, corpo_cru):
+                return json.loads(corpo_cru)
+
+            def registrar_com_outbox(self, evento_id):
+                if evento_id in self.registrados:
+                    return False
+                self.registrados.add(evento_id)
+                return True
+
+        eventos = Eventos()
+        status, _ = ns["receber"](corpo, assinatura, segredo, eventos)
+        self.assertEqual(status, 202)
+        status, corpo_resp = ns["receber"](corpo, assinatura, segredo, eventos)
+        self.assertEqual((status, corpo_resp), (200, {"duplicado": True}))
+        sem_id = b'{"tipo": "x"}'
+        assinatura_sem_id = hmac.new(segredo, sem_id, hashlib.sha256).hexdigest()
+        status, _ = ns["receber"](sem_id, assinatura_sem_id, segredo, eventos)
+        self.assertEqual(status, 400)
         esperas = [ns["espera_retry"](n, lambda: 0.5) for n in range(8)]
         self.assertTrue(all(0 < espera <= 60 for espera in esperas))
         self.assertLess(esperas[0], esperas[-1])
@@ -153,6 +189,16 @@ class TestGoldenPathsExemplos(unittest.TestCase):
         )
         self.assertEqual(ns["nome_completo"]({"nome": "Ana Exemplo"}),
                          "Ana Exemplo")
+        self.assertEqual(
+            ns["nome_completo"](
+                {"nome": "Ana", "sobrenome": "Maria Exemplo"}
+            ),
+            "Ana Maria Exemplo",
+        )
+        with self.assertRaises(ValueError):
+            ns["nome_completo"]({"nome": "  "})
+        with self.assertRaises(ValueError):
+            ns["nome_completo"](None)
 
     def test_adaptacao_ifc_cabecalho_e_global_ids(self):
         ns = carregar("05-validacao-ifc.md")
@@ -166,6 +212,9 @@ class TestGoldenPathsExemplos(unittest.TestCase):
         self.assertEqual(ns["validar_global_ids"]([bom]), [])
         self.assertTrue(ns["validar_global_ids"](["curto"]))
         self.assertTrue(ns["validar_global_ids"]([bom, bom]))
+        self.assertTrue(ns["validar_cabecalho"](None))
+        self.assertTrue(ns["validar_global_ids"](None))
+        self.assertTrue(ns["validar_global_ids"]([bom, None, bom]))
 
 
 if __name__ == "__main__":

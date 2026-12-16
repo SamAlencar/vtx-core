@@ -100,7 +100,7 @@ tarefas:
       invariantes por padrão, blocos Python executados com dado
       sintético e exercício de adaptação de cada padrão. INDEX linha
       109 e roteamento.json no mesmo pacote; registro no catalogo.yaml
-      fica na fila de curadoria da VTX-300 (sem registro: 6 nomeados).
+      fica na fila de curadoria da VTX-300 (sem registro: 7 no total — os 6 novos mais o da VTX-063).
       Evidência em docs/evidencias/vtx-268-golden-paths-exemplos-2026-12-16.md.
       Limites: exemplos sintéticos, integrações reais são do projeto
       adotante; VTX-183 segue em revisão em PR próprio. ROADMAP

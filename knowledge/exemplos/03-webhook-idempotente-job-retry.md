@@ -20,8 +20,10 @@ com espera crescente e falha definitiva para com registro.
 
 Verifique a assinatura sobre os bytes crus antes de interpretar o
 JSON, compare com `hmac.compare_digest` e deduplique pela chave de
-idempotência (id do evento) numa tabela com unicidade — a segunda
-entrega responde sucesso sem reprocessar.
+idempotência (id do evento) numa tabela com unicidade, gravando o
+registro e o job na **mesma transação** (outbox): registrar sem
+enfileirar perde o evento, enfileirar sem registrar duplica. A
+segunda entrega responde sucesso sem reprocessar.
 
 ```python
 import hashlib
@@ -29,24 +31,34 @@ import hmac
 
 
 def assinatura_valida(corpo_cru, assinatura, segredo):
-    esperado = hmac.new(segredo, corpo_cru, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(esperado, assinatura or "")
+    if not isinstance(corpo_cru, (bytes, bytearray)) or not segredo:
+        return False
+    if not isinstance(assinatura, str) or not assinatura:
+        return False
+    esperado = hmac.new(bytes(segredo), bytes(corpo_cru),
+                        hashlib.sha256).hexdigest()
+    return hmac.compare_digest(esperado, assinatura)
 
 
-def receber(corpo_cru, assinatura, segredo, eventos, fila):
+def receber(corpo_cru, assinatura, segredo, eventos):
     if not assinatura_valida(corpo_cru, assinatura, segredo):
         return 401, {"erro": "assinatura inválida"}
     evento = eventos.interpretar(corpo_cru)
-    if not eventos.registrar_se_novo(evento["id"]):
+    evento_id = evento.get("id") if isinstance(evento, dict) else None
+    if not isinstance(evento_id, str) or not evento_id.strip():
+        return 400, {"erro": "evento sem id estável"}
+    # registrar_com_outbox grava registro + job numa transação só.
+    if not eventos.registrar_com_outbox(evento_id.strip()):
         return 200, {"duplicado": True}
-    fila.enfileirar("processar_evento", {"evento_id": evento["id"]})
     return 202, {"aceito": True}
 
 
 def espera_retry(tentativa, aleatorio):
     """Backoff exponencial com jitter e teto: 1s, 2s, 4s... até 60s."""
+    tentativa = max(0, tentativa)
     base = min(2 ** tentativa, 60)
-    return base / 2 + aleatorio() * (base / 2)
+    fracao = min(1.0, max(0.0, aleatorio()))
+    return base / 2 + fracao * (base / 2)
 ```
 
 O job é idempotente por construção (efeito chaveado pelo id do
