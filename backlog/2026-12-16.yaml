@@ -533,7 +533,7 @@ tarefas:
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
-    status: "a fazer"
+    status: "em andamento"
     responsavel: "agente-qualidade-seguranca"
     notas: |
       Revalidação somente-leitura pelo conector GitHub em
@@ -567,6 +567,24 @@ tarefas:
       branch é A2 de Samuel; gitleaks da plataforma fora da master fica
       com agente-qualidade-seguranca em tarefa própria. VTX-302 segue
       parcial nomeada; ROADMAP inalterado, status efetivo pendente.
+      Cobertura contínua somente-leitura entregue em seguida sobre a
+      main 463c0474 (49 pendentes), em
+      docs/evidencias/vtx-302-cobertura-continua-2026-12-16.md:
+      scripts/auditar_superficies_publicas.py inventaria os 4
+      repositórios e amostra artefatos/logs só por contagens (sem
+      valor de segredo), e .github/workflows/vtx-302-auditar-superficies.yml
+      agenda a auditoria diária com permissões apenas de leitura e
+      sem segredo configurado; testes em
+      tests/test_auditar_superficies_publicas.py (5 testes). Amostra
+      ampliada: 4 de 618 artefatos e 8 logs de 4.095 runs, sem
+      token/chave/CPF/bearer; ausência absoluta não afirmada.
+      VTX-302 segue parcial nomeada em andamento: habilitar secret
+      scanning/push protection e proteção de branch, e token de
+      leitura para cobertura plena dos outros repositórios pelo
+      agendamento, são A2 de Samuel, não executados. ROADMAP
+      inalterado (status efetivo segue pendente); regenerar só pelo
+      gerador oficial se o revisor exigir. Sem custo, deploy,
+      segredo, dado pessoal ou publicação. Produtor não mescla.
   - id: VTX-164
     titulo: "Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)"
     area: "Domínio BIM"
