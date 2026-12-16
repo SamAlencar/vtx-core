@@ -801,6 +801,37 @@
       "prompt": "executar-tarefa"
     },
     {
+      "caminho": "knowledge/engenharia/importacao-arquivos.md",
+      "gatilhos": [
+        "importar DWG DXF PDF DOCX XLSX",
+        "extrair texto de arquivo importado",
+        "matriz de licenças de importação"
+      ],
+      "palavras_chave": [
+        "importação",
+        "dwg",
+        "dxf",
+        "pdf",
+        "docx",
+        "xlsx",
+        "extração",
+        "licença"
+      ],
+      "papel": "dev-backend",
+      "stack": [
+        "Python",
+        "biblioteca padrão"
+      ],
+      "pre_requisitos": [
+        "arquivo dentro do teto de tamanho do extrator"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/engenharia/importacao-arquivos.md",
+      "quando_nao_usar": "Não converte DWG, não faz OCR e não executa macro, fórmula ou link externo do arquivo.",
+      "prompt": "executar-tarefa"
+    },
+    {
       "caminho": "knowledge/engenharia/ia/evals.md",
       "gatilhos": [
         "avaliar modelo de IA que modela IFC",
@@ -941,6 +972,10 @@
     {
       "consulta": "configurar environment.json agente de nuvem segredos permissões egress mcp desligado",
       "esperado": "knowledge/processos/ambiente-agentes-nuvem.md"
+    },
+    {
+      "consulta": "importar DWG DXF PDF DOCX XLSX e extrair texto com licença registrada",
+      "esperado": "knowledge/engenharia/importacao-arquivos.md"
     },
     {
       "consulta": "avaliar qualidade da IA evals modelagem IFC IDS regressão trocar modelo prompt",

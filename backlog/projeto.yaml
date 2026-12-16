@@ -1506,7 +1506,7 @@ tarefas:
   fase: F13
   area: IA aplicada
   prioridade: 103
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: knowledge/engenharia/ia/medicao-tokens-byok.md
   depende_de:
@@ -1526,6 +1526,19 @@ tarefas:
     Sem chave real, provedor, conta, cobrança, dado de cliente ou custo.
     A2-2026-002 respeitada; sem A2 nova. VTX-149 permanece em andamento até
     CI integral verde e revisão independente na HEAD exata.
+    Fechamento em 2026-12-16: lacunas de validação fechadas com testes
+    Vitest sintéticos — envelope BYOK validado fail-closed na leitura
+    (IV/tag/ciphertext em base64 canônica e tamanhos exatos, erro
+    genérico sem vazar segredo, chave decifrada revalidada), contexto
+    do AAD só com referências opacas aparadas e sem campo extra, chave
+    do provedor com espaços nas pontas recusada, registro mínimo com
+    timestamp ISO UTC existente, referências opacas e cache omitido
+    normalizado para zero. Evidência em
+    docs/evidencias/vtx-149-fechamento-medicao-byok-2026-12-16.md.
+    Limites fora do domínio: adaptador real de usage, persistência
+    transacional/RLS, entitlement Premium operacional e
+    vault/KMS/rotação são do produto adotante. Sem A2 novo, custo,
+    conta, segredo, dado pessoal ou publicação.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-150
@@ -1575,12 +1588,12 @@ tarefas:
   fase: F13
   area: Engenharia
   prioridade: 105
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/engenharia/importacao-arquivos.md
   depende_de:
   - VTX-147
-  notas: 'DWG como anexo; conversão para prévia 2D só com ferramenta aberta em processo separado (LibreCAD GPL-2.0 sem embutir código); bibliotecas abertas para PDF/DOCX/XLSX. Aceite: matriz formato × ferramenta × licença e exemplo de extração. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'DWG como anexo; conversão para prévia 2D só com ferramenta aberta em processo separado (LibreCAD GPL-2.0 sem embutir código); bibliotecas abertas para PDF/DOCX/XLSX. Aceite: matriz formato × ferramenta × licença e exemplo de extração. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. Concluída com evidência em 2026-12-16 sobre a main 025e7a14: matriz formato × ferramenta × licença e exemplo de extração em knowledge/engenharia/importacao-arquivos.md, extrator somente-leitura em core/importacao/ só com a biblioteca padrão (DWG como anexo, DXF/PDF/DOCX/XLSX extraídos, limites fail-closed contra zip-bomb, XXE e macro), 16 testes sintéticos em tests/test_importacao_arquivos.py e evidência em docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md. Arquivo real de cliente, conversão de DWG executada e OCR seguem fora do aceite, limites nomeados; nenhuma dependência nova. '
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-154
@@ -1732,7 +1745,7 @@ tarefas:
   entregavel: knowledge/engenharia/ia/evals.md
   depende_de:
   - VTX-146
-  notas: 'Concluída com evidência em 2026-12-16: harness local scripts/evals_ifc.py (somente biblioteca padrão) com os 10 pedidos de referência de modelagem, IDS gerada por caso e validação automática do IFC resultante no subconjunto IDS declarado (aplicabilidade por entidade e requisito de propriedade com tipo, fail-closed para faceta fora do subconjunto, DOCTYPE/ENTITY, caso ausente e caso desconhecido), comparação de regressão/melhorias entre execuções e CLI com baseline para a troca de modelo/prompt; documento knowledge/engenharia/ia/evals.md com o procedimento de troca (regressão bloqueia até causa nomeada) e 16 testes sintéticos em tests/test_evals_ifc.py. Evidência em docs/evidencias/vtx-163-evals-ifc-2026-12-16.md; INDEX 112 e roteamento no mesmo pacote; registro no catalogo.yaml na fila de curadoria da VTX-300. Limites nomeados: nenhum modelo/prompt real avaliado (primeira baseline real quando a plataforma rodar a suíte), conformidade IDS completa e geometria são do motor real (ifctester, VTX-145) e da revisão do projetista, leitor STEP mínimo. Base de funções de domínio da VTX-146 já na main, fechamento formal dela no PR #515. Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.'
+  notas: 'Concluída com evidência em 2026-12-16: harness local scripts/evals_ifc.py (somente biblioteca padrão) com os 10 pedidos de referência de modelagem, IDS gerada por caso e validação automática do IFC resultante no subconjunto IDS declarado (aplicabilidade por entidade e requisito de propriedade com tipo, fail-closed para faceta fora do subconjunto, DOCTYPE/ENTITY, caso ausente e caso desconhecido), comparação de regressão/melhorias entre execuções e CLI com baseline para a troca de modelo/prompt; documento knowledge/engenharia/ia/evals.md com o procedimento de troca (regressão bloqueia até causa nomeada) e 16 testes sintéticos em tests/test_evals_ifc.py. Evidência em docs/evidencias/vtx-163-evals-ifc-2026-12-16.md; INDEX 113 e roteamento no mesmo pacote; registro no catalogo.yaml na fila de curadoria da VTX-300. Limites nomeados: nenhum modelo/prompt real avaliado (primeira baseline real quando a plataforma rodar a suíte), conformidade IDS completa e geometria são do motor real (ifctester, VTX-145) e da revisão do projetista, leitor STEP mínimo. Base de funções de domínio da VTX-146 já na main, fechamento formal dela no PR #515. Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.'
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-164
@@ -2130,12 +2143,12 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 8
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: templates/web-next/modulos/
   depende_de:
   - VTX-194
-  notas: 'Auditoria §7 item 18 (id sugerido VTX-202, mapeado para VTX-200). Objetivo: reaproveitar código, não só conhecimento. Incremento: módulos auth-supabase e dados-com-rls criados em templates/web-next/modulos/, com testes no CI do template. Parcial: integração por segundo projeto (>=2 módulos em <=1 dia) ainda pendente; consentimento LGPD depende da implementação real da HU-04 (VTX-246) e não foi antecipado. Cobrança recorrente fora do escopo.'
+  notas: 'Auditoria §7 item 18 (id sugerido VTX-202, mapeado para VTX-200). Objetivo: reaproveitar código, não só conhecimento. Concluída com evidência em 2026-12-16: módulos auth-supabase e dados-com-rls em templates/web-next/modulos/ integrados por consumidor sintético segundo projeto em templates/web-next/tests/unit/modulos-consumidor.test.ts (copia os dois módulos no layout documentado, renomeia a tabela da migração preservando RLS por dono, compila com o TypeScript do template e executa cadastro/login/recuperação com cliente falso — três passos, muito abaixo do teto de 1 dia do aceite). Endurecimento fail-closed no fechamento: destino pós-login só interno (open redirect recusado), URL de retorno HTTPS ou localhost sem credencial embutida, senha sem só-espaços e com teto de 72 bytes UTF-8, e-mail normalizado, adaptador sem cliente falha fechado. Evidência em docs/evidencias/vtx-200-fechamento-modulos-2026-12-16.md. Limites: consumidor sintético não substitui ensaio com Supabase/Postgres reais nem teste com dois usuários no banco do projeto adotante; consentimento LGPD depende da implementação real da HU-04 (VTX-246) e não foi antecipado; cobrança recorrente fora do escopo. Sem A2, custo, conta, segredo, dado pessoal ou publicação.'
 
 - id: VTX-201
   titulo: Template de site/landing
@@ -2435,11 +2448,11 @@ tarefas:
   fase: F14
   area: Operação
   prioridade: 75
-  status: a fazer
+  status: concluído
   entregavel: knowledge/operacao/devops-sre.md
   depende_de:
   - VTX-199
-  notas: 'Follow-up da revisão do Tzu no PR #45 (VTX-199), 27/11/2026. O runbook do template e o suporte-e-sla.md adotam Cloudflare Pages como padrão; knowledge/operacao/devops-sre.md ainda cita rollback na Vercel (§4, ambientes e fontes). Tarefa: alinhar o texto ao padrão atual de hospedagem, sem apagar a orientação de que Vercel só entra com Pro/A2. Aceite: devops-sre.md não apresenta Vercel como o caminho padrão de rollback; o padrão Cloudflare Pages (e a ressalva do Hobby) fica explícito; links relativos e o INDEX continuam válidos.'
+  notas: 'Follow-up da revisão do Tzu no PR #45 (VTX-199), 27/11/2026. O runbook do template e o suporte-e-sla.md adotam Cloudflare Pages como padrão; knowledge/operacao/devops-sre.md ainda cita rollback na Vercel (§4, ambientes e fontes). Tarefa: alinhar o texto ao padrão atual de hospedagem, sem apagar a orientação de que Vercel só entra com Pro/A2. Aceite: devops-sre.md não apresenta Vercel como o caminho padrão de rollback; o padrão Cloudflare Pages (e a ressalva do Hobby) fica explícito; links relativos e o INDEX continuam válidos. Concluída com evidência: alinhamento mesclado no PR #75 em 06/12/2026 (diário 2026-12-06, squash cd8d731); fechamento formal em 16/12/2026 reconcilia o mestre defasado e trava o aceite em tests/test_devops_sre.py (padrão Cloudflare, rollback na Cloudflare, Vercel só Pro/A2 com ressalva do Hobby, links e INDEX), evidência em docs/evidencias/vtx-231-fechamento-devops-sre-2026-12-16.md. Sem deploy/rollback real, conta ou plano alterado.'
 
 - id: VTX-232
   titulo: Rota GET /api/health no template web-next
@@ -2710,12 +2723,12 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 18
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: templates/projeto/docs/suporte.md + checklist de encerramento
   depende_de:
   - VTX-201
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Template pós-entrega: canal e SLA de suporte, manutenção técnica e revogação de acessos no encerramento. Fechamento em 2026-12-15: docs/suporte.md completo e novo docs/checklist-encerramento.md nos quatro esqueletos, checklist obrigatório para perfil cliente no validador de contratos e testes de geração nos quatro tipos; evidência em docs/evidencias/vtx-256-ciclo-vida-cliente-2026-12-15.md. Aceite: cliente gerado recebe os documentos e o checklist cobre acessos, dados e código.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Template pós-entrega: canal e SLA de suporte, manutenção técnica e revogação de acessos no encerramento. Fechamento em 2026-12-15: docs/suporte.md completo e novo docs/checklist-encerramento.md nos quatro esqueletos, checklist obrigatório para perfil cliente no validador de contratos e testes de geração nos quatro tipos; evidência em docs/evidencias/vtx-256-ciclo-vida-cliente-2026-12-15.md. Aceite: cliente gerado recebe os documentos e o checklist cobre acessos, dados e código. Fechamento formal em 2026-12-16: status efetivo já era concluído pelo diário de 2026-12-15 e o mestre estava defasado; teste fail-closed do suporte ausente para perfil cliente acrescentado e evidência em docs/evidencias/vtx-256-fechamento-2026-12-16.md.'
 - id: VTX-257
   titulo: 'Registro único de decisões A2'
   fase: F1
