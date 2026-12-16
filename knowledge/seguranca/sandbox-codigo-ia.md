@@ -30,7 +30,7 @@ timeout --signal=TERM --kill-after=5s 30s docker run \
   --cap-drop=ALL --security-opt=no-new-privileges:true \
   --pids-limit=64 --memory=256m --cpus=1 \
   --user=65532:65532 \
-  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m \
+  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777 \
   --mount type=bind,src="$SANDBOX_DIR",dst=/workspace,readonly \
   --workdir=/workspace \
   --entrypoint=/usr/bin/python3 \
@@ -57,7 +57,7 @@ VTX_SANDBOX_IMAGE='repositorio@sha256:<64 hex>' \
 ```
 
 O runner:
-- exige digest imutável e confirma que o digest exato já consta no inventário local do Docker; não faz pull;
+- exige digest imutável e confirma que o digest exato já consta no inventário local do Docker — RepoDigest de imagem de registry ou ID (hash da configuração) de imagem construída localmente, que não tem RepoDigests; a execução usa o ID confirmado, com `--pull=never`, sem baixar nem resolver tag mutável;
 - aceita somente arquivo regular, não symlink, com até 1 MiB; cria scratch novo fora do checkout e copia apenas `main.py`;
 - usa workspace legível pelo UID 65532, mas mount somente leitura; não monta o arquivo de origem nem qualquer diretório do projeto;
 - fixa rede desligada, rootfs read-only, usuário não root, capabilities removidas, no-new-privileges e limites de CPU, memória, processos e tempo;
@@ -82,7 +82,9 @@ O perfil de agente é distinto do scratch de código: preparar um **worktree des
 
 O teste de contrato em `tests/test_sandbox_codigo_ia.py` verifica dependências, controles documentais e limites. `tests/test_sandbox_execucao.py` cobre o runner com Docker simulado: digest, scratch de arquivo único, flags restritivas, falha fechada e tentativa de remoção por timeout. Os testes simulados são verificação estática da montagem do comando; **não** executam Docker nem provam isolamento do kernel.
 
-Ainda pendem: executar o runner em Docker Engine local com imagem digestada aprovada; um teste de escape de contêiner; tentativa real de acesso à rede, leitura de arquivo-canário do host e acesso a diretório de outro projeto; comprovar timeout/limites e remoção do contêiner; e ensaio de um agente real em worktree descartável. Também falta impor o wrapper ao runtime Cursor/VS Code, o que exige integração e decisão operacional próprias. Só depois desses ensaios o aceite de isolamento pode ser considerado completo.
+O ensaio real contra Docker Engine roda no CI (`.github/workflows/vtx-147-ensaio-sandbox.yml`, em PR que toca o runner, na `main` e semanal): a imagem é construída localmente no job a partir do Python do runner, sem pull de imagem alguma, e `scripts/ensaiar_sandbox_docker.py` executa sondas sintéticas pelo runner — execução básica como UID 65532, arquivo-canário do host e diretório de outro projeto inacessíveis, socket do Docker ausente, rede desligada, escrita restrita (rootfs/workspace somente leitura, `/tmp` noexec limitado), capabilities removidas com `no-new-privileges`, limites de memória/processos/CPU no cgroup, timeout com remoção do contêiner sem resíduo e falha fechada com digest ausente. O resultado de cada run fica no log do job; sonda reprovada reprova o run.
+
+Ainda pendem, nomeados: imagem aprovada para uso operacional no host de Samuel (o ensaio usa imagem construída no job, não uma imagem de produção aprovada); ensaio de um agente real em worktree descartável; e impor o wrapper ao runtime Cursor/VS Code, o que exige integração e decisão operacional próprias (piloto VTX-279). VTX-147 permanece em andamento até esses itens; o ensaio de CI prova o perfil do runner, não que os agentes já rodam isolados.
 
 ## 6. Referências
 

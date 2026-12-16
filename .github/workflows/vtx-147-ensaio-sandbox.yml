@@ -1,0 +1,94 @@
+name: vtx-147-ensaio-sandbox
+
+# VTX-147: ensaio real do sandbox de código gerado por IA contra o Docker
+# Engine do runner. A imagem é construída localmente no job a partir do
+# Python já presente no runner (rootfs mínimo via docker import): nenhum
+# pull de imagem, custo, segredo ou dado pessoal. As sondas usam canários
+# sintéticos e provam rede desligada, canário/outro projeto inacessíveis,
+# escrita restrita, privilégios removidos, limites, timeout e remoção.
+
+on:
+  pull_request:
+    paths:
+      - "scripts/sandbox_codigo.py"
+      - "scripts/ensaiar_sandbox_docker.py"
+      - "tests/test_sandbox_codigo_ia.py"
+      - "tests/test_sandbox_execucao.py"
+      - "tests/test_ensaiar_sandbox_docker.py"
+      - ".github/workflows/vtx-147-ensaio-sandbox.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/sandbox_codigo.py"
+      - "scripts/ensaiar_sandbox_docker.py"
+      - ".github/workflows/vtx-147-ensaio-sandbox.yml"
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vtx-147-ensaio-sandbox-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ensaio-docker-real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Construir imagem local do sandbox sem pull
+        run: |
+          set -euo pipefail
+          docker version --format 'Docker Engine {{.Server.Version}}'
+          pybin="$(readlink -f "$(command -v python3)")"
+          pyhome="$(dirname "$(dirname "$pybin")")"
+          pyver="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+          rootfs="$RUNNER_TEMP/vtx147-rootfs"
+          mkdir -p "$rootfs/usr/bin" "$rootfs/usr/lib" "$rootfs/lib64" \
+            "$rootfs/lib/x86_64-linux-gnu" "$rootfs/usr/lib/x86_64-linux-gnu" \
+            "$rootfs/tmp" "$rootfs/workspace" "$rootfs/proc" "$rootfs/sys" \
+            "$rootfs/dev" "$rootfs/etc"
+          cp -a "$pyhome/lib/python$pyver" "$rootfs/usr/lib/"
+          rm -rf "$rootfs/usr/lib/python$pyver/test" \
+            "$rootfs/usr/lib/python$pyver/idlelib" \
+            "$rootfs/usr/lib/python$pyver/turtledemo"
+          cp -L "$pybin" "$rootfs/usr/bin/python3"
+          # Bibliotecas do interpretador e das extensões, copiadas do runner.
+          {
+            ldd "$rootfs/usr/bin/python3" || true
+            for so in "$rootfs/usr/lib/python$pyver/lib-dynload"/*.so; do
+              ldd "$so" 2>/dev/null || true
+            done
+          } | awk '/=> \// {print $3} $1 ~ /^\// {print $1}' | sort -u |
+          while read -r lib; do
+            [ -f "$lib" ] || continue
+            case "$(basename "$lib")" in
+              ld-linux*.so*) cp -L "$lib" "$rootfs/lib64/" ;;
+              *) cp -L "$lib" "$rootfs/usr/lib/"
+                 cp -L "$lib" "$rootfs/lib/x86_64-linux-gnu/"
+                 cp -L "$lib" "$rootfs/usr/lib/x86_64-linux-gnu/" ;;
+            esac
+          done
+          chmod -R a+rX "$rootfs"
+          chmod 755 "$rootfs/workspace"
+          tar -C "$rootfs" -cf - . | docker import - vtx-sandbox-python:ensaio
+          image_id="$(docker image inspect --format '{{.Id}}' vtx-sandbox-python:ensaio)"
+          echo "imagem local construída: vtx-sandbox-python@$image_id"
+          echo "VTX_SANDBOX_IMAGE=vtx-sandbox-python@$image_id" >> "$GITHUB_ENV"
+      - name: Diagnóstico da imagem local (código confiável, stderr visível)
+        run: |
+          set -x
+          image_id="${VTX_SANDBOX_IMAGE#*@}"
+          docker run --rm --pull=never --network=none --read-only \
+            --user=65532:65532 --entrypoint=/usr/bin/python3 \
+            "$image_id" -c 'import os, socket, sys; print(sys.version); print(os.getuid())'
+      - name: Ensaio real de isolamento (canário, rede, limites, timeout)
+        run: python3 scripts/ensaiar_sandbox_docker.py --imagem "$VTX_SANDBOX_IMAGE"

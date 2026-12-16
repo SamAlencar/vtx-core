@@ -1392,3 +1392,29 @@ tarefas:
       rota de chat com modelo real segue futura/A2. Fecha o
       incremento 1 do med-hub (VTX-245, VTX-246 e VTX-247).
       ROADMAP somente pelo gerador oficial.
+
+  - id: VTX-147
+    titulo: "Execução isolada de código gerado por IA (sandbox)"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Parcial nomeada em 2026-12-16: ensaio real do sandbox contra
+      Docker Engine no CI, sem Docker local e sem pull de imagem não
+      aprovada. Workflow .github/workflows/vtx-147-ensaio-sandbox.yml
+      constrói a imagem localmente no job a partir do Python do runner
+      (docker import de rootfs mínimo) e scripts/ensaiar_sandbox_docker.py
+      roda sondas sintéticas pelo runner: canário do host, outro projeto
+      e socket do Docker inacessíveis; rede desligada; escrita restrita
+      com /tmp noexec limitado; CapEff=0 e NoNewPrivs=1; limites de
+      cgroup/memória/processos; timeout com remoção sem resíduo; digest
+      ausente falha fechado. Runner passou a aceitar ID de imagem local
+      (sem RepoDigests) executando pelo ID imutável com --pull=never.
+      Evidência em docs/evidencias/vtx-147-sandbox-2026-12-14.md (seção
+      2026-12-16) e no log do job de ensaio do PR. Pendências nomeadas:
+      imagem aprovada para uso operacional no host (Samuel), agente real
+      em worktree descartável e imposição no runtime Cursor/VS Code
+      (piloto VTX-279). VTX-147 permanece em andamento. ROADMAP somente
+      pelo gerador oficial. Sem custo, segredo, dado pessoal, publicação
+      ou deploy. Produtor não mescla.
