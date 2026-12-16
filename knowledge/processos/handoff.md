@@ -55,6 +55,18 @@ python scripts/validar_handoff.py caminho/do-handoff.yaml
 
 Payload incompleto, malformado ou com valor fora do contrato falha fechado e deve voltar ao emissor para correção. Campos de lista sem itens devem ser representados por `[]`; não omita o campo.
 
+## Prompts da VTX-239 e fronteira de transferência
+
+Os cinco prompts de operação foram avaliados:
+
+- `executar-tarefa`: exige o payload validado antes de transferir trabalho a outro agente.
+- `revisar-pr`: valida o handoff recebido quando a revisão decorre de transferência; rejeita ausência obrigatória, payload inválido ou sem evidência.
+- `auditar-repositorio`: a auditoria é somente leitura e não cria tarefas nem PR; ao entregar relatório a outro agente para continuidade, deve anexar handoff validado. O auditor não registra o diário.
+- `registrar-diario`: registrar o diário é uma operação de escrita do próprio agente, não uma transferência; se o registro for delegado/passado a outro agente, exige handoff validado.
+- `buscar-repositorio`: a pesquisa retorna recomendações ao solicitante e não delega instalação; se a implementação/avaliação for transferida a outro agente, exige handoff validado.
+
+Assim, todos os prompts citam o contrato e o comando, mas a validação só é obrigatória nos fluxos em que há transferência real de responsabilidade. Não se cria handoff artificial para uma ação executada pelo próprio agente.
+
 ## Limites de governança
 
 O schema apenas valida a estrutura e os valores do artefato. Não concede permissões, não aprova decisões A2, não autoriza merge/deploy/gasto e não altera A2/A3. Decisão listada em A2 continua pendente até aprovação pela governança existente. Quem produz não aprova o próprio trabalho.
