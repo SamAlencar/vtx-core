@@ -228,7 +228,7 @@ class TestParidadeAgentes(unittest.TestCase):
     def test_matriz_e_diferencas_documentadas_no_readme(self):
         readme = _ler(README)
         self.assertIn("VTX-299", readme)
-        for papel in list(MATRIZ) + ["especialistas"]:
+        for papel in [*MATRIZ, "especialistas"]:
             self.assertIn(f"`{papel}`", readme, f"matriz VTX-299 sem papel {papel}")
         for diferenca in (
             "ferramentas mínimas",
