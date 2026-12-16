@@ -618,7 +618,7 @@ tarefas:
   - id: VTX-144
     titulo: "Skill IFC no navegador (That Open Components e web-ifc)"
     area: "Domínio BIM"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-produtor-vtx"
     decisoes_a2: [A2-2026-002]
     notas: |
@@ -670,6 +670,17 @@ tarefas:
       integração no app hospedeiro é VTX-026 e desempenho/arquivo real
       é VTX-152. Sem A2 novo, custo, segredo, dado pessoal ou
       publicação. Produtor não mescla.
+      Fechamento pelo revisor independente em 2026-12-16: o job ifc-web
+      ficou verde no CI na HEAD a9054d9c4748f882acab39630a63ce0db520357f
+      (19/19 checks, E2E VTX-144 OK no log; veredito 7770549505), com
+      carregar/navegar/selecionar reais no navegador, WASM/Worker HTTP
+      200 da própria origem e nenhuma requisição externa. VTX-144
+      concluída com evidência; checklist da SKILL ifc-web marcado e
+      mestre reconciliado para concluído, ROADMAP regenerado pelo
+      gerador oficial (48 para 47 pendentes). Integração no app
+      hospedeiro segue VTX-026 e desempenho/arquivo real segue VTX-152,
+      fora do aceite. Sem A2 novo, custo, segredo, dado pessoal ou
+      publicação.
   - id: VTX-202
     titulo: "Template de API"
     area: "Templates"
