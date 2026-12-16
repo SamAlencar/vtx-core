@@ -188,7 +188,9 @@ def gerar_resumo(pacotes, sbom=None):
          for p in pacotes if p.get("excecao_a2")}
     )
     linhas += ["", "## Exceções A2 em uso", ""]
-    linhas += [f"- {e} {n} ({l}) — {d}" for e, n, l, d in excecoes] or [
+    linhas += [
+        f"- {eco} {nome} ({lic}) — {dec}" for eco, nome, lic, dec in excecoes
+    ] or [
         "- nenhuma"
     ]
     return "\n".join(linhas) + "\n"
