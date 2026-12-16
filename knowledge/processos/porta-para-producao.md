@@ -8,7 +8,7 @@
 2. **Revisão cruzada por IA** com contexto limpo e veredito na HEAD exata (§3).
 3. **Revisão humana calibrada por risco**, mais smoke test em staging quando a classe pede (§4).
 
-**Fase atual — desenvolvimento excepcional do repositório-base (decisão do Samuel em 13/12/2026):** o produtor não integra o próprio PR; o verificador autorizado pelo Samuel sincroniza a branch, confere CI verde e revisão aprovada na HEAD exata e realiza o merge. **Fase futura — operação com clientes:** valem as regras mais restritivas de integração automática e revisão autenticada por identidade diferente, quando essa fase começar. **Estado administrativo verificado em 13/12/2026:** `allow_auto_merge=false`, `main.protected=false` e nenhum ruleset (`[]`); é fato registrado e pendência da VTX-250, não impedimento ao merge pelo verificador na fase atual.
+**Fase atual — desenvolvimento excepcional do repositório-base (decisão do Samuel em 13/12/2026):** o produtor não integra o próprio PR; o verificador autorizado pelo Samuel sincroniza a branch, confere CI verde e revisão aprovada na HEAD exata e realiza o merge. **Fase futura — operação com clientes:** valem as regras mais restritivas de integração automática e revisão autenticada por identidade diferente, quando essa fase começar. **Estado administrativo verificado em 15/12/2026:** `allow_auto_merge=false`, `main.protected=true` e ruleset `29515867` ativo na `main`. Ele exige PR e checks `unittest`, `lint-python`, `qualidade` e `ci-required`, e bloqueia exclusão/non-fast-forward; ainda exige zero aprovações e não exige resolução de conversas. O endpoint de detalhes de proteção não está acessível à integração e a recusa de push direto não foi ensaiada. VTX-250 permanece parcial; esta entrega não altera configurações administrativas.
 
 Limitações do portão, nesta versão:
 
@@ -46,7 +46,7 @@ Limitações do portão, nesta versão:
 
 ## 5. Exemplo
 
-PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e revisão independente na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. Na fase atual, o verificador autorizado mescla após os portões; `allow_auto_merge=false` e a proteção desabilitada são estado administrativo (VTX-250), não bloqueio. Na fase futura com clientes, a integração passa a ser automática com review autenticado.
+PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e revisão independente na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. Na fase atual, o verificador autorizado mescla após os portões; `allow_auto_merge=false` e a proteção desabilitada são estado administrativo (VTX-250), não bloqueio. Na fase futura com clientes, a integração automática dependerá de `allow_auto_merge` habilitado e review autenticado por identidade diferente (VTX-227), além dos demais portões.
 
 ## 6. Checklist
 
