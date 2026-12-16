@@ -1,0 +1,5 @@
+# Falso positivo histórico do PR #502 (VTX-293): valor sintético de teste
+# após palavra de credencial, regra generic-api-key, commit do produtor.
+# O teste atual monta o valor em tempo de execução; fingerprint exato,
+# sem afrouxar regra alguma.
+77af4c40af1a15c7dead8e33dbbe2a3852950668:tests/test_registrar_uso_acesso.py:generic-api-key:116
