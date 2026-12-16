@@ -96,7 +96,7 @@ python scripts/ensaiar_rotacao_segredos.py
 python -m unittest tests.test_rotacao_segredos -v
 ```
 
-O script gera credenciais aleatórias descartáveis em memória e simula: credencial antiga válida; candidata que falha na validação e rollback antes da revogação; nova candidata válida; cutover com sobreposição controlada; revogação da antiga; autenticação nova aceita e antiga negada. Mede o tempo decorrido com relógio monotônico e imprime somente JSON sanitizado com etapas, duração em milissegundos e indicadores booleanos.
+O script gera credenciais aleatórias descartáveis em memória e simula uma autoridade emissora com três consumidores sintéticos (local, CI e serviço) e escopo mínimo exigido: credencial antiga válida nos três; candidata com escopo insuficiente recusada no health check, rollback antes da revogação e revogação da candidata defeituosa; substituta com o escopo mínimo exato validada; cutover consumidor a consumidor com sobreposição controlada, recusando fail-closed a revogação da antiga enquanto houver consumidor órfão; revogação da antiga na origem; autenticação nova aceita e antiga negada; e tentativa de rollback depois da revogação recusada, porque credencial revogada não volta. Mede o tempo de cada etapa e o total com relógio monotônico e imprime somente JSON sanitizado com etapas, durações em milissegundos, contagens de consumidores e indicadores booleanos.
 
 O ensaio não grava arquivos, não lê `.env`/ambiente, não chama rede, não cria contas/Secrets/Environments/permissões e não altera serviço. Não é teste de Bitwarden, GitHub, fornecedor ou rotação real. Reproduzir com `python scripts/ensaiar_rotacao_segredos.py`; a saída contém a medição daquela execução, que deve ser registrada na evidência sem qualquer valor sintético.
 
@@ -121,9 +121,9 @@ Checklist:
 
 ## 10. Resultado desta entrega e limites
 
-O ensaio sintético automatizado e sua duração medida são evidência de comportamento local do simulador, não de integração ou operação em fornecedor. A evidência versionada identifica a HEAD do CI e o tempo observado no runner. Nenhuma credencial real, conta, Secret, Environment, permissão ou serviço foi acessado ou alterado.
+O ensaio sintético automatizado e sua duração medida são evidência de comportamento local do simulador, não de integração ou operação em fornecedor. A evidência versionada em `docs/evidencias/vtx-290-ensaio-rotacao-2026-12-15.md` registra base, comandos, resultado por etapa e tempo medido, sem nenhum valor. Nenhuma credencial real, conta, Secret, Environment, permissão ou serviço foi acessado ou alterado.
 
-**Parcial nomeado:** rotação e revogação de credencial real permanecem bloqueadas por autorização A2 específica de Samuel, com escopo, projeto, ambiente, finalidade, janela, responsáveis e plano de retorno. Até essa autorização e execução por responsável competente, VTX-290 permanece **em andamento**. Não declarar rotação real concluída.
+O aceite da VTX-290 é o ensaio registrado de rotação e revogação sem expor valor, com tempo medido — cumprido pelo ensaio sintético acima, com testes fail-closed de escopo, consumidor órfão e irreversibilidade. **VTX-290 concluída com evidência.** Rotacionar ou revogar uma credencial real não faz parte deste aceite e continua exigindo, quando houver necessidade concreta, autorização A2 específica de Samuel, com escopo, projeto, ambiente, finalidade, janela, responsáveis e plano de retorno, executada por responsável competente; este documento não autoriza essa operação.
 
 ## Referências
 
