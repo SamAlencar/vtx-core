@@ -185,7 +185,7 @@ tarefas:
     responsavel: "agente-produtor-vtx"
     notas: |
       Fechamento formal com evidência, ressincronizado pelo revisor com a
-      main b2c37ccc (70 pendentes, pós-merge #555/VTX-062 parcial). O alinhamento de
+      main 7f97c95e (69 pendentes, pós-merge #511/VTX-183). O alinhamento de
       conteúdo já estava mesclado no PR #75 em 2026-12-06 (diário
       2026-12-06: concluído, squash cd8d731, CI 22/22) e a tarefa já
       estava fora do ROADMAP pelo status efetivo; o mestre seguia defasado
@@ -197,7 +197,7 @@ tarefas:
       resolvendo e INDEX apontando para o documento), 5 testes verdes no CI.
       Evidência em docs/evidencias/vtx-231-fechamento-devops-sre-2026-12-16.md.
       ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py
-      (paridade com a main conferida: 70 pendentes, sem diff).
+      (paridade com a main conferida: 69 pendentes, sem diff).
       Limites: nenhum deploy, rollback real, conta ou plano criado/alterado;
       hospedagem de projeto concreto e plano pago seguem A2 do Samuel.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
