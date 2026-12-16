@@ -646,6 +646,44 @@ tarefas:
       VTX-289 concluída com evidência, sujeita a CI verde e veredito
       independente na HEAD final exata. Produtor não mescla.
 
+  - id: VTX-295
+    titulo: "Testes de integração ponta a ponta da operação reproduzível"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-qa"
+    notas: |
+      Pacote do aceite mestre neste PR: harness em tests/integration/
+      compondo bootstrap (bootstrap_projeto.sh), carregamento de
+      instruções/contexto (AGENTS.md do projeto gerado,
+      pacote_contexto.py da VTX-295 e referência aos golden paths sem
+      duplicá-los), execução de tarefa sintética com ciclo de vida entre
+      agentes, verificações no projeto gerado (unittest e ruff; sem o
+      binário, etapa parcial nomeada como não medido), revisão
+      independente por handoff validado com revisor diferente do
+      produtor e preparação de merge com CI verde e veredito aprovado na
+      HEAD exata, sem merge real. Cenário limpo descoberto pelo unittest
+      discover -s tests oficial do CI, evidência por etapa e cinco
+      falhas injetadas com diagnóstico esperado (bootstrap, contexto,
+      verificação, revisão e merge). Documento em
+      knowledge/engenharia/testes-ponta-a-ponta.md registrado no INDEX
+      (106), no catálogo como completo experimental (114 registros, 104
+      pendentes, 10 completos) e em fora_roteamento; evidência em
+      docs/evidencias/vtx-295-testes-ponta-a-ponta-2026-12-15.md.
+      Limites nomeados: dependências VTX-277 (parcial), VTX-279 (piloto
+      real de editor do Samuel) e VTX-285 (parcial) seguem abertas e não
+      são fechadas nem simuladas aqui. Revisão independente: sincronização
+      com a main 993a36a2 (conflito só no INDEX, documento renumerado para
+      106; catálogo 114/104/10) e ressincronização com a main 29cbfa93
+      pós-#489/VTX-276 e com a main 46f75fa9 pós-#493/VTX-299 (diário
+      com uma entrada concluída cada, ROADMAP pelo gerador com 89
+      pendentes), ruff exigido em CI (sem o binário a etapa
+      verificacoes falha em vez de ficar parcial, com teste negativo),
+      fechamento formal neste PR (diário concluído e ROADMAP só pelo
+      gerador oficial no mesmo diff) e 9 testes de integração verdes
+      localmente; ruff local ausente coberto pelo lint-python do CI na
+      HEAD final exata. Sem A2, custo, publicação, deploy, segredo, dado
+      pessoal ou alteração administrativa. Produtor não mescla.
+
   - id: VTX-256
     titulo: "Ciclo de vida do cliente: suporte, manutenção e offboarding"
     area: "Templates"
