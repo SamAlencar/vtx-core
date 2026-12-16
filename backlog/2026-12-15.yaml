@@ -430,6 +430,37 @@ tarefas:
       final exata antes do merge sequencial. Sem A2, custo, credencial,
       dado pessoal, deploy ou publicação. Produtor não mescla.
 
+  - id: VTX-271
+    titulo: "Matriz de capacidade, contexto e escalação por tarefa"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Aceite mestre evidenciado: quatorze tarefas reais classificadas sem
+      ambiguidade (pequeno VTX-263/VTX-264/VTX-283; médio VTX-252, VTX-255,
+      VTX-260, VTX-266, VTX-267, VTX-269, VTX-271, VTX-272, VTX-273,
+      VTX-276, VTX-300), cada uma exatamente uma vez na lista, na tabela
+      operacional e em PERFIL_POR_TAREFA de scripts/pacote_contexto.py,
+      com perfil explícito e justificado no pacote de contexto e sem
+      inferência a partir do tamanho P/M/G. Testes novos em
+      tests/test_pacote_contexto.py verificam alinhamento documento/código
+      sem duplicidade nem extra, janela coerente com a tabela de perfis,
+      existência no mestre, segurança/supply chain nunca abaixo de médio
+      com revisão independente e pacotes reais pequenos VTX-263/VTX-264,
+      somando-se aos pacotes médios reais VTX-271/VTX-276/VTX-300 do
+      PR #247. Uso operacional em 2026-12-15: frentes despachadas em
+      VTX-252/VTX-266 e esta VTX-271, todas médio, com revisão
+      independente e produtor sem mesclar. Evidência e limites em
+      docs/evidencias/vtx-271-validacao-operacional-2026-12-15.md:
+      limites de lote são guardrails, não capacidade medida; VTX-255,
+      VTX-260, VTX-267, VTX-269 e VTX-283 sem marcador Aceite: nas notas do
+      mestre fazem o pacote falhar fechado até os donos restaurarem.
+      ROADMAP regenerado somente pelo gerador oficial neste mesmo diff.
+      VTX-271 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial. Sem
+      A2, custo, credencial, dado pessoal, deploy ou publicação.
+      Produtor não mescla.
+
   - id: VTX-288
     titulo: "Métricas operacionais da software house"
     area: "Qualidade"
@@ -490,7 +521,9 @@ tarefas:
       preservadas, uma entrada cada), corrigiu as referências à VTX-254
       em revisão e aplicou o fechamento formal neste mesmo PR: diário
       concluído e ROADMAP regenerado somente pelo gerador oficial
-      scripts/gerar_roadmap.py no mesmo diff. VTX-275 concluída com
+      scripts/gerar_roadmap.py no mesmo diff; ressincronizado com a main
+      3dfdbd5 (pós-#483, conflito só no ROADMAP regenerado, 94 pendentes).
+      VTX-275 concluída com
       evidência, sujeita a CI verde e veredito independente na HEAD final
       exata antes do merge sequencial. Sem A2, custo,
       publicação, segredo, dado pessoal ou alteração administrativa.
