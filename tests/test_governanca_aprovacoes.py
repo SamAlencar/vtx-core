@@ -38,9 +38,26 @@ class TestAgrupamentoAprovacoes(unittest.TestCase):
             self.assertIn(trecho, self.texto)
         self.assertIn("pessoa distinta do autor", self.texto)
 
-    def test_baseline_futuro_nao_inventa_historico(self):
-        self.assertIn("cinco próximas entregas concluídas", self.texto)
-        self.assertIn("não inferir valores retroativos", self.texto)
+    def test_baseline_inicial_registra_cinco_entregas_sem_dupla_contagem(self):
+        for trecho in (
+            "VTX-086, VTX-087, VTX-088, VTX-115 e VTX-089",
+            "Pedidos A2 específicos por entrega:** 0/5",
+            "1 pedido e 1 aprovação",
+            "`A2-2026-001`",
+            "cinco vínculos, mas apenas um ID/ato de autorização",
+            "Revisões independentes:** 5/5",
+            "APROVADO",
+            "oportunidades evitáveis ficam como não medidos",
+            "não inferir histórico retroativo",
+        ):
+            self.assertIn(trecho, self.texto)
+        evidencia = RAIZ / "docs" / "evidencias" / "vtx-286-baseline-aprovacoes-2026-12-15.md"
+        self.assertTrue(evidencia.is_file())
+        texto = evidencia.read_text(encoding="utf-8")
+        for tarefa in ("VTX-086", "VTX-087", "VTX-088", "VTX-115", "VTX-089"):
+            self.assertIn(tarefa, texto)
+        self.assertIn("5/5", texto)
+        self.assertIn("A2-2026-001", texto)
 
 
 if __name__ == "__main__":
