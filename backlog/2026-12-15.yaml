@@ -701,3 +701,27 @@ tarefas:
       independente na HEAD final exata antes do merge sequencial. Sem
       A2, custo, publicação, deploy, segredo, dado pessoal ou alteração
       administrativa. Produtor não mescla.
+
+  - id: VTX-261
+    titulo: "Template de estimativa e escopo técnico para proposta"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Parcial nomeada: template completo em templates/proposta-tecnica.md
+      (fronteira técnica da F14: escopo com critério de aceite, fora de
+      escopo, premissas e dependências com responsável e efeito, marcos,
+      estimativa em horas com três pontos e PERT, horas do Samuel à
+      parte, prazo em faixa, mudança de escopo, aceite por marco,
+      checklist pré-envio e registro de revisão; sem valor monetário),
+      exercitado numa proposta simulada completa em
+      docs/evidencias/vtx-261-proposta-simulada-2026-12-15.md (portal de
+      agendamento fictício: faixa comunicada de 62 a 100 horas de
+      execução, PERT total 64,9, somas conferidas por
+      tests/test_proposta_tecnica.py). Pendente só a revisão do Samuel
+      exigida pelo aceite do mestre; sem ela a VTX-261 não fecha e segue
+      em andamento. Calibração do método contra prazo real é a VTX-030,
+      não alterada. ROADMAP sem edição manual; se a paridade exigir,
+      regenerar só pelo gerador oficial no mesmo diff. Sem A2 nova,
+      custo, publicação, deploy, segredo, dado pessoal ou alteração
+      administrativa. Produtor não mescla.
