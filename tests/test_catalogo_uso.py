@@ -295,9 +295,11 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(registros[caminho]), [])
-        pendentes = set(ESPERADOS_LOTE_15) - {
-            "knowledge/templates/vscode/README.md"
-        }
+        pendentes = (
+            set(ESPERADOS_LOTE_15)
+            - {"knowledge/templates/vscode/README.md"}
+            - PROMOVIDOS_LOTE58  # lote 58 retrospectivo
+        )
         for caminho in pendentes:
             self.assertEqual(registros[caminho].get("curadoria"), "pendente")
             for campo in (
@@ -558,7 +560,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             sum(item.get("curadoria") == "pendente" for item in documentos), 60
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in documentos), 64
+            sum("curadoria" not in item for item in documentos), 74
         )
         self.assertEqual(len(documentos) - len(classificados), 0
         )
