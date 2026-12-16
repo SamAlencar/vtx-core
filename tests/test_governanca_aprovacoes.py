@@ -45,7 +45,7 @@ class TestAgrupamentoAprovacoes(unittest.TestCase):
             "1 pedido e 1 aprovação",
             "`A2-2026-001`",
             "cinco vínculos, mas apenas um ID/ato de autorização",
-            "Revisões independentes:** 5/5",
+            "Revisões independentes:** 6/6 PRs",
             "APROVADO",
             "oportunidades evitáveis ficam como não medidos",
             "não inferir histórico retroativo",
