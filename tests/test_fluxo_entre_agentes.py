@@ -30,7 +30,12 @@ class TestFluxoEntreAgentes(unittest.TestCase):
     def test_porta_de_producao_duas_fases_e_estado_real(self):
         texto = (ROOT / "knowledge/processos/porta-para-producao.md").read_text(encoding="utf-8")
         self.assertIn("allow_auto_merge=false", texto)
-        self.assertIn("main.protected=false", texto)
+        self.assertIn("main.protected=true", texto)
+        self.assertIn("29515867", texto)
+        self.assertIn("required_approving_review_count=0", texto)
+        self.assertIn("required_review_thread_resolution=false", texto)
+        self.assertIn("ci-required", texto)
+        self.assertNotIn("rulesets=[]", texto)
         self.assertIn("VTX-250", texto)
         self.assertIn("VTX-227", texto)
         self.assertIn("fase atual", texto.lower())
@@ -40,6 +45,14 @@ class TestFluxoEntreAgentes(unittest.TestCase):
         self.assertNotIn("permanece aberto", texto.lower())
         self.assertNotIn("\ufffd", texto)
 
+
+    def test_plano_vtx250_registra_estado_parcial_sem_inferir_push_bloqueado(self):
+        texto = (ROOT / "docs/planos/2026-12-13-vtx-250.md").read_text(encoding="utf-8")
+        self.assertIn("ruleset 29515867", texto)
+        self.assertIn("required_approving_review_count=0", texto)
+        self.assertIn("required_review_thread_resolution=false", texto)
+        self.assertIn("recusa de push direto não foi ensaiada", texto)
+        self.assertIn("VTX-250 permanece parcial", texto)
 
 if __name__ == "__main__":
     unittest.main()
