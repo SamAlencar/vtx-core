@@ -1361,12 +1361,12 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 86
-  status: aguardando
+  status: concluído
   tamanho: P
   entregavel: '.cursor/hooks.json e scripts/hooks/ (padrão TT-060)'
   depende_de:
   - VTX-138
-  notas: 'Pedido do Samuel em 2026-10-21. Reescrever versões mínimas e revisadas dos hooks do ECC (pin 90606c8): beforeShellExecution bloqueia --no-verify, push forçado, rm -rf fora do repo e segredos em comandos; beforeReadFile bloqueia .env e chaves; afterFileEdit roda formatador local. Reaproveitar os padrões perigosos do checklist de segurança local (adaptado do security-guidance). Sem rede, sem telemetria; testes unitários dos scripts. Prioridade 86 empata com VTX-058 e vem depois. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Pedido do Samuel em 2026-10-21. Reescrever versões mínimas e revisadas dos hooks do ECC (pin 90606c8): beforeShellExecution bloqueia --no-verify, push forçado, rm -rf fora do repo e segredos em comandos; beforeReadFile bloqueia .env e chaves; afterFileEdit roda formatador local. Reaproveitar os padrões perigosos do checklist de segurança local (adaptado do security-guidance). Sem rede, sem telemetria; testes unitários dos scripts. Prioridade 86 empata com VTX-058 e vem depois. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Antecipada por decisão de Samuel em 2026-12-14 (F10/F11 sem aguardar 3 clientes pagantes) e concluída com evidência em 2026-12-15: .cursor/hooks.json (beforeShellExecution/beforeReadFile fail-closed, afterFileEdit formatador local opcional), scripts/hooks/guardrails.py executável bloqueando --no-verify, push forçado/--mirror/refspec +, segredo literal e rm -rf fora da raiz/da raiz/do .git, leitura de .env/chaves/credenciais bloqueada com allowlist de exemplos; tests/test_cursor_hooks.py cobre contratos, bypasses e protocolo; guia knowledge/templates/cursor/hooks.md no INDEX/catálogo/roteamento. Limites: guardrail de conveniência, não sandbox; parser conservador; uso real no editor é o piloto VTX-279. Evidência: docs/evidencias/vtx-139-hooks-cursor-2026-12-15.md.'
 - id: VTX-140
   titulo: 'Skills do ECC que preenchem lacunas do stack VTX'
   fase: F12
@@ -1500,13 +1500,13 @@ tarefas:
     parcial, sem alegação de streaming operacional. Fechamento em
     16/12/2026: transmitirTextoAgente com streamText só para texto (sem
     tools/efeitos, sem fallback/retry após emissão parcial), retry com
-    jitter e Retry-After, fallback só com autorização explícita registrada
-    (FallbackAgente, recusado antes da chamada se incompleta),
-    maxTokensSaida e checklist do guia fechado 9/9; evidência em
-    docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem provedor, conta,
-    credencial, rede ou custo; provedor real segue A2. VTX-148 concluída
-    com evidência, pendente só de CI verde na HEAD exata, revisão
-    independente e merge sequencial.
+    jitter e Retry-After limitado ao prazo total, fallback só com
+    autorização explícita registrada (FallbackAgente, recusado antes da
+    chamada se incompleta), maxTokensSaida e checklist do guia fechado 9/9;
+    evidência em docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem
+    provedor, conta, credencial, rede ou custo; provedor real segue A2.
+    VTX-148 concluída com evidência, pendente só de CI verde na HEAD exata,
+    revisão independente e merge sequencial.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-149
