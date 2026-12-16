@@ -51,6 +51,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | configurar Git e CI/CD | [Git e CI/CD](engenharia/git-e-ci-cd.md) |
 | revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md), [auditoria de uso de acessos](seguranca/auditoria-de-acessos.md), [sandbox local para código de IA](seguranca/sandbox-codigo-ia.md) (VTX-147) e [relatório Gitleaks do núcleo](seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md) |
 | instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
+| medir pagantes, churn e custo de IA por projeto | [Métricas de produto SaaS](operacao/metricas-produto-saas.md) (VTX-165) |
 | responder a incidente operacional | [Runbook de incidentes](operacao/incidentes.md) |
 | medir tokens, controlar franquia e BYOK | [Medição de tokens, franquia e BYOK](engenharia/ia/medicao-tokens-byok.md) (VTX-149) |
 | fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
@@ -189,6 +190,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 106 | [Testes de integração ponta a ponta da operação reproduzível](engenharia/testes-ponta-a-ponta.md) | Engenharia | v1 | 2026-12-15 |
 | 107 | [Hooks locais do Cursor](templates/cursor/hooks.md) | Templates | v1 | 2026-12-15 |
 | 108 | [Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto](processos/orquestracao-cursor.md) | Processos | v1 | 2026-12-16 |
+| 109 | [Métricas de produto SaaS (pagantes, churn, custo de IA por projeto)](operacao/metricas-produto-saas.md) | Operação | v1 | 2026-12-16 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.

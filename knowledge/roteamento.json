@@ -768,6 +768,37 @@
       "exemplo_canonico": "knowledge/processos/orquestracao-cursor.md",
       "quando_nao_usar": "Não cria labels, contas nem agentes; não substitui o fluxo especializado do tipo de projeto.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/operacao/metricas-produto-saas.md",
+      "gatilhos": [
+        "medir pagantes e churn",
+        "custo de IA por projeto",
+        "métricas de produto SaaS"
+      ],
+      "palavras_chave": [
+        "métricas",
+        "pagantes",
+        "churn",
+        "MRR",
+        "custo de IA",
+        "eventos"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Postgres",
+        "Python",
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "eventos de assinatura, pagamento e uso de IA definidos"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/operacao/metricas-produto-saas.md",
+      "quando_nao_usar": "Não cria painel, conta ou ferramenta; não substitui a medição de tokens da VTX-149 nem o relatório financeiro do gateway.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -874,6 +905,10 @@
     {
       "consulta": "orquestrar issues com labels e agentes de nuvem por tipo de projeto",
       "esperado": "knowledge/processos/orquestracao-cursor.md"
+    },
+    {
+      "consulta": "medir pagantes, churn e custo de IA por projeto do SaaS",
+      "esperado": "knowledge/operacao/metricas-produto-saas.md"
     }
   ],
   "fora_roteamento": [
