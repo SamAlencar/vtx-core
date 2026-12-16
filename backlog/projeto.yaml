@@ -1506,7 +1506,7 @@ tarefas:
   fase: F13
   area: IA aplicada
   prioridade: 103
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: knowledge/engenharia/ia/medicao-tokens-byok.md
   depende_de:
@@ -1526,6 +1526,19 @@ tarefas:
     Sem chave real, provedor, conta, cobrança, dado de cliente ou custo.
     A2-2026-002 respeitada; sem A2 nova. VTX-149 permanece em andamento até
     CI integral verde e revisão independente na HEAD exata.
+    Fechamento em 2026-12-16: lacunas de validação fechadas com testes
+    Vitest sintéticos — envelope BYOK validado fail-closed na leitura
+    (IV/tag/ciphertext em base64 canônica e tamanhos exatos, erro
+    genérico sem vazar segredo, chave decifrada revalidada), contexto
+    do AAD só com referências opacas aparadas e sem campo extra, chave
+    do provedor com espaços nas pontas recusada, registro mínimo com
+    timestamp ISO UTC existente, referências opacas e cache omitido
+    normalizado para zero. Evidência em
+    docs/evidencias/vtx-149-fechamento-medicao-byok-2026-12-16.md.
+    Limites fora do domínio: adaptador real de usage, persistência
+    transacional/RLS, entitlement Premium operacional e
+    vault/KMS/rotação são do produto adotante. Sem A2 novo, custo,
+    conta, segredo, dado pessoal ou publicação.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-150
