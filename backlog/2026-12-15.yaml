@@ -977,6 +977,31 @@ tarefas:
       sequencial. Sem A2, custo, conta nova, segredo, dado pessoal,
       publicação ou deploy. Produtor não mescla.
 
+  - id: VTX-012
+    titulo: "Scrum e Kanban adaptados a agentes"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Fechamento com a evidência de uso real que faltava, em
+      docs/evidencias/vtx-012-uso-real-2026-12-15.md, sobre a main
+      dcb6aa5f (77 pendentes; 76 com este fechamento): quadro do diário
+      do dia com 32 concluídas, 9 em andamento parciais nomeadas e
+      VTX-030 aguardando; throughput
+      reproduzido dos diários pelo método de estimativas (janela de 28
+      dias, 12 dias ativos, P50 8,5 e P15 5,9 tarefas por dia ativo,
+      conferindo com a previsão do ROADMAP gerado); eventos assíncronos
+      por artefato, WIP = 1 por agente em áreas disjuntas, DoR/DoD,
+      retrospectiva com a ação de despachar tarefa inteira em vez de
+      incrementos e checklist do Orquestrador preenchido. Testes de
+      consistência em tests/test_scrum_kanban_agentes.py derivam a série
+      e o quadro dos artefatos. Limites declarados: tempo de ciclo por
+      item, retrabalho consolidado e capacidade/cota não medidos; uso em
+      projeto de cliente é das tarefas de fluxo, fora do aceite.
+      VTX-012 concluída com evidência. ROADMAP só pelo gerador oficial
+      no mesmo diff. Sem A2, custo, conta nova, segredo, dado pessoal
+      ou publicação. Produtor não mescla.
+
   - id: VTX-011
     titulo: "Engenharia de requisitos"
     area: "Base de Conhecimento"
