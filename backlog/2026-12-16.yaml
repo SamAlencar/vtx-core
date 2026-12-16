@@ -596,6 +596,30 @@ tarefas:
       parcial nomeada em andamento; ROADMAP inalterado (status efetivo
       pendente). Sem custo, segredo, dado pessoal ou publicação.
       Produtor não mescla nem revisa o próprio PR.
+      Inventário completo do owner em seguida sobre a main 645423cc
+      (43 pendentes), em
+      docs/evidencias/vtx-302-inventario-owner-2026-12-16.md e seção 12
+      de docs/auditorias/exposicao-publica-classificacao.md: nove
+      repositórios públicos do owner, cinco fora da matriz anterior
+      (4medco-med-hub, acestep-runpod, percept-drive, pub-policy com
+      Pages legacy, tek-token). Secret scanning habilitado com 0
+      alertas em painel-central, acestep-runpod, pub-policy e
+      tek-token; desabilitado em vtx-core, vtx-acompanhamento,
+      plataforma-projetos, 4medco-med-hub e percept-drive; só o
+      vtx-core tem branch padrão protegida. Amostra nova só por
+      contagens: 2 artefatos gzip do acestep-runpod (auditor passou a
+      escanear gzip com teto, com teste) e github-pages do painel sem
+      token/chave/CPF/bearer; 3 logs inteiros (med-hub, acestep,
+      pub-policy) sem padrão sensível. Cobertura contínua ampliada
+      para os nove e workflow_dispatch somente-leitura para provar o
+      run sem esperar o agendamento; testes do auditor 7/7 locais.
+      Achado B-10 (médio). VTX-302 segue parcial nomeada: restante é
+      A2 de Samuel (confirmar intenção dos quatro não referenciados;
+      secret scanning/proteção; token de leitura) e primeiro run
+      comprovado da cobertura contínua. ROADMAP inalterado (status
+      efetivo pendente). Sem custo, segredo, dado pessoal, publicação
+      ou mudança administrativa. Produtor não mescla nem revisa o
+      próprio PR.
   - id: VTX-164
     titulo: "Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)"
     area: "Domínio BIM"
