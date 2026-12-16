@@ -142,6 +142,14 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
     }
 
 
+def redigir_origem(texto: str, url: str) -> str:
+    """Remove a URL de origem e a variante com/sem `.git` de uma mensagem."""
+    variantes = {url, url.removesuffix(".git"), f"{url}.git"}
+    for variante in sorted(variantes, key=len, reverse=True):
+        texto = texto.replace(variante, "[origem redigida]")
+    return texto
+
+
 def gravar_relatorio(destino: Path, relatorio: dict[str, object]) -> Path:
     instante = datetime.now(UTC)
     carimbo = instante.strftime("%Y%m%dT%H%M%S.%fZ")
@@ -179,7 +187,7 @@ def main() -> int:
             resultado = {
                 "nome": repositorio.nome,
                 "status": "falha",
-                "erro": str(erro),
+                "erro": redigir_origem(str(erro), repositorio.url),
                 "duracao_segundos": round(time.monotonic() - inicio_repositorio, 3),
             }
         resultados.append(resultado)
