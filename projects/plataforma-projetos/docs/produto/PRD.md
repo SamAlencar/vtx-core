@@ -1,11 +1,14 @@
 # PRD: plataforma-projetos (nome provisório)
 
 > VTX-050 · Fase F8 (piloto) · Definição, triagem do tipo e PRD.
-> Estado: **proposta aguardando aprovação de escopo e corte do MVP pelo
-> Samuel** — portão da etapa 1 do fluxo
+> Estado: **escopo e corte do MVP aprovados por Samuel em 2026-12-16
+> 20:39 (America/Sao_Paulo), opção A da seção 10, decisão A2-2026-009** —
+> portão da etapa 1 do fluxo
 > [sistema-web-saas](../../../../knowledge/processos/fluxos/sistema-web-saas.md)
-> (VTX-067). Nada aqui autoriza custo, publicação, dado pessoal real ou a
-> execução do piloto (VTX-051, que segue `aguardando`).
+> (VTX-067) cumprido. A aprovação não autoriza custo, publicação, dado
+> pessoal real nem a execução do piloto (VTX-051, que segue `aguardando`
+> as capacidades F13 centrais e não foi despachada); é reversível antes
+> da VTX-051.
 
 ## 1. Definição do projeto
 
@@ -46,7 +49,7 @@ e clientes (tenants), assinatura/planos e créditos (VTX-149, VTX-155),
 operação contínua.
 
 Incerteza: requisitos **média** (briefing e entrevista existem; corte do MVP
-ainda não aprovado), tecnologia **alta** (IFC no navegador VTX-144 parcial,
+aprovado em 2026-12-16, A2-2026-009), tecnologia **alta** (IFC no navegador VTX-144 parcial,
 diff/merge de IFC VTX-151/152, desempenho 3D). As duas não são altas ao
 mesmo tempo, então o guia não impõe começar como MVP/PoC; o risco
 tecnológico é tratado com as PoCs nomeadas da F13 antes de prometer o
@@ -83,7 +86,7 @@ modelos IFC em equipe. Usuários secundários: revisor/coordenador BIM
 Metas numéricas de adoção/receita **não** são definidas aqui: dependem do
 programa alpha (VTX-161, aguardando) e de decisão comercial do Samuel.
 
-## 5. Escopo do MVP proposto (aguarda aprovação do Samuel)
+## 5. Escopo do MVP aprovado (A2-2026-009, 2026-12-16)
 
 Dentro (fatias verticais, na ordem das dependências F13):
 
@@ -179,21 +182,15 @@ dependem deste PRD aprovado e das capacidades centrais.
   bloquear o PRD.
 - Provedor de LLM, hospedagem e gateway: escolhas com custo/A2, fora daqui.
 
-## 10. Decisão pendente do Samuel (portão da etapa 1)
+## 10. Decisão do Samuel (portão da etapa 1) — aprovada
 
-O que é: aprovar (ou ajustar) o escopo e o corte do MVP das seções 5–6 e
-confirmar a classificação SaaS + módulo de IA da seção 2. Por que agora: sem
-isso a classificação não fica firme (guia VTX-066) e a VTX-051 não pode ser
-despachada. Opções:
+Em 2026-12-16 20:39 (America/Sao_Paulo), Samuel aprovou a **opção A**:
+escopo e corte do MVP das seções 5–6 como propostos e a classificação
+`sistema-web-saas` + módulo obrigatório `agente-ia` da seção 2. Registro
+formal: decisão **A2-2026-009** em `backlog/decisoes.yaml`; evidência em
+`docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md`.
 
-- **A) Aprovar como proposto** — VTX-050 fecha; VTX-051 continua aguardando
-  as capacidades F13 centrais, sem custo nem publicação automáticos.
-- **B) Aprovar com corte menor** (ex.: sem IA embutida no MVP) — o PRD é
-  ajustado e a VTX-050 fecha com o corte registrado.
-- **C) Não aprovar agora** — VTX-050 volta a `aguardando` com o motivo;
-  nada é executado.
-
-Recomendação do produtor: **A**, porque o corte já exclui tudo que exige
-custo, dado real ou liberação pendente, e cada fatia depende de capacidade
-F13 com evidência própria. Custo de aprovar: nenhum imediato; reversível
-antes da VTX-051.
+Limites explícitos da aprovação: não autoriza custo, publicação, dado
+real nem a execução do piloto. A VTX-051 segue `aguardando` as
+capacidades F13 centrais e não foi despachada; a VTX-052 segue
+`aguardando` a execução. A decisão é reversível antes da VTX-051.

@@ -17,12 +17,12 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F9 — Integração com Cursor e VS Code e operação | 2 (2) | 19/12/2026 | 21/12/2026 | 2 (2) | 3 dias | — |
 | F11 — Plataforma de acompanhamento (projeto interno) | 8 (8) | 22/12/2026 | 27/12/2026 | — | — | — |
 | F13 — Capacidades para o piloto plataforma-projetos | 3 (4) | 21/12/2026 | 22/12/2026 | 4 (4) | 3 a 5 dias | 1 |
-| F8 — Consolidação e validação | 3 (3) | 22/12/2026 | 27/12/2026 | 2 (3) | 3 a 7 dias | 1 |
+| F8 — Consolidação e validação | 2 (2) | 19/12/2026 | 21/12/2026 | 2 (3) | 3 a 7 dias | 1 |
 | F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 23/12/2026 | 27/12/2026 | 2 (2) | 3 a 7 dias | — |
 
-- **Geral, só executáveis (28 tarefas; 29 unidades de esforço):** otimista 23/12/2026, realista 27/12/2026.
-- **Fora dos pilotos (F11/F13), só executáveis (17 tarefas; 17 unidades de esforço):** otimista 21/12/2026, realista 22/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
-- **Backlog inteiro (41 tarefas; 43 unidades de esforço), se todas as liberações viessem na data-base:** otimista 27/12/2026, realista 31/12/2026. Cada semana de espera por liberação empurra essas datas.
+- **Geral, só executáveis (27 tarefas; 28 unidades de esforço):** otimista 23/12/2026, realista 27/12/2026.
+- **Fora dos pilotos (F11/F13), só executáveis (16 tarefas; 16 unidades de esforço):** otimista 20/12/2026, realista 22/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
+- **Backlog inteiro (40 tarefas; 42 unidades de esforço), se todas as liberações viessem na data-base:** otimista 27/12/2026, realista 31/12/2026. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
@@ -133,19 +133,18 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 ## F8 — Consolidação e validação
 
-32. **VTX-050** (M) Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
-33. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
-34. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
+32. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
+33. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
 
 ## F10 — Arsenal de scripts e papéis administrativos
 
-35. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
-36. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
-37. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
-38. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
-39. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
-40. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
+34. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
+35. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
+36. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
+37. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
+38. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
+39. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
 
 ## F3 — Segurança e operação
 
-41. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`
+40. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`

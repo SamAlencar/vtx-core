@@ -642,11 +642,11 @@ tarefas:
   fase: F8
   area: Validação
   prioridade: 115
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: projects/plataforma-projetos/
   depende_de: *id001
-  notas: 'Classificar o piloto com o guia de triagem (VTX-066) e seguir o fluxo correspondente. Adiado até 3 clientes pagantes (auditoria 24/11/2026, §5); Samuel levantou o adiamento em 11/12/2026. Parcial nomeada em 16/12/2026: ficha de triagem (sistema-web-saas + módulo agente-ia) e PRD com escopo/MVP propostos em projects/plataforma-projetos/ (ficha.md, docs/produto/PRD.md), evidência em docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md. Pendência com dono Samuel: aprovar escopo e corte do MVP (portão etapa 1 do fluxo VTX-067; opções na seção 10 do PRD) — sem isso a classificação não fica firme e a tarefa não fecha. VTX-051/052 seguem aguardando.'
+  notas: 'Classificar o piloto com o guia de triagem (VTX-066) e seguir o fluxo correspondente. Adiado até 3 clientes pagantes (auditoria 24/11/2026, §5); Samuel levantou o adiamento em 11/12/2026. Parcial nomeada em 16/12/2026: ficha de triagem (sistema-web-saas + módulo agente-ia) e PRD com escopo/MVP propostos em projects/plataforma-projetos/ (ficha.md, docs/produto/PRD.md), evidência em docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md. Samuel aprovou em 2026-12-16 20:39 o escopo e o corte do MVP como propostos (opção A da seção 10 do PRD, decisão A2-2026-009), sem autorizar custo, publicação, dado real nem execução do piloto; decisão reversível antes da VTX-051. VTX-050 concluída com evidência; VTX-051 segue aguardando as capacidades F13 centrais (não despachada) e VTX-052 aguardando a execução.'
 - id: VTX-051
   titulo: 'Projeto piloto: execução do fluxo completo'
   fase: F8

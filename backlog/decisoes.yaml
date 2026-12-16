@@ -70,3 +70,11 @@ decisoes:
     resposta: "Samuel aprovou em 2026-12-16 18:45 Cloudflare Pages + Access Free, ativou o Zero Trust Free e autorizou somente o e-mail da VTX às 18:49. ADR aceito gravado em SamAlencar/vtx-acompanhamento docs/adr/0001-interface-web-acesso-restrito.md (PR #8, merge 92a5e4dd) com condições vinculantes: proteger produção, previews e eventual domínio antes de dado real, Allow só com e-mails nomeados, login por PIN, teste negativo registrado, build sem segredo (só fixture sintética nesta etapa) e teto de 50 usuários com nova A2 acima disso. VTX-095 concluída com evidência. VTX-096: código web/ mesclado (PR #9, merge 6879a358), mas a publicação protegida na Cloudflare aguarda aprovação do cartão de escrita, que expirou sem resposta; sem teste negativo a VTX-096 segue parcial nomeada e nenhum dado real foi publicado."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-095-096-interface-web-2026-12-16.md"
+  - id: A2-2026-009
+    tarefa_id: VTX-050
+    data_pedido: "2026-12-16"
+    pedido: "Projeto piloto plataforma-projetos (VTX-050): aprovar escopo e corte do MVP como proposto no PRD (opção A), aprovar com corte menor sem IA embutida (opção B) ou não aprovar agora (opção C)."
+    respondido_em: "2026-12-16"
+    resposta: "Samuel aprovou em 2026-12-16 20:39 (America/Sao_Paulo) a opção A: escopo e corte do MVP como propostos nas seções 5-6 do PRD (conta/tenant/papéis com isolamento testado, upload de IFC preservando o original, visualização no navegador, versionamento com diff semântico e comentários BCF, IA embutida só com aprovação humana registrada, quantitativos de propriedades verificadas e planos/créditos só em modo de teste; fora do MVP: app mobile, portfólio público, termos/LGPD publicados, alpha com projetistas reais, fine-tuning, preços/4D e edição paramétrica completa) e a classificação sistema-web-saas + módulo agente-ia. Limites explícitos: a aprovação não autoriza custo, publicação, dado real nem a execução do piloto; a VTX-051 segue aguardando as capacidades F13 centrais e não foi despachada, a VTX-052 segue aguardando a execução, e a decisão é reversível antes da VTX-051. VTX-050 concluída com evidência."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md"
