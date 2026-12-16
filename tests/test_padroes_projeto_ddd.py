@@ -36,7 +36,7 @@ class TestGuiaPadroesDDD(unittest.TestCase):
             "class PrazoResposta", "if self.minutos <= 0",
             "class Solicitacao", "if self.estado is Estado.ABERTA",
             "SolicitacaoAtribuida", "equipe_id: UUID",
-            "SolicitacaoRepository", "Outbox", "Adapter", "Strategy",
+            "SolicitaçãoRepository", "Outbox", "Adapter", "Strategy",
         ):
             self.assertIn(termo, exemplo)
 
