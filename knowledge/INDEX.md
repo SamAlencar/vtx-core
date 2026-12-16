@@ -39,6 +39,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | começar uma tarefa e carregar contexto | [Cartão de partida](processos/cartao-de-partida.md) |
 | montar pacote de contexto e reduzir tokens | [Pacote de contexto](processos/pacote-de-contexto.md) |
 | escolher papel/agente | [Roteador de papel](processos/roteador-de-papel.md) e `scripts/roteador_papel.py` |
+| orquestrar issues, PRs e agentes de nuvem por tipo de projeto | [Orquestração com issues, PRs e agentes de nuvem](processos/orquestracao-cursor.md) |
 | definir escopo e critérios de aceite | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) |
 | desenhar arquitetura e ADR | [Arquitetura de software](engenharia/arquitetura-de-software.md) |
 | projetar API e endpoints | [Design de APIs](tecnologia/design-de-apis.md) |
@@ -187,6 +188,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 105 | [Evals de ambiente com agente e contexto limitados](processos/evals-ambiente-agente.md) | Processos | v1 | 2026-12-15 |
 | 106 | [Testes de integração ponta a ponta da operação reproduzível](engenharia/testes-ponta-a-ponta.md) | Engenharia | v1 | 2026-12-15 |
 | 107 | [Hooks locais do Cursor](templates/cursor/hooks.md) | Templates | v1 | 2026-12-15 |
+| 108 | [Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto](processos/orquestracao-cursor.md) | Processos | v1 | 2026-12-16 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
@@ -304,4 +306,4 @@ O lote 38 conferiu a cobertura do catálogo após a retificação do lote 37: os
 
 ### VTX-251 — redação de origem em falhas do backup
 
-O relatório do backup redige a URL de origem quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). O ensaio externo e o aceite operacional permanecem pendentes.
+O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git`) quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). O ensaio externo e o aceite operacional permanecem pendentes.

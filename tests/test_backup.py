@@ -169,7 +169,7 @@ class TestBackup(unittest.TestCase):
             origem = "https://github.com/organizacao/repositorio-privado.git"
             manifesto.write_text(f"privado {origem}\n", encoding="utf-8")
             falha_git = subprocess.CalledProcessError(
-                128, ["git", "clone", origem],
+                128, ["git", "clone", origem, origem.removesuffix(".git")],
             )
             with patch("backup.espelhar", side_effect=falha_git):
                 with patch.object(
@@ -184,6 +184,7 @@ class TestBackup(unittest.TestCase):
             dados = json.loads(relatorio.read_text(encoding="utf-8"))
             erro = str(dados["repositorios"][0]["erro"])
             self.assertNotIn(origem, erro)
+            self.assertNotIn("organizacao/repositorio-privado", erro)
             self.assertIn("[origem redigida]", erro)
 
 

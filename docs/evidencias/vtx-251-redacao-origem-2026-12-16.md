@@ -5,13 +5,13 @@ Base do produtor: `9707c1666bec1a352d3689abee558c4a8c3f57dd`; a revisão sincron
 
 ## Alteração
 
-- O relatório JSON do `scripts/backup.py` substitui a URL de origem por `[origem redigida]` quando uma operação Git falha.
+- O relatório JSON do `scripts/backup.py` substitui a URL de origem (e a variante com/sem sufixo `.git`, que o Git pode normalizar) por `[origem redigida]` quando uma operação Git falha.
 - A mudança evita registrar no relatório o endereço de um repositório privado que aparece na representação do comando de subprocesso.
 - A falha continua marcada como `status: falha`; não altera o código de saída nem converte falha em sucesso.
 
 ## Regressão
 
-Foi adicionado `test_relatorio_redige_url_de_origem_quando_git_falha` em `tests/test_backup.py`. O teste injeta uma falha sintética de `git clone`, lê o relatório JSON produzido e verifica que a URL de origem não aparece e que o marcador de redação aparece.
+Foi adicionado `test_relatorio_redige_url_de_origem_quando_git_falha` em `tests/test_backup.py`. O teste injeta uma falha sintética de `git clone`, lê o relatório JSON produzido e verifica que nem a URL de origem nem a variante sem `.git` aparecem e que o marcador de redação aparece.
 
 ## Limites
 
