@@ -82,3 +82,19 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+  - id: VTX-297
+    titulo: "Política de concorrência, filas e bloqueios entre tarefas"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Reconciliação de status somente: entregáveis já presentes na main e
+      indexados. knowledge/processos/concorrencia-e-filas.md cobre filas,
+      prioridade/FIFO, locks por recurso, timeout, ordem canônica, deadlock,
+      liberação, retry, retomada, quarentena e limites; tests/test_concorrencia_tarefas.py
+      cobre ordenação determinística, exclusão mútua, timeout, aquisição
+      concorrente em ordem canônica, liberação após exceção, retomada e
+      liberação parcial. Evidências: commits 68eb88d, 65d71c4, 49c5eca e
+      b98919a; INDEX já referencia VTX-297. Ensaios em memória não comprovam
+      broker ou execução distribuída/multi-host. ROADMAP não alterado
+      manualmente; tarefa concluída fica fora da lista gerada de pendências.

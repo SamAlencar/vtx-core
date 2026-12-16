@@ -229,9 +229,9 @@ tarefas:
   area: Base de Conhecimento
   prioridade: 20
   tamanho: M
-  status: concluído
+  status: em andamento
   entregavel: knowledge/processos/operacao-de-agentes.md
-  notas: 'Concluída com evidência em 2026-12-15. Documento operacional na main pelo PR #218 (merge 646cf7cf, CI e revisão independente no merge, INDEX): prompt autocontido, camadas de contexto, memória em artefato, checkpoint do §9 como fonte única do handoff, hierarquia de instruções, conteúdo não confiável como dado e proteção de secrets/PII. O resíduo nomeado (evidência de uso real do prompt/checkpoint) fechou com a operação real de 2026-12-15 registrada em docs/evidencias/vtx-013-uso-real-prompt-checkpoint-2026-12-15.md: diário do dia com 34 entradas e 24 conclusões com evidência/CI/HEAD nas notas, retomada real de checkpoint entre agentes na VTX-272 e parciais nomeadas sem segredo ou A2 exercida. Limites fora do aceite: medição de tokens/chamadas é a VTX-186 e o piloto real de editor é a VTX-279.'
+  notas: 'Documento revisado para prompt autocontido, checkpoint, hierarquia de instruções, conteúdo não confiável e proteção de secrets/PII. Revisão independente apontou três ajustes: qualificar a regra de merge, registrar o status no diário e unificar a nota de handoff com o checkpoint do §9. Correções aplicadas nesta branch; PR #218 aguarda sincronização com a main, CI e nova revisão na HEAD final. Parcial: evidência de uso real do prompt/checkpoint permanece necessária para conclusão.'
 
 - id: VTX-014
   titulo: Governança e aprovações (humano no circuito)
@@ -3178,10 +3178,23 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 59
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/processos/concorrencia-e-filas.md + tests/test_concorrencia_tarefas.py
-  notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), lacuna de coordenação operacional. Não redefinir isolamento entre clientes/arquivos/credenciais já estabelecido pela ADR VTX-175 em knowledge/seguranca/isolamento-clientes.md. Delimitar concorrência por recurso, filas, prioridade, locks, timeout de lock, prevenção de deadlock, liberação após falha e retomada. Aceite: testes concorrentes demonstram ordenação determinística, ausência de execução simultânea em recurso exclusivo e liberação/retomada após falha.'
+  notas: >-
+    Reconciliação de status: os dois entregáveis já estão na main e indexados.
+    knowledge/processos/concorrencia-e-filas.md define fila por prioridade/FIFO,
+    seleção sem head-of-line blocking, limites de WIP, locks por recurso,
+    timeout, ordem canônica, prevenção de deadlock, liberação, retry,
+    retomada, quarentena e limites de telemetria, preservando a fronteira da
+    ADR VTX-175. tests/test_concorrencia_tarefas.py cobre ordenação estável,
+    exclusão mútua, timeout, aquisição canônica concorrente, liberação após
+    exceção, retomada e liberação de aquisição parcial. Evidência de origem:
+    commit 68eb88d (documento), 65d71c4 e 49c5eca (testes), com sincronização
+    final registrada em b98919a; o INDEX já aponta para o documento. Os testes
+    são sintéticos em memória e não alegam broker, persistência distribuída ou
+    execução multi-host. ROADMAP não foi editado manualmente; tarefa concluída
+    permanece fora da lista de pendências.
 - id: VTX-299
   titulo: 'Validar paridade funcional dos agentes entre runtimes'
   fase: F8
