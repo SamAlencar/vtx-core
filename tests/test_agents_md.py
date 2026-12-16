@@ -95,6 +95,39 @@ class TestAgentsMd(unittest.TestCase):
                 if linha.startswith("globs:"):
                     self.assertNotIn("{", linha, path.name)
 
+    def test_lacuna_vtx206_valor_sintetico_em_tempo_de_execucao(self):
+        # VTX-206: lacuna observada em 2026-12-15 (PRs #502/#507) vira regra
+        # nas camadas já existentes, sem terceira camada.
+        agents = (RAIZ / "AGENTS.md").read_text(encoding="utf-8")
+        execucao = (RAIZ / ".cursor/rules/papeis/execucao.mdc").read_text(
+            encoding="utf-8"
+        )
+        for trecho in (
+            "Valor sintético de teste",
+            "monte-o em tempo de execução",
+            "todas as refs",
+            "docs/evidencias/vtx-206-lacuna-valor-sintetico-2026-12-15.md",
+        ):
+            self.assertIn(trecho, agents)
+        for trecho in (
+            "monta o valor em tempo de execução",
+            "nunca como literal",
+            ".gitleaksignore",
+            "sem afrouxar regra",
+        ):
+            self.assertIn(trecho, execucao)
+        evidencia = (
+            RAIZ / "docs/evidencias/vtx-206-lacuna-valor-sintetico-2026-12-15.md"
+        )
+        self.assertTrue(evidencia.is_file(), "evidência da VTX-206 ausente")
+
+    def test_vtx206_tarefas_fundidas_permanecem_canceladas(self):
+        # Aceite da VTX-206: VTX-053 a VTX-056 permanecem canceladas.
+        texto = (RAIZ / "backlog/projeto.yaml").read_text(encoding="utf-8")
+        for tarefa in ("VTX-053", "VTX-054", "VTX-055", "VTX-056"):
+            bloco = texto.split(f"- id: {tarefa}", 1)[1].split("- id: VTX-", 1)[0]
+            self.assertIn("status: cancelado", bloco, tarefa)
+
     def test_caminhos_citados_existem(self):
         falhas = []
         for path in ARQUIVOS:
