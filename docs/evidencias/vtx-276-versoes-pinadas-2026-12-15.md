@@ -20,7 +20,7 @@ A baseline anterior (2026-12-13, PR #273) estava desatualizada contra a main vig
 | Links oficiais | Seção de documentação oficial do documento (Node, npm, Next, React, TypeScript, Zod, Supabase JS, Playwright, Vitest, Python, IfcOpenShell, uv, pre-commit); teste confere os links âncora |
 | Limites conhecidos sem afirmar cobertura inexistente | Expo/React Native sem template; backend PEP 517 `setuptools>=68` fora do uv.lock (ambiente isolado); pre-commit==4.7.0 com transitivas/ambientes de hooks fora do lock; patch de Node e de Python não fixados |
 | Sem atualizar pins diretos | Nenhum manifesto ou lockfile alterado neste PR; só documento, teste, evidência e reconciliação do backlog |
-| Drift futuro falha fechado | Teste novo deriva a expectativa dos manifests: toda dependência direta dos três templates (nome, tipo, faixa e resolução) precisa constar linha a linha no documento |
+| Drift futuro falha fechado | Teste novo deriva a expectativa dos manifests e compara exatamente a tabela de cada template (nome, tipo, faixa e resolução, sem linha obsoleta ou duplicada; endurecido na revisão independente, pois a presença da linha em outro template mascarava ausência); pins diretos Python derivados do manifesto e links oficiais também conferidos |
 
 ## Limites nomeados (não bloqueiam esta tarefa)
 

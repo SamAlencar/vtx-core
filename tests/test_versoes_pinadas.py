@@ -142,6 +142,9 @@ class TestVersoesPinadas(unittest.TestCase):
             self.assertEqual(PYTHON_PINS[nome.replace("_", "-")], versao)
 
     def test_documento_lista_toda_dependencia_direta_dos_templates(self):
+        # Comparação exata por seção de template: linha igual em outro
+        # template não mascara ausência, e linha obsoleta ou duplicada
+        # na tabela quebra o teste (drift nos dois sentidos).
         documento = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
             encoding="utf-8"
         )
@@ -151,6 +154,7 @@ class TestVersoesPinadas(unittest.TestCase):
             lock = json.loads(
                 (pasta / "package-lock.json").read_text(encoding="utf-8")
             )
+            esperado = []
             for tipo, chave in (
                 ("runtime", "dependencies"),
                 ("dev", "devDependencies"),
@@ -159,9 +163,55 @@ class TestVersoesPinadas(unittest.TestCase):
                     resolvida = lock["packages"][f"node_modules/{dependencia}"][
                         "version"
                     ]
-                    linha = f"| {dependencia} | {tipo} | {faixa} | {resolvida} |"
-                    with self.subTest(template=nome, dependencia=dependencia):
-                        self.assertIn(linha, documento)
+                    esperado.append(
+                        f"| {dependencia} | {tipo} | {faixa} | {resolvida} |"
+                    )
+            marcador = f"(`templates/{nome}`)"
+            self.assertEqual(documento.count(marcador), 1, nome)
+            secao = documento.split(marcador, maxsplit=1)[1]
+            for fim in ("\n### ", "\n## "):
+                if fim in secao:
+                    secao = secao.split(fim, maxsplit=1)[0]
+            linhas = [
+                linha.strip()
+                for linha in secao.splitlines()
+                if linha.strip().startswith("| ")
+                and not linha.strip().startswith("| Dependência")
+                and not linha.strip().startswith("|---")
+            ]
+            with self.subTest(template=nome):
+                self.assertEqual(sorted(linhas), sorted(esperado))
+                self.assertEqual(len(linhas), len(set(linhas)))
+
+    def test_documento_lista_pins_diretos_python_e_links_oficiais(self):
+        documento = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
+            encoding="utf-8"
+        ).lower()
+        dados = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        for requisito in (
+            *dados["project"]["dependencies"],
+            *dados["project"]["optional-dependencies"]["dev"],
+        ):
+            nome, versao = requisito.split("==", maxsplit=1)
+            with self.subTest(dependencia=nome):
+                self.assertIn(f"{nome} {versao}".lower(), documento)
+        for link in (
+            "https://nodejs.org/docs/latest/api/",
+            "https://docs.npmjs.com/",
+            "https://nextjs.org/docs",
+            "https://react.dev/learn",
+            "https://www.typescriptlang.org/docs/",
+            "https://zod.dev/",
+            "https://supabase.com/docs/reference/javascript",
+            "https://playwright.dev/docs/intro",
+            "https://vitest.dev/guide/",
+            "https://docs.python.org/3/",
+            "https://docs.ifcopenshell.org/",
+            "https://docs.astral.sh/uv/",
+            "https://pre-commit.com/",
+        ):
+            with self.subTest(link=link):
+                self.assertIn(link, documento)
 
     def test_documento_reflete_baseline_e_limites_reais(self):
         texto = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(

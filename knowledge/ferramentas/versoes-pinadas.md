@@ -1,6 +1,6 @@
 # Versões e documentação oficial pinadas por stack
 
-**Baseline conferido em 2026-12-15** contra a `main` vigente. Este documento registra o que os templates e manifests do repositório realmente declaram; não afirma que essas sejam as versões mais recentes do mercado. A tabela de cada template lista **todas** as dependências diretas do manifesto com a resolução do lockfile, e `tests/test_versoes_pinadas.py` deriva a expectativa dos próprios manifests: qualquer divergência entre manifesto, lockfile e este documento quebra o teste.
+**Baseline conferido em 2026-12-15** contra a `main` vigente. Este documento registra o que os templates e manifests do repositório realmente declaram; não afirma que essas sejam as versões mais recentes do mercado. A tabela de cada template lista **todas** as dependências diretas do manifesto com a resolução do lockfile, e `tests/test_versoes_pinadas.py` deriva a expectativa dos próprios manifests: a tabela de cada template é comparada exatamente com o manifesto e o lockfile daquele template, de modo que dependência direta ausente, linha obsoleta ou duplicada quebra o teste.
 
 ## Regra de fonte de verdade
 
@@ -107,4 +107,4 @@ Fonte: pyproject.toml.
 
 ## Verificação
 
-Execute uv lock --check e uv sync --locked --extra dev. Para a verificação local do catálogo, execute uv run --locked python -m unittest tests.test_versoes_pinadas -v. Os testes comparam manifestos Node, exigem que toda dependência direta (nome, faixa e resolução) conste neste documento, verificam pins diretos Python, hashes SHA-256, comandos Python lockados no CI, ecossistema uv do Dependabot, os limites conhecidos de build-system e pre-commit, instalação pip sem versões livres e ausência de template Expo/React Native. Eles não consultam a internet nem afirmam que uma versão upstream continua sendo a mais recente.
+Execute uv lock --check e uv sync --locked --extra dev. Para a verificação local do catálogo, execute uv run --locked python -m unittest tests.test_versoes_pinadas -v. Os testes comparam manifestos Node, exigem que a tabela de cada template liste exatamente as dependências diretas dele (nome, tipo, faixa e resolução, sem linha obsoleta ou duplicada), que os pins diretos Python do manifesto constem neste documento e que os links oficiais estejam presentes; verificam ainda hashes SHA-256, comandos Python lockados no CI, ecossistema uv do Dependabot, os limites conhecidos de build-system e pre-commit, instalação pip sem versões livres e ausência de template Expo/React Native. Eles não consultam a internet nem afirmam que uma versão upstream continua sendo a mais recente.
