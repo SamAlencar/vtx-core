@@ -281,6 +281,30 @@ tarefas:
       pessoal ou A2; status segue pendente e o ROADMAP gerado não muda.
       Produtor não mescla.
 
+  - id: VTX-284
+    titulo: "Health check de abertura do editor"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor"
+    notas: |
+      Incremento no Doctor único scripts/doctor.py: valida hooks versionados
+      (.githooks/pre-push, instalador, guardrails e script referenciado), regras
+      .cursor/rules, prompts .github/prompts, agentes .github/agents e agents/,
+      e JSON .vscode/mcp.json com servers objeto. Mensagens apontam arquivo e
+      correção concreta; testes contratuais cobrem configuração válida,
+      ausência das categorias, JSON inválido/schema inválido e hook sem script.
+      Evidência: docs/evidencias/vtx-284-health-check-editor-2026-12-15.md.
+      Revisão independente corrigiu o CI vermelho (import json ausente nos
+      testes), passou a exigir permissão de execução do hook/instalador com
+      correção chmod exata, validou todos os comandos de guardrails.json e
+      cada servidor MCP (command ou url), com testes novos; 13 testes do
+      Doctor OK localmente. Aceite mestre coberto: cinco categorias
+      conferidas no Doctor único, correção exata por falha e testes de
+      ausência e configuração válida por categoria. Limite nomeado: não
+      inicia editor/MCP nem prova carregamento real no editor — isso é o
+      piloto VTX-279, fora do aceite desta tarefa. Doctor é
+      somente leitura. Sem custo, instalação, segredo, publicação, deploy,
+      dado pessoal ou A2. Produtor não mescla.
   - id: VTX-258
     titulo: "Runbook de incidentes do núcleo e do painel"
     area: "Operação"
