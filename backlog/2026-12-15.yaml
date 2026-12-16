@@ -635,14 +635,43 @@ tarefas:
       são fechadas nem simuladas aqui. Revisão independente: sincronização
       com a main 993a36a2 (conflito só no INDEX, documento renumerado para
       106; catálogo 114/104/10) e ressincronização com a main 29cbfa93
-      pós-#489/VTX-276 (diário com uma entrada concluída cada, ROADMAP
-      pelo gerador com 90 pendentes), ruff exigido em CI (sem o binário a etapa
+      pós-#489/VTX-276 e com a main 46f75fa9 pós-#493/VTX-299 (diário
+      com uma entrada concluída cada, ROADMAP pelo gerador com 89
+      pendentes), ruff exigido em CI (sem o binário a etapa
       verificacoes falha em vez de ficar parcial, com teste negativo),
       fechamento formal neste PR (diário concluído e ROADMAP só pelo
       gerador oficial no mesmo diff) e 9 testes de integração verdes
       localmente; ruff local ausente coberto pelo lint-python do CI na
       HEAD final exata. Sem A2, custo, publicação, deploy, segredo, dado
       pessoal ou alteração administrativa. Produtor não mescla.
+
+  - id: VTX-299
+    titulo: "Validar paridade funcional dos agentes entre runtimes"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Concluída com evidência (base 834c6296): matriz de cobertura por papel
+      entre agents/*.md e adaptadores Cursor/Copilot em
+      knowledge/templates/vscode/README.md (8 papéis + especialistas,
+      responsabilidades, limites A0-A3 por ponteiro à governança com A2/A3
+      explícitos, entradas/saídas e conclusão pela fonte canônica, sem
+      igualdade textual) e tests/test_paridade_agentes.py com 8 testes,
+      incluindo controle negativo que nomeia adaptador/papel/requisito
+      omitido. Lacunas reais nomeadas pelo teste e corrigidas: revisor sem
+      cobertura nas regras de papel do Cursor, agente Copilot do revisor sem
+      ponteiro para agents/revisor.md e resumos de orquestrador/devs sem
+      requisito essencial. Diferenças de runtime documentadas na matriz
+      (ferramentas mínimas só no Copilot, disparo globs x applyTo,
+      especialistas sob demanda sem agente próprio, cliente sem caminhos do
+      vtx-core). Limite nomeado: carregamento real no editor é o piloto
+      VTX-279, ainda a fazer; VTX-243 reaproveitada, não refeita. Evidência:
+      docs/evidencias/vtx-299-paridade-agentes-2026-12-15.md. ROADMAP
+      regenerado somente pelo gerador oficial. Sem A2, custo, publicação,
+      segredo, dado pessoal ou alteração administrativa. Produtor não
+      mescla; merge sequencial da coordenação após CI verde e veredito
+      independente na HEAD final exata.
+
   - id: VTX-276
     titulo: "Versões e documentação oficial pinadas por stack"
     area: "Ferramentas"
