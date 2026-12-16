@@ -54,8 +54,13 @@ class TestVtx300Lote31(unittest.TestCase):
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                # Lote 53 promoveu orquestração de LLM (VTX-148 concluída).
-                if caminho == "knowledge/engenharia/ia/orquestracao-llm.md":
+                # Lote 53 promoveu orquestração de LLM (VTX-148 concluída);
+                # lote 57 promoveu stack e retrospectiva (retrospectivo).
+                if caminho in {
+                    "knowledge/engenharia/ia/orquestracao-llm.md",
+                    "knowledge/tecnologia/stack-de-referencia.md",
+                    "knowledge/templates/retrospectiva.md",
+                }:
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                     self.assertEqual(item["proprietario"], "agente-orquestrador")
@@ -76,11 +81,11 @@ class TestVtx300Lote31(unittest.TestCase):
         self.assertEqual(len(catalogo["documentos"]), 134)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            80,
+            70,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            54,
+            64,
         )
 
     def test_index_referencia_memory_bank_e_relatorio(self):

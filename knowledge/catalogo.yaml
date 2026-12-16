@@ -181,8 +181,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em desenvolvimento de funcionalidade sem alteração de dependências; não autoriza relaxar CI ou revisão."
   - caminho: knowledge/processos/cartao-de-partida.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #254 (merge 7084565), com ajustes no cartão e regressões de onboarding. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-263 concluída no mestre, origem PR #254 (merge 7084565) já registrada neste catálogo, tests/test_contexto_agente.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: o cartão resume as regras e não substitui AGENTS.md nem o papel do agente; onboarding real em editor segue na VTX-279."
     referencias:
       - tests/test_contexto_agente.py
       - tests/test_vtx283_onboarding.py
@@ -255,8 +258,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em sessões rotineiras de agentes já configurados nem tratar passos documentados como evidência de execução."
   - caminho: knowledge/processos/metricas-software-house.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de métricas e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-288 concluída no mestre, origem PR #150 (merge 7fc3e09) já registrada neste catálogo, tests/test_pp4.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: catálogo de indicadores sem consolidação mensal real registrada; ausência de fonte não é zero."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -286,8 +292,11 @@ documentos:
       - docs/evidencias/vtx-275-evals-ambiente-2026-12-15.md
   - caminho: knowledge/processos/reducao-de-aprovacoes.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #150 (merge 7fc3e09), que adicionou o documento de redução de aprovações e testes de presença. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem PR #150 (merge 7fc3e09) já registrada neste catálogo, tests/test_pp4.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: reduzir cartões não enfraquece A2 nem a revisão independente; sem medição de cartões evitados."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -365,8 +374,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em tarefas sem alteração das instruções dos agentes; não presume que toda orientação mapeada foi executada ou validada em runtime."
   - caminho: knowledge/processos/topologia-de-agentes.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que adicionou a topologia de agentes e critérios de separação de papéis. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-221 concluída no mestre, origem PR #29 (merge dbc4a92) já registrada neste catálogo, tests/test_agents_md.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: descreve o padrão orquestrador/subagentes; a operação multi-frente atual evoluiu desde a origem e pede revisão no intervalo."
     referencias:
       - docs/planos/2026-11-26-vtx-221-224.md
       - tests/test_agents_md.py
@@ -481,8 +493,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em projeto novo sem sistema legado nem como autorização para alterar produção; o fluxo técnico original e os portões de mudança continuam aplicáveis."
   - caminho: knowledge/seguranca/supply-chain.md
     tipo: politica
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #127 (merge 326e6f5), que adicionou a política de supply chain, seu validador e testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem PR #127 (merge 326e6f5) já registrada neste catálogo, tests/test_supply_chain.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: política e validador existentes; licenças SPDX, NOTICE e digest do scanner seguem decisão na VTX-273."
     referencias:
       - scripts/validar_supply_chain.py
       - tests/test_supply_chain.py
@@ -560,8 +575,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em execução técnica sem etapa de descoberta nem tratar opiniões, elogios ou hipóteses como evidência de demanda ou aceite."
   - caminho: knowledge/seguranca/isolamento-clientes.md
     tipo: politica
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #22 (merge 4eea6e9), que adicionou esta política e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão para o catálogo."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-175 concluída no mestre, origem PR #22 (merge 4eea6e9) já registrada neste catálogo, tests/test_isolamento_clientes.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: documentação legada de projects/med-hub e projects/plataforma-projetos ainda está no core; migração é a VTX-187."
     referencias:
       - knowledge/seguranca/desenvolvimento-seguro.md
       - knowledge/seguranca/lgpd-compliance.md
@@ -707,8 +725,11 @@ documentos:
 
   - caminho: knowledge/tecnologia/stack-de-referencia.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #52 (merge d1e5c49), que alterou a stack de referência e alinhou o template web. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-023 e VTX-218 concluídas no mestre, origem PR #52 (merge d1e5c49) já registrada neste catálogo, tests/test_stack_referencia.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: desviar da stack exige ADR; versões e preços mudam e o pin concreto é conferido por projeto."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -766,8 +787,11 @@ documentos:
 
   - caminho: knowledge/templates/retrospectiva.md
     tipo: template
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #60 (merge 44ed0da), que adicionou o modelo de retrospectiva e seu verificador/testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-205 concluída no mestre, origem PR #60 (merge 44ed0da) já registrada neste catálogo, tests/test_retrospectiva.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: modelo de retrospectiva, não prova retrospectiva de entrega real nem o aceite da VTX-030."
     referencias:
       - scripts/verificar_retrospectiva.py
       - tests/test_retrospectiva.py
@@ -1054,8 +1078,11 @@ documentos:
 
   - caminho: knowledge/seguranca/desenvolvimento-seguro.md
     tipo: politica
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #22 (merge 4eea6e9), que adicionou este guia de segurança no desenvolvimento e seu contrato de teste. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-020 concluída no mestre, origem PR #22 (merge 4eea6e9) já registrada neste catálogo, tests/test_isolamento_clientes.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: guia de práticas, não certificação de segurança; nível ASVS sobe com dado pessoal sensível, pagamento ou saúde."
     referencias:
       - knowledge/INDEX.md
       - knowledge/seguranca/isolamento-clientes.md
@@ -1753,8 +1780,11 @@ documentos:
       - tests/test_verificar_painel.py
   - caminho: knowledge/seguranca/auditoria-de-skills.md
     tipo: politica
-    curadoria: pendente
-    evidencia: "Origem verificável: commit dbc4a9219ca80b22be35bce61fb76b4a1ef26849 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-223 concluída no mestre, origem commit dbc4a9219ca80b22be35bce61fb76b4a1ef26849 já registrada neste catálogo, tests/test_instrucoes_governanca.py existente na árvore e docs/evidencias/vtx-300-lote-57-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 57 da VTX-300 em 2026-12-16, maturidade experimental — limite: checklist de auditoria, não aprova skill concreta; instalação segue a porta para produção e A2 quando aplicável."
     uso:
       classe: operacional
       carga: sob_demanda

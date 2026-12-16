@@ -71,8 +71,8 @@ class TestVtx300Lote36(unittest.TestCase):
         caminhos = [linha["caminho"] for linha in linhas]
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 80 pendentes atuais + 6 promovidos no
-        # lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 com evidência formal (2026-12-16).
+        # Matriz histórica de 104 = 70 pendentes atuais + 6 promovidos no
+        # lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 com evidência formal e 10 no lote 57 com evidência retrospectiva (2026-12-16).
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
             "knowledge/engenharia/ia/medicao-tokens-byok.md",
@@ -105,8 +105,20 @@ class TestVtx300Lote36(unittest.TestCase):
             "knowledge/processos/governanca-e-aprovacoes.md",
             "knowledge/processos/atualizacao-dependencias.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56)
-        self.assertEqual(len(pendentes), 80)
+        promovidos_lote57 = {
+            "knowledge/processos/cartao-de-partida.md",
+            "knowledge/processos/metricas-software-house.md",
+            "knowledge/processos/reducao-de-aprovacoes.md",
+            "knowledge/processos/topologia-de-agentes.md",
+            "knowledge/seguranca/isolamento-clientes.md",
+            "knowledge/tecnologia/stack-de-referencia.md",
+            "knowledge/templates/retrospectiva.md",
+            "knowledge/seguranca/desenvolvimento-seguro.md",
+            "knowledge/seguranca/auditoria-de-skills.md",
+            "knowledge/seguranca/supply-chain.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57)
+        self.assertEqual(len(pendentes), 70)
 
         exclusoes = {
             linha["caminho"]: linha
