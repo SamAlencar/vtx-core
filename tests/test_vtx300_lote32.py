@@ -58,7 +58,11 @@ class TestVtx300Lote32(unittest.TestCase):
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                if caminho == "knowledge/engenharia/arquitetura-de-software.md":  # promovido no lote 55 com evidência formal
+                if caminho in {
+                    "knowledge/engenharia/arquitetura-de-software.md",  # lote 55
+                    "knowledge/templates/projeto.md",  # lote 58 retrospectivo
+                    "knowledge/engenharia/evals-de-ambiente.md",  # lote 58
+                }:
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -72,11 +76,11 @@ class TestVtx300Lote32(unittest.TestCase):
 
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            70,
+            60,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            64,
+            74,
         )
 
 

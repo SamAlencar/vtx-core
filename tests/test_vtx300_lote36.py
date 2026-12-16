@@ -71,8 +71,8 @@ class TestVtx300Lote36(unittest.TestCase):
         caminhos = [linha["caminho"] for linha in linhas]
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 70 pendentes atuais + 6 promovidos no
-        # lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 com evidência formal e 10 no lote 57 com evidência retrospectiva (2026-12-16).
+        # Matriz histórica de 104 = 60 pendentes atuais + 6 promovidos no
+        # lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 com evidência formal e 10 no lote 57 e 10 no lote 58 com evidência retrospectiva (2026-12-16).
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
             "knowledge/engenharia/ia/medicao-tokens-byok.md",
@@ -117,8 +117,20 @@ class TestVtx300Lote36(unittest.TestCase):
             "knowledge/seguranca/auditoria-de-skills.md",
             "knowledge/seguranca/supply-chain.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57)
-        self.assertEqual(len(pendentes), 70)
+        promovidos_lote58 = {
+            "knowledge/processos/memoria-de-projeto.md",
+            "knowledge/processos/versionamento-templates.md",
+            "knowledge/processos/onboarding-agente.md",
+            "knowledge/templates/historia-de-usuario.md",
+            "knowledge/templates/relatorios.md",
+            "knowledge/templates/cursor/README.md",
+            "knowledge/templates/projeto.md",
+            "knowledge/engenharia/evals-de-ambiente.md",
+            "knowledge/operacao/observabilidade.md",
+            "knowledge/templates/memoria-projeto/README.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58)
+        self.assertEqual(len(pendentes), 60)
 
         exclusoes = {
             linha["caminho"]: linha

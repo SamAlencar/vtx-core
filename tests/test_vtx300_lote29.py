@@ -52,6 +52,10 @@ class TestVtx300Lote29(unittest.TestCase):
         promovidos57 = {
             "knowledge/processos/cartao-de-partida.md",
             "knowledge/processos/topologia-de-agentes.md",
+            # lote 58 retrospectivo
+            "knowledge/processos/memoria-de-projeto.md",
+            "knowledge/processos/versionamento-templates.md",
+            "knowledge/processos/onboarding-agente.md",
         }
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
@@ -78,11 +82,11 @@ class TestVtx300Lote29(unittest.TestCase):
                 item.get("curadoria") == "pendente"
                 for item in catalogo["documentos"]
             ),
-            70,
+            60,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            64,
+            74,
         )
 
     def test_index_referencia_os_dez_documentos_e_relatorio(self):
