@@ -35,10 +35,10 @@ def validar(relatorio: str, ids_backlog: set[str]) -> list[str]:
             erros.append(f"campo de cabeçalho ausente: {campo}")
     secao = re.search(r"^## Achados\s*$(.*?)(?=^## |\Z)", relatorio, re.MULTILINE | re.DOTALL)
     if secao is None:
-        return erros + ["seção '## Achados' ausente"]
+        return [*erros, "seção '## Achados' ausente"]
     linhas = [linha for linha in secao.group(1).splitlines() if linha.strip().startswith("|")]
     if len(linhas) < 3:
-        return erros + ["tabela de achados ausente ou sem achados"]
+        return [*erros, "tabela de achados ausente ou sem achados"]
     if tuple(_celulas(linhas[0])) != COLUNAS:
         erros.append(f"cabeçalho da tabela deve ser: {' | '.join(COLUNAS)}")
     vistos: set[str] = set()
