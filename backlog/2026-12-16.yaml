@@ -178,3 +178,27 @@ tarefas:
       andamento. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
       pessoal ou publicação. Produtor não mescla.
+  - id: VTX-268
+    titulo: "Golden paths anotados para padrões recorrentes"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16, ressincronizada pelo revisor com a main 7f97c95e (69 pendentes; ROADMAP gerado com 68). As cinco entregas nomeadas
+      do mestre estão em knowledge/exemplos/: README com protocolo de
+      adaptação por agente com pouco contexto e os padrões 01 endpoint
+      autorizado e RLS, 02 formulário acessível, 03 webhook
+      idempotente e job com retry, 04 migração e rollback e 05
+      validação IFC, cada um com entrada, arquivos, código mínimo,
+      testes, comandos, erros comuns, anti-padrões e adaptação.
+      Contrato em tests/test_golden_paths_exemplos.py: seções e
+      invariantes por padrão, blocos Python executados com dado
+      sintético e exercício de adaptação de cada padrão. INDEX linha
+      111 e roteamento.json no mesmo pacote; registro no catalogo.yaml
+      fica na fila de curadoria da VTX-300 (sem registro: 9 no total — os 6 novos mais os da VTX-063, VTX-156 e VTX-062).
+      Evidência em docs/evidencias/vtx-268-golden-paths-exemplos-2026-12-16.md.
+      Limites: exemplos sintéticos, integrações reais são do projeto
+      adotante; VTX-183 concluída na main. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. Sem A2 novo, custo, conta, segredo, dado pessoal
+      ou publicação. Produtor não mescla.
