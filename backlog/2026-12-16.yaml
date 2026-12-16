@@ -146,3 +146,35 @@ tarefas:
       a CI verde e veredito independente na HEAD final exata antes do
       merge sequencial. Sem A2 nova, custo, conta nova, segredo, dado
       pessoal, publicação ou deploy. Produtor não mescla.
+  - id: VTX-062
+    titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote do vtx-core entregue sobre a main 2d463b29 (70 pendentes):
+      .cursor/environment.json criado no schema oficial do Cursor
+      conferido em 2026-12-16 (baseInstall uv==0.10.0, install
+      idempotente uv sync --locked --extra dev com smoke test,
+      disableAllMcpServers true alinhado ao MCP vazio da VTX-282,
+      egress network_settings_only só para pypi.org e
+      files.pythonhosted.org, enable_testing false, nenhum segredo
+      embutido), validador puro fail-closed
+      scripts/validar_ambiente_nuvem.py (recusa campo fora da
+      política, MCP ligado, egress aberto/fora da lista/duplicado,
+      segredo embutido e comando perigoso, sem ecoar o valor),
+      testes sintéticos em tests/test_ambiente_nuvem.py, documento
+      knowledge/processos/ambiente-agentes-nuvem.md (segredo futuro
+      somente pelo nome no cofre do provedor, permissões mínimas,
+      protocolo do PR verde), evidência em
+      docs/evidencias/vtx-062-ambiente-nuvem-2026-12-16.md, INDEX
+      linha 110 e roteamento.json com intenção; registro no
+      catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 3
+      nomeado, junto da VTX-063 e da VTX-156). Parcial nomeada: o aceite literal
+      (agente de nuvem abrir PR verde no repositório do med-hub sem
+      intervenção) exige a conta/ambiente Cursor do Samuel e o
+      repositório do produto, com imagem base Python 3.12+ a
+      confirmar; sem essa evidência real a VTX-062 permanece em
+      andamento. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
+      pessoal ou publicação. Produtor não mescla.
