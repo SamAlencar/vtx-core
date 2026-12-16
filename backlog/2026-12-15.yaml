@@ -288,3 +288,23 @@ tarefas:
     responsavel: "agente-devops-sre"
     notas: |
       Aceite documental evidenciado: runbook ampliado com matriz SEV-1 a SEV-4, triagem, contenção, árvore de decisão, fluxo de resposta, papéis, escalação ao Samuel/A2, comunicação, tempos observados, recuperação, encerramento e pós-morte. Cada cenário (painel parado, CI quebrado, segredo vazado e conta operacional bloqueada) tem responsável, primeiro passo, condição de escalação, critério de recuperação/encerramento e exemplo de registro sanitizado e fictício, sem segredo ou dado pessoal; modelo YAML completo no runbook. Teste de contrato em tests/test_vtx258_incidentes.py cobre ciclo, severidades, os quatro cenários com todos os itens do aceite, modelo, ausência de SLA inventado e referências locais; índice atualizado; evidência em docs/evidencias/vtx-258-runbook-incidentes-2026-12-15.md. Sem metas/SLA inventados, segredo, dado pessoal, login, alteração de acesso, custo, publicação ou produção. Limite nomeado fora do aceite: eficácia operacional não foi ensaiada em exercício autorizado; nenhum incidente real foi criado. Produtor não mescla; merge aguarda revisão independente e CI verde na HEAD final.
+
+  - id: VTX-270
+    titulo: "Doctor de ambiente e toolchain reproduzível"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Fechamento formal pós-merge (2026-12-15 à noite): o PR #474 foi
+      revisado e aprovado na HEAD 5289fd22 com CI 19/19 verde (veredito
+      comentário 7754093995) e mesclado (merge 86993f22, merged=true
+      confirmado pela API). A evidência mesclada em
+      docs/evidencias/vtx-270-doctor-toolchain-2026-12-15.md e
+      tests/test_doctor.py cobre o aceite mestre inteiro: ambiente correto
+      passa; versão errada ou ferramenta ausente falha com instrução de
+      correção; nenhum segredo aparece na saída (só nomes de variáveis
+      ausentes, .env nunca lido, somente leitura); fronteira da VTX-284
+      preservada no mesmo scripts/doctor.py. VTX-270 concluída com
+      evidência; ROADMAP regenerado pelo gerador oficial neste mesmo diff.
+      Sem A2, custo, publicação, segredo ou dado pessoal; produtor não
+      mescla.
