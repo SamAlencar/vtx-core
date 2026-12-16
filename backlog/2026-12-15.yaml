@@ -289,6 +289,36 @@ tarefas:
     notas: |
       Aceite documental evidenciado: runbook ampliado com matriz SEV-1 a SEV-4, triagem, contenção, árvore de decisão, fluxo de resposta, papéis, escalação ao Samuel/A2, comunicação, tempos observados, recuperação, encerramento e pós-morte. Cada cenário (painel parado, CI quebrado, segredo vazado e conta operacional bloqueada) tem responsável, primeiro passo, condição de escalação, critério de recuperação/encerramento e exemplo de registro sanitizado e fictício, sem segredo ou dado pessoal; modelo YAML completo no runbook. Teste de contrato em tests/test_vtx258_incidentes.py cobre ciclo, severidades, os quatro cenários com todos os itens do aceite, modelo, ausência de SLA inventado e referências locais; índice atualizado; evidência em docs/evidencias/vtx-258-runbook-incidentes-2026-12-15.md. Sem metas/SLA inventados, segredo, dado pessoal, login, alteração de acesso, custo, publicação ou produção. Limite nomeado fora do aceite: eficácia operacional não foi ensaiada em exercício autorizado; nenhum incidente real foi criado. Produtor não mescla; merge aguarda revisão independente e CI verde na HEAD final.
 
+  - id: VTX-296
+    titulo: "Propagação de correlação do agente ao handoff e ao PR"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote completo do aceite mestre (entregável
+      knowledge/operacao/observabilidade.md +
+      tests/test_correlacao_handoff_pr.py): a seção 5c define a propagação
+      dos run_id/trace_id existentes da telemetria VTX-179 ao objeto
+      aditivo correlacao do schema oficial de handoff (VTX-253) e ao bloco
+      de rastreabilidade do corpo do PR (IDs, URL do handoff e SHA completo
+      do commit), sem novo sistema de eventos e sem duplicar tokens/custos.
+      Evidência: tests/test_correlacao_handoff_pr.py percorre execução
+      sintética real de Telemetria.execucao() -> handoff validado pelo
+      schema oficial -> bloco de PR extraído, reconstrói a cadeia pelo
+      run_id com trace_id e commit conferindo, e verifica ausência de
+      segredo/PII, rejeição de correlação incompleta/vazia/com espaços ou
+      quebra de linha/campo extra, IDs divergentes sem formar cadeia e
+      bloco de PR incompleto ou com SHA abreviado. Revisão independente
+      corrigiu o CI vermelho inicial (lint-python I001 e lint-markdown
+      MD012), endureceu o padrão dos IDs no schema para ^\S+$ contra
+      injeção de linhas no bloco do PR, sincronizou com a main e regenerou
+      o ROADMAP somente pelo gerador oficial. Limite nomeado: handoffs
+      manuais sem execução instrumentada podem omitir o objeto, e o bloco
+      do PR é contrato documental verificado por teste sintético, sem
+      automação nova de publicação. Sem A2, custo, segredo, dado pessoal
+      ou publicação. Produtor não mescla; merge sequencial guardado pela
+      coordenação.
+
   - id: VTX-270
     titulo: "Doctor de ambiente e toolchain reproduzível"
     area: "Integração Cursor"
