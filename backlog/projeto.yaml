@@ -3259,7 +3259,8 @@ tarefas:
     com fonte verificável e classificação justificada; cada achado tem risco e
     encaminhamento; validação documentada confirma ausência de segredos, dados
     pessoais e informação operacional interna expostos, ou registra cada ocorrência
-    com evidência e plano de correção sem executar alteração sujeita a A2. Revalidação de 16/12/2026 em docs/evidencias/vtx-302-revalidacao-superficies-2026-12-16.md: três repositórios públicos; pelo menos 300 refs no vtx-core; workflows do painel-central e vtx-acompanhamento sem Gitleaks; 375 artefatos SBOM no vtx-core e um Pages no painel. Conteúdo de logs/artefatos não inspecionado; sem alegação de ausência absoluta. VTX-302 segue parcial até cobertura e inspeção suficientes.
+    com evidência e plano de correção sem executar alteração sujeita a A2.
+    Revalidação de 16/12/2026 em docs/evidencias/vtx-302-revalidacao-superficies-2026-12-16.md: três repositórios públicos; pelo menos 300 refs no vtx-core; workflows do painel-central e vtx-acompanhamento sem Gitleaks; 375 artefatos SBOM no vtx-core e um Pages no painel. Conteúdo de logs/artefatos não inspecionado; sem alegação de ausência absoluta. VTX-302 segue parcial até cobertura e inspeção suficientes.
 
 - id: VTX-303
   titulo: 'Gate automatizado de cobertura quantitativa dos testes (80%)'
