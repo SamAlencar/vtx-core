@@ -40,6 +40,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | montar pacote de contexto e reduzir tokens | [Pacote de contexto](processos/pacote-de-contexto.md) |
 | escolher papel/agente | [Roteador de papel](processos/roteador-de-papel.md) e `scripts/roteador_papel.py` |
 | orquestrar issues, PRs e agentes de nuvem por tipo de projeto | [Orquestração com issues, PRs e agentes de nuvem](processos/orquestracao-cursor.md) |
+| configurar o ambiente de nuvem do agente (environment.json, segredos, permissões) | [Ambiente dos agentes de nuvem](processos/ambiente-agentes-nuvem.md) |
 | definir escopo e critérios de aceite | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) |
 | desenhar arquitetura e ADR | [Arquitetura de software](engenharia/arquitetura-de-software.md) |
 | projetar API e endpoints | [Design de APIs](tecnologia/design-de-apis.md) |
@@ -54,6 +55,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | responder a incidente operacional | [Runbook de incidentes](operacao/incidentes.md) |
 | medir tokens, controlar franquia e BYOK | [Medição de tokens, franquia e BYOK](engenharia/ia/medicao-tokens-byok.md) (VTX-149) |
 | avaliar a qualidade da IA que modela IFC e detectar regressão | [Evals de modelagem IFC](engenharia/ia/evals.md) (VTX-163) |
+| SaaS multi-inquilino, papéis e convites | [SaaS multi-inquilino: login Google, papéis por disciplina e convites](engenharia/saas-multitenant-auth.md) (VTX-156) |
 | fazer backup e restaurar | [Backup e restauração](operacao/backup-e-restauracao.md) |
 | versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
@@ -190,7 +192,11 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 106 | [Testes de integração ponta a ponta da operação reproduzível](engenharia/testes-ponta-a-ponta.md) | Engenharia | v1 | 2026-12-15 |
 | 107 | [Hooks locais do Cursor](templates/cursor/hooks.md) | Templates | v1 | 2026-12-15 |
 | 108 | [Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto](processos/orquestracao-cursor.md) | Processos | v1 | 2026-12-16 |
-| 109 | [Avaliação de qualidade da IA: evals de modelagem IFC](engenharia/ia/evals.md) | Engenharia | v1 | 2026-12-16 |
+| 109 | [SaaS multi-inquilino: login Google, papéis por disciplina e convites](engenharia/saas-multitenant-auth.md) | Engenharia | v1 | 2026-12-16 |
+| 110 | [Ambiente dos agentes de nuvem](processos/ambiente-agentes-nuvem.md) | Processos | parcial | 2026-12-16 |
+| 111 | [Golden paths anotados por padrão](exemplos/README.md) | Engenharia | v1 | 2026-12-16 |
+| 112 | [Avaliação de qualidade da IA: evals de modelagem IFC](engenharia/ia/evals.md) | Engenharia | v1 | 2026-12-16 |
+- [Golden paths por padrão](exemplos/README.md) — cinco exemplos autocontidos (VTX-268): [endpoint autorizado e RLS](exemplos/01-endpoint-autorizado-rls.md), [formulário acessível](exemplos/02-formulario-acessivel.md), [webhook idempotente e job com retry](exemplos/03-webhook-idempotente-job-retry.md), [migração e rollback](exemplos/04-migracao-e-rollback.md) e [validação IFC](exemplos/05-validacao-ifc.md); contrato em `tests/test_golden_paths_exemplos.py`. Registro no catálogo documental fica na fila de curadoria da VTX-300 (sem registro: 9 no total — os 6 novos mais os da VTX-063, VTX-156 e VTX-062).
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
