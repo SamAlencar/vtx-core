@@ -13,3 +13,15 @@ Visão C4 e decisões (Arquiteto). ADRs em [0000-modelo.md](adr/0000-modelo.md).
 ## Containers (C4)
 
 Navegador → arquivos estáticos (hospedagem) e, no envio do formulário, → API REST do Supabase (`/rest/v1/contato_mensagens`, chave publicável, RLS só de insert). Leitura das mensagens só no servidor, com `service_role`.
+
+## Contrato de qualidade VTX
+
+<!-- vtx-contract
+tipo_projeto: interno
+risco: baixo
+etapa: planejamento
+aplicabilidade: aplicavel
+responsavel: "Arquiteto"
+evidencia: "Diagrama e decisões registrados neste documento e nos ADRs."
+gate: "Revisão de arquitetura antes da primeira implementação."
+-->

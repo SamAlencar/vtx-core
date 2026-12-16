@@ -48,7 +48,7 @@ tarefas:
     evidencia: "https://github.com/SamAlencar/vtx-core/pull/60#issuecomment-..."  # link http(s), PR (#n, n ≥ 1) ou caminho que exista no repositório
   ```
 
-  O bloco é mesclado campo a campo na ordem mestre → diários (o mais recente prevalece), como o status. O `validar_backlog.py` recusa `concluído` sem `respondido_em` e `evidencia`, chave desconhecida, data fora de AAAA-MM-DD, resposta antes do pedido e evidência que não seja link http(s), PR (`#n` com n ≥ 1) ou caminho existente no repositório (recusa texto tipo `sim/ok`, `#0`, diretório e caminho inexistente). Limites da checagem offline: `#n` só é conferido no formato (o validador não consulta o GitHub) e caminho com âncora (`arquivo.md#secao`) é recusado; para apontar uma seção, use o link http(s). Sem dado pessoal: a evidência aponta o registro, não copia o texto. **Limite:** tarefa A2 sem o bloco não é detectada pelo validador; a revisão quinzenal da governança (§6) cobre esse caso.
+  O bloco é mesclado campo a campo na ordem mestre → diários (o mais recente prevalece), como o status. O `validar_backlog.py` recusa `concluído` sem `respondido_em` e `evidencia`, chave desconhecida, data fora de AAAA-MM-DD, resposta antes do pedido e evidência que não seja link http(s), PR (`#n` com n ≥ 1) ou caminho existente no repositório (recusa texto tipo `sim/ok`, `#0`, diretório e caminho inexistente). Limites da checagem offline: `#n` só é conferido no formato (o validador não consulta o GitHub) e caminho com âncora (`arquivo.md#secao`) é recusado; para apontar uma seção, use o link http(s). Sem dado pessoal: a evidência aponta o registro, não copia o texto; o validador também recusa evidência com padrão de dado sensível (token, e-mail, CPF/CNPJ, chave privada — os mesmos padrões do registro central da VTX-257) ou credencial embutida em link (`https://usuario:senha@host`), sem ecoar o valor recusado na mensagem de erro. **Limite:** tarefa A2 sem o bloco não é detectada pelo validador; a revisão quinzenal da governança (§6) cobre esse caso.
 - A ordem de execução é a `prioridade`, não o id (ex.: F9 vem antes de F8). A ordem das fases no painel segue a lista `fases`.
 - Após editar o mestre, rodar `python scripts/gerar_roadmap.py` para atualizar `knowledge/ROADMAP.md`.
 - `titulo`, `area` e `fase` aparecem no [painel público](https://samalencar.github.io/painel-central/): **nunca** colocar dados sensíveis neles.
@@ -85,3 +85,48 @@ decisoes:
     evidencia: "https://github.com/owner/repo/pull/123"
     tarefa_id: VTX-250
 ```
+
+## 4. Fila local de aprovações — `registro/aprovacoes.yaml` (VTX-088)
+
+A fila é um índice operacional de pedidos A2 e **não** é canal de resposta, mecanismo de autorização ou fonte de verdade da decisão. O Samuel responde no fluxo GitHub aplicável. A decisão respondida continua tendo como fonte canônica `backlog/decisoes.yaml` (VTX-257); a fila guarda apenas o ID da decisão, sem copiar a resposta ou a evidência.
+
+Contrato v1:
+
+```yaml
+versao: 1
+aprovacoes:
+  - id: APR-2026-001
+    tarefa_id: VTX-999
+    categoria: escopo_prazo
+    pedido: "Resumo curto e publicável do que precisa ser decidido."
+    motivo: "Por que a tarefa está bloqueada."
+    opcoes:
+      - "A) opção recomendada"
+      - "B) alternativa"
+    impacto_risco: "Impactos, custos, dados e reversibilidade."
+    pedido_em: "2026-12-14"
+    prazo_decisao: "2026-12-20"
+    status: aguardando
+```
+
+O exemplo é ilustrativo; a fila inicial permanece vazia e nenhum pedido ou aprovação é criado por esta entrega.
+
+- `id`: identificador estável `APR-AAAA-NNN`; não reutilizar.
+- `tarefa_id`: tarefa existente no backlog, formato `VTX-NNN`.
+- `categoria`: `escopo_prazo`, `dinheiro`, `producao_publicacao`, `comunicacao_externa`, `dados_lgpd`, `seguranca_acessos`, `irreversivel` ou `juridico_estrategico`.
+- `pedido`, `motivo` e `impacto_risco`: resumos sanitizados e publicáveis; nunca incluir dados pessoais, credenciais ou conteúdo privado.
+- `opcoes`: duas ou três opções textuais, incluindo não fazer quando aplicável; silêncio nunca é aprovação.
+- `pedido_em` e `prazo_decisao`: datas ISO `AAAA-MM-DD`; prazo não pode anteceder o pedido.
+- `status`: `aguardando`, `respondida` ou `retirada`. Pedido aguardando não pode conter campos de resposta.
+- Ao responder: adicionar `decisao_a2_id` (`A2-AAAA-NNN`) e `respondido_em`. O ID deve existir em `backlog/decisoes.yaml`; resultado e evidência permanecem exclusivamente no registro central. Não transformar comentário, CI ou merge em aprovação do Samuel.
+- Ao retirar: adicionar `encerrada_em` e `motivo_encerramento`; retirada não equivale a aprovação.
+- Campos desconhecidos são recusados. IDs de pedido e de decisão não podem se repetir na fila.
+
+Validação local e no CI (via unittest):
+
+```bash
+python3 scripts/validar_aprovacoes.py
+python3 -m unittest discover -s tests -p 'test_aprovacoes.py' -v
+```
+
+O validador verifica estrutura, campos, estados, datas, unicidade e vínculo de decisões respondidas com o registro central. A fila não altera os gates A2/A3, não executa ações e não substitui a revisão independente por pessoa distinta do autor (VTX-064).

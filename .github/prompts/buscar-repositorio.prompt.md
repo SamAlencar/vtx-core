@@ -16,3 +16,6 @@ Entradas: o problema da tarefa, a stack e as restrições.
 6. Use as simulações em `docs/auditorias/vtx-267-simulacoes-search-first.md` como exemplos do protocolo; elas não autorizam executar código de terceiros.
 
 Pare e peça aprovação ao Samuel (A2) para custo, licença restritiva, credencial ou escrita externa. Este prompt não autoriza merge, deploy nem gasto.
+
+## Handoff de recomendações
+A pesquisa retorna recomendações ao solicitante e não delega instalação. Se avaliação, implementação ou adoção for transferida a outro agente, anexe payload conforme `knowledge/processos/handoff.schema.json` e valide com `python scripts/validar_handoff.py caminho/do-handoff.yaml`. A pesquisa não autoriza instalação nem substitui aprovação A2.

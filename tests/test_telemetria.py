@@ -1,5 +1,7 @@
 """VTX-179: telemetria por execução de agente."""
 import json
+import multiprocessing
+import queue
 import subprocess
 import tempfile
 import unittest
@@ -18,6 +20,30 @@ from agente.telemetria import (
 
 DIA = datetime(2026, 11, 27, 12, tzinfo=UTC)
 RAIZ = Path(__file__).resolve().parents[1]
+
+
+def _reservar_em_processo(
+    caminho, primeira, primeira_entrou, segunda_tentou, liberar_primeira, resultados
+):
+    telemetria = Telemetria(
+        Path(caminho), orcamento_dia={"acme": 0.01}, agora=lambda: DIA
+    )
+    if primeira:
+        with telemetria.execucao("acme", "dev", reserva_usd=0.01) as ex:
+            primeira_entrou.set()
+            if not liberar_primeira.wait(timeout=10):
+                raise TimeoutError("a primeira reserva não foi liberada")
+            ex.somar(0, 0, 0.01)
+        resultados.put("aprovada")
+        return
+
+    segunda_tentou.set()
+    try:
+        with telemetria.execucao("acme", "dev", reserva_usd=0.01) as ex:
+            ex.somar(0, 0, 0.01)
+        resultados.put("aprovada")
+    except OrcamentoExcedido:
+        resultados.put("bloqueada")
 
 
 class TestTelemetria(unittest.TestCase):
@@ -117,6 +143,71 @@ class TestTelemetria(unittest.TestCase):
         with self.t.execucao("beta", "dev"):
             pass
         self.assertEqual(len(ler(self.caminho)), 2)
+
+    def test_duas_reservas_multiprocess_no_limite_nao_ultrapassam_orcamento(self):
+        contexto = multiprocessing.get_context("fork")
+        primeira_entrou = contexto.Event()
+        segunda_tentou = contexto.Event()
+        liberar_primeira = contexto.Event()
+        resultados = contexto.Queue()
+
+        primeira = contexto.Process(
+            target=_reservar_em_processo,
+            args=(
+                str(self.caminho),
+                True,
+                primeira_entrou,
+                segunda_tentou,
+                liberar_primeira,
+                resultados,
+            ),
+        )
+        segunda = contexto.Process(
+            target=_reservar_em_processo,
+            args=(
+                str(self.caminho),
+                False,
+                primeira_entrou,
+                segunda_tentou,
+                liberar_primeira,
+                resultados,
+            ),
+        )
+
+        primeira.start()
+        try:
+            self.assertTrue(primeira_entrou.wait(timeout=5))
+            segunda.start()
+            self.assertTrue(segunda_tentou.wait(timeout=5))
+            # A segunda tentativa já está em outro processo enquanto a primeira
+            # mantém o flock; sem exclusão entre processos, ela seria aprovada.
+            with self.assertRaises(queue.Empty):
+                resultados.get(timeout=0.5)
+        finally:
+            liberar_primeira.set()
+            primeira.join(timeout=10)
+            if segunda.pid is not None:
+                segunda.join(timeout=10)
+
+        for processo in (primeira, segunda):
+            if processo.is_alive():
+                processo.terminate()
+                processo.join(timeout=5)
+            self.assertEqual(processo.exitcode, 0)
+
+        decisoes = [resultados.get(timeout=2), resultados.get(timeout=2)]
+        self.assertCountEqual(decisoes, ["aprovada", "bloqueada"])
+        self.assertEqual(len(ler(self.caminho)), 1)
+        self.assertEqual(self.t.gasto_hoje("acme"), 0.01)
+        self.assertLessEqual(self.t.gasto_hoje("acme"), 0.01)
+        resultados.close()
+        resultados.join_thread()
+
+    def test_reserva_invalida_e_rejeitada(self):
+        for valor in (-0.001, float("inf"), float("nan")):
+            with self.subTest(valor=valor), self.assertRaises(ValueError):
+                with self.t.execucao("acme", "dev", reserva_usd=valor):
+                    pass
 
     def test_logs_de_agente_estao_no_gitignore(self):
         r = subprocess.run(

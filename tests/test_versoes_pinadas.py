@@ -16,7 +16,7 @@ PYTHON_PINS = {
     "ruff": "0.17.7",
     "mypy": "2.4.1",
     "types-jsonschema": "4.26.0.20261006",
-    "coverage": "7.10.6",
+    "coverage": "7.18.0",
 }
 
 
@@ -98,7 +98,7 @@ class TestVersoesPinadas(unittest.TestCase):
             "setuptools>=68",
             "ambiente isolado",
             "fora do uv.lock",
-            "parcial",
+            "limite conhecido",
         ):
             self.assertIn(trecho, documento)
 
@@ -141,19 +141,92 @@ class TestVersoesPinadas(unittest.TestCase):
             nome, versao = requisito.split("==", maxsplit=1)
             self.assertEqual(PYTHON_PINS[nome.replace("_", "-")], versao)
 
+    def test_documento_lista_toda_dependencia_direta_dos_templates(self):
+        # Comparação exata por seção de template: linha igual em outro
+        # template não mascara ausência, e linha obsoleta ou duplicada
+        # na tabela quebra o teste (drift nos dois sentidos).
+        documento = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
+            encoding="utf-8"
+        )
+        for nome in TEMPLATES:
+            pasta = ROOT / "templates" / nome
+            pacote = json.loads((pasta / "package.json").read_text(encoding="utf-8"))
+            lock = json.loads(
+                (pasta / "package-lock.json").read_text(encoding="utf-8")
+            )
+            esperado = []
+            for tipo, chave in (
+                ("runtime", "dependencies"),
+                ("dev", "devDependencies"),
+            ):
+                for dependencia, faixa in pacote.get(chave, {}).items():
+                    resolvida = lock["packages"][f"node_modules/{dependencia}"][
+                        "version"
+                    ]
+                    esperado.append(
+                        f"| {dependencia} | {tipo} | {faixa} | {resolvida} |"
+                    )
+            marcador = f"(`templates/{nome}`)"
+            self.assertEqual(documento.count(marcador), 1, nome)
+            secao = documento.split(marcador, maxsplit=1)[1]
+            for fim in ("\n### ", "\n## "):
+                if fim in secao:
+                    secao = secao.split(fim, maxsplit=1)[0]
+            linhas = [
+                linha.strip()
+                for linha in secao.splitlines()
+                if linha.strip().startswith("| ")
+                and not linha.strip().startswith("| Dependência")
+                and not linha.strip().startswith("|---")
+            ]
+            with self.subTest(template=nome):
+                self.assertEqual(sorted(linhas), sorted(esperado))
+                self.assertEqual(len(linhas), len(set(linhas)))
+
+    def test_documento_lista_pins_diretos_python_e_links_oficiais(self):
+        documento = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
+            encoding="utf-8"
+        ).lower()
+        dados = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        for requisito in (
+            *dados["project"]["dependencies"],
+            *dados["project"]["optional-dependencies"]["dev"],
+        ):
+            nome, versao = requisito.split("==", maxsplit=1)
+            with self.subTest(dependencia=nome):
+                self.assertIn(f"{nome} {versao}".lower(), documento)
+        for link in (
+            "https://nodejs.org/docs/latest/api/",
+            "https://docs.npmjs.com/",
+            "https://nextjs.org/docs",
+            "https://react.dev/learn",
+            "https://www.typescriptlang.org/docs/",
+            "https://zod.dev/",
+            "https://supabase.com/docs/reference/javascript",
+            "https://playwright.dev/docs/intro",
+            "https://vitest.dev/guide/",
+            "https://docs.python.org/3/",
+            "https://docs.ifcopenshell.org/",
+            "https://docs.astral.sh/uv/",
+            "https://pre-commit.com/",
+        ):
+            with self.subTest(link=link):
+                self.assertIn(link, documento)
+
     def test_documento_reflete_baseline_e_limites_reais(self):
         texto = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
             encoding="utf-8"
         )
         for trecho in (
-            "2026-12-13",
+            "2026-12-15",
             "npm@11.21.1",
             "Node 24.x",
-            "Next 15.5.29",
-            "React/React DOM 19.3.1",
-            "Supabase JS 2.120.0",
-            "Playwright 1.65.2",
-            "Vitest 5.1.2",
+            "Next 16.5.1",
+            "next | runtime | ^16.5.1 | 16.5.1",
+            "react | runtime | ^19.3.1 | 19.3.1",
+            "@supabase/supabase-js | runtime | ^2.120.0 | 2.120.0",
+            "@playwright/test | dev | ^1.66.0 | 1.66.0",
+            "vitest | dev | ^5.1.2 | 5.1.2",
             "IfcOpenShell 0.9.0.post1",
             "uv.lock",
             "https://nodejs.org/docs/latest/api/",

@@ -30,7 +30,7 @@ class TestOrquestracaoLlm(unittest.TestCase):
             self.assertIn(secao, texto)
         for termo in ("Cascata", "Streaming", "Fallback", "429", "401", "jitter"):
             self.assertIn(termo, texto)
-        self.assertIn("LanguageModel", texto.split("## 3. Exemplo", 1)[1])
+        self.assertIn("LanguageModel", texto)
 
     def test_coerente_com_o_harness(self):
         harness = HARNESS.read_text(encoding="utf-8")

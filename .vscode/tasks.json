@@ -1,0 +1,29 @@
+{
+  "tasks": [
+    {
+      "args": [
+        "scripts/partida.py"
+      ],
+      "command": "python3",
+      "label": "VTX: partida e diagnóstico",
+      "presentation": {
+        "clear": false,
+        "panel": "dedicated",
+        "reveal": "silent"
+      },
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "type": "process",
+      "windows": {
+        "args": [
+          "-3",
+          "scripts/partida.py"
+        ],
+        "command": "py"
+      }
+    }
+  ],
+  "version": "2.0.0"
+}

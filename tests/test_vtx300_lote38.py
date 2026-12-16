@@ -1,0 +1,91 @@
+"""Contrato da reconciliação pós-lote 37 da VTX-300, lote 38."""
+
+import csv
+import unittest
+from collections import Counter
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+MATRIZ = (
+    ROOT / "docs/evidencias/vtx-300-lote-36-matriz-cobertura-curadoria-2026-12-15.csv"
+)
+RELATORIO = (
+    ROOT / "docs/evidencias/vtx-300-lote-38-reconciliacao-pos-lote37-2026-12-15.md"
+)
+REFERENCIA_LOTE_36 = (
+    "docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md"
+)
+
+
+class TestVtx300Lote38(unittest.TestCase):
+    def test_catalogo_pendente_continua_totalmente_coberto(self):
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        pendentes = {
+            item["caminho"]
+            for item in catalogo["documentos"]
+            if item.get("curadoria") == "pendente"
+        }
+        with MATRIZ.open(encoding="utf-8", newline="") as arquivo:
+            linhas = list(csv.DictReader(arquivo))
+
+        caminhos = [linha["caminho"] for linha in linhas]
+        self.assertEqual(len(pendentes), 98)
+        self.assertEqual(len(linhas), 104)
+        self.assertEqual(len(caminhos), len(set(caminhos)))
+        # Matriz histórica de 104 = 98 pendentes + 6 promovidos no lote 53.
+        promovidos_lote53 = {
+            "knowledge/processos/pontos-de-aprovacao.md",
+            "knowledge/engenharia/ia/medicao-tokens-byok.md",
+            "knowledge/engenharia/ia/orquestracao-llm.md",
+            "knowledge/seguranca/lgpd-por-projeto.md",
+            "knowledge/seguranca/cofre-de-segredos.md",
+            "knowledge/seguranca/rotacao-de-segredos.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53)
+
+        contagens = Counter(linha["status"] for linha in linhas)
+        self.assertEqual(
+            contagens,
+            {
+                "auditoria_anterior": 97,
+                "auditado_lote_36": 1,
+                "exclusao_escopo": 6,
+            },
+        )
+        registro_lote_36 = [
+            linha
+            for linha in linhas
+            if linha["status"] == "auditado_lote_36"
+        ]
+        self.assertEqual(
+            [linha["caminho"] for linha in registro_lote_36],
+            ["knowledge/seguranca/rotacao-de-segredos.md"],
+        )
+        self.assertEqual(
+            [linha["referencia"] for linha in registro_lote_36],
+            [REFERENCIA_LOTE_36],
+        )
+
+    def test_relatorio_nao_inventa_novo_conjunto_e_preserva_limites(self):
+        texto = RELATORIO.read_text(encoding="utf-8")
+        for trecho in (
+            "1d0920abe5d4c973f86087a275a0512ebf8c1e42",
+            "104/104",
+            "97",
+            "rotacao-de-segredos.md",
+            "Novos registros elegíveis disjuntos identificados após o lote 37: **0**",
+            "Nenhuma promoção de curadoria",
+            "VTX-010 permanece parcial e fora do escopo",
+            "ROADMAP não editado manualmente",
+            "Produtor não mescla.",
+        ):
+            with self.subTest(trecho=trecho):
+                self.assertIn(trecho, texto)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# Cancela apenas execuções obsoletas da mesma PR ou referência.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 # VTX-229: padrão do workflow. unittest, ifc-web, qualidade e os demais
 # herdam contents: read (jobs que já declaram o mesmo ficam explícitos).
 permissions:
@@ -13,16 +18,17 @@ permissions:
 jobs:
   unittest:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
           version: "0.10.0"
 
@@ -34,20 +40,23 @@ jobs:
           uv run --locked python -m coverage run -m unittest discover -s tests -v
           uv run --locked python -m coverage json --pretty-print -o coverage.json
           uv run --locked python scripts/qualidade_cobertura.py coverage.json
+      - name: Ensaio sintético de rotação e revogação (sem segredo real)
+        run: uv run --locked python scripts/ensaiar_rotacao_segredos.py
 
 
   lint-python:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
           version: "0.10.0"
 
@@ -58,15 +67,16 @@ jobs:
         run: uv run --locked ruff check core scripts tests && uv run --locked mypy core/vtx_ifc
 
   lint-markdown:
+    timeout-minutes: 10
     # VTX-181: markdownlint-cli2 fixado em scripts/markdownlint (lockfile) e
     # configurado em .markdownlint-cli2.jsonc na raiz.
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
@@ -77,6 +87,7 @@ jobs:
         run: scripts/markdownlint/node_modules/.bin/markdownlint-cli2
 
   npm-audit:
+    timeout-minutes: 10
     # Auditoria lockfile-first, sem instalar dependências nem executar scripts.
     name: npm audit (${{ matrix.directory }})
     runs-on: ubuntu-latest
@@ -93,9 +104,9 @@ jobs:
           - templates/site
           - templates/web-next
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
@@ -105,15 +116,16 @@ jobs:
 
   ifc-web:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: .cursor/skills/ifc-web
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
@@ -123,15 +135,16 @@ jobs:
 
   web-next:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     defaults:
       run:
         working-directory: templates/web-next
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
@@ -142,15 +155,16 @@ jobs:
         run: npm run lint && npm run typecheck && npm test && npm run evals && npm run build
 
   web-gerado:
+    timeout-minutes: 35
     # VTX-209: gera um projeto pelo bootstrap e roda o pipeline dele, para pegar
     # quebra que só aparece no projeto gerado (nome, cópia de arquivos, lock).
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
@@ -167,6 +181,7 @@ jobs:
         run: npx playwright install --with-deps chromium && npm run test:e2e
 
   site:
+    timeout-minutes: 25
     # VTX-201: template de site/landing (o Lighthouse roda no site-gerado).
     runs-on: ubuntu-latest
     permissions:
@@ -177,9 +192,9 @@ jobs:
       run:
         working-directory: templates/site
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
@@ -193,6 +208,7 @@ jobs:
         run: npm run lint && npm run typecheck && npm test && npm run build
 
   site-gerado:
+    timeout-minutes: 35
     # VTX-201: gera um site pelo bootstrap e roda o pipeline dele, com Lighthouse
     # local (@lhci/cli, Chrome do runner, >= 90 nas 4 categorias, sem upload).
     runs-on: ubuntu-latest
@@ -201,9 +217,9 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
@@ -215,6 +231,7 @@ jobs:
         run: npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test && npm run build && npm run lighthouse
 
   api:
+    timeout-minutes: 20
     # VTX-202: template de API (OpenAPI do Zod, teste de contrato).
     runs-on: ubuntu-latest
     permissions:
@@ -223,9 +240,9 @@ jobs:
       run:
         working-directory: templates/api
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
@@ -236,14 +253,15 @@ jobs:
         run: npm run lint && npm run typecheck && npm test && npm run openapi:check && npm run build
 
   api-gerado:
+    timeout-minutes: 25
     # VTX-202: gera uma API pelo bootstrap e roda o pipeline dela.
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
 
@@ -256,18 +274,19 @@ jobs:
 
   qualidade:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
           version: "0.10.0"
 
@@ -276,6 +295,13 @@ jobs:
 
       - name: Validar backlog e INDEX
         run: uv run --locked python scripts/validar_backlog.py
+      - name: Validar catálogo, índice roteável, roteiro e memória
+        run: |
+          uv run --locked python scripts/validar_catalogo.py
+          uv run --locked python scripts/validar_conexoes.py
+          uv run --locked python scripts/validar_index.py
+          uv run --locked python scripts/validar_roteamento.py
+          uv run --locked python scripts/validar_memoria.py --template knowledge/templates/memoria-projeto
       - name: Verificar ROADMAP gerado pelo script oficial
         run: uv run --locked python scripts/gerar_roadmap.py && git diff --exit-code -- knowledge/ROADMAP.md
 
@@ -309,6 +335,7 @@ jobs:
 
   ci-required:
     name: ci-required
+    timeout-minutes: 5
     if: always()
     needs:
       - unittest

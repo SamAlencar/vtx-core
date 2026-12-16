@@ -1,3 +1,4 @@
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -5,12 +6,40 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Lote 53 (2026-12-16): promovidos com evidência formal das tarefas
+# concluídas VTX-064/148/149/289/290/291; os demais lotes históricos
+# seguem pendentes sem inferência.
+PROMOVIDOS_LOTE53 = {
+    "knowledge/processos/pontos-de-aprovacao.md",
+    "knowledge/engenharia/ia/medicao-tokens-byok.md",
+    "knowledge/engenharia/ia/orquestracao-llm.md",
+    "knowledge/seguranca/lgpd-por-projeto.md",
+    "knowledge/seguranca/cofre-de-segredos.md",
+    "knowledge/seguranca/rotacao-de-segredos.md",
+}
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from validar_catalogo import validar, validar_documentos
 
 
 class TestCatalogoCoringa(unittest.TestCase):
+    def test_validador_cli_catalogo_documental_real(self):
+        resultado = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/validar_catalogo.py")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            resultado.returncode, 0, resultado.stdout + resultado.stderr
+        )
+        self.assertIn("documentos com metadados completos: 35", resultado.stdout)
+        self.assertIn("curadoria pendente: 98", resultado.stdout)
+        # Lote 53 registrou os 14 documentos da fila (VTX-062/063/150/153/
+        # 155/156/157/163/268) e promoveu 6 pendentes com evidência formal.
+        self.assertIn("sem registro: 0", resultado.stdout)
+
     def test_catalogo_real_valido(self):
         import yaml
 
@@ -20,6 +49,334 @@ class TestCatalogoCoringa(unittest.TestCase):
             )
         )
         self.assertEqual(validar(dados["recursos"]), [])
+
+    def test_segundo_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/atualizacao-dependencias.md": "PR #244",
+            "knowledge/processos/cartao-de-partida.md": "PR #254",
+            "knowledge/processos/memoria-de-projeto.md": "PR #191",
+            "knowledge/processos/versionamento-templates.md": "PR #179",
+            "knowledge/processos/pontos-de-aprovacao.md": "PR #245",
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, pr in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], "processo")
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                    self.assertEqual(item["proprietario"], "agente-orquestrador")
+                    self.assertEqual(item["revisado_em"], "2026-12-16")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
+                if caminho not in PROMOVIDOS_LOTE53:
+                    self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
+
+
+
+    def test_quarto_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/operacao-de-agentes.md": "PR #29",
+            "knowledge/processos/orientacoes-agentes-ia.md": "PR #29",
+            "knowledge/processos/topologia-de-agentes.md": "PR #29",
+            "knowledge/operacao/suporte-e-sla.md": "PR #45",
+            "knowledge/operacao/backup-e-restauracao.md": "PR #188",
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, pr in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], "processo")
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+
+    def test_terceiro_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/onboarding-agente.md": "PR #149",
+            "knowledge/processos/metricas-software-house.md": "PR #150",
+            "knowledge/processos/reducao-de-aprovacoes.md": "PR #150",
+            "knowledge/processos/handoff.md": "PR #271",
+            "knowledge/processos/fluxos/triagem.md": "PR #27",
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, pr in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], "processo")
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+
+
+    def test_quinto_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/operacao/hospedagem-por-cliente.md": ("PR #26", "politica"),
+            "knowledge/operacao/devops-sre.md": ("PR #45", "processo"),
+            "knowledge/processos/fluxos/agente-ia.md": ("PR #27", "processo"),
+            "knowledge/processos/fluxos/manutencao-evolucao.md": ("PR #45", "processo"),
+            "knowledge/seguranca/supply-chain.md": ("PR #127", "politica"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+
+    def test_sexto_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/fluxos/mvp-poc.md": ("PR #3", "processo"),
+            "knowledge/processos/fluxos/sistema-web-saas.md": ("PR #3", "processo"),
+            "knowledge/processos/fluxos/site-landing-page.md": ("PR #3", "processo"),
+            "knowledge/processos/fluxos/entrevista-cliente.md": ("PR #3", "processo"),
+            "knowledge/seguranca/isolamento-clientes.md": ("PR #22", "politica"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+
+    def test_setimo_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/fluxos/api-integracoes.md": ("PR #3", "processo"),
+            "knowledge/processos/fluxos/app-mobile.md": ("PR #1", "processo"),
+            "knowledge/seguranca/lgpd-compliance.md": ("PR #63", "guia"),
+            "knowledge/gestao/gestao-de-projetos.md": ("PR #64", "guia"),
+            "knowledge/gestao/estimativas.md": ("PR #65", "guia"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+
+
+    def test_oitavo_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/scrum-kanban-agentes.md": ("PR #217", "processo"),
+            "knowledge/processos/engenharia-de-requisitos.md": ("PR #216", "processo"),
+            "knowledge/tecnologia/stack-de-referencia.md": ("PR #52", "guia"),
+            "knowledge/seguranca/lgpd-por-projeto.md": ("PR #148", "guia"),
+            "knowledge/operacao/contas-e-acessos.md": ("PR #246", "referencia"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                    self.assertEqual(item["proprietario"], "agente-orquestrador")
+                    self.assertEqual(item["revisado_em"], "2026-12-16")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
+                if caminho not in PROMOVIDOS_LOTE53:
+                    self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
+
+
+    def test_nono_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/templates/retrospectiva.md": ("PR #60", "template"),
+            "knowledge/templates/historia-de-usuario.md": ("PR #69", "template"),
+            "knowledge/templates/relatorios.md": ("PR #79", "template"),
+            "knowledge/engenharia/ia/orquestracao-llm.md": ("PR #94", "guia"),
+            "knowledge/engenharia/verificacao-rapida.md": ("PR #126", "guia"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                    self.assertEqual(item["proprietario"], "agente-orquestrador")
+                    self.assertEqual(item["revisado_em"], "2026-12-16")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
+                if caminho not in PROMOVIDOS_LOTE53:
+                    self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
+
+    def test_decimo_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/templates/cursor/README.md": ("PR #101", "template"),
+            "knowledge/templates/memoria-projeto/README.md": ("PR #191", "template"),
+            "knowledge/templates/memoria-projeto/contexto-ativo.md": ("PR #191", "template"),
+            "knowledge/templates/memoria-projeto/decisions.md": ("PR #191", "template"),
+            "knowledge/templates/memoria-projeto/observacoes.md": ("PR #191", "template"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+        indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        self.assertIn("[Memory bank do projeto (modelos)](templates/memoria-projeto/README.md)", indice)
 
     def test_guia_vscode_catalogado_com_maturidade_experimental(self):
         import yaml
@@ -73,6 +430,160 @@ class TestCatalogoCoringa(unittest.TestCase):
         self.assertTrue(
             (ROOT / "knowledge/ferramentas/versoes-pinadas.md").exists()
         )
+
+
+    def test_decimo_primeiro_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/templates/memoria-projeto/padroes.md": ("PR #13", "template"),
+            "knowledge/templates/memoria-projeto/troubleshooting.md": ("PR #13", "template"),
+            "knowledge/engenharia/mapa-de-codebase.md": ("PR #13", "guia"),
+            "knowledge/engenharia/arquitetura-de-software.md": ("PR #13", "arquitetura"),
+            "knowledge/ferramentas/bibliotecas-e-recursos.md": ("PR #13", "referencia"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                if caminho.endswith(("padroes.md", "troubleshooting.md")):
+                    self.assertIn("PR #191", item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                ):
+                    self.assertNotIn(campo, item)
+        indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        self.assertIn("[Padrões locais do projeto](templates/memoria-projeto/padroes.md)", indice)
+        self.assertIn("[Troubleshooting do projeto](templates/memoria-projeto/troubleshooting.md)", indice)
+
+
+    def test_decimo_segundo_lote_registra_somente_proveniencia_comprovada(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/seguranca/desenvolvimento-seguro.md": (
+                "PR #22",
+                "politica",
+            ),
+            "knowledge/ferramentas/README.md": ("PR #3", "referencia"),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(pr, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in (
+                    "maturidade",
+                    "proprietario",
+                    "revisado_em",
+                    "revisar_em_dias",
+                ):
+                    self.assertNotIn(campo, item)
+
+        indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        self.assertIn(
+            "[Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md)",
+            indice,
+        )
+        self.assertIn(
+            "[Catálogo de ferramentas](ferramentas/README.md)",
+            indice,
+        )
+
+
+    def test_decimo_terceiro_lote_registra_grupos_de_proveniencia_sem_inferencias(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/operacao/contas-de-servico.md": (
+                "PR #148", "fe1f443", "processo"
+            ),
+            "knowledge/seguranca/auditoria-de-acessos.md": (
+                "PR #148", "fe1f443", "processo"
+            ),
+            "knowledge/seguranca/cofre-de-segredos.md": (
+                "PR #148", "fe1f443", "politica"
+            ),
+            "knowledge/seguranca/rotacao-de-segredos.md": (
+                "PR #148", "fe1f443", "processo"
+            ),
+            "knowledge/templates/projeto.md": (
+                "PR #101", "575bb16", "template"
+            ),
+            "knowledge/engenharia/evals-de-ambiente.md": (
+                "PR #126", "ab42b92", "guia"
+            ),
+            "knowledge/engenharia/golden-paths.md": (
+                "PR #126", "ab42b92", "guia"
+            ),
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, (pr, merge, tipo) in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], tipo)
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                    self.assertEqual(item["maturidade"], "experimental")
+                    self.assertEqual(item["proprietario"], "agente-orquestrador")
+                    self.assertEqual(item["revisado_em"], "2026-12-16")
+                else:
+                    self.assertEqual(item["curadoria"], "pendente")
+                if caminho not in PROMOVIDOS_LOTE53:
+                    self.assertIn(pr, item["evidencia"])
+                if caminho not in PROMOVIDOS_LOTE53:
+                    self.assertIn(merge, item["evidencia"])
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
+                    "maturidade",
+                    "proprietario",
+                    "revisado_em",
+                    "revisar_em_dias",
+                    ):
+                        self.assertNotIn(campo, item)
+
+        indice = (ROOT / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        for caminho in esperados:
+            self.assertIn(caminho.removeprefix("knowledge/"), indice)
+
 
 
 class TestCatalogoDocumental(unittest.TestCase):
@@ -141,10 +652,137 @@ class TestCatalogoDocumental(unittest.TestCase):
         erros = self.validar_local([item])
         self.assertTrue(any("maturidade inválida" in e for e in erros))
 
+    def test_registro_pendente_nao_inventa_maturidade_responsavel_ou_revisao(self):
+        item = {
+            "caminho": "knowledge/a.md",
+            "tipo": "processo",
+            "curadoria": "pendente",
+            "evidencia": "PR #123 alterou o documento; proveniência não prova maturidade.",
+            "referencias": ["knowledge/b.md"],
+        }
+        erros = self.validar_local([item])
+        self.assertFalse(any("metadado ausente" in erro for erro in erros))
+        self.assertTrue(
+            any("knowledge/b.md: sem registro de metadados" in erro for erro in erros)
+        )
+        for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+            self.assertNotIn(campo, item)
+
+    def test_registro_pendente_exige_evidencia_e_referencias(self):
+        item = {
+            "caminho": "knowledge/a.md",
+            "tipo": "processo",
+            "curadoria": "pendente",
+            "referencias": [],
+        }
+        erros = self.validar_local([item])
+        self.assertTrue(any("metadado ausente: evidencia" in e for e in erros))
+        self.assertTrue(any("curadoria pendente sem referências" in e for e in erros))
+
+    def test_registro_pendente_recusa_maturidade_inferida(self):
+        item = {
+            "caminho": "knowledge/a.md",
+            "tipo": "processo",
+            "curadoria": "pendente",
+            "maturidade": "validado",
+            "evidencia": "PR #123 alterou o documento.",
+            "referencias": ["knowledge/b.md"],
+        }
+        erros = self.validar_local([item])
+        self.assertTrue(any("não pode declarar maturidade" in e for e in erros))
+
     def test_referencia_fora_do_repositorio_e_recusada(self):
         item = self.registro(referencias=["../fora.md"])
         erros = self.validar_local([item])
         self.assertTrue(any("referência fora do repositório" in e for e in erros))
+
+
+    def test_vigesimo_primeiro_lote_registra_dez_documentos_com_proveniencia_e_curadoria_pendente(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/engenharia/padroes-de-codigo.md": "26563d0",
+            "knowledge/engenharia/padroes-de-projeto-ddd.md": "3a1b182",
+            "knowledge/engenharia/testes-e-qualidade.md": "1ba8e88",
+            "knowledge/engenharia/git-e-ci-cd.md": "1ba8e88",
+            "knowledge/tecnologia/design-de-apis.md": "3d88030",
+            "knowledge/tecnologia/modelagem-de-dados.md": "3d88030",
+            "knowledge/tecnologia/frontend-web.md": "07dd88f",
+            "knowledge/tecnologia/mobile.md": "07dd88f",
+            "knowledge/tecnologia/ux-ui-acessibilidade.md": "cd16906",
+            "knowledge/design/principios-de-ux.md": "ec1179b",
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        for caminho, commit in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["tipo"], "guia")
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(commit, item["evidencia"])
+                self.assertEqual(item["uso"]["classe"], "desenvolvimento")
+                self.assertEqual(item["uso"]["carga"], "sob_demanda")
+                for campo in ("criterio", "quando", "nao_carregar_por_padrao"):
+                    self.assertTrue(item["uso"][campo].strip())
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                    self.assertNotIn(campo, item)
+
+    def test_lote_vinte_e_seis_audita_dez_operacionais_sem_promover_curadoria(self):
+        import yaml
+
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        esperados = {
+            "knowledge/processos/fluxo-entre-agentes.md": "PR #220",
+            "knowledge/processos/metricas-software-house.md": "PR #150",
+            "knowledge/processos/reducao-de-aprovacoes.md": "PR #150",
+            "knowledge/processos/handoff.md": "PR #271",
+            "knowledge/processos/fluxos/triagem.md": "PR #27",
+            "knowledge/operacao/hospedagem-por-cliente.md": "PR #26",
+            "knowledge/operacao/devops-sre.md": "PR #45",
+            "knowledge/processos/fluxos/manutencao-evolucao.md": "PR #45",
+            "knowledge/seguranca/supply-chain.md": "PR #127",
+            "knowledge/seguranca/isolamento-clientes.md": "PR #22",
+        }
+        registros = {
+            item["caminho"]: item
+            for item in catalogo["documentos"]
+            if item["caminho"] in esperados
+        }
+        self.assertEqual(set(registros), set(esperados))
+        self.assertEqual(len(esperados), 10)
+        for caminho, origem in esperados.items():
+            with self.subTest(caminho=caminho):
+                item = registros[caminho]
+                self.assertEqual(item["curadoria"], "pendente")
+                self.assertIn(origem, item["evidencia"])
+                self.assertEqual(item["uso"]["classe"], "operacional")
+                self.assertEqual(item["uso"]["carga"], "sob_demanda")
+                self.assertTrue(item["referencias"])
+                for referencia in item["referencias"]:
+                    self.assertTrue((ROOT / referencia).is_file(), referencia)
+                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                    self.assertNotIn(campo, item)
+
+        self.assertEqual(len(catalogo["documentos"]), 133)
+        self.assertEqual(
+            sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
+            98,
+        )
+        self.assertEqual(
+            sum("curadoria" not in item for item in catalogo["documentos"]), 35
+        )
 
 
 if __name__ == "__main__":

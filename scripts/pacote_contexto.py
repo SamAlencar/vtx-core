@@ -45,7 +45,7 @@ PERFIL_POR_TAREFA = {
 
 def _aceite(t):
     notas = t.get("notas", "") or ""
-    m = re.search(r"Aceite:\s*(.+)", notas, re.DOTALL)
+    m = re.search(r"Aceite:\s*(.*?)(?=\n\s*\n|\Z)", notas, re.DOTALL)
     if not m:
         raise SystemExit(f"{t['id']}: sem aceite nas notas; pacote recusado")
     return m.group(1).strip()
