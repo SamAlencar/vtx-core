@@ -26,7 +26,7 @@ A franquia é uma linha lógica por usuário/projeto e período: limite_tokens, 
 4. Ao terminar, o adaptador fornece contagem real. A reserva é liberada e o consumo real é debitado, inclusive em falha quando houver uso reportado. Se o uso real superar a estimativa, registrar o estouro e pausar ao atingir/superar o limite.
 5. Persistência concorrente deve executar reserva/finalização em transação serializável ou UPDATE condicional atômico por usuário/projeto/período. A função pura deste pacote não substitui esse lock/controle no banco.
 
-reservarFranquia e concluirReserva implementam a política de domínio. criarRegistroUso normaliza o registro mínimo e rejeita contadores inválidos. A contagem deve vir do campo de usage do adaptador real; não estimar tokens a partir de caracteres como se fossem medição.
+reservarFranquia e concluirReserva implementam a política de domínio. criarRegistroUso normaliza o registro mínimo e rejeita contadores inválidos, referência com espaços (só referências opacas entram no registro, nunca texto livre ou dado pessoal) e `registrado_em` fora de timestamp ISO 8601 em UTC com data existente; cache omitido por chamador JavaScript normaliza para zero em vez de persistir `undefined`. A contagem deve vir do campo de usage do adaptador real; não estimar tokens a partir de caracteres como se fossem medição.
 
 ## 3. BYOK (somente Premium)
 
@@ -35,6 +35,8 @@ reservarFranquia e concluirReserva implementam a política de domínio. criarReg
 - BYOK_MASTER_KEY é uma chave mestra de 32 bytes em base64, injetada pelo gerenciador de segredos do ambiente servidor. Não versionar, não expor em variáveis NEXT_PUBLIC_*, não colocar em logs e não retornar o plaintext à UI.
 - decifrarChaveByok deve ser chamada somente no runtime Node do servidor, imediatamente antes de construir o cliente do provedor. Limpar referências temporárias quando possível; strings JavaScript não permitem garantia de zeroização.
 - O envelope contém apenas algoritmo, versão, IV, tag e ciphertext. Rotação de chave mestra exige versionamento explícito e recriptografia controlada.
+- A leitura do envelope é fail-closed: IV de 12 bytes, tag de 16 bytes e ciphertext não vazio, todos em base64 canônica, são exigidos antes de decifrar (`Buffer.from` sozinho ignoraria caracteres inválidos). Adulteração e contexto divergente geram erro genérico, sem ecoar envelope, contexto ou causa interna; a chave decifrada passa pela mesma validação da cifra, então envelope forjado não devolve chave vazia ou defeituosa.
+- O contexto do AAD aceita só `usuarioRef`, `projetoRef` e `provedor` como referências opacas sem espaços internos, aparadas nas pontas (campo extra é recusado, não ignorado em silêncio). Chave do provedor com espaço ou quebra de linha nas pontas é recusada na cifra, em vez de cifrada como veio ou aparada sem aviso.
 - Não há KMS, vault, rotação, provedor ou armazenamento real conectado neste incremento. Não cadastrar chaves reais durante testes.
 
 ## 4. Exemplo de domínio
@@ -62,7 +64,7 @@ O exemplo ilustra o contrato, não uma integração executada. O adaptador deve 
 
 ## 5. Testes e limites
 
-Vitest cobre soma e validação dos contadores, registro sem prompt/resposta, reserva dentro/fora da franquia, finalização/pausa, acesso Premium, cifra/decifra, adulteração e vínculo de contexto. Esses testes exercitam funções puras e criptografia local com chave efêmera; não comprovam persistência concorrente, RLS, entitlement real, integração com provedor, contagem de usage em produção, gestão/rotação da chave mestra ou cobrança.
+Vitest cobre soma e validação dos contadores, registro sem prompt/resposta (referência opaca, timestamp UTC existente e cache omitido), reserva dentro/fora da franquia, finalização/pausa, acesso Premium, cifra/decifra, adulteração e vínculo de contexto (contexto aparado, campo extra recusado, chave com espaços nas pontas recusada e envelope malformado recusado antes de decifrar). Esses testes exercitam funções puras e criptografia local com chave efêmera; não comprovam persistência concorrente, RLS, entitlement real, integração com provedor, contagem de usage em produção, gestão/rotação da chave mestra ou cobrança.
 
 ## 6. Checklist
 
@@ -70,6 +72,7 @@ Vitest cobre soma e validação dos contadores, registro sem prompt/resposta, re
 - [x] Reserva de franquia antes da chamada e pausa sem cobrança automática.
 - [x] BYOK restrito a Premium no contrato e cifrado com AES-256-GCM.
 - [x] Testes de domínio e criptografia local.
+- [x] Envelope BYOK validado fail-closed na leitura e registro mínimo sem texto livre.
 - [ ] Adaptador real de usage, persistência transacional/RLS e entitlement Premium do produto.
 - [ ] Gestão operacional da chave mestra, vault/KMS e rotação.
 
