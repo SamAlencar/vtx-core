@@ -11,6 +11,7 @@ DOCUMENTOS = {
     "plano": "docs/plano.md",
     "runbook": "docs/runbook.md",
     "suporte": "docs/suporte.md",
+    "encerramento": "docs/checklist-encerramento.md",
     "instrucoes": "docs/instrucoes-template.md",
 }
 VALORES = {
@@ -38,7 +39,7 @@ def _obrigatorio(documento: str, perfil: dict) -> bool:
         return False
     if documento == "runbook":
         return perfil["risco"] == "alto" or perfil["etapa"] == "operacao"
-    if documento == "suporte":
+    if documento in {"suporte", "encerramento"}:
         return perfil["tipo_projeto"] == "cliente"
     return False
 
