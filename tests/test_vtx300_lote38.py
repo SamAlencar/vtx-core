@@ -33,10 +33,10 @@ class TestVtx300Lote38(unittest.TestCase):
             linhas = list(csv.DictReader(arquivo))
 
         caminhos = [linha["caminho"] for linha in linhas]
-        self.assertEqual(len(pendentes), 30)
+        self.assertEqual(len(pendentes), 20)
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 30 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61.
+        # Matriz histórica de 104 = 20 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61 + 10 no lote 62.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
             "knowledge/engenharia/ia/medicao-tokens-byok.md",
@@ -129,7 +129,19 @@ class TestVtx300Lote38(unittest.TestCase):
             "knowledge/ferramentas/bibliotecas-e-recursos.md",
             "knowledge/design/principios-de-ux.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61)
+        promovidos_lote62 = {
+            "knowledge/ferramentas/README.md",
+            "knowledge/ferramentas/backend/appwrite.md",
+            "knowledge/ferramentas/backend/firebase.md",
+            "knowledge/ferramentas/backend/supabase.md",
+            "knowledge/ferramentas/ci-cd/cloudflare.md",
+            "knowledge/ferramentas/ci-cd/docker.md",
+            "knowledge/ferramentas/comunicacao/google-workspace.md",
+            "knowledge/ferramentas/design/figma.md",
+            "knowledge/ferramentas/hospedagem/vercel.md",
+            "knowledge/ferramentas/ia-dev/cursor.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62)
 
         contagens = Counter(linha["status"] for linha in linhas)
         self.assertEqual(

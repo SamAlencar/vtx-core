@@ -90,11 +90,11 @@ class TestVtx300Lote29(unittest.TestCase):
                 item.get("curadoria") == "pendente"
                 for item in catalogo["documentos"]
             ),
-            30,
+            20,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            104,
+            114,
         )
 
     def test_index_referencia_os_dez_documentos_e_relatorio(self):

@@ -67,6 +67,7 @@ class TestVtx300Lote32(unittest.TestCase):
                     "knowledge/templates/memoria-projeto/troubleshooting.md",  # lote 59
                     "knowledge/engenharia/mapa-de-codebase.md",  # lote 61
                     "knowledge/ferramentas/bibliotecas-e-recursos.md",  # lote 61
+                    "knowledge/ferramentas/README.md",  # lote 62
                 }:
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
@@ -81,11 +82,11 @@ class TestVtx300Lote32(unittest.TestCase):
 
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            30,
+            20,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            104,
+            114,
         )
 
 
