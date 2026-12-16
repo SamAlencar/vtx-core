@@ -2023,11 +2023,11 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 69
-  status: a fazer
+  status: concluído
   entregavel: scripts/bootstrap_projeto.sh
   depende_de:
   - VTX-173
-  notas: 'Seguimento da revisão do Tzu no PR #21 (item 7), 24/11/2026. Objetivo: o repositório de cliente herdar a mesma higiene da raiz (hook local com gitleaks). Arquivos afetados: templates/projeto/.pre-commit-config.yaml, templates/projeto/README.md, scripts/bootstrap_projeto.sh se precisar. Critério de aceite: o projeto gerado pelo bootstrap tem .pre-commit-config.yaml com gitleaks na mesma versão do CI (8.30.1); o README do cliente documenta a instalação; o teste de bootstrap confere o arquivo.'
+  notas: 'Concluída com evidência em 2026-12-16 (reconciliação): diário de 2026-12-07 já registrava concluído (PR #76) e a tarefa já estava fora do ROADMAP; mestre reconciliado de a fazer para concluído, sem mudar a contagem. templates/projeto/.pre-commit-config.yaml adicionado byte a byte igual à raiz (gitleaks v8.30.1, mesma versão do CI), README do template documenta pip install pre-commit, pre-commit install e a proibição de --no-verify, e test_pre_commit_gitleaks_em_todos_os_tipos confere paridade template/raiz e o artefato gerado nos quatro tipos; arquivo inventariado em templates/INVENTARIO.json. Evidência em docs/evidencias/vtx-190-pre-commit-template-2026-12-16.md. Sem workflow, permissão, conta, segredo, custo ou A2. Seguimento da revisão do Tzu no PR #21 (item 7), 24/11/2026. Objetivo: o repositório de cliente herdar a mesma higiene da raiz (hook local com gitleaks). Arquivos afetados: templates/projeto/.pre-commit-config.yaml, templates/projeto/README.md, scripts/bootstrap_projeto.sh se precisar. Critério de aceite: o projeto gerado pelo bootstrap tem .pre-commit-config.yaml com gitleaks na mesma versão do CI (8.30.1); o README do cliente documenta a instalação; o teste de bootstrap confere o arquivo.'
 
 - id: VTX-191
   titulo: Validar o hook pre-commit de gitleaks no CI

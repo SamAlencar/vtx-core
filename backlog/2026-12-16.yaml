@@ -689,3 +689,29 @@ tarefas:
       exigência do ruleset (VTX-250); identidade distinta é a VTX-227;
       publicação/deploy segue A2. Sem A2 novo, custo, conta, segredo,
       dado pessoal ou publicação. Produtor não mescla.
+
+  - id: VTX-190
+    titulo: "Levar o pre-commit com gitleaks ao template de projeto"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação: o diário de 2026-12-07 já registrava a VTX-190
+      concluída e ela já estava fora do ROADMAP; o
+      mestre seguia defasado em a fazer. Lacuna verificada na main: .pre-commit-config.yaml da raiz já é
+      distribuído por scripts/sincronizar_regras.py (GERIDOS) e o teste
+      test_pre_commit_gitleaks_em_todos_os_tipos já confirma o artefato
+      gerado e a versão 8.30.1; README do template já documenta
+      pip install pre-commit, pre-commit install e gitleaks 8.30.1.
+      Faltava a fonte correspondente dentro de templates/projeto/.
+      Este PR adiciona a cópia byte a byte da configuração raiz e reforça
+      o teste para impedir divergência futura. Sem mudança de workflow,
+      versão, conta, segredo, custo ou permissão. Revisão independente
+      conferiu o aceite contra o mestre (dependência VTX-173 concluída,
+      paridade byte a byte template/raiz, README com instalação e teste
+      de bootstrap nos quatro tipos), corrigiu o inventário do esqueleto
+      python (templates/INVENTARIO.json, arquivo gerido novo) que o
+      unittest apontou, e fechou como concluída com
+      evidência; ROADMAP conferido só pelo gerador oficial a partir de
+      arquivos obtidos pela API, com saída idêntica à versionada (73
+      pendentes após a VTX-143, sem edição manual). Produtor não mescla; merge sequencial da coordenação.
