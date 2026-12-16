@@ -1349,11 +1349,21 @@ tarefas:
       100/100/100/100), sem CI na origem (Actions privado sem
       runner). Evidência em
       docs/evidencias/vtx-204-reconciliacao-parcial-2026-12-16.md.
-      Pendências nomeadas: publicação é A2 de Samuel e o aviso
-      de privacidade aguarda dados do controlador/retenção
-      confirmados. VTX-204 permanece em andamento, sem
-      publicação, custo, segredo ou dado pessoal. Produtor não
-      mescla.
+      Posteriormente, ainda em 2026-12-16, o PR #2 do
+      vtx-systems-site (exportação estática) foi mesclado:
+      HEAD final 0f6c2babd9f2400c4f1224c11e986dba90e6a585,
+      veredito aprovado no comentário 7777129101, merge
+      e3e04954fadbf8d2d3fa866c8bfb85e7ffe3a4c2
+      (closed/merged=true conferido pela API). Build local
+      real na árvore idêntica à HEAD final (npm ci + next
+      build, next 14.2.35, out/ servido com GET / 200); CI
+      não rodou na origem (repo privado sem runner) —
+      limitação nomeada, não CI verde.
+      Pendências nomeadas: publicação/deploy é A2 de Samuel e
+      o aviso de privacidade (site PR #1) aguarda dados do
+      controlador/retenção confirmados. VTX-204 permanece em
+      andamento, sem publicação, custo, segredo ou dado
+      pessoal. Produtor não mescla.
 
   - id: VTX-246
     titulo: "med-hub HU-04: aceite de termos com versão, data e hora"

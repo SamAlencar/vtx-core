@@ -14,15 +14,25 @@ A VTX-204 permanece **em andamento (parcial nomeada)**; nada foi publicado.
   performance 94 e acessibilidade/best-practices/SEO em 100; desktop
   100/100/100/100. Com isso o critério Lighthouse >= 90 do aceite está
   evidenciado localmente na origem.
+- PR #2 do `vtx-systems-site`: exportação estática (`output: "export"` +
+  `images.unoptimized`, workflow manual `static-export-build.yml` e
+  Lighthouse servindo `out/` em vez de `next start`), mesclado depois desta
+  reconciliação inicial, ainda em 2026-12-16. HEAD final
+  `0f6c2babd9f2400c4f1224c11e986dba90e6a585`, veredito aprovado no
+  comentário `7777129101`, merge
+  `e3e04954fadbf8d2d3fa866c8bfb85e7ffe3a4c2` (`closed/merged=true`
+  conferido pela API). Build local real na árvore idêntica à HEAD final:
+  `npm ci` + `next build` com next 14.2.35, rotas `/` e `/_not-found`
+  estáticas, `out/` servido localmente com `GET /` → 200.
 - Limite da evidência: sem CI na origem — o GitHub Actions do repositório
   privado não alocou runner; os números acima são de execução local
   registrada no PR #4, não de pipeline.
 
 ## Pendências nomeadas (não concluídas)
 
-1. Publicação do site: decisão A2 de Samuel. Nenhuma publicação, deploy,
+1. Publicação/deploy do site: decisão A2 de Samuel. Nenhuma publicação, deploy,
    domínio ou custo foi executado nesta reconciliação.
-2. Aviso de privacidade: faltam os dados do controlador e de retenção
+2. Aviso de privacidade (site PR #1): faltam os dados do controlador e de retenção
    confirmados por Samuel para fechar o texto.
 
 ## Reconciliação no backlog
