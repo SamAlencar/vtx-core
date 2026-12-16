@@ -5,8 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agente.telemetria import Telemetria, ler
 from scripts.validar_handoff import validar_documento
+
+from agente.telemetria import Telemetria, ler
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 PR_URL = "https://github.com/SamAlencar/vtx-core/pull/999"
@@ -95,20 +96,29 @@ class TestCorrelacaoHandoffPR(unittest.TestCase):
             "pendencias": [], "duvidas": [], "decisoes": {"A1": [], "A2": []},
             "proximo_passo": "revisar",
         }
-        for correlacao in ({"run_id": "run"}, {"run_id": " ", "trace_id": "trace"}):
+        for correlacao in (
+            {"run_id": "run"},
+            {"run_id": " ", "trace_id": "trace"},
+            {"run_id": "run com espaco", "trace_id": "trace"},
+            {"run_id": "run\n- commit: forjado", "trace_id": "trace"},
+            {"run_id": "run", "trace_id": "trace", "extra": "x"},
+        ):
             with self.subTest(correlacao=correlacao):
                 self.assertTrue(validar_documento({**base, "correlacao": correlacao}))
 
     def test_ids_divergentes_nao_formam_cadeia(self):
-        handoff = {
-            "run_id": "run-a",
-            "trace_id": "trace-a",
-        }
-        pr = {
-            "run_id": "run-b",
-            "trace_id": "trace-a",
-        }
-        self.assertNotEqual(handoff["run_id"], pr["run_id"])
+        correlacao_handoff = {"run_id": "run-a", "trace_id": "trace-a"}
+        corpo_pr = (
+            "### Rastreabilidade da execução\n"
+            "- run_id: run-b\n"
+            "- trace_id: trace-a\n"
+            "- handoff: https://example.test/handoff.yaml\n"
+            f"- commit: {COMMIT}\n"
+        )
+        pr = extrair_bloco_pr(corpo_pr)
+        # Reconstruir pelo run_id do PR não encontra o handoff: cadeia inválida.
+        self.assertNotEqual(pr["run_id"], correlacao_handoff["run_id"])
+        self.assertEqual(pr["trace_id"], correlacao_handoff["trace_id"])
 
     def test_bloco_pr_incompleto_ou_sha_invalido_falha(self):
         with self.assertRaises(ValueError):
