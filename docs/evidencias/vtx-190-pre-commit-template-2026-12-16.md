@@ -1,8 +1,13 @@
 # Evidência — VTX-190: pre-commit com Gitleaks no template
 
-Data: 2026-12-16. Base: main em 025e7a14ac569f8dc908ac7854ff098c3b60895a.
+Data: 2026-12-16. Base: main em d9f7a08b0c0e870f52532a290169635ab4ecb480 (74 pendentes).
 
 ## Lacuna observada
+
+- O diário de 2026-12-07 já registrava a VTX-190 concluída e ela já
+  estava fora do ROADMAP gerado (74 pendentes na base); o mestre
+  seguia defasado em a fazer. Registrar em andamento regrediria o
+  status efetivo e quebraria a paridade do ROADMAP.
 
 - A raiz já possui .pre-commit-config.yaml com gitleaks pinado em v8.30.1,
   mesma versão declarada no job qualidade do CI.
@@ -27,9 +32,19 @@ Data: 2026-12-16. Base: main em 025e7a14ac569f8dc908ac7854ff098c3b60895a.
 
 ## Verificação e limites
 
-O teste dedicado será executado pelo CI deste PR; nenhum resultado é
-antecipado nesta evidência. Sem clone, shell, instalação, execução local,
-conta, credencial, segredo, custo, dado pessoal, A2 ou alteração
-administrativa. ROADMAP não foi editado manualmente; status permanece
-em andamento até CI verde e revisão independente na HEAD final exata.
-Produtor não mescla o próprio PR.
+Aceite conferido na revisão independente contra o mestre: projeto
+gerado pelo bootstrap com `.pre-commit-config.yaml` e gitleaks na mesma
+versão do CI (8.30.1), README do cliente documentando a instalação e
+teste de bootstrap conferindo o arquivo nos quatro tipos
+(python/web/site/api), com paridade byte a byte entre template e raiz.
+A frente produtora não rodou testes locais nem o gerador; a verificação
+executável é o CI deste PR na HEAD final exata, citado no veredito.
+Sem clone executado, instalação, conta, credencial, segredo, custo,
+dado pessoal, A2 ou alteração administrativa. ROADMAP conferido
+somente pelo gerador oficial `scripts/gerar_roadmap.py` a partir de
+arquivos obtidos pela API: saída idêntica à versionada (74 pendentes),
+sem edição manual nem mudança de contagem — é reconciliação formal do
+mestre com o diário de 2026-12-07, fechando a lacuna da fonte no
+template. Status `concluído` no mestre
+e no diário (uma entrada). Produtor não mescla o próprio PR; merge
+sequencial da coordenação após o veredito.
