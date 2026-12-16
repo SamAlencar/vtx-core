@@ -488,3 +488,22 @@ tarefas:
       ROADMAP regenerado somente pelo gerador oficial. Sem A2, custo,
       publicação, segredo, dado pessoal ou alteração administrativa.
       Produtor não mescla.
+
+  - id: VTX-272
+    titulo: "Memória de projeto com frescor, compactação e checkpoint"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Incremento de checkpoint operacional: modelo contexto-ativo padroniza estado,
+      tarefa, objetivo, feito com evidência, próximo passo exato, não repetir,
+      bloqueios e data; validador --checkpoint rejeita campos ausentes/duplicados,
+      vazios e placeholders. Teste automatizado gera projeto pelo bootstrap,
+      grava checkpoint de demonstração e o valida em processo independente,
+      sem depender da conversa anterior. Evidência:
+      docs/evidencias/vtx-272-checkpoint-operacional-2026-12-15.md.
+      Limite: cenário sintético, não demonstra retomada por outro agente em tarefa
+      real nem limpeza de incremento real encerrado; VTX-272 permanece em andamento.
+      Testes locais não executados; exigir CI verde e revisão independente na HEAD
+      exata. Sem hooks, serviços, credenciais, segredos, dados pessoais, custo,
+      publicação, deploy ou A2. Produtor não mescla.
