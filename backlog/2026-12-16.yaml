@@ -91,7 +91,7 @@ tarefas:
       Concluída com evidência (reconciliação e alinhamento). O diário de
       2026-10-22 já registrava a VTX-019 como concluída e a tarefa já
       estava fora do ROADMAP gerado (73 pendentes na main sincronizada,
-sem mudança de contagem por esta reconciliação); o mestre
+      sem mudança de contagem por esta reconciliação); o mestre
       seguia defasado em a fazer e foi reconciliado para concluído, sem
       mudar o status efetivo nem a contagem. O guia
       knowledge/engenharia/git-e-ci-cd.md foi alinhado ao estado real:
