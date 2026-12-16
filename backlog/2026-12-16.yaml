@@ -82,3 +82,32 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+
+  - id: VTX-149
+    titulo: "Medição de tokens, franquia com pausa e chave própria (BYOK)"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Domínio já estava na main desde
+      2026-12-14 (medicao.ts totalização/registro mínimo/reserva/pausa,
+      chaves-byok.ts AES-256-GCM com AAD, guia e testes), mas a tarefa
+      seguia em andamento sem fechamento formal. Lacunas fechadas neste
+      PR com testes Vitest sintéticos: envelope BYOK validado
+      fail-closed na leitura (IV de 12 bytes, tag de 16 bytes e
+      ciphertext não vazio em base64 canônica; erro genérico sem ecoar
+      segredo; chave decifrada revalidada), contexto do AAD só com
+      referências opacas aparadas e campo extra recusado, chave do
+      provedor com espaços nas pontas recusada e registro mínimo com
+      timestamp ISO 8601 em UTC existente, referências opacas e cache
+      omitido normalizado para zero. Evidência em
+      docs/evidencias/vtx-149-fechamento-medicao-byok-2026-12-16.md.
+      Limites fora do domínio: adaptador real de usage, persistência
+      transacional/RLS, entitlement Premium operacional e
+      vault/KMS/rotação são do produto adotante; bump de
+      VERSION/CHANGELOG/INVENTARIO do template fica para o revisor
+      após sincronizar com o PR #517, que já altera esses arquivos.
+      ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py.
+      Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
