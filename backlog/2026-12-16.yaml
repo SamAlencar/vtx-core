@@ -552,3 +552,38 @@ tarefas:
       mesmo diff ou, se a paridade falhar, pelo revisor com o
       gerador. Sem A2 novo, custo, conta, segredo, dado pessoal ou
       publicação. Produtor não mescla.
+  - id: VTX-144
+    titulo: "Skill IFC no navegador (That Open Components e web-ifc)"
+    area: "Domínio BIM"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Parcial nomeada em 2026-12-16 (correção do revisor independente) sobre a main a18e87ad
+      (73 pendentes, pós-merge da VTX-143). Aceite do mestre já estava
+      na main: skill .cursor/skills/ifc-web/ com pins exatos e
+      licenças registradas (@thatopen/components 3.6.1 MIT,
+      @thatopen/fragments 3.6.0 MIT, web-ifc 0.0.78 MPL-2.0),
+      exemplo mínimo extrair.mjs e visualizador.ts, fixtures
+      IFC2X3/IFC4 e testes node/contrato no CI. Lacunas fechadas
+      neste pacote: contrato puro fail-closed contrato.mjs
+      compartilhado por extrair.mjs e visualizador.ts — recusa de CDN
+      em wasmPath/base, barra final garantida de WASM/Worker, bytes
+      vazios/não binários, tipo não textual, ids inválidos, GlobalId
+      fora do formato, cor/nome inválidos e Pset sem nome (nunca
+      chave "undefined") falham com erro claro antes do WASM/Worker;
+      novo fecharModelo. Testes: 6 puros em contrato.test.mjs (verdes
+      localmente) e caso fail-closed em extrair.test.mjs; suíte
+      completa pelo CI. Evidência em
+      docs/evidencias/vtx-144-fechamento-skill-ifc-web-2026-12-16.md.
+      Pendência nomeada para concluir (dono VTX-152/integração
+      VTX-026): execução real no navegador do exemplo mínimo —
+      carregar, navegar e selecionar no visualizador, com
+      WASM/Worker servidos do próprio domínio e sem requisição
+      externa comprovada; desempenho também é VTX-152. A própria
+      SKILL.md mantém «Aceite parcial verificado por contrato» e o
+      item de WASM/Worker desmarcado, por isso o revisor rebaixou o
+      fechamento a parcial: VTX-144 segue em andamento. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
+      novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.

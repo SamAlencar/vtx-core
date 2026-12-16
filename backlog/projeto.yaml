@@ -1418,12 +1418,12 @@ tarefas:
   area: Domínio BIM
   prioridade: 100
   tamanho: M
-  status: a fazer
+  status: em andamento
   entregavel: '.cursor/skills/ifc-web/'
   depende_de:
   - VTX-143
   - VTX-026
-  notas: 'Carregar, navegar, selecionar e extrair propriedades. Licenças: @thatopen/components MIT, web-ifc MPL-2.0 (confirmar e registrar pin). Aceite: skill com exemplo mínimo testado localmente. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'Carregar, navegar, selecionar e extrair propriedades. Licenças: @thatopen/components MIT, web-ifc MPL-2.0 (confirmar e registrar pin). Aceite: skill com exemplo mínimo testado localmente. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. Parcial nomeada em 2026-12-16 (revisor independente): skill já estava na main com pins/licenças, exemplo mínimo extrair.mjs/visualizador.ts, fixtures IFC2X3/IFC4 e testes; lacunas fechadas com contrato puro fail-closed contrato.mjs compartilhado (recusa de CDN em wasmPath/base, barra final de WASM/Worker, bytes/tipo/ids/GlobalId/cor/nome inválidos com erro claro, Pset sem nome nunca vira chave undefined, fecharModelo), 6 testes puros em contrato.test.mjs e caso fail-closed em extrair.test.mjs; evidência docs/evidencias/vtx-144-fechamento-skill-ifc-web-2026-12-16.md. Pendência nomeada para concluir: execução real no navegador do exemplo mínimo (carregar, navegar e selecionar no visualizador, WASM/Worker servidos do próprio domínio sem requisição externa), com dono VTX-152/integração VTX-026; desempenho também é VTX-152. Sem essa evidência, VTX-144 segue em andamento, não concluída.'
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-145
