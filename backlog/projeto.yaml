@@ -1575,12 +1575,12 @@ tarefas:
   fase: F13
   area: Engenharia
   prioridade: 105
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/engenharia/importacao-arquivos.md
   depende_de:
   - VTX-147
-  notas: 'DWG como anexo; conversão para prévia 2D só com ferramenta aberta em processo separado (LibreCAD GPL-2.0 sem embutir código); bibliotecas abertas para PDF/DOCX/XLSX. Aceite: matriz formato × ferramenta × licença e exemplo de extração. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'DWG como anexo; conversão para prévia 2D só com ferramenta aberta em processo separado (LibreCAD GPL-2.0 sem embutir código); bibliotecas abertas para PDF/DOCX/XLSX. Aceite: matriz formato × ferramenta × licença e exemplo de extração. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. Concluída com evidência em 2026-12-16 sobre a main 025e7a14: matriz formato × ferramenta × licença e exemplo de extração em knowledge/engenharia/importacao-arquivos.md, extrator somente-leitura em core/importacao/ só com a biblioteca padrão (DWG como anexo, DXF/PDF/DOCX/XLSX extraídos, limites fail-closed contra zip-bomb, XXE e macro), 16 testes sintéticos em tests/test_importacao_arquivos.py e evidência em docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md. Arquivo real de cliente, conversão de DWG executada e OCR seguem fora do aceite, limites nomeados; nenhuma dependência nova. '
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-154
@@ -2393,12 +2393,12 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 72
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: scripts/mesclar_pr.sh
   depende_de:
   - VTX-214
-  notas: 'Follow-up da revisão da VTX-214 (PR #36, 26/11/2026). Sys (autor) e Tzu (revisor) publicam comentários com a mesma conta GitHub (SamAlencar), então filtrar por user.login não autentica o revisor; um comentário do próprio autor no formato de veredito passaria no portão. Tarefa: dar ao revisor uma identidade própria (conta GitHub ou GitHub App) e fazer scripts/mesclar_pr.sh aceitar o veredito só dessa identidade. Arquivos: scripts/mesclar_pr.sh, tests/test_mesclar_pr.py, knowledge/processos/porta-para-producao.md, AGENTS.md. Aceite: um comentário no formato de veredito publicado por outra identidade é recusado; o veredito da identidade do revisor na HEAD exata é aceito.'
+  notas: 'Follow-up da revisão da VTX-214 (PR #36, 26/11/2026). Sys (autor) e Tzu (revisor) publicam comentários com a mesma conta GitHub (SamAlencar), então filtrar por user.login não autentica o revisor; um comentário do próprio autor no formato de veredito passaria no portão. Tarefa: dar ao revisor uma identidade própria (conta GitHub ou GitHub App) e fazer scripts/mesclar_pr.sh aceitar o veredito só dessa identidade. Arquivos: scripts/mesclar_pr.sh, tests/test_mesclar_pr.py, knowledge/processos/porta-para-producao.md, AGENTS.md. Aceite: um comentário no formato de veredito publicado por outra identidade é recusado; o veredito da identidade do revisor na HEAD exata é aceito. Parcial nomeada em 2026-12-16 sobre a main 2d463b29: mecanismo pronto e testado (allowlist VTX_REVISOR_LOGINS em scripts/mesclar_pr.sh, 22 testes com stub gh, 6 novos de identidade; outra identidade/autor listado/login inválido recusados; sem configuração, aviso explícito da fase atual), documentação em porta-para-producao.md/AGENTS.md e evidência em docs/evidencias/vtx-227-identidade-revisor-2026-12-16.md. Pendência com dono Samuel (A2/conta): criar/configurar conta ou GitHub App do revisor, definir VTX_REVISOR_LOGINS no ambiente do verificador e evidência real de aceite/recusa; nenhuma conta criada nesta entrega, VTX-227 segue em andamento, não concluída.'
 - id: VTX-228
   titulo: 'permissions: contents: read no job unittest do CI do vtx-core'
   fase: F1
@@ -2710,12 +2710,12 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 18
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: templates/projeto/docs/suporte.md + checklist de encerramento
   depende_de:
   - VTX-201
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Template pós-entrega: canal e SLA de suporte, manutenção técnica e revogação de acessos no encerramento. Fechamento em 2026-12-15: docs/suporte.md completo e novo docs/checklist-encerramento.md nos quatro esqueletos, checklist obrigatório para perfil cliente no validador de contratos e testes de geração nos quatro tipos; evidência em docs/evidencias/vtx-256-ciclo-vida-cliente-2026-12-15.md. Aceite: cliente gerado recebe os documentos e o checklist cobre acessos, dados e código.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Template pós-entrega: canal e SLA de suporte, manutenção técnica e revogação de acessos no encerramento. Fechamento em 2026-12-15: docs/suporte.md completo e novo docs/checklist-encerramento.md nos quatro esqueletos, checklist obrigatório para perfil cliente no validador de contratos e testes de geração nos quatro tipos; evidência em docs/evidencias/vtx-256-ciclo-vida-cliente-2026-12-15.md. Aceite: cliente gerado recebe os documentos e o checklist cobre acessos, dados e código. Fechamento formal em 2026-12-16: status efetivo já era concluído pelo diário de 2026-12-15 e o mestre estava defasado; teste fail-closed do suporte ausente para perfil cliente acrescentado e evidência em docs/evidencias/vtx-256-fechamento-2026-12-16.md.'
 - id: VTX-257
   titulo: 'Registro único de decisões A2'
   fase: F1
@@ -2856,12 +2856,12 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 30
-  status: a fazer
+  status: concluído
   tamanho: G
   entregavel: knowledge/exemplos/
   depende_de:
   - VTX-183
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Decompor antes de iniciar em entregas independentes por padrão: (1) endpoint autorizado e RLS; (2) formulário acessível; (3) webhook idempotente e job com retry; (4) migração e rollback; (5) validação IFC. Cada exemplo deve conter entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões. Não executar como lote único. Aceite: exemplos rodam no CI ou têm teste de contrato e agente com pouco contexto adapta um deles sem ler a base inteira.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Decompor antes de iniciar em entregas independentes por padrão: (1) endpoint autorizado e RLS; (2) formulário acessível; (3) webhook idempotente e job com retry; (4) migração e rollback; (5) validação IFC. Cada exemplo deve conter entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões. Não executar como lote único. Aceite: exemplos rodam no CI ou têm teste de contrato e agente com pouco contexto adapta um deles sem ler a base inteira. Concluída com evidência em 2026-12-16: as cinco entregas nomeadas estão em knowledge/exemplos/ (README com protocolo de adaptação com pouco contexto; 01 endpoint autorizado e RLS; 02 formulário acessível; 03 webhook idempotente e job com retry; 04 migração e rollback; 05 validação IFC), cada uma com entrada, arquivos, código mínimo, testes, comandos, erros comuns, anti-padrões e adaptação; contrato e exercício sintético de adaptação em tests/test_golden_paths_exemplos.py (blocos Python executados, invariantes por padrão); INDEX linha 111 e roteamento.json no mesmo pacote; registro no catalogo.yaml fica na fila de curadoria da VTX-300 (sem registro: 9 no total — os 6 novos mais os da VTX-063, VTX-156 e VTX-062). Evidência em docs/evidencias/vtx-268-golden-paths-exemplos-2026-12-16.md. Limites: exemplos sintéticos, integrações reais são do projeto adotante; dependência VTX-183 concluída na main, sem dependência de arquivos. Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação. ROADMAP só pelo gerador oficial.'
 - id: VTX-269
   titulo: 'Verificação rápida por área com resumo estruturado'
   fase: F10
