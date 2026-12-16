@@ -3084,9 +3084,9 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 51
-  status: a fazer
+  status: concluído
   entregavel: knowledge/seguranca/cofre-de-segredos.md
-  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Agente usa a chave sem ver o valor, por conta de serviço e menor privilégio; escolha da ferramenta registrada com custo A2 se houver.'
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Agente usa a chave sem ver o valor, por conta de serviço e menor privilégio; escolha da ferramenta registrada com custo A2 se houver. Concluída com evidência em 2026-12-15: decisão A2-2026-12-12-segredos preservada (.env local fora do Git, GitHub Secrets/Environments para CI/deploy, Bitwarden como cofre, 1Password descartado por custo); executor de referência scripts/executor_seguro.py com registro de metadados scripts/executor_seguro_registro.json (conta de serviço lógica, escopo exato, fail-closed) e testes sintéticos em tests/test_executor_seguro.py demonstrando uso sem o valor na interface do agente; evidência em docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md. Limites fora do aceite: integração real Bitwarden e primeira conta/credencial real exigem autorização específica; nenhuma conta, Secret, custo ou A2 executados.'
 - id: VTX-290
   tamanho: M
   titulo: 'Rotação e revogação de segredos ensaiada'
