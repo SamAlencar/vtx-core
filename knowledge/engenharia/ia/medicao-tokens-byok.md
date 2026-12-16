@@ -36,7 +36,7 @@ reservarFranquia e concluirReserva implementam a política de domínio. criarReg
 - decifrarChaveByok deve ser chamada somente no runtime Node do servidor, imediatamente antes de construir o cliente do provedor. Limpar referências temporárias quando possível; strings JavaScript não permitem garantia de zeroização.
 - O envelope contém apenas algoritmo, versão, IV, tag e ciphertext. Rotação de chave mestra exige versionamento explícito e recriptografia controlada.
 - A leitura do envelope é fail-closed: IV de 12 bytes, tag de 16 bytes e ciphertext não vazio, todos em base64 canônica, são exigidos antes de decifrar (`Buffer.from` sozinho ignoraria caracteres inválidos). Adulteração e contexto divergente geram erro genérico, sem ecoar envelope, contexto ou causa interna; a chave decifrada passa pela mesma validação da cifra, então envelope forjado não devolve chave vazia ou defeituosa.
-- O contexto do AAD aceita só `usuario_ref`, `projeto_ref` e `provedor` como referências opacas sem espaços internos, aparadas nas pontas (campo extra é recusado, não ignorado em silêncio). Chave do provedor com espaço ou quebra de linha nas pontas é recusada na cifra, em vez de cifrada como veio ou aparada sem aviso.
+- O contexto do AAD aceita só `usuarioRef`, `projetoRef` e `provedor` como referências opacas sem espaços internos, aparadas nas pontas (campo extra é recusado, não ignorado em silêncio). Chave do provedor com espaço ou quebra de linha nas pontas é recusada na cifra, em vez de cifrada como veio ou aparada sem aviso.
 - Não há KMS, vault, rotação, provedor ou armazenamento real conectado neste incremento. Não cadastrar chaves reais durante testes.
 
 ## 4. Exemplo de domínio

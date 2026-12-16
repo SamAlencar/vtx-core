@@ -59,6 +59,6 @@ segredo real); o guia foi reconciliado sem apagar os limites.
 Somente base técnica F13 já liberada pela A2-2026-002. Sem A2 novo,
 custo, conta, credencial, provedor, chave real, dado pessoal,
 cobrança, publicação ou deploy. ROADMAP regenerado somente pelo gerador
-oficial `scripts/gerar_roadmap.py` no mesmo diff (73 → 72
-pendentes). Produtor não mescla o próprio PR; fechamento
+oficial `scripts/gerar_roadmap.py` no mesmo diff (69 → 68
+pendentes na ressincronização da revisão com a main vigente). Produtor não mescla o próprio PR; fechamento
 depende de CI verde e revisão independente na HEAD final exata.
