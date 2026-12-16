@@ -43,10 +43,10 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (134, 20, 114))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (134, 12, 122))
         self.assertEqual(len(caminhos), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 20 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61 + 10 no lote 62
+        # Matriz histórica de 104 = 12 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61 + 10 no lote 62 + 8 no lote 63
         # com evidência formal/retrospectiva posterior à Parte 3.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
@@ -151,6 +151,16 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
             "knowledge/ferramentas/design/figma.md",
             "knowledge/ferramentas/hospedagem/vercel.md",
             "knowledge/ferramentas/ia-dev/cursor.md",
+        }
+        promovidos_lote63 = {
+            "knowledge/engenharia/pagamentos.md",
+            "knowledge/ferramentas/mobile/expo.md",
+            "knowledge/ferramentas/observabilidade/sentry.md",
+            "knowledge/ferramentas/pagamentos/stripe-mercado-pago.md",
+            "knowledge/ferramentas/radar.md",
+            "knowledge/ferramentas/revisao-periodica.md",
+            "knowledge/organizacao/papeis-de-agentes.md",
+            "knowledge/processos/pesquisa-de-dominio.md",
         }
         self.assertEqual(
             set(caminhos),

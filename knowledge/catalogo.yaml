@@ -1764,8 +1764,11 @@ documentos:
       - .cursor/skills/ifc-python/SKILL.md
   - caminho: knowledge/engenharia/pagamentos.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Decisão registrada no documento: Samuel definiu Stripe como gateway principal em 23/10/2026 e Mercado Pago como alternativa quando exigido pelo cliente."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): origem já registrada neste catálogo — decisão de Samuel de 23/10/2026 (Stripe principal, Mercado Pago alternativa); tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-63-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 63 da VTX-300 em 2026-12-16, maturidade experimental — limite: padrão operacional de pagamentos; não autoriza conta live, contratação, taxas ou credenciais reais."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -1773,6 +1776,7 @@ documentos:
       quando: "Ao planejar ou revisar cobrança, checkout, assinaturas, webhooks ou conciliação em um projeto VTX."
       nao_carregar_por_padrao: "Não carregar em projetos sem pagamento; não autoriza ativação de conta live, contratação, aceite de taxas ou uso de credenciais reais."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/pagamentos/stripe-mercado-pago.md
       - knowledge/processos/fluxos/sistema-web-saas.md
   - caminho: knowledge/ferramentas/avaliacoes/graphify.md
@@ -1790,8 +1794,11 @@ documentos:
       - knowledge/ferramentas/README.md
   - caminho: knowledge/ferramentas/mobile/expo.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "VTX-105; guia registra Expo/EAS, revisão em 30/10/2026, critérios de uso e restrições de custo e publicação."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): origem já registrada neste catálogo — VTX-105, revisão em 30/10/2026; tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-63-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 63 da VTX-300 em 2026-12-16, maturidade experimental — limite: guia Expo/EAS; não autoriza plano pago, contas de loja, build em nuvem ou submissão."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1799,12 +1806,16 @@ documentos:
       quando: "Ao avaliar ou implementar app mobile quando o ADR de stack escolher React Native/Expo."
       nao_carregar_por_padrao: "Não carregar em projetos Flutter, nativos ou sem app mobile; não autoriza plano pago, contas de loja, build em nuvem ou submissão."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/processos/fluxos/app-mobile.md
       - knowledge/tecnologia/mobile.md
   - caminho: knowledge/ferramentas/observabilidade/sentry.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "VTX-107; guia identifica Sentry, registra revisão em 31/10/2026 e descreve critérios de uso e limites em relação à observabilidade do projeto."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): origem já registrada neste catálogo — VTX-107, revisão em 31/10/2026; tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-63-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 63 da VTX-300 em 2026-12-16, maturidade experimental — limite: guia Sentry; não substitui logs, política de privacidade nem avaliação de plano e custos."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1812,12 +1823,16 @@ documentos:
       quando: "Ao avaliar ou configurar captura de erros e desempenho em SaaS, APIs ou aplicativos."
       nao_carregar_por_padrao: "Não carregar em tarefas sem observabilidade de aplicação; não substituir logs, política de privacidade ou avaliação de plano e custos."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/operacao/observabilidade.md
       - knowledge/tecnologia/stack-de-referencia.md
   - caminho: knowledge/ferramentas/pagamentos/stripe-mercado-pago.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Ficha comparativa revisada em 31/10/2026; o documento registra Stripe como padrão e Mercado Pago como alternativa, com preços e formas de pagamento consultados naquela data."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): origem já registrada neste catálogo — ficha comparativa revisada em 31/10/2026; tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-63-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 63 da VTX-300 em 2026-12-16, maturidade experimental — limite: comparação Stripe × Mercado Pago; preços históricos, reconferir antes de decisão comercial ou ativação."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1825,6 +1840,7 @@ documentos:
       quando: "Ao desenhar integração de pagamento, comparar Pix, boleto, cartão, checkout, assinaturas ou webhooks."
       nao_carregar_por_padrao: "Não carregar em projetos sem cobrança; preços e disponibilidade são históricos e devem ser reconferidos antes de qualquer decisão comercial ou ativação."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/engenharia/pagamentos.md
       - knowledge/processos/fluxos/sistema-web-saas.md
   - caminho: knowledge/ferramentas/piloto-trail-code.md
@@ -1842,8 +1858,11 @@ documentos:
       - knowledge/engenharia/mapa-de-codebase.md
   - caminho: knowledge/ferramentas/radar.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Princípios e política de radar registrados com atribuição explícita a Samuel em 24/10/2026 e 23/10/2026; documento delimita avaliação interna, licença e restrição de custos."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): origem já registrada neste catálogo — princípios atribuídos a Samuel em 24/10/2026 e 23/10/2026; tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-63-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 63 da VTX-300 em 2026-12-16, maturidade experimental — limite: processo de radar de ferramentas; não autoriza executar código de terceiros, contratar ou copiar código sem licença."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -1851,12 +1870,16 @@ documentos:
       quando: "Ao avaliar candidato técnico novo, registrar licença, telemetria, custo, decisão e possível aproveitamento no ambiente interno."
       nao_carregar_por_padrao: "Não carregar em tarefas de implementação sem avaliação de ferramenta; não autoriza executar código de terceiros, contratar serviços ou copiar código sem licença compatível."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/ferramentas/bibliotecas-e-recursos.md
   - caminho: knowledge/ferramentas/revisao-periodica.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "VTX-113 e VTX-129; o documento define revisão trimestral do catálogo dentro da manutenção quinzenal e rodízio de áreas de recursos, com pedidos A2 separados."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): origem já registrada neste catálogo — VTX-113 e VTX-129; tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-63-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 63 da VTX-300 em 2026-12-16, maturidade experimental — limite: procedimento de revisão periódica do catálogo; não promove adoção nem autoriza custo, contrato ou dado pessoal."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -1864,6 +1887,7 @@ documentos:
       quando: "No ciclo de manutenção previsto para janeiro, abril, julho e outubro, ou diante de gatilho relevante de segurança, preço, limite ou termos."
       nao_carregar_por_padrao: "Não carregar em tarefas comuns de desenvolvimento; não promover adoção nem autorizar custo, contrato ou dado pessoal sem aprovação aplicável."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/processos/operacao-de-agentes.md
   - caminho: knowledge/operacao/incidentes.md
@@ -1904,8 +1928,11 @@ documentos:
       - knowledge/operacao/devops-sre.md
   - caminho: knowledge/organizacao/papeis-de-agentes.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Origem verificável: commit 19808833b806ed9e9565a5a02a61cb3c35cc2955 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): origem já registrada neste catálogo — commit 1980883; tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-63-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 63 da VTX-300 em 2026-12-16, maturidade experimental — limite: referência de papéis de agentes; não comprova aprovação ou operação atual dos agentes."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1913,6 +1940,7 @@ documentos:
       quando: "Ao desenhar ou revisar a divisão de responsabilidades, os papéis do núcleo ou a ativação de especialistas."
       nao_carregar_por_padrao: "Não carregar em implementação isolada sem mudança de papéis; a proposta não comprova aprovação ou operação atual dos agentes."
     referencias:
+      - tests/test_catalogo_coringa.py
       - agents/README.md
       - knowledge/processos/fluxo-entre-agentes.md
       - knowledge/INDEX.md
@@ -1937,8 +1965,11 @@ documentos:
       - knowledge/processos/auditoria-periodica.md
   - caminho: knowledge/processos/pesquisa-de-dominio.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: commit 26563d0800a9088ea50d3c538a62d23ecbb9142f (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): origem já registrada neste catálogo — commit 26563d0; tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-63-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 63 da VTX-300 em 2026-12-16, maturidade experimental — limite: método de pesquisa de domínio; não autoriza contornar acesso, copiar normas pagas ou tratar hipóteses como fatos."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1946,6 +1977,7 @@ documentos:
       quando: "Após entrevista e triagem de um projeto de cliente, antes do PRD, ou ao reaproveitar e atualizar uma base de domínio."
       nao_carregar_por_padrao: "Não carregar em tarefas internas sem descoberta de domínio; não autoriza contornar controles de acesso, copiar normas pagas ou tratar hipóteses como fatos."
     referencias:
+      - tests/test_catalogo_coringa.py
       - projects/med-hub/conhecimento/pesquisa-dominio.md
       - knowledge/processos/fluxos/entrevista-cliente.md
       - knowledge/processos/fluxo-entre-agentes.md

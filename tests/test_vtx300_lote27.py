@@ -57,6 +57,7 @@ class TestVtx300Lote27(unittest.TestCase):
                     "knowledge/processos/scrum-kanban-agentes.md",  # lote 55
                     "knowledge/seguranca/desenvolvimento-seguro.md",  # lote 57
                     "knowledge/gestao/gestao-de-projetos.md",  # lote 59
+                    "knowledge/ferramentas/radar.md",  # lote 63
                 }:
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
@@ -79,10 +80,10 @@ class TestVtx300Lote27(unittest.TestCase):
         self.assertEqual(len(catalogo["documentos"]), 134)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            20,
+            12,
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in catalogo["documentos"]), 114
+            sum("curadoria" not in item for item in catalogo["documentos"]), 122
         )
 
     def test_index_referencia_os_dez_documentos_e_relatorio(self):
