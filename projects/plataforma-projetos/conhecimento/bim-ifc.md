@@ -1,6 +1,6 @@
 # Domínio BIM/IFC — base para a plataforma-projetos
 
-> VTX-143 · revisão 14/12/2026 · síntese técnica em pt-BR baseada em especificações e documentação pública da buildingSMART e dos projetos open-source relacionados. Não reproduz texto de normas ABNT/ISO nem conteúdo de fonte paga.
+> VTX-143 · revisão 16/12/2026 · síntese técnica em pt-BR baseada em especificações e documentação pública da buildingSMART e dos projetos open-source relacionados. Não reproduz texto de normas ABNT/ISO nem conteúdo de fonte paga.
 
 ## 1. Objetivo e limites
 
@@ -45,10 +45,11 @@ A tabela é um mapa inicial, não uma lista exaustiva nem uma regra de validaç�
 | Elétrica e SPDA | `IfcCableSegment`, `IfcCableCarrierSegment`, `IfcLightFixture`, `IfcOutlet`, `IfcSwitchingDevice`, `IfcElectricDistributionBoard`, `IfcAlarm` |
 | Climatização | `IfcDuctSegment`, `IfcAirTerminal`, `IfcFan`, `IfcAirToAirHeatRecovery` |
 | Infraestrutura e terraplenagem (IFC4.3) | `IfcAlignment`, `IfcRoad`, `IfcBridge`, `IfcFacility`, `IfcEarthworksCut`, `IfcEarthworksFill`, `IfcPavement`, `IfcCourse`, `IfcKerb` |
-
 | Gestão e planejamento | `IfcGroup`, `IfcZone`, `IfcTask`, `IfcCostItem`, `IfcGrid`, `IfcAnnotation` |
 
 Amostra automatizada de existência no esquema: o teste de contrato consulta as declarações carregadas pelo IfcOpenShell para IFC2X3, IFC4 e IFC4X3_ADD2. Para IFC2X3, a amostra limita-se a `IfcWall` e `IfcBeam`; as entidades de distribuição `IfcPipeSegment`, `IfcCableSegment` e `IfcDuctSegment` são verificadas em IFC4, não presumidas na versão legada. A amostra não é inventário exaustivo nem prova de suporte de qualquer ferramenta.
+
+Aplicação exercitada deste mapa a um caso sintético (FILE_SCHEMA → disciplina/entidade → camada de validação): [exercício sintético e evidência de fechamento da VTX-143](../../../docs/evidencias/vtx-143-exercicio-sintetico-2026-12-16.md).
 
 Em IFC2X3, partes de instalações podem aparecer por meio de entidades genéricas de fluxo e seus tipos. Uma aplicação deve preservar o dado original e sinalizar informação não mapeada, em vez de inventar uma equivalência.
 
