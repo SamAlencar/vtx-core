@@ -2461,11 +2461,11 @@ tarefas:
   fase: F14
   area: Templates
   prioridade: 76
-  status: a fazer
+  status: concluído
   entregavel: templates/web-next/app/api/health/route.ts
   depende_de:
   - VTX-199
-  notas: 'Follow-up da revisão do Tzu no PR #45 (VTX-199), 27/11/2026. O aceite de monitor no template ficou só como instrução; o runbook admite que GET /api/health ainda não existe e o monitor usa /. Tarefa: criar a rota de health no template, sem autenticação, com teste no CI. Aceite: GET /api/health responde 200 no template e no projeto gerado pelo bootstrap; o runbook deixa de dizer que a rota não existe.'
+  notas: 'Follow-up da revisão do Tzu no PR #45 (VTX-199), 27/11/2026. O aceite de monitor no template ficou só como instrução; o runbook admite que GET /api/health ainda não existe e o monitor usa /. Tarefa: criar a rota de health no template, sem autenticação, com teste no CI. Aceite: GET /api/health responde 200 no template e no projeto gerado pelo bootstrap; o runbook deixa de dizer que a rota não existe. Fechamento em 2026-12-16: rota, teste Vitest e runbook já estavam na main; suporte-e-sla.md alinhado (não afirma mais que a rota não existe nem manda o monitor para /), testes de contrato e de projeto gerado em tests/test_suporte_sla.py e evidência em docs/evidencias/vtx-232-fechamento-health-2026-12-16.md.'
 
 - id: VTX-233
   titulo: Monitor de disponibilidade gratuito configurado no template web

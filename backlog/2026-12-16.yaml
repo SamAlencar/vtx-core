@@ -767,3 +767,28 @@ tarefas:
       somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
       novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-232
+    titulo: "Rota GET /api/health no template web-next"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência sobre a main 025e7a14. A rota
+      templates/web-next/app/api/health/route.ts (GET público, 200
+      {"status":"ok"}, Cache-Control no-store, force-dynamic, sem
+      credencial nem ambiente), o teste Vitest
+      templates/web-next/tests/unit/api-health.test.ts e o runbook do
+      template já estavam na main, mas a tarefa seguia a fazer e
+      knowledge/operacao/suporte-e-sla.md ainda afirmava que o template
+      não tinha a rota e mandava o monitor para /. Fechamento neste PR:
+      suporte-e-sla alinhado à rota existente (tabela do monitor,
+      parágrafo, exemplo e checklist), testes de contrato em
+      tests/test_suporte_sla.py (rota/teste/runbook/suporte coerentes,
+      nenhum documento dizendo que a rota não existe) e projeto web
+      gerado pelo bootstrap recebendo rota e teste. Evidência em
+      docs/evidencias/vtx-232-fechamento-health-2026-12-16.md. Limites:
+      liveness não consulta o Supabase; monitor real em produção é
+      configuração de go-live do projeto (VTX-233), sem conta nem custo
+      aqui. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
+      pessoal ou publicação. Produtor não mescla.
