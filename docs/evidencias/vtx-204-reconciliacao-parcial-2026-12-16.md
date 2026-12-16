@@ -82,3 +82,29 @@ Produtor não mescla nem revisa o próprio PR.
   ou tornar o repositório público, nenhum dos dois autorizado nesta decisão.
 - Após a conexão, validar a URL do preview (página inicial e `/privacidade`)
   e só então reconciliar a VTX-204 como concluída ou parcial nomeada.
+
+## Conta Cloudflare conectada, preview ainda não publicado (2026-12-16 15:39)
+
+- Conta Cloudflare de Samuel conectada ao Muse pelo conector oficial
+  (status `connected`, uma conta). Projetos Pages existentes conferidos:
+  só `vtx-site-template` (sem fonte Git), que não é o site institucional.
+- Tentativa de criar projeto Pages com integração Git ao repositório privado
+  `SamAlencar/vtx-systems-site` falhou na API da Cloudflare com erro de
+  instalação Git do Pages (a instalação GitHub da Cloudflare não alcança o
+  repositório). Nenhum projeto com fonte Git foi criado.
+- Projeto Pages gratuito `vtx-systems-site-preview` criado sem fonte Git,
+  branch de produção `producao` (inexistente), para que qualquer deployment
+  da `main` seja preview, nunca produção. Subdomínio reservado:
+  `vtx-systems-site-preview.pages.dev`. Nenhum deployment foi criado e a
+  URL ainda não serve o site.
+- Build local real da `main` `0a364dba` executado: `npm ci` +
+  `npm run build`, rotas `/`, `/_not-found` e `/privacidade` estáticas,
+  `out/` com 31 arquivos (1,3 MB).
+- Upload direto dos assets não concluído nesta rodada: os arquivos maiores
+  excedem o limite de argumento da ferramenta do conector e a transferência
+  intermediária tentada foi bloqueada; a etapa seguinte aguardava aprovação
+  que expirou sem resposta, portanto não foi executada.
+- Pendência nomeada: concluir o upload direto do build já pronto (ou
+  instalar/autorizar o app GitHub da Cloudflare no repositório do site) e
+  validar a URL do preview (inicial e `/privacidade`). Sem produção,
+  domínio, DNS ou custo novo. VTX-204 permanece em andamento.
