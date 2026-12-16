@@ -154,15 +154,14 @@ tarefas:
     responsavel: "agente-produtor-vtx"
     notas: |
       Evidência documental registrada em docs/evidencias/vtx-202-template-api-2026-12-16.md
-      e indexada em knowledge/INDEX.md. Aceite do backlog conferido contra
-      bootstrap --tipo api, OpenAPI 3.1 derivado de Zod, teste de contrato
+      e indexada em knowledge/INDEX.md. Aceite conferido contra bootstrap
+      --tipo api, OpenAPI 3.1 derivado de Zod, teste de contrato
       (Swagger Parser/Ajv) e jobs api/api-gerado + npm audit (templates/api).
-      Base sincronizada com main 2d463b29ada6e821f5ee67a28e44bcee761129f0;
-      HEAD anterior d62a30a593e6eef63a422e035fbac9ee1739efad estava 45 commits
-      atrás (merge-base d9f7a08b0c0e870f52532a290169635ab4ecb480). Métricas
-      parciais: 1 tarefa incluída, 0 concluídas, 1 rodada de CI anterior
-      (19/19 checks verdes na HEAD antiga), 0 falhas de CI observadas e 1
-      sincronização; CI da HEAD sincronizada aguardando. Sem ROADMAP manual:
-      a tarefa permanece na mesma classe do gerador oficial (70 tarefas
-      executáveis na main conferidas em knowledge/ROADMAP.md). Sem A2, custo,
-      conta, segredo, dado pessoal, publicação ou deploy. Produtor não mescla.
+      Base sincronizada com main 8218b14038377e717524cf14322eb0578cb5b088; a main avançou cinco commits
+      após 2d463b29 e a branch foi sincronizada novamente. Tamanho G no
+      mestre, fundamentado nos três recortes e no registro existente de que
+      o recorte 3 é grande. ROADMAP regenerado exclusivamente pelo
+      scripts/gerar_roadmap.py e validado pela CI: 71 tarefas, 77 unidades
+      de esforço. VTX-202 permanece em andamento até os gates dinâmicos e
+      o veredito independente na HEAD final. Sem A2, custo, conta, segredo,
+      dado pessoal, publicação ou deploy. Produtor não mescla.
