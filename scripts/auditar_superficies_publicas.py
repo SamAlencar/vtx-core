@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Auditoria contínua somente-leitura das superfícies públicas (VTX-302).
 
-Inventaria, pela API do GitHub, os repositórios referenciados pela VTX:
+Inventaria, pela API do GitHub, os nove repositórios públicos do owner
+SamAlencar (inventário completo do owner em 2026-12-16, VTX-302):
 visibilidade, branch padrão protegida, branches, workflows, releases,
 artefatos, runs, Pages e o estado de secret scanning, code scanning e
 Dependabot alerts. Com ``--amostra-artefatos``/``--amostra-logs``, baixa os
@@ -27,6 +28,7 @@ decisão administrativa (A2) do Samuel.
 from __future__ import annotations
 
 import argparse
+import gzip
 import io
 import json
 import os
@@ -42,9 +44,15 @@ REPOSITORIOS_PADRAO = (
     "SamAlencar/painel-central",
     "SamAlencar/vtx-acompanhamento",
     "SamAlencar/plataforma-projetos",
+    "SamAlencar/4medco-med-hub",
+    "SamAlencar/acestep-runpod",
+    "SamAlencar/percept-drive",
+    "SamAlencar/pub-policy",
+    "SamAlencar/tek-token",
 )
 API = "https://api.github.com"
 LIMITE_ENTRADA_BYTES = 5_000_000
+LIMITE_GZIP_BYTES = 20_000_000
 LINHAS_LOG = 400
 
 PADROES = {
@@ -84,7 +92,19 @@ def _somar(destino: dict[str, int], origem: dict[str, int]) -> None:
 
 
 def escanear_zip(dados: bytes) -> tuple[list[str], dict[str, int]]:
-    """Nomes das entradas e contagens de padrões do conteúdo textual."""
+    """Nomes das entradas e contagens de padrões do conteúdo textual.
+
+    Artefato que não é ZIP mas é gzip (ex.: ``.dockerbuild`` do
+    acestep-runpod, VTX-302) é descomprimido com teto e escaneado como
+    texto; outro formato levanta ``zipfile.BadZipFile`` e vira lacuna
+    nomeada no chamador, nunca ausência alegada.
+    """
+    if dados[:2] == b"\x1f\x8b":
+        with gzip.GzipFile(fileobj=io.BytesIO(dados)) as arquivo_gz:
+            conteudo = arquivo_gz.read(LIMITE_GZIP_BYTES + 1)
+        return ["(gzip)"], contar_padroes(
+            conteudo[:LIMITE_GZIP_BYTES].decode("utf-8", "ignore")
+        )
     nomes: list[str] = []
     contagens: dict[str, int] = {}
     with zipfile.ZipFile(io.BytesIO(dados)) as arquivo:
@@ -349,7 +369,7 @@ def _amostrar_artefatos(
         try:
             entradas, contagens = escanear_zip(dados)
         except zipfile.BadZipFile:
-            lacunas.append(f"{repositorio}: artefato {artefato['id']} não é ZIP")
+            lacunas.append(f"{repositorio}: artefato {artefato['id']} não é ZIP nem gzip")
             continue
         local = f"{repositorio} artefato {artefato['id']}"
         _registrar_padroes(contagens, local, achados)
@@ -413,7 +433,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--repo", action="append", dest="repositorios",
-        help="OWNER/REPO (repetível; padrão: os quatro referenciados)",
+        help="OWNER/REPO (repetível; padrão: os nove públicos do owner)",
     )
     parser.add_argument("--amostra-artefatos", type=int, default=1)
     parser.add_argument("--amostra-logs", type=int, default=1)
