@@ -103,7 +103,6 @@ A revalidação somente-leitura e sua matriz completa estão em [evidência VTX-
 
 Novos achados: B-04 (alto, cobertura de secret scanning não demonstrada nos outros dois repositórios), B-05 (médio, inventário de artefatos sem inspeção de conteúdo e metadado de expiração inconsistente no Pages) e B-06 (médio, pelo menos 300 refs públicas no vtx-core revelam metadados de trabalho). Não foram lidos logs brutos nem conteúdos de artefatos, e não se declara ausência absoluta de segredos/PII. Nenhum repositório externo, workflow, artefato, permissão, visibilidade ou publicação foi alterado. A VTX-302 permanece parcial; ROADMAP não muda enquanto o status efetivo continuar pendente.
 
-
 ## 10. Cobertura de logs, artefatos e secret scanning — 16/12/2026
 
 A rodada completa, com matriz por repositório, está em
