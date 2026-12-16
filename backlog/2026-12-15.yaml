@@ -634,10 +634,41 @@ tarefas:
       real de editor do Samuel) e VTX-285 (parcial) seguem abertas e não
       são fechadas nem simuladas aqui. Revisão independente: sincronização
       com a main 993a36a2 (conflito só no INDEX, documento renumerado para
-      106; catálogo 114/104/10), ruff exigido em CI (sem o binário a etapa
+      106; catálogo 114/104/10) e ressincronização com a main 29cbfa93
+      pós-#489/VTX-276 (diário com uma entrada concluída cada, ROADMAP
+      pelo gerador com 90 pendentes), ruff exigido em CI (sem o binário a etapa
       verificacoes falha em vez de ficar parcial, com teste negativo),
       fechamento formal neste PR (diário concluído e ROADMAP só pelo
       gerador oficial no mesmo diff) e 9 testes de integração verdes
       localmente; ruff local ausente coberto pelo lint-python do CI na
       HEAD final exata. Sem A2, custo, publicação, deploy, segredo, dado
       pessoal ou alteração administrativa. Produtor não mescla.
+  - id: VTX-276
+    titulo: "Versões e documentação oficial pinadas por stack"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Pacote completo do aceite neste PR: baseline de
+      knowledge/ferramentas/versoes-pinadas.md refeita contra a main
+      d2fd752b (a de 2026-12-13 estava desatualizada: Site já em Next
+      16.5.1, Playwright 1.66.0 e dependências diretas novas fora da
+      tabela parcial), com tabela completa de dependências diretas de
+      API, Web Next.js e Site (Node 24.x, npm@11.21.1, lockfileVersion 3,
+      faixa declarada e resolução do lockfile), divergência Site Next
+      16.5.1 x Web Next.js Next 15.5.29 nomeada, pins diretos Python,
+      uv.lock com transitivas e hashes SHA-256, CI e Dependabot
+      sincronizados, links oficiais e limites conhecidos (Expo sem
+      template, backend PEP 517 setuptools>=68 fora do uv.lock,
+      pre-commit parcialmente fora do lock, patch de Node/Python não
+      fixados), sem atualizar pins diretos nem afirmar cobertura
+      inexistente. Teste novo em tests/test_versoes_pinadas.py deriva a
+      expectativa dos manifests e quebra em qualquer drift entre
+      manifesto, lockfile e documento. Evidência em
+      docs/evidencias/vtx-276-versoes-pinadas-2026-12-15.md. Registro
+      individual de MCP/ferramentas segue na VTX-266, não alterada.
+      ROADMAP regenerado somente pelo gerador oficial no mesmo diff.
+      VTX-276 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial. Sem
+      A2, custo, publicação, deploy, segredo, dado pessoal ou alteração
+      administrativa. Produtor não mescla.

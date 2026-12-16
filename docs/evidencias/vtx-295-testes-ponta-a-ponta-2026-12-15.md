@@ -1,7 +1,8 @@
 # VTX-295 — testes de integração ponta a ponta da operação reproduzível
 
 Base do produtor: `main` `d2fd752b`; revisão independente sincronizou
-com a `main` `993a36a2` em 2026-12-15. Aceite mestre: harness de integração
+com a `main` `993a36a2` e ressincronizou com a `main` `29cbfa93`
+(pós-#489/VTX-276, ROADMAP pelo gerador com 90 pendentes) em 2026-12-15. Aceite mestre: harness de integração
 compondo bootstrap, carregamento de instruções/contexto, execução de
 tarefa, verificações, revisão e preparação de merge, reutilizando scripts
 e golden paths existentes; `tests/integration` descoberta pelo comando de
