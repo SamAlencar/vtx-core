@@ -54,3 +54,10 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-101
+    titulo: "Ferramenta: GitHub e GitHub Actions"
+    area: "Ferramentas"
+    status: "em andamento"
+    responsavel: "agente-catalogo"
+    notas: |
+      Revisão da ficha prática para refletir a governança vigente: auto-merge nativo desabilitado, produtor não mescla o próprio PR, verificador autorizado integra somente após CI verde e revisão independente na HEAD exata; operação com clientes exige identidade distinta e resolução das conversas. A documentação foi atualizada; teste contratual e CI aguardam validação. Sem alteração de plano, permissões ou configuração administrativa.
