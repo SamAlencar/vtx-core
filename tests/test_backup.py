@@ -161,5 +161,31 @@ class TestBackup(unittest.TestCase):
             self.assertIn("duracao_total_segundos", dados)
 
 
+    def test_relatorio_redige_url_de_origem_quando_git_falha(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            manifesto = raiz / "repos.txt"
+            destino = raiz / "backups"
+            origem = "https://github.com/organizacao/repositorio-privado.git"
+            manifesto.write_text(f"privado {origem}\\n", encoding="utf-8")
+            falha_git = subprocess.CalledProcessError(
+                128, ["git", "clone", origem],
+            )
+            with patch("backup.espelhar", side_effect=falha_git):
+                with patch.object(
+                    sys, "argv",
+                    ["backup.py", "--manifesto", str(manifesto), "--destino", str(destino)],
+                ):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        codigo = main()
+
+            self.assertEqual(codigo, 1)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            erro = str(dados["repositorios"][0]["erro"])
+            self.assertNotIn(origem, erro)
+            self.assertIn("[origem redigida]", erro)
+
+
 if __name__ == "__main__":
     unittest.main()

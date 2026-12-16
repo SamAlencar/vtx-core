@@ -1,0 +1,19 @@
+data: "2026-12-16"
+tarefas:
+  - id: VTX-251
+    titulo: "Backup e restauração testada do núcleo e dos clientes"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Incremento de segurança: scripts/backup.py agora redige a URL exata
+      da origem em mensagens de falha registradas no relatório JSON,
+      preservando status de falha e código de saída. Regressão adicionada
+      em tests/test_backup.py com falha sintética de git clone e leitura
+      do relatório. Evidência: docs/evidencias/vtx-251-redacao-origem-2026-12-16.md.
+      O teste aguarda execução no CI do PR; não houve backup real. Permanecem
+      pendentes manifesto real, destino externo independente já disponível,
+      inventário/cobertura de ativos fora do Git e ensaio operacional de
+      restauração. Sem custo, conta, credencial, segredo, dado pessoal ou
+      alteração de produção. Status permanece em andamento; ROADMAP não
+      foi editado manualmente.

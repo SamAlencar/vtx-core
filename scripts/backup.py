@@ -179,7 +179,7 @@ def main() -> int:
             resultado = {
                 "nome": repositorio.nome,
                 "status": "falha",
-                "erro": str(erro),
+                "erro": str(erro).replace(repositorio.url, "[origem redigida]"),
                 "duracao_segundos": round(time.monotonic() - inicio_repositorio, 3),
             }
         resultados.append(resultado)
