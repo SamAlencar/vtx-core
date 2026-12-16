@@ -10,7 +10,7 @@ não existia. Base: `main` em `2d463b29` (70 pendentes).
 |---|---|
 | `environment.json` no schema oficial | Schema do Cursor conferido em 2026-12-16 (`cursor.com/schemas/environment.schema.json`): `baseInstall` fixa `uv==0.10.0` (mesma versão do CI), `install` idempotente com `uv sync --locked --extra dev` e smoke test do próprio ambiente |
 | Segredos | Nenhum valor em arquivo ou comando; documento manda referenciar segredo futuro somente pelo nome no cofre do provedor, com cadastro como decisão A2 do Samuel |
-| Permissões | `disableAllMcpServers: true` (MCP vazio, VTX-282), egress `network_settings_only` só para `pypi.org`/`files.pythonhosted.org`, `enable_testing: false`, sem terminais/portas |
+| Permissões | `disableAllMcpServers: true` (MCP vazio, VTX-282), egress `network_settings_only` (domínios requeridos do provedor + só `pypi.org`/`files.pythonhosted.org` na lista), `enable_testing: false`, sem terminais/portas |
 | Validador fail-closed | `scripts/validar_ambiente_nuvem.py`: recusa campo fora da política, MCP ligado, egress aberto/fora da lista/duplicado, segredo embutido e comando perigoso (`curl \| sh`, `sudo`, `git push`, `gh pr merge`, `--break-system-packages`), sem ecoar o valor recusado |
 | Testes | `tests/test_ambiente_nuvem.py`: ambiente real válido, install travado, mutações de política recusadas, segredo/comando perigoso recusados sem eco, tipos inválidos e contrato do documento/INDEX/roteamento |
 | Descoberta | INDEX linha 110 e `roteamento.json` com intenção; registro no `catalogo.yaml` fica na fila de curadoria da VTX-300 (`sem registro: 3` nomeado no teste do catálogo, junto da VTX-063 e da VTX-156) |

@@ -15,7 +15,7 @@ O ambiente de nuvem do vtx-core segue o schema oficial do Cursor
 | `baseInstall` | `uv==0.10.0` via pip do usuário | Mesma versão do CI; muda raramente |
 | `install` | `uv sync --locked --extra dev` + smoke test | Idempotente; só o lockfile decide versões |
 | `disableAllMcpServers` | `true` | MCP vazio por decisão registrada (VTX-282) |
-| `egressMode` | `network_settings_only` | Sem rede aberta por padrão |
+| `egressMode` | `network_settings_only` | Só domínios requeridos do provedor + a lista abaixo |
 | `egressAllowlist` | `pypi.org`, `files.pythonhosted.org` | Só os índices que o `uv sync` usa |
 | `enable_testing` | `false` | Sem computer use no núcleo |
 | `terminals`/`ports` | ausentes | O núcleo não mantém processo longo |
@@ -46,11 +46,14 @@ egress — a correção é trocar a imagem base, não abrir a rede.
 - O agente não mescla o próprio PR, não faz push na `main` e não altera
   configuração administrativa, visibilidade ou billing. O validador
   recusa `git push` e `gh pr merge` nos comandos do ambiente.
-- Rede só para os índices de pacotes da lista; qualquer domínio novo
+- Rede só para os domínios requeridos do provedor e os índices de
+  pacotes da lista; qualquer domínio novo
   exige justificativa na tarefa e entra pela lista, nunca por
   `allow_all`.
-- MCP continua desligado neste ambiente até decisão contrária do Samuel
-  na VTX-282; servidor MCP de usuário ou time não é herdado.
+- MCP de usuário/time continua desligado neste ambiente até decisão
+  contrária do Samuel na VTX-282 (os MCP embutidos do próprio Cursor
+  não são restringidos pelo schema); servidor de usuário ou time não
+  é herdado.
 
 ## 4. Protocolo do PR verde sem intervenção
 

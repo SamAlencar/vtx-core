@@ -45,12 +45,13 @@ _PROIBIDOS = (
         "segredo atribuído em comando",
     ),
     (re.compile(r"https://[^/\s:@]+:[^/\s@]+@"), "credencial embutida em URL"),
-    (re.compile(r"\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba)?sh\b"), "download executado direto no shell"),
+    (re.compile(r"\b(curl|wget)\b"), "download por curl/wget (só uv/pip usam os índices)"),
     (re.compile(r"\bsudo\b"), "sudo em comando do ambiente"),
-    (re.compile(r"\brm\s+-[a-z]*r[a-z]*f?\s+/(\s|$)"), "remoção recursiva da raiz"),
+    (re.compile(r"\brm\s+-[a-z]*r"), "remoção recursiva"),
     (re.compile(r"\bchmod\s+(-R\s+)?777\b"), "chmod 777"),
-    (re.compile(r"\bgit\s+push\b"), "git push no ambiente (integração é pelo PR revisado)"),
-    (re.compile(r"\bgh\s+pr\s+merge\b"), "merge no ambiente (revisor distinto mescla)"),
+    (re.compile(r"\bgit\b[^&|;]*\bpush\b"), "git push no ambiente (integração é pelo PR revisado)"),
+    (re.compile(r"\bgh\b[^&|;]*\bpr\s+merge\b"), "merge no ambiente (revisor distinto mescla)"),
+    (re.compile(r"\b(python3?|bash|sh)\s+-c\b"), "código inline via -c"),
     (re.compile(r"--break-system-packages"), "pip fora do ambiente isolado"),
     (re.compile(r"\beval\s"), "eval em comando do ambiente"),
 )
@@ -79,16 +80,24 @@ def validar_ambiente(dados: object) -> list[str]:
     if dados.get("$schema") != SCHEMA_OFICIAL:
         erros.append("$schema: deve apontar para o schema oficial do Cursor")
     nome = dados.get("name")
-    if not isinstance(nome, str) or not nome.strip() or len(nome) > 64:
-        erros.append("name: texto não vazio de até 64 caracteres")
+    if not isinstance(nome, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", nome):
+        erros.append("name: identificador minúsculo de até 64 caracteres")
     if dados.get("platform", "ubuntu") != "ubuntu":
         erros.append("platform: somente ubuntu neste repositório")
     for campo in _COMANDOS:
         if campo in dados:
             erros.extend(_erros_comando(campo, dados[campo]))
+    base_install = dados.get("baseInstall")
+    if not isinstance(base_install, str) or "uv==0.10.0" not in base_install:
+        erros.append("baseInstall: obrigatório e deve fixar uv==0.10.0 (mesma versão do CI)")
     install = dados.get("install")
-    if not isinstance(install, str) or "uv sync --locked" not in install:
-        erros.append("install: obrigatório e deve sincronizar pelo lockfile (uv sync --locked)")
+    if not isinstance(install, str) or not install.startswith(
+        "uv sync --locked --extra dev"
+    ):
+        erros.append(
+            "install: deve começar sincronizando pelo lockfile "
+            "(uv sync --locked --extra dev)"
+        )
     if dados.get("disableAllMcpServers") is not True:
         erros.append("disableAllMcpServers: deve ser true (MCP vazio, VTX-282)")
     if dados.get("egressMode") != "network_settings_only":
