@@ -47,7 +47,7 @@ class TestVtx300Lote28(unittest.TestCase):
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                if caminho in {"knowledge/processos/evals-agentes.md", "knowledge/operacao/incidentes.md", "knowledge/seguranca/auditoria-de-skills.md", "knowledge/operacao/observabilidade.md"}:  # lote 57 retrospectivo;  # promovidos nos lotes 54/55 com evidência formal
+                if caminho in {"knowledge/processos/evals-agentes.md", "knowledge/operacao/incidentes.md", "knowledge/seguranca/auditoria-de-skills.md", "knowledge/operacao/observabilidade.md", "knowledge/ferramentas/comunicacao/google-workspace.md"}:  # lote 62 retrospectivo;  # promovidos nos lotes 54/55/57 com evidência formal/retrospectiva
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -57,7 +57,7 @@ class TestVtx300Lote28(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in {"knowledge/processos/evals-agentes.md", "knowledge/operacao/incidentes.md", "knowledge/seguranca/auditoria-de-skills.md", "knowledge/operacao/observabilidade.md"}:  # lote 57 retrospectivo;
+                if caminho not in {"knowledge/processos/evals-agentes.md", "knowledge/operacao/incidentes.md", "knowledge/seguranca/auditoria-de-skills.md", "knowledge/operacao/observabilidade.md", "knowledge/ferramentas/comunicacao/google-workspace.md"}:  # lote 62 retrospectivo;
                     campos = ("maturidade", "proprietario", "revisado_em", "revisar_em_dias")
                     for campo in campos:
                         self.assertNotIn(campo, item)
@@ -68,11 +68,11 @@ class TestVtx300Lote28(unittest.TestCase):
                 item.get("curadoria") == "pendente"
                 for item in catalogo["documentos"]
             ),
-            30,
+            20,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            104,
+            114,
         )
 
     def test_index_referencia_os_sete_documentos_e_relatorio(self):

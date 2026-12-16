@@ -71,7 +71,7 @@ class TestVtx300Lote36(unittest.TestCase):
         caminhos = [linha["caminho"] for linha in linhas]
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 30 pendentes atuais + 6 promovidos no
+        # Matriz histórica de 104 = 20 pendentes atuais + 6 promovidos no
         # lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 com evidência formal e 10 no lote 57, 10 no lote 58 e 10 no lote 59 e 10 no lote 60 com evidência retrospectiva (2026-12-16).
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
@@ -165,8 +165,20 @@ class TestVtx300Lote36(unittest.TestCase):
             "knowledge/ferramentas/bibliotecas-e-recursos.md",
             "knowledge/design/principios-de-ux.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61)
-        self.assertEqual(len(pendentes), 30)
+        promovidos_lote62 = {
+            "knowledge/ferramentas/README.md",
+            "knowledge/ferramentas/backend/appwrite.md",
+            "knowledge/ferramentas/backend/firebase.md",
+            "knowledge/ferramentas/backend/supabase.md",
+            "knowledge/ferramentas/ci-cd/cloudflare.md",
+            "knowledge/ferramentas/ci-cd/docker.md",
+            "knowledge/ferramentas/comunicacao/google-workspace.md",
+            "knowledge/ferramentas/design/figma.md",
+            "knowledge/ferramentas/hospedagem/vercel.md",
+            "knowledge/ferramentas/ia-dev/cursor.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62)
+        self.assertEqual(len(pendentes), 20)
 
         exclusoes = {
             linha["caminho"]: linha

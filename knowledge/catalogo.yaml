@@ -1201,9 +1201,13 @@ documentos:
 
   - caminho: knowledge/ferramentas/README.md
     tipo: referencia
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #3 (merge 21647ba), que atualizou a matriz ferramenta × fluxo e os links de retorno. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem PR #3 (merge 21647ba) já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: matriz ferramenta × fluxo de referência; não aprova ferramenta concreta nem autoriza conta, custo ou deploy."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/INDEX.md
       - knowledge/ferramentas/bibliotecas-e-recursos.md
       - knowledge/ferramentas/recursos.yaml
@@ -1553,8 +1557,11 @@ documentos:
 
   - caminho: knowledge/ferramentas/backend/appwrite.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit f7c94d9 registra a ficha de Appwrite. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem commit f7c94d9 já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: ficha de avaliação do Appwrite; não prova adoção nem autoriza conta, custo ou dado pessoal."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1562,13 +1569,17 @@ documentos:
       quando: "Ao comparar provedores backend ou atender requisito explícito de Appwrite, SDK mobile ou self-host."
       nao_carregar_por_padrao: "Não carregar em projetos que seguem o backend padrão sem requisito de alternativa; não autoriza contratação, self-host ou gasto."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/ferramentas/backend/supabase.md
 
   - caminho: knowledge/ferramentas/backend/firebase.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit 36b5bb1 registra a ficha de Firebase. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem commit 36b5bb1 já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: ficha de avaliação do Firebase; não prova adoção nem autoriza conta, custo ou dado pessoal."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1576,13 +1587,17 @@ documentos:
       quando: "Ao projetar backend ou app que exija serviços Google/Firebase, push, Crashlytics ou Analytics."
       nao_carregar_por_padrao: "Não carregar em projetos sem requisito Firebase; não implica adoção, criação de projeto ou habilitação de plano pago."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/ferramentas/backend/supabase.md
 
   - caminho: knowledge/ferramentas/backend/supabase.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit d721845 registra a ficha de Supabase. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem commit d721845 já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: ficha de avaliação do Supabase; não prova persistência real nem autoriza conta, chave ou custo."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1590,13 +1605,17 @@ documentos:
       quando: "Ao projetar ou manter aplicações que utilizem Supabase, Postgres, Auth, Storage ou Realtime."
       nao_carregar_por_padrao: "Não carregar em tarefas sem dependência de backend Supabase; não autoriza plano pago, produção ou alteração de dados."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/tecnologia/stack-de-referencia.md
 
   - caminho: knowledge/ferramentas/ci-cd/cloudflare.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit 6e178a8 registra a ficha de Cloudflare. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem commit 6e178a8 já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: ficha de avaliação da Cloudflare; não autoriza conta, DNS, deploy ou publicação."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1604,13 +1623,17 @@ documentos:
       quando: "Ao avaliar hospedagem, DNS, proteção de aplicações ou alternativas de execução na borda."
       nao_carregar_por_padrao: "Não carregar em tarefas sem impacto em rede ou hospedagem; não autoriza mudança de DNS, publicação ou contratação."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/ferramentas/hospedagem/vercel.md
 
   - caminho: knowledge/ferramentas/ci-cd/docker.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit 6e178a8 registra a ficha de Docker. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem commit 6e178a8 já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: ficha de avaliação do Docker; não prova isolamento real nem substitui ensaio com Docker Engine."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1618,6 +1641,7 @@ documentos:
       quando: "Ao configurar ambientes locais, testes de integração, imagens ou execução em contêineres."
       nao_carregar_por_padrao: "Não carregar em aplicações atendidas integralmente por serviços gerenciados; não implica provisionar servidor ou infraestrutura."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/operacao/devops-sre.md
 
@@ -1642,8 +1666,11 @@ documentos:
 
   - caminho: knowledge/ferramentas/comunicacao/google-workspace.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit 4391123 registra a ficha de comunicação e gestão Google. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem commit 4391123 já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: ficha de comunicação e gestão Google; não autoriza conta, acesso a dado pessoal ou custo."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -1651,13 +1678,17 @@ documentos:
       quando: "Ao preparar comunicação, reunião, relatório ou organizar documentos e rotinas administrativas."
       nao_carregar_por_padrao: "Não carregar em implementação técnica sem necessidade de comunicação; não autoriza enviar mensagens, acessar dados ou contratar Workspace."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/processos/governanca-e-aprovacoes.md
 
   - caminho: knowledge/ferramentas/design/figma.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit 4391123 registra a ficha de Figma. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem commit 4391123 já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: ficha de avaliação do Figma; não substitui teste com usuários nem autoriza conta ou custo."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1665,13 +1696,17 @@ documentos:
       quando: "Ao planejar telas, protótipos, fluxos visuais ou integrar decisões de design ao frontend."
       nao_carregar_por_padrao: "Não carregar em tarefas sem interface ou alteração visual; não substitui requisitos nem validação com usuários."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/tecnologia/frontend-web.md
 
   - caminho: knowledge/ferramentas/hospedagem/vercel.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit 8b67e78 registra atualização da ficha de Vercel no contexto da política de hospedagem. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem commit 8b67e78 já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: ficha de avaliação da Vercel; não autoriza conta, deploy, domínio ou publicação."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1679,13 +1714,17 @@ documentos:
       quando: "Ao comparar hospedagem, previews de PR, execução serverless ou restrições de plano."
       nao_carregar_por_padrao: "Não carregar em tarefas sem hospedagem web; não autoriza deploy, uso comercial em plano restrito ou contratação."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/operacao/hospedagem-por-cliente.md
 
   - caminho: knowledge/ferramentas/ia-dev/cursor.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Histórico do arquivo: commit 16d411d registra atualização da ficha de Cursor e das regras de tokens. A proveniência não comprova maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem commit 16d411d já registrada neste catálogo, tests/test_catalogo_coringa.py existente na árvore e docs/evidencias/vtx-300-lote-62-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 62 da VTX-300 em 2026-12-16, maturidade experimental — limite: ficha do Cursor e regras de tokens; não prova piloto real no editor nem autoriza conta ou custo."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1693,6 +1732,7 @@ documentos:
       quando: "Ao configurar ou diagnosticar Cursor, agentes locais, regras, skills ou uso do editor nos projetos."
       nao_carregar_por_padrao: "Não carregar em tarefas sem uso ou alteração do ambiente de desenvolvimento; não autoriza Cloud Agents ou consumo pago."
     referencias:
+      - tests/test_catalogo_coringa.py
       - knowledge/ferramentas/README.md
       - knowledge/templates/cursor/README.md
 

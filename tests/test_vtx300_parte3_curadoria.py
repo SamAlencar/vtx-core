@@ -43,10 +43,10 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (134, 30, 104))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (134, 20, 114))
         self.assertEqual(len(caminhos), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 30 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61
+        # Matriz histórica de 104 = 20 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61 + 10 no lote 62
         # com evidência formal/retrospectiva posterior à Parte 3.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
@@ -140,9 +140,21 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
             "knowledge/ferramentas/bibliotecas-e-recursos.md",
             "knowledge/design/principios-de-ux.md",
         }
+        promovidos_lote62 = {
+            "knowledge/ferramentas/README.md",
+            "knowledge/ferramentas/backend/appwrite.md",
+            "knowledge/ferramentas/backend/firebase.md",
+            "knowledge/ferramentas/backend/supabase.md",
+            "knowledge/ferramentas/ci-cd/cloudflare.md",
+            "knowledge/ferramentas/ci-cd/docker.md",
+            "knowledge/ferramentas/comunicacao/google-workspace.md",
+            "knowledge/ferramentas/design/figma.md",
+            "knowledge/ferramentas/hospedagem/vercel.md",
+            "knowledge/ferramentas/ia-dev/cursor.md",
+        }
         self.assertEqual(
             set(caminhos),
-            {x["caminho"] for x in pendentes} | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61,
+            {x["caminho"] for x in pendentes} | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62,
         )
         for item in pendentes:
             for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
