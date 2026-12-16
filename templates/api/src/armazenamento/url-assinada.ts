@@ -1,6 +1,26 @@
 import { randomUUID } from "node:crypto";
 
-const TTL_SEGUNDOS = 10 * 60;
+/**
+ * Teto de validade da URL assinada de upload: 2 horas, decidido por Samuel em
+ * 2026-12-15 22:53. É a validade fixa do `createSignedUploadUrl` do Supabase,
+ * que não aceita prazo menor nem revogação individual do token.
+ */
+export const VALIDADE_UPLOAD_ASSINADO_SEGUNDOS = 2 * 60 * 60;
+/**
+ * Margem entre o fim da validade da URL e o vencimento da reserva de cota.
+ * A reserva nasce antes da URL; sem margem, ela venceria com a URL ainda viva
+ * e a confirmação (download dos bytes, SHA-256 e RPC) disputaria o relógio.
+ */
+export const MARGEM_CONFIRMACAO_RESERVA_SEGUNDOS = 15 * 60;
+/** TTL da reserva: cobre toda a validade da URL mais a margem de confirmação. */
+export const TTL_RESERVA_UPLOAD_SEGUNDOS =
+  VALIDADE_UPLOAD_ASSINADO_SEGUNDOS + MARGEM_CONFIRMACAO_RESERVA_SEGUNDOS;
+/**
+ * Tolerância só na conferência do `expiresAt` devolvido pelo provedor: a
+ * validade fixa conta da emissão, posterior ao instante medido aqui, e os
+ * relógios podem divergir. Não amplia a validade real do token.
+ */
+const TOLERANCIA_RELOGIO_SEGUNDOS = 60;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type PrepararUploadAssinado = {
@@ -39,8 +59,11 @@ export type UploadAssinadoPreparado = {
 /**
  * Orquestração server-side preparatória. Não implementa adaptador de provedor:
  * todas as operações externas são injetadas e exercitadas por mocks nos testes.
- * A URL é um bearer secret e deve ser entregue somente ao usuário autorizado,
- * sem logging, persistência ou inclusão em telemetria.
+ * A URL é um bearer secret válido por 2 horas e sem revogação individual: deve
+ * ser entregue somente ao usuário autorizado, sem logging, persistência ou
+ * inclusão em telemetria. A reserva de cota vive 15 minutos além da URL para a
+ * confirmação não disputar o vencimento; a expiração em lote só libera a cota
+ * depois desse prazo.
  */
 export async function prepararUploadAssinado(
   entrada: PrepararUploadAssinado,
@@ -62,7 +85,7 @@ export async function prepararUploadAssinado(
     projectId: entrada.projectId,
     requestedBy: entrada.requestedBy,
     sizeBytes: entrada.sizeBytes,
-    ttlSeconds: TTL_SEGUNDOS,
+    ttlSeconds: TTL_RESERVA_UPLOAD_SEGUNDOS,
   });
   if (!UUID.test(reserva.reservationId)) {
     // A reserva já pode existir: tente liberá-la mesmo diante de resposta inválida.
@@ -82,7 +105,7 @@ export async function prepararUploadAssinado(
     const assinada = await deps.criarUrlAssinada({
       objectKey,
       contentType: entrada.contentType,
-      expiresInSeconds: TTL_SEGUNDOS,
+      expiresInSeconds: VALIDADE_UPLOAD_ASSINADO_SEGUNDOS,
       upsert: false,
     });
     if (
@@ -90,9 +113,9 @@ export async function prepararUploadAssinado(
       !assinada.signedUrl.startsWith("https://") ||
       !Number.isSafeInteger(assinada.expiresAt) ||
       assinada.expiresAt <= inicio ||
-      assinada.expiresAt > inicio + TTL_SEGUNDOS
+      assinada.expiresAt > inicio + VALIDADE_UPLOAD_ASSINADO_SEGUNDOS + TOLERANCIA_RELOGIO_SEGUNDOS
     ) {
-      throw new Error("provedor não confirmou URL HTTPS com validade máxima de 10 minutos");
+      throw new Error("provedor não confirmou URL HTTPS com validade máxima de 2 horas");
     }
     return {
       reservationId: reserva.reservationId,
