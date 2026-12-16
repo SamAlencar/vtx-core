@@ -46,7 +46,7 @@ Limitações do portão, nesta versão:
 
 ## 5. Exemplo
 
-PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e revisão independente na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. Na fase atual, o verificador autorizado mescla após os portões; `allow_auto_merge=false` e a proteção desabilitada são estado administrativo (VTX-250), não bloqueio. Na fase futura com clientes, a integração automática dependerá de `allow_auto_merge` habilitado e review autenticado por identidade diferente (VTX-227), além dos demais portões.
+PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e revisão independente na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. Na fase atual, o verificador autorizado mescla após os portões; o ruleset ativo exige PR e checks, mas ainda não exige aprovação nem resolução de conversas (VTX-250), e `allow_auto_merge=false` permanece desabilitado. Na fase futura com clientes, a integração automática dependerá de `allow_auto_merge` habilitado e review autenticado por identidade diferente (VTX-227), além dos demais portões.
 
 ## 6. Checklist
 
