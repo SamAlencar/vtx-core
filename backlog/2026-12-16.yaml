@@ -997,7 +997,16 @@ tarefas:
       real autorizado, destino externo independente já disponível,
       inventário/cobertura de ativos fora do Git, classificação/frequência/
       retenção por classe, metas de RPO/RTO (destino com custo é A2) e
-      ensaio operacional de restauração documentado. Sem custo, conta,
+      ensaio operacional de restauração documentado. Ensaio local em
+      repositório descartável executado em 16/12/2026 (parcial nomeada,
+      dados sintéticos): backup pelo script, perda simulada de
+      origem/trabalho/espelho, restauração só do bundle com clone -b main
+      (bundle de espelho não carrega HEAD simbólico utilizável), HEAD,
+      hashes SHA-256 dos arquivos, branch e tag conferidos, fsck e bundle
+      verify ok, bundle truncado recusado; 2 testes novos em
+      tests/test_backup.py (10 no arquivo) e evidência em
+      docs/evidencias/vtx-251-ensaio-restauracao-2026-12-16.md. Tempos
+      observados em repo sintético minúsculo não são meta/SLA. Sem custo, conta,
       credencial, segredo, dado pessoal ou alteração de produção. Status permanece em andamento; ROADMAP
       regenerado só pelo gerador oficial.
   - id: VTX-148
@@ -1218,3 +1227,25 @@ tarefas:
       gerador oficial scripts/gerar_roadmap.py. Sem custo,
       publicação, deploy, segredo, dado pessoal ou A2 executado.
       Produtor não mescla.
+  - id: VTX-165
+    titulo: "Métricas de produto SaaS (pagantes, churn, custo de IA por projeto)"
+    area: "Operação"
+    status: "concluído"
+    responsavel: "agente-revisor-vtx"
+    notas: |
+      Samuel liberou a VTX-165 em 2026-12-16 09:11
+      America/Sao_Paulo, supersedendo a parte da A2-2026-002 que a
+      mantinha aguardando. Aceite (plano de eventos e consultas)
+      entregue no PR #549: plano de eventos fechado (7 tipos) e
+      consultas Postgres em
+      knowledge/operacao/metricas-produto-saas.md, política pura
+      fail-closed core/metricas_saas.py, testes sintéticos em
+      tests/test_metricas_produto_saas.py e evidência em
+      docs/evidencias/vtx-165-metricas-produto-saas-2026-12-16.md.
+      Revisor ressincronizou com a main vigente, corrigiu CI e
+      achados no próprio PR, regenerou o ROADMAP só pelo gerador
+      oficial scripts/gerar_roadmap.py e mesclou após CI verde e
+      veredito na HEAD final exata. Nenhuma tabela, painel, conta
+      ou ferramenta criada; nenhum número real afirmado; sem dado
+      pessoal, custo, segredo ou publicação. Definições podem ser
+      revistas quando o alpha existir, sem reabrir esta tarefa.

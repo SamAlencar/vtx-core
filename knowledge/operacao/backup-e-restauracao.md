@@ -133,4 +133,16 @@ snapshots, refs e falhas. O teste automatizado usa repositórios Git locais
 descartáveis. O aceite operacional exige execução sobre o manifesto real e
 restauração independente documentada.
 
+Ensaio local executado em 2026-12-16 (parcial nomeada, dados sintéticos):
+backup pelo script, perda simulada da origem/trabalho/espelho e restauração
+só do bundle em repositório descartável, com HEAD, arquivos (SHA-256),
+branch e tag conferidos e bundle corrompido recusado. Procedimento de
+restauração: `git clone -b <branch> <bundle> <destino>` — o bundle de
+espelho não carrega HEAD simbólico utilizável, então a branch é escolhida
+explicitamente — seguido de `git fsck --full --strict` e
+`git bundle verify`. Evidência e limites:
+`docs/evidencias/vtx-251-ensaio-restauracao-2026-12-16.md`; regressão em
+`tests/test_backup.py`. Manifesto real, destino externo e metas de RPO/RTO
+seguem pendentes (custo é A2).
+
 Backup sem ensaio de restauração é esperança, não backup.

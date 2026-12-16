@@ -68,6 +68,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | configurar Git e CI/CD | [Git e CI/CD](engenharia/git-e-ci-cd.md) |
 | revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md), [auditoria de uso de acessos](seguranca/auditoria-de-acessos.md), [sandbox local para código de IA](seguranca/sandbox-codigo-ia.md) (VTX-147) e [relatório Gitleaks do núcleo](seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md) |
 | instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
+| medir pagantes, churn e custo de IA por projeto | [Métricas de produto SaaS](operacao/metricas-produto-saas.md) (VTX-165) |
 | responder a incidente operacional | [Runbook de incidentes](operacao/incidentes.md) |
 | medir tokens, controlar franquia e BYOK | [Medição de tokens, franquia e BYOK](engenharia/ia/medicao-tokens-byok.md) (VTX-149) |
 | mandar dado pessoal para um provedor de IA sem vazar | [Privacidade em IA](conformidade/ia-privacidade.md) (VTX-150) e [LGPD e compliance](seguranca/lgpd-compliance.md) |
@@ -122,6 +123,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 118 | [Receita de domínio — Pagamentos BR (VTX-274)](ferramentas/receitas/pagamentos-br.md) | Ferramentas | v1 | 2026-12-16 |
 | 119 | [Receita de domínio — IFC/BIM (VTX-274)](ferramentas/receitas/ifc.md) | Ferramentas | v1 | 2026-12-16 |
 | 120 | [Receita de domínio — Diagramas (VTX-274)](ferramentas/receitas/diagramas.md) | Ferramentas | v1 | 2026-12-16 |
+| 121 | [Métricas de produto SaaS (pagantes, churn, custo de IA por projeto)](operacao/metricas-produto-saas.md) | Operação | v1 | 2026-12-16 |
 | 14 | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) | Processos | v1 | 2026-10-18 |
 | 15 | [Scrum e Kanban adaptados a agentes](processos/scrum-kanban-agentes.md) | Processos | v1 | 2026-10-18 |
 | 16 | [Operação de agentes: prompts, contexto e memória](processos/operacao-de-agentes.md) | Processos | v1 | 2026-10-19 |
@@ -342,7 +344,7 @@ O lote 38 conferiu a cobertura do catálogo após a retificação do lote 37: os
 
 ### VTX-251 — redação de origem em falhas do backup
 
-O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git`) quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). O ensaio externo e o aceite operacional permanecem pendentes.
+O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git`) quando o Git falha, mantendo o resultado como falha. Regressão sintética em `tests/test_backup.py`; evidência e limites operacionais em [VTX-251 — redação de origem](../docs/evidencias/vtx-251-redacao-origem-2026-12-16.md). Ensaio local de restauração em repositório descartável executado em 2026-12-16 (perda simulada, restauração só do bundle com `-b main`, HEAD/arquivos/branch/tag conferidos, bundle corrompido recusado): evidência em [VTX-251 — ensaio de restauração](../docs/evidencias/vtx-251-ensaio-restauracao-2026-12-16.md). O ensaio externo com manifesto real, destino externo e metas de RPO/RTO (custo é A2) e o aceite operacional permanecem pendentes; VTX-251 segue parcial.
 
 ## Evidências de tarefas
 

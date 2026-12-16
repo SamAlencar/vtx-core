@@ -1801,13 +1801,13 @@ tarefas:
   fase: F13
   area: Operação
   prioridade: 111
-  status: aguardando
+  status: concluído
   tamanho: P
   entregavel: knowledge/operacao/metricas-produto-saas.md
   depende_de:
   - VTX-022
   - VTX-149
-  notas: 'Eventos e painel das métricas do briefing com ferramenta grátis/auto-hospedada, sem dados pessoais. Aceite: plano de eventos e consultas. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Eventos e painel das métricas do briefing com ferramenta grátis/auto-hospedada, sem dados pessoais. Aceite: plano de eventos e consultas. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Revisão independente em 2026-12-16 (PR #549): pacote produzido, mas NÃO aprovado nem mesclado — a A2-2026-002 libera só VTX-143–154, 157, 159, 163 e 164 e mantém a VTX-165 aguardando decisão do Samuel; status revertido para aguardando até liberação expressa. Samuel liberou a VTX-165 em 2026-12-16 09:11 America/Sao_Paulo, supersedendo a parte da A2-2026-002 que a mantinha aguardando; pacote ressincronizado, revisado e mesclado no PR #549. Aceite entregue: plano de eventos (7 tipos) e consultas Postgres em knowledge/operacao/metricas-produto-saas.md, política fail-closed core/metricas_saas.py e testes sintéticos; sem tabela, painel, conta, dado pessoal ou custo.'
 
 - id: VTX-166
   titulo: 'Corrigir links quebrados, INDEX e o gerador do roadmap (auditoria P0 item 5)'
@@ -2732,7 +2732,7 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: knowledge/operacao/backup-e-restauracao.md + script de espelho + registro de ensaio
-  notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-05. Cópia dos repositórios fora do GitHub e restauração ensaiada em repositório descartável, sem acesso ao GitHub original. O script agora registra data do snapshot, data do commit mais recente recuperável, RPO aproximado para histórico Git, RTO isolado da restauração, tamanho do bundle e integridade; testes sintéticos cobrem os campos. Este incremento não comprova backup externo operacional nem mede dados não commitados. Permanecem pendentes execução com manifesto real e destino externo já disponível, classificação/frequência/retenção por classe validada, evidência de restauração completa e desvios observados. Metas desejadas por classe não são presumidas. Destino de backup com custo é A2. Aceite: restauração completa documentada, com data, ativo, integridade, tempo medido, desvios e evidência sanitizada.'
+  notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-05. Cópia dos repositórios fora do GitHub e restauração ensaiada em repositório descartável, sem acesso ao GitHub original. O script agora registra data do snapshot, data do commit mais recente recuperável, RPO aproximado para histórico Git, RTO isolado da restauração, tamanho do bundle e integridade; testes sintéticos cobrem os campos. Este incremento não comprova backup externo operacional nem mede dados não commitados. Ensaio local de restauração em repositório descartável executado em 16/12/2026 (parcial nomeada): perda simulada da origem/trabalho/espelho, restauração só do bundle com clone -b main, HEAD/arquivos SHA-256/branch/tag conferidos, bundle corrompido recusado; evidência docs/evidencias/vtx-251-ensaio-restauracao-2026-12-16.md e testes em tests/test_backup.py. Permanecem pendentes execução com manifesto real e destino externo já disponível, classificação/frequência/retenção por classe validada, evidência de restauração completa operacional e desvios observados. Metas desejadas por classe não são presumidas. Destino de backup com custo é A2. Aceite: restauração completa documentada, com data, ativo, integridade, tempo medido, desvios e evidência sanitizada.'
 
 - id: VTX-252
   titulo: 'Varredura de segredos no histórico completo'
