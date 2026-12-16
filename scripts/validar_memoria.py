@@ -90,6 +90,43 @@ def validar_arquivo(caminho, hoje=None, permitir_modelo=False):
     return erros
 
 
+def validar_checkpoint(caminho):
+    """Valida se um checkpoint ativo permite retomada sem a conversa anterior."""
+    caminho = Path(caminho)
+    texto = caminho.read_text(encoding="utf-8")
+    campos = (
+        "Incremento / tarefa",
+        "Objetivo atual",
+        "Feito com evidência",
+        "Próximo passo exato",
+        "Não repetir",
+        "Bloqueios",
+    )
+    estado = re.search(r"^- Estado: (ativo|inativo)\\s*$", texto, re.MULTILINE)
+    if not estado:
+        return [f"{caminho}: Estado deve ser 'ativo' ou 'inativo'"]
+    if estado.group(1) == "inativo":
+        return []
+    erros = []
+    for campo in campos:
+        encontrados = re.findall(
+            rf"^- {re.escape(campo)}: (.+?)\\s*$", texto, re.MULTILINE
+        )
+        if len(encontrados) != 1:
+            erros.append(f"{caminho}: checkpoint ativo exige exatamente um campo '{campo}'")
+        elif not encontrados[0].strip() or "<" in encontrados[0] or ">" in encontrados[0]:
+            erros.append(f"{caminho}: campo '{campo}' vazio ou placeholder")
+    atualizado = re.findall(r"^- Atualizado em: (\\S+)\\s*$", texto, re.MULTILINE)
+    if len(atualizado) != 1:
+        erros.append(f"{caminho}: checkpoint ativo exige exatamente um 'Atualizado em'")
+    else:
+        try:
+            date.fromisoformat(atualizado[0])
+        except ValueError:
+            erros.append(f"{caminho}: 'Atualizado em' deve usar AAAA-MM-DD")
+    return erros
+
+
 def validar_memoria(caminho, hoje=None, permitir_modelo=False):
     caminho = Path(caminho)
     arquivos = sorted(caminho.glob("*.md")) if caminho.is_dir() else [caminho]
