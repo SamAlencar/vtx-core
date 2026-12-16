@@ -16,6 +16,7 @@ DOCUMENTOS = {
     "plano": "docs/plano.md",
     "runbook": "docs/runbook.md",
     "suporte": "docs/suporte.md",
+    "encerramento": "docs/checklist-encerramento.md",
     "instrucoes": "docs/instrucoes-template.md",
 }
 
@@ -50,7 +51,7 @@ def promover_perfil_cliente_alto(destino: Path) -> None:
             raise AssertionError(f"{relativo}: esperado exatamente um bloco vtx-contract")
         contrato = yaml.safe_load(correspondencias[0].group(2))
         contrato.update(perfil)
-        if nome in {"runbook", "suporte"}:
+        if nome in {"runbook", "suporte", "encerramento"}:
             contrato["aplicabilidade"] = "aplicavel"
             contrato.pop("justificativa", None)
         if nome in {"arquitetura", "runbook"}:
