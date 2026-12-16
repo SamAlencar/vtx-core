@@ -2225,10 +2225,10 @@ tarefas:
   fase: F7
   area: Diretrizes
   prioridade: 81
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: agents/
-  notas: 'Fusão das VTX-039 a VTX-046 e VTX-182 (auditoria §5). Objetivo: detalhar o papel que a lacuna exigir, sem criar camada paralela às regras já existentes. Arquivos afetados: agents/*.md e, se ainda fizer sentido, a tabela de Recursos. Critério de aceite: um projeto real justifica o detalhe; as tarefas 039 a 046 e 182 permanecem canceladas.'
+  notas: 'Fusão das VTX-039 a VTX-046 e VTX-182 (auditoria §5). Objetivo: detalhar o papel que a lacuna exigir, sem criar camada paralela às regras já existentes. Arquivos afetados: agents/*.md e, se ainda fizer sentido, a tabela de Recursos. Critério de aceite: um projeto real justifica o detalhe; as tarefas 039 a 046 e 182 permanecem canceladas. Concluída com evidência em 2026-12-16: a operação real do vtx-core em 2026-12-15 mostrou a lacuna — agents/revisor.md proibia alterar a implementação revisada e fazer merge, contra a decisão de Samuel de o revisor corrigir o PR em revisão (inclusive CI vermelho), sincronizar, regenerar o ROADMAP pelo gerador oficial, registrar a correção, dar veredito na HEAD final exata e mesclar sequencialmente. Detalhe pontual só em agents/revisor.md, evidência em docs/evidencias/vtx-207-lacuna-revisor-2026-12-15.md, contrato em tests/test_papel_revisor.py; VTX-039 a VTX-046 e VTX-182 conferidas canceladas no mestre. Identidade distinta do revisor segue na VTX-227. Sem A2, custo, conta, segredo, dado pessoal ou publicação.'
 
 - id: VTX-208
   titulo: Tratar o alerta de npm audit do template web-next (postcss no Next)

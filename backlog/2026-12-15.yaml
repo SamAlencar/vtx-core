@@ -1084,3 +1084,31 @@ tarefas:
       aceite. VTX-206 concluída com evidência; ROADMAP regenerado só pelo
       gerador oficial no mesmo diff. Sem A2, custo, conta nova, segredo,
       dado pessoal ou publicação; produtor não mescla.
+
+  - id: VTX-207
+    titulo: "Detalhar agents/*.md quando um projeto real mostrar a lacuna"
+    area: "Diretrizes"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência: a operação real do vtx-core em 2026-12-15
+      mostrou a lacuna — agents/revisor.md dizia que o revisor não altera
+      a implementação revisada e não faz merge manual, contra a decisão
+      de Samuel (2026-12-15) de o revisor corrigir o PR em revisão,
+      inclusive CI vermelho, sincronizar com a main, regenerar o ROADMAP
+      somente pelo gerador oficial, registrar a correção, dar veredito
+      na HEAD final exata e mesclar sequencialmente, sem devolver ao
+      produtor, ampliar escopo ou executar A2. Detalhe pontual só em
+      agents/revisor.md, sem camada paralela e sem tocar a tabela de
+      Recursos; evidência em
+      docs/evidencias/vtx-207-lacuna-revisor-2026-12-15.md e contrato em
+      tests/test_papel_revisor.py (correção/merge autorizados nas
+      condições decididas, proibição antiga ausente, produtor não revisa
+      nem mescla o próprio PR, limites A2/A3 preservados). VTX-039 a
+      VTX-046 e VTX-182 conferidas canceladas no mestre sobre a main
+      6804e376; nenhuma reaberta. Identidade distinta do revisor segue
+      na VTX-227. ROADMAP regenerado somente pelo gerador oficial
+      scripts/gerar_roadmap.py no mesmo diff pelo revisor, se a paridade
+      o exigir. Sujeita a CI verde e veredito independente na HEAD final
+      exata antes do merge sequencial. Sem A2, custo, conta, segredo,
+      dado pessoal ou publicação. Produtor não mescla.
