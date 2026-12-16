@@ -54,3 +54,30 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-150
+    titulo: "Privacidade em IA: retenção zero, não treino e LGPD nos prompts"
+    area: "Conformidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 025e7a14.
+      Entregável knowledge/conformidade/ia-privacidade.md fecha o
+      item da VTX-031 §2.7: checklist por provedor x modelo x
+      endpoint (não treino, retenção zero aprovada, retenção de zero
+      dias, DPA, mecanismo de transferência internacional,
+      subprocessadores, região, exclusão, BYOK com titular da conta,
+      fonte e revisão de 180 dias) e regra de minimização com
+      classes sintético/pessoal/sensível. Política pura fail-closed
+      em core/privacidade_ia.py (pendências do provedor, redação de
+      CPF/e-mail/telefone/cartão só com tipo e contagem, decisão de
+      envio) com testes sintéticos em tests/test_privacidade_ia.py;
+      evidência em docs/evidencias/vtx-150-ia-privacidade-2026-12-16.md;
+      INDEX 109 e roteamento no mesmo pacote; registro no
+      catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 2
+      nomeado). Limites: nenhum provedor pré-aprovado — conta, DPA e
+      ZDR reais são A2 do Samuel; redator no harness é do projeto
+      concreto; VTX-148 fechamento formal no PR #517. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
+      novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.

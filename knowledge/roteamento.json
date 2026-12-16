@@ -768,6 +768,40 @@
       "exemplo_canonico": "knowledge/processos/orquestracao-cursor.md",
       "quando_nao_usar": "Não cria labels, contas nem agentes; não substitui o fluxo especializado do tipo de projeto.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/conformidade/ia-privacidade.md",
+      "gatilhos": [
+        "privacidade em IA",
+        "retenção zero ZDR",
+        "não treino do provedor",
+        "minimização de dados no prompt"
+      ],
+      "palavras_chave": [
+        "privacidade",
+        "LGPD",
+        "ZDR",
+        "retenção zero",
+        "não treino",
+        "minimização",
+        "BYOK",
+        "prompt"
+      ],
+      "papel": "especialistas",
+      "stack": [
+        "Markdown",
+        "Python",
+        "LGPD"
+      ],
+      "pre_requisitos": [
+        "classe do dado definida",
+        "registro do provedor conferido na fonte"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/conformidade/ia-privacidade.md",
+      "quando_nao_usar": "Não aprova provedor nem substitui DPA/ZDR reais; contratação é decisão do Samuel.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -874,6 +908,10 @@
     {
       "consulta": "orquestrar issues com labels e agentes de nuvem por tipo de projeto",
       "esperado": "knowledge/processos/orquestracao-cursor.md"
+    },
+    {
+      "consulta": "checklist de privacidade para provedor de IA com retenção zero e minimização no prompt",
+      "esperado": "knowledge/conformidade/ia-privacidade.md"
     }
   ],
   "fora_roteamento": [
