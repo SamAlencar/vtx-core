@@ -3178,10 +3178,33 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 59
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/processos/concorrencia-e-filas.md + tests/test_concorrencia_tarefas.py
-  notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), lacuna de coordenação operacional. Não redefinir isolamento entre clientes/arquivos/credenciais já estabelecido pela ADR VTX-175 em knowledge/seguranca/isolamento-clientes.md. Delimitar concorrência por recurso, filas, prioridade, locks, timeout de lock, prevenção de deadlock, liberação após falha e retomada. Aceite: testes concorrentes demonstram ordenação determinística, ausência de execução simultânea em recurso exclusivo e liberação/retomada após falha.'
+  notas: >-
+    Origem: análise estrutural documentada no PR #154 (13/12/2026), lacuna de
+    coordenação operacional. Não redefinir isolamento entre
+    clientes/arquivos/credenciais já estabelecido pela ADR VTX-175 em
+    knowledge/seguranca/isolamento-clientes.md. Delimitar concorrência por
+    recurso, filas, prioridade, locks, timeout de lock, prevenção de deadlock,
+    liberação após falha e retomada. Aceite: testes concorrentes demonstram
+    ordenação determinística, ausência de execução simultânea em recurso
+    exclusivo e liberação/retomada após falha. Concluída com evidência em
+    2026-12-15 pelo PR #469 (merge f7d06462, revisão independente e CI verde na
+    HEAD aprovada 893f8c82): knowledge/processos/concorrencia-e-filas.md define
+    fila por prioridade/FIFO, seleção sem head-of-line blocking, limites de
+    WIP, locks por recurso, timeout, ordem canônica, prevenção de deadlock,
+    liberação, retry, retomada, quarentena e limites de telemetria, preservando
+    a fronteira da ADR VTX-175; tests/test_concorrencia_tarefas.py (9 métodos)
+    cobre ordenação estável, exclusão mútua, timeout, aquisição canônica
+    concorrente, liberação após exceção, retomada e liberação de aquisição
+    parcial; documento registrado no INDEX e no roteamento. Reconciliação de
+    2026-12-16 (PR #553): o mestre ainda registrava 'a fazer' embora o diário
+    de 2026-12-15 já tivesse a única entrada 'concluído' da tarefa e o ROADMAP
+    gerado já a excluísse das pendências; esta correção alinha só o mestre,
+    sem nova entrada de diário nem alteração manual do ROADMAP. Limite nomeado:
+    ensaios sintéticos em memória não comprovam broker, persistência
+    distribuída ou execução multi-host.
 - id: VTX-299
   titulo: 'Validar paridade funcional dos agentes entre runtimes'
   fase: F8
