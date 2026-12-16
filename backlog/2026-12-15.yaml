@@ -432,7 +432,7 @@ tarefas:
   - id: VTX-288
     titulo: "Métricas operacionais da software house"
     area: "Qualidade"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-produtor-vtx"
     notas: |
       Pacote completo do aceite mestre neste PR: catálogo em
@@ -450,11 +450,13 @@ tarefas:
       operacional, com atribuição de causa na VTX-254. Testes em
       tests/test_metricas_software_house.py cobrem campos obrigatórios por
       indicador, escopo, fronteira, fontes, ausência e consolidação.
-      INDEX atualizado para v2. Parcial formal nomeada: falta apenas o
-      fechamento (marcar concluído neste diário e regenerar o ROADMAP
-      somente pelo gerador oficial scripts/gerar_roadmap.py no mesmo
-      diff), a fazer pelo revisor independente antes do merge, pois o
-      produtor trabalhou pela API sem executar código do clone; por isso
-      o status segue em andamento e o ROADMAP não muda neste commit. Sem
+      INDEX atualizado para v2. Fechamento formal aplicado pelo revisor
+      independente neste mesmo PR: status concluído neste diário e
+      ROADMAP regenerado somente pelo gerador oficial
+      scripts/gerar_roadmap.py no mesmo diff. Revisão conferiu o aceite
+      mestre contra o catálogo (cinco indicadores, campos completos,
+      fronteira VTX-254) e rodou os 7 testes do contrato localmente.
+      VTX-288 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial. Sem
       A2, custo, publicação, segredo, dado pessoal ou alteração
       administrativa. Produtor não mescla.
