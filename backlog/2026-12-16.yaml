@@ -876,3 +876,31 @@ tarefas:
       custo, conta, segredo, dado pessoal ou publicação. ROADMAP
       somente pelo gerador oficial scripts/gerar_roadmap.py. Produtor
       não mescla.
+  - id: VTX-145
+    titulo: "Skill IFC no backend (IfcOpenShell 0.9, validação e IDS)"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main f4e648d7.
+      Skill .cursor/skills/ifc-python/ e receitas
+      core/vtx_ifc/receitas.py (leitura, criação, Psets, IDS/XSD,
+      diff por GlobalId) já estavam na main com pins
+      ifcopenshell==0.9.0.post1/ifctester==0.9.0; este pacote fecha
+      as lacunas restantes: dimensão NaN/infinita recusada (antes
+      atravessava a guarda v <= 0), esquema validado em tempo de
+      execução incluindo IFC4X3_ADD2 que a skill já mandava usar,
+      nome vazio/só espaços recusado em modelo e parede, parede
+      sem pavimento com erro claro e sem efeito colateral (antes
+      IndexError após criar a entidade) e diff ordenado por
+      GlobalId. Seis testes novos em tests/test_ifc_python.py
+      (16 no arquivo); skill reconciliada. Evidência em
+      docs/evidencias/vtx-145-fechamento-skill-ifc-2026-12-16.md.
+      ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Limites nomeados: IDS/modelo de
+      cliente real e validação de cada alteração real seguem fora
+      do aceite (checklist da skill); dependência VTX-143 com
+      documento na main e fechamento no PR #513. Sem A2 novo
+      (A2-2026-002 já registrada), custo, conta, segredo, dado
+      pessoal, publicação ou deploy. Produtor não mescla.
