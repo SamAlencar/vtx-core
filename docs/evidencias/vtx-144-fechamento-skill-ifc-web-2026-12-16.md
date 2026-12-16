@@ -7,8 +7,8 @@ Data: 2026-12-16 · Base: main `a18e87ad5969c4579becf144342bf20445f43926`
 
 Skill `.cursor/skills/ifc-web/` com exemplo mínimo testado localmente,
 carregar/navegar/selecionar/extrair propriedades, licenças confirmadas e
-pins registrados. Dependências: VTX-143 (domínio BIM/IFC, fechamento no
-#513, mesclado) e VTX-026 (frontend; a integração no app hospedeiro é limite
+pins registrados. Dependências: VTX-143 (domínio BIM/IFC, fechamento no PR
+513, mesclado) e VTX-026 (frontend; a integração no app hospedeiro é limite
 nomeado, não o aceite desta skill). `A2-2026-002` já registrada libera a
 base técnica F13; nenhum A2 novo.
 
