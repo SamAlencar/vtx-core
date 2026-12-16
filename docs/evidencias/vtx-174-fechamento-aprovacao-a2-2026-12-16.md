@@ -50,9 +50,12 @@ temporariamente, isso republicaria o segredo no próprio backlog.
 - Conferência textual e sintática dos arquivos preparados (produtor só
   pela API, sem executar clone local); suíte, ruff e paridade do ROADMAP
   pelo CI do PR na HEAD exata.
-- ROADMAP regenerado somente pelo gerador oficial
-  `scripts/gerar_roadmap.py` no mesmo diff pelo revisor, se a paridade
-  divergir (74 → 73 pendentes esperado); nenhuma edição manual.
+- ROADMAP conferido pelo revisor somente pelo gerador oficial
+  `scripts/gerar_roadmap.py`, a partir de arquivos obtidos pela API:
+  saída idêntica à versionada (74 pendentes; a VTX-174 já estava fora
+  pelo status efetivo do diário de 2026-12-05, PR #61 — este pacote
+  reconcilia o mestre defasado, sem reduzir a contagem); nenhuma
+  edição manual.
 
 ## Limites nomeados (fora do aceite)
 
