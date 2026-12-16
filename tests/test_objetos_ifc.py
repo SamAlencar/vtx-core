@@ -1,4 +1,4 @@
-"""Testes da camada de objetos IFC <-> JSON (VTX-152, parte 1)."""
+"""Testes da camada de objetos IFC <-> JSON (VTX-152, partes 1 e 2)."""
 import json
 import pathlib
 import tempfile
@@ -155,6 +155,40 @@ class TestObjetos(unittest.TestCase):
         objs[self.p1.GlobalId]["psets"]["Pset_WallCommon"].pop("IsExternal")
         self.o.aplicar(self.f, list(objs.values()))
         self.assertFalse(ids())
+
+    def test_aplicar_diferenca_envia_so_alterados(self):
+        antes = self.o.extrair(self.f)
+        depois = json.loads(json.dumps(antes))
+        alvo = next(x for x in depois if x["globalid"] == self.p2.GlobalId)
+        alvo["nome"] = "P2-diff"
+        alvo["psets"]["Pset_WallCommon"] = {"IsExternal": False}
+        res = self.o.aplicar_diferenca(self.f, antes, depois)
+        self.assertEqual(res["erros"], [])
+        self.assertEqual((res["enviados"], res["alterados"]), (1, 1))
+        self.assertEqual(res["inalterados"], len(antes) - 1)
+        self.assertEqual(res["destaque"]["alterados"], [self.p2.GlobalId])
+        y = self.por_id(self.o.extrair(self.f))[self.p2.GlobalId]
+        self.assertEqual(y["nome"], "P2-diff")
+        self.assertIs(y["psets"]["Pset_WallCommon"]["IsExternal"], False)
+
+    def test_aplicar_diferenca_sem_mudanca_nao_envia_nada(self):
+        antes = self.o.extrair(self.f)
+        res = self.o.aplicar_diferenca(self.f, antes, json.loads(json.dumps(antes)))
+        self.assertEqual((res["enviados"], res["alterados"], res["erros"]), (0, 0, []))
+        self.assertEqual(res["inalterados"], len(antes))
+
+    def test_aplicar_diferenca_recusa_adicionado_sem_mutar(self):
+        antes = self.o.extrair(self.f)
+        depois = json.loads(json.dumps(antes))
+        depois[0]["nome"] = "não pode aplicar"
+        extra = json.loads(json.dumps(depois[0]))
+        extra["globalid"] = "novoElemento0000000001"
+        depois.append(extra)
+        texto = self.f.to_string()
+        res = self.o.aplicar_diferenca(self.f, antes, depois)
+        self.assertEqual((res["enviados"], res["alterados"]), (0, 0))
+        self.assertEqual(res["erros"][0]["codigo"], "criacao_exclusao_fora_da_camada")
+        self.assertEqual(self.f.to_string(), texto)
 
     @unittest.skipUnless(TEK_MODEL.exists(), "tekto-model não clonado (só local)")
     def test_tipo_do_tek_model(self):
