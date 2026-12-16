@@ -585,6 +585,17 @@ tarefas:
       inalterado (status efetivo segue pendente); regenerar só pelo
       gerador oficial se o revisor exigir. Sem custo, deploy,
       segredo, dado pessoal ou publicação. Produtor não mescla.
+      Reconciliação em seguida sobre a main 7ae21b72 (45 pendentes): a
+      cobertura contínua já entregue foi registrada na seção 11 de
+      docs/auditorias/exposicao-publica-classificacao.md e na nota da
+      VTX-302 em backlog/projeto.yaml, que ainda a listava como
+      pendente. Workflow vtx-302-auditar-superficies.yml sem runs até
+      aqui (primeiro agendamento 06:23 UTC pendente); testes do auditor
+      5/5 locais. Restante é só A2 de Samuel: secret scanning/push
+      protection, proteção de branch e token de leitura. VTX-302 segue
+      parcial nomeada em andamento; ROADMAP inalterado (status efetivo
+      pendente). Sem custo, segredo, dado pessoal ou publicação.
+      Produtor não mescla nem revisa o próprio PR.
   - id: VTX-164
     titulo: "Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)"
     area: "Domínio BIM"
