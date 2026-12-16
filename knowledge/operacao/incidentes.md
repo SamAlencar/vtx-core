@@ -129,6 +129,12 @@ Consulte [Governança e aprovações](../processos/governanca-e-aprovacoes.md) e
   corresponde ao commit esperado; campos visíveis limitam-se aos campos sanitizados
   previstos; não há conteúdo não autorizado. Registrar horário de recuperação e defasagem.
   Se fonte ou workflow não puder ser validado, manter aberto.
+- **Exemplo de registro sanitizado:** `incidente_id: INC-EXEMPLO-001; ativo: painel;
+  severidade: SEV-3; resumo: "atualização pública defasada em relação ao commit
+  esperado"; responsavel_incidente: RI; responsavel_tecnico: DevOps/SRE;
+  tempos_observados: {triagem_segundos: null, recuperacao_segundos: null};
+  evidencia_sanitizada: "ID público do workflow e hash do commit esperado"`.
+  Exemplo fictício, sem segredo, dado pessoal ou URL privada.
 
 ### 6.2 CI quebrado ou não iniciado
 
@@ -143,6 +149,12 @@ Consulte [Governança e aprovações](../processos/governanca-e-aprovacoes.md) e
 - **Recuperação/encerramento:** workflow volta a disparar e checks exigidos ficam verdes na
   HEAD exata; mudança de código exige revisão independente válida nessa HEAD. Registrar
   run IDs e causa. CI verde não autoriza deploy.
+- **Exemplo de registro sanitizado:** `incidente_id: INC-EXEMPLO-002; ativo: ci;
+  severidade: SEV-3; resumo: "check obrigatório vermelho em PR";
+  responsavel_incidente: RI; responsavel_tecnico: DevOps/SRE;
+  tempos_observados: {triagem_segundos: null, recuperacao_segundos: null};
+  evidencia_sanitizada: "nome do check, run ID e HEAD pública"`.
+  Exemplo fictício, sem segredo, dado pessoal ou log bruto.
 
 ### 6.3 Segredo vazado ou suspeita de comprometimento
 
@@ -160,6 +172,12 @@ Consulte [Governança e aprovações](../processos/governanca-e-aprovacoes.md) e
   responsável autorizado, dependências atualizadas, teste mínimo sem revelar valores,
   escopo revisado e exposição removida/contida. Registrar timestamps e IDs de rotação,
   nunca o segredo. Sem confirmação de revogação/escopo, manter aberto e escalado.
+- **Exemplo de registro sanitizado:** `incidente_id: INC-EXEMPLO-003; ativo: identidade;
+  severidade: SEV-1; resumo: "suspeita de exposição de credencial em artefato";
+  responsavel_incidente: RI; responsavel_tecnico: titular autorizado;
+  escalacao: {samuel: solicitada, motivo: "suspeita de comprometimento"};
+  evidencia_sanitizada: "tipo genérico, local e intervalo temporal, sem o valor"`.
+  Exemplo fictício, sem segredo, dado pessoal ou valor de credencial.
 
 ### 6.4 Conta operacional bloqueada
 
@@ -176,6 +194,12 @@ Consulte [Governança e aprovações](../processos/governanca-e-aprovacoes.md) e
   menor privilégio e MFA/política aplicável permanecem; operação mínima é validada sem
   expor credenciais; tarefa retoma com autorização adequada. Registrar identidade técnica
   de forma não sensível e resultado.
+- **Exemplo de registro sanitizado:** `incidente_id: INC-EXEMPLO-004; ativo: identidade;
+  severidade: SEV-2; resumo: "conta operacional sem acesso pelo fluxo oficial";
+  responsavel_incidente: RI; responsavel_tecnico: titular autorizado;
+  tempos_observados: {triagem_segundos: null, recuperacao_segundos: null};
+  evidencia_sanitizada: "serviço, função afetada e código de erro sanitizado"`.
+  Exemplo fictício, sem segredo, dado pessoal ou identificador de conta.
 
 ## 7. Comunicação, tempos e pós-incidente
 

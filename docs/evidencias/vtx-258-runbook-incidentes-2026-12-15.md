@@ -11,7 +11,8 @@ Escopo: runbook documental e teste de contrato; nenhuma operação real foi exec
   critérios de recuperação e encerramento para painel parado, CI quebrado,
   segredo vazado e conta operacional bloqueada.
 - Modelo YAML de registro incluído no runbook, com timestamps, linha do tempo,
-  tempos observados, decisão A2 e evidência sanitizada.
+  tempos observados, decisão A2 e evidência sanitizada; cada um dos quatro cenários
+  traz ainda um exemplo de registro sanitizado e fictício, sem segredo ou dado pessoal.
 - tests/test_vtx258_incidentes.py: testes de contrato para ciclo, severidade,
   quatro cenários, modelo, ausência de SLA inventado e referências locais.
 - knowledge/INDEX.md: entrada por intenção para localizar o runbook.
@@ -25,7 +26,8 @@ Escopo: runbook documental e teste de contrato; nenhuma operação real foi exec
 - RPO/RTO seguem a política e aprovações aplicáveis da VTX-251.
 - Não se afirma haver plantão, monitoramento contínuo, alertas ou recuperação externa.
 - A eficácia operacional ainda depende de exercício autorizado e evidência real;
-  documentação e testes estáticos não comprovam exercício.
+  documentação e testes estáticos não comprovam exercício. O aceite da VTX-258 é
+  documental (cenários completos e exemplos sanitizados) e não exige esse exercício.
 
 ## Verificação
 

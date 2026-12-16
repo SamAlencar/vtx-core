@@ -27,7 +27,9 @@ class TestVTX258RunbookIncidentes(unittest.TestCase):
                 inicio = self.normalizado.index(secao)
                 proximo = self.normalizado.find("\n### ", inicio + len(secao))
                 trecho = self.normalizado[inicio:] if proximo < 0 else self.normalizado[inicio:proximo]
-                for requisito in ("responsável", "primeiro passo", "escalação", "recuperação/encerramento"):
+                for requisito in ("responsável", "primeiro passo", "escalação",
+                                  "recuperação/encerramento", "exemplo de registro sanitizado",
+                                  "exemplo fictício, sem segredo, dado pessoal"):
                     self.assertIn(requisito, trecho)
 
     def test_modelo_registra_tempos_decisao_e_evidencia_sanitizada(self):
