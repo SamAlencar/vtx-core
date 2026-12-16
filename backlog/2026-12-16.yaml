@@ -1449,6 +1449,18 @@ tarefas:
       alternativa; nenhuma chave no chat e nenhuma mudança
       de visibilidade executada. VTX-204 permanece em
       andamento até a URL do preview ser validada.
+      Atualização 2026-12-16 15:39: conta Cloudflare
+      conectada ao Muse; integração Git do Pages não
+      alcança o repositório privado (erro de instalação
+      Git na API); projeto gratuito
+      vtx-systems-site-preview criado sem fonte Git,
+      branch de produção producao, sem deployment;
+      build local real da main 0a364dba pronto
+      (31 arquivos em out/), upload direto não
+      concluído e etapa seguinte sem aprovação
+      (expirou). Pendência: concluir upload direto
+      ou autorizar o app GitHub da Cloudflare no
+      repositório, e validar a URL do preview.
       Produtor não mescla.
 
   - id: VTX-246
