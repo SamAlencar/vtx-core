@@ -221,7 +221,7 @@ def _arquivos_validos(diretorio: Path, padrao: str = "**/*") -> list[Path]:
     )
 
 
-def _checar_json(caminho: Path, problemas: list[str], instrucao: str):
+def _checar_json(caminho: Path, raiz: Path, problemas: list[str], instrucao: str):
     """Carrega JSON de configuração e informa erro de sintaxe sem expor conteúdo."""
     try:
         import json
@@ -249,7 +249,7 @@ def _diagnosticar_editor(raiz: Path, problemas: list[str]) -> None:
         problemas.append("falta scripts/instalar_hooks.sh; restaure o instalador e execute-o manualmente no clone")
     guardrails_path = raiz / ".github" / "hooks" / "guardrails.json"
     guardrails = _checar_json(
-        guardrails_path, problemas,
+        guardrails_path, raiz, problemas,
         "restaure hooks.preToolUse e o comando .github/hooks/bloquear_segredo.py",
     )
     if guardrails is not None:
@@ -257,7 +257,7 @@ def _diagnosticar_editor(raiz: Path, problemas: list[str]) -> None:
         pre = hooks.get("preToolUse") if isinstance(hooks, dict) else None
         comando = pre[0].get("bash") if isinstance(pre, list) and pre and isinstance(pre[0], dict) else None
         if not isinstance(guardrails, dict) or guardrails.get("version") != 1 or not isinstance(comando, str) or not comando.strip():
-            problemas.append(" .github/hooks/guardrails.json: configure version=1 e hooks.preToolUse[0].bash com o comando do hook")
+            problemas.append(".github/hooks/guardrails.json: configure version=1 e hooks.preToolUse[0].bash com o comando do hook")
         else:
             alvo = comando.split()[1] if len(comando.split()) > 1 else ""
             if alvo and not (raiz / alvo).is_file():
@@ -284,7 +284,7 @@ def _diagnosticar_editor(raiz: Path, problemas: list[str]) -> None:
 
     mcp_path = raiz / ".vscode" / "mcp.json"
     mcp = _checar_json(
-        mcp_path, problemas,
+        mcp_path, raiz, problemas,
         "crie .vscode/mcp.json com objeto raiz e propriedade servers (objeto)",
     )
     if mcp is not None and (
