@@ -1,8 +1,8 @@
 # VTX-231 — fechamento: rollback do devops-sre.md no padrão Cloudflare
 
-Data: 2026-12-16. Base: `main` `2d463b29ada6e821f5ee67a28e44bcee761129f0`
-(70 tarefas pendentes no ROADMAP; ressincronizado pelo revisor após o
-merge da VTX-146, pacote original sobre `c2ec7e59`/71).
+Data: 2026-12-16. Base: `main` `8218b14038377e717524cf14322eb0578cb5b088`
+(70 tarefas pendentes no ROADMAP; ressincronizado pelo revisor após os
+merges da VTX-146 e do #553/VTX-297, pacote original sobre `c2ec7e59`/71).
 
 ## Aceite da tarefa
 

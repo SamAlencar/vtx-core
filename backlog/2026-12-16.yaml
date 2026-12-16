@@ -153,7 +153,7 @@ tarefas:
     responsavel: "agente-produtor-vtx"
     notas: |
       Fechamento formal com evidência, ressincronizado pelo revisor com a
-      main 2d463b29 (70 pendentes, pós-merge VTX-146). O alinhamento de
+      main 8218b140 (70 pendentes, pós-merge #553/VTX-297). O alinhamento de
       conteúdo já estava mesclado no PR #75 em 2026-12-06 (diário
       2026-12-06: concluído, squash cd8d731, CI 22/22) e a tarefa já
       estava fora do ROADMAP pelo status efetivo; o mestre seguia defasado
