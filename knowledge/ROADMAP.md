@@ -16,14 +16,23 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F12 — Catálogo de ferramentas | 3 (3) | 22/12/2026 | 25/12/2026 | — | — | — |
 | F5 — Gestão e conformidade | 0 (0) | — | — | 1 (1) | 3 dias | — |
 | F7 — Diretrizes por papel | 0 (0) | — | — | 1 (1) | 3 dias | — |
+<<<<<<< HEAD
 | F9 — Integração com Cursor e VS Code e operação | 4 (5) | 23/12/2026 | 27/12/2026 | 3 (3) | 3 dias | 1 |
+=======
+| F9 — Integração com Cursor e VS Code e operação | 5 (6) | 24/12/2026 | 27/12/2026 | 2 (2) | 3 dias | 1 |
+>>>>>>> origin/main
 | F11 — Plataforma de acompanhamento (projeto interno) | 11 (11) | 01/01/2027 | 08/01/2027 | — | — | — |
 | F13 — Capacidades para o piloto plataforma-projetos | 18 (21) | 01/01/2027 | 08/01/2027 | 5 (5) | 3 a 10 dias | 3 |
 | F8 — Consolidação e validação | 5 (6) | 01/01/2027 | 08/01/2027 | 2 (3) | 3 a 12 dias | 2 |
 | F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 02/01/2027 | 10/01/2027 | 2 (2) | 3 a 7 dias | — |
 
+<<<<<<< HEAD
 - **Geral, só executáveis (60 tarefas; 66 unidades de esforço):** otimista 03/01/2027, realista 10/01/2027.
 - **Fora dos pilotos (F11/F13), só executáveis (31 tarefas; 34 unidades de esforço):** otimista 25/12/2026, realista 29/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
+=======
+- **Geral, só executáveis (61 tarefas; 67 unidades de esforço):** otimista 03/01/2027, realista 11/01/2027.
+- **Fora dos pilotos (F11/F13), só executáveis (32 tarefas; 35 unidades de esforço):** otimista 25/12/2026, realista 29/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
+>>>>>>> origin/main
 - **Backlog inteiro (77 tarefas; 84 unidades de esforço), se todas as liberações viessem na data-base:** otimista 08/01/2027, realista 17/01/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
@@ -140,16 +149,20 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 ## F9 — Integração com Cursor e VS Code e operação
 
-31. **VTX-139** (P) Hooks do Cursor como guardrails locais (adaptados do ECC) → `.cursor/hooks.json e scripts/hooks/ (padrão TT-060)`
-32. **VTX-062** (P) Ambiente dos agentes de nuvem (environment.json, segredos, permissões) → `.cursor/environment.json`
+31. **VTX-062** (P) Ambiente dos agentes de nuvem (environment.json, segredos, permissões) → `.cursor/environment.json`
 
 ## F3 — Segurança e operação
 
-33. **VTX-187** (M) Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos → `projects/med-hub/README.md + projects/plataforma-projetos/README.md`
+32. **VTX-187** (M) Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos → `projects/med-hub/README.md + projects/plataforma-projetos/README.md`
 
 ## F9 — Integração com Cursor e VS Code e operação
 
+<<<<<<< HEAD
 34. **VTX-063** (G) Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto → `knowledge/processos/orquestracao-cursor.md`
+=======
+33. **VTX-063** (G) Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto → `knowledge/processos/orquestracao-cursor.md`
+34. **VTX-064** (P) Pontos de aprovação do Samuel (branch protegida, revisões, release) → `knowledge/processos/pontos-de-aprovacao.md`
+>>>>>>> origin/main
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
