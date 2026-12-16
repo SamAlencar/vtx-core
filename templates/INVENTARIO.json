@@ -76,7 +76,7 @@
     },
     "api": {
       "diretorio": "api",
-      "versao": "1.8.0",
+      "versao": "1.9.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -127,6 +127,7 @@
         "supabase/migrations/20261215010000_vtx154_storage.sql",
         "supabase/migrations/20261215020000_vtx154_expirar_reservas.sql",
         "supabase/migrations/20261215030000_vtx154_expirar_reservas_lote.sql",
+        "supabase/migrations/20261215040000_vtx154_reserva_teto_upload.sql",
         "supabase/tests/vtx154_storage.test.sql",
         "testes/plano.md",
         "tests/apoio-auth.ts",
@@ -143,6 +144,7 @@
         "tests/migracao-armazenamento-vtx154.test.ts",
         "tests/migracao-itens-rls.test.ts",
         "tests/postgres.live.test.ts",
+        "tests/reserva-teto-upload-vtx154.test.ts",
         "tests/servidor.test.ts",
         "tests/url-assinada-vtx154.test.ts",
         "tsconfig.build.json",

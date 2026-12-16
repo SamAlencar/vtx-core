@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.9.0 — 2026-12-15
+
+- Upload assinado Supabase habilitado com teto de 2 horas (decisão de Samuel em 2026-12-15): emissão pelo cliente privilegiado com upsert desligado, validade pedida exata de 7.200 s e reserva de cota coordenada de 2h15 (URL + 15 min de confirmação), com migração aditiva apertando o teto da RPC de reserva de 24h para 2h15. Download segue em até 5 minutos. Persistência real continua pendente do projeto Supabase de desenvolvimento.
+
 ## 1.8.0 — 2026-12-15
 
 - Adicionado adaptador Supabase Storage para membership/RLS, reserva/liberação e download assinado com cliente privilegiado isolado. Upload assinado permanece fail-closed: a validade fixa de 2 horas do Supabase excede o teto de 10 minutos da orquestração; testes sintéticos e evidência registram o bloqueio. Conexão e persistência reais permanecem pendentes.

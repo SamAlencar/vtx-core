@@ -31,10 +31,10 @@ Preview e produção são A2 (Samuel): hospedagem, custo e quem recebe dado pess
 ## Armazenamento de objetos — VTX-154 (preparatório)
 
 - O adaptador `src/armazenamento/supabase-adapter.ts` recebe dois clientes Supabase já construídos: cliente do usuário com o JWT da sessão e cliente privilegiado `service_role`, exclusivamente server-side.
-- O cliente do usuário consulta membership/metadados sob RLS e executa as RPCs de reserva/liberação. O cliente privilegiado emite URLs assinadas de download após autorização. Nunca o exponha ao navegador.
+- O cliente do usuário consulta membership/metadados sob RLS e executa as RPCs de reserva/liberação. O cliente privilegiado emite as URLs assinadas de upload e de download após autorização. Nunca o exponha ao navegador. Não conceder INSERT em `storage.objects` a `authenticated`: upload direto furaria a reserva de cota.
 - `requestedBy` deve ser derivado da sessão validada, nunca do corpo da requisição. Não registrar nem persistir URLs assinadas; elas são segredos bearer temporários.
 - O cliente que envia o arquivo deve usar o `Content-Type` validado pela aplicação. A confirmação confiável recalcula SHA-256 e tamanho no backend.
-- Upload assinado está bloqueado: Supabase fixa sua validade em 2 horas, acima do teto atual de 10 minutos. Não relaxar o limite sem decisão explícita; considerar upload server-proxy ou revisão coordenada da reserva/expiração/limpeza.
+- Teto de upload de 2 horas (decisão de Samuel em 2026-12-15): é a validade fixa da URL assinada do Supabase, sem prazo menor nem revogação individual. A reserva de cota vive 2h15 (2h da URL + 15 min para a confirmação); a expiração em lote só libera a cota depois disso. Quem vaza a URL entrega upload de até 50 MB naquela chave por até 2h, sem upsert; tamanho divergente do reservado é recusado na confirmação e o objeto vira órfão para a reconciliação física.
 - Não habilitar o fluxo até identificar e validar um projeto Supabase de desenvolvimento, aplicar as migrações e executar pgTAP, RLS comportamental, concorrência e upload/download sintéticos. Não usar projeto de produção.
 - O adaptador não cria clientes, agenda expiração ou faz chamadas durante a construção. Sem configuração autorizada, manter a integração desligada.
 
