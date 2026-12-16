@@ -46,7 +46,6 @@ class TestFluxoEntreAgentes(unittest.TestCase):
         self.assertNotIn("permanece aberto", texto.lower())
         self.assertNotIn("\ufffd", texto)
 
-
     def test_plano_vtx250_registra_estado_parcial_sem_inferir_push_bloqueado(self):
         texto = (ROOT / "docs/planos/2026-12-13-vtx-250.md").read_text(encoding="utf-8")
         self.assertIn("ruleset 29515867", texto)
