@@ -3120,9 +3120,9 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 55
-  status: a fazer
+  status: concluído
   entregavel: knowledge/seguranca/auditoria-de-acessos.md
-  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Registro de qual agente usou qual acesso, quando e para quê, sem registrar segredo.'
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Registro de qual agente usou qual acesso, quando e para quê, sem registrar segredo. Concluída com evidência em 2026-12-15: procedimento, JSON Schema e validador JSONL preexistentes reconciliados e registrador de referência scripts/registrar_uso_acesso.py (append-only, cadeia de hashes SHA-256, fail-closed sem eco para credencial/e-mail/CPF/URL, eventos negados registrados, consulta por agente/acesso/tarefa); demonstração executada com acesso sintético (3 eventos, cadeia verificada, validador oficial OK, tentativa com senha recusada sem gravar) em docs/evidencias/vtx-293-registro-uso-2026-12-15.md e testes em tests/test_registrar_uso_acesso.py. Limites fora do aceite: arquivo local não é WORM nem substitui o log nativo de cada plataforma; conectar fonte real e ancorar hash externamente exige A2 por fonte; nenhuma conta, sessão, permissão ou log real consultado ou alterado.'
 
 - id: VTX-294
   titulo: 'Máquina de estados do ciclo de vida de tarefas entre agentes'
