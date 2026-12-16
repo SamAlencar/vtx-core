@@ -3102,9 +3102,9 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 52
-  status: a fazer
+  status: concluído
   entregavel: knowledge/seguranca/rotacao-de-segredos.md
-  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Ensaio registrado de rotação e revogação sem expor valor, com tempo medido.'
+  notas: 'Origem: pergunta do Samuel sobre login, senhas, chaves e dado pessoal em 12/12/2026. Aceite: Ensaio registrado de rotação e revogação sem expor valor, com tempo medido. Concluída com evidência em 2026-12-15: ensaio sintético completo em scripts/ensaiar_rotacao_segredos.py (autoridade e três consumidores sintéticos, escopo mínimo, rollback pré-revogação, recusa fail-closed de revogação com consumidor órfão, revogação, antiga rejeitada, nova aceita, rollback pós-revogação recusado), tempo medido por etapa e total, 8 testes verdes, evidência em docs/evidencias/vtx-290-ensaio-rotacao-2026-12-15.md. Nenhum segredo real; rotação real futura segue exigindo A2 específica, fora deste aceite.'
 - id: VTX-291
   tamanho: M
   titulo: 'Dado pessoal e LGPD por projeto'
