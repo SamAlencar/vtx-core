@@ -14,28 +14,52 @@ class TestCicloVidaAgentes(unittest.TestCase):
 
     def test_caminho_normal_com_transferencia_e_conclusao(self):
         tarefa = CicloVidaTarefa()
-        self.assertEqual(self.emitir(tarefa, "iniciar", "executor", 1), Estado.EM_EXECUCAO)
-        self.assertEqual(self.emitir(tarefa, "transferir", "emissor", 2), Estado.AGUARDANDO_ACEITE)
-        self.assertEqual(self.emitir(tarefa, "aceitar", "receptor", 3), Estado.EM_EXECUCAO)
-        self.assertEqual(self.emitir(tarefa, "concluir", "executor", 4), Estado.CONCLUIDA)
+        passos = [
+            ("iniciar", "executor", Estado.EM_EXECUCAO),
+            ("transferir", "emissor", Estado.AGUARDANDO_ACEITE),
+            ("aceitar", "receptor", Estado.EM_EXECUCAO),
+            ("concluir", "executor", Estado.CONCLUIDA),
+        ]
+        for numero, (evento, ator, esperado) in enumerate(passos, start=1):
+            with self.subTest(evento=evento):
+                self.assertEqual(
+                    self.emitir(tarefa, evento, ator, numero),
+                    esperado,
+                )
 
     def test_rejeicao_devolve_ao_emissor_que_corrige_e_reenvia(self):
         tarefa = CicloVidaTarefa(Estado.EM_EXECUCAO)
-        self.assertEqual(self.emitir(tarefa, "transferir", "emissor", 1), Estado.AGUARDANDO_ACEITE)
-        self.assertEqual(self.emitir(tarefa, "rejeitar", "receptor", 2), Estado.REJEITADA)
-        self.assertEqual(self.emitir(tarefa, "corrigir", "emissor", 3), Estado.EM_EXECUCAO)
-        self.assertEqual(self.emitir(tarefa, "transferir", "emissor", 4), Estado.AGUARDANDO_ACEITE)
+        passos = [
+            ("transferir", "emissor", Estado.AGUARDANDO_ACEITE),
+            ("rejeitar", "receptor", Estado.REJEITADA),
+            ("corrigir", "emissor", Estado.EM_EXECUCAO),
+            ("transferir", "emissor", Estado.AGUARDANDO_ACEITE),
+        ]
+        for numero, (evento, ator, esperado) in enumerate(passos, start=1):
+            self.assertEqual(
+                self.emitir(tarefa, evento, ator, numero),
+                esperado,
+            )
 
     def test_cancelamento_e_terminal(self):
         tarefa = CicloVidaTarefa(Estado.EM_EXECUCAO)
-        self.assertEqual(self.emitir(tarefa, "cancelar", "responsavel", 1), Estado.CANCELADA)
+        self.assertEqual(
+            self.emitir(tarefa, "cancelar", "responsavel", 1),
+            Estado.CANCELADA,
+        )
         with self.assertRaises(TransicaoInvalida):
             self.emitir(tarefa, "iniciar", "executor", 2)
 
     def test_suspensao_e_retomada_preservam_mesma_execucao(self):
         tarefa = CicloVidaTarefa(Estado.EM_EXECUCAO)
-        self.assertEqual(self.emitir(tarefa, "suspender", "executor", 1), Estado.SUSPENSA)
-        self.assertEqual(self.emitir(tarefa, "retomar", "responsavel", 2), Estado.EM_EXECUCAO)
+        self.assertEqual(
+            self.emitir(tarefa, "suspender", "executor", 1),
+            Estado.SUSPENSA,
+        )
+        self.assertEqual(
+            self.emitir(tarefa, "retomar", "responsavel", 2),
+            Estado.EM_EXECUCAO,
+        )
 
     def test_replay_do_mesmo_evento_e_idempotente_apos_avanco(self):
         tarefa = CicloVidaTarefa()
