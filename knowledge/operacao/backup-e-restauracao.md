@@ -56,7 +56,7 @@ cumprir esta tarefa.
 
 | Classe | Ativos | Mecanismo | Frequência proposta | Retenção proposta | Estado |
 |---|---|---|---|---|---|
-| A — código e histórico | Repositórios Git, branches, tags e refs | `scripts/backup.py`, espelho + bundle + restauração | Em cada dia útil com alteração; adicional antes de mudança destrutiva | 7 snapshots diários, 4 semanais e 3 mensais, sujeitos à capacidade | Automatizado em teste local; execução real pendente |
+| A — código e histórico | Repositórios Git, branches, tags e refs | `scripts/backup.py`, espelho + bundle + restauração | Em cada dia útil com alteração; adicional antes de mudança destrutiva | 7 snapshots diários, 4 semanais e 3 mensais, sujeitos à capacidade | Automatizado em teste local, retenção simulada por padrão; execução real pendente |
 | B — configuração de plataforma | Regras de branch, Actions, variáveis, secrets, permissões e configurações | Exportação/inventário específico por plataforma, sem valores secretos | Revisão mensal e antes/depois de mudança administrativa | Evidência sanitizada versionada; segredos permanecem no cofre | Não coberto pelo bundle Git |
 | C — colaboração e entrega | Issues, PRs, comentários, releases e anexos | Exportação via API ou ferramenta própria, a definir | Mensal como proposta inicial | 3 exportações mensais, se houver mecanismo e destino aprovados | Não coberto pelo bundle Git |
 | D — conhecimento e artefatos externos | Wikis, arquivos LFS, documentos de gestão e arquivos de projeto | Backup nativo da origem ou cópia versionada/criptografada conforme classificação | Conforme criticidade e mudança; definir por projeto | A definir com o responsável pelo ativo | Não coberto integralmente |
@@ -117,8 +117,17 @@ releases anexos, secrets, variáveis, regras de proteção, configurações do
 repositório, wikis armazenadas separadamente ou objetos Git LFS. Esses ativos
 exigem inventário e estratégia próprios antes do aceite integral.
 
-Os bundles datados são imutáveis por execução, mas sua retenção e cópia para
-armazenamento externo ainda dependem de política operacional. A atualização do
+Os bundles datados são imutáveis por execução. A retenção da classe A
+(7 diários, 4 semanais, 3 mensais, relativos ao snapshot mais recente) é
+automatizada por `scripts/backup.py` em modo de **simulação por padrão**:
+o relatório JSON lista `retencao.removeria` sem apagar nada. Só com
+`--aplicar-retencao` os bundles fora da retenção são removidos — nunca o
+mais recente, nunca o snapshot recém-criado, nunca arquivo de outro
+repositório ou com nome não reconhecido (preservado e listado em
+`nao_reconhecidos_preservados`). Janelas são ajustáveis por
+`--retencao-diarios/--retencao-semanais/--retencao-mensais` (mínimo de
+1 diário; política inválida falha antes de qualquer backup). A cópia para
+armazenamento externo continua dependendo de destino e decisão próprios. A atualização do
 espelho não usa `--prune`; refs removidas na origem podem permanecer no espelho,
 enquanto cada bundle registra o conjunto de refs presente naquela execução.
 O espelho usa a refspec `+refs/*:refs/*`, então um force push na origem
