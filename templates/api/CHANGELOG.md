@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.8.0 — 2026-12-15
+
+- Adicionado adaptador Supabase Storage para membership/RLS, reserva/liberação e download assinado com cliente privilegiado isolado. Upload assinado permanece fail-closed: a validade fixa de 2 horas do Supabase excede o teto de 10 minutos da orquestração; testes sintéticos e evidência registram o bloqueio. Conexão e persistência reais permanecem pendentes.
+
 ## 1.7.0 — 2026-12-15
 
 - Adicionada configuração Supabase local e ensaio pgTAP para o contrato de armazenamento VTX-154: tabelas, RLS forçada, bucket privado, políticas e privilégios das RPCs. A execução PostgreSQL real permanece pendente.
