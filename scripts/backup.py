@@ -9,8 +9,7 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass
-from datetime import date
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
