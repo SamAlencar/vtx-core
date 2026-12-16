@@ -16,9 +16,11 @@ Decisões e o motivo, estado atual, próximo passo, armadilhas conhecidas. Não 
 
 Quando a memória passar do tamanho útil: resuma por tema, apague detalhe operacional encerrado e mantenha decisões, motivos e pendências. Compactar é tarefa com revisão, não faxina silenciosa.
 
-## Checkpoint
+## Checkpoint e retomada entre agentes
 
-Ao pausar uma tarefa longa, grave checkpoint: objetivo, feito com evidência, próximo passo exato e o que não repetir. Quem retoma lê o checkpoint e o pacote de contexto, não a conversa anterior.
+Ao pausar uma tarefa longa, grave em `contexto-ativo.md`: estado (`ativo`), incremento/tarefa, objetivo atual, feito com evidência verificável (caminho, commit ou PR), próximo passo exato (ação, alvo e critério de saída), o que não repetir, bloqueios e data da atualização. Não use frases vagas como “continuar implementação”. Quem retoma deve conseguir identificar a tarefa, conferir o que foi feito e executar o próximo passo lendo somente o checkpoint e os artefatos apontados — nunca depender da conversa anterior. Valide antes de transferir: `python scripts/validar_memoria.py --checkpoint docs/memoria/contexto-ativo.md`. O validador exige os campos e rejeita placeholders em checkpoints ativos.
+
+Ao fechar o incremento, mude o estado para `inativo`, remova detalhes operacionais concluídos do contexto ativo e mantenha apenas decisões duradouras em `decisions.md` e observações reutilizáveis em `observacoes.md`. A compactação deve preservar motivo, evidência e pendências reais; não é exclusão silenciosa de histórico relevante.
 
 ## Validação
 

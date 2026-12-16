@@ -2889,7 +2889,7 @@ tarefas:
   status: em andamento
   tamanho: M
   entregavel: knowledge/templates/memoria-projeto/
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Data, dono, validade ou condição de revisão, tipo de registro e regra de compactação no memory bank; checkpoint de retomada entre sessões e agentes e limpeza de contexto ativo encerrado. Aceite: projeto gerado recebe os modelos novos, observação vencida ou sem data é sinalizada e o checkpoint permite retomar sem reler a conversa.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Data, dono, validade ou condição de revisão, tipo de registro e regra de compactação no memory bank; checkpoint de retomada entre sessões e agentes e limpeza de contexto ativo encerrado. Fechamento em 2026-12-15 (PR 488): validador --checkpoint fail-closed, modelo novo materializado pelo bootstrap e retomada real entre agentes demonstrada com o checkpoint da própria revisão, compactado para inativo ao encerrar; evidência em docs/evidencias/vtx-272-checkpoint-operacional-2026-12-15.md. Aceite: projeto gerado recebe os modelos novos, observação vencida ou sem data é sinalizada e o checkpoint permite retomar sem reler a conversa.'
 - id: VTX-273
   titulo: 'Supply chain de dependências: SBOM, NOTICE e scanners no CI'
   fase: F3
