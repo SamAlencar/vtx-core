@@ -48,7 +48,7 @@ foi promovido, e só 2 registros qualificaram.
 - Depois: **133 registros, 53 completos, 80 pendentes, 0 sem registro**.
 - Matriz histórica do lote 36 preservada sem edição:
   104 = 80 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55
-  + 2 no lote 56. Testes históricos atualizados para essa igualdade, sem
+  e 2 no lote 56. Testes históricos atualizados para essa igualdade, sem
   apagar relatórios.
 - `knowledge/ferramentas/recursos.yaml` não foi tocado; templates também não.
 
