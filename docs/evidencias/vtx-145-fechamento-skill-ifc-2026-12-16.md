@@ -17,7 +17,7 @@ essas lacunas e reconcilia o backlog.
 1. **Dimensão não finita**: `criar_parede` guardava só `v <= 0`; NaN
    atravessava a guarda (comparação falsa) e infinito passava. Agora
    comprimento, espessura e altura precisam ser número finito > 0
-   (`math.isfinite`, `bool` recusado), com o campo nomeado no erro e
+   (`bool` recusado), com o campo nomeado no erro e
    nenhuma entidade criada.
 2. **Esquema divergente da skill**: a skill mandava usar
    `"IFC4X3_ADD2"` para infraestrutura, mas `criar_modelo` só declarava
