@@ -170,6 +170,11 @@ class TestRecursos(unittest.TestCase):
         itens = yaml.safe_load(caminho.read_text(encoding="utf-8"))["recursos"]
         avaliacao = [r for r in itens if r["status"] == "em avaliação"]
         self.assertEqual(len(avaliacao), 31)
+        evidencia = ROOT / "docs/evidencias/vtx-266-curadoria-31-recursos-2026-12-16.md"
+        self.assertTrue(evidencia.is_file())
+        texto_evidencia = evidencia.read_text(encoding="utf-8")
+        for recurso in avaliacao:
+            self.assertIn(f"`{recurso['id']}`", texto_evidencia)
         for recurso in avaliacao:
             with self.subTest(recurso=recurso["id"]):
                 curadoria = recurso.get("curadoria_vtx266")
