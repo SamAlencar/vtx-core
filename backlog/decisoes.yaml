@@ -54,3 +54,11 @@ decisoes:
     resposta: "Samuel aprovou em 2026-12-16 15:10 habilitar secret scanning onde for gratuito, sem custo novo; onde exigir plano pago, não habilitar e nomear a pendência. Execução em 2026-12-16 sobre o inventário completo do owner (nove repositórios públicos): já habilitado em painel-central, acestep-runpod, pub-policy e tek-token; habilitado pela API, com verificação posterior, em vtx-core, vtx-acompanhamento, plataforma-projetos, 4medco-med-hub e percept-drive. Os nove são públicos, portanto gratuitos; nenhum repositório privado foi alterado, nenhuma visibilidade ou billing mudou. Push protection não foi alterada nesta decisão: segue habilitada nos quatro anteriores e desabilitada nos cinco recém-habilitados, pendência nomeada. VTX-302 segue parcial nomeada pelos demais itens A2 (push protection, proteção de branch, intenção dos repositórios não referenciados e token de leitura) e pelo primeiro run da cobertura contínua."
     resultado: aprovada
     evidencia: "backlog/2026-12-16.yaml"
+  - id: A2-2026-007
+    tarefa_id: VTX-302
+    data_pedido: "2026-12-16"
+    pedido: "Push protection desligada em cinco repositórios públicos do escopo da VTX-302: habilitar onde for gratuito ou manter desligada."
+    respondido_em: "2026-12-16"
+    resposta: "Samuel aprovou em 2026-12-16 18:44 habilitar push protection onde for gratuito, sem custo novo. Execução em 2026-12-16 sobre o inventário completo do owner (nove repositórios públicos, todos com secret scanning habilitado pela A2-2026-006): já habilitada em painel-central, acestep-runpod, pub-policy e tek-token; habilitada pela API, com verificação posterior, em vtx-core, vtx-acompanhamento, plataforma-projetos, 4medco-med-hub e percept-drive. Nove de nove com secret scanning e push protection habilitados, sem custo; nenhum repositório privado foi alterado, nenhuma visibilidade ou billing mudou. VTX-302 segue parcial nomeada pelos demais itens: proteção de branch (B-09), intenção dos repositórios não referenciados, token de leitura para cobertura plena pelo agendamento e primeiro run comprovado da cobertura contínua."
+    resultado: aprovada
+    evidencia: "backlog/2026-12-16.yaml"

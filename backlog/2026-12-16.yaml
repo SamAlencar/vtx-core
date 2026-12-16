@@ -535,7 +535,7 @@ tarefas:
     area: "Segurança"
     status: "em andamento"
     responsavel: "agente-qualidade-seguranca"
-    decisoes_a2: [A2-2026-006]
+    decisoes_a2: [A2-2026-006, A2-2026-007]
     notas: |
       Revalidação somente-leitura pelo conector GitHub em
       docs/evidencias/vtx-302-revalidacao-superficies-2026-12-16.md e
@@ -638,6 +638,21 @@ tarefas:
       token de leitura e primeiro run da cobertura contínua. ROADMAP
       inalterado (status efetivo pendente). Produtor não mescla nem
       revisa o próprio PR.
+      Push protection habilitada em seguida, por decisão A2-2026-007 de
+      Samuel em 2026-12-16 18:44 (habilitar onde for gratuito, sem custo
+      novo), em docs/evidencias/vtx-302-push-protection-2026-12-16.md e
+      seção 14 de docs/auditorias/exposicao-publica-classificacao.md:
+      já habilitada em painel-central, acestep-runpod, pub-policy e
+      tek-token; habilitada pela API com verificação posterior em
+      vtx-core, vtx-acompanhamento, plataforma-projetos, 4medco-med-hub
+      e percept-drive. Nove de nove repositórios públicos com secret
+      scanning e push protection habilitados, sem custo, sem mudança de
+      visibilidade ou billing e sem tocar repositório privado. VTX-302
+      segue parcial nomeada: proteção de branch (B-09), intenção dos
+      repositórios não referenciados, token de leitura para cobertura
+      plena pelo agendamento e primeiro run comprovado da cobertura
+      contínua. ROADMAP inalterado (status efetivo pendente). Produtor
+      não mescla nem revisa o próprio PR.
   - id: VTX-164
     titulo: "Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)"
     area: "Domínio BIM"
