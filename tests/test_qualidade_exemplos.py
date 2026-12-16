@@ -16,7 +16,14 @@ class TestQualidadeExemplos(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as pasta:
             problemas = diagnosticar(Path(pasta))
-        self.assertEqual(len([p for p in problemas if p.startswith("falta")]), len(ARQUIVOS))
+        faltas = [p for p in problemas if p.startswith("falta")]
+        # Arquivos base da VTX-270 + arquivos do health check do editor (VTX-284).
+        editor = [".githooks/pre-push", "scripts/instalar_hooks.sh",
+                  ".github/hooks/guardrails.json", ".github/hooks/bloquear_segredo.py",
+                  ".vscode/mcp.json"]
+        self.assertEqual(len(faltas), len(ARQUIVOS) + len(editor))
+        for caminho in editor:
+            self.assertTrue(any(caminho in p for p in faltas), caminho)
 
     def test_documentos_existem(self):
         for nome in ["golden-paths.md", "verificacao-rapida.md", "evals-de-ambiente.md"]:

@@ -1,0 +1,10 @@
+# Falso positivo histórico do PR #502 (VTX-293): valor sintético de teste
+# após palavra de credencial, regra generic-api-key, commit do produtor.
+# O teste atual monta o valor em tempo de execução; fingerprint exato,
+# sem afrouxar regra alguma.
+77af4c40af1a15c7dead8e33dbbe2a3852950668:tests/test_registrar_uso_acesso.py:generic-api-key:116
+# Falso positivo histórico do PR #507 (VTX-139): valor sintético de teste
+# em cabeçalho de autorização, regra curl-auth-header, commit do produtor.
+# O gitleaks varre todas as refs e derruba PRs alheios; fingerprint exato,
+# sem afrouxar regra alguma. O PR #507 deve montar o valor em tempo de execução.
+9127925d51d6863805c048685f2cf98ce75ddb21:tests/test_cursor_hooks.py:curl-auth-header:32

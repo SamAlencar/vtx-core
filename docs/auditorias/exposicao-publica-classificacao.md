@@ -60,3 +60,80 @@ O achado é exposição de informação interna, não evidência de credencial o
 - [Relatório Gitleaks anterior](https://github.com/SamAlencar/vtx-core/blob/main/knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md)
 - [Workflow de testes](https://github.com/SamAlencar/vtx-core/blob/main/.github/workflows/testes.yml)
 - [Painel central](https://samalencar.github.io/painel-central/)
+
+## 7. Atualização estrutural da árvore — 14/12/2026
+
+A contagem de 829 arquivos na seção 2 é a fotografia da auditoria original, baseada na HEAD `96b95bc1fceb3896eaee9e4a3beb0164147b9dcf`; não é a contagem atual. Na `main` posterior `0d5d987f5513c33dcaebf0d40209b03121bfa114`, a árvore recursiva consultada pela API contém **881 arquivos versionados**. Foram confirmadas as contagens: `templates/` 299, `docs/` 139, `knowledge/` 116 e `tests/` 99. A distribuição completa, a distinção entre operação e desenvolvimento do próprio repositório e a política de carga constam no [Mapa de classificação do repositório](mapa-classificacao-repositorio.md).
+
+Esta atualização é estrutural e documental. Ela não revalida por si só visibilidade, permissões, logs, artefatos, histórico ou repositórios externos descritos nas seções anteriores. O achado de informação interna no repositório público continua sem saneamento: visibilidade, permissões, publicação e conteúdo público permanecem decisões separadas, não executadas nesta entrega.
+
+## 8. Complemento de inventário e revalidação — 15/12/2026
+
+**Base desta rodada:** `main` em `b303cb5ffeb3c6080808c9289d354c8777c118af`. Esta seção amplia a auditoria anterior para as demais superfícies diretamente referenciadas no README do núcleo; não substitui nem reescreve os achados históricos acima.
+
+### 8.1 Superfícies adicionais verificadas
+
+| Superfície | Evidência da API/arquivo | Classificação | Risco e encaminhamento |
+|---|---|---|---|
+| `SamAlencar/vtx-acompanhamento` | [Metadados do repositório](https://github.com/SamAlencar/vtx-acompanhamento) retornam `visibility=public`. O [README](https://github.com/SamAlencar/vtx-acompanhamento/blob/main/README.md) o descreve como “projeto interno, privado”. | **Interno exposto:** [PRD MVP](https://github.com/SamAlencar/vtx-acompanhamento/blob/main/docs/prd-mvp.md) e [schema experimental](https://github.com/SamAlencar/vtx-acompanhamento/blob/main/registro/SCHEMA.md) descrevem objetivos, arquitetura, critérios e planejamento internos. [Fixture](https://github.com/SamAlencar/vtx-acompanhamento/blob/main/data/preview.synthetic.json) declara-se sintética/fictícia. | **Alto:** divergência objetiva entre o rótulo “privado” e a visibilidade pública observada. Confirmar a intenção com o responsável; qualquer mudança de visibilidade ou permissão requer A2. Nenhuma alteração foi feita no repositório F11. |
+| `SamAlencar/painel-central` e GitHub Pages | [Metadados](https://github.com/SamAlencar/painel-central), [README](https://github.com/SamAlencar/painel-central/blob/main/README.md), [workflow Pages](https://github.com/SamAlencar/painel-central/blob/main/.github/workflows/pages.yml), [módulo VTX](https://github.com/SamAlencar/painel-central/blob/main/modulos/vtx.json). | **Público por desenho:** repositório e site. **Interno exposto:** o JSON VTX inclui resumo operacional, progresso, frentes, datas, atividades, destaques, notas e avisos, além dos campos mínimos de tarefa descritos no README do núcleo. | **Alto:** a exportação observada não corresponde à whitelist resumida no README do vtx-core. O filtro [sanitizar.py](https://github.com/SamAlencar/painel-central/blob/main/scripts/sanitizar.py) detecta padrões de segredos/PII/valores, mas não substitui uma allowlist semântica de campos e conteúdo interno. Rever contrato e sanitização antes de qualquer nova publicação; nenhuma alteração foi feita no painel. |
+| Workflows, execuções, logs e artefatos dos três repositórios | [Workflow de atualização](https://github.com/SamAlencar/painel-central/blob/main/.github/workflows/atualizar.yml), [workflow Pages](https://github.com/SamAlencar/painel-central/blob/main/.github/workflows/pages.yml), workflows dos repositórios públicos. | **Público por padrão:** definições e metadados de Actions; logs e artefatos devem ser tratados como públicos até inspeção. | **Médio/alto:** revisão de conteúdo de logs/artefatos não foi exaustiva. Não baixar, editar ou excluir artefatos nesta tarefa. |
+
+### 8.2 Evidência de CI e limites de varredura
+
+- `vtx-core`, commit `b303cb5ffeb3c6080808c9289d354c8777c118af`: workflow de push #1912, run `49449755998`, **18/18 jobs concluídos com sucesso**, incluindo `unittest`, `qualidade` e `ci-required`. O job `qualidade` executou Gitleaks no histórico completo deste repositório.
+- `vtx-acompanhamento`, commit `a3af12f8e8501236ad51c358f3d3b1eab4d00e5d`: workflow #22, run `49444462375`, job de testes concluído com sucesso; os jobs consultados não mostram Gitleaks.
+- `painel-central`, commit `faa94d5762250b5adf9d546a63ec33ba22ea1b42`: não foi localizado run de evento `push` ou `schedule` associado a esse SHA na consulta realizada. Isso não prova ausência de outras execuções.
+
+A evidência de Gitleaks cobre somente o histórico do `vtx-core` no run citado. Não há base para afirmar ausência global de segredos ou PII nos históricos dos outros repositórios, em logs/artefatos ou em toda a página publicada. Os arquivos amostrados não foram tratados como prova de cobertura integral.
+
+### 8.3 Achados complementares e encaminhamentos
+
+1. **B-01 — alto: visibilidade incompatível com a classificação documental do acompanhamento.** O repositório está público na API, embora o README o descreva como privado, e contém PRD e contratos experimentais internos. Encaminhamento: confirmar a intenção e solicitar decisão A2 antes de qualquer mudança de visibilidade, permissão ou publicação.
+2. **B-02 — alto: payload público do painel excede o contrato resumido.** O módulo VTX publicado contém campos operacionais e notas que não aparecem na whitelist descrita pelo README do núcleo. Encaminhamento: revisar allowlist e filtro semântico; publicação/alteração do painel permanece fora deste PR.
+3. **B-03 — médio/alto: cobertura de segredo e revisão de logs não é equivalente entre os três repositórios.** Há Gitleaks comprovado apenas no run do vtx-core desta rodada. Encaminhamento: definir cobertura verificável por repositório e política de sanitização de logs/artefatos.
+
+### 8.4 Estado da VTX-302
+
+O complemento confirma novas superfícies e ocorrências de informação interna exposta, com evidência, classificação, risco e encaminhamento. A VTX-302 permanece **em andamento/parcial** até que a cobertura de segredo/PII dos históricos, logs e artefatos restantes seja demonstrada e os itens fora do escopo de inspeção sejam inventariados. Qualquer correção de visibilidade, permissão, conteúdo publicado ou workflow que altere publicação depende de decisão A2 aplicável. Este complemento não altera repositórios externos, F11, painel, permissões, visibilidade, publicação ou ROADMAP.
+
+## 9. Revalidação de workflows, branches e artefatos — 16/12/2026
+
+A revalidação somente-leitura e sua matriz completa estão em [evidência VTX-302 de 16/12](../evidencias/vtx-302-revalidacao-superficies-2026-12-16.md). Foram observados três repositórios públicos, pelo menos 300 refs no vtx-core, ausência de Gitleaks nos workflows consultados do painel-central e vtx-acompanhamento, 375 artefatos SBOM no vtx-core e um artefato Pages no painel. Os nomes dos campos publicados pelo painel e a ausência de allowlist semântica foram rechecados sem reproduzir valores operacionais.
+
+Novos achados: B-04 (alto, cobertura de secret scanning não demonstrada nos outros dois repositórios), B-05 (médio, inventário de artefatos sem inspeção de conteúdo e metadado de expiração inconsistente no Pages) e B-06 (médio, pelo menos 300 refs públicas no vtx-core revelam metadados de trabalho). Não foram lidos logs brutos nem conteúdos de artefatos, e não se declara ausência absoluta de segredos/PII. Nenhum repositório externo, workflow, artefato, permissão, visibilidade ou publicação foi alterado. A VTX-302 permanece parcial; ROADMAP não muda enquanto o status efetivo continuar pendente.
+
+## 10. Cobertura de logs, artefatos e secret scanning — 16/12/2026
+
+A rodada completa, com matriz por repositório, está em
+[evidência VTX-302 de cobertura](../evidencias/vtx-302-cobertura-logs-artefatos-2026-12-16.md).
+O inventário passa a cobrir também `SamAlencar/plataforma-projetos`
+(público, `master` sem proteção, 8 arquivos de idealização, 0 artefatos,
+0 releases): **interno exposto**. Nos quatro repositórios não há releases;
+só o `vtx-core` tem branch padrão protegida e só o `painel-central` tem
+Pages e secret scanning do GitHub habilitado (0 alertas abertos).
+
+Secret scanning e push protection estão **desabilitados** em `vtx-core`,
+`vtx-acompanhamento` e `plataforma-projetos` (API 404); code scanning não
+tem análise e Dependabot alerts estão desabilitados nos quatro. O
+`vtx-core` compensa parcialmente com Gitleaks no CI; `vtx-acompanhamento`
+não tem Gitleaks no workflow e, na `plataforma-projetos`, o workflow
+`gitleaks` consta registrado mas o arquivo não existe na `master`, a única
+execução localizada falhou e o log expirou.
+
+Conteúdo inspecionado por amostragem nomeada, só com contagens de padrões
+e sem reproduzir valores: SBOM mais recente do `vtx-core` (1.102
+componentes; 0 token/chave/CPF; e-mails de mantenedores de pacotes) e
+artefato Pages do painel (0 em todas as categorias); logs de 4 jobs nos
+quatro repositórios (0 token/chave privada/CPF; atribuições de
+secret/token mascaradas). Amostra de 2 de 546 artefatos e 4 de 3.941 runs:
+ausência absoluta não é afirmada.
+
+Novos achados: B-07 (alto, secret scanning desabilitado em 3 de 4
+repositórios — habilitar é A2 de Samuel), B-08 (médio, gitleaks da
+plataforma fora da branch padrão — dono `agente-qualidade-seguranca`, em
+tarefa própria) e B-09 (médio, branches padrão sem proteção fora do
+`vtx-core` — A2). Nenhuma visibilidade, permissão, publicação, workflow ou
+artefato foi alterado. A VTX-302 permanece parcial nomeada até a decisão
+A2 sobre secret scanning/proteção e cobertura automatizada contínua;
+ROADMAP não muda enquanto o status efetivo continuar pendente.

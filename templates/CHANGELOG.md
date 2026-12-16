@@ -1,6 +1,23 @@
 # Changelog dos templates
 
+## 2026-12-15 — ciclo de vida do cliente (VTX-256)
+
+- Esqueletos projeto 1.2.0, api 1.9.0, site 1.3.0 e web-next 1.5.0: `docs/suporte.md` completo e novo `docs/checklist-encerramento.md` (acessos, dados e código), obrigatórios para perfil cliente.
+- Impacto em projetos já gerados: nenhum arquivo é alterado automaticamente; copiar e adaptar manualmente.
+
+## 2026-12-15 — esqueleto python 1.1.0
+
+- Adicionados `docs/perfil-projeto.yaml` e `docs/instrucoes-template.md`, com contratos condicionais para arquitetura, plano, runbook, suporte e instruções complementares.
+- Perfil interno/baixo/planejamento mantém runbook e suporte como não aplicáveis mediante justificativa; perfil cliente, risco alto ou etapa de operação ativa os gates correspondentes.
+- Impacto em projetos já gerados: nenhum arquivo é alterado automaticamente. Aplicar os novos documentos e preencher o perfil manualmente ou gerar um novo projeto; validar os contratos antes de uso.
+
 Mudanças no conjunto compartilhado gerido por `scripts/sincronizar_regras.py` registram versão, motivo e impacto em cliente existente. O marcador `.vtx/template-version` identifica a versão aplicada desse conjunto; esqueletos específicos são copiados no bootstrap e exigem migração manual quando incompatíveis. Cliente defasado é avisado na ressincronização, nunca atualizado em silêncio.
+
+## 2026-12-14 — esqueleto site (sem bump do conjunto compartilhado)
+
+- Alinhado `templates/site` ao Next.js 16.5.1: README e `eslint-config-next` passam a acompanhar `next` 16.5.1; ESLint usa os exports flat-config oficiais `core-web-vitals` e `typescript`, sem `FlatCompat`.
+- Tipo afetado: `site`. `templates/web-next` permanece em Next.js 15 e não foi alterado.
+- Impacto em clientes já gerados: nenhum update automático; a adoção exige migração manual do pacote, lockfile e `eslint.config.mjs` para o contrato Next.js 16. Validar build e lint antes de publicar.
 
 ## 1.0.0 — 2026-12-13
 
@@ -12,3 +29,9 @@ Mudanças no conjunto compartilhado gerido por `scripts/sincronizar_regras.py` r
 ## 2026-12-12
 
 - Registro inicial do changelog e do aviso de defasagem.
+
+## Versionamento individual dos esqueletos — baseline 1.0.0
+
+- Criados marcadores SemVer independentes em `templates/projeto/VERSION`, `templates/api/VERSION`, `templates/site/VERSION` e `templates/web-next/VERSION`.
+- Inventário inicial em `templates/INVENTARIO.json`: separa arquivos de `templates/projeto` sincronizados por `GERIDOS` dos arquivos versionados pelo esqueleto; os demais três esqueletos são versionados individualmente.
+- Impacto em clientes existentes: nenhum projeto é atualizado automaticamente. Novos bootstraps recebem o marcador do esqueleto escolhido; migrações em projetos já criados permanecem explícitas e documentadas.

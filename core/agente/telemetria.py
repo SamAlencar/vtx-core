@@ -6,7 +6,10 @@ como limite brando (checado na entrada da execução). Só biblioteca padrão.
 """
 from __future__ import annotations
 
+import fcntl
+import hashlib
 import json
+import math
 import re
 import time
 import uuid
@@ -121,12 +124,12 @@ def custo_por_cliente_dia(linhas: Iterable[dict]) -> dict[tuple[str, str], float
 
 
 class Telemetria:
-    """Grava execuções em JSONL e aplica orçamento diário por cliente (US$).
+    """Grava execuções em JSONL e reserva orçamento diário por cliente (US$).
 
-    O orçamento é um limite brando: só é conferido na entrada de `execucao()`.
-    Uma execução já iniciada pode passar do limite, e execuções paralelas podem
-    ler o mesmo gasto e passar juntas. `gasto_hoje` relê o arquivo inteiro a
-    cada conferência; em produção isso pede rotação diária ou um agregado.
+    O lock exclusivo por cliente/dia cobre a conferência, a execução e o registro
+    final, evitando aprovações concorrentes sobre a mesma margem. `gasto_hoje`
+    relê o arquivo inteiro a cada reserva; rotação diária ou agregado são
+    otimizações futuras.
     """
 
     def __init__(self, caminho: Path, orcamento_dia: dict[str, float] | None = None,
@@ -141,10 +144,35 @@ class Telemetria:
         hoje = self.agora().strftime("%Y-%m-%d")
         return custo_por_cliente_dia(ler(self.caminho)).get((cliente, hoje), 0.0)
 
-    def checar_orcamento(self, cliente: str) -> None:
-        limite = self.orcamento_dia.get(cliente, self.orcamento_padrao)
-        if limite is not None and self.gasto_hoje(cliente) >= limite:
-            raise OrcamentoExcedido(f"orçamento diário de {cliente} esgotado (US$ {limite})")
+    @contextmanager
+    def _reserva_atomica(self, cliente: str, reserva_usd: float = 0.0) -> Iterator[None]:
+        """Serializa reservas do mesmo cliente/dia entre threads e processos locais."""
+        if not math.isfinite(reserva_usd) or reserva_usd < 0:
+            raise ValueError("reserva_usd deve ser um número finito não negativo")
+        dia = self.agora().strftime("%Y-%m-%d")
+        chave = hashlib.sha256(f"{dia}:{cliente}".encode()).hexdigest()
+        pasta = self.caminho.parent / f".{self.caminho.name}.locks"
+        pasta.mkdir(parents=True, exist_ok=True)
+        with (pasta / f"{chave}.lock").open("a+", encoding="utf-8") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            try:
+                limite = self.orcamento_dia.get(cliente, self.orcamento_padrao)
+                gasto = self.gasto_hoje(cliente)
+                if limite is not None and (
+                    gasto >= limite or gasto + reserva_usd > limite
+                ):
+                    raise OrcamentoExcedido(
+                        f"orçamento diário de {cliente} insuficiente "
+                        f"(gasto US$ {gasto}, reserva US$ {reserva_usd}, limite US$ {limite})"
+                    )
+                yield
+            finally:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+    def checar_orcamento(self, cliente: str, reserva_usd: float = 0.0) -> None:
+        """Confere o limite sob lock; use execucao() para manter a reserva até gravar."""
+        with self._reserva_atomica(cliente, reserva_usd):
+            pass
 
     def registrar(self, ex: Execucao) -> dict:
         ex.ts = ex.ts or self.agora().isoformat()
@@ -157,17 +185,21 @@ class Telemetria:
 
     @contextmanager
     def execucao(self, cliente: str, agente: str, modelo: str = "",
-                 trace_id: str = "") -> Iterator[Execucao]:
-        """Checa o orçamento na entrada, mede a duração e grava uma linha mesmo se falhar."""
-        self.checar_orcamento(cliente)
-        ex = Execucao(cliente=cliente, agente=agente, modelo=modelo,
-                      trace_id=trace_id or uuid.uuid4().hex)
-        inicio = time.monotonic()
-        try:
-            yield ex
-        except BaseException as e:
-            ex.status, ex.erro = "erro", f"{type(e).__name__}: {e}"
-            raise
-        finally:
-            ex.duracao_ms = int((time.monotonic() - inicio) * 1000)
-            self.registrar(ex)
+                 trace_id: str = "", *, reserva_usd: float = 0.0) -> Iterator[Execucao]:
+        """Reserva atomicamente a margem do cliente até registrar o custo final.
+
+        `reserva_usd` deve ser uma estimativa conservadora do custo máximo da execução.
+        O lock por cliente/dia é liberado mesmo em erro ou interrupção.
+        """
+        with self._reserva_atomica(cliente, reserva_usd):
+            ex = Execucao(cliente=cliente, agente=agente, modelo=modelo,
+                          trace_id=trace_id or uuid.uuid4().hex)
+            inicio = time.monotonic()
+            try:
+                yield ex
+            except BaseException as e:
+                ex.status, ex.erro = "erro", f"{type(e).__name__}: {e}"
+                raise
+            finally:
+                ex.duracao_ms = int((time.monotonic() - inicio) * 1000)
+                self.registrar(ex)

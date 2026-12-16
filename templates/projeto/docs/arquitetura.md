@@ -17,3 +17,13 @@ Módulos principais e responsabilidades.
 ## Decisões em aberto
 
 Liste aqui o que ainda precisa de ADR.
+
+<!-- vtx-contract
+tipo_projeto: interno
+risco: baixo
+etapa: planejamento
+aplicabilidade: aplicavel
+responsavel: Arquiteto
+evidencia: Diagrama C4 e ADRs versionados em docs/adr.
+gate: Revisão de arquitetura antes do início da implementação.
+-->

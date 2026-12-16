@@ -138,6 +138,26 @@
       "type": "string",
       "minLength": 1,
       "pattern": "\\S"
+    },
+    "correlacao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "trace_id"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "trace_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        }
+      }
     }
   }
 }

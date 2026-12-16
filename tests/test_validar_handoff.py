@@ -1,7 +1,9 @@
 """Contrato VTX-253: payload válido passa; campos ausentes e valores inválidos falham."""
+import tempfile
 import unittest
+from pathlib import Path
 
-from scripts.validar_handoff import validar_documento
+from scripts.validar_handoff import validar_arquivo, validar_documento
 
 
 class TestValidarHandoff(unittest.TestCase):
@@ -86,6 +88,28 @@ class TestValidarHandoff(unittest.TestCase):
         documento = dict(self.handoff)
         documento["aprovar_merge"] = True
         self.assertTrue(validar_documento(documento))
+
+    def test_arquivo_ausente_falha_com_mensagem_sem_traceback(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "ausente.yaml"
+            erros = validar_arquivo(caminho)
+        self.assertEqual(len(erros), 1)
+        self.assertIn("Não foi possível ler o arquivo de handoff", erros[0])
+
+    def test_prompts_vtx239_referenciam_contrato_ou_delegam_condicionalmente(self):
+        raiz = Path(__file__).resolve().parents[1]
+        prompts = (
+            ".github/prompts/executar-tarefa.prompt.md",
+            ".github/prompts/revisar-pr.prompt.md",
+            ".github/prompts/auditar-repositorio.prompt.md",
+            ".github/prompts/registrar-diario.prompt.md",
+            ".github/prompts/buscar-repositorio.prompt.md",
+        )
+        for relativo in prompts:
+            with self.subTest(prompt=relativo):
+                conteudo = (raiz / relativo).read_text(encoding="utf-8")
+                self.assertIn("knowledge/processos/handoff.schema.json", conteudo)
+                self.assertIn("scripts/validar_handoff.py", conteudo)
 
 
 if __name__ == "__main__":

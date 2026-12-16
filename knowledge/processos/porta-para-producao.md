@@ -8,11 +8,11 @@
 2. **Revisão cruzada por IA** com contexto limpo e veredito na HEAD exata (§3).
 3. **Revisão humana calibrada por risco**, mais smoke test em staging quando a classe pede (§4).
 
-**Fase atual — desenvolvimento excepcional do repositório-base (decisão do Samuel em 13/12/2026):** o produtor não integra o próprio PR; o verificador autorizado pelo Samuel sincroniza a branch, confere CI verde e revisão aprovada na HEAD exata e realiza o merge. **Fase futura — operação com clientes:** valem as regras mais restritivas de integração automática e revisão autenticada por identidade diferente, quando essa fase começar. **Estado administrativo verificado em 13/12/2026:** `allow_auto_merge=false`, `main.protected=false` e nenhum ruleset (`[]`); é fato registrado e pendência da VTX-250, não impedimento ao merge pelo verificador na fase atual.
+**Fase atual — desenvolvimento excepcional do repositório-base (decisão do Samuel em 13/12/2026):** o produtor não integra o próprio PR; o verificador autorizado pelo Samuel sincroniza a branch, confere CI verde e revisão aprovada na HEAD exata e realiza o merge. **Fase futura — operação com clientes:** valem as regras mais restritivas de integração automática e revisão autenticada por identidade diferente, quando essa fase começar. **Estado administrativo verificado em 15/12/2026:** `allow_auto_merge=false`, `main.protected=true` e ruleset `29515867` ativo na `main`. Ele exige PR e checks `unittest`, `lint-python`, `qualidade` e `ci-required`, e bloqueia exclusão/non-fast-forward; ainda exige zero aprovações (`required_approving_review_count=0`) e não exige resolução de conversas (`required_review_thread_resolution=false`). O endpoint de detalhes de proteção não está acessível à integração e a recusa de push direto não foi ensaiada. VTX-250 permanece parcial; esta entrega não altera configurações administrativas.
 
 Limitações do portão, nesta versão:
 
-- Na fase atual, autor e revisor publicam com a mesma conta GitHub; a revisão é o veredito registrado na HEAD exata por sessão diferente da produtora, e o autor nunca escreve a linha de veredito. Identidade GitHub diferente para o revisor é meta futura (VTX-227), não portão atual. Comentário do autor mencionando um revisor não conta como revisão.
+- Na fase atual, autor e revisor publicam com a mesma conta GitHub; a revisão é o veredito registrado na HEAD exata por sessão diferente da produtora, e o autor nunca escreve a linha de veredito. O mecanismo da VTX-227 está pronto em `scripts/mesclar_pr.sh`: com `VTX_REVISOR_LOGINS` configurada (logins separados por vírgula, incluindo login de GitHub App com sufixo `[bot]`), só conta veredito de identidade listada e distinta do autor do PR; outra identidade, o próprio autor mesmo se listado, ou login inválido na configuração recusam o merge. Sem a variável, o script avisa explicitamente que vale a fase atual sem identidade distinta — nunca em silêncio. A ativação depende de Samuel criar/configurar a conta ou GitHub App do revisor e definir a variável no ambiente (decisão A2/conta); nenhuma conta foi criada por esta entrega, e a VTX-227 segue parcial até essa ativação com evidência real. Comentário do autor mencionando um revisor não conta como revisão.
 - A aprovação A2 do Samuel continua obrigatória para decisões de escopo, gastos, credenciais, permissões, dados pessoais, comunicação externa e produção, conforme a [governança](governanca-e-aprovacoes.md). O review técnico não substitui esse aceite.
 
 ## 2. CI com autofix
@@ -24,8 +24,8 @@ Limitações do portão, nesta versão:
 
 ## 3. Revisão cruzada por IA
 
-- O revisor é sessão diferente da produtora, com contexto limpo (lê diff, descrição, CI e documentos citados, não a conversa de quem escreveu) e, quando possível, modelo diferente do autor. Na fase atual ele publica com a mesma conta GitHub; identidade própria é a VTX-227, meta futura.
-- O veredito é registrado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Na fase futura de operação com clientes, o veredito passa a ser review autenticado por identidade diferente (VTX-227).
+- O revisor é sessão diferente da produtora, com contexto limpo (lê diff, descrição, CI e documentos citados, não a conversa de quem escreveu) e, quando possível, modelo diferente do autor. Na fase atual ele publica com a mesma conta GitHub; o mecanismo de identidade própria da VTX-227 (`VTX_REVISOR_LOGINS` em `scripts/mesclar_pr.sh`) está pronto e testado, mas a ativação aguarda a conta/GitHub App do revisor configurada por Samuel.
+- O veredito é registrado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Com `VTX_REVISOR_LOGINS` configurada, o portão só aceita o veredito da identidade revisora listada e distinta do autor (VTX-227); na fase futura de operação com clientes, essa configuração é obrigatória.
 - O veredito vale apenas para o commit revisado. Push novo, inclusive rebase, exige novo review na HEAD final.
 - **Aprovado com ressalvas:** o autor corrige os bloqueantes e solicita nova revisão. Somente **Aprovado** na HEAD final libera o PR para o fluxo de integração; ressalva não bloqueante vira tarefa de acompanhamento.
 - A revisão independente não substitui aprovação A2 do Samuel. Gastos, credenciais, permissões, dados pessoais, comunicação externa e produção exigem a aprovação humana definida na governança.
@@ -46,7 +46,7 @@ Limitações do portão, nesta versão:
 
 ## 5. Exemplo
 
-PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e revisão independente na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. Na fase atual, o verificador autorizado mescla após os portões; `allow_auto_merge=false` e a proteção desabilitada são estado administrativo (VTX-250), não bloqueio. Na fase futura com clientes, a integração passa a ser automática com review autenticado.
+PR que adiciona um job ao `.github/workflows/testes.yml`: classe sensível. O agente roda os testes, abre o PR, aguarda CI e revisão independente na HEAD exata; quando o job altera permissões ou outra área A2, aguarda aprovação explícita do Samuel. Na fase atual, o verificador autorizado mescla após os portões; o ruleset ativo exige PR e checks, mas ainda não exige aprovação nem resolução de conversas (VTX-250), e `allow_auto_merge=false` permanece desabilitado. Na fase futura com clientes, a integração automática dependerá de `allow_auto_merge` habilitado e review autenticado por identidade diferente (VTX-227), além dos demais portões.
 
 ## 6. Checklist
 

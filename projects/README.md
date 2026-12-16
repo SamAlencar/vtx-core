@@ -8,6 +8,7 @@ Política: [isolamento por cliente](../knowledge/seguranca/isolamento-clientes.m
 - [med-hub](med-hub/) — 4med.co, em paralelo ao piloto (20/10/2026). PRD e ADRs ainda neste repositório (legado, a migrar para o repositório do produto — VTX-187). Sem código de aplicativo nem segredo.
 - [sandbox-impeccable](sandbox-impeccable/) — piloto da skill/detector Impeccable (VTX-127); é sandbox de ferramenta da VTX, não repositório de cliente.
 - [sandbox-trail-code](sandbox-trail-code/) — piloto do Trail-code / graft map (VTX-135); é sandbox de ferramenta da VTX, não repositório de cliente.
+- [sandbox-exemplo-agente](sandbox-exemplo-agente/) — exemplo ponta a ponta de agente rodando (VTX-183): 1 ferramenta, eval, log de custo e homologação local gratuita, com dados sintéticos; é sandbox de exemplo da VTX, não repositório de cliente.
 
 ## Na fila (fluxo site/landing page, depois do piloto e do med-hub; ordem a confirmar)
 
@@ -16,3 +17,8 @@ Repositórios próprios, quando existirem — não pastas novas de código neste
 - [site-vtx](site-vtx/README.md) — build técnico em andamento; origem privada [SamAlencar/vtx-systems-site](https://github.com/SamAlencar/vtx-systems-site) (Next.js, base parcial de 03/2026). Hospedagem estática gratuita em avaliação; publicação bloqueada por A2.
 - site-med-hub — base em [SamAlencar/4medco-website](https://github.com/SamAlencar/4medco-website) (Vite + React + Tailwind, 12/2025).
 - site-tekto — parcialmente iniciado; repositório ainda não localizado (aguardando o Samuel indicar).
+
+## Manifestos de conexões
+
+- [Contrato e schema VTX-115](CONEXOES.md).
+- [Manifesto do núcleo](vtx-core/conexoes.yaml) e [manifesto-ponteiro do piloto](plataforma-projetos/conexoes.yaml); o repositório privado do piloto mantém a cópia em sua raiz.

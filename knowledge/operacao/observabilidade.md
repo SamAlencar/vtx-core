@@ -57,7 +57,7 @@ export function register() { registerOTel({ serviceName: "app-web" }); }
 Cada execução de agente grava **uma linha JSON** com run_id, trace_id, cliente, agente, modelo, tokens_entrada, tokens_saida, custo_usd, duracao_ms, status, erro e ts (UTC). A implementação de referência é [core/agente/telemetria.py](../../core/agente/telemetria.py) e usa só a biblioteca padrão:
 - `redigir()` troca e-mail, tokens (`sk-`, `ghp_`, JWT, `Bearer`), CPF e CNPJ com máscara, CNPJ de 14 dígitos e telefone com máscara por marcadores. Vale para a mensagem de erro e outros campos livres. **Não** redige `cliente`, `agente`, `run_id` nem `trace_id` (um cliente que é um e-mail precisa continuar batendo com o orçamento). Fica de fora, de propósito: CPF e telefone com 11 dígitos sem máscara (um celular como `11987654321` não deve virar `[CPF]`).
 - `custo_usd()` calcula o custo pelo preço por milhão de tokens. `custo_por_cliente_dia()` soma por cliente e dia, em UTC. Linhas JSON corrompidas são ignoradas e contadas em `ler_detalhado()`.
-- `Telemetria.execucao()` aplica um **limite brando**: o orçamento diário do cliente é conferido só na entrada. Se já estiver esgotado, levanta `OrcamentoExcedido` e nada roda. Uma execução já iniciada pode passar do limite, e execuções paralelas podem ler o mesmo gasto e passar juntas. `gasto_hoje()` relê o arquivo inteiro a cada conferência; em produção isso pede rotação por dia ou um agregado. A linha é gravada mesmo quando a execução falha (inclusive `BaseException`, repropagada).
+- `Telemetria.execucao()` confere e reserva a margem diária sob lock exclusivo por cliente/dia (`flock` em arquivo lateral), mantido até a linha JSONL final ser gravada. Assim, execuções concorrentes do mesmo cliente não aprovam a mesma margem; clientes diferentes continuam independentes. `reserva_usd` aceita uma estimativa conservadora do custo máximo: `with t.execucao(..., reserva_usd=0.25)`. Se gasto + reserva exceder o limite, levanta `OrcamentoExcedido` antes de executar. O lock é liberado em sucesso, erro ou interrupção; a linha continua sendo gravada inclusive quando a execução falha (`BaseException` repropagada). O lock exige sistema de arquivos local POSIX com suporte a `flock`; não usar em storage distribuído sem lock equivalente. `gasto_hoje()` ainda relê o arquivo inteiro a cada reserva, então rotação diária ou agregado seguem como otimização futura.
 - O caminho de referência é `logs/agentes.jsonl`. A pasta `logs/` está no `.gitignore` do vtx-core: log com dado de cliente não entra no repositório.
 ```python
 t = Telemetria(Path("logs/agentes.jsonl"), orcamento_dia={"cliente-a": 2.0})
@@ -65,7 +65,7 @@ with t.execucao("cliente-a", "dev", "modelo-x", trace_id=trace_id) as ex:
     resp = chamar_modelo(...)
     ex.somar(resp.in_tok, resp.out_tok, custo_usd(resp.in_tok, resp.out_tok, 3.0, 15.0))
 ```
-Os testes estão em `tests/test_telemetria.py` e cobrem os campos, a PII, a soma, o orçamento, cliente-e-mail, linha corrompida e interrupção. Franquia por cliente e BYOK ficam na VTX-149.
+Os testes estão em `tests/test_telemetria.py` e cobrem os campos, a PII, a soma, o orçamento, cliente-e-mail, linha corrompida, interrupção e duas reservas concorrentes para o mesmo cliente. Franquia por cliente e BYOK ficam na VTX-149.
 
 ## 6. Checklist
 - [ ] Logs em JSON com `service`, `env`, `trace_id`, `request_id`; nível `info` em produção.
@@ -85,3 +85,39 @@ Os testes estão em `tests/test_telemetria.py` e cobrem os campos, a PII, a soma
 - Supabase, Logging: https://supabase.com/docs/guides/telemetry/logs
 - pino, redação: https://getpino.io/#/docs/redaction
 - GlitchTip (open source): https://glitchtip.com/
+
+## 5c. Correlação da execução ao handoff e ao PR (VTX-296)
+
+A correlação não cria um segundo log nem duplica tokens, custo ou duração: a fonte da execução continua sendo a linha JSONL de [VTX-179](../../core/agente/telemetria.py), com `run_id` e `trace_id`. Esses identificadores opacos acompanham o trabalho até o handoff e a revisão no GitHub.
+
+### Contrato de propagação
+
+1. **Execução:** `Telemetria.execucao()` gera `run_id` único e mantém o `trace_id` recebido (ou gera um quando ausente). O par identifica a execução; não reutilize `run_id` em outra execução.
+2. **Handoff:** quando a passagem decorre de uma execução de agente, inclua no payload validado o objeto `correlacao` com ambos os identificadores. Preserve os valores literalmente; não gere IDs novos no agente receptor. Handoffs manuais/sem execução instrumentada podem omitir o objeto. O schema rejeita campos extras, valores vazios e identificadores com espaços ou quebras de linha (padrão `^\S+$`), para o bloco do PR não ser forjado por injeção de linhas.
+3. **PR:** inclua no corpo do PR um bloco `Rastreabilidade da execução` com `run_id`, `trace_id`, URL do handoff e SHA completo do commit que contém a entrega. O SHA deve ser obtido do GitHub para a HEAD efetivamente entregue; não use branch, título ou SHA abreviado como substituto.
+4. **Reconstrução:** partindo do `run_id` é possível localizar a linha de telemetria, o handoff e o PR/commit. O `trace_id` confirma a continuidade do trace. O PR deve apontar para o commit exato; após novo commit, atualize o bloco antes de solicitar revisão.
+5. **Integridade:** não coloque prompts, mensagens, conteúdo de cliente, tokens, credenciais ou PII no bloco. IDs de correlação não são autorização e não alteram A1/A2/A3, revisão, merge ou publicação.
+
+Exemplo de objeto aditivo no handoff:
+
+```yaml
+correlacao:
+  run_id: "run-opaque-01"
+  trace_id: "trace-opaque-01"
+```
+
+Bloco recomendado no corpo do PR:
+
+```text
+### Rastreabilidade da execução
+- run_id: run-opaque-01
+- trace_id: trace-opaque-01
+- handoff: https://github.com/ORG/REPO/blob/COMMIT/caminho/handoff.yaml
+- commit: 0123456789abcdef0123456789abcdef01234567
+```
+
+O exemplo é ilustrativo: substitua todos os valores por referências reais antes de abrir/revisar o PR. Nunca invente URL ou SHA. Se houver mais de uma execução contribuindo para o PR, registre um bloco por execução, sem colapsar IDs diferentes.
+
+### Verificação
+
+`tests/test_correlacao_handoff_pr.py` percorre uma execução sintética, valida o handoff com o schema oficial e reconstrói a ligação com PR/commit usando o mesmo par de IDs. Também verifica que a correlação não carrega segredo/PII e que IDs divergentes ou metadados incompletos não formam uma cadeia válida.

@@ -22,6 +22,7 @@ O `vtx-core` é o núcleo reutilizável da VTX, software house operada por agent
 - Estado do dia: `backlog/AAAA-MM-DD.yaml`.
 - Decisões A2: `backlog/decisoes.yaml`.
 - Conhecimento e caminhos por assunto: `knowledge/INDEX.md`.
+- Finalidade e carga de cada diretório (operação × desenvolvimento do próprio repo): [mapa de classificação](auditorias/mapa-classificacao-repositorio.md).
 - Processo entre agentes: `knowledge/processos/fluxo-entre-agentes.md`.
 - Aprovações: `knowledge/processos/governanca-e-aprovacoes.md`.
 
