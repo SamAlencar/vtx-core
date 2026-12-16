@@ -259,8 +259,9 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 24
-  status: a fazer
+  status: concluído
   entregavel: knowledge/engenharia/padroes-de-codigo.md
+  notas: 'Reconciliação em 2026-12-16: o diário backlog/2026-10-21.yaml já registrava VTX-017 como concluída; a entrega knowledge/engenharia/padroes-de-codigo.md existe e contém princípios, ferramentas, roteiro de code review em dois eixos, checklist, exemplo e fontes; knowledge/INDEX.md a indexa como item 21. O commit 26563d0800a9088ea50d3c538a62d23ecbb9142f (21/10/2026) inclui o documento e a entrada do índice. Divergência era somente status mestre desatualizado; não reabrir nem duplicar a tarefa.'
 - id: VTX-018
   titulo: Estratégia de testes e qualidade
   fase: F2
@@ -2835,28 +2836,30 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 28
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: knowledge/ferramentas/recursos.yaml
   notas: >-
     Origem: análise do ambiente para agentes aprovada pelo Samuel em
     12/12/2026, pedido do Samuel de um leque de repositórios coringa.
-    Evoluir o registro existente, sem catálogo paralelo. O contrato dos
-    33 adotados/adotados com restrições e dos dois descartados foi
-    entregue pelo PR #195 (merge 2708daf); os 31 itens em avaliação
-    permaneceram sem promoção automática.
-    Curadoria individual dos 31 itens registrada em
-    docs/evidencias/vtx-266-curadoria-31-recursos-2026-12-16.md e em
-    curadoria_vtx266 no próprio registro: decisão, motivo, endpoint
-    oficial consultado, resultado observado e data 2026-12-16. Foram
-    mantidos em avaliação quando licença/SPDX, compatibilidade, pin
-    reproduzível, risco ou piloto não estavam comprovados; nenhum pin
-    foi inferido da data de push. Teste
-    test_curadoria_individual_dos_31_recursos_em_avaliacao exige
-    cobertura 31/31 e vínculo com a evidência. Nenhum upstream foi
-    clonado, instalado ou executado. VTX-266 permanece em andamento
-    até CI verde e revisão independente na HEAD exata; ROADMAP não
-    alterado porque o status efetivo não mudou.
+    Registro existente evoluído, sem catálogo paralelo: tipo, status,
+    uso permitido, licença SPDX, pin, manutenção, auditoria, permissões,
+    compatibilidade, receita, exemplo local, testes, remoção, custo,
+    dono e próxima revisão. Contrato dos 33 adotados/adotados com
+    restrições e dos dois descartados entregue pelo PR #195 (merge
+    2708daf); schema validado no CI por tests/test_recursos.py — item
+    adotado sem licença, pin, auditoria ou receita falha, e
+    rejeitado/depreciado exige motivo e substituto. Curadoria
+    individual dos 31 itens em avaliação concluída em 2026-12-16
+    (docs/evidencias/vtx-266-curadoria-31-recursos-2026-12-16.md e
+    curadoria_vtx266 no registro, exigida pelo validador): decisão,
+    motivo específico, endpoint oficial, resultado observado e data por
+    item; todos mantidos em avaliação porque metadados de repositório
+    não comprovam compatibilidade, segurança, pin reproduzível nem
+    piloto — promoção futura exige evidência própria por item, sem
+    promoção automática. Nenhum upstream foi clonado, instalado ou
+    executado e nenhum pin foi inferido.
+
 - id: VTX-267
   titulo: 'Protocolo search-first de repositórios e prompt de busca'
   fase: F1

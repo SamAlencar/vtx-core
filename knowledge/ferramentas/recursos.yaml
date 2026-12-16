@@ -1170,7 +1170,7 @@ recursos:
     uso_agentes: "Framework de tipos de doc (tutorial, how-to, referência, explicação). CC-BY-SA-4.0, pin 957c09c (06/08/2026); site https://diataxis.fr/. Candidato a inspirar a VTX-032. O INDEX da VTX hoje usa Conceitos → Metodologia → Exemplos → Checklist → Fontes — não substituir isso ad hoc."
     curadoria_vtx266:
       decisao: manter_em_avaliacao
-      motivo: "A API não confirma SPDX (NOASSERTION); a licença declarada na ficha exige atribuição/share-alike e a adoção como padrão depende da VTX-032."
+      motivo: "A API não confirma SPDX (NOASSERTION); a licença declarada na ficha exige atribuição/share-alike e não há caso concreto de documentação que justifique adotá-lo como padrão (a VTX-032 docs-as-code foi cancelada)."
       evidencia: "https://api.github.com/repos/evildmp/diataxis-documentation-framework"
       resultado: "API license=NOASSERTION; pushed=2026-10-14; a evidência de metadados não comprova compatibilidade funcional nem autoriza promoção."
       verificado_em: "2026-12-16"
@@ -1187,7 +1187,7 @@ recursos:
     uso_agentes: "Gerador de site de documentação no Astro. MIT, ~9,6 mil estrelas, pin 80f3055 (24/11/2026). Encaixa na alternativa Astro já prevista no stack (VTX-023) para site de conteúdo. Candidato principal a padrão docs-as-code (VTX-032)."
     curadoria_vtx266:
       decisao: manter_em_avaliacao
-      motivo: "A licença e atividade estão confirmadas, mas a escolha de gerador docs-as-code pertence à VTX-032; plugins e serviços de busca ainda não foram avaliados."
+      motivo: "A licença e atividade estão confirmadas, mas não há caso concreto de site de documentação que justifique um gerador docs-as-code (a VTX-032 foi cancelada); plugins e serviços de busca ainda não foram avaliados."
       evidencia: "https://api.github.com/repos/withastro/starlight"
       resultado: "API license=MIT; pushed=2026-12-15; a evidência de metadados não comprova compatibilidade funcional nem autoriza promoção."
       verificado_em: "2026-12-16"
@@ -1198,15 +1198,15 @@ recursos:
     nome: Docusaurus
     area: documentacao
     tipo: "referência"
-    link: "https://github.com/facebook/docusaurus"
+    link: "https://github.com/meta/docusaurus"
     licenca: MIT
     status: "em avaliação"
     uso_agentes: "Gerador React/MDX de documentação. MIT, ~67 mil estrelas, pin 809ffff (19/11/2026). Alternativa ao Starlight; só com ADR se a VTX-032 não escolher o Astro."
     curadoria_vtx266:
       decisao: manter_em_avaliacao
-      motivo: "A consulta oficial redirecionou e o conector não seguiu o redirect; licença/atividade atuais não foram confirmadas. Também é alternativa ao Starlight e não há decisão VTX-032."
-      evidencia: "https://api.github.com/repos/facebook/docusaurus"
-      resultado: "API endpoint retornou HTTP 301 para /repositories/94911145; sem metadados finais nesta consulta; a evidência de metadados não comprova compatibilidade funcional nem autoriza promoção."
+      motivo: "O repositório oficial mudou para meta/docusaurus e a licença MIT foi confirmada no arquivo LICENSE pela API na revisão; segue alternativa ao Starlight sem caso concreto de site de documentação (a VTX-032 foi cancelada)."
+      evidencia: "https://api.github.com/repos/meta/docusaurus"
+      resultado: "Endpoint canônico meta/docusaurus confirmado na revisão (o antigo facebook/docusaurus redireciona); LICENSE MIT lida pela API; a evidência de metadados não comprova compatibilidade funcional nem autoriza promoção."
       verificado_em: "2026-12-16"
     riscos: "Não misturar dois geradores no mesmo site. Evitar plugins pagos / Algolia DocSearch pago se houver plano gratuito insuficiente (custo → A2)."
     responsavel: dev-frontend-mobile
@@ -1249,15 +1249,15 @@ recursos:
     nome: Vale
     area: documentacao
     tipo: "referência"
-    link: "https://github.com/errata-ai/vale"
+    link: "https://github.com/vale-cli/vale"
     licenca: MIT
     status: "em avaliação"
     uso_agentes: "Linter de prosa, local, com pacotes de estilo versionados. MIT, ~6,4 mil estrelas, pin 7498767 (23/11/2026, branch v3). Candidato a CI de docs depois da VTX-032."
     curadoria_vtx266:
       decisao: manter_em_avaliacao
-      motivo: "A consulta oficial redirecionou e o conector não seguiu o redirect; licença/atividade atuais não foram confirmadas. Pacotes de estilo também exigem revisão de licença própria."
-      evidencia: "https://api.github.com/repos/errata-ai/vale"
-      resultado: "API endpoint retornou HTTP 301 para /repositories/81020247; sem metadados finais nesta consulta; a evidência de metadados não comprova compatibilidade funcional nem autoriza promoção."
+      motivo: "O repositório oficial mudou para vale-cli/vale e a licença MIT foi confirmada no arquivo LICENSE pela API na revisão; pacotes de estilo exigem revisão de licença própria e não há piloto de lint de prosa delimitado."
+      evidencia: "https://api.github.com/repos/vale-cli/vale"
+      resultado: "Endpoint canônico vale-cli/vale confirmado na revisão (o antigo errata-ai/vale redireciona); LICENSE MIT lida pela API; a evidência de metadados não comprova compatibilidade funcional nem autoriza promoção."
       verificado_em: "2026-12-16"
     riscos: "Pacotes de estilo têm licenças próprias — conferir antes de vender/entregar texto gerado com regras copiadas. Sem serviço cloud pago."
     responsavel: orquestrador

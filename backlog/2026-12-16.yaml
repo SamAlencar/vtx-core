@@ -58,7 +58,7 @@ tarefas:
   - id: VTX-266
     titulo: "Catálogo coringa auditável de repositórios e recursos"
     area: "Ferramentas"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
     notas: |
       Curadoria individual dos 31 recursos em avaliação entregue neste PR.
@@ -71,6 +71,11 @@ tarefas:
       segurança funcional ou pin reproduzível. Não houve promoção automática,
       pin inventado, clone, instalação ou execução upstream.
       tests/test_recursos.py exige exatamente 31 decisões e presença dos 31 IDs
-      no relatório. Status permanece em andamento até CI verde e revisão
-      independente na HEAD exata; ROADMAP permanece inalterado porque o status
-      efetivo não mudou. Produtor não mescla.
+      no relatório, e o validador de schema exige curadoria_vtx266 completa em
+      todo item em avaliação. Revisão independente corrigiu os endpoints
+      canônicos meta/docusaurus e vale-cli/vale (LICENSE MIT lida pela API) e
+      motivos que citavam a VTX-032 cancelada. VTX-266 concluída com evidência:
+      aceite do mestre (schema no CI, adotado sem licença/pin/auditoria/receita
+      falha, rejeitado/depreciado com motivo e substituto) mais a curadoria
+      31/31; os 31 seguem em avaliação e promoção futura exige evidência
+      própria por item. ROADMAP regenerado só pelo gerador oficial.
