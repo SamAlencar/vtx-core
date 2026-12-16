@@ -1349,6 +1349,7 @@ tarefas:
     area: "Templates"
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-005]
     notas: |
       Reconciliação parcial nomeada em 2026-12-16. Na origem
       SamAlencar/vtx-systems-site, já mesclados: PR #3 com
@@ -1379,10 +1380,20 @@ tarefas:
       estava na página). Evidência: build local real; CI não
       executado na origem (repositório privado sem runner) —
       limitação nomeada, não CI verde.
-      Pendência nomeada restante: publicação/deploy do site
-      é decisão A2 de Samuel, não autorizada. VTX-204
-      permanece em andamento, sem publicação, custo ou
-      segredo. Produtor não mescla.
+      Samuel aprovou em 2026-12-16 14:58 publicar o preview
+      gratuito do site, sem produção, domínio próprio ou
+      custo novo (A2-2026-005). Conferência na origem:
+      repositório privado, main 0a364dba, sem workflow nem
+      configuração de deploy/preview e sem nome de projeto
+      Cloudflare Pages informado; nada foi publicado ainda.
+      Pendência nomeada restante: Samuel informar o nome do
+      projeto Cloudflare Pages e conectar o repositório no
+      painel da Cloudflare (integração Git, build
+      npm run build, saída out), ou autorizar rota
+      alternativa; nenhuma chave no chat e nenhuma mudança
+      de visibilidade executada. VTX-204 permanece em
+      andamento até a URL do preview ser validada.
+      Produtor não mescla.
 
   - id: VTX-246
     titulo: "med-hub HU-04: aceite de termos com versão, data e hora"
