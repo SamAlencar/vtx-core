@@ -29,7 +29,10 @@ ARQUIVOS_BASE = (
 ARQUIVOS = ARQUIVOS_BASE
 PYTHON_MINIMO = (3, 12)
 NODE_MAJOR = 24
-NPM_VERSAO = "11.21.1"
+# O pin exato do npm (11.21.1) é do packageManager dos templates; no núcleo,
+# sem package.json na raiz, o Doctor exige o major compatível com o Node 24.
+NPM_MAJOR = 11
+NPM_PIN_TEMPLATES = "11.21.1"
 UV_VERSAO = "0.10.0"
 FERRAMENTAS_PYTHON = {
     "ruff": "0.17.7",
@@ -136,12 +139,17 @@ def diagnosticar(
             problemas.append(f"Node.js {saida}; use Node {NODE_MAJOR}.x")
 
     npm = localizar("npm")
+    instrucao_npm = (
+        f"instale npm {NPM_MAJOR}.x "
+        f"(pin dos templates via packageManager: {NPM_PIN_TEMPLATES})"
+    )
     if npm is None:
-        problemas.append("npm não encontrado no PATH; instale npm " + NPM_VERSAO)
+        problemas.append(f"npm não encontrado no PATH; {instrucao_npm}")
     else:
-        saida = _checar_comando([npm, "--version"], executar, problemas, "instale npm " + NPM_VERSAO)
-        if saida is not None and _versao(saida) != tuple(map(int, NPM_VERSAO.split("."))):
-            problemas.append(f"npm {saida}; use exatamente npm {NPM_VERSAO}")
+        saida = _checar_comando([npm, "--version"], executar, problemas, instrucao_npm)
+        versao_npm = _versao(saida or "")
+        if saida is not None and (versao_npm is None or versao_npm[0] != NPM_MAJOR):
+            problemas.append(f"npm {saida}; {instrucao_npm}")
 
     git = localizar("git")
     if git is None:
