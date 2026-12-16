@@ -958,3 +958,27 @@ tarefas:
       verde e veredito independente na HEAD final exata antes do merge
       sequencial. Sem A2, custo, conta nova, segredo, dado pessoal,
       publicação ou deploy. Produtor não mescla.
+  - id: VTX-206
+    titulo: "Enriquecer AGENTS.md e regras por papel só quando o uso real mostrar lacuna"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Lacuna observada na operação real de 2026-12-15: valor sintético de
+      teste em formato de credencial (PR #502/VTX-293, regra
+      generic-api-key, commit 77af4c40; PR #507/VTX-139, regra
+      curl-auth-header, commit 9127925d) fez o gitleaks, que varre o
+      histórico de todas as refs, derrubar o qualidade/ci-required de PRs
+      alheios, exigindo fingerprint exato no .gitleaksignore; AGENTS.md e
+      a regra de execução só diziam sem segredo, sem orientar o caso
+      sintético. Ajuste pontual nas regras já existentes, sem terceira
+      camada: AGENTS.md (Conduta) e .cursor/rules/papeis/execucao.mdc
+      mandam montar valor sintético em tempo de execução, nunca como
+      literal, e reservam fingerprint a falso positivo histórico exato e
+      justificado, sem afrouxar regra. Evidência em
+      docs/evidencias/vtx-206-lacuna-valor-sintetico-2026-12-15.md;
+      testes de contrato e de caminhos em tests/test_agents_md.py,
+      incluindo VTX-053 a VTX-056 permanecendo canceladas, conforme o
+      aceite. VTX-206 concluída com evidência; ROADMAP regenerado só pelo
+      gerador oficial no mesmo diff. Sem A2, custo, conta nova, segredo,
+      dado pessoal ou publicação; produtor não mescla.
