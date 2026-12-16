@@ -812,7 +812,7 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 39
-  status: concluído
+  status: a fazer
   entregavel: 'knowledge/ferramentas/ci-cd/github-actions.md'
   depende_de:
   - VTX-098
