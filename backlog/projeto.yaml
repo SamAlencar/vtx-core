@@ -2448,11 +2448,11 @@ tarefas:
   fase: F14
   area: Operação
   prioridade: 75
-  status: a fazer
+  status: concluído
   entregavel: knowledge/operacao/devops-sre.md
   depende_de:
   - VTX-199
-  notas: 'Follow-up da revisão do Tzu no PR #45 (VTX-199), 27/11/2026. O runbook do template e o suporte-e-sla.md adotam Cloudflare Pages como padrão; knowledge/operacao/devops-sre.md ainda cita rollback na Vercel (§4, ambientes e fontes). Tarefa: alinhar o texto ao padrão atual de hospedagem, sem apagar a orientação de que Vercel só entra com Pro/A2. Aceite: devops-sre.md não apresenta Vercel como o caminho padrão de rollback; o padrão Cloudflare Pages (e a ressalva do Hobby) fica explícito; links relativos e o INDEX continuam válidos.'
+  notas: 'Follow-up da revisão do Tzu no PR #45 (VTX-199), 27/11/2026. O runbook do template e o suporte-e-sla.md adotam Cloudflare Pages como padrão; knowledge/operacao/devops-sre.md ainda cita rollback na Vercel (§4, ambientes e fontes). Tarefa: alinhar o texto ao padrão atual de hospedagem, sem apagar a orientação de que Vercel só entra com Pro/A2. Aceite: devops-sre.md não apresenta Vercel como o caminho padrão de rollback; o padrão Cloudflare Pages (e a ressalva do Hobby) fica explícito; links relativos e o INDEX continuam válidos. Concluída com evidência: alinhamento mesclado no PR #75 em 06/12/2026 (diário 2026-12-06, squash cd8d731); fechamento formal em 16/12/2026 reconcilia o mestre defasado e trava o aceite em tests/test_devops_sre.py (padrão Cloudflare, rollback na Cloudflare, Vercel só Pro/A2 com ressalva do Hobby, links e INDEX), evidência em docs/evidencias/vtx-231-fechamento-devops-sre-2026-12-16.md. Sem deploy/rollback real, conta ou plano alterado.'
 
 - id: VTX-232
   titulo: Rota GET /api/health no template web-next
