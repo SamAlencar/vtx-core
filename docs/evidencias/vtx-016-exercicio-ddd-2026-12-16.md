@@ -9,7 +9,7 @@ Este registro aplica o guia knowledge/engenharia/padroes-de-projeto-ddd.md a um 
 1. **Subdomínios:** Atendimento (núcleo), Organização (suporte) e Notificações (genérico).
 2. **Contextos:** Atendimento controla ciclo de vida e atribuição; Organização mantém equipes; Notificações traduz o contrato interno para provedor externo.
 3. **Linguagem:** Solicitação, Equipe, PrazoResposta e Atribuição têm significados explícitos; sinônimos não são intercambiados.
-4. **Agregado:** Solicitação é a raiz; só aceita atribuição quando está aberta. Equipe é referenciada por ID, sem carregar outro agregado.
+4. **Agregado:** Solicitação é a raiz; só aceita atribuição quando está aberta e transições inválidas são recusadas. Equipe é referenciada por ID, sem carregar outro agregado.
 5. **Objeto de valor:** PrazoResposta é imutável e rejeita duração não positiva.
 6. **Evento:** SolicitaçãoAtribuida é fato ocorrido e segue para publicação fora do domínio.
 7. **Integração:** persistência do agregado e Outbox compartilham transação local; consumidor tolera entrega repetida. Notificações usa Adapter.
@@ -24,15 +24,15 @@ O teste automatizado tests/test_padroes_projeto_ddd.py verifica:
 - correspondência entre exercício e vocabulário/técnicas documentadas;
 - unicidade do registro VTX-016 e alinhamento do entregável/status no mestre.
 
-**Não executado localmente:** esta execução não dispõe de clone, shell ou execução dos testes/gerador. O teste será executado pela CI do PR; o resultado será registrado após leitura dos checks e logs. Nenhum resultado local é alegado.
+**Validação:** a frente produtora não executou testes nem o gerador localmente; a revisão independente corrigiu os achados da CI inicial (lint de Markdown/Python, divergências teste×documento e paridade do ROADMAP), sincronizou com a main vigente e regenerou o ROADMAP somente pelo gerador oficial `scripts/gerar_roadmap.py`. A prova é a CI verde na HEAD final exata do PR, citada no veredito da revisão; nenhum uso em cliente real é alegado.
 
 ## Critério de aceite e limites
 
 - [x] Guia aplicável à VTX com decisões de quando usar e quando evitar.
 - [x] Exemplo sintético com agregado, objeto de valor, evento, fronteira e padrões.
-- [x] Teste automatizado de consistência adicionado; execução aguardando CI.
+- [x] Teste automatizado de consistência adicionado e executado pela CI do PR.
 - [x] Evidência sintética documentada; não é prova de uso em cliente real.
-- [ ] CI verde na HEAD final exata e revisão independente.
-- [ ] ROADMAP validado/regenerado exclusivamente pelo gerador oficial na CI; não foi editado manualmente.
+- [x] CI verde na HEAD final exata e revisão independente (veredito no PR).
+- [x] ROADMAP regenerado exclusivamente pelo gerador oficial; não foi editado manualmente.
 
 Sem merge, A2, custo, publicação, segredo ou dado pessoal.

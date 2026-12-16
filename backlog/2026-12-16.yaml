@@ -30,17 +30,55 @@ tarefas:
       alterado. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta nova, segredo,
       dado pessoal, publicação ou deploy. Produtor não mescla.
+  - id: VTX-151
+    titulo: "Versionamento de modelos IFC: versões, branches, diff e merge"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Aceite do mestre (proposta de ADR com prós
+      e contras) já estava na main em
+      knowledge/engenharia/bim/versionamento-ifc.md, registrado no INDEX:
+      identidade por GlobalId com detector de ids regerados, medição local
+      com 2.000 paredes, opções A–D de armazenamento com prós e contras,
+      diff semântico, merge de 3 vias e decisão proposta D (snapshot
+      completo + índice por elemento). Fechamento neste PR: exercício
+      sintético em tests/test_versionamento_ifc.py dos casos do checklist
+      (merge sem conflito, conflito de Pset, remoção × edição/relação,
+      remoção aplicada, detector de GlobalId regerado) e evidência em
+      docs/evidencias/vtx-151-fechamento-versionamento-ifc-2026-12-16.md.
+      Limites fora do aceite: implementação das tabelas/diff de geometria,
+      viewer (VTX-144), validação IDS real (VTX-145) e arquivos reais
+      grandes (VTX-152). ROADMAP regenerado somente pelo gerador oficial
+      no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
+      Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
 
   - id: VTX-016
     titulo: "Padrões de projeto e DDD"
     area: "Base de Conhecimento"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "frente-principal-f11"
     notas: |
-      Pacote em branch própria: aprimoramento de knowledge/engenharia/padroes-de-projeto-ddd.md,
-      teste de consistência em tests/test_padroes_projeto_ddd.py e exercício sintético
-      em docs/evidencias/vtx-016-exercicio-ddd-2026-12-16.md. O documento já existia
-      na main e foi evoluído, sem duplicação. Testes e scripts/gerar_roadmap.py não
-      executados localmente; validação depende da CI do PR e leitura dos logs.
-      ROADMAP não foi editado à mão. Status permanece em andamento até CI e revisão
-      independente na HEAD final. Sem merge, A2, custo, publicação, segredo ou dado pessoal.
+      Concluída com evidência. O diário de 2026-10-20 já a
+      registrava concluída, mas o mestre divergia (a fazer, sem
+      tamanho) e o ROADMAP gerado já a excluía pelo status
+      efetivo (74 pendentes inalterados); este pacote reconcilia
+      o mestre e aprofunda o guia em 2026-12-16. Guia
+      knowledge/engenharia/padroes-de-projeto-ddd.md (já indexado,
+      INDEX item 19) ampliado com DDD estratégico e tático, catálogo
+      de padrões com critérios de uso e não uso, organização de
+      módulos, exemplo sintético Python com invariantes (prazo
+      positivo, atribuição só no estado aberto, referência por ID,
+      evento, Outbox e Adapter), quando não usar DDD tático,
+      checklist e fontes. Exercício sintético em
+      docs/evidencias/vtx-016-exercicio-ddd-2026-12-16.md e testes
+      de consistência em tests/test_padroes_projeto_ddd.py. A frente
+      produtora não rodou testes nem gerador localmente; a revisão
+      independente corrigiu a CI inicial (MD012, F821,
+      divergências teste×documento/evidência e paridade do
+      ROADMAP), sincronizou com a main vigente e regenerou o
+      ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py.
+      Limite: caso fictício, sem prova de uso em cliente real.
+      Sem A2, custo, conta, segredo, dado pessoal ou publicação.

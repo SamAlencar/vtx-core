@@ -87,11 +87,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from uuid import UUID
 
-
 class Estado(StrEnum):
     ABERTA = "aberta"
     ATRIBUIDA = "atribuida"
-
 
 @dataclass(frozen=True)
 class PrazoResposta:
@@ -101,12 +99,10 @@ class PrazoResposta:
         if self.minutos <= 0:
             raise ValueError("prazo deve ser positivo")
 
-
 @dataclass(frozen=True)
 class SolicitacaoAtribuida:
     solicitacao_id: UUID
     equipe_id: UUID
-
 
 class Solicitacao:
     def __init__(self, identificador: UUID, prazo: PrazoResposta) -> None:

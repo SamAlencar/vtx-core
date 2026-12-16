@@ -28,13 +28,13 @@ class TestGuiaPadroesDDD(unittest.TestCase):
             "## 8. Checklist de aplicação",
             "## Fontes",
         ):
-            self.assertIn(secao, cls.doc)
+            self.assertIn(secao, self.doc)
 
     def test_exemplo_respeita_invariantes_descritos(self):
         exemplo = self.doc.split("## 6. Exemplo sintético aplicado à VTX", 1)[1].split("## 7.", 1)[0]
         for termo in (
             "class PrazoResposta", "if self.minutos <= 0",
-            "class Solicitacao", "if self.estado is Estado.ABERTA",
+            "class Solicitacao", "if self.estado is not Estado.ABERTA",
             "SolicitacaoAtribuida", "equipe_id: UUID",
             "SolicitaçãoRepository", "Outbox", "Adapter", "Strategy",
         ):
@@ -51,8 +51,8 @@ class TestGuiaPadroesDDD(unittest.TestCase):
     def test_exercicio_sintetico_nao_afirma_operacao_real(self):
         self.assertIn("caso fictício", self.evidencia)
         self.assertIn("representa cliente", self.evidencia.lower())
-        self.assertIn("Não executado localmente", self.evidencia)
-        self.assertIn("CI do PR", self.evidencia)
+        self.assertIn("revisão independente", self.evidencia)
+        self.assertIn("CI verde na HEAD final exata", self.evidencia)
 
     def test_exercicio_cobre_agregado_valor_evento_e_adaptador(self):
         for termo in (
@@ -66,7 +66,7 @@ class TestGuiaPadroesDDD(unittest.TestCase):
         bloco = re.search(r"(?ms)^- id: VTX-016\n(.*?)(?=^- id: VTX-|\Z)", mestre)
         self.assertIsNotNone(bloco)
         self.assertIn("entregavel: knowledge/engenharia/padroes-de-projeto-ddd.md", bloco.group(1))
-        self.assertIn("status: em andamento", bloco.group(1))
+        self.assertIn("status: concluído", bloco.group(1))
         self.assertEqual(mestre.count("id: VTX-016"), 1)
 
 
