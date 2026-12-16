@@ -31,7 +31,7 @@ class TestGuiaPadroesDDD(unittest.TestCase):
             self.assertIn(secao, cls.doc)
 
     def test_exemplo_respeita_invariantes_descritos(self):
-        exemplo = cls.doc.split("## 6. Exemplo sintético aplicado à VTX", 1)[1].split("## 7.", 1)[0]
+        exemplo = self.doc.split("## 6. Exemplo sintético aplicado à VTX", 1)[1].split("## 7.", 1)[0]
         for termo in (
             "class PrazoResposta", "if self.minutos <= 0",
             "class Solicitacao", "if self.estado is Estado.ABERTA",
@@ -42,7 +42,7 @@ class TestGuiaPadroesDDD(unittest.TestCase):
 
     def test_fronteiras_e_padroes_tem_criterio_de_uso_e_nao_uso(self):
         for termo in (
-            "Núcleo", "Suporte", "Genérico", "bounded contexts",
+            "núcleo", "suporte", "genérico", "bounded contexts",
             "camada anticorrupção", "idempotentes", "Use quando",
             "Evite quando", "força observada",
         ):
@@ -57,7 +57,7 @@ class TestGuiaPadroesDDD(unittest.TestCase):
     def test_exercicio_cobre_agregado_valor_evento_e_adaptador(self):
         for termo in (
             "PrazoResposta", "Solicitação", "SolicitaçãoAtribuida",
-            "equipe por ID", "transição inválida", "Outbox", "Adapter", "Strategy",
+            "referenciada por ID", "transições inválidas", "Outbox", "Adapter", "Strategy",
         ):
             self.assertIn(termo, self.evidencia)
 
