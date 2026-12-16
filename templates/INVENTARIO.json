@@ -47,7 +47,7 @@
         ".github/skills/verification-before-completion/SKILL.md",
         ".github/skills/writing-plans/SKILL.md",
         ".pre-commit-config.yaml",
-      ".vscode/mcp.json",
+        ".vscode/mcp.json",
         "docs/instrucoes-de-uso.md"
       ],
       "arquivos_versionados_individualmente": [
