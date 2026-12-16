@@ -6,11 +6,14 @@
 > bootstrap; o runbook deixa de dizer que a rota não existe. Rota de
 > health no template, sem autenticação, com teste no CI.
 
-Base: `main` em `025e7a14ac569f8dc908ac7854ff098c3b60895a` (74 pendentes),
-conferida pela API. A rota, o teste e o runbook já estavam na main; a
-tarefa seguia `a fazer` e `knowledge/operacao/suporte-e-sla.md`
-contradizia o runbook, afirmando que o template ainda não tinha a rota
-e mandando o monitor apontar para `/`.
+Base do produtor: `main` em `025e7a14ac569f8dc908ac7854ff098c3b60895a`
+(74 pendentes), conferida pela API; revisão ressincronizada com a main
+vigente. A rota, o teste e o runbook já estavam na main e o status
+efetivo já era `concluído` pelo diário de 2026-12-06 (PR #73 mesclado),
+mas o mestre seguia defasado em `a fazer` e
+`knowledge/operacao/suporte-e-sla.md` contradizia o runbook, afirmando
+que o template ainda não tinha a rota e mandando o monitor apontar
+para `/`. Este PR reconcilia o mestre e alinha o documento.
 
 ## O que já estava na main (verificado pela API)
 
@@ -43,9 +46,10 @@ e mandando o monitor apontar para `/`.
 
 - Produtor operou só pela API (sem executar código de clone local);
   ruff, suíte Python e Vitest rodam no CI do PR, na HEAD exata.
-- ROADMAP somente pelo gerador oficial `scripts/gerar_roadmap.py` no
-  mesmo diff ou, se a paridade falhar, regenerado pelo revisor com o
-  gerador — nunca editado à mão.
+- ROADMAP conferido pelo gerador oficial `scripts/gerar_roadmap.py` a
+  partir de arquivos obtidos pela API (mestre + diários da branch):
+  saída idêntica à versionada (74 pendentes, VTX-232 fora pelo status
+  efetivo), sem edição manual.
 
 ## Limites nomeados
 
