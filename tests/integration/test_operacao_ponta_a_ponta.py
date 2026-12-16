@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import sys
 import tempfile
-from unittest import mock
 import unittest
 from pathlib import Path
+from unittest import mock
 
 try:
     from integration.harness import (
