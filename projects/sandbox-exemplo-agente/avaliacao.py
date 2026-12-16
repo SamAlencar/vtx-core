@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from agente import DADOS_PADRAO, carregar_tarefas, executar  # noqa: E402
+from agente_exemplo import DADOS_PADRAO, carregar_tarefas, executar  # noqa: E402
 
 CASOS: list[dict] = [
     {

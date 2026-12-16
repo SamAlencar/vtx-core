@@ -880,7 +880,7 @@ tarefas:
     status: "concluído"
     responsavel: "agente-produtor-subagente"
     notas: >-
-      Exemplo completo em projects/exemplo-agente/: agente determinístico
+      Exemplo completo em projects/sandbox-exemplo-agente/: agente determinístico
       com 1 ferramenta (consultar_tarefas sobre fixture 100% sintética
       validada, recusa fail-closed fora de escopo sem chamar a
       ferramenta), eval com portão de 6 casos aprovados, log JSONL de

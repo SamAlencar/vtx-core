@@ -11,13 +11,15 @@ portão) e VTX-179 (log de custo) já estavam concluídas na base.
 
 ## O que foi entregue
 
-`projects/exemplo-agente/` (sandbox interno de exemplo, sem código nem dado
-de cliente):
+`projects/sandbox-exemplo-agente/` (sandbox interno de exemplo, prefixo
+`sandbox-` da política de isolamento VTX-175; sem código nem dado de
+cliente). O entregável original citava `projects/exemplo-agente/`; o
+prefixo é a forma que a política permite para código em `projects/`:
 
-- `agente.py` — agente determinístico com uma única ferramenta,
+- `agente_exemplo.py` — agente determinístico com uma única ferramenta,
   `consultar_tarefas`, sobre fixture 100% sintética validada na leitura;
   pedido fora de escopo é recusado sem chamar a ferramenta (fail-closed).
-- `eval.py` — eval mínima com portão: 6 casos com resultado esperado
+- `avaliacao.py` — eval mínima com portão: 6 casos com resultado esperado
   (status, área, combinação, vazio e recusa), saída não zero em divergência.
 - Log estruturado JSONL por execução: início, chamada de ferramenta e fim
   com tokens aproximados (caracteres/4), `custo_usd: 0.0` com motivo
@@ -31,7 +33,7 @@ de cliente):
 ## Execução medida (produtor, 2026-12-15)
 
 ```text
-$ python3 projects/exemplo-agente/homologacao.py
+$ python3 projects/sandbox-exemplo-agente/homologacao.py
 eval: 6/6 casos aprovados
 execução de exemplo: 1 tarefa(s) encontrada(s):
 log JSONL: eventos=['inicio', 'ferramenta', 'fim'] custo_usd=0.0

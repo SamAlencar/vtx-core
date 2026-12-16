@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-EXEMPLO = RAIZ / "projects/exemplo-agente"
+EXEMPLO = RAIZ / "projects/sandbox-exemplo-agente"
 
 
 def _carregar(nome: str):
@@ -20,8 +20,8 @@ def _carregar(nome: str):
     return modulo
 
 
-agente = _carregar("agente")
-avaliacao = _carregar("eval")
+agente = _carregar("agente_exemplo")
+avaliacao = _carregar("avaliacao")
 homologacao = _carregar("homologacao")
 
 
@@ -31,7 +31,7 @@ class TestExemploAgente(unittest.TestCase):
         cls.tarefas = agente.carregar_tarefas(agente.DADOS_PADRAO)
 
     def test_arquivos_do_exemplo_existem(self):
-        for nome in ("README.md", "agente.py", "eval.py", "homologacao.py"):
+        for nome in ("README.md", "agente_exemplo.py", "avaliacao.py", "homologacao.py"):
             self.assertTrue((EXEMPLO / nome).is_file(), nome)
         self.assertTrue((EXEMPLO / "dados/tarefas-sinteticas.json").is_file())
 
@@ -83,7 +83,7 @@ class TestExemploAgente(unittest.TestCase):
         texto = (EXEMPLO / "README.md").read_text(encoding="utf-8")
         for trecho in (
             "homologacao.py",
-            "eval.py",
+            "avaliacao.py",
             "métrica de onboarding",
             "A2",
             "sintéticos",
