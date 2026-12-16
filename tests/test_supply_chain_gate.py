@@ -9,7 +9,10 @@ RAIZ = Path(__file__).resolve().parents[1]
 class TestSupplyChainGate(unittest.TestCase):
     def test_workflow_scanner_e_sbom(self):
         workflow = (RAIZ / ".github/workflows/supply-chain.yml").read_text(encoding="utf-8")
-        self.assertIn("google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932", workflow)
+        self.assertIn("ghcr.io/google/osv-scanner-action@sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243", workflow)
+        self.assertNotIn("osv-scanner-action:v", workflow)
+        self.assertIn("validar_licencas_supply_chain.py", workflow)
+        self.assertIn("supply-chain-resumo.md", workflow)
         self.assertIn("--format=cyclonedx-1-6", workflow)
         self.assertIn("--all-packages", workflow)
         self.assertIn("bom.cdx.json", workflow)
@@ -26,7 +29,7 @@ class TestSupplyChainGate(unittest.TestCase):
     def test_referencias_de_acao_estao_fixadas_por_sha_completo(self):
         workflow = (RAIZ / ".github/workflows/supply-chain.yml").read_text(encoding="utf-8")
         refs = re.findall(r"(?m)^\s*-?\s*uses: ([^\s]+)@([^\s]+)", workflow)
-        self.assertGreaterEqual(len(refs), 3)
+        self.assertGreaterEqual(len(refs), 2)
         for action, ref in refs:
             self.assertRegex(ref, r"^[0-9a-f]{40}$", action)
 

@@ -1,0 +1,294 @@
+{
+  "decisao": "A2-2026-004",
+  "vigente_desde": "2026-12-16",
+  "regra": "allowlist SPDX só com licenças permissivas conhecidas; desconhecida, ausente ou fora da lista bloqueia o CI, salvo exceção nominal abaixo vinculada a decisão A2; exceção nova exige A2 novo registrado",
+  "licencas_permitidas_spdx": [
+    "0BSD",
+    "AFL-2.1",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BlueOak-1.0.0",
+    "CC-BY-4.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "PSF-2.0",
+    "Unlicense",
+    "Zlib"
+  ],
+  "excecoes_a2": [
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-darwin-arm64",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-darwin-x64",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-linux-arm",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-linux-arm64",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-linux-ppc64",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-linux-riscv64",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-linux-s390x",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-linux-x64",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-linuxmusl-arm64",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-libvips-linuxmusl-x64",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-wasm32",
+      "licenca": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-win32-arm64",
+      "licenca": "Apache-2.0 AND LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-win32-ia32",
+      "licenca": "Apache-2.0 AND LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "@img/sharp-win32-x64",
+      "licenca": "Apache-2.0 AND LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "axe-core",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-android-arm64",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-darwin-arm64",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-darwin-x64",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-freebsd-x64",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-linux-arm-gnueabihf",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-linux-arm64-gnu",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-linux-arm64-musl",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-linux-x64-gnu",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-linux-x64-musl",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-win32-arm64-msvc",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "lightningcss-win32-x64-msvc",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "npm",
+      "nome": "web-ifc",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "pypi",
+      "nome": "bcf-client",
+      "licenca": "GPL-3.0 (classificador PyPI, sem expressão SPDX)",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "pypi",
+      "nome": "certifi",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "pypi",
+      "nome": "ifcopenshell",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "pypi",
+      "nome": "ifctester",
+      "licenca": "LGPL-3.0-or-later",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "pypi",
+      "nome": "odfpy",
+      "licenca": "Apache-2.0 AND GPL AND LGPL (classificadores PyPI, sem expressão SPDX)",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    },
+    {
+      "ecossistema": "pypi",
+      "nome": "pathspec",
+      "licenca": "MPL-2.0",
+      "decisao": "A2-2026-004",
+      "motivo": "dependência pré-existente ao gate, inventariada em 2026-12-16; pacote novo com esta licença bloqueia",
+      "revisao": "2027-03-16"
+    }
+  ]
+}

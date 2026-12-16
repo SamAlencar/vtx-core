@@ -12,9 +12,9 @@ Dependência é código de terceiro rodando com o nosso nome. Esta página é o 
 ## No projeto
 
 - Versão pinada e lockfile commitado; upgrade em tarefa própria com teste.
-- SBOM gerado na entrega quando o cliente pedir ou o risco justificar, listando componente, versão e licença.
-- Arquivo NOTICE com atribuições exigidas pelas licenças adotadas.
-- Varredura de vulnerabilidade e de segredo no CI quando houver ferramenta adotada no catálogo; achado crítico para a entrega.
+- SBOM CycloneDX gerado no CI pelo OSV-Scanner em imagem fixada por digest imutável (nunca tag), publicado como artefato; vulnerabilidade faz o job falhar.
+- Licença só entra se estiver na allowlist SPDX permissiva de `politica-licencas.json` (A2-2026-004); desconhecida, ausente ou fora da lista bloqueia o CI, salvo exceção nominal vinculada a decisão A2. Pacote Python novo exige inventário em `licencas-python.json` conferido contra o `uv.lock`.
+- Arquivo NOTICE na raiz gerado dos lockfiles por `scripts/validar_licencas_supply_chain.py`; o CI falha se estiver desatualizado. O resumo do gate (licenças, diretas x transitivas, exceções) vai ao step summary e ao artefato do SBOM.
 
 ## Na manutenção
 

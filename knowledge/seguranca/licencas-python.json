@@ -1,0 +1,220 @@
+{
+  "fonte": "metadados PyPI (license_expression/classificadores) conferidos em 2026-12-16 para a versão exata do uv.lock",
+  "pacotes": [
+    {
+      "nome": "ast-serialize",
+      "versao": "0.13.1",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "attrs",
+      "versao": "26.1.0",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "bcf-client",
+      "versao": "0.9.0",
+      "spdx": "GPL-3.0 (classificador PyPI, sem expressão SPDX)"
+    },
+    {
+      "nome": "blinker",
+      "versao": "1.9.0",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "certifi",
+      "versao": "2026.11.20",
+      "spdx": "MPL-2.0"
+    },
+    {
+      "nome": "charset-normalizer",
+      "versao": "3.5.3",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "click",
+      "versao": "8.5.1",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "coverage",
+      "versao": "7.18.0",
+      "spdx": "Apache-2.0"
+    },
+    {
+      "nome": "defusedxml",
+      "versao": "0.7.1",
+      "spdx": "PSF-2.0"
+    },
+    {
+      "nome": "elementpath",
+      "versao": "5.1.4",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "flask",
+      "versao": "3.1.3",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "idna",
+      "versao": "3.22",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "ifcopenshell",
+      "versao": "0.9.0.post1",
+      "spdx": "LGPL-3.0-or-later"
+    },
+    {
+      "nome": "ifctester",
+      "versao": "0.9.0",
+      "spdx": "LGPL-3.0-or-later"
+    },
+    {
+      "nome": "isodate",
+      "versao": "0.7.2",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "itsdangerous",
+      "versao": "2.2.0",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "jinja2",
+      "versao": "3.1.6",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "jsonschema",
+      "versao": "4.26.0",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "jsonschema-specifications",
+      "versao": "2025.9.1",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "lark",
+      "versao": "1.3.1",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "librt",
+      "versao": "0.17.0",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "markupsafe",
+      "versao": "3.0.4",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "mypy",
+      "versao": "2.4.1",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "mypy-extensions",
+      "versao": "1.2.0",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "numpy",
+      "versao": "2.5.5",
+      "spdx": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+    },
+    {
+      "nome": "odfpy",
+      "versao": "1.4.1",
+      "spdx": "Apache-2.0 AND GPL AND LGPL (classificadores PyPI, sem expressão SPDX)"
+    },
+    {
+      "nome": "pathspec",
+      "versao": "1.1.1",
+      "spdx": "MPL-2.0"
+    },
+    {
+      "nome": "pyparsing",
+      "versao": "3.3.3",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "pystache",
+      "versao": "0.6.8",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "python-dateutil",
+      "versao": "4.0.0",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "pyyaml",
+      "versao": "6.0.4",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "referencing",
+      "versao": "0.37.0",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "requests",
+      "versao": "2.34.2",
+      "spdx": "Apache-2.0"
+    },
+    {
+      "nome": "rpds-py",
+      "versao": "2026.9.1",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "ruff",
+      "versao": "0.17.7",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "shapely",
+      "versao": "2.2.0",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "types-jsonschema",
+      "versao": "4.26.0.20261006",
+      "spdx": "Apache-2.0"
+    },
+    {
+      "nome": "typing-extensions",
+      "versao": "4.16.0",
+      "spdx": "PSF-2.0"
+    },
+    {
+      "nome": "tzdata",
+      "versao": "2026.6",
+      "spdx": "Apache-2.0"
+    },
+    {
+      "nome": "urllib3",
+      "versao": "2.8.0",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "werkzeug",
+      "versao": "3.1.9",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "nome": "xmlschema",
+      "versao": "4.3.2",
+      "spdx": "MIT"
+    },
+    {
+      "nome": "xsdata",
+      "versao": "26.12",
+      "spdx": "MIT"
+    }
+  ]
+}
