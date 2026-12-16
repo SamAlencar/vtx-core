@@ -633,3 +633,27 @@ tarefas:
       somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
       novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-174
+    titulo: "Human-in-the-loop verificável (evidência de aprovação A2)"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main d9f7a08b.
+      Aceite do mestre (campo aprovacao com pedido_em, respondido_em e
+      evidencia; validador recusando concluído A2 sem evidência) já
+      estava na main: backlog/SCHEMA.md, scripts/validar_backlog.py
+      (_erros_aprovacao) e tests/test_aprovacao_a2.py. Lacuna fechada
+      neste pacote: aprovacao.evidencia passa a recusar padrão de dado
+      sensível (token, e-mail, CPF/CNPJ, chave privada — mesmos padrões
+      do registro central da VTX-257) e credencial embutida em link,
+      sem ecoar o valor recusado; dois testes fail-closed novos com
+      valores montados em tempo de execução e SCHEMA alinhado.
+      Evidência em
+      docs/evidencias/vtx-174-fechamento-aprovacao-a2-2026-12-16.md.
+      Limites nomeados: tarefa A2 sem o bloco não é detectada pelo
+      validador (revisão quinzenal da governança); #n conferido só no
+      formato offline; fila de aprovações segue na VTX-088/VTX-092.
+      ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py.
+      Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
