@@ -605,3 +605,31 @@ tarefas:
       corrigido para concluído (tamanho G pelos três recortes); ROADMAP somente
       pelo gerador oficial scripts/gerar_roadmap.py. Publicar segue A2 e não faz
       parte da tarefa. Sem custo, conta, segredo, dado pessoal ou deploy.
+  - id: VTX-157
+    titulo: "Comentários no modelo 3D (BCF) e notificações de andamento"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência em 2026-12-16. Aceite do mestre (padrão e
+      exemplo): knowledge/engenharia/bim/comentarios-notificacoes.md com
+      tópico ancorado em elemento (GlobalId) e vista (câmera em
+      perspectiva), preso à versão do modelo, mapeamento para BCF-XML
+      markup.bcf, máquina de estados aberto/em_andamento/resolvido/
+      fechado com reabertura e fechado sem comentário novo, e
+      notificações por plataforma e e-mail com opção de sair (opt-out
+      total, do tópico e do e-mail), autor não notificado do próprio
+      ato e idempotência por (evento_id, usuario_id, canal). Política
+      executável pura fail-closed em core/comentarios_bcf.py e testes
+      sintéticos em tests/test_comentarios_bcf.py; evidência em
+      docs/evidencias/vtx-157-comentarios-bcf-2026-12-16.md; INDEX 114
+      e roteamento com intenção no mesmo pacote; registro no
+      catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 12
+      nomeado). Limites: nenhum e-mail enviado nem conta/provedor
+      contratado (transporte do projeto adotante), visualizador real e
+      snapshot VTX-144/VTX-152, .bcfzip em ferramenta de cliente real
+      não exercitado, persistência/papéis/RLS do projeto. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2
+      novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.

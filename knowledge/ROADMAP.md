@@ -18,13 +18,13 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F7 — Diretrizes por papel | 0 (0) | — | — | 1 (1) | 3 dias | — |
 | F9 — Integração com Cursor e VS Code e operação | 4 (4) | 22/12/2026 | 24/12/2026 | 2 (2) | 3 dias | — |
 | F11 — Plataforma de acompanhamento (projeto interno) | 11 (11) | 27/12/2026 | 03/01/2027 | — | — | — |
-| F13 — Capacidades para o piloto plataforma-projetos | 9 (11) | 26/12/2026 | 30/12/2026 | 5 (5) | 3 a 7 dias | 2 |
+| F13 — Capacidades para o piloto plataforma-projetos | 8 (10) | 26/12/2026 | 29/12/2026 | 5 (5) | 3 a 7 dias | 2 |
 | F8 — Consolidação e validação | 3 (3) | 27/12/2026 | 03/01/2027 | 2 (3) | 3 a 7 dias | 1 |
 | F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 28/12/2026 | 03/01/2027 | 2 (2) | 3 a 7 dias | — |
 
-- **Geral, só executáveis (47 tarefas; 50 unidades de esforço):** otimista 28/12/2026, realista 03/01/2027.
+- **Geral, só executáveis (46 tarefas; 49 unidades de esforço):** otimista 28/12/2026, realista 03/01/2027.
 - **Fora dos pilotos (F11/F13), só executáveis (27 tarefas; 28 unidades de esforço):** otimista 23/12/2026, realista 26/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
-- **Backlog inteiro (62 tarefas; 66 unidades de esforço), se todas as liberações viessem na data-base:** otimista 01/01/2027, realista 08/01/2027. Cada semana de espera por liberação empurra essas datas.
+- **Backlog inteiro (61 tarefas; 65 unidades de esforço), se todas as liberações viessem na data-base:** otimista 01/01/2027, realista 07/01/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
 ## F14 — Primeiros clientes
@@ -182,50 +182,49 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-43. **VTX-157** (M) Comentários no modelo 3D (BCF) e notificações de andamento → `knowledge/engenharia/bim/comentarios-notificacoes.md`
-44. **VTX-158** (M) Páginas públicas de portfólio com SEO → `knowledge/engenharia/paginas-publicas-seo.md`
+43. **VTX-158** (M) Páginas públicas de portfólio com SEO → `knowledge/engenharia/paginas-publicas-seo.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-45. **VTX-118** (M) Interface web: ferramentas e conexões por projeto → `vtx-acompanhamento/web/`
+44. **VTX-118** (M) Interface web: ferramentas e conexões por projeto → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-46. **VTX-160** (M) Termos de uso, política de privacidade e mapa de dados do piloto → `projects/plataforma-projetos/docs/juridico/`
+45. **VTX-160** (M) Termos de uso, política de privacidade e mapa de dados do piloto → `projects/plataforma-projetos/docs/juridico/`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-47. **VTX-093** (M) Interface web: métricas, custos e alertas → `vtx-acompanhamento/web/`
+46. **VTX-093** (M) Interface web: métricas, custos e alertas → `vtx-acompanhamento/web/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-48. **VTX-161** (P) Programa alpha com 5 a 10 projetistas → `knowledge/processos/programa-alpha.md`
-49. **VTX-162** (M) Captura de dados para fine-tuning futuro (pedido → ação no IFC) → `knowledge/engenharia/ia/dataset-fine-tuning.md`
+47. **VTX-161** (P) Programa alpha com 5 a 10 projetistas → `knowledge/processos/programa-alpha.md`
+48. **VTX-162** (M) Captura de dados para fine-tuning futuro (pedido → ação no IFC) → `knowledge/engenharia/ia/dataset-fine-tuning.md`
 
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
-50. **VTX-094** (P) Plataforma: uso real por uma semana e decisão continuar ou pivotar → `vtx-acompanhamento/docs/relatorio-mvp.md`
-51. **VTX-097** (M) Plataforma: incluir projetos de cliente e outros repositórios → `vtx-acompanhamento/gerador/`
+49. **VTX-094** (P) Plataforma: uso real por uma semana e decisão continuar ou pivotar → `vtx-acompanhamento/docs/relatorio-mvp.md`
+50. **VTX-097** (M) Plataforma: incluir projetos de cliente e outros repositórios → `vtx-acompanhamento/gerador/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-52. **VTX-165** (P) Métricas de produto SaaS (pagantes, churn, custo de IA por projeto) → `knowledge/operacao/metricas-produto-saas.md`
+51. **VTX-165** (P) Métricas de produto SaaS (pagantes, churn, custo de IA por projeto) → `knowledge/operacao/metricas-produto-saas.md`
 
 ## F8 — Consolidação e validação
 
-53. **VTX-050** (M) Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
-54. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
-55. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
+52. **VTX-050** (M) Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
+53. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
+54. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
 
 ## F10 — Arsenal de scripts e papéis administrativos
 
-56. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
-57. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
-58. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
-59. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
-60. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
-61. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
+55. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
+56. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
+57. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
+58. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
+59. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
+60. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
 
 ## F3 — Segurança e operação
 
-62. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`
+61. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`
