@@ -126,5 +126,32 @@ class TestCicloVidaCliente(unittest.TestCase):
             )
 
 
+    def test_suporte_ausente_e_erro_para_perfil_cliente(self):
+        # O aceite exige os dois documentos no cliente gerado: sem o
+        # suporte (canal e SLA), o validador falha fechado, como já
+        # fazia sem o checklist de encerramento.
+        with TemporaryDirectory() as tmp:
+            projeto = Path(tmp) / "cliente"
+            gerar_projeto(projeto, "python")
+            perfil = {
+                "tipo_projeto": "cliente",
+                "risco": "baixo",
+                "etapa": "planejamento",
+            }
+            (projeto / "docs/perfil-projeto.yaml").write_text(
+                yaml.safe_dump(perfil, allow_unicode=True, sort_keys=False),
+                encoding="utf-8",
+            )
+            (projeto / "docs/suporte.md").unlink()
+            erros = validar(projeto)
+            self.assertTrue(
+                any(
+                    "suporte.md" in erro and "obrigatório ausente" in erro
+                    for erro in erros
+                ),
+                erros,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
