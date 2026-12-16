@@ -256,6 +256,23 @@ documentos:
       - tests/test_pp4.py
       - docs/planos/2026-12-12-pp4.md
       - backlog/projeto.yaml
+  - caminho: knowledge/processos/evals-ambiente-agente.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 30
+    evidencia: "VTX-275; ablação determinística com linha de base e decisão registradas, harness em scripts/evals_ambiente.py e testes em tests/test_evals_ambiente.py; sucesso real e retrabalho não medidos até VTX-254/VTX-268."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Método, critérios, linha de base e decisão dos evals de ambiente com contexto limitado."
+      quando: "Ao alterar cartão de partida, pacote de contexto, INDEX roteável, golden paths ou o orçamento de contexto inicial."
+      nao_carregar_por_padrao: "Não carregar na partida de tarefas comuns; o contexto inicial padrão é cartão mais pacote."
+    referencias:
+      - scripts/evals_ambiente.py
+      - tests/test_evals_ambiente.py
+      - docs/evidencias/vtx-275-evals-ambiente-2026-12-15.md
   - caminho: knowledge/processos/reducao-de-aprovacoes.md
     tipo: processo
     curadoria: pendente

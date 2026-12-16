@@ -438,8 +438,8 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         documentos = catalogo["documentos"]
         self.assertEqual(len({item["caminho"] for item in documentos}), len(documentos))
         classificados = [item for item in documentos if "uso" in item]
-        self.assertEqual(len(documentos), 112)
-        self.assertEqual(len(classificados), 112)
+        self.assertEqual(len(documentos), 113)
+        self.assertEqual(len(classificados), 113)
         classes = {
             nome: 0 for nome in ("operacional", "desenvolvimento", "historico")
         }
@@ -448,16 +448,16 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
         self.assertEqual(
-            classes, {"operacional": 43, "desenvolvimento": 68, "historico": 1}
+            classes, {"operacional": 43, "desenvolvimento": 69, "historico": 1}
         )
         self.assertEqual(
-            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 109}
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 110}
         )
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in documentos), 104
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in documentos), 8
+            sum("curadoria" not in item for item in documentos), 9
         )
         self.assertEqual(len(documentos) - len(classificados), 0
         )

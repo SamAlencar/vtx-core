@@ -1059,6 +1059,10 @@
       "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
     },
     {
+      "caminho": "knowledge/processos/evals-ambiente-agente.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é cartão de partida, pacote de contexto ou capacidade e escalação."
+    },
+    {
       "caminho": "knowledge/processos/metricas-software-house.md",
       "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
     },
