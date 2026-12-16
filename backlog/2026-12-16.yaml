@@ -1335,3 +1335,23 @@ tarefas:
       confirmados. VTX-204 permanece em andamento, sem
       publicação, custo, segredo ou dado pessoal. Produtor não
       mescla.
+
+  - id: VTX-246
+    titulo: "med-hub HU-04: aceite de termos com versão, data e hora"
+    area: "med-hub"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 no repositório do
+      produto SamAlencar/4medco-med-hub, PR #3 mesclado
+      (merge e6f9b830a31a1cd92879a279e7e4de78d016163c), HEAD
+      final exata 75d42beaf7037d8742f932023774da5a8337380d,
+      CI verde nessa HEAD (qualidade e web, run 49810463712),
+      veredito do revisor no comentário 7772747987, com as
+      correções do revisor registradas naquele PR. Aceite
+      Gherkin da HU-04 coberto: aceite obrigatório antes do
+      chat, registro com versão, data e hora, e novo aceite
+      quando os termos mudam. Pendências nomeadas preservadas,
+      do Samuel: projeto Supabase Free e texto definitivo dos
+      termos (o atual é rascunho interno sem validade
+      jurídica). ROADMAP somente pelo gerador oficial.
