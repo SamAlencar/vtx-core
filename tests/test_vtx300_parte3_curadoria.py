@@ -43,10 +43,23 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (119, 104, 15))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (133, 98, 35))
         self.assertEqual(len(caminhos), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        self.assertEqual(set(caminhos), {x["caminho"] for x in pendentes})
+        # Matriz histórica de 104 = 98 pendentes + 6 promovidos no lote 53
+        # com evidência formal posterior à Parte 3.
+        promovidos_lote53 = {
+            "knowledge/processos/pontos-de-aprovacao.md",
+            "knowledge/engenharia/ia/medicao-tokens-byok.md",
+            "knowledge/engenharia/ia/orquestracao-llm.md",
+            "knowledge/seguranca/lgpd-por-projeto.md",
+            "knowledge/seguranca/cofre-de-segredos.md",
+            "knowledge/seguranca/rotacao-de-segredos.md",
+        }
+        self.assertEqual(
+            set(caminhos),
+            {x["caminho"] for x in pendentes} | promovidos_lote53,
+        )
         for item in pendentes:
             for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                 self.assertNotIn(campo, item, f"{item['caminho']}: {campo} não pode ser inferido")

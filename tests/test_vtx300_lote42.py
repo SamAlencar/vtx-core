@@ -1,4 +1,4 @@
-"""VTX-300 lote 42: contrato de carga e evidência dos 104 pendentes."""
+"""VTX-300 lote 42: contrato de carga e evidência da fila pendente (98 após o lote 53; matriz histórica de 104)."""
 
 import csv
 import unittest
@@ -32,7 +32,7 @@ class TestVtx300Lote42(unittest.TestCase):
             if item.get("curadoria") == "pendente"
         ]
         caminhos_catalogo = [item["caminho"] for item in pendentes_lista]
-        self.assertEqual(len(pendentes_lista), 104)
+        self.assertEqual(len(pendentes_lista), 98)
         self.assertEqual(len(caminhos_catalogo), len(set(caminhos_catalogo)))
         pendentes = {item["caminho"]: item for item in pendentes_lista}
 
@@ -41,10 +41,22 @@ class TestVtx300Lote42(unittest.TestCase):
 
         caminhos_matriz = {linha["caminho"] for linha in linhas}
         self.assertEqual(len(linhas), 104)
-        self.assertEqual(caminhos_matriz, set(pendentes))
+        # Matriz histórica de 104 = 98 pendentes + 6 promovidos no lote 53;
+        # o contrato abaixo segue valendo para os pendentes atuais.
+        promovidos_lote53 = {
+            "knowledge/processos/pontos-de-aprovacao.md",
+            "knowledge/engenharia/ia/medicao-tokens-byok.md",
+            "knowledge/engenharia/ia/orquestracao-llm.md",
+            "knowledge/seguranca/lgpd-por-projeto.md",
+            "knowledge/seguranca/cofre-de-segredos.md",
+            "knowledge/seguranca/rotacao-de-segredos.md",
+        }
+        self.assertEqual(caminhos_matriz, set(pendentes) | promovidos_lote53)
 
         for linha in linhas:
             caminho = linha["caminho"]
+            if caminho in promovidos_lote53:
+                continue
             item = pendentes[caminho]
             with self.subTest(caminho=caminho):
                 self.assertTrue(item.get("evidencia", "").strip())

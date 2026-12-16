@@ -85,7 +85,7 @@ Fonte: pyproject.toml.
 
 - Interpretador: requires-python = ">=3.12"; o patch do Python não está fixado.
 - Runtime: PyYAML 6.0.4, IfcOpenShell 0.9.0.post1, IfcTester 0.9.0 e jsonschema 4.26.0 (pins exatos ==).
-- Desenvolvimento: Ruff 0.17.7, mypy 2.4.1, types-jsonschema 4.26.0.20261006 e coverage 7.10.6 (pins exatos).
+- Desenvolvimento: Ruff 0.17.7, mypy 2.4.1, types-jsonschema 4.26.0.20261006 e coverage 7.18.0 (pins exatos).
 - O uv.lock congela a resolução transitiva e os hashes SHA-256 das dependências de runtime e desenvolvimento, sem alterar os pins diretos do pyproject.toml.
 - CI usa uv sync --locked --extra dev para rejeitar divergência entre manifesto e lockfile; uv run --locked executa testes e validadores Python no ambiente sincronizado. Dependabot usa o ecossistema uv para atualizar o lockfile junto ao manifesto.
 - **Limite conhecido — backend de build PEP 517:** pyproject.toml declara setuptools>=68 em [build-system]. O uv.lock não inclui requisitos de build-system; durante a construção/instalação, o frontend PEP 517 cria ambiente isolado e resolve o setuptools dentro dessa faixa. Portanto, a versão efetiva do backend de build não é reproduzida pelo uv.lock. Esse limite é intencionalmente explícito e coberto por teste de contrato; não se afirma que o lockfile congele o ambiente de build.
