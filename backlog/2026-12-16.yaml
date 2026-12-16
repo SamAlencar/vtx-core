@@ -792,3 +792,10 @@ tarefas:
       aqui. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
       pessoal ou publicação. Produtor não mescla.
+  - id: VTX-015
+    titulo: "Arquitetura de software (estilos, C4, ADRs)"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-produtor"
+    notas: |
+      Concluída com evidência. O guia knowledge/engenharia/arquitetura-de-software.md, o INDEX e o roteamento já estavam na main e a conclusão já constava em backlog/2026-10-20.yaml; este PR reconcilia o status mestre (estava "a fazer") e reforça o fechamento com exercício sintético em docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md (3 metas mensuráveis, comparação de estilos, C4 níveis 1 e 2 em Mermaid, ADR com contexto/decisão/alternativas/consequências, riscos e rastreabilidade) e teste contratual em tests/test_arquitetura_software.py. ROADMAP regenerado somente pelo gerador oficial scripts/gerar_roadmap.py. Limites: exercício inteiramente fictício, não prova arquitetura implantada, desempenho ou disponibilidade reais. Sem arquitetura de produção, fornecedor, gasto, segredo, dado pessoal, publicação, deploy ou A2. Produtor não mescla.
