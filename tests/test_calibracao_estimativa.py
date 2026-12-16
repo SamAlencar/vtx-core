@@ -83,7 +83,10 @@ class TestEstadoDoBacklog(unittest.TestCase):
     def test_documento_registra_acompanhamento_sem_reestimar(self):
         texto = (RAIZ / "knowledge/gestao/estimativas.md").read_text(encoding="utf-8")
         for trecho in (
-            "Acompanhamento em 15/12/2026",
+            "Acompanhamento em 16/12/2026",
+            "Decorridos em 16/12/2026",
+            "Nenhum aceite de incremento registrado",
+            "220%",
             "estimativa congelada",
             "24/12/2026 a 02/01/2027",
             "calibracao_estimativa.py",
