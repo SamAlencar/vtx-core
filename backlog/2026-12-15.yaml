@@ -946,8 +946,8 @@ tarefas:
     notas: >-
       Fechamento com a evidência de uso real que faltava, em
       docs/evidencias/vtx-012-uso-real-2026-12-15.md, sobre a main
-      9707c166 (79 pendentes; 78 com este fechamento): quadro do diário
-      do dia com 30 concluídas, 9 em andamento parciais nomeadas e
+      6523754f (78 pendentes; 77 com este fechamento): quadro do diário
+      do dia com 31 concluídas, 9 em andamento parciais nomeadas e
       VTX-030 aguardando; throughput
       reproduzido dos diários pelo método de estimativas (janela de 28
       dias, 12 dias ativos, P50 8,5 e P15 5,9 tarefas por dia ativo,
@@ -962,6 +962,31 @@ tarefas:
       VTX-012 concluída com evidência. ROADMAP só pelo gerador oficial
       no mesmo diff. Sem A2, custo, conta nova, segredo, dado pessoal
       ou publicação. Produtor não mescla.
+
+  - id: VTX-011
+    titulo: "Engenharia de requisitos"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Fechamento com evidência: o documento operacional
+      knowledge/processos/engenharia-de-requisitos.md (IDs estáveis, ciclo
+      de vida, registro mínimo, verificação versus validação, matriz de
+      rastreabilidade, NFRs mensuráveis, checklist de qualidade e controle
+      de baseline) foi entregue pelo PR #216, merge fb33ac2d, com CI e
+      revisão independente, e consta do knowledge/INDEX.md. Este pacote
+      aplica o documento de ponta a ponta num exercício sintético
+      (docs/evidencias/vtx-011-exercicio-requisitos-2026-12-15.md):
+      registro mínimo com oito itens e estados só do ciclo de vida,
+      premissa mantida como proposto, implementado distinto de
+      verificado, critério Gherkin, NFR com contexto/métrica/limiar/
+      carga/método, matriz fonte até evidência, mudança de baseline com
+      impacto e aprovação, checklist conferida. Testes de consistência do
+      exercício em tests/test_engenharia_requisitos.py. Limite fora do
+      aceite: uso em projeto real com PRD aprovado acontece nas tarefas de
+      fluxo que consomem o documento. ROADMAP regenerado só pelo gerador
+      oficial no mesmo diff. Sem A2, custo, conta nova, segredo, dado
+      pessoal ou publicação. Produtor não mescla.
 
   - id: VTX-206
     titulo: "Enriquecer AGENTS.md e regras por papel só quando o uso real mostrar lacuna"
