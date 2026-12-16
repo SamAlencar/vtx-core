@@ -56,7 +56,7 @@ class TestVtx300Lote30(unittest.TestCase):
         for caminho in ORIGENS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                if caminho in {"knowledge/processos/engenharia-de-requisitos.md", "knowledge/processos/fluxos/site-landing-page.md", "knowledge/processos/fluxos/app-mobile.md"}:  # promovidos nos lotes 55/60
+                if caminho in {"knowledge/processos/engenharia-de-requisitos.md", "knowledge/processos/fluxos/site-landing-page.md", "knowledge/processos/fluxos/app-mobile.md", "knowledge/processos/fluxos/entrevista-cliente.md", "knowledge/processos/fluxos/api-integracoes.md"}:  # promovidos nos lotes 55/60
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                 else:
@@ -66,7 +66,7 @@ class TestVtx300Lote30(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in {"knowledge/processos/engenharia-de-requisitos.md", "knowledge/processos/fluxos/site-landing-page.md", "knowledge/processos/fluxos/app-mobile.md"}:
+                if caminho not in {"knowledge/processos/engenharia-de-requisitos.md", "knowledge/processos/fluxos/site-landing-page.md", "knowledge/processos/fluxos/app-mobile.md", "knowledge/processos/fluxos/entrevista-cliente.md", "knowledge/processos/fluxos/api-integracoes.md"}:
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -75,11 +75,11 @@ class TestVtx300Lote30(unittest.TestCase):
         self.assertEqual(len(catalogo["documentos"]), 134)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            40,
+            30,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            94,
+            104,
         )
 
 

@@ -71,7 +71,7 @@ class TestVtx300Lote36(unittest.TestCase):
         caminhos = [linha["caminho"] for linha in linhas]
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 40 pendentes atuais + 6 promovidos no
+        # Matriz histórica de 104 = 30 pendentes atuais + 6 promovidos no
         # lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 com evidência formal e 10 no lote 57, 10 no lote 58 e 10 no lote 59 e 10 no lote 60 com evidência retrospectiva (2026-12-16).
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
@@ -153,8 +153,20 @@ class TestVtx300Lote36(unittest.TestCase):
             "knowledge/processos/fluxos/site-landing-page.md",
             "knowledge/processos/fluxos/app-mobile.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60)
-        self.assertEqual(len(pendentes), 40)
+        promovidos_lote61 = {
+            "knowledge/processos/fluxos/triagem.md",
+            "knowledge/processos/fluxos/manutencao-evolucao.md",
+            "knowledge/processos/fluxos/mvp-poc.md",
+            "knowledge/processos/fluxos/sistema-web-saas.md",
+            "knowledge/processos/fluxos/entrevista-cliente.md",
+            "knowledge/processos/fluxos/api-integracoes.md",
+            "knowledge/processos/orientacoes-agentes-ia.md",
+            "knowledge/engenharia/mapa-de-codebase.md",
+            "knowledge/ferramentas/bibliotecas-e-recursos.md",
+            "knowledge/design/principios-de-ux.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61)
+        self.assertEqual(len(pendentes), 30)
 
         exclusoes = {
             linha["caminho"]: linha
