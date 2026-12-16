@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Stack do template web
 
-- Versões de referência: Next.js 15, TypeScript, Tailwind, Zod, Vitest e o cliente JavaScript do Supabase, como em `package.json`.
+- Versões de referência: Next.js 16, TypeScript, Tailwind, Zod, Vitest e o cliente JavaScript do Supabase, como em `package.json`.
 - Pastas: interface em `app/`, regras de negócio em `src/dominio/`, agentes em `src/agentes/`, utilitários em `lib/`, testes em `tests/`. Tokens e tom da interface em `DESIGN.md`.
 - Zod entra nas bordas (env, body de API, tools). Não valide só com `as` ou tipos soltos.
 - Erros de API seguem RFC 9457 (`lib/http/problema.ts`): `type`, `title`, `status` e, se houver, `detail`. No detalhe do Zod, use `z.prettifyError`, não `error.message`.

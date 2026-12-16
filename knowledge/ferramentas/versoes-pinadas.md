@@ -12,7 +12,7 @@
 
 ## Baseline dos templates Node
 
-Os três templates declaram Node 24.x (`engines.node`), `packageManager: npm@11.21.1` e `package-lock.json` com lockfileVersion 3. A versão de Node continua como faixa major 24.x, não como patch exato; o CI instala Node 24 para os três templates. Divergência conhecida e intencional nesta baseline: o template Site já está em Next 16.5.1, enquanto o Web Next.js permanece em Next 15.5.29 (o salto major do Web Next.js é trabalho próprio, com migração por template e CI verde, não uma atualização incidental desta baseline).
+Os três templates declaram Node 24.x (`engines.node`), `packageManager: npm@11.21.1` e `package-lock.json` com lockfileVersion 3. A versão de Node continua como faixa major 24.x, não como patch exato; o CI instala Node 24 para os três templates. Os templates Site e Web Next.js estão ambos em Next 16.5.1 nesta baseline.
 
 ### API (`templates/api`)
 
@@ -41,19 +41,18 @@ Os três templates declaram Node 24.x (`engines.node`), `packageManager: npm@11.
 |---|---|---|---|
 | @supabase/supabase-js | runtime | ^2.120.0 | 2.120.0 |
 | ai | runtime | ^7.1.4 | 7.1.4 |
-| next | runtime | ^15.5.29 | 15.5.29 |
+| next | runtime | ^16.5.1 | 16.5.1 |
 | react | runtime | ^19.3.1 | 19.3.1 |
 | react-dom | runtime | ^19.3.1 | 19.3.1 |
 | server-only | runtime | ^0.0.1 | 0.0.1 |
 | zod | runtime | ^4.6.7 | 4.6.7 |
-| @eslint/eslintrc | dev | ^3.3.7 | 3.3.7 |
 | @playwright/test | dev | ^1.66.0 | 1.66.0 |
 | @types/node | dev | ^26.6.12 | 26.6.12 |
 | @types/react | dev | ^19.3.3 | 19.3.3 |
 | @types/react-dom | dev | ^19.3.0 | 19.3.0 |
 | autoprefixer | dev | ^10.7.1 | 10.7.1 |
 | eslint | dev | ^9.39.5 | 9.39.5 |
-| eslint-config-next | dev | ^15.5.29 | 15.5.29 |
+| eslint-config-next | dev | ^16.5.1 | 16.5.1 |
 | postcss | dev | ^8.5.34 | 8.5.34 |
 | tailwindcss | dev | ^3.4.19 | 3.4.19 |
 | typescript | dev | ^6.0.3 | 6.0.3 |
@@ -72,7 +71,7 @@ Os três templates declaram Node 24.x (`engines.node`), `packageManager: npm@11.
 | @types/react | dev | ^19.3.1 | 19.3.3 |
 | @types/react-dom | dev | ^19.3.0 | 19.3.0 |
 | autoprefixer | dev | ^10.7.0 | 10.7.1 |
-| eslint | dev | ^9.39.5 | 9.39.5 |
+| eslint | dev | ^10.16.0 | 10.16.0 |
 | eslint-config-next | dev | ^16.5.1 | 16.5.1 |
 | postcss | dev | ^8.5.33 | 8.5.34 |
 | tailwindcss | dev | ^3.4.19 | 3.4.19 |
