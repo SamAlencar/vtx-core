@@ -23,13 +23,13 @@ plataforma com opção de sair; padrão e exemplo.
   exige reabertura; GUID repetido recusado), `decidir_notificacoes`
   (opt-out, autor, idempotência) e `serializar_markup_bcf`
   (subconjunto BCF-XML com escape de texto).
-- `tests/test_comentarios_bcf.py` — 16 testes sintéticos: exemplo do
+- `tests/test_comentarios_bcf.py` — 19 testes sintéticos: exemplo do
   documento, âncoras/vistas inválidas recusadas, deduplicação, caminho
   de estados e reabertura, transição inválida, comentário em fechado,
   comentário repetido, exemplo de notificação, autor/opt-out,
   idempotência com entregas existentes e destinatário repetido,
   evento/canal inválidos, parse do `markup.bcf` serializado com escape,
-  cobertura do documento e INDEX/roteamento apontando para ele.
+  cobertura do documento e INDEX/roteamento apontando para ele; correções do revisor independente: `descricao` não-texto, estado inventado ao comentar/serializar, autor vazio e `entregas_existentes` inválidas recusados (fail-closed) e GUID próprio determinístico do `ViewPoint`, distinto do GUID do tópico.
 - INDEX item 109 e roteamento (documento + intenção) no mesmo pacote;
   registro no `catalogo.yaml` fica na fila de curadoria da VTX-300
   (`sem registro: 2` nomeado em `tests/test_catalogo_coringa.py`, junto

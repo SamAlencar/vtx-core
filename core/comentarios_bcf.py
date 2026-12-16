@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 import re
+import uuid
 from xml.sax.saxutils import escape
 
 ESTADOS = ("aberto", "em_andamento", "resolvido", "fechado")
@@ -114,6 +115,8 @@ def criar_topico(
         raise ValueError("guid do tópico deve ser um UUID")
     if prioridade not in PRIORIDADES:
         raise ValueError(f"prioridade inválida: {prioridade!r} (use {', '.join(PRIORIDADES)})")
+    if not isinstance(descricao, str):
+        raise ValueError("descricao deve ser texto")
     if not isinstance(rotulos, (list, tuple)) or any(
         not isinstance(r, str) or not r.strip() for r in rotulos
     ):
@@ -123,7 +126,7 @@ def criar_topico(
         "projeto_id": _texto(projeto_id, "projeto_id"),
         "modelo_versao": _texto(modelo_versao, "modelo_versao"),
         "titulo": _texto(titulo, "titulo"),
-        "descricao": descricao.strip() if isinstance(descricao, str) else "",
+        "descricao": descricao.strip(),
         "autor_id": _texto(autor_id, "autor_id"),
         "atribuido_id": _texto(atribuido_id, "atribuido_id") if atribuido_id else None,
         "prioridade": prioridade,
@@ -151,6 +154,8 @@ def transicionar(topico: dict, novo_estado: str) -> dict:
 
 def comentar(topico: dict, *, guid: str, autor_id: str, texto: str, criado_em: str) -> dict:
     """Acrescenta comentário; tópico fechado exige reabertura antes."""
+    if topico.get("estado") not in ESTADOS:
+        raise ValueError(f"estado atual inválido: {topico.get('estado')!r}")
     if topico.get("estado") == "fechado":
         raise ValueError(
             "tópico fechado não aceita comentário; reabra antes (fechado → aberto)"
@@ -186,6 +191,9 @@ def decidir_notificacoes(
     existentes não são geradas de novo (repetição segura).
     """
     _texto(evento_id, "evento_id")
+    autor_id = _texto(autor_id, "autor_id")
+    if not isinstance(entregas_existentes, (list, tuple)):
+        raise ValueError("entregas_existentes deve ser uma lista")
     if evento not in EVENTOS:
         raise ValueError(f"evento inválido: {evento!r} (use {', '.join(EVENTOS)})")
     if not isinstance(destinatarios, (list, tuple)):
@@ -236,12 +244,18 @@ def serializar_markup_bcf(topico: dict) -> str:
     dos identificadores opacos já presentes no tópico.
     """
     aspas = {chr(34): "&quot;"}
-    estado_bcf = {
+    estados_bcf = {
         "aberto": "Open",
         "em_andamento": "In Progress",
         "resolvido": "Resolved",
         "fechado": "Closed",
-    }[topico["estado"]]
+    }
+    if topico.get("estado") not in estados_bcf:
+        raise ValueError(f"estado atual inválido: {topico.get('estado')!r}")
+    estado_bcf = estados_bcf[topico["estado"]]
+    # O ViewPoint tem GUID próprio (distinto do tópico), derivado de
+    # forma determinística para a serialização ser reproduzível.
+    viewpoint_guid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"vtx-bcf-viewpoint:{topico['guid']}"))
     linhas = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         "<Markup>",
@@ -276,7 +290,7 @@ def serializar_markup_bcf(topico: dict) -> str:
     cima = vista["vetor_cima"]
     linhas += [
         "  <Viewpoints>",
-        f'    <ViewPoint Guid="{escape(topico["guid"], aspas)}">',
+        f'    <ViewPoint Guid="{viewpoint_guid}">',
         "      <VisualizationInfo>",
         f"        <Components><Selection>{selecao}</Selection></Components>",
         "        <PerspectiveCamera>",

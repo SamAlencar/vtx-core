@@ -220,6 +220,46 @@ class TestMarkupBcf(unittest.TestCase):
         self.assertEqual(raiz.findtext("Comment/Author"), "usuario-b")
 
 
+class TestFailClosedRevisao(unittest.TestCase):
+    def test_descricao_nao_texto_e_estado_inventado_sao_recusados(self):
+        with self.assertRaises(ValueError):
+            topico_valido(descricao=123)
+        topico = topico_valido()
+        topico["estado"] = "inventado"
+        with self.assertRaises(ValueError):
+            comentar(
+                topico,
+                guid="aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+                autor_id="usuario-b",
+                texto="oi",
+                criado_em="2026-12-16T10:00:00-03:00",
+            )
+        with self.assertRaises(ValueError):
+            serializar_markup_bcf(topico)
+
+    def test_autor_vazio_e_entregas_invalidas_sao_recusados(self):
+        with self.assertRaises(ValueError):
+            decidir_notificacoes(
+                evento_id="e", evento="comentario", autor_id=" ", destinatarios=[]
+            )
+        with self.assertRaises(ValueError):
+            decidir_notificacoes(
+                evento_id="e",
+                evento="comentario",
+                autor_id="a",
+                destinatarios=[],
+                entregas_existentes=None,
+            )
+
+    def test_viewpoint_tem_guid_proprio_e_deterministico(self):
+        topico = topico_valido()
+        raiz = ET.fromstring(serializar_markup_bcf(topico))
+        viewpoint = raiz.find(".//ViewPoint")
+        self.assertNotEqual(viewpoint.get("Guid"), topico["guid"])
+        raiz2 = ET.fromstring(serializar_markup_bcf(topico))
+        self.assertEqual(raiz2.find(".//ViewPoint").get("Guid"), viewpoint.get("Guid"))
+
+
 class TestDocumentoEIndice(unittest.TestCase):
     def test_documento_cobre_aceite(self):
         texto = DOC.read_text(encoding="utf-8")
