@@ -932,6 +932,27 @@ tarefas:
       Sem custo, conta nova, segredo, dado pessoal ou publicação. ROADMAP
       só pelo gerador oficial. Produtor não mescla o próprio PR.
 
+  - id: VTX-013
+    titulo: "Operação de agentes: prompts, contexto e memória"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Concluída com evidência: documento operacional já estava na main pelo
+      PR #218 (merge 646cf7cf, CI e revisão independente no merge, INDEX) e o
+      único resíduo nomeado no mestre era evidência de uso real do
+      prompt/checkpoint. A operação real de 2026-12-15 fornece essa evidência
+      em docs/evidencias/vtx-013-uso-real-prompt-checkpoint-2026-12-15.md:
+      instantâneo da main 7b304a46 com 34 entradas no diário do dia (34 IDs
+      únicos, 24 concluído), notas citando evidência, CI, HEAD e veredito,
+      retomada real de checkpoint entre agentes demonstrada na VTX-272
+      (PR 488) e parciais nomeadas sem segredo, dado pessoal ou A2 exercida.
+      Testes de consistência em tests/test_operacao_agentes.py. Limites fora
+      do aceite: medição de tokens/chamadas é a VTX-186 e o piloto real de
+      editor é a VTX-279. ROADMAP sem edição manual: regenerar somente pelo
+      gerador oficial scripts/gerar_roadmap.py no mesmo diff. Produtor não
+      mescla.
+
 
   - id: VTX-139
     titulo: "Hooks do Cursor como guardrails locais"

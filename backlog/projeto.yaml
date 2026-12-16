@@ -229,9 +229,9 @@ tarefas:
   area: Base de Conhecimento
   prioridade: 20
   tamanho: M
-  status: em andamento
+  status: concluído
   entregavel: knowledge/processos/operacao-de-agentes.md
-  notas: 'Documento revisado para prompt autocontido, checkpoint, hierarquia de instruções, conteúdo não confiável e proteção de secrets/PII. Revisão independente apontou três ajustes: qualificar a regra de merge, registrar o status no diário e unificar a nota de handoff com o checkpoint do §9. Correções aplicadas nesta branch; PR #218 aguarda sincronização com a main, CI e nova revisão na HEAD final. Parcial: evidência de uso real do prompt/checkpoint permanece necessária para conclusão.'
+  notas: 'Concluída com evidência em 2026-12-15. Documento operacional na main pelo PR #218 (merge 646cf7cf, CI e revisão independente no merge, INDEX): prompt autocontido, camadas de contexto, memória em artefato, checkpoint do §9 como fonte única do handoff, hierarquia de instruções, conteúdo não confiável como dado e proteção de secrets/PII. O resíduo nomeado (evidência de uso real do prompt/checkpoint) fechou com a operação real de 2026-12-15 registrada em docs/evidencias/vtx-013-uso-real-prompt-checkpoint-2026-12-15.md: diário do dia com 34 entradas e 24 conclusões com evidência/CI/HEAD nas notas, retomada real de checkpoint entre agentes na VTX-272 e parciais nomeadas sem segredo ou A2 exercida. Limites fora do aceite: medição de tokens/chamadas é a VTX-186 e o piloto real de editor é a VTX-279.'
 
 - id: VTX-014
   titulo: Governança e aprovações (humano no circuito)
