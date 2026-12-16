@@ -86,7 +86,7 @@ tarefas:
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
-    status: "em andamento"
+    status: "a fazer"
     responsavel: "agente-qualidade-seguranca"
     notas: |
       Revalidação somente-leitura pelo conector GitHub em
