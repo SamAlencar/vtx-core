@@ -1405,11 +1405,11 @@ tarefas:
   area: Domínio BIM
   prioridade: 100
   tamanho: M
-  status: a fazer
+  status: concluído
   entregavel: projects/plataforma-projetos/conhecimento/bim-ifc.md
   depende_de:
   - VTX-130
-  notas: 'Esquema IFC, entidades principais por disciplina, IDS e BCF, a partir de fontes abertas da buildingSMART. Aceite: glossário, mapa de entidades por disciplina e links de fonte. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TK-032, TM-261. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'Esquema IFC, entidades principais por disciplina, IDS e BCF, a partir de fontes abertas da buildingSMART. Aceite: glossário, mapa de entidades por disciplina e links de fonte. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TK-032, TM-261. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. Fechamento em 2026-12-16: tabela do mapa corrigida (Gestão e planejamento), glossário completo com STEP/SPF e IfcRoot sob teste, exercício sintético FILE_SCHEMA → disciplina/entidade → camada de validação e evidência em docs/evidencias/vtx-143-exercicio-sintetico-2026-12-16.md; VTX-143 concluído com evidência, sem A2 novo.'
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-144
@@ -2013,7 +2013,7 @@ tarefas:
   entregavel: scripts/bootstrap_projeto.sh
   depende_de:
   - VTX-173
-  notas: 'Concluída com evidência (diário de 2026-12-07; mestre defasado reconciliado no PR #537, revisão independente de 2026-12-16, sem mudar a contagem de 74 pendentes): templates/projeto/.pre-commit-config.yaml idêntico à raiz (gitleaks v8.30.1, mesma versão do CI), README do template documenta pip install pre-commit && pre-commit install, e test_pre_commit_gitleaks_em_todos_os_tipos confere paridade template/raiz e o artefato gerado nos quatro tipos (python/web/site/api); evidência docs/evidencias/vtx-190-pre-commit-template-2026-12-16.md. Execução VTX-190 iniciada: a sincronização já distribui o arquivo raiz, mas o template de origem ainda não contém o hook; esta entrega adiciona a cópia idêntica e teste de paridade. README existente já documenta instalação e versão 8.30.1. Seguimento da revisão do Tzu no PR #21 (item 7), 24/11/2026. Objetivo: o repositório de cliente herdar a mesma higiene da raiz (hook local com gitleaks). Arquivos afetados: templates/projeto/.pre-commit-config.yaml, templates/projeto/README.md, scripts/bootstrap_projeto.sh se precisar. Critério de aceite: o projeto gerado pelo bootstrap tem .pre-commit-config.yaml com gitleaks na mesma versão do CI (8.30.1); o README do cliente documenta a instalação; o teste de bootstrap confere o arquivo.'
+  notas: 'Concluída com evidência em 2026-12-16: knowledge/processos/orquestracao-cursor.md mapeia triagem, entrevista e os sete fluxos de knowledge/processos/fluxos/ para labels de issue (tipo/modulo/papel/estado/aprovacao/tamanho), papéis executores e agentes de nuvem (um agente, uma issue, um papel; revisor distinto, veredito na HEAD exata), com exercício sintético de roteamento em cinco casos e testes de contrato em tests/test_orquestracao_cursor.py. Evidência em docs/evidencias/vtx-063-orquestracao-2026-12-16.md; INDEX e roteamento atualizados; registro no catálogo na fila de curadoria da VTX-300 (sem registro: 1). Limites: nenhuma label/conta/agente criado; uso real no Cursor é o piloto VTX-279 e o ambiente de nuvem é a VTX-062. Sem A2, custo, segredo, dado pessoal ou publicação. Seguimento da revisão do Tzu no PR #21 (item 7), 24/11/2026. Objetivo: o repositório de cliente herdar a mesma higiene da raiz (hook local com gitleaks). Arquivos afetados: templates/projeto/.pre-commit-config.yaml, templates/projeto/README.md, scripts/bootstrap_projeto.sh se precisar. Critério de aceite: o projeto gerado pelo bootstrap tem .pre-commit-config.yaml com gitleaks na mesma versão do CI (8.30.1); o README do cliente documenta a instalação; o teste de bootstrap confere o arquivo.'
 
 - id: VTX-191
   titulo: Validar o hook pre-commit de gitleaks no CI

@@ -54,6 +54,34 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-143
+    titulo: 'Conhecimento de domínio BIM/IFC (IFC4/IFC4x3, IDS, openBIM)'
+    area: Domínio BIM
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Fechamento com evidência sobre a main 6804e376: corrigida a tabela do
+      mapa de entidades por disciplina em
+      projects/plataforma-projetos/conhecimento/bim-ifc.md (linha Gestão e
+      planejamento estava órfã, separada por linha em branco); glossário da
+      seção 10 completo, com STEP/SPF e IfcRoot agora sob teste de contrato;
+      exercício sintético aplicado em
+      docs/evidencias/vtx-143-exercicio-sintetico-2026-12-16.md
+      (FILE_SCHEMA IFC4 → disciplina/entidade → camada de validação:
+      IfcWall/Arquitetura e IfcPipeSegment/Hidrossanitário aceitos, IfcTask
+      em Gestão e planejamento, IfcAlignment sinalizado como não presumível
+      em IFC4 sem equivalência inventada, camadas sintaxe/esquema/IDS/
+      geometria distintas, GlobalId/IfcRoot e BCF com limites). Testes de
+      consistência ampliados em tests/test_bim_ifc_doc.py; ROADMAP só pelo
+      gerador oficial. Aceite do mestre (glossário, mapa por disciplina,
+      links de fonte) coberto; dependência VTX-130 concluída e liberação
+      A2-2026-002 já registrada, sem A2 novo, custo, conta, segredo, dado
+      pessoal ou publicação. Limites: exercício sintético e testes
+      documentais não provam conformidade de ferramentas nem
+      interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
+      VTX-143 concluído com evidência; merge só após CI verde e revisão
+      independente na HEAD exata, sem o produtor mesclar o próprio PR.
 
   - id: VTX-190
     titulo: "Levar o pre-commit com gitleaks ao template de projeto"
@@ -62,7 +90,7 @@ tarefas:
     responsavel: "agente-produtor-vtx"
     notas: |
       Reconciliação: o diário de 2026-12-07 já registrava a VTX-190
-      concluída e ela já estava fora do ROADMAP (74 pendentes); o
+      concluída e ela já estava fora do ROADMAP; o
       mestre seguia defasado em a fazer. Lacuna verificada na main: .pre-commit-config.yaml da raiz já é
       distribuído por scripts/sincronizar_regras.py (GERIDOS) e o teste
       test_pre_commit_gitleaks_em_todos_os_tipos já confirma o artefato
@@ -74,7 +102,9 @@ tarefas:
       versão, conta, segredo, custo ou permissão. Revisão independente
       conferiu o aceite contra o mestre (dependência VTX-173 concluída,
       paridade byte a byte template/raiz, README com instalação e teste
-      de bootstrap nos quatro tipos) e fechou como concluída com
+      de bootstrap nos quatro tipos), corrigiu o inventário do esqueleto
+      python (templates/INVENTARIO.json, arquivo gerido novo) que o
+      unittest apontou, e fechou como concluída com
       evidência; ROADMAP conferido só pelo gerador oficial a partir de
-      arquivos obtidos pela API, com saída idêntica à versionada (74
-      pendentes, sem edição manual). Produtor não mescla; merge sequencial da coordenação.
+      arquivos obtidos pela API, com saída idêntica à versionada (73
+      pendentes após a VTX-143, sem edição manual). Produtor não mescla; merge sequencial da coordenação.
