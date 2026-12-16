@@ -959,7 +959,16 @@ tarefas:
       real autorizado, destino externo independente já disponível,
       inventário/cobertura de ativos fora do Git, classificação/frequência/
       retenção por classe, metas de RPO/RTO (destino com custo é A2) e
-      ensaio operacional de restauração documentado. Sem custo, conta,
+      ensaio operacional de restauração documentado. Ensaio local em
+      repositório descartável executado em 16/12/2026 (parcial nomeada,
+      dados sintéticos): backup pelo script, perda simulada de
+      origem/trabalho/espelho, restauração só do bundle com clone -b main
+      (bundle de espelho não carrega HEAD simbólico utilizável), HEAD,
+      hashes SHA-256 dos arquivos, branch e tag conferidos, fsck e bundle
+      verify ok, bundle truncado recusado; 2 testes novos em
+      tests/test_backup.py (10 no arquivo) e evidência em
+      docs/evidencias/vtx-251-ensaio-restauracao-2026-12-16.md. Tempos
+      observados em repo sintético minúsculo não são meta/SLA. Sem custo, conta,
       credencial, segredo, dado pessoal ou alteração de produção. Status permanece em andamento; ROADMAP
       regenerado só pelo gerador oficial.
   - id: VTX-148
