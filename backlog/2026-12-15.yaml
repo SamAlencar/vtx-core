@@ -452,7 +452,7 @@ tarefas:
       independente e produtor sem mesclar. Evidência e limites em
       docs/evidencias/vtx-271-validacao-operacional-2026-12-15.md:
       limites de lote são guardrails, não capacidade medida; VTX-255,
-      VTX-260, VTX-267 e VTX-269 sem marcador Aceite: nas notas do
+      VTX-260, VTX-267, VTX-269 e VTX-283 sem marcador Aceite: nas notas do
       mestre fazem o pacote falhar fechado até os donos restaurarem.
       ROADMAP regenerado somente pelo gerador oficial neste mesmo diff.
       VTX-271 concluída com evidência, sujeita a CI verde e veredito

@@ -52,7 +52,7 @@ classificação registrada antes da execução; o pacote declara
 - Limites de lote e janelas são guardrails iniciais, não capacidade
   medida de nenhum agente concreto; revisáveis só com evidência de
   execução.
-- VTX-255, VTX-260, VTX-267 e VTX-269 estão classificadas, mas as notas
+- VTX-255, VTX-260, VTX-267, VTX-269 e VTX-283 estão classificadas, mas as notas
   atuais no mestre não trazem o marcador `Aceite:`, então o pacote falha
   fechado para elas até os donos dessas tarefas restaurarem o aceite;
   este fechamento não inventa aceite alheio.
