@@ -100,6 +100,23 @@ class TestValidacaoA2(unittest.TestCase):
         erros = _erros(_tarefa(aprovacao=dict(OK, evidencia="knowledge/nao-existe.md")))
         self.assertTrue(any("evidencia" in e for e in erros), erros)
 
+    def test_evidencia_com_dado_sensivel_falha_sem_ecoar_o_valor(self):
+        # Valores montados em tempo de execução: nenhum padrão sensível literal
+        # entra no repositório nem na mensagem de erro do validador.
+        token = "ghp_" + "A" * 20
+        email = "pessoa" + "@" + "example.com"
+        for ev in (f"https://github.com/SamAlencar/vtx-core/pull/60?token={token}",
+                   f"https://example.com/aprovacao/{email}"):
+            erros = _erros(_tarefa(aprovacao=dict(OK, evidencia=ev)))
+            self.assertTrue(any("sensível" in e for e in erros), (ev, erros))
+            self.assertFalse(any(token in e or email in e for e in erros), erros)
+
+    def test_evidencia_link_com_credencial_embutida_falha(self):
+        ev = "https://" + "usuario" + ":" + "senha" + "@example.com/aprovacao"
+        erros = _erros(_tarefa(aprovacao=dict(OK, evidencia=ev)))
+        self.assertTrue(any("credencial" in e for e in erros), erros)
+        self.assertFalse(any("senha" in e for e in erros), erros)
+
     def test_resposta_antes_do_pedido_falha(self):
         bloco = dict(OK, respondido_em="2026-11-30")
         self.assertTrue(any("antes" in e for e in _erros(_tarefa(aprovacao=bloco))))
