@@ -280,3 +280,21 @@ tarefas:
       de clientes quando existirem. Sem custo, publicação, segredo, dado
       pessoal ou A2; status segue pendente e o ROADMAP gerado não muda.
       Produtor não mescla.
+
+  - id: VTX-284
+    titulo: "Health check de abertura do editor"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor"
+    notas: |
+      Incremento no Doctor único scripts/doctor.py: valida hooks versionados
+      (.githooks/pre-push, instalador, guardrails e script referenciado), regras
+      .cursor/rules, prompts .github/prompts, agentes .github/agents e agents/,
+      e JSON .vscode/mcp.json com servers objeto. Mensagens apontam arquivo e
+      correção concreta; testes contratuais cobrem configuração válida,
+      ausência das categorias, JSON inválido/schema inválido e hook sem script.
+      Evidência: docs/evidencias/vtx-284-health-check-editor-2026-12-15.md.
+      Limite: não inicia editor/MCP nem prova carregamento real; CI, revisão
+      independente e evidência de abertura real continuam pendentes. Doctor é
+      somente leitura. Sem custo, instalação, segredo, publicação, deploy,
+      dado pessoal ou A2. Produtor não mescla.
