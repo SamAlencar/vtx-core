@@ -1,0 +1,291 @@
+versao: 1
+descricao: Registro de evals por PR da operação de agentes (VTX-254). Método em evals-agentes.md; resumo
+  reproduzível por scripts/evals_agentes.py.
+janela:
+  definicao: '20 PRs mesclados mais recentes até a main 55ce5fe (merge do PR #481), coletados em 2026-12-15
+    (America/Sao_Paulo)'
+  fonte: API do GitHub via helper custom.github-vtx (pr-info, comments, reviews) em 2026-12-15
+  coleta: sincronizacoes e commits_correcao classificados pela primeira linha da mensagem de commit (merge/sync/sincron/atualiz*main/roadmap;
+    fix/corrig/correç/ajust); handoff_incompleto pelo critério do método; reabertura_observada null enquanto
+    a janela de seguimento de 7 dias não fecha
+casos:
+- pr: 461
+  tarefa: VTX-154
+  titulo: 'test(VTX-154): preparar ensaio PostgreSQL/RLS local'
+  aberto_em: '2026-12-15T22:37:21Z'
+  mesclado_em: '2026-12-15T22:55:22Z'
+  commits: 8
+  arquivos: 7
+  rodadas_veredito: 2
+  veredito_final: parecer_sem_veredito_explicito
+  sincronizacoes: 1
+  commits_correcao: 0
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 462
+  tarefa: VTX-291
+  titulo: 'docs(VTX-291): dado pessoal e LGPD por projeto'
+  aberto_em: '2026-12-15T22:50:56Z'
+  mesclado_em: '2026-12-15T23:04:38Z'
+  commits: 9
+  arquivos: 4
+  rodadas_veredito: 1
+  veredito_final: parecer_sem_veredito_explicito
+  sincronizacoes: 1
+  commits_correcao: 3
+  ci_final: 18/18
+  handoff_incompleto: true
+  reabertura_observada: null
+- pr: 463
+  tarefa: VTX-300
+  titulo: VTX-300 Parte 3/3 — curadoria final e decisão de metadados
+  aberto_em: '2026-12-15T22:55:44Z'
+  mesclado_em: '2026-12-15T23:08:03Z'
+  commits: 7
+  arquivos: 5
+  rodadas_veredito: 1
+  veredito_final: parecer_sem_veredito_explicito
+  sincronizacoes: 1
+  commits_correcao: 1
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 464
+  tarefa: VTX-292
+  titulo: VTX-292 — login em ferramenta externa por conta de serviço
+  aberto_em: '2026-12-15T23:08:36Z'
+  mesclado_em: '2026-12-15T23:21:14Z'
+  commits: 9
+  arquivos: 5
+  rodadas_veredito: 2
+  veredito_final: aprovado
+  sincronizacoes: 2
+  commits_correcao: 3
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 465
+  tarefa: VTX-301
+  titulo: 'test(VTX-301): fechamento do aceite dos contratos condicionais'
+  aberto_em: '2026-12-15T23:13:34Z'
+  mesclado_em: '2026-12-15T23:16:16Z'
+  commits: 3
+  arquivos: 3
+  rodadas_veredito: 1
+  veredito_final: aprovado
+  sincronizacoes: 0
+  commits_correcao: 0
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 466
+  tarefa: VTX-259
+  titulo: 'docs(VTX-259): fechar atualização automática de dependências com evidência funcional'
+  aberto_em: '2026-12-15T23:13:50Z'
+  mesclado_em: '2026-12-15T23:31:08Z'
+  commits: 4
+  arquivos: 4
+  rodadas_veredito: 2
+  veredito_final: aprovado
+  sincronizacoes: 3
+  commits_correcao: 0
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 467
+  tarefa: VTX-255
+  titulo: 'feat(VTX-255): inventário completo de clientes com alerta de defasado'
+  aberto_em: '2026-12-15T23:13:56Z'
+  mesclado_em: '2026-12-15T23:27:16Z'
+  commits: 5
+  arquivos: 5
+  rodadas_veredito: 1
+  veredito_final: aprovado
+  sincronizacoes: 1
+  commits_correcao: 1
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 468
+  tarefa: VTX-281
+  titulo: 'docs(VTX-281): reconcilia mapa de contas e acessos'
+  aberto_em: '2026-12-15T23:35:27Z'
+  mesclado_em: '2026-12-15T23:39:40Z'
+  commits: 8
+  arquivos: 6
+  rodadas_veredito: 1
+  veredito_final: aprovado_parcial
+  sincronizacoes: 0
+  commits_correcao: 0
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 469
+  tarefa: VTX-297
+  titulo: 'docs(VTX-297): política de concorrência, filas e bloqueios'
+  aberto_em: '2026-12-15T23:35:33Z'
+  mesclado_em: '2026-12-15T23:56:48Z'
+  commits: 9
+  arquivos: 20
+  rodadas_veredito: 1
+  veredito_final: aprovado
+  sincronizacoes: 3
+  commits_correcao: 3
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 471
+  tarefa: VTX-277
+  titulo: 'feat(VTX-277): comando único de partida plug and play'
+  aberto_em: '2026-12-15T23:36:36Z'
+  mesclado_em: '2026-12-15T23:44:45Z'
+  commits: 9
+  arquivos: 6
+  rodadas_veredito: 1
+  veredito_final: aprovado_parcial
+  sincronizacoes: 1
+  commits_correcao: 1
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 472
+  tarefa: VTX-301
+  titulo: 'docs(VTX-301): fechamento formal pós-merge com ROADMAP regenerado'
+  aberto_em: '2026-12-15T23:36:44Z'
+  mesclado_em: '2026-12-15T23:51:02Z'
+  commits: 4
+  arquivos: 2
+  rodadas_veredito: 2
+  veredito_final: aprovado
+  sincronizacoes: 4
+  commits_correcao: 0
+  ci_final: 18/18
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 473
+  tarefa: VTX-273
+  titulo: 'ci(VTX-273): SBOM CycloneDX e varredura OSV no CI'
+  aberto_em: '2026-12-15T23:42:22Z'
+  mesclado_em: '2026-12-16T00:01:44Z'
+  commits: 13
+  arquivos: 5
+  rodadas_veredito: 1
+  veredito_final: aprovado_parcial
+  sincronizacoes: 2
+  commits_correcao: 3
+  ci_final: 19/19
+  handoff_incompleto: true
+  reabertura_observada: null
+- pr: 474
+  tarefa: VTX-270
+  titulo: 'feat(VTX-270): Doctor de ambiente e toolchain reproduzível'
+  aberto_em: '2026-12-15T23:47:34Z'
+  mesclado_em: '2026-12-16T00:05:46Z'
+  commits: 20
+  arquivos: 3
+  rodadas_veredito: 1
+  veredito_final: aprovado_parcial
+  sincronizacoes: 3
+  commits_correcao: 9
+  ci_final: 19/19
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 475
+  tarefa: VTX-296
+  titulo: 'feat(VTX-296): propagar correlação até handoff e PR'
+  aberto_em: '2026-12-15T23:58:40Z'
+  mesclado_em: '2026-12-16T00:15:48Z'
+  commits: 10
+  arquivos: 5
+  rodadas_veredito: 1
+  veredito_final: aprovado
+  sincronizacoes: 3
+  commits_correcao: 5
+  ci_final: 19/19
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 476
+  tarefa: VTX-258
+  titulo: 'VTX-258: ampliar runbook de incidentes do núcleo e painel'
+  aberto_em: '2026-12-16T00:04:39Z'
+  mesclado_em: '2026-12-16T00:19:51Z'
+  commits: 9
+  arquivos: 6
+  rodadas_veredito: 2
+  veredito_final: aprovado
+  sincronizacoes: 3
+  commits_correcao: 1
+  ci_final: 19/19
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 477
+  tarefa: VTX-284
+  titulo: 'feat(VTX-284): health check de abertura do editor'
+  aberto_em: '2026-12-16T00:07:34Z'
+  mesclado_em: '2026-12-16T00:24:30Z'
+  commits: 14
+  arquivos: 7
+  rodadas_veredito: 2
+  veredito_final: aprovado
+  sincronizacoes: 3
+  commits_correcao: 6
+  ci_final: 19/19
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 478
+  tarefa: VTX-270
+  titulo: 'docs(VTX-270): fechamento formal pós-merge com ROADMAP regenerado'
+  aberto_em: '2026-12-16T00:07:58Z'
+  mesclado_em: '2026-12-16T00:11:26Z'
+  commits: 1
+  arquivos: 2
+  rodadas_veredito: 1
+  veredito_final: aprovado
+  sincronizacoes: 1
+  commits_correcao: 0
+  ci_final: 19/19
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 479
+  tarefa: VTX-294
+  titulo: 'feat(VTX-294): máquina de estados do ciclo de vida de tarefas'
+  aberto_em: '2026-12-16T00:17:22Z'
+  mesclado_em: '2026-12-16T00:36:59Z'
+  commits: 8
+  arquivos: 20
+  rodadas_veredito: 1
+  veredito_final: aprovado_parcial
+  sincronizacoes: 1
+  commits_correcao: 2
+  ci_final: 19/19
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 480
+  tarefa: VTX-294
+  titulo: 'docs(VTX-294): fechamento formal pós-merge com ROADMAP regenerado'
+  aberto_em: '2026-12-16T00:37:47Z'
+  mesclado_em: '2026-12-16T00:40:17Z'
+  commits: 1
+  arquivos: 2
+  rodadas_veredito: 1
+  veredito_final: aprovado
+  sincronizacoes: 1
+  commits_correcao: 0
+  ci_final: 19/19
+  handoff_incompleto: false
+  reabertura_observada: null
+- pr: 481
+  tarefa: VTX-253
+  titulo: 'feat(VTX-253): fechar contrato de handoff entre agentes'
+  aberto_em: '2026-12-16T00:39:55Z'
+  mesclado_em: '2026-12-16T00:47:23Z'
+  commits: 10
+  arquivos: 10
+  rodadas_veredito: 1
+  veredito_final: aprovado
+  sincronizacoes: 1
+  commits_correcao: 1
+  ci_final: 19/19
+  handoff_incompleto: false
+  reabertura_observada: null

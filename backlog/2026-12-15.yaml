@@ -461,3 +461,30 @@ tarefas:
       independente na HEAD final exata antes do merge sequencial. Sem
       A2, custo, publicação, segredo, dado pessoal ou alteração
       administrativa. Produtor não mescla.
+  - id: VTX-254
+    titulo: "Evals da operação de agentes"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote inteiro do aceite mestre: método completo em
+      knowledge/processos/evals-agentes.md (casos/dataset, critérios de
+      veredito, retrabalho atribuível, handoff incompleto, reabertura com
+      janela de seguimento de 7 dias e tempo por tarefa, com fórmula,
+      unidade, fonte, janela, baseline e tratamento de ausências),
+      registro por PR com 20 casos reais mesclados até a main 55ce5fe em
+      knowledge/processos/evals-agentes-registro.yaml, validador
+      fail-closed e cálculo reproduzível em scripts/evals_agentes.py,
+      testes em tests/test_evals_agentes.py e primeira linha de base em
+      docs/evidencias/vtx-254-evals-agentes-2026-12-15.md: retrabalho
+      atribuível 3,70 commits/PR (35 sincronizações, 39 correções),
+      rodada extra de veredito 6/20, handoff incompleto 2/20, CI final
+      verde 20/20, reabertura não observável (0/0) e tempo
+      abertura→merge mediano de 0,23 h como piso declarado, sem estimar
+      tempo desde o despacho. Fronteiras preservadas: indicadores da
+      empresa (VTX-288) e evals de ambiente (VTX-275) não redefinidos.
+      VTX-254 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial;
+      ROADMAP regenerado somente pelo gerador oficial. Sem A2, custo,
+      publicação, segredo, dado pessoal ou alteração administrativa.
+      Produtor não mescla.

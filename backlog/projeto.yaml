@@ -2677,12 +2677,12 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 16
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/processos/evals-agentes.md + registro de evals por PR
   depende_de:
   - VTX-183
-  notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-03. Escopo exclusivo: método de avaliação da qualidade dos agentes — casos/dataset, critérios de veredito, retrabalho atribuível, handoff incompleto, reabertura e tempo por tarefa; definir fórmula, unidade, fonte, janela, baseline e tratamento de ausências. Não catalogar métricas gerais da empresa nem duplicar VTX-288. Aceite: evals reproduzíveis a partir de PRs reais, registro por PR e primeira linha de base documentada.'
+  notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-03. Escopo exclusivo: método de avaliação da qualidade dos agentes — casos/dataset, critérios de veredito, retrabalho atribuível, handoff incompleto, reabertura e tempo por tarefa; definir fórmula, unidade, fonte, janela, baseline e tratamento de ausências. Não catalogar métricas gerais da empresa nem duplicar VTX-288. Aceite: evals reproduzíveis a partir de PRs reais, registro por PR e primeira linha de base documentada. Implementação: método completo em knowledge/processos/evals-agentes.md, dataset de 20 PRs reais mesclados em knowledge/processos/evals-agentes-registro.yaml, validador e cálculo reproduzível em scripts/evals_agentes.py com testes em tests/test_evals_agentes.py e primeira linha de base em docs/evidencias/vtx-254-evals-agentes-2026-12-15.md (retrabalho atribuível 3,70 commits/PR; rodada extra de veredito 30,0%; handoff incompleto 10,0%; reabertura não observável na janela de seguimento de 7 dias; tempo desde o despacho sem fonte caso a caso, piso abertura→merge mediano de 0,23 h). A dependência VTX-183 segue a fazer, mas os casos são PRs reais e nenhuma parte do aceite ficou bloqueada por ela. VTX-254 concluída com evidência, sujeita a CI verde e veredito independente na HEAD final exata antes do merge sequencial; ROADMAP regenerado somente pelo gerador oficial.'
 
 - id: VTX-255
   titulo: 'Alerta de cliente defasado na ressincronização'
