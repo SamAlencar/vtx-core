@@ -36,8 +36,8 @@ O [template web](../../templates/web-next/) segue esta tabela, e `tests/test_sta
 |---|---|---|
 | Gerenciador de pacotes | `npm` | Já é o do template, do bootstrap e do CI; sem ferramenta extra |
 | Node.js | `24` | LTS ativa até abr/2028 (Node 20 saiu de suporte em abr/2026) |
-| Next.js | `15` | App Router estável do template |
-| React | `19` | Exigido pelo Next 15 |
+| Next.js | `16` | App Router estável do template |
+| React | `19` | Exigido pelo Next 16 |
 | Tailwind CSS | `3.4` | Tailwind 4 muda a configuração; migrar com ADR |
 | Zod | `4` | Contratos dos agentes e das rotas |
 
