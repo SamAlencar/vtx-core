@@ -59,7 +59,16 @@ Operações A0/A1 relacionadas, reversíveis e dentro do mesmo escopo podem ser 
 
 Pedidos A2 podem ser apresentados juntos no resumo para poupar contexto, mas cada ação deve permanecer itemizada com seu escopo, opções, impacto, prazo e resposta. Cada decisão exige autorização explícita e evidência própria conforme §§3–4 e 6; uma aprovação genérica do lote não autoriza ações distintas. Silêncio continua sem ser aprovação. Os limites A2/A3 e a exigência de revisão por pessoa distinta do autor permanecem inalterados.
 
-Não há baseline histórico confiável nesta etapa. A primeira medição será feita sobre as cinco próximas entregas concluídas, informando amostra, pedidos A2, aprovações A2 e revisões independentes separadamente; não inferir valores retroativos quando faltar registro.
+## 4.2 Baseline inicial (VTX-286, 15/12/2026)
+
+A primeira amostra foi fechada com as cinco primeiras entregas concluídas após o PR #242: VTX-086, VTX-087, VTX-088, VTX-115 e VTX-089. A seleção usa a data de conclusão da entrega, não a data de uma sincronização administrativa posterior; entregas cuja implementação/aceite já antecedia o PR #242 não entram.
+
+- **Pedidos A2 específicos por entrega:** 0/5.
+- **Autorização A2 de fase:** 1 pedido e 1 aprovação, registrada como `A2-2026-001` para liberação da F11. O mesmo ID aparece vinculado às cinco entregas; são cinco vínculos, mas apenas um ID/ato de autorização, não cinco aprovações independentes.
+- **Revisões independentes:** 5/5 com veredito APROVADO, uma por entrega; a aprovação do PR não foi contada como aprovação A2.
+- **Agrupamento A0/A1:** nenhuma oportunidade de mesmo escopo/reversibilidade foi demonstrada nos registros desta amostra; portanto, agrupamentos realizados e oportunidades evitáveis ficam como não medidos, não como zero de oportunidade.
+
+Amostra, PRs de origem, merges, CI, vereditos e regra de contagem estão discriminados em [docs/evidencias/vtx-286-baseline-aprovacoes-2026-12-15.md](../../docs/evidencias/vtx-286-baseline-aprovacoes-2026-12-15.md). A baseline descreve somente este recorte; não autoriza ações novas, não altera A2/A3 e não dispensa revisão independente por entrega. Valores sem registro verificável permanecem não medidos; não inferir histórico retroativo.
 
 ## 5. Proibido (A3)
 Contornar login, captcha ou proteção; decompilar ou copiar texto, marca ou design de terceiros (vale para a engenharia reversa de SaaS de referência, que fica no comportamento público com conta legítima); usar credencial fora do que foi pedido; aprovar o próprio trabalho; expor segredo ou dado pessoal em prompt, commit, título público do backlog ou chat; contratar serviço pago sem A2.
