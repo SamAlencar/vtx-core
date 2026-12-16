@@ -1,5 +1,10 @@
 # Changelog — template web-next
 
+## 1.5.0 — 2026-12-15
+
+- Ciclo de vida do cliente (VTX-256): `docs/suporte.md` completo (canal, SLA, severidade, manutenção técnica) e novo `docs/checklist-encerramento.md` cobrindo acessos, dados e código; ambos obrigatórios para perfil cliente no validador de contratos.
+- Para projetos existentes, copiar e adaptar os documentos manualmente; nenhum projeto gerado é atualizado automaticamente.
+
 ## 1.4.0 — 2026-12-15
 
 - O adaptador SSE envia comentários `: keep-alive` a cada 15 segundos por padrão enquanto a fonte não produz fragmentos; o intervalo pode ser configurado pelo chamador.
