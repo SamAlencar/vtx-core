@@ -36,17 +36,26 @@ def carregar_matriz():
 
 
 class TestVtx300Parte2Reconciliacao(unittest.TestCase):
-    def test_catalogo_e_matriz_cobrem_exatamente_os_104_pendentes(self):
+    def test_catalogo_e_matriz_cobrem_pendentes_e_promovidos_lote53(self):
         catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
         registros = catalogo["documentos"]
         pendentes = {x["caminho"] for x in registros if x.get("curadoria") == "pendente"}
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (115, 104, 11))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (129, 98, 31))
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        self.assertEqual(set(caminhos), pendentes)
+        # Matriz histórica de 104 = 98 pendentes + 6 promovidos no lote 53.
+        promovidos_lote53 = {
+            "knowledge/processos/pontos-de-aprovacao.md",
+            "knowledge/engenharia/ia/medicao-tokens-byok.md",
+            "knowledge/engenharia/ia/orquestracao-llm.md",
+            "knowledge/seguranca/lgpd-por-projeto.md",
+            "knowledge/seguranca/cofre-de-segredos.md",
+            "knowledge/seguranca/rotacao-de-segredos.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53)
 
     def test_auditorias_novo_registro_e_exclusoes_sao_disjuntos(self):
         linhas = carregar_matriz()
@@ -84,46 +93,11 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
     def test_descoberta_atual_nao_identifica_documento_sem_registro(self):
         catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
         achados = validar_documentos(catalogo, root=ROOT, hoje=date(2026, 12, 15))
-        # VTX-063/VTX-156/VTX-062 (3) + VTX-268 exemplos (6) +
-        # VTX-153 importacao-arquivos.md + VTX-163 evals.md +
-        # VTX-157 comentarios-notificacoes.md + VTX-150 ia-privacidade.md +
-        # VTX-155 assinaturas-saas-br.md aguardam registro na
-        # fila de curadoria da VTX-300; nenhum outro sem registro.
+        # Lote 53 registrou os 14 documentos que aguardavam na fila da
+        # VTX-300; nenhum documento sem registro.
         self.assertEqual(
-            sorted(
-                x for x in achados
-                if "sem registro de metadados no catálogo" in x
-            ),
-            [
-                "knowledge/conformidade/ia-privacidade.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/engenharia/assinaturas-saas-br.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/engenharia/bim/comentarios-notificacoes.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/engenharia/ia/evals.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/engenharia/importacao-arquivos.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/engenharia/saas-multitenant-auth.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/exemplos/01-endpoint-autorizado-rls.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/exemplos/02-formulario-acessivel.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/exemplos/03-webhook-idempotente-job-retry.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/exemplos/04-migracao-e-rollback.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/exemplos/05-validacao-ifc.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/exemplos/README.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/processos/ambiente-agentes-nuvem.md: "
-                "sem registro de metadados no catálogo",
-                "knowledge/processos/orquestracao-cursor.md: "
-                "sem registro de metadados no catálogo",
-            ],
+            [x for x in achados if "sem registro de metadados no catálogo" in x],
+            [],
         )
 
     def test_relatorio_e_index_preservam_limites_e_parte_3(self):

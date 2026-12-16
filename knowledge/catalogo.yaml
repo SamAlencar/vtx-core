@@ -216,8 +216,11 @@ documentos:
       - templates/CHANGELOG.md
   - caminho: knowledge/processos/pontos-de-aprovacao.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #245 (merge bd8d2da), que alterou os portões de aprovação e release. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-064 concluída com evidência em 2026-12-15 (reverificação somente-leitura pela API do ruleset 29515867 e contrato em tests/test_pontos_aprovacao.py; evidência em docs/evidencias/vtx-064-fechamento-2026-12-15.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador (responsável registrado da VTX-300), maturidade experimental porque revisão obrigatória administrativa e resolução de conversas seguem lacunas da VTX-250; publicação segue exigindo A2 individual."
     referencias:
       - tests/test_aprovacao_a2.py
       - tests/test_governanca_aprovacoes.py
@@ -679,8 +682,11 @@ documentos:
       - knowledge/engenharia/testes-e-qualidade.md
   - caminho: knowledge/seguranca/lgpd-por-projeto.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #148 (merge fe1f443), que criou o documento inicial. Incremento VTX-291: guia operacional ampliado com registro preenchível por categoria/finalidade, matriz de acesso, retenção e eliminação, fornecedores/transferências, direitos, incidentes e checklist de entrega; teste de contrato em tests/test_lgpd_por_projeto.py. Curadoria permanece pendente; esta atualização não atribui proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-291 concluída com evidência em 2026-12-15 (registro por categoria/finalidade, validador fail-closed scripts/validar_registro_lgpd.py, exemplo sintético e testes em tests/test_registro_lgpd.py; evidência em docs/evidencias/vtx-291-lgpd-por-projeto-2026-12-15.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque o validador não escolhe base legal nem certifica conformidade e o registro real exige decisão do controlador e A2."
     referencias:
       - knowledge/seguranca/lgpd-compliance.md
       - knowledge/seguranca/cofre-de-segredos.md
@@ -757,8 +763,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar durante implementação comum nem substituir o diário oficial do backlog pelo modelo."
   - caminho: knowledge/engenharia/ia/medicao-tokens-byok.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #347, que adicionou a especificação, implementação de domínio e testes de medição/franquia/BYOK. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-149 concluída com evidência em 2026-12-16 (domínio de medição/franquia e envelope BYOK AES-256-GCM com testes Vitest; fechamento em docs/evidencias/vtx-149-fechamento-medicao-byok-2026-12-16.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque adaptador de usage real, persistência transacional/RLS, entitlement Premium e vault/KMS/rotação são do produto adotante."
     referencias:
       - docs/evidencias/vtx-149-medicao-tokens-byok-2026-12-14.md
       - tests/test_medicao_tokens_byok_doc.py
@@ -773,8 +782,11 @@ documentos:
 
   - caminho: knowledge/engenharia/ia/orquestracao-llm.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #94 (merge d9dd24d), que adicionou o guia de orquestração de LLM e seus testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-148 concluída com evidência em 2026-12-16 (roteamento puro rotearModelo com testes Vitest de fronteira/tools/contexto/configuração inválida; fechamento em docs/evidencias/vtx-148-fechamento-2026-12-16.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque provedor real, benchmark e política de fallback autorizada não foram exercitados."
     referencias:
       - tests/test_orquestracao_llm.py
       - templates/web-next/src/agentes/harness/executar.ts
@@ -1060,8 +1072,11 @@ documentos:
 
   - caminho: knowledge/seguranca/cofre-de-segredos.md
     tipo: politica
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Fechamento VTX-289 em 2026-12-15: executor de referência e testes sintéticos referenciados abaixo, evidência em docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md. Isso comprova proveniência e o fechamento da tarefa, não maturidade, proprietário ou data de revisão; curadoria segue pendente."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-289 concluída com evidência em 2026-12-15 (decisão de segredos preservada, executor de referência scripts/executor_seguro.py e testes sintéticos em tests/test_executor_seguro.py; evidência em docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque integração real com o cofre e primeira credencial real exigem autorização específica."
     referencias:
       - scripts/executor_seguro.py
       - scripts/executor_seguro_registro.json
@@ -1080,8 +1095,11 @@ documentos:
 
   - caminho: knowledge/seguranca/rotacao-de-segredos.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #148 (merge fe1f443), que criou o documento original e o teste de existência; isso comprova proveniência, não maturidade. Incremento VTX-290: procedimento ampliado com ordem de rotação, validação, rollback, comunicação e ensaio sintético medido. CI comprova somente o simulador local; rotação real permanece dependente de A2."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-290 concluída com evidência em 2026-12-15 (ensaio sintético completo scripts/ensaiar_rotacao_segredos.py com tempo medido e 8 testes; evidência em docs/evidencias/vtx-290-ensaio-rotacao-2026-12-15.md). Curadoria VTX-300 lote 53 em 2026-12-16: proprietário agente-orquestrador, maturidade experimental porque rotação real segue exigindo A2 específica."
     referencias:
       - tests/test_segredos.py
       - tests/test_rotacao_segredos.py
@@ -1731,3 +1749,250 @@ documentos:
       - knowledge/processos/handoff.md
       - scripts/ciclo_vida_agentes.py
       - tests/test_ciclo_vida_agentes.py
+
+  - caminho: knowledge/conformidade/ia-privacidade.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-150 concluída com evidência em 2026-12-16 (checklist por provedor e minimização, política pura fail-closed core/privacidade_ia.py e testes sintéticos; evidência em docs/evidencias/vtx-150-ia-privacidade-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque nenhum provedor está pré-aprovado e conta/DPA/ZDR reais são A2."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Checklist por provedor de IA (não treino, ZDR, retenção, DPA, transferência, subprocessadores, BYOK) e regra de minimização de dados nos prompts."
+      quando: "Ao avaliar provedor de IA, desenhar prompt com dado pessoal ou revisar retenção/treino."
+      nao_carregar_por_padrao: "Não carregar como aprovação de provedor; conta, DPA e ZDR reais exigem A2."
+    referencias:
+      - core/privacidade_ia.py
+      - tests/test_privacidade_ia.py
+      - docs/evidencias/vtx-150-ia-privacidade-2026-12-16.md
+
+  - caminho: knowledge/engenharia/assinaturas-saas-br.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-155 concluída com evidência em 2026-12-16 (planos, créditos pré-pagos, Pix recorrente, webhooks HMAC idempotentes, carência/cancelamento/downgrade/reembolso em política pura core/assinaturas.py com testes sintéticos; evidência em docs/evidencias/vtx-155-assinaturas-saas-br-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque gateway, conta e modo live são decisão do projeto/Samuel."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Padrão de assinaturas SaaS no Brasil: planos, franquia e créditos, Pix, webhooks, carência e reembolso."
+      quando: "Ao desenhar ou revisar cobrança recorrente, créditos ou webhooks de pagamento."
+      nao_carregar_por_padrao: "Não carregar como escolha de gateway nem autorização de conta, cobrança ou modo live."
+    referencias:
+      - core/assinaturas.py
+      - tests/test_assinaturas_saas_br.py
+      - docs/evidencias/vtx-155-assinaturas-saas-br-2026-12-16.md
+
+  - caminho: knowledge/engenharia/bim/comentarios-notificacoes.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-157 concluída com evidência em 2026-12-16 (tópico ancorado em GlobalId/vista, mapeamento BCF, estados com reabertura, notificações com opt-out e idempotência em core/comentarios_bcf.py com testes sintéticos; evidência em docs/evidencias/vtx-157-comentarios-bcf-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque transporte de e-mail, visualizador e .bcfzip em ferramenta real não foram exercitados."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Padrão de comentários ancorados no modelo 3D compatível com BCF e notificações de andamento com opt-out."
+      quando: "Ao implementar comentários em modelo, notificações ou interoperabilidade BCF."
+      nao_carregar_por_padrao: "Não carregar como prova de envio real de e-mail ou de visualizador; transporte é do projeto adotante."
+    referencias:
+      - core/comentarios_bcf.py
+      - tests/test_comentarios_bcf.py
+      - docs/evidencias/vtx-157-comentarios-bcf-2026-12-16.md
+
+  - caminho: knowledge/engenharia/ia/evals.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-163 concluída com evidência em 2026-12-16 (harness scripts/evals_ifc.py com 10 pedidos de referência, IDS gerada e validação fail-closed no subconjunto declarado, 16 testes sintéticos; evidência em docs/evidencias/vtx-163-evals-ifc-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque nenhum modelo/prompt real foi avaliado e conformidade IDS completa é do motor real."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Procedimento de evals de modelagem IFC e troca de modelo/prompt com regressão bloqueante até causa nomeada."
+      quando: "Ao trocar modelo ou prompt de modelagem, rodar a suíte de referência ou investigar regressão."
+      nao_carregar_por_padrao: "Não carregar como baseline real de modelo; primeira baseline real nasce quando a plataforma rodar a suíte."
+    referencias:
+      - scripts/evals_ifc.py
+      - tests/test_evals_ifc.py
+      - docs/evidencias/vtx-163-evals-ifc-2026-12-16.md
+
+  - caminho: knowledge/engenharia/importacao-arquivos.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-153 concluída com evidência em 2026-12-16 (matriz formato x ferramenta x licença e extrator somente-leitura core/importacao/ só com biblioteca padrão; evidência em docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque conversão DWG real e arquivos de cliente não foram exercitados."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Matriz de importação DWG/DXF/PDF/DOCX/XLSX com licença por ferramenta e extração somente-leitura."
+      quando: "Ao importar arquivo de cliente, escolher ferramenta de conversão ou revisar licença de biblioteca."
+      nao_carregar_por_padrao: "Não embutir código GPL nem tratar DWG como editável; conversão é processo separado autorizado."
+    referencias:
+      - core/importacao/extrator.py
+      - tests/test_importacao_arquivos.py
+      - docs/evidencias/vtx-153-importacao-arquivos-2026-12-16.md
+
+  - caminho: knowledge/engenharia/saas-multitenant-auth.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-156 concluída com evidência em 2026-12-16 (modelo de permissões, login Google OIDC/PKCE, convites com hash/expiração/uso único, RLS e política pura com testes de isolamento; evidência em docs/evidencias/vtx-156-multitenant-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque OAuth/convite reais e migração RLS dependem de conta/projeto não informados."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Modelo multi-inquilino: organizações, papéis por disciplina, convites e isolamento RLS entre inquilinos."
+      quando: "Ao desenhar autenticação, papéis, convites ou políticas RLS de SaaS."
+      nao_carregar_por_padrao: "Não carregar como prova de OAuth real nem autorização de conta/projeto externo."
+    referencias:
+      - templates/web-next/src/multitenant/politica.ts
+      - tests/test_saas_multitenant.py
+      - docs/evidencias/vtx-156-multitenant-2026-12-16.md
+
+  - caminho: knowledge/exemplos/README.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (cinco exemplos autocontidos com protocolo de adaptação com pouco contexto e contrato em tests/test_golden_paths_exemplos.py; evidência em docs/evidencias/vtx-268-golden-paths-exemplos-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque exemplos são sintéticos e integrações reais são do projeto adotante."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Índice e protocolo de adaptação dos cinco golden paths por padrão para agente com pouco contexto."
+      quando: "Ao começar tarefa coberta por um dos cinco padrões ou adaptar exemplo ao projeto."
+      nao_carregar_por_padrao: "Não carregar todos os exemplos por padrão; carregar só o padrão da tarefa."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - docs/evidencias/vtx-268-golden-paths-exemplos-2026-12-16.md
+      - knowledge/engenharia/golden-paths.md
+
+  - caminho: knowledge/exemplos/01-endpoint-autorizado-rls.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de endpoint autorizado e RLS com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de endpoint autorizado com RLS para adaptar com pouco contexto."
+      quando: "Ao criar endpoint autenticado/autorizado ou política RLS."
+      nao_carregar_por_padrao: "Não copiar como código de produção sem adaptar autorização e testes ao projeto."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/exemplos/02-formulario-acessivel.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de formulário acessível com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de formulário acessível para adaptar com pouco contexto."
+      quando: "Ao criar ou revisar formulário, validação e acessibilidade."
+      nao_carregar_por_padrao: "Não substituir teste com usuário real nem auditoria de acessibilidade do projeto."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/exemplos/03-webhook-idempotente-job-retry.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de webhook idempotente e job com retry com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de webhook idempotente e job com retry para adaptar com pouco contexto."
+      quando: "Ao receber webhook, desenhar idempotência ou retry de job."
+      nao_carregar_por_padrao: "Não carregar como integração real com provedor; assinatura e replay reais são do projeto."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/exemplos/04-migracao-e-rollback.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de migração e rollback com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de migração com rollback para adaptar com pouco contexto."
+      quando: "Ao escrever migração de banco ou plano de rollback."
+      nao_carregar_por_padrao: "Não executar migração real a partir do exemplo sem ensaio e autorização do projeto."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/exemplos/05-validacao-ifc.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-268 concluída com evidência em 2026-12-16 (exemplo de validação IFC com entrada, arquivos, código mínimo, testes, comandos, erros comuns e anti-padrões; contrato em tests/test_golden_paths_exemplos.py). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental por ser exemplo sintético sem modelo real de cliente."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Golden path de validação IFC para adaptar com pouco contexto."
+      quando: "Ao validar modelo IFC ou desenhar checagem de propriedades."
+      nao_carregar_por_padrao: "Não tratar como conformidade IDS completa nem revisão do projetista."
+    referencias:
+      - tests/test_golden_paths_exemplos.py
+      - knowledge/exemplos/README.md
+
+  - caminho: knowledge/processos/ambiente-agentes-nuvem.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-062 parcial nomeada com pacote entregue em 2026-12-16 (environment.json no schema oficial, validador fail-closed scripts/validar_ambiente_nuvem.py e testes; evidência em docs/evidencias/vtx-062-ambiente-nuvem-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque a prova real exige conta/ambiente Cursor do Samuel e o repositório do med-hub."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Ambiente de nuvem do agente: instalação reproduzível, egress restrito, segredo só pelo nome e protocolo da prova real."
+      quando: "Ao configurar ambiente de nuvem, egress ou permissões mínimas de agente."
+      nao_carregar_por_padrao: "Não carregar valor de segredo nem tratar como prova real executada; prova é da VTX-062."
+    referencias:
+      - scripts/validar_ambiente_nuvem.py
+      - tests/test_ambiente_nuvem.py
+      - docs/evidencias/vtx-062-ambiente-nuvem-2026-12-16.md
+
+  - caminho: knowledge/processos/orquestracao-cursor.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-063 concluída com evidência em 2026-12-16 (mapeamento de fluxos para labels, papéis e agentes de nuvem, exercício sintético em cinco casos e testes de contrato; evidência em docs/evidencias/vtx-063-orquestracao-2026-12-16.md). Curadoria VTX-300 lote 53: proprietário agente-orquestrador, experimental porque nenhuma label/conta/agente foi criado e uso real é o piloto VTX-279."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Orquestração com issues, labels, papéis executores e agentes de nuvem, um agente por issue e revisor distinto."
+      quando: "Ao triar issue, atribuir papel/agente ou desenhar fluxo no Cursor/nuvem."
+      nao_carregar_por_padrao: "Não carregar como criação de label, conta ou agente; uso real é o piloto VTX-279."
+    referencias:
+      - tests/test_orquestracao_cursor.py
+      - docs/evidencias/vtx-063-orquestracao-2026-12-16.md
+      - knowledge/processos/fluxo-entre-agentes.md

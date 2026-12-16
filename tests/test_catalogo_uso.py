@@ -6,6 +6,17 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Lote 53 (2026-12-16) promoveu estes registros com evidência formal;
+# a classificação de uso dos lotes históricos foi preservada.
+PROMOVIDOS_LOTE53 = {
+    "knowledge/processos/pontos-de-aprovacao.md",
+    "knowledge/engenharia/ia/medicao-tokens-byok.md",
+    "knowledge/engenharia/ia/orquestracao-llm.md",
+    "knowledge/seguranca/lgpd-por-projeto.md",
+    "knowledge/seguranca/cofre-de-segredos.md",
+    "knowledge/seguranca/rotacao-de-segredos.md",
+}
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from validar_catalogo import validar_uso
@@ -174,7 +185,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         for caminho in ESPERADOS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                if "relatorio-gitleaks" in caminho:
+                if "relatorio-gitleaks" in caminho or caminho in PROMOVIDOS_LOTE53:
                     self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
@@ -259,14 +270,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
-                for campo in (
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
                     "maturidade",
                     "proprietario",
                     "revisado_em",
                     "revisar_em_dias",
-                ):
-                    self.assertNotIn(campo, item)
+                    ):
+                        self.assertNotIn(campo, item)
 
     def test_lote_dezessete_classifica_registros_com_proveniencia_pendente(self):
         catalogo = yaml.safe_load(
@@ -284,14 +299,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in (
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
-                ):
-                    self.assertNotIn(campo, item)
+                    ):
+                        self.assertNotIn(campo, item)
 
     def test_lote_dezoito_classifica_registros_com_criterios_e_referencias(self):
         catalogo = yaml.safe_load(
@@ -318,7 +337,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho in completos_antes:
+                if caminho in completos_antes or caminho in PROMOVIDOS_LOTE53:
                     self.assertNotIn("curadoria", item)
                     self.assertIn("maturidade", item)
                 else:
@@ -345,14 +364,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in (
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
-                ):
-                    self.assertNotIn(campo, item)
+                    ):
+                        self.assertNotIn(campo, item)
 
 
     def test_lote_vinte_classifica_os_registros_restantes_sem_promover_curadoria(self):
@@ -372,12 +395,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
-                    self.assertNotIn(campo, item)
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
+                        "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
 
 
     def test_lote_vinte_e_dois_registra_dez_fichas_com_proveniencia_e_curadoria_pendente(self):
@@ -397,12 +426,18 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
-                    self.assertNotIn(campo, item)
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
+                        "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
 
     def test_lote_vinte_e_quatro_registra_nove_documentos_sem_promover_curadoria(self):
         catalogo = yaml.safe_load(
@@ -420,7 +455,10 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 for campo in ("criterio", "quando", "nao_carregar_por_padrao"):
                     self.assertTrue(uso[campo].strip())
                 self.assertEqual(validar_uso(item), [])
-                self.assertEqual(item.get("curadoria"), "pendente")
+                if caminho in PROMOVIDOS_LOTE53:
+                    self.assertNotIn("curadoria", item)
+                else:
+                    self.assertEqual(item.get("curadoria"), "pendente")
                 if caminho == "knowledge/ferramentas/versoes-pinadas.md":
                     self.assertTrue(item["evidencia"].startswith("Histórico verificável do arquivo:"))
                 else:
@@ -428,8 +466,11 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
-                    self.assertNotIn(campo, item)
+                if caminho not in PROMOVIDOS_LOTE53:
+                    for campo in (
+                        "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
+                    ):
+                        self.assertNotIn(campo, item)
 
     def test_contagens_consolidadas_de_classificacao_e_curadoria(self):
         catalogo = yaml.safe_load(
@@ -438,8 +479,8 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         documentos = catalogo["documentos"]
         self.assertEqual(len({item["caminho"] for item in documentos}), len(documentos))
         classificados = [item for item in documentos if "uso" in item]
-        self.assertEqual(len(documentos), 115)
-        self.assertEqual(len(classificados), 115)
+        self.assertEqual(len(documentos), 129)
+        self.assertEqual(len(classificados), 129)
         classes = {
             nome: 0 for nome in ("operacional", "desenvolvimento", "historico")
         }
@@ -448,16 +489,16 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
         self.assertEqual(
-            classes, {"operacional": 43, "desenvolvimento": 71, "historico": 1}
+            classes, {"operacional": 46, "desenvolvimento": 82, "historico": 1}
         )
         self.assertEqual(
-            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 112}
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 126}
         )
         self.assertEqual(
-            sum(item.get("curadoria") == "pendente" for item in documentos), 104
+            sum(item.get("curadoria") == "pendente" for item in documentos), 98
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in documentos), 11
+            sum("curadoria" not in item for item in documentos), 31
         )
         self.assertEqual(len(documentos) - len(classificados), 0
         )
