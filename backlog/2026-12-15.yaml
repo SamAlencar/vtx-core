@@ -366,7 +366,7 @@ tarefas:
   - id: VTX-294
     titulo: "Máquina de estados do ciclo de vida de tarefas entre agentes"
     area: "Processo"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-produtor-vtx"
     notas: |
       Pacote do aceite mestre no PR #479: contrato em
@@ -392,3 +392,12 @@ tarefas:
       o ROADMAP somente pelo gerador oficial no mesmo diff); por isso o status
       segue pendente e o ROADMAP gerado não muda. Sem A2, custo, publicação,
       segredo, dado pessoal ou alteração administrativa. Produtor não mescla.
+      Fechamento formal pós-merge (2026-12-15 à noite): o PR #479 foi
+      aprovado na HEAD bfc7013c com CI 19/19 verde (veredito comentário
+      7754760350) e mesclado (merge 5ae4ea1b, merged=true confirmado pela
+      API); a evidência mesclada cobre o aceite mestre inteiro. VTX-294
+      concluída com evidência; ROADMAP regenerado pelo gerador oficial
+      neste mesmo diff. Limite nomeado fora do aceite: persistência atômica
+      estado + ledger no adaptador de produção antes de alegar idempotência
+      distribuída. Sem A2, custo, publicação, segredo ou dado pessoal;
+      produtor não mescla.
