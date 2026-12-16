@@ -2,7 +2,7 @@
 
 Tarefa: ambiente dos agentes de nuvem (`environment.json`, segredos,
 permissões). Entregável do mestre: `.cursor/environment.json`, que ainda
-não existia. Base: `main` em `c2ec7e59` (71 pendentes).
+não existia. Base: `main` em `2d463b29` (70 pendentes).
 
 ## O que foi entregue neste pacote
 
