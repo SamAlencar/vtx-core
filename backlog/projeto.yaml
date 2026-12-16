@@ -1929,7 +1929,7 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 70
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: 'projects/exemplo-agente/'
   depende_de:
@@ -1937,7 +1937,7 @@ tarefas:
   - VTX-177
   - VTX-178
   - VTX-179
-  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P2 item 15. Agente simples com 1 ferramenta, eval, log de custo e deploy em homologação gratuita, seguindo só o SOP e os templates. O tempo gasto é métrica de onboarding. Pode ser repositório gerado pelo bootstrap.'
+  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P2 item 15. Concluída com evidência em 2026-12-15: projects/exemplo-agente/ com agente simples de 1 ferramenta (consultar_tarefas sobre fixture sintética, recusa fail-closed fora de escopo), eval com portão de 6 casos, log JSONL de custo (custo_usd 0.0 local com motivo, tokens aproximados, duração medida) e homologação local gratuita em um comando (eval 6/6, 8 testes, homologação medida em 3,452 ms), seguindo o SOP e compondo VTX-177/VTX-178/VTX-179 em miniatura. Tempo de onboarding definido no README (leitura até homologação verde). Limites: publicação em hospedagem externa é A2 e não foi executada; repositório próprio pelo bootstrap só quando um projeto real pedir; uso em editor é a VTX-279. Evidência: docs/evidencias/vtx-183-exemplo-agente-2026-12-15.md.'
 
 - id: VTX-184
   titulo: Fechar a brecha do teste de caminhos citados (sem fallback para o template)
