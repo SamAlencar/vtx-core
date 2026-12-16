@@ -34,6 +34,21 @@ class TestDoctor(unittest.TestCase):
             "# OPCIONAL=valor\n", encoding="utf-8"
         )
         (self.raiz / ".venv").mkdir()
+        # Ambiente válido de editor para os testes do Doctor base.
+        for pasta in (".githooks", "scripts", ".github/hooks", ".github/prompts",
+                      ".github/agents", ".cursor/rules", ".vscode", "agents"):
+            (self.raiz / pasta).mkdir(parents=True, exist_ok=True)
+        (self.raiz / ".githooks/pre-push").write_text("#!/bin/sh\n", encoding="utf-8")
+        (self.raiz / "scripts/instalar_hooks.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+        (self.raiz / ".github/hooks/bloquear_segredo.py").write_text("pass\n", encoding="utf-8")
+        (self.raiz / ".github/hooks/guardrails.json").write_text(
+            json.dumps({"version": 1, "hooks": {"preToolUse": [{"bash": "python3 .github/hooks/bloquear_segredo.py"}]}}),
+            encoding="utf-8")
+        (self.raiz / ".github/prompts/exec.prompt.md").write_text("# Prompt\n", encoding="utf-8")
+        (self.raiz / ".github/agents/qa.agent.md").write_text("# QA\n", encoding="utf-8")
+        (self.raiz / ".cursor/rules/base.mdc").write_text("# Regra\n", encoding="utf-8")
+        (self.raiz / "agents/qa.md").write_text("# QA\n", encoding="utf-8")
+        (self.raiz / ".vscode/mcp.json").write_text('{"servers": {}}', encoding="utf-8")
         self.caminhos = {
             "uv": "/bin/uv",
             "node": "/bin/node",
@@ -190,16 +205,16 @@ class TestDoctorEditor(unittest.TestCase):
         for pasta in (".githooks", "scripts", ".github/hooks", ".github/prompts",
                       ".github/agents", ".cursor/rules", ".vscode", "agents"):
             (self.raiz / pasta).mkdir(parents=True, exist_ok=True)
-        (self.raiz / ".githooks/pre-push").write_text("#!/bin/sh\\n", encoding="utf-8")
-        (self.raiz / "scripts/instalar_hooks.sh").write_text("#!/bin/sh\\n", encoding="utf-8")
-        (self.raiz / ".github/hooks/bloquear_segredo.py").write_text("pass\\n", encoding="utf-8")
+        (self.raiz / ".githooks/pre-push").write_text("#!/bin/sh\n", encoding="utf-8")
+        (self.raiz / "scripts/instalar_hooks.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+        (self.raiz / ".github/hooks/bloquear_segredo.py").write_text("pass\n", encoding="utf-8")
         (self.raiz / ".github/hooks/guardrails.json").write_text(
             json.dumps({"version": 1, "hooks": {"preToolUse": [{"bash": "python3 .github/hooks/bloquear_segredo.py"}]}}),
             encoding="utf-8")
-        (self.raiz / ".github/prompts/executar.prompt.md").write_text("# Prompt\\n", encoding="utf-8")
-        (self.raiz / ".github/agents/qa.agent.md").write_text("# QA\\n", encoding="utf-8")
-        (self.raiz / ".cursor/rules/base.mdc").write_text("# Regra\\n", encoding="utf-8")
-        (self.raiz / "agents/qa.md").write_text("# QA\\n", encoding="utf-8")
+        (self.raiz / ".github/prompts/executar.prompt.md").write_text("# Prompt\n", encoding="utf-8")
+        (self.raiz / ".github/agents/qa.agent.md").write_text("# QA\n", encoding="utf-8")
+        (self.raiz / ".cursor/rules/base.mdc").write_text("# Regra\n", encoding="utf-8")
+        (self.raiz / "agents/qa.md").write_text("# QA\n", encoding="utf-8")
         (self.raiz / ".vscode/mcp.json").write_text('{"servers": {}}', encoding="utf-8")
 
     def tearDown(self):
