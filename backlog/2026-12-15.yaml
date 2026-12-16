@@ -310,3 +310,23 @@ tarefas:
       automação nova de publicação. Sem A2, custo, segredo, dado pessoal
       ou publicação. Produtor não mescla; merge sequencial guardado pela
       coordenação.
+
+  - id: VTX-270
+    titulo: "Doctor de ambiente e toolchain reproduzível"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Fechamento formal pós-merge (2026-12-15 à noite): o PR #474 foi
+      revisado e aprovado na HEAD 5289fd22 com CI 19/19 verde (veredito
+      comentário 7754093995) e mesclado (merge 86993f22, merged=true
+      confirmado pela API). A evidência mesclada em
+      docs/evidencias/vtx-270-doctor-toolchain-2026-12-15.md e
+      tests/test_doctor.py cobre o aceite mestre inteiro: ambiente correto
+      passa; versão errada ou ferramenta ausente falha com instrução de
+      correção; nenhum segredo aparece na saída (só nomes de variáveis
+      ausentes, .env nunca lido, somente leitura); fronteira da VTX-284
+      preservada no mesmo scripts/doctor.py. VTX-270 concluída com
+      evidência; ROADMAP regenerado pelo gerador oficial neste mesmo diff.
+      Sem A2, custo, publicação, segredo ou dado pessoal; produtor não
+      mescla.
