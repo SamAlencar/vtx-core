@@ -9,6 +9,7 @@ de geometria usam a unidade do arquivo, por isso o fator `calculate_unit_scale`.
 """
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from copy import deepcopy
 from typing import Any, TypedDict
@@ -33,10 +34,12 @@ class _Funcao(TypedDict):
     executar: Callable[..., Any]
 
 
-VERSAO_ESQUEMA = "0.1.0"
+VERSAO_ESQUEMA = "0.2.0"  # 0.2.0: nome não vazio, teto em peitoril/posição, número finito, mensagens pt-BR
 MM = 0.001
 _pos = {"type": "number", "exclusiveMinimum": 0, "maximum": 100000}
 _coord = {"type": "number", "minimum": -1e6, "maximum": 1e6}
+_nao_neg = {"type": "number", "minimum": 0, "maximum": 100000}  # mesmo teto de _pos (100 m)
+_nome = {"type": "string", "minLength": 1, "maxLength": 80, "pattern": r"\S"}  # \S: não aceita só espaços
 
 
 class ErroDominio(Exception):
@@ -114,7 +117,7 @@ def _obj(props: dict, obrig: list[str]) -> dict:
 FUNCOES: dict[str, _Funcao] = {
     "criar_parede": {
         "descricao": "Cria parede reta no pavimento térreo, origem (0,0), ao longo de X.",
-        "schema": _obj({"nome": {"type": "string", "minLength": 1, "maxLength": 80}, "comprimento_mm": _pos,
+        "schema": _obj({"nome": _nome, "comprimento_mm": _pos,
                         "espessura_mm": _pos, "altura_mm": _pos, "externa": {"type": "boolean"}},
                        ["nome", "comprimento_mm", "espessura_mm", "altura_mm"]),
         "executar": _parede,
@@ -122,14 +125,13 @@ FUNCOES: dict[str, _Funcao] = {
     "abrir_vao": {
         "descricao": "Abre vão (porta/janela) numa parede existente, medido do início da parede.",
         "schema": _obj({"parede": {"type": "string", "pattern": "^[0-9A-Za-z_$]{22}$"}, "largura_mm": _pos,
-                        "altura_mm": _pos, "peitoril_mm": {"type": "number", "minimum": 0},
-                        "posicao_mm": {"type": "number", "minimum": 0}},
+                        "altura_mm": _pos, "peitoril_mm": _nao_neg, "posicao_mm": _nao_neg},
                        ["parede", "largura_mm", "altura_mm", "peitoril_mm", "posicao_mm"]),
         "executar": _vao,
     },
     "lancar_pilar": {
         "descricao": "Lança pilar retangular no pavimento térreo, centrado em (x, y).",
-        "schema": _obj({"nome": {"type": "string", "minLength": 1, "maxLength": 80}, "largura_mm": _pos,
+        "schema": _obj({"nome": _nome, "largura_mm": _pos,
                         "profundidade_mm": _pos, "altura_mm": _pos, "x_mm": _coord, "y_mm": _coord},
                        ["nome", "largura_mm", "profundidade_mm", "altura_mm", "x_mm", "y_mm"]),
         "executar": _pilar,
@@ -148,17 +150,89 @@ def _erro(codigo, mensagem, campo=None):
     return {"ok": False, "erro": {"codigo": codigo, "campo": campo, "mensagem": mensagem}}
 
 
+def _resumo(valor: Any) -> str:
+    """Valor recebido em texto curto, para a mensagem de erro em pt-BR."""
+    texto = repr(valor)
+    return texto if len(texto) <= 80 else texto[:77] + "..."
+
+
+def _campo_nao_finito(args: Any) -> str | None:
+    """Primeiro campo com número não finito (NaN/Infinito), ou None.
+
+    O JSON Schema não expressa "finito" e comparações com NaN são sempre
+    falsas, então NaN atravessaria minimum/maximum e chegaria à geometria.
+    """
+    if not isinstance(args, dict):
+        return None
+    for campo, valor in args.items():
+        pilha = [valor]
+        while pilha:
+            atual = pilha.pop()
+            if isinstance(atual, float) and not math.isfinite(atual):
+                return campo
+            if isinstance(atual, dict):
+                pilha.extend(atual.values())
+            elif isinstance(atual, (list, tuple)):
+                pilha.extend(atual)
+    return None
+
+
+_TIPOS_PT = {"number": "um número", "string": "um texto", "boolean": "um booleano",
+             "object": "um objeto JSON", "array": "uma lista", "integer": "um número inteiro"}
+
+
+def _mensagem_pt(erro: Any) -> tuple[str | None, str]:
+    """Traduz o erro do jsonschema para o contrato pt-BR: campo, valor recebido e limite."""
+    campo = erro.path[0] if erro.path else None
+    limite, recebido = erro.validator_value, _resumo(erro.instance)
+    if erro.validator == "required":
+        faltantes = [c for c in limite if c not in erro.instance]
+        campo = faltantes[0] if faltantes else campo
+        return campo, f"campo obrigatório ausente: '{campo}'; informe o campo e repita a chamada"
+    if erro.validator == "additionalProperties":
+        permitidos = set(erro.schema.get("properties", {}))
+        extras = sorted(set(erro.instance) - permitidos)
+        campo = extras[0] if extras else campo
+        return campo, (f"campo não permitido: '{campo}' (valor recebido: {_resumo(erro.instance.get(campo))}); "
+                       "remova o campo e repita a chamada")
+    if campo is None:
+        return None, f"os argumentos devem ser um objeto JSON; valor recebido: {recebido}"
+    if erro.validator == "type":
+        esperado = _TIPOS_PT.get(limite, str(limite))
+        return campo, f"campo '{campo}' deve ser {esperado}; valor recebido: {recebido}"
+    if erro.validator == "minimum":
+        return campo, f"campo '{campo}' deve ser maior ou igual a {limite}; valor recebido: {recebido}"
+    if erro.validator == "exclusiveMinimum":
+        return campo, f"campo '{campo}' deve ser maior que {limite}; valor recebido: {recebido}"
+    if erro.validator == "maximum":
+        return campo, f"campo '{campo}' deve ser menor ou igual a {limite}; valor recebido: {recebido}"
+    if erro.validator == "exclusiveMaximum":
+        return campo, f"campo '{campo}' deve ser menor que {limite}; valor recebido: {recebido}"
+    if erro.validator == "minLength":
+        return campo, f"campo '{campo}' deve ter pelo menos {limite} caractere(s); valor recebido: {recebido}"
+    if erro.validator == "maxLength":
+        return campo, f"campo '{campo}' deve ter no máximo {limite} caracteres; valor recebido: {recebido}"
+    if erro.validator == "pattern" and campo == "nome":
+        return campo, f"campo 'nome' não pode ser só espaços; valor recebido: {recebido}"
+    if erro.validator == "pattern":
+        return campo, f"campo '{campo}' fora do formato esperado; valor recebido: {recebido}"
+    return campo, f"campo '{campo}' inválido; valor recebido: {recebido}"
+
+
 def chamar(f, nome: str, args: dict) -> dict:
     """Único ponto de entrada da IA. Nunca lança exceção para o chamador."""
     if not isinstance(nome, str) or nome not in FUNCOES:
         return _erro("FUNCAO_DESCONHECIDA", "nome de função inválido ou fora do catálogo; use ferramentas()")
+    nao_finito = _campo_nao_finito(args)
+    if nao_finito is not None:
+        return _erro("PARAMETRO_INVALIDO",
+                     f"campo '{nao_finito}' deve ser um número finito; "
+                     f"valor recebido: {_resumo(args[nao_finito])}", nao_finito)
     v = jsonschema.Draft202012Validator(FUNCOES[nome]["schema"])
     falhas = sorted(v.iter_errors(args), key=lambda e: list(e.path))
     if falhas:
-        e = falhas[0]
-        # Erro na raiz (ex.: args não é objeto) não aponta para um campo específico.
-        campo = e.path[0] if e.path else None
-        return _erro("PARAMETRO_INVALIDO", e.message, campo)
+        campo, mensagem = _mensagem_pt(falhas[0])
+        return _erro("PARAMETRO_INVALIDO", mensagem, campo)
     try:
         return {"ok": True, "resultado": FUNCOES[nome]["executar"](f, args)}
     except ErroDominio as e:
