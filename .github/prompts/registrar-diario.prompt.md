@@ -18,6 +18,5 @@ Faça:
 
 Pare e peça aprovação ao Samuel (A2) se o registro implicar mudança de escopo, prioridade estratégica ou decisão que ainda não foi tomada. Este prompt não autoriza merge, deploy nem gasto.
 
-
 ## Handoff ao encerrar
 Registrar o diário pelo próprio agente não é transferência de responsabilidade. Se a atualização ou a continuidade for delegada a outro agente, anexe payload conforme `knowledge/processos/handoff.schema.json` e valide com `python scripts/validar_handoff.py caminho/do-handoff.yaml`; não crie handoff artificial quando não houver transferência.

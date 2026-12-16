@@ -17,6 +17,5 @@ Entradas: o problema da tarefa, a stack e as restrições.
 
 Pare e peça aprovação ao Samuel (A2) para custo, licença restritiva, credencial ou escrita externa. Este prompt não autoriza merge, deploy nem gasto.
 
-
 ## Handoff de recomendações
 A pesquisa retorna recomendações ao solicitante e não delega instalação. Se avaliação, implementação ou adoção for transferida a outro agente, anexe payload conforme `knowledge/processos/handoff.schema.json` e valide com `python scripts/validar_handoff.py caminho/do-handoff.yaml`. A pesquisa não autoriza instalação nem substitui aprovação A2.

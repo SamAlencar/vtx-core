@@ -12,7 +12,6 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = RAIZ / "knowledge/processos/handoff.schema.json"
 
-
 def carregar_schema() -> dict:
     """Carrega e verifica o próprio contrato antes de validar payloads."""
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))

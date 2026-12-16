@@ -23,6 +23,5 @@ Use Crítico (P0), Alto (P1), Médio (P2), Baixo (P3) ou Validar. Para cada acha
 Entregue relatório separado em `docs/auditorias/auditoria-<escopo>-AAAA-MM-DD.md`, conforme o procedimento. Inclua método/amostra, comandos/resultados, limitações, resumo por severidade, disposição, revisão independente e próximos passos.
 O auditor não atualiza diário/backlog. Após revisão independente, o orquestrador registra os resultados em tarefa/PR separado. Decisões A2 exigem aprovação explícita do Samuel. Não faça merge; a auditoria não autoriza merge. Não gere custos.
 
-
 ## Handoff ao encerrar
 A auditoria é somente leitura e não cria tarefas nem PR. Se o relatório for entregue a outro agente para continuidade, produza o payload conforme `knowledge/processos/handoff.schema.json` e valide com `python scripts/validar_handoff.py caminho/do-handoff.yaml`. Não invente destinatário, dono, pendência ou evidência; se não houver transferência, não crie handoff artificial.

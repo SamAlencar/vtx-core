@@ -9,8 +9,8 @@ O PR #271 foi mesclado em `9cca00b8a0d6314ab727f54448af17bd4ffb086d`, após apro
 - `knowledge/processos/handoff.md` registra a avaliação dos cinco prompts e a fronteira para evitar handoffs artificiais.
 - `tests/test_validar_handoff.py` cobre arquivo ausente e presença do contrato nos cinco prompts.
 
-## Verificação pendente
-CI remoto e revisão independente devem confirmar esta HEAD exata. Não se declara teste executado localmente neste ambiente. O diário mantém VTX-253 em andamento até aprovação e integração autorizada; o ROADMAP gerado deve permanecer sem alteração enquanto o status efetivo continuar aberto.
+## Revisão independente e fechamento
+A revisão independente corrigiu o CI vermelho inicial (`lint-markdown` MD012: linhas em branco duplicadas nos três prompts novos), removeu linha em branco extra em `scripts/validar_handoff.py`, sincronizou a branch com a main `08c47c28` (conflito só no diário, entradas VTX-294 e VTX-253 preservadas, uma cada), marcou VTX-253 como `concluído` no diário e regenerou o ROADMAP somente pelo gerador oficial no mesmo diff. O aceite mestre está evidenciado: handoff sem campo obrigatório falha no validador (teste negativo por campo) e os cinco prompts da VTX-239 citam o schema e o comando de validação. O merge sequencial só ocorre com CI verde e veredito independente na HEAD final exata.
 
 ## Governança
 Nenhuma permissão, decisão A2/A3, merge, deploy, custo, credencial ou dado pessoal é concedido por este contrato. Produtor não integra o próprio PR; auto-merge proibido.
