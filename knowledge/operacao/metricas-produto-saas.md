@@ -39,6 +39,7 @@ Tabela `eventos_produto` (append-only), uma linha por evento:
 | `valor_mensal_centavos` | inteiro, nulo | preço mensal vigente da assinatura |
 | `custo_centavos` | inteiro, nulo | custo de IA do uso registrado |
 | `tokens` | inteiro, nulo | tokens do uso de IA (VTX-149) |
+| `moeda` | texto, nulo | `BRL` nos eventos de pagamento; outra moeda é fora do plano |
 
 Tipos fechados de evento:
 
@@ -138,11 +139,49 @@ group by projeto_id
 order by custo_ia_centavos desc;
 ```
 
-Cancelamentos de pagantes no período: contas com
-`assinatura_cancelada` no período que eram pagantes imediatamente antes
-do cancelamento (mesma regra da política executável), contadas uma vez
-por conta. A consulta completa fica no relatório do produto adotante,
-derivada da primeira consulta com `:instante` igual ao cancelamento.
+Cancelamentos de pagantes e churn no período (`:inicio`, `:fim`):
+contas com `assinatura_cancelada` no período que eram pagantes
+imediatamente antes do cancelamento (mesma regra da política
+executável: último evento de assinatura anterior ao cancelamento é
+`assinatura_iniciada` em plano pago), contadas uma vez por conta;
+churn divide pelos pagantes no início e é nulo sem base.
+
+```sql
+with cancelamentos as (
+  select distinct on (c.conta_id) c.conta_id
+  from eventos_produto c
+  join lateral (
+    select tipo, plano
+    from eventos_produto a
+    where a.conta_id = c.conta_id
+      and a.tipo in ('assinatura_iniciada', 'assinatura_cancelada')
+      and (a.ocorrido_em, a.evento_id) < (c.ocorrido_em, c.evento_id)
+    order by a.ocorrido_em desc, a.evento_id desc
+    limit 1
+  ) anterior on anterior.tipo = 'assinatura_iniciada'
+             and anterior.plano in ('pro', 'premium')
+  where c.tipo = 'assinatura_cancelada'
+    and c.ocorrido_em >= :inicio and c.ocorrido_em < :fim
+  order by c.conta_id, c.ocorrido_em, c.evento_id
+),
+inicio as (
+  select count(*) as pagantes_inicio
+  from (
+    select distinct on (conta_id) conta_id, tipo, plano
+    from eventos_produto
+    where tipo in ('assinatura_iniciada', 'assinatura_cancelada')
+      and ocorrido_em < :inicio
+    order by conta_id, ocorrido_em desc, evento_id desc
+  ) ultimo
+  where tipo = 'assinatura_iniciada' and plano in ('pro', 'premium')
+)
+select (select count(*) from cancelamentos) as cancelamentos_pagantes,
+       (select pagantes_inicio from inicio) as pagantes_inicio,
+       case when (select pagantes_inicio from inicio) > 0
+            then (select count(*) from cancelamentos)::numeric
+                 / (select pagantes_inicio from inicio)
+       end as churn;
+```
 
 ## 5. Qualidade e reconciliação
 
