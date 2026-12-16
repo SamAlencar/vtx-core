@@ -5,6 +5,7 @@ variáveis de ambiente. Uso: python scripts/doctor.py
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -224,7 +225,6 @@ def _arquivos_validos(diretorio: Path, padrao: str = "**/*") -> list[Path]:
 def _checar_json(caminho: Path, raiz: Path, problemas: list[str], instrucao: str):
     """Carrega JSON de configuração e informa erro de sintaxe sem expor conteúdo."""
     try:
-        import json
         return json.loads(caminho.read_text(encoding="utf-8"))
     except FileNotFoundError:
         problemas.append(f"falta {caminho.relative_to(raiz)}; {instrucao}")
@@ -290,7 +290,7 @@ def _diagnosticar_editor(raiz: Path, problemas: list[str]) -> None:
     if mcp is not None and (
         not isinstance(mcp, dict) or not isinstance(mcp.get("servers"), dict)
     ):
-        problemas.append(".vscode/mcp.json: configure um objeto JSON raiz com servers como objeto; exemplo mínimo: {\\"servers\\": {}}")
+        problemas.append('.vscode/mcp.json: configure um objeto JSON raiz com servers como objeto; exemplo mínimo: {"servers": {}}')
 
 
 def main() -> int:
