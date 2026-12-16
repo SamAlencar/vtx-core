@@ -252,8 +252,9 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 23
-  status: a fazer
+  status: em andamento
   entregavel: knowledge/engenharia/padroes-de-projeto-ddd.md
+  notas: 'Pacote VTX-016 preparado em branch própria: guia ampliado com DDD estratégico/tático, catálogo de padrões, limites de uso e exemplo sintético; teste de consistência e evidência adicionados. O entregável já existia e foi aprimorado, sem duplicação. Testes e scripts/gerar_roadmap.py não executados localmente; CI do PR é a fonte de validação. ROADMAP não editado manualmente; status permanece em andamento até CI/revisão. Sem merge/A2/custo/publicação/segredo/dado pessoal.'
 - id: VTX-017
   titulo: Padrões de código, Clean Code e code review
   fase: F2
