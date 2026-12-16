@@ -12,7 +12,7 @@
 
 Limitações do portão, nesta versão:
 
-- Na fase atual, autor e revisor publicam com a mesma conta GitHub; a revisão é o veredito registrado na HEAD exata por sessão diferente da produtora, e o autor nunca escreve a linha de veredito. Identidade GitHub diferente para o revisor é meta futura (VTX-227), não portão atual. Comentário do autor mencionando um revisor não conta como revisão.
+- Na fase atual, autor e revisor publicam com a mesma conta GitHub; a revisão é o veredito registrado na HEAD exata por sessão diferente da produtora, e o autor nunca escreve a linha de veredito. O mecanismo da VTX-227 está pronto em `scripts/mesclar_pr.sh`: com `VTX_REVISOR_LOGINS` configurada (logins separados por vírgula, incluindo login de GitHub App com sufixo `[bot]`), só conta veredito de identidade listada e distinta do autor do PR; outra identidade, o próprio autor mesmo se listado, ou login inválido na configuração recusam o merge. Sem a variável, o script avisa explicitamente que vale a fase atual sem identidade distinta — nunca em silêncio. A ativação depende de Samuel criar/configurar a conta ou GitHub App do revisor e definir a variável no ambiente (decisão A2/conta); nenhuma conta foi criada por esta entrega, e a VTX-227 segue parcial até essa ativação com evidência real. Comentário do autor mencionando um revisor não conta como revisão.
 - A aprovação A2 do Samuel continua obrigatória para decisões de escopo, gastos, credenciais, permissões, dados pessoais, comunicação externa e produção, conforme a [governança](governanca-e-aprovacoes.md). O review técnico não substitui esse aceite.
 
 ## 2. CI com autofix
@@ -24,8 +24,8 @@ Limitações do portão, nesta versão:
 
 ## 3. Revisão cruzada por IA
 
-- O revisor é sessão diferente da produtora, com contexto limpo (lê diff, descrição, CI e documentos citados, não a conversa de quem escreveu) e, quando possível, modelo diferente do autor. Na fase atual ele publica com a mesma conta GitHub; identidade própria é a VTX-227, meta futura.
-- O veredito é registrado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Na fase futura de operação com clientes, o veredito passa a ser review autenticado por identidade diferente (VTX-227).
+- O revisor é sessão diferente da produtora, com contexto limpo (lê diff, descrição, CI e documentos citados, não a conversa de quem escreveu) e, quando possível, modelo diferente do autor. Na fase atual ele publica com a mesma conta GitHub; o mecanismo de identidade própria da VTX-227 (`VTX_REVISOR_LOGINS` em `scripts/mesclar_pr.sh`) está pronto e testado, mas a ativação aguarda a conta/GitHub App do revisor configurada por Samuel.
+- O veredito é registrado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Com `VTX_REVISOR_LOGINS` configurada, o portão só aceita o veredito da identidade revisora listada e distinta do autor (VTX-227); na fase futura de operação com clientes, essa configuração é obrigatória.
 - O veredito vale apenas para o commit revisado. Push novo, inclusive rebase, exige novo review na HEAD final.
 - **Aprovado com ressalvas:** o autor corrige os bloqueantes e solicita nova revisão. Somente **Aprovado** na HEAD final libera o PR para o fluxo de integração; ressalva não bloqueante vira tarefa de acompanhamento.
 - A revisão independente não substitui aprovação A2 do Samuel. Gastos, credenciais, permissões, dados pessoais, comunicação externa e produção exigem a aprovação humana definida na governança.
