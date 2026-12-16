@@ -1163,6 +1163,10 @@
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
     },
     {
+      "caminho": "knowledge/templates/cursor/hooks.md",
+      "motivo": "Guia dos guardrails locais do Cursor; o agente chega a ele pelo guia de regras do Cursor ou ao alterar .cursor/hooks.json e scripts/hooks/."
+    },
+    {
       "caminho": "knowledge/templates/historia-de-usuario.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
     },
