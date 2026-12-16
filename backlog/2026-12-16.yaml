@@ -54,6 +54,34 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-143
+    titulo: 'Conhecimento de domínio BIM/IFC (IFC4/IFC4x3, IDS, openBIM)'
+    area: Domínio BIM
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Fechamento com evidência sobre a main 6804e376: corrigida a tabela do
+      mapa de entidades por disciplina em
+      projects/plataforma-projetos/conhecimento/bim-ifc.md (linha Gestão e
+      planejamento estava órfã, separada por linha em branco); glossário da
+      seção 10 completo, com STEP/SPF e IfcRoot agora sob teste de contrato;
+      exercício sintético aplicado em
+      docs/evidencias/vtx-143-exercicio-sintetico-2026-12-16.md
+      (FILE_SCHEMA IFC4 → disciplina/entidade → camada de validação:
+      IfcWall/Arquitetura e IfcPipeSegment/Hidrossanitário aceitos, IfcTask
+      em Gestão e planejamento, IfcAlignment sinalizado como não presumível
+      em IFC4 sem equivalência inventada, camadas sintaxe/esquema/IDS/
+      geometria distintas, GlobalId/IfcRoot e BCF com limites). Testes de
+      consistência ampliados em tests/test_bim_ifc_doc.py; ROADMAP só pelo
+      gerador oficial. Aceite do mestre (glossário, mapa por disciplina,
+      links de fonte) coberto; dependência VTX-130 concluída e liberação
+      A2-2026-002 já registrada, sem A2 novo, custo, conta, segredo, dado
+      pessoal ou publicação. Limites: exercício sintético e testes
+      documentais não provam conformidade de ferramentas nem
+      interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
+      VTX-143 concluído com evidência; merge só após CI verde e revisão
+      independente na HEAD exata, sem o produtor mesclar o próprio PR.
   - id: VTX-150
     titulo: "Privacidade em IA: retenção zero, não treino e LGPD nos prompts"
     area: "Conformidade"
