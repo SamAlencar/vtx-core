@@ -1612,10 +1612,19 @@ tarefas:
     upload/download sintéticos continuam bloqueados pelo projeto Supabase
     Free de desenvolvimento não identificado; Cloudflare Pages só será
     necessário para validação hospedada posterior. O adaptador concreto foi
-    preparado no PR #484, mas upload assinado permanece fail-closed: a URL
-    Supabase tem validade fixa de 2 horas, incompatível com o teto de 10 min.
-    Falta decisão de Samuel entre manter 10 min e adotar upload server-proxy,
-    ou revisar coordenadamente validade/reserva/expiração/limpeza para 2 horas.
+    preparado no PR #484 com upload fail-closed pelo teto de 10 min. Samuel
+    decidiu em 2026-12-15 22:53 o teto de upload de 2 horas (validade fixa do
+    Supabase); incremento seguinte aplica a decisão com revisão coordenada:
+    URL de 7.200 s emitida pelo service_role sem upsert, reserva de cota de
+    2h15 (URL + 15 min de confirmação) na orquestração/adaptador e teto da RPC
+    de reserva no banco apertado de 24h para 2h15 por migração aditiva;
+    expiração em lote só libera depois da URL e da margem. Evidência em
+    docs/evidencias/vtx-154-upload-2h-2026-12-15.md. VTX-154 segue parcial:
+    falta o nome/project_ref do Supabase Free de desenvolvimento para
+    persistência real (migração aplicada, pgTAP, RLS comportamental,
+    concorrência, upload/download sintéticos) e a limpeza física de órfãos;
+    Cloudflare Pages só para validação hospedada posterior. Sem chaves no
+    chat, custo, produção ou dado pessoal.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
