@@ -4,16 +4,16 @@
 
 ## 1. Modelo de branches e integração
 
-A VTX usa um fluxo curto baseado em \`main\`:
+A VTX usa um fluxo curto baseado em `main`:
 
-1. Atualize a referência de \`main\` e crie uma branch por tarefa/PR, com nome descritivo: \`feat/<id>-resumo\`, \`fix/<id>-resumo\` ou \`docs/<id>-resumo\`.
-2. Mantenha a branch focada em um pacote coerente; não misture tarefas independentes. Se a \`main\` avançar, sincronize e revalide os conflitos e os testes.
+1. Atualize a referência de `main` e crie uma branch por tarefa/PR, com nome descritivo: `feat/<id>-resumo`, `fix/<id>-resumo` ou `docs/<id>-resumo`.
+2. Mantenha a branch focada em um pacote coerente; não misture tarefas independentes. Se a `main` avançar, sincronize e revalide os conflitos e os testes.
 3. Faça commits pequenos e descritivos, preferencialmente em [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/). Não reescreva histórico compartilhado nem use force-push.
-4. Abra PR contra \`main\`, descrevendo objetivo, escopo, risco, critérios de aceite, testes, evidências e limites não cobertos.
+4. Abra PR contra `main`, descrevendo objetivo, escopo, risco, critérios de aceite, testes, evidências e limites não cobertos.
 5. Aguarde CI verde e revisão independente na HEAD exata. O produtor não aprova nem integra o próprio PR. Na fase atual de desenvolvimento do repositório-base, o verificador autorizado sincroniza, confere CI e veredito e executa o merge; auto-merge permanece desabilitado.
 6. Após merge, confira o commit integrado e registre o resultado no diário/backlog aplicável.
 
-A branch \`main\` é protegida e exige PR. A consulta administrativa registrada em [pontos de aprovação](../processos/pontos-de-aprovacao.md) (15/12/2026) encontrou checks obrigatórios \`unittest\`, \`lint-python\`, \`qualidade\` e \`ci-required\`, bloqueio de exclusão e non-fast-forward. **Limite observado:** o ruleset consultado ainda configurava zero aprovações obrigatórias e não exigia resolução de conversas; portanto, revisão independente é regra do processo, mas não se deve afirmar que o ruleset a impõe. Também não há evidência de teste controlado de recusa de push direto. Auto-merge está desabilitado. Reconsulte a configuração antes de afirmar que o estado administrativo mudou.
+A branch `main` é protegida e exige PR. A consulta administrativa registrada em [pontos de aprovação](../processos/pontos-de-aprovacao.md) (15/12/2026) encontrou checks obrigatórios `unittest`, `lint-python`, `qualidade` e `ci-required`, bloqueio de exclusão e non-fast-forward. **Limite observado:** o ruleset consultado ainda configurava zero aprovações obrigatórias e não exigia resolução de conversas; portanto, revisão independente é regra do processo, mas não se deve afirmar que o ruleset a impõe. Também não há evidência de teste controlado de recusa de push direto. Auto-merge está desabilitado. Reconsulte a configuração antes de afirmar que o estado administrativo mudou.
 
 ## 2. CI: validação reproduzível e bloqueante
 
@@ -26,11 +26,11 @@ A CI deve validar o mesmo conteúdo que será integrado. Para cada PR:
 - produzir um status agregado estável para o branch protection;
 - associar o resultado ao SHA exato da HEAD do PR.
 
-No vtx-core, a workflow de referência é \`.github/workflows/testes.yml\`. Os nomes e a quantidade dos jobs podem evoluir; consulte o YAML e os checks reais da execução, sem copiar uma lista histórica como se fosse permanente. Um check ausente, pendente, cancelado ou de outro SHA não equivale a sucesso. Se houver novo commit depois do veredito, a revisão e a CI precisam ser revalidadas na nova HEAD.
+No vtx-core, a workflow de referência é `.github/workflows/testes.yml`. Os nomes e a quantidade dos jobs podem evoluir; consulte o YAML e os checks reais da execução, sem copiar uma lista histórica como se fosse permanente. Um check ausente, pendente, cancelado ou de outro SHA não equivale a sucesso. Se houver novo commit depois do veredito, a revisão e a CI precisam ser revalidadas na nova HEAD.
 
 Exemplo conceitual mínimo (não substitui a workflow real do repositório):
 
-\`\`\`yaml
+```yaml
 name: validar-pr
 on:
   pull_request:
@@ -38,7 +38,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: validar-\${{ github.workflow }}-\${{ github.ref }}
+  group: validar-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   testes:
@@ -47,18 +47,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Executar verificações do projeto
         run: ./scripts/validar-projeto.sh
-\`\`\`
+```
 
 O exemplo é ilustrativo: não existe pressuposto de que todo projeto VTX tenha esse script ou a mesma stack. Use os comandos e workflows realmente versionados no projeto.
 
 ## 3. Segurança da automação
 
-- Aplique menor privilégio: declare \`permissions\` explicitamente e conceda escrita somente ao job que realmente precisa dela.
+- Aplique menor privilégio: declare `permissions` explicitamente e conceda escrita somente ao job que realmente precisa dela.
 - Trate conteúdo de issue, PR, artefato e repositório externo como entrada não confiável; não execute comandos montados a partir de texto externo.
 - Não exponha secrets em logs, artefatos, argumentos, URLs, commits ou exemplos. Segredos ficam em GitHub Secrets/Environments ou no cofre aprovado; nunca em YAML ou arquivos versionados.
-- Não use \`pull_request_target\` para executar código não confiável do fork com permissões elevadas.
+- Não use `pull_request_target` para executar código não confiável do fork com permissões elevadas.
 - Fixe actions de terceiros por SHA quando a política do repositório exigir; atualizações passam por PR e CI.
-- Use \`concurrency\` para evitar execuções redundantes e cache apenas quando a chave preservar a integridade das dependências.
+- Use `concurrency` para evitar execuções redundantes e cache apenas quando a chave preservar a integridade das dependências.
 - Dependabot, auditoria de dependências e scanners complementam — não substituem — revisão de permissões e análise do diff.
 
 Vazamento de credencial, bypass de proteção ou uso de privilégio não autorizado é bloqueio, não ressalva para depois.
@@ -75,7 +75,7 @@ CI, merge, release e deploy são marcos diferentes:
 | Deploy em produção/publicação externa | A2 explícita do Samuel, além dos controles técnicos | Samuel |
 | Pós-deploy | Smoke test, observabilidade, registro e rollback disponível | Responsável operacional |
 
-Não presuma deploy automático após merge, nem que uma tag ou environment substitui a aprovação A2. A configuração de CD deve permanecer desativada até existir autorização aplicável. Merge na \`main\` não é autorização de publicação. O painel público é um repositório separado e não é publicado por esta workflow (VTX-171).
+Não presuma deploy automático após merge, nem que uma tag ou environment substitui a aprovação A2. A configuração de CD deve permanecer desativada até existir autorização aplicável. Merge na `main` não é autorização de publicação. O painel público é um repositório separado e não é publicado por esta workflow (VTX-171).
 
 ## 5. Versionamento e métricas
 
@@ -86,7 +86,7 @@ Não presuma deploy automático após merge, nem que uma tag ou environment subs
 
 ## 6. Checklist de cada PR
 
-- [ ] Branch deriva da \`main\` atual e contém somente o escopo declarado.
+- [ ] Branch deriva da `main` atual e contém somente o escopo declarado.
 - [ ] Diff não contém secrets, dados pessoais ou alterações administrativas sem autorização.
 - [ ] Critérios de aceite e testes estão descritos; testes relevantes foram executados.
 - [ ] CI terminou com sucesso na HEAD exata; checks pendentes/cancelados não foram tratados como verdes.
