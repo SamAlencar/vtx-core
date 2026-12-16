@@ -259,8 +259,9 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 24
-  status: a fazer
+  status: concluído
   entregavel: knowledge/engenharia/padroes-de-codigo.md
+  notas: 'Reconciliação em 2026-12-16: o diário backlog/2026-10-21.yaml já registrava VTX-017 como concluída; a entrega knowledge/engenharia/padroes-de-codigo.md existe e contém princípios, ferramentas, roteiro de code review em dois eixos, checklist, exemplo e fontes; knowledge/INDEX.md a indexa como item 21. O commit 26563d0800a9088ea50d3c538a62d23ecbb9142f (21/10/2026) inclui o documento e a entrada do índice. Divergência era somente status mestre desatualizado; não reabrir nem duplicar a tarefa.'
 - id: VTX-018
   titulo: Estratégia de testes e qualidade
   fase: F2
