@@ -946,3 +946,20 @@ tarefas:
       ensaio operacional de restauração documentado. Sem custo, conta,
       credencial, segredo, dado pessoal ou alteração de produção. Status permanece em andamento; ROADMAP
       regenerado só pelo gerador oficial.
+  - id: VTX-148
+    titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Fechamento em 16/12/2026: transmitirTextoAgente (streamText só para
+      texto, sem tools/efeitos, parcial incompleta sem fallback/retry),
+      retry com jitter e Retry-After limitado ao prazo total, fallback só
+      com autorização explícita registrada (FallbackAgente), maxTokensSaida
+      e checklist do guia fechado 9/9; testes Vitest de streaming/gate/retry
+      e contrato documental; template web-next 2.0.0 com inventário
+      atualizado. Evidência em
+      docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem provedor, conta,
+      credencial, rede, custo ou dado pessoal; provedor real segue A2.
+      VTX-148 concluída com evidência; produtor não mescla.

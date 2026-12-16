@@ -1484,7 +1484,7 @@ tarefas:
   area: IA aplicada
   prioridade: 102
   tamanho: M
-  status: em andamento
+  status: concluído
   entregavel: knowledge/engenharia/ia/orquestracao-llm.md
   depende_de:
   - VTX-023
@@ -1510,7 +1510,16 @@ tarefas:
     e tipo inválido. Não integra streamText/SSE/provedor nem interrompe fonte
     bloqueada sem novo fragmento. Validação local não executada por ausência
     de DNS; aguardar CI e revisão independente na HEAD exata. VTX-148 segue
-    parcial, sem alegação de streaming operacional.
+    parcial, sem alegação de streaming operacional. Fechamento em
+    16/12/2026: transmitirTextoAgente com streamText só para texto (sem
+    tools/efeitos, sem fallback/retry após emissão parcial), retry com
+    jitter e Retry-After limitado ao prazo total, fallback só com
+    autorização explícita registrada (FallbackAgente, recusado antes da
+    chamada se incompleta), maxTokensSaida e checklist do guia fechado 9/9;
+    evidência em docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem
+    provedor, conta, credencial, rede ou custo; provedor real segue A2.
+    VTX-148 concluída com evidência, pendente só de CI verde na HEAD exata,
+    revisão independente e merge sequencial.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-149
