@@ -112,7 +112,7 @@ tarefas:
   - id: VTX-148
     titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
     area: "IA aplicada"
-    status: "concluído"
+    status: "em andamento"
     responsavel: "agente-orquestrador"
     decisoes_a2: [A2-2026-002]
     notas: >-
@@ -147,16 +147,6 @@ tarefas:
       corrigidas nesta atualização, aguardando nova execução integral.
 
       Incremento seguinte: streaming-sse.ts mantém uma única chamada next() pendente e envia comentário SSE `: keep-alive` a cada 15 s por padrão durante ociosidade (intervalo configurável). Cancelamento do leitor aborta a espera pendente e solicita return() à fonte uma única vez, sem esperar outro fragmento. Testes Vitest cobrem dois heartbeats sucessivos e desconexão durante next() pendente. Contrato de eventos data/interrompido/erro preservado; sem integração streamText, rota, cliente ou provedor. Evidência complementar em docs/evidencias/vtx-148-sse-2026-12-15.md. Validação local não executada; CI e revisão independente na HEAD exata pendentes. VTX-148 permanece parcial; produtor não mescla.
-      Fechamento em 16/12/2026: transmitirTextoAgente (streamText só para
-      texto, sem tools/efeitos, parcial incompleta sem fallback/retry),
-      retry com jitter e Retry-After limitado ao prazo total, fallback só
-      com autorização explícita registrada (FallbackAgente), maxTokensSaida
-      e checklist do guia fechado 9/9; testes Vitest de streaming/gate/retry
-      e contrato documental; template web-next 2.0.0 com inventário
-      atualizado. Evidência em
-      docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem provedor, conta,
-      credencial, rede, custo ou dado pessoal; provedor real segue A2.
-      VTX-148 concluída com evidência; produtor não mescla.
 
   - id: VTX-154
     titulo: "Armazenamento de arquivos grandes com custo zero inicial"

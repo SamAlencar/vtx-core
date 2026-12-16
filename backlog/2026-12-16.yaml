@@ -30,3 +30,44 @@ tarefas:
       alterado. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta nova, segredo,
       dado pessoal, publicação ou deploy. Produtor não mescla.
+  - id: VTX-151
+    titulo: "Versionamento de modelos IFC: versões, branches, diff e merge"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Aceite do mestre (proposta de ADR com prós
+      e contras) já estava na main em
+      knowledge/engenharia/bim/versionamento-ifc.md, registrado no INDEX:
+      identidade por GlobalId com detector de ids regerados, medição local
+      com 2.000 paredes, opções A–D de armazenamento com prós e contras,
+      diff semântico, merge de 3 vias e decisão proposta D (snapshot
+      completo + índice por elemento). Fechamento neste PR: exercício
+      sintético em tests/test_versionamento_ifc.py dos casos do checklist
+      (merge sem conflito, conflito de Pset, remoção × edição/relação,
+      remoção aplicada, detector de GlobalId regerado) e evidência em
+      docs/evidencias/vtx-151-fechamento-versionamento-ifc-2026-12-16.md.
+      Limites fora do aceite: implementação das tabelas/diff de geometria,
+      viewer (VTX-144), validação IDS real (VTX-145) e arquivos reais
+      grandes (VTX-152). ROADMAP regenerado somente pelo gerador oficial
+      no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
+      Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
+  - id: VTX-148
+    titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Fechamento em 16/12/2026: transmitirTextoAgente (streamText só para
+      texto, sem tools/efeitos, parcial incompleta sem fallback/retry),
+      retry com jitter e Retry-After limitado ao prazo total, fallback só
+      com autorização explícita registrada (FallbackAgente), maxTokensSaida
+      e checklist do guia fechado 9/9; testes Vitest de streaming/gate/retry
+      e contrato documental; template web-next 2.0.0 com inventário
+      atualizado. Evidência em
+      docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem provedor, conta,
+      credencial, rede, custo ou dado pessoal; provedor real segue A2.
+      VTX-148 concluída com evidência; produtor não mescla.
