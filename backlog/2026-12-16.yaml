@@ -1366,3 +1366,29 @@ tarefas:
       do Samuel: projeto Supabase Free e texto definitivo dos
       termos (o atual é rascunho interno sem validade
       jurídica). ROADMAP somente pelo gerador oficial.
+
+  - id: VTX-247
+    titulo: "med-hub HU-02: perfil do médico e CRM pelo chat com confirmação"
+    area: "med-hub"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 no repositório do
+      produto SamAlencar/4medco-med-hub, PR #4 mesclado
+      (merge b8f13a00b7dd13fc924b47aef57afa00bef3abdb) sobre
+      a main dc58d048817bb787a1184c700cec88438ba58b49, HEAD
+      final exata 1976b926437677d78916d1a6186059c6b6058aeb,
+      CI verde nessa HEAD (qualidade e web, run 49826470678),
+      veredito do revisor no comentário 7775138108, com as
+      correções do revisor registradas naquele PR. Aceite
+      Gherkin da HU-02 coberto: CRM pelo chat com confirmação
+      e log de auditoria, CPF com dígito verificador errado
+      recusado com o motivo sem gravar, isolamento médico A
+      não lê dados do médico B com RLS por dono, e e2e
+      Playwright cadastro, aceite e perfil com CRM pelo chat.
+      Limite nomeado preservado, do Samuel: projeto Supabase
+      Free de desenvolvimento para aplicar a migração e provar
+      persistência e RLS reais na nuvem, sem chaves no chat;
+      rota de chat com modelo real segue futura/A2. Fecha o
+      incremento 1 do med-hub (VTX-245, VTX-246 e VTX-247).
+      ROADMAP somente pelo gerador oficial.
