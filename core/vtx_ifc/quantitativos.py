@@ -251,11 +251,11 @@ def extrair(texto_ifc: str) -> Resultado:
                     ligacoes.setdefault(ref[1], []).append((destino[1], "elemento"))
         elif tipo == "IFCRELDEFINESBYTYPE" and len(args) > 5:
             tipo_obj, args_tipo = _resolver(entidades, args[5], "tipo do elemento")
-            conjuntos_do_tipo = [
-                ref[1]
-                for ref in _refs(args_tipo[5] if len(args_tipo) > 5 else None)
-                if ref[1] in conjuntos
-            ]
+            conjuntos_do_tipo = []
+            for ref in _refs(args_tipo[5] if len(args_tipo) > 5 else None):
+                _resolver(entidades, ref, "conjuntos do tipo do elemento")
+                if ref[1] in conjuntos:
+                    conjuntos_do_tipo.append(ref[1])
             for ref in _refs(args[4]):
                 elementos_com_relacao.add(ref[1])
                 for conjunto_id in conjuntos_do_tipo:
@@ -269,6 +269,7 @@ def extrair(texto_ifc: str) -> Resultado:
             )
 
     vistos: set[tuple[str, str, str]] = set()
+    nomes_do_elemento: set[tuple[str, str]] = set()
     for elemento_id in sorted(ligacoes):
         tipo_elemento, args_elemento = _resolver(
             entidades, ("ref", elemento_id), "elemento"
@@ -279,7 +280,9 @@ def extrair(texto_ifc: str) -> Resultado:
             if len(args_elemento) > 2 and args_elemento[2]
             else "(sem nome)"
         )
-        for conjunto_id, origem in ligacoes[elemento_id]:
+        for conjunto_id, origem in sorted(
+            ligacoes[elemento_id], key=lambda item: item[1] != "elemento"
+        ):
             nome_conjunto, quantidades = conjuntos[conjunto_id]
             if not quantidades:
                 resultado.avisos.append(
@@ -304,6 +307,13 @@ def extrair(texto_ifc: str) -> Resultado:
                         f"quantidade inválida ({valor}): {nome_conjunto}.{nome_q}"
                         f" em {nome_elemento} ({globalid})"
                     )
+                if origem == "tipo" and (globalid, nome_q) in nomes_do_elemento:
+                    resultado.avisos.append(
+                        f"quantidade do tipo ignorada por prevalecer a do "
+                        f"elemento: {nome_conjunto}.{nome_q} em "
+                        f"{nome_elemento} ({globalid})"
+                    )
+                    continue
                 chave = (globalid, nome_conjunto, nome_q)
                 if chave in vistos:
                     raise ErroQuantitativos(
@@ -311,6 +321,8 @@ def extrair(texto_ifc: str) -> Resultado:
                         f" em {nome_elemento} ({globalid})"
                     )
                 vistos.add(chave)
+                if origem == "elemento":
+                    nomes_do_elemento.add((globalid, nome_q))
                 resultado.linhas.append(
                     LinhaQuantidade(
                         globalid=globalid,
@@ -329,7 +341,9 @@ def extrair(texto_ifc: str) -> Resultado:
 
     com_quantidades = {linha.globalid for linha in resultado.linhas}
     for elemento_id in sorted(elementos_com_relacao):
-        tipo_elemento, args_elemento = entidades[elemento_id]
+        tipo_elemento, args_elemento = _resolver(
+            entidades, ("ref", elemento_id), "elemento relacionado"
+        )
         globalid = str(args_elemento[0]) if args_elemento else f"#{elemento_id}"
         if globalid not in com_quantidades:
             nome = (

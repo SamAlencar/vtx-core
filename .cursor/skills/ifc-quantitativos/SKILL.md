@@ -17,7 +17,7 @@ Ou pela API: `extrair(texto_ifc)` devolve linhas por elemento, totais por quanti
 
 ## O que a extração faz
 
-- Lê os conjuntos `IfcElementQuantity` (`Qto_*`) ligados ao elemento por `IfcRelDefinesByProperties` e os herdados do tipo por `IfcRelDefinesByType`, marcando a origem de cada linha.
+- Lê os conjuntos `IfcElementQuantity` (`Qto_*`) ligados ao elemento por `IfcRelDefinesByProperties` e os herdados do tipo por `IfcRelDefinesByType`, marcando a origem de cada linha; se o elemento declara a mesma quantidade que o tipo, a do elemento prevalece e a do tipo sai como aviso, sem duplicar o total.
 - Aceita `IfcQuantityLength`, `IfcQuantityArea`, `IfcQuantityVolume`, `IfcQuantityCount`, `IfcQuantityWeight` e `IfcQuantityTime`, com a unidade declarada na quantidade (SI com prefixo, conversão ou derivada). Sem unidade declarada, a linha diz `(tipo, unidade do projeto)` para conferência — nunca presume metro.
 - Planilha XLSX com aba de detalhe (GlobalId, classe, elemento, conjunto, quantidade, tipo, valor, unidade, origem) e aba de totais por quantidade e unidade.
 - Memorial em Markdown como **rascunho**: totais, quantidades por elemento, elementos sem quantidades, avisos e checklist de revisão do projetista.

@@ -28,7 +28,7 @@ de norma; skill com teste em modelo de exemplo.
 
 ## Teste em modelo de exemplo
 
-`tests/test_ifc_quantitativos.py` (7 testes, verdes localmente; suíte e
+`tests/test_ifc_quantitativos.py` (9 testes, verdes localmente; suíte e
 ruff pelo CI) com modelo sintético de duas paredes, uma laje, uma porta
 sem quantidades e um conjunto órfão:
 
@@ -39,7 +39,7 @@ sem quantidades e um conjunto órfão:
 - Porta listada sem quantidades; `Qto_Orfao` como aviso; XLSX lido de
   volta (abas de detalhe e totais) e memorial com rascunho, revisão do
   projetista e declaração de ausência de texto de norma.
-- Recusas testadas: valor negativo, referência quebrada, duplicidade e
+- Quantidade do tipo não duplica a do elemento (a do elemento prevalece, com aviso). Recusas testadas: valor negativo, referência quebrada (inclusive em contenção espacial e nos conjuntos do tipo), duplicidade e
   arquivo que não é IFC. Conferência adicional do produtor sobre a
   fixture existente `.cursor/skills/ifc-web/fixtures/parede-ifc4.ifc`:
   as duas paredes, sem `IfcElementQuantity`, saem como faltantes.

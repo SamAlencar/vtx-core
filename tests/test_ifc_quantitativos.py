@@ -113,6 +113,41 @@ class TestQuantitativos(unittest.TestCase):
         with self.assertRaises(q.ErroQuantitativos):
             q.extrair(duplicado)
 
+    def test_elemento_prevalece_sobre_tipo_sem_duplicar_total(self):
+        modelo = MODELO.replace(
+            "ENDSEC;\nEND-ISO-10303-21;",
+            "#960=IFCQUANTITYAREA('GrossSideArea',$,#4,99.0,$);\n"
+            "#961=IFCELEMENTQUANTITY('2QtoTipoParede0000001',$,'Qto_Tipo',$,$,(#960));\n"
+            "#962=IFCWALLTYPE('1TipoParede0000000001',$,'Tipo parede',$,$,(#961),$,$,$,$);\n"
+            "#963=IFCRELDEFINESBYTYPE('3RelTipoParede0000001',$,$,$,(#10),#962);\n"
+            "ENDSEC;\nEND-ISO-10303-21;",
+            1,
+        )
+        resultado = q.extrair(modelo)
+        linhas = [l for l in resultado.linhas if l.quantidade == "GrossSideArea"
+                  and l.elemento == "Parede externa"]
+        self.assertEqual([(l.valor, l.origem) for l in linhas], [(15.0, "elemento")])
+        self.assertTrue(any("prevalecer a do elemento" in a for a in resultado.avisos))
+
+    def test_recusa_referencia_quebrada_em_contencao_e_no_tipo(self):
+        contido = MODELO.replace(
+            "ENDSEC;\nEND-ISO-10303-21;",
+            "#970=IFCRELCONTAINEDINSPATIALSTRUCTURE('3RelContem0000000001',$,$,$,(#999),#1);\n"
+            "ENDSEC;\nEND-ISO-10303-21;",
+            1,
+        )
+        with self.assertRaises(q.ErroQuantitativos):
+            q.extrair(contido)
+        tipo_quebrado = MODELO.replace(
+            "ENDSEC;\nEND-ISO-10303-21;",
+            "#962=IFCWALLTYPE('1TipoParede0000000001',$,'Tipo parede',$,$,(#999),$,$,$,$);\n"
+            "#963=IFCRELDEFINESBYTYPE('3RelTipoParede0000001',$,$,$,(#10),#962);\n"
+            "ENDSEC;\nEND-ISO-10303-21;",
+            1,
+        )
+        with self.assertRaises(q.ErroQuantitativos):
+            q.extrair(tipo_quebrado)
+
     def test_skill_existe_e_manda_revisao_do_projetista(self):
         skill = RAIZ / ".cursor" / "skills" / "ifc-quantitativos" / "SKILL.md"
         texto = skill.read_text(encoding="utf-8")
