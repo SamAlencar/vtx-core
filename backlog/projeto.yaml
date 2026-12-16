@@ -812,11 +812,11 @@ tarefas:
   fase: F12
   area: Ferramentas
   prioridade: 39
-  status: a fazer
+  status: em andamento
   entregavel: 'knowledge/ferramentas/ci-cd/github-actions.md'
   depende_de:
   - VTX-098
-  notas: 'Uso prático; teoria de Git e CI/CD fica na VTX-019.'
+  notas: 'Revisão do uso prático e correção da regra de integração obsoleta: produtor não mescla; verificador autorizado exige CI verde e revisão independente na HEAD exata. Teoria de Git e CI/CD permanece na VTX-019. PR em validação.'
 - id: VTX-102
   titulo: 'Ferramenta: Cursor (regras, agentes locais e na nuvem)'
   fase: F12
