@@ -874,3 +874,30 @@ tarefas:
       restrito a A0/A1 relacionadas, reversíveis e no mesmo escopo, sem
       enfraquecer A2 nem a revisão independente. Sem alteração dos limites A2/A3, sem custo, publicação,
       credenciais ou dados pessoais.
+
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
+    area: "Gestão"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Concluída com evidência em 2026-12-15. Aceite do mestre conferido
+      item a item contra a main c752eb21: tamanho P/M/G em toda tarefa
+      aberta, previsão por throughput dos diários (método VTX-030),
+      data-base no diário mais recente, tests/test_previsao_backlog.py
+      (janela, dia ativo, primeira conclusão, aguardando sem data,
+      ciclo rejeitado, tarefas distintas versus unidades de esforço e
+      paridade do ROADMAP com o gerador), validar_backlog recusando
+      tamanho fora de P/M/G e gerar_roadmap escrevendo a seção de
+      previsão. Lacuna do filtro de pilotos fechada neste pacote: o
+      resumo passa a trazer o subtotal executável fora dos pilotos
+      F11/F13, com tarefas, unidades e datas otimista/realista
+      próprias e teste sintético; os pilotos seguem nas linhas por
+      fase e nos totais gerais. Método registrado em
+      knowledge/gestao/estimativas.md §3.1. Evidência em
+      docs/evidencias/vtx-248-previsao-roadmap-2026-12-15.md. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. VTX-248 concluída com evidência, sujeita a CI
+      verde e veredito independente na HEAD final exata antes do merge
+      sequencial. Sem A2, custo, conta nova, segredo, dado pessoal,
+      publicação ou deploy. Produtor não mescla.
