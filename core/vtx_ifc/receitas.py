@@ -7,7 +7,6 @@ IfcOpenShell e ifctester (LGPL-3.0) são usados como biblioteca, sem modificar.
 from __future__ import annotations
 
 from functools import cache
-from math import isfinite
 from pathlib import Path
 from typing import Literal
 
@@ -89,7 +88,7 @@ def criar_parede(f, nome: str, comprimento: float, espessura: float, altura: flo
     """
     nome = _validar_nome(nome)
     for rotulo, v in (("comprimento", comprimento), ("espessura", espessura), ("altura", altura)):
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not isfinite(v) or v <= 0:
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or abs(v) == float("inf") or v <= 0:
             raise ValueError(f"{rotulo} deve ser número finito > 0 (recebido {v!r})")
     pavimentos = f.by_type("IfcBuildingStorey")
     if not pavimentos:
