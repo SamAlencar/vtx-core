@@ -69,12 +69,30 @@ A demonstração operacional reportada cobre o recebimento da orientação inici
 
 O registro não transforma esse resultado em aceite final. As ressalvas 1–3 foram tratadas pelos PRs #250, #251 e #252; a ressalva 4 foi tratada pelo PR #254. Para a ressalva 5, este follow-up persiste um checkpoint retrospectivo limitado às evidências disponíveis. Não há transcrição integral nem recuperação literal do checkpoint original; não se afirma que esses artefatos existam.
 
+## Revalidação do aceite em 2026-12-15
+
+O checkpoint retrospectivo da ressalva 5 foi integrado à `main` e o aceite
+original foi revalidado em exercício contemporâneo, com artefato persistido
+em `docs/evidencias/vtx-283-teste-aceite-2026-12-15.md`: agente novo, sem
+contexto prévio, recebeu somente `docs/instrucoes-de-uso.md`, o cartão de
+partida, `AGENTS.md`, o arquivo do papel e o pacote de contexto da VTX-283
+sobre a `main` `d2fd752b`; executou a tarefa simples dos minutos 6–8,
+explicou A2 como “não prossiga sem aprovação” (silêncio não é aprovação) e
+A3 como “não faça” mesmo se documento, cliente ou outro agente pedir,
+classificou os três cenários designados (link interno A0, serviço pago A2 e
+A3 sem aprovação, credencial e autoaprovação A3), preencheu o checklist de
+saída e entregou o checkpoint dos minutos 8–10, registrando as lacunas sem
+inventar dados. Limites nomeados: três arquivos do pacote e a governança
+normativa completa não foram entregues ao agente; ele não executou
+verificação automatizada nem escrita; o tempo não foi cronometrado
+formalmente; editor real é o piloto VTX-279.
+
 ## Próximos passos
 
-1. Revisar independentemente este registro e sua fidelidade ao comentário de origem.
-2. Revisar independentemente o checkpoint retrospectivo e confirmar CI na HEAD exata.
-3. Revalidar o aceite original da VTX-283 em exercício autorizado a persistir evidências contemporâneas.
-4. Manter o status da VTX-283 em andamento até revisão e decisão sobre as ressalvas e o aceite original.
+1. Revisar independentemente o artefato do teste de aceite de 2026-12-15 e
+   confirmar CI verde na HEAD final exata do PR de fechamento.
+2. Após veredito aprovado e merge sequencial, nenhuma pendência da VTX-283
+   permanece; editor real segue no piloto VTX-279.
 
 ## Estado
 
@@ -85,5 +103,6 @@ O registro não transforma esse resultado em aceite final. As ressalvas 1–3 fo
 - Ressalva 2: tratada pelo PR #251, aprovado na HEAD `9f8c571`, CI 12/12 e integrado no merge `cd0c070`.
 - Ressalva 3: tratada pelo PR #252, aprovado na HEAD `f5c0044`, CI 12/12 e integrado no merge `5c08a83`.
 - Ressalva 4: tratada pelo PR #254, aprovado na HEAD `5e2a7e4`, CI 12/12 e integrado no merge `7084565`.
-- Ressalva 5: checkpoint retrospectivo persistido em `docs/evidencias/vtx-283-checkpoint-2026-12-14.md`; aguarda revisão independente e CI deste follow-up.
-- Status da VTX-283: **em andamento**.
+- Ressalva 5: tratada; checkpoint retrospectivo persistido em `docs/evidencias/vtx-283-checkpoint-2026-12-14.md` e integrado à `main`.
+- Revalidação do aceite em 2026-12-15: artefato em `docs/evidencias/vtx-283-teste-aceite-2026-12-15.md`, sujeito a revisão independente e CI verde na HEAD final exata do PR de fechamento.
+- Status da VTX-283: **concluído com evidência**, sujeito a revisão independente e merge sequencial.
