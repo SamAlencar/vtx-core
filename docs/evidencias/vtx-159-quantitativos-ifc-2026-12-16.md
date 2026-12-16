@@ -63,3 +63,5 @@ sem quantidades e um conjunto órfão:
   gate `mypy core/vtx_ifc` destravado com anotações `list[list]` em
   `gerar_xlsx` (2 erros que o ruff vermelho escondia); ruff e mypy
   conferidos localmente pelo revisor, 9 testes OK.
+
+Ressincronização da cadeia sequencial com a main `b72a0b53` (pós-#543): ROADMAP pelo gerador oficial (64 → 63 pendentes), diário/mestre sem reverter entradas da main.

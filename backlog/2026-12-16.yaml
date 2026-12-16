@@ -282,6 +282,120 @@ tarefas:
       regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
       no mesmo diff. Sem A2 novo, custo, conta, segredo, dado pessoal
       ou publicação. Produtor não mescla.
+  - id: VTX-231
+    titulo: "Alinhar o rollback do devops-sre.md ao padrão Cloudflare Pages"
+    area: "Operação"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento formal com evidência, ressincronizado pelo revisor com a
+      main 5378c95b (65 pendentes, pós-merge #547/VTX-149 na cadeia sequencial). O alinhamento de
+      conteúdo já estava mesclado no PR #75 em 2026-12-06 (diário
+      2026-12-06: concluído, squash cd8d731, CI 22/22) e a tarefa já
+      estava fora do ROADMAP pelo status efetivo; o mestre seguia defasado
+      em a fazer e foi reconciliado para concluído, sem mudar status efetivo
+      nem contagem. Lacuna fechada: novo tests/test_devops_sre.py trava o
+      aceite (hospedagem padrão Cloudflare Free com uso comercial permitido,
+      rollback na Cloudflare com fontes Pages/Workers, Vercel só com Pro
+      aprovado em A2 e ressalva do Hobby não comercial, links relativos
+      resolvendo e INDEX apontando para o documento), 5 testes verdes no CI.
+      Evidência em docs/evidencias/vtx-231-fechamento-devops-sre-2026-12-16.md.
+      ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py
+      (paridade com a main conferida: 65 pendentes, sem diff).
+      Limites: nenhum deploy, rollback real, conta ou plano criado/alterado;
+      hospedagem de projeto concreto e plano pago seguem A2 do Samuel.
+      Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
+
+  - id: VTX-149
+    titulo: "Medição de tokens, franquia com pausa e chave própria (BYOK)"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Domínio já estava na main desde
+      2026-12-14 (medicao.ts totalização/registro mínimo/reserva/pausa,
+      chaves-byok.ts AES-256-GCM com AAD, guia e testes), mas a tarefa
+      seguia em andamento sem fechamento formal. Lacunas fechadas neste
+      PR com testes Vitest sintéticos: envelope BYOK validado
+      fail-closed na leitura (IV de 12 bytes, tag de 16 bytes e
+      ciphertext não vazio em base64 canônica; erro genérico sem ecoar
+      segredo; chave decifrada revalidada), contexto do AAD só com
+      referências opacas aparadas e campo extra recusado, chave do
+      provedor com espaços nas pontas recusada e registro mínimo com
+      timestamp ISO 8601 em UTC existente, referências opacas e cache
+      omitido normalizado para zero. Evidência em
+      docs/evidencias/vtx-149-fechamento-medicao-byok-2026-12-16.md.
+      Limites fora do domínio: adaptador real de usage, persistência
+      transacional/RLS, entitlement Premium operacional e
+      vault/KMS/rotação são do produto adotante; bump do template
+      web-next para 1.6.0 aplicado na revisão (o PR #517 também
+      altera esses arquivos; quem mesclar depois ressincroniza).
+      ROADMAP regenerado só pelo gerador oficial
+      scripts/gerar_roadmap.py (66 → 65 pendentes na ressincronização
+      da cadeia sequencial com a main 908f2c48).
+      Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
+  - id: VTX-200
+    titulo: "Módulos reutilizáveis extraídos do med-hub"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência; pacote sobre a main a18e87ad (73 pendentes)
+      ressincronizado pelo revisor sobre a main b2c37ccc (70 pendentes,
+      pós-merge da parcial VTX-062), ROADMAP pelo gerador oficial com 69
+      pendentes. Módulos auth-supabase e dados-com-rls já estavam em
+      templates/web-next/modulos/ com testes no CI; o fechamento
+      demonstra a integração por segundo projeto com consumidor sintético
+      em templates/web-next/tests/unit/modulos-consumidor.test.ts: copia
+      os dois módulos no layout documentado, renomeia a tabela da
+      migração preservando RLS por dono (USING e WITH CHECK), compila o
+      consumidor com o TypeScript do template e executa cadastro, login
+      e recuperação com cliente falso e dados sintéticos (três passos,
+      abaixo do teto de 1 dia do aceite). Endurecimento fail-closed:
+      destino pós-login só interno (inclusive %2f/%5c e controle
+      codificado recusados), URL de retorno HTTPS ou localhost sem
+      credencial embutida, espaço ou barra invertida, senha sem
+      só-espaços e com teto de 72 bytes UTF-8, e-mail normalizado,
+      adaptador sem cliente ou com código de erro desconhecido falha
+      fechado com indisponivel. Bump do template em 1.6.0
+      (VERSION/CHANGELOG/INVENTARIO, com o teste do consumidor
+      inventariado). Evidência em
+      docs/evidencias/vtx-200-fechamento-modulos-2026-12-16.md; READMEs
+      dos módulos reconciliados. Limites: consumidor sintético não
+      substitui ensaio com Supabase/Postgres reais nem teste com dois
+      usuários no banco do projeto adotante; consentimento LGPD segue na
+      VTX-246 e cobrança fora do escopo. Sem A2, custo, conta, segredo,
+      dado pessoal ou publicação. Produtor não mescla.
+
+  - id: VTX-163
+    titulo: "Avaliação de qualidade da IA (evals de modelagem IFC)"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Harness local scripts/evals_ifc.py
+      (somente biblioteca padrão) com os 10 pedidos de referência de
+      modelagem, IDS gerada por caso e validação automática do IFC
+      resultante no subconjunto IDS declarado (entidade + propriedade
+      com tipo, fail-closed para faceta fora do subconjunto,
+      DOCTYPE/ENTITY, caso ausente e desconhecido), comparação de
+      regressão entre execuções e CLI com baseline para troca de
+      modelo/prompt. Documento knowledge/engenharia/ia/evals.md,
+      16 testes sintéticos em tests/test_evals_ifc.py, evidência em
+      docs/evidencias/vtx-163-evals-ifc-2026-12-16.md, INDEX 113 e
+      roteamento no mesmo pacote; registro no catalogo.yaml na fila
+      de curadoria da VTX-300. Limites: nenhum modelo/prompt real
+      avaliado ainda; conformidade IDS completa é do motor real
+      (ifctester, VTX-145) e da revisão do projetista. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py
+      (65 → 64 pendentes na ressincronização da cadeia sequencial
+      com a main 159d2a5a; INDEX renumerado para 113, pois a main
+      ocupou o 112 com a VTX-153; sem registro: 11 na fila VTX-300). Sem A2
+      novo, custo, conta, segredo, dado pessoal ou publicação.
+      Produtor não mescla.
 
   - id: VTX-159
     titulo: "Quantitativos e memoriais gerados a partir do IFC"
@@ -309,7 +423,7 @@ tarefas:
       responsabilidade técnica são do projeto concreto e do
       projetista; sem texto de norma. Dependência VTX-145 já na
       main (fechamento formal no PR #522). ROADMAP somente pelo
-      gerador oficial scripts/gerar_roadmap.py (revisor regenera
-      no mesmo diff se a paridade divergir). Sem A2 novo, custo,
+      gerador oficial scripts/gerar_roadmap.py (64 → 63 pendentes
+      na ressincronização da cadeia sequencial com a main b72a0b53). Sem A2 novo, custo,
       conta, segredo, dado pessoal ou publicação. Produtor não
       mescla.
