@@ -1,0 +1,39 @@
+name: vtx-302-auditar-superficies
+
+# VTX-302: cobertura contínua somente-leitura das superfícies públicas.
+# Sem segredo configurado: usa o token do próprio job, com permissões
+# apenas de leitura. Endpoints dos outros repositórios fora do alcance
+# desse token aparecem como lacunas nomeadas no relatório do run;
+# achado confirmado (alerta aberto ou padrão na amostra) reprova o run.
+on:
+  schedule:
+    - cron: "23 6 * * *"
+
+permissions:
+  contents: read
+  actions: read
+  security-events: read
+
+concurrency:
+  group: vtx-302-auditar-superficies
+  cancel-in-progress: true
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      security-events: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Auditar superfícies públicas (somente leitura)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/auditar_superficies_publicas.py --json
+          --amostra-artefatos 1 --amostra-logs 1
