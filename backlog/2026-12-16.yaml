@@ -54,3 +54,20 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+
+  - id: VTX-190
+    titulo: "Levar o pre-commit com gitleaks ao template de projeto"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Lacuna verificada na main: .pre-commit-config.yaml da raiz já é
+      distribuído por scripts/sincronizar_regras.py (GERIDOS) e o teste
+      test_pre_commit_gitleaks_em_todos_os_tipos já confirma o artefato
+      gerado e a versão 8.30.1; README do template já documenta
+      pip install pre-commit, pre-commit install e gitleaks 8.30.1.
+      Faltava a fonte correspondente dentro de templates/projeto/.
+      Este PR adiciona a cópia byte a byte da configuração raiz e reforça
+      o teste para impedir divergência futura. Sem mudança de workflow,
+      versão, conta, segredo, custo ou permissão. Aguardando CI e revisão
+      independente na HEAD exata; produtor não mescla.
