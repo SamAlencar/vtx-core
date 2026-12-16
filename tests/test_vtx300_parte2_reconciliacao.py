@@ -95,6 +95,7 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
             ),
             [
                 "knowledge/engenharia/ia/evals.md: "
+                "sem registro de metadados no catálogo",
                 "knowledge/engenharia/importacao-arquivos.md: "
                 "sem registro de metadados no catálogo",
                 "knowledge/engenharia/saas-multitenant-auth.md: "
