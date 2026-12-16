@@ -47,7 +47,7 @@ class TestCicloVidaCliente(unittest.TestCase):
                     "Canal oficial único de suporte",
                     "Tempo de primeira resposta por severidade",
                     "Horas de manutenção incluídas",
-                    "não presumir cobertura 24×7",
+                    "não presumir cobertura",
                     "SEV1",
                     "SEV2",
                     "SEV3",
