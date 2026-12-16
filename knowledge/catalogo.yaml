@@ -1022,8 +1022,12 @@ documentos:
   - caminho: knowledge/seguranca/auditoria-de-acessos.md
     tipo: processo
     curadoria: pendente
-    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    evidencia: "Origem verificável: PR #148 (merge fe1f443), pacote VTX-289 a 293, que criou este documento e o teste de existência em tests/test_segredos.py. Fechamento VTX-293 em 2026-12-15: registrador append-only com cadeia de hashes e demonstração executada referenciados abaixo, evidência em docs/evidencias/vtx-293-registro-uso-2026-12-15.md. Isso comprova proveniência e o fechamento da tarefa, não maturidade, proprietário ou data de revisão; curadoria segue pendente."
     referencias:
+      - scripts/registrar_uso_acesso.py
+      - scripts/validar_eventos_auditoria.py
+      - tests/test_registrar_uso_acesso.py
+      - docs/evidencias/vtx-293-registro-uso-2026-12-15.md
       - tests/test_segredos.py
       - docs/planos/2026-12-12-segredos.md
       - knowledge/operacao/contas-e-acessos.md
