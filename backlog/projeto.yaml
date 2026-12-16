@@ -2661,7 +2661,7 @@ tarefas:
   fase: F14
   area: med-hub
   prioridade: 14
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: projects/med-hub/README.md
   depende_de:
