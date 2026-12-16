@@ -1,5 +1,35 @@
 data: "2026-12-16"
 tarefas:
+  - id: VTX-063
+    titulo: "Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main d03a8928.
+      Entregável knowledge/processos/orquestracao-cursor.md mapeia
+      triagem, entrevista e os sete fluxos de
+      knowledge/processos/fluxos/ (sistema web/SaaS, app mobile,
+      API/integrações, site/landing, manutenção/evolução, MVP/PoC e
+      agente de IA) para labels de issue (tipo/modulo/papel/estado/
+      aprovacao/tamanho, com cardinalidade por dimensão), papéis
+      executores alinhados a agents/ e ao roteador de papel, e
+      agentes de nuvem (um agente, uma issue, um papel, WIP = 1;
+      PR com pacote inteiro; revisor distinto com veredito na HEAD
+      exata e CI verde; bloqueio e A2 com escalação nomeada).
+      Exercício sintético de roteamento com cinco casos fictícios e
+      testes de contrato em tests/test_orquestracao_cursor.py
+      (fluxo-label-link, papel-agente, estados/aprovação, regras,
+      exercício, links internos, INDEX e roteamento). Evidência em
+      docs/evidencias/vtx-063-orquestracao-2026-12-16.md; INDEX e
+      roteamento.json no mesmo pacote; registro no catalogo.yaml
+      fica na fila de curadoria da VTX-300 (sem registro: 1 nomeado). Limites nomeados:
+      nenhuma label, conta ou agente criado em repositório algum;
+      uso real no Cursor é o piloto VTX-279 e o ambiente de nuvem é
+      a VTX-062; status formal das tarefas de fluxo dependentes não
+      alterado. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Sem A2, custo, conta nova, segredo,
+      dado pessoal, publicação ou deploy. Produtor não mescla.
   - id: VTX-143
     titulo: 'Conhecimento de domínio BIM/IFC (IFC4/IFC4x3, IDS, openBIM)'
     area: Domínio BIM
