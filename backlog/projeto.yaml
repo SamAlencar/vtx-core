@@ -280,8 +280,10 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 26
-  status: a fazer
+  tamanho: M
+  status: em andamento
   entregavel: knowledge/engenharia/git-e-ci-cd.md
+  notas: 'Guia alinhado ao estado administrativo observado em 15/12/2026, com distinção entre regra de processo e enforcement do ruleset; exercício sintético e teste contratual adicionados. A tarefa permanece em andamento até CI verde e revisão independente na HEAD exata. ROADMAP não editado manualmente; status continua aberto.'
 - id: VTX-020
   titulo: Segurança no desenvolvimento (OWASP, SSDF)
   fase: F3
