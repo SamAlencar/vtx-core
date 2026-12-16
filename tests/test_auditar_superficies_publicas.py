@@ -3,11 +3,14 @@
 O contrato protege três coisas: o valor de um segredo nunca sai do
 auditor (só contagem, tipo e localização), endpoint inacessível vira
 lacuna nomeada em vez de ausência alegada, e o workflow agendado é
-somente-leitura, sem segredo configurado e sem disparo manual.
+somente-leitura, sem segredo configurado e com disparo manual
+somente-leitura (workflow_dispatch) para provar a cobertura sem
+esperar o agendamento.
 """
 
 from __future__ import annotations
 
+import gzip
 import importlib.util
 import io
 import json
@@ -136,7 +139,7 @@ class TestAuditarSuperficiesPublicas(unittest.TestCase):
         texto = WORKFLOW.read_text(encoding="utf-8")
         fluxo = yaml.load(texto, Loader=yaml.BaseLoader)
         self.assertEqual(fluxo["on"]["schedule"], [{"cron": "23 6 * * *"}])
-        self.assertEqual(set(fluxo["on"]), {"schedule"})
+        self.assertEqual(set(fluxo["on"]), {"schedule", "workflow_dispatch"})
         permissoes = {
             "contents": "read",
             "actions": "read",
@@ -149,8 +152,31 @@ class TestAuditarSuperficiesPublicas(unittest.TestCase):
         )
         self.assertIn("scripts/auditar_superficies_publicas.py", comandos)
         self.assertNotIn("secrets.", texto)
-        self.assertNotIn("workflow_dispatch", texto)
         self.assertNotIn("write", texto)
+
+
+class TestInventarioOwnerEGzip(unittest.TestCase):
+    def test_repositorios_padrao_sao_os_nove_publicos_do_owner(self):
+        self.assertEqual(
+            set(auditor.REPOSITORIOS_PADRAO),
+            {
+                "SamAlencar/vtx-core",
+                "SamAlencar/painel-central",
+                "SamAlencar/vtx-acompanhamento",
+                "SamAlencar/plataforma-projetos",
+                "SamAlencar/4medco-med-hub",
+                "SamAlencar/acestep-runpod",
+                "SamAlencar/percept-drive",
+                "SamAlencar/pub-policy",
+                "SamAlencar/tek-token",
+            },
+        )
+
+    def test_artefato_gzip_escaneado_so_por_contagens(self):
+        dados = gzip.compress(f"valor {TOKEN_FICTICIO} fim".encode())
+        entradas, contagens = auditor.escanear_zip(dados)
+        self.assertEqual(entradas, ["(gzip)"])
+        self.assertEqual(contagens["token_github"], 1)
 
 
 if __name__ == "__main__":
