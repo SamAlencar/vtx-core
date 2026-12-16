@@ -519,6 +519,30 @@ tarefas:
       ROADMAP regenerado somente pelo gerador oficial. Sem A2, custo,
       publicação, segredo, dado pessoal ou alteração administrativa.
       Produtor não mescla.
+
+  - id: VTX-272
+    titulo: "Memória de projeto com frescor, compactação e checkpoint"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Concluída com evidência no PR 488. Modelo contexto-ativo padroniza estado,
+      tarefa, objetivo, feito com evidência, próximo passo exato, não repetir,
+      bloqueios e data; validar_memoria.py --checkpoint rejeita Estado ausente ou
+      duplicado, campos ausentes/duplicados/vazios/placeholders e data inválida ou
+      futura, e imprime o próximo passo na retomada. Aceite evidenciado: projeto
+      gerado pelo bootstrap recebe o modelo novo (assertado em teste), observação
+      vencida ou sem data é sinalizada pelo validador de frescor (testes existentes)
+      e a retomada sem reler a conversa foi demonstrada em uso real em 2026-12-15:
+      checkpoint ativo da própria revisão do PR 488 foi retomado por agente
+      independente que executou o próximo passo registrado e conferiu HEAD e CI;
+      ao encerrar, o checkpoint foi compactado para inativo sem detalhe operacional.
+      Evidência: docs/evidencias/vtx-272-checkpoint-operacional-2026-12-15.md.
+      ROADMAP regenerado somente pelo gerador oficial. Sem hooks, serviços,
+      credenciais, segredos, dados pessoais, custo, publicação, deploy ou A2.
+      Produtor não mescla; merge sequencial da coordenação após CI verde e
+      veredito independente na HEAD final exata.
+
   - id: VTX-260
     titulo: "Auditoria periódica do repositório com geração de tarefas"
     area: "Qualidade"
