@@ -82,6 +82,70 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+  - id: VTX-156
+    titulo: "SaaS multi-inquilino: login Google, papéis por disciplina e convites"
+    area: "Engenharia"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento em 2026-12-16 sobre a main b592177a (72 pendentes, pós-#509/VTX-013; largada em 6523754f):
+      dependências VTX-100 e VTX-025 concluídas. Modelo de permissões em
+      knowledge/engenharia/saas-multitenant-auth.md — organização como
+      inquilino (organizacao_id em toda linha), projetos por organização,
+      matriz papel × ação (dono, colega por disciplina, contratante só
+      leitura e comentário), login Google OIDC/PKCE vinculado ao sub,
+      convites com token só em hash, expiração, uso único, revogação e
+      teto de papel, último dono protegido e padrão RLS por organização
+      com exemplo SQL. Política pura e sem provedor em
+      templates/web-next/src/multitenant/politica.ts; testes Vitest de
+      isolamento entre inquilinos (organização, projeto e disciplina),
+      convites e último dono com dados sintéticos; contrato documental em
+      tests/test_saas_multitenant.py; evidência em
+      docs/evidencias/vtx-156-multitenant-2026-12-16.md; INDEX (109) e
+      roteamento.json (fora_roteamento) atualizados; registro no
+      catalogo.yaml fica na fila de curadoria da VTX-300 (sem
+      registro: 2 nomeado, sem reescrever contagens/matriz);
+      inventário de templates com os dois
+      arquivos novos do esqueleto web. Limites fora do
+      aceite: OAuth Google, convite por e-mail e migração RLS em banco
+      real do piloto dependem da conta/projeto ainda não informados por
+      Samuel (nenhuma chave no chat) e são a integração no produto, que
+      deve cumprir este modelo. Sem A2 novo, custo, conta nova, segredo,
+      dado pessoal ou publicação. Produtor não mescla o próprio PR.
+  - id: VTX-146
+    titulo: "Padrão de biblioteca de funções de domínio para tool-calling da IA"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main d03a8928
+      (80 pendentes; iniciado sobre 28e0c9ce e ressincronizado
+      conforme a main avançou), sem branch/PR prévio da tarefa. Aceite do mestre
+      conferido item a item: padrão documentado em
+      knowledge/engenharia/ia/funcoes-de-dominio.md (INDEX já presente),
+      catálogo ferramentas() e ponto único chamar() em
+      core/vtx_ifc/funcoes.py, contrato de erro com 5 códigos, exemplo
+      com criar_parede, abrir_vao e lancar_pilar e testes de
+      geometria/unidade. Lacunas reproduzidas na base e fechadas neste
+      pacote: NaN atravessava a validação do JSON Schema e retornava
+      ok (agora número não finito é rejeitado antes do schema, sem
+      criar elemento); mensagens de PARAMETRO_INVALIDO saíam em inglês
+      do jsonschema (agora pt-BR com campo, valor recebido e limite, e
+      campo ausente/extra apontam o campo exato); nome só com espaços
+      passava (pattern \S no schema); peitoril_mm e posicao_mm não
+      tinham teto (maximum 100000, como as demais medidas).
+      VERSAO_ESQUEMA 0.1.0 para 0.2.0. Testes 13 para 17 em
+      tests/test_funcoes_dominio.py. Evidência em
+      docs/evidencias/vtx-146-fechamento-2026-12-16.md. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. Limites: VTX-145 segue aberta e não é declarada
+      concluída; TC-126, TC-127 e TM-261 seguem pendências externas
+      que não bloqueiam; sem provedor LLM, servidor MCP, código livre
+      ou gravação de função + versão + args no commit do modelo
+      (integração posterior). VTX-146 concluída com evidência, sujeita
+      a CI verde e veredito independente na HEAD final exata antes do
+      merge sequencial. Sem A2 nova, custo, conta nova, segredo, dado
+      pessoal, publicação ou deploy. Produtor não mescla.
   - id: VTX-157
     titulo: "Comentários no modelo 3D (BCF) e notificações de andamento"
     area: "Domínio BIM"
@@ -100,10 +164,10 @@ tarefas:
       ato e idempotência por (evento_id, usuario_id, canal). Política
       executável pura fail-closed em core/comentarios_bcf.py e testes
       sintéticos em tests/test_comentarios_bcf.py; evidência em
-      docs/evidencias/vtx-157-comentarios-bcf-2026-12-16.md; INDEX 109
+      docs/evidencias/vtx-157-comentarios-bcf-2026-12-16.md; INDEX 110
       e roteamento com intenção no mesmo pacote; registro no
-      catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 2
-      nomeado). Limites: nenhum e-mail enviado nem conta/provedor
+      catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 3
+      nomeado (VTX-063/VTX-156/VTX-157)). Limites: nenhum e-mail enviado nem conta/provedor
       contratado (transporte do projeto adotante), visualizador real e
       snapshot VTX-144/VTX-152, .bcfzip em ferramenta de cliente real
       não exercitado, persistência/papéis/RLS do projeto. ROADMAP

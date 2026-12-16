@@ -30,10 +30,10 @@ plataforma com opção de sair; padrão e exemplo.
   idempotência com entregas existentes e destinatário repetido,
   evento/canal inválidos, parse do `markup.bcf` serializado com escape,
   cobertura do documento e INDEX/roteamento apontando para ele; correções do revisor independente: `descricao` não-texto, estado inventado ao comentar/serializar, autor vazio e `entregas_existentes` inválidas recusados (fail-closed) e GUID próprio determinístico do `ViewPoint`, distinto do GUID do tópico.
-- INDEX item 109 e roteamento (documento + intenção) no mesmo pacote;
+- INDEX item 110 e roteamento (documento + intenção) no mesmo pacote;
   registro no `catalogo.yaml` fica na fila de curadoria da VTX-300
-  (`sem registro: 2` nomeado em `tests/test_catalogo_coringa.py`, junto
-  do documento da VTX-063).
+  (`sem registro: 3` nomeado em `tests/test_catalogo_coringa.py`, junto
+  dos documentos da VTX-063 e da VTX-156).
 
 ## Verificação
 
