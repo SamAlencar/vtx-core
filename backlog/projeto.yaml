@@ -2729,13 +2729,33 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 22
-  status: em andamento
+  status: concluído
   tamanho: P
   entregavel: knowledge/processos/auditoria-periodica.md
   depende_de:
   - VTX-239
   notas: >-
-    Procedimento somente-leitura implementado no PR #169; ciclos parciais anteriores registrados nos relatórios históricos e PRs #344 e #346. Pacote operacional complementar em docs/auditorias/vtx-260-testes-operacionais-2026-12-14.md. Run push #1877 / 49443412807 na HEAD 3bf48263657c585dc1e833489b1dbcd439f5052c: 18/18 jobs success; unittest executou 642 testes em 43,327 s (2 skipped), incluindo testes subprocesso do preToolUse e simulação do pre-push em repositório bare temporário isolado, com bloqueio de main e permissão de branch de PR. Job qualidade validou backlog/INDEX, gerador ROADMAP sem diff, links, Gitleaks no histórico e pre-commit Gitleaks. Isto comprova testes automatizados em runner GitHub, não instalação/execução no Cursor/VS Code real nem push remoto real. CI deste PR valida o registro sobre a main atual 2d4c7e5451137d5afb29fb402ebe0a191db87d79. Runtime/editor, push remoto controlado, restauração real, integrações externas e série longitudinal ampla permanecem pendentes. A-12 segue encaminhado à VTX-250. VTX-260 permanece em andamento/parcial; sem A2, custo, publicação, deploy, dados pessoais, alterações administrativas ou merge pelo produtor.
+    Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026; aceite
+    refinado pelo achado A-04 da auditoria de maturidade (PR #154). Aceite:
+    procedimento somente leitura com cadência, custo zero, escopo mínimo,
+    amostragem, comandos, severidade, registro e disposição de achados
+    (tarefa existente/nova com aceite ou descarte justificado), papéis sem
+    autocertificação, prompt operacional vinculado, relatório validável por
+    máquina fail-closed e ciclos executados com achados dispositionados.
+    Concluída em 2026-12-15: procedimento em
+    knowledge/processos/auditoria-periodica.md, prompt
+    .github/prompts/auditar-repositorio.prompt.md, validador
+    scripts/validar_auditoria_periodica.py com testes negativos e do ciclo
+    real, ciclo de 2026-12-15 em
+    docs/auditorias/auditoria-vtx-core-2026-12-15.md (A-013 a A-016
+    dispositionados; base cf434ab2, CI da main 19/19) e evidência em
+    docs/evidencias/vtx-260-auditoria-periodica-2026-12-15.md. Ciclos
+    anteriores: primeiro ciclo PR #154 e parciais de 2026-12-14 (A-12
+    encaminhado à VTX-250). Limites nomeados fora desta tarefa: editor real
+    VTX-279, restauração VTX-251, catálogo/INDEX VTX-300, ruleset VTX-250;
+    auditoria é diagnóstico, não certificação. Sem A2, custo, publicação,
+    deploy, segredo, dado pessoal ou mudança administrativa; produtor não
+    mescla o próprio PR.
 - id: VTX-261
   titulo: 'Template de estimativa e escopo técnico para proposta'
   fase: F14

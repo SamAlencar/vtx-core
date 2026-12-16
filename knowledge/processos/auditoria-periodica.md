@@ -88,7 +88,9 @@ Cada achado deve conter:
 - PR/commit de correção quando existir; enquanto aberto, registrar como pendente;
 - verificação independente e referência de fechamento quando resolvido.
 
-**Regra de disposição:** todo achado confirmado termina em (a) tarefa existente/novo item com ID e aceite, ou (b) descarte justificado e revisado. “Não fazer” sem motivo não é disposição válida. Não criar tarefas duplicadas: atualizar a tarefa existente quando o escopo coincidir.
+**Regra de disposição:** todo achado confirmado termina em (a) tarefa existente/novo item com ID e aceite, ou (b) descarte justificado e revisado. “Não fazer” sem motivo não é disposição válida. Não criar tarefas duplicadas: atualizar a tarefa existente quando o escopo coincidir. Proposta de tarefa nova só entra no backlog após decisão de Samuel; até lá, vincule o achado à tarefa existente mais próxima e registre a proposta no relatório.
+
+O relatório é validável por máquina, fail-closed: `python scripts/validar_auditoria_periodica.py docs/auditorias/auditoria-<escopo>-AAAA-MM-DD.md` confere cabeçalho (data, commit-base, relatório anterior) e a tabela sob `## Achados` (colunas ID, Severidade, Estado, Evidência, Responsável, Critério de aceite, Disposição), com IDs únicos, vocabulário de severidade/estado e disposição em tarefa VTX existente no backlog ou `descarte: <justificativa>`. Relatório que reprova no validador não encerra o ciclo.
 
 ## Papéis e aprovações
 
@@ -108,7 +110,7 @@ Cada achado deve conter:
 - [ ] Responsável e critério de aceite registrados.
 - [ ] Revisão independente concluída.
 - [ ] PR/commit e referência de fechamento registrados para achados resolvidos.
-- [ ] Relatório de auditoria redigido e revisão independente registrada.
+- [ ] Relatório de auditoria redigido, aprovado em `scripts/validar_auditoria_periodica.py` e revisão independente registrada.
 - [ ] Após a auditoria somente-leitura e a revisão independente, o orquestrador (em tarefa/PR separado) atualiza o diário e o backlog com resumo, resultado, IDs de achados e próximos passos. O auditor não edita esses arquivos nem abre PR.
 
 ## Modelo do relatório
@@ -120,3 +122,9 @@ Use `docs/auditorias/auditoria-<escopo>-AAAA-MM-DD.md` (mesmo padrão do primeir
 O primeiro diagnóstico direcionado foi registrado em [Auditoria de maturidade, consistência e aderência do VTX-core — PR #154](../../docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md). O relatório identifica escopo e limites, classifica A-01 a A-11, aponta evidências e vincula ações ao backlog. Foi uma auditoria documental/estrutural direcionada: não percorreu linha a linha todo o código, não executou a suíte completa nem testou todas as integrações. Portanto, serve como baseline e primeiro ciclo registrado, não como certificação integral.
 
 O resultado e as limitações do primeiro ciclo devem permanecer no diário. Achados ainda abertos continuam pendentes até correção verificada e referência de fechamento; a existência do relatório não os encerra.
+
+## Aceite desta rotina (VTX-260)
+
+Procedimento somente leitura com cadência e custo zero definidos, escopo mínimo, amostragem, comandos, severidade, registro e disposição de achados, papéis sem autocertificação, prompt operacional vinculado e relatório validável por máquina; ciclos executados com achados vinculados a tarefas existentes ou descarte justificado. Pendências de outras tarefas (editor real, restauração, catálogo, ruleset) são observadas pela auditoria, mas não bloqueiam o procedimento.
+
+O ciclo de 2026-12-15 está em [Auditoria periódica do vtx-core — ciclo de 2026-12-15](../../docs/auditorias/auditoria-vtx-core-2026-12-15.md), com achados A-013 a A-016 dispositionados e relatório aprovado pelo validador. A evidência de fechamento está em `docs/evidencias/vtx-260-auditoria-periodica-2026-12-15.md`.
