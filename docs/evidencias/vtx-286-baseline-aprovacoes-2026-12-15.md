@@ -49,4 +49,4 @@ A A2-2026-001 foi uma decisão única de liberação da fase F11. O registro de 
 - Não há base para concluir que agrupamento reduziu quantidade de PRs ou aprovações; nenhuma oportunidade comum A0/A1 foi comprovada no recorte.
 - A regra continua: agrupar somente A0/A1 relacionados, reversíveis e no mesmo escopo; manter cada ação A2 itemizada com pedido, resposta e evidência próprios; revisão independente continua separada e exigida.
 - A baseline não altera autoridade, limites A2/A3, nem autoriza deploy, produção, gasto, comunicação externa ou tratamento de dados pessoais.
-- VTX-286 permanece em andamento até revisão independente deste pacote e fechamento pós-merge. Não declarar a tarefa concluída nesta branch.
+- Com a baseline medida e a regra de agrupamento restrita a A0/A1 relacionadas, reversíveis e no mesmo escopo (§4.1), sem enfraquecer A2 nem a revisão independente, a VTX-286 é concluída com evidência neste pacote, após revisão independente na HEAD final.
