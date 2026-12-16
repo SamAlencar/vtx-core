@@ -22,7 +22,7 @@ class TestCatalogoCoringa(unittest.TestCase):
         self.assertEqual(
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
-        self.assertIn("documentos com metadados completos: 10", resultado.stdout)
+        self.assertIn("documentos com metadados completos: 11", resultado.stdout)
         self.assertIn("curadoria pendente: 104", resultado.stdout)
         self.assertIn("sem registro: 1", resultado.stdout)  # VTX-063: orquestracao-cursor na fila de curadoria da VTX-300
 
@@ -728,13 +728,13 @@ class TestCatalogoDocumental(unittest.TestCase):
                 for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                     self.assertNotIn(campo, item)
 
-        self.assertEqual(len(catalogo["documentos"]), 114)
+        self.assertEqual(len(catalogo["documentos"]), 115)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
             104,
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in catalogo["documentos"]), 10
+            sum("curadoria" not in item for item in catalogo["documentos"]), 11
         )
 
 
