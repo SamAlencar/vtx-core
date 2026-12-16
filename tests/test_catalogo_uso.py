@@ -28,6 +28,19 @@ PROMOVIDOS_LOTE54 = {
     "knowledge/ferramentas/ci-cd/github-actions.md",
     "knowledge/processos/evals-agentes.md",
 }
+# Lote 55 (2026-12-16): promovidos com evidência formal das tarefas
+# concluídas VTX-253/013/199+232/012/011/015/019/258/276.
+PROMOVIDOS_LOTE55 = {
+    "knowledge/processos/handoff.md",
+    "knowledge/processos/operacao-de-agentes.md",
+    "knowledge/operacao/suporte-e-sla.md",
+    "knowledge/processos/scrum-kanban-agentes.md",
+    "knowledge/processos/engenharia-de-requisitos.md",
+    "knowledge/engenharia/arquitetura-de-software.md",
+    "knowledge/engenharia/git-e-ci-cd.md",
+    "knowledge/operacao/incidentes.md",
+    "knowledge/ferramentas/versoes-pinadas.md",
+}
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from validar_catalogo import validar_uso
@@ -196,7 +209,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
         for caminho in ESPERADOS:
             with self.subTest(caminho=caminho):
                 item = registros[caminho]
-                if "relatorio-gitleaks" in caminho or caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if "relatorio-gitleaks" in caminho or caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
@@ -281,11 +294,11 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     for campo in (
                     "maturidade",
                     "proprietario",
@@ -310,14 +323,14 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     for campo in (
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -348,7 +361,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho in completos_antes or caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho in completos_antes or caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     self.assertNotIn("curadoria", item)
                     self.assertIn("maturidade", item)
                 else:
@@ -375,14 +388,14 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     for campo in (
                     "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -406,14 +419,14 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -437,14 +450,14 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(uso["quando"].strip())
                 self.assertTrue(uso["nao_carregar_por_padrao"].strip())
                 self.assertEqual(validar_uso(item), [])
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -466,11 +479,11 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 for campo in ("criterio", "quando", "nao_carregar_por_padrao"):
                     self.assertTrue(uso[campo].strip())
                 self.assertEqual(validar_uso(item), [])
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     self.assertNotIn("curadoria", item)
                 else:
                     self.assertEqual(item.get("curadoria"), "pendente")
-                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     self.assertIn("lote 5", item["evidencia"])
                 elif caminho == "knowledge/ferramentas/versoes-pinadas.md":
                     self.assertTrue(item["evidencia"].startswith("Histórico verificável do arquivo:"))
@@ -479,7 +492,7 @@ class TestCatalogoUsoCarga(unittest.TestCase):
                 self.assertTrue(item["referencias"])
                 for referencia in item["referencias"]:
                     self.assertTrue((ROOT / referencia).is_file(), referencia)
-                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54):
+                if caminho not in (PROMOVIDOS_LOTE53 | PROMOVIDOS_LOTE54 | PROMOVIDOS_LOTE55):
                     for campo in (
                         "maturidade", "proprietario", "revisado_em", "revisar_em_dias"
                     ):
@@ -508,10 +521,10 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             cargas, {"prioritaria_enxuta": 3, "sob_demanda": 130}
         )
         self.assertEqual(
-            sum(item.get("curadoria") == "pendente" for item in documentos), 91
+            sum(item.get("curadoria") == "pendente" for item in documentos), 82
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in documentos), 42
+            sum("curadoria" not in item for item in documentos), 51
         )
         self.assertEqual(len(documentos) - len(classificados), 0
         )

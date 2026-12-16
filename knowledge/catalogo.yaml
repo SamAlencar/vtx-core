@@ -292,8 +292,11 @@ documentos:
       - knowledge/processos/governanca-e-aprovacoes.md
   - caminho: knowledge/processos/handoff.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #271 (merge 9cca00b), que atualizou o contrato de handoff, schema, validador e testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-253 concluída com evidência no diário de 2026-12-15 (documento, tests/test_validar_handoff.py e docs/evidencias/vtx-253-fechamento-2026-12-15.md); curadoria do lote 55 da VTX-300 em 2026-12-16, maturidade experimental — limite: handoff só em transferência real de responsabilidade, sem handoff artificial."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -301,6 +304,7 @@ documentos:
       quando: "Ao transferir uma tarefa entre agentes ou validar um payload de handoff."
       nao_carregar_por_padrao: "Não carregar enquanto a tarefa permanece com o mesmo responsável e não há transferência; o exemplo não autoriza execução."
     referencias:
+      - docs/evidencias/vtx-253-fechamento-2026-12-15.md
       - tests/test_validar_handoff.py
       - scripts/validar_handoff.py
       - knowledge/processos/handoff.schema.json
@@ -320,9 +324,14 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em execução rotineira após a triagem concluída, salvo reclassificação justificada."
   - caminho: knowledge/processos/operacao-de-agentes.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #29 (merge dbc4a92), que alterou o processo de operação de agentes e documentos relacionados. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-013 concluída com evidência no mestre (documento, tests/test_operacao_agentes.py e docs/evidencias/vtx-013-uso-real-prompt-checkpoint-2026-12-15.md); curadoria do lote 55 da VTX-300 em 2026-12-16, maturidade experimental — limite: piloto real de editor é a VTX-279."
     referencias:
+      - docs/evidencias/vtx-013-uso-real-prompt-checkpoint-2026-12-15.md
+      - tests/test_operacao_agentes.py
       - tests/test_agents_md.py
       - .cursor/rules/papeis/planejamento.mdc
       - knowledge/processos/topologia-de-agentes.md
@@ -362,8 +371,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em tarefas executadas por um único papel sem mudança de topologia; não autoriza um agente a acumular produção e revisão."
   - caminho: knowledge/operacao/suporte-e-sla.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #45 (merge 9d6748c), que adicionou o pacote técnico de manutenção, SLA e suporte. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-199 concluída (documento) com fechamento VTX-232 em 2026-12-16 (tests/test_suporte_sla.py e docs/evidencias/vtx-232-fechamento-health-2026-12-16.md); curadoria do lote 55 da VTX-300 em 2026-12-16, maturidade experimental — limite: preço/venda do plano de manutenção e operação com cliente real fora do aceite."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -371,6 +383,7 @@ documentos:
       quando: "Ao definir ou revisar suporte técnico, triagem, severidade, SLA ou postmortem de projeto."
       nao_carregar_por_padrao: "Não carregar em desenvolvimento de funcionalidade sem impacto no suporte; não define preço nem comprova operação real."
     referencias:
+      - docs/evidencias/vtx-232-fechamento-health-2026-12-16.md
       - tests/test_suporte_sla.py
       - knowledge/operacao/devops-sre.md
       - templates/web-next/docs/runbook.md
@@ -642,9 +655,14 @@ documentos:
 
   - caminho: knowledge/processos/scrum-kanban-agentes.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #217 (merge 81c9d7d), que alterou este processo de Scrum/Kanban adaptado à operação de agentes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-012 concluída com evidência no mestre (documento, tests/test_scrum_kanban_agentes.py e docs/evidencias/vtx-012-uso-real-2026-12-15.md); curadoria do lote 55 da VTX-300 em 2026-12-16, maturidade experimental — limite: tempo de ciclo por item, retrabalho consolidado e capacidade/cota não medidos."
     referencias:
+      - docs/evidencias/vtx-012-uso-real-2026-12-15.md
+      - tests/test_scrum_kanban_agentes.py
       - knowledge/processos/fluxo-entre-agentes.md
       - knowledge/gestao/estimativas.md
       - backlog/projeto.yaml
@@ -659,9 +677,14 @@ documentos:
 
   - caminho: knowledge/processos/engenharia-de-requisitos.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #216 (merge fb33ac2), que alterou o processo de engenharia de requisitos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-011 concluída com evidência no mestre (documento, tests/test_engenharia_requisitos.py e docs/evidencias/vtx-011-exercicio-requisitos-2026-12-15.md); curadoria do lote 55 da VTX-300 em 2026-12-16, maturidade experimental — limite: exercício sintético; uso em projeto real é das tarefas de fluxo."
     referencias:
+      - docs/evidencias/vtx-011-exercicio-requisitos-2026-12-15.md
+      - tests/test_engenharia_requisitos.py
       - knowledge/processos/fluxos/entrevista-cliente.md
       - knowledge/templates/historia-de-usuario.md
       - knowledge/processos/fluxo-entre-agentes.md
@@ -987,8 +1010,11 @@ documentos:
 
   - caminho: knowledge/engenharia/arquitetura-de-software.md
     tipo: arquitetura
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #13 (merge 3e036c4), que atualizou o documento de arquitetura e alinhou suas referências ao mapa de codebase e à memória de projeto. Isso comprova proveniência, não maturidade, proprietário ou revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-015 concluída com evidência no mestre (documento, tests/test_arquitetura_software.py e docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md); curadoria do lote 55 da VTX-300 em 2026-12-16, maturidade experimental — limite: exercício fictício, sem prova de arquitetura implantada."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -996,6 +1022,8 @@ documentos:
       quando: "Ao desenhar, revisar ou alterar arquitetura, fronteiras de módulos ou decisões técnicas duráveis."
       nao_carregar_por_padrao: "Não carregar em correções pontuais sem impacto arquitetural; não substitui requisitos e evidências do projeto."
     referencias:
+      - docs/evidencias/vtx-015-exercicio-arquitetura-2026-12-16.md
+      - tests/test_arquitetura_software.py
       - knowledge/engenharia/padroes-de-projeto-ddd.md
       - knowledge/processos/fluxos/sistema-web-saas.md
       - knowledge/templates/memoria-projeto/decisions.md
@@ -1243,8 +1271,11 @@ documentos:
 
   - caminho: knowledge/engenharia/git-e-ci-cd.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Proveniência verificável: commit 1ba8e88 no histórico do arquivo, que introduziu ou documentou este conteúdo. Isso comprova origem do documento, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-019 concluída com evidência no mestre (documento, tests/test_git_ci_cd_doc.py e docs/evidencias/vtx-019-exercicio-git-ci-cd-2026-12-16.md); curadoria do lote 55 da VTX-300 em 2026-12-16, maturidade experimental — limite: revisão independente é regra operacional, não exigência do ruleset (VTX-250); identidade distinta é a VTX-227."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1252,6 +1283,8 @@ documentos:
       quando: "Ao criar branches, preparar PRs ou alterar automações de CI/CD."
       nao_carregar_por_padrao: "Não carregar em tarefas sem versionamento ou integração; não autoriza bypass de CI ou revisão."
     referencias:
+      - docs/evidencias/vtx-019-exercicio-git-ci-cd-2026-12-16.md
+      - tests/test_git_ci_cd_doc.py
       - knowledge/engenharia/padroes-de-codigo.md
       - knowledge/engenharia/testes-e-qualidade.md
 
@@ -1618,8 +1651,11 @@ documentos:
       - knowledge/processos/operacao-de-agentes.md
   - caminho: knowledge/operacao/incidentes.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: commit c542841784184fbb1bd812409ebcb086f813db24 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-258 concluída com evidência no diário de 2026-12-15 (documento, tests/test_vtx258_incidentes.py e docs/evidencias/vtx-258-runbook-incidentes-2026-12-15.md); curadoria do lote 55 da VTX-300 em 2026-12-16, maturidade experimental — limite: eficácia operacional não ensaiada; nenhum incidente real criado."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -1627,6 +1663,8 @@ documentos:
       quando: "Ao identificar falha operacional, incidente de CI/serviço, exposição de segredo ou necessidade de registrar causa e prevenção."
       nao_carregar_por_padrao: "Não carregar em desenvolvimento rotineiro sem incidente; não autoriza rotação, comunicação externa ou alteração administrativa sem a aprovação aplicável."
     referencias:
+      - docs/evidencias/vtx-258-runbook-incidentes-2026-12-15.md
+      - tests/test_vtx258_incidentes.py
       - docs/planos/2026-12-12-operacao-nucleo.md
       - tests/test_operacao_nucleo.py
       - knowledge/operacao/backup-e-restauracao.md
@@ -1735,8 +1773,11 @@ documentos:
       - knowledge/ferramentas/README.md
   - caminho: knowledge/ferramentas/versoes-pinadas.md
     tipo: referencia
-    curadoria: pendente
-    evidencia: "Histórico verificável do arquivo: commit 02162b3412a1508e1310c2cb5e8530868ba3b578 adicionou o documento; commit ae6adbd0df4e6fbe4a8c033148142e89b909c4e2 ampliou a baseline e as fontes oficiais; commit 8341b608f2390a29ab87ba3d90ce34b7979391b5 atualizou a seção Python/uv.lock. Os três commits alteraram este arquivo. A proveniência comprova origem, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "VTX-276 concluída com evidência no mestre (documento, tests/test_versoes_pinadas.py e docs/evidencias/vtx-276-versoes-pinadas-2026-12-15.md); curadoria do lote 55 da VTX-300 em 2026-12-16, maturidade experimental — limite: Expo sem template, backend PEP 517 e pre-commit parcialmente fora do lock, patch de Node/Python não fixados."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -1744,6 +1785,7 @@ documentos:
       quando: "Ao instalar dependências, atualizar manifests/lockfiles, diagnosticar divergência de versão ou revisar compatibilidade da stack."
       nao_carregar_por_padrao: "Não carregar em tarefas sem dependências; a baseline não afirma ser a versão mais recente e não autoriza atualização sem PR e CI."
     referencias:
+      - docs/evidencias/vtx-276-versoes-pinadas-2026-12-15.md
       - tests/test_versoes_pinadas.py
       - pyproject.toml
       - uv.lock
