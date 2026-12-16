@@ -401,3 +401,30 @@ tarefas:
       estado + ledger no adaptador de produção antes de alegar idempotência
       distribuída. Sem A2, custo, publicação, segredo ou dado pessoal;
       produtor não mescla.
+
+  - id: VTX-253
+    titulo: "Schema de handoff entre agentes validável"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Aceite mestre evidenciado: handoff sem qualquer campo obrigatório
+      (dono, artefato, critério de saída, dúvidas e demais campos do schema
+      Draft 2020-12) falha no validador fail-closed
+      scripts/validar_handoff.py, com testes negativos por campo, valores
+      só com espaços, estado/decisão inválidos, evidência vazia/sem
+      referência, chave extra e arquivo ausente sem traceback
+      (tests/test_validar_handoff.py); os cinco prompts da VTX-239
+      (executar-tarefa, revisar-pr, auditar-repositorio, registrar-diario,
+      buscar-repositorio) citam knowledge/processos/handoff.schema.json e o
+      comando de validação, com handoff exigido apenas em transferência
+      real de responsabilidade, sem handoff artificial. Base do PR #271
+      (merge 9cca00b8, aprovação independente na HEAD 31cb9fcb, CI 12/12)
+      mais o fechamento complementar deste PR. Revisão independente
+      corrigiu o CI vermelho lint-markdown (MD012 nos três prompts novos),
+      sincronizou com a main 08c47c28 e regenerou o ROADMAP somente pelo
+      gerador oficial neste mesmo diff. Evidência em
+      docs/evidencias/vtx-253-fechamento-2026-12-15.md. VTX-253 concluída
+      com evidência, sujeita a CI verde e veredito independente na HEAD
+      final exata antes do merge sequencial. Sem A2, custo, credencial,
+      dado pessoal, deploy ou publicação. Produtor não mescla.
