@@ -36,6 +36,7 @@ class TestFluxoEntreAgentes(unittest.TestCase):
         self.assertIn("required_review_thread_resolution=false", texto)
         self.assertIn("ci-required", texto)
         self.assertNotIn("rulesets=[]", texto)
+        self.assertNotIn("proteção desabilitada", texto.lower())
         self.assertIn("VTX-250", texto)
         self.assertIn("VTX-227", texto)
         self.assertIn("fase atual", texto.lower())
