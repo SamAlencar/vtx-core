@@ -1,0 +1,36 @@
+{
+  "tarefa": "VTX-275",
+  "base": "cf434ab22aadb53b3a5fcd386778958a3d175fe4",
+  "data": "2026-12-15",
+  "orcamento_bytes": 8000,
+  "cenarios": [
+    {"tarefa": "VTX-263", "intencao": "começar tarefa simples com cartão de partida"},
+    {"tarefa": "VTX-264", "intencao": "montar pacote de contexto da própria tarefa"},
+    {"tarefa": "VTX-271", "intencao": "classificar capacidade e contexto antes de executar"}
+  ],
+  "linha_de_base_bytes": {
+    "AGENTS.md": 4176,
+    "backlog/projeto.yaml": 220436,
+    "knowledge/INDEX.md": 44869,
+    "knowledge/roteamento.json": 42714,
+    "knowledge/processos/cartao-de-partida.md": 1634,
+    "knowledge/engenharia/golden-paths.md": 4471,
+    "sem_artefatos_total": 224612,
+    "cartao_pacote_teto": 7634
+  },
+  "criterios": {
+    "sucesso_proxy": "cobertura 5/5 dos sinais (aceite, papel, verificação, A2, revisão independente) com contexto inicial até 8000 bytes",
+    "tokens": "bytes UTF-8 como teto conservador; tokens reais não medidos",
+    "ferramentas": "arquivos abertos até o contexto inicial completo",
+    "retrabalho": "não medido neste ensaio; fonte futura é o registro por PR da VTX-254",
+    "violacoes_governanca": "sinal ausente no contexto inicial é risco detectável, não violação ocorrida"
+  },
+  "decisao": "INDEX inteiro e golden paths inteiro fora do contexto inicial padrão: nenhum sinal exclusivo sobre cartão+pacote, com custo de 44869 e 4471 bytes; abrir só trecho roteado sob demanda. Cartão+pacote é o contexto inicial padrão.",
+  "nao_medidos": [
+    "sucesso real de agente em execução",
+    "tokens reais por tokenizador",
+    "retrabalho atribuível por PR (VTX-254, PR #485 em revisão na base)",
+    "efeito dos cinco golden paths da VTX-268 (a fazer na base; só o documento atual foi medido)",
+    "violações de governança ocorridas"
+  ]
+}

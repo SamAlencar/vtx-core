@@ -65,7 +65,7 @@ class TestVtx300Lote31(unittest.TestCase):
                 ):
                     self.assertNotIn(campo, item)
 
-        self.assertEqual(len(catalogo["documentos"]), 112)
+        self.assertEqual(len(catalogo["documentos"]), 113)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
             104,

@@ -460,3 +460,32 @@ tarefas:
       independente na HEAD final exata antes do merge sequencial. Sem
       A2, custo, publicação, segredo, dado pessoal ou alteração
       administrativa. Produtor não mescla.
+
+  - id: VTX-275
+    titulo: "Evals de ambiente com agente e contexto limitados"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Pacote completo do aceite mestre neste PR, base cf434ab2: método de
+      ablação determinística, critérios e linha de base em
+      knowledge/processos/evals-ambiente-agente.md e
+      evals-ambiente-registro.json (cenários VTX-263, VTX-264 e VTX-271;
+      sem artefatos 224.612 bytes contra teto de 7.634 de cartão+pacote,
+      cobertura 5/5 de aceite, papel, verificação, A2 e revisão
+      independente). Decisão pela medição aplicada: INDEX inteiro e
+      golden paths inteiro fora do contexto inicial padrão (0 sinais
+      exclusivos, +44.869 e +4.471 bytes), sob demanda por trecho
+      roteado; regra no cartão de partida e documento antigo de evals
+      reduzido a ponteiro. Harness somente leitura
+      scripts/evals_ambiente.py e testes tests/test_evals_ambiente.py;
+      evidência em docs/evidencias/vtx-275-evals-ambiente-2026-12-15.md.
+      Não medidos, sem inventar resultado: sucesso real de agente, tokens
+      reais, retrabalho (VTX-254 em revisão na base), violações ocorridas
+      e efeito dos cinco golden paths da VTX-268 (a fazer na base).
+      Parcial formal nomeada: fechamento pelo revisor independente neste
+      mesmo PR (diário concluído e ROADMAP só pelo gerador oficial),
+      pois o produtor trabalhou pela API com o clone bloqueado por aviso
+      de execução; ruff e suíte pelo CI na HEAD do PR. Sem A2, custo,
+      publicação, segredo, dado pessoal ou alteração administrativa.
+      Produtor não mescla.
