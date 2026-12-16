@@ -1109,3 +1109,31 @@ tarefas:
       aguardando. Sem A2 executado, custo, publicação, segredo ou dado
       pessoal. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Produtor não mescla.
+  - id: VTX-095
+    titulo: "Plataforma: ADR da interface web com acesso restrito"
+    area: "Plataforma interna"
+    status: "aguardando"
+    responsavel: "agente-f11"
+    notas: |
+      Parcial nomeada em 2026-12-16 sobre a main a0fdfbeb, com a
+      dependência VTX-117 concluída e mesclada e a VTX-090 concluída.
+      Entregue tudo o que não depende de decisão: ADR proposto em
+      docs/evidencias/vtx-095-adr-interface-web-2026-12-16.md com
+      contexto, requisitos (login em produção, previews e domínio
+      próprio; sem segredo no build), comparação datada de limites,
+      termos e cartão — Cloudflare Pages + Access Free (500
+      builds/mês; Access US$ 0 até 50 usuários, depois US$ 7 por
+      todos os assentos; cartão exigido no onboarding do Zero Trust
+      mesmo sem cobrança; botão do Pages protege só previews),
+      Vercel Hobby (Password Protection indisponível e uso restrito
+      a pessoal/não comercial), Vercel Pro + senha (custo recorrente)
+      e manter o painel local. Recomendação: Cloudflare, com
+      condições de ativação e teste negativo sem login. Pendência
+      nomeada, dono Samuel: decisão A2 aprovar o serviço e o cartão
+      do onboarding (cobrança US$ 0 nos limites) e nomear os e-mails
+      autorizados; opções registradas no ADR. Nenhuma conta,
+      ativação, deploy, publicação, custo ou dado pessoal. Com a
+      decisão, gravar o ADR aceito em vtx-acompanhamento/docs/adr/
+      e liberar a VTX-096. ROADMAP regenerado pelo gerador oficial.
+      Produtor não mescla.
+    decisoes_a2: [A2-2026-001]

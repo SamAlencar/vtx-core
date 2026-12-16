@@ -12,16 +12,16 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 |---|---|---|---|---|---|---|
 | F14 — Primeiros clientes | 5 (5) | 19/12/2026 | 23/12/2026 | 1 (1) | 3 dias | — |
 | F1 — Processo e operação de agentes | 2 (2) | 21/12/2026 | 23/12/2026 | 1 (1) | 3 dias | — |
-| F3 — Segurança e operação | 6 (7) | 26/12/2026 | 29/12/2026 | — | — | 1 |
+| F3 — Segurança e operação | 6 (7) | 25/12/2026 | 29/12/2026 | — | — | 1 |
 | F12 — Catálogo de ferramentas | 1 (1) | 20/12/2026 | 23/12/2026 | — | — | — |
 | F5 — Gestão e conformidade | 0 (0) | — | — | 1 (1) | 3 dias | — |
 | F9 — Integração com Cursor e VS Code e operação | 2 (2) | 21/12/2026 | 23/12/2026 | 2 (2) | 3 dias | — |
-| F11 — Plataforma de acompanhamento (projeto interno) | 9 (9) | 24/12/2026 | 29/12/2026 | — | — | — |
-| F13 — Capacidades para o piloto plataforma-projetos | 4 (5) | 23/12/2026 | 25/12/2026 | 5 (5) | 3 a 5 dias | 1 |
+| F11 — Plataforma de acompanhamento (projeto interno) | 8 (8) | 24/12/2026 | 29/12/2026 | 1 (1) | 3 dias | — |
+| F13 — Capacidades para o piloto plataforma-projetos | 4 (5) | 22/12/2026 | 25/12/2026 | 5 (5) | 3 a 5 dias | 1 |
 | F8 — Consolidação e validação | 3 (3) | 24/12/2026 | 29/12/2026 | 2 (3) | 3 a 7 dias | 1 |
 | F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 25/12/2026 | 29/12/2026 | 2 (2) | 3 a 7 dias | — |
 
-- **Geral, só executáveis (36 tarefas; 38 unidades de esforço):** otimista 26/12/2026, realista 29/12/2026.
+- **Geral, só executáveis (35 tarefas; 37 unidades de esforço):** otimista 25/12/2026, realista 29/12/2026.
 - **Fora dos pilotos (F11/F13), só executáveis (23 tarefas; 24 unidades de esforço):** otimista 22/12/2026, realista 25/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
 - **Backlog inteiro (50 tarefas; 53 unidades de esforço), se todas as liberações viessem na data-base:** otimista 29/12/2026, realista 03/01/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
