@@ -144,8 +144,11 @@ documentos:
       - backlog/projeto.yaml
   - caminho: knowledge/processos/governanca-e-aprovacoes.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #242 (merge 620a501), que alterou este documento e adicionou testes de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-286 concluída com evidência no mestre (documento é o entregável, tests/test_governanca_aprovacoes.py referenciado neste registro e docs/evidencias/vtx-286-baseline-aprovacoes-2026-12-15.md nomeada no mestre); curadoria do lote 56 da VTX-300 em 2026-12-16, maturidade experimental — limite: baseline de cinco entregas, nenhum limite A2/A3 reduzido ou delegado e silêncio não aprova."
     uso:
       classe: operacional
       carga: sob_demanda
@@ -153,15 +156,20 @@ documentos:
       quando: "Quando uma tarefa exigir determinar autonomia, escalonar uma decisão ou preparar um pedido de aprovação."
       nao_carregar_por_padrao: "Não carregar em tarefas rotineiras reversíveis sem decisão de governança; não interpreta silêncio como aprovação."
     referencias:
+      - docs/evidencias/vtx-286-baseline-aprovacoes-2026-12-15.md
       - tests/test_governanca_aprovacoes.py
       - knowledge/processos/porta-para-producao.md
       - backlog/2026-12-14.yaml
 
   - caminho: knowledge/processos/atualizacao-dependencias.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #244 (merge 7595fd3), com alterações neste procedimento e nos testes da política Dependabot. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "VTX-259 concluída com evidência no mestre (PR #244 de origem deste procedimento, tests/test_dependabot.py e docs/evidencias/vtx-259-fechamento-2026-12-15.md); curadoria do lote 56 da VTX-300 em 2026-12-16, maturidade experimental — limite: execução semanal do Dependabot evidenciada no fechamento, nada mescla sem CI verde e veredito independente, major separado."
     referencias:
+      - docs/evidencias/vtx-259-fechamento-2026-12-15.md
       - tests/test_dependabot.py
       - .github/dependabot.yml
       - knowledge/processos/pontos-de-aprovacao.md

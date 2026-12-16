@@ -71,8 +71,8 @@ class TestVtx300Lote36(unittest.TestCase):
         caminhos = [linha["caminho"] for linha in linhas]
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 82 pendentes atuais + 6 promovidos no
-        # lote 53 + 7 no lote 54 + 9 no lote 55 com evidência formal (2026-12-16).
+        # Matriz histórica de 104 = 80 pendentes atuais + 6 promovidos no
+        # lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 com evidência formal (2026-12-16).
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
             "knowledge/engenharia/ia/medicao-tokens-byok.md",
@@ -101,8 +101,12 @@ class TestVtx300Lote36(unittest.TestCase):
             "knowledge/operacao/incidentes.md",
             "knowledge/ferramentas/versoes-pinadas.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55)
-        self.assertEqual(len(pendentes), 82)
+        promovidos_lote56 = {
+            "knowledge/processos/governanca-e-aprovacoes.md",
+            "knowledge/processos/atualizacao-dependencias.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56)
+        self.assertEqual(len(pendentes), 80)
 
         exclusoes = {
             linha["caminho"]: linha
