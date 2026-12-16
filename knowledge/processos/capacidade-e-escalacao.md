@@ -38,11 +38,10 @@ Ao escalar, entregue: tarefa, ponto exato da trava, evidência do que foi tentad
 - **VTX-271 — matriz de capacidade:** médio; define critérios transversais e exige consistência entre documento, código e testes.
 - **VTX-276 — versões por stack:** médio; concilia manifests, lockfiles e documentação oficial em ecossistemas diferentes.
 - **VTX-300 — catálogo documental:** médio; curadoria de metadados e validação de referências sem inferência.
+- **VTX-283 — onboarding (escopo da demonstração):** pequeno; exercício de onboarding delimitado, pacote fechado e verificação automática; não classifica as remediações das ressalvas.
 
 A classificação da VTX-252 cobre somente o núcleo; projetos-piloto permanecem fora do escopo desta fila.
 O `scripts/pacote_contexto.py` inclui o perfil explícito para essas tarefas no pacote gerado. Para uma tarefa ainda não classificada, o pacote declara isso sem inferir perfil a partir de `tamanho` P/M/G; a classificação deve ser registrada nesta matriz antes da execução. Segurança, permissão, credencial ou produção exige perfil médio ou maior e revisão independente.
-
-- **VTX-283 — onboarding (escopo da demonstração):** pequeno; exercício de onboarding delimitado, pacote fechado e verificação automática; não classifica as remediações das ressalvas.
 
 ## Matriz operacional de execução
 
@@ -61,9 +60,9 @@ Use a linha da tarefa como limite inicial, não como meta de produtividade. Os l
 | VTX-260 | escopo de auditoria, checklist, histórico de achados e critérios de severidade | leitura do repositório, validadores e referências de PR | 1 subsistema ou até 5 achados | evidência insuficiente, conflito de responsabilidade ou achado de segurança |
 | VTX-269 | diff por área, scripts disponíveis e comandos documentados | Git, scripts locais, testes e saída estruturada | 1 área por execução | área desconhecida, comando destrutivo ou falha sem diagnóstico |
 | VTX-271 | backlog, matriz atual, mapa de perfis e testes do pacote | documentação, pacote_contexto.py e unittest | 1 grupo de até 6 tarefas | perfil contraditório, limite não sustentado ou regra transversal sensível |
-| VTX-283 | instruções de onboarding, tarefa designada, pacote e matriz de capacidade | pacote_contexto.py, leitura dos documentos e verificar_links.py | 1 exercício A0 somente-leitura | necessidade de escrita, decisão A2/A3 ou remediação fora do exercício |
 | VTX-276 | stack-alvo, manifests, lockfiles e fontes oficiais | manifests, lockfiles, docs oficiais e testes de consistência | 1 stack por lote | versão sem fonte, conflito de lockfile ou alteração de dependência |
 | VTX-300 | documento, metadados existentes, referências e critério de maturidade | catálogo YAML, validador, links e evidência documental | até 5 documentos por lote | proprietário/data/maturidade sem evidência ou referência quebrada |
+| VTX-283 | instruções de onboarding, tarefa designada, pacote e matriz de capacidade | pacote_contexto.py, leitura dos documentos e verificar_links.py | 1 exercício A0 somente-leitura | necessidade de escrita, decisão A2/A3 ou remediação fora do exercício |
 
 ### Pacote mínimo de contexto por risco
 
@@ -74,3 +73,7 @@ Use a linha da tarefa como limite inicial, não como meta de produtividade. Os l
 ### Regra de encerramento de lote
 
 Ao atingir o limite, pare, execute os testes definidos, registre arquivos/resultado/pendências e abra o próximo lote separadamente. Não aumente o lote apenas porque a janela de contexto comporta mais texto. Os limites acima são guardrails iniciais, revisáveis somente com evidência de execução.
+
+## Validação e uso operacional
+
+A classificação acima é verificada por `tests/test_pacote_contexto.py`: documento, código (`PERFIL_POR_TAREFA`) e tabela operacional têm exatamente as mesmas tarefas, sem duplicidade nem extra; a janela de cada perfil confere com a tabela de perfis; toda tarefa classificada existe no backlog mestre; segurança e supply chain nunca ficam abaixo de médio e exigem revisão independente; tarefa sem classificação não recebe perfil inferido do tamanho P/M/G. Pacotes reais gerados por `scripts/pacote_contexto.py` conferem o perfil explícito em tarefas pequenas (VTX-263, VTX-264, VTX-283) e médias (VTX-271, VTX-276, VTX-300), dentro do limite do pacote. Evidência e limites em `docs/evidencias/vtx-271-validacao-operacional-2026-12-15.md`. Os limites de lote seguem guardrails iniciais, não capacidade medida; tarefa nova só executa depois de classificada aqui ou com escalação registrada.
