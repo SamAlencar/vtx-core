@@ -1122,6 +1122,23 @@ documentos:
       quando: "Ao planejar um novo fluxo, iniciar uma implementação semelhante ou revisar uma prática de engenharia."
       nao_carregar_por_padrao: "Não carregar integralmente em tarefas sem relação com os exemplos; selecionar somente o caminho pertinente."
 
+  - caminho: knowledge/engenharia/testes-ponta-a-ponta.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-qa
+    revisado_em: "2026-12-15"
+    revisar_em_dias: 90
+    evidencia: "VTX-295; harness em tests/integration/ compondo bootstrap, contexto, execução, verificações, revisão e preparação de merge, com cenário limpo e falhas injetadas cobertos por testes no CI. Piloto real de editor segue na VTX-279."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Guia do harness de integração ponta a ponta da operação reproduzível, suas etapas, falhas injetadas e limites."
+      quando: "Ao alterar tests/integration/, bootstrap, pacote de contexto, handoff ou o portão de merge, ou ao diagnosticar quebra da operação composta."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem relação com a operação composta; cenário sintético não comprova carregamento real de editor (VTX-279)."
+    referencias:
+      - tests/integration/test_operacao_ponta_a_ponta.py
+      - knowledge/engenharia/golden-paths.md
+      - docs/evidencias/vtx-295-testes-ponta-a-ponta-2026-12-15.md
   - caminho: knowledge/engenharia/padroes-de-codigo.md
     tipo: guia
     curadoria: pendente

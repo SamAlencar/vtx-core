@@ -859,6 +859,10 @@
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
     },
     {
+      "caminho": "knowledge/engenharia/testes-ponta-a-ponta.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
       "caminho": "knowledge/engenharia/ia/funcoes-de-dominio.md",
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
     },
