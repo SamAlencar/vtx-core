@@ -54,3 +54,23 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+  - id: VTX-019
+    titulo: "Git e CI/CD"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Guia knowledge/engenharia/git-e-ci-cd.md corrigido para distinguir
+      proteção observada, regras do processo e enforcement administrativo:
+      main protegida/PR obrigatório, checks observados, zero aprovações
+      obrigatórias no ruleset consultado, auto-merge desabilitado e push
+      direto não ensaiado. Exercício sintético em
+      docs/evidencias/vtx-019-exercicio-git-ci-cd-2026-12-16.md cobre seis
+      cenários (CI verde, check pendente, HEAD alterada, segredo/dado
+      pessoal, deploy e lacuna de enforcement); teste contratual em
+      tests/test_git_ci_cd.py. INDEX e roteamento já apontavam para o guia;
+      não foram duplicados. Catálogo permanece em curadoria pendente,
+      sem inferir maturidade. ROADMAP não foi editado manualmente; status
+      permanece em andamento até CI verde e revisão independente na HEAD
+      exata. Sem alteração administrativa, segredo, custo, A2, publicação
+      ou deploy. Produtor não mescla.
