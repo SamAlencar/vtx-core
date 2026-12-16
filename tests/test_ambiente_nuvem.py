@@ -10,7 +10,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from validar_ambiente_nuvem import validar_ambiente  # noqa: E402
+from validar_ambiente_nuvem import validar_ambiente
 
 AMBIENTE = RAIZ / ".cursor" / "environment.json"
 DOC = RAIZ / "knowledge" / "processos" / "ambiente-agentes-nuvem.md"
