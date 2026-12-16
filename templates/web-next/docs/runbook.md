@@ -70,3 +70,16 @@ Republicar o deploy anterior no painel da Cloudflare (ou o commit anterior no br
 | SEV3 | Backlog ou resposta no canal | relatório semanal | — |
 
 SEV1 e SEV2 geram postmortem curto em até 5 dias úteis em `docs/postmortems/AAAA-MM-DD-titulo.md` neste repositório (modelo: [0000-modelo.md](postmortems/0000-modelo.md)). Apagar dados, cobrança, falar com o cliente ou plano pago continuam A2.
+
+## Contrato de qualidade VTX
+
+<!-- vtx-contract
+tipo_projeto: interno
+risco: baixo
+etapa: planejamento
+aplicabilidade: nao_aplicavel
+justificativa: "Operação ainda não iniciada; instruções serão revistas antes do go-live."
+responsavel: "DevOps/SRE"
+evidencia: "Critérios de ativação e operação serão conferidos no primeiro go-live."
+gate: "Revisar e aprovar o runbook antes de habilitar ambiente operacional."
+-->

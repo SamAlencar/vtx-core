@@ -1,6 +1,6 @@
 version: 2
 updates:
-  - package-ecosystem: "pip"
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -19,6 +19,7 @@ updates:
           - "major"
   - package-ecosystem: "npm"
     directories:
+      - "/.cursor/skills/ifc-web"
       - "/templates/api"
       - "/templates/site"
       - "/templates/web-next"

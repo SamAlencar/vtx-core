@@ -64,6 +64,28 @@ class TestRoteadorPapel(unittest.TestCase):
         self.assertIn("Aceite:", result["pacote_da_tarefa"])
         self.assertIn("agents/orquestrador.md", result["pacote_da_tarefa"])
 
+    def test_intencao_canonica_vence_empate_lexical(self):
+        result = rotear("começar tarefa e carregar contexto")
+        self.assertEqual(
+            result["correspondencias"][0]["caminho"],
+            "knowledge/processos/capacidade-e-escalacao.md",
+        )
+        self.assertEqual(
+            result["documento_principal"],
+            "knowledge/processos/cartao-de-partida.md",
+        )
+
+    def test_intencao_canonica_vence_primeira_pontuacao_lexical(self):
+        result = rotear("começar tarefa e carregar contexto capacidade")
+        self.assertEqual(
+            result["correspondencias"][0]["caminho"],
+            "knowledge/processos/capacidade-e-escalacao.md",
+        )
+        self.assertEqual(
+            result["documento_principal"],
+            "knowledge/processos/cartao-de-partida.md",
+        )
+
     def test_editor_invalido_e_recusado(self):
         with self.assertRaises(ValueError):
             rotear("implementar API", editor="outro")

@@ -1,0 +1,216 @@
+"""Contrato da reconciliação da fila VTX-300, lote 36."""
+
+import csv
+import unittest
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+RELATORIO = (
+    ROOT / "docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md"
+)
+MATRIZ = (
+    ROOT / "docs/evidencias/vtx-300-lote-36-matriz-cobertura-curadoria-2026-12-15.csv"
+)
+STATUS_VALIDOS = {"auditoria_anterior", "auditado_lote_36", "exclusao_escopo"}
+RELATORIOS_ANTERIORES = {
+    f"docs/evidencias/vtx-300-lote-{lote}-auditoria-curadoria-2026-12-15.md"
+    for lote in range(25, 36)
+}
+EXCLUSOES_ESPERADAS = {
+    "knowledge/engenharia/bim/versionamento-ifc.md": ("f13", "ifc"),
+    "knowledge/engenharia/ia/funcoes-de-dominio.md": ("f13", "ifc"),
+    "knowledge/ferramentas/avaliacoes/graphify.md": ("piloto", "graphify"),
+    "knowledge/ferramentas/piloto-trail-code.md": ("piloto", "trail-code"),
+    "knowledge/projetos-internos/plataforma-acompanhamento.md": ("f11",),
+    "knowledge/tecnologia/competencias-especializadas.md": ("f13", "especializad"),
+}
+
+
+def secao_registros_verificados(texto):
+    """Retorna somente a seção tabular de registros verificados individualmente."""
+    linhas = texto.splitlines()
+    inicio = next(
+        (
+            indice
+            for indice, linha in enumerate(linhas)
+            if linha.strip() == "## Registros verificados individualmente"
+        ),
+        None,
+    )
+    if inicio is None:
+        raise AssertionError(
+            "relatório sem seção de registros verificados individualmente"
+        )
+
+    fim = next(
+        (
+            indice
+            for indice in range(inicio + 1, len(linhas))
+            if linhas[indice].startswith("## ")
+        ),
+        len(linhas),
+    )
+    return "\n".join(linhas[inicio + 1 : fim])
+
+
+class TestVtx300Lote36(unittest.TestCase):
+    def test_matriz_cobre_exatamente_todos_os_pendentes(self):
+        catalogo = yaml.safe_load(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        pendentes = {
+            item["caminho"]
+            for item in catalogo["documentos"]
+            if item.get("curadoria") == "pendente"
+        }
+        with MATRIZ.open(encoding="utf-8", newline="") as arquivo:
+            linhas = list(csv.DictReader(arquivo))
+
+        caminhos = [linha["caminho"] for linha in linhas]
+        self.assertEqual(len(linhas), 104)
+        self.assertEqual(len(caminhos), len(set(caminhos)))
+        # Matriz histórica de 104 = 91 pendentes atuais + 6 promovidos no
+        # lote 53 + 7 no lote 54 com evidência formal (2026-12-16).
+        promovidos_lote53 = {
+            "knowledge/processos/pontos-de-aprovacao.md",
+            "knowledge/engenharia/ia/medicao-tokens-byok.md",
+            "knowledge/engenharia/ia/orquestracao-llm.md",
+            "knowledge/seguranca/lgpd-por-projeto.md",
+            "knowledge/seguranca/cofre-de-segredos.md",
+            "knowledge/seguranca/rotacao-de-segredos.md",
+        }
+        promovidos_lote54 = {
+            "knowledge/operacao/devops-sre.md",
+            "knowledge/gestao/estimativas.md",
+            "knowledge/operacao/contas-e-acessos.md",
+            "knowledge/seguranca/auditoria-de-acessos.md",
+            "knowledge/engenharia/padroes-de-projeto-ddd.md",
+            "knowledge/ferramentas/ci-cd/github-actions.md",
+            "knowledge/processos/evals-agentes.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54)
+        self.assertEqual(len(pendentes), 91)
+
+        exclusoes = {
+            linha["caminho"]: linha
+            for linha in linhas
+            if linha["status"] == "exclusao_escopo"
+        }
+        self.assertEqual(set(exclusoes), set(EXCLUSOES_ESPERADAS))
+
+        for linha in linhas:
+            with self.subTest(caminho=linha["caminho"]):
+                self.assertIn(linha["status"], STATUS_VALIDOS)
+                self.assertTrue(linha["referencia"])
+                self.assertTrue(linha["justificativa"])
+                if linha["status"] == "auditoria_anterior":
+                    self.assertIn(linha["referencia"], RELATORIOS_ANTERIORES)
+                    relatorio = (ROOT / linha["referencia"]).read_text(
+                        encoding="utf-8"
+                    )
+                    registros_verificados = secao_registros_verificados(relatorio)
+                    referencias = {
+                        trecho.strip()
+                        for trecho in registros_verificados.split("\x60")[1::2]
+                        if trecho.strip()
+                    }
+                    correspondencias = {
+                        caminho
+                        for caminho in caminhos
+                        if any(
+                            caminho == referencia
+                            or caminho.endswith(f"/{referencia}")
+                            for referencia in referencias
+                        )
+                    }
+                    self.assertIn(
+                        linha["caminho"],
+                        correspondencias,
+                        msg=(
+                            f"{linha['referencia']} não identifica "
+                            f"{linha['caminho']} na seção de registros verificados"
+                        ),
+                    )
+                    referencias_correspondentes = [
+                        referencia
+                        for referencia in referencias
+                        if linha["caminho"] == referencia
+                        or linha["caminho"].endswith(f"/{referencia}")
+                    ]
+                    self.assertEqual(
+                        len(referencias_correspondentes),
+                        1,
+                        msg=(
+                            "relatório deve identificar o documento por uma "
+                            f"única referência: {linha['caminho']}"
+                        ),
+                    )
+                    referencia_documento = referencias_correspondentes[0]
+                    caminhos_correspondentes = [
+                        caminho
+                        for caminho in caminhos
+                        if caminho == referencia_documento
+                        or caminho.endswith(f"/{referencia_documento}")
+                    ]
+                    self.assertEqual(
+                        caminhos_correspondentes,
+                        [linha["caminho"]],
+                        msg=f"referência ambígua para {linha['caminho']}",
+                    )
+                elif linha["status"] == "auditado_lote_36":
+                    self.assertEqual(
+                        linha["caminho"],
+                        "knowledge/seguranca/rotacao-de-segredos.md",
+                    )
+                    self.assertEqual(
+                        linha["referencia"],
+                        "docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md",
+                    )
+                    self.assertIn(
+                        "cinco etapas", RELATORIO.read_text(encoding="utf-8")
+                    )
+                else:
+                    justificativa = linha["justificativa"].casefold()
+                    for marcador in EXCLUSOES_ESPERADAS[linha["caminho"]]:
+                        self.assertIn(
+                            marcador,
+                            justificativa,
+                            msg=(
+                                f"Exclusão {linha['caminho']} sem motivo "
+                                f"específico {marcador!r}"
+                            ),
+                        )
+                    self.assertEqual(
+                        linha["referencia"],
+                        "docs/evidencias/vtx-300-lote-36-reconciliacao-curadoria-2026-12-15.md",
+                    )
+
+        contagens = {
+            status: sum(linha["status"] == status for linha in linhas)
+            for status in STATUS_VALIDOS
+        }
+        self.assertEqual(
+            contagens,
+            {
+                "auditoria_anterior": 97,
+                "auditado_lote_36": 1,
+                "exclusao_escopo": 6,
+            },
+        )
+
+    def test_relatorio_preserva_limites_e_contagens(self):
+        texto = RELATORIO.read_text(encoding="utf-8")
+        self.assertIn("104/104", texto)
+        self.assertIn("**97**", texto)
+        self.assertIn("**1**", texto)
+        self.assertIn("**6**", texto)
+        self.assertIn("**0**", texto)
+        self.assertIn("110 registros; 104 pendentes; 6 completos; 0 sem registro", texto)
+        self.assertIn("VTX-010 permanece parcial e fora do escopo", texto)
+        self.assertIn("Produtor não mescla.", texto)
+
+
+if __name__ == "__main__":
+    unittest.main()

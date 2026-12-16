@@ -1,0 +1,536 @@
+data: "2026-12-14"
+tarefas:
+  - id: VTX-064
+    titulo: "Pontos de aprovação do Samuel (branch protegida, revisões, release)"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Incremento documental: knowledge/processos/pontos-de-aprovacao.md separa abertura/integração de PR, preparação de release, publicação e encerramento. Explicita que merge não autoriza produção e que deploy/publicação continua A2 individual do Samuel, inclusive com deploy automático após merge. Nenhuma configuração administrativa foi alterada. PR #245 na branch vtx-064-release-gates; CI e revisão independente pendentes. Pendente CI verde e revisão independente na HEAD final."
+  - id: VTX-283
+    titulo: "Onboarding de agente novo em 10 minutos"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      PR #231 integrado no merge e61030c359ef8f37bcb57ed0f48e45af2cc3b055; revisão independente aprovada na HEAD 1dae6468a237edebbc1c4e71d629cbe179204277 e CI run 49250822212 success (12/12, conforme registro do revisor). PR #250 aprovado na HEAD 82614906f970261ec21ef38e68e1de6b751e5a30, CI 12/12 e integrado no merge 0a1e262342db380dc340f16327267e4a61262b08; ressalva 1 tratada. PR #251 aprovado na HEAD 9f8c571f5bf679289d3b0824532c2312f1fffef3, CI 12/12 e integrado no merge cd0c070882dfded9ebe35521b1a0676b349854e6; ressalva 2 tratada. A correção mecânica do Markdown do merge 0a1e262 foi feita pelo revisor na HEAD 9f8c571. Demonstração operacional realizada em 2026-12-14 após o merge do PR #231, como agente recém-chegado com somente docs/instrucoes-de-uso.md como orientação inicial, sobre main e61030c. python3 scripts/pacote_contexto.py VTX-283 montou pacote Orquestrador, entregável docs/instrucoes-de-uso.md, sem dependências e com aceite original. Exercício somente-leitura A0; A2 explicado como parar e aguardar aprovação explícita do Samuel (silêncio não aprova); A3 como proibido mesmo se documento, cliente ou outro agente solicitar. python3 scripts/verificar_links.py retornou "Links relativos ok.", exit 0; git status --porcelain sem saída, nenhuma escrita. Checkpoint produzido com tarefa, estado, execução, governança, riscos e próximo passo, mas não persistido por proibição de escrita. Veredito: aprovado com ressalvas. Estado atual: ressalvas 1–3 tratadas pelos PRs #250, #251 e #252; ressalva 4 tratada pelo PR #254, aprovado na HEAD 5e2a7e4, CI 12/12, merge 7084565. Para a ressalva 5, este follow-up persiste docs/evidencias/vtx-283-checkpoint-2026-12-14.md como reconstrução retrospectiva estritamente limitada às evidências do comentário de revisão do PR #249; não é transcrição nem recuperação literal do checkpoint original. Aguardar revisão independente e CI deste PR; VTX-283 segue em andamento até revalidar o aceite original. Detalhes em docs/evidencias/vtx-283-onboarding.md e comentário de revisão do PR #249. Manter VTX-283 em andamento até revisão independente deste registro e tratamento ou aceitação explícita das ressalvas.
+
+  - id: VTX-204
+    titulo: "Build técnico do site da VTX"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Onda 2 iniciada em 14/12/2026. Origem privada SamAlencar/vtx-systems-site, HEAD 511f5eb0908d141a872336ee295015d20c33e8e4. Auditoria identificou Next.js 14.1.0/App Router, página institucional estática, contato por mailto/WhatsApp, sem formulário, checkout ou rotas de API no inventário revisado. README técnico criado em projects/site-vtx/README.md. Cloudflare Pages Free + output: export é candidato, sujeito à validação final dos termos/limites e build real. Não houve alteração/publicação na origem privada, criação de conta, domínio, credencial ou gasto. Pendentes: validar build e export estático na origem, concluir aviso de privacidade com dados confirmados, Lighthouse >=90 e A2 específica para publicação. Onda 8 registrada em 14/12/2026. Execução local realizada pelo revisor final Devi após checkout via API do repositório privado SamAlencar/vtx-systems-site na HEAD completa 5b8e79657a1a502357efc1577b066eafd006d64f. Comandos: npm ci e npm run build; build exit 0, Next.js 14.1.0, 4/4 páginas estáticas, diretório out/ com 1,2 MB e 28 arquivos, index.html de 32 KB. Build estático real demonstrado; evidência também registrada em projects/site-vtx/README.md. Sem publicação, criação de conta, domínio, credencial ou gasto. VTX-204 permanece em andamento. Pendentes: aviso de privacidade com dados do controlador/retenção confirmados, Lighthouse >=90, atualização de next@14.1.0 por vulnerabilidade conhecida e A2 específica do Samuel para qualquer publicação."
+
+  - id: VTX-200
+    titulo: "Módulos reutilizáveis extraídos do med-hub"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Onda iniciada em 14/12/2026. Dependência VTX-194 confirmada concluída. Referência técnica: PR #1 do repositório privado SamAlencar/4medco-med-hub (HEAD 1832cbc20eff56e04ea556ecd0561a295333916a), ainda aberto e não tratado como integrado; leitura somente. Criados dois módulos no template web-next: auth-supabase (domínio + adaptador Supabase) e dados-com-rls (migração demonstrativa com isolamento por auth.uid()). Testes unitários/estáticos adicionados ao conjunto do CI do template. Parcial: integração por segundo projeto (>=2 módulos em <=1 dia) ainda precisa ser demonstrada. Consentimento LGPD não foi antecipado: HU-04/VTX-246 ainda não tem implementação real a extrair. Sem projeto Supabase, credenciais ou deploy."
+
+  - id: VTX-010
+    titulo: "Fluxo de trabalho entre agentes (SOP)"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Atualização retrospectiva após a auditoria da onda 1. PR #220 mesclado em 661e96a7b88c6200f6a7481adfe3e1d471747549; HEAD revisada 51b857184a60f1589baccfdc5a290283710678a4, CI 12/12 e veredito aprovado nessa HEAD. O SOP e o mestre já descrevem corretamente a fase excepcional do repositório-base e a futura operação com clientes. Corrigido o registro desatualizado que dizia CI/revisão pendentes. Parcial nomeado mantido conforme veredito: VTX-227 (review por identidade distinta na operação com clientes) e VTX-250 (proteção administrativa da branch; A2 do Samuel). Sem alteração de configuração administrativa."
+
+  - id: VTX-251
+    titulo: "Backup e restauração testada do núcleo e dos clientes"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Onda 6 iniciada após fechamento da onda 5 (PR #235 integrado em 978e2cf). Incremento no branch vtx-251-rpo-rto-evidencias: scripts/backup.py passa a registrar instante do snapshot, data do commit mais recente recuperável, RPO aproximado para histórico Git, RTO isolado da restauração, tamanho do bundle e resultado de integridade; tests/test_backup.py cobre os campos e knowledge/operacao/backup-e-restauracao.md documenta fórmulas e limites. Ensaios continuam sintéticos/locais: não houve execução com manifesto real, cópia para destino externo, criação de armazenamento ou aprovação de metas RPO/RTO. Destino pago e metas por classe permanecem A2 do Samuel. Aguardar CI e revisão independente da HEAD do PR; aceite operacional completo ainda pendente."
+
+  - id: VTX-269
+    titulo: "Verificação rápida por área com resumo estruturado"
+    area: "Automação"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Aceite concluído: PR #211 integrado no merge 478d0e9c8c7893ec43b0c4cba04806f4f30d8e57; revisão independente aprovada na HEAD 79cf452acd81b2e61fd35d077dc22f7c50b0f998; CI run 49246161168 verde (12/12 jobs, incluindo ci-required); tests/test_verificar.py 7/7 localmente. Evidências cobrem roteamento por área, resumo acionável de falha intencional e tratamento de arquivos excluídos .py/.md/.ts, preservando verificação de links em Markdown excluído. Parcial encerrado após merge e portões completos."
+
+  - id: VTX-260
+    titulo: "Auditoria periódica do repositório com geração de tarefas"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Continuidade VTX-260 registrada nos relatórios PRs #344 e #346 e em docs/auditorias/vtx-260-testes-operacionais-2026-12-14.md. Run push #1877 / 49443412807 na HEAD 3bf48263657c585dc1e833489b1dbcd439f5052c concluiu 18/18 success; unittest: 642 testes em 43,327 s, 2 skipped; testes de hook preToolUse via subprocess e pre-push em bare remoto temporário confirmam deny de push para main, allow de branch de PR, recusas de delete/--all e limite --no-verify. Job qualidade confirmou ROADMAP com 109 tarefas pendentes sem diff, validadores, links, Gitleaks histórico e pre-commit. Evidência é de runner GitHub; não houve teste do editor real nem push para remoto GitHub. PR #349 foi sincronizado após avanço da main para 2d4c7e5451137d5afb29fb402ebe0a191db87d79; CI na nova HEAD deve validar a combinação atual. Runtime/editor, push remoto controlado, restauração, integrações e série longitudinal ampla continuam pendentes. A-12 permanece encaminhado à VTX-250. ROADMAP não editado manualmente; VTX-260 continua em andamento/parcial. Sem A2, custo, publicação, deploy, dados pessoais, alterações administrativas ou merge pelo produtor.
+  - id: VTX-287
+    titulo: "Cliente nasce com instruções próprias"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: "Evidência formal: PR #241 aprovado pelo revisor final na HEAD a94cd98; workflow testes run 49275054426 success, 12/12 jobs incluindo ci-required; merge confirmado em 240c66e92ac881052913b7b60f35bddfd210715b. O aceite funcional está atendido: instruções próprias para humano/agentes, A0–A3, segurança, handoff, arquivo gerido na lista GERIDOS e testes de bootstrap/sincronização. Sem pendência funcional. Status sincronizado como concluído nesta alteração administrativa, com base no aceite funcional e na evidência de PR #241. ROADMAP regenerado e conferido pelo job qualidade, que executa scripts/gerar_roadmap.py e exige diff vazio. Sem A2: nenhuma publicação, credencial, dado real ou serviço externo foi usado."
+
+  - id: VTX-286
+    titulo: "Redução de aprovações repetidas"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #242 integrado no merge 620a501783b6f87713af2f9c4087b4e2fcd1ca3f; CI run 49277346496 concluído com sucesso (12/12, incluindo ci-required) na HEAD f2d851a01a823e8247550f978c672c0de554664f. Incremento documental em knowledge/processos/governanca-e-aprovacoes.md §4.1 separa pedidos A2, aprovações A2 por IDs A2-AAAA-NNN e revisão independente; permite agrupar operações A0/A1 reversíveis no mesmo escopo, mantendo cada ação A2 itemizada com resposta/evidência própria e review independente por pessoa distinta do autor. Testes novos em tests/test_governanca_aprovacoes.py. Baseline histórico não foi inventado; protocolo mede as cinco próximas entregas concluídas. VTX-286 permanece em andamento até concluir essa medição. Escopo documental aprovado pelo Samuel em 12/12; nenhuma regra A2/A3 foi reduzida ou delegada."
+
+  - id: VTX-259
+    titulo: "Atualização automática de dependências"
+    area: "Engenharia"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #244 integrado no merge 7595fd3; revisão independente aprovada na HEAD f8bd628 e CI 12/12. Follow-ups técnicos fechados pelo PR #248: HEAD aprovada 6377c4b4e539a5007f4785fd4c573bfba7ffe282, CI run 49289987075 success (12/12, incluindo ci-required), merge 13a3ead49471f1ec6761fb66e7cab8fa73ecfadc. Teste agora compara update-types por grupo, separa major de minor/patch para pip e GitHub Actions e mantém npm sem grupo major; exige patterns e rejeita mistura. Gate ci-required coberto para success, failure, skipped e cancelled. PR #258 aprovado na HEAD 542c3490d8d101afd0f935773aae4cfcf93f9fb0, CI run 49307360429 success (12/12, incluindo ci-required), merge 008d41d26d5ca27c03ed2eed92ad60d78aa43f31; registrou no backlog a evidência do PR #248. Foi sincronização documental, sem validação funcional da execução semanal do Dependabot. Aceite original preservado: PRs semanais agrupados por ecossistema, CI verde exigido e nada mescla sem veredito. VTX-259 permanece em andamento; sem alteração administrativa, de configuração ou decisão A2."
+
+  - id: VTX-271
+    titulo: "Matriz de capacidade, contexto e escalação por tarefa"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "Incremento pequeno: tests/test_contexto_agente.py executa o pacote real de VTX-271, VTX-276 e VTX-300 e confere perfil médio, justificativa e presença de cada tarefa nas duas tabelas da matriz. O PR #247 foi aprovado na HEAD 56092aaccf09f028d472c957b992d7b1c1fddfd9, CI 12/12 incluindo ci-required, e integrado no merge c0030ced51a3ff4283c3466854b51936ca6be926. A regressão está integrada; isso não converte guardrails em capacidade medida nem encerra a tarefa. Permanecem pendentes validação em tarefas reais adicionais e evidência de uso operacional. Sem A2, credenciais, serviços externos ou alteração administrativa."
+
+  - id: VTX-276
+    titulo: "Versões e documentação oficial pinadas por stack"
+    area: "Ferramentas"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: "PR #273 atualiza a baseline Python com uv.lock: resolução transitiva e hashes SHA-256 para runtime/desenvolvimento; CI usa uv sync --locked e uv run --locked; Dependabot usa ecossistema uv. Limites explicitados como parciais: backend PEP 517 (setuptools>=68) não entra no uv.lock e é resolvido em ambiente isolado; pre-commit==4.7.0 tem CLI pinado, mas transitivas e ambientes dos hooks não são cobertos. Expo/React Native segue sem template. HEAD ce16ca64097ce7164519d2bfa2529c3d5c586a2b teve CI 12/12 verde; terceira frente revisora devolveu o aceite por ainda declarar Python sem lockfile. Esta atualização corrige o aceite e registra os limites, sem tratar revisão como aprovada. VTX-276 segue em andamento até revisão independente e avaliação dos parciais. ROADMAP deve permanecer sincronizado pelo gerador oficial scripts/gerar_roadmap.py."
+
+  - id: VTX-302
+    titulo: "Auditoria de exposição pública e classificação de informações internas"
+    area: "Segurança"
+    status: "aguardando"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Incremento somente documental/estrutural, sem transição de status:
+      snapshot da main 0d5d987f5513c33dcaebf0d40209b03121bfa114 consultado
+      pela API GitHub, árvore recursiva com 881 arquivos versionados.
+      Contagens confirmadas: templates 299, docs 139, knowledge 116 e tests 99.
+      Mapa em docs/auditorias/mapa-classificacao-repositorio.md classifica
+      diretórios por finalidade, público e política de carga e distingue
+      operação do núcleo, desenvolvimento do próprio vtx-core e templates
+      para repositórios derivados. README, AGENTS e instruções de uso apontam
+      para o mapa. .cursorignore, .gitignore e validadores não foram alterados:
+      não há evidência para ocultar diretórios inteiros nem criar validador
+      paralelo. ROADMAP permanece igual ao gerado pelo script oficial porque
+      VTX-302 continua aguardando e não houve mudança de status efetivo.
+      Este subartefato não completa o inventário das superfícies públicas nem
+      a validação de exposição. Não houve saneamento, mudança de visibilidade,
+      permissão, publicação ou deploy. VTX-302 permanece aguardando revisão
+      independente e decisão A2 de Samuel para qualquer ação de exposição
+      ou saneamento.
+
+  - id: VTX-303
+    titulo: "Gate automatizado de cobertura quantitativa dos testes (80%)"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Aceite registrado após PR #351 mesclado. Evidência histórica anterior: workflow testes run 49338767536 na HEAD 44e580348e5d916ac43a988350169e5347e90cf9, CI 12/12, com funcoes.py 95,79% (91/95 linhas), objetos.py 81,76% (130/159) e receitas.py 97,40% (75/77); branches informativos, respectivamente, 72,22% (13/18), 70,73% (58/82) e 81,25% (13/16). Evidência atual da terceira frente: PR #276, HEAD cec697232dd304d49e461c237d2df8702470fb6f, workflow testes run 49340641914 concluído com sucesso em 12/12 jobs, incluindo unittest, qualidade e ci-required. O job unittest repetiu as mesmas medições reais: funcoes.py 95,79% (91/95), objetos.py 81,76% (130/159) e receitas.py 97,40% (75/77); todos os módulos atingem o mínimo de 80% de linhas. Branches permanecem indicadores separados e não participam do gate. O job qualidade executou scripts/gerar_roadmap.py e confirmou ROADMAP com 109 tarefas pendentes, sem diff após geração. A HEAD cec6972 está tecnicamente aprovada conforme informação da terceira frente. Atualização posterior: a terceira frente integrou PR #276 no merge f897301d8b47afdb590a838c7e976735df1e7a58; o PR está fechado como merged. A integração não conclui automaticamente a tarefa: VTX-303 permanece em andamento até validação final do aceite; A consulta ao diário backlog/2026-10-22.yaml confirma VTX-018 concluída; o status mestre estava desatualizado e foi sincronizado para concluído. A dependência da VTX-303 está satisfeita. Implementação existente auditada na main: escopo de três módulos em pyproject.toml, gate por módulo em scripts/qualidade_cobertura.py, testes de fronteira e falhas em tests/test_cobertura.py e execução com relatório no job unittest de .github/workflows/testes.yml. CI atual run #1895 (49446433874), HEAD 29b7c7b495f9f704ead8aba16c58674df1cbca00: 18/18 jobs success. Job unittest: 645 testes em 51,243 s, 2 skipped; relatório por módulo: funcoes.py 98,96% (95/96 linhas; branches 77,78%, 14/18), objetos.py 81,76% (130/159; branches 70,73%, 58/82), receitas.py 98,70% (76/77; branches 87,50%, 14/16). Gate de linhas aprovado nos três módulos; branches informativos. Job qualidade confirmou ROADMAP com 109 tarefas e diff vazio após o gerador oficial. Fechamento administrativo: aceite registrado, gate de linhas aprovado nos três módulos (98,96%, 81,76%, 98,70%), testes de fronteira aprovam acima e reprovam abaixo de 80%; workflow #1896 concluiu 18/18 jobs na HEAD avaliada do PR #351. Branches são informativas, fora do gate.
+
+  - id: VTX-300
+    titulo: "Metadados de maturidade e descoberta da base de conhecimento"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Aceite original: índice e catálogo identificam documentos sem metadados, links/referências quebrados e revisão vencida; mudanças de maturidade têm evidência.
+      Atualização após os merges sequenciais: PR #338 (lote 13) integrado em be7efce2b1634aefe6f69a3a1ae83cac0cd0a4ec; PR #340 integrado em 55c2c64ddbd46d26abda5c10d5eac81c8f9dfce0. O lote 13 não está mais em revisão. Lote 14 (PR #342): classificação estrutural de 10 registros existentes, sem alterar curadoria: 4 operacionais, 5 de desenvolvimento e 1 histórico/referência; 3 prioritários enxutos e 7 sob demanda. VTX-300 permanece parcial; classificação não é aceite de qualidade nem curadoria.
+      Curadoria incremental na cadeia empilhada PR #336 (lote 12) + lote 13: 6 registros completos, 64 em curadoria pendente e 39 documentos sem registro; antes do lote 13, a HEAD do PR #336 tinha 6 completos, 57 pendentes e 46 sem registro. PR #336 integrado no merge cbb3868; PR #338 integrou o lote 13 no merge be7efce2b1634aefe6f69a3a1ae83cac0cd0a4ec. A contagem 6/64/39 descreve a cadeia após o lote 13, já integrada à main pelo PR #338 (merge be7efce2b1634aefe6f69a3a1ae83cac0cd0a4ec). Pendentes não contam como maturidade validada. VTX-300 segue em andamento, sem inferir maturidade, proprietário ou revisão. Evidência individual por documento, PR/merge de origem e referências locais está em knowledge/catalogo.yaml.
+      Lotes 1–9 (PRs de origem): #220/#177/#242; #244/#254/#191/#179/#245; #149/#150/#271/#27; #29/#45/#188; #26/#45/#27/#127; #3/#22; #3/#1/#63/#64/#65; #217/#216/#52/#148/#246; #60/#69/#79/#94/#126. Integrações: #279 (096852f), #282 (344bf7f), #284 (503e07b), #286 (bfb7e14), #288 (0e023dd), #291 (3d5a62a), #292 (8fb7bf7), #294 (5858e6d); nono lote #298 (0937bc5). Décimo lote integrado pelo PR #310 (merge a2ce993). Décimo primeiro lote: cinco registros com proveniência no PR #13 (merge 3e036c4) e atualização dos modelos de memória no PR #191 (merge e5420b3); PR #330 integrado, com os cinco registros ainda pendentes de curadoria. Décimo segundo lote: desenvolvimento seguro (PR #22, merge 4eea6e9) e catálogo de ferramentas (PR #3, merge 21647ba), dois registros com referências locais verificadas e curadoria pendente; PR #336 integrado no merge cbb3868; PR #338 integrou o lote 13 no merge be7efce2b1634aefe6f69a3a1ae83cac0cd0a4ec. Décimo terceiro lote: sete documentos em três grupos de proveniência — quatro do PR #148 (merge fe1f443), um do PR #101 (merge 575bb16) e dois do PR #126 (merge ab42b92); todos com curadoria pendente e referências locais verificadas item a item. O lote 13 foi desenvolvido sobre a HEAD do PR #336 e integrado pelo PR #338 no merge be7efce2b1634aefe6f69a3a1ae83cac0cd0a4ec; seus sete registros continuam com curadoria pendente. ROADMAP derivado de scripts/gerar_roadmap.py.
+      Lote 15: 10 guias/modelos de desenvolvimento classificados como desenvolvimento/sob demanda, cada um com critério, gatilho e exclusão. Proveniência: PR #69 (história de usuário, merge 1a3ffd2); PR #79 (relatórios, merge a477e22); PR #101 (guia Cursor, merge 575bb16); PRs #13/#191 (padrões e troubleshooting, merges 3e036c4/e5420b3; demais modelos memory bank no PR #191); PRs #103/#104/#111/#112/#115/#116/#118/#119 (guia VS Code/Copilot; referências de backlog, teste e plano existentes). Nove itens continuam com curadoria pendente; guia VS Code conserva metadados existentes. Contagem: 70 registros, 6 completos, 64 pendentes, 39 sem registro; classes 4 operacionais, 15 desenvolvimento, 1 histórico e 50 sem classificação; cargas 3 prioritárias enxutas e 17 sob demanda. VTX-300 permanece parcial.
+  - id: VTX-076
+    titulo: "Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts"
+    area: "Automação"
+    status: "em andamento"
+    notas: >-
+      PR #309 integrado: inventário inicial permanece parcial. Este incremento
+      acrescenta scripts/arsenal/medir_uso.py e testes para separar manutenção
+      no histórico Git de invocações observadas e comparações de tokens.
+      Amostra inicial em docs/evidencias/vtx-076/amostra-inicial.json:
+      9 commits tocaram scripts/pacote_contexto.py, 6 tocaram
+      scripts/gerar_roadmap.py e 2 tocaram core/agente/telemetria.py,
+      na main f46004ad4e7eedd09c3ac11649da99227728b935. São métricas de
+      manutenção, não frequência de execução. Não há log de execução
+      versionado elegível nem pares de tokens antes/depois; frequência e
+      economia empíricas seguem sem medição. Eventos futuros só serão aceitos
+      se o JSONL e a fonte estiverem versionados. Coleta nomeada: 15/12/2026
+      a 13/01/2027. Aguardar CI e revisão independente deste PR.
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-078
+    titulo: "Script de checklist automatizado de revisão de código e qualidade"
+    area: "Automação"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; sequenciamento após VTX-076."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-079
+    titulo: "Script de verificações de segurança (dependências e segredos)"
+    area: "Automação"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; sequenciamento após VTX-076."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-080
+    titulo: "Script de verificação de prontidão para deploy"
+    area: "Automação"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; sequenciamento após VTX-076; não executa deploy."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-081
+    titulo: "Skills: receitas curtas que usam o arsenal de scripts"
+    area: "Integração Cursor"
+    status: "aguardando"
+    notas: "A2-2026-001 removeu somente o gatilho comercial; permanece aguardando porque depende de VTX-077, cancelada, e requer decisão de escopo."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-086
+    titulo: "Plataforma: PRD do MVP, hipóteses e critérios de sucesso"
+    area: "Plataforma interna"
+    status: "concluído"
+    notas: "Aceite concluído: SamAlencar/vtx-acompanhamento PR #1 integrado no merge 273a03fe2528d60de0df338b250b69217b04c920. Samuel aprovou H1-H4, critérios e apetite em 14/12/2026 (comentário #7714928735); revisão independente APROVADA na HEAD eb452e2cfd09db3b30e3d0fb6c7dc0d4f93491e7 (comentário #7715537909). CI run 49402954315 success; cinco testes do contrato passaram. PRD delimita preview sintético separado e painel interno privado com login; aprovação não autoriza deploy, publicação, produção, exposição de dados reais ou contratação. Dependência VTX-114 concluída. VTX-086 aceita e integrada; gates operacionais continuam independentes."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-087
+    titulo: "Formatos de registro: eventos, handoffs, decisões e custos"
+    area: "Plataforma interna"
+    status: "concluído"
+    notas: "Aceite concluído após integração da dependência VTX-086: SamAlencar/vtx-acompanhamento PR #2, merge fc47e95633829f4401e068f6e8b94e225ac80412, HEAD revisada 947adb429d74ae11d91bd2ac79cd3b8eb74a0089. CI run 49411200127: 1/1 job verde; veredito independente APROVADO #7716385679. Preview somente leitura, fixture synthetic-demo e contratos experimentais de evento/handoff/decisão/custo; testes e DOM seguro; sem dados reais, APIs, escrita, publicação, MCP ou custo. VTX-086 agora concluída (PRD aprovado por Samuel e revisão independente). O veredito original não liberava gates dependentes naquela data; a dependência foi reconciliada separadamente antes deste aceite. Nenhuma A2 nova; A2-2026-001 somente liberação F11."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-088
+    titulo: "Formato da fila de aprovações do Samuel"
+    area: "Plataforma interna"
+    status: "concluído"
+    notas: "Aceite concluído após VTX-087: SamAlencar/vtx-core PR #304 integrado no merge c485650d965143e23ecaf45b3c09fdd52828d4d2; HEAD revisada de15144715c34ff014cd26a0dfa472e35b824158. CI run 49390312528: 18/18 jobs verdes; veredito independente APROVADO #7713669816. Contrato v1 em registro/aprovacoes.yaml, fila inicial vazia, validador offline e integração CLI lendo YAML real; testes unitários negativos preservados. VTX-087 agora concluída após aprovação de VTX-086, CI, revisão e merge. Fila continua somente índice; resposta GitHub e backlog/decisoes.yaml canônicos; silêncio nunca aprova; sem escrita pela plataforma/serviço externo/login/custo/dados reais. A2-2026-001 somente liberação F11."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-115
+    titulo: "Esquema do manifesto de conexões por projeto"
+    area: "Plataforma interna"
+    status: "concluído"
+    notas: "Aceite concluído: SamAlencar/vtx-core PR #313 integrado no merge ce4e9f3eb8db913e0ebb938e955533d6e045b17b; HEAD revisada cbe2d832910528b30622095cfcc99e1ff00fea78, CI run 49409453077 18/18 verde e veredito APROVADO #7716182346. Manifesto auxiliar SamAlencar/plataforma-projetos PR #3 integrado no merge 6f2e1ee63454d87304056054cd23ddef565f0442, veredito APROVADO #7716712254. Dependências VTX-086 e VTX-098 concluídas. Schema, validador, testes e CI integrados; manifestos continuam conexoes: [], MCP vazio, sem valores de segredos, integração ativa, deploy, dados reais ou custo. Contrato e manifesto aceitos; ativação de conexões/segredos/serviços continua fora do escopo."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-089
+    titulo: "Gerador de dados da plataforma (JSON privado único)"
+    area: "Plataforma interna"
+    status: "concluído"
+    notas: "Aceite do entregável de código concluído após dependências VTX-087, VTX-088 e VTX-115: SamAlencar/vtx-acompanhamento PR #3 integrado no merge 48b4dd4ceaaaafa8168e46e6c8bde1244451ed20, HEAD revisada 7bb57f56759dcc3617d241beaf9359ccf3ff4b98. CI run 49414948675: 1/1 job verde, 17/17 testes Python, geração de integração em $RUNNER_TEMP com 302 tarefas e verificação Node 22; veredito independente APROVADO #7716847569. Gerador somente leitura usa scripts/backlog_lib.py, allowlist, bloqueio fail-closed de padrões conhecidos e gravação privada fora da árvore Git. Nenhum JSON operacional foi publicado ou versionado. Limite explícito: antes de qualquer consumo operacional, revisar classificação das fontes e o artefato privado gerado, pois o filtro por padrões não prova ausência de todo dado sensível. Sem publicação, deploy, serviço, token novo, MCP ou custo."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-116
+    titulo: "Verificador de status das conexões (somente leitura)"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-001]
+    notas: >-
+      Aceite concluído após aprovação independente da terceira frente e merge do
+      PR #322. HEAD aprovada 764c707c207513cd149a4c7b38aabc12ad028a62; CI run
+      49421138327 completed/success, 18/18 jobs; merge commit
+      e608cd5b7fd8ef447b1e3a1cd801598013fdf425. CI pós-merge run 49421685196
+      completed/success, 18/18 jobs, na HEAD do merge. Entrega: scripts/
+      verificar_status_conexoes.py, tests/test_status_conexoes.py e
+      projects/CONEXOES.md. Testes cobrem manifesto vazio, resumo/ordenação,
+      omissão de segredo_ref e semântica declarativa. Guardrails: não resolve
+      segredos, não lê ambiente/credenciais, não chama rede, não escreve arquivos,
+      não gera/publica JSON, não ativa conexões e não introduz MCP, serviço,
+      token, deploy ou custo. Conclusão restrita ao verificador declarativo;
+      qualquer ativação ou integração externa continua dependente de A2 explícita
+      de Samuel.
+  - id: VTX-090
+    titulo: "Painel Markdown (semana 1): portfólio, fases e progresso"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-089."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-117
+    titulo: "Painel Markdown: conexões por projeto e alertas de conexão"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-116 e VTX-090."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-095
+    titulo: "Plataforma: ADR da interface web com acesso restrito"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-117. Aprovação do Samuel para serviço e qualquer custo permanece obrigatória."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-096
+    titulo: "Interface web: estrutura, login restrito e portfólio"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-095; sem login permanece bloqueio de aceite."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-091
+    titulo: "Interface web: atividade dos agentes e handoffs"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-096."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-092
+    titulo: "Interface web: fila de aprovações e registro de decisões"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-096; ações de aprovação permanecem no GitHub."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-118
+    titulo: "Interface web: ferramentas e conexões por projeto"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; dependências VTX-096, VTX-117 e VTX-112 preservadas."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-093
+    titulo: "Interface web: métricas, custos e alertas"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-091, VTX-092 e VTX-118."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-094
+    titulo: "Plataforma: uso real por uma semana e decisão continuar ou pivotar"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-093; decisão de continuar/pivotar permanece com Samuel após o uso real."
+    decisoes_a2: [A2-2026-001]
+
+  - id: VTX-097
+    titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
+    area: "Plataforma interna"
+    status: "a fazer"
+    notas: "Gatilho comercial removido pela A2-2026-001; depende de VTX-094; sem dados pessoais."
+    decisoes_a2: [A2-2026-001]
+  - id: VTX-143
+    titulo: 'Conhecimento de domínio BIM/IFC (IFC4/IFC4x3, IDS, openBIM)'
+    area: Domínio BIM
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Revisão técnica do entregável existente: atualizada a referência para IFC4.3.2.0/IFC4X3_ADD2 como versão oficial atual; removidas contagens de entidades sem métrica comparável; distinguidos validação de sintaxe/esquema, IDS e verificações geométricas; detalhados IDS 1.0 (seis facetas), BCF 3.0, MVDs, bSDD, GlobalId, mapa representativo por disciplina e limites de compatibilidade. Fontes oficiais buildingSMART/ISO e documentação aberta IfcOpenShell/That Open vinculadas; INDEX atualizado. Dependência VTX-130 já concluída; liberação A2-2026-002 respeitada. Verificações documentais: caminho relativo para lacunas-vtx.md resolvido por estrutura; referências oficiais conferidas em 14/12/2026. Não executar integração, skill de backend/navegador ou adaptações Tekto nesta tarefa. Correção de revisão MVD: DTV não é MVD final publicada para IFC4.3 ADD2. O banco oficial buildingSMART lista IFC4.3 ADD2 com Reference View e Alignment-based View como Final; DTV aparece para IFC4 ADD2 TC1 como Draft, e a política MVD informa que não foi amadurecida/liberada. Seção 6 corrigida com fontes oficiais. Incremento adicional: seção 10 com glossário de IFC/openBIM, STEP/SPF, IfcRoot, GlobalId, Pset, Qto, IDS, BCF, MVD e bSDD; teste documental tests/test_bim_ifc_doc.py cobre dependência VTX-130, glossário, mapa por disciplina, fontes e indexação; evidência em docs/evidencias/vtx-143-aceite-2026-12-14.md. Testes estáticos não provam interoperabilidade nem conformidade de ferramentas. PR deste incremento aguarda CI completo e revisão independente na HEAD exata; VTX-143 permanece em andamento. Incremento adicional: teste consulta as declarações do IfcOpenShell para amostras de entidades nos esquemas IFC2X3, IFC4 e IFC4X3_ADD2; IFC2X3 cobre apenas IfcWall/IfcBeam, entidades de distribuição são verificadas em IFC4 e infraestrutura em IFC4X3_ADD2. CI run 49421018696 identificou expectativa incorreta de três entidades de distribuição no IFC2X3; amostra e documentação corrigidas, preservando verificações positivas nas versões correspondentes. Aguardar CI completo e revisão independente; VTX-143 permanece em andamento.
+  - id: VTX-144
+    titulo: 'Skill IFC no navegador (That Open Components e web-ifc)'
+    area: Domínio BIM
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem.
+      Auditoria do entregável existente: pacote/lockfile, extrator web-ifc, visualizador That Open e cinco testes Node originais. Corrigida anteriormente a versão documental de @thatopen/components para 3.6.1; @thatopen/fragments permanece 3.6.0. O extrator cobre IFC4 com Pset, elemento sem Pset, IFC2X3, falha de WASM e tipo desconhecido; typecheck/build do visualizador já fazem parte do job ifc-web.
+      Incremento de aceite no PR #316: quatro testes Node adicionais verificam correspondência dos pins diretos com package-lock, caminhos locais WASM/Worker e autoSetWasm=false sem fallback CDN no código, operações públicas do visualizador e explicitação dos limites. SKILL.md separa contrato estático de execução real; evidência em docs/evidencias/vtx-144-aceite-parcial-2026-12-14.md. CI completo e revisão independente na HEAD exata ainda pendentes.
+      Incremento adicional no branch test/vtx-144-assets-locais: preparar-assets.mjs valida a presença dos binários locais e copia web-ifc.wasm/worker.mjs para dist/public/wasm e dist/public/worker; npm run build executa essa etapa antes do bundle. preparar-assets.test.mjs usa fixtures temporárias para validar caminhos/conteúdo e falha sem cópia parcial quando falta uma origem. Evidência atualizada em docs/evidencias/vtx-144-aceite-parcial-2026-12-14.md. O teste não comprova entrega HTTP, execução real de Worker/WASM ou ausência de chamadas externas no navegador. VTX-144 permanece em andamento até CI completo e revisão independente na HEAD exata.
+      Limites mantidos: não executa navegador, servidor hospedeiro, Worker ou WASM; não comprova entrega dos assets pelo app nem ausência de requisições externas na aba de rede. VTX-143 permanece em andamento; VTX-026 continua dependência para integração frontend; VTX-152 responde pela prova visual e medição. Sem A2 nova, custo, conta, credencial, MCP, dado de cliente, publicação ou deploy.
+  - id: VTX-145
+    titulo: 'Skill IFC no backend (IfcOpenShell 0.9, validação e IDS)'
+    area: Domínio BIM
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >- 
+      PR #307 mesclado: receitas IfcOpenShell 0.9/ifctester, exemplos e testes de criação/leitura IFC4, leitura IFC2X3, Psets, IDS aprovado/reprovado com diagnóstico JSON e diff por GlobalId. O aceite segue parcial.
+      Incremento no PR #317: testes adicionais verificam que o XSD IDS 1.0 local aceita o exemplo versionado, rejeita XML com elemento não previsto e é aplicado por validar_ids(..., validar_xsd=True). SKILL.md explica o uso para IDS de terceiros; evidência em docs/evidencias/vtx-145-aceite-2026-12-14.md.
+      Incremento adicional em PR: teste de regressão chama validar_ids(..., validar_xsd=True) com XML IDS fora do XSD e caminho IFC inexistente; espera ifctester.ids.IdsXmlValidationError (erro público que encapsula a falha XSD), demonstrando que a rejeição estrutural ocorre antes da abertura do IFC. Evidência atualizada em docs/evidencias/vtx-145-aceite-2026-12-14.md. Limites: não foram usados IDS ou modelos de clientes; não há validação de IDS real de projeto, nem prova de execução de alterações IFC em fluxo isolado/produção. VTX-143 permanece em andamento; VTX-146 é consumidor posterior e não está incluída. Sem A2 nova, custo, conta, credencial, MCP, serviço externo, publicação ou deploy. CI completo e veredito independente na HEAD exata pendentes; não concluir a tarefa.
+      PR #326 mesclado em main no merge 71beb78e7380485e718fde7983ccd542eae7e331. No run 49424741942, unittest passou; lint-python falhou na HEAD sintética de merge apenas por ordenação de imports, corrigida no commit de estilo incluído no merge. CI pós-merge 49426174856 estava enfileirado na última consulta. Novo incremento neste PR adiciona seis cenários de dimensões zero/negativas em criar_parede e confirma ausência de IfcWall parcial. VTX-145 permanece em andamento; não concluir antes de CI integral e revisão independente.
+  - id: VTX-146
+    titulo: 'Padrão de biblioteca de funções de domínio para tool-calling da IA'
+    area: IA aplicada
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Revisão de aceite parcial em 14/12/2026. Biblioteca existente preservada em core/vtx_ifc/funcoes.py: catálogo JSON Schema Draft 2020-12 e três funções determinísticas (criar_parede, abrir_vao, lancar_pilar), com entrada dimensional em mm e respostas estruturadas. Reforçado contrato: nome não textual retorna FUNCAO_DESCONHECIDA sem exceção; ferramentas() entrega cópias profundas do schema para impedir mutação do validador do servidor; exceções inesperadas retornam ERRO_INTERNO genérico sem vazar mensagem interna. Testes adicionais cobrem os três limites; evidência em docs/evidencias/vtx-146-aceite-2026-12-14.md e documentação atualizada. VTX-145 é dependência e permanece em andamento; TC-126, TC-127 e TM-261 seguem como referências pendentes, sem copiar ou integrar código Tek. Sem provedor LLM/MCP, execução de código livre, persistência de histórico ou custo novo. PR #329 foi integrado; a dependência VTX-145 está disponível na main, sem inferir encerramento do aceite. Novo incremento neste PR: teste parametrizado de argumentos raiz não-objeto (null, array, string, número) exige PARAMETRO_INVALIDO estruturado, JSON serializável e ausência de criação de entidades IFC. Limite: validação local do contrato, sem transporte/provedor LLM, histórico, concorrência ou execução de código gerado. Aguardar CI completo, geração/verificação do ROADMAP pelo script oficial e revisão independente na HEAD exata; não concluir antes do veredito.
+  - id: VTX-147
+    titulo: 'Execução isolada de código gerado por IA (sandbox)'
+    area: Segurança
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Dependências internas VTX-020 e VTX-109 verificadas concluídas. Base documental e testes de contrato existentes preservados. Incremento no PR desta rodada: scripts/sandbox_codigo.py implementa runner Python para Docker Engine local; valida referência repositório@sha256 e presença exata no inventário local, não faz pull, aceita somente arquivo regular não symlink até 1 MiB, copia apenas main.py para scratch fora do checkout e usa rede none, rootfs/mount read-only, UID/GID 65532, cap-drop ALL, no-new-privileges, limites 256 MiB/1 CPU/64 PIDs/timeout até 30 s, tmpfs restrito e limpeza por CID. tests/test_sandbox_execucao.py usa Docker simulado para flags, digest, scratch de arquivo único, falha fechada e limpeza após timeout; não prova isolamento do kernel. Evidência atualizada em docs/evidencias/vtx-147-sandbox-2026-12-14.md. Não houve Docker real, imagem aprovada fornecida, pull, canário de rede/arquivo, ensaio de outro projeto, timeout/limites reais ou execução de agente Cursor/VS Code; runtime do editor ainda não está imposto. Sem custo, serviço externo, MCP, segredo, credencial ou dado de cliente. VTX-147 permanece em andamento até ensaios operacionais e revisão independente.
+  - id: VTX-148
+    titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
+    area: "IA aplicada"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Incremento executável no PR desta rodada: rotearModelo é função pura
+      independente de SDK/provedor; testes Vitest cobrem roteamento simples,
+      fronteira exclusiva, múltiplas tools, pedido não estruturado, contexto
+      longo, raciocínio multietapas, saída complexa e configuração inválida.
+      Guia e teste documental atualizados; evidência em
+      docs/evidencias/vtx-148-roteamento-llm-2026-12-14.md. O harness segue
+      usando generateText; streaming real, provedor, benchmark e fallback
+      autorizado não são alegados. VTX-148 permanece em andamento até CI
+      integral e revisão independente na HEAD exata.
+      Incremento F13 submetido nesta PR: contrato puro de streaming
+      textual em streaming-seguro.ts, com teste de ordem, fragmentos vazios,
+      cancelamento e rejeição de valor não textual. Não integra streamText,
+      SSE, provedor ou runtime; cancelamento é observado na próxima fronteira
+      de fragmento. Validação local não executada por ausência de DNS; CI e
+      revisão independente na HEAD exata pendentes. VTX-148 permanece parcial.
+
+  - id: VTX-149
+    titulo: "Medição de tokens, franquia com pausa e chave própria (BYOK)"
+    area: "IA aplicada"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      PR #347: incremento executável; medicao.ts implementa
+      totalização de tokens, registro mínimo sem prompt/resposta, reserva e
+      finalização de franquia; chaves-byok.ts cifra/decifra com AES-256-GCM,
+      IV aleatório e AAD vinculada a usuário/projeto/provedor, com gate Premium.
+      Vitest cobre contadores, reserva dentro/fora do limite, finalização,
+      Premium, cifra/decifra, adulteração e vínculo de contexto. Guia em
+      knowledge/engenharia/ia/medicao-tokens-byok.md; evidência em
+      docs/evidencias/vtx-149-medicao-tokens-byok-2026-12-14.md.
+      VTX-020 concluída e roteador da VTX-148 integrado; VTX-148 permanece
+      parcial. Persistência transacional/RLS, usage real, entitlement Premium,
+      vault/KMS e rotação não foram integrados. Sem chave real, provedor,
+      conta, cobrança, dado de cliente ou custo. Sem A2 nova; CI e revisão
+      independente na HEAD exata pendentes.
+  - id: VTX-150
+    titulo: 'Privacidade em IA: retenção zero, não treino e LGPD nos prompts'
+    area: Conformidade
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-151
+    titulo: 'Versionamento de modelos IFC: versões, branches, diff e merge'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-157
+    titulo: 'Comentários no modelo 3D (BCF) e notificações de andamento'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-159
+    titulo: 'Quantitativos e memoriais gerados a partir do IFC'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-163
+    titulo: 'Avaliação de qualidade da IA (evals de modelagem IFC)'
+    area: IA aplicada
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-164
+    titulo: 'Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação exclusiva da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-250
+    titulo: 'Proteção de branch e portões do GitHub verificados'
+    area: Integração Cursor
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Ruleset 29515867 ativo em refs/heads/main; exige PR e checks unittest, lint-python, qualidade e ci-required, bloqueia exclusão e non-fast-forward. Revisão obrigatória, resolução de conversas e teste de recusa de push direto ainda pendentes; não concluir."
+  - id: VTX-152
+    titulo: 'Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D'
+    area: Domínio BIM
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-153
+    titulo: 'Importação de arquivos: DWG/DXF só leitura e extração de PDF, DOCX e XLSX'
+    area: Engenharia
+    status: "a fazer"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: "Liberação da base técnica F13 por decisão de Samuel em 14/12/2026; dependências internas e critérios de aceite permanecem."
+  - id: VTX-154
+    titulo: 'Armazenamento de arquivos grandes com custo zero inicial'
+    area: Infraestrutura
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    decisoes_a2: [A2-2026-002]
+    notas: >-
+      Incremento documental parcial submetido no PR desta rodada: comparativo
+      Supabase Storage Free e Cloudflare R2 Standard, limites oficiais,
+      upload retomável TUS/multipart, integridade SHA-256, deduplicação com
+      isolamento por tenant, acesso/criptografia, backup e limiares para
+      interromper antes de custo. Documento em
+      docs/operacao/armazenamento-arquivos-grandes.md; teste contratual em
+      tests/test_armazenamento_arquivos_grandes.py; evidência em
+      docs/evidencias/vtx-154-armazenamento-arquivos-grandes-2026-12-14.md.
+      Nenhuma conta, bucket, chave, serviço ou plano criado; sem upload real,
+      telemetria, backup externo ou restauração. Testes locais, Ruff e mypy
+      não executados por sandbox sem DNS; CI GitHub pendente. VTX-154 permanece
+      em andamento/parcial até CI verde e revisão independente na HEAD exata.
+
+  - id: VTX-249
+    titulo: "Painel-central: monitoramento de atualização e alerta de parada"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: >-
+      Próxima F11 priorizada após o encerramento de VTX-116. Implementação
+      existente em scripts/verificar_painel.py e tests/test_verificar_painel.py
+      cobre frescor, divergência, parada simulada, silêncio quando atualizado,
+      allowlist/segredos/textos privados e códigos de saída. Regressão anterior
+      cobre divergência sem histórico de mudança (falha fechada). Este PR
+      acrescenta teste de JSON malformado: exit 2 e stderr sem ecoar o conteúdo.
+      Evidência em docs/evidencias/vtx-249-2026-12-14.md.
+      Inspeção somente leitura do workflow agendado painel-central run
+      49312798440: success, 3/3 jobs (gerar, build e deploy). O passo de
+      diagnóstico executa GET somente nos endpoints de tek-catalog e recebe
+      HTTP 200; não consulta endpoint de SamAlencar/vtx-core. A ausência de
+      aviso de segredo ausente e a variável GH_TOKEN mascarada não comprovam
+      acesso ao repositório vtx-core. O JSON público atual foi lido e informa
+      atualizado_em 2026-12-14T12:00:00-03:00, status saudável e progresso
+      160/300; isso comprova disponibilidade do artefato, não execução do
+      verificador contra o backlog pós-merge nem reflexo do merge VTX-116.
+      PR #327 integrado em 4318c188b44e8272486dad4bee84ba3df1b82f59.
+      Novo incremento cria watchdog somente leitura em
+      .github/workflows/vtx-249-verificar-painel.yml, cron 17/47, contents:read,
+      sem secrets, escrita, dispatch manual, publicação ou deploy. O workflow
+      interno executará scripts/verificar_painel.py contra o backlog do checkout
+      e JSON público; falha do job sinaliza divergência/erro. Teste
+      tests/test_vtx249_workflow.py valida cron, gatilho exclusivo e limites.
+      Evidência e limites em docs/evidencias/vtx-249-watchdog-2026-12-14.md.
+      Primeira execução agendada ainda pendente; workflow painel-central externo
+      segue sem evidência de leitura de vtx-core. VTX-249 permanece em andamento.
+
+  - id: VTX-285
+    titulo: "Exemplo ponta a ponta plug and play"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-qa"
+    notas: >-
+      Incremento documental parcial do PR #337, rebaseado na main
+      08730c635c9790b65184eb2f00e53ace67b825a3. A seção VTX-285 em knowledge/engenharia/golden-paths.md
+      distingue fluxo descrito de evidência real. API GitHub confirma PRs
+      #144, #147, #148, #149 e #150 criados e mesclados; tempos abertura
+      → merge em UTC: 13m41s, 12m23s, 7m52s, 4m39s e 20m12s. Esses intervalos
+      são ciclo de PR, não tempo de trabalho no editor. PR #146 foi fechado
+      sem merge; #145 é registro de decisão A2, não execução do caminho.
+      Nos cinco PRs, GET reviews retornou lista vazia; a API de comentários
+      retornou 11 comentários, todos da conta SamAlencar e com veredito
+      Mudanças necessárias. Não inferir aprovação independente nem contagem
+      de aprovações a partir disso. Não foi encontrada evidência de execuções
+      identificadas separadamente em Cursor e VS Code. Pendências nomeadas:
+      evidência de uso real dos dois editores; tempo de trabalho medido em
+      cada editor; contagem rastreável de aprovações por execução e identidade
+      aprovadora verificável; walkthrough ponta a ponta reproduzível e
+      revisão independente. VTX-285 permanece em andamento; sem conclusão
+      antecipada, A2, custo, publicação ou deploy.

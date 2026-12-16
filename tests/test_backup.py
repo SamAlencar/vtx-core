@@ -1,10 +1,12 @@
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -46,9 +48,34 @@ class TestBackup(unittest.TestCase):
             destino.mkdir()
             resultado = espelhar(Repositorio("teste", str(remoto)), destino)
             self.assertEqual(resultado["restauracao"], "validada")
+            self.assertEqual(resultado["integridade"], "git-fsck-e-bundle-verify-ok")
             self.assertEqual(resultado["refs"], 2)
+            self.assertGreater(resultado["bundle_bytes"], 0)
+            self.assertIsNotNone(resultado["ultimo_dado_recuperavel_em"])
+            self.assertGreaterEqual(resultado["rpo_observado_segundos"], 0)
+            self.assertGreaterEqual(resultado["rto_observado_segundos"], 0)
             self.assertTrue((destino / "teste.git" / "HEAD").exists())
             self.assertTrue((destino / str(resultado["snapshot"])).is_file())
+
+    def test_rpo_usa_data_committer_conhecida_e_formula_do_snapshot(self):
+        data_committer = "2026-12-01T00:00:00+00:00"
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            with patch.dict(os.environ, {"GIT_COMMITTER_DATE": data_committer}):
+                remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            destino.mkdir()
+            resultado = espelhar(Repositorio("teste", str(remoto)), destino)
+
+            snapshot_em = datetime.fromisoformat(str(resultado["snapshot_em"]))
+            ultimo_commit = datetime.fromisoformat(str(resultado["ultimo_dado_recuperavel_em"]))
+            self.assertEqual(ultimo_commit, datetime.fromisoformat(data_committer))
+            rpo_esperado = round((snapshot_em - ultimo_commit).total_seconds(), 3)
+            self.assertAlmostEqual(
+                float(resultado["rpo_observado_segundos"]),
+                rpo_esperado,
+                delta=0.001,
+            )
 
     def test_manifesto_rejeita_nome_duplicado_url_invalida_e_credenciais(self):
         casos = [
@@ -132,6 +159,33 @@ class TestBackup(unittest.TestCase):
             )
             self.assertTrue((destino / str(dados["repositorios"][0]["snapshot"])).is_file())
             self.assertIn("duracao_total_segundos", dados)
+
+
+    def test_relatorio_redige_url_de_origem_quando_git_falha(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            manifesto = raiz / "repos.txt"
+            destino = raiz / "backups"
+            origem = "https://github.com/organizacao/repositorio-privado.git"
+            manifesto.write_text(f"privado {origem}\n", encoding="utf-8")
+            falha_git = subprocess.CalledProcessError(
+                128, ["git", "clone", origem, origem.removesuffix(".git")],
+            )
+            with patch("backup.espelhar", side_effect=falha_git):
+                with patch.object(
+                    sys, "argv",
+                    ["backup.py", "--manifesto", str(manifesto), "--destino", str(destino)],
+                ):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        codigo = main()
+
+            self.assertEqual(codigo, 1)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            erro = str(dados["repositorios"][0]["erro"])
+            self.assertNotIn(origem, erro)
+            self.assertNotIn("organizacao/repositorio-privado", erro)
+            self.assertIn("[origem redigida]", erro)
 
 
 if __name__ == "__main__":

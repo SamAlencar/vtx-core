@@ -2,24 +2,25 @@
 
 ## Objetivo
 
-Manter dependências e GitHub Actions atualizados sem criar automações de merge nem dispensar revisão. A configuração normativa está em `.github/dependabot.yml`.
+Manter dependências e GitHub Actions atualizados sem dispensar revisão independente. A configuração normativa está em `.github/dependabot.yml`.
 
 ## Agrupamento
 
 - **pip:** atualizações minor/patch em um grupo e major em outro.
-- **npm:** grupos equivalentes, abrangendo os diretórios de templates e ferramentas declarados.
+- **npm:** atualizações minor/patch agrupadas; cada atualização major permanece em PR individual, conforme o padrão vigente desde o PR #222.
 - **GitHub Actions:** grupos equivalentes para ações.
 - Cada entrada limita a cinco PRs abertos do Dependabot. A cadência permanece semanal.
 
 Separar major de minor/patch reduz o risco de misturar mudanças potencialmente incompatíveis com atualizações rotineiras. Os grupos são por ecossistema, não misturam pacotes Python, npm e Actions.
 
-## Porta de qualidade e revisão
+## Porta de qualidade, revisão e integração
 
 1. O PR do Dependabot deve executar os workflows de CI aplicáveis ao repositório.
 2. Não aprovar enquanto houver check obrigatório pendente ou vermelho; investigar falhas antes de emitir veredito.
 3. A revisão independente avalia changelog, breaking changes, vulnerabilidades e impacto transitivo quando aplicável.
-4. A integração ocorre somente após CI verde e veredito de aprovação. Não habilitar auto-merge do Dependabot nem aprovar automaticamente.
-5. PR aprovado segue o mecanismo de integração automática já definido pelo repositório; nenhum agente executa merge manual.
+4. A integração ocorre somente após CI verde e veredito de aprovação na HEAD exata revisada.
+5. O verificador/revisor final, distinto do produtor, executa o merge manual após os portões anteriores. O produtor não integra o próprio PR.
+6. Não habilitar auto-merge nem aprovação automática.
 
 ## Limite de enforcement
 
@@ -27,8 +28,9 @@ A regra de CI verde é um critério operacional de aprovação. A proteção adm
 
 ## Checklist
 
-- [ ] Atualização agrupada no ecossistema correto.
+- [ ] Atualização agrupada no ecossistema correto; major npm em PR individual.
 - [ ] CI completo verde na HEAD atual do PR.
 - [ ] Major revisada separadamente; breaking changes avaliadas.
-- [ ] Veredito independente registrado.
-- [ ] Nenhum merge manual ou aprovação automática.
+- [ ] Veredito independente registrado na HEAD exata.
+- [ ] Merge manual executado pelo verificador/revisor final, nunca pelo produtor.
+- [ ] Auto-merge e aprovação automática desativados.

@@ -20,6 +20,41 @@ TIPOS = {
     "ferramenta", "arquitetura", "relatorio",
 }
 
+CLASSES_USO = {"operacional", "desenvolvimento", "historico"}
+CARGAS_USO = {"prioritaria_enxuta", "sob_demanda"}
+
+
+def validar_uso(item):
+    """Valida classificação de navegação/carga; ausência é retrocompatível."""
+    if "uso" not in item:
+        return []
+    uso = item["uso"]
+    if not isinstance(uso, dict):
+        return ["uso deve ser um objeto"]
+    erros = []
+    obrigatorios = ("classe", "carga", "criterio", "quando", "nao_carregar_por_padrao")
+    for campo in obrigatorios:
+        valor = uso.get(campo)
+        if not isinstance(valor, str) or not valor.strip():
+            erros.append(f"uso.{campo} ausente ou inválido")
+    classe = uso.get("classe")
+    carga = uso.get("carga")
+    if classe is not None and (
+        not isinstance(classe, str) or classe not in CLASSES_USO
+    ):
+        erros.append(f"uso.classe inválida: {classe}")
+    if carga is not None and (
+        not isinstance(carga, str) or carga not in CARGAS_USO
+    ):
+        erros.append(f"uso.carga inválida: {carga}")
+    if (
+        isinstance(classe, str)
+        and classe in ("desenvolvimento", "historico")
+        and carga != "sob_demanda"
+    ):
+        erros.append(f"uso.carga deve ser sob_demanda para {classe}")
+    return erros
+
 
 def validar(recursos):
     erros = []
@@ -49,7 +84,13 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
     """Retorna achados; ausência de registro é reportada, não inventada."""
     hoje = hoje or date.today()
     erros = []
-    registros = catalogo.get("documentos", [])
+    if not isinstance(catalogo, dict):
+        return ["catálogo: raiz deve ser um objeto"]
+    if "documentos" not in catalogo:
+        return ["documentos: coleção ausente"]
+    registros = catalogo["documentos"]
+    if not isinstance(registros, list):
+        return ["documentos: coleção deve ser uma lista"]
     por_caminho = {}
     for indice, item in enumerate(registros):
         if not isinstance(item, dict):
@@ -62,36 +103,91 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
         if caminho in por_caminho:
             erros.append(f"{caminho}: registro duplicado")
         por_caminho[caminho] = item
-        for campo in DOC_FIELDS:
-            if item.get(campo) in (None, ""):
+        curadoria = item.get("curadoria")
+        erros.extend(f"{caminho}: {erro}" for erro in validar_uso(item))
+        if curadoria not in (None, "pendente"):
+            erros.append(f"{caminho}: curadoria inválida: {curadoria}")
+        campos_texto = (
+            ("tipo", "evidencia")
+            if curadoria == "pendente"
+            else ("tipo", "maturidade", "proprietario", "revisado_em", "evidencia")
+        )
+        for campo in campos_texto:
+            valor = item.get(campo)
+            if valor is None or valor == "":
                 erros.append(f"{caminho}: metadado ausente: {campo}")
-        if item.get("tipo") and item["tipo"] not in TIPOS:
-            erros.append(f"{caminho}: tipo inválido: {item['tipo']}")
-        if item.get("maturidade") and item["maturidade"] not in MATURIDADES:
-            erros.append(
-                f"{caminho}: maturidade inválida: {item['maturidade']}"
-            )
-        revisado = item.get("revisado_em")
+            elif not isinstance(valor, str) or not valor.strip():
+                erros.append(f"{caminho}: metadado inválido: {campo}")
         intervalo = item.get("revisar_em_dias")
-        if revisado and intervalo:
-            try:
-                data = date.fromisoformat(revisado)
-                if not isinstance(intervalo, int) or intervalo < 1:
-                    raise ValueError
-                if data + timedelta(days=intervalo) < hoje:
+        if curadoria != "pendente":
+            if intervalo is None:
+                erros.append(f"{caminho}: metadado ausente: revisar_em_dias")
+            elif (
+                isinstance(intervalo, bool)
+                or not isinstance(intervalo, int)
+                or intervalo < 1
+            ):
+                erros.append(f"{caminho}: revisar_em_dias inválido")
+        referencias = item.get("referencias", [])
+        if not isinstance(referencias, list):
+            erros.append(f"{caminho}: referências devem ser uma lista")
+            referencias = []
+        if curadoria == "pendente":
+            if not referencias:
+                erros.append(f"{caminho}: curadoria pendente sem referências")
+            for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
+                if item.get(campo) not in (None, ""):
                     erros.append(
-                        f"{caminho}: revisão vencida desde "
-                        f"{data + timedelta(days=intervalo)}"
+                        f"{caminho}: curadoria pendente não pode declarar {campo}"
                     )
+        tipo = item.get("tipo")
+        if tipo is not None and (
+            not isinstance(tipo, str) or tipo not in TIPOS
+        ):
+            erros.append(f"{caminho}: tipo inválido: {tipo}")
+        maturidade = item.get("maturidade")
+        if maturidade is not None and (
+            not isinstance(maturidade, str) or maturidade not in MATURIDADES
+        ):
+            erros.append(f"{caminho}: maturidade inválida: {maturidade}")
+        revisado = item.get("revisado_em")
+        data_revisao = None
+        if revisado is not None:
+            try:
+                if not isinstance(revisado, str):
+                    raise ValueError
+                data_revisao = date.fromisoformat(revisado)
             except (TypeError, ValueError):
-                erros.append(
-                    f"{caminho}: revisado_em ou revisar_em_dias inválido"
-                )
-        for referencia in item.get("referencias", []):
+                erros.append(f"{caminho}: revisado_em inválido")
+        if (
+            curadoria != "pendente"
+            and isinstance(intervalo, int)
+            and not isinstance(intervalo, bool)
+            and intervalo >= 1
+            and data_revisao is not None
+            and data_revisao + timedelta(days=intervalo) < hoje
+        ):
+            erros.append(
+                f"{caminho}: revisão vencida desde "
+                f"{data_revisao + timedelta(days=intervalo)}"
+            )
+        referencias_vistas = set()
+        destinos_vistos = {}
+        for referencia in referencias:
             if not isinstance(referencia, str) or not referencia.strip():
                 erros.append(f"{caminho}: referência inválida")
                 continue
-            destino = (root / referencia).resolve()
+            if referencia in referencias_vistas:
+                erros.append(f"{caminho}: referência duplicada: {referencia}")
+                continue
+            referencias_vistas.add(referencia)
+            try:
+                destino = (root / referencia).resolve()
+            except (OSError, RuntimeError, ValueError):
+                erros.append(
+                    f"{caminho}: referência inválida ou não resolvível: {referencia}"
+                )
+                continue
             try:
                 destino.relative_to(root.resolve())
             except ValueError:
@@ -103,6 +199,15 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                 erros.append(
                     f"{caminho}: referência quebrada: {referencia}"
                 )
+                continue
+            referencia_anterior = destinos_vistos.get(destino)
+            if referencia_anterior is not None:
+                erros.append(
+                    f"{caminho}: referência equivalente duplicada: "
+                    f"{referencia} (mesmo destino de {referencia_anterior})"
+                )
+                continue
+            destinos_vistos[destino] = referencia
 
     knowledge = root / "knowledge"
     arquivos = {
@@ -140,9 +245,16 @@ def main():
         )
         if outros:
             raise SystemExit(1)
+    pendentes = sum(
+        item.get("curadoria") == "pendente"
+        for item in catalogo.get("documentos", [])
+    )
+    completos = len(catalogo.get("documentos", [])) - pendentes
+    sem_registro = sum("sem registro de metadados" in erro for erro in erros)
     print(
         f"catálogo de recursos ok: {len(recursos['recursos'])} recursos; "
-        f"documentos catalogados: {len(catalogo['documentos'])}"
+        f"documentos com metadados completos: {completos}; "
+        f"curadoria pendente: {pendentes}; sem registro: {sem_registro}"
     )
 
 

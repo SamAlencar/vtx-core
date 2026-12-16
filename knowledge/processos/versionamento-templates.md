@@ -33,3 +33,11 @@ A versão do marcador só muda quando a sincronização explícita aplica o arqu
 - [ ] Descrever impacto e migração para clientes existentes.
 - [ ] Testar bootstrap, sincronização explícita, verificação e lote.
 - [ ] Confirmar que nenhum fluxo atualiza clientes silenciosamente.
+
+## Versionamento individual dos quatro esqueletos
+
+Cada esqueleto possui seu próprio marcador SemVer em `templates/{projeto,api,site,web-next}/VERSION`. Esse número representa somente o esqueleto escolhido no bootstrap; não substitui `templates/VERSION`, que continua versionando o conjunto compartilhado aplicado pelo sincronizador.
+
+`templates/INVENTARIO.json` é a lista explícita de arquivos dos quatro esqueletos. Em `projeto`, os caminhos cujo destino pertence a `GERIDOS` são classificados como compartilhados; os demais arquivos desse esqueleto, e todos os arquivos de `api`, `site` e `web-next`, são versionados individualmente. O teste compara o manifesto com o sistema de arquivos e falha para arquivo novo, removido, duplicado ou classificado incorretamente. Atualizar o inventário deliberadamente no mesmo PR de qualquer adição, remoção ou movimentação.
+
+Ao alterar um arquivo de esqueleto fora de `GERIDOS`, incrementar apenas a versão do esqueleto afetado e registrar no changelog a versão, arquivos/tipo, compatibilidade e migração manual. Mudanças em arquivos compartilhados continuam seguindo `templates/VERSION` e a rotina SemVer existente. A versão do esqueleto não atualiza clientes existentes: nenhum cliente é alterado silenciosamente.

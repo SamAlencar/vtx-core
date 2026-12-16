@@ -8,3 +8,17 @@ decisoes:
     respondido_em: "2026-12-12"
     evidencia: "conversa com o Samuel em 12/12/2026"
     decisao: "Segredos: .env local fora do Git para desenvolvimento, GitHub Secrets e Environments para CI e deploy, Bitwarden como cofre quando o .env não bastar. 1Password descartado por custo."
+  - id: A2-2026-001
+    data_pedido: "2026-12-14"
+    pedido: "Samuel decidiu antecipar as fases F10 e F11 imediatamente, sem aguardar três clientes pagantes."
+    respondido_em: "2026-12-14"
+    resposta: "Aprovada a retirada exclusiva do gatilho de três clientes pagantes das tarefas F10/F11. Permanecem válidas as dependências internas e os demais portões de aprovação, custo, segurança e decisão do Samuel já registrados em cada tarefa."
+    resultado: aprovada
+    evidencia: "backlog/2026-12-14.yaml"
+  - id: A2-2026-002
+    data_pedido: "2026-12-14"
+    pedido: "Samuel definiu a base técnica da F13 e as decisões operacionais do repositório: proteção da main aplicada, repositório público por enquanto, backup por espelho privado gratuito, MCP vazio e preview do site gratuito."
+    respondido_em: "2026-12-14"
+    resposta: "Aprovada a liberação exclusiva da base técnica F13 (VTX-143–154, 157, 159, 163 e 164) e do trabalho de evidência do ruleset em VTX-250. Permanecem aguardando VTX-158 (SEO), VTX-160 (termos/LGPD), VTX-161 (alpha), VTX-162 (fine-tuning) e VTX-165 (métricas SaaS); também permanecem aguardando os itens F13 não incluídos na liberação. Repositório público por enquanto; backup por espelho privado gratuito; MCP permanece vazio; preview do site somente gratuito. A proteção ativa da main foi verificada por ruleset, mas VTX-250 não é concluída: ainda faltam os controles de revisão/resolução de conversas e evidência de recusa de push direto."
+    resultado: aprovada
+    evidencia: "backlog/2026-12-14.yaml"

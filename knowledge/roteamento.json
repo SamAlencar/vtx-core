@@ -498,6 +498,36 @@
       "prompt": "executar-tarefa"
     },
     {
+      "caminho": "knowledge/processos/concorrencia-e-filas.md",
+      "gatilhos": [
+        "coordenar tarefas concorrentes",
+        "organizar fila de tarefas",
+        "evitar deadlock entre tarefas"
+      ],
+      "palavras_chave": [
+        "concorrência",
+        "filas",
+        "locks",
+        "deadlock",
+        "timeout",
+        "retry",
+        "quarentena"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "tarefas e recursos exclusivos identificados"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-15",
+      "exemplo_canonico": "tests/test_concorrencia_tarefas.py",
+      "quando_nao_usar": "Não substitui isolamento entre clientes, autorização ou implementação de broker/fila distribuída.",
+      "prompt": "executar-tarefa"
+    },
+    {
       "caminho": "knowledge/processos/capacidade-e-escalacao.md",
       "gatilhos": [
         "saber meu limite de contexto",
@@ -645,6 +675,258 @@
       "exemplo_canonico": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md",
       "quando_nao_usar": "Não comprova ausência de segredos em arquivos não versionados, outros repositórios ou commits posteriores.",
       "prompt": "auditar-repositorio"
+    },
+    {
+      "caminho": "knowledge/operacao/contas-de-servico.md",
+      "gatilhos": [
+        "login em ferramenta externa",
+        "conta de serviço",
+        "identidade técnica"
+      ],
+      "palavras_chave": [
+        "service principal",
+        "OIDC",
+        "OAuth",
+        "menor privilégio",
+        "offboarding"
+      ],
+      "papel": "devops-sre",
+      "stack": [
+        "OAuth",
+        "OIDC",
+        "GitHub",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "ferramenta e finalidade identificadas",
+        "A2 antes de autenticar"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-15",
+      "exemplo_canonico": "knowledge/operacao/contas-de-servico.md",
+      "quando_nao_usar": "Não autoriza criar contas, conceder permissões ou autenticar sem aprovação A2.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/processos/contrato-execucao-agentes.md",
+      "gatilhos": [
+        "definir ciclo de vida de tarefa entre agentes",
+        "aceitar ou rejeitar transferência de tarefa",
+        "cancelar ou retomar tarefa delegada"
+      ],
+      "palavras_chave": [
+        "máquina de estados",
+        "ciclo de vida",
+        "aceite",
+        "rejeição",
+        "cancelamento",
+        "retomada",
+        "idempotência",
+        "event_id"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "tarefa e agentes emissor/receptor identificados"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-15",
+      "exemplo_canonico": "tests/test_ciclo_vida_agentes.py",
+      "quando_nao_usar": "Não substitui o schema de handoff da VTX-253, retry/timeout da VTX-177 nem persistência transacional do adaptador de produção.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/processos/orquestracao-cursor.md",
+      "gatilhos": [
+        "orquestrar issues e agentes de nuvem",
+        "labels por tipo de projeto",
+        "despachar agente de nuvem"
+      ],
+      "palavras_chave": [
+        "orquestração",
+        "issues",
+        "labels",
+        "agentes de nuvem",
+        "cursor",
+        "tipo de projeto"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "GitHub",
+        "Cursor",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "projeto triado com tipo principal definido"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/processos/orquestracao-cursor.md",
+      "quando_nao_usar": "Não cria labels, contas nem agentes; não substitui o fluxo especializado do tipo de projeto.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/processos/ambiente-agentes-nuvem.md",
+      "gatilhos": [
+        "configurar ambiente de nuvem do agente",
+        "environment.json do cursor",
+        "segredos e permissões do agente de nuvem"
+      ],
+      "palavras_chave": [
+        "ambiente de nuvem",
+        "environment.json",
+        "cursor",
+        "segredos",
+        "permissões",
+        "egress",
+        "mcp"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "Cursor",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "repositório com lockfile e suíte executável sem credencial"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "tests/test_ambiente_nuvem.py",
+      "quando_nao_usar": "Não cria conta, ambiente nem segredo no provedor; a prova do PR verde no produto é do Samuel (VTX-062) e o piloto no editor é a VTX-279.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/importacao-arquivos.md",
+      "gatilhos": [
+        "importar DWG DXF PDF DOCX XLSX",
+        "extrair texto de arquivo importado",
+        "matriz de licenças de importação"
+      ],
+      "palavras_chave": [
+        "importação",
+        "dwg",
+        "dxf",
+        "pdf",
+        "docx",
+        "xlsx",
+        "extração",
+        "licença"
+      ],
+      "papel": "dev-backend",
+      "stack": [
+        "Python",
+        "biblioteca padrão"
+      ],
+      "pre_requisitos": [
+        "arquivo dentro do teto de tamanho do extrator"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/engenharia/importacao-arquivos.md",
+      "quando_nao_usar": "Não converte DWG, não faz OCR e não executa macro, fórmula ou link externo do arquivo.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/ia/evals.md",
+      "gatilhos": [
+        "avaliar modelo de IA que modela IFC",
+        "trocar modelo ou prompt de modelagem",
+        "detectar regressão em evals IFC"
+      ],
+      "palavras_chave": [
+        "evals",
+        "IFC",
+        "IDS",
+        "regressão",
+        "modelo",
+        "prompt",
+        "qualidade da IA"
+      ],
+      "papel": "revisor",
+      "stack": [
+        "Python",
+        "IFC",
+        "IDS",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "IFCs resultantes dos pedidos de referência"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "scripts/evals_ifc.py",
+      "quando_nao_usar": "Não substitui conformidade IDS completa nem revisão do projetista.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/bim/comentarios-notificacoes.md",
+      "gatilhos": [
+        "comentar no modelo 3D",
+        "tópico BCF ancorado",
+        "notificar andamento do modelo"
+      ],
+      "palavras_chave": [
+        "BCF",
+        "comentário",
+        "GlobalId",
+        "vista",
+        "notificação",
+        "opt-out"
+      ],
+      "papel": "especialistas",
+      "stack": [
+        "Markdown",
+        "IFC",
+        "BCF",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "modelo IFC versionado com GlobalId estável"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/engenharia/bim/comentarios-notificacoes.md",
+      "quando_nao_usar": "Não envia e-mail nem substitui o visualizador; transporte e persistência são do projeto adotante.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/conformidade/ia-privacidade.md",
+      "gatilhos": [
+        "privacidade em IA",
+        "retenção zero ZDR",
+        "não treino do provedor",
+        "minimização de dados no prompt"
+      ],
+      "palavras_chave": [
+        "privacidade",
+        "LGPD",
+        "ZDR",
+        "retenção zero",
+        "não treino",
+        "minimização",
+        "BYOK",
+        "prompt"
+      ],
+      "papel": "especialistas",
+      "stack": [
+        "Markdown",
+        "Python",
+        "LGPD"
+      ],
+      "pre_requisitos": [
+        "classe do dado definida",
+        "registro do provedor conferido na fonte"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/conformidade/ia-privacidade.md",
+      "quando_nao_usar": "Não aprova provedor nem substitui DPA/ZDR reais; contratação é decisão do Samuel.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -717,6 +999,10 @@
       "esperado": "knowledge/processos/fluxo-entre-agentes.md"
     },
     {
+      "consulta": "coordenar tarefas concorrentes filas locks deadlock timeout",
+      "esperado": "knowledge/processos/concorrencia-e-filas.md"
+    },
+    {
       "consulta": "saber meu limite de contexto capacidade do agente escalação",
       "esperado": "knowledge/processos/capacidade-e-escalacao.md"
     },
@@ -735,17 +1021,41 @@
     {
       "consulta": "Gitleaks histórico Git segredos credenciais varredura completa",
       "esperado": "knowledge/seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md"
+    },
+    {
+      "consulta": "login em ferramenta externa com conta de serviço identidade técnica OIDC OAuth",
+      "esperado": "knowledge/operacao/contas-de-servico.md"
+    },
+    {
+      "consulta": "máquina de estados ciclo de vida tarefa agentes aceite rejeição cancelamento retomada idempotência",
+      "esperado": "knowledge/processos/contrato-execucao-agentes.md"
+    },
+    {
+      "consulta": "orquestrar issues com labels e agentes de nuvem por tipo de projeto",
+      "esperado": "knowledge/processos/orquestracao-cursor.md"
+    },
+    {
+      "consulta": "configurar environment.json agente de nuvem segredos permissões egress mcp desligado",
+      "esperado": "knowledge/processos/ambiente-agentes-nuvem.md"
+    },
+    {
+      "consulta": "importar DWG DXF PDF DOCX XLSX e extrair texto com licença registrada",
+      "esperado": "knowledge/engenharia/importacao-arquivos.md"
+    },
+    {
+      "consulta": "avaliar qualidade da IA evals modelagem IFC IDS regressão trocar modelo prompt",
+      "esperado": "knowledge/engenharia/ia/evals.md"
+    },
+    {
+      "consulta": "comentário BCF ancorado em elemento e vista com notificação e opt-out no modelo 3D",
+      "esperado": "knowledge/engenharia/bim/comentarios-notificacoes.md"
+    },
+    {
+      "consulta": "checklist de privacidade para provedor de IA com retenção zero e minimização no prompt",
+      "esperado": "knowledge/conformidade/ia-privacidade.md"
     }
   ],
   "fora_roteamento": [
-    {
-      "caminho": "knowledge/INDEX.md",
-      "motivo": "Índice de navegação da base; os destinos estão cadastrados separadamente."
-    },
-    {
-      "caminho": "knowledge/ROADMAP.md",
-      "motivo": "Plano de evolução e status; não é procedimento técnico para roteamento de tarefas."
-    },
     {
       "caminho": "knowledge/design/principios-de-ux.md",
       "motivo": "Referência especializada de UX/design, acionada em tarefas de interface."
@@ -763,8 +1073,16 @@
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
     },
     {
+      "caminho": "knowledge/engenharia/testes-ponta-a-ponta.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
       "caminho": "knowledge/engenharia/ia/funcoes-de-dominio.md",
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/engenharia/ia/medicao-tokens-byok.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto e permanece acessível pelo INDEX."
     },
     {
       "caminho": "knowledge/engenharia/ia/orquestracao-llm.md",
@@ -783,16 +1101,16 @@
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
     },
     {
+      "caminho": "knowledge/engenharia/assinaturas-saas-br.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
       "caminho": "knowledge/engenharia/pagamentos.md",
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
     },
     {
       "caminho": "knowledge/engenharia/verificacao-rapida.md",
       "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto."
-    },
-    {
-      "caminho": "knowledge/ferramentas/README.md",
-      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
     },
     {
       "caminho": "knowledge/ferramentas/avaliacoes/graphify.md",
@@ -859,6 +1177,10 @@
       "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
     },
     {
+      "caminho": "knowledge/ferramentas/README.md",
+      "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
+    },
+    {
       "caminho": "knowledge/ferramentas/revisao-periodica.md",
       "motivo": "Referência específica de fornecedor ou catálogo; descoberta pelo catálogo de ferramentas e pelo documento transversal de bibliotecas."
     },
@@ -875,8 +1197,8 @@
       "motivo": "Material de gestão especializado, acionado pelo planejamento e pelo papel de produto/orquestração."
     },
     {
-      "caminho": "knowledge/operacao/contas-de-servico.md",
-      "motivo": "Runbook ou referência operacional especializada; a entrada geral é observabilidade/backup e o incidente direciona ao procedimento específico."
+      "caminho": "knowledge/INDEX.md",
+      "motivo": "Índice de navegação da base; os destinos estão cadastrados separadamente."
     },
     {
       "caminho": "knowledge/operacao/contas-e-acessos.md",
@@ -959,6 +1281,10 @@
       "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
     },
     {
+      "caminho": "knowledge/processos/evals-ambiente-agente.md",
+      "motivo": "Procedimento de processo especializado; a entrada transversal é cartão de partida, pacote de contexto ou capacidade e escalação."
+    },
+    {
       "caminho": "knowledge/processos/metricas-software-house.md",
       "motivo": "Procedimento de processo especializado; a entrada transversal é fluxo entre agentes, governança, capacidade ou porta de produção."
     },
@@ -999,6 +1325,10 @@
       "motivo": "Documento específico de projeto interno, não orientação transversal reutilizável."
     },
     {
+      "caminho": "knowledge/ROADMAP.md",
+      "motivo": "Plano de evolução e status; não é procedimento técnico para roteamento de tarefas."
+    },
+    {
       "caminho": "knowledge/seguranca/auditoria-de-acessos.md",
       "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
     },
@@ -1027,6 +1357,10 @@
       "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
     },
     {
+      "caminho": "knowledge/seguranca/sandbox-codigo-ia.md",
+      "motivo": "Política especializada de sandbox, consultada diretamente a partir da tarefa VTX-147 e da política geral de desenvolvimento seguro; não é ponto de entrada transversal."
+    },
+    {
       "caminho": "knowledge/seguranca/supply-chain.md",
       "motivo": "Procedimento especializado de segurança; a entrada geral é desenvolvimento-seguro e a tarefa direciona ao controle específico."
     },
@@ -1047,11 +1381,11 @@
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
     },
     {
-      "caminho": "knowledge/templates/historia-de-usuario.md",
-      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+      "caminho": "knowledge/templates/cursor/hooks.md",
+      "motivo": "Guia dos guardrails locais do Cursor; o agente chega a ele pelo guia de regras do Cursor ou ao alterar .cursor/hooks.json e scripts/hooks/."
     },
     {
-      "caminho": "knowledge/templates/memoria-projeto/README.md",
+      "caminho": "knowledge/templates/historia-de-usuario.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
     },
     {
@@ -1068,6 +1402,10 @@
     },
     {
       "caminho": "knowledge/templates/memoria-projeto/padroes.md",
+      "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/templates/memoria-projeto/README.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
     },
     {
@@ -1089,6 +1427,50 @@
     {
       "caminho": "knowledge/templates/vscode/README.md",
       "motivo": "Modelo de preenchimento; o agente chega ao template pelo procedimento ou pacote do projeto."
+    },
+    {
+      "caminho": "knowledge/engenharia/saas-multitenant-auth.md",
+      "motivo": "Referência especializada de engenharia; é selecionada após arquitetura, requisitos ou QA conforme o assunto e permanece acessível pelo INDEX."
+    },
+    {
+      "caminho": "knowledge/exemplos/README.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/01-endpoint-autorizado-rls.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/02-formulario-acessivel.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/03-webhook-idempotente-job-retry.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/04-migracao-e-rollback.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/exemplos/05-validacao-ifc.md",
+      "motivo": "Exemplo especializado de padrão recorrente (VTX-268); selecionado pelo README de exemplos após arquitetura, requisitos ou QA conforme o assunto."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/auth.md",
+      "motivo": "Receita de domínio especializada de autenticação (VTX-274); é selecionada após a decisão de arquitetura/auth do projeto, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/pagamentos-br.md",
+      "motivo": "Receita de domínio especializada de pagamentos BR (VTX-274); é selecionada após a decisão de provedor/checkout do projeto, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/ifc.md",
+      "motivo": "Receita de domínio especializada IFC/BIM (VTX-274); é selecionada após arquitetura ou requisito BIM do projeto, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/ferramentas/receitas/diagramas.md",
+      "motivo": "Receita de domínio especializada de diagramas (VTX-274); é selecionada quando o documento ou projeto pede diagrama, não pelo roteador geral."
     }
   ]
 }

@@ -248,3 +248,7 @@ Para itens `descartado` ou `depreciado`, `motivo_rejeicao` e `substituto` são o
 A suíte `tests/test_recursos.py`, executada pelo job `unittest` do CI, valida estrutura, campos condicionais, datas, SPDX, pin, evidência, receita, justificativa de descarte, teto de 90 dias para a próxima revisão e existência de cada exemplo local. O teste valida o contrato do registro; não afirma que executou ou auditou funcionalmente cada upstream.
 
 Política operacional: revisão seguinte em até 90 dias; qualquer upgrade pago, nova credencial, permissão de escrita ou envio de dados a terceiros exige aprovação A2. A ausência de pin, licença, auditoria ou receita impede a adoção.
+
+### 3.17 Domínios auth, pagamentos BR, IFC e diagramas (VTX-274, 2026-12-16)
+
+Cada domínio tem opção adotada ou decisão explícita de não adotar, com receita e próxima revisão em 2027-03-16: [auth](receitas/auth.md) (Supabase Auth com restrições + jose; Auth.js e Better Auth não adotados agora), [pagamentos BR](receitas/pagamentos-br.md) (Stripe principal e Mercado Pago alternativa, ambos com restrições e só em modo de teste para agentes), [IFC](receitas/ifc.md) (IfcOpenShell LGPL-3.0, web-ifc MPL-2.0 e That Open MIT, todos com restrições e pins das skills) e [diagramas](receitas/diagramas.md) (diagramas editoriais adotado; Mermaid segue em avaliação). Registros em `recursos.yaml`; evidência em `docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md`. Nada entra em cliente só por estar no catálogo: ADR e piloto isolado antes de dado real, dinheiro real ou modelo de cliente.

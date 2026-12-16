@@ -1,4 +1,4 @@
-"""VTX-135: piloto do Trail-code documentado, com sandbox isolado e sem init/--deep."""
+"""VTX-135/186: piloto do Trail-code, A/B medido e decisão MCP, sem init/--deep."""
 from __future__ import annotations
 
 import re
@@ -69,6 +69,34 @@ class TestPilotoTrailCode(unittest.TestCase):
         self.assertRegex(resumo, r"\d+ nodes")
         self.assertRegex(resumo, r"\d+ edges")
         self.assertRegex(resumo, r"parsed: \d+ of \d+ files")
+
+    def test_ab_medido_e_decisao_mcp_registrados(self):
+        texto = DOC.read_text(encoding="utf-8")
+        for trecho in (
+            "VTX-186",
+            "19.925",
+            "3.563",
+            "82,1%",
+            "manter as restrições",
+            "VTX-282",
+            "A2-2026-002",
+            "medir_ab.py",
+            "ab-medida-2026-12-16.json",
+        ):
+            self.assertIn(trecho, texto)
+        self.assertTrue(
+            (SANDBOX / "scripts/medir_ab.py").is_file()
+        )
+        self.assertTrue(
+            (SANDBOX / "exemplos/ab-medida-2026-12-16.json").is_file()
+        )
+        self.assertTrue(
+            (
+                RAIZ
+                / "docs/evidencias"
+                / "vtx-186-ab-trail-code-2026-12-16.md"
+            ).is_file()
+        )
 
     def test_index_aponta_para_o_piloto(self):
         index = (RAIZ / "knowledge/INDEX.md").read_text(encoding="utf-8")

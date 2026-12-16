@@ -25,6 +25,7 @@ LIMITE_CHARS = 6000
 # Classificações explícitas e justificadas na matriz de capacidade.
 # Não inferir perfil de uma tarefa desconhecida apenas pelo tamanho P/M/G.
 PERFIL_POR_TAREFA = {
+    "VTX-283": ("pequeno", "até ~32 mil tokens", "exercício de onboarding delimitado, pacote fechado e verificação automática; não classifica as remediações das ressalvas"),
     "VTX-263": ("pequeno", "até ~32 mil tokens", "escopo fechado e verificação automática"),
     "VTX-264": ("pequeno", "até ~32 mil tokens", "pacote fechado e verificação automática"),
     "VTX-266": ("médio", "~64 a 128 mil tokens", "avalia licença, manutenção, segurança e compatibilidade"),
@@ -44,7 +45,7 @@ PERFIL_POR_TAREFA = {
 
 def _aceite(t):
     notas = t.get("notas", "") or ""
-    m = re.search(r"Aceite:\s*(.+)", notas, re.DOTALL)
+    m = re.search(r"Aceite:\s*(.*?)(?=\n\s*\n|\Z)", notas, re.DOTALL)
     if not m:
         raise SystemExit(f"{t['id']}: sem aceite nas notas; pacote recusado")
     return m.group(1).strip()
@@ -70,6 +71,7 @@ def pacote(tarefa_id, tarefas, responsavel=None):
     )
     linhas = [f"# Pacote de contexto: {t['id']} {t.get('titulo','')}",
               f"Status no mestre: {t.get('status','?')} | Prioridade: {t.get('prioridade','?')}",
+              f"Responsável cadastrado: {responsavel or t.get('responsavel')}",
               f"Papel: {papel} (leia agents/{papel}.md)",
               f"Entregável: {t.get('entregavel','-')}",
               f"Perfil recomendado: {perfil_texto}",
