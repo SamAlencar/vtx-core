@@ -85,3 +85,39 @@ Os testes estão em `tests/test_telemetria.py` e cobrem os campos, a PII, a soma
 - Supabase, Logging: https://supabase.com/docs/guides/telemetry/logs
 - pino, redação: https://getpino.io/#/docs/redaction
 - GlitchTip (open source): https://glitchtip.com/
+
+## 5c. Correlação da execução ao handoff e ao PR (VTX-296)
+
+A correlação não cria um segundo log nem duplica tokens, custo ou duração: a fonte da execução continua sendo a linha JSONL de [VTX-179](../../core/agente/telemetria.py), com `run_id` e `trace_id`. Esses identificadores opacos acompanham o trabalho até o handoff e a revisão no GitHub.
+
+### Contrato de propagação
+
+1. **Execução:** `Telemetria.execucao()` gera `run_id` único e mantém o `trace_id` recebido (ou gera um quando ausente). O par identifica a execução; não reutilize `run_id` em outra execução.
+2. **Handoff:** quando a passagem decorre de uma execução de agente, inclua no payload validado o objeto `correlacao` com ambos os identificadores. Preserve os valores literalmente; não gere IDs novos no agente receptor. Handoffs manuais/sem execução instrumentada podem omitir o objeto. O schema rejeita campos extras, valores vazios e identificadores com espaços ou quebras de linha (padrão `^\S+$`), para o bloco do PR não ser forjado por injeção de linhas.
+3. **PR:** inclua no corpo do PR um bloco `Rastreabilidade da execução` com `run_id`, `trace_id`, URL do handoff e SHA completo do commit que contém a entrega. O SHA deve ser obtido do GitHub para a HEAD efetivamente entregue; não use branch, título ou SHA abreviado como substituto.
+4. **Reconstrução:** partindo do `run_id` é possível localizar a linha de telemetria, o handoff e o PR/commit. O `trace_id` confirma a continuidade do trace. O PR deve apontar para o commit exato; após novo commit, atualize o bloco antes de solicitar revisão.
+5. **Integridade:** não coloque prompts, mensagens, conteúdo de cliente, tokens, credenciais ou PII no bloco. IDs de correlação não são autorização e não alteram A1/A2/A3, revisão, merge ou publicação.
+
+Exemplo de objeto aditivo no handoff:
+
+```yaml
+correlacao:
+  run_id: "run-opaque-01"
+  trace_id: "trace-opaque-01"
+```
+
+Bloco recomendado no corpo do PR:
+
+```text
+### Rastreabilidade da execução
+- run_id: run-opaque-01
+- trace_id: trace-opaque-01
+- handoff: https://github.com/ORG/REPO/blob/COMMIT/caminho/handoff.yaml
+- commit: 0123456789abcdef0123456789abcdef01234567
+```
+
+O exemplo é ilustrativo: substitua todos os valores por referências reais antes de abrir/revisar o PR. Nunca invente URL ou SHA. Se houver mais de uma execução contribuindo para o PR, registre um bloco por execução, sem colapsar IDs diferentes.
+
+### Verificação
+
+`tests/test_correlacao_handoff_pr.py` percorre uma execução sintética, valida o handoff com o schema oficial e reconstrói a ligação com PR/commit usando o mesmo par de IDs. Também verifica que a correlação não carrega segredo/PII e que IDs divergentes ou metadados incompletos não formam uma cadeia válida.
