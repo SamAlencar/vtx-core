@@ -1602,7 +1602,15 @@ tarefas:
     Nenhuma conta, bucket, chave, serviço ou plano foi criado. Sem upload real,
     medição, backup externo ou restauração; testes locais não executados por
     ausência de DNS no sandbox. Aguardar CI integral e revisão independente
-    na HEAD exata; VTX-154 permanece em andamento/parcial.
+    na HEAD exata; VTX-154 permanece em andamento/parcial. Incremento
+    preparatório no PR em elaboração: adaptador concreto supabase-js com
+    cliente autenticado para membership/RLS/reserva/liberação e cliente
+    service_role isolado para URLs assinadas; testes sintéticos e runbook.
+    Nenhuma chamada externa ou credencial incluída. CI ainda deve validar a
+    HEAD final. Persistência real, RLS comportamental, concorrência e
+    upload/download sintéticos continuam bloqueados pelo projeto Supabase
+    Free de desenvolvimento não identificado; Cloudflare Pages só será
+    necessário para validação hospedada posterior.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

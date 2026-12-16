@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.8.0 — 2026-12-15
+
+- Adicionado adaptador Supabase Storage que separa cliente autenticado (membership, RLS e RPCs de reserva/liberação) de cliente privilegiado (somente emissão de URLs assinadas), com testes sintéticos. A conexão e a persistência reais permanecem pendentes.
+
 ## 1.7.0 — 2026-12-15
 
 - Adicionada configuração Supabase local e ensaio pgTAP para o contrato de armazenamento VTX-154: tabelas, RLS forçada, bucket privado, políticas e privilégios das RPCs. A execução PostgreSQL real permanece pendente.

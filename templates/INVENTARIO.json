@@ -76,7 +76,7 @@
     },
     "api": {
       "diretorio": "api",
-      "versao": "1.7.0",
+      "versao": "1.8.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -148,7 +148,9 @@
         "tsconfig.build.json",
         "tsconfig.json",
         "VERSION",
-        "vitest.config.mts"
+        "vitest.config.mts",
+        "src/armazenamento/supabase-adapter.ts",
+        "tests/supabase-adapter-vtx154.test.ts"
       ]
     },
     "site": {
