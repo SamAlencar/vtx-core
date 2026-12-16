@@ -1,0 +1,30 @@
+{
+  "operacoes": [
+    {
+      "ambiente": "dev",
+      "conta_servico": "svc-vtx-core-dev-executor",
+      "escopo": [
+        "presenca:verificar"
+      ],
+      "finalidade": "Smoke test de presença de credencial injetada sem expor o valor",
+      "nome": "verificar-presenca",
+      "origem": "Modelo de referência da VTX-289; nenhuma conta, credencial ou Secret real criado ou associado",
+      "projeto": "vtx-core",
+      "revisao_ate": "2027-06-30",
+      "variavel": "VTX_EXECUTOR_SMOKE_TOKEN"
+    },
+    {
+      "ambiente": "dev",
+      "conta_servico": "svc-vtx-core-dev-executor",
+      "escopo": [
+        "desafio:assinar"
+      ],
+      "finalidade": "Prova de uso por HMAC de desafio sem expor o valor",
+      "nome": "assinar-desafio",
+      "origem": "Modelo de referência da VTX-289; nenhuma conta, credencial ou Secret real criado ou associado",
+      "projeto": "vtx-core",
+      "revisao_ate": "2027-06-30",
+      "variavel": "VTX_EXECUTOR_SMOKE_TOKEN"
+    }
+  ]
+}
