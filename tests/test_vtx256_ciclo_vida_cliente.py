@@ -77,7 +77,7 @@ class TestCicloVidaCliente(unittest.TestCase):
                     "Acessos ao repositório",
                     "Domínio, DNS e certificados",
                     "Contas de serviço",
-                    "segredos que a equipe conhecia rotacionados",
+                    "Segredos que a equipe conhecia rotacionados",
                     "N/A",
                     "justificativa objetiva",
                     "não mantém acesso",
