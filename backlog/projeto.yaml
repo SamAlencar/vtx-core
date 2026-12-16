@@ -2670,6 +2670,15 @@ tarefas:
     VTX-249 permanece em andamento até evidência operacional pós-merge e
     confirmação do reflexo/alerta. Nenhum dispatch manual, deploy, publicação,
     leitura de token ou alteração no repositório painel-central foi realizado.
+    Atualização 2026-12-16 (main a77b266b, 60 pendentes; evidência em
+    docs/evidencias/vtx-249-operacional-2026-12-16.md): run agendado interno
+    49632541024 success executou o verificador pós-merge; run agendado externo
+    do painel-central 49729066484 success publicou JSON com fonte na API do
+    vtx-core/backlog, total 302 e diário 2026-12-16 conferindo; verificador
+    local ok com aviso de defasagem feitos 199 x 209. Segue em andamento:
+    cadência do watchdog interno não comprovada (1 run em ~12 h, cron de
+    30 min; dono operação VTX/Devi) e reconferência da convergência de feitos
+    no próximo ciclo do painel (dono produtor VTX-249).
 - id: VTX-250
   titulo: 'Proteção de branch e portões do GitHub verificados'
   fase: F9

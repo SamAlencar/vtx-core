@@ -792,3 +792,28 @@ tarefas:
       aqui. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
       pessoal ou publicação. Produtor não mescla.
+  - id: VTX-249
+    titulo: "Painel-central: monitoramento de atualização e alerta de parada"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Evidência operacional pós-merge coletada somente leitura em
+      2026-12-16 sobre a main a77b266b (60 pendentes), registrada em
+      docs/evidencias/vtx-249-operacional-2026-12-16.md: run agendado
+      interno 49632541024 (2026-12-15T19:52:30Z, head 72c1e86c, success)
+      executou o verificador contra o backlog pós-merge; run agendado
+      externo do painel-central 49729066484 (2026-12-16T05:45:39Z,
+      success) publicou modulos/vtx.json com fonte declarada na API do
+      vtx-core/backlog, total 302 e diário 2026-12-16 conferindo com o
+      backlog atual. Verificador local: ok, sem alerta/vazamento, aviso
+      de defasagem feitos painel 199 x backlog 209 dentro do limite.
+      Testes locais test_verificar_painel + test_vtx249_workflow: 15 OK;
+      ROADMAP pelo gerador oficial com paridade e contagem inalterada.
+      Permanece em andamento, sem fechar: (1) cadência do watchdog
+      interno não comprovada (1 run agendado em ~12 h contra cron de
+      30 min) — dono operação VTX/Devi observando próximos ciclos, sem
+      dispatch; (2) reconferir convergência de feitos após o próximo
+      ciclo do painel — dono produtor VTX-249. Sem dispatch, deploy,
+      token novo, custo, segredo ou alteração externa. Produtor não
+      mescla.
