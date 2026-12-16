@@ -1072,13 +1072,29 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 103
-  status: a fazer
+  status: concluído
   tamanho: P
-  entregavel: 'vtx-acompanhamento/painel/conexoes.md'
+  entregavel: 'projects/vtx-acompanhamento/vtx-117-conexoes.md'
   depende_de:
   - VTX-116
   - VTX-090
-  notas: 'Alertas: quebrada, sem verificação > 48 h, expirando em 30 dias. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: >-
+    Aceite concluído: painel Markdown de conexões por projeto em
+    vtx-acompanhamento/painel/ (gerador/painel.py gera conexoes.md dos dois
+    manifestos VTX-115, somente leitura, fora da árvore Git, modo 0600, sem
+    segredo_ref), integrado nos PRs #4 (merge 219f5f74) e #5 (merge a3af12f8)
+    daquele repositório, com alertas de verificação há mais de 48 h e
+    expiração vencida/próxima em 30 dias pelo contrato temporal local; o
+    alerta de conexão quebrada, que nunca era emitido, foi fechado no PR #7
+    do vtx-acompanhamento (campo resultado ok/falha declarado pela origem) e
+    a evidência está em vtx-acompanhamento/painel/EVIDENCIA-VTX-117.md.
+    Validação com manifestos reais em 2026-12-16: 2 manifestos, 0 conexões
+    declaradas, nenhum alerta calculado; 21 testes sintéticos verdes.
+    Status, timestamp, expiração e resultado são declarados e não provam
+    conectividade ou saúde; fonte de observação real exige A2 próprio.
+    Relatório real não é versionado nem publicado (repositório público
+    temporariamente). A decisão A2-2026-001, respondida por Samuel em
+    14/12/2026, removeu somente o gatilho de 3 clientes pagantes.
 - id: VTX-095
   titulo: 'Plataforma: ADR da interface web com acesso restrito'
   fase: F11

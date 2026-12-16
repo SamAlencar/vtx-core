@@ -848,3 +848,36 @@ tarefas:
       custo, conta, segredo, dado pessoal ou publicação. ROADMAP
       somente pelo gerador oficial scripts/gerar_roadmap.py. Produtor
       não mescla.
+
+  - id: VTX-117
+    titulo: "Painel Markdown: conexões por projeto e alertas de conexão"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 87c7a988. O painel
+      de conexões já estava integrado em vtx-acompanhamento/painel/ pelos
+      PRs #4 (merge 219f5f74) e #5 (merge a3af12f8) daquele repositório:
+      gerador/painel.py gera conexoes.md dos dois manifestos VTX-115,
+      somente leitura, fora da árvore Git, modo 0600 e sem segredo_ref, com
+      alertas de verificação há mais de 48 h e expiração vencida/próxima em
+      30 dias pelo contrato temporal local; faltava reconciliar este backlog,
+      que seguia a fazer, e o alerta de conexão quebrada nunca era emitido
+      (status do manifesto só admite planejada, ativa ou desativada).
+      Lacuna fechada no PR #7 do vtx-acompanhamento: campo resultado
+      ok/falha declarado pela origem da observação, falha gera o alerta de
+      conexão quebrada, e evidência em painel/EVIDENCIA-VTX-117.md.
+      Validação com manifestos reais em 2026-12-16, saída fora da árvore e
+      não versionada: 2 manifestos lidos, 0 conexões declaradas, verificação
+      desconhecida e nenhum alerta calculado, sem número inventado; 21
+      testes sintéticos verdes (test_temporal, test_temporal_panel,
+      test_painel). Dependência VTX-090 em fechamento no PR #559 deste
+      repositório: mesclar depois dele ou ressincronizar. Limites: status,
+      timestamp, expiração e resultado são declarados e não provam
+      conectividade ou saúde; fonte de observação real, credencial ou
+      chamada externa exige A2 próprio; relatório real não versionado nem
+      publicado (repositório público temporariamente). ROADMAP somente pelo
+      gerador oficial scripts/gerar_roadmap.py. Sem A2 novo, custo, deploy,
+      publicação, segredo, dado pessoal ou mudança administrativa.
+      Produtor não mescla.
+    decisoes_a2: [A2-2026-001]
