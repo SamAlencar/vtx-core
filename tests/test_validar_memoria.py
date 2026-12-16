@@ -81,6 +81,11 @@ class TestContratoMemoria(unittest.TestCase):
             self.assertEqual(resultado.returncode, 0, resultado.stdout + resultado.stderr)
             memoria = destino / "docs/memoria"
             self.assertEqual(validar_memoria(memoria), [])
+            contexto = (memoria / "contexto-ativo.md").read_text(encoding="utf-8")
+            self.assertIn("- Estado: inativo", contexto)
+            self.assertIn("- Próximo passo exato:", contexto)
+            self.assertIn("- Não repetir:", contexto)
+            self.assertEqual(validar_checkpoint(memoria / "contexto-ativo.md"), [])
             for arquivo in memoria.glob("*.md"):
                 texto = arquivo.read_text(encoding="utf-8")
                 self.assertNotIn("- Responsável: <", texto)
@@ -89,7 +94,6 @@ class TestContratoMemoria(unittest.TestCase):
                 self.assertNotIn("- Data: AAAA-MM-DD", texto)
                 self.assertNotIn("- Desde: AAAA-MM-DD", texto)
                 self.assertIn("- Validade (dias): 180", texto)
-
 
     def test_checkpoint_ativo_exige_campos_de_handoff(self):
         path = self._arquivo(
@@ -147,6 +151,34 @@ class TestContratoMemoria(unittest.TestCase):
             self.assertIn("checkpoint ok", retomada.stdout)
             self.assertIn("Próximo passo: executar pytest e corrigir falhas", retomada.stdout)
 
+
+
+
+class TestCheckpointRejeicoes(unittest.TestCase):
+    def _arquivo(self, texto):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "contexto-ativo.md"
+        path.write_text(texto, encoding="utf-8")
+        return path
+
+    def test_estado_duplicado_e_rejeitado(self):
+        path = self._arquivo(
+            "# Contexto ativo\n- Estado: ativo\n- Estado: inativo\n"
+        )
+        self.assertTrue(any("exatamente um Estado" in e for e in validar_checkpoint(path)))
+
+    def test_atualizado_em_no_futuro_e_rejeitado(self):
+        path = self._arquivo(
+            "# Contexto ativo\n- Estado: ativo\n"
+            "- Incremento / tarefa: VTX-272\n"
+            "- Objetivo atual: validar retomada\n"
+            "- Feito com evidência: tests/test_validar_memoria.py\n"
+            "- Próximo passo exato: executar CI\n"
+            "- Não repetir: presumir uso real\n"
+            "- Bloqueios: nenhum\n- Atualizado em: 2999-01-01\n"
+        )
+        self.assertTrue(any("futuro" in e for e in validar_checkpoint(path)))
 
 if __name__ == "__main__":
     unittest.main()

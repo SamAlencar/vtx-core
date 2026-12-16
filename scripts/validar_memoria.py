@@ -3,6 +3,7 @@
 Uso:
   python scripts/validar_memoria.py <arquivo-ou-diretorio>
   python scripts/validar_memoria.py --template <arquivo-ou-diretorio>
+  python scripts/validar_memoria.py --checkpoint <contexto-ativo.md>
 """
 import re
 import sys
@@ -102,10 +103,10 @@ def validar_checkpoint(caminho):
         "Não repetir",
         "Bloqueios",
     )
-    estado = re.search(r"^- Estado: (ativo|inativo)\s*$", texto, re.MULTILINE)
-    if not estado:
-        return [f"{caminho}: Estado deve ser 'ativo' ou 'inativo'"]
-    if estado.group(1) == "inativo":
+    estados = re.findall(r"^- Estado: (ativo|inativo)\s*$", texto, re.MULTILINE)
+    if len(estados) != 1:
+        return [f"{caminho}: checkpoint exige exatamente um Estado 'ativo' ou 'inativo'"]
+    if estados[0] == "inativo":
         return []
     erros = []
     for campo in campos:
@@ -121,9 +122,12 @@ def validar_checkpoint(caminho):
         erros.append(f"{caminho}: checkpoint ativo exige exatamente um 'Atualizado em'")
     else:
         try:
-            date.fromisoformat(atualizado[0])
+            data = date.fromisoformat(atualizado[0])
         except ValueError:
             erros.append(f"{caminho}: 'Atualizado em' deve usar AAAA-MM-DD")
+        else:
+            if data > date.today():
+                erros.append(f"{caminho}: 'Atualizado em' no futuro ({atualizado[0]})")
     return erros
 
 
