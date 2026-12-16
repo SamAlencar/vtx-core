@@ -28,6 +28,16 @@ Preview e produção são A2 (Samuel): hospedagem, custo e quem recebe dado pess
 500 traz `traceId` na resposta; toda resposta traz `x-trace-id`. Procurar o mesmo valor em `trace_id` no log (JSON do pino em stdout, uma linha por requisição). O log não leva corpo de requisição, query string nem Authorization.
 - Banco: aplique `supabase/migrations/*.sql` no projeto (SQL editor ou CLI do Supabase) antes de ligar `DATABASE_URL`. Erro de conexão ou de permissão no banco vira 500 com `traceId`; confira `DATABASE_URL`, se o papel é membro de `authenticated` e se a migração foi aplicada. `permission denied for table itens` indica papel de login sem `grant authenticated`. SEV1/SEV2 geram postmortem curto em `docs/postmortems/AAAA-MM-DD-titulo.md` (criar a pasta no primeiro).
 
+## Armazenamento de objetos — VTX-154 (preparatório)
+
+- O adaptador `src/armazenamento/supabase-adapter.ts` recebe dois clientes Supabase já construídos: cliente do usuário com o JWT da sessão e cliente privilegiado `service_role`, exclusivamente server-side.
+- O cliente do usuário consulta membership/metadados sob RLS e executa as RPCs de reserva/liberação. O cliente privilegiado emite URLs assinadas de download após autorização. Nunca o exponha ao navegador.
+- `requestedBy` deve ser derivado da sessão validada, nunca do corpo da requisição. Não registrar nem persistir URLs assinadas; elas são segredos bearer temporários.
+- O cliente que envia o arquivo deve usar o `Content-Type` validado pela aplicação. A confirmação confiável recalcula SHA-256 e tamanho no backend.
+- Upload assinado está bloqueado: Supabase fixa sua validade em 2 horas, acima do teto atual de 10 minutos. Não relaxar o limite sem decisão explícita; considerar upload server-proxy ou revisão coordenada da reserva/expiração/limpeza.
+- Não habilitar o fluxo até identificar e validar um projeto Supabase de desenvolvimento, aplicar as migrações e executar pgTAP, RLS comportamental, concorrência e upload/download sintéticos. Não usar projeto de produção.
+- O adaptador não cria clientes, agenda expiração ou faz chamadas durante a construção. Sem configuração autorizada, manter a integração desligada.
+
 ## Dependências
 
 `npm audit --omit=dev` sem alerta antes de cada entrega, ou alerta registrado aqui com motivo e prazo.

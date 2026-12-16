@@ -182,6 +182,7 @@ tarefas:
       Incremento preparatório no PR #442: adaptador server-side injetável para chamar vtx_storage_expirar_reservas_lote, com validação de limite e contagem retornada; teste Vitest mockado e evidência própria. Não cria cliente Supabase, scheduler, worker nem execução automática. Sem serviço externo, chaves, custo, deploy, produção ou dado pessoal. VTX-154 permanece parcial; produtor não mescla.
 
       Incremento preparatório adicional: adicionado contrato pgTAP em templates/api/supabase/tests/vtx154_storage.test.sql para existência das quatro tabelas, RLS forçada, bucket privado/limite, políticas de leitura e privilégios de reserva/confirmação/expiração. Evidência: docs/evidencias/vtx-154-pgtap-preparacao-2026-12-15.md. A suíte requer Supabase local/CLI/Docker e ainda não foi executada; não comprova RLS comportamental, concorrência real ou persistência remota. Nome e project_ref do Supabase Free de desenvolvimento continuam necessários para a etapa remota autorizada; nome do Cloudflare Pages só para validação hospedada posterior. Sem chaves, serviços externos, custo, deploy, produção ou dados pessoais. VTX-154 permanece parcial; produtor não mescla.
+      Incremento preparatório no PR #484: adaptador concreto supabase-js com cliente autenticado (membership/RLS, reserva/liberação) e cliente service_role isolado para download assinado de até 5 minutos; upload assinado fail-closed porque a validade fixa de 2 horas do Supabase excede o teto de 10 minutos, sem relaxar o limite. Testes sintéticos e evidência em docs/evidencias/vtx-154-adaptador-supabase-2026-12-15.md. Falta decisão de Samuel sobre o upload (server-proxy mantendo 10 minutos ou revisão coordenada para 2 horas) e o nome/project_ref do Supabase Free de desenvolvimento para persistência real; Cloudflare Pages só para validação hospedada posterior. Sem conexão, chaves, custo, deploy, produção ou dado pessoal. VTX-154 permanece parcial; produtor não mescla.
 
   - id: VTX-293
     titulo: "Auditoria de uso de acessos"
@@ -464,7 +465,7 @@ tarefas:
   - id: VTX-275
     titulo: "Evals de ambiente com agente e contexto limitados"
     area: "Qualidade"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-orquestrador"
     notas: |
       Pacote completo do aceite mestre neste PR, base cf434ab2: método de
@@ -481,11 +482,44 @@ tarefas:
       scripts/evals_ambiente.py e testes tests/test_evals_ambiente.py;
       evidência em docs/evidencias/vtx-275-evals-ambiente-2026-12-15.md.
       Não medidos, sem inventar resultado: sucesso real de agente, tokens
-      reais, retrabalho (VTX-254 em revisão na base), violações ocorridas
-      e efeito dos cinco golden paths da VTX-268 (a fazer na base).
-      Parcial formal nomeada: fechamento pelo revisor independente neste
-      mesmo PR (diário concluído e ROADMAP só pelo gerador oficial),
-      pois o produtor trabalhou pela API com o clone bloqueado por aviso
-      de execução; ruff e suíte pelo CI na HEAD do PR. Sem A2, custo,
+      reais, efeito sobre retrabalho (VTX-254 concluída na main fd75024b
+      com linha de base geral de 3,70 commits/PR, sem separação por
+      condição de contexto), violações ocorridas e efeito dos cinco
+      golden paths da VTX-268 (a fazer). Revisão independente sincronizou
+      com a main fd75024b (conflito só neste diário, VTX-275 e VTX-254
+      preservadas, uma entrada cada), corrigiu as referências à VTX-254
+      em revisão e aplicou o fechamento formal neste mesmo PR: diário
+      concluído e ROADMAP regenerado somente pelo gerador oficial
+      scripts/gerar_roadmap.py no mesmo diff. VTX-275 concluída com
+      evidência, sujeita a CI verde e veredito independente na HEAD final
+      exata antes do merge sequencial. Sem A2, custo,
+      publicação, segredo, dado pessoal ou alteração administrativa.
+      Produtor não mescla.
+
+  - id: VTX-254
+    titulo: "Evals da operação de agentes"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote inteiro do aceite mestre: método completo em
+      knowledge/processos/evals-agentes.md (casos/dataset, critérios de
+      veredito, retrabalho atribuível, handoff incompleto, reabertura com
+      janela de seguimento de 7 dias e tempo por tarefa, com fórmula,
+      unidade, fonte, janela, baseline e tratamento de ausências),
+      registro por PR com 20 casos reais mesclados até a main 55ce5fe em
+      knowledge/processos/evals-agentes-registro.yaml, validador
+      fail-closed e cálculo reproduzível em scripts/evals_agentes.py,
+      testes em tests/test_evals_agentes.py e primeira linha de base em
+      docs/evidencias/vtx-254-evals-agentes-2026-12-15.md: retrabalho
+      atribuível 3,70 commits/PR (35 sincronizações, 39 correções),
+      rodada extra de veredito 6/20, handoff incompleto 2/20, CI final
+      verde 20/20, reabertura não observável (0/0) e tempo
+      abertura→merge mediano de 0,23 h como piso declarado, sem estimar
+      tempo desde o despacho. Fronteiras preservadas: indicadores da
+      empresa (VTX-288) e evals de ambiente (VTX-275) não redefinidos.
+      VTX-254 concluída com evidência, sujeita a CI verde e veredito
+      independente na HEAD final exata antes do merge sequencial;
+      ROADMAP regenerado somente pelo gerador oficial. Sem A2, custo,
       publicação, segredo, dado pessoal ou alteração administrativa.
       Produtor não mescla.

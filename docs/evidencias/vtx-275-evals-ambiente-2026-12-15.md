@@ -25,8 +25,12 @@ melhoria ou remoção decidida pela medição.
 
 ## Limites e dependências na base
 
-VTX-254 estava em revisão (PR #485) e VTX-268 `a fazer` na base: sucesso
-real de agente, tokens reais, retrabalho, violações ocorridas e efeito
-dos cinco golden paths planejados são não medidos, declarados como tal
-no registro. Nenhum resultado foi inventado. Produtor trabalhou pela API
-(aviso de execução bloqueou o clone); ruff e suíte pelo CI na HEAD do PR.
+Na base, VTX-254 estava em revisão (PR #485) e VTX-268 `a fazer`. Na
+revisão, a branch foi sincronizada com a `main` `fd75024b`, onde a
+VTX-254 já está concluída com linha de base geral de retrabalho de 3,70
+commits/PR, sem separação por condição de contexto. Sucesso real de
+agente, tokens reais, efeito sobre retrabalho, violações ocorridas e
+efeito dos cinco golden paths planejados seguem não medidos, declarados
+como tal no registro. Nenhum resultado foi inventado. Fechamento formal
+do revisor independente neste mesmo PR: diário `concluído` e ROADMAP
+regenerado somente pelo gerador oficial `scripts/gerar_roadmap.py`.

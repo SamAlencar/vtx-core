@@ -22,14 +22,14 @@
     "sucesso_proxy": "cobertura 5/5 dos sinais (aceite, papel, verificação, A2, revisão independente) com contexto inicial até 8000 bytes",
     "tokens": "bytes UTF-8 como teto conservador; tokens reais não medidos",
     "ferramentas": "arquivos abertos até o contexto inicial completo",
-    "retrabalho": "não medido neste ensaio; fonte futura é o registro por PR da VTX-254",
+    "retrabalho": "efeito dos artefatos não medido; VTX-254 concluída na main com linha de base geral de 3,70 commits/PR, sem separação por condição de contexto",
     "violacoes_governanca": "sinal ausente no contexto inicial é risco detectável, não violação ocorrida"
   },
   "decisao": "INDEX inteiro e golden paths inteiro fora do contexto inicial padrão: nenhum sinal exclusivo sobre cartão+pacote, com custo de 44869 e 4471 bytes; abrir só trecho roteado sob demanda. Cartão+pacote é o contexto inicial padrão.",
   "nao_medidos": [
     "sucesso real de agente em execução",
     "tokens reais por tokenizador",
-    "retrabalho atribuível por PR (VTX-254, PR #485 em revisão na base)",
+    "efeito dos artefatos sobre retrabalho (VTX-254 concluída na main; registro sem separação por condição de contexto)",
     "efeito dos cinco golden paths da VTX-268 (a fazer na base; só o documento atual foi medido)",
     "violações de governança ocorridas"
   ]

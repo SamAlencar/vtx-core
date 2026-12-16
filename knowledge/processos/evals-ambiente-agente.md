@@ -26,9 +26,11 @@ VTX-271), quatro condições de contexto inicial:
 - **Tokens:** bytes UTF-8 como teto conservador (em tokenizadores
   byte-level, tokens nunca excedem bytes). Tokens reais: não medidos.
 - **Ferramentas:** arquivos abertos até o contexto inicial completo.
-- **Retrabalho:** não medido neste ensaio. A fonte é o registro por PR da
-  VTX-254, ainda em revisão na base desta medição; sem ela, nenhum número
-  de retrabalho é afirmado.
+- **Retrabalho:** efeito dos artefatos não medido neste ensaio. O registro
+  por PR da VTX-254 (concluída na `main` após a base desta medição) traz a
+  linha de base geral de 3,70 commits/PR, mas não separa os casos por
+  condição de contexto inicial; sem essa separação, nenhum efeito sobre
+  retrabalho é afirmado.
 - **Violações de governança:** sinal ausente no contexto inicial é risco
   detectável, não violação ocorrida. Violações ocorridas: não medidas.
 - **Golden paths:** a VTX-268 está `a fazer` na base; só o documento atual
@@ -59,9 +61,9 @@ não acrescentam nenhum sinal exclusivo sobre cartão+pacote: custam
 
 - **Mantido como padrão:** cartão de partida + pacote de contexto é o
   contexto inicial do agente limitado.
-- **Removido do contexto inicial padrão:** `knowledge/INDEX.md` inteiro e
-  `knowledge/engenharia/golden-paths.md` inteiro. Ambos ficam sob
-  demanda: abrir só o trecho roteado pela intenção, nunca o arquivo
+- **Remoção decidida pela medição:** `knowledge/INDEX.md` inteiro e
+  `knowledge/engenharia/golden-paths.md` inteiro ficam
+  fora do contexto inicial padrão. Ambos ficam sob demanda: abrir só o trecho roteado pela intenção, nunca o arquivo
   inteiro na partida. A regra entrou no cartão de partida neste mesmo
   pacote, e o documento antigo de evals virou ponteiro para este, sem
   duplicar cenários.
@@ -73,7 +75,9 @@ não acrescentam nenhum sinal exclusivo sobre cartão+pacote: custam
 ## Limites nomeados
 
 Este ensaio mede o ponto de partida, não o desfecho: sucesso real,
-tokens reais, retrabalho e violações ocorridas seguem não medidos até o
-registro por PR da VTX-254 e os golden paths da VTX-268 existirem na
-`main`. Quando existirem, repetir a ablação e registrar a nova linha de
-base sem apagar esta.
+tokens reais, efeito sobre retrabalho e violações ocorridas seguem não
+medidos. A VTX-254 já está concluída na `main`, mas o registro dela não
+separa retrabalho por condição de contexto; os golden paths da VTX-268
+seguem `a fazer`. Quando houver separação por condição e os cinco golden
+paths, repetir a ablação e registrar a nova linha de base sem apagar
+esta.
