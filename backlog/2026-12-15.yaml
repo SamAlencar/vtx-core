@@ -433,7 +433,7 @@ tarefas:
     titulo: "Matriz de capacidade, contexto e escalação por tarefa"
     area: "Processo"
     status: "concluído"
-    responsavel: "agente-produtor-vtx"
+    responsavel: "agente-orquestrador"
     notas: |
       Aceite mestre evidenciado: quatorze tarefas reais classificadas sem
       ambiguidade (pequeno VTX-263/VTX-264/VTX-283; médio VTX-252, VTX-255,
