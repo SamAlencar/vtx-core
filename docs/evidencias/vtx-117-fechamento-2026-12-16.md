@@ -43,3 +43,5 @@ depende de VTX-116 e VTX-090).
 - Tarefas incluídas/concluídas neste PR: 1/1 (VTX-117).
 - Entregável: 3 PRs mesclados no vtx-acompanhamento (#4, #5, #7),
   CI verde na HEAD final do PR #7.
+
+Nota de revisão (2026-12-16): o campo `entregavel` da VTX-117 no mestre foi reapontado para este documento de evidência no vtx-core (mesmo padrão do PR #559/VTX-090), pois o validador do backlog exige entregável existente neste repositório; o entregável funcional segue sendo `painel/conexoes.md` no SamAlencar/vtx-acompanhamento, gerado fora da árvore Git.

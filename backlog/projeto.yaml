@@ -1075,7 +1075,7 @@ tarefas:
   prioridade: 103
   status: concluído
   tamanho: P
-  entregavel: 'vtx-acompanhamento/painel/conexoes.md'
+  entregavel: 'docs/evidencias/vtx-117-fechamento-2026-12-16.md'
   depende_de:
   - VTX-116
   - VTX-090
