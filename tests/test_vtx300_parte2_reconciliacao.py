@@ -84,13 +84,32 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
     def test_descoberta_atual_nao_identifica_documento_sem_registro(self):
         catalogo = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
         achados = validar_documentos(catalogo, root=ROOT, hoje=date(2026, 12, 15))
-        # VTX-063: orquestracao-cursor.md aguarda registro na fila de
-        # curadoria da VTX-300; nenhum outro documento sem registro.
+        # VTX-063/VTX-156/VTX-062/VTX-163 (4) + VTX-268 exemplos (6) aguardam
+        # registro na fila de curadoria da VTX-300; nenhum outro
+        # documento sem registro.
         self.assertEqual(
             [x for x in achados if "sem registro de metadados no catálogo" in x],
             [
+                "knowledge/engenharia/ia/evals.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/engenharia/saas-multitenant-auth.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/exemplos/01-endpoint-autorizado-rls.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/exemplos/02-formulario-acessivel.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/exemplos/03-webhook-idempotente-job-retry.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/exemplos/04-migracao-e-rollback.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/exemplos/05-validacao-ifc.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/exemplos/README.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/processos/ambiente-agentes-nuvem.md: "
+                "sem registro de metadados no catálogo",
                 "knowledge/processos/orquestracao-cursor.md: "
-                "sem registro de metadados no catálogo"
+                "sem registro de metadados no catálogo",
             ],
         )
 

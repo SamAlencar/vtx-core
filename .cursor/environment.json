@@ -1,0 +1,14 @@
+{
+  "$schema": "https://www.cursor.com/schemas/environment.schema.json",
+  "name": "vtx-core",
+  "platform": "ubuntu",
+  "baseInstall": "python3 -m pip install --user uv==0.10.0",
+  "install": "uv sync --locked --extra dev && uv run --locked python -m unittest discover -s tests -p test_ambiente_nuvem.py",
+  "disableAllMcpServers": true,
+  "egressMode": "network_settings_only",
+  "egressAllowlist": [
+    "pypi.org",
+    "files.pythonhosted.org"
+  ],
+  "enable_testing": false
+}

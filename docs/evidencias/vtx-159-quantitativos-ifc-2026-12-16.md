@@ -57,3 +57,9 @@ sem quantidades e um conjunto órfão:
   publicação. ROADMAP somente pelo gerador oficial
   `scripts/gerar_roadmap.py` (revisor regenera no mesmo diff se a
   paridade divergir). Produtor não mescla o próprio PR.
+- Correção do revisor independente na ressincronização com a main
+  `571778bf`: lint-python vermelho na HEAD inicial `0a679338`
+  (RUF059 variável não usada e E741 nome ambíguo no teste) corrigido e
+  gate `mypy core/vtx_ifc` destravado com anotações `list[list]` em
+  `gerar_xlsx` (2 erros que o ruff vermelho escondia); ruff e mypy
+  conferidos localmente pelo revisor, 9 testes OK.

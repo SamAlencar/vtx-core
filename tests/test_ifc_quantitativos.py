@@ -124,9 +124,10 @@ class TestQuantitativos(unittest.TestCase):
             1,
         )
         resultado = q.extrair(modelo)
-        linhas = [l for l in resultado.linhas if l.quantidade == "GrossSideArea"
-                  and l.elemento == "Parede externa"]
-        self.assertEqual([(l.valor, l.origem) for l in linhas], [(15.0, "elemento")])
+        linhas = [linha for linha in resultado.linhas
+                  if linha.quantidade == "GrossSideArea"
+                  and linha.elemento == "Parede externa"]
+        self.assertEqual([(linha.valor, linha.origem) for linha in linhas], [(15.0, "elemento")])
         self.assertTrue(any("prevalecer a do elemento" in a for a in resultado.avisos))
 
     def test_recusa_referencia_quebrada_em_contencao_e_no_tipo(self):

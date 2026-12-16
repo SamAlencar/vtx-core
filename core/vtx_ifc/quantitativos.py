@@ -250,7 +250,7 @@ def extrair(texto_ifc: str) -> Resultado:
                 if isinstance(destino, tuple) and destino[1] in conjuntos:
                     ligacoes.setdefault(ref[1], []).append((destino[1], "elemento"))
         elif tipo == "IFCRELDEFINESBYTYPE" and len(args) > 5:
-            tipo_obj, args_tipo = _resolver(entidades, args[5], "tipo do elemento")
+            _tipo_obj, args_tipo = _resolver(entidades, args[5], "tipo do elemento")
             conjuntos_do_tipo = []
             for ref in _refs(args_tipo[5] if len(args_tipo) > 5 else None):
                 _resolver(entidades, ref, "conjuntos do tipo do elemento")
@@ -380,14 +380,14 @@ def _planilha(linhas: list[list]) -> str:
 
 def gerar_xlsx(resultado: Resultado, destino: str | Path) -> Path:
     """Planilha com uma linha por quantidade e aba de totais."""
-    detalhe = [["GlobalId", "Classe", "Elemento", "Conjunto", "Quantidade",
+    detalhe: list[list] = [["GlobalId", "Classe", "Elemento", "Conjunto", "Quantidade",
                 "Tipo", "Valor", "Unidade", "Origem"]]
     detalhe += [
         [linha.globalid, linha.classe, linha.elemento, linha.conjunto,
          linha.quantidade, linha.tipo, linha.valor, linha.unidade, linha.origem]
         for linha in resultado.linhas
     ]
-    totais = [["Quantidade", "Tipo", "Unidade", "Total", "Elementos"]]
+    totais: list[list] = [["Quantidade", "Tipo", "Unidade", "Total", "Elementos"]]
     totais += [list(total) for total in resultado.totais]
 
     arquivos = {
