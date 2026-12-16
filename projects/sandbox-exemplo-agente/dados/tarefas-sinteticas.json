@@ -1,0 +1,47 @@
+{
+  "descricao": "Fixture 100% sintética do exemplo VTX-183. Nenhum dado real, pessoal ou de cliente.",
+  "tarefas": [
+    {
+      "id": "EX-001",
+      "titulo": "Revisar página inicial do site fictício",
+      "area": "site",
+      "status": "a fazer",
+      "prioridade": 2
+    },
+    {
+      "id": "EX-002",
+      "titulo": "Corrigir formulário de contato fictício",
+      "area": "site",
+      "status": "em andamento",
+      "prioridade": 1
+    },
+    {
+      "id": "EX-003",
+      "titulo": "Publicar nota de versão fictícia",
+      "area": "site",
+      "status": "concluído",
+      "prioridade": 3
+    },
+    {
+      "id": "EX-004",
+      "titulo": "Modelar relatório financeiro fictício",
+      "area": "dados",
+      "status": "a fazer",
+      "prioridade": 1
+    },
+    {
+      "id": "EX-005",
+      "titulo": "Validar importação de planilha fictícia",
+      "area": "dados",
+      "status": "aguardando",
+      "prioridade": 4
+    },
+    {
+      "id": "EX-006",
+      "titulo": "Arquivar exportação antiga fictícia",
+      "area": "dados",
+      "status": "concluído",
+      "prioridade": 5
+    }
+  ]
+}
