@@ -963,3 +963,30 @@ tarefas:
       docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem provedor, conta,
       credencial, rede, custo ou dado pessoal; provedor real segue A2.
       VTX-148 concluída com evidência; produtor não mescla.
+  - id: VTX-117
+    titulo: "Painel Markdown: conexões por projeto e alertas de conexão"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-f11"
+    notas: |
+      Fechamento em 2026-12-16 por reconciliação com evidência
+      verificável do entregável já mesclado no
+      SamAlencar/vtx-acompanhamento: PR #4 (merge 219f5f74,
+      conexões por projeto em painel/conexoes.md), PR #5 (merge
+      a3af12f8, alertas sem verificação > 48 h e expirando em
+      30 dias) e PR #7 (merge fbdb4f53, HEAD final 77e534d8
+      sobre a base 4c8ae98c do PR #6/VTX-090, CI success,
+      alerta de conexão quebrada por resultado declarado,
+      testes sintéticos 21/21 e painel/EVIDENCIA-VTX-117.md).
+      Aceite coberto por inteiro; status/timestamp/resultado
+      são declarados e não provam conectividade — fonte de
+      observação real ou credencial exigiria A2 próprio, fora
+      deste aceite. Dependência VTX-090 entregue no
+      vtx-acompanhamento (PR #6); a reconciliação dela no
+      vtx-core segue no PR #559 aprovado aguardando a cadeia
+      de merge. VTX-095, que depende desta, fica fora: exige
+      aprovação A2 de serviço/custo de Samuel. Evidência em
+      docs/evidencias/vtx-117-fechamento-2026-12-16.md.
+      ROADMAP regenerado pelo gerador oficial. Sem custo,
+      deploy, segredo, dado pessoal ou publicação. Produtor
+      não mescla.
