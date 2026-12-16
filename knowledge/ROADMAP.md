@@ -6,25 +6,25 @@ Ao concluir um documento, adicioná-lo ao `INDEX.md`. Tamanho entre parênteses 
 
 ## Previsão de conclusão (base 16/12/2026)
 
-Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/previsao_backlog.py`. Janela de 28 dias: 13 dias ativos (46%), throughput por dia ativo P50 8,0 e P15 6,4 tarefas. As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). Dia ativo é o diário com ao menos uma tarefa em andamento ou concluída; dias ativos sem nova conclusão entram com throughput zero. Cada tarefa concluída conta uma única vez, na primeira data; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: a coluna mostra a duração depois da liberação.
+Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/previsao_backlog.py`. Janela de 28 dias: 13 dias ativos (46%), throughput por dia ativo P50 9,0 e P15 6,4 tarefas. As contagens distinguem tarefas distintas de unidades estimadas de esforço: P/M valem 1 unidade e G vale 2 (será quebrada antes de executar). Dia ativo é o diário com ao menos uma tarefa em andamento ou concluída; dias ativos sem nova conclusão entram com throughput zero. Cada tarefa concluída conta uma única vez, na primeira data; a previsão aproxima G como duas tarefas equivalentes até sua decomposição. Otimista usa o P50; realista usa o P15 e a cadeia de dependências (uma onda de revisão por dia ativo). Tarefas aguardando (A2, Samuel, dependência externa ou condição de demanda real) não têm data: a coluna mostra a duração depois da liberação.
 
 | Fase | Executáveis (tarefas; unidades) | Otimista | Realista | Aguardando (tarefas; unidades) | Após liberação | G a refinar |
 |---|---|---|---|---|---|---|
 | F14 — Primeiros clientes | 5 (5) | 19/12/2026 | 23/12/2026 | 1 (1) | 3 dias | — |
-| F1 — Processo e operação de agentes | 2 (2) | 22/12/2026 | 23/12/2026 | 1 (1) | 3 dias | — |
-| F3 — Segurança e operação | 6 (7) | 30/12/2026 | 03/01/2027 | — | — | 1 |
-| F12 — Catálogo de ferramentas | 3 (3) | 22/12/2026 | 23/12/2026 | — | — | — |
+| F1 — Processo e operação de agentes | 2 (2) | 21/12/2026 | 23/12/2026 | 1 (1) | 3 dias | — |
+| F3 — Segurança e operação | 6 (7) | 28/12/2026 | 03/01/2027 | — | — | 1 |
+| F12 — Catálogo de ferramentas | 3 (3) | 21/12/2026 | 23/12/2026 | — | — | — |
 | F5 — Gestão e conformidade | 0 (0) | — | — | 1 (1) | 3 dias | — |
 | F7 — Diretrizes por papel | 0 (0) | — | — | 1 (1) | 3 dias | — |
-| F9 — Integração com Cursor e VS Code e operação | 4 (4) | 23/12/2026 | 24/12/2026 | 2 (2) | 3 dias | — |
-| F11 — Plataforma de acompanhamento (projeto interno) | 11 (11) | 29/12/2026 | 03/01/2027 | — | — | — |
-| F13 — Capacidades para o piloto plataforma-projetos | 10 (12) | 28/12/2026 | 01/01/2027 | 5 (5) | 3 a 7 dias | 2 |
-| F8 — Consolidação e validação | 3 (3) | 29/12/2026 | 03/01/2027 | 2 (3) | 3 a 7 dias | 1 |
-| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 30/12/2026 | 03/01/2027 | 2 (2) | 3 a 7 dias | — |
+| F9 — Integração com Cursor e VS Code e operação | 4 (4) | 22/12/2026 | 24/12/2026 | 2 (2) | 3 dias | — |
+| F11 — Plataforma de acompanhamento (projeto interno) | 11 (11) | 27/12/2026 | 03/01/2027 | — | — | — |
+| F13 — Capacidades para o piloto plataforma-projetos | 9 (11) | 26/12/2026 | 30/12/2026 | 5 (5) | 3 a 7 dias | 2 |
+| F8 — Consolidação e validação | 3 (3) | 27/12/2026 | 03/01/2027 | 2 (3) | 3 a 7 dias | 1 |
+| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 28/12/2026 | 03/01/2027 | 2 (2) | 3 a 7 dias | — |
 
-- **Geral, só executáveis (48 tarefas; 51 unidades de esforço):** otimista 30/12/2026, realista 03/01/2027.
-- **Fora dos pilotos (F11/F13), só executáveis (27 tarefas; 28 unidades de esforço):** otimista 24/12/2026, realista 26/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
-- **Backlog inteiro (63 tarefas; 67 unidades de esforço), se todas as liberações viessem na data-base:** otimista 04/01/2027, realista 08/01/2027. Cada semana de espera por liberação empurra essas datas.
+- **Geral, só executáveis (47 tarefas; 50 unidades de esforço):** otimista 28/12/2026, realista 03/01/2027.
+- **Fora dos pilotos (F11/F13), só executáveis (27 tarefas; 28 unidades de esforço):** otimista 23/12/2026, realista 26/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
+- **Backlog inteiro (62 tarefas; 66 unidades de esforço), se todas as liberações viessem na data-base:** otimista 01/01/2027, realista 08/01/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
 ## F14 — Primeiros clientes
@@ -205,34 +205,27 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 ## F11 — Plataforma de acompanhamento (projeto interno)
 
 50. **VTX-094** (P) Plataforma: uso real por uma semana e decisão continuar ou pivotar → `vtx-acompanhamento/docs/relatorio-mvp.md`
+51. **VTX-097** (M) Plataforma: incluir projetos de cliente e outros repositórios → `vtx-acompanhamento/gerador/`
 
 ## F13 — Capacidades para o piloto plataforma-projetos
 
-51. **VTX-164** (P) Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model) → `projects/plataforma-projetos/conhecimento/tekto-ferramentas.md`
-
-## F11 — Plataforma de acompanhamento (projeto interno)
-
-52. **VTX-097** (M) Plataforma: incluir projetos de cliente e outros repositórios → `vtx-acompanhamento/gerador/`
-
-## F13 — Capacidades para o piloto plataforma-projetos
-
-53. **VTX-165** (P) Métricas de produto SaaS (pagantes, churn, custo de IA por projeto) → `knowledge/operacao/metricas-produto-saas.md`
+52. **VTX-165** (P) Métricas de produto SaaS (pagantes, churn, custo de IA por projeto) → `knowledge/operacao/metricas-produto-saas.md`
 
 ## F8 — Consolidação e validação
 
-54. **VTX-050** (M) Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
-55. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
-56. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
+53. **VTX-050** (M) Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
+54. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
+55. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
 
 ## F10 — Arsenal de scripts e papéis administrativos
 
-57. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
-58. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
-59. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
-60. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
-61. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
-62. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
+56. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
+57. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
+58. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
+59. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
+60. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
+61. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
 
 ## F3 — Segurança e operação
 
-63. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`
+62. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`

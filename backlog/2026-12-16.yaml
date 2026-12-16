@@ -522,3 +522,33 @@ tarefas:
       foi alterado. VTX-302 permanece parcial até cobertura e inspeção
       suficientes. ROADMAP não alterado; status efetivo segue pendente.
       Sem A2, custo, segredo, dado pessoal ou publicação. Produtor não mescla.
+  - id: VTX-164
+    titulo: "Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)"
+    area: "Domínio BIM"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-002]
+    notas: |
+      Concluída com evidência. Entregável
+      projects/plataforma-projetos/conhecimento/tekto-ferramentas.md
+      classifica, a partir do insumo do Eng de 31/10/2026 em
+      lacunas-vtx.md, tek-calc pronta para a v1 por consumo MCP,
+      tek-docs, tek-catalog, tek-model e tek-studio parciais e
+      elementos paramétricos, diff de IFC tek e
+      quantitativos/preços/4D tek ausentes, com maturidade,
+      interface, licença e pendência nomeada por linha. Licença de
+      nenhum repositório tek consta do insumo: registrada como não
+      informada, pendência obrigatória antes de embutir, copiar ou
+      redistribuir; consumo por interface sem cópia é a regra da
+      divisão Tekto/VTX. Teste de contrato
+      tests/test_tekto_ferramentas.py (7 testes) e evidência em
+      docs/evidencias/vtx-164-inventario-tekto-2026-12-16.md;
+      roteiro por intenção do INDEX e README do piloto apontando o
+      inventário. Limites: repositórios tek não reverificados
+      (números datados de 31/10/2026), TC-127/TD-086 sem mapeamento
+      por ferramenta, integração real do tek-calc nas tarefas
+      consumidoras VTX-146/VTX-159, nenhum MCP chamado. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py no
+      mesmo diff ou, se a paridade falhar, pelo revisor com o
+      gerador. Sem A2 novo, custo, conta, segredo, dado pessoal ou
+      publicação. Produtor não mescla.
