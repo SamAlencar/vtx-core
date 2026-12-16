@@ -143,6 +143,8 @@ class TestExecutorSeguro(unittest.TestCase):
     def test_registro_invalido_falha_fechado(self):
         invalidos = [
             _operacao(conta_servico="samuel-pessoal"),
+            _operacao(conta_servico="svc-vtx-core-prod-executor"),
+            _operacao(conta_servico="svc-outro-projeto-dev-executor"),
             _operacao(escopo=["admin:tudo"]),
             _operacao(escopo=["desafio:assinar", "presenca:verificar"]),
             _operacao(nome="executar-shell", escopo=["shell:executar"]),
@@ -161,7 +163,7 @@ class TestExecutorSeguro(unittest.TestCase):
 
     def test_prod_com_aprovacao_registrada_e_aceito(self):
         registro = _registro(
-            [_operacao(ambiente="prod", aprovacao="A2-exemplo-registrada")]
+            [_operacao(ambiente="prod", aprovacao="A2-exemplo-registrada", conta_servico="svc-vtx-core-prod-executor")]
         )
         self.assertEqual(registro["assinar-desafio"].ambiente, "prod")
 
@@ -223,6 +225,17 @@ class TestExecutorSeguro(unittest.TestCase):
         self.assertEqual(processo.returncode, 0, processo.stderr)
         self.assertNotIn(SEGREDO_SINTETICO, processo.stdout + processo.stderr)
         self.assertEqual(json.loads(processo.stdout)["resultado"], "sucesso")
+
+    def test_cli_nao_aceita_registro_arbitrario(self):
+        # Quem invoca não pode trocar a allowlist versionada por um
+        # registro próprio apontando para outra variável do executor.
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as contexto:
+                main(
+                    ["verificar-presenca", "--registro", "/tmp/x.json"],
+                    environ={"VTX_EXECUTOR_SMOKE_TOKEN": SEGREDO_SINTETICO},
+                )
+        self.assertEqual(contexto.exception.code, 2)
 
     def test_sanitizar_remove_valor_e_padrao_de_credencial(self):
         texto = f"falha com {SEGREDO_SINTETICO} no meio"

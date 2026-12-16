@@ -131,13 +131,22 @@ def _validar_operacao(bruta: Any, hoje: date) -> Operacao:
     if not _RE_VARIAVEL.fullmatch(variavel) or variavel in VARIAVEIS_SISTEMA:
         raise ErroExecutor("registro_invalido:variavel")
 
-    conta = _texto(bruta["conta_servico"], "conta_servico")
-    if not _RE_CONTA.fullmatch(conta):
-        raise ErroExecutor("registro_invalido:conta_servico")
+    projeto = _texto(bruta["projeto"], "projeto")
+    if not _RE_NOME.fullmatch(projeto):
+        raise ErroExecutor("registro_invalido:projeto")
 
     ambiente = _texto(bruta["ambiente"], "ambiente")
     if ambiente not in AMBIENTES:
         raise ErroExecutor("registro_invalido:ambiente")
+
+    conta = _texto(bruta["conta_servico"], "conta_servico")
+    # Menor privilégio também na identidade: a conta de serviço precisa
+    # ser svc-<projeto>-<ambiente>-<finalidade>, sem reaproveitar conta
+    # de outro projeto ou ambiente.
+    if not _RE_CONTA.fullmatch(conta) or not conta.startswith(
+        f"svc-{projeto}-{ambiente}-"
+    ):
+        raise ErroExecutor("registro_invalido:conta_servico")
 
     escopo_bruto = bruta["escopo"]
     if (
@@ -172,7 +181,7 @@ def _validar_operacao(bruta: Any, hoje: date) -> Operacao:
         nome=nome,
         variavel=variavel,
         conta_servico=conta,
-        projeto=_texto(bruta["projeto"], "projeto"),
+        projeto=projeto,
         ambiente=ambiente,
         finalidade=_texto(bruta["finalidade"], "finalidade"),
         escopo=escopo,
@@ -285,7 +294,10 @@ def main(
         description="Executor confiável de segredos (VTX-289); nunca imprime o valor."
     )
     parser.add_argument("operacao", help="nome lógico da operação allowlisted")
-    parser.add_argument("--registro", default=str(REGISTRO_PADRAO))
+    # Sem --registro: quem invoca não escolhe o registro. Aceitar um
+    # registro arbitrário permitiria apontar para qualquer variável do
+    # ambiente do executor e usar a prova HMAC como oráculo fora da
+    # allowlist versionada e revisada.
     parser.add_argument(
         "--ambiente",
         default=ambiente.get("VTX_AMBIENTE"),
@@ -298,7 +310,7 @@ def main(
     if args.desafio is not None:
         parametros["desafio"] = args.desafio
     try:
-        registro = carregar_registro(args.registro)
+        registro = carregar_registro(REGISTRO_PADRAO)
         resultado = executar(
             args.operacao, registro, args.ambiente, parametros, environ=ambiente
         )
