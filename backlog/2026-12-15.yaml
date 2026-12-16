@@ -238,10 +238,11 @@ tarefas:
   - id: VTX-281
     titulo: "Mapa de contas e acessos externos"
     area: "Segurança"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-qualidade-seguranca"
     notas: |
       Reconciliação documental da VTX-281: mapa ampliado para identificar o repositório e a publicação do painel-central, a pasta Google Drive e o modelo OAuth, o estado de Supabase/Cloudflare/Bitwarden, e a ausência de identidade técnica provisionada. Inventário de clientes reconciliado com VTX-255 / PR #467: inventário operacional vazio é válido em 15/12/2026 porque ainda não há repositório de cliente gerado fora dos pilotos; inventário futuro deve ficar em local privado. Pilotos permanecem internos. Teste de contrato em tests/test_vtx281_contas_acessos.py; evidência em docs/evidencias/vtx-281-mapa-contas-2026-12-15.md. Sem login, consulta externa, leitura de permissões/sessões/billing/secrets, criação de conta, alteração de acesso, custo, dado de cliente ou A2. Parcial até confirmação autorizada de eventuais contas/repositórios externos fora do fluxo controlado e validação das permissões efetivas. Produtor não mescla.
+      Fechamento em 15/12/2026 sobre a main 0692930b: verificação somente-leitura pela API do GitHub nos sete repositórios (existência, visibilidade e branch padrão; token da coordenação alcança todos com escrita/administração), corrigindo plataforma-projetos/vtx-acompanhamento de "a confirmar" para repositórios distintos públicos temporariamente para o CI e incluindo 4medco-website privado. Contas em uso reconciliadas com estado da evidência por linha (Google/Drive OAuth, ChatGPT, Cursor/VS Code, Supabase Free e Cloudflare Pages criados pelo Samuel com nomes pendentes dele, Bitwarden pelo padrão de 12/12/2026, nenhuma conta de serviço provisionada) e manutenção do mapa definida. Evidência em docs/evidencias/vtx-281-fechamento-2026-12-15.md; testes ampliados em tests/test_vtx281_contas_acessos.py; ROADMAP só pelo gerador oficial. Limites fora do aceite: permissões/sessões/billing das plataformas não auditados; conta fora do fluxo controlado só entra por informação do Samuel. Sem segredo real, conta nova, custo, dado pessoal ou A2. VTX-281 concluída com evidência; produtor não mescla.
 
   - id: VTX-277
     titulo: "Comando único de partida plug and play"
