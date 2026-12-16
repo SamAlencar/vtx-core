@@ -1652,3 +1652,18 @@ documentos:
       - tests/test_concorrencia_tarefas.py
       - knowledge/processos/fluxo-entre-agentes.md
       - knowledge/seguranca/isolamento-clientes.md
+
+  - caminho: knowledge/processos/contrato-execucao-agentes.md
+    tipo: processo
+    curadoria: pendente
+    evidencia: "PR #479 (VTX-294): documento e testes automatizados de máquina de estados; proveniência registrada, sem inferir maturidade, proprietário ou data de revisão."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Contrato operacional de estados, transferências, aceite/rejeição, suspensão, retomada, cancelamento e idempotência de tarefas entre agentes."
+      quando: "Ao implementar ou revisar execução de tarefas delegadas, handoffs, recuperação de execução ou deduplicação de comandos."
+      nao_carregar_por_padrao: "Não substitui o schema de handoff, o harness de retry/timeout, a persistência transacional nem a governança de aprovações."
+    referencias:
+      - knowledge/processos/handoff.md
+      - scripts/ciclo_vida_agentes.py
+      - tests/test_ciclo_vida_agentes.py
