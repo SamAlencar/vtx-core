@@ -799,6 +799,69 @@
       "exemplo_canonico": "tests/test_ambiente_nuvem.py",
       "quando_nao_usar": "Não cria conta, ambiente nem segredo no provedor; a prova do PR verde no produto é do Samuel (VTX-062) e o piloto no editor é a VTX-279.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/importacao-arquivos.md",
+      "gatilhos": [
+        "importar DWG DXF PDF DOCX XLSX",
+        "extrair texto de arquivo importado",
+        "matriz de licenças de importação"
+      ],
+      "palavras_chave": [
+        "importação",
+        "dwg",
+        "dxf",
+        "pdf",
+        "docx",
+        "xlsx",
+        "extração",
+        "licença"
+      ],
+      "papel": "dev-backend",
+      "stack": [
+        "Python",
+        "biblioteca padrão"
+      ],
+      "pre_requisitos": [
+        "arquivo dentro do teto de tamanho do extrator"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/engenharia/importacao-arquivos.md",
+      "quando_nao_usar": "Não converte DWG, não faz OCR e não executa macro, fórmula ou link externo do arquivo.",
+      "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/ia/evals.md",
+      "gatilhos": [
+        "avaliar modelo de IA que modela IFC",
+        "trocar modelo ou prompt de modelagem",
+        "detectar regressão em evals IFC"
+      ],
+      "palavras_chave": [
+        "evals",
+        "IFC",
+        "IDS",
+        "regressão",
+        "modelo",
+        "prompt",
+        "qualidade da IA"
+      ],
+      "papel": "revisor",
+      "stack": [
+        "Python",
+        "IFC",
+        "IDS",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "IFCs resultantes dos pedidos de referência"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "scripts/evals_ifc.py",
+      "quando_nao_usar": "Não substitui conformidade IDS completa nem revisão do projetista.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -909,6 +972,14 @@
     {
       "consulta": "configurar environment.json agente de nuvem segredos permissões egress mcp desligado",
       "esperado": "knowledge/processos/ambiente-agentes-nuvem.md"
+    },
+    {
+      "consulta": "importar DWG DXF PDF DOCX XLSX e extrair texto com licença registrada",
+      "esperado": "knowledge/engenharia/importacao-arquivos.md"
+    },
+    {
+      "consulta": "avaliar qualidade da IA evals modelagem IFC IDS regressão trocar modelo prompt",
+      "esperado": "knowledge/engenharia/ia/evals.md"
     }
   ],
   "fora_roteamento": [
