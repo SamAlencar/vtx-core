@@ -198,8 +198,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar integralmente em tarefas de domínio sem alteração do bootstrap; não substitui instruções específicas do projeto."
   - caminho: knowledge/processos/memoria-de-projeto.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #191 (merge e5420b3), que atualizou as regras do memory bank. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-272 concluída no status efetivo, origem PR #191 (merge e5420b3) já registrada neste catálogo, tests/test_validar_memoria.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: memória antiga não é fonte atual sem conferência; frescor depende de validação no projeto."
     referencias:
       - tests/test_validar_memoria.py
       - scripts/validar_memoria.py
@@ -212,8 +215,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em tarefas sem uso de memória de projeto; não tratar memória antiga como fonte atual sem conferência."
   - caminho: knowledge/processos/versionamento-templates.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #179 (merge 18f8e02), que alterou o procedimento de versionamento SemVer dos templates. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem PR #179 (merge 18f8e02) já registrada neste catálogo, tests/test_processo_templates.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: procedimento SemVer não prova sincronização de cada projeto derivado; defasagem se confere por projeto."
     uso:
       classe: desenvolvimento
       carga: sob_demanda
@@ -244,8 +250,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em tarefas de exploração ou implementação sem PR/release; não substitui aprovação humana nem autoriza integração."
   - caminho: knowledge/processos/onboarding-agente.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #149 (merge 3dbd10a), que adicionou o onboarding e testes de existência. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem PR #149 (merge 3dbd10a) já registrada neste catálogo, tests/test_pp3.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: passos documentados não são evidência de execução; onboarding real em editor segue na VTX-279."
     referencias:
       - tests/test_pp3.py
       - templates/projeto/docs/instrucoes-de-uso.md
@@ -805,8 +814,11 @@ documentos:
 
   - caminho: knowledge/templates/historia-de-usuario.md
     tipo: template
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #69 (merge 1a3ffd2), que adicionou o modelo de história de usuário e critérios de aceite, com teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-034 concluída no status efetivo, origem PR #69 (merge 1a3ffd2) já registrada neste catálogo, tests/test_historia_de_usuario.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: modelo de história e aceite, não prova história real aprovada por cliente."
     referencias:
       - tests/test_historia_de_usuario.py
       - knowledge/processos/engenharia-de-requisitos.md
@@ -819,8 +831,11 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em tarefas operacionais, manutenção sem mudança de escopo ou quando não houver trabalho de requisitos."
   - caminho: knowledge/templates/relatorios.md
     tipo: template
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #79 (merge a477e22), que adicionou o modelo de relatório diário e de sprint e seus testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-038 concluída no status efetivo, origem PR #79 (merge a477e22) já registrada neste catálogo, tests/test_relatorios.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: modelo de relatório, não substitui o diário oficial do backlog nem prova relatório real."
     referencias:
       - tests/test_relatorios.py
       - knowledge/processos/scrum-kanban-agentes.md
@@ -901,8 +916,11 @@ documentos:
 
   - caminho: knowledge/templates/cursor/README.md
     tipo: template
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #101 (merge 575bb16), que atualizou as regras do Cursor e este guia. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem PR #101 (merge 575bb16) já registrada neste catálogo, tests/test_bootstrap_projeto.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: guia de bootstrap do Cursor; sessão real no editor segue na VTX-279."
     referencias:
       - .cursor/rules/eficiencia-de-tokens.mdc
       - knowledge/engenharia/mapa-de-codebase.md
@@ -936,8 +954,11 @@ documentos:
 
   - caminho: knowledge/templates/memoria-projeto/README.md
     tipo: template
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #191 (merge e5420b3), que completou o contrato de frescor e metadados dos modelos de memória. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-132 concluída no status efetivo, origem PR #191 (merge e5420b3) já registrada neste catálogo, tests/test_validar_memoria.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: contrato dos modelos de memory bank; leitura é seletiva e frescor se valida no projeto."
     referencias:
       - knowledge/processos/memoria-de-projeto.md
       - scripts/validar_memoria.py
@@ -1197,8 +1218,11 @@ documentos:
 
   - caminho: knowledge/templates/projeto.md
     tipo: template
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #101 (merge 575bb16), que atualizou o template de repositório de cliente e seus contratos de bootstrap. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-170 concluída no status efetivo, origem PR #101 (merge 575bb16) já registrada neste catálogo, tests/test_bootstrap_projeto.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: orienta o bootstrap; não prova repositório de cliente criado nem autoriza publicação."
     referencias:
       - tests/test_bootstrap_projeto.py
       - templates/projeto/README.md
@@ -1212,8 +1236,11 @@ documentos:
 
   - caminho: knowledge/engenharia/evals-de-ambiente.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #126 (merge ab42b92), que atualizou este guia no pacote de qualidade e exemplos. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): sem tarefa de origem mapeável pelo entregável, origem PR #126 (merge ab42b92) já registrada neste catálogo, tests/test_qualidade_exemplos.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: cenários e checklist de evals, não resultado medido de ambiente real."
     referencias:
       - docs/planos/2026-12-12-qualidade-exemplos.md
       - tests/test_qualidade_exemplos.py
@@ -1705,8 +1732,11 @@ documentos:
       - knowledge/operacao/backup-e-restauracao.md
   - caminho: knowledge/operacao/observabilidade.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Origem verificável: commit 17c38e6bffe0bcf2fafce5051ed9ec08e4d6e686 (histórico do arquivo). A origem comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-022 concluída no status efetivo, origem commit 17c38e6bffe0bcf2fafce5051ed9ec08e4d6e686 já registrada neste catálogo, tests/test_telemetria.py existente na árvore e docs/evidencias/vtx-300-lote-58-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 58 da VTX-300 em 2026-12-16, maturidade experimental — limite: referência de instrumentação; não autoriza ativar serviços nem registrar PII ou segredos."
     uso:
       classe: operacional
       carga: sob_demanda
