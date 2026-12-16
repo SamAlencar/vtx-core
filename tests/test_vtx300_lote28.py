@@ -62,7 +62,7 @@ class TestVtx300Lote28(unittest.TestCase):
                     for campo in campos:
                         self.assertNotIn(campo, item)
 
-        self.assertEqual(len(catalogo["documentos"]), 133)
+        self.assertEqual(len(catalogo["documentos"]), 134)
         self.assertEqual(
             sum(
                 item.get("curadoria") == "pendente"
@@ -72,7 +72,7 @@ class TestVtx300Lote28(unittest.TestCase):
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            53,
+            54,
         )
 
     def test_index_referencia_os_sete_documentos_e_relatorio(self):
