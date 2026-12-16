@@ -86,7 +86,8 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
         achados = validar_documentos(catalogo, root=ROOT, hoje=date(2026, 12, 15))
         # VTX-063/VTX-156/VTX-062 (3) + VTX-268 exemplos (6) +
         # VTX-153 importacao-arquivos.md + VTX-163 evals.md +
-        # VTX-157 comentarios-notificacoes.md + VTX-150 ia-privacidade.md aguardam registro na
+        # VTX-157 comentarios-notificacoes.md + VTX-150 ia-privacidade.md +
+        # VTX-155 assinaturas-saas-br.md aguardam registro na
         # fila de curadoria da VTX-300; nenhum outro sem registro.
         self.assertEqual(
             sorted(
@@ -95,6 +96,8 @@ class TestVtx300Parte2Reconciliacao(unittest.TestCase):
             ),
             [
                 "knowledge/conformidade/ia-privacidade.md: "
+                "sem registro de metadados no catálogo",
+                "knowledge/engenharia/assinaturas-saas-br.md: "
                 "sem registro de metadados no catálogo",
                 "knowledge/engenharia/bim/comentarios-notificacoes.md: "
                 "sem registro de metadados no catálogo",

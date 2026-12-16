@@ -823,3 +823,28 @@ tarefas:
       falha, rejeitado/depreciado com motivo e substituto) mais a curadoria
       31/31; os 31 seguem em avaliação e promoção futura exige evidência
       própria por item. ROADMAP regenerado só pelo gerador oficial.
+  - id: VTX-155
+    titulo: "Assinaturas SaaS no Brasil: planos, créditos pré-pagos, Pix e webhooks"
+    area: "Pagamentos"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 025e7a14.
+      Entregável knowledge/engenharia/assinaturas-saas-br.md estende o
+      padrão de pagamentos: planos Free/Pro/Premium com franquia de
+      créditos por ciclo, créditos extras pré-pagos em pacotes fechados
+      sem expiração na virada, Pix recorrente preferencial (cartão
+      alternativo), webhooks HMAC verificados, idempotentes por event_id
+      e com rejeição de evento fora de ordem, carência de 7 dias com
+      suspensão ao esgotar, cancelamento até o fim do ciclo pago,
+      downgrade no próximo ciclo e reembolso revogando não consumidos
+      com saldo devedor bloqueando consumo. Política pura em
+      core/assinaturas.py, testes sintéticos em
+      tests/test_assinaturas_saas_br.py e evidência em
+      docs/evidencias/vtx-155-assinaturas-saas-br-2026-12-16.md; INDEX
+      no mesmo pacote, registro no catalogo.yaml na fila de curadoria
+      da VTX-300. Só modo de teste/simulado: gateway é ADR do projeto,
+      conta/contrato/modo live e dinheiro real são do Samuel. Sem A2,
+      custo, conta, segredo, dado pessoal ou publicação. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Produtor
+      não mescla.
