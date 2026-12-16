@@ -571,7 +571,7 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 91
-  status: a fazer
+  status: concluído
   tamanho: G
   entregavel: knowledge/processos/orquestracao-cursor.md
   depende_de: &id001
@@ -582,7 +582,7 @@ tarefas:
   - VTX-070
   - VTX-071
   - VTX-072
-  notas: Mapear cada fluxo de projeto (knowledge/processos/fluxos/) para labels de issue, papéis e agentes de nuvem.
+  notas: 'Concluída com evidência em 2026-12-16: knowledge/processos/orquestracao-cursor.md mapeia triagem, entrevista e os sete fluxos de knowledge/processos/fluxos/ para labels de issue (tipo/modulo/papel/estado/aprovacao/tamanho), papéis executores e agentes de nuvem (um agente, uma issue, um papel; revisor distinto, veredito na HEAD exata), com exercício sintético de roteamento em cinco casos e testes de contrato em tests/test_orquestracao_cursor.py. Evidência em docs/evidencias/vtx-063-orquestracao-2026-12-16.md; INDEX e roteamento atualizados; registro no catálogo na fila de curadoria da VTX-300 (sem registro: 1). Limites: nenhuma label/conta/agente criado; uso real no Cursor é o piloto VTX-279 e o ambiente de nuvem é a VTX-062. Sem A2, custo, segredo, dado pessoal ou publicação.'
 - id: VTX-064
   titulo: Pontos de aprovação do Samuel (branch protegida, revisões, release)
   fase: F9

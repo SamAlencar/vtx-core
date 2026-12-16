@@ -32,9 +32,9 @@ def diagnosticar(raiz=RAIZ, localizar=shutil.which, versao_python=None):
             problemas.append(f"falta {caminho} ({descricao})")
     if localizar("git") is None:
         problemas.append("Git não encontrado no PATH; instale o Git e repita a partida")
-    # A partida também diagnostica Python antigo do usuário (UP036 não se aplica).
+    # A partida também diagnostica Python antigo do usuário.
     versao = versao_python or sys.version_info
-    if versao < (3, 12):  # noqa: UP036
+    if versao < (3, 12):
         problemas.append("Python 3.12 ou superior é necessário")
     return problemas
 
