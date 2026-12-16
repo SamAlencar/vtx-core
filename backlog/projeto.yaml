@@ -262,8 +262,9 @@ tarefas:
   fase: F2
   area: Base de Conhecimento
   prioridade: 23
-  status: a fazer
+  status: concluído
   entregavel: knowledge/engenharia/padroes-de-projeto-ddd.md
+  notas: 'Concluída com evidência; diário de 2026-10-20 já a registrava concluída, mas o mestre divergia (a fazer, sem tamanho) e o ROADMAP gerado já a excluía pelo status efetivo — reconciliação e aprofundamento em 2026-12-16: guia knowledge/engenharia/padroes-de-projeto-ddd.md (já indexado no INDEX, item 19) ampliado com princípios de uso, DDD estratégico (glossário, subdomínios, eventos, contextos e mapa), DDD tático (entidade, objeto de valor, agregado, repositório, eventos e serviços), catálogo de padrões com critérios de uso/não uso, organização de módulos, exemplo sintético Python com invariantes, quando não usar DDD tático, checklist e fontes. Exercício sintético em docs/evidencias/vtx-016-exercicio-ddd-2026-12-16.md e testes de consistência em tests/test_padroes_projeto_ddd.py. Limite: exercício fictício, sem prova de uso em cliente real. ROADMAP regenerado somente pelo gerador oficial scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado pessoal ou publicação.'
 - id: VTX-017
   titulo: Padrões de código, Clean Code e code review
   fase: F2

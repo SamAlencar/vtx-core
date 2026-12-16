@@ -82,6 +82,34 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+
+  - id: VTX-016
+    titulo: "Padrões de projeto e DDD"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "frente-principal-f11"
+    notas: |
+      Concluída com evidência. O diário de 2026-10-20 já a
+      registrava concluída, mas o mestre divergia (a fazer, sem
+      tamanho) e o ROADMAP gerado já a excluía pelo status
+      efetivo (sem efeito na contagem); este pacote reconcilia
+      o mestre e aprofunda o guia em 2026-12-16. Guia
+      knowledge/engenharia/padroes-de-projeto-ddd.md (já indexado,
+      INDEX item 19) ampliado com DDD estratégico e tático, catálogo
+      de padrões com critérios de uso e não uso, organização de
+      módulos, exemplo sintético Python com invariantes (prazo
+      positivo, atribuição só no estado aberto, referência por ID,
+      evento, Outbox e Adapter), quando não usar DDD tático,
+      checklist e fontes. Exercício sintético em
+      docs/evidencias/vtx-016-exercicio-ddd-2026-12-16.md e testes
+      de consistência em tests/test_padroes_projeto_ddd.py. A frente
+      produtora não rodou testes nem gerador localmente; a revisão
+      independente corrigiu a CI inicial (MD012, F821,
+      divergências teste×documento/evidência e paridade do
+      ROADMAP), sincronizou com a main vigente e regenerou o
+      ROADMAP somente pelo gerador oficial scripts/gerar_roadmap.py.
+      Limite: caso fictício, sem prova de uso em cliente real.
+      Sem A2, custo, conta, segredo, dado pessoal ou publicação.
   - id: VTX-156
     titulo: "SaaS multi-inquilino: login Google, papéis por disciplina e convites"
     area: "Engenharia"
