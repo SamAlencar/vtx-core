@@ -37,7 +37,8 @@ test("visualizador mantém operações e descarte explícitos", async () => {
 
 test("documentação distingue contrato estático de validação em navegador", async () => {
   const doc = await ler("./SKILL.md");
-  assert.match(doc, /Aceite parcial verificado por contrato/);
+  assert.match(doc, /Aceite verificado por contrato e por execução real no navegador/);
+  assert.match(doc, /VTX-144 foi concluída/);
   assert.match(doc, /não.*iniciam navegador, servidor HTTP, Worker ou WebAssembly/);
   assert.match(doc, /VTX-026/);
   assert.match(doc, /VTX-152/);
