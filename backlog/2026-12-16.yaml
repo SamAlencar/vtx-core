@@ -1060,3 +1060,27 @@ tarefas:
       ciclo do painel — dono produtor VTX-249. Sem dispatch, deploy,
       token novo, custo, segredo ou alteração externa. Produtor não
       mescla.
+  - id: VTX-274
+    titulo: "Catálogo coringa de auth, pagamentos BR, IFC e diagramas"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-produtor"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main 0693ce5d.
+      Nove registros novos em knowledge/ferramentas/recursos.yaml e
+      receitas por domínio em knowledge/ferramentas/receitas/
+      (auth: Supabase Auth com restrições + jose, Auth.js e Better
+      Auth não adotados agora com motivo e substituto; pagamentos
+      BR: Stripe principal e Mercado Pago alternativa com restrições,
+      só modo de teste para agentes; IFC: IfcOpenShell LGPL-3.0,
+      web-ifc MPL-2.0 e That Open MIT com restrições e pins das
+      skills; diagramas: diagramas editoriais já adotado, Mermaid
+      segue em avaliação), próxima revisão 2027-03-16, evidência em
+      docs/evidencias/vtx-274-catalogo-dominios-2026-12-16.md e
+      teste de domínio em tests/test_recursos.py. Licença e último
+      push dos candidatos conferidos na API oficial do GitHub;
+      nenhum upstream instalado ou executado, nenhum piloto novo e
+      nada entra em cliente só por estar no catálogo. ROADMAP
+      somente pelo gerador oficial scripts/gerar_roadmap.py. Sem
+      custo, conta, segredo, dado pessoal, publicação, deploy ou
+      A2. Produtor não mescla.
