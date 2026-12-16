@@ -12,6 +12,7 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = RAIZ / "knowledge/processos/handoff.schema.json"
 
+
 def carregar_schema() -> dict:
     """Carrega e verifica o próprio contrato antes de validar payloads."""
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -32,7 +33,11 @@ def validar_documento(documento: object) -> list[str]:
 def validar_arquivo(caminho: Path) -> list[str]:
     """Lê YAML com safe_load e aplica o contrato estrito."""
     try:
-        documento = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+        conteudo = caminho.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as erro:
+        return [f"Não foi possível ler o arquivo de handoff: {erro}"]
+    try:
+        documento = yaml.safe_load(conteudo)
     except yaml.YAMLError as erro:
         return [f"YAML inválido: {erro}"]
     return validar_documento(documento)
