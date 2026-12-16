@@ -115,7 +115,7 @@ class TestVtx300Lote42(unittest.TestCase):
 
         for linha in linhas:
             caminho = linha["caminho"]
-            if caminho in promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58:
+            if caminho in promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59:
                 continue
             item = pendentes[caminho]
             with self.subTest(caminho=caminho):

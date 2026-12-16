@@ -46,6 +46,7 @@ class TestVtx300Lote25(unittest.TestCase):
             "knowledge/operacao/suporte-e-sla.md",  # lote 55
             "knowledge/processos/governanca-e-aprovacoes.md",  # lote 56
             "knowledge/processos/atualizacao-dependencias.md",  # lote 56
+            "knowledge/processos/porta-para-producao.md",  # lote 59 retrospectivo
         }
         for caminho in DOCUMENTOS:
             with self.subTest(caminho=caminho):
