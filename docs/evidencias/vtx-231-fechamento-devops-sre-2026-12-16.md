@@ -2,8 +2,8 @@
 
 Data: 2026-12-16. Base: `main` `7f97c95e202957de8b0652f2af2857b8ded9ef50`
 (69 tarefas pendentes no ROADMAP; ressincronizado pelo revisor após os
-merges da VTX-146, do #553/VTX-297, do #555/VTX-062 parcial e do
-#511/VTX-183, pacote original sobre `c2ec7e59`/71).
+merges da VTX-146, do PR #553/VTX-297, do PR #555/VTX-062 parcial e
+do PR #511/VTX-183, pacote original sobre `c2ec7e59`/71).
 
 ## Aceite da tarefa
 
