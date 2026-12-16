@@ -178,3 +178,18 @@ tarefas:
       andamento. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
       pessoal ou publicação. Produtor não mescla.
+
+  - id: VTX-202
+    titulo: "Template de API"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Evidência documental em docs/evidencias/vtx-202-template-api-2026-12-16.md,
+      indexada em knowledge/INDEX.md. Aceite conferido: bootstrap --tipo api,
+      OpenAPI 3.1 derivado de Zod, teste de contrato (Swagger Parser/Ajv),
+      jobs api/api-gerado e npm audit de templates/api.
+      Main sincronizada em b2c37ccc32cd49af365813b92363725ddd9430ff; tarefa com três recortes, tamanho G no mestre
+      (registro existente descreve o recorte 3 como grande). VTX-202 permanece
+      em andamento; ROADMAP será validado/regenerado pelo gerador oficial na CI.
+      Sem A2, custo, conta, segredo, dado pessoal, publicação ou deploy.

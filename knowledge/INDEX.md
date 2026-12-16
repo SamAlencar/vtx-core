@@ -307,3 +307,7 @@ O lote 37 corrigiu a referência de origem de `knowledge/ferramentas/versoes-pin
 ### VTX-300 — reconciliação pós-lote 37, lote 38
 
 O lote 38 conferiu a cobertura do catálogo após a retificação do lote 37: os 104 registros pendentes continuam cobertos pela matriz do lote 36 (97 auditorias anteriores, 1 registro auditado no lote 36 e 6 exclusões explícitas), sem duplicidades ou lacunas. Nenhum novo registro elegível disjunto foi identificado; não se repetiram auditorias nem se reintroduziram itens F13/IFC, pilotos ou F11. Nenhum metadado foi promovido ou inferido; VTX-300 permanece parcial. Relatório: [reconciliação pós-lote 37](../docs/evidencias/vtx-300-lote-38-reconciliacao-pos-lote37-2026-12-15.md). ROADMAP e catálogo não alterados; produtor não mescla.
+
+## Evidências de tarefas
+
+- [VTX-202 — evidência do template de API](../docs/evidencias/vtx-202-template-api-2026-12-16.md): mapeamento dos critérios do backlog para bootstrap, OpenAPI/Zod, teste de contrato e jobs de CI.
