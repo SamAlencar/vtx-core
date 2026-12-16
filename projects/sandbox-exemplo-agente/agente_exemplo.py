@@ -49,6 +49,12 @@ def carregar_tarefas(caminho: Path) -> list[dict]:
         faltando = [c for c in CAMPOS_OBRIGATORIOS if c not in tarefa]
         if faltando:
             raise ValueError(f"tarefa sem campos obrigatórios: {faltando}")
+        for campo in ("id", "titulo", "area", "status"):
+            if not isinstance(tarefa[campo], str) or not tarefa[campo].strip():
+                raise ValueError(f"campo {campo} deve ser texto não vazio")
+        prioridade = tarefa["prioridade"]
+        if isinstance(prioridade, bool) or not isinstance(prioridade, int):
+            raise ValueError("prioridade deve ser inteiro")
         if tarefa["status"] not in STATUS_VALIDOS:
             raise ValueError(f"status fora do vocabulário: {tarefa['status']!r}")
         if tarefa["id"] in ids:

@@ -43,7 +43,7 @@ python3 projects/sandbox-exemplo-agente/avaliacao.py
 |---|---|
 | `agente_exemplo.py` | Agente determinístico: interpreta o pedido, chama a única ferramenta e responde. Pedido fora de escopo é recusado sem chamar a ferramenta (fail-closed). |
 | `consultar_tarefas` (em `agente_exemplo.py`) | A única ferramenta: filtra a lista sintética por status/área, ordenada por prioridade. |
-| `dados/tarefas-sinteticas.json` | Fixture sintética validada na leitura (campos, status do vocabulário do backlog, ids únicos). |
+| `dados/tarefas-sinteticas.json` | Fixture sintética validada na leitura (campos e tipos, status do vocabulário do backlog, ids únicos). |
 | `avaliacao.py` | Eval mínima com portão (VTX-178): 6 casos com resultado esperado, incluindo a recusa fora de escopo. |
 | Log JSONL (`--log`) | Log estruturado por execução (VTX-179): início, chamada de ferramenta, fim com tokens aproximados (caracteres/4), `custo_usd: 0.0` com o motivo e duração medida. |
 | `homologacao.py` | Homologação local gratuita em um comando, com tempo medido. |

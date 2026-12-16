@@ -42,6 +42,26 @@ class TestExemploAgente(unittest.TestCase):
             self.assertTrue(tarefa["id"].startswith("EX-"))
             self.assertIn(tarefa["status"], agente.STATUS_VALIDOS)
 
+    def test_fixture_invalida_eh_recusada(self):
+        import tempfile
+
+        casos = [
+            {"tarefas": [{"id": "EX-1", "titulo": "x", "area": "site",
+                          "status": "a fazer", "prioridade": "alta"}]},
+            {"tarefas": [{"id": "EX-1", "titulo": "x", "area": "site",
+                          "status": "a fazer", "prioridade": True}]},
+            {"tarefas": [{"id": " ", "titulo": "x", "area": "site",
+                          "status": "a fazer", "prioridade": 1}]},
+            {"tarefas": [{"id": "EX-1", "titulo": "x", "area": "site",
+                          "status": "desconhecido", "prioridade": 1}]},
+        ]
+        for bruto in casos:
+            with tempfile.TemporaryDirectory() as pasta:
+                caminho = Path(pasta) / "fixture.json"
+                caminho.write_text(json.dumps(bruto), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    agente.carregar_tarefas(caminho)
+
     def test_ferramenta_filtra_e_ordena(self):
         ids = [t["id"] for t in agente.consultar_tarefas(self.tarefas, status="a fazer")]
         self.assertEqual(ids, ["EX-004", "EX-001"])

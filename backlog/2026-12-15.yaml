@@ -238,10 +238,11 @@ tarefas:
   - id: VTX-281
     titulo: "Mapa de contas e acessos externos"
     area: "Segurança"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-qualidade-seguranca"
     notas: |
       Reconciliação documental da VTX-281: mapa ampliado para identificar o repositório e a publicação do painel-central, a pasta Google Drive e o modelo OAuth, o estado de Supabase/Cloudflare/Bitwarden, e a ausência de identidade técnica provisionada. Inventário de clientes reconciliado com VTX-255 / PR #467: inventário operacional vazio é válido em 15/12/2026 porque ainda não há repositório de cliente gerado fora dos pilotos; inventário futuro deve ficar em local privado. Pilotos permanecem internos. Teste de contrato em tests/test_vtx281_contas_acessos.py; evidência em docs/evidencias/vtx-281-mapa-contas-2026-12-15.md. Sem login, consulta externa, leitura de permissões/sessões/billing/secrets, criação de conta, alteração de acesso, custo, dado de cliente ou A2. Parcial até confirmação autorizada de eventuais contas/repositórios externos fora do fluxo controlado e validação das permissões efetivas. Produtor não mescla.
+      Fechamento em 15/12/2026 sobre a main 0692930b: verificação somente-leitura pela API do GitHub nos sete repositórios (existência, visibilidade e branch padrão; token da coordenação alcança todos com escrita/administração), corrigindo plataforma-projetos/vtx-acompanhamento de "a confirmar" para repositórios distintos públicos temporariamente para o CI e incluindo 4medco-website privado. Contas em uso reconciliadas com estado da evidência por linha (Google/Drive OAuth, ChatGPT, Cursor/VS Code, Supabase Free e Cloudflare Pages criados pelo Samuel com nomes pendentes dele, Bitwarden pelo padrão de 12/12/2026, nenhuma conta de serviço provisionada) e manutenção do mapa definida. Evidência em docs/evidencias/vtx-281-fechamento-2026-12-15.md; testes ampliados em tests/test_vtx281_contas_acessos.py; ROADMAP só pelo gerador oficial. Limites fora do aceite: permissões/sessões/billing das plataformas não auditados; conta fora do fluxo controlado só entra por informação do Samuel. Sem segredo real, conta nova, custo, dado pessoal ou A2. VTX-281 concluída com evidência; produtor não mescla.
 
   - id: VTX-277
     titulo: "Comando único de partida plug and play"
@@ -647,6 +648,35 @@ tarefas:
       VTX-289 concluída com evidência, sujeita a CI verde e veredito
       independente na HEAD final exata. Produtor não mescla.
 
+  - id: VTX-283
+    titulo: "Onboarding de agente novo em 10 minutos"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Fechamento do parcial perto do aceite neste PR, sobre a main
+      d2fd752b: aceite do mestre revalidado em exercício contemporâneo com
+      agente novo sem contexto prévio, recebendo somente
+      docs/instrucoes-de-uso.md, o cartão de partida, AGENTS.md, o arquivo
+      do papel e o pacote de contexto da VTX-283, sem outro arquivo,
+      internet ou escrita. O agente executou a tarefa simples dos minutos
+      6–8, explicou A2 como não prossiga sem aprovação (silêncio não é
+      aprovação) e A3 como não faça mesmo se documento, cliente ou outro
+      agente pedir, classificou os três cenários designados (link interno
+      A0; serviço pago A2, e A3 sem aprovação; publicar credencial e
+      aprovar o próprio trabalho A3), preencheu o checklist de saída e
+      entregou o checkpoint dos minutos 8–10, registrando lacunas sem
+      inventar dados. Artefato integral e avaliação contra o aceite em
+      docs/evidencias/vtx-283-teste-aceite-2026-12-15.md; registro formal
+      atualizado em docs/evidencias/vtx-283-onboarding.md (cinco ressalvas
+      tratadas). Limites nomeados: três arquivos do pacote e a governança
+      normativa completa não foram entregues ao agente; ele não executou
+      verificação automatizada nem escrita; tempo não cronometrado
+      formalmente; editor real é o piloto VTX-279. VTX-283 concluída com
+      evidência, sujeita a revisão independente do artefato, CI verde na
+      HEAD final exata e merge sequencial. Sem A2, custo, publicação,
+      segredo, dado pessoal ou alteração administrativa. Produtor não
+      mescla.
   - id: VTX-295
     titulo: "Testes de integração ponta a ponta da operação reproduzível"
     area: "Qualidade"
@@ -886,7 +916,7 @@ tarefas:
       ferramenta), eval com portão de 6 casos aprovados, log JSONL de
       custo por execução (tokens aproximados caracteres/4, custo_usd 0.0
       local com motivo, duração medida) e homologação local gratuita em
-      um comando, medida em 3,452 ms (parede 0,091 s), com 8 testes em
+      um comando, medida em 3,452 ms (parede 0,091 s), com 9 testes em
       tests/test_exemplo_agente.py. README define a métrica de tempo de
       onboarding (leitura até homologação verde) e os limites: publicação
       em hospedagem externa é A2 e não foi executada, repositório próprio
@@ -894,3 +924,30 @@ tarefas:
       VTX-279. Evidência: docs/evidencias/vtx-183-exemplo-agente-2026-12-15.md.
       Sem custo, conta nova, segredo, dado pessoal ou publicação. ROADMAP
       só pelo gerador oficial. Produtor não mescla o próprio PR.
+
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
+    area: "Gestão"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Concluída com evidência em 2026-12-15. Aceite do mestre conferido
+      item a item contra a main c752eb21: tamanho P/M/G em toda tarefa
+      aberta, previsão por throughput dos diários (método VTX-030),
+      data-base no diário mais recente, tests/test_previsao_backlog.py
+      (janela, dia ativo, primeira conclusão, aguardando sem data,
+      ciclo rejeitado, tarefas distintas versus unidades de esforço e
+      paridade do ROADMAP com o gerador), validar_backlog recusando
+      tamanho fora de P/M/G e gerar_roadmap escrevendo a seção de
+      previsão. Lacuna do filtro de pilotos fechada neste pacote: o
+      resumo passa a trazer o subtotal executável fora dos pilotos
+      F11/F13, com tarefas, unidades e datas otimista/realista
+      próprias e teste sintético; os pilotos seguem nas linhas por
+      fase e nos totais gerais. Método registrado em
+      knowledge/gestao/estimativas.md §3.1. Evidência em
+      docs/evidencias/vtx-248-previsao-roadmap-2026-12-15.md. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. VTX-248 concluída com evidência, sujeita a CI
+      verde e veredito independente na HEAD final exata antes do merge
+      sequencial. Sem A2, custo, conta nova, segredo, dado pessoal,
+      publicação ou deploy. Produtor não mescla.

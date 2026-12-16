@@ -118,6 +118,24 @@ class TestPrever(unittest.TestCase):
         self.assertIn("Geral, só executáveis (1 tarefa; 1 unidade de esforço)", texto)
         self.assertIn("Backlog inteiro (2 tarefas; 3 unidades de esforço)", texto)
 
+    def test_fora_dos_pilotos_separa_f11_e_f13(self):
+        proj = {"tarefas": [
+            _t("A1", 1, tamanho="M"),
+            _t("A2", 2, tamanho="G"),
+            _t("P1", 3, fase="F11"),
+            _t("P2", 4, fase="F13", tamanho="G"),
+            _t("P3", 5, fase="F11", status="concluído"),
+            _t("A3", 6, status="aguardando"),
+        ]}
+        p = prever(proj, self.dias)
+        g = p["geral"]
+        self.assertEqual((g["tarefas"], g["itens"]), (4, 6))  # geral inclui os pilotos
+        self.assertEqual((g["tarefas_fora_pilotos"], g["itens_fora_pilotos"]), (2, 3))
+        self.assertEqual(g["otimista_fora_pilotos"], 3)  # 3 unidades ÷ 2 = 1,5 dia ativo ÷ 0,5
+        self.assertEqual(g["realista_fora_pilotos"], 3)
+        texto = chr(10).join(secao_markdown(p, {"F1": "Um", "F11": "Piloto A", "F13": "Piloto B"}))
+        self.assertIn("Fora dos pilotos (F11/F13), só executáveis (2 tarefas; 3 unidades de esforço)", texto)
+
     def test_sem_tamanho_conta_uma_tarefa(self):
         t = _t("X1", 1)
         del t["tamanho"]
@@ -143,6 +161,7 @@ class TestRepositorio(unittest.TestCase):
         texto = (RAIZ / "knowledge/ROADMAP.md").read_text(encoding="utf-8")
         self.assertIn("## Previsão de conclusão", texto)
         self.assertIn("**Geral, só executáveis", texto)
+        self.assertIn("**Fora dos pilotos (F11/F13), só executáveis", texto)
         self.assertIn("Executáveis (tarefas; unidades)", texto)
         self.assertIn("unidades de esforço", texto)
         self.assertNotIn("63 tarefas)", texto)

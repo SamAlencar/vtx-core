@@ -40,7 +40,7 @@ log JSONL: eventos=['inicio', 'ferramenta', 'fim'] custo_usd=0.0
 homologação local: OK em 3.452 ms
 
 $ python3 -m unittest discover -s tests -p 'test_exemplo_agente.py'
-Ran 8 tests in 0.002s — OK
+Ran 9 tests in 0.002s — OK
 ```
 
 Tempo de parede do comando de homologação: 0,091 s. O tempo de onboarding
