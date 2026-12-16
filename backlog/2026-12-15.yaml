@@ -607,3 +607,35 @@ tarefas:
       a CI verde e veredito independente na HEAD final exata antes do merge
       sequencial. Sem A2, custo, publicação, segredo, dado pessoal ou
       alteração administrativa. Produtor não mescla.
+
+  - id: VTX-289
+    titulo: "Cofre de segredos para agentes"
+    area: "Segurança"
+    status: "concluído"
+    responsavel: "agente-qualidade-seguranca"
+    notas: |
+      Pacote completo do aceite sobre a main 993a36a2: decisão
+      A2-2026-12-12-segredos preservada (.env local fora do Git, GitHub
+      Secrets/Environments para CI/deploy, Bitwarden como cofre,
+      1Password descartado por custo, sem reabrir a decisão). Executor
+      confiável de referência scripts/executor_seguro.py com registro só
+      de metadados scripts/executor_seguro_registro.json: agente pede
+      operação allowlisted pelo nome lógico, valor só no ambiente do
+      executor, conta de serviço svc-..., escopo exato de menor
+      privilégio e fail-closed para registro inválido, escopo amplo,
+      conta pessoal, revisão vencida, prod sem aprovação, ambiente
+      divergente e credencial ausente. Testes sintéticos em
+      tests/test_executor_seguro.py (9 verdes localmente) demonstram uso
+      sem o valor na interface do agente, na CLI e nas recusas, com
+      prova HMAC verificável pelo serviço. Documento do cofre e
+      evidência docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md
+      atualizados; catálogo com referências novas, curadoria pendente.
+      Limites nomeados fora do aceite: integração real Bitwarden e
+      primeira conta/credencial real exigem autorização específica;
+      isolamento de sistema operacional depende de onde o executor
+      roda. Nenhuma conta, chave, Secret, Environment, permissão, custo,
+      deploy, publicação ou A2 executados; nenhum segredo real.
+      Parcial formal nomeada: ROADMAP regenerar somente pelo gerador
+      oficial no mesmo diff antes do merge (produtor não executa código
+      do clone nesta sessão; revisor regenera, sincroniza, aguarda CI
+      verde na HEAD final exata e dá o veredito). Produtor não mescla.

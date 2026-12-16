@@ -83,7 +83,16 @@ jobs:
         run: python scripts/executor_seguro.py executar-operacao-allowlisted
 ```
 
-O exemplo não cria Secret, Environment, conta nem executor no repositório. O executor precisa existir, validar a operação allowlisted, não permitir shell arbitrário e nunca imprimir o ambiente. Não adicionar Secrets a jobs de teste/lint que não precisem deles.
+O exemplo não cria Secret, Environment nem conta. O executor de referência é `scripts/executor_seguro.py`, com registro em `scripts/executor_seguro_registro.json`: ele valida a operação allowlisted, não permite shell arbitrário e nunca imprime o ambiente. Não adicionar Secrets a jobs de teste/lint que não precisem deles.
+
+### Executor de referência (`scripts/executor_seguro.py`)
+
+- O agente pede apenas o nome lógico da operação e parâmetros não secretos validados; o valor existe somente no ambiente do executor, injetado pelo GitHub Secrets/Environments no step de CI ou pelo `.env` local fora do Git.
+- O registro versionado contém só metadados: operação, nome da variável, conta de serviço (`svc-<projeto>-<ambiente>-<finalidade>`), projeto, ambiente, finalidade, escopo exato de menor privilégio, data de revisão e origem. Campo de valor, comando, escopo amplo/`admin:*`, conta pessoal, revisão vencida ou ambiente `prod` sem aprovação registrada fazem o registro falhar fechado.
+- Operações embutidas: `verificar-presenca` (escopo `presenca:verificar`) e `assinar-desafio` (escopo `desafio:assinar`, prova HMAC-SHA256 de desafio validado, verificável pelo serviço sem revelar o valor). Nova operação exige código revisado neste módulo; o registro não inventa operação nem comando.
+- A saída é JSON sanitizado com metadados, resultado, identificador da operação e instante UTC — nunca valor, trecho ou hash da credencial. Operação fora da allowlist, ambiente divergente, credencial ausente e parâmetro não permitido são negados sem emitir valor.
+- O registro de referência usa a variável `VTX_EXECUTOR_SMOKE_TOKEN` e a conta lógica `svc-vtx-core-dev-executor` apenas como modelo: nenhuma conta, credencial ou Secret real foi criado ou associado. Para uso real, registrar a operação do projeto com aprovação aplicável e injetar o valor somente no executor.
+- O executor não cria isolamento de sistema operacional: deve rodar onde o agente não tem shell nem leitura do ambiente (step de CI sem o agente, ou processo local sob identidade técnica distinta). Com shell irrestrito compartilhado, o limite da seção de desenvolvimento local continua valendo.
 
 ### Bitwarden
 
@@ -129,11 +138,9 @@ Checklist do produtor/revisor:
 
 ## Validação desta entrega e limites
 
-Os testes em `tests/test_segredos.py` verificam que as decisões vigentes e os controles documentados continuam presentes, que `.gitignore`/ `.cursorignore` protegem os arquivos locais e que o documento não contém padrões de credencial real. Isso é validação documental/estática; não simula autenticação em serviço externo.
+Os testes em `tests/test_segredos.py` verificam que as decisões vigentes e os controles documentados continuam presentes, que `.gitignore`/ `.cursorignore` protegem os arquivos locais e que o documento não contém padrões de credencial real. Os testes em `tests/test_executor_seguro.py` demonstram com valor sintético, só no ambiente do executor, que o agente aciona a operação allowlisted e recebe apenas metadados e prova HMAC verificável pelo serviço, sem o valor aparecer na interface, na CLI ou nas recusas; registro inválido, escopo amplo, conta pessoal, revisão vencida, `prod` sem aprovação, ambiente divergente e credencial ausente falham fechado. Evidência em `docs/evidencias/vtx-289-cofre-segredos-2026-12-15.md`.
 
-**Não comprovado nesta entrega:** integração real Bitwarden → executor isolado; uso de credencial por agente sem possibilidade de leitura; existência/configuração de GitHub Environments/Secrets; permissões efetivas de contas técnicas; execução de CI/deploy com credencial. Nenhuma conta, chave, Secret, Environment ou permissão foi criada, consultada ou alterada.
-
-A VTX-289 permanece **em andamento/parcial** até haver um executor isolado aprovado e evidência autorizada de uma operação sintética ou de baixo risco, sem exposição do valor. Não criar conta, credencial, integração, custo ou permissão para produzir essa evidência sem autorização específica.
+**Limites nomeados, fora deste aceite:** integração real Bitwarden → executor e primeira credencial/conta de serviço real exigem autorização específica (A2 quando houver custo ou conta nova) e não foram executadas; existência/configuração de GitHub Environments/Secrets e permissões efetivas de contas técnicas não foram consultadas nem alteradas; isolamento de sistema operacional depende de onde o executor roda, conforme a fronteira acima. Nenhuma conta, chave, Secret, Environment ou permissão foi criada, consultada ou alterada, e nenhum valor real foi usado.
 
 ## Referências relacionadas
 
