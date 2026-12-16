@@ -46,6 +46,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | implementar interface web | [Frontend web](tecnologia/frontend-web.md) |
 | desenvolver aplicativo mobile | [Mobile](tecnologia/mobile.md) |
 | planejar testes e QA | [Testes e qualidade](engenharia/testes-e-qualidade.md) |
+| provar a operação ponta a ponta em CI | [Testes ponta a ponta](engenharia/testes-ponta-a-ponta.md) e `tests/integration/` |
 | configurar Git e CI/CD | [Git e CI/CD](engenharia/git-e-ci-cd.md) |
 | revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md), [auditoria de uso de acessos](seguranca/auditoria-de-acessos.md), [sandbox local para código de IA](seguranca/sandbox-codigo-ia.md) (VTX-147) e [relatório Gitleaks do núcleo](seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md) |
 | instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
@@ -184,6 +185,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 103 | [Armazenamento de arquivos grandes](../docs/operacao/armazenamento-arquivos-grandes.md) | Operação | parcial | 2026-12-14 |
 | 104 | [Contrato de execução e ciclo de vida de tarefas entre agentes](processos/contrato-execucao-agentes.md) | Processos | v1 | 2026-12-15 |
 | 105 | [Evals de ambiente com agente e contexto limitados](processos/evals-ambiente-agente.md) | Processos | v1 | 2026-12-15 |
+| 106 | [Testes de integração ponta a ponta da operação reproduzível](engenharia/testes-ponta-a-ponta.md) | Engenharia | v1 | 2026-12-15 |
 - [Regras do Cursor (padrão VTX)](templates/cursor/README.md)
 - [Memory bank do projeto (modelos)](templates/memoria-projeto/README.md) — modelos de padrões, decisões, troubleshooting, contexto ativo e observações tipadas.
 - [Princípios de UX](design/principios-de-ux.md) — leis de Hick, Miller, Jakob, Tesler, Postel, Pareto e Pico-Fim; checklist de revisão.
