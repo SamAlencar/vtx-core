@@ -72,7 +72,7 @@ Os três templates declaram Node 24.x (`engines.node`), `packageManager: npm@11.
 | @types/react | dev | ^19.3.1 | 19.3.3 |
 | @types/react-dom | dev | ^19.3.0 | 19.3.0 |
 | autoprefixer | dev | ^10.7.0 | 10.7.1 |
-| eslint | dev | ^9.39.5 | 9.39.5 |
+| eslint | dev | ^10.16.0 | 10.16.0 |
 | eslint-config-next | dev | ^16.5.1 | 16.5.1 |
 | postcss | dev | ^8.5.33 | 8.5.34 |
 | tailwindcss | dev | ^3.4.19 | 3.4.19 |
