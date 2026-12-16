@@ -54,3 +54,23 @@ tarefas:
       no mesmo diff ou, se a paridade falhar, pelo revisor com o gerador.
       Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.
       Produtor não mescla.
+
+  - id: VTX-266
+    titulo: "Catálogo coringa auditável de repositórios e recursos"
+    area: "Ferramentas"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Curadoria individual dos 31 recursos em avaliação entregue neste PR.
+      Cada registro recebe curadoria_vtx266 com decisão manter_em_avaliacao,
+      motivo específico, endpoint oficial consultado, resultado observado e
+      data 2026-12-16; relatório em
+      docs/evidencias/vtx-266-curadoria-31-recursos-2026-12-16.md.
+      Evidência limitada a metadados públicos do repositório (licença SPDX
+      exposta/ausente/NOASSERTION e último push); isso não prova compatibilidade,
+      segurança funcional ou pin reproduzível. Não houve promoção automática,
+      pin inventado, clone, instalação ou execução upstream.
+      tests/test_recursos.py exige exatamente 31 decisões e presença dos 31 IDs
+      no relatório. Status permanece em andamento até CI verde e revisão
+      independente na HEAD exata; ROADMAP permanece inalterado porque o status
+      efetivo não mudou. Produtor não mescla.
