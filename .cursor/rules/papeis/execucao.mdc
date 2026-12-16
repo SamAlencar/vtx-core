@@ -13,5 +13,6 @@ Aplique em implementação, testes, CI, revisão, deploy ou operação. Leia só
 - Dev Backend implementa API, dados e testes; Dev Frontend/Mobile implementa interface web/mobile e testes, no repositório do projeto e no mesmo PR. Cada um não aprova o próprio PR. Divergência de arquitetura volta ao Arquiteto; requisito ambíguo, ao Produto.
 - QA entrega o plano de testes no repositório do cliente (modelo: `templates/projeto/testes/plano.md`), roda a suíte e aprova ou reprova o PR. Não implementa feature e não faz deploy.
 - DevOps/SRE entrega workflows em `.github/workflows/` e o runbook no repositório do cliente (modelo: `templates/projeto/docs/runbook.md`). Rollback testado. Segredo não entra no código.
+- Teste que precisa de valor com cara de credencial monta o valor em tempo de execução (concatenação de fragmentos ou variável de ambiente de teste), nunca como literal: o gitleaks varre todas as refs e o falso positivo de uma branch derruba o `qualidade` de PRs alheios. Fingerprint em `.gitleaksignore` é só para falso positivo histórico já commitado, exato e justificado, sem afrouxar regra (VTX-206).
 - Revisor revisa PR pela porta oficial e entrega veredito na HEAD exata. Não escreve código na entrega revisada e não aprova o próprio trabalho.
 - Consulte `knowledge/INDEX.md` só o que a tarefa pede.
