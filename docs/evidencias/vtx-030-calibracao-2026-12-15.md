@@ -7,7 +7,7 @@ incremento não foi aceito. Este registro fecha tudo o que é fechável agora �
 método, estimativa congelada, janela exata e conferência automatizada — e
 nomeia o que falta, sem fabricar calibração.
 
-## Fatos conferidos na main `29cbfa93`
+## Fatos conferidos na main `29cbfa93` (reverificados na main `22dc58ce` na revisão)
 
 - Estimativa registrada em `knowledge/gestao/estimativas.md` §3 (05/12/2026):
   16 dias corridos (P85) após o A2 da VTX-197, faixa otimista de 4 a 16 dias.
