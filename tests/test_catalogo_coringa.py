@@ -22,7 +22,7 @@ class TestCatalogoCoringa(unittest.TestCase):
         self.assertEqual(
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
-        self.assertIn("documentos com metadados completos: 8", resultado.stdout)
+        self.assertIn("documentos com metadados completos: 9", resultado.stdout)
         self.assertIn("curadoria pendente: 104", resultado.stdout)
         self.assertIn("sem registro: 0", resultado.stdout)
 
@@ -734,7 +734,7 @@ class TestCatalogoDocumental(unittest.TestCase):
             104,
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in catalogo["documentos"]), 8
+            sum("curadoria" not in item for item in catalogo["documentos"]), 9
         )
 
 
