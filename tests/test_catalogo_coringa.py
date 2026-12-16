@@ -24,7 +24,9 @@ class TestCatalogoCoringa(unittest.TestCase):
         )
         self.assertIn("documentos com metadados completos: 11", resultado.stdout)
         self.assertIn("curadoria pendente: 104", resultado.stdout)
-        self.assertIn("sem registro: 9", resultado.stdout)  # VTX-063/VTX-156/VTX-062 (3) + VTX-268 exemplos (6), na fila da VTX-300
+        # VTX-063/VTX-156/VTX-062 (3) + VTX-268 exemplos (6) +
+        # VTX-153 importacao-arquivos + VTX-163 evals, na fila da VTX-300
+        self.assertIn("sem registro: 11", resultado.stdout)
 
     def test_catalogo_real_valido(self):
         import yaml
