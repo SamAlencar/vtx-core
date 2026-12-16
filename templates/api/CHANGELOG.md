@@ -1,8 +1,13 @@
 # Changelog — template api
 
-## 1.9.0 — 2026-12-15
+## 1.10.0 — 2026-12-15
 
 - Upload assinado Supabase habilitado com teto de 2 horas (decisão de Samuel em 2026-12-15): emissão pelo cliente privilegiado com upsert desligado, validade pedida exata de 7.200 s e reserva de cota coordenada de 2h15 (URL + 15 min de confirmação), com migração aditiva apertando o teto da RPC de reserva de 24h para 2h15. Download segue em até 5 minutos. Persistência real continua pendente do projeto Supabase de desenvolvimento.
+
+## 1.9.0 — 2026-12-15
+
+- Ciclo de vida do cliente (VTX-256): `docs/suporte.md` completo (canal, SLA, severidade, manutenção técnica) e novo `docs/checklist-encerramento.md` cobrindo acessos, dados e código; ambos obrigatórios para perfil cliente no validador de contratos.
+- Para projetos existentes, copiar e adaptar os documentos manualmente; nenhum projeto gerado é atualizado automaticamente.
 
 ## 1.8.0 — 2026-12-15
 

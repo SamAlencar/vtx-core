@@ -2714,7 +2714,7 @@ tarefas:
   entregavel: templates/projeto/docs/suporte.md + checklist de encerramento
   depende_de:
   - VTX-201
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Template pós-entrega: canal e SLA de suporte, manutenção técnica e revogação de acessos no encerramento. Aceite: cliente gerado recebe os documentos e o checklist cobre acessos, dados e código.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Template pós-entrega: canal e SLA de suporte, manutenção técnica e revogação de acessos no encerramento. Fechamento em 2026-12-15: docs/suporte.md completo e novo docs/checklist-encerramento.md nos quatro esqueletos, checklist obrigatório para perfil cliente no validador de contratos e testes de geração nos quatro tipos; evidência em docs/evidencias/vtx-256-ciclo-vida-cliente-2026-12-15.md. Aceite: cliente gerado recebe os documentos e o checklist cobre acessos, dados e código.'
 - id: VTX-257
   titulo: 'Registro único de decisões A2'
   fase: F1
