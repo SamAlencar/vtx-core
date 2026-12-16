@@ -64,7 +64,7 @@ Configuração mínima no *template* e em todo projeto em produção:
 
 | Item | Padrão VTX (plano free) |
 |---|---|
-| O quê | HTTP(S) 200 no health (`/api/health` ou `/`) a cada 5 min |
+| O quê | HTTP(S) 200 no health (`GET /api/health`) a cada 5 min |
 | Onde | [UptimeRobot](https://uptimerobot.com/) ou [Better Stack Uptime](https://betterstack.com/uptime) (tier gratuito) |
 | Alerta | E-mail do canal de suporte do projeto (e opcionalmente webhook → issue) |
 | Quem configura | DevOps no go-live; registra URL do monitor no `docs/runbook.md` |
@@ -72,7 +72,7 @@ Configuração mínima no *template* e em todo projeto em produção:
 
 Falha consecutiva (ex.: 2 ciclos) = SEV1 operacional até prova em contrário. O monitor *não* substitui logs/Sentry ([observabilidade](observabilidade.md)).
 
-O template web-next ainda não tem a rota `/api/health`. Até ela existir, o monitor aponta para `/` (já responde sem autenticação) e o runbook registra essa escolha.
+O template web-next já traz a rota `GET /api/health` (`templates/web-next/app/api/health/route.ts`): responde 200 com `{"status":"ok"}`, sem autenticação e sem cache, e o projeto gerado pelo bootstrap a recebe junto. O monitor aponta para essa rota, não para `/`; é liveness e não consulta o Supabase, como registra o runbook do template.
 
 ## 5. Incidentes → postmortem curto no repo do cliente
 
@@ -110,7 +110,7 @@ Regras: sem culpados; ações rastreáveis no backlog; se a ação for na base V
 
 ## 6. Exemplo
 
-Cliente no nível **Essencial**. Segunda, 10h: monitor acusa o health (ou `/`, se a rota `/api/health` ainda não existir) em 502. Agente de triagem abre SEV1, responde no e-mail em 20 min, aciona DevOps. Rollback no painel da Cloudflare Pages (padrão do [runbook](../../templates/web-next/docs/runbook.md); Vercel só se o projeto já tiver Pro aprovado em A2) restaura o serviço às 10:45. Postmortem no repositório do cliente no mesmo dia; ação: “teste de smoke no pipeline antes do promote” → item no backlog. Quarta: pedido de “tela nova de relatório” — fora do Essencial; agente orienta pacote de evolução ou novo incremento, sem consumir as 4 h em feature.
+Cliente no nível **Essencial**. Segunda, 10h: monitor acusa o health (`GET /api/health`) em 502. Agente de triagem abre SEV1, responde no e-mail em 20 min, aciona DevOps. Rollback no painel da Cloudflare Pages (padrão do [runbook](../../templates/web-next/docs/runbook.md); Vercel só se o projeto já tiver Pro aprovado em A2) restaura o serviço às 10:45. Postmortem no repositório do cliente no mesmo dia; ação: “teste de smoke no pipeline antes do promote” → item no backlog. Quarta: pedido de “tela nova de relatório” — fora do Essencial; agente orienta pacote de evolução ou novo incremento, sem consumir as 4 h em feature.
 
 ## 7. Checklist
 
@@ -119,7 +119,7 @@ Cliente no nível **Essencial**. Segunda, 10h: monitor acusa o health (ou `/`, s
 - [ ] Canal único de suporte no runbook e no README do cliente
 - [ ] Triagem por agente com classificação de severidade
 - [ ] Monitor HTTP gratuito ativo em produção; alerta no canal de suporte
-- [ ] Health check documentado (`/api/health` ou equivalente)
+- [ ] Health check documentado e respondendo 200 (`GET /api/health` do template web-next)
 - [ ] SEV1/SEV2 geram postmortem curto no repositório do *cliente*
 - [ ] Estouro de horas ou upgrade de nível → A2 (Samuel)
 - [ ] Preço/venda do plano *não* tratados neste documento (dependência externa)
