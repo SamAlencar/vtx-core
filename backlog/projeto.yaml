@@ -641,11 +641,11 @@ tarefas:
   fase: F8
   area: Validação
   prioridade: 115
-  status: aguardando
+  status: em andamento
   tamanho: M
   entregavel: projects/plataforma-projetos/
   depende_de: *id001
-  notas: Classificar o piloto com o guia de triagem (VTX-066) e seguir o fluxo correspondente. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).
+  notas: 'Classificar o piloto com o guia de triagem (VTX-066) e seguir o fluxo correspondente. Adiado até 3 clientes pagantes (auditoria 24/11/2026, §5); Samuel levantou o adiamento em 11/12/2026. Parcial nomeada em 16/12/2026: ficha de triagem (sistema-web-saas + módulo agente-ia) e PRD com escopo/MVP propostos em projects/plataforma-projetos/ (ficha.yaml, docs/produto/PRD.md), evidência em docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md. Pendência com dono Samuel: aprovar escopo e corte do MVP (portão etapa 1 do fluxo VTX-067; opções na seção 10 do PRD) — sem isso a classificação não fica firme e a tarefa não fecha. VTX-051/052 seguem aguardando.'
 - id: VTX-051
   titulo: 'Projeto piloto: execução do fluxo completo'
   fase: F8

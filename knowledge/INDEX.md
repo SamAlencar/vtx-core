@@ -77,6 +77,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | começar uma tarefa | [Cartão de partida](processos/cartao-de-partida.md), [pacote de contexto](processos/pacote-de-contexto.md) e `scripts/pacote_contexto.py` |
 | consultar conceitos BIM/IFC/openBIM | [Domínio BIM/IFC — plataforma-projetos](../projects/plataforma-projetos/conhecimento/bim-ifc.md) (VTX-143) |
 | saber o que a Tekto já tem para a v1 (Calc, Docs, Model) | [Inventário das ferramentas Tekto](../projects/plataforma-projetos/conhecimento/tekto-ferramentas.md) (VTX-164) |
+| definir o piloto plataforma-projetos (triagem e PRD) | [PRD da plataforma-projetos](../projects/plataforma-projetos/docs/produto/PRD.md) (VTX-050, parcial: aguarda aprovação de escopo/MVP do Samuel) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
