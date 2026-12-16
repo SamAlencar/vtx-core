@@ -62,7 +62,7 @@ def _instante(valor: Any, campo: str, pr: Any) -> datetime:
     if not isinstance(valor, str):
         raise RegistroInvalido(f"PR {pr}: {campo} deve ser texto ISO 8601")
     try:
-        instante = datetime.fromisoformat(valor.replace("Z", "+00:00"))
+        instante = datetime.fromisoformat(valor)
     except ValueError as erro:
         raise RegistroInvalido(f"PR {pr}: {campo} inválido: {valor!r}") from erro
     if instante.tzinfo is None:
@@ -210,9 +210,9 @@ def formatar_resumo(resumo: dict[str, Any]) -> str:
         "|---|---|",
         f"| Casos (PRs mesclados) | {resumo['casos']} |",
         (
-            "| Tempo abertura→merge (mediana; mín–máx) | "
+            "| Tempo abertura→merge (mediana; mín-máx) | "
             f"{_numero(resumo['tempo_abertura_merge_h_mediana'])} h; "
-            f"{_numero(resumo['tempo_abertura_merge_h_min'])}–"
+            f"{_numero(resumo['tempo_abertura_merge_h_min'])}-"
             f"{_numero(resumo['tempo_abertura_merge_h_max'])} h |"
         ),
         (

@@ -34,7 +34,7 @@ executada pelo produtor antes do push:
 | Métrica | Linha de base |
 |---|---|
 | Casos (PRs mesclados) | 20 |
-| Tempo abertura→merge (mediana; mín–máx) | 0,23 h; 0,04–0,35 h |
+| Tempo abertura→merge (mediana; mín–máx) | 0,23 h; 0,04-0,35 h |
 | Commits por PR (mediana; total) | 8,5; 161 |
 | Retrabalho atribuível por PR (sincronizações + correções) | 3,70 commits/PR (35 sincronizações, 39 correções) |
 | PRs com rodada extra de veredito | 6/20 (30,0%) |
