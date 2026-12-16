@@ -1,5 +1,7 @@
 """VTX-271: o pacote de contexto aplica a matriz de capacidade."""
 
+import contextlib
+import io
 import re
 import sys
 import unittest
@@ -80,6 +82,62 @@ class TestCapacidadePacoteContexto(unittest.TestCase):
             with self.subTest(tarefa=tid):
                 self.assertIn(tid, documentados)
                 self.assertEqual(documentados[tid], (perfil, justificativa))
+
+    def test_sem_duplicidade_nem_tarefa_extra_no_documento(self):
+        doc = (ROOT / "knowledge/processos/capacidade-e-escalacao.md").read_text(encoding="utf-8")
+        bullets = re.findall(r"^- \*\*(VTX-\d+) — ", doc, re.MULTILINE)
+        linhas = re.findall(r"^\| (VTX-\d+) \|", doc, re.MULTILINE)
+        self.assertEqual(sorted(bullets), sorted(PERFIL_POR_TAREFA))
+        self.assertEqual(len(bullets), len(set(bullets)))
+        self.assertEqual(sorted(linhas), sorted(PERFIL_POR_TAREFA))
+        self.assertEqual(len(linhas), len(set(linhas)))
+
+    def test_janela_coerente_com_tabela_de_perfis(self):
+        doc = (ROOT / "knowledge/processos/capacidade-e-escalacao.md").read_text(encoding="utf-8")
+        janelas = {}
+        for linha in doc.splitlines():
+            match = re.match(r"\| (Pequeno|Médio|Grande) \| ([^|]+) \|", linha)
+            if match:
+                janelas[match.group(1).lower()] = match.group(2).strip().removesuffix(" tokens")
+        self.assertEqual(set(janelas), {"pequeno", "médio", "grande"})
+        for tid, (perfil, janela, justificativa) in PERFIL_POR_TAREFA.items():
+            with self.subTest(tarefa=tid):
+                self.assertEqual(janela.removesuffix(" tokens"), janelas[perfil])
+                self.assertTrue(justificativa.strip())
+
+    def test_classificadas_existem_no_mestre_e_sensiveis_minimo_medio(self):
+        from backlog_lib import carregar
+
+        projeto, _dias = carregar(ROOT / "backlog")
+        por_id = {t["id"]: t for t in projeto["tarefas"]}
+        ordem = {"pequeno": 0, "médio": 1, "grande": 2}
+        for tid, (perfil, _janela, _justificativa) in PERFIL_POR_TAREFA.items():
+            with self.subTest(tarefa=tid):
+                self.assertIn(tid, por_id)
+        # Segurança/supply chain nunca abaixo de médio (regra da matriz).
+        for tid in ("VTX-252", "VTX-273"):
+            self.assertGreaterEqual(ordem[PERFIL_POR_TAREFA[tid][0]], ordem["médio"])
+            self.assertIn("revisão independente", PERFIL_POR_TAREFA[tid][2])
+
+    def test_pacotes_reais_pequenos_adicionais(self):
+        from pacote_contexto import main
+
+        casos = {
+            "VTX-263": "escopo fechado e verificação automática",
+            "VTX-264": "pacote fechado e verificação automática",
+        }
+        for tid, justificativa in casos.items():
+            with self.subTest(tarefa=tid):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    main(["pacote_contexto.py", tid])
+                saida = buf.getvalue()
+                self.assertIn(
+                    f"Perfil recomendado: pequeno (até ~32 mil tokens) — {justificativa}",
+                    saida,
+                )
+                self.assertIn("Aceite:", saida)
+                self.assertLessEqual(len(saida), 6000)
 
 
 if __name__ == "__main__":
