@@ -82,3 +82,31 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+  - id: VTX-200
+    titulo: "Módulos reutilizáveis extraídos do med-hub"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência sobre a main a18e87ad. Módulos auth-supabase
+      e dados-com-rls já estavam em templates/web-next/modulos/ com testes
+      no CI; o fechamento demonstra a integração por segundo projeto com
+      consumidor sintético em
+      templates/web-next/tests/unit/modulos-consumidor.test.ts: copia os
+      dois módulos no layout documentado, renomeia a tabela da migração
+      preservando RLS por dono, compila o consumidor com o TypeScript do
+      template e executa cadastro, login e recuperação com cliente falso
+      e dados sintéticos (três passos, abaixo do teto de 1 dia do aceite).
+      Endurecimento fail-closed: destino pós-login só interno, URL de
+      retorno HTTPS ou localhost sem credencial embutida, senha sem
+      só-espaços e com teto de 72, e-mail normalizado, adaptador sem
+      cliente falha fechado. Evidência em
+      docs/evidencias/vtx-200-fechamento-modulos-2026-12-16.md; README dos
+      módulos reconciliado. Limites: consumidor sintético não substitui
+      ensaio com Supabase/Postgres reais nem teste com dois usuários no
+      banco do projeto adotante; consentimento LGPD segue na VTX-246 e
+      cobrança fora do escopo; bump de VERSION/CHANGELOG/INVENTARIO fica
+      para o revisor após sincronizar com #517/#547, se a convenção
+      exigir. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
+      pessoal ou publicação. Produtor não mescla.
