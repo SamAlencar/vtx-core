@@ -118,7 +118,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 32 | [UX/UI e acessibilidade](tecnologia/ux-ui-acessibilidade.md) | Tecnologia | v1 | 2026-10-27 |
 | 33 | [Vercel](ferramentas/hospedagem/vercel.md) | Ferramentas | v1 | 2026-10-27 |
 | 34 | [Supabase](ferramentas/backend/supabase.md) | Ferramentas | v1 | 2026-10-28 |
-| 35 | [GitHub e GitHub Actions](ferramentas/ci-cd/github-actions.md) | Ferramentas | v1 | 2026-10-28 |
+| 35 | [GitHub e GitHub Actions](ferramentas/ci-cd/github-actions.md) | Ferramentas | v1 | 2026-12-16 |
 | 36 | [Cursor](ferramentas/ia-dev/cursor.md) | Ferramentas | v1 | 2026-10-29 |
 | 37 | [Appwrite](ferramentas/backend/appwrite.md) | Ferramentas | v1 | 2026-10-29 |
 | 38 | [Firebase](ferramentas/backend/firebase.md) | Ferramentas | v1 | 2026-10-30 |

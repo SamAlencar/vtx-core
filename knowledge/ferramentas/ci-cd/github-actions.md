@@ -17,7 +17,7 @@ GitHub guarda o código, os PRs e as revisões; o Actions roda os workflows (`.g
 
 ## 4. Custo e plano gratuito (conferido em 28/10/2026)
 - **Conta do Samuel = GitHub Free** (confirmado pela API em 28/10). Repo **público**: Actions grátis sem limite nos runners padrão. Repo **privado**: 2.000 min/mês, 500 MB de artefatos/pacotes e 10 GB de cache por repositório; zera todo mês.
-- **Limite do Free em repo privado:** branch protection, rulesets, environments e auto-merge nativo **não existem** (API responde "Upgrade to GitHub Pro"). O auto-merge nativo permanece desabilitado (`allow_auto_merge=false`). O produtor não integra o próprio PR. No fluxo excepcional de desenvolvimento do repositório-base, somente o verificador autorizado pode sincronizar e mesclar após CI verde e revisão independente aprovada na HEAD exata; a operação com clientes exige identidade distinta, revisão obrigatória e resolução das conversas. Nunca contornar proteção nem tratar CI verde isoladamente como autorização de merge.
+- **Limite do Free em repo privado:** branch protection, rulesets, environments e auto-merge nativo **não existem** (API responde "Upgrade to GitHub Pro"). O auto-merge nativo permanece desabilitado. O produtor não integra o próprio PR. No fluxo excepcional de desenvolvimento do repositório-base, somente o verificador autorizado pode sincronizar e mesclar após CI verde e revisão independente aprovada na HEAD exata; a operação com clientes exige identidade distinta, revisão obrigatória e resolução das conversas. Nunca contornar proteção nem tratar CI verde isoladamente como autorização de merge.
 - **Alerta A2:** GitHub Pro/Team, orçamento de Actions acima do grátis ou runner maior são **decisão do Samuel**. Sem orçamento, o Actions só para ao estourar (não cobra).
 
 ## 5. Nos fluxos
@@ -47,7 +47,7 @@ DevOps escreve e mantém workflows, secrets e environments; Dev Backend/Frontend
 - Preferir OIDC a chave de nuvem longa quando o destino aceitar. Sem dado pessoal real em teste, fixture ou artefato.
 
 ## 9. Checklist
-- [ ] CI roda em todo PR e o merge só acontece com ele verde
+- [ ] CI roda em todo PR e o merge só acontece com CI verde e revisão independente aprovada na HEAD exata, por verificador autorizado (produtor não mescla o próprio PR)
 - [ ] `concurrency`, cache, `paths` e `timeout-minutes` configurados
 - [ ] `permissions` mínimas; actions de terceiros por SHA
 - [ ] Segredos em Secrets/Environments; nenhum no repositório (gitleaks)
