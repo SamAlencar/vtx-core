@@ -26,6 +26,7 @@ partida plug and play (VTX-277) nem o exemplo nos dois editores (VTX-285).
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -158,8 +159,20 @@ def _handoff(head_sintetica: str, evidencias: list[Etapa]) -> dict:
     }
 
 
+def _localizar_ruff() -> str | None:
+    """Binário do ruff no PATH ou ao lado do interpretador, se existir."""
+    encontrado = shutil.which("ruff")
+    if encontrado:
+        return encontrado
+    vizinho = Path(sys.executable).parent / "ruff"
+    return str(vizinho) if vizinho.is_file() else None
+
+
 def executar_cenario(
-    destino: Path, raiz: Path = RAIZ, falha: str | None = None
+    destino: Path,
+    raiz: Path = RAIZ,
+    falha: str | None = None,
+    exigir_ruff: bool | None = None,
 ) -> list[Etapa]:
     """Executa o cenário limpo inteiro ou injeta uma falha nomeada."""
     if falha is not None and falha not in FALHAS_INJETAVEIS:
@@ -278,8 +291,13 @@ def executar_cenario(
             "verificacoes", "unittest do projeto gerado sem OK final",
             list(evidencias),
         )
-    ruff = shutil.which("ruff") or str(Path(sys.executable).parent / "ruff")
-    if Path(ruff).is_file():
+    # Em CI o ruff é instalado pelo uv sync e exigido: sem o binário a
+    # etapa falha em vez de ficar parcial, para o cenário limpo não passar
+    # verde sem a verificação que o documento promete.
+    if exigir_ruff is None:
+        exigir_ruff = bool(os.environ.get("CI"))
+    ruff = _localizar_ruff()
+    if ruff is not None:
         _rodar([ruff, "check", "src", "tests"], destino,
                "verificacoes", evidencias, timeout=120)
         evidencias.append(Etapa(
@@ -287,6 +305,13 @@ def executar_cenario(
             "unittest do projeto gerado verde e ruff sem achados em src/tests",
             " ".join(comando_testes),
         ))
+    elif exigir_ruff:
+        raise FalhaEtapa(
+            "verificacoes",
+            "ruff exigido neste ambiente (CI) mas o binário não foi "
+            "encontrado; verificação não medida não aprova o cenário",
+            list(evidencias),
+        )
     else:
         evidencias.append(Etapa(
             "verificacoes", "parcial",

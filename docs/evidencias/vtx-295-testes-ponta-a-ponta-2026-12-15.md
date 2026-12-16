@@ -1,6 +1,7 @@
 # VTX-295 — testes de integração ponta a ponta da operação reproduzível
 
-Base: `main` `d2fd752b` em 2026-12-15. Aceite mestre: harness de integração
+Base do produtor: `main` `d2fd752b`; revisão independente sincronizou
+com a `main` `993a36a2` em 2026-12-15. Aceite mestre: harness de integração
 compondo bootstrap, carregamento de instruções/contexto, execução de
 tarefa, verificações, revisão e preparação de merge, reutilizando scripts
 e golden paths existentes; `tests/integration` descoberta pelo comando de
@@ -22,8 +23,9 @@ testes unitários ou os artefatos dos golden paths.
   veredito não aprovado.
 - `knowledge/engenharia/testes-ponta-a-ponta.md`: como rodar, tabela de
   etapas/peças/evidências, falhas injetadas e limites nomeados.
-- Registro do documento no INDEX (105), no catálogo como completo
-  experimental (113 registros, 104 pendentes, 9 completos) e em
+- Registro do documento no INDEX (106; 105 ficou com os evals de
+  ambiente da VTX-275 na sincronização), no catálogo como completo
+  experimental (114 registros, 104 pendentes, 10 completos) e em
   `fora_roteamento`, com as contagens dos testes de catálogo atualizadas.
 
 ## Limites e parcial formal nomeada
@@ -33,10 +35,14 @@ testes unitários ou os artefatos dos golden paths.
   Cursor/VS Code do Samuel) e VTX-285 (exemplo nos dois editores,
   parcial). O cenário é sintético e não simula carregamento real de
   editor nem merge real.
-- Produtor trabalhou só pela API, sem executar código do clone local:
-  testes e ruff são evidenciados pelo CI na HEAD exata do PR, não por
-  execução local. O fechamento formal (diário `concluído` e ROADMAP só
-  pelo gerador oficial `scripts/gerar_roadmap.py` no mesmo diff) fica
-  para o revisor independente antes do merge, como nas VTX-254/VTX-288.
+- Produtor trabalhou só pela API, sem executar código do clone local.
+  Na revisão independente: sincronização com a `main` `993a36a2`
+  (conflito só no INDEX), ruff passou a ser exigido em CI — sem o
+  binário a etapa `verificacoes` falha localizada em vez de ficar
+  `parcial` verde, com teste negativo —, 9 testes de integração verdes
+  localmente (ruff local ausente, etapa parcial nomeada; lint coberto
+  pelo `lint-python` do CI na HEAD final exata) e fechamento formal
+  neste PR (diário `concluído` e ROADMAP só pelo gerador oficial
+  `scripts/gerar_roadmap.py` no mesmo diff).
 - Sem A2, custo, publicação, deploy, segredo, dado pessoal ou alteração
   administrativa. Produtor não mescla o próprio PR.

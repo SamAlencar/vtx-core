@@ -8,7 +8,9 @@ bootstrap, contexto, execução, verificações, revisão e preparação de merg
 
 from __future__ import annotations
 
+import sys
 import tempfile
+from unittest import mock
 import unittest
 from pathlib import Path
 
@@ -45,6 +47,25 @@ class TestCenarioLimpo(unittest.TestCase):
             parciais = [e.nome for e in evidencias if e.status == "parcial"]
             self.assertTrue(set(parciais) <= {"verificacoes"})
             self.assertTrue((destino / "src" / "saudacao.py").is_file())
+
+    def test_ruff_exigido_sem_binario_falha_em_vez_de_parcial(self):
+        # Em CI o documento promete ruff exigido: sem o binário, a etapa
+        # verificacoes falha localizada, nunca passa como parcial verde.
+        with tempfile.TemporaryDirectory() as tmp:
+            modulo_harness = sys.modules[executar_cenario.__module__]
+            with mock.patch.object(
+                modulo_harness, "_localizar_ruff", return_value=None
+            ):
+                with self.assertRaises(FalhaEtapa) as contexto:
+                    executar_cenario(
+                        Path(tmp) / "demo-e2e", RAIZ, exigir_ruff=True
+                    )
+        self.assertEqual(contexto.exception.etapa, "verificacoes")
+        self.assertIn("ruff exigido", contexto.exception.diagnostico)
+        self.assertEqual(
+            [e.nome for e in contexto.exception.evidencias],
+            ["bootstrap", "contexto", "execucao"],
+        )
 
     def test_descoberta_pelo_comando_oficial_e_documento(self):
         workflow = (RAIZ / ".github" / "workflows" / "testes.yml").read_text(
