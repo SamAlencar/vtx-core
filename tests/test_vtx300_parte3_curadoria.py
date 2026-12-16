@@ -43,10 +43,10 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
         completos = [x for x in registros if x.get("curadoria") != "pendente"]
         linhas = carregar_matriz()
         caminhos = [x["caminho"] for x in linhas]
-        self.assertEqual((len(registros), len(pendentes), len(completos)), (133, 82, 51))
+        self.assertEqual((len(registros), len(pendentes), len(completos)), (133, 80, 53))
         self.assertEqual(len(caminhos), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 82 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55
+        # Matriz histórica de 104 = 80 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56
         # com evidência formal posterior à Parte 3.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
@@ -76,9 +76,13 @@ class TestVtx300Parte3Curadoria(unittest.TestCase):
             "knowledge/operacao/incidentes.md",
             "knowledge/ferramentas/versoes-pinadas.md",
         }
+        promovidos_lote56 = {
+            "knowledge/processos/governanca-e-aprovacoes.md",
+            "knowledge/processos/atualizacao-dependencias.md",
+        }
         self.assertEqual(
             set(caminhos),
-            {x["caminho"] for x in pendentes} | promovidos_lote53 | promovidos_lote54 | promovidos_lote55,
+            {x["caminho"] for x in pendentes} | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56,
         )
         for item in pendentes:
             for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):

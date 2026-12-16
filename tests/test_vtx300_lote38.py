@@ -33,10 +33,10 @@ class TestVtx300Lote38(unittest.TestCase):
             linhas = list(csv.DictReader(arquivo))
 
         caminhos = [linha["caminho"] for linha in linhas]
-        self.assertEqual(len(pendentes), 82)
+        self.assertEqual(len(pendentes), 80)
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 82 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55.
+        # Matriz histórica de 104 = 80 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
             "knowledge/engenharia/ia/medicao-tokens-byok.md",
@@ -65,7 +65,11 @@ class TestVtx300Lote38(unittest.TestCase):
             "knowledge/operacao/incidentes.md",
             "knowledge/ferramentas/versoes-pinadas.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55)
+        promovidos_lote56 = {
+            "knowledge/processos/governanca-e-aprovacoes.md",
+            "knowledge/processos/atualizacao-dependencias.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56)
 
         contagens = Counter(linha["status"] for linha in linhas)
         self.assertEqual(
