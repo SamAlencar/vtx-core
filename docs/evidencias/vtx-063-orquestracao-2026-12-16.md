@@ -14,7 +14,7 @@ de projeto. Entregável do mestre:
 | Agentes de nuvem por papel | Seção 4: um agente, uma issue, um papel (WIP = 1), branch própria, PR com pacote inteiro, revisor distinto com veredito na HEAD exata |
 | Exercício sintético de roteamento | Seção 5: cinco casos fictícios (SaaS híbrido, hotfix, MVP landing, agente de IA, pedido sem aceite) com labels, agente e portão resultantes |
 | Testes de contrato | `tests/test_orquestracao_cursor.py`: cada fluxo tem label/link, papéis têm agente, estados/aprovação completos, regras, exercício, links internos, INDEX e roteamento |
-| Descoberta do documento | Entrada no `knowledge/INDEX.md`, no `knowledge/roteamento.json` (com intenção simulada) e no `knowledge/catalogo.yaml` como curadoria pendente |
+| Descoberta do documento | Entrada no `knowledge/INDEX.md` e no `knowledge/roteamento.json` (com intenção simulada); registro no `knowledge/catalogo.yaml` fica na fila de curadoria da VTX-300 (`sem registro: 1` nomeado, sem reescrever as contagens/matriz da VTX-300 neste pacote) |
 
 ## Limites nomeados
 
