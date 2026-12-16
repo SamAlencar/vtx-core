@@ -1,5 +1,10 @@
 # Changelog dos templates
 
+## 2026-12-15 — ciclo de vida do cliente (VTX-256)
+
+- Esqueletos projeto 1.2.0, api 1.9.0, site 1.3.0 e web-next 1.5.0: `docs/suporte.md` completo e novo `docs/checklist-encerramento.md` (acessos, dados e código), obrigatórios para perfil cliente.
+- Impacto em projetos já gerados: nenhum arquivo é alterado automaticamente; copiar e adaptar manualmente.
+
 ## 2026-12-15 — esqueleto python 1.1.0
 
 - Adicionados `docs/perfil-projeto.yaml` e `docs/instrucoes-template.md`, com contratos condicionais para arquitetura, plano, runbook, suporte e instruções complementares.
