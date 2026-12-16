@@ -1655,12 +1655,12 @@ tarefas:
   fase: F13
   area: Domínio BIM
   prioridade: 107
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/engenharia/bim/comentarios-notificacoes.md
   depende_de:
   - VTX-144
-  notas: 'Comentário ancorado em elemento/vista, compatível com BCF; notificações por e-mail e na plataforma com opção de sair. Aceite: padrão e exemplo. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'Comentário ancorado em elemento/vista, compatível com BCF; notificações por e-mail e na plataforma com opção de sair. Aceite: padrão e exemplo. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. Concluída com evidência em 2026-12-16: padrão e exemplo em knowledge/engenharia/bim/comentarios-notificacoes.md (tópico ancorado em GlobalId e vista, mapeamento BCF-XML markup.bcf, máquina de estados com reabertura, notificações plataforma/e-mail com opt-out total/do tópico/do e-mail, autor não notificado e idempotência por evento/usuário/canal), política pura fail-closed core/comentarios_bcf.py e testes sintéticos tests/test_comentarios_bcf.py; evidência docs/evidencias/vtx-157-comentarios-bcf-2026-12-16.md, INDEX 109 e roteamento com intenção; registro no catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 2). Limites: nenhum e-mail enviado nem conta/provedor contratado (transporte do projeto adotante), visualizador/snapshot VTX-144/VTX-152, .bcfzip em ferramenta de cliente real não exercitado, persistência/RLS do projeto. Sem A2 novo, custo, segredo, dado pessoal ou publicação.'
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-158

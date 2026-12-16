@@ -768,6 +768,37 @@
       "exemplo_canonico": "knowledge/processos/orquestracao-cursor.md",
       "quando_nao_usar": "Não cria labels, contas nem agentes; não substitui o fluxo especializado do tipo de projeto.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/engenharia/bim/comentarios-notificacoes.md",
+      "gatilhos": [
+        "comentar no modelo 3D",
+        "tópico BCF ancorado",
+        "notificar andamento do modelo"
+      ],
+      "palavras_chave": [
+        "BCF",
+        "comentário",
+        "GlobalId",
+        "vista",
+        "notificação",
+        "opt-out"
+      ],
+      "papel": "especialistas",
+      "stack": [
+        "Markdown",
+        "IFC",
+        "BCF",
+        "VTX"
+      ],
+      "pre_requisitos": [
+        "modelo IFC versionado com GlobalId estável"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/engenharia/bim/comentarios-notificacoes.md",
+      "quando_nao_usar": "Não envia e-mail nem substitui o visualizador; transporte e persistência são do projeto adotante.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -874,6 +905,10 @@
     {
       "consulta": "orquestrar issues com labels e agentes de nuvem por tipo de projeto",
       "esperado": "knowledge/processos/orquestracao-cursor.md"
+    },
+    {
+      "consulta": "comentário BCF ancorado em elemento e vista com notificação e opt-out no modelo 3D",
+      "esperado": "knowledge/engenharia/bim/comentarios-notificacoes.md"
     }
   ],
   "fora_roteamento": [
