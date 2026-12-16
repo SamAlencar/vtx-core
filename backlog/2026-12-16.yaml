@@ -112,3 +112,37 @@ tarefas:
       Samuel (nenhuma chave no chat) e são a integração no produto, que
       deve cumprir este modelo. Sem A2 novo, custo, conta nova, segredo,
       dado pessoal ou publicação. Produtor não mescla o próprio PR.
+  - id: VTX-146
+    titulo: "Padrão de biblioteca de funções de domínio para tool-calling da IA"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main d03a8928
+      (80 pendentes; iniciado sobre 28e0c9ce e ressincronizado
+      conforme a main avançou), sem branch/PR prévio da tarefa. Aceite do mestre
+      conferido item a item: padrão documentado em
+      knowledge/engenharia/ia/funcoes-de-dominio.md (INDEX já presente),
+      catálogo ferramentas() e ponto único chamar() em
+      core/vtx_ifc/funcoes.py, contrato de erro com 5 códigos, exemplo
+      com criar_parede, abrir_vao e lancar_pilar e testes de
+      geometria/unidade. Lacunas reproduzidas na base e fechadas neste
+      pacote: NaN atravessava a validação do JSON Schema e retornava
+      ok (agora número não finito é rejeitado antes do schema, sem
+      criar elemento); mensagens de PARAMETRO_INVALIDO saíam em inglês
+      do jsonschema (agora pt-BR com campo, valor recebido e limite, e
+      campo ausente/extra apontam o campo exato); nome só com espaços
+      passava (pattern \S no schema); peitoril_mm e posicao_mm não
+      tinham teto (maximum 100000, como as demais medidas).
+      VERSAO_ESQUEMA 0.1.0 para 0.2.0. Testes 13 para 17 em
+      tests/test_funcoes_dominio.py. Evidência em
+      docs/evidencias/vtx-146-fechamento-2026-12-16.md. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. Limites: VTX-145 segue aberta e não é declarada
+      concluída; TC-126, TC-127 e TM-261 seguem pendências externas
+      que não bloqueiam; sem provedor LLM, servidor MCP, código livre
+      ou gravação de função + versão + args no commit do modelo
+      (integração posterior). VTX-146 concluída com evidência, sujeita
+      a CI verde e veredito independente na HEAD final exata antes do
+      merge sequencial. Sem A2 nova, custo, conta nova, segredo, dado
+      pessoal, publicação ou deploy. Produtor não mescla.

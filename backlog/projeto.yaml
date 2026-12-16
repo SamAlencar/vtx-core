@@ -1445,11 +1445,11 @@ tarefas:
   area: IA aplicada
   prioridade: 101
   tamanho: M
-  status: a fazer
+  status: concluído
   entregavel: knowledge/engenharia/ia/funcoes-de-dominio.md
   depende_de:
   - VTX-145
-  notas: 'A IA chama funções determinísticas (criar_parede, abrir_vao, lancar_pilar) com parâmetros em JSON Schema validados, em vez de escrever scripts. Aceite: padrão, contrato de erro, testes e exemplo com 3 funções. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TC-126★, TC-127, TM-261. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'A IA chama funções determinísticas (criar_parede, abrir_vao, lancar_pilar) com parâmetros em JSON Schema validados, em vez de escrever scripts. Aceite: padrão, contrato de erro, testes e exemplo com 3 funções. Concluída com evidência em 2026-12-16: padrão e contrato de erro (5 códigos) em knowledge/engenharia/ia/funcoes-de-dominio.md, catálogo ferramentas() e ponto único chamar() em core/vtx_ifc/funcoes.py, 17 testes em tests/test_funcoes_dominio.py. Lacunas do checklist fechadas no fechamento: número não finito (NaN/Infinito) rejeitado antes do schema, mensagens de PARAMETRO_INVALIDO em pt-BR com campo, valor recebido e limite, nome só com espaços rejeitado e teto de 100000 mm em peitoril_mm/posicao_mm; VERSAO_ESQUEMA 0.2.0. Evidência em docs/evidencias/vtx-146-fechamento-2026-12-16.md. VTX-145 segue aberta e não é declarada concluída; TC-126, TC-127 e TM-261 seguem pendências externas que não bloqueiam; gravação de função + versão + args no commit do modelo é da integração posterior. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TC-126★, TC-127, TM-261. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-147
