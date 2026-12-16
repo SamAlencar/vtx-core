@@ -16,13 +16,13 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 | F5 — Gestão e conformidade | 0 (0) | — | — | 1 (1) | 3 dias | — |
 | F9 — Integração com Cursor e VS Code e operação | 2 (2) | 21/12/2026 | 23/12/2026 | 2 (2) | 3 dias | — |
 | F11 — Plataforma de acompanhamento (projeto interno) | 8 (8) | 24/12/2026 | 29/12/2026 | 1 (1) | 3 dias | — |
-| F13 — Capacidades para o piloto plataforma-projetos | 4 (5) | 22/12/2026 | 25/12/2026 | 5 (5) | 3 a 5 dias | 1 |
+| F13 — Capacidades para o piloto plataforma-projetos | 4 (5) | 22/12/2026 | 25/12/2026 | 4 (4) | 3 a 5 dias | 1 |
 | F8 — Consolidação e validação | 3 (3) | 24/12/2026 | 29/12/2026 | 2 (3) | 3 a 7 dias | 1 |
 | F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 25/12/2026 | 29/12/2026 | 2 (2) | 3 a 7 dias | — |
 
 - **Geral, só executáveis (34 tarefas; 36 unidades de esforço):** otimista 25/12/2026, realista 29/12/2026.
 - **Fora dos pilotos (F11/F13), só executáveis (22 tarefas; 23 unidades de esforço):** otimista 22/12/2026, realista 24/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
-- **Backlog inteiro (49 tarefas; 52 unidades de esforço), se todas as liberações viessem na data-base:** otimista 29/12/2026, realista 03/01/2027. Cada semana de espera por liberação empurra essas datas.
+- **Backlog inteiro (48 tarefas; 51 unidades de esforço), se todas as liberações viessem na data-base:** otimista 29/12/2026, realista 03/01/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
 ## F14 — Primeiros clientes
@@ -159,25 +159,21 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 37. **VTX-094** (P) Plataforma: uso real por uma semana e decisão continuar ou pivotar → `vtx-acompanhamento/docs/relatorio-mvp.md`
 38. **VTX-097** (M) Plataforma: incluir projetos de cliente e outros repositórios → `vtx-acompanhamento/gerador/`
 
-## F13 — Capacidades para o piloto plataforma-projetos
-
-39. **VTX-165** (P) Métricas de produto SaaS (pagantes, churn, custo de IA por projeto) → `knowledge/operacao/metricas-produto-saas.md`
-
 ## F8 — Consolidação e validação
 
-40. **VTX-050** (M) Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
-41. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
-42. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
+39. **VTX-050** (M) Projeto piloto: definição, triagem do tipo e PRD → `projects/plataforma-projetos/`
+40. **VTX-051** (G) Projeto piloto: execução do fluxo completo → `projects/plataforma-projetos/`
+41. **VTX-052** (P) Projeto piloto: retrospectiva e ajustes na base → `projects/plataforma-projetos/`
 
 ## F10 — Arsenal de scripts e papéis administrativos
 
-43. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
-44. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
-45. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
-46. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
-47. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
-48. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
+42. **VTX-076** (P) Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts → `scripts/arsenal/INVENTARIO.md`
+43. **VTX-078** (M) Script de checklist automatizado de revisão de código e qualidade → `scripts/arsenal/revisao.py`
+44. **VTX-079** (M) Script de verificações de segurança (dependências e segredos) → `scripts/arsenal/seguranca.py`
+45. **VTX-080** (M) Script de verificação de prontidão para deploy → `scripts/arsenal/prontidao_deploy.py`
+46. **VTX-081** (P) Skills: receitas curtas que usam o arsenal de scripts → `skills/`
+47. **VTX-083** (P) Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD) → `knowledge/papeis/administrativos/`
 
 ## F3 — Segurança e operação
 
-49. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`
+48. **VTX-302** (M) Auditoria de exposição pública e classificação de informações internas → `docs/auditorias/exposicao-publica-classificacao.md`
