@@ -1282,3 +1282,35 @@ tarefas:
       desenvolvimento no plano Free é do Samuel; até lá, Auth
       com cliente falso, como o aceite prevê. ROADMAP somente
       pelo gerador oficial.
+
+  - id: VTX-152
+    titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
+    area: "Domínio BIM"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parte 2/3 entregue como parcial nomeada em 2026-12-16, sobre a
+      main com VTX-144 e VTX-151 concluídas; modelo sintético nomeado
+      como tal, nenhum número de modelo real. Diff semântico entre
+      versões por GlobalId em core/vtx_ifc/diff_objetos.py (contrato
+      puro fail-closed, destaque por GlobalId para o visualizador) e
+      objetos.aplicar_diferenca enviando à volta ao IFC só os objetos
+      alterados, fechando o item aberto pela parte 1; adicionado ou
+      removido recusa o lote sem mutar e criação segue nas funções de
+      domínio. Testes: 6 puros em tests/test_diff_objetos_ifc.py
+      executados localmente (6/6) e 3 de integração em
+      tests/test_objetos_ifc.py para o CI (IfcOpenShell não instalado
+      nesta máquina). Medição sintética local: diff de 20.000 objetos
+      com 1% alterado em 87,1 ms, 52.755 bytes a enviar contra
+      5.282.223 do snapshot. Evidência em
+      docs/evidencias/vtx-152-parte2-diff-volta-alterados-2026-12-16.md;
+      poc/objetos-ifc.md §§6–7. Parte 3/3 que falta, com donos:
+      Speckle hospedado em ambiente com Docker, fluidez 3D e diff
+      visual That Open × Speckle em navegador real, modelos reais do
+      Eng (TM-261/TM-264, tek-catalog/tek-model) e validador do
+      tek-catalog (TK-032), e decisão final viável/não viável. Sem
+      esses modelos e sem Docker, não conclui. ROADMAP inalterado:
+      a tarefa segue pendente executável (a fazer e em andamento são
+      executáveis no gerador); regenerar só pelo gerador oficial se a
+      paridade do CI apontar. Sem custo, publicação, deploy, segredo,
+      dado pessoal ou A2 novo. Produtor não mescla.

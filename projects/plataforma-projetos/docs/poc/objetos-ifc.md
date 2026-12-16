@@ -1,6 +1,6 @@
-# Prova de risco VTX-152 — parte 1: camada de objetos sobre o IFC (Postgres)
+# Prova de risco VTX-152 — partes 1 e 2: camada de objetos sobre o IFC (Postgres), diff e volta só com alterados
 
-> Status: **parte 1 concluída, VTX-152 em andamento.** Medido em 31/10/2026 numa máquina de 8 vCPU / 15 GB (2 GB livres), Python 3.13, IfcOpenShell 0.9.0.post1, PostgreSQL 17.11 local. Decisão de origem: VTX-151 §7.1 ([versionamento-ifc.md](../../../../knowledge/engenharia/bim/versionamento-ifc.md)).
+> Status: **partes 1 e 2 de 3 concluídas, VTX-152 em andamento (parcial nomeada).** Parte 2 em 2026-12-16, sobre a main pós-VTX-144 concluída; parte 3 nomeada na §6. Medido em 31/10/2026 numa máquina de 8 vCPU / 15 GB (2 GB livres), Python 3.13, IfcOpenShell 0.9.0.post1, PostgreSQL 17.11 local. Decisão de origem: VTX-151 §7.1 ([versionamento-ifc.md](../../../../knowledge/engenharia/bim/versionamento-ifc.md)).
 
 ## 1. O que foi testado
 O IFC aprovado de cada versão continua sendo a fonte da verdade (arquivo fechado com hash). A partir dele geramos **um objeto JSON por elemento**, guardado em Postgres `jsonb`, que é a camada de trabalho da IA e do visualizador. Edições feitas nessa camada voltam ao IFC base aplicando só a diferença, e o resultado é a próxima versão.
@@ -43,11 +43,38 @@ Leitura: consultas e edições da IA ficam na casa de milissegundos mesmo com 20
 ## 5. Decisão parcial
 **Índice próprio no Postgres: viável** para o MVP como camada de trabalho (consultas e edições em ms, diff em SQL igual ao diff no IFC, sem serviço extra nem custo). Ainda não comparado com o Speckle.
 
-## 6. Falta (parte 2, mantém a VTX-152 em andamento)
-- [ ] Speckle hospedado por nós (Apache-2.0): precisa de Docker, que esta máquina não tem; rodar onde houver Docker e medir as mesmas consultas e a ida e volta.
-- [ ] Fluidez 3D e diff visual (destacar alterados) no navegador: That Open (skill [ifc-web](../../../../.cursor/skills/ifc-web/SKILL.md)) × visualizador do Speckle, em navegador real.
-- [ ] Repetir com modelos reais do Eng (TM-261/TM-264) e com o validador do tek-catalog (TK-032).
-- [ ] Volta ao IFC só com os objetos alterados; criação de elemento continua pelas funções de domínio ([funcoes-de-dominio.md](../../../../knowledge/engenharia/ia/funcoes-de-dominio.md)).
+## 6. Parte 2 (2026-12-16): diff semântico e volta só com os alterados
+
+Fecha o item «volta ao IFC só com os objetos alterados» que a parte 1 deixou
+aberto, com modelo **sintético nomeado como tal** — nenhum número daqui é de
+modelo real. Código: [diff_objetos.py](../../../../core/vtx_ifc/diff_objetos.py)
+(contrato puro, sem IfcOpenShell) e `objetos.aplicar_diferenca`; testes em
+[test_diff_objetos_ifc.py](../../../../tests/test_diff_objetos_ifc.py) (6 puros)
+e [test_objetos_ifc.py](../../../../tests/test_objetos_ifc.py) (3 de integração
+com IfcOpenShell no CI). Evidência:
+[vtx-152-parte2-diff-volta-alterados-2026-12-16.md](../../../../docs/evidencias/vtx-152-parte2-diff-volta-alterados-2026-12-16.md).
+
+- `diferenca(antes, depois)` compara dois snapshots completos de
+  `objetos.extrair` por GlobalId e devolve adicionados, removidos, alterados
+  com os campos mudados, contagem de inalterados e `destaque` (GlobalIds por
+  categoria) — a lista que o visualizador consome para o diff visual.
+  Snapshot malformado (duplicado, campo desconhecido/ausente, GlobalId
+  inválido) devolve erros e nenhum diff parcial.
+- `aplicar_diferenca(f, antes, depois)` manda para `aplicar` **só** os
+  objetos alterados e reporta `enviados`; adicionado/removido recusa o lote
+  inteiro sem mutar (`criacao_exclusao_fora_da_camada`) — criação continua
+  pelas funções de domínio
+  ([funcoes-de-dominio.md](../../../../knowledge/engenharia/ia/funcoes-de-dominio.md)).
+- Medição local sintética (Python 3.12, 1% alterado): diff de 2.000 objetos
+  em 7,2 ms (20 alterados; 5.255 bytes a enviar contra 526.223 do snapshot) e
+  de 20.000 em 87,1 ms (200 alterados; 52.755 contra 5.282.223 bytes). A
+  volta ao IFC deixa de reler a versão inteira: o custo passa a ser o das
+  edições, como a parte 1 previu.
+
+## 7. Falta (parte 3 de 3, mantém a VTX-152 em andamento)
+- [ ] Speckle hospedado por nós (Apache-2.0): precisa de Docker, que esta máquina não tem; rodar onde houver Docker e medir as mesmas consultas e a ida e volta. Dono: ambiente com Docker.
+- [ ] Fluidez 3D e diff visual (destacar alterados) no navegador: That Open (skill [ifc-web](../../../../.cursor/skills/ifc-web/SKILL.md), VTX-144 concluída com harness e2e) × visualizador do Speckle, em navegador real. O contrato de destaque por GlobalId já existe (parte 2); falta medir fluidez e comparar. Dono: parte 3, junto do Speckle.
+- [ ] Repetir com modelos reais do Eng (TM-261/TM-264: critério de campos e modelos do tek-catalog/tek-model) e com o validador do tek-catalog (TK-032), e só então a decisão final viável/não viável do aceite. Dono: Eng (modelos/critério) e tek-catalog (validador).
 
 ## Fontes
 - IfcOpenShell `util.element` (get_psets, get_material, get_container, get_type): https://docs.ifcopenshell.org/autoapi/ifcopenshell/util/element/index.html

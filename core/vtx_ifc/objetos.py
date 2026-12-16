@@ -1,10 +1,13 @@
-"""Camada de objetos IFC <-> JSON (VTX-152, parte 1).
+"""Camada de objetos IFC <-> JSON (VTX-152, partes 1 e 2).
 
 O IFC aprovado de cada versão é a fonte da verdade (versionamento-ifc.md §7.1).
 `extrair` gera um objeto JSON por elemento (vai para Postgres jsonb e para a IA);
 `aplicar` devolve ao IFC base só o que mudou, preservando GlobalId e o resto do
 arquivo (geometria, relações não tocadas). Editáveis: nome, psets (da instância),
 andar, grupos e tipo. Somente leitura: classe, materiais, qtos.
+`aplicar_diferenca` (parte 2) recebe dois snapshots e manda para `aplicar`
+só os objetos alterados do diff (diff_objetos.py), sem reler a versão
+inteira; criação/exclusão de elemento fica fora desta camada.
 """
 from __future__ import annotations
 
@@ -14,6 +17,8 @@ import ifcopenshell.api.pset
 import ifcopenshell.api.spatial
 import ifcopenshell.api.type
 import ifcopenshell.util.element as ue
+
+from .diff_objetos import diferenca
 
 EDITAVEIS = ("nome", "psets", "andar", "grupos", "tipo")
 SOMENTE_LEITURA = ("classe", "materiais", "qtos")
@@ -220,3 +225,30 @@ def aplicar(f, objetos: list[dict]) -> dict:
         except Exception as rollback_exc:  # noqa: BLE001 - reporta falha mesmo se rollback lançar erro inesperado.
             return {"alterados": 0, "erros": [_erro(None, "falha_rollback", f"falha ao restaurar IFC: {rollback_exc}")]}
         return {"alterados": 0, "erros": [_erro(None, "falha_aplicacao", f"lote revertido: {exc}")]}
+
+
+def aplicar_diferenca(f, antes: list[dict], depois: list[dict]) -> dict:
+    """Volta ao IFC só com os objetos alterados entre dois snapshots.
+
+    Devolve o resultado de `aplicar` acrescido de `enviados` (quantos
+    objetos foram mandados), `inalterados` e `destaque` (GlobalIds por
+    categoria, para o visualizador). Adicionado/removido recusa o lote
+    inteiro sem mutar: criar elemento é das funções de domínio e excluir
+    não é operação desta camada.
+    """
+    diff = diferenca(antes, depois)
+    base = {"alterados": 0, "enviados": 0, "inalterados": diff["inalterados"],
+            "destaque": diff["destaque"]}
+    if diff["erros"]:
+        return {**base, "erros": diff["erros"]}
+    if diff["adicionados"] or diff["removidos"]:
+        return {**base, "erros": [_erro(
+            None, "criacao_exclusao_fora_da_camada",
+            "adicionados/removidos não são aplicados pela camada de objetos: "
+            f"adicionados={diff['adicionados']}, removidos={diff['removidos']}")]}
+    objetos = [a["objeto"] for a in diff["alterados"]]
+    if not objetos:
+        return {**base, "erros": []}
+    resultado = aplicar(f, objetos)
+    return {**base, "alterados": resultado["alterados"],
+            "enviados": len(objetos), "erros": resultado["erros"]}
