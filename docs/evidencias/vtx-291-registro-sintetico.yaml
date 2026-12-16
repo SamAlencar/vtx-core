@@ -1,0 +1,152 @@
+# VTX-291: exemplo sintetico de registro LGPD por projeto.
+# Projeto, cliente, controlador, operador e decisoes sao ficticios; nenhum
+# dado pessoal real aparece aqui (so categorias). As bases legais abaixo sao
+# a decisao simulada do controlador ficticio para exercitar o validador, nao
+# recomendacao juridica para projeto real. Registro real nasce no repositorio
+# do cliente, com decisao do controlador e aprovacao A2 de Samuel.
+projeto:
+  id: projeto-sintetico-agendamento
+  cliente_ref: cliente-ficticio-01
+  ambientes: [producao, homologacao, desenvolvimento]
+  controlador: controlador ficticio do servico de agendamento
+  encarregado_canal: canal interno de privacidade do controlador ficticio
+  aprovacao_a2: decisao simulada registrada na evidencia VTX-291
+  versao: "1"
+  data: "2026-12-15"
+direitos_titular:
+  canal: formulario interno encaminhado ao controlador ficticio
+  responsavel_funcao: suporte_operacao
+incidente:
+  escalonamento: aviso imediato ao controlador ficticio pelo runbook
+  responsavel_funcao: suporte_operacao
+registros:
+  - id: DADO-01
+    categoria: dados de contato do cadastro (nome, correio e telefone como categorias)
+    classe: comum
+    titulares: pessoas que criam conta no servico ficticio
+    finalidade: criar e manter a conta necessaria para agendar o atendimento solicitado
+    necessidade: sem contato nao ha confirmacao nem remarcacao do agendamento; nenhum campo alem dos tres e coletado
+    base_legal:
+      hipotese: execucao_contrato
+      artigo: 7
+      decisao_controlador: decisao simulada do controlador ficticio para este exemplo
+    operadores:
+      - nome: operador ficticio de hospedagem
+        papel: hospeda a aplicacao e o banco segundo instrucoes do controlador
+    sistemas:
+      - nome: aplicacao e banco do projeto sintetico
+        pais: BR
+    acesso:
+      - funcao: titular_autenticado
+        ambiente: producao
+        operacoes: [consulta, alteracao]
+        justificativa: acessa somente os proprios dados de cadastro
+      - funcao: suporte_operacao
+        ambiente: producao
+        operacoes: [consulta]
+        justificativa: confirma agendamento quando o titular pede ajuda
+      - funcao: desenvolvimento
+        ambiente: desenvolvimento
+        operacoes: [consulta, alteracao]
+        justificativa: trabalha apenas com dados sinteticos de teste
+    retencao:
+      prazo_ou_evento: encerramento_contrato
+      fundamento: fim da relacao simulada encerra a finalidade do cadastro
+      acao_vencimento: eliminar
+    eliminacao:
+      metodo: expurgo do registro primario e dos indices derivados
+      backup_ciclo: backups expiram em 30 dias e exclusoes sao reaplicadas apos restore
+    evidencia: desenho sintetico conferido pelo validador VTX-291
+  - id: DADO-02
+    categoria: registros de acesso a aplicacao (instante e identificador tecnico da sessao)
+    classe: comum
+    titulares: pessoas que acessam a aplicacao ficticia
+    finalidade: cumprir a guarda de registros de acesso e investigar incidente de seguranca
+    necessidade: registro minimo de acesso, sem conteudo de formulario nem corpo de requisicao
+    base_legal:
+      hipotese: obrigacao_legal_regulatoria
+      artigo: 7
+      decisao_controlador: decisao simulada do controlador ficticio para este exemplo
+    operadores:
+      - nome: operador ficticio de hospedagem
+        papel: armazena os registros segundo instrucoes do controlador
+    sistemas:
+      - nome: armazenamento de logs do projeto sintetico
+        pais: BR
+    acesso:
+      - funcao: suporte_operacao
+        ambiente: producao
+        operacoes: [consulta]
+        justificativa: diagnostico de incidente com metadados minimos
+    retencao:
+      prazo_ou_evento: 6 meses
+      fundamento: prazo de guarda de registros de acesso citado no guia VTX-291
+      acao_vencimento: eliminar
+    eliminacao:
+      metodo: expurgo automatico ao fim do prazo, sem copia manual
+      backup_ciclo: logs nao entram em backup de longo prazo; copias tecnicas expiram em 7 dias
+    evidencia: desenho sintetico conferido pelo validador VTX-291
+  - id: DADO-03
+    categoria: preferencia de acessibilidade declarada pelo titular
+    classe: sensivel
+    titulares: pessoas que declaram a preferencia no servico ficticio
+    finalidade: adaptar a interface do atendimento a preferencia declarada pelo titular
+    necessidade: campo unico e opcional; sem declaracao, nenhuma inferencia e feita
+    base_legal:
+      hipotese: consentimento_especifico_destacado
+      artigo: 11
+      decisao_controlador: decisao simulada do controlador ficticio para este exemplo
+      revogacao: titular revoga na propria conta e a preferencia e eliminada
+    operadores:
+      - nome: operador ficticio de hospedagem
+        papel: armazena a preferencia segundo instrucoes do controlador
+    sistemas:
+      - nome: aplicacao e banco do projeto sintetico
+        pais: BR
+    acesso:
+      - funcao: titular_autenticado
+        ambiente: producao
+        operacoes: [consulta, alteracao, eliminacao]
+        justificativa: controla a propria preferencia declarada
+    retencao:
+      prazo_ou_evento: revogacao_consentimento
+      fundamento: revogacao encerra a finalidade da preferencia
+      acao_vencimento: eliminar
+    eliminacao:
+      metodo: exclusao imediata do campo e dos caches derivados
+      backup_ciclo: backups expiram em 30 dias e exclusoes sao reaplicadas apos restore
+    evidencia: desenho sintetico conferido pelo validador VTX-291
+checklist_entrega:
+  inventario_finalidade_base_legal:
+    status: concluido
+    evidencia: tres linhas categoria/finalidade neste registro sintetico
+  papeis_controlador_operador:
+    status: concluido
+    evidencia: controlador e operador ficticios nomeados por linha
+  fornecedores_transferencias:
+    status: concluido
+    evidencia: unico sistema simulado em BR, sem transferencia internacional
+  retencao_eliminacao:
+    status: concluido
+    evidencia: prazo ou evento, fundamento e ciclo de backup por linha
+  matriz_acesso:
+    status: concluido
+    evidencia: acesso por funcao, ambiente e operacao por linha
+  isolamento_testado:
+    status: concluido
+    evidencia: desenho sintetico preve teste negativo entre contas ficticias
+  logs_sanitizados:
+    status: concluido
+    evidencia: DADO-02 limita log a metadados minimos sem conteudo
+  direitos_titular:
+    status: concluido
+    evidencia: canal e responsavel definidos na secao direitos_titular
+  incidente_runbook:
+    status: concluido
+    evidencia: escalonamento imediato ao controlador na secao incidente
+  pacote_evidencias:
+    status: concluido
+    evidencia: este registro e a evidencia VTX-291, sem dado pessoal real
+  pendencias_aceite_controlador:
+    status: concluido
+    evidencia: aceite simulado do controlador ficticio registrado no projeto
