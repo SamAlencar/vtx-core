@@ -1086,13 +1086,13 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 103
-  status: a fazer
+  status: concluído
   tamanho: P
-  entregavel: 'vtx-acompanhamento/painel/conexoes.md'
+  entregavel: 'docs/evidencias/vtx-117-fechamento-2026-12-16.md'
   depende_de:
   - VTX-116
   - VTX-090
-  notas: 'Alertas: quebrada, sem verificação > 48 h, expirando em 30 dias. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Alertas: quebrada, sem verificação > 48 h, expirando em 30 dias. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Concluída em 2026-12-16 com evidência verificável no SamAlencar/vtx-acompanhamento: PR #4 (merge 219f5f74, conexões por projeto), PR #5 (merge a3af12f8, alertas >48 h e expiração em 30 dias) e PR #7 (merge fbdb4f53, HEAD 77e534d8 sobre base 4c8ae98c do PR #6/VTX-090, CI success, alerta de conexão quebrada por resultado declarado e painel/EVIDENCIA-VTX-117.md). Dependência VTX-090 entregue lá (PR #6); reconciliação dela no vtx-core segue no PR #559 aprovado aguardando a cadeia de merge. VTX-095 (depende desta) continua fora: exige aprovação A2 de serviço/custo de Samuel. Evidência: docs/evidencias/vtx-117-fechamento-2026-12-16.md.'
 - id: VTX-095
   titulo: 'Plataforma: ADR da interface web com acesso restrito'
   fase: F11
