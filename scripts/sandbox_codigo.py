@@ -131,7 +131,7 @@ def executar(
             "--cpus=1",
             "--user=65532:65532",
             "--tmpfs",
-            "/tmp:rw,noexec,nosuid,nodev,size=16m",
+            "/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777",
             "--mount",
             f"type=bind,src={workspace},dst=/workspace,readonly",
             "--workdir=/workspace",

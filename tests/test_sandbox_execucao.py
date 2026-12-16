@@ -56,7 +56,7 @@ class TestSandboxExecucao(unittest.TestCase):
             "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
             "--security-opt=no-new-privileges:true", "--pids-limit=64",
             "--memory=256m", "--cpus=1", "--user=65532:65532",
-            "/tmp:rw,noexec,nosuid,nodev,size=16m", "--entrypoint=/usr/bin/python3",
+            "/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777", "--entrypoint=/usr/bin/python3",
         ):
             self.assertIn(flag, run_command)
         self.assertIn(["docker", "rm", "--force", CONTAINER_ID], [c for c, _ in calls])

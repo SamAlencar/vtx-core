@@ -28,7 +28,7 @@ class TestSandboxCodigoIA(unittest.TestCase):
             "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
             "--security-opt=no-new-privileges:true", "--pids-limit=64",
             "--memory=256m", "--cpus=1", "--user=65532:65532",
-            "--tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m", "readonly",
+            "--tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777", "readonly",
             "timeout --signal=TERM --kill-after=5s 30s", "@sha256:",
         ):
             self.assertIn(opcao, self.texto)

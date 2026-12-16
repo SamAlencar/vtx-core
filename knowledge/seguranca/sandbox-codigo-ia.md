@@ -30,7 +30,7 @@ timeout --signal=TERM --kill-after=5s 30s docker run \
   --cap-drop=ALL --security-opt=no-new-privileges:true \
   --pids-limit=64 --memory=256m --cpus=1 \
   --user=65532:65532 \
-  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m \
+  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777 \
   --mount type=bind,src="$SANDBOX_DIR",dst=/workspace,readonly \
   --workdir=/workspace \
   --entrypoint=/usr/bin/python3 \
