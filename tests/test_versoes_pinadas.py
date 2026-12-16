@@ -98,7 +98,7 @@ class TestVersoesPinadas(unittest.TestCase):
             "setuptools>=68",
             "ambiente isolado",
             "fora do uv.lock",
-            "parcial",
+            "limite conhecido",
         ):
             self.assertIn(trecho, documento)
 
@@ -141,19 +141,42 @@ class TestVersoesPinadas(unittest.TestCase):
             nome, versao = requisito.split("==", maxsplit=1)
             self.assertEqual(PYTHON_PINS[nome.replace("_", "-")], versao)
 
+    def test_documento_lista_toda_dependencia_direta_dos_templates(self):
+        documento = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
+            encoding="utf-8"
+        )
+        for nome in TEMPLATES:
+            pasta = ROOT / "templates" / nome
+            pacote = json.loads((pasta / "package.json").read_text(encoding="utf-8"))
+            lock = json.loads(
+                (pasta / "package-lock.json").read_text(encoding="utf-8")
+            )
+            for tipo, chave in (
+                ("runtime", "dependencies"),
+                ("dev", "devDependencies"),
+            ):
+                for dependencia, faixa in pacote.get(chave, {}).items():
+                    resolvida = lock["packages"][f"node_modules/{dependencia}"][
+                        "version"
+                    ]
+                    linha = f"| {dependencia} | {tipo} | {faixa} | {resolvida} |"
+                    with self.subTest(template=nome, dependencia=dependencia):
+                        self.assertIn(linha, documento)
+
     def test_documento_reflete_baseline_e_limites_reais(self):
         texto = (ROOT / "knowledge/ferramentas/versoes-pinadas.md").read_text(
             encoding="utf-8"
         )
         for trecho in (
-            "2026-12-13",
+            "2026-12-15",
             "npm@11.21.1",
             "Node 24.x",
             "Next 15.5.29",
-            "React/React DOM 19.3.1",
-            "Supabase JS 2.120.0",
-            "Playwright 1.65.2",
-            "Vitest 5.1.2",
+            "next | runtime | ^16.5.1 | 16.5.1",
+            "react | runtime | ^19.3.1 | 19.3.1",
+            "@supabase/supabase-js | runtime | ^2.120.0 | 2.120.0",
+            "@playwright/test | dev | ^1.66.0 | 1.66.0",
+            "vitest | dev | ^5.1.2 | 5.1.2",
             "IfcOpenShell 0.9.0.post1",
             "uv.lock",
             "https://nodejs.org/docs/latest/api/",
