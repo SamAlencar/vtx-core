@@ -32,6 +32,13 @@ CAMPOS_PERMITIDOS = frozenset(
     }
 )
 EGRESS_PERMITIDO = frozenset({"pypi.org", "files.pythonhosted.org"})
+# Comandos exatos da política: qualquer variação (echo do pin, pacote ou
+# índice extra, sufixo arbitrário após o install) é recusada.
+BASE_INSTALL = "python3 -m pip install --user uv==0.10.0"
+INSTALL = (
+    "uv sync --locked --extra dev && uv run --locked python -m unittest "
+    "discover -s tests -p test_ambiente_nuvem.py"
+)
 _COMANDOS = ("baseInstall", "install", "start")
 # Padrões de segredo e de comando perigoso recusados em qualquer comando.
 # Os valores casados nunca são ecoados nas mensagens de erro.
@@ -79,25 +86,25 @@ def validar_ambiente(dados: object) -> list[str]:
         )
     if dados.get("$schema") != SCHEMA_OFICIAL:
         erros.append("$schema: deve apontar para o schema oficial do Cursor")
-    nome = dados.get("name")
-    if not isinstance(nome, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", nome):
-        erros.append("name: identificador minúsculo de até 64 caracteres")
-    if dados.get("platform", "ubuntu") != "ubuntu":
+    if dados.get("name") != "vtx-core":
+        erros.append("name: deve ser vtx-core (ambiente deste repositório)")
+    if dados.get("platform") != "ubuntu":
         erros.append("platform: somente ubuntu neste repositório")
     for campo in _COMANDOS:
         if campo in dados:
             erros.extend(_erros_comando(campo, dados[campo]))
-    base_install = dados.get("baseInstall")
-    if not isinstance(base_install, str) or "uv==0.10.0" not in base_install:
-        erros.append("baseInstall: obrigatório e deve fixar uv==0.10.0 (mesma versão do CI)")
-    install = dados.get("install")
-    if not isinstance(install, str) or not install.startswith(
-        "uv sync --locked --extra dev"
-    ):
+    if dados.get("baseInstall") != BASE_INSTALL:
         erros.append(
-            "install: deve começar sincronizando pelo lockfile "
-            "(uv sync --locked --extra dev)"
+            "baseInstall: deve ser exatamente a instalação do uv==0.10.0 "
+            "(mesma versão do CI), sem pacote ou índice extra"
         )
+    if dados.get("install") != INSTALL:
+        erros.append(
+            "install: deve ser exatamente a sincronização pelo lockfile "
+            "com o smoke test, sem sufixo arbitrário"
+        )
+    if "start" in dados:
+        erros.append("start: ausente; o núcleo não mantém processo longo")
     if dados.get("disableAllMcpServers") is not True:
         erros.append("disableAllMcpServers: deve ser true (MCP vazio, VTX-282)")
     if dados.get("egressMode") != "network_settings_only":
@@ -108,11 +115,11 @@ def validar_ambiente(dados: object) -> list[str]:
     else:
         if len(set(map(str, egress))) != len(egress):
             erros.append("egressAllowlist: domínio duplicado")
-        for dominio in egress:
-            if dominio not in EGRESS_PERMITIDO:
-                erros.append("egressAllowlist: domínio fora da lista mínima permitida")
-                break
-    if dados.get("enable_testing", False) is not False:
+        if set(map(str, egress)) != EGRESS_PERMITIDO:
+            erros.append(
+                "egressAllowlist: exatamente pypi.org e files.pythonhosted.org"
+            )
+    if dados.get("enable_testing") is not False:
         erros.append("enable_testing: deve ser false (sem computer use no núcleo)")
     terminais = dados.get("terminals", [])
     if terminais != []:

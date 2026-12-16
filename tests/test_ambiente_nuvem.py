@@ -44,6 +44,22 @@ class TestAmbienteNuvem(unittest.TestCase):
         base_sem_pin = copy.deepcopy(dados)
         base_sem_pin["baseInstall"] = "python3 -m pip install --user uv"
         self.assertTrue(validar_ambiente(base_sem_pin))
+        # Revisão: comandos exatos — echo do pin, pacote/índice extra e
+        # sufixo arbitrário após o install não passam.
+        for campo, valor in (
+            ("baseInstall", "echo uv==0.10.0"),
+            ("baseInstall", dados["baseInstall"] + " pacote-extra"),
+            ("install", dados["install"] + " && env"),
+            (
+                "install",
+                "uv sync --locked --extra dev --index-url https://exemplo.invalid",
+            ),
+            ("start", "npm run dev"),
+        ):
+            with self.subTest(campo=campo, valor=valor[:40]):
+                alterado = copy.deepcopy(dados)
+                alterado[campo] = valor
+                self.assertTrue(validar_ambiente(alterado))
 
     def test_mcp_desligado_e_egress_minimo(self):
         dados = ambiente_valido()
@@ -65,10 +81,19 @@ class TestAmbienteNuvem(unittest.TestCase):
             {"mcpServerAllowlist": [{"command": "npx servidor"}]},
             {"ports": [{"port": 3000}]},
             {"campoInventado": True},
+            {"egressAllowlist": ["pypi.org"]},
+            {"name": "outro-repositorio"},
         ):
             with self.subTest(mutacao=mutacao):
                 alterado = copy.deepcopy(dados)
                 alterado.update(mutacao)
+                self.assertTrue(validar_ambiente(alterado))
+
+    def test_campos_obrigatorios_ausentes_falham_fechado(self):
+        for campo in ("platform", "enable_testing", "name", "install"):
+            with self.subTest(campo=campo):
+                alterado = ambiente_valido()
+                del alterado[campo]
                 self.assertTrue(validar_ambiente(alterado))
 
     def test_segredo_e_comando_perigoso_recusados_sem_ecoar_valor(self):
