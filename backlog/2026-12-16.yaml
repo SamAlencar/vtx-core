@@ -99,14 +99,13 @@ tarefas:
       e dados sintéticos (três passos, abaixo do teto de 1 dia do aceite).
       Endurecimento fail-closed: destino pós-login só interno, URL de
       retorno HTTPS ou localhost sem credencial embutida, senha sem
-      só-espaços e com teto de 72, e-mail normalizado, adaptador sem
+      só-espaços e com teto de 72 bytes UTF-8, e-mail normalizado, adaptador sem
       cliente falha fechado. Evidência em
       docs/evidencias/vtx-200-fechamento-modulos-2026-12-16.md; README dos
       módulos reconciliado. Limites: consumidor sintético não substitui
       ensaio com Supabase/Postgres reais nem teste com dois usuários no
       banco do projeto adotante; consentimento LGPD segue na VTX-246 e
-      cobrança fora do escopo; bump de VERSION/CHANGELOG/INVENTARIO fica
-      para o revisor após sincronizar com #517/#547, se a convenção
-      exigir. ROADMAP somente pelo gerador oficial
+      cobrança fora do escopo; bump do template em 1.6.0
+      (VERSION/CHANGELOG/INVENTARIO) aplicado pelo revisor. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
       pessoal ou publicação. Produtor não mescla.

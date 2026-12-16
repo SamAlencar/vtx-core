@@ -105,7 +105,7 @@ describe("endurecimento fail-closed do módulo auth-supabase (VTX-200)", () => {
 
   it("recusa destino pós-login externo (open redirect) sem chamar a porta", async () => {
     const porta = criarPorta();
-    for (const destino of ["https://evil.example.test", "//evil.example.test", "/\\evil.example.test", "inicio", ""]) {
+    for (const destino of ["https://evil.example.test", "//evil.example.test", "/\\evil.example.test", "/%2fevil.example.test", "/%5Cevil.example.test", "/ inicio", "inicio", ""]) {
       expect(destinoInternoValido(destino)).toBe(false);
       expect(await entrar(porta, { email: "a@example.test", senha: "12345678" }, destino)).toEqual({
         ok: false,
@@ -149,7 +149,14 @@ describe("endurecimento fail-closed do módulo auth-supabase (VTX-200)", () => {
     expect(
       await cadastrar(porta, { email: "a@example.test", senha: "x".repeat(73) }, "https://app.example.test/confirmar"),
     ).toEqual({ ok: false, erro: "entrada_invalida" });
+    // O teto é em bytes UTF-8 (bcrypt): 37 "é" são 74 bytes e truncariam.
+    expect(
+      await cadastrar(porta, { email: "a@example.test", senha: "é".repeat(37) }, "https://app.example.test/confirmar"),
+    ).toEqual({ ok: false, erro: "entrada_invalida" });
     expect(porta.cadastrar).not.toHaveBeenCalled();
+    expect(
+      await cadastrar(porta, { email: "a@example.test", senha: "é".repeat(36) }, "https://app.example.test/confirmar"),
+    ).toEqual({ ok: true });
   });
 
   it("adaptador sem cliente falha fechado em vez de lançar erro cru", async () => {

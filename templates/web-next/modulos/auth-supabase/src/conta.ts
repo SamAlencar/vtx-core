@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const SENHA_MINIMA = 8;
-/** Teto do bcrypt usado pelo Supabase Auth: acima disso a senha seria truncada. */
+/** Teto do bcrypt usado pelo Supabase Auth, em bytes UTF-8: acima disso a senha seria truncada. */
 export const SENHA_MAXIMA = 72;
 export const VALIDADE_LINK_RECUPERACAO_S = 3600;
 const EMAIL_MAXIMO = 254;
@@ -10,8 +10,11 @@ const emailSchema = z.string().trim().toLowerCase().max(EMAIL_MAXIMO).pipe(z.ema
 const senhaSchema = z
   .string()
   .min(SENHA_MINIMA)
-  .max(SENHA_MAXIMA)
-  .refine((senha) => senha.trim().length > 0, "senha só de espaços");
+  .refine((senha) => senha.trim().length > 0, "senha só de espaços")
+  .refine(
+    (senha) => new TextEncoder().encode(senha).length <= SENHA_MAXIMA,
+    "senha acima de 72 bytes",
+  );
 const credenciaisSchema = z.object({ email: emailSchema, senha: senhaSchema });
 const emailObjetoSchema = z.object({ email: emailSchema });
 const senhaObjetoSchema = z.object({ senha: senhaSchema });
@@ -37,7 +40,8 @@ export function destinoInternoValido(destino: unknown): destino is string {
     destino.startsWith("/") &&
     !destino.startsWith("//") &&
     !destino.includes("\\") &&
-    !/[\u0000-\u001f\u007f]/.test(destino)
+    !/%(?:2f|5c)/i.test(destino) &&
+    !/[\u0000-\u0020\u007f]/.test(destino)
   );
 }
 
@@ -58,7 +62,7 @@ export function urlRetornoValida(url: unknown): url is string {
   if (analisada.protocol === "https:") return true;
   return (
     analisada.protocol === "http:" &&
-    (analisada.hostname === "localhost" || analisada.hostname === "127.0.0.1")
+    (analisada.hostname === "localhost" || analisada.hostname === "127.0.0.1" || analisada.hostname === "[::1]")
   );
 }
 

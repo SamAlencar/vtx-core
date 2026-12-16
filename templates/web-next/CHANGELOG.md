@@ -1,5 +1,10 @@
 # Changelog — template web-next
 
+## 1.6.0 — 2026-12-16
+
+- Módulos reutilizáveis (VTX-200): consumidor sintético segundo projeto integra `auth-supabase` e `dados-com-rls` em teste; o domínio de conta passa a recusar destino pós-login externo (open redirect, inclusive `%2f`/`%5c`), URL de retorno relativa ou HTTP externa (localhost liberado), senha só de espaços ou acima de 72 bytes UTF-8, e normaliza o e-mail; adaptador sem cliente falha fechado com `indisponivel`.
+- Compatibilidade: validação mais estrita pode recusar entradas antes aceitas; projetos existentes adotam copiando os módulos manualmente, nenhum projeto gerado é atualizado automaticamente.
+
 ## 1.5.0 — 2026-12-15
 
 - Ciclo de vida do cliente (VTX-256): `docs/suporte.md` completo (canal, SLA, severidade, manutenção técnica) e novo `docs/checklist-encerramento.md` cobrindo acessos, dados e código; ambos obrigatórios para perfil cliente no validador de contratos.

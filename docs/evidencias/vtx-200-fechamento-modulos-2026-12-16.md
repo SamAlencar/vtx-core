@@ -31,7 +31,7 @@ Fechamento neste PR:
   destino externo só por convenção do README (open redirect aberto no
   código); URLs de confirmação/recuperação aceitavam qualquer texto;
   senha só de espaços e sem teto (truncamento silencioso do bcrypt acima
-  de 72); e-mail sem normalização; adaptador sem cliente lançava erro cru
+  de 72 bytes); e-mail sem normalização; adaptador sem cliente lançava erro cru
   em vez de falhar fechado. Tudo recusado/normalizado antes da porta, com
   testes sintéticos no mesmo arquivo.
 - `templates/web-next/modulos/README.md` reconciliado com a integração e
@@ -45,9 +45,9 @@ Fechamento neste PR:
   de recuperação) — responsabilidade do projeto que adotar os módulos.
 - Módulo de consentimento LGPD só após a HU-04 real e aprovada (VTX-246);
   cobrança recorrente fora do escopo, como no mestre.
-- Bump de `VERSION`/`CHANGELOG`/`templates/INVENTARIO.json` não tocado
-  para não colidir com os PRs #517/#547; revisor aplica após sincronizar
-  se a convenção exigir.
+- Bump do template aplicado pelo revisor: `VERSION`/`CHANGELOG`/
+  `templates/INVENTARIO.json` em 1.6.0 (se a main avançar com outro bump,
+  a ressincronização renumera).
 - Sem A2, custo, conta, segredo, dado pessoal ou publicação. Produtor não
   mescla o próprio PR; ROADMAP só pelo gerador oficial
   `scripts/gerar_roadmap.py`.

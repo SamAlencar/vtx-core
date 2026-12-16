@@ -16,7 +16,7 @@ tabela, compila o código do consumidor com o TypeScript do template e executa
 cadastro, login e recuperação com cliente falso e dados sintéticos — três
 passos de cópia/renomeação, sem rede, conta ou credencial. O domínio recusa
 destino pós-login externo (open redirect), URL de retorno relativa ou HTTP
-externa, senha só de espaços ou acima de 72 caracteres, e normaliza o e-mail
+externa, senha só de espaços ou acima de 72 bytes UTF-8, e normaliza o e-mail
 (trim e minúsculas) antes do provedor; o adaptador sem cliente falha fechado
 com `indisponivel`. Limites: consumidor sintético não substitui ensaio com
 Supabase/Postgres reais nem teste com dois usuários no banco do projeto.
