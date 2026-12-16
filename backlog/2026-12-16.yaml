@@ -82,3 +82,88 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+
+  - id: VTX-024
+    titulo: "Design de APIs"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-25 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/design-de-apis.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-025
+    titulo: "Modelagem de dados e bancos de dados"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-25 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/modelagem-de-dados.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-026
+    titulo: "Desenvolvimento frontend web"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-26 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/frontend-web.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-027
+    titulo: "Desenvolvimento mobile"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-26 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/mobile.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-028
+    titulo: "UX/UI e acessibilidade"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-27 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/tecnologia/ux-ui-acessibilidade.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-100
+    titulo: "Ferramenta: Supabase (banco, auth, storage)"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-28 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/ferramentas/backend/supabase.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
+  - id: VTX-101
+    titulo: "Ferramenta: GitHub e GitHub Actions"
+    area: "Ferramentas"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação de status em 2026-12-16: o mestre ainda indicava
+      "a fazer", mas o diário 2026-10-28 já registrava a conclusão com
+      evidência descritiva; o entregável knowledge/ferramentas/ci-cd/github-actions.md está presente na main.
+      Preservada a evidência histórica, sem reexecutar ou ampliar o aceite.
+      ROADMAP permanece inalterado: o gerador oficial já excluía a tarefa
+      pelo status concluído do diário original.
