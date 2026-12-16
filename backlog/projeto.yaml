@@ -357,10 +357,10 @@ tarefas:
   fase: F5
   area: Base de Conhecimento
   prioridade: 64
-  status: a fazer
+  status: aguardando
   tamanho: P
   entregavel: knowledge/gestao/estimativas.md
-  notas: 'Critério de aceite (auditoria §7, ajustado): estimativa calibrada contra o prazo real do incremento 1 do med-hub, com erro de no máximo 30%. O prazo do primeiro cliente pagante é dependência externa (agentes de vendas), não aceite deste repositório.'
+  notas: 'Critério de aceite (auditoria §7, ajustado): estimativa calibrada contra o prazo real do incremento 1 do med-hub, com erro de no máximo 30%. O prazo do primeiro cliente pagante é dependência externa (agentes de vendas), não aceite deste repositório. Parcial nomeada em 2026-12-15: método e estimativa congelada de 16 dias corridos após o A2 da VTX-197 (respondido em 2026-12-11; data prevista 2026-12-27; janela calibrada de aceite entre 2026-12-24 e 2027-01-02) com conferência automatizada em scripts/calibracao_estimativa.py e evidência em docs/evidencias/vtx-030-calibracao-2026-12-15.md. Falta o aceite do incremento 1 (VTX-245 em andamento, VTX-246 e VTX-247 a fazer) e a retrospectiva registrando prazo real e erro; sem isso não há calibração a declarar. Volta com o aceite do incremento.'
 - id: VTX-031
   titulo: LGPD e compliance
   fase: F5
