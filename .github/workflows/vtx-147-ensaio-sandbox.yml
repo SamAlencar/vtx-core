@@ -83,5 +83,12 @@ jobs:
           image_id="$(docker image inspect --format '{{.Id}}' vtx-sandbox-python:ensaio)"
           echo "imagem local construída: vtx-sandbox-python@$image_id"
           echo "VTX_SANDBOX_IMAGE=vtx-sandbox-python@$image_id" >> "$GITHUB_ENV"
+      - name: Diagnóstico da imagem local (código confiável, stderr visível)
+        run: |
+          set -x
+          image_id="${VTX_SANDBOX_IMAGE#*@}"
+          docker run --rm --pull=never --network=none --read-only \
+            --user=65532:65532 --entrypoint=/usr/bin/python3 \
+            "$image_id" -c 'import os, socket, sys; print(sys.version); print(os.getuid())'
       - name: Ensaio real de isolamento (canário, rede, limites, timeout)
         run: python3 scripts/ensaiar_sandbox_docker.py --imagem "$VTX_SANDBOX_IMAGE"

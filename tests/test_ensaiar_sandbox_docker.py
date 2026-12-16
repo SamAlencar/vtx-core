@@ -50,7 +50,7 @@ class TestEnsaioSandboxDocker(unittest.TestCase):
             return 0
 
         resultados = ensaio.executar_ensaio(
-            DIGEST, executor=executor, listar_containers=lambda: set()
+            DIGEST, executor=executor, listar_containers=set
         )
         self.assertTrue(all(aprovado for _, aprovado, _ in resultados), resultados)
         nomes = [nome for nome, _, _ in resultados]
@@ -65,7 +65,7 @@ class TestEnsaioSandboxDocker(unittest.TestCase):
             return ensaio.VIOLACAO
 
         resultados = ensaio.executar_ensaio(
-            DIGEST, executor=executor, listar_containers=lambda: set()
+            DIGEST, executor=executor, listar_containers=set
         )
         reprovadas = [nome for nome, aprovado, _ in resultados if not aprovado]
         self.assertIn("canario-e-outro-projeto", reprovadas)
