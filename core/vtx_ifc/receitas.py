@@ -7,6 +7,7 @@ IfcOpenShell e ifctester (LGPL-3.0) são usados como biblioteca, sem modificar.
 from __future__ import annotations
 
 from functools import cache
+from math import isfinite
 from pathlib import Path
 from typing import Literal
 
@@ -22,11 +23,30 @@ import ifcopenshell.api.unit
 import ifcopenshell.util.element
 
 
-def criar_modelo(schema: Literal["IFC2X3", "IFC4", "IFC4X3"] = "IFC4", nome: str = "Projeto") -> ifcopenshell.file:
+ESQUEMAS_SUPORTADOS = ("IFC2X3", "IFC4", "IFC4X3", "IFC4X3_ADD2")
+
+
+def _validar_nome(nome: str) -> str:
+    if not isinstance(nome, str) or not nome.strip():
+        raise ValueError(f"nome deve ser texto não vazio (recebido {nome!r})")
+    return nome.strip()
+
+
+def criar_modelo(
+    schema: Literal["IFC2X3", "IFC4", "IFC4X3", "IFC4X3_ADD2"] = "IFC4",
+    nome: str = "Projeto",
+) -> ifcopenshell.file:
     """IFC novo com projeto, unidades padrão do IfcOpenShell (mm, m², m³), contexto Body e Site/Edifício/Pavimento.
 
     A API (`ifcopenshell.api.*`) recebe medidas em metro e converte para mm no arquivo.
+    Esquema fora de ESQUEMAS_SUPORTADOS e nome vazio são recusados antes de criar o arquivo.
     """
+    if schema not in ESQUEMAS_SUPORTADOS:
+        raise ValueError(
+            f"esquema IFC não suportado: {schema!r} "
+            f"(válidos: {', '.join(ESQUEMAS_SUPORTADOS)})"
+        )
+    nome = _validar_nome(nome)
     f = ifcopenshell.api.project.create_file(version=schema)
     projeto = ifcopenshell.api.root.create_entity(f, ifc_class="IfcProject", name=nome)
     ifcopenshell.api.unit.assign_unit(f)  # padrão: milímetro, m², m³
@@ -62,17 +82,26 @@ def definir_pset(f, elemento, psets: dict) -> None:
 
 def criar_parede(f, nome: str, comprimento: float, espessura: float, altura: float,
                  psets: dict | None = None):
-    """IfcWall reta no eixo X do primeiro pavimento, medidas em metro (> 0)."""
+    """IfcWall reta no eixo X do primeiro pavimento, medidas em metro (> 0 e finitas).
+
+    Nome vazio, dimensão não finita (NaN/infinito), modelo sem pavimento ou sem
+    contexto Body são recusados antes de criar qualquer entidade.
+    """
+    nome = _validar_nome(nome)
     for rotulo, v in (("comprimento", comprimento), ("espessura", espessura), ("altura", altura)):
-        if not v or v <= 0:
-            raise ValueError(f"{rotulo} deve ser > 0 (recebido {v!r})")
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not isfinite(v) or v <= 0:
+            raise ValueError(f"{rotulo} deve ser número finito > 0 (recebido {v!r})")
+    pavimentos = f.by_type("IfcBuildingStorey")
+    if not pavimentos:
+        raise ValueError("modelo sem pavimento (IfcBuildingStorey); use criar_modelo()")
+    contexto = _contexto_body(f)
     parede = ifcopenshell.api.root.create_entity(f, ifc_class="IfcWall", name=nome)
     rep = ifcopenshell.api.geometry.add_wall_representation(
-        f, context=_contexto_body(f), length=comprimento, height=altura, thickness=espessura
+        f, context=contexto, length=comprimento, height=altura, thickness=espessura
     )
     ifcopenshell.api.geometry.assign_representation(f, product=parede, representation=rep)
     ifcopenshell.api.geometry.edit_object_placement(f, product=parede)
-    pavimento = f.by_type("IfcBuildingStorey")[0]
+    pavimento = pavimentos[0]
     ifcopenshell.api.spatial.assign_container(f, products=[parede], relating_structure=pavimento)
     if psets:
         definir_pset(f, parede, psets)
@@ -144,8 +173,11 @@ def diff_por_globalid(a, b, classe: str = "IfcElement") -> dict:
     ea = {e.GlobalId: e for e in a.by_type(classe)}
     eb = {e.GlobalId: e for e in b.by_type(classe)}
     return {
-        "adicionados": [{"GlobalId": g, "classe": eb[g].is_a(), "nome": eb[g].Name} for g in eb.keys() - ea.keys()],
-        "removidos": [{"GlobalId": g, "classe": ea[g].is_a(), "nome": ea[g].Name} for g in ea.keys() - eb.keys()],
+        "adicionados": [{"GlobalId": g, "classe": eb[g].is_a(), "nome": eb[g].Name}
+                        for g in sorted(eb.keys() - ea.keys())],
+        "removidos": [{"GlobalId": g, "classe": ea[g].is_a(), "nome": ea[g].Name}
+                      for g in sorted(ea.keys() - eb.keys())],
         "alterados": [{"GlobalId": g, "classe": eb[g].is_a(), "nome": eb[g].Name}
-                      for g in ea.keys() & eb.keys() if _assinatura(ea[g]) != _assinatura(eb[g])],
+                      for g in sorted(ea.keys() & eb.keys())
+                      if _assinatura(ea[g]) != _assinatura(eb[g])],
     }

@@ -1431,7 +1431,7 @@ tarefas:
   area: Domínio BIM
   prioridade: 101
   tamanho: M
-  status: a fazer
+  status: concluído
   entregavel: '.cursor/skills/ifc-python/'
   depende_de:
   - VTX-143
