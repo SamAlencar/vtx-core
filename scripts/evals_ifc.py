@@ -147,8 +147,8 @@ def gerar_ids(caso: CasoEval) -> str:
 
 # --- Leitura mínima de IFC STEP (somente o que o subconjunto IDS exige) ---
 
-_ENTIDADE_RE = re.compile(r"#(\d+)\s*=\s*([A-Z0-9_]+)\s*\((.*?)\)\s*;", re.S)
-_ESQUEMA_RE = re.compile(r"FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'", re.I)
+_ENTIDADE_RE = re.compile(r"#(\d+)\s*=\s*([A-Z0-9_]+)\s*\((.*?)\)\s*;", re.DOTALL)
+_ESQUEMA_RE = re.compile(r"FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'", re.IGNORECASE)
 
 
 def _dividir_argumentos(texto: str) -> list[str]:
@@ -320,7 +320,7 @@ def validar_ids(modelo: ModeloIFC, ids_xml: str) -> list[str]:
             continue
         refs = modelo.refs_do_tipo(entidade)
         min_ocorre = (aplicabilidade.get("minOccurs") or "0") if aplicabilidade is not None else "0"
-        if not refs and min_ocorre not in ("0",):
+        if not refs and min_ocorre != "0":
             erros.append(f"{nome_spec}: nenhuma entidade {entidade} no IFC")
             continue
         requisitos = _filho(especificacao, "requirements")

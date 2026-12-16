@@ -214,7 +214,7 @@ class TestCli(unittest.TestCase):
 
             baseline_path = base / "baseline.json"
             baseline_path.write_text(json.dumps({"casos": []}), encoding="utf-8")
-            self.assertEqual(evals_ifc.main(argv + ["--baseline", str(baseline_path)]), 1)
+            self.assertEqual(evals_ifc.main([*argv, "--baseline", str(baseline_path)]), 1)
 
             manifesto_path.write_text("{invalido", encoding="utf-8")
             self.assertEqual(evals_ifc.main(argv), 2)
