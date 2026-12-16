@@ -173,7 +173,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 92 | [Contas de serviço](operacao/contas-de-servico.md) | Operação | v1 | 2026-12-12 |
 | 93 | [Auditoria de uso de acessos](seguranca/auditoria-de-acessos.md) | Segurança | v1 | 2026-12-12 |
 | 94 | [Onboarding de agente novo](processos/onboarding-agente.md) | Processos | v1 | 2026-12-12 |
-| 95 | [Métricas da software house](processos/metricas-software-house.md) | Processos | v1 | 2026-12-12 |
+| 95 | [Métricas da software house](processos/metricas-software-house.md) | Processos | v2 | 2026-12-15 |
 | 96 | [Redução de aprovações repetidas](processos/reducao-de-aprovacoes.md) | Processos | v1 | 2026-12-12 |
 | 97 | [Auditoria de maturidade do VTX-core](../docs/auditorias/auditoria-maturidade-vtx-core-2026-12-13.md) | Processos | v1 | 2026-12-13 |
 | 98 | [Atualização de dependências com Dependabot](processos/atualizacao-dependencias.md) | Processos | v1 | 2026-12-13 |
