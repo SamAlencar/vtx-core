@@ -457,21 +457,21 @@ recursos:
     licenca: MIT
     licenca_spdx: "MIT"
     status: adotado com restrições
-    uso_agentes: "Adotado com restrições (piloto VTX-135, pin b1211ef). No pin o npm é @nanonets/graft@0.23.1 e o binário é graft, não trail. Usar só no sandbox projects/sandbox-trail-code/ (script rodar-piloto.sh): DO_NOT_TRACK=1 antes do npm, HOME isolado, graft telemetry disable, e os comandos build/ask/skeleton/check sem --deep. Não ligar o MCP no vtx-core, não rodar init, não conectar workspace, não dar upgrade para fora do pin, não instalar na raiz nem com -g. Relato em knowledge/ferramentas/piloto-trail-code.md. O modelo decisão/preferência/guardrail em .trail/ não foi exercitado e segue como insumo da VTX-132."
+    uso_agentes: "Adotado com restrições (piloto VTX-135, pin b1211ef; A/B VTX-186 em 2026-12-16: manter as restrições). No pin o npm é @nanonets/graft@0.23.1 e o binário é graft, não trail. Usar só no sandbox projects/sandbox-trail-code/ (script rodar-piloto.sh): DO_NOT_TRACK=1 antes do npm, HOME isolado, graft telemetry disable, e os comandos build/ask/skeleton/check sem --deep. A/B medido sobre scripts/**/*.py (44 arquivos, 8 perguntas, protocolo em projects/sandbox-trail-code/scripts/medir_ab.py): chamadas iguais com e sem mapa (16 x 16, mais 1 build), tokens de contexto 19.925 sem mapa contra 3.563 com mapa (-82,1%); skeleton agregado 11,8% dos tokens dos arquivos completos. Não ligar o MCP no vtx-core (decisão registrada: MCP vazio por enquanto, A2-2026-002; escolha de servidor é a VTX-282, aguardando Samuel), não rodar init, não conectar workspace, não dar upgrade para fora do pin, não instalar na raiz nem com -g. Relato em knowledge/ferramentas/piloto-trail-code.md. O modelo decisão/preferência/guardrail em .trail/ não foi exercitado e segue como insumo da VTX-132."
     riscos: "Telemetria anônima LIGADA por padrão, inclusive ping no postinstall do npm — usar DO_NOT_TRACK=1 antes de instalar e 'graft telemetry disable'. 'graft init' lê transcrições e comentários de PRs e envia à Anthropic — não usar. 'graft build --deep' manda código ao provedor de LLM (custo) — não usar. Trail workspace envia aprendizados e buscas à Trail — não conectar. No piloto a instalação usa `npm ci --ignore-scripts`, então o postinstall não roda, qualquer que seja a versão do npm; mesmo assim o opt-out permanece obrigatório. Hooks do npm executam código: instalar só no sandbox. Nome: antes identificado por engano como grft-dev/graftcode."
     responsavel: arquiteto
-    revisado_em: 2026-12-13
+    revisado_em: 2026-12-16
     pin: "b1211ef"
     manutencao: "monitorar documentação e endpoint oficial; versão remota não é controlável pelo cliente; revisar antes de cada uso sensível"
     auditoria:
-      data: "2026-12-13"
-      evidencia: "https://github.com/trailhq/Trail-Code/tree/b1211ef"
-      resultado: "metadados existentes migrados; licença declarada e fonte oficial preservadas; pin/limite de versão registrados; upstream não executado nem re-auditado funcionalmente nesta etapa"
+      data: "2026-12-16"
+      evidencia: "knowledge/ferramentas/piloto-trail-code.md"
+      resultado: "A/B VTX-186 executado com o graft do pin no sandbox (build/ask/skeleton, sem init/--deep/MCP): chamadas iguais e tokens de contexto -82,1% com o mapa no protocolo medido; decisão manter as restrições, MCP fora até a VTX-282"
     permissoes: "somente leitura por padrão; escopo mínimo; escrita externa, criação de projeto ou credencial nova exigem A2"
     compatibilidade: "área skills-agentes; compatibilidade específica descrita em uso_agentes"
     receita: "sem receita direta; recurso apoia desenvolvimento e entrega comercial; uso e redistribuição seguem a licença registrada"
     exemplo_local: "knowledge/processos/operacao-de-agentes.md"
-    testes: "tests/test_recursos.py valida o schema do registro; não substitui teste funcional do recurso upstream"
+    testes: "tests/test_recursos.py valida o schema do registro; tests/test_medir_ab_trail_code.py testa o protocolo A/B com graft falso; não substitui teste funcional do recurso upstream"
     remocao: "desconectar o endpoint, revogar grants quando aplicável, remover configuração e registrar motivo/substituto"
     custo: "sem taxa de licença no uso registrado; infraestrutura/execução pode consumir recursos; plano pago ou custo novo exige A2"
     proxima_revisao: "2027-03-13"
