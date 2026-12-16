@@ -281,6 +281,38 @@ tarefas:
       pessoal ou A2; status segue pendente e o ROADMAP gerado não muda.
       Produtor não mescla.
 
+  - id: VTX-284
+    titulo: "Health check de abertura do editor"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor"
+    notas: |
+      Incremento no Doctor único scripts/doctor.py: valida hooks versionados
+      (.githooks/pre-push, instalador, guardrails e script referenciado), regras
+      .cursor/rules, prompts .github/prompts, agentes .github/agents e agents/,
+      e JSON .vscode/mcp.json com servers objeto. Mensagens apontam arquivo e
+      correção concreta; testes contratuais cobrem configuração válida,
+      ausência das categorias, JSON inválido/schema inválido e hook sem script.
+      Evidência: docs/evidencias/vtx-284-health-check-editor-2026-12-15.md.
+      Revisão independente corrigiu o CI vermelho (import json ausente nos
+      testes), passou a exigir permissão de execução do hook/instalador com
+      correção chmod exata, validou todos os comandos de guardrails.json e
+      cada servidor MCP (command ou url), com testes novos; 13 testes do
+      Doctor OK localmente. Aceite mestre coberto: cinco categorias
+      conferidas no Doctor único, correção exata por falha e testes de
+      ausência e configuração válida por categoria. Limite nomeado: não
+      inicia editor/MCP nem prova carregamento real no editor — isso é o
+      piloto VTX-279, fora do aceite desta tarefa. Doctor é
+      somente leitura. Sem custo, instalação, segredo, publicação, deploy,
+      dado pessoal ou A2. Produtor não mescla.
+  - id: VTX-258
+    titulo: "Runbook de incidentes do núcleo e do painel"
+    area: "Operação"
+    status: "concluído"
+    responsavel: "agente-devops-sre"
+    notas: |
+      Aceite documental evidenciado: runbook ampliado com matriz SEV-1 a SEV-4, triagem, contenção, árvore de decisão, fluxo de resposta, papéis, escalação ao Samuel/A2, comunicação, tempos observados, recuperação, encerramento e pós-morte. Cada cenário (painel parado, CI quebrado, segredo vazado e conta operacional bloqueada) tem responsável, primeiro passo, condição de escalação, critério de recuperação/encerramento e exemplo de registro sanitizado e fictício, sem segredo ou dado pessoal; modelo YAML completo no runbook. Teste de contrato em tests/test_vtx258_incidentes.py cobre ciclo, severidades, os quatro cenários com todos os itens do aceite, modelo, ausência de SLA inventado e referências locais; índice atualizado; evidência em docs/evidencias/vtx-258-runbook-incidentes-2026-12-15.md. Sem metas/SLA inventados, segredo, dado pessoal, login, alteração de acesso, custo, publicação ou produção. Limite nomeado fora do aceite: eficácia operacional não foi ensaiada em exercício autorizado; nenhum incidente real foi criado. Produtor não mescla; merge aguarda revisão independente e CI verde na HEAD final.
+
   - id: VTX-296
     titulo: "Propagação de correlação do agente ao handoff e ao PR"
     area: "Qualidade"
