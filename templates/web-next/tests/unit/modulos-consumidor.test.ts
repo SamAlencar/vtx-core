@@ -39,6 +39,7 @@ describe("consumidor sintético dos módulos (VTX-200)", () => {
       expect(sqlConsumidor).toMatch(/create table public\.notas_usuario/);
       expect(sqlConsumidor).toMatch(/enable row level security/i);
       expect(sqlConsumidor).toMatch(/using \(usuario_id = \(select auth\.uid\(\)\)\)/i);
+      expect(sqlConsumidor).toMatch(/with check \(usuario_id = \(select auth\.uid\(\)\)\)/i);
       expect(sqlConsumidor).not.toMatch(/registros_usuario/);
       // Passo 3: código do consumidor usando os dois módulos juntos.
       const entrada = path.join(temporario, "consumidor.ts");
@@ -105,7 +106,7 @@ describe("endurecimento fail-closed do módulo auth-supabase (VTX-200)", () => {
 
   it("recusa destino pós-login externo (open redirect) sem chamar a porta", async () => {
     const porta = criarPorta();
-    for (const destino of ["https://evil.example.test", "//evil.example.test", "/\\evil.example.test", "/%2fevil.example.test", "/%5Cevil.example.test", "/ inicio", "inicio", ""]) {
+    for (const destino of ["https://evil.example.test", "//evil.example.test", "/\\evil.example.test", "/%2fevil.example.test", "/%5Cevil.example.test", "/%09/evil.example.test", "/ inicio", "inicio", ""]) {
       expect(destinoInternoValido(destino)).toBe(false);
       expect(await entrar(porta, { email: "a@example.test", senha: "12345678" }, destino)).toEqual({
         ok: false,
@@ -123,6 +124,8 @@ describe("endurecimento fail-closed do módulo auth-supabase (VTX-200)", () => {
       "http://app.example.test/confirmar",
       `https://${"usuario"}:${"senha"}@app.example.test/confirmar`,
       "javascript:alert(1)",
+      " https://app.example.test/confirmar",
+      "https:\\app.example.test/confirmar",
     ];
     for (const url of invalidas) {
       expect(urlRetornoValida(url)).toBe(false);
@@ -157,6 +160,17 @@ describe("endurecimento fail-closed do módulo auth-supabase (VTX-200)", () => {
     expect(
       await cadastrar(porta, { email: "a@example.test", senha: "é".repeat(36) }, "https://app.example.test/confirmar"),
     ).toEqual({ ok: true });
+  });
+
+  it("adaptador com código de erro desconhecido falha fechado, inclusive herdado do protótipo", async () => {
+    for (const code of ["toString", "constructor", "outro"]) {
+      const auth = { signInWithPassword: vi.fn(async () => ({ error: { code } })) };
+      const porta = criarPortaAuthSupabase(auth as never);
+      expect(await porta.entrar({ email: "a@example.test", senha: "12345678" })).toEqual({
+        ok: false,
+        erro: "indisponivel",
+      });
+    }
   });
 
   it("adaptador sem cliente falha fechado em vez de lançar erro cru", async () => {

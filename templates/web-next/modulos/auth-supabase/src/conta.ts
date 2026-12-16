@@ -40,7 +40,7 @@ export function destinoInternoValido(destino: unknown): destino is string {
     destino.startsWith("/") &&
     !destino.startsWith("//") &&
     !destino.includes("\\") &&
-    !/%(?:2f|5c)/i.test(destino) &&
+    !/%(?:2f|5c|[01][0-9a-f]|7f)/i.test(destino) &&
     !/[\u0000-\u0020\u007f]/.test(destino)
   );
 }
@@ -51,7 +51,7 @@ export function destinoInternoValido(destino: unknown): destino is string {
  * credenciais embutidas. URL relativa ou de esquema estranho é recusada.
  */
 export function urlRetornoValida(url: unknown): url is string {
-  if (typeof url !== "string") return false;
+  if (typeof url !== "string" || /[\u0000-\u0020\u007f\\]/.test(url)) return false;
   let analisada: URL;
   try {
     analisada = new URL(url);

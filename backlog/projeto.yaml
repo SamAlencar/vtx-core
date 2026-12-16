@@ -229,9 +229,9 @@ tarefas:
   area: Base de Conhecimento
   prioridade: 20
   tamanho: M
-  status: em andamento
+  status: concluído
   entregavel: knowledge/processos/operacao-de-agentes.md
-  notas: 'Documento revisado para prompt autocontido, checkpoint, hierarquia de instruções, conteúdo não confiável e proteção de secrets/PII. Revisão independente apontou três ajustes: qualificar a regra de merge, registrar o status no diário e unificar a nota de handoff com o checkpoint do §9. Correções aplicadas nesta branch; PR #218 aguarda sincronização com a main, CI e nova revisão na HEAD final. Parcial: evidência de uso real do prompt/checkpoint permanece necessária para conclusão.'
+  notas: 'Concluída com evidência em 2026-12-15. Documento operacional na main pelo PR #218 (merge 646cf7cf, CI e revisão independente no merge, INDEX): prompt autocontido, camadas de contexto, memória em artefato, checkpoint do §9 como fonte única do handoff, hierarquia de instruções, conteúdo não confiável como dado e proteção de secrets/PII. O resíduo nomeado (evidência de uso real do prompt/checkpoint) fechou com a operação real de 2026-12-15 registrada em docs/evidencias/vtx-013-uso-real-prompt-checkpoint-2026-12-15.md: diário do dia com 34 entradas e 24 conclusões com evidência/CI/HEAD nas notas, retomada real de checkpoint entre agentes na VTX-272 e parciais nomeadas sem segredo ou A2 exercida. Limites fora do aceite: medição de tokens/chamadas é a VTX-186 e o piloto real de editor é a VTX-279.'
 
 - id: VTX-014
   titulo: Governança e aprovações (humano no circuito)
@@ -563,10 +563,10 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 90
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: .cursor/environment.json
-  notas: 'Critério de aceite (auditoria §7): um agente de nuvem abre um PR verde no repositório do med-hub sem intervenção.'
+  notas: 'Critério de aceite (auditoria §7): um agente de nuvem abre um PR verde no repositório do med-hub sem intervenção. Pacote do vtx-core entregue em 2026-12-16: .cursor/environment.json no schema oficial do Cursor (baseInstall uv==0.10.0, install idempotente uv sync --locked --extra dev com smoke test, disableAllMcpServers true alinhado ao MCP vazio da VTX-282, egress network_settings_only só pypi.org/files.pythonhosted.org, sem segredo embutido), validador fail-closed scripts/validar_ambiente_nuvem.py, testes em tests/test_ambiente_nuvem.py, documento knowledge/processos/ambiente-agentes-nuvem.md (segredo futuro só pelo nome no cofre do provedor, permissões mínimas, protocolo da prova real) e evidência em docs/evidencias/vtx-062-ambiente-nuvem-2026-12-16.md. Parcial nomeada: falta a prova real do aceite, que exige a conta/ambiente Cursor do Samuel e o repositório do med-hub (imagem base com Python 3.12+ a confirmar); sem isso a VTX-062 não fecha. Piloto no editor é a VTX-279. Sem A2, custo, conta, segredo, dado pessoal ou publicação neste pacote.'
 - id: VTX-063
   titulo: Orquestração com issues, PRs e agentes de nuvem por papel e tipo de projeto
   fase: F9
@@ -1445,11 +1445,11 @@ tarefas:
   area: IA aplicada
   prioridade: 101
   tamanho: M
-  status: a fazer
+  status: concluído
   entregavel: knowledge/engenharia/ia/funcoes-de-dominio.md
   depende_de:
   - VTX-145
-  notas: 'A IA chama funções determinísticas (criar_parede, abrir_vao, lancar_pilar) com parâmetros em JSON Schema validados, em vez de escrever scripts. Aceite: padrão, contrato de erro, testes e exemplo com 3 funções. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TC-126★, TC-127, TM-261. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
+  notas: 'A IA chama funções determinísticas (criar_parede, abrir_vao, lancar_pilar) com parâmetros em JSON Schema validados, em vez de escrever scripts. Aceite: padrão, contrato de erro, testes e exemplo com 3 funções. Concluída com evidência em 2026-12-16: padrão e contrato de erro (5 códigos) em knowledge/engenharia/ia/funcoes-de-dominio.md, catálogo ferramentas() e ponto único chamar() em core/vtx_ifc/funcoes.py, 17 testes em tests/test_funcoes_dominio.py. Lacunas do checklist fechadas no fechamento: número não finito (NaN/Infinito) rejeitado antes do schema, mensagens de PARAMETRO_INVALIDO em pt-BR com campo, valor recebido e limite, nome só com espaços rejeitado e teto de 100000 mm em peitoril_mm/posicao_mm; VERSAO_ESQUEMA 0.2.0. Evidência em docs/evidencias/vtx-146-fechamento-2026-12-16.md. VTX-145 segue aberta e não é declarada concluída; TC-126, TC-127 e TM-261 seguem pendências externas que não bloqueiam; gravação de função + versão + args no commit do modelo é da integração posterior. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Itens tek VTX-F13 (não bloqueiam; usar repos tek como estão se ainda pendentes): TC-126★, TC-127, TM-261. Decisão A2-2026-002 libera a base técnica F13; dependências internas e demais gates permanecem. '
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-147
@@ -1643,13 +1643,13 @@ tarefas:
   fase: F13
   area: Engenharia
   prioridade: 106
-  status: a fazer
+  status: concluído
   tamanho: G
   entregavel: knowledge/engenharia/saas-multitenant-auth.md
   depende_de:
   - VTX-100
   - VTX-025
-  notas: 'OAuth Google, organizações/projetos, papéis (projetista dono, colega por disciplina, contratante só leitura e comentário), convites por e-mail, RLS. Aceite: modelo de permissões e testes de isolamento entre inquilinos. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Reapontada para o med-hub como piloto interno (multi-inquilino e papéis de parceiro no piloto). Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'OAuth Google, organizações/projetos, papéis (projetista dono, colega por disciplina, contratante só leitura e comentário), convites por e-mail, RLS. Aceite: modelo de permissões e testes de isolamento entre inquilinos. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Reapontada para o med-hub como piloto interno (multi-inquilino e papéis de parceiro no piloto). Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Concluída em 2026-12-16: modelo de permissões em knowledge/engenharia/saas-multitenant-auth.md (organizações/projetos, matriz dono/colega por disciplina/contratante, login Google OIDC/PKCE, convites com hash/expiração/uso único/teto de papel e só dono convida, RLS por organização/projeto/disciplina), política pura templates/web-next/src/multitenant/politica.ts com testes Vitest de isolamento entre inquilinos e contrato tests/test_saas_multitenant.py; evidência em docs/evidencias/vtx-156-multitenant-2026-12-16.md; registro no catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 2 nomeado). Limites fora do aceite: OAuth/convite reais e migração RLS em banco do piloto dependem da conta/projeto ainda não informados por Samuel. Sem A2 novo, custo, conta, segredo, dado pessoal ou publicação.'
 - id: VTX-157
   titulo: 'Comentários no modelo 3D (BCF) e notificações de andamento'
   fase: F13
@@ -3178,10 +3178,33 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 59
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/processos/concorrencia-e-filas.md + tests/test_concorrencia_tarefas.py
-  notas: 'Origem: análise estrutural documentada no PR #154 (13/12/2026), lacuna de coordenação operacional. Não redefinir isolamento entre clientes/arquivos/credenciais já estabelecido pela ADR VTX-175 em knowledge/seguranca/isolamento-clientes.md. Delimitar concorrência por recurso, filas, prioridade, locks, timeout de lock, prevenção de deadlock, liberação após falha e retomada. Aceite: testes concorrentes demonstram ordenação determinística, ausência de execução simultânea em recurso exclusivo e liberação/retomada após falha.'
+  notas: >-
+    Origem: análise estrutural documentada no PR #154 (13/12/2026), lacuna de
+    coordenação operacional. Não redefinir isolamento entre
+    clientes/arquivos/credenciais já estabelecido pela ADR VTX-175 em
+    knowledge/seguranca/isolamento-clientes.md. Delimitar concorrência por
+    recurso, filas, prioridade, locks, timeout de lock, prevenção de deadlock,
+    liberação após falha e retomada. Aceite: testes concorrentes demonstram
+    ordenação determinística, ausência de execução simultânea em recurso
+    exclusivo e liberação/retomada após falha. Concluída com evidência em
+    2026-12-15 pelo PR #469 (merge f7d06462, revisão independente e CI verde na
+    HEAD aprovada 893f8c82): knowledge/processos/concorrencia-e-filas.md define
+    fila por prioridade/FIFO, seleção sem head-of-line blocking, limites de
+    WIP, locks por recurso, timeout, ordem canônica, prevenção de deadlock,
+    liberação, retry, retomada, quarentena e limites de telemetria, preservando
+    a fronteira da ADR VTX-175; tests/test_concorrencia_tarefas.py (9 métodos)
+    cobre ordenação estável, exclusão mútua, timeout, aquisição canônica
+    concorrente, liberação após exceção, retomada e liberação de aquisição
+    parcial; documento registrado no INDEX e no roteamento. Reconciliação de
+    2026-12-16 (PR #553): o mestre ainda registrava 'a fazer' embora o diário
+    de 2026-12-15 já tivesse a única entrada 'concluído' da tarefa e o ROADMAP
+    gerado já a excluísse das pendências; esta correção alinha só o mestre,
+    sem nova entrada de diário nem alteração manual do ROADMAP. Limite nomeado:
+    ensaios sintéticos em memória não comprovam broker, persistência
+    distribuída ou execução multi-host.
 - id: VTX-299
   titulo: 'Validar paridade funcional dos agentes entre runtimes'
   fase: F8

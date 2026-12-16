@@ -8,7 +8,8 @@ const ERROS: Record<string, Falha["erro"]> = {
 async function traduzir(chamada: () => Promise<{ error: { code?: string } | null }>): Promise<ResultadoAuth> {
   try {
     const { error } = await chamada();
-    return error ? { ok: false, erro: ERROS[error.code ?? ""] ?? "indisponivel" } : { ok: true };
+    const codigo = error?.code ?? "";
+    return error ? { ok: false, erro: Object.hasOwn(ERROS, codigo) ? ERROS[codigo] : "indisponivel" } : { ok: true };
   } catch {
     // Falhas de rede/SDK não atravessam a fronteira do adaptador.
     return { ok: false, erro: "indisponivel" };

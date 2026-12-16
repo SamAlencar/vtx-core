@@ -1,7 +1,10 @@
 # VTX-200 — fechamento: módulos reutilizáveis integrados por segundo projeto
 
-Data: 2026-12-16. Base: main `a18e87ad5969c4579becf144342bf20445f43926`
-(73 pendentes). Produtor só pela API, sem executar clone local; suíte e
+Data: 2026-12-16. Pacote do produtor sobre a main
+`a18e87ad5969c4579becf144342bf20445f43926` (73 pendentes),
+ressincronizado pelo revisor sobre a main
+`b2c37ccc32cd49af365813b92363725ddd9430ff` (70 pendentes; ROADMAP pelo
+gerador oficial com 69). Só pela API, sem executar clone local; suíte e
 lint pelo CI do PR.
 
 ## Aceite e evidência
@@ -45,9 +48,15 @@ Fechamento neste PR:
   de recuperação) — responsabilidade do projeto que adotar os módulos.
 - Módulo de consentimento LGPD só após a HU-04 real e aprovada (VTX-246);
   cobrança recorrente fora do escopo, como no mestre.
-- Bump do template aplicado pelo revisor: `VERSION`/`CHANGELOG`/
-  `templates/INVENTARIO.json` em 1.6.0 (se a main avançar com outro bump,
-  a ressincronização renumera).
+- Bump do template em 1.6.0 (`VERSION`/`CHANGELOG`/
+  `templates/INVENTARIO.json`, com `tests/unit/modulos-consumidor.test.ts`
+  inventariado — a ausência dele era o CI `unittest` vermelho da HEAD do
+  produtor); se a main avançar com outro bump antes do merge, a
+  ressincronização renumera. Correções do revisor na ressincronização:
+  destino com controle codificado (`%09`) e URL de retorno com espaço ou
+  barra invertida recusados; código de erro desconhecido do provedor,
+  inclusive herdado do protótipo (`toString`/`constructor`), falha
+  fechado com `indisponivel`; README do `auth-supabase` reconciliado.
 - Sem A2, custo, conta, segredo, dado pessoal ou publicação. Produtor não
   mescla o próprio PR; ROADMAP só pelo gerador oficial
   `scripts/gerar_roadmap.py`.

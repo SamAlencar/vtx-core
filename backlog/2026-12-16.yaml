@@ -82,30 +82,131 @@ tarefas:
       interoperabilidade; VTX-144/VTX-145/VTX-157/VTX-159 seguem próprias.
       VTX-143 concluído com evidência; merge só após CI verde e revisão
       independente na HEAD exata, sem o produtor mesclar o próprio PR.
+  - id: VTX-156
+    titulo: "SaaS multi-inquilino: login Google, papéis por disciplina e convites"
+    area: "Engenharia"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento em 2026-12-16 sobre a main b592177a (72 pendentes, pós-#509/VTX-013; largada em 6523754f):
+      dependências VTX-100 e VTX-025 concluídas. Modelo de permissões em
+      knowledge/engenharia/saas-multitenant-auth.md — organização como
+      inquilino (organizacao_id em toda linha), projetos por organização,
+      matriz papel × ação (dono, colega por disciplina, contratante só
+      leitura e comentário), login Google OIDC/PKCE vinculado ao sub,
+      convites com token só em hash, expiração, uso único, revogação e
+      teto de papel, último dono protegido e padrão RLS por organização
+      com exemplo SQL. Política pura e sem provedor em
+      templates/web-next/src/multitenant/politica.ts; testes Vitest de
+      isolamento entre inquilinos (organização, projeto e disciplina),
+      convites e último dono com dados sintéticos; contrato documental em
+      tests/test_saas_multitenant.py; evidência em
+      docs/evidencias/vtx-156-multitenant-2026-12-16.md; INDEX (109) e
+      roteamento.json (fora_roteamento) atualizados; registro no
+      catalogo.yaml fica na fila de curadoria da VTX-300 (sem
+      registro: 2 nomeado, sem reescrever contagens/matriz);
+      inventário de templates com os dois
+      arquivos novos do esqueleto web. Limites fora do
+      aceite: OAuth Google, convite por e-mail e migração RLS em banco
+      real do piloto dependem da conta/projeto ainda não informados por
+      Samuel (nenhuma chave no chat) e são a integração no produto, que
+      deve cumprir este modelo. Sem A2 novo, custo, conta nova, segredo,
+      dado pessoal ou publicação. Produtor não mescla o próprio PR.
+  - id: VTX-146
+    titulo: "Padrão de biblioteca de funções de domínio para tool-calling da IA"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main d03a8928
+      (80 pendentes; iniciado sobre 28e0c9ce e ressincronizado
+      conforme a main avançou), sem branch/PR prévio da tarefa. Aceite do mestre
+      conferido item a item: padrão documentado em
+      knowledge/engenharia/ia/funcoes-de-dominio.md (INDEX já presente),
+      catálogo ferramentas() e ponto único chamar() em
+      core/vtx_ifc/funcoes.py, contrato de erro com 5 códigos, exemplo
+      com criar_parede, abrir_vao e lancar_pilar e testes de
+      geometria/unidade. Lacunas reproduzidas na base e fechadas neste
+      pacote: NaN atravessava a validação do JSON Schema e retornava
+      ok (agora número não finito é rejeitado antes do schema, sem
+      criar elemento); mensagens de PARAMETRO_INVALIDO saíam em inglês
+      do jsonschema (agora pt-BR com campo, valor recebido e limite, e
+      campo ausente/extra apontam o campo exato); nome só com espaços
+      passava (pattern \S no schema); peitoril_mm e posicao_mm não
+      tinham teto (maximum 100000, como as demais medidas).
+      VERSAO_ESQUEMA 0.1.0 para 0.2.0. Testes 13 para 17 em
+      tests/test_funcoes_dominio.py. Evidência em
+      docs/evidencias/vtx-146-fechamento-2026-12-16.md. ROADMAP
+      regenerado somente pelo gerador oficial scripts/gerar_roadmap.py
+      no mesmo diff. Limites: VTX-145 segue aberta e não é declarada
+      concluída; TC-126, TC-127 e TM-261 seguem pendências externas
+      que não bloqueiam; sem provedor LLM, servidor MCP, código livre
+      ou gravação de função + versão + args no commit do modelo
+      (integração posterior). VTX-146 concluída com evidência, sujeita
+      a CI verde e veredito independente na HEAD final exata antes do
+      merge sequencial. Sem A2 nova, custo, conta nova, segredo, dado
+      pessoal, publicação ou deploy. Produtor não mescla.
+  - id: VTX-062
+    titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote do vtx-core entregue sobre a main 2d463b29 (70 pendentes):
+      .cursor/environment.json criado no schema oficial do Cursor
+      conferido em 2026-12-16 (baseInstall uv==0.10.0, install
+      idempotente uv sync --locked --extra dev com smoke test,
+      disableAllMcpServers true alinhado ao MCP vazio da VTX-282,
+      egress network_settings_only só para pypi.org e
+      files.pythonhosted.org, enable_testing false, nenhum segredo
+      embutido), validador puro fail-closed
+      scripts/validar_ambiente_nuvem.py (recusa campo fora da
+      política, MCP ligado, egress aberto/fora da lista/duplicado,
+      segredo embutido e comando perigoso, sem ecoar o valor),
+      testes sintéticos em tests/test_ambiente_nuvem.py, documento
+      knowledge/processos/ambiente-agentes-nuvem.md (segredo futuro
+      somente pelo nome no cofre do provedor, permissões mínimas,
+      protocolo do PR verde), evidência em
+      docs/evidencias/vtx-062-ambiente-nuvem-2026-12-16.md, INDEX
+      linha 110 e roteamento.json com intenção; registro no
+      catalogo.yaml na fila de curadoria da VTX-300 (sem registro: 3
+      nomeado, junto da VTX-063 e da VTX-156). Parcial nomeada: o aceite literal
+      (agente de nuvem abrir PR verde no repositório do med-hub sem
+      intervenção) exige a conta/ambiente Cursor do Samuel e o
+      repositório do produto, com imagem base Python 3.12+ a
+      confirmar; sem essa evidência real a VTX-062 permanece em
+      andamento. ROADMAP somente pelo gerador oficial
+      scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
+      pessoal ou publicação. Produtor não mescla.
   - id: VTX-200
     titulo: "Módulos reutilizáveis extraídos do med-hub"
     area: "Templates"
     status: "concluído"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Concluída com evidência sobre a main a18e87ad. Módulos auth-supabase
-      e dados-com-rls já estavam em templates/web-next/modulos/ com testes
-      no CI; o fechamento demonstra a integração por segundo projeto com
-      consumidor sintético em
-      templates/web-next/tests/unit/modulos-consumidor.test.ts: copia os
-      dois módulos no layout documentado, renomeia a tabela da migração
-      preservando RLS por dono, compila o consumidor com o TypeScript do
-      template e executa cadastro, login e recuperação com cliente falso
-      e dados sintéticos (três passos, abaixo do teto de 1 dia do aceite).
-      Endurecimento fail-closed: destino pós-login só interno, URL de
-      retorno HTTPS ou localhost sem credencial embutida, senha sem
-      só-espaços e com teto de 72 bytes UTF-8, e-mail normalizado, adaptador sem
-      cliente falha fechado. Evidência em
-      docs/evidencias/vtx-200-fechamento-modulos-2026-12-16.md; README dos
-      módulos reconciliado. Limites: consumidor sintético não substitui
-      ensaio com Supabase/Postgres reais nem teste com dois usuários no
-      banco do projeto adotante; consentimento LGPD segue na VTX-246 e
-      cobrança fora do escopo; bump do template em 1.6.0
-      (VERSION/CHANGELOG/INVENTARIO) aplicado pelo revisor. ROADMAP somente pelo gerador oficial
-      scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
-      pessoal ou publicação. Produtor não mescla.
+      Concluída com evidência; pacote sobre a main a18e87ad (73 pendentes)
+      ressincronizado pelo revisor sobre a main b2c37ccc (70 pendentes,
+      pós-merge da parcial VTX-062), ROADMAP pelo gerador oficial com 69
+      pendentes. Módulos auth-supabase e dados-com-rls já estavam em
+      templates/web-next/modulos/ com testes no CI; o fechamento
+      demonstra a integração por segundo projeto com consumidor sintético
+      em templates/web-next/tests/unit/modulos-consumidor.test.ts: copia
+      os dois módulos no layout documentado, renomeia a tabela da
+      migração preservando RLS por dono (USING e WITH CHECK), compila o
+      consumidor com o TypeScript do template e executa cadastro, login
+      e recuperação com cliente falso e dados sintéticos (três passos,
+      abaixo do teto de 1 dia do aceite). Endurecimento fail-closed:
+      destino pós-login só interno (inclusive %2f/%5c e controle
+      codificado recusados), URL de retorno HTTPS ou localhost sem
+      credencial embutida, espaço ou barra invertida, senha sem
+      só-espaços e com teto de 72 bytes UTF-8, e-mail normalizado,
+      adaptador sem cliente ou com código de erro desconhecido falha
+      fechado com indisponivel. Bump do template em 1.6.0
+      (VERSION/CHANGELOG/INVENTARIO, com o teste do consumidor
+      inventariado). Evidência em
+      docs/evidencias/vtx-200-fechamento-modulos-2026-12-16.md; READMEs
+      dos módulos reconciliados. Limites: consumidor sintético não
+      substitui ensaio com Supabase/Postgres reais nem teste com dois
+      usuários no banco do projeto adotante; consentimento LGPD segue na
+      VTX-246 e cobrança fora do escopo. Sem A2, custo, conta, segredo,
+      dado pessoal ou publicação. Produtor não mescla.
