@@ -906,5 +906,8 @@ tarefas:
       ressincronização é rotina de operação, sem dado de cliente
       neste repositório. Sem A2 executada, custo, publicação,
       segredo, dado real/pessoal ou mudança administrativa.
+      A primeira HEAD do PR ficou vermelha só no lint-python
+      (modo executável 100755 do script derrubado no envio em
+      lote), corrigida pelo produtor com o modo explícito.
       Produtor não mescla nem revisa o próprio PR; aguarda CI
       verde e veredito independente na HEAD final exata.

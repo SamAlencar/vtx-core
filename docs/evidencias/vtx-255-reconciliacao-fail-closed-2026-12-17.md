@@ -79,7 +79,10 @@ e os códigos 0/1/2 dos casos já cobertos não mudaram.
   executado** (declarado); a suíte completa do repositório também
   não foi rodada localmente, só a suíte relevante acima. Ambos
   rodam no CI do PR, cuja HEAD final exata é o que o revisor deve
-  julgar.
+  julgar. A primeira HEAD do PR ficou vermelha só no lint-python:
+  o envio em lote derrubou o modo executável (100755) do script
+  com shebang; o produtor corrigiu reenviando o arquivo com o
+  modo explícito, sem mudar conteúdo.
 - Reconciliação: mestre `em andamento` → `concluído` com nota
   atualizada, diário de 2026-12-17 com uma entrada, registro de
   frequência do produtor.
