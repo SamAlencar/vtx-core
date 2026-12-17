@@ -35,6 +35,7 @@ tarefas:
       oficial (status a fazer para em andamento; pendentes não
       mudam por esta tarefa). Sem A2 executado, custo, publicação
       nova, segredo, dado real/pessoal ou mudança de visibilidade.
+      PR #638 aberto; aguarda CI e revisão independente na HEAD exata.
       Produtor não mescla nem revisa o próprio PR.
       Revisão independente em 2026-12-17: índices dos produtos
       aprovados como parcial nomeada e mesclados (med-hub PR #6,
