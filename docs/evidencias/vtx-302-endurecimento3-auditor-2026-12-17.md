@@ -180,9 +180,9 @@ parcial nomeada; pendências A2 de Samuel inalteradas.
 
 A HEAD `4846bf7b` tinha CI integral verde (22/22), mas a `main`
 avançou com os merges dos PRs #702/VTX-152 e #700/VTX-154, depois
-o #704/VTX-030, e o PR ficou `dirty`. Sincronização em união sem reversão sobre a `main`
-`a423d42f`: diário/mestre/frequência preservando VTX-154,
-VTX-030 e VTX-302 (registros verbatim, ids únicos) e `.gitleaksignore`
+o #704/VTX-030 e depois o #699/VTX-147, e o PR ficou `dirty`. Sincronização em união sem reversão sobre a `main`
+`6b016615`: diário/mestre/frequência preservando VTX-154,
+VTX-030, VTX-147 e VTX-302 (registros verbatim, ids únicos) e `.gitleaksignore`
 da `main` (fingerprints exatos idênticos aos da branch, só
 comentários a mais; sem `gitleaks:allow`, sem afrouxar regra).
 

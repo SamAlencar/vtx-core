@@ -336,6 +336,211 @@ class TestSandboxAgente(unittest.TestCase):
                 )
         docker.assert_not_called()
 
+    def test_recusa_variante_separador_invisivel_e_montagem_antes_do_docker(self):
+        # Endurecimento: a mesma credencial com separador "-"/"_",
+        # invisível partindo o nome ou ponto fullwidth passava —
+        # ".env-backup", ".ssh-old/config", ".config/gh-old/hosts.yml"
+        # (token do gh), "cert.pem-old", "cred\u200bentials". Ponto de
+        # montagem/outro sistema de arquivos dentro da cópia também
+        # expunha conteúdo de fora dela atrás de nome inocente.
+        relativos = (
+            ".env-backup",
+            ".env_old",
+            ".env2",
+            "prod.env-old",
+            "env.local",
+            ".ssh-old/config",
+            ".kube-old/config",
+            ".aws_old/config",
+            ".config/gh-old/hosts.yml",
+            ".config/docker_old/config.json",
+            ".config/git-backup/config",
+            ".config/gh2/hosts.yml",
+            "cert.pem-old",
+            "private.key_backup",
+            "credentials-old",
+            "secrets-old.yaml",
+            "auth-old.json",
+            "kubeconfig-old",
+            ".netrc-old",
+            "id-rsa",
+            "id-ed25519-old",
+            "cred\u200bentials",
+            ".e\u200bnv",
+            ".ssh\u200b/config",
+            "\uff0eenv",
+            "credentials\uff0ejson",
+        )
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for indice, relativo in enumerate(relativos):
+                copia = Path(self.temporary.name) / f"copia-var-{indice}"
+                alvo = copia / relativo
+                alvo.parent.mkdir(parents=True)
+                (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+                alvo.write_text("sintetico\n", encoding="utf-8")
+                with self.subTest(relativo=relativo):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            # Raiz da cópia na variante com separador também recusa.
+            raiz = Path(self.temporary.name) / "raiz-var" / ".config" / "gh-old"
+            raiz.mkdir(parents=True)
+            (raiz / "hosts.yml").write_text("sintetico\n", encoding="utf-8")
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(raiz, DIGEST, COMANDO)
+            # Shell em variante de nome e controle no argumento recusam;
+            # ferramenta com nome parecido continua permitida.
+            comandos = (["/bin/bash5"], ["/bin/sh.exe"], ["/usr/bin/python3", "a\rb"])
+            for comando in comandos:
+                with self.subTest(comando=comando):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.validar_comando(comando)
+            sandbox_agente.validar_comando(["/usr/bin/shellcheck", "x.sh"])
+            # Sem sobrebloqueio: código sobre credencial, documento de
+            # ambiente e chave pública com separador continuam permitidos.
+            copia = Path(self.temporary.name) / "copia-var-ok"
+            copia.mkdir(parents=True)
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            for nome in (
+                "credentials-helper.py",
+                "notas-env.md",
+                "environment.py",
+                "id-rsa.pub",
+                "auth-helper.json",
+            ):
+                (copia / nome).write_text("x\n", encoding="utf-8")
+            sandbox_agente.validar_worktree(copia)
+        docker.assert_not_called()
+
+    def test_recusa_outro_sistema_de_arquivos_na_copia(self):
+        # Diretório/arquivo em outro dispositivo (ponto de montagem
+        # dentro da cópia) expõe conteúdo de fora da cópia descartável.
+        lstat_real = os.lstat
+
+        def lstat_outro_dispositivo(alvo_nome):
+            def lstat(caminho):
+                info = lstat_real(caminho)
+                if Path(caminho).name == alvo_nome:
+                    valores = list(info)
+                    valores[2] = info.st_dev + 1
+                    return os.stat_result(valores)
+                return info
+
+            return lstat
+
+        for indice, alvo_nome in enumerate(("montado", "externo.txt")):
+            copia = Path(self.temporary.name) / f"copia-montagem-{indice}"
+            (copia / "montado").mkdir(parents=True)
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            (copia / "externo.txt").write_text("sintetico\n", encoding="utf-8")
+            with self.subTest(alvo=alvo_nome):
+                with patch(
+                    "sandbox_agente.os.lstat",
+                    side_effect=lstat_outro_dispositivo(alvo_nome),
+                ):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.validar_worktree(copia)
+
+    def test_revisor_recusa_homoglifo_prefixo_numerico_e_bind_mount(self):
+        # Correção do revisor: variantes do mesmo mecanismo ainda
+        # passavam — homóglifo cirílico no nome/shell, separador "+"/"=",
+        # prefixo de variante, sufixo numérico colado e bind mount do
+        # mesmo sistema de arquivos (mesmo st_dev) dentro da cópia.
+        relativos = (
+            ".\u0435nv",
+            "cred\u0435ntials",
+            ".\u0455sh/config",
+            "auth.j\u0455on",
+            "cert.p\u0435m",
+            ".env+",
+            ".env=",
+            "credentials+old",
+            "secrets+old.yaml",
+            "cert.pem+old",
+            ".config/gh+old/hosts.yml",
+            "old-credentials",
+            "my-credentials.json",
+            "old-secrets.yaml",
+            "credentials2",
+            "secrets2.yaml",
+            "auth2.json",
+            # Continuação da revisão: qualificador final/versão/ano,
+            # chave privada numerada/sem separador, envrc com prefixo
+            # e prefixo com ponto ainda passavam.
+            "credentials-final",
+            "credentials-v2",
+            "secrets-final.yaml",
+            "auth-final.json",
+            "kubeconfig-final",
+            "secrets-2026.yaml",
+            "credentials-prod2",
+            "id-rsa2",
+            "id.rsa",
+            "my-id-rsa",
+            "envrc",
+            "prod.envrc",
+            "my.secrets.yaml",
+            "my.credentials.json",
+            # Continuação da revisão sobre a HEAD 26498ca6: acento
+            # pré-composto, separador de pontuação e shell em outra
+            # grafia ainda passavam.
+            "cr\u00e8dentials",
+            ".\u00e8nv",
+            "s\u00e8crets.yaml",
+            ".\u015bsh/config",
+            "credentials:old",
+            ".env#backup",
+            "credentials@prod",
+            "secrets@prod.yaml",
+            "auth@prod.json",
+            ".env,old",
+            "cert.pem:old",
+            ".config/gh:old/hosts.yml",
+        )
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for indice, relativo in enumerate(relativos):
+                copia = Path(self.temporary.name) / f"copia-rev-{indice}"
+                alvo = copia / relativo
+                alvo.parent.mkdir(parents=True)
+                (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+                alvo.write_text("sintetico\n", encoding="utf-8")
+                with self.subTest(relativo=relativo):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.validar_comando(["/bin/b\u0430sh"])
+            for comando in (
+                ["/bin/rbash"],
+                ["/bin/mksh"],
+                ["/usr/bin/pwsh"],
+                ["/bin/my-bash"],
+            ):
+                with self.subTest(comando=comando):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.validar_comando(comando)
+            # Sem sobrebloqueio novo: código sobre credencial continua.
+            copia = Path(self.temporary.name) / "copia-rev-ok"
+            copia.mkdir(parents=True)
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            for nome in (
+                "test-credentials.py",
+                "my-secrets.py",
+                "auth-helper.json",
+                "secrets-scan.yml",
+                "relat\u00f3rio.md",
+                "credenciais-guia.md",
+            ):
+                (copia / nome).write_text("x\n", encoding="utf-8")
+            sandbox_agente.validar_worktree(copia)
+            # Bind mount do mesmo dispositivo dentro da cópia recusa.
+            (copia / "montado").mkdir()
+            with patch(
+                "sandbox_agente._pontos_de_montagem",
+                return_value={copia.resolve() / "montado"},
+            ):
+                with self.assertRaises(sandbox_codigo.SandboxError):
+                    sandbox_agente.validar_worktree(copia)
+        docker.assert_not_called()
+
     def test_timeout_remove_container_e_preserva_falha(self):
         calls = []
 
