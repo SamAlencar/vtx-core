@@ -161,5 +161,9 @@ Na HEAD despachada `2d2848a7`, o CI ficou vermelho só em
 `ci-required` em consequência. O revisor removeu a linha extra,
 sincronizou o PR com a `main` pós-VTX-062 (PR #644 mesclado; união de
 diário, mestre e frequência sem reversão, ROADMAP sem diff) e
-registrou a frequência do revisor, sem ampliar o escopo. VTX-187
+registrou a frequência do revisor, sem ampliar o escopo. Na HEAD de
+sincronização `e6182b22`, o `unittest` apontou 1 registro de
+frequência inválido: o id do revisor colidia com o do revisor da
+rodada anterior da VTX-187; o revisor renomeou o próprio registro
+para `2026-12-17-vtx-187-revisor-descarte-marcadores`. VTX-187
 segue parcial nomeada pelo bloqueio de Samuel acima.
