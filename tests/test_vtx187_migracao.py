@@ -89,5 +89,12 @@ class TestVtx187Migracao(unittest.TestCase):
             self.assertIn(trecho, texto)
 
 
+    def test_diario_registra_merge_do_pr_645_sem_estado_obsoleto(self):
+        diario = (RAIZ / "backlog/2026-12-17.yaml").read_text(encoding="utf-8")
+        self.assertIn("PR #645 mesclado em 2026-12-17 às 07:30:18", diario)
+        self.assertNotIn("PR #645 aberto", diario)
+        evidencia = EVIDENCIA.read_text(encoding="utf-8")
+        self.assertIn("458239d78e0f827e52c329f81b9b662fed08ac1b", evidencia)
+
 if __name__ == "__main__":
     unittest.main()
