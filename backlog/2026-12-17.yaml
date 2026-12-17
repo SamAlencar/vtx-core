@@ -90,7 +90,8 @@ tarefas:
       CI vermelho corrigido com pós-condição de materiais e rollback em
       divergência; teste cobre preservação e recusa fail-closed. CI verde
       na HEAD final, frequência do revisor registrada. VTX-152 permanece
-      parcial nomeada. Produtor não mescla nem revisa o próprio PR.
+      parcial nomeada. Segunda sincronização pós-avanço da main para 2faf5707: merge sem reversão, VTX-081 e arquivos de outras frentes preservados; PRs #676–#678 não editados.
+      Produtor não mescla nem revisa o próprio PR.
   - id: VTX-285
     titulo: "Exemplo ponta a ponta plug and play"
     area: "Qualidade"
