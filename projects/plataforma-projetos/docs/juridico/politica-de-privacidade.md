@@ -47,8 +47,8 @@ A plataforma pode oferecer o “Assistente de Modelagem e Extração de Dados”
 Versão, vigência, histórico, meio de comunicação e nova manifestação quando necessária: [A CONFIRMAR]. Este rascunho não está vigente e não deve ser exibido como aviso de privacidade.
 
 ## Checklist bloqueante para liberação
-- [ ] VTX-031 concluída ou revisão equivalente documentada.
-- [ ] VTX-083 concluída; papel jurídico e encarregado definidos, sem presumir nomeação.
+- [x] VTX-031 concluída com evidência (PR #650); checklist por projeto conferido contra este pacote na pré-revisão interna do README. Não é parecer jurídico.
+- [ ] VTX-083 ativada (preparação entregue, parcial nomeada); papel jurídico ativo e encarregado definidos, sem presumir nomeação.
 - [ ] Controlador, operadores, suboperadores e instruções documentados.
 - [ ] Inventário conferido contra implementação e fornecedores reais.
 - [ ] Finalidade e base legal definidas por categoria.

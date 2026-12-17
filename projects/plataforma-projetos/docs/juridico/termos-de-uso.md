@@ -54,5 +54,5 @@ Data de vigência, versão final, aceite eletrônico, prova de aceite e canal de
 - [ ] IA: provedores, retenção, treinamento, revisão humana e responsabilidade.
 - [ ] Preço, cobrança, suporte, disponibilidade, cancelamento e SLA.
 - [ ] Cláusulas de responsabilidade, consumidor, foro e aceite eletrônico.
-- [ ] Revisão pelo papel jurídico (VTX-083) e advogado.
+- [ ] Revisão pelo papel jurídico ativado (VTX-083: preparação entregue, ativação aguardando gatilho comercial) e advogado.
 - [ ] Aprovação expressa do Samuel antes de publicar ou colocar em vigor.
