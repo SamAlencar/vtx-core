@@ -2686,7 +2686,7 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 6
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: scripts/verificar_painel.py + workflow agendado no painel-central
   notas: >-
@@ -2724,6 +2724,18 @@ tarefas:
     contra cron de 30 min) — dono operação VTX/Devi, com decisão de Samuel
     se a saída exigir gatilho fora do schedule do GitHub ou aceitação
     explícita da cadência real. Sem dispatch, deploy, token novo ou custo.
+    Fechamento 2026-12-16 (decisão A2-2026-010): Samuel aceitou às
+    20:55 a cadência real de ~11-12 h como limitação registrada, sem
+    gatilho externo, serviço ou credencial novos. Evidência de
+    fechamento em docs/evidencias/vtx-249-fechamento-2026-12-16.md:
+    verificador interno e independente funcionando em ciclos reais
+    agendados (últimos success 49884869516 no vtx-core e 49930760124
+    no painel-central), convergência com o backlog comprovada na
+    reconferência da tarde (PR #591) e workflow independente mesclado
+    no painel-central (PR #1). Limitação aceita: defasagem de muitas
+    horas entre ciclos e detecção de parada só no próximo ciclo
+    agendado, acima do limite de alerta de 2 h, que permanece como
+    limiar de detecção. VTX-249 concluída com evidência.
 - id: VTX-250
   titulo: 'Proteção de branch e portões do GitHub verificados'
   fase: F9

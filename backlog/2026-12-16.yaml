@@ -1174,8 +1174,9 @@ tarefas:
   - id: VTX-249
     titulo: "Painel-central: monitoramento de atualização e alerta de parada"
     area: "Plataforma interna"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-010]
     notas: |
       Evidência operacional pós-merge coletada somente leitura em
       2026-12-16 sobre a main a77b266b (60 pendentes), registrada em
@@ -1210,6 +1211,14 @@ tarefas:
       se exigir gatilho fora do schedule do GitHub ou aceitação da
       cadência real. Sem dispatch, deploy, token novo, custo ou alteração
       externa. Produtor não mescla.
+      Fechamento em 2026-12-16 20:55 (decisão A2-2026-010): Samuel
+      aceitou a cadência real de ~11-12 h como limitação registrada,
+      sem gatilho externo, serviço ou credencial novos. Evidência em
+      docs/evidencias/vtx-249-fechamento-2026-12-16.md, incluindo os
+      ciclos agendados success mais recentes dos dois repositórios.
+      VTX-249 concluída com evidência; a limitação aceita é a
+      defasagem de muitas horas entre ciclos e a detecção de parada
+      só no próximo ciclo agendado. Produtor não mescla.
   - id: VTX-300
     titulo: Metadados de maturidade e descoberta da base de conhecimento
     area: Base de Conhecimento
