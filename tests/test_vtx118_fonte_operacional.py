@@ -110,6 +110,10 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertEqual(diario.count("- id: VTX-118"), 1)
         self.assertEqual(diario.count("- id: VTX-091"), 1)
+        self.assertIn("PR #687", diario)
+        mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
+        self.assertIn("PR #687", mestre)
+        self.assertIn("e6e32b84a7987a6a41624396d3d1bb2189723051", mestre)
 
 
 if __name__ == "__main__":

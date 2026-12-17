@@ -299,6 +299,7 @@ tarefas:
       sintético. ROADMAP sem diff esperado (status e contagem
       inalterados), regeneração só pelo gerador oficial.
       Revisão independente concluída no acompanhamento PR #25: HEAD inicial 2fb86eb8d5e3521d2fa48c4fa5638bf61df437f8 foi endurecida pelo revisor após sondagem sintética de caracteres Unicode de formatação (categoria Cf, grapheme joiner e seletores) e credenciais fragmentadas (Authorization: Token, chave privada em caixa baixa, secretKey e chave_api). HEAD final exata 94fa3165f7ff82d22e41e1547b57d3b3cebc67bb; CI integral verde na execução 50099834357 (workflow tests, job preview-and-generator-tests); veredito aprovado no comentário 7812581664; merged=true, state closed, merge commit d7ae877e04127d72c11c25413043069e23f25cc9. O acompanhamento main incorporou a linha concorrente do PR #23 sem reversão. Gerador 16/16 e Node 12/12 locais, mais sintéticos Unicode. VTX-118 segue parcial nomeada, não concluída: manifestos reais atrás do Access e concepção etapa 2 permanecem com dono Samuel.
+      Revisão independente do núcleo PR #687: HEAD validada e sincronizada `e6e32b84a7987a6a41624396d3d1bb2189723051`; CI integral verde (workflow testes, execução 50103551533, 21/21 jobs incluindo ci-required; supply-chain 50103551699, 1/1). Veredito aprovado para merge, registrado na frequência do revisor. VTX-118 permanece parcial nomeada, não concluída: manifestos reais atrás do Access e concepção etapa 2, dono Samuel.
 
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
