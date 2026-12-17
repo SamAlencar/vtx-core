@@ -35,6 +35,7 @@ tarefas:
       oficial (status a fazer para em andamento; pendentes não
       mudam por esta tarefa). Sem A2 executado, custo, publicação
       nova, segredo, dado real/pessoal ou mudança de visibilidade.
+      PR #638 aberto; aguarda CI e revisão independente na HEAD exata.
       Produtor não mescla nem revisa o próprio PR.
       Revisão independente em 2026-12-17: índices dos produtos
       aprovados como parcial nomeada e mesclados (med-hub PR #6,
@@ -572,6 +573,35 @@ tarefas:
       executado, custo, publicação, captura de dado real,
       consentimento presumido ou fine-tuning. Produtor não mescla
       nem revisa o próprio PR.
+  - id: VTX-030
+    titulo: "Estimativas e planejamento"
+    area: "Gestão"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada atualizada em 2026-12-17; não concluída.
+      Método, documento, estimativa congelada de 16 dias corridos
+      após o A2 da VTX-197 e calibrador scripts/calibracao_estimativa.py
+      já existem na main. A2 respondido em 2026-12-11; em 17/12
+      são 6 dias decorridos, data prevista 27/12 e janela de aceite
+      calibrado 24/12/2026 a 02/01/2027. Simulação de aceite em
+      17/12 daria 6 dias reais e erro de 166,7%, fora da faixa;
+      não é aceite real. VTX-245, VTX-246 e VTX-247 estão concluídas
+      no med-hub; relatório de QA do item 7 mesclado no PR #5,
+      merge 63a61fff, HEAD 10068e76141ecbaef699100fc56950a4c4f49c5c,
+      veredito independente aprovado e CI qualidade/web success.
+      Isso não substitui o aceite formal de Samuel. Falta com dono
+      Samuel: registrar o aceite do incremento 1 e a retrospectiva
+      com prazo real e erro; até lá status aguardando preservado.
+      Supabase Free real e modelo futuro do chat são limites
+      separados, não condições para inferir o aceite. Evidência
+      atualizada em docs/evidencias/vtx-030-calibracao-2026-12-15.md;
+      testes em tests/test_calibracao_estimativa.py. Declaração de
+      reuso e frequência de acesso registradas no mesmo PR.
+      ROADMAP não editado manualmente; status efetivo não mudou,
+      e a saída segue sob responsabilidade de scripts/gerar_roadmap.py.
+      Sem A2, custo, deploy, publicação, segredo ou dado real.
+      Produtor não mescla nem revisa o próprio PR.
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
     area: "Base de Conhecimento"
