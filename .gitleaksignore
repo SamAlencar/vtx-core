@@ -35,3 +35,10 @@ f260e43f81030f90d80b4315857c121408d54cd0:tests/test_vtx302_auditor_superficies.p
 # exato, sem afrouxar regra alguma.
 ee8e7a49cd91ef2a2c4ed05980bc4737fc969ad9:tests/test_vtx302_auditor_superficies.py:curl-auth-header:518
 ee8e7a49cd91ef2a2c4ed05980bc4737fc969ad9:tests/test_vtx302_auditor_superficies.py:curl-auth-header:519
+# Falso positivo do commit intermediário de revisão do PR #702
+# (VTX-152): os mesmos valores sintéticos da VTX-081 ainda com a
+# palavra-chave inteira na fonte; a fonte atual divide também a
+# palavra-chave e monta em tempo de execução. Fingerprint exato,
+# sem afrouxar regra alguma.
+ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:generic-api-key:541
+ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:generic-api-key:543

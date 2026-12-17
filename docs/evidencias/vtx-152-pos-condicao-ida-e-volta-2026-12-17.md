@@ -111,7 +111,10 @@ da VTX-302 de commit do PR #701, conforme diagnóstico registrado pela
 coordenação. Correção do revisor, sem ampliar escopo e sem
 `gitleaks:allow`: união dos fingerprints exatos dos dois conjuntos no
 `.gitleaksignore` e fonte do teste da VTX-081 montando os dois valores
-em tempo de execução (mesmos valores, sem literal completo; a fonte da
+em tempo de execução, dividindo também a palavra-chave (mesmos
+valores, sem literal completo; commit intermediário do revisor ainda
+com a palavra-chave inteira gerou dois fingerprints exatos próprios,
+registrados no mesmo `.gitleaksignore`; a fonte da
 VTX-302 já monta em tempo de execução). Nenhum segredo real envolvido.
 Sondagem do revisor sobre o mecanismo entregue (pós-condição, grupos
 como conjunto, referência completa, texto armazenável) não encontrou
