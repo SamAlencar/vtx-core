@@ -1022,12 +1022,12 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 98
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: 'registro/aprovacoes.yaml + backlog/SCHEMA.md'
   depende_de:
   - VTX-087
-  notas: 'Alinhar com VTX-064 (rótulo aprovacao-samuel). A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Alinhar com VTX-064 (rótulo aprovacao-samuel). A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Fechamento em 2026-12-17: status efetivo já era concluído desde o diário de 2026-12-14 (PR #304, merge c485650d) e o mestre estava defasado em a fazer; reconciliado para concluído só nesta tarefa. Lacunas do validador fechadas com sondagem sintética: texto livre sem varredura de dado sensível/credencial (padrões VTX-257/VTX-174, sem ecoar), tipo malformado derrubando a validação, versao booleana/decimal aceita, datas futuras ou incoerentes (retirada antes do pedido, prazo sem teto, ano do id divergente), opções repetidas, resumo sem teto e resposta divergente do registro central (outra tarefa ou respondido_em diferente). Evidência em docs/evidencias/vtx-088-fechamento-fila-aprovacoes-2026-12-17.md. Sem A2 novo.'
 - id: VTX-115
   titulo: 'Esquema do manifesto de conexões por projeto'
   fase: F11
