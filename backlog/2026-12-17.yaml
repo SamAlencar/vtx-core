@@ -2762,6 +2762,70 @@ tarefas:
       (rodada 14:20) fechou variantes restantes do mesmo mecanismo:
       extra herdado não enumerável/símbolo, getter/proxy que lança com
       eco, URL sem esquema e invisíveis novos na chave do provedor.
+  - id: VTX-084
+    titulo: "Fluxo de entrevista com o cliente (descoberta)"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação e fechamento sobre a main
+      f690712d7e591c5b9b6ada1cfef0cf20877ed2da (rodada watchdog das
+      18:50, área disjunta; sem tocar PRs #705/#706 nem frentes
+      ChatGPT VTX-066/067/069/071/130/072/038/099). Reverificação
+      pela API: mestre VTX-084 e VTX-066 em a fazer, mas diários de
+      2026-10-16 (VTX-084) e 2026-10-11 (VTX-066) já registravam
+      concluído; status efetivo concluído, ROADMAP com 37 pendentes
+      sem as duas e paridade do gerador conferida. Dependência
+      VTX-066 não bloqueia; defasagem do mestre dela é da frente
+      dona e triagem.md não foi tocado. Lacunas reais do entregável
+      fechadas: contrato triagem/entrevista/PRD sem duplicar
+      (ficha como entrada, reclassificação com evidência, saída
+      para o PRD), adaptação do roteiro fora do piloto, portões do
+      Samuel com proibição de prometer preço/prazo/escopo,
+      consentimento e minimização de dados pessoais no registro,
+      critérios de conclusão e riscos típicos. Teste de contrato
+      sintético tests/test_vtx084_entrevista_cliente.py e evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-084-entrevista-cliente-2026-12-17.md;
+      mestre reconciliado para concluído só nesta tarefa,
+      frequência do produtor registrada, ROADMAP só pelo gerador
+      (paridade). Ruff indisponível local declarado; suíte completa
+      no CI integral da HEAD exata. Sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; só sintético. Produtor não revisa nem mescla
+      o próprio PR; branch congelada após abrir.
+  - id: VTX-034
+    titulo: "Template de história de usuário e critérios de aceite"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência sobre a main f690712d. Reverificado pela
+      API: mestre a fazer defasado, entregável
+      knowledge/templates/historia-de-usuario.md na main, diário de
+      2026-12-07 concluído (PR #69 mesclado, merge 1a3ffd2a,
+      merged=true reverificado), ROADMAP de pendentes sem a tarefa e
+      nenhuma decisão em backlog/decisoes.yaml sobre ela. Lacunas reais
+      de uso por agentes corrigidas no mesmo entregável: seção
+      Anti-padrões com sinal e correção e exemplo sintético completo
+      HU-S1 fictício (campos preenchidos, cenários Dado/Quando/Então,
+      recusas com motivo e o que não acontece, esquema de fronteira),
+      além da regra de cenário completo e verificável. Contrato
+      reforçado em tests/test_historia_de_usuario.py (exemplo sem
+      placeholder, ordem Dado/Quando/Então, sem adjetivo vago,
+      anti-padrões e reconciliação mestre/diários/ROADMAP). Mestre
+      reconciliado para concluído sem apagar histórico. Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-034-fechamento-template-2026-12-17.md e
+      frequência do produtor registrada. ROADMAP sem diff esperado
+      porque o status efetivo, o título e o entregável não mudam
+      (paridade do gerador no gate qualidade; gerador não executado
+      localmente sem checkout completo, declarado). Ruff indisponível
+      local e suíte completa só no CI, declarados. Sem A2 executada,
+      custo, publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; exemplo só sintético. Produtor não revisa nem
+      mescla o próprio PR; fechamento sujeito a CI verde e veredito
+      independente na HEAD final exata.
   - id: VTX-060
     titulo: "Template de repositório de projeto"
     area: "Integração Cursor"

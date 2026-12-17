@@ -177,11 +177,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 16
-  status: a fazer
+  status: concluído
   entregavel: knowledge/processos/fluxos/entrevista-cliente.md
   depende_de:
   - VTX-066
-  notas: 'Pedido do Samuel em 2026-10-16: furar a fila (antes do VTX-072) para aplicar a entrevista a ele e iniciar o piloto plataforma-projetos. Prioridade 16 empata com VTX-071 (já concluída), evitando renumerar as demais.'
+  notas: 'Pedido do Samuel em 2026-10-16: furar a fila (antes do VTX-072) para aplicar a entrevista a ele e iniciar o piloto plataforma-projetos. Prioridade 16 empata com VTX-071 (já concluída), evitando renumerar as demais. Reconciliação 2026-12-17: VTX-084 já constava concluída no diário de 2026-10-16 e a dependência VTX-066 no diário de 2026-10-11 (status efetivo; ROADMAP já excluía as duas), com o mestre defasado em a fazer. Entregável reverificado e lacunas fechadas (contrato triagem/entrevista/PRD sem duplicar, adaptação do roteiro fora do piloto, portões do Samuel sem compromisso de preço/prazo/escopo, consentimento e dados pessoais no registro, critérios de conclusão e riscos típicos), com teste de contrato e evidência docs/evidencias/vtx-084-entrevista-cliente-2026-12-17.md. Defasagem do mestre da VTX-066 é da frente dona; triagem.md não foi tocado.'
 - id: VTX-130
   titulo: 'Pesquisa de domínio e base de conhecimento do projeto do cliente'
   fase: F1
@@ -403,8 +403,9 @@ tarefas:
   fase: F6
   area: Templates
   prioridade: 68
-  status: a fazer
+  status: concluído
   entregavel: knowledge/templates/historia-de-usuario.md
+  notas: 'Reconciliação 2026-12-17: aceite já entregue e mesclado no PR #69 (merge 1a3ffd2a, merged=true reverificado pela API; diário de 2026-12-07 concluído; status efetivo concluído e fora do ROADMAP de pendentes), mas o mestre seguia defasado em a fazer. Reverificação do entregável encontrou lacunas reais de uso por agentes: faltavam anti-padrões explícitos e um exemplo sintético completo preenchido (o exemplo existente é a HU-04 real com lacunas apontadas). Acrescentados seção Anti-padrões (sinal e correção), exemplo sintético HU-S1 fictício com cenários completos Dado/Quando/Então, recusas com motivo e esquema de fronteira, e contrato reforçado em tests/test_historia_de_usuario.py. Evidência com declaração de reuso em docs/evidencias/vtx-034-fechamento-template-2026-12-17.md. Sem A2, custo, publicação, segredo ou dado real.'
 - id: VTX-035
   titulo: Template de ADR
   fase: F6
@@ -561,7 +562,7 @@ tarefas:
   prioridade: 88
   status: concluído
   entregavel: templates/projeto/
-  notas: 'Reescopo após VTX-170 (24/11/2026): o esqueleto templates/projeto/ já existe (PRD, arquitetura, ADR, plano, testes, runbook, CI hello). Já entrou no acompanhamento da VTX-170 e da revisão do PR #18 (24/11): regras por papel próprias do template, com caminhos válidos no cliente (PRD, plano, testes, runbook, A0–A3 em AGENTS.md), e resumo A0-A3 no AGENTS.md sem URL do vtx-core. O que faltava eram os templates detalhados da F6 (VTX-033 a 038); 033 e 035 a 037 foram cancelados, e o bloco de história da VTX-034 entrou no PRD e no plano de testes do cliente em 11/12/2026 (PR #96). Fechamento reconciliado em 2026-12-17: o status efetivo já era concluído desde o diário de 2026-12-11 (PR #96 mesclado) e o ROADMAP já não listava a tarefa; o mestre estava defasado em a fazer. Lacunas reais de uso por agentes fechadas no esqueleto projeto 1.2.1: README/AGENTS apontam docs/instrucoes-de-uso.md e os artefatos (perfil, suporte, checklist, origem de docs/memoria/), comando local equivalente ao CI, .gitignore ignorando chaves/credenciais comuns com classes de caixa e CI com timeout e cancelamento de execução superada; contrato em tests/test_vtx060_template_projeto.py e evidência em docs/evidencias/vtx-060-fechamento-template-2026-12-17.md. Sem tocar VTX-057/058 (regras por assunto), VTX-061 (bootstrap), VTX-287 (instruções do cliente) nem VTX-301 (contratos condicionais).'
+  notas: 'Reescopo após VTX-170 (24/11/2026): o esqueleto templates/projeto/ já existe (PRD, arquitetura, ADR, plano, testes, runbook, CI hello). Já entrou no acompanhamento da VTX-170 e da revisão do PR #18 (24/11): regras por papel próprias do template, com caminhos válidos no cliente (PRD, plano, testes, runbook, A0–A3 em AGENTS.md), e resumo A0-A3 no AGENTS.md sem URL do vtx-core. O que faltava eram os templates detalhados da F6 (VTX-033 a 038); 033 e 035 a 037 foram cancelados, em 11/12/2026 (PR #96). Fechamento reconciliado em 2026-12-17: o status efetivo já era concluído desde o diário de 2026-12-11 (PR #96 mesclado) e o ROADMAP já não listava a tarefa; o mestre estava defasado em a fazer. Lacunas reais de uso por agentes fechadas no esqueleto projeto 1.2.1: README/AGENTS apontam docs/instrucoes-de-uso.md e os artefatos (perfil, suporte, checklist, origem de docs/memoria/), comando local equivalente ao CI, .gitignore ignorando chaves/credenciais comuns com classes de caixa e CI com timeout e cancelamento de execução superada; contrato em tests/test_vtx060_template_projeto.py e evidência em docs/evidencias/vtx-060-fechamento-template-2026-12-17.md. Sem tocar VTX-057/058 (regras por assunto), VTX-061 (bootstrap), VTX-287 (instruções do cliente) nem VTX-301 (contratos condicionais).'
 - id: VTX-061
   titulo: Sincronização de regras e script de bootstrap de projetos
   fase: F9
