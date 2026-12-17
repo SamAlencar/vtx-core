@@ -214,3 +214,36 @@ visibilidade nem se presume autorização de publicação.
 
 Sem A2, publicação, custo, segredo, dado pessoal ou mudança administrativa.
 Produtor não mescla nem revisa o próprio PR.
+
+
+## Endurecimento fail-closed do manifesto (17/12/2026)
+
+Na reconferência da main `52f4b7aa501e2563cc38209e8c93ca96daafac19`,
+foi identificado um restante executável sem decisão de Samuel: o teste
+contratual validava apenas se cada classificação pertencia ao conjunto
+conhecido. Uma alteração acidental de um documento interno para
+`publicavel-ja-migrado` ainda passaria, mesmo com os destinos públicos.
+A lacuna foi reproduzida com fixture sintética (reclassificação de um dos
+19 documentos internos) e fechada em `tests/test_vtx187_migracao.py`.
+
+O contrato agora exige a distribuição exata de 19 documentos internos
+(12 do med-hub e 7 da plataforma-projetos), uma única exceção pública
+(`conexoes.yaml`, destino e `blob_sha` exatos), e os três marcadores
+vazios com caminho, destino nulo, hash vazio e tamanho zero. Um teste
+negativo modifica uma cópia em memória do manifesto para promover um
+documento interno a público e confirma que a validação falha. Nenhum
+documento de produto foi copiado, removido ou publicado.
+
+**Estado reconferido pela API:** `SamAlencar/4medco-med-hub` e
+`SamAlencar/plataforma-projetos` continuam `visibility=public`; o
+primeiro usa `main`, o segundo `master`. A migração dos 19 documentos
+internos, remoção do legado e troca dos links/testes seguem bloqueadas
+até Samuel tornar ambos os destinos privados ou autorizar expressamente
+a publicação. Nenhuma dessas ações foi presumida.
+
+**Declaração de reuso:** reaproveitados o manifesto de 23 itens, o teste
+contratual existente, os dois README-ponteiro, os índices dos produtos,
+a evidência anterior e a política VTX-175. A única ampliação executável
+foi a allowlist de classificação e seu teste negativo sintético; sem
+cópia de conteúdo, nova integração, segredo, custo ou alteração
+administrativa. VTX-187 permanece parcial nomeada, não concluída.
