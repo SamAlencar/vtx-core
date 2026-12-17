@@ -64,12 +64,8 @@ if [[ ! "$NOME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
   exit 2
 fi
 
-# Nos tipos web, site, api e app-expo o nome vira nome de pacote npm, que não pode começar com . ou _.
+# Nome em minúsculas usado no package.json dos tipos web, site, api e app-expo.
 PKG_NOME="$(printf '%s' "$NOME" | tr '[:upper:]' '[:lower:]')"
-if [[ ( "$TIPO" == "web" || "$TIPO" == "site" || "$TIPO" == "api" || "$TIPO" == "app-expo" ) && ! "$PKG_NOME" =~ ^[a-z0-9] ]]; then
-  echo "Nome inválido para --tipo $TIPO: $NOME (precisa começar com letra ou número)" >&2
-  exit 2
-fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 SRC="$ROOT/$SRC_REL"
