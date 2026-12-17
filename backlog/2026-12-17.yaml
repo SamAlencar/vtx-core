@@ -688,3 +688,41 @@ tarefas:
       revisão. Nenhuma configuração administrativa alterada; sem
       custo, publicação, segredo ou dado real. Produtor não
       mescla nem revisa o próprio PR.
+  - id: VTX-282
+    titulo: "MCP mínimo somente-leitura aprovado"
+    area: "Integração VS Code"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main ab5eb598; só o
+      PR #640 VTX-227 estava aberto, em área disjunta, sem
+      duplicação de VTX-251, VTX-300 ou VTX-302. Aceite original:
+      servidor somente-leitura adotado pelo catálogo, com pin,
+      riscos e remoção registrados; credencial nova é A2. Decisão
+      registrada de Samuel em 2026-12-14 (A2-2026-002, em
+      backlog/decisoes.yaml): MCP permanece vazio, logo adotar
+      servidor exige decisão nova dele e não é executável sem A2.
+      Pacote executável sem A2 entregue inteiro: estado vazio
+      conferido nas quatro superfícies versionadas
+      (.vscode/mcp.json e templates/projeto/.vscode/mcp.json com
+      exatamente {"servers": {}}; .cursor/environment.json e
+      templates/web-next/.cursor/environment.json com
+      disableAllMcpServers true), validador fail-closed
+      scripts/validar_mcp.py que reprova servidor adicionado,
+      chave extra, arquivo ausente ou ilegível e ambiente
+      liberado, teste de contrato
+      tests/test_vtx282_mcp_vazio.py (5/5 local) e registro do
+      portão de adoção em knowledge/templates/vscode/README.md
+      (A2 nomeando servidor e finalidade, auditoria prévia, pin
+      exato sem latest, somente-leitura demonstrado por teste,
+      riscos e dono, remoção com revogação de credencial).
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-282-mcp-vazio-2026-12-17.md. Mestre
+      a fazer para aguardando e este diário uma entrada; ROADMAP
+      somente pelo gerador oficial. Falta a decisão do Samuel:
+      adotar um servidor somente-leitura concreto (A2, com
+      pin, riscos, remoção e credencial se houver) ou encerrar
+      o aceite mantendo o MCP vazio em definitivo. Sem custo,
+      dependência paga, segredo, dado pessoal, publicação ou
+      mudança administrativa. Produtor não mescla nem revisa o
+      próprio PR.
