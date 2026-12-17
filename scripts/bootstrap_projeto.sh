@@ -60,7 +60,7 @@ case "$TIPO" in
 esac
 
 if [[ ! "$NOME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
-  echo "Nome inválido: $NOME (comece com letra ou número; depois letras, números, ponto, _ ou -)" >&2
+  echo "Nome inválido para --tipo $TIPO: $NOME (comece com letra ou número; depois letras, números, ponto, _ ou -)" >&2
   exit 2
 fi
 
