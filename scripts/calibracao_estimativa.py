@@ -32,6 +32,8 @@ import sys
 from datetime import date, timedelta
 from fractions import Fraction
 
+import yaml
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from backlog_lib import carregar
 
@@ -162,7 +164,7 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
         aceite = _validar_data(aceite, "aceite")
     try:
         projeto, _dias = carregar(dir_backlog)
-    except Exception:
+    except (OSError, KeyError, TypeError, AttributeError, ValueError, yaml.YAMLError):
         # YAML malformado ou estrutura inesperada: recusa sem ecoar conteúdo.
         raise ValueError("backlog ilegível ou inválido") from None
     tarefas = projeto.get("tarefas") if isinstance(projeto, dict) else None

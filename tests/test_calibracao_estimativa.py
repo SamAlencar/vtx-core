@@ -188,12 +188,12 @@ class TestEndurecimentoCalibrador(unittest.TestCase):
                 backlog = _backlog_sintetico(tmp, tarefas)
                 with self.assertRaises(ValueError):
                     estado_do_backlog(backlog, date(2026, 12, 27), None, 16)
-        tarefas = _BASE.replace('"2026-12-11"', '"SEGREDO-SINTETICO-123"')
+        tarefas = _BASE.replace('"2026-12-11"', '"valor-invalido-sintetico"')
         with tempfile.TemporaryDirectory() as tmp:
             backlog = _backlog_sintetico(tmp, tarefas)
             with self.assertRaises(ValueError) as ctx:
                 estado_do_backlog(backlog, date(2026, 12, 27), None, 16)
-            self.assertNotIn("SEGREDO-SINTETICO-123", str(ctx.exception))
+            self.assertNotIn("valor-invalido-sintetico", str(ctx.exception))
 
     def test_aprovacao_nao_mapa_recusa_sem_traceback(self):
         tarefas = _BASE.replace('{respondido_em: "2026-12-11"}', '"sim"')
@@ -217,9 +217,9 @@ class TestEndurecimentoCalibrador(unittest.TestCase):
     def test_cli_data_invalida_sem_eco(self):
         saida = io.StringIO()
         with contextlib.redirect_stderr(saida):
-            codigo = main(["--hoje", "SEGREDO-SINTETICO-123"])
+            codigo = main(["--hoje", "valor-invalido-sintetico"])
         self.assertEqual(codigo, 2)
-        self.assertNotIn("SEGREDO-SINTETICO-123", saida.getvalue())
+        self.assertNotIn("valor-invalido-sintetico", saida.getvalue())
 
     def test_documento_nao_promete_fechamento_com_erro_acima_da_faixa(self):
         texto = (RAIZ / "knowledge/gestao/estimativas.md").read_text(encoding="utf-8")
