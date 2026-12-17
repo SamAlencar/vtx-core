@@ -518,6 +518,15 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
             f"s3nh@={valor}",
             f"client_$ecret={valor}",
             f"$enha={valor}",
+            f"segredo={valor}",  # sinônimo em português (revisor)
+            f"credenciais={valor}",
+            f"autenticacao={valor}",
+            f"codigo_secreto={valor}",
+            f"bearer={valor}",  # esquema como chave de atribuição
+            f"basic={valor}",
+            f"senha -> {valor}",  # seta simples
+            "-----BEGIN\tRSA\tPRIVATE\tKEY-----",
+            f"https://usuario:p%40{valor}@exemplo.invalid/x",
             "-----BEGIN_PRIVATE_KEY-----",
             "Bear" + "er abc123" + "def456",
             "Authorization: Bas" + "ic dXNl" + "cjpwYXNz",
@@ -547,6 +556,9 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
             "chave_publica=valor-sintetico-123",
             "basic authentication scheme",
             "bearer authentication scheme",
+            "bearer: authentication",
+            "basic: authentication",
+            "segredo_count=12345678",
             "| token | dedicado |",
             "https://usuario:pass@exemplo.invalid/x",
             "https://git@github.com/x/y.git",
@@ -615,3 +627,32 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
                 for achado in relatorio["achados"]
             )
         )
+
+
+    def test_artefato_bytes_run_id_malformado_nao_ecoa(self) -> None:
+        class Cliente:
+            def get_bytes(self, caminho: str):
+                return 200, _zip([("a.txt", "limpo")])
+
+        lacunas: list[str] = []
+        achados: list[str] = []
+        amostra = auditor._amostrar_artefatos(
+            Cliente(),
+            "/repos/x/y",
+            [
+                {
+                    "id": 1,
+                    "name": "ok",
+                    "expired": False,
+                    "size_in_bytes": TOKEN_SINTETICO,
+                    "workflow_run": {"id": TOKEN_SINTETICO},
+                }
+            ],
+            1,
+            "x/y",
+            lacunas,
+            achados,
+        )
+        self.assertNotIn(TOKEN_SINTETICO, str(amostra))
+        self.assertIsNone(amostra[0]["bytes"])
+        self.assertIsNone(amostra[0]["run_id"])

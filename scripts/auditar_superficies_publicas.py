@@ -72,8 +72,9 @@ PADROES = {
         r"|\bgithub_pat_[A-Za-z0-9_]{20,}\b"
     ),
     "chave_aws": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    # Separador por tabulação/quebra de linha (log) é a mesma chave.
     "chave_privada": re.compile(
-        r"(?i)-----BEGIN[ _][A-Z _]*PRIVATE[ _]KEY(?:[ _]BLOCK)?-----"
+        r"(?i)-----BEGIN[\s_]+[A-Z\s_]*PRIVATE[\s_]KEY(?:[\s_]BLOCK)?-----"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -119,8 +120,11 @@ PADROES = {
     ),
     # Credencial embutida em URL (https://usuario:senha@host): a senha
     # capturada só conta se não for placeholder/referencia/mascara.
+    # Senha gulosa até o último @ antes da barra: @ percent-encoded
+    # na senha é decodificado na normalização e não pode partir a
+    # captura em fragmento curto que escapava da contagem.
     "credencial_url": re.compile(
-        r"(?i)\b[a-z][a-z0-9+.-]*://[^\s/@:]*:([^\s/@]+)@"
+        r"(?i)\b[a-z][a-z0-9+.-]*://[^\s/@:]*:([^\s/]+)@"
     ),
 }
 # Atribuição chave=valor / "chave": "valor" (JSON, YAML, env): a chave é
@@ -130,7 +134,7 @@ PADROES = {
 ATRIBUICAO = re.compile(
     r"""(?ix)
     ["']?(\$?[A-Za-z][A-Za-z0-9_@$-]*(?:[ .][A-Za-z][A-Za-z0-9_@$-]*)*)["']?
-    \s*(=>|[:=]|\|)\s*
+    \s*(=>|-+>|[:=]|\|)\s*
     ("[^"\n]*"|'[^'\n]*'|\S+)
     """
 )
@@ -143,7 +147,11 @@ _SEGMENTOS_SEGREDO = frozenset(
     {"secret", "token", "senha", "password", "passwd", "credencial",
      "credential", "credentials", "authorization", "autorizacao",
      "cookie", "session", "sessao", "apikey", "chave", "passphrase",
-     "pwd", "passcode"}
+     "pwd", "passcode",
+     # Sinônimo em português e esquema como chave de atribuição
+     # (bearer=valor, basic=valor) são o mesmo mecanismo (revisor).
+     "segredo", "segredos", "secreto", "secreta", "credenciais",
+     "autenticacao", "bearer", "basic"}
 )
 # ``key`` sozinho é genérico (primary_key de banco); só conta com
 # qualificador de credencial (api/access/encryption/signing/...).
@@ -187,7 +195,9 @@ _PLACEHOLDER_PREFIXO = re.compile(
     r"^(?:example|exemplo|placeholder|redacted|masked|mascarado|changeme|"
     r"x{4,})(?:[^a-z0-9]|$)"
 )
-_LITERAIS_MASCARADOS = frozenset({"null", "none", "false", "true"})
+_LITERAIS_MASCARADOS = frozenset(
+    {"null", "none", "false", "true", "authentication"}
+)
 _REFERENCIA = re.compile(r"^\$(?:\{\{?)?[A-Z_][A-Z0-9_.]*\}?$|^\$\{\{$")
 # Máscara só como valor inteiro (``***``, ``****1234``): ``***`` embutido
 # num valor maior não mascara. Referência ``secrets.NOME`` só com nome de
@@ -1198,10 +1208,18 @@ def _amostrar_artefatos(
             {
                 "id": artefato["id"],
                 "nome": nome_artefato,
-                "bytes": artefato.get("size_in_bytes"),
+                # Tipo malformado não é ecoado no relatório: texto
+                # livre da API em bytes/run_id vazaria pelo auditor.
+                "bytes": (
+                    artefato["size_in_bytes"]
+                    if type(artefato.get("size_in_bytes")) is int
+                    and artefato["size_in_bytes"] >= 0
+                    else None
+                ),
                 "run_id": (
-                    artefato["workflow_run"].get("id")
+                    artefato["workflow_run"]["id"]
                     if isinstance(artefato.get("workflow_run"), dict)
+                    and type(artefato["workflow_run"].get("id")) is int
                     else None
                 ),
                 "entradas": entradas,

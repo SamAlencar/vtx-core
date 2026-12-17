@@ -175,3 +175,35 @@ sintéticas no mesmo teste (29 testes no arquivo; 36 com o contrato
 da cobertura contínua, locais verdes). Ruff indisponível local
 (declarado); CI integral na HEAD final exata decide. VTX-302 segue
 parcial nomeada; pendências A2 de Samuel inalteradas.
+
+## Revisão (continuidade 3, sincronização pós-#700)
+
+A HEAD `4846bf7b` tinha CI integral verde (22/22), mas a `main`
+avançou com os merges dos PRs #702/VTX-152, #700/VTX-154 e
+#704/VTX-030 e o PR
+ficou `dirty`. Sincronização em união sem reversão sobre a `main`
+`a423d42f`: diário/mestre/frequência preservando VTX-154,
+VTX-030 e VTX-302 (registros verbatim, ids únicos) e `.gitleaksignore`
+da `main` (fingerprints exatos idênticos aos da branch, só
+comentários a mais; sem `gitleaks:allow`, sem afrouxar regra).
+
+Sondagem adversarial sintética desta continuidade reproduziu
+variantes do mesmo mecanismo ainda abertas, fechadas no mesmo
+auditor com regressões sintéticas:
+
+- sinônimo em português (`segredo`, `credenciais`, `autenticacao`,
+  `codigo_secreto`) contava zero;
+- esquema como chave de atribuição (`bearer=valor`, `basic=valor`)
+  e seta simples (`senha -> valor`) contavam zero;
+- chave privada separada por tabulação contava zero;
+- senha de URL com `@` percent-encoded era partida pela
+  normalização e escapava da contagem de `credencial_url`;
+- `bytes`/`run_id` malformados de artefato (texto livre da API)
+  eram ecoados no relatório; agora só inteiro exato é ecoado.
+
+Sem sobrebloquear prosa `bearer/basic authentication`,
+`segredo_count`, `token_count`, `public_key`/`chave_primaria` nem
+URL de exemplo. Ruff indisponível local (declarado); CI integral
+na HEAD final exata decide. VTX-302 segue parcial nomeada;
+pendências A2 de Samuel inalteradas (B-09, intenção dos quatro
+não referenciados e token de leitura para alertas).
