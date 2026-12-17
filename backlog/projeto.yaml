@@ -1672,6 +1672,18 @@ tarefas:
     concorrência, upload/download sintéticos) e a limpeza física de órfãos;
     Cloudflare Pages só para validação hospedada posterior. Sem chaves no
     chat, custo, produção ou dado pessoal.
+    Incremento de 2026-12-17 (frente ChatGPT citou PR antigo #500 sem
+    avançar; produtor subagente de Devi): limpeza física de órfãos
+    implementada em templates/api/src/armazenamento/limpeza-orfaos.ts
+    (planejamento dry-run fail-closed com retenção mínima de 2h15 e
+    padrão de 24h, lote até 1.000, execução só com confirmação explícita
+    pela dependência service_role, idempotente), testes sintéticos e
+    contrato, template api 1.11.0, evidência em
+    docs/evidencias/vtx-154-limpeza-orfaos-2026-12-17.md. VTX-154 segue
+    parcial nomeada: execução real da limpeza e persistência real
+    dependem do nome/project_ref do Supabase Free de desenvolvimento
+    (dono Samuel); Cloudflare Pages só para validação hospedada. Sem
+    conta nova, custo, publicação, segredo ou dado real.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

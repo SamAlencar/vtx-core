@@ -78,7 +78,7 @@
     },
     "api": {
       "diretorio": "api",
-      "versao": "1.10.0",
+      "versao": "1.11.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -155,7 +155,9 @@
         "VERSION",
         "vitest.config.mts",
         "src/armazenamento/supabase-adapter.ts",
-        "tests/supabase-adapter-vtx154.test.ts"
+        "tests/supabase-adapter-vtx154.test.ts",
+        "src/armazenamento/limpeza-orfaos.ts",
+        "tests/limpeza-orfaos-vtx154.test.ts"
       ]
     },
     "site": {
