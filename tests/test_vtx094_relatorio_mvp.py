@@ -33,7 +33,8 @@ class Vtx094RelatorioMvpTests(unittest.TestCase):
         )
         self.assertIn("VTX-093", tarefa["depende_de"])
         self.assertIn("Parcial nomeada em 2026-12-17", tarefa["notas"])
-        self.assertIn("decisão continuar/pivotar/parar de Samuel", tarefa["notas"])
+        self.assertIn("decisão continuar/pivotar/parar", tarefa["notas"])
+        self.assertIn("portão de Samuel", tarefa["notas"])
 
     def test_diario_uma_entrada_em_andamento(self):
         diario = yaml.safe_load(
@@ -84,13 +85,28 @@ class Vtx094RelatorioMvpTests(unittest.TestCase):
         ).read_text(encoding="utf-8").splitlines()
         registros = [json.loads(linha) for linha in linhas if linha.strip()]
         produtor = [
-            r for r in registros if r["id"] == "2026-12-17-vtx-094-produtor"
+            r for r in registros if r["id"] == "2026-12-17-vtx-094-produtor-reverificacao"
         ]
         self.assertEqual(len(produtor), 1)
         self.assertEqual(produtor[0]["tarefa"], "VTX-094")
         self.assertEqual(produtor[0]["papel"], "produtor")
         self.assertEqual(produtor[0]["pr"], 698)
         self.assertEqual(produtor[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
+
+    def test_frequencia_do_revisor_registrada(self):
+        linhas = (
+            RAIZ / "registro" / "frequencia-acesso" / "2026-12.jsonl"
+        ).read_text(encoding="utf-8").splitlines()
+        registros = [json.loads(linha) for linha in linhas if linha.strip()]
+        revisor = [
+            r for r in registros if r["id"] == "2026-12-17-vtx-094-revisor"
+        ]
+        self.assertEqual(len(revisor), 1)
+        self.assertEqual(revisor[0]["tarefa"], "VTX-094")
+        self.assertEqual(revisor[0]["papel"], "revisor")
+        self.assertEqual(revisor[0]["pr"], 698)
+        self.assertEqual(revisor[0]["resultado"], "aprovado")
+        self.assertEqual(revisor[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
 
 
 if __name__ == "__main__":
