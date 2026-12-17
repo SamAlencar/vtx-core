@@ -958,6 +958,37 @@
       "exemplo_canonico": "knowledge/operacao/metricas-produto-saas.md",
       "quando_nao_usar": "Não cria painel, conta ou ferramenta; não substitui a medição de tokens da VTX-149 nem o relatório financeiro do gateway.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/processos/concepcao-ui-formularios.md",
+      "gatilhos": [
+        "conceber interface com cliente",
+        "formulário de concepção de UI",
+        "personalizar fonte cor menu barra lateral"
+      ],
+      "palavras_chave": [
+        "concepção",
+        "formulário",
+        "UI",
+        "UX",
+        "cliente",
+        "propostas",
+        "artefato de decisão"
+      ],
+      "papel": "produto",
+      "stack": [
+        "Markdown",
+        "HTML",
+        "Python"
+      ],
+      "pre_requisitos": [
+        "PRD aprovado e cliente identificado"
+      ],
+      "tamanho_estimado": "M",
+      "ultima_revisao": "2026-12-16",
+      "exemplo_canonico": "knowledge/processos/concepcao-ui-formularios.md",
+      "quando_nao_usar": "Não substitui protótipo navegável nem aprovação do desenho pelo cliente.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -1088,6 +1119,10 @@
     {
       "consulta": "medir pagantes, churn e custo de IA por projeto do SaaS",
       "esperado": "knowledge/operacao/metricas-produto-saas.md"
+    },
+    {
+      "consulta": "quero conceber a interface com o cliente usando formulário de concepção de UI",
+      "esperado": "knowledge/processos/concepcao-ui-formularios.md"
     }
   ],
   "fora_roteamento": [

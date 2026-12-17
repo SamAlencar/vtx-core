@@ -1,0 +1,791 @@
+"""Formulários dinâmicos de concepção de UI (etapa 1.5 do fluxo VTX).
+
+Gera, a partir de uma configuração JSON declarativa, um HTML interativo
+autônomo (sem dependência externa) que o gestor humano preenche com o
+cliente: propostas visuais comparáveis (A/B/C), campos livres, escala,
+cor, fonte e ordenação/priorização. As respostas são exportadas no
+próprio navegador como JSON e Markdown — o artefato de decisão que
+alimenta a concepção de UI antes de qualquer front definitivo.
+
+Uso:
+    python scripts/formulario_concepcao_ui.py CONFIG.json --saida FORM.html
+    python scripts/formulario_concepcao_ui.py CONFIG.json --validar
+
+Somente biblioteca padrão. A validação é fail-closed: configuração
+inválida é rejeitada com erros nomeados e nenhum HTML é gerado. Todo
+texto vindo da configuração é escapado antes de entrar no HTML e o
+JavaScript gerado lê apenas o DOM (sem innerHTML com dado da config).
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+VERSAO_ESQUEMA = 1
+
+BLOCOS = {
+    "objetivos-publico",
+    "jornada-telas-chave",
+    "identidade-visual",
+    "layout-organizacao",
+    "formas-exibicao",
+    "navegacao",
+    "ferramentas-por-pagina",
+    "conteudo",
+    "referencias",
+    "expectativas",
+    "aceite-visual",
+    "outro",
+}
+
+# Blocos que uma concepção completa cobre; a configuração pode usar um
+# subconjunto conforme o tipo de projeto/demanda (flexível por demanda),
+# mas a ausência é nomeada por blocos_ausentes(), nunca silenciosa.
+BLOCOS_CONCEPCAO_COMPLETA = (
+    "objetivos-publico",
+    "jornada-telas-chave",
+    "identidade-visual",
+    "layout-organizacao",
+    "formas-exibicao",
+    "navegacao",
+    "ferramentas-por-pagina",
+    "conteudo",
+    "referencias",
+    "expectativas",
+    "aceite-visual",
+)
+
+CONCEITOS_UX = {
+    "nielsen-visibilidade",
+    "nielsen-mundo-real",
+    "nielsen-controle-liberdade",
+    "nielsen-consistencia-padroes",
+    "nielsen-prevencao-erros",
+    "nielsen-reconhecimento",
+    "nielsen-flexibilidade",
+    "nielsen-estetica-minimalista",
+    "nielsen-recuperacao-erros",
+    "nielsen-ajuda",
+    "carga-cognitiva",
+    "hierarquia-visual",
+    "consistencia",
+    "wcag-acessibilidade",
+    "design-centrado-usuario",
+    "jobs-to-be-done",
+    "lei-de-hick",
+    "lei-de-miller",
+    "lei-de-jakob",
+    "lei-de-tesler",
+    "pico-fim",
+}
+
+TIPOS_PERGUNTA = {
+    "escolha_unica",
+    "escolha_multipla",
+    "texto_livre",
+    "escala",
+    "cor",
+    "fonte",
+    "ordenacao",
+}
+
+TIPOS_COM_OPCOES = {"escolha_unica", "escolha_multipla", "cor", "fonte", "ordenacao"}
+
+_SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+_COR_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+_FAMILIA_FONTE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ,\-']{0,79}$")
+
+_CHAVES_RAIZ = {"versao", "id", "titulo", "descricao", "projeto", "secoes"}
+_CHAVES_PROJETO = {"nome", "tipo", "objetivo", "publico"}
+_CHAVES_SECAO = {"id", "bloco", "titulo", "descricao", "objetivo", "conceito_ux", "perguntas"}
+_CHAVES_PERGUNTA = {
+    "id", "tipo", "titulo", "ajuda", "obrigatoria", "objetivo", "conceito_ux",
+    "opcoes", "linhas", "placeholder", "escala_min", "escala_max",
+    "rotulo_min", "rotulo_max", "minimo_selecoes", "maximo_selecoes",
+}
+_CHAVES_OPCAO = {"id", "titulo", "descricao", "pros", "riscos", "valor", "amostra"}
+
+
+class ConfigInvalida(ValueError):
+    """Configuração rejeitada; ``erros`` nomeia cada problema encontrado."""
+
+    def __init__(self, erros: list[str]) -> None:
+        self.erros = list(erros)
+        super().__init__("; ".join(self.erros))
+
+
+def _texto(valor: object) -> bool:
+    return isinstance(valor, str) and bool(valor.strip())
+
+
+def _inteiro(valor: object) -> bool:
+    return isinstance(valor, int) and not isinstance(valor, bool)
+
+
+def _chaves_desconhecidas(obj: dict, permitidas: set[str], onde: str, erros: list[str]) -> None:
+    for chave in sorted(set(obj) - permitidas):
+        erros.append(f"{onde}: chave desconhecida '{chave}' (fail-closed)")
+
+
+def _validar_opcoes(pergunta: dict, onde: str, erros: list[str]) -> None:
+    tipo = pergunta.get("tipo")
+    opcoes = pergunta.get("opcoes")
+    if tipo in TIPOS_COM_OPCOES:
+        if not isinstance(opcoes, list) or not (2 <= len(opcoes) <= 8):
+            erros.append(f"{onde}: 'opcoes' deve ter de 2 a 8 opções comparáveis")
+            return
+    elif opcoes is not None:
+        erros.append(f"{onde}: tipo '{tipo}' não aceita 'opcoes'")
+        return
+    else:
+        return
+    vistos: set[str] = set()
+    for indice, opcao in enumerate(opcoes):
+        local = f"{onde}.opcoes[{indice}]"
+        if not isinstance(opcao, dict):
+            erros.append(f"{local}: opção deve ser um objeto")
+            continue
+        _chaves_desconhecidas(opcao, _CHAVES_OPCAO, local, erros)
+        oid = opcao.get("id")
+        if not isinstance(oid, str) or not _SLUG.match(oid):
+            erros.append(f"{local}: 'id' deve ser slug (a-z, 0-9, hífen)")
+        elif oid in vistos:
+            erros.append(f"{local}: id de opção duplicado '{oid}'")
+        else:
+            vistos.add(oid)
+        for campo in ("titulo", "descricao"):
+            if not _texto(opcao.get(campo)):
+                erros.append(f"{local}: '{campo}' é obrigatório (opção comparável exige descrição)")
+        for campo in ("pros", "riscos"):
+            valor = opcao.get(campo, [])
+            if not isinstance(valor, list) or any(not _texto(item) for item in valor):
+                erros.append(f"{local}: '{campo}' deve ser lista de textos não vazios")
+            elif len(valor) > 5:
+                erros.append(f"{local}: '{campo}' aceita no máximo 5 itens")
+        if tipo == "cor":
+            valor = opcao.get("valor")
+            if not isinstance(valor, str) or not _COR_HEX.match(valor):
+                erros.append(f"{local}: cor exige 'valor' hexadecimal #RRGGBB")
+        elif tipo == "fonte":
+            valor = opcao.get("valor")
+            if not isinstance(valor, str) or not _FAMILIA_FONTE.match(valor):
+                erros.append(
+                    f"{local}: fonte exige 'valor' com família tipográfica simples "
+                    "(sem url, ponto e vírgula ou chaves)"
+                )
+        elif opcao.get("valor") is not None:
+            erros.append(f"{local}: 'valor' só é aceito em perguntas de cor/fonte")
+        amostra = opcao.get("amostra")
+        if amostra is not None and not _texto(amostra):
+            erros.append(f"{local}: 'amostra' deve ser texto não vazio")
+
+
+def _validar_pergunta(pergunta: object, onde: str, erros: list[str]) -> str | None:
+    if not isinstance(pergunta, dict):
+        erros.append(f"{onde}: pergunta deve ser um objeto")
+        return None
+    _chaves_desconhecidas(pergunta, _CHAVES_PERGUNTA, onde, erros)
+    pid = pergunta.get("id")
+    if not isinstance(pid, str) or not _SLUG.match(pid):
+        erros.append(f"{onde}: 'id' deve ser slug (a-z, 0-9, hífen)")
+        pid = None
+    tipo = pergunta.get("tipo")
+    if tipo not in TIPOS_PERGUNTA:
+        erros.append(f"{onde}: tipo de pergunta desconhecido '{tipo}'")
+    for campo in ("titulo", "objetivo"):
+        if not _texto(pergunta.get(campo)):
+            erros.append(f"{onde}: '{campo}' é obrigatório")
+    if pergunta.get("conceito_ux") not in CONCEITOS_UX:
+        erros.append(
+            f"{onde}: 'conceito_ux' deve nomear um conceito conhecido "
+            f"(recebido: {pergunta.get('conceito_ux')!r})"
+        )
+    if "obrigatoria" in pergunta and not isinstance(pergunta["obrigatoria"], bool):
+        erros.append(f"{onde}: 'obrigatoria' deve ser booleano")
+    if "ajuda" in pergunta and not _texto(pergunta["ajuda"]):
+        erros.append(f"{onde}: 'ajuda' deve ser texto não vazio")
+    if tipo == "texto_livre":
+        linhas = pergunta.get("linhas", 4)
+        if not _inteiro(linhas) or not (1 <= linhas <= 12):
+            erros.append(f"{onde}: 'linhas' deve ser inteiro de 1 a 12")
+        if "placeholder" in pergunta and not _texto(pergunta["placeholder"]):
+            erros.append(f"{onde}: 'placeholder' deve ser texto não vazio")
+    elif any(campo in pergunta for campo in ("linhas", "placeholder")):
+        erros.append(f"{onde}: 'linhas'/'placeholder' só valem para texto_livre")
+    if tipo == "escala":
+        minimo, maximo = pergunta.get("escala_min"), pergunta.get("escala_max")
+        if not _inteiro(minimo) or not _inteiro(maximo) or not (0 <= minimo < maximo <= 10):
+            erros.append(f"{onde}: escala exige inteiros 0 <= escala_min < escala_max <= 10")
+        elif maximo - minimo > 9:
+            erros.append(f"{onde}: escala aceita no máximo 10 pontos")
+        for campo in ("rotulo_min", "rotulo_max"):
+            if not _texto(pergunta.get(campo)):
+                erros.append(f"{onde}: '{campo}' é obrigatório na escala")
+    elif any(campo in pergunta for campo in ("escala_min", "escala_max", "rotulo_min", "rotulo_max")):
+        erros.append(f"{onde}: campos de escala só valem para tipo escala")
+    if tipo == "escolha_multipla":
+        minimo = pergunta.get("minimo_selecoes", 0)
+        maximo = pergunta.get("maximo_selecoes")
+        total = len(pergunta["opcoes"]) if isinstance(pergunta.get("opcoes"), list) else 0
+        if not _inteiro(minimo) or minimo < 0:
+            erros.append(f"{onde}: 'minimo_selecoes' deve ser inteiro >= 0")
+        if maximo is not None and (not _inteiro(maximo) or maximo < 1 or (total and maximo > total)):
+            erros.append(f"{onde}: 'maximo_selecoes' deve estar entre 1 e o total de opções")
+        if _inteiro(minimo) and _inteiro(maximo) and minimo > maximo:
+            erros.append(f"{onde}: 'minimo_selecoes' maior que 'maximo_selecoes'")
+        if _inteiro(minimo) and total and minimo > total:
+            erros.append(f"{onde}: 'minimo_selecoes' maior que o total de opções")
+        if _inteiro(minimo) and minimo > 0 and not pergunta.get("obrigatoria"):
+            erros.append(
+                f"{onde}: 'minimo_selecoes' positivo exige 'obrigatoria': true "
+                "(mínimo em pergunta opcional seria ignorado na exportação)"
+            )
+    elif any(campo in pergunta for campo in ("minimo_selecoes", "maximo_selecoes")):
+        erros.append(f"{onde}: limites de seleção só valem para escolha_multipla")
+    _validar_opcoes(pergunta, onde, erros)
+    return pid
+
+
+def validar_config(config: object) -> dict:
+    """Valida a configuração (fail-closed) e a devolve; levanta ConfigInvalida."""
+    erros: list[str] = []
+    if not isinstance(config, dict):
+        raise ConfigInvalida(["configuração: a raiz deve ser um objeto JSON"])
+    _chaves_desconhecidas(config, _CHAVES_RAIZ, "configuração", erros)
+    if not _inteiro(config.get("versao")) or config.get("versao") != VERSAO_ESQUEMA:
+        erros.append(f"configuração: 'versao' deve ser {VERSAO_ESQUEMA}")
+    if not isinstance(config.get("id"), str) or not _SLUG.match(config["id"]):
+        erros.append("configuração: 'id' deve ser slug (a-z, 0-9, hífen)")
+    for campo in ("titulo", "descricao"):
+        if not _texto(config.get(campo)):
+            erros.append(f"configuração: '{campo}' é obrigatório")
+    projeto = config.get("projeto")
+    if not isinstance(projeto, dict):
+        erros.append("configuração: 'projeto' deve ser um objeto")
+    else:
+        _chaves_desconhecidas(projeto, _CHAVES_PROJETO, "projeto", erros)
+        for campo in ("nome", "tipo", "objetivo", "publico"):
+            if not _texto(projeto.get(campo)):
+                erros.append(f"projeto: '{campo}' é obrigatório")
+    secoes = config.get("secoes")
+    if not isinstance(secoes, list) or not (1 <= len(secoes) <= 20):
+        erros.append("configuração: 'secoes' deve ter de 1 a 20 seções")
+        secoes = secoes if isinstance(secoes, list) else []
+    ids_secao: set[str] = set()
+    ids_pergunta: set[str] = set()
+    total_perguntas = 0
+    for indice, secao in enumerate(secoes):
+        onde = f"secoes[{indice}]"
+        if not isinstance(secao, dict):
+            erros.append(f"{onde}: seção deve ser um objeto")
+            continue
+        _chaves_desconhecidas(secao, _CHAVES_SECAO, onde, erros)
+        sid = secao.get("id")
+        if not isinstance(sid, str) or not _SLUG.match(sid):
+            erros.append(f"{onde}: 'id' deve ser slug (a-z, 0-9, hífen)")
+        elif sid in ids_secao:
+            erros.append(f"{onde}: id de seção duplicado '{sid}'")
+        else:
+            ids_secao.add(sid)
+        if secao.get("bloco") not in BLOCOS:
+            erros.append(f"{onde}: 'bloco' desconhecido '{secao.get('bloco')}'")
+        for campo in ("titulo", "descricao", "objetivo"):
+            if not _texto(secao.get(campo)):
+                erros.append(f"{onde}: '{campo}' é obrigatório")
+        if secao.get("conceito_ux") not in CONCEITOS_UX:
+            erros.append(f"{onde}: 'conceito_ux' deve nomear um conceito conhecido")
+        perguntas = secao.get("perguntas")
+        if not isinstance(perguntas, list) or not (1 <= len(perguntas) <= 12):
+            erros.append(f"{onde}: 'perguntas' deve ter de 1 a 12 perguntas por seção")
+            continue
+        total_perguntas += len(perguntas)
+        for p_indice, pergunta in enumerate(perguntas):
+            pid = _validar_pergunta(pergunta, f"{onde}.perguntas[{p_indice}]", erros)
+            if pid is not None:
+                if pid in ids_pergunta:
+                    erros.append(f"{onde}.perguntas[{p_indice}]: id de pergunta duplicado '{pid}'")
+                ids_pergunta.add(pid)
+    if total_perguntas > 80:
+        erros.append("configuração: no máximo 80 perguntas (carga cognitiva do gestor/cliente)")
+    if erros:
+        raise ConfigInvalida(erros)
+    return config
+
+
+def blocos_ausentes(config: dict) -> list[str]:
+    """Blocos da concepção completa que a configuração não cobre (nomeados)."""
+    presentes = {secao["bloco"] for secao in config["secoes"]}
+    return [bloco for bloco in BLOCOS_CONCEPCAO_COMPLETA if bloco not in presentes]
+
+
+def _esc(valor: object) -> str:
+    return html.escape(str(valor), quote=True)
+
+
+_CSS = """
+:root{--texto:#1a1a1a;--fundo:#ffffff;--superficie:#f4f6f8;--borda:#5b6b7a;
+--destaque:#0b4ea2;--destaque-fundo:#e8f0fa;--erro:#b00020;--ok:#146c2e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+color:var(--texto);background:var(--fundo);line-height:1.55}
+main{max-width:62rem;margin:0 auto;padding:1rem 1rem 4rem}
+h1{font-size:1.7rem;line-height:1.25}h2{font-size:1.3rem;margin-top:2.2rem}
+fieldset{border:1px solid var(--borda);border-radius:.6rem;margin:1.2rem 0;
+padding:1rem;background:var(--fundo)}
+legend{font-weight:700;padding:0 .4rem}
+.ajuda,.objetivo{color:#333f4d;font-size:.95rem}
+.objetivo{border-left:4px solid var(--destaque);padding-left:.6rem}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem}
+.opcao{display:block;border:2px solid var(--borda);border-radius:.6rem;
+padding:.8rem;background:var(--superficie);cursor:pointer}
+.opcao:has(input:checked){border-color:var(--destaque);background:var(--destaque-fundo)}
+.opcao input{width:1.2rem;height:1.2rem;accent-color:var(--destaque)}
+.opcao .titulo{font-weight:700}
+.amostra-cor{display:block;height:3rem;border-radius:.4rem;border:1px solid var(--borda)}
+.amostra-fonte{display:block;font-size:1.35rem;padding:.4rem 0}
+.pros,.riscos{margin:.4rem 0;padding-left:1.2rem;font-size:.92rem}
+label{display:block;font-weight:600;margin:.6rem 0 .25rem}
+textarea,input[type=text]{width:100%;padding:.55rem;border:1px solid var(--borda);
+border-radius:.4rem;font:inherit;color:var(--texto);background:var(--fundo)}
+input[type=color]{width:5rem;height:2.6rem;padding:.15rem;border:1px solid var(--borda);
+border-radius:.4rem;background:var(--fundo)}
+.escala{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.escala label{font-weight:400;border:1px solid var(--borda);border-radius:.5rem;
+padding:.45rem .7rem;cursor:pointer}
+.escala input{width:1.15rem;height:1.15rem;accent-color:var(--destaque)}
+.ordenacao{list-style:none;padding:0;margin:.6rem 0}
+.ordenacao li{display:flex;gap:.6rem;align-items:center;border:1px solid var(--borda);
+border-radius:.5rem;padding:.6rem;margin:.4rem 0;background:var(--superficie)}
+.ordenacao .posicao{font-weight:700;min-width:1.6rem;text-align:center}
+button{font:inherit;font-weight:600;border:2px solid var(--destaque);
+background:var(--destaque);color:#fff;border-radius:.5rem;padding:.6rem 1rem;
+cursor:pointer;min-height:2.75rem}
+button.secundario{background:var(--fundo);color:var(--destaque)}
+button.mover{background:var(--fundo);color:var(--destaque);padding:.3rem .6rem;min-height:2.4rem}
+:focus-visible{outline:3px solid var(--destaque);outline-offset:2px}
+.acoes{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.4rem 0}
+#erros{border:2px solid var(--erro);border-radius:.6rem;padding:1rem;display:none}
+#erros.visivel{display:block}
+#status{color:var(--ok);font-weight:600}
+progress{width:100%;height:1.1rem}
+.pular{position:absolute;left:-9999px}
+.pular:focus{position:static}
+@media (max-width:40rem){.opcoes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{button,.acoes{display:none}fieldset{break-inside:avoid}}
+"""
+
+_JS = """
+"use strict";
+function perguntas(){return Array.from(document.querySelectorAll("[data-pergunta]"));}
+function textoDe(el){return el?el.textContent.trim():"";}
+function coletar(){
+  var respostas=[];
+  perguntas().forEach(function(fs){
+    var tipo=fs.getAttribute("data-tipo");
+    var item={id:fs.getAttribute("data-pergunta"),tipo:tipo,
+      titulo:textoDe(fs.querySelector("legend")),
+      objetivo:fs.getAttribute("data-objetivo"),
+      conceito_ux:fs.getAttribute("data-conceito"),resposta:null,comentario:""};
+    var comentario=fs.querySelector("[data-comentario]");
+    if(comentario){item.comentario=comentario.value.trim();}
+    if(tipo==="texto_livre"){
+      var campo=fs.querySelector("[data-campo]");item.resposta=campo?campo.value.trim():"";
+    }else if(tipo==="ordenacao"){
+      item.resposta=Array.from(fs.querySelectorAll(".ordenacao li")).map(function(li){
+        return {id:li.getAttribute("data-opcao"),titulo:textoDe(li.querySelector(".titulo"))};});
+    }else if(tipo==="escolha_multipla"){
+      item.resposta=Array.from(fs.querySelectorAll("input:checked")).map(function(inp){
+        return {id:inp.value,titulo:inp.getAttribute("data-titulo")};});
+    }else if(tipo==="escala"){
+      var marcado=fs.querySelector("input:checked");
+      item.resposta=marcado?Number(marcado.value):null;
+    }else if(tipo==="cor"){
+      var sel=fs.querySelector("input[type=radio]:checked");
+      var livre=fs.querySelector("input[type=color]");
+      item.resposta={proposta:sel?{id:sel.value,titulo:sel.getAttribute("data-titulo"),
+        valor:sel.getAttribute("data-valor")}:null,
+        cor_livre:(livre&&livre.getAttribute("data-ajustada")==="sim")?livre.value:null};
+    }else{
+      var unico=fs.querySelector("input:checked");
+      item.resposta=unico?{id:unico.value,titulo:unico.getAttribute("data-titulo"),
+        valor:unico.getAttribute("data-valor")}:null;
+    }
+    respostas.push(item);
+  });
+  return respostas;
+}
+function respondida(fs,resposta){
+  var tipo=fs.getAttribute("data-tipo");
+  if(tipo==="texto_livre"){return resposta!=="";}
+  if(tipo==="escolha_multipla"){
+    var minimo=Number(fs.getAttribute("data-minimo")||"0");
+    var maximo=fs.getAttribute("data-maximo");
+    if(resposta.length<Math.max(minimo,1)){return false;}
+    if(maximo&&resposta.length>Number(maximo)){return false;}
+    return true;
+  }
+  if(tipo==="ordenacao"){return true;}
+  if(tipo==="cor"){return resposta.proposta!==null;}
+  return resposta!==null;
+}
+function validar(respostas){
+  var faltam=[];
+  perguntas().forEach(function(fs,i){
+    if(fs.getAttribute("data-obrigatoria")==="sim"&&!respondida(fs,respostas[i].resposta)){
+      faltam.push(textoDe(fs.querySelector("legend")));
+    }
+    if(fs.getAttribute("data-tipo")==="escolha_multipla"&&
+       fs.getAttribute("data-obrigatoria")!=="sim"){
+      var maximo=fs.getAttribute("data-maximo");
+      if(maximo&&respostas[i].resposta.length>Number(maximo)){
+        faltam.push(textoDe(fs.querySelector("legend"))+" (máximo de "+maximo+" seleções)");
+      }
+    }
+  });
+  return faltam;
+}
+function artefato(){
+  var respostas=coletar();
+  return {formulario:document.body.getAttribute("data-formulario"),
+    projeto:document.body.getAttribute("data-projeto"),
+    exportado_em:new Date().toISOString(),respostas:respostas};
+}
+function resumoResposta(item){
+  var r=item.resposta;
+  if(r===null||r===""){return "(sem resposta)";}
+  if(Array.isArray(r)){
+    if(item.tipo==="ordenacao"){
+      return r.map(function(o,i){return (i+1)+". "+o.titulo;}).join("; ");
+    }
+    return r.map(function(o){return o.titulo;}).join("; ")||"(sem resposta)";
+  }
+  if(typeof r==="object"){
+    if(item.tipo==="cor"){
+      var base=r.proposta?r.proposta.titulo+" ("+r.proposta.valor+")":"(sem proposta)";
+      return base+"; cor livre: "+(r.cor_livre||"-");
+    }
+    return r.titulo+(r.valor?" ("+r.valor+")":"");
+  }
+  return String(r);
+}
+function markdown(dados){
+  var linhas=["# Concepção de UI — "+dados.projeto,"",
+    "Formulário: "+dados.formulario,"Exportado em: "+dados.exportado_em,""];
+  dados.respostas.forEach(function(item){
+    linhas.push("## "+item.titulo,"");
+    linhas.push("- Resposta: "+resumoResposta(item));
+    linhas.push("- Objetivo do projeto: "+item.objetivo);
+    linhas.push("- Conceito de UX: "+item.conceito_ux);
+    if(item.comentario){linhas.push("- Comentário do gestor/cliente: "+item.comentario);}
+    linhas.push("");
+  });
+  return linhas.join("\\n");
+}
+function baixar(nome,conteudo,tipo){
+  var blob=new Blob([conteudo],{type:tipo});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=nome;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function preparar(){
+  var dados=artefato();
+  var faltam=validar(dados.respostas);
+  var caixa=document.getElementById("erros");
+  if(faltam.length){
+    caixa.textContent="";
+    var titulo=document.createElement("p");
+    titulo.textContent="Faltam respostas obrigatórias (ou acima do máximo):";
+    caixa.appendChild(titulo);
+    var lista=document.createElement("ul");
+    faltam.forEach(function(nome){
+      var li=document.createElement("li");li.textContent=nome;lista.appendChild(li);});
+    caixa.appendChild(lista);caixa.classList.add("visivel");caixa.focus();
+    return null;
+  }
+  caixa.classList.remove("visivel");return dados;
+}
+function status(msg){document.getElementById("status").textContent=msg;}
+document.getElementById("baixar-json").addEventListener("click",function(){
+  var dados=preparar();if(!dados){return;}
+  baixar(dados.formulario+"-respostas.json",JSON.stringify(dados,null,2),"application/json");
+  status("JSON exportado: artefato de decisão da concepção.");
+});
+document.getElementById("baixar-md").addEventListener("click",function(){
+  var dados=preparar();if(!dados){return;}
+  baixar(dados.formulario+"-respostas.md",markdown(dados),"text/markdown");
+  status("Markdown exportado: artefato de decisão da concepção.");
+});
+document.getElementById("copiar-md").addEventListener("click",function(){
+  var dados=preparar();if(!dados){return;}
+  var texto=markdown(dados);
+  function feito(){status("Markdown copiado.");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(feito,function(){fallback();});
+  }else{fallback();}
+  function fallback(){
+    var area=document.createElement("textarea");area.value=texto;
+    document.body.appendChild(area);area.select();
+    try{document.execCommand("copy");feito();}catch(e){status("Copiar não foi possível; use o download.");}
+    area.remove();
+  }
+});
+document.querySelectorAll(".ordenacao").forEach(function(lista){
+  function renumerar(){
+    Array.from(lista.children).forEach(function(li,i){
+      li.querySelector(".posicao").textContent=String(i+1);});
+  }
+  lista.addEventListener("click",function(ev){
+    var botao=ev.target.closest("button.mover");if(!botao){return;}
+    var li=botao.closest("li");
+    if(botao.getAttribute("data-direcao")==="sobe"&&li.previousElementSibling){
+      lista.insertBefore(li,li.previousElementSibling);
+    }
+    if(botao.getAttribute("data-direcao")==="desce"&&li.nextElementSibling){
+      lista.insertBefore(li.nextElementSibling,li);
+    }
+    renumerar();botao.focus();atualizarProgresso();
+  });
+  renumerar();
+});
+function atualizarProgresso(){
+  var respostas=coletar();var feitas=0;
+  perguntas().forEach(function(fs,i){
+    if(fs.getAttribute("data-obrigatoria")==="sim"&&respondida(fs,respostas[i].resposta)){feitas++;}
+  });
+  var total=perguntas().filter(function(fs){
+    return fs.getAttribute("data-obrigatoria")==="sim";}).length;
+  var barra=document.getElementById("progresso");
+  barra.max=Math.max(total,1);barra.value=feitas;
+  document.getElementById("progresso-texto").textContent=
+    feitas+" de "+total+" perguntas obrigatórias respondidas";
+}
+document.addEventListener("input",function(ev){
+  if(ev.target&&ev.target.type==="color"){ev.target.setAttribute("data-ajustada","sim");}
+});
+document.addEventListener("change",atualizarProgresso);
+document.addEventListener("input",atualizarProgresso);
+atualizarProgresso();
+"""
+
+
+def _opcao_html(pergunta: dict, opcao: dict, indice: int) -> str:
+    tipo = pergunta["tipo"]
+    input_tipo = "checkbox" if tipo == "escolha_multipla" else "radio"
+    nome = f"p-{pergunta['id']}"
+    oid = f"{nome}-{opcao['id']}"
+    valor_attr = ""
+    amostra = ""
+    if tipo == "cor":
+        valor_attr = f' data-valor="{_esc(opcao["valor"])}"'
+        amostra = (
+            f'<span class="amostra-cor" style="background:{_esc(opcao["valor"])}" '
+            f'aria-hidden="true"></span>'
+        )
+    elif tipo == "fonte":
+        valor_attr = f' data-valor="{_esc(opcao["valor"])}"'
+        texto_amostra = opcao.get("amostra", "Aa — Título e texto de exemplo 123")
+        amostra = (
+            f'<span class="amostra-fonte" style="font-family:{_esc(opcao["valor"])}">'
+            f"{_esc(texto_amostra)}</span>"
+        )
+    elif opcao.get("amostra"):
+        amostra = f'<span class="amostra-fonte">{_esc(opcao["amostra"])}</span>'
+    pros = "".join(f"<li>{_esc(item)}</li>" for item in opcao.get("pros", []))
+    riscos = "".join(f"<li>{_esc(item)}</li>" for item in opcao.get("riscos", []))
+    letra = chr(ord("A") + indice)
+    partes = [
+        f'<label class="opcao" for="{_esc(oid)}">',
+        f'<input type="{input_tipo}" id="{_esc(oid)}" name="{_esc(nome)}" '
+        f'value="{_esc(opcao["id"])}" data-titulo="{_esc(opcao["titulo"])}"{valor_attr}>',
+        f' <span class="titulo">Proposta {letra} — {_esc(opcao["titulo"])}</span>',
+        amostra,
+        f'<span>{_esc(opcao["descricao"])}</span>',
+    ]
+    if pros:
+        partes.append(f'<span>Prós:</span><ul class="pros">{pros}</ul>')
+    if riscos:
+        partes.append(f'<span>Riscos:</span><ul class="riscos">{riscos}</ul>')
+    partes.append("</label>")
+    return "".join(partes)
+
+
+def _pergunta_html(pergunta: dict) -> str:
+    pid = pergunta["id"]
+    tipo = pergunta["tipo"]
+    obrigatoria = "sim" if pergunta.get("obrigatoria") else "nao"
+    extras = ""
+    if tipo == "escolha_multipla":
+        extras = f' data-minimo="{pergunta.get("minimo_selecoes", 0)}"'
+        if pergunta.get("maximo_selecoes") is not None:
+            extras += f' data-maximo="{pergunta["maximo_selecoes"]}"'
+    descrita = f' aria-describedby="ajuda-{_esc(pid)}"' if pergunta.get("ajuda") else ""
+    partes = [
+        f'<fieldset data-pergunta="{_esc(pid)}" data-tipo="{_esc(tipo)}" '
+        f'data-obrigatoria="{obrigatoria}" data-objetivo="{_esc(pergunta["objetivo"])}" '
+        f'data-conceito="{_esc(pergunta["conceito_ux"])}"{extras}{descrita}>',
+        f"<legend>{_esc(pergunta['titulo'])}"
+        + (" (obrigatória)" if obrigatoria == "sim" else " (opcional)")
+        + "</legend>",
+    ]
+    if pergunta.get("ajuda"):
+        partes.append(f'<p class="ajuda" id="ajuda-{_esc(pid)}">{_esc(pergunta["ajuda"])}</p>')
+    partes.append(
+        f'<p class="objetivo">Objetivo do projeto: {_esc(pergunta["objetivo"])} '
+        f'· Conceito de UX: {_esc(pergunta["conceito_ux"])}</p>'
+    )
+    if tipo in ("escolha_unica", "escolha_multipla", "cor", "fonte"):
+        opcoes = "".join(
+            _opcao_html(pergunta, opcao, i) for i, opcao in enumerate(pergunta["opcoes"])
+        )
+        partes.append(f'<div class="opcoes">{opcoes}</div>')
+        if tipo == "cor":
+            partes.append(
+                f'<label for="cor-livre-{_esc(pid)}">Ou ajuste a cor principal livremente</label>'
+                f'<input type="color" id="cor-livre-{_esc(pid)}" value="#0b4ea2">'
+            )
+    elif tipo == "texto_livre":
+        linhas = pergunta.get("linhas", 4)
+        placeholder = pergunta.get("placeholder", "")
+        partes.append(
+            f'<label for="campo-{_esc(pid)}">Sua resposta</label>'
+            f'<textarea id="campo-{_esc(pid)}" data-campo rows="{linhas}" '
+            f'placeholder="{_esc(placeholder)}"></textarea>'
+        )
+    elif tipo == "escala":
+        itens = [f'<span>{_esc(pergunta["rotulo_min"])}</span>']
+        for valor in range(pergunta["escala_min"], pergunta["escala_max"] + 1):
+            itens.append(
+                f'<label for="escala-{_esc(pid)}-{valor}">'
+                f'<input type="radio" id="escala-{_esc(pid)}-{valor}" '
+                f'name="p-{_esc(pid)}" value="{valor}"> {valor}</label>'
+            )
+        itens.append(f'<span>{_esc(pergunta["rotulo_max"])}</span>')
+        partes.append(f'<div class="escala">{"".join(itens)}</div>')
+    elif tipo == "ordenacao":
+        itens = []
+        for opcao in pergunta["opcoes"]:
+            itens.append(
+                f'<li data-opcao="{_esc(opcao["id"])}">'
+                '<span class="posicao" aria-hidden="true">1</span>'
+                f'<span class="titulo">{_esc(opcao["titulo"])}</span>'
+                f'<span>{_esc(opcao["descricao"])}</span>'
+                f'<button type="button" class="mover" data-direcao="sobe" '
+                f'aria-label="Subir {_esc(opcao["titulo"])} na prioridade">↑ Subir</button>'
+                f'<button type="button" class="mover" data-direcao="desce" '
+                f'aria-label="Descer {_esc(opcao["titulo"])} na prioridade">↓ Descer</button>'
+                "</li>"
+            )
+        partes.append(
+            '<p class="ajuda">Use os botões Subir/Descer (funciona só com teclado) '
+            "para ordenar da maior para a menor prioridade.</p>"
+            f'<ol class="ordenacao">{"".join(itens)}</ol>'
+        )
+    partes.append(
+        f'<label for="comentario-{_esc(pid)}">Por quê / ajuste desejado (opcional)</label>'
+        f'<textarea id="comentario-{_esc(pid)}" data-comentario rows="2"></textarea>'
+    )
+    partes.append("</fieldset>")
+    return "".join(partes)
+
+
+def gerar_html(config: dict) -> str:
+    """Valida a configuração e devolve o HTML autônomo do formulário."""
+    validar_config(config)
+    projeto = config["projeto"]
+    secoes_html = []
+    for secao in config["secoes"]:
+        perguntas = "".join(_pergunta_html(p) for p in secao["perguntas"])
+        secoes_html.append(
+            f'<section aria-labelledby="secao-{_esc(secao["id"])}">'
+            f'<h2 id="secao-{_esc(secao["id"])}">{_esc(secao["titulo"])}</h2>'
+            f'<p>{_esc(secao["descricao"])}</p>'
+            f'<p class="objetivo">Objetivo: {_esc(secao["objetivo"])} '
+            f'· Conceito de UX: {_esc(secao["conceito_ux"])}</p>'
+            f"{perguntas}</section>"
+        )
+    ausentes = blocos_ausentes(config)
+    aviso = ""
+    if ausentes:
+        aviso = (
+            '<p class="objetivo">Blocos da concepção completa fora desta '
+            f"configuração (decisão do gestor, registrada): {_esc(', '.join(ausentes))}.</p>"
+        )
+    return (
+        "<!DOCTYPE html>\n"
+        '<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"<title>{_esc(config['titulo'])}</title>\n"
+        f"<style>{_CSS}</style>\n</head>\n"
+        f'<body data-formulario="{_esc(config["id"])}" '
+        f'data-projeto="{_esc(projeto["nome"])}">\n'
+        '<a class="pular" href="#conteudo">Pular para o formulário</a>\n'
+        '<main id="conteudo">\n'
+        f"<h1>{_esc(config['titulo'])}</h1>\n"
+        f"<p>{_esc(config['descricao'])}</p>\n"
+        f'<p class="objetivo">Projeto: {_esc(projeto["nome"])} '
+        f'({ _esc(projeto["tipo"])}) · Objetivo: {_esc(projeto["objetivo"])} '
+        f'· Público: {_esc(projeto["publico"])}</p>\n'
+        "<p>Preenchido pelo gestor humano a partir do cliente, na etapa 1.5 "
+        "de concepção de UI. Compare as propostas, registre o porquê e "
+        "exporte o artefato de decisão (JSON/Markdown) ao final. "
+        "Nada é enviado a servidor: tudo fica neste arquivo/navegador.</p>\n"
+        f"{aviso}\n"
+        '<label for="progresso">Progresso</label>\n'
+        '<progress id="progresso" max="1" value="0"></progress>\n'
+        '<p id="progresso-texto" aria-live="polite"></p>\n'
+        '<div id="erros" tabindex="-1" role="alert"></div>\n'
+        + "\n".join(secoes_html)
+        + '\n<div class="acoes">'
+        '<button type="button" id="baixar-json">Baixar respostas (JSON)</button>'
+        '<button type="button" id="baixar-md">Baixar respostas (Markdown)</button>'
+        '<button type="button" class="secundario" id="copiar-md">Copiar Markdown</button>'
+        "</div>\n"
+        '<p id="status" aria-live="polite"></p>\n'
+        "</main>\n"
+        f"<script>{_JS}</script>\n"
+        "</body>\n</html>\n"
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Valida a configuração e gera o formulário de concepção de UI."
+    )
+    parser.add_argument("config", help="arquivo JSON de configuração do formulário")
+    parser.add_argument("--saida", help="arquivo HTML de saída")
+    parser.add_argument("--validar", action="store_true", help="só validar, sem gerar HTML")
+    args = parser.parse_args(argv)
+    try:
+        config = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"erro: não foi possível ler a configuração: {exc}", file=sys.stderr)
+        return 2
+    try:
+        validar_config(config)
+    except ConfigInvalida as exc:
+        for erro in exc.erros:
+            print(f"configuração inválida: {erro}", file=sys.stderr)
+        return 2
+    ausentes = blocos_ausentes(config)
+    if ausentes:
+        print(f"aviso: blocos fora desta configuração: {', '.join(ausentes)}")
+    if args.validar:
+        print("configuração válida")
+        return 0
+    if not args.saida:
+        print("erro: informe --saida FORM.html ou use --validar", file=sys.stderr)
+        return 2
+    Path(args.saida).write_text(gerar_html(config), encoding="utf-8")
+    print(f"formulário gerado: {args.saida}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1745,6 +1745,26 @@ tarefas:
       Samuel e a rodada de concepção vêm na sequência, e a
       VTX-051 segue parcial nomeada.
       ROADMAP inalterado (status igual). Produtor não mescla.
+      Formulários dinâmicos de concepção aprovados por Samuel em
+      2026-12-16 22:50 e implementados como ferramenta primeiro,
+      sem aplicar ao piloto nem redesenhar front: guia teórico
+      knowledge/processos/concepcao-ui-formularios.md (Nielsen,
+      carga cognitiva, hierarquia visual, consistência, WCAG,
+      design centrado no usuário e jobs-to-be-done, cada bloco
+      ligado a conceito e objetivo, papel do gestor humano),
+      gerador scripts/formulario_concepcao_ui.py (config JSON
+      declarativa flexível por demanda, validação fail-closed,
+      HTML interativo autônomo com propostas comparáveis A/B/C,
+      fonte/cor/layout/exibição/navegação/ferramentas por página,
+      exportação JSON+Markdown como artefato de decisão),
+      exemplo genérico em knowledge/processos/concepcao-ui/ e
+      testes em tests/test_formulario_concepcao_ui.py. Etapa 1.5
+      do SOP e etapa 2 do fluxo sistema-web-saas passam a citar
+      formulário e artefato exportado no checklist de saída.
+      VTX-051 segue parcial nomeada: falta aplicar a ferramenta
+      na rodada de concepção do piloto com Samuel como cliente,
+      além das lacunas F13 já registradas. Status inalterado;
+      ROADMAP sem regeneração. Produtor não mescla.
 
   - id: VTX-258
     titulo: "Runbook de incidentes do núcleo e do painel"

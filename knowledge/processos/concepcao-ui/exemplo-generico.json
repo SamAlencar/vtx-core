@@ -1,0 +1,675 @@
+{
+  "descricao": "Exemplo genérico, sem cliente nem piloto: copie, adapte as seções ao tipo de projeto/demanda e gere o HTML com scripts/formulario_concepcao_ui.py. O gestor humano preenche com o cliente na etapa 1.5.",
+  "id": "concepcao-exemplo-generico",
+  "projeto": {
+    "nome": "Sistema de gestão (exemplo)",
+    "objetivo": "Reduzir o tempo de cadastro e consulta sem treinar a equipe por semanas",
+    "publico": "Equipe operacional que usa o sistema o dia todo e gestor que consulta relatórios",
+    "tipo": "sistema-web-saas"
+  },
+  "secoes": [
+    {
+      "bloco": "objetivos-publico",
+      "conceito_ux": "jobs-to-be-done",
+      "descricao": "Antes da tela: para quem, para qual trabalho e o que conta como sucesso.",
+      "id": "objetivos",
+      "objetivo": "Amarrar cada decisão visual ao resultado que o projeto precisa entregar",
+      "perguntas": [
+        {
+          "ajuda": "Descreva na linguagem do cliente: situação, motivação e resultado esperado.",
+          "conceito_ux": "jobs-to-be-done",
+          "id": "trabalho-principal",
+          "linhas": 3,
+          "objetivo": "Definir o job principal que a primeira tela precisa servir",
+          "obrigatoria": true,
+          "placeholder": "Quando..., quero..., para...",
+          "tipo": "texto_livre",
+          "titulo": "Qual trabalho o usuário contrata este sistema para fazer?"
+        },
+        {
+          "conceito_ux": "design-centrado-usuario",
+          "id": "prioridade-publico",
+          "objetivo": "Decidir para quem otimizar quando houver conflito de desenho",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "descricao": "Usa horas por dia; velocidade e atalhos pesam mais.",
+              "id": "operacional",
+              "titulo": "Equipe operacional diária"
+            },
+            {
+              "descricao": "Entra para ver números e aprovar; clareza pesa mais.",
+              "id": "gestor",
+              "titulo": "Gestor que consulta"
+            },
+            {
+              "descricao": "Acessa raramente; precisa se orientar sem ajuda.",
+              "id": "cliente-final",
+              "titulo": "Cliente final ocasional"
+            }
+          ],
+          "tipo": "ordenacao",
+          "titulo": "Ordene os públicos por prioridade de desenho"
+        }
+      ],
+      "titulo": "1. Objetivos e público"
+    },
+    {
+      "bloco": "jornada-telas-chave",
+      "conceito_ux": "nielsen-visibilidade",
+      "descricao": "O caminho principal e as telas que o sustentam, ligadas às histórias do PRD.",
+      "id": "jornada",
+      "objetivo": "Garantir que tela sem história e história sem tela virem lacuna nomeada",
+      "perguntas": [
+        {
+          "conceito_ux": "hierarquia-visual",
+          "id": "primeira-tela",
+          "objetivo": "Definir a tela inicial a partir do job principal",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "descricao": "Indicadores e pendências do dia em cartões.",
+              "id": "painel-resumo",
+              "pros": [
+                "Visão do estado sem clicar",
+                "Bom para gestor"
+              ],
+              "riscos": [
+                "Operacional precisa de um clique a mais para trabalhar"
+              ],
+              "titulo": "Painel de resumo"
+            },
+            {
+              "descricao": "Abre direto na fila de itens a tratar.",
+              "id": "lista-trabalho",
+              "pros": [
+                "Começa trabalhando",
+                "Menos carga cognitiva para rotina"
+              ],
+              "riscos": [
+                "Gestor não vê o panorama de imediato"
+              ],
+              "titulo": "Lista de trabalho"
+            },
+            {
+              "descricao": "Campo de busca grande, como página inicial de buscador.",
+              "id": "busca-central",
+              "pros": [
+                "Ótimo quando tudo começa por um registro"
+              ],
+              "riscos": [
+                "Esconde o que existe; ruim para quem não sabe o termo"
+              ],
+              "titulo": "Busca central"
+            }
+          ],
+          "tipo": "escolha_unica",
+          "titulo": "O que a pessoa vê ao abrir o sistema?"
+        },
+        {
+          "conceito_ux": "design-centrado-usuario",
+          "id": "telas-chave",
+          "linhas": 4,
+          "objetivo": "Listar as telas que o protótipo navegável precisa cobrir",
+          "obrigatoria": true,
+          "tipo": "texto_livre",
+          "titulo": "Quais são as telas-chave da jornada principal?"
+        }
+      ],
+      "titulo": "2. Jornada e telas-chave"
+    },
+    {
+      "bloco": "identidade-visual",
+      "conceito_ux": "wcag-acessibilidade",
+      "descricao": "Tipografia e cor com amostra comparável, não só nome abstrato.",
+      "id": "identidade",
+      "objetivo": "Fixar identidade legível e com contraste AA antes do front",
+      "perguntas": [
+        {
+          "conceito_ux": "nielsen-estetica-minimalista",
+          "id": "fonte-principal",
+          "objetivo": "Escolher fonte legível em tela densa e em relatório",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "amostra": "Aa — Cadastro 123.456",
+              "descricao": "Neutra, desenhada para interface e números tabulares.",
+              "id": "inter",
+              "pros": [
+                "Leitura excelente em tela",
+                "Números alinhados em tabela"
+              ],
+              "riscos": [
+                "Visual comum, pouca personalidade"
+              ],
+              "titulo": "Inter",
+              "valor": "Inter, system-ui, sans-serif"
+            },
+            {
+              "amostra": "Aa — Relatório mensal",
+              "descricao": "Títulos serifados, texto sem serifa: tom editorial.",
+              "id": "source-serif",
+              "pros": [
+                "Personalidade e confiança"
+              ],
+              "riscos": [
+                "Serifa cansa em tela muito densa"
+              ],
+              "titulo": "Source Serif + sans",
+              "valor": "Georgia, 'Times New Roman', serif"
+            },
+            {
+              "amostra": "Aa — Abrir sistema",
+              "descricao": "A fonte nativa de cada aparelho, sem download.",
+              "id": "sistema",
+              "pros": [
+                "Zero custo de carregamento",
+                "Familiar (Jakob)"
+              ],
+              "riscos": [
+                "Marca menos reconhecível"
+              ],
+              "titulo": "Fonte do sistema",
+              "valor": "system-ui, sans-serif"
+            }
+          ],
+          "tipo": "fonte",
+          "titulo": "Qual família tipográfica combina com o produto?"
+        },
+        {
+          "ajuda": "Confira o contraste com branco: ação precisa de 4,5:1 para texto.",
+          "conceito_ux": "wcag-acessibilidade",
+          "id": "cor-principal",
+          "objetivo": "Definir a cor de ação com contraste AA e significado consistente",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "descricao": "Confiança e padrão de sistema corporativo.",
+              "id": "azul",
+              "pros": [
+                "Contraste alto com branco",
+                "Associação a confiança"
+              ],
+              "riscos": [
+                "Genérico"
+              ],
+              "titulo": "Azul institucional",
+              "valor": "#0b4ea2"
+            },
+            {
+              "descricao": "Crescimento e aprovação; cuidado com cor de sucesso.",
+              "id": "verde",
+              "pros": [
+                "Diferencia da concorrência azul"
+              ],
+              "riscos": [
+                "Confunde com estado de sucesso"
+              ],
+              "titulo": "Verde escuro",
+              "valor": "#146c2e"
+            },
+            {
+              "descricao": "Neutro e elegante; cor entra só em estado e gráfico.",
+              "id": "grafite",
+              "pros": [
+                "Não briga com cor de dado"
+              ],
+              "riscos": [
+                "Ação principal menos chamativa"
+              ],
+              "titulo": "Grafite quase preto",
+              "valor": "#263238"
+            }
+          ],
+          "tipo": "cor",
+          "titulo": "Qual cor principal de ação e destaque?"
+        }
+      ],
+      "titulo": "3. Identidade visual: fonte e cor"
+    },
+    {
+      "bloco": "layout-organizacao",
+      "conceito_ux": "hierarquia-visual",
+      "descricao": "Como a página se organiza e onde o olho vai primeiro.",
+      "id": "layout",
+      "objetivo": "Hierarquia visual a serviço da tarefa, não da decoração",
+      "perguntas": [
+        {
+          "conceito_ux": "carga-cognitiva",
+          "id": "organizacao-pagina",
+          "objetivo": "Escolher a estrutura que reduz busca visual na tarefa diária",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "descricao": "Conteúdo em uma coluna com largura de leitura.",
+              "id": "coluna-unica",
+              "pros": [
+                "Foco total",
+                "Responsivo simples"
+              ],
+              "riscos": [
+                "Desperdiça tela larga em tabela"
+              ],
+              "titulo": "Coluna única centrada"
+            },
+            {
+              "descricao": "Blocos lado a lado que se reordenam no celular.",
+              "id": "grade-cartoes",
+              "pros": [
+                "Panorama rápido",
+                "Escaneável"
+              ],
+              "riscos": [
+                "Cartão demais vira ruído (Hick)"
+              ],
+              "titulo": "Grade de cartões"
+            },
+            {
+              "descricao": "Lista à esquerda, detalhe do item à direita.",
+              "id": "mestre-detalhe",
+              "pros": [
+                "Trabalhar sem trocar de página"
+              ],
+              "riscos": [
+                "Aperta em tela pequena"
+              ],
+              "titulo": "Lista + detalhe"
+            }
+          ],
+          "tipo": "escolha_unica",
+          "titulo": "Como organizar a página principal?"
+        },
+        {
+          "conceito_ux": "lei-de-miller",
+          "escala_max": 5,
+          "escala_min": 1,
+          "id": "densidade",
+          "objetivo": "Calibrar densidade contra carga cognitiva do público principal",
+          "obrigatoria": true,
+          "rotulo_max": "Denso, tudo à vista",
+          "rotulo_min": "Respirado, pouco por vez",
+          "tipo": "escala",
+          "titulo": "Quanta informação por tela?"
+        }
+      ],
+      "titulo": "4. Layout e organização"
+    },
+    {
+      "bloco": "formas-exibicao",
+      "conceito_ux": "nielsen-reconhecimento",
+      "descricao": "Tabela, cartão, lista, gráfico, mapa ou linha do tempo — por tipo de dado.",
+      "id": "exibicao",
+      "objetivo": "Cada dado na forma que a decisão pede, com alternativa acessível",
+      "perguntas": [
+        {
+          "conceito_ux": "nielsen-flexibilidade",
+          "id": "exibicao-registros",
+          "maximo_selecoes": 3,
+          "minimo_selecoes": 1,
+          "objetivo": "Definir exibições que o protótipo e o front devem sustentar",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "descricao": "Colunas comparáveis, ordenação e filtro.",
+              "id": "tabela",
+              "pros": [
+                "Comparar muitos itens"
+              ],
+              "riscos": [
+                "Ruim no celular sem adaptação"
+              ],
+              "titulo": "Tabela ordenável"
+            },
+            {
+              "descricao": "Um bloco visual por registro.",
+              "id": "cartoes",
+              "pros": [
+                "Escaneável e tocável"
+              ],
+              "riscos": [
+                "Comparar valor exato é lento"
+              ],
+              "titulo": "Cartões"
+            },
+            {
+              "descricao": "Tendência visual sempre com os números em tabela.",
+              "id": "grafico",
+              "pros": [
+                "Padrão aparece rápido"
+              ],
+              "riscos": [
+                "Sem tabela, exclui leitor de tela"
+              ],
+              "titulo": "Gráfico com tabela alternativa"
+            },
+            {
+              "descricao": "Eventos em ordem cronológica.",
+              "id": "linha-tempo",
+              "pros": [
+                "Histórico claro"
+              ],
+              "riscos": [
+                "Não serve para comparar itens"
+              ],
+              "titulo": "Linha do tempo"
+            }
+          ],
+          "tipo": "escolha_multipla",
+          "titulo": "Quais formas de exibição os registros precisam?"
+        }
+      ],
+      "titulo": "5. Formas de exibição"
+    },
+    {
+      "bloco": "navegacao",
+      "conceito_ux": "lei-de-jakob",
+      "descricao": "Como a pessoa se localiza e troca de área sem se perder.",
+      "id": "navegacao",
+      "objetivo": "Navegação familiar e consistente em todas as páginas",
+      "perguntas": [
+        {
+          "conceito_ux": "consistencia",
+          "id": "menu-principal",
+          "objetivo": "Fixar o padrão de navegação de todo o produto",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "descricao": "Menu vertical sempre visível, recolhível.",
+              "id": "barra-lateral",
+              "pros": [
+                "Cabe muita área",
+                "Localização constante"
+              ],
+              "riscos": [
+                "Rouba largura da tabela"
+              ],
+              "titulo": "Barra lateral fixa"
+            },
+            {
+              "descricao": "Barra horizontal com as áreas principais.",
+              "id": "topo",
+              "pros": [
+                "Largura total para o conteúdo"
+              ],
+              "riscos": [
+                "Não escala para muitas áreas"
+              ],
+              "titulo": "Menu no topo"
+            },
+            {
+              "descricao": "Áreas no topo; dentro da área, lateral com subitens.",
+              "id": "hibrido",
+              "pros": [
+                "Escala sem poluir"
+              ],
+              "riscos": [
+                "Dois padrões para aprender"
+              ],
+              "titulo": "Topo + lateral contextual"
+            }
+          ],
+          "tipo": "escolha_unica",
+          "titulo": "Onde fica a navegação principal?"
+        },
+        {
+          "conceito_ux": "lei-de-hick",
+          "id": "ferramentas-globais",
+          "maximo_selecoes": 4,
+          "objetivo": "Separar ferramenta global de ferramenta da página",
+          "obrigatoria": false,
+          "opcoes": [
+            {
+              "descricao": "Buscar qualquer registro de qualquer tela.",
+              "id": "busca",
+              "titulo": "Busca global"
+            },
+            {
+              "descricao": "Avisos e pendências da pessoa.",
+              "id": "notificacoes",
+              "titulo": "Notificações"
+            },
+            {
+              "descricao": "Foto, nome, sair e preferências.",
+              "id": "perfil",
+              "titulo": "Perfil e conta"
+            },
+            {
+              "descricao": "Ajuda da tela atual, sem sair dela.",
+              "id": "ajuda",
+              "titulo": "Ajuda contextual"
+            }
+          ],
+          "tipo": "escolha_multipla",
+          "titulo": "Quais ferramentas ficam sempre visíveis?"
+        }
+      ],
+      "titulo": "6. Navegação: menu e barra lateral"
+    },
+    {
+      "bloco": "ferramentas-por-pagina",
+      "conceito_ux": "nielsen-controle-liberdade",
+      "descricao": "O que cada página permite fazer, além de mostrar.",
+      "id": "ferramentas-pagina",
+      "objetivo": "Ferramenta perto do dado que ela altera, com desfazer quando possível",
+      "perguntas": [
+        {
+          "conceito_ux": "nielsen-flexibilidade",
+          "id": "acoes-lista",
+          "minimo_selecoes": 1,
+          "objetivo": "Definir ações da página-chave para o protótipo",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "descricao": "Recortes salvos por pessoa.",
+              "id": "filtrar",
+              "titulo": "Filtrar e ordenar"
+            },
+            {
+              "descricao": "Planilha/PDF do recorte atual.",
+              "id": "exportar",
+              "titulo": "Exportar"
+            },
+            {
+              "descricao": "Selecionar vários e agir de uma vez.",
+              "id": "lote",
+              "titulo": "Ação em lote"
+            },
+            {
+              "descricao": "Botão principal de criação sempre no mesmo lugar.",
+              "id": "novo",
+              "titulo": "Criar novo"
+            }
+          ],
+          "tipo": "escolha_multipla",
+          "titulo": "Quais ações a página de lista precisa?"
+        },
+        {
+          "conceito_ux": "nielsen-flexibilidade",
+          "escala_max": 4,
+          "escala_min": 0,
+          "id": "personalizacao",
+          "objetivo": "Decidir investimento em personalização contra consistência",
+          "obrigatoria": false,
+          "rotulo_max": "Quase tudo (colunas, ordem, tema)",
+          "rotulo_min": "Nada, padrão único",
+          "tipo": "escala",
+          "titulo": "Quanto a pessoa pode personalizar a própria tela?"
+        }
+      ],
+      "titulo": "7. Ferramentas por página"
+    },
+    {
+      "bloco": "conteudo",
+      "conceito_ux": "nielsen-mundo-real",
+      "descricao": "Texto da interface, estados vazios, erro e sucesso.",
+      "id": "conteudo",
+      "objetivo": "Linguagem do cliente, erro que ensina e sucesso claro no fim",
+      "perguntas": [
+        {
+          "conceito_ux": "nielsen-mundo-real",
+          "id": "tom-linguagem",
+          "objetivo": "Fixar voz do produto em botão, erro e estado vazio",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "descricao": "Verbo no botão, frase curta, sem rodeio.",
+              "id": "direto",
+              "pros": [
+                "Rápido de escanear"
+              ],
+              "riscos": [
+                "Pode soar frio"
+              ],
+              "titulo": "Direto e operacional"
+            },
+            {
+              "descricao": "Explica o próximo passo em cada estado.",
+              "id": "acolhedor",
+              "pros": [
+                "Bom para quem usa pouco"
+              ],
+              "riscos": [
+                "Texto demais para quem usa todo dia"
+              ],
+              "titulo": "Acolhedor e guiado"
+            },
+            {
+              "descricao": "Termos oficiais e tom de documento.",
+              "id": "formal",
+              "pros": [
+                "Combina com setor regulado"
+              ],
+              "riscos": [
+                "Distancia e dificulta"
+              ],
+              "titulo": "Formal institucional"
+            }
+          ],
+          "tipo": "escolha_unica",
+          "titulo": "Qual tom de linguagem da interface?"
+        },
+        {
+          "conceito_ux": "nielsen-recuperacao-erros",
+          "id": "estados",
+          "linhas": 3,
+          "objetivo": "Não deixar estado vazio/erro para improvisar no front",
+          "obrigatoria": false,
+          "tipo": "texto_livre",
+          "titulo": "O que a tela mostra quando está vazia, carregando ou em erro?"
+        }
+      ],
+      "titulo": "8. Conteúdo e linguagem"
+    },
+    {
+      "bloco": "referencias",
+      "conceito_ux": "lei-de-jakob",
+      "descricao": "Produtos e telas que o cliente aprova como referência — e o que não copiar.",
+      "id": "referencias",
+      "objetivo": "Referência registrada orienta; referência de conversa não",
+      "perguntas": [
+        {
+          "conceito_ux": "design-centrado-usuario",
+          "id": "referencias-cliente",
+          "linhas": 4,
+          "objetivo": "Registrar referência com o aspecto aprovado, não só o nome",
+          "obrigatoria": true,
+          "tipo": "texto_livre",
+          "titulo": "Quais produtos/telas são referência? O que exatamente neles?"
+        },
+        {
+          "conceito_ux": "nielsen-prevencao-erros",
+          "id": "anti-referencias",
+          "linhas": 3,
+          "objetivo": "Evitar repetir o que já frustrou o cliente",
+          "obrigatoria": false,
+          "tipo": "texto_livre",
+          "titulo": "O que o cliente viu e NÃO quer repetir?"
+        }
+      ],
+      "titulo": "9. Referências"
+    },
+    {
+      "bloco": "expectativas",
+      "conceito_ux": "pico-fim",
+      "descricao": "O que entra, o que fica fora e o que é bom o bastante nesta entrega.",
+      "id": "expectativas",
+      "objetivo": "Alinhar expectativa antes do código, não depois da entrega",
+      "perguntas": [
+        {
+          "conceito_ux": "carga-cognitiva",
+          "id": "fora-do-desenho",
+          "linhas": 3,
+          "objetivo": "Nomear exclusão e limite conhecido do protótipo",
+          "obrigatoria": true,
+          "tipo": "texto_livre",
+          "titulo": "O que fica fora deste desenho e para quando?"
+        },
+        {
+          "conceito_ux": "design-centrado-usuario",
+          "escala_max": 5,
+          "escala_min": 1,
+          "id": "confianca",
+          "objetivo": "Sinalizar onde o protótipo precisa testar hipótese",
+          "obrigatoria": false,
+          "rotulo_max": "Certeza do cliente",
+          "rotulo_min": "Hipótese a testar",
+          "tipo": "escala",
+          "titulo": "Quanta confiança há nestas escolhas hoje?"
+        }
+      ],
+      "titulo": "10. Expectativas e limites"
+    },
+    {
+      "bloco": "aceite-visual",
+      "conceito_ux": "wcag-acessibilidade",
+      "descricao": "Como o cliente vai julgar o desenho aprovado e o front depois.",
+      "id": "aceite",
+      "objetivo": "Critério de bom escrito antes, conferível depois",
+      "perguntas": [
+        {
+          "conceito_ux": "nielsen-visibilidade",
+          "id": "criterios-aceite",
+          "minimo_selecoes": 2,
+          "objetivo": "Fechar o portão de saída da etapa 1.5 com critério verificável",
+          "obrigatoria": true,
+          "opcoes": [
+            {
+              "descricao": "Pessoa do público conclui a jornada-chave no protótipo sem explicação.",
+              "id": "tarefa-sem-ajuda",
+              "titulo": "Tarefa principal sem ajuda"
+            },
+            {
+              "descricao": "Texto 4,5:1, foco visível, tudo pelo teclado, 320 px sem cortar.",
+              "id": "contraste-aa",
+              "titulo": "Contraste e teclado (WCAG AA)"
+            },
+            {
+              "descricao": "Fonte, cor e tom batem com o escolhido neste formulário.",
+              "id": "identidade",
+              "titulo": "Identidade reconhecível"
+            },
+            {
+              "descricao": "Menu, barra lateral e ações no mesmo lugar em toda página.",
+              "id": "consistencia",
+              "titulo": "Consistência entre páginas"
+            }
+          ],
+          "tipo": "escolha_multipla",
+          "titulo": "Quais critérios o desenho precisa cumprir para ser aprovado?"
+        },
+        {
+          "conceito_ux": "design-centrado-usuario",
+          "id": "quem-aprova",
+          "linhas": 2,
+          "objetivo": "Nomear o aprovador do cliente; agente não aprova no lugar dele",
+          "obrigatoria": true,
+          "tipo": "texto_livre",
+          "titulo": "Quem aprova o desenho e em qual rodada?"
+        }
+      ],
+      "titulo": "11. Critérios de aceite visual"
+    }
+  ],
+  "titulo": "Concepção de UI — exemplo genérico (sistema de gestão)",
+  "versao": 1
+}

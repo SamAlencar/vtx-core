@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepção de UI — exemplo genérico (sistema de gestão)</title>
+<style>
+:root{--texto:#1a1a1a;--fundo:#ffffff;--superficie:#f4f6f8;--borda:#5b6b7a;
+--destaque:#0b4ea2;--destaque-fundo:#e8f0fa;--erro:#b00020;--ok:#146c2e}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+color:var(--texto);background:var(--fundo);line-height:1.55}
+main{max-width:62rem;margin:0 auto;padding:1rem 1rem 4rem}
+h1{font-size:1.7rem;line-height:1.25}h2{font-size:1.3rem;margin-top:2.2rem}
+fieldset{border:1px solid var(--borda);border-radius:.6rem;margin:1.2rem 0;
+padding:1rem;background:var(--fundo)}
+legend{font-weight:700;padding:0 .4rem}
+.ajuda,.objetivo{color:#333f4d;font-size:.95rem}
+.objetivo{border-left:4px solid var(--destaque);padding-left:.6rem}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem}
+.opcao{display:block;border:2px solid var(--borda);border-radius:.6rem;
+padding:.8rem;background:var(--superficie);cursor:pointer}
+.opcao:has(input:checked){border-color:var(--destaque);background:var(--destaque-fundo)}
+.opcao input{width:1.2rem;height:1.2rem;accent-color:var(--destaque)}
+.opcao .titulo{font-weight:700}
+.amostra-cor{display:block;height:3rem;border-radius:.4rem;border:1px solid var(--borda)}
+.amostra-fonte{display:block;font-size:1.35rem;padding:.4rem 0}
+.pros,.riscos{margin:.4rem 0;padding-left:1.2rem;font-size:.92rem}
+label{display:block;font-weight:600;margin:.6rem 0 .25rem}
+textarea,input[type=text]{width:100%;padding:.55rem;border:1px solid var(--borda);
+border-radius:.4rem;font:inherit;color:var(--texto);background:var(--fundo)}
+input[type=color]{width:5rem;height:2.6rem;padding:.15rem;border:1px solid var(--borda);
+border-radius:.4rem;background:var(--fundo)}
+.escala{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.escala label{font-weight:400;border:1px solid var(--borda);border-radius:.5rem;
+padding:.45rem .7rem;cursor:pointer}
+.escala input{width:1.15rem;height:1.15rem;accent-color:var(--destaque)}
+.ordenacao{list-style:none;padding:0;margin:.6rem 0}
+.ordenacao li{display:flex;gap:.6rem;align-items:center;border:1px solid var(--borda);
+border-radius:.5rem;padding:.6rem;margin:.4rem 0;background:var(--superficie)}
+.ordenacao .posicao{font-weight:700;min-width:1.6rem;text-align:center}
+button{font:inherit;font-weight:600;border:2px solid var(--destaque);
+background:var(--destaque);color:#fff;border-radius:.5rem;padding:.6rem 1rem;
+cursor:pointer;min-height:2.75rem}
+button.secundario{background:var(--fundo);color:var(--destaque)}
+button.mover{background:var(--fundo);color:var(--destaque);padding:.3rem .6rem;min-height:2.4rem}
+:focus-visible{outline:3px solid var(--destaque);outline-offset:2px}
+.acoes{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.4rem 0}
+#erros{border:2px solid var(--erro);border-radius:.6rem;padding:1rem;display:none}
+#erros.visivel{display:block}
+#status{color:var(--ok);font-weight:600}
+progress{width:100%;height:1.1rem}
+.pular{position:absolute;left:-9999px}
+.pular:focus{position:static}
+@media (max-width:40rem){.opcoes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{button,.acoes{display:none}fieldset{break-inside:avoid}}
+</style>
+</head>
+<body data-formulario="concepcao-exemplo-generico" data-projeto="Sistema de gestão (exemplo)">
+<a class="pular" href="#conteudo">Pular para o formulário</a>
+<main id="conteudo">
+<h1>Concepção de UI — exemplo genérico (sistema de gestão)</h1>
+<p>Exemplo genérico, sem cliente nem piloto: copie, adapte as seções ao tipo de projeto/demanda e gere o HTML com scripts/formulario_concepcao_ui.py. O gestor humano preenche com o cliente na etapa 1.5.</p>
+<p class="objetivo">Projeto: Sistema de gestão (exemplo) (sistema-web-saas) · Objetivo: Reduzir o tempo de cadastro e consulta sem treinar a equipe por semanas · Público: Equipe operacional que usa o sistema o dia todo e gestor que consulta relatórios</p>
+<p>Preenchido pelo gestor humano a partir do cliente, na etapa 1.5 de concepção de UI. Compare as propostas, registre o porquê e exporte o artefato de decisão (JSON/Markdown) ao final. Nada é enviado a servidor: tudo fica neste arquivo/navegador.</p>
+
+<label for="progresso">Progresso</label>
+<progress id="progresso" max="1" value="0"></progress>
+<p id="progresso-texto" aria-live="polite"></p>
+<div id="erros" tabindex="-1" role="alert"></div>
+<section aria-labelledby="secao-objetivos"><h2 id="secao-objetivos">1. Objetivos e público</h2><p>Antes da tela: para quem, para qual trabalho e o que conta como sucesso.</p><p class="objetivo">Objetivo: Amarrar cada decisão visual ao resultado que o projeto precisa entregar · Conceito de UX: jobs-to-be-done</p><fieldset data-pergunta="trabalho-principal" data-tipo="texto_livre" data-obrigatoria="sim" data-objetivo="Definir o job principal que a primeira tela precisa servir" data-conceito="jobs-to-be-done" aria-describedby="ajuda-trabalho-principal"><legend>Qual trabalho o usuário contrata este sistema para fazer? (obrigatória)</legend><p class="ajuda" id="ajuda-trabalho-principal">Descreva na linguagem do cliente: situação, motivação e resultado esperado.</p><p class="objetivo">Objetivo do projeto: Definir o job principal que a primeira tela precisa servir · Conceito de UX: jobs-to-be-done</p><label for="campo-trabalho-principal">Sua resposta</label><textarea id="campo-trabalho-principal" data-campo rows="3" placeholder="Quando..., quero..., para..."></textarea><label for="comentario-trabalho-principal">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-trabalho-principal" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="prioridade-publico" data-tipo="ordenacao" data-obrigatoria="sim" data-objetivo="Decidir para quem otimizar quando houver conflito de desenho" data-conceito="design-centrado-usuario"><legend>Ordene os públicos por prioridade de desenho (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Decidir para quem otimizar quando houver conflito de desenho · Conceito de UX: design-centrado-usuario</p><p class="ajuda">Use os botões Subir/Descer (funciona só com teclado) para ordenar da maior para a menor prioridade.</p><ol class="ordenacao"><li data-opcao="operacional"><span class="posicao" aria-hidden="true">1</span><span class="titulo">Equipe operacional diária</span><span>Usa horas por dia; velocidade e atalhos pesam mais.</span><button type="button" class="mover" data-direcao="sobe" aria-label="Subir Equipe operacional diária na prioridade">↑ Subir</button><button type="button" class="mover" data-direcao="desce" aria-label="Descer Equipe operacional diária na prioridade">↓ Descer</button></li><li data-opcao="gestor"><span class="posicao" aria-hidden="true">1</span><span class="titulo">Gestor que consulta</span><span>Entra para ver números e aprovar; clareza pesa mais.</span><button type="button" class="mover" data-direcao="sobe" aria-label="Subir Gestor que consulta na prioridade">↑ Subir</button><button type="button" class="mover" data-direcao="desce" aria-label="Descer Gestor que consulta na prioridade">↓ Descer</button></li><li data-opcao="cliente-final"><span class="posicao" aria-hidden="true">1</span><span class="titulo">Cliente final ocasional</span><span>Acessa raramente; precisa se orientar sem ajuda.</span><button type="button" class="mover" data-direcao="sobe" aria-label="Subir Cliente final ocasional na prioridade">↑ Subir</button><button type="button" class="mover" data-direcao="desce" aria-label="Descer Cliente final ocasional na prioridade">↓ Descer</button></li></ol><label for="comentario-prioridade-publico">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-prioridade-publico" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-jornada"><h2 id="secao-jornada">2. Jornada e telas-chave</h2><p>O caminho principal e as telas que o sustentam, ligadas às histórias do PRD.</p><p class="objetivo">Objetivo: Garantir que tela sem história e história sem tela virem lacuna nomeada · Conceito de UX: nielsen-visibilidade</p><fieldset data-pergunta="primeira-tela" data-tipo="escolha_unica" data-obrigatoria="sim" data-objetivo="Definir a tela inicial a partir do job principal" data-conceito="hierarquia-visual"><legend>O que a pessoa vê ao abrir o sistema? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Definir a tela inicial a partir do job principal · Conceito de UX: hierarquia-visual</p><div class="opcoes"><label class="opcao" for="p-primeira-tela-painel-resumo"><input type="radio" id="p-primeira-tela-painel-resumo" name="p-primeira-tela" value="painel-resumo" data-titulo="Painel de resumo"> <span class="titulo">Proposta A — Painel de resumo</span><span>Indicadores e pendências do dia em cartões.</span><span>Prós:</span><ul class="pros"><li>Visão do estado sem clicar</li><li>Bom para gestor</li></ul><span>Riscos:</span><ul class="riscos"><li>Operacional precisa de um clique a mais para trabalhar</li></ul></label><label class="opcao" for="p-primeira-tela-lista-trabalho"><input type="radio" id="p-primeira-tela-lista-trabalho" name="p-primeira-tela" value="lista-trabalho" data-titulo="Lista de trabalho"> <span class="titulo">Proposta B — Lista de trabalho</span><span>Abre direto na fila de itens a tratar.</span><span>Prós:</span><ul class="pros"><li>Começa trabalhando</li><li>Menos carga cognitiva para rotina</li></ul><span>Riscos:</span><ul class="riscos"><li>Gestor não vê o panorama de imediato</li></ul></label><label class="opcao" for="p-primeira-tela-busca-central"><input type="radio" id="p-primeira-tela-busca-central" name="p-primeira-tela" value="busca-central" data-titulo="Busca central"> <span class="titulo">Proposta C — Busca central</span><span>Campo de busca grande, como página inicial de buscador.</span><span>Prós:</span><ul class="pros"><li>Ótimo quando tudo começa por um registro</li></ul><span>Riscos:</span><ul class="riscos"><li>Esconde o que existe; ruim para quem não sabe o termo</li></ul></label></div><label for="comentario-primeira-tela">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-primeira-tela" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="telas-chave" data-tipo="texto_livre" data-obrigatoria="sim" data-objetivo="Listar as telas que o protótipo navegável precisa cobrir" data-conceito="design-centrado-usuario"><legend>Quais são as telas-chave da jornada principal? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Listar as telas que o protótipo navegável precisa cobrir · Conceito de UX: design-centrado-usuario</p><label for="campo-telas-chave">Sua resposta</label><textarea id="campo-telas-chave" data-campo rows="4" placeholder=""></textarea><label for="comentario-telas-chave">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-telas-chave" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-identidade"><h2 id="secao-identidade">3. Identidade visual: fonte e cor</h2><p>Tipografia e cor com amostra comparável, não só nome abstrato.</p><p class="objetivo">Objetivo: Fixar identidade legível e com contraste AA antes do front · Conceito de UX: wcag-acessibilidade</p><fieldset data-pergunta="fonte-principal" data-tipo="fonte" data-obrigatoria="sim" data-objetivo="Escolher fonte legível em tela densa e em relatório" data-conceito="nielsen-estetica-minimalista"><legend>Qual família tipográfica combina com o produto? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Escolher fonte legível em tela densa e em relatório · Conceito de UX: nielsen-estetica-minimalista</p><div class="opcoes"><label class="opcao" for="p-fonte-principal-inter"><input type="radio" id="p-fonte-principal-inter" name="p-fonte-principal" value="inter" data-titulo="Inter" data-valor="Inter, system-ui, sans-serif"> <span class="titulo">Proposta A — Inter</span><span class="amostra-fonte" style="font-family:Inter, system-ui, sans-serif">Aa — Cadastro 123.456</span><span>Neutra, desenhada para interface e números tabulares.</span><span>Prós:</span><ul class="pros"><li>Leitura excelente em tela</li><li>Números alinhados em tabela</li></ul><span>Riscos:</span><ul class="riscos"><li>Visual comum, pouca personalidade</li></ul></label><label class="opcao" for="p-fonte-principal-source-serif"><input type="radio" id="p-fonte-principal-source-serif" name="p-fonte-principal" value="source-serif" data-titulo="Source Serif + sans" data-valor="Georgia, &#x27;Times New Roman&#x27;, serif"> <span class="titulo">Proposta B — Source Serif + sans</span><span class="amostra-fonte" style="font-family:Georgia, &#x27;Times New Roman&#x27;, serif">Aa — Relatório mensal</span><span>Títulos serifados, texto sem serifa: tom editorial.</span><span>Prós:</span><ul class="pros"><li>Personalidade e confiança</li></ul><span>Riscos:</span><ul class="riscos"><li>Serifa cansa em tela muito densa</li></ul></label><label class="opcao" for="p-fonte-principal-sistema"><input type="radio" id="p-fonte-principal-sistema" name="p-fonte-principal" value="sistema" data-titulo="Fonte do sistema" data-valor="system-ui, sans-serif"> <span class="titulo">Proposta C — Fonte do sistema</span><span class="amostra-fonte" style="font-family:system-ui, sans-serif">Aa — Abrir sistema</span><span>A fonte nativa de cada aparelho, sem download.</span><span>Prós:</span><ul class="pros"><li>Zero custo de carregamento</li><li>Familiar (Jakob)</li></ul><span>Riscos:</span><ul class="riscos"><li>Marca menos reconhecível</li></ul></label></div><label for="comentario-fonte-principal">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-fonte-principal" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="cor-principal" data-tipo="cor" data-obrigatoria="sim" data-objetivo="Definir a cor de ação com contraste AA e significado consistente" data-conceito="wcag-acessibilidade" aria-describedby="ajuda-cor-principal"><legend>Qual cor principal de ação e destaque? (obrigatória)</legend><p class="ajuda" id="ajuda-cor-principal">Confira o contraste com branco: ação precisa de 4,5:1 para texto.</p><p class="objetivo">Objetivo do projeto: Definir a cor de ação com contraste AA e significado consistente · Conceito de UX: wcag-acessibilidade</p><div class="opcoes"><label class="opcao" for="p-cor-principal-azul"><input type="radio" id="p-cor-principal-azul" name="p-cor-principal" value="azul" data-titulo="Azul institucional" data-valor="#0b4ea2"> <span class="titulo">Proposta A — Azul institucional</span><span class="amostra-cor" style="background:#0b4ea2" aria-hidden="true"></span><span>Confiança e padrão de sistema corporativo.</span><span>Prós:</span><ul class="pros"><li>Contraste alto com branco</li><li>Associação a confiança</li></ul><span>Riscos:</span><ul class="riscos"><li>Genérico</li></ul></label><label class="opcao" for="p-cor-principal-verde"><input type="radio" id="p-cor-principal-verde" name="p-cor-principal" value="verde" data-titulo="Verde escuro" data-valor="#146c2e"> <span class="titulo">Proposta B — Verde escuro</span><span class="amostra-cor" style="background:#146c2e" aria-hidden="true"></span><span>Crescimento e aprovação; cuidado com cor de sucesso.</span><span>Prós:</span><ul class="pros"><li>Diferencia da concorrência azul</li></ul><span>Riscos:</span><ul class="riscos"><li>Confunde com estado de sucesso</li></ul></label><label class="opcao" for="p-cor-principal-grafite"><input type="radio" id="p-cor-principal-grafite" name="p-cor-principal" value="grafite" data-titulo="Grafite quase preto" data-valor="#263238"> <span class="titulo">Proposta C — Grafite quase preto</span><span class="amostra-cor" style="background:#263238" aria-hidden="true"></span><span>Neutro e elegante; cor entra só em estado e gráfico.</span><span>Prós:</span><ul class="pros"><li>Não briga com cor de dado</li></ul><span>Riscos:</span><ul class="riscos"><li>Ação principal menos chamativa</li></ul></label></div><label for="cor-livre-cor-principal">Ou ajuste a cor principal livremente</label><input type="color" id="cor-livre-cor-principal" value="#0b4ea2"><label for="comentario-cor-principal">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-cor-principal" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-layout"><h2 id="secao-layout">4. Layout e organização</h2><p>Como a página se organiza e onde o olho vai primeiro.</p><p class="objetivo">Objetivo: Hierarquia visual a serviço da tarefa, não da decoração · Conceito de UX: hierarquia-visual</p><fieldset data-pergunta="organizacao-pagina" data-tipo="escolha_unica" data-obrigatoria="sim" data-objetivo="Escolher a estrutura que reduz busca visual na tarefa diária" data-conceito="carga-cognitiva"><legend>Como organizar a página principal? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Escolher a estrutura que reduz busca visual na tarefa diária · Conceito de UX: carga-cognitiva</p><div class="opcoes"><label class="opcao" for="p-organizacao-pagina-coluna-unica"><input type="radio" id="p-organizacao-pagina-coluna-unica" name="p-organizacao-pagina" value="coluna-unica" data-titulo="Coluna única centrada"> <span class="titulo">Proposta A — Coluna única centrada</span><span>Conteúdo em uma coluna com largura de leitura.</span><span>Prós:</span><ul class="pros"><li>Foco total</li><li>Responsivo simples</li></ul><span>Riscos:</span><ul class="riscos"><li>Desperdiça tela larga em tabela</li></ul></label><label class="opcao" for="p-organizacao-pagina-grade-cartoes"><input type="radio" id="p-organizacao-pagina-grade-cartoes" name="p-organizacao-pagina" value="grade-cartoes" data-titulo="Grade de cartões"> <span class="titulo">Proposta B — Grade de cartões</span><span>Blocos lado a lado que se reordenam no celular.</span><span>Prós:</span><ul class="pros"><li>Panorama rápido</li><li>Escaneável</li></ul><span>Riscos:</span><ul class="riscos"><li>Cartão demais vira ruído (Hick)</li></ul></label><label class="opcao" for="p-organizacao-pagina-mestre-detalhe"><input type="radio" id="p-organizacao-pagina-mestre-detalhe" name="p-organizacao-pagina" value="mestre-detalhe" data-titulo="Lista + detalhe"> <span class="titulo">Proposta C — Lista + detalhe</span><span>Lista à esquerda, detalhe do item à direita.</span><span>Prós:</span><ul class="pros"><li>Trabalhar sem trocar de página</li></ul><span>Riscos:</span><ul class="riscos"><li>Aperta em tela pequena</li></ul></label></div><label for="comentario-organizacao-pagina">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-organizacao-pagina" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="densidade" data-tipo="escala" data-obrigatoria="sim" data-objetivo="Calibrar densidade contra carga cognitiva do público principal" data-conceito="lei-de-miller"><legend>Quanta informação por tela? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Calibrar densidade contra carga cognitiva do público principal · Conceito de UX: lei-de-miller</p><div class="escala"><span>Respirado, pouco por vez</span><label for="escala-densidade-1"><input type="radio" id="escala-densidade-1" name="p-densidade" value="1"> 1</label><label for="escala-densidade-2"><input type="radio" id="escala-densidade-2" name="p-densidade" value="2"> 2</label><label for="escala-densidade-3"><input type="radio" id="escala-densidade-3" name="p-densidade" value="3"> 3</label><label for="escala-densidade-4"><input type="radio" id="escala-densidade-4" name="p-densidade" value="4"> 4</label><label for="escala-densidade-5"><input type="radio" id="escala-densidade-5" name="p-densidade" value="5"> 5</label><span>Denso, tudo à vista</span></div><label for="comentario-densidade">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-densidade" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-exibicao"><h2 id="secao-exibicao">5. Formas de exibição</h2><p>Tabela, cartão, lista, gráfico, mapa ou linha do tempo — por tipo de dado.</p><p class="objetivo">Objetivo: Cada dado na forma que a decisão pede, com alternativa acessível · Conceito de UX: nielsen-reconhecimento</p><fieldset data-pergunta="exibicao-registros" data-tipo="escolha_multipla" data-obrigatoria="sim" data-objetivo="Definir exibições que o protótipo e o front devem sustentar" data-conceito="nielsen-flexibilidade" data-minimo="1" data-maximo="3"><legend>Quais formas de exibição os registros precisam? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Definir exibições que o protótipo e o front devem sustentar · Conceito de UX: nielsen-flexibilidade</p><div class="opcoes"><label class="opcao" for="p-exibicao-registros-tabela"><input type="checkbox" id="p-exibicao-registros-tabela" name="p-exibicao-registros" value="tabela" data-titulo="Tabela ordenável"> <span class="titulo">Proposta A — Tabela ordenável</span><span>Colunas comparáveis, ordenação e filtro.</span><span>Prós:</span><ul class="pros"><li>Comparar muitos itens</li></ul><span>Riscos:</span><ul class="riscos"><li>Ruim no celular sem adaptação</li></ul></label><label class="opcao" for="p-exibicao-registros-cartoes"><input type="checkbox" id="p-exibicao-registros-cartoes" name="p-exibicao-registros" value="cartoes" data-titulo="Cartões"> <span class="titulo">Proposta B — Cartões</span><span>Um bloco visual por registro.</span><span>Prós:</span><ul class="pros"><li>Escaneável e tocável</li></ul><span>Riscos:</span><ul class="riscos"><li>Comparar valor exato é lento</li></ul></label><label class="opcao" for="p-exibicao-registros-grafico"><input type="checkbox" id="p-exibicao-registros-grafico" name="p-exibicao-registros" value="grafico" data-titulo="Gráfico com tabela alternativa"> <span class="titulo">Proposta C — Gráfico com tabela alternativa</span><span>Tendência visual sempre com os números em tabela.</span><span>Prós:</span><ul class="pros"><li>Padrão aparece rápido</li></ul><span>Riscos:</span><ul class="riscos"><li>Sem tabela, exclui leitor de tela</li></ul></label><label class="opcao" for="p-exibicao-registros-linha-tempo"><input type="checkbox" id="p-exibicao-registros-linha-tempo" name="p-exibicao-registros" value="linha-tempo" data-titulo="Linha do tempo"> <span class="titulo">Proposta D — Linha do tempo</span><span>Eventos em ordem cronológica.</span><span>Prós:</span><ul class="pros"><li>Histórico claro</li></ul><span>Riscos:</span><ul class="riscos"><li>Não serve para comparar itens</li></ul></label></div><label for="comentario-exibicao-registros">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-exibicao-registros" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-navegacao"><h2 id="secao-navegacao">6. Navegação: menu e barra lateral</h2><p>Como a pessoa se localiza e troca de área sem se perder.</p><p class="objetivo">Objetivo: Navegação familiar e consistente em todas as páginas · Conceito de UX: lei-de-jakob</p><fieldset data-pergunta="menu-principal" data-tipo="escolha_unica" data-obrigatoria="sim" data-objetivo="Fixar o padrão de navegação de todo o produto" data-conceito="consistencia"><legend>Onde fica a navegação principal? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Fixar o padrão de navegação de todo o produto · Conceito de UX: consistencia</p><div class="opcoes"><label class="opcao" for="p-menu-principal-barra-lateral"><input type="radio" id="p-menu-principal-barra-lateral" name="p-menu-principal" value="barra-lateral" data-titulo="Barra lateral fixa"> <span class="titulo">Proposta A — Barra lateral fixa</span><span>Menu vertical sempre visível, recolhível.</span><span>Prós:</span><ul class="pros"><li>Cabe muita área</li><li>Localização constante</li></ul><span>Riscos:</span><ul class="riscos"><li>Rouba largura da tabela</li></ul></label><label class="opcao" for="p-menu-principal-topo"><input type="radio" id="p-menu-principal-topo" name="p-menu-principal" value="topo" data-titulo="Menu no topo"> <span class="titulo">Proposta B — Menu no topo</span><span>Barra horizontal com as áreas principais.</span><span>Prós:</span><ul class="pros"><li>Largura total para o conteúdo</li></ul><span>Riscos:</span><ul class="riscos"><li>Não escala para muitas áreas</li></ul></label><label class="opcao" for="p-menu-principal-hibrido"><input type="radio" id="p-menu-principal-hibrido" name="p-menu-principal" value="hibrido" data-titulo="Topo + lateral contextual"> <span class="titulo">Proposta C — Topo + lateral contextual</span><span>Áreas no topo; dentro da área, lateral com subitens.</span><span>Prós:</span><ul class="pros"><li>Escala sem poluir</li></ul><span>Riscos:</span><ul class="riscos"><li>Dois padrões para aprender</li></ul></label></div><label for="comentario-menu-principal">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-menu-principal" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="ferramentas-globais" data-tipo="escolha_multipla" data-obrigatoria="nao" data-objetivo="Separar ferramenta global de ferramenta da página" data-conceito="lei-de-hick" data-minimo="0" data-maximo="4"><legend>Quais ferramentas ficam sempre visíveis? (opcional)</legend><p class="objetivo">Objetivo do projeto: Separar ferramenta global de ferramenta da página · Conceito de UX: lei-de-hick</p><div class="opcoes"><label class="opcao" for="p-ferramentas-globais-busca"><input type="checkbox" id="p-ferramentas-globais-busca" name="p-ferramentas-globais" value="busca" data-titulo="Busca global"> <span class="titulo">Proposta A — Busca global</span><span>Buscar qualquer registro de qualquer tela.</span></label><label class="opcao" for="p-ferramentas-globais-notificacoes"><input type="checkbox" id="p-ferramentas-globais-notificacoes" name="p-ferramentas-globais" value="notificacoes" data-titulo="Notificações"> <span class="titulo">Proposta B — Notificações</span><span>Avisos e pendências da pessoa.</span></label><label class="opcao" for="p-ferramentas-globais-perfil"><input type="checkbox" id="p-ferramentas-globais-perfil" name="p-ferramentas-globais" value="perfil" data-titulo="Perfil e conta"> <span class="titulo">Proposta C — Perfil e conta</span><span>Foto, nome, sair e preferências.</span></label><label class="opcao" for="p-ferramentas-globais-ajuda"><input type="checkbox" id="p-ferramentas-globais-ajuda" name="p-ferramentas-globais" value="ajuda" data-titulo="Ajuda contextual"> <span class="titulo">Proposta D — Ajuda contextual</span><span>Ajuda da tela atual, sem sair dela.</span></label></div><label for="comentario-ferramentas-globais">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-ferramentas-globais" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-ferramentas-pagina"><h2 id="secao-ferramentas-pagina">7. Ferramentas por página</h2><p>O que cada página permite fazer, além de mostrar.</p><p class="objetivo">Objetivo: Ferramenta perto do dado que ela altera, com desfazer quando possível · Conceito de UX: nielsen-controle-liberdade</p><fieldset data-pergunta="acoes-lista" data-tipo="escolha_multipla" data-obrigatoria="sim" data-objetivo="Definir ações da página-chave para o protótipo" data-conceito="nielsen-flexibilidade" data-minimo="1"><legend>Quais ações a página de lista precisa? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Definir ações da página-chave para o protótipo · Conceito de UX: nielsen-flexibilidade</p><div class="opcoes"><label class="opcao" for="p-acoes-lista-filtrar"><input type="checkbox" id="p-acoes-lista-filtrar" name="p-acoes-lista" value="filtrar" data-titulo="Filtrar e ordenar"> <span class="titulo">Proposta A — Filtrar e ordenar</span><span>Recortes salvos por pessoa.</span></label><label class="opcao" for="p-acoes-lista-exportar"><input type="checkbox" id="p-acoes-lista-exportar" name="p-acoes-lista" value="exportar" data-titulo="Exportar"> <span class="titulo">Proposta B — Exportar</span><span>Planilha/PDF do recorte atual.</span></label><label class="opcao" for="p-acoes-lista-lote"><input type="checkbox" id="p-acoes-lista-lote" name="p-acoes-lista" value="lote" data-titulo="Ação em lote"> <span class="titulo">Proposta C — Ação em lote</span><span>Selecionar vários e agir de uma vez.</span></label><label class="opcao" for="p-acoes-lista-novo"><input type="checkbox" id="p-acoes-lista-novo" name="p-acoes-lista" value="novo" data-titulo="Criar novo"> <span class="titulo">Proposta D — Criar novo</span><span>Botão principal de criação sempre no mesmo lugar.</span></label></div><label for="comentario-acoes-lista">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-acoes-lista" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="personalizacao" data-tipo="escala" data-obrigatoria="nao" data-objetivo="Decidir investimento em personalização contra consistência" data-conceito="nielsen-flexibilidade"><legend>Quanto a pessoa pode personalizar a própria tela? (opcional)</legend><p class="objetivo">Objetivo do projeto: Decidir investimento em personalização contra consistência · Conceito de UX: nielsen-flexibilidade</p><div class="escala"><span>Nada, padrão único</span><label for="escala-personalizacao-0"><input type="radio" id="escala-personalizacao-0" name="p-personalizacao" value="0"> 0</label><label for="escala-personalizacao-1"><input type="radio" id="escala-personalizacao-1" name="p-personalizacao" value="1"> 1</label><label for="escala-personalizacao-2"><input type="radio" id="escala-personalizacao-2" name="p-personalizacao" value="2"> 2</label><label for="escala-personalizacao-3"><input type="radio" id="escala-personalizacao-3" name="p-personalizacao" value="3"> 3</label><label for="escala-personalizacao-4"><input type="radio" id="escala-personalizacao-4" name="p-personalizacao" value="4"> 4</label><span>Quase tudo (colunas, ordem, tema)</span></div><label for="comentario-personalizacao">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-personalizacao" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-conteudo"><h2 id="secao-conteudo">8. Conteúdo e linguagem</h2><p>Texto da interface, estados vazios, erro e sucesso.</p><p class="objetivo">Objetivo: Linguagem do cliente, erro que ensina e sucesso claro no fim · Conceito de UX: nielsen-mundo-real</p><fieldset data-pergunta="tom-linguagem" data-tipo="escolha_unica" data-obrigatoria="sim" data-objetivo="Fixar voz do produto em botão, erro e estado vazio" data-conceito="nielsen-mundo-real"><legend>Qual tom de linguagem da interface? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Fixar voz do produto em botão, erro e estado vazio · Conceito de UX: nielsen-mundo-real</p><div class="opcoes"><label class="opcao" for="p-tom-linguagem-direto"><input type="radio" id="p-tom-linguagem-direto" name="p-tom-linguagem" value="direto" data-titulo="Direto e operacional"> <span class="titulo">Proposta A — Direto e operacional</span><span>Verbo no botão, frase curta, sem rodeio.</span><span>Prós:</span><ul class="pros"><li>Rápido de escanear</li></ul><span>Riscos:</span><ul class="riscos"><li>Pode soar frio</li></ul></label><label class="opcao" for="p-tom-linguagem-acolhedor"><input type="radio" id="p-tom-linguagem-acolhedor" name="p-tom-linguagem" value="acolhedor" data-titulo="Acolhedor e guiado"> <span class="titulo">Proposta B — Acolhedor e guiado</span><span>Explica o próximo passo em cada estado.</span><span>Prós:</span><ul class="pros"><li>Bom para quem usa pouco</li></ul><span>Riscos:</span><ul class="riscos"><li>Texto demais para quem usa todo dia</li></ul></label><label class="opcao" for="p-tom-linguagem-formal"><input type="radio" id="p-tom-linguagem-formal" name="p-tom-linguagem" value="formal" data-titulo="Formal institucional"> <span class="titulo">Proposta C — Formal institucional</span><span>Termos oficiais e tom de documento.</span><span>Prós:</span><ul class="pros"><li>Combina com setor regulado</li></ul><span>Riscos:</span><ul class="riscos"><li>Distancia e dificulta</li></ul></label></div><label for="comentario-tom-linguagem">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-tom-linguagem" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="estados" data-tipo="texto_livre" data-obrigatoria="nao" data-objetivo="Não deixar estado vazio/erro para improvisar no front" data-conceito="nielsen-recuperacao-erros"><legend>O que a tela mostra quando está vazia, carregando ou em erro? (opcional)</legend><p class="objetivo">Objetivo do projeto: Não deixar estado vazio/erro para improvisar no front · Conceito de UX: nielsen-recuperacao-erros</p><label for="campo-estados">Sua resposta</label><textarea id="campo-estados" data-campo rows="3" placeholder=""></textarea><label for="comentario-estados">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-estados" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-referencias"><h2 id="secao-referencias">9. Referências</h2><p>Produtos e telas que o cliente aprova como referência — e o que não copiar.</p><p class="objetivo">Objetivo: Referência registrada orienta; referência de conversa não · Conceito de UX: lei-de-jakob</p><fieldset data-pergunta="referencias-cliente" data-tipo="texto_livre" data-obrigatoria="sim" data-objetivo="Registrar referência com o aspecto aprovado, não só o nome" data-conceito="design-centrado-usuario"><legend>Quais produtos/telas são referência? O que exatamente neles? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Registrar referência com o aspecto aprovado, não só o nome · Conceito de UX: design-centrado-usuario</p><label for="campo-referencias-cliente">Sua resposta</label><textarea id="campo-referencias-cliente" data-campo rows="4" placeholder=""></textarea><label for="comentario-referencias-cliente">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-referencias-cliente" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="anti-referencias" data-tipo="texto_livre" data-obrigatoria="nao" data-objetivo="Evitar repetir o que já frustrou o cliente" data-conceito="nielsen-prevencao-erros"><legend>O que o cliente viu e NÃO quer repetir? (opcional)</legend><p class="objetivo">Objetivo do projeto: Evitar repetir o que já frustrou o cliente · Conceito de UX: nielsen-prevencao-erros</p><label for="campo-anti-referencias">Sua resposta</label><textarea id="campo-anti-referencias" data-campo rows="3" placeholder=""></textarea><label for="comentario-anti-referencias">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-anti-referencias" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-expectativas"><h2 id="secao-expectativas">10. Expectativas e limites</h2><p>O que entra, o que fica fora e o que é bom o bastante nesta entrega.</p><p class="objetivo">Objetivo: Alinhar expectativa antes do código, não depois da entrega · Conceito de UX: pico-fim</p><fieldset data-pergunta="fora-do-desenho" data-tipo="texto_livre" data-obrigatoria="sim" data-objetivo="Nomear exclusão e limite conhecido do protótipo" data-conceito="carga-cognitiva"><legend>O que fica fora deste desenho e para quando? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Nomear exclusão e limite conhecido do protótipo · Conceito de UX: carga-cognitiva</p><label for="campo-fora-do-desenho">Sua resposta</label><textarea id="campo-fora-do-desenho" data-campo rows="3" placeholder=""></textarea><label for="comentario-fora-do-desenho">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-fora-do-desenho" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="confianca" data-tipo="escala" data-obrigatoria="nao" data-objetivo="Sinalizar onde o protótipo precisa testar hipótese" data-conceito="design-centrado-usuario"><legend>Quanta confiança há nestas escolhas hoje? (opcional)</legend><p class="objetivo">Objetivo do projeto: Sinalizar onde o protótipo precisa testar hipótese · Conceito de UX: design-centrado-usuario</p><div class="escala"><span>Hipótese a testar</span><label for="escala-confianca-1"><input type="radio" id="escala-confianca-1" name="p-confianca" value="1"> 1</label><label for="escala-confianca-2"><input type="radio" id="escala-confianca-2" name="p-confianca" value="2"> 2</label><label for="escala-confianca-3"><input type="radio" id="escala-confianca-3" name="p-confianca" value="3"> 3</label><label for="escala-confianca-4"><input type="radio" id="escala-confianca-4" name="p-confianca" value="4"> 4</label><label for="escala-confianca-5"><input type="radio" id="escala-confianca-5" name="p-confianca" value="5"> 5</label><span>Certeza do cliente</span></div><label for="comentario-confianca">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-confianca" data-comentario rows="2"></textarea></fieldset></section>
+<section aria-labelledby="secao-aceite"><h2 id="secao-aceite">11. Critérios de aceite visual</h2><p>Como o cliente vai julgar o desenho aprovado e o front depois.</p><p class="objetivo">Objetivo: Critério de bom escrito antes, conferível depois · Conceito de UX: wcag-acessibilidade</p><fieldset data-pergunta="criterios-aceite" data-tipo="escolha_multipla" data-obrigatoria="sim" data-objetivo="Fechar o portão de saída da etapa 1.5 com critério verificável" data-conceito="nielsen-visibilidade" data-minimo="2"><legend>Quais critérios o desenho precisa cumprir para ser aprovado? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Fechar o portão de saída da etapa 1.5 com critério verificável · Conceito de UX: nielsen-visibilidade</p><div class="opcoes"><label class="opcao" for="p-criterios-aceite-tarefa-sem-ajuda"><input type="checkbox" id="p-criterios-aceite-tarefa-sem-ajuda" name="p-criterios-aceite" value="tarefa-sem-ajuda" data-titulo="Tarefa principal sem ajuda"> <span class="titulo">Proposta A — Tarefa principal sem ajuda</span><span>Pessoa do público conclui a jornada-chave no protótipo sem explicação.</span></label><label class="opcao" for="p-criterios-aceite-contraste-aa"><input type="checkbox" id="p-criterios-aceite-contraste-aa" name="p-criterios-aceite" value="contraste-aa" data-titulo="Contraste e teclado (WCAG AA)"> <span class="titulo">Proposta B — Contraste e teclado (WCAG AA)</span><span>Texto 4,5:1, foco visível, tudo pelo teclado, 320 px sem cortar.</span></label><label class="opcao" for="p-criterios-aceite-identidade"><input type="checkbox" id="p-criterios-aceite-identidade" name="p-criterios-aceite" value="identidade" data-titulo="Identidade reconhecível"> <span class="titulo">Proposta C — Identidade reconhecível</span><span>Fonte, cor e tom batem com o escolhido neste formulário.</span></label><label class="opcao" for="p-criterios-aceite-consistencia"><input type="checkbox" id="p-criterios-aceite-consistencia" name="p-criterios-aceite" value="consistencia" data-titulo="Consistência entre páginas"> <span class="titulo">Proposta D — Consistência entre páginas</span><span>Menu, barra lateral e ações no mesmo lugar em toda página.</span></label></div><label for="comentario-criterios-aceite">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-criterios-aceite" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="quem-aprova" data-tipo="texto_livre" data-obrigatoria="sim" data-objetivo="Nomear o aprovador do cliente; agente não aprova no lugar dele" data-conceito="design-centrado-usuario"><legend>Quem aprova o desenho e em qual rodada? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Nomear o aprovador do cliente; agente não aprova no lugar dele · Conceito de UX: design-centrado-usuario</p><label for="campo-quem-aprova">Sua resposta</label><textarea id="campo-quem-aprova" data-campo rows="2" placeholder=""></textarea><label for="comentario-quem-aprova">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-quem-aprova" data-comentario rows="2"></textarea></fieldset></section>
+<div class="acoes"><button type="button" id="baixar-json">Baixar respostas (JSON)</button><button type="button" id="baixar-md">Baixar respostas (Markdown)</button><button type="button" class="secundario" id="copiar-md">Copiar Markdown</button></div>
+<p id="status" aria-live="polite"></p>
+</main>
+<script>
+"use strict";
+function perguntas(){return Array.from(document.querySelectorAll("[data-pergunta]"));}
+function textoDe(el){return el?el.textContent.trim():"";}
+function coletar(){
+  var respostas=[];
+  perguntas().forEach(function(fs){
+    var tipo=fs.getAttribute("data-tipo");
+    var item={id:fs.getAttribute("data-pergunta"),tipo:tipo,
+      titulo:textoDe(fs.querySelector("legend")),
+      objetivo:fs.getAttribute("data-objetivo"),
+      conceito_ux:fs.getAttribute("data-conceito"),resposta:null,comentario:""};
+    var comentario=fs.querySelector("[data-comentario]");
+    if(comentario){item.comentario=comentario.value.trim();}
+    if(tipo==="texto_livre"){
+      var campo=fs.querySelector("[data-campo]");item.resposta=campo?campo.value.trim():"";
+    }else if(tipo==="ordenacao"){
+      item.resposta=Array.from(fs.querySelectorAll(".ordenacao li")).map(function(li){
+        return {id:li.getAttribute("data-opcao"),titulo:textoDe(li.querySelector(".titulo"))};});
+    }else if(tipo==="escolha_multipla"){
+      item.resposta=Array.from(fs.querySelectorAll("input:checked")).map(function(inp){
+        return {id:inp.value,titulo:inp.getAttribute("data-titulo")};});
+    }else if(tipo==="escala"){
+      var marcado=fs.querySelector("input:checked");
+      item.resposta=marcado?Number(marcado.value):null;
+    }else if(tipo==="cor"){
+      var sel=fs.querySelector("input[type=radio]:checked");
+      var livre=fs.querySelector("input[type=color]");
+      item.resposta={proposta:sel?{id:sel.value,titulo:sel.getAttribute("data-titulo"),
+        valor:sel.getAttribute("data-valor")}:null,
+        cor_livre:(livre&&livre.getAttribute("data-ajustada")==="sim")?livre.value:null};
+    }else{
+      var unico=fs.querySelector("input:checked");
+      item.resposta=unico?{id:unico.value,titulo:unico.getAttribute("data-titulo"),
+        valor:unico.getAttribute("data-valor")}:null;
+    }
+    respostas.push(item);
+  });
+  return respostas;
+}
+function respondida(fs,resposta){
+  var tipo=fs.getAttribute("data-tipo");
+  if(tipo==="texto_livre"){return resposta!=="";}
+  if(tipo==="escolha_multipla"){
+    var minimo=Number(fs.getAttribute("data-minimo")||"0");
+    var maximo=fs.getAttribute("data-maximo");
+    if(resposta.length<Math.max(minimo,1)){return false;}
+    if(maximo&&resposta.length>Number(maximo)){return false;}
+    return true;
+  }
+  if(tipo==="ordenacao"){return true;}
+  if(tipo==="cor"){return resposta.proposta!==null;}
+  return resposta!==null;
+}
+function validar(respostas){
+  var faltam=[];
+  perguntas().forEach(function(fs,i){
+    if(fs.getAttribute("data-obrigatoria")==="sim"&&!respondida(fs,respostas[i].resposta)){
+      faltam.push(textoDe(fs.querySelector("legend")));
+    }
+    if(fs.getAttribute("data-tipo")==="escolha_multipla"&&
+       fs.getAttribute("data-obrigatoria")!=="sim"){
+      var maximo=fs.getAttribute("data-maximo");
+      if(maximo&&respostas[i].resposta.length>Number(maximo)){
+        faltam.push(textoDe(fs.querySelector("legend"))+" (máximo de "+maximo+" seleções)");
+      }
+    }
+  });
+  return faltam;
+}
+function artefato(){
+  var respostas=coletar();
+  return {formulario:document.body.getAttribute("data-formulario"),
+    projeto:document.body.getAttribute("data-projeto"),
+    exportado_em:new Date().toISOString(),respostas:respostas};
+}
+function resumoResposta(item){
+  var r=item.resposta;
+  if(r===null||r===""){return "(sem resposta)";}
+  if(Array.isArray(r)){
+    if(item.tipo==="ordenacao"){
+      return r.map(function(o,i){return (i+1)+". "+o.titulo;}).join("; ");
+    }
+    return r.map(function(o){return o.titulo;}).join("; ")||"(sem resposta)";
+  }
+  if(typeof r==="object"){
+    if(item.tipo==="cor"){
+      var base=r.proposta?r.proposta.titulo+" ("+r.proposta.valor+")":"(sem proposta)";
+      return base+"; cor livre: "+(r.cor_livre||"-");
+    }
+    return r.titulo+(r.valor?" ("+r.valor+")":"");
+  }
+  return String(r);
+}
+function markdown(dados){
+  var linhas=["# Concepção de UI — "+dados.projeto,"",
+    "Formulário: "+dados.formulario,"Exportado em: "+dados.exportado_em,""];
+  dados.respostas.forEach(function(item){
+    linhas.push("## "+item.titulo,"");
+    linhas.push("- Resposta: "+resumoResposta(item));
+    linhas.push("- Objetivo do projeto: "+item.objetivo);
+    linhas.push("- Conceito de UX: "+item.conceito_ux);
+    if(item.comentario){linhas.push("- Comentário do gestor/cliente: "+item.comentario);}
+    linhas.push("");
+  });
+  return linhas.join("\n");
+}
+function baixar(nome,conteudo,tipo){
+  var blob=new Blob([conteudo],{type:tipo});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=nome;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function preparar(){
+  var dados=artefato();
+  var faltam=validar(dados.respostas);
+  var caixa=document.getElementById("erros");
+  if(faltam.length){
+    caixa.textContent="";
+    var titulo=document.createElement("p");
+    titulo.textContent="Faltam respostas obrigatórias (ou acima do máximo):";
+    caixa.appendChild(titulo);
+    var lista=document.createElement("ul");
+    faltam.forEach(function(nome){
+      var li=document.createElement("li");li.textContent=nome;lista.appendChild(li);});
+    caixa.appendChild(lista);caixa.classList.add("visivel");caixa.focus();
+    return null;
+  }
+  caixa.classList.remove("visivel");return dados;
+}
+function status(msg){document.getElementById("status").textContent=msg;}
+document.getElementById("baixar-json").addEventListener("click",function(){
+  var dados=preparar();if(!dados){return;}
+  baixar(dados.formulario+"-respostas.json",JSON.stringify(dados,null,2),"application/json");
+  status("JSON exportado: artefato de decisão da concepção.");
+});
+document.getElementById("baixar-md").addEventListener("click",function(){
+  var dados=preparar();if(!dados){return;}
+  baixar(dados.formulario+"-respostas.md",markdown(dados),"text/markdown");
+  status("Markdown exportado: artefato de decisão da concepção.");
+});
+document.getElementById("copiar-md").addEventListener("click",function(){
+  var dados=preparar();if(!dados){return;}
+  var texto=markdown(dados);
+  function feito(){status("Markdown copiado.");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(feito,function(){fallback();});
+  }else{fallback();}
+  function fallback(){
+    var area=document.createElement("textarea");area.value=texto;
+    document.body.appendChild(area);area.select();
+    try{document.execCommand("copy");feito();}catch(e){status("Copiar não foi possível; use o download.");}
+    area.remove();
+  }
+});
+document.querySelectorAll(".ordenacao").forEach(function(lista){
+  function renumerar(){
+    Array.from(lista.children).forEach(function(li,i){
+      li.querySelector(".posicao").textContent=String(i+1);});
+  }
+  lista.addEventListener("click",function(ev){
+    var botao=ev.target.closest("button.mover");if(!botao){return;}
+    var li=botao.closest("li");
+    if(botao.getAttribute("data-direcao")==="sobe"&&li.previousElementSibling){
+      lista.insertBefore(li,li.previousElementSibling);
+    }
+    if(botao.getAttribute("data-direcao")==="desce"&&li.nextElementSibling){
+      lista.insertBefore(li.nextElementSibling,li);
+    }
+    renumerar();botao.focus();atualizarProgresso();
+  });
+  renumerar();
+});
+function atualizarProgresso(){
+  var respostas=coletar();var feitas=0;
+  perguntas().forEach(function(fs,i){
+    if(fs.getAttribute("data-obrigatoria")==="sim"&&respondida(fs,respostas[i].resposta)){feitas++;}
+  });
+  var total=perguntas().filter(function(fs){
+    return fs.getAttribute("data-obrigatoria")==="sim";}).length;
+  var barra=document.getElementById("progresso");
+  barra.max=Math.max(total,1);barra.value=feitas;
+  document.getElementById("progresso-texto").textContent=
+    feitas+" de "+total+" perguntas obrigatórias respondidas";
+}
+document.addEventListener("input",function(ev){
+  if(ev.target&&ev.target.type==="color"){ev.target.setAttribute("data-ajustada","sim");}
+});
+document.addEventListener("change",atualizarProgresso);
+document.addEventListener("input",atualizarProgresso);
+atualizarProgresso();
+</script>
+</body>
+</html>

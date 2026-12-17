@@ -107,6 +107,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | versionar templates | [Versionamento de templates](processos/versionamento-templates.md) |
 | saber se posso decidir sozinho | [Governança e aprovações](processos/governanca-e-aprovacoes.md) |
 | passar trabalho para outro agente | [Fluxo entre agentes](processos/fluxo-entre-agentes.md) |
+| conceber a interface com o cliente (formulário de concepção de UI) | [Concepção de UI com formulários dinâmicos](processos/concepcao-ui-formularios.md) |
 | coordenar tarefas concorrentes, filas e locks | [Concorrência e filas](processos/concorrencia-e-filas.md) (VTX-297) |
 | saber meu limite de contexto | [Capacidade e escalação](processos/capacidade-e-escalacao.md) |
 | retomar tarefa pausada | [Memória de projeto](processos/memoria-de-projeto.md) |
@@ -152,6 +153,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 119 | [Receita de domínio — IFC/BIM (VTX-274)](ferramentas/receitas/ifc.md) | Ferramentas | v1 | 2026-12-16 |
 | 120 | [Receita de domínio — Diagramas (VTX-274)](ferramentas/receitas/diagramas.md) | Ferramentas | v1 | 2026-12-16 |
 | 121 | [Métricas de produto SaaS (pagantes, churn, custo de IA por projeto)](operacao/metricas-produto-saas.md) | Operação | v1 | 2026-12-16 |
+| 122 | [Concepção de UI com formulários dinâmicos](processos/concepcao-ui-formularios.md) | Processos | v1 | 2026-12-16 |
 | 14 | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) | Processos | v1 | 2026-10-18 |
 | 15 | [Scrum e Kanban adaptados a agentes](processos/scrum-kanban-agentes.md) | Processos | v1 | 2026-10-18 |
 | 16 | [Operação de agentes: prompts, contexto e memória](processos/operacao-de-agentes.md) | Processos | v1 | 2026-10-19 |

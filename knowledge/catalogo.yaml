@@ -2417,3 +2417,22 @@ documentos:
       - docs/evidencias/vtx-165-metricas-produto-saas-2026-12-16.md
       - core/metricas_saas.py
       - tests/test_metricas_produto_saas.py
+
+  - caminho: knowledge/processos/concepcao-ui-formularios.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 90
+    evidencia: "Decisão de Samuel em 2026-12-16 22:50 (formulários dinâmicos de concepção na etapa 1.5, após o feedback do piloto VTX-051): guia teórico, gerador scripts/formulario_concepcao_ui.py com validação fail-closed, exemplo genérico e testes em tests/test_formulario_concepcao_ui.py. Experimental porque ainda não foi aplicado a um projeto real nem ao piloto; primeira aplicação real é a rodada de concepção seguinte."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Formulários dinâmicos de concepção de UI: blocos, conceitos de UX, papel do gestor humano e artefato de decisão exportado."
+      quando: "Na etapa 1.5 de concepção de UI de projeto com interface, antes de protótipo e front definitivo."
+      nao_carregar_por_padrao: "Não carregar fora da concepção de UI; o formulário não substitui protótipo navegável, teste com usuário nem aprovação do cliente."
+    referencias:
+      - knowledge/processos/fluxo-entre-agentes.md
+      - knowledge/processos/fluxos/sistema-web-saas.md
+      - scripts/formulario_concepcao_ui.py
+      - tests/test_formulario_concepcao_ui.py
