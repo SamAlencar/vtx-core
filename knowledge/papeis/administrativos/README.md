@@ -52,6 +52,18 @@ advogado e contador, respectivamente.
    encarregado de dados não se autodeclara. O artefato declara o limite e
    o que falta validar.
 
+## Portão de preparação (fail-closed)
+
+Enquanto a VTX-083 estiver `aguardando`, o teste de contrato
+`tests/test_vtx083_papeis_administrativos.py` recusa neste pacote:
+arquivo fora do conjunto exato dos cinco documentos, definição de papel
+administrativo em `agents/`, entrada no roteamento automático e texto
+que declare ativação, execução externa, conformidade, contato ou
+documento, preço ou alíquota, ou credencial atribuída — inclusive em
+grafia com acento, caractere invisível ou largura cheia. A ativação
+legítima muda status, mestre, diário e esse contrato no mesmo pacote,
+com a evidência do gatilho; texto solto não ativa papel nenhum.
+
 ## Fluxo entre os papéis (quando ativados)
 
 ```text

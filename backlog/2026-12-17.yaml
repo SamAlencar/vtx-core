@@ -605,6 +605,20 @@ tarefas:
       conferir na revisão. Sem A2 executado, custo, publicação,
       assinatura, cobrança, segredo ou dado real/pessoal.
       Produtor não mescla nem revisa o próprio PR.
+      Endurecimento do portão de preparação em 2026-12-17
+      (parcial nomeada, aguardando preservado, sobre a main
+      2b328911; único PR aberto ao despachar #696 VTX-187, não
+      tocado): sondagem sintética mostrou que texto declarando
+      ativação, execução sem Samuel, conformidade, contato ou
+      preço inventado passava no contrato de presença; contrato
+      agora recusa essas declarações (inclusive grafia
+      disfarçada), arquivo extra, agente em agents/ e roteamento
+      automático, com regressões sintéticas e evidência em
+      docs/evidencias/vtx-083-endurecimento-preparacao-2026-12-17.md.
+      Restante inalterado com Samuel: gatilho comercial,
+      advogado/contador, condições comerciais e encarregado.
+      ROADMAP sem diff esperado, só pelo gerador. Sem A2, custo,
+      publicação, segredo ou dado real/pessoal.
   - id: VTX-094
     titulo: "Plataforma: uso real por uma semana e decisão continuar ou pivotar"
     area: "Plataforma interna"

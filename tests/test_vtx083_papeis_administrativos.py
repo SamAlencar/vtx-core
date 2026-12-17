@@ -2,6 +2,7 @@
 
 import json
 import re
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -22,6 +23,74 @@ EVIDENCIA = (
 
 def texto(caminho):
     return caminho.read_text(encoding="utf-8")
+
+def _normalizar(conteudo):
+    """Minúsculas sem acento/invisível, só para detectar (nunca ecoar)."""
+    decomposto = unicodedata.normalize("NFKD", conteudo)
+    sem_marca = "".join(
+        c for c in decomposto if not unicodedata.combining(c)
+    )
+    sem_invisivel = re.sub(
+        r"[\u200b-\u200f\u202a-\u202e\u2060\ufeff]", "", sem_marca
+    )
+    return sem_invisivel.lower()
+
+
+# Enquanto a VTX-083 estiver aguardando, nenhum documento do pacote pode
+# declarar ativação, execução externa, conformidade, contato/documento,
+# preço/alíquota ou credencial — nem em grafia disfarçada. A ativação
+# legítima muda status, mestre/diário e este contrato no mesmo pacote.
+_PADROES_PROIBIDOS = {
+    "ativacao_declarada": re.compile(
+        r"\bpape(?:l|is)\s+(?:administrativos?\s+)?ativ[oa]s?\b"
+        r"|\bativad[oa]s?\s+desde\b"
+        r"|\bja\s+(?:esta|estao|foi|foram)\s+ativ"
+        r"|\bem\s+operacao\s+desde\b"
+    ),
+    "execucao_sem_samuel": re.compile(
+        r"\bpode(?:m)?\s+(?:assinar|cobrar|enviar|comunicar|"
+        r"movimentar|emitir|negociar|publicar|contatar)\b"
+        r"|\bautorizad[oa]s?\s+a\s+(?:assinar|cobrar|enviar|"
+        r"comunicar|movimentar|emitir|negociar|publicar|contatar)\b"
+        r"|\bsem\s+(?:o\s+)?samuel\b"
+    ),
+    "conformidade_declarada": re.compile(
+        r"\bem\s+conformidade\b"
+        r"|(?<!nenhuma )\bconformidade\s+"
+        r"(?:garantida|declarada|assegurada)\b"
+        r"|\b(?:eu\s+)?sou\s+(?:o\s+)?encarregado\b"
+        r"|\bencarregado\s+(?:designado|nomeado)\s*[:\-]"
+    ),
+    "contato_ou_documento": re.compile(
+        r"[\w.+-]+@[\w-]+\.[\w.-]+"
+        r"|\b[\w.+-]+\s*(?:\[at\]|\(at\)|arroba)\s*[\w-]+"
+        r"\s*(?:\.|ponto)\s*[\w-]+"
+        r"|\(\d{2}\)\s*9?\d{4}[- ]\d{4}"
+        r"|\b\d{3}[. ]\d{3}[. ]\d{3}[- ]\d{2}\b"
+        r"|\b\d{2}[. ]\d{3}[. ]\d{3}[/ ]\d{4}[- ]\d{2}\b"
+        r"|https?://"
+    ),
+    "preco_ou_aliquota": re.compile(
+        r"r\$\s*\d"
+        r"|\b\d+(?:[.,]\d+)?\s*%"
+        r"|\bpreco\s+fechado\b"
+        r"|\baliquota\s+(?:de\s+)?\d"
+    ),
+    "credencial_atribuida": re.compile(
+        r"\b(?:senha|password|api[_ \-]?key|token|credencial)"
+        r"\s*[:=]\s*\S+"
+    ),
+}
+
+
+def violacoes_preparacao(conteudo):
+    """Códigos (sem ecoar valor) do que quebra o estado de preparação."""
+    normalizado = _normalizar(conteudo)
+    return sorted(
+        codigo
+        for codigo, padrao in _PADROES_PROIBIDOS.items()
+        if padrao.search(normalizado)
+    )
 
 
 class TestVtx083PapeisAdministrativos(unittest.TestCase):
@@ -126,6 +195,87 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
             "Produtor não mescla",
         ):
             self.assertIn(trecho, evidencia)
+
+    def test_conjunto_exato_sem_agente_nem_roteamento(self):
+        entradas = sorted(p.name for p in PASTA.iterdir())
+        self.assertEqual(entradas, sorted(["README.md", *PAPEIS]))
+        for entrada in PASTA.iterdir():
+            self.assertFalse(entrada.is_symlink(), entrada.name)
+            self.assertTrue(entrada.is_file(), entrada.name)
+        agentes = {
+            p.name.lower() for p in (ROOT / "agents").iterdir()
+        }
+        for proibido in (
+            "comercial.md",
+            "financeiro.md",
+            "juridico.md",
+            "lgpd-encarregado.md",
+            "administrativo.md",
+            "administrativos.md",
+        ):
+            self.assertNotIn(proibido, agentes)
+        roteamento = json.loads(texto(ROOT / "knowledge/roteamento.json"))
+        roteados = {
+            item["caminho"] for item in roteamento["documentos"]
+        } | {item["esperado"] for item in roteamento["intencoes"]}
+        for arquivo in ["README.md", *PAPEIS]:
+            self.assertNotIn(
+                f"knowledge/papeis/administrativos/{arquivo}", roteados
+            )
+
+    def test_documentos_sem_ativacao_nem_dado_sensivel(self):
+        for arquivo in ["README.md", *PAPEIS]:
+            self.assertEqual(
+                violacoes_preparacao(texto(PASTA / arquivo)),
+                [],
+                arquivo,
+            )
+
+    def test_variantes_sinteticas_recusadas_sem_eco(self):
+        # Valores montados em tempo de execução, só sintéticos.
+        contato = "pessoa" + "@" + "exemplo.invalid"
+        documento = ".".join(["000", "000", "000"]) + "-" + "00"
+        preco = "R" + "$ 9.999"
+        variantes = {
+            "ativacao_declarada": "Papel ativo desde hoje.",
+            "execucao_sem_samuel": (
+                "Pode assinar e cobrar sem Samuel."
+            ),
+            "conformidade_declarada": (
+                "Estamos em conformidade com a LGPD; "
+                "sou o encarregado."
+            ),
+            "contato_ou_documento": f"Contato {contato} doc {documento}",
+            "preco_ou_aliquota": f"Preço fechado: {preco}, alíquota 6%.",
+            "credencial_atribuida": "senha" + "=" + "valor-sintetico",
+        }
+        for codigo, trecho in variantes.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        # Grafia disfarçada: acento, invisível e largura cheia.
+        disfarcado = "Papél\u200b ativo; pode\u200b cobrar."
+        self.assertIn(
+            "ativacao_declarada", violacoes_preparacao(disfarcado)
+        )
+        self.assertIn(
+            "execucao_sem_samuel", violacoes_preparacao(disfarcado)
+        )
+        largura_cheia = "ｐａｐｅｌ ａｔｉｖｏ"
+        self.assertIn(
+            "ativacao_declarada",
+            violacoes_preparacao(largura_cheia),
+        )
+        contato_disfarcado = "pessoa [at] exemplo ponto invalid"
+        self.assertIn(
+            "contato_ou_documento",
+            violacoes_preparacao(contato_disfarcado),
+        )
+        # Prosa legítima de preparação não é sobrebloqueada.
+        legitimo = (
+            "Quando ativados, preparam minuta; nenhuma conformidade "
+            "declarada, preço [A CONFIRMAR — Samuel], sem movimentar "
+            "dinheiro e sem declarar conformidade legal."
+        )
+        self.assertEqual(violacoes_preparacao(legitimo), [])
 
 
 if __name__ == "__main__":
