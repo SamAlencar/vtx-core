@@ -259,7 +259,10 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
         self.assertIn(
             "execucao_sem_samuel", violacoes_preparacao(disfarcado)
         )
-        largura_cheia = "ｐａｐｅｌ ａｔｉｖｏ"
+        largura_cheia = "".join(
+            chr(0xFF00 + ord(c) - 0x20) if c != " " else " "
+            for c in "papel ativo"
+        )
         self.assertIn(
             "ativacao_declarada",
             violacoes_preparacao(largura_cheia),
