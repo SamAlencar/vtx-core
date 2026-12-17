@@ -61,8 +61,12 @@ Sondagem adversarial sobre `core/vtx_ifc/diff_objetos.py` e
   desvincula o contêiner (`unassign_container`), `tipo: null` desvincula
   o tipo (`unassign_type`), Pset ausente do objeto completo é removido
   (`remove_pset`); campo ausente em lote parcial segue "não mexer".
-  `materiais` derivado de troca/remoção de tipo não é tratado como
-  edição somente leitura. Referência exige `{globalid, nome}` com nome
+  `materiais` pode variar como consequência da troca de tipo, mas a
+  aplicação agora confere o valor efetivo após a mutação; se o IFC não
+  produzir o material declarado pelo snapshot, a transação é revertida
+  em vez de reportar sucesso silencioso. No ensaio sintético, o
+  IfcOpenShell preserva a associação material da ocorrência ao remover
+  o tipo, portanto o snapshot correto mantém esses materiais. Referência exige `{globalid, nome}` com nome
   conferindo com o IFC base; valor de Pset inválido recusa o lote sem
   mutar (validação antes da transação, como já era).
 - `projects/plataforma-projetos/docs/poc/objetos-ifc.md` §9: método,
@@ -74,7 +78,7 @@ Sondagem adversarial sobre `core/vtx_ifc/diff_objetos.py` e
   fora do tipo recusados sem diff parcial; `1`/`1.0`/`true` distintos
   no diff; valores válidos da extração sem erro) — executados
   localmente, arquivo inteiro 9/9 OK com Python 3.12.
-- `tests/test_objetos_ifc.py`: 5 testes novos de integração (remover
+- `tests/test_objetos_ifc.py`: 6 testes novos de integração (remover
   Pset inteiro + andar + grupos com ida e volta igual ao snapshot;
   remover tipo com material herdado; lote parcial sem andar/tipo
   preserva relações; referência com nome divergente recusa sem mutar;
