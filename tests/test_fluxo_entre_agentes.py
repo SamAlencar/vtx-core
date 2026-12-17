@@ -95,5 +95,40 @@ class TestContratoEntreFatiasVTX052(unittest.TestCase):
             self.assertIn(trecho, texto)
 
 
+class TestReusoBaseEContratoFrontVTX051(unittest.TestCase):
+    """Front do piloto VTX-051: declaração de reuso e forma dos valores."""
+
+    def _sop(self):
+        return (ROOT / "knowledge/processos/fluxo-entre-agentes.md").read_text(encoding="utf-8")
+
+    def test_sop_exige_declaracao_de_reuso_no_pr(self):
+        texto = self._sop()
+        for trecho in (
+            "Reuso da base: consultar antes e declarar no PR",
+            "declaram no PR",
+            "com o caminho de cada item",
+            "nada reaproveitável",
+            "frequência de acesso aos arquivos da base",
+            "frontend-web.md",
+            "sistema-web-saas.md",
+            "frontend-seguranca",
+            "ifc-web",
+        ):
+            self.assertIn(trecho.lower(), texto.lower())
+
+    def test_contrato_unico_fixa_forma_dos_valores(self):
+        texto = self._sop()
+        for trecho in (
+            "Forma dos valores que cruzam fatias",
+            "antes/depois",
+            "{presente, valor}",
+            "diff.problemas",
+            "upload por versão",
+            "mapa autor id→nome",
+            "não é inventada pela fatia",
+        ):
+            self.assertIn(trecho.lower(), texto.lower())
+
+
 if __name__ == "__main__":
     unittest.main()

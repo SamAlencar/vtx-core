@@ -63,6 +63,16 @@ nomeado (Orquestrador ou Arquiteto), o contrato entre fatias:
 - **Política de produto decidida antes:** matriz de papéis, segregação
   (quem gera não aprova) e aprovação humana são decisão registrada no
   contrato, não escolha da fatia de integração.
+- **Forma dos valores que cruzam fatias:** o contrato único fixa, antes
+  do despacho, a forma de antes/depois (valor cru ou envelope
+  `{presente, valor}` — uma só forma, a que o backend emite, sem
+  inferência na costura), a forma de `diff.problemas` (campos e
+  tipos), o upload por versão (o que cada versão carrega e
+  referencia) e o mapa autor id→nome (onde vive e quem resolve).
+  Lacuna dessas formas é nomeada no contrato; forma que depende de
+  decisão de produto não é inventada pela fatia — fica registrada
+  como pendência para quem decide (lacunas do front do piloto
+  VTX-051).
 
 Sem esse contrato, áreas disjuntas evitam conflito de arquivos, mas o
 atrito migra para a costura, como mostrou o piloto VTX-051.
@@ -84,6 +94,20 @@ aplicável ao diff:
 - [ ] Entidade compartilhada na representação única do contrato, sem
       conversão improvisada nem campo recuperado por convenção
 
+## 3.3 Reuso da base: consultar antes e declarar no PR
+
+Antes do despacho, produtor e revisor consultam o que a base já tem
+para o tipo de trabalho — skills, docs de `knowledge/`, scripts e
+templates pertinentes — e **declaram no PR** o que consultaram e
+reaproveitaram, com o caminho de cada item; se nada reaproveitável
+foi encontrado, declaram isso e o porquê. A declaração é o registro
+que permite controlar a frequência de acesso aos arquivos da base e
+enxergar lacunas, arquivos desnecessários e oportunidades de reuso.
+Lacuna real que motivou a regra: no front do piloto VTX-051, os
+produtores não consultaram `knowledge/tecnologia/frontend-web.md`,
+`knowledge/processos/fluxos/sistema-web-saas.md`, as instruções
+`frontend-seguranca` nem a skill `ifc-web`, que já existiam na base.
+
 ## 4. Coordenação
 - **Quadro único:** issues no GitHub com rótulos de etapa (`requisitos`, `arquitetura`, `dev`, `qa`, `deploy`) e de papel. O backlog diário alimenta o painel.
 - **Limite de trabalho em andamento (WIP):** no máximo 1 tarefa ativa por agente; o Orquestrador só puxa nova tarefa quando a anterior sai da etapa.
@@ -101,7 +125,8 @@ Pedido: "sistema de agendamento para clínica". Triagem → tipo *sistema web*. 
 - [ ] PRD aprovado pelo Samuel
 - [ ] Arquitetura e ADRs revisados
 - [ ] Issues pequenas, com critérios de aceite e dono
-- [ ] Contrato entre fatias registrado com dono nomeado antes do despacho paralelo (representação única, isolamento transversal, unidades/relógio/ids/erros, transação/idempotência)
+- [ ] Contrato entre fatias registrado com dono nomeado antes do despacho paralelo (representação única, isolamento transversal, unidades/relógio/ids/erros, transação/idempotência, forma de antes/depois, `diff.problemas`, upload por versão e mapa autor id→nome)
+- [ ] Produtor e revisor consultaram skills/docs/scripts/templates da base e declararam no PR o reuso com caminho, ou que nada reaproveitável foi encontrado e por quê
 - [ ] QA verificou os critérios de aceite e registrou evidências
 - [ ] Revisão independente aprovou a HEAD exata; comentário do autor não conta como aprovação; identidade diferente é meta futura (VTX-227)
 - [ ] CI e conversas obrigatórias resolvidos; na fase atual o verificador autorizado mescla, na fase futura a integração é automática
