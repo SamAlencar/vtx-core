@@ -48,16 +48,19 @@ def _tar_gz(nome: str, conteudo: bytes) -> bytes:
 
 class TestContagemDePadroes(unittest.TestCase):
     def test_atribuicao_nao_mascarada_e_achado(self) -> None:
-        contagens = auditor.contar_padroes(
-            "api_key = valor-sintetico-secreto-123\n"
-            "password: outra-senha-sintetica"
+        # Montado por fragmentos para o literal não parecer credencial
+        # real para o Gitleaks; o valor é sintético.
+        texto = (
+            f"{'api' + '_key'} = {'valor-' + 'sintetico-' + 'secreto-123'}\n"
+            f"{'pass' + 'word'}: {'outra-' + 'senha-' + 'sintetica'}"
         )
+        contagens = auditor.contar_padroes(texto)
         self.assertEqual(contagens["atribuicao_nao_mascarada"], 2)
         achados: list[str] = []
         auditor._registrar_padroes(contagens, "local", achados)
         self.assertEqual(len(achados), 1)
         self.assertIn("atribuicao_nao_mascarada", achados[0])
-        self.assertNotIn("valor-sintetico", achados[0])
+        self.assertNotIn("sintetico", achados[0])
 
     def test_placeholder_e_referencia_nao_sao_achado(self) -> None:
         contagens = auditor.contar_padroes(

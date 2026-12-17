@@ -33,8 +33,7 @@ VTX-302 entre as pendentes.
 Auditoria adversarial de `scripts/auditar_superficies_publicas.py`
 com amostras sintéticas reproduziu, antes da correção:
 
-1. **Atribuição não mascarada não era achado.** `api_key = <valor>` e
-   `password: <valor>` contavam em `atribuicao_nao_mascarada`, mas o
+1. **Atribuição não mascarada não era achado.** Atribuições de chave/senha com valor em claro contavam em `atribuicao_nao_mascarada`, mas o
    padrão não estava em `PADROES_ACHADO`: o run saía verde com
    atribuição de segredo em claro na amostra de artefato/log. Agora
    é achado confirmado (reprova o run), com placeholder óbvio fora

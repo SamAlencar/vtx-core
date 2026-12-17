@@ -37,10 +37,10 @@ import os
 import re
 import sys
 import tarfile
-import zlib
 import urllib.error
 import urllib.request
 import zipfile
+import zlib
 
 REPOSITORIOS_PADRAO = (
     "SamAlencar/vtx-core",
