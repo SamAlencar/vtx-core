@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # Portão de merge do vtx-core (VTX-214/VTX-227): só chama gh pr merge com CI
 # verde e veredito do revisor na HEAD exata. Com VTX_REVISOR_LOGINS
-# configurada (logins separados por vírgula), o veredito só vale se vier de
-# uma dessas identidades e nunca do autor do PR; sem a variável, vale a fase
-# atual registrada (mesma conta, sessão revisora distinta) com aviso explícito.
+# configurada (logins separados por vírgula), o veredito — comentário no
+# formato ou review formal (APPROVED/CHANGES_REQUESTED) com commit_id igual
+# à HEAD — só vale se vier de uma dessas identidades e nunca do autor do PR.
+# Sem a variável, vale a fase atual registrada (mesma conta, sessão revisora
+# distinta) com aviso explícito; com VTX_EXIGIR_IDENTIDADE_REVISOR=1 (modo
+# de ativação da VTX-227), a ausência da allowlist recusa o merge em vez de
+# cair para a fase atual, para a configuração perdida nunca virar silêncio.
 set -euo pipefail
 
 uso() {
@@ -39,6 +43,13 @@ curto="${sha:0:7}"
 # nunca inferida do comentário: login fora dela (ou o do autor, mesmo se
 # listado) não produz veredito válido. Entrada inválida recusa o merge em
 # vez de ser ignorada em silêncio.
+autor_min="$(printf '%s' "$autor" | tr '[:upper:]' '[:lower:]')"
+exigir_identidade=0
+case "${VTX_EXIGIR_IDENTIDADE_REVISOR:-}" in
+  ""|0) ;;
+  1) exigir_identidade=1 ;;
+  *) precisa "VTX_EXIGIR_IDENTIDADE_REVISOR inválida: use 1 para exigir a identidade do revisor ou remova a variável (0 desliga)." ;;
+esac
 revisores_json="[]"
 if [[ -n "${VTX_REVISOR_LOGINS:-}" ]]; then
   revisores=()
@@ -53,10 +64,17 @@ if [[ -n "${VTX_REVISOR_LOGINS:-}" ]]; then
   [[ "${#revisores[@]}" -gt 0 ]] \
     || precisa "VTX_REVISOR_LOGINS configurada mas vazia; recuso o merge sem identidade de revisor."
   revisores_json="$(printf '%s\n' "${revisores[@]}" | jq -R . | jq -s 'unique')"
+  # Allowlist só com o autor é erro de configuração, não revisão: nenhum
+  # revisor distinto poderia liberar o merge, então recusa nomeando isso.
+  if printf '%s' "$revisores_json" | jq -e --arg autor "$autor_min" \
+      'map(select(. != $autor)) | length == 0' >/dev/null; then
+    precisa "VTX_REVISOR_LOGINS só contém o autor do PR ($autor); nenhum revisor distinto configurado (VTX-227). Recuso o merge."
+  fi
+elif [[ "$exigir_identidade" -eq 1 ]]; then
+  precisa "VTX_EXIGIR_IDENTIDADE_REVISOR=1, mas VTX_REVISOR_LOGINS não está configurada; recuso o merge sem identidade distinta do revisor (VTX-227)."
 else
   echo "mesclar_pr: aviso: VTX_REVISOR_LOGINS não configurada; fase atual sem identidade GitHub distinta do revisor (VTX-227)." >&2
 fi
-autor_min="$(printf '%s' "$autor" | tr '[:upper:]' '[:lower:]')"
 
 # Campos reais de `gh pr checks --json` (gh 2.103.0): bucket, completedAt,
 # description, event, link, name, startedAt, state, workflow. Não existe
@@ -88,48 +106,98 @@ done < <(printf '%s' "$checks_json" | jq -r '.[] | [.bucket, .name] | @tsv')
 
 # Sem --paginate o gh só devolve os 30 comentários mais antigos; jq -s add
 # junta as páginas (cada uma é um array) numa lista só.
-comentarios="$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" | jq -s 'add')"
+comentarios="$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" | jq -s 'add // []')"
+printf '%s' "$comentarios" | jq -e 'type == "array"' >/dev/null \
+  || precisa "falha ao ler os comentários do PR #$PR."
+
+# Reviews formais só contam com allowlist configurada: sem identidade
+# distinta, aprovação formal da mesma conta não prova revisão independente.
+# Com allowlist, APPROVED/CHANGES_REQUESTED da identidade revisora com
+# commit_id igual à HEAD exata entram na mesma fila de vereditos; review
+# de commit antigo (stale), DISMISSED e PENDING não contam.
+reviews_json="[]"
+if [[ "$revisores_json" != "[]" ]]; then
+  reviews_json="$(gh api --paginate "repos/${REPO}/pulls/${PR}/reviews" | jq -s 'add // []')"
+  printf '%s' "$reviews_json" | jq -e 'type == "array"' >/dev/null \
+    || precisa "falha ao ler os reviews do PR #$PR."
+fi
 
 # Formato do revisor daqui em diante (primeira linha):
 #   **Veredito: <texto>** (HEAD `<sha>`)
 # <sha> é prefixo de 7+ hex da HEAD atual (curto ou completo). Na HEAD de
-# merge só passa **Aprovado** (ou o aval delegado em PR sensível).
-# Com allowlist, só comentários de identidade revisora configurada e
-# distinta do autor contam; veredito de outra identidade é ignorado aqui e
-# recusado abaixo quando é o único na HEAD. Sem allowlist (fase atual), o
-# filtro de identidade não se aplica e o aviso acima já registrou isso.
+# merge só passa **Aprovado** (ou o aval delegado em PR sensível); review
+# formal APPROVED sem linha de veredito vale como «Aprovado (review
+# formal)», que não substitui o aval delegado em PR sensível.
+# Com allowlist, só vereditos de identidade revisora configurada e distinta
+# do autor contam; veredito de outra identidade é ignorado aqui e recusado
+# abaixo quando é o único na HEAD. Sem allowlist (fase atual), o filtro de
+# identidade não se aplica e o aviso acima já registrou isso.
+# A fila é ordenada pelo instante do veredito (updated_at do comentário,
+# submitted_at do review): comentário antigo editado por último vale na
+# posição da edição, não na da criação.
 veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
-  --argjson revisores "$revisores_json" --arg autor "$autor_min" '
-  [ .[]
-    | select(.body and .user.login)
-    | (.user.login | ascii_downcase) as $login
-    | select(($revisores | length) == 0
-             or (($revisores | index($login)) != null and $login != $autor))
-    | {login: $login,
-       captura: ((.body | split("\n")[0])
-         | capture("^\\*\\*Veredito:\\s*(?<v>[^*]+)\\*\\*[^\\n]*HEAD[ `]*`(?<h>[0-9a-f]{7,40})`")?)}
-    | select(.captura and (.captura.h as $h | $sha | startswith($h)))
-    | [(.captura.v | gsub("^\\s+|\\s+$";"")), .login]
-  ] | last // empty | @tsv
+  --argjson revisores "$revisores_json" --arg autor "$autor_min" \
+  --argjson reviews "$reviews_json" '
+  def captura_veredito:
+    # // null: sem linha de veredito a captura é vazia, e review formal
+    # sem corpo precisa continuar na fila pelo estado (APPROVED etc.).
+    ((. // "") | split("\n")[0]
+     | (capture("^\\*\\*Veredito:\\s*(?<v>[^*]+)\\*\\*[^\\n]*HEAD[ `]*`(?<h>[0-9a-f]{7,40})`")? // null));
+  def na_head: . and (.h as $h | $sha | startswith($h));
+  def revisor_valido($login):
+    ($revisores | length) == 0
+    or (($revisores | index($login)) != null and $login != $autor);
+  [ (to_entries[]
+     | .key as $ordem | .value
+     | select(.body and .user.login)
+     | (.user.login | ascii_downcase) as $login
+     | select(revisor_valido($login))
+     | (.body | captura_veredito) as $captura
+     | select($captura | na_head)
+     | {veredito: ($captura.v | gsub("^\\s+|\\s+$";"")), login: $login,
+        tempo: (.updated_at // .created_at // ""), ordem: $ordem}),
+    ($reviews | to_entries[]
+     | .key as $ordem | .value
+     | select(.user.login and .commit_id == $sha)
+     | (.user.login | ascii_downcase) as $login
+     | select(revisor_valido($login))
+     | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED"
+              or .state == "COMMENTED")
+     | (.body | captura_veredito) as $captura
+     | {veredito: (if ($captura | na_head)
+                     then ($captura.v | gsub("^\\s+|\\s+$";""))
+                   elif .state == "APPROVED" then "Aprovado (review formal)"
+                   elif .state == "CHANGES_REQUESTED"
+                     then "Mudanças necessárias (review formal)"
+                   else empty end),
+        login: $login, tempo: (.submitted_at // ""),
+        ordem: (1000000 + $ordem)})
+  ] | sort_by([.tempo, .ordem]) | last // empty | [.veredito, .login] | @tsv
 ')"
 veredito="$(printf '%s' "$veredito_e_revisor" | cut -f1)"
 revisor="$(printf '%s' "$veredito_e_revisor" | cut -f2)"
 
 if [[ -z "$veredito" && "$revisores_json" != "[]" ]]; then
-  veredito_outra_identidade="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" '
-    [ .[]
-      | select(.body)
-      | (.body | split("\n")[0])
-      | capture("^\\*\\*Veredito:\\s*(?<v>[^*]+)\\*\\*[^\\n]*HEAD[ `]*`(?<h>[0-9a-f]{7,40})`")?
-      | select(. and (.h as $h | $sha | startswith($h)))
-    ] | length
+  veredito_outra_identidade="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
+    --argjson reviews "$reviews_json" '
+    ([ .[]
+       | select(.body)
+       | (.body | split("\n")[0])
+       | capture("^\\*\\*Veredito:\\s*(?<v>[^*]+)\\*\\*[^\\n]*HEAD[ `]*`(?<h>[0-9a-f]{7,40})`")?
+       | select(. and (.h as $h | $sha | startswith($h)))
+     ] | length)
+    + ([ $reviews[]
+         | select(.commit_id == $sha
+                  and (.state == "APPROVED"
+                       or .state == "CHANGES_REQUESTED"))
+       ] | length)
   ')"
   if [[ "$veredito_outra_identidade" -gt 0 ]]; then
     precisa "PR #$PR ($curto) tem veredito nesta HEAD, mas de identidade fora de VTX_REVISOR_LOGINS ou do próprio autor; só a identidade do revisor libera o merge (VTX-227). Recuso o merge."
   fi
 fi
 
-[[ -n "$veredito" ]] || precisa "PR #$PR ($curto) não tem veredito do revisor nesta HEAD no formato «**Veredito: …** (HEAD \`sha\`)». Recuso o merge."
+[[ -n "$veredito" ]] || precisa "PR #$PR ($curto) não tem veredito do revisor nesta HEAD no formato «**Veredito: …** (HEAD \`sha\`)» nem review formal na HEAD exata. Recuso o merge."
 
 if [[ "$veredito" == "Aprovado com ressalvas"* ]]; then
   precisa "PR #$PR tem «Aprovado com ressalvas» nesta HEAD; as ressalvas precisam ser aplicadas e pede-se veredito novo (Aprovado) na HEAD final."
@@ -139,7 +207,7 @@ if [[ "$sensivel" == "sim" ]]; then
   [[ "$veredito" == "Aprovado (aval do Samuel delegado ao Tzu)" ]] \
     || precisa "PR #$PR é sensível e o veredito nesta HEAD não é «Aprovado (aval do Samuel delegado ao Tzu)» (obtido: $veredito)."
 else
-  [[ "$veredito" == "Aprovado" ]] \
+  [[ "$veredito" == "Aprovado" || "$veredito" == "Aprovado (review formal)" ]] \
     || precisa "PR #$PR não está Aprovado nesta HEAD (obtido: $veredito)."
 fi
 
