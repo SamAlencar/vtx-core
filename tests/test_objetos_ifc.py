@@ -205,20 +205,35 @@ class TestObjetos(unittest.TestCase):
         y = self.por_id(self.o.extrair(self.f))[self.p1.GlobalId]
         self.assertEqual(y, alvo)
 
-    def test_aplicar_diferenca_remove_tipo_e_material_herdado(self):
-        # tipo null remove o tipo; materiais [] é a consequência derivada
-        # da herança perdida, não edição de campo somente leitura.
+    def test_aplicar_diferenca_remove_tipo_preserva_material_da_ocorrencia(self):
+        # O IfcOpenShell mantém a associação material na ocorrência ao
+        # desvincular o tipo; a ida e volta deve refletir o IFC real, não
+        # presumir que a remoção do tipo apaga material automaticamente.
         antes = self.o.extrair(self.f)
         depois = json.loads(json.dumps(antes))
         alvo = next(x for x in depois if x["globalid"] == self.p1.GlobalId)
         self.assertEqual(alvo["materiais"], ["Reboco", "Bloco"])
         alvo["tipo"] = None
-        alvo["materiais"] = []
         res = self.o.aplicar_diferenca(self.f, antes, depois)
         self.assertEqual(res["erros"], [])
         self.assertEqual((res["enviados"], res["alterados"]), (1, 1))
         y = self.por_id(self.o.extrair(self.f))[self.p1.GlobalId]
         self.assertEqual(y, alvo)
+
+    def test_aplicar_recusa_materiais_divergentes_apos_remover_tipo(self):
+        # Materiais não são editáveis nesta camada. Se a remoção do tipo
+        # não produzir o material declarado pelo snapshot, deve haver
+        # rollback, nunca sucesso silencioso.
+        antes = self.f.to_string()
+        lote = [{
+            "globalid": self.p1.GlobalId,
+            "tipo": None,
+            "materiais": [],
+        }]
+        res = self.o.aplicar(self.f, lote)
+        self.assertEqual(res["alterados"], 0)
+        self.assertIn("falha_aplicacao", [e["codigo"] for e in res["erros"]])
+        self.assertEqual(self.f.to_string(), antes)
 
     def test_lote_parcial_sem_andar_tipo_preserva_relacoes(self):
         # Campo ausente no lote parcial é "não mexer"; só null explícito
