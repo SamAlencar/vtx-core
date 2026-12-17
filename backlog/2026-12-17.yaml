@@ -421,6 +421,29 @@ tarefas:
       de CI). Sem A2 executada, custo, publicação, segredo, dado
       pessoal ou mudança administrativa. Produtor não mescla nem
       revisa o próprio PR.
+  - id: VTX-051
+    titulo: "Projeto piloto: execução do fluxo completo"
+    area: "Validação"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Continuação parcial em 2026-12-17: aplicada a descoberta em etapas
+      ao piloto plataforma-projetos sem responder pelo cliente. Pacote da
+      etapa 1 preparado em
+      docs/concepcao-ui/plataforma-projetos/: configuração JSON
+      específica da triagem (seis perguntas curtas), instruções de
+      preenchimento/geração, exemplo sintético separado e rotulado e teste
+      de contrato que executa scripts/formulario_concepcao_ui.py e verifica
+      o HTML gerado. Reuso do formulário e do gerador já implementados e
+      mesclados no PR #610; nenhuma cópia da ferramenta.
+      Parcial nomeada desta rodada: etapas 2 e 3 só serão configuradas e
+      geradas depois que Samuel responder a triagem real; nenhuma resposta
+      foi inferida ou atribuída a ele. O exemplo sintético não é entrada
+      para a próxima etapa. Status efetivo permanece em andamento.
+      ROADMAP sem alteração de status; paridade permanece sob o gerador
+      oficial scripts/gerar_roadmap.py e validação de CI. Sem nova A2,
+      custo, publicação, contato com terceiros, segredo ou dado real.
+      Produtor não mescla nem revisa o próprio PR.
   - id: VTX-158
     titulo: "Páginas públicas de portfólio com SEO"
     area: "Engenharia"
