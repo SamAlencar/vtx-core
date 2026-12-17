@@ -119,7 +119,9 @@ O revisor anterior foi interrompido por timeout após a correção acima,
 sem veredito; a HEAD `821f0443` foi reconferida (CI 22/22 verde, 0
 comentários) e a main havia avançado com o merge do #691/VTX-149:
 sincronização em união sem reversão (diário/mestre/frequência
-preservando VTX-149 e VTX-251; frequência 169 registros, ids únicos).
+preservando VTX-149 e VTX-251; segunda união sem reversão com a
+main pós-#694/VTX-300, que avançou durante a revisão, frequência 172
+registros, ids únicos).
 Sondagem de variantes do mesmo mecanismo, só com sintético, achou dois
 resíduos: (1) o cabeçalho do bundle era decodificado em ASCII, então
 bundle legítimo com branch não-ASCII (ex.: `correção`, comum em pt-BR)
