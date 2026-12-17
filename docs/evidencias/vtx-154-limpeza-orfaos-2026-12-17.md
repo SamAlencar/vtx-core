@@ -3,8 +3,8 @@
 Data: 17/12/2026
 Base: `main` em `cc2e37de848a0ae0b812f9a59bf5b6f2b2dbab8c`.
 Frente ChatGPT da VTX-154 respondeu citando o PR antigo #500 sem avançar;
-este pacote é do produtor subagente de Devi, em área disjunta, sem duplicar os PRs abertos
-#621 a #623, em áreas disjuntas.
+este pacote é do produtor subagente de Devi, em área disjunta, sem
+duplicar os PRs abertos 621 a 623, em áreas disjuntas.
 
 ## O que faltava executável
 
