@@ -24,11 +24,19 @@ quem produz não aprova o próprio trabalho.
 - Só chamam scripts versionados neste repositório; nenhum instala
   dependência, baixa código ou acessa a rede por conta própria.
 - O contrato (`tests/test_vtx081_skills_arsenal.py`) descobre todo o
-  conteúdo de `skills/` e valida cada bloco de comando: só
-  `python scripts/<script existente>.py` com argumentos simples,
-  só em cerca canônica ```bash; cerca com til ou indentada, bloco
-  HTML ou indentado, receita nova fora do índice e comando fora do
-  padrão falham.
+  conteúdo de `skills/` e valida cada bloco de comando contra a
+  lista permitida exata da receita (script e argumentos; só o id da
+  tarefa e as datas da coleta variam, em formato exato): script
+  existente fora da receita, o mesmo script sem a flag
+  somente-leitura e argumento livre falham, mesmo existindo no
+  repositório. Só cerca canônica ```bash; cerca com til ou
+  indentada, bloco HTML ou indentado e receita nova fora do índice
+  falham. A prosa também é conferida: URL externa, contato,
+  documento formatado, padrão de segredo, caractere invisível ou de
+  controle e link que sai do repositório ou aponta para arquivo
+  inexistente falham. Comando fora do bloco cercado, script de
+  outra receita citado na prosa e link com título, por referência
+  ou em HTML também falham.
 - Saída e código de saída são a evidência: ferramenta ausente ou
   comando que falhou nunca vira "aprovado" por presunção.
 - Receita não substitui CI nem revisão independente na HEAD exata.
