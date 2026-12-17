@@ -348,9 +348,9 @@ custo, publicação, segredo, dado real/pessoal ou mudança administrativa.
 Produtor não revisa nem mescla o próprio PR.
 
 Correção do revisor independente (17/12/2026): a main avançou com o
-merge do PR #694/VTX-300 (`6f877b6b`) durante a revisão e a branch foi
+merges dos PRs #694/VTX-300 e #693/VTX-251 (main `c2ad21b1`) durante a revisão e a branch foi
 sincronizada em união sem reversão (mestre/diário/frequência preservando
-VTX-300 e VTX-187). Sondagem sintética de variantes do mesmo mecanismo
+VTX-300, VTX-251 e VTX-187). Sondagem sintética de variantes do mesmo mecanismo
 reproduziu fail-open residual: a `nota`, único campo livre do manifesto
 (fora da allowlist exata), aceitava e-mail ofuscado (`[at]`/`arroba`),
 CPF e telefone formatados, atribuição `secretKey`, `Authorization:
