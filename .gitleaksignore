@@ -18,3 +18,7 @@ d1eb991914443368acccf37b055507aabc0500d4:tests/test_medicao_arsenal.py:generic-a
 # produtor. O teste atual monta o valor em tempo de execução; fingerprint
 # exato, sem afrouxar regra alguma.
 f260e43f81030f90d80b4315857c121408d54cd0:tests/test_vtx302_auditor_superficies.py:generic-api-key:52
+# Falso positivo histórico do PR #685 (VTX-302): JWT sintético de teste,
+# regra jwt, primeiro commit do produtor. O teste atual monta o valor em
+# tempo de execução; fingerprint exato, sem afrouxar regra alguma.
+27747aea0522d20503841819cc8a99bbb42fe64b:tests/test_vtx302_auditor_superficies.py:jwt:230

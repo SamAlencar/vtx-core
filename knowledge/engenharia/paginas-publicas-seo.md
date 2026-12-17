@@ -258,7 +258,19 @@ página.
 - [ ] Autorizações de imagem, projeto e depoimento arquivadas.
 - [ ] Teste de contrato do modelo verde:
   `tests/test_vtx158_paginas_publicas_seo.py` (JSON-LD válido, metadados
-  obrigatórios, sem dado real no modelo).
+  obrigatórios, sem dado real no modelo). O validador do modelo é
+  fail-closed: duplicata de meta, canonical, título, atributo ou chave
+  JSON-LD, URL fora de `exemplo.invalid` em qualquer grafia
+  (protocol-relative, `mailto:`, `tel:`, formulário, iframe, script,
+  meta refresh, meta de robô específico ou fora do conjunto do modelo
+  em qualquer caixa, `ping`/`manifest`/`imagesrcset`/`url()` inline,
+  URL do JSON-LD sem esquema, domínio de qualquer TLD fora do exemplo
+  e caractere zero-width partindo promessa ou dado pessoal),
+  dado pessoal ou registro profissional em qualquer formatação,
+  promessa ou superlativo visível e avaliação, preço, credencial,
+  vínculo ou chave fora do conjunto do JSON-LD (inclusive com chave
+  escapada, `@context` divergente ou domínio sem esquema) reprovam o
+  modelo, não só a ausência de campo obrigatório.
 - [ ] Aprovação de publicação do Samuel registrada (A2), com domínio e
   analytics decididos.
 
