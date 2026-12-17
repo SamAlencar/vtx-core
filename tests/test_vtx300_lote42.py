@@ -32,7 +32,7 @@ class TestVtx300Lote42(unittest.TestCase):
             if item.get("curadoria") == "pendente"
         ]
         caminhos_catalogo = [item["caminho"] for item in pendentes_lista]
-        self.assertEqual(len(pendentes_lista), 11)
+        self.assertEqual(len(pendentes_lista), 10)
         self.assertEqual(len(caminhos_catalogo), len(set(caminhos_catalogo)))
         pendentes = {item["caminho"]: item for item in pendentes_lista}
 
@@ -41,7 +41,7 @@ class TestVtx300Lote42(unittest.TestCase):
 
         caminhos_matriz = {linha["caminho"] for linha in linhas}
         self.assertEqual(len(linhas), 104)
-        # Matriz histórica de 104 = 11 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61 + 10 no lote 62 + 8 no lote 63 + 1 no lote 64;
+        # Matriz histórica de 104 = 10 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61 + 10 no lote 62 + 8 no lote 63 + 1 no lote 64 + 1 no lote 65;
         # o contrato abaixo segue valendo para os pendentes atuais.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
@@ -160,11 +160,14 @@ class TestVtx300Lote42(unittest.TestCase):
         promovidos_lote64 = {
             "knowledge/processos/fluxo-entre-agentes.md",
         }
-        self.assertEqual(caminhos_matriz, set(pendentes) | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62 | promovidos_lote63 | promovidos_lote64)
+        promovidos_lote65 = {
+            "knowledge/seguranca/lgpd-compliance.md",
+        }
+        self.assertEqual(caminhos_matriz, set(pendentes) | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62 | promovidos_lote63 | promovidos_lote64 | promovidos_lote65)
 
         for linha in linhas:
             caminho = linha["caminho"]
-            if caminho in promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62 | promovidos_lote63 | promovidos_lote64:
+            if caminho in promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62 | promovidos_lote63 | promovidos_lote64 | promovidos_lote65:
                 continue
             item = pendentes[caminho]
             with self.subTest(caminho=caminho):

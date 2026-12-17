@@ -691,9 +691,13 @@ documentos:
       nao_carregar_por_padrao: "Não carregar em sistemas web responsivos ou APIs sem aplicativo; não implica publicação em loja, assinatura ou uso de serviço pago."
   - caminho: knowledge/seguranca/lgpd-compliance.md
     tipo: guia
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #63 (merge b1a28d2), que adicionou o guia técnico de LGPD e seu teste de contrato. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): VTX-031 concluída com evidência no mestre (PR #650, merge b3f349da), origem PR #63 (merge b1a28d2) já registrada neste catálogo, tests/test_lgpd_compliance.py existente na árvore e docs/evidencias/vtx-300-lote-65-evidencia-retrospectiva-2026-12-17.md; curadoria do lote 65 da VTX-300 em 2026-12-17, maturidade experimental — limite: guia técnico de LGPD; não é parecer jurídico nem decide base legal definitiva, papéis, retenção contratual, DPA ou comunicação de incidente, que seguem com o cliente/Samuel e assessoria jurídica."
     referencias:
+      - tests/test_lgpd_compliance.py
       - knowledge/seguranca/desenvolvimento-seguro.md
       - knowledge/seguranca/isolamento-clientes.md
       - knowledge/tecnologia/modelagem-de-dados.md
