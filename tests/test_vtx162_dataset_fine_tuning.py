@@ -438,6 +438,43 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
         ):
             self.assertIn(trecho, texto)
 
+
+    def test_revisao_rotulo_concatenado_e_ofuscacao(self):
+        # Correcao do revisor: rotulo/id com token identificador mesmo
+        # concatenado, chave de segredo concatenada e ofuscacao por
+        # palavra/separador nao passam.
+        for mutar in (
+            lambda r: r["consentimento"].update(versao_termo="termo-cliente-v1"),
+            lambda r: r["metadados"].update(versao_prompt="prompt-cliente-v1"),
+            lambda r: r["metadados"].update(modelo="modelo-cliente-exemplo"),
+            lambda r: r["metadados"].update(modelo="cliente-exemplo.com"),
+            lambda r: r.update(id_registro="registrocliente123"),
+            lambda r: r["acao"]["parametros"].update(minhasenha="x"),
+            lambda r: r["acao"]["parametros"].update(tokenapi="x"),
+            lambda r: r["acao"]["parametros"].update(valor=12345678901.5),
+            lambda r: r["acao"]["parametros"].update(valor=10**12),
+        ):
+            registro = registro_consentido()
+            mutar(registro)
+            self.assertTrue(validador.validar_registro(registro))
+        for texto in (
+            "Enviar para pessoa arroba exemplo ponto com.",
+            "Documento 123_456_789_00 pediu parede.",
+            "Empresa 12_345_678_0001_90 pediu parede.",
+            "Ligar 11 3456-7890 sobre a parede.",
+            "Criar parede no CEP 01310 100.",
+            "Ver exemplo.com/caminho da parede.",
+            "Cabecalho Bearer: " + "abc12345xyz",
+            "Chave " + "ghp_" + "A" * 36,
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        # Rotulo legitimo com versao numerica nao e dominio nem nome.
+        registro = registro_consentido()
+        registro["metadados"]["modelo"] = "modelo-x/v2.1"
+        self.assertEqual(validador.validar_registro(registro), [])
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

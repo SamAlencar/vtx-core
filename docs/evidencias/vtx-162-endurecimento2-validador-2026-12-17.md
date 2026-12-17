@@ -66,3 +66,18 @@ ativa captura, não pede consentimento e não treina modelo. Sem A2
 executado, custo, publicação, segredo ou dado real/pessoal.
 Produtor não mescla nem revisa o próprio PR; revisão independente
 confere CI e veredito na HEAD final exata.
+
+## Correção do revisor independente
+
+Sondagem adversarial do revisor sobre a HEAD despachada reproduziu, só
+com sintéticos, formas que ainda passavam dentro do mesmo escopo:
+rótulo de termo/prompt/modelo e `id_registro` com token identificador
+separado ou concatenado, domínio sem caminho como modelo, chave de
+segredo concatenada (`minhasenha`, `tokenapi`), e-mail com as palavras
+`arroba`/`ponto`, CPF/CNPJ com `_` ou `/`, telefone fixo sem parênteses,
+CEP com espaço, domínio com caminho/`ftp://`, `Bearer:`/`Basic`, chave
+`ghp_…` montada em runtime nos testes, documento como número com fração
+e magnitude igual a 10^12. Correções fail-closed no mesmo validador,
+documento §4 e testes de contrato; exemplo sintético e modelo
+`modelo-x/v2.1` seguem válidos. Parcial nomeada e donos do restante
+inalterados; sem A2, custo, publicação, segredo ou dado real/pessoal.

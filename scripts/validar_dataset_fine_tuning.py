@@ -142,6 +142,8 @@ SUBSTRINGS_CHAVE_PROIBIDA = (
     "endereco", "usuario", "responsavel", "globalid", "username",
     "userid", "titular", "proprietario", "password", "secret",
     "credencial", "whatsapp", "latitude", "longitude", "apikey",
+    "senha", "token", "segredo", "cookie", "sessao", "session",
+    "bearer", "auth",
 )
 
 PADROES_IDENTIFICADOR = (
@@ -149,31 +151,55 @@ PADROES_IDENTIFICADOR = (
     (
         "email",
         re.compile(
-            r"[\w.+-]+\s*(?:@|\(arroba\)|\[arroba\])\s*[\w-]+\s*\.\s*[\w.-]+",
+            r"[\w.+-]+\s*(?:@|\(arroba\)|\[arroba\]|\barroba\b)\s*"
+            r"[\w-]+\s*(?:\.|\bponto\b)\s*[\w.-]+",
             re.IGNORECASE,
         ),
     ),
     # CPF/CNPJ com qualquer mistura de ponto, espaco, barra e hifen.
-    ("cpf_formatado", re.compile(r"\b\d{3}[.\s]\d{3}[.\s]\d{3}[-\s]\d{2}\b")),
+    (
+        "cpf_formatado",
+        re.compile(r"\b\d{3}[.\s_/]\d{3}[.\s_/]\d{3}[-\s_/]\d{2}\b"),
+    ),
     (
         "cnpj_formatado",
-        re.compile(r"\b\d{2}[.\s]\d{3}[.\s]\d{3}[/\s]\d{4}[-\s]\d{2}\b"),
+        re.compile(r"\b\d{2}[.\s_/]\d{3}[.\s_/]\d{3}[/\s_]\d{4}[-\s_/]\d{2}\b"),
     ),
     ("telefone", re.compile(r"\(\d{2}\)\s?9?\d{4}-\d{4}\b")),
-    ("url", re.compile(r"https?://|www\.", re.IGNORECASE)),
+    (
+        "url",
+        re.compile(
+            r"https?://|ftp://|www\.|\b[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}/",
+            re.IGNORECASE,
+        ),
+    ),
     ("documento_sem_formato", re.compile(r"\b\d{11}\b|\b\d{14}\b")),
-    ("telefone_sem_parenteses", re.compile(r"\b\d{2}\s?9\d{4}[- ]\d{4}\b")),
+    (
+        "telefone_sem_parenteses",
+        re.compile(r"\b\d{2}\s?9\d{4}[- ]\d{4}\b|\b\d{2}\s[2-5]\d{3}[- ]\d{4}\b"),
+    ),
     ("global_id_ifc", re.compile(r"\b[0-9A-Za-z_$]{22}\b")),
-    ("cep", re.compile(r"\b\d{5}-\d{3}\b")),
+    ("cep", re.compile(r"\b\d{5}[- ]\d{3}\b")),
     # Segredo colado no pedido/parametro tambem nao entra no dataset.
     (
         "jwt",
         re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b"),
     ),
-    ("bearer", re.compile(r"\bbearer\s+[A-Za-z0-9._-]{8,}", re.IGNORECASE)),
+    (
+        "bearer",
+        re.compile(
+            r"\bbearer\s*:?\s+[A-Za-z0-9._-]{8,}"
+            r"|\bbasic\s+[A-Za-z0-9+/=]{8,}",
+            re.IGNORECASE,
+        ),
+    ),
     (
         "chave_acesso",
-        re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{16,}\b"),
+        re.compile(
+            r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{16,}\b"
+            r"|\bghp_[A-Za-z0-9]{20,}\b|\bgithub_pat_[A-Za-z0-9_]{20,}\b"
+            r"|\bxox[baprs]-[A-Za-z0-9-]{10,}\b|\bAIza[A-Za-z0-9_-]{20,}\b"
+        ),
     ),
 )
 RE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{7,63}$")
@@ -190,7 +216,9 @@ RE_INSTANTE = re.compile(
 # sem espaco nao cabe nome de pessoa/cliente disfarcado de versao.
 RE_ROTULO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 RE_MODELO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
-RE_DOMINIO_CAMINHO = re.compile(r"^[\w-]+(\.[\w-]+)+/")
+RE_DOMINIO_CAMINHO = re.compile(
+    r"^[\w-]+(\.[\w-]+)+/|^[\w-]+(\.[\w-]+)*\.[A-Za-z]{2,}$"
+)
 # Parametro de IFC em mm nao chega a 10^12; acima disso e documento,
 # telefone ou lixo numerico, nao dimensao.
 NUMERO_MAXIMO = 10**12
@@ -249,6 +277,17 @@ def _campos_exatos(objeto, esperados, caminho, erros):
     return set(objeto) == esperados
 
 
+def _nome_identificador(valor):
+    # Token separado ou concatenado: "cliente123", "registrocliente" e
+    # "minhasenha" sao nome/segredo disfarcado, nao rotulo opaco.
+    minusculo = valor.lower()
+    tokens = set(re.split(r"[^a-z0-9]+", minusculo))
+    compacto = re.sub(r"[^a-z0-9]", "", minusculo)
+    return bool(TOKENS_CHAVE_PROIBIDA & tokens) or any(
+        trecho in compacto for trecho in SUBSTRINGS_CHAVE_PROIBIDA
+    )
+
+
 def _varrer_texto(valor, caminho, erros):
     # NFKC dobra largura cheia (arroba cheia vira @) e largura zero
     # nao esconde o identificador da varredura.
@@ -294,9 +333,9 @@ def _varrer_livre(valor, caminho, erros, profundidade=0):
     elif isinstance(valor, (int, float)):
         if isinstance(valor, float) and not math.isfinite(valor):
             erros.append(f"{caminho}:numero_nao_finito")
-        elif abs(valor) > NUMERO_MAXIMO:
+        elif abs(valor) >= NUMERO_MAXIMO:
             erros.append(f"{caminho}:numero_excedido")
-        elif float(valor).is_integer() and len(str(abs(int(valor)))) in (11, 14):
+        elif len(str(int(abs(valor)))) in (11, 14):
             # CPF/CNPJ/telefone como numero, sem formato de texto.
             erros.append(f"{caminho}:identificador_pessoal_documento_numerico")
     else:
@@ -317,7 +356,7 @@ def validar_registro(registro):
         registro["id_registro"]
     ):
         erros.append("registro.id_registro:formato_invalido")
-    elif TOKENS_CHAVE_PROIBIDA & set(registro["id_registro"].split("-")):
+    elif _nome_identificador(registro["id_registro"]):
         # Id e opaco: palavra de identificador nele e nome disfarcado.
         erros.append("registro.id_registro:identificador_no_id")
     origem = registro["origem"]
@@ -381,10 +420,7 @@ def validar_registro(registro):
             acao["funcao"]
         ):
             erros.append("acao.funcao:formato_invalido")
-        elif TOKENS_CHAVE_PROIBIDA & set(acao["funcao"].split("_")) or any(
-            trecho in acao["funcao"].replace("_", "")
-            for trecho in SUBSTRINGS_CHAVE_PROIBIDA
-        ):
+        elif _nome_identificador(acao["funcao"]):
             erros.append("acao.funcao:nome_identificador_proibido")
         if not isinstance(acao["versao_esquema_funcao"], str) or not RE_VERSAO.match(
             acao["versao_esquema_funcao"]
@@ -445,6 +481,8 @@ def validar_registro(registro):
                 consentimento["versao_termo"]
             ):
                 erros.append("consentimento.versao_termo:obrigatoria")
+            elif _nome_identificador(consentimento["versao_termo"]):
+                erros.append("consentimento.versao_termo:identificador_no_rotulo")
             else:
                 _varrer_texto(
                     consentimento["versao_termo"],
@@ -499,12 +537,16 @@ def validar_registro(registro):
             or RE_DOMINIO_CAMINHO.match(modelo)
         ):
             erros.append("metadados.modelo:texto_invalido")
+        elif isinstance(modelo, str) and _nome_identificador(modelo):
+            erros.append("metadados.modelo:identificador_no_rotulo")
         elif isinstance(modelo, str):
             _varrer_texto(modelo, "metadados.modelo", erros)
         if not _texto(metadados["versao_prompt"], 1, 40) or not RE_ROTULO.match(
             metadados["versao_prompt"]
         ):
             erros.append("metadados.versao_prompt:texto_invalido")
+        elif _nome_identificador(metadados["versao_prompt"]):
+            erros.append("metadados.versao_prompt:identificador_no_rotulo")
         else:
             _varrer_texto(metadados["versao_prompt"], "metadados.versao_prompt", erros)
         retencao = _data(metadados["retencao_ate"])

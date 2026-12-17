@@ -125,7 +125,8 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    Modelo IFC inteiro, arquivo original e histórico de conversa não entram
    no dataset.
 4. **Varredura automática.** O validador recusa padrão de e-mail (também
-   espaçado, com `(arroba)`, largura cheia ou caractere invisível no meio),
+   espaçado, com `(arroba)` ou a palavra `arroba`/`ponto`, largura cheia ou
+   caractere invisível no meio),
    CPF/CNPJ com qualquer mistura de separador ou sem formato — inclusive
    como número JSON, sem formato de texto —, telefone com ou sem
    parênteses, CEP, URL com ou sem esquema (`www.`), GlobalId IFC de 22
@@ -135,8 +136,10 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    `token`, `api_key`, `password`, `secret`, `credencial`, `whatsapp`,
    `latitude` etc.) em qualquer nível de parâmetros e propriedades, além
    de identificador em versão de termo/prompt, modelo, nome de função e
-   `id_registro`. Versão de termo/prompt e modelo são rótulos sem espaço,
-   não texto livre, e endpoint não é nome de modelo. Erro devolve caminho
+   `id_registro`, inclusive token concatenado (`registrocliente`,
+   `minhasenha`). Versão de termo/prompt e modelo são rótulos sem espaço
+   nem token identificador, não texto livre, e domínio/endpoint não é
+   nome de modelo. Erro devolve caminho
    e código, nunca o valor recusado — nem nome de campo fora do esquema
    que possa ser o próprio identificador.
 5. **Revisão humana amostral.** Texto livre pode identificar sem padrão
