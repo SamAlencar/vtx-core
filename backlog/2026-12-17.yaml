@@ -1100,3 +1100,57 @@ tarefas:
       mudança administrativa. ROADMAP sem diff esperado (status e
       contagem inalterados), regeneração só pelo gerador oficial.
       Produtor não mescla nem revisa o próprio PR.
+
+  - id: VTX-300
+    titulo: "Metadados de maturidade e descoberta da base de conhecimento"
+    area: "Base de Conhecimento"
+    status: "em andamento"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Parcial nomeada (não concluída), lote 65 sobre a main
+      862f79ad do vtx-core (nenhum PR aberto ao fechar a
+      produção; VTX-076 com frente do ChatGPT, área
+      disjunta não tocada). Decisão A2-2026-003 de
+      Samuel: evidência retrospectiva verificável em lotes,
+      sem inventar metadado e sem critério frouxo. Promovido
+      somente o registro liberado pelo fechamento da VTX-031
+      (PR #650, merge b3f349da, mestre concluído):
+      knowledge/seguranca/lgpd-compliance.md, com origem já
+      registrada no catálogo (PR #63, merge b1a28d2), teste
+      existente tests/test_lgpd_compliance.py referenciado,
+      proprietário agente-orquestrador como ato de curadoria
+      datado de 2026-12-17, maturidade experimental com
+      limite nomeado (guia técnico; não é parecer jurídico
+      nem decide base legal, papéis, retenção, DPA ou
+      incidente) e revisão em 30 dias. Contagem: 143
+      registros, 133 completos, 10 pendentes, 0 sem
+      registro; matriz histórica do lote 36 preservada
+      (104 = 10 pendentes + promovidos dos lotes 53 a 65) e
+      testes históricos atualizados sem apagar relatórios.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-300-lote-65-evidencia-retrospectiva-2026-12-17.md,
+      INDEX atualizado, teste dedicado
+      tests/test_vtx300_lote65.py e frequência do produtor
+      registrada. Restam 10 bloqueados preservados intactos:
+      6 exclusões de escopo da matriz do lote 36 (dono:
+      Samuel revogar) e 4 registros de tarefas não
+      concluídas (VTX-251, VTX-147, VTX-292 e VTX-285; dono:
+      cada tarefa fechar com evidência). ROADMAP sem diff
+      esperado (status, título e entregável inalterados),
+      paridade do gerador oficial a conferir no gate de
+      qualidade. Ruff indisponível no ambiente do produtor
+      e suíte completa não rodada localmente (declarado;
+      lint e CI integral na HEAD exata). Sem A2 executada,
+      custo, publicação, segredo, dado real/pessoal ou
+      mudança administrativa. VTX-300 segue parcial/em
+      andamento, sujeita a CI verde e veredito independente
+      na HEAD final exata. Produtor não mescla nem revisa o
+      próprio PR.
+      Correção do revisor independente: HEAD despachada
+      5586b6b0 tinha unittest+ci-required vermelhos —
+      contagem atual defasada (143/132/11) nos testes
+      VTX-158/VTX-161/VTX-162 atualizada para 143/133/10
+      e responsavel do diário corrigido para
+      agente-orquestrador (papel com agents/orquestrador.md;
+      agente-produtor-vtx recusava o pacote de contexto).
+      Sem ampliar escopo; parcial nomeada preservada.
