@@ -379,9 +379,9 @@ tarefas:
   fase: F5
   area: Base de Conhecimento
   prioridade: 65
-  status: a fazer
+  status: concluído
   entregavel: knowledge/seguranca/lgpd-compliance.md
-  notas: 'Critério de aceite (auditoria §7, ajustado): checklist LGPD aplicado ao PRD do med-hub, com base legal por dado. DPA e contrato com cliente pagante são dependência externa (agentes de vendas/jurídico), não tarefa deste repositório.'
+  notas: 'Critério de aceite (auditoria §7, ajustado): checklist LGPD aplicado ao PRD do med-hub, com base legal por dado. DPA e contrato com cliente pagante são dependência externa (agentes de vendas/jurídico), não tarefa deste repositório. Reconciliação 2026-12-17: aceite já entregue e mesclado no PR #63 (merge b1a28d29, merged=true reverificado pela API; diário de 2026-12-05 concluído; checklist da seção 3 do entregável aplicado ao PRD do med-hub com base legal por dado, 9 linhas da seção 8 do PRD); o mestre estava defasado em a fazer e foi reconciliado para concluído sem apagar o histórico. Evidência com declaração de reuso em docs/evidencias/vtx-031-reconciliacao-2026-12-17.md. O registro do catálogo da VTX-300 fica liberado para promoção em lote próprio daquela tarefa.'
 - id: VTX-032
   titulo: Documentação técnica (docs-as-code)
   fase: F5
