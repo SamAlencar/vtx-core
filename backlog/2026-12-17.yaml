@@ -36,3 +36,9 @@ tarefas:
       mudam por esta tarefa). Sem A2 executado, custo, publicação
       nova, segredo, dado real/pessoal ou mudança de visibilidade.
       Produtor não mescla nem revisa o próprio PR.
+      Revisão independente em 2026-12-17: índices dos produtos
+      aprovados como parcial nomeada e mesclados (med-hub PR #6,
+      merge 05f0ab92; plataforma-projetos PR #11, merge 7fa44ca0),
+      diffs conferidos sem conteúdo interno copiado; este PR
+      sincronizado com a main 9e52d10a (VTX-147 preservada),
+      ROADMAP em paridade com o gerador (37 pendentes).
