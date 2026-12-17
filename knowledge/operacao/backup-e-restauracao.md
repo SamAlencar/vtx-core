@@ -135,6 +135,55 @@ sobrescreve a ref correspondente no espelho na execução seguinte, e o `gc` pod
 descartar os commits antigos. Só os bundles anteriores preservam esse estado:
 a proteção contra force push depende da retenção dos bundles.
 
+## Monitoramento de falhas e defasagem
+
+Backup que parou de rodar em silêncio é o modo de falha mais comum. O mesmo
+script monitora o destino em modo somente-leitura, sem apagar nem corrigir
+nada:
+
+    python scripts/backup.py --verificar --destino /volume-externo/vtx-backups --manifesto /caminho/seguro/repositorios.txt --idade-maxima-horas 72
+
+- Saída JSON sanitizada (nomes, idades e alertas; sem caminho nem URL) e
+  código de saída 0 somente quando saudável; qualquer alerta sai 1, para
+  agendador ou rotina de conferência tratar como falha.
+- Alerta quando: destino ausente; nenhum relatório reconhecido; relatório
+  mais recente corrompido/incompleto, defasado ou com data futura;
+  repositório do manifesto fora do último relatório; última execução com
+  falha registrada; integridade/restauração não registradas; bundle citado
+  ausente ou com tamanho divergente do relatório; snapshot defasado ou no
+  futuro; bundle datado mais novo que o relatório (execução interrompida
+  antes de gravar o relatório).
+- A idade máxima padrão de 72 horas acompanha a frequência proposta da
+  classe A (dia útil com alteração, cobrindo um fim de semana); é limiar de
+  alerta operacional, não meta de RPO. Samuel pode apertar o limiar ao
+  aprovar metas por classe.
+- O monitoramento só prova que o destino informado tem relatório e bundle
+  recentes e íntegros no tamanho registrado. Não prova que o destino é
+  externo/independente, nem substitui o ensaio de restauração.
+
+## Inventário e cobertura de ativos fora do Git
+
+O bundle cobre só a classe A. Para as demais, a cobertura definida é a
+abaixo; "definida" não significa ativa: cada linha só vira proteção real
+quando o mecanismo roda sobre ativo real e gera evidência sanitizada.
+
+| Ativo fora do Git | Classe | Mecanismo de cópia definido | Evidência esperada | Dono | Estado |
+|---|---|---|---|---|---|
+| Rulesets/proteção de branch, permissões e configurações do repositório | B | Retrato versionado reconciliado com a API (ex.: `.github/rulesets/`) | Diff retrato × estado vivo sem divergência | Agente, com mudança administrativa só por Samuel | Parcial: retrato existe; reconciliação periódica não agendada |
+| Workflows e definições de Actions | B | Já versionados em `.github/workflows/` no próprio Git | Bundle da classe A cobre o arquivo | Agente | Coberto como código; histórico de runs não |
+| Secrets e variáveis de Actions/ambiente | B/E | Nunca copiar valor; inventário só de nomes/escopo, valor permanece no cofre (Bitwarden) e no provedor | Lista de nomes conferida, sem valor | Samuel | Não executado; exige conferência na conta |
+| Issues, PRs, comentários e revisões | C | Exportação somente-leitura via API para arquivo no destino externo, sem dado pessoal além do já público/interno autorizado | Exportação datada com contagens por repositório | Agente, após destino existir | Definido, não implementado |
+| Releases e anexos/binários | C | Download dos anexos para o destino externo junto da exportação | Lista de releases com tamanho e hash | Agente, após destino existir | Definido, não implementado |
+| Wiki do repositório | D | É um repositório Git separado (`<repo>.wiki.git`): entrar no manifesto como repositório próprio quando existir | Bundle próprio no relatório | Agente | Definido; conferir existência por repositório |
+| Objetos Git LFS | D | `git lfs fetch --all` no espelho antes do bundle, ou cópia do armazenamento LFS; bundle sozinho não carrega o conteúdo | Contagem/tamanho de objetos LFS no relatório | Agente | Não implementado; nenhum uso de LFS confirmado |
+| Documentos de gestão e arquivos de projeto fora do Git | D | Cópia versionada ou criptografada conforme classificação do projeto | Inventário por projeto com destino | Responsável pelo projeto | A definir por projeto |
+| Bases de dados e dados de clientes | E | Backup nativo/criptografado do provedor, segregado, fora deste script | Ensaio de restauração do provedor | Samuel/projeto | Fora do escopo do script |
+
+Regra de fechamento: nenhuma classe B–E pode ser declarada coberta por
+analogia com a classe A. Cada uma fecha com a evidência da própria linha, e
+custo novo, conta nova ou cópia de dado pessoal/cliente exigem decisão de
+Samuel antes.
+
 ## Ensaio e evidências
 
 Cada execução registra data/hora, duração total e por repositório, escopo,
@@ -152,6 +201,9 @@ explicitamente — seguido de `git fsck --full --strict` e
 `git bundle verify`. Evidência e limites:
 `docs/evidencias/vtx-251-ensaio-restauracao-2026-12-16.md`; regressão em
 `tests/test_backup.py`. Manifesto real, destino externo e metas de RPO/RTO
-seguem pendentes (custo é A2).
+seguem pendentes (custo é A2). Monitoramento de falhas/defasagem
+(`--verificar`) e inventário/cobertura fora do Git entregues em
+2026-12-17 (parcial nomeada):
+`docs/evidencias/vtx-251-monitoramento-inventario-2026-12-17.md`.
 
 Backup sem ensaio de restauração é esperança, não backup.

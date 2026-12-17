@@ -688,3 +688,38 @@ tarefas:
       revisão. Nenhuma configuração administrativa alterada; sem
       custo, publicação, segredo ou dado real. Produtor não
       mescla nem revisa o próprio PR.
+  - id: VTX-251
+    titulo: "Backup e restauração testada do núcleo e dos clientes"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main ab5eb598; único PR
+      aberto conferido antes de escrever era o #640 VTX-227, em área
+      disjunta (VTX-282, VTX-300 e VTX-302 em outras frentes, não
+      duplicadas). Restante executável sem A2 entregue inteiro:
+      monitoramento de falhas/defasagem somente-leitura em
+      scripts/backup.py --verificar (fail-closed, JSON sanitizado sem
+      caminho nem URL, saída 1 com alerta: destino/relatório ausente,
+      relatório corrompido/defasado/no futuro, repositório esperado fora
+      do último relatório, falha registrada, integridade não registrada,
+      bundle ausente ou divergente, snapshot defasado, bundle mais novo
+      que o relatório) e inventário/cobertura de ativos fora do Git por
+      classe B–E em knowledge/operacao/backup-e-restauracao.md
+      (mecanismo, evidência esperada, dono e estado por ativo; nenhuma
+      classe declarada coberta por analogia). Plano atualizado, 4 testes
+      novos em tests/test_backup.py (18/18 local), ensaio sintético real
+      pela CLI (backup ok, verificar saudável saída 0, limiar forçado com
+      alerta saída 1) e evidência com declaração de reuso em
+      docs/evidencias/vtx-251-monitoramento-inventario-2026-12-17.md.
+      Ruff indisponível no ambiente do produtor e suíte completa não
+      executada localmente (declarado; CI integral na HEAD exata).
+      Pendências nomeadas dono Samuel: manifesto real e destino externo
+      independente (espelho privado gratuito já decidido, sem custo novo;
+      criar repositório/conta ou mudar visibilidade é dele), metas de
+      RPO/RTO por classe, ativação das classes B–E com evidência própria
+      e restauração operacional completa documentada com desvios.
+      ROADMAP sem diff esperado (status, título e entregável
+      inalterados), paridade do gerador a conferir na revisão. Sem
+      custo, conta, publicação, segredo, dado pessoal ou mudança
+      administrativa. Produtor não mescla nem revisa o próprio PR.
