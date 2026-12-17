@@ -1168,12 +1168,12 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 110
-  status: a fazer
+  status: em andamento
   tamanho: P
   entregavel: 'vtx-acompanhamento/docs/relatorio-mvp.md'
   depende_de:
   - VTX-093
-  notas: 'Etapas 5 a 6 do mvp-poc. Portão: Samuel decide. Avaliar se Supabase + auth se justifica. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Etapas 5 a 6 do mvp-poc. Portão: Samuel decide. Avaliar se Supabase + auth se justifica. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Parcial nomeada em 2026-12-17: preparação completa no vtx-acompanhamento — docs/relatorio-mvp.md (relatório modelo e roteiro dos cinco dias úteis com critérios H1-H4 do PRD, pré-condições, matriz continuar/pivotar/parar e decisão em branco), avaliador fail-closed gerador/relatorio_mvp.py, exemplo sintético data/relatorio-mvp.synthetic.json (não evidência de uso), 13 testes novos e evidência com reuso; evidência aqui em docs/evidencias/vtx-094-relatorio-mvp-preparacao-2026-12-17.md. Falta a semana de uso real com dado real atrás do Access (depende da VTX-096, publicação protegida e teste negativo, dono Samuel) e a decisão continuar/pivotar/parar de Samuel; H4 não avaliada sem aprovação específica de publicação e VTX-097 operacional segue bloqueada até a decisão de continuar. Sem A2 novo, custo, publicação, segredo ou dado real.'
 - id: VTX-097
   titulo: 'Plataforma: incluir projetos de cliente e outros repositórios'
   fase: F11

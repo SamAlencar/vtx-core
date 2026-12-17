@@ -309,3 +309,38 @@ tarefas:
       conferir na revisão. Sem A2 executado, custo, publicação,
       assinatura, cobrança, segredo ou dado real/pessoal.
       Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-094
+    titulo: "Plataforma: uso real por uma semana e decisão continuar ou pivotar"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main a7564151 do
+      vtx-core (VTX-083 mesclada durante a produção e preservada) e a main 1c0180d3 do vtx-acompanhamento; único PR aberto ao despachar era o #628
+      (VTX-083, mesclado durante a produção), nenhum no
+      acompanhamento; PR #629 (VTX-161) em área disjunta, não
+      duplicado. Preparação completa entregue no
+      SamAlencar/vtx-acompanhamento: docs/relatorio-mvp.md com
+      relatório modelo e roteiro de avaliação das etapas 5-6 do
+      mvp-poc (pré-condições, tabela dos cinco dias úteis
+      consecutivos, critérios H1-H4 e apetite de R$ 0 já aprovados
+      por Samuel em 14/12/2026 no PRD, H4 fora da semana sem
+      aprovação de publicação, custo/débitos, critério de Supabase
+      + auth, matriz continuar/pivotar/parar/incompleto com
+      consequências para a VTX-097, resultado vazio e decisão em
+      branco), avaliador fail-closed gerador/relatorio_mvp.py que
+      aplica os limiares do PRD e só sugere a recomendação, exemplo
+      sintético data/relatorio-mvp.synthetic.json (dias 4/5/3/6/4,
+      amostra 20/20, timestamp 6/6; não evidência de uso), 13
+      testes novos (suíte do acompanhamento 91/91 local) e
+      evidência com declaração de reuso nos dois repositórios.
+      Falta, com donos: semana de uso real com dado real atrás do
+      Access e registro diário (Samuel; depende da VTX-096,
+      publicação protegida e teste negativo, dono Samuel) e a
+      decisão continuar/pivotar/parar com destino do código
+      (portão de Samuel). H4 não avaliada; VTX-097 operacional
+      segue bloqueada até a decisão de continuar. ROADMAP somente
+      pelo gerador oficial (status a fazer para em andamento;
+      pendentes não mudam). Sem A2 novo, custo, publicação,
+      segredo ou dado real. Produtor não mescla nem revisa o
+      próprio PR.
