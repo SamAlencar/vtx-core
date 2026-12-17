@@ -9,6 +9,7 @@
 4. **Lotes pequenos.** Tarefas e PRs pequenos reduzem retrabalho e risco (DORA).
 5. **Humano no controle.** Samuel aprova escopo, publicação em produção, gastos e qualquer comunicação externa.
 6. **Contexto mínimo.** Cada agente carrega só a definição do seu papel, o artefato de entrada e os documentos da base que a tarefa pede.
+7. **Contrato entre fatias tem dono.** Antes de despachar frentes paralelas que vão se costurar, o Orquestrador nomeia o dono do contrato entre fatias e registra o contrato como artefato (lição da retrospectiva do piloto VTX-051, VTX-052).
 
 A stack de cada tipo de projeto está na [matriz ferramenta × fluxo](../ferramentas/README.md#matriz).
 
@@ -36,6 +37,53 @@ As etapas 4, 5 e 5.5 se repetem por issue até o backlog do incremento acabar (c
 - **Devolução:** se a entrada estiver incompleta, o agente devolve à etapa anterior com a pergunta específica, sem adivinhar requisito.
 - **Limite de tentativas:** após 2 ciclos de retrabalho na mesma issue, o Orquestrador escala ao Samuel ou ao Arquiteto.
 
+## 3.1 Contrato entre fatias (antes do despacho paralelo)
+
+Quando duas ou mais frentes produzem fatias que serão integradas, o
+despacho só acontece depois de registrado, num artefato único com dono
+nomeado (Orquestrador ou Arquiteto), o contrato entre fatias:
+
+- **Representação única de entidade compartilhada:** uma só forma
+  canônica para cada entidade que cruza fatias (campos, tipos,
+  serialização), reutilizada por todas; conversão entre representações
+  é código de costura nomeado, nunca convenção inventada na integração.
+- **Identidade e isolamento transversais:** toda fatia recebe e impõe
+  o escopo (tenant/ator) na própria API; autor nunca é texto livre.
+  Isolamento é requisito transversal testado em cada fatia com
+  tentativa cruzada que falha fechada, não propriedade só da costura
+  nem de uma fatia só.
+- **Unidades, relógio, ids e erros comuns:** unidade conferida e
+  convertida entre entrada, modelo e saída; um só formato de instante
+  (com fuso); esquema de ids sem colisão entre escopos; hierarquia de
+  erros nomeados com base comum e código estável.
+- **Transação e idempotência entre elos:** sequência de escritas que
+  precisa valer junta é desenhada como transação ou compensação
+  nomeada; repetir uma operação não debita nem sobrescreve decisão já
+  tomada em silêncio.
+- **Política de produto decidida antes:** matriz de papéis, segregação
+  (quem gera não aprova) e aprovação humana são decisão registrada no
+  contrato, não escolha da fatia de integração.
+
+Sem esse contrato, áreas disjuntas evitam conflito de arquivos, mas o
+atrito migra para a costura, como mostrou o piloto VTX-051.
+
+## 3.2 Checklist de revisão (itens do piloto VTX-051)
+
+Além do aceite e do CI, o revisor independente confere, quando
+aplicável ao diff:
+
+- [ ] Números inválidos rejeitados na fronteira: NaN e infinito não
+      entram em cálculo, diff, quantitativo nem persistência
+- [ ] Aprovação humana não forjável: status/decisão não podem ser
+      alterados pelo chamador; a API devolve cópias, nunca referência
+      viva de objeto com estado de aprovação
+- [ ] Regeneração e repetição idempotentes: gerar de novo não debita
+      de novo nem sobrescreve proposta/registro já decidido
+- [ ] Isolamento testado na fatia: tentativa cruzada entre escopos
+      falha fechada, inclusive conhecendo os ids do outro escopo
+- [ ] Entidade compartilhada na representação única do contrato, sem
+      conversão improvisada nem campo recuperado por convenção
+
 ## 4. Coordenação
 - **Quadro único:** issues no GitHub com rótulos de etapa (`requisitos`, `arquitetura`, `dev`, `qa`, `deploy`) e de papel. O backlog diário alimenta o painel.
 - **Limite de trabalho em andamento (WIP):** no máximo 1 tarefa ativa por agente; o Orquestrador só puxa nova tarefa quando a anterior sai da etapa.
@@ -53,6 +101,7 @@ Pedido: "sistema de agendamento para clínica". Triagem → tipo *sistema web*. 
 - [ ] PRD aprovado pelo Samuel
 - [ ] Arquitetura e ADRs revisados
 - [ ] Issues pequenas, com critérios de aceite e dono
+- [ ] Contrato entre fatias registrado com dono nomeado antes do despacho paralelo (representação única, isolamento transversal, unidades/relógio/ids/erros, transação/idempotência)
 - [ ] QA verificou os critérios de aceite e registrou evidências
 - [ ] Revisão independente aprovou a HEAD exata; comentário do autor não conta como aprovação; identidade diferente é meta futura (VTX-227)
 - [ ] CI e conversas obrigatórias resolvidos; na fase atual o verificador autorizado mescla, na fase futura a integração é automática
