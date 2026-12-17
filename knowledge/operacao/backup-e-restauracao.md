@@ -30,7 +30,12 @@ O script `scripts/backup.py` executa, para cada repositório listado:
 
 URLs HTTP(S) com usuário/senha/token são rejeitadas para impedir que credenciais
 sejam gravadas em relatórios ou mensagens. Use autenticação Git já configurada
-no ambiente (Credential Manager ou SSH agent).
+no ambiente (Credential Manager ou SSH agent). O manifesto também recusa nome
+duplicado só por caixa (`Teste`/`teste` colidiriam em sistema de arquivos
+insensível a caixa), usuário/host/caminho começando com `-` (opção disfarçada de
+origem), porta inválida (inclusive `ssh://git@host:99999/...`, que não
+casa com a forma SCP sem esquema), `file://` com host remoto ou usuário e
+espaço/barra invertida fora de caminho local.
 
 Exemplo de manifesto local:
 
@@ -98,8 +103,10 @@ O relatório JSON por repositório registra:
 - `rto_observado_segundos`: tempo medido desde imediatamente antes da
   criação do diretório temporário até depois de sua limpeza, incluindo clone
   do bundle, `git fsck`, comparação de todas as refs e remoção do temporário;
-- `bundle_bytes` e `integridade`: tamanho do snapshot e resultado das
-  verificações `bundle verify` + `fsck`.
+- `bundle_bytes`, `bundle_sha256` e `integridade`: tamanho, SHA-256 do
+  arquivo do snapshot e resultado das verificações `bundle verify` + `fsck`.
+  O hash é o que permite ao monitoramento provar que o conteúdo no destino
+  ainda é o snapshot registrado, e não só um arquivo do mesmo tamanho.
 
 A duração total do processo e a duração por repositório continuam registradas
 separadamente. Um repositório sem commits alcançáveis não gera bundle válido:
@@ -124,7 +131,9 @@ o relatório JSON lista `retencao.removeria` sem apagar nada. Só com
 `--aplicar-retencao` os bundles fora da retenção são removidos — nunca o
 mais recente, nunca o snapshot recém-criado, nunca arquivo de outro
 repositório ou com nome não reconhecido (preservado e listado em
-`nao_reconhecidos_preservados`). Janelas são ajustáveis por
+`nao_reconhecidos_preservados`). Link simbólico — inclusive pendurado — não
+conta como snapshot: não é o "mais recente" que autoriza apagar os bundles
+reais antigos, e é preservado e listado como não reconhecido. Janelas são ajustáveis por
 `--retencao-diarios/--retencao-semanais/--retencao-mensais` (mínimo de
 1 diário; política inválida falha antes de qualquer backup). A cópia para
 armazenamento externo continua dependendo de destino e decisão próprios. A atualização do
@@ -153,13 +162,23 @@ nada:
   ausente ou com tamanho divergente do relatório; snapshot defasado ou no
   futuro; bundle datado mais novo que o relatório (execução interrompida
   antes de gravar o relatório).
+- Evidência inconsistente não declara saúde: chave JSON duplicada ou
+  constante `NaN`/`Infinity` no relatório; instante fora do formato canônico
+  que o script grava (data só, formato básico, espaço ou sem fuso); campo
+  `executado_em`/`snapshot_em` divergente do carimbo do nome do arquivo
+  (relatório/bundle antigos no nome com campos recentes alertam, e a idade
+  usa o carimbo mais antigo); relatório ou bundle como link simbólico;
+  `bundle_bytes` não inteiro; `bundle_sha256` ausente ou divergente do
+  conteúdo atual. Relatório gravado antes do campo de hash alerta
+  `bundle_sem_hash` até a próxima execução do backup gravá-lo.
 - A idade máxima padrão de 72 horas acompanha a frequência proposta da
   classe A (dia útil com alteração, cobrindo um fim de semana); é limiar de
   alerta operacional, não meta de RPO. Samuel pode apertar o limiar ao
   aprovar metas por classe.
 - O monitoramento só prova que o destino informado tem relatório e bundle
-  recentes e íntegros no tamanho registrado. Não prova que o destino é
-  externo/independente, nem substitui o ensaio de restauração.
+  recentes, consistentes entre nome e campos, e com conteúdo idêntico ao
+  SHA-256 registrado. Não prova que o destino é externo/independente, nem
+  substitui o ensaio de restauração.
 
 ## Inventário e cobertura de ativos fora do Git
 
@@ -205,5 +224,9 @@ seguem pendentes (custo é A2). Monitoramento de falhas/defasagem
 (`--verificar`) e inventário/cobertura fora do Git entregues em
 2026-12-17 (parcial nomeada):
 `docs/evidencias/vtx-251-monitoramento-inventario-2026-12-17.md`.
+Endurecimento fail-closed do monitoramento/retenção/manifesto (hash do
+bundle, consistência nome × campos, JSON estrito, link simbólico não conta
+como snapshot) também em 2026-12-17, parcial nomeada:
+`docs/evidencias/vtx-251-endurecimento-monitoramento-2026-12-17.md`.
 
 Backup sem ensaio de restauração é esperança, não backup.
