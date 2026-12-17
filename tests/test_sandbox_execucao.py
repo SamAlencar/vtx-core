@@ -53,7 +53,7 @@ class TestSandboxExecucao(unittest.TestCase):
         self.assertEqual(code, 0)
         run_command = next(command for command, _ in calls if command[1] == "run")
         for flag in (
-            "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
+            "--pull=never", "--no-healthcheck", "--network=none", "--read-only", "--cap-drop=ALL",
             "--security-opt=no-new-privileges:true", "--pids-limit=64",
             "--memory=256m", "--memory-swap=256m", "--shm-size=16m",
             "--cpus=1", "--user=65532:65532",
