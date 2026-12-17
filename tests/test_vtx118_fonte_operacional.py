@@ -83,6 +83,22 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
             ids.count("2026-12-17-vtx-118-produtor-endurecimento-fonte"), 1
         )
 
+    def test_frequencia_do_revisor_registrada(self) -> None:
+        linhas = (
+            RAIZ / "registro" / "frequencia-acesso" / "2026-12.jsonl"
+        ).read_text(encoding="utf-8").splitlines()
+        registros = [json.loads(linha) for linha in linhas if linha.strip()]
+        revisor = [
+            r for r in registros
+            if r["id"] == "2026-12-17-vtx-118-revisor-reconciliacao"
+        ]
+        self.assertEqual(len(revisor), 1)
+        self.assertEqual(revisor[0]["pr"], 687)
+        self.assertEqual(revisor[0]["papel"], "revisor")
+        self.assertEqual(revisor[0]["resultado"], "aprovado")
+        self.assertEqual(revisor[0]["sucesso_fluxo"]["ci"], "verde")
+        self.assertEqual(revisor[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
+
 
 if __name__ == "__main__":
     unittest.main()
