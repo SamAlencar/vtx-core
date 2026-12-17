@@ -69,3 +69,31 @@ tarefas:
       mudança administrativa. ROADMAP somente pelo gerador oficial.
       Esta reconciliação aguarda revisão independente; quem a
       produziu não a mescla.
+
+  - id: VTX-081
+    titulo: "Skills: receitas curtas que usam o arsenal de scripts"
+    area: "Integração Cursor"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main cc2e37de.
+      Refinamento da dependência VTX-077 cancelada: receitas em
+      skills/ somente dos scripts existentes — partida-e-contexto
+      (doctor, partida --check-only, proxima_tarefa,
+      pacote_contexto), verificacao-rapida (verificar --base main),
+      validacao-documental (validar_backlog, verificar_links,
+      validar_index, validar_catalogo, gerar_roadmap só pelo
+      gerador) e medicao-de-uso (arsenal/medir_uso), com índice,
+      regras de fail-closed e teste de contrato
+      tests/test_vtx081_skills_arsenal.py. Evidência em
+      docs/evidencias/vtx-081-skills-arsenal-2026-12-17.md, com
+      declaração de reuso. Falta uma receita por script futuro:
+      VTX-078 revisao.py, VTX-079 seguranca.py e VTX-080
+      prontidao_deploy.py, todos após a coleta da VTX-076 até
+      2027-01-13; VTX-077 cancelada não gera receita de scaffold.
+      Status aguardando por dependência externa; ROADMAP sem diff
+      porque status, título e entregável não mudam (revisor confere
+      paridade com o gerador). Classe sensível (skill nova): PR com
+      etiqueta "precisa do Samuel", CI verde e revisão independente
+      na HEAD exata. Sem A2 executado, custo, publicação, segredo ou
+      dado real. Produtor não mescla nem revisa o próprio PR.

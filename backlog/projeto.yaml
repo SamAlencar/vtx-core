@@ -772,7 +772,7 @@ tarefas:
   - VTX-078
   - VTX-079
   - VTX-080
-  notas: 'Receitas curtas para o Cursor e para os agentes chamarem os scripts do arsenal. O gatilho de 3 clientes foi removido pela decisão A2-2026-001; permanece aguardando porque depende de VTX-077, cancelada, exigindo decisão de escopo/refinamento antes de criar as receitas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Parcial nomeada entregue em 2026-12-17 (não concluída): refinamento da dependência VTX-077 cancelada — receitas curtas em skills/ somente dos scripts existentes (partida-e-contexto, verificacao-rapida, validacao-documental, medicao-de-uso), índice com regras e pendências, teste de contrato tests/test_vtx081_skills_arsenal.py e evidência docs/evidencias/vtx-081-skills-arsenal-2026-12-17.md. Restante aguardando a coleta da VTX-076 até 2027-01-13 e os scripts de VTX-078 (revisao.py), VTX-079 (seguranca.py) e VTX-080 (prontidao_deploy.py): uma receita por script quando cada um fechar, sem documentar comando inexistente. VTX-077 cancelada não gera receita de scaffold. Status permanece aguardando por dependência externa; ROADMAP sem diff (status, título e entregável inalterados).'
 - id: VTX-082
   titulo: 'Adotar o formato-fonte de agentes e os exportadores compartilhados'
   fase: F10
@@ -1179,12 +1179,12 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 111
-  status: em andamento
+  status: a fazer
   tamanho: M
   entregavel: 'vtx-acompanhamento/gerador/'
   depende_de:
   - VTX-094
-  notas: 'Parcial nomeada em 2026-12-17: catálogo sintético de projetos/múltiplos repositórios mesclado no vtx-acompanhamento PR #13 (merge 0f8a226e); inclusão operacional de clientes segue bloqueada pela VTX-094 (portão continuar/pivotar de Samuel). Projetos por código/apelido, sem dados pessoais (LGPD). A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Projetos por código/apelido, sem dados pessoais (LGPD). A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-119
   titulo: 'Bibliotecas e recursos para agentes: processo e registro'
   fase: F12
