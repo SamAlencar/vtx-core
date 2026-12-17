@@ -63,6 +63,50 @@ conta GitHub `SamAlencar` e todos os cabeçalhos consultados registram
 "Veredito: Mudanças necessárias". Portanto, não há base verificável para
 contar aprovações independentes a partir desses registros.
 
+
+### Walkthrough reproduzível nos dois editores (VTX-285, 17/12/2026)
+
+Roteiro idêntico para Cursor e VS Code, para a evidência real ser comparável.
+A tarefa de ensaio é sintética e descartável (corrigir uma frase em documento
+de exemplo, com teste de contrato), sem segredo, dado real, custo ou
+publicação. Quem executa é Samuel, nos editores dele (piloto VTX-279); este
+roteiro não é a execução.
+
+1. Abrir o repositório no editor e registrar o que carregou e o que não
+   carregou (regras, prompts, tasks), com versão do editor e data/hora UTC
+   de início. Diferença de carregamento vira tarefa, não se corrige no ato.
+2. Pedir em linguagem natural, com o mesmo texto nos dois editores:
+   "execute a tarefa de ensaio do walkthrough VTX-285 e abra o PR".
+   Anotar o instante do pedido: é o marco zero do tempo ativo.
+3. Conferir se o agente leu as instruções do repositório e o cartão da
+   tarefa antes de editar; registrar os arquivos que ele declarou ler.
+4. Execução em branch própria: implementação, teste, ruff e suíte antes do
+   push, diário com uma entrada. Pausas do humano são espera, não ativo.
+5. PR aberto: registrar número, HEAD e instante de abertura. CI vermelho
+   volta como correção registrada, sem apagar o registro da falha.
+6. Revisão independente (quem não produziu): veredito na HEAD exata,
+   correção pelo revisor se houver achado, CI verde na HEAD final.
+7. Merge só com CI verde e veredito na HEAD final; registrar instante do
+   merge e confirmar `merged=true`. Fechar o registro do ensaio no mesmo
+   pacote ou em PR de reconciliação nomeado.
+
+Tempos, sempre separados e nunca somados num número só:
+
+- **tempo ativo**: do pedido ao PR pronto, menos as esperas declaradas;
+- **espera humana**: intervalos em que o ensaio aguardou Samuel;
+- **espera de CI/revisão**: do push à CI verde e ao veredito;
+- **tempo de ciclo do PR**: `merged_at - created_at` da API, como na tabela
+  acima; não mede esforço nem tempo de editor.
+
+Aprovações contadas por ato, não por impressão: cada aprovação é um ato
+rastreável (cartão aprovado, veredito de revisão, decisão registrada) com
+quem aprovou, o quê e quando. Comentário do autor, merge isolado e silêncio
+não contam como aprovação. O registro de cada ensaio traz: editor e versão,
+o que carregou/não carregou, pedido, branch, PR, HEAD final, os quatro
+tempos, a lista de atos de aprovação e o resultado (merge ou bloqueio
+nomeado). Sem esse registro completo nos dois editores, o aceite da VTX-285
+não fecha.
+
 ### Checklist de aceite e pendências
 
 - [x] Fluxo de referência do pedido ao merge descrito, com responsabilidades
@@ -77,8 +121,10 @@ contar aprovações independentes a partir desses registros.
       são somente tempos de ciclo de PR.
 - [ ] Aprovações contadas por execução, com ato e identidade aprovadora
       verificáveis; os comentários existentes não comprovam aprovações.
-- [ ] Walkthrough ponta a ponta reproduzível nos dois editores e revisão
-      independente do aceite.
+- [x] Walkthrough ponta a ponta reproduzível descrito acima, idêntico para
+      Cursor e VS Code, com tempos separados e aprovações por ato.
+- [ ] Walkthrough executado nos dois editores reais e revisão independente
+      do aceite (dono Samuel, piloto VTX-279).
 
 **Status honesto:** VTX-285 permanece parcial/em andamento. Não declarar
 conclusão até que as evidências pendentes sejam produzidas e revisadas.

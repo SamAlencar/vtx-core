@@ -42,3 +42,31 @@ tarefas:
       diffs conferidos sem conteúdo interno copiado; este PR
       sincronizado com a main 9e52d10a (VTX-147 preservada),
       ROADMAP em paridade com o gerador (37 pendentes).
+  - id: VTX-285
+    titulo: "Exemplo ponta a ponta plug and play"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main d35e0071. Pacote
+      executável entregue: walkthrough reproduzível idêntico para Cursor
+      e VS Code em knowledge/engenharia/golden-paths.md (o que carregou
+      e o que não carregou, mesmo pedido, branch, ruff/suíte antes do
+      push, revisão independente com veredito na HEAD exata, merge só
+      com CI verde e merged=true), quatro tempos sempre separados
+      (ativo, espera humana, espera de CI/revisão e ciclo do PR, que
+      não mede esforço), aprovações contadas por ato rastreável
+      (comentário do autor, merge isolado e silêncio não contam),
+      exemplo sintético de contagem com somas recalculadas em
+      tests/test_vtx285_exemplo_ponta_a_ponta.py e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-285-exemplo-ponta-a-ponta-2026-12-17.md.
+      Checklist do golden-paths mantém desmarcados execução real,
+      tempo ativo e aprovações por editor. Falta só o que depende dos
+      editores reais do Samuel (piloto VTX-279): executar o walkthrough
+      no Cursor e no VS Code dele registrando os quatro tempos e os
+      atos de aprovação, e a revisão independente do aceite completo.
+      ROADMAP sem diff esperado: status e contagem inalterados (36
+      pendentes), regeneração só pelo gerador oficial. Sem A2, custo,
+      publicação, segredo ou dado real/pessoal. Produtor não mescla
+      nem revisa o próprio PR.
