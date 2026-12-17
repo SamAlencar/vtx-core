@@ -1386,8 +1386,20 @@ tarefas:
     status: "aguardando"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Aguardando passo manual de Samuel: token dedicado de escopo mínimo
-      guardado como segredo na Cloudflare; nenhuma chave no chat/front.
+      Parcial executável entregue no SamAlencar/vtx-acompanhamento PR #20:
+      Pages Function POST /api/decisoes valida Access RS256/JWKS, issuer,
+      audience, exp/nbf e e-mail autorizado; busca o pedido canônico,
+      recalcula o hash conforme VTX-304, valida opção/data/campos e abre
+      PR de registro no vtx-core sem mesclar. Testes sintéticos negativos
+      (assinatura inválida, audiência errada, e-mail não autorizado,
+      registro inválido) e positivos; CI verde no PR #20. Evidência com declaração de reuso:
+      vtx-acompanhamento/docs/evidencias/vtx-305-funcao-cloudflare-2026-12-17.md.
+      Bloqueio nomeado, dono Samuel: criar credencial fine-grained dedicado
+      mínimo e guardá-lo exclusivamente como segredo na Cloudflare Pages;
+      configurar o domínio da equipe e a audiência do Access. Nenhuma credencial
+      criada/recebida/configurada; sem publicação, chamada real ou A2
+      adicional. PR #20 aguarda revisão independente; produtor não
+      revisa nem mescla o próprio PR.
   - id: VTX-306
     titulo: "Canal de decisões — cartão de decisão na plataforma"
     area: "Plataforma interna"
