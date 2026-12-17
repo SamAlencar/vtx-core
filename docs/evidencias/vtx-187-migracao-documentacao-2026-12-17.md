@@ -181,11 +181,10 @@ anterior fica supersedido pelo veredito na HEAD final exata desta
 sincronização. VTX-187 segue parcial nomeada pelo bloqueio de Samuel
 acima.
 
-
 ## Reconciliação do estado do PR #645 (17/12/2026)
 
 A consulta atual à API do GitHub confirmou que o PR #645 foi **mesclado**
-em 2026-12-17 às 07:30:18, pelo merge
+em 2026-12-17 às 04:30:18 America/Sao_Paulo (07:30:18Z), pelo merge
 `458239d78e0f827e52c329f81b9b662fed08ac1b`. O registro diário anterior
 ainda dizia que o PR aguardava CI e revisão; esse texto foi corrigido nesta
 reconciliação. A aprovação independente e os checks verdes na HEAD final
