@@ -104,10 +104,12 @@ A main do núcleo avançou de `7ac44e9a` para `78134e593fc1cdac00a7b148e4e29d1db
 
 A integração final da branch coloca a main atual como primeiro pai e a HEAD produtora como segundo pai, preservando o histórico de ambos; commit de sincronização final `d00c814a0ef49c2d991dafd2d84023c53f9ce25b`. O merge base confirmado é a main `78134e593fc1cdac00a7b148e4e29d1db4b307fe`; diff continua restrito aos cinco arquivos acima.
 
-
 ## Bloqueio atual de merge
 
 Após sincronizar em união, GitHub informa `mergeable=false` / `mergeable_state=dirty` para o PR #687, embora a comparação com a main `78134e593fc1cdac00a7b148e4e29d1db4b307fe` mostre `ahead`, `behind_by=0` e merge base igual à main. A API de merge rejeitou a tentativa com HTTP 405, mensagem `Pull Request has merge conflicts`. Não forcei atualização, não contornei a proteção nem mesclei diretamente na main. O último CI integral verde é na HEAD `2012e5f7fcd905f1751b7172b95e8ea70a2693eb` (21/21 testes + 1/1 supply-chain); a HEAD posterior de registro/sincronização ainda precisa de CI final e o conflito reportado pela API precisa ser esclarecido. VTX-118 continua parcial nomeada.
 
-
 Após a sincronização anterior, a main avançou novamente pelo PR #686/VTX-097 para `dc860d0373b4673f30ed6fc7aa9d03003f2c0479`. A branch VTX-118 foi sincronizada outra vez em união, com main como primeiro pai e HEAD anterior como segundo pai, pelo commit `a78fa945b181532ed8f5d23b16bee5502da63a24`; os blocos VTX-097 no mestre/diário e os registros de frequência do PR #686 foram preservados. O diff da reconciliação continua restrito aos cinco arquivos VTX-118.
+
+## Atualização do estado de merge
+
+A tentativa anterior retornou HTTP 405 quando a base do PR ainda refletia `78134e593fc1cdac00a7b148e4e29d1db4b307fe`. Após a main avançar pelo #686/VTX-097, a base do PR foi atualizada explicitamente para `dc860d0373b4673f30ed6fc7aa9d03003f2c0479`; a comparação ficou `ahead`, `behind_by=0`, merge base igual à main e o GitHub passou a reportar `mergeable=true`. A evidência de bloqueio anterior permanece como histórico; o conflito foi resolvido pelo refresh da base, sem force-push nem bypass. A execução CI da HEAD sincronizada está em andamento e precisa concluir verde antes do merge.
