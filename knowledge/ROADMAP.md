@@ -12,16 +12,16 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 |---|---|---|---|---|---|---|
 | F14 — Primeiros clientes | 1 (1) | 19/12/2026 | 21/12/2026 | 1 (1) | 3 dias | — |
 | F1 — Processo e operação de agentes | 2 (2) | 19/12/2026 | 21/12/2026 | 1 (1) | 3 dias | — |
-| F3 — Segurança e operação | 5 (5) | 23/12/2026 | 27/12/2026 | — | — | — |
+| F3 — Segurança e operação | 5 (5) | 24/12/2026 | 27/12/2026 | — | — | — |
 | F5 — Gestão e conformidade | 0 (0) | — | — | 1 (1) | 3 dias | — |
 | F9 — Integração com Cursor e VS Code e operação | 2 (2) | 19/12/2026 | 21/12/2026 | 2 (2) | 3 dias | — |
 | F11 — Plataforma de acompanhamento (projeto interno) | 8 (8) | 22/12/2026 | 27/12/2026 | — | — | — |
 | F13 — Capacidades para o piloto plataforma-projetos | 3 (4) | 21/12/2026 | 22/12/2026 | 4 (4) | 3 a 5 dias | 1 |
-| F8 — Consolidação e validação | 2 (2) | 19/12/2026 | 21/12/2026 | 2 (3) | 3 a 7 dias | 1 |
+| F8 — Consolidação e validação | 3 (4) | 22/12/2026 | 27/12/2026 | 1 (1) | 3 dias | 1 |
 | F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 23/12/2026 | 27/12/2026 | 2 (2) | 3 a 7 dias | — |
 
-- **Geral, só executáveis (27 tarefas; 28 unidades de esforço):** otimista 23/12/2026, realista 27/12/2026.
-- **Fora dos pilotos (F11/F13), só executáveis (16 tarefas; 16 unidades de esforço):** otimista 20/12/2026, realista 22/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
+- **Geral, só executáveis (28 tarefas; 30 unidades de esforço):** otimista 24/12/2026, realista 27/12/2026.
+- **Fora dos pilotos (F11/F13), só executáveis (17 tarefas; 18 unidades de esforço):** otimista 21/12/2026, realista 23/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
 - **Backlog inteiro (40 tarefas; 42 unidades de esforço), se todas as liberações viessem na data-base:** otimista 27/12/2026, realista 31/12/2026. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
