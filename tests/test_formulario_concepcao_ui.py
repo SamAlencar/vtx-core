@@ -178,6 +178,7 @@ class TestGeracaoHtml(unittest.TestCase):
             "prefers-reduced-motion",
             'id="baixar-json"',
             'id="baixar-md"',
+            'id="copiar-json"',
             'id="copiar-md"',
             "application/json",
             "text/markdown",
@@ -188,6 +189,25 @@ class TestGeracaoHtml(unittest.TestCase):
         # Sem dependência externa: nenhum recurso http(s) carregado.
         self.assertNotIn('src="http', pagina)
         self.assertNotIn('href="http', pagina)
+
+    def test_exportacao_robusta_sem_download(self):
+        # Regressão 2026-12-17: em webview/iframe o download via blob é
+        # bloqueado em silêncio; exportar precisa exibir o conteúdo na
+        # página e copiar JSON/Markdown, sem afirmar sucesso incondicional.
+        pagina = gerar_html(_config_minima())
+        for trecho in (
+            'id="exportacao-manual"',
+            'id="conteudo-exportado" readonly',
+            'id="selecionar-exportado"',
+            "mostrarConteudo(nome,conteudo)",
+            "copiarConteudo(nome,conteudo,rotulo)",
+            "ok=document.execCommand",
+            "Se o arquivo não baixar neste aparelho",
+            "copie o conteúdo exibido abaixo",
+        ):
+            self.assertIn(trecho, pagina)
+        self.assertNotIn('status("JSON exportado', pagina)
+        self.assertNotIn('status("Markdown exportado', pagina)
 
     def test_todos_os_tipos_de_pergunta_renderizam(self):
         config = json.loads(EXEMPLO.read_text(encoding="utf-8"))

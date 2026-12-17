@@ -150,6 +150,14 @@ assistente**: início, avanços com etapa validada, voltas, regras
 disparadas e exportações, com horário — trilha auditável de como a
 personalização aconteceu, junto das respostas.
 
+A exportação é robusta em qualquer contexto de abertura (navegador,
+webview ou iframe): além de baixar JSON/Markdown, há **copiar JSON** e
+**copiar Markdown** com retorno visual, e todo clique de exportar
+**exibe o conteúdo na própria página** numa área selecionável — se o
+download for bloqueado em silêncio pelo aparelho, nada se perde e o
+gestor copia manualmente. A tela nunca afirma sucesso de download que
+não pode confirmar.
+
 Cada etapa personaliza a seguinte de três jeitos:
 
 - **Prévia viva:** cor, fonte, menu, organização, exibição e densidade

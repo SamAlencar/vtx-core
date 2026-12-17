@@ -18,7 +18,7 @@ tarefas:
       Os dois repositórios de destino continuam públicos; cópia dos 19
       documentos, remoção do legado e atualização dos links/testes
       dependem de decisão de Samuel: tornar os destinos privados ou
-      autorizar expressamente a publicação. PR #645 aberto com o pacote executável e a reconciliação; aguarda CI e revisão independente na HEAD exata. Bloqueio nomeado; VTX-187
+      autorizar expressamente a publicação. PR #645 mesclado em 2026-12-17 às 04:30:18 America/Sao_Paulo (07:30:18Z; merge 458239d78e0f827e52c329f81b9b662fed08ac1b); CI e revisão independente concluídos na HEAD final. A parcial permanece pelo bloqueio de Samuel. Bloqueio nomeado; VTX-187
       permanece em andamento. Sem mudança de visibilidade, A2, custo,
       publicação, segredo ou dado pessoal. ROADMAP sem alteração porque
       status efetivo não mudou; gerar somente por scripts/gerar_roadmap.py.
@@ -1325,6 +1325,24 @@ tarefas:
       Sem A2 executada, custo, publicação, segredo, dado real
       ou pessoal ou mudança administrativa. Produtor não mescla
       nem revisa o próprio PR.
+
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
+    area: "Gestão"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Complemento de rastreabilidade em 2026-12-17; não reabre nem
+      duplica a implementação concluída no PR #504. Revalidação da main
+      confirmou VTX-248 concluída, testes de throughput/dia ativo/zero/
+      múltiplas conclusões/IDs repetidos/ciclo e subtotal fora dos pilotos
+      F11/F13 no ROADMAP com base 17/12/2026. A evidência original recebeu
+      declaração explícita de reuso e complemento de escopo temporal da
+      frequência: o registro desta execução é declarado, não uma
+      reconstrução dos acessos de 15/12. Ver docs/evidencias/
+      vtx-248-previsao-roadmap-2026-12-15.md e frequência em
+      registro/frequencia-acesso/2026-12.jsonl. ROADMAP não alterado:
+      status efetivo e entradas do gerador não mudaram.
   - id: VTX-304
     titulo: "Canal de decisões — schema e validador de pedido e registro"
     area: "Plataforma interna"

@@ -54,7 +54,9 @@ progress{width:100%;height:1.1rem}
 .pular:focus{position:static}
 @media (max-width:40rem){.opcoes{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.etapa[hidden],section[hidden],fieldset[hidden],#acoes-exportar[hidden],#avancar[hidden]{display:none}
+.etapa[hidden],section[hidden],fieldset[hidden],#acoes-exportar[hidden],#avancar[hidden],#exportacao-manual[hidden]{display:none}
+#exportacao-manual{border:2px solid var(--destaque);border-radius:.6rem;padding:1rem;margin:1.2rem 0}
+#conteudo-exportado{width:100%;min-height:14rem;font-family:ui-monospace,monospace;font-size:.85rem}
 #lista-etapas{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0}
 #lista-etapas li{border:1px solid var(--borda);border-radius:2rem;padding:.3rem .8rem}
 #lista-etapas li.atual{background:var(--destaque);color:#fff;font-weight:700}
@@ -94,7 +96,8 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 <div class="etapa" data-etapa-bloco data-etapa="conteudo-referencias" aria-labelledby="etapa-conteudo-referencias"><h2 id="etapa-conteudo-referencias">Etapa 4 de 5 — Conteúdo e referências</h2><p>Linguagem, estados e referências aprovadas ou a evitar.</p><section data-secao="conteudo" aria-labelledby="secao-conteudo"><h3 id="secao-conteudo">8. Conteúdo e linguagem</h3><p>Texto da interface, estados vazios, erro e sucesso.</p><p class="objetivo">Objetivo: Linguagem do cliente, erro que ensina e sucesso claro no fim · Conceito de UX: nielsen-mundo-real</p><fieldset data-pergunta="tom-linguagem" data-tipo="escolha_unica" data-obrigatoria="sim" data-objetivo="Fixar voz do produto em botão, erro e estado vazio" data-conceito="nielsen-mundo-real" data-etapa="conteudo-referencias"><legend>Qual tom de linguagem da interface? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Fixar voz do produto em botão, erro e estado vazio · Conceito de UX: nielsen-mundo-real</p><div class="opcoes"><label class="opcao" for="p-tom-linguagem-direto"><input type="radio" id="p-tom-linguagem-direto" name="p-tom-linguagem" value="direto" data-titulo="Direto e operacional"> <span class="titulo">Proposta A — Direto e operacional</span><span>Verbo no botão, frase curta, sem rodeio.</span><span>Prós:</span><ul class="pros"><li>Rápido de escanear</li></ul><span>Riscos:</span><ul class="riscos"><li>Pode soar frio</li></ul></label><label class="opcao" for="p-tom-linguagem-acolhedor"><input type="radio" id="p-tom-linguagem-acolhedor" name="p-tom-linguagem" value="acolhedor" data-titulo="Acolhedor e guiado"> <span class="titulo">Proposta B — Acolhedor e guiado</span><span>Explica o próximo passo em cada estado.</span><span>Prós:</span><ul class="pros"><li>Bom para quem usa pouco</li></ul><span>Riscos:</span><ul class="riscos"><li>Texto demais para quem usa todo dia</li></ul></label><label class="opcao" for="p-tom-linguagem-formal"><input type="radio" id="p-tom-linguagem-formal" name="p-tom-linguagem" value="formal" data-titulo="Formal institucional"> <span class="titulo">Proposta C — Formal institucional</span><span>Termos oficiais e tom de documento.</span><span>Prós:</span><ul class="pros"><li>Combina com setor regulado</li></ul><span>Riscos:</span><ul class="riscos"><li>Distancia e dificulta</li></ul></label></div><label for="comentario-tom-linguagem">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-tom-linguagem" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="estados" data-tipo="texto_livre" data-obrigatoria="nao" data-objetivo="Não deixar estado vazio/erro para improvisar no front" data-conceito="nielsen-recuperacao-erros" data-etapa="conteudo-referencias"><legend>O que a tela mostra quando está vazia, carregando ou em erro? (opcional)</legend><p class="objetivo">Objetivo do projeto: Não deixar estado vazio/erro para improvisar no front · Conceito de UX: nielsen-recuperacao-erros</p><label for="campo-estados">Sua resposta</label><textarea id="campo-estados" data-campo rows="3" placeholder=""></textarea><label for="comentario-estados">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-estados" data-comentario rows="2"></textarea></fieldset></section><section data-secao="referencias" aria-labelledby="secao-referencias"><h3 id="secao-referencias">9. Referências</h3><p>Produtos e telas que o cliente aprova como referência — e o que não copiar.</p><p class="objetivo">Objetivo: Referência registrada orienta; referência de conversa não · Conceito de UX: lei-de-jakob</p><fieldset data-pergunta="referencias-cliente" data-tipo="texto_livre" data-obrigatoria="sim" data-objetivo="Registrar referência com o aspecto aprovado, não só o nome" data-conceito="design-centrado-usuario" data-etapa="conteudo-referencias"><legend>Quais produtos/telas são referência? O que exatamente neles? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Registrar referência com o aspecto aprovado, não só o nome · Conceito de UX: design-centrado-usuario</p><label for="campo-referencias-cliente">Sua resposta</label><textarea id="campo-referencias-cliente" data-campo rows="4" placeholder=""></textarea><label for="comentario-referencias-cliente">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-referencias-cliente" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="anti-referencias" data-tipo="texto_livre" data-obrigatoria="nao" data-objetivo="Evitar repetir o que já frustrou o cliente" data-conceito="nielsen-prevencao-erros" data-etapa="conteudo-referencias"><legend>O que o cliente viu e NÃO quer repetir? (opcional)</legend><p class="objetivo">Objetivo do projeto: Evitar repetir o que já frustrou o cliente · Conceito de UX: nielsen-prevencao-erros</p><label for="campo-anti-referencias">Sua resposta</label><textarea id="campo-anti-referencias" data-campo rows="3" placeholder=""></textarea><label for="comentario-anti-referencias">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-anti-referencias" data-comentario rows="2"></textarea></fieldset></section></div>
 <div class="etapa" data-etapa-bloco data-etapa="fechamento" aria-labelledby="etapa-fechamento"><h2 id="etapa-fechamento">Etapa 5 de 5 — Expectativas e aceite</h2><p>O que fica fora, confiança e como o desenho será julgado.</p><section data-secao="expectativas" aria-labelledby="secao-expectativas"><h3 id="secao-expectativas">10. Expectativas e limites</h3><p>O que entra, o que fica fora e o que é bom o bastante nesta entrega.</p><p class="objetivo">Objetivo: Alinhar expectativa antes do código, não depois da entrega · Conceito de UX: pico-fim</p><fieldset data-pergunta="fora-do-desenho" data-tipo="texto_livre" data-obrigatoria="sim" data-objetivo="Nomear exclusão e limite conhecido do protótipo" data-conceito="carga-cognitiva" data-etapa="fechamento"><legend>O que fica fora deste desenho e para quando? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Nomear exclusão e limite conhecido do protótipo · Conceito de UX: carga-cognitiva</p><label for="campo-fora-do-desenho">Sua resposta</label><textarea id="campo-fora-do-desenho" data-campo rows="3" placeholder=""></textarea><label for="comentario-fora-do-desenho">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-fora-do-desenho" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="confianca" data-tipo="escala" data-obrigatoria="nao" data-objetivo="Sinalizar onde o protótipo precisa testar hipótese" data-conceito="design-centrado-usuario" data-etapa="fechamento"><legend>Quanta confiança há nestas escolhas hoje? (opcional)</legend><p class="objetivo">Objetivo do projeto: Sinalizar onde o protótipo precisa testar hipótese · Conceito de UX: design-centrado-usuario</p><div class="escala"><span>Hipótese a testar</span><label for="escala-confianca-1"><input type="radio" id="escala-confianca-1" name="p-confianca" value="1"> 1</label><label for="escala-confianca-2"><input type="radio" id="escala-confianca-2" name="p-confianca" value="2"> 2</label><label for="escala-confianca-3"><input type="radio" id="escala-confianca-3" name="p-confianca" value="3"> 3</label><label for="escala-confianca-4"><input type="radio" id="escala-confianca-4" name="p-confianca" value="4"> 4</label><label for="escala-confianca-5"><input type="radio" id="escala-confianca-5" name="p-confianca" value="5"> 5</label><span>Certeza do cliente</span></div><label for="comentario-confianca">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-confianca" data-comentario rows="2"></textarea></fieldset></section><section data-secao="aceite" aria-labelledby="secao-aceite"><h3 id="secao-aceite">11. Critérios de aceite visual</h3><p>Como o cliente vai julgar o desenho aprovado e o front depois.</p><p class="objetivo">Objetivo: Critério de bom escrito antes, conferível depois · Conceito de UX: wcag-acessibilidade</p><fieldset data-pergunta="criterios-aceite" data-tipo="escolha_multipla" data-obrigatoria="sim" data-objetivo="Fechar o portão de saída da etapa 1.5 com critério verificável" data-conceito="nielsen-visibilidade" data-etapa="fechamento" data-minimo="2"><legend>Quais critérios o desenho precisa cumprir para ser aprovado? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Fechar o portão de saída da etapa 1.5 com critério verificável · Conceito de UX: nielsen-visibilidade</p><div class="opcoes"><label class="opcao" for="p-criterios-aceite-tarefa-sem-ajuda"><input type="checkbox" id="p-criterios-aceite-tarefa-sem-ajuda" name="p-criterios-aceite" value="tarefa-sem-ajuda" data-titulo="Tarefa principal sem ajuda"> <span class="titulo">Proposta A — Tarefa principal sem ajuda</span><span>Pessoa do público conclui a jornada-chave no protótipo sem explicação.</span></label><label class="opcao" for="p-criterios-aceite-contraste-aa"><input type="checkbox" id="p-criterios-aceite-contraste-aa" name="p-criterios-aceite" value="contraste-aa" data-titulo="Contraste e teclado (WCAG AA)"> <span class="titulo">Proposta B — Contraste e teclado (WCAG AA)</span><span>Texto 4,5:1, foco visível, tudo pelo teclado, 320 px sem cortar.</span></label><label class="opcao" for="p-criterios-aceite-identidade"><input type="checkbox" id="p-criterios-aceite-identidade" name="p-criterios-aceite" value="identidade" data-titulo="Identidade reconhecível"> <span class="titulo">Proposta C — Identidade reconhecível</span><span>Fonte, cor e tom batem com o escolhido neste formulário.</span></label><label class="opcao" for="p-criterios-aceite-consistencia"><input type="checkbox" id="p-criterios-aceite-consistencia" name="p-criterios-aceite" value="consistencia" data-titulo="Consistência entre páginas"> <span class="titulo">Proposta D — Consistência entre páginas</span><span>Menu, barra lateral e ações no mesmo lugar em toda página.</span></label></div><label for="comentario-criterios-aceite">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-criterios-aceite" data-comentario rows="2"></textarea></fieldset><fieldset data-pergunta="quem-aprova" data-tipo="texto_livre" data-obrigatoria="sim" data-objetivo="Nomear o aprovador do cliente; agente não aprova no lugar dele" data-conceito="design-centrado-usuario" data-etapa="fechamento"><legend>Quem aprova o desenho e em qual rodada? (obrigatória)</legend><p class="objetivo">Objetivo do projeto: Nomear o aprovador do cliente; agente não aprova no lugar dele · Conceito de UX: design-centrado-usuario</p><label for="campo-quem-aprova">Sua resposta</label><textarea id="campo-quem-aprova" data-campo rows="2" placeholder=""></textarea><label for="comentario-quem-aprova">Por quê / ajuste desejado (opcional)</label><textarea id="comentario-quem-aprova" data-comentario rows="2"></textarea></fieldset></section></div>
 <div class="acoes"><button type="button" class="secundario" id="voltar">← Voltar</button><button type="button" id="avancar">Avançar →</button></div>
-<div class="acoes" id="acoes-exportar"><button type="button" id="baixar-json">Baixar respostas (JSON)</button><button type="button" id="baixar-md">Baixar respostas (Markdown)</button><button type="button" class="secundario" id="copiar-md">Copiar Markdown</button></div>
+<div class="acoes" id="acoes-exportar"><button type="button" id="baixar-json">Baixar respostas (JSON)</button><button type="button" id="baixar-md">Baixar respostas (Markdown)</button><button type="button" class="secundario" id="copiar-json">Copiar JSON</button><button type="button" class="secundario" id="copiar-md">Copiar Markdown</button></div>
+<section id="exportacao-manual" hidden aria-label="Conteúdo exportado"><h2>Conteúdo exportado: <span id="nome-exportado"></span></h2><p>Se o download não funcionar neste aparelho, copie o conteúdo abaixo e envie ao gestor. Nada foi perdido.</p><label for="conteudo-exportado">Respostas exportáveis</label><textarea id="conteudo-exportado" readonly></textarea><div class="acoes"><button type="button" class="secundario" id="selecionar-exportado">Selecionar tudo</button></div></section>
 <p id="status" aria-live="polite"></p>
 </main>
 <script type="application/json" id="regras-assistente">[{"id": "painel-destaca-grafico", "quando": {"pergunta": "primeira-tela", "operador": "igual", "valor": "painel-resumo"}, "acao": "destacar_proposta", "alvo": "exibicao-registros:grafico", "motivo": "primeira tela de painel pede gráfico em destaque na exibição"}, {"id": "lista-destaca-tabela", "quando": {"pergunta": "primeira-tela", "operador": "igual", "valor": "lista-trabalho"}, "acao": "destacar_proposta", "alvo": "exibicao-registros:tabela", "motivo": "primeira tela de lista de trabalho pede tabela comparável"}, {"id": "grade-destaca-cartoes", "quando": {"pergunta": "organizacao-pagina", "operador": "igual", "valor": "grade-cartoes"}, "acao": "destacar_proposta", "alvo": "exibicao-registros:cartoes", "motivo": "organização em grade combina com exibição em cartões"}, {"id": "verde-destaca-acolhedor", "quando": {"pergunta": "cor-principal", "operador": "igual", "valor": "verde"}, "acao": "destacar_proposta", "alvo": "tom-linguagem:acolhedor", "motivo": "identidade verde costuma pedir linguagem acolhedora; cliente confirma ou troca"}]</script>
@@ -224,12 +227,38 @@ function markdown(dados){
   linhas.push("");
   return linhas.join("\n");
 }
+function mostrarConteudo(nome,conteudo){
+  var painel=document.getElementById("exportacao-manual");
+  var area=document.getElementById("conteudo-exportado");
+  document.getElementById("nome-exportado").textContent=nome;
+  area.value=conteudo;painel.hidden=false;
+  if(painel.scrollIntoView){painel.scrollIntoView({block:"nearest"});}
+  return area;
+}
 function baixar(nome,conteudo,tipo){
-  var blob=new Blob([conteudo],{type:tipo});
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement("a");a.href=url;a.download=nome;
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  mostrarConteudo(nome,conteudo);
+  try{
+    var blob=new Blob([conteudo],{type:tipo});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download=nome;
+    a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+    return true;
+  }catch(e){return false;}
+}
+function copiarConteudo(nome,conteudo,rotulo){
+  var area=mostrarConteudo(nome,conteudo);
+  function feito(){status(rotulo+" copiado. Se preferir, o conteúdo também está exibido abaixo.");}
+  function manual(){
+    area.focus();area.select();
+    var ok=false;
+    try{ok=document.execCommand("copy");}catch(e){ok=false;}
+    if(ok){feito();}
+    else{status("Não foi possível copiar automaticamente; o conteúdo está selecionado abaixo para copiar manualmente.");}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(conteudo).then(feito,manual);
+  }else{manual();}
 }
 function mostrarErros(faltam){
   var caixa=document.getElementById("erros");
@@ -250,35 +279,28 @@ function preparar(){
   caixa.classList.remove("visivel");return dados;
 }
 function status(msg){document.getElementById("status").textContent=msg;}
-document.getElementById("baixar-json").addEventListener("click",function(){
+function exportar(formato,acao){
   var dados=preparar();if(!dados){return;}
-  registrar("exportou-json","");
+  registrar(acao==="copiar"?"copiou-"+formato:"exportou-"+formato,"");
   dados.trilha_assistente=trilha;
-  baixar(dados.formulario+"-respostas.json",JSON.stringify(dados,null,2),"application/json");
-  status("JSON exportado: artefato de decisão da concepção, com a trilha das etapas.");
-});
-document.getElementById("baixar-md").addEventListener("click",function(){
-  var dados=preparar();if(!dados){return;}
-  registrar("exportou-markdown","");
-  dados.trilha_assistente=trilha;
-  baixar(dados.formulario+"-respostas.md",markdown(dados),"text/markdown");
-  status("Markdown exportado: artefato de decisão da concepção, com a trilha das etapas.");
-});
-document.getElementById("copiar-md").addEventListener("click",function(){
-  var dados=preparar();if(!dados){return;}
-  registrar("copiou-markdown","");
-  dados.trilha_assistente=trilha;
-  var texto=markdown(dados);
-  function feito(){status("Markdown copiado.");}
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(texto).then(feito,function(){fallback();});
-  }else{fallback();}
-  function fallback(){
-    var area=document.createElement("textarea");area.value=texto;
-    document.body.appendChild(area);area.select();
-    try{document.execCommand("copy");feito();}catch(e){status("Copiar não foi possível; use o download.");}
-    area.remove();
-  }
+  var json=formato==="json";
+  var nome=dados.formulario+"-respostas."+(json?"json":"md");
+  var conteudo=json?JSON.stringify(dados,null,2):markdown(dados);
+  var rotulo=json?"JSON":"Markdown";
+  if(acao==="copiar"){copiarConteudo(nome,conteudo,rotulo);return;}
+  var tentou=baixar(nome,conteudo,json?"application/json":"text/markdown");
+  status(tentou
+    ?"Download do "+rotulo+" solicitado. Se o arquivo não baixar neste aparelho, copie o conteúdo exibido abaixo."
+    :"Download não foi possível neste contexto; copie o conteúdo exibido abaixo.");
+}
+document.getElementById("baixar-json").addEventListener("click",function(){exportar("json","baixar");});
+document.getElementById("baixar-md").addEventListener("click",function(){exportar("markdown","baixar");});
+document.getElementById("copiar-json").addEventListener("click",function(){exportar("json","copiar");});
+document.getElementById("copiar-md").addEventListener("click",function(){exportar("markdown","copiar");});
+document.getElementById("selecionar-exportado").addEventListener("click",function(){
+  var area=document.getElementById("conteudo-exportado");
+  area.focus();area.select();
+  status("Conteúdo selecionado; copie com o comando do seu aparelho.");
 });
 document.querySelectorAll(".ordenacao").forEach(function(lista){
   function renumerar(){
