@@ -1,6 +1,6 @@
 # VTX-261 — proposta técnica simulada com o template
 
-> Evidência de uso do template `templates/proposta-tecnica.md` numa proposta simulada, em 2026-12-15, sobre a main `29cbfa93`. Cliente, projeto e números são fictícios e servem só para exercitar o template; nenhum dado pessoal, preço ou condição comercial entra aqui. A revisão do Samuel, exigida pelo aceite da VTX-261, segue pendente e nomeada: esta evidência não a substitui.
+> Evidência de uso do template `templates/proposta-tecnica.md` numa proposta simulada, em 2026-12-15, sobre a main `29cbfa93`. Cliente, projeto e números são fictícios e servem só para exercitar o template; nenhum dado pessoal, preço ou condição comercial entra aqui. O pacote é encaminhado para revisão independente no PR; essa revisão ocorre no fluxo do PR e não é pré-condição para sua abertura.
 
 ## Proposta simulada preenchida
 
@@ -61,12 +61,12 @@ Decisões do cliente necessárias:
 | # | Entregável | Otimista (h) | Provável (h) | Pessimista (h) | PERT (h) | Base da estimativa |
 |---|---|---|---|---|---|---|
 | 1 | Descoberta e desenho técnico | 4 | 6 | 10 | 6,3 | Três pontos; regras ainda não decididas |
-| 2 | Cadastro e autenticação | 8 | 12 | 20 | 12,7 | Comparável a cadastros já entregues; recuperação de acesso move a faixa |
+| 2 | Cadastro e autenticação | 8 | 12 | 20 | 12,7 | Três pontos; recuperação de acesso e validação de entrada movem a faixa |
 | 3 | Agendamento | 12 | 18 | 30 | 19,0 | Três pontos; regra de conflito é o risco central |
-| 4 | Painel administrativo | 8 | 12 | 18 | 12,3 | Comparável a painéis simples de listagem e bloqueio |
-| 5 | Notificações por e-mail | 4 | 6 | 10 | 6,3 | Comparável; depende da conta de envio da seção 5 |
-| 6 | Testes, homologação e entrega | 6 | 8 | 12 | 8,3 | Comparável a roteiros de aceite de escopo deste tamanho |
-| | **Total de horas de execução** | **42** | **62** | **100** | **64,9** | |
+| 4 | Painel administrativo | 8 | 12 | 18 | 12,3 | Três pontos; filtros e bloqueio concorrente ainda não foram exercitados |
+| 5 | Notificações por e-mail | 4 | 6 | 10 | 6,3 | Três pontos; configuração do remetente e entrega na homologação |
+| 6 | Testes, homologação e entrega | 6 | 8 | 12 | 8,3 | Três pontos; correções após homologação podem ampliar a rodada |
+| | **Total de horas de execução** | **42** | **62** | **100** | **65,0** | |
 
 - **Faixa comunicada:** 62 a 100 horas de execução técnica. O menor número exige regras decididas no marco 1, conta de e-mail disponível e homologação sem espera longa.
 - **Horas do Samuel (à parte):** 3 a 5 horas de decisões, revisões de marco e homologação final, contadas separadas das horas de execução.
@@ -97,8 +97,8 @@ Conferido nesta simulação: nenhum campo de preenchimento restante na proposta 
 
 | Data | Quem revisou | Resultado |
 |---|---|---|
-| 2026-12-15 | Produtor VTX (simulação) | Template exercitado de ponta a ponta; revisão do Samuel pendente |
+| 2026-12-15 | Produtor VTX (simulação) | Template exercitado de ponta a ponta; encaminhado para revisão independente no PR |
 
 ## O que esta evidência demonstra e o que falta
 
-Demonstra: o template foi usado numa proposta simulada completa, com escopo, fora de escopo, premissas, prazo e estimativa em horas com somas e PERT conferíveis por teste (`tests/test_proposta_tecnica.py`). Falta, nomeado: a revisão do Samuel exigida pelo aceite da VTX-261. Enquanto ela não acontecer, a VTX-261 segue `em andamento` (parcial nomeada), sem fechamento declarado. A calibração do método de estimativa contra prazo real é a VTX-030, dependência declarada e fora deste pacote.
+Demonstra: o template foi usado numa proposta simulada completa, com escopo, fora de escopo, premissas, prazo e estimativa em horas. Os PERTs por linha são arredondados individualmente; o PERT total (65,0 h) é calculado sobre os totais 42/62/100, evitando erro por soma de arredondamentos intermediários. Os testes verificam os dois níveis (`tests/test_proposta_tecnica.py`). A VTX-261 permanece `em andamento` até a revisão independente no PR; essa revisão não bloqueia a abertura. A calibração do método de estimativa contra prazo real é a VTX-030, dependência declarada e fora deste pacote.

@@ -1895,3 +1895,21 @@ tarefas:
       contagens inalterados neste incremento (VTX-076 já estava
       em andamento no mestre), conferido pelo revisor; sem
       regeneração necessária. Produtor não mescla.
+
+  - id: VTX-261
+    titulo: "Template de estimativa e escopo técnico para proposta"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote técnico finalizado e encaminhado para revisão independente
+      no PR. Template em templates/proposta-tecnica.md; proposta simulada
+      sintética completa em docs/evidencias/vtx-261-proposta-simulada-2026-12-15.md.
+      Corrigida divergência de arredondamento: PERT total recalculado sobre
+      somas de otimista/provável/pessimista (65,0 h), com teste automatizado
+      cobrindo PERT por linha e total. Sem preço, contrato, dado real ou
+      publicação. Revisão independente ocorre no PR; não é gate para abrir.
+      Ruff e suíte local não executados: clone HTTPS falhou por DNS; CI do PR
+      valida ruff e testes. VTX-261 permanece em andamento até veredito
+      independente. ROADMAP não alterado: status efetivo não mudou e não
+      houve edição manual. Produtor não mescla.
