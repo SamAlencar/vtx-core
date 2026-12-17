@@ -816,6 +816,36 @@ tarefas:
       inalterados), paridade do gerador a conferir na revisão. Sem
       custo, conta, publicação, segredo, dado pessoal ou mudança
       administrativa. Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-062
+    titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main b433a2f6 do
+      vtx-core e 05f0ab92 do med-hub, conferidas pela API antes de
+      escrever (nenhum PR aberto nos dois; VTX-091/VTX-251 das
+      frentes não tocadas). Aceite: agente de nuvem abre PR verde no
+      med-hub sem intervenção. Restante executável sem A2 entregue
+      inteiro: .cursor/environment.json do produto entregue ao
+      med-hub por PR revisado (SamAlencar/4medco-med-hub PR #7, HEAD
+      3a4c5997 ao abrir; cópia do template web-next com o name
+      4medco-med-hub, Node 24 fail-closed, npm ci pelo lockfile com
+      typecheck e testes, MCP desligado, egress só
+      registry.npmjs.org, sem segredo), contrato e documento lá,
+      perfil med-hub no validador do núcleo reusando a política do
+      produto Node sem duplicar, testes 11/11 local e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-062-ambiente-med-hub-2026-12-17.md.
+      Mestre em andamento preservado e este diário uma entrada;
+      ROADMAP somente pelo gerador oficial (sem diff esperado).
+      Falta o que só Samuel fornece: criar o ambiente na conta
+      Cursor dele apontando para o arquivo (imagem base Node 24;
+      segredo só no cofre do provedor, A2) e despachar a prova real
+      registrando PR/HEAD/CI/tempo/intervenções. Sem A2 executado,
+      custo, conta, segredo, dado pessoal ou publicação nova.
+      Produtor não mescla nem revisa o próprio PR; ordem da cadeia:
+      med-hub PR #7 antes da reconciliação no núcleo.
   - id: VTX-091
     titulo: "Interface web: atividade dos agentes e handoffs"
     area: "Plataforma interna"

@@ -37,6 +37,14 @@ CAMPOS_PERMITIDOS = frozenset(
 )
 # Comandos exatos da política por perfil: qualquer variação (echo do pin,
 # pacote ou índice extra, sufixo arbitrário após o install) é recusada.
+_PRODUTO_NODE = {
+    "baseInstall": 'test "$(node --version | cut -d. -f1)" = "v24" && npm --version',
+    "install": "npm ci && npm run typecheck && npm test",
+    "egress": frozenset({"registry.npmjs.org"}),
+    "rotulo_base": "a conferência fail-closed do Node 24 da imagem base",
+    "rotulo_install": "npm ci pelo lockfile com typecheck e testes",
+    "rotulo_egress": "exatamente registry.npmjs.org",
+}
 PERFIS = {
     "vtx-core": {
         "name": "vtx-core",
@@ -57,12 +65,13 @@ PERFIS = {
     # de domínio fora da lista; e2e segue no CI do GitHub).
     "web-next": {
         "name": "web-next",
-        "baseInstall": 'test "$(node --version | cut -d. -f1)" = "v24" && npm --version',
-        "install": "npm ci && npm run typecheck && npm test",
-        "egress": frozenset({"registry.npmjs.org"}),
-        "rotulo_base": "a conferência fail-closed do Node 24 da imagem base",
-        "rotulo_install": "npm ci pelo lockfile com typecheck e testes",
-        "rotulo_egress": "exatamente registry.npmjs.org",
+        **_PRODUTO_NODE,
+    },
+    # Produto real (SamAlencar/4medco-med-hub): cópia do template com o
+    # name do repositório; install/egress idênticos ao perfil web-next.
+    "med-hub": {
+        "name": "4medco-med-hub",
+        **_PRODUTO_NODE,
     },
 }
 EGRESS_PERMITIDO = PERFIS["vtx-core"]["egress"]
@@ -106,7 +115,7 @@ def _erros_comando(campo: str, valor: object) -> list[str]:
 def validar_ambiente(dados: object, perfil: str = "vtx-core") -> list[str]:
     """Retorna a lista de erros; vazia significa ambiente aceito."""
     if perfil not in PERFIS:
-        return ["perfil desconhecido (use vtx-core ou web-next)"]
+        return ["perfil desconhecido (use vtx-core, web-next ou med-hub)"]
     politica = PERFIS[perfil]
     if not isinstance(dados, dict):
         return ["environment.json: raiz deve ser um objeto JSON"]
