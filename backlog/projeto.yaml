@@ -1142,14 +1142,14 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 108
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-096
   - VTX-117
   - VTX-112
-  notas: 'Filtros por projeto, ferramenta, ambiente e estado; link para o doc do catálogo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Filtros por projeto, ferramenta, ambiente e estado; link para o doc do catálogo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Parcial nomeada em 2026-12-17: aba Ferramentas e conexões mesclada no vtx-acompanhamento PR #14 (HEAD final 3dd4c563, merge ff643832, CI verde, veredito 7794353131) com filtros por projeto/ferramenta/ambiente/estado, links do catálogo F12 e fixture exclusivamente sintética demo-* sem credencial; revisor endureceu a validação estrita em todos os níveis. Falta a fonte operacional real de conexões por projeto atrás do Access e a publicação protegida/teste negativo da VTX-096 (dono Samuel).'
 - id: VTX-093
   titulo: 'Interface web: métricas, custos e alertas'
   fase: F11
