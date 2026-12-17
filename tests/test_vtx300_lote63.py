@@ -32,7 +32,6 @@ EXCLUSOES_ESCOPO = (
     "knowledge/tecnologia/competencias-especializadas.md",
 )
 NAO_CONCLUIDAS = (
-    "knowledge/processos/fluxo-entre-agentes.md",
     "knowledge/operacao/backup-e-restauracao.md",
     "knowledge/seguranca/sandbox-codigo-ia.md",
     "knowledge/operacao/contas-de-servico.md",
@@ -77,7 +76,7 @@ class TestVtx300Lote63(unittest.TestCase):
         pendentes = [x for x in documentos if x.get("curadoria") == "pendente"]
         completos = [x for x in documentos if x.get("curadoria") != "pendente"]
         self.assertEqual(
-            (len(documentos), len(completos), len(pendentes)), (135, 123, 12)
+            (len(documentos), len(completos), len(pendentes)), (135, 124, 11)
         )
         for item in pendentes:
             for campo in (

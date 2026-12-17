@@ -90,11 +90,11 @@ class TestVtx300Lote31(unittest.TestCase):
         self.assertEqual(len(catalogo["documentos"]), 135)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            12,
+            11,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            123,
+            124,
         )
 
     def test_index_referencia_memory_bank_e_relatorio(self):
