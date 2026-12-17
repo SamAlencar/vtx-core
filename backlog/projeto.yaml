@@ -1155,14 +1155,14 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 109
-  status: a fazer
+  status: concluído
   tamanho: M
-  entregavel: 'vtx-acompanhamento/web/'
+  entregavel: 'docs/evidencias/vtx-093-metricas-custos-alertas-2026-12-17.md'
   depende_de:
   - VTX-091
   - VTX-092
   - VTX-118
-  notas: 'Vazão, lead time, retrabalho, CI, cota de tokens, planos ativos. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Vazão, lead time, retrabalho, CI, cota de tokens, planos ativos. Concluída com evidência sintética em 2026-12-17: aba Métricas, custos e alertas no vtx-acompanhamento (PR #15, HEAD final 8508e421 sobre main ff643832 após correção do revisor no comando de build do README, CI preview-and-generator-tests success nessa HEAD, veredito da revisão independente e merge 1c0180d3 no acompanhamento) com vazão média, lead time mediano ponderado e p85 máximo, retrabalho, sucesso de CI, custo no período e por projeto, cota de tokens global, planos ativos com renovação e alertas derivados dos limiares da fonte, somente leitura; fixture sintética demo-*, contrato e evidência naquele repositório e docs/evidencias/vtx-093-metricas-custos-alertas-2026-12-17.md aqui. Limites nomeados fora do aceite: publicação protegida e teste negativo seguem na VTX-096 (parcial, dono Samuel), fonte com dado real só atrás do Access, VTX-091 segue parcial nomeada e a reconciliação da VTX-118 segue parcial nomeada em PR próprio. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-094
   titulo: 'Plataforma: uso real por uma semana e decisão continuar ou pivotar'
   fase: F11

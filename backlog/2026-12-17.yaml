@@ -205,3 +205,38 @@ tarefas:
       advogado e aprovação expressa do Samuel antes de qualquer
       publicação/adoção. Sem A2, custo, publicação, dado real ou
       segredo. ROADMAP somente pelo gerador oficial.
+  - id: VTX-093
+    titulo: "Interface web: métricas, custos e alertas"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência sintética (reivindicada pelo produtor;
+      revisão independente confere a HEAD final exata dos dois PRs).
+      A frente ChatGPT da VTX-093 recusou repetidamente e um
+      subagente produtor de Devi executou a tarefa inteira em área
+      disjunta das frentes VTX-118/160/285/152. Implementação no
+      SamAlencar/vtx-acompanhamento PR #15, HEAD final
+      8508e4219f8d5275652de27575a2b72a153244af sobre a main ff643832
+      (VTX-118 mesclada durante a produção e preservada; correção do
+      revisor no comando de build do README), CI
+      preview-and-generator-tests success nessa HEAD, veredito da
+      revisão independente e merge 1c0180d3 no acompanhamento. Aba Métricas,
+      custos e alertas somente leitura: vazão média semanal, lead
+      time mediano ponderado por PRs com p85 máximo, retrabalho,
+      sucesso de CI, custo no período e por projeto, cota de tokens
+      global, planos ativos com renovação e alertas derivados dos
+      limiares declarados na fonte, com filtros por projeto e
+      severidade e nenhuma ação executada. Fixture sintética
+      demo-* com validação fail-closed, contrato e evidência no
+      acompanhamento; evidência e declaração de reuso em
+      docs/evidencias/vtx-093-metricas-custos-alertas-2026-12-17.md.
+      Testes: Node novos 5/5, vizinhos+novos 28/28, Python do
+      acompanhamento 78/78, simulação de renderização com 4
+      alertas. Limites nomeados fora do aceite: publicação e teste
+      negativo na VTX-096 parcial (dono Samuel), dado real só atrás
+      do Access, VTX-091 parcial nomeada e reconciliação da VTX-118
+      parcial nomeada em PR próprio. ROADMAP somente pelo gerador
+      oficial (paridade conferida antes; 36 para 35 pendentes).
+      Sem A2, custo, publicação, segredo ou dado real. Produtor não
+      mescla nem revisa o próprio PR.
