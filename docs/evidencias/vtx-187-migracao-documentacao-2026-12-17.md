@@ -115,3 +115,42 @@ teste de contrato desta tarefa.
   `a fazer` → `em andamento`; contagem de pendentes não muda por esta tarefa).
 - Sem A2 executado, custo, publicação nova, segredo, dado real ou pessoal, e
   sem mudança administrativa/visibilidade.
+
+
+## Atualização executável — descarte de marcadores vazios (17/12/2026)
+
+Na conferência da `main` `b433a2f62b765f75e0c77b2b86c0f5026ad04197`, os três itens classificados no
+manifesto como `descartar-na-migracao` foram consultados pela API e
+confirmados com zero bytes (blob vazio `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`).
+Este pacote remove somente esses marcadores de pasta vazia:
+
+- `projects/plataforma-projetos/conhecimento/.gitkeep`
+- `projects/plataforma-projetos/docs/adr/.gitkeep`
+- `projects/plataforma-projetos/docs/produto/.gitkeep`
+
+O manifesto mantém os registros como histórico de origem e destino nulo.
+O teste contratual passa a exigir que cada item classificado para descarte
+esteja ausente da árvore. Nenhum documento foi removido ou copiado.
+
+## Estado reconciliado após PR #619 e PRs de índice dos produtos
+
+O pacote anterior foi mesclado em `SamAlencar/vtx-core` pelo PR #619
+(merge `013d825e56dd768b7c4a74be1c9eb56426b47749`). Os índices/ponteiros
+foram mesclados em `SamAlencar/4medco-med-hub` PR #6
+(merge `05f0ab925ff07344fd8612b91441c7783616b90c`) e
+`SamAlencar/plataforma-projetos` PR #11
+(merge `7fa44ca01fe17df1eaf1e99fe728322e4cfbbf85`). Esses PRs não
+copiaram os 19 documentos internos. A consulta atual confirmou que os
+dois destinos continuam públicos; por isso, a cópia e a remoção do legado
+permanecem bloqueadas por Samuel, sem mudança de visibilidade ou publicação.
+
+## Reuso e limites desta atualização
+
+Reutilizados o manifesto de 23 itens, os índices de migração já mesclados,
+os ponteiros, a política VTX-175 e o teste contratual existente. A alteração
+executável restringe-se a três arquivos vazios e ao teste que garante seu
+descarte. Não duplica trabalho de VTX-062, VTX-091, VTX-251-revisão ou
+VTX-285; não altera repositórios de produto nem a configuração administrativa.
+VTX-187 permanece `em andamento`, com bloqueio nomeado de Samuel para os
+19 documentos internos. ROADMAP não foi editado: o status efetivo não mudou;
+qualquer regeneração continua exclusiva de `scripts/gerar_roadmap.py`.
