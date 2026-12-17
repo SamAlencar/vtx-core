@@ -1533,7 +1533,16 @@ tarefas:
     evidência em docs/evidencias/vtx-148-fechamento-2026-12-16.md. Sem
     provedor, conta, credencial, rede ou custo; provedor real segue A2.
     VTX-148 concluída com evidência, pendente só de CI verde na HEAD exata,
-    revisão independente e merge sequencial.
+    revisão independente e merge sequencial. Endurecimento de runtime em
+    17/12/2026 (status concluído mantido): sondagem sintética reproduziu
+    fail-open para chamador sem tipos — flag string roteando para a classe
+    pequena, modelo ausente, orçamento invertido, mensagem crua da fonte
+    após emissão, done não booleano encerrando como completo, timeout/
+    heartbeat fora da faixa do temporizador e streaming sem teto de
+    tokens; correção fail-closed nos mesmos módulos de roteamento/
+    streaming/SSE com regressões sintéticas, guia e contrato atualizados,
+    evidência em docs/evidencias/vtx-148-endurecimento-runtime-2026-12-17.md.
+    Sem provedor, rede, credencial ou custo; provedor real segue A2.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-149

@@ -37,4 +37,50 @@ describe("rotearModelo", () => {
   ] as const)("rejeita métricas/configuração inválidas", (pedido, config, campo) => {
     expect(() => rotearModelo(pedido, modelos, config)).toThrow(campo + " deve ser");
   });
+
+  it.each([
+    [{ estruturado: "false", tools: 0, caracteres: 20 }, "estruturado"],
+    [{ estruturado: true, tools: 0, caracteres: 20, contextoLongo: "false" }, "contextoLongo"],
+    [{ estruturado: true, tools: 0, caracteres: 20, saidaComplexa: 0 }, "saidaComplexa"],
+    [{ estruturado: true, tools: "0", caracteres: 20 }, "tools"],
+  ] as const)("rejeita flags/métricas fora do tipo em runtime, sem coerção", (pedido, campo) => {
+    expect(() =>
+      rotearModelo(pedido as never, modelos),
+    ).toThrow(campo + " deve ser");
+  });
+
+  it("rejeita modelo ausente e orçamento invertido entre as classes", () => {
+    expect(() =>
+      rotearModelo(
+        { estruturado: true, tools: 0, caracteres: 20 },
+        { grande: "modelo-grande" } as never,
+      ),
+    ).toThrow("modelos.pequeno deve ser informado");
+    expect(() =>
+      rotearModelo({ estruturado: true, tools: 0, caracteres: 20 }, modelos, {
+        tokensPequeno: 4001,
+        tokensGrande: 4000,
+      }),
+    ).toThrow("tokensPequeno deve ser menor ou igual a tokensGrande");
+    expect(() =>
+      rotearModelo(null as never, modelos),
+    ).toThrow("pedido deve ser um objeto");
+    expect(() =>
+      rotearModelo({ estruturado: true, tools: 0, caracteres: 20 }, modelos, null as never),
+    ).toThrow("config deve ser um objeto");
+  });
+
+  it("lê cada campo uma única vez (getter não troca o valor validado)", () => {
+    let leituras = 0;
+    const pedido = {
+      tools: 0,
+      caracteres: 20,
+      get estruturado() {
+        leituras += 1;
+        return leituras === 1;
+      },
+    };
+    expect(rotearModelo(pedido, modelos).classe).toBe("pequeno");
+    expect(leituras).toBe(1);
+  });
 });

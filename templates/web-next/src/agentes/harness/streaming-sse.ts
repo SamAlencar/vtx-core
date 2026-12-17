@@ -1,10 +1,14 @@
 import {
   iterarTextoSeguro,
+  obterIteradorTexto,
   StreamingInterrompidoError,
+  validarSignal,
 } from "./streaming-seguro";
 
 const encoder = new TextEncoder();
 const HEARTBEAT_PADRAO_MS = 15_000;
+/** Acima disso `setTimeout` transborda para ~1 ms (heartbeat em rajada). */
+const HEARTBEAT_MAX_MS = 2_147_483_647;
 
 function evento(evento: string, dados: unknown): Uint8Array {
   return encoder.encode(`event: ${evento}\ndata: ${JSON.stringify(dados)}\n\n`);
@@ -20,16 +24,33 @@ type ResultadoPull =
  * é interpretado como campo SSE. Comentários periódicos mantêm a conexão
  * ativa durante períodos sem fragmentos. O signal externo e o cancelamento
  * do reader encerram a iteração, sem fallback ou reinício após emissão parcial.
+ * Opções, signal e fonte fora do contrato em runtime (VTX-148) falham
+ * fechados com erro nomeado antes de a resposta ser criada: o intervalo de
+ * heartbeat precisa ser inteiro de 1 a 2.147.483.647 ms.
  */
 export function criarRespostaSseTexto(
   fonte: AsyncIterable<string>,
   signalExterno?: AbortSignal,
   opcoes: { intervaloHeartbeatMs?: number } = {},
 ): Response {
-  const intervaloHeartbeatMs = opcoes.intervaloHeartbeatMs ?? HEARTBEAT_PADRAO_MS;
-  if (!Number.isFinite(intervaloHeartbeatMs) || intervaloHeartbeatMs <= 0) {
-    throw new RangeError("O intervalo de heartbeat deve ser um número positivo.");
+  const opcoesBrutas = opcoes as unknown as Record<string, unknown> | null;
+  if (!opcoesBrutas || typeof opcoesBrutas !== "object" || Array.isArray(opcoesBrutas)) {
+    throw new TypeError("opcoes deve ser um objeto.");
   }
+  const intervaloBruto: unknown = opcoesBrutas.intervaloHeartbeatMs;
+  const intervaloHeartbeatMs =
+    intervaloBruto === undefined ? HEARTBEAT_PADRAO_MS : intervaloBruto;
+  if (
+    typeof intervaloHeartbeatMs !== "number" ||
+    !Number.isSafeInteger(intervaloHeartbeatMs) ||
+    intervaloHeartbeatMs <= 0 ||
+    intervaloHeartbeatMs > HEARTBEAT_MAX_MS
+  ) {
+    throw new RangeError(
+      "O intervalo de heartbeat deve ser um inteiro positivo de até 2147483647 ms.",
+    );
+  }
+  validarSignal(signalExterno);
 
   const abortador = new AbortController();
   const abortarExternamente = () => abortador.abort(signalExterno?.reason);
@@ -39,7 +60,7 @@ export function criarRespostaSseTexto(
     signalExterno?.addEventListener("abort", abortarExternamente, { once: true });
   }
 
-  const iteradorFonte = fonte[Symbol.asyncIterator]();
+  const iteradorFonte = obterIteradorTexto(fonte);
   let retornoFonteSolicitado = false;
   const solicitarRetornoFonte = () => {
     if (retornoFonteSolicitado) return;
@@ -53,7 +74,8 @@ export function criarRespostaSseTexto(
   };
   const fonteAdaptada: AsyncIterable<string> = {
     [Symbol.asyncIterator]: () => ({
-      next: () => iteradorFonte.next(),
+      next: () =>
+        iteradorFonte.next() as Promise<IteratorResult<string, void>>,
       return: async () => {
         solicitarRetornoFonte();
         return { done: true, value: undefined };
