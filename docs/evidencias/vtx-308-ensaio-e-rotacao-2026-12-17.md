@@ -5,7 +5,7 @@ Data: 2026-12-17. Base verificada: `main` em `a845300e16c862f4040010a4c510b34ca5
 ## Entregue nesta parcial nomeada
 
 - Harness executável em `tests/test_vtx308_ensaio_canal.py`: cria pedido e registro sintéticos em diretório temporário, executa o validador completo `validar_canal`, testa rejeição de e-mail não autorizado e de contexto/registro adulterados.
-- Runbook em `knowledge/processos/rotacao-token-canal-decisoes.md`: rotação planejada, revogação emergencial, validação, critérios de interrupção e proibição de expor credenciais.
+- Runbook em `docs/runbooks/rotacao-token-canal-decisoes.md`: rotação planejada, revogação emergencial, validação, critérios de interrupção e proibição de expor credenciais.
 - Referência no INDEX, reconciliação do mestre/diário e registro de frequência.
 
 ## Reuso e limites

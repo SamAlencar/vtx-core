@@ -401,7 +401,7 @@ O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git
 ### VTX-308 — ensaio sintético e rotação do token do canal de decisões
 
 Harness de regressão sintético: `tests/test_vtx308_ensaio_canal.py`.
-Runbook operacional controlado: `knowledge/processos/rotacao-token-canal-decisoes.md`.
+Runbook operacional controlado: `docs/runbooks/rotacao-token-canal-decisoes.md`.
 A evidência delimita o ensaio offline e os bloqueios do E2E integrado
 (VTX-305/VTX-306). O validador canônico permanece
 `scripts/validar_decisoes_canal.py`; não duplicar validação.

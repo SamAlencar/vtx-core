@@ -1412,7 +1412,7 @@ tarefas:
     notas: |
       Parcial nomeada sobre a main a845300e. Harness sintético e
       runbook entregues em tests/test_vtx308_ensaio_canal.py,
-      knowledge/processos/rotacao-token-canal-decisoes.md e
+      docs/runbooks/rotacao-token-canal-decisoes.md e
       docs/evidencias/vtx-308-ensaio-e-rotacao-2026-12-17.md.
       O harness exercita registro sintético ponta a ponta no validador
       offline VTX-304 e rejeita e-mail não autorizado e contexto/registro

@@ -3556,7 +3556,7 @@ tarefas:
   prioridade: 135
   status: aguardando
   tamanho: M
-  entregavel: docs/evidencias/vtx-308-ensaio-e-rotacao-2026-12-17.md + knowledge/processos/rotacao-token-canal-decisoes.md
+  entregavel: docs/evidencias/vtx-308-ensaio-e-rotacao-2026-12-17.md + docs/runbooks/rotacao-token-canal-decisoes.md
   depende_de:
   - VTX-305
   - VTX-306
