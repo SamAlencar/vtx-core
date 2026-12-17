@@ -94,6 +94,20 @@ sinais conflitantes ou ambíguos liberando o merge:
   modo `100755` declarado e o diff do PR deve ser conferido na
   revisão.
 
+## Correção do revisor independente
+
+Sondagem sintética do revisor sobre a HEAD despachada reproduziu
+bloqueio explícito ainda escondido: linha bloqueadora indentada,
+citada, fora da primeira linha, sem HEAD ou com HEAD em caixa alta,
+inclusive no mesmo corpo da liberação, `COMMENTED` negativo sem HEAD
+ou fora da primeira linha e `APPROVED` com bloqueio no corpo liberavam
+atrás de aprovação anterior; checks só `skipping` também liberavam.
+Correção no mesmo script: bloqueio explícito em qualquer linha do
+corpo entra na fila (só sinal citando HEAD antiga é ignorado), a
+liberação continua exigindo a primeira linha no formato exato e pelo
+menos um check `pass` é exigido. Três testes de regressão novos com
+stub de `gh` (46 no arquivo), reexecutados localmente pelo revisor.
+
 ## Declaração de reuso
 
 Reusado sem duplicar: allowlist, modo de ativação, fila de vereditos,

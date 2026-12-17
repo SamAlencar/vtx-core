@@ -230,6 +230,30 @@ tarefas:
       etiqueta "precisa do Samuel", CI verde e revisão independente
       na HEAD exata. Sem A2 executado, custo, publicação, segredo ou
       dado real. Produtor não mescla nem revisa o próprio PR.
+      Endurecimento posterior em 2026-12-17 sobre a main fc6818bb
+      (parcial nomeada, status aguardando preservado): sondagem
+      sintética mostrou que o contrato conferia só a lista fixa de
+      receitas — skill nova fora do índice, comando fora do padrão
+      com citação em prosa, frontmatter duplicado, receita longa e
+      bloco de comando no README passavam. Contrato endurecido em
+      tests/test_vtx081_skills_arsenal.py (descoberta de todo o
+      conteúdo de skills/, cada bloco só com python de script
+      existente e argumentos simples, frontmatter estrito, teto de
+      tamanho, regressões sintéticas), regra registrada em
+      skills/README.md e evidência com declaração de reuso em
+      docs/evidencias/vtx-081-endurecimento-contrato-2026-12-17.md.
+      Restante inalterado: receitas de VTX-078/079/080 após a coleta
+      da VTX-076 até 2027-01-13. ROADMAP sem diff (status, título e
+      entregável inalterados; paridade pelo gerador no gate).
+      Revisor independente em 2026-12-17: sondagem sintética
+      reproduziu cerca com til/indentada, bloco HTML/indentado,
+      argumento com .. ou script futuro e script sob diretório
+      link simbólico passando; corrigidos no mesmo contrato com
+      regressões, regra espelhada no README e evidência atualizada.
+      Sincronização em união com a main pós-#674/#675 sem reversão
+      (VTX-118/VTX-152 preservadas) e, após o merge do #678 durante
+      a revisão, ressincronização em união preservando a VTX-251.
+      Restante inalterado acima.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"
@@ -1697,3 +1721,46 @@ tarefas:
       diff porque status, título e entregável não mudam (revisor confere
       paridade com o gerador). Sem A2 executada, custo, publicação,
       segredo ou dado real. Produtor não revisa nem mescla o próprio PR.
+  - id: VTX-261
+    titulo: "Template de estimativa e escopo técnico para proposta"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main fc6818bb, sem duplicar
+      os PRs abertos #674/#675 do vtx-core e #22 do vtx-acompanhamento
+      (VTX-118/152 em revisão), as frentes ChatGPT VTX-285/292 nem os
+      produtores VTX-251/081 desta rodada. Reverificação: mestre em
+      andamento, entregável templates/proposta-tecnica.md, depende de
+      VTX-030 (aguardando); aceite é template usado em proposta real ou
+      simulada e revisado pelo Samuel — simulada completa mesclada no
+      PR #612 (merge be431a0d, merged=true reverificado), revisão do
+      Samuel pendente; ROADMAP lista a tarefa. Restante executável real
+      entregue: sondagem adversarial sintética reproduziu lacunas
+      fail-open no contrato mesclado — valor monetário por extenso/com
+      outro símbolo, placeholder em outra grafia, entregável fora de
+      marco, seções 9-12 removidas, nome divergente escopo/estimativa,
+      critério de aceite vazio e hora com milhar lida como 1,0 passavam.
+      Correção no mesmo contrato tests/test_proposta_tecnica.py (9/9
+      local, 9 mutações sintéticas recusadas) com checklist do template
+      espelhado, evidência com declaração de reuso em
+      docs/evidencias/vtx-261-endurecimento-contrato-2026-12-17.md,
+      linha no INDEX e frequência do produtor; simulada inalterada.
+      Ruff indisponível local e suíte completa não rodada localmente
+      (declarado; CI integral na HEAD exata). ROADMAP sem diff porque
+      status, título e entregável não mudam (paridade do gerador no
+      gate qualidade). Pendência nomeada: Samuel revisar o template e
+      a proposta simulada; calibração contra prazo real segue na
+      VTX-030. Sem A2 executada, custo, publicação, segredo, dado real
+      ou pessoal ou mudança administrativa. Produtor não revisa nem
+      mescla o próprio PR; branch congelada ao abrir. Revisão
+      independente: main avançou (#674/#675 mesclados) e a branch foi
+      sincronizada em união sem reversão (diário, mestre e frequência
+      preservando VTX-118/152 e VTX-261); sondagem sintética do revisor
+      reproduziu variantes monetárias e de placeholder que ainda passavam
+      (qualificador em preço/custo/valor, código de moeda, quantia
+      composta por extenso, símbolo com extenso, caixa baixa, FIXME,
+      linha de tabela sem espaços) e o mesmo contrato foi corrigido com
+      regressões (10/10 local), evidência atualizada e frequência do
+      revisor. Pendência nomeada inalterada: Samuel revisar o template e
+      a simulada; VTX-261 segue em andamento, não concluída.

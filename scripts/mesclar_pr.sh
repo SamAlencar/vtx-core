@@ -97,10 +97,12 @@ total="$(printf '%s' "$checks_json" | jq 'length')"
 falha=0
 pend=0
 ok=0
+verde=0
 while IFS=$'\t' read -r bucket name; do
   b="$(printf '%s' "$bucket" | tr '[:upper:]' '[:lower:]')"
   case "$b" in
-    pass|skipping) ok=$((ok + 1)) ;;
+    pass) ok=$((ok + 1)); verde=$((verde + 1)) ;;
+    skipping) ok=$((ok + 1)) ;;
     pending) pend=$((pend + 1)) ;;
     fail|cancel) falha=$((falha + 1)) ;;
     *) falha=$((falha + 1)) ;;
@@ -109,7 +111,7 @@ done < <(printf '%s' "$checks_json" | jq -r '.[] | [.bucket, .name] | @tsv')
 
 [[ "$falha" -eq 0 ]] || precisa "PR #$PR tem check vermelho ($falha). Recuso o merge."
 [[ "$pend" -eq 0 ]] || precisa "PR #$PR tem check pendente ($pend). Recuso o merge."
-[[ "$ok" -gt 0 ]] || precisa "PR #$PR não tem check verde."
+[[ "$verde" -gt 0 ]] || precisa "PR #$PR não tem check verde (skipping sozinho não libera)."
 
 # Sem --paginate o gh só devolve os 30 comentários mais antigos; jq -s add
 # junta as páginas (cada uma é um array) numa lista só.
@@ -172,6 +174,22 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         then "Aprovado (formato ambíguo recusado)"
         else $v end
     end;
+  def bloqueio_no_corpo:
+    # Bloqueio explícito em qualquer linha do corpo (indentado, citado,
+    # sem HEAD ou com HEAD em caixa alta) nunca fica escondido atrás de
+    # liberação anterior ou na primeira linha do mesmo corpo; só é
+    # ignorado quando cita HEAD diferente da atual (sinal antigo).
+    # Liberação continua exigindo a primeira linha no formato exato:
+    # a assimetria é intencional e fail-closed.
+    [ split("\n")[]
+      | (capture("^\\s*>?\\s*\\*\\*Veredito:\\s*(?<v>[^*]+)\\*\\*(?<resto>.*)$")? // empty)
+      | (.resto
+         | (capture("HEAD[ `]*`(?<h>[0-9a-fA-F]{7,40})`")? // null)) as $head
+      | select($head == null
+               or ($sha | startswith($head.h | ascii_downcase)))
+      | (.v | gsub("^\\s+|\\s+$"; ""))
+      | select(liberador | not)
+    ] | .[0] // null;
   def revisor_valido($login):
     ($revisores | length) == 0
     or (($revisores | index($login)) != null and $login != $autor);
@@ -181,21 +199,22 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
      | (.user.login | ascii_downcase) as $login
      | select(revisor_valido($login))
      | (.body | captura_veredito) as $captura
-     | select($captura | na_head)
-     | {veredito: ($captura | texto_veredito), login: $login,
+     | (.body | bloqueio_no_corpo) as $bloqueio
+     | select(($captura | na_head) or $bloqueio != null)
+     | {veredito: ($bloqueio // ($captura | texto_veredito)), login: $login,
         tempo: (.updated_at // .created_at // ""), ordem: $ordem}),
     ($reviews | to_entries[]
      | .key as $ordem | .value
      | select(.user.login and .commit_id == $sha)
      | (.user.login | ascii_downcase) as $login
      | select(revisor_valido($login))
-     | (.body | captura_veredito) as $captura
+     | ((.body // "") | captura_veredito) as $captura
+     | ((.body // "") | bloqueio_no_corpo) as $bloqueio
      | select(((.state == "APPROVED" or .state == "CHANGES_REQUESTED")
                and ($revisores | length) > 0)
-              or (.state == "COMMENTED"
-                  and ($captura | na_head)
-                  and (($captura | texto_veredito | liberador) | not)))
-     | {veredito: (if .state == "COMMENTED"
+              or (.state == "COMMENTED" and $bloqueio != null))
+     | {veredito: (if $bloqueio != null then $bloqueio
+                   elif .state == "COMMENTED"
                      then ($captura | texto_veredito)
                    elif .state == "CHANGES_REQUESTED"
                         and ($captura | na_head)

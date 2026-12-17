@@ -880,6 +880,106 @@ class TestMesclarPr(unittest.TestCase):
             self.assertFalse((d / "merged").exists())
             self.assertIn("Mudanças necessárias", r.stderr)
 
+    def test_bloqueio_fora_da_primeira_linha_nao_fica_escondido(self) -> None:
+        # Revisão independente: bloqueio indentado, citado, em outra
+        # linha, sem HEAD, com HEAD em caixa alta ou no mesmo corpo da
+        # liberação liberava atrás de aprovação anterior. Liberação
+        # segue exigindo primeira linha exata; bloqueio é amplo.
+        corpos = [
+            f"  **Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            f"> **Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            f"texto\n**Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            "**Veredito: Mudanças necessárias**",
+            f"**Veredito: Mudanças necessárias** (HEAD `{SHA.upper()}`)",
+        ]
+        for corpo in corpos:
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_PASS,
+                    labels=[],
+                    comments=[
+                        _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
+                        _comentario_corpo(corpo),
+                    ],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("Mudanças necessárias", r.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            corpo = (
+                f"**Veredito: Aprovado** (HEAD `{SHA}`)\n"
+                f"**Veredito: Mudanças necessárias** (HEAD `{SHA}`)"
+            )
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario_corpo(corpo)],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+
+    def test_bloqueio_no_corpo_de_review_nao_fica_escondido(self) -> None:
+        # COMMENTED negativo sem HEAD (commit_id já amarra à HEAD) ou
+        # fora da primeira linha, e APPROVED com bloqueio no corpo,
+        # liberavam na revisão independente.
+        casos = [
+            (
+                [_comentario("Aprovado", tempo="2026-12-17T02:00:00Z")],
+                [_review("COMMENTED", corpo="**Veredito: Mudanças necessárias**")],
+            ),
+            (
+                [_comentario("Aprovado", tempo="2026-12-17T02:00:00Z")],
+                [
+                    _review(
+                        "COMMENTED",
+                        corpo=(
+                            "texto\n**Veredito: Mudanças necessárias**"
+                            f" (HEAD `{SHA}`)"
+                        ),
+                    )
+                ],
+            ),
+            (
+                [],
+                [_review("APPROVED", corpo="**Veredito: Mudanças necessárias**")],
+            ),
+        ]
+        for comments, reviews in casos:
+            with self.subTest(reviews=reviews), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_PASS,
+                    labels=[],
+                    comments=comments,
+                    reviews=reviews,
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("Mudanças necessárias", r.stderr)
+
+    def test_so_skipping_nao_libera(self) -> None:
+        # Check pulado não é check verde: sem nenhum pass, recusa.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=[_check(bucket="skipping", state="SKIPPED")],
+                labels=[],
+                comments=[_comentario("Aprovado")],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("não tem check verde", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
