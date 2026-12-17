@@ -1146,3 +1146,38 @@ tarefas:
       agente-orquestrador (papel com agents/orquestrador.md;
       agente-produtor-vtx recusava o pacote de contexto).
       Sem ampliar escopo; parcial nomeada preservada.
+  - id: VTX-292
+    titulo: "Login em ferramenta externa por conta de serviço"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), reconciliação sem duplicar
+      VTX-300/#653 em revisão, VTX-160/#654, VTX-261/076 das
+      frentes ChatGPT nem o revisor dedicado. Aceite reverificado
+      na main atual: o fluxo aprovado por ferramenta já está
+      entregue e mesclado no PR #464 (merge e7fbaa5b, merged=true
+      reverificado pela API) — knowledge/operacao/
+      contas-de-servico.md com identidade técnica dedicada por
+      ferramenta/projeto/ambiente, nunca conta pessoal
+      compartilhada, aprovação A2 individual de Samuel antes de
+      qualquer autenticação, menor privilégio, fluxo de
+      provisionamento, uso, auditoria, revisão e offboarding,
+      registro não secreto e checklist; teste de contrato
+      tests/test_contas_de_servico.py; diário de 2026-12-15 já
+      registrava em andamento e o mapa de contas e acessos
+      (VTX-281) confirma nenhuma conta de serviço provisionada.
+      O restante executável sem Samuel era o mestre defasado em
+      a fazer: reconciliado para em andamento sem apagar
+      histórico, com evidência e declaração de reuso em
+      docs/evidencias/vtx-292-reconciliacao-2026-12-17.md, teste
+      de contrato tests/test_vtx292_reconciliacao.py e frequência
+      do produtor. Pendência nomeada, dono Samuel: aprovar
+      ferramenta concreta (A2 com finalidade, custo, dados e
+      escopos) e provisionamento/teste pelo responsável
+      autorizado com evidência sanitizada; só então a VTX-292
+      fecha. Sem A2 executada, conta, credencial, custo,
+      publicação, segredo, dado pessoal ou mudança
+      administrativa. ROADMAP sem diff esperado (status efetivo
+      inalterado), regeneração só pelo gerador oficial. Produtor
+      não mescla nem revisa o próprio PR.
