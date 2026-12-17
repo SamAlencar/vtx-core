@@ -69,3 +69,32 @@ tarefas:
       mudança administrativa. ROADMAP somente pelo gerador oficial.
       Esta reconciliação aguarda revisão independente; quem a
       produziu não a mescla.
+  - id: VTX-118
+    titulo: "Interface web: ferramentas e conexões por projeto"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Aba Ferramentas e conexões
+      entregue e mesclada no SamAlencar/vtx-acompanhamento PR #14,
+      HEAD final 3dd4c563e31bab0c408cc2c006a39e546f1ed94b, merge
+      ff64383223ec1dba4c77e248a0ddacc8744f3f6b, CI
+      preview-and-generator-tests verde nessa HEAD (run
+      49970310293), veredito do revisor independente no comentário
+      7794353131. Filtros combináveis por projeto, ferramenta,
+      ambiente e estado, resumo do conjunto filtrado, links para
+      as fichas do catálogo F12 (conferidas existentes na main do
+      vtx-core) e fixture exclusivamente sintética demo-* com 6
+      conexões, nenhuma ativa, nenhuma credencial; revisor
+      corrigiu a validação estrita para recusar campos extras em
+      todos os níveis e escopo fora do formato, com teste novo
+      (6/6 locais). Evidência em
+      vtx-acompanhamento/docs/evidencias/vtx-118-ferramentas-conexoes-2026-12-17.md.
+      Falta a fonte operacional real de conexões por projeto
+      (manifestos reais atrás do Access) e a publicação
+      protegida/teste negativo da VTX-096 (dono Samuel). Sem A2,
+      custo, publicação, dado real/pessoal, segredo ou mudança
+      administrativa. ROADMAP somente pelo gerador oficial
+      (status a fazer para em andamento; pendentes não mudam).
+      Esta reconciliação aguarda revisão independente; quem a
+      produziu não a mescla nem a revisa.
