@@ -7,7 +7,9 @@
   (`credentials.json`, `*.jks`, `*.keystore`, `*.p8`, `*.p12`,
   `*.mobileprovision`, `google-services.json`,
   `GoogleService-Info.plist`); antes só o README mandava nunca commitar
-  credencial, sem trava mecânica.
+  credencial, sem trava mecânica. Revisão independente fechou variantes
+  de caixa, `*.pfx`/`*.pkcs12`, `*.provisionprofile` e JSON de conta de
+  serviço.
 - Impacto em projetos já gerados: nenhum arquivo é alterado
   automaticamente; copiar as linhas novas manualmente. Demanda real de
   cliente de app e build de preview EAS em conta real seguem bloqueios

@@ -8,6 +8,9 @@
   `*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.mobileprovision`,
   `google-services.json`, `GoogleService-Info.plist`), que antes só eram
   protegidas pela instrução do README de nunca commitar credencial.
+  Revisão independente fechou variantes de caixa (`Credentials.json`,
+  `release.JKS`), `*.pfx`/`*.pkcs12`, `*.provisionprofile` e JSON de
+  conta de serviço (`*service-account*.json`).
 - Demanda real de cliente de app e build de preview EAS em conta real
   seguem não executados; nenhum projeto gerado é atualizado
   automaticamente (copiar as linhas novas do `.gitignore` manualmente).

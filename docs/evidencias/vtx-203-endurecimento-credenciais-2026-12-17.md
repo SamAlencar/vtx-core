@@ -66,6 +66,24 @@ esqueletos (`templates/api/`, `templates/web-next/`, `templates/site/`,
 de evidência com declaração de reuso das parciais anteriores. Nenhum
 arquivo novo de template foi criado; só padrões, versão e registro.
 
+## Correção do revisor independente
+
+Sondagem com `git check-ignore` sobre o `.gitignore` do produtor
+reproduziu lacunas da mesma classe: variantes de caixa passavam
+(`Credentials.json`, `CREDENTIALS.JSON`, `release.JKS`,
+`release.KEYSTORE`, `cert.P12`, `Google-Services.json`,
+`googleservice-info.plist`), assim como o mesmo certificado PKCS#12 com
+outra extensão (`*.pfx`, `*.pkcs12`), provisioning de macOS
+(`*.provisionprofile`) e o JSON de conta de serviço do Google
+Play/Firebase (`google-service-account.json`,
+`play-service-account-key.json`). Correção no mesmo escopo: padrões com
+classes de caixa `[Aa]`, as três extensões e
+`*[Ss]ervice-[Aa]ccount*.[Jj][Ss][Oo][Nn]`, teste de contrato ampliado
+(incluindo ausência de negação `!*.` que reabra credencial), README e
+changelogs atualizados; esqueleto segue 1.0.1, ainda não publicado.
+Sincronização com a main pós-PR #668 (VTX-305) em união sem reversão:
+diário, mestre e frequência preservam VTX-203 e VTX-305.
+
 ## Restante nomeado (inalterado)
 
 - Demanda real de cliente de app (Samuel/comercial): sem ela o template

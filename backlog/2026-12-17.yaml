@@ -555,6 +555,9 @@ tarefas:
       (Samuel/comercial) e build de preview EAS em conta real com
       aprovação A2 (Samuel). Sem A2 executada, custo, publicação,
       conta nova, segredo ou dado real ou pessoal.
+      Revisão independente: variantes de caixa, *.pfx/*.pkcs12,
+      *.provisionprofile e JSON de conta de serviço também ignorados;
+      sincronização pós-PR #668 em união sem reversão.
   - id: VTX-158
     titulo: "Páginas públicas de portfólio com SEO"
     area: "Engenharia"
@@ -1465,8 +1468,22 @@ tarefas:
     status: "aguardando"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Aguardando passo manual de Samuel: token dedicado de escopo mínimo
-      guardado como segredo na Cloudflare; nenhuma chave no chat/front.
+      Parcial executável entregue no SamAlencar/vtx-acompanhamento PR #20:
+      Pages Function POST /api/decisoes valida Access RS256/JWKS, issuer,
+      audience, exp/nbf e e-mail autorizado; busca o pedido canônico,
+      recalcula o hash conforme VTX-304, valida opção/data/campos e abre
+      PR de registro no vtx-core sem mesclar. Testes sintéticos negativos
+      (assinatura inválida, audiência errada, e-mail não autorizado,
+      registro inválido) e positivos; CI verde no PR #20. Evidência com declaração de reuso:
+      vtx-acompanhamento/docs/evidencias/vtx-305-funcao-cloudflare-2026-12-17.md.
+      Bloqueio nomeado, dono Samuel: criar credencial fine-grained dedicado
+      mínimo e guardá-lo exclusivamente como segredo na Cloudflare Pages;
+      configurar o domínio da equipe e a audiência do Access. Nenhuma credencial
+      criada/recebida/configurada; sem publicação, chamada real ou A2
+      adicional. PR #20 mesclado (merge 6089eb92a955f73de5ea322bc06df66d19e4c469,
+      HEAD final cadd1791a0f9b2a3c29aaed7f79c35e0534840d6), CI verde no
+      run 50054460521 e preview Cloudflare Pages. Produtor não revisa nem
+      mescla o próprio PR #668.
   - id: VTX-306
     titulo: "Canal de decisões — cartão de decisão na plataforma"
     area: "Plataforma interna"
