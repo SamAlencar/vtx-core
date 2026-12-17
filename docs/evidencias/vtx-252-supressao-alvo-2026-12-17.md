@@ -73,11 +73,21 @@ mesmo workflow: `--log-opts` repetindo os padrões
 (`--diff-merges=separate --text --no-textconv --no-ext-diff`),
 com regressão de contrato no mesmo teste; sincronização em união
 sem reversão com a `main` pós-#694/#693 (diário/mestre/frequência/
-INDEX preservando a VTX-300). Limite conhecido fora desta
-correção: mensagem de commit, tag anotada e conteúdo dentro de
-arquivo compactado não são lidos pelo modelo de patch do
-Gitleaks; o redisparo pós-merge segue necessário e nenhuma
-varredura nova foi disparada na revisão.
+INDEX preservando a VTX-300). Continuação da revisão em
+2026-12-17 sincronizou em união sem reversão com a `main`
+pós-#692/VTX-081 (diário/mestre/frequência preservando a tarefa
+mesclada) e sondou, só com sintético, variantes de atributos no
+patch (`diff` customizado, macro redefinida, `filter`,
+`working-tree-encoding` declarado, symlink, rename com
+modificação e cópia): nenhuma escondeu a linha sintética do
+`git log -p` com as opções acima. Limite conhecido fora desta
+correção: mensagem de commit, tag anotada, conteúdo dentro de
+arquivo compactado ou em codificação não textual e caminhos da
+allowlist global das próprias regras padrão do Gitleaks
+(gerados/vendor/binários/lockfiles, que o `extend` só amplia,
+nunca remove) não são lidos pelo modelo de patch do scanner; o
+redisparo pós-merge segue necessário e nenhuma varredura nova
+foi disparada na revisão.
 
 O `.gitleaksignore` versionado do próprio `vtx-core`, usado pela
 varredura do CI principal sobre ele mesmo, é decisão revisada fora

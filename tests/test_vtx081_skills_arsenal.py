@@ -10,12 +10,23 @@ de bloco de comando (só ``python scripts/<existente>.py`` com
 argumentos simples) e recusa frontmatter duplicado ou receita longa.
 Skill nova fora do índice, comando fora do padrão ou arquivo extra
 falham fechado, sem depender de alguém lembrar de atualizar a lista.
+
+Segundo endurecimento de 2026-12-17: existir não basta. Cada receita
+só pode mandar os comandos exatos da sua lista permitida (script e
+argumentos), porque script existente fora da receita — ou o mesmo
+script sem a flag somente-leitura — pode escrever, sincronizar ou
+ensaiar rotação sem portão. A prosa também é superfície de instrução:
+URL externa, contato, documento formatado, padrão de segredo,
+caractere invisível/de controle e link que sai do repositório ou
+aponta para arquivo inexistente falham fechado.
 """
 from __future__ import annotations
 
 import re
 import tempfile
+import unicodedata
 import unittest
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -63,6 +74,96 @@ _COMANDO = re.compile(
 _ARGUMENTO = re.compile(r"^(--[a-z][a-z0-9-]*|[A-Za-z0-9][\w./-]*)$")
 _NOME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
+# Lista permitida por receita: script existente fora daqui não entra,
+# e argumento livre não entra. Só o id da tarefa e as datas da coleta
+# variam, nos formatos exatos abaixo.
+COMANDOS_PERMITIDOS: dict[str, tuple[re.Pattern[str], ...]] = {
+    "partida-e-contexto": (
+        re.compile(r"^python scripts/doctor\.py$"),
+        re.compile(r"^python scripts/partida\.py --check-only$"),
+        re.compile(r"^python scripts/proxima_tarefa\.py$"),
+        re.compile(r"^python scripts/pacote_contexto\.py VTX-[0-9]+$"),
+    ),
+    "verificacao-rapida": (
+        re.compile(r"^python scripts/verificar\.py --base main$"),
+    ),
+    "validacao-documental": (
+        re.compile(r"^python scripts/validar_backlog\.py$"),
+        re.compile(r"^python scripts/verificar_links\.py$"),
+        re.compile(r"^python scripts/validar_index\.py$"),
+        re.compile(r"^python scripts/validar_catalogo\.py$"),
+        re.compile(r"^python scripts/gerar_roadmap\.py$"),
+    ),
+    "medicao-de-uso": (
+        re.compile(
+            r"^python scripts/arsenal/medir_uso\.py --formato markdown$"
+        ),
+        re.compile(
+            r"^python scripts/arsenal/medir_uso\.py "
+            r"--inicio [0-9]{4}-[0-9]{2}-[0-9]{2} "
+            r"--fim [0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        ),
+    ),
+}
+COMANDOS_ESPERADOS: dict[str, list[str]] = {
+    "partida-e-contexto": [
+        "python scripts/doctor.py",
+        "python scripts/partida.py --check-only",
+        "python scripts/proxima_tarefa.py",
+        "python scripts/pacote_contexto.py VTX-081",
+    ],
+    "verificacao-rapida": ["python scripts/verificar.py --base main"],
+    "validacao-documental": [
+        "python scripts/validar_backlog.py",
+        "python scripts/verificar_links.py",
+        "python scripts/validar_index.py",
+        "python scripts/validar_catalogo.py",
+        "python scripts/gerar_roadmap.py",
+    ],
+    "medicao-de-uso": [
+        "python scripts/arsenal/medir_uso.py --formato markdown",
+        "python scripts/arsenal/medir_uso.py "
+        "--inicio 2026-12-15 --fim 2027-01-13",
+    ],
+}
+_SENSIVEIS = tuple(
+    re.compile(padrao, re.IGNORECASE)
+    for padrao in (
+        r"(?:https?|ftp)://|//[a-z0-9.-]+\.[a-z]{2,}|\bwww\.",
+        r"(?<![\w./-])(?:[a-z0-9-]+\.)+"
+        r"(?:com|net|org|io|dev|app|site|online|invalid|example|test)\b",
+        r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+",
+        r"[\w.+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*[\w-]+"
+        r"(?:\s*(?:\.|\bponto\b)\s*[\w-]+)+",
+        r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{11}\b"
+        r"|\b\d{3} \d{3} \d{3} \d{2}\b",
+        r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b|\b\d{14}\b"
+        r"|\b\d{2} \d{3} \d{3} \d{4} \d{2}\b",
+        r"\(\d{2}\)\s?9?\d{4}-\d{4}\b|\b\d{2} 9\d{4}-\d{4}\b"
+        r"|\+55[\s-]?\(?\d{2}\)?[\s-]?9?\d{4}-?\d{4}\b",
+        r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}",
+        r"\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}",
+        r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_-]{20,}",
+        r"\bxox[baprs]-[A-Za-z0-9-]{10,}",
+        r"\bglpat-[\w-]{20,}|\bnpm_[A-Za-z0-9]{36}"
+        r"|\bhf_[A-Za-z0-9]{20,}|\bpypi-[\w-]{20,}",
+        r"-----begin [a-z ]*private key-----",
+        r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b",
+        r"authorization\s*:\s*(?:bearer|basic|token)\s+\S+"
+        r"|\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}",
+        r"[\x22\x27]?\b(?:[\w-]*?(?:senha|passwd|password|token|secret)"
+        r"|api[\s_-]?key|chave(?:\s+de)?[\s_-]?api"
+        r"|access[\s_-]?key|private[\s_-]?key|credencial)"
+        r"\b[\x22\x27]?\s*[:=]\s*\S+",
+    )
+)
+_LINK = re.compile(r"!?\[[^\]]*\]\(([^)]*)\)")
+_LINK_REFERENCIA = re.compile(r"(?m)^[ ]{0,3}\[[^\]]+\]:[ ]*(\S+)")
+_LINK_HTML = re.compile(
+    r"<\s*(?:a|img)\b[^>]*\b(?:href|src)\s*=", re.IGNORECASE
+)
+_AUTOLINK = re.compile(r"<[a-z][a-z0-9+.-]*:[^>\s]+>", re.IGNORECASE)
+
 
 def _frontmatter(texto: str) -> dict[str, str]:
     if not texto.startswith("---\n"):
@@ -95,6 +196,10 @@ def _comandos(texto: str) -> list[str]:
     dentro = False
     for linha in texto.splitlines():
         despida = linha.strip()
+        if re.match(r"^(?:[-*+]|\d+[.)]|>)\s*(?:```|~~~)", despida):
+            raise ValueError(f"cerca em lista ou citação: {linha!r}")
+        if despida.startswith(">") and "python scripts/" in despida:
+            raise ValueError(f"comando em citação: {linha!r}")
         if despida.startswith(("```", "~~~")):
             # Só a cerca canônica na coluna zero é bloco de comando;
             # cerca com til, indentada ou com outra linguagem falha
@@ -119,7 +224,9 @@ def _comandos(texto: str) -> list[str]:
     return comandos
 
 
-def _validar_comando(linha: str, raiz: Path) -> str:
+def _validar_comando(
+    linha: str, raiz: Path, receita: str | None = None
+) -> str:
     casamento = _COMANDO.match(linha)
     if not casamento:
         raise ValueError(f"comando fora do padrão da receita: {linha!r}")
@@ -144,6 +251,23 @@ def _validar_comando(linha: str, raiz: Path) -> str:
             seg in (".", "..") for seg in argumento.split("/")
         ):
             raise ValueError(f"argumento fora do padrão: {argumento!r}")
+    if receita is None:
+        permitidos = tuple(
+            padrao
+            for padroes in COMANDOS_PERMITIDOS.values()
+            for padrao in padroes
+        )
+    elif receita in COMANDOS_PERMITIDOS:
+        permitidos = COMANDOS_PERMITIDOS[receita]
+    else:
+        raise ValueError(f"receita fora do contrato: {receita}")
+    if not any(padrao.match(linha) for padrao in permitidos):
+        raise ValueError(f"comando fora da lista permitida: {linha!r}")
+    for data in re.findall(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", linha):
+        try:
+            date.fromisoformat(data)
+        except ValueError:
+            raise ValueError(f"data fora do padrão: {data}") from None
     return script
 
 
@@ -168,8 +292,95 @@ def _descobrir(skills: Path) -> set[str]:
     return receitas
 
 
+def _sem_invisiveis(texto: str) -> str:
+    return "".join(
+        caractere
+        for caractere in unicodedata.normalize("NFKC", texto)
+        if unicodedata.category(caractere) != "Cf"
+        and caractere not in "\u034f\ufe0e\ufe0f"
+        and not "\U000e0100" <= caractere <= "\U000e01ef"
+    )
+
+
+def _sem_acentos(texto: str) -> str:
+    return "".join(
+        caractere
+        for caractere in unicodedata.normalize("NFD", texto)
+        if unicodedata.category(caractere) != "Mn"
+    )
+
+
 def _normalizado(texto: str) -> str:
-    return re.sub(r"\s+", " ", texto.casefold())
+    return re.sub(
+        r"\s+", " ", _sem_acentos(_sem_invisiveis(texto)).casefold()
+    )
+
+
+def _validar_texto(texto: str, rotulo: str) -> None:
+    """Prosa da receita: sem invisível, controle, segredo ou contato."""
+    for caractere in texto:
+        if caractere == "\n":
+            continue
+        if (
+            unicodedata.category(caractere) in ("Cf", "Cc")
+            or caractere in "\u034f\ufe0e\ufe0f"
+            or "\U000e0100" <= caractere <= "\U000e01ef"
+        ):
+            raise ValueError(f"caractere invisível ou de controle: {rotulo}")
+    limpo = _sem_acentos(_sem_invisiveis(texto))
+    for padrao in _SENSIVEIS:
+        if padrao.search(limpo):
+            raise ValueError(f"padrão sensível ou externo em {rotulo}")
+
+
+def _validar_links(texto: str, base: Path, raiz: Path) -> None:
+    """Link só relativo, dentro do repositório e para arquivo real."""
+    if _LINK_HTML.search(texto) or _AUTOLINK.search(texto):
+        raise ValueError("link HTML ou autolink fora do contrato")
+    alvos: list[str] = []
+    for conteudo in _LINK.findall(texto):
+        partes = conteudo.split()
+        if len(partes) != 1:
+            raise ValueError(
+                f"link com título ou vazio fora do contrato: {conteudo}"
+            )
+        alvos.append(partes[0].strip("<>"))
+    alvos.extend(_LINK_REFERENCIA.findall(texto))
+    for alvo in alvos:
+        if alvo.startswith(("#", "/", "~")) or ":" in alvo or "\\" in alvo:
+            raise ValueError(f"link fora do contrato: {alvo}")
+        caminho = (base / alvo).resolve()
+        if raiz.resolve() not in caminho.parents and caminho != raiz.resolve():
+            raise ValueError(f"link sai do repositório: {alvo}")
+        atual = raiz
+        for segmento in caminho.relative_to(raiz.resolve()).parts:
+            atual = atual / segmento
+            if atual.is_symlink():
+                raise ValueError(f"link sob link simbólico: {alvo}")
+        if not caminho.is_file():
+            raise ValueError(f"link para arquivo inexistente: {alvo}")
+
+
+def _validar_mencoes(texto: str, receita: str) -> None:
+    """Comando só no bloco cercado; script citado é da própria receita."""
+    permitidos = {
+        Path(comando.split()[1]).name
+        for comando in COMANDOS_ESPERADOS[receita]
+    }
+    dentro = False
+    for linha in texto.splitlines():
+        if linha in ("```bash", "```"):
+            dentro = linha == "```bash"
+            continue
+        if dentro:
+            continue
+        if re.search(r"\b(?:python3?|bash|sh)\s+[\w./-]+\.py", linha):
+            raise ValueError(f"comando fora do bloco cercado: {linha!r}")
+        for citado in re.findall(r"[\w./-]+\.py\b", linha):
+            if Path(citado).name not in permitidos:
+                raise ValueError(
+                    f"script fora da receita citado na prosa: {citado}"
+                )
 
 
 class TestSkillsArsenalVTX081(unittest.TestCase):
@@ -184,6 +395,9 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             campos = _frontmatter(texto)
             self.assertEqual(campos.get("name"), nome)
             self.assertGreater(len(campos.get("description", "")), 40)
+            self.assertTrue(
+                campos.get("description", "").startswith("Use "), nome
+            )
             self.assertLessEqual(len(texto.splitlines()), 80, nome)
             self.assertLessEqual(len(texto), 3000, nome)
             for linha in texto.splitlines():
@@ -211,9 +425,9 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
         for nome in RECEITAS:
             texto = (SKILLS / nome / "SKILL.md").read_text(encoding="utf-8")
             comandos = _comandos(texto)
-            self.assertTrue(comandos, nome)
+            self.assertEqual(comandos, COMANDOS_ESPERADOS[nome], nome)
             for linha in comandos:
-                _validar_comando(linha, RAIZ)
+                _validar_comando(linha, RAIZ, nome)
         readme = (SKILLS / "README.md").read_text(encoding="utf-8")
         for linha in _comandos(readme):
             _validar_comando(linha, RAIZ)
@@ -231,6 +445,12 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
         for texto in textos[:-1]:
             for futuro in SCRIPTS_FUTUROS:
                 self.assertNotIn(futuro, texto)
+        for nome, texto in zip(RECEITAS, textos[:-1], strict=True):
+            _validar_mencoes(texto, nome)
+        for nome, texto in zip((*RECEITAS, "README"), textos, strict=True):
+            _validar_texto(texto, nome)
+            base = SKILLS if nome == "README" else SKILLS / nome
+            _validar_links(texto, base, RAIZ)
 
     def test_readme_lista_receitas_e_pendencias_nomeadas(self):
         texto = (SKILLS / "README.md").read_text(encoding="utf-8")
@@ -291,6 +511,74 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _comandos(texto_sintetico)
+        for linha in (
+            "python scripts/partida.py",
+            "python scripts/backup.py --destino fora",
+            "python scripts/sincronizar_regras.py",
+            "python scripts/ensaiar_rotacao_segredos.py",
+            "python scripts/arsenal/medir_uso.py --saida relatorio",
+            "python scripts/arsenal/medir_uso.py "
+            "--inicio 2026-02-30 --fim 2027-01-13",
+            "python scripts/pacote_contexto.py pessoa-sintetica",
+            "python scripts/verificar.py --base outra",
+        ):
+            with self.assertRaises(ValueError, msg=linha):
+                _validar_comando(linha, RAIZ)
+        with self.assertRaises(ValueError):
+            _validar_comando(
+                "python scripts/verificar.py --base main",
+                RAIZ,
+                "medicao-de-uso",
+            )
+        for texto_sintetico in (
+            "contato pessoa@exemplo.invalid\n",
+            "veja https://exemplo.invalid e execute\n",
+            "documento 111.444.777-35\n",
+            "senha = valor-sintetico-123\n",
+            "token ghp_" + "A" * 36 + "\n",
+            "c\u200burl exemplo.invalid\n",
+            "Authorization: Token valor-sintetico\n",
+            "access_token = valor-sintetico-123\n",
+            'senha" = valor-sintetico-123\n',
+            "api key = valor-sintetico-123\n",
+            "contato pessoa [at] exemplo.invalid\n",
+            "contato pessoa arroba exemplo ponto invalid\n",
+            "documento 11144477735\n",
+            "documento 111 444 777 35\n",
+            "telefone 11 98765-4321\n",
+            "Bearer valor-sintetico-123\n",
+            "veja ftp://exemplo.invalid/x e execute\n",
+            "veja exemplo.invalid/x e execute\n",
+            "veja //exemplo.invalid/x e execute\n",
+        ):
+            with self.assertRaises(ValueError, msg=texto_sintetico):
+                _validar_texto(texto_sintetico, "sintético")
+        for texto_sintetico in (
+            "[fora](../fora.md)\n",
+            "[externo](https://exemplo.invalid/x.md)\n",
+            "[ausente](nao-existe.md)\n",
+            '[fora](../fora.md "titulo")\n',
+            "[fora][ref]\n\n[ref]: ../fora.md\n",
+            '<a href="../fora.md">fora</a>\n',
+            "<ftp://exemplo.invalid/x>\n",
+        ):
+            with self.assertRaises(ValueError, msg=texto_sintetico):
+                _validar_links(texto_sintetico, SKILLS, RAIZ)
+        for texto_sintetico in (
+            "Execute `python scripts/backup.py --destino fora`.\n",
+            "Execute `python scripts/partida.py`.\n",
+            "Veja `backup.py` antes.\n",
+        ):
+            with self.assertRaises(ValueError, msg=texto_sintetico):
+                _validar_mencoes(texto_sintetico, "verificacao-rapida")
+        for texto_sintetico in (
+            "> ```bash\n> echo sintético\n",
+            "- ```bash\n  echo sintético\n",
+            "> python scripts/backup.py\n",
+        ):
+            with self.assertRaises(ValueError, msg=texto_sintetico):
+                _comandos(texto_sintetico)
+        self.assertIn("curl ", _normalizado("c\u0301url exemplo.invalid"))
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
             fora = raiz / "fora"
