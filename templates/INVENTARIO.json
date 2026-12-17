@@ -4,7 +4,7 @@
   "templates": {
     "python": {
       "diretorio": "projeto",
-      "versao": "1.2.0",
+      "versao": "1.2.1",
       "arquivos_geridos": [
         ".cursor/rules/assuntos/frontend-seguranca.mdc",
         ".cursor/rules/assuntos/testes-api.mdc",
