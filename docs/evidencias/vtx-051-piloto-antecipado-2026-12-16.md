@@ -30,8 +30,6 @@ credencial nova ou dado real. Visualização 3D no navegador, merge
 assistido e cálculo Tekto real dependem de capacidades F13 ainda
 parciais e entram como achados nomeados, não como promessa.
 
-## Estado
-
 ## Resultado da execução (2026-12-16, noite)
 
 Quatro frentes produtoras e quatro revisores independentes, áreas
