@@ -53,6 +53,12 @@ e agrupa lacuna ignorando acento. Evento de invocação/tokens exige campos
 exatos, rotina slug canônica, data não futura e teto de tokens; arquivo de
 eventos ausente é sinalizado no relatório (`eventos_fonte_presente`), para
 zero não fingir evidência de zero usos.
+Revisão independente (2026-12-17) fechou variantes do mesmo mecanismo:
+lacuna repetida no registro, segredo/contato em grafia disfarçada
+(fullwidth, acento trocado, chave entre aspas, `api key`, `[at]`/`[dot]`),
+caminho fullwidth ou com seletor de variação, tetos de `id`/`tarefa`/
+`projeto`, arquivo `.jsonl` vazio ou aninhado/linkado fora do contrato
+mensal e universo duplicado por caixa.
 
 ## Contrato para a plataforma de acompanhamento (F11)
 

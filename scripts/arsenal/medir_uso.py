@@ -57,10 +57,11 @@ _TETO_TOKENS = 100_000_000
 
 
 def _evento_valido(item: Any, raiz: Path) -> bool:
-    if not isinstance(item, dict) or item.get("tipo") not in {
-        "invocacao",
-        "comparacao_tokens",
-    }:
+    if not isinstance(item, dict) or not _enum(
+        item.get("tipo"), {"invocacao", "comparacao_tokens"}
+    ):
+        # Tipo malformado (lista/dict) também aqui: contar inválido,
+        # nunca derrubar a leitura com TypeError de unhashable.
         return False
     esperados = (
         _CAMPOS_COMPARACAO
@@ -71,8 +72,10 @@ def _evento_valido(item: Any, raiz: Path) -> bool:
         # Campo extra não declarado poderia carregar texto livre/segredo
         # fora do contrato; o relatório só ecoa campos conhecidos.
         return False
-    if not isinstance(item.get("rotina"), str) or not _RE_ROTINA.fullmatch(
-        item["rotina"]
+    if (
+        not isinstance(item.get("rotina"), str)
+        or len(item["rotina"]) > 64
+        or not _RE_ROTINA.fullmatch(item["rotina"])
     ):
         # Rotina é ecoada no relatório: slug canônico único, sem espaços
         # que dividam a frequência nem texto com cara de segredo/contato.
@@ -246,11 +249,15 @@ _RE_PROIBIDO = re.compile(
     r"|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
     r"|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"
     r"|(?i:https?://\S+)"
-    r"|(?i:\b(?:senha|password|passwd|token|segredo|secret|cookie"
-    r"|credencia(?:l|is)|autentica[cç][aã]o|codigo[_-]?secreto"
-    r"|api[_-]?key|access[_-]?token|private[_-]?key"
-    r"|chave[_-]?(?:privada|secreta)|bearer|basic)"
-    r"\s*(?:[:=]|->|=>)\s*\S+))"
+    r"|(?i:[\"']?\b(?:senha|password|passwd|token(?: de acesso)?|segredo"
+    r"|secret(?:[ _-]?key)?|cookie|credencia(?:l|is)|autenticacao"
+    r"|codigo[_-]?secreto|api[ _-]?key|access[ _-]?(?:token|key)"
+    r"|private[_-]?key|chave(?:[_-]?(?:privada|secreta)| de (?:acesso|api))"
+    r"|bearer|basic)[\"']?\s*(?:[:=]|->|=>)\s*\S+)"
+    r"|(?i:\bauthorization\s*:\s*\S+(?:\s+\S+)?)"
+    r"|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\b"
+    r"|[A-Za-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
+    r"[A-Za-z0-9.-]+\s*(?:\[dot\]|\(dot\)|\.)\s*[A-Za-z]{2,})"
 )
 
 
@@ -272,7 +279,15 @@ def _texto_seguro(valor: Any, maximo: int) -> bool:
         for caractere in valor
     ):
         return False
-    return not _RE_PROIBIDO.search(valor)
+    # Detecção sobre cópia normalizada (NFKD sem acento): grafia
+    # disfarçada (fullwidth, acento trocado, sinal de largura cheia)
+    # não escapa do padrão proibido; o valor original não é alterado.
+    deteccao = "".join(
+        caractere
+        for caractere in unicodedata.normalize("NFKD", valor)
+        if not unicodedata.combining(caractere)
+    )
+    return not _RE_PROIBIDO.search(deteccao)
 
 
 def _enum(valor: Any, conjunto: set[str]) -> bool:
@@ -340,6 +355,14 @@ def _caminho_relativo(valor: Any, *, permitir_fragmento: bool = False) -> bool:
     if unicodedata.normalize("NFC", caminho) != caminho:
         # Mesma grafia visual em NFD dividiria a frequência em duas chaves.
         return False
+    if unicodedata.normalize("NFKC", caminho) != caminho or any(
+        unicodedata.category(caractere) in {"Mn", "Me"}
+        for caractere in caminho
+    ):
+        # Fullwidth/ligatura e marca combinante solta (seletor de
+        # variação) são o mesmo arquivo em outra grafia: dividiriam a
+        # frequência e fabricariam ausência no universo.
+        return False
     if re.search(r"%[0-9a-fA-F]{2}", caminho):
         # Percent-encoding (%2e%2e, %2f) disfarça travessia/separador.
         return False
@@ -359,23 +382,36 @@ def validar_registro_acesso(item: Any) -> list[str]:
     erros: list[str] = []
     extras = set(item) - _CAMPOS_REGISTRO
     if extras:
-        erros.append(f"campos_desconhecidos:{','.join(sorted(extras))}")
+        # Chave não textual (API direta) não pode derrubar a ordenação
+        # nem ser ecoada; só nomes textuais entram no erro.
+        nomes = sorted(extra for extra in extras if isinstance(extra, str))
+        erros.append(
+            "campos_desconhecidos" + (f":{','.join(nomes)}" if nomes else "")
+        )
     if type(item.get("versao")) is not int or item.get("versao") != 1:
         erros.append("versao_invalida")
-    if not isinstance(item.get("id"), str) or not _RE_ID.fullmatch(item["id"]):
+    if (
+        not isinstance(item.get("id"), str)
+        or len(item["id"]) > 128
+        or not _RE_ID.fullmatch(item["id"])
+    ):
         erros.append("id_invalido")
     if not _data_valida(item.get("data")):
         erros.append("data_invalida")
     elif not _data_nao_futura(item.get("data")):
         erros.append("data_futura")
-    if not isinstance(item.get("tarefa"), str) or not _RE_TAREFA.fullmatch(
-        item["tarefa"]
+    if (
+        not isinstance(item.get("tarefa"), str)
+        or len(item["tarefa"]) > 16
+        or not _RE_TAREFA.fullmatch(item["tarefa"])
     ):
         erros.append("tarefa_invalida")
     if not _enum(item.get("papel"), PAPEIS_ACESSO):
         erros.append("papel_invalido")
-    if not isinstance(item.get("projeto"), str) or not _RE_ID.fullmatch(
-        item["projeto"]
+    if (
+        not isinstance(item.get("projeto"), str)
+        or len(item["projeto"]) > 64
+        or not _RE_ID.fullmatch(item["projeto"])
     ):
         erros.append("projeto_invalido")
     sucesso = item.get("sucesso_fluxo")
@@ -457,6 +493,7 @@ def validar_registro_acesso(item: Any) -> list[str]:
     elif len(lacunas) > _TETO_LACUNAS:
         erros.append("lacunas_excedentes")
         lacunas = []
+    lacunas_vistas: set[tuple[str, str]] = set()
     for lacuna in lacunas:
         if not isinstance(lacuna, dict) or set(lacuna) != {
             "tipo",
@@ -469,6 +506,23 @@ def validar_registro_acesso(item: Any) -> list[str]:
             erros.append("tipo_lacuna_invalido")
         if not _texto_seguro(lacuna["procurado"], 160):
             erros.append("procurado_invalido")
+        elif isinstance(lacuna["tipo"], str):
+            # Mesma lacuna repetida no registro (caixa/acento/espaço)
+            # inflaria a recorrência como se fossem execuções distintas.
+            chave_lacuna = (
+                lacuna["tipo"],
+                "".join(
+                    caractere
+                    for caractere in unicodedata.normalize(
+                        "NFKD",
+                        " ".join(lacuna["procurado"].split()).casefold(),
+                    )
+                    if not unicodedata.combining(caractere)
+                ),
+            )
+            if chave_lacuna in lacunas_vistas:
+                erros.append("lacuna_duplicada")
+            lacunas_vistas.add(chave_lacuna)
         if not _texto_seguro(lacuna["descricao"], 240):
             erros.append("descricao_lacuna_invalida")
     return erros
@@ -493,6 +547,7 @@ def ler_registros_acesso(
         raise FileNotFoundError(
             f"registros de frequência de acesso não encontrados: {caminho}"
         )
+    invalidos = 0
     if caminho.is_dir():
         # Descoberta em qualquer caixa: 2026-12.JSONL ignorado em silêncio
         # fabricaria cobertura zero, como o --acessos inexistente.
@@ -506,16 +561,32 @@ def ler_registros_acesso(
                 "nenhum arquivo .jsonl de frequência de acesso em: "
                 f"{caminho}"
             )
+        # .jsonl aninhado fora do contrato mensal plano não é lido nem
+        # ignorado em silêncio: conta inválido, cobertura não finge.
+        invalidos += sum(
+            1
+            for entrada in caminho.rglob("*")
+            if entrada.parent != caminho
+            and entrada.suffix.lower() == ".jsonl"
+            and not entrada.is_dir()
+        )
     else:
+        if caminho.is_symlink():
+            raise ValueError(
+                "registros de frequência de acesso via link simbólico "
+                f"não são aceitos: {caminho}"
+            )
         arquivos = [caminho]
     validos: list[dict[str, Any]] = []
-    invalidos = 0
     ids: set[str] = set()
+    linhas_vistas = 0
     for arquivo in arquivos:
-        if not arquivo.is_file():
+        if arquivo.is_symlink() or not arquivo.is_file():
+            # Link simbólico apontaria para fora do registro versionado.
             invalidos += 1
             continue
         for item, ok in _linhas_jsonl(arquivo):
+            linhas_vistas += 1
             if not ok or validar_registro_acesso(item) or item["id"] in ids:
                 invalidos += 1
                 continue
@@ -528,6 +599,12 @@ def ler_registros_acesso(
                 continue
             ids.add(item["id"])
             validos.append(item)
+    if not linhas_vistas:
+        # Arquivo/diretório só com linhas em branco é cobertura zero
+        # silenciosa, como o diretório sem .jsonl: falha sem relatório.
+        raise ValueError(
+            f"registros de frequência de acesso vazios: {caminho}"
+        )
     return validos, invalidos
 
 
@@ -581,9 +658,20 @@ def agregar_frequencia_acesso(
         if registro["id"] in ids_vistos:
             raise ValueError("registro_duplicado")
         ids_vistos.add(registro["id"])
-    universo_unico = sorted(set(universo or []))
-    if any(not _caminho_relativo(caminho) for caminho in universo_unico):
+    universo_lista = list(universo or [])
+    if any(not _caminho_relativo(caminho) for caminho in universo_lista):
+        # Inclui tipo malformado (lista/dict), sem TypeError de unhashable.
         raise ValueError("universo_invalido")
+    chaves_universo = [
+        unicodedata.normalize("NFKC", caminho).casefold()
+        for caminho in universo_lista
+    ]
+    if len(set(chaves_universo)) != len(chaves_universo):
+        # Mesmo arquivo em outra caixa no universo inflaria o total e
+        # o "sem acesso registrado" em dobro.
+        if len(set(universo_lista)) == len(universo_lista):
+            raise ValueError("universo_duplicado")
+    universo_unico = sorted(set(universo_lista))
     selecionados = [
         r
         for r in registros
@@ -778,7 +866,12 @@ def relatorio_frequencia_markdown(agregado: dict[str, Any]) -> str:
     if agregado["lacunas_recorrentes"]:
         linhas += [
             "- "
-            + item["lacuna"].replace("`", "\\`").replace("|", "\\|")
+            + item["lacuna"]
+            .replace("`", "\\`")
+            .replace("|", "\\|")
+            .replace("[", "\\[")
+            .replace("]", "\\]")
+            .replace("<", "\\<")
             + f" — {item['ocorrencias']} ocorrência(s)"
             for item in agregado["lacunas_recorrentes"]
         ]

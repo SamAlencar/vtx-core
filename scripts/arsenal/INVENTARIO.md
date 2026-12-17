@@ -93,6 +93,9 @@ invocações, tokens e acesso declarado.
   `docs/evidencias/vtx-076/endurecimento2-fail-closed-2026-12-17.md`.
   Coleta segue até 2027-01-13; VTX-078/079/080 seguem bloqueadas e
   frequência declarada não prova desuso.
+  Revisão independente fechou variantes restantes (lacuna duplicada,
+  grafia disfarçada de segredo/contato, caminho fullwidth/variação,
+  `.jsonl` vazio/aninhado/linkado, universo duplicado por caixa).
 
 ## Período de coleta
 

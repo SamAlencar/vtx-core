@@ -105,5 +105,26 @@ leitura e sem data futura na coleta.
 - Economia de tokens segue não mensurável sem pares comparáveis
   antes/depois versionados; ausência não é economia zero.
 
+## Revisão independente (2026-12-17)
+
+Sondagem do revisor, só com sintético, reproduziu variantes restantes do
+mesmo mecanismo e fechou no mesmo instrumento: `tipo` de evento como
+lista derrubava a leitura com `TypeError` e rotina sem teto; lacuna
+repetida no mesmo registro (caixa/acento) inflava a recorrência;
+segredo/contato em grafia disfarçada passava (chave entre aspas,
+`api key`/`secret key`/`chave de acesso`/`token de acesso`,
+`Authorization` em outro esquema, contato `[at]`/`[dot]` ou sem TLD,
+fullwidth e acento trocado); caminho fullwidth ou com seletor de
+variação dividia a frequência; `id`/`tarefa`/`projeto` sem teto; chave
+extra não textual derrubava a ordenação do erro; `.jsonl` vazio gerava
+cobertura zero silenciosa, `.jsonl` aninhado era ignorado em silêncio e
+link simbólico lia fora do registro; universo duplicado por caixa
+inflava o sem-acesso e tipo malformado no universo derrubava o
+agregador. Correção com detecção sobre cópia normalizada (NFKD sem
+acento, sem alterar o valor), regressão sintética nova e coleta vigente
+revalidada sem sobrebloquear prosa legítima. Sincronização em união sem
+reversão sobre a main do merge do PR #696 (VTX-187), preservando
+mestre/diário/frequência das duas tarefas.
+
 Sem A2 executada, custo, publicação, segredo ou dado real. Produtor
 não revisa nem mescla o próprio PR.

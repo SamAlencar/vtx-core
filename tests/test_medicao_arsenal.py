@@ -652,6 +652,68 @@ class TestEndurecimento2FailClosedVTX076(unittest.TestCase):
                 any("ausente" in limite for limite in relatorio["limites"])
             )
 
+    def test_revisor_variantes_mesmo_mecanismo_fechadas(self):
+        # Lacuna repetida no registro inflaria a recorrência.
+        duplicada = _registro(
+            lacunas=[
+                {"tipo": "incompleto", "procurado": "guia sintético",
+                 "descricao": "a"},
+                {"tipo": "incompleto", "procurado": "GUIA SINTETICO",
+                 "descricao": "b"},
+            ]
+        )
+        self.assertIn("lacuna_duplicada", validar_registro_acesso(duplicada))
+        # Grafia disfarçada do mesmo segredo/contato na lacuna.
+        for texto in (
+            '"senha": "valor-sintetico"',
+            "api key = valor-sintetico",
+            "secret key: valor-sintetico",
+            "chave de acesso = valor-sintetico",
+            "token de acesso: valor-sintetico",
+            "contato [at] exemplo [dot] com",
+            "ｓｅｎｈａ＝valor-sintetico",
+            "sénha=valor-sintetico",
+        ):
+            with self.subTest(texto=texto):
+                registro = _registro(
+                    lacunas=[{"tipo": "incompleto", "procurado": "x",
+                              "descricao": texto}]
+                )
+                self.assertTrue(validar_registro_acesso(registro))
+        # Caminho fullwidth/seletor de variação divide a frequência.
+        for caminho in ("ｋnowledge/INDEX.md", "knowledge/INDEX.md\ufe0f"):
+            registro = _registro(
+                arquivos=[{"caminho": caminho, "tipo": "knowledge",
+                           "uso": "consultado", "utilidade": "util"}]
+            )
+            self.assertIn("caminho_invalido", validar_registro_acesso(registro))
+        self.assertTrue(validar_registro_acesso(_registro(id="a" * 129)))
+        # Chave extra não textual não derruba nem é ecoada.
+        erros = validar_registro_acesso({**_registro(), 1: "x"})
+        self.assertIn("campos_desconhecidos", erros)
+        # Universo duplicado por caixa/tipo malformado falha fechado.
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso(
+                [_registro()], universo=["Knowledge/A.md", "knowledge/a.md"]
+            )
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso([_registro()], universo=[["x"]])
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            (pasta / "2026-12.jsonl").write_text("\n\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                ler_registros_acesso(pasta)
+            (pasta / "2026-12.jsonl").write_text(
+                json.dumps(_registro()) + "\n", encoding="utf-8"
+            )
+            sub = pasta / "sub"
+            sub.mkdir()
+            (sub / "2026-11.jsonl").write_text(
+                json.dumps(_registro()) + "\n", encoding="utf-8"
+            )
+            validos, invalidos = ler_registros_acesso(pasta)
+            self.assertEqual((len(validos), invalidos), (1, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

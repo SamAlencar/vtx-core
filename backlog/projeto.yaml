@@ -715,7 +715,7 @@ tarefas:
   status: em andamento
   tamanho: P
   entregavel: scripts/arsenal/INVENTARIO.md
-  notas: 'Adaptação do tek-team (acordo com Tek em 2026-10-16). Listar tarefas recorrentes que devem virar scripts testados, reaproveitando bibliotecas abertas; priorizar por frequência e economia de tokens. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Parcial nomeada em 2026-12-17 (não concluída): endurecimento fail-closed do instrumento de frequência (caminho canônico único, data AAAA-MM-DD, linha corrompida contada inválida, período e --acessos inexistente falhando sem relatório), evidência docs/evidencias/vtx-076/endurecimento-fail-closed-2026-12-17.md. Coleta segue até 2027-01-13 (tempo); VTX-078/079/080 seguem bloqueadas pela dependência; frequência declarada não prova desuso. Segundo endurecimento fail-closed em 2026-12-17 sobre a main 2b328911 (parcial nomeada): tipo malformado não derruba o validador, data futura e tetos recusados, caminho sem controle/invisível/percent/NFD nem duplicado por caixa, diretório sem .jsonl falha sem relatório, agregador recusa registro não validado/duplicado, evento com campos exatos/rotina slug e fonte de eventos ausente sinalizada; evidência docs/evidencias/vtx-076/endurecimento2-fail-closed-2026-12-17.md. Coleta e bloqueios inalterados.'
+  notas: 'Adaptação do tek-team (acordo com Tek em 2026-10-16). Listar tarefas recorrentes que devem virar scripts testados, reaproveitando bibliotecas abertas; priorizar por frequência e economia de tokens. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Parcial nomeada em 2026-12-17 (não concluída): endurecimento fail-closed do instrumento de frequência (caminho canônico único, data AAAA-MM-DD, linha corrompida contada inválida, período e --acessos inexistente falhando sem relatório), evidência docs/evidencias/vtx-076/endurecimento-fail-closed-2026-12-17.md. Coleta segue até 2027-01-13 (tempo); VTX-078/079/080 seguem bloqueadas pela dependência; frequência declarada não prova desuso. Segundo endurecimento fail-closed em 2026-12-17 sobre a main 2b328911 (parcial nomeada): tipo malformado não derruba o validador, data futura e tetos recusados, caminho sem controle/invisível/percent/NFD nem duplicado por caixa, diretório sem .jsonl falha sem relatório, agregador recusa registro não validado/duplicado, evento com campos exatos/rotina slug e fonte de eventos ausente sinalizada; evidência docs/evidencias/vtx-076/endurecimento2-fail-closed-2026-12-17.md. Coleta e bloqueios inalterados. Revisão independente em 2026-12-17 fechou variantes restantes (lacuna duplicada, grafia disfarçada de segredo/contato, caminho fullwidth/variação, .jsonl vazio/aninhado/linkado, universo duplicado por caixa) e sincronizou em união sobre a main do merge do PR #696 preservando VTX-187; coleta e bloqueios inalterados.'
 - id: VTX-077
   titulo: 'Script de estrutura inicial de projeto por tipo'
   fase: F10
@@ -2139,10 +2139,71 @@ tarefas:
     1d4a08875e77683fc063f7cd831b97d5785a7ee0; nenhuma alteração
     concorrente foi revertida. CI anterior verde, mas será repetido
     na HEAD desta sincronização.
+    PR #680 mesclado (merge 4cb499cffe7dad4d94595217d036abc7f462d35f).
+    Integridade do manifesto contra a árvore real (main 238f6970):
+    sondagem sintética reproduziu fail-open — conteúdo divergente do
+    blob_sha/bytes, documento interno apagado e chave YAML duplicada
+    com campo extra passavam; deriva real em cinco documentos internos
+    da plataforma-projetos (objetos-ifc e os quatro juridico) com
+    manifesto defasado sem falha. Manifesto/allowlist reconciliados na
+    identidade atual (classificação interna inalterada), parse estrito
+    sem chave duplicada, esquema exato e conferência de existência,
+    arquivo regular, tamanho e blob Git contra a árvore; regressões
+    sintéticas, contrato 14/14 local sobre a árvore real, ruff
+    indisponível local declarado. Destinos reconferidos públicos pela
+    API; 23 internos seguem bloqueados por Samuel (destino privado ou
+    autorização expressa de publicação), sem cópia/remoção/publicação.
+    Revisão independente: sincronizado em união sem reversão
+    sobre a main c2ad21b1 (merges do #694/VTX-300 e do #693/VTX-251) preservando
+    VTX-300 e VTX-187; variantes sintéticas do mesmo mecanismo
+    fechadas no mesmo contrato (nota livre com e-mail
+    ofuscado/CPF/telefone/secretKey/Authorization: Token/token
+    partido por invisível, origem/destino canônicos no esquema,
+    componente pai linkado recusado na árvore). Bloqueio de
+    Samuel inalterado; nenhum documento copiado, removido ou
+    publicado.
+    Continuação da revisão: sincronizado em união sem reversão
+    sobre a main fc6625ed (merge do #692/VTX-081) preservando VTX-081
+    e VTX-187; variantes sintéticas restantes fechadas no mesmo
+    contrato (nota com e-mail [arroba]/@ espaçado, documento sem
+    formatação/agrupado com dígito válido, telefone sem parênteses,
+    api key/secret-key/senha entre aspas, URL/ftp/domínio nu,
+    Authorization em qualquer esquema, destino com unidade/espaço/
+    invisível). Bloqueio de Samuel inalterado; nada copiado,
+    removido ou publicado.
     Revisão independente: sincronização adicional em união com a main
     50771a4d04a0d7a68450e047bd75695c0a29cf6e, preservando a frente
     VTX-302 e seus registros. CI da HEAD anterior verde; repetir
     na HEAD desta sincronização.
+    Continuação final da revisão (revisor anterior expirado sem
+    veredito): HEAD 4c3fc647 sobre a main e1820d47 reconferida, CI
+    22/22 verde, 0 comentários. Variantes sintéticas restantes da
+    nota fechadas no mesmo contrato (e-mail at/dot por extenso ou
+    entre parênteses, domínio com dot, encryptionKey/credencial/
+    passwd, cookie/session, JWT/glpat montados em runtime, chave
+    privada, bearer com dois-pontos), regressões sintéticas,
+    evidência com declaração de reuso, frequência do revisor final.
+    Fingerprints exatos do .gitleaksignore só de valores sintéticos
+    já mesclados no #692 readicionados pela sincronização; nenhuma
+    regra afrouxada, nenhum gitleaks:allow. Bloqueio de Samuel
+    inalterado (23 internos); nada copiado/removido/publicado.
+    Continuação da revisão (rodada watchdog das 17:20): HEAD
+    67a5adf1 sobre a main e1820d47, CI 20/22 (qualidade/ci-required
+    vermelhos pelos 2 valores sintéticos do próprio commit 55ae7bc5
+    deste PR, não pela união VTX-081/VTX-302 já presente);
+    corrigidos na fonte com montagem em tempo de execução e
+    fingerprints exatos do histórico, sem gitleaks:allow.
+    Frequência em união sem perda (181 + 4 + este revisor = 186, ids
+    únicos). Bloqueio de Samuel inalterado (23 internos).
+    Sincronizado em união sobre a main e3f3c61d (merge #702/VTX-152):
+    frequência 189 ids únicos, identidade do interno objetos-ifc
+    reconciliada sem mudar classificação.
+    Continuação da revisão (watchdog 18:20): sincronizado em união
+    sobre a main 2b328911 (merges #704/VTX-030, #699/VTX-147 e
+    #701/VTX-302) preservando as quatro tarefas; base_vtx_core do
+    manifesto corrigida para essa main com correspondência exigida
+    no contrato e variantes sintéticas restantes da nota livre
+    fechadas. Bloqueio de Samuel inalterado (23 internos).
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
   fase: F9

@@ -53,6 +53,80 @@ tarefas:
       as alterações concorrentes no mestre, diário e frequência. CI da
       HEAD anterior estava integralmente verde; nova validação obrigatória
       na HEAD final. Frequência final do revisor será registrada após CI.
+      PR #680 mesclado (merge 4cb499cffe7dad4d94595217d036abc7f462d35f).
+      Parcial nomeada (não concluída) sobre a main 238f6970, área
+      disjunta dos revisores #691-#694 e das frentes do ChatGPT.
+      Restante executável entregue: o contrato fixava o manifesto contra
+      ele mesmo, nunca contra a árvore — conteúdo divergente, documento
+      interno apagado e chave YAML duplicada com campo extra passavam
+      (sondagem sintética), e cinco documentos internos da
+      plataforma-projetos (objetos-ifc e os quatro juridico) já tinham
+      mudado na main com o manifesto defasado sem falha. Manifesto e
+      allowlist reconciliados na identidade atual sem mudar
+      classificação, parse estrito sem chave duplicada, esquema exato e
+      conferência contra a árvore real (existência, arquivo regular,
+      tamanho e blob Git); regressões sintéticas e contrato 14/14 local
+      sobre a árvore real; ruff indisponível local declarado.
+      Evidência e declaração de reuso atualizadas. Destinos
+      reconferidos públicos pela API; bloqueio inalterado, dono Samuel:
+      destino privado ou autorização expressa de publicação para os 23
+      documentos internos. Sem A2, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa; ROADMAP sem diff.
+      Produtor não revisa nem mescla o próprio PR.
+      Revisão independente: main avançou com o merges do #694/
+      VTX-300 e do #693/VTX-251 (main c2ad21b1) durante a revisão; sincronização em
+      união sem reversão preservando VTX-300 e VTX-187.
+      Variantes do mesmo mecanismo reproduzidas só com
+      sintético e fechadas no mesmo contrato: a nota, único
+      campo livre do manifesto, aceitava e-mail ofuscado
+      ([at]/arroba), CPF/telefone formatados, secretKey,
+      Authorization: Token e token partido por invisível;
+      origem/destino sem forma canônica no esquema e
+      componente pai linkado na árvore também passavam.
+      Regressões sintéticas acrescentadas; bloqueio de Samuel
+      inalterado, nenhum documento copiado/removido/publicado.
+      Continuação da revisão independente: main avançou com o merge
+      do #692/VTX-081 (main fc6625ed) e a branch foi sincronizada em
+      união sem reversão (diário/mestre/frequência preservando VTX-081
+      e VTX-187). Variantes sintéticas restantes do mesmo mecanismo
+      fechadas no mesmo contrato: nota com e-mail [arroba]/@ espaçado,
+      documento sem formatação ou agrupado (só dígito verificador
+      válido), telefone sem parênteses, api key/secret-key/senha entre
+      aspas, URL/ftp/domínio nu, Authorization em qualquer esquema e
+      destino com unidade, espaço na borda ou invisível. Bloqueio de
+      Samuel inalterado; nenhum documento copiado/removido/publicado.
+      Continuação final da revisão independente (revisor anterior
+      expirado sem veredito): HEAD 4c3fc647 sobre a main e1820d47
+      reconferida pela API, CI 22/22 verde, 0 comentários. Variantes
+      sintéticas restantes da nota do manifesto fechadas no mesmo
+      contrato (e-mail at/dot por extenso ou entre parênteses,
+      domínio com dot, encryptionKey/credencial/passwd,
+      cookie/session, JWT/glpat montados em runtime, chave privada,
+      bearer com dois-pontos), regressões sintéticas, evidência com
+      declaração de reuso e frequência do revisor final. Bloqueio
+      de Samuel inalterado (23 documentos internos aguardando
+      destino privado ou autorização expressa de publicação);
+      nenhum documento copiado, removido ou publicado. Parcial
+      nomeada, não concluída; ROADMAP sem diff (status inalterado).
+      Continuação da revisão (rodada watchdog das 17:20): HEAD
+      67a5adf1 sobre a main e1820d47, CI 20/22 (qualidade/ci-required
+      vermelhos). Os 2 achados do Gitleaks eram valores sintéticos do
+      próprio commit 55ae7bc5 deste PR, não a união VTX-081/VTX-302
+      já presente; corrigidos na fonte (montagem em tempo de execução)
+      com fingerprints exatos do histórico, sem gitleaks:allow.
+      Frequência reconciliada em união sem perda (181 da main + 4 da
+      branch + este revisor = 186, ids únicos). Bloqueio de Samuel
+      inalterado (23 internos); nada copiado/removido/publicado.
+      Sincronizado em união sobre a main e3f3c61d (merge #702/
+      VTX-152): frequência 189 ids únicos, identidade do documento
+      interno objetos-ifc reconciliada sem mudar classificação.
+      Continuação da revisão (watchdog 18:20): sincronizado em união
+      sobre a main 2b328911 (merges #704/VTX-030, #699/VTX-147 e
+      #701/VTX-302) preservando as quatro tarefas; frequência 205
+      ids únicos. Base do manifesto corrigida para essa main com
+      correspondência exigida no contrato; variantes sintéticas
+      restantes da nota livre fechadas. Bloqueio de Samuel
+      inalterado (23 internos); nada copiado/removido/publicado.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
@@ -2464,29 +2538,39 @@ tarefas:
       diff porque status, título e entregável não mudam (revisor confere
       paridade com o gerador). Sem A2 executada, custo, publicação,
       segredo ou dado real. Produtor não revisa nem mescla o próprio PR.
-      Segundo endurecimento em 2026-12-17 sobre a main 2b328911 (parcial
-      nomeada, em andamento preservado, sem duplicar PR #696/VTX-187 nem
-      frentes/produtores disjuntos da rodada): sondagem sintética
-      reproduziu tipo malformado derrubando o validador (TypeError),
-      data futura, pr/retrabalho/arquivos sem teto, caminho com
-      controle/invisível/surrogaté/percent/NFD e duplicado por caixa,
-      diretório vazio ou só .JSONL em cobertura zero silenciosa,
-      agregador confiando em registro não validado/duplicado, evento
-      com rotina livre ecoada/campo extra/futuro/tokens sem teto, fonte
-      de eventos ausente como zero silencioso e segredo em outra grafia
-      na lacuna. Correção no mesmo instrumento medir_uso.py com espelho
-      em esquema.json/README/fixture/inventário, 8 testes novos (27/27
-      local), coleta intacta (199 válidos, 0 inválidos, ids únicos) e
+      Segundo endurecimento em 2026-12-17 sobre a main 238f6970
+      (parcial nomeada, aguardando preservado): sondagem sintética
+      mostrou que qualquer script existente passava no bloco de
+      comando — partida sem --check-only (prepara clone e instala
+      hook), backup, sincronizar_regras e ensaio de rotação de
+      segredos com argumento livre — e que a prosa aceitava URL
+      externa, contato, documento formatado, padrão de segredo e
+      invisível partindo comando proibido. Contrato com lista
+      permitida exata por receita e comandos esperados, prosa e
+      links conferidos fail-closed, regra no skills/README.md e
       evidência com declaração de reuso em
-      docs/evidências/vtx-076/endurecimento2-fail-closed-2026-12-17.md.
-      Ruff indisponivel local e suíte completa não rodada localmente
-      (declarado; CI integral na HEAD do PR). Pendência nomeada
-      inalterada: coleta até 2027-01-13 (tempo) e relatório final;
-      VTX-078/079/080 bloqueadas; frequência declarada não prova
-      desuso. ROADMAP sem diff (status, título e entregável inalterados;
-      paridade do gerador no gaté qualidade). Sem A2 executada, custo,
-      publicação, segredo ou dado real. Produtor não revisa nem mescla
-      o proprio PR.
+      docs/evidencias/vtx-081-endurecimento-allowlist-2026-12-17.md.
+      Restante inalterado: receitas de VTX-078/079/080 após a coleta
+      da VTX-076 até 2027-01-13. ROADMAP sem diff (status, título e
+      entregável inalterados; paridade pelo gerador no gate). Classe
+      sensível (skill): etiqueta "precisa do Samuel", revisão
+      independente na HEAD exata; produtor não revisa nem mescla.
+      Revisor em 2026-12-17 fechou comando inline na prosa, script
+      de outra receita citado, link com título/referência/HTML e
+      padrão sensível em outra grafia (access_token, contato
+      ofuscado, documento sem formatação, telefone sem parênteses,
+      Bearer solto, domínio nu), com regressões sintéticas;
+      sincronização em união com a main pós-#691/#694/#693 sem reversão.
+      Revisão independente (watchdog 18:50): HEAD db9e0b81 reconferida,
+      CI 22/22 verde, 0 comentários, mas dirty contra a main f690712d
+      (merge do PR #696/VTX-187); sincronizado em união sem reversão
+      preservando VTX-187 e VTX-076. Variantes sintéticas restantes
+      fechadas no mesmo instrumento (tipo de evento malformado, lacuna
+      duplicada, segredo/contato em grafia disfarçada, caminho
+      fullwidth/variação, tetos de id/tarefa/projeto, .jsonl
+      vazio/aninhado/linkado, universo duplicado por caixa), regressão
+      sintética nova, frequência do revisor. Coleta até 2027-01-13 e
+      bloqueios inalterados; parcial nomeada, não concluída.
   - id: VTX-261
     titulo: "Template de estimativa e escopo técnico para proposta"
     area: "Templates"

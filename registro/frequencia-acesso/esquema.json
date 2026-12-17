@@ -35,7 +35,8 @@
     "id": {
       "description": "Único entre todos os meses; sugestão: AAAA-MM-DD-<tarefa minuscula>-<papel>[-n].",
       "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
-      "type": "string"
+      "type": "string",
+      "maxLength": 128
     },
     "data": {
       "format": "date",
@@ -45,12 +46,14 @@
     },
     "tarefa": {
       "pattern": "^[A-Z]+-[0-9]+$",
-      "type": "string"
+      "type": "string",
+      "maxLength": 16
     },
     "projeto": {
       "type": "string",
       "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
-      "description": "Slug do projeto (ex.: vtx-core, plataforma-projetos); fragmenta a tela da plataforma de acompanhamento (F11)."
+      "description": "Slug do projeto (ex.: vtx-core, plataforma-projetos); fragmenta a tela da plataforma de acompanhamento (F11).",
+      "maxLength": 64
     },
     "papel": {
       "enum": [
@@ -183,7 +186,9 @@
         "type": "object"
       },
       "type": "array",
-      "maxItems": 100
+      "maxItems": 100,
+      "uniqueItems": true,
+      "description": "Lacuna repetida no mesmo registro (tipo + procurado normalizado sem caixa/acento) é recusada pelo validador: inflaria a recorrência."
     },
     "sucesso_fluxo": {
       "type": "object",
