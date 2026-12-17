@@ -6,43 +6,24 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Parcial nomeada (não concluída) sobre a main 33438755 do
-      vtx-core. Destinos conferidos pela API antes de escrever:
-      SamAlencar/4medco-med-hub (main 63a61fff) e
-      SamAlencar/plataforma-projetos (master 21f7c79a), ambos
-      private=false temporariamente para o CI rodar, sem PR aberto
-      nos produtos; no core, PRs #615 a #618 em áreas disjuntas. Pacote
-      executável entregue: manifesto classificado por arquivo em
-      docs/evidencias/vtx-187-manifesto.yaml (23 arquivos: 19
-      internos aguardando destino privado, conexoes.yaml já migrado
-      e idêntico por blob_sha, 3 .gitkeep a descartar), índice
-      docs/migracao-vtx-187.md em cada repositório de produto (só
-      índice/ponteiro, sem conteúdo interno), ponteiros
-      projects/med-hub/README.md e
-      projects/plataforma-projetos/README.md reescritos,
-      projects/README.md e isolamento-clientes.md atualizados,
-      INDEX corrigido (PRD aprovado A2-2026-009) e teste de
-      contrato tests/test_vtx187_migracao.py. Evidência em
-      docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md,
-      com declaração de reuso. Falta copiar os 19 documentos
-      internos (PRD, ADRs, plano, ficha, retrospectiva, pesquisas),
-      remover o legado das duas pastas e trocar links de
-      INDEX/testes no mesmo pacote da cópia. Bloqueio com dono
-      Samuel: voltar os dois destinos a privados ou autorizar
-      expressamente a publicação, porque copiar documento interno
-      para repositório público é publicação nova e cópias/forks do
-      período público permanecem. ROADMAP somente pelo gerador
-      oficial (status a fazer para em andamento; pendentes não
-      mudam por esta tarefa). Sem A2 executado, custo, publicação
-      nova, segredo, dado real/pessoal ou mudança de visibilidade.
-      PR #638 aberto; aguarda CI e revisão independente na HEAD exata.
+      Reconciliação sobre a main b433a2f62b765f75e0c77b2b86c0f5026ad04197: pacote anterior mesclado no
+      vtx-core PR #619 (merge 013d825e56dd768b7c4a74be1c9eb56426b47749);
+      índices/ponteiros mesclados nos destinos med-hub PR #6
+      (merge 05f0ab925ff07344fd8612b91441c7783616b90c) e
+      plataforma-projetos PR #11 (merge 7fa44ca01fe17df1eaf1e99fe728322e4cfbbf85).
+      Os 19 documentos internos não foram copiados. Os três .gitkeep
+      vazios classificados para descarte foram removidos neste pacote;
+      teste contratual atualizado para exigir sua ausência. Manifesto,
+      ponteiros, política VTX-175 e índices existentes foram reutilizados.
+      Os dois repositórios de destino continuam públicos; cópia dos 19
+      documentos, remoção do legado e atualização dos links/testes
+      dependem de decisão de Samuel: tornar os destinos privados ou
+      autorizar expressamente a publicação. PR #645 aberto com o pacote executável e a reconciliação; aguarda CI e revisão independente na HEAD exata. Bloqueio nomeado; VTX-187
+      permanece em andamento. Sem mudança de visibilidade, A2, custo,
+      publicação, segredo ou dado pessoal. ROADMAP sem alteração porque
+      status efetivo não mudou; gerar somente por scripts/gerar_roadmap.py.
+      Não duplica VTX-062, VTX-091, VTX-251-revisão ou VTX-285.
       Produtor não mescla nem revisa o próprio PR.
-      Revisão independente em 2026-12-17: índices dos produtos
-      aprovados como parcial nomeada e mesclados (med-hub PR #6,
-      merge 05f0ab92; plataforma-projetos PR #11, merge 7fa44ca0),
-      diffs conferidos sem conteúdo interno copiado; este PR
-      sincronizado com a main 9e52d10a (VTX-147 preservada),
-      ROADMAP em paridade com o gerador (37 pendentes).
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
