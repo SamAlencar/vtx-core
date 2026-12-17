@@ -182,3 +182,37 @@ tarefas:
       etiqueta "precisa do Samuel", CI verde e revisão independente
       na HEAD exata. Sem A2 executado, custo, publicação, segredo ou
       dado real. Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-083
+    titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
+    area: "Papéis"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main 0227c9a9. PRs
+      abertos conferidos antes de escrever: #627 VTX-093, #625
+      VTX-154, #624 VTX-081 e #622 VTX-160, áreas disjuntas; o
+      #622 declara a VTX-083 aguardando e as minutas dele não
+      foram duplicadas. Pacote executável de preparação entregue
+      inteiro em knowledge/papeis/administrativos/ (README com
+      regras comuns A0-A3, fluxo e checklist de ativação;
+      comercial, financeiro, jurídico e lgpd-encarregado, cada
+      um com missão, ativação, entradas, saídas por artefato,
+      fluxo, limites A2 do Samuel e A3, exemplo sintético e
+      checklist), teste de contrato
+      tests/test_vtx083_papeis_administrativos.py, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md,
+      catálogo documental com 5 registros experimentais
+      (140 registros, 129 completos, 11 pendentes, 0 sem
+      registro; contagens históricas atualizadas), exclusão
+      justificada em roteamento.json e linha de intenção no
+      INDEX. Status aguardando preservado no mestre e neste
+      diário: falta o gatilho comercial (VTX próxima do primeiro
+      cliente, dono Samuel), validação por advogado/contador,
+      condições comerciais aprovadas e designação formal de
+      encarregado; só então ativar papéis, criar agents/ e
+      roteamento próprio. ROADMAP sem diff esperado (status,
+      título e entregável inalterados), paridade do gerador a
+      conferir na revisão. Sem A2 executado, custo, publicação,
+      assinatura, cobrança, segredo ou dado real/pessoal.
+      Produtor não mescla nem revisa o próprio PR.
