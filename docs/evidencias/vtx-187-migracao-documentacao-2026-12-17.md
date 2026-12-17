@@ -363,3 +363,23 @@ contato/documento/atribuição ampliados, caminho canônico relativo no
 esquema, tipos exatos e pai linkado recusado) com regressões sintéticas,
 sem sobrebloquear as notas vigentes. Bloqueio de Samuel inalterado;
 nenhum documento copiado, removido ou publicado.
+
+Continuação da revisão independente (17/12/2026, revisor anterior
+expirado sem veredito): a main avançou com o merge do PR #692/VTX-081
+(main `fc6625ed`) e a branch foi sincronizada em união sem reversão
+(diário/mestre/frequência preservando VTX-081 e VTX-187; frequência
+produtor+revisores com ids únicos). Sondagem sintética de variantes
+restantes do mesmo mecanismo reproduziu fail-open residual na `nota`:
+e-mail `[arroba]` e `@` espaçado, documento sem formatação ou agrupado
+com espaços, telefone sem parênteses, atribuição `api key`/
+`secret-key`/`senha` entre aspas, URL `https`/`ftp` e domínio nu, e
+`Authorization` em esquema qualquer; destino com unidade (`C:/`),
+espaço na borda ou caractere invisível também passava no caminho
+canônico. Fechado no mesmo contrato (padrões ampliados, documento só
+com dígito verificador válido para não sobrebloquear número comum,
+caminho sem unidade/espaço/invisível) com regressões sintéticas, sem
+sobre bloquear as notas vigentes; ruff indisponível local declarado,
+lint e suíte completa no CI. Bloqueio de Samuel inalterado: os 23
+documentos internos seguem aguardando destino privado ou autorização
+expressa de publicação; nenhum documento copiado, removido ou
+publicado.

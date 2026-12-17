@@ -772,7 +772,7 @@ tarefas:
   - VTX-078
   - VTX-079
   - VTX-080
-  notas: 'Parcial nomeada entregue em 2026-12-17 (não concluída): refinamento da dependência VTX-077 cancelada — receitas curtas em skills/ somente dos scripts existentes (partida-e-contexto, verificacao-rapida, validacao-documental, medicao-de-uso), índice com regras e pendências, teste de contrato tests/test_vtx081_skills_arsenal.py e evidência docs/evidencias/vtx-081-skills-arsenal-2026-12-17.md. Restante aguardando a coleta da VTX-076 até 2027-01-13 e os scripts de VTX-078 (revisao.py), VTX-079 (seguranca.py) e VTX-080 (prontidao_deploy.py): uma receita por script quando cada um fechar, sem documentar comando inexistente. VTX-077 cancelada não gera receita de scaffold. Status permanece aguardando por dependência externa; ROADMAP sem diff (status, título e entregável inalterados). Endurecimento em 2026-12-17 sobre a main fc6818bb: o contrato das receitas descobre todo o conteúdo de skills/ (receita nova fora do índice ou arquivo extra falha), valida cada bloco de comando como somente python de script existente com argumentos simples, recusa frontmatter duplicado/fora do contrato e receita longa; evidência docs/evidencias/vtx-081-endurecimento-contrato-2026-12-17.md. Restante inalterado: receitas de VTX-078/079/080 após a coleta da VTX-076. Revisor em 2026-12-17 fechou cerca com til/indentada, bloco HTML/indentado, argumento com .. ou script futuro e script sob diretório link simbólico, com regressões sintéticas; sincronização em união com a main pós-#674/#675 sem reversão.'
+  notas: 'Parcial nomeada entregue em 2026-12-17 (não concluída): refinamento da dependência VTX-077 cancelada — receitas curtas em skills/ somente dos scripts existentes (partida-e-contexto, verificacao-rapida, validacao-documental, medicao-de-uso), índice com regras e pendências, teste de contrato tests/test_vtx081_skills_arsenal.py e evidência docs/evidencias/vtx-081-skills-arsenal-2026-12-17.md. Restante aguardando a coleta da VTX-076 até 2027-01-13 e os scripts de VTX-078 (revisao.py), VTX-079 (seguranca.py) e VTX-080 (prontidao_deploy.py): uma receita por script quando cada um fechar, sem documentar comando inexistente. VTX-077 cancelada não gera receita de scaffold. Status permanece aguardando por dependência externa; ROADMAP sem diff (status, título e entregável inalterados). Endurecimento em 2026-12-17 sobre a main fc6818bb: o contrato das receitas descobre todo o conteúdo de skills/ (receita nova fora do índice ou arquivo extra falha), valida cada bloco de comando como somente python de script existente com argumentos simples, recusa frontmatter duplicado/fora do contrato e receita longa; evidência docs/evidencias/vtx-081-endurecimento-contrato-2026-12-17.md. Restante inalterado: receitas de VTX-078/079/080 após a coleta da VTX-076. Revisor em 2026-12-17 fechou cerca com til/indentada, bloco HTML/indentado, argumento com .. ou script futuro e script sob diretório link simbólico, com regressões sintéticas; sincronização em união com a main pós-#674/#675 sem reversão. Segundo endurecimento em 2026-12-17 sobre a main 238f6970: lista permitida exata de comandos por receita (script existente fora da receita, partida sem --check-only e argumento livre recusados) e prosa conferida contra URL externa, contato, documento, padrão de segredo, invisível/controle e link fora do repositório ou inexistente, com regressões sintéticas e evidência docs/evidencias/vtx-081-endurecimento-allowlist-2026-12-17.md; restante inalterado, receitas de VTX-078/079/080 após a coleta da VTX-076. Revisor em 2026-12-17 fechou comando inline na prosa, script de outra receita citado, link com título/referência/HTML e padrão sensível em outra grafia, com regressões sintéticas; sincronização em união com a main pós-#691/#694/#693 sem reversão.'
 - id: VTX-082
   titulo: 'Adotar o formato-fonte de agentes e os exportadores compartilhados'
   fase: F10
@@ -2117,10 +2117,6 @@ tarefas:
     1d4a08875e77683fc063f7cd831b97d5785a7ee0; nenhuma alteração
     concorrente foi revertida. CI anterior verde, mas será repetido
     na HEAD desta sincronização.
-    Revisão independente: sincronização adicional em união com a main
-    50771a4d04a0d7a68450e047bd75695c0a29cf6e, preservando a frente
-    VTX-302 e seus registros. CI da HEAD anterior verde; repetir
-    na HEAD desta sincronização.
     PR #680 mesclado (merge 4cb499cffe7dad4d94595217d036abc7f462d35f).
     Integridade do manifesto contra a árvore real (main 238f6970):
     sondagem sintética reproduziu fail-open — conteúdo divergente do
@@ -2144,6 +2140,19 @@ tarefas:
     componente pai linkado recusado na árvore). Bloqueio de
     Samuel inalterado; nenhum documento copiado, removido ou
     publicado.
+    Continuação da revisão: sincronizado em união sem reversão
+    sobre a main fc6625ed (merge do #692/VTX-081) preservando VTX-081
+    e VTX-187; variantes sintéticas restantes fechadas no mesmo
+    contrato (nota com e-mail [arroba]/@ espaçado, documento sem
+    formatação/agrupado com dígito válido, telefone sem parênteses,
+    api key/secret-key/senha entre aspas, URL/ftp/domínio nu,
+    Authorization em qualquer esquema, destino com unidade/espaço/
+    invisível). Bloqueio de Samuel inalterado; nada copiado,
+    removido ou publicado.
+    Revisão independente: sincronização adicional em união com a main
+    50771a4d04a0d7a68450e047bd75695c0a29cf6e, preservando a frente
+    VTX-302 e seus registros. CI da HEAD anterior verde; repetir
+    na HEAD desta sincronização.
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
   fase: F9

@@ -46,16 +46,47 @@ HEX40 = re.compile(r"^[0-9a-f]{40}$")
 # credencial nela é vazamento, não metadado de migração.
 NOTA_SENSIVEL = re.compile(
     r"[\w.+-]+@[\w-]+\.[\w.]+"
-    r"|[\w.+-]+\s*(?:\[at\]|\(at\)|arroba)\s*[\w-]+"
+    r"|[\w.+-]+\s*(?:\[at\]|\(at\)|\[arroba\]|\(arroba\)|arroba|@)"
+    r"\s*[\w-]+(?:\s*\.\s*[\w-]+)+"
     r"|ghp_[A-Za-z0-9]|github_pat_|sk-[A-Za-z0-9]|AKIA[0-9A-Z]|ASIA[0-9A-Z]"
     r"|AIza[0-9A-Za-z_-]"
     r"|(?:Bearer|Basic|Token)\s+\S|PRIVATE KEY"
-    r"|(?:secret_?key|access_?token|api_?key|chave_api|senha|password"
-    r"|token)\s*[:=]\s*\S"
+    r"|authorization\s*:\s*\S"
+    r"|(?:secret[\s_-]?key|access[\s_-]?token|api[\s_-]?key"
+    r"|chave[\s_-]?api|senha|password|token)[\"']?\s*[:=]\s*\S"
     r"|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}"
-    r"|\(\d{2}\)\s*9?\d{4}-\d{4}",
+    r"|\(?\d{2}\)?\s*9\d{4}-?\d{4}"
+    r"|(?:https?|ftp)://\S"
+    r"|\b[\w-]+\.(?:com|net|org|io|dev|invalid|br)(?:\.[a-z]{2})?\b",
     re.IGNORECASE,
 )
+# Documento sem formatação ou agrupado com espaços só é recusado com
+# dígito verificador válido, para não sobrebloquear número comum da nota.
+_DOCUMENTO_CANDIDATO = re.compile(
+    r"\b\d{11}\b|\b\d{14}\b|\b\d{3} \d{3} \d{3} \d{2}\b"
+    r"|\b\d{2} \d{3} \d{3} \d{4} \d{2}\b"
+)
+
+
+def _digito_valido(digitos, pesos):
+    resto = sum(int(d) * peso for d, peso in zip(digitos, pesos)) % 11
+    return (0 if resto < 2 else 11 - resto) == int(digitos[len(pesos)])
+
+
+def _nota_tem_documento(texto):
+    for candidato in _DOCUMENTO_CANDIDATO.findall(texto):
+        digitos = candidato.replace(" ", "")
+        if len(set(digitos)) == 1:
+            continue
+        if len(digitos) == 11 and _digito_valido(
+            digitos, range(10, 1, -1)
+        ) and _digito_valido(digitos, range(11, 1, -1)):
+            return True
+        if len(digitos) == 14 and _digito_valido(
+            digitos, (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+        ) and _digito_valido(digitos, (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)):
+            return True
+    return False
 REPOSITORIOS = {"SamAlencar/4medco-med-hub", "SamAlencar/plataforma-projetos"}
 
 
@@ -72,11 +103,25 @@ def _sem_invisiveis(texto):
     return unicodedata.normalize("NFKC", limpo)
 
 
+def _tem_invisivel(texto):
+    return any(
+        unicodedata.category(c) in ("Cc", "Cf")
+        or c in "\u034f\ufe0e\ufe0f"
+        or "\U000e0100" <= c <= "\U000e01ef"
+        for c in texto
+    )
+
+
 def _caminho_canonico_relativo(caminho):
     if not isinstance(caminho, str) or not caminho or "\\" in caminho:
         return False
+    if _tem_invisivel(caminho) or re.match(r"^[A-Za-z]:", caminho):
+        return False
     partes = caminho.split("/")
-    return all(parte not in ("", ".", "..") for parte in partes)
+    return all(
+        parte not in ("", ".", "..") and parte == parte.strip()
+        for parte in partes
+    )
 
 
 class _LoaderEstrito(yaml.SafeLoader):
@@ -134,17 +179,12 @@ class TestVtx187Migracao(unittest.TestCase):
             self.assertRegex(item["blob_sha"], HEX40)
             self.assertIs(type(item["bytes"]), int)
             self.assertGreaterEqual(item["bytes"], 0)
-            self.assertFalse(
-                any(
-                    unicodedata.category(c) in ("Cc", "Cf")
-                    for c in item["nota"]
-                ),
-                item["origem"],
-            )
+            self.assertFalse(_tem_invisivel(item["nota"]), item["origem"])
+            nota_limpa = _sem_invisiveis(item["nota"])
             self.assertIsNone(
-                NOTA_SENSIVEL.search(_sem_invisiveis(item["nota"])),
-                item["origem"],
+                NOTA_SENSIVEL.search(nota_limpa), item["origem"]
             )
+            self.assertFalse(_nota_tem_documento(nota_limpa), item["origem"])
             if item["destino"] is not None:
                 self.assertTrue(
                     _caminho_canonico_relativo(item["destino"]),
@@ -192,6 +232,47 @@ class TestVtx187Migracao(unittest.TestCase):
             lambda m: m.update(base_vtx_core=int("1" * 40)),
             lambda m: m["arquivos"][0].update(repositorio="Outro/repo"),
             lambda m: m["arquivos"][0].update(classificacao="publico"),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico [arroba] example.invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico @ example . invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 52998224725"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 529 982 247 25"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 11222333000181"
+            ),
+            lambda m: m["arquivos"][0].update(nota="ligar 11 98765-4321"),
+            lambda m: m["arquivos"][0].update(nota="ligar 11987654321"),
+            lambda m: m["arquivos"][0].update(
+                nota="api key: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="secret-key: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota='senha": "sintetico123456"'
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="ver https://example.invalid/x"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="ver ftp://example.invalid/x"
+            ),
+            lambda m: m["arquivos"][0].update(nota="ver example.invalid/x"),
+            lambda m: m["arquivos"][0].update(
+                nota="Authorization: Digest sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(destino="C:/fora.md"),
+            lambda m: m["arquivos"][0].update(destino="docs/x.md "),
+            lambda m: m["arquivos"][0].update(
+                destino="docs/\u2060x.md"
+            ),
         )
         for mutacao in mutacoes:
             alterado = deepcopy(self.manifesto)

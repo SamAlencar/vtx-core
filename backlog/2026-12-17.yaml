@@ -85,6 +85,16 @@ tarefas:
       componente pai linkado na árvore também passavam.
       Regressões sintéticas acrescentadas; bloqueio de Samuel
       inalterado, nenhum documento copiado/removido/publicado.
+      Continuação da revisão independente: main avançou com o merge
+      do #692/VTX-081 (main fc6625ed) e a branch foi sincronizada em
+      união sem reversão (diário/mestre/frequência preservando VTX-081
+      e VTX-187). Variantes sintéticas restantes do mesmo mecanismo
+      fechadas no mesmo contrato: nota com e-mail [arroba]/@ espaçado,
+      documento sem formatação ou agrupado (só dígito verificador
+      válido), telefone sem parênteses, api key/secret-key/senha entre
+      aspas, URL/ftp/domínio nu, Authorization em qualquer esquema e
+      destino com unidade, espaço na borda ou invisível. Bloqueio de
+      Samuel inalterado; nenhum documento copiado/removido/publicado.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
@@ -384,6 +394,29 @@ tarefas:
       (VTX-118/VTX-152 preservadas) e, após o merge do #678 durante
       a revisão, ressincronização em união preservando a VTX-251.
       Restante inalterado acima.
+      Segundo endurecimento em 2026-12-17 sobre a main 238f6970
+      (parcial nomeada, aguardando preservado): sondagem sintética
+      mostrou que qualquer script existente passava no bloco de
+      comando — partida sem --check-only (prepara clone e instala
+      hook), backup, sincronizar_regras e ensaio de rotação de
+      segredos com argumento livre — e que a prosa aceitava URL
+      externa, contato, documento formatado, padrão de segredo e
+      invisível partindo comando proibido. Contrato com lista
+      permitida exata por receita e comandos esperados, prosa e
+      links conferidos fail-closed, regra no skills/README.md e
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-081-endurecimento-allowlist-2026-12-17.md.
+      Restante inalterado: receitas de VTX-078/079/080 após a coleta
+      da VTX-076 até 2027-01-13. ROADMAP sem diff (status, título e
+      entregável inalterados; paridade pelo gerador no gate). Classe
+      sensível (skill): etiqueta "precisa do Samuel", revisão
+      independente na HEAD exata; produtor não revisa nem mescla.
+      Revisor em 2026-12-17 fechou comando inline na prosa, script
+      de outra receita citado, link com título/referência/HTML e
+      padrão sensível em outra grafia (access_token, contato
+      ofuscado, documento sem formatação, telefone sem parênteses,
+      Bearer solto, domínio nu), com regressões sintéticas;
+      sincronização em união com a main pós-#691/#694/#693 sem reversão.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"
