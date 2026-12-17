@@ -84,6 +84,26 @@ inalterado e íntegro no validador. Linha no INDEX, mestre e diário
 acrescentada. Ruff indisponível local e suíte completa não rodada
 localmente (declarado); o CI integral na HEAD exata é o gate.
 
+## Correção do revisor independente
+
+Sondagem sintética adicional do revisor reproduziu fail-open restantes
+no contrato do produtor: meta `googlebot` com `index` e `ROBOTS`
+maiúsculo duplicado, meta `author`/`geo.position`, `ping` rastreador,
+`manifest` e `imagesrcset` externos, `url()` em estilo inline e em
+`fill` de SVG, `sameAs` sem esquema e `worksFor`/`priceRange`/`rating`
+no JSON-LD, `@context` com vocabulário externo, promessa variante
+("entrega garantida, o mais premiado, numero 1, mais barato"),
+telefone fixo, CPF e CEP espaçados, `<frame>` e lista de itens vazia
+passavam. Correção no mesmo contrato, sem ampliar escopo: conjunto
+exato de metas/links normalizado por caixa, atributos de URL ampliados
+(`ping`, `manifest`, `imagesrcset`, `dynsrc`/`lowsrc`, applet) e
+`url()` recusado em qualquer atributo, tags de mídia/frame recusadas,
+JSON-LD com `@context` exato e conjunto exato de chaves por tipo
+(`Person`/`ItemList`/`BreadcrumbList`/`ListItem`, lista não vazia,
+posição inteira), domínio fora do exemplo recusado mesmo sem esquema,
+e padrões de promessa/dado pessoal ampliados. Regressões sintéticas no
+mesmo teste; modelo íntegro continua passando.
+
 ## Restante nomeado (parcial)
 
 - Samuel: liberar a VTX-158 da A2-2026-002 (gatilho de 3 clientes

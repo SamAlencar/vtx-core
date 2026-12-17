@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import hmac
 import json
 import math
 import re
@@ -15,7 +17,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 NOME_VALIDO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
-SCP_URL = re.compile(r"^[^\s@]+@[^\s:]+:.+$")
+SCP_URL = re.compile(r"^([^\s@/]+)@([^\s:/]+):(.+)$")
+INSTANTE_CANONICO = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?([+-]\d{2}:\d{2}|Z)$"
+)
+SHA256_VALIDO = re.compile(r"^[0-9a-f]{64}$")
 
 
 @dataclass(frozen=True)
@@ -34,9 +40,35 @@ def executar(comando: list[str], *, cwd: Path | None = None) -> str:
 def validar_url(url: str, numero: int) -> None:
     if "?" in url or "#" in url:
         raise ValueError(f"Parâmetros e fragmentos não são permitidos na URL da linha {numero}.")
-    if SCP_URL.fullmatch(url):
+    if url != url.strip() or any(ord(c) < 32 or ord(c) == 127 for c in url):
+        raise ValueError(f"URL Git inválida na linha {numero}.")
+    if url.startswith("/") or re.match(r"^[A-Za-z]:[\\/]", url):
+        return
+    # Fora caminho local, espaço e barra invertida só servem para disfarçar
+    # a origem (o manifesto separa nome e URL pelo primeiro espaço).
+    if any(c.isspace() for c in url) or "\\" in url:
+        raise ValueError(f"URL Git inválida na linha {numero}.")
+    # Só forma SCP sem esquema: "ssh://git@host:99999/..." não pode casar
+    # com o padrão SCP e escapar da validação de porta/host da URL.
+    scp = SCP_URL.fullmatch(url) if "://" not in url else None
+    if scp:
+        usuario, host, caminho = scp.groups()
+        if usuario.startswith("-") or host.startswith("-") or caminho.startswith("-"):
+            raise ValueError(f"URL Git inválida na linha {numero}.")
         return
     partes = urlsplit(url)
+    try:
+        porta = partes.port
+    except ValueError:
+        raise ValueError(f"URL Git inválida na linha {numero}.") from None
+    if porta == 0:
+        raise ValueError(f"URL Git inválida na linha {numero}.")
+    if partes.username and partes.username.startswith("-"):
+        raise ValueError(f"URL Git inválida na linha {numero}.")
+    # Host começando com "-" é opção disfarçada para o transporte SSH,
+    # igual a usuário/caminho começando com "-".
+    if partes.hostname and partes.hostname.startswith("-"):
+        raise ValueError(f"URL Git inválida na linha {numero}.")
     if partes.scheme in {"https", "http"}:
         if not partes.hostname or partes.username is not None or partes.password is not None:
             raise ValueError(f"URL com host ausente ou credenciais não permitidas na linha {numero}.")
@@ -47,9 +79,11 @@ def validar_url(url: str, numero: int) -> None:
         if not partes.hostname or partes.password is not None:
             raise ValueError(f"URL SSH inválida ou com senha na linha {numero}.")
         return
-    if partes.scheme == "file" and partes.path:
-        return
-    if url.startswith("/") or re.match(r"^[A-Za-z]:[\\/]", url):
+    if (
+        partes.scheme == "file" and partes.path
+        and partes.hostname in (None, "", "localhost")
+        and partes.username is None and partes.password is None
+    ):
         return
     raise ValueError(f"URL Git inválida na linha {numero}.")
 
@@ -65,10 +99,12 @@ def ler_manifesto(caminho: Path) -> list[Repositorio]:
         if len(partes) != 2 or not NOME_VALIDO.fullmatch(partes[0]):
             raise ValueError(f"Manifesto inválido na linha {numero}; use: nome URL")
         nome, url = partes
-        if nome in nomes:
+        # Caixa não distingue destino em sistema de arquivos insensível a
+        # caixa: "Teste" e "teste" colidiriam no mesmo espelho/bundle.
+        if nome.casefold() in nomes:
             raise ValueError(f"Nome duplicado no manifesto: {nome}")
         validar_url(url, numero)
-        nomes.add(nome)
+        nomes.add(nome.casefold())
         repositorios.append(Repositorio(nome, url))
     if not repositorios:
         raise ValueError("Manifesto sem repositórios.")
@@ -102,9 +138,31 @@ def nome_snapshot(nome: str, instante: datetime) -> str:
     return f"{nome}-{carimbo}.bundle"
 
 
+def _sha256_arquivo(caminho: Path) -> str:
+    resumo = hashlib.sha256()
+    with caminho.open("rb") as arquivo:
+        for bloco in iter(lambda: arquivo.read(1024 * 1024), b""):
+            resumo.update(bloco)
+    return resumo.hexdigest()
+
+
+def _instante_canonico(valor: object) -> datetime | None:
+    """Instante só no formato que o próprio script grava (ISO com fuso);
+    data só, formato básico, espaço ou sem fuso não provam idade alguma."""
+    if not isinstance(valor, str) or not INSTANTE_CANONICO.fullmatch(valor):
+        return None
+    try:
+        instante = datetime.fromisoformat(valor)
+    except ValueError:
+        return None
+    return instante if instante.tzinfo is not None else None
+
+
 def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
     inicio = time.monotonic()
     espelho = destino / f"{repositorio.nome}.git"
+    if espelho.is_symlink():
+        raise RuntimeError(f"Destino do espelho é link simbólico: {repositorio.nome}.")
     if espelho.exists():
         if not (espelho / "HEAD").is_file() or not (espelho / "config").is_file():
             raise RuntimeError(f"Destino existe mas não é um repositório Git: {repositorio.nome}.")
@@ -121,6 +179,8 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
     ultimo_commit = executar(["git", "log", "-1", "--format=%cI", "--all"], cwd=espelho)
     instante = datetime.now(UTC)
     bundle = destino / nome_snapshot(repositorio.nome, instante)
+    if bundle.is_symlink() or bundle.exists():
+        raise RuntimeError(f"Snapshot já existe no destino: {bundle.name}.")
     executar(["git", "bundle", "create", str(bundle), "--all"], cwd=espelho)
     executar(["git", "bundle", "verify", str(bundle)], cwd=espelho)
     rto = verificar_restauracao(bundle, refs)
@@ -136,6 +196,7 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
         "rpo_observado_segundos": round(rpo, 3) if rpo is not None else None,
         "rto_observado_segundos": rto,
         "bundle_bytes": bundle.stat().st_size,
+        "bundle_sha256": _sha256_arquivo(bundle),
         "refs": len(refs),
         "integridade": "git-fsck-e-bundle-verify-ok",
         "restauracao": "validada",
@@ -210,7 +271,9 @@ def aplicar_retencao(
     nao_reconhecidos: list[str] = []
     for arquivo in sorted(destino.glob(f"{nome}-*.bundle")):
         instante = _instante_snapshot(nome, arquivo.name)
-        if instante is None:
+        # Link simbólico (inclusive pendurado) não é snapshot: não conta
+        # como mais recente nem autoriza apagar os bundles reais antigos.
+        if instante is None or arquivo.is_symlink() or not arquivo.is_file():
             nao_reconhecidos.append(arquivo.name)
         else:
             reconhecidos.append((arquivo.name, instante))
@@ -270,6 +333,11 @@ def verificar_saude(
     existe ou diverge do tamanho registrado, ou há bundle datado mais novo
     que o relatório (execução interrompida antes de gravar o relatório).
     A saída é sanitizada: nomes, idades e alertas, sem caminho nem URL.
+    Evidência inconsistente não declara saúde: chave JSON duplicada,
+    instante não canônico/sem fuso, campo divergente do carimbo do nome
+    do arquivo, bundle como link simbólico, tamanho não inteiro ou
+    SHA-256 ausente/divergente alertam (relatório antigo sem hash alerta
+    até a próxima execução gravar o hash).
     """
     if not math.isfinite(idade_maxima_horas) or idade_maxima_horas <= 0:
         raise ValueError("Idade máxima deve ser positiva.")
@@ -307,20 +375,45 @@ def verificar_saude(
         return resultado
     carimbo_relatorio, caminho_relatorio = relatorios[0]
     resultado["relatorio"] = caminho_relatorio.name
+    if caminho_relatorio.is_symlink() or not caminho_relatorio.is_file():
+        alertar(None, "relatorio_link_simbolico", "Relatório mais recente não é arquivo regular no destino.")
+        return resultado
+
+    def sem_duplicada(pares: list[tuple[str, object]]) -> dict[str, object]:
+        objeto: dict[str, object] = {}
+        for chave, valor in pares:
+            if chave in objeto:
+                raise ValueError("chave duplicada no relatório")
+            objeto[chave] = valor
+        return objeto
+
+    def sem_constante(_valor: str) -> object:
+        raise ValueError("constante não JSON no relatório")
+
     try:
-        relatorio = json.loads(caminho_relatorio.read_text(encoding="utf-8"))
-        executado_em = datetime.fromisoformat(str(relatorio["executado_em"]))
+        relatorio = json.loads(
+            caminho_relatorio.read_text(encoding="utf-8"),
+            object_pairs_hook=sem_duplicada,
+            parse_constant=sem_constante,
+        )
+        executado_em = _instante_canonico(relatorio["executado_em"])
         itens = relatorio["repositorios"]
-        if not isinstance(itens, list) or not itens:
-            raise ValueError("relatório sem repositórios")
-    except (OSError, ValueError, KeyError, TypeError):
+        if executado_em is None or not isinstance(itens, list) or not itens:
+            raise ValueError("relatório sem repositórios ou sem instante canônico")
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
         alertar(None, "relatorio_ilegivel", "Relatório mais recente corrompido ou incompleto.")
         return resultado
-    if executado_em.tzinfo is None:
-        executado_em = executado_em.replace(tzinfo=UTC)
-    idade_relatorio = (instante - executado_em).total_seconds()
+    if abs((executado_em - carimbo_relatorio).total_seconds()) > 3600:
+        alertar(
+            None, "relatorio_inconsistente",
+            "Instante do relatório diverge do carimbo do nome do arquivo.",
+        )
+    # Idade pelo instante mais antigo (campo x carimbo do nome) e futuro
+    # por qualquer um dos dois: carimbo futuro dentro da tolerância de
+    # consistência não declara saúde.
+    idade_relatorio = (instante - min(executado_em, carimbo_relatorio)).total_seconds()
     resultado["idade_relatorio_horas"] = round(idade_relatorio / 3600, 3)
-    if idade_relatorio < 0:
+    if executado_em > instante or carimbo_relatorio > instante:
         alertar(None, "relatorio_no_futuro", "Relatório mais recente tem data futura.")
     elif idade_relatorio > limite_segundos:
         alertar(
@@ -363,17 +456,32 @@ def verificar_saude(
             alertar(nome, "snapshot_nao_reconhecido", "Snapshot do relatório fora do padrão.")
             continue
         arquivo = destino / snapshot
-        if not arquivo.is_file():
+        if arquivo.is_symlink():
+            alertar(nome, "bundle_link_simbolico", "Bundle citado é link simbólico, não arquivo no destino.")
+        elif not arquivo.is_file():
             alertar(nome, "bundle_ausente", "Bundle citado no relatório não está no destino.")
-        elif item.get("bundle_bytes") != arquivo.stat().st_size:
-            alertar(nome, "bundle_divergente", "Tamanho do bundle difere do relatório.")
-        try:
-            snapshot_em = datetime.fromisoformat(str(item["snapshot_em"]))
-        except (KeyError, ValueError):
-            alertar(nome, "snapshot_sem_data", "Snapshot sem instante registrado.")
+        else:
+            tamanho = item.get("bundle_bytes")
+            if isinstance(tamanho, bool) or not isinstance(tamanho, int) or tamanho <= 0 or tamanho != arquivo.stat().st_size:
+                alertar(nome, "bundle_divergente", "Tamanho do bundle difere do relatório.")
+            hash_registrado = item.get("bundle_sha256")
+            if not isinstance(hash_registrado, str) or not SHA256_VALIDO.fullmatch(hash_registrado):
+                alertar(nome, "bundle_sem_hash", "Relatório sem SHA-256 do bundle; execute o backup de novo.")
+            elif not hmac.compare_digest(hash_registrado, _sha256_arquivo(arquivo)):
+                alertar(nome, "bundle_hash_divergente", "Conteúdo do bundle difere do SHA-256 do relatório.")
+        snapshot_em = _instante_canonico(item.get("snapshot_em"))
+        if snapshot_em is None:
+            alertar(nome, "snapshot_sem_data", "Snapshot sem instante canônico registrado.")
             continue
-        if snapshot_em.tzinfo is None:
-            snapshot_em = snapshot_em.replace(tzinfo=UTC)
+        carimbo_snapshot = _instante_snapshot(nome, snapshot)
+        if carimbo_snapshot is not None and abs(
+            (snapshot_em - carimbo_snapshot).total_seconds(),
+        ) > 1:
+            alertar(
+                nome, "snapshot_inconsistente",
+                "Instante do snapshot diverge do carimbo do nome do bundle.",
+            )
+            snapshot_em = min(snapshot_em, carimbo_snapshot)
         idade = (instante - snapshot_em).total_seconds()
         entrada["idade_snapshot_horas"] = round(idade / 3600, 3)
         if idade < 0:

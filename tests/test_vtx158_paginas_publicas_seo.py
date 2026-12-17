@@ -60,13 +60,28 @@ _PROMESSAS = (
     r"lider de mercado",
     r"\d+\s*%\s*(de\s+)?(desconto|economia)",
     r"r\$\s*\d",
+    r"\bmelhor(es)?\b",
+    r"\bgarantid[oa]s?\b",
+    r"\bgarantia\b",
+    r"\bo mais\b",
+    r"\ba mais\b",
+    r"\bmais barato\b",
+    r"\bpremiad[oa]s?\b",
+    r"\blider\b",
+    r"\bimbativel\b",
+    r"\bnumero\s*1\b",
+    r"\btop\s*1\b",
+    r"\b100\s*%\s+(garantido|de\s+(desconto|economia))",
 )
 _DADOS_PESSOAIS = (
     r"[\w.+-]+@[\w-]+\.[\w.-]+",
     r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
     r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b",
-    r"\b\d{5}-\d{3}\b",
+    r"\b\d{5}[- ]\d{3}\b",
     r"\(?\b\d{2}\)?\s?9\d{4}[- ]\d{4}\b",
+    r"\(?\b\d{2}\)?\s?[2-5]\d{3}[- ]\d{4}\b",
+    r"\b\d{3}[ .]\d{3}[ .]\d{3}[- ]\d{2}\b",
+    r"[\w.+-]+\s*(\(arroba\)|arroba)\s*[\w-]+\s*(\(ponto\)|ponto)\s*\w+",
     r"\b\d{10,}\b",
     r"\b(crea|cau)\b[-\s/]*[a-z]{0,2}\s*\d",
 )
@@ -77,12 +92,54 @@ _ATRIBUTOS_URL = {
     "data",
     "formaction",
     "href",
+    "archive",
+    "classid",
+    "code",
+    "codebase",
+    "dynsrc",
     "longdesc",
+    "lowsrc",
+    "manifest",
+    "ping",
     "poster",
     "src",
     "xlink:href",
 }
-_TAGS_PROIBIDAS = {"base", "embed", "form", "iframe", "object"}
+_TAGS_PROIBIDAS = {
+    "applet",
+    "audio",
+    "base",
+    "embed",
+    "fencedframe",
+    "form",
+    "frame",
+    "frameset",
+    "iframe",
+    "input",
+    "object",
+    "portal",
+    "source",
+    "track",
+    "video",
+}
+_METAS_MODELO = {
+    "charset",
+    "description",
+    "og:description",
+    "og:image",
+    "og:image:alt",
+    "og:locale",
+    "og:title",
+    "og:type",
+    "og:url",
+    "robots",
+    "theme-color",
+    "twitter:card",
+    "twitter:description",
+    "twitter:image",
+    "twitter:title",
+    "viewport",
+}
 
 
 def _normalizar(texto):
@@ -134,11 +191,13 @@ class Coletor(HTMLParser):
             self.metas_lista.append(atributos)
             chave = atributos.get("name") or atributos.get("property")
             if chave:
-                self.metas[chave] = atributos.get("content", "")
+                self.metas[chave.casefold()] = atributos.get("content", "")
         elif tag == "link":
             self.links_lista.append(atributos)
             if atributos.get("rel"):
-                self.links[atributos["rel"]] = atributos.get("href", "")
+                self.links[atributos["rel"].casefold()] = atributos.get(
+                    "href", ""
+                )
         elif tag == "img":
             self.imagens.append(atributos)
         elif tag == "script" and atributos.get("type") == "application/ld+json":
@@ -223,20 +282,28 @@ def validar_modelo(texto_html):
         erros.append("h1 ausente, vazio ou duplicado")
 
     chaves_meta = [
-        m.get("name") or m.get("property") or m.get("charset") or "http-equiv"
+        (
+            m.get("name")
+            or m.get("property")
+            or ("charset" if m.get("charset") else "http-equiv")
+        ).casefold()
         for m in coletor.metas_lista
     ]
     if len(chaves_meta) != len(set(chaves_meta)):
         erros.append("meta duplicada")
+    if set(chaves_meta) != _METAS_MODELO:
+        erros.append(
+            f"metas fora do modelo ou ausentes: {sorted(set(chaves_meta))}"
+        )
     for meta in coletor.metas_lista:
         if meta.get("http-equiv"):
             erros.append("meta http-equiv proibida no modelo")
         if meta.get("charset") and meta["charset"].casefold() != "utf-8":
             erros.append("charset diferente de utf-8")
-    rels = [link.get("rel", "") for link in coletor.links_lista]
+    rels = [link.get("rel", "").casefold() for link in coletor.links_lista]
     if len(rels) != len(set(rels)):
         erros.append("link rel duplicado")
-    if set(rels) - {"canonical", "icon"}:
+    if set(rels) != {"canonical", "icon"}:
         erros.append(f"link rel fora do modelo: {sorted(set(rels))}")
 
     metas = coletor.metas
@@ -254,11 +321,20 @@ def validar_modelo(texto_html):
         erros.append("twitter:image diverge de og:image")
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", metas.get("theme-color", "")):
         erros.append("theme-color inválido")
-    for chave in ("description", "og:title", "og:description", "og:image:alt"):
+    for chave in (
+        "description",
+        "og:title",
+        "og:description",
+        "og:image:alt",
+        "twitter:title",
+        "twitter:description",
+    ):
         if not metas.get(chave, "").strip():
             erros.append(f"meta {chave} ausente ou vazia")
     if "fict" not in _normalizar(metas.get("og:title", "")):
         erros.append("og:title sem rótulo fictício")
+    if "fict" not in _normalizar(metas.get("twitter:title", "")):
+        erros.append("twitter:title sem rótulo fictício")
 
     ids = []
     for tag, attrs in coletor.elementos:
@@ -277,13 +353,21 @@ def validar_modelo(texto_html):
                 ids.append(valor)
             if nome in _ATRIBUTOS_URL and not _url_modelo_valida(valor):
                 erros.append(f"URL fora do exemplo em <{tag} {nome}>: {valor}")
-            if nome == "srcset":
+            if re.search(r"url\s*\(", valor, re.IGNORECASE):
+                erros.append(f"recurso url() em atributo {nome} de <{tag}>")
+            if nome == "style" and re.search(
+                r"@import|expression\(|javascript:", valor, re.IGNORECASE
+            ):
+                erros.append(f"CSS inline proibido em <{tag}>")
+            if nome in ("srcset", "imagesrcset"):
                 for candidato in valor.split(","):
                     url = candidato.strip().split(" ")[0]
                     if not _url_modelo_valida(url):
-                        erros.append(f"srcset fora do exemplo: {url}")
+                        erros.append(f"{nome} fora do exemplo: {url}")
             if nome == "content" and tag == "meta":
-                chave = dict(attrs).get("name") or dict(attrs).get("property")
+                chave = (
+                    dict(attrs).get("name") or dict(attrs).get("property") or ""
+                ).casefold()
                 if chave in ("og:image", "og:url", "twitter:image") and (
                     not _url_modelo_valida(valor)
                 ):
@@ -332,24 +416,96 @@ def validar_modelo(texto_html):
             erros.append(str(exc))
         else:
             _conferir_json_ld(dados, erros)
-            grafo = dados.get("@graph", []) if isinstance(dados, dict) else []
+            if not isinstance(dados, dict) or set(dados) != {
+                "@context",
+                "@graph",
+            }:
+                erros.append("JSON-LD fora do modelo: chaves de topo")
+                dados = {}
+            if dados.get("@context") != "https://schema.org":
+                erros.append("JSON-LD @context fora do modelo")
+            grafo = dados.get("@graph", [])
+            if not isinstance(grafo, list):
+                erros.append("JSON-LD @graph não é lista")
+                grafo = []
             tipos = [item.get("@type") for item in grafo if isinstance(item, dict)]
-            if sorted(tipos) != ["BreadcrumbList", "ItemList", "Person"]:
+            if len(grafo) != 3 or sorted(tipos) != [
+                "BreadcrumbList",
+                "ItemList",
+                "Person",
+            ]:
                 erros.append(f"tipos JSON-LD fora do modelo: {tipos}")
+            chaves_por_tipo = {
+                "Person": {
+                    "@id",
+                    "@type",
+                    "description",
+                    "image",
+                    "jobTitle",
+                    "name",
+                    "url",
+                },
+                "ItemList": {"@type", "itemListElement", "name"},
+                "BreadcrumbList": {"@type", "itemListElement"},
+            }
             for item in grafo:
                 if not isinstance(item, dict):
+                    erros.append("item do @graph não é objeto")
                     continue
-                if item.get("@type") == "Person":
+                tipo = item.get("@type")
+                if set(item) != chaves_por_tipo.get(tipo, set()):
+                    erros.append(f"chaves JSON-LD fora do modelo: {tipo}")
+                if tipo == "Person":
                     if "fict" not in _normalizar(item.get("name", "")):
                         erros.append("Person sem nome fictício")
                     if "fict" not in _normalizar(item.get("jobTitle", "")):
                         erros.append("Person sem cargo fictício")
-                elementos = item.get("itemListElement", [])
-                posicoes = [e.get("position") for e in elementos]
-                if posicoes != list(range(1, len(elementos) + 1)):
-                    erros.append("itemListElement fora de sequência")
+                    if "fict" not in _normalizar(item.get("description", "")):
+                        erros.append("Person sem descrição fictícia")
+                    if item.get("url") != CANONICA:
+                        erros.append("Person url diverge da canonical")
+                if tipo == "ItemList" and "fict" not in _normalizar(
+                    item.get("name", "")
+                ):
+                    erros.append("ItemList sem nome fictício")
+                if tipo in ("ItemList", "BreadcrumbList"):
+                    elementos = item.get("itemListElement", [])
+                    if not isinstance(elementos, list) or not elementos:
+                        erros.append("itemListElement ausente ou vazio")
+                        continue
+                    for elemento in elementos:
+                        if not isinstance(elemento, dict):
+                            erros.append("ListItem não é objeto")
+                            continue
+                        esperado = {"@type", "name", "position"} | (
+                            {"url"} if tipo == "ItemList" else {"item"}
+                        )
+                        if set(elemento) != esperado:
+                            erros.append("chaves ListItem fora do modelo")
+                        if elemento.get("@type") != "ListItem":
+                            erros.append("elemento sem @type ListItem")
+                        if type(elemento.get("position")) is not int:
+                            erros.append("position não é inteiro")
+                        if tipo == "ItemList" and not re.search(
+                            r"fict|exemplo",
+                            _normalizar(elemento.get("name", "")),
+                        ):
+                            erros.append("projeto exibido sem rótulo fictício")
+                    posicoes = [
+                        e.get("position")
+                        for e in elementos
+                        if isinstance(e, dict)
+                    ]
+                    if posicoes != list(range(1, len(elementos) + 1)):
+                        erros.append("itemListElement fora de sequência")
 
     bruto = _normalizar(texto_html)
+    for dominio in re.findall(
+        r"\b(?:[a-z0-9-]+\.)+(?:com\.br|com|net|org|io|app|dev|site|online|me|co|br)\b",
+        bruto,
+    ):
+        if dominio not in ("exemplo.invalid", "schema.org"):
+            erros.append(f"domínio fora do exemplo no modelo: {dominio}")
     for padrao in _PROMESSAS:
         if re.search(padrao, bruto):
             erros.append(f"promessa ou superlativo no modelo: {padrao}")
@@ -530,6 +686,62 @@ class TestVTX158PaginasPublicasSeo(unittest.TestCase):
             ),
             "âncora sem alvo": self.html.replace(
                 'href="#contato"', 'href="#inexistente"'
+            ),
+            # Regressões do revisor independente (sondagem sintética):
+            "googlebot index e ROBOTS maiúsculo": self.html.replace(
+                '<meta name="robots"',
+                '<meta name="googlebot" content="index,follow">'
+                '<meta name="ROBOTS" content="index,follow">\n'
+                '  <meta name="robots"',
+            ),
+            "meta author e geo": self.html.replace(
+                '<meta name="robots"',
+                '<meta name="author" content="Pessoa Real">'
+                '<meta name="geo.position" content="-23.5;-46.6">\n'
+                '  <meta name="robots"',
+            ),
+            "ping, manifest, imagesrcset e url() inline": self.html.replace(
+                '<html lang="pt-BR">',
+                '<html lang="pt-BR" manifest="//cdn.example.com/a">',
+            )
+            .replace(
+                '<link rel="icon"',
+                '<link rel="icon" imagesrcset="//cdn.example.com/i.svg 1x"',
+            )
+            .replace(
+                '<a href="#contato">',
+                '<a href="#contato" ping="https://tracker.example.com/p">',
+            )
+            .replace(
+                '<main id="conteudo">',
+                '<main id="conteudo" '
+                'style="background:url(//cdn.example.com/x.webp)">',
+            ),
+            "sameAs sem esquema e worksFor no JSON-LD": self.html.replace(
+                '"image": "https://exemplo.invalid/portfolio/retrato-800x800.webp"',
+                '"image": "https://exemplo.invalid/portfolio/retrato-800x800.webp",'
+                ' "sameAs": ["instagram.com/perfil-real"],'
+                ' "worksFor": {"@type": "Organization",'
+                ' "name": "Empresa Real"}, "priceRange": "$$", "rating": 5',
+            ),
+            "contexto JSON-LD com vocabulário externo": self.html.replace(
+                '"@context": "https://schema.org",',
+                '"@context": ["https://schema.org",'
+                ' {"@vocab": "vocabulario-real.example.com/"}],',
+            ),
+            "promessa variante": self.html.replace(
+                "sem promessa de\n      resultado, prazo ou aprovação.",
+                "entrega garantida, o mais premiado, numero 1, mais barato.",
+            ),
+            "telefone fixo, CPF e CEP espaçados": self.html.replace(
+                "Registro profissional,",
+                "telefone 11 3333-4444, documento 123 456 789 01, "
+                "CEP 01310 100. Registro profissional,",
+            ),
+            "frame e fill url()": self.html.replace(
+                "</main>",
+                '<frame src="https://exemplo.invalid/x">'
+                '<svg><rect fill="url(//cdn.example.com/x)"/></svg></main>',
             ),
         }
         for nome, mutado in mutacoes.items():
