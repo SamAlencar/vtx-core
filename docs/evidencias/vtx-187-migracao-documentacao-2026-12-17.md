@@ -247,7 +247,6 @@ foi a allowlist de classificação e seu teste negativo sintético; sem
 cópia de conteúdo, nova integração, segredo, custo ou alteração
 administrativa. VTX-187 permanece parcial nomeada, não concluída.
 
-
 ## Sincronização com a main antes da revisão (17/12/2026)
 
 A main avançou da base inicial `52f4b7aa501e2563cc38209e8c93ca96daafac19`
@@ -259,7 +258,6 @@ INDEX, evidência e frequência foram preservados. A comparação final deve
 manter `behind_by=0`; nenhuma alteração dos PRs de outras frentes foi
 editada ou removida. O status da VTX-187 não mudou e o ROADMAP continua
 validado exclusivamente pelo gerador oficial no job de qualidade.
-
 
 ## Correção do inventário e do teste (17/12/2026)
 
@@ -273,7 +271,6 @@ ainda era 19. O manifesto atual tem 27 itens: 23 internos (12 do med-hub,
 distribuição real; os quatro documentos jurídicos permanecem internos e
 não são publicados. A mutação sintética continua demonstrando que
 promover qualquer documento interno à classe pública faz o contrato falhar.
-
 
 ## Segunda sincronização com a main (17/12/2026)
 
