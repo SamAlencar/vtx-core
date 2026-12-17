@@ -1261,3 +1261,39 @@ tarefas:
       administrativa. ROADMAP sem diff esperado (status efetivo
       inalterado), regeneração só pelo gerador oficial. Produtor
       não mescla nem revisa o próprio PR.
+  - id: VTX-275
+    titulo: "Evals de ambiente com agente e contexto limitados"
+    area: "Qualidade"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Concluída com evidência, reconciliação formal sem duplicar
+      VTX-162/#656 em revisão nem VTX-161/145/265 desta rodada.
+      Aceite reverificado na main 988c462c: critérios definidos,
+      linha de base registrada e remoção decidida pela medição já
+      entregues em 2026-12-15 — documento canônico
+      knowledge/processos/evals-ambiente-agente.md, registro
+      evals-ambiente-registro.json (cenários VTX-263, VTX-264 e
+      VTX-271; sem artefatos 224.612 bytes contra teto de 7.634 de
+      cartão+pacote, cobertura 5/5), harness somente leitura
+      scripts/evals_ambiente.py, testes
+      tests/test_evals_ambiente.py, regra no cartão de partida
+      (INDEX inteiro e golden paths inteiro fora do contexto
+      inicial padrão) e evidência
+      docs/evidencias/vtx-275-evals-ambiente-2026-12-15.md.
+      Diário de 2026-12-15 já registrava concluído, status
+      efetivo já era concluído e a tarefa já estava fora do
+      ROADMAP de 34 pendentes, mas o mestre seguia defasado em
+      a fazer; reconciliado para concluído sem apagar histórico,
+      com evidência e declaração de reuso em
+      docs/evidencias/vtx-275-reconciliacao-2026-12-17.md, teste
+      de contrato tests/test_vtx275_reconciliacao.py e frequência
+      do produtor. Dependências VTX-254, VTX-264 e VTX-268
+      concluídas no mestre. Não medidos, sem inventar resultado:
+      sucesso real de agente, tokens reais, efeito sobre
+      retrabalho sem separação por condição de contexto e
+      violações ocorridas. ROADMAP sem diff esperado (status
+      efetivo inalterado), regeneração só pelo gerador oficial.
+      Sem A2 executada, custo, publicação, segredo, dado real ou
+      pessoal ou mudança administrativa. Produtor não mescla nem
+      revisa o próprio PR.
