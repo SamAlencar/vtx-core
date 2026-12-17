@@ -242,3 +242,61 @@ class TestFrequenciaAcessoVTX076(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFechamentoVTX010(unittest.TestCase):
+    """VTX-010: fechamento do SOP sem apagar VTX-227/VTX-250."""
+
+    def test_sop_declara_limite_do_aceite_e_tarefas_seguintes(self):
+        texto = (ROOT / "knowledge/processos/fluxo-entre-agentes.md").read_text(
+            encoding="utf-8"
+        )
+        for trecho in (
+            "Fechamento da VTX-010 e limites do aceite",
+            "vtx-010-fechamento-sop-2026-12-16.md",
+            "VTX-227",
+            "VTX-250",
+            "recusa de push direto não foi ensaiada",
+            "produtor não integra o próprio PR",
+        ):
+            self.assertIn(trecho, texto)
+
+    def test_evidencia_cobre_exercicio_e_reverificacao(self):
+        texto = (
+            ROOT / "docs/evidencias/vtx-010-fechamento-sop-2026-12-16.md"
+        ).read_text(encoding="utf-8")
+        for trecho in (
+            "Exercício sintético ponta a ponta",
+            "entrada incompleta",
+            "tentativa cruzada",
+            "main.protected=true",
+            "29515867",
+            "required_approving_review_count=0",
+            "required_review_thread_resolution=false",
+            "Nenhum push direto foi ensaiado",
+            "VTX-227",
+            "VTX-250",
+        ):
+            self.assertIn(trecho, texto)
+
+    def test_backlog_reconciliado_sem_fechar_seguintes(self):
+        import re
+
+        mestre = (ROOT / "backlog/projeto.yaml").read_text(encoding="utf-8")
+
+        def status(tarefa):
+            bloco = re.search(
+                rf"^- id: {tarefa}\n(.*?)(?=^- id: |\Z)",
+                mestre,
+                flags=re.MULTILINE | re.DOTALL,
+            )
+            self.assertIsNotNone(bloco, tarefa)
+            achado = re.search(r"^  status: (.+)$", bloco.group(1), re.MULTILINE)
+            self.assertIsNotNone(achado, tarefa)
+            return achado.group(1).strip()
+
+        self.assertEqual(status("VTX-010"), "concluído")
+        self.assertEqual(status("VTX-227"), "em andamento")
+        self.assertEqual(status("VTX-250"), "em andamento")
+        diario = (ROOT / "backlog/2026-12-16.yaml").read_text(encoding="utf-8")
+        self.assertEqual(diario.count("- id: VTX-010"), 1)
