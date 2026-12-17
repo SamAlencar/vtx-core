@@ -36,14 +36,23 @@ fora do padrão, nome sensível, carimbo livre, fonte sem teto e
 fixture sintética declarando conexão `ativa` em produção eram
 aceitos.
 
-Correção no `SamAlencar/vtx-acompanhamento` PR #25, HEAD do
+Correção no `SamAlencar/vtx-acompanhamento` PR #25, HEAD inicial do
 produtor `2fb86eb8d5e3521d2fa48c4fa5638bf61df437f8` sobre a main
-`bcc4db8d`, CI 2/2 verde nessa HEAD exata
-(`preview-and-generator-tests` e Cloudflare Pages), aguardando
-revisão independente (cadeia: acompanhamento antes do núcleo; a
-abertura do PR retornou HTTP 500 repetido da API do GitHub por
-alguns minutos nesta rodada antes de suceder nesta HEAD, e a branch
-gêmea de tentativa foi removida):
+`bcc4db8d`. A revisão independente encontrou variantes sintéticas
+que ainda passavam: categoria Unicode `Cf`, grapheme joiner e
+seletor de variação, além de `Authorization: Token`, chave privada
+em caixa baixa, `secretKey` e `chave_api`. Correção no mesmo módulo,
+espelhada no gerador e na aba, com regressões sintéticas; também foi
+corrigida a fixture de teste para manter o surrogate JSON escapado.
+HEAD final exata `94fa3165f7ff82d22e41e1547b57d3b3cebc67bb`, CI
+integral verde na execução `50099834357` (workflow `tests`, job
+`preview-and-generator-tests`, todas as etapas success), veredito
+aprovado no comentário `7812581664`; merged=true/state closed,
+merge commit `d7ae877e04127d72c11c25413043069e23f25cc9`. Cadeia:
+acompanhamento antes do núcleo; a main do acompanhamento havia
+avançado com #23 e o merge commit incorporou ambas as linhas sem
+reversão. A abertura do PR retornou HTTP 500 repetido por alguns
+minutos antes de suceder nesta HEAD; branch gêmea removida.
 
 - Gerador: erro nomeado para enum/escopo não textual; escopo
   `recurso:ação` até 100 por conexão e 80 caracteres; texto exibido
@@ -58,9 +67,10 @@ gêmea de tentativa foi removida):
 
 ## Verificação
 
-- Acompanhamento: `tests/test_conexoes_gerador.py` 15/15 locais (4
-  novos) e `tests/conexoes.test.mjs` 11/11 locais (3 novos),
-  `node --check` na lógica; CI 2/2 verde na HEAD exata acima.
+- Acompanhamento: `tests/test_conexoes_gerador.py` 16/16 locais
+  (inclui regressões sintéticas Unicode/credenciais) e
+  `tests/conexoes.test.mjs` 12/12 locais; `node --check` na lógica.
+  CI integral verde na HEAD final exata acima (run `50099834357`).
 - Neste repositório: contrato
   `tests/test_vtx118_fonte_operacional.py` estendido (mestre, diário
   uma entrada, evidências e frequência), mestre/diário reconciliados
@@ -74,7 +84,9 @@ gêmea de tentativa foi removida):
 
 Reuso: fonte operacional e descarte de `segredo_ref` (PR #18),
 recusa de chave duplicada (PR #22), schema VTX-115 (teto do escopo),
-unittest, `node:test` e workflows CI existentes. Nenhuma
+unittest, `node:test`, padrões de validação do gerador e validador
+web já existentes e workflows CI existentes. Nenhuma dependência,
+biblioteca, skill ou ferramenta externa nova. Nenhuma
 dependência, biblioteca, skill ou ferramenta externa nova; nenhum
 manifesto real lido ou versionado.
 
