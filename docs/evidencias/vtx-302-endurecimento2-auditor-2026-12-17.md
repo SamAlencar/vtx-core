@@ -97,6 +97,25 @@ decisões A2 de Samuel, não executadas aqui. ROADMAP sem diff esperado
 por `scripts/gerar_roadmap.py`, paridade no gate qualidade. Produtor
 não mescla nem revisa o próprio PR.
 
+## Correção do revisor independente (2026-12-17)
+
+Sondagem adversarial sintética do revisor reproduziu variantes ainda
+fail-open e fechou no mesmo auditor, com regressões: chave composta em
+camelCase/PascalCase (`clientSecret`, `apiToken`, `accessKey`,
+`privateKey`) não contava — agora segmenta também na transição de
+caixa, sem disparar em `tokenCount`/`secretScanning`; esquema
+`Authorization: Token`, chave temporária AWS `ASIA…`, chave Google
+`AIza…` e `sk-proj-…` são achado; texto UTF-32 sem BOM contava zero —
+agora decodificado; arquivo `.zst`/zstd por assinatura vira lacuna
+nomeada sem leitor na biblioteca padrão; resposta paginada sem a
+chave esperada (`artifacts`/`workflows`) saía como zero — agora status
+0/lacuna; item malformado do inventário do owner (sem `full_name` ou
+`private` não booleano) era ignorado em silêncio — agora lacuna
+nomeada sem ecoar conteúdo. Testes do arquivo: 22 (19 do produtor + 3
+do revisor), reexecutados localmente pelo revisor; ruff indisponível
+local (declarado), CI integral na HEAD final exata decide. VTX-302
+segue parcial nomeada, pendências A2 de Samuel inalteradas.
+
 ## Declaração de reuso
 
 Reaproveitados: `scripts/auditar_superficies_publicas.py` e

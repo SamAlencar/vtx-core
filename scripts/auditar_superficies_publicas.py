@@ -69,18 +69,22 @@ PADROES = {
         r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b"
         r"|\bgithub_pat_[A-Za-z0-9_]{20,}\b"
     ),
-    "chave_aws": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    "chave_aws": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     "chave_privada": re.compile(
         r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----"
     ),
     "bearer": re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{16,}"),
-    "basic": re.compile(r"(?i)\bbasic\s+[A-Za-z0-9+/]{16,}={0,2}\b"),
+    "basic": re.compile(
+        r"(?i)(?:\bbasic\s+[A-Za-z0-9+/]{16,}={0,2}\b"
+        r"|\bauthorization:\s*token\s+[A-Za-z0-9._~+/=-]{16,})"
+    ),
     "jwt": re.compile(
         r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"
     ),
     "token_servico": re.compile(
         r"\b(?:xox[baprs]-[A-Za-z0-9-]{10,}|sk_(?:live|test)_[A-Za-z0-9]{16,}"
-        r"|glpat-[A-Za-z0-9_-]{16,}|npm_[A-Za-z0-9]{20,})\b"
+        r"|glpat-[A-Za-z0-9_-]{16,}|npm_[A-Za-z0-9]{20,}"
+        r"|AIza[A-Za-z0-9_-]{35}|sk-proj-[A-Za-z0-9_-]{20,})\b"
     ),
     "cpf": re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
     "cnpj": re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
@@ -154,7 +158,13 @@ def _chave_de_segredo(chave: str) -> bool:
     baixo = chave.lower()
     if baixo in _CHAVES_SEGREDO:
         return True
-    segmentos = [s for s in re.split(r"[_-]", baixo) if s]
+    # camelCase/PascalCase é a forma composta comum em JSON de log/config
+    # (clientSecret, apiToken, secretKey): segmenta também na transição
+    # minúscula->maiúscula, senão a chave inteira não casa segmento algum.
+    segmentada = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", chave)
+    if segmentada.lower() in _CHAVES_SEGREDO:
+        return True
+    segmentos = [s for s in re.split(r"[_-]", segmentada.lower()) if s]
     if not segmentos or segmentos[-1] in _SEGMENTOS_NAO_SEGREDO:
         return False
     return any(segmento in _SEGMENTOS_SEGREDO for segmento in segmentos)
@@ -201,7 +211,8 @@ def _eh_arquivo_aninhado(nome: str) -> bool:
     baixo = nome.lower().strip()
     return baixo.endswith(
         (".zip", ".tar", ".tar.gz", ".tgz", ".gz", ".bz2", ".xz",
-         ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".7z", ".rar")
+         ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".7z", ".rar",
+         ".zst", ".tar.zst")
     )
 
 
@@ -224,6 +235,8 @@ def _formato_por_assinatura(conteudo: bytes) -> str | None:
         return "7z"
     if conteudo[:7] == b"Rar!\x1a\x07\x00" or conteudo[:8] == b"Rar!\x1a\x07\x01\x00":
         return "rar"
+    if conteudo[:4] == b"\x28\xb5\x2f\xfd":
+        return "zstd"
     if len(conteudo) > 262 and conteudo[257:262] == b"ustar":
         return "tar"
     return None
@@ -241,6 +254,14 @@ def _decodificar(conteudo: bytes) -> str:
         return conteudo.decode("utf-16", "ignore")
     if conteudo:
         amostra = conteudo[:4096]
+        if len(amostra) >= 8 and amostra.count(b"\x00") > len(amostra) // 2:
+            # UTF-32 sem BOM: três NUL a cada quatro bytes; decodificar
+            # como UTF-16 deixaria NUL entre os caracteres e contaria zero.
+            quartos = [amostra[i::4].count(0) for i in range(4)]
+            codificacao = (
+                "utf-32-be" if quartos[0] >= quartos[3] else "utf-32-le"
+            )
+            return conteudo.decode(codificacao, "ignore")
         if amostra.count(b"\x00") > len(amostra) // 8:
             pares = amostra[0::2].count(0)
             impares = amostra[1::2].count(0)
@@ -279,7 +300,7 @@ def _escanear_conteudo(
         return [], contar_padroes(_decodificar(conteudo)), []
     if profundidade >= PROFUNDIDADE_MAXIMA:
         return [], {}, [f"{nome}: arquivo aninhado além do teto de profundidade"]
-    if formato in ("7z", "rar"):
+    if formato in ("7z", "rar", "zstd"):
         return [], {}, [
             f"{nome}: arquivo {formato} sem leitor na biblioteca padrão, "
             "conteúdo não inspecionado"
@@ -299,7 +320,7 @@ def _escanear_conteudo(
     if formato is None and baixo.endswith((".gz", ".bz2", ".xz")):
         # Extensão comprimida sem assinatura: ilegível, não texto limpo.
         return [], {}, [f"{nome}: arquivo comprimido ilegível"]
-    if formato is None and baixo.endswith((".7z", ".rar")):
+    if formato is None and baixo.endswith((".7z", ".rar", ".zst")):
         return [], {}, [
             f"{nome}: arquivo sem leitor na biblioteca padrão, "
             "conteúdo não inspecionado"
@@ -489,7 +510,11 @@ class ClienteGitHub:
             )
             if status != 200:
                 return status, itens
-            lote = dados.get(chave, []) if chave and isinstance(dados, dict) else dados
+            if chave and not (isinstance(dados, dict) and chave in dados):
+                # Resposta sem a chave esperada não é lista vazia: sem
+                # isto, workflows/artifacts malformados saíam como zero.
+                return 0, itens
+            lote = dados[chave] if chave else dados
             if not isinstance(lote, list):
                 # Resposta malformada não é lista vazia: status 0 vira
                 # lacuna nomeada no chamador, nunca ausência alegada.
@@ -579,12 +604,27 @@ def verificar_inventario_owner(
             ],
             "achados": [],
         }
+    malformados = sum(
+        1
+        for repo in repos
+        if not isinstance(repo, dict)
+        or not isinstance(repo.get("full_name"), str)
+        or not isinstance(repo.get("private"), bool)
+    )
     publicos = sorted(
         str(repo["full_name"])
         for repo in _dicts(repos)
-        if repo.get("full_name") and not repo.get("private")
+        if repo.get("full_name") and repo.get("private") is False
     )
-    lacunas = [
+    lacunas = (
+        [
+            f"inventário do owner com {malformados} item(ns) malformado(s) "
+            "não classificável(is), sem ecoar conteúdo"
+        ]
+        if malformados
+        else []
+    )
+    lacunas += [
         f"{nome}: conhecido fora da lista pública do owner "
         "(visibilidade mudou? confirmar intenção, A2)"
         for nome in esperados

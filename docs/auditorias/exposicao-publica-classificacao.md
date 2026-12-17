@@ -332,3 +332,7 @@ VTX-302 permanece parcial nomeada somente até as decisões A2 de Samuel:
 B-09, intenção dos quatro não referenciados e token de leitura para
 alertas. Nenhuma visibilidade, permissão, proteção, publicação ou
 segredo foi alterado.
+Revisão independente fechou variantes sintéticas: chave camelCase
+(`clientSecret`/`apiToken`), `Authorization: Token`, `ASIA`/`AIza`/
+`sk-proj-`, UTF-32 sem BOM, `.zst` como lacuna, paginação sem a chave
+esperada e item malformado do inventário como lacuna nomeada.

@@ -306,8 +306,9 @@ class TestSegundoEndurecimento(unittest.TestCase):
         )
         self.assertEqual(len(resultado["achados"]), 1)
         self.assertIn("SamAlencar/novo", resultado["achados"][0])
-        self.assertEqual(len(resultado["lacunas"]), 1)
-        self.assertIn("SamAlencar/sumiu", resultado["lacunas"][0])
+        self.assertEqual(len(resultado["lacunas"]), 2)
+        self.assertIn("malformado", resultado["lacunas"][0])
+        self.assertIn("SamAlencar/sumiu", resultado["lacunas"][1])
 
     def test_paged_truncado_ou_malformado_nao_e_vazio(self) -> None:
         cliente = auditor.ClienteGitHub(None)
@@ -318,3 +319,65 @@ class TestSegundoEndurecimento(unittest.TestCase):
         cliente.get = lambda caminho: (200, {"nao": "lista"})  # type: ignore
         status, _itens = cliente.paged("/x")
         self.assertEqual(status, 0)
+
+
+class TestCorrecaoRevisor(unittest.TestCase):
+    """Variantes reproduzidas pelo revisor independente, só sintético."""
+
+    def test_chave_camel_case_e_padroes_variantes(self) -> None:
+        valor = "valor-" + "sintetico-" + "longo-123"
+        texto = (
+            f"{'client' + 'Secret'}: {valor}\n"
+            f"{'api' + 'Token'}={valor}\n"
+            f"{'access' + 'Key'}={valor}\n"
+            f"{'private' + 'Key'}: {valor}\n"
+        )
+        contagens = auditor.contar_padroes(texto)
+        self.assertEqual(contagens["atribuicao_nao_mascarada"], 4)
+        limpo = auditor.contar_padroes(
+            "tokenCount: 12345678\nsecretScanning: enabled\n"
+        )
+        self.assertEqual(limpo["atribuicao_nao_mascarada"], 0)
+        variantes = auditor.contar_padroes(
+            "Authorization: " + "Token " + "a" * 24 + "\n"
+            + "ASIA" + "A" * 16 + "\n"
+            + "AIza" + "A" * 35 + "\n"
+            + "sk-" + "proj-" + "A" * 30 + "\n"
+        )
+        self.assertEqual(variantes["basic"], 1)
+        self.assertEqual(variantes["chave_aws"], 1)
+        self.assertEqual(variantes["token_servico"], 2)
+
+    def test_utf32_sem_bom_e_zstd_lacuna(self) -> None:
+        for codificacao in ("utf-32-le", "utf-32-be"):
+            dados = _zip(
+                [("log.txt", TOKEN_SINTETICO.encode(codificacao))]
+            )
+            _nomes, contagens, lacunas = auditor.escanear_zip(dados)
+            self.assertEqual(contagens["token_github"], 1, codificacao)
+            self.assertEqual(lacunas, [], codificacao)
+        dados = _zip([("a.tar.zst", b"\x28\xb5\x2f\xfd" + b"x" * 50)])
+        _nomes, _contagens, lacunas = auditor.escanear_zip(dados)
+        self.assertEqual(len(lacunas), 1)
+        self.assertIn("não inspecionado", lacunas[0])
+
+    def test_paged_sem_chave_e_inventario_malformado(self) -> None:
+        cliente = auditor.ClienteGitHub(None)
+        cliente.get = lambda caminho: (200, {"total_count": 3})  # type: ignore
+        status, itens = cliente.paged("/x", "artifacts")
+        self.assertEqual((status, itens), (0, []))
+
+        class Cliente:
+            def paged(self, caminho: str, chave: str | None = None):
+                return 200, [
+                    {"full_name": "SamAlencar/vtx-core", "private": False},
+                    {"private": False},
+                    {"full_name": "SamAlencar/novo", "private": "false"},
+                ]
+
+        resultado = auditor.verificar_inventario_owner(
+            Cliente(), ("SamAlencar/vtx-core",)
+        )
+        self.assertEqual(resultado["achados"], [])
+        self.assertEqual(len(resultado["lacunas"]), 1)
+        self.assertIn("malformado", resultado["lacunas"][0])
