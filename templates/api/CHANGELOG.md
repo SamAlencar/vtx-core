@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.11.2 — 2026-12-17
+
+- Endurecimento fail-closed da confirmação confiável VTX-154: leitura única e cópia de cada campo da entrada (getter que troca valor entre validação e uso não muda origem nem chave), chave `service_role` só para a origem HTTPS configurada (HTTP apenas em loopback local, sem credencial/caminho/query na URL, sem seguir redirecionamento), UUID estrito, content-type MIME até 160 caracteres, corpo medido em fluxo com o teto de 50.000.000 bytes do bucket, erros do provedor normalizados sem eco e resposta da RPC exatamente uma linha `{object_id: uuid, duplicado: boolean}`. Persistência real continua pendente do projeto Supabase de desenvolvimento.
+
 ## 1.11.1 — 2026-12-17
 
 - Endurecimento fail-closed da limpeza de órfãos VTX-154: leitura única e cópia de cada propriedade do snapshot/plano/opções (getter que troca valor entre validação e uso não muda plano nem remoção), comparação de chaves sem caixa (metadado/reserva em outra caixa retém; duplicidade só por caixa aborta), teto de 50.000.000 bytes por objeto no snapshot e no plano e conjunto solicitado fixado antes da chamada, com cópia do array para a dependência. Execução real e persistência continuam pendentes do projeto Supabase de desenvolvimento.
