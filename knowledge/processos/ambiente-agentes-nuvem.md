@@ -1,10 +1,11 @@
 # Ambiente dos agentes de nuvem
 
-> Processos · VTX-062 · Revisado em 2026-12-16
-> Configuração: `.cursor/environment.json` (núcleo) e
-> `templates/web-next/.cursor/environment.json` (produto), validadas por
-> `scripts/validar_ambiente_nuvem.py` (perfis `vtx-core` e `web-next`) e
-> `tests/test_ambiente_nuvem.py`.
+> Processos · VTX-062 · Revisado em 2026-12-17
+> Configuração: `.cursor/environment.json` (núcleo),
+> `templates/web-next/.cursor/environment.json` (template de produto) e
+> `.cursor/environment.json` do med-hub (produto real), validadas por
+> `scripts/validar_ambiente_nuvem.py` (perfis `vtx-core`, `web-next` e
+> `med-hub`) e `tests/test_ambiente_nuvem.py`.
 
 ## 1. O que está configurado
 
@@ -45,10 +46,13 @@ Pré-condição da imagem base: Node 24 já presente; sem ele o
 egress — a correção é trocar a imagem, não abrir a rede. O e2e com
 Playwright fica fora do `install` de propósito: ele baixa navegador de
 domínio fora da lista, então segue provado no CI do GitHub, não no
-ambiente de nuvem. Conferido em 2026-12-16: o repositório do med-hub
-ainda **não** tem `.cursor/environment.json` (main `63a61fff`), ou seja,
-nem o arquivo do produto existe lá — copiar este template ajustando o
-`name` para o do produto é o passo 1 do protocolo da seção 4.
+ambiente de nuvem. Rodada de 2026-12-17: a cópia do template com o
+`name` do produto (`4medco-med-hub`) foi entregue ao repositório do
+med-hub por PR revisado (SamAlencar/4medco-med-hub PR #7, com contrato
+em `tests/unit/ambiente-nuvem.test.ts` e documento
+`docs/ambiente-agentes-nuvem.md` lá), validada aqui pelo perfil
+`med-hub` do validador — mesmo `install`/egress do template, só o
+`name` muda, e perfil trocado falha fechado.
 
 ## 2. Segredos: só pelo nome, nunca pelo valor
 
@@ -87,11 +91,10 @@ verde no repositório do med-hub sem intervenção. O que este repositório
 entrega é a metade que depende dele; a prova real segue o protocolo:
 
 1. O `environment.json` do produto entra no repositório do med-hub
-   (cópia de `templates/web-next/.cursor/environment.json` com o `name`
-   do produto, por PR revisado) e Samuel cria o ambiente na conta
-   Cursor dele apontando para esse arquivo, confirmando imagem base
-   com Node 24. Criar conta/ambiente e qualquer segredo é dele (A2);
-   nenhum agente faz isso por ele.
+   por PR revisado (entregue em 2026-12-17, PR #7 de lá) e Samuel cria
+   o ambiente na conta Cursor dele apontando para esse arquivo,
+   confirmando imagem base com Node 24. Criar conta/ambiente e qualquer
+   segredo é dele (A2); nenhum agente faz isso por ele.
 2. Despacha uma tarefa pequena e fechável, com aceite completo, sem
    segredo e sem decisão A2 embutida.
 3. O agente instala pelo lockfile, produz, roda ruff e a suíte e abre o
