@@ -90,7 +90,22 @@ Reusado sem duplicar: allowlist e formato de veredito da parcial de
 frequência de acesso e o roteiro de ativação vizinho da VTX-172
 (governança §10) e da VTX-250 — esta entrega não edita governança,
 CODEOWNERS, template de PR nem retrato da proteção, para não duplicar
-#637/#639.
+PRs #637/#639.
+
+## Correção do revisor independente
+
+Na HEAD despachada `c8d406ef`, o CI tinha 20 checks verdes e só
+`lint-markdown` vermelho (MD018: linha da declaração de reuso começando
+com `#637/#639.`), com `ci-required` vermelho em consequência. O revisor
+corrigiu a linha para `PRs #637/#639.` e sincronizou o PR com a main
+`ab5eb598` (VTX-250 mesclada durante a produção): união de diário,
+mestre e frequência sem reversão, arquivos da VTX-250 preservados e
+ROADMAP sem diff esperado (status inalterado; paridade conferida pelo
+gate de qualidade do CI na HEAD final). Ruleset `29515867` reverificado
+somente-leitura pelo revisor (ativo, sem bypass,
+`required_approving_review_count=0`, `require_code_owner_review=false`,
+`allow_auto_merge=false`); nenhuma configuração administrativa,
+identidade ou credencial foi criada ou alterada.
 
 ## Limite nomeado — por que segue parcial
 

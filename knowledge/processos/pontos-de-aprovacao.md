@@ -21,6 +21,50 @@ Consultas de leitura à API do GitHub:
 
 Conclusão: a proteção administrativa da `main` está ativa, mas o portão de revisão independente ainda não está completo no ruleset. Não afirmar que há exigência administrativa de aprovação, descarte de aprovação obsoleta ou resolução de conversas enquanto esses campos não forem configurados e consultados novamente. Também não há evidência registrada de teste controlado que demonstre a recusa de push direto. A VTX-250 permanece em andamento para fechar essas lacunas. Qualquer alteração de proteção continua sujeita à aprovação A2 aplicável; este documento não autoriza mudança administrativa.
 
+## Estado observado em 17/12/2026 (VTX-250)
+
+Reverificação somente-leitura pela API sobre a `main` `8c412e63`, sem
+nenhuma alteração administrativa:
+
+- `main` com `protected: true`; ruleset 29515867 `Proteção da main`,
+  `target: branch`, `enforcement: active`, aplicado a
+  `refs/heads/main`, sem atores de bypass (`bypass_actors: []`) e
+  `allow_auto_merge: false` no repositório.
+- Regras ativas: bloqueio de exclusão, bloqueio de non-fast-forward,
+  PR obrigatório (`allowed_merge_methods: merge, squash, rebase`) e
+  checks obrigatórios `unittest`, `lint-python`, `qualidade` e
+  `ci-required` com `strict_required_status_checks_policy: true`
+  (branch precisa estar atualizada com a `main`).
+- Lacunas que seguem abertas, sem maquiagem:
+  `required_approving_review_count: 0`,
+  `dismiss_stale_reviews_on_push: false`,
+  `require_code_owner_review: false`,
+  `require_last_push_approval: false` e
+  `required_review_thread_resolution: false`. A revisão independente
+  continua regra de processo, ainda não trava administrativa.
+- O retrato versionado `.github/rulesets/protecao-main.json` divergia
+  do ruleset vivo (nome `protecao-main`, escopo `~DEFAULT_BRANCH`,
+  `allowed_merge_methods` só `squash` e
+  `strict_required_status_checks_policy: false`) e foi reconciliado
+  campo a campo com o estado observado acima. O arquivo é retrato
+  conferido da configuração viva, não configuração-alvo nem mecanismo
+  de aplicação: editá-lo não altera o GitHub, e a configuração-alvo
+  (aprovação independente, descarte de aprovação obsoleta e resolução
+  de conversas) segue na seção de portões desejados. O contrato em
+  `tests/test_vtx250_protecao_main.py` fixa o retrato e as lacunas:
+  se a configuração administrativa mudar, o teste falha até documento,
+  retrato e evidência serem reconciliados na mesma entrega.
+- Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
+  mínima de ao menos uma revisão, descarte de aprovações obsoletas,
+  resolução de conversas e revisão de dono de código, junto com a
+  identidade distinta do revisor (VTX-227) e a ativação do
+  `require_code_owner_review` registrada na VTX-172; sem identidade
+  distinta, autor e dono são a mesma conta e a trava bloquearia todo
+  PR. Depois da ativação, falta ainda a evidência observável de recusa
+  de push direto em teste controlado e autorizado, que não foi
+  ensaiado. Até lá a VTX-250 permanece `em andamento` como parcial
+  nomeada.
+
 ## Verificação
 
 Após cada alteração de proteção:
