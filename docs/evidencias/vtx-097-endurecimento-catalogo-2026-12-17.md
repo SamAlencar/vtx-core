@@ -51,12 +51,32 @@ validada/redigida e padrões de segredo ampliados. Regra espelhada em
 
 ## Frequência de acesso e reuso
 
-Uma linha do produtor acrescentada a
-`registro/frequencia-acesso/2026-12.jsonl` neste PR. **Reuso:**
+Uma linha do produtor e uma do revisor acrescentadas a
+`registro/frequencia-acesso/2026-12.jsonl` neste PR (157 registros,
+ids únicos). **Reuso:**
 biblioteca canônica `backlog_lib.carregar()`/`ler_yaml()`, allowlist e
 sanitização existentes do gerador, esquema de saída privada v1, fixture
 sintética `demo-org/*`, testes `unittest` e workflow existentes. Skills,
 bibliotecas, dependências e serviços novos: nenhum.
+
+## Revisão independente
+
+O PR #24 do `vtx-acompanhamento` foi aprovado como parcial nomeada e
+mesclado antes desta reconciliação (merge
+`7312c6d6b2704637a56a1745782db48a3f5ddd12`, HEAD final
+`40707a352581f2f6b85decc30b800faf0ca4d4cb` sobre a main `b28a481e`,
+CI 2/2 verde, veredito comentário 7812532820). Correção do revisor,
+reproduzida só com sintético: variantes do mesmo mecanismo ainda
+passavam — `Basic`/`Authorization: Token`, `ASIA`/`AIza`, chave
+privada em minúsculas, atribuição em outra grafia (`secretKey`,
+`chave_api`, senha entre aspas com espaços), padrão partido por
+invisível fora da lista original (word joiner, grapheme joiner,
+seletor de variação no apelido), CPF/CNPJ sem formatação ou agrupado
+com espaços e e-mail `[at]`/`arroba` sem redação, e estrutura falsy
+malformada (`fases: 0`) filtrada como vazia — fechadas no mesmo
+`gerador/gerar.py` espelhando padrões/normalização de
+`gerador/atividade.py`, com regressão sintética, sem sobrebloqueio de
+`token_count`/`secret_scanning`.
 
 ## Parcial nomeada
 
