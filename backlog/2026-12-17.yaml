@@ -495,6 +495,23 @@ tarefas:
       acompanhamento em preparação: triagem regenerada em 3 etapas e
       configuração final com assistente declarado. VTX-051 segue
       parcial nomeada/em andamento; nada respondido pelo cliente.
+      Endurecimento fail-closed em 2026-12-17 (produtor adicional,
+      área disjunta): auditoria adversarial reproduziu respostas de
+      concepção aceitas fora dos limites que o HTML impõe (seleção
+      múltipla abaixo do mínimo/acima do máximo/com repetição e
+      ordenação parcial ou repetida) e leitura JSON não estrita
+      (chave duplicada com último valor vencendo em silêncio,
+      NaN/Infinity aceitos, aninhamento excessivo derrubando a CLI).
+      Correção no gerador oficial com testes de regressão (27 testes
+      do formulário OK localmente), guia atualizado e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-051-validacao-respostas-concepcao-2026-12-17.md.
+      VTX-051 segue em andamento/parcial nomeada: triagem do piloto e
+      aprovação do desenho com Samuel (aprovar triagem não aprova a
+      tela) e capacidades reais (3D, persistência/identidade/storage,
+      parser IFC real, Tekto/LLM reais, ações no front) com os donos
+      próprios. Sem A2 executada, custo, publicação, segredo ou dado
+      real. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-203
     titulo: "Template de app Expo (só quando houver cliente de app)"
     area: "Templates"

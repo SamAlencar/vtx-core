@@ -1535,10 +1535,25 @@ def _validar_resposta(pergunta: dict, resposta: object) -> None:
     if tipo == "sim_nao":
         valida = resposta in ("sim", "nao")
     elif tipo in ("escolha_unica", "cor", "fonte"):
-        valida = resposta in opcoes
-    elif tipo in ("escolha_multipla", "ordenacao"):
+        valida = isinstance(resposta, str) and resposta in opcoes
+    elif tipo == "escolha_multipla":
+        # O artefato exportado pode ser editado à mão: os limites que o
+        # HTML impõe (mínimo/máximo, sem repetir opção) valem também aqui,
+        # senão o direcionamento aceita resposta que o formulário recusaria.
+        minimo = pergunta.get("minimo_selecoes", 0)
+        maximo = pergunta.get("maximo_selecoes")
         valida = isinstance(resposta, list) and bool(resposta) \
-            and all(item in opcoes for item in resposta)
+            and all(isinstance(item, str) and item in opcoes for item in resposta) \
+            and len(set(resposta)) == len(resposta) \
+            and len(resposta) >= minimo \
+            and (maximo is None or len(resposta) <= maximo)
+    elif tipo == "ordenacao":
+        # Ordenação exportada é a permutação completa das opções; lista
+        # parcial ou com repetição não é a ordenação que o cliente viu.
+        valida = isinstance(resposta, list) \
+            and len(resposta) == len(opcoes) \
+            and all(isinstance(item, str) for item in resposta) \
+            and set(resposta) == opcoes
     elif tipo == "escala":
         valida = _inteiro(resposta) and pergunta.get("escala_min", 0) <= resposta \
             <= pergunta.get("escala_max", 10)
@@ -1768,6 +1783,33 @@ def trilha_markdown(descoberta: dict, resultado: dict) -> str:
     return "\n".join(linhas) + "\n"
 
 
+def _objeto_sem_chave_duplicada(pares: list) -> dict:
+    objeto: dict = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            raise ValueError(f"chave JSON duplicada '{chave}' (fail-closed)")
+        objeto[chave] = valor
+    return objeto
+
+
+def _constante_invalida(nome: str) -> None:
+    raise ValueError(f"constante JSON inválida '{nome}' (fail-closed)")
+
+
+def _carregar_json(caminho: str) -> object:
+    """Lê JSON estrito: sem chave duplicada nem NaN/Infinity.
+
+    O ``json.loads`` padrão aceita os dois em silêncio — chave duplicada
+    ficaria com o último valor (contornando, por exemplo, a detecção de
+    respostas conflitantes) e NaN/Infinity não são JSON válido.
+    """
+    return json.loads(
+        Path(caminho).read_text(encoding="utf-8"),
+        object_pairs_hook=_objeto_sem_chave_duplicada,
+        parse_constant=_constante_invalida,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Valida a configuração e gera o formulário de concepção de UI "
@@ -1785,11 +1827,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--trilha", help="gravar a trilha auditável do direcionamento (Markdown)")
     args = parser.parse_args(argv)
     try:
-        dados = json.loads(Path(args.config).read_text(encoding="utf-8"))
-        artefatos = [
-            json.loads(Path(caminho).read_text(encoding="utf-8")) for caminho in args.respostas
-        ]
-    except (OSError, json.JSONDecodeError) as exc:
+        dados = _carregar_json(args.config)
+        artefatos = [_carregar_json(caminho) for caminho in args.respostas]
+    except (OSError, ValueError, RecursionError) as exc:
         print(f"erro: não foi possível ler a configuração/respostas: {exc}", file=sys.stderr)
         return 2
     try:
