@@ -10,7 +10,7 @@ Data: 2026-12-17. Base verificada: `main` em `a845300e16c862f4040010a4c510b34ca5
 
 ## Reuso e limites
 
-Declaração de reuso: foi reutilizado diretamente o validador canônico `scripts/validar_decisoes_canal.py`, o contrato e protocolo `knowledge/processos/canal-decisoes.md), e os padrões de fixture/teste de `tests/test_canal_decisoes.py). Não foi criada uma segunda implementação de autenticação, hash, autorização ou validação de schema.
+Declaração de reuso: foi reutilizado diretamente o validador canônico `scripts/validar_decisoes_canal.py`, o contrato e protocolo `knowledge/processos/canal-decisoes.md`, e os padrões de fixture/teste de `tests/test_canal_decisoes.py`. Não foi criada uma segunda implementação de autenticação, hash, autorização ou validação de schema.
 
 O ensaio executável é offline e sintético. Ele demonstra o elo pedido → registro → validação no validador VTX-304 e os negativos locais. Não demonstra a função Cloudflare, verificação real de Access, emissão do token, API GitHub, cartão/UI, deploy, PR real ou revogação real.
 

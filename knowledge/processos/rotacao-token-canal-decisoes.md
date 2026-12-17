@@ -14,7 +14,7 @@
 ## Rotação planejada (credencial antiga não comprometida)
 
 1. Registrar janela, responsável, escopo, validade e identificador não secreto da credencial antiga; não copiar o valor.
-2. Criar novo token fine-grained com expiração curta compatível com a política aprovada e somente as permissões/repositório confirmados no passo 3.
+2. Criar novo token fine-grained com expiração curta compatível com a política aprovada e permissões Contents (read/write) e Pull requests (read/write), e somente no repositório confirmado no passo 3.
 3. Atualizar o secret no ambiente Cloudflare correspondente, usando o nome exato descoberto no código VTX-305. Não alterar variáveis públicas nem expor o valor em logs.
 4. Implantar somente após autorização de Samuel. Verificar configuração ativa sem imprimir valor, então executar o smoke test sintético do fluxo: Access válido, registro sintético, PR esperado e CI do validador.
 5. Confirmar que o cartão VTX-306 exibe o estado esperado e que o PR contém somente o registro sintético. Verificar logs por ausência de token, e-mail não autorizado, payload ou cabeçalho sensível.
@@ -39,7 +39,7 @@
 ## Verificações locais sem credencial
 
 ```bash
-python -m unittest tests.test_vtx308_ensaio_canal -v
+python -m unittest discover -s tests -p 'test_vtx308_ensaio_canal.py' -v
 python scripts/validar_decisoes_canal.py --raiz .
 ```
 
