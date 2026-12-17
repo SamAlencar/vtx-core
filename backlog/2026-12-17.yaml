@@ -98,6 +98,148 @@ tarefas:
       custo, publicação, segredo ou dado real. ROADMAP somente pelo
       gerador oficial (status em andamento inalterado). Produtor não
       mescla nem revisa o próprio PR.
+  - id: VTX-285
+    titulo: "Exemplo ponta a ponta plug and play"
+    area: "Qualidade"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main d35e0071. Pacote
+      executável entregue: walkthrough reproduzível idêntico para Cursor
+      e VS Code em knowledge/engenharia/golden-paths.md (o que carregou
+      e o que não carregou, mesmo pedido, branch, ruff/suíte antes do
+      push, revisão independente com veredito na HEAD exata, merge só
+      com CI verde e merged=true), quatro tempos sempre separados
+      (ativo, espera humana, espera de CI/revisão e ciclo do PR, que
+      não mede esforço), aprovações contadas por ato rastreável
+      (comentário do autor, merge isolado e silêncio não contam),
+      exemplo sintético de contagem com somas recalculadas em
+      tests/test_vtx285_exemplo_ponta_a_ponta.py e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-285-exemplo-ponta-a-ponta-2026-12-17.md.
+      Checklist do golden-paths mantém desmarcados execução real,
+      tempo ativo e aprovações por editor. Falta só o que depende dos
+      editores reais do Samuel (piloto VTX-279): executar o walkthrough
+      no Cursor e no VS Code dele registrando os quatro tempos e os
+      atos de aprovação, e a revisão independente do aceite completo.
+      ROADMAP sem diff esperado: status e contagem inalterados (36
+      pendentes), regeneração só pelo gerador oficial. Sem A2, custo,
+      publicação, segredo ou dado real/pessoal. Produtor não mescla
+      nem revisa o próprio PR.
+  - id: VTX-118
+    titulo: "Interface web: ferramentas e conexões por projeto"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Aba Ferramentas e conexões
+      entregue e mesclada no SamAlencar/vtx-acompanhamento PR #14,
+      HEAD final 3dd4c563e31bab0c408cc2c006a39e546f1ed94b, merge
+      ff64383223ec1dba4c77e248a0ddacc8744f3f6b, CI
+      preview-and-generator-tests verde nessa HEAD (run
+      49970310293), veredito do revisor independente no comentário
+      7794353131. Filtros combináveis por projeto, ferramenta,
+      ambiente e estado, resumo do conjunto filtrado, links para
+      as fichas do catálogo F12 (conferidas existentes na main do
+      vtx-core) e fixture exclusivamente sintética demo-* com 6
+      conexões, nenhuma ativa, nenhuma credencial; revisor
+      corrigiu a validação estrita para recusar campos extras em
+      todos os níveis e escopo fora do formato, com teste novo
+      (6/6 locais). Evidência em
+      vtx-acompanhamento/docs/evidencias/vtx-118-ferramentas-conexoes-2026-12-17.md.
+      Falta a fonte operacional real de conexões por projeto
+      (manifestos reais atrás do Access) e a publicação
+      protegida/teste negativo da VTX-096 (dono Samuel). Sem A2,
+      custo, publicação, dado real/pessoal, segredo ou mudança
+      administrativa. ROADMAP somente pelo gerador oficial
+      (status a fazer para em andamento; pendentes não mudam).
+      Esta reconciliação aguarda revisão independente; quem a
+      produziu não a mescla nem a revisa.
+  - id: VTX-081
+    titulo: "Skills: receitas curtas que usam o arsenal de scripts"
+    area: "Integração Cursor"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main cc2e37de.
+      Refinamento da dependência VTX-077 cancelada: receitas em
+      skills/ somente dos scripts existentes — partida-e-contexto
+      (doctor, partida --check-only, proxima_tarefa,
+      pacote_contexto), verificacao-rapida (verificar --base main),
+      validacao-documental (validar_backlog, verificar_links,
+      validar_index, validar_catalogo, gerar_roadmap só pelo
+      gerador) e medicao-de-uso (arsenal/medir_uso), com índice,
+      regras de fail-closed e teste de contrato
+      tests/test_vtx081_skills_arsenal.py. Evidência em
+      docs/evidencias/vtx-081-skills-arsenal-2026-12-17.md, com
+      declaração de reuso. Falta uma receita por script futuro:
+      VTX-078 revisao.py, VTX-079 seguranca.py e VTX-080
+      prontidao_deploy.py, todos após a coleta da VTX-076 até
+      2027-01-13; VTX-077 cancelada não gera receita de scaffold.
+      Status aguardando por dependência externa; ROADMAP sem diff
+      porque status, título e entregável não mudam (revisor confere
+      paridade com o gerador). Classe sensível (skill nova): PR com
+      etiqueta "precisa do Samuel", CI verde e revisão independente
+      na HEAD exata. Sem A2 executado, custo, publicação, segredo ou
+      dado real. Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-160
+    titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
+    area: "Jurídico"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída): minutas preliminares de termos
+      de uso e política de privacidade e mapa/inventário preliminar de
+      dados em projects/plataforma-projetos/docs/juridico/, com IA como
+      "Assistente de Modelagem e Extração de Dados", projetista
+      responsável, arquivos/metadados como dados pessoais quando
+      identificáveis e campos sem evidência marcados [A CONFIRMAR]
+      (sem inventar DPO, fornecedor, região, base legal ou retenção).
+      Evidência em docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md.
+      Minutas NÃO aprovadas, NÃO vigentes e NÃO publicadas; não são
+      parecer jurídico. Revisor corrigiu CI vermelho (ordem de imports
+      do teste e classificação das quatro minutas no manifesto
+      VTX-187 como interno-aguardando-destino-privado) e sincronizou
+      com a main. Falta, com donos: VTX-031 (a fazer), VTX-083
+      (aguardando gatilho comercial, dono Samuel), revisão por
+      advogado e aprovação expressa do Samuel antes de qualquer
+      publicação/adoção. Sem A2, custo, publicação, dado real ou
+      segredo. ROADMAP somente pelo gerador oficial.
+  - id: VTX-093
+    titulo: "Interface web: métricas, custos e alertas"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência sintética (reivindicada pelo produtor;
+      revisão independente confere a HEAD final exata dos dois PRs).
+      A frente ChatGPT da VTX-093 recusou repetidamente e um
+      subagente produtor de Devi executou a tarefa inteira em área
+      disjunta das frentes VTX-118/160/285/152. Implementação no
+      SamAlencar/vtx-acompanhamento PR #15, HEAD final
+      8508e4219f8d5275652de27575a2b72a153244af sobre a main ff643832
+      (VTX-118 mesclada durante a produção e preservada; correção do
+      revisor no comando de build do README), CI
+      preview-and-generator-tests success nessa HEAD, veredito da
+      revisão independente e merge 1c0180d3 no acompanhamento. Aba Métricas,
+      custos e alertas somente leitura: vazão média semanal, lead
+      time mediano ponderado por PRs com p85 máximo, retrabalho,
+      sucesso de CI, custo no período e por projeto, cota de tokens
+      global, planos ativos com renovação e alertas derivados dos
+      limiares declarados na fonte, com filtros por projeto e
+      severidade e nenhuma ação executada. Fixture sintética
+      demo-* com validação fail-closed, contrato e evidência no
+      acompanhamento; evidência e declaração de reuso em
+      docs/evidencias/vtx-093-metricas-custos-alertas-2026-12-17.md.
+      Testes: Node novos 5/5, vizinhos+novos 28/28, Python do
+      acompanhamento 78/78, simulação de renderização com 4
+      alertas. Limites nomeados fora do aceite: publicação e teste
+      negativo na VTX-096 parcial (dono Samuel), dado real só atrás
+      do Access, VTX-091 parcial nomeada e reconciliação da VTX-118
+      parcial nomeada em PR próprio. ROADMAP somente pelo gerador
+      oficial (paridade conferida antes; 36 para 35 pendentes).
+      Sem A2, custo, publicação, segredo ou dado real. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-154
     titulo: "Armazenamento de arquivos grandes com custo zero inicial"
     area: "Infraestrutura"
