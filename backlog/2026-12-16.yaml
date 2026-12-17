@@ -1695,11 +1695,28 @@ tarefas:
       docs/piloto-vtx051-integracao-achados.md do repositório do
       piloto e na evidência
       docs/evidencias/vtx-051-piloto-antecipado-2026-12-16.md.
-      Parcial nomeada: visualização 3D no navegador, merge
-      assistido, Tekto/LLM reais, persistência/identidade/storage
-      e interface HTTP seguem dependentes da base F13 e de
-      decisões A2; VTX-051 e VTX-052 não fecham sem aceite
-      integral. ROADMAP regenerado pelo gerador oficial.
+      Front do piloto construído em 2026-12-16 por autorização de
+      Samuel, só com dado sintético, sem publicação nem custo, no
+      SamAlencar/plataforma-projetos, com revisão independente e
+      correções dos revisores, merges sequenciais confirmados
+      (merged=true): casca/contrato/fixture PR #9 (HEAD 3dc1c4d,
+      CI 3/3, merge 4455a64), versões/diff PR #10 (HEAD b5d8693,
+      CI 2/2, merge d2382b4) e BCF/propostas/quantitativos PR #8
+      (HEAD f63e815, CI 2/2, merge 21f7c79). Integrado: 45 testes
+      web OK local e node --check nos 3 JS. Como ver: clonar o
+      plataforma-projetos, cd web, python3 -m http.server 8000 e
+      abrir http://localhost:8000. Retroalimentação da base em
+      knowledge/processos/fluxo-entre-agentes.md (declaração de
+      reuso antes do despacho e forma dos valores no contrato
+      único), com teste em tests/test_fluxo_entre_agentes.py;
+      evidência em
+      docs/evidencias/vtx-051-front-piloto-2026-12-16.md.
+      Parcial nomeada: visualizador 3D real,
+      persistência/identidade/storage, parser IFC real,
+      Tekto/LLM reais, backend/auth e ações executáveis seguem
+      fora, dependentes da base F13 e de decisões A2; VTX-051
+      não fecha sem aceite integral. ROADMAP regenerado pelo
+      gerador oficial. Produtor não mescla.
 
   - id: VTX-258
     titulo: "Runbook de incidentes do núcleo e do painel"
