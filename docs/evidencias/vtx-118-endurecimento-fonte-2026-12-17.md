@@ -101,3 +101,5 @@ exibido é declarativo, não medição de saúde.
 ## Sincronização em união desta reconciliação
 
 A main do núcleo avançou de `7ac44e9a` para `78134e593fc1cdac00a7b148e4e29d1db4b307fe` com três commits, incluindo #688/VTX-091. A branch deste PR foi sincronizada por merge commit `c4fce8ee5b37168e0a0cb57e5955f264203586be`, com pais na HEAD produtora e na main atual; os blocos VTX-091 do mestre/diário e seus registros de frequência foram preservados, junto dos registros VTX-118. Nenhuma alteração em `knowledge/ROADMAP.md`; a paridade continua verificada pelo gate do gerador oficial.
+
+A integração final da branch coloca a main atual como primeiro pai e a HEAD produtora como segundo pai, preservando o histórico de ambos; commit de sincronização final `d00c814a0ef49c2d991dafd2d84023c53f9ce25b`. O merge base confirmado é a main `78134e593fc1cdac00a7b148e4e29d1db4b307fe`; diff continua restrito aos cinco arquivos acima.
