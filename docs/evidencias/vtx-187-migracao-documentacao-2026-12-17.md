@@ -180,3 +180,37 @@ sem editar o ROADMAP, cujo status efetivo não mudou. O veredito
 anterior fica supersedido pelo veredito na HEAD final exata desta
 sincronização. VTX-187 segue parcial nomeada pelo bloqueio de Samuel
 acima.
+
+## Reconciliação do estado do PR #645 (17/12/2026)
+
+A consulta atual à API do GitHub confirmou que o PR #645 foi **mesclado**
+em 2026-12-17 às 04:30:18 America/Sao_Paulo (07:30:18Z), pelo merge
+`458239d78e0f827e52c329f81b9b662fed08ac1b`. O registro diário anterior
+ainda dizia que o PR aguardava CI e revisão; esse texto foi corrigido nesta
+reconciliação. A aprovação independente e os checks verdes na HEAD final
+estão registrados no histórico de revisão/sincronização do próprio PR.
+
+Na mesma conferência, `SamAlencar/4medco-med-hub` e
+`SamAlencar/plataforma-projetos` continuam com visibilidade pública.
+Portanto, os 19 documentos internos (12 do med-hub e 7 da plataforma)
+continuam sem destino seguro para cópia: não foram publicados, removidos
+do legado nem tiveram seus links/testes redirecionados. A VTX-187 segue
+`em andamento`, com bloqueio nomeado e dono Samuel; não se altera
+visibilidade nem se presume autorização de publicação.
+
+## Pacote desta reconciliação
+
+- Mestre e diário: registro do PR #645 atualizado para mesclado, preservando
+  o status `em andamento` e a pendência de Samuel.
+- Teste contratual: verifica que o diário não volte a declarar o PR #645
+  aberto/aguardando CI e que registre o merge conhecido.
+- Frequência de acesso: uma entrada de produtor para a conferência e
+  reconciliação, com arquivos consultados/reutilizados e bloqueio declarado.
+- Reuso: manifesto, evidência anterior, teste contratual, ponteiros,
+  índices dos destinos e política VTX-175; sem duplicar VTX-062, VTX-091,
+  VTX-251-revisão ou VTX-285.
+- ROADMAP sem alteração: o status efetivo continua `em andamento`; qualquer
+  regeneração segue exclusiva de `scripts/gerar_roadmap.py`.
+
+Sem A2, publicação, custo, segredo, dado pessoal ou mudança administrativa.
+Produtor não mescla nem revisa o próprio PR.
