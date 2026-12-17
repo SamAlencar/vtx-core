@@ -114,7 +114,7 @@ def _instante(valor):
     if not isinstance(valor, str):
         return None
     try:
-        return datetime.fromisoformat(valor.replace("Z", "+00:00"))
+        return datetime.fromisoformat(valor)
     except ValueError:
         return None
 
