@@ -78,3 +78,11 @@ decisoes:
     resposta: "Samuel aprovou em 2026-12-16 20:39 (America/Sao_Paulo) a opção A: escopo e corte do MVP como propostos nas seções 5-6 do PRD (conta/tenant/papéis com isolamento testado, upload de IFC preservando o original, visualização no navegador, versionamento com diff semântico e comentários BCF, IA embutida só com aprovação humana registrada, quantitativos de propriedades verificadas e planos/créditos só em modo de teste; fora do MVP: app mobile, portfólio público, termos/LGPD publicados, alpha com projetistas reais, fine-tuning, preços/4D e edição paramétrica completa) e a classificação sistema-web-saas + módulo agente-ia. Limites explícitos: a aprovação não autoriza custo, publicação, dado real nem a execução do piloto; a VTX-051 segue aguardando as capacidades F13 centrais e não foi despachada, a VTX-052 segue aguardando a execução, e a decisão é reversível antes da VTX-051. VTX-050 concluída com evidência."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-050-definicao-triagem-prd-2026-12-16.md"
+  - id: A2-2026-010
+    tarefa_id: VTX-249
+    data_pedido: "2026-12-16"
+    pedido: "Cadência do monitoramento do painel-central (VTX-249): o verificador funciona e a convergência com o backlog foi comprovada, mas o agendamento do GitHub entrega ciclos a cada ~11-12 h apesar do cron de 30 min nos dois repositórios; opções eram aceitar a cadência real como limitação registrada, criar gatilho externo para forçar os 30 min ou deixar como está."
+    respondido_em: "2026-12-16"
+    resposta: "Samuel aceitou em 2026-12-16 20:55 (America/Sao_Paulo) a cadência real de ~11-12 h como limitação registrada, sem gatilho externo, serviço ou credencial novos e sem custo. Consequência aceita: o painel público sanitizado pode ficar defasado por muitas horas entre ciclos e uma parada pode levar muitas horas até o próximo ciclo agendado detectar, acima do limite de alerta de 2 h do verificador, que permanece como limiar de detecção de defasagem. Com essa limitação aceita, o aceite da VTX-249 está atendido e a tarefa fecha concluída com evidência; revisitar se o painel passar a exigir frescor maior, o que exigiria nova decisão A2 para gatilho externo."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-249-fechamento-2026-12-16.md"
