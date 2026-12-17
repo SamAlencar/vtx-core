@@ -45,6 +45,16 @@ conformidade declarada.
 | Plano de incidente: risco, aviso, prazo e registro | Requisitos registrados; responsáveis, canal e runbook não formalizados | Samuel com jurídico; operação executa |
 | Decisões jurídicas pedidas ao Samuel (A2) com evidência | Pendentes e nomeadas neste pacote; nenhuma executada aqui | Samuel |
 
+Saídas do papel LGPD/encarregado (VTX-083) contra este pacote: o
+mapa/inventário de dados existe como inventário de desenho (não conferido
+contra implementação real); a minuta de resposta ao titular ainda não
+existe (direitos listados na política, canal e fluxo pendentes, dono
+Samuel com o papel ativado); o registro de incidente está só como
+requisitos (responsáveis, canal e runbook pendentes); e os achados para o produto
+são os restantes nomeados na tabela acima, cada um como decisão ou
+tarefa nomeada, sem correção silenciosa de política. Nenhuma saída declara
+conformidade nem encarregado autodeclarado.
+
 Restante que bloqueia adoção/publicação, sem atalho: gatilho comercial e
 ativação da VTX-083, designação de encarregado e canal, bases legais e
 retenção por categoria, fornecedores/regiões/instrumentos, conferência do

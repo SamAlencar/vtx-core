@@ -83,6 +83,7 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
             "Dado sensível, criança/adolescente ou IA marcados",
             "Papéis por escrito",
             "Isolamento entre organizações",
+            "Segredos só no servidor, varredura no CI, dev só com sintético",
             "Logs, prompts e evals sem dado pessoal",
             "Exportar dados e excluir conta",
             "Expurgo por retenção com teste",
@@ -98,6 +99,9 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
         self.assertIn("revisão por advogado", readme.lower())
         self.assertIn("aprovação", readme.lower())
         self.assertIn("Samuel", readme)
+        for saida in ("mapa/inventário de dados", "minuta de resposta ao titular", "registro de incidente", "achados para o produto", "nem encarregado autodeclarado"):
+            with self.subTest(saida=saida):
+                self.assertIn(saida, readme)
 
     def test_checklist_liberacao_reflete_vtx031_concluida(self):
         politica = self.ler("politica-de-privacidade.md")
