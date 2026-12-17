@@ -93,3 +93,15 @@ HEAD final exata é o gate. Pendências inalteradas com Samuel: gatilho
 comercial, advogado/contador, condições comerciais e encarregado
 formal. Sem A2, custo, publicação, assinatura, cobrança, segredo ou
 dado real/pessoal; só sintético.
+
+Continuação da revisão independente (2026-12-17, rodada das 18:50):
+sondagem sintética reproduziu outras grafias do mesmo mecanismo ainda
+passando — ativamos/começou a operar/em vigência/função ativa, pode
+fechar contratos/vai assinar/sem passar pelo Samuel, cumprimos a
+LGPD/encarregado designado sem dois-pontos, telefone fixo, contato com
+`[dot]`, domínio `.br`/`.app`, valor mensal com dois-pontos, alíquota
+por extenso e credencial como `senha é`/`chave privada:`/`auth:` —
+fechadas no mesmo contrato com regressões sintéticas, sem
+sobrebloquear os cinco documentos vigentes nem a prosa legítima de
+preparação. Ruff indisponível local (declarado); CI integral na HEAD
+final exata é o gate. Pendências inalteradas com Samuel. Só sintético.

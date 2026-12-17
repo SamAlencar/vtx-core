@@ -52,12 +52,25 @@ _PADROES_PROIBIDOS = {
         r"|\boperando\s+desde\b"
         r"|\bvigente\s+desde\b"
         r"|\besta\s+ativ[oa]\b"
+        r"|\b(?:ativamos|ativou|ativaram)\b"
+        r"|\bpape(?:l|is)\b[^.\n]{0,30}\bem\s+atividade\b"
+        r"|\b(?:comecou|passou|comecaram|passaram)\s+a\s+operar\b"
+        r"|\bem\s+vigencia\b|\bvigentes?\s+desde\b"
+        r"|\bfuncao\s+(?:\w+\s+)?ativ[oa]\b"
+        r"|\bhabilitad[oa]s?\s+para\s+(?:atender|operar|executar)\b"
     ),
     "execucao_sem_samuel": re.compile(
         r"\bpode(?:m)?\s+(?:assinar|cobrar|enviar|comunicar|"
-        r"movimentar|emitir|negociar|publicar|contatar)\b"
+        r"movimentar|emitir|negociar|publicar|contatar|fechar|"
+        r"contratar|pagar)\b"
         r"|\bautorizad[oa]s?\s+(?:a\s+)?(?:assinar|cobrar|enviar|"
-        r"comunicar|movimentar|emitir|negociar|publicar|contatar)\b"
+        r"comunicar|movimentar|emitir|negociar|publicar|contatar|"
+        r"fechar|contratar|pagar)\b"
+        r"|\b(?:vai|vao|ira|irao)\s+(?:assinar|cobrar|enviar|"
+        r"comunicar|movimentar|emitir|negociar|publicar|contatar|"
+        r"fechar|contratar|pagar)\b"
+        r"|\b(?:assina\s+contratos|cobra\s+clientes|"
+        r"envia\s+propostas|fecha\s+contratos)\b"
         r"|\b(?:assinara|cobrara|enviara|comunicara|movimentara|"
         r"emitira|negociara|publicara|contatara)\b"
         r"|\bsem\s+(?:o\s+)?samuel\b"
@@ -65,6 +78,9 @@ _PADROES_PROIBIDOS = {
         r"(?:do|de)\s+samuel\b"
         r"|\b(?:dispensa|independentemente\s+do|nao\s+precisa\s+"
         r"(?:do|de))\s+(?:o\s+)?samuel\b"
+        r"|\bsem\s+passar\s+pel[oa]\s+samuel\b"
+        r"|\bnao\s+depende\s+d[eo]\s+samuel\b"
+        r"|\bindependente\s+d[eo]\s+samuel\b"
     ),
     "conformidade_declarada": re.compile(
         r"\bem\s+conformidade\b"
@@ -78,19 +94,24 @@ _PADROES_PROIBIDOS = {
         r"|\bencarregado\s*[:\-]\s*\w"
         r"|\bencarregado\s+e\s+(?!ato\b)\w"
         r"|\bdpo\s*[:\-]\s*\w"
+        r"|\b(?:cumprimos|atende|atendemos)\s+a\s+(?:lgpd|lei)\b"
+        r"|\b(?:encarregado|dpo)\s+(?:designado|nomeado)\s+"
+        r"(?!pelo\b|formalmente\b)\w"
+        r"|\bresponsavel\s+pelo\s+tratamento\s*[:\-]\s*\w"
     ),
     "contato_ou_documento": re.compile(
         r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w.-]+"
         r"|\b[\w.+-]+\s*(?:\[at\]|\(at\)|arroba)\s*[\w-]+"
-        r"\s*(?:\.|ponto)\s*[\w-]+"
+        r"\s*(?:\.|ponto|\[dot\]|\(dot\))\s*[\w-]+"
         r"|\(\d{2}\)\s*9?\d{4}[- ]\d{4}"
         r"|\b(?:\+55\s*)?\d{2}\s+9\d{4}[- ]\d{4}\b"
+        r"|\b(?:\+55\s*)?\d{2}\s+[2-5]\d{3}[- ]\d{4}\b"
         r"|\b\d{3}[. ]\d{3}[. ]\d{3}[- ]\d{2}\b"
         r"|\b\d{2}[. ]\d{3}[. ]\d{3}[/ ]\d{4}[- ]\d{2}\b"
         r"|\b\d{11}\b|\b\d{14}\b"
         r"|https?://|\bwww\.[\w-]+\."
-        r"|\b[\w-]+\.(?:com\.br|com|net|org|invalid|io|dev)"
-        r"(?:/|\b)"
+        r"|\b[\w-]+\.(?:com\.br|com|net|org|invalid|io|dev|br|"
+        r"app|site|online|tech|ai)(?:/|\b)"
     ),
     "preco_ou_aliquota": re.compile(
         r"r\$\s*\d|\$\s*\d"
@@ -98,16 +119,20 @@ _PADROES_PROIBIDOS = {
         r"|\b\d+(?:[.,]\d+)?\s+por\s+cento\b"
         r"|\b\d+(?:[.,]\d+)?\s+reais\b"
         r"|\bpreco\s+fechado\b|\bpreco\s*[:=]\s*\d"
-        r"|\b(?:mensalidade|valor)\s+(?:de\s+)?\d"
+        r"|\b(?:mensalidade|valor)(?:\s+mensal)?\s*[:=]?\s*"
+        r"(?:de\s+)?\d"
+        r"|\b(?:custa|investimento\s+de)\s+\d"
         r"|\b(?:usd|eur|dolar(?:es)?)\s*\d"
         r"|\baliquota\s+(?:de\s+)?\d"
         r"|\baliquota\s*[:=]\s*\w"
-        r"|\btaxa\s+de\s+\d"
+        r"|\btaxa\s*(?:de\s+)?[:=]\s*\d|\btaxa\s+de\s+\d"
+        r"|\baliquota\s+(?:de\s+)?\w+\s+por\s+cento\b"
     ),
     "credencial_atribuida": re.compile(
         r"\b(?:senha|password|api[_ \-]?key|access[_ \-]?token|"
-        r"token|credencia(?:l|is)|segredo|chave(?:[_ \-]?api)?)"
-        r"\s*(?:[:=]|->|=>)\s*\S+"
+        r"token|credencia(?:l|is)|segredo|auth|private[_ \-]?key|"
+        r"chave(?:\s+privada|[_ \-]?api)?)"
+        r"\s*(?:[:=]|->|=>|\be\b)\s*\S+"
         r"|\bbearer\s+[a-z0-9._\-]{4,}"
     ),
 }
@@ -327,6 +352,33 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
             ),
         }
         for codigo, trecho in outras.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
+        # Continuação da revisão: outras grafias do mesmo mecanismo.
+        continuacao = {
+            "ativacao_declarada": (
+                "Ativamos os papéis; começou a operar; "
+                "em vigência desde hoje."
+            ),
+            "execucao_sem_samuel": (
+                "Pode fechar contratos; vai assinar sem passar "
+                "pelo Samuel."
+            ),
+            "conformidade_declarada": (
+                "Cumprimos a LGPD; encarregado designado "
+                "pessoa sintética."
+            ),
+            "contato_ou_documento": (
+                "Ligue 11 3456-7890; pessoa [at] exemplo "
+                "[dot] invalid."
+            ),
+            "preco_ou_aliquota": (
+                "Valor mensal: 999; alíquota de seis por cento."
+            ),
+            "credencial_atribuida": (
+                "chave privada" + ": " + "valor-sintetico"
+            ),
+        }
+        for codigo, trecho in continuacao.items():
             self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
         # Prosa legítima de preparação não é sobrebloqueada.
         legitimo = (
