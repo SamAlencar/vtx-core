@@ -16,10 +16,12 @@ nem cartão gerado, por determinação do despacho.
 ## Entrega executável sem Samuel/Cloudflare
 
 `SamAlencar/vtx-acompanhamento` PR #19, HEAD
-`034ef9b9ec2e6e54752fa95c639ab1d2361b8ed9` sobre main `3c2dcbb1`,
+`3954fb9bf68e9360208324cc2aa59aa51471ce0e` sobre main `3c2dcbb1`,
 CI `preview-and-generator-tests` success nessa HEAD (run
-`50009194626`), aguardando revisão independente (cadeia:
-acompanhamento antes do núcleo):
+`50011030842`), aprovado como parcial nomeada pelo revisor
+independente (veredito comentário `7800111948`) e mesclado
+`merged=true` (merge `06e740ce0f66f203abe213e03a92ceb8bce7f46c`;
+cadeia: acompanhamento antes do núcleo):
 
 - `gerador/verificar_acesso.py`: verificador fail-closed do teste
   negativo da condição 3 do ADR 0001 — GET sem cookies, sem seguir
@@ -34,13 +36,21 @@ acompanhamento antes do núcleo):
   host, status, classificação, motivo, instante), sem corpo nem
   eco da URL; códigos 0 aprovado, 1 exposto, 2 inconclusivo ou
   inválido.
-- `tests/test_verificar_acesso.py`: 15 testes sintéticos com
-  respostas injetadas, 15/15 local.
+- `tests/test_verificar_acesso.py`: 16 testes sintéticos com
+  respostas injetadas, 16/16 local.
 - `web/README.md`: comando exato pós-publicação e leitura dos
   códigos; evidência naquele repositório em
   `docs/evidencias/vtx-096-teste-negativo-preparacao-2026-12-17.md`.
 
 Ensaio da CLI com host reservado recusado com código 2 sem rede.
+Correção do revisor: falso positivo reproduzido de
+redirecionamento absoluto para host qualquer com caminho
+`/cdn-cgi/access/` classificando `protegido`; fechado fail-closed
+(caminho Access só em redirecionamento relativo; absoluto só com
+host `*.cloudflareaccess.com`), rótulo do preview validado e
+domínio `*.cloudflareaccess.com` recusado como superfície; teste
+novo e 16/16 local pelo revisor, além de ensaio real de `buscar`
+contra servidor local 302 não seguido.
 Ruff indisponível no ambiente do produtor e suíte completa do
 acompanhamento não rodada localmente (declarado; CI integral verde
 no PR #19).

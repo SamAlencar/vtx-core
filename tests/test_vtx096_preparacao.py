@@ -25,7 +25,7 @@ class Vtx096PreparacaoTests(unittest.TestCase):
         self.assertIn("status: em andamento", trecho)
         self.assertIn("Parcial nomeada em 2026-12-17", trecho)
         self.assertIn("PR #19", trecho)
-        self.assertIn("034ef9b9", trecho)
+        self.assertIn("3954fb9b", trecho)
         self.assertIn("dono Samuel", trecho)
 
     def test_diario_uma_entrada_parcial(self):
@@ -39,7 +39,7 @@ class Vtx096PreparacaoTests(unittest.TestCase):
     def test_evidencia_reuso_e_limites(self):
         self.assertIn("Parcial nomeada, não concluída", self.evidencia)
         self.assertIn("Declaração de reuso", self.evidencia)
-        self.assertIn("50009194626", self.evidencia)
+        self.assertIn("50011030842", self.evidencia)
         self.assertIn("Dono: Samuel", self.evidencia)
         self.assertIn("nenhuma escrita na Cloudflare", self.evidencia)
 

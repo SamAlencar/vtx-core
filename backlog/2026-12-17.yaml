@@ -968,6 +968,46 @@ tarefas:
       lote), corrigida pelo produtor com o modo explícito.
       Produtor não mescla nem revisa o próprio PR; aguarda CI
       verde e veredito independente na HEAD final exata.
+
+  - id: VTX-031
+    titulo: "LGPD e compliance"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação formal do fechamento sobre a main de2cad43 do
+      vtx-core (nenhum PR aberto ao produzir; áreas VTX-261,
+      VTX-292, VTX-076, VTX-147 e VTX-096 de outras frentes, não
+      tocadas). O aceite já estava entregue e mesclado no PR #63
+      (merge b1a28d29, merged=true reverificado pela API, HEAD
+      final de4b9ccf): knowledge/seguranca/lgpd-compliance.md com
+      checklist da seção 3 aplicado ao PRD do med-hub, base legal
+      por dado nas 9 linhas da seção 8 do PRD, lacunas nomeadas e
+      DPA/contrato com cliente pagante como dependência externa,
+      fora do aceite; diário de 2026-12-05 já registrava
+      concluído e o status efetivo já era concluído, fora do
+      ROADMAP de pendentes (35). O que faltava era só o mestre,
+      defasado em a fazer: reconciliado para concluído sem
+      apagar o histórico, com teste de contrato
+      tests/test_vtx031_reconciliacao.py (mestre e status
+      efetivo, uma entrada concluído nos diários de 2026-12-05 e
+      2026-12-17, cada dado do PRD na seção 3 com base legal,
+      DPA externo e ausência no ROADMAP). Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-031-reconciliacao-2026-12-17.md e
+      frequência do produtor registrada. ROADMAP sem diff
+      esperado (status efetivo, título e entregável inalterados),
+      paridade do gerador oficial a conferir no gate de
+      qualidade. O registro do catálogo da VTX-300 fica liberado
+      para promoção em lote próprio, sem tocar aquela área.
+      Teste de contrato novo 4/4 local sobre cópias dos arquivos
+      da main; ruff indisponível no ambiente do produtor
+      (declarado; lint do CI na HEAD exata) e suíte completa não
+      rodada localmente. Sem A2 executada,
+      custo, publicação, segredo, dado real/pessoal ou mudança
+      administrativa. VTX-031 concluída com evidência, sujeita a
+      CI verde e veredito independente na HEAD final exata.
+      Produtor não mescla nem revisa o próprio PR.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
@@ -981,22 +1021,28 @@ tarefas:
       sem login para fechar. Nesta rodada nenhuma escrita na
       Cloudflare foi feita nem cartão gerado. Parte executável sem
       Samuel/Cloudflare entregue inteira no vtx-acompanhamento
-      PR #19, HEAD 034ef9b9ec2e6e54752fa95c639ab1d2361b8ed9 sobre
+      PR #19, HEAD 3954fb9bf68e9360208324cc2aa59aa51471ce0e sobre
       main 3c2dcbb1, CI preview-and-generator-tests success nessa
-      HEAD (run 50009194626), aguardando revisão independente
-      (cadeia: acompanhamento antes do núcleo): verificador
+      HEAD (run 50011030842), aprovado como parcial nomeada pelo
+      revisor independente e mesclado merged=true (merge 06e740ce,
+      veredito comentário 7800111948; cadeia: acompanhamento antes
+      do núcleo): verificador
       fail-closed gerador/verificar_acesso.py do teste negativo da
       condição 3 do ADR 0001 — GET sem cookies/redirecionamento/
       credencial sobre produção, preview e domínio opcional; só
       redirecionamento Access protege, 200 sem login expõe, resto
       inconclusivo; entrada inválida/host reservado recusados sem
       rede; saída JSON sanitizada, códigos 0/1/2. Testes sintéticos
-      15/15 local, ensaio CLI com host reservado recusado (código
+      16/16 local, ensaio CLI com host reservado recusado (código
       2), comando no web/README.md, evidência com declaração de
       reuso em docs/evidencias/vtx-096-teste-negativo-preparacao-2026-12-17.md.
-      Ruff indisponível local e suíte completa do acompanhamento
-      não rodada localmente (declarado; CI integral verde no PR
-      #19). VTX-096 segue parcial nomeada em andamento: Samuel
+      Correção do revisor: falso positivo de redirecionamento
+      absoluto para host qualquer com caminho /cdn-cgi/access/
+      fechado fail-closed (caminho Access só relativo; absoluto só
+      *.cloudflareaccess.com), rótulo do preview validado e domínio
+      cloudflareaccess recusado; 16/16 local pelo revisor. Ruff
+      indisponível local e suíte completa do acompanhamento não
+      rodada localmente (declarado; CI integral verde no PR #19). VTX-096 segue parcial nomeada em andamento: Samuel
       aprovar o cartão da escrita agrupada (projeto Pages + Access
       somente para ele, produção e previews) e, depois de
       publicado, registrar o teste negativo real com o verificador.
