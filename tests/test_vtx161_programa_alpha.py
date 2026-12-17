@@ -111,6 +111,13 @@ class TestVTX161ProgramaAlpha(unittest.TestCase):
         indice = (RAIZ / "knowledge/INDEX.md").read_text(encoding="utf-8")
         self.assertIn("(processos/programa-alpha.md)", indice)
         self.assertIn("VTX-161, aguardando", indice)
+        self.assertIn("| 123 | [Programa alpha", indice)
+        numeros = [
+            int(linha.split("|")[1])
+            for linha in indice.splitlines()
+            if linha.startswith("| ") and linha.split("|")[1].strip().isdigit()
+        ]
+        self.assertEqual(len(numeros), len(set(numeros)))
 
     def test_backlog_parcial_nomeada_uma_entrada(self):
         mestre = yaml.safe_load(

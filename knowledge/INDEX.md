@@ -159,7 +159,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 118 | [Receita de domínio — Pagamentos BR (VTX-274)](ferramentas/receitas/pagamentos-br.md) | Ferramentas | v1 | 2026-12-16 |
 | 119 | [Receita de domínio — IFC/BIM (VTX-274)](ferramentas/receitas/ifc.md) | Ferramentas | v1 | 2026-12-16 |
 | 120 | [Receita de domínio — Diagramas (VTX-274)](ferramentas/receitas/diagramas.md) | Ferramentas | v1 | 2026-12-16 |
-| 121 | [Programa alpha com 5 a 10 projetistas](processos/programa-alpha.md) | Processos | parcial | 2026-12-17 |
+| 123 | [Programa alpha com 5 a 10 projetistas](processos/programa-alpha.md) | Processos | parcial | 2026-12-17 |
 | 121 | [Métricas de produto SaaS (pagantes, churn, custo de IA por projeto)](operacao/metricas-produto-saas.md) | Operação | v1 | 2026-12-16 |
 | 122 | [Concepção de UI com formulários dinâmicos](processos/concepcao-ui-formularios.md) | Processos | v1 | 2026-12-16 |
 | 14 | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) | Processos | v1 | 2026-10-18 |

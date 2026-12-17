@@ -32,7 +32,7 @@ INDEX, backlog com uma entrada no diário de 2026-12-17 e esta evidência).
 - `knowledge/roteamento.json`: exclusão justificada em `fora_roteamento`
   (programa em preparação, aguardando validação comercial; roteamento
   próprio nasce na ativação).
-- `knowledge/INDEX.md`: linha de intenção e documento 121 (parcial).
+- `knowledge/INDEX.md`: linha de intenção e documento 123 (parcial).
 - ROADMAP: status, título e entregável inalterados, sem diff esperado;
   paridade do gerador (`scripts/gerar_roadmap.py`) a conferir na revisão.
 
