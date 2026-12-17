@@ -62,8 +62,13 @@ custo que esta etapa evita.
    comparáveis com prós/riscos e base teórica de UX ligada ao objetivo
    do projeto. Quem preenche é o **gestor humano a partir do cliente**;
    agente prepara configuração e propostas, nunca responde pelo
-   cliente. As respostas exportadas (JSON + Markdown) são o **artefato
-   de decisão exportado** da etapa, versionado no projeto.
+   cliente. O HTML gerado é um **assistente em etapas** (decisão de
+   Samuel em 2026-12-17): voltar/avançar com validação por etapa,
+   progresso, prévia viva e regras declarativas pelas quais as
+   escolhas visuais e de ferramentas de uma etapa personalizam
+   propostas, perguntas e prévia das seguintes, com trilha auditável
+   na exportação. As respostas exportadas (JSON + Markdown) são o
+   **artefato de decisão exportado** da etapa, versionado no projeto.
 2. **Referências:** produtos, telas e padrões que o cliente traz ou
    aprova como referência de desenho e de experiência, registrados
    como artefato; referência não registrada não orienta o front.
@@ -96,9 +101,10 @@ Checklist de saída da concepção de UI:
 - [ ] Descoberta em etapas conduzida pelo gestor humano com o cliente
       (triagem simples, aprofundamento, direcionamento), artefato de
       cada etapa exportado e trilha de direcionamento versionada
-- [ ] Formulário dinâmico de concepção direcionado preenchido pelo
-      gestor humano com o cliente e artefato de decisão exportado
-      (JSON + Markdown) versionado no projeto
+- [ ] Formulário dinâmico de concepção direcionado, conduzido como
+      assistente em etapas pelo gestor humano com o cliente, e
+      artefato de decisão exportado (JSON + Markdown, com a trilha
+      das etapas) versionado no projeto
 - [ ] Expectativas, necessidades e referências registradas como
       artefato
 - [ ] Jornada e telas-chave ligadas às histórias do PRD

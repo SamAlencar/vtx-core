@@ -18,7 +18,9 @@ from scripts.formulario_concepcao_ui import (
     aplicar_direcionamento,
     blocos_ausentes,
     config_da_etapa,
+    etapas_do_assistente,
     gerar_html,
+    regras_do_assistente,
     validar_config,
     validar_descoberta,
 )
@@ -383,6 +385,113 @@ class TestDescobertaEmEtapas(unittest.TestCase):
         self.assertIn("descoberta em etapas", sop.lower())
         saas = (ROOT / "knowledge/processos/fluxos/sistema-web-saas.md").read_text(encoding="utf-8")
         self.assertIn("descoberta em etapas", saas.lower())
+
+
+class TestAssistenteEmEtapasHtml(unittest.TestCase):
+    """Insight de Samuel (2026-12-17): o formulário HTML também é em
+    etapas, para ser mais personalizável — cada etapa personaliza a
+    seguinte (visual e ferramentas), com voltar/avançar, progresso,
+    validação por etapa, prévia viva e trilha auditável na exportação."""
+
+    def _config_duas_secoes(self):
+        config = _config_minima()
+        config["secoes"].insert(0, {
+            "id": "identidade", "bloco": "identidade-visual",
+            "titulo": "Identidade", "descricao": "Cor principal",
+            "objetivo": "Identidade legível", "conceito_ux": "wcag-acessibilidade",
+            "perguntas": [{
+                "id": "cor-principal", "tipo": "cor", "titulo": "Cor principal?",
+                "obrigatoria": True, "objetivo": "Fixar cor",
+                "conceito_ux": "hierarquia-visual",
+                "opcoes": [
+                    {"id": "azul", "titulo": "Azul", "descricao": "Confiança.",
+                     "valor": "#0b4ea2"},
+                    {"id": "verde", "titulo": "Verde", "descricao": "Acolhimento.",
+                     "valor": "#146c2e"},
+                ],
+            }],
+        })
+        return config
+
+    def test_sem_assistente_cada_secao_e_uma_etapa(self):
+        config = self._config_duas_secoes()
+        etapas = etapas_do_assistente(config)
+        self.assertEqual([e["id"] for e in etapas], ["identidade", "navegacao"])
+        pagina = gerar_html(config)
+        for trecho in (
+            "Etapa 1 de 2", "Etapa 2 de 2", 'id="voltar"', 'id="avancar"',
+            'id="lista-etapas"', 'id="previa"', "Prévia viva",
+            "trilha_assistente", "validada", "data-etapa-bloco",
+        ):
+            self.assertIn(trecho, pagina)
+
+    def test_assistente_declarado_com_regras_personaliza_etapas_seguintes(self):
+        config = json.loads(EXEMPLO.read_text(encoding="utf-8"))
+        etapas = etapas_do_assistente(config)
+        self.assertEqual(
+            [e["id"] for e in etapas],
+            ["contexto", "visual", "ferramentas", "conteudo-referencias", "fechamento"],
+        )
+        regras = regras_do_assistente(config)
+        self.assertTrue(regras)
+        pagina = gerar_html(config)
+        self.assertIn("Etapa 1 de 5", pagina)
+        self.assertIn("painel-destaca-grafico", pagina)
+        self.assertIn("Recomendada a partir da etapa anterior", pagina)
+        self.assertIn("direcionada_fora", pagina)
+
+    def test_fail_closed_assistente_invalido(self):
+        base = self._config_duas_secoes()
+        # Seção fora de qualquer etapa seria inalcançável.
+        config = copy.deepcopy(base)
+        config["assistente"] = {"etapas": [
+            {"id": "a", "titulo": "A", "descricao": "A", "secoes": ["identidade"]},
+            {"id": "b", "titulo": "B", "descricao": "B", "secoes": ["identidade"]},
+        ]}
+        with self.assertRaises(ConfigInvalida):
+            validar_config(config)
+        # Regra que mira a mesma etapa não personaliza etapa seguinte.
+        config = copy.deepcopy(base)
+        config["assistente"] = {
+            "etapas": [
+                {"id": "visual", "titulo": "Visual", "descricao": "V",
+                 "secoes": ["identidade"]},
+                {"id": "ferramentas", "titulo": "Ferramentas", "descricao": "F",
+                 "secoes": ["navegacao"]},
+            ],
+            "regras": [{
+                "id": "verde-menu", "quando": {"pergunta": "cor-principal",
+                "operador": "igual", "valor": "verde"},
+                "acao": "destacar_proposta", "alvo": "menu:lateral",
+                "motivo": "verde combina com barra lateral",
+            }],
+        }
+        validar_config(config)  # etapa posterior: válida
+        config["assistente"]["regras"][0]["alvo"] = "cor-principal:azul"
+        with self.assertRaises(ConfigInvalida):
+            validar_config(config)
+        # Alvo/valor desconhecido e ação desconhecida são rejeitados.
+        config["assistente"]["regras"][0].update(
+            acao="apagar_tudo", alvo="menu:lateral")
+        with self.assertRaises(ConfigInvalida):
+            validar_config(config)
+        config["assistente"]["regras"][0].update(
+            acao="ocultar_pergunta", alvo="fantasma")
+        with self.assertRaises(ConfigInvalida):
+            validar_config(config)
+
+    def test_guia_e_fluxo_citam_assistente_em_etapas(self):
+        guia = (ROOT / "knowledge/processos/concepcao-ui-formularios.md").read_text(
+            encoding="utf-8")
+        for trecho in ("assistente em etapas", "prévia viva", "voltar/avançar",
+                       "validação por etapa", "trilha do assistente"):
+            self.assertIn(trecho.lower(), guia.lower())
+        sop = (ROOT / "knowledge/processos/fluxo-entre-agentes.md").read_text(
+            encoding="utf-8")
+        self.assertIn("assistente em etapas", sop.lower())
+        saas = (ROOT / "knowledge/processos/fluxos/sistema-web-saas.md").read_text(
+            encoding="utf-8")
+        self.assertIn("assistente em etapas", saas.lower())
 
 
 if __name__ == "__main__":

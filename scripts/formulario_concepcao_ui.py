@@ -7,6 +7,16 @@ cor, fonte e ordenação/priorização. As respostas são exportadas no
 próprio navegador como JSON e Markdown — o artefato de decisão que
 alimenta a concepção de UI antes de qualquer front definitivo.
 
+O HTML gerado é sempre um assistente em etapas (wizard; decisão de
+Samuel em 2026-12-17): uma etapa por vez, voltar/avançar, progresso,
+validação por etapa e prévia viva. Escolhas visuais e de ferramentas
+de uma etapa personalizam a seguinte por regras declarativas
+opcionais em ``assistente.regras`` (mostrar/ocultar pergunta ou seção,
+destacar proposta) e pela prévia (cor/fonte/menu escolhidos aparecem
+na prévia das etapas seguintes). Sem ``assistente`` na configuração,
+cada seção vira uma etapa. A exportação carrega a trilha auditável
+das etapas e das regras disparadas.
+
 Uso:
     python scripts/formulario_concepcao_ui.py CONFIG.json --saida FORM.html
     python scripts/formulario_concepcao_ui.py CONFIG.json --validar
@@ -109,7 +119,12 @@ _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 _COR_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 _FAMILIA_FONTE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ,\-']{0,79}$")
 
-_CHAVES_RAIZ = {"versao", "id", "titulo", "descricao", "projeto", "secoes"}
+_CHAVES_RAIZ = {"versao", "id", "titulo", "descricao", "projeto", "secoes", "assistente"}
+_CHAVES_ASSISTENTE = {"etapas", "regras"}
+_CHAVES_ETAPA_ASSISTENTE = {"id", "titulo", "descricao", "secoes"}
+_CHAVES_REGRA_ASSISTENTE = {"id", "quando", "acao", "alvo", "motivo"}
+ACOES_ASSISTENTE = {"mostrar_pergunta", "ocultar_pergunta", "mostrar_secao",
+                    "ocultar_secao", "destacar_proposta"}
 _CHAVES_PROJETO = {"nome", "tipo", "objetivo", "publico"}
 _CHAVES_SECAO = {"id", "bloco", "titulo", "descricao", "objetivo", "conceito_ux", "perguntas"}
 _CHAVES_PERGUNTA = {
@@ -321,6 +336,8 @@ def validar_config(config: object) -> dict:
                 ids_pergunta.add(pid)
     if total_perguntas > 80:
         erros.append("configuração: no máximo 80 perguntas (carga cognitiva do gestor/cliente)")
+    if "assistente" in config:
+        _validar_assistente(config, erros)
     if erros:
         raise ConfigInvalida(erros)
     return config
@@ -330,6 +347,162 @@ def blocos_ausentes(config: dict) -> list[str]:
     """Blocos da concepção completa que a configuração não cobre (nomeados)."""
     presentes = {secao["bloco"] for secao in config["secoes"]}
     return [bloco for bloco in BLOCOS_CONCEPCAO_COMPLETA if bloco not in presentes]
+
+
+# --- Assistente em etapas no HTML (insight de Samuel, 2026-12-17) ---
+# O formulário HTML também é em etapas, para ser mais personalizável:
+# cada etapa personaliza a seguinte. Sem bloco "assistente", cada seção
+# é uma etapa. Com bloco, o gestor agrupa seções em etapas nomeadas e
+# declara regras: escolha visual/de ferramenta numa etapa mostra ou
+# oculta pergunta/seção e destaca proposta nas etapas seguintes.
+# Regra só olha para trás e só mira etapa posterior (fail-closed);
+# a prévia viva reflete cor/fonte/menu já escolhidos.
+
+def _validar_assistente(config: dict, erros: list[str]) -> None:
+    assistente = config.get("assistente")
+    if not isinstance(assistente, dict):
+        erros.append("assistente: deve ser um objeto com 'etapas' (e 'regras' opcional)")
+        return
+    _chaves_desconhecidas(assistente, _CHAVES_ASSISTENTE, "assistente", erros)
+    secoes = [s for s in config.get("secoes", []) if isinstance(s, dict)]
+    ids_secao = [s.get("id") for s in secoes]
+    perguntas = {}
+    secao_da_pergunta = {}
+    for secao in secoes:
+        for pergunta in secao.get("perguntas", []) if isinstance(secao.get("perguntas"), list) else []:
+            if isinstance(pergunta, dict) and isinstance(pergunta.get("id"), str):
+                perguntas[pergunta["id"]] = pergunta
+                secao_da_pergunta[pergunta["id"]] = secao.get("id")
+    etapas = assistente.get("etapas")
+    if not isinstance(etapas, list) or not (2 <= len(etapas) <= 20):
+        erros.append("assistente: 'etapas' deve ter de 2 a 20 etapas (assistente é em etapas)")
+        etapas = etapas if isinstance(etapas, list) else []
+    ids_etapa: list[str] = []
+    etapa_da_secao: dict[str, int] = {}
+    for indice, etapa in enumerate(etapas):
+        onde = f"assistente.etapas[{indice}]"
+        if not isinstance(etapa, dict):
+            erros.append(f"{onde}: etapa deve ser um objeto")
+            continue
+        _chaves_desconhecidas(etapa, _CHAVES_ETAPA_ASSISTENTE, onde, erros)
+        eid = etapa.get("id")
+        if not isinstance(eid, str) or not _SLUG.match(eid):
+            erros.append(f"{onde}: 'id' deve ser slug (a-z, 0-9, hífen)")
+        elif eid in ids_etapa:
+            erros.append(f"{onde}: id de etapa duplicado '{eid}'")
+        else:
+            ids_etapa.append(eid)
+        for campo in ("titulo", "descricao"):
+            if not _texto(etapa.get(campo)):
+                erros.append(f"{onde}: '{campo}' é obrigatório")
+        lista = etapa.get("secoes")
+        if not isinstance(lista, list) or not lista:
+            erros.append(f"{onde}: 'secoes' deve listar ao menos uma seção")
+            continue
+        for sid in lista:
+            if sid not in ids_secao:
+                erros.append(f"{onde}: seção desconhecida '{sid}'")
+            elif sid in etapa_da_secao:
+                erros.append(f"{onde}: seção '{sid}' em mais de uma etapa")
+            else:
+                etapa_da_secao[sid] = indice
+    faltam = [sid for sid in ids_secao if sid not in etapa_da_secao]
+    if faltam:
+        erros.append(
+            "assistente: seção fora de qualquer etapa seria inalcançável: "
+            + ", ".join(str(s) for s in faltam)
+        )
+    regras = assistente.get("regras", [])
+    if not isinstance(regras, list):
+        erros.append("assistente: 'regras' deve ser uma lista")
+        return
+    ids_regra: set[str] = set()
+    for indice, regra in enumerate(regras):
+        onde = f"assistente.regras[{indice}]"
+        if not isinstance(regra, dict):
+            erros.append(f"{onde}: regra deve ser um objeto")
+            continue
+        _chaves_desconhecidas(regra, _CHAVES_REGRA_ASSISTENTE, onde, erros)
+        rid = regra.get("id")
+        if not isinstance(rid, str) or not _SLUG.match(rid):
+            erros.append(f"{onde}: 'id' deve ser slug (a-z, 0-9, hífen)")
+        elif rid in ids_regra:
+            erros.append(f"{onde}: id de regra duplicado '{rid}'")
+        else:
+            ids_regra.add(rid)
+        acao = regra.get("acao")
+        if acao not in ACOES_ASSISTENTE:
+            erros.append(f"{onde}: 'acao' desconhecida '{acao}'")
+        if not _texto(regra.get("motivo")):
+            erros.append(f"{onde}: 'motivo' é obrigatório (trilha auditável da personalização)")
+        quando = regra.get("quando")
+        pergunta_origem = None
+        etapa_origem = None
+        if not isinstance(quando, dict):
+            erros.append(f"{onde}: 'quando' deve ser um objeto")
+        else:
+            _chaves_desconhecidas(quando, {"pergunta", "operador", "valor"}, f"{onde}.quando", erros)
+            pergunta_origem = perguntas.get(quando.get("pergunta"))
+            if pergunta_origem is None:
+                erros.append(f"{onde}: regra olha para pergunta desconhecida '{quando.get('pergunta')}'")
+            else:
+                etapa_origem = etapa_da_secao.get(secao_da_pergunta.get(quando["pergunta"]))
+            if quando.get("operador") not in {"igual", "diferente", "contem", "maior_igual", "menor_igual"}:
+                erros.append(f"{onde}: 'operador' desconhecido '{quando.get('operador')}'")
+            if "valor" not in quando:
+                erros.append(f"{onde}: 'quando.valor' é obrigatório")
+            elif pergunta_origem is not None:
+                _validar_valor_regra(pergunta_origem, quando, onde, erros)
+        alvo = regra.get("alvo")
+        etapa_alvo = None
+        if acao in ("mostrar_secao", "ocultar_secao"):
+            if alvo not in ids_secao:
+                erros.append(f"{onde}: alvo '{alvo}' não é seção existente")
+            else:
+                etapa_alvo = etapa_da_secao.get(alvo)
+        elif acao in ("mostrar_pergunta", "ocultar_pergunta"):
+            if alvo not in perguntas:
+                erros.append(f"{onde}: alvo '{alvo}' não é pergunta existente")
+            else:
+                etapa_alvo = etapa_da_secao.get(secao_da_pergunta.get(alvo))
+        elif acao == "destacar_proposta":
+            partes = alvo.split(":") if isinstance(alvo, str) else []
+            if len(partes) != 2 or partes[0] not in perguntas:
+                erros.append(f"{onde}: 'destacar_proposta' exige alvo 'pergunta:opcao' existente")
+            else:
+                opcoes = {o["id"] for o in perguntas[partes[0]].get("opcoes", [])
+                          if isinstance(o, dict)}
+                if partes[1] not in opcoes:
+                    erros.append(f"{onde}: opção '{partes[1]}' não existe em '{partes[0]}'")
+                etapa_alvo = etapa_da_secao.get(secao_da_pergunta.get(partes[0]))
+        if etapa_origem is not None and etapa_alvo is not None and etapa_alvo <= etapa_origem:
+            erros.append(
+                f"{onde}: personalização só avança — alvo está na mesma etapa ou em etapa "
+                "anterior à pergunta que decide"
+            )
+
+
+def etapas_do_assistente(config: dict) -> list[dict]:
+    """Etapas do assistente: as declaradas ou uma por seção (padrão)."""
+    validar_config(config)
+    assistente = config.get("assistente")
+    if assistente:
+        return [
+            {"id": e["id"], "titulo": e["titulo"], "descricao": e["descricao"],
+             "secoes": list(e["secoes"])}
+            for e in assistente["etapas"]
+        ]
+    return [
+        {"id": s["id"], "titulo": s["titulo"], "descricao": s["descricao"],
+         "secoes": [s["id"]]}
+        for s in config["secoes"]
+    ]
+
+
+def regras_do_assistente(config: dict) -> list[dict]:
+    """Regras declarativas de personalização entre etapas (pode ser vazia)."""
+    validar_config(config)
+    return copy.deepcopy(config.get("assistente", {}).get("regras", []))
 
 
 def _esc(valor: object) -> str:
@@ -386,13 +559,31 @@ progress{width:100%;height:1.1rem}
 .pular:focus{position:static}
 @media (max-width:40rem){.opcoes{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media print{button,.acoes{display:none}fieldset{break-inside:avoid}}
+.etapa[hidden],section[hidden],fieldset[hidden],#acoes-exportar[hidden],#avancar[hidden]{display:none}
+#lista-etapas{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0}
+#lista-etapas li{border:1px solid var(--borda);border-radius:2rem;padding:.3rem .8rem}
+#lista-etapas li.atual{background:var(--destaque);color:#fff;font-weight:700}
+.opcao.destacada{outline:3px dashed var(--destaque);outline-offset:2px}
+.selo-destaque{display:block;font-weight:700;color:var(--destaque);margin-top:.5rem}
+#previa{--previa-cor:#0b4ea2;border:2px solid var(--borda);border-radius:.6rem;
+padding:1rem;margin:1.2rem 0;background:var(--superficie)}
+#previa .previa-topo{background:var(--previa-cor);color:#fff;border-radius:.4rem;
+padding:.6rem .8rem;font-weight:700}
+#previa .previa-corpo{display:flex;gap:1rem;margin-top:.8rem}
+#previa .previa-menu{border:1px solid var(--borda);border-radius:.4rem;padding:.6rem;
+background:var(--fundo);min-width:8rem}
+#previa .previa-conteudo{flex:1;border:1px solid var(--borda);border-radius:.4rem;
+padding:.6rem;background:var(--fundo)}
+button[disabled]{opacity:.45;cursor:not-allowed}
+@media print{button,.acoes,#lista-etapas{display:none}fieldset{break-inside:avoid}
+.etapa[hidden]{display:block}}
 """
 
 _JS = """
 "use strict";
 function perguntas(){return Array.from(document.querySelectorAll("[data-pergunta]"));}
 function textoDe(el){return el?el.textContent.trim():"";}
+function visivel(el){return !el.hidden&&el.getAttribute("data-direcionada-fora")!=="sim";}
 function coletar(){
   var respostas=[];
   perguntas().forEach(function(fs){
@@ -400,7 +591,9 @@ function coletar(){
     var item={id:fs.getAttribute("data-pergunta"),tipo:tipo,
       titulo:textoDe(fs.querySelector("legend")),
       objetivo:fs.getAttribute("data-objetivo"),
-      conceito_ux:fs.getAttribute("data-conceito"),resposta:null,comentario:""};
+      conceito_ux:fs.getAttribute("data-conceito"),
+      etapa:fs.getAttribute("data-etapa"),
+      direcionada_fora:!visivel(fs),resposta:null,comentario:""};
     var comentario=fs.querySelector("[data-comentario]");
     if(comentario){item.comentario=comentario.value.trim();}
     if(tipo==="texto_livre"){
@@ -443,9 +636,11 @@ function respondida(fs,resposta){
   if(tipo==="cor"){return resposta.proposta!==null;}
   return resposta!==null;
 }
-function validar(respostas){
+function faltantes(respostas,soEtapa){
   var faltam=[];
   perguntas().forEach(function(fs,i){
+    if(!visivel(fs)){return;}
+    if(soEtapa&&fs.getAttribute("data-etapa")!==soEtapa){return;}
     if(fs.getAttribute("data-obrigatoria")==="sim"&&!respondida(fs,respostas[i].resposta)){
       faltam.push(textoDe(fs.querySelector("legend")));
     }
@@ -459,13 +654,20 @@ function validar(respostas){
   });
   return faltam;
 }
+var trilha=[];
+function registrar(evento,detalhe){
+  trilha.push({quando:new Date().toISOString(),evento:evento,
+    etapa:etapas[etapaAtual]?etapas[etapaAtual].getAttribute("data-etapa"):null,
+    detalhe:detalhe||""});
+}
 function artefato(){
-  var respostas=coletar();
   return {formulario:document.body.getAttribute("data-formulario"),
     projeto:document.body.getAttribute("data-projeto"),
-    exportado_em:new Date().toISOString(),respostas:respostas};
+    exportado_em:new Date().toISOString(),respostas:coletar(),
+    trilha_assistente:trilha};
 }
 function resumoResposta(item){
+  if(item.direcionada_fora){return "(direcionada para fora por regra de etapa anterior)";}
   var r=item.resposta;
   if(r===null||r===""){return "(sem resposta)";}
   if(Array.isArray(r)){
@@ -488,12 +690,19 @@ function markdown(dados){
     "Formulário: "+dados.formulario,"Exportado em: "+dados.exportado_em,""];
   dados.respostas.forEach(function(item){
     linhas.push("## "+item.titulo,"");
+    linhas.push("- Etapa: "+item.etapa);
     linhas.push("- Resposta: "+resumoResposta(item));
     linhas.push("- Objetivo do projeto: "+item.objetivo);
     linhas.push("- Conceito de UX: "+item.conceito_ux);
     if(item.comentario){linhas.push("- Comentário do gestor/cliente: "+item.comentario);}
     linhas.push("");
   });
+  linhas.push("## Trilha do assistente em etapas","");
+  dados.trilha_assistente.forEach(function(t){
+    linhas.push("- "+t.quando+" · "+t.evento+" · etapa "+t.etapa+
+      (t.detalhe?" · "+t.detalhe:""));
+  });
+  linhas.push("");
   return linhas.join("\\n");
 }
 function baixar(nome,conteudo,tipo){
@@ -503,36 +712,43 @@ function baixar(nome,conteudo,tipo){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(url);},1000);
 }
+function mostrarErros(faltam){
+  var caixa=document.getElementById("erros");
+  caixa.textContent="";
+  var titulo=document.createElement("p");
+  titulo.textContent="Faltam respostas obrigatórias nesta etapa (ou acima do máximo):";
+  caixa.appendChild(titulo);
+  var lista=document.createElement("ul");
+  faltam.forEach(function(nome){
+    var li=document.createElement("li");li.textContent=nome;lista.appendChild(li);});
+  caixa.appendChild(lista);caixa.classList.add("visivel");caixa.focus();
+}
 function preparar(){
   var dados=artefato();
-  var faltam=validar(dados.respostas);
+  var faltam=faltantes(dados.respostas,null);
   var caixa=document.getElementById("erros");
-  if(faltam.length){
-    caixa.textContent="";
-    var titulo=document.createElement("p");
-    titulo.textContent="Faltam respostas obrigatórias (ou acima do máximo):";
-    caixa.appendChild(titulo);
-    var lista=document.createElement("ul");
-    faltam.forEach(function(nome){
-      var li=document.createElement("li");li.textContent=nome;lista.appendChild(li);});
-    caixa.appendChild(lista);caixa.classList.add("visivel");caixa.focus();
-    return null;
-  }
+  if(faltam.length){mostrarErros(faltam);return null;}
   caixa.classList.remove("visivel");return dados;
 }
 function status(msg){document.getElementById("status").textContent=msg;}
 document.getElementById("baixar-json").addEventListener("click",function(){
   var dados=preparar();if(!dados){return;}
+  registrar("exportou-json","");
+  dados.trilha_assistente=trilha;
   baixar(dados.formulario+"-respostas.json",JSON.stringify(dados,null,2),"application/json");
-  status("JSON exportado: artefato de decisão da concepção.");
+  status("JSON exportado: artefato de decisão da concepção, com a trilha das etapas.");
 });
 document.getElementById("baixar-md").addEventListener("click",function(){
   var dados=preparar();if(!dados){return;}
+  registrar("exportou-markdown","");
+  dados.trilha_assistente=trilha;
   baixar(dados.formulario+"-respostas.md",markdown(dados),"text/markdown");
-  status("Markdown exportado: artefato de decisão da concepção.");
+  status("Markdown exportado: artefato de decisão da concepção, com a trilha das etapas.");
 });
 document.getElementById("copiar-md").addEventListener("click",function(){
   var dados=preparar();if(!dados){return;}
+  registrar("copiou-markdown","");
+  dados.trilha_assistente=trilha;
   var texto=markdown(dados);
   function feito(){status("Markdown copiado.");}
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -559,28 +775,163 @@ document.querySelectorAll(".ordenacao").forEach(function(lista){
     if(botao.getAttribute("data-direcao")==="desce"&&li.nextElementSibling){
       lista.insertBefore(li.nextElementSibling,li);
     }
-    renumerar();botao.focus();atualizarProgresso();
+    renumerar();botao.focus();atualizar();
   });
   renumerar();
 });
-function atualizarProgresso(){
-  var respostas=coletar();var feitas=0;
-  perguntas().forEach(function(fs,i){
-    if(fs.getAttribute("data-obrigatoria")==="sim"&&respondida(fs,respostas[i].resposta)){feitas++;}
+var etapas=Array.from(document.querySelectorAll("[data-etapa-bloco]"));
+var etapaAtual=0;
+var regras=[];
+try{regras=JSON.parse(document.getElementById("regras-assistente").textContent);}catch(e){regras=[];}
+function valorSimples(item){
+  var r=item.resposta;
+  if(r===null||r===""){return null;}
+  if(Array.isArray(r)){return r.map(function(o){return o.id;});}
+  if(typeof r==="object"){
+    if(item.tipo==="cor"){return r.proposta?r.proposta.id:null;}
+    return r.id;
+  }
+  return r;
+}
+function regraDispara(regra,respostas){
+  var item=null;
+  respostas.forEach(function(r){if(r.id===regra.quando.pergunta){item=r;}});
+  if(!item){return false;}
+  var valor=valorSimples(item);
+  if(valor===null||(Array.isArray(valor)&&!valor.length)){return false;}
+  var alvo=regra.quando.valor;
+  if(regra.quando.operador==="igual"){return valor===alvo;}
+  if(regra.quando.operador==="diferente"){return valor!==alvo;}
+  if(regra.quando.operador==="contem"){
+    if(Array.isArray(valor)){return valor.indexOf(alvo)>=0;}
+    return String(valor).toLowerCase().indexOf(String(alvo).toLowerCase())>=0;
+  }
+  if(regra.quando.operador==="maior_igual"){return Number(valor)>=Number(alvo);}
+  if(regra.quando.operador==="menor_igual"){return Number(valor)<=Number(alvo);}
+  return false;
+}
+var regrasRegistradas={};
+function aplicarRegras(){
+  var respostas=coletar();
+  perguntas().forEach(function(fs){fs.removeAttribute("data-direcionada-fora");fs.hidden=false;});
+  document.querySelectorAll("[data-secao]").forEach(function(sec){
+    sec.removeAttribute("data-direcionada-fora");sec.hidden=false;});
+  document.querySelectorAll(".opcao.destacada").forEach(function(op){
+    op.classList.remove("destacada");
+    var selo=op.querySelector(".selo-destaque");if(selo){selo.remove();}});
+  var ocultasPerguntas={},ocultasSecoes={};
+  regras.forEach(function(regra){
+    if(!regraDispara(regra,respostas)){return;}
+    if(!regrasRegistradas[regra.id]){
+      regrasRegistradas[regra.id]=true;
+      registrar("regra-disparou",regra.id+": "+regra.acao+" "+regra.alvo+" — "+regra.motivo);
+    }
+    if(regra.acao==="ocultar_pergunta"){ocultasPerguntas[regra.alvo]=true;}
+    else if(regra.acao==="mostrar_pergunta"){delete ocultasPerguntas[regra.alvo];}
+    else if(regra.acao==="ocultar_secao"){ocultasSecoes[regra.alvo]=true;}
+    else if(regra.acao==="mostrar_secao"){delete ocultasSecoes[regra.alvo];}
+    else if(regra.acao==="destacar_proposta"){
+      var partes=regra.alvo.split(":");
+      var input=document.getElementById("p-"+partes[0]+"-"+partes[1]);
+      if(input){
+        var rotulo=input.closest(".opcao");
+        if(rotulo&&!rotulo.classList.contains("destacada")){
+          rotulo.classList.add("destacada");
+          var selo=document.createElement("span");
+          selo.className="selo-destaque";
+          selo.textContent="Recomendada a partir da etapa anterior: "+regra.motivo;
+          rotulo.appendChild(selo);
+        }
+      }
+    }
   });
-  var total=perguntas().filter(function(fs){
-    return fs.getAttribute("data-obrigatoria")==="sim";}).length;
+  Object.keys(ocultasPerguntas).forEach(function(id){
+    var fs=document.querySelector('[data-pergunta="'+id+'"]');
+    if(fs){fs.hidden=true;fs.setAttribute("data-direcionada-fora","sim");}
+  });
+  Object.keys(ocultasSecoes).forEach(function(id){
+    var sec=document.querySelector('[data-secao="'+id+'"]');
+    if(sec){sec.hidden=true;sec.setAttribute("data-direcionada-fora","sim");
+      sec.querySelectorAll("[data-pergunta]").forEach(function(p){
+        p.setAttribute("data-direcionada-fora","sim");});}
+  });
+}
+function atualizarPrevia(){
+  var previa=document.getElementById("previa");
+  if(!previa){return;}
+  var respostas=coletar();var notas=[];
+  respostas.forEach(function(item){
+    if(item.direcionada_fora){return;}
+    if(item.tipo==="cor"&&item.resposta&&item.resposta.proposta){
+      previa.style.setProperty("--previa-cor",
+        item.resposta.cor_livre||item.resposta.proposta.valor);
+      notas.push("Cor: "+item.resposta.proposta.titulo);
+    }
+    if(item.tipo==="fonte"&&item.resposta&&item.resposta.valor){
+      previa.style.fontFamily=item.resposta.valor;
+      notas.push("Fonte: "+item.resposta.titulo);
+    }
+    if((item.id.indexOf("menu")>=0||item.id.indexOf("navegacao")>=0||
+        item.id.indexOf("barra")>=0||item.id.indexOf("layout")>=0||
+        item.id.indexOf("organizacao")>=0||item.id.indexOf("exibicao")>=0||
+        item.id.indexOf("densidade")>=0)&&item.resposta&&item.resposta.titulo){
+      notas.push(item.titulo+" "+item.resposta.titulo);
+    }
+  });
+  document.getElementById("previa-notas").textContent=
+    notas.length?("Escolhas já aplicadas à prévia: "+notas.join(" · ")):"";
+}
+function atualizarProgresso(){
+  var respostas=coletar();var feitas=0;var total=0;
+  perguntas().forEach(function(fs,i){
+    if(!visivel(fs)||fs.getAttribute("data-obrigatoria")!=="sim"){return;}
+    total++;
+    if(respondida(fs,respostas[i].resposta)){feitas++;}
+  });
   var barra=document.getElementById("progresso");
   barra.max=Math.max(total,1);barra.value=feitas;
   document.getElementById("progresso-texto").textContent=
+    "Etapa "+(etapaAtual+1)+" de "+etapas.length+" · "+
     feitas+" de "+total+" perguntas obrigatórias respondidas";
+  document.querySelectorAll("#lista-etapas li").forEach(function(li,i){
+    if(i===etapaAtual){li.setAttribute("aria-current","step");}
+    else{li.removeAttribute("aria-current");}
+    li.classList.toggle("atual",i===etapaAtual);
+  });
 }
+function mostrarEtapa(indice,focar){
+  etapaAtual=Math.max(0,Math.min(indice,etapas.length-1));
+  etapas.forEach(function(bloco,i){bloco.hidden=i!==etapaAtual;});
+  document.getElementById("voltar").disabled=etapaAtual===0;
+  document.getElementById("avancar").hidden=etapaAtual===etapas.length-1;
+  document.getElementById("acoes-exportar").hidden=etapaAtual!==etapas.length-1;
+  document.getElementById("erros").classList.remove("visivel");
+  atualizar();
+  if(focar){
+    var titulo=etapas[etapaAtual].querySelector("h2");
+    if(titulo){titulo.setAttribute("tabindex","-1");titulo.focus();}
+  }
+}
+function atualizar(){aplicarRegras();atualizarPrevia();atualizarProgresso();}
+document.getElementById("voltar").addEventListener("click",function(){
+  registrar("voltou","para a etapa "+etapaAtual);
+  mostrarEtapa(etapaAtual-1,true);
+});
+document.getElementById("avancar").addEventListener("click",function(){
+  var idEtapa=etapas[etapaAtual].getAttribute("data-etapa");
+  var faltam=faltantes(coletar(),idEtapa);
+  if(faltam.length){mostrarErros(faltam);return;}
+  registrar("avancou","etapa "+idEtapa+" validada");
+  mostrarEtapa(etapaAtual+1,true);
+});
 document.addEventListener("input",function(ev){
   if(ev.target&&ev.target.type==="color"){ev.target.setAttribute("data-ajustada","sim");}
 });
-document.addEventListener("change",atualizarProgresso);
-document.addEventListener("input",atualizarProgresso);
-atualizarProgresso();
+document.addEventListener("change",atualizar);
+document.addEventListener("input",atualizar);
+registrar("iniciou","assistente em "+etapas.length+" etapas");
+mostrarEtapa(0,false);
+
 """
 
 
@@ -625,7 +976,7 @@ def _opcao_html(pergunta: dict, opcao: dict, indice: int) -> str:
     return "".join(partes)
 
 
-def _pergunta_html(pergunta: dict) -> str:
+def _pergunta_html(pergunta: dict, etapa_id: str = "") -> str:
     pid = pergunta["id"]
     tipo = pergunta["tipo"]
     obrigatoria = "sim" if pergunta.get("obrigatoria") else "nao"
@@ -638,7 +989,8 @@ def _pergunta_html(pergunta: dict) -> str:
     partes = [
         f'<fieldset data-pergunta="{_esc(pid)}" data-tipo="{_esc(tipo)}" '
         f'data-obrigatoria="{obrigatoria}" data-objetivo="{_esc(pergunta["objetivo"])}" '
-        f'data-conceito="{_esc(pergunta["conceito_ux"])}"{extras}{descrita}>',
+        f'data-conceito="{_esc(pergunta["conceito_ux"])}" '
+        f'data-etapa="{_esc(etapa_id)}"{extras}{descrita}>',
         f"<legend>{_esc(pergunta['titulo'])}"
         + (" (obrigatória)" if obrigatoria == "sim" else " (opcional)")
         + "</legend>",
@@ -715,20 +1067,48 @@ def _pergunta_html(pergunta: dict) -> str:
 
 
 def gerar_html(config: dict) -> str:
-    """Valida a configuração e devolve o HTML autônomo do formulário."""
+    """Valida a configuração e devolve o HTML autônomo do formulário.
+
+    O HTML é um assistente em etapas: uma etapa por vez, voltar/avançar
+    com validação por etapa, progresso, prévia viva das escolhas
+    visuais/de ferramentas e regras declarativas que personalizam as
+    etapas seguintes. Sem JavaScript, todas as etapas ficam visíveis
+    (o JS é quem esconde as demais) e a exportação continua acessível.
+    """
     validar_config(config)
     projeto = config["projeto"]
-    secoes_html = []
-    for secao in config["secoes"]:
-        perguntas = "".join(_pergunta_html(p) for p in secao["perguntas"])
-        secoes_html.append(
-            f'<section aria-labelledby="secao-{_esc(secao["id"])}">'
-            f'<h2 id="secao-{_esc(secao["id"])}">{_esc(secao["titulo"])}</h2>'
-            f'<p>{_esc(secao["descricao"])}</p>'
-            f'<p class="objetivo">Objetivo: {_esc(secao["objetivo"])} '
-            f'· Conceito de UX: {_esc(secao["conceito_ux"])}</p>'
-            f"{perguntas}</section>"
+    etapas = etapas_do_assistente(config)
+    regras = regras_do_assistente(config)
+    secao_por_id = {secao["id"]: secao for secao in config["secoes"]}
+    blocos_html = []
+    for numero, etapa in enumerate(etapas, start=1):
+        secoes_html = []
+        for sid in etapa["secoes"]:
+            secao = secao_por_id[sid]
+            perguntas = "".join(_pergunta_html(p, etapa["id"]) for p in secao["perguntas"])
+            secoes_html.append(
+                f'<section data-secao="{_esc(secao["id"])}" '
+                f'aria-labelledby="secao-{_esc(secao["id"])}">'
+                f'<h3 id="secao-{_esc(secao["id"])}">{_esc(secao["titulo"])}</h3>'
+                f'<p>{_esc(secao["descricao"])}</p>'
+                f'<p class="objetivo">Objetivo: {_esc(secao["objetivo"])} '
+                f'· Conceito de UX: {_esc(secao["conceito_ux"])}</p>'
+                f"{perguntas}</section>"
+            )
+        blocos_html.append(
+            f'<div class="etapa" data-etapa-bloco data-etapa="{_esc(etapa["id"])}" '
+            f'aria-labelledby="etapa-{_esc(etapa["id"])}">'
+            f'<h2 id="etapa-{_esc(etapa["id"])}">Etapa {numero} de {len(etapas)} — '
+            f'{_esc(etapa["titulo"])}</h2>'
+            f'<p>{_esc(etapa["descricao"])}</p>'
+            + "".join(secoes_html)
+            + "</div>"
         )
+    lista_etapas = "".join(
+        f'<li>{numero}. {_esc(etapa["titulo"])}</li>'
+        for numero, etapa in enumerate(etapas, start=1)
+    )
+    regras_json = json.dumps(regras, ensure_ascii=False).replace("</", "<\\/")
     ausentes = blocos_ausentes(config)
     aviso = ""
     if ausentes:
@@ -751,23 +1131,42 @@ def gerar_html(config: dict) -> str:
         f'<p class="objetivo">Projeto: {_esc(projeto["nome"])} '
         f'({ _esc(projeto["tipo"])}) · Objetivo: {_esc(projeto["objetivo"])} '
         f'· Público: {_esc(projeto["publico"])}</p>\n'
-        "<p>Preenchido pelo gestor humano a partir do cliente, na etapa 1.5 "
-        "de concepção de UI. Compare as propostas, registre o porquê e "
-        "exporte o artefato de decisão (JSON/Markdown) ao final. "
+        "<p>Assistente em etapas, preenchido pelo gestor humano a partir do "
+        "cliente, na etapa 1.5 de concepção de UI: avance etapa a etapa — "
+        "as escolhas visuais e de ferramentas de cada etapa personalizam as "
+        "propostas, as perguntas e a prévia das seguintes. Compare as "
+        "propostas, registre o porquê e exporte o artefato de decisão "
+        "(JSON/Markdown, com a trilha das etapas) na última etapa. "
         "Nada é enviado a servidor: tudo fica neste arquivo/navegador.</p>\n"
         f"{aviso}\n"
+        f'<ol id="lista-etapas" aria-label="Etapas do assistente">{lista_etapas}</ol>\n'
         '<label for="progresso">Progresso</label>\n'
         '<progress id="progresso" max="1" value="0"></progress>\n'
         '<p id="progresso-texto" aria-live="polite"></p>\n'
+        '<aside id="previa" aria-label="Prévia viva das escolhas">'
+        '<p><strong>Prévia viva</strong> — cor, fonte, menu e organização '
+        "escolhidos aparecem aqui e acompanham as próximas etapas.</p>"
+        f'<div class="previa-topo">{_esc(projeto["nome"])}</div>'
+        '<div class="previa-corpo"><div class="previa-menu">Menu<br>· Início'
+        "<br>· Projetos<br>· Ajustes</div>"
+        '<div class="previa-conteudo"><strong>Título de exemplo</strong>'
+        "<p>Texto de exemplo para julgar fonte, cor e organização "
+        "antes de aprovar o desenho.</p></div></div>"
+        '<p id="previa-notas" aria-live="polite"></p></aside>\n'
         '<div id="erros" tabindex="-1" role="alert"></div>\n'
-        + "\n".join(secoes_html)
+        + "\n".join(blocos_html)
         + '\n<div class="acoes">'
+        '<button type="button" class="secundario" id="voltar">← Voltar</button>'
+        '<button type="button" id="avancar">Avançar →</button>'
+        "</div>\n"
+        '<div class="acoes" id="acoes-exportar">'
         '<button type="button" id="baixar-json">Baixar respostas (JSON)</button>'
         '<button type="button" id="baixar-md">Baixar respostas (Markdown)</button>'
         '<button type="button" class="secundario" id="copiar-md">Copiar Markdown</button>'
         "</div>\n"
         '<p id="status" aria-live="polite"></p>\n'
         "</main>\n"
+        f'<script type="application/json" id="regras-assistente">{regras_json}</script>\n'
         f"<script>{_JS}</script>\n"
         "</body>\n</html>\n"
     )

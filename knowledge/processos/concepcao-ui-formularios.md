@@ -16,6 +16,10 @@ de uma configuração JSON declarativa. Exemplo genérico (sem piloto, sem
 cliente): [configuração](concepcao-ui/exemplo-generico.json) e
 [HTML gerado](concepcao-ui/exemplo-generico.html).
 
+O próprio formulário HTML também é em etapas (insight de Samuel em
+2026-12-17): um **assistente em etapas** em que cada etapa personaliza
+a seguinte, para o formulário ser mais personalizável — ver seção 2.1.
+
 Antes do formulário final, a descoberta é em **múltiplos formulários em
 etapas** (insight de Samuel em 2026-12-16 23:12): perguntas simples e
 objetivas primeiro, aprofundamento depois, e as respostas de uma etapa
@@ -133,6 +137,49 @@ avalia só as regras que miram essa etapa — regra de etapa futura não
 bloqueia a próxima, e etapa sem direcionamento não é gerada em silêncio. Artefato de cada etapa (JSON + Markdown exportados) é
 versionável no projeto, como o artefato final.
 
+### 2.1 O HTML final também é assistente em etapas
+
+Todo HTML gerado pelo script é um assistente em etapas (wizard), não
+uma página longa única: uma etapa por vez, navegação voltar/avançar,
+lista de etapas com a atual marcada, progresso (etapa x de y e
+perguntas obrigatórias respondidas) e **validação por etapa** —
+avançar exige as obrigatórias da etapa atual respondidas, com erro
+nomeado; voltar é livre e não apaga respostas. A exportação
+(JSON + Markdown) fica na última etapa e carrega a **trilha do
+assistente**: início, avanços com etapa validada, voltas, regras
+disparadas e exportações, com horário — trilha auditável de como a
+personalização aconteceu, junto das respostas.
+
+Cada etapa personaliza a seguinte de três jeitos:
+
+- **Prévia viva:** cor, fonte, menu, organização, exibição e densidade
+  escolhidos aparecem numa prévia (topo, menu e conteúdo de exemplo)
+  que acompanha todas as etapas seguintes; o cliente julga a próxima
+  escolha já vendo o efeito das anteriores, não no escuro.
+- **Regras declarativas** em `assistente.regras` da configuração:
+  `quando` (pergunta + operador + valor) dispara `mostrar_pergunta`,
+  `ocultar_pergunta`, `mostrar_secao`, `ocultar_secao` ou
+  `destacar_proposta` (`pergunta:opcao`, com selo "recomendada a
+  partir da etapa anterior" e o motivo) numa etapa posterior. Tudo
+  começa visível; `mostrar_*` reinclui o que regra anterior ocultou,
+  na ordem declarada. Pergunta direcionada para fora sai da validação
+  e entra na exportação marcada `direcionada_fora`, nunca some em
+  silêncio.
+- **Agrupamento de etapas** em `assistente.etapas`: o gestor agrupa
+  seções em etapas nomeadas conforme a demanda (ex.: contexto →
+  visual → ferramentas → conteúdo → fechamento). Sem o bloco
+  `assistente`, cada seção é uma etapa — o HTML nasce em etapas de
+  qualquer jeito, inclusive o de cada etapa da descoberta (triagem,
+  aprofundamento, direcionamento) e o final direcionado.
+
+Validação **fail-closed** do assistente: etapa sem título/descrição,
+seção fora de qualquer etapa (inalcançável) ou em duas etapas, regra
+com ação/alvo/valor desconhecido e regra que mira a mesma etapa ou
+etapa anterior à pergunta que decide são rejeitados com erro nomeado
+e nenhum HTML é gerado. Sem JavaScript, todas as etapas ficam
+visíveis e a exportação continua acessível; na impressão, todas as
+etapas aparecem.
+
 ## 3. Blocos do formulário: conceito × objetivo do projeto
 
 A configuração é declarativa e flexível por demanda: seções e perguntas
@@ -212,6 +259,9 @@ nuance do cliente não cabe só no clique, e é ela que evita retrabalho.
       artefato de cada etapa exportado
 - [ ] Trilha de direcionamento versionada: por que cada bloco entrou ou
       saiu do formulário final
+- [ ] Assistente em etapas conduzido etapa a etapa (voltar/avançar,
+      validação por etapa, prévia viva conferida com o cliente) e
+      trilha do assistente no artefato exportado
 - [ ] Configuração adaptada à demanda, com `objetivo` e `conceito_ux`
       em cada seção/pergunta e blocos ausentes nomeados
 - [ ] Propostas comparáveis com descrição, prós e riscos honestos

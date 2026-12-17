@@ -671,5 +671,101 @@
     }
   ],
   "titulo": "Concepção de UI — exemplo genérico (sistema de gestão)",
-  "versao": 1
+  "versao": 1,
+  "assistente": {
+    "etapas": [
+      {
+        "id": "contexto",
+        "titulo": "Contexto e jornada",
+        "descricao": "Para quem, para qual trabalho e qual a primeira tela.",
+        "secoes": [
+          "objetivos",
+          "jornada"
+        ]
+      },
+      {
+        "id": "visual",
+        "titulo": "Identidade e organização",
+        "descricao": "Fonte, cor, organização da página e densidade; a prévia viva mostra o efeito.",
+        "secoes": [
+          "identidade",
+          "layout"
+        ]
+      },
+      {
+        "id": "ferramentas",
+        "titulo": "Exibição e ferramentas",
+        "descricao": "Como os registros aparecem, onde fica o menu e o que cada página permite fazer — já direcionado pelas etapas anteriores.",
+        "secoes": [
+          "exibicao",
+          "navegacao",
+          "ferramentas-pagina"
+        ]
+      },
+      {
+        "id": "conteudo-referencias",
+        "titulo": "Conteúdo e referências",
+        "descricao": "Linguagem, estados e referências aprovadas ou a evitar.",
+        "secoes": [
+          "conteudo",
+          "referencias"
+        ]
+      },
+      {
+        "id": "fechamento",
+        "titulo": "Expectativas e aceite",
+        "descricao": "O que fica fora, confiança e como o desenho será julgado.",
+        "secoes": [
+          "expectativas",
+          "aceite"
+        ]
+      }
+    ],
+    "regras": [
+      {
+        "id": "painel-destaca-grafico",
+        "quando": {
+          "pergunta": "primeira-tela",
+          "operador": "igual",
+          "valor": "painel-resumo"
+        },
+        "acao": "destacar_proposta",
+        "alvo": "exibicao-registros:grafico",
+        "motivo": "primeira tela de painel pede gráfico em destaque na exibição"
+      },
+      {
+        "id": "lista-destaca-tabela",
+        "quando": {
+          "pergunta": "primeira-tela",
+          "operador": "igual",
+          "valor": "lista-trabalho"
+        },
+        "acao": "destacar_proposta",
+        "alvo": "exibicao-registros:tabela",
+        "motivo": "primeira tela de lista de trabalho pede tabela comparável"
+      },
+      {
+        "id": "grade-destaca-cartoes",
+        "quando": {
+          "pergunta": "organizacao-pagina",
+          "operador": "igual",
+          "valor": "grade-cartoes"
+        },
+        "acao": "destacar_proposta",
+        "alvo": "exibicao-registros:cartoes",
+        "motivo": "organização em grade combina com exibição em cartões"
+      },
+      {
+        "id": "verde-destaca-acolhedor",
+        "quando": {
+          "pergunta": "cor-principal",
+          "operador": "igual",
+          "valor": "verde"
+        },
+        "acao": "destacar_proposta",
+        "alvo": "tom-linguagem:acolhedor",
+        "motivo": "identidade verde costuma pedir linguagem acolhedora; cliente confirma ou troca"
+      }
+    ]
+  }
 }
