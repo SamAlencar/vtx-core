@@ -309,3 +309,41 @@ tarefas:
       conferir na revisão. Sem A2 executado, custo, publicação,
       assinatura, cobrança, segredo ou dado real/pessoal.
       Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-161
+    titulo: "Programa alpha com 5 a 10 projetistas"
+    area: "Validação"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main a7564151.
+      Nenhum PR aberto no vtx-core ao produzir (o #628 da VTX-083
+      mesclou durante a leitura inicial e foi preservado);
+      VTX-158 e VTX-162, despachadas às frentes do ChatGPT, não
+      foram duplicadas. Pacote executável de preparação entregue
+      inteiro em knowledge/processos/programa-alpha.md: hipóteses,
+      critérios de seleção de 5 a 10 projetistas com ficha de
+      triagem, fluxo de recrutamento com portão de ativação,
+      convite modelo sintético com campos a confirmar, termo de
+      teste modelo em minuta não vigente, roteiro de sessões 0 a 4,
+      planilha de métricas modelo (tempo com/sem IA, uso pelo
+      contratante, colaboração; exemplo sintético, ausência como
+      não medido), decisão seguir/pivotar/parar e checklist de
+      ativação com donos. Teste de contrato
+      tests/test_vtx161_programa_alpha.py, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-161-programa-alpha-2026-12-17.md,
+      catálogo documental com 1 registro experimental (141
+      registros, 130 completos, 11 pendentes, 0 sem registro;
+      contagens históricas atualizadas), exclusão justificada em
+      roteamento.json, linha de intenção e documento 121 no INDEX.
+      Status aguardando preservado no mestre e neste diário:
+      falta gatilho comercial e decisão do Samuel (tarefa adiada
+      até 3 clientes pagantes), termo revisado por advogado
+      alinhado à VTX-160, produto testável por terceiros e turma
+      real com sessões e métricas; dependência VTX-084 segue
+      a fazer no mestre, com o documento do fluxo reusado.
+      ROADMAP sem diff esperado (status, título e entregável
+      inalterados), paridade do gerador a conferir na revisão.
+      Sem A2 executado, custo, publicação, convite, contato com
+      projetista, segredo ou dado real/pessoal. Produtor não
+      mescla nem revisa o próprio PR.

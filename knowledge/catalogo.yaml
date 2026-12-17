@@ -2524,3 +2524,20 @@ documentos:
       - knowledge/seguranca/lgpd-compliance.md
       - knowledge/seguranca/lgpd-por-projeto.md
       - docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md
+  - caminho: knowledge/processos/programa-alpha.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 90
+    evidencia: "VTX-161 parcial nomeada em 2026-12-17: pacote de preparação do programa alpha entregue com teste de contrato tests/test_vtx161_programa_alpha.py e evidência em docs/evidencias/vtx-161-programa-alpha-2026-12-17.md. Experimental porque o programa não foi ativado: gatilho comercial, termo revisado por advogado, produto testável e turma real de 5 a 10 projetistas seguem pendentes com o Samuel."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Preparação do programa alpha: critérios de seleção, recrutamento, convite e termo modelos, roteiro, planilha de métricas e checklist de ativação."
+      quando: "Ao preparar ou ativar validação alpha com projetistas, após decisão comercial do Samuel."
+      nao_carregar_por_padrao: "Não carregar fora da preparação/ativação do alpha; estar no catálogo não autoriza convite, contato com projetista, coleta de dado real ou promessa comercial."
+    referencias:
+      - knowledge/processos/fluxos/entrevista-cliente.md
+      - knowledge/processos/metricas-software-house.md
+      - docs/evidencias/vtx-161-programa-alpha-2026-12-17.md
