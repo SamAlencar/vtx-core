@@ -1232,3 +1232,31 @@ tarefas:
       administrativa. ROADMAP sem diff esperado (status efetivo
       inalterado), regeneração só pelo gerador oficial. Produtor
       não mescla nem revisa o próprio PR.
+  - id: VTX-265
+    titulo: "INDEX da knowledge roteável por intenção"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-orquestrador"
+    notas: |
+      Reconciliação formal do fechamento, sem duplicar PR #656
+      VTX-162 em revisão nem produtores VTX-161/145/275 desta
+      rodada (PR #658 VTX-051 mesclou durante a produção);
+      frente ChatGPT
+      recusou o despacho 2x. Aceite já entregue e mesclado:
+      PR #180 (merge bfeadc45) e PR #181 (merge 92e142ea),
+      merged=true reverificados pela API, diário de 2026-12-13
+      concluído com CI e revisão independente aprovados na HEAD
+      final; o mestre seguia defasado em em andamento.
+      Reverificação na main 988c462c: 145 Markdown em knowledge
+      classificados integralmente em knowledge/roteamento.json
+      (33 roteáveis com intenção no top 3, 112 exclusões com
+      motivo), sem documento sem classificação. Mestre
+      reconciliado para concluído sem apagar histórico,
+      evidência e declaração de reuso em
+      docs/evidencias/vtx-265-reconciliacao-2026-12-17.md,
+      teste de contrato tests/test_vtx265_reconciliacao.py e
+      frequência do produtor. ROADMAP sem diff esperado (status
+      efetivo inalterado), regeneração só pelo gerador oficial.
+      Sem A2 executada, custo, publicação, segredo, dado real
+      ou pessoal ou mudança administrativa. Produtor não mescla
+      nem revisa o próprio PR.
