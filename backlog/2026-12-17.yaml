@@ -2762,3 +2762,37 @@ tarefas:
       (rodada 14:20) fechou variantes restantes do mesmo mecanismo:
       extra herdado não enumerável/símbolo, getter/proxy que lança com
       eco, URL sem esquema e invisíveis novos na chave do provedor.
+  - id: VTX-060
+    titulo: "Template de repositório de projeto"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência sobre a main
+      9d3781a9ec51b8bda58c559f7a2bcb673f9465fd, sem tocar PRs
+      #707/#708/#709, produtores VTX-057/058 nem frentes ChatGPT
+      VTX-061/087/088/089/138/191/226/233. Reverificação pela API:
+      mestre a fazer defasado, diário de 2026-12-11 já registrava
+      concluído (PR #96 mesclado, squash 65d2f4e), ROADMAP sem a
+      tarefa, nenhuma decisão sobre ela e diário de hoje sem entrada.
+      Lacunas reais de uso por agentes fechadas no esqueleto projeto
+      1.2.1: README/AGENTS não apontavam docs/instrucoes-de-uso.md
+      (entrada operacional) nem perfil/suporte/checklist, sem comando
+      local equivalente ao CI e com docs/memoria/ sem origem
+      esclarecida; .gitignore não ignorava chaves/credenciais comuns
+      (sondagem sintética com git check-ignore reproduziu
+      chave.pem/id_rsa/credentials.json/service-account.json livres);
+      CI do esqueleto sem timeout nem cancelamento de execução
+      superada. Correção nos mesmos arquivos, padrões com classes de
+      caixa sem reabrir credencial, contrato novo
+      tests/test_vtx060_template_projeto.py, evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-060-fechamento-template-2026-12-17.md,
+      mestre reconciliado para concluído, frequência do produtor e
+      ROADMAP sem diff esperado (paridade do gerador no gate
+      qualidade). Sem tocar VTX-061 (bootstrap), VTX-287 (instruções
+      do cliente) nem VTX-301 (contratos condicionais). Ruff
+      indisponível local e suíte completa só no CI, declarado. Sem A2
+      executada, custo, publicação, segredo, dado real ou pessoal ou
+      mudança administrativa; só sintético. Produtor não revisa nem
+      mescla o próprio PR; branch congelada após abrir.

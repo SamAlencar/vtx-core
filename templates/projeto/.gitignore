@@ -10,3 +10,22 @@ build/
 *.db
 *.sqlite
 .DS_Store
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+# Credenciais e chaves: nunca commitar (o hook gitleaks é a segunda trava).
+*.[Pp][Ee][Mm]
+*.[Kk][Ee][Yy]
+*.[Pp]12
+*.[Pp][Ff][Xx]
+*.[Pp][Kk][Cc][Ss]12
+*.[Kk][Ee][Yy][Ss][Tt][Oo][Rr][Ee]
+*.[Jj][Kk][Ss]
+id_rsa
+id_ed25519
+id_ecdsa
+[Cc]redentials.[Jj][Ss][Oo][Nn]
+*[Ss]ervice-[Aa]ccount*.[Jj][Ss][Oo][Nn]
+.aws/
+.ssh/
