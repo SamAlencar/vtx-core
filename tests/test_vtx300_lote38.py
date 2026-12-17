@@ -33,10 +33,10 @@ class TestVtx300Lote38(unittest.TestCase):
             linhas = list(csv.DictReader(arquivo))
 
         caminhos = [linha["caminho"] for linha in linhas]
-        self.assertEqual(len(pendentes), 12)
+        self.assertEqual(len(pendentes), 11)
         self.assertEqual(len(linhas), 104)
         self.assertEqual(len(caminhos), len(set(caminhos)))
-        # Matriz histórica de 104 = 12 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61 + 10 no lote 62 + 8 no lote 63.
+        # Matriz histórica de 104 = 11 pendentes + 6 promovidos no lote 53 + 7 no lote 54 + 9 no lote 55 + 2 no lote 56 + 10 no lote 57 + 10 no lote 58 + 10 no lote 59 + 10 no lote 60 + 10 no lote 61 + 10 no lote 62 + 8 no lote 63 + 1 no lote 64.
         promovidos_lote53 = {
             "knowledge/processos/pontos-de-aprovacao.md",
             "knowledge/engenharia/ia/medicao-tokens-byok.md",
@@ -151,7 +151,10 @@ class TestVtx300Lote38(unittest.TestCase):
             "knowledge/organizacao/papeis-de-agentes.md",
             "knowledge/processos/pesquisa-de-dominio.md",
         }
-        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62 | promovidos_lote63)
+        promovidos_lote64 = {
+            "knowledge/processos/fluxo-entre-agentes.md",
+        }
+        self.assertEqual(set(caminhos), pendentes | promovidos_lote53 | promovidos_lote54 | promovidos_lote55 | promovidos_lote56 | promovidos_lote57 | promovidos_lote58 | promovidos_lote59 | promovidos_lote60 | promovidos_lote61 | promovidos_lote62 | promovidos_lote63 | promovidos_lote64)
 
         contagens = Counter(linha["status"] for linha in linhas)
         self.assertEqual(

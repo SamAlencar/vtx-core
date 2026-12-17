@@ -102,8 +102,11 @@ documentos:
 
   - caminho: knowledge/processos/fluxo-entre-agentes.md
     tipo: processo
-    curadoria: pendente
-    evidencia: "Origem verificável: PR #220 (merge 661e96a), que alterou este SOP e adicionou testes. Isso comprova proveniência, não maturidade, proprietário ou data de revisão."
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-16"
+    revisar_em_dias: 30
+    evidencia: "Evidência retrospectiva verificável (decisão A2-2026-003 de Samuel em 2026-12-16): origem já registrada neste catálogo — PR #220 (merge 661e96a); VTX-010 concluída com evidência (PR #611, merge bc0ce56c, docs/evidencias/vtx-010-fechamento-sop-2026-12-16.md); tests/test_fluxo_entre_agentes.py existente na árvore e docs/evidencias/vtx-300-lote-64-evidencia-retrospectiva-2026-12-16.md; curadoria do lote 64 da VTX-300 em 2026-12-16, maturidade experimental — limite: SOP de passagem de trabalho entre agentes; não substitui revisão independente, CI verde, veredito na HEAD exata nem decisão A2 de Samuel."
     uso:
       classe: operacional
       carga: sob_demanda
