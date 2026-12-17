@@ -232,6 +232,41 @@ tarefas:
       administrativa; só sintético. ROADMAP sem diff esperado
       (status e contagem inalterados), regeneração só pelo gerador
       oficial.
+      Rodada seguinte em 2026-12-17 (produtor subagente, área
+      disjunta; sem duplicar VTX-091/VTX-097 nem frentes do
+      ChatGPT): sondagem adversarial sintética sobre as mains
+      7ac44e9a (núcleo) e bcc4db8d (acompanhamento) reproduziu
+      fail-open na fonte mesclada — enum/escopo em lista/mapa YAML
+      escapava como TypeError/traceback no gerador, escopo sem
+      ação/longo/aos milhares, nome com credencial em formato
+      usual/telefone/controle/bidi na saída privada, catálogo cru
+      (URL externa, campo de credencial, id duplicado) e carimbo
+      livre em construir_conexoes e, na aba, ids fora do padrão,
+      nome sensível, carimbo livre, fonte sem teto e fixture
+      sintética declarando conexão ativa em produção. Correção
+      fail-closed no SamAlencar/vtx-acompanhamento PR #25, HEAD
+      2fb86eb8d5e3521d2fa48c4fa5638bf61df437f8 sobre main
+      bcc4db8d, CI 2/2 verde nessa HEAD exata, aguardando revisão
+      independente (cadeia: acompanhamento antes do núcleo;
+      abertura do PR retornou HTTP 500 repetido da API por alguns
+      minutos antes de suceder nesta HEAD): erro nomeado para
+      enum/escopo não textual, escopo recurso:ação até 100 e 80
+      caracteres, texto exibido sem controle/bidi nem padrões
+      sensíveis sem eco, validação do catálogo reusada em
+      construir_conexoes, carimbo ISO com fuso, leitura limitada
+      ao teto + 1 byte e, na aba, mesmos tetos/padrões, ids no
+      padrão e sintética sem ativa; contrato e evidência com
+      declaração de reuso naquele repositório, fixture inalterada,
+      gerador 15/15 e aba 11/11 locais, ruff indisponível local
+      (declarado). Evidência com declaração de reuso em
+      docs/evidencias/vtx-118-endurecimento-fonte-2026-12-17.md.
+      VTX-118 segue parcial nomeada em andamento: alimentar com
+      manifestos reais atrás do Access e publicação
+      protegida/teste negativo da VTX-096 (dono Samuel), após a
+      concepção etapa 2. Sem A2, custo, publicação, dado
+      real/pessoal, segredo ou mudança administrativa; só
+      sintético. ROADMAP sem diff esperado (status e contagem
+      inalterados), regeneração só pelo gerador oficial.
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"

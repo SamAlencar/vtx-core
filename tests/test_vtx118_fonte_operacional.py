@@ -46,6 +46,20 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertIn("bcc4db8d", evidencia)
         self.assertIn("VTX-096 (dono Samuel)", evidencia)
 
+    def test_evidencia_endurecimento_fonte(self) -> None:
+        evidencia = (
+            RAIZ / "docs" / "evidencias"
+            / "vtx-118-endurecimento-fonte-2026-12-17.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("parcial nomeada", evidencia)
+        self.assertIn("Declaração de reuso", evidencia)
+        self.assertIn("2fb86eb8d5e3521d2fa48c4fa5638bf61df437f8", evidencia)
+        self.assertIn("VTX-096 (dono Samuel)", evidencia)
+        mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
+        trecho = mestre.split("- id: VTX-118", 1)[1].split("- id: VTX-093", 1)[0]
+        self.assertIn("vtx-acompanhamento PR #25", trecho)
+        self.assertIn("status: em andamento", trecho)
+
     def test_frequencia_do_produtor_registrada(self) -> None:
         linhas = (
             RAIZ / "registro" / "frequencia-acesso" / "2026-12.jsonl"
@@ -58,6 +72,9 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         )
         self.assertEqual(
             ids.count("2026-12-17-vtx-118-revisor-catalogo-json-duplicado"), 1
+        )
+        self.assertEqual(
+            ids.count("2026-12-17-vtx-118-produtor-endurecimento-fonte"), 1
         )
 
 
