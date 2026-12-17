@@ -204,6 +204,26 @@ class TestAmbienteProdutoWebNext(unittest.TestCase):
                 alterado.update(mutacao)
                 self.assertTrue(validar_ambiente(alterado, "web-next"))
 
+    def test_perfil_med_hub_valida_o_produto_real(self):
+        # VTX-062 rodada 2026-12-17: o arquivo do med-hub é a cópia do
+        # template com o name do produto; só o perfil med-hub aceita.
+        dados = self.ambiente_produto()
+        dados["name"] = "4medco-med-hub"
+        self.assertEqual(validar_ambiente(dados, "med-hub"), [])
+        self.assertTrue(validar_ambiente(dados, "web-next"))
+        self.assertTrue(validar_ambiente(self.ambiente_produto(), "med-hub"))
+        for mutacao in (
+            {"install": "npm install"},
+            {"install": dados["install"] + " && npm run test:e2e"},
+            {"egressAllowlist": ["registry.npmjs.org", "cdn.playwright.dev"]},
+            {"disableAllMcpServers": False},
+            {"name": "web-next"},
+        ):
+            with self.subTest(mutacao=mutacao):
+                alterado = copy.deepcopy(dados)
+                alterado.update(mutacao)
+                self.assertTrue(validar_ambiente(alterado, "med-hub"))
+
     def test_template_inventariado_e_versionado(self):
         inventario = json.loads(
             (RAIZ / "templates" / "INVENTARIO.json").read_text(encoding="utf-8")

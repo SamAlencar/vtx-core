@@ -116,7 +116,6 @@ teste de contrato desta tarefa.
 - Sem A2 executado, custo, publicação nova, segredo, dado real ou pessoal, e
   sem mudança administrativa/visibilidade.
 
-
 ## Atualização executável — descarte de marcadores vazios (17/12/2026)
 
 Na conferência da `main` `b433a2f62b765f75e0c77b2b86c0f5026ad04197`, os três itens classificados no
@@ -154,3 +153,13 @@ VTX-285; não altera repositórios de produto nem a configuração administrativ
 VTX-187 permanece `em andamento`, com bloqueio nomeado de Samuel para os
 19 documentos internos. ROADMAP não foi editado: o status efetivo não mudou;
 qualquer regeneração continua exclusiva de `scripts/gerar_roadmap.py`.
+
+## Correção do revisor independente
+
+Na HEAD despachada `2d2848a7`, o CI ficou vermelho só em
+`lint-markdown` (MD012, linha em branco dupla nesta evidência) e no
+`ci-required` em consequência. O revisor removeu a linha extra,
+sincronizou o PR com a `main` pós-VTX-062 (PR #644 mesclado; união de
+diário, mestre e frequência sem reversão, ROADMAP sem diff) e
+registrou a frequência do revisor, sem ampliar o escopo. VTX-187
+segue parcial nomeada pelo bloqueio de Samuel acima.
