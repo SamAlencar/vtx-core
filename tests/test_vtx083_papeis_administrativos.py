@@ -103,7 +103,8 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
                 f"knowledge/papeis/administrativos/{arquivo}", excluidos
             )
         indice = texto(ROOT / "knowledge/INDEX.md")
-        self.assertIn("papeis/administrativos/README.md", indice)
+        for arquivo in ["README.md", *PAPEIS]:
+            self.assertIn(f"papeis/administrativos/{arquivo}", indice)
 
     def test_backlog_parcial_nomeada_uma_entrada(self):
         mestre = yaml.safe_load(texto(ROOT / "backlog/projeto.yaml"))
