@@ -177,11 +177,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 16
-  status: a fazer
+  status: concluído
   entregavel: knowledge/processos/fluxos/entrevista-cliente.md
   depende_de:
   - VTX-066
-  notas: 'Pedido do Samuel em 2026-10-16: furar a fila (antes do VTX-072) para aplicar a entrevista a ele e iniciar o piloto plataforma-projetos. Prioridade 16 empata com VTX-071 (já concluída), evitando renumerar as demais.'
+  notas: 'Pedido do Samuel em 2026-10-16: furar a fila (antes do VTX-072) para aplicar a entrevista a ele e iniciar o piloto plataforma-projetos. Prioridade 16 empata com VTX-071 (já concluída), evitando renumerar as demais. Reconciliação 2026-12-17: VTX-084 já constava concluída no diário de 2026-10-16 e a dependência VTX-066 no diário de 2026-10-11 (status efetivo; ROADMAP já excluía as duas), com o mestre defasado em a fazer. Entregável reverificado e lacunas fechadas (contrato triagem/entrevista/PRD sem duplicar, adaptação do roteiro fora do piloto, portões do Samuel sem compromisso de preço/prazo/escopo, consentimento e dados pessoais no registro, critérios de conclusão e riscos típicos), com teste de contrato e evidência docs/evidencias/vtx-084-entrevista-cliente-2026-12-17.md. Defasagem do mestre da VTX-066 é da frente dona; triagem.md não foi tocado.'
 - id: VTX-130
   titulo: 'Pesquisa de domínio e base de conhecimento do projeto do cliente'
   fase: F1
