@@ -562,7 +562,9 @@ progress{width:100%;height:1.1rem}
 .pular:focus{position:static}
 @media (max-width:40rem){.opcoes{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.etapa[hidden],section[hidden],fieldset[hidden],#acoes-exportar[hidden],#avancar[hidden]{display:none}
+.etapa[hidden],section[hidden],fieldset[hidden],#acoes-exportar[hidden],#avancar[hidden],#exportacao-manual[hidden]{display:none}
+#exportacao-manual{border:2px solid var(--destaque);border-radius:.6rem;padding:1rem;margin:1.2rem 0}
+#conteudo-exportado{width:100%;min-height:14rem;font-family:ui-monospace,monospace;font-size:.85rem}
 #lista-etapas{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0}
 #lista-etapas li{border:1px solid var(--borda);border-radius:2rem;padding:.3rem .8rem}
 #lista-etapas li.atual{background:var(--destaque);color:#fff;font-weight:700}
@@ -708,12 +710,38 @@ function markdown(dados){
   linhas.push("");
   return linhas.join("\\n");
 }
+function mostrarConteudo(nome,conteudo){
+  var painel=document.getElementById("exportacao-manual");
+  var area=document.getElementById("conteudo-exportado");
+  document.getElementById("nome-exportado").textContent=nome;
+  area.value=conteudo;painel.hidden=false;
+  if(painel.scrollIntoView){painel.scrollIntoView({block:"nearest"});}
+  return area;
+}
 function baixar(nome,conteudo,tipo){
-  var blob=new Blob([conteudo],{type:tipo});
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement("a");a.href=url;a.download=nome;
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  mostrarConteudo(nome,conteudo);
+  try{
+    var blob=new Blob([conteudo],{type:tipo});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download=nome;
+    a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+    return true;
+  }catch(e){return false;}
+}
+function copiarConteudo(nome,conteudo,rotulo){
+  var area=mostrarConteudo(nome,conteudo);
+  function feito(){status(rotulo+" copiado. Se preferir, o conteúdo também está exibido abaixo.");}
+  function manual(){
+    area.focus();area.select();
+    var ok=false;
+    try{ok=document.execCommand("copy");}catch(e){ok=false;}
+    if(ok){feito();}
+    else{status("Não foi possível copiar automaticamente; o conteúdo está selecionado abaixo para copiar manualmente.");}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(conteudo).then(feito,manual);
+  }else{manual();}
 }
 function mostrarErros(faltam){
   var caixa=document.getElementById("erros");
@@ -734,35 +762,28 @@ function preparar(){
   caixa.classList.remove("visivel");return dados;
 }
 function status(msg){document.getElementById("status").textContent=msg;}
-document.getElementById("baixar-json").addEventListener("click",function(){
+function exportar(formato,acao){
   var dados=preparar();if(!dados){return;}
-  registrar("exportou-json","");
+  registrar(acao==="copiar"?"copiou-"+formato:"exportou-"+formato,"");
   dados.trilha_assistente=trilha;
-  baixar(dados.formulario+"-respostas.json",JSON.stringify(dados,null,2),"application/json");
-  status("JSON exportado: artefato de decisão da concepção, com a trilha das etapas.");
-});
-document.getElementById("baixar-md").addEventListener("click",function(){
-  var dados=preparar();if(!dados){return;}
-  registrar("exportou-markdown","");
-  dados.trilha_assistente=trilha;
-  baixar(dados.formulario+"-respostas.md",markdown(dados),"text/markdown");
-  status("Markdown exportado: artefato de decisão da concepção, com a trilha das etapas.");
-});
-document.getElementById("copiar-md").addEventListener("click",function(){
-  var dados=preparar();if(!dados){return;}
-  registrar("copiou-markdown","");
-  dados.trilha_assistente=trilha;
-  var texto=markdown(dados);
-  function feito(){status("Markdown copiado.");}
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(texto).then(feito,function(){fallback();});
-  }else{fallback();}
-  function fallback(){
-    var area=document.createElement("textarea");area.value=texto;
-    document.body.appendChild(area);area.select();
-    try{document.execCommand("copy");feito();}catch(e){status("Copiar não foi possível; use o download.");}
-    area.remove();
-  }
+  var json=formato==="json";
+  var nome=dados.formulario+"-respostas."+(json?"json":"md");
+  var conteudo=json?JSON.stringify(dados,null,2):markdown(dados);
+  var rotulo=json?"JSON":"Markdown";
+  if(acao==="copiar"){copiarConteudo(nome,conteudo,rotulo);return;}
+  var tentou=baixar(nome,conteudo,json?"application/json":"text/markdown");
+  status(tentou
+    ?"Download do "+rotulo+" solicitado. Se o arquivo não baixar neste aparelho, copie o conteúdo exibido abaixo."
+    :"Download não foi possível neste contexto; copie o conteúdo exibido abaixo.");
+}
+document.getElementById("baixar-json").addEventListener("click",function(){exportar("json","baixar");});
+document.getElementById("baixar-md").addEventListener("click",function(){exportar("markdown","baixar");});
+document.getElementById("copiar-json").addEventListener("click",function(){exportar("json","copiar");});
+document.getElementById("copiar-md").addEventListener("click",function(){exportar("markdown","copiar");});
+document.getElementById("selecionar-exportado").addEventListener("click",function(){
+  var area=document.getElementById("conteudo-exportado");
+  area.focus();area.select();
+  status("Conteúdo selecionado; copie com o comando do seu aparelho.");
 });
 document.querySelectorAll(".ordenacao").forEach(function(lista){
   function renumerar(){
@@ -1166,8 +1187,18 @@ def gerar_html(config: dict) -> str:
         '<div class="acoes" id="acoes-exportar">'
         '<button type="button" id="baixar-json">Baixar respostas (JSON)</button>'
         '<button type="button" id="baixar-md">Baixar respostas (Markdown)</button>'
+        '<button type="button" class="secundario" id="copiar-json">Copiar JSON</button>'
         '<button type="button" class="secundario" id="copiar-md">Copiar Markdown</button>'
         "</div>\n"
+        '<section id="exportacao-manual" hidden aria-label="Conteúdo exportado">'
+        "<h2>Conteúdo exportado: <span id=\"nome-exportado\"></span></h2>"
+        "<p>Se o download não funcionar neste aparelho, copie o conteúdo "
+        "abaixo e envie ao gestor. Nada foi perdido.</p>"
+        '<label for="conteudo-exportado">Respostas exportáveis</label>'
+        '<textarea id="conteudo-exportado" readonly></textarea>'
+        '<div class="acoes"><button type="button" class="secundario" '
+        'id="selecionar-exportado">Selecionar tudo</button></div>'
+        "</section>\n"
         '<p id="status" aria-live="polite"></p>\n'
         "</main>\n"
         f'<script type="application/json" id="regras-assistente">{regras_json}</script>\n'
