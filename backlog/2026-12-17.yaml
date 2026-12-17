@@ -3035,3 +3035,42 @@ tarefas:
       administrativa; sondagens só com sintético. Produtor não revisa
       nem mescla o próprio PR; fechamento sujeito a CI verde e
       veredito independente na HEAD final exata.
+  - id: VTX-058
+    titulo: "Regras por assunto com globs: frontend/mobile e segurança"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência sobre a main
+      fea5d8a1bc5ee784541324106dbc95c021ef23ce (reverificação inicial na main
+      9d3781a9ec51b8bda58c559f7a2bcb673f9465fd e sincronização em união antes
+      de abrir, sem reversão), área disjunta dos PRs #707/#709/#710/#711, dos
+      produtores VTX-057/060 e das frentes ChatGPT. Reverificação pela API do
+      helper: mestre em a fazer defasado, entregável
+      .cursor/rules/assuntos/frontend-seguranca.mdc na main, diário de
+      2026-12-11 concluído (PR #90 mesclado, merge
+      a4b4c3cc4c38bd7cf417be9a4c6b630f441a26bf, merged=true reverificado),
+      ROADMAP de pendentes sem a VTX-058 (status efetivo já concluído) e
+      nenhuma menção em backlog/decisoes.yaml. Lacunas reais de uso por
+      agentes, reproduzidas só com sondagem sintética sobre a árvore: os globs
+      não alcançavam templates/web-next/lib/supabase-admin.ts (cliente
+      service_role), lib/supabase.ts, modulos/auth-supabase/,
+      supabase/functions/ nem supabase/config.toml, nem
+      tailwind/postcss/middleware/proxy; o texto não tinha o portão de
+      concepção de UI, sessão web com cookie e CSRF, proibição de token em
+      localStorage/AsyncStorage, redirect/deep link por lista permitida nem
+      teste negativo A×B como portão de merge. Correção na mesma regra (29
+      linhas, opt-in) e no espelho Copilot em paridade de globs e corpo,
+      contrato reforçado em tests/test_regras_assunto_frontend_seguranca.py,
+      evidência com declaração de reuso em docs/evidencias/vtx-058-fechamento-
+      frontend-seguranca-2026-12-17.md, mestre reconciliado para concluído e
+      frequência do produtor. ROADMAP sem diff esperado: status efetivo,
+      título e entregável não mudam; paridade do gerador no gate qualidade.
+      Limites fora do aceite, com dono: cópia da regra no repositório do
+      cliente e ressincronização (VTX-236, com VTX-060) e uso real no
+      Cursor/VS Code do Samuel (piloto VTX-279). Sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal ou mudança administrativa; só
+      sintético. Produtor não revisa nem mescla o próprio PR; branch congelada
+      após abrir. Revisor sincroniza em união sem reversão se
+      #707/#709/#710/#711 mesclarem antes (mestre, diário e frequência),
+      aguarda CI integral na HEAD final exata e dá veredito.
