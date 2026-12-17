@@ -688,6 +688,54 @@ tarefas:
       revisão. Nenhuma configuração administrativa alterada; sem
       custo, publicação, segredo ou dado real. Produtor não
       mescla nem revisa o próprio PR.
+  - id: VTX-227
+    titulo: "Separar a identidade do revisor de IA no portão de merge"
+    area: "Processo"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada avançada (não concluída) sobre a main 637cc5c9
+      do vtx-core; PRs abertos #638 VTX-030 e #639 VTX-250 em áreas
+      disjuntas e #637 VTX-172 já mesclado na base, sem duplicação.
+      Aceite conferido no mestre e na evidência de 2026-12-16: a
+      allowlist VTX_REVISOR_LOGINS já existia; faltava o restante
+      executável sem criar conta/identidade/credencial nem mudar
+      ruleset/proteção. Estado conferido pela API antes de escrever:
+      main protegida, ruleset 29515867 ativo com
+      required_approving_review_count=0,
+      require_code_owner_review=false,
+      dismiss_stale_reviews_on_push=false e allow_auto_merge=false,
+      sem nenhuma alteração administrativa. Pacote entregue inteiro
+      em scripts/mesclar_pr.sh: modo de ativação fail-closed
+      VTX_EXIGIR_IDENTIDADE_REVISOR=1 (sem allowlist recusa em vez
+      de cair para a fase atual; valor inválido recusa), allowlist
+      só com o autor recusada como erro de configuração, review
+      formal APPROVED/CHANGES_REQUESTED da identidade revisora com
+      commit_id igual à HEAD exata na mesma fila do comentário de
+      veredito (COMMENTED não conta como review formal) (stale, DISMISSED e PENDING fora; linha de veredito
+      no corpo prevalece e o aval delegado em PR sensível não é
+      substituído por aprovação formal), ordenação por
+      updated_at/submitted_at para edição valer na posição da
+      edição. Roteiro de ativação conta dedicada x GitHub App, com
+      recomendação, permissões mínimas, cofre, variáveis, ensaio de
+      aceite/recusa, ordem segura com VTX-172/250 e reversão, em
+      knowledge/processos/porta-para-producao.md §3; AGENTS.md
+      alinhado; 36 testes em tests/test_mesclar_pr.py (14 novos,
+      stub gh sem rede/conta real); evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-227-identidade-revisor-ativacao-2026-12-17.md.
+      Mestre e diário mantêm em andamento; ROADMAP somente pelo
+      gerador oficial, paridade byte a byte sem diff (35
+      pendentes). Ruff indisponível no ambiente do produtor
+      (declarado; lint do CI na HEAD exata). Falta só o ato A2 de
+      Samuel, com VTX-172/250: criar/configurar a identidade do
+      revisor, definir VTX_REVISOR_LOGINS e
+      VTX_EXIGIR_IDENTIDADE_REVISOR=1 no ambiente do verificador,
+      registrar evidência real de aceite/recusa e só depois ligar
+      a trava do ruleset. Sem A2 executado, custo, conta nova,
+      segredo, dado pessoal, publicação ou mudança administrativa.
+      Classe sensível: etiqueta precisa do Samuel. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"
