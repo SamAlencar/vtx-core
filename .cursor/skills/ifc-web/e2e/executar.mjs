@@ -20,13 +20,17 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
-const TIMEOUT_MS = 90_000;
+const TIMEOUT_MS = 240_000;
 
 // Rota pública -> arquivo local + content-type. Nada fora desta lista é
 // servido: caminho desconhecido é 404 registrado e reprova o harness.
 export const ROTAS = {
   "/": ["e2e/pagina.html", "text/html; charset=utf-8"],
   "/pagina.mjs": ["e2e/pagina.mjs", "text/javascript; charset=utf-8"],
+  "/gerar-modelo-sintetico.mjs": [
+    "e2e/gerar-modelo-sintetico.mjs",
+    "text/javascript; charset=utf-8",
+  ],
   "/visualizador.js": ["dist/visualizador.js", "text/javascript; charset=utf-8"],
   "/wasm/web-ifc.wasm": ["dist/public/wasm/web-ifc.wasm", "application/wasm"],
   "/worker/worker.mjs": ["dist/public/worker/worker.mjs", "text/javascript; charset=utf-8"],
@@ -115,6 +119,43 @@ export function validarResultado(resultado, requisicoes, origem) {
   const renderizado = etapa("renderizado");
   if (!renderizado?.webgl || !(renderizado.pixelsNaoFundo > 50)) {
     problemas.push("renderizar: canvas sem geometria visível nos pixels");
+  }
+  // VTX-152: desempenho 3D e diff visual em escala sintética (2 mil e
+  // 10 mil paredes). Fail-closed em evidência, não em fluidez de GPU: o
+  // CI renderiza por software, então o teto de p95 só reprova travamento.
+  const desempenho = etapa("desempenho-diff-visual");
+  const escalas = desempenho?.escalas;
+  if (!Array.isArray(escalas) || escalas.length !== 2) {
+    problemas.push("desempenho VTX-152: escalas sintéticas ausentes");
+  } else {
+    for (const escala of escalas) {
+      const rotulo = `desempenho VTX-152 (${escala?.total} paredes)`;
+      if (!(escala?.bytesIfc > 0) || !(escala?.carregarMs > 0)) {
+        problemas.push(`${rotulo}: carga sem evidência`);
+      }
+      for (const categoria of ["alterados", "adicionados", "removidos"]) {
+        if (
+          !Number.isInteger(escala?.esperados?.[categoria]) ||
+          escala.esperados[categoria] <= 0 ||
+          escala?.destacados?.[categoria] !== escala.esperados[categoria]
+        ) {
+          problemas.push(
+            `${rotulo}: diff visual ${categoria} destacou ` +
+              `${escala?.destacados?.[categoria]} de ${escala?.esperados?.[categoria]}`,
+          );
+        }
+      }
+      if (!(escala?.quadros?.quadros >= 30) || !(escala?.quadros?.p95Ms > 0)) {
+        problemas.push(`${rotulo}: quadros de órbita sem evidência`);
+      } else if (escala.quadros.p95Ms > 1000) {
+        problemas.push(
+          `${rotulo}: p95 de quadro ${escala.quadros.p95Ms} ms indica travamento`,
+        );
+      }
+      if (!(escala?.desenho?.triangulos > 0) || !(escala?.pixels?.coresDistintas >= 4)) {
+        problemas.push(`${rotulo}: desenho/pixels do diff visual sem evidência`);
+      }
+    }
   }
   const { externas } = classificarRequisicoes(
     requisicoes.map((r) => r.url),
