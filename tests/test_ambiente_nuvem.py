@@ -10,9 +10,12 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from validar_ambiente_nuvem import validar_ambiente
+from validar_ambiente_nuvem import main, validar_ambiente
 
 AMBIENTE = RAIZ / ".cursor" / "environment.json"
+AMBIENTE_PRODUTO = (
+    RAIZ / "templates" / "web-next" / ".cursor" / "environment.json"
+)
 DOC = RAIZ / "knowledge" / "processos" / "ambiente-agentes-nuvem.md"
 
 
@@ -141,6 +144,9 @@ class TestAmbienteNuvem(unittest.TestCase):
             "med-hub",
             "VTX-279",
             "Python 3.12",
+            "Node 24",
+            "registry.npmjs.org",
+            "templates/web-next/.cursor/environment.json",
         ):
             self.assertIn(trecho, texto)
         index = (RAIZ / "knowledge" / "INDEX.md").read_text(encoding="utf-8")
@@ -150,6 +156,72 @@ class TestAmbienteNuvem(unittest.TestCase):
         )
         caminhos = {item["caminho"] for item in roteamento["documentos"]}
         self.assertIn("knowledge/processos/ambiente-agentes-nuvem.md", caminhos)
+
+
+class TestAmbienteProdutoWebNext(unittest.TestCase):
+    """VTX-062: perfil do template de produto (med-hub), mesmo fail-closed."""
+
+    def ambiente_produto(self) -> dict:
+        return json.loads(AMBIENTE_PRODUTO.read_text(encoding="utf-8"))
+
+    def test_environment_do_template_e_valido_no_perfil_web_next(self):
+        dados = self.ambiente_produto()
+        self.assertEqual(validar_ambiente(dados, "web-next"), [])
+        # Perfil trocado não passa: política é exata por perfil.
+        self.assertTrue(validar_ambiente(dados, "vtx-core"))
+        self.assertTrue(validar_ambiente(ambiente_valido(), "web-next"))
+        self.assertTrue(validar_ambiente(dados, "perfil-inventado"))
+        # Revisão: perfil/campo recusado nunca é ecoado (pode ser segredo).
+        segredo = "gh" + "p_" + "B" * 30
+        self.assertNotIn(segredo, " ".join(validar_ambiente(dados, segredo)))
+        com_campo = copy.deepcopy(dados)
+        com_campo[segredo] = True
+        self.assertNotIn(
+            segredo, " ".join(validar_ambiente(com_campo, "web-next"))
+        )
+        # Revisão: CLI falha fechado com argumento extra/desconhecido.
+        self.assertEqual(main(["a.json", "b.json"]), 2)
+        self.assertEqual(main(["--desconhecido"]), 2)
+        self.assertEqual(main(["--perfil", "web-next", "--perfil", "vtx-core"]), 2)
+
+    def test_install_do_produto_travado_e_sem_e2e(self):
+        dados = self.ambiente_produto()
+        self.assertTrue(dados["install"].startswith("npm ci"))
+        self.assertNotIn("playwright", dados["install"])
+        for mutacao in (
+            {"install": "npm install"},
+            {"install": dados["install"] + " && npm run test:e2e"},
+            {"install": "npm ci --registry https://exemplo.invalid"},
+            {"baseInstall": "npm install -g npm@11"},
+            {"egressAllowlist": ["registry.npmjs.org", "cdn.playwright.dev"]},
+            {"egressAllowlist": ["*"]},
+            {"name": "4medco-med-hub"},
+            {"disableAllMcpServers": False},
+            {"terminals": [{"name": "web", "command": "npm run dev"}]},
+        ):
+            with self.subTest(mutacao=mutacao):
+                alterado = copy.deepcopy(dados)
+                alterado.update(mutacao)
+                self.assertTrue(validar_ambiente(alterado, "web-next"))
+
+    def test_template_inventariado_e_versionado(self):
+        inventario = json.loads(
+            (RAIZ / "templates" / "INVENTARIO.json").read_text(encoding="utf-8")
+        )
+        web = inventario["templates"]["web"]
+        self.assertIn(
+            ".cursor/environment.json",
+            web["arquivos_versionados_individualmente"],
+        )
+        versao = (
+            RAIZ / "templates" / "web-next" / "VERSION"
+        ).read_text(encoding="utf-8").strip()
+        self.assertEqual(web["versao"], versao)
+        changelog = (
+            RAIZ / "templates" / "web-next" / "CHANGELOG.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn(f"## {versao}", changelog)
+        self.assertIn("environment.json", changelog)
 
 
 if __name__ == "__main__":

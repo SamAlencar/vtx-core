@@ -1,0 +1,13 @@
+{
+  "$schema": "https://www.cursor.com/schemas/environment.schema.json",
+  "name": "web-next",
+  "platform": "ubuntu",
+  "baseInstall": "test \"$(node --version | cut -d. -f1)\" = \"v24\" && npm --version",
+  "install": "npm ci && npm run typecheck && npm test",
+  "disableAllMcpServers": true,
+  "egressMode": "network_settings_only",
+  "egressAllowlist": [
+    "registry.npmjs.org"
+  ],
+  "enable_testing": false
+}
