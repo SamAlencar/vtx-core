@@ -1,0 +1,38 @@
+{
+  "versao": 1,
+  "id": "2027-01-01-vtx-000-produtor",
+  "data": "2027-01-01",
+  "tarefa": "VTX-000",
+  "projeto": "projeto-exemplo",
+  "papel": "produtor",
+  "origem": "declarado",
+  "pr": 1,
+  "resultado": "pr_aberto",
+  "fonte": null,
+  "arquivos": [
+    {
+      "caminho": "knowledge/processos/fluxo-entre-agentes.md",
+      "tipo": "knowledge",
+      "uso": "reaproveitado",
+      "utilidade": "util"
+    },
+    {
+      "caminho": "scripts/arsenal/medir_uso.py",
+      "tipo": "script",
+      "uso": "consultado",
+      "utilidade": "neutro"
+    }
+  ],
+  "lacunas": [
+    {
+      "tipo": "desatualizado",
+      "procurado": "exemplo de lacuna sintetica",
+      "descricao": "Fixture sintética; não é acesso real."
+    }
+  ],
+  "sucesso_fluxo": {
+    "desfecho_tarefa": "em_andamento",
+    "ci": "desconhecido",
+    "retrabalho_revisao": null
+  }
+}

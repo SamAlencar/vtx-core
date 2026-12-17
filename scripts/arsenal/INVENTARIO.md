@@ -1,7 +1,7 @@
 # Inventário do arsenal de scripts
 
 > VTX-076 · F10 — Automação  
-> Estado: inventário inicial e instrumento reprodutível entregues parcialmente; frequência real e economia de tokens aguardam coleta empírica.
+> Estado: inventário inicial, instrumento reprodutível e registro declarado de frequência de acesso entregues parcialmente; coleta empírica até 2027-01-13 e economia de tokens aguardam amostra.
 
 ## Objetivo e método
 
@@ -36,6 +36,39 @@ O relatório JSON separa commits por arquivo, invocações explicitamente regist
 - Linhas inválidas, fontes ausentes/não versionadas e comparações sem base são excluídas e contabilizadas. Nenhum texto de prompt, payload, identificador de cliente ou dado pessoal deve ser registrado.
 
 O histórico Git é contado com `git log` para os três arquivos de referência e permanece em coluna distinta. O instrumento não interpreta telemetria local ignorada pelo Git nem presume que uma mudança de código executou a rotina. A telemetria existente em `core/agente/telemetria.py` mede tokens/custo por execução, mas seus arquivos JSONL operacionais são ignorados pelo Git e não contêm, por si, o nome da rotina do arsenal; portanto não constituem evidência versionada suficiente para esta medição.
+
+## Frequência de acesso a arquivos (2026-12-16)
+
+Decisão de Samuel em 2026-12-16: controlar a frequência de acesso dos
+agentes aos arquivos (skills, knowledge, scripts, templates, prompts) para
+identificar lacunas, arquivos desnecessários, consistência do fluxo,
+melhorias nos prompts, aproveitamento de recursos, eficiência e
+coordenação. O instrumento do PR #335 foi **estendido**, não duplicado:
+`medir_uso.py` ganhou validação de esquema, leitura dos registros e
+agregador de frequência, mantendo separadas as séries de manutenção Git,
+invocações, tokens e acesso declarado.
+
+- Registro leve e obrigatório por execução/PR em
+  `registro/frequencia-acesso/AAAA-MM.jsonl`, com esquema em
+  `registro/frequencia-acesso/esquema.json` e regras no README do registro:
+  tarefa, projeto, papel, arquivos com tipo, uso (reaproveitado ou só
+  consultado) e utilidade, lacunas (não achou, desatualizado, incompleto,
+  conflitante), resultado e sucesso do fluxo (desfecho da tarefa, CI,
+  retrabalho de revisão). Sem dado pessoal nem segredo. Contrato
+  consumível pela plataforma de acompanhamento (F11, VTX-087/VTX-089),
+  fragmentável por projeto e papel, com fixture sintética em
+  `registro/frequencia-acesso/fixture-sintetica.exemplo.json`.
+- Agregador: `python scripts/arsenal/medir_uso.py --formato markdown`
+  (frequência por arquivo/tipo/papel, reaproveitamento por tarefa, lacunas
+  recorrentes, universo sem acesso registrado, cobertura e viés).
+- Obrigação incorporada ao SOP
+  (`knowledge/processos/fluxo-entre-agentes.md` §3.3), aos prompts
+  `executar-tarefa` e `revisar-pr` e aos papéis Orquestrador/Revisor, com
+  teste de contrato.
+- Primeiro relatório real, com cobertura parcial declarada (4
+  retrospectivos com fonte + 1 declarado), em
+  `docs/evidencias/vtx-076/primeiro-relatorio-frequencia-2026-12-16.md`.
+  Acesso passado sem evidência versionada não foi reconstruído.
 
 ## Período de coleta
 
@@ -74,7 +107,8 @@ O histórico Git é contado com `git log` para os três arquivos de referência 
 - [x] Inventário inicial e rotinas candidatas documentados.
 - [x] Instrumento reprodutível com validação de fontes versionadas e testes determinísticos.
 - [x] Amostra inicial do histórico Git com SHAs completos.
-- [ ] Coletar invocações reais e comparações de tokens no período **15/12/2026 a 13/01/2027**.
+- [x] Registro declarado de frequência de acesso por execução, com esquema, agregador, testes e obrigação nos prompts/SOP (2026-12-16).
+- [ ] Coletar invocações reais, registros de acesso e comparações de tokens no período **15/12/2026 a 13/01/2027**.
 - [ ] Revisão independente e CI verde na HEAD exata do PR.
 
-**Status:** VTX-076 permanece **em andamento**. Este incremento é **PARCIAL**: commits históricos foram medidos, mas não provam frequência de execução; não há comparação empírica de tokens. VTX-078 continua bloqueada pela dependência aceita.
+**Status:** VTX-076 permanece **em andamento**. Este incremento é **PARCIAL**: commits históricos medem manutenção, não execução; a frequência de acesso é declarada e a cobertura inicial é parcial (primeiro relatório de 2026-12-16); não há comparação empírica de tokens. VTX-078 continua bloqueada pela dependência aceita.

@@ -5,7 +5,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.arsenal.medir_uso import gerar_relatorio, ler_eventos
+from scripts.arsenal.medir_uso import (
+    agregar_frequencia_acesso,
+    gerar_relatorio,
+    ler_eventos,
+    ler_registros_acesso,
+    relatorio_frequencia_markdown,
+    validar_registro_acesso,
+)
 
 
 class TestMedicaoArsenal(unittest.TestCase):
@@ -67,6 +74,170 @@ class TestMedicaoArsenal(unittest.TestCase):
         eventos, invalidos = ler_eventos(self.eventos, self.raiz)
         self.assertEqual(eventos, [])
         self.assertEqual(invalidos, 1)
+
+
+
+def _registro(**mudancas):
+    base = {
+        "versao": 1,
+        "id": "2026-12-16-vtx-076-produtor",
+        "data": "2026-12-16",
+        "tarefa": "VTX-076",
+        "projeto": "vtx-core",
+        "papel": "produtor",
+        "origem": "declarado",
+        "pr": None,
+        "resultado": "pr_aberto",
+        "fonte": None,
+        "arquivos": [
+            {
+                "caminho": "knowledge/processos/fluxo-entre-agentes.md",
+                "tipo": "knowledge",
+                "uso": "reaproveitado",
+                "utilidade": "util",
+            },
+            {
+                "caminho": "scripts/arsenal/medir_uso.py",
+                "tipo": "script",
+                "uso": "consultado",
+                "utilidade": "neutro",
+            },
+        ],
+        "sucesso_fluxo": {
+            "desfecho_tarefa": "parcial",
+            "ci": "desconhecido",
+            "retrabalho_revisao": None,
+        },
+        "lacunas": [
+            {
+                "tipo": "nao_encontrado",
+                "procurado": "registro de acesso anterior",
+                "descricao": "Nenhum registro declarado existia.",
+            }
+        ],
+    }
+    base.update(mudancas)
+    return base
+
+
+class TestFrequenciaAcessoVTX076(unittest.TestCase):
+    def test_registro_valido_e_retrospectivo_exige_fonte(self):
+        self.assertEqual(validar_registro_acesso(_registro()), [])
+        sem_fonte = _registro(origem="retrospectivo", fonte=None)
+        self.assertIn("retrospectivo_sem_fonte", validar_registro_acesso(sem_fonte))
+        com_fonte = _registro(
+            origem="retrospectivo",
+            fonte="docs/evidencias/vtx-076/amostra-inicial.json",
+        )
+        self.assertEqual(validar_registro_acesso(com_fonte), [])
+
+    def test_rejeita_segredo_caminho_absoluto_e_duplicado(self):
+        segredo = _registro(
+            lacunas=[
+                {
+                    "tipo": "incompleto",
+                    "procurado": "x",
+                    "descricao": "token=abc123456789",
+                }
+            ]
+        )
+        self.assertTrue(validar_registro_acesso(segredo))
+        absoluto = _registro(
+            arquivos=[
+                {
+                    "caminho": "/etc/passwd",
+                    "tipo": "outro",
+                    "uso": "consultado",
+                    "utilidade": "nao_util",
+                }
+            ]
+        )
+        self.assertIn("caminho_invalido", validar_registro_acesso(absoluto))
+        duplicado = _registro(
+            arquivos=[
+                {
+                    "caminho": "a.md",
+                    "tipo": "knowledge",
+                    "uso": "consultado",
+                    "utilidade": "util",
+                },
+                {
+                    "caminho": "a.md",
+                    "tipo": "knowledge",
+                    "uso": "reaproveitado",
+                    "utilidade": "util",
+                },
+            ]
+        )
+        self.assertIn("arquivo_duplicado", validar_registro_acesso(duplicado))
+
+    def test_agrega_frequencia_lacunas_e_sem_registro(self):
+        revisor = _registro(
+            id="2026-12-16-vtx-076-revisor",
+            papel="revisor",
+            resultado="aprovado",
+            arquivos=[
+                {
+                    "caminho": "knowledge/processos/fluxo-entre-agentes.md",
+                    "tipo": "knowledge",
+                    "uso": "consultado",
+                    "utilidade": "util",
+                }
+            ],
+            sucesso_fluxo={
+                "desfecho_tarefa": "fechada",
+                "ci": "verde",
+                "retrabalho_revisao": 1,
+            },
+        )
+        agregado = agregar_frequencia_acesso(
+            [_registro(), revisor],
+            universo=[
+                "knowledge/processos/fluxo-entre-agentes.md",
+                "knowledge/INDEX.md",
+            ],
+        )
+        self.assertEqual(agregado["cobertura"]["registros_validos"], 2)
+        topo = agregado["frequencia_por_arquivo"][0]
+        self.assertEqual(topo["registros"], 2)
+        self.assertEqual((topo["reaproveitado"], topo["consultado"]), (1, 1))
+        self.assertEqual(agregado["registros_por_papel"]["revisor"], 1)
+        projeto = agregado["por_projeto"]["vtx-core"]
+        self.assertEqual(projeto["registros"], 2)
+        self.assertEqual(projeto["util"], 2)
+        sucesso = agregado["sucesso_fluxo_por_projeto"]["vtx-core"]
+        self.assertEqual(sucesso["desfecho_tarefa"]["fechada"], 1)
+        self.assertEqual(sucesso["ci"]["verde"], 1)
+        self.assertEqual(sucesso["retrabalho_revisao_ciclos"], 1)
+        self.assertEqual(sucesso["retrabalho_registros_observados"], 1)
+        self.assertEqual(
+            agregado["lacunas_recorrentes"][0]["ocorrencias"], 2
+        )
+        self.assertEqual(
+            agregado["universo_sem_acesso_registrado"]["arquivos"],
+            ["knowledge/INDEX.md"],
+        )
+        markdown = relatorio_frequencia_markdown(agregado)
+        self.assertIn("Viés de declaração", markdown)
+        self.assertIn("fluxo-entre-agentes.md", markdown)
+
+    def test_le_diretorio_e_exclui_id_repetido_e_invalido(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            linha = json.dumps(_registro())
+            (pasta / "2026-12.jsonl").write_text(
+                linha + "\n" + linha + "\n{quebrado\n", encoding="utf-8"
+            )
+            validos, invalidos = ler_registros_acesso(pasta)
+        self.assertEqual((len(validos), invalidos), (1, 2))
+
+    def test_sem_registros_nao_inventa_frequencia(self):
+        agregado = agregar_frequencia_acesso([], universo=["knowledge/INDEX.md"])
+        self.assertEqual(agregado["cobertura"]["registros_validos"], 0)
+        self.assertIsNone(agregado["taxa_reaproveitamento_geral"])
+        self.assertIn(
+            "nenhum registro", relatorio_frequencia_markdown(agregado)
+        )
 
 
 if __name__ == "__main__":
