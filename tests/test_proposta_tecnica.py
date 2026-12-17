@@ -162,7 +162,7 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         pert_total = round((somas[0] + 4 * somas[1] + somas[2]) / 6, 1)
         self.assertAlmostEqual(_numero(celulas_total[5]), pert_total, places=1)
         self.assertIn("65,0", celulas_total[5])
-        # Faixa comunicada é provável–pessimista exata, sem truncar decimais.
+        # Faixa comunicada é provável-pessimista exata, sem truncar decimais.
         faixa = f"{_formatar(somas[1])} a {_formatar(somas[2])} horas de execução"
         self.assertIn(faixa, self.evidencia)
         samuel = re.search(r"Horas do Samuel \(à parte\):\*\* (\d+(?:,\d+)?) a (\d+(?:,\d+)?) horas", secao)
