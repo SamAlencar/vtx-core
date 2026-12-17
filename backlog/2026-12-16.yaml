@@ -1684,12 +1684,22 @@ tarefas:
       esperar as capacidades F13 centrais nem a validação
       comercial (VTX-160/161). Dependências históricas preservadas
       no mestre; o que faltar da base vira achado para a VTX-052.
-      Execução despachada em frentes disjuntas no
+      Execução realizada em frentes disjuntas no
       SamAlencar/plataforma-projetos seguindo o PRD aprovado
-      (A2-2026-009). Tarefa segue em andamento; não fecha sem
-      aceite integral e evidência. Evidência em
+      (A2-2026-009), produtores e revisores independentes:
+      tenancy/IFC PR #5, versionamento/BCF PR #6, IA
+      simulada/quantitativos/créditos PR #4 e integração ponta a
+      ponta PR #7, todos mesclados com CI verde na HEAD final
+      exata e veredito independente; 89 testes do piloto. Achados
+      do fluxo e lacunas F13 registrados para a VTX-052 em
+      docs/piloto-vtx051-integracao-achados.md do repositório do
+      piloto e na evidência
       docs/evidencias/vtx-051-piloto-antecipado-2026-12-16.md.
-      ROADMAP regenerado pelo gerador oficial.
+      Parcial nomeada: visualização 3D no navegador, merge
+      assistido, Tekto/LLM reais, persistência/identidade/storage
+      e interface HTTP seguem dependentes da base F13 e de
+      decisões A2; VTX-051 e VTX-052 não fecham sem aceite
+      integral. ROADMAP regenerado pelo gerador oficial.
 
   - id: VTX-258
     titulo: "Runbook de incidentes do núcleo e do painel"
