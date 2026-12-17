@@ -736,6 +736,13 @@ tarefas:
       segredo, dado pessoal, publicação ou mudança administrativa.
       Classe sensível: etiqueta precisa do Samuel. Produtor não
       mescla nem revisa o próprio PR.
+  - id: VTX-302
+    titulo: "Auditoria de exposição pública e classificação de informações internas"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação de 17/12/2026 sobre a main ab5eb598, PR #641 aberto: secret scanning e push protection habilitados nos nove repositórios por A2-2026-006/007; auditor somente-leitura diário e primeiro run 49964271472 concluído com sucesso. Proposta neutra para os quatro repositórios sem referência e matriz dos oito B-09 documentadas em docs/evidencias/vtx-302-proposta-intencao-repositorios-2026-12-17.md; nenhum conteúdo externo foi acessado e nenhuma configuração alterada. O token padrão do job retornou 403 nos endpoints de alertas (abertos=null, não zero); cobertura de alertas exige decisão A2 sobre credencial de leitura. Permanecem bloqueios nomeados, todos com dono Samuel: intenção dos quatro repositórios, proteção de branch nos oito e credencial de leitura para alertas. Teste contratual em tests/test_vtx302_intencao_repositorios.py; CI e revisão independente na HEAD exata pendentes. ROADMAP não alterado porque status efetivo, título e entregável permanecem; não editar manualmente, conferir paridade pelo gerador oficial. Sem custo, segredo, dado pessoal, publicação ou alteração administrativa. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"
