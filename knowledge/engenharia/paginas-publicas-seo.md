@@ -263,7 +263,9 @@ página.
   JSON-LD, URL fora de `exemplo.invalid` em qualquer grafia
   (protocol-relative, `mailto:`, `tel:`, formulário, iframe, script,
   meta refresh, meta de robô específico ou fora do conjunto do modelo
-  em qualquer caixa, `ping`/`manifest`/`imagesrcset`/`url()` inline),
+  em qualquer caixa, `ping`/`manifest`/`imagesrcset`/`url()` inline,
+  URL do JSON-LD sem esquema, domínio de qualquer TLD fora do exemplo
+  e caractere zero-width partindo promessa ou dado pessoal),
   dado pessoal ou registro profissional em qualquer formatação,
   promessa ou superlativo visível e avaliação, preço, credencial,
   vínculo ou chave fora do conjunto do JSON-LD (inclusive com chave

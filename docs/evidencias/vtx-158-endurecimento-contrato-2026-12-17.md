@@ -104,6 +104,21 @@ posição inteira), domínio fora do exemplo recusado mesmo sem esquema,
 e padrões de promessa/dado pessoal ampliados. Regressões sintéticas no
 mesmo teste; modelo íntegro continua passando.
 
+Sondagem complementar do revisor (rodada seguinte, HEAD `6501bf85`,
+CI verde, sem veredito do revisor anterior) reproduziu fail-open
+restantes só com sintético: URL de `url`/`@id`/`image`/`item` do
+JSON-LD sem esquema (`portfolio-real.xyz/...`), telefone com hífen no
+DDD e `9` espaçado, promessa e e-mail partidos por caractere
+zero-width, domínio `.xyz` no texto, `ping` com segunda URL após a
+do exemplo e promessa "primeiro lugar, 100% aprovado". Correção no
+mesmo contrato: chaves de URL do JSON-LD sempre validadas contra
+`exemplo.invalid`, normalização remove caracteres de formato/controle
+antes das varreduras, telefone aceita hífen/espaço nas variantes,
+domínio fora do exemplo recusado para qualquer TLD (extensões de
+arquivo do modelo excetuadas), URL com espaço interno recusada e
+padrões de promessa ampliados. Regressões sintéticas no mesmo teste;
+modelo íntegro continua passando; ruff indisponível local (declarado).
+
 ## Restante nomeado (parcial)
 
 - Samuel: liberar a VTX-158 da A2-2026-002 (gatilho de 3 clientes

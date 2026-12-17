@@ -72,6 +72,12 @@ _PROMESSAS = (
     r"\bnumero\s*1\b",
     r"\btop\s*1\b",
     r"\b100\s*%\s+(garantido|de\s+(desconto|economia))",
+    r"primeiro lugar",
+    r"\b100\s*%\s+aprovad",
+    r"incomparavel",
+    r"sem igual",
+    r"\bcampea[oa]\b",
+    r"\bno\s*1\b",
 )
 _DADOS_PESSOAIS = (
     r"[\w.+-]+@[\w-]+\.[\w.-]+",
@@ -80,6 +86,8 @@ _DADOS_PESSOAIS = (
     r"\b\d{5}[- ]\d{3}\b",
     r"\(?\b\d{2}\)?\s?9\d{4}[- ]\d{4}\b",
     r"\(?\b\d{2}\)?\s?[2-5]\d{3}[- ]\d{4}\b",
+    r"\(?\b\d{2}\)?[- ]9[ -]?\d{4}[- ]\d{4}\b",
+    r"\(?\b\d{2}\)?[- ][2-5]\d{3}[- ]\d{4}\b",
     r"\b\d{3}[ .]\d{3}[ .]\d{3}[- ]\d{2}\b",
     r"[\w.+-]+\s*(\(arroba\)|arroba)\s*[\w-]+\s*(\(ponto\)|ponto)\s*\w+",
     r"\b\d{10,}\b",
@@ -147,12 +155,18 @@ def _normalizar(texto):
         c
         for c in unicodedata.normalize("NFKD", html_mod.unescape(texto))
         if not unicodedata.combining(c)
+        and unicodedata.category(c) not in ("Cf", "Cc")
     )
     return re.sub(r"\s+", " ", sem_acento.casefold())
 
 
 def _url_modelo_valida(valor):
-    if valor != valor.strip() or "\\" in valor or any(ord(c) < 32 for c in valor):
+    if (
+        valor != valor.strip()
+        or any(c.isspace() for c in valor)
+        or "\\" in valor
+        or any(ord(c) < 32 for c in valor)
+    ):
         return False
     if valor.startswith("#"):
         return len(valor) > 1
@@ -254,6 +268,12 @@ def _conferir_json_ld(valor, erros, caminho="json-ld"):
             normalizada = re.sub(r"[^a-z0-9]", "", _normalizar(chave))
             if normalizada in _CHAVES_JSON_LD_PROIBIDAS:
                 erros.append(f"{caminho}: chave proibida {chave}")
+            if (
+                chave in ("@id", "url", "image", "item")
+                and isinstance(item, str)
+                and not _url_modelo_valida(item)
+            ):
+                erros.append(f"{caminho}.{chave}: URL fora do exemplo: {item}")
             _conferir_json_ld(item, erros, f"{caminho}.{chave}")
     elif isinstance(valor, list):
         for indice, item in enumerate(valor):
@@ -500,12 +520,16 @@ def validar_modelo(texto_html):
                         erros.append("itemListElement fora de sequência")
 
     bruto = _normalizar(texto_html)
-    for dominio in re.findall(
-        r"\b(?:[a-z0-9-]+\.)+(?:com\.br|com|net|org|io|app|dev|site|online|me|co|br)\b",
-        bruto,
-    ):
-        if dominio not in ("exemplo.invalid", "schema.org"):
-            erros.append(f"domínio fora do exemplo no modelo: {dominio}")
+    extensoes = {
+        "avif", "css", "gif", "htm", "html", "ico", "jpeg", "jpg", "js",
+        "json", "pdf", "png", "svg", "txt", "webp", "woff", "woff2", "xml",
+    }
+    for dominio in re.findall(r"\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b", bruto):
+        if dominio in ("exemplo.invalid", "schema.org"):
+            continue
+        if dominio.rsplit(".", 1)[1] in extensoes:
+            continue
+        erros.append(f"domínio fora do exemplo no modelo: {dominio}")
     for padrao in _PROMESSAS:
         if re.search(padrao, bruto):
             erros.append(f"promessa ou superlativo no modelo: {padrao}")
@@ -737,6 +761,40 @@ class TestVTX158PaginasPublicasSeo(unittest.TestCase):
                 "Registro profissional,",
                 "telefone 11 3333-4444, documento 123 456 789 01, "
                 "CEP 01310 100. Registro profissional,",
+            ),
+            "URL JSON-LD sem esquema": self.html.replace(
+                '"url": "https://exemplo.invalid/portfolio/projetos/'
+                'residencia-exemplo-a/"',
+                '"url": "portfolio-real.xyz/projetos/a/"',
+            )
+            .replace(
+                '"@id": "https://exemplo.invalid/portfolio/#pessoa"',
+                '"@id": "portfolio-real.xyz/pessoa"',
+            )
+            .replace(
+                '"item": "https://exemplo.invalid/"',
+                '"item": "portfolio-real.xyz/"',
+            ),
+            "telefone com hífen e 9 espaçado": self.html.replace(
+                "Registro profissional,",
+                "telefone 11-98765-4321 e (11) 9 8765-4321. "
+                "Registro profissional,",
+            ),
+            "promessa e e-mail com zero-width": self.html.replace(
+                "sem promessa de\n      resultado, prazo ou aprovação.",
+                "o mel\u200bhor, contato\u200b@escritorio-real.xyz.",
+            ),
+            "domínio .xyz e ping com segunda URL": self.html.replace(
+                '<a href="#contato">',
+                '<a href="#contato" ping="https://exemplo.invalid/a '
+                'https://tracker-real.xyz/b">',
+            ).replace(
+                "Canal de contato aprovado",
+                "Visite escritorio-real.xyz. Canal de contato aprovado",
+            ),
+            "primeiro lugar e 100% aprovado": self.html.replace(
+                "sem promessa de\n      resultado, prazo ou aprovação.",
+                "primeiro lugar, 100% aprovado, incomparável.",
             ),
             "frame e fill url()": self.html.replace(
                 "</main>",
