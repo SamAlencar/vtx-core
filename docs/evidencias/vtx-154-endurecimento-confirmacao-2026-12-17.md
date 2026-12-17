@@ -124,3 +124,21 @@ cliente, bucket, conta ou agendamento novo.
 Sem A2 executada, custo, publicação, segredo, dado real/pessoal ou
 mudança administrativa; só sintético. Produtor não mescla nem revisa o
 próprio PR.
+
+## Revisão independente (correção do gate de qualidade)
+
+O CI da HEAD do produtor ficou 20/22: `qualidade` vermelho só no
+Gitleaks, que varre todas as refs (`fetch-depth: 0`), e `ci-required`
+dependente — a própria `main` tinha os mesmos dois vermelhos. Os
+achados são falsos positivos sintéticos externos ao diff deste PR:
+valores de teste da VTX-081 readicionados pelo commit de restauração
+de árvore da branch do PR #696 e cabeçalhos sintéticos da VTX-302 no
+commit do revisor do PR #701. Nenhum segredo real.
+
+Correção do revisor, sem ampliar escopo e sem `gitleaks:allow`: união
+dos fingerprints exatos dos dois conjuntos no `.gitleaksignore`
+(mesma união já registrada na branch do PR #696), fonte do teste da
+VTX-081 montando os dois valores em tempo de execução (valor final
+idêntico, conferido localmente), frequência do revisor registrada.
+VTX-154 segue parcial nomeada; pendência do Supabase Free inalterada,
+dono Samuel, sem cobrança nem pedido de chaves.
