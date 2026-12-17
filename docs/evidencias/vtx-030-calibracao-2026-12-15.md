@@ -72,7 +72,6 @@ estimativa de 16 dias permanece congelada: reestimar durante a execução
 destruiria a conferência. Sem custo, deploy, segredo, dado pessoal ou A2
 neste pacote.
 
-
 ## Atualização de 2026-12-17 — QA entregue, aceite ainda bloqueado
 
 Snapshot da `main` do vtx-core em `8c412e63d91c69b3d8138b27a37a40b06a828b67`. O único PR aberto do núcleo conferido foi o #637 (VTX-172), sem sobreposição com VTX-030.
