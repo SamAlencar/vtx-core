@@ -21,20 +21,27 @@ class TestVTX248Rastreabilidade(unittest.TestCase):
         ids = [item["id"] for item in itens]
         self.assertEqual(len(ids), len(set(ids)))
         encontrados = [item for item in itens if item.get("tarefa") == "VTX-248"]
-        self.assertEqual(len(encontrados), 1)
-        registro = encontrados[0]
-        self.assertEqual(validar_registro_acesso(registro), [])
-        self.assertEqual(registro["origem"], "declarado")
-        self.assertEqual(registro["data"], "2026-12-17")
+        self.assertEqual(
+            {item["papel"] for item in encontrados}, {"produtor", "revisor"}
+        )
+        for registro in encontrados:
+            self.assertEqual(validar_registro_acesso(registro), [])
+            self.assertEqual(registro["origem"], "declarado")
+            self.assertEqual(registro["data"], "2026-12-17")
+            self.assertEqual(registro["pr"], 662)
+        produtor = next(
+            item for item in encontrados if item["papel"] == "produtor"
+        )
         self.assertIn(
             "scripts/arsenal/medir_uso.py",
-            {arquivo["caminho"] for arquivo in registro["arquivos"]},
+            {arquivo["caminho"] for arquivo in produtor["arquivos"]},
         )
 
     def test_evidencia_contem_declaracao_de_reuso_e_limite_historico(self):
         texto = EVIDENCIA.read_text(encoding="utf-8")
         self.assertIn("### Declaração de reuso", texto)
-        self.assertIn("não reconstrói os acessos históricos", texto)
+        self.assertIn("não reconstrói", texto)
+        self.assertIn("os acessos históricos da implementação", texto)
         self.assertIn("scripts/gerar_roadmap.py", texto)
         self.assertIn("Fora dos pilotos (F11/F13)", texto)
 

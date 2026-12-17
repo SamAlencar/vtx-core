@@ -107,5 +107,8 @@ neste complemento; por isso o ROADMAP gerado vigente foi preservado sem
 edição manual nem regeneração artificial. A paridade continua protegida
 por `test_roadmap_versionado_corresponde_ao_gerador`. Previsões continuam
 estimativas, não compromissos. Sem A2, custo, publicação, segredo, dado
-pessoal ou mudança administrativa.
-
+pessoal ou mudança administrativa. O revisor independente corrigiu a
+linha em branco excedente no fim deste arquivo (lint-markdown MD012 na
+HEAD despachada), ajustou o teste de contrato para validar os registros
+do produtor e do revisor e registrou a própria frequência declarada
+(`2026-12-17-vtx-248-revisor-rastreabilidade`), sem ampliar o escopo.
