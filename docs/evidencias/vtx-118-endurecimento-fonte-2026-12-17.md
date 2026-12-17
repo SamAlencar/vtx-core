@@ -108,3 +108,6 @@ A integração final da branch coloca a main atual como primeiro pai e a HEAD pr
 ## Bloqueio atual de merge
 
 Após sincronizar em união, GitHub informa `mergeable=false` / `mergeable_state=dirty` para o PR #687, embora a comparação com a main `78134e593fc1cdac00a7b148e4e29d1db4b307fe` mostre `ahead`, `behind_by=0` e merge base igual à main. A API de merge rejeitou a tentativa com HTTP 405, mensagem `Pull Request has merge conflicts`. Não forcei atualização, não contornei a proteção nem mesclei diretamente na main. O último CI integral verde é na HEAD `2012e5f7fcd905f1751b7172b95e8ea70a2693eb` (21/21 testes + 1/1 supply-chain); a HEAD posterior de registro/sincronização ainda precisa de CI final e o conflito reportado pela API precisa ser esclarecido. VTX-118 continua parcial nomeada.
+
+
+Após a sincronização anterior, a main avançou novamente pelo PR #686/VTX-097 para `dc860d0373b4673f30ed6fc7aa9d03003f2c0479`. A branch VTX-118 foi sincronizada outra vez em união, com main como primeiro pai e HEAD anterior como segundo pai, pelo commit `a78fa945b181532ed8f5d23b16bee5502da63a24`; os blocos VTX-097 no mestre/diário e os registros de frequência do PR #686 foram preservados. O diff da reconciliação continua restrito aos cinco arquivos VTX-118.
