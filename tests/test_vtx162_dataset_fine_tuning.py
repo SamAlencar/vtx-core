@@ -212,7 +212,7 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             len(documentos) - len(pendentes),
             len(pendentes),
         )
-        self.assertEqual(contagem, (143, 133, 10))
+        self.assertEqual(contagem, (144, 134, 10))
         for referencia in item["referencias"]:
             self.assertTrue((RAIZ / referencia).is_file(), referencia)
         roteamento = json.loads(

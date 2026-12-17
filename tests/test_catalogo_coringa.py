@@ -170,7 +170,7 @@ class TestCatalogoCoringa(unittest.TestCase):
         self.assertEqual(
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
-        self.assertIn("documentos com metadados completos: 133", resultado.stdout)
+        self.assertIn("documentos com metadados completos: 134", resultado.stdout)
         self.assertIn("curadoria pendente: 10", resultado.stdout)
         # Lote 53 registrou os 14 documentos da fila (VTX-062/063/150/153/
         # 155/156/157/163/268) e promoveu 6 pendentes com evidência formal.
@@ -961,13 +961,13 @@ class TestCatalogoDocumental(unittest.TestCase):
                     for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                         self.assertNotIn(campo, item)
 
-        self.assertEqual(len(catalogo["documentos"]), 143)
+        self.assertEqual(len(catalogo["documentos"]), 144)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
             10,
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in catalogo["documentos"]), 133
+            sum("curadoria" not in item for item in catalogo["documentos"]), 134
         )
 
 
