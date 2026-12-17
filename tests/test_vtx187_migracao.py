@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import hashlib
 import re
-import unicodedata
 import tempfile
+import unicodedata
 import unittest
 from collections import Counter
 from copy import deepcopy
