@@ -30,7 +30,7 @@ DATA_CANONICA = re.compile(r"\d{4}-\d{2}-\d{2}")
 # Só o índice e o roadmap da raiz são estruturais; homônimos em
 # subdiretório são documentos comuns e precisam de registro.
 ESTRUTURAIS = {"knowledge/INDEX.md", "knowledge/ROADMAP.md"}
-EXTENSOES_DOCUMENTO = {".md", ".markdown"}
+EXTENSOES_DOCUMENTO = {".md", ".markdown", ".mdx", ".mdown"}
 
 
 def validar_uso(item):
@@ -197,6 +197,10 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
             )
         referencias_vistas = set()
         destinos_vistos = {}
+        try:
+            documento_destino = (root / caminho).resolve()
+        except (OSError, RuntimeError, ValueError):
+            documento_destino = None
         for referencia in referencias:
             if not isinstance(referencia, str) or not referencia.strip():
                 erros.append(f"{caminho}: referência inválida")
@@ -224,6 +228,14 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                     f"{caminho}: referência quebrada: {referencia}"
                 )
                 continue
+            if destino == documento_destino:
+                # O próprio documento não é evidência verificável da
+                # maturidade que ele mesmo declara.
+                erros.append(
+                    f"{caminho}: referência ao próprio documento "
+                    f"não é evidência verificável: {referencia}"
+                )
+                continue
             referencia_anterior = destinos_vistos.get(destino)
             if referencia_anterior is not None:
                 erros.append(
@@ -234,13 +246,36 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
             destinos_vistos[destino] = referencia
 
     knowledge = root / "knowledge"
-    arquivos = {
-        path.relative_to(root).as_posix()
-        for path in knowledge.rglob("*")
-        if path.suffix.lower() in EXTENSOES_DOCUMENTO
-        and not (path.is_dir() and not path.is_symlink())
-        and path.relative_to(root).as_posix() not in ESTRUTURAIS
-    }
+    arquivos = set()
+    if knowledge.is_symlink():
+        erros.append(
+            "knowledge: link simbólico não é diretório registrável"
+        )
+    for path in knowledge.rglob("*"):
+        rel = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            # Symlink quebrado, para diretório ou para fora do
+            # repositório não é documento registrável, e subdiretório
+            # symlink esconderia documentos da descoberta.
+            erros.append(
+                f"{rel}: link simbólico na knowledge "
+                "não é documento registrável"
+            )
+            if (
+                path.suffix.lower() in EXTENSOES_DOCUMENTO
+                and rel not in ESTRUTURAIS
+            ):
+                arquivos.add(rel)
+            continue
+        if path.suffix.lower() not in EXTENSOES_DOCUMENTO:
+            continue
+        if path.is_dir():
+            erros.append(f"{rel}: diretório com extensão de documento")
+            continue
+        if not path.is_file():
+            erros.append(f"{rel}: documento não é arquivo regular")
+        if rel not in ESTRUTURAIS:
+            arquivos.add(rel)
     for caminho in sorted(arquivos - set(por_caminho)):
         erros.append(f"{caminho}: sem registro de metadados no catálogo")
     for caminho in sorted(set(por_caminho) - arquivos):

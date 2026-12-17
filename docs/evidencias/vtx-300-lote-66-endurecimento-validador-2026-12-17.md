@@ -77,6 +77,22 @@ maturidade têm evidência":
   144 registros, 134 completos, 10 pendentes, 0 sem registro. Matriz histórica do lote 36 preservada
   sem edição (104 = 10 pendentes + promovidos dos lotes 53 a 65).
 
+## Correção do revisor independente
+
+Sondagem do revisor sobre a HEAD despachada reproduziu, só com
+sintético: documento registrado como link simbólico quebrado, para
+diretório ou para fora do repositório passava sem achado, subdiretório
+link simbólico escondia documentos da descoberta, `.mdx`/`.mdown`
+escapavam da descoberta e referência só ao próprio documento passava
+como evidência verificável (a fixture do produtor fazia isso). O CI
+também estava vermelho no `lint-python` (RUF100, `noqa` não usado no
+teste novo). Correção no mesmo validador/testes: link simbólico na
+`knowledge/` vira achado nomeado, descoberta cobre `.mdx`/`.mdown`,
+referência ao próprio documento é recusada (nenhum registro vigente
+se autorreferencia) e o `noqa` saiu. A main avançou durante a revisão
+(PR #668/VTX-305 mesclado); sincronização em união sem reversão de
+diário, mestre e frequência, preservando VTX-300 e VTX-305.
+
 ## Declaração de reuso
 
 Reaproveitados sem duplicar: o validador `scripts/validar_catalogo.py`

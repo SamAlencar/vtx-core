@@ -21,7 +21,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from validar_catalogo import validar_documentos  # noqa: E402
+from validar_catalogo import validar_documentos
 
 EVIDENCIA = (
     ROOT
@@ -48,17 +48,19 @@ BASE = {
     "revisado_em": "2026-12-16",
     "revisar_em_dias": 30,
     "evidencia": "origem e teste sintéticos",
-    "referencias": ["knowledge/a.md"],
+    "referencias": ["knowledge/INDEX.md"],
 }
 
 
-def validar(registros, arquivos=("knowledge/a.md",)):
+def validar(registros, arquivos=("knowledge/a.md", "knowledge/INDEX.md"), setup=None):
     with tempfile.TemporaryDirectory() as tmp:
         raiz = Path(tmp)
         for arquivo in arquivos:
             destino = raiz / arquivo
             destino.parent.mkdir(parents=True, exist_ok=True)
             destino.write_text("# sintético\n", encoding="utf-8")
+        if setup is not None:
+            setup(raiz)
         return validar_documentos(
             {"documentos": registros}, root=raiz, hoje=HOJE
         )
@@ -133,9 +135,12 @@ class TestVtx300Lote66(unittest.TestCase):
             "knowledge/sub/ROADMAP.md",
             "knowledge/b.MD",
             "knowledge/c.markdown",
+            "knowledge/d.mdx",
+            "knowledge/e.mdown",
         ):
             erros = validar(
-                [registro()], arquivos=("knowledge/a.md", arquivo)
+                [registro()],
+                arquivos=("knowledge/a.md", "knowledge/INDEX.md", arquivo)
             )
             self.assertTrue(
                 any(
@@ -143,6 +148,46 @@ class TestVtx300Lote66(unittest.TestCase):
                     for erro in erros
                 ),
                 arquivo,
+            )
+
+    def test_referencia_ao_proprio_documento_recusada(self):
+        for referencia in ("knowledge/a.md", "./knowledge/a.md"):
+            erros = validar([registro(referencias=[referencia])])
+            self.assertTrue(
+                any(
+                    "referência ao próprio documento" in erro
+                    for erro in erros
+                ),
+                referencia,
+            )
+
+    def test_link_simbolico_na_knowledge_recusado(self):
+        def quebrado(raiz):
+            (raiz / "knowledge/a.md").unlink()
+            (raiz / "knowledge/a.md").symlink_to("nao-existe.md")
+
+        def para_diretorio(raiz):
+            (raiz / "knowledge/a.md").unlink()
+            (raiz / "knowledge/alvo").mkdir()
+            (raiz / "knowledge/a.md").symlink_to("alvo")
+
+        def para_fora(raiz):
+            (raiz / "knowledge/a.md").unlink()
+            (raiz / "knowledge/a.md").symlink_to("/etc/hostname")
+
+        def subdiretorio(raiz):
+            fora = raiz / "fora"
+            fora.mkdir()
+            (fora / "oculto.md").write_text("# sintético\n", encoding="utf-8")
+            (raiz / "knowledge/linkdir").symlink_to(
+                fora, target_is_directory=True
+            )
+
+        for setup in (quebrado, para_diretorio, para_fora, subdiretorio):
+            erros = validar([registro()], setup=setup)
+            self.assertTrue(
+                any("link simbólico na knowledge" in erro for erro in erros),
+                setup.__name__,
             )
 
     def test_catalogo_atual_e_bloqueados_intactos(self):

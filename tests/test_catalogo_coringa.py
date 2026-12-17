@@ -782,7 +782,10 @@ class TestCatalogoDocumental(unittest.TestCase):
             "revisado_em": "2026-12-01",
             "revisar_em_dias": 30,
             "evidencia": "teste",
-            "referencias": ["knowledge/a.md"],
+            "referencias": [
+                "knowledge/b.md" if caminho == "knowledge/a.md"
+                else "knowledge/a.md"
+            ],
         }
         item.update(overrides)
         return item
