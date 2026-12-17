@@ -1882,7 +1882,7 @@ tarefas:
   status: aguardando
   tamanho: P
   entregavel: '.github/pull_request_template.md + .github/CODEOWNERS + knowledge/processos/governanca-e-aprovacoes.md'
-  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P0 item 6. Exige aprovação do Samuel (A2): branch protection no plano atual é impossível (API 403); alternativas são tornar o repositório público, assinar o Pro, ou aceitar um job de CI que cobre review de outro papel. Não executar até o Samuel decidir.'
+  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P0 item 6. Parcial nomeada em 2026-12-17 sobre a main fd07fc56: entregáveis executáveis sem A2 entregues — .github/pull_request_template.md (checklist de aceite/evidência/limites), .github/CODEOWNERS das áreas sensíveis e §10 desta governança com o estado conferido pela API (ruleset 29515867 ativo exige PR e checks, mas required_approving_review_count=0 e require_code_owner_review=false). A nota original da auditoria (branch protection impossível/API 403) ficou superada pelo repositório público temporário e pelo ruleset da VTX-250. Falta a trava administrativa, decisão A2 do Samuel com a VTX-250: ligar require_code_owner_review e aprovação mínima >=1 somente junto com a identidade distinta do revisor (VTX-227), sem a qual autor e dono são a mesma conta e a exigência travaria todo PR; evidência de recusa/aceite após ativar. Nenhuma configuração administrativa alterada.'
 
 - id: VTX-173
   titulo: Higiene de segredos (.gitignore, .env.example e pre-commit com gitleaks)
