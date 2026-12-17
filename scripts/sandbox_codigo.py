@@ -104,12 +104,16 @@ def flags_isolamento(
     Sem rede, rootfs somente leitura, UID não root, capabilities removidas,
     no-new-privileges, log do daemon desligado, namespaces de IPC/cgroup
     privados, ambiente mínimo sem herança do host, swap desligado
-    (memory-swap igual à memória) e /dev/shm limitado. O mount do
-    workspace e o entrypoint são responsabilidade de cada runner.
+    (memory-swap igual à memória), /dev/shm limitado e healthcheck da
+    imagem desligado: só o comando argv do runner executa, nenhum
+    comando definido na configuração da imagem roda por fora dele. O
+    mount do workspace e o entrypoint são responsabilidade de cada
+    runner.
     """
     return [
         "--pull=never",
         "--rm",
+        "--no-healthcheck",
         "--network=none",
         "--read-only",
         "--cap-drop=ALL",

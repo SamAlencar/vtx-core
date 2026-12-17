@@ -1308,6 +1308,43 @@ tarefas:
       mudança administrativa; ROADMAP somente pelo gerador,
       sem diff esperado (status inalterado). Produtor não
       mescla nem revisa o próprio PR.
+      Endurecimento posterior no mesmo dia, sobre a main
+      9446168 (PRs #679/#680/#681/#682 de outras frentes em
+      revisão, não tocados; frentes ChatGPT VTX-172/250/091
+      e produtores VTX-154/302 disjuntos): sondagem
+      adversarial sintética reproduziu fail-open na cópia —
+      forma XDG/backup do mesmo segredo recusado na forma
+      clássica passava (.config/docker/config.json,
+      .config/containers/auth.json, .config/git/config,
+      .gitconfig, .local/share/keyrings, .subversion, .oci,
+      .openstack, .jj, private-keys-v1.d, kubeconfig,
+      prod.kubeconfig, .curlrc, .authinfo, .yarnrc.yml,
+      pip.conf, auth.json, credentials.toml/.yaml/.tfrc.json,
+      secrets.yaml, terraform.tfvars, cert.pem.bak,
+      private.key.old, .netrc~ e diretório credentials/ ou
+      prod.env/ escondendo conteúdo) e o healthcheck da
+      imagem não era desligado, podendo rodar comando da
+      configuração da imagem por fora do argv. Correção
+      fail-closed em scripts/sandbox_agente.py (caminhos por
+      trecho contíguo, diretórios/arquivos/sufixos conhecidos,
+      sufixo de backup removido e base conferida, diretório
+      com nome proibido recusado, raiz na forma XDG recusada;
+      secrets.py, backup comum e .config de ferramenta
+      permitidos) e --no-healthcheck no perfil comum em
+      scripts/sandbox_codigo.py, guia §3/§4 e evidência
+      atualizados com declaração de reuso; teste novo com 29
+      casos recusados antes do Docker, 24/24 testes dos
+      quatro arquivos do sandbox localmente, ruff
+      indisponível e suíte completa não rodada localmente
+      (declarado; CI integral na HEAD exata, ensaio Docker
+      real redisparado por tocar os runners). Pendências
+      nomeadas inalteradas, dono Samuel: imagem aprovada
+      para o host, agente real em worktree descartável e
+      imposição no runtime Cursor/VS Code (VTX-279). Sem A2,
+      custo, publicação, segredo, dado pessoal, pull ou
+      mudança administrativa; ROADMAP somente pelo gerador,
+      sem diff esperado (status inalterado). Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"

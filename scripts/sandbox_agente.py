@@ -41,38 +41,91 @@ _DIRETORIOS_PROIBIDOS = {
     ".git",
     ".hg",
     ".svn",
+    ".jj",
+    ".sl",
+    ".bzr",
+    ".subversion",
     ".ssh",
     ".gnupg",
+    # Chaves privadas do GnuPG fora do ".gnupg" (exportação/cópia).
+    "private-keys-v1.d",
     ".aws",
     ".azure",
+    ".oci",
+    ".openstack",
     ".kube",
     ".docker",
     ".terraform.d",
     ".password-store",
 }
-# Diretórios de credencial sob ".config" (ex.: token do gh/gcloud).
-_CAMINHOS_PROIBIDOS = {(".config", "gh"), (".config", "gcloud"), (".config", "hub")}
+# Diretórios de credencial por caminho: forma XDG dos mesmos segredos já
+# recusados na forma clássica (".config/docker/config.json" guarda o
+# mesmo auth de registro que ".docker/config.json"; ".config/git/config"
+# pode guardar credential helper e URL com token em insteadOf).
+_CAMINHOS_PROIBIDOS = {
+    (".config", "gh"),
+    (".config", "gcloud"),
+    (".config", "hub"),
+    (".config", "docker"),
+    (".config", "containers"),
+    (".config", "git"),
+    (".config", "pip"),
+    (".config", "composer"),
+    (".local", "share", "keyrings"),
+}
 _ARQUIVOS_PROIBIDOS = {
     # Também como arquivo: .git pode ser gitfile de worktree apontando
     # para o repositório do host, e .envrc carrega segredos do direnv.
     ".git",
     ".hg",
     ".svn",
+    ".jj",
+    ".sl",
+    ".bzr",
+    ".subversion",
     ".ssh",
     ".gnupg",
+    "private-keys-v1.d",
     ".aws",
     ".azure",
+    ".oci",
+    ".openstack",
     ".kube",
     ".docker",
     ".terraform.d",
     ".password-store",
     ".envrc",
+    # Configuração de ferramenta que pode embutir credencial: gitconfig
+    # (credential helper/insteadOf com token), kubeconfig fora do ".kube",
+    # curl/wget/authinfo (auth), pip/conda (índice com credencial),
+    # yarnrc (npmAuthToken) e auth.json do Composer/Podman.
+    ".gitconfig",
+    "kubeconfig",
+    ".curlrc",
+    ".wgetrc",
+    ".authinfo",
+    ".yarnrc.yml",
+    "pip.conf",
+    ".condarc",
+    "auth.json",
+    "clouds.yaml",
+    "secring.gpg",
+    "secrets.yaml",
+    "secrets.yml",
+    "secrets.json",
     ".netrc",
     ".git-credentials",
     ".npmrc",
     ".pypirc",
     "credentials",
     "credentials.json",
+    # Cargo (credentials.toml), Terraform (credentials.tfrc.json) e
+    # variantes YAML do mesmo arquivo de credencial.
+    "credentials.toml",
+    "credentials.yaml",
+    "credentials.yml",
+    "credentials.tfrc.json",
+    ".credentials",
     ".pgpass",
     ".my.cnf",
     ".boto",
@@ -95,14 +148,26 @@ _SUFIXOS_PROIBIDOS = (
     ".jks",
     ".tfstate",
     ".tfstate.backup",
+    # Variáveis do Terraform costumam carregar segredo; kubeconfig com
+    # prefixo é a forma de arquivo do ".kube" já recusado.
+    ".tfvars",
+    ".kubeconfig",
     # Arquivo de ambiente com qualquer prefixo: "prod.env", "app.env.local".
     ".env",
 )
 _SHELLS_PROIBIDOS = {"sh", "bash", "zsh", "fish", "dash", "ash", "ksh", "csh", "tcsh"}
+# Cópia de backup do mesmo segredo: "cert.pem.bak" expõe o mesmo conteúdo
+# que "cert.pem"; o sufixo de backup é removido e o nome base conferido.
+_SUFIXOS_BACKUP = (".bak", ".old", ".orig", ".save", ".swp", ".tmp", "~")
 
 
 def _nome_proibido(nome: str) -> bool:
     minusculo = nome.lower()
+    for sufixo in _SUFIXOS_BACKUP:
+        if minusculo.endswith(sufixo) and len(minusculo) > len(sufixo):
+            if _nome_proibido(minusculo[: -len(sufixo)]):
+                return True
+            break
     if minusculo == ".env" or minusculo.startswith(".env.") or ".env." in minusculo:
         return True
     if minusculo in _ARQUIVOS_PROIBIDOS:
@@ -110,6 +175,15 @@ def _nome_proibido(nome: str) -> bool:
     if minusculo.startswith("id_") and not minusculo.endswith(".pub"):
         return True
     return minusculo.endswith(_SUFIXOS_PROIBIDOS)
+
+
+def _caminho_proibido(partes: tuple[str, ...]) -> bool:
+    """Trecho contíguo do caminho é diretório de credencial conhecido."""
+    return any(
+        partes[i : i + len(caminho)] == caminho
+        for caminho in _CAMINHOS_PROIBIDOS
+        for i in range(len(partes) - len(caminho) + 1)
+    )
 
 
 def validar_worktree(worktree: Path) -> Path:
@@ -129,9 +203,8 @@ def validar_worktree(worktree: Path) -> Path:
     # montar ".config/gh" ou ".ssh/sub" exporia o mesmo conteúdo que a
     # varredura recusa dentro da cópia.
     partes_raiz = tuple(parte.lower() for parte in raiz.parts)
-    if any(parte in _DIRETORIOS_PROIBIDOS for parte in partes_raiz) or any(
-        partes_raiz[i : i + 2] in _CAMINHOS_PROIBIDOS
-        for i in range(len(partes_raiz) - 1)
+    if any(parte in _DIRETORIOS_PROIBIDOS for parte in partes_raiz) or _caminho_proibido(
+        partes_raiz
     ):
         raise SandboxError("worktree não pode ser diretório de credencial/VCS")
 
@@ -152,15 +225,15 @@ def validar_worktree(worktree: Path) -> Path:
             diretorios += 1
             if diretorios > _MAX_ARQUIVOS:
                 raise SandboxError("cópia descartável acima dos limites de tamanho")
-            if nome.lower() in _DIRETORIOS_PROIBIDOS:
+            # Diretório com nome de arquivo proibido ("credentials/",
+            # "prod.env/") esconderia o mesmo conteúdo atrás de nomes
+            # internos inocentes.
+            if nome.lower() in _DIRETORIOS_PROIBIDOS or _nome_proibido(nome):
                 raise SandboxError(f"diretório proibido na cópia descartável: {nome}")
             relativo = tuple(
                 parte.lower() for parte in caminho.relative_to(raiz).parts
             )
-            if any(
-                relativo[i : i + 2] in _CAMINHOS_PROIBIDOS
-                for i in range(len(relativo) - 1)
-            ):
+            if _caminho_proibido(relativo):
                 raise SandboxError(
                     f"diretório de credencial na cópia descartável: {nome}"
                 )
