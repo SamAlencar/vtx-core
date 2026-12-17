@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import stat
 import sys
 import tempfile
@@ -158,31 +159,71 @@ _SUFIXOS_PROIBIDOS = (
 _SHELLS_PROIBIDOS = {"sh", "bash", "zsh", "fish", "dash", "ash", "ksh", "csh", "tcsh"}
 # Cópia de backup do mesmo segredo: "cert.pem.bak" expõe o mesmo conteúdo
 # que "cert.pem"; o sufixo de backup é removido e o nome base conferido.
-_SUFIXOS_BACKUP = (".bak", ".old", ".orig", ".save", ".swp", ".tmp", "~")
+_SUFIXOS_BACKUP = (
+    ".bak",
+    ".backup",
+    ".old",
+    ".orig",
+    ".save",
+    ".copy",
+    ".swp",
+    ".swo",
+    ".tmp",
+    ".un~",
+    "~",
+)
+# Rotação numerada do mesmo arquivo: "credentials.json.1", ".netrc.bak2".
+_ROTACAO = re.compile(r"\.(?:bak)?\d+$")
 
 
-def _nome_proibido(nome: str) -> bool:
-    minusculo = nome.lower()
-    for sufixo in _SUFIXOS_BACKUP:
-        if minusculo.endswith(sufixo) and len(minusculo) > len(sufixo):
-            if _nome_proibido(minusculo[: -len(sufixo)]):
-                return True
-            break
+def _base_sem_backup(minusculo: str) -> str:
+    """Remove sufixos de backup/rotação repetidos e confere o nome base."""
+    base = minusculo.strip().rstrip(".")
+    while True:
+        for sufixo in _SUFIXOS_BACKUP:
+            if base.endswith(sufixo) and len(base) > len(sufixo):
+                base = base[: -len(sufixo)].rstrip(".")
+                break
+        else:
+            rotacao = _ROTACAO.search(base)
+            if rotacao and rotacao.start() > 0:
+                base = base[: rotacao.start()].rstrip(".")
+                continue
+            return base
+
+
+def _nome_conhecido(minusculo: str) -> bool:
     if minusculo == ".env" or minusculo.startswith(".env.") or ".env." in minusculo:
         return True
     if minusculo in _ARQUIVOS_PROIBIDOS:
+        return True
+    # Nome conhecido com extensão extra expõe o mesmo conteúdo:
+    # "credentials.json.txt", "cert.pem.txt", "prod.tfvars.json".
+    if any(minusculo.startswith(nome + ".") for nome in _ARQUIVOS_PROIBIDOS):
+        return True
+    if any(sufixo + "." in minusculo for sufixo in _SUFIXOS_PROIBIDOS):
         return True
     if minusculo.startswith("id_") and not minusculo.endswith(".pub"):
         return True
     return minusculo.endswith(_SUFIXOS_PROIBIDOS)
 
 
+def _nome_proibido(nome: str) -> bool:
+    minusculo = nome.lower().strip().rstrip(".")
+    return _nome_conhecido(minusculo) or _nome_conhecido(_base_sem_backup(minusculo))
+
+
 def _caminho_proibido(partes: tuple[str, ...]) -> bool:
-    """Trecho contíguo do caminho é diretório de credencial conhecido."""
+    """Trecho contíguo do caminho é diretório de credencial conhecido.
+
+    A forma de backup do diretório (".config/docker.bak", ".config/gh.bak")
+    guarda o mesmo conteúdo e também recusa.
+    """
+    normalizadas = tuple(_base_sem_backup(parte.lower()) for parte in partes)
     return any(
-        partes[i : i + len(caminho)] == caminho
+        normalizadas[i : i + len(caminho)] == caminho
         for caminho in _CAMINHOS_PROIBIDOS
-        for i in range(len(partes) - len(caminho) + 1)
+        for i in range(len(normalizadas) - len(caminho) + 1)
     )
 
 
@@ -203,8 +244,13 @@ def validar_worktree(worktree: Path) -> Path:
     # montar ".config/gh" ou ".ssh/sub" exporia o mesmo conteúdo que a
     # varredura recusa dentro da cópia.
     partes_raiz = tuple(parte.lower() for parte in raiz.parts)
-    if any(parte in _DIRETORIOS_PROIBIDOS for parte in partes_raiz) or _caminho_proibido(
-        partes_raiz
+    # Raiz dentro de diretório com nome proibido ("credentials/sub",
+    # "prod.env/sub", "cert.pem.bak/sub") expõe o mesmo conteúdo que o
+    # diretório recusado dentro da cópia.
+    if (
+        any(parte in _DIRETORIOS_PROIBIDOS for parte in partes_raiz)
+        or any(_nome_proibido(parte) for parte in partes_raiz)
+        or _caminho_proibido(partes_raiz)
     ):
         raise SandboxError("worktree não pode ser diretório de credencial/VCS")
 

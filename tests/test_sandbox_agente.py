@@ -230,6 +230,54 @@ class TestSandboxAgente(unittest.TestCase):
             sandbox_agente.validar_worktree(copia)
         docker.assert_not_called()
 
+    def test_recusa_backup_rotacao_e_raiz_em_nome_proibido(self):
+        # Correção do revisor: variantes do mesmo mecanismo ainda
+        # passavam — backup ".backup"/".copy", rotação numerada, nome
+        # conhecido com extensão extra, diretório de credencial em
+        # forma de backup e raiz dentro de diretório com nome proibido.
+        relativos = (
+            "cert.pem.backup",
+            "credentials.json.copy",
+            "credentials.json.1",
+            ".netrc.bak2",
+            "cert.pem.swo",
+            "credentials.json.txt",
+            "private.key.txt",
+            "prod.tfvars.json",
+            "cert.pem.",
+            ".config/docker.bak/config.json",
+            ".config/gh.bak/hosts.yml",
+            ".local/share/keyrings.bak/login.keyring",
+        )
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for indice, relativo in enumerate(relativos):
+                copia = Path(self.temporary.name) / f"copia-rev-{indice}"
+                alvo = copia / relativo
+                alvo.parent.mkdir(parents=True)
+                (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+                alvo.write_text("sintetico\n", encoding="utf-8")
+                with self.subTest(relativo=relativo):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            for indice, trecho in enumerate(
+                ("credentials/sub", "prod.env/sub", "cert.pem.bak/sub")
+            ):
+                raiz = Path(self.temporary.name) / f"raiz-rev-{indice}" / trecho
+                raiz.mkdir(parents=True)
+                (raiz / "agente.py").write_text("print(1)\n", encoding="utf-8")
+                with self.subTest(raiz=trecho):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(raiz, DIGEST, COMANDO)
+            # Sem sobrebloqueio: rotação/backup de arquivo comum e nome
+            # comum com extensão extra continuam permitidos.
+            copia = Path(self.temporary.name) / "copia-rev-ok"
+            copia.mkdir(parents=True)
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            (copia / "relatorio.1").write_text("x\n", encoding="utf-8")
+            (copia / "notas.txt.bak").write_text("x\n", encoding="utf-8")
+            sandbox_agente.validar_worktree(copia)
+        docker.assert_not_called()
+
     def test_recusa_raiz_dentro_de_credencial_e_shell_com_caixa(self):
         # Correção do revisor: a raiz da cópia dentro de diretório de
         # credencial/VCS (".config/gh", ".ssh/sub") e shell com caixa

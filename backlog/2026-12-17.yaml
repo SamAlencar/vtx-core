@@ -525,6 +525,53 @@ tarefas:
       Sem A2 executada, custo, publicação, segredo, dado pessoal
       ou mudança administrativa/de visibilidade. Produtor não
       mescla nem revisa o próprio PR.
+      Continuação em 2026-12-17 (endurecimento do sanitizador,
+      sobre a main 52f4b7aa; PRs #676/#677/#678 em revisão em áreas
+      disjuntas, sem duplicar): sondagem adversarial sintética
+      reproduziu fail-open no sanitizador embutido do workflow —
+      relatório ausente, vazio, corrompido ou fora do formato com
+      código 0 virava achados 0 e nenhum vazamento com saída 0,
+      falha do Git no alvo virava head/commits desconhecidos
+      mantendo o sucesso e RuleID/Commit sem validação injetavam
+      linhas falsas no log/resumo. Correção fail-closed no mesmo
+      workflow: alvo só nos quatro do escopo, código só 0/1
+      consistente com o relatório, relatório JSON estrito
+      obrigatório com regra em formato estrito e commit SHA
+      completo, HEAD/commits comprovados antes de qualquer
+      resultado; desvio vira erro nomeado saída 2 sem ecoar valor e
+      sem frase de sucesso. Regressões executáveis sintéticas em
+      tests/test_vtx252_varredura_historico.py (15/15 locais nos
+      dois arquivos da tarefa; ruff indisponível local e suíte
+      completa não rodada localmente, declarado), evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-252-endurecimento-sanitizador-2026-12-17.md
+      e linha no INDEX. Nenhuma varredura nova disparada, nenhum
+      valor de segredo lido ou registrado. Parcial nomeada
+      preservada (não concluída): escopo de repositórios de
+      clientes é decisão de Samuel e rotação de eventual achado
+      futuro é A2 dele. ROADMAP sem mudança de status/contagem, só
+      pelo gerador (paridade no gate de CI). Sem A2 executada,
+      custo, publicação, segredo, dado real ou pessoal ou mudança
+      administrativa. Produtor não mescla nem revisa o próprio PR.
+      Revisão independente em 2026-12-17 (só sintético): sondagem
+      reproduziu alvo não amarrado ao repositório declarado
+      (origin de outro repositório ou ausente saía limpo), clone
+      shallow saindo limpo com histórico parcial e falha de
+      ambiente (variável ausente, Git indisponível, resumo não
+      gravável) virando traceback saída 1 — fechados no mesmo
+      sanitizador com regressões executáveis (13/13 locais no
+      arquivo da tarefa; ruff indisponível local, declarado),
+      evidência atualizada e sincronização em união sem reversão
+      com a main pós-#678/VTX-251, #676/VTX-081 e #677/VTX-261. Parcial nomeada
+      preservada: escopo de clientes e rotação A2 seguem com
+      Samuel. Sem A2 executada, custo, publicação, segredo, dado
+      real ou pessoal ou mudança administrativa. Continuação da
+      revisão (revisor anterior interrompido após sincronizar, CI
+      vermelho só no lint-markdown MD018 da evidência): código do
+      scanner não canônico (000/01) e origin não UTF-8 com
+      traceback saída 1 reproduzidos com sintético e fechados no
+      mesmo sanitizador, regressões 14/14 locais no arquivo da
+      tarefa e evidência corrigida; parcial nomeada preservada.
   - id: VTX-051
     titulo: "Projeto piloto: execução do fluxo completo"
     area: "Validação"
@@ -660,6 +707,32 @@ tarefas:
       inalterados), paridade do gerador a conferir na revisão.
       Sem A2 executado, custo, publicação, segredo ou dado
       real/pessoal. Produtor não mescla nem revisa o próprio PR.
+      Endurecimento (parcial nomeada, não concluída) sobre a main
+      52f4b7aa, sem duplicar os PRs #676/#677/#678 em revisão, as
+      frentes ChatGPT VTX-172/250/091 nem os produtores
+      VTX-227/252 desta rodada. Reverificação: mestre aguardando,
+      entregável knowledge/engenharia/paginas-publicas-seo.md,
+      ROADMAP lista a tarefa e a decisão A2-2026-002 mantém a
+      VTX-158 aguardando fora da liberação da base técnica F13,
+      adiada até 3 clientes pagantes. Restante executável real
+      entregue: sondagem adversarial sintética reproduziu 12 de 14
+      mutações passando no contrato mesclado (robots index
+      duplicado, canonical/og:image protocol-relative, script
+      rastreador, formulário/mailto/tel, contato no JSON-LD,
+      promessa/superlativo visível, imagem inválida, título
+      duplicado, meta refresh, iframe e registro/documento sem
+      formatação). Correção fail-closed no mesmo teste de contrato
+      (13 testes, 16 mutações sintéticas recusadas), regra
+      espelhada na seção 6 do documento, evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-158-endurecimento-contrato-2026-12-17.md,
+      linha no INDEX e frequência do produtor; modelo sintético
+      inalterado e íntegro no validador. Pendência nomeada
+      inalterada, dono Samuel/clientes: liberar a VTX-158 da
+      A2-2026-002 (3 clientes pagantes ou antecipação registrada),
+      aprovar dono/conteúdo/domínio e publicar página real com
+      validação comercial. Sem A2 executada, custo, publicação,
+      segredo, dado real/pessoal ou mudança administrativa.
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
     area: "IA aplicada"
@@ -914,6 +987,41 @@ tarefas:
       segredo, dado pessoal, publicação ou mudança administrativa.
       Classe sensível: etiqueta precisa do Samuel. Produtor não
       mescla nem revisa o próprio PR.
+      Endurecimento posterior em 2026-12-17 sobre a main 301451a3,
+      sem duplicar PRs #676 VTX-081 e #677 VTX-261 em revisão,
+      frentes do ChatGPT VTX-172/250/091 nem produtores
+      VTX-158/252 da rodada: auditoria do portão mesclado encontrou
+      sinais conflitantes ou ambíguos liberando o merge só com
+      sintético — linha liberadora fora do formato exato (negação ou
+      texto fora da linha), CHANGES_REQUESTED com linha Aprovado ou
+      aval delegado no corpo, veredito negativo em review COMMENTED
+      escondido atrás de aprovação anterior, empate de instante
+      desempatado a favor da liberação e caixa do login do executor
+      comparada com caixa. Correção fail-closed em
+      scripts/mesclar_pr.sh (formato exato para liberar sem esconder
+      bloqueio, estado formal em conflito vale como mudanças
+      necessárias, COMMENTED negativo bloqueia em qualquer fase sem
+      COMMENTED liberador liberar, empate bloqueia, executor em
+      minúsculas), AGENTS.md e porta-para-producao.md §1 alinhados,
+      7 testes novos sintéticos com stub gh (43 no arquivo) e
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-227-sinais-conflitantes-2026-12-17.md.
+      Testes e ruff não rodados localmente pelo produtor (declarado;
+      CI integral na HEAD exata). Mestre e diário mantêm em
+      andamento; ROADMAP sem diff esperado, paridade do gerador no
+      gate qualidade. Falta só o ato A2 de Samuel, com
+      VTX-172/250: criar/configurar a identidade do revisor, definir
+      VTX_REVISOR_LOGINS e VTX_EXIGIR_IDENTIDADE_REVISOR=1 no
+      ambiente do verificador, evidência real de aceite/recusa e só
+      depois a trava do ruleset. Sem A2 executado, custo, conta
+      nova, segredo, dado pessoal ou real, publicação ou mudança
+      administrativa. Classe sensível: etiqueta precisa do Samuel.
+      Produtor não mescla nem revisa o próprio PR. Revisão
+      independente: bloqueio fora da primeira linha, checks só
+      skipping e variantes em lista/citação dupla/caixa alta/negrito
+      em outra grafia/HEAD antiga antes da atual fechados no mesmo
+      portão com regressões sintéticas; VTX-227 segue parcial
+      nomeada, pendência dono Samuel inalterada.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
@@ -1345,6 +1453,18 @@ tarefas:
       mudança administrativa; ROADMAP somente pelo gerador,
       sem diff esperado (status inalterado). Produtor não
       mescla nem revisa o próprio PR.
+      Correção do revisor independente no mesmo dia:
+      variantes do mecanismo ainda passavam (backup
+      .backup/.copy/.swo, rotação numerada, nome conhecido
+      com extensão extra, diretório de credencial em forma
+      de backup e raiz dentro de diretório com nome
+      proibido) — fechadas no mesmo validador com
+      regressões sintéticas, guia e evidência atualizados;
+      sincronização com a main pós-#679/#682/#681 em união sem
+      reversão. Pendências nomeadas inalteradas, dono
+      Samuel. Sem A2, custo, publicação, segredo, dado
+      pessoal ou mudança administrativa; ROADMAP somente
+      pelo gerador, sem diff esperado (status inalterado).
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
