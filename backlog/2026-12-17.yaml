@@ -80,6 +80,37 @@ tarefas:
       mudança administrativa. ROADMAP somente pelo gerador oficial.
       Esta reconciliação aguarda revisão independente; quem a
       produziu não a mescla.
+      Endurecimento fail-closed do catálogo em 2026-12-17 sobre a
+      main 7ac44e9a: sondagem sintética reproduziu apelido invisível/
+      contato/documento e duplicidade normalizada, owner/name fora das
+      regras do GitHub, caminho não canônico e duplicidade só por
+      caixa, snapshot sem mestre exportado vazio, estrutura malformada
+      filtrada ou com erro cru, id duplicado, status coagido, hardlink
+      para fora do snapshot, campo allowlist sem tipo com segredo em
+      chave de mapa e JWT/atribuição de senha sem bloqueio. Correção
+      no mesmo gerador/gerar.py do vtx-acompanhamento PR #24 (branch
+      vtx097-catalogo, HEAD 7ac4c804 ao preparar), regra no
+      gerador/README.md, oito regressões sintéticas
+      (test_gerador_projetos + test_gerador 26/26 locais; backlog real
+      de 307 tarefas passa na sanitização estrita; ruff indisponível
+      local e suíte completa só no CI, declarado) e evidência com
+      reuso nos dois repositórios
+      (docs/evidencias/vtx-097-endurecimento-catalogo-2026-12-17.md).
+      Segue parcial nomeada: inclusão operacional bloqueada pela
+      VTX-094 (uso real e decisão continuar/pivotar, dono Samuel).
+      ROADMAP sem diff. Sem A2, custo, publicação, segredo, dado real
+      ou pessoal, ou mudança administrativa. Produtor não mescla nem
+      revisa o próprio PR.
+      Revisão independente: acompanhamento PR #24 aprovado como
+      parcial nomeada e mesclado antes desta reconciliação (merge
+      7312c6d6, HEAD final 40707a35 sobre main b28a481e, CI 2/2 verde,
+      veredito 7812532820); correção do revisor só com sintético
+      fechou variantes ainda passando (Basic/Token, ASIA/AIza, chave
+      privada em minúsculas, atribuição em outra grafia, invisível
+      partindo padrão/apelido, documento sem formatação e e-mail
+      [at]/arroba sem redação, fases: 0 filtrada), espelhando
+      atividade.py, sem sobrebloqueio de token_count/secret_scanning.
+      Frequência produtor+revisor (159 registros após sincronização em união com VTX-091, ids únicos).
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
