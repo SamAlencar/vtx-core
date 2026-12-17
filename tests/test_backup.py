@@ -24,6 +24,7 @@ from backup import (
     ler_manifesto,
     main,
     selecionar_retencao,
+    verificar_saude,
 )
 
 
@@ -339,6 +340,129 @@ class TestRetencao(unittest.TestCase):
             self.assertEqual(
                 aplicado["nao_reconhecidos_preservados"], ["teste-manual.bundle"],
             )
+
+    def _destino_saudavel(self, raiz: Path, *, idade_horas: float = 1.0) -> Path:
+        destino = raiz / "backups"
+        destino.mkdir()
+        instante = datetime.now(UTC) - timedelta(hours=idade_horas)
+        snapshot = f"teste-{instante.strftime('%Y%m%dT%H%M%S.%fZ')}.bundle"
+        (destino / snapshot).write_bytes(b"bundle-sintetico")
+        relatorio = {
+            "executado_em": instante.isoformat(),
+            "repositorios": [{
+                "nome": "teste",
+                "status": "ok",
+                "snapshot": snapshot,
+                "snapshot_em": instante.isoformat(),
+                "bundle_bytes": len(b"bundle-sintetico"),
+                "integridade": "git-fsck-e-bundle-verify-ok",
+                "restauracao": "validada",
+            }],
+        }
+        carimbo = instante.strftime("%Y%m%dT%H%M%S.%fZ")
+        (destino / f"relatorio-backup-{carimbo}.json").write_text(
+            json.dumps(relatorio), encoding="utf-8",
+        )
+        return destino
+
+    def test_monitoramento_saudavel_e_defasado(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            saude = verificar_saude(destino, esperados=["teste"], idade_maxima_horas=72)
+            self.assertTrue(saude["saudavel"], saude)
+            self.assertEqual(saude["alertas"], [])
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario), idade_horas=100)
+            saude = verificar_saude(destino, esperados=["teste"], idade_maxima_horas=72)
+            codigos = {alerta["alerta"] for alerta in saude["alertas"]}
+            self.assertFalse(saude["saudavel"])
+            self.assertEqual(codigos, {"relatorio_defasado", "snapshot_defasado"})
+
+    def test_monitoramento_alerta_falha_ausencia_e_corrupcao(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            destino = self._destino_saudavel(raiz)
+            # Repositório esperado fora do relatório.
+            saude = verificar_saude(destino, esperados=["teste", "outro"])
+            self.assertIn(
+                "repositorio_ausente",
+                {alerta["alerta"] for alerta in saude["alertas"]},
+            )
+            # Bundle removido depois do relatório.
+            next(destino.glob("teste-*.bundle")).unlink()
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertIn(
+                "bundle_ausente", {alerta["alerta"] for alerta in saude["alertas"]},
+            )
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = Path(temporario) / "vazio"
+            destino.mkdir()
+            saude = verificar_saude(destino)
+            self.assertEqual(saude["alertas"][0]["alerta"], "sem_relatorio")
+            self.assertFalse(verificar_saude(Path(temporario) / "nada")["saudavel"])
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            relatorio.write_text("{corrompido", encoding="utf-8")
+            saude = verificar_saude(destino)
+            self.assertEqual(saude["alertas"][0]["alerta"], "relatorio_ilegivel")
+
+    def test_monitoramento_alerta_falha_registrada_e_bundle_orfao(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            dados["repositorios"][0]["status"] = "falha"
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertIn(
+                "ultima_execucao_falhou",
+                {alerta["alerta"] for alerta in saude["alertas"]},
+            )
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario), idade_horas=2)
+            orfao = datetime.now(UTC) - timedelta(hours=1)
+            nome = f"teste-{orfao.strftime('%Y%m%dT%H%M%S.%fZ')}.bundle"
+            (destino / nome).write_bytes(b"orfa")
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertIn(
+                "bundle_sem_relatorio",
+                {alerta["alerta"] for alerta in saude["alertas"]},
+            )
+
+    def test_monitoramento_relatorio_duplicado_malformado_e_idade_invalida(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            ok = dados["repositorios"][0]
+            dados["repositorios"] = [dict(ok, status="falha"), ok, "lixo", {"sem_nome": 1}]
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            codigos = {alerta["alerta"] for alerta in saude["alertas"]}
+            self.assertFalse(saude["saudavel"])
+            self.assertIn("repositorio_duplicado", codigos)
+            self.assertIn("relatorio_item_invalido", codigos)
+            self.assertIn("ultima_execucao_falhou", codigos)
+            for idade in (float("nan"), float("inf"), 0, -1):
+                with self.assertRaises(ValueError):
+                    verificar_saude(destino, idade_maxima_horas=idade)
+
+    def test_monitoramento_cli_sai_um_com_alerta_e_zero_saudavel(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            manifesto = Path(temporario) / "repos.txt"
+            manifesto.write_text("teste file:///origem.git\n", encoding="utf-8")
+            for argv, esperado in (
+                (["backup.py", "--verificar", "--destino", str(destino),
+                  "--manifesto", str(manifesto)], 0),
+                (["backup.py", "--verificar", "--destino", str(destino),
+                  "--idade-maxima-horas", "0.5"], 1),
+            ):
+                with patch.object(sys, "argv", argv):
+                    with contextlib.redirect_stdout(io.StringIO()) as saida:
+                        self.assertEqual(main(), esperado)
+                self.assertNotIn(str(destino), saida.getvalue())
 
 
 if __name__ == "__main__":

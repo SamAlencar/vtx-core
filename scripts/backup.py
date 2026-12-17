@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -243,6 +244,160 @@ def redigir_origem(texto: str, url: str) -> str:
     return texto
 
 
+def _instante_relatorio(arquivo: str) -> datetime | None:
+    prefixo, sufixo = "relatorio-backup-", ".json"
+    if not arquivo.startswith(prefixo) or not arquivo.endswith(sufixo):
+        return None
+    try:
+        return datetime.strptime(
+            arquivo[len(prefixo):-len(sufixo)], "%Y%m%dT%H%M%S.%fZ",
+        ).replace(tzinfo=UTC)
+    except ValueError:
+        return None
+
+
+def verificar_saude(
+    destino: Path,
+    esperados: list[str] | None = None,
+    idade_maxima_horas: float = 72.0,
+    agora: datetime | None = None,
+) -> dict[str, object]:
+    """Monitoramento fail-closed do destino: só lê, nunca apaga nem corrige.
+
+    Alerta (saudavel=False) quando não há relatório legível, o relatório ou
+    o snapshot mais recente está defasado ou no futuro, a última execução
+    registrou falha, um repositório esperado falta, o bundle citado não
+    existe ou diverge do tamanho registrado, ou há bundle datado mais novo
+    que o relatório (execução interrompida antes de gravar o relatório).
+    A saída é sanitizada: nomes, idades e alertas, sem caminho nem URL.
+    """
+    if not math.isfinite(idade_maxima_horas) or idade_maxima_horas <= 0:
+        raise ValueError("Idade máxima deve ser positiva.")
+    instante = agora or datetime.now(UTC)
+    limite_segundos = idade_maxima_horas * 3600
+    alertas: list[dict[str, object]] = []
+
+    def alertar(repositorio: str | None, codigo: str, detalhe: str) -> None:
+        alertas.append(
+            {"repositorio": repositorio, "alerta": codigo, "detalhe": detalhe},
+        )
+
+    resultado: dict[str, object] = {
+        "verificado_em": instante.isoformat(),
+        "idade_maxima_horas": idade_maxima_horas,
+        "relatorio": None,
+        "repositorios": [],
+        "alertas": alertas,
+        "saudavel": False,
+    }
+    if not destino.is_dir():
+        alertar(None, "destino_ausente", "Destino de backup não existe ou não é diretório.")
+        return resultado
+
+    relatorios = sorted(
+        (
+            (carimbo, arquivo)
+            for arquivo in destino.glob("relatorio-backup-*.json")
+            if (carimbo := _instante_relatorio(arquivo.name)) is not None
+        ),
+        reverse=True,
+    )
+    if not relatorios:
+        alertar(None, "sem_relatorio", "Nenhum relatório de backup reconhecido no destino.")
+        return resultado
+    carimbo_relatorio, caminho_relatorio = relatorios[0]
+    resultado["relatorio"] = caminho_relatorio.name
+    try:
+        relatorio = json.loads(caminho_relatorio.read_text(encoding="utf-8"))
+        executado_em = datetime.fromisoformat(str(relatorio["executado_em"]))
+        itens = relatorio["repositorios"]
+        if not isinstance(itens, list) or not itens:
+            raise ValueError("relatório sem repositórios")
+    except (OSError, ValueError, KeyError, TypeError):
+        alertar(None, "relatorio_ilegivel", "Relatório mais recente corrompido ou incompleto.")
+        return resultado
+    if executado_em.tzinfo is None:
+        executado_em = executado_em.replace(tzinfo=UTC)
+    idade_relatorio = (instante - executado_em).total_seconds()
+    resultado["idade_relatorio_horas"] = round(idade_relatorio / 3600, 3)
+    if idade_relatorio < 0:
+        alertar(None, "relatorio_no_futuro", "Relatório mais recente tem data futura.")
+    elif idade_relatorio > limite_segundos:
+        alertar(
+            None, "relatorio_defasado",
+            "Última execução registrada excede a idade máxima.",
+        )
+
+    por_nome: dict[str, dict[str, object]] = {}
+    for item in itens:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("nome"), str)
+            or not NOME_VALIDO.fullmatch(str(item["nome"]))
+        ):
+            alertar(None, "relatorio_item_invalido", "Item do relatório malformado ou com nome inválido.")
+            continue
+        nome_item = str(item["nome"])
+        if nome_item in por_nome:
+            alertar(nome_item, "repositorio_duplicado", "Repositório repetido no relatório; duplicidade não esconde falha.")
+            continue
+        por_nome[nome_item] = item
+    nomes = sorted(set(esperados or []) | set(por_nome))
+    resumo: list[dict[str, object]] = []
+    for nome in nomes:
+        item = por_nome.get(nome)
+        entrada: dict[str, object] = {"nome": nome, "idade_snapshot_horas": None}
+        resumo.append(entrada)
+        if item is None:
+            alertar(nome, "repositorio_ausente", "Esperado, mas fora do último relatório.")
+            continue
+        if item.get("status") != "ok":
+            alertar(nome, "ultima_execucao_falhou", "Último relatório registra falha.")
+            continue
+        if item.get("integridade") != "git-fsck-e-bundle-verify-ok" or item.get(
+            "restauracao",
+        ) != "validada":
+            alertar(nome, "integridade_nao_registrada", "Sem integridade/restauração validada.")
+        snapshot = item.get("snapshot")
+        if not isinstance(snapshot, str) or _instante_snapshot(nome, snapshot) is None:
+            alertar(nome, "snapshot_nao_reconhecido", "Snapshot do relatório fora do padrão.")
+            continue
+        arquivo = destino / snapshot
+        if not arquivo.is_file():
+            alertar(nome, "bundle_ausente", "Bundle citado no relatório não está no destino.")
+        elif item.get("bundle_bytes") != arquivo.stat().st_size:
+            alertar(nome, "bundle_divergente", "Tamanho do bundle difere do relatório.")
+        try:
+            snapshot_em = datetime.fromisoformat(str(item["snapshot_em"]))
+        except (KeyError, ValueError):
+            alertar(nome, "snapshot_sem_data", "Snapshot sem instante registrado.")
+            continue
+        if snapshot_em.tzinfo is None:
+            snapshot_em = snapshot_em.replace(tzinfo=UTC)
+        idade = (instante - snapshot_em).total_seconds()
+        entrada["idade_snapshot_horas"] = round(idade / 3600, 3)
+        if idade < 0:
+            alertar(nome, "snapshot_no_futuro", "Snapshot mais recente tem data futura.")
+        elif idade > limite_segundos:
+            alertar(nome, "snapshot_defasado", "Snapshot mais recente excede a idade máxima.")
+        mais_novo = max(
+            (
+                carimbo
+                for candidato in destino.glob(f"{nome}-*.bundle")
+                if (carimbo := _instante_snapshot(nome, candidato.name)) is not None
+            ),
+            default=None,
+        )
+        if mais_novo is not None and mais_novo > carimbo_relatorio:
+            alertar(
+                nome, "bundle_sem_relatorio",
+                "Há bundle mais novo que o relatório; execução pode ter sido interrompida.",
+            )
+    resultado["repositorios"] = resumo
+    resultado["saudavel"] = not alertas
+    return resultado
+
+
 def gravar_relatorio(destino: Path, relatorio: dict[str, object]) -> Path:
     instante = datetime.now(UTC)
     carimbo = instante.strftime("%Y%m%dT%H%M%S.%fZ")
@@ -258,7 +413,12 @@ def gravar_relatorio(destino: Path, relatorio: dict[str, object]) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifesto", type=Path, required=True)
+    parser.add_argument("--manifesto", type=Path)
+    parser.add_argument(
+        "--verificar", action="store_true",
+        help="só monitora o destino (relatório/bundles) e sai 1 se houver alerta",
+    )
+    parser.add_argument("--idade-maxima-horas", type=float, default=72.0)
     parser.add_argument("--destino", type=Path, required=True)
     parser.add_argument("--retencao-diarios", type=int, default=7)
     parser.add_argument("--retencao-semanais", type=int, default=4)
@@ -268,6 +428,24 @@ def main() -> int:
         help="apaga bundles fora da retenção; sem a flag, só simula no relatório",
     )
     args = parser.parse_args()
+    if args.verificar:
+        try:
+            esperados = (
+                [repo.nome for repo in ler_manifesto(args.manifesto)]
+                if args.manifesto else None
+            )
+            saude = verificar_saude(
+                args.destino.expanduser().resolve(),
+                esperados=esperados,
+                idade_maxima_horas=args.idade_maxima_horas,
+            )
+        except (OSError, ValueError) as erro:
+            print(f"Falha na verificação do backup: {erro}", file=sys.stderr)
+            return 1
+        print(json.dumps(saude, ensure_ascii=False, indent=2))
+        return 0 if saude["saudavel"] else 1
+    if args.manifesto is None:
+        parser.error("--manifesto é obrigatório fora do modo --verificar")
     inicio = time.monotonic()
     try:
         politica = PoliticaRetencao(
