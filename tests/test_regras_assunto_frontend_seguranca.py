@@ -148,11 +148,11 @@ class TestRegraFrontendSeguranca(unittest.TestCase):
 
     def test_reconciliacao_mestre_diario_roadmap(self):
         mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
-        bloco = re.search(r"^- id: VTX-058\n(.*?)(?=^- id: )", mestre, re.M | re.S)
+        bloco = re.search(r"^- id: VTX-058\n(.*?)(?=^- id: )", mestre, re.MULTILINE | re.DOTALL)
         self.assertIsNotNone(bloco, "VTX-058 ausente do mestre")
         self.assertIn("status: concluído", bloco.group(1))
         diario = (RAIZ / "backlog" / "2026-12-17.yaml").read_text(encoding="utf-8")
-        entradas = re.findall(r"^  - id: VTX-058\n(.*?)(?=^  - id: |\Z)", diario, re.M | re.S)
+        entradas = re.findall(r"^  - id: VTX-058\n(.*?)(?=^  - id: |\Z)", diario, re.MULTILINE | re.DOTALL)
         self.assertEqual(len(entradas), 1, "diário de 2026-12-17: uma entrada VTX-058")
         self.assertIn('status: "concluído"', entradas[0])
         roadmap = (RAIZ / "knowledge" / "ROADMAP.md").read_text(encoding="utf-8")
