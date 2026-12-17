@@ -1266,6 +1266,32 @@ tarefas:
       no mesmo auditor com regressões sintéticas (22 testes no
       arquivo); VTX-302 segue parcial nomeada, pendências A2 do Samuel
       inalteradas.
+      Terceiro endurecimento fail-closed do auditor sobre a main
+      fc6625ed, sincronizado em união sem reversão sobre a main
+      d378cab8 (merge do PR #695/VTX-252 durante a produção; PRs
+      abertos #696 VTX-187, #697 VTX-227 e #698 VTX-094 em área
+      disjunta, sem duplicação): superfícies reverificadas
+      somente-leitura (nove públicos, secret scanning e push
+      protection nos nove, Pages só em painel-central e pub-policy);
+      sondagem adversarial sintética reproduziu e fechou grafia
+      disfarçada (invisível/ANSI/fullwidth, chave privada minúscula),
+      CPF/CNPJ sem formatação só com dígito verificador válido,
+      atribuição em X-Api-Key/api key/XML/Authorization opaco/cookie,
+      credencial em URL como achado, nome com padrão/e-mail sem ecoar
+      e tipo malformado (protected texto, runs/total_count inválido)
+      como lacuna nomeada, com 5 regressões sintéticas (27 testes no
+      arquivo; 34 com o contrato da cobertura contínua, locais;
+      ruff indisponível local declarado), evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-302-endurecimento3-auditor-2026-12-17.md e
+      seção 19 do relatório de exposição. Mestre em andamento (mesmo
+      status efetivo); ROADMAP sem diff esperado, regeneração só pelo
+      gerador oficial e paridade no gate qualidade. Pendências
+      nomeadas dono Samuel (A2): proteção de branch B-09 nas oito,
+      intenção individual dos quatro não referenciados e token de
+      leitura para alertas no agendamento. Sem custo, segredo, dado
+      pessoal, publicação ou mudança administrativa. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"

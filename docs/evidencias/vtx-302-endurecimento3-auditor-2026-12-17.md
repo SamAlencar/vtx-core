@@ -1,0 +1,100 @@
+# VTX-302 — terceiro endurecimento fail-closed do auditor (2026-12-17)
+
+Rodada somente-leitura sobre a `main` `fc6625ed` do `vtx-core`, em
+2026-12-17 (America/Sao_Paulo), sem duplicar os PRs abertos #695
+(VTX-252), #696 (VTX-187) e #697 (VTX-227) nem as frentes do ChatGPT
+desta rodada. O restante nomeado segue com dono Samuel (proteção de
+branch B-09, intenção dos quatro não referenciados e token de leitura
+para alertas); esta rodada fecha o restante executável sem A2
+encontrado por sondagem adversarial sintética do próprio auditor.
+Nenhuma visibilidade, permissão, proteção, publicação ou conteúdo de
+repositório foi alterado; valores de segredo nunca foram impressos
+nem gravados, só contagens, tipos e localização.
+
+## Superfícies reverificadas somente-leitura
+
+Inventário do owner pela API: nove repositórios, todos públicos,
+nenhum fork, nenhum arquivado; Pages só em `painel-central` e
+`pub-policy`; nenhum declara homepage. Secret scanning e push
+protection `enabled` nos nove de nove (A2-2026-006/A2-2026-007);
+Dependabot security updates `disabled` nos nove (habilitar é A2, não
+executado). Mestre `em andamento`, diário 2026-12-17 uma entrada
+`em andamento`, ROADMAP listando a VTX-302 entre as pendentes e
+nenhuma decisão nova em `backlog/decisoes.yaml` liberando os itens
+A2 restantes. Último run da cobertura contínua segue o agendado
+`50063745192` com sucesso.
+
+## Lacunas fail-open reproduzidas e fechadas
+
+Sondagem adversarial de `scripts/auditar_superficies_publicas.py`
+com amostras sintéticas reproduziu, antes da correção:
+
+1. **Grafia disfarçada contava zero.** Chave privada em minúsculas,
+   padrão partido por invisível (zero-width) ou código ANSI de log
+   colorido, grafia fullwidth e chave de atribuição com invisível
+   (`sen` + zero-width + `ha=`) passavam sem contagem. Agora a
+   detecção normaliza o texto (NFKD sem marcas/invisíveis/controles,
+   ANSI removido) só para contar, sem ecoar trecho, e a chave
+   privada é insensível a caixa.
+2. **Documento sem formatação contava zero.** CPF/CNPJ só com
+   pontuação eram achado; sem formatação ou agrupado com espaços
+   passava. Agora candidato de 11/14 dígitos só conta com dígito
+   verificador válido e não repetido, para identificador comum não
+   virar achado. E-mail ofuscado (`[at]`/`arroba`, `[dot]`/`ponto`)
+   agora conta (continua só contagem, não achado).
+3. **Atribuição em outras formas passava.** `X-Api-Key:`, `api key:`,
+   XML (`<password>…</password>`), `Authorization:` com valor opaco,
+   `Cookie: session=…`, `encryptionKey=` e `chave_api=` contavam
+   zero. Agora a chave aceita espaço/ponto, XML é lido e os
+   segmentos `authorization`/`cookie`/`session`/`chave` e `key` com
+   qualificador de credencial contam — sem disparar em
+   `token_count`, `public_key` ou `primary_key`.
+4. **Credencial em URL não era achado.** `https://usuario:senha@host`
+   só contava como e-mail. Agora é achado confirmado
+   (`credencial_url`), salvo placeholder/referência/máscara
+   (`pass`, `example`, `***` e afins continuam fora).
+5. **Nome ecoava dado pessoal.** E-mail em nome de entrada de
+   artefato era listado no relatório, e nome de artefato, de
+   workflow/caminho, de job e tipo de alerta eram ecoados sem
+   conferência. Agora todos passam pelo nome seguro: padrão ou
+   e-mail é contado e o nome sai como marcador.
+6. **Tipo malformado confirmava proteção.** `protected: "false"`
+   (texto) era lido por `bool()` como branch protegida, `has_pages`
+   não booleano virava Pages, `expired`/`size_in_bytes`/`id` fora do
+   tipo eram aceitos, resposta de runs sem
+   `workflow_runs`/`total_count` válido saía como zero e
+   `total_count` divergente da lista paginada saía como total.
+   Agora só booleano/inteiro exato confirma; o resto é lacuna
+   nomeada (B-09 incluído) ou status de paginação inválido, nunca
+   ausência alegada.
+
+## Testes e limites
+
+`tests/test_vtx302_auditor_superficies.py` ganha 5 regressões
+sintéticas dos itens acima (27 testes no arquivo; 34 com
+`tests/test_auditar_superficies_publicas.py`, executados localmente
+pelo produtor, todos verdes). Ruff indisponível local (declarado);
+CI integral na HEAD exata decide. Limites declarados: a amostra
+continua sendo amostra (1 artefato e 1 log por repositório, cauda de
+400 linhas, primeiro job do run); ausência absoluta não é afirmada.
+
+## Estado da VTX-302
+
+VTX-302 permanece **parcial nomeada**, sem conclusão: proteção de
+branch B-09 nas oito branches padrão, intenção individual dos quatro
+não referenciados (`acestep-runpod`, `percept-drive`, `pub-policy`,
+`tek-token`) e token de leitura para alertas no agendamento são
+decisões A2 de Samuel, não executadas aqui. ROADMAP sem diff
+esperado (status efetivo, título e entregável inalterados);
+regeneração somente por `scripts/gerar_roadmap.py`, paridade no gate
+qualidade. Produtor não mescla nem revisa o próprio PR.
+
+## Declaração de reuso
+
+Reaproveitados: `scripts/auditar_superficies_publicas.py` e
+`.github/workflows/vtx-302-auditar-superficies.yml` existentes (o
+workflow não muda: mesmas permissões somente-leitura, sem segredo),
+o helper `custom.github-vtx` da coordenação para as leituras e as
+evidências anteriores da VTX-302 como base. Nenhum código novo de
+auditoria foi criado; o pacote endurece o auditor existente e
+adiciona teste, evidência, seção no relatório e reconciliação.

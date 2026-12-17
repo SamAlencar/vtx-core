@@ -336,3 +336,28 @@ Revisão independente fechou variantes sintéticas: chave camelCase
 (`clientSecret`/`apiToken`), `Authorization: Token`, `ASIA`/`AIza`/
 `sk-proj-`, UTF-32 sem BOM, `.zst` como lacuna, paginação sem a chave
 esperada e item malformado do inventário como lacuna nomeada.
+
+## 19. Terceiro endurecimento fail-closed do auditor (2026-12-17)
+
+Rodada completa em
+[evidência VTX-302 do terceiro endurecimento](../evidencias/vtx-302-endurecimento3-auditor-2026-12-17.md).
+Superfícies reverificadas somente-leitura sobre a `main` `fc6625ed`:
+nove repositórios públicos do owner, secret scanning e push
+protection habilitados nos nove (A2-2026-006/A2-2026-007), Pages só em
+`painel-central` e `pub-policy`, B-09 aberto nas oito branches padrão
+sem proteção. Sondagem adversarial sintética reproduziu e fechou
+lacunas fail-open: grafia disfarçada (chave privada em minúsculas,
+padrão partido por invisível/ANSI, fullwidth) agora é normalizada só
+para detectar, CPF/CNPJ sem formatação ou agrupado só conta com
+dígito verificador válido, e-mail ofuscado conta, atribuição em
+`X-Api-Key`/`api key`/XML/`Authorization` opaco/cookie/`encryptionKey`
+conta sem disparar em `token_count`/`public_key`/`primary_key`,
+credencial embutida em URL é achado, nome de entrada/artefato/
+workflow/job com padrão ou e-mail não é ecoado e tipo malformado
+(`protected: "false"` texto, runs sem total válido, `total_count`
+divergente) vira lacuna nomeada em vez de confirmar proteção ou
+total. Amostra segue sendo amostra; ausência absoluta não é
+afirmada. VTX-302 permanece parcial nomeada somente até as decisões
+A2 de Samuel: B-09, intenção dos quatro não referenciados e token de
+leitura para alertas. Nenhuma visibilidade, permissão, proteção,
+publicação ou segredo foi alterado.

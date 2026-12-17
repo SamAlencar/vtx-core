@@ -381,3 +381,116 @@ class TestCorrecaoRevisor(unittest.TestCase):
         self.assertEqual(resultado["achados"], [])
         self.assertEqual(len(resultado["lacunas"]), 1)
         self.assertIn("malformado", resultado["lacunas"][0])
+
+
+class TestTerceiroEndurecimento(unittest.TestCase):
+    """Regressões de 2026-12-17 (terceira rodada), só sintético."""
+
+    def test_grafia_disfarcada_e_documento_sem_formatacao(self) -> None:
+        texto = (
+            "-----begin rsa private key-----\n"
+            "11144477735\n"
+            "111 444 777 35\n"
+            "11222333000181\n"
+            "pessoa [at] exemplo [dot] com\n"
+            "ghp_" + "\u200b" + "A" * 30 + "\n"
+            "ghp_" + "\x1b[31m" + "B" * 30 + "\n"
+        )
+        contagens = auditor.contar_padroes(texto)
+        self.assertEqual(contagens["chave_privada"], 1)
+        self.assertEqual(contagens["cpf"], 2)
+        self.assertEqual(contagens["cnpj"], 1)
+        self.assertEqual(contagens["email"], 1)
+        self.assertEqual(contagens["token_github"], 2)
+        # Identificador sem dígito verificador válido não é achado.
+        limpo = auditor.contar_padroes("11144477736\n11111111111\n")
+        self.assertEqual(limpo["cpf"], 0)
+
+    def test_atribuicao_em_outras_formas_e_url(self) -> None:
+        valor = "valor-" + "sintetico-" + "longo-123"
+        texto = (
+            f"X-Api-Key: {valor}\n"
+            f"api key: {valor}\n"
+            f"<{'pass' + 'word'}>{valor}</{'pass' + 'word'}>\n"
+            f"Authorization: {valor}\n"
+            f"Cookie: session={valor}\n"
+            f"encryptionKey={valor}\n"
+            f"chave_api={valor}\n"
+        )
+        contagens = auditor.contar_padroes(texto)
+        self.assertGreaterEqual(contagens["atribuicao_nao_mascarada"], 7)
+        url = auditor.contar_padroes(
+            f"https://usuario:{valor}@exemplo.invalid/caminho\n"
+            "https://usuario:pass@exemplo.invalid/caminho\n"
+        )
+        self.assertEqual(url["credencial_url"], 1)
+        self.assertIn("credencial_url", auditor.PADROES_ACHADO)
+        limpo = auditor.contar_padroes(
+            "token_count: 12345678\n"
+            f"public_key: {valor}\n"
+            "primary_key: 12345678\n"
+        )
+        self.assertEqual(limpo["atribuicao_nao_mascarada"], 0)
+
+    def test_email_em_nome_de_entrada_nao_e_ecoado(self) -> None:
+        dados = _zip([("pessoa@exemplo.com.txt", "limpo")])
+        nomes, contagens, lacunas = auditor.escanear_zip(dados)
+        self.assertEqual(contagens["email"], 1)
+        self.assertNotIn("pessoa@exemplo.com", " ".join(nomes))
+        self.assertEqual(lacunas, [])
+
+    def test_tipo_malformado_nao_confirma_protecao(self) -> None:
+        class Cliente(_ClienteFalso):
+            def get(self, caminho: str) -> tuple[int, dict]:
+                if caminho == "/repos/x/y":
+                    return 200, {
+                        "visibility": "public",
+                        "default_branch": "main",
+                        "has_pages": "false",
+                        "security_and_analysis": {
+                            "secret_scanning": {"status": "enabled"},
+                            "secret_scanning_push_protection": {
+                                "status": "enabled"
+                            },
+                        },
+                    }
+                return 200, {"total_count": "3"}
+
+            def paged(self, caminho: str, chave: str | None = None):
+                if "/branches" in caminho:
+                    return 200, [{"name": "main", "protected": "false"}]
+                if "workflows" in caminho:
+                    return 200, [
+                        {
+                            "name": TOKEN_SINTETICO,
+                            "path": ".github/workflows/x.yml",
+                            "state": "active",
+                        }
+                    ]
+                return 200, []
+
+        relatorio = auditor.auditar_repositorio(Cliente(), "x/y", 0, 0)
+        self.assertIsNone(relatorio["branch_padrao_protegida"])
+        self.assertIsNone(relatorio["pages"])
+        texto = "\n".join(relatorio["lacunas"])
+        self.assertIn("proteção da branch padrão não confirmada", texto)
+        self.assertIn("runs malformados", texto)
+        self.assertNotIn(
+            TOKEN_SINTETICO, str(relatorio["workflows"])
+        )
+        self.assertEqual(len(relatorio["achados"]), 1)
+
+    def test_paged_total_count_divergente_nao_e_total(self) -> None:
+        cliente = auditor.ClienteGitHub(None)
+        cliente.get = lambda caminho: (  # type: ignore
+            200,
+            {"total_count": 3, "artifacts": [{"id": 1}]},
+        )
+        status, _itens = cliente.paged("/x", "artifacts")
+        self.assertEqual(status, 0)
+        cliente.get = lambda caminho: (  # type: ignore
+            200,
+            {"total_count": "3", "artifacts": []},
+        )
+        status, _itens = cliente.paged("/x", "artifacts")
+        self.assertEqual(status, 0)
