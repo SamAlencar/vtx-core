@@ -1561,6 +1561,10 @@
     {
       "caminho": "knowledge/papeis/administrativos/lgpd-encarregado.md",
       "motivo": "Referência administrativa VTX-083 em preparação, aguardando gatilho comercial; papel ainda não é agente em agents/, descoberta pelo índice do pacote e pelo INDEX, roteamento próprio nasce na ativação."
+    },
+    {
+      "caminho": "knowledge/processos/programa-alpha.md",
+      "motivo": "Programa alpha VTX-161 em preparação, aguardando validação comercial e decisão do Samuel; descoberta pelo INDEX, roteamento próprio nasce na ativação."
     }
   ]
 }

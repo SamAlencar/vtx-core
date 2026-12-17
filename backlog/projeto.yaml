@@ -1769,7 +1769,7 @@ tarefas:
   entregavel: knowledge/processos/programa-alpha.md
   depende_de:
   - VTX-084
-  notas: 'Recrutamento, termo de teste, roteiro, métricas (tempo com/sem IA, uso pelo contratante, colaboração) e decisão de seguir. Aceite: roteiro e planilha de métricas. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Recrutamento, termo de teste, roteiro, métricas (tempo com/sem IA, uso pelo contratante, colaboração) e decisão de seguir. Aceite: roteiro e planilha de métricas. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Incremento 2026-12-17 (parcial nomeada): pacote de preparação completo em knowledge/processos/programa-alpha.md (critérios de seleção, recrutamento, convite e termo modelos sintéticos, roteiro de sessões, planilha de métricas modelo e checklist de ativação; evidência docs/evidencias/vtx-161-programa-alpha-2026-12-17.md), sem convite, contato ou dado real; VTX-161 segue aguardando gatilho comercial/decisão do Samuel, termo revisado por advogado, produto testável e turma real de 5 a 10 projetistas.'
 - id: VTX-162
   titulo: 'Captura de dados para fine-tuning futuro (pedido → ação no IFC)'
   fase: F13
