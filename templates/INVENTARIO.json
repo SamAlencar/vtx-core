@@ -380,7 +380,7 @@
     },
     "app-expo": {
       "diretorio": "app-expo",
-      "versao": "1.0.0",
+      "versao": "1.0.1",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",

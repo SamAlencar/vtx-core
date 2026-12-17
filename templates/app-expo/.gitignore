@@ -11,3 +11,23 @@ coverage/
 # app.json. Versionar código nativo próprio exige ADR (ver docs/arquitetura.md).
 /android
 /ios
+
+# Credenciais de assinatura e de serviços do app nunca entram no Git:
+# o build de preview EAS com credenciais locais gera estes arquivos na
+# raiz (credentials.json, keystore Android, chave/provisioning iOS), os
+# arquivos de configuração do Firebase contêm chaves do projeto real e o
+# JSON de conta de serviço (Google Play/Firebase) é credencial completa.
+# Classes [Aa] ignoram a caixa: Credentials.json, release.JKS e
+# Google-Services.json também ficam fora (gitignore é sensível à caixa).
+[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll][Ss].[Jj][Ss][Oo][Nn]
+*.[Jj][Kk][Ss]
+*.[Kk][Ee][Yy][Ss][Tt][Oo][Rr][Ee]
+*.[Pp]8
+*.[Pp]12
+*.[Pp][Ff][Xx]
+*.[Pp][Kk][Cc][Ss]12
+*.[Mm][Oo][Bb][Ii][Ll][Ee][Pp][Rr][Oo][Vv][Ii][Ss][Ii][Oo][Nn]
+*.[Pp][Rr][Oo][Vv][Ii][Ss][Ii][Oo][Nn][Pp][Rr][Oo][Ff][Ii][Ll][Ee]
+[Gg][Oo][Oo][Gg][Ll][Ee]-[Ss][Ee][Rr][Vv][Ii][Cc][Ee][Ss].[Jj][Ss][Oo][Nn]
+[Gg][Oo][Oo][Gg][Ll][Ee][Ss][Ee][Rr][Vv][Ii][Cc][Ee]-[Ii][Nn][Ff][Oo].[Pp][Ll][Ii][Ss][Tt]
+*[Ss][Ee][Rr][Vv][Ii][Cc][Ee]-[Aa][Cc][Cc][Oo][Uu][Nn][Tt]*.[Jj][Ss][Oo][Nn]
