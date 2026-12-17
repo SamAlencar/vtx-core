@@ -122,7 +122,7 @@ teste de contrato desta tarefa.
 Na conferência da `main` `b433a2f62b765f75e0c77b2b86c0f5026ad04197`, os três itens classificados no
 manifesto como `descartar-na-migracao` foram consultados pela API e
 confirmados com zero bytes (blob vazio `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`).
-Este pacote remove somente esses marcadores de pasta vazia:
+Este pacote (PR #645) remove somente esses marcadores de pasta vazia:
 
 - `projects/plataforma-projetos/conhecimento/.gitkeep`
 - `projects/plataforma-projetos/docs/adr/.gitkeep`
