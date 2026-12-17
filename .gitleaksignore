@@ -8,3 +8,8 @@
 # O gitleaks varre todas as refs e derruba PRs alheios; fingerprint exato,
 # sem afrouxar regra alguma. O PR #507 deve montar o valor em tempo de execução.
 9127925d51d6863805c048685f2cf98ce75ddb21:tests/test_cursor_hooks.py:curl-auth-header:32
+# Falso positivo histórico do PR #605 (VTX-076): valor sintético de teste
+# após palavra de credencial, regra generic-api-key, commit do produtor.
+# O teste atual monta o valor em tempo de execução; fingerprint exato,
+# sem afrouxar regra alguma.
+d1eb991914443368acccf37b055507aabc0500d4:tests/test_medicao_arsenal.py:generic-api-key:126
