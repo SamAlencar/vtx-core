@@ -113,3 +113,7 @@ Após a sincronização anterior, a main avançou novamente pelo PR #686/VTX-097
 ## Atualização do estado de merge
 
 A tentativa anterior retornou HTTP 405 quando a base do PR ainda refletia `78134e593fc1cdac00a7b148e4e29d1db4b307fe`. Após a main avançar pelo #686/VTX-097, a base do PR foi atualizada explicitamente para `dc860d0373b4673f30ed6fc7aa9d03003f2c0479`; a comparação ficou `ahead`, `behind_by=0`, merge base igual à main e o GitHub passou a reportar `mergeable=true`. A evidência de bloqueio anterior permanece como histórico; o conflito foi resolvido pelo refresh da base, sem force-push nem bypass. A execução CI da HEAD sincronizada está em andamento e precisa concluir verde antes do merge.
+
+## Resultado da revisão final e CI
+
+Após atualizar a base do PR para a main `dc860d0373b4673f30ed6fc7aa9d03003f2c0479`, o GitHub reportou `mergeable=true`. Na HEAD `e6e32b84a7987a6a41624396d3d1bb2189723051`, CI integral verde: `testes` run `50103551533` (21/21 jobs, incluindo `ci-required`) e `supply-chain` run `50103551699` (1/1 job). O registro de frequência do revisor foi atualizado para `resultado=aprovado`, `ci=verde`; a próxima HEAD só acrescenta essa reconciliação de frequência e seu teste contratual. VTX-118 permanece parcial nomeada.
