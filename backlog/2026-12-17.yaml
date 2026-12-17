@@ -162,6 +162,33 @@ tarefas:
       custo, publicação, dado real/pessoal, segredo ou mudança
       administrativa. ROADMAP sem diff esperado (status e contagem
       inalterados), regeneração só pelo gerador oficial.
+      Rodada seguinte em 2026-12-17 (produtor subagente, área
+      disjunta; frente do ChatGPT encerrou sem PR identificando a
+      lacuna): gerador/conexoes.py, em carregar_catalogo(), usava
+      json.loads() sem rejeitar chave JSON duplicada — reproduzido
+      com sintético sobre a main 6089eb92 do acompanhamento:
+      primeiro catalog/url inválido escondido atrás do válido,
+      chave escapada e id duplicado aceitos, aninhamento excessivo
+      como RecursionError e nome com surrogate não pareado aceito.
+      Correção fail-closed no SamAlencar/vtx-acompanhamento PR #22,
+      HEAD 4ec164afdbb5882e08a5aebe0292d0638c3acff3 sobre main
+      6089eb92, CI preview-and-generator-tests success nessa HEAD
+      (run 50066307821), aguardando revisão independente (cadeia:
+      acompanhamento antes do núcleo; produtor não mescla/revisa):
+      object_pairs_hook recusa duplicada em qualquer nível sem
+      ecoar chave/valor, parse_constant recusa NaN/Infinity,
+      profundidade excessiva e surrogate viram erro nomeado;
+      contrato atualizado, 10/10 testes locais do gerador (2
+      novos), ruff indisponível local (declarado). Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-118-catalogo-json-duplicado-2026-12-17.md.
+      VTX-118 segue parcial nomeada em andamento: alimentar com
+      manifestos reais atrás do Access e publicação
+      protegida/teste negativo da VTX-096 (dono Samuel). Sem A2,
+      custo, publicação, dado real/pessoal, segredo ou mudança
+      administrativa; só sintético. ROADMAP sem diff esperado
+      (status e contagem inalterados), regeneração só pelo gerador
+      oficial.
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"

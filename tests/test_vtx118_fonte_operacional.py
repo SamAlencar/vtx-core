@@ -17,6 +17,8 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertIn("vtx-acompanhamento PR #18", trecho)
         self.assertIn("descarta segredo_ref", trecho)
         self.assertIn("VTX-096 (dono Samuel)", trecho)
+        self.assertIn("chave JSON duplicada", trecho)
+        self.assertIn("vtx-acompanhamento PR #22", trecho)
 
     def test_diario_uma_entrada_da_tarefa(self) -> None:
         diario = (RAIZ / "backlog" / "2026-12-17.yaml").read_text(encoding="utf-8")
@@ -32,6 +34,16 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertIn("8dcbe5259bb2f98042400a646008f3e17d60c248", evidencia)
         self.assertIn("VTX-096 (dono Samuel)", evidencia)
 
+    def test_evidencia_catalogo_json_duplicado(self) -> None:
+        evidencia = (
+            RAIZ / "docs" / "evidencias"
+            / "vtx-118-catalogo-json-duplicado-2026-12-17.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("parcial nomeada", evidencia)
+        self.assertIn("Declaração de reuso", evidencia)
+        self.assertIn("4ec164afdbb5882e08a5aebe0292d0638c3acff3", evidencia)
+        self.assertIn("VTX-096 (dono Samuel)", evidencia)
+
     def test_frequencia_do_produtor_registrada(self) -> None:
         linhas = (
             RAIZ / "registro" / "frequencia-acesso" / "2026-12.jsonl"
@@ -39,6 +51,9 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         registros = [json.loads(linha) for linha in linhas if linha.strip()]
         ids = [registro["id"] for registro in registros]
         self.assertEqual(ids.count("2026-12-17-vtx-118-produtor-fonte-operacional"), 1)
+        self.assertEqual(
+            ids.count("2026-12-17-vtx-118-produtor-catalogo-json-duplicado"), 1
+        )
 
 
 if __name__ == "__main__":
