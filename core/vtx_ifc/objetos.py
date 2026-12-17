@@ -15,6 +15,15 @@ ausente num lote parcial de `aplicar` significa "não mexer", mas
 removem a relação/conjunto no IFC. Antes, `andar`/`tipo` null e Pset
 inteiro removido eram ignorados em silêncio — o diff apontava a edição, a
 volta reportava sucesso e o IFC seguia como estava.
+
+Pós-condição completa (2026-12-17): depois de aplicar o lote, cada objeto
+é reextraído do IFC resultante e conferido campo a campo contra o que foi
+pedido; qualquer divergência (coerção de tipo da API IFC, propriedade
+`null` que o `edit_pset` interpreta como remoção, relação que não pegou)
+reverte a transação inteira em vez de reportar sucesso. Antes só
+`materiais` tinha essa conferência, então os outros campos podiam
+divergir do snapshot aprovado em silêncio. Texto com NUL ou surrogate
+isolado é recusado na validação: não é armazenável no `jsonb` da camada.
 """
 from __future__ import annotations
 
@@ -25,7 +34,7 @@ import ifcopenshell.api.spatial
 import ifcopenshell.api.type
 import ifcopenshell.util.element as ue
 
-from .diff_objetos import diferenca, igual_valor, valor_json_valido
+from .diff_objetos import diferenca, igual_valor, texto_json_valido, valor_json_valido
 
 EDITAVEIS = ("nome", "psets", "andar", "grupos", "tipo")
 SOMENTE_LEITURA = ("classe", "materiais", "qtos")
@@ -105,7 +114,7 @@ def _validar_referencia(f, ref, classe):
         return None
     if not isinstance(ref.get("globalid"), str) or not ref["globalid"]:
         return None
-    if "nome" in ref and ref["nome"] is not None and not isinstance(ref["nome"], str):
+    if "nome" in ref and ref["nome"] is not None and not texto_json_valido(ref["nome"]):
         return None
     entidade = _por_gid(f, ref, classe)
     if entidade is None or ("nome" in ref and ref["nome"] != entidade.Name):
@@ -161,13 +170,13 @@ def _validar_lote(f, objetos):
             if not igual_valor(obj[campo], atual[campo]):
                 erros.append(_erro(gid, "campo_somente_leitura", f"'{campo}' não é editável nesta camada"))
 
-        if "nome" in obj and obj["nome"] is not None and not isinstance(obj["nome"], str):
-            erros.append(_erro(gid, "valor_invalido", "'nome' deve ser texto ou null"))
+        if "nome" in obj and obj["nome"] is not None and not texto_json_valido(obj["nome"]):
+            erros.append(_erro(gid, "valor_invalido", "'nome' deve ser texto armazenável em jsonb ou null"))
         if "psets" in obj:
             psets = obj["psets"]
             if not isinstance(psets, dict) or any(
-                not isinstance(nome, str) or not nome or not isinstance(props, dict)
-                or any(not isinstance(prop, str) or not prop or prop == "id"
+                not texto_json_valido(nome) or not nome or not isinstance(props, dict)
+                or any(not texto_json_valido(prop) or not prop or prop == "id"
                        or not valor_json_valido(valor)
                        for prop, valor in props.items())
                 for nome, props in psets.items()
@@ -247,6 +256,42 @@ def _aplicar_objeto(f, e, obj):
     return mudou
 
 
+def _campo_divergente(extraido: dict, pedido: dict) -> str | None:
+    """Primeiro campo pedido que o IFC resultante não reproduz, ou None.
+
+    Só os campos presentes no lote são conferidos (campo ausente em lote
+    parcial é "não mexer", e consequência derivada fora do pedido — ex.:
+    material herdado ao trocar o tipo sem declarar `materiais` — não é
+    divergência). `grupos` compara como conjunto e referência sem `nome`
+    (lote parcial, inclusive dentro de `grupos`) confere só o GlobalId.
+    """
+    for campo, valor in pedido.items():
+        if campo == "globalid":
+            continue
+        efetivo = extraido[campo]
+        if campo == "grupos":
+            efetivos = sorted(efetivo, key=lambda g: g["globalid"])
+            pedidos = sorted(valor, key=lambda g: g["globalid"])
+            igual = len(efetivos) == len(pedidos) and all(
+                e["globalid"] == q["globalid"]
+                and ("nome" not in q or e["nome"] == q["nome"])
+                for e, q in zip(efetivos, pedidos)
+            )
+        elif campo in ("andar", "tipo"):
+            igual = (
+                efetivo is None and valor is None
+            ) or (
+                efetivo is not None and valor is not None
+                and efetivo["globalid"] == valor["globalid"]
+                and ("nome" not in valor or efetivo["nome"] == valor["nome"])
+            )
+        else:
+            igual = igual_valor(efetivo, valor)
+        if not igual:
+            return campo
+    return None
+
+
 def aplicar(f, objetos: list[dict]) -> dict:
     """Valida o lote inteiro e aplica tudo ou restaura o IFC ao estado anterior."""
     preparados, erros = _validar_lote(f, objetos)
@@ -260,14 +305,18 @@ def aplicar(f, objetos: list[dict]) -> dict:
         if f.transaction is None:
             return {"alterados": 0, "erros": [_erro(None, "transacao_indisponivel", "IfcOpenShell não iniciou uma transação")]}
         alterados = sum(_aplicar_objeto(f, elemento, obj) for _, elemento, obj in preparados)
-        # Materiais são somente leitura, mas podem mudar como consequência
-        # da troca de tipo. A API IFC pode manter uma associação material
-        # na ocorrência ao desvincular o tipo; nunca confirme sucesso se o
-        # snapshot solicitado divergir do IFC efetivamente resultante.
+        # Pós-condição completa: reextrai cada objeto do IFC resultante e
+        # confere todos os campos pedidos. A API IFC pode coagir tipos
+        # (inteiro em propriedade real), interpretar valor null como
+        # remoção da propriedade ou manter associação material ao
+        # desvincular o tipo; nunca confirme sucesso se o snapshot
+        # solicitado divergir do IFC efetivamente resultante — a próxima
+        # versão nasceria diferente do aprovado sem nenhum erro.
         for gid, elemento, obj in preparados:
-            if "materiais" in obj and not igual_valor(_materiais(elemento), obj["materiais"]):
+            divergente = _campo_divergente(_objeto(elemento), obj)
+            if divergente is not None:
                 raise ValueError(
-                    f"materiais do GlobalId {gid} divergiram do snapshot após aplicar a relação de tipo"
+                    f"campo '{divergente}' do GlobalId {gid} divergiu do snapshot após aplicar"
                 )
         f.end_transaction()
         return {"alterados": alterados, "erros": []}
