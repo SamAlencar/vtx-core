@@ -54,8 +54,6 @@ class TestFluxoEntreAgentes(unittest.TestCase):
         self.assertIn("recusa de push direto não foi ensaiada", texto)
         self.assertIn("VTX-250 permanece parcial", texto)
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestContratoEntreFatiasVTX052(unittest.TestCase):
@@ -95,3 +93,7 @@ class TestContratoEntreFatiasVTX052(unittest.TestCase):
         texto = caminho.read_text(encoding="utf-8")
         for trecho in ("VTX-052", "89", "4 produtores e 4 revisores", "VTX-051 segue"):
             self.assertIn(trecho, texto)
+
+
+if __name__ == "__main__":
+    unittest.main()
