@@ -41,7 +41,8 @@ class TestCiPortoes(unittest.TestCase):
         self.assertEqual(set(self.jobs), {
             "unittest", "lint-python", "lint-markdown", "npm-audit",
             "ifc-web", "web-next", "web-gerado", "site", "site-gerado",
-            "api", "api-gerado", "qualidade", "ci-required",
+            "api", "api-gerado", "app-expo", "app-expo-gerado",
+            "qualidade", "ci-required",
         })
         for nome, job in self.jobs.items():
             with self.subTest(job=nome):

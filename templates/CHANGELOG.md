@@ -1,5 +1,16 @@
 # Changelog dos templates
 
+## 2026-12-17 — esqueleto app-expo 1.0.0 (VTX-203, parcial nomeada)
+
+- Novo quinto esqueleto `templates/app-expo`: Expo SDK 58, React Native
+  0.88, Expo Router, tela/componente sintéticos, teste de exemplo, CI com
+  lint, typecheck e testes e `eas.json` só com o perfil `preview` como
+  modelo, sem conta, projeto EAS ou `projectId` real. Bootstrap ganha
+  `--tipo app-expo`; inventário e validador passam a cinco esqueletos.
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente. Demanda real de cliente de app e build de preview EAS
+  em conta real seguem bloqueios nomeados (Samuel/comercial).
+
 ## 2026-12-15 — ciclo de vida do cliente (VTX-256)
 
 - Esqueletos projeto 1.2.0, api 1.9.0, site 1.3.0 e web-next 1.5.0: `docs/suporte.md` completo e novo `docs/checklist-encerramento.md` (acessos, dados e código), obrigatórios para perfil cliente.
