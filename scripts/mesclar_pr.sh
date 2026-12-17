@@ -8,6 +8,10 @@
 # distinta) com aviso explícito; com VTX_EXIGIR_IDENTIDADE_REVISOR=1 (modo
 # de ativação da VTX-227), a ausência da allowlist recusa o merge em vez de
 # cair para a fase atual, para a configuração perdida nunca virar silêncio.
+# Sinais conflitantes ou ambíguos nunca liberam: linha de veredito fora do
+# formato exato, review CHANGES_REQUESTED com linha liberadora no corpo,
+# veredito negativo em review COMMENTED e empate de instante entre
+# liberação e bloqueio recusam o merge (fail-closed).
 set -euo pipefail
 
 uso() {
@@ -34,7 +38,11 @@ executor="$(gh api user --jq .login)"
 
 [[ "$estado" == "OPEN" ]] || precisa "PR #$PR não está aberto (estado=$estado)."
 [[ -n "$autor" && -n "$executor" ]] || precisa "não consegui identificar o autor do PR e o usuário GitHub autenticado."
-[[ "$autor" != "$executor" ]] || precisa "o usuário autenticado ($executor) é o autor do PR #$PR; produtor não pode integrar o próprio PR. O verificador autorizado deve integrar pela API do GitHub."
+# Login do GitHub não distingue caixa: comparar em minúsculas para o
+# produtor nunca integrar o próprio PR com grafia diferente da conta.
+autor_min="$(printf '%s' "$autor" | tr '[:upper:]' '[:lower:]')"
+executor_min="$(printf '%s' "$executor" | tr '[:upper:]' '[:lower:]')"
+[[ "$autor_min" != "$executor_min" ]] || precisa "o usuário autenticado ($executor) é o autor do PR #$PR; produtor não pode integrar o próprio PR. O verificador autorizado deve integrar pela API do GitHub."
 [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || precisa "não consegui ler a HEAD do PR #$PR."
 
 curto="${sha:0:7}"
@@ -43,7 +51,6 @@ curto="${sha:0:7}"
 # nunca inferida do comentário: login fora dela (ou o do autor, mesmo se
 # listado) não produz veredito válido. Entrada inválida recusa o merge em
 # vez de ser ignorada em silêncio.
-autor_min="$(printf '%s' "$autor" | tr '[:upper:]' '[:lower:]')"
 exigir_identidade=0
 case "${VTX_EXIGIR_IDENTIDADE_REVISOR:-}" in
   ""|0) ;;
@@ -90,10 +97,12 @@ total="$(printf '%s' "$checks_json" | jq 'length')"
 falha=0
 pend=0
 ok=0
+verde=0
 while IFS=$'\t' read -r bucket name; do
   b="$(printf '%s' "$bucket" | tr '[:upper:]' '[:lower:]')"
   case "$b" in
-    pass|skipping) ok=$((ok + 1)) ;;
+    pass) ok=$((ok + 1)); verde=$((verde + 1)) ;;
+    skipping) ok=$((ok + 1)) ;;
     pending) pend=$((pend + 1)) ;;
     fail|cancel) falha=$((falha + 1)) ;;
     *) falha=$((falha + 1)) ;;
@@ -102,7 +111,7 @@ done < <(printf '%s' "$checks_json" | jq -r '.[] | [.bucket, .name] | @tsv')
 
 [[ "$falha" -eq 0 ]] || precisa "PR #$PR tem check vermelho ($falha). Recuso o merge."
 [[ "$pend" -eq 0 ]] || precisa "PR #$PR tem check pendente ($pend). Recuso o merge."
-[[ "$ok" -gt 0 ]] || precisa "PR #$PR não tem check verde."
+[[ "$verde" -gt 0 ]] || precisa "PR #$PR não tem check verde (skipping sozinho não libera)."
 
 # Sem --paginate o gh só devolve os 30 comentários mais antigos; jq -s add
 # junta as páginas (cada uma é um array) numa lista só.
@@ -110,40 +119,84 @@ comentarios="$(gh api --paginate "repos/${REPO}/issues/${PR}/comments" | jq -s '
 printf '%s' "$comentarios" | jq -e 'type == "array"' >/dev/null \
   || precisa "falha ao ler os comentários do PR #$PR."
 
-# Reviews formais só contam com allowlist configurada: sem identidade
-# distinta, aprovação formal da mesma conta não prova revisão independente.
-# Com allowlist, APPROVED/CHANGES_REQUESTED da identidade revisora com
-# commit_id igual à HEAD exata entram na mesma fila de vereditos; review
-# de commit antigo (stale), DISMISSED e PENDING não contam.
-reviews_json="[]"
-if [[ "$revisores_json" != "[]" ]]; then
-  reviews_json="$(gh api --paginate "repos/${REPO}/pulls/${PR}/reviews" | jq -s 'add // []')"
-  printf '%s' "$reviews_json" | jq -e 'type == "array"' >/dev/null \
-    || precisa "falha ao ler os reviews do PR #$PR."
-fi
+# Reviews são lidos sempre, mas com papéis distintos: APPROVED e
+# CHANGES_REQUESTED só contam com allowlist configurada (sem identidade
+# distinta, aprovação formal da mesma conta não prova revisão
+# independente); já veredito negativo explícito em review COMMENTED na
+# HEAD entra na fila bloqueando em qualquer fase, para sinal de bloqueio
+# nunca ficar escondido atrás de aprovação anterior. Review de commit
+# antigo (stale), DISMISSED e PENDING não contam.
+reviews_json="$(gh api --paginate "repos/${REPO}/pulls/${PR}/reviews" | jq -s 'add // []')"
+printf '%s' "$reviews_json" | jq -e 'type == "array"' >/dev/null \
+  || precisa "falha ao ler os reviews do PR #$PR."
 
-# Formato do revisor daqui em diante (primeira linha):
+# Formato do revisor daqui em diante (primeira linha, exata):
 #   **Veredito: <texto>** (HEAD `<sha>`)
-# <sha> é prefixo de 7+ hex da HEAD atual (curto ou completo). Na HEAD de
-# merge só passa **Aprovado** (ou o aval delegado em PR sensível); review
-# formal APPROVED sem linha de veredito vale como «Aprovado (review
-# formal)», que não substitui o aval delegado em PR sensível.
-# Com allowlist, só vereditos de identidade revisora configurada e distinta
-# do autor contam; veredito de outra identidade é ignorado aqui e recusado
-# abaixo quando é o único na HEAD. Sem allowlist (fase atual), o filtro de
-# identidade não se aplica e o aviso acima já registrou isso.
+# <sha> é prefixo de 7+ hex da HEAD atual (curto ou completo). Texto fora
+# desse formato (negação ou ressalva depois do veredito, por exemplo)
+# torna a linha ambígua: se o texto liberaria o merge, ele é recusado em
+# vez de interpretado a favor; se bloqueia, continua bloqueando. Na HEAD
+# de merge só passa **Aprovado** (ou o aval delegado em PR sensível);
+# review formal APPROVED sem linha de veredito vale como «Aprovado
+# (review formal)», que não substitui o aval delegado em PR sensível.
+# Estado formal e corpo em conflito não liberam: CHANGES_REQUESTED com
+# linha liberadora no corpo vale como mudanças necessárias, e veredito
+# negativo em review COMMENTED bloqueia sem que COMMENTED liberador
+# libere. Com allowlist, só vereditos de identidade revisora configurada
+# e distinta do autor contam; veredito de outra identidade é ignorado
+# aqui e recusado abaixo quando é o único na HEAD. Sem allowlist (fase
+# atual), o filtro de identidade não se aplica e o aviso acima já
+# registrou isso.
 # A fila é ordenada pelo instante do veredito (updated_at do comentário,
 # submitted_at do review): comentário antigo editado por último vale na
-# posição da edição, não na da criação.
+# posição da edição, não na da criação. Empate de instante entre sinal
+# liberador e bloqueador bloqueia: ordem ambígua nunca libera.
 veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
   --argjson revisores "$revisores_json" --arg autor "$autor_min" \
   --argjson reviews "$reviews_json" '
   def captura_veredito:
     # // null: sem linha de veredito a captura é vazia, e review formal
     # sem corpo precisa continuar na fila pelo estado (APPROVED etc.).
+    # meio/resto guardam o que cerca o HEAD para o formato estrito abaixo.
     ((. // "") | split("\n")[0]
-     | (capture("^\\*\\*Veredito:\\s*(?<v>[^*]+)\\*\\*[^\\n]*HEAD[ `]*`(?<h>[0-9a-f]{7,40})`")? // null));
+     | (capture("^\\*\\*Veredito:\\s*(?<v>[^*]+)\\*\\*(?<meio>[^\\n]*?)HEAD[ `]*`(?<h>[0-9a-f]{7,40})`(?<resto>[^\\n]*)$")? // null));
   def na_head: . and (.h as $h | $sha | startswith($h));
+  def liberador:
+    . == "Aprovado"
+    or . == "Aprovado (review formal)"
+    or . == "Aprovado (aval do Samuel delegado ao Tzu)";
+  def formato_estrito:
+    (.meio | test("^\\s*\\(\\s*$")) and (.resto | test("^\\s*\\)\\s*$"));
+  def texto_veredito:
+    if . == null then ""
+    else (.v | gsub("^\\s+|\\s+$";"")) as $v
+      | if ($v | liberador) and (formato_estrito | not)
+        then "Aprovado (formato ambíguo recusado)"
+        else $v end
+    end;
+  def bloqueio_no_corpo:
+    # Bloqueio explícito em qualquer linha do corpo (indentado, citado
+    # uma ou mais vezes, em lista, caixa alta, negrito com __ ou fechado
+    # após os dois-pontos, sem HEAD ou com HEAD em caixa alta) nunca fica
+    # escondido atrás de liberação anterior ou na primeira linha do
+    # mesmo corpo; só é ignorado quando todas as HEAD citadas são
+    # diferentes da atual (sinal antigo) — citar HEAD antiga antes da
+    # atual não esconde o bloqueio. Liberação continua exigindo a
+    # primeira linha no formato exato: a assimetria é intencional e
+    # fail-closed.
+    [ split("\n")[]
+      | (capture("(?i)^\\s*(?:>\\s*)*(?:[-*+]\\s+|\\d+[.)]\\s+)?(?:\\*\\*|__)\\s*Veredito\\s*:\\s*(?<v>.+?)(?:\\*\\*|__)(?<resto>.*)$")?
+         // capture("(?i)^\\s*(?:>\\s*)*(?:[-*+]\\s+|\\d+[.)]\\s+)?(?:\\*\\*|__)\\s*Veredito\\s*:(?:\\*\\*|__)\\s*(?<v>[^(]+?)(?<resto>\\(.*)$")?
+         // empty)
+      | ([.resto | match("HEAD[ `]*`(?<h>[0-9a-fA-F]{7,40})`"; "g")
+          | .captures[0].string]) as $heads
+      | select(($heads | length) == 0
+               or ([$heads[] | . as $h
+                    | select($sha | startswith($h | ascii_downcase))]
+                   | length) > 0)
+      | (.v | gsub("^\\s+|\\s+$"; ""))
+      | select(liberador | not)
+    ] | .[0] // null;
   def revisor_valido($login):
     ($revisores | length) == 0
     or (($revisores | index($login)) != null and $login != $autor);
@@ -153,25 +206,43 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
      | (.user.login | ascii_downcase) as $login
      | select(revisor_valido($login))
      | (.body | captura_veredito) as $captura
-     | select($captura | na_head)
-     | {veredito: ($captura.v | gsub("^\\s+|\\s+$";"")), login: $login,
+     | (.body | bloqueio_no_corpo) as $bloqueio
+     | select(($captura | na_head) or $bloqueio != null)
+     | {veredito: ($bloqueio // ($captura | texto_veredito)), login: $login,
         tempo: (.updated_at // .created_at // ""), ordem: $ordem}),
     ($reviews | to_entries[]
      | .key as $ordem | .value
      | select(.user.login and .commit_id == $sha)
      | (.user.login | ascii_downcase) as $login
      | select(revisor_valido($login))
-     | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")
-     | (.body | captura_veredito) as $captura
-     | {veredito: (if ($captura | na_head)
-                     then ($captura.v | gsub("^\\s+|\\s+$";""))
+     | ((.body // "") | captura_veredito) as $captura
+     | ((.body // "") | bloqueio_no_corpo) as $bloqueio
+     | select(((.state == "APPROVED" or .state == "CHANGES_REQUESTED")
+               and ($revisores | length) > 0)
+              or (.state == "COMMENTED" and $bloqueio != null))
+     | {veredito: (if $bloqueio != null then $bloqueio
+                   elif .state == "COMMENTED"
+                     then ($captura | texto_veredito)
+                   elif .state == "CHANGES_REQUESTED"
+                        and ($captura | na_head)
+                        and ($captura | texto_veredito | liberador)
+                     then "Mudanças necessárias (review formal)"
+                   elif ($captura | na_head)
+                     then ($captura | texto_veredito)
                    elif .state == "APPROVED" then "Aprovado (review formal)"
                    elif .state == "CHANGES_REQUESTED"
                      then "Mudanças necessárias (review formal)"
                    else empty end),
         login: $login, tempo: (.submitted_at // ""),
         ordem: (1000000 + $ordem)})
-  ] | sort_by([.tempo, .ordem]) | last // empty | [.veredito, .login] | @tsv
+  ] | sort_by([.tempo, .ordem]) as $fila
+    | if ($fila | length) == 0 then empty
+      else ($fila | last | .tempo) as $ultimo_tempo
+        | ([$fila[] | select(.tempo == $ultimo_tempo)]) as $empate
+        | (([$empate[] | select((.veredito | liberador) | not)] | .[0])
+           // ($empate | last))
+        | [.veredito, .login] | @tsv
+      end
 ')"
 veredito="$(printf '%s' "$veredito_e_revisor" | cut -f1)"
 revisor="$(printf '%s' "$veredito_e_revisor" | cut -f2)"
