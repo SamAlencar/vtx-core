@@ -23,7 +23,13 @@ tarefas:
       publicação, segredo ou dado pessoal. ROADMAP sem alteração porque
       status efetivo não mudou; gerar somente por scripts/gerar_roadmap.py.
       Não duplica VTX-062, VTX-091, VTX-251-revisão ou VTX-285.
-      Produtor não mescla nem revisa o próprio PR.
+      Produtor não mescla nem revisa o próprio PR.      Endurecimento executável fail-closed em PR a abrir: teste anterior aceitava
+      qualquer classificação conhecida, permitindo promover documento interno
+      a público sem falha. Allowlist exata 19 internos (12/7), uma exceção
+      conexoes.yaml com blob_sha fixo e três .gitkeep vazios; teste negativo
+      reproduz reclassificação sintética e exige bloqueio. Destinos reconferidos
+      pela API como públicos; migração real segue bloqueada por Samuel.
+
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
