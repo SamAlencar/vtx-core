@@ -1,8 +1,8 @@
-# Manifesto da migração VTX-187 (identidades reconciliadas com a árvore da main 238f6970).
+# Manifesto da migração VTX-187 (identidades reconciliadas com a árvore da main 2b328911; base_vtx_core é esse commit).
 # Classificação por arquivo; conteúdo interno só é copiado com destino privado
 # ou autorização expressa de publicação do Samuel. Sem conteúdo de documento aqui.
 tarefa: VTX-187
-base_vtx_core: 238f6970e812cb081eacca5db243cb82f3a13191
+base_vtx_core: 2b3289118145568d9d7d9a8f06e518ec25610181
 arquivos:
   - repositorio: SamAlencar/4medco-med-hub
     origem: projects/med-hub/conhecimento/pesquisa-dominio.md

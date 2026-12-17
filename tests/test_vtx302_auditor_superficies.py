@@ -381,3 +381,278 @@ class TestCorrecaoRevisor(unittest.TestCase):
         self.assertEqual(resultado["achados"], [])
         self.assertEqual(len(resultado["lacunas"]), 1)
         self.assertIn("malformado", resultado["lacunas"][0])
+
+
+class TestTerceiroEndurecimento(unittest.TestCase):
+    """Regressões de 2026-12-17 (terceira rodada), só sintético."""
+
+    def test_grafia_disfarcada_e_documento_sem_formatacao(self) -> None:
+        texto = (
+            "-----begin rsa private key-----\n"
+            "11144477735\n"
+            "111 444 777 35\n"
+            "11222333000181\n"
+            "pessoa [at] exemplo [dot] com\n"
+            "ghp_" + "\u200b" + "A" * 30 + "\n"
+            "ghp_" + "\x1b[31m" + "B" * 30 + "\n"
+        )
+        contagens = auditor.contar_padroes(texto)
+        self.assertEqual(contagens["chave_privada"], 1)
+        self.assertEqual(contagens["cpf"], 2)
+        self.assertEqual(contagens["cnpj"], 1)
+        self.assertEqual(contagens["email"], 1)
+        self.assertEqual(contagens["token_github"], 2)
+        # Identificador sem dígito verificador válido não é achado.
+        limpo = auditor.contar_padroes("11144477736\n11111111111\n")
+        self.assertEqual(limpo["cpf"], 0)
+
+    def test_atribuicao_em_outras_formas_e_url(self) -> None:
+        valor = "valor-" + "sintetico-" + "longo-123"
+        texto = (
+            f"X-Api-Key: {valor}\n"
+            f"api key: {valor}\n"
+            f"<{'pass' + 'word'}>{valor}</{'pass' + 'word'}>\n"
+            f"Authorization: {valor}\n"
+            f"Cookie: session={valor}\n"
+            f"encryptionKey={valor}\n"
+            f"chave_api={valor}\n"
+        )
+        contagens = auditor.contar_padroes(texto)
+        self.assertGreaterEqual(contagens["atribuicao_nao_mascarada"], 7)
+        url = auditor.contar_padroes(
+            f"https://usuario:{valor}@exemplo.invalid/caminho\n"
+            "https://usuario:pass@exemplo.invalid/caminho\n"
+        )
+        self.assertEqual(url["credencial_url"], 1)
+        self.assertIn("credencial_url", auditor.PADROES_ACHADO)
+        limpo = auditor.contar_padroes(
+            "token_count: 12345678\n"
+            f"public_key: {valor}\n"
+            "primary_key: 12345678\n"
+        )
+        self.assertEqual(limpo["atribuicao_nao_mascarada"], 0)
+
+    def test_email_em_nome_de_entrada_nao_e_ecoado(self) -> None:
+        dados = _zip([("pessoa@exemplo.com.txt", "limpo")])
+        nomes, contagens, lacunas = auditor.escanear_zip(dados)
+        self.assertEqual(contagens["email"], 1)
+        self.assertNotIn("pessoa@exemplo.com", " ".join(nomes))
+        self.assertEqual(lacunas, [])
+
+    def test_tipo_malformado_nao_confirma_protecao(self) -> None:
+        class Cliente(_ClienteFalso):
+            def get(self, caminho: str) -> tuple[int, dict]:
+                if caminho == "/repos/x/y":
+                    return 200, {
+                        "visibility": "public",
+                        "default_branch": "main",
+                        "has_pages": "false",
+                        "security_and_analysis": {
+                            "secret_scanning": {"status": "enabled"},
+                            "secret_scanning_push_protection": {
+                                "status": "enabled"
+                            },
+                        },
+                    }
+                return 200, {"total_count": "3"}
+
+            def paged(self, caminho: str, chave: str | None = None):
+                if "/branches" in caminho:
+                    return 200, [{"name": "main", "protected": "false"}]
+                if "workflows" in caminho:
+                    return 200, [
+                        {
+                            "name": TOKEN_SINTETICO,
+                            "path": ".github/workflows/x.yml",
+                            "state": "active",
+                        }
+                    ]
+                return 200, []
+
+        relatorio = auditor.auditar_repositorio(Cliente(), "x/y", 0, 0)
+        self.assertIsNone(relatorio["branch_padrao_protegida"])
+        self.assertIsNone(relatorio["pages"])
+        texto = "\n".join(relatorio["lacunas"])
+        self.assertIn("proteção da branch padrão não confirmada", texto)
+        self.assertIn("runs malformados", texto)
+        self.assertNotIn(
+            TOKEN_SINTETICO, str(relatorio["workflows"])
+        )
+        self.assertEqual(len(relatorio["achados"]), 1)
+
+    def test_paged_total_count_divergente_nao_e_total(self) -> None:
+        cliente = auditor.ClienteGitHub(None)
+        cliente.get = lambda caminho: (  # type: ignore
+            200,
+            {"total_count": 3, "artifacts": [{"id": 1}]},
+        )
+        status, _itens = cliente.paged("/x", "artifacts")
+        self.assertEqual(status, 0)
+        cliente.get = lambda caminho: (  # type: ignore
+            200,
+            {"total_count": "3", "artifacts": []},
+        )
+        status, _itens = cliente.paged("/x", "artifacts")
+        self.assertEqual(status, 0)
+
+
+class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
+    """Variantes do revisor independente, só sintético."""
+
+    def test_variantes_de_grafia_e_atribuicao(self) -> None:
+        valor = "valor-sintetico-123456"
+        textos = [
+            f"senh\u0430={valor}",  # homóglifo cirílico
+            f"senha&#61;{valor}",  # entidade HTML
+            f"sen&#104;a={valor}",
+            f"senha%3D{valor}",  # percent-encoding
+            '"sen\\u0068a": "' + valor + '"',  # escape JSON
+            f"senha => {valor}",
+            f"| senha | {valor} |",  # tabela Markdown
+            f"<x:password>{valor}</x:password>",  # XML com namespace
+            f"<password><![CDATA[{valor}]]></password>",
+            f"s3nh4={valor}",  # leet
+            f"passphrase={valor}",
+            f"pwd={valor}",
+            f"p@ssw0rd={valor}",  # leet com @ (revisor)
+            f"s3nh@={valor}",
+            f"client_$ecret={valor}",
+            f"$enha={valor}",
+            f"segredo={valor}",  # sinônimo em português (revisor)
+            f"credenciais={valor}",
+            f"autenticacao={valor}",
+            f"codigo_secreto={valor}",
+            f"bearer={valor}",  # esquema como chave de atribuição
+            f"basic={valor}",
+            f"senha -> {valor}",  # seta simples
+            "-----BEGIN\tRSA\tPRIVATE\tKEY-----",
+            f"https://usuario:p%40{valor}@exemplo.invalid/x",
+            "-----BEGIN_PRIVATE_KEY-----",
+            "Bear" + "er abc123" + "def456",
+            "Authorization: Bas" + "ic dXNl" + "cjpwYXNz",
+            f"https://:{valor}@exemplo.invalid/x",
+            f"https://{valor}@exemplo.invalid/x",
+            "111/444/777-35",
+            "111_444_777_35",
+            "(111) 444 777 35",
+            "contato 11 98765-4321",
+        ]
+        for texto in textos:
+            contagens = auditor.contar_padroes(texto)
+            self.assertTrue(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )
+        for texto in [
+            "pessoa at exemplo dot com",
+            "pessoa{at}exemplo{dot}com",
+            "pessoa (arroba) exemplo (ponto) com",
+        ]:
+            self.assertEqual(auditor.contar_padroes(texto)["email"], 1)
+        # Prosa/conceito de banco não vira achado.
+        for texto in [
+            "token_count=12345678",
+            "chave_primaria=valor-sintetico-123",
+            "chave_publica=valor-sintetico-123",
+            "basic authentication scheme",
+            "bearer authentication scheme",
+            "bearer: authentication",
+            "basic: authentication",
+            "segredo_count=12345678",
+            "| token | dedicado |",
+            "https://usuario:pass@exemplo.invalid/x",
+            "https://git@github.com/x/y.git",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )
+        contagens: dict[str, int] = {}
+        nome = auditor._nome_seguro(
+            "contato 11 98765-4321.zip", contagens
+        )
+        self.assertNotIn("98765", nome)
+
+    def test_superficie_ecoada_e_runs_divergente(self) -> None:
+        class Cliente(_ClienteFalso):
+            def get(self, caminho: str) -> tuple[int, dict]:
+                if caminho == "/repos/x/y":
+                    return 200, {
+                        "visibility": TOKEN_SINTETICO,
+                        "default_branch": TOKEN_SINTETICO,
+                        "has_pages": False,
+                        "security_and_analysis": {
+                            "secret_scanning": {
+                                "status": TOKEN_SINTETICO
+                            },
+                            "secret_scanning_push_protection": {
+                                "status": "enabled"
+                            },
+                        },
+                    }
+                # total_count divergente da página devolvida.
+                return 200, {"total_count": 5, "workflow_runs": []}
+
+            def paged(self, caminho: str, chave: str | None = None):
+                if "/branches" in caminho:
+                    return 200, [
+                        {"name": TOKEN_SINTETICO, "protected": True}
+                    ]
+                if "workflows" in caminho:
+                    return 200, [
+                        {
+                            "name": "ci",
+                            "path": ".github/workflows/ci.yml",
+                            "state": TOKEN_SINTETICO,
+                        },
+                        "malformado",
+                    ]
+                if "secret-scanning" in caminho:
+                    return 200, [
+                        {"secret_type_display_name": TOKEN_SINTETICO}
+                    ]
+                return 200, []
+
+        relatorio = auditor.auditar_repositorio(Cliente(), "x/y", 0, 0)
+        self.assertNotIn(TOKEN_SINTETICO, str(relatorio))
+        self.assertIsNone(relatorio["visibilidade"])
+        self.assertIsNone(relatorio["secret_scanning"])
+        texto = "\n".join(relatorio["lacunas"])
+        self.assertIn("runs malformados", texto)
+        self.assertIn("workflow malformado", texto)
+        self.assertTrue(
+            any(
+                "padrão sensível" in achado
+                for achado in relatorio["achados"]
+            )
+        )
+
+
+    def test_artefato_bytes_run_id_malformado_nao_ecoa(self) -> None:
+        class Cliente:
+            def get_bytes(self, caminho: str):
+                return 200, _zip([("a.txt", "limpo")])
+
+        lacunas: list[str] = []
+        achados: list[str] = []
+        amostra = auditor._amostrar_artefatos(
+            Cliente(),
+            "/repos/x/y",
+            [
+                {
+                    "id": 1,
+                    "name": "ok",
+                    "expired": False,
+                    "size_in_bytes": TOKEN_SINTETICO,
+                    "workflow_run": {"id": TOKEN_SINTETICO},
+                }
+            ],
+            1,
+            "x/y",
+            lacunas,
+            achados,
+        )
+        self.assertNotIn(TOKEN_SINTETICO, str(amostra))
+        self.assertIsNone(amostra[0]["bytes"])
+        self.assertIsNone(amostra[0]["run_id"])

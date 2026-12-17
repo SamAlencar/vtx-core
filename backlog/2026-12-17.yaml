@@ -120,6 +120,13 @@ tarefas:
       Sincronizado em união sobre a main e3f3c61d (merge #702/
       VTX-152): frequência 189 ids únicos, identidade do documento
       interno objetos-ifc reconciliada sem mudar classificação.
+      Continuação da revisão (watchdog 18:20): sincronizado em união
+      sobre a main 2b328911 (merges #704/VTX-030, #699/VTX-147 e
+      #701/VTX-302) preservando as quatro tarefas; frequência 205
+      ids únicos. Base do manifesto corrigida para essa main com
+      correspondência exigida no contrato; variantes sintéticas
+      restantes da nota livre fechadas. Bloqueio de Samuel
+      inalterado (23 internos); nada copiado/removido/publicado.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
@@ -1175,14 +1182,29 @@ tarefas:
       Samuel: registrar o aceite do incremento 1 e a retrospectiva
       com prazo real e erro; até lá status aguardando preservado.
       Supabase Free real e modelo futuro do chat são limites
-      separados, não condições para inferir o aceite. Evidência
-      atualizada em docs/evidencias/vtx-030-calibracao-2026-12-15.md;
-      testes em tests/test_calibracao_estimativa.py. Declaração de
-      reuso e frequência de acesso registradas no mesmo PR.
-      ROADMAP não editado manualmente; status efetivo não mudou,
-      e a saída segue sob responsabilidade de scripts/gerar_roadmap.py.
-      Sem A2, custo, deploy, publicação, segredo ou dado real.
-      Produtor não mescla nem revisa o próprio PR.
+      separados, não condições para inferir o aceite.
+      Endurecimento fail-closed do calibrador nesta rodada, só com
+      sintético: parâmetro de estimado ajustava a estimativa ao
+      prazo real e devolvia calibrada com erro zero, aceite com
+      histórias não concluídas calibrava, id duplicado sobrescrevia
+      o início e data não canônica passava ou era ecoada; correção
+      no mesmo script impõe os 16 dias, exige histórias concluídas
+      para aceite, recusa duplicado e data fora do formato
+      canônico sem eco, e o §3.2 do entregável não promete mais
+      fechamento com erro acima de 30%. Evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-030-endurecimento-calibrador-2026-12-17.md;
+      testes em tests/test_calibracao_estimativa.py (regressões do revisor verdes local,
+      ruff indisponível local declarado). Frequência de acesso do
+      produtor registrada no mesmo PR. Revisor independente fechou
+      variantes do mesmo mecanismo (overflow sem traceback, CLI sem
+      ecoar --estimado inválido) e o vermelho externo do Gitleaks em
+      união de fingerprints exatos com fonte VTX-081 em tempo de
+      execução; frequência do revisor registrada. ROADMAP não editado
+      manualmente; status efetivo não mudou, e a saída segue sob
+      responsabilidade de scripts/gerar_roadmap.py. Sem A2, custo,
+      deploy, publicação, segredo ou dado real. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
     area: "Base de Conhecimento"
@@ -1423,6 +1445,81 @@ tarefas:
       no mesmo auditor com regressões sintéticas (22 testes no
       arquivo); VTX-302 segue parcial nomeada, pendências A2 do Samuel
       inalteradas.
+      Terceiro endurecimento fail-closed do auditor sobre a main
+      fc6625ed, sincronizado em união sem reversão sobre a main
+      d378cab8 (merge do PR #695/VTX-252 durante a produção; PRs
+      abertos #696 VTX-187, #697 VTX-227 e #698 VTX-094 em área
+      disjunta, sem duplicação): superfícies reverificadas
+      somente-leitura (nove públicos, secret scanning e push
+      protection nos nove, Pages só em painel-central e pub-policy);
+      sondagem adversarial sintética reproduziu e fechou grafia
+      disfarçada (invisível/ANSI/fullwidth, chave privada minúscula),
+      CPF/CNPJ sem formatação só com dígito verificador válido,
+      atribuição em X-Api-Key/api key/XML/Authorization opaco/cookie,
+      credencial em URL como achado, nome com padrão/e-mail sem ecoar
+      e tipo malformado (protected texto, runs/total_count inválido)
+      como lacuna nomeada, com 5 regressões sintéticas (29 testes no
+      arquivo com as do revisor; 36 com o contrato da cobertura
+      contínua, locais;
+      ruff indisponível local declarado), evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-302-endurecimento3-auditor-2026-12-17.md e
+      seção 19 do relatório de exposição. Mestre em andamento (mesmo
+      status efetivo); ROADMAP sem diff esperado, regeneração só pelo
+      gerador oficial e paridade no gate qualidade. Pendências
+      nomeadas dono Samuel (A2): proteção de branch B-09 nas oito,
+      intenção individual dos quatro não referenciados e token de
+      leitura para alertas no agendamento. Sem custo, segredo, dado
+      pessoal, publicação ou mudança administrativa. Produtor não
+      mescla nem revisa o próprio PR.
+      Revisão independente sincronizou em união sem reversão sobre
+      a main com os merges dos PRs #698/VTX-094 e #697/VTX-227 (diário/mestre/frequência
+      preservando VTX-094/VTX-227) e fechou variantes sintéticas do mesmo
+      mecanismo: homóglifo, entidade HTML, percent-encoding, escape
+      JSON, CDATA/namespace XML, seta e tabela Markdown, leet,
+      passphrase/pwd, bearer/basic curtos opacos, credencial em URL
+      sem usuário ou só com token, CPF/CNPJ com outros separadores,
+      e-mail at/dot e telefone formatado como achado, superfícies
+      ecoadas só por enum conhecido ou nome seguro (visibilidade,
+      branch padrão, estado de workflow, status de análise, inventário
+      do owner e tipo de alerta com padrão contado, sem ecoar), item
+      malformado de workflow como lacuna, total_count que muda entre
+      páginas e runs divergente da página como malformado; sem
+      sobrebloquear token_count, chave_primaria/pública, prosa
+      bearer/basic authentication nem URL de exemplo. VTX-302 segue
+      parcial nomeada, pendências A2 de Samuel inalteradas.
+      Continuidade da revisão independente corrigiu o CI vermelho
+      da HEAD 0dfec666 sem ampliar escopo: fixture de runs com
+      total_count coerente com a página (unittest verde nos dois
+      arquivos da tarefa, reproduzido localmente) e Gitleaks na
+      fonte/união exata (teste VTX-081 montando os valores
+      sintéticos em tempo de execução e fingerprints exatos do
+      conjunto VTX-081 unidos aos do PR #701 no .gitleaksignore,
+      sem gitleaks:allow nem regra afrouxada). VTX-302 segue
+      parcial nomeada, pendências A2 de Samuel inalteradas.
+      Continuidade 2 da revisão corrigiu o CI vermelho da HEAD
+      6106a4c3 (só qualidade/ci-required; unittest verde): terceiro
+      conjunto sintético nas refs (revisor final do PR #696,
+      generic-api-key em tests/test_vtx187_migracao.py) unido por
+      fingerprints exatos no .gitleaksignore, sem gitleaks:allow
+      nem regra afrouxada, fonte a corrigir no PR dono; e variante
+      leet com @/$ na chave (p@ssw0rd, s3nh@, client_$ecret,
+      $enha) fechada no mesmo auditor com regressões sintéticas,
+      sem sobrebloquear token_count/public_key/prosa. VTX-302
+      segue parcial nomeada, pendências A2 de Samuel inalteradas.
+      Continuidade 3 da revisão independente sincronizou em união
+      sem reversão sobre a main com os merges dos PRs #700/VTX-154,
+      #704/VTX-030 e #699/VTX-147 (diário/mestre/frequência/
+      .gitleaksignore preservando VTX-154, VTX-030, VTX-147 e
+      VTX-302; fingerprints idênticos, só comentários a mais na
+      main) e fechou variantes sintéticas do mesmo mecanismo:
+      sinônimo em português (segredo/credenciais/autenticacao/
+      codigo_secreto), bearer/basic como chave de atribuição, seta
+      ->, chave privada separada por tabulação, senha de URL com @
+      percent-encoded e bytes/run_id malformados de artefato
+      ecoados no relatório; sem sobrebloquear prosa bearer/basic
+      authentication nem segredo_count. VTX-302 segue parcial
+      nomeada, pendências A2 de Samuel inalteradas.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"
@@ -1931,6 +2028,67 @@ tarefas:
       Samuel. Sem A2, custo, publicação, segredo, dado
       pessoal ou mudança administrativa; ROADMAP somente
       pelo gerador, sem diff esperado (status inalterado).
+      Endurecimento posterior no mesmo dia, sobre a main
+      fc6625ed, sincronizado em união sem reversão com as
+      mains d378cab8 pós-#695 e e1820d47 pós-#698/#697
+      (abertos #696 VTX-187, #700 VTX-154 e #701 VTX-302,
+      não tocados): sondagem adversarial sintética
+      reproduziu fail-open de variante com separador -/_ do
+      mesmo nome proibido (.env-backup, .ssh-old/config,
+      .config/gh-old/hosts.yml, cert.pem-old,
+      credentials-old, id-rsa), nome partido por invisível
+      ou ponto fullwidth e ponto de montagem/outro sistema
+      de arquivos dentro da cópia. Correção fail-closed em
+      scripts/sandbox_agente.py (comparação normalizada
+      NFKC sem invisível, variante com qualificador sem
+      sobrebloquear credentials-helper.py/notas-env.md,
+      st_dev da raiz exigido em toda a árvore, nome recusado
+      sem eco, shell bash5/sh.exe e controle no argumento
+      recusados), guia §4 e evidência atualizados com
+      declaração de reuso; 2 testes novos, 27/27 testes dos
+      quatro arquivos do sandbox localmente, ruff
+      indisponível e suíte completa não rodada localmente
+      (declarado; CI integral na HEAD exata, ensaio Docker
+      real redisparado por tocar o runner; HEADs iniciais
+      vermelhas só em lint-python e no enum do registro de
+      frequência corrigidas pelo produtor antes da revisão).
+      Pendências nomeadas inalteradas, dono Samuel: imagem
+      aprovada para o host, agente real em worktree
+      descartável e imposição no runtime Cursor/VS Code
+      (VTX-279). Sem A2, custo, publicação, segredo, dado
+      pessoal, pull ou mudança administrativa; ROADMAP
+      somente pelo gerador, sem diff esperado (status
+      inalterado). Produtor não mescla nem revisa o
+      próprio PR. Correção do revisor independente no
+      PR #699: homóglifo cirílico/grego, separador +/=,
+      prefixo de variante, sufixo numérico colado e bind
+      mount do mesmo sistema de arquivos fechados no
+      mesmo validador com regressão sintética, sem
+      sobrebloquear código sobre credencial; frequência
+      do revisor registrada. Continuação da revisão sobre
+      a HEAD e6c16394 (main e1820d47): qualidade/ci-required
+      vermelhos só no Gitleaks do histórico (falsos positivos
+      sintéticos externos VTX-081/VTX-302, valores não
+      ecoados) corrigidos pela união dos fingerprints exatos
+      já registrados nas branches vizinhas no .gitleaksignore,
+      sem afrouxar regra nem gitleaks:allow; sondagem própria
+      fechou ainda qualificador final/versão/ano
+      (credentials-final, secrets-2026.yaml), id-rsa2/id.rsa,
+      envrc/prod.envrc e my.secrets.yaml no mesmo validador
+      com regressão sintética, sem sobrebloquear
+      credentials-helper.py/auth-helper.json; frequência da
+      continuação registrada. Pendências nomeadas
+      inalteradas, dono Samuel; VTX-147 segue em andamento.
+      Continuação da revisão sobre a HEAD 26498ca6 (main
+      d248353f pós-#700, CI 23/23 verde): sondagem própria
+      fechou ainda acento pré-composto na grafia disfarçada,
+      separador de pontuação (credentials:old, .env#backup,
+      secrets@prod.yaml, .config/gh:old) e shell em outra
+      grafia (rbash/mksh/pwsh/my-bash) no mesmo validador,
+      com regressão sintética e sem sobrebloquear código
+      sobre credencial nem nome comum acentuado; frequência
+      da continuação registrada. Pendências nomeadas
+      inalteradas, dono Samuel; VTX-147 segue em andamento.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"

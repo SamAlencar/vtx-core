@@ -23,6 +23,7 @@ import re
 import stat
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -96,6 +97,7 @@ _ARQUIVOS_PROIBIDOS = {
     ".terraform.d",
     ".password-store",
     ".envrc",
+    "envrc",
     # Configuração de ferramenta que pode embutir credencial: gitconfig
     # (credential helper/insteadOf com token), kubeconfig fora do ".kube",
     # curl/wget/authinfo (auth), pip/conda (índice com credencial),
@@ -155,8 +157,33 @@ _SUFIXOS_PROIBIDOS = (
     ".kubeconfig",
     # Arquivo de ambiente com qualquer prefixo: "prod.env", "app.env.local".
     ".env",
+    # direnv com prefixo: "prod.envrc" carrega o mesmo segredo.
+    ".envrc",
 )
-_SHELLS_PROIBIDOS = {"sh", "bash", "zsh", "fish", "dash", "ash", "ksh", "csh", "tcsh"}
+_SHELLS_PROIBIDOS = {
+    "sh",
+    "bash",
+    "rbash",
+    "zsh",
+    "fish",
+    "dash",
+    "ash",
+    "sash",
+    "ksh",
+    "mksh",
+    "pdksh",
+    "csh",
+    "tcsh",
+    "pwsh",
+    "powershell",
+    "cmd",
+    "xonsh",
+    "elvish",
+    "yash",
+    "nu",
+    "oil",
+    "osh",
+}
 # Cópia de backup do mesmo segredo: "cert.pem.bak" expõe o mesmo conteúdo
 # que "cert.pem"; o sufixo de backup é removido e o nome base conferido.
 _SUFIXOS_BACKUP = (
@@ -174,11 +201,183 @@ _SUFIXOS_BACKUP = (
 )
 # Rotação numerada do mesmo arquivo: "credentials.json.1", ".netrc.bak2".
 _ROTACAO = re.compile(r"\.(?:bak)?\d+$")
+# Variante com separador "-" ou "_" do mesmo nome conhecido:
+# ".env-backup", ".ssh-old/config", ".config/gh-old/hosts.yml" e
+# "cert.pem-old" expõem o mesmo conteúdo que a forma clássica recusada.
+# Nome sem ponto inicial exige qualificador de variante ou dígito, para
+# "credentials-helper.py" (código sobre credencial) continuar permitido.
+_QUALIFICADORES_VARIANTE = {
+    "old",
+    "backup",
+    "bak",
+    "copy",
+    "orig",
+    "save",
+    "prod",
+    "production",
+    "dev",
+    "development",
+    "staging",
+    "stage",
+    "local",
+    "example",
+    "sample",
+    "template",
+    "dist",
+    "novo",
+    "nova",
+    "copia",
+    "anterior",
+    "antigo",
+    "velho",
+    "teste",
+    "test",
+    "homol",
+    "homologacao",
+    "final",
+    "real",
+    "atual",
+    "vigente",
+    "principal",
+    "master",
+    "live",
+    "ativo",
+    "ativa",
+    "oficial",
+    "definitivo",
+    "definitiva",
+    "recente",
+    "ultimo",
+    "ultima",
+}
+
+
+def _qualificador_variante(qualificador: str) -> bool:
+    """Qualificador que marca variante do mesmo arquivo, não código.
+
+    "credentials-final", "credentials-v2", "secrets-2026.yaml" e
+    "credentials-prod2" guardam o mesmo conteúdo; "credentials-helper"
+    e "auth-helper.json" (código/configuração sobre credencial, sem o
+    segredo) continuam permitidos.
+    """
+    if qualificador in _QUALIFICADORES_VARIANTE or qualificador.isdigit():
+        return True
+    tronco = qualificador.rstrip("0123456789")
+    return tronco != qualificador and (
+        tronco == "v" or tronco in _QUALIFICADORES_VARIANTE
+    )
+# Segmentos dos caminhos de credencial, para a forma com separador do
+# mesmo diretório (".config/gh-qualquer") também recusar.
+_SEGMENTOS_CAMINHO = {
+    segmento for caminho in _CAMINHOS_PROIBIDOS for segmento in caminho
+}
+
+
+# Separadores de variante do mesmo nome: "-", "_", "+", "~", "=" e as
+# demais pontuações que um nome de arquivo aceita (":", "#", "@", ";",
+# ",", parênteses/colchetes/chaves etc.): "credentials:old",
+# ".env#backup" e "secrets@prod.yaml" expõem o mesmo conteúdo.
+_SEPARADORES_VARIANTE = (
+    "-",
+    "_",
+    "+",
+    "~",
+    "=",
+    ":",
+    "#",
+    "@",
+    ";",
+    ",",
+    "(",
+    ")",
+    "[",
+    "]",
+    "{",
+    "}",
+    "!",
+    "$",
+    "%",
+    "^",
+    "&",
+    "*",
+    "`",
+    "|",
+    "'",
+)
+_SEPARADORES_RE = r"[-_+~=:;#@,()\[\]{}!$%^&*`'|]"
+_EXTENSOES_CONFIG = ("json", "yaml", "yml", "toml", "ini", "cfg", "conf", "txt")
+# Homóglifos cirílicos/gregos da mesma letra latina: ".\u0435nv",
+# "cred\u0435ntials", ".\u0455sh" ou "/bin/b\u0430sh" são a mesma grafia
+# disfarçada do nome conhecido e expõem o mesmo conteúdo.
+_HOMOGLIFOS = str.maketrans(
+    {
+        "\u0430": "a",
+        "\u03b1": "a",
+        "\u0441": "c",
+        "\u03f2": "c",
+        "\u0501": "d",
+        "\u0435": "e",
+        "\u0454": "e",
+        "\u0261": "g",
+        "\u04bb": "h",
+        "\u0456": "i",
+        "\u03b9": "i",
+        "\u0458": "j",
+        "\u03ba": "k",
+        "\u04cf": "l",
+        "\u03bc": "m",
+        "\u03b7": "n",
+        "\u043e": "o",
+        "\u03bf": "o",
+        "\u0440": "p",
+        "\u03c1": "p",
+        "\u0455": "s",
+        "\u03c4": "t",
+        "\u03c5": "u",
+        "\u03bd": "v",
+        "\u0445": "x",
+        "\u03c7": "x",
+        "\u0443": "y",
+        "\u03b3": "y",
+        # Letras latinas que não decompõem em NFKD: "\u00e6"->"ae",
+        # "\u0153"->"oe", "\u00df"->"ss", "\u00f8"->"o",
+        # "\u0142"->"l", "\u0111"->"d", "\u00f0"->"d",
+        # "\u00fe"->"th", "\u0131"->"i".
+        "\u00e6": "ae",
+        "\u0153": "oe",
+        "\u00df": "ss",
+        "\u00f8": "o",
+        "\u0142": "l",
+        "\u0111": "d",
+        "\u00f0": "d",
+        "\u00fe": "th",
+        "\u0131": "i",
+    }
+)
+
+
+def _normalizar(nome: str) -> str:
+    """Grafia comparável do nome: NFKC, minúsculas, sem disfarce invisível.
+
+    "cred\u200bentials", ".e\u200bnv", ".ssh\u200b" ou ".env" com ponto
+    fullwidth expõem o mesmo conteúdo que o nome conhecido; a
+    comparação remove invisível/controle/marca combinante e espaço e
+    dobra homóglifo cirílico/grego para a letra latina correspondente.
+    A decomposição NFKD também dobra acento pré-composto: a mesma
+    grafia disfarçada com acento expõe o mesmo conteúdo.
+    """
+    nfkc = unicodedata.normalize("NFKD", unicodedata.normalize("NFKC", nome))
+    return "".join(
+        caractere
+        for caractere in nfkc.lower().translate(_HOMOGLIFOS)
+        if not caractere.isspace()
+        and unicodedata.category(caractere) not in {"Cf", "Cc", "Mn"}
+    ).rstrip(".")
 
 
 def _base_sem_backup(minusculo: str) -> str:
     """Remove sufixos de backup/rotação repetidos e confere o nome base."""
-    base = minusculo.strip().rstrip(".")
+    base = minusculo.rstrip(".")
     while True:
         for sufixo in _SUFIXOS_BACKUP:
             if base.endswith(sufixo) and len(base) > len(sufixo):
@@ -192,8 +391,87 @@ def _base_sem_backup(minusculo: str) -> str:
             return base
 
 
+def _variante_conhecida(minusculo: str) -> bool:
+    """Nome conhecido com separador e qualificador de variante.
+
+    Dotfile conhecido recusa com qualquer separador (".ssh-old",
+    ".netrc-qualquer"); nome sem ponto inicial exige qualificador ou
+    dígito ("credentials-old", "auth.json-novo"), sem bloquear código
+    como "credentials-helper.py". A forma com qualificador no meio
+    ("secrets-old.yaml", "auth-old.json") também é a mesma variante.
+    """
+    for nome in _ARQUIVOS_PROIBIDOS:
+        if minusculo.startswith(nome) and len(minusculo) > len(nome):
+            if minusculo[len(nome)] in _SEPARADORES_VARIANTE:
+                resto = minusculo[len(nome) + 1 :]
+                if nome.startswith(".") or resto[:1].isdigit():
+                    return True
+                qualificador = re.split(
+                    r"[.]|" + _SEPARADORES_RE, resto, maxsplit=1
+                )[0]
+                if _qualificador_variante(qualificador):
+                    return True
+        if "." in nome and not nome.startswith("."):
+            tronco = nome.split(".", 1)[0]
+            if minusculo.startswith(tronco) and len(minusculo) > len(tronco):
+                if minusculo[len(tronco)] in _SEPARADORES_VARIANTE:
+                    resto = minusculo[len(tronco) + 1 :]
+                    qualificador = re.split(
+                        r"[.]|" + _SEPARADORES_RE, resto, maxsplit=1
+                    )[0]
+                    if _qualificador_variante(qualificador):
+                        return True
+    return False
+
+
+def _variante_prefixo_numerica(minusculo: str) -> bool:
+    """Nome conhecido com prefixo de variante ou sufixo numérico colado.
+
+    "old-credentials", "my-credentials.json", "credentials2" e
+    "secrets2.yaml" guardam o mesmo conteúdo que a forma clássica.
+    Código sobre credencial continua permitido: "credentials-helper.py"
+    e "test-credentials.py" não são a forma de arquivo de credencial.
+    Só operações de string: a varredura confere até 10.000 nomes e
+    regex compilada por nome/separador estouraria o cache de padrões.
+    """
+    for nome in _ARQUIVOS_PROIBIDOS:
+        # Sufixo numérico colado: "credentials2", "credentials2.json".
+        if minusculo.startswith(nome):
+            resto = minusculo[len(nome) :]
+            digitos = resto[: len(resto) - len(resto.lstrip("0123456789"))]
+            if digitos and (len(digitos) == len(resto) or resto[len(digitos)] == "."):
+                return True
+        if "." in nome and not nome.startswith("."):
+            tronco, extensao = nome.split(".", 1)
+            # "secrets2.yaml", "auth2.json".
+            if minusculo.startswith(tronco) and minusculo.endswith("." + extensao):
+                meio = minusculo[len(tronco) : -len(extensao) - 1]
+                if meio.isdigit():
+                    return True
+        # Prefixo com separador e nome no fim: "old-credentials" e
+        # também com ponto, "my.secrets.yaml"/"my.credentials.json"
+        # (código "test.credentials.py" continua permitido); nome com
+        # extensão de configuração após o prefixo também recusa:
+        # "my-credentials.json".
+        if minusculo.endswith(nome) and len(minusculo) > len(nome):
+            if minusculo[-len(nome) - 1] in (*_SEPARADORES_VARIANTE, "."):
+                return True
+        for extensao_config in _EXTENSOES_CONFIG:
+            alvo = nome + "." + extensao_config
+            if minusculo.endswith(alvo) and len(minusculo) > len(alvo):
+                if minusculo[-len(alvo) - 1] in (*_SEPARADORES_VARIANTE, "."):
+                    return True
+    return False
+
+
 def _nome_conhecido(minusculo: str) -> bool:
-    if minusculo == ".env" or minusculo.startswith(".env.") or ".env." in minusculo:
+    # Arquivo de ambiente em qualquer grafia de separador: ".env",
+    # ".env-backup", ".env_old", ".env2", "env.local", "prod.env-old".
+    if (
+        re.match(rf"\.env($|[.]|{_SEPARADORES_RE}|\d)", minusculo)
+        or re.match(rf"env([.]|{_SEPARADORES_RE})", minusculo)
+        or re.search(rf"\.env($|[.]|{_SEPARADORES_RE}|\d)", minusculo)
+    ):
         return True
     if minusculo in _ARQUIVOS_PROIBIDOS:
         return True
@@ -201,15 +479,35 @@ def _nome_conhecido(minusculo: str) -> bool:
     # "credentials.json.txt", "cert.pem.txt", "prod.tfvars.json".
     if any(minusculo.startswith(nome + ".") for nome in _ARQUIVOS_PROIBIDOS):
         return True
-    if any(sufixo + "." in minusculo for sufixo in _SUFIXOS_PROIBIDOS):
+    if _variante_conhecida(minusculo) or _variante_prefixo_numerica(minusculo):
         return True
+    # Sufixo conhecido seguido de separador: "cert.pem-old",
+    # "private.key_backup".
+    for sufixo in _SUFIXOS_PROIBIDOS:
+        posicao = minusculo.find(sufixo)
+        while posicao != -1:
+            seguinte = posicao + len(sufixo)
+            if seguinte < len(minusculo) and minusculo[seguinte] in (
+                ".",
+                *_SEPARADORES_VARIANTE,
+            ):
+                return True
+            posicao = minusculo.find(sufixo, posicao + 1)
     if minusculo.startswith("id_") and not minusculo.endswith(".pub"):
+        return True
+    # Chave privada com separador trocado, ausente ou com prefixo:
+    # "id-rsa", "id.rsa", "idrsa", "id-rsa2", "my-id-rsa" (exceto .pub).
+    if re.search(
+        rf"(^|[.]|{_SEPARADORES_RE})id([.]|{_SEPARADORES_RE})?"
+        rf"(rsa|ed25519|ecdsa|dsa)(\d+)?($|[.]|{_SEPARADORES_RE})",
+        minusculo,
+    ) and not minusculo.endswith(".pub"):
         return True
     return minusculo.endswith(_SUFIXOS_PROIBIDOS)
 
 
 def _nome_proibido(nome: str) -> bool:
-    minusculo = nome.lower().strip().rstrip(".")
+    minusculo = _normalizar(nome)
     return _nome_conhecido(minusculo) or _nome_conhecido(_base_sem_backup(minusculo))
 
 
@@ -219,12 +517,53 @@ def _caminho_proibido(partes: tuple[str, ...]) -> bool:
     A forma de backup do diretório (".config/docker.bak", ".config/gh.bak")
     guarda o mesmo conteúdo e também recusa.
     """
-    normalizadas = tuple(_base_sem_backup(parte.lower()) for parte in partes)
+    def _segmento(parte: str) -> str:
+        base = _base_sem_backup(_normalizar(parte))
+        while True:
+            variante = re.search(rf"{_SEPARADORES_RE}([a-z]+|\d+)$", base)
+            if variante and (
+                variante.group(1).isdigit()
+                or variante.group(1) in _QUALIFICADORES_VARIANTE
+                or base[: variante.start()] in _SEGMENTOS_CAMINHO
+            ):
+                base = base[: variante.start()]
+                continue
+            rotacao = re.search(r"\d+$", base)
+            if rotacao and base[: rotacao.start()] in _SEGMENTOS_CAMINHO:
+                base = base[: rotacao.start()]
+                continue
+            return base
+
+    normalizadas = tuple(_segmento(parte) for parte in partes)
     return any(
         normalizadas[i : i + len(caminho)] == caminho
         for caminho in _CAMINHOS_PROIBIDOS
         for i in range(len(normalizadas) - len(caminho) + 1)
     )
+
+
+def _pontos_de_montagem() -> set[Path]:
+    """Pontos de montagem do processo (Linux), sem ecoar caminho algum."""
+    mountinfo = Path("/proc/self/mountinfo")
+    if not mountinfo.exists():
+        return set()
+    pontos = set()
+    for linha in mountinfo.read_text(encoding="utf-8", errors="replace").splitlines():
+        campos = linha.split()
+        if len(campos) < 5:
+            continue
+        # O ponto de montagem é o quinto campo; espaço e afins vêm
+        # escapados em octal (\\040) pelo kernel.
+        bruto = campos[4]
+        for escape, caractere in (
+            ("\\040", " "),
+            ("\\011", "\t"),
+            ("\\012", "\n"),
+            ("\\134", "\\"),
+        ):
+            bruto = bruto.replace(escape, caractere)
+        pontos.add(Path(bruto))
+    return pontos
 
 
 def validar_worktree(worktree: Path) -> Path:
@@ -243,7 +582,7 @@ def validar_worktree(worktree: Path) -> Path:
     # A raiz também não pode estar dentro de diretório de credencial/VCS:
     # montar ".config/gh" ou ".ssh/sub" exporia o mesmo conteúdo que a
     # varredura recusa dentro da cópia.
-    partes_raiz = tuple(parte.lower() for parte in raiz.parts)
+    partes_raiz = tuple(_normalizar(parte) for parte in raiz.parts)
     # Raiz dentro de diretório com nome proibido ("credentials/sub",
     # "prod.env/sub", "cert.pem.bak/sub") expõe o mesmo conteúdo que o
     # diretório recusado dentro da cópia.
@@ -259,6 +598,19 @@ def validar_worktree(worktree: Path) -> Path:
         # validação aprova conteúdo que nunca conferiu (fail-open).
         raise SandboxError("cópia descartável ilegível durante a validação") from erro
 
+    # Ponto de montagem ou outro sistema de arquivos dentro da cópia
+    # exporia conteúdo de fora dela (gravável) atrás de nome inocente:
+    # a cópia descartável é uma árvore só, no mesmo dispositivo da raiz.
+    # Bind mount do mesmo sistema de arquivos tem o mesmo st_dev, então
+    # o ponto de montagem estritamente dentro da raiz também recusa.
+    if any(
+        ponto != raiz and raiz in ponto.parents
+        for ponto in _pontos_de_montagem()
+    ):
+        raise SandboxError(
+            "ponto de montagem ou outro sistema de arquivos na cópia"
+        )
+    dispositivo_raiz = os.lstat(raiz).st_dev
     arquivos = 0
     diretorios = 0
     bytes_total = 0
@@ -274,24 +626,30 @@ def validar_worktree(worktree: Path) -> Path:
             # Diretório com nome de arquivo proibido ("credentials/",
             # "prod.env/") esconderia o mesmo conteúdo atrás de nomes
             # internos inocentes.
-            if nome.lower() in _DIRETORIOS_PROIBIDOS or _nome_proibido(nome):
-                raise SandboxError(f"diretório proibido na cópia descartável: {nome}")
-            relativo = tuple(
-                parte.lower() for parte in caminho.relative_to(raiz).parts
-            )
+            # O nome recusado não é ecoado: nome com controle/ANSI
+            # poderia falsificar o registro do operador.
+            if _normalizar(nome) in _DIRETORIOS_PROIBIDOS or _nome_proibido(nome):
+                raise SandboxError("diretório proibido na cópia descartável")
+            relativo = caminho.relative_to(raiz).parts
             if _caminho_proibido(relativo):
-                raise SandboxError(
-                    f"diretório de credencial na cópia descartável: {nome}"
-                )
+                raise SandboxError("diretório de credencial na cópia descartável")
             if caminho.is_symlink() or not caminho.is_dir():
                 raise SandboxError("symlink ou arquivo especial na cópia descartável")
+            if os.lstat(caminho).st_dev != dispositivo_raiz:
+                raise SandboxError(
+                    "ponto de montagem ou outro sistema de arquivos na cópia"
+                )
         for nome in nomes:
             caminho = base / nome
             if _nome_proibido(nome):
-                raise SandboxError(f"arquivo proibido na cópia descartável: {nome}")
-            info = caminho.lstat()
+                raise SandboxError("arquivo proibido na cópia descartável")
+            info = os.lstat(caminho)
             if not stat.S_ISREG(info.st_mode):
                 raise SandboxError("somente arquivos regulares na cópia descartável")
+            if info.st_dev != dispositivo_raiz:
+                raise SandboxError(
+                    "ponto de montagem ou outro sistema de arquivos na cópia"
+                )
             if info.st_nlink > 1:
                 # Hardlink expõe (e deixa escrever) o inode de fora da cópia.
                 raise SandboxError("hardlink na cópia descartável")
@@ -313,12 +671,19 @@ def validar_comando(comando: list[str]) -> list[str]:
     for argumento in comando:
         if not isinstance(argumento, str) or not argumento or len(argumento) > 4096:
             raise SandboxError("argumento inválido no comando do agente")
-        if "\x00" in argumento or "\n" in argumento:
+        if any(unicodedata.category(c) == "Cc" for c in argumento):
             raise SandboxError("argumento inválido no comando do agente")
     executavel = comando[0]
     if not executavel.startswith("/") or ".." in Path(executavel).parts:
         raise SandboxError("executável do agente deve ser caminho absoluto na imagem")
-    if Path(executavel).name.lower() in _SHELLS_PROIBIDOS:
+    nome_executavel = _normalizar(Path(executavel).name)
+    if any(
+        re.search(
+            rf"(^|[.]|{_SEPARADORES_RE}){shell}($|[.]|{_SEPARADORES_RE}|\d)",
+            nome_executavel,
+        )
+        for shell in _SHELLS_PROIBIDOS
+    ):
         raise SandboxError("shell não é comando de agente; invoque a ferramenta direta")
     return list(comando)
 

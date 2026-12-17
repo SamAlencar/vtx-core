@@ -47,23 +47,32 @@ HEX40 = re.compile(r"^[0-9a-f]{40}$")
 NOTA_SENSIVEL = re.compile(
     r"[\w.+-]+@[\w-]+\.[\w.]+"
     r"|[\w.+-]+\s*(?:\[at\]|\(at\)|\[arroba\]|\(arroba\)|arroba|@)"
-    r"\s*[\w-]+(?:\s*\.\s*[\w-]+)+"
+    r"\s*[\w-]+(?:\s*(?:\.|\[dot\]|\(dot\)|\[ponto\]|\(ponto\))"
+    r"\s*[\w-]+)+"
     r"|[\w.+-]+\s+(?:at|arroba)\s+[\w-]+\s+(?:dot|ponto)\s+[\w-]+"
     r"|[\w.+-]+\s*\((?:at|arroba)\)\s*[\w-]+\s*\((?:dot|ponto)\)"
     r"\s*[\w-]+"
-    r"|ghp_[A-Za-z0-9]|github_pat_|sk-[A-Za-z0-9]|AKIA[0-9A-Z]|ASIA[0-9A-Z]"
+    r"|gh[pousr]_[A-Za-z0-9]|github_pat_|sk-[A-Za-z0-9]|AKIA[0-9A-Z]"
+    r"|ASIA[0-9A-Z]|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]"
     r"|AIza[0-9A-Za-z_-]|xox[baprs]-|glpat-|npm_[A-Za-z0-9]|pypi-AgEI"
     r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\."
-    r"|(?:Bearer|Basic|Token)[\s:]+\S|PRIVATE KEY|chave privada"
+    r"|(?:Bearer|Basic|Token)[\s:]+(?!(?:authentication|auth)\b)\S"
+    r"|(?:bearer|basic)\s*=\s*\S"
+    r"|PRIVATE KEY|chave[\s_-]privada"
     r"|authorization\s*:\s*\S"
-    r"|(?:secret[\s_-]?key|access[\s_-]?token|api[\s_-]?key"
+    r"|(?:secret[\s_-]?key|access[\s_-]?(?:token|key)|api[\s_-]?key"
     r"|encryption[\s_-]?key|chave[\s_-]?api|senha|password|passwd|pwd"
-    r"|credencial|credential|cookie|session|sessao|token)"
-    r"[\"']?\s*[:=]\s*\S"
+    r"|credencial|credenciais|credential|cookie|session|sessao|token"
+    r"|segredos?|autentica[cç][aã]o|c[oó]digo[\s_-]?secreto"
+    r"|chave[\s_-]?secreta|chave[\s_-]?de[\s_-]?acesso"
+    r"|chave[\s_-]?privada|private[\s_-]?key)"
+    r"[\"']?\s*(?::|=|->)\s*\S"
     r"|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}"
     r"|\(?\d{2}\)?\s*9\d{4}-?\d{4}"
-    r"|(?:https?|ftp)://\S"
-    r"|\b[\w-]+\.(?:com|net|org|io|dev|invalid|br)(?:\.[a-z]{2})?\b"
+    r"|\(?\d{2}\)?\s*[2-5]\d{3}-\d{4}"
+    r"|(?:https?|ftp)://\S|//[\w-]+(?:\.[\w-]+)+"
+    r"|\b[\w-]+\.(?:com|net|org|io|dev|invalid|br|xyz|app|site|online"
+    r"|cloud|tech|ai|co)(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br)\b",
     re.IGNORECASE,
@@ -73,6 +82,8 @@ NOTA_SENSIVEL = re.compile(
 _DOCUMENTO_CANDIDATO = re.compile(
     r"\b\d{11}\b|\b\d{14}\b|\b\d{3} \d{3} \d{3} \d{2}\b"
     r"|\b\d{2} \d{3} \d{3} \d{4} \d{2}\b"
+    r"|\b\d{3}[-.]\d{3}[-.]\d{3}[-/]\d{2}\b"
+    r"|\b\d{2}[-.]\d{3}[-.]\d{3}[-./]\d{4}[-/]\d{2}\b"
 )
 
 
@@ -83,7 +94,7 @@ def _digito_valido(digitos, pesos):
 
 def _nota_tem_documento(texto):
     for candidato in _DOCUMENTO_CANDIDATO.findall(texto):
-        digitos = candidato.replace(" ", "")
+        digitos = re.sub(r"\D", "", candidato)
         if len(set(digitos)) == 1:
             continue
         if len(digitos) == 11 and _digito_valido(
@@ -96,6 +107,10 @@ def _nota_tem_documento(texto):
             return True
     return False
 REPOSITORIOS = {"SamAlencar/4medco-med-hub", "SamAlencar/plataforma-projetos"}
+# Commit da main cujas identidades (bytes/blob_sha) o manifesto e a
+# allowlist abaixo reconciliam; declarar outra base sem reconciliar as
+# identidades faz o contrato falhar.
+BASE_RECONCILIADA = "2b3289118145568d9d7d9a8f06e518ec25610181"
 
 
 def _sem_invisiveis(texto):
@@ -171,6 +186,7 @@ class TestVtx187Migracao(unittest.TestCase):
         self.assertEqual(manifesto["tarefa"], "VTX-187")
         self.assertIsInstance(manifesto["base_vtx_core"], str)
         self.assertRegex(manifesto["base_vtx_core"], HEX40)
+        self.assertEqual(manifesto["base_vtx_core"], BASE_RECONCILIADA)
         self.assertIsInstance(manifesto["arquivos"], list)
         for item in manifesto["arquivos"]:
             self.assertIsInstance(item, dict)
@@ -312,6 +328,51 @@ class TestVtx187Migracao(unittest.TestCase):
                 nota="bearer: sintetico123456"
             ),
             lambda m: m["arquivos"][0].update(nota="ver example dot invalid"),
+            lambda m: m["arquivos"][0].update(
+                nota="segredo: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="credenciais: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="autenticacao: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="codigo_secreto: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="bearer=sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="basic=sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="senha -> sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="chave-privada sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico [at] example [dot] invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 529-982-247-25"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 11.222.333.0001-81"
+            ),
+            lambda m: m["arquivos"][0].update(nota="ligar (11) 3456-7890"),
+            lambda m: m["arquivos"][0].update(nota="ver example.xyz/x"),
+            lambda m: m["arquivos"][0].update(
+                nota="ver //host.example.xyz/x"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="gho" + "_sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="sk_" + "live_sintetico123456"
+            ),
+            lambda m: m.update(base_vtx_core="0" * 40),
         )
         for mutacao in mutacoes:
             alterado = deepcopy(self.manifesto)

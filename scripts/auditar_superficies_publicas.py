@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import bz2
 import gzip
+import html
 import io
 import json
 import lzma
@@ -43,6 +44,7 @@ import os
 import re
 import sys
 import tarfile
+import unicodedata
 import urllib.error
 import urllib.request
 import zipfile
@@ -70,13 +72,17 @@ PADROES = {
         r"|\bgithub_pat_[A-Za-z0-9_]{20,}\b"
     ),
     "chave_aws": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    # Separador por tabulação/quebra de linha (log) é a mesma chave.
     "chave_privada": re.compile(
-        r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----"
+        r"(?i)-----BEGIN[\s_]+[A-Z\s_]*PRIVATE[\s_]KEY(?:[\s_]BLOCK)?-----"
     ),
-    "bearer": re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{16,}"),
+    # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
+    # contendo dígito, para "bearer/basic authentication" (prosa) não
+    # virar achado e credencial curta opaca não passar (revisor).
+    "bearer": re.compile(r"(?i)\bbearer\s+([A-Za-z0-9._~+/=-]{12,})"),
     "basic": re.compile(
-        r"(?i)(?:\bbasic\s+[A-Za-z0-9+/]{16,}={0,2}\b"
-        r"|\bauthorization:\s*token\s+[A-Za-z0-9._~+/=-]{16,})"
+        r"(?i)(?:\bbasic\s+([A-Za-z0-9+/]{12,}={0,2})\b"
+        r"|\bauthorization:\s*token\s+([A-Za-z0-9._~+/=-]{12,}))"
     ),
     "jwt": re.compile(
         r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"
@@ -86,9 +92,40 @@ PADROES = {
         r"|glpat-[A-Za-z0-9_-]{16,}|npm_[A-Za-z0-9]{20,}"
         r"|AIza[A-Za-z0-9_-]{35}|sk-proj-[A-Za-z0-9_-]{20,})\b"
     ),
-    "cpf": re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
-    "cnpj": re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
-    "email": re.compile(r"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"),
+    # Candidatos a documento com ou sem formatação/agrupamento; só
+    # conta quem passa no dígito verificador (ver contar_padroes),
+    # para identificador comum de 11/14 dígitos não virar achado.
+    "cpf": re.compile(
+        r"(?<!\d)\(?\d{3}\)?[.\s/_\u2013\u2014-]?\d{3}"
+        r"[.\s/_\u2013\u2014-]?\d{3}[-\s/_\u2013\u2014]?\d{2}(?!\d)"
+    ),
+    "cnpj": re.compile(
+        r"(?<!\d)\d{2}[.\s/_\u2013\u2014-]?\d{3}"
+        r"[.\s/_\u2013\u2014-]?\d{3}[/\s_\u2013\u2014-]?"
+        r"\d{4}[-\s/_\u2013\u2014]?\d{2}(?!\d)"
+    ),
+    "email": re.compile(
+        r"(?i)[A-Z0-9._%+-]+\s*(?:@|[\[({]\s*(?:at|arroba)\s*[\])}]"
+        r"|\s+(?:at|arroba)\s+)\s*"
+        r"[A-Z0-9-]+(?:\s*(?:\.|[\[({]\s*(?:dot|ponto)\s*[\])}]"
+        r")\s*|\s+(?:dot|ponto)\s+)"
+        r"[A-Z]{2,}"
+    ),
+    # Telefone brasileiro formatado é dado pessoal (achado); exige DDD
+    # e agrupamento, para id/data não virar achado (revisor).
+    "telefone": re.compile(
+        r"(?<!\d)(?:\+55[\s-]?)?(?:\(\d{2}\)\s?|\d{2}\s)"
+        r"9\d{4}[- ]\d{4}(?!\d)"
+        r"|(?<!\d)\(\d{2}\)\s?\d{4}[- ]\d{4}(?!\d)"
+    ),
+    # Credencial embutida em URL (https://usuario:senha@host): a senha
+    # capturada só conta se não for placeholder/referencia/mascara.
+    # Senha gulosa até o último @ antes da barra: @ percent-encoded
+    # na senha é decodificado na normalização e não pode partir a
+    # captura em fragmento curto que escapava da contagem.
+    "credencial_url": re.compile(
+        r"(?i)\b[a-z][a-z0-9+.-]*://[^\s/@:]*:([^\s/]+)@"
+    ),
 }
 # Atribuição chave=valor / "chave": "valor" (JSON, YAML, env): a chave é
 # classificada por segmento, então ``client_secret``, ``access_token`` e
@@ -96,13 +133,31 @@ PADROES = {
 # composta, a mais comum em log/config, passava sem contagem.
 ATRIBUICAO = re.compile(
     r"""(?ix)
-    ["']?([A-Za-z][A-Za-z0-9_-]*)["']?\s*[:=]\s*
+    ["']?(\$?[A-Za-z][A-Za-z0-9_@$-]*(?:[ .][A-Za-z][A-Za-z0-9_@$-]*)*)["']?
+    \s*(=>|-+>|[:=]|\|)\s*
     ("[^"\n]*"|'[^'\n]*'|\S+)
     """
 )
+# Atribuição em XML (<password>valor</password>) não tem := e passava.
+ATRIBUICAO_XML = re.compile(
+    r"<(?:[A-Za-z][A-Za-z0-9_-]*:)?([A-Za-z][A-Za-z0-9_.-]*)[^>]*>"
+    r"([^<]+)</(?:[A-Za-z][A-Za-z0-9_-]*:)?\1>"
+)
 _SEGMENTOS_SEGREDO = frozenset(
     {"secret", "token", "senha", "password", "passwd", "credencial",
-     "credential", "credentials"}
+     "credential", "credentials", "authorization", "autorizacao",
+     "cookie", "session", "sessao", "apikey", "chave", "passphrase",
+     "pwd", "passcode",
+     # Sinônimo em português e esquema como chave de atribuição
+     # (bearer=valor, basic=valor) são o mesmo mecanismo (revisor).
+     "segredo", "segredos", "secreto", "secreta", "credenciais",
+     "autenticacao", "bearer", "basic"}
+)
+# ``key`` sozinho é genérico (primary_key de banco); só conta com
+# qualificador de credencial (api/access/encryption/signing/...).
+_QUALIFICADORES_KEY = frozenset(
+    {"api", "access", "private", "secret", "encryption", "signing",
+     "master", "auth", "client", "session", "ssh", "gpg", "pgp"}
 )
 _CHAVES_SEGREDO = frozenset(
     {"apikey", "api_key", "api-key", "access_key", "access-key",
@@ -126,6 +181,8 @@ PADROES_ACHADO = (
     "token_servico",
     "cpf",
     "cnpj",
+    "telefone",
+    "credencial_url",
     "atribuicao_nao_mascarada",
 )
 # Valores de atribuição que não são segredo: referência a segredo/variável,
@@ -138,7 +195,9 @@ _PLACEHOLDER_PREFIXO = re.compile(
     r"^(?:example|exemplo|placeholder|redacted|masked|mascarado|changeme|"
     r"x{4,})(?:[^a-z0-9]|$)"
 )
-_LITERAIS_MASCARADOS = frozenset({"null", "none", "false", "true"})
+_LITERAIS_MASCARADOS = frozenset(
+    {"null", "none", "false", "true", "authentication"}
+)
 _REFERENCIA = re.compile(r"^\$(?:\{\{?)?[A-Z_][A-Z0-9_.]*\}?$|^\$\{\{$")
 # Máscara só como valor inteiro (``***``, ``****1234``): ``***`` embutido
 # num valor maior não mascara. Referência ``secrets.NOME`` só com nome de
@@ -155,6 +214,12 @@ PROFUNDIDADE_MAXIMA = 3
 
 
 def _chave_de_segredo(chave: str) -> bool:
+    # Leet com @/$ (p@ssw0rd, s3nh@, client_$ecret) é o mesmo disfarce:
+    # a chave capturada inclui esses caracteres e a tradução leet abaixo
+    # os converte; $ inicial de variável ($TOKEN) também classifica pelo
+    # restante, sem afrouxar token_count/public_key (revisor).
+    if chave.startswith("$") and _chave_de_segredo(chave[1:]):
+        return True
     baixo = chave.lower()
     if baixo in _CHAVES_SEGREDO:
         return True
@@ -164,10 +229,28 @@ def _chave_de_segredo(chave: str) -> bool:
     segmentada = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", chave)
     if segmentada.lower() in _CHAVES_SEGREDO:
         return True
-    segmentos = [s for s in re.split(r"[_-]", segmentada.lower()) if s]
+    # Grafia leet da chave (s3nh4, t0k3n) é o mesmo disfarce (revisor).
+    leet = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a",
+                          "5": "s", "7": "t", "@": "a", "$": "s"})
+    segmentos = [
+        s.translate(leet)
+        for s in re.split(r"[_.,\s-]", segmentada.lower()) if s
+    ]
     if not segmentos or segmentos[-1] in _SEGMENTOS_NAO_SEGREDO:
         return False
-    return any(segmento in _SEGMENTOS_SEGREDO for segmento in segmentos)
+    if any(s in {"public", "publica", "publico"} for s in segmentos):
+        return False
+    # chave_primaria/estrangeira é conceito de banco, não credencial.
+    if "chave" in segmentos and any(
+        s in {"primaria", "primary", "estrangeira", "foreign"}
+        for s in segmentos
+    ):
+        return False
+    if any(segmento in _SEGMENTOS_SEGREDO for segmento in segmentos):
+        return True
+    return segmentos[-1] == "key" and any(
+        s in _QUALIFICADORES_KEY for s in segmentos[:-1]
+    )
 
 
 def _valor_mascarado(limpo: str) -> bool:
@@ -186,15 +269,163 @@ def _valor_mascarado(limpo: str) -> bool:
     )
 
 
+# Homóglifos cirílicos/gregos comuns em chave disfarçada (revisor).
+_HOMOGLIFOS = str.maketrans({
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+    "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u043c": "m",
+    "\u0442": "t", "\u043a": "k", "\u043d": "h", "\u0432": "b",
+    "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K",
+    "\u041c": "M", "\u041d": "H", "\u041e": "O", "\u0420": "P",
+    "\u0421": "C", "\u0422": "T", "\u0425": "X",
+    "\u03b1": "a", "\u03bf": "o", "\u03c1": "p", "\u03b5": "e",
+    "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03c4": "t",
+    "\u03c7": "x", "\u03c5": "u",
+})
+_ANSI = re.compile(
+    r"\x1b\[[0-9;?]*[ -/]*[@-~]"
+    r"|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)"
+    r"|\x1b[@-Z\\-_]"
+)
+
+
+def _normalizar(texto: str) -> str:
+    """Texto de detecção sem disfarce de grafia.
+
+    Padrão partido por invisível (zero-width, seletor de variação),
+    código ANSI de log colorido, controle ou grafia fullwidth/
+    decomposta contava zero: a amostra parecia limpa com o segredo
+    dentro. Normalizar só para detectar; nada é ecoado.
+    """
+    sem_ansi = _ANSI.sub("", texto)
+    # Entidade HTML, percent-encoding, escape JSON (\uXXXX/\xXX),
+    # CDATA e homóglifo cirílico/grego são o mesmo disfarce de grafia
+    # (revisor): decodifica só para detectar, nada é ecoado.
+    sem_ansi = re.sub(
+        r"<!\[CDATA\[(.*?)\]\]>", r"\1", sem_ansi, flags=re.DOTALL
+    )
+    sem_ansi = html.unescape(sem_ansi)
+    sem_ansi = re.sub(
+        r"%([0-9A-Fa-f]{2})",
+        lambda m: (
+            chr(int(m.group(1), 16))
+            if 32 <= int(m.group(1), 16) < 127
+            else m.group(0)
+        ),
+        sem_ansi,
+    )
+    sem_ansi = re.sub(
+        r"\\u([0-9A-Fa-f]{4})",
+        lambda m: chr(int(m.group(1), 16)),
+        sem_ansi,
+    )
+    sem_ansi = re.sub(
+        r"\\x([0-9A-Fa-f]{2})",
+        lambda m: chr(int(m.group(1), 16)),
+        sem_ansi,
+    )
+    decomposto = unicodedata.normalize("NFKD", sem_ansi)
+    decomposto = decomposto.translate(_HOMOGLIFOS)
+    limpo = "".join(
+        caractere
+        for caractere in decomposto
+        if unicodedata.category(caractere) not in ("Mn", "Cf")
+        and (
+            unicodedata.category(caractere) != "Cc"
+            or caractere in "\n\t\r"
+        )
+    )
+    return unicodedata.normalize("NFC", limpo)
+
+
+def _documento_valido(candidato: str, tamanho: int) -> bool:
+    """CPF/CNPJ só com dígito verificador válido e não repetido."""
+    digitos = [int(c) for c in candidato if c.isdigit()]
+    if len(digitos) != tamanho or len(set(digitos)) == 1:
+        return False
+    if tamanho == 11:
+        pesos = (
+            (10, 9, 8, 7, 6, 5, 4, 3, 2),
+            (11, 10, 9, 8, 7, 6, 5, 4, 3, 2),
+        )
+    else:
+        pesos = (
+            (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2),
+            (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2),
+        )
+    for peso in pesos:
+        resto = sum(d * p for d, p in zip(digitos, peso)) % 11
+        esperado = 0 if resto < 2 else 11 - resto
+        if digitos[len(peso)] != esperado:
+            return False
+    return True
+
+
 def contar_padroes(texto: str) -> dict[str, int]:
     """Conta padrões sensíveis sem devolver nenhum trecho do texto."""
-    contagens = {nome: len(padrao.findall(texto)) for nome, padrao in PADROES.items()}
+    texto = _normalizar(texto)
+    contagens = {
+        nome: len(padrao.findall(texto)) for nome, padrao in PADROES.items()
+    }
+    contagens["cpf"] = sum(
+        1
+        for candidato in PADROES["cpf"].findall(texto)
+        if _documento_valido(candidato, 11)
+    )
+    contagens["cnpj"] = sum(
+        1
+        for candidato in PADROES["cnpj"].findall(texto)
+        if _documento_valido(candidato, 14)
+    )
+    contagens["credencial_url"] = sum(
+        1
+        for senha in PADROES["credencial_url"].findall(texto)
+        if not _valor_mascarado(senha.strip("\"',;"))
+        and senha.lower()
+        not in {"pass", "password", "senha", "secret", "token"}
+        and len(senha) >= 4
+    )
+    # Token opaco como usuário da URL (https://<token>@host), sem
+    # senha: usuário longo com dígito e separador não é login comum.
+    contagens["credencial_url"] += sum(
+        1
+        for usuario in re.findall(
+            r"(?i)\b[a-z][a-z0-9+.-]*://([^\s/@:]{20,})@", texto
+        )
+        if not _valor_mascarado(usuario)
+        and any(c.isdigit() for c in usuario)
+        and any(c in "-_" for c in usuario)
+    )
+    for nome in ("bearer", "basic"):
+        valores = [
+            v
+            for grupos in PADROES[nome].findall(texto)
+            for v in (grupos if isinstance(grupos, tuple) else (grupos,))
+            if v
+        ]
+        contagens[nome] = sum(
+            1
+            for v in valores
+            if len(v) >= 16
+            or any(c.isdigit() for c in v)
+            or (sum(c.isupper() for c in v) >= 2
+                and sum(c.islower() for c in v) >= 2)
+        )
     contagens["atribuicao_mascarada"] = 0
     contagens["atribuicao_nao_mascarada"] = 0
-    for chave, valor in ATRIBUICAO.findall(texto):
+    atribuicoes = [
+        (chave, valor)
+        for chave, separador, valor in ATRIBUICAO.findall(texto)
+        # Tabela Markdown (| senha | valor |) só conta com valor que
+        # parece credencial, para cabeçalho/prosa não virar achado.
+        if separador != "|"
+        or any(c.isdigit() or c in "-_" for c in valor)
+    ]
+    atribuicoes += ATRIBUICAO_XML.findall(texto)
+    for chave, valor in atribuicoes:
         if not _chave_de_segredo(chave):
             continue
-        limpo = valor.strip("\"',;")
+        limpo = valor.strip().strip("\"',;")
         if _valor_mascarado(limpo):
             contagens["atribuicao_mascarada"] += 1
         elif len(limpo) >= 8:
@@ -278,7 +509,11 @@ def _nome_seguro(nome: str, contagens: dict[str, int]) -> str:
     Conta o padrão e devolve marcador no lugar do nome.
     """
     do_nome = contar_padroes(nome)
-    if any(do_nome.get(padrao) for padrao in PADROES_ACHADO):
+    # E-mail no nome também é dado pessoal ecoado pelo relatório,
+    # embora no conteúdo ele só conte (pode ser público por origem).
+    if do_nome.get("email") or any(
+        do_nome.get(padrao) for padrao in PADROES_ACHADO
+    ):
         _somar(contagens, do_nome)
         return "(nome com padrão sensível, não exibido)"
     return nome
@@ -503,6 +738,7 @@ class ClienteGitHub:
     def paged(self, caminho: str, chave: str | None = None) -> tuple[int, list]:
         itens: list = []
         pagina = 1
+        total_visto: int | None = None
         while pagina <= 20:
             separador = "&" if "?" in caminho else "?"
             status, dados = self.get(
@@ -515,12 +751,27 @@ class ClienteGitHub:
                 # isto, workflows/artifacts malformados saíam como zero.
                 return 0, itens
             lote = dados[chave] if chave else dados
+            total = dados.get("total_count") if chave else None
+            if chave and total is not None and (
+                type(total) is not int or total < 0
+            ):
+                return 0, itens
+            if total is not None:
+                if total_visto is not None and total != total_visto:
+                    return 0, itens
+                total_visto = total
             if not isinstance(lote, list):
                 # Resposta malformada não é lista vazia: status 0 vira
                 # lacuna nomeada no chamador, nunca ausência alegada.
                 return 0, itens
             itens.extend(lote)
+            if total is not None and len(itens) > total:
+                return 0, itens
             if len(lote) < 100:
+                if total is not None and len(itens) != total:
+                    # total_count divergente da lista: truncamento
+                    # silencioso não sai como total.
+                    return 0, itens
                 return 200, itens
             pagina += 1
         # Teto de páginas atingido com lote cheio: contagem truncada
@@ -559,23 +810,30 @@ def _alertas(cliente: ClienteGitHub, base: str, rota: str) -> dict:
         "abertos": len(alertas) if status == 200 else None,
     }
     if status == 200 and "secret-scanning" in rota:
+        contagens_tipo: dict[str, int] = {}
         resultado["tipos"] = sorted(
             {
-                str(tipo)
+                _nome_seguro(str(tipo), contagens_tipo)
                 for a in alertas
                 if isinstance(a, dict)
                 for tipo in [
                     a.get("secret_type_display_name") or a.get("secret_type")
                 ]
-                if tipo
+                if isinstance(tipo, str) and tipo
             }
         )
+        # Padrão no tipo não é ecoado nem some: vira contagem/achado.
+        resultado["padrao_no_tipo"] = sum(
+            contagens_tipo.get(padrao, 0) for padrao in PADROES_ACHADO
+        ) + contagens_tipo.get("email", 0)
     return resultado
 
 
 def _status_analise(analise: dict, chave: str) -> object:
     valor = analise.get(chave)
-    return valor.get("status") if isinstance(valor, dict) else None
+    status = valor.get("status") if isinstance(valor, dict) else None
+    # Só enum conhecido é ecoado; texto livre da API não vai ao relatório.
+    return status if status in ("enabled", "disabled") else None
 
 
 def _dicts(itens: object) -> list[dict]:
@@ -631,12 +889,17 @@ def verificar_inventario_owner(
         if nome not in publicos
     ]
     achados = [
-        f"{nome}: repositório público fora do inventário auditado; "
-        "classificar e registrar intenção (dono: Samuel, A2)"
+        f"{_nome_seguro(nome, {})}: repositório público fora do "
+        "inventário auditado; classificar e registrar intenção "
+        "(dono: Samuel, A2)"
         for nome in publicos
         if nome not in esperados
     ]
-    return {"publicos": publicos, "lacunas": lacunas, "achados": achados}
+    return {
+        "publicos": [_nome_seguro(nome, {}) for nome in publicos],
+        "lacunas": lacunas,
+        "achados": achados,
+    }
 
 
 def auditar_repositorio(
@@ -659,11 +922,29 @@ def auditar_repositorio(
     analise = repo.get("security_and_analysis")
     if not isinstance(analise, dict):
         analise = {}
+    contagens_branch: dict[str, int] = {}
+    branch_padrao = (
+        _nome_seguro(repo["default_branch"], contagens_branch)
+        if isinstance(repo.get("default_branch"), str)
+        else None
+    )
+    _registrar_padroes(
+        contagens_branch, f"{repositorio} branch padrão", achados
+    )
     resultado: dict = {
         "repositorio": repositorio,
-        "visibilidade": repo.get("visibility"),
-        "branch_padrao": repo.get("default_branch"),
-        "pages": bool(repo.get("has_pages")),
+        # Só enum conhecido é ecoado; texto livre não vai ao relatório.
+        "visibilidade": (
+            repo.get("visibility")
+            if repo.get("visibility") in ("public", "private", "internal")
+            else None
+        ),
+        "branch_padrao": branch_padrao,
+        "pages": (
+            repo.get("has_pages")
+            if isinstance(repo.get("has_pages"), bool)
+            else None
+        ),
         "secret_scanning": _status_analise(analise, "secret_scanning"),
         "push_protection": _status_analise(
             analise, "secret_scanning_push_protection"
@@ -671,6 +952,7 @@ def auditar_repositorio(
     }
 
     status, branches = cliente.paged(f"{base}/branches")
+    status_branches = status
     resultado["branches"] = len(branches) if status == 200 else None
     if status != 200:
         lacunas.append(f"branches inacessíveis (HTTP {status})")
@@ -683,20 +965,58 @@ def auditar_repositorio(
         None,
     )
     resultado["branch_padrao_protegida"] = (
-        bool(padrao.get("protected")) if padrao else None
+        padrao.get("protected")
+        if padrao and isinstance(padrao.get("protected"), bool)
+        else None
     )
     if status == 200 and padrao is None:
         lacunas.append("branch padrão ausente da listagem de branches")
+    if resultado["pages"] is None:
+        lacunas.append(
+            f"{repositorio}: has_pages não booleano, Pages não confirmado"
+        )
 
     status, workflows = cliente.paged(f"{base}/actions/workflows", "workflows")
-    resultado["workflows"] = (
-        [
-            {"nome": w.get("name"), "caminho": w.get("path"), "estado": w.get("state")}
-            for w in _dicts(workflows)
-        ]
-        if status == 200
-        else None
-    )
+    if status == 200:
+        lista_workflows = []
+        for w in _dicts(workflows):
+            contagens_nome: dict[str, int] = {}
+            nome = (
+                _nome_seguro(w["name"], contagens_nome)
+                if isinstance(w.get("name"), str)
+                else None
+            )
+            caminho = (
+                _nome_seguro(w["path"], contagens_nome)
+                if isinstance(w.get("path"), str)
+                else None
+            )
+            _registrar_padroes(
+                contagens_nome,
+                f"{repositorio} nome/caminho de workflow",
+                achados,
+            )
+            lista_workflows.append(
+                {
+                    "nome": nome,
+                    "caminho": caminho,
+                    "estado": (
+                        w.get("state")
+                        if w.get("state")
+                        in ("active", "deleted", "disabled_fork",
+                            "disabled_inactivity", "disabled_manually")
+                        else None
+                    ),
+                }
+            )
+        resultado["workflows"] = lista_workflows
+        if len(lista_workflows) != len(workflows):
+            lacunas.append(
+                f"{repositorio}: workflow malformado na listagem, "
+                "não classificado"
+            )
+    else:
+        resultado["workflows"] = None
     if status != 200:
         lacunas.append(f"workflows inacessíveis (HTTP {status})")
 
@@ -712,25 +1032,38 @@ def auditar_repositorio(
         resultado["artefatos"] = {
             "total": len(artefatos),
             "bytes": sum(
-                a.get("size_in_bytes", 0)
+                a["size_in_bytes"]
                 for a in _dicts(artefatos)
-                if isinstance(a.get("size_in_bytes", 0), int)
+                if type(a.get("size_in_bytes")) is int
+                and a["size_in_bytes"] >= 0
             ),
-            "expirados": sum(1 for a in _dicts(artefatos) if a.get("expired")),
+            "expirados": sum(
+                1 for a in _dicts(artefatos) if a.get("expired") is True
+            ),
         }
     else:
         resultado["artefatos"] = None
         lacunas.append(f"artefatos inacessíveis (HTTP {status_artefatos})")
 
     status, runs = cliente.get(f"{base}/actions/runs?per_page=100")
-    recentes = (
-        _dicts(runs.get("workflow_runs")) if isinstance(runs, dict) else []
+    runs_ok = (
+        status == 200
+        and isinstance(runs, dict)
+        and isinstance(runs.get("workflow_runs"), list)
+        and type(runs.get("total_count")) is int
+        and runs["total_count"] >= 0
+        # Página de 100 divergente do total é truncamento silencioso.
+        and len(runs["workflow_runs"]) == min(runs["total_count"], 100)
     )
-    resultado["runs_total"] = (
-        runs.get("total_count") if status == 200 and isinstance(runs, dict) else None
-    )
+    recentes = _dicts(runs.get("workflow_runs")) if runs_ok else []
+    resultado["runs_total"] = runs["total_count"] if runs_ok else None
     if status != 200:
         lacunas.append(f"runs inacessíveis (HTTP {status})")
+    elif not runs_ok:
+        lacunas.append(
+            "runs malformados (sem workflow_runs/total_count válido), "
+            "total não confirmado"
+        )
 
     resultado["alertas"] = {
         "secret_scanning": _alertas(cliente, base, "/secret-scanning/alerts"),
@@ -748,6 +1081,11 @@ def auditar_repositorio(
                 f"{repositorio}: {alerta['abertos']} alerta(s) de {tipo} "
                 "aberto(s) aguardando triagem (dono: Samuel)"
             )
+    if resultado["alertas"]["secret_scanning"].get("padrao_no_tipo"):
+        achados.append(
+            f"{repositorio}: padrão sensível em tipo de alerta de "
+            "secret scanning, não exibido"
+        )
     abertos = resultado["alertas"]["secret_scanning"]["abertos"]
     if abertos:
         achados.append(
@@ -776,6 +1114,17 @@ def auditar_repositorio(
         lacunas.append(
             f"{repositorio}: branch padrão sem proteção (B-09, dono: "
             "Samuel, A2)"
+        )
+    elif (
+        resultado["branch_padrao_protegida"] is None
+        and status_branches == 200
+        and padrao is not None
+    ):
+        # protected ausente/não booleano (ex.: "false" texto, que bool()
+        # lia como protegido) não confirma proteção: lacuna B-09.
+        lacunas.append(
+            f"{repositorio}: proteção da branch padrão não confirmada "
+            "(B-09, dono: Samuel, A2)"
         )
 
     resultado["amostra_artefatos"] = _amostrar_artefatos(
@@ -817,7 +1166,9 @@ def _amostrar_artefatos(
 ) -> list[dict]:
     amostra: list[dict] = []
     vigentes = [
-        a for a in _dicts(artefatos) if not a.get("expired") and a.get("id")
+        a
+        for a in _dicts(artefatos)
+        if a.get("expired") is False and type(a.get("id")) is int
     ]
     if quantidade > 0 and artefatos and not vigentes:
         lacunas.append(
@@ -846,16 +1197,29 @@ def _amostrar_artefatos(
             f"{repositorio} artefato {artefato['id']}: {lacuna}"
             for lacuna in lacunas_amostra
         )
+        nome_artefato = (
+            _nome_seguro(artefato["name"], contagens)
+            if isinstance(artefato.get("name"), str)
+            else None
+        )
         local = f"{repositorio} artefato {artefato['id']}"
         _registrar_padroes(contagens, local, achados)
         amostra.append(
             {
                 "id": artefato["id"],
-                "nome": artefato.get("name"),
-                "bytes": artefato.get("size_in_bytes"),
+                "nome": nome_artefato,
+                # Tipo malformado não é ecoado no relatório: texto
+                # livre da API em bytes/run_id vazaria pelo auditor.
+                "bytes": (
+                    artefato["size_in_bytes"]
+                    if type(artefato.get("size_in_bytes")) is int
+                    and artefato["size_in_bytes"] >= 0
+                    else None
+                ),
                 "run_id": (
-                    artefato["workflow_run"].get("id")
+                    artefato["workflow_run"]["id"]
                     if isinstance(artefato.get("workflow_run"), dict)
+                    and type(artefato["workflow_run"].get("id")) is int
                     else None
                 ),
                 "entradas": entradas,
@@ -878,14 +1242,18 @@ def _amostrar_logs(
     concluidos = [
         r
         for r in _dicts(recentes)
-        if r.get("status") == "completed" and r.get("id")
+        if r.get("status") == "completed" and type(r.get("id")) is int
     ]
     for run in concluidos[: max(quantidade, 0)]:
         status, dados = cliente.get(
             f"{base}/actions/runs/{run['id']}/jobs?per_page=100"
         )
         jobs = (
-            [j for j in _dicts(dados.get("jobs")) if j.get("id")]
+            [
+                j
+                for j in _dicts(dados.get("jobs"))
+                if type(j.get("id")) is int
+            ]
             if isinstance(dados, dict)
             else []
         )
@@ -904,13 +1272,18 @@ def _amostrar_logs(
             continue
         linhas = _decodificar(bruto).splitlines()[-LINHAS_LOG:]
         contagens = contar_padroes("\n".join(linhas))
+        nome_job = (
+            _nome_seguro(job["name"], contagens)
+            if isinstance(job.get("name"), str)
+            else None
+        )
         local = f"{repositorio} run {run['id']} job {job['id']}"
         _registrar_padroes(contagens, local, achados)
         amostra.append(
             {
                 "run_id": run["id"],
                 "job_id": job["id"],
-                "job": job.get("name"),
+                "job": nome_job,
                 "linhas": len(linhas),
                 "padroes": contagens,
             }

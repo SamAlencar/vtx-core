@@ -1,14 +1,17 @@
 """VTX-030: calibração da estimativa do incremento 1 do med-hub (erro ≤ 30%)."""
 from __future__ import annotations
 
+import contextlib
+import io
 import sys
+import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
-from calibracao_estimativa import avaliar, estado_do_backlog, faixa_calibrada
+from calibracao_estimativa import avaliar, estado_do_backlog, faixa_calibrada, main
 
 INICIO = date(2026, 12, 11)  # respondido_em do A2 da VTX-197
 
@@ -110,6 +113,179 @@ class TestEstadoDoBacklog(unittest.TestCase):
         self.assertIn("Nenhum aceite de Samuel", texto)
         self.assertIn("bloqueio", texto.lower())
 
+
+def _backlog_sintetico(diretorio: str, tarefas: str) -> str:
+    caminho = Path(diretorio) / "projeto.yaml"
+    caminho.write_text(tarefas, encoding="utf-8")
+    return diretorio
+
+
+_BASE = """tarefas:
+  - id: VTX-197
+    status: concluído
+    aprovacao: {respondido_em: "2026-12-11"}
+  - id: VTX-245
+    status: concluído
+  - id: VTX-246
+    status: concluído
+  - id: VTX-247
+    status: concluído
+"""
+
+
+class TestEndurecimentoCalibrador(unittest.TestCase):
+    """Regressões sintéticas: a conferência não pode ser ajustada ao resultado."""
+
+    def test_estimado_nao_pode_ser_ajustado_ao_prazo_real(self):
+        # Antes: --estimado 6 com aceite em 17/12 devolvia calibrada, erro 0.
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, _BASE)
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 17), date(2026, 12, 17), 6)
+            saida = io.StringIO()
+            with contextlib.redirect_stderr(saida):
+                codigo = main(
+                    ["--backlog", backlog, "--hoje", "2026-12-17",
+                     "--aceite", "2026-12-17", "--estimado", "6"]
+                )
+            self.assertEqual(codigo, 2)
+            self.assertIn("congelada", saida.getvalue())
+
+    def test_aceite_sem_historias_concluidas_recusa(self):
+        # Antes: histórias cancelada/a fazer/aguardando + aceite na janela
+        # devolvia calibrada e incremento_aceito verdadeiro.
+        tarefas = _BASE.replace(
+            "  - id: VTX-245\n    status: concluído",
+            "  - id: VTX-245\n    status: cancelado",
+        ).replace(
+            "  - id: VTX-246\n    status: concluído",
+            "  - id: VTX-246\n    status: a fazer",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, tarefas)
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 27), date(2026, 12, 27), 16)
+            # Sem aceite, o mesmo backlog segue pendente, sem inferir nada.
+            r = estado_do_backlog(backlog, date(2026, 12, 17), None, 16)
+            self.assertEqual(r["status"], "pendente")
+            self.assertFalse(r["incremento_aceito"])
+
+    def test_id_duplicado_nao_sobrescreve_o_inicio(self):
+        # Antes: um segundo VTX-197 mudava o início de 11/12 para 20/12.
+        tarefas = _BASE + """  - id: VTX-197
+    status: concluído
+    aprovacao: {respondido_em: "2026-12-20"}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, tarefas)
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 27), None, 16)
+
+    def test_respondido_em_so_canonico_e_sem_eco(self):
+        for respondido in ('"20261211"', '"2026-W50-5"', "20261211", '"2026-12-11T23:59:59"'):
+            tarefas = _BASE.replace('"2026-12-11"', respondido)
+            with tempfile.TemporaryDirectory() as tmp:
+                backlog = _backlog_sintetico(tmp, tarefas)
+                with self.assertRaises(ValueError):
+                    estado_do_backlog(backlog, date(2026, 12, 27), None, 16)
+        tarefas = _BASE.replace('"2026-12-11"', '"valor-invalido-sintetico"')
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, tarefas)
+            with self.assertRaises(ValueError) as ctx:
+                estado_do_backlog(backlog, date(2026, 12, 27), None, 16)
+            self.assertNotIn("valor-invalido-sintetico", str(ctx.exception))
+
+    def test_aprovacao_nao_mapa_recusa_sem_traceback(self):
+        tarefas = _BASE.replace('{respondido_em: "2026-12-11"}', '"sim"')
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, tarefas)
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 27), None, 16)
+
+    def test_tipos_estritos_em_avaliar_e_faixa(self):
+        for estimado in (True, 16.5, "16"):
+            with self.assertRaises(ValueError):
+                faixa_calibrada(estimado)
+            with self.assertRaises(ValueError):
+                avaliar(estimado, INICIO, date(2026, 12, 27), date(2026, 12, 27))
+        for tolerancia in (True, "0.3", float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                faixa_calibrada(16, tolerancia)
+        with self.assertRaises(ValueError):
+            avaliar(16, datetime(2026, 12, 11, 23, 59), date(2026, 12, 27))
+
+    def test_cli_data_invalida_sem_eco(self):
+        saida = io.StringIO()
+        with contextlib.redirect_stderr(saida):
+            codigo = main(["--hoje", "valor-invalido-sintetico"])
+        self.assertEqual(codigo, 2)
+        self.assertNotIn("valor-invalido-sintetico", saida.getvalue())
+
+    def test_overflow_recusa_sem_traceback(self):
+        # Revisor: estimado/início extremos estouravam OverflowError.
+        with self.assertRaises(ValueError):
+            avaliar(10**9, INICIO, date(2026, 12, 27))
+        with self.assertRaises(ValueError):
+            avaliar(16, date(9999, 12, 20), date(9999, 12, 31))
+
+    def test_cli_estimado_invalido_sem_eco(self):
+        # Revisor: o argparse ecoava o valor de --estimado não inteiro.
+        saida = io.StringIO()
+        with contextlib.redirect_stderr(saida), self.assertRaises(SystemExit) as ctx:
+            main(["--estimado", "valor-invalido-sintetico"])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertNotIn("valor-invalido-sintetico", saida.getvalue())
+
+    def test_id_duplicado_no_diario_nao_move_o_inicio(self):
+        # Revisor (continuação): duplicado no mesmo diário movia o
+        # respondido_em de 11/12 para 20/12 em silêncio (a última vencia).
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, _BASE)
+            (Path(tmp) / "2026-12-17.yaml").write_text(
+                "data: 2026-12-17\n"
+                "tarefas:\n"
+                "  - id: VTX-197\n"
+                "    status: concluído\n"
+                '    aprovacao: {respondido_em: "2026-12-11"}\n'
+                "  - id: VTX-197\n"
+                "    status: concluído\n"
+                '    aprovacao: {respondido_em: "2026-12-20"}\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 27), None, 16)
+
+    def test_cli_valor_vazio_recusa_e_status_sem_eco(self):
+        # Revisor (continuação): --aceite ""/--hoje "" eram ignorados e
+        # devolviam pendente com código 0; status fora do enum não é ecoado.
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, _BASE)
+            for argv in (
+                ["--backlog", backlog, "--aceite", ""],
+                ["--backlog", backlog, "--hoje", ""],
+                ["--backlog", ""],
+            ):
+                saida = io.StringIO()
+                with contextlib.redirect_stderr(saida):
+                    self.assertEqual(main(argv), 2)
+            tarefas = _BASE.replace(
+                "  - id: VTX-245\n    status: concluído",
+                "  - id: VTX-245\n    status: valor-invalido-sintetico",
+            )
+            backlog = _backlog_sintetico(tmp, tarefas)
+            with self.assertRaises(ValueError) as ctx:
+                estado_do_backlog(backlog, date(2026, 12, 27), date(2026, 12, 27), 16)
+            self.assertNotIn("valor-invalido-sintetico", str(ctx.exception))
+
+    def test_tolerancia_extrema_valida_nao_colapsa(self):
+        # Revisor (continuação): 1e-9 está em (0, 1), mas a fração aproximada
+        # colapsava para 0 e a entrada válida era recusada.
+        self.assertEqual(faixa_calibrada(16, 1e-9), (16, 16))
+
+    def test_documento_nao_promete_fechamento_com_erro_acima_da_faixa(self):
+        texto = (RAIZ / "knowledge/gestao/estimativas.md").read_text(encoding="utf-8")
+        self.assertNotIn("fecharia pela via do erro acima de 30%", texto)
+        self.assertIn("não atende ao aceite", texto)
 
 
 if __name__ == "__main__":

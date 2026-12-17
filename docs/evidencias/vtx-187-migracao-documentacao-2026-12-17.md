@@ -448,3 +448,34 @@ contra a árvore falhou de propósito; identidade (`bytes`/`blob_sha`)
 reconciliada no manifesto e na allowlist, classificação
 `interno-aguardando-destino-privado` inalterada, nenhum conteúdo
 copiado, removido ou publicado. Bloqueio de Samuel inalterado.
+
+Continuação da revisão independente (17/12/2026, rodada watchdog das
+18:20; HEAD reconferida `efae7c6f` sobre a main `d248353f`, aberto,
+0 comentários/reviews, CI 22/22 verde nela, mas divergente da main
+vigente `2b328911`): sincronização em união sem reversão sobre essa
+main (mestre/diário/frequência/`.gitleaksignore` preservando
+VTX-030, VTX-147, VTX-302 e VTX-187; frequência 199 da main + 5 desta
+branch + este revisor = 205, ids únicos). Achado da revisão somente
+leitura reconciliado: o manifesto declarava base `238f6970`, mas a
+identidade de `objetos-ifc.md` já era a reconciliada sobre `e3f3c61d`;
+`base_vtx_core` passa a declarar a main vigente cujas identidades o
+manifesto e a allowlist reconciliam (conferidas item a item contra a
+árvore dessa main, 27 itens, classificação inalterada) e o contrato
+passa a exigir essa correspondência, não só o formato. Variantes
+sintéticas restantes da nota livre fechadas no mesmo contrato:
+sinônimos em português de atribuição, esquema de autenticação como
+chave de atribuição, seta como separador, chave privada com hífen,
+contato com `[dot]`, documento com separador trocado (só dígito
+verificador válido), telefone fixo, domínio com outro TLD ou relativo
+ao protocolo e prefixos afins de token montados em tempo de execução
+nos testes. Bloqueio de Samuel inalterado: os 23 documentos internos
+seguem aguardando destino privado ou autorização expressa de
+publicação; nenhum documento copiado, removido ou publicado. Parcial
+nomeada, não concluída; ROADMAP sem diff (status inalterado). Sem A2,
+custo, publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético.
+
+**Declaração de reuso:** reaproveitados manifesto, allowlist, teste
+contratual, evidência, fingerprints exatos e registros anteriores;
+só a referência da base, os padrões da nota e as regressões
+sintéticas são novos.
