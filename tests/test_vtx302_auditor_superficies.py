@@ -514,6 +514,10 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
             f"s3nh4={valor}",  # leet
             f"passphrase={valor}",
             f"pwd={valor}",
+            f"p@ssw0rd={valor}",  # leet com @ (revisor)
+            f"s3nh@={valor}",
+            f"client_$ecret={valor}",
+            f"$enha={valor}",
             "-----BEGIN_PRIVATE_KEY-----",
             "Bear" + "er abc123" + "def456",
             "Authorization: Bas" + "ic dXNl" + "cjpwYXNz",

@@ -147,3 +147,31 @@ VTX-302 segue parcial nomeada; pendências A2 de Samuel
 inalteradas (B-09, intenção dos quatro não referenciados e token
 de leitura para alertas). Ruff indisponível local (declarado);
 CI integral na HEAD final exata decide.
+
+## Correção do revisor (continuidade 2, CI vermelho)
+
+A HEAD `6106a4c3` ficou vermelha só em `qualidade`/`ci-required`
+(`unittest` verde: a fixture de runs da continuidade anterior
+resolveu o erro de `amostra_logs`). Causa: um terceiro conjunto
+sintético entrou nas refs depois da união anterior — valores de
+teste do revisor final do PR #696 (`generic-api-key` em
+`tests/test_vtx187_migracao.py`, commit `55ae7bc5`). Como a
+varredura examina todas as refs, cada branch sem a união dos três
+conjuntos fica vermelha, inclusive a `main`. Correção neste PR:
+união dos fingerprints exatos desse conjunto no `.gitleaksignore`,
+sem `gitleaks:allow` nem regra afrouxada; a correção na fonte
+(montar os valores em tempo de execução) é do PR dono. Nenhum
+segredo real.
+
+Sondagem sintética desta continuidade também reproduziu variante
+do mesmo mecanismo ainda aberta: grafia leet com `@`/`$` na chave
+(`p@ssw0rd`, `s3nh@`, `client_$ecret`, `$enha`) contava zero,
+porque a regex de atribuição excluía esses caracteres da chave,
+embora a classificação já os traduzisse. A chave capturada passa
+a incluí-los e `$` inicial de variável classifica pelo restante,
+sem sobrebloquear `token_count`, `public_key`/`chave_primaria`,
+prosa `bearer/basic authentication` nem URL de exemplo. Regressões
+sintéticas no mesmo teste (29 testes no arquivo; 36 com o contrato
+da cobertura contínua, locais verdes). Ruff indisponível local
+(declarado); CI integral na HEAD final exata decide. VTX-302 segue
+parcial nomeada; pendências A2 de Samuel inalteradas.

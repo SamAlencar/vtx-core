@@ -1328,7 +1328,7 @@ tarefas:
       pessoal, publicação ou mudança administrativa. Produtor não
       mescla nem revisa o próprio PR.
       Revisão independente sincronizou em união sem reversão sobre
-      a main com o merges dos PRs #698/VTX-094 e #697/VTX-227 (diário/mestre/frequência
+      a main com os merges dos PRs #698/VTX-094 e #697/VTX-227 (diário/mestre/frequência
       preservando VTX-094/VTX-227) e fechou variantes sintéticas do mesmo
       mecanismo: homóglifo, entidade HTML, percent-encoding, escape
       JSON, CDATA/namespace XML, seta e tabela Markdown, leet,
@@ -1352,6 +1352,16 @@ tarefas:
       conjunto VTX-081 unidos aos do PR #701 no .gitleaksignore,
       sem gitleaks:allow nem regra afrouxada). VTX-302 segue
       parcial nomeada, pendências A2 de Samuel inalteradas.
+      Continuidade 2 da revisão corrigiu o CI vermelho da HEAD
+      6106a4c3 (só qualidade/ci-required; unittest verde): terceiro
+      conjunto sintético nas refs (revisor final do PR #696,
+      generic-api-key em tests/test_vtx187_migracao.py) unido por
+      fingerprints exatos no .gitleaksignore, sem gitleaks:allow
+      nem regra afrouxada, fonte a corrigir no PR dono; e variante
+      leet com @/$ na chave (p@ssw0rd, s3nh@, client_$ecret,
+      $enha) fechada no mesmo auditor com regressões sintéticas,
+      sem sobrebloquear token_count/public_key/prosa. VTX-302
+      segue parcial nomeada, pendências A2 de Samuel inalteradas.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"

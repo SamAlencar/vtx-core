@@ -129,7 +129,7 @@ PADROES = {
 # composta, a mais comum em log/config, passava sem contagem.
 ATRIBUICAO = re.compile(
     r"""(?ix)
-    ["']?([A-Za-z][A-Za-z0-9_-]*(?:[ .][A-Za-z][A-Za-z0-9_-]*)*)["']?
+    ["']?(\$?[A-Za-z][A-Za-z0-9_@$-]*(?:[ .][A-Za-z][A-Za-z0-9_@$-]*)*)["']?
     \s*(=>|[:=]|\|)\s*
     ("[^"\n]*"|'[^'\n]*'|\S+)
     """
@@ -204,6 +204,12 @@ PROFUNDIDADE_MAXIMA = 3
 
 
 def _chave_de_segredo(chave: str) -> bool:
+    # Leet com @/$ (p@ssw0rd, s3nh@, client_$ecret) é o mesmo disfarce:
+    # a chave capturada inclui esses caracteres e a tradução leet abaixo
+    # os converte; $ inicial de variável ($TOKEN) também classifica pelo
+    # restante, sem afrouxar token_count/public_key (revisor).
+    if chave.startswith("$") and _chave_de_segredo(chave[1:]):
+        return True
     baixo = chave.lower()
     if baixo in _CHAVES_SEGREDO:
         return True
