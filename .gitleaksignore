@@ -42,3 +42,10 @@ ee8e7a49cd91ef2a2c4ed05980bc4737fc969ad9:tests/test_vtx302_auditor_superficies.p
 # sem afrouxar regra alguma.
 ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:generic-api-key:541
 ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:generic-api-key:543
+# Falso positivo histórico do PR #696 (VTX-187): valores sintéticos de
+# teste do revisor final, regra generic-api-key, commit da branch do
+# PR dono. O gitleaks varre todas as refs e derruba PRs alheios;
+# fingerprint exato, sem afrouxar regra alguma; fonte a montar em
+# tempo de execução no PR dono.
+55ae7bc5f352874b62dce2f2f5a466f3da604473:tests/test_vtx187_migracao.py:generic-api-key:291
+55ae7bc5f352874b62dce2f2f5a466f3da604473:tests/test_vtx187_migracao.py:generic-api-key:297

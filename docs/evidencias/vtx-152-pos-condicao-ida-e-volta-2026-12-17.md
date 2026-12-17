@@ -121,3 +121,17 @@ como conjunto, referência completa, texto armazenável) não encontrou
 variante aberta; testes puros do diff reexecutados localmente 11/11
 (ruff e IfcOpenShell ausentes nesta máquina, declarados; gate é o CI).
 VTX-152 segue parcial nomeada, restante e donos inalterados.
+
+Continuação da revisão (revisor anterior expirado sem veredito, HEAD
+`aa27c44a`, CI 20/22): os 2 achados restantes do Gitleaks são o
+conjunto sintético da VTX-187 (commit de branch do PR #696, regra
+`generic-api-key`), já registrado no `.gitleaksignore` da branch do
+PR #700 e ainda ausente aqui; a união dos fingerprints exatos foi
+completada neste PR, sem `gitleaks:allow` e sem afrouxar regra.
+Sondagem adicional da continuação, só com sintético: grupos
+reordenados sem edição; referência de andar/grupo sem `nome`, NUL ou
+surrogate em nome, chave/valor de Pset, material e nome de
+referência, e grupo duplicado recusados sem diff parcial; `1`,
+`1.0` e `true` seguem distintos. Testes puros do diff reexecutados
+localmente 11/11 (ruff e IfcOpenShell ausentes nesta máquina,
+declarados; gate é o CI integral na HEAD final exata).
