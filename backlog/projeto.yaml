@@ -403,8 +403,9 @@ tarefas:
   fase: F6
   area: Templates
   prioridade: 68
-  status: a fazer
+  status: concluído
   entregavel: knowledge/templates/historia-de-usuario.md
+  notas: 'Reconciliação 2026-12-17: aceite já entregue e mesclado no PR #69 (merge 1a3ffd2a, merged=true reverificado pela API; diário de 2026-12-07 concluído; status efetivo concluído e fora do ROADMAP de pendentes), mas o mestre seguia defasado em a fazer. Reverificação do entregável encontrou lacunas reais de uso por agentes: faltavam anti-padrões explícitos e um exemplo sintético completo preenchido (o exemplo existente é a HU-04 real com lacunas apontadas). Acrescentados seção Anti-padrões (sinal e correção), exemplo sintético HU-S1 fictício com cenários completos Dado/Quando/Então, recusas com motivo e esquema de fronteira, e contrato reforçado em tests/test_historia_de_usuario.py. Evidência com declaração de reuso em docs/evidencias/vtx-034-fechamento-template-2026-12-17.md. Sem A2, custo, publicação, segredo ou dado real.'
 - id: VTX-035
   titulo: Template de ADR
   fase: F6
