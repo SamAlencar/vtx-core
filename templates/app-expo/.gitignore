@@ -11,3 +11,16 @@ coverage/
 # app.json. Versionar código nativo próprio exige ADR (ver docs/arquitetura.md).
 /android
 /ios
+
+# Credenciais de assinatura e de serviços do app nunca entram no Git:
+# o build de preview EAS com credenciais locais gera estes arquivos na
+# raiz (credentials.json, keystore Android, chave/provisioning iOS) e os
+# arquivos de configuração do Firebase contêm chaves do projeto real.
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist

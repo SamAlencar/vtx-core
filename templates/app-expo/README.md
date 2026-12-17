@@ -44,7 +44,10 @@ nenhuma: falta o `extra.eas.projectId`, que só nasce quando o Samuel
 autorizar (A2) criar ou usar a conta/projeto EAS real. Com essa aprovação,
 o passo a passo é:
 
-1. `npx eas-cli login` na conta autorizada (nunca commitar credencial).
+1. `npx eas-cli login` na conta autorizada (nunca commitar credencial;
+   o `.gitignore` já ignora `credentials.json`, keystore Android,
+   chave/provisioning iOS e os arquivos de configuração do Firebase
+   gerados por build com credenciais locais).
 2. `npx eas-cli init` para gerar o `projectId` do projeto real e commitar
    só esse identificador no `app.json`.
 3. `npx eas-cli build --profile preview --platform android` (e `ios`

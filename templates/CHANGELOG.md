@@ -1,5 +1,18 @@
 # Changelog dos templates
 
+## 2026-12-17 — esqueleto app-expo 1.0.1 (VTX-203, parcial nomeada)
+
+- `.gitignore` do `templates/app-expo` ignora credenciais de assinatura
+  e de serviços do build de preview EAS com credenciais locais
+  (`credentials.json`, `*.jks`, `*.keystore`, `*.p8`, `*.p12`,
+  `*.mobileprovision`, `google-services.json`,
+  `GoogleService-Info.plist`); antes só o README mandava nunca commitar
+  credencial, sem trava mecânica.
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente; copiar as linhas novas manualmente. Demanda real de
+  cliente de app e build de preview EAS em conta real seguem bloqueios
+  nomeados (Samuel/comercial).
+
 ## 2026-12-17 — esqueleto app-expo 1.0.0 (VTX-203, parcial nomeada)
 
 - Novo quinto esqueleto `templates/app-expo`: Expo SDK 58, React Native

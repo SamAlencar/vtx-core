@@ -153,6 +153,28 @@ class TestTemplateAppExpo(unittest.TestCase):
         ):
             self.assertIn(trecho, readme)
 
+    def test_gitignore_ignora_credenciais_de_assinatura(self):
+        # Build de preview EAS com credenciais locais gera estes arquivos
+        # na raiz do projeto gerado; sem padrão no .gitignore, um
+        # "git add ." commita a credencial de assinatura (fail-open).
+        padroes = {
+            linha.strip()
+            for linha in _texto(".gitignore").splitlines()
+            if linha.strip() and not linha.lstrip().startswith("#")
+        }
+        for padrao in (
+            "credentials.json",
+            "*.jks",
+            "*.keystore",
+            "*.p8",
+            "*.p12",
+            "*.mobileprovision",
+            "google-services.json",
+            "GoogleService-Info.plist",
+        ):
+            self.assertIn(padrao, padroes)
+        self.assertIn("credentials.json", _texto("README.md"))
+
     def test_parcial_nomeada_no_backlog_e_diario(self):
         mestre = yaml.safe_load(
             (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
