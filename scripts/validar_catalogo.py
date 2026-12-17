@@ -3,6 +3,7 @@
 Uso: python scripts/validar_catalogo.py
 """
 import re
+import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -31,6 +32,179 @@ DATA_CANONICA = re.compile(r"\d{4}-\d{2}-\d{2}")
 # subdiretório são documentos comuns e precisam de registro.
 ESTRUTURAIS = {"knowledge/INDEX.md", "knowledge/ROADMAP.md"}
 EXTENSOES_DOCUMENTO = {".md", ".markdown", ".mdx", ".mdown"}
+CAMPOS_DOCUMENTO = {
+    "caminho", "tipo", "maturidade", "proprietario", "revisado_em",
+    "revisar_em_dias", "evidencia", "referencias", "curadoria", "uso",
+}
+CAMPOS_USO = {"classe", "carga", "criterio", "quando", "nao_carregar_por_padrao"}
+STATUS_RECURSO = {"adotado", "adotado com restrições", "em avaliação", "descartado"}
+CAMPOS_CREDENCIAL = {
+    "token", "secret", "senha", "password", "passwd", "credencial",
+    "credential", "credentials", "api_key", "apikey", "api-key",
+    "secret_key", "secretkey", "access_token", "accesstoken",
+    "private_key", "privatekey", "chave_api",
+}
+# Metadado é registro versionado e achado é saída de CI: segredo, dado
+# pessoal ou controle em campo livre não pode passar nem ser ecoado.
+PADROES_SENSIVEIS = [
+    re.compile(padrao)
+    for padrao in (
+        r"gh[pousr]_[A-Za-z0-9]{20,}",
+        r"github_pat_[A-Za-z0-9_]{20,}",
+        r"sk-(?:proj-)?[A-Za-z0-9_-]{20,}",
+        r"(?:AKIA|ASIA)[0-9A-Z]{16}",
+        r"AIza[0-9A-Za-z_-]{20,}",
+        r"xox[baprs]-[A-Za-z0-9-]{10,}",
+        r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}",
+        r"(?i)-----BEGIN [A-Z ]*PRIVATE KEY-----",
+        r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}",
+        r"(?i)\bauthorization\s*:\s*token\s+[A-Za-z0-9._~+/=-]{8,}",
+        r"(?i)\b(?:token|secret|senha|password|passwd|api[_-]?key|"
+        r"chave[_-]?api|client[_-]?secret|access[_-]?key|"
+        r"secret[_-]?key|access[_-]?token|auth[_-]?token|"
+        r"refresh[_-]?token|private[_-]?key)\s*[:=]\s*"
+        r"[\"']?(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
+        r"(?i)\b(?:secretKey|accessToken|authToken|refreshToken|"
+        r"privateKey|apiKey)\s*[:=]\s*[\"']?(?![<{*$])"
+        r"[A-Za-z0-9._~+/=-]{4,}",
+        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        r"(?i)[A-Za-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
+        r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
+        r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b",
+    )
+]
+NOME_SENSIVEL = re.compile(
+    r"(?i)(^|/)(\.env(\..*)?|.*secret.*|.*credential.*|id_rsa.*|"
+    r".*\.(pem|key|p12|pfx))$"
+)
+
+
+def _documento_valido(digitos, pesos):
+    """Dígitos verificadores de CPF/CNPJ; só documento real dispara."""
+    if len(set(digitos)) == 1:
+        return False
+    for pesos_dv in pesos:
+        soma = sum(int(d) * peso for d, peso in zip(digitos, pesos_dv))
+        resto = soma % 11
+        esperado = 0 if resto < 2 else 11 - resto
+        if int(digitos[len(pesos_dv)]) != esperado:
+            return False
+    return True
+
+
+def _contem_documento(texto):
+    """CPF/CNPJ sem formatação ou agrupado, com dígito verificador."""
+    for achado in re.findall(r"\b\d{11}\b|\b\d{3} \d{3} \d{3} \d{2}\b", texto):
+        digitos = achado.replace(" ", "")
+        if _documento_valido(
+            digitos, (range(10, 1, -1), range(11, 1, -1))
+        ):
+            return True
+    for achado in re.findall(r"\b\d{14}\b", texto):
+        if _documento_valido(
+            achado,
+            ((5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2),
+             (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)),
+        ):
+            return True
+    return False
+
+
+def contem_padrao_sensivel(texto):
+    """True para segredo/dado pessoal em padrão, sem ecoar o valor."""
+    if not isinstance(texto, str):
+        return False
+    # Invisível (Cf, grapheme joiner, seletor de variação) partindo o
+    # padrão não pode escondê-lo da detecção.
+    limpo = "".join(
+        c
+        for c in unicodedata.normalize("NFKC", texto)
+        if unicodedata.category(c) != "Cf"
+        and c != "\u034f"
+        and not "\ufe00" <= c <= "\ufe0f"
+        and not "\U000e0100" <= c <= "\U000e01ef"
+    )
+    return any(
+        padrao.search(limpo) for padrao in PADROES_SENSIVEIS
+    ) or _contem_documento(limpo)
+
+
+def contem_sensivel(texto):
+    """True para segredo/dado pessoal/controle, sem ecoar o valor."""
+    if not isinstance(texto, str):
+        return False
+    if any(unicodedata.category(c) in ("Cc", "Cf") for c in texto):
+        return True
+    return contem_padrao_sensivel(texto)
+
+
+def contem_sensivel_recursivo(valor):
+    """True se alguma chave/texto aninhado contém dado sensível."""
+    if isinstance(valor, str):
+        return contem_sensivel(valor)
+    if isinstance(valor, dict):
+        return any(
+            contem_sensivel_recursivo(chave)
+            or contem_sensivel_recursivo(item)
+            for chave, item in valor.items()
+        )
+    if isinstance(valor, (list, tuple)):
+        return any(contem_sensivel_recursivo(item) for item in valor)
+    return False
+
+
+def rotulo_seguro(caminho, indice):
+    """Rótulo de achado que nunca ecoa caminho sensível ou com controle."""
+    if len(caminho) > 300 or contem_sensivel(caminho):
+        if indice is None:
+            return "documento com caminho sensível"
+        return f"documentos[{indice}]"
+    return caminho
+
+
+def carregar_yaml_estrito(texto):
+    """safe_load recusando chave duplicada (última venceria em silêncio).
+
+    Chave duplicada na raiz, num registro ou num recurso esconderia o
+    valor anterior — inclusive um registro inteiro de ``documentos``.
+    A mensagem não ecoa chave nem valor, só a linha.
+    """
+    import yaml
+
+    class Carregador(yaml.SafeLoader):
+        pass
+
+    def construir_mapa(carregador, no, deep=False):
+        vistos = set()
+        for chave_no, _ in no.value:
+            chave = carregador.construct_object(chave_no, deep=deep)
+            try:
+                duplicada = chave in vistos
+            except TypeError:
+                raise ValueError(
+                    "YAML com chave não escalar na linha "
+                    f"{chave_no.start_mark.line + 1}"
+                ) from None
+            if duplicada:
+                raise ValueError(
+                    "YAML com chave duplicada na linha "
+                    f"{chave_no.start_mark.line + 1}"
+                )
+            vistos.add(chave)
+        return yaml.SafeLoader.construct_mapping(carregador, no, deep=deep)
+
+    Carregador.add_constructor(
+        yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construir_mapa
+    )
+    try:
+        return yaml.load(texto, Loader=Carregador)
+    except yaml.YAMLError as exc:
+        # O erro do parser ecoa o trecho da linha, que pode conter o
+        # próprio segredo; só a linha vai para a saída de CI.
+        marca = getattr(exc, "problem_mark", None)
+        linha = marca.line + 1 if marca is not None else "?"
+        raise ValueError(f"YAML inválido na linha {linha}") from None
 
 
 def validar_uso(item):
@@ -41,21 +215,25 @@ def validar_uso(item):
     if not isinstance(uso, dict):
         return ["uso deve ser um objeto"]
     erros = []
+    if set(uso) - CAMPOS_USO:
+        erros.append("uso com campo não reconhecido")
     obrigatorios = ("classe", "carga", "criterio", "quando", "nao_carregar_por_padrao")
     for campo in obrigatorios:
         valor = uso.get(campo)
         if not isinstance(valor, str) or not valor.strip():
             erros.append(f"uso.{campo} ausente ou inválido")
+        elif campo not in ("classe", "carga") and contem_sensivel(valor):
+            erros.append(f"uso.{campo} contém dado sensível ou controle")
     classe = uso.get("classe")
     carga = uso.get("carga")
     if classe is not None and (
         not isinstance(classe, str) or classe not in CLASSES_USO
     ):
-        erros.append(f"uso.classe inválida: {classe}")
+        erros.append("uso.classe inválida")
     if carga is not None and (
         not isinstance(carga, str) or carga not in CARGAS_USO
     ):
-        erros.append(f"uso.carga inválida: {carga}")
+        erros.append("uso.carga inválida")
     if (
         isinstance(classe, str)
         and classe in ("desenvolvimento", "historico")
@@ -68,23 +246,72 @@ def validar_uso(item):
 def validar(recursos):
     erros = []
     vistos = set()
-    for recurso in recursos:
-        rid = recurso.get("id", "?")
+    if not isinstance(recursos, list):
+        return ["recursos: coleção deve ser uma lista"]
+    for indice, recurso in enumerate(recursos):
+        if not isinstance(recurso, dict):
+            erros.append(f"recursos[{indice}]: registro deve ser objeto")
+            continue
+        rid = recurso.get("id")
+        if not isinstance(rid, str) or not rid.strip() or contem_sensivel(rid):
+            erros.append(f"recursos[{indice}]: id inválido")
+            rid = f"recursos[{indice}]"
         if rid in vistos:
             erros.append(f"{rid}: id duplicado")
         vistos.add(rid)
         for campo in OBRIGATORIOS:
-            if not recurso.get(campo):
+            valor = recurso.get(campo)
+            if campo == "revisado_em":
+                if not isinstance(valor, (str, date)) or not str(valor).strip():
+                    erros.append(f"{rid}: falta {campo}")
+            elif not isinstance(valor, str) or not valor.strip():
                 erros.append(f"{rid}: falta {campo}")
-        licenca = str(recurso.get("licenca", "")).lower()
+        # Todo campo do recurso é metadado versionado, não só
+        # nome/responsavel: link, licenca, uso_agentes, riscos,
+        # revisado_em textual, opcionais aninhados e campo extra
+        # também não podem carregar segredo/dado pessoal/controle,
+        # e o achado nunca ecoa nome de campo sensível nem valor.
+        for campo, valor in recurso.items():
+            if campo == "id":
+                continue
+            if not isinstance(campo, str) or contem_sensivel(campo):
+                erros.append(
+                    f"{rid}: campo com nome sensível ou controle"
+                )
+            elif campo.lower() in CAMPOS_CREDENCIAL:
+                # Campo de credencial com valor opaco não casa padrão
+                # algum; o nome já basta para recusar, sem ecoar valor.
+                erros.append(f"{rid}: campo de credencial não reconhecido")
+            elif contem_sensivel_recursivo(valor):
+                erros.append(
+                    f"{rid}: {campo} contém dado sensível ou controle"
+                )
+        link = recurso.get("link")
+        if isinstance(link, str) and link.strip() and not link.startswith(
+            "https://"
+        ):
+            erros.append(f"{rid}: link deve ser https")
+        status = recurso.get("status")
+        if isinstance(status, str) and status.strip() and status not in STATUS_RECURSO:
+            erros.append(f"{rid}: status inválido")
+        licenca = "".join(
+            c
+            for c in unicodedata.normalize(
+                "NFKD", str(recurso.get("licenca", "")).lower()
+            )
+            if not unicodedata.combining(c)
+        )
         sem_licenca = any(
             termo in licenca
             for termo in (
-                "não declarada", "sem licença", "desconhecida",
-                "source-available",
+                "nao declarada", "sem licenca", "desconhecid",
+                "nao informada", "n/a", "nenhuma", "source-available",
             )
         )
-        if recurso.get("status") == "adotado" and sem_licenca:
+        adotado = recurso.get("status") in (
+            "adotado", "adotado com restrições"
+        )
+        if adotado and sem_licenca:
             erros.append(f"{rid}: adotado sem licença declarada")
     return erros
 
@@ -95,8 +322,10 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
     erros = []
     if not isinstance(catalogo, dict):
         return ["catálogo: raiz deve ser um objeto"]
+    if set(catalogo) - {"documentos"}:
+        erros.append("catálogo: campo de raiz não reconhecido")
     if "documentos" not in catalogo:
-        return ["documentos: coleção ausente"]
+        return [*erros, "documentos: coleção ausente"]
     registros = catalogo["documentos"]
     if not isinstance(registros, list):
         return ["documentos: coleção deve ser uma lista"]
@@ -109,13 +338,18 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
         if not isinstance(caminho, str) or not caminho.strip():
             erros.append(f"documentos[{indice}]: caminho inválido")
             continue
+        rotulo = rotulo_seguro(caminho, indice)
+        if contem_sensivel(caminho):
+            erros.append(f"{rotulo}: caminho contém dado sensível ou controle")
+        if set(item) - CAMPOS_DOCUMENTO:
+            erros.append(f"{rotulo}: campo não reconhecido no registro")
         if caminho in por_caminho:
-            erros.append(f"{caminho}: registro duplicado")
+            erros.append(f"{rotulo}: registro duplicado")
         por_caminho[caminho] = item
         curadoria = item.get("curadoria")
-        erros.extend(f"{caminho}: {erro}" for erro in validar_uso(item))
+        erros.extend(f"{rotulo}: {erro}" for erro in validar_uso(item))
         if curadoria not in (None, "pendente"):
-            erros.append(f"{caminho}: curadoria inválida: {curadoria}")
+            erros.append(f"{rotulo}: curadoria inválida")
         campos_texto = (
             ("tipo", "evidencia")
             if curadoria == "pendente"
@@ -124,50 +358,56 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
         for campo in campos_texto:
             valor = item.get(campo)
             if valor is None or valor == "":
-                erros.append(f"{caminho}: metadado ausente: {campo}")
+                erros.append(f"{rotulo}: metadado ausente: {campo}")
             elif not isinstance(valor, str) or not valor.strip():
-                erros.append(f"{caminho}: metadado inválido: {campo}")
+                erros.append(f"{rotulo}: metadado inválido: {campo}")
+        for campo in ("evidencia", "proprietario"):
+            valor = item.get(campo)
+            if isinstance(valor, str) and contem_sensivel(valor):
+                erros.append(
+                    f"{rotulo}: {campo} contém dado sensível ou controle"
+                )
         intervalo = item.get("revisar_em_dias")
         if curadoria != "pendente":
             if intervalo is None:
-                erros.append(f"{caminho}: metadado ausente: revisar_em_dias")
+                erros.append(f"{rotulo}: metadado ausente: revisar_em_dias")
             elif (
                 isinstance(intervalo, bool)
                 or not isinstance(intervalo, int)
                 or not 1 <= intervalo <= REVISAR_EM_DIAS_MAXIMO
             ):
                 erros.append(
-                    f"{caminho}: revisar_em_dias inválido "
+                    f"{rotulo}: revisar_em_dias inválido "
                     f"(1 a {REVISAR_EM_DIAS_MAXIMO})"
                 )
         referencias = item.get("referencias", [])
         if not isinstance(referencias, list):
-            erros.append(f"{caminho}: referências devem ser uma lista")
+            erros.append(f"{rotulo}: referências devem ser uma lista")
             referencias = []
         if not referencias:
             # Evidência de maturidade/proveniência precisa de ao menos
             # uma referência verificável (A2-2026-003), completa ou não.
-            rotulo = (
+            rotulo_ref = (
                 "curadoria pendente" if curadoria == "pendente"
                 else "registro completo"
             )
-            erros.append(f"{caminho}: {rotulo} sem referências")
+            erros.append(f"{rotulo}: {rotulo_ref} sem referências")
         if curadoria == "pendente":
             for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                 if item.get(campo) not in (None, ""):
                     erros.append(
-                        f"{caminho}: curadoria pendente não pode declarar {campo}"
+                        f"{rotulo}: curadoria pendente não pode declarar {campo}"
                     )
         tipo = item.get("tipo")
         if tipo is not None and (
             not isinstance(tipo, str) or tipo not in TIPOS
         ):
-            erros.append(f"{caminho}: tipo inválido: {tipo}")
+            erros.append(f"{rotulo}: tipo inválido")
         maturidade = item.get("maturidade")
         if maturidade is not None and (
             not isinstance(maturidade, str) or maturidade not in MATURIDADES
         ):
-            erros.append(f"{caminho}: maturidade inválida: {maturidade}")
+            erros.append(f"{rotulo}: maturidade inválida")
         revisado = item.get("revisado_em")
         data_revisao = None
         if revisado is not None:
@@ -178,10 +418,10 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                     raise ValueError
                 data_revisao = date.fromisoformat(revisado)
             except (TypeError, ValueError):
-                erros.append(f"{caminho}: revisado_em inválido")
+                erros.append(f"{rotulo}: revisado_em inválido")
         if data_revisao is not None and data_revisao > hoje:
             # Revisão futura nunca vence: é metadado fabricado ou erro.
-            erros.append(f"{caminho}: revisado_em no futuro")
+            erros.append(f"{rotulo}: revisado_em no futuro")
             data_revisao = None
         if (
             curadoria != "pendente"
@@ -192,7 +432,7 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
             and data_revisao + timedelta(days=intervalo) < hoje
         ):
             erros.append(
-                f"{caminho}: revisão vencida desde "
+                f"{rotulo}: revisão vencida desde "
                 f"{data_revisao + timedelta(days=intervalo)}"
             )
         referencias_vistas = set()
@@ -203,43 +443,80 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
             documento_destino = None
         for referencia in referencias:
             if not isinstance(referencia, str) or not referencia.strip():
-                erros.append(f"{caminho}: referência inválida")
+                erros.append(f"{rotulo}: referência inválida")
+                continue
+            if contem_padrao_sensivel(referencia):
+                erros.append(
+                    f"{rotulo}: referência contém dado sensível ou controle"
+                )
+                continue
+            if contem_sensivel(referencia):
+                # Controle (ex.: NUL) mantém o achado histórico de
+                # referência não resolvível, sem ecoar o valor.
+                limpa = "".join(
+                    c
+                    for c in referencia
+                    if unicodedata.category(c) not in ("Cc", "Cf")
+                )
+                if contem_padrao_sensivel(limpa):
+                    # Controle partindo o segredo: ecoar a referência
+                    # limpa reconstruiria o valor na saída de CI.
+                    erros.append(
+                        f"{rotulo}: referência contém dado sensível "
+                        "ou controle"
+                    )
+                else:
+                    erros.append(
+                        f"{rotulo}: referência inválida ou não "
+                        f"resolvível: {limpa}"
+                    )
                 continue
             if referencia in referencias_vistas:
-                erros.append(f"{caminho}: referência duplicada: {referencia}")
+                erros.append(f"{rotulo}: referência duplicada: {referencia}")
                 continue
             referencias_vistas.add(referencia)
             try:
                 destino = (root / referencia).resolve()
             except (OSError, RuntimeError, ValueError):
                 erros.append(
-                    f"{caminho}: referência inválida ou não resolvível: {referencia}"
+                    f"{rotulo}: referência inválida ou não resolvível: {referencia}"
                 )
                 continue
             try:
                 destino.relative_to(root.resolve())
             except ValueError:
                 erros.append(
-                    f"{caminho}: referência fora do repositório: {referencia}"
+                    f"{rotulo}: referência fora do repositório: {referencia}"
                 )
                 continue
             if not destino.is_file():
                 erros.append(
-                    f"{caminho}: referência quebrada: {referencia}"
+                    f"{rotulo}: referência quebrada: {referencia}"
+                )
+                continue
+            relativo = destino.relative_to(root.resolve()).as_posix()
+            if relativo == "knowledge/catalogo.yaml" or NOME_SENSIVEL.search(
+                relativo
+            ):
+                # O próprio catálogo não é evidência do que ele declara,
+                # e arquivo de segredo não é referência verificável.
+                erros.append(
+                    f"{rotulo}: referência não é evidência verificável: "
+                    f"{referencia}"
                 )
                 continue
             if destino == documento_destino:
                 # O próprio documento não é evidência verificável da
                 # maturidade que ele mesmo declara.
                 erros.append(
-                    f"{caminho}: referência ao próprio documento "
+                    f"{rotulo}: referência ao próprio documento "
                     f"não é evidência verificável: {referencia}"
                 )
                 continue
             referencia_anterior = destinos_vistos.get(destino)
             if referencia_anterior is not None:
                 erros.append(
-                    f"{caminho}: referência equivalente duplicada: "
+                    f"{rotulo}: referência equivalente duplicada: "
                     f"{referencia} (mesmo destino de {referencia_anterior})"
                 )
                 continue
@@ -277,23 +554,34 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
         if rel not in ESTRUTURAIS:
             arquivos.add(rel)
     for caminho in sorted(arquivos - set(por_caminho)):
-        erros.append(f"{caminho}: sem registro de metadados no catálogo")
+        erros.append(
+            f"{rotulo_seguro(caminho, None)}: "
+            "sem registro de metadados no catálogo"
+        )
     for caminho in sorted(set(por_caminho) - arquivos):
-        erros.append(f"{caminho}: catálogo aponta para documento inexistente")
+        erros.append(
+            f"{rotulo_seguro(caminho, None)}: "
+            "catálogo aponta para documento inexistente"
+        )
     return erros
 
 
 def main():
-    import yaml
-
-    recursos = yaml.safe_load(
-        (ROOT / "knowledge/ferramentas/recursos.yaml").read_text(
-            encoding="utf-8"
+    try:
+        recursos = carregar_yaml_estrito(
+            (ROOT / "knowledge/ferramentas/recursos.yaml").read_text(
+                encoding="utf-8"
+            )
         )
-    )
-    catalogo = yaml.safe_load(
-        (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
-    )
+        catalogo = carregar_yaml_estrito(
+            (ROOT / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+    except ValueError as exc:
+        print(f"catálogo recusado: {exc}")
+        raise SystemExit(1) from None
+    if not isinstance(recursos, dict) or "recursos" not in recursos:
+        print("recursos: coleção ausente")
+        raise SystemExit(1)
     erros = validar(recursos["recursos"])
     erros.extend(validar_documentos(catalogo))
     if erros:

@@ -1807,8 +1807,74 @@ tarefas:
       link simbólico na knowledge (quebrado, para diretório/fora
       ou subdiretório), .mdx/.mdown fora da descoberta e referência
       ao próprio documento como evidência; sincronização com a main
-      pós-#668 em união sem reversão. VTX-300 segue parcial/em
-      andamento com os 10 bloqueados intactos.
+      Lote 67 (parcial nomeada, não concluída) sobre a main
+      be5eecb5, sincronizado em união sem reversão sobre a
+      main 238f6970 pós-#689, sem duplicar #691 VTX-149, #692
+      VTX-081 nem as frentes/produtores disjuntos desta rodada.
+      Reverificação: 144 registros, 134 completos, 10
+      pendentes, 0 sem registro; os 10 bloqueados seguem
+      intactos (6 exclusões de escopo da matriz do lote 36,
+      dono Samuel revogar; VTX-251, VTX-147, VTX-292 e VTX-285
+      em andamento, dono cada tarefa fechar com evidência) e
+      nenhuma promoção era executável sem inventar metadado ou
+      executar decisão alheia. Restante executável real
+      entregue: sondagem adversarial sintética reproduziu
+      lacunas fail-open no validador — chave YAML duplicada
+      escondia registro/maturidade, campo extra e
+      segredo/e-mail/controle em metadado livre passavam, enum
+      inválido era ecoado sem sanitização, referência ao
+      próprio catalogo.yaml ou a .env contava como evidência e
+      recurso Adotado/adotado com restrições sem licença
+      escapava. Correção fail-closed no mesmo validador (YAML
+      estrito sem chave duplicada e sem eco, allowlist de
+      campos, padrões sensíveis recusados sem ecoar,
+      referência ao catálogo/arquivo de segredo recusada,
+      status de recurso exato com licença para adotado),
+      catálogo vigente e 75 recursos aprovados sem alterar
+      registro, evidência com declaração de reuso em
+      docs/evidencias/vtx-300-lote-67-metadado-sensivel-2026-12-17.md,
+      INDEX atualizado, teste dedicado
+      tests/test_vtx300_lote67.py (7/7 local; ruff indisponível
+      local declarado, suíte completa só no CI) e frequência
+      do produtor registrada. ROADMAP sem diff esperado
+      (status, título e entregável inalterados), paridade do
+      gerador oficial a conferir no gate de qualidade. Sem A2
+      executada, custo, publicação, segredo, dado real/pessoal
+      ou mudança administrativa. VTX-300 segue parcial/em
+      andamento, sujeita a CI verde e veredito independente na
+      HEAD final exata. Produtor não mescla nem revisa o
+      próprio PR.
+      Correção do revisor independente sobre a HEAD
+      despachada 73a8dfc6: achado do revisor dedicado do
+      ChatGPT reverificado e reproduzido só com sintético —
+      em validar(), link/licenca/uso_agentes/riscos não
+      passavam pela verificação de dados sensíveis (só
+      nome/responsavel), sem regressões, e o mesmo mecanismo
+      alcançava revisado_em textual, campo extra e valor
+      aninhado de campo opcional. Fechado fail-closed no
+      mesmo validador (verificação recursiva de todo campo
+      do recurso, achado sem ecoar nome sensível nem valor)
+      com regressão sintética, sem sobrebloquear os 75
+      recursos vigentes nem alterar a contagem 144/134/10/0
+      e os 10 bloqueados intactos; registro na evidência do
+      lote 67 e frequência do revisor. VTX-300 segue
+      parcial/em andamento.
+      Segunda correção do revisor independente sobre a HEAD
+      29e9c563 (CI 22/22 verde sem veredito/merge por timeout
+      do revisor anterior): variantes do mesmo mecanismo
+      reproduzidas só com sintético — segredo partido por
+      seletor de variação/grapheme joiner, secretKey/
+      accessToken, Authorization: Token, chave privada em
+      minúsculas, CPF/CNPJ sem formatação, e-mail [at]/arroba,
+      campo de credencial opaco, licença N/A/não informada e
+      referência com controle ecoando o segredo reconstruído,
+      YAML malformado ecoando trecho via traceback. Fechado
+      fail-closed no mesmo validador com regressão sintética,
+      sem sobrebloquear prosa token dedicado/token_count, os
+      75 recursos nem o catálogo vigente (144/134/10/0, 10
+      bloqueados intactos); registro na evidência do lote 67
+      e frequência do revisor. VTX-300 segue parcial/em
+      andamento.
   - id: VTX-292
     titulo: "Login em ferramenta externa por conta de serviço"
     area: "Segurança"
