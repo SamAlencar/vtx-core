@@ -567,6 +567,24 @@ class TestMesclarPr(unittest.TestCase):
             self.assertIn("Aprovado (review formal)", r.stdout)
             self.assertIn("revisor: revisor-ia", r.stdout)
 
+    def test_review_commented_nao_conta_como_veredito_formal(self) -> None:
+        # COMMENTED não é aprovação nem solicitação formal de mudanças;
+        # mesmo com texto de veredito no corpo, não pode liberar o merge.
+        corpo = f"**Veredito: Aprovado** (HEAD `{SHA}`)\n\nComentário sem aprovação formal."
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[],
+                reviews=[_review("COMMENTED", corpo=corpo)],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("não tem veredito", r.stderr)
+
     def test_review_formal_de_outra_identidade_nao_mescla(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
