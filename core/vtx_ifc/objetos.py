@@ -8,6 +8,13 @@ andar, grupos e tipo. Somente leitura: classe, materiais, qtos.
 `aplicar_diferenca` (parte 2) recebe dois snapshots e manda para `aplicar`
 só os objetos alterados do diff (diff_objetos.py), sem reler a versão
 inteira; criação/exclusão de elemento fica fora desta camada.
+
+Remoção é explícita e tem ida e volta (endurecimento de 2026-12-17): campo
+ausente num lote parcial de `aplicar` significa "não mexer", mas
+`andar: null`, `tipo: null`, `grupos: []` e Pset ausente do objeto completo
+removem a relação/conjunto no IFC. Antes, `andar`/`tipo` null e Pset
+inteiro removido eram ignorados em silêncio — o diff apontava a edição, a
+volta reportava sucesso e o IFC seguia como estava.
 """
 from __future__ import annotations
 
@@ -18,7 +25,7 @@ import ifcopenshell.api.spatial
 import ifcopenshell.api.type
 import ifcopenshell.util.element as ue
 
-from .diff_objetos import diferenca
+from .diff_objetos import diferenca, igual_valor, valor_json_valido
 
 EDITAVEIS = ("nome", "psets", "andar", "grupos", "tipo")
 SOMENTE_LEITURA = ("classe", "materiais", "qtos")
@@ -90,9 +97,24 @@ def _por_gid(f, ref, classe):
 
 
 def _validar_referencia(f, ref, classe):
-    if not isinstance(ref, dict) or not isinstance(ref.get("globalid"), str):
+    # Referência é {globalid, nome} como `_ref` produz: chave extra, nome
+    # fora de texto/null ou nome divergente do IFC base (snapshot velho
+    # tentando renomear andar/tipo/grupo pela camada) recusa o lote, em
+    # vez de aplicar só o GlobalId e ignorar o resto em silêncio.
+    if not isinstance(ref, dict) or not set(ref) <= {"globalid", "nome"}:
         return None
-    return _por_gid(f, ref, classe)
+    if not isinstance(ref.get("globalid"), str) or not ref["globalid"]:
+        return None
+    if "nome" in ref and ref["nome"] is not None and not isinstance(ref["nome"], str):
+        return None
+    entidade = _por_gid(f, ref, classe)
+    if entidade is None or ("nome" in ref and ref["nome"] != entidade.Name):
+        return None
+    return entidade
+
+
+def _gid_ref(ref):
+    return ref.get("globalid") if isinstance(ref, dict) else None
 
 
 def _validar_lote(f, objetos):
@@ -128,8 +150,15 @@ def _validar_lote(f, objetos):
         # Snapshots completos de extrair incluem campos somente leitura.
         # Aceita-os quando inalterados; rejeita apenas tentativa de modificá-los.
         atual = _objeto(elemento)
+        # `materiais` pode ser herdado do tipo: quando o lote troca/remove
+        # o tipo, o material do snapshot novo é consequência derivada, não
+        # edição — recusá-lo impediria a troca legítima e aceitá-lo como
+        # edição seria mentira, porque quem manda é a herança do IFC.
+        tipo_muda = "tipo" in obj and _gid_ref(obj["tipo"]) != _gid_ref(atual["tipo"])
         for campo in sorted(set(obj) & set(SOMENTE_LEITURA)):
-            if obj[campo] != atual[campo]:
+            if campo == "materiais" and tipo_muda:
+                continue
+            if not igual_valor(obj[campo], atual[campo]):
                 erros.append(_erro(gid, "campo_somente_leitura", f"'{campo}' não é editável nesta camada"))
 
         if "nome" in obj and obj["nome"] is not None and not isinstance(obj["nome"], str):
@@ -138,10 +167,12 @@ def _validar_lote(f, objetos):
             psets = obj["psets"]
             if not isinstance(psets, dict) or any(
                 not isinstance(nome, str) or not nome or not isinstance(props, dict)
-                or any(not isinstance(prop, str) or not prop for prop in props)
+                or any(not isinstance(prop, str) or not prop or prop == "id"
+                       or not valor_json_valido(valor)
+                       for prop, valor in props.items())
                 for nome, props in psets.items()
             ):
-                erros.append(_erro(gid, "valor_invalido", "'psets' deve mapear nomes para objetos de propriedades"))
+                erros.append(_erro(gid, "valor_invalido", "'psets' deve mapear nomes para objetos de propriedades com valores JSON finitos"))
 
         if obj.get("andar") is not None and _validar_referencia(f, obj["andar"], "IfcSpatialElement") is None:
             erros.append(_erro(gid, "referencia_invalida", "andar não encontrado ou não é IfcSpatialElement"))
@@ -170,12 +201,19 @@ def _aplicar_objeto(f, e, obj):
     atual, mudou = _objeto(e), False
     if "nome" in obj and obj["nome"] != atual["nome"]:
         e.Name, mudou = obj["nome"], True
-    if "psets" in obj and obj["psets"] != atual["psets"]:
+    if "psets" in obj and not igual_valor(obj["psets"], atual["psets"]):
         existentes = ue.get_psets(e, should_inherit=False, psets_only=True)
+        # Pset inteiro ausente do objeto novo é remoção, não "não mexer":
+        # sem isto ele sobrevivia à volta e a próxima extração divergia do
+        # snapshot aplicado, com sucesso reportado.
+        for nome in atual["psets"]:
+            if nome not in obj["psets"] and nome in existentes:
+                ifcopenshell.api.pset.remove_pset(
+                    f, product=e, pset=f.by_id(existentes[nome]["id"]))
         for nome, props in obj["psets"].items():
             velho = atual["psets"].get(nome, {})
             novo = {**{p: None for p in velho if p not in props}, **props}
-            if novo == velho:
+            if igual_valor(novo, velho):
                 continue
             if nome in existentes:
                 pset = f.by_id(existentes[nome]["id"])
@@ -183,9 +221,12 @@ def _aplicar_objeto(f, e, obj):
                 pset = ifcopenshell.api.pset.add_pset(f, product=e, name=nome)
             ifcopenshell.api.pset.edit_pset(f, pset=pset, properties=novo)
         mudou = True
-    if obj.get("andar") is not None and (atual["andar"] or {}).get("globalid") != obj["andar"]["globalid"]:
-        s = _por_gid(f, obj["andar"], "IfcSpatialElement")
-        ifcopenshell.api.spatial.assign_container(f, products=[e], relating_structure=s)
+    if "andar" in obj and _gid_ref(obj["andar"]) != _gid_ref(atual["andar"]):
+        if obj["andar"] is None:
+            ifcopenshell.api.spatial.unassign_container(f, products=[e])
+        else:
+            s = _por_gid(f, obj["andar"], "IfcSpatialElement")
+            ifcopenshell.api.spatial.assign_container(f, products=[e], relating_structure=s)
         mudou = True
     if "grupos" in obj:
         novos = {g["globalid"] for g in obj["grupos"]}
@@ -196,9 +237,12 @@ def _aplicar_objeto(f, e, obj):
             grp = _por_gid(f, {"globalid": g}, "IfcGroup")
             ifcopenshell.api.group.assign_group(f, products=[e], group=grp)
         mudou |= novos != velhos
-    if obj.get("tipo") is not None and (atual["tipo"] or {}).get("globalid") != obj["tipo"]["globalid"]:
-        t = _por_gid(f, obj["tipo"], "IfcTypeObject")
-        ifcopenshell.api.type.assign_type(f, related_objects=[e], relating_type=t)
+    if "tipo" in obj and _gid_ref(obj["tipo"]) != _gid_ref(atual["tipo"]):
+        if obj["tipo"] is None:
+            ifcopenshell.api.type.unassign_type(f, related_objects=[e])
+        else:
+            t = _por_gid(f, obj["tipo"], "IfcTypeObject")
+            ifcopenshell.api.type.assign_type(f, related_objects=[e], relating_type=t)
         mudou = True
     return mudou
 
@@ -216,6 +260,15 @@ def aplicar(f, objetos: list[dict]) -> dict:
         if f.transaction is None:
             return {"alterados": 0, "erros": [_erro(None, "transacao_indisponivel", "IfcOpenShell não iniciou uma transação")]}
         alterados = sum(_aplicar_objeto(f, elemento, obj) for _, elemento, obj in preparados)
+        # Materiais são somente leitura, mas podem mudar como consequência
+        # da troca de tipo. A API IFC pode manter uma associação material
+        # na ocorrência ao desvincular o tipo; nunca confirme sucesso se o
+        # snapshot solicitado divergir do IFC efetivamente resultante.
+        for gid, elemento, obj in preparados:
+            if "materiais" in obj and not igual_valor(_materiais(elemento), obj["materiais"]):
+                raise ValueError(
+                    f"materiais do GlobalId {gid} divergiram do snapshot após aplicar a relação de tipo"
+                )
         f.end_transaction()
         return {"alterados": alterados, "erros": []}
     except Exception as exc:  # noqa: BLE001 - rollback deve cobrir qualquer falha da API IFC.

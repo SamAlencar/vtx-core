@@ -112,3 +112,22 @@ nenhum código copiado de fora do repositório.
   restantes entrarem com os scripts e o contrato cobrir o
   conjunto inteiro (a descoberta já falha se entrarem sem
   atualizar índice e contrato).
+
+## Correção do revisor independente (2026-12-17)
+
+Sondagem sintética do revisor sobre a HEAD despachada reproduziu
+três desvios que ainda passavam: bloco cercado com til (`~~~bash`),
+cerca indentada, bloco HTML (`<pre>`) ou bloco indentado escapavam
+de `_comandos` sem conferência; argumento com segmento `..` ou
+citando script futuro como argumento passava; e script sob
+diretório-pai link simbólico passava como se estivesse no
+repositório. Correção no mesmo contrato, sem ampliar escopo: só a
+cerca canônica ```bash na coluna zero abre bloco, qualquer outra
+cerca/HTML/indentação falha fechado, argumento não aceita `.`/`..`
+nem script futuro e nenhum segmento do caminho do script (comando
+ou citação) pode ser link simbólico, com regressões sintéticas.
+Regra espelhada em `skills/README.md`. A main avançou durante a
+revisão (PRs #674/#675 mesclados): sincronização em união sem
+reversão de diário, mestre e frequência, preservando os fatos da
+VTX-118/VTX-152 e o pacote da VTX-081; ROADMAP sem diff, paridade
+do gerador no gate de qualidade.

@@ -190,6 +190,82 @@ class TestObjetos(unittest.TestCase):
         self.assertEqual(res["erros"][0]["codigo"], "criacao_exclusao_fora_da_camada")
         self.assertEqual(self.f.to_string(), texto)
 
+    def test_aplicar_diferenca_remove_pset_inteiro_e_andar(self):
+        # Endurecimento 2026-12-17: Pset ausente do snapshot novo e
+        # andar null eram ignorados em silêncio, com sucesso reportado.
+        antes = self.o.extrair(self.f)
+        depois = json.loads(json.dumps(antes))
+        alvo = next(x for x in depois if x["globalid"] == self.p1.GlobalId)
+        alvo["psets"] = {}
+        alvo["andar"] = None
+        alvo["grupos"] = []
+        res = self.o.aplicar_diferenca(self.f, antes, depois)
+        self.assertEqual(res["erros"], [])
+        self.assertEqual((res["enviados"], res["alterados"]), (1, 1))
+        y = self.por_id(self.o.extrair(self.f))[self.p1.GlobalId]
+        self.assertEqual(y, alvo)
+
+    def test_aplicar_diferenca_remove_tipo_preserva_material_da_ocorrencia(self):
+        # O IfcOpenShell mantém a associação material na ocorrência ao
+        # desvincular o tipo; a ida e volta deve refletir o IFC real, não
+        # presumir que a remoção do tipo apaga material automaticamente.
+        antes = self.o.extrair(self.f)
+        depois = json.loads(json.dumps(antes))
+        alvo = next(x for x in depois if x["globalid"] == self.p1.GlobalId)
+        self.assertEqual(alvo["materiais"], ["Reboco", "Bloco"])
+        alvo["tipo"] = None
+        res = self.o.aplicar_diferenca(self.f, antes, depois)
+        self.assertEqual(res["erros"], [])
+        self.assertEqual((res["enviados"], res["alterados"]), (1, 1))
+        y = self.por_id(self.o.extrair(self.f))[self.p1.GlobalId]
+        self.assertEqual(y, alvo)
+
+    def test_aplicar_recusa_materiais_divergentes_apos_remover_tipo(self):
+        # Materiais não são editáveis nesta camada. Se a remoção do tipo
+        # não produzir o material declarado pelo snapshot, deve haver
+        # rollback, nunca sucesso silencioso.
+        antes = self.f.to_string()
+        lote = [{
+            "globalid": self.p1.GlobalId,
+            "tipo": None,
+            "materiais": [],
+        }]
+        res = self.o.aplicar(self.f, lote)
+        self.assertEqual(res["alterados"], 0)
+        self.assertIn("falha_aplicacao", [e["codigo"] for e in res["erros"]])
+        self.assertEqual(self.f.to_string(), antes)
+
+    def test_lote_parcial_sem_andar_tipo_preserva_relacoes(self):
+        # Campo ausente no lote parcial é "não mexer"; só null explícito
+        # remove. Sem esta distinção, edição de nome derrubaria o andar.
+        res = self.o.aplicar(self.f, [{"globalid": self.p1.GlobalId, "nome": "P1-novo"}])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        y = self.por_id(self.o.extrair(self.f))[self.p1.GlobalId]
+        self.assertEqual(y["nome"], "P1-novo")
+        self.assertEqual(y["andar"]["nome"], "Terreo")
+        self.assertEqual(y["tipo"]["nome"], "Bloco 14")
+        self.assertEqual([g["nome"] for g in y["grupos"]], ["Fachada norte"])
+
+    def test_referencia_com_nome_divergente_recusa_sem_mutar(self):
+        antes = self.f.to_string()
+        lote = [{"globalid": self.p2.GlobalId,
+                 "andar": {"globalid": self.andar2.GlobalId, "nome": "Nome inventado"}}]
+        res = self.o.aplicar(self.f, lote)
+        self.assertEqual(res["alterados"], 0)
+        self.assertIn("referencia_invalida", [e["codigo"] for e in res["erros"]])
+        self.assertEqual(self.f.to_string(), antes)
+
+    def test_valor_de_pset_invalido_recusa_sem_mutar(self):
+        antes = self.f.to_string()
+        for valor in ({"aninhado": 1}, float("nan"), float("inf")):
+            with self.subTest(valor=repr(valor)):
+                lote = [{"globalid": self.p2.GlobalId,
+                         "psets": {"Pset_Novo": {"Valor": valor}}}]
+                res = self.o.aplicar(self.f, lote)
+                self.assertEqual(res["alterados"], 0)
+                self.assertIn("valor_invalido", [e["codigo"] for e in res["erros"]])
+                self.assertEqual(self.f.to_string(), antes)
+
     @unittest.skipUnless(TEK_MODEL.exists(), "tekto-model não clonado (só local)")
     def test_tipo_do_tek_model(self):
         tipos = self.o.extrair(ifcopenshell.open(str(TEK_MODEL)), classe="IfcElementType")

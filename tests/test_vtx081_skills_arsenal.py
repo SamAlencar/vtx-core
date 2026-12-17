@@ -94,18 +94,26 @@ def _comandos(texto: str) -> list[str]:
     comandos: list[str] = []
     dentro = False
     for linha in texto.splitlines():
-        if linha.startswith("```"):
+        despida = linha.strip()
+        if despida.startswith(("```", "~~~")):
+            # Só a cerca canônica na coluna zero é bloco de comando;
+            # cerca com til, indentada ou com outra linguagem falha
+            # fechado em vez de esconder o comando da conferência.
             if dentro:
-                if linha.strip() != "```":
+                if linha != "```":
                     raise ValueError(f"fechamento de bloco inválido: {linha!r}")
                 dentro = False
             else:
-                if linha.strip() != "```bash":
+                if linha != "```bash":
                     raise ValueError(f"bloco de comando fora do padrão: {linha!r}")
                 dentro = True
             continue
-        if dentro and linha.strip():
-            comandos.append(linha.strip())
+        if "<pre" in linha.casefold() or "<code" in linha.casefold():
+            raise ValueError(f"bloco HTML fora do contrato: {linha!r}")
+        if not dentro and re.match(r"^(?: {4}|\t)\S", linha):
+            raise ValueError(f"bloco indentado fora do contrato: {linha!r}")
+        if dentro and despida:
+            comandos.append(despida)
     if dentro:
         raise ValueError("bloco de comando sem fechamento")
     return comandos
@@ -122,10 +130,19 @@ def _validar_comando(linha: str, raiz: Path) -> str:
     if script in SCRIPTS_FUTUROS:
         raise ValueError(f"comando de script futuro: {script}")
     caminho = raiz / script
-    if caminho.is_symlink() or not caminho.is_file():
+    atual = raiz
+    for segmento in segmentos:
+        atual = atual / segmento
+        if atual.is_symlink():
+            raise ValueError(f"script sob link simbólico: {script}")
+    if not caminho.is_file():
         raise ValueError(f"script citado não existe como arquivo: {script}")
     for argumento in casamento.group(2).split():
         if not _ARGUMENTO.match(argumento):
+            raise ValueError(f"argumento fora do padrão: {argumento!r}")
+        if argumento in SCRIPTS_FUTUROS or any(
+            seg in (".", "..") for seg in argumento.split("/")
+        ):
             raise ValueError(f"argumento fora do padrão: {argumento!r}")
     return script
 
@@ -184,7 +201,10 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
                 self.assertNotIn(".", segmentos, script)
                 self.assertNotIn("", segmentos, script)
                 caminho = RAIZ / script
-                self.assertFalse(caminho.is_symlink(), script)
+                atual = RAIZ
+                for segmento in segmentos:
+                    atual = atual / segmento
+                    self.assertFalse(atual.is_symlink(), script)
                 self.assertTrue(caminho.is_file(), f"{nome}: {script}")
 
     def test_comandos_so_python_script_existente(self):
@@ -254,6 +274,8 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             "python scripts/arsenal/revisao.py",
             "python scripts/nao-existe.py",
             "python scripts/verificar.py -x",
+            "python scripts/verificar.py a/../../fora",
+            "python scripts/verificar.py scripts/arsenal/revisao.py",
         ):
             with self.assertRaises(ValueError, msg=linha):
                 _validar_comando(linha, RAIZ)
@@ -261,6 +283,23 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             _comandos("```bash\necho sintético\n")
         with self.assertRaises(ValueError):
             _comandos("```sh\necho sintético\n```\n")
+        for texto_sintetico in (
+            "~~~bash\necho sintético\n~~~\n",
+            "  ```bash\n  echo sintético\n  ```\n",
+            "<pre>echo sintético</pre>\n",
+            "    echo sintético\n",
+        ):
+            with self.assertRaises(ValueError, msg=texto_sintetico):
+                _comandos(texto_sintetico)
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            fora = raiz / "fora"
+            fora.mkdir()
+            (fora / "sintetico.py").write_text("# sintético\n", encoding="utf-8")
+            (raiz / "scripts").mkdir()
+            (raiz / "scripts" / "link").symlink_to(fora, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                _validar_comando("python scripts/link/sintetico.py", raiz)
         with tempfile.TemporaryDirectory() as tmp:
             skills = Path(tmp)
             (skills / "README.md").write_text("# índice\n", encoding="utf-8")
