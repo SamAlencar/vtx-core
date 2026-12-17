@@ -1,6 +1,6 @@
 ---
 description: Testes e APIs (contrato, autorização, erros, regressão) — VTX-057
-globs: "**/tests/**,**/testes/**,**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/test_*.py,**/app/api/**,**/src/http/**,**/openapi.*"
+globs: "**/tests/**,**/testes/**,**/e2e/**,**/*.test.ts,**/*.test.tsx,**/*.test.js,**/*.test.jsx,**/*.test.mjs,**/*.test.cjs,**/*.spec.ts,**/*.spec.tsx,**/*.spec.js,**/*.spec.jsx,**/*.spec.mjs,**/test_*.py,**/*_test.py,**/conftest.py,**/app/api/**,**/route.ts,**/route.js,**/src/http/**,**/lib/http/**,**/src/contrato/**,**/*openapi*"
 alwaysApply: false
 ---
 
@@ -15,7 +15,7 @@ Aplique ao escrever ou mudar teste, rota de API ou contrato. Resumo dos checklis
 - Integração usa banco real local (Postgres), não mock do banco. E2E só nos fluxos críticos.
 - Asserção forte: verifique o valor, não só que "não deu erro". Cobertura ≥ 80 % nos módulos de regra.
 - Teste instável não é ignorado em silêncio: vira issue. Teste não chama serviço pago nem rede externa.
-- Sem segredo ou dado pessoal real em fixture; use dado fictício.
+- Sem segredo ou dado pessoal real em fixture; use dado fictício e monte em tempo de execução qualquer valor sintético com formato de credencial, nunca como literal (o scanner de segredos varre o histórico inteiro).
 
 ## APIs
 

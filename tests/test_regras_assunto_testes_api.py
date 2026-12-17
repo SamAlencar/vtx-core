@@ -21,18 +21,40 @@ DEVE_CASAR = [
     "tests/test_backlog.py",
     "templates/web-next/tests/unit/api-health.test.ts",
     "templates/web-next/app/api/exemplo/route.ts",
+    "templates/web-next/app/api/health/route.ts",
     "templates/api/src/http/app.ts",
     "templates/api/tests/contrato.test.ts",
+    # Lacunas reais fechadas em 2026-12-17: testes .mjs e o harness e2e da
+    # skill ifc-web, http do template web, contrato e OpenAPI do template
+    # de API não alcançavam a regra.
+    ".cursor/skills/ifc-web/contrato.test.mjs",
+    ".cursor/skills/ifc-web/e2e/executar.mjs",
+    "templates/web-next/lib/http/problema.ts",
+    "templates/api/src/contrato/schemas.ts",
+    "templates/api/scripts/gerar-openapi.ts",
+    "templates/api/openapi.json",
 ]
 NAO_DEVE_CASAR = [
     "knowledge/INDEX.md",
     "templates/web-next/app/page.tsx",
     "backlog/projeto.yaml",
+    "templates/api/README.md",
+    "knowledge/tecnologia/design-de-apis.md",
+    ".cursor/rules/assuntos/frontend-seguranca.mdc",
+]
+# Superfícies espelhadas da mesma regra: Cursor na raiz, versão do cliente
+# (VTX-236) e espelhos Copilot (VTX-238). Glob divergente entre elas faz o
+# agente receber a regra num editor e não no outro.
+SUPERFICIES = [
+    ".cursor/rules/assuntos/testes-api.mdc",
+    "templates/projeto/.cursor/rules/assuntos/testes-api.mdc",
+    ".github/instructions/testes-api.instructions.md",
+    "templates/projeto/.github/instructions/testes-api.instructions.md",
 ]
 
 
 def _globs(texto: str) -> list[str]:
-    m = re.search(r"^globs:\s*\"?([^\"\n]+)\"?\s*$", texto, re.MULTILINE)
+    m = re.search(r"^(?:globs|applyTo):\s*\"?([^\"\n]+)\"?\s*$", texto, re.MULTILINE)
     return [g.strip() for g in m.group(1).split(",") if g.strip()] if m else []
 
 
@@ -75,6 +97,23 @@ class TestRegraTestesApi(unittest.TestCase):
     def test_caminhos_citados_existem(self):
         faltando = [c for c, p in caminhos_de(REGRA) if not p.exists()]
         self.assertEqual(faltando, [])
+
+    def test_valor_sintetico_montado_em_tempo_de_execucao(self):
+        # Lacuna observada na operação (VTX-206): "use dado fictício" sem
+        # esta metade convida literal com formato de credencial, que o
+        # scanner de segredos do histórico inteiro derruba em PR alheio.
+        self.assertIn("tempo de execução", self.texto)
+        self.assertIn("nunca como literal", self.texto)
+
+    def test_superficies_espelhadas_com_os_mesmos_globs(self):
+        esperado = _globs(self.texto)
+        self.assertTrue(esperado)
+        for rel in SUPERFICIES:
+            with self.subTest(superficie=rel):
+                texto = (RAIZ / rel).read_text(encoding="utf-8")
+                self.assertEqual(_globs(texto), esperado, rel)
+                self.assertIn("nunca como literal", texto, rel)
+                self.assertLessEqual(len(texto.splitlines()), LIMITE_LINHAS, rel)
 
     def test_aponta_para_as_fontes(self):
         for f in (
