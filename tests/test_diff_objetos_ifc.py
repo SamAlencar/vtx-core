@@ -79,6 +79,58 @@ class TestDiferenca(unittest.TestCase):
                 self.assertEqual((d["adicionados"], d["removidos"], d["alterados"]), ([], [], []))
                 self.assertEqual(d["inalterados"], 0)
 
+    def test_valor_fora_do_tipo_do_snapshot_recusa_sem_diff_parcial(self):
+        # Endurecimento 2026-12-17: antes, cada caso abaixo passava como
+        # "alterado" e só quebrava (ou era ignorado) na volta ao IFC.
+        casos = [
+            ("psets em texto", objeto("a", psets="Pset_WallCommon")),
+            ("nome numérico", objeto("a", nome=123)),
+            ("nome booleano", objeto("a", nome=True)),
+            ("classe nula", objeto("a", classe=None)),
+            ("classe sem prefixo Ifc", objeto("a", classe="Parede")),
+            ("materiais em objeto", objeto("a", materiais={"Bloco": True})),
+            ("material numérico", objeto("a", materiais=[42])),
+            ("andar em texto", objeto("a", andar="Terreo")),
+            ("andar com chave extra", objeto("a", andar={"globalid": "andar1", "cor": "azul"})),
+            ("tipo numérico", objeto("a", tipo=42)),
+            ("qtos em lista", objeto("a", qtos=[])),
+            ("grupos em objeto", objeto("a", grupos={"globalid": "g1"})),
+            ("grupo repetido", objeto("a", grupos=[{"globalid": "g1"}, {"globalid": "g1"}])),
+            ("valor de pset aninhado", objeto("a", psets={"P": {"X": {"aninhado": 1}}})),
+            ("valor de pset NaN", objeto("a", psets={"P": {"X": float("nan")}})),
+            ("valor de pset infinito", objeto("a", psets={"P": {"X": float("inf")}})),
+            ("propriedade id escondida", objeto("a", psets={"P": {"id": 7}})),
+            ("globalid com espaço", objeto("a b")),
+        ]
+        for nome, depois in casos:
+            with self.subTest(nome):
+                d = diferenca([objeto("a")], [depois])
+                self.assertTrue(d["erros"], nome)
+                self.assertEqual((d["adicionados"], d["removidos"], d["alterados"]), ([], [], []))
+                self.assertEqual(d["inalterados"], 0)
+
+    def test_tipo_json_distinto_aparece_no_diff(self):
+        # 1 (inteiro), 1.0 (real) e True (booleano) são valores IFC
+        # distintos; o == do Python escondia a edição.
+        for antes_v, depois_v in ((1, True), (1, 1.0), (0, False)):
+            with self.subTest(antes=antes_v, depois=depois_v):
+                antes = [objeto("a", psets={"P": {"X": antes_v}})]
+                depois = [objeto("a", psets={"P": {"X": depois_v}})]
+                d = diferenca(antes, depois)
+                self.assertEqual(d["erros"], [])
+                self.assertEqual(d["alterados"][0]["campos"], ["psets"])
+
+    def test_valores_validos_da_extracao_nao_geram_erro(self):
+        obj = objeto(
+            "a", nome=None, tipo={"globalid": "tipo1", "nome": None},
+            psets={"P": {"Texto": "x", "Real": 1.5, "Lista": [1, "dois"], "Nulo": None}},
+            materiais=["Bloco", None], andar=None,
+            grupos=[{"globalid": "g1", "nome": "Fachada"}],
+        )
+        d = diferenca([obj], [copy.deepcopy(obj)])
+        self.assertEqual(d["erros"], [])
+        self.assertEqual(d["inalterados"], 1)
+
     def test_codigos_de_erro(self):
         d = diferenca([objeto("a"), objeto("a")], [{k: v for k, v in objeto("b").items() if k != "nome"}])
         codigos = [e["codigo"] for e in d["erros"]]
