@@ -2,9 +2,9 @@
 
 ## Estado reverificado
 
-Sobre a main `52f4b7aa`, pela API do helper (sem duplicar os PRs
-#676/#677/#678 em revisão, as frentes ChatGPT VTX-172/250/091 nem os
-produtores VTX-227/252 desta rodada):
+Sobre a main `52f4b7aa`, pela API do helper, sem duplicar os
+PRs 676, 677 e 678 em revisão, as frentes ChatGPT
+VTX-172/250/091 nem os produtores VTX-227/252 desta rodada:
 
 - Mestre: VTX-158 `aguardando`, fase F13, entregável
   `knowledge/engenharia/paginas-publicas-seo.md`, depende de VTX-026;

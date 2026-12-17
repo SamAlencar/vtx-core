@@ -269,8 +269,8 @@ def validar_modelo(texto_html):
             erros.append(f"tag proibida no modelo: <{tag}>")
         if tag == "script" and dict(attrs).get("type") != "application/ld+json":
             erros.append("script que não é JSON-LD no modelo")
-        for nome, valor in attrs:
-            valor = valor or ""
+        for nome, bruto_valor in attrs:
+            valor = bruto_valor or ""
             if nome.startswith("on"):
                 erros.append(f"manipulador inline {nome} em <{tag}>")
             if nome == "id":
