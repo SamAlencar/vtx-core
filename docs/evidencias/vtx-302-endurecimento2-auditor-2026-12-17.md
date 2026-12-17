@@ -48,7 +48,7 @@ com amostras sintéticas reproduziu, antes da correção:
    (Slack/Stripe/GitLab/npm) contavam zero. Agora são achado
    confirmado, como os padrões anteriores.
 4. **Arquivo aninhado era decidido pela extensão.** Zip renomeado
-   (`payload`, `payload.bin`, `interno.zip ` com espaço), `.bz2`/`.xz`,
+   (`payload`, `payload.bin`, nome com espaço no fim), `.bz2`/`.xz`,
    gzip contendo zip e texto UTF-16 contavam zero sem lacuna; `.7z`
    idem. Agora a assinatura decide (zip/gzip/bz2/xz/tar), UTF-16/32 é
    decodificado, formato sem leitor na biblioteca padrão (7z/rar) e

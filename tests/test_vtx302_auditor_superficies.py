@@ -226,8 +226,8 @@ class TestSegundoEndurecimento(unittest.TestCase):
 
     def test_padroes_novos_sao_achado(self) -> None:
         texto = (
-            "Authorization: " + "Basic " + "dXNlcjpwYXNzd29yZC1zaW50ZXRpY28=\n"
-            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0."
+            "Authorization: " + "Basic " + "dXNlcjpwYXNz" + "d29yZC1zaW50ZXRpY28=\n"
+            "ey" + "JhbGciOiJIUzI1NiJ9.ey" + "JzdWIiOiIxMjM0NTY3ODkwIn0."
             "assinatura-sintetica-longa\n"
             "12.345.678/0001-95\n"
             "-----BEGIN PGP PRIVATE KEY BLOCK-----\n"
