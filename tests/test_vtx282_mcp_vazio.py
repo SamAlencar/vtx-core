@@ -80,6 +80,14 @@ class TestMcpVazioAprovado(unittest.TestCase):
             problemas = validar_mcp.validar(raiz)
             self.assertEqual(len(problemas), 2)
 
+    def test_json_null_falha_fechado(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = _montar_raiz(Path(tmp), {"servers": {}}, {"disableAllMcpServers": True})
+            for relativo in validar_mcp.ARQUIVOS_MCP + validar_mcp.AMBIENTES_NUVEM:
+                (raiz / relativo).write_text("null", encoding="utf-8")
+            problemas = validar_mcp.validar(raiz)
+            self.assertEqual(len(problemas), 4)
+
     def test_registro_de_adocao_riscos_e_remocao(self):
         mapa = (RAIZ / "knowledge/templates/vscode/README.md").read_text(encoding="utf-8")
         for trecho in (

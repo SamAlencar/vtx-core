@@ -22,6 +22,8 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 
+_ILEGIVEL = object()  # sentinela: JSON null também reprova, não é "ausente"
+
 # Superfícies MCP versionadas e o conteúdo exato aprovado para cada uma.
 MCP_VAZIO = {"servers": {}}
 ARQUIVOS_MCP = (".vscode/mcp.json", "templates/projeto/.vscode/mcp.json")
@@ -35,7 +37,7 @@ def _ler_json(caminho: Path, problemas: list[str]):
         problemas.append(f"{caminho}: arquivo ausente; restaure o MCP vazio aprovado")
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erro:
         problemas.append(f"{caminho}: JSON ilegível ({erro}); corrija para o MCP vazio aprovado")
-    return None
+    return _ILEGIVEL
 
 
 def validar(raiz: Path) -> list[str]:
@@ -43,7 +45,7 @@ def validar(raiz: Path) -> list[str]:
     problemas: list[str] = []
     for relativo in ARQUIVOS_MCP:
         dados = _ler_json(raiz / relativo, problemas)
-        if dados is None:
+        if dados is _ILEGIVEL:
             continue
         if dados != MCP_VAZIO:
             problemas.append(
@@ -53,7 +55,7 @@ def validar(raiz: Path) -> list[str]:
             )
     for relativo in AMBIENTES_NUVEM:
         dados = _ler_json(raiz / relativo, problemas)
-        if dados is None:
+        if dados is _ILEGIVEL:
             continue
         if not isinstance(dados, dict) or dados.get("disableAllMcpServers") is not True:
             problemas.append(
