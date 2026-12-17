@@ -101,3 +101,21 @@ formato de evidência com declaração de reuso dos fechamentos recentes.
 Nenhum arquivo novo de template foi criado; só ponteiros, padrões,
 teto de CI, versão e registro. Sem A2 executada, custo, publicação,
 segredo, dado real ou pessoal ou mudança administrativa; só sintético.
+
+## Correção do revisor independente (2026-12-17)
+
+Sondagem sintética com `git check-ignore` sobre a HEAD do produtor
+reproduziu variantes do mesmo mecanismo ainda livres: caixa cheia
+(`ID_RSA`, `CREDENTIALS.JSON`, `SERVICE-ACCOUNT.JSON`,
+`.AWS/credentials`), chaves `id_ed25519_sk`/`id_ecdsa_sk`/`id_dsa`,
+`*.ppk`, `*.p8`, `*.keytab`, `*.kdbx`, `.netrc`, `.pypirc`, `.envrc`,
+`auth.json`, `token.json`, `credentials.yaml`, `service-account.yaml`,
+`secrets.json`, `kubeconfig`/`*.kubeconfig`, `terraform.tfstate` e
+`*.tfvars`. Correção no mesmo `.gitignore` (classes de caixa em cada
+letra, reaproveitando os padrões do app-expo 1.0.1) e contrato ancorado:
+ponteiro como link Markdown, link relativo dentro do template
+(sem `..` nem caminho absoluto), conjunto exato de padrões sem negação além de
+`!.env.example`, CI sem `write`/`write-all`/`pull_request_target` e com
+teto/cancelamento fora de comentário, mestre/diário com uma entrada e
+status ancorado. `.env.example`, código e documentação
+(`credentials.md`) continuam livres, conferido na mesma sondagem.
