@@ -182,13 +182,106 @@ tarefas:
       etiqueta "precisa do Samuel", CI verde e revisão independente
       na HEAD exata. Sem A2 executado, custo, publicação, segredo ou
       dado real. Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-160
+    titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
+    area: "Jurídico"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída): minutas preliminares de termos
+      de uso e política de privacidade e mapa/inventário preliminar de
+      dados em projects/plataforma-projetos/docs/juridico/, com IA como
+      "Assistente de Modelagem e Extração de Dados", projetista
+      responsável, arquivos/metadados como dados pessoais quando
+      identificáveis e campos sem evidência marcados [A CONFIRMAR]
+      (sem inventar DPO, fornecedor, região, base legal ou retenção).
+      Evidência em docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md.
+      Minutas NÃO aprovadas, NÃO vigentes e NÃO publicadas; não são
+      parecer jurídico. Revisor corrigiu CI vermelho (ordem de imports
+      do teste e classificação das quatro minutas no manifesto
+      VTX-187 como interno-aguardando-destino-privado) e sincronizou
+      com a main. Falta, com donos: VTX-031 (a fazer), VTX-083
+      (aguardando gatilho comercial, dono Samuel), revisão por
+      advogado e aprovação expressa do Samuel antes de qualquer
+      publicação/adoção. Sem A2, custo, publicação, dado real ou
+      segredo. ROADMAP somente pelo gerador oficial.
+  - id: VTX-093
+    titulo: "Interface web: métricas, custos e alertas"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência sintética (reivindicada pelo produtor;
+      revisão independente confere a HEAD final exata dos dois PRs).
+      A frente ChatGPT da VTX-093 recusou repetidamente e um
+      subagente produtor de Devi executou a tarefa inteira em área
+      disjunta das frentes VTX-118/160/285/152. Implementação no
+      SamAlencar/vtx-acompanhamento PR #15, HEAD final
+      8508e4219f8d5275652de27575a2b72a153244af sobre a main ff643832
+      (VTX-118 mesclada durante a produção e preservada; correção do
+      revisor no comando de build do README), CI
+      preview-and-generator-tests success nessa HEAD, veredito da
+      revisão independente e merge 1c0180d3 no acompanhamento. Aba Métricas,
+      custos e alertas somente leitura: vazão média semanal, lead
+      time mediano ponderado por PRs com p85 máximo, retrabalho,
+      sucesso de CI, custo no período e por projeto, cota de tokens
+      global, planos ativos com renovação e alertas derivados dos
+      limiares declarados na fonte, com filtros por projeto e
+      severidade e nenhuma ação executada. Fixture sintética
+      demo-* com validação fail-closed, contrato e evidência no
+      acompanhamento; evidência e declaração de reuso em
+      docs/evidencias/vtx-093-metricas-custos-alertas-2026-12-17.md.
+      Testes: Node novos 5/5, vizinhos+novos 28/28, Python do
+      acompanhamento 78/78, simulação de renderização com 4
+      alertas. Limites nomeados fora do aceite: publicação e teste
+      negativo na VTX-096 parcial (dono Samuel), dado real só atrás
+      do Access, VTX-091 parcial nomeada e reconciliação da VTX-118
+      parcial nomeada em PR próprio. ROADMAP somente pelo gerador
+      oficial (paridade conferida antes; 36 para 35 pendentes).
+      Sem A2, custo, publicação, segredo ou dado real. Produtor não
+      mescla nem revisa o próprio PR.
+  - id: VTX-154
+    titulo: "Armazenamento de arquivos grandes com custo zero inicial"
+    area: "Infraestrutura"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main cc2e37de. A frente
+      ChatGPT da VTX-154 respondeu citando o PR antigo #500 sem avançar;
+      produtor subagente de Devi executou o restante executável sem duplicar PRs abertos
+      #621 a #623, em áreas disjuntas. Entregue: limpeza física de
+      órfãos em templates/api/src/armazenamento/limpeza-orfaos.ts —
+      planejamento dry-run fail-closed a partir de snapshots injetados
+      (só candidata órfão sem metadado, sem reserva pendente válida ou
+      confirmada, chave no padrão uuid/uuid, retenção mínima forçada de
+      2h15 alinhada ao teto de upload de 2h decidido por Samuel em
+      2026-12-15 + margem de confirmação, padrão de 24h, lote até
+      1.000) e execução somente com confirmação explícita pela
+      dependência do backend service_role, idempotente e com resposta
+      fora do plano recusada inteira. Testes sintéticos Vitest (12
+      casos), contrato tests/test_vtx154_limpeza_orfaos.py, template
+      api 1.11.0, documento operacional §11 e runbook atualizados,
+      evidência em docs/evidencias/vtx-154-limpeza-orfaos-2026-12-17.md
+      com declaração de reuso e registro de frequência do produtor.
+      Harness local em Node 24 sobre o módulo novo verde; suíte
+      completa, ruff e typecheck ficam para o CI integral na HEAD do
+      PR e a revisão independente. ROADMAP sem mudança de status ou
+      contagem por esta tarefa; regeneração só pelo gerador oficial,
+      sem edição manual. Falta, com dono Samuel: nome/project_ref do
+      Supabase Free de desenvolvimento para persistência real
+      (migração aplicada, pgTAP, RLS comportamental, concorrência,
+      upload/download sintéticos) e a primeira execução real da
+      limpeza contra o bucket; nome do Cloudflare Pages só para
+      validação hospedada posterior. Sem conta nova, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"
     status: "aguardando"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Parcial nomeada (não concluída) sobre a main 0227c9a9. PRs
+      Parcial nomeada (não concluída) sobre a main 3f2fddb3. PRs
       abertos conferidos antes de escrever: #627 VTX-093, #625
       VTX-154, #624 VTX-081 e #622 VTX-160, áreas disjuntas; o
       #622 declara a VTX-083 aguardando e as minutas dele não

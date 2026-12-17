@@ -1155,14 +1155,14 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 109
-  status: a fazer
+  status: concluído
   tamanho: M
-  entregavel: 'vtx-acompanhamento/web/'
+  entregavel: 'docs/evidencias/vtx-093-metricas-custos-alertas-2026-12-17.md'
   depende_de:
   - VTX-091
   - VTX-092
   - VTX-118
-  notas: 'Vazão, lead time, retrabalho, CI, cota de tokens, planos ativos. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Vazão, lead time, retrabalho, CI, cota de tokens, planos ativos. Concluída com evidência sintética em 2026-12-17: aba Métricas, custos e alertas no vtx-acompanhamento (PR #15, HEAD final 8508e421 sobre main ff643832 após correção do revisor no comando de build do README, CI preview-and-generator-tests success nessa HEAD, veredito da revisão independente e merge 1c0180d3 no acompanhamento) com vazão média, lead time mediano ponderado e p85 máximo, retrabalho, sucesso de CI, custo no período e por projeto, cota de tokens global, planos ativos com renovação e alertas derivados dos limiares da fonte, somente leitura; fixture sintética demo-*, contrato e evidência naquele repositório e docs/evidencias/vtx-093-metricas-custos-alertas-2026-12-17.md aqui. Limites nomeados fora do aceite: publicação protegida e teste negativo seguem na VTX-096 (parcial, dono Samuel), fonte com dado real só atrás do Access, VTX-091 segue parcial nomeada e a reconciliação da VTX-118 segue parcial nomeada em PR próprio. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-094
   titulo: 'Plataforma: uso real por uma semana e decisão continuar ou pivotar'
   fase: F11
@@ -1672,6 +1672,18 @@ tarefas:
     concorrência, upload/download sintéticos) e a limpeza física de órfãos;
     Cloudflare Pages só para validação hospedada posterior. Sem chaves no
     chat, custo, produção ou dado pessoal.
+    Incremento de 2026-12-17 (frente ChatGPT citou PR antigo #500 sem
+    avançar; produtor subagente de Devi): limpeza física de órfãos
+    implementada em templates/api/src/armazenamento/limpeza-orfaos.ts
+    (planejamento dry-run fail-closed com retenção mínima de 2h15 e
+    padrão de 24h, lote até 1.000, execução só com confirmação explícita
+    pela dependência service_role, idempotente), testes sintéticos e
+    contrato, template api 1.11.0, evidência em
+    docs/evidencias/vtx-154-limpeza-orfaos-2026-12-17.md. VTX-154 segue
+    parcial nomeada: execução real da limpeza e persistência real
+    dependem do nome/project_ref do Supabase Free de desenvolvimento
+    (dono Samuel); Cloudflare Pages só para validação hospedada. Sem
+    conta nova, custo, publicação, segredo ou dado real.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
@@ -1746,7 +1758,7 @@ tarefas:
   depende_de:
   - VTX-031
   - VTX-083
-  notas: 'IA como "Assistente de Modelagem e Extração de Dados"; projetista responde pelo projeto; arquivos tratados como dados pessoais; encarregado (DPO). Rascunho pelo papel jurídico; publicação exige aprovação do Samuel e recomenda revisão por advogado. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'IA como "Assistente de Modelagem e Extração de Dados"; projetista responde pelo projeto; arquivos tratados como dados pessoais; encarregado (DPO). Rascunho pelo papel jurídico; publicação exige aprovação do Samuel e recomenda revisão por advogado. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Incremento 2026-12-17 (parcial nomeada): minutas preliminares e mapa de dados em projects/plataforma-projetos/docs/juridico/ (evidência docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md), não aprovadas/não vigentes/não publicadas e sem parecer jurídico; VTX-160 segue aguardando VTX-031/VTX-083, revisão por advogado e aprovação expressa do Samuel para publicar/adotar.'
 - id: VTX-161
   titulo: 'Programa alpha com 5 a 10 projetistas'
   fase: F13
