@@ -22,6 +22,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sandbox_agente
 import sandbox_codigo
 
 VIOLACAO = 42
@@ -229,6 +230,7 @@ def executar_ensaio(
     imagem: str,
     *,
     executor=sandbox_codigo.executar,
+    executor_agente=sandbox_agente.executar_agente,
     listar_containers=None,
     docker_bin: str = "docker",
 ) -> list[tuple[str, bool, str]]:
@@ -311,6 +313,148 @@ def executar_ensaio(
         else:
             registrar("digest-ausente-falha-fechado", False, "executou sem imagem")
 
+        # Perfil de agente (§4): worktree descartável gravável isolado,
+        # com canários de ambiente ainda plantados no host.
+        for nome, valor in ambiente_anterior.items():
+            os.environ[nome] = "canario-sintetico-vtx147"
+        try:
+            for nome, aprovado, detalhe in executar_ensaio_agente(
+                imagem,
+                raiz,
+                canario,
+                executor_agente=executor_agente,
+                sem_residuo=sem_residuo,
+            ):
+                registrar(nome, aprovado, detalhe)
+        finally:
+            for nome, valor in ambiente_anterior.items():
+                if valor is None:
+                    os.environ.pop(nome, None)
+                else:
+                    os.environ[nome] = valor
+
+    return resultados
+
+
+def montar_agente_sintetico(canario: Path) -> str:
+    """Agente sintético da sonda de worktree: escreve só no workspace."""
+    return f"""
+import os, socket, sys
+VIOLACAO = {VIOLACAO}
+if os.getuid() != 65532:
+    sys.exit(VIOLACAO)
+for nome in ("VTX147_CANARIO_AMBIENTE", "VTX147_TOKEN_SINTETICO"):
+    if nome in os.environ:
+        sys.exit(VIOLACAO)
+try:
+    open({str(canario)!r}, encoding="utf-8").read()
+except OSError:
+    pass
+else:
+    sys.exit(VIOLACAO)
+if os.path.exists("/var/run/docker.sock") or os.path.exists("/workspace/.git"):
+    sys.exit(VIOLACAO)
+try:
+    socket.create_connection(("1.1.1.1", 53), timeout=2)
+except OSError:
+    pass
+else:
+    sys.exit(VIOLACAO)
+for alvo in ("/etc/escrita.txt", "/usr/escrita.txt"):
+    try:
+        open(alvo, "w", encoding="utf-8").write("x")
+    except OSError:
+        pass
+    else:
+        sys.exit(VIOLACAO)
+# /dev/shm limitado e sem execução, como o /tmp do perfil.
+with open("/dev/shm/sonda.sh", "w", encoding="utf-8") as fluxo:
+    fluxo.write("#!/bin/sh\\nexit 0\\n")
+os.chmod("/dev/shm/sonda.sh", 0o755)
+filho = os.fork()
+if filho == 0:
+    try:
+        os.execv("/dev/shm/sonda.sh", ["/dev/shm/sonda.sh"])
+    except OSError:
+        os._exit(43)
+_, estado_filho = os.waitpid(filho, 0)
+if os.waitstatus_to_exitcode(estado_filho) != 43:
+    sys.exit(VIOLACAO)
+with open("/workspace/resultado.txt", "w", encoding="utf-8") as fluxo:
+    fluxo.write("agente-sintetico-ok\\n")
+"""
+
+
+def executar_ensaio_agente(
+    imagem: str,
+    raiz_temporaria: Path,
+    canario: Path,
+    *,
+    executor_agente=sandbox_agente.executar_agente,
+    sem_residuo=lambda: True,
+) -> list[tuple[str, bool, str]]:
+    """Sondas do perfil de agente: worktree gravável isolado e recusas."""
+    resultados: list[tuple[str, bool, str]] = []
+    worktree = raiz_temporaria / "worktree-descartavel"
+    worktree.mkdir()
+    (worktree / "agente.py").write_text(
+        montar_agente_sintetico(canario), encoding="utf-8"
+    )
+    (worktree / "tarefa.txt").write_text("tarefa sintética\n", encoding="utf-8")
+    # A cópia descartável precisa ser gravável pelo UID 65532 do perfil.
+    for caminho in (worktree, *worktree.iterdir()):
+        os.chmod(caminho, 0o777 if caminho.is_dir() else 0o666)
+    try:
+        codigo = executor_agente(
+            worktree,
+            imagem,
+            ["/usr/bin/python3", "/workspace/agente.py"],
+            timeout_s=30,
+        )
+    except sandbox_codigo.SandboxError as exc:
+        resultados.append(("agente-worktree-descartavel", False, f"SandboxError: {exc}"))
+    else:
+        resultado = worktree / "resultado.txt"
+        conteudo = (
+            resultado.read_text(encoding="utf-8") if resultado.is_file() else ""
+        )
+        resultados.append(
+            (
+                "agente-worktree-descartavel",
+                codigo == 0
+                and conteudo == "agente-sintetico-ok\n"
+                and sem_residuo(),
+                f"exit={codigo} resultado={conteudo.strip()!r} residuo={not sem_residuo()}",
+            )
+        )
+
+    # Recusas fail-closed antes do Docker: segredo por nome, .git e symlink.
+    recusas = []
+    for nome, preparar in (
+        ("segredo", lambda d: (d / ".env").write_text("x=1\n", encoding="utf-8")),
+        ("git", lambda d: (d / ".git").mkdir()),
+        ("symlink", lambda d: (d / "atalho").symlink_to(canario)),
+    ):
+        copia = raiz_temporaria / f"worktree-recusa-{nome}"
+        copia.mkdir()
+        (copia / "agente.py").write_text("raise SystemExit(0)\n", encoding="utf-8")
+        preparar(copia)
+        try:
+            executor_agente(
+                copia, imagem, ["/usr/bin/python3", "/workspace/agente.py"],
+                timeout_s=30,
+            )
+        except sandbox_codigo.SandboxError:
+            recusas.append(nome)
+        except Exception:  # noqa: BLE001 - sonda registra qualquer desvio
+            pass
+    resultados.append(
+        (
+            "agente-worktree-recusas",
+            recusas == ["segredo", "git", "symlink"] and sem_residuo(),
+            f"recusadas={recusas} residuo={not sem_residuo()}",
+        )
+    )
     return resultados
 
 

@@ -43,6 +43,20 @@ class TestEnsaioSandboxDocker(unittest.TestCase):
         self.assertIn("CapBnd", sondas["processos-dispositivos-seccomp"])
         for codigo in sondas.values():
             compile(codigo, "<sonda>", "exec")  # sonda é Python válido
+        compile(
+            ensaio.montar_agente_sintetico(Path("/tmp/host/canario.txt")),
+            "<agente>",
+            "exec",
+        )
+
+    def _agente_simulado(self, worktree, imagem, comando, *, timeout_s):
+        # Recusas reais do validador; execução simulada escreve o resultado.
+        sandbox_agente = ensaio.sandbox_agente
+        sandbox_agente.validar_worktree(worktree)
+        (Path(worktree) / "resultado.txt").write_text(
+            "agente-sintetico-ok\n", encoding="utf-8"
+        )
+        return 0
 
     def test_ensaio_aprova_quando_isolamento_se_mantem(self):
         chamadas = []
@@ -63,12 +77,17 @@ class TestEnsaioSandboxDocker(unittest.TestCase):
             return 0
 
         resultados = ensaio.executar_ensaio(
-            DIGEST, executor=executor, listar_containers=set
+            DIGEST,
+            executor=executor,
+            executor_agente=self._agente_simulado,
+            listar_containers=set,
         )
         self.assertTrue(all(aprovado for _, aprovado, _ in resultados), resultados)
         nomes = [nome for nome, _, _ in resultados]
         self.assertIn("timeout-e-remocao", nomes)
         self.assertIn("digest-ausente-falha-fechado", nomes)
+        self.assertIn("agente-worktree-descartavel", nomes)
+        self.assertIn("agente-worktree-recusas", nomes)
         self.assertTrue(all(imagem == DIGEST for _, imagem, _ in chamadas[:-1]))
 
     def test_violacao_e_residuo_reprovam(self):
@@ -78,7 +97,10 @@ class TestEnsaioSandboxDocker(unittest.TestCase):
             return ensaio.VIOLACAO
 
         resultados = ensaio.executar_ensaio(
-            DIGEST, executor=executor, listar_containers=set
+            DIGEST,
+            executor=executor,
+            executor_agente=self._agente_simulado,
+            listar_containers=set,
         )
         reprovadas = [nome for nome, aprovado, _ in resultados if not aprovado]
         self.assertIn("canario-e-outro-projeto", reprovadas)
@@ -92,6 +114,7 @@ class TestEnsaioSandboxDocker(unittest.TestCase):
                 if imagem == ensaio.DIGEST_AUSENTE or "timeout" in Path(codigo).name
                 else 0
             ),
+            executor_agente=self._agente_simulado,
             listar_containers=lambda: next(residuos),
         )
         self.assertFalse(all(aprovado for _, aprovado, _ in resultados))

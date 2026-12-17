@@ -1,6 +1,6 @@
 # Sandbox local para código de IA e agentes
 
-> VTX-147 · F13 · Base técnica liberada pela decisão A2-2026-002. Dependências internas VTX-020 e VTX-109 concluídas. Este documento define o padrão; não afirma que o runtime dos editores já esteja forçado a usá-lo.
+> VTX-147 · F13 · Base técnica liberada pela decisão A2-2026-002. Dependências internas VTX-020 e VTX-109 concluídas. Este documento define o padrão e os runners que o impõem quando invocados; não afirma que o runtime dos editores já esteja forçado a usá-lo.
 
 ## 1. Objetivo e limite de confiança
 
@@ -32,7 +32,7 @@ timeout --signal=TERM --kill-after=5s 30s docker run \
   --ulimit nofile=64:64 --ulimit fsize=16777216:16777216 --ulimit core=0:0 \
   --env=HOME=/tmp --env=PATH=/usr/bin:/bin \
   --env=PYTHONNOUSERSITE=1 --env=PYTHONDONTWRITEBYTECODE=1 \
-  --pids-limit=64 --memory=256m --cpus=1 \
+  --pids-limit=64 --memory=256m --memory-swap=256m --shm-size=16m --cpus=1 \
   --user=65532:65532 \
   --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777 \
   --mount type=bind,src="$SANDBOX_DIR",dst=/workspace,readonly \
@@ -46,7 +46,7 @@ O exemplo é para código Python e pressupõe que a imagem aprovada contenha `/u
 - `--network=none`: sem interface de rede externa.
 - `--read-only`, mount somente leitura e tmpfs efêmero: sem escrita no host; `/tmp` tem 16 MiB.
 - usuário não root, capabilities removidas e `no-new-privileges`.
-- limites fixos de 30 s, 256 MiB, 1 CPU e 64 processos; descritores (64), tamanho de arquivo (16 MiB) e core dump (0) também têm teto.
+- limites fixos de 30 s, 256 MiB, 1 CPU e 64 processos; descritores (64), tamanho de arquivo (16 MiB) e core dump (0) também têm teto. Swap desligado (`--memory-swap` igual à memória) e `/dev/shm` limitado ao tamanho do tmpfs.
 - ambiente mínimo explícito (`HOME=/tmp`, `PATH` fechado, sem site-packages do usuário): nada é herdado do ambiente do host e variáveis da imagem não redirecionam `HOME`/`PATH`.
 - `--log-driver=none`: a saída do código não confiável não vai para o log do daemon; namespaces de IPC e cgroup privados.
 - `--pull=never` + digest: nenhuma resolução/download de imagem no caminho de execução.
@@ -82,15 +82,31 @@ O perfil de agente é distinto do scratch de código: preparar um **worktree des
 - Contêiner descartável com usuário não root, rootfs somente leitura, workspace da tarefa como único mount gravável, tmpfs limitado, CPU/memória/processos/tempo limitados, capabilities removidas e `no-new-privileges`.
 - O contêiner não recebe credenciais Git nem faz push/merge. A integração e operações Git autorizadas continuam no host, sob os gates de PR e revisão independente.
 
-**Limite atual:** este perfil é prescritivo. A configuração de Cursor/VS Code e a execução real dos agentes ainda não foram forçadas/ensaiadas neste PR. Não afirmar que os agentes já rodam isolados.
+### Runner de agente
+
+O wrapper executável `scripts/sandbox_agente.py` impõe este perfil quando invocado pelo operador:
+
+```bash
+VTX_SANDBOX_IMAGE='repositorio@sha256:<64 hex>' \
+  python scripts/sandbox_agente.py --worktree /caminho/copia-descartavel \
+    -- /usr/bin/python3 /workspace/agente.py
+```
+
+O runner:
+- valida a cópia descartável antes de chamar o Docker e falha fechado: diretório real (não symlink, não a raiz nem a home), sem `.git`, `.ssh`, `.gnupg`, `.aws`, `.env*` (inclusive `.env.example`), `.netrc`, `.git-credentials`, `.npmrc`, `.pypirc`, `credentials.json`, chaves `id_*` (exceto `.pub`) nem arquivos `.pem`/`.key`/`.p12`/`.pfx`; sem symlink nem arquivo especial; somente arquivos regulares, até 10.000 arquivos, 512 MiB no total e 64 MiB por arquivo. A validação é por nome/caminho conhecido — não prova que um arquivo com outro nome não contenha segredo;
+- exige o comando como argv com executável absoluto dentro da imagem e recusa shell como comando (`sh`, `bash` e afins): invoca-se a ferramenta direta, sem comando montado a partir de texto gerado;
+- monta somente a cópia validada como único mount gravável em `/workspace`, com o mesmo isolamento do runner de código (rede desligada, rootfs somente leitura, UID 65532, capabilities removidas, `no-new-privileges`, ambiente mínimo sem herança, log do daemon desligado, namespaces privados, swap desligado) e limites de agente: 1 GiB de memória, 2 CPUs, 128 processos, tmpfs e `/dev/shm` de 64 MiB, 256 descritores, arquivo de até 64 MiB e timeout de até 900 s (padrão 300 s). A cópia precisa ser gravável pelo UID 65532 (propriedade/permissões ajustadas só na cópia descartável);
+- não repassa stdout/stderr do agente: o resultado é o exit code e os arquivos alterados na cópia, que o operador confere como diff no host antes de qualquer integração. Sem `.git` nem credenciais, o contêiner não faz push/merge.
+
+**Limite atual:** o mecanismo é executável e ensaiado no CI com agente sintético (seção 5), mas a imposição no runtime Cursor/VS Code e a execução de um agente real ainda não foram forçadas/ensaiadas — isso é o piloto VTX-279, na máquina de Samuel, e exige a imagem aprovada para o host. Não afirmar que os agentes já rodam isolados por padrão.
 
 ## 5. Testes e evidência
 
-O teste de contrato em `tests/test_sandbox_codigo_ia.py` verifica dependências, controles documentais e limites. `tests/test_sandbox_execucao.py` cobre o runner com Docker simulado: digest, scratch de arquivo único, flags restritivas, falha fechada e tentativa de remoção por timeout. Os testes simulados são verificação estática da montagem do comando; **não** executam Docker nem provam isolamento do kernel.
+O teste de contrato em `tests/test_sandbox_codigo_ia.py` verifica dependências, controles documentais e limites. `tests/test_sandbox_execucao.py` cobre o runner de código com Docker simulado: digest, scratch de arquivo único, flags restritivas, falha fechada e tentativa de remoção por timeout. `tests/test_sandbox_agente.py` cobre o runner de agente com Docker simulado: único mount gravável, flags e limites de agente, recusas de segredo/`.git`/symlink/home/comando inseguro antes do Docker e remoção por timeout. Os testes simulados são verificação estática da montagem do comando; **não** executam Docker nem provam isolamento do kernel.
 
-O ensaio real contra Docker Engine roda no CI (`.github/workflows/vtx-147-ensaio-sandbox.yml`, em PR que toca o runner, na `main` e semanal): a imagem é construída localmente no job a partir do Python do runner, sem pull de imagem alguma, e `scripts/ensaiar_sandbox_docker.py` executa sondas sintéticas pelo runner — execução básica como UID 65532, arquivo-canário do host e diretório de outro projeto inacessíveis, socket do Docker ausente, rede desligada, escrita restrita (rootfs/workspace somente leitura, `/tmp` noexec limitado), capabilities removidas com `no-new-privileges`, limites de memória/processos/CPU no cgroup, ambiente sem herança de canários plantados no host, namespace de PID próprio sem dispositivos do host, seccomp em modo filtro com bounding set de capabilities zerado, tetos de descritores/arquivo/core dump, timeout com remoção do contêiner sem resíduo e falha fechada com digest ausente. O resultado de cada run fica no log do job; sonda reprovada reprova o run.
+O ensaio real contra Docker Engine roda no CI (`.github/workflows/vtx-147-ensaio-sandbox.yml`, em PR que toca o runner, na `main` e semanal): a imagem é construída localmente no job a partir do Python do runner, sem pull de imagem alguma, e `scripts/ensaiar_sandbox_docker.py` executa sondas sintéticas pelo runner — execução básica como UID 65532, arquivo-canário do host e diretório de outro projeto inacessíveis, socket do Docker ausente, rede desligada, escrita restrita (rootfs/workspace somente leitura, `/tmp` noexec limitado), capabilities removidas com `no-new-privileges`, limites de memória/processos/CPU no cgroup, ambiente sem herança de canários plantados no host, namespace de PID próprio sem dispositivos do host, seccomp em modo filtro com bounding set de capabilities zerado, tetos de descritores/arquivo/core dump, timeout com remoção do contêiner sem resíduo e falha fechada com digest ausente. O mesmo job ensaia o perfil de agente com agente sintético em worktree descartável: escreve somente no workspace (resultado conferido no host), canário do host e socket inacessíveis, sem `.git`, rede desligada, ambiente sem herança, escrita fora do workspace recusada, `/dev/shm` sem execução e recusas fail-closed de cópia com `.env`, `.git` ou symlink antes do Docker. O resultado de cada run fica no log do job; sonda reprovada reprova o run.
 
-Ainda pendem, nomeados: imagem aprovada para uso operacional no host de Samuel (o ensaio usa imagem construída no job, não uma imagem de produção aprovada); ensaio de um agente real em worktree descartável; e impor o wrapper ao runtime Cursor/VS Code, o que exige integração e decisão operacional próprias (piloto VTX-279). VTX-147 permanece em andamento até esses itens; o ensaio de CI prova o perfil do runner, não que os agentes já rodam isolados.
+Ainda pendem, nomeados: imagem aprovada para uso operacional no host de Samuel (o ensaio usa imagem construída no job, não uma imagem de produção aprovada); ensaio de um agente real (não sintético) em worktree descartável com essa imagem; e impor o wrapper ao runtime Cursor/VS Code, o que exige integração e decisão operacional próprias (piloto VTX-279). VTX-147 permanece em andamento até esses itens; o ensaio de CI prova os perfis dos runners, não que os agentes já rodam isolados por padrão.
 
 ## 6. Referências
 

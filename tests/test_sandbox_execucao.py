@@ -55,7 +55,8 @@ class TestSandboxExecucao(unittest.TestCase):
         for flag in (
             "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
             "--security-opt=no-new-privileges:true", "--pids-limit=64",
-            "--memory=256m", "--cpus=1", "--user=65532:65532",
+            "--memory=256m", "--memory-swap=256m", "--shm-size=16m",
+            "--cpus=1", "--user=65532:65532",
             "--log-driver=none", "--ipc=private", "--cgroupns=private",
             "nofile=64:64", "fsize=16777216:16777216", "core=0:0",
             "--env=HOME=/tmp", "--env=PATH=/usr/bin:/bin",
