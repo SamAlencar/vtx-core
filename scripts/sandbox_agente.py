@@ -223,34 +223,34 @@ _SEPARADORES_VARIANTE = ("-", "_", "+", "~", "=")
 # disfarçada do nome conhecido e expõem o mesmo conteúdo.
 _HOMOGLIFOS = str.maketrans(
     {
-        "\u0430": "a",  # а cirílico
-        "\u03b1": "a",  # α grego
-        "\u0441": "c",  # с cirílico
-        "\u03f2": "c",  # ϲ grego
-        "\u0501": "d",  # ԁ cirílico
-        "\u0435": "e",  # е cirílico
-        "\u0454": "e",  # є cirílico
-        "\u0261": "g",  # ɡ latino
-        "\u04bb": "h",  # һ cirílico
-        "\u0456": "i",  # і cirílico
-        "\u03b9": "i",  # ι grego
-        "\u0458": "j",  # ј cirílico
-        "\u03ba": "k",  # κ grego
-        "\u04cf": "l",  # ӏ cirílico
-        "\u03bc": "m",  # μ grego
-        "\u03b7": "n",  # η grego
-        "\u043e": "o",  # о cirílico
-        "\u03bf": "o",  # ο grego
-        "\u0440": "p",  # р cirílico
-        "\u03c1": "p",  # ρ grego
-        "\u0455": "s",  # ѕ cirílico
-        "\u03c4": "t",  # τ grego
-        "\u03c5": "u",  # υ grego
-        "\u03bd": "v",  # ν grego
-        "\u0445": "x",  # х cirílico
-        "\u03c7": "x",  # χ grego
-        "\u0443": "y",  # у cirílico
-        "\u03b3": "y",  # γ grego
+        "\u0430": "a",
+        "\u03b1": "a",
+        "\u0441": "c",
+        "\u03f2": "c",
+        "\u0501": "d",
+        "\u0435": "e",
+        "\u0454": "e",
+        "\u0261": "g",
+        "\u04bb": "h",
+        "\u0456": "i",
+        "\u03b9": "i",
+        "\u0458": "j",
+        "\u03ba": "k",
+        "\u04cf": "l",
+        "\u03bc": "m",
+        "\u03b7": "n",
+        "\u043e": "o",
+        "\u03bf": "o",
+        "\u0440": "p",
+        "\u03c1": "p",
+        "\u0455": "s",
+        "\u03c4": "t",
+        "\u03c5": "u",
+        "\u03bd": "v",
+        "\u0445": "x",
+        "\u03c7": "x",
+        "\u0443": "y",
+        "\u03b3": "y",
     }
 )
 
@@ -377,7 +377,7 @@ def _nome_conhecido(minusculo: str) -> bool:
     if any(
         sufixo + separador in minusculo
         for sufixo in _SUFIXOS_PROIBIDOS
-        for separador in (".",) + _SEPARADORES_VARIANTE
+        for separador in (".", *_SEPARADORES_VARIANTE)
     ):
         return True
     if minusculo.startswith("id_") and not minusculo.endswith(".pub"):
