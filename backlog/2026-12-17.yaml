@@ -2906,6 +2906,36 @@ tarefas:
       custo, publicação, segredo, dado real ou pessoal ou mudança
       administrativa; só sintético. Produtor não revisa nem mescla o
       próprio PR; branch congelada após abrir.
+  - id: VTX-057
+    titulo: "Regras por assunto com globs: testes e APIs"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação sobre a main 9d3781a9ec51b8bda58c559f7a2bcb673f9465fd:
+      mestre em a fazer defasado; status efetivo concluído desde o diário
+      2026-12-11 (PR #89 mesclado, squash 97b7a5e), ROADMAP de pendentes
+      sem a tarefa e nenhuma decisão sobre ela. Lacunas reais de uso por
+      agentes fechadas neste pacote: os globs não alcançavam testes
+      .mjs/.js/.jsx/.cjs e .spec fora de .ts, harness e2e, lib/http do
+      template web, src/contrato e gerador/OpenAPI do template de API nem
+      route handlers fora de app/api (varredura da árvore: 320 de 330
+      arquivos de teste alcançados antes, 330 de 330 depois, negativos
+      conferidos); e a regra dizia só use dado fictício, sem mandar
+      montar em tempo de execução valor sintético com formato de
+      credencial, nunca como literal (lacuna observada na VTX-206, com o
+      scanner de segredos varrendo o histórico inteiro). Correção nas
+      quatro superfícies espelhadas com os mesmos globs (raiz, versão do
+      cliente VTX-236 e espelhos Copilot VTX-238), contrato ampliado em
+      tests/test_regras_assunto_testes_api.py (8 testes) e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-057-fechamento-testes-api-2026-12-17.md.
+      ROADMAP sem diff esperado: status efetivo, título e entregável não
+      mudam (paridade do gerador no gate qualidade). Ruff indisponível
+      local e suíte completa só no CI, declarado. Uso real no editor é o
+      piloto VTX-279. Sem A2 executada, custo, publicação, segredo, dado
+      real ou pessoal ou mudança administrativa; só sintético. Produtor
+      não revisa nem mescla o próprio PR; branch congelada após abrir.
   - id: VTX-058
     titulo: "Regras por assunto com globs: frontend/mobile e segurança"
     area: "Integração Cursor"
