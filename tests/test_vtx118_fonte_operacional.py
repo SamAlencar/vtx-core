@@ -98,6 +98,17 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertEqual(revisor[0]["resultado"], "aprovado")
         self.assertEqual(revisor[0]["sucesso_fluxo"]["ci"], "verde")
         self.assertEqual(revisor[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
+        self.assertEqual(
+            ids.count("2026-12-17-vtx-118-produtor-endurecimento-fonte"), 1
+        )
+        self.assertEqual(
+            ids.count("2026-12-17-vtx-091-revisor-reconciliacao"), 1
+        )
+        diario = (
+            RAIZ / "backlog" / "2026-12-17.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertEqual(diario.count("- id: VTX-118"), 1)
+        self.assertEqual(diario.count("- id: VTX-091"), 1)
 
 
 if __name__ == "__main__":
