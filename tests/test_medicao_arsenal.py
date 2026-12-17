@@ -671,7 +671,7 @@ class TestEndurecimento2FailClosedVTX076(unittest.TestCase):
             "chave de acesso = valor-sintetico",
             "token de acesso: valor-sintetico",
             "contato [at] exemplo [dot] com",
-            "ｓｅｎｈａ＝valor-sintetico",
+            "\uff53\uff45\uff4e\uff48\uff41\uff1dvalor-sintetico",
             "sénha=valor-sintetico",
         ):
             with self.subTest(texto=texto):
@@ -681,7 +681,7 @@ class TestEndurecimento2FailClosedVTX076(unittest.TestCase):
                 )
                 self.assertTrue(validar_registro_acesso(registro))
         # Caminho fullwidth/seletor de variação divide a frequência.
-        for caminho in ("ｋnowledge/INDEX.md", "knowledge/INDEX.md\ufe0f"):
+        for caminho in ("\uff4bnowledge/INDEX.md", "knowledge/INDEX.md\ufe0f"):
             registro = _registro(
                 arquivos=[{"caminho": caminho, "tipo": "knowledge",
                            "uso": "consultado", "utilidade": "util"}]
