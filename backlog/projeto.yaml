@@ -3556,12 +3556,20 @@ tarefas:
   prioridade: 135
   status: aguardando
   tamanho: M
-  entregavel: docs/evidencias + runbook de rotação do token
+  entregavel: docs/evidencias/vtx-308-ensaio-e-rotacao-2026-12-17.md + docs/runbooks/rotacao-token-canal-decisoes.md
   depende_de:
   - VTX-305
   - VTX-306
   notas: >-
-    Aceite: ensaio com decisão sintética ponta a ponta, teste de e-mail não
-    autorizado e de decisão adulterada, runbook de rotação e revogação do
-    token dedicado. Motivo de aguardando: depende da função de servidor e
-    do cartão na plataforma.
+    Parcial nomeada: harness sintético local e runbook de rotação/revogação
+    entregues; cobre registro sintético válido, e-mail não autorizado e
+    contexto/registro adulterado contra o validador offline VTX-304.
+    Declaração de reuso e evidência em
+    docs/evidencias/vtx-308-ensaio-e-rotacao-2026-12-17.md.
+    Ensaio E2E real segue bloqueado, dono Samuel: VTX-305 (token dedicado
+    de escopo mínimo criado e guardado como segredo na Cloudflare, função
+    de servidor validando Access e abrindo PR) e VTX-306 (desenho final
+    aprovado por Samuel e cartão integrado à plataforma). Não executar
+    rotação real, provisionamento, deploy ou revogação nesta parcial.
+    Sem token, segredo, dado pessoal, publicação, custo ou mudança
+    administrativa.
