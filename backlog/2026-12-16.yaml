@@ -206,6 +206,24 @@ tarefas:
       andamento. ROADMAP somente pelo gerador oficial
       scripts/gerar_roadmap.py. Sem A2, custo, conta, segredo, dado
       pessoal ou publicação. Produtor não mescla.
+      Rodada 2026-12-16 (base b7117ef2, 38 pendentes): conferido pela
+      API que o med-hub (main 63a61fff, sem PR aberto) não tinha
+      .cursor/environment.json; fechado o que dependia do vtx-core —
+      template de produto templates/web-next/.cursor/environment.json
+      (2.1.0, Node 24 fail-closed, npm ci + typecheck + test, egress só
+      registry.npmjs.org, sem segredo/e2e), validador por perfis
+      vtx-core/web-next, 10 testes locais OK, ruff limpo, simulações
+      locais dos dois install (uv sync 44 pacotes + smoke verde;
+      npm ci 432 pacotes em 18s, Node v24.22.1), evidência em
+      docs/evidencias/vtx-062-ambiente-produto-2026-12-16.md com
+      declaração de reuso e registro de frequência de acesso.
+      Parcial nomeada mantida: falta o environment.json entrar no
+      med-hub por PR revisado e Samuel criar o ambiente na conta
+      Cursor dele (imagem Node 24, segredo só por ele no cofre, A2) e
+      despachar a prova do PR verde sem intervenção; sem isso a
+      VTX-062 segue em andamento. ROADMAP só pelo gerador oficial
+      (paridade, 38 pendentes). Sem A2 executado, custo, conta,
+      segredo, dado pessoal ou publicação. Produtor não mescla.
 
   - id: VTX-256
     titulo: "Ciclo de vida do cliente: suporte, manutenção e offboarding"

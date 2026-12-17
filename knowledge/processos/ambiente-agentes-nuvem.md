@@ -1,8 +1,10 @@
 # Ambiente dos agentes de nuvem
 
 > Processos · VTX-062 · Revisado em 2026-12-16
-> Configuração: `.cursor/environment.json`, validada por
-> `scripts/validar_ambiente_nuvem.py` e `tests/test_ambiente_nuvem.py`.
+> Configuração: `.cursor/environment.json` (núcleo) e
+> `templates/web-next/.cursor/environment.json` (produto), validadas por
+> `scripts/validar_ambiente_nuvem.py` (perfis `vtx-core` e `web-next`) e
+> `tests/test_ambiente_nuvem.py`.
 
 ## 1. O que está configurado
 
@@ -24,6 +26,29 @@ Pré-condição da imagem base: Python 3.12 ou superior já presente (o
 `pyproject.toml` exige `>=3.12`). Se a imagem não trouxer, o `install`
 falha fechado em vez de baixar interpretador de origem fora da lista de
 egress — a correção é trocar a imagem base, não abrir a rede.
+
+### Perfil de produto (`web-next`, base do med-hub)
+
+O template `templates/web-next/.cursor/environment.json` replica o padrão
+para o produto Node, validado com `--perfil web-next`:
+
+| Campo | Valor | Por quê |
+|---|---|---|
+| `baseInstall` | confere Node 24 (`test` fail-closed) | `engines` 24.x e `.nvmrc` 24 do template |
+| `install` | `npm ci && npm run typecheck && npm test` | Idempotente, só o lockfile decide versões |
+| `disableAllMcpServers` | `true` | MCP vazio (VTX-282), igual ao núcleo |
+| `egressAllowlist` | só `registry.npmjs.org` | Único índice que o `npm ci` usa |
+| `enable_testing`/`terminals`/`ports` | `false`/ausentes | Sem computer use nem processo longo |
+
+Pré-condição da imagem base: Node 24 já presente; sem ele o
+`baseInstall` falha fechado em vez de baixar runtime fora da lista de
+egress — a correção é trocar a imagem, não abrir a rede. O e2e com
+Playwright fica fora do `install` de propósito: ele baixa navegador de
+domínio fora da lista, então segue provado no CI do GitHub, não no
+ambiente de nuvem. Conferido em 2026-12-16: o repositório do med-hub
+ainda **não** tem `.cursor/environment.json` (main `63a61fff`), ou seja,
+nem o arquivo do produto existe lá — copiar este template ajustando o
+`name` para o do produto é o passo 1 do protocolo da seção 4.
 
 ## 2. Segredos: só pelo nome, nunca pelo valor
 
@@ -61,9 +86,12 @@ Critério de aceite original da VTX-062: um agente de nuvem abre um PR
 verde no repositório do med-hub sem intervenção. O que este repositório
 entrega é a metade que depende dele; a prova real segue o protocolo:
 
-1. Samuel cria o ambiente na conta Cursor dele apontando para o
-   `environment.json` do repositório do produto (o do med-hub replica
-   este padrão trocando o `install` pelo do template do produto).
+1. O `environment.json` do produto entra no repositório do med-hub
+   (cópia de `templates/web-next/.cursor/environment.json` com o `name`
+   do produto, por PR revisado) e Samuel cria o ambiente na conta
+   Cursor dele apontando para esse arquivo, confirmando imagem base
+   com Node 24. Criar conta/ambiente e qualquer segredo é dele (A2);
+   nenhum agente faz isso por ele.
 2. Despacha uma tarefa pequena e fechável, com aceite completo, sem
    segredo e sem decisão A2 embutida.
 3. O agente instala pelo lockfile, produz, roda ruff e a suíte e abre o

@@ -1,5 +1,10 @@
 # Changelog — template web-next
 
+## 2.1.0 — 2026-12-16
+
+- Ambiente de agente de nuvem (VTX-062): novo `.cursor/environment.json` no schema oficial do Cursor — Node 24 conferido fail-closed no `baseInstall`, `install` idempotente `npm ci && npm run typecheck && npm test`, MCP desligado, egress `network_settings_only` só para `registry.npmjs.org`, sem segredo embutido e sem e2e no install (Playwright baixa navegador fora da lista; e2e segue no CI). Validado pelo perfil `web-next` de `scripts/validar_ambiente_nuvem.py` do vtx-core.
+- Para projetos existentes (ex.: med-hub), copiar o arquivo para `.cursor/environment.json` ajustando o `name` para o do produto e registrar o perfil próprio antes de usar; nenhum projeto gerado é atualizado automaticamente.
+
 ## 2.0.0 — 2026-12-16
 
 - Orquestração de LLM completa no harness (VTX-148): novo `transmitirTextoAgente` (`src/agentes/harness/streaming-texto.ts`) com `streamText` só para texto, sem tools/efeitos e sem fallback/retry após emissão parcial; retry transitório com jitter e `Retry-After`; limite `maxTokensSaida`.

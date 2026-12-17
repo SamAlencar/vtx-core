@@ -218,9 +218,10 @@
     },
     "web": {
       "diretorio": "web-next",
-      "versao": "2.0.0",
+      "versao": "2.1.0",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
+        ".cursor/environment.json",
         ".cursor/rules/agentes.mdc",
         ".cursor/rules/api.mdc",
         ".cursor/rules/economia-de-contexto.mdc",
