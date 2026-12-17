@@ -1297,3 +1297,21 @@ tarefas:
       Sem A2 executada, custo, publicação, segredo, dado real ou
       pessoal ou mudança administrativa. Produtor não mescla nem
       revisa o próprio PR.
+
+  - id: VTX-248
+    titulo: "Previsão de conclusão por fase e geral no ROADMAP (otimista e realista)"
+    area: "Gestão"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Complemento de rastreabilidade em 2026-12-17; não reabre nem
+      duplica a implementação concluída no PR #504. Revalidação da main
+      confirmou VTX-248 concluída, testes de throughput/dia ativo/zero/
+      múltiplas conclusões/IDs repetidos/ciclo e subtotal fora dos pilotos
+      F11/F13 no ROADMAP com base 17/12/2026. A evidência original recebeu
+      declaração explícita de reuso e complemento de escopo temporal da
+      frequência: o registro desta execução é declarado, não uma
+      reconstrução dos acessos de 15/12. Ver docs/evidencias/
+      vtx-248-previsao-roadmap-2026-12-15.md e frequência em
+      registro/frequencia-acesso/2026-12.jsonl. ROADMAP não alterado:
+      status efetivo e entradas do gerador não mudaram.

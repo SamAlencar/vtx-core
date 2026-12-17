@@ -58,3 +58,54 @@ do ROADMAP real passa a exigir a linha. Método atualizado em
   aproximado como 2 unidades até a decomposição.
 - Calibração do método contra prazo real é a VTX-030, não alterada.
 - Sem A2, custo, conta nova, segredo, dado pessoal, publicação ou deploy.
+
+---
+
+## Complemento de rastreabilidade — 2026-12-17
+
+Revalidação somente-leitura pela API GitHub da main vigente (base deste
+complemento): a VTX-248 permanece `concluído` no mestre. O PR #504 está
+fechado e mesclado; seu pacote contém a implementação do subtotal
+executável fora dos pilotos F11/F13, testes e regeneração oficial do
+ROADMAP. A main atual já exibe a previsão com data-base 17/12/2026 e a
+linha "Fora dos pilotos (F11/F13), só executáveis".
+
+A suíte existente `tests/test_previsao_backlog.py` cobre explicitamente:
+dia ativo sem conclusão (zero no denominador), dia sem atividade,
+múltiplas conclusões no mesmo dia, ID repetido contado uma vez, ciclos
+rejeitados com IDs, tarefas versus unidades, subtotal fora dos pilotos e
+paridade do ROADMAP versionado com o gerador. O aceite funcional original
+não foi reaberto nem duplicado.
+
+### Declaração de reuso
+
+- **Reaproveitados:** `scripts/arsenal/medir_uso.py` e seu validador
+  `validar_registro_acesso` para manter o formato já adotado; o registro
+  JSONL existente e o esquema da VTX-076; esta evidência original como
+  fonte canônica; o diário atual como trilha da reconciliação.
+- **Consultados:** `backlog/projeto.yaml`, `backlog/2026-12-15.yaml`,
+  `knowledge/ROADMAP.md`, `knowledge/gestao/estimativas.md`,
+  `scripts/previsao_backlog.py`, `scripts/gerar_roadmap.py`,
+  `tests/test_previsao_backlog.py` e o README/esquema da frequência.
+- Não foi criado instrumento paralelo, copiado código externo ou feito
+  clone. A lógica de previsão e o gerador oficial permanecem os já
+  entregues no PR #504.
+
+### Frequência de acesso
+
+A conferência do JSONL mensal não encontrou registro anterior da VTX-248.
+Para não fabricar histórico, este complemento registra somente a execução
+de rastreabilidade de 17/12/2026 como `origem: declarado`; não reconstrói
+os acessos históricos da implementação de 15/12. Registro:
+`2026-12-17-vtx-248-produtor-rastreabilidade` em
+`registro/frequencia-acesso/2026-12.jsonl`.
+
+### ROADMAP e limites
+
+Nenhum campo de status, tamanho, prioridade ou dependência foi alterado
+neste complemento; por isso o ROADMAP gerado vigente foi preservado sem
+edição manual nem regeneração artificial. A paridade continua protegida
+por `test_roadmap_versionado_corresponde_ao_gerador`. Previsões continuam
+estimativas, não compromissos. Sem A2, custo, publicação, segredo, dado
+pessoal ou mudança administrativa.
+
