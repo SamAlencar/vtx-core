@@ -61,6 +61,7 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         self.assertTrue((RAIZ / "knowledge/gestao/estimativas.md").is_file())
         self.assertIn("Horas do Samuel (à parte)", self.template)
         self.assertIn("nunca um ponto só", self.template)
+        self.assertIn("PERT total deve ser recalculado", self.template)
 
     def test_template_tem_campos_e_checklist(self):
         self.assertGreaterEqual(self.template.count("{{"), 10)
@@ -78,24 +79,28 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         secao = self.evidencia.split("### 7. Estimativa em horas", 1)[1].split("### 8.", 1)[0]
         linhas = _linhas_estimativa(secao)
         self.assertGreaterEqual(len(linhas), 4)
-        somas = [0.0, 0.0, 0.0, 0.0]
+        somas = [0.0, 0.0, 0.0]
         for celulas in linhas:
             otimista, provavel, pessimista, pert = (_numero(c) for c in celulas[2:6])
             self.assertLessEqual(otimista, provavel)
             self.assertLessEqual(provavel, pessimista)
             self.assertAlmostEqual(pert, round((otimista + 4 * provavel + pessimista) / 6, 1), places=1)
-            for indice, valor in enumerate((otimista, provavel, pessimista, pert)):
+            self.assertIn("Três pontos", celulas[6])
+            for indice, valor in enumerate((otimista, provavel, pessimista)):
                 somas[indice] += valor
         total = next(linha for linha in self.evidencia.splitlines() if "Total de horas de execução" in linha)
         celulas_total = [c.strip() for c in total.strip("|").split("|")]
         for indice, soma in enumerate(somas):
-            self.assertAlmostEqual(_numero(celulas_total[2 + indice]), round(soma, 1), places=1)
+            self.assertAlmostEqual(_numero(celulas_total[2 + indice]), soma, places=1)
+        pert_total = round((somas[0] + 4 * somas[1] + somas[2]) / 6, 1)
+        self.assertAlmostEqual(_numero(celulas_total[5]), pert_total, places=1)
+        self.assertIn("65,0", celulas_total[5])
         self.assertIn(f"{int(somas[1])} a {int(somas[2])} horas de execução", self.evidencia)
 
-    def test_revisao_do_samuel_pendente_nomeada(self):
-        self.assertIn("revisão do Samuel", self.evidencia)
-        self.assertIn("segue pendente e nomeada", self.evidencia)
-        self.assertIn("parcial nomeada", self.evidencia)
+    def test_revisao_independente_ocorre_no_pr_sem_bloquear_abertura(self):
+        self.assertIn("revisão independente no PR", self.evidencia)
+        self.assertIn("não é pré-condição para sua abertura", self.evidencia)
+        self.assertIn("permanece `em andamento` até a revisão independente", self.evidencia)
 
 
 if __name__ == "__main__":

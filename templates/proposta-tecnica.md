@@ -56,7 +56,7 @@ Decisões do cliente necessárias antes ou durante a execução, com o marco em 
 
 ## 7. Estimativa em horas
 
-Três pontos por entregável (otimista `a`, provável `m`, pessimista `b`), com PERT `E = (a + 4m + b) / 6` apenas para somar a faixa; o número comunicado é a faixa provável–pessimista, nunca um ponto só. Trabalho com histórico comparável usa a classe de referência do método interno em vez de três pontos, e a base usada fica registrada na última coluna.
+Três pontos por entregável (otimista `a`, provável `m`, pessimista `b`), com PERT `E = (a + 4m + b) / 6` apenas para somar a faixa; o número comunicado é a faixa provável–pessimista, nunca um ponto só. Trabalho com histórico comparável usa a classe de referência do método interno em vez de três pontos, e a base usada fica registrada na última coluna. Arredonde o PERT de cada linha para uma casa decimal; o PERT total deve ser recalculado sobre as somas não arredondadas de `a`, `m` e `b`, não pela soma dos PERTs já arredondados.
 
 | # | Entregável | Otimista (h) | Provável (h) | Pessimista (h) | PERT (h) | Base da estimativa |
 |---|---|---|---|---|---|---|
