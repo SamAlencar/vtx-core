@@ -367,7 +367,7 @@ def _cabecalho_bundle(caminho: Path) -> dict[str, str] | None:
                 sha, _, ref = texto.partition(" ")
                 tamanho_sha = 64 if formato == "sha256" else 40
                 if (
-                    not re.fullmatch(r"[0-9a-f]{%d}" % tamanho_sha, sha)
+                    not re.fullmatch(rf"[0-9a-f]{{{tamanho_sha}}}", sha)
                     or set(sha) == {"0"}
                     or not (ref == "HEAD" or ref.startswith("refs/"))
                     or ref in refs
