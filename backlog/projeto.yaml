@@ -2787,12 +2787,12 @@ tarefas:
   fase: F1
   area: Processo
   prioridade: 15
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: knowledge/processos/handoff.md + validador
   depende_de:
   - VTX-087
-  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Handoff hoje é convenção em prosa; definir campos obrigatórios (dono, artefato, critério de saída, dúvidas) com validador. Aceite: handoff sem campo obrigatório falha no validador e os prompts da VTX-239 passam a citar o schema. Parcial nomeado VTX-253-P1: contrato explícito e validador fail-closed, testes negativos por campo, prompts executar-tarefa/revisar-pr integrados. VTX-253 permanece em andamento até diário/ROADMAP gerado e revisão independente aprovar a HEAD final.'
+  notas: 'Origem: análise de lacunas aprovada pelo Samuel em 12/12/2026. Handoff hoje é convenção em prosa; definir campos obrigatórios (dono, artefato, critério de saída, dúvidas) com validador. Aceite: handoff sem campo obrigatório falha no validador e os prompts da VTX-239 passam a citar o schema. Parcial nomeado VTX-253-P1: contrato explícito e validador fail-closed, testes negativos por campo, prompts executar-tarefa/revisar-pr integrados. VTX-253 permanece em andamento até diário/ROADMAP gerado e revisão independente aprovar a HEAD final. Reconciliação formal em 2026-12-17: o fechamento já estava mesclado e o diário de 2026-12-15 registrava concluído (evidência docs/evidencias/vtx-253-fechamento-2026-12-15.md), com status efetivo concluído e fora do ROADMAP de pendentes, mas o mestre seguia defasado em em andamento; mestre reconciliado para concluído, diário de 2026-12-17 com uma entrada e teste de contrato tests/test_vtx253_reconciliacao.py, evidência em docs/evidencias/vtx-253-reconciliacao-2026-12-17.md. VTX-253 concluída com evidência, sujeita a CI verde e veredito independente na HEAD final exata antes do merge sequencial.'
 - id: VTX-254
   titulo: 'Evals da operação de agentes'
   fase: F8

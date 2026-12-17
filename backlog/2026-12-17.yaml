@@ -864,3 +864,34 @@ tarefas:
       (status, título e entregável inalterados), paridade do gerador a
       conferir na revisão. Sem A2 executada, custo, publicação,
       segredo, dado real/pessoal ou mudança administrativa.
+
+  - id: VTX-253
+    titulo: "Schema de handoff entre agentes validável"
+    area: "Processo"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação formal do fechamento sobre a main cf02e035 do
+      vtx-core (único PR aberto ao produzir: #645 VTX-187, área
+      disjunta, não tocado). O aceite já estava entregue e mesclado:
+      schema Draft 2020-12 knowledge/processos/handoff.schema.json,
+      documento knowledge/processos/handoff.md, validador fail-closed
+      scripts/validar_handoff.py (handoff sem campo obrigatório
+      falha, com teste negativo por campo) e os cinco prompts da
+      VTX-239 citando schema e comando de validação; diário de
+      2026-12-15 já registrava concluído e o status efetivo já era
+      concluído, fora do ROADMAP de pendentes. O que faltava era só o
+      mestre, defasado em em andamento: reconciliado para concluído
+      sem apagar o histórico, com teste de contrato
+      tests/test_vtx253_reconciliacao.py (mestre e status efetivo,
+      uma entrada concluído nos diários de 2026-12-15 e 2026-12-17,
+      aceite do schema/validador/prompts). Evidência com declaração
+      de reuso em docs/evidencias/vtx-253-reconciliacao-2026-12-17.md
+      e frequência do produtor registrada. ROADMAP sem diff esperado
+      (status efetivo, título e entregável inalterados), paridade do
+      gerador oficial a conferir no gate de qualidade. Ruff
+      indisponível no ambiente do produtor (declarado; lint do CI na
+      HEAD exata). Sem A2 executada, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa. VTX-253 concluída com
+      evidência, sujeita a CI verde e veredito independente na HEAD
+      final exata. Produtor não mescla nem revisa o próprio PR.
