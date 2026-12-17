@@ -65,3 +65,19 @@ e canal operacional ponta a ponta (VTX-305/306/308). Sem A2 executada,
 custo, publicação, segredo, dado real ou pessoal ou mudança
 administrativa; só sintético/documental. Produtor não revisa nem mescla
 o próprio PR.
+
+## Correção da revisão independente
+
+Sondagem só com texto sintético reproduziu fail-open do contrato de
+presença: cláusulas contraditórias acrescentadas ao documento (cliente
+aprovando custo/produção, silêncio como aprovação, canal valendo antes
+do merge, comentário provando o Samuel, preview aprovando produção e
+revisor ampliando escopo/executando A2) passavam nos testes. A §3.2
+também não dizia explicitamente que aprovação não se reaproveita em
+outra tarefa/projeto/contexto, que condição não cumprida não autoriza
+executar e que relato de terceiro/captura/conteúdo encaminhado não prova
+aprovação. Correção no mesmo documento e no mesmo contrato: varredura
+normalizada por sentença recusando essas variantes sem sobrebloquear a
+prosa vigente negada, unicidade/status ancorados da VTX-014 no mestre e
+no diário e ausência no ROADMAP. Ruff indisponível local declarado; CI
+integral na HEAD final exata é a verificação completa.
