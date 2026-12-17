@@ -419,4 +419,38 @@ describe("endurecimento VTX-149 (2026-12-17)", () => {
     const envelope = cifrarChaveByok("premium", multilinha, chaveMestra, contexto);
     expect(decifrarChaveByok("premium", envelope, chaveMestra, contexto)).toBe(multilinha);
   });
+
+  it("revisão: documento em outra grafia/embutido, extra em uso/estado/herdado e chave invisível", () => {
+    // Documento sintético com dígito verificador válido em separadores
+    // permitidos além de ponto/hífen, ou embutido com prefixo/sufixo.
+    for (const referencia of [
+      "123:456:789:09",
+      "123_456_789_09",
+      "123+456+789+09",
+      "ref-12345678909",
+      "usr.123.456.789.09",
+      "https://exemplo.invalid/usuario",
+    ]) {
+      expect(() => criarRegistroUso({ ...base, usuarioRef: referencia })).toThrow(
+        "referência opaca",
+      );
+    }
+    const usoExtra = { tokensEntrada: 10, tokensSaida: 5, prompt: "texto" } as never;
+    expect(() => totalizarTokens(usoExtra)).toThrow("campo não suportado");
+    const estadoExtra = {
+      limiteTokens: 100,
+      consumidosTokens: 0,
+      reservadosTokens: 0,
+      chave: "sintetica",
+    } as never;
+    expect(() => reservarFranquia(estadoExtra, 10)).toThrow("campo não suportado");
+    expect(() => concluirReserva(estadoExtra, 0, 0)).toThrow("campo não suportado");
+    const herdado = Object.assign(Object.create({ prompt: "texto" }), base);
+    expect(() => criarRegistroUso(herdado)).toThrow("campo não suportado");
+    for (const chave of ["abc\u200Bdef", "abc\u202Edef", "abc\uFEFFdef", "abc\u00A0def"]) {
+      expect(() => cifrarChaveByok("premium", chave, chaveMestra, contexto)).toThrow(
+        "caracteres de controle",
+      );
+    }
+  });
 });

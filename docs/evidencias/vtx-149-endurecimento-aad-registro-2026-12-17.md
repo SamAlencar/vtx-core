@@ -96,6 +96,23 @@ e BYOK em vez de duplicado. Nenhum módulo novo foi criado.
   rodados localmente (sem dependências instaladas neste ambiente);
   declarado — CI integral na HEAD exata é a evidência completa.
 
+## Correção do revisor independente (2026-12-17)
+
+Sondagem adversarial sintética do revisor contra a HEAD do produtor
+reproduziu variantes do mesmo mecanismo ainda abertas: documento com
+dígito verificador válido em separadores `:`/`_`/`+` ou embutido com
+prefixo/sufixo (`ref-<documento>`) e URL passavam como referência
+opaca; campo extra era ignorado no uso de tokens e no estado da
+franquia e, herdado enumerável, também em registro/contexto/envelope;
+chave do provedor aceitava invisível/bidi/espaço unicode interno.
+Correção nos mesmos módulos, sem ampliar escopo: documento conferido
+por segmento de dígitos/separadores, `://` recusado, campo extra
+recusado também em uso/estado e quando herdado, leitura única do
+cache na totalização e chave do provedor sem invisível/bidi/espaço
+unicode, com regressão Vitest sintética. Referência legítima de
+configuração (`provedor/modelo.v2:2026-12-17`), reserva/conclusão
+normais e chave multilinha seguem aceitos na sondagem do revisor.
+
 ## Limites e governança
 
 Limites inalterados, dono produto adotante/Samuel: adaptador real de

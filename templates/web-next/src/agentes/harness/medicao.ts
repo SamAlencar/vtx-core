@@ -57,6 +57,11 @@ export function recusarCamposExtras(
   rotulo: string,
 ): void {
   const nomes = Object.getOwnPropertyNames(objeto);
+  // Enumerável herdado também é campo presente (Object.create com prompt
+  // ou chave em claro ao lado do contrato não passa por não ser próprio).
+  for (const nome in objeto) {
+    if (!nomes.includes(nome)) nomes.push(nome);
+  }
   if (
     Object.getOwnPropertySymbols(objeto).length > 0 ||
     nomes.some((nome) => !permitidos.includes(nome))
@@ -105,12 +110,23 @@ export function referenciaOpaca(valor: string, campo: string): string {
     throw new TypeError(campo + " é obrigatório.");
   }
   const texto = valor.trim();
-  if (texto.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._:/+-]*$/.test(texto)) {
+  if (
+    texto.length > 128 ||
+    texto.includes("://") ||
+    !/^[A-Za-z0-9][A-Za-z0-9._:/+-]*$/.test(texto)
+  ) {
     throw new TypeError(campo + " deve ser uma referência opaca sem espaços.");
   }
-  const digitos = texto.replace(/[.\-/]/g, "");
-  if (/^\d{11}$/.test(digitos) || /^\d{14}$/.test(digitos)) {
-    if (documentoComDigitoValido(digitos)) {
+  // Documento em qualquer grafia com os separadores permitidos (inclusive
+  // `:`, `_` e `+`) ou embutido com prefixo/sufixo ("ref-<documento>"):
+  // cada segmento de dígitos/separadores com 11 ou 14 dígitos e dígito
+  // verificador válido é documento, não referência opaca.
+  for (const segmento of texto.match(/[0-9]+(?:[._:/+-][0-9]+)*/g) ?? []) {
+    const digitos = segmento.replace(/\D/g, "");
+    if (
+      (digitos.length === 11 || digitos.length === 14) &&
+      documentoComDigitoValido(digitos)
+    ) {
       throw new TypeError(campo + " deve ser uma referência opaca, não um documento.");
     }
   }
@@ -143,13 +159,19 @@ function timestampUtc(valor: string, campo: string): string {
   return texto;
 }
 
+const CAMPOS_USO = ["tokensEntrada", "tokensSaida", "tokensEntradaCache"] as const;
+const CAMPOS_ESTADO = ["limiteTokens", "consumidosTokens", "reservadosTokens"] as const;
+
 export function totalizarTokens(uso: UsoTokens): number {
   exigirObjeto(uso, "uso de tokens");
+  recusarCamposExtras(uso, CAMPOS_USO, "uso de tokens");
   const entrada = inteiroNaoNegativo(uso.tokensEntrada, "tokensEntrada");
   const saida = inteiroNaoNegativo(uso.tokensSaida, "tokensSaida");
   // Cache omitido (undefined) é zero; null é defeito do chamador, não omissão.
+  // Leitura única: getter não troca o valor entre a checagem e a validação.
+  const cacheBruto = uso.tokensEntradaCache;
   const cache = inteiroNaoNegativo(
-    uso.tokensEntradaCache === undefined ? 0 : uso.tokensEntradaCache,
+    cacheBruto === undefined ? 0 : cacheBruto,
     "tokensEntradaCache",
   );
   if (cache > entrada) {
@@ -224,6 +246,7 @@ export function reservarFranquia(
   estimativaTokens: number,
 ): ResultadoReserva {
   exigirObjeto(estado, "estado da franquia");
+  recusarCamposExtras(estado, CAMPOS_ESTADO, "estado da franquia");
   const limiteTokens = inteiroNaoNegativo(estado.limiteTokens, "limiteTokens");
   const consumidosTokens = inteiroNaoNegativo(estado.consumidosTokens, "consumidosTokens");
   const reservadosTokens = inteiroNaoNegativo(estado.reservadosTokens, "reservadosTokens");
@@ -250,6 +273,7 @@ export function concluirReserva(
   usoRealTokens: number,
 ): { estado: EstadoFranquia; pausada: boolean; excedeuReserva: boolean } {
   exigirObjeto(estado, "estado da franquia");
+  recusarCamposExtras(estado, CAMPOS_ESTADO, "estado da franquia");
   const limiteTokens = inteiroNaoNegativo(estado.limiteTokens, "limiteTokens");
   const consumidosTokens = inteiroNaoNegativo(estado.consumidosTokens, "consumidosTokens");
   const reservadosTokens = inteiroNaoNegativo(estado.reservadosTokens, "reservadosTokens");

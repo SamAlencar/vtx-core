@@ -1590,7 +1590,11 @@ tarefas:
     2.1.1 e evidência em
     docs/evidencias/vtx-149-endurecimento-aad-registro-2026-12-17.md.
     Limites do produto adotante inalterados. Sem A2 novo, custo, conta,
-    segredo, dado pessoal ou publicação.
+    segredo, dado pessoal ou publicação. Revisão independente em
+    2026-12-17 fechou variantes do mesmo mecanismo (documento em outra
+    grafia/embutido e URL como referência, campo extra em uso/estado e
+    herdado, chave do provedor com invisível/bidi) com regressão
+    sintética; status concluído mantido.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-150

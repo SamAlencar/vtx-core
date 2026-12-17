@@ -2110,3 +2110,12 @@ tarefas:
       publicação, segredo, dado real ou pessoal ou mudança
       administrativa; só sintético. Produtor não revisa nem mescla o
       próprio PR; branch congelada após abrir.
+      Revisão independente: sondagem sintética reproduziu variantes do
+      mesmo mecanismo (documento em separadores `:`/`_`/`+` ou
+      embutido e URL como referência opaca, campo extra ignorado em
+      uso/estado da franquia e herdado em registro/contexto/envelope,
+      chave do provedor com invisível/bidi/espaço unicode); correção
+      nos mesmos módulos com regressão Vitest sintética, evidência e
+      frequência do revisor, sem sobrebloqueio de referência de
+      configuração nem de chave multilinha. Status concluído mantido;
+      limites do produto adotante inalterados.

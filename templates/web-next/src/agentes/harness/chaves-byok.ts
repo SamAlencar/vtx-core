@@ -75,11 +75,14 @@ function validarChaveProvedor(chaveProvedor: string): string {
   if (chaveProvedor.trim() !== chaveProvedor) {
     throw new TypeError("A chave do provedor não pode ter espaços nas pontas.");
   }
-  // Controle interno (NUL, ESC, DEL, C1), caractere de substituição e
-  // surrogate solto são colagem defeituosa ou decodificação mutilada;
-  // quebra de linha e tabulação seguem aceitas para chave multilinha.
+  // Controle interno (NUL, ESC, DEL, C1), invisível/bidi, espaço unicode,
+  // caractere de substituição e surrogate solto são colagem defeituosa ou
+  // decodificação mutilada; quebra de linha e tabulação seguem aceitas
+  // para chave multilinha.
   if (
-    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFFFD]/.test(chaveProvedor) ||
+    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00A0\u00AD\u061C\u1680\u180E\u2000-\u200F\u2028\u2029\u202A-\u202E\u202F\u205F\u2060-\u2064\u2066-\u2069\u3000\uFEFF\uFFFD]/.test(
+      chaveProvedor,
+    ) ||
     /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(
       chaveProvedor,
     )
