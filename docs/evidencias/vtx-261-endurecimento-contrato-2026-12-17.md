@@ -62,11 +62,29 @@ no checklist do template:
 A proposta simulada mesclada passa no contrato endurecido sem alteração:
 nenhum número, nome ou seção dela mudou.
 
+## Correção do revisor independente
+
+Sondagem adversarial só com sintético sobre a primeira versão dos padrões
+reproduziu variantes que ainda passavam: preço/custo/valor com qualificador
+(`preço total: 10000`, `custo total de 5000`, `valor final: 3000`), código de
+moeda (`USD 1000`, `1000 USD`), quantia composta por extenso (`cinco mil e
+quinhentos reais`), símbolo com extenso (`R$ mil`), `investimento: dez mil`,
+`reais 1000` e `10k reais`; placeholder em caixa baixa ou outra grafia
+(`[a confirmar]`, `[PENDENTE]`, `FIXME`, `[[preencher]]`, `a definir`); e
+linha de tabela sem espaços (`|5|...`) escondendo o entregável da
+correspondência, com célula extra na estimativa sem conferência de largura.
+Correção no mesmo contrato: padrões monetários e de placeholder ampliados
+sem disparar nos textos vigentes, linha de tabela com espaços opcionais,
+largura exata de 7 células na estimativa e teste de regressão das variantes
+(10 testes). A main avançou durante a revisão (PRs #674/#675 mesclados):
+sincronização em união sem reversão de diário, mestre e frequência.
+
 ## Verificação
 
-- `tests/test_proposta_tecnica.py`: 9/9 local sobre os arquivos da main com
-  o pacote aplicado; as 9 mutações sintéticas acima (incluindo entregável
-  em dois marcos e hora zero) recusadas.
+- `tests/test_proposta_tecnica.py`: 9/9 local do produtor e 10/10 local do
+  revisor sobre os arquivos da main com o pacote aplicado; as mutações
+  sintéticas acima (incluindo entregável em dois marcos e hora zero)
+  recusadas.
 - Ruff indisponível localmente e suíte completa não rodada localmente
   (declarado); CI integral na HEAD exata do PR é o gate.
 - Sem A2 executada, custo, publicação, segredo, dado real ou pessoal ou

@@ -27,25 +27,45 @@ SECOES = (
 )
 
 
-# Valor monetário em qualquer formato: símbolo com número, número com moeda
-# por extenso, quantia por extenso e preço/valor/investimento/custo com número.
+# Palavra-número por extenso, para quantia monetária sem dígito.
+_NUMERO_EXTENSO = (
+    r"(?:um|uma|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|"
+    r"treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|"
+    r"trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|"
+    r"duzentos|duzentas|trezentos|trezentas|quatrocentos|quatrocentas|"
+    r"quinhentos|quinhentas|seiscentos|seiscentas|setecentos|setecentas|"
+    r"oitocentos|oitocentas|novecentos|novecentas|mil|milhão|milhões|"
+    r"bilhão|bilhões)"
+)
+
+# Valor monetário em qualquer formato: símbolo ou código de moeda com número
+# ou quantia por extenso, número com moeda, quantia composta por extenso e
+# preço/valor/investimento/custo (com qualificador) com número ou extenso.
 # A palavra isolada (fronteira declarada) não é valor e não dispara.
 PADROES_MONETARIOS = (
-    r"(?:R\$|US\$|U\$|\$|€|£)\s*\d",
-    r"\d[\d.,]*\s*(?:reais|dólares|dolares|euros|libras)\b",
-    r"\b(?:mil|milhão|milhões|bilhão|bilhões)\s+(?:de\s+)?(?:reais|dólares|euros)\b",
-    r"\b(?:preço|valor|investimento|custo)\s*(?::|de)\s*(?:R\$|US\$|\$|€|£)?\s*\d",
+    r"(?:R\$|US\$|U\$|\$|€|£|\bUSD|\bEUR|\bBRL)\s*(?:\d|" + _NUMERO_EXTENSO + r"\b)",
+    r"\d[\d.,]*k?\s*(?:reais|dólares|dolares|euros|libras|USD|EUR|BRL)\b",
+    r"\b(?:" + _NUMERO_EXTENSO + r"|e|de)(?:\s+(?:" + _NUMERO_EXTENSO + r"|e|de))*"
+    r"\s+(?:reais|dólares|dolares|euros)\b",
+    r"\b(?:reais|dólares|dolares|euros)\s+\d",
+    r"\b(?:preço|valor|investimento|custo)(?:\s+(?:total|final|estimado|aproximado))?"
+    r"\s*(?::|de)\s*(?:R\$|US\$|\$|€|£)?\s*(?:\d|" + _NUMERO_EXTENSO + r"\b)",
 )
 
 # Placeholder restante em qualquer grafia comum, não só o campo do template.
 PADROES_PLACEHOLDER = (
     r"\{\{",
     r"\}\}",
-    r"\[A CONFIRMAR",
+    r"(?i)\[a confirmar",
+    r"(?i)\[pendente",
     r"\bTODO\b",
+    r"\bFIXME\b",
     r"\bTBD\b",
     r"\bXXX+\b",
     r"<[^>\n]+>",
+    r"\[\[",
+    r"(?i)\ba confirmar\b",
+    r"(?i)\ba definir\b",
     r"\blorem\b",
 )
 
@@ -88,7 +108,8 @@ def _celulas(linha: str) -> list[str]:
 def _linhas_estimativa(texto: str) -> list[list[str]]:
     linhas = []
     for linha in texto.splitlines():
-        if re.match(r"\| \d+ \|", linha):
+        # Espaços opcionais: linha sem espaços não esconde o entregável.
+        if re.match(r"\| ?\d+ ?\|", linha):
             linhas.append(_celulas(linha))
     return linhas
 
@@ -144,6 +165,7 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         self.assertGreaterEqual(len(linhas), 4)
         somas = [0.0, 0.0, 0.0]
         for celulas in linhas:
+            self.assertEqual(len(celulas), 7, celulas)
             otimista, provavel, pessimista, pert = (_numero(c) for c in celulas[2:6])
             self.assertGreater(otimista, 0)
             self.assertLessEqual(otimista, provavel)
@@ -200,6 +222,32 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
                 _numero(invalido)
         self.assertEqual(_numero("6,3"), 6.3)
         self.assertEqual(_numero("**65,0**"), 65.0)
+
+    def test_padroes_recusam_variantes_monetarias_e_placeholder(self):
+        # Variantes sintéticas que passavam na primeira versão dos padrões.
+        monetarios = (
+            "preço total: 10000",
+            "custo total de 5000",
+            "valor final: 3000",
+            "USD 1000",
+            "1000 USD",
+            "cinco mil e quinhentos reais",
+            "R$ mil",
+            "investimento: dez mil",
+            "reais 1000",
+            "10k reais",
+        )
+        for texto in monetarios:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_MONETARIOS), texto
+            )
+        placeholders = ("[a confirmar]", "[PENDENTE]", "FIXME", "[[preencher]]", "a definir")
+        for texto in placeholders:
+            self.assertTrue(
+                any(re.search(padrao, texto) for padrao in PADROES_PLACEHOLDER), texto
+            )
+        # Linha de tabela sem espaços continua conferida, não escondida.
+        self.assertEqual(len(_linhas_estimativa("|5|Extra|1|2|3|2,0|Três pontos|")), 1)
 
     def test_revisao_independente_ocorre_no_pr_sem_bloquear_abertura(self):
         self.assertIn("revisão independente no PR", self.evidencia)
