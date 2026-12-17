@@ -99,3 +99,22 @@ real, nenhum validador do tek-catalog e nenhuma decisão final nesta
 entrega — restante nomeado acima com donos. Sem custo, publicação/deploy,
 segredo, dado real ou pessoal, mudança administrativa ou A2 novo.
 Produtor não mescla nem revisa o próprio PR.
+
+## Revisão independente (2026-12-17)
+
+Revisor conferiu a HEAD despachada `6cd8f40b` (CI 20/22): os dois
+vermelhos (`qualidade`/`ci-required`) são o Gitleaks do histórico
+completo com 4 achados, todos falsos positivos sintéticos externos ao
+diff deste PR — dois valores de teste da VTX-081 readicionados pelo
+commit de restauração de árvore do PR #696 e dois cabeçalhos sintéticos
+da VTX-302 de commit do PR #701, conforme diagnóstico registrado pela
+coordenação. Correção do revisor, sem ampliar escopo e sem
+`gitleaks:allow`: união dos fingerprints exatos dos dois conjuntos no
+`.gitleaksignore` e fonte do teste da VTX-081 montando os dois valores
+em tempo de execução (mesmos valores, sem literal completo; a fonte da
+VTX-302 já monta em tempo de execução). Nenhum segredo real envolvido.
+Sondagem do revisor sobre o mecanismo entregue (pós-condição, grupos
+como conjunto, referência completa, texto armazenável) não encontrou
+variante aberta; testes puros do diff reexecutados localmente 11/11
+(ruff e IfcOpenShell ausentes nesta máquina, declarados; gate é o CI).
+VTX-152 segue parcial nomeada, restante e donos inalterados.
