@@ -9,7 +9,7 @@ configuração administrativa foi alterada.
 
 ## Aceite conferido antes de escrever
 
-- Backlog mestre na `main` `6aeddeaa`: VTX-172, "Revisão obrigatória
+- Backlog mestre na `main` `fd07fc56`: VTX-172, "Revisão obrigatória
   antes do merge (auditoria P0 item 6)", status `aguardando`,
   entregável `.github/pull_request_template.md + .github/CODEOWNERS +
   knowledge/processos/governanca-e-aprovacoes.md`. A nota antiga dizia

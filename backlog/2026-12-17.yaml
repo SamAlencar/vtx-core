@@ -444,6 +444,34 @@ tarefas:
       oficial scripts/gerar_roadmap.py e validação de CI. Sem nova A2,
       custo, publicação, contato com terceiros, segredo ou dado real.
       Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-203
+    titulo: "Template de app Expo (só quando houver cliente de app)"
+    area: "Templates"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main f1e06241
+      (VTX-252 mesclada durante a produção e preservada), sem PR
+      aberto duplicando a tarefa no vtx-core nem nos produtos.
+      Pacote executável de preparação entregue inteiro em
+      templates/app-expo/ 1.0.0, quinto esqueleto inventariado:
+      Expo SDK 58, React Native 0.88.2, React 19.3.1, TypeScript
+      strict, Expo Router, tela e componente sintéticos, lógica
+      pura com teste de exemplo, eas.json só com o perfil preview
+      como modelo (sem conta, projeto EAS ou projectId real),
+      README com passo a passo e limites, CI do template com
+      lint, typecheck e testes, bootstrap --tipo app-expo e jobs
+      app-expo/app-expo-gerado no CI do vtx-core. Teste de
+      contrato tests/test_vtx203_template_app_expo.py e evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-203-template-app-expo-2026-12-17.md.
+      Falta, com donos: demanda real de cliente de app
+      (Samuel/comercial) e build de preview EAS em conta real
+      com aprovação A2 (Samuel), incluindo gerar o projectId e
+      registrar o artefato; produção, lojas e OTA são decisões
+      novas. ROADMAP somente pelo gerador oficial. Sem A2
+      executado, custo, publicação, conta nova, segredo ou dado
+      real. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-158
     titulo: "Páginas públicas de portfólio com SEO"
     area: "Engenharia"
@@ -487,7 +515,7 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Parcial nomeada (não concluída) sobre a main 6aeddeaa do
+      Parcial nomeada (não concluída) sobre a main fd07fc56 do
       vtx-core; nenhum PR aberto duplicava a tarefa (#633 VTX-158,
       #634 VTX-162, #635 VTX-203 e #636 VTX-252 em áreas disjuntas).
       Aceite conferido no mestre: entregável

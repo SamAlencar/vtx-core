@@ -1,0 +1,13 @@
+node_modules/
+.expo/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+# Fluxo gerenciado do Expo: android/ e ios/ nascem do prebuild a partir do
+# app.json. Versionar código nativo próprio exige ADR (ver docs/arquitetura.md).
+/android
+/ios

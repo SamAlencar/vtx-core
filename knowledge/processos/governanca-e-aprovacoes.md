@@ -104,7 +104,7 @@ nomeado), e `.github/CODEOWNERS` declara o dono das áreas sensíveis
 (`.github/`, backlog, registros e as regras de aprovação/merge).
 
 Estado administrativo conferido pela API em 2026-12-17 sobre a `main`
-`6aeddeaa`: o ruleset ativo "Proteção da main" (29515867) exige PR,
+`fd07fc56`: o ruleset ativo "Proteção da main" (29515867) exige PR,
 bloqueia deleção e non-fast-forward e exige os checks `unittest`,
 `lint-python`, `qualidade` e `ci-required`; mas ainda tem
 `required_approving_review_count=0`, `require_code_owner_review=false`,
