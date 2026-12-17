@@ -20,7 +20,8 @@ Confira, na HEAD exata do PR:
 1. CI verde em todos os jobs obrigatórios, nessa HEAD.
 2. Diff dentro do escopo da tarefa; entregável, testes e diário coerentes com o aceite.
 3. Nenhum segredo, credencial ou dado pessoal no diff; nenhum caminho citado inexistente.
-4. Classe de risco: regra/permissão/ferramenta de agente pede etiqueta "precisa do Samuel"; produção, dinheiro, comunicação externa e dado pessoal são A2 do Samuel, não do revisor; achou um desses sem aprovação registrada, reprove e escale.
+4. Registro de frequência de acesso do produtor presente e válido em `registro/frequencia-acesso/AAAA-MM.jsonl`, com lacunas declaradas; registre também a sua execução de revisão (papel revisor) no mesmo arquivo. Sem registro, a entrega está incompleta.
+5. Classe de risco: regra/permissão/ferramenta de agente pede etiqueta "precisa do Samuel"; produção, dinheiro, comunicação externa e dado pessoal são A2 do Samuel, não do revisor; achou um desses sem aprovação registrada, reprove e escale.
 
 Entregue o veredito como comentário no PR, primeira linha no formato de veredito de `knowledge/processos/porta-para-producao.md`, citando a HEAD exata revisada entre crases. Ressalva aplicada pelo autor pede veredito novo na HEAD nova.
 

@@ -10,6 +10,7 @@
 5. **Humano no controle.** Samuel aprova escopo, publicação em produção, gastos e qualquer comunicação externa.
 6. **Contexto mínimo.** Cada agente carrega só a definição do seu papel, o artefato de entrada e os documentos da base que a tarefa pede.
 7. **Contrato entre fatias tem dono.** Antes de despachar frentes paralelas que vão se costurar, o Orquestrador nomeia o dono do contrato entre fatias e registra o contrato como artefato (lição da retrospectiva do piloto VTX-051, VTX-052).
+8. **Acesso a arquivo é registrado.** Cada execução declara os arquivos consultados/reaproveitados e as lacunas encontradas (VTX-076, decisão de Samuel em 2026-12-16); frequência sem registro não é inferida.
 
 A stack de cada tipo de projeto está na [matriz ferramenta × fluxo](../ferramentas/README.md#matriz).
 
@@ -93,6 +94,8 @@ aplicável ao diff:
       falha fechada, inclusive conhecendo os ids do outro escopo
 - [ ] Entidade compartilhada na representação única do contrato, sem
       conversão improvisada nem campo recuperado por convenção
+- [ ] Registro de frequência de acesso da execução presente e válido
+      (`registro/frequencia-acesso/AAAA-MM.jsonl`), com lacunas declaradas
 
 ## 3.3 Reuso da base: consultar antes e declarar no PR
 
@@ -107,6 +110,40 @@ Lacuna real que motivou a regra: no front do piloto VTX-051, os
 produtores não consultaram `knowledge/tecnologia/frontend-web.md`,
 `knowledge/processos/fluxos/sistema-web-saas.md`, as instruções
 `frontend-seguranca` nem a skill `ifc-web`, que já existiam na base.
+
+## 3.4 Registro de frequência de acesso (VTX-076)
+
+Complemento estruturado da declaração de reuso da §3.3: além de declarar
+no PR, o agente registra em formato agregável. Ao fim de cada
+execução/PR, o agente acrescenta uma linha em
+`registro/frequencia-acesso/AAAA-MM.jsonl` (no mesmo PR da entrega),
+seguindo `registro/frequencia-acesso/esquema.json` e o
+[README do registro](../../registro/frequencia-acesso/README.md): tarefa,
+projeto, papel, arquivos consultados com tipo (skill, knowledge, script,
+template, prompt, código, backlog, outro), uso (reaproveitado ou só
+consultado) e utilidade (útil, neutro ou não útil), lacunas encontradas
+(procurou e não achou, achou desatualizado, incompleto ou conflitante),
+resultado e sucesso do fluxo (desfecho da tarefa, CI e retrabalho de
+revisão). Sem dado pessoal nem segredo. O mesmo contrato alimenta a
+plataforma de acompanhamento (F11), fragmentável por projeto e papel.
+
+- **Despacho:** quem despacha inclui a obrigação no pacote da tarefa; o
+  pacote de contexto de cada papel é ajustado pelo que aquele papel de
+  fato reaproveita nos registros.
+- **Revisão:** o revisor confere a linha do produtor como confere o diário
+  e registra a própria execução de revisão; sem registro, a entrega está
+  incompleta.
+- **Leitura da métrica:** frequência é declarada, com viés conhecido.
+  Lacuna recorrente vira tarefa de base ou correção do documento; arquivo
+  muito consultado e pouco reaproveitado pede revisão de prompt/índice;
+  arquivo sem acesso registrado em janela longa é candidato a revisão de
+  necessidade com decisão registrada, nunca exclusão automática. Acesso
+  passado só entra como retrospectivo com fonte versionada citada; nunca
+  reconstruir acesso por memória.
+- **Relatório:** `python scripts/arsenal/medir_uso.py --formato markdown`
+  agrega por arquivo/tipo/papel, reaproveitamento por tarefa, lacunas
+  recorrentes e universo sem acesso registrado, sempre com cobertura e
+  limites. Coleta da VTX-076 até 2027-01-13.
 
 ## 4. Coordenação
 - **Quadro único:** issues no GitHub com rótulos de etapa (`requisitos`, `arquitetura`, `dev`, `qa`, `deploy`) e de papel. O backlog diário alimenta o painel.
@@ -132,6 +169,7 @@ Pedido: "sistema de agendamento para clínica". Triagem → tipo *sistema web*. 
 - [ ] CI e conversas obrigatórias resolvidos; na fase atual o verificador autorizado mescla, na fase futura a integração é automática
 - [ ] Publicação em produção aprovada pelo Samuel
 - [ ] Retrospectiva registrada (no máximo 3 ajustes, cada um tarefa VTX ou PR; `verificar_retrospectiva.py` ok)
+- [ ] Despacho incluiu a obrigação do registro de frequência de acesso (VTX-076) e o relatório do período foi lido para ajustar prompt/coordenação
 
 ## Fontes
 - Hong et al., *MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework* (2023): https://arxiv.org/abs/2308.00352
