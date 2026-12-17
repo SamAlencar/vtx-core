@@ -79,8 +79,16 @@
    - **P2 — viabilidade:** revisão do Arquiteto sem bloqueios abertos.
    - **P3 — aprovação do Samuel:** briefing/visão aprovado → segue o fluxo do tipo de projeto.
 
+### Contrato com a triagem e com o PRD (sem duplicar)
+- **Entrada (da triagem, VTX-066):** a ficha do projeto (`projects/<p>/ficha.yaml`) com tipo principal, módulos híbridos, incerteza, restrições conhecidas e riscos de escalonamento. A entrevista **não refaz a classificação**: usa a ficha para cortar blocos já respondidos e adaptar termos; dúvida de classificação volta ao Orquestrador, não vira pergunta solta ao cliente.
+- **Reclassificação:** se as respostas mudarem os sinais do tipo (ex.: o pedido vira manutenção de sistema existente, ou surge módulo novo), o Produto registra a evidência e o Orquestrador reclassifica na ficha antes do PRD, conforme a triagem. Briefing aprovado sobre tipo errado não vale como portão.
+- **Saída (para o PRD):** briefing/visão validado pelo cliente e aprovado pelo Samuel (P3), backlog inicial do Must, lacunas e hipóteses nomeadas com dono e forma de validação, e a ficha atualizada. O PRD detalha requisitos a partir disso; a entrevista não escreve requisito detalhado, tela nem arquitetura — concepção de interface, quando houver, é etapa própria com aprovação do desenho pelo cliente.
+- **O que a entrevista nunca promete:** preço, prazo, escopo fechado, tecnologia ou data de entrega. Faixas e hipóteses são registradas como hipóteses; proposta comercial, custo novo e qualquer compromisso com o cliente são decisão do Samuel, fora da entrevista. Se o cliente pedir compromisso na sessão, registrar o pedido e escalar, sem responder em nome da VTX.
+
 ## 4. Roteiro de perguntas (pronto para uso)
 Perguntas abertas, uma ideia por pergunta. Adaptar termos ao projeto.
+
+> Os blocos abaixo estão escritos para o piloto `plataforma-projetos` (primeira aplicação). Para outro tipo de projeto, manter a ordem e a intenção de cada bloco e trocar os substantivos: quem sofre o problema, quem paga, quem aprova, qual é a entrega e quais regras do setor se aplicam vêm da ficha da triagem. Bloco já respondido pela ficha é cortado e a resposta é só confirmada, nunca reperguntada do zero. Exemplo sintético de adaptação: num sistema de agendamento, o Bloco 1 pergunta pela última vez que um horário foi perdido ou duplicado, o Bloco 2 separa paciente, recepção e profissional, e o Bloco 6 pergunta por dados de saúde e regras do conselho da área — sem inventar cliente, valor ou prazo.
 
 **Bloco 1 — Contexto e problema**
 1. Conte a história: o que te fez ter essa ideia? Que situação real você viu ou viveu?
@@ -123,6 +131,7 @@ O que eu deveria ter perguntado e não perguntei? Há documentos, referências o
 - **Antes do próximo bloco:** resumir em 2–4 linhas o que foi entendido e fazer até 2 perguntas de aprofundamento ("por quê?", "me dá um exemplo?"). Só avançar quando o cliente confirmar o resumo.
 - **Respostas curtas são aceitas:** "não sei" vira lacuna registrada, não bloqueio.
 - **Registro:** respostas consolidadas no repositório do projeto (ex.: `docs/entrevista.md`) a cada bloco, para nada se perder entre sessões.
+- **Consentimento e dados pessoais:** gravar, transcrever ou guardar áudio só com permissão explícita do cliente, registrada no início; sem permissão, só notas. Registrar o mínimo necessário para o briefing: nada de documento, contato pessoal, dado de saúde ou dado financeiro de terceiros no registro da entrevista, e nenhum dado real de cliente em repositório público ou em exemplo deste fluxo. Quem acessa o registro é a equipe do projeto; retenção e descarte seguem o combinado com o cliente e a política de privacidade aplicável, nunca o padrão silencioso de guardar tudo para sempre.
 - **Ritmo:** 1–2 blocos por dia; avisar quantos faltam ("bloco 3 de 10").
 - **Prática:** no chat o cliente tende a responder com soluções e listas; reforçar perguntas sobre fatos e exemplos. Propor rascunhos (visão, é/não é) para o cliente corrigir é mais rápido que pedir para ele escrever do zero.
 
@@ -142,6 +151,21 @@ Hipóteses iniciais: (1) clientes de residências pequenas acham projeto caro e 
 - [ ] Pergunta final feita; lacunas registradas
 - [ ] Síntese, revisão técnica, briefing e backlog inicial prontos
 - [ ] Briefing validado pelo cliente e aprovado pelo Samuel (P3)
+- [ ] Ficha da triagem atualizada (ou reclassificação registrada) e lacunas com dono
+- [ ] Nenhum compromisso de preço, prazo ou escopo assumido na entrevista
+
+### Critérios de conclusão da descoberta
+A descoberta termina quando, ao mesmo tempo: todos os blocos foram respondidos ou têm lacuna registrada com dono e forma de validação; fatos, opiniões e hipóteses estão separados na síntese; o briefing foi validado pelo cliente e aprovado pelo Samuel (P3); e a ficha da triagem reflete o tipo e os módulos que as respostas confirmaram. Faltando qualquer item, a descoberta segue aberta e o PRD não começa sobre premissa não nomeada.
+
+### Riscos típicos
+| Risco | Sinal | Resposta |
+|---|---|---|
+| Cliente descreve solução, não problema | lista de funcionalidades sem situação real | voltar ao fato passado ("qual foi a última vez...?") |
+| Elogio tomado como demanda | "ia ser ótimo" sem custo já gasto | registrar como opinião, não como evidência |
+| Tudo é Must | MoSCoW sem corte | limitar Must a ~60% do esforço e pedir as 3 prioridades |
+| Tipo errado da triagem | respostas contradizem a ficha | reclassificar com o Orquestrador antes do PRD |
+| Compromisso indevido | pedido de preço/prazo na sessão | registrar e escalar ao Samuel, sem prometer |
+| Dado pessoal em excesso | cliente envia documento ou dado de terceiro | não registrar, orientar o canal certo e seguir com o mínimo |
 
 ## Recursos por papel
 Este fluxo ainda não escolhe stack. Depois do tipo definido, consultar o [registro](../../ferramentas/recursos.yaml) e as seções “Recursos por papel” em [Produto](../../../agents/produto.md) e [Orquestrador](../../../agents/orquestrador.md). Não adotar ferramenta na entrevista ou na triagem.
