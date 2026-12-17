@@ -286,8 +286,9 @@ class TestDescobertaEmEtapas(unittest.TestCase):
         return [json.loads(self.EXEMPLO_RESP.read_text(encoding="utf-8"))]
 
     def _respostas_todas(self):
-        return self._respostas() + [
-            json.loads(self.EXEMPLO_RESP_APROF.read_text(encoding="utf-8"))
+        return [
+            *self._respostas(),
+            json.loads(self.EXEMPLO_RESP_APROF.read_text(encoding="utf-8")),
         ]
 
     def test_exemplo_generico_etapas_validas_e_triagem_simples(self):
@@ -359,7 +360,7 @@ class TestDescobertaEmEtapas(unittest.TestCase):
         with self.assertRaises(ConfigInvalida):
             aplicar_direcionamento(
                 self._descoberta(),
-                self._respostas_todas() + [{"respostas": [{"id": "fantasma", "resposta": "sim"}]}],
+                [*self._respostas_todas(), {"respostas": [{"id": "fantasma", "resposta": "sim"}]}],
             )
 
     def test_sim_nao_renderiza_e_fluxo_cita_etapas(self):
