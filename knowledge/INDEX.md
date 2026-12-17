@@ -400,6 +400,7 @@ O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git
 - [VTX-202 — evidência do template de API](../docs/evidencias/vtx-202-template-api-2026-12-16.md): mapeamento dos critérios do backlog para bootstrap, OpenAPI/Zod, teste de contrato e jobs de CI.
 - [VTX-203 — evidência do template de app Expo](../docs/evidencias/vtx-203-template-app-expo-2026-12-17.md): preparação parcial nomeada do esqueleto `templates/app-expo/`; demanda real de cliente e build de preview EAS em conta real seguem com Samuel/comercial.
 - [VTX-203 — endurecimento do `.gitignore` do app-expo](../docs/evidencias/vtx-203-endurecimento-credenciais-2026-12-17.md): credenciais de assinatura/serviços do build de preview EAS ignoradas mecanicamente (esqueleto 1.0.1); parcial nomeada inalterada.
+- [VTX-252 — endurecimento do sanitizador da varredura](../docs/evidencias/vtx-252-endurecimento-sanitizador-2026-12-17.md): relatório inválido, alvo não amarrado ao repositório declarado, clone shallow ou regra/commit fora do formato saem como erro, nunca como histórico limpo; escopo de clientes e rotação seguem com Samuel.
 - [VTX-261 — endurecimento do contrato do template de proposta](../docs/evidencias/vtx-261-endurecimento-contrato-2026-12-17.md): contrato fail-closed (valor monetário/placeholder em qualquer formato, correspondência escopo/estimativa/marcos, hora pt-BR positiva); parcial nomeada, revisão do Samuel pendente.
 
 ### VTX-308 — ensaio sintético e rotação do token do canal de decisões
