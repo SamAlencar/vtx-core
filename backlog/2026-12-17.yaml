@@ -68,8 +68,8 @@ tarefas:
       1/1.0/true confundidos pelo == do Python. Correção fail-closed em
       core/vtx_ifc/diff_objetos.py e objetos.py: remoção explícita
       (unassign_container/unassign_type/remove_pset; campo ausente em
-      lote parcial segue sem mexer), material derivado da troca de
-      tipo, validação de tipos sem diff parcial, referência conferida
+      lote parcial segue sem mexer), material pós-troca de tipo conferido contra o IFC efetivo (divergência
+      reverte a transação), validação de tipos sem diff parcial, referência conferida
       com o IFC base e comparação sensível ao tipo JSON. Testes puros
       do diff 9/9 locais; 6 de integração novos rodam no CI
       (IfcOpenShell ausente nesta máquina, declarado). Evidência em
@@ -80,8 +80,11 @@ tarefas:
       modelos reais do Eng (TM-261/TM-264) e validador do
       tek-catalog (TK-032); decisão final viável/não viável. Sem A2,
       custo, publicação, segredo ou dado real. ROADMAP somente pelo
-      gerador oficial (status em andamento inalterado). Produtor não
-      mescla nem revisa o próprio PR.
+      gerador oficial (status em andamento inalterado). Revisão do PR #675:
+      CI vermelho corrigido com pós-condição de materiais e rollback em
+      divergência; teste cobre preservação e recusa fail-closed. CI verde
+      na HEAD final, frequência do revisor registrada. VTX-152 permanece
+      parcial nomeada. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-285
     titulo: "Exemplo ponta a ponta plug and play"
     area: "Qualidade"
