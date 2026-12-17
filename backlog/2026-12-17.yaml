@@ -42,6 +42,33 @@ tarefas:
       diffs conferidos sem conteúdo interno copiado; este PR
       sincronizado com a main 9e52d10a (VTX-147 preservada),
       ROADMAP em paridade com o gerador (37 pendentes).
+  - id: VTX-097
+    titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Mecanismo sintético entregue e
+      mesclado no SamAlencar/vtx-acompanhamento PR #13, HEAD final
+      b9b08d495ea2f73899a9de147bda49245d02b88f, merge
+      0f8a226ef9b51186d3fbf3b2cc76ca36c89394c0, CI
+      preview-and-generator-tests verde nessa HEAD (run 49968183067),
+      veredito do revisor independente no comentário 7794056854.
+      Manifesto explícito por código/apelido com múltiplos
+      repositórios por projeto, agregação somente de snapshots
+      locais via backlog_lib canônica, allowlist/sanitização e
+      bloqueio de segredo por repositório, fixture fictícia
+      demo-org/*; revisor corrigiu symlink de backlog escapando da
+      raiz, duplicidade owner/name sem distinguir caixa e manifesto
+      com schema booleano/chaves extras/duplicadas. Evidência em
+      vtx-acompanhamento/docs/evidencias/vtx-097-catalogo-projetos-2026-12-17.md.
+      Falta a inclusão operacional de projetos de clientes e
+      repositórios reais, bloqueada pela VTX-094 (uso real por uma
+      semana e decisão continuar/pivotar, dono Samuel). Sem A2,
+      custo, publicação, dado real/pessoal de cliente, segredo ou
+      mudança administrativa. ROADMAP somente pelo gerador oficial.
+      Esta reconciliação aguarda revisão independente; quem a
+      produziu não a mescla.
   - id: VTX-285
     titulo: "Exemplo ponta a ponta plug and play"
     area: "Qualidade"

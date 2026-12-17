@@ -1,6 +1,6 @@
 # VTX-285 — exemplo ponta a ponta plug and play (parcial nomeada)
 
-Data: 2026-12-17. Base: main `013d825e`. Status: **parcial nomeada, não
+Data: 2026-12-17. Base: main `d35e0071`, sincronizada pelo revisor com a main `cc2e37de` (merge do PR #620). Status: **parcial nomeada, não
 concluída** — `em andamento` no mestre e no diário.
 
 ## Aceite e o que este pacote entrega
