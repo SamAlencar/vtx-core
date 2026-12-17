@@ -51,7 +51,7 @@ class TestVTX066Triagem(unittest.TestCase):
             self.assertTrue((DOC.parent / fluxo).is_file(), fluxo)
 
     def test_ficha_contrato_para_entrevista(self):
-        bloco = re.search(r"```yaml\n(.*?)```", self.texto, re.S)
+        bloco = re.search(r"```yaml\n(.*?)```", self.texto, re.DOTALL)
         self.assertIsNotNone(bloco)
         ficha = yaml.safe_load(bloco.group(1))
         for campo in (
@@ -70,7 +70,7 @@ class TestVTX066Triagem(unittest.TestCase):
             "**Saída da triagem (entrada da entrevista):**",
             "não refaz a classificação",
             "dúvida de classificação volta ao Orquestrador",
-            "Os portões seguintes (P0–P3) são da entrevista",
+            "Os portões seguintes (P0\u2013P3) são da entrevista",
             "não se duplicam aqui",
             "**Critérios de conclusão da triagem:**",
             "a entrevista não começa sobre premissa não nomeada",

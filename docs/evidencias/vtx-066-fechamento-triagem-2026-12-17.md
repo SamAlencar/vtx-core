@@ -99,7 +99,7 @@ ROADMAP e frequência de acesso. Nenhum documento, script ou
 validador novo além do teste de contrato desta tarefa.
 
 Produtor não mescla nem revisa o próprio PR; branch congelada após
-abrir. Revisor sincroniza em união sem reversão se #709/#710/#711/
-#712 ou frentes mesclarem antes (mestre/diário/frequência), regenera
+abrir. Revisor sincroniza em união sem reversão se os PRs
+#709/#710/#711/#712 ou frentes mesclarem antes (mestre/diário/frequência), regenera
 o ROADMAP pelo gerador se necessário, aguarda CI integral verde na
 HEAD final exata e dá veredito.
