@@ -2859,6 +2859,53 @@ tarefas:
       segredo, dado real ou pessoal ou mudança administrativa; só
       sintético/documental. Produtor não revisa nem mescla o próprio PR;
       branch congelada após abrir.
+  - id: VTX-088
+    titulo: "Formato da fila de aprovações do Samuel"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência reverificado sobre a main
+      0c8f9e04f3e524b6a8efd638d96ca63be8157c85 e sincronizado em
+      união sobre a main 68540ef11bba0571ec4c37c7ec139c7d468820e9
+      (merge do PR #709 durante a produção, sem reversão de
+      mestre/diário/frequência da VTX-014; rodada watchdog das
+      19:50, área disjunta; sem tocar PRs #709/#710/#711/#712,
+      produtores VTX-061/066 nem frentes ChatGPT
+      VTX-251/252/261/285/300/081/162/097). Reverificação pela API:
+      mestre a fazer defasado, status efetivo concluído desde o
+      diário de 2026-12-14 (PR #304 mesclado, merge c485650d, HEAD
+      revisada de151447, CI 18/18), entregável
+      registro/aprovacoes.yaml + backlog/SCHEMA.md na main com
+      validador scripts/validar_aprovacoes.py, ROADMAP de 37
+      pendentes sem a tarefa e nenhuma decisão nova sobre ela
+      (A2-2026-001 só liberou a F11). Lacunas reais sondadas só com
+      sintético e fechadas no mesmo validador: texto livre aceitava
+      padrão de dado sensível ou credencial apesar de o SCHEMA exigir
+      resumo sanitizado e publicável (agora recusa com os padrões da
+      VTX-257/VTX-174 sobre cópia normalizada, sem ecoar o valor e
+      sem bloquear prosa legítima sobre token/senha); categoria ou
+      status como lista derrubava a validação com TypeError; versao
+      booleana ou decimal passava como 1; pedido/resposta/retirada
+      futuros, retirada antes do pedido, prazo sem teto e ano do id
+      divergente de pedido_em eram aceitos; opções repetidas e
+      resumo sem teto ou com caractere invisível passavam; resposta
+      podia apontar decisão central de outra tarefa ou com
+      respondido_em divergente; registro central ausente era
+      silencioso. Contrato ampliado em tests/test_aprovacoes.py
+      (18/18 locais; ruff indisponível local e suíte completa só no
+      CI, declarado), SCHEMA alinhado, evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-088-fechamento-fila-aprovacoes-2026-12-17.md,
+      mestre reconciliado para concluído só nesta tarefa, frequência
+      do produtor registrada, ROADMAP sem diff esperado (status
+      efetivo não muda; paridade do gerador no gate qualidade).
+      Limite fora do aceite, com dono: fila com pedidos reais e
+      interface são a VTX-092/VTX-096 atrás do Access; esta fila
+      segue índice vazio, sem canal de resposta. Sem A2 executada,
+      custo, publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; só sintético. Produtor não revisa nem mescla o
+      próprio PR; branch congelada após abrir.
   - id: VTX-057
     titulo: "Regras por assunto com globs: testes e APIs"
     area: "Integração Cursor"
