@@ -636,6 +636,32 @@ tarefas:
       inalterados), paridade do gerador a conferir na revisão.
       Sem A2 executado, custo, publicação, segredo ou dado
       real/pessoal. Produtor não mescla nem revisa o próprio PR.
+      Endurecimento (parcial nomeada, não concluída) sobre a main
+      52f4b7aa, sem duplicar os PRs #676/#677/#678 em revisão, as
+      frentes ChatGPT VTX-172/250/091 nem os produtores
+      VTX-227/252 desta rodada. Reverificação: mestre aguardando,
+      entregável knowledge/engenharia/paginas-publicas-seo.md,
+      ROADMAP lista a tarefa e a decisão A2-2026-002 mantém a
+      VTX-158 aguardando fora da liberação da base técnica F13,
+      adiada até 3 clientes pagantes. Restante executável real
+      entregue: sondagem adversarial sintética reproduziu 12 de 14
+      mutações passando no contrato mesclado (robots index
+      duplicado, canonical/og:image protocol-relative, script
+      rastreador, formulário/mailto/tel, contato no JSON-LD,
+      promessa/superlativo visível, imagem inválida, título
+      duplicado, meta refresh, iframe e registro/documento sem
+      formatação). Correção fail-closed no mesmo teste de contrato
+      (13 testes, 16 mutações sintéticas recusadas), regra
+      espelhada na seção 6 do documento, evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-158-endurecimento-contrato-2026-12-17.md,
+      linha no INDEX e frequência do produtor; modelo sintético
+      inalterado e íntegro no validador. Pendência nomeada
+      inalterada, dono Samuel/clientes: liberar a VTX-158 da
+      A2-2026-002 (3 clientes pagantes ou antecipação registrada),
+      aprovar dono/conteúdo/domínio e publicar página real com
+      validação comercial. Sem A2 executada, custo, publicação,
+      segredo, dado real/pessoal ou mudança administrativa.
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
     area: "IA aplicada"
