@@ -1535,7 +1535,7 @@ def _validar_resposta(pergunta: dict, resposta: object) -> None:
     if tipo == "sim_nao":
         valida = resposta in ("sim", "nao")
     elif tipo in ("escolha_unica", "cor", "fonte"):
-        valida = resposta in opcoes
+        valida = isinstance(resposta, str) and resposta in opcoes
     elif tipo == "escolha_multipla":
         # O artefato exportado pode ser editado à mão: os limites que o
         # HTML impõe (mínimo/máximo, sem repetir opção) valem também aqui,
@@ -1543,7 +1543,7 @@ def _validar_resposta(pergunta: dict, resposta: object) -> None:
         minimo = pergunta.get("minimo_selecoes", 0)
         maximo = pergunta.get("maximo_selecoes")
         valida = isinstance(resposta, list) and bool(resposta) \
-            and all(item in opcoes for item in resposta) \
+            and all(isinstance(item, str) and item in opcoes for item in resposta) \
             and len(set(resposta)) == len(resposta) \
             and len(resposta) >= minimo \
             and (maximo is None or len(resposta) <= maximo)
@@ -1552,6 +1552,7 @@ def _validar_resposta(pergunta: dict, resposta: object) -> None:
         # parcial ou com repetição não é a ordenação que o cliente viu.
         valida = isinstance(resposta, list) \
             and len(resposta) == len(opcoes) \
+            and all(isinstance(item, str) for item in resposta) \
             and set(resposta) == opcoes
     elif tipo == "escala":
         valida = _inteiro(resposta) and pergunta.get("escala_min", 0) <= resposta \

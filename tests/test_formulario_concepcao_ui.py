@@ -422,6 +422,35 @@ class TestDescobertaEmEtapas(unittest.TestCase):
             {"respostas": [{"id": "prioridade", "resposta": ["qualidade", "rapidez"]}]}
         )
         aplicar_direcionamento(descoberta, respostas)
+        # Abaixo do mínimo também é recusado (não só repetição/máximo).
+        descoberta_min = self._descoberta()
+        for etapa in descoberta_min["etapas"]:
+            for secao in etapa["secoes"]:
+                for pergunta in secao["perguntas"]:
+                    if pergunta["id"] == "territorio-visual":
+                        pergunta["minimo_selecoes"] = 3
+                        pergunta["maximo_selecoes"] = 3
+        respostas = self._respostas_todas()
+        for item in respostas[1]["respostas"]:
+            if item["id"] == "territorio-visual":
+                item["resposta"] = [{"id": "confianca"}]
+        with self.assertRaises(ConfigInvalida):
+            aplicar_direcionamento(descoberta_min, respostas)
+        # Item aninhado/não textual é erro nomeado, não TypeError da CLI:
+        # artefato editado à mão com lista dentro da lista (revisor).
+        for pid, resposta in (
+            ("territorio-visual", [["confianca"]]),
+            ("prioridade", [["rapidez"], "qualidade"]),
+        ):
+            respostas = self._respostas_todas()
+            if pid == "prioridade":
+                respostas.append({"respostas": [{"id": pid, "resposta": resposta}]})
+            else:
+                for item in respostas[1]["respostas"]:
+                    if item["id"] == pid:
+                        item["resposta"] = resposta
+            with self.assertRaises(ConfigInvalida):
+                aplicar_direcionamento(descoberta, respostas)
 
     def test_cli_json_estrito_sem_chave_duplicada_nan_ou_aninhamento(self):
         # json.loads padrão aceitaria os três em silêncio (último valor

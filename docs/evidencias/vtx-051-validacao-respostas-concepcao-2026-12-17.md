@@ -66,6 +66,21 @@ direcionamento — justamente o artefato que decide as etapas seguintes:
   mudam; paridade do gerador conferida pelo gate de qualidade do CI,
   sem edição manual do arquivo gerado.
 
+## Correção do revisor independente
+
+- Resposta com item aninhado/não textual (lista dentro da lista em
+  seleção múltipla ou ordenação, lista em escolha única) derrubava a
+  validação com `TypeError` (tipo não hashável) em vez de erro nomeado
+  fail-closed; reproduzido localmente e fechado com guarda de tipo em
+  `_validar_resposta`, com casos de regressão (incluindo seleção abaixo
+  do mínimo) no mesmo teste.
+- CI vermelho só no gate `qualidade`/Gitleaks (`leaks found: 1` no
+  histórico completo): fonte identificada com Gitleaks 8.30.1 redigido
+  como valor sintético de teste do PR #667 (VTX-302, commit do produtor,
+  regra `generic-api-key`), contaminação entre refs alheia a este
+  pacote; fingerprint exato registrado em `.gitleaksignore`, sem
+  afrouxar regra nem expor valor, como nos precedentes #502/#507/#605.
+
 ## Declaração de reuso
 
 - `scripts/formulario_concepcao_ui.py`: reaproveitado e estendido no
