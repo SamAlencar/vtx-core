@@ -1879,6 +1879,67 @@ tarefas:
       Samuel. Sem A2, custo, publicação, segredo, dado
       pessoal ou mudança administrativa; ROADMAP somente
       pelo gerador, sem diff esperado (status inalterado).
+      Endurecimento posterior no mesmo dia, sobre a main
+      fc6625ed, sincronizado em união sem reversão com as
+      mains d378cab8 pós-#695 e e1820d47 pós-#698/#697
+      (abertos #696 VTX-187, #700 VTX-154 e #701 VTX-302,
+      não tocados): sondagem adversarial sintética
+      reproduziu fail-open de variante com separador -/_ do
+      mesmo nome proibido (.env-backup, .ssh-old/config,
+      .config/gh-old/hosts.yml, cert.pem-old,
+      credentials-old, id-rsa), nome partido por invisível
+      ou ponto fullwidth e ponto de montagem/outro sistema
+      de arquivos dentro da cópia. Correção fail-closed em
+      scripts/sandbox_agente.py (comparação normalizada
+      NFKC sem invisível, variante com qualificador sem
+      sobrebloquear credentials-helper.py/notas-env.md,
+      st_dev da raiz exigido em toda a árvore, nome recusado
+      sem eco, shell bash5/sh.exe e controle no argumento
+      recusados), guia §4 e evidência atualizados com
+      declaração de reuso; 2 testes novos, 27/27 testes dos
+      quatro arquivos do sandbox localmente, ruff
+      indisponível e suíte completa não rodada localmente
+      (declarado; CI integral na HEAD exata, ensaio Docker
+      real redisparado por tocar o runner; HEADs iniciais
+      vermelhas só em lint-python e no enum do registro de
+      frequência corrigidas pelo produtor antes da revisão).
+      Pendências nomeadas inalteradas, dono Samuel: imagem
+      aprovada para o host, agente real em worktree
+      descartável e imposição no runtime Cursor/VS Code
+      (VTX-279). Sem A2, custo, publicação, segredo, dado
+      pessoal, pull ou mudança administrativa; ROADMAP
+      somente pelo gerador, sem diff esperado (status
+      inalterado). Produtor não mescla nem revisa o
+      próprio PR. Correção do revisor independente no
+      PR #699: homóglifo cirílico/grego, separador +/=,
+      prefixo de variante, sufixo numérico colado e bind
+      mount do mesmo sistema de arquivos fechados no
+      mesmo validador com regressão sintética, sem
+      sobrebloquear código sobre credencial; frequência
+      do revisor registrada. Continuação da revisão sobre
+      a HEAD e6c16394 (main e1820d47): qualidade/ci-required
+      vermelhos só no Gitleaks do histórico (falsos positivos
+      sintéticos externos VTX-081/VTX-302, valores não
+      ecoados) corrigidos pela união dos fingerprints exatos
+      já registrados nas branches vizinhas no .gitleaksignore,
+      sem afrouxar regra nem gitleaks:allow; sondagem própria
+      fechou ainda qualificador final/versão/ano
+      (credentials-final, secrets-2026.yaml), id-rsa2/id.rsa,
+      envrc/prod.envrc e my.secrets.yaml no mesmo validador
+      com regressão sintética, sem sobrebloquear
+      credentials-helper.py/auth-helper.json; frequência da
+      continuação registrada. Pendências nomeadas
+      inalteradas, dono Samuel; VTX-147 segue em andamento.
+      Continuação da revisão sobre a HEAD 26498ca6 (main
+      d248353f pós-#700, CI 23/23 verde): sondagem própria
+      fechou ainda acento pré-composto na grafia disfarçada,
+      separador de pontuação (credentials:old, .env#backup,
+      secrets@prod.yaml, .config/gh:old) e shell em outra
+      grafia (rbash/mksh/pwsh/my-bash) no mesmo validador,
+      com regressão sintética e sem sobrebloquear código
+      sobre credencial nem nome comum acentuado; frequência
+      da continuação registrada. Pendências nomeadas
+      inalteradas, dono Samuel; VTX-147 segue em andamento.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
