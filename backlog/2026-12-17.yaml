@@ -2105,3 +2105,48 @@ tarefas:
       no encerramento, modelo false/0/lista/String vazia) corrigidas nos
       mesmos módulos com regressões sintéticas e registro na evidência;
       status concluído mantido, provedor real segue A2 de Samuel.
+  - id: VTX-117
+    titulo: "Painel Markdown: conexões por projeto e alertas de conexão"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Endurecimento fail-closed em 2026-12-17 sobre a main d0974fd2 do
+      vtx-core e a main d7ae877e do vtx-acompanhamento (nenhum PR aberto
+      nos dois repositórios ao despachar; área disjunta de VTX-148/149,
+      das frentes ChatGPT e do revisor dedicado). Tarefa já concluída
+      com evidência em 2026-12-16 (acompanhamento PRs #4/#5/#7); esta
+      rodada não reabre nem conclui de novo. Sondagem adversarial só
+      com sintético reproduziu fail-open no caminho do relatório
+      conexoes.md, distinto da fonte web endurecida na VTX-118: campo
+      livre do manifesto emitido no relatório privado (padrão de
+      token, e-mail, quebra de linha/Markdown), enum fora do contrato
+      VTX-115, id duplicado, projeto_id divergente do diretório, campo
+      extra token, segredo_ref fora do formato, teto de 50 excedido,
+      chave YAML duplicada escondendo conexões e schema_version
+      true/1.0 aceitos; no metadado temporal, source com
+      credencial/URL/e-mail, ids livres, timestamp não canônico e
+      check de conexão não declarada com resultado falha ignorado sem
+      alerta. Correção no vtx-acompanhamento PR #26,
+      reusando carregar_manifesto de gerador/conexoes.py (VTX-118) e
+      endurecendo gerador/temporal.py (schema inteiro exato, ids
+      VTX-115, source identificador curto, timestamp canônico com
+      fuso, teto de checks, check órfão recusando a fonte, JSON
+      estrito na CLI), com 7 regressões sintéticas, contrato e
+      evidência com declaração de reuso nos dois repositórios;
+      29/29 testes locais dos três arquivos do painel, ruff
+      indisponível local declarado. Revisão independente aprovou e
+      mesclou o acompanhamento antes do núcleo: HEAD final
+      21988fd8d23bbb2797eb638505260611c2fcc42f sobre main d7ae877e, merge
+      844741fd3037f6920668af26c0c4eb35c9364c23, CI 2/2 verde nessa HEAD,
+      veredito comentário 7814341601. O revisor fechou variantes do
+      mesmo mecanismo só com sintético: id/ferramenta/escopo com
+      padrão de token que o formato de id aceita, âncora/alias YAML
+      expansivo, source temporal com padrão de credencial/documento,
+      timestamp -00:00/deslocamento implausível e leitura JSON da
+      CLI sem teto (33/33 locais após a correção). ROADMAP sem diff: status não muda e a tarefa não
+      consta nele; paridade pelo gerador no gate qualidade. Sem
+      A2 executada, custo, publicação, segredo, dado real ou pessoal
+      ou mudança administrativa; manifestos reais vazios. Limite
+      inalterado fora do aceite: fonte de observação real ou
+      credencial exigiria A2 próprio de Samuel.
