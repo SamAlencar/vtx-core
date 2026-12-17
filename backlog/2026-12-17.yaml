@@ -483,6 +483,18 @@ tarefas:
       oficial scripts/gerar_roadmap.py e validação de CI. Sem nova A2,
       custo, publicação, contato com terceiros, segredo ou dado real.
       Produtor não mescla nem revisa o próprio PR.
+      Evolução do processo em 2026-12-17 (determinação de Samuel às
+      06:42): o formulário HTML de concepção também passa a ser em
+      etapas — assistente com voltar/avançar, progresso, validação por
+      etapa, prévia viva e regras declarativas pelas quais escolhas
+      visuais e de ferramentas de uma etapa personalizam propostas,
+      perguntas e prévia das seguintes, com trilha auditável na
+      exportação e validação fail-closed. Guia, fluxo entre agentes,
+      fluxo sistema-web-saas, exemplo genérico e testes de contrato
+      atualizados. Aplicado já à rodada da plataforma de
+      acompanhamento em preparação: triagem regenerada em 3 etapas e
+      configuração final com assistente declarado. VTX-051 segue
+      parcial nomeada/em andamento; nada respondido pelo cliente.
   - id: VTX-203
     titulo: "Template de app Expo (só quando houver cliente de app)"
     area: "Templates"
