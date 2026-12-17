@@ -1725,6 +1725,25 @@ tarefas:
       repositório), upload direto de web/ da master 21f7c79;
       produção desligada. Evidência em
       docs/evidencias/vtx-051-preview-front-2026-12-16.md.
+      Feedback do cliente em 2026-12-16 22:26: Samuel, cliente do
+      piloto, avaliou a primeira página do front como bem ruim e
+      apontou a lacuna de processo — não houve fase de concepção
+      da UI com participação do cliente, feedback e alinhamento
+      de expectativas e necessidades. Correção aplicada na base:
+      etapa 1.5 obrigatória de concepção de UI com o cliente
+      (descoberta, referências, jornada e telas-chave,
+      protótipo/wireframe navegável, rodada de feedback
+      registrada, expectativas alinhadas e aprovação do desenho
+      antes de codar o front definitivo) em
+      knowledge/processos/fluxo-entre-agentes.md e portão de
+      aprovação do cliente na etapa 2 de
+      knowledge/processos/fluxos/sistema-web-saas.md, com
+      checklist e teste de contrato em
+      tests/test_fluxo_entre_agentes.py; evidência em
+      docs/evidencias/vtx-051-concepcao-ui-2026-12-16.md. Front
+      não redesenhado nesta correção: o feedback concreto de
+      Samuel e a rodada de concepção vêm na sequência, e a
+      VTX-051 segue parcial nomeada.
       ROADMAP inalterado (status igual). Produtor não mescla.
 
   - id: VTX-258
