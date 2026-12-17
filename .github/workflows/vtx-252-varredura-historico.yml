@@ -76,13 +76,19 @@ jobs:
           mkdir -p "$RUNNER_TEMP/vtx-252-ignore" || exit 2
           : >"$ignore_gitleaks" || exit 2
           unset GITLEAKS_CONFIG GITLEAKS_CONFIG_TOML
-          # Sem --log-opts, o Gitleaks examina o histórico Git completo.
+          # --log-opts repete os padroes do Gitleaks (--full-history
+          # --all) sem excluir typechange e forca patch textual de
+          # merge: .gitattributes binary/-diff, arquivo com NUL,
+          # symlink que vira arquivo e segredo introduzido so na
+          # resolucao de merge nao escondem a linha do git log -p
+          # que o scanner le; textconv/diff externo desligados.
           # A saída bruta fica em arquivo temporário e nunca é impressa:
           # só o resumo sanitizado abaixo chega ao log do run.
           "$RUNNER_TEMP/gitleaks/gitleaks" detect --no-banner --redact \
             --config "$config_gitleaks" \
             --gitleaks-ignore-path "$ignore_gitleaks" \
             --ignore-gitleaks-allow --exit-code 1 \
+            --log-opts="--full-history --all --diff-filter=uxdb --diff-merges=separate --text --no-textconv --no-ext-diff" \
             --source alvo --report-format json \
             --report-path "$relatorio" >"$log_bruto" 2>&1
           codigo_gitleaks=$?

@@ -119,6 +119,17 @@ class TestVarreduraHistoricoVtx252(unittest.TestCase):
             self.texto.index('gitleaks" detect'),
         )
         self.assertIn('"$config_gitleaks" "$ignore_gitleaks"', self.texto)
+        # Variantes do mesmo mecanismo no patch que o scanner le:
+        # .gitattributes binary/-diff, arquivo com NUL, typechange
+        # (symlink que vira arquivo) e merge sem diff escondiam a
+        # linha; --log-opts repete os padroes sem excluir
+        # typechange e forca patch textual/de merge.
+        self.assertIn(
+            '--log-opts="--full-history --all --diff-filter=uxdb '
+            "--diff-merges=separate --text --no-textconv "
+            '--no-ext-diff"',
+            self.texto,
+        )
 
     def test_saida_sanitizada_sem_valor_de_segredo(self) -> None:
         # O resumo imprime só regra/commit/contagem; os campos sensíveis

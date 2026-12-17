@@ -735,6 +735,15 @@ tarefas:
       pelo gerador (paridade no gate de CI). Sem A2 executada,
       custo, publicação, segredo, dado real ou pessoal ou mudança
       administrativa. Produtor não mescla nem revisa o próprio PR.
+      Revisor em 2026-12-17 fechou variantes do mesmo mecanismo
+      no patch lido pelo scanner (.gitattributes binary/-diff,
+      arquivo com NUL, typechange excluído pelo diff-filter
+      padrão e merge sem diff) com --log-opts explícito
+      (--full-history --all --diff-filter=uxdb
+      --diff-merges=separate --text --no-textconv
+      --no-ext-diff), regressão de contrato e sincronização em
+      união sem reversão com a main pós-#694/#693; parcial nomeada
+      preservada, nenhuma varredura nova disparada.
   - id: VTX-051
     titulo: "Projeto piloto: execução do fluxo completo"
     area: "Validação"
@@ -1337,6 +1346,73 @@ tarefas:
       inalterados), paridade do gerador a conferir na revisão. Sem A2
       executada, custo, conta, publicação, segredo, dado real/pessoal ou
       administrativa. Produtor não mescla nem revisa o próprio PR.
+      Segundo endurecimento fail-closed (parcial nomeada, não concluída)
+      sobre a main be5eecb5 (sincronizado em união sem reversão com a
+      main 238f6970 após o merge do #689/VTX-117 durante a produção),
+      sem duplicar os PRs #689/VTX-117 e
+      #691/VTX-149 em revisão, os produtores VTX-081/VTX-300 desta rodada
+      nem as frentes ChatGPT. Reverificação pela API: mestre em
+      andamento, entregável documento + script de espelho + registro de
+      ensaio, sem dependências, esta entrada única no diário, ROADMAP
+      lista a tarefa e A2-2026-002 fixou espelho privado gratuito.
+      Restante executável real entregue: sondagem adversarial sintética
+      reproduziu retenção aplicada apagando todos os bundles reais com
+      um bundle datado no futuro como referência da janela GFS,
+      relatório gravado seguindo link simbólico plantado no temporário
+      previsível e sobrescrevendo arquivo fora do destino, bundle de
+      zeros com tamanho e SHA-256 forjados em conjunto e refs/métricas
+      inválidas declarado saudável pelo --verificar, relatório com nome
+      não reconhecido ignorado, duplicidade só por caixa sem alerta e
+      config do espelho como link simbólico seguido. Correção no mesmo
+      scripts/backup.py: bundle no futuro preservado como não
+      reconhecido na retenção, relatório por temporário imprevisível
+      O_EXCL com link final sem sobrescrita, HEAD/config do espelho
+      como link recusados e formato Git do bundle (cabeçalho v2/v3, ref
+      e packfile), refs/métricas, duplicidade por caixa e relatório não
+      reconhecido alertando; documento operacional, INDEX e evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-251-endurecimento-evidencia-2026-12-17.md,
+      4 testes novos (28/28 local) e ensaio sintético pela CLI (backup
+      e verificar saudáveis, saída 0). Ruff indisponível no ambiente do
+      produtor e suíte completa não executada localmente (declarado; CI
+      integral na HEAD exata). Pendências nomeadas dono Samuel
+      inalteradas: manifesto real e destino externo independente
+      (espelho privado gratuito já decidido, sem custo novo), metas de
+      RPO/RTO por classe, ativação das classes B–E com evidência própria
+      e restauração operacional completa documentada com desvios.
+      ROADMAP sem diff esperado (status, título e entregável
+      inalterados), paridade do gerador a conferir na revisão. Sem A2
+      executada, custo, conta, publicação, segredo, dado real/pessoal ou
+      mudança administrativa. Produtor não mescla nem revisa o próprio
+      PR. Correção do revisor independente na HEAD exata do produtor
+      (achado bloqueante do revisor dedicado): a validação só conferia
+      o prefixo PACK do packfile e a fixture PACKbundle-sintetico com
+      tamanho/SHA-256 certos passava saudável, reproduzido só com
+      sintético; git bundle verify também não prova o pack. Agora, com
+      tamanho e hash conferindo, o --verificar restaura o bundle em
+      temporário descartável (clone espelho + fsck, refs idênticas às
+      do cabeçalho e à contagem do relatório), recusando pré-requisito,
+      capability filter, ref duplicada/zerada e pack truncado,
+      corrompido ou com lixo no fim; fixture saudável virou bundle Git
+      real mínimo sintético e regressão adversarial nova cobre as
+      variantes (29/29 local, ruff indisponível local declarado, CI
+      integral na HEAD final exata). Pendências de Samuel inalteradas;
+      tarefa segue parcial nomeada, sem A2/custo/publicação/segredo/
+      dado real ou pessoal/mudança administrativa. Continuação da
+      revisão independente na rodada seguinte (revisor anterior
+      interrompido por timeout sem veredito na HEAD 821f0443, CI 22/22
+      verde reconferida): sincronização em união sem reversão com a
+      main de823e97 após o merge do #691/VTX-149 (diário/mestre/
+      frequência preservando as duas tarefas; segunda união sem
+      reversão com a main pós-#694/VTX-300, que avançou durante a
+      revisão, frequência 172 registros ids únicos) e variantes do mesmo mecanismo fechadas só com
+      sintético — cabeçalho do bundle em UTF-8 estrito aceita ref
+      não-ASCII legítima (branch correção) que o ASCII recusava com
+      falso alerta permanente, e qualquer entrada conhecida do espelho
+      (HEAD/config/objects/refs/packed-refs/hooks/info) como link
+      simbólico recusa antes de qualquer operação Git; 2 regressões
+      novas (31/31 local). Pendências de Samuel inalteradas; parcial
+      nomeada, sem A2/custo/publicação/segredo/dado real.
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
     area: "Integração Cursor"
@@ -1833,8 +1909,74 @@ tarefas:
       link simbólico na knowledge (quebrado, para diretório/fora
       ou subdiretório), .mdx/.mdown fora da descoberta e referência
       ao próprio documento como evidência; sincronização com a main
-      pós-#668 em união sem reversão. VTX-300 segue parcial/em
-      andamento com os 10 bloqueados intactos.
+      Lote 67 (parcial nomeada, não concluída) sobre a main
+      be5eecb5, sincronizado em união sem reversão sobre a
+      main 238f6970 pós-#689, sem duplicar #691 VTX-149, #692
+      VTX-081 nem as frentes/produtores disjuntos desta rodada.
+      Reverificação: 144 registros, 134 completos, 10
+      pendentes, 0 sem registro; os 10 bloqueados seguem
+      intactos (6 exclusões de escopo da matriz do lote 36,
+      dono Samuel revogar; VTX-251, VTX-147, VTX-292 e VTX-285
+      em andamento, dono cada tarefa fechar com evidência) e
+      nenhuma promoção era executável sem inventar metadado ou
+      executar decisão alheia. Restante executável real
+      entregue: sondagem adversarial sintética reproduziu
+      lacunas fail-open no validador — chave YAML duplicada
+      escondia registro/maturidade, campo extra e
+      segredo/e-mail/controle em metadado livre passavam, enum
+      inválido era ecoado sem sanitização, referência ao
+      próprio catalogo.yaml ou a .env contava como evidência e
+      recurso Adotado/adotado com restrições sem licença
+      escapava. Correção fail-closed no mesmo validador (YAML
+      estrito sem chave duplicada e sem eco, allowlist de
+      campos, padrões sensíveis recusados sem ecoar,
+      referência ao catálogo/arquivo de segredo recusada,
+      status de recurso exato com licença para adotado),
+      catálogo vigente e 75 recursos aprovados sem alterar
+      registro, evidência com declaração de reuso em
+      docs/evidencias/vtx-300-lote-67-metadado-sensivel-2026-12-17.md,
+      INDEX atualizado, teste dedicado
+      tests/test_vtx300_lote67.py (7/7 local; ruff indisponível
+      local declarado, suíte completa só no CI) e frequência
+      do produtor registrada. ROADMAP sem diff esperado
+      (status, título e entregável inalterados), paridade do
+      gerador oficial a conferir no gate de qualidade. Sem A2
+      executada, custo, publicação, segredo, dado real/pessoal
+      ou mudança administrativa. VTX-300 segue parcial/em
+      andamento, sujeita a CI verde e veredito independente na
+      HEAD final exata. Produtor não mescla nem revisa o
+      próprio PR.
+      Correção do revisor independente sobre a HEAD
+      despachada 73a8dfc6: achado do revisor dedicado do
+      ChatGPT reverificado e reproduzido só com sintético —
+      em validar(), link/licenca/uso_agentes/riscos não
+      passavam pela verificação de dados sensíveis (só
+      nome/responsavel), sem regressões, e o mesmo mecanismo
+      alcançava revisado_em textual, campo extra e valor
+      aninhado de campo opcional. Fechado fail-closed no
+      mesmo validador (verificação recursiva de todo campo
+      do recurso, achado sem ecoar nome sensível nem valor)
+      com regressão sintética, sem sobrebloquear os 75
+      recursos vigentes nem alterar a contagem 144/134/10/0
+      e os 10 bloqueados intactos; registro na evidência do
+      lote 67 e frequência do revisor. VTX-300 segue
+      parcial/em andamento.
+      Segunda correção do revisor independente sobre a HEAD
+      29e9c563 (CI 22/22 verde sem veredito/merge por timeout
+      do revisor anterior): variantes do mesmo mecanismo
+      reproduzidas só com sintético — segredo partido por
+      seletor de variação/grapheme joiner, secretKey/
+      accessToken, Authorization: Token, chave privada em
+      minúsculas, CPF/CNPJ sem formatação, e-mail [at]/arroba,
+      campo de credencial opaco, licença N/A/não informada e
+      referência com controle ecoando o segredo reconstruído,
+      YAML malformado ecoando trecho via traceback. Fechado
+      fail-closed no mesmo validador com regressão sintética,
+      sem sobrebloquear prosa token dedicado/token_count, os
+      75 recursos nem o catálogo vigente (144/134/10/0, 10
+      bloqueados intactos); registro na evidência do lote 67
+      e frequência do revisor. VTX-300 segue parcial/em
+      andamento.
   - id: VTX-292
     titulo: "Login em ferramenta externa por conta de serviço"
     area: "Segurança"

@@ -60,6 +60,25 @@ checksum do Gitleaks:
   histórico e relatório acima de 64 MiB recusado antes da leitura,
   sempre erro nomeado com saída 2 e sem ecoar valor.
 
+Revisão independente em 2026-12-17 sondou variantes do mesmo
+mecanismo no patch que o scanner lê (`git log -p`) e reproduziu,
+só com sintético, mais quatro esconderijos: `.gitattributes` com
+`binary` ou `-diff` e arquivo com byte NUL suprimiam o patch,
+typechange (symlink que vira arquivo) era excluído pelo
+`--diff-filter=tuxdb` padrão do Gitleaks e segredo introduzido só
+na resolução de um merge não gerava diff. Correção do revisor no
+mesmo workflow: `--log-opts` repetindo os padrões
+(`--full-history --all`) sem excluir typechange
+(`--diff-filter=uxdb`) e forçando patch textual e de merge
+(`--diff-merges=separate --text --no-textconv --no-ext-diff`),
+com regressão de contrato no mesmo teste; sincronização em união
+sem reversão com a `main` pós-#694/#693 (diário/mestre/frequência/
+INDEX preservando a VTX-300). Limite conhecido fora desta
+correção: mensagem de commit, tag anotada e conteúdo dentro de
+arquivo compactado não são lidos pelo modelo de patch do
+Gitleaks; o redisparo pós-merge segue necessário e nenhuma
+varredura nova foi disparada na revisão.
+
 O `.gitleaksignore` versionado do próprio `vtx-core`, usado pela
 varredura do CI principal sobre ele mesmo, é decisão revisada fora
 deste escopo e não foi alterado.

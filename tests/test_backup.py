@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zlib
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -21,6 +22,7 @@ from backup import (
     Repositorio,
     aplicar_retencao,
     espelhar,
+    gravar_relatorio,
     ler_manifesto,
     main,
     selecionar_retencao,
@@ -49,6 +51,41 @@ def criar_origem(raiz: Path) -> tuple[Path, Path]:
     git(["remote", "add", "origin", str(remoto)], cwd=trabalho)
     git(["push", "-u", "origin", "main", "--tags"], cwd=trabalho)
     return remoto, trabalho
+
+
+
+def bundle_sintetico() -> bytes:
+    """Bundle Git real mínimo (commit+tree+blob) montado só com sintético:
+    fixture saudável precisa restaurar de verdade, não só começar com PACK."""
+    def objeto(tipo: bytes, dados: bytes) -> tuple[bytes, bytes]:
+        sha = hashlib.sha1(tipo + b" " + str(len(dados)).encode() + b"\x00" + dados)
+        return sha.digest(), dados
+
+    blob_sha, blob = objeto(b"blob", b"conteudo sintetico\n")
+    tree_sha, tree = objeto(b"tree", b"100644 arquivo.txt\x00" + blob_sha)
+    commit_sha, commit = objeto(
+        b"commit",
+        b"tree " + tree_sha.hex().encode() + b"\n"
+        b"author Teste <teste@example.invalid> 0 +0000\n"
+        b"committer Teste <teste@example.invalid> 0 +0000\n\ninicial\n",
+    )
+    objetos = [(1, commit), (2, tree), (3, blob)]
+    pack = b"PACK" + (2).to_bytes(4, "big") + len(objetos).to_bytes(4, "big")
+    for tipo, dados in objetos:
+        tamanho = len(dados)
+        cabecalho = bytes([(tipo << 4) | (tamanho & 0x0F)])
+        tamanho >>= 4
+        while tamanho:
+            cabecalho = bytes([cabecalho[0] | 0x80]) + cabecalho[1:]
+            cabecalho += bytes([tamanho & 0x7F])
+            tamanho >>= 7
+        pack += cabecalho + zlib.compress(dados)
+    pack += hashlib.sha1(pack).digest()
+    ref = commit_sha.hex().encode()
+    return (
+        b"# v2 git bundle\n" + ref + b" refs/heads/main\n"
+        + ref + b" HEAD\n\n" + pack
+    )
 
 
 class TestBackup(unittest.TestCase):
@@ -351,7 +388,8 @@ class TestRetencao(unittest.TestCase):
         destino.mkdir()
         instante = datetime.now(UTC) - timedelta(hours=idade_horas)
         snapshot = f"teste-{instante.strftime('%Y%m%dT%H%M%S.%fZ')}.bundle"
-        (destino / snapshot).write_bytes(b"bundle-sintetico")
+        conteudo = bundle_sintetico()
+        (destino / snapshot).write_bytes(conteudo)
         relatorio = {
             "executado_em": instante.isoformat(),
             "repositorios": [{
@@ -359,8 +397,13 @@ class TestRetencao(unittest.TestCase):
                 "status": "ok",
                 "snapshot": snapshot,
                 "snapshot_em": instante.isoformat(),
-                "bundle_bytes": len(b"bundle-sintetico"),
-                "bundle_sha256": hashlib.sha256(b"bundle-sintetico").hexdigest(),
+                "bundle_bytes": len(conteudo),
+                "bundle_sha256": hashlib.sha256(conteudo).hexdigest(),
+                "refs": 1,
+                "ultimo_dado_recuperavel_em": instante.isoformat(),
+                "rpo_observado_segundos": 0.0,
+                "rto_observado_segundos": 0.1,
+                "duracao_segundos": 0.2,
                 "integridade": "git-fsck-e-bundle-verify-ok",
                 "restauracao": "validada",
             }],
@@ -597,6 +640,215 @@ class TestRetencao(unittest.TestCase):
                 manifesto.write_text(conteudo, encoding="utf-8")
                 with self.subTest(conteudo=conteudo), self.assertRaises(ValueError):
                     ler_manifesto(manifesto)
+
+    def test_retencao_bundle_no_futuro_nao_apaga_reais(self):
+        # Bundle datado no futuro como referência da janela GFS empurraria
+        # todos os reais para fora da retenção: preservado e listado, sem
+        # contar como mais recente nem autorizar apagar o histórico.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = Path(temporario)
+            for arquivo, _ in self._snapshots([1, 40, 80]):
+                (destino / arquivo).write_bytes(b"bundle-real")
+            futuro = self._snapshots([-3650])[0][0]
+            (destino / futuro).write_bytes(b"bundle-futuro")
+            resultado = aplicar_retencao(
+                destino, "teste", PoliticaRetencao(1, 0, 0), aplicar=True,
+            )
+            self.assertIn(futuro, resultado["nao_reconhecidos_preservados"])
+            restantes = {p.name for p in destino.glob("*.bundle")}
+            self.assertIn(futuro, restantes)
+            self.assertIn(self._snapshots([1])[0][0], restantes)
+            self.assertNotIn(self._snapshots([40])[0][0], restantes)
+            self.assertNotIn(self._snapshots([80])[0][0], restantes)
+
+    def test_gravar_relatorio_nao_segue_link_nem_sobrescreve(self):
+        # Temporário previsível como link simbólico não redireciona a
+        # escrita para fora do destino, e relatório existente com o
+        # mesmo carimbo nunca é sobrescrito.
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            destino = raiz / "backups"
+            destino.mkdir()
+            fora = raiz / "fora.txt"
+            fora.write_text("original", encoding="utf-8")
+            instante = datetime.now(UTC)
+            carimbo = instante.strftime("%Y%m%dT%H%M%S.%fZ")
+            (destino / f".relatorio-backup-{carimbo}.json.tmp").symlink_to(fora)
+            caminho = gravar_relatorio(destino, {"repositorios": []})
+            self.assertEqual(fora.read_text(encoding="utf-8"), "original")
+            self.assertTrue(caminho.is_file())
+            self.assertFalse(caminho.is_symlink())
+            self.assertEqual(
+                [p.name for p in destino.glob(".*.tmp") if not p.is_symlink()], [],
+            )
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = Path(temporario)
+            fixo = datetime(2026, 12, 17, 12, 0, 0, tzinfo=UTC)
+            carimbo = fixo.strftime("%Y%m%dT%H%M%S.%fZ")
+            existente = destino / f"relatorio-backup-{carimbo}.json"
+            existente.write_text("anterior", encoding="utf-8")
+
+            class RelogioFixo(datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return fixo
+
+            with patch("backup.datetime", RelogioFixo):
+                with self.assertRaises(FileExistsError):
+                    gravar_relatorio(destino, {"repositorios": []})
+            self.assertEqual(existente.read_text(encoding="utf-8"), "anterior")
+            self.assertEqual(list(destino.glob(".*.tmp")), [])
+
+    def test_monitoramento_rejeita_evidencia_forjada_em_conjunto(self):
+        # Zeros com tamanho e SHA-256 certos no relatório: hash confere,
+        # mas não é bundle Git restaurável nem tem refs/métricas reais.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            bundle = next(destino.glob("teste-*.bundle"))
+            zeros = b"\x00" * bundle.stat().st_size
+            bundle.write_bytes(zeros)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            dados["repositorios"][0]["bundle_sha256"] = hashlib.sha256(zeros).hexdigest()
+            dados["repositorios"][0]["refs"] = 0
+            dados["repositorios"][0]["rto_observado_segundos"] = -1
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            codigos = {a["alerta"] for a in saude["alertas"]}
+            self.assertFalse(saude["saudavel"])
+            self.assertIn("bundle_formato_invalido", codigos)
+            self.assertIn("metricas_inconsistentes", codigos)
+            self.assertNotIn("bundle_hash_divergente", codigos)
+        # Relatório com nome não reconhecido e duplicidade só por caixa
+        # não são ignorados ao lado de evidência saudável.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            (destino / "relatorio-backup-lixo.json").write_text("{}", encoding="utf-8")
+            relatorio = next(
+                p for p in destino.glob("relatorio-backup-*.json")
+                if p.name != "relatorio-backup-lixo.json"
+            )
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            dados["repositorios"].append(dict(dados["repositorios"][0], nome="Teste"))
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            codigos = {a["alerta"] for a in saude["alertas"]}
+            self.assertFalse(saude["saudavel"])
+            self.assertIn("relatorio_nao_reconhecido", codigos)
+            self.assertIn("repositorio_duplicado", codigos)
+
+
+    def test_monitoramento_rejeita_pack_sem_integridade(self):
+        # Achado de revisão: só conferir o prefixo PACK declarava saudável
+        # bundle forjado com tamanho/SHA-256 certos no relatório. Variantes
+        # do mesmo mecanismo, todas com evidência forjada em conjunto.
+        saudavel = bundle_sintetico()
+        cabecalho, pack = saudavel.split(b"\n\n", 1)
+        variantes = {
+            "prefixo_pack": cabecalho + b"\n\nPACKbundle-sintetico",
+            "pack_truncado": saudavel[:-10],
+            "pack_corrompido": saudavel[:-30] + bytes([saudavel[-30] ^ 1]) + saudavel[-29:],
+            "lixo_apos_pack": saudavel + b"LIXO",
+            "ref_sem_objeto": b"# v2 git bundle\n" + b"a" * 40
+            + b" refs/heads/main\n\n" + pack,
+            "pre_requisito": cabecalho.replace(
+                b"\n", b"\n-" + b"b" * 40 + b" base\n", 1,
+            ) + b"\n\n" + pack,
+            "capability_filter": b"# v3 git bundle\n@filter=blob:none\n"
+            + cabecalho.split(b"\n", 1)[1] + b"\n\n" + pack,
+            "ref_duplicada": cabecalho + b"\n" + cabecalho.splitlines()[1]
+            + b"\n\n" + pack,
+        }
+        for nome_variante, conteudo in variantes.items():
+            with self.subTest(variante=nome_variante), \
+                    tempfile.TemporaryDirectory() as temporario:
+                destino = self._destino_saudavel(Path(temporario))
+                bundle = next(destino.glob("teste-*.bundle"))
+                bundle.write_bytes(conteudo)
+                relatorio = next(destino.glob("relatorio-backup-*.json"))
+                dados = json.loads(relatorio.read_text(encoding="utf-8"))
+                dados["repositorios"][0]["bundle_bytes"] = len(conteudo)
+                dados["repositorios"][0]["bundle_sha256"] = hashlib.sha256(
+                    conteudo,
+                ).hexdigest()
+                relatorio.write_text(json.dumps(dados), encoding="utf-8")
+                saude = verificar_saude(destino, esperados=["teste"])
+                codigos = {a["alerta"] for a in saude["alertas"]}
+                self.assertFalse(saude["saudavel"], nome_variante)
+                self.assertIn("bundle_formato_invalido", codigos, nome_variante)
+                self.assertNotIn("bundle_hash_divergente", codigos, nome_variante)
+        # Contagem de refs forjada no relatório, bundle íntegro.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            dados["repositorios"][0]["refs"] = 2
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            codigos = {a["alerta"] for a in saude["alertas"]}
+            self.assertFalse(saude["saudavel"])
+            self.assertIn("bundle_refs_divergentes", codigos)
+
+    def test_espelho_com_config_link_simbolico_e_recusado(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            config = destino / "teste.git" / "config"
+            fora = raiz / "config-fora"
+            fora.write_bytes(config.read_bytes())
+            config.unlink()
+            config.symlink_to(fora)
+            with self.assertRaisesRegex(RuntimeError, "link simbólico"):
+                espelhar(Repositorio("teste", str(remoto)), destino)
+            self.assertEqual(fora.read_bytes(), (destino / "teste.git" / "config").read_bytes())
+
+
+    def test_monitoramento_aceita_ref_nao_ascii_legitima(self):
+        # Continuação da revisão: cabeçalho decodificado em ASCII recusava
+        # bundle legítimo com branch não-ASCII (ex.: "correção"), gerando
+        # falso alerta permanente embora o espelho restaure esse bundle.
+        saudavel = bundle_sintetico()
+        cabecalho, pack = saudavel.split(b"\n\n", 1)
+        sha = cabecalho.splitlines()[1].split(b" ")[0]
+        conteudo = (
+            cabecalho + b"\n" + sha + " refs/heads/correção".encode()
+            + b"\n\n" + pack
+        )
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            bundle = next(destino.glob("teste-*.bundle"))
+            bundle.write_bytes(conteudo)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            dados["repositorios"][0]["bundle_bytes"] = len(conteudo)
+            dados["repositorios"][0]["bundle_sha256"] = hashlib.sha256(
+                conteudo,
+            ).hexdigest()
+            dados["repositorios"][0]["refs"] = 2
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertTrue(saude["saudavel"], saude)
+            self.assertEqual(saude["alertas"], [])
+
+    def test_espelho_com_entrada_link_simbolico_e_recusado(self):
+        # Mesmo mecanismo do config: hooks/objects/refs como link seriam
+        # seguidos pelo Git (execução/escrita fora do destino).
+        for entrada in ("hooks", "objects", "refs"):
+            with self.subTest(entrada=entrada), \
+                    tempfile.TemporaryDirectory() as temporario:
+                raiz = Path(temporario)
+                remoto, _ = criar_origem(raiz)
+                destino = raiz / "backups"
+                espelhar(Repositorio("teste", str(remoto)), destino)
+                alvo = destino / "teste.git" / entrada
+                fora = raiz / f"{entrada}-fora"
+                fora.mkdir()
+                shutil.rmtree(alvo)
+                alvo.symlink_to(fora, target_is_directory=True)
+                with self.assertRaisesRegex(RuntimeError, "link simbólico"):
+                    espelhar(Repositorio("teste", str(remoto)), destino)
 
     def test_monitoramento_cli_sai_um_com_alerta_e_zero_saudavel(self):
         with tempfile.TemporaryDirectory() as temporario:
