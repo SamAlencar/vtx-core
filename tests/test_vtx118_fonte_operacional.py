@@ -57,6 +57,8 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertIn("94fa3165f7ff82d22e41e1547b57d3b3cebc67bb", evidencia)
         self.assertIn("d7ae877e04127d72c11c25413043069e23f25cc9", evidencia)
         self.assertIn("50099834357", evidencia)
+        self.assertIn("50104955857", evidencia)
+        self.assertIn("50104955895", evidencia)
         self.assertIn("Authorization: Token", evidencia)
         self.assertIn("VTX-096 (dono Samuel)", evidencia)
         mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
@@ -113,7 +115,7 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertIn("PR #687", diario)
         mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
         self.assertIn("PR #687", mestre)
-        self.assertIn("e6e32b84a7987a6a41624396d3d1bb2189723051", mestre)
+        self.assertIn("23ece5a20b4279a37aebda5141759610cc391c9c", mestre)
 
 
 if __name__ == "__main__":
