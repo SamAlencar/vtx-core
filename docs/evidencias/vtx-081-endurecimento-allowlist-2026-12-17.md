@@ -133,8 +133,8 @@ sintético, e fechou no mesmo contrato, sem ampliar o escopo:
 
 Regressões sintéticas de cada variante no próprio contrato e regra
 registrada em `skills/README.md`. A main avançou durante a revisão
-(merges dos PRs #691/VTX-149, `de823e97`, e #694/VTX-300, `6f877b6b`): sincronização em união sem
-reversão de diário, mestre e frequência, preservando VTX-149, VTX-300 e
+(merges dos PRs #691/VTX-149, `de823e97`, e #694/VTX-300, `6f877b6b`, e #693/VTX-251, `c2ad21b1`): sincronização em união sem
+reversão de diário, mestre e frequência, preservando VTX-149, VTX-300, VTX-251 e
 VTX-081, com registro de frequência do revisor. CI integral na
 HEAD final exata conferida pelo revisor antes do veredito.
 VTX-081 segue parcial nomeada, `aguardando` preservado; restante
