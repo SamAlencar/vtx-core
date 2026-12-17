@@ -397,3 +397,11 @@ O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git
 
 - [VTX-202 — evidência do template de API](../docs/evidencias/vtx-202-template-api-2026-12-16.md): mapeamento dos critérios do backlog para bootstrap, OpenAPI/Zod, teste de contrato e jobs de CI.
 - [VTX-203 — evidência do template de app Expo](../docs/evidencias/vtx-203-template-app-expo-2026-12-17.md): preparação parcial nomeada do esqueleto `templates/app-expo/`; demanda real de cliente e build de preview EAS em conta real seguem com Samuel/comercial.
+
+### VTX-308 — ensaio sintético e rotação do token do canal de decisões
+
+Harness de regressão sintético: `tests/test_vtx308_ensaio_canal.py`.
+Runbook operacional controlado: `docs/runbooks/rotacao-token-canal-decisoes.md`.
+A evidência delimita o ensaio offline e os bloqueios do E2E integrado
+(VTX-305/VTX-306). O validador canônico permanece
+`scripts/validar_decisoes_canal.py`; não duplicar validação.

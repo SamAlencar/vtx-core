@@ -129,4 +129,4 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 35. **VTX-305** (M) Canal de decisões — função de servidor validando Access e abrindo PR → `vtx-acompanhamento/functions + docs/evidencias`
 36. **VTX-306** (M) Canal de decisões — cartão de decisão na plataforma → `vtx-acompanhamento/web + docs/evidencias`
-37. **VTX-308** (M) Canal de decisões — ensaio ponta a ponta e runbook de rotação → `docs/evidencias + runbook de rotação do token`
+37. **VTX-308** (M) Canal de decisões — ensaio ponta a ponta e runbook de rotação → `docs/evidencias/vtx-308-ensaio-e-rotacao-2026-12-17.md + docs/runbooks/rotacao-token-canal-decisoes.md`
