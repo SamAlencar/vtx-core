@@ -295,3 +295,187 @@ itens (23 internos 12/11, uma exceção, três descartáveis). Nenhum
 documento foi copiado, removido ou publicado; a migração real segue
 bloqueada por Samuel (destinos públicos). Sem A2, custo, publicação,
 segredo, dado real/pessoal ou mudança administrativa.
+
+## Integridade do manifesto contra a árvore real (17/12/2026)
+
+Reverificação sobre a main `238f6970e812cb081eacca5db243cb82f3a13191`
+(PR #680 já mesclado, merge `4cb499cffe7dad4d94595217d036abc7f462d35f`;
+destinos reconferidos pela API como públicos, `private: false` nos dois):
+a allowlist do PR #680 fixava o manifesto contra ele mesmo, mas nunca
+contra os arquivos reais. Sondagem sintética sobre o contrato mesclado
+reproduziu fail-open: conteúdo de todos os documentos divergente do
+`blob_sha`/`bytes` do manifesto passava, documento interno apagado
+passava, e chave YAML duplicada (`classificacao` pública escondida atrás
+da interna) com campo extra `autorizado_publicar: true` passava. A
+deriva era real, não só sintética: cinco documentos internos mudaram na
+main desde o manifesto e ele ficou defasado sem o teste falhar —
+`docs/poc/objetos-ifc.md` e os quatro de `docs/juridico/`
+(README, termos-de-uso, politica-de-privacidade e mapa-de-dados), todos
+da plataforma-projetos e todos ainda
+`interno-aguardando-destino-privado`.
+
+Correção no mesmo contrato (`tests/test_vtx187_migracao.py`), sem copiar,
+remover ou publicar documento algum: manifesto reconciliado com a árvore
+da main conferida (identidade `blob_sha`/`bytes` dos cinco documentos,
+classificação inalterada) e allowlist atualizada na mesma identidade;
+parse YAML estrito recusando chave duplicada em qualquer mapa; esquema
+exato (campos do manifesto e de cada item, tipos exatos com `bytes`
+inteiro e não booleano, destino relativo sem `..`, nota sem contato nem
+padrão de credencial); e conferência contra a árvore real — cada item
+não descartado existe como arquivo regular (não link simbólico) com
+tamanho e blob Git idênticos ao manifesto, e os descartados seguem
+ausentes. Regressões sintéticas cobrem chave duplicada, campo extra,
+tipo errado, destino com travessia, nota sensível e árvore
+apagada/alterada/linkada. Contrato executado localmente sobre a árvore
+real da main conferida: 14/14 verde; ruff indisponível localmente
+(declarado), lint e suíte completa no CI do PR.
+
+**Declaração de reuso:** reaproveitados o manifesto de 27 itens, a
+allowlist exata e as regressões do PR #680, os ponteiros, os índices dos
+produtos e a política VTX-175; o parse estrito sem chave duplicada segue
+o mesmo mecanismo já mesclado nos contratos das VTX-091/VTX-117/VTX-300,
+sem criar script ou conhecimento novo. Nenhum conteúdo de documento
+interno foi lido para esta reconciliação além de metadado de árvore
+(caminho, tamanho e `blob_sha` pela API) e da conferência de hash local.
+
+VTX-187 segue parcial nomeada, não concluída: os 23 documentos internos
+continuam aguardando destino privado ou autorização expressa de
+publicação do Samuel; nenhum documento interno foi copiado, removido ou
+publicado, e nenhuma visibilidade foi alterada. ROADMAP sem alteração
+(status efetivo inalterado; regeneração só por
+`scripts/gerar_roadmap.py`, paridade no gate de qualidade). Sem A2,
+custo, publicação, segredo, dado real/pessoal ou mudança administrativa.
+Produtor não revisa nem mescla o próprio PR.
+
+Correção do revisor independente (17/12/2026): a main avançou com o
+merges dos PRs #694/VTX-300 e #693/VTX-251 (main `c2ad21b1`) durante a revisão e a branch foi
+sincronizada em união sem reversão (mestre/diário/frequência preservando
+VTX-300, VTX-251 e VTX-187). Sondagem sintética de variantes do mesmo mecanismo
+reproduziu fail-open residual: a `nota`, único campo livre do manifesto
+(fora da allowlist exata), aceitava e-mail ofuscado (`[at]`/`arroba`),
+CPF e telefone formatados, atribuição `secretKey`, `Authorization:
+Token` e token partido por caractere invisível; origem/destino sem
+forma canônica (travessia, absoluto, barra invertida, vazio) passavam
+no esquema, `base_vtx_core` numérico de 40 dígitos passava e componente
+pai linkado na árvore não era recusado. Fechado no mesmo contrato
+(normalização sem invisíveis antes dos padrões da nota, padrões de
+contato/documento/atribuição ampliados, caminho canônico relativo no
+esquema, tipos exatos e pai linkado recusado) com regressões sintéticas,
+sem sobrebloquear as notas vigentes. Bloqueio de Samuel inalterado;
+nenhum documento copiado, removido ou publicado.
+
+Continuação da revisão independente (17/12/2026, revisor anterior
+expirado sem veredito): a main avançou com o merge do PR #692/VTX-081
+(main `fc6625ed`) e a branch foi sincronizada em união sem reversão
+(diário/mestre/frequência preservando VTX-081 e VTX-187; frequência
+produtor+revisores com ids únicos). Sondagem sintética de variantes
+restantes do mesmo mecanismo reproduziu fail-open residual na `nota`:
+e-mail `[arroba]` e `@` espaçado, documento sem formatação ou agrupado
+com espaços, telefone sem parênteses, atribuição `api key`/
+`secret-key`/`senha` entre aspas, URL `https`/`ftp` e domínio nu, e
+`Authorization` em esquema qualquer; destino com unidade (`C:/`),
+espaço na borda ou caractere invisível também passava no caminho
+canônico. Fechado no mesmo contrato (padrões ampliados, documento só
+com dígito verificador válido para não sobrebloquear número comum,
+caminho sem unidade/espaço/invisível) com regressões sintéticas, sem
+sobre bloquear as notas vigentes; ruff indisponível local declarado,
+lint e suíte completa no CI. Bloqueio de Samuel inalterado: os 23
+documentos internos seguem aguardando destino privado ou autorização
+expressa de publicação; nenhum documento copiado, removido ou
+publicado.
+
+Continuação final da revisão independente (17/12/2026, revisor anterior
+expirado sem veredito; HEAD reconferida `4c3fc647` sobre a main
+`e1820d47`, CI 22/22 verde e 0 comentários antes de agir): sondagem
+sintética de variantes restantes do mesmo mecanismo reproduziu
+fail-open residual na `nota` do manifesto: e-mail ofuscado com
+`at`/`dot` por extenso ou entre parênteses, domínio com `dot` por
+extenso, atribuição `encryptionKey`/`credencial`/`passwd`, cookie com
+`session=`, JWT e token `glpat-` montados em tempo de execução nos
+testes, `chave privada` e `bearer:` com dois-pontos. Fechado no mesmo
+contrato (padrões da nota ampliados) com regressões sintéticas, sem
+sobre bloquear as notas vigentes; contrato local verde nos testes do
+esquema/allowlist/árvore sintética, ruff indisponível local declarado,
+lint e suíte completa no CI. Os dois fingerprints exatos no
+`.gitleaksignore` referem-se só a valores sintéticos de teste já
+mesclados no PR #692, readicionados à história pela sincronização em
+união desta branch; nenhuma regra foi afrouxada e nenhum
+`gitleaks:allow` foi usado. Bloqueio de Samuel inalterado: os 23
+documentos internos seguem aguardando destino privado ou autorização
+expressa de publicação; nenhum documento copiado, removido ou
+publicado. Sem A2, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa.
+
+**Declaração de reuso:** reaproveitados manifesto, allowlist, teste
+contratual, evidência e registros anteriores desta tarefa; só os
+padrões da nota e as regressões sintéticas são novos.
+
+Continuação da revisão independente (17/12/2026, rodada watchdog das
+17:20, revisores anteriores expirados sem veredito; HEAD reconferida
+`67a5adf1` sobre a main `e1820d47`, aberto, 0 comentários/reviews, CI
+20/22 com `qualidade`/`ci-required` vermelhos): o log do gate
+(`--redact`, sem ecoar valor) e a reprodução local do Gitleaks 8.30.1
+mostraram que os 2 achados restantes não eram a união VTX-081/VTX-302
+(ja presente no `.gitleaksignore`), e sim valores sintéticos de teste
+do próprio commit `55ae7bc5` deste PR, após palavra de credencial em
+`tests/test_vtx187_migracao.py` (regra `generic-api-key`). Correção na
+fonte: os dois valores passam a ser montados em tempo de execução por
+concatenação, como ja faziam os casos JWT/glpat; fingerprints exatos
+do commit histórico registrados no `.gitleaksignore`, sem afrouxar
+regra alguma e sem `gitleaks:allow`. Frequência reconciliada em
+união: 181 registros da main + 4 desta branch (produtor e revisores),
+sem id duplicado, sem registro da main removido ou alterado em
+conteúdo, mais o registro deste revisor (186 no total). Contrato
+14/14 local verde; ruff indisponível local declarado, lint e suíte
+completa no CI da HEAD final. Bloqueio de Samuel inalterado: os 23
+documentos internos seguem aguardando destino privado ou autorização
+expressa de publicação; nenhum documento copiado, removido ou
+publicado. Parcial nomeada, não concluida; ROADMAP sem diff (status
+inalterado). Sem A2, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa.
+
+**Declaração de reuso:** reaproveitados manifesto, allowlist, teste
+contratual, evidências, fingerprints exatos e registros anteriores;
+só a montagem em tempo de execução dos dois valores sintéticos e os
+dois fingerprints do commit histórico são novos.
+
+Sincronização em união sem reversão sobre a main `e3f3c61d` (merge do
+PR #702/VTX-152) durante a revisão: `.gitleaksignore` e frequência
+unidos sem perda (184 registros da main + 5 desta branch = 189, ids
+únicos, nenhum conteúdo alterado). O documento interno
+`docs/poc/objetos-ifc.md` mudou na main com a VTX-152 e a conferência
+contra a árvore falhou de propósito; identidade (`bytes`/`blob_sha`)
+reconciliada no manifesto e na allowlist, classificação
+`interno-aguardando-destino-privado` inalterada, nenhum conteúdo
+copiado, removido ou publicado. Bloqueio de Samuel inalterado.
+
+Continuação da revisão independente (17/12/2026, rodada watchdog das
+18:20; HEAD reconferida `efae7c6f` sobre a main `d248353f`, aberto,
+0 comentários/reviews, CI 22/22 verde nela, mas divergente da main
+vigente `2b328911`): sincronização em união sem reversão sobre essa
+main (mestre/diário/frequência/`.gitleaksignore` preservando
+VTX-030, VTX-147, VTX-302 e VTX-187; frequência 199 da main + 5 desta
+branch + este revisor = 205, ids únicos). Achado da revisão somente
+leitura reconciliado: o manifesto declarava base `238f6970`, mas a
+identidade de `objetos-ifc.md` já era a reconciliada sobre `e3f3c61d`;
+`base_vtx_core` passa a declarar a main vigente cujas identidades o
+manifesto e a allowlist reconciliam (conferidas item a item contra a
+árvore dessa main, 27 itens, classificação inalterada) e o contrato
+passa a exigir essa correspondência, não só o formato. Variantes
+sintéticas restantes da nota livre fechadas no mesmo contrato:
+sinônimos em português de atribuição, esquema de autenticação como
+chave de atribuição, seta como separador, chave privada com hífen,
+contato com `[dot]`, documento com separador trocado (só dígito
+verificador válido), telefone fixo, domínio com outro TLD ou relativo
+ao protocolo e prefixos afins de token montados em tempo de execução
+nos testes. Bloqueio de Samuel inalterado: os 23 documentos internos
+seguem aguardando destino privado ou autorização expressa de
+publicação; nenhum documento copiado, removido ou publicado. Parcial
+nomeada, não concluída; ROADMAP sem diff (status inalterado). Sem A2,
+custo, publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético.
+
+**Declaração de reuso:** reaproveitados manifesto, allowlist, teste
+contratual, evidência, fingerprints exatos e registros anteriores;
+só a referência da base, os padrões da nota e as regressões
+sintéticas são novos.

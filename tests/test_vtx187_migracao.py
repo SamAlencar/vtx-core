@@ -4,10 +4,17 @@ Garante que todo arquivo legado em projects/med-hub e
 projects/plataforma-projetos (fora os README-ponteiro) está classificado no
 manifesto, que os ponteiros citam o repositório do produto e o manifesto, e
 que a evidência nomeia o bloqueio (destino privado). Documento novo no legado
-sem classificação faz o teste falhar.
+sem classificação faz o teste falhar. O manifesto é lido com parse estrito
+(chave duplicada recusada), esquema exato (sem campo extra) e conferido
+contra a árvore real: documento interno apagado, alterado ou substituído
+por link simbólico sem reconciliar o manifesto faz o teste falhar.
 """
 from __future__ import annotations
 
+import hashlib
+import re
+import tempfile
+import unicodedata
 import unittest
 from collections import Counter
 from copy import deepcopy
@@ -25,13 +32,429 @@ CLASSES = {
     "publicavel-ja-migrado",
     "descartar-na-migracao",
 }
+CAMPOS_ITEM = {
+    "repositorio",
+    "origem",
+    "destino",
+    "classificacao",
+    "bytes",
+    "blob_sha",
+    "nota",
+}
+HEX40 = re.compile(r"^[0-9a-f]{40}$")
+# A nota é texto livre em repositório público: contato ou padrão de
+# credencial nela é vazamento, não metadado de migração.
+NOTA_SENSIVEL = re.compile(
+    r"[\w.+-]+@[\w-]+\.[\w.]+"
+    r"|[\w.+-]+\s*(?:\[at\]|\(at\)|\[arroba\]|\(arroba\)|arroba|@)"
+    r"\s*[\w-]+(?:\s*(?:\.|\[dot\]|\(dot\)|\[ponto\]|\(ponto\))"
+    r"\s*[\w-]+)+"
+    r"|[\w.+-]+\s+(?:at|arroba)\s+[\w-]+\s+(?:dot|ponto)\s+[\w-]+"
+    r"|[\w.+-]+\s*\((?:at|arroba)\)\s*[\w-]+\s*\((?:dot|ponto)\)"
+    r"\s*[\w-]+"
+    r"|gh[pousr]_[A-Za-z0-9]|github_pat_|sk-[A-Za-z0-9]|AKIA[0-9A-Z]"
+    r"|ASIA[0-9A-Z]|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]"
+    r"|AIza[0-9A-Za-z_-]|xox[baprs]-|glpat-|npm_[A-Za-z0-9]|pypi-AgEI"
+    r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\."
+    r"|(?:Bearer|Basic|Token)[\s:]+(?!(?:authentication|auth)\b)\S"
+    r"|(?:bearer|basic)\s*=\s*\S"
+    r"|PRIVATE KEY|chave[\s_-]privada"
+    r"|authorization\s*:\s*\S"
+    r"|(?:secret[\s_-]?key|access[\s_-]?(?:token|key)|api[\s_-]?key"
+    r"|encryption[\s_-]?key|chave[\s_-]?api|senha|password|passwd|pwd"
+    r"|credencial|credenciais|credential|cookie|session|sessao|token"
+    r"|segredos?|autentica[cç][aã]o|c[oó]digo[\s_-]?secreto"
+    r"|chave[\s_-]?secreta|chave[\s_-]?de[\s_-]?acesso"
+    r"|chave[\s_-]?privada|private[\s_-]?key)"
+    r"[\"']?\s*(?::|=|->)\s*\S"
+    r"|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}"
+    r"|\(?\d{2}\)?\s*9\d{4}-?\d{4}"
+    r"|\(?\d{2}\)?\s*[2-5]\d{3}-\d{4}"
+    r"|(?:https?|ftp)://\S|//[\w-]+(?:\.[\w-]+)+"
+    r"|\b[\w-]+\.(?:com|net|org|io|dev|invalid|br|xyz|app|site|online"
+    r"|cloud|tech|ai|co)(?:\.[a-z]{2})?\b"
+    r"|\b[\w-]+\s+(?:dot|ponto)\s+"
+    r"(?:com|net|org|io|dev|invalid|br)\b",
+    re.IGNORECASE,
+)
+# Documento sem formatação ou agrupado com espaços só é recusado com
+# dígito verificador válido, para não sobrebloquear número comum da nota.
+_DOCUMENTO_CANDIDATO = re.compile(
+    r"\b\d{11}\b|\b\d{14}\b|\b\d{3} \d{3} \d{3} \d{2}\b"
+    r"|\b\d{2} \d{3} \d{3} \d{4} \d{2}\b"
+    r"|\b\d{3}[-.]\d{3}[-.]\d{3}[-/]\d{2}\b"
+    r"|\b\d{2}[-.]\d{3}[-.]\d{3}[-./]\d{4}[-/]\d{2}\b"
+)
+
+
+def _digito_valido(digitos, pesos):
+    resto = sum(int(d) * peso for d, peso in zip(digitos, pesos)) % 11
+    return (0 if resto < 2 else 11 - resto) == int(digitos[len(pesos)])
+
+
+def _nota_tem_documento(texto):
+    for candidato in _DOCUMENTO_CANDIDATO.findall(texto):
+        digitos = re.sub(r"\D", "", candidato)
+        if len(set(digitos)) == 1:
+            continue
+        if len(digitos) == 11 and _digito_valido(
+            digitos, range(10, 1, -1)
+        ) and _digito_valido(digitos, range(11, 1, -1)):
+            return True
+        if len(digitos) == 14 and _digito_valido(
+            digitos, (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
+        ) and _digito_valido(digitos, (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)):
+            return True
+    return False
+REPOSITORIOS = {"SamAlencar/4medco-med-hub", "SamAlencar/plataforma-projetos"}
+# Commit da main cujas identidades (bytes/blob_sha) o manifesto e a
+# allowlist abaixo reconciliam; declarar outra base sem reconciliar as
+# identidades faz o contrato falhar.
+BASE_RECONCILIADA = "2b3289118145568d9d7d9a8f06e518ec25610181"
+
+
+def _sem_invisiveis(texto):
+    # Token partido por invisível (word joiner, seletor de variação,
+    # grapheme joiner, marca direcional) não escapa dos padrões.
+    limpo = "".join(
+        c
+        for c in texto
+        if unicodedata.category(c) != "Cf"
+        and c not in "\u034f\ufe0e\ufe0f"
+        and not ("\U000e0100" <= c <= "\U000e01ef")
+    )
+    return unicodedata.normalize("NFKC", limpo)
+
+
+def _tem_invisivel(texto):
+    return any(
+        unicodedata.category(c) in ("Cc", "Cf")
+        or c in "\u034f\ufe0e\ufe0f"
+        or "\U000e0100" <= c <= "\U000e01ef"
+        for c in texto
+    )
+
+
+def _caminho_canonico_relativo(caminho):
+    if not isinstance(caminho, str) or not caminho or "\\" in caminho:
+        return False
+    if _tem_invisivel(caminho) or re.match(r"^[A-Za-z]:", caminho):
+        return False
+    partes = caminho.split("/")
+    return all(
+        parte not in ("", ".", "..") and parte == parte.strip()
+        for parte in partes
+    )
+
+
+class _LoaderEstrito(yaml.SafeLoader):
+    """SafeLoader que recusa chave duplicada em qualquer mapa."""
+
+
+def _mapa_sem_duplicidade(loader, node):
+    mapa = {}
+    for chave_node, valor_node in node.value:
+        chave = loader.construct_object(chave_node, deep=True)
+        if not isinstance(chave, str) or chave in mapa:
+            raise yaml.YAMLError(f"chave duplicada ou não textual: {chave!r}")
+        mapa[chave] = loader.construct_object(valor_node, deep=True)
+    return mapa
+
+
+_LoaderEstrito.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapa_sem_duplicidade
+)
+
+
+def _carregar_manifesto(texto):
+    return yaml.load(texto, Loader=_LoaderEstrito)
 
 
 class TestVtx187Migracao(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.manifesto = yaml.safe_load(MANIFESTO.read_text(encoding="utf-8"))
+        cls.manifesto = _carregar_manifesto(
+            MANIFESTO.read_text(encoding="utf-8")
+        )
         cls.arquivos = cls.manifesto["arquivos"]
+
+    def _assert_esquema_exato(self, manifesto):
+        self.assertIsInstance(manifesto, dict)
+        self.assertEqual(
+            set(manifesto), {"tarefa", "base_vtx_core", "arquivos"}
+        )
+        self.assertEqual(manifesto["tarefa"], "VTX-187")
+        self.assertIsInstance(manifesto["base_vtx_core"], str)
+        self.assertRegex(manifesto["base_vtx_core"], HEX40)
+        self.assertEqual(manifesto["base_vtx_core"], BASE_RECONCILIADA)
+        self.assertIsInstance(manifesto["arquivos"], list)
+        for item in manifesto["arquivos"]:
+            self.assertIsInstance(item, dict)
+            self.assertEqual(set(item), CAMPOS_ITEM, item.get("origem"))
+            for campo in ("repositorio", "origem", "classificacao", "nota"):
+                self.assertIsInstance(item[campo], str, campo)
+                self.assertTrue(item[campo].strip(), campo)
+            self.assertIn(item["repositorio"], REPOSITORIOS)
+            self.assertIn(item["classificacao"], CLASSES)
+            self.assertTrue(
+                _caminho_canonico_relativo(item["origem"]), item["origem"]
+            )
+            self.assertIsInstance(item["blob_sha"], str)
+            self.assertRegex(item["blob_sha"], HEX40)
+            self.assertIs(type(item["bytes"]), int)
+            self.assertGreaterEqual(item["bytes"], 0)
+            self.assertFalse(_tem_invisivel(item["nota"]), item["origem"])
+            nota_limpa = _sem_invisiveis(item["nota"])
+            self.assertIsNone(
+                NOTA_SENSIVEL.search(nota_limpa), item["origem"]
+            )
+            self.assertFalse(_nota_tem_documento(nota_limpa), item["origem"])
+            if item["destino"] is not None:
+                self.assertTrue(
+                    _caminho_canonico_relativo(item["destino"]),
+                    item["origem"],
+                )
+
+    def test_manifesto_tem_esquema_exato(self):
+        self._assert_esquema_exato(self.manifesto)
+
+    def test_esquema_sintetico_com_campo_extra_ou_tipo_errado_e_bloqueado(self):
+        mutacoes = (
+            lambda m: m["arquivos"][0].update(autorizado_publicar=True),
+            lambda m: m.update(autorizacao="publicar"),
+            lambda m: m["arquivos"][0].pop("nota"),
+            lambda m: m["arquivos"][0].update(bytes=True),
+            lambda m: m["arquivos"][0].update(destino="../fora.md"),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico@example.invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico [at] example.invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico arroba example.invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 529.982.247-25"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="ligar (11) 98765-4321"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="secretKey: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="Authorization: Token sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="ghp\u2060_sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(origem="../../fora.md"),
+            lambda m: m["arquivos"][0].update(origem="/fora.md"),
+            lambda m: m["arquivos"][0].update(destino=""),
+            lambda m: m["arquivos"][0].update(destino="..\\fora.md"),
+            lambda m: m.update(base_vtx_core=int("1" * 40)),
+            lambda m: m["arquivos"][0].update(repositorio="Outro/repo"),
+            lambda m: m["arquivos"][0].update(classificacao="publico"),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico [arroba] example.invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico @ example . invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 52998224725"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 529 982 247 25"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 11222333000181"
+            ),
+            lambda m: m["arquivos"][0].update(nota="ligar 11 98765-4321"),
+            lambda m: m["arquivos"][0].update(nota="ligar 11987654321"),
+            lambda m: m["arquivos"][0].update(
+                nota="api key: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="secret-key: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota='senha": "sintetico123456"'
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="ver https://example.invalid/x"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="ver ftp://example.invalid/x"
+            ),
+            lambda m: m["arquivos"][0].update(nota="ver example.invalid/x"),
+            lambda m: m["arquivos"][0].update(
+                nota="Authorization: Digest sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(destino="C:/fora.md"),
+            lambda m: m["arquivos"][0].update(destino="docs/x.md "),
+            lambda m: m["arquivos"][0].update(
+                destino="docs/\u2060x.md"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico at example dot invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico(at)example(dot)invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="encryptionKey: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="credencial: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="passwd: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="cookie: session=sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="jwt " + "eyJ" + "hbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.assinatura"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="glpat" + "-sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="chave privada: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="bearer: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(nota="ver example dot invalid"),
+            lambda m: m["arquivos"][0].update(
+                nota="segredo: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="credenciais: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="autenticacao: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="codigo_secreto: sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="bearer=sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="basic=sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="senha -> sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="chave-privada sinteti" + "co123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico [at] example [dot] invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 529-982-247-25"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 11.222.333.0001-81"
+            ),
+            lambda m: m["arquivos"][0].update(nota="ligar (11) 3456-7890"),
+            lambda m: m["arquivos"][0].update(nota="ver example.xyz/x"),
+            lambda m: m["arquivos"][0].update(
+                nota="ver //host.example.xyz/x"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="gho" + "_sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="sk_" + "live_sintetico123456"
+            ),
+            lambda m: m.update(base_vtx_core="0" * 40),
+        )
+        for mutacao in mutacoes:
+            alterado = deepcopy(self.manifesto)
+            mutacao(alterado)
+            with self.assertRaises(AssertionError):
+                self._assert_esquema_exato(alterado)
+
+    def test_chave_yaml_duplicada_sintetica_e_bloqueada(self):
+        # Sem parse estrito, a segunda ocorrência esconde a primeira:
+        # reclassificação pública ou lista inteira somem do resultado.
+        textos = (
+            "tarefa: VTX-187\narquivos: []\narquivos: []\n",
+            (
+                "arquivos:\n"
+                "  - classificacao: publicavel-ja-migrado\n"
+                "    classificacao: interno-aguardando-destino-privado\n"
+            ),
+        )
+        for texto in textos:
+            with self.assertRaises(yaml.YAMLError):
+                _carregar_manifesto(texto)
+
+    def _assert_arvore_confere(self, arquivos, raiz):
+        for item in arquivos:
+            caminho = raiz / item["origem"]
+            if item["classificacao"] == "descartar-na-migracao":
+                self.assertFalse(
+                    caminho.exists() or caminho.is_symlink(), item["origem"]
+                )
+                continue
+            pai = raiz
+            for parte in Path(item["origem"]).parts[:-1]:
+                pai = pai / parte
+                self.assertFalse(
+                    pai.is_symlink(), f"{item['origem']} sob link simbólico"
+                )
+            self.assertTrue(caminho.is_file(), f"{item['origem']} ausente")
+            self.assertFalse(
+                caminho.is_symlink(), f"{item['origem']} é link simbólico"
+            )
+            dados = caminho.read_bytes()
+            self.assertEqual(len(dados), item["bytes"], item["origem"])
+            cabecalho = f"blob {len(dados)}\0".encode()
+            blob = hashlib.sha1(
+                cabecalho + dados, usedforsecurity=False
+            ).hexdigest()
+            self.assertEqual(blob, item["blob_sha"], item["origem"])
+
+    def test_manifesto_confere_com_a_arvore_real(self):
+        self._assert_arvore_confere(self.arquivos, RAIZ)
+
+    def test_arvore_sintetica_divergente_e_bloqueada(self):
+        conteudo = b"documento sintetico\n"
+        item = {
+            "origem": "projects/med-hub/docs/sintetico.md",
+            "classificacao": "interno-aguardando-destino-privado",
+            "bytes": len(conteudo),
+            "blob_sha": hashlib.sha1(
+                f"blob {len(conteudo)}\0".encode() + conteudo,
+                usedforsecurity=False,
+            ).hexdigest(),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            caminho = raiz / item["origem"]
+            caminho.parent.mkdir(parents=True)
+            with self.assertRaises(AssertionError):  # apagado
+                self._assert_arvore_confere([item], raiz)
+            caminho.write_bytes(b"outro conteudo sintetico\n")
+            with self.assertRaises(AssertionError):  # alterado
+                self._assert_arvore_confere([item], raiz)
+            caminho.write_bytes(conteudo)
+            self._assert_arvore_confere([item], raiz)  # íntegro passa
+            alvo = raiz / "alvo.md"
+            alvo.write_bytes(conteudo)
+            caminho.unlink()
+            try:
+                caminho.symlink_to(alvo)
+            except OSError:
+                self.skipTest("link simbólico indisponível")
+            with self.assertRaises(AssertionError):  # link, não arquivo
+                self._assert_arvore_confere([item], raiz)
 
     def test_manifesto_cobre_todo_o_legado(self):
         origens = {a["origem"] for a in self.arquivos}
@@ -109,14 +532,14 @@ class TestVtx187Migracao(unittest.TestCase):
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/conhecimento/bim-ifc.md", "conhecimento/bim-ifc.md", "0320f35f7317fc8f8713e3287fc12caa52eda5d6", 17033),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/conhecimento/tekto-ferramentas.md", "conhecimento/tekto-ferramentas.md", "fe3730dc326325cbc8e1610fcab52e6b9316d7f3", 8358),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/lacunas-vtx.md", "docs/lacunas-vtx.md", "e408dd911005989cda7d10666399e988f74637cf", 4089),
-            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/poc/objetos-ifc.md", "docs/poc/objetos-ifc.md", "7e3117740de289e97432da22eb6ed323e2e8acc2", 7154),
+            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/poc/objetos-ifc.md", "docs/poc/objetos-ifc.md", "ff4beb5f07d5bf649d9b9cb7b8b74fed33913ae3", 13462),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/produto/PRD.md", "docs/produto/PRD.md", "b6f2ccbb79f1c7928785e40f13fd8a66d9da72a5", 10754),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/retrospectivas/2026-12-16-piloto-vtx051.md", "docs/retrospectivas/2026-12-16-piloto-vtx051.md", "c4464e9748ab03c5e312a51e48652027e47a7355", 4915),
             ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/ficha.md", "ficha.md", "9bda8ff0d8ba5399d8a3753458bb419316b79e5b", 2154),
-            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/juridico/README.md", "docs/juridico/README.md", "7dbaaec0aadd8f302f8906f34b34ae91ef7763b4", 1968),
-            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/juridico/termos-de-uso.md", "docs/juridico/termos-de-uso.md", "e8d800feddcd05be64d7f68a7be52e7139e676f8", 5312),
-            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/juridico/politica-de-privacidade.md", "docs/juridico/politica-de-privacidade.md", "af82a01d74754a451ae14cfd66009e6c06fd7c7b", 5647),
-            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/juridico/mapa-de-dados.md", "docs/juridico/mapa-de-dados.md", "3df0b5ce2a7ae02afdea70cf78f11cd15baef900", 8070),
+            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/juridico/README.md", "docs/juridico/README.md", "c956ff01bd3d32d1a5bdd074ee9d25d7a67a7e8c", 6056),
+            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/juridico/termos-de-uso.md", "docs/juridico/termos-de-uso.md", "6fefcbf047dfeeccf3f63d53be4ffa0aa1534d68", 5384),
+            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/juridico/politica-de-privacidade.md", "docs/juridico/politica-de-privacidade.md", "c8283d16a359435c25970aeeca654d3d7b6854e1", 5794),
+            ("SamAlencar/plataforma-projetos", "projects/plataforma-projetos/docs/juridico/mapa-de-dados.md", "docs/juridico/mapa-de-dados.md", "d251b492167e866f3946afa7961d5bc74e9627cc", 8394),
             },
         )
         publicaveis = {
