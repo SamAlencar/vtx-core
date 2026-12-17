@@ -6,20 +6,26 @@ name: vtx-147-ensaio-sandbox
 # pull de imagem, custo, segredo ou dado pessoal. As sondas usam canários
 # sintéticos e provam rede desligada, canário/outro projeto inacessíveis,
 # escrita restrita, privilégios removidos, limites, timeout e remoção.
+# Também ensaia o perfil de agente em worktree descartável (agente
+# sintético escreve só no workspace; cópia com segredo/.git/symlink é
+# recusada antes do Docker).
 
 on:
   pull_request:
     paths:
       - "scripts/sandbox_codigo.py"
+      - "scripts/sandbox_agente.py"
       - "scripts/ensaiar_sandbox_docker.py"
       - "tests/test_sandbox_codigo_ia.py"
       - "tests/test_sandbox_execucao.py"
+      - "tests/test_sandbox_agente.py"
       - "tests/test_ensaiar_sandbox_docker.py"
       - ".github/workflows/vtx-147-ensaio-sandbox.yml"
   push:
     branches: [main]
     paths:
       - "scripts/sandbox_codigo.py"
+      - "scripts/sandbox_agente.py"
       - "scripts/ensaiar_sandbox_docker.py"
       - ".github/workflows/vtx-147-ensaio-sandbox.yml"
   schedule:
