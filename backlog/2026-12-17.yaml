@@ -2970,3 +2970,44 @@ tarefas:
       executada, custo, publicação, segredo, dado real ou pessoal ou
       mudança administrativa; só sintético. Produtor não revisa nem
       mescla o próprio PR; branch congelada após abrir.
+  - id: VTX-061
+    titulo: "Sincronização de regras e script de bootstrap de projetos"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência sobre a main 0c8f9e04 (reconferida em
+      68540ef1 ao fechar o pacote, arquivos do escopo idênticos).
+      Reverificado pela API: mestre a fazer defasado, entregáveis
+      scripts/bootstrap_projeto.sh e scripts/sincronizar_regras.py na
+      main com testes, diário de 2026-12-11 concluído (PR #97 mesclado,
+      merge fc568f4, merged=true reverificado; PR #98 registrou a
+      conclusão), ROADMAP de pendentes sem a tarefa e nenhuma decisão
+      em backlog/decisoes.yaml sobre ela. Lacunas reais de uso por
+      agentes, reproduzidas só com sintético e corrigidas no mesmo
+      entregável: sincronização aceitava link simbólico interno em
+      caminho gerido e sobrescrevia outro arquivo do cliente, hardlink
+      escrevia fora do destino e diretório/pai-arquivo derrubava a
+      cópia com escrita parcial e traceback — pré-voo fail-closed
+      recusa antes de escrever; bootstrap copiava da árvore de
+      trabalho do template .env local, .git aninhado, .venv, FIFO e
+      link para fora, e destino dentro do vtx-core só era recusado
+      depois da cópia — agora recusa antes e limpa o artefato local,
+      mantendo *.example e link interno válido; nome começa com letra
+      ou número. Regressões sintéticas em
+      tests/test_sincronizar_regras.py e tests/test_bootstrap_limpeza.py,
+      garantias documentadas em knowledge/templates/projeto.md.
+      Mestre reconciliado para concluído sem apagar histórico.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-061-fechamento-bootstrap-2026-12-17.md e
+      frequência do produtor registrada. ROADMAP sem diff esperado
+      porque o status efetivo, o título e o entregável não mudam
+      (paridade do gerador no gate qualidade; gerador não executado
+      localmente sem checkout completo, declarado). Ruff indisponível
+      local e suíte completa só no CI, declarados; localmente bash -n,
+      compilação, 6 testes de sincronização em raiz sintética e
+      bootstrap em núcleo sintético mínimo, verdes. Sem A2 executada,
+      custo, publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; sondagens só com sintético. Produtor não revisa
+      nem mescla o próprio PR; fechamento sujeito a CI verde e
+      veredito independente na HEAD final exata.
