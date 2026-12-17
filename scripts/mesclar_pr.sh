@@ -161,8 +161,7 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
      | select(.user.login and .commit_id == $sha)
      | (.user.login | ascii_downcase) as $login
      | select(revisor_valido($login))
-     | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED"
-              or .state == "COMMENTED")
+     | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED")
      | (.body | captura_veredito) as $captura
      | {veredito: (if ($captura | na_head)
                      then ($captura.v | gsub("^\\s+|\\s+$";""))
