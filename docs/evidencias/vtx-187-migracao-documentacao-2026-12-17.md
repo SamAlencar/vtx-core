@@ -215,7 +215,6 @@ visibilidade nem se presume autorização de publicação.
 Sem A2, publicação, custo, segredo, dado pessoal ou mudança administrativa.
 Produtor não mescla nem revisa o próprio PR.
 
-
 ## Endurecimento fail-closed do manifesto (17/12/2026)
 
 Na reconferência da main `52f4b7aa501e2563cc38209e8c93ca96daafac19`,
