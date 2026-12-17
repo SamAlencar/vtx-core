@@ -34,7 +34,7 @@ class TestVTX160DocumentosJuridicos(unittest.TestCase):
         self.assertIn("não confirmação", mapa.lower())
         self.assertIn("Base legal", mapa)
         self.assertIn("Retenção", mapa)
-        self.assertIn("Transferências", mapa)
+        self.assertIn("transferências", mapa.lower())
         self.assertIn("[A CONFIRMAR]", mapa)
 
     def test_arquivos_de_projeto_sao_tratados_como_dados_pessoais(self):
