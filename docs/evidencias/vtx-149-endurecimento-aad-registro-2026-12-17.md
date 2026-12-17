@@ -113,6 +113,22 @@ unicode, com regressão Vitest sintética. Referência legítima de
 configuração (`provedor/modelo.v2:2026-12-17`), reserva/conclusão
 normais e chave multilinha seguem aceitos na sondagem do revisor.
 
+## Correção complementar do revisor (rodada 2026-12-17 14:20)
+
+Nova sondagem sintética contra a HEAD sincronizada reproduziu variantes
+do mesmo mecanismo: campo extra herdado não enumerável ou símbolo
+passava (só o herdado enumerável era recusado), getter/proxy que lança
+ecoava a mensagem crua em registro/contexto/envelope, URL sem esquema
+(`exemplo.com/caminho`, `www.`) passava como referência opaca e chave do
+provedor aceitava invisíveis fora da lista anterior (seletor de variação
+inclusive astral, grapheme joiner, mongolian vowel separator e marcas
+interlineares/depreciadas). Correção nos mesmos módulos, sem ampliar
+escopo: `recusarCamposExtras` percorre toda a cadeia de protótipos sem
+ecoar causa, `lerCampo` lê cada campo uma única vez sem ecoar erro de
+getter, URL sem esquema recusada e lista de invisíveis ampliada, com
+regressão Vitest sintética e sem sobrebloqueio de referência de
+configuração (`provedor/modelo.v2:2026-12-17`) nem de chave multilinha.
+
 ## Limites e governança
 
 Limites inalterados, dono produto adotante/Samuel: adaptador real de

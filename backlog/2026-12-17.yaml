@@ -2154,4 +2154,7 @@ tarefas:
       nos mesmos módulos com regressão Vitest sintética, evidência e
       frequência do revisor, sem sobrebloqueio de referência de
       configuração nem de chave multilinha. Status concluído mantido;
-      limites do produto adotante inalterados.
+      limites do produto adotante inalterados. Revisão complementar
+      (rodada 14:20) fechou variantes restantes do mesmo mecanismo:
+      extra herdado não enumerável/símbolo, getter/proxy que lança com
+      eco, URL sem esquema e invisíveis novos na chave do provedor.

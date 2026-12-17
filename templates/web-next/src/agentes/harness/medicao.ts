@@ -39,10 +39,28 @@ function inteiroNaoNegativo(valor: number, campo: string): number {
 }
 
 function exigirObjeto(valor: unknown, rotulo: string): Record<string, unknown> {
-  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
+  let ehArray = false;
+  try {
+    ehArray = Array.isArray(valor);
+  } catch {
+    throw new TypeError(rotulo + " é obrigatório.");
+  }
+  if (!valor || typeof valor !== "object" || ehArray) {
     throw new TypeError(rotulo + " é obrigatório.");
   }
   return valor as Record<string, unknown>;
+}
+
+/**
+ * Lê um campo uma única vez sem ecoar erro de getter/proxy, cuja mensagem
+ * pode carregar o próprio dado colado por engano.
+ */
+export function lerCampo(objeto: object, campo: string, rotulo: string): unknown {
+  try {
+    return (objeto as Record<string, unknown>)[campo];
+  } catch {
+    throw new TypeError(rotulo + " contém campo ilegível.");
+  }
 }
 
 /**
@@ -56,16 +74,27 @@ export function recusarCamposExtras(
   permitidos: readonly string[],
   rotulo: string,
 ): void {
-  const nomes = Object.getOwnPropertyNames(objeto);
-  // Enumerável herdado também é campo presente (Object.create com prompt
-  // ou chave em claro ao lado do contrato não passa por não ser próprio).
-  for (const nome in objeto) {
-    if (!nomes.includes(nome)) nomes.push(nome);
-  }
-  if (
-    Object.getOwnPropertySymbols(objeto).length > 0 ||
-    nomes.some((nome) => !permitidos.includes(nome))
-  ) {
+  try {
+    // Toda a cadeia de protótipos conta, inclusive campo herdado não
+    // enumerável ou símbolo (Object.create com prompt ou chave em claro
+    // ao lado do contrato não passa por não ser próprio/enumerável).
+    let atual: object | null = objeto;
+    while (atual !== null && atual !== Object.prototype) {
+      if (Object.getOwnPropertySymbols(atual).length > 0) {
+        throw new TypeError(rotulo + " contém campo não suportado.");
+      }
+      for (const nome of Object.getOwnPropertyNames(atual)) {
+        if (!permitidos.includes(nome)) {
+          throw new TypeError(rotulo + " contém campo não suportado.");
+        }
+      }
+      atual = Object.getPrototypeOf(atual) as object | null;
+    }
+  } catch (erro) {
+    // Erro de proxy ao enumerar também não ecoa a causa interna.
+    if (erro instanceof TypeError && erro.message === rotulo + " contém campo não suportado.") {
+      throw erro;
+    }
     throw new TypeError(rotulo + " contém campo não suportado.");
   }
 }
@@ -113,6 +142,10 @@ export function referenciaOpaca(valor: string, campo: string): string {
   if (
     texto.length > 128 ||
     texto.includes("://") ||
+    // URL sem esquema (host com pontos seguido de caminho, ou www.) também
+    // é endereço, não referência opaca; "provedor/modelo.v2" segue válido.
+    /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\//.test(texto) ||
+    /^www\./i.test(texto) ||
     !/^[A-Za-z0-9][A-Za-z0-9._:/+-]*$/.test(texto)
   ) {
     throw new TypeError(campo + " deve ser uma referência opaca sem espaços.");
@@ -165,11 +198,17 @@ const CAMPOS_ESTADO = ["limiteTokens", "consumidosTokens", "reservadosTokens"] a
 export function totalizarTokens(uso: UsoTokens): number {
   exigirObjeto(uso, "uso de tokens");
   recusarCamposExtras(uso, CAMPOS_USO, "uso de tokens");
-  const entrada = inteiroNaoNegativo(uso.tokensEntrada, "tokensEntrada");
-  const saida = inteiroNaoNegativo(uso.tokensSaida, "tokensSaida");
+  const entrada = inteiroNaoNegativo(
+    lerCampo(uso, "tokensEntrada", "uso de tokens") as number,
+    "tokensEntrada",
+  );
+  const saida = inteiroNaoNegativo(
+    lerCampo(uso, "tokensSaida", "uso de tokens") as number,
+    "tokensSaida",
+  );
   // Cache omitido (undefined) é zero; null é defeito do chamador, não omissão.
   // Leitura única: getter não troca o valor entre a checagem e a validação.
-  const cacheBruto = uso.tokensEntradaCache;
+  const cacheBruto = lerCampo(uso, "tokensEntradaCache", "uso de tokens");
   const cache = inteiroNaoNegativo(
     cacheBruto === undefined ? 0 : cacheBruto,
     "tokensEntradaCache",
@@ -205,20 +244,26 @@ export function criarRegistroUso(
   recusarCamposExtras(entrada, CAMPOS_REGISTRO, "registro de uso");
   // Cada campo é lido uma única vez: getter que muda entre a validação e
   // a montagem não gera registro inconsistente com o total validado.
-  const execucaoId = entrada.execucaoId;
-  const usuarioRef = entrada.usuarioRef;
-  const projetoRef = entrada.projetoRef;
-  const modeloRef = entrada.modeloRef;
-  const tokensEntrada = inteiroNaoNegativo(entrada.tokensEntrada, "tokensEntrada");
-  const tokensSaida = inteiroNaoNegativo(entrada.tokensSaida, "tokensSaida");
+  const execucaoId = lerCampo(entrada, "execucaoId", "registro de uso") as string;
+  const usuarioRef = lerCampo(entrada, "usuarioRef", "registro de uso") as string;
+  const projetoRef = lerCampo(entrada, "projetoRef", "registro de uso") as string;
+  const modeloRef = lerCampo(entrada, "modeloRef", "registro de uso") as string;
+  const tokensEntrada = inteiroNaoNegativo(
+    lerCampo(entrada, "tokensEntrada", "registro de uso") as number,
+    "tokensEntrada",
+  );
+  const tokensSaida = inteiroNaoNegativo(
+    lerCampo(entrada, "tokensSaida", "registro de uso") as number,
+    "tokensSaida",
+  );
   // Chamador JavaScript pode omitir o cache apesar do tipo: normaliza para
   // zero em vez de persistir undefined; null é recusado como defeito.
-  const cacheBruto = entrada.tokensEntradaCache;
+  const cacheBruto = lerCampo(entrada, "tokensEntradaCache", "registro de uso");
   const tokensEntradaCache = inteiroNaoNegativo(
     cacheBruto === undefined ? 0 : cacheBruto,
     "tokensEntradaCache",
   );
-  const registradoEm = entrada.registradoEm;
+  const registradoEm = lerCampo(entrada, "registradoEm", "registro de uso") as string;
   const tokensTotais = totalizarTokens({
     tokensEntrada,
     tokensSaida,
@@ -247,9 +292,18 @@ export function reservarFranquia(
 ): ResultadoReserva {
   exigirObjeto(estado, "estado da franquia");
   recusarCamposExtras(estado, CAMPOS_ESTADO, "estado da franquia");
-  const limiteTokens = inteiroNaoNegativo(estado.limiteTokens, "limiteTokens");
-  const consumidosTokens = inteiroNaoNegativo(estado.consumidosTokens, "consumidosTokens");
-  const reservadosTokens = inteiroNaoNegativo(estado.reservadosTokens, "reservadosTokens");
+  const limiteTokens = inteiroNaoNegativo(
+    lerCampo(estado, "limiteTokens", "estado da franquia") as number,
+    "limiteTokens",
+  );
+  const consumidosTokens = inteiroNaoNegativo(
+    lerCampo(estado, "consumidosTokens", "estado da franquia") as number,
+    "consumidosTokens",
+  );
+  const reservadosTokens = inteiroNaoNegativo(
+    lerCampo(estado, "reservadosTokens", "estado da franquia") as number,
+    "reservadosTokens",
+  );
   const estimativa = inteiroNaoNegativo(estimativaTokens, "estimativaTokens");
   const atual = { limiteTokens, consumidosTokens, reservadosTokens };
   const comprometido = consumidosTokens + reservadosTokens + estimativa;
@@ -274,9 +328,18 @@ export function concluirReserva(
 ): { estado: EstadoFranquia; pausada: boolean; excedeuReserva: boolean } {
   exigirObjeto(estado, "estado da franquia");
   recusarCamposExtras(estado, CAMPOS_ESTADO, "estado da franquia");
-  const limiteTokens = inteiroNaoNegativo(estado.limiteTokens, "limiteTokens");
-  const consumidosTokens = inteiroNaoNegativo(estado.consumidosTokens, "consumidosTokens");
-  const reservadosTokens = inteiroNaoNegativo(estado.reservadosTokens, "reservadosTokens");
+  const limiteTokens = inteiroNaoNegativo(
+    lerCampo(estado, "limiteTokens", "estado da franquia") as number,
+    "limiteTokens",
+  );
+  const consumidosTokens = inteiroNaoNegativo(
+    lerCampo(estado, "consumidosTokens", "estado da franquia") as number,
+    "consumidosTokens",
+  );
+  const reservadosTokens = inteiroNaoNegativo(
+    lerCampo(estado, "reservadosTokens", "estado da franquia") as number,
+    "reservadosTokens",
+  );
   const reserva = inteiroNaoNegativo(tokensReservados, "tokensReservados");
   const uso = inteiroNaoNegativo(usoRealTokens, "usoRealTokens");
   if (reserva > reservadosTokens) {

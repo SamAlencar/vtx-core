@@ -1603,7 +1603,10 @@ tarefas:
     2026-12-17 fechou variantes do mesmo mecanismo (documento em outra
     grafia/embutido e URL como referência, campo extra em uso/estado e
     herdado, chave do provedor com invisível/bidi) com regressão
-    sintética; status concluído mantido.
+    sintética; status concluído mantido. Revisão complementar na
+    rodada das 14:20 fechou extra herdado não enumerável/símbolo,
+    getter/proxy que lança com eco, URL sem esquema e invisíveis novos
+    na chave do provedor, sem ampliar escopo.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-150

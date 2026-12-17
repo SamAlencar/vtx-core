@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { permiteByok, recusarCamposExtras, referenciaOpaca } from "./medicao";
+import { lerCampo, permiteByok, recusarCamposExtras, referenciaOpaca } from "./medicao";
 
 export type ContextoChave = Readonly<{
   usuarioRef: string;
@@ -26,7 +26,9 @@ function validarContexto(contexto: ContextoChave): string {
   // para ninguém supor que ele vincula o envelope. O erro não ecoa o nome
   // do campo, que pode ser o próprio dado colado por engano.
   recusarCamposExtras(contexto, CAMPOS_CONTEXTO, "contexto da chave BYOK");
-  const valores = CAMPOS_CONTEXTO.map((campo) => referenciaOpaca(contexto[campo], campo));
+  const valores = CAMPOS_CONTEXTO.map((campo) =>
+    referenciaOpaca(lerCampo(contexto, campo, "contexto da chave BYOK") as string, campo),
+  );
   // A ordem é fixa, os valores vão aparados e a referência opaca exclui
   // NUL e demais controles: a junção com \u0000 é inequívoca entre
   // contextos distintos e idêntica à de envelopes já cifrados com
@@ -80,9 +82,10 @@ function validarChaveProvedor(chaveProvedor: string): string {
   // decodificação mutilada; quebra de linha e tabulação seguem aceitas
   // para chave multilinha.
   if (
-    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00A0\u00AD\u061C\u1680\u180E\u2000-\u200F\u2028\u2029\u202A-\u202E\u202F\u205F\u2060-\u2064\u2066-\u2069\u3000\uFEFF\uFFFD]/.test(
+    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00A0\u00AD\u034F\u061C\u1680\u17B4\u17B5\u180B-\u180E\u2000-\u200F\u2028\u2029\u202A-\u202E\u202F\u205F\u2060-\u206F\u3000\uFE00-\uFE0F\uFEFF\uFFF0-\uFFFD]/.test(
       chaveProvedor,
     ) ||
+    /[\u{E0100}-\u{E01EF}]/u.test(chaveProvedor) ||
     /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(
       chaveProvedor,
     )
@@ -167,11 +170,11 @@ export function decifrarChaveByok(
   }
   // Cada campo é lido uma única vez: getter que muda entre a validação e
   // a decifração não troca o material validado.
-  const versao = envelope.versao;
-  const algoritmo = envelope.algoritmo;
-  const ivBruto = envelope.iv;
-  const tagBruta = envelope.tag;
-  const ciphertextBruto = envelope.ciphertext;
+  const versao = lerCampo(envelope, "versao", "envelope BYOK");
+  const algoritmo = lerCampo(envelope, "algoritmo", "envelope BYOK");
+  const ivBruto = lerCampo(envelope, "iv", "envelope BYOK") as string;
+  const tagBruta = lerCampo(envelope, "tag", "envelope BYOK") as string;
+  const ciphertextBruto = lerCampo(envelope, "ciphertext", "envelope BYOK") as string;
   if (versao !== 1 || algoritmo !== "aes-256-gcm") {
     throw new Error("Versão ou algoritmo de chave BYOK não suportado.");
   }

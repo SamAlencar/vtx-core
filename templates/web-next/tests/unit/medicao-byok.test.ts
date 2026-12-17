@@ -453,4 +453,57 @@ describe("endurecimento VTX-149 (2026-12-17)", () => {
       );
     }
   });
+
+  it("revisão complementar: extra herdado oculto, getter que lança sem eco, URL sem esquema e invisível novo", () => {
+    const proto = {};
+    Object.defineProperty(proto, "prompt", { value: "texto", enumerable: false });
+    expect(() => criarRegistroUso(Object.assign(Object.create(proto), base))).toThrow(
+      "campo não suportado",
+    );
+    const protoSimbolo = {};
+    Object.defineProperty(protoSimbolo, Symbol("x"), { value: "texto" });
+    expect(() => criarRegistroUso(Object.assign(Object.create(protoSimbolo), base))).toThrow(
+      "campo não suportado",
+    );
+    const comGetter = { ...base };
+    Object.defineProperty(comGetter, "usuarioRef", {
+      get() {
+        throw new Error("ECO-SINTETICO-NAO-DEVE-VAZAR");
+      },
+    });
+    try {
+      criarRegistroUso(comGetter);
+      expect.unreachable("getter que lança deveria ser recusado");
+    } catch (erro) {
+      expect((erro as Error).message).not.toContain("ECO-SINTETICO");
+      expect((erro as Error).message).toContain("campo ilegível");
+    }
+    const envelope = cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, contexto);
+    const envelopeGetter = { ...envelope };
+    Object.defineProperty(envelopeGetter, "versao", {
+      get() {
+        throw new Error("ECO-SINTETICO-NAO-DEVE-VAZAR");
+      },
+    });
+    try {
+      decifrarChaveByok("premium", envelopeGetter, chaveMestra, contexto);
+      expect.unreachable("getter do envelope deveria ser recusado");
+    } catch (erro) {
+      expect((erro as Error).message).not.toContain("ECO-SINTETICO");
+    }
+    for (const referencia of ["exemplo.com/caminho", "www.exemplo.com"]) {
+      expect(() => criarRegistroUso({ ...base, usuarioRef: referencia })).toThrow(
+        "referência opaca",
+      );
+    }
+    for (const chave of ["abc\uFE0Fdef", "abc\u034Fdef", "abc\u180Bdef", "abc\u{E0100}def"]) {
+      expect(() => cifrarChaveByok("premium", chave, chaveMestra, contexto)).toThrow(
+        "caracteres de controle",
+      );
+    }
+    // Sem sobrebloqueio: referência de configuração e chave multilinha.
+    expect(
+      criarRegistroUso({ ...base, modeloRef: "provedor/modelo.v2:2026-12-17" }).modeloRef,
+    ).toBe("provedor/modelo.v2:2026-12-17");
+  });
 });
