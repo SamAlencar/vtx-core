@@ -132,11 +132,14 @@ Gitleaks, que varre todas as refs (`fetch-depth: 0`), e `ci-required`
 dependente — a própria `main` tinha os mesmos dois vermelhos. Os
 achados são falsos positivos sintéticos externos ao diff deste PR:
 valores de teste da VTX-081 readicionados pelo commit de restauração
-de árvore da branch do PR #696 e cabeçalhos sintéticos da VTX-302 no
-commit do revisor do PR #701. Nenhum segredo real.
+de árvore da branch do PR #696, cabeçalhos sintéticos da VTX-302 no
+commit do revisor do PR #701 e valores sintéticos da VTX-187 no
+commit do revisor final do PR #696 (este terceiro conjunto só
+apareceu na réplica local do job, com a mesma versão do Gitleaks do
+CI e relatório redigido). Nenhum segredo real.
 
 Correção do revisor, sem ampliar escopo e sem `gitleaks:allow`: união
-dos fingerprints exatos dos dois conjuntos no `.gitleaksignore`
+dos fingerprints exatos dos três conjuntos no `.gitleaksignore`
 (mesma união já registrada na branch do PR #696), fonte do teste da
 VTX-081 montando os dois valores em tempo de execução (valor final
 idêntico, conferido localmente), frequência do revisor registrada.
