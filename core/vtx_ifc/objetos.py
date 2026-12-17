@@ -262,17 +262,20 @@ def _campo_divergente(extraido: dict, pedido: dict) -> str | None:
     Só os campos presentes no lote são conferidos (campo ausente em lote
     parcial é "não mexer", e consequência derivada fora do pedido — ex.:
     material herdado ao trocar o tipo sem declarar `materiais` — não é
-    divergência). `grupos` compara como conjunto e referência de
-    `andar`/`tipo` sem `nome` (lote parcial) confere só o GlobalId.
+    divergência). `grupos` compara como conjunto e referência sem `nome`
+    (lote parcial, inclusive dentro de `grupos`) confere só o GlobalId.
     """
     for campo, valor in pedido.items():
         if campo == "globalid":
             continue
         efetivo = extraido[campo]
         if campo == "grupos":
-            igual = igual_valor(
-                sorted(efetivo, key=lambda g: g["globalid"]),
-                sorted(valor, key=lambda g: g["globalid"]),
+            efetivos = sorted(efetivo, key=lambda g: g["globalid"])
+            pedidos = sorted(valor, key=lambda g: g["globalid"])
+            igual = len(efetivos) == len(pedidos) and all(
+                e["globalid"] == q["globalid"]
+                and ("nome" not in q or e["nome"] == q["nome"])
+                for e, q in zip(efetivos, pedidos)
             )
         elif campo in ("andar", "tipo"):
             igual = (
