@@ -1746,7 +1746,7 @@ tarefas:
   depende_de:
   - VTX-031
   - VTX-083
-  notas: 'IA como "Assistente de Modelagem e Extração de Dados"; projetista responde pelo projeto; arquivos tratados como dados pessoais; encarregado (DPO). Rascunho pelo papel jurídico; publicação exige aprovação do Samuel e recomenda revisão por advogado. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'IA como "Assistente de Modelagem e Extração de Dados"; projetista responde pelo projeto; arquivos tratados como dados pessoais; encarregado (DPO). Rascunho pelo papel jurídico; publicação exige aprovação do Samuel e recomenda revisão por advogado. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Incremento 2026-12-17 (parcial nomeada): minutas preliminares e mapa de dados em projects/plataforma-projetos/docs/juridico/ (evidência docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md), não aprovadas/não vigentes/não publicadas e sem parecer jurídico; VTX-160 segue aguardando VTX-031/VTX-083, revisão por advogado e aprovação expressa do Samuel para publicar/adotar.'
 - id: VTX-161
   titulo: 'Programa alpha com 5 a 10 projetistas'
   fase: F13

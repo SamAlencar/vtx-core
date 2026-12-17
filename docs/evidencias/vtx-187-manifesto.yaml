@@ -165,3 +165,31 @@ arquivos:
     bytes: 0
     blob_sha: e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
     nota: "marcador de pasta vazia; não migrar"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/juridico/README.md
+    destino: docs/juridico/README.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 1968
+    blob_sha: 7dbaaec0aadd8f302f8906f34b34ae91ef7763b4
+    nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/juridico/termos-de-uso.md
+    destino: docs/juridico/termos-de-uso.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 5312
+    blob_sha: e8d800feddcd05be64d7f68a7be52e7139e676f8
+    nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/juridico/politica-de-privacidade.md
+    destino: docs/juridico/politica-de-privacidade.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 5647
+    blob_sha: af82a01d74754a451ae14cfd66009e6c06fd7c7b
+    nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/juridico/mapa-de-dados.md
+    destino: docs/juridico/mapa-de-dados.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 8070
+    blob_sha: 3df0b5ce2a7ae02afdea70cf78f11cd15baef900
+    nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
