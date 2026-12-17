@@ -91,7 +91,7 @@ class TestVersaoEReconciliacao(unittest.TestCase):
 
     def test_mestre_diario_e_roadmap_reconciliados(self):
         mestre = (RAIZ / "backlog/projeto.yaml").read_text(encoding="utf-8")
-        bloco = re.search(r"^- id: VTX-060\n(.*?)^- id: ", mestre, re.M | re.S)
+        bloco = re.search(r"^- id: VTX-060\n(.*?)^- id: ", mestre, re.MULTILINE | re.DOTALL)
         self.assertIsNotNone(bloco)
         self.assertIn("status: concluído", bloco.group(1))
         diario = (RAIZ / "backlog/2026-12-17.yaml").read_text(encoding="utf-8")
