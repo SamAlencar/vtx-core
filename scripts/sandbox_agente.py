@@ -160,7 +160,30 @@ _SUFIXOS_PROIBIDOS = (
     # direnv com prefixo: "prod.envrc" carrega o mesmo segredo.
     ".envrc",
 )
-_SHELLS_PROIBIDOS = {"sh", "bash", "zsh", "fish", "dash", "ash", "ksh", "csh", "tcsh"}
+_SHELLS_PROIBIDOS = {
+    "sh",
+    "bash",
+    "rbash",
+    "zsh",
+    "fish",
+    "dash",
+    "ash",
+    "sash",
+    "ksh",
+    "mksh",
+    "pdksh",
+    "csh",
+    "tcsh",
+    "pwsh",
+    "powershell",
+    "cmd",
+    "xonsh",
+    "elvish",
+    "yash",
+    "nu",
+    "oil",
+    "osh",
+}
 # Cópia de backup do mesmo segredo: "cert.pem.bak" expõe o mesmo conteúdo
 # que "cert.pem"; o sufixo de backup é removido e o nome base conferido.
 _SUFIXOS_BACKUP = (
@@ -239,11 +262,9 @@ def _qualificador_variante(qualificador: str) -> bool:
     """
     if qualificador in _QUALIFICADORES_VARIANTE or qualificador.isdigit():
         return True
-    if re.fullmatch(r"v\d+", qualificador):
-        return True
-    return any(
-        re.fullmatch(rf"{palavra}\d+", qualificador)
-        for palavra in _QUALIFICADORES_VARIANTE
+    tronco = qualificador.rstrip("0123456789")
+    return tronco != qualificador and (
+        tronco == "v" or tronco in _QUALIFICADORES_VARIANTE
     )
 # Segmentos dos caminhos de credencial, para a forma com separador do
 # mesmo diretório (".config/gh-qualquer") também recusar.
@@ -252,8 +273,39 @@ _SEGMENTOS_CAMINHO = {
 }
 
 
-# Separadores de variante do mesmo nome: "-", "_", "+", "~" e "=".
-_SEPARADORES_VARIANTE = ("-", "_", "+", "~", "=")
+# Separadores de variante do mesmo nome: "-", "_", "+", "~", "=" e as
+# demais pontuações que um nome de arquivo aceita (":", "#", "@", ";",
+# ",", parênteses/colchetes/chaves etc.): "credentials:old",
+# ".env#backup" e "secrets@prod.yaml" expõem o mesmo conteúdo.
+_SEPARADORES_VARIANTE = (
+    "-",
+    "_",
+    "+",
+    "~",
+    "=",
+    ":",
+    "#",
+    "@",
+    ";",
+    ",",
+    "(",
+    ")",
+    "[",
+    "]",
+    "{",
+    "}",
+    "!",
+    "$",
+    "%",
+    "^",
+    "&",
+    "*",
+    "`",
+    "|",
+    "'",
+)
+_SEPARADORES_RE = r"[-_+~=:;#@,()\[\]{}!$%^&*`'|]"
+_EXTENSOES_CONFIG = ("json", "yaml", "yml", "toml", "ini", "cfg", "conf", "txt")
 # Homóglifos cirílicos/gregos da mesma letra latina: ".\u0435nv",
 # "cred\u0435ntials", ".\u0455sh" ou "/bin/b\u0430sh" são a mesma grafia
 # disfarçada do nome conhecido e expõem o mesmo conteúdo.
@@ -287,6 +339,19 @@ _HOMOGLIFOS = str.maketrans(
         "\u03c7": "x",
         "\u0443": "y",
         "\u03b3": "y",
+        # Letras latinas que não decompõem em NFKD: "\u00e6"->"ae",
+        # "\u0153"->"oe", "\u00df"->"ss", "\u00f8"->"o",
+        # "\u0142"->"l", "\u0111"->"d", "\u00f0"->"d",
+        # "\u00fe"->"th", "\u0131"->"i".
+        "\u00e6": "ae",
+        "\u0153": "oe",
+        "\u00df": "ss",
+        "\u00f8": "o",
+        "\u0142": "l",
+        "\u0111": "d",
+        "\u00f0": "d",
+        "\u00fe": "th",
+        "\u0131": "i",
     }
 )
 
@@ -298,8 +363,10 @@ def _normalizar(nome: str) -> str:
     fullwidth expõem o mesmo conteúdo que o nome conhecido; a
     comparação remove invisível/controle/marca combinante e espaço e
     dobra homóglifo cirílico/grego para a letra latina correspondente.
+    A decomposição NFKD também dobra acento pré-composto: a mesma
+    grafia disfarçada com acento expõe o mesmo conteúdo.
     """
-    nfkc = unicodedata.normalize("NFKC", nome)
+    nfkc = unicodedata.normalize("NFKD", unicodedata.normalize("NFKC", nome))
     return "".join(
         caractere
         for caractere in nfkc.lower().translate(_HOMOGLIFOS)
@@ -325,7 +392,7 @@ def _base_sem_backup(minusculo: str) -> str:
 
 
 def _variante_conhecida(minusculo: str) -> bool:
-    """Nome conhecido com separador "-"/"_" e qualificador de variante.
+    """Nome conhecido com separador e qualificador de variante.
 
     Dotfile conhecido recusa com qualquer separador (".ssh-old",
     ".netrc-qualquer"); nome sem ponto inicial exige qualificador ou
@@ -334,22 +401,24 @@ def _variante_conhecida(minusculo: str) -> bool:
     ("secrets-old.yaml", "auth-old.json") também é a mesma variante.
     """
     for nome in _ARQUIVOS_PROIBIDOS:
-        for separador in _SEPARADORES_VARIANTE:
-            prefixo = nome + separador
-            if minusculo.startswith(prefixo):
-                resto = minusculo[len(prefixo) :]
+        if minusculo.startswith(nome) and len(minusculo) > len(nome):
+            if minusculo[len(nome)] in _SEPARADORES_VARIANTE:
+                resto = minusculo[len(nome) + 1 :]
                 if nome.startswith(".") or resto[:1].isdigit():
                     return True
-                qualificador = re.split(r"[._\-+~=]", resto, maxsplit=1)[0]
+                qualificador = re.split(
+                    r"[.]|" + _SEPARADORES_RE, resto, maxsplit=1
+                )[0]
                 if _qualificador_variante(qualificador):
                     return True
         if "." in nome and not nome.startswith("."):
             tronco = nome.split(".", 1)[0]
-            for separador in _SEPARADORES_VARIANTE:
-                prefixo = tronco + separador
-                if minusculo.startswith(prefixo):
-                    resto = minusculo[len(prefixo) :]
-                    qualificador = re.split(r"[._\-+~=]", resto, maxsplit=1)[0]
+            if minusculo.startswith(tronco) and len(minusculo) > len(tronco):
+                if minusculo[len(tronco)] in _SEPARADORES_VARIANTE:
+                    resto = minusculo[len(tronco) + 1 :]
+                    qualificador = re.split(
+                        r"[.]|" + _SEPARADORES_RE, resto, maxsplit=1
+                    )[0]
                     if _qualificador_variante(qualificador):
                         return True
     return False
@@ -362,33 +431,35 @@ def _variante_prefixo_numerica(minusculo: str) -> bool:
     "secrets2.yaml" guardam o mesmo conteúdo que a forma clássica.
     Código sobre credencial continua permitido: "credentials-helper.py"
     e "test-credentials.py" não são a forma de arquivo de credencial.
+    Só operações de string: a varredura confere até 10.000 nomes e
+    regex compilada por nome/separador estouraria o cache de padrões.
     """
     for nome in _ARQUIVOS_PROIBIDOS:
         # Sufixo numérico colado: "credentials2", "credentials2.json".
-        if re.fullmatch(rf"{re.escape(nome)}\d+(\..+)?", minusculo):
-            return True
+        if minusculo.startswith(nome):
+            resto = minusculo[len(nome) :]
+            digitos = resto[: len(resto) - len(resto.lstrip("0123456789"))]
+            if digitos and (len(digitos) == len(resto) or resto[len(digitos)] == "."):
+                return True
         if "." in nome and not nome.startswith("."):
             tronco, extensao = nome.split(".", 1)
             # "secrets2.yaml", "auth2.json".
-            if re.fullmatch(
-                rf"{re.escape(tronco)}\d+\.{re.escape(extensao)}", minusculo
-            ):
-                return True
+            if minusculo.startswith(tronco) and minusculo.endswith("." + extensao):
+                meio = minusculo[len(tronco) : -len(extensao) - 1]
+                if meio.isdigit():
+                    return True
         # Prefixo com separador e nome no fim: "old-credentials" e
         # também com ponto, "my.secrets.yaml"/"my.credentials.json"
-        # (código "test.credentials.py" continua permitido).
-        for separador in (*_SEPARADORES_VARIANTE, "."):
-            if minusculo.endswith(separador + nome):
+        # (código "test.credentials.py" continua permitido); nome com
+        # extensão de configuração após o prefixo também recusa:
+        # "my-credentials.json".
+        if minusculo.endswith(nome) and len(minusculo) > len(nome):
+            if minusculo[-len(nome) - 1] in (*_SEPARADORES_VARIANTE, "."):
                 return True
-            # "my-credentials.json": nome com extensão de configuração.
-            if re.search(
-                rf"{re.escape(separador + nome)}\.(json|ya?ml|toml|ini|cfg|conf|txt)$",
-                minusculo,
-            ):
-                return True
-            if "." in nome and not nome.startswith("."):
-                # "old-secrets.yaml", "backup-auth.json".
-                if minusculo.endswith(separador + nome):
+        for extensao_config in _EXTENSOES_CONFIG:
+            alvo = nome + "." + extensao_config
+            if minusculo.endswith(alvo) and len(minusculo) > len(alvo):
+                if minusculo[-len(alvo) - 1] in (*_SEPARADORES_VARIANTE, "."):
                     return True
     return False
 
@@ -397,9 +468,9 @@ def _nome_conhecido(minusculo: str) -> bool:
     # Arquivo de ambiente em qualquer grafia de separador: ".env",
     # ".env-backup", ".env_old", ".env2", "env.local", "prod.env-old".
     if (
-        re.match(r"\.env($|[._\-+~=]|\d)", minusculo)
-        or re.match(r"env[._\-+~=]", minusculo)
-        or re.search(r"\.env($|[._\-+~=]|\d)", minusculo)
+        re.match(rf"\.env($|[.]|{_SEPARADORES_RE}|\d)", minusculo)
+        or re.match(rf"env([.]|{_SEPARADORES_RE})", minusculo)
+        or re.search(rf"\.env($|[.]|{_SEPARADORES_RE}|\d)", minusculo)
     ):
         return True
     if minusculo in _ARQUIVOS_PROIBIDOS:
@@ -412,18 +483,23 @@ def _nome_conhecido(minusculo: str) -> bool:
         return True
     # Sufixo conhecido seguido de separador: "cert.pem-old",
     # "private.key_backup".
-    if any(
-        sufixo + separador in minusculo
-        for sufixo in _SUFIXOS_PROIBIDOS
-        for separador in (".", *_SEPARADORES_VARIANTE)
-    ):
-        return True
+    for sufixo in _SUFIXOS_PROIBIDOS:
+        posicao = minusculo.find(sufixo)
+        while posicao != -1:
+            seguinte = posicao + len(sufixo)
+            if seguinte < len(minusculo) and minusculo[seguinte] in (
+                ".",
+                *_SEPARADORES_VARIANTE,
+            ):
+                return True
+            posicao = minusculo.find(sufixo, posicao + 1)
     if minusculo.startswith("id_") and not minusculo.endswith(".pub"):
         return True
     # Chave privada com separador trocado, ausente ou com prefixo:
     # "id-rsa", "id.rsa", "idrsa", "id-rsa2", "my-id-rsa" (exceto .pub).
     if re.search(
-        r"(^|[-_+~=.])id[-_+~=. ]?(rsa|ed25519|ecdsa|dsa)(\d+)?($|[._\-+~=])",
+        rf"(^|[.]|{_SEPARADORES_RE})id([.]|{_SEPARADORES_RE})?"
+        rf"(rsa|ed25519|ecdsa|dsa)(\d+)?($|[.]|{_SEPARADORES_RE})",
         minusculo,
     ) and not minusculo.endswith(".pub"):
         return True
@@ -444,7 +520,7 @@ def _caminho_proibido(partes: tuple[str, ...]) -> bool:
     def _segmento(parte: str) -> str:
         base = _base_sem_backup(_normalizar(parte))
         while True:
-            variante = re.search(r"[-_+~=]([a-z]+|\d+)$", base)
+            variante = re.search(rf"{_SEPARADORES_RE}([a-z]+|\d+)$", base)
             if variante and (
                 variante.group(1).isdigit()
                 or variante.group(1) in _QUALIFICADORES_VARIANTE
@@ -602,7 +678,10 @@ def validar_comando(comando: list[str]) -> list[str]:
         raise SandboxError("executável do agente deve ser caminho absoluto na imagem")
     nome_executavel = _normalizar(Path(executavel).name)
     if any(
-        re.match(rf"{shell}($|[._-]|\d)", nome_executavel)
+        re.search(
+            rf"(^|[.]|{_SEPARADORES_RE}){shell}($|[.]|{_SEPARADORES_RE}|\d)",
+            nome_executavel,
+        )
         for shell in _SHELLS_PROIBIDOS
     ):
         raise SandboxError("shell não é comando de agente; invoque a ferramenta direta")

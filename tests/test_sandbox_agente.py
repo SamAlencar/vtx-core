@@ -480,6 +480,21 @@ class TestSandboxAgente(unittest.TestCase):
             "prod.envrc",
             "my.secrets.yaml",
             "my.credentials.json",
+            # Continuação da revisão sobre a HEAD 26498ca6: acento
+            # pré-composto, separador de pontuação e shell em outra
+            # grafia ainda passavam.
+            "cr\u00e8dentials",
+            ".\u00e8nv",
+            "s\u00e8crets.yaml",
+            ".\u015bsh/config",
+            "credentials:old",
+            ".env#backup",
+            "credentials@prod",
+            "secrets@prod.yaml",
+            "auth@prod.json",
+            ".env,old",
+            "cert.pem:old",
+            ".config/gh:old/hosts.yml",
         )
         with patch("sandbox_codigo.subprocess.run") as docker:
             for indice, relativo in enumerate(relativos):
@@ -493,6 +508,15 @@ class TestSandboxAgente(unittest.TestCase):
                         sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
             with self.assertRaises(sandbox_codigo.SandboxError):
                 sandbox_agente.validar_comando(["/bin/b\u0430sh"])
+            for comando in (
+                ["/bin/rbash"],
+                ["/bin/mksh"],
+                ["/usr/bin/pwsh"],
+                ["/bin/my-bash"],
+            ):
+                with self.subTest(comando=comando):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.validar_comando(comando)
             # Sem sobrebloqueio novo: código sobre credencial continua.
             copia = Path(self.temporary.name) / "copia-rev-ok"
             copia.mkdir(parents=True)
@@ -502,6 +526,8 @@ class TestSandboxAgente(unittest.TestCase):
                 "my-secrets.py",
                 "auth-helper.json",
                 "secrets-scan.yml",
+                "relat\u00f3rio.md",
+                "credenciais-guia.md",
             ):
                 (copia / nome).write_text("x\n", encoding="utf-8")
             sandbox_agente.validar_worktree(copia)
