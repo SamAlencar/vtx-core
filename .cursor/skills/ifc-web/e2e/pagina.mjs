@@ -4,6 +4,11 @@
 // e publica o resultado em window.__VTX144__ para o executor conferir.
 // Não acessa rede externa: só busca caminhos relativos desta origem.
 import { criarVisualizador } from "/visualizador.js";
+import {
+  categoriasDiff,
+  gerarIfcSintetico,
+  resumirQuadros,
+} from "/gerar-modelo-sintetico.mjs";
 
 // GlobalId da "Parede externa" em fixtures/parede-ifc4.ifc.
 const GLOBAL_ID_PAREDE = "2gMSkhfITBHh_i95ScMPFk";
@@ -85,6 +90,65 @@ function contarPixels(viz, canvas) {
   };
 }
 
+// VTX-152 (parte 3, lado That Open): modelo sintético em escala, diff
+// visual por GlobalId (alterado âmbar, adicionado verde, removido vermelho
+// sobre a união das versões) e fluidez durante órbita da câmera. Números
+// são do navegador headless do CI (renderização por software quando não há
+// GPU): piso de desempenho, não promessa para o aparelho do usuário.
+async function medirDesempenhoDiffVisual(viz, canvas) {
+  const escalas = [];
+  for (const total of [2000, 10000]) {
+    const inicioGeracao = performance.now();
+    const bytes = new TextEncoder().encode(gerarIfcSintetico(total));
+    const gerarMs = performance.now() - inicioGeracao;
+
+    const inicioCarga = performance.now();
+    const modelo = await viz.carregar(bytes, `sintetico-vtx152-${total}`);
+    const carregarMs = performance.now() - inicioCarga;
+
+    const categorias = categoriasDiff(total);
+    const inicioDiff = performance.now();
+    const destacados = {
+      alterados: await viz.destacar(modelo, categorias.alterados, "#f5c400"),
+      adicionados: await viz.destacar(modelo, categorias.adicionados, "#2e9e4f"),
+      removidos: await viz.destacar(modelo, categorias.removidos, "#d43a2f"),
+    };
+    const diffVisualMs = performance.now() - inicioDiff;
+
+    // Órbita: gira a câmera um passo por quadro e mede os deltas de rAF.
+    const controls = viz.world.camera.controls;
+    const deltas = [];
+    let anterior = null;
+    for (let quadro = 0; quadro < 60; quadro++) {
+      const agora = await new Promise((r) => requestAnimationFrame(r));
+      if (anterior !== null) deltas.push(agora - anterior);
+      anterior = agora;
+      if (typeof controls.rotate === "function") {
+        await controls.rotate(Math.PI / 180, 0, false);
+      }
+      if (typeof controls.update === "function") controls.update(0);
+    }
+    const info = viz.world.renderer.three.info.render;
+    escalas.push({
+      total,
+      bytesIfc: bytes.byteLength,
+      gerarMs: Math.round(gerarMs * 10) / 10,
+      carregarMs: Math.round(carregarMs * 10) / 10,
+      diffVisualMs: Math.round(diffVisualMs * 10) / 10,
+      esperados: {
+        alterados: categorias.alterados.length,
+        adicionados: categorias.adicionados.length,
+        removidos: categorias.removidos.length,
+      },
+      destacados,
+      quadros: resumirQuadros(deltas),
+      desenho: { chamadas: info.calls, triangulos: info.triangles },
+      pixels: contarPixels(viz, canvas),
+    });
+  }
+  return escalas;
+}
+
 async function executar() {
   const container = document.getElementById("visualizador");
   const viz = await criarVisualizador(container, "/");
@@ -136,6 +200,10 @@ async function executar() {
   // Dois quadros para o Worker aplicar destaque/câmera antes dos pixels.
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   etapa("renderizado", contarPixels(viz, canvas));
+
+  etapa("desempenho-diff-visual", {
+    escalas: await medirDesempenhoDiffVisual(viz, canvas),
+  });
 
   resultado.ok = true;
   resultado.concluido = true;

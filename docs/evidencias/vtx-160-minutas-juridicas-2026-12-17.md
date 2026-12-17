@@ -42,4 +42,4 @@ tests/test_vtx160_documentos_juridicos.py verifica marcação não publicável, 
 Registro declarado em registro/frequencia-acesso/2026-12.jsonl (sem dado pessoal, segredo, URL ou texto de prompt). Não inferir leituras não realizadas.
 
 ## Limites
-Este pacote é minuta e inventário de desenho. Não atesta conformidade legal, implantação de controles, existência de fornecedores, nomeação de DPO, bases legais, retenção, transferência ou operação do produto. Revisão independente e CI verde ainda são necessários.
+Este pacote é minuta e inventário de desenho. Não atesta conformidade legal, implantação de controles, existência de fornecedores, nomeação de DPO, bases legais, retenção, transferência ou operação do produto. Revisor independente corrigiu o CI vermelho inicial (ordem de imports do teste contratual e classificação das quatro minutas no manifesto VTX-187 como interno-aguardando-destino-privado, sem copiar nada para destino público), sincronizou com a main vigente e registrou diário/mestre mantendo VTX-160 `aguardando` as dependências.
