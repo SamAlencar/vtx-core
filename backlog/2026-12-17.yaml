@@ -1052,14 +1052,25 @@ tarefas:
       Samuel: registrar o aceite do incremento 1 e a retrospectiva
       com prazo real e erro; até lá status aguardando preservado.
       Supabase Free real e modelo futuro do chat são limites
-      separados, não condições para inferir o aceite. Evidência
-      atualizada em docs/evidencias/vtx-030-calibracao-2026-12-15.md;
-      testes em tests/test_calibracao_estimativa.py. Declaração de
-      reuso e frequência de acesso registradas no mesmo PR.
-      ROADMAP não editado manualmente; status efetivo não mudou,
-      e a saída segue sob responsabilidade de scripts/gerar_roadmap.py.
-      Sem A2, custo, deploy, publicação, segredo ou dado real.
-      Produtor não mescla nem revisa o próprio PR.
+      separados, não condições para inferir o aceite.
+      Endurecimento fail-closed do calibrador nesta rodada, só com
+      sintético: parâmetro de estimado ajustava a estimativa ao
+      prazo real e devolvia calibrada com erro zero, aceite com
+      histórias não concluídas calibrava, id duplicado sobrescrevia
+      o início e data não canônica passava ou era ecoada; correção
+      no mesmo script impõe os 16 dias, exige histórias concluídas
+      para aceite, recusa duplicado e data fora do formato
+      canônico sem eco, e o §3.2 do entregável não promete mais
+      fechamento com erro acima de 30%. Evidência com declaração
+      de reuso em
+      docs/evidencias/vtx-030-endurecimento-calibrador-2026-12-17.md;
+      testes em tests/test_calibracao_estimativa.py (20/20 local,
+      ruff indisponível local declarado). Frequência de acesso do
+      produtor registrada no mesmo PR. ROADMAP não editado
+      manualmente; status efetivo não mudou, e a saída segue sob
+      responsabilidade de scripts/gerar_roadmap.py. Sem A2, custo,
+      deploy, publicação, segredo ou dado real. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
     area: "Base de Conhecimento"
