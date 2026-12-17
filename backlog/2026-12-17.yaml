@@ -968,3 +968,43 @@ tarefas:
       lote), corrigida pelo produtor com o modo explícito.
       Produtor não mescla nem revisa o próprio PR; aguarda CI
       verde e veredito independente na HEAD final exata.
+
+  - id: VTX-031
+    titulo: "LGPD e compliance"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação formal do fechamento sobre a main de2cad43 do
+      vtx-core (nenhum PR aberto ao produzir; áreas VTX-261,
+      VTX-292, VTX-076, VTX-147 e VTX-096 de outras frentes, não
+      tocadas). O aceite já estava entregue e mesclado no PR #63
+      (merge b1a28d29, merged=true reverificado pela API, HEAD
+      final de4b9ccf): knowledge/seguranca/lgpd-compliance.md com
+      checklist da seção 3 aplicado ao PRD do med-hub, base legal
+      por dado nas 9 linhas da seção 8 do PRD, lacunas nomeadas e
+      DPA/contrato com cliente pagante como dependência externa,
+      fora do aceite; diário de 2026-12-05 já registrava
+      concluído e o status efetivo já era concluído, fora do
+      ROADMAP de pendentes (35). O que faltava era só o mestre,
+      defasado em a fazer: reconciliado para concluído sem
+      apagar o histórico, com teste de contrato
+      tests/test_vtx031_reconciliacao.py (mestre e status
+      efetivo, uma entrada concluído nos diários de 2026-12-05 e
+      2026-12-17, cada dado do PRD na seção 3 com base legal,
+      DPA externo e ausência no ROADMAP). Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-031-reconciliacao-2026-12-17.md e
+      frequência do produtor registrada. ROADMAP sem diff
+      esperado (status efetivo, título e entregável inalterados),
+      paridade do gerador oficial a conferir no gate de
+      qualidade. O registro do catálogo da VTX-300 fica liberado
+      para promoção em lote próprio, sem tocar aquela área.
+      Teste de contrato novo 4/4 local sobre cópias dos arquivos
+      da main; ruff indisponível no ambiente do produtor
+      (declarado; lint do CI na HEAD exata) e suíte completa não
+      rodada localmente. Sem A2 executada,
+      custo, publicação, segredo, dado real/pessoal ou mudança
+      administrativa. VTX-031 concluída com evidência, sujeita a
+      CI verde e veredito independente na HEAD final exata.
+      Produtor não mescla nem revisa o próprio PR.
