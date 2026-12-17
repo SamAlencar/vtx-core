@@ -77,8 +77,17 @@ ruff indisponível localmente, declarado):
   achados) — agora viram erro nomeado com saída 2, sem frase de
   sucesso, e o código do scanner só aceita formato canônico.
 
-A sincronização com a main avançada (merges dos PRs #678/VTX-251,
-#676/VTX-081 e #677/VTX-261 durante a revisão) foi feita em união sem reversão.
+A sincronização com a main avançada (merges dos PRs 678/VTX-251,
+676/VTX-081 e 677/VTX-261 durante a revisão) foi feita em união
+sem reversão. Continuação da revisão independente (o revisor
+anterior foi interrompido após sincronizar, com o CI vermelho só
+no `lint-markdown` MD018 desta evidência): sondagem sintética
+reproduziu código do scanner não canônico (`000`/`01`) aceito e
+`origin` com bytes não UTF-8 virando traceback com saída 1 —
+fechados no mesmo sanitizador (código só canônico e falha de
+decodificação do Git como erro nomeado saída 2), com regressões
+executáveis (14/14 locais neste arquivo; ruff indisponível
+localmente, declarado).
 Nenhuma varredura nova foi disparada e nenhum valor de segredo foi
 lido ou registrado.
 

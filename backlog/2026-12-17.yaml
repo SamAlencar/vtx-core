@@ -565,7 +565,13 @@ tarefas:
       com a main pós-#678/VTX-251, #676/VTX-081 e #677/VTX-261. Parcial nomeada
       preservada: escopo de clientes e rotação A2 seguem com
       Samuel. Sem A2 executada, custo, publicação, segredo, dado
-      real ou pessoal ou mudança administrativa.
+      real ou pessoal ou mudança administrativa. Continuação da
+      revisão (revisor anterior interrompido após sincronizar, CI
+      vermelho só no lint-markdown MD018 da evidência): código do
+      scanner não canônico (000/01) e origin não UTF-8 com
+      traceback saída 1 reproduzidos com sintético e fechados no
+      mesmo sanitizador, regressões 14/14 locais no arquivo da
+      tarefa e evidência corrigida; parcial nomeada preservada.
   - id: VTX-051
     titulo: "Projeto piloto: execução do fluxo completo"
     area: "Validação"

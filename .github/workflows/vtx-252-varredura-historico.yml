@@ -101,7 +101,7 @@ jobs:
 
 
           texto_codigo = os.environ.get("CODIGO_GITLEAKS", "")
-          if not re.fullmatch(r"[0-9]{1,3}", texto_codigo):
+          if not re.fullmatch(r"0|[1-9][0-9]{0,2}", texto_codigo):
               erro("codigo do scanner ausente ou invalido")
           codigo = int(texto_codigo)
           if repo not in ALVOS:
@@ -121,7 +121,7 @@ jobs:
                       text=True,
                       check=False,
                   )
-              except OSError:
+              except (OSError, UnicodeDecodeError):
                   erro(motivo)
               if resultado.returncode != 0:
                   erro(motivo)

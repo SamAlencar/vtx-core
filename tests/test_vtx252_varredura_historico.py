@@ -233,6 +233,8 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
             ),
             ("[]", 2),
             ("[]", " +0 "),
+            ("[]", "000"),
+            ("[]", "01"),
             ("[]", ""),
         ]
         for relatorio, codigo in casos:
@@ -345,6 +347,49 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
             )
             self.assertEqual(resultado.returncode, 2, resultado.stdout)
             self.assertNotIn("nenhum vazamento", resultado.stdout)
+
+    def test_origem_nao_utf8_vira_erro_nomeado(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            alvo = raiz / "alvo"
+            alvo.mkdir()
+            for args in (
+                ["init", "-q"],
+                ["config", "user.email", "sintetico@example.invalid"],
+                ["config", "user.name", "Sintetico"],
+                ["commit", "-q", "--allow-empty", "-m", "sintetico"],
+            ):
+                subprocess.run(
+                    ["git", "-C", str(alvo), *args],
+                    check=True,
+                    capture_output=True,
+                )
+            with open(alvo / ".git" / "config", "ab") as fh:
+                fh.write(
+                    b'[remote "origin"]\n'
+                    b"\turl = https://github.com/"
+                    b"SamAlencar/painel-central\xff\n"
+                )
+            relatorio = raiz / "relatorio.json"
+            relatorio.write_text("[]", encoding="utf-8")
+            env = {
+                **os.environ,
+                "REPOSITORIO_ALVO": "SamAlencar/painel-central",
+                "RELATORIO": str(relatorio),
+                "CODIGO_GITLEAKS": "0",
+            }
+            env.pop("GITHUB_STEP_SUMMARY", None)
+            resultado = subprocess.run(
+                [sys.executable, "-c", self.codigo],
+                cwd=raiz,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(resultado.returncode, 2, resultado.stdout)
+            self.assertNotIn("nenhum vazamento", resultado.stdout)
+            self.assertNotIn("Traceback", resultado.stderr)
 
     def test_falha_de_ambiente_vira_erro_nomeado(self) -> None:
         casos = (
