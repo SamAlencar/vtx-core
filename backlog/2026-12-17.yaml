@@ -1073,10 +1073,11 @@ tarefas:
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
-    status: "em andamento"
+    status: "concluído"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Parcial nomeada (não concluída). Código somente com fixture
+      Concluída com evidência em 2026-12-17 (fechamento ao final
+      destas notas). Histórico da parcial: código somente com fixture
       sintética já mesclado no SamAlencar/vtx-acompanhamento PR #9
       (merge 6879a358); falta a publicação protegida na Cloudflare
       (cartão da escrita agrupada, dono Samuel) e o teste negativo
@@ -1104,14 +1105,44 @@ tarefas:
       *.cloudflareaccess.com), rótulo do preview validado e domínio
       cloudflareaccess recusado; 16/16 local pelo revisor. Ruff
       indisponível local e suíte completa do acompanhamento não
-      rodada localmente (declarado; CI integral verde no PR #19). VTX-096 segue parcial nomeada em andamento: Samuel
-      aprovar o cartão da escrita agrupada (projeto Pages + Access
-      somente para ele, produção e previews) e, depois de
-      publicado, registrar o teste negativo real com o verificador.
-      Sem A2 novo, custo, publicação, segredo, dado real/pessoal ou
-      mudança administrativa. ROADMAP sem diff esperado (status e
-      contagem inalterados), regeneração só pelo gerador oficial.
-      Produtor não mescla nem revisa o próprio PR.
+      rodada localmente (declarado; CI integral verde no PR #19).
+      Fechamento em 2026-12-17: Samuel autorizou às 06:23
+      (America/Sao_Paulo), decisão A2-2026-008, e Devi executou e
+      verificou a publicação protegida numa escrita agrupada.
+      Estado prévio conferido: nenhum projeto
+      vtx-acompanhamento-interno, nenhum Access app, IdP onetimepin
+      já existente (335964b1-d3d3-413a-acbd-dae0898556a3); criar o
+      Access antes do projeto foi recusado HTTP 400 código 12130
+      (domain does not belong to zone). Rota: (1) projeto Pages
+      vtx-acompanhamento-interno conectado ao GitHub
+      SamAlencar/vtx-acompanhamento (repo_id 1423327927, owner_id
+      105219321), deployments desligados, production_branch main,
+      build do web/README.md copiando as 5 fixtures sintéticas para
+      web/data, destino web, raiz /; (2) Access previews
+      db1ca799-c738-456b-8ac6-640a6bf0849e
+      (*.vtx-acompanhamento-interno.pages.dev); (3) Access produção
+      1f855f0c-6e55-49b0-a2d1-027eefb2ce15
+      (vtx-acompanhamento-interno.pages.dev); ambos self_hosted,
+      allowed_idps só o PIN, auto_redirect, Allow somente
+      samuel.vtxsystems@gmail.com; (4) deployments habilitados
+      (produção true, preview all) só depois do Access; (5)
+      deployment df478f1b-ef9c-4112-b141-4e5d83572b12, commit
+      06e740ce0f66f203abe213e03a92ceb8bce7f46c da main do
+      acompanhamento, deploy success 2026-12-17T09:25:58Z, URL hash
+      https://df478f1b.vtx-acompanhamento-interno.pages.dev. Teste
+      negativo sem login/cookies às 09:28Z: produção
+      https://vtx-acompanhamento-interno.pages.dev/ respondeu 302
+      para vtxsystems.cloudflareaccess.com/cdn-cgi/access/login/...
+      e o hostname hash/preview também 302 para o mesmo login
+      Access — sem login = bloqueio nas duas superfícies. Aceite
+      integral: estrutura + login restrito + portfólio, sem
+      backend, só dado sintético, custo zero, sem domínio/DNS.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-096-publicacao-protegida-2026-12-17.md.
+      ROADMAP regenerado somente pelo gerador oficial no mesmo diff
+      (VTX-096 sai dos pendentes). Produtor não mescla nem revisa o
+      próprio PR; aguarda CI verde e veredito independente na HEAD
+      exata.
 
   - id: VTX-300
     titulo: "Metadados de maturidade e descoberta da base de conhecimento"
