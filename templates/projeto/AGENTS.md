@@ -4,7 +4,8 @@ Repositório de cliente da VTX. Idioma: pt-BR. Trabalho vira artefato aqui; não
 
 ## Como começar
 
-1. Identifique o papel (Orquestrador, Produto, Arquiteto, Dev, QA ou DevOps/SRE).
+1. Leia as [instruções de uso](docs/instrucoes-de-uso.md) e identifique o
+   papel (Orquestrador, Produto, Arquiteto, Dev, QA ou DevOps/SRE).
 2. Artefatos deste repositório: [PRD](docs/produto/PRD.md), [arquitetura](docs/arquitetura.md),
    [ADRs](docs/adr/0000-modelo.md), [plano](docs/plano.md), [testes](testes/plano.md) e
    [runbook](docs/runbook.md).
@@ -15,8 +16,10 @@ Repositório de cliente da VTX. Idioma: pt-BR. Trabalho vira artefato aqui; não
    [`.github/copilot-instructions.md`](.github/copilot-instructions.md),
    [`.github/instructions/`](.github/instructions/),
    [`.github/prompts/`](.github/prompts/), [`.github/agents/`](.github/agents/) e
-   [`.github/skills/`](.github/skills/). Memory bank em `docs/memoria/` e
-   mapa de codebase em `docs/CODEBASE_MAP.md` (crie quando o código existir); leitura sob demanda.
+   [`.github/skills/`](.github/skills/). Memory bank em `docs/memoria/`
+   (criado pelo bootstrap; se ausente numa cópia manual, registre no plano
+   e peça ao Orquestrador, sem inventar conteúdo) e mapa de codebase em
+   `docs/CODEBASE_MAP.md` (crie quando o código existir); leitura sob demanda.
 
 ## Governança A0–A3
 
