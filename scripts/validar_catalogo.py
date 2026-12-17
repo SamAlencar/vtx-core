@@ -83,6 +83,21 @@ def contem_sensivel(texto):
     return contem_padrao_sensivel(texto)
 
 
+def contem_sensivel_recursivo(valor):
+    """True se alguma chave/texto aninhado contém dado sensível."""
+    if isinstance(valor, str):
+        return contem_sensivel(valor)
+    if isinstance(valor, dict):
+        return any(
+            contem_sensivel_recursivo(chave)
+            or contem_sensivel_recursivo(item)
+            for chave, item in valor.items()
+        )
+    if isinstance(valor, (list, tuple)):
+        return any(contem_sensivel_recursivo(item) for item in valor)
+    return False
+
+
 def rotulo_seguro(caminho, indice):
     """Rótulo de achado que nunca ecoa caminho sensível ou com controle."""
     if len(caminho) > 300 or contem_sensivel(caminho):
@@ -188,8 +203,22 @@ def validar(recursos):
                     erros.append(f"{rid}: falta {campo}")
             elif not isinstance(valor, str) or not valor.strip():
                 erros.append(f"{rid}: falta {campo}")
-            elif campo in ("nome", "responsavel") and contem_sensivel(valor):
-                erros.append(f"{rid}: {campo} contém dado sensível ou controle")
+        # Todo campo do recurso é metadado versionado, não só
+        # nome/responsavel: link, licenca, uso_agentes, riscos,
+        # revisado_em textual, opcionais aninhados e campo extra
+        # também não podem carregar segredo/dado pessoal/controle,
+        # e o achado nunca ecoa nome de campo sensível nem valor.
+        for campo, valor in recurso.items():
+            if campo == "id":
+                continue
+            if not isinstance(campo, str) or contem_sensivel(campo):
+                erros.append(
+                    f"{rid}: campo com nome sensível ou controle"
+                )
+            elif contem_sensivel_recursivo(valor):
+                erros.append(
+                    f"{rid}: {campo} contém dado sensível ou controle"
+                )
         link = recurso.get("link")
         if isinstance(link, str) and link.strip() and not link.startswith(
             "https://"

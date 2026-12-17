@@ -155,6 +155,43 @@ class Lote67Test(unittest.TestCase):
             vc.validar([dict(base, licenca="MIT", link="javascript:x")])
         )
 
+    def test_recurso_todo_campo_livre_recusa_sensivel_sem_eco(self):
+        # Regressão do revisor: link/licenca/uso_agentes/riscos não
+        # passavam pela verificação (só nome/responsavel), e o mesmo
+        # mecanismo alcançava revisado_em textual, campo extra e
+        # valor aninhado de campo opcional.
+        base = {
+            "id": "r1",
+            "nome": "Recurso sintético",
+            "link": "https://exemplo.invalid",
+            "licenca": "MIT",
+            "status": "adotado",
+            "uso_agentes": "uso",
+            "riscos": "risco",
+            "responsavel": "equipe",
+            "revisado_em": "2026-12-01",
+        }
+        self.assertEqual(vc.validar([base]), [])
+        variantes = (
+            dict(base, link=f"https://exemplo.invalid/?token={SEGREDO}"),
+            dict(base, licenca=f"MIT {SEGREDO}"),
+            dict(base, uso_agentes="contato pessoa@exemplo.com"),
+            dict(base, riscos=f"senha={SEGREDO}"),
+            dict(base, revisado_em=SEGREDO),
+            dict(base, token=SEGREDO),
+            dict(base, auditoria={"nota": f"Bearer {SEGREDO}"}),
+            dict(base, link="https://exemplo.invalid/\u200b"),
+            dict(base, licenca="MIT\u202e"),
+            dict(base, uso_agentes="123.456.789-09"),
+            dict(base, riscos="-----BEGIN PRIVATE KEY-----"),
+            dict(base, **{SEGREDO: "x"}),
+        )
+        for recurso in variantes:
+            erros = vc.validar([recurso])
+            self.assertTrue(erros, recurso)
+            self.assertNotIn(SEGREDO, "\n".join(erros))
+            self.assertNotIn("pessoa@exemplo.com", "\n".join(erros))
+
     def test_catalogo_vigente_e_bloqueados_intactos(self):
         catalogo = vc.carregar_yaml_estrito(
             (ROOT / "knowledge" / "catalogo.yaml").read_text(encoding="utf-8")

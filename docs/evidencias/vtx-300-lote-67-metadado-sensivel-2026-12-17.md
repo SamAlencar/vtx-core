@@ -111,3 +111,26 @@ e do teste dedicado.
   ou mudança administrativa. ROADMAP somente pelo gerador oficial
   `scripts/gerar_roadmap.py`; neste lote status, título e
   entregável da VTX-300 não mudam, sem diff esperado.
+
+## Correção do revisor independente (HEAD despachada `73a8dfc6`)
+
+Achado do revisor dedicado do ChatGPT numa HEAD anterior,
+reverificado e reproduzido só com sintético na HEAD despachada:
+em `validar()`, só `nome`/`responsavel` passavam pela verificação
+de dados sensíveis — segredo/e-mail/controle em `link`, `licenca`,
+`uso_agentes` e `riscos` passava sem achado, e o mesmo mecanismo
+alcançava `revisado_em` textual, campo extra e valor aninhado de
+campo opcional do recurso, sem regressões sintéticas. Correção
+fail-closed no mesmo `scripts/validar_catalogo.py`, sem ampliar
+escopo: todo campo do recurso (exceto `id`, já validado) passa por
+verificação recursiva de chave/valor contra os mesmos padrões
+sensíveis, com achado nomeando só o campo e nunca ecoando nome de
+campo sensível nem valor. Regressão sintética nova em
+`tests/test_vtx300_lote67.py` cobrindo os quatro campos nomeados e
+as variantes do mesmo mecanismo, sem eco. Sem sobrebloqueio: os
+75 recursos vigentes seguem aprovados sem alterar registro, e a
+contagem do catálogo permanece 144/134/10/0 com os 10 bloqueados
+intactos. Local: 7/7 testes do arquivo executáveis fora da árvore
+completa (o teste do catálogo vigente roda no CI), ruff
+indisponível local declarado; CI integral na HEAD final exata e
+veredito do revisor antes do merge. VTX-300 segue parcial nomeada.
