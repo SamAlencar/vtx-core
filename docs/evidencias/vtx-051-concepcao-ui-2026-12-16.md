@@ -29,7 +29,7 @@ opiniões, feedback e alinhamento de expectativas e necessidades.
 
 ## Correção aplicada
 
-- SOP entre agentes: princípio 8 ("interface se concebe com o
+- SOP entre agentes: princípio 9 ("interface se concebe com o
   cliente, não se adivinha"), etapa 1.5 obrigatória quando houver
   interface — descoberta com o cliente, referências, jornada e
   telas-chave, protótipo/wireframe navegável com dado sintético,

@@ -1,0 +1,230 @@
+{
+  "$id": "registro/frequencia-acesso/esquema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "origem": {
+            "const": "retrospectivo"
+          }
+        },
+        "required": [
+          "origem"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fonte": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "fonte"
+        ]
+      }
+    }
+  ],
+  "description": "Uma linha JSON por execução/PR em AAAA-MM.jsonl. Espelhado pela validação em scripts/arsenal/medir_uso.py (validar_registro_acesso), que falha fechada e conta linhas inválidas. Sem dado pessoal, segredo, URL ou texto de prompt. Contrato consumível pela plataforma de acompanhamento (F11): fragmentável por projeto e papel, com frequência, utilidade, sucesso do fluxo e lacunas.",
+  "properties": {
+    "versao": {
+      "const": 1
+    },
+    "id": {
+      "description": "Único entre todos os meses; sugestão: AAAA-MM-DD-<tarefa minuscula>-<papel>[-n].",
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+      "type": "string"
+    },
+    "data": {
+      "format": "date",
+      "type": "string"
+    },
+    "tarefa": {
+      "pattern": "^[A-Z]+-[0-9]+$",
+      "type": "string"
+    },
+    "projeto": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+      "description": "Slug do projeto (ex.: vtx-core, plataforma-projetos); fragmenta a tela da plataforma de acompanhamento (F11)."
+    },
+    "papel": {
+      "enum": [
+        "produtor",
+        "revisor",
+        "orquestrador",
+        "qa",
+        "arquiteto",
+        "produto",
+        "devops-sre",
+        "dev-backend",
+        "dev-frontend-mobile",
+        "outro"
+      ]
+    },
+    "origem": {
+      "description": "declarado: registrado pelo agente ao fim da própria execução. retrospectivo: reconstruído depois, somente com fonte versionada citada em fonte.",
+      "enum": [
+        "declarado",
+        "retrospectivo"
+      ]
+    },
+    "pr": {
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "resultado": {
+      "enum": [
+        "pr_aberto",
+        "aprovado",
+        "correcao_solicitada",
+        "mesclado",
+        "bloqueado",
+        "concluido_sem_pr",
+        "em_andamento"
+      ]
+    },
+    "fonte": {
+      "description": "Caminho relativo no repositório (opcional sufixo #L<n>) que comprova o registro. Obrigatório quando origem=retrospectivo.",
+      "maxLength": 256,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "arquivos": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "caminho": {
+            "description": "Caminho relativo ao repositório, sem .. nem caminho absoluto.",
+            "maxLength": 256,
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "skill",
+              "knowledge",
+              "script",
+              "template",
+              "prompt",
+              "codigo",
+              "backlog",
+              "outro"
+            ]
+          },
+          "uso": {
+            "description": "reaproveitado: o conteúdo entrou no trabalho (aplicado, executado, copiado como base). consultado: lido para decidir, sem reaproveitamento direto.",
+            "enum": [
+              "reaproveitado",
+              "consultado"
+            ]
+          },
+          "utilidade": {
+            "enum": [
+              "util",
+              "neutro",
+              "nao_util"
+            ],
+            "description": "Utilidade declarada do arquivo nesta execução, independente de reaproveitado/consultado."
+          }
+        },
+        "required": [
+          "caminho",
+          "tipo",
+          "uso",
+          "utilidade"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "lacunas": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "descricao": {
+            "maxLength": 240,
+            "type": "string"
+          },
+          "procurado": {
+            "description": "O que se procurou, curto e agregável (a recorrência agrupa por tipo + procurado).",
+            "maxLength": 160,
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "nao_encontrado",
+              "desatualizado",
+              "incompleto",
+              "conflitante"
+            ]
+          }
+        },
+        "required": [
+          "tipo",
+          "procurado",
+          "descricao"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sucesso_fluxo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "desfecho_tarefa",
+        "ci",
+        "retrabalho_revisao"
+      ],
+      "description": "Sucesso do fluxo da execução; resultado é o desfecho da execução, desfecho_tarefa é o da tarefa.",
+      "properties": {
+        "desfecho_tarefa": {
+          "enum": [
+            "fechada",
+            "parcial",
+            "falha",
+            "em_andamento"
+          ]
+        },
+        "ci": {
+          "enum": [
+            "verde",
+            "vermelho",
+            "nao_aplicavel",
+            "desconhecido"
+          ]
+        },
+        "retrabalho_revisao": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Ciclos de correção após revisão; null = ainda não observável, nunca estimado."
+        }
+      }
+    }
+  },
+  "required": [
+    "versao",
+    "id",
+    "data",
+    "tarefa",
+    "projeto",
+    "papel",
+    "origem",
+    "resultado",
+    "arquivos",
+    "sucesso_fluxo"
+  ],
+  "title": "Registro de frequência de acesso a arquivos por execução (VTX-076)",
+  "type": "object"
+}

@@ -130,7 +130,6 @@ class TestReusoBaseEContratoFrontVTX051(unittest.TestCase):
             self.assertIn(trecho.lower(), texto.lower())
 
 
-
 class TestConcepcaoUIComClienteVTX051(unittest.TestCase):
     """Feedback do Samuel como cliente (2026-12-16): concepção de UI
     obrigatória com o cliente antes de codar o front definitivo."""
@@ -167,6 +166,78 @@ class TestConcepcaoUIComClienteVTX051(unittest.TestCase):
             "expectativas alinhadas",
         ):
             self.assertIn(trecho.lower(), texto.lower())
+
+
+class TestFrequenciaAcessoVTX076(unittest.TestCase):
+    """VTX-076: obrigação do registro de acesso no SOP, prompts e papéis."""
+
+    def test_sop_prompts_e_papeis_exigem_registro(self):
+        fluxo = (ROOT / "knowledge/processos/fluxo-entre-agentes.md").read_text(
+            encoding="utf-8"
+        )
+        for trecho in (
+            "Registro de frequência de acesso (VTX-076)",
+            "registro/frequencia-acesso/AAAA-MM.jsonl",
+            "sucesso do fluxo",
+            "plataforma de acompanhamento (F11)",
+            "nunca exclusão automática",
+            "2027-01-13",
+        ):
+            self.assertIn(trecho, fluxo)
+        executar = (
+            ROOT / ".github/prompts/executar-tarefa.prompt.md"
+        ).read_text(encoding="utf-8")
+        revisar = (ROOT / ".github/prompts/revisar-pr.prompt.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("Registro de frequência de acesso", executar)
+        self.assertIn("Registro de frequência de acesso do produtor", revisar)
+        orquestrador = (ROOT / "agents/orquestrador.md").read_text(
+            encoding="utf-8"
+        )
+        revisor = (ROOT / "agents/revisor.md").read_text(encoding="utf-8")
+        self.assertIn("registro de frequência de acesso", orquestrador)
+        self.assertIn("registro de frequência de acesso do produtor", revisor)
+
+    def test_registro_real_valida_e_esquema_existe(self):
+        import json as _json
+
+        from scripts.arsenal.medir_uso import ler_registros_acesso
+
+        esquema = _json.loads(
+            (ROOT / "registro/frequencia-acesso/esquema.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(esquema["properties"]["versao"]["const"], 1)
+        validos, invalidos = ler_registros_acesso(
+            ROOT / "registro/frequencia-acesso", ROOT
+        )
+        self.assertEqual(invalidos, 0)
+        self.assertGreaterEqual(len(validos), 5)
+        for registro in validos:
+            if registro["origem"] == "retrospectivo":
+                self.assertTrue((ROOT / registro["fonte"]).is_file())
+            self.assertIn("projeto", registro)
+            self.assertIn("sucesso_fluxo", registro)
+
+    def test_fixture_sintetica_f11_valida_no_mesmo_contrato(self):
+        import json as _json
+
+        from scripts.arsenal.medir_uso import validar_registro_acesso
+
+        fixture = _json.loads(
+            (
+                ROOT
+                / "registro/frequencia-acesso/fixture-sintetica.exemplo.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(validar_registro_acesso(fixture), [])
+        readme = (ROOT / "registro/frequencia-acesso/README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("plataforma de acompanhamento (F11)", readme)
+        self.assertIn("VTX-087", readme)
 
 
 if __name__ == "__main__":
