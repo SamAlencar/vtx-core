@@ -132,7 +132,13 @@ exemplo, identidade e personalização). Regra inválida (pergunta ou alvo
 desconhecido, valor fora das opções, triagem com pergunta profunda),
 resposta ausente, fora do domínio da pergunta ou de pergunta
 desconhecida são **fail-closed**: direcionamento não adivinha pelo
-cliente. Gerar a etapa seguinte exige o artefato das etapas anteriores e
+cliente. O domínio inclui os limites que o HTML impõe — seleção
+múltipla fora do mínimo/máximo ou com opção repetida e ordenação que
+não seja a permutação completa das opções são recusadas, mesmo em
+artefato editado à mão. A leitura de configuração e respostas é JSON
+estrito: chave duplicada (o último valor não vence em silêncio),
+`NaN`/`Infinity` e aninhamento excessivo são erro nomeado, sem gerar
+formulário nem direcionar. Gerar a etapa seguinte exige o artefato das etapas anteriores e
 avalia só as regras que miram essa etapa — regra de etapa futura não
 bloqueia a próxima, e etapa sem direcionamento não é gerada em silêncio. Artefato de cada etapa (JSON + Markdown exportados) é
 versionável no projeto, como o artefato final.
