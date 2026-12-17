@@ -444,3 +444,40 @@ tarefas:
       oficial scripts/gerar_roadmap.py e validação de CI. Sem nova A2,
       custo, publicação, contato com terceiros, segredo ou dado real.
       Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-158
+    titulo: "Páginas públicas de portfólio com SEO"
+    area: "Engenharia"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main c7da43d0.
+      Nenhum PR aberto no vtx-core ao produzir; VTX-162, VTX-051,
+      VTX-203 e VTX-252 não foram duplicadas. Pacote executável de
+      preparação entregue inteiro em
+      knowledge/engenharia/paginas-publicas-seo.md: checklist SEO
+      completo (renderização no servidor, metadados/OpenGraph,
+      schema.org, imagens otimizadas, visualizador leve,
+      desempenho/Core Web Vitals, acessibilidade, indexação e
+      privacidade), página-modelo sintética completa e validável
+      em knowledge/engenharia/paginas-publicas-seo.exemplo.html
+      (HTML/JSON-LD com dados fictícios rotulados, nasce noindex),
+      revisão de publicidade pela ética CONFEA/CREA/CAU (pode e
+      não pode prometer, sem transcrever norma), somente
+      ferramentas grátis/open-source e portão de validação antes
+      de publicar. Teste de contrato
+      tests/test_vtx158_paginas_publicas_seo.py (JSON-LD válido,
+      metadados obrigatórios, sem dado real), evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-158-paginas-publicas-seo-2026-12-17.md,
+      catálogo documental com 1 registro experimental (142
+      registros, 131 completos, 11 pendentes, 0 sem registro;
+      contagens históricas atualizadas), exclusão justificada em
+      roteamento.json, linha de intenção e documento 124 no INDEX.
+      Status aguardando preservado no mestre e neste diário:
+      falta a decisão de ativação do Samuel (tarefa adiada até 3
+      clientes pagantes), dono e conteúdo reais aprovados,
+      publicação da página real e validação comercial.
+      ROADMAP sem diff esperado (status, título e entregável
+      inalterados), paridade do gerador a conferir na revisão.
+      Sem A2 executado, custo, publicação, segredo ou dado
+      real/pessoal. Produtor não mescla nem revisa o próprio PR.
