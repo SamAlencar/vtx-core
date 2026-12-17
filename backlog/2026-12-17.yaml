@@ -720,7 +720,7 @@ tarefas:
       recomendação, permissões mínimas, cofre, variáveis, ensaio de
       aceite/recusa, ordem segura com VTX-172/250 e reversão, em
       knowledge/processos/porta-para-producao.md §3; AGENTS.md
-      alinhado; 35 testes em tests/test_mesclar_pr.py (13 novos,
+      alinhado; 36 testes em tests/test_mesclar_pr.py (14 novos,
       stub gh sem rede/conta real); evidência com declaração de
       reuso em
       docs/evidencias/vtx-227-identidade-revisor-ativacao-2026-12-17.md.
