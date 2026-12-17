@@ -1423,7 +1423,8 @@ tarefas:
       dedicado de escopo mínimo e guardá-lo como segredo Cloudflare;
       implementar/ativar função server-side) e VTX-306 (aprovar desenho
       final e integrar cartão). Sem token, deploy, segredo, dado real,
-      publicação, custo ou mudança administrativa. CI pendente da revisão
-      independente; produtor não revisa nem mescla. ROADMAP permanece
-      inalterado porque status efetivo continua aguardando; não editar
-      manualmente, gerar somente por scripts/gerar_roadmap.py.
+      publicação, custo ou mudança administrativa. Revisor independente
+      corrigiu o CI vermelho regenerando o ROADMAP pelo gerador (o
+      entregável mudou, embora o status siga aguardando), reforçou os
+      negativos pelo validar_canal completo e registrou a frequência do
+      revisor; produtor não revisa nem mescla o próprio PR.

@@ -82,6 +82,11 @@ class EnsaioCanalVTX308(unittest.TestCase):
         registro["decidido_por"] = "nao-autorizado@example.invalid"
         erros = canal.validar_registro(registro, f"{registro['id']}.yaml", pedido)
         self.assertTrue(any("e-mail autorizado" in erro for erro in erros))
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            self._gravar_canal(raiz, pedido, registro)
+            erros_canal = canal.validar_canal(raiz)
+        self.assertTrue(any("e-mail autorizado" in erro for erro in erros_canal))
 
     def test_contexto_e_registro_adulterados_sao_rejeitados(self) -> None:
         pedido = pedido_sintetico()
@@ -94,6 +99,11 @@ class EnsaioCanalVTX308(unittest.TestCase):
         registro_adulterado["contexto_hash"] = "0" * 64
         erros_registro = canal.validar_registro(registro_adulterado, f"{registro['id']}.yaml", pedido)
         self.assertTrue(any("contexto_hash diverge" in erro for erro in erros_registro))
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            self._gravar_canal(raiz, pedido, registro_adulterado)
+            erros_canal = canal.validar_canal(raiz)
+        self.assertTrue(any("contexto_hash diverge" in erro for erro in erros_canal))
 
 
 if __name__ == "__main__":
