@@ -159,6 +159,17 @@ def _comentario(
     return comentario
 
 
+def _comentario_corpo(
+    corpo: str, tempo: str = "2026-12-17T03:00:00Z"
+) -> dict:
+    return {
+        "body": corpo,
+        "user": {"login": "revisor-ia"},
+        "created_at": tempo,
+        "updated_at": tempo,
+    }
+
+
 def _review(
     estado: str,
     *,
@@ -709,6 +720,165 @@ class TestMesclarPr(unittest.TestCase):
             r = _rodar(d)
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
             self.assertTrue((d / "merged").exists())
+
+    def test_produtor_com_caixa_diferente_nao_integra_proprio_pr(self) -> None:
+        # Login do GitHub não distingue caixa: mesma conta com grafia
+        # diferente continua sendo o produtor integrando o próprio PR.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado")],
+                autor="SamAlencar",
+                executor="samalencar",
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("produtor não pode integrar", r.stderr)
+
+    def test_veredito_liberador_fora_do_formato_exato_nao_mescla(self) -> None:
+        # Negação ou texto fora do formato exato torna a linha ambígua:
+        # o portão recusa em vez de interpretar a favor do merge.
+        corpos = [
+            f"**Veredito: Aprovado** revogado, não mesclar (HEAD `{SHA}`)",
+            f"**Veredito: Aprovado** (HEAD `{SHA}`) — mas aguardar o Samuel",
+            f"**Veredito: Aprovado** HEAD `{SHA}`",
+        ]
+        for corpo in corpos:
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_PASS,
+                    labels=[],
+                    comments=[_comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("formato ambíguo recusado", r.stderr)
+
+    def test_veredito_bloqueador_fora_do_formato_exato_bloqueia(self) -> None:
+        # A ambiguidade só recusa liberação: bloqueio fora do formato
+        # exato continua bloqueando atrás de aprovação anterior.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            corpo = (
+                f"**Veredito: Mudanças necessárias** (HEAD `{SHA}`)"
+                " — ver achados abaixo"
+            )
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[
+                    _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
+                    _comentario_corpo(corpo),
+                ],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("Mudanças necessárias", r.stderr)
+
+    def test_changes_requested_com_linha_liberadora_nao_mescla(self) -> None:
+        # Estado formal e corpo em conflito não liberam, nem o aval
+        # delegado em PR sensível dentro de CHANGES_REQUESTED.
+        casos = [
+            ([], f"**Veredito: Aprovado** (HEAD `{SHA}`)"),
+            (
+                ["precisa do Samuel"],
+                "**Veredito: Aprovado (aval do Samuel delegado ao Tzu)**"
+                f" (HEAD `{SHA}`)",
+            ),
+        ]
+        for labels, corpo in casos:
+            with self.subTest(labels=labels), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_PASS,
+                    labels=labels,
+                    comments=[],
+                    reviews=[_review("CHANGES_REQUESTED", corpo=corpo)],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("Mudanças necessárias (review formal)", r.stderr)
+
+    def test_review_commented_negativo_depois_da_aprovacao_bloqueia(self) -> None:
+        # COMMENTED liberador não libera (teste anterior), mas veredito
+        # negativo explícito em COMMENTED não fica escondido atrás da
+        # aprovação formal anterior.
+        corpo = f"**Veredito: Mudanças necessárias** (HEAD `{SHA}`)"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[],
+                reviews=[
+                    _review("APPROVED", tempo="2026-12-17T02:00:00Z"),
+                    _review(
+                        "COMMENTED",
+                        tempo="2026-12-17T03:00:00Z",
+                        corpo=corpo,
+                    ),
+                ],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("Mudanças necessárias", r.stderr)
+
+    def test_review_commented_negativo_sem_allowlist_bloqueia(self) -> None:
+        # Na fase atual (sem allowlist), aprovação formal não conta,
+        # mas o bloqueio explícito em COMMENTED conta.
+        corpo = f"**Veredito: Mudanças necessárias** (HEAD `{SHA}`)"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[
+                    _comentario("Aprovado", tempo="2026-12-17T02:00:00Z")
+                ],
+                reviews=[
+                    _review(
+                        "COMMENTED",
+                        tempo="2026-12-17T03:00:00Z",
+                        corpo=corpo,
+                    )
+                ],
+            )
+            r = _rodar(d, revisores=None)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("Mudanças necessárias", r.stderr)
+
+    def test_empate_de_instante_entre_sinais_nao_mescla(self) -> None:
+        # Aprovação formal e bloqueio no mesmo instante: a ordem é
+        # ambígua e o portão bloqueia em vez de desempatar a favor.
+        tempo = "2026-12-17T03:00:00Z"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Mudanças necessárias", tempo=tempo)],
+                reviews=[_review("APPROVED", tempo=tempo)],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("Mudanças necessárias", r.stderr)
 
 
 if __name__ == "__main__":
