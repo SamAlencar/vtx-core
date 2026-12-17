@@ -9,7 +9,7 @@ from scripts.backlog_lib import carregar, ler_yaml
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from validar_index import buscar  # noqa: E402
+from validar_index import buscar
 
 
 class TestVtx265Reconciliacao(unittest.TestCase):
