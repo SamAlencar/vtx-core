@@ -5,6 +5,7 @@ import {
   planejarLimpezaOrfaos,
   RETENCAO_MINIMA_ORFAO_MS,
   RETENCAO_PADRAO_ORFAO_MS,
+  TAMANHO_MAXIMO_OBJETO_BYTES,
   type DependenciasLimpezaOrfaos,
   type ObjetoFisicoInventario,
   type ReservaInventario,
@@ -254,5 +255,162 @@ describe("execução confirmada de limpeza de órfãos VTX-154", () => {
         }),
       ).rejects.toThrow("resposta inválida da remoção");
     }
+  });
+});
+
+describe("endurecimento fail-closed da limpeza de órfãos VTX-154", () => {
+  const COM_LETRA = `${PROJETO}/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`;
+
+  it("metadado ou reserva em outra caixa retém o objeto", () => {
+    const fisicoMaiusculo = {
+      chave: COM_LETRA.toUpperCase(),
+      atualizadoEmMs: AGORA - 2 * DIA,
+      tamanhoBytes: 10,
+    };
+    const porMetadado = planejarLimpezaOrfaos(
+      [fisicoMaiusculo],
+      [COM_LETRA],
+      [],
+      { agoraMs: AGORA },
+    );
+    expect(porMetadado.candidatos).toEqual([]);
+    expect(porMetadado.retidos).toEqual([
+      { chave: COM_LETRA.toUpperCase(), motivo: "metadado_logico_presente" },
+    ]);
+    const porReserva = planejarLimpezaOrfaos(
+      [fisicoMaiusculo],
+      [],
+      [{ chave: COM_LETRA, status: "committed", expiraEmMs: AGORA - DIA }],
+      { agoraMs: AGORA },
+    );
+    expect(porReserva.candidatos).toEqual([]);
+    expect(porReserva.retidos[0]?.motivo).toBe("reserva_confirmada");
+  });
+
+  it("aborta snapshot com duplicidade só por caixa ou objeto acima do bucket", () => {
+    expect(() =>
+      planejarLimpezaOrfaos(
+        [
+          { chave: COM_LETRA, atualizadoEmMs: AGORA - 2 * DIA, tamanhoBytes: 1 },
+          {
+            chave: COM_LETRA.toUpperCase(),
+            atualizadoEmMs: AGORA - 2 * DIA,
+            tamanhoBytes: 1,
+          },
+        ],
+        [],
+        [],
+        { agoraMs: AGORA },
+      ),
+    ).toThrow("snapshot de inventário inválido");
+    expect(() =>
+      planejarLimpezaOrfaos(
+        [fisico(1, 2 * DIA, TAMANHO_MAXIMO_OBJETO_BYTES + 1)],
+        [],
+        [],
+        { agoraMs: AGORA },
+      ),
+    ).toThrow("snapshot de inventário inválido");
+    const noLimite = planejarLimpezaOrfaos(
+      [fisico(1, 2 * DIA, TAMANHO_MAXIMO_OBJETO_BYTES)],
+      [],
+      [],
+      { agoraMs: AGORA },
+    );
+    expect(noLimite.bytesCandidatos).toBe(TAMANHO_MAXIMO_OBJETO_BYTES);
+  });
+
+  it("getter que troca valores entre validação e uso não muda plano nem remoção", async () => {
+    let leiturasIdade = 0;
+    const item = { chave: chave(1), tamanhoBytes: 10 } as Record<
+      string,
+      unknown
+    >;
+    Object.defineProperty(item, "atualizadoEmMs", {
+      get() {
+        leiturasIdade += 1;
+        return leiturasIdade === 1 ? AGORA : AGORA - 30 * DIA;
+      },
+    });
+    const plano = planejarLimpezaOrfaos(
+      [item as never],
+      [],
+      [],
+      { agoraMs: AGORA },
+    );
+    expect(plano.candidatos).toEqual([]);
+
+    let leiturasChave = 0;
+    const candidato = { tamanhoBytes: 10, idadeMs: 2 * DIA } as Record<
+      string,
+      unknown
+    >;
+    Object.defineProperty(candidato, "chave", {
+      get() {
+        leiturasChave += 1;
+        return leiturasChave <= 3 ? chave(1) : chave(99);
+      },
+    });
+    const removidas: string[][] = [];
+    const deps: DependenciasLimpezaOrfaos = {
+      removerObjetos: vi.fn(async (chaves: string[]) => {
+        removidas.push([...chaves]);
+        return { data: [...chaves], error: null };
+      }),
+    };
+    await executarLimpezaOrfaos(
+      deps,
+      {
+        candidatos: [candidato as never],
+        retidos: [],
+        bytesCandidatos: 10,
+        truncado: false,
+      },
+      { confirmar: true },
+    );
+    expect(removidas).toEqual([[chave(1)]]);
+  });
+
+  it("mutação do array de chaves pela dependência não amplia a resposta", async () => {
+    const plano = planejarLimpezaOrfaos([fisico(1, 2 * DIA)], [], [], {
+      agoraMs: AGORA,
+    });
+    const deps: DependenciasLimpezaOrfaos = {
+      removerObjetos: vi.fn(async (chaves: string[]) => {
+        chaves.push(chave(99));
+        return { data: [chave(99)], error: null };
+      }),
+    };
+    await expect(
+      executarLimpezaOrfaos(deps, plano, { confirmar: true }),
+    ).rejects.toThrow("resposta inválida da remoção");
+  });
+
+  it("recusa plano com candidato acima do limite do bucket ou duplicado por caixa", async () => {
+    const deps: DependenciasLimpezaOrfaos = {
+      removerObjetos: vi.fn(async () => ({ data: [], error: null })),
+    };
+    for (const candidatos of [
+      [
+        {
+          chave: chave(1),
+          tamanhoBytes: TAMANHO_MAXIMO_OBJETO_BYTES + 1,
+          idadeMs: 2 * DIA,
+        },
+      ],
+      [
+        { chave: COM_LETRA, tamanhoBytes: 1, idadeMs: 2 * DIA },
+        { chave: COM_LETRA.toUpperCase(), tamanhoBytes: 1, idadeMs: 2 * DIA },
+      ],
+    ]) {
+      await expect(
+        executarLimpezaOrfaos(
+          deps,
+          { candidatos, retidos: [], bytesCandidatos: 1, truncado: false },
+          { confirmar: true },
+        ),
+      ).rejects.toThrow("plano de limpeza de órfãos inválido");
+    }
+    expect(deps.removerObjetos).not.toHaveBeenCalled();
   });
 });

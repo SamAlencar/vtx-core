@@ -19,6 +19,13 @@
  *   padrão de 24h; retenção menor é recusada, nunca ajustada em silêncio;
  * - snapshot malformado (duplicidade, número inválido, estado desconhecido)
  *   aborta o plano inteiro em vez de planejar sobre dado duvidoso;
+ * - cada propriedade é lida uma única vez e copiada para objeto simples:
+ *   getter/proxy que troca o valor entre validação e uso não muda o plano
+ *   nem a remoção; a comparação de chaves ignora a caixa (UUID canônico é
+ *   minúsculo), então metadado/reserva em outra caixa retém o objeto e
+ *   duplicidade só por caixa aborta o snapshot;
+ * - objeto acima do limite do bucket (50.000.000 bytes da migração) é
+ *   estranho ao fluxo: aborta o snapshot e invalida o plano;
  * - lote limitado (padrão 250, máximo 1.000, como a expiração de reservas);
  *   o excedente fica retido para o próximo lote, nunca removido junto.
  */
@@ -27,6 +34,8 @@ export const RETENCAO_MINIMA_ORFAO_MS = (7_200 + 900) * 1_000;
 export const RETENCAO_PADRAO_ORFAO_MS = 24 * 60 * 60 * 1_000;
 export const LIMITE_PADRAO_LIMPEZA_ORFAOS = 250;
 export const LIMITE_MAXIMO_LIMPEZA_ORFAOS = 1_000;
+/** Limite por arquivo do bucket `vtx-project-files` na migração VTX-154. */
+export const TAMANHO_MAXIMO_OBJETO_BYTES = 50_000_000;
 
 export type ObjetoFisicoInventario = {
   chave: string;
@@ -111,30 +120,57 @@ function validarFisicos(
 ): ObjetoFisicoInventario[] {
   if (!Array.isArray(fisicos)) throw snapshotInvalido();
   const vistos = new Set<string>();
-  for (const item of fisicos) {
-    if (item === null || typeof item !== "object" || Array.isArray(item)) {
-      throw snapshotInvalido();
+  const copia: ObjetoFisicoInventario[] = [];
+  try {
+    for (const item of fisicos) {
+      if (item === null || typeof item !== "object" || Array.isArray(item)) {
+        throw snapshotInvalido();
+      }
+      // Leitura única: o valor validado é o valor usado, mesmo com getter.
+      const chave = item.chave;
+      const atualizadoEmMs = item.atualizadoEmMs;
+      const tamanhoBytes = item.tamanhoBytes;
+      if (typeof chave !== "string" || chave.length === 0) {
+        throw snapshotInvalido();
+      }
+      const canonica = chave.toLowerCase();
+      if (vistos.has(canonica)) throw snapshotInvalido();
+      vistos.add(canonica);
+      if (!inteiroNaoNegativo(atualizadoEmMs)) throw snapshotInvalido();
+      if (
+        !inteiroNaoNegativo(tamanhoBytes) ||
+        tamanhoBytes > TAMANHO_MAXIMO_OBJETO_BYTES
+      ) {
+        throw snapshotInvalido();
+      }
+      copia.push({ chave, atualizadoEmMs, tamanhoBytes });
     }
-    if (typeof item.chave !== "string" || item.chave.length === 0) {
-      throw snapshotInvalido();
+  } catch (erro) {
+    if (erro instanceof Error && erro.message === snapshotInvalido().message) {
+      throw erro;
     }
-    if (vistos.has(item.chave)) throw snapshotInvalido();
-    vistos.add(item.chave);
-    if (!inteiroNaoNegativo(item.atualizadoEmMs)) throw snapshotInvalido();
-    if (!inteiroNaoNegativo(item.tamanhoBytes)) throw snapshotInvalido();
+    throw snapshotInvalido();
   }
-  return fisicos;
+  return copia;
 }
 
 function validarChavesLogicas(chavesLogicas: string[]): Set<string> {
   if (!Array.isArray(chavesLogicas)) throw snapshotInvalido();
   const conjunto = new Set<string>();
-  for (const chave of chavesLogicas) {
-    if (typeof chave !== "string" || chave.length === 0) {
-      throw snapshotInvalido();
+  try {
+    for (const chave of chavesLogicas) {
+      if (typeof chave !== "string" || chave.length === 0) {
+        throw snapshotInvalido();
+      }
+      const canonica = chave.toLowerCase();
+      if (conjunto.has(canonica)) throw snapshotInvalido();
+      conjunto.add(canonica);
     }
-    if (conjunto.has(chave)) throw snapshotInvalido();
-    conjunto.add(chave);
+  } catch (erro) {
+    if (erro instanceof Error && erro.message === snapshotInvalido().message) {
+      throw erro;
+    }
+    throw snapshotInvalido();
   }
   return conjunto;
 }
@@ -144,28 +180,39 @@ function validarReservas(
 ): Map<string, ReservaInventario[]> {
   if (!Array.isArray(reservas)) throw snapshotInvalido();
   const porChave = new Map<string, ReservaInventario[]>();
-  for (const reserva of reservas) {
-    if (
-      reserva === null ||
-      typeof reserva !== "object" ||
-      Array.isArray(reserva)
-    ) {
-      throw snapshotInvalido();
+  try {
+    for (const reserva of reservas) {
+      if (
+        reserva === null ||
+        typeof reserva !== "object" ||
+        Array.isArray(reserva)
+      ) {
+        throw snapshotInvalido();
+      }
+      const chave = reserva.chave;
+      const status = reserva.status;
+      const expiraEmMs = reserva.expiraEmMs;
+      if (typeof chave !== "string" || chave.length === 0) {
+        throw snapshotInvalido();
+      }
+      if (
+        status !== "pending" &&
+        status !== "committed" &&
+        status !== "released"
+      ) {
+        throw snapshotInvalido();
+      }
+      if (!inteiroNaoNegativo(expiraEmMs)) throw snapshotInvalido();
+      const canonica = chave.toLowerCase();
+      const lista = porChave.get(canonica) ?? [];
+      lista.push({ chave, status, expiraEmMs });
+      porChave.set(canonica, lista);
     }
-    if (typeof reserva.chave !== "string" || reserva.chave.length === 0) {
-      throw snapshotInvalido();
+  } catch (erro) {
+    if (erro instanceof Error && erro.message === snapshotInvalido().message) {
+      throw erro;
     }
-    if (
-      reserva.status !== "pending" &&
-      reserva.status !== "committed" &&
-      reserva.status !== "released"
-    ) {
-      throw snapshotInvalido();
-    }
-    if (!inteiroNaoNegativo(reserva.expiraEmMs)) throw snapshotInvalido();
-    const lista = porChave.get(reserva.chave) ?? [];
-    lista.push(reserva);
-    porChave.set(reserva.chave, lista);
+    throw snapshotInvalido();
   }
   return porChave;
 }
@@ -184,11 +231,20 @@ export function planejarLimpezaOrfaos(
   if (opcoes === null || typeof opcoes !== "object" || Array.isArray(opcoes)) {
     throw new Error("opções de limpeza de órfãos inválidas");
   }
-  const agoraMs = opcoes.agoraMs;
+  let agoraMs: number;
+  let retencaoBruta: number | undefined;
+  let limiteBruto: number | undefined;
+  try {
+    agoraMs = opcoes.agoraMs;
+    retencaoBruta = opcoes.retencaoMs;
+    limiteBruto = opcoes.limite;
+  } catch {
+    throw new Error("opções de limpeza de órfãos inválidas");
+  }
   if (!inteiroNaoNegativo(agoraMs) || agoraMs === 0) {
     throw new Error("instante de referência da limpeza deve ser positivo");
   }
-  const retencaoMs = opcoes.retencaoMs ?? RETENCAO_PADRAO_ORFAO_MS;
+  const retencaoMs = retencaoBruta ?? RETENCAO_PADRAO_ORFAO_MS;
   if (
     !inteiroNaoNegativo(retencaoMs) ||
     retencaoMs < RETENCAO_MINIMA_ORFAO_MS
@@ -198,7 +254,7 @@ export function planejarLimpezaOrfaos(
         "(URL de 2h + margem de confirmação)",
     );
   }
-  const limite = opcoes.limite ?? LIMITE_PADRAO_LIMPEZA_ORFAOS;
+  const limite = limiteBruto ?? LIMITE_PADRAO_LIMPEZA_ORFAOS;
   if (
     !Number.isSafeInteger(limite) ||
     limite < 1 ||
@@ -225,11 +281,12 @@ export function planejarLimpezaOrfaos(
       reter("chave_fora_do_padrao");
       continue;
     }
-    if (logicas.has(objeto.chave)) {
+    if (logicas.has(objeto.chave.toLowerCase())) {
       reter("metadado_logico_presente");
       continue;
     }
-    const reservasDaChave = reservasPorChave.get(objeto.chave) ?? [];
+    const reservasDaChave =
+      reservasPorChave.get(objeto.chave.toLowerCase()) ?? [];
     if (reservasDaChave.some((reserva) => reserva.status === "committed")) {
       reter("reserva_confirmada");
       continue;
@@ -274,7 +331,12 @@ function validarPlano(plano: PlanoLimpezaOrfaos): CandidatoLimpezaOrfao[] {
   if (plano === null || typeof plano !== "object" || Array.isArray(plano)) {
     throw new Error("plano de limpeza de órfãos inválido");
   }
-  const candidatos = plano.candidatos;
+  let candidatos: CandidatoLimpezaOrfao[];
+  try {
+    candidatos = plano.candidatos;
+  } catch {
+    throw new Error("plano de limpeza de órfãos inválido");
+  }
   if (
     !Array.isArray(candidatos) ||
     candidatos.length > LIMITE_MAXIMO_LIMPEZA_ORFAOS
@@ -282,22 +344,44 @@ function validarPlano(plano: PlanoLimpezaOrfaos): CandidatoLimpezaOrfao[] {
     throw new Error("plano de limpeza de órfãos inválido");
   }
   const vistos = new Set<string>();
-  for (const candidato of candidatos) {
-    if (
-      candidato === null ||
-      typeof candidato !== "object" ||
-      Array.isArray(candidato) ||
-      !chaveNoPadrao(candidato.chave) ||
-      vistos.has(candidato.chave) ||
-      !inteiroNaoNegativo(candidato.tamanhoBytes) ||
-      !inteiroNaoNegativo(candidato.idadeMs) ||
-      candidato.idadeMs < RETENCAO_MINIMA_ORFAO_MS
-    ) {
-      throw new Error("plano de limpeza de órfãos inválido");
+  const copia: CandidatoLimpezaOrfao[] = [];
+  try {
+    for (const candidato of candidatos) {
+      if (
+        candidato === null ||
+        typeof candidato !== "object" ||
+        Array.isArray(candidato)
+      ) {
+        throw new Error("plano de limpeza de órfãos inválido");
+      }
+      // Leitura única e cópia: getter que troca a chave depois da
+      // validação não muda o que será removido.
+      const chave = candidato.chave;
+      const tamanhoBytes = candidato.tamanhoBytes;
+      const idadeMs = candidato.idadeMs;
+      if (
+        !chaveNoPadrao(chave) ||
+        vistos.has(chave.toLowerCase()) ||
+        !inteiroNaoNegativo(tamanhoBytes) ||
+        tamanhoBytes > TAMANHO_MAXIMO_OBJETO_BYTES ||
+        !inteiroNaoNegativo(idadeMs) ||
+        idadeMs < RETENCAO_MINIMA_ORFAO_MS
+      ) {
+        throw new Error("plano de limpeza de órfãos inválido");
+      }
+      vistos.add(chave.toLowerCase());
+      copia.push({ chave, tamanhoBytes, idadeMs });
     }
-    vistos.add(candidato.chave);
+  } catch (erro) {
+    if (
+      erro instanceof Error &&
+      erro.message === "plano de limpeza de órfãos inválido"
+    ) {
+      throw erro;
+    }
+    throw new Error("plano de limpeza de órfãos inválido");
   }
-  return candidatos;
+  return copia;
 }
 
 /**
@@ -312,11 +396,16 @@ export async function executarLimpezaOrfaos(
   opcoes: { confirmar: boolean },
 ): Promise<ResultadoLimpezaOrfaos> {
   const candidatos = validarPlano(plano);
-  if (
-    opcoes === null ||
-    typeof opcoes !== "object" ||
-    opcoes.confirmar !== true
-  ) {
+  let confirmado = false;
+  try {
+    confirmado =
+      opcoes !== null &&
+      typeof opcoes === "object" &&
+      opcoes.confirmar === true;
+  } catch {
+    confirmado = false;
+  }
+  if (!confirmado) {
     throw new Error(
       "limpeza de órfãos exige confirmação explícita; " +
         "sem ela, apenas planeje (dry-run)",
@@ -344,9 +433,12 @@ export async function executarLimpezaOrfaos(
   }
 
   const chaves = candidatos.map((candidato) => candidato.chave);
+  // Conjunto solicitado fixado antes da chamada: mutação do array pela
+  // dependência não amplia o que a resposta pode declarar removido.
+  const solicitadas = new Set(chaves);
   let resposta: { data: unknown; error: unknown | null };
   try {
-    resposta = await remover.call(deps, chaves);
+    resposta = await remover.call(deps, [...chaves]);
   } catch {
     throw new Error("remoção de objetos órfãos indisponível");
   }
@@ -371,7 +463,6 @@ export async function executarLimpezaOrfaos(
   if (!Array.isArray(dados)) {
     throw new Error("resposta inválida da remoção de objetos órfãos");
   }
-  const solicitadas = new Set(chaves);
   const removidas = new Set<string>();
   for (const item of dados) {
     if (

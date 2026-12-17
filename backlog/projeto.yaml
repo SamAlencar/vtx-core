@@ -1685,6 +1685,23 @@ tarefas:
     dependem do nome/project_ref do Supabase Free de desenvolvimento
     (dono Samuel); Cloudflare Pages só para validação hospedada. Sem
     conta nova, custo, publicação, segredo ou dado real.
+    Endurecimento de 2026-12-17 (produtor subagente de Devi, parcial
+    nomeada): sondagem adversarial sintética reproduziu fail-open na
+    limpeza de órfãos mesclada — getter trocando a chave do plano entre
+    validação e remoção, mutação do array de chaves pela dependência
+    aceitando resposta fora do plano, metadado/reserva em caixa
+    divergente não retendo o objeto e tamanho absurdo com soma fora do
+    inteiro seguro. Correção no mesmo módulo (template api 1.11.1):
+    leitura única e cópia de snapshot/plano/opções, comparação de
+    chaves sem caixa com duplicidade só por caixa abortando, teto de
+    50.000.000 bytes do bucket no snapshot e no plano e conjunto
+    solicitado fixado antes da chamada. Evidência em
+    docs/evidencias/vtx-154-endurecimento-limpeza-orfaos-2026-12-17.md.
+    VTX-154 segue parcial nomeada: persistência e execução reais
+    dependem do nome/project_ref do Supabase Free (dono Samuel, passará
+    depois; sem cobrar nem pedir chaves); Cloudflare Pages só para
+    validação hospedada. Sem A2 executada, custo, publicação, segredo
+    ou dado real.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
