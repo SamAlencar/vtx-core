@@ -3187,6 +3187,16 @@ tarefas:
     contagem rastreável de aprovações por execução, com identidade/ato
     aprovador verificável; walkthrough ponta a ponta reproduzível e revisado.
     VTX-285 permanece em andamento; não declarar aceite completo.
+    Incremento 2026-12-17 (parcial nomeada): walkthrough reproduzível
+    idêntico para Cursor e VS Code em golden-paths.md, com quatro tempos
+    separados (ativo, espera humana, espera de CI/revisão, ciclo do PR),
+    aprovações contadas por ato rastreável e exemplo sintético de contagem
+    com somas conferidas por tests/test_vtx285_exemplo_ponta_a_ponta.py;
+    evidência e declaração de reuso em
+    docs/evidencias/vtx-285-exemplo-ponta-a-ponta-2026-12-17.md. Falta só
+    o que depende dos editores reais: execução no Cursor e no VS Code do
+    Samuel (piloto VTX-279), tempo ativo e aprovações por execução real e
+    revisão independente do aceite completo.
 - id: VTX-286
   tamanho: M
   titulo: 'Redução de aprovações repetidas'
