@@ -1314,7 +1314,6 @@ tarefas:
     area: "Plataforma interna"
     status: "aguardando"
     responsavel: "agente-produtor-vtx"
-    decisoes_a2: [A2-2026-012]
     notas: |
       Aguardando passo manual de Samuel: token dedicado de escopo mínimo
       guardado como segredo na Cloudflare; nenhuma chave no chat/front.
@@ -1323,7 +1322,6 @@ tarefas:
     area: "Plataforma interna"
     status: "aguardando"
     responsavel: "agente-produtor-vtx"
-    decisoes_a2: [A2-2026-012]
     notas: |
       Aguardando desenho aprovado na concepção em etapas e a VTX-305.
   - id: VTX-307
@@ -1331,7 +1329,6 @@ tarefas:
     area: "Plataforma interna"
     status: "concluído"
     responsavel: "agente-produtor-vtx"
-    decisoes_a2: [A2-2026-012]
     notas: |
       Protocolo versionado em knowledge/processos/canal-decisoes.md:
       descoberta, despacho citando o id, releitura na main, expiração sem
@@ -1341,6 +1338,5 @@ tarefas:
     area: "Plataforma interna"
     status: "aguardando"
     responsavel: "agente-produtor-vtx"
-    decisoes_a2: [A2-2026-012]
     notas: |
       Aguardando VTX-305 e VTX-306 para ensaio sintético e runbook.

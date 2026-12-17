@@ -989,6 +989,38 @@
       "exemplo_canonico": "knowledge/processos/concepcao-ui-formularios.md",
       "quando_nao_usar": "Não substitui protótipo navegável nem aprovação do desenho pelo cliente.",
       "prompt": "executar-tarefa"
+    },
+    {
+      "caminho": "knowledge/processos/canal-decisoes.md",
+      "gatilhos": [
+        "canal de decisões",
+        "registrar decisão do Samuel",
+        "pedido de decisão estruturado",
+        "decisão mesclada destrava frente"
+      ],
+      "palavras_chave": [
+        "decisões",
+        "registro estruturado",
+        "watchdog",
+        "contexto_hash",
+        "expiração",
+        "A2-2026-012"
+      ],
+      "papel": "orquestrador",
+      "stack": [
+        "Markdown",
+        "YAML",
+        "GitHub",
+        "Cloudflare Access"
+      ],
+      "pre_requisitos": [
+        "pedido de decisão com opções, limites e prazo identificados"
+      ],
+      "tamanho_estimado": "P",
+      "ultima_revisao": "2026-12-17",
+      "exemplo_canonico": "knowledge/processos/canal-decisoes.md",
+      "quando_nao_usar": "Não substitui a governança A0–A3 nem autoriza executar decisão sem CI verde, veredito e merge.",
+      "prompt": "executar-tarefa"
     }
   ],
   "intencoes": [
@@ -1123,6 +1155,10 @@
     {
       "consulta": "quero conceber a interface com o cliente usando formulário de concepção de UI",
       "esperado": "knowledge/processos/concepcao-ui-formularios.md"
+    },
+    {
+      "consulta": "registrar decisão do Samuel pelo canal de decisões com pedido estruturado",
+      "esperado": "knowledge/processos/canal-decisoes.md"
     }
   ],
   "fora_roteamento": [
