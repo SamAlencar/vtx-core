@@ -117,6 +117,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | retomar tarefa pausada | [Memória de projeto](processos/memoria-de-projeto.md) |
 | usar biblioteca ou repositório externo | [Protocolo search-first](processos/busca-de-repositorios.md), [simulações VTX-267](../docs/auditorias/vtx-267-simulacoes-search-first.md) e [Bibliotecas e recursos](ferramentas/bibliotecas-e-recursos.md) |
 | entregar e mesclar | [Porta para produção](processos/porta-para-producao.md) |
+| chamar os scripts do arsenal por receita curta (skill) | [Skills do arsenal](../skills/README.md) (VTX-081, parcial: receitas dos scripts existentes) |
 
 **Contrato para novos documentos roteáveis:** incluir entrada em roteamento.json com todos os metadados obrigatórios e uma intenção simulada que encontre o documento no top 3. Validar com `python scripts/validar_index.py` e `python -m unittest tests.test_validar_index`. Documentos fora da descoberta por intenção permanecem no catálogo geral, sem serem anunciados como roteáveis.
 
