@@ -219,8 +219,8 @@ _SEGMENTOS_CAMINHO = {
 def _normalizar(nome: str) -> str:
     """Grafia comparável do nome: NFKC, minúsculas, sem disfarce invisível.
 
-    "cred\u200bentials", ".e\u200bnv", ".ssh\u200b" ou "．env" (ponto
-    fullwidth) expõem o mesmo conteúdo que o nome conhecido; a
+    "cred\u200bentials", ".e\u200bnv", ".ssh\u200b" ou ".env" com ponto
+    fullwidth expõem o mesmo conteúdo que o nome conhecido; a
     comparação remove invisível/controle/marca combinante e espaço.
     """
     nfkc = unicodedata.normalize("NFKC", nome)
