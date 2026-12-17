@@ -42,7 +42,7 @@ Reutilizados diretamente: a regra e o contrato existentes da VTX-058, o mapa de 
 
 ## Limites fora do aceite, com dono
 
-- Cópia da regra no repositório do cliente (`templates/projeto/.cursor/rules/assuntos/frontend-seguranca.mdc`) e ressincronização: VTX-236, com o template da VTX-060. Não tocada nesta área disjunta; até lá a cópia do cliente segue com os globs antigos.
+- Ressincronização da regra em repositórios de cliente já criados: VTX-236 (bootstrap e fonte única). A cópia do template sai atualizada neste pacote; repositórios já gerados só recebem na ressincronização.
 - Uso real da regra no Cursor e no VS Code do Samuel: piloto VTX-279. O contrato prova globs e paridade, não o carregamento no editor.
 - `fnmatch` do teste deixa `*` atravessar `/`: é fumaça de cobertura, não reproduz o glob exato do Cursor.
 

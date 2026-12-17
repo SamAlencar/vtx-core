@@ -146,6 +146,28 @@ class TestRegraFrontendSeguranca(unittest.TestCase):
         self.assertEqual(_corpo(espelho), _corpo(self.texto))
         self.assertLessEqual(len(espelho.splitlines()), LIMITE_LINHAS)
 
+    def test_versao_do_cliente_em_paridade_de_globs(self):
+        cliente = (
+            RAIZ / "templates" / "projeto" / ".cursor" / "rules" / "assuntos"
+            / "frontend-seguranca.mdc"
+        ).read_text(encoding="utf-8")
+        self.assertEqual(_campo(cliente, "globs"), _campo(self.texto, "globs"))
+        self.assertIn("alwaysApply: false", cliente)
+        self.assertNotIn("knowledge/", cliente)
+        espelho_cliente = (
+            RAIZ / "templates" / "projeto" / ".github" / "instructions"
+            / "frontend-seguranca.instructions.md"
+        ).read_text(encoding="utf-8")
+        self.assertEqual(_campo(espelho_cliente, "applyTo"), _campo(self.texto, "globs"))
+        # Só o ponteiro para a regra de testes muda de superfície.
+        self.assertEqual(
+            _corpo(espelho_cliente).replace(
+                ".github/instructions/testes-api.instructions.md",
+                ".cursor/rules/assuntos/testes-api.mdc",
+            ),
+            _corpo(cliente),
+        )
+
     def test_reconciliacao_mestre_diario_roadmap(self):
         mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
         bloco = re.search(r"^- id: VTX-058\n(.*?)(?=^- id: )", mestre, re.MULTILINE | re.DOTALL)
