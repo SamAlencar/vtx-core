@@ -80,8 +80,8 @@ Snapshot da `main` do vtx-core em `8c412e63d91c69b3d8138b27a37a40b06a828b67`. O 
 ### Atualização das evidências do incremento 1
 
 - PR #1 (VTX-245), PR #3 (VTX-246) e PR #4 (VTX-247) permanecem mesclados; os respectivos merges são `c3618b30`, `e6f9b830` e `b8f13a00`.
-- O relatório de QA do item 7 foi revisado independentemente e mesclado no `SamAlencar/4medco-med-hub` PR #5: HEAD `10068e76141ecbaef699100fc56950a4c4f49c5c`, merge `63a61fffe548a789974b500ac4615f358cffab56`. O veredito independente foi **APROVADO** na HEAD exata e o CI `qualidade` e `web` terminou `success` (run 49832422569).
-- O comentário do revisor do PR #5 afirma expressamente que o merge do relatório **não declara aceite de Samuel**. Não foi encontrado registro de aceite/retrospectiva no backlog mestre ou diário do núcleo; a lacuna permanece com Samuel como dono.
+- O relatório de QA do item 7 foi revisado independentemente; PR #5 mesclado no `SamAlencar/4medco-med-hub`: HEAD `10068e76141ecbaef699100fc56950a4c4f49c5c`, merge `63a61fffe548a789974b500ac4615f358cffab56`. O veredito independente foi **APROVADO** na HEAD exata e o CI `qualidade` e `web` terminou `success` (run 49832422569).
+- O comentário do revisor do PR #5 afirma expressamente que o merge do relatório **não declara aceite de Samuel**. Nenhum aceite de Samuel ou retrospectiva foi encontrado no backlog mestre ou diário do núcleo; a lacuna permanece com Samuel como dono.
 
 ### Conferência reproduzível em 2026-12-17
 
