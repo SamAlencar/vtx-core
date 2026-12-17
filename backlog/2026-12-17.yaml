@@ -1411,3 +1411,30 @@ tarefas:
     responsavel: "agente-produtor-vtx"
     notas: |
       Aguardando VTX-305 e VTX-306 para ensaio sintético e runbook.
+  - id: VTX-076
+    titulo: "Inventário de tarefas recorrentes de desenvolvimento para o arsenal de scripts"
+    area: "Automação"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main a845300e, sem PR
+      aberto ao produzir e sem duplicar as frentes VTX-305/306/308/094
+      nem os produtores VTX-051/302. Auditoria adversarial reproduziu
+      lacunas fail-open no instrumento já mesclado (PRs #335/#605):
+      caminho não canônico dividia a frequência e fabricava arquivo
+      sem acesso registrado, data de semana ISO passava, período
+      inválido/invertido e --acessos inexistente geravam cobertura
+      zero em silêncio, UTF-8 quebrado derrubava a leitura e chave
+      JSON duplicada era aceita. Correção em
+      scripts/arsenal/medir_uso.py com espelho em esquema.json/README,
+      inventário atualizado, 9 testes novos (19/19 local) e evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-076/endurecimento-fail-closed-2026-12-17.md;
+      coleta atual intacta (112 registros válidos, 0 inválidos).
+      Ruff indisponível local e suíte completa não rodada localmente
+      (declarado; CI integral na HEAD do PR). Pendência nomeada: coleta
+      até 2027-01-13 (tempo) e relatório final; VTX-078/079/080 seguem
+      bloqueadas; frequência declarada não prova desuso. ROADMAP sem
+      diff porque status, título e entregável não mudam (revisor confere
+      paridade com o gerador). Sem A2 executada, custo, publicação,
+      segredo ou dado real. Produtor não revisa nem mescla o próprio PR.

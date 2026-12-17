@@ -54,11 +54,11 @@ def _evento_valido(item: Any, raiz: Path) -> bool:
         return False
     if not isinstance(item.get("rotina"), str) or not item["rotina"].strip():
         return False
-    if not isinstance(item.get("fonte"), str) or not _arquivo_versionado(raiz, item["fonte"]):
+    if not _caminho_relativo(item.get("fonte"), permitir_fragmento=True):
         return False
-    try:
-        date.fromisoformat(item["data"][:10])
-    except (KeyError, TypeError, ValueError):
+    if not _arquivo_versionado(raiz, item["fonte"]):
+        return False
+    if not _data_valida(item.get("data")):
         return False
     if item["tipo"] == "comparacao_tokens":
         for campo in ("tokens_antes", "tokens_depois"):
@@ -67,6 +67,47 @@ def _evento_valido(item: Any, raiz: Path) -> bool:
         if item["tokens_antes"] == 0:
             return False
     return True
+
+
+def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any]:
+    objeto: dict[str, Any] = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            # Chave repetida na mesma linha: o último valor venceria em
+            # silêncio e a linha declararia duas coisas; conta inválida.
+            raise ValueError("chave_json_duplicada")
+        objeto[chave] = valor
+    return objeto
+
+
+def _constante_json_invalida(valor: str) -> Any:
+    raise ValueError(f"constante_json_invalida:{valor}")
+
+
+def _linhas_jsonl(caminho: Path) -> list[tuple[Any, bool]]:
+    """Lê linhas JSONL como (item, ok); linha corrompida vira (None, False).
+
+    UTF-8 quebrado, JSON inválido, chave duplicada, constante
+    NaN/Infinity e aninhamento excessivo contam como linha inválida,
+    nunca como exceção que derruba o relatório nem como item aceito.
+    Erro de leitura do arquivo (OSError) propaga: relatório sem a fonte
+    não pode fingir cobertura zero.
+    """
+    linhas: list[tuple[Any, bool]] = []
+    for bruta in caminho.read_bytes().splitlines():
+        if not bruta.strip():
+            continue
+        try:
+            item = json.loads(
+                bruta.decode("utf-8"),
+                object_pairs_hook=_objeto_sem_chaves_duplicadas,
+                parse_constant=_constante_json_invalida,
+            )
+        except (UnicodeDecodeError, ValueError, RecursionError):
+            linhas.append((None, False))
+        else:
+            linhas.append((item, True))
+    return linhas
 
 
 def ler_eventos(caminho: Path, raiz: Path) -> tuple[list[dict[str, Any]], int]:
@@ -81,15 +122,8 @@ def ler_eventos(caminho: Path, raiz: Path) -> tuple[list[dict[str, Any]], int]:
         return [], 1
     validos: list[dict[str, Any]] = []
     invalidos = 0
-    for linha in caminho.read_text(encoding="utf-8").splitlines():
-        if not linha.strip():
-            continue
-        try:
-            item = json.loads(linha)
-        except json.JSONDecodeError:
-            invalidos += 1
-            continue
-        if _evento_valido(item, raiz):
+    for item, ok in _linhas_jsonl(caminho):
+        if ok and _evento_valido(item, raiz):
             validos.append(item)
         else:
             invalidos += 1
@@ -198,16 +232,51 @@ def _texto_seguro(valor: Any, maximo: int) -> bool:
     )
 
 
-def _caminho_relativo(valor: Any) -> bool:
+_RE_DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _data_valida(valor: Any) -> bool:
+    """Só AAAA-MM-DD de calendário; data de semana ISO não entra.
+
+    O agregador filtra o período por comparação de texto: aceitar
+    ``2026-W51-4`` ou ``2026-1-5`` colocaria o registro fora da janela
+    certa sem nenhum erro visível.
+    """
+    if not isinstance(valor, str) or not _RE_DATA.fullmatch(valor):
+        return False
+    try:
+        date.fromisoformat(valor)
+    except ValueError:
+        return False
+    return True
+
+
+def _caminho_relativo(valor: Any, *, permitir_fragmento: bool = False) -> bool:
+    """Caminho relativo canônico, único por arquivo.
+
+    ``./knowledge/INDEX.md``, ``knowledge//INDEX.md``,
+    ``knowledge/./INDEX.md`` e o mesmo caminho com espaços nas bordas
+    são o mesmo arquivo: aceitá-los dividiria a frequência em chaves
+    distintas e marcaria o arquivo do universo como "sem acesso
+    registrado" mesmo com acesso declarado — ausência fabricada.
+    Fragmento ``#L<n>`` só é aceito em ``fonte`` (evidência), nunca em
+    ``arquivos[].caminho``, que identifica o arquivo inteiro.
+    """
     if not _texto_seguro(valor, 256):
         return False
-    caminho = str(valor).split("#", maxsplit=1)[0]
-    return (
-        not caminho.startswith(("/", "~"))
-        and ".." not in caminho.split("/")
-        and "\\" not in caminho
-        and ":" not in caminho
-    )
+    caminho = str(valor)
+    if caminho != caminho.strip():
+        return False
+    if "#" in caminho:
+        if not permitir_fragmento:
+            return False
+        caminho, fragmento = caminho.split("#", maxsplit=1)
+        if not re.fullmatch(r"L[1-9]\d*", fragmento):
+            return False
+    if caminho.startswith(("/", "~")) or "\\" in caminho or ":" in caminho:
+        return False
+    segmentos = caminho.split("/")
+    return all(segmento not in {"", ".", ".."} for segmento in segmentos)
 
 
 def validar_registro_acesso(item: Any) -> list[str]:
@@ -222,11 +291,7 @@ def validar_registro_acesso(item: Any) -> list[str]:
         erros.append("versao_invalida")
     if not isinstance(item.get("id"), str) or not _RE_ID.fullmatch(item["id"]):
         erros.append("id_invalido")
-    try:
-        date.fromisoformat(str(item.get("data"))[:10])
-        if len(str(item.get("data"))) != 10:
-            erros.append("data_invalida")
-    except ValueError:
+    if not _data_valida(item.get("data")):
         erros.append("data_invalida")
     if not isinstance(item.get("tarefa"), str) or not _RE_TAREFA.fullmatch(
         item["tarefa"]
@@ -264,11 +329,15 @@ def validar_registro_acesso(item: Any) -> list[str]:
     if pr is not None and (type(pr) is not int or pr <= 0):
         erros.append("pr_invalido")
     fonte = item.get("fonte")
-    if item.get("origem") == "retrospectivo" and not _caminho_relativo(fonte):
+    if item.get("origem") == "retrospectivo" and not _caminho_relativo(
+        fonte, permitir_fragmento=True
+    ):
         # Retrospectivo sem evidência versionada citada não entra: é assim
         # que a coleta não fabrica acesso passado.
         erros.append("retrospectivo_sem_fonte")
-    elif fonte is not None and not _caminho_relativo(fonte):
+    elif fonte is not None and not _caminho_relativo(
+        fonte, permitir_fragmento=True
+    ):
         erros.append("fonte_invalida")
     arquivos = item.get("arquivos")
     if not isinstance(arquivos, list) or not arquivos:
@@ -328,6 +397,13 @@ def ler_registros_acesso(
     no repositório também é excluído: citar um caminho qualquer não prova
     acesso passado.
     """
+    if not caminho.exists():
+        # Caminho errado não é coleta vazia: sem esta falha, um erro de
+        # digitação em --acessos geraria relatório de zero registros e
+        # zero inválidos, indistinguível de ausência real de coleta.
+        raise FileNotFoundError(
+            f"registros de frequência de acesso não encontrados: {caminho}"
+        )
     arquivos = (
         sorted(caminho.glob("*.jsonl")) if caminho.is_dir() else [caminho]
     )
@@ -336,16 +412,10 @@ def ler_registros_acesso(
     ids: set[str] = set()
     for arquivo in arquivos:
         if not arquivo.is_file():
+            invalidos += 1
             continue
-        for linha in arquivo.read_text(encoding="utf-8").splitlines():
-            if not linha.strip():
-                continue
-            try:
-                item = json.loads(linha)
-            except json.JSONDecodeError:
-                invalidos += 1
-                continue
-            if validar_registro_acesso(item) or item["id"] in ids:
+        for item, ok in _linhas_jsonl(arquivo):
+            if not ok or validar_registro_acesso(item) or item["id"] in ids:
                 invalidos += 1
                 continue
             if (
@@ -368,7 +438,9 @@ def _universo_git(raiz: Path) -> list[str]:
         check=False,
     )
     if resultado.returncode:
-        return []
+        # Universo vazio por falha do Git fingiria "0 de 0 sem acesso";
+        # falha de leitura propaga, como em contar_historico_git.
+        raise RuntimeError(resultado.stderr.strip() or "git ls-files falhou")
     return [
         linha.strip()
         for linha in resultado.stdout.splitlines()
@@ -384,7 +456,21 @@ def agregar_frequencia_acesso(
     inicio: str | None = None,
     fim: str | None = None,
 ) -> dict[str, Any]:
-    """Agrega registros declarados; nunca infere acesso não registrado."""
+    """Agrega registros declarados; nunca infere acesso não registrado.
+
+    Período inválido ou invertido levanta ``ValueError``: filtrar em
+    silêncio produziria cobertura zero por erro de digitação, que o
+    relatório final poderia ler como ausência de coleta. Universo com
+    caminho não canônico também falha, e duplicado conta uma vez.
+    """
+    for rotulo, limite in (("inicio", inicio), ("fim", fim)):
+        if limite is not None and not _data_valida(limite):
+            raise ValueError(f"periodo_invalido:{rotulo}")
+    if inicio is not None and fim is not None and inicio > fim:
+        raise ValueError("periodo_invertido")
+    universo_unico = sorted(set(universo or []))
+    if any(not _caminho_relativo(caminho) for caminho in universo_unico):
+        raise ValueError("universo_invalido")
     selecionados = [
         r
         for r in registros
@@ -426,10 +512,11 @@ def agregar_frequencia_acesso(
             projeto[arquivo["uso"]] += 1
             projeto[arquivo["utilidade"]] += 1
         for lacuna in registro.get("lacunas", []):
-            chave = f"{lacuna['tipo']}: {lacuna['procurado'].strip().lower()}"
+            procurado = " ".join(lacuna["procurado"].split()).lower()
+            chave = f"{lacuna['tipo']}: {procurado}"
             lacunas[chave] += 1
     acessados = set(por_arquivo)
-    sem_registro = sorted(set(universo or []) - acessados)
+    sem_registro = sorted(set(universo_unico) - acessados)
     total_arquivos = sum(por_tipo.values())
     reaproveitados = sum(c["reaproveitado"] for c in por_arquivo.values())
     datas = sorted(r["data"] for r in selecionados)
@@ -516,7 +603,7 @@ def agregar_frequencia_acesso(
             for chave, total in lacunas.most_common()
         ],
         "universo_sem_acesso_registrado": {
-            "universo_total": len(universo or []),
+            "universo_total": len(universo_unico),
             "sem_registro_total": len(sem_registro),
             "arquivos": sem_registro,
             "leitura": (
@@ -677,20 +764,25 @@ def main() -> None:
     )
     args = parser.parse_args()
     universo = None
-    if args.universo is not None:
-        universo = [
-            linha.strip()
-            for linha in args.universo.read_text(encoding="utf-8").splitlines()
-            if linha.strip()
-        ]
-    relatorio = gerar_relatorio(
-        args.repo.resolve(),
-        args.eventos.resolve(),
-        acessos_path=args.acessos.resolve(),
-        universo=universo,
-        inicio=args.inicio,
-        fim=args.fim,
-    )
+    try:
+        if args.universo is not None:
+            universo = [
+                linha.strip()
+                for linha in args.universo.read_text(
+                    encoding="utf-8"
+                ).splitlines()
+                if linha.strip()
+            ]
+        relatorio = gerar_relatorio(
+            args.repo.resolve(),
+            args.eventos.resolve(),
+            acessos_path=args.acessos.resolve(),
+            universo=universo,
+            inicio=args.inicio,
+            fim=args.fim,
+        )
+    except (OSError, RuntimeError, ValueError) as erro:
+        parser.error(str(erro))
     if args.formato == "markdown":
         print(relatorio_frequencia_markdown(relatorio["frequencia_acesso"]))
     else:
