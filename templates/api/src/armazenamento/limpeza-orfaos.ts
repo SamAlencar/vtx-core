@@ -151,9 +151,10 @@ function validarFisicos(
         throw snapshotInvalido();
       }
       // Leitura única: o valor validado é o valor usado, mesmo com getter.
-      const chave = item.chave;
-      const atualizadoEmMs = item.atualizadoEmMs;
-      const tamanhoBytes = item.tamanhoBytes;
+      const registro = item as Record<string, unknown>;
+      const chave = registro.chave;
+      const atualizadoEmMs = registro.atualizadoEmMs;
+      const tamanhoBytes = registro.tamanhoBytes;
       if (typeof chave !== "string" || chave.length === 0) {
         throw snapshotInvalido();
       }
@@ -209,9 +210,10 @@ function validarReservas(
       ) {
         throw snapshotInvalido();
       }
-      const chave = reserva.chave;
-      const status = reserva.status;
-      const expiraEmMs = reserva.expiraEmMs;
+      const registro = reserva as Record<string, unknown>;
+      const chave = registro.chave;
+      const status = registro.status;
+      const expiraEmMs = registro.expiraEmMs;
       if (typeof chave !== "string" || chave.length === 0) {
         throw snapshotInvalido();
       }
@@ -371,9 +373,10 @@ function validarPlano(plano: PlanoLimpezaOrfaos): CandidatoLimpezaOrfao[] {
       }
       // Leitura única e cópia: getter que troca a chave depois da
       // validação não muda o que será removido.
-      const chave = candidato.chave;
-      const tamanhoBytes = candidato.tamanhoBytes;
-      const idadeMs = candidato.idadeMs;
+      const registro = candidato as Record<string, unknown>;
+      const chave = registro.chave;
+      const tamanhoBytes = registro.tamanhoBytes;
+      const idadeMs = registro.idadeMs;
       if (
         !chaveNoPadrao(chave) ||
         vistos.has(chave.toLowerCase()) ||
