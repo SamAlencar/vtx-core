@@ -252,3 +252,258 @@ describe("BYOK cifrada", () => {
     expect(() => cifrarChaveByok("premium", "segredo", Buffer.from("curta").toString("base64"), contexto)).toThrow("32 bytes");
   });
 });
+
+describe("endurecimento VTX-149 (2026-12-17)", () => {
+  const base = {
+    execucaoId: "run_01",
+    usuarioRef: "usr_opaque_01",
+    projetoRef: "prj_opaque_02",
+    modeloRef: "modelo-configurado",
+    tokensEntrada: 100,
+    tokensSaida: 25,
+    tokensEntradaCache: 10,
+    registradoEm: "2026-12-17T12:00:00Z",
+  };
+
+  it("recusa referência com e-mail, documento, controle, bidi, invisível ou sem teto", () => {
+    // CPF/CNPJ sintéticos com dígito verificador válido, gerados para o teste.
+    for (const referencia of [
+      "pessoa@exemplo.com",
+      "12345678909",
+      "123.456.789-09",
+      "11222333000181",
+      "usr\u000001",
+      "usr\u001B[31m",
+      "usr\u202Etxt",
+      "usr\u200B01",
+      "u".repeat(129),
+    ]) {
+      expect(() => criarRegistroUso({ ...base, usuarioRef: referencia })).toThrow(
+        "referência opaca",
+      );
+    }
+    // Código de configuração com barra e pontos segue aceito.
+    expect(
+      criarRegistroUso({ ...base, modeloRef: "provedor/modelo.v2:2026-12-17" }).modeloRef,
+    ).toBe("provedor/modelo.v2:2026-12-17");
+  });
+
+  it("lê cada contador uma única vez: getter que muda não inconsiste o registro", () => {
+    let leituras = 0;
+    const entrada = { ...base } as typeof base;
+    Object.defineProperty(entrada, "tokensEntrada", {
+      get() {
+        leituras += 1;
+        return leituras === 1 ? 100 : 999999;
+      },
+    });
+    const registro = criarRegistroUso(entrada);
+    expect(registro.tokensEntrada).toBe(100);
+    expect(registro.tokensTotais).toBe(125);
+    let leiturasSaida = 0;
+    const entradaSaida = { ...base } as typeof base;
+    Object.defineProperty(entradaSaida, "tokensSaida", {
+      get() {
+        leiturasSaida += 1;
+        return leiturasSaida === 1 ? 25 : -50;
+      },
+    });
+    expect(criarRegistroUso(entradaSaida).tokensSaida).toBe(25);
+  });
+
+  it("recusa campo extra, registro nulo e cache null (omissão é undefined)", () => {
+    const comPrompt = { ...base, prompt: "texto livre" } as unknown as typeof base;
+    expect(() => criarRegistroUso(comPrompt)).toThrow("campo não suportado");
+    const nulo = null as unknown as typeof base;
+    expect(() => criarRegistroUso(nulo)).toThrow("registro de uso é obrigatório");
+    const cacheNulo = { ...base, tokensEntradaCache: null } as unknown as typeof base;
+    expect(() => criarRegistroUso(cacheNulo)).toThrow("inteiro não negativo");
+  });
+
+  it("confere timestamp no ano literal, inclusive bissexto anterior a 0100", () => {
+    expect(
+      criarRegistroUso({ ...base, registradoEm: "0024-02-29T12:00:00Z" }).registradoEm,
+    ).toBe("0024-02-29T12:00:00Z");
+    expect(() => criarRegistroUso({ ...base, registradoEm: "0026-02-29T12:00:00Z" })).toThrow(
+      "ISO 8601 em UTC",
+    );
+  });
+
+  it("normaliza -0 e recusa estado nulo", () => {
+    const registro = criarRegistroUso({ ...base, tokensSaida: -0 });
+    expect(1 / registro.tokensSaida).toBe(Number.POSITIVE_INFINITY);
+    const estadoNulo = null as unknown as Parameters<typeof reservarFranquia>[0];
+    expect(() => reservarFranquia(estadoNulo, 1)).toThrow("estado da franquia é obrigatório");
+    expect(() => concluirReserva(estadoNulo, 0, 0)).toThrow("estado da franquia é obrigatório");
+  });
+
+  it("NUL no contexto não torna o AAD ambíguo entre contextos distintos", () => {
+    // Antes, ("a\0b", "c") e ("a", "b\0c") geravam o mesmo AAD e o
+    // envelope de um contexto decifrava no outro.
+    expect(() =>
+      cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, {
+        usuarioRef: "a\u0000b",
+        projetoRef: "c",
+        provedor: "p",
+      }),
+    ).toThrow("referência opaca");
+    const envelope = cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, contexto);
+    expect(() =>
+      decifrarChaveByok("premium", envelope, chaveMestra, {
+        usuarioRef: "usr_opaque_01\u0000prj_opaque_02",
+        projetoRef: "provedor-exemplo",
+        provedor: "provedor-exemplo",
+      }),
+    ).toThrow("referência opaca");
+  });
+
+  it("recusa envelope com campo extra e contexto extra sem ecoar o nome", () => {
+    const envelope = cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, contexto);
+    const comExtra = { ...envelope, chaveClara: "segredo-de-teste" } as typeof envelope;
+    expect(() => decifrarChaveByok("premium", comExtra, chaveMestra, contexto)).toThrow(
+      "Envelope BYOK inválido: campo não suportado.",
+    );
+    const contextoOculto = { ...contexto };
+    Object.defineProperty(contextoOculto, "tenantRef", { value: "outro", enumerable: false });
+    expect(() => cifrarChaveByok("premium", "segredo", chaveMestra, contextoOculto)).toThrow(
+      "campo não suportado",
+    );
+    const nomeColado = "sk-sintetico-1234567890";
+    const contextoColado = { ...contexto, [nomeColado]: "x" } as unknown as ContextoChave;
+    try {
+      cifrarChaveByok("premium", "segredo", chaveMestra, contextoColado);
+      expect.unreachable("contexto com campo extra deveria ser recusado");
+    } catch (erro) {
+      expect(erro).toBeInstanceOf(Error);
+      expect((erro as Error).message).not.toContain(nomeColado);
+    }
+  });
+
+  it("base64 canônica aceita sem padding e recusa padding excessivo", () => {
+    const envelope = cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, contexto);
+    const semPadding = {
+      ...envelope,
+      iv: envelope.iv.replace(/=+$/, ""),
+      tag: envelope.tag.replace(/=+$/, ""),
+      ciphertext: envelope.ciphertext.replace(/=+$/, ""),
+    };
+    expect(decifrarChaveByok("premium", semPadding, chaveMestra, contexto)).toBe(
+      "segredo-de-teste",
+    );
+    expect(
+      decifrarChaveByok("premium", envelope, chaveMestra.replace(/=+$/, ""), contexto),
+    ).toBe("segredo-de-teste");
+    for (const caso of [
+      { ...envelope, iv: envelope.iv + "====" },
+      { ...envelope, tag: envelope.tag + "===" },
+      { ...envelope, ciphertext: envelope.ciphertext + "===" },
+      { ...envelope, ciphertext: "A".repeat(40000) },
+    ]) {
+      expect(() => decifrarChaveByok("premium", caso, chaveMestra, contexto)).toThrow(
+        "Envelope BYOK inválido",
+      );
+    }
+    expect(() =>
+      decifrarChaveByok("premium", envelope, chaveMestra + "===", contexto),
+    ).toThrow("32 bytes");
+  });
+
+  it("recusa chave do provedor com controle interno e aceita multilinha", () => {
+    expect(() =>
+      cifrarChaveByok("premium", "abc\u001B[31mdef", chaveMestra, contexto),
+    ).toThrow("caracteres de controle");
+    expect(() => cifrarChaveByok("premium", "abc\uFFFDdef", chaveMestra, contexto)).toThrow(
+      "caracteres de controle",
+    );
+    const multilinha = "linha-sintetica-1\nlinha-sintetica-2";
+    const envelope = cifrarChaveByok("premium", multilinha, chaveMestra, contexto);
+    expect(decifrarChaveByok("premium", envelope, chaveMestra, contexto)).toBe(multilinha);
+  });
+
+  it("revisão: documento em outra grafia/embutido, extra em uso/estado/herdado e chave invisível", () => {
+    // Documento sintético com dígito verificador válido em separadores
+    // permitidos além de ponto/hífen, ou embutido com prefixo/sufixo.
+    for (const referencia of [
+      "123:456:789:09",
+      "123_456_789_09",
+      "123+456+789+09",
+      "ref-12345678909",
+      "usr.123.456.789.09",
+      "https://exemplo.invalid/usuario",
+    ]) {
+      expect(() => criarRegistroUso({ ...base, usuarioRef: referencia })).toThrow(
+        "referência opaca",
+      );
+    }
+    const usoExtra = { tokensEntrada: 10, tokensSaida: 5, prompt: "texto" } as never;
+    expect(() => totalizarTokens(usoExtra)).toThrow("campo não suportado");
+    const estadoExtra = {
+      limiteTokens: 100,
+      consumidosTokens: 0,
+      reservadosTokens: 0,
+      chave: "sintetica",
+    } as never;
+    expect(() => reservarFranquia(estadoExtra, 10)).toThrow("campo não suportado");
+    expect(() => concluirReserva(estadoExtra, 0, 0)).toThrow("campo não suportado");
+    const herdado = Object.assign(Object.create({ prompt: "texto" }), base);
+    expect(() => criarRegistroUso(herdado)).toThrow("campo não suportado");
+    for (const chave of ["abc\u200Bdef", "abc\u202Edef", "abc\uFEFFdef", "abc\u00A0def"]) {
+      expect(() => cifrarChaveByok("premium", chave, chaveMestra, contexto)).toThrow(
+        "caracteres de controle",
+      );
+    }
+  });
+
+  it("revisão complementar: extra herdado oculto, getter que lança sem eco, URL sem esquema e invisível novo", () => {
+    const proto = {};
+    Object.defineProperty(proto, "prompt", { value: "texto", enumerable: false });
+    expect(() => criarRegistroUso(Object.assign(Object.create(proto), base))).toThrow(
+      "campo não suportado",
+    );
+    const protoSimbolo = {};
+    Object.defineProperty(protoSimbolo, Symbol("x"), { value: "texto" });
+    expect(() => criarRegistroUso(Object.assign(Object.create(protoSimbolo), base))).toThrow(
+      "campo não suportado",
+    );
+    const comGetter = { ...base };
+    Object.defineProperty(comGetter, "usuarioRef", {
+      get() {
+        throw new Error("ECO-SINTETICO-NAO-DEVE-VAZAR");
+      },
+    });
+    try {
+      criarRegistroUso(comGetter);
+      expect.unreachable("getter que lança deveria ser recusado");
+    } catch (erro) {
+      expect((erro as Error).message).not.toContain("ECO-SINTETICO");
+      expect((erro as Error).message).toContain("campo ilegível");
+    }
+    const envelope = cifrarChaveByok("premium", "segredo-de-teste", chaveMestra, contexto);
+    const envelopeGetter = { ...envelope };
+    Object.defineProperty(envelopeGetter, "versao", {
+      get() {
+        throw new Error("ECO-SINTETICO-NAO-DEVE-VAZAR");
+      },
+    });
+    try {
+      decifrarChaveByok("premium", envelopeGetter, chaveMestra, contexto);
+      expect.unreachable("getter do envelope deveria ser recusado");
+    } catch (erro) {
+      expect((erro as Error).message).not.toContain("ECO-SINTETICO");
+    }
+    for (const referencia of ["exemplo.com/caminho", "www.exemplo.com"]) {
+      expect(() => criarRegistroUso({ ...base, usuarioRef: referencia })).toThrow(
+        "referência opaca",
+      );
+    }
+    for (const chave of ["abc\uFE0Fdef", "abc\u034Fdef", "abc\u180Bdef", "abc\u{E0100}def"]) {
+      expect(() => cifrarChaveByok("premium", chave, chaveMestra, contexto)).toThrow(
+        "caracteres de controle",
+      );
+    }
+    // Sem sobrebloqueio: referência de configuração e chave multilinha.
+    expect(
+      criarRegistroUso({ ...base, modeloRef: "provedor/modelo.v2:2026-12-17" }).modeloRef,
+    ).toBe("provedor/modelo.v2:2026-12-17");
+  });
+});

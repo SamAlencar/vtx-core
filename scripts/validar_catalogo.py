@@ -38,6 +38,12 @@ CAMPOS_DOCUMENTO = {
 }
 CAMPOS_USO = {"classe", "carga", "criterio", "quando", "nao_carregar_por_padrao"}
 STATUS_RECURSO = {"adotado", "adotado com restrições", "em avaliação", "descartado"}
+CAMPOS_CREDENCIAL = {
+    "token", "secret", "senha", "password", "passwd", "credencial",
+    "credential", "credentials", "api_key", "apikey", "api-key",
+    "secret_key", "secretkey", "access_token", "accesstoken",
+    "private_key", "privatekey", "chave_api",
+}
 # Metadado é registro versionado e achado é saída de CI: segredo, dado
 # pessoal ou controle em campo livre não pode passar nem ser ecoado.
 PADROES_SENSIVEIS = [
@@ -50,12 +56,20 @@ PADROES_SENSIVEIS = [
         r"AIza[0-9A-Za-z_-]{20,}",
         r"xox[baprs]-[A-Za-z0-9-]{10,}",
         r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}",
-        r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+        r"(?i)-----BEGIN [A-Z ]*PRIVATE KEY-----",
         r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}",
+        r"(?i)\bauthorization\s*:\s*token\s+[A-Za-z0-9._~+/=-]{8,}",
         r"(?i)\b(?:token|secret|senha|password|passwd|api[_-]?key|"
-        r"chave[_-]?api|client[_-]?secret|access[_-]?key)\s*[:=]\s*"
+        r"chave[_-]?api|client[_-]?secret|access[_-]?key|"
+        r"secret[_-]?key|access[_-]?token|auth[_-]?token|"
+        r"refresh[_-]?token|private[_-]?key)\s*[:=]\s*"
         r"[\"']?(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
+        r"(?i)\b(?:secretKey|accessToken|authToken|refreshToken|"
+        r"privateKey|apiKey)\s*[:=]\s*[\"']?(?![<{*$])"
+        r"[A-Za-z0-9._~+/=-]{4,}",
         r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        r"(?i)[A-Za-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
+        r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
         r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
         r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b",
     )
@@ -66,12 +80,54 @@ NOME_SENSIVEL = re.compile(
 )
 
 
+def _documento_valido(digitos, pesos):
+    """Dígitos verificadores de CPF/CNPJ; só documento real dispara."""
+    if len(set(digitos)) == 1:
+        return False
+    for pesos_dv in pesos:
+        soma = sum(int(d) * peso for d, peso in zip(digitos, pesos_dv))
+        resto = soma % 11
+        esperado = 0 if resto < 2 else 11 - resto
+        if int(digitos[len(pesos_dv)]) != esperado:
+            return False
+    return True
+
+
+def _contem_documento(texto):
+    """CPF/CNPJ sem formatação ou agrupado, com dígito verificador."""
+    for achado in re.findall(r"\b\d{11}\b|\b\d{3} \d{3} \d{3} \d{2}\b", texto):
+        digitos = achado.replace(" ", "")
+        if _documento_valido(
+            digitos, (range(10, 1, -1), range(11, 1, -1))
+        ):
+            return True
+    for achado in re.findall(r"\b\d{14}\b", texto):
+        if _documento_valido(
+            achado,
+            ((5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2),
+             (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)),
+        ):
+            return True
+    return False
+
+
 def contem_padrao_sensivel(texto):
     """True para segredo/dado pessoal em padrão, sem ecoar o valor."""
     if not isinstance(texto, str):
         return False
-    limpo = unicodedata.normalize("NFKC", texto)
-    return any(padrao.search(limpo) for padrao in PADROES_SENSIVEIS)
+    # Invisível (Cf, grapheme joiner, seletor de variação) partindo o
+    # padrão não pode escondê-lo da detecção.
+    limpo = "".join(
+        c
+        for c in unicodedata.normalize("NFKC", texto)
+        if unicodedata.category(c) != "Cf"
+        and c != "\u034f"
+        and not "\ufe00" <= c <= "\ufe0f"
+        and not "\U000e0100" <= c <= "\U000e01ef"
+    )
+    return any(
+        padrao.search(limpo) for padrao in PADROES_SENSIVEIS
+    ) or _contem_documento(limpo)
 
 
 def contem_sensivel(texto):
@@ -141,7 +197,14 @@ def carregar_yaml_estrito(texto):
     Carregador.add_constructor(
         yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construir_mapa
     )
-    return yaml.load(texto, Loader=Carregador)
+    try:
+        return yaml.load(texto, Loader=Carregador)
+    except yaml.YAMLError as exc:
+        # O erro do parser ecoa o trecho da linha, que pode conter o
+        # próprio segredo; só a linha vai para a saída de CI.
+        marca = getattr(exc, "problem_mark", None)
+        linha = marca.line + 1 if marca is not None else "?"
+        raise ValueError(f"YAML inválido na linha {linha}") from None
 
 
 def validar_uso(item):
@@ -215,6 +278,10 @@ def validar(recursos):
                 erros.append(
                     f"{rid}: campo com nome sensível ou controle"
                 )
+            elif campo.lower() in CAMPOS_CREDENCIAL:
+                # Campo de credencial com valor opaco não casa padrão
+                # algum; o nome já basta para recusar, sem ecoar valor.
+                erros.append(f"{rid}: campo de credencial não reconhecido")
             elif contem_sensivel_recursivo(valor):
                 erros.append(
                     f"{rid}: {campo} contém dado sensível ou controle"
@@ -227,12 +294,18 @@ def validar(recursos):
         status = recurso.get("status")
         if isinstance(status, str) and status.strip() and status not in STATUS_RECURSO:
             erros.append(f"{rid}: status inválido")
-        licenca = str(recurso.get("licenca", "")).lower()
+        licenca = "".join(
+            c
+            for c in unicodedata.normalize(
+                "NFKD", str(recurso.get("licenca", "")).lower()
+            )
+            if not unicodedata.combining(c)
+        )
         sem_licenca = any(
             termo in licenca
             for termo in (
-                "não declarada", "sem licença", "desconhecida",
-                "source-available",
+                "nao declarada", "sem licenca", "desconhecid",
+                "nao informada", "n/a", "nenhuma", "source-available",
             )
         )
         adotado = recurso.get("status") in (
@@ -385,10 +458,18 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
                     for c in referencia
                     if unicodedata.category(c) not in ("Cc", "Cf")
                 )
-                erros.append(
-                    f"{rotulo}: referência inválida ou não resolvível: "
-                    f"{limpa}"
-                )
+                if contem_padrao_sensivel(limpa):
+                    # Controle partindo o segredo: ecoar a referência
+                    # limpa reconstruiria o valor na saída de CI.
+                    erros.append(
+                        f"{rotulo}: referência contém dado sensível "
+                        "ou controle"
+                    )
+                else:
+                    erros.append(
+                        f"{rotulo}: referência inválida ou não "
+                        f"resolvível: {limpa}"
+                    )
                 continue
             if referencia in referencias_vistas:
                 erros.append(f"{rotulo}: referência duplicada: {referencia}")

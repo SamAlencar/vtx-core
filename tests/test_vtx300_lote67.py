@@ -192,6 +192,64 @@ class Lote67Test(unittest.TestCase):
             self.assertNotIn(SEGREDO, "\n".join(erros))
             self.assertNotIn("pessoa@exemplo.com", "\n".join(erros))
 
+    def test_variantes_do_mesmo_mecanismo_sem_eco_nem_sobrebloco(self):
+        # Segunda correção do revisor: segredo partido por invisível
+        # fora de Cc/Cf, atribuição em outra grafia, documento sem
+        # formatação, e-mail ofuscado, campo de credencial opaco,
+        # licença não declarada em outra grafia e referência com
+        # controle ecoando o segredo reconstruído.
+        base = {
+            "id": "r1",
+            "nome": "Recurso sintético",
+            "link": "https://exemplo.invalid",
+            "licenca": "MIT",
+            "status": "adotado",
+            "uso_agentes": "uso",
+            "riscos": "risco",
+            "responsavel": "equipe",
+            "revisado_em": "2026-12-01",
+        }
+        variantes = (
+            dict(base, riscos="secretKey: valor-sintetico-123"),
+            dict(base, riscos="accessToken: valor-sintetico-123"),
+            dict(base, riscos="Authorization: Token abcdefgh12345678"),
+            dict(base, riscos="-----begin private key-----"),
+            dict(base, riscos="documento 52998224725"),
+            dict(base, riscos="documento 529 982 247 25"),
+            dict(base, riscos="pessoa [at] exemplo.com"),
+            dict(base, riscos="pessoa arroba exemplo.com"),
+            dict(base, riscos="ghp_\ufe0f" + "sintetico" * 4),
+            dict(base, riscos="ghp_\u034f" + "sintetico" * 4),
+            dict(base, credencial="valor-opaco-123456"),
+            dict(base, licenca="N/A"),
+            dict(base, licenca="não informada"),
+            dict(base, licenca="desconhecido"),
+        )
+        for recurso in variantes:
+            erros = vc.validar([recurso])
+            self.assertTrue(erros, recurso)
+            self.assertNotIn(SEGREDO, "\n".join(erros))
+        # Prosa legítima não dispara: token como substantivo e
+        # número de 11 dígitos sem dígito verificador de CPF.
+        self.assertEqual(
+            vc.validar([dict(base, riscos="token dedicado aguardando")]),
+            [],
+        )
+        self.assertEqual(
+            vc.validar([dict(base, riscos="token_count habilitado")]), []
+        )
+        self.assertEqual(
+            vc.validar([dict(base, riscos="pedido 12345678901")]), []
+        )
+        erros = self.erros(
+            registro(referencias=["ghp_\x00" + "sintetico" * 4])
+        )
+        self.assertTrue(erros)
+        self.assertNotIn(SEGREDO, "\n".join(erros))
+        with self.assertRaises(ValueError) as ctx:
+            vc.carregar_yaml_estrito(f"documentos: [{SEGREDO}\n")
+        self.assertNotIn(SEGREDO, str(ctx.exception))
+
     def test_catalogo_vigente_e_bloqueados_intactos(self):
         catalogo = vc.carregar_yaml_estrito(
             (ROOT / "knowledge" / "catalogo.yaml").read_text(encoding="utf-8")

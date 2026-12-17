@@ -134,3 +134,33 @@ intactos. Local: 7/7 testes do arquivo executáveis fora da árvore
 completa (o teste do catálogo vigente roda no CI), ruff
 indisponível local declarado; CI integral na HEAD final exata e
 veredito do revisor antes do merge. VTX-300 segue parcial nomeada.
+
+## Segunda correção do revisor independente (HEAD `29e9c563`)
+
+Sondagem adversarial sintética do novo revisor sobre a HEAD final
+do revisor anterior (CI 22/22 verde, sem veredito nem merge por
+timeout) reproduziu variantes do mesmo mecanismo ainda abertas:
+segredo partido por seletor de variação (U+FE0F) ou grapheme
+joiner (U+034F) passava, atribuição em outra grafia
+(`secretKey`/`accessToken`), `Authorization: Token`, chave
+privada em minúsculas, CPF/CNPJ sem formatação ou agrupado com
+espaços e e-mail `[at]`/`arroba` passavam, campo de credencial
+com valor opaco em recurso era ignorado, licença `N/A`/`não
+informada`/`desconhecido` em recurso adotado escapava, referência
+com controle partindo o segredo era ecoada limpa — reconstruindo
+o valor na saída — e YAML malformado ecoava o trecho da linha via
+traceback do parser. Correção fail-closed no mesmo validador, sem
+ampliar escopo: detecção sobre texto sem invisíveis (Cf, grapheme
+joiner, seletores de variação), padrões ampliados espelhando os já
+mesclados nas VTX-091/VTX-097, documento só com dígito
+verificador válido, campo de credencial recusado pelo nome,
+licença comparada sem acento, referência com controle só ecoada
+se a forma limpa não for sensível e erro de YAML reduzido à linha,
+sem eco. Sem sobrebloqueio: prosa `token dedicado`/`token_count`
+e número de 11 dígitos sem dígito verificador passam, os 75
+recursos e o catálogo vigentes seguem aprovados sem alterar
+registro e a contagem permanece 144/134/10/0 com os 10 bloqueados
+intactos. Regressão sintética nova em
+`tests/test_vtx300_lote67.py`; ruff indisponível local declarado,
+CI integral na HEAD final exata e veredito antes do merge.
+VTX-300 segue parcial nomeada.
