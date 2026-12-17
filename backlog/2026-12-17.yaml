@@ -2826,6 +2826,39 @@ tarefas:
       administrativa; exemplo só sintético. Produtor não revisa nem
       mescla o próprio PR; fechamento sujeito a CI verde e veredito
       independente na HEAD final exata.
+  - id: VTX-014
+    titulo: "Governança e aprovações (humano no circuito)"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência sobre a main f690712d (rodada watchdog
+      2026-12-17 18:50, área disjunta; PRs #705/#706 não tocados).
+      Reverificação pela API: mestre a fazer, mas status efetivo concluído
+      desde backlog/2026-10-19.yaml e entregável
+      knowledge/processos/governanca-e-aprovacoes.md na main com INDEX e
+      contrato da VTX-286; ROADMAP sem a tarefa; decisões vigentes até
+      A2-2026-012; ruleset 29515867 reconferido sem alteração administrativa.
+      Lacunas reais corrigidas no mesmo documento: quem aprova o quê sem
+      substituição entre Samuel, cliente, aval delegado ao Tzu e revisor
+      independente; aprovação vale só nos limites registrados (dúvida,
+      expiração e revogação exigem decisão nova); canal de decisões da
+      A2-2026-012 válido só após CI verde, veredito na HEAD exata e merge,
+      ainda não operacional até VTX-305/306/308; portão de concepção de UI
+      (aprovar o MVP no PRD não aprova a tela) e mudança administrativa
+      como A2; revisor corrige o PR em revisão inclusive CI vermelho sem
+      ampliar escopo nem executar A2. Contrato ampliado em
+      tests/test_governanca_aprovacoes.py (9/9 locais; ruff indisponível
+      local e suíte completa só no CI, declarado), evidência com declaração
+      de reuso em docs/evidencias/vtx-014-fechamento-governanca-2026-12-17.md,
+      mestre reconciliado para concluído, frequência do produtor e ROADMAP
+      sem diff esperado por status efetivo, título e entregável inalterados
+      (paridade pelo gerador no gate qualidade). Limites fora do aceite:
+      trava administrativa de revisão (VTX-172/VTX-250/VTX-227) e canal
+      operacional (VTX-305/306/308). Sem A2 executada, custo, publicação,
+      segredo, dado real ou pessoal ou mudança administrativa; só
+      sintético/documental. Produtor não revisa nem mescla o próprio PR;
+      branch congelada após abrir.
   - id: VTX-057
     titulo: "Regras por assunto com globs: testes e APIs"
     area: "Integração Cursor"
