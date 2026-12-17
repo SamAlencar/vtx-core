@@ -210,7 +210,7 @@ export function totalizarTokens(uso: UsoTokens): number {
   // Leitura única: getter não troca o valor entre a checagem e a validação.
   const cacheBruto = lerCampo(uso, "tokensEntradaCache", "uso de tokens");
   const cache = inteiroNaoNegativo(
-    cacheBruto === undefined ? 0 : cacheBruto,
+    cacheBruto === undefined ? 0 : (cacheBruto as number),
     "tokensEntradaCache",
   );
   if (cache > entrada) {
@@ -260,7 +260,7 @@ export function criarRegistroUso(
   // zero em vez de persistir undefined; null é recusado como defeito.
   const cacheBruto = lerCampo(entrada, "tokensEntradaCache", "registro de uso");
   const tokensEntradaCache = inteiroNaoNegativo(
-    cacheBruto === undefined ? 0 : cacheBruto,
+    cacheBruto === undefined ? 0 : (cacheBruto as number),
     "tokensEntradaCache",
   );
   const registradoEm = lerCampo(entrada, "registradoEm", "registro de uso") as string;
