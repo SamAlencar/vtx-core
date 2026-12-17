@@ -54,10 +54,16 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertIn("parcial nomeada", evidencia)
         self.assertIn("Declaração de reuso", evidencia)
         self.assertIn("2fb86eb8d5e3521d2fa48c4fa5638bf61df437f8", evidencia)
+        self.assertIn("94fa3165f7ff82d22e41e1547b57d3b3cebc67bb", evidencia)
+        self.assertIn("d7ae877e04127d72c11c25413043069e23f25cc9", evidencia)
+        self.assertIn("50099834357", evidencia)
+        self.assertIn("Authorization: Token", evidencia)
         self.assertIn("VTX-096 (dono Samuel)", evidencia)
         mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
         trecho = mestre.split("- id: VTX-118", 1)[1].split("- id: VTX-093", 1)[0]
         self.assertIn("vtx-acompanhamento PR #25", trecho)
+        self.assertIn("94fa3165f7ff82d22e41e1547b57d3b3cebc67bb", trecho)
+        self.assertIn("d7ae877e04127d72c11c25413043069e23f25cc9", trecho)
         self.assertIn("status: em andamento", trecho)
 
     def test_frequencia_do_produtor_registrada(self) -> None:
