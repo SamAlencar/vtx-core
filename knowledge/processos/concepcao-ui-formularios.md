@@ -1,0 +1,162 @@
+# Concepção de UI com formulários dinâmicos
+
+> Etapa 1.5 do [SOP entre agentes](fluxo-entre-agentes.md) · decisão de
+> Samuel em 2026-12-16 (22:50), depois de avaliar como cliente a primeira
+> página do piloto VTX-051: a concepção da interface passa a usar
+> **formulários dinâmicos, flexíveis por demanda**, com personalização
+> visual (fonte, cor, seções, organização, exibição) e de ferramentas
+> (menu, barra lateral, conteúdo por página), base teórica de UX ligada
+> aos objetivos do projeto — nada simplista. Quem preenche é o **gestor
+> humano a partir do cliente**; agente prepara a configuração e as
+> propostas, nunca responde pelo cliente.
+
+Ferramenta: [`scripts/formulario_concepcao_ui.py`](../../scripts/formulario_concepcao_ui.py)
+(Python, só biblioteca padrão) gera um HTML interativo autônomo a partir
+de uma configuração JSON declarativa. Exemplo genérico (sem piloto, sem
+cliente): [configuração](concepcao-ui/exemplo-generico.json) e
+[HTML gerado](concepcao-ui/exemplo-generico.html).
+
+```bash
+python scripts/formulario_concepcao_ui.py minha-config.json --validar
+python scripts/formulario_concepcao_ui.py minha-config.json --saida formulario.html
+```
+
+O gestor abre o HTML no navegador (sem servidor, sem dependência
+externa ou paga), preenche com o cliente comparando propostas A/B/C e
+exporta as respostas em **JSON e Markdown** (download ou copiar). Esse
+export é o **artefato de decisão** da etapa 1.5: entra no repositório do
+projeto, alimenta jornada/telas-chave e protótipo, e é citado no
+despacho do front definitivo. Sem artefato exportado, a concepção não
+está registrada — conversa não conta (princípio 1 do SOP).
+
+## 1. Base teórica: o que cada conceito manda fazer
+
+- **Design centrado no usuário (ISO 9241-210):** entender contexto de
+  uso, especificar requisitos a partir dele, produzir soluções e avaliar
+  com o usuário, em ciclo. O formulário é a primeira volta do ciclo:
+  ele não pergunta "que cor você gosta?" solto, pergunta dentro do
+  contexto (quem usa, em que situação, com que frequência) e cada
+  resposta vira requisito avaliável no protótipo.
+- **Jobs-to-be-done:** o cliente "contrata" o produto para um trabalho
+  (situação → motivação → resultado). A tela inicial, a jornada e a
+  hierarquia nascem do job principal; preferência visual sem job vira
+  decoração que o primeiro uso real desmonta.
+- **Heurísticas de Nielsen:** visibilidade do estado do sistema,
+  correspondência com o mundo real, controle e liberdade, consistência
+  e padrões, prevenção de erros, reconhecimento em vez de lembrança,
+  flexibilidade e eficiência, estética minimalista, recuperação de
+  erros e ajuda. No formulário, cada pergunta declara qual heurística
+  ela protege (`conceito_ux`), para a revisão do desenho cobrar o
+  conceito certo, não gosto pessoal.
+- **Carga cognitiva (Sweller; leis de Hick e Miller):** memória de
+  trabalho é curta; opção demais paralisa, bloco demais sobrecarrega.
+  Por isso propostas comparáveis vêm em 2–8 opções com prós/riscos
+  escritos (o gestor não precisa segurar o trade-off na cabeça), seção
+  tem no máximo 12 perguntas e o formulário inteiro no máximo 80 — o
+  validador recusa acima disso. Complexidade inevitável fica no sistema
+  (Tesler), não na tela nem no formulário.
+- **Hierarquia visual:** tamanho, peso, cor e posição dizem o que ler
+  primeiro. A pergunta não é "bonito ou feio", é "o que a pessoa precisa
+  ver primeiro para cumprir o job" — daí propostas de organização
+  (coluna única, grade, lista+detalhe) comparáveis, com o risco de cada
+  uma nomeado.
+- **Consistência (e lei de Jakob):** o usuário vive em WhatsApp, Google
+  e no banco dele; padrão familiar vence menu exótico. Menu, barra
+  lateral e ação principal no mesmo lugar em toda página é decisão de
+  formulário, registrada uma vez e cobrada em toda tela — ver
+  [princípios de UX](../design/principios-de-ux.md).
+- **WCAG 2.2 AA:** contraste 4,5:1, tudo pelo teclado com foco visível,
+  alvo mínimo, 320 px sem cortar, erro ao lado do campo. Acessibilidade
+  entra na concepção (cor e fonte já nascem conferidas), não como
+  remendo no front — detalhe em
+  [UX/UI e acessibilidade](../tecnologia/ux-ui-acessibilidade.md). O
+  próprio formulário gerado segue a regra: `label`/`fieldset`/`legend`,
+  foco visível, responsivo, `prefers-reduced-motion`, sem depender só
+  de cor para comunicar.
+
+## 2. Blocos do formulário: conceito × objetivo do projeto
+
+A configuração é declarativa e flexível por demanda: seções e perguntas
+são escolhidas pelo tipo de projeto (SaaS denso pede ferramentas por
+página e densidade; site institucional pede identidade, conteúdo e
+referências). Cada seção e cada pergunta carregam `objetivo` (o que
+aquilo decide para o projeto) e `conceito_ux` (a base teórica) —
+pergunta sem os dois é rejeitada pelo validador. Bloco da concepção
+completa que ficar fora é **nomeado** na geração
+(`blocos_ausentes`), nunca omitido em silêncio.
+
+| Bloco | Pergunta que responde | Conceito | Objetivo no projeto |
+|---|---|---|---|
+| `objetivos-publico` | Para quem e para qual trabalho? | jobs-to-be-done, design centrado no usuário | Amarrar desenho a resultado; decidir para quem otimizar em conflito |
+| `jornada-telas-chave` | Qual caminho e quais telas? | visibilidade, hierarquia visual | Protótipo cobre a jornada; tela sem história vira lacuna |
+| `identidade-visual` | Fonte e cor com amostra comparável | WCAG, estética minimalista | Identidade legível e com contraste antes do front |
+| `layout-organizacao` | Como a página se organiza e com que densidade? | hierarquia visual, carga cognitiva, Miller | Busca visual mínima na tarefa diária |
+| `formas-exibicao` | Tabela, cartão, gráfico, linha do tempo? | reconhecimento, flexibilidade | Cada dado na forma que a decisão pede, com alternativa acessível |
+| `navegacao` | Menu, barra lateral, ferramentas globais? | Jakob, consistência, Hick | Localização constante; padrão único do produto |
+| `ferramentas-por-pagina` | O que cada página permite fazer? | controle e liberdade, flexibilidade | Ferramenta perto do dado; personalização decidida, não improvisada |
+| `conteudo` | Linguagem, estados vazio/erro/sucesso? | mundo real, recuperação de erros, pico-fim | Voz do produto e estados definidos antes do código |
+| `referencias` | O que o cliente aprova — e o que não repetir? | Jakob, design centrado no usuário | Referência registrada com o aspecto aprovado |
+| `expectativas` | O que entra, o que fica fora, confiança? | carga cognitiva, pico-fim | Expectativa alinhada antes do código; hipótese marcada para testar |
+| `aceite-visual` | Como o desenho será julgado e por quem? | visibilidade, WCAG | Portão de saída da etapa 1.5 com critério verificável e aprovador nomeado |
+
+Tipos de pergunta: `escolha_unica` e `escolha_multipla` (propostas
+comparáveis com título, descrição, prós e riscos; múltipla com mínimo/
+máximo de seleções), `texto_livre`, `escala` (com rótulos nas pontas),
+`cor` (amostra + ajuste livre), `fonte` (amostra tipográfica) e
+`ordenacao` (priorização com botões subir/descer, operável só com
+teclado). Toda pergunta aceita comentário "por quê / ajuste" — a
+nuance do cliente não cabe só no clique, e é ela que evita retrabalho.
+
+## 3. Papel do gestor humano
+
+1. **Preparar:** a partir do PRD e da descoberta, montar a configuração
+   do projeto (copiar o exemplo genérico e adaptar blocos/perguntas à
+   demanda). Proposta comparável exige descrição, prós e riscos honestos
+   — opção de palha para empurrar a preferida do agente é manipulação,
+   não concepção.
+2. **Conduzir com o cliente:** preencher junto, na linguagem dele,
+   registrando o porquê nos comentários. Em piloto interno o cliente é
+   o Samuel; em projeto de cliente, o cliente ou usuário designado —
+   nunca um agente no lugar dele (etapa 1.5).
+3. **Exportar e versionar:** baixar JSON + Markdown, salvar no
+   repositório do projeto como artefato de decisão e citar no registro
+   de feedback da rodada. Mudança de desenho em rodada nova gera export
+   novo; o antigo não é editado em silêncio.
+4. **Fechar o portão:** só com artefato exportado, jornada/telas-chave,
+   protótipo navegável, feedback registrado e desenho aprovado pelo
+   cliente o front definitivo é despachado.
+
+## 4. Segurança e limites da ferramenta
+
+- Validação **fail-closed**: chave desconhecida, tipo desconhecido,
+  conceito fora da lista, id duplicado, cor fora de `#RRGGBB`, família
+  de fonte com sintaxe de CSS e excesso de perguntas/opções são
+  rejeitados com erro nomeado; nenhum HTML é gerado de config inválida.
+- Todo texto da configuração é escapado; o JavaScript lê só o DOM e
+  cria nós com `textContent` (sem `innerHTML` com dado da config).
+- Sem servidor, conta, custo ou envio de dado: as respostas ficam no
+  navegador até o gestor exportar. Dado pessoal do cliente não entra na
+  configuração versionada — o artefato registra decisões, não dados.
+- Limites nomeados: o formulário registra decisão, não substitui
+  protótipo navegável nem teste com usuário; amostra de fonte usa a
+  fonte instalada no aparelho (sem download); contraste da cor livre
+  escolhida no ajuste manual precisa ser conferido pelo gestor contra
+  WCAG AA antes de virar token.
+
+## Checklist
+
+- [ ] Configuração adaptada à demanda, com `objetivo` e `conceito_ux`
+      em cada seção/pergunta e blocos ausentes nomeados
+- [ ] Propostas comparáveis com descrição, prós e riscos honestos
+- [ ] Gestor preencheu com o cliente (não agente no lugar dele)
+- [ ] Artefato exportado (JSON + Markdown) versionado no projeto
+- [ ] Jornada, telas-chave e protótipo citam o artefato de decisão
+- [ ] Critérios de aceite visual e aprovador nomeados antes do front
+
+## Fontes
+
+- Nielsen Norman Group, *10 Usability Heuristics*: https://www.nngroup.com/articles/ten-usability-heuristics/
+- ISO 9241-210, design centrado no humano; W3C, *WCAG 2.2*: https://www.w3.org/TR/WCAG22/
+- Christensen et al., jobs-to-be-done (*Competing Against Luck*, 2016)
+- Sweller, teoria da carga cognitiva; leis de Hick, Miller, Jakob,
+  Tesler e pico-fim em [princípios de UX](../design/principios-de-ux.md)
