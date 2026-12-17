@@ -130,6 +130,24 @@ Teto de upload de 2 horas, decidido por Samuel em 2026-12-15: é a validade fixa
 
 Os testes Vitest cobrem o contrato textual da migração; não substituem execução PostgreSQL/RLS com dois usuários. A migração não foi aplicada e não há evidência de persistência real. Para completar: identificar/configurar o projeto dev Supabase e segredos fora do chat; aplicar a migração no dev; executar testes reais de RLS, concorrência e quota; integrar RPC/URLs assinadas; realizar upload/download sintético com checksum; reconciliar objetos físicos e metadados e registrar evidência sanitizada. A identificação do projeto Cloudflare Pages não é necessária para provar persistência no Supabase. Ver [evidência de persistência preparada](../evidencias/vtx-154-persistencia-supabase-2026-12-15.md). VTX-154 permanece parcial.
 
+Endurecimento de 2026-12-17 (parcial nomeada): sondagem adversarial
+sintética reproduziu fail-open na confirmação confiável mesclada
+(`templates/api/src/armazenamento/confirmacao-confiavel.ts`) — a URL
+configurada era prefixo livre e recebia a chave `service_role` até em
+HTTP ou com credencial embutida, getter trocava chave/origem entre
+validação e uso, o corpo era acumulado sem teto, identificador só de
+hífens e content-type com CR/LF passavam, e a resposta da RPC fora do
+contrato de uma linha era aceita com erro do provedor ecoado. Correção
+no mesmo módulo (template api 1.11.2): leitura única e cópia de cada
+campo da entrada, origem HTTPS validada (HTTP só em loopback local) sem
+credencial/caminho/query, chamadas sem redirecionamento, UUID estrito,
+content-type MIME até 160 caracteres, corpo medido em fluxo com o teto
+de 50.000.000 bytes do bucket, erros normalizados sem eco e resposta da
+RPC exatamente `{object_id: uuid, duplicado: boolean}`. Ver
+[evidência do endurecimento da confirmação](../evidencias/vtx-154-endurecimento-confirmacao-2026-12-17.md).
+VTX-154 permanece parcial: persistência e execução reais seguem
+pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).
+
 ## 11. Limpeza física de órfãos implementada (VTX-154, 2026-12-17)
 
 Objeto enviado pela URL assinada e nunca confirmado (abandono ou tamanho
