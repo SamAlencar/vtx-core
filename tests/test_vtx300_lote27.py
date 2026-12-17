@@ -58,11 +58,12 @@ class TestVtx300Lote27(unittest.TestCase):
                     "knowledge/seguranca/desenvolvimento-seguro.md",  # lote 57
                     "knowledge/gestao/gestao-de-projetos.md",  # lote 59
                     "knowledge/ferramentas/radar.md",  # lote 63
+                    "knowledge/seguranca/lgpd-compliance.md",  # lote 65
                 }:
                     self.assertNotIn("curadoria", item)
                     self.assertEqual(item["maturidade"], "experimental")
                     self.assertEqual(item["proprietario"], "agente-orquestrador")
-                    self.assertEqual(item["revisado_em"], "2026-12-16")
+                    self.assertIn(item["revisado_em"], ("2026-12-16", "2026-12-17"))
                 else:
                     self.assertEqual(item["curadoria"], "pendente")
                     self.assertIn(origem, item["evidencia"])
@@ -80,10 +81,10 @@ class TestVtx300Lote27(unittest.TestCase):
         self.assertEqual(len(catalogo["documentos"]), 143)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
-            11,
+            10,
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in catalogo["documentos"]), 132
+            sum("curadoria" not in item for item in catalogo["documentos"]), 133
         )
 
     def test_index_referencia_os_dez_documentos_e_relatorio(self):
