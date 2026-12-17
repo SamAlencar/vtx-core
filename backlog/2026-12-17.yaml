@@ -2794,3 +2794,35 @@ tarefas:
       publicação, segredo, dado real ou pessoal ou mudança
       administrativa; só sintético. Produtor não revisa nem mescla
       o próprio PR; branch congelada após abrir.
+  - id: VTX-034
+    titulo: "Template de história de usuário e critérios de aceite"
+    area: "Templates"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência sobre a main f690712d. Reverificado pela
+      API: mestre a fazer defasado, entregável
+      knowledge/templates/historia-de-usuario.md na main, diário de
+      2026-12-07 concluído (PR #69 mesclado, merge 1a3ffd2a,
+      merged=true reverificado), ROADMAP de pendentes sem a tarefa e
+      nenhuma decisão em backlog/decisoes.yaml sobre ela. Lacunas reais
+      de uso por agentes corrigidas no mesmo entregável: seção
+      Anti-padrões com sinal e correção e exemplo sintético completo
+      HU-S1 fictício (campos preenchidos, cenários Dado/Quando/Então,
+      recusas com motivo e o que não acontece, esquema de fronteira),
+      além da regra de cenário completo e verificável. Contrato
+      reforçado em tests/test_historia_de_usuario.py (exemplo sem
+      placeholder, ordem Dado/Quando/Então, sem adjetivo vago,
+      anti-padrões e reconciliação mestre/diários/ROADMAP). Mestre
+      reconciliado para concluído sem apagar histórico. Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-034-fechamento-template-2026-12-17.md e
+      frequência do produtor registrada. ROADMAP sem diff esperado
+      porque o status efetivo, o título e o entregável não mudam
+      (paridade do gerador no gate qualidade; gerador não executado
+      localmente sem checkout completo, declarado). Ruff indisponível
+      local e suíte completa só no CI, declarados. Sem A2 executada,
+      custo, publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; exemplo só sintético. Produtor não revisa nem
+      mescla o próprio PR; fechamento sujeito a CI verde e veredito
+      independente na HEAD final exata.
