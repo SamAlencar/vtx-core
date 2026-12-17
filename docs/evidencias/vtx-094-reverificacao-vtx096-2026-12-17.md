@@ -56,5 +56,5 @@ dado pessoal, segredo ou resultado de uso foi criado ou copiado.
 ## PR desta reconciliação
 
 PR #698 aberto em `vtx094-reconciliacao-vtx096-20261217`,
-HEAD inicial `98e23bc69900febb43272dfa4b58d11e74955eba`. O produtor não revisa nem mescla o próprio PR;
+HEAD inicial `2b0ed3404103ba54f312dd22480ceb39289a8d33`. O produtor não revisa nem mescla o próprio PR;
 CI e veredito independente devem ser conferidos na HEAD final.
