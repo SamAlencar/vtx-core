@@ -129,7 +129,7 @@ class TestAuditarSuperficiesPublicas(unittest.TestCase):
         self.assertEqual(log["padroes"]["token_github"], 0)
 
     def test_padrao_em_artefato_vira_achado_sem_valor(self):
-        entradas, contagens = auditor.escanear_zip(
+        entradas, contagens, _lacunas = auditor.escanear_zip(
             _zip("x.txt", f"valor {TOKEN_FICTICIO} fim")
         )
         self.assertEqual(entradas, ["x.txt"])
@@ -174,7 +174,7 @@ class TestInventarioOwnerEGzip(unittest.TestCase):
 
     def test_artefato_gzip_escaneado_so_por_contagens(self):
         dados = gzip.compress(f"valor {TOKEN_FICTICIO} fim".encode())
-        entradas, contagens = auditor.escanear_zip(dados)
+        entradas, contagens, _lacunas = auditor.escanear_zip(dados)
         self.assertEqual(entradas, ["(gzip)"])
         self.assertEqual(contagens["token_github"], 1)
 
