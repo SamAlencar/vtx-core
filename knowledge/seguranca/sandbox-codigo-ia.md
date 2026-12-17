@@ -28,6 +28,10 @@ timeout --signal=TERM --kill-after=5s 30s docker run \
   --pull=never --rm \
   --network=none --read-only \
   --cap-drop=ALL --security-opt=no-new-privileges:true \
+  --log-driver=none --ipc=private --cgroupns=private \
+  --ulimit nofile=64:64 --ulimit fsize=16777216:16777216 --ulimit core=0:0 \
+  --env=HOME=/tmp --env=PATH=/usr/bin:/bin \
+  --env=PYTHONNOUSERSITE=1 --env=PYTHONDONTWRITEBYTECODE=1 \
   --pids-limit=64 --memory=256m --cpus=1 \
   --user=65532:65532 \
   --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777 \
@@ -42,7 +46,9 @@ O exemplo é para código Python e pressupõe que a imagem aprovada contenha `/u
 - `--network=none`: sem interface de rede externa.
 - `--read-only`, mount somente leitura e tmpfs efêmero: sem escrita no host; `/tmp` tem 16 MiB.
 - usuário não root, capabilities removidas e `no-new-privileges`.
-- limites fixos de 30 s, 256 MiB, 1 CPU e 64 processos.
+- limites fixos de 30 s, 256 MiB, 1 CPU e 64 processos; descritores (64), tamanho de arquivo (16 MiB) e core dump (0) também têm teto.
+- ambiente mínimo explícito (`HOME=/tmp`, `PATH` fechado, sem site-packages do usuário): nada é herdado do ambiente do host e variáveis da imagem não redirecionam `HOME`/`PATH`.
+- `--log-driver=none`: a saída do código não confiável não vai para o log do daemon; namespaces de IPC e cgroup privados.
 - `--pull=never` + digest: nenhuma resolução/download de imagem no caminho de execução.
 
 Após timeout, confirmar que o contêiner foi removido (`docker ps --no-trunc`) e limpar o diretório temporário. Não preservar saída ou artefato sem revisão.
@@ -60,7 +66,7 @@ O runner:
 - exige digest imutável e confirma que o digest exato já consta no inventário local do Docker — RepoDigest de imagem de registry ou ID (hash da configuração) de imagem construída localmente, que não tem RepoDigests; a execução usa o ID confirmado, com `--pull=never`, sem baixar nem resolver tag mutável;
 - aceita somente arquivo regular, não symlink, com até 1 MiB; cria scratch novo fora do checkout e copia apenas `main.py`;
 - usa workspace legível pelo UID 65532, mas mount somente leitura; não monta o arquivo de origem nem qualquer diretório do projeto;
-- fixa rede desligada, rootfs read-only, usuário não root, capabilities removidas, no-new-privileges e limites de CPU, memória, processos e tempo;
+- fixa rede desligada, rootfs read-only, usuário não root, capabilities removidas, no-new-privileges, log do daemon desligado, namespaces de IPC/cgroup privados, ambiente mínimo sem herança do host e limites de CPU, memória, processos, descritores, arquivo, core dump e tempo;
 - não captura nem repassa stdout/stderr do código não confiável; retorna somente o exit code;
 - usa `--rm` e tenta remoção explícita pelo CID em saída/timeout. Se o daemon não responder, a confirmação manual continua necessária.
 
@@ -82,7 +88,7 @@ O perfil de agente é distinto do scratch de código: preparar um **worktree des
 
 O teste de contrato em `tests/test_sandbox_codigo_ia.py` verifica dependências, controles documentais e limites. `tests/test_sandbox_execucao.py` cobre o runner com Docker simulado: digest, scratch de arquivo único, flags restritivas, falha fechada e tentativa de remoção por timeout. Os testes simulados são verificação estática da montagem do comando; **não** executam Docker nem provam isolamento do kernel.
 
-O ensaio real contra Docker Engine roda no CI (`.github/workflows/vtx-147-ensaio-sandbox.yml`, em PR que toca o runner, na `main` e semanal): a imagem é construída localmente no job a partir do Python do runner, sem pull de imagem alguma, e `scripts/ensaiar_sandbox_docker.py` executa sondas sintéticas pelo runner — execução básica como UID 65532, arquivo-canário do host e diretório de outro projeto inacessíveis, socket do Docker ausente, rede desligada, escrita restrita (rootfs/workspace somente leitura, `/tmp` noexec limitado), capabilities removidas com `no-new-privileges`, limites de memória/processos/CPU no cgroup, timeout com remoção do contêiner sem resíduo e falha fechada com digest ausente. O resultado de cada run fica no log do job; sonda reprovada reprova o run.
+O ensaio real contra Docker Engine roda no CI (`.github/workflows/vtx-147-ensaio-sandbox.yml`, em PR que toca o runner, na `main` e semanal): a imagem é construída localmente no job a partir do Python do runner, sem pull de imagem alguma, e `scripts/ensaiar_sandbox_docker.py` executa sondas sintéticas pelo runner — execução básica como UID 65532, arquivo-canário do host e diretório de outro projeto inacessíveis, socket do Docker ausente, rede desligada, escrita restrita (rootfs/workspace somente leitura, `/tmp` noexec limitado), capabilities removidas com `no-new-privileges`, limites de memória/processos/CPU no cgroup, ambiente sem herança de canários plantados no host, namespace de PID próprio sem dispositivos do host, seccomp em modo filtro com bounding set de capabilities zerado, tetos de descritores/arquivo/core dump, timeout com remoção do contêiner sem resíduo e falha fechada com digest ausente. O resultado de cada run fica no log do job; sonda reprovada reprova o run.
 
 Ainda pendem, nomeados: imagem aprovada para uso operacional no host de Samuel (o ensaio usa imagem construída no job, não uma imagem de produção aprovada); ensaio de um agente real em worktree descartável; e impor o wrapper ao runtime Cursor/VS Code, o que exige integração e decisão operacional próprias (piloto VTX-279). VTX-147 permanece em andamento até esses itens; o ensaio de CI prova o perfil do runner, não que os agentes já rodam isolados.
 

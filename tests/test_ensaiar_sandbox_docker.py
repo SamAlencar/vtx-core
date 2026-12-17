@@ -1,6 +1,7 @@
 """VTX-147: testes do ensaio Docker real (executor simulado; CI roda o real)."""
 from __future__ import annotations
 
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -29,12 +30,17 @@ class TestEnsaioSandboxDocker(unittest.TestCase):
                 "limites-cgroup",
                 "limite-memoria",
                 "limite-processos",
+                "ambiente-sem-heranca",
+                "processos-dispositivos-seccomp",
             },
         )
         self.assertIn("/tmp/host/canario.txt", sondas["canario-e-outro-projeto"])
         self.assertIn("/tmp/host/outro/segredo.txt", sondas["canario-e-outro-projeto"])
         self.assertIn("create_connection", sondas["rede-desligada"])
         self.assertIn("memory.max", sondas["limites-cgroup"])
+        self.assertIn("VTX147_CANARIO_AMBIENTE", sondas["ambiente-sem-heranca"])
+        self.assertIn("Seccomp", sondas["processos-dispositivos-seccomp"])
+        self.assertIn("CapBnd", sondas["processos-dispositivos-seccomp"])
         for codigo in sondas.values():
             compile(codigo, "<sonda>", "exec")  # sonda é Python válido
 
@@ -43,6 +49,13 @@ class TestEnsaioSandboxDocker(unittest.TestCase):
 
         def executor(codigo, imagem, *, timeout_s):
             chamadas.append((Path(codigo).name, imagem, timeout_s))
+            if Path(codigo).name.startswith("sonda-ambiente"):
+                # Canario plantado no host; a sonda real exige ausencia no
+                # conteiner, aqui so conferimos que ele foi plantado.
+                self.assertEqual(
+                    os.environ.get("VTX147_CANARIO_AMBIENTE"),
+                    "canario-sintetico-vtx147",
+                )
             if imagem == ensaio.DIGEST_AUSENTE:
                 raise sandbox_codigo.SandboxError("imagem ausente")
             if "timeout" in Path(codigo).name:
