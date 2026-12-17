@@ -1962,3 +1962,37 @@ tarefas:
       valida ruff e testes. VTX-261 permanece em andamento até veredito
       independente. ROADMAP não alterado: status efetivo não mudou e não
       houve edição manual. Produtor não mescla.
+
+  - id: VTX-092
+    titulo: "Interface web: fila de aprovações e registro de decisões"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência sintética em 2026-12-16 sobre a main
+      be431a0d do vtx-core. Implementação no
+      SamAlencar/vtx-acompanhamento PR #12, HEAD 6057bfab sobre a
+      main beeaec43 daquele repositório, CI
+      preview-and-generator-tests success na HEAD exata; produtor
+      não mescla nem revisa o próprio PR, aguarda revisor
+      independente. Aba Aprovações e decisões em web/: fila
+      aguardando (decisão do gestor A2 e PR para aprovar) com
+      contexto, opções, recomendação, prioridade e filtros;
+      registro de decisões aprovada/recusada/adiada com opção
+      escolhida e justificativa; sem ações na plataforma, links
+      só de PR/issue do GitHub validados fail-closed. Fixture
+      sintética data/aprovacoes.synthetic.json, contrato
+      docs/contrato-aprovacoes-decisoes.md e evidência
+      painel/EVIDENCIA-VTX-092.md naquele repositório; evidência
+      e declaração de reuso em
+      docs/evidencias/vtx-092-fila-aprovacoes-2026-12-16.md.
+      Testes: node --test 7/7, simulação de renderização e CI do
+      PR verdes; ruff local indisponível declarado. Limites
+      nomeados fora do aceite: publicação protegida e teste
+      negativo sem login seguem na VTX-096 parcial (dono Samuel,
+      cartão Cloudflare) e a fila com dado real só atrás do
+      Access, gerada de decisoes.yaml e PRs abertos. ROADMAP
+      atualizado com paridade do gerador oficial conferida byte
+      a byte contra a main vigente antes da mudança (37 para 36
+      pendentes); revisor confere com scripts/gerar_roadmap.py.
+      Sem A2 novo, custo, publicação, segredo ou dado real.
