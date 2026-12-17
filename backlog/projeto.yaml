@@ -1092,7 +1092,7 @@ tarefas:
   depende_de:
   - VTX-116
   - VTX-090
-  notas: 'Alertas: quebrada, sem verificação > 48 h, expirando em 30 dias. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Concluída em 2026-12-16 com evidência verificável no SamAlencar/vtx-acompanhamento: PR #4 (merge 219f5f74, conexões por projeto), PR #5 (merge a3af12f8, alertas >48 h e expiração em 30 dias) e PR #7 (merge fbdb4f53, HEAD 77e534d8 sobre base 4c8ae98c do PR #6/VTX-090, CI success, alerta de conexão quebrada por resultado declarado e painel/EVIDENCIA-VTX-117.md). Dependência VTX-090 entregue lá (PR #6); reconciliação dela no vtx-core segue no PR #559 aprovado aguardando a cadeia de merge. VTX-095 (depende desta) continua fora: exige aprovação A2 de serviço/custo de Samuel. Evidência: docs/evidencias/vtx-117-fechamento-2026-12-16.md.'
+  notas: 'Alertas: quebrada, sem verificação > 48 h, expirando em 30 dias. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Concluída em 2026-12-16 com evidência verificável no SamAlencar/vtx-acompanhamento: PR #4 (merge 219f5f74, conexões por projeto), PR #5 (merge a3af12f8, alertas >48 h e expiração em 30 dias) e PR #7 (merge fbdb4f53, HEAD 77e534d8 sobre base 4c8ae98c do PR #6/VTX-090, CI success, alerta de conexão quebrada por resultado declarado e painel/EVIDENCIA-VTX-117.md). Dependência VTX-090 entregue lá (PR #6); reconciliação dela no vtx-core segue no PR #559 aprovado aguardando a cadeia de merge. VTX-095 (depende desta) continua fora: exige aprovação A2 de serviço/custo de Samuel. Evidência: docs/evidencias/vtx-117-fechamento-2026-12-16.md. Endurecimento fail-closed em 2026-12-17 (tarefa já concluída, não reaberta): sondagem sintética reproduziu campo livre do manifesto emitido no relatório privado conexoes.md (padrão de token/e-mail/Markdown), enum fora do VTX-115, id duplicado, projeto divergente, campo extra, chave YAML duplicada e schema_version não inteiro aceitos, e check temporal órfão com falha ignorado; correção no vtx-acompanhamento PR #26 reusando carregar_manifesto da VTX-118 e endurecendo gerador/temporal.py, revisada e mesclada (HEAD final 21988fd8d23bbb2797eb638505260611c2fcc42f sobre main d7ae877e, merge 844741fd3037f6920668af26c0c4eb35c9364c23, CI 2/2 verde, veredito 7814341601; revisor fechou variantes: token em id/ferramenta/escopo, alias YAML expansivo, source com padrão de credencial/documento, deslocamento implausível e leitura JSON sem teto); evidência em docs/evidencias/vtx-117-endurecimento-painel-2026-12-17.md. Fonte de observação real segue exigindo A2 próprio de Samuel, fora do aceite.'
 - id: VTX-095
   titulo: 'Plataforma: ADR da interface web com acesso restrito'
   fase: F11
@@ -1579,10 +1579,6 @@ tarefas:
     timestamp ISO UTC existente, referências opacas e cache omitido
     normalizado para zero. Evidência em
     docs/evidencias/vtx-149-fechamento-medicao-byok-2026-12-16.md.
-    Limites fora do domínio: adaptador real de usage, persistência
-    transacional/RLS, entitlement Premium operacional e
-    vault/KMS/rotação são do produto adotante. Sem A2 novo, custo,
-    conta, segredo, dado pessoal ou publicação.
     Endurecimento em 2026-12-17 sobre a main d0974fd2 (tarefa já
     concluída; status mantido): sondagem adversarial sintética
     reproduziu fail-open no domínio mesclado — NUL em referência
@@ -1607,6 +1603,10 @@ tarefas:
     rodada das 14:20 fechou extra herdado não enumerável/símbolo,
     getter/proxy que lança com eco, URL sem esquema e invisíveis novos
     na chave do provedor, sem ampliar escopo.
+    Limites fora do domínio: adaptador real de usage, persistência
+    transacional/RLS, entitlement Premium operacional e
+    vault/KMS/rotação são do produto adotante. Sem A2 novo, custo,
+    conta, segredo, dado pessoal ou publicação.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-150
