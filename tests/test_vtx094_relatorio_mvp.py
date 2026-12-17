@@ -89,6 +89,7 @@ class Vtx094RelatorioMvpTests(unittest.TestCase):
         self.assertEqual(len(produtor), 1)
         self.assertEqual(produtor[0]["tarefa"], "VTX-094")
         self.assertEqual(produtor[0]["papel"], "produtor")
+        self.assertEqual(produtor[0]["pr"], 698)
         self.assertEqual(produtor[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
 
 

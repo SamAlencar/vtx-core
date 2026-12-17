@@ -52,3 +52,9 @@ VTX-094, o fluxo `mvp-poc`, o registro de aceite da VTX-096, a evidência
 de publicação protegida, o teste contratual existente e os instrumentos
 canônicos de frequência e geração do ROADMAP. Nenhum dado de cliente,
 dado pessoal, segredo ou resultado de uso foi criado ou copiado.
+
+## PR desta reconciliação
+
+PR #698 aberto em `vtx094-reconciliacao-vtx096-20261217`,
+HEAD inicial `98e23bc69900febb43272dfa4b58d11e74955eba`. O produtor não revisa nem mescla o próprio PR;
+CI e veredito independente devem ser conferidos na HEAD final.

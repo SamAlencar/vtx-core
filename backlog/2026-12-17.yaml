@@ -172,7 +172,9 @@ tarefas:
       ROADMAP sem diff esperado: status e contagem inalterados (36
       pendentes), regeneração só pelo gerador oficial. Sem A2, custo,
       publicação, segredo ou dado real/pessoal. Produtor não mescla
-      nem revisa o próprio PR.
+      PR #698 aberto para esta reconciliação, HEAD 98e23bc69900febb43272dfa4b58d11e74955eba;
+      aguarda CI e revisão independente. Produtor não mescla nem
+      revisa o próprio PR.
   - id: VTX-118
     titulo: "Interface web: ferramentas e conexões por projeto"
     area: "Plataforma interna"
