@@ -1427,26 +1427,3 @@ tarefas:
       independente; produtor não revisa nem mescla. ROADMAP permanece
       inalterado porque status efetivo continua aguardando; não editar
       manualmente, gerar somente por scripts/gerar_roadmap.py.
-  - id: VTX-308
-    titulo: "Canal de decisões — ensaio ponta a ponta e runbook de rotação"
-    area: "Plataforma interna"
-    status: "aguardando"
-    responsavel: "agente-produtor-vtx"
-    notas: |
-      Parcial nomeada sobre a main a845300e. Harness sintético e
-      runbook entregues em tests/test_vtx308_ensaio_canal.py,
-      knowledge/processos/rotacao-token-canal-decisoes.md e
-      docs/evidencias/vtx-308-ensaio-e-rotacao-2026-12-17.md.
-      O harness exercita registro sintético ponta a ponta no validador
-      offline VTX-304 e rejeita e-mail não autorizado e contexto/registro
-      adulterado. Reuso declarado: scripts/validar_decisoes_canal.py,
-      tests/test_canal_decisoes.py e knowledge/processos/canal-decisoes.md;
-      nenhuma lógica duplicada de validação.
-      E2E integrado segue bloqueado, dono Samuel: VTX-305 (criar token
-      dedicado de escopo mínimo e guardá-lo como segredo Cloudflare;
-      implementar/ativar função server-side) e VTX-306 (aprovar desenho
-      final e integrar cartão). Sem token, deploy, segredo, dado real,
-      publicação, custo ou mudança administrativa. CI pendente da revisão
-      independente; produtor não revisa nem mescla. ROADMAP permanece
-      inalterado porque status efetivo continua aguardando; não editar
-      manualmente, gerar somente por scripts/gerar_roadmap.py.
