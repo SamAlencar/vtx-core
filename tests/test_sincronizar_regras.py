@@ -136,6 +136,73 @@ class TestSincronizarRegras(unittest.TestCase):
             self.assertFalse((dest / ".pre-commit-config.yaml").exists())
         self.assertEqual(_rodar(str(RAIZ / "templates" / "projeto")).returncode, 2)
 
+    def test_recusa_link_interno_hardlink_e_tipo_errado_sem_escrever(self):
+        # VTX-061 (2026-12-17), só sintético: link simbólico para dentro do
+        # destino passava na validação e a cópia sobrescrevia outro arquivo
+        # do cliente; hardlink escrevia no inode fora do destino; diretório
+        # ou pai-arquivo derrubava a cópia no meio com escrita parcial.
+        import os
+
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+
+            cliente = raiz / "link-interno"
+            cliente.mkdir()
+            (cliente / "README.md").write_text("importante\n", encoding="utf-8")
+            (cliente / ".pre-commit-config.yaml").symlink_to("README.md")
+            for args in ([str(cliente)], ["--verificar", str(cliente)]):
+                r = _rodar(*args)
+                self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+                self.assertIn("link simbólico", r.stderr)
+            self.assertEqual(
+                (cliente / "README.md").read_text(encoding="utf-8"), "importante\n"
+            )
+            self.assertFalse((cliente / GERIDOS[0][1]).exists())
+
+            cliente = raiz / "link-pai-interno"
+            (cliente / "docs").mkdir(parents=True)
+            (cliente / ".cursor").mkdir()
+            (cliente / ".cursor" / "rules").symlink_to(
+                cliente / "docs", target_is_directory=True
+            )
+            r = _rodar(str(cliente))
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertEqual(list((cliente / "docs").iterdir()), [])
+
+            fora = raiz / "fora.txt"
+            fora.write_text("fora\n", encoding="utf-8")
+            cliente = raiz / "hardlink"
+            cliente.mkdir()
+            os.link(fora, cliente / ".pre-commit-config.yaml")
+            r = _rodar(str(cliente))
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("hardlink", r.stderr)
+            self.assertEqual(fora.read_text(encoding="utf-8"), "fora\n")
+            self.assertFalse((cliente / GERIDOS[0][1]).exists())
+
+            cliente = raiz / "diretorio-no-lugar"
+            (cliente / ".vtx" / "template-version").mkdir(parents=True)
+            r = _rodar(str(cliente))
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+            self.assertFalse((cliente / GERIDOS[0][1]).exists())
+
+            cliente = raiz / "pai-arquivo"
+            cliente.mkdir()
+            (cliente / ".cursor").write_text("não é diretório\n", encoding="utf-8")
+            r = _rodar(str(cliente))
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+            self.assertFalse((cliente / ".pre-commit-config.yaml").exists())
+
+            if hasattr(os, "mkfifo"):
+                cliente = raiz / "fifo"
+                cliente.mkdir()
+                os.mkfifo(cliente / ".pre-commit-config.yaml")
+                r = _rodar(str(cliente))
+                self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+                self.assertFalse((cliente / GERIDOS[0][1]).exists())
+
     def test_verificar_lote_lista_clientes_sem_escrever(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
