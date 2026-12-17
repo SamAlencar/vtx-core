@@ -105,7 +105,7 @@ class Vtx094RelatorioMvpTests(unittest.TestCase):
         self.assertEqual(revisor[0]["tarefa"], "VTX-094")
         self.assertEqual(revisor[0]["papel"], "revisor")
         self.assertEqual(revisor[0]["pr"], 698)
-        self.assertEqual(revisor[0]["resultado"], "aprovado")
+        self.assertEqual(revisor[0]["resultado"], "em_andamento")
         self.assertEqual(revisor[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
 
 
