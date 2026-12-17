@@ -1,8 +1,8 @@
 # VTX-014 — fechamento da governança e aprovações (humano no circuito)
 
 Data: 2026-12-17. Base: `main` `f690712d7e591c5b9b6ada1cfef0cf20877ed2da`
-conferida pela API do helper (PRs abertos ao produzir: #705 VTX-083 e
-#706 VTX-076, não tocados).
+conferida pela API do helper (PRs abertos ao produzir: os de VTX-083 e
+VTX-076, não tocados).
 
 ## Reverificação
 
