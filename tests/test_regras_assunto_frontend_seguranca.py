@@ -14,6 +14,7 @@ except ModuleNotFoundError:
 
 RAIZ = Path(__file__).resolve().parents[1]
 REGRA = RAIZ / ".cursor" / "rules" / "assuntos" / "frontend-seguranca.mdc"
+ESPELHO = RAIZ / ".github" / "instructions" / "frontend-seguranca.instructions.md"
 LIMITE_LINHAS = 40
 
 DEVE_CASAR = [
@@ -21,20 +22,44 @@ DEVE_CASAR = [
     "templates/site/app/contato/page.tsx",
     "templates/web-next/app/globals.css",
     "templates/web-next/next.config.ts",
+    "templates/site/tailwind.config.ts",
+    "templates/web-next/postcss.config.mjs",
     "templates/web-next/lib/auth.ts",
     "templates/api/src/http/auth.ts",
+    "templates/web-next/modulos/auth-supabase/src/conta.ts",
     "templates/web-next/lib/env.ts",
     "templates/web-next/.env.example",
+    "templates/web-next/lib/supabase.ts",
+    "templates/web-next/lib/supabase-admin.ts",
+    "templates/web-next/supabase/functions/disparar-worker-agente/index.ts",
+    "templates/api/supabase/config.toml",
     "templates/web-next/supabase/migrations/20261204010000_jobs_agente.sql",
     "app.json",
     "eas.json",
+    # Sintéticos: fronteira de segurança e estilo sem arquivo real no template.
+    "middleware.ts",
+    "src/proxy.ts",
+    "app/globals.scss",
+    "src/env.ts",
+    ".env.local.example",
 ]
-NAO_DEVE_CASAR = ["knowledge/INDEX.md", "backlog/projeto.yaml", "tests/test_backlog.py"]
+NAO_DEVE_CASAR = [
+    "knowledge/INDEX.md",
+    "knowledge/seguranca/desenvolvimento-seguro.md",
+    "backlog/projeto.yaml",
+    "tests/test_backlog.py",
+    "templates/web-next/lib/http/problema.ts",
+    "docs/evidencias/vtx-058-fechamento-frontend-seguranca-2026-12-17.md",
+]
+
+
+def _campo(texto: str, nome: str) -> str:
+    m = re.search(rf"^{nome}:\s*\"?([^\"\n]+)\"?\s*$", texto, re.MULTILINE)
+    return m.group(1) if m else ""
 
 
 def _globs(texto: str) -> list[str]:
-    m = re.search(r"^globs:\s*\"?([^\"\n]+)\"?\s*$", texto, re.MULTILINE)
-    return [g.strip() for g in m.group(1).split(",") if g.strip()] if m else []
+    return [g.strip() for g in _campo(texto, "globs").split(",") if g.strip()]
 
 
 def _casa(caminho: str, globs: list[str]) -> bool:
@@ -44,6 +69,11 @@ def _casa(caminho: str, globs: list[str]) -> bool:
         ):
             return True
     return False
+
+
+def _corpo(texto: str) -> str:
+    partes = texto.split("---\n", 2)
+    return partes[2].strip() if len(partes) == 3 else ""
 
 
 class TestRegraFrontendSeguranca(unittest.TestCase):
@@ -60,6 +90,9 @@ class TestRegraFrontendSeguranca(unittest.TestCase):
     def test_globs_cobrem_telas_app_e_arquivos_sensiveis(self):
         globs = _globs(self.texto)
         self.assertTrue(globs)
+        self.assertEqual(len(globs), len(set(globs)), "glob duplicado")
+        for g in globs:
+            self.assertTrue(g.startswith("**/"), g)
         for c in DEVE_CASAR:
             self.assertTrue(_casa(c, globs), c)
         for c in NAO_DEVE_CASAR:
@@ -82,10 +115,48 @@ class TestRegraFrontendSeguranca(unittest.TestCase):
         for f in (
             "knowledge/tecnologia/frontend-web.md",
             "knowledge/tecnologia/mobile.md",
+            "knowledge/tecnologia/ux-ui-acessibilidade.md",
+            "knowledge/processos/concepcao-ui-formularios.md",
             "knowledge/seguranca/desenvolvimento-seguro.md",
             "knowledge/seguranca/lgpd-compliance.md",
         ):
             self.assertIn(f, self.texto)
+
+    def test_conteudo_critico_para_agentes(self):
+        for trecho in (
+            "Concepção antes do código",
+            "aprovar MVP ou PRD não aprova a tela",
+            "carregando, vazio, erro e sucesso",
+            "httpOnly, Secure e SameSite",
+            "proteção CSRF",
+            "Token nunca em `localStorage` nem `AsyncStorage`",
+            "`service_role` só no servidor",
+            "Chave anônima pública não é autorização",
+            "open redirect",
+            "sem esse teste negativo verde, não mescla",
+            "analytics, log ou crash report",
+            "passa pelo AppSec antes do merge",
+        ):
+            self.assertIn(trecho, self.texto, trecho)
+
+    def test_espelho_copilot_em_paridade(self):
+        self.assertTrue(ESPELHO.is_file(), "espelho ausente")
+        espelho = ESPELHO.read_text(encoding="utf-8")
+        self.assertEqual(_campo(espelho, "applyTo"), _campo(self.texto, "globs"))
+        self.assertEqual(_corpo(espelho), _corpo(self.texto))
+        self.assertLessEqual(len(espelho.splitlines()), LIMITE_LINHAS)
+
+    def test_reconciliacao_mestre_diario_roadmap(self):
+        mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
+        bloco = re.search(r"^- id: VTX-058\n(.*?)(?=^- id: )", mestre, re.M | re.S)
+        self.assertIsNotNone(bloco, "VTX-058 ausente do mestre")
+        self.assertIn("status: concluído", bloco.group(1))
+        diario = (RAIZ / "backlog" / "2026-12-17.yaml").read_text(encoding="utf-8")
+        entradas = re.findall(r"^  - id: VTX-058\n(.*?)(?=^  - id: |\Z)", diario, re.M | re.S)
+        self.assertEqual(len(entradas), 1, "diário de 2026-12-17: uma entrada VTX-058")
+        self.assertIn('status: "concluído"', entradas[0])
+        roadmap = (RAIZ / "knowledge" / "ROADMAP.md").read_text(encoding="utf-8")
+        self.assertNotIn("VTX-058", roadmap)
 
 
 if __name__ == "__main__":

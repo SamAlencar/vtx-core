@@ -544,8 +544,9 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 86
-  status: a fazer
+  status: concluído
   entregavel: .cursor/rules/assuntos/frontend-seguranca.mdc
+  notas: 'Concluída em 2026-12-11 no PR #90 (merge a4b4c3c); mestre reconciliado em 2026-12-17 no fechamento com evidência: globs alcançando cliente Supabase com service_role, módulo de autenticação, funções e configuração Supabase, middleware/proxy e configurações de frontend; portão de concepção de UI, sessão e CSRF, redirect e deep link, teste negativo como portão; espelho Copilot em paridade de globs e corpo. Evidência: docs/evidencias/vtx-058-fechamento-frontend-seguranca-2026-12-17.md. Cópia do cliente segue na VTX-236; uso real no editor, no piloto VTX-279.'
 - id: VTX-059
   titulo: Estratégia de consulta sob demanda e índice para agentes
   fase: F9
