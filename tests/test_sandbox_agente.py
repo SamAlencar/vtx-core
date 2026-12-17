@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -105,6 +106,10 @@ class TestSandboxAgente(unittest.TestCase):
             ("ssh", lambda d: (d / ".ssh").mkdir()),
             ("chave", lambda d: (d / "chave.pem").write_text("x\n", encoding="utf-8")),
             ("symlink", lambda d: (d / "atalho").symlink_to(self.worktree / "tarefa.txt")),
+            # Revisor: gitfile, .envrc e hardlink também falham fechado.
+            ("gitfile", lambda d: (d / ".git").write_text("gitdir: /host/.git\n", encoding="utf-8")),
+            ("envrc", lambda d: (d / ".envrc").write_text("export X=1\n", encoding="utf-8")),
+            ("hardlink", lambda d: os.link(self.worktree / "tarefa.txt", d / "copia.txt")),
         ):
             copia = Path(self.temporary.name) / f"copia-{nome}"
             copia.mkdir()
@@ -116,6 +121,16 @@ class TestSandboxAgente(unittest.TestCase):
                 with self.subTest(copia=copia.name):
                     with self.assertRaises(sandbox_codigo.SandboxError):
                         sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+        docker.assert_not_called()
+
+    def test_recusa_caminho_com_virgula_antes_do_docker(self):
+        # Vírgula separa opções do --mount e poderia injetar um segundo src.
+        copia = Path(self.temporary.name) / "copia,src=etc"
+        copia.mkdir()
+        (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
         docker.assert_not_called()
 
     def test_recusa_home_vazio_e_comando_inseguro_antes_do_docker(self):

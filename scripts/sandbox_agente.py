@@ -37,6 +37,13 @@ _TIMEOUT_MAX_S = 900
 # Nomes que nunca entram na cópia descartável (falha fechada, §4 do guia).
 _DIRETORIOS_PROIBIDOS = {".git", ".ssh", ".gnupg", ".aws"}
 _ARQUIVOS_PROIBIDOS = {
+    # Também como arquivo: .git pode ser gitfile de worktree apontando
+    # para o repositório do host, e .envrc carrega segredos do direnv.
+    ".git",
+    ".ssh",
+    ".gnupg",
+    ".aws",
+    ".envrc",
     ".netrc",
     ".git-credentials",
     ".npmrc",
@@ -68,6 +75,10 @@ def validar_worktree(worktree: Path) -> Path:
     if origem.is_symlink() or not origem.is_dir():
         raise SandboxError("worktree deve ser diretório real, não symlink")
     raiz = origem.resolve()
+    if "," in str(raiz) or "\n" in str(raiz):
+        # A vírgula separa opções do --mount: caminho com vírgula poderia
+        # injetar opção (ex.: segundo src) e montar outra origem.
+        raise SandboxError("caminho da cópia descartável não pode conter vírgula")
     casa = Path.home().resolve()
     if raiz == Path(raiz.anchor) or raiz == casa or raiz in casa.parents:
         raise SandboxError("worktree não pode ser a raiz nem a home do usuário")
@@ -89,6 +100,9 @@ def validar_worktree(worktree: Path) -> Path:
             info = caminho.lstat()
             if not stat.S_ISREG(info.st_mode):
                 raise SandboxError("somente arquivos regulares na cópia descartável")
+            if info.st_nlink > 1:
+                # Hardlink expõe (e deixa escrever) o inode de fora da cópia.
+                raise SandboxError("hardlink na cópia descartável")
             arquivos += 1
             bytes_total += info.st_size
             if info.st_size > _MAX_BYTES_ARQUIVO:
