@@ -52,7 +52,7 @@ validada/redigida e padrões de segredo ampliados. Regra espelhada em
 ## Frequência de acesso e reuso
 
 Uma linha do produtor e uma do revisor acrescentadas a
-`registro/frequencia-acesso/2026-12.jsonl` neste PR (157 registros,
+`registro/frequencia-acesso/2026-12.jsonl` neste PR (159 registros após sincronização em união com VTX-091,
 ids únicos). **Reuso:**
 biblioteca canônica `backlog_lib.carregar()`/`ler_yaml()`, allowlist e
 sanitização existentes do gerador, esquema de saída privada v1, fixture
