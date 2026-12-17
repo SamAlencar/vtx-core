@@ -2579,3 +2579,21 @@ documentos:
       - knowledge/conformidade/ia-privacidade.md
       - knowledge/engenharia/ia/funcoes-de-dominio.md
       - docs/evidencias/vtx-162-dataset-fine-tuning-2026-12-17.md
+  - caminho: knowledge/processos/canal-decisoes.md
+    tipo: processo
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 30
+    evidencia: "VTX-307 concluída em 2026-12-17 com protocolo versionado, validador fail-closed scripts/validar_decisoes_canal.py, testes tests/test_canal_decisoes.py e evidência em docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md (decisão A2-2026-012 de Samuel). Experimental porque o canal ainda não opera ponta a ponta: função de servidor e token dedicado (VTX-305), cartão na plataforma (VTX-306) e ensaio com runbook (VTX-308) seguem aguardando."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Protocolo do canal de decisões por registro estruturado: pedido versionado, registro via PR, validação fail-closed, descoberta pelo watchdog e releitura na main antes do passo A2."
+      quando: "Quando uma frente aguardar decisão A2 do Samuel, ao registrar pedido ou decisão do canal, ou ao despachar quem aguardava uma decisão mesclada."
+      nao_carregar_por_padrao: "Não carregar em tarefas sem decisão humana pendente; silêncio nunca aprova e decisão sem CI verde e merge não destrava nada."
+    referencias:
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - scripts/validar_decisoes_canal.py
+      - tests/test_canal_decisoes.py
+      - docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md

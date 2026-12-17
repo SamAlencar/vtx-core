@@ -3486,4 +3486,82 @@ tarefas:
     concluída após aceite registrado: gate aprovado nos três módulos (98,96%,
     81,76% e 98,70%), testes de fronteira acima/abaixo de 80% e workflow #1896
     com 18/18 jobs na HEAD avaliada do PR #351, já mesclado.
-
+- id: VTX-304
+  titulo: Canal de decisões — schema e validador de pedido e registro
+  fase: F11
+  area: Plataforma interna
+  prioridade: 131
+  status: concluído
+  tamanho: M
+  entregavel: scripts/validar_decisoes_canal.py + tests/test_canal_decisoes.py
+  notas: >-
+    Origem: decisão A2-2026-012 de Samuel em 2026-12-17. Aceite: schema de
+    pedido e registro versionados, um arquivo por decisão, validador
+    fail-closed com testes negativos de opção inválida, decisão expirada,
+    hash divergente, e-mail não autorizado, pedido inexistente e duplicata.
+    Entregue com 8 testes e evidência em
+    docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md.
+- id: VTX-305
+  titulo: Canal de decisões — função de servidor validando Access e abrindo PR
+  fase: F11
+  area: Plataforma interna
+  prioridade: 132
+  status: aguardando
+  tamanho: M
+  entregavel: vtx-acompanhamento/functions + docs/evidencias
+  depende_de:
+  - VTX-304
+  notas: >-
+    Aceite: função Cloudflare Pages valida token do Access no servidor
+    (assinatura, audiência e e-mail autorizado) e abre PR com o registro
+    usando token dedicado guardado só como segredo no servidor. Motivo de
+    aguardando: passo manual de Samuel de criar o token dedicado de escopo
+    mínimo e guardá-lo como segredo na Cloudflare; nenhuma chave no chat
+    nem no front.
+- id: VTX-306
+  titulo: Canal de decisões — cartão de decisão na plataforma
+  fase: F11
+  area: Plataforma interna
+  prioridade: 133
+  status: aguardando
+  tamanho: M
+  entregavel: vtx-acompanhamento/web + docs/evidencias
+  depende_de:
+  - VTX-305
+  notas: >-
+    Aceite: cartão de decisão na plataforma seguindo o desenho aprovado na
+    concepção em etapas com Samuel como cliente, a um clique a partir do
+    projeto, bloco oculto sem decisões. Motivo de aguardando: desenho final
+    da concepção ainda em andamento e função de servidor da VTX-305.
+- id: VTX-307
+  titulo: Canal de decisões — protocolo do watchdog e dos agentes
+  fase: F11
+  area: Plataforma interna
+  prioridade: 134
+  status: concluído
+  tamanho: P
+  entregavel: knowledge/processos/canal-decisoes.md
+  depende_de:
+  - VTX-304
+  notas: >-
+    Aceite: protocolo versionado de descoberta de decisões mescladas,
+    despacho de quem aguardava citando o id, releitura do registro na main
+    antes do passo A2, expiração sem aprovação e substituição auditável.
+    Entregue em knowledge/processos/canal-decisoes.md com evidência em
+    docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md.
+- id: VTX-308
+  titulo: Canal de decisões — ensaio ponta a ponta e runbook de rotação
+  fase: F11
+  area: Plataforma interna
+  prioridade: 135
+  status: aguardando
+  tamanho: M
+  entregavel: docs/evidencias + runbook de rotação do token
+  depende_de:
+  - VTX-305
+  - VTX-306
+  notas: >-
+    Aceite: ensaio com decisão sintética ponta a ponta, teste de e-mail não
+    autorizado e de decisão adulterada, runbook de rotação e revogação do
+    token dedicado. Motivo de aguardando: depende da função de servidor e
+    do cartão na plataforma.

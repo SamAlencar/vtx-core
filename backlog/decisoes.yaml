@@ -94,3 +94,11 @@ decisoes:
     resposta: "Samuel decidiu em 2026-12-16 20:57 (America/Sao_Paulo) antecipar o piloto com dado sintético para testar o fluxo real entre agentes, sem cliente, sem custo, sem publicação e sem dado real. O que faltar da base F13 vira achado do piloto para a VTX-052, não pré-requisito. As dependências históricas da VTX-051 ficam registradas no backlog; a antecipação não fecha VTX-051/052 sem aceite integral e evidência, não autoriza provedor real de LLM, gateway, deploy público nem credencial nova. Nota de numeração: A2-2026-010 está reservada no pacote preparado da VTX-249 aguardando autorização de Samuel, por isso esta decisão usa o próximo número livre na main, A2-2026-011."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-051-piloto-antecipado-2026-12-16.md"
+  - id: A2-2026-012
+    tarefa_id: VTX-304
+    data_pedido: "2026-12-17"
+    pedido: "Canal de decisões da plataforma de acompanhamento: como a decisão de Samuel chega aos agentes; opções eram registro estruturado escrito pela plataforma como PR, válido só após CI verde e merge, ou rota simples por issue/comentário com autoria fraca e leitura frágil."
+    respondido_em: "2026-12-17"
+    resposta: "Samuel aprovou em 2026-12-17 07:27 (America/Sao_Paulo) o registro estruturado com PR: pedido versionado com pergunta, opções, recomendação, limites, prazo e hash do contexto; clique na plataforma validado no servidor pelo Access; PR com um arquivo por decisão; CI fail-closed; watchdog descobre a decisão mesclada e despacha quem aguardava citando o id. Latência de minutos aceita. Passo manual futuro de Samuel: token dedicado de escopo mínimo guardado como segredo na Cloudflare, nenhuma chave no chat nem no front. Custo zero."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md"
