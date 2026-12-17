@@ -266,6 +266,50 @@ class TestObjetos(unittest.TestCase):
                 self.assertIn("valor_invalido", [e["codigo"] for e in res["erros"]])
                 self.assertEqual(self.f.to_string(), antes)
 
+    def test_pos_condicao_recusa_propriedade_null_sem_mutar(self):
+        # Pós-condição completa 2026-12-17: valor null em propriedade é
+        # interpretado pelo edit_pset como remoção; antes só materiais
+        # eram conferidos após aplicar, então o lote reportava sucesso e
+        # a próxima extração divergia do snapshot aprovado. Agora a
+        # divergência reverte o lote inteiro.
+        antes = self.f.to_string()
+        lote = [
+            {"globalid": self.p1.GlobalId, "nome": "P1 alterada"},
+            {"globalid": self.p2.GlobalId,
+             "psets": {"Pset_WallCommon": {"IsExternal": None}}},
+        ]
+        res = self.o.aplicar(self.f, lote)
+        self.assertEqual(res["alterados"], 0)
+        self.assertIn("falha_aplicacao", [e["codigo"] for e in res["erros"]])
+        self.assertEqual(self.f.to_string(), antes)
+        self.assertEqual(self.p1.Name, "P1")
+
+    def test_texto_nao_armazenavel_recusa_sem_mutar(self):
+        # NUL/surrogate isolado não é armazenável no jsonb da camada;
+        # recusar na validação, antes de qualquer mutação.
+        antes = self.f.to_string()
+        for lote in (
+            [{"globalid": self.p1.GlobalId, "nome": "P1\x00x"}],
+            [{"globalid": self.p1.GlobalId, "psets": {"P": {"X": "a\ud800"}}}],
+        ):
+            with self.subTest(lote=repr(lote)):
+                res = self.o.aplicar(self.f, lote)
+                self.assertEqual(res["alterados"], 0)
+                self.assertIn("valor_invalido", [e["codigo"] for e in res["erros"]])
+                self.assertEqual(self.f.to_string(), antes)
+
+    def test_aplicar_diferenca_grupos_reordenados_nao_envia(self):
+        # Reordenar grupos não é edição: nada é enviado à volta ao IFC.
+        api = ifcopenshell.api
+        outro = api.group.add_group(self.f, name="Estrutura")
+        api.group.assign_group(self.f, products=[self.p1], group=outro)
+        antes = self.o.extrair(self.f)
+        depois = json.loads(json.dumps(antes))
+        alvo = next(x for x in depois if x["globalid"] == self.p1.GlobalId)
+        alvo["grupos"] = list(reversed(alvo["grupos"]))
+        res = self.o.aplicar_diferenca(self.f, antes, depois)
+        self.assertEqual((res["enviados"], res["alterados"], res["erros"]), (0, 0, []))
+
     @unittest.skipUnless(TEK_MODEL.exists(), "tekto-model não clonado (só local)")
     def test_tipo_do_tek_model(self):
         tipos = self.o.extrair(ifcopenshell.open(str(TEK_MODEL)), classe="IfcElementType")

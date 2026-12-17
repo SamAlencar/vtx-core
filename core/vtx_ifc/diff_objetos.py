@@ -13,7 +13,13 @@ que `objetos.extrair` produz) devolve `erros` e nenhum diff parcial, para
 ninguém aplicar ou destacar metade de uma versão. Sem a checagem de tipos,
 um snapshot editado pela IA com `psets` em texto, `andar` sem referência ou
 valor de propriedade aninhado/NaN passava como "alterado" e só quebrava —
-ou era ignorado em silêncio — na volta ao IFC. Criação e exclusão de
+ou era ignorado em silêncio — na volta ao IFC. Texto com NUL ou surrogate
+isolado também é recusado: não é armazenável no Postgres `jsonb` da camada
+nem codificável em UTF-8, então aceitá-lo só adiaria a falha para depois do
+diff. Referência de snapshot completo exige `nome` (como `extrair` produz;
+omitir o nome não é edição) e `grupos` compara como conjunto, porque a
+relação de grupo não tem ordem — reordenar a lista não é mudança nem deve
+destacar o elemento no diff visual. Criação e exclusão de
 elemento aparecem como adicionados/removidos, mas não são aplicadas por
 esta camada: criar continua pelas funções de domínio.
 """
@@ -35,6 +41,18 @@ def _erro(gid, codigo, msg):
     return {"globalid": gid, "codigo": codigo, "mensagem": msg}
 
 
+def texto_json_valido(valor) -> bool:
+    """Texto que a camada transporta e armazena: sem NUL (recusado pelo
+    Postgres `jsonb`/`text`) e sem surrogate isolado (não codificável em
+    UTF-8). `objetos.extrair` nunca produz nenhum dos dois a partir de um
+    IFC STEP; um snapshot editado com eles não tem ida e volta."""
+    return (
+        isinstance(valor, str)
+        and "\x00" not in valor
+        and not any(0xD800 <= ord(c) <= 0xDFFF for c in valor)
+    )
+
+
 def valor_json_valido(valor) -> bool:
     """Valor de propriedade que a camada transporta: escalar JSON finito ou
     lista de escalares (o que `objetos._json` produz a partir do IFC).
@@ -42,8 +60,10 @@ def valor_json_valido(valor) -> bool:
     Objeto aninhado, NaN/Infinity (JSON inválido no Postgres `jsonb`) e
     tipos Python fora do JSON não têm ida e volta: recusar é fail-closed.
     """
-    if valor is None or isinstance(valor, (bool, str)):
+    if valor is None or isinstance(valor, bool):
         return True
+    if isinstance(valor, str):
+        return texto_json_valido(valor)
     if isinstance(valor, int):
         return True
     if isinstance(valor, float):
@@ -67,14 +87,16 @@ def igual_valor(a, b) -> bool:
 
 
 def _referencia_valida(ref) -> bool:
-    """Referência como `objetos._ref` produz: `globalid` e `nome` (este
-    pode faltar num lote parcial de `aplicar`, mas chave extra não)."""
-    if not isinstance(ref, dict) or not set(ref) <= {"globalid", "nome"}:
+    """Referência como `objetos._ref` produz num snapshot completo:
+    exatamente `globalid` e `nome` (este pode ser null, mas não faltar —
+    omitir o nome passava como "alterado" e a volta, que só usa o
+    GlobalId, reportava sucesso sem o snapshot bater com a extração)."""
+    if not isinstance(ref, dict) or set(ref) != {"globalid", "nome"}:
         return False
     gid = ref.get("globalid")
     if not isinstance(gid, str) or not _GLOBALID.match(gid):
         return False
-    return "nome" not in ref or ref["nome"] is None or isinstance(ref["nome"], str)
+    return ref["nome"] is None or texto_json_valido(ref["nome"])
 
 
 def _conjuntos_validos(conjuntos) -> bool:
@@ -87,10 +109,10 @@ def _conjuntos_validos(conjuntos) -> bool:
     if not isinstance(conjuntos, dict):
         return False
     for nome, props in conjuntos.items():
-        if not isinstance(nome, str) or not nome or not isinstance(props, dict):
+        if not texto_json_valido(nome) or not nome or not isinstance(props, dict):
             return False
         for prop, valor in props.items():
-            if not isinstance(prop, str) or not prop or prop == "id":
+            if not texto_json_valido(prop) or not prop or prop == "id":
                 return False
             if not valor_json_valido(valor):
                 return False
@@ -105,8 +127,8 @@ def _validar_valores(obj, gid, rotulo, erros):
 
     if "classe" in obj and not (isinstance(obj["classe"], str) and _CLASSE.match(obj["classe"])):
         invalido("classe", "classe IFC em texto (ex.: IfcWall)")
-    if "nome" in obj and obj["nome"] is not None and not isinstance(obj["nome"], str):
-        invalido("nome", "texto ou null")
+    if "nome" in obj and obj["nome"] is not None and not texto_json_valido(obj["nome"]):
+        invalido("nome", "texto armazenável em jsonb ou null")
     for campo in ("tipo", "andar"):
         if campo in obj and obj[campo] is not None and not _referencia_valida(obj[campo]):
             invalido(campo, "null ou referência {globalid, nome}")
@@ -115,7 +137,7 @@ def _validar_valores(obj, gid, rotulo, erros):
             invalido(campo, "objeto de conjuntos de propriedades com valores JSON finitos")
     if "materiais" in obj and not (
         isinstance(obj["materiais"], list)
-        and all(m is None or isinstance(m, str) for m in obj["materiais"])
+        and all(m is None or texto_json_valido(m) for m in obj["materiais"])
     ):
         invalido("materiais", "lista de nomes de material ou null")
     if "grupos" in obj:
@@ -125,6 +147,18 @@ def _validar_valores(obj, gid, rotulo, erros):
         elif len({g["globalid"] for g in grupos}) != len(grupos):
             erros.append(_erro(gid, "referencia_duplicada",
                                f"snapshot {rotulo}: grupo repetido na lista"))
+
+
+def _campo_igual(campo, a, b) -> bool:
+    """Igualdade de um campo do snapshot. `grupos` é relação de conjunto
+    (`extrair` ordena por GlobalId, mas a ordem não é dado do modelo):
+    reordenar a lista não é edição e não pode destacar o elemento."""
+    if campo == "grupos":
+        return igual_valor(
+            sorted(a, key=lambda g: g["globalid"]),
+            sorted(b, key=lambda g: g["globalid"]),
+        )
+    return igual_valor(a, b)
 
 
 def _indexar(objetos, rotulo):
@@ -176,7 +210,7 @@ def diferenca(antes: list[dict], depois: list[dict]) -> dict:
     alterados, inalterados = [], 0
     for gid in sorted(set(idx_antes) & set(idx_depois)):
         velho, novo = idx_antes[gid], idx_depois[gid]
-        campos = [c for c in CAMPOS[1:] if not igual_valor(velho[c], novo[c])]
+        campos = [c for c in CAMPOS[1:] if not _campo_igual(c, velho[c], novo[c])]
         if campos:
             alterados.append({"globalid": gid, "campos": campos, "objeto": novo})
         else:

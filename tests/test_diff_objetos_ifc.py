@@ -131,6 +131,39 @@ class TestDiferenca(unittest.TestCase):
         self.assertEqual(d["erros"], [])
         self.assertEqual(d["inalterados"], 1)
 
+    def test_grupos_reordenados_nao_sao_edicao(self):
+        # Pós-condição/semântica 2026-12-17: grupo é relação de conjunto;
+        # reordenar a lista destacava o elemento no diff visual e enviava
+        # objeto sem mudança real para a volta ao IFC.
+        grupos = [{"globalid": "g1", "nome": "A"}, {"globalid": "g2", "nome": "B"}]
+        antes = [objeto("a", grupos=grupos)]
+        depois = [objeto("a", grupos=list(reversed(copy.deepcopy(grupos))))]
+        d = diferenca(antes, depois)
+        self.assertEqual(d["erros"], [])
+        self.assertEqual(d["alterados"], [])
+        self.assertEqual(d["inalterados"], 1)
+
+    def test_referencia_sem_nome_e_texto_nao_armazenavel_recusam(self):
+        # Snapshot completo tem referência {globalid, nome} como extrair
+        # produz; omitir nome passava como "alterado" sem mudança real.
+        # NUL/surrogate isolado não é armazenável no jsonb da camada.
+        casos = [
+            ("andar sem nome", objeto("a", andar={"globalid": "andar1"})),
+            ("grupo sem nome", objeto("a", grupos=[{"globalid": "g1"}])),
+            ("nome com NUL", objeto("a", nome="Parede\x00x")),
+            ("nome com surrogate", objeto("a", nome="Parede\ud800x")),
+            ("valor de pset com NUL", objeto("a", psets={"P": {"X": "a\x00b"}})),
+            ("nome de pset com surrogate", objeto("a", psets={"P\udfff": {"X": 1}})),
+            ("material com surrogate", objeto("a", materiais=["Bloco\udfff"])),
+            ("referência com NUL", objeto("a", andar={"globalid": "andar1", "nome": "T\x00"})),
+        ]
+        for nome, depois in casos:
+            with self.subTest(nome):
+                d = diferenca([objeto("a")], [depois])
+                self.assertTrue(d["erros"], nome)
+                self.assertEqual(d["alterados"], [])
+                self.assertEqual(d["inalterados"], 0)
+
     def test_codigos_de_erro(self):
         d = diferenca([objeto("a"), objeto("a")], [{k: v for k, v in objeto("b").items() if k != "nome"}])
         codigos = [e["codigo"] for e in d["erros"]]
