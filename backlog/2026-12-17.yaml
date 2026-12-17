@@ -182,6 +182,15 @@ tarefas:
       novos), ruff indisponível local (declarado). Evidência com
       declaração de reuso em
       docs/evidencias/vtx-118-catalogo-json-duplicado-2026-12-17.md.
+      Revisor independente corrigiu no próprio PR #22 escape da
+      mesma classe reproduzido com sintético (inteiro JSON com mais
+      de 4300 dígitos escapava como ValueError/traceback; no
+      manifesto YAML do mesmo módulo, inteiro gigante e
+      aninhamento excessivo idem), aprovou como parcial nomeada na
+      HEAD final exata 837e0e9b30e163b6f04e63d47f1c2ff09f948ae3
+      (CI 2/2 verde, 11/11 testes locais do gerador, veredito
+      7808162263) e mesclou (merge bcc4db8d, merged=true
+      confirmado; cadeia acompanhamento antes do núcleo).
       VTX-118 segue parcial nomeada em andamento: alimentar com
       manifestos reais atrás do Access e publicação
       protegida/teste negativo da VTX-096 (dono Samuel). Sem A2,

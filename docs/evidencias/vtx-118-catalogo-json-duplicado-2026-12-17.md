@@ -58,6 +58,27 @@ acompanhamento antes do núcleo):
   esperado (status/contagem inalterados); regeneração somente pelo
   gerador oficial, paridade no gate de qualidade.
 
+## Revisão independente (cadeia completa)
+
+Revisor independente reconferiu o PR #22 aberto/não mesclado, HEAD
+despachada exata e ausência de comentários/reviews antes de agir, e
+revisou contra o aceite e a evidência, não só o CI verde. Sondagem
+adversarial só com sintético reproduziu escape da mesma classe no
+mesmo módulo: inteiro JSON com mais de 4300 dígitos no catálogo
+escapava como `ValueError` (traceback na CLI), e no manifesto YAML
+inteiro gigante e aninhamento excessivo escapavam idem. O revisor
+corrigiu no próprio PR #22 (ambos os loaders convertem para o erro
+nomeado, sem mascarar a recusa de chave duplicada; regressões,
+contrato e evidência daquele repositório atualizados), reexecutou
+os testes do gerador localmente (11/11), aprovou como parcial
+nomeada na HEAD final exata
+`837e0e9b30e163b6f04e63d47f1c2ff09f948ae3` com CI 2/2 verde
+(veredito comentário 7808162263) e mesclou (merge `bcc4db8d`,
+merged=true confirmado, state closed) antes desta reconciliação.
+Frequência do revisor registrada neste repositório (131 registros,
+ids únicos); ruff indisponível localmente também para o revisor
+(declarado), suíte completa no CI.
+
 ## Declaração de reuso
 
 Reuso: fonte operacional e recusa de chave YAML duplicada do PR #18

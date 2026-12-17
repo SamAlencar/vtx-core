@@ -42,6 +42,8 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertIn("parcial nomeada", evidencia)
         self.assertIn("Declaração de reuso", evidencia)
         self.assertIn("4ec164afdbb5882e08a5aebe0292d0638c3acff3", evidencia)
+        self.assertIn("837e0e9b30e163b6f04e63d47f1c2ff09f948ae3", evidencia)
+        self.assertIn("bcc4db8d", evidencia)
         self.assertIn("VTX-096 (dono Samuel)", evidencia)
 
     def test_frequencia_do_produtor_registrada(self) -> None:
@@ -53,6 +55,9 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertEqual(ids.count("2026-12-17-vtx-118-produtor-fonte-operacional"), 1)
         self.assertEqual(
             ids.count("2026-12-17-vtx-118-produtor-catalogo-json-duplicado"), 1
+        )
+        self.assertEqual(
+            ids.count("2026-12-17-vtx-118-revisor-catalogo-json-duplicado"), 1
         )
 
 
