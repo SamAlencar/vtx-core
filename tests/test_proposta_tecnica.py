@@ -27,16 +27,76 @@ SECOES = (
 )
 
 
+# Valor monetário em qualquer formato: símbolo com número, número com moeda
+# por extenso, quantia por extenso e preço/valor/investimento/custo com número.
+# A palavra isolada (fronteira declarada) não é valor e não dispara.
+PADROES_MONETARIOS = (
+    r"(?:R\$|US\$|U\$|\$|€|£)\s*\d",
+    r"\d[\d.,]*\s*(?:reais|dólares|dolares|euros|libras)\b",
+    r"\b(?:mil|milhão|milhões|bilhão|bilhões)\s+(?:de\s+)?(?:reais|dólares|euros)\b",
+    r"\b(?:preço|valor|investimento|custo)\s*(?::|de)\s*(?:R\$|US\$|\$|€|£)?\s*\d",
+)
+
+# Placeholder restante em qualquer grafia comum, não só o campo do template.
+PADROES_PLACEHOLDER = (
+    r"\{\{",
+    r"\}\}",
+    r"\[A CONFIRMAR",
+    r"\bTODO\b",
+    r"\bTBD\b",
+    r"\bXXX+\b",
+    r"<[^>\n]+>",
+    r"\blorem\b",
+)
+
+SECOES_SIMULACAO = (
+    "### 1. Identificação",
+    "### 2. Problema e objetivo",
+    "### 3. Escopo",
+    "### 4. Fora de escopo",
+    "### 5. Premissas e dependências",
+    "### 6. Abordagem e marcos",
+    "### 7. Estimativa em horas",
+    "### 8. Prazo",
+    "### 9. Mudança de escopo",
+    "### 10. Aceite por marco",
+    "### 11. Checklist antes de enviar",
+    "### 12. Registro de revisão",
+)
+
+
 def _numero(texto: str) -> float:
-    return float(texto.strip().strip("*").replace(",", "."))
+    """Hora em pt-BR: dígitos com vírgula decimal opcional, nada mais.
+
+    Recusa sinal, separador de milhar (`1.000` viraria 1,0 em silêncio),
+    notação científica e constantes como `inf`/`nan`.
+    """
+    limpo = texto.strip().strip("*").strip()
+    if not re.fullmatch(r"\d+(?:,\d+)?", limpo):
+        raise ValueError(f"hora fora do formato pt-BR: {texto!r}")
+    return float(limpo.replace(",", "."))
+
+
+def _formatar(valor: float) -> str:
+    return f"{round(valor, 10):g}".replace(".", ",")
+
+
+def _celulas(linha: str) -> list[str]:
+    return [celula.strip() for celula in linha.strip().strip("|").split("|")]
 
 
 def _linhas_estimativa(texto: str) -> list[list[str]]:
     linhas = []
     for linha in texto.splitlines():
         if re.match(r"\| \d+ \|", linha):
-            linhas.append([celula.strip() for celula in linha.strip("|").split("|")])
+            linhas.append(_celulas(linha))
     return linhas
+
+
+def _secao_simulacao(evidencia: str, titulo: str) -> str:
+    proposta = evidencia.split("## Proposta simulada preenchida", 1)[1]
+    resto = proposta.split(titulo, 1)[1]
+    return resto.split("\n### ", 1)[0]
 
 
 class TestTemplatePropostaTecnica(unittest.TestCase):
@@ -53,7 +113,8 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         self.assertIn("escopo, fora de escopo, prazo, premissas e estimativa em horas", self.template)
         self.assertIn("Preço, condições comerciais, contrato e negociação ficam fora", self.template)
         for texto in (self.template, self.evidencia):
-            self.assertNotRegex(texto, r"R\$\s*\d")
+            for padrao in PADROES_MONETARIOS:
+                self.assertNotRegex(texto, padrao)
             self.assertNotRegex(texto.lower(), r"\bpreço de\b|\bvalor total\b")
 
     def test_metodo_interno_referenciado_e_horas_separadas(self):
@@ -66,14 +127,16 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
     def test_template_tem_campos_e_checklist(self):
         self.assertGreaterEqual(self.template.count("{{"), 10)
         checklist = self.template.split("## 11. Checklist antes de enviar", 1)[1]
-        self.assertGreaterEqual(checklist.count("- [ ]"), 6)
+        self.assertGreaterEqual(checklist.count("- [ ]"), 7)
+        self.assertIn("exatamente um marco", checklist)
+        self.assertIn("qualquer formato", checklist)
 
     def test_simulacao_preenchida_sem_campos_restantes(self):
         proposta = self.evidencia.split("## Proposta simulada preenchida", 1)[1]
-        self.assertNotIn("{{", proposta)
-        for trecho in ("### 3. Escopo", "### 4. Fora de escopo", "### 5. Premissas",
-                       "### 7. Estimativa em horas", "### 8. Prazo"):
-            self.assertIn(trecho, proposta)
+        for padrao in PADROES_PLACEHOLDER:
+            self.assertNotRegex(proposta, padrao)
+        posicoes = [proposta.index(secao) for secao in SECOES_SIMULACAO]
+        self.assertEqual(posicoes, sorted(posicoes))
 
     def test_simulacao_somas_e_pert_conferem(self):
         secao = self.evidencia.split("### 7. Estimativa em horas", 1)[1].split("### 8.", 1)[0]
@@ -82,10 +145,14 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         somas = [0.0, 0.0, 0.0]
         for celulas in linhas:
             otimista, provavel, pessimista, pert = (_numero(c) for c in celulas[2:6])
+            self.assertGreater(otimista, 0)
             self.assertLessEqual(otimista, provavel)
             self.assertLessEqual(provavel, pessimista)
             self.assertAlmostEqual(pert, round((otimista + 4 * provavel + pessimista) / 6, 1), places=1)
-            self.assertIn("Três pontos", celulas[6])
+            self.assertTrue(
+                "Três pontos" in celulas[6] or "classe de referência" in celulas[6],
+                celulas[6],
+            )
             for indice, valor in enumerate((otimista, provavel, pessimista)):
                 somas[indice] += valor
         total = next(linha for linha in self.evidencia.splitlines() if "Total de horas de execução" in linha)
@@ -95,7 +162,44 @@ class TestTemplatePropostaTecnica(unittest.TestCase):
         pert_total = round((somas[0] + 4 * somas[1] + somas[2]) / 6, 1)
         self.assertAlmostEqual(_numero(celulas_total[5]), pert_total, places=1)
         self.assertIn("65,0", celulas_total[5])
-        self.assertIn(f"{int(somas[1])} a {int(somas[2])} horas de execução", self.evidencia)
+        # Faixa comunicada é provável–pessimista exata, sem truncar decimais.
+        faixa = f"{_formatar(somas[1])} a {_formatar(somas[2])} horas de execução"
+        self.assertIn(faixa, self.evidencia)
+        samuel = re.search(r"Horas do Samuel \(à parte\):\*\* (\d+(?:,\d+)?) a (\d+(?:,\d+)?) horas", secao)
+        self.assertIsNotNone(samuel)
+        self.assertGreater(_numero(samuel.group(1)), 0)
+        self.assertLessEqual(_numero(samuel.group(1)), _numero(samuel.group(2)))
+
+    def test_escopo_estimativa_e_marcos_correspondem(self):
+        escopo = _linhas_estimativa(_secao_simulacao(self.evidencia, "### 3. Escopo"))
+        estimativa = _linhas_estimativa(_secao_simulacao(self.evidencia, "### 7. Estimativa em horas"))
+        self.assertGreaterEqual(len(escopo), 1)
+        # Ids sequenciais únicos, nome idêntico nas duas tabelas e critério
+        # de aceite e "o que inclui" preenchidos por entregável.
+        self.assertEqual([int(linha[0]) for linha in escopo], list(range(1, len(escopo) + 1)))
+        self.assertEqual(
+            [(linha[0], linha[1]) for linha in escopo],
+            [(linha[0], linha[1]) for linha in estimativa],
+        )
+        for linha in escopo:
+            self.assertEqual(len(linha), 4)
+            self.assertTrue(all(celula for celula in linha), linha)
+        # Cada entregável aparece em exatamente um marco, com demonstração.
+        cobertos: list[int] = []
+        for linha in _secao_simulacao(self.evidencia, "### 6. Abordagem e marcos").splitlines():
+            if re.match(r"\| Marco \d+", linha):
+                celulas = _celulas(linha)
+                self.assertEqual(len(celulas), 3)
+                self.assertTrue(all(celulas), linha)
+                cobertos.extend(int(item) for item in celulas[1].split(","))
+        self.assertEqual(sorted(cobertos), list(range(1, len(escopo) + 1)))
+
+    def test_numero_recusa_formato_ambiguo_ou_nao_finito(self):
+        for invalido in ("-4", "1.000", "1e3", "inf", "nan", "", "4 h", "4,5,6"):
+            with self.assertRaises(ValueError, msg=invalido):
+                _numero(invalido)
+        self.assertEqual(_numero("6,3"), 6.3)
+        self.assertEqual(_numero("**65,0**"), 65.0)
 
     def test_revisao_independente_ocorre_no_pr_sem_bloquear_abertura(self):
         self.assertIn("revisão independente no PR", self.evidencia)
