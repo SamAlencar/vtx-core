@@ -263,3 +263,105 @@ class TestExemploEContratoFluxo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDescobertaEmEtapas(unittest.TestCase):
+    """Insight de Samuel (2026-12-16 23:12): descoberta em múltiplos
+    formulários em etapas antes do HTML final, do simples ao profundo,
+    com respostas direcionando a próxima etapa e a configuração final."""
+
+    EXEMPLO_DESC = ROOT / "knowledge/processos/concepcao-ui/exemplo-descoberta-etapas.json"
+    EXEMPLO_RESP = ROOT / "knowledge/processos/concepcao-ui/exemplo-descoberta-respostas.json"
+
+    def _descoberta(self):
+        return json.loads(self.EXEMPLO_DESC.read_text(encoding="utf-8"))
+
+    def _respostas(self):
+        return [json.loads(self.EXEMPLO_RESP.read_text(encoding="utf-8"))]
+
+    def test_exemplo_generico_etapas_validas_e_triagem_simples(self):
+        from scripts.formulario_concepcao_ui import TIPOS_TRIAGEM, validar_descoberta
+
+        descoberta = self._descoberta()
+        validar_descoberta(descoberta)
+        self.assertEqual(
+            [e["id"] for e in descoberta["etapas"]],
+            ["triagem", "aprofundamento", "direcionamento"],
+        )
+        for etapa in descoberta["etapas"]:
+            self.assertTrue(etapa["criterio_saida"])
+            self.assertTrue(etapa["objetivo"])
+        triagem = descoberta["etapas"][0]
+        tipos = {p["tipo"] for s in triagem["secoes"] for p in s["perguntas"]}
+        self.assertTrue(tipos <= TIPOS_TRIAGEM)
+        self.assertIn("sim_nao", tipos)
+        texto = self.EXEMPLO_DESC.read_text(encoding="utf-8").lower()
+        self.assertNotIn("plataforma-projetos", texto)
+
+    def test_direcionamento_com_trilha_auditavel(self):
+        from scripts.formulario_concepcao_ui import aplicar_direcionamento, config_da_etapa
+
+        descoberta, respostas = self._descoberta(), self._respostas()
+        resultado = aplicar_direcionamento(descoberta, respostas)
+        # Etapa seguinte direcionada: sem referências some a pergunta de
+        # detalhe; sem marca entra o aprofundamento de identidade.
+        etapa2 = config_da_etapa(descoberta, "aprofundamento", respostas)
+        ids2 = {p["id"] for s in etapa2["secoes"] for p in s["perguntas"]}
+        self.assertNotIn("referencias-detalhe", ids2)
+        self.assertIn("territorio-visual", ids2)
+        # Final direcionado: celular exclui densidade, com motivo nomeado.
+        final = resultado["configuracao_final"]
+        ids_final = {p["id"] for s in final["secoes"] for p in s["perguntas"]}
+        self.assertNotIn("densidade", ids_final)
+        self.assertIn("personalizacao", ids_final)
+        removidos = {r["id"]: r["motivo"] for r in resultado["removidos_final"]}
+        self.assertIn("celular", removidos["densidade"])
+        # Trilha registra regra disparada e não disparada, com a resposta.
+        trilha = {t["regra"]: t for t in resultado["trilha"]}
+        self.assertTrue(trilha["celular-excluir-densidade-densa"]["disparou"])
+        self.assertFalse(trilha["sem-ferramentas-excluir-secao"]["disparou"])
+        self.assertEqual(trilha["celular-excluir-densidade-densa"]["resposta"], "sim")
+
+    def test_fail_closed_regra_invalida_e_resposta_ausente(self):
+        from scripts.formulario_concepcao_ui import aplicar_direcionamento, validar_descoberta
+
+        descoberta = self._descoberta()
+        descoberta["etapas"][0]["regras"][0]["quando"]["pergunta"] = "nao-existe"
+        with self.assertRaises(ConfigInvalida):
+            validar_descoberta(descoberta)
+        descoberta = self._descoberta()
+        descoberta["etapas"][0]["regras"][0]["alvo"] = "secao-fantasma"
+        descoberta["etapas"][0]["regras"][0]["escopo"] = "final"
+        with self.assertRaises(ConfigInvalida):
+            validar_descoberta(descoberta)
+        # Triagem com pergunta profunda é rejeitada: simples primeiro.
+        descoberta = self._descoberta()
+        descoberta["etapas"][0]["secoes"][0]["perguntas"][0]["tipo"] = "texto_livre"
+        with self.assertRaises(ConfigInvalida):
+            validar_descoberta(descoberta)
+        # Sem resposta, direcionamento não adivinha pelo cliente.
+        with self.assertRaises(ConfigInvalida):
+            aplicar_direcionamento(self._descoberta(), [{"respostas": []}])
+
+    def test_sim_nao_renderiza_e_fluxo_cita_etapas(self):
+        from scripts.formulario_concepcao_ui import config_da_etapa
+
+        pagina = gerar_html(config_da_etapa(self._descoberta(), "triagem"))
+        self.assertIn('data-tipo="sim_nao"', pagina)
+        self.assertIn('value="sim"', pagina)
+        self.assertIn('value="nao"', pagina)
+        guia = (ROOT / "knowledge/processos/concepcao-ui-formularios.md").read_text(encoding="utf-8")
+        for trecho in (
+            "divulgação progressiva",
+            "funil de perguntas",
+            "triagem",
+            "aprofundamento",
+            "direcionamento",
+            "trilha",
+            "critério de saída",
+        ):
+            self.assertIn(trecho.lower(), guia.lower())
+        sop = (ROOT / "knowledge/processos/fluxo-entre-agentes.md").read_text(encoding="utf-8")
+        self.assertIn("descoberta em etapas", sop.lower())
+        saas = (ROOT / "knowledge/processos/fluxos/sistema-web-saas.md").read_text(encoding="utf-8")
+        self.assertIn("descoberta em etapas", saas.lower())

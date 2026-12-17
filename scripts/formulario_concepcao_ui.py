@@ -10,6 +10,11 @@ alimenta a concepção de UI antes de qualquer front definitivo.
 Uso:
     python scripts/formulario_concepcao_ui.py CONFIG.json --saida FORM.html
     python scripts/formulario_concepcao_ui.py CONFIG.json --validar
+    # Descoberta em etapas (triagem -> aprofundamento -> direcionamento):
+    python scripts/formulario_concepcao_ui.py DESCOBERTA.json --etapa triagem --saida etapa1.html
+    python scripts/formulario_concepcao_ui.py DESCOBERTA.json --respostas r1.json --etapa aprofundamento --saida etapa2.html
+    python scripts/formulario_concepcao_ui.py DESCOBERTA.json --respostas r1.json --respostas r2.json \
+        --config-direcionada config-final.json --trilha trilha.md --saida final.html
 
 Somente biblioteca padrão. A validação é fail-closed: configuração
 inválida é rejeitada com erros nomeados e nenhum HTML é gerado. Todo
@@ -20,6 +25,7 @@ JavaScript gerado lê apenas o DOM (sem innerHTML com dado da config).
 from __future__ import annotations
 
 import argparse
+import copy
 import html
 import json
 import re
@@ -82,9 +88,12 @@ CONCEITOS_UX = {
     "lei-de-jakob",
     "lei-de-tesler",
     "pico-fim",
+    "divulgacao-progressiva",
+    "funil-de-perguntas",
 }
 
 TIPOS_PERGUNTA = {
+    "sim_nao",
     "escolha_unica",
     "escolha_multipla",
     "texto_livre",
@@ -640,7 +649,17 @@ def _pergunta_html(pergunta: dict) -> str:
         f'<p class="objetivo">Objetivo do projeto: {_esc(pergunta["objetivo"])} '
         f'· Conceito de UX: {_esc(pergunta["conceito_ux"])}</p>'
     )
-    if tipo in ("escolha_unica", "escolha_multipla", "cor", "fonte"):
+    if tipo == "sim_nao":
+        itens = []
+        for valor, rotulo in (("sim", "Sim"), ("nao", "Não")):
+            itens.append(
+                f'<label class="opcao" for="p-{_esc(pid)}-{valor}">'
+                f'<input type="radio" id="p-{_esc(pid)}-{valor}" name="p-{_esc(pid)}" '
+                f'value="{valor}" data-titulo="{rotulo}"> '
+                f'<span class="titulo">{rotulo}</span></label>'
+            )
+        partes.append(f'<div class="opcoes">{"".join(itens)}</div>')
+    elif tipo in ("escolha_unica", "escolha_multipla", "cor", "fonte"):
         opcoes = "".join(
             _opcao_html(pergunta, opcao, i) for i, opcao in enumerate(pergunta["opcoes"])
         )
@@ -754,21 +773,501 @@ def gerar_html(config: dict) -> str:
     )
 
 
+# --- Descoberta em etapas (insight de Samuel, 2026-12-16 23:12) ---
+# Antes do formulário HTML final, múltiplos formulários em etapas:
+# triagem simples/objetiva (sim/não, escolha curta) -> aprofundamento
+# (objetivos, jornada, dores, referências) -> direcionamento da
+# concepção. Respostas de uma etapa direcionam a próxima e a
+# configuração final por regras declarativas com trilha auditável.
+# Divulgação progressiva e funil de perguntas: complexidade só aparece
+# quando a resposta anterior mostra que ela é necessária (carga
+# cognitiva), e cada exclusão é nomeada, nunca silenciosa.
+
+TIPOS_TRIAGEM = {"sim_nao", "escolha_unica", "escala"}
+OPERADORES_REGRA = {"igual", "diferente", "contem", "maior_igual", "menor_igual"}
+ACOES_REGRA = {"incluir_secao", "excluir_secao", "incluir_pergunta", "excluir_pergunta"}
+_CHAVES_DESCOBERTA = {"versao", "id", "titulo", "descricao", "projeto", "etapas", "configuracao_final"}
+_CHAVES_ETAPA = {
+    "id", "titulo", "descricao", "objetivo", "conceito_ux", "criterio_saida",
+    "secoes", "regras",
+}
+_CHAVES_REGRA = {"id", "quando", "acao", "escopo", "alvo", "motivo"}
+_CHAVES_QUANDO = {"pergunta", "operador", "valor"}
+
+
+def _perguntas_de_secoes(secoes: list) -> dict:
+    return {p["id"]: p for s in secoes for p in s["perguntas"]}
+
+
+def _validar_secoes(secoes: object, onde: str, erros: list[str]) -> tuple[set, set]:
+    """Valida lista de seções reusando o validador de pergunta; devolve ids."""
+    ids_secao: set[str] = set()
+    ids_pergunta: set[str] = set()
+    if not isinstance(secoes, list) or not (1 <= len(secoes) <= 20):
+        erros.append(f"{onde}: 'secoes' deve ter de 1 a 20 seções")
+        return ids_secao, ids_pergunta
+    for indice, secao in enumerate(secoes):
+        local = f"{onde}[{indice}]"
+        if not isinstance(secao, dict):
+            erros.append(f"{local}: seção deve ser um objeto")
+            continue
+        _chaves_desconhecidas(secao, _CHAVES_SECAO, local, erros)
+        sid = secao.get("id")
+        if not isinstance(sid, str) or not _SLUG.match(sid):
+            erros.append(f"{local}: 'id' deve ser slug (a-z, 0-9, hífen)")
+        elif sid in ids_secao:
+            erros.append(f"{local}: id de seção duplicado '{sid}'")
+        else:
+            ids_secao.add(sid)
+        if secao.get("bloco") not in BLOCOS:
+            erros.append(f"{local}: 'bloco' desconhecido '{secao.get('bloco')}'")
+        for campo in ("titulo", "descricao", "objetivo"):
+            if not _texto(secao.get(campo)):
+                erros.append(f"{local}: '{campo}' é obrigatório")
+        if secao.get("conceito_ux") not in CONCEITOS_UX:
+            erros.append(f"{local}: 'conceito_ux' deve nomear um conceito conhecido")
+        perguntas = secao.get("perguntas")
+        if not isinstance(perguntas, list) or not (1 <= len(perguntas) <= 12):
+            erros.append(f"{local}: 'perguntas' deve ter de 1 a 12 perguntas por seção")
+            continue
+        for p_indice, pergunta in enumerate(perguntas):
+            pid = _validar_pergunta(pergunta, f"{local}.perguntas[{p_indice}]", erros)
+            if pid is not None:
+                if pid in ids_pergunta:
+                    erros.append(f"{local}.perguntas[{p_indice}]: id de pergunta duplicado '{pid}'")
+                ids_pergunta.add(pid)
+    return ids_secao, ids_pergunta
+
+
+def validar_descoberta(descoberta: object) -> dict:
+    """Valida o modelo de descoberta em etapas (fail-closed)."""
+    erros: list[str] = []
+    if not isinstance(descoberta, dict):
+        raise ConfigInvalida(["descoberta: a raiz deve ser um objeto JSON"])
+    _chaves_desconhecidas(descoberta, _CHAVES_DESCOBERTA, "descoberta", erros)
+    if not _inteiro(descoberta.get("versao")) or descoberta.get("versao") != VERSAO_ESQUEMA:
+        erros.append(f"descoberta: 'versao' deve ser {VERSAO_ESQUEMA}")
+    if not isinstance(descoberta.get("id"), str) or not _SLUG.match(descoberta["id"]):
+        erros.append("descoberta: 'id' deve ser slug (a-z, 0-9, hífen)")
+    for campo in ("titulo", "descricao"):
+        if not _texto(descoberta.get(campo)):
+            erros.append(f"descoberta: '{campo}' é obrigatório")
+    projeto = descoberta.get("projeto")
+    if not isinstance(projeto, dict):
+        erros.append("descoberta: 'projeto' deve ser um objeto")
+    else:
+        _chaves_desconhecidas(projeto, _CHAVES_PROJETO, "projeto", erros)
+        for campo in ("nome", "tipo", "objetivo", "publico"):
+            if not _texto(projeto.get(campo)):
+                erros.append(f"projeto: '{campo}' é obrigatório")
+    final = descoberta.get("configuracao_final")
+    final_secoes: set = set()
+    final_perguntas: set = set()
+    if not isinstance(final, dict):
+        erros.append("descoberta: 'configuracao_final' deve ser a configuração do formulário HTML final")
+    else:
+        try:
+            validar_config(final)
+            final_secoes = {s["id"] for s in final["secoes"]}
+            final_perguntas = set(_perguntas_de_secoes(final["secoes"]))
+        except ConfigInvalida as exc:
+            erros.extend(f"configuracao_final: {e}" for e in exc.erros)
+    etapas = descoberta.get("etapas")
+    if not isinstance(etapas, list) or not (2 <= len(etapas) <= 5):
+        erros.append("descoberta: 'etapas' deve ter de 2 a 5 etapas (descoberta é em etapas, não isolada)")
+        etapas = etapas if isinstance(etapas, list) else []
+    ids_etapa: list[str] = []
+    perguntas_por_etapa: list[dict] = []
+    secoes_por_etapa: list[set] = []
+    todas_perguntas: set[str] = set()
+    for indice, etapa in enumerate(etapas):
+        onde = f"etapas[{indice}]"
+        if not isinstance(etapa, dict):
+            erros.append(f"{onde}: etapa deve ser um objeto")
+            perguntas_por_etapa.append({})
+            secoes_por_etapa.append(set())
+            continue
+        _chaves_desconhecidas(etapa, _CHAVES_ETAPA, onde, erros)
+        eid = etapa.get("id")
+        if not isinstance(eid, str) or not _SLUG.match(eid):
+            erros.append(f"{onde}: 'id' deve ser slug (a-z, 0-9, hífen)")
+            eid = f"etapa-{indice}"
+        elif eid in ids_etapa:
+            erros.append(f"{onde}: id de etapa duplicado '{eid}'")
+        ids_etapa.append(eid)
+        for campo in ("titulo", "descricao", "objetivo", "criterio_saida"):
+            if not _texto(etapa.get(campo)):
+                erros.append(f"{onde}: '{campo}' é obrigatório (etapa sem critério de saída não fecha)")
+        if etapa.get("conceito_ux") not in CONCEITOS_UX:
+            erros.append(f"{onde}: 'conceito_ux' deve nomear um conceito conhecido")
+        ids_secao, _ = _validar_secoes(etapa.get("secoes"), f"{onde}.secoes", erros)
+        secoes_por_etapa.append(ids_secao)
+        perguntas = {}
+        if isinstance(etapa.get("secoes"), list):
+            for secao in etapa["secoes"]:
+                if isinstance(secao, dict) and isinstance(secao.get("perguntas"), list):
+                    for pergunta in secao["perguntas"]:
+                        if isinstance(pergunta, dict) and isinstance(pergunta.get("id"), str):
+                            if pergunta["id"] in todas_perguntas:
+                                erros.append(f"{onde}: id de pergunta repetido entre etapas '{pergunta['id']}'")
+                            todas_perguntas.add(pergunta["id"])
+                            perguntas[pergunta["id"]] = pergunta
+        perguntas_por_etapa.append(perguntas)
+        if indice == 0:
+            # Triagem: simples e objetiva antes de aprofundar.
+            if len(perguntas) > 12:
+                erros.append(f"{onde}: triagem aceita no máximo 12 perguntas simples")
+            for pid, pergunta in perguntas.items():
+                if pergunta.get("tipo") not in TIPOS_TRIAGEM:
+                    erros.append(
+                        f"{onde}: pergunta '{pid}' de triagem deve ser simples/objetiva "
+                        f"({'/'.join(sorted(TIPOS_TRIAGEM))}); aprofundamento vem depois"
+                    )
+                if not pergunta.get("obrigatoria"):
+                    erros.append(f"{onde}: pergunta de triagem '{pid}' deve ser obrigatória (direciona a próxima etapa)")
+    # Regras: só olham para trás (pergunta da própria etapa ou anterior)
+    # e só miram etapa posterior ou a configuração final.
+    ids_regra: set[str] = set()
+    for indice, etapa in enumerate(etapas):
+        if not isinstance(etapa, dict):
+            continue
+        onde = f"etapas[{indice}]"
+        regras = etapa.get("regras", [])
+        if not isinstance(regras, list):
+            erros.append(f"{onde}: 'regras' deve ser uma lista")
+            continue
+        conhecidas: dict = {}
+        for anterior in perguntas_por_etapa[: indice + 1]:
+            conhecidas.update(anterior)
+        for r_indice, regra in enumerate(regras):
+            local = f"{onde}.regras[{r_indice}]"
+            if not isinstance(regra, dict):
+                erros.append(f"{local}: regra deve ser um objeto")
+                continue
+            _chaves_desconhecidas(regra, _CHAVES_REGRA, local, erros)
+            rid = regra.get("id")
+            if not isinstance(rid, str) or not _SLUG.match(rid):
+                erros.append(f"{local}: 'id' deve ser slug (a-z, 0-9, hífen)")
+            elif rid in ids_regra:
+                erros.append(f"{local}: id de regra duplicado '{rid}'")
+            else:
+                ids_regra.add(rid)
+            if regra.get("acao") not in ACOES_REGRA:
+                erros.append(f"{local}: 'acao' desconhecida '{regra.get('acao')}'")
+            if not _texto(regra.get("motivo")):
+                erros.append(f"{local}: 'motivo' é obrigatório (trilha auditável do direcionamento)")
+            quando = regra.get("quando")
+            pergunta = None
+            if not isinstance(quando, dict):
+                erros.append(f"{local}: 'quando' deve ser um objeto")
+            else:
+                _chaves_desconhecidas(quando, _CHAVES_QUANDO, f"{local}.quando", erros)
+                pergunta = conhecidas.get(quando.get("pergunta"))
+                if pergunta is None:
+                    erros.append(
+                        f"{local}: regra olha para pergunta desconhecida ou de etapa futura "
+                        f"'{quando.get('pergunta')}'"
+                    )
+                if quando.get("operador") not in OPERADORES_REGRA:
+                    erros.append(f"{local}: 'operador' desconhecido '{quando.get('operador')}'")
+                if "valor" not in quando:
+                    erros.append(f"{local}: 'quando.valor' é obrigatório")
+                elif pergunta is not None:
+                    _validar_valor_regra(pergunta, quando, local, erros)
+            escopo = regra.get("escopo")
+            alvo = regra.get("alvo")
+            acao = regra.get("acao")
+            if escopo == "final":
+                validos = final_secoes if acao and acao.endswith("_secao") else final_perguntas
+                if alvo not in validos:
+                    erros.append(f"{local}: alvo '{alvo}' não existe na configuração final")
+            elif isinstance(escopo, str) and escopo in ids_etapa:
+                destino = ids_etapa.index(escopo)
+                if destino <= indice:
+                    erros.append(f"{local}: escopo '{escopo}' não é etapa posterior (direcionamento só avança)")
+                else:
+                    validos = (
+                        secoes_por_etapa[destino]
+                        if acao and acao.endswith("_secao")
+                        else set(perguntas_por_etapa[destino])
+                    )
+                    if alvo not in validos:
+                        erros.append(f"{local}: alvo '{alvo}' não existe na etapa '{escopo}'")
+            else:
+                erros.append(f"{local}: 'escopo' deve ser 'final' ou id de etapa posterior")
+    if erros:
+        raise ConfigInvalida(erros)
+    return descoberta
+
+
+def _validar_valor_regra(pergunta: dict, quando: dict, local: str, erros: list[str]) -> None:
+    tipo, operador, valor = pergunta.get("tipo"), quando.get("operador"), quando.get("valor")
+    if tipo == "sim_nao":
+        if operador not in ("igual", "diferente") or valor not in ("sim", "nao"):
+            erros.append(f"{local}: pergunta sim_nao exige operador igual/diferente e valor 'sim'/'nao'")
+    elif tipo in ("escolha_unica", "cor", "fonte"):
+        opcoes = {o["id"] for o in pergunta.get("opcoes", []) if isinstance(o, dict)}
+        if operador not in ("igual", "diferente") or valor not in opcoes:
+            erros.append(f"{local}: valor deve ser id de opção existente com operador igual/diferente")
+    elif tipo == "escolha_multipla":
+        opcoes = {o["id"] for o in pergunta.get("opcoes", []) if isinstance(o, dict)}
+        if operador != "contem" or valor not in opcoes:
+            erros.append(f"{local}: escolha_multipla exige operador 'contem' e valor id de opção existente")
+    elif tipo == "escala":
+        if operador not in ("igual", "diferente", "maior_igual", "menor_igual") or not _inteiro(valor):
+            erros.append(f"{local}: escala exige valor inteiro e operador de comparação")
+        elif not (pergunta.get("escala_min", 0) <= valor <= pergunta.get("escala_max", 10)):
+            erros.append(f"{local}: valor fora da faixa da escala")
+    elif operador == "contem":
+        if not _texto(valor):
+            erros.append(f"{local}: 'contem' em texto exige valor textual não vazio")
+    elif operador not in ("igual", "diferente"):
+        erros.append(f"{local}: operador '{operador}' não se aplica ao tipo '{tipo}'")
+
+
+def _normalizar_resposta(valor: object) -> object:
+    """Aceita artefato exportado ({id,titulo}), lista dele, ou valor simples."""
+    if isinstance(valor, dict):
+        if "proposta" in valor:
+            proposta = valor.get("proposta")
+            return proposta.get("id") if isinstance(proposta, dict) else None
+        return valor.get("id")
+    if isinstance(valor, list):
+        return [_normalizar_resposta(item) for item in valor]
+    if isinstance(valor, str) and valor.strip().lstrip("-").isdigit():
+        return int(valor)
+    return valor
+
+
+def _coletar_respostas(artefatos: list) -> dict:
+    """Junta artefatos exportados ({respostas:[...]}) ou mapas simples id->valor."""
+    respostas: dict = {}
+    for artefato in artefatos:
+        if not isinstance(artefato, dict):
+            raise ConfigInvalida(["respostas: cada artefato deve ser um objeto JSON"])
+        itens = artefato.get("respostas")
+        if isinstance(itens, list):
+            for item in itens:
+                if isinstance(item, dict) and isinstance(item.get("id"), str):
+                    respostas[item["id"]] = _normalizar_resposta(item.get("resposta"))
+        else:
+            for chave, valor in artefato.items():
+                respostas[chave] = _normalizar_resposta(valor)
+    return respostas
+
+
+def _regra_dispara(quando: dict, respostas: dict) -> tuple[bool, object]:
+    pid = quando["pergunta"]
+    if pid not in respostas or respostas[pid] in (None, "", []):
+        raise ConfigInvalida(
+            [f"resposta ausente para '{pid}': direcionamento não adivinha pelo cliente (fail-closed)"]
+        )
+    resposta, valor, operador = respostas[pid], quando["valor"], quando["operador"]
+    if operador == "igual":
+        return resposta == valor, resposta
+    if operador == "diferente":
+        return resposta != valor, resposta
+    if operador == "contem":
+        if isinstance(resposta, list):
+            return valor in resposta, resposta
+        return isinstance(resposta, str) and valor.lower() in resposta.lower(), resposta
+    if not _inteiro(resposta):
+        raise ConfigInvalida([f"resposta de '{pid}' deveria ser inteira para comparar, veio {resposta!r}"])
+    if operador == "maior_igual":
+        return resposta >= valor, resposta
+    return resposta <= valor, resposta
+
+
+def aplicar_direcionamento(descoberta: dict, artefatos_respostas: list) -> dict:
+    """Aplica as regras e devolve etapas direcionadas, config final e trilha.
+
+    Tudo começa incluído; regra disparada inclui/exclui seção ou pergunta
+    na etapa posterior ou na configuração final, na ordem declarada.
+    A trilha nomeia cada regra avaliada e o destino de cada bloco.
+    """
+    validar_descoberta(descoberta)
+    respostas = _coletar_respostas(artefatos_respostas)
+    excluidos: dict[tuple, str] = {}
+    trilha: list[dict] = []
+    for etapa in descoberta["etapas"]:
+        for regra in etapa.get("regras", []):
+            disparou, resposta = _regra_dispara(regra["quando"], respostas)
+            chave = (regra["escopo"], regra["acao"].split("_", 1)[1], regra["alvo"])
+            if disparou:
+                if regra["acao"].startswith("excluir"):
+                    excluidos[chave] = regra["motivo"]
+                else:
+                    excluidos.pop(chave, None)
+            trilha.append(
+                {
+                    "regra": regra["id"],
+                    "etapa_origem": etapa["id"],
+                    "pergunta": regra["quando"]["pergunta"],
+                    "resposta": resposta,
+                    "operador": regra["quando"]["operador"],
+                    "valor": regra["quando"]["valor"],
+                    "disparou": disparou,
+                    "acao": regra["acao"],
+                    "escopo": regra["escopo"],
+                    "alvo": regra["alvo"],
+                    "motivo": regra["motivo"],
+                }
+            )
+
+    def direcionar(secoes: list, escopo: str) -> tuple[list, list]:
+        resultado, removidos = [], []
+        for secao in secoes:
+            if (escopo, "secao", secao["id"]) in excluidos:
+                removidos.append({"tipo": "secao", "id": secao["id"],
+                                  "motivo": excluidos[(escopo, "secao", secao["id"])]})
+                continue
+            copia = copy.deepcopy(secao)
+            mantidas = []
+            for pergunta in copia["perguntas"]:
+                chave = (escopo, "pergunta", pergunta["id"])
+                if chave in excluidos:
+                    removidos.append({"tipo": "pergunta", "id": pergunta["id"],
+                                      "motivo": excluidos[chave]})
+                else:
+                    mantidas.append(pergunta)
+            if mantidas:
+                copia["perguntas"] = mantidas
+                resultado.append(copia)
+            else:
+                removidos.append({"tipo": "secao", "id": secao["id"],
+                                  "motivo": "todas as perguntas direcionadas para fora"})
+        return resultado, removidos
+
+    etapas_direcionadas = {}
+    for etapa in descoberta["etapas"]:
+        secoes, removidos = direcionar(etapa["secoes"], etapa["id"])
+        etapas_direcionadas[etapa["id"]] = {"secoes": secoes, "removidos": removidos}
+    final = copy.deepcopy(descoberta["configuracao_final"])
+    secoes_finais, removidos_finais = direcionar(final["secoes"], "final")
+    if not secoes_finais:
+        raise ConfigInvalida(["direcionamento excluiu todas as seções do formulário final"])
+    final["secoes"] = secoes_finais
+    validar_config(final)
+    return {
+        "respostas": respostas,
+        "trilha": trilha,
+        "etapas": etapas_direcionadas,
+        "configuracao_final": final,
+        "removidos_final": removidos_finais,
+        "blocos_ausentes_final": blocos_ausentes(final),
+    }
+
+
+def config_da_etapa(descoberta: dict, etapa_id: str, artefatos_respostas: list | None = None) -> dict:
+    """Configuração de formulário de uma etapa, já direcionada pelas respostas anteriores."""
+    validar_descoberta(descoberta)
+    etapa = next((e for e in descoberta["etapas"] if e["id"] == etapa_id), None)
+    if etapa is None:
+        raise ConfigInvalida([f"etapa desconhecida '{etapa_id}'"])
+    secoes = copy.deepcopy(etapa["secoes"])
+    if artefatos_respostas:
+        resultado = aplicar_direcionamento(descoberta, artefatos_respostas)
+        secoes = resultado["etapas"][etapa_id]["secoes"]
+        if not secoes:
+            raise ConfigInvalida([f"direcionamento excluiu todas as seções da etapa '{etapa_id}'"])
+    config = {
+        "versao": VERSAO_ESQUEMA,
+        "id": f"{descoberta['id']}-{etapa_id}",
+        "titulo": etapa["titulo"],
+        "descricao": etapa["descricao"] + f" Critério de saída: {etapa['criterio_saida']}",
+        "projeto": copy.deepcopy(descoberta["projeto"]),
+        "secoes": secoes,
+    }
+    validar_config(config)
+    return config
+
+
+def trilha_markdown(descoberta: dict, resultado: dict) -> str:
+    """Artefato auditável do direcionamento: por que cada bloco entrou ou saiu."""
+    linhas = [
+        f"# Trilha de direcionamento — {descoberta['titulo']}",
+        "",
+        "Gestor humano conduziu as etapas com o cliente; agente não respondeu pelo cliente.",
+        "Cada regra avaliada, disparada ou não, com a resposta que a decidiu:",
+        "",
+    ]
+    for item in resultado["trilha"]:
+        estado = "DISPAROU" if item["disparou"] else "não disparou"
+        linhas.append(
+            f"- `{item['regra']}` ({estado}): {item['pergunta']}={item['resposta']!r} "
+            f"{item['operador']} {item['valor']!r} -> {item['acao']} "
+            f"{item['alvo']} em {item['escopo']}. Motivo: {item['motivo']}"
+        )
+    linhas += ["", "Removidos da configuração final (nomeados, nunca silenciosos):", ""]
+    if resultado["removidos_final"]:
+        for removido in resultado["removidos_final"]:
+            linhas.append(f"- {removido['tipo']} `{removido['id']}`: {removido['motivo']}")
+    else:
+        linhas.append("- nenhum")
+    if resultado["blocos_ausentes_final"]:
+        linhas += ["", "Blocos da concepção completa fora do formulário final: "
+                   + ", ".join(resultado["blocos_ausentes_final"])]
+    return "\n".join(linhas) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Valida a configuração e gera o formulário de concepção de UI."
+        description="Valida a configuração e gera o formulário de concepção de UI "
+        "(configuração única ou descoberta em etapas com direcionamento)."
     )
-    parser.add_argument("config", help="arquivo JSON de configuração do formulário")
+    parser.add_argument("config", help="arquivo JSON de configuração ou de descoberta em etapas")
     parser.add_argument("--saida", help="arquivo HTML de saída")
     parser.add_argument("--validar", action="store_true", help="só validar, sem gerar HTML")
+    parser.add_argument("--etapa", help="gerar o formulário desta etapa da descoberta")
+    parser.add_argument(
+        "--respostas", action="append", default=[],
+        help="artefato JSON de respostas de etapa anterior (repetível)",
+    )
+    parser.add_argument("--config-direcionada", help="gravar a configuração final direcionada (JSON)")
+    parser.add_argument("--trilha", help="gravar a trilha auditável do direcionamento (Markdown)")
     args = parser.parse_args(argv)
     try:
-        config = json.loads(Path(args.config).read_text(encoding="utf-8"))
+        dados = json.loads(Path(args.config).read_text(encoding="utf-8"))
+        artefatos = [
+            json.loads(Path(caminho).read_text(encoding="utf-8")) for caminho in args.respostas
+        ]
     except (OSError, json.JSONDecodeError) as exc:
-        print(f"erro: não foi possível ler a configuração: {exc}", file=sys.stderr)
+        print(f"erro: não foi possível ler a configuração/respostas: {exc}", file=sys.stderr)
         return 2
     try:
-        validar_config(config)
+        if isinstance(dados, dict) and "etapas" in dados:
+            validar_descoberta(dados)
+            if args.validar and not (args.etapa or args.config_direcionada or args.trilha or args.saida):
+                print("descoberta em etapas válida")
+                return 0
+            if args.etapa:
+                config = config_da_etapa(dados, args.etapa, artefatos or None)
+            else:
+                if not artefatos:
+                    print("erro: descoberta exige --etapa ou --respostas das etapas anteriores",
+                          file=sys.stderr)
+                    return 2
+                resultado = aplicar_direcionamento(dados, artefatos)
+                config = resultado["configuracao_final"]
+                if args.config_direcionada:
+                    Path(args.config_direcionada).write_text(
+                        json.dumps(config, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8"
+                    )
+                    print(f"configuração direcionada gravada: {args.config_direcionada}")
+                if args.trilha:
+                    Path(args.trilha).write_text(
+                        trilha_markdown(dados, resultado), encoding="utf-8"
+                    )
+                    print(f"trilha de direcionamento gravada: {args.trilha}")
+                for removido in resultado["removidos_final"]:
+                    print(f"aviso: {removido['tipo']} '{removido['id']}' fora do formulário "
+                          f"final: {removido['motivo']}")
+        else:
+            if args.etapa or args.respostas or args.config_direcionada or args.trilha:
+                print("erro: --etapa/--respostas/--config-direcionada/--trilha exigem "
+                      "configuração de descoberta em etapas", file=sys.stderr)
+                return 2
+            config = validar_config(dados)
     except ConfigInvalida as exc:
         for erro in exc.erros:
             print(f"configuração inválida: {erro}", file=sys.stderr)
@@ -780,12 +1279,13 @@ def main(argv: list[str] | None = None) -> int:
         print("configuração válida")
         return 0
     if not args.saida:
+        if args.config_direcionada or args.trilha:
+            return 0
         print("erro: informe --saida FORM.html ou use --validar", file=sys.stderr)
         return 2
     Path(args.saida).write_text(gerar_html(config), encoding="utf-8")
     print(f"formulário gerado: {args.saida}")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

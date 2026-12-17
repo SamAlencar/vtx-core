@@ -1,0 +1,52 @@
+{
+  "formulario": "descoberta-exemplo-generico-triagem",
+  "projeto": "exemplo",
+  "respostas": [
+    {
+      "id": "tem-marca",
+      "resposta": {
+        "id": "nao",
+        "titulo": "Não"
+      }
+    },
+    {
+      "id": "uso-celular",
+      "resposta": {
+        "id": "sim",
+        "titulo": "Sim"
+      }
+    },
+    {
+      "id": "muitos-registros",
+      "resposta": {
+        "id": "sim",
+        "titulo": "Sim"
+      }
+    },
+    {
+      "id": "ferramentas-por-pagina",
+      "resposta": {
+        "id": "sim",
+        "titulo": "Sim"
+      }
+    },
+    {
+      "id": "referencias-prontas",
+      "resposta": {
+        "id": "nao",
+        "titulo": "Não"
+      }
+    },
+    {
+      "id": "publico-principal",
+      "resposta": {
+        "id": "operacao",
+        "titulo": "Equipe de operação"
+      }
+    },
+    {
+      "id": "frequencia-uso",
+      "resposta": "5"
+    }
+  ]
+}

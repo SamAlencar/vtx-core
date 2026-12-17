@@ -16,9 +16,21 @@ de uma configuração JSON declarativa. Exemplo genérico (sem piloto, sem
 cliente): [configuração](concepcao-ui/exemplo-generico.json) e
 [HTML gerado](concepcao-ui/exemplo-generico.html).
 
+Antes do formulário final, a descoberta é em **múltiplos formulários em
+etapas** (insight de Samuel em 2026-12-16 23:12): perguntas simples e
+objetivas primeiro, aprofundamento depois, e as respostas de uma etapa
+**direcionam** a próxima e a configuração do HTML final. Exemplo
+genérico completo: [descoberta em etapas](concepcao-ui/exemplo-descoberta-etapas.json)
+e [respostas sintéticas de demonstração](concepcao-ui/exemplo-descoberta-respostas.json).
+
 ```bash
 python scripts/formulario_concepcao_ui.py minha-config.json --validar
 python scripts/formulario_concepcao_ui.py minha-config.json --saida formulario.html
+# Descoberta em etapas:
+python scripts/formulario_concepcao_ui.py descoberta.json --etapa triagem --saida etapa1.html
+python scripts/formulario_concepcao_ui.py descoberta.json --respostas r1.json --etapa aprofundamento --saida etapa2.html
+python scripts/formulario_concepcao_ui.py descoberta.json --respostas r1.json --respostas r2.json \
+    --config-direcionada config-final.json --trilha trilha.md --saida final.html
 ```
 
 O gestor abre o HTML no navegador (sem servidor, sem dependência
@@ -74,7 +86,45 @@ está registrada — conversa não conta (princípio 1 do SOP).
   foco visível, responsivo, `prefers-reduced-motion`, sem depender só
   de cor para comunicar.
 
-## 2. Blocos do formulário: conceito × objetivo do projeto
+## 2. Descoberta em etapas: do simples ao direcionado
+
+Um formulário único e profundo de uma vez cobra do cliente o que ele
+ainda não sabe responder e pergunta o que talvez nem se aplique. A
+descoberta em etapas resolve com dois conceitos:
+
+- **Funil de perguntas:** começa fechado e objetivo (sim/não, escolha
+  única curta, escala), avança para o aberto e profundo (objetivos,
+  jornada, dores, referências) e fecha no direcionamento
+  (expectativas, limites, aceite). Pergunta profunda sem triagem vira
+  interrogatório; triagem sem aprofundamento vira chute.
+- **Divulgação progressiva:** complexidade só aparece quando a resposta
+  anterior mostra que ela é necessária. Se o cliente já tem marca, o
+  aprofundamento de identidade não aparece; se o uso é no celular, a
+  pergunta de densidade de grade sai do formulário final. Menos carga
+  cognitiva, formulário final direcionado às reais necessidades.
+
+| Etapa | Perguntas | Objetivo | Critério de saída |
+|---|---|---|---|
+| 1. Triagem | Simples/objetivas: `sim_nao`, escolha única curta, escala; todas obrigatórias, no máximo 12 | Mapear o terreno: o que existe, o que não se aplica, quem usa e como | Todas respondidas com o cliente e artefato exportado |
+| 2. Aprofundamento | Objetivos, jornada, dores, referências — só nas dimensões que a triagem abriu | Embasar a elaboração do formulário HTML final | Job, jornada, dores e expectativas registrados e exportados |
+| 3. Direcionamento | Expectativas, limites, critério de aceite e aprovador | Fechar o que entra, o que fica fora e como julgar | Configuração final direcionada gerada com trilha auditável |
+
+**Regras de direcionamento** são declarativas na configuração da
+descoberta: `quando` (pergunta + operador `igual`/`diferente`/`contem`/
+`maior_igual`/`menor_igual` + valor) dispara `incluir_secao`,
+`excluir_secao`, `incluir_pergunta` ou `excluir_pergunta` numa etapa
+posterior ou na configuração final, sempre com `motivo`. Tudo começa
+incluído; a regra só olha para pergunta da própria etapa ou anterior e
+só mira etapa posterior ou o final. O gerador produz a **trilha
+auditável** (Markdown): cada regra avaliada, disparada ou não, a
+resposta que a decidiu e o motivo de cada bloco removido — exclusão
+nomeada, nunca silenciosa. Regra inválida (pergunta ou alvo
+desconhecido, valor fora das opções, triagem com pergunta profunda) e
+resposta ausente são **fail-closed**: direcionamento não adivinha pelo
+cliente. Artefato de cada etapa (JSON + Markdown exportados) é
+versionável no projeto, como o artefato final.
+
+## 3. Blocos do formulário: conceito × objetivo do projeto
 
 A configuração é declarativa e flexível por demanda: seções e perguntas
 são escolhidas pelo tipo de projeto (SaaS denso pede ferramentas por
@@ -99,7 +149,7 @@ completa que ficar fora é **nomeado** na geração
 | `expectativas` | O que entra, o que fica fora, confiança? | carga cognitiva, pico-fim | Expectativa alinhada antes do código; hipótese marcada para testar |
 | `aceite-visual` | Como o desenho será julgado e por quem? | visibilidade, WCAG | Portão de saída da etapa 1.5 com critério verificável e aprovador nomeado |
 
-Tipos de pergunta: `escolha_unica` e `escolha_multipla` (propostas
+Tipos de pergunta: `sim_nao` (triagem), `escolha_unica` e `escolha_multipla` (propostas
 comparáveis com título, descrição, prós e riscos; múltipla com mínimo/
 máximo de seleções), `texto_livre`, `escala` (com rótulos nas pontas),
 `cor` (amostra + ajuste livre), `fonte` (amostra tipográfica) e
@@ -107,15 +157,18 @@ máximo de seleções), `texto_livre`, `escala` (com rótulos nas pontas),
 teclado). Toda pergunta aceita comentário "por quê / ajuste" — a
 nuance do cliente não cabe só no clique, e é ela que evita retrabalho.
 
-## 3. Papel do gestor humano
+## 4. Papel do gestor humano
 
-1. **Preparar:** a partir do PRD e da descoberta, montar a configuração
-   do projeto (copiar o exemplo genérico e adaptar blocos/perguntas à
-   demanda). Proposta comparável exige descrição, prós e riscos honestos
+1. **Preparar:** a partir do PRD, montar a descoberta em etapas e a
+   configuração final do projeto (copiar os exemplos genéricos e adaptar
+   etapas, regras, blocos e perguntas à demanda). Proposta comparável exige descrição, prós e riscos honestos
    — opção de palha para empurrar a preferida do agente é manipulação,
    não concepção.
-2. **Conduzir com o cliente:** preencher junto, na linguagem dele,
-   registrando o porquê nos comentários. Em piloto interno o cliente é
+2. **Conduzir com o cliente, etapa a etapa:** triagem simples primeiro,
+   aprofundamento só no que a triagem abriu, direcionamento fechando
+   expectativas — preenchendo junto, na linguagem dele, registrando o
+   porquê nos comentários e exportando o artefato de cada etapa antes de
+   gerar a próxima. Em piloto interno o cliente é
    o Samuel; em projeto de cliente, o cliente ou usuário designado —
    nunca um agente no lugar dele (etapa 1.5).
 3. **Exportar e versionar:** baixar JSON + Markdown, salvar no
@@ -126,7 +179,7 @@ nuance do cliente não cabe só no clique, e é ela que evita retrabalho.
    protótipo navegável, feedback registrado e desenho aprovado pelo
    cliente o front definitivo é despachado.
 
-## 4. Segurança e limites da ferramenta
+## 5. Segurança e limites da ferramenta
 
 - Validação **fail-closed**: chave desconhecida, tipo desconhecido,
   conceito fora da lista, id duplicado, cor fora de `#RRGGBB`, família
@@ -145,6 +198,11 @@ nuance do cliente não cabe só no clique, e é ela que evita retrabalho.
 
 ## Checklist
 
+- [ ] Descoberta em etapas conduzida (triagem simples, aprofundamento,
+      direcionamento), com critério de saída de cada etapa cumprido e
+      artefato de cada etapa exportado
+- [ ] Trilha de direcionamento versionada: por que cada bloco entrou ou
+      saiu do formulário final
 - [ ] Configuração adaptada à demanda, com `objetivo` e `conceito_ux`
       em cada seção/pergunta e blocos ausentes nomeados
 - [ ] Propostas comparáveis com descrição, prós e riscos honestos
