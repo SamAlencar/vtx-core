@@ -420,7 +420,31 @@ tarefas:
       mudança de status/contagem, só pelo gerador (paridade no gate
       de CI). Sem A2 executada, custo, publicação, segredo, dado
       pessoal ou mudança administrativa. Produtor não mescla nem
-      revisa o próprio PR.
+      revisa o próprio PR. Continuação em 2026-12-17 (disparo
+      pós-merge): workflow disparado pela API guardado pela HEAD
+      exata da main b2ebf6901b901967290c79a60f40c0fc6a337f0c, run
+      49983272630 com conclusão success nos quatro jobs e saída
+      sanitizada lida dos logs: SamAlencar/vtx-acompanhamento HEAD
+      0a030542e8f0ea916e424a2177122f05f1557f36, 84 commits, 0
+      achados (job 154069234209); SamAlencar/plataforma-projetos
+      HEAD 7fa44ca01fe17df1eaf1e99fe728322e4cfbbf85, 61 commits, 0
+      achados (job 154069233905); SamAlencar/4medco-med-hub HEAD
+      05f0ab925ff07344fd8612b91441c7783616b90c, 18 commits, 0
+      achados (job 154069234364); SamAlencar/painel-central HEAD
+      93a2f927ca6749dd45c326b57025b0b4620b756d, 110 commits, 0
+      achados (job 154069234200). Nenhum valor de segredo impresso
+      ou registrado e nenhum achado real a rotacionar. Relatório
+      sanitizado com declaração de reuso em
+      docs/evidencias/vtx-252-relatorio-varredura-2026-12-17.md,
+      plano atualizado e teste de contrato
+      tests/test_vtx252_relatorio_varredura.py. Parcial nomeada
+      preservada (não concluída): escopo de repositórios de
+      clientes segue decisão de Samuel e rotação de eventual
+      achado futuro é A2 dele. ROADMAP sem mudança de
+      status/contagem, só pelo gerador (paridade no gate de CI).
+      Sem A2 executada, custo, publicação, segredo, dado pessoal
+      ou mudança administrativa/de visibilidade. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-051
     titulo: "Projeto piloto: execução do fluxo completo"
     area: "Validação"
@@ -509,10 +533,49 @@ tarefas:
       inalterados), paridade do gerador a conferir na revisão.
       Sem A2 executado, custo, publicação, segredo ou dado
       real/pessoal. Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-162
+    titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
+    area: "IA aplicada"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main b2ebf690.
+      Nenhum PR aberto no vtx-core ao produzir; VTX-158, VTX-051,
+      VTX-203 e VTX-252 em curso não foram duplicadas. Pacote
+      executável de preparação entregue inteiro em
+      knowledge/engenharia/ia/dataset-fine-tuning.md: esquema
+      versão 1 do registro pedido para ação no IFC (pedido
+      anonimizado, contexto IFC pseudonimizado, ação como função
+      de domínio versionada, resultado e metadados mínimos),
+      consentimento explícito separado sem presunção,
+      anonimização, opt-out/revogação com limite honesto,
+      retenção com teto de 24 meses e exclusão, qualidade,
+      curadoria e vieses, exemplo sintético validável e
+      validador fail-closed scripts/validar_dataset_fine_tuning.py
+      que recusa sem consentimento, com identificador pessoal e
+      fora do esquema sem ecoar o valor. Teste de contrato
+      tests/test_vtx162_dataset_fine_tuning.py, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-162-dataset-fine-tuning-2026-12-17.md,
+      catálogo documental com 1 registro experimental (143
+      registros, 132 completos, 11 pendentes, 0 sem registro;
+      contagens históricas atualizadas), exclusão justificada em
+      roteamento.json, linha de intenção e documento 125 no INDEX.
+      Status aguardando preservado no mestre e neste diário:
+      falta lançamento/validação comercial e decisão do Samuel
+      (tarefa adiada até 3 clientes pagantes), consentimento
+      revisado por advogado alinhado à VTX-160, encarregado
+      VTX-083, captura no produto só após opt-in e modelo
+      resultante aprovado nas evals VTX-163. ROADMAP sem diff
+      esperado (status, título e entregável inalterados),
+      paridade do gerador a conferir na revisão. Sem A2
+      executado, custo, publicação, captura de dado real,
+      consentimento presumido ou fine-tuning. Produtor não mescla
+      nem revisa o próprio PR.
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
     area: "Base de Conhecimento"
-    status: "em andamento"
+    status: "aguardando"
     responsavel: "agente-produtor-vtx"
     notas: |
       Parcial nomeada (não concluída) sobre a main fd07fc56 do
@@ -541,10 +604,9 @@ tarefas:
       tests/test_vtx172_revisao_obrigatoria.py e evidência com
       declaração de reuso em
       docs/evidencias/vtx-172-revisao-obrigatoria-2026-12-17.md.
-      Mestre aguardando para em andamento; ROADMAP somente pelo
-      gerador oficial e regenerado no mesmo diff (35 pendentes;
-      aguardando para em andamento move a VTX-172 para as
-      executáveis da previsão).
+      Mestre mantém aguardando (o restante é só decisão A2 do
+      Samuel com a VTX-227, sem trabalho executável de agente);
+      ROADMAP somente pelo gerador oficial (35 pendentes).
       Falta a trava administrativa, decisão A2 do Samuel com a
       VTX-250: ligar require_code_owner_review e aprovação
       mínima maior ou igual a 1 somente junto com a identidade

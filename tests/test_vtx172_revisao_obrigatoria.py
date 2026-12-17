@@ -108,7 +108,7 @@ class TestReconciliacao(unittest.TestCase):
         mestre = ler(RAIZ / "backlog" / "projeto.yaml")
         inicio = mestre.index("- id: VTX-172")
         bloco = mestre[inicio : mestre.index("\n- id: VTX-", inicio + 10)]
-        self.assertIn("status: em andamento", bloco)
+        self.assertIn("status: aguardando", bloco)
         self.assertIn("Parcial nomeada em 2026-12-17", bloco)
         diario = ler(RAIZ / "backlog" / "2026-12-17.yaml")
         self.assertEqual(diario.count("id: VTX-172"), 1)

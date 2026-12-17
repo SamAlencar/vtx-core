@@ -52,11 +52,11 @@ configuração administrativa foi alterada.
   estado administrativo conferido e caminho de ativação.
 - `tests/test_vtx172_revisao_obrigatoria.py`: contrato do pacote,
   incluindo a garantia de que nada reivindica a trava como ativa.
-- Reconciliação: mestre `aguardando` para `em andamento` com nota da
-  parcial, diário de 2026-12-17 com uma entrada, registro de
-  frequência do produtor e ROADMAP regenerado somente pelo gerador
-  oficial no mesmo diff (35 pendentes; `aguardando` para
-  `em andamento` move a VTX-172 para as executáveis da previsão).
+- Reconciliação: mestre mantém `aguardando` com nota da parcial (o
+  restante é só decisão A2 do Samuel com a VTX-227, sem trabalho
+  executável de agente), diário de 2026-12-17 com uma entrada,
+  registro de frequência do produtor e do revisor e ROADMAP
+  regenerado somente pelo gerador oficial (35 pendentes).
 
 ## Declaração de reuso
 

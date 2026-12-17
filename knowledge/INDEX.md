@@ -121,6 +121,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | chamar os scripts do arsenal por receita curta (skill) | [Skills do arsenal](../skills/README.md) (VTX-081, parcial: receitas dos scripts existentes) |
 | preparar validação alpha com projetistas | [Programa alpha com 5 a 10 projetistas](processos/programa-alpha.md) (VTX-161, aguardando validação comercial) |
 | preparar página pública de portfólio com SEO | [Páginas públicas de portfólio com SEO](engenharia/paginas-publicas-seo.md) (VTX-158, aguardando validação comercial) |
+| preparar captura de pares pedido → ação no IFC para fine-tuning futuro | [Dataset de fine-tuning: pedido → ação no IFC](engenharia/ia/dataset-fine-tuning.md) (VTX-162, aguardando lançamento) |
 
 **Contrato para novos documentos roteáveis:** incluir entrada em roteamento.json com todos os metadados obrigatórios e uma intenção simulada que encontre o documento no top 3. Validar com `python scripts/validar_index.py` e `python -m unittest tests.test_validar_index`. Documentos fora da descoberta por intenção permanecem no catálogo geral, sem serem anunciados como roteáveis.
 
@@ -162,6 +163,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | 120 | [Receita de domínio — Diagramas (VTX-274)](ferramentas/receitas/diagramas.md) | Ferramentas | v1 | 2026-12-16 |
 | 123 | [Programa alpha com 5 a 10 projetistas](processos/programa-alpha.md) | Processos | parcial | 2026-12-17 |
 | 124 | [Páginas públicas de portfólio com SEO](engenharia/paginas-publicas-seo.md) | Engenharia | parcial | 2026-12-17 |
+| 125 | [Dataset de fine-tuning: pedido → ação no IFC](engenharia/ia/dataset-fine-tuning.md) | Engenharia | parcial | 2026-12-17 |
 | 121 | [Métricas de produto SaaS (pagantes, churn, custo de IA por projeto)](operacao/metricas-produto-saas.md) | Operação | v1 | 2026-12-16 |
 | 122 | [Concepção de UI com formulários dinâmicos](processos/concepcao-ui-formularios.md) | Processos | v1 | 2026-12-16 |
 | 14 | [Engenharia de requisitos](processos/engenharia-de-requisitos.md) | Processos | v1 | 2026-10-18 |
