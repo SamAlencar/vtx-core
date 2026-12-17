@@ -962,7 +962,7 @@ class TestCatalogoDocumental(unittest.TestCase):
             11,
         )
         self.assertEqual(
-            sum("curadoria" not in item for item in catalogo["documentos"]), 124
+            sum("curadoria" not in item for item in catalogo["documentos"]), 129
         )
 
 
