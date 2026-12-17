@@ -63,3 +63,18 @@ localmente e suíte completa só no CI, declarados; localmente rodaram o
 teste da tarefa e as validações de YAML/JSONL descritas no PR. Sem A2
 executada, custo, publicação, segredo, dado real ou pessoal ou mudança
 administrativa; o exemplo novo é só sintético.
+
+## Correção do revisor independente
+
+Sincronização em união sem reversão sobre a main do merge do PR #706
+(VTX-076; preserva também VTX-083 do PR #705): mestre, diário e
+frequência em união, demais arquivos da main restaurados na árvore.
+Sondagem só com sintético reproduziu variantes do mesmo mecanismo que
+o contrato ainda aceitava: placeholder com espaço, `{{...}}`,
+`[preencher]`, `TODO`/`TBD`/`XXX`; adjetivo vago sinônimo (eficiente,
+simples, amigável e afins); ordem Dado/Quando/Então falsificada pelo
+título do cenário; status citado em nota ou entrada duplicada no
+mestre; VTX-034 no ROADMAP sem negrito. Fechadas no mesmo teste
+(passos ancorados no início da linha, status ancorado, unicidade no
+mestre, dez anti-padrões nomeados), sem sobrebloquear o exemplo
+vigente. Frequência do revisor registrada na união.

@@ -65,9 +65,12 @@ class TestHistoriaDeUsuario(unittest.TestCase):
 
     def test_exemplo_sintetico_completo_sem_placeholder(self):
         secao = self._secao("## Exemplo sintético", "## Anti-padrões")
-        placeholders = set(re.findall(r"<(\w+)>", secao))
+        placeholders = set(re.findall(r"<([^>]+)>", secao))
         self.assertLessEqual(placeholders, {"ativas", "resultado"},
                              "só variáveis do Esquema, definidas nos Exemplos")
+        for marcador in ("{{", "}}", "[preencher]", "TODO", "TBD", "XXX"):
+            self.assertNotIn(marcador, secao,
+                             "exemplo sintético sem marcador de preenchimento")
         self.assertIn("HU-S1", secao)
         for campo in ("Prioridade (MoSCoW)", "Épico", "Perfil", "Fonte",
                       "Depende de", "NFRs afetados", "Dados pessoais",
@@ -80,12 +83,15 @@ class TestHistoriaDeUsuario(unittest.TestCase):
         cenarios = re.split(r"\n  (?:Cenário|Esquema do Cenário): ", bloco)[1:]
         self.assertGreaterEqual(len(cenarios), 4, "principal, recusas e esquema")
         for cenario in cenarios:
-            posicoes = [cenario.index(chave) for chave in ("Dado ", "Quando ", "Então ")]
-            self.assertEqual(posicoes, sorted(posicoes),
-                             "todo cenário sintético tem Dado/Quando/Então em ordem")
+            passos = re.findall(r"^\s+(Dado|Quando|Então|E|Mas) ",
+                                cenario, re.MULTILINE)
+            self.assertEqual(passos[:3], ["Dado", "Quando", "Então"],
+                             "passos ancorados em Dado/Quando/Então, nessa ordem")
         self.assertIn("Exemplos:", bloco)
         self.assertIn("Mas ", bloco, "recusa declara o que não acontece")
-        for vago in ("rápido", "fácil", "intuitivo", "adequado"):
+        for vago in ("rápido", "fácil", "intuitivo", "adequado", "eficiente",
+                     "simples", "amigável", "conveniente", "apropriado",
+                     "satisfatório", "otimizado"):
             self.assertNotIn(vago, bloco.lower(), "critério sintético sem adjetivo vago")
 
     def test_anti_padroes_com_sinal_e_correcao(self):
@@ -93,26 +99,28 @@ class TestHistoriaDeUsuario(unittest.TestCase):
         self.assertIn("| Anti-padrão | Sinal | Correção |", secao)
         linhas = [linha for linha in secao.splitlines()
                   if linha.startswith("| ") and "---" not in linha]
-        self.assertGreaterEqual(len(linhas) - 1, 8, "pelo menos oito anti-padrões")
+        self.assertGreaterEqual(len(linhas) - 1, 10, "pelo menos dez anti-padrões")
         for termo in ("Tarefa técnica disfarçada", "Solução embutida",
                       "Critério com adjetivo", "Cenário incompleto",
                       "Épico disfarçado de história", "Dependência escondida",
-                      "Dado real no exemplo", "Fonte ausente"):
+                      "Dado real no exemplo", "Fonte ausente",
+                      "Vários comportamentos num cenário", "Recusa sem motivo"):
             self.assertIn(termo, secao)
 
     def test_reconciliacao_mestre_diarios_roadmap(self):
         mestre = _ler(MESTRE)
-        bloco = re.search(r"^- id: VTX-034\n(.*?)(?=^- id: )", mestre,
-                          re.MULTILINE | re.DOTALL)
-        self.assertIsNotNone(bloco, "VTX-034 no mestre")
-        self.assertIn("status: concluído", bloco.group(1))
-        self.assertIn(EVIDENCIA, bloco.group(1))
+        blocos = re.findall(r"^- id: VTX-034\n(.*?)(?=^- id: )", mestre,
+                            re.MULTILINE | re.DOTALL)
+        self.assertEqual(len(blocos), 1, "uma única VTX-034 no mestre")
+        bloco = blocos[0]
+        self.assertRegex(bloco, r"(?m)^  status: concluído$")
+        self.assertIn(EVIDENCIA, bloco)
         for diario in (DIARIO_FECHAMENTO, DIARIO_RECONCILIACAO):
             entradas = re.findall(r"^  - id: VTX-034\n(.*?)(?=^  - id: |\Z)",
                                   _ler(diario), re.MULTILINE | re.DOTALL)
             self.assertEqual(len(entradas), 1, f"uma entrada VTX-034 em {diario}")
-            self.assertIn('status: "concluído"', entradas[0])
-        self.assertNotIn("**VTX-034**", _ler(ROADMAP),
+            self.assertRegex(entradas[0], r'(?m)^    status: "concluído"$')
+        self.assertNotIn("VTX-034", _ler(ROADMAP),
                          "concluída não entra no ROADMAP de pendentes")
 
 
