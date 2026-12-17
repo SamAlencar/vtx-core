@@ -86,3 +86,11 @@ decisoes:
     resposta: "Samuel aceitou em 2026-12-16 20:55 (America/Sao_Paulo) a cadência real de ~11-12 h como limitação registrada, sem gatilho externo, serviço ou credencial novos e sem custo. Consequência aceita: o painel público sanitizado pode ficar defasado por muitas horas entre ciclos e uma parada pode levar muitas horas até o próximo ciclo agendado detectar, acima do limite de alerta de 2 h do verificador, que permanece como limiar de detecção de defasagem. Com essa limitação aceita, o aceite da VTX-249 está atendido e a tarefa fecha concluída com evidência; revisitar se o painel passar a exigir frescor maior, o que exigiria nova decisão A2 para gatilho externo."
     resultado: aprovada
     evidencia: "docs/evidencias/vtx-249-fechamento-2026-12-16.md"
+  - id: A2-2026-011
+    tarefa_id: VTX-051
+    data_pedido: "2026-12-16"
+    pedido: "Projeto piloto plataforma-projetos (VTX-051): antecipar a execução do fluxo completo entre agentes com dado sintético, sem esperar as capacidades F13 centrais nem a validação comercial (VTX-160/161), ou manter aguardando as dependências."
+    respondido_em: "2026-12-16"
+    resposta: "Samuel decidiu em 2026-12-16 20:57 (America/Sao_Paulo) antecipar o piloto com dado sintético para testar o fluxo real entre agentes, sem cliente, sem custo, sem publicação e sem dado real. O que faltar da base F13 vira achado do piloto para a VTX-052, não pré-requisito. As dependências históricas da VTX-051 ficam registradas no backlog; a antecipação não fecha VTX-051/052 sem aceite integral e evidência, não autoriza provedor real de LLM, gateway, deploy público nem credencial nova. Nota de numeração: A2-2026-010 está reservada no pacote preparado da VTX-249 aguardando autorização de Samuel, por isso esta decisão usa o próximo número livre na main, A2-2026-011."
+    resultado: aprovada
+    evidencia: "docs/evidencias/vtx-051-piloto-antecipado-2026-12-16.md"
