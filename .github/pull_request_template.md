@@ -1,4 +1,4 @@
-# VTX-NNN — <título da tarefa>
+# VTX-NNN — [título da tarefa]
 
 > Revisão independente obrigatória antes do merge (VTX-172): quem produz
 > não revisa nem mescla o próprio PR. O veredito vale só para a HEAD
@@ -11,20 +11,20 @@
 - Tarefa: VTX-NNN (uma tarefa inteira por PR; parcial só com bloqueio
   e dono nomeados abaixo).
 - Aceite completo conferido no backlog mestre/diário na `main` atual:
-  <resumo do aceite, sem copiar o backlog inteiro>.
+  [resumo do aceite, sem copiar o backlog inteiro].
 - Resultado reivindicado: concluída com evidência / parcial nomeada
   (não concluída).
 
 ## O que mudou
 
-- <arquivos e comportamento, em linguagem concreta>.
+- [arquivos e comportamento, em linguagem concreta].
 
 ## Evidência por critério de aceite
 
 - [ ] Cada critério tem teste, comando, simulação ou checklist
   verificável citado (nunca só afirmação).
-- [ ] Testes locais executados antes do push: <comandos e resultado;
-  declarar o que não rodou e por quê>.
+- [ ] Testes locais executados antes do push: [comandos e resultado;
+  declarar o que não rodou e por quê].
 - [ ] `ruff` executado antes do push, ou indisponibilidade declarada
   com o gate `lint-python` do CI como conferência.
 - [ ] Evidência versionada em `docs/evidencias/` com declaração de
@@ -48,12 +48,12 @@
   nova, mudança administrativa ou jurídico.
 - [ ] Sem segredo, credencial ou dado real/pessoal no diff, no título
   ou nos comentários (dado de teste é sintético e rotulado).
-- Bloqueio nomeado (se parcial): <o que falta> — dono: <Samuel /
-  tarefa VTX-NNN / ambiente real>.
+- Bloqueio nomeado (se parcial): [o que falta] — dono: [Samuel /
+  tarefa VTX-NNN / ambiente real].
 
 ## Para o revisor
 
-- HEAD a revisar: `<sha>` (veredito cita a HEAD exata).
+- HEAD a revisar: `[sha]` (veredito cita a HEAD exata).
 - Classe de risco (porta-para-producao §4): trivial / normal /
   sensível / crítica.
 - Etiqueta `precisa do Samuel` aplicada quando a classe exige.
