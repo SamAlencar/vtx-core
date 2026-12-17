@@ -11,6 +11,7 @@
 6. **Contexto mínimo.** Cada agente carrega só a definição do seu papel, o artefato de entrada e os documentos da base que a tarefa pede.
 7. **Contrato entre fatias tem dono.** Antes de despachar frentes paralelas que vão se costurar, o Orquestrador nomeia o dono do contrato entre fatias e registra o contrato como artefato (lição da retrospectiva do piloto VTX-051, VTX-052).
 8. **Acesso a arquivo é registrado.** Cada execução declara os arquivos consultados/reaproveitados e as lacunas encontradas (VTX-076, decisão de Samuel em 2026-12-16); frequência sem registro não é inferida.
+9. **Interface se concebe com o cliente, não se adivinha.** Produto com tela passa pela etapa de concepção de UI (1.5) com participação do cliente antes da implementação do front definitivo; aprovação de escopo no PRD não substitui aprovação do desenho (lição do front do piloto VTX-051, avaliado pelo Samuel como cliente em 2026-12-16).
 
 A stack de cada tipo de projeto está na [matriz ferramenta × fluxo](../ferramentas/README.md#matriz).
 
@@ -21,6 +22,7 @@ A stack de cada tipo de projeto está na [matriz ferramenta × fluxo](../ferrame
 | 0 | Triagem | Orquestrador | Pedido do Samuel | Ficha do projeto (tipo, objetivo, restrições) | Tipo e fluxo escolhidos (VTX-066) |
 | 0.5 | Pesquisa de domínio (VTX-130) | Produto + Arquiteto | Ficha + entrevista | Base `projects/<p>/conhecimento/` ([pesquisa-de-dominio.md](pesquisa-de-dominio.md)) | Checklist da pesquisa completo |
 | 1 | Requisitos | Produto | Ficha + base de domínio | PRD + histórias com critérios de aceite | **Aprovação do Samuel (escopo)** |
+| 1.5 | Concepção de UI (se houver interface) | Produto + UX/UI, com o cliente | PRD + referências do cliente | Jornada, telas-chave, protótipo/wireframe navegável, registro de feedback e expectativas alinhadas | **Aprovação do desenho pelo cliente** |
 | 2 | Arquitetura | Arquiteto | PRD | Documento de arquitetura + ADRs | Revisão do Orquestrador; Segurança se houver dado sensível |
 | 3 | Planejamento | Orquestrador | PRD + arquitetura | Issues pequenas, priorizadas, com dependências | Cada issue cabe em 1 PR |
 | 4 | Implementação | Dev Backend / Frontend-Mobile | Issue | PR com código, testes e descrição | CI verde |
@@ -28,6 +30,61 @@ A stack de cada tipo de projeto está na [matriz ferramenta × fluxo](../ferrame
 | 5.5 | Revisão independente do PR | Revisor independente | PR, diff, CI, aceite e evidências | Veredito na HEAD exata, com achados e bloqueios | CI verde, conversas resolvidas, critérios verificados e veredito aprovado de sessão diferente da produtora |
 | 6 | Publicação | DevOps/SRE | PR aprovado | Release em homologação/produção, notas de versão | **Aprovação do Samuel (produção)** |
 | 7 | Operação e aprendizado | DevOps/SRE + Orquestrador | Release ou entrega aceita | Monitoramento, incidentes, [retrospectiva](../templates/retrospectiva.md) | Retrospectiva com no máximo 3 ajustes, cada um tarefa VTX ou PR |
+
+### Etapa 1.5 — Concepção de UI com o cliente (obrigatória se houver interface)
+
+Nenhum front definitivo é despachado sem esta etapa. Ela existe
+porque aprovar escopo e MVP no PRD não diz como a tela deve ser:
+no piloto VTX-051 o front foi codado direto a partir do PRD e do
+contrato de dados, sem descoberta com o cliente, e a primeira
+página foi avaliada por Samuel — cliente do piloto — como bem
+ruim em 2026-12-16. O retrabalho de desenho depois do código é o
+custo que esta etapa evita.
+
+1. **Descoberta com o cliente:** quem usa, em que contexto, dores,
+   necessidades e expectativas — inclusive o que ele espera ver
+   primeiro e o que considera fora. Em piloto interno, o cliente
+   é o Samuel; em projeto de cliente, é o cliente ou usuário
+   designado por ele, nunca um agente no lugar dele.
+2. **Referências:** produtos, telas e padrões que o cliente traz ou
+   aprova como referência de desenho e de experiência, registrados
+   como artefato; referência não registrada não orienta o front.
+3. **Jornada e telas-chave:** fluxo principal do usuário e as
+   telas que o sustentam, ligadas às histórias do PRD; tela sem
+   história e história sem tela são lacunas nomeadas, não
+   preenchidas por invenção do produtor.
+4. **Protótipo/wireframe navegável:** desenho clicável das
+   telas-chave com dado sintético, descartável por natureza;
+   protótipo exploratório nunca é promovido a front definitivo
+   sem passar pelo feedback e pela aprovação desta etapa.
+5. **Rodada de feedback:** o cliente navega, opina e pede ajustes;
+   cada rodada vira registro versionado (o que foi mostrado, o que
+   o cliente disse, o que muda e o que não muda, com o porquê).
+   Feedback só em conversa, sem artefato, não conta.
+6. **Alinhamento de expectativas e necessidades:** o que entra no
+   desenho aprovado, o que fica fora e para quando, limites
+   conhecidos (dado sintético, sem backend, sem visualizador) e
+   critério do que é "bom" para o cliente nesta entrega.
+7. **Aprovação do desenho pelo cliente:** portão de saída da
+   etapa. Só depois dela o Orquestrador despacha a implementação
+   do front definitivo, citando o artefato aprovado no despacho;
+   mudança de desenho durante a implementação volta a esta etapa
+   em rodada nova, não é decidida pela fatia produtora.
+
+Checklist de saída da concepção de UI:
+
+- [ ] Cliente identificado e participou da descoberta (não foi
+      representado por agente)
+- [ ] Expectativas, necessidades e referências registradas como
+      artefato
+- [ ] Jornada e telas-chave ligadas às histórias do PRD
+- [ ] Protótipo/wireframe navegável apresentado ao cliente
+- [ ] Feedback registrado por rodada, com o que muda e o que não
+      muda
+- [ ] Expectativas alinhadas: entra, fica fora, limites e critério
+      de "bom" escritos
+- [ ] Desenho aprovado pelo cliente antes de codar o front
+      definitivo
 
 As etapas 4, 5 e 5.5 se repetem por issue até o backlog do incremento acabar (ciclo curto, no estilo Scrum/Kanban). O QA verifica o comportamento e os critérios de aceite; o Revisor faz a avaliação independente do PR. São responsabilidades distintas, mesmo quando usam evidências em comum. O autor não aprova o próprio PR. **Fase atual — desenvolvimento excepcional do repositório-base (decisão do Samuel em 13/12/2026):** o produtor não integra o próprio PR; o verificador autorizado sincroniza a branch, valida CI verde e revisão aprovada na HEAD exata e realiza o merge. **Fase futura — operação com clientes:** integração automática após review autenticado por identidade diferente (VTX-227) e portões verdes. A consulta administrativa de 15/12/2026 encontrou `repo.allow_auto_merge=false`, `main.protected=true` e ruleset `29515867` (`Proteção da main`) ativo para `refs/heads/main`. O ruleset exige PR e os checks `unittest`, `lint-python`, `qualidade` e `ci-required`, além de bloquear exclusão e non-fast-forward; porém configura `required_approving_review_count=0` e `required_review_thread_resolution=false`. O endpoint de detalhes de proteção não está acessível à integração e a recusa de push direto não foi ensaiada. Portanto a VTX-250 está parcialmente aplicada, não concluída; esta entrega não altera configuração administrativa.
 
@@ -94,6 +151,9 @@ aplicável ao diff:
       falha fechada, inclusive conhecendo os ids do outro escopo
 - [ ] Entidade compartilhada na representação única do contrato, sem
       conversão improvisada nem campo recuperado por convenção
+- [ ] Front definitivo cita o desenho aprovado pelo cliente na
+      etapa 1.5 (concepção de UI); sem essa aprovação, o PR de
+      front não fecha
 - [ ] Registro de frequência de acesso da execução presente e válido
       (`registro/frequencia-acesso/AAAA-MM.jsonl`), com lacunas declaradas
 
@@ -160,6 +220,7 @@ Pedido: "sistema de agendamento para clínica". Triagem → tipo *sistema web*. 
 ## 7. Checklist do Orquestrador
 - [ ] Tipo de projeto e fluxo definidos
 - [ ] PRD aprovado pelo Samuel
+- [ ] Se houver interface: concepção de UI (etapa 1.5) feita com o cliente — descoberta, referências, jornada e telas-chave, protótipo navegável, feedback registrado, expectativas alinhadas e desenho aprovado antes de codar o front definitivo
 - [ ] Arquitetura e ADRs revisados
 - [ ] Issues pequenas, com critérios de aceite e dono
 - [ ] Contrato entre fatias registrado com dono nomeado antes do despacho paralelo (representação única, isolamento transversal, unidades/relógio/ids/erros, transação/idempotência, forma de antes/depois, `diff.problemas`, upload por versão e mapa autor id→nome)

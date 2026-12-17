@@ -15,8 +15,8 @@
 | # | Etapa | Papéis | Artefatos | Portão |
 |---|---|---|---|---|
 | 0 | Triagem | Orquestrador | `projects/<p>/ficha.yaml` | Tipo confirmado |
-| 1 | Descoberta e requisitos | Produto (+ UX) | PRD, personas, mapa de histórias, **matriz de perfis e permissões**, requisitos não funcionais (desempenho, disponibilidade, LGPD) | **Samuel aprova escopo e MVP** |
-| 2 | UX/UI | UX/UI Designer | Fluxos de tela e protótipo das jornadas principais; guia visual mínimo (WCAG 2.2 AA) | Produto valida contra histórias |
+| 1 | Descoberta e requisitos | Produto (+ UX), com o cliente | PRD, personas, mapa de histórias, **matriz de perfis e permissões**, requisitos não funcionais (desempenho, disponibilidade, LGPD), expectativas e referências do cliente | **Samuel aprova escopo e MVP** |
+| 2 | Concepção de UI com o cliente | Produto + UX/UI Designer, com o cliente | Jornada e telas-chave ligadas às histórias, protótipo/wireframe navegável das jornadas principais com dado sintético, guia visual mínimo (WCAG 2.2 AA), registro de feedback por rodada e expectativas alinhadas (entra, fica fora, limites) | **Cliente aprova o desenho**; sem aprovação, nenhum front definitivo é despachado (etapa 1.5 do [SOP entre agentes](../fluxo-entre-agentes.md)) |
 | 3 | Arquitetura | Arquiteto (+ Segurança) | Diagramas C4 (contexto e contêineres), modelo de dados, contrato OpenAPI, ADRs: stack, autenticação, tenancy, hospedagem | Revisão do Orquestrador; Segurança obrigatória (há dados de usuários) |
 | 4 | Fundação | DevOps + Dev Backend | Repositório, CI (lint, testes, build), ambientes dev/homologação/produção, IaC, autenticação e esqueleto multi-tenant, observabilidade básica | Deploy automático em homologação funcionando |
 | 5 | Incrementos | Devs Backend/Frontend + QA | Issues pequenas → PRs com testes; relatório de QA por incremento | CI verde, critérios de aceite, revisão independente |
@@ -28,6 +28,7 @@ As etapas 5 e 6 repetem por incremento. Cada incremento termina publicado em hom
 
 ## 3. Pontos de aprovação do Samuel
 1. Escopo e corte do MVP (etapa 1).
+1.1. Desenho da interface: o cliente participa da concepção de UI, dá feedback sobre o protótipo navegável e aprova o desenho antes da implementação do front definitivo (etapa 2). Aprovar o MVP não aprova a tela.
 2. Escolhas com custo recorrente: hospedagem, serviços pagos, gateway de cobrança (etapa 3).
 3. Tratamento de dados pessoais: base legal, retenção, operadores (etapa 3, com Segurança).
 4. Cada publicação em produção (etapa 7) e mudanças de preço/plano no SaaS.
@@ -55,6 +56,7 @@ As etapas 5 e 6 repetem por incremento. Cada incremento termina publicado em hom
 
 ## 7. Checklist de conclusão
 - [ ] PRD, matriz de permissões e MVP aprovados pelo Samuel
+- [ ] Concepção de UI com o cliente: descoberta, referências, jornada e telas-chave, protótipo navegável, feedback registrado, expectativas alinhadas e desenho aprovado pelo cliente antes do front definitivo
 - [ ] C4, modelo de dados, OpenAPI e ADRs (stack, auth, tenancy, hospedagem) salvos
 - [ ] CI/CD e três ambientes funcionando; configuração fora do código
 - [ ] Jornadas críticas com teste E2E; isolamento entre tenants testado (se SaaS)

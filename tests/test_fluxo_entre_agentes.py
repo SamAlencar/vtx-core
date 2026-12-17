@@ -130,6 +130,44 @@ class TestReusoBaseEContratoFrontVTX051(unittest.TestCase):
             self.assertIn(trecho.lower(), texto.lower())
 
 
+class TestConcepcaoUIComClienteVTX051(unittest.TestCase):
+    """Feedback do Samuel como cliente (2026-12-16): concepção de UI
+    obrigatória com o cliente antes de codar o front definitivo."""
+
+    def _sop(self):
+        return (ROOT / "knowledge/processos/fluxo-entre-agentes.md").read_text(encoding="utf-8")
+
+    def test_sop_exige_concepcao_de_ui_com_cliente(self):
+        texto = self._sop()
+        for trecho in (
+            "Interface se concebe com o cliente",
+            "Etapa 1.5",
+            "Descoberta com o cliente",
+            "Referências",
+            "Jornada e telas-chave",
+            "Protótipo/wireframe navegável",
+            "Rodada de feedback",
+            "Alinhamento de expectativas e necessidades",
+            "Aprovação do desenho pelo cliente",
+            "antes de codar o front definitivo",
+            "nunca um agente no lugar dele",
+        ):
+            self.assertIn(trecho.lower(), texto.lower())
+
+    def test_saas_portao_da_ui_e_aprovacao_do_cliente(self):
+        texto = (
+            ROOT / "knowledge/processos/fluxos/sistema-web-saas.md"
+        ).read_text(encoding="utf-8")
+        for trecho in (
+            "Concepção de UI com o cliente",
+            "Cliente aprova o desenho",
+            "Aprovar o MVP não aprova a tela",
+            "feedback registrado",
+            "expectativas alinhadas",
+        ):
+            self.assertIn(trecho.lower(), texto.lower())
+
+
 class TestFrequenciaAcessoVTX076(unittest.TestCase):
     """VTX-076: obrigação do registro de acesso no SOP, prompts e papéis."""
 
