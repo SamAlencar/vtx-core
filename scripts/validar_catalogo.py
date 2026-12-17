@@ -140,18 +140,35 @@ def contem_sensivel(texto):
 
 
 def contem_sensivel_recursivo(valor):
-    """True se alguma chave/texto aninhado contém dado sensível."""
-    if isinstance(valor, str):
-        return contem_sensivel(valor)
-    if isinstance(valor, dict):
-        return any(
-            contem_sensivel_recursivo(chave)
-            or contem_sensivel_recursivo(item)
-            for chave, item in valor.items()
-        )
-    if isinstance(valor, (list, tuple)):
-        return any(contem_sensivel_recursivo(item) for item in valor)
-    return False
+    """True se alguma chave/texto aninhado contém dado sensível.
+
+    Estruturas YAML com aliases podem formar ciclos. Cada contêiner é
+    inspecionado uma vez por identidade; revisitar um objeto já percorrido
+    encerra aquele ramo sem esconder texto sensível encontrado antes.
+    """
+    vistos = set()
+
+    def visitar(item):
+        if isinstance(item, str):
+            return contem_sensivel(item)
+        if isinstance(item, dict):
+            identidade = id(item)
+            if identidade in vistos:
+                return False
+            vistos.add(identidade)
+            return any(
+                visitar(chave) or visitar(conteudo)
+                for chave, conteudo in item.items()
+            )
+        if isinstance(item, (list, tuple)):
+            identidade = id(item)
+            if identidade in vistos:
+                return False
+            vistos.add(identidade)
+            return any(visitar(conteudo) for conteudo in item)
+        return False
+
+    return visitar(valor)
 
 
 def rotulo_seguro(caminho, indice):

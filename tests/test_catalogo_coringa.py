@@ -156,10 +156,32 @@ PROMOVIDOS_LOTE65 = {
 }
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from validar_catalogo import validar, validar_documentos
+from validar_catalogo import (
+    contem_sensivel_recursivo,
+    validar,
+    validar_documentos,
+)
 
 
 class TestCatalogoCoringa(unittest.TestCase):
+    def test_contem_sensivel_recursivo_encerra_yaml_autorreferente(self):
+        # Equivalente sintético a um alias YAML que aponta para o próprio mapa.
+        ciclo = {}
+        ciclo["self"] = ciclo
+        self.assertFalse(contem_sensivel_recursivo(ciclo))
+
+        # O ramo repetido não pode mascarar texto sensível em outro campo.
+        ciclo["amostra"] = "ghp_" + ("A" * 24)
+        self.assertTrue(contem_sensivel_recursivo(ciclo))
+
+        lista = []
+        lista.append(lista)
+        self.assertFalse(contem_sensivel_recursivo(lista))
+
+        compartilhado = {"texto": "documentação sintética"}
+        arvore = [compartilhado, compartilhado]
+        self.assertFalse(contem_sensivel_recursivo(arvore))
+
     def test_validador_cli_catalogo_documental_real(self):
         resultado = subprocess.run(
             [sys.executable, str(ROOT / "scripts/validar_catalogo.py")],
