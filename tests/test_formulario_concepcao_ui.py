@@ -480,6 +480,68 @@ class TestAssistenteEmEtapasHtml(unittest.TestCase):
         with self.assertRaises(ConfigInvalida):
             validar_config(config)
 
+    def test_tipos_invalidos_na_regra_sao_erro_nomeado_nao_traceback(self):
+        # Fail-closed: ação/pergunta/valor com tipo errado (lista/objeto)
+        # é ConfigInvalida nomeada, nunca TypeError escapando da validação.
+        config = json.loads(EXEMPLO.read_text(encoding="utf-8"))
+        for campo, valor in (("acao", []), ("alvo", [])):
+            mutada = copy.deepcopy(config)
+            mutada["assistente"]["regras"][0][campo] = valor
+            with self.assertRaises(ConfigInvalida):
+                validar_config(mutada)
+        for campo in ("pergunta", "valor", "operador"):
+            mutada = copy.deepcopy(config)
+            mutada["assistente"]["regras"][0]["quando"][campo] = []
+            with self.assertRaises(ConfigInvalida):
+                validar_config(mutada)
+
+    def test_direcionamento_poda_assistente_da_configuracao_final(self):
+        # Configuração final com assistente declarado + direcionamento que
+        # exclui seção/pergunta citada: o HTML final nasce em etapas com o
+        # assistente podado e nomeado, em vez de falhar na validação.
+        descoberta = json.loads(
+            (ROOT / "knowledge/processos/concepcao-ui/"
+             "exemplo-descoberta-etapas.json").read_text(encoding="utf-8"))
+        descoberta["configuracao_final"] = json.loads(
+            EXEMPLO.read_text(encoding="utf-8"))
+        # Regra da descoberta passa a excluir a seção 'referencias'
+        # (etapa conteudo-referencias) e a pergunta 'primeira-tela'
+        # (origem de regras do assistente) do formulário final.
+        descoberta["etapas"][0]["regras"].extend([
+            {"id": "sem-referencias", "quando": {"pergunta": "referencias-prontas",
+             "operador": "igual", "valor": "nao"},
+             "acao": "excluir_secao", "escopo": "final", "alvo": "referencias",
+             "motivo": "sem referências a julgar"},
+            {"id": "sem-primeira-tela", "quando": {"pergunta": "referencias-prontas",
+             "operador": "igual", "valor": "nao"},
+             "acao": "excluir_pergunta", "escopo": "final",
+             "alvo": "primeira-tela", "motivo": "primeira tela já decidida"},
+        ])
+        respostas = [
+            json.loads((ROOT / "knowledge/processos/concepcao-ui/"
+                        "exemplo-descoberta-respostas.json").read_text(encoding="utf-8")),
+            json.loads((ROOT / "knowledge/processos/concepcao-ui/"
+                        "exemplo-descoberta-respostas-aprofundamento.json"
+                        ).read_text(encoding="utf-8")),
+        ]
+        resultado = aplicar_direcionamento(descoberta, respostas)
+        final = resultado["configuracao_final"]
+        validar_config(final)
+        etapas = etapas_do_assistente(final)
+        self.assertEqual(
+            [e["id"] for e in etapas],
+            ["contexto", "visual", "ferramentas", "conteudo-referencias", "fechamento"],
+        )
+        self.assertNotIn(
+            "referencias",
+            [sid for etapa in etapas for sid in etapa["secoes"]],
+        )
+        regras = regras_do_assistente(final)
+        self.assertNotIn("painel-destaca-grafico", [r["id"] for r in regras])
+        removidos = {(r["tipo"], r["id"]) for r in resultado["removidos_final"]}
+        self.assertIn(("regra_assistente", "painel-destaca-grafico"), removidos)
+        self.assertIn("Etapa 1 de 5", gerar_html(final))
+
     def test_guia_e_fluxo_citam_assistente_em_etapas(self):
         guia = (ROOT / "knowledge/processos/concepcao-ui-formularios.md").read_text(
             encoding="utf-8")

@@ -172,6 +172,12 @@ Cada etapa personaliza a seguinte de três jeitos:
   qualquer jeito, inclusive o de cada etapa da descoberta (triagem,
   aprofundamento, direcionamento) e o final direcionado.
 
+Quando o direcionamento da descoberta exclui seção ou pergunta citada
+no assistente da configuração final, o gerador **poda** etapas e regras
+afetadas e nomeia cada poda nos removidos do direcionamento — o HTML
+final direcionado nasce em etapas em vez de falhar; se restar menos de
+duas etapas, vale o padrão de uma seção por etapa.
+
 Validação **fail-closed** do assistente: etapa sem título/descrição,
 seção fora de qualquer etapa (inalcançável) ou em duas etapas, regra
 com ação/alvo/valor desconhecido e regra que mira a mesma etapa ou

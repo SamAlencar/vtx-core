@@ -235,7 +235,7 @@ function mostrarErros(faltam){
   var caixa=document.getElementById("erros");
   caixa.textContent="";
   var titulo=document.createElement("p");
-  titulo.textContent="Faltam respostas obrigatórias nesta etapa (ou acima do máximo):";
+  titulo.textContent="Faltam respostas obrigatórias (ou acima do máximo):";
   caixa.appendChild(titulo);
   var lista=document.createElement("ul");
   faltam.forEach(function(nome){
@@ -433,7 +433,8 @@ function mostrarEtapa(indice,focar){
 }
 function atualizar(){aplicarRegras();atualizarPrevia();atualizarProgresso();}
 document.getElementById("voltar").addEventListener("click",function(){
-  registrar("voltou","para a etapa "+etapaAtual);
+  registrar("voltou","de "+etapas[etapaAtual].getAttribute("data-etapa")+
+    " para "+etapas[Math.max(0,etapaAtual-1)].getAttribute("data-etapa"));
   mostrarEtapa(etapaAtual-1,true);
 });
 document.getElementById("avancar").addEventListener("click",function(){

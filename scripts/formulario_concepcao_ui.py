@@ -431,7 +431,7 @@ def _validar_assistente(config: dict, erros: list[str]) -> None:
         else:
             ids_regra.add(rid)
         acao = regra.get("acao")
-        if acao not in ACOES_ASSISTENTE:
+        if not isinstance(acao, str) or acao not in ACOES_ASSISTENTE:
             erros.append(f"{onde}: 'acao' desconhecida '{acao}'")
         if not _texto(regra.get("motivo")):
             erros.append(f"{onde}: 'motivo' é obrigatório (trilha auditável da personalização)")
@@ -442,12 +442,15 @@ def _validar_assistente(config: dict, erros: list[str]) -> None:
             erros.append(f"{onde}: 'quando' deve ser um objeto")
         else:
             _chaves_desconhecidas(quando, {"pergunta", "operador", "valor"}, f"{onde}.quando", erros)
-            pergunta_origem = perguntas.get(quando.get("pergunta"))
+            pid_origem = quando.get("pergunta")
+            pergunta_origem = perguntas.get(pid_origem) if isinstance(pid_origem, str) else None
             if pergunta_origem is None:
                 erros.append(f"{onde}: regra olha para pergunta desconhecida '{quando.get('pergunta')}'")
             else:
                 etapa_origem = etapa_da_secao.get(secao_da_pergunta.get(quando["pergunta"]))
-            if quando.get("operador") not in {"igual", "diferente", "contem", "maior_igual", "menor_igual"}:
+            if not isinstance(quando.get("operador"), str) or quando.get("operador") not in {
+                "igual", "diferente", "contem", "maior_igual", "menor_igual"
+            }:
                 erros.append(f"{onde}: 'operador' desconhecido '{quando.get('operador')}'")
             if "valor" not in quando:
                 erros.append(f"{onde}: 'quando.valor' é obrigatório")
@@ -461,7 +464,7 @@ def _validar_assistente(config: dict, erros: list[str]) -> None:
             else:
                 etapa_alvo = etapa_da_secao.get(alvo)
         elif acao in ("mostrar_pergunta", "ocultar_pergunta"):
-            if alvo not in perguntas:
+            if not isinstance(alvo, str) or alvo not in perguntas:
                 erros.append(f"{onde}: alvo '{alvo}' não é pergunta existente")
             else:
                 etapa_alvo = etapa_da_secao.get(secao_da_pergunta.get(alvo))
@@ -716,7 +719,7 @@ function mostrarErros(faltam){
   var caixa=document.getElementById("erros");
   caixa.textContent="";
   var titulo=document.createElement("p");
-  titulo.textContent="Faltam respostas obrigatórias nesta etapa (ou acima do máximo):";
+  titulo.textContent="Faltam respostas obrigatórias (ou acima do máximo):";
   caixa.appendChild(titulo);
   var lista=document.createElement("ul");
   faltam.forEach(function(nome){
@@ -914,7 +917,8 @@ function mostrarEtapa(indice,focar){
 }
 function atualizar(){aplicarRegras();atualizarPrevia();atualizarProgresso();}
 document.getElementById("voltar").addEventListener("click",function(){
-  registrar("voltou","para a etapa "+etapaAtual);
+  registrar("voltou","de "+etapas[etapaAtual].getAttribute("data-etapa")+
+    " para "+etapas[Math.max(0,etapaAtual-1)].getAttribute("data-etapa"));
   mostrarEtapa(etapaAtual-1,true);
 });
 document.getElementById("avancar").addEventListener("click",function(){
@@ -1401,6 +1405,9 @@ def validar_descoberta(descoberta: object) -> dict:
 
 def _validar_valor_regra(pergunta: dict, quando: dict, local: str, erros: list[str]) -> None:
     tipo, operador, valor = pergunta.get("tipo"), quando.get("operador"), quando.get("valor")
+    if isinstance(valor, (list, dict)):
+        erros.append(f"{local}: 'quando.valor' deve ser valor simples da pergunta, não lista/objeto")
+        return
     if tipo == "sim_nao":
         if operador not in ("igual", "diferente") or valor not in ("sim", "nao"):
             erros.append(f"{local}: pergunta sim_nao exige operador igual/diferente e valor 'sim'/'nao'")
@@ -1408,18 +1415,18 @@ def _validar_valor_regra(pergunta: dict, quando: dict, local: str, erros: list[s
         opcoes = {o["id"] for o in pergunta.get("opcoes", []) if isinstance(o, dict)}
         if operador not in ("igual", "diferente") or valor not in opcoes:
             erros.append(f"{local}: valor deve ser id de opção existente com operador igual/diferente")
-    elif tipo == "escolha_multipla":
+    elif tipo in ("escolha_multipla", "ordenacao"):
         opcoes = {o["id"] for o in pergunta.get("opcoes", []) if isinstance(o, dict)}
         if operador != "contem" or valor not in opcoes:
-            erros.append(f"{local}: escolha_multipla exige operador 'contem' e valor id de opção existente")
+            erros.append(f"{local}: {tipo} exige operador 'contem' e valor id de opção existente")
     elif tipo == "escala":
         if operador not in ("igual", "diferente", "maior_igual", "menor_igual") or not _inteiro(valor):
             erros.append(f"{local}: escala exige valor inteiro e operador de comparação")
         elif not (pergunta.get("escala_min", 0) <= valor <= pergunta.get("escala_max", 10)):
             erros.append(f"{local}: valor fora da faixa da escala")
-    elif operador == "contem":
-        if not _texto(valor):
-            erros.append(f"{local}: 'contem' em texto exige valor textual não vazio")
+    elif tipo == "texto_livre":
+        if operador not in ("igual", "diferente", "contem") or not _texto(valor):
+            erros.append(f"{local}: texto_livre exige operador igual/diferente/contem e valor textual")
     elif operador not in ("igual", "diferente"):
         erros.append(f"{local}: operador '{operador}' não se aplica ao tipo '{tipo}'")
 
@@ -1513,6 +1520,59 @@ def _validar_resposta(pergunta: dict, resposta: object) -> None:
         )
 
 
+def _podar_assistente(final: dict) -> list[dict]:
+    """Poda o assistente declarado às seções/perguntas que restaram.
+
+    O direcionamento da descoberta pode excluir seção/pergunta citada em
+    ``assistente.etapas``/``regras`` da configuração final; sem poda, o
+    HTML final direcionado falharia na validação em vez de nascer em
+    etapas. Etapa que fica vazia e regra cuja origem/alvo saiu são
+    removidas e nomeadas (nunca em silêncio); se restar menos de duas
+    etapas, o bloco sai e vale o padrão de uma seção por etapa.
+    """
+    assistente = final.get("assistente")
+    if not isinstance(assistente, dict):
+        return []
+    removidos: list[dict] = []
+    secoes_restantes = {secao["id"] for secao in final["secoes"]}
+    perguntas_restantes = set(_perguntas_de_secoes(final["secoes"]))
+    etapas = []
+    for etapa in assistente.get("etapas", []):
+        mantidas = [sid for sid in etapa.get("secoes", []) if sid in secoes_restantes]
+        if mantidas:
+            etapas.append({**etapa, "secoes": mantidas})
+        else:
+            removidos.append({
+                "tipo": "etapa_assistente", "id": etapa.get("id"),
+                "motivo": "todas as seções da etapa foram direcionadas para fora",
+            })
+    if len(etapas) < 2:
+        removidos.append({
+            "tipo": "assistente", "id": "assistente",
+            "motivo": "menos de duas etapas após o direcionamento; "
+                      "vale o padrão de uma seção por etapa",
+        })
+        final.pop("assistente", None)
+        return removidos
+    assistente["etapas"] = etapas
+    regras = []
+    for regra in assistente.get("regras", []):
+        alvo = regra.get("alvo")
+        alvo_pergunta = alvo.split(":", 1)[0] if regra.get("acao") == "destacar_proposta" \
+            and isinstance(alvo, str) else alvo
+        alvo_existe = alvo in secoes_restantes if str(regra.get("acao", "")).endswith("_secao") \
+            else alvo_pergunta in perguntas_restantes
+        if regra.get("quando", {}).get("pergunta") in perguntas_restantes and alvo_existe:
+            regras.append(regra)
+        else:
+            removidos.append({
+                "tipo": "regra_assistente", "id": regra.get("id"),
+                "motivo": "pergunta de origem ou alvo direcionado para fora",
+            })
+    assistente["regras"] = regras
+    return removidos
+
+
 def aplicar_direcionamento(
     descoberta: dict, artefatos_respostas: list, escopos: set | None = None
 ) -> dict:
@@ -1600,6 +1660,7 @@ def aplicar_direcionamento(
     if not secoes_finais:
         raise ConfigInvalida(["direcionamento excluiu todas as seções do formulário final"])
     final["secoes"] = secoes_finais
+    removidos_finais.extend(_podar_assistente(final))
     validar_config(final)
     return {
         "respostas": respostas,
