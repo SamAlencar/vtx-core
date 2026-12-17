@@ -4,8 +4,8 @@ Política: [isolamento por cliente](../knowledge/seguranca/isolamento-clientes.m
 
 ## Ponteiros e legado
 
-- [plataforma-projetos](plataforma-projetos/) — piloto da plataforma de projetos (VTX). Documentação ainda neste repositório (legado, a migrar — VTX-187). Sem código de produto nem segredo.
-- [med-hub](med-hub/) — 4med.co, em paralelo ao piloto (20/10/2026). PRD e ADRs ainda neste repositório (legado, a migrar para o repositório do produto — VTX-187). Sem código de aplicativo nem segredo.
+- [plataforma-projetos](plataforma-projetos/) — piloto da plataforma de projetos (VTX), produto em [SamAlencar/plataforma-projetos](https://github.com/SamAlencar/plataforma-projetos). Migração da documentação indexada (VTX-187, parcial nomeada): `conexoes.yaml` já migrado e idêntico; PRD, ficha e conhecimento aguardam o destino voltar a privado para copiar sem publicar documento interno. Sem código de produto nem segredo.
+- [med-hub](med-hub/) — 4med.co, em paralelo ao piloto (20/10/2026), produto em [SamAlencar/4medco-med-hub](https://github.com/SamAlencar/4medco-med-hub). Migração da documentação indexada (VTX-187, parcial nomeada): PRD, ADRs, plano e pesquisa aguardam o destino voltar a privado para copiar sem publicar documento interno. Sem código de aplicativo nem segredo.
 - [sandbox-impeccable](sandbox-impeccable/) — piloto da skill/detector Impeccable (VTX-127); é sandbox de ferramenta da VTX, não repositório de cliente.
 - [sandbox-trail-code](sandbox-trail-code/) — piloto do Trail-code / graft map (VTX-135); é sandbox de ferramenta da VTX, não repositório de cliente.
 - [sandbox-exemplo-agente](sandbox-exemplo-agente/) — exemplo ponta a ponta de agente rodando (VTX-183): 1 ferramenta, eval, log de custo e homologação local gratuita, com dados sintéticos; é sandbox de exemplo da VTX, não repositório de cliente.

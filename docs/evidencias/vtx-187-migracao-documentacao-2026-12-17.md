@@ -1,0 +1,117 @@
+# VTX-187 — Migração da documentação de med-hub e plataforma-projetos (parcial nomeada)
+
+> Produtor subagente de Devi, 2026-12-17 (America/Sao_Paulo), sobre a main
+> `33438755e2a03e0f6e32a76a2ce8fd85a0730ff8` do `SamAlencar/vtx-core`.
+> **Resultado: parcial nomeada, não concluída.** O pacote executável sem
+> publicação nova foi entregue; a cópia do conteúdo interno aguarda destino
+> privado ou autorização expressa de publicação do Samuel.
+
+## Aceite do mestre
+
+«No vtx-core, cada pasta tem só README (link do repo) e metadados públicos; o
+conteúdo migrado está no repositório do produto, com links atualizados no INDEX
+se couber. Exige o repositório de destino.» Dependência VTX-175 (política de
+isolamento) está `concluído` no mestre.
+
+## Estado conferido pela API (antes de escrever)
+
+- `SamAlencar/vtx-core`: `private: false`, main `33438755`, 37 pendentes no
+  ROADMAP gerado; PRs abertos #615–#618 (VTX-092/147/302/300, áreas disjuntas,
+  sem tocar `projects/med-hub/` nem `projects/plataforma-projetos/`).
+- `SamAlencar/4medco-med-hub`: `private: false` (público temporariamente para o
+  CI, por autorização do Samuel em 2026-12-16), main `63a61fff`, sem PR aberto.
+- `SamAlencar/plataforma-projetos`: `private: false` (público temporariamente
+  para destravar o CI), branch padrão `master` em `21f7c79a`, sem PR aberto.
+- Inventário do legado no core: 12 arquivos em `projects/med-hub/` e 13 em
+  `projects/plataforma-projetos/` (incluindo os dois README-ponteiro).
+- Varredura dos 25 arquivos por e-mail, CPF formatado, token/chave conhecidos e
+  chave privada: nenhum achado. Isso não torna o conteúdo publicável: PRD,
+  ADRs, plano, ficha, retrospectiva e pesquisas são documentação interna de
+  produto (estratégia, decisões e operação), e copiá-los para repositório
+  público é publicação nova — cópias/forks do período público permanecem
+  mesmo se o repositório voltar a privado depois.
+
+## O que foi entregue (pacote executável)
+
+1. **Manifesto classificado por arquivo** em
+   `docs/evidencias/vtx-187-manifesto.yaml`: 23 arquivos (os dois
+   README-ponteiro ficam no core por desenho), com origem, destino, bytes,
+   `blob_sha` da main conferida e classificação:
+   - 19 `interno-aguardando-destino-privado` (12 do med-hub, 7 da
+     plataforma-projetos);
+   - 1 `publicavel-ja-migrado`: `conexoes.yaml` da plataforma-projetos, blob
+     `8d5fb75e5d3e09bff2a5637e177d909c9ef31b39` idêntico na origem e na raiz
+     do destino (a cópia no core é o manifesto-ponteiro que a VTX-175 permite);
+   - 3 `descartar-na-migracao`: marcadores `.gitkeep` de pasta vazia.
+2. **Índice de migração em cada repositório de produto**
+   (`docs/migracao-vtx-187.md`; `SamAlencar/4medco-med-hub` PR #6, HEAD
+   `ce8c46e7`, e `SamAlencar/plataforma-projetos` PR #11, HEAD `d0c627e0`;
+   só índice/ponteiro, sem
+   conteúdo interno), com link a partir do README de cada produto. No med-hub,
+   o índice registra que `docs/produto/PRD.md` e `docs/plano.md` do destino
+   hoje são só o modelo do template e serão substituídos pela cópia, e que
+   `docs/adr/0000-modelo.md` fica.
+3. **Ponteiros no core reescritos** (`projects/med-hub/README.md` e
+   `projects/plataforma-projetos/README.md`): link do repositório do produto,
+   estado da migração, o que já migrou e o que aguarda, mantendo os metadados
+   públicos e os links do legado enquanto ele estiver aqui.
+4. **`projects/README.md` e `knowledge/seguranca/isolamento-clientes.md`**
+   atualizados para o estado real (migração indexada, conteúdo aguardando
+   destino privado), sem afrouxar a política: legado continua só documentação,
+   sem código, segredo ou dado operacional novo.
+5. **`knowledge/INDEX.md`**: linha do PRD da plataforma-projetos corrigida
+   (escopo/MVP aprovados em 2026-12-16, A2-2026-009; não «aguarda aprovação»)
+   e apontando o estado da migração. Os links de BIM/IFC e Tekto seguem para o
+   core enquanto os arquivos estiverem aqui; trocam na cópia.
+6. **Teste de contrato** `tests/test_vtx187_migracao.py`: todo arquivo do
+   legado (fora os README-ponteiro) está no manifesto com classificação
+   conhecida; os ponteiros citam o repositório do produto e o manifesto; a
+   evidência nomeia o bloqueio. Sem o manifesto completo, o teste falha —
+   documento novo no legado não passa despercebido.
+
+## Parcial nomeada (o que falta, com dono)
+
+Falta a **cópia dos 19 documentos internos** para os repositórios de produto,
+a **remoção do legado** das duas pastas no core (ficando só README-ponteiro,
+`conexoes.yaml` e metadados públicos) e a **troca dos links** de INDEX/testes
+(`tests/test_med_hub_plano.py`, `tests/test_med_hub_tarefas.py`,
+`tests/test_vtx050_plataforma_projetos.py` e o inventário Tekto) no mesmo
+pacote da cópia.
+
+**Bloqueio e dono: Samuel.** Os dois destinos estão públicos temporariamente
+para o CI rodar, com intenção registrada de voltar a privados. Copiar agora
+publicaria documentação interna de produto; mudar visibilidade é mudança
+administrativa que exige decisão dele. Desbloqueio, qualquer um dos dois:
+(a) Samuel manda voltar `4medco-med-hub` e `plataforma-projetos` a privados
+(sabendo que o CI dos repositórios privados pode não alocar runner, motivo da
+abertura temporária) e a cópia roda conferindo `blob_sha` por arquivo; ou
+(b) Samuel autoriza expressamente publicar essa documentação nos repositórios
+como estão. Sem uma dessas decisões, a VTX-187 segue `em andamento`, não
+concluída — nenhum documento interno foi copiado nesta entrega e nenhuma
+visibilidade foi alterada.
+
+## Declaração de reuso
+
+Reaproveitado sem duplicar: política de isolamento VTX-175
+(`knowledge/seguranca/isolamento-clientes.md`) e seu teste, que já definiam
+ponteiro/metadados e o legado permitido; estrutura de destino já existente nos
+produtos (`docs/produto/`, `docs/adr/`, `docs/plano.md` do template e
+`conexoes.yaml` já migrado); manifesto/índice gerados da árvore conferida da
+main, sem copiar conteúdo de documento para arquivo novo. Nenhum template,
+script ou conhecimento novo foi criado além do manifesto, dos índices e do
+teste de contrato desta tarefa.
+
+## Verificação
+
+- PRs abertos conferidos nos três repositórios antes de escrever (#615–#618
+  no core, áreas disjuntas; nenhum nos produtos); nenhum despacho duplicado.
+- Manifesto gerado da árvore recursiva da main `33438755` (1.604 entradas),
+  com `blob_sha` e bytes por arquivo; identidade do `conexoes.yaml` conferida
+  por sha nos dois repositórios.
+- Teste novo e testes vizinhos executados localmente sobre os arquivos
+  preparados; ruff sobre o teste novo. A suíte completa e o CI rodam no PR —
+  o produtor não mescla nem revisa o próprio PR.
+- ROADMAP somente pelo gerador oficial `scripts/gerar_roadmap.py` (status
+  `a fazer` → `em andamento`; contagem de pendentes não muda por esta tarefa).
+- Sem A2 executado, custo, publicação nova, segredo, dado real ou pessoal, e
+  sem mudança administrativa/visibilidade.
