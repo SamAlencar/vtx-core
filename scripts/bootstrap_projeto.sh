@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Cria um repositório de cliente a partir do template.
-# Uso: scripts/bootstrap_projeto.sh [--tipo python|web|site|api] <nome> <destino>
+# Uso: scripts/bootstrap_projeto.sh [--tipo python|web|site|api|app-expo] <nome> <destino>
 set -euo pipefail
 
 uso() {
-  echo "Uso: $0 [--tipo python|web|site|api] <nome> <destino>" >&2
+  echo "Uso: $0 [--tipo python|web|site|api|app-expo] <nome> <destino>" >&2
   echo "Exemplo: $0 demo /tmp/demo" >&2
   echo "         $0 --tipo web demo /tmp/demo" >&2
   echo "         $0 --tipo site demo /tmp/demo" >&2
   echo "         $0 --tipo api demo /tmp/demo" >&2
+  echo "         $0 --tipo app-expo demo /tmp/demo" >&2
   echo "O padrão é --tipo python (templates/projeto/)." >&2
   exit 2
 }
@@ -51,8 +52,9 @@ case "$TIPO" in
   web) SRC_REL="templates/web-next" ;;
   site) SRC_REL="templates/site" ;;
   api) SRC_REL="templates/api" ;;
+  app-expo) SRC_REL="templates/app-expo" ;;
   *)
-    echo "Tipo inválido: $TIPO (use python, web, site ou api)" >&2
+    echo "Tipo inválido: $TIPO (use python, web, site, api ou app-expo)" >&2
     exit 2
     ;;
 esac
@@ -62,9 +64,9 @@ if [[ ! "$NOME" =~ ^[A-Za-z0-9._-]+$ ]]; then
   exit 2
 fi
 
-# Nos tipos web, site e api o nome vira nome de pacote npm, que não pode começar com . ou _.
+# Nos tipos web, site, api e app-expo o nome vira nome de pacote npm, que não pode começar com . ou _.
 PKG_NOME="$(printf '%s' "$NOME" | tr '[:upper:]' '[:lower:]')"
-if [[ ( "$TIPO" == "web" || "$TIPO" == "site" || "$TIPO" == "api" ) && ! "$PKG_NOME" =~ ^[a-z0-9] ]]; then
+if [[ ( "$TIPO" == "web" || "$TIPO" == "site" || "$TIPO" == "api" || "$TIPO" == "app-expo" ) && ! "$PKG_NOME" =~ ^[a-z0-9] ]]; then
   echo "Nome inválido para --tipo $TIPO: $NOME (precisa começar com letra ou número)" >&2
   exit 2
 fi
@@ -99,7 +101,7 @@ shopt -u dotglob
 # Remove somente caches e saídas reproduzíveis do projeto recém-copiado.
 # A busca é recursiva (inclusive em workspaces) e não segue symlinks.
 find "$DEST" -type d \( \
-  -name node_modules -o -name .next -o -name out -o -name dist -o -name build \
+  -name node_modules -o -name .expo -o -name .next -o -name out -o -name dist -o -name build \
   -o -name coverage -o -name .lighthouseci -o -name .pytest_cache \
   -o -name .mypy_cache -o -name .ruff_cache -o -name .cache \
   -o -name __pycache__ -o -name .turbo -o -name .parcel-cache \
@@ -171,12 +173,13 @@ done < <(find "$DEST" -type f ! -path '*/.git/*' ! -path '*/node_modules/*' -pri
 # Vale para package.json e para o package-lock.json (name e packages[""].name),
 # senão o lockfile fica incoerente até o primeiro npm install.
 if [[ -f "$DEST/package.json" ]]; then
-  python3 - "$DEST" "$PKG_NOME" <<'PY'
+  python3 - "$DEST" "$PKG_NOME" "$NOME" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 dest, nome = Path(sys.argv[1]), sys.argv[2]
+nome_exibicao = sys.argv[3]
 pkg = dest / "package.json"
 dados = json.loads(pkg.read_text(encoding="utf-8"))
 dados["name"] = nome
@@ -188,6 +191,15 @@ if lock.is_file():
     if "" in dados.get("packages", {}):
         dados["packages"][""]["name"] = nome
     lock.write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+app_json = dest / "app.json"
+if app_json.is_file():
+    dados = json.loads(app_json.read_text(encoding="utf-8"))
+    expo = dados.get("expo", {})
+    expo["name"] = nome_exibicao
+    expo["slug"] = nome
+    expo["scheme"] = nome
+    dados["expo"] = expo
+    app_json.write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 PY
 fi
 

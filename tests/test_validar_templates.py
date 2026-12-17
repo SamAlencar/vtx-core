@@ -85,8 +85,8 @@ class TestValidarTemplates(unittest.TestCase):
             promover_perfil_cliente_alto(cliente)
             self.assertEqual(validar(cliente), [])
 
-    def test_perfil_cliente_alto_operacao_recebe_contratos_nos_quatro_esqueletos(self):
-        for tipo in ("python", "api", "site", "web"):
+    def test_perfil_cliente_alto_operacao_recebe_contratos_nos_cinco_esqueletos(self):
+        for tipo in ("python", "api", "site", "web", "app-expo"):
             with self.subTest(tipo=tipo), TemporaryDirectory() as tmp:
                 projeto = Path(tmp) / tipo
                 gerar_projeto(projeto, tipo)
@@ -216,7 +216,7 @@ class TestValidarTemplates(unittest.TestCase):
                     erros,
                 )
 
-    def test_documentos_condicionais_ausentes_sao_rejeitados_nos_quatro_esqueletos(self):
+    def test_documentos_condicionais_ausentes_sao_rejeitados_nos_cinco_esqueletos(self):
         cenarios = (
             (
                 "risco alto",
@@ -234,7 +234,7 @@ class TestValidarTemplates(unittest.TestCase):
                 "docs/suporte.md",
             ),
         )
-        for tipo in ("python", "api", "site", "web"):
+        for tipo in ("python", "api", "site", "web", "app-expo"):
             with self.subTest(tipo=tipo), TemporaryDirectory() as tmp:
                 projeto = Path(tmp) / tipo
                 gerar_projeto(projeto, tipo)
@@ -269,8 +269,8 @@ class TestValidarTemplates(unittest.TestCase):
 
                 perfil_path.write_text(perfil_original, encoding="utf-8")
 
-    def test_bloco_condicional_ausente_e_rejeitado_nos_quatro_esqueletos(self):
-        for tipo in ("python", "api", "site", "web"):
+    def test_bloco_condicional_ausente_e_rejeitado_nos_cinco_esqueletos(self):
+        for tipo in ("python", "api", "site", "web", "app-expo"):
             with self.subTest(tipo=tipo), TemporaryDirectory() as tmp:
                 projeto = Path(tmp) / tipo
                 gerar_projeto(projeto, tipo)
