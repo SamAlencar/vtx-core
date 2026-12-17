@@ -29,7 +29,8 @@ class TestConfirmacaoConfiavelVTX154(unittest.TestCase):
             "origemSupabase",
             "loopback",
             'redirect: "error"',
-            "getReader()",
+            "getReader",
+            "instanceof ArrayBuffer",
             "content-type inválido",
             "resposta inválida da confirmação de upload",
             "lido uma única vez",
@@ -48,6 +49,7 @@ class TestConfirmacaoConfiavelVTX154(unittest.TestCase):
             "acima do teto do bucket",
             "fora do contrato de uma linha",
             "normalizado sem ecoar",
+            "variantes da resposta injetada",
         ):
             self.assertIn(trecho, fonte)
 
