@@ -65,12 +65,12 @@ que são decisão A2 de Samuel junto com VTX-172 e VTX-250.
 ## Evidência executada
 
 - `python3 -m unittest discover -s tests -p 'test_mesclar_pr.py'`:
-  35 testes, OK (13 novos: exigência sem allowlist, valor inválido,
+  36 testes, OK (14 novos: exigência sem allowlist, valor inválido,
   exigência com allowlist, allowlist só com autor, review formal
   aprovado de revisor/outra identidade/commit antigo/dispensado,
   mudanças necessárias formal depois da aprovação e o inverso,
   comentário editado por último, PR sensível com review formal sem e
-  com aval delegado). Stub de `gh` no PATH, sem rede e sem conta real.
+  com aval delegado; review COMMENTED com texto de veredito recusado). Stub de `gh` no PATH, sem rede e sem conta real.
 - `bash -n scripts/mesclar_pr.sh`: OK. O script mantém o modo
   executável; a escrita é por lote da API com modo declarado e o diff
   do PR deve ser conferido na revisão.
