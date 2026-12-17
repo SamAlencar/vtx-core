@@ -1,7 +1,6 @@
 import unittest
 from pathlib import Path
 
-
 RAIZ = Path(__file__).resolve().parents[1]
 JURIDICO = RAIZ / "projects/plataforma-projetos/docs/juridico"
 
