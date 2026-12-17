@@ -540,6 +540,24 @@ tarefas:
       novas. ROADMAP somente pelo gerador oficial. Sem A2
       executado, custo, publicação, conta nova, segredo ou dado
       real. Produtor não mescla nem revisa o próprio PR.
+      Endurecimento fail-closed sobre a main f482dd2c (único PR
+      aberto #668 VTX-305, não tocado): o .gitignore do esqueleto
+      não ignorava as credenciais de assinatura/serviços geradas
+      pelo build de preview EAS com credenciais locais
+      (credentials.json, *.jks, *.keystore, *.p8, *.p12,
+      *.mobileprovision, google-services.json,
+      GoogleService-Info.plist), protegidas só pela instrução do
+      README. Padrões adicionados com teste de contrato, esqueleto
+      1.0.1 (VERSION, changelogs e inventário) e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-203-endurecimento-credenciais-2026-12-17.md.
+      Parcial nomeada inalterada: demanda real de cliente de app
+      (Samuel/comercial) e build de preview EAS em conta real com
+      aprovação A2 (Samuel). Sem A2 executada, custo, publicação,
+      conta nova, segredo ou dado real ou pessoal.
+      Revisão independente: variantes de caixa, *.pfx/*.pkcs12,
+      *.provisionprofile e JSON de conta de serviço também ignorados;
+      sincronização pós-PR #668 em união sem reversão.
   - id: VTX-158
     titulo: "Páginas públicas de portfólio com SEO"
     area: "Engenharia"
