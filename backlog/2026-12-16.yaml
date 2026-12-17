@@ -1690,3 +1690,26 @@ tarefas:
       aceite integral e evidência. Evidência em
       docs/evidencias/vtx-051-piloto-antecipado-2026-12-16.md.
       ROADMAP regenerado pelo gerador oficial.
+
+  - id: VTX-258
+    titulo: "Runbook de incidentes do núcleo e do painel"
+    area: "Operação"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação do mestre em 2026-12-16: a VTX-258 já estava
+      concluída no status efetivo pelo diário de 2026-12-15, com
+      aceite documental evidenciado (runbook
+      knowledge/operacao/incidentes.md com matriz SEV-1 a SEV-4,
+      triagem, contenção, escalação ao Samuel, comunicação,
+      recuperação, encerramento e pós-morte; quatro cenários com
+      responsável, primeiro passo, condição de escalação, critério
+      de recuperação/encerramento e exemplo de registro sanitizado;
+      modelo YAML no runbook; teste de contrato
+      tests/test_vtx258_incidentes.py; evidência em
+      docs/evidencias/vtx-258-runbook-incidentes-2026-12-15.md).
+      O mestre ainda dizia "a fazer" só pela dependência da
+      VTX-249, fechada no PR #600 (A2-2026-010). Limite nomeado
+      fora do aceite: eficácia operacional não ensaiada em
+      exercício autorizado; nenhum incidente real criado.
+      ROADMAP regenerado pelo gerador oficial. Produtor não mescla.

@@ -2825,12 +2825,12 @@ tarefas:
   fase: F3
   area: Operação
   prioridade: 20
-  status: a fazer
+  status: concluído
   tamanho: P
   entregavel: knowledge/operacao/incidentes.md + modelo de registro de incidente
   depende_de:
   - VTX-249
-  notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-05. Cenários: painel parado, CI quebrado, segredo vazado e conta bloqueada. Completar com níveis de severidade, triagem, contenção, escalação ao Samuel, comunicação, recuperação, encerramento e pós-morte; relacionar severidade ao impacto e registrar tempos observados. Aceite: cada cenário tem responsável, primeiro passo, condição de escalação, critério de recuperação/encerramento e exemplo de registro sem segredo ou dado pessoal.'
+  notas: 'Origem: análise de lacunas aprovada em 12/12/2026 e auditoria documental registrada no PR #154 (13/12/2026), achado A-05. Cenários: painel parado, CI quebrado, segredo vazado e conta bloqueada. Completar com níveis de severidade, triagem, contenção, escalação ao Samuel, comunicação, recuperação, encerramento e pós-morte; relacionar severidade ao impacto e registrar tempos observados. Aceite: cada cenário tem responsável, primeiro passo, condição de escalação, critério de recuperação/encerramento e exemplo de registro sem segredo ou dado pessoal. Concluída com evidência: aceite documental registrado no diário de 2026-12-15 (runbook knowledge/operacao/incidentes.md, modelo de registro, teste de contrato tests/test_vtx258_incidentes.py e evidência docs/evidencias/vtx-258-runbook-incidentes-2026-12-15.md); mestre reconciliado em 2026-12-16 após o fechamento da dependência VTX-249 (PR #600, A2-2026-010). Limite nomeado fora do aceite: eficácia operacional não ensaiada em exercício autorizado.'
 
 - id: VTX-259
   titulo: 'Atualização automática de dependências'
