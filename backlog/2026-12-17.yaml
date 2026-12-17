@@ -171,9 +171,7 @@ tarefas:
       atos de aprovação, e a revisão independente do aceite completo.
       ROADMAP sem diff esperado: status e contagem inalterados (36
       pendentes), regeneração só pelo gerador oficial. Sem A2, custo,
-      publicação, segredo ou dado real/pessoal. Produtor não mescla
-      PR #698 aberto para esta reconciliação, HEAD inicial 98e23bc69900febb43272dfa4b58d11e74955eba;
-      aguarda CI e revisão independente. Produtor não mescla nem
+      publicação, segredo ou dado real/pessoal. Produtor não mescla nem
       revisa o próprio PR.
   - id: VTX-118
     titulo: "Interface web: ferramentas e conexões por projeto"
@@ -587,9 +585,11 @@ tarefas:
       operacional segue bloqueada até a decisão de continuar.
       ROADMAP sem alteração: status permanece em andamento e a
       contagem de pendentes não muda; qualquer geração é somente
-      pelo gerador oficial. Sem A2 novo, custo, publicação,
-      segredo ou dado real nesta execução. Produtor não mescla
-      nem revisa o próprio PR.
+      pelo gerador oficial. PR #698 aberto para esta reconciliação;
+      CI integral e veredito técnico em comentário aguardados (a
+      conta conectada coincide com a autora, sem review formal).
+      Sem A2 novo, custo, publicação, segredo ou dado real nesta
+      execução. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-161
     titulo: "Programa alpha com 5 a 10 projetistas"
     area: "Validação"
