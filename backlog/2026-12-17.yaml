@@ -1229,6 +1229,34 @@ tarefas:
       em outra grafia/HEAD antiga antes da atual fechados no mesmo
       portão com regressões sintéticas; VTX-227 segue parcial
       nomeada, pendência dono Samuel inalterada.
+      Endurecimento posterior em 2026-12-17 sobre a main de823e97,
+      sem duplicar revisores #691-#694, produtores VTX-252/VTX-187,
+      frentes do ChatGPT VTX-203/261/062/292/279/285/305/306/308 nem
+      revisor dedicado: sondagem sintética reproduziu, sem allowlist,
+      veredito liberador do próprio autor e de terceiro qualquer
+      contando na fase atual, bloqueio explícito sem negrito, com
+      negrito só no valor, em cabeçalho/checkbox/tabela/HTML, após
+      citação em lista ou com invisível/BOM partindo a palavra sendo
+      ignorado atrás de aprovação anterior, etiqueta sensível em
+      outra caixa sem exigir o aval delegado e PR em rascunho ou com
+      base fora da main passando pelo portão. Correção fail-closed em
+      scripts/mesclar_pr.sh (sem allowlist só o executor autenticado
+      distinto do autor libera; bloqueio normalizado e amplo, com
+      sinal só de HEAD antiga ainda ignorado; etiqueta sem caixa;
+      isDraft/baseRefName conferidos), AGENTS.md e
+      porta-para-producao.md §1 alinhados, 4 testes novos sintéticos
+      com stub gh (50 no arquivo) e evidência com declaração de reuso
+      em docs/evidencias/vtx-227-identidade-fase-atual-2026-12-17.md.
+      Mestre e diário mantêm em andamento; ROADMAP sem diff esperado,
+      paridade do gerador no gate qualidade. Falta só o ato A2 de
+      Samuel, com VTX-172/250: criar/configurar a identidade do
+      revisor, definir VTX_REVISOR_LOGINS e
+      VTX_EXIGIR_IDENTIDADE_REVISOR=1 no ambiente do verificador,
+      evidência real de aceite/recusa e só depois a trava do ruleset.
+      Sem A2 executado, custo, conta nova, segredo, dado pessoal ou
+      real, publicação ou mudança administrativa. Classe sensível:
+      etiqueta precisa do Samuel. Produtor não mescla nem revisa o
+      próprio PR.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
