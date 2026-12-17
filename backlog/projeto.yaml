@@ -3150,9 +3150,9 @@ tarefas:
   fase: F9
   area: Integração VS Code
   prioridade: 44
-  status: a fazer
+  status: aguardando
   entregavel: .vscode/mcp.json
-  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite: Um servidor somente-leitura adotado pelo catálogo, com pin, riscos e remoção registrados; credencial nova é A2.'
+  notas: 'Origem: análise plug and play aprovada pelo Samuel em 12/12/2026. Aceite original: um servidor somente-leitura adotado pelo catálogo, com pin, riscos e remoção registrados; credencial nova é A2. Decisão registrada de Samuel em 2026-12-14 (A2-2026-002): MCP permanece vazio, então nenhum servidor é adotado sem decisão nova dele. Parcial nomeada em 2026-12-17 sobre a main ab5eb598: pacote executável sem A2 entregue inteiro — estado vazio travado por scripts/validar_mcp.py (fail-closed sobre .vscode/mcp.json, templates/projeto/.vscode/mcp.json e disableAllMcpServers dos ambientes de nuvem), teste de contrato tests/test_vtx282_mcp_vazio.py, registro de portão de adoção (A2, auditoria, pin exato, somente-leitura demonstrado, riscos, remoção) em knowledge/templates/vscode/README.md e evidência em docs/evidencias/vtx-282-mcp-vazio-2026-12-17.md. Status aguardando: falta Samuel decidir adotar um servidor somente-leitura concreto (A2, com pin/riscos/remoção e credencial se houver) ou encerrar o aceite mantendo o MCP vazio em definitivo; sem essa decisão a VTX-282 não fecha. Sem custo, dependência paga, segredo, dado pessoal, publicação ou mudança administrativa.'
 - id: VTX-283
   tamanho: M
   titulo: 'Onboarding de agente novo em 10 minutos'
