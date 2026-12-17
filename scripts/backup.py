@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -164,6 +165,8 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
     if espelho.is_symlink():
         raise RuntimeError(f"Destino do espelho é link simbólico: {repositorio.nome}.")
     if espelho.exists():
+        if (espelho / "HEAD").is_symlink() or (espelho / "config").is_symlink():
+            raise RuntimeError(f"HEAD/config do espelho é link simbólico: {repositorio.nome}.")
         if not (espelho / "HEAD").is_file() or not (espelho / "config").is_file():
             raise RuntimeError(f"Destino existe mas não é um repositório Git: {repositorio.nome}.")
         remoto = executar(["git", "remote", "get-url", "origin"], cwd=espelho)
@@ -269,11 +272,19 @@ def aplicar_retencao(
     Arquivos com nome não reconhecido são preservados e listados."""
     reconhecidos: list[tuple[str, datetime]] = []
     nao_reconhecidos: list[str] = []
+    agora = datetime.now(UTC)
     for arquivo in sorted(destino.glob(f"{nome}-*.bundle")):
         instante = _instante_snapshot(nome, arquivo.name)
         # Link simbólico (inclusive pendurado) não é snapshot: não conta
         # como mais recente nem autoriza apagar os bundles reais antigos.
-        if instante is None or arquivo.is_symlink() or not arquivo.is_file():
+        # Bundle datado no futuro também não: como referência da janela
+        # GFS ele empurraria todos os snapshots reais para fora da
+        # retenção e autorizaria apagar o histórico inteiro. Preservado
+        # e listado como não reconhecido, sem contar nem ser apagado.
+        if (
+            instante is None or instante > agora
+            or arquivo.is_symlink() or not arquivo.is_file()
+        ):
             nao_reconhecidos.append(arquivo.name)
         else:
             reconhecidos.append((arquivo.name, instante))
@@ -319,6 +330,51 @@ def _instante_relatorio(arquivo: str) -> datetime | None:
         return None
 
 
+def _bundle_git_valido(caminho: Path) -> bool:
+    """Cabeçalho de bundle Git real (v2/v3) com ao menos uma ref e o
+    packfile logo após a linha em branco. Hash confere o conteúdo com o
+    relatório, mas relatório e arquivo forjados juntos (zeros com o
+    SHA-256 certo) não provam snapshot restaurável algum."""
+    try:
+        with caminho.open("rb") as arquivo:
+            if arquivo.readline(64) not in (b"# v2 git bundle\n", b"# v3 git bundle\n"):
+                return False
+            refs = 0
+            lidos = 0
+            while True:
+                linha = arquivo.readline(4096)
+                lidos += len(linha)
+                if not linha or lidos > 16 * 1024 * 1024 or len(linha) == 4096:
+                    return False
+                if linha == b"\n":
+                    break
+                texto = linha.decode("ascii").rstrip("\n")
+                if texto.startswith("@") or texto.startswith("-"):
+                    continue
+                sha, _, ref = texto.partition(" ")
+                if (
+                    not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", sha)
+                    or not (ref == "HEAD" or ref.startswith("refs/"))
+                    or any(c.isspace() or ord(c) < 32 for c in ref)
+                ):
+                    return False
+                refs += 1
+            return refs >= 1 and arquivo.read(4) == b"PACK"
+    except (OSError, UnicodeDecodeError):
+        return False
+
+
+def _metrica_valida(valor: object, *, aceita_nulo: bool = False) -> bool:
+    if valor is None:
+        return aceita_nulo
+    return (
+        not isinstance(valor, bool)
+        and isinstance(valor, (int, float))
+        and math.isfinite(valor)
+        and valor >= 0
+    )
+
+
 def verificar_saude(
     destino: Path,
     esperados: list[str] | None = None,
@@ -337,7 +393,11 @@ def verificar_saude(
     instante não canônico/sem fuso, campo divergente do carimbo do nome
     do arquivo, bundle como link simbólico, tamanho não inteiro ou
     SHA-256 ausente/divergente alertam (relatório antigo sem hash alerta
-    até a próxima execução gravar o hash).
+    até a próxima execução gravar o hash). Bundle sem cabeçalho de bundle
+    Git com ref e packfile, refs/métricas fora do formato que o script
+    grava, nome duplicado só por caixa e relatório com nome não
+    reconhecido também alertam: evidência forjada em conjunto não é
+    saúde.
     """
     if not math.isfinite(idade_maxima_horas) or idade_maxima_horas <= 0:
         raise ValueError("Idade máxima deve ser positiva.")
@@ -370,6 +430,16 @@ def verificar_saude(
         ),
         reverse=True,
     )
+    nao_reconhecidos = [
+        arquivo.name
+        for arquivo in destino.glob("relatorio-backup-*.json")
+        if _instante_relatorio(arquivo.name) is None
+    ]
+    if nao_reconhecidos:
+        alertar(
+            None, "relatorio_nao_reconhecido",
+            "Há relatório com nome fora do padrão no destino; evidência não reconhecida não é ignorada.",
+        )
     if not relatorios:
         alertar(None, "sem_relatorio", "Nenhum relatório de backup reconhecido no destino.")
         return resultado
@@ -422,6 +492,7 @@ def verificar_saude(
         )
 
     por_nome: dict[str, dict[str, object]] = {}
+    caixas: set[str] = set()
     for item in itens:
         if (
             not isinstance(item, dict)
@@ -431,9 +502,10 @@ def verificar_saude(
             alertar(None, "relatorio_item_invalido", "Item do relatório malformado ou com nome inválido.")
             continue
         nome_item = str(item["nome"])
-        if nome_item in por_nome:
+        if nome_item in por_nome or nome_item.casefold() in caixas:
             alertar(nome_item, "repositorio_duplicado", "Repositório repetido no relatório; duplicidade não esconde falha.")
             continue
+        caixas.add(nome_item.casefold())
         por_nome[nome_item] = item
     nomes = sorted(set(esperados or []) | set(por_nome))
     resumo: list[dict[str, object]] = []
@@ -451,6 +523,16 @@ def verificar_saude(
             "restauracao",
         ) != "validada":
             alertar(nome, "integridade_nao_registrada", "Sem integridade/restauração validada.")
+        refs = item.get("refs")
+        ultimo_dado = item.get("ultimo_dado_recuperavel_em")
+        if (
+            isinstance(refs, bool) or not isinstance(refs, int) or refs < 1
+            or not _metrica_valida(item.get("rto_observado_segundos"))
+            or not _metrica_valida(item.get("duracao_segundos"))
+            or not _metrica_valida(item.get("rpo_observado_segundos"), aceita_nulo=True)
+            or (ultimo_dado is not None and _instante_canonico(ultimo_dado) is None)
+        ):
+            alertar(nome, "metricas_inconsistentes", "Refs/métricas fora do formato gravado pelo script.")
         snapshot = item.get("snapshot")
         if not isinstance(snapshot, str) or _instante_snapshot(nome, snapshot) is None:
             alertar(nome, "snapshot_nao_reconhecido", "Snapshot do relatório fora do padrão.")
@@ -469,6 +551,8 @@ def verificar_saude(
                 alertar(nome, "bundle_sem_hash", "Relatório sem SHA-256 do bundle; execute o backup de novo.")
             elif not hmac.compare_digest(hash_registrado, _sha256_arquivo(arquivo)):
                 alertar(nome, "bundle_hash_divergente", "Conteúdo do bundle difere do SHA-256 do relatório.")
+            if not _bundle_git_valido(arquivo):
+                alertar(nome, "bundle_formato_invalido", "Bundle sem cabeçalho Git com ref e packfile; hash certo não prova snapshot.")
         snapshot_em = _instante_canonico(item.get("snapshot_em"))
         if snapshot_em is None:
             alertar(nome, "snapshot_sem_data", "Snapshot sem instante canônico registrado.")
@@ -510,12 +594,22 @@ def gravar_relatorio(destino: Path, relatorio: dict[str, object]) -> Path:
     instante = datetime.now(UTC)
     carimbo = instante.strftime("%Y%m%dT%H%M%S.%fZ")
     final = destino / f"relatorio-backup-{carimbo}.json"
-    temporario = destino / f".{final.name}.tmp"
-    temporario.write_text(
-        json.dumps(relatorio, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
+    # Temporário com nome imprevisível criado com O_EXCL: um link
+    # simbólico plantado no destino não redireciona a escrita do
+    # relatório para fora dele, e o link final nunca sobrescreve um
+    # relatório já existente com o mesmo carimbo.
+    descritor, nome_temporario = tempfile.mkstemp(
+        dir=destino, prefix=f".{final.name}.", suffix=".tmp",
     )
-    temporario.replace(final)
+    temporario = Path(nome_temporario)
+    try:
+        with os.fdopen(descritor, "w", encoding="utf-8") as arquivo:
+            arquivo.write(json.dumps(relatorio, ensure_ascii=False, indent=2) + "\n")
+            arquivo.flush()
+            os.fsync(arquivo.fileno())
+        os.link(temporario, final)
+    finally:
+        temporario.unlink(missing_ok=True)
     return final
 
 

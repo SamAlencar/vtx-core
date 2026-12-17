@@ -1,0 +1,96 @@
+# VTX-251 — segundo endurecimento fail-closed: evidência forjada e retenção (parcial nomeada, 2026-12-17)
+
+## Estado reverificado
+
+Sobre a `main` `be5eecb5` do `vtx-core`, com os PRs #689 (VTX-117) e #691
+(VTX-149) abertos em áreas disjuntas: mestre `em andamento`, entregável
+`knowledge/operacao/backup-e-restauracao.md + script de espelho + registro
+de ensaio`, sem dependências, diário de 2026-12-17 com uma entrada
+`em andamento`, ROADMAP lista a tarefa e a decisão A2-2026-002 já fixou
+espelho privado gratuito. Pendências com dono Samuel inalteradas:
+manifesto real, destino externo independente (criar repositório/conta ou
+mudar visibilidade é dele), metas de RPO/RTO por classe, ativação das
+classes B–E com evidência própria e restauração operacional completa
+documentada com desvios. Nenhuma A2 executada, custo, conta, publicação,
+segredo, dado real/pessoal ou mudança administrativa; só sintético.
+
+## Declaração de reuso
+
+- Reaproveitado: `scripts/backup.py` já mesclado (espelho, bundle,
+  retenção GFS, `--verificar` com `bundle_sha256`, JSON estrito,
+  consistência carimbo × campos), a fixture sintética de
+  `tests/test_backup.py` e o documento operacional. Nenhuma cópia de
+  mecanismo de outra tarefa; o padrão de nome/carimbo e o hash existentes
+  foram estendidos no mesmo módulo.
+- Novo: guarda de bundle datado no futuro na retenção, gravação do
+  relatório por temporário imprevisível `O_EXCL` com link final sem
+  sobrescrita, recusa de `HEAD`/`config` do espelho como link simbólico e
+  validação de formato Git do bundle, refs/métricas, duplicidade por
+  caixa e relatório não reconhecido no `--verificar`. Só stdlib
+  (`os`/`tempfile`/`re` já usados pelo script).
+
+## Sondagem adversarial sintética (antes da correção)
+
+1. Retenção aplicada com um bundle datado 10 anos no futuro ao lado de
+   bundles reais de 1/40/80 dias: o futuro virou a referência da janela
+   GFS e **todos** os bundles reais foram apagados, restando só o futuro.
+2. Relatório gravado com temporário de nome previsível: link simbólico
+   plantado nesse nome fez a escrita sobrescrever arquivo fora do
+   destino e o relatório final nasceu como link simbólico.
+3. Bundle de zeros com tamanho e SHA-256 certos gravados no relatório,
+   `refs: 0` e métricas ausentes/negativas: `--verificar` declarou
+   `saudavel=true` — evidência forjada em conjunto passava.
+4. Relatório `relatorio-backup-lixo.json` ao lado de evidência saudável
+   era ignorado, e nome duplicado só por caixa (`Teste`/`teste`) não
+   alertava duplicidade.
+5. `config` do espelho como link simbólico para fora do destino era
+   seguido sem recusa na execução seguinte.
+
+## Correção
+
+- `aplicar_retencao`: bundle com carimbo no futuro é preservado e
+  listado em `nao_reconhecidos_preservados`, sem contar como mais
+  recente nem ser apagado — como o link simbólico já era tratado.
+- `gravar_relatorio`: temporário com nome imprevisível criado por
+  `mkstemp` (`O_EXCL`, modo restrito), `fsync` e `os.link` para o nome
+  final, que falha sem sobrescrever relatório existente; temporário
+  removido ao fim, inclusive em erro.
+- `espelhar`: `HEAD`/`config` do espelho como link simbólico recusam a
+  execução antes de qualquer operação Git no espelho.
+- `verificar_saude`: bundle precisa de cabeçalho `# v2/# v3 git bundle`,
+  ao menos uma ref válida (`HEAD` ou `refs/...`, sem controle/espaço) e
+  packfile (`PACK`) após a linha em branco, senão
+  `bundle_formato_invalido`; `refs` inteiro positivo e métricas
+  RPO/RTO/duração/`ultimo_dado_recuperavel_em` no formato gravado, senão
+  `metricas_inconsistentes` (relatório antigo sem os campos alerta até a
+  próxima execução, como já ocorria com o hash); duplicidade só por
+  caixa alerta `repositorio_duplicado`; relatório com nome fora do
+  padrão alerta `relatorio_nao_reconhecido`.
+- Documento operacional e INDEX atualizados com as regras acima.
+
+## Evidência
+
+- Regressões sintéticas novas em `tests/test_backup.py` (retenção com
+  bundle no futuro, gravação sem seguir link nem sobrescrever,
+  evidência forjada em conjunto, `config` do espelho como link) e
+  fixture saudável agora com bundle em formato Git e métricas completas:
+  28/28 testes do arquivo verdes localmente.
+- Ensaio sintético pela CLI com repositório descartável: backup saída 0
+  e `--verificar` saudável saída 0 com o bundle real gerado pelo script.
+- Variantes conferidas na sondagem: bundle v3 com capability e
+  pré-requisito passa; sem packfile, sem refs ou ref com caractere de
+  controle alertam; `refs` booleano, RPO textual e instante sem fuso
+  alertam `metricas_inconsistentes`.
+- Ruff indisponível no ambiente do produtor e suíte completa não
+  executada localmente (declarado; CI integral na HEAD exata do PR).
+  ROADMAP sem diff esperado (status, título e entregável inalterados),
+  paridade do gerador a conferir no gate de qualidade.
+
+## Limites
+
+O monitoramento continua provando só o destino informado: não prova
+destino externo/independente nem substitui o ensaio de restauração.
+Manifesto real, destino externo, metas RPO/RTO por classe, classes B–E e
+restauração operacional completa seguem com Samuel. VTX-251 permanece
+parcial nomeada, não concluída. Produtor não revisa nem mescla o próprio
+PR.

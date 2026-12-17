@@ -1311,6 +1311,45 @@ tarefas:
       inalterados), paridade do gerador a conferir na revisão. Sem A2
       executada, custo, conta, publicação, segredo, dado real/pessoal ou
       administrativa. Produtor não mescla nem revisa o próprio PR.
+      Segundo endurecimento fail-closed (parcial nomeada, não concluída)
+      sobre a main be5eecb5 (sincronizado em união sem reversão com a
+      main 238f6970 após o merge do #689/VTX-117 durante a produção),
+      sem duplicar os PRs #689/VTX-117 e
+      #691/VTX-149 em revisão, os produtores VTX-081/VTX-300 desta rodada
+      nem as frentes ChatGPT. Reverificação pela API: mestre em
+      andamento, entregável documento + script de espelho + registro de
+      ensaio, sem dependências, esta entrada única no diário, ROADMAP
+      lista a tarefa e A2-2026-002 fixou espelho privado gratuito.
+      Restante executável real entregue: sondagem adversarial sintética
+      reproduziu retenção aplicada apagando todos os bundles reais com
+      um bundle datado no futuro como referência da janela GFS,
+      relatório gravado seguindo link simbólico plantado no temporário
+      previsível e sobrescrevendo arquivo fora do destino, bundle de
+      zeros com tamanho e SHA-256 forjados em conjunto e refs/métricas
+      inválidas declarado saudável pelo --verificar, relatório com nome
+      não reconhecido ignorado, duplicidade só por caixa sem alerta e
+      config do espelho como link simbólico seguido. Correção no mesmo
+      scripts/backup.py: bundle no futuro preservado como não
+      reconhecido na retenção, relatório por temporário imprevisível
+      O_EXCL com link final sem sobrescrita, HEAD/config do espelho
+      como link recusados e formato Git do bundle (cabeçalho v2/v3, ref
+      e packfile), refs/métricas, duplicidade por caixa e relatório não
+      reconhecido alertando; documento operacional, INDEX e evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-251-endurecimento-evidencia-2026-12-17.md,
+      4 testes novos (28/28 local) e ensaio sintético pela CLI (backup
+      e verificar saudáveis, saída 0). Ruff indisponível no ambiente do
+      produtor e suíte completa não executada localmente (declarado; CI
+      integral na HEAD exata). Pendências nomeadas dono Samuel
+      inalteradas: manifesto real e destino externo independente
+      (espelho privado gratuito já decidido, sem custo novo), metas de
+      RPO/RTO por classe, ativação das classes B–E com evidência própria
+      e restauração operacional completa documentada com desvios.
+      ROADMAP sem diff esperado (status, título e entregável
+      inalterados), paridade do gerador a conferir na revisão. Sem A2
+      executada, custo, conta, publicação, segredo, dado real/pessoal ou
+      mudança administrativa. Produtor não mescla nem revisa o próprio
+      PR.
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
     area: "Integração Cursor"
