@@ -1,0 +1,196 @@
+"""VTX-147: testes do runner de agente (Docker simulado; CI roda o real)."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import sandbox_agente
+import sandbox_codigo
+
+DIGEST = "python@sha256:" + "a" * 64
+CONTAINER_ID = "b" * 64
+COMANDO = ["/usr/bin/python3", "/workspace/agente.py"]
+
+
+class TestSandboxAgente(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.worktree = Path(self.temporary.name) / "worktree-descartavel"
+        self.worktree.mkdir()
+        (self.worktree / "agente.py").write_text("print('ok')\n", encoding="utf-8")
+        (self.worktree / "tarefa.txt").write_text("tarefa\n", encoding="utf-8")
+
+    def _docker_simulado(self, calls):
+        def run(command, **kwargs):
+            calls.append(command)
+            if command[1] == "info":
+                return subprocess.CompletedProcess(command, 0)
+            if command[1:3] == ["image", "inspect"]:
+                return subprocess.CompletedProcess(
+                    command,
+                    0,
+                    stdout=f"sha256:{'c' * 64} {json.dumps([DIGEST])}".encode(),
+                )
+            if command[1] == "run":
+                cidfile = Path(
+                    next(
+                        arg.split("=", 1)[1]
+                        for arg in command
+                        if arg.startswith("--cidfile=")
+                    )
+                )
+                cidfile.write_text(CONTAINER_ID, encoding="ascii")
+                return subprocess.CompletedProcess(command, 0)
+            if command[1:3] == ["rm", "--force"]:
+                return subprocess.CompletedProcess(command, 0)
+            self.fail(f"comando Docker inesperado: {command}")
+
+        return run
+
+    def test_executa_agente_so_no_worktree_gravavel_e_limpa_container(self):
+        calls = []
+        with patch(
+            "sandbox_codigo.subprocess.run", side_effect=self._docker_simulado(calls)
+        ):
+            code = sandbox_agente.executar_agente(self.worktree, DIGEST, COMANDO)
+        self.assertEqual(code, 0)
+        run_command = next(command for command in calls if command[1] == "run")
+        for flag in (
+            "--pull=never",
+            "--network=none",
+            "--read-only",
+            "--cap-drop=ALL",
+            "--security-opt=no-new-privileges:true",
+            "--log-driver=none",
+            "--ipc=private",
+            "--cgroupns=private",
+            "nofile=256:256",
+            "fsize=67108864:67108864",
+            "core=0:0",
+            "--env=HOME=/tmp",
+            "--env=PATH=/usr/bin:/bin",
+            "--pids-limit=128",
+            "--memory=1g",
+            "--memory-swap=1g",
+            "--shm-size=64m",
+            "--cpus=2",
+            "--user=65532:65532",
+            "/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777",
+            "--workdir=/workspace",
+            "--entrypoint=/usr/bin/python3",
+        ):
+            self.assertIn(flag, run_command)
+        mounts = [arg for arg in run_command if arg.startswith("type=bind,")]
+        self.assertEqual(
+            mounts,
+            [f"type=bind,src={self.worktree.resolve()},dst=/workspace"],
+        )
+        self.assertEqual(run_command[-2:], ["sha256:" + "c" * 64, "/workspace/agente.py"])
+        self.assertIn(["docker", "rm", "--force", CONTAINER_ID], calls)
+
+    def test_recusa_segredo_git_symlink_e_especial_antes_do_docker(self):
+        casos = []
+        for nome, preparar in (
+            ("env", lambda d: (d / ".env").write_text("x=1\n", encoding="utf-8")),
+            ("env-exemplo", lambda d: (d / ".env.example").write_text("x=\n", encoding="utf-8")),
+            ("git", lambda d: (d / ".git").mkdir()),
+            ("ssh", lambda d: (d / ".ssh").mkdir()),
+            ("chave", lambda d: (d / "chave.pem").write_text("x\n", encoding="utf-8")),
+            ("symlink", lambda d: (d / "atalho").symlink_to(self.worktree / "tarefa.txt")),
+            # Revisor: gitfile, .envrc e hardlink também falham fechado.
+            ("gitfile", lambda d: (d / ".git").write_text("gitdir: /host/.git\n", encoding="utf-8")),
+            ("envrc", lambda d: (d / ".envrc").write_text("export X=1\n", encoding="utf-8")),
+            ("hardlink", lambda d: os.link(self.worktree / "tarefa.txt", d / "copia.txt")),
+        ):
+            copia = Path(self.temporary.name) / f"copia-{nome}"
+            copia.mkdir()
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            preparar(copia)
+            casos.append(copia)
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for copia in casos:
+                with self.subTest(copia=copia.name):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+        docker.assert_not_called()
+
+    def test_recusa_caminho_com_virgula_antes_do_docker(self):
+        # Vírgula separa opções do --mount e poderia injetar um segundo src.
+        copia = Path(self.temporary.name) / "copia,src=etc"
+        copia.mkdir()
+        (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+        docker.assert_not_called()
+
+    def test_recusa_home_vazio_e_comando_inseguro_antes_do_docker(self):
+        vazio = Path(self.temporary.name) / "vazio"
+        vazio.mkdir()
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(Path.home(), DIGEST, COMANDO)
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(vazio, DIGEST, COMANDO)
+            for comando in (
+                [],
+                ["python3", "/workspace/agente.py"],
+                ["/bin/sh", "-c", "echo oi"],
+                ["/usr/bin/python3", "linha\nquebrada"],
+                ["/usr/../bin/python3"],
+            ):
+                with self.subTest(comando=comando):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(
+                            self.worktree, DIGEST, comando
+                        )
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(
+                    self.worktree, DIGEST, COMANDO, timeout_s=901
+                )
+        docker.assert_not_called()
+
+    def test_timeout_remove_container_e_preserva_falha(self):
+        calls = []
+
+        def run(command, **kwargs):
+            if command[1] == "info":
+                return subprocess.CompletedProcess(command, 0)
+            if command[1:3] == ["image", "inspect"]:
+                return subprocess.CompletedProcess(
+                    command,
+                    0,
+                    stdout=f"sha256:{'c' * 64} {json.dumps([DIGEST])}".encode(),
+                )
+            if command[1] == "run":
+                cidfile = Path(
+                    next(
+                        arg.split("=", 1)[1]
+                        for arg in command
+                        if arg.startswith("--cidfile=")
+                    )
+                )
+                cidfile.write_text(CONTAINER_ID, encoding="ascii")
+                raise subprocess.TimeoutExpired(command, 300)
+            if command[1:3] == ["rm", "--force"]:
+                calls.append(command)
+                return subprocess.CompletedProcess(command, 0)
+            self.fail(f"comando Docker inesperado: {command}")
+
+        with patch("sandbox_codigo.subprocess.run", side_effect=run):
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(self.worktree, DIGEST, COMANDO)
+        self.assertIn(["docker", "rm", "--force", CONTAINER_ID], calls)
+
+
+if __name__ == "__main__":
+    unittest.main()

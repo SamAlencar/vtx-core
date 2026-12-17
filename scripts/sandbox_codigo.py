@@ -44,36 +44,20 @@ def _run(
         raise SandboxError("falha ao comunicar com o Docker Engine") from exc
 
 
-def executar(
-    codigo: Path,
-    imagem_digest: str,
-    *,
-    docker_bin: str = "docker",
-    timeout_s: int = 30,
-) -> int:
-    """Executa um único arquivo Python; retorna o exit code do processo isolado."""
+
+def validar_imagem_local(docker_bin: str, imagem_digest: str) -> str:
+    """Confirma o digest no inventário local e retorna o ID imutável.
+
+    O digest pode ser o RepoDigest de imagem vinda de registry ou o ID
+    (hash da configuração) de imagem construída localmente, que não tem
+    RepoDigests. Nos dois casos a execução usa o ID imutável confirmado,
+    com --pull=never: nada é baixado nem resolvido por tag mutável.
+    """
     if not _IMAGE_DIGEST.fullmatch(imagem_digest):
         raise SandboxError("imagem deve ser referenciada por repositório@sha256 imutável")
-    if not 1 <= timeout_s <= 30:
-        raise SandboxError("timeout deve estar entre 1 e 30 segundos")
-
-    source = Path(codigo)
-    if source.is_symlink() or not source.is_file():
-        raise SandboxError("código deve ser arquivo regular, não symlink")
-    with source.open("rb") as stream:
-        payload = stream.read(_MAX_SOURCE_BYTES + 1)
-    if not payload or len(payload) > _MAX_SOURCE_BYTES:
-        raise SandboxError("código vazio ou acima do limite de 1 MiB")
-
     info = _run([docker_bin, "info", "--format", "{{.ServerVersion}}"], timeout=5)
     if info.returncode != 0:
         raise SandboxError("Docker Engine indisponível")
-
-    # O digest pode ser o RepoDigest de imagem vinda de registry ou o ID
-    # (hash da configuração) de imagem construída localmente, que não tem
-    # RepoDigests. Nos dois casos a execução usa o ID imutável confirmado
-    # no inventário local, com --pull=never: nada é baixado nem resolvido
-    # por tag mutável.
     digest = imagem_digest.rsplit("@", 1)[1]
     image_id = ""
     for alvo in (imagem_digest, digest):
@@ -103,6 +87,106 @@ def executar(
             break
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", image_id):
         raise SandboxError("imagem digestada não está disponível localmente")
+    return image_id
+
+
+def flags_isolamento(
+    *,
+    memoria: str,
+    cpus: str,
+    pids: int,
+    tmpfs_mib: int,
+    nofile: int,
+    fsize_bytes: int,
+) -> list[str]:
+    """Perfil restritivo comum aos runners de código e de agente (VTX-147).
+
+    Sem rede, rootfs somente leitura, UID não root, capabilities removidas,
+    no-new-privileges, log do daemon desligado, namespaces de IPC/cgroup
+    privados, ambiente mínimo sem herança do host, swap desligado
+    (memory-swap igual à memória) e /dev/shm limitado. O mount do
+    workspace e o entrypoint são responsabilidade de cada runner.
+    """
+    return [
+        "--pull=never",
+        "--rm",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges:true",
+        "--log-driver=none",
+        "--ipc=private",
+        "--cgroupns=private",
+        "--ulimit",
+        f"nofile={nofile}:{nofile}",
+        "--ulimit",
+        f"fsize={fsize_bytes}:{fsize_bytes}",
+        "--ulimit",
+        "core=0:0",
+        "--env=HOME=/tmp",
+        "--env=PATH=/usr/bin:/bin",
+        "--env=PYTHONNOUSERSITE=1",
+        "--env=PYTHONDONTWRITEBYTECODE=1",
+        f"--pids-limit={pids}",
+        f"--memory={memoria}",
+        f"--memory-swap={memoria}",
+        f"--shm-size={tmpfs_mib}m",
+        f"--cpus={cpus}",
+        "--user=65532:65532",
+        "--tmpfs",
+        f"/tmp:rw,noexec,nosuid,nodev,size={tmpfs_mib}m,mode=1777",
+    ]
+
+
+def executar_container(
+    docker_bin: str, command: list[str], cidfile: Path, *, timeout_s: int
+) -> int:
+    """Roda o contêiner e garante remoção explícita também no timeout."""
+    try:
+        result = _run(command, timeout=timeout_s)
+        return result.returncode
+    finally:
+        # --rm cobre a saída normal; a remoção explícita cobre timeout/interrupção.
+        try:
+            container_id = cidfile.read_text(encoding="ascii").strip()
+        except (OSError, UnicodeError):
+            container_id = ""
+        if _CONTAINER_ID.fullmatch(container_id):
+            try:
+                subprocess.run(
+                    [docker_bin, "rm", "--force", container_id],
+                    check=False,
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                    shell=False,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                # Não mascarar o resultado original; operador deve conferir o daemon.
+                pass
+
+
+def executar(
+    codigo: Path,
+    imagem_digest: str,
+    *,
+    docker_bin: str = "docker",
+    timeout_s: int = 30,
+) -> int:
+    """Executa um único arquivo Python; retorna o exit code do processo isolado."""
+    if not 1 <= timeout_s <= 30:
+        raise SandboxError("timeout deve estar entre 1 e 30 segundos")
+
+    source = Path(codigo)
+    if source.is_symlink() or not source.is_file():
+        raise SandboxError("código deve ser arquivo regular, não symlink")
+    with source.open("rb") as stream:
+        payload = stream.read(_MAX_SOURCE_BYTES + 1)
+    if not payload or len(payload) > _MAX_SOURCE_BYTES:
+        raise SandboxError("código vazio ou acima do limite de 1 MiB")
+
+    image_id = validar_imagem_local(docker_bin, imagem_digest)
 
     with tempfile.TemporaryDirectory(prefix="vtx-sandbox-") as temporary:
         root = Path(temporary)
@@ -119,37 +203,15 @@ def executar(
         command = [
             docker_bin,
             "run",
-            "--pull=never",
-            "--rm",
             f"--cidfile={cidfile}",
-            "--network=none",
-            "--read-only",
-            "--cap-drop=ALL",
-            "--security-opt=no-new-privileges:true",
-            # Sem log do daemon (saida nao confiavel nao vaza nem enche disco),
-            # namespaces de IPC/cgroup privados e tetos de descritores,
-            # tamanho de arquivo e core dump alem dos limites de recurso.
-            "--log-driver=none",
-            "--ipc=private",
-            "--cgroupns=private",
-            "--ulimit",
-            "nofile=64:64",
-            "--ulimit",
-            "fsize=16777216:16777216",
-            "--ulimit",
-            "core=0:0",
-            # Ambiente minimo explicito: nada e herdado do host e variaveis
-            # da imagem nao redirecionam HOME/PATH nem site-packages do usuario.
-            "--env=HOME=/tmp",
-            "--env=PATH=/usr/bin:/bin",
-            "--env=PYTHONNOUSERSITE=1",
-            "--env=PYTHONDONTWRITEBYTECODE=1",
-            "--pids-limit=64",
-            "--memory=256m",
-            "--cpus=1",
-            "--user=65532:65532",
-            "--tmpfs",
-            "/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777",
+            *flags_isolamento(
+                memoria="256m",
+                cpus="1",
+                pids=64,
+                tmpfs_mib=16,
+                nofile=64,
+                fsize_bytes=16777216,
+            ),
             "--mount",
             f"type=bind,src={workspace},dst=/workspace,readonly",
             "--workdir=/workspace",
@@ -157,29 +219,7 @@ def executar(
             image_id,
             "/workspace/main.py",
         ]
-        try:
-            result = _run(command, timeout=timeout_s)
-            return result.returncode
-        finally:
-            # --rm cobre a saída normal; a remoção explícita cobre timeout/interrupção.
-            try:
-                container_id = cidfile.read_text(encoding="ascii").strip()
-            except (OSError, UnicodeError):
-                container_id = ""
-            if _CONTAINER_ID.fullmatch(container_id):
-                try:
-                    subprocess.run(
-                        [docker_bin, "rm", "--force", container_id],
-                        check=False,
-                        stdin=subprocess.DEVNULL,
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        timeout=5,
-                        shell=False,
-                    )
-                except (OSError, subprocess.TimeoutExpired):
-                    # Não mascarar o resultado original; operador deve conferir o daemon.
-                    pass
+        return executar_container(docker_bin, command, cidfile, timeout_s=timeout_s)
 
 
 def main(argv: list[str] | None = None) -> int:

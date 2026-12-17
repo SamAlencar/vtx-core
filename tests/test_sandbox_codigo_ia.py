@@ -27,7 +27,8 @@ class TestSandboxCodigoIA(unittest.TestCase):
         for opcao in (
             "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
             "--security-opt=no-new-privileges:true", "--pids-limit=64",
-            "--memory=256m", "--cpus=1", "--user=65532:65532",
+            "--memory=256m", "--memory-swap=256m", "--shm-size=16m",
+            "--cpus=1", "--user=65532:65532",
             "--tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777", "readonly",
             "timeout --signal=TERM --kill-after=5s 30s", "@sha256:",
         ):
@@ -87,12 +88,18 @@ class TestSandboxCodigoIA(unittest.TestCase):
             with self.subTest(requisito=requisito):
                 self.assertIn(requisito, bloco)
 
-    def test_perfil_agente_permanece_prescritivo_sem_fingir_execucao(self):
+    def test_perfil_agente_tem_runner_sem_fingir_imposicao_no_editor(self):
         bloco = self.texto.split(
             "## 4. Execução dos próprios agentes de desenvolvimento", 1
         )[1].split("## 5. Testes e evidência", 1)[0]
-        self.assertIn("perfil é prescritivo", bloco)
+        # Mecanismo executável e ensaiado com agente sintético no CI...
+        self.assertIn("scripts/sandbox_agente.py", bloco)
+        self.assertIn("agente sintético", bloco)
+        self.assertIn("único mount gravável", bloco)
+        # ...sem fingir imposição no runtime dos editores nem agente real.
         self.assertIn("não foram forçadas/ensaiadas", bloco)
+        self.assertIn("VTX-279", bloco)
+        self.assertIn("imagem aprovada para o host", bloco)
         self.assertIn("não recebe credenciais Git", bloco)
         self.assertIn("Não montar", bloco)
 

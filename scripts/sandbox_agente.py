@@ -1,0 +1,203 @@
+"""VTX-147: execução de agente em worktree descartável isolado.
+
+Perfil de agente do guia ``knowledge/seguranca/sandbox-codigo-ia.md`` (§4),
+tornado executável: o único mount gravável é a cópia descartável da tarefa
+(sem ``.git``, sem segredos por nome, sem symlink nem arquivo especial),
+sem rede, sem credenciais Git e sem herança do ambiente do host. O
+contêiner não faz push/merge; a integração continua no host, sob os gates
+de PR e revisão independente, depois de conferir o diff da cópia.
+
+Limites honestos: isto impõe o isolamento quando o operador invoca este
+runner; não força o runtime de Cursor/VS Code (piloto VTX-279) nem
+substitui a imagem aprovada para o host (decisão de Samuel). A validação
+de segredos é por nome/caminho conhecido e falha fechada — não prova que
+um arquivo com outro nome não contenha segredo; preparar a cópia continua
+sendo responsabilidade do operador. Nenhuma saída do agente é repassada:
+o resultado é o exit code e os arquivos alterados na cópia descartável.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import stat
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sandbox_codigo
+
+SandboxError = sandbox_codigo.SandboxError
+
+_MAX_ARQUIVOS = 10000
+_MAX_BYTES_TOTAL = 512 * 1024 * 1024
+_MAX_BYTES_ARQUIVO = 64 * 1024 * 1024
+_TIMEOUT_MAX_S = 900
+
+# Nomes que nunca entram na cópia descartável (falha fechada, §4 do guia).
+_DIRETORIOS_PROIBIDOS = {".git", ".ssh", ".gnupg", ".aws"}
+_ARQUIVOS_PROIBIDOS = {
+    # Também como arquivo: .git pode ser gitfile de worktree apontando
+    # para o repositório do host, e .envrc carrega segredos do direnv.
+    ".git",
+    ".ssh",
+    ".gnupg",
+    ".aws",
+    ".envrc",
+    ".netrc",
+    ".git-credentials",
+    ".npmrc",
+    ".pypirc",
+    "credentials.json",
+    "id_rsa",
+    "id_ed25519",
+    "id_ecdsa",
+    "id_dsa",
+}
+_SUFIXOS_PROIBIDOS = (".pem", ".key", ".p12", ".pfx")
+_SHELLS_PROIBIDOS = {"sh", "bash", "zsh", "fish", "dash", "ash", "ksh", "csh", "tcsh"}
+
+
+def _nome_proibido(nome: str) -> bool:
+    minusculo = nome.lower()
+    if minusculo == ".env" or minusculo.startswith(".env."):
+        return True
+    if minusculo in _ARQUIVOS_PROIBIDOS:
+        return True
+    if minusculo.startswith("id_") and not minusculo.endswith(".pub"):
+        return True
+    return minusculo.endswith(_SUFIXOS_PROIBIDOS)
+
+
+def validar_worktree(worktree: Path) -> Path:
+    """Valida a cópia descartável antes de qualquer chamada ao Docker."""
+    origem = Path(worktree)
+    if origem.is_symlink() or not origem.is_dir():
+        raise SandboxError("worktree deve ser diretório real, não symlink")
+    raiz = origem.resolve()
+    if "," in str(raiz) or "\n" in str(raiz):
+        # A vírgula separa opções do --mount: caminho com vírgula poderia
+        # injetar opção (ex.: segundo src) e montar outra origem.
+        raise SandboxError("caminho da cópia descartável não pode conter vírgula")
+    casa = Path.home().resolve()
+    if raiz == Path(raiz.anchor) or raiz == casa or raiz in casa.parents:
+        raise SandboxError("worktree não pode ser a raiz nem a home do usuário")
+
+    arquivos = 0
+    bytes_total = 0
+    for diretorio, subdiretorios, nomes in os.walk(raiz, followlinks=False):
+        base = Path(diretorio)
+        for nome in list(subdiretorios):
+            caminho = base / nome
+            if nome in _DIRETORIOS_PROIBIDOS:
+                raise SandboxError(f"diretório proibido na cópia descartável: {nome}")
+            if caminho.is_symlink() or not caminho.is_dir():
+                raise SandboxError("symlink ou arquivo especial na cópia descartável")
+        for nome in nomes:
+            caminho = base / nome
+            if _nome_proibido(nome):
+                raise SandboxError(f"arquivo proibido na cópia descartável: {nome}")
+            info = caminho.lstat()
+            if not stat.S_ISREG(info.st_mode):
+                raise SandboxError("somente arquivos regulares na cópia descartável")
+            if info.st_nlink > 1:
+                # Hardlink expõe (e deixa escrever) o inode de fora da cópia.
+                raise SandboxError("hardlink na cópia descartável")
+            arquivos += 1
+            bytes_total += info.st_size
+            if info.st_size > _MAX_BYTES_ARQUIVO:
+                raise SandboxError("arquivo acima do limite de 64 MiB na cópia")
+            if arquivos > _MAX_ARQUIVOS or bytes_total > _MAX_BYTES_TOTAL:
+                raise SandboxError("cópia descartável acima dos limites de tamanho")
+    if arquivos == 0:
+        raise SandboxError("cópia descartável vazia")
+    return raiz
+
+
+def validar_comando(comando: list[str]) -> list[str]:
+    """Comando do agente como argv: executável absoluto, sem shell."""
+    if not comando or len(comando) > 64:
+        raise SandboxError("comando deve ter entre 1 e 64 argumentos")
+    for argumento in comando:
+        if not isinstance(argumento, str) or not argumento or len(argumento) > 4096:
+            raise SandboxError("argumento inválido no comando do agente")
+        if "\x00" in argumento or "\n" in argumento:
+            raise SandboxError("argumento inválido no comando do agente")
+    executavel = comando[0]
+    if not executavel.startswith("/") or ".." in Path(executavel).parts:
+        raise SandboxError("executável do agente deve ser caminho absoluto na imagem")
+    if Path(executavel).name in _SHELLS_PROIBIDOS:
+        raise SandboxError("shell não é comando de agente; invoque a ferramenta direta")
+    return list(comando)
+
+
+def executar_agente(
+    worktree: Path,
+    imagem_digest: str,
+    comando: list[str],
+    *,
+    docker_bin: str = "docker",
+    timeout_s: int = 300,
+) -> int:
+    """Executa o agente na cópia descartável; retorna o exit code isolado."""
+    if not 1 <= timeout_s <= _TIMEOUT_MAX_S:
+        raise SandboxError(f"timeout deve estar entre 1 e {_TIMEOUT_MAX_S} segundos")
+    raiz = validar_worktree(worktree)
+    argv = validar_comando(comando)
+    image_id = sandbox_codigo.validar_imagem_local(docker_bin, imagem_digest)
+
+    with tempfile.TemporaryDirectory(prefix="vtx-sandbox-agente-") as temporary:
+        cidfile = Path(temporary) / "container.id"
+        command = [
+            docker_bin,
+            "run",
+            f"--cidfile={cidfile}",
+            *sandbox_codigo.flags_isolamento(
+                memoria="1g",
+                cpus="2",
+                pids=128,
+                tmpfs_mib=64,
+                nofile=256,
+                fsize_bytes=67108864,
+            ),
+            # Único mount gravável: a cópia descartável validada. Sem
+            # .git/credenciais, o agente não integra nada sozinho.
+            "--mount",
+            f"type=bind,src={raiz},dst=/workspace",
+            "--workdir=/workspace",
+            f"--entrypoint={argv[0]}",
+            image_id,
+            *argv[1:],
+        ]
+        return sandbox_codigo.executar_container(
+            docker_bin, command, cidfile, timeout_s=timeout_s
+        )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--worktree", type=Path, required=True)
+    parser.add_argument(
+        "--imagem",
+        default=os.environ.get("VTX_SANDBOX_IMAGE", ""),
+        help="imagem já local, no formato repositorio@sha256:<64 hex>",
+    )
+    parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument(
+        "comando",
+        nargs=argparse.REMAINDER,
+        help="comando do agente após --, ex.: -- /usr/bin/python3 /workspace/agente.py",
+    )
+    args = parser.parse_args(argv)
+    comando = args.comando[1:] if args.comando[:1] == ["--"] else args.comando
+    try:
+        return executar_agente(
+            args.worktree, args.imagem, comando, timeout_s=args.timeout
+        )
+    except SandboxError as exc:
+        print(f"sandbox-agente: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

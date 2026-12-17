@@ -1008,6 +1008,48 @@ tarefas:
       administrativa. VTX-031 concluída com evidência, sujeita a
       CI verde e veredito independente na HEAD final exata.
       Produtor não mescla nem revisa o próprio PR.
+  - id: VTX-147
+    titulo: "Execução isolada de código gerado por IA (sandbox)"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main de2cad43, sem
+      PR aberto na largada e sem duplicar VTX-261/VTX-292/
+      VTX-076 (frentes ChatGPT), VTX-031/VTX-096 (outros
+      subagentes) nem o revisor dedicado. Reverificação do
+      aceite: ensaio Docker real já mesclado (PR #616, merge
+      9e52d10a, 12 sondas), mas o perfil de agente era só
+      prescritivo; a parte executável sem Samuel era o
+      mecanismo de agente em worktree descartável. Entregue
+      scripts/sandbox_agente.py reusando validação de imagem,
+      flags de isolamento e remoção do runner de código
+      (extraídos sem duplicar; swap desligado e /dev/shm
+      limitado nos dois runners): cópia descartável validada
+      fail-closed antes do Docker (sem .git/.ssh/.env*/
+      credenciais por nome/symlink/arquivo especial, limites
+      de arquivos/tamanho, nunca raiz nem home), comando argv
+      com executável absoluto e sem shell, único mount
+      gravável em /workspace com rede desligada, rootfs
+      somente leitura, UID 65532, capabilities removidas,
+      no-new-privileges, ambiente mínimo sem herança e
+      limites de agente; sem repassar saída e sem credenciais
+      Git. Ensaio real no CI estendido para 14 sondas com
+      agente sintético em worktree descartável (escreve só no
+      workspace, resultado conferido no host) e recusas de
+      cópia com .env/.git/symlink. Testes 20/20 local nos
+      quatro arquivos do sandbox (4 novos); ruff indisponível
+      e suíte completa não rodada localmente (declarado; CI
+      integral na HEAD). Evidência com declaração de reuso em
+      docs/evidencias/vtx-147-sandbox-2026-12-14.md. Pendências
+      nomeadas, donos: imagem aprovada para o host (Samuel),
+      agente real em worktree descartável com essa imagem e
+      imposição no runtime Cursor/VS Code (VTX-279, Samuel).
+      Sem A2, custo, publicação, segredo, dado pessoal, pull
+      de imagem ou mudança administrativa. ROADMAP somente
+      pelo gerador, sem diff esperado (status inalterado).
+      Produtor não mescla nem revisa o próprio PR; aguarda CI
+      verde e veredito independente na HEAD exata.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
