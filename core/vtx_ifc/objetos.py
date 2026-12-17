@@ -260,6 +260,15 @@ def aplicar(f, objetos: list[dict]) -> dict:
         if f.transaction is None:
             return {"alterados": 0, "erros": [_erro(None, "transacao_indisponivel", "IfcOpenShell não iniciou uma transação")]}
         alterados = sum(_aplicar_objeto(f, elemento, obj) for _, elemento, obj in preparados)
+        # Materiais são somente leitura, mas podem mudar como consequência
+        # da troca de tipo. A API IFC pode manter uma associação material
+        # na ocorrência ao desvincular o tipo; nunca confirme sucesso se o
+        # snapshot solicitado divergir do IFC efetivamente resultante.
+        for gid, elemento, obj in preparados:
+            if "materiais" in obj and not igual_valor(_materiais(elemento), obj["materiais"]):
+                raise ValueError(
+                    f"materiais do GlobalId {gid} divergiram do snapshot após aplicar a relação de tipo"
+                )
         f.end_transaction()
         return {"alterados": alterados, "erros": []}
     except Exception as exc:  # noqa: BLE001 - rollback deve cobrir qualquer falha da API IFC.
