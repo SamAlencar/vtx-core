@@ -96,8 +96,8 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
         self.assertEqual(len(revisor), 1)
         self.assertEqual(revisor[0]["pr"], 687)
         self.assertEqual(revisor[0]["papel"], "revisor")
-        self.assertEqual(revisor[0]["resultado"], "bloqueado")
-        self.assertEqual(revisor[0]["sucesso_fluxo"]["ci"], "desconhecido")
+        self.assertEqual(revisor[0]["resultado"], "aprovado")
+        self.assertEqual(revisor[0]["sucesso_fluxo"]["ci"], "verde")
         self.assertEqual(revisor[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
         self.assertEqual(
             ids.count("2026-12-17-vtx-118-produtor-endurecimento-fonte"), 1
