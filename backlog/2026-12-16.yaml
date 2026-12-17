@@ -1744,6 +1744,20 @@ tarefas:
       não redesenhado nesta correção: o feedback concreto de
       Samuel e a rodada de concepção vêm na sequência, e a
       VTX-051 segue parcial nomeada.
+      Vínculo Git do preview concluído em 2026-12-16 23:01:
+      Samuel fez o Connect to Git no painel da Cloudflare;
+      conferência pela API mostrou o projeto conectado sendo o
+      próprio plataforma-projetos-preview, já com produção
+      desligada (branch producao,
+      production_deployments_enabled=false), preview só da master
+      e destino web, sem escrita de configuração necessária.
+      Deployment preview Git dc3e821c-34cc-4a2a-b3eb-a7676d1ddda7
+      com deploy success e commit 21f7c79 no trigger, alias
+      https://master.plataforma-projetos-preview.pages.dev;
+      supersede a recusa 8000032 e o upload direto como rota
+      vigente. Evidência atualizada em
+      docs/evidencias/vtx-051-preview-front-2026-12-16.md.
+      VTX-051 segue parcial nomeada.
       ROADMAP inalterado (status igual). Produtor não mescla.
 
   - id: VTX-258
