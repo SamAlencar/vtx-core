@@ -80,9 +80,11 @@ Sondagem adversarial sobre `core/vtx_ifc/diff_objetos.py` e
   localmente, arquivo inteiro 9/9 OK com Python 3.12.
 - `tests/test_objetos_ifc.py`: 6 testes novos de integração (remover
   Pset inteiro + andar + grupos com ida e volta igual ao snapshot;
-  remover tipo com material herdado; lote parcial sem andar/tipo
-  preserva relações; referência com nome divergente recusa sem mutar;
-  valor de Pset aninhado/NaN/Infinity recusa sem mutar).
+  remover tipo preservando o material que o IFC mantém na ocorrência;
+  snapshot com material incompatível após a remoção recusa e faz rollback;
+  lote parcial sem andar/tipo preserva relações; referência com nome
+  divergente recusa sem mutar; valor de Pset aninhado/NaN/Infinity recusa
+  sem mutar).
   IfcOpenShell não está instalado nesta máquina: esses rodam no CI,
   junto da suíte inteira — não afirmo execução local deles.
 - `py_compile` dos 4 arquivos Python alterados: OK. Ruff não está
