@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "__NOME_DO_PROJETO__",
+    "slug": "__NOME_DO_PROJETO__",
+    "scheme": "__NOME_DO_PROJETO__",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "plugins": [
+      "expo-router"
+    ],
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "extra": {}
+  }
+}

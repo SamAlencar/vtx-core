@@ -214,7 +214,7 @@ class TestBootstrapProjeto(unittest.TestCase):
 
         fonte = RAIZ / "knowledge/templates/memoria-projeto"
         modelos = ("padroes.md", "decisions.md", "troubleshooting.md", "contexto-ativo.md", "observacoes.md")
-        for tipo in ("python", "web", "site", "api"):
+        for tipo in ("python", "web", "site", "api", "app-expo"):
             with self.subTest(tipo=tipo), tempfile.TemporaryDirectory() as tmp:
                 dest = Path(tmp) / "demo"
                 r = _rodar(["bash", str(SCRIPT), "--tipo", tipo, "demo", str(dest)], cwd=str(RAIZ))
@@ -252,7 +252,7 @@ class TestBootstrapProjeto(unittest.TestCase):
         self.assertIn(b"v8.30.1", fonte)
         ci = (RAIZ / ".github/workflows/testes.yml").read_text(encoding="utf-8")
         self.assertIn('GITLEAKS_VERSION: "8.30.1"', ci)
-        for tipo in ("python", "web", "site", "api"):
+        for tipo in ("python", "web", "site", "api", "app-expo"):
             with self.subTest(tipo=tipo), tempfile.TemporaryDirectory() as tmp:
                 dest = Path(tmp) / "demo"
                 r = _rodar(["bash", str(SCRIPT), "--tipo", tipo, "demo", str(dest)], cwd=str(RAIZ))
@@ -278,7 +278,7 @@ class TestBootstrapProjeto(unittest.TestCase):
             ".cursor/rules/stacks/react-native.mdc",
             ".cursor/rules/stacks/python.mdc",
         ]
-        for tipo in ("python", "web", "site", "api"):
+        for tipo in ("python", "web", "site", "api", "app-expo"):
             with self.subTest(tipo=tipo), tempfile.TemporaryDirectory() as tmp:
                 dest = Path(tmp) / "demo"
                 r = _rodar(["bash", str(SCRIPT), "--tipo", tipo, "demo", str(dest)], cwd=str(RAIZ))
@@ -309,7 +309,7 @@ class TestBootstrapProjeto(unittest.TestCase):
     def test_versao_do_conjunto_compartilhado_em_todos_os_esqueletos(self):
         """Todo bootstrap registra a versão aplicada do conjunto compartilhado."""
         esperada = (RAIZ / "templates" / "VERSION").read_text(encoding="utf-8").strip()
-        for tipo in ("python", "web", "site", "api"):
+        for tipo in ("python", "web", "site", "api", "app-expo"):
             with self.subTest(tipo=tipo), tempfile.TemporaryDirectory() as tmp:
                 dest = Path(tmp) / "demo"
                 r = _rodar(
@@ -342,6 +342,51 @@ class TestBootstrapProjeto(unittest.TestCase):
         self.assertIn('import nextVitals from "eslint-config-next/core-web-vitals";', eslint)
         self.assertIn('import nextTs from "eslint-config-next/typescript";', eslint)
         self.assertNotIn("FlatCompat", eslint)
+
+    def test_gera_app_expo_com_preview_modelo_sem_projeto_real(self):
+        """VTX-203: --tipo app-expo gera o esqueleto Expo (preview só modelo)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "demo-app"
+            r = _rodar(
+                ["bash", str(SCRIPT), "--tipo", "app-expo", "Demo_App.v2", str(dest)],
+                cwd=str(RAIZ),
+            )
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("(app-expo)", r.stdout)
+            for rel in (
+                "app.json",
+                "eas.json",
+                "app/index.tsx",
+                "app/_layout.tsx",
+                "src/componentes/CartaoExemplo.tsx",
+                "tests/exemplo.test.ts",
+                ".github/workflows/ci.yml",
+            ):
+                self.assertTrue((dest / rel).is_file(), rel)
+            pkg = json.loads((dest / "package.json").read_text(encoding="utf-8"))
+            self.assertEqual(pkg["name"], "demo_app.v2")
+            for script in ("lint", "typecheck", "test"):
+                self.assertIn(script, pkg["scripts"])
+            lock = json.loads((dest / "package-lock.json").read_text(encoding="utf-8"))
+            self.assertEqual(lock["name"], "demo_app.v2")
+            self.assertEqual(lock["packages"][""]["name"], "demo_app.v2")
+            app = json.loads((dest / "app.json").read_text(encoding="utf-8"))["expo"]
+            self.assertEqual(app["name"], "Demo_App.v2")
+            self.assertEqual(app["slug"], "demo-app-v2")
+            self.assertEqual(app["scheme"], "demo-app-v2")
+            self.assertNotIn("eas", app.get("extra", {}))
+            eas = json.loads((dest / "eas.json").read_text(encoding="utf-8"))
+            self.assertEqual(set(eas["build"]), {"preview"})
+
+    def test_tipo_app_expo_rejeita_nome_que_o_npm_recusa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "demo"
+            r = _rodar(
+                ["bash", str(SCRIPT), "--tipo", "app-expo", "_demo", str(dest)],
+                cwd=str(RAIZ),
+            )
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("app-expo", r.stderr)
 
     def test_tipo_invalido_falha(self):
         r = _rodar(["bash", str(SCRIPT), "--tipo", "cobol", "demo", "/tmp/x"], cwd=str(RAIZ))

@@ -100,7 +100,7 @@ class TestVTX161ProgramaAlpha(unittest.TestCase):
             len(documentos) - len(pendentes),
             len(pendentes),
         )
-        self.assertEqual(contagem, (141, 130, 11))
+        self.assertEqual(contagem, (142, 131, 11))
         for referencia in item["referencias"]:
             self.assertTrue((RAIZ / referencia).is_file(), referencia)
         roteamento = json.loads(

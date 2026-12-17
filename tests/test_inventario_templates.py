@@ -1,4 +1,4 @@
-"""Contrato do inventário dos quatro esqueletos e versionamento individual."""
+"""Contrato do inventário dos cinco esqueletos e versionamento individual."""
 
 import sys
 import unittest
@@ -10,7 +10,7 @@ from validar_inventario_templates import carregar_inventario, comparar_arquivos,
 
 
 class TestInventarioTemplates(unittest.TestCase):
-    def test_inventario_atual_confere_com_quatro_esqueletos_e_geridos(self):
+    def test_inventario_atual_confere_com_cinco_esqueletos_e_geridos(self):
         erros = validar(carregar_inventario())
         self.assertEqual(erros, [])
 

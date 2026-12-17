@@ -10,18 +10,18 @@ Método: [estimativas](gestao/estimativas.md) (VTX-030), calculado por `scripts/
 
 | Fase | Executáveis (tarefas; unidades) | Otimista | Realista | Aguardando (tarefas; unidades) | Após liberação | G a refinar |
 |---|---|---|---|---|---|---|
-| F14 — Primeiros clientes | 1 (1) | 19/12/2026 | 21/12/2026 | 1 (1) | 2 dias | — |
-| F1 — Processo e operação de agentes | 1 (1) | 19/12/2026 | 22/12/2026 | 1 (1) | 2 dias | — |
+| F14 — Primeiros clientes | 2 (2) | 19/12/2026 | 21/12/2026 | — | — | — |
+| F1 — Processo e operação de agentes | 1 (1) | 20/12/2026 | 22/12/2026 | 1 (1) | 2 dias | — |
 | F3 — Segurança e operação | 5 (5) | 24/12/2026 | 31/12/2026 | — | — | — |
 | F5 — Gestão e conformidade | 0 (0) | — | — | 1 (1) | 2 dias | — |
-| F9 — Integração com Cursor e VS Code e operação | 2 (2) | 20/12/2026 | 22/12/2026 | 2 (2) | 2 dias | — |
-| F11 — Plataforma de acompanhamento (projeto interno) | 5 (5) | 22/12/2026 | 27/12/2026 | — | — | — |
-| F13 — Capacidades para o piloto plataforma-projetos | 3 (4) | 21/12/2026 | 25/12/2026 | 4 (4) | 2 a 4 dias | 1 |
-| F8 — Consolidação e validação | 3 (4) | 22/12/2026 | 28/12/2026 | — | — | 1 |
-| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 23/12/2026 | 30/12/2026 | 2 (2) | 2 a 6 dias | — |
+| F9 — Integração com Cursor e VS Code e operação | 2 (2) | 20/12/2026 | 23/12/2026 | 2 (2) | 2 dias | — |
+| F11 — Plataforma de acompanhamento (projeto interno) | 5 (5) | 22/12/2026 | 28/12/2026 | — | — | — |
+| F13 — Capacidades para o piloto plataforma-projetos | 3 (4) | 21/12/2026 | 26/12/2026 | 4 (4) | 2 a 4 dias | 1 |
+| F8 — Consolidação e validação | 3 (4) | 23/12/2026 | 29/12/2026 | — | — | 1 |
+| F10 — Arsenal de scripts e papéis administrativos | 4 (4) | 24/12/2026 | 31/12/2026 | 2 (2) | 2 a 6 dias | — |
 
-- **Geral, só executáveis (24 tarefas; 26 unidades de esforço):** otimista 24/12/2026, realista 31/12/2026.
-- **Fora dos pilotos (F11/F13), só executáveis (16 tarefas; 17 unidades de esforço):** otimista 21/12/2026, realista 26/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
+- **Geral, só executáveis (25 tarefas; 27 unidades de esforço):** otimista 24/12/2026, realista 31/12/2026.
+- **Fora dos pilotos (F11/F13), só executáveis (17 tarefas; 18 unidades de esforço):** otimista 22/12/2026, realista 27/12/2026. Os pilotos seguem nas linhas por fase e no geral acima.
 - **Backlog inteiro (35 tarefas; 37 unidades de esforço), se todas as liberações viessem na data-base:** otimista 26/12/2026, realista 05/01/2027. Cada semana de espera por liberação empurra essas datas.
 - Re-prever toda semana (escopo novo muda a data mesmo com throughput estável; estimativas §2.2).
 
