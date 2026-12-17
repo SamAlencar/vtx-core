@@ -2,6 +2,7 @@
 
 Uso: python scripts/validar_catalogo.py
 """
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -22,6 +23,14 @@ TIPOS = {
 
 CLASSES_USO = {"operacional", "desenvolvimento", "historico"}
 CARGAS_USO = {"prioritaria_enxuta", "sob_demanda"}
+
+# Revisão pelo menos anual: intervalo maior esconde revisão vencida.
+REVISAR_EM_DIAS_MAXIMO = 365
+DATA_CANONICA = re.compile(r"\d{4}-\d{2}-\d{2}")
+# Só o índice e o roadmap da raiz são estruturais; homônimos em
+# subdiretório são documentos comuns e precisam de registro.
+ESTRUTURAIS = {"knowledge/INDEX.md", "knowledge/ROADMAP.md"}
+EXTENSOES_DOCUMENTO = {".md", ".markdown"}
 
 
 def validar_uso(item):
@@ -125,16 +134,25 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
             elif (
                 isinstance(intervalo, bool)
                 or not isinstance(intervalo, int)
-                or intervalo < 1
+                or not 1 <= intervalo <= REVISAR_EM_DIAS_MAXIMO
             ):
-                erros.append(f"{caminho}: revisar_em_dias inválido")
+                erros.append(
+                    f"{caminho}: revisar_em_dias inválido "
+                    f"(1 a {REVISAR_EM_DIAS_MAXIMO})"
+                )
         referencias = item.get("referencias", [])
         if not isinstance(referencias, list):
             erros.append(f"{caminho}: referências devem ser uma lista")
             referencias = []
+        if not referencias:
+            # Evidência de maturidade/proveniência precisa de ao menos
+            # uma referência verificável (A2-2026-003), completa ou não.
+            rotulo = (
+                "curadoria pendente" if curadoria == "pendente"
+                else "registro completo"
+            )
+            erros.append(f"{caminho}: {rotulo} sem referências")
         if curadoria == "pendente":
-            if not referencias:
-                erros.append(f"{caminho}: curadoria pendente sem referências")
             for campo in ("maturidade", "proprietario", "revisado_em", "revisar_em_dias"):
                 if item.get(campo) not in (None, ""):
                     erros.append(
@@ -154,16 +172,22 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
         data_revisao = None
         if revisado is not None:
             try:
-                if not isinstance(revisado, str):
+                if not isinstance(revisado, str) or not DATA_CANONICA.fullmatch(
+                    revisado
+                ):
                     raise ValueError
                 data_revisao = date.fromisoformat(revisado)
             except (TypeError, ValueError):
                 erros.append(f"{caminho}: revisado_em inválido")
+        if data_revisao is not None and data_revisao > hoje:
+            # Revisão futura nunca vence: é metadado fabricado ou erro.
+            erros.append(f"{caminho}: revisado_em no futuro")
+            data_revisao = None
         if (
             curadoria != "pendente"
             and isinstance(intervalo, int)
             and not isinstance(intervalo, bool)
-            and intervalo >= 1
+            and 1 <= intervalo <= REVISAR_EM_DIAS_MAXIMO
             and data_revisao is not None
             and data_revisao + timedelta(days=intervalo) < hoje
         ):
@@ -212,8 +236,10 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
     knowledge = root / "knowledge"
     arquivos = {
         path.relative_to(root).as_posix()
-        for path in knowledge.rglob("*.md")
-        if path.name not in {"INDEX.md", "ROADMAP.md"}
+        for path in knowledge.rglob("*")
+        if path.suffix.lower() in EXTENSOES_DOCUMENTO
+        and not (path.is_dir() and not path.is_symlink())
+        and path.relative_to(root).as_posix() not in ESTRUTURAIS
     }
     for caminho in sorted(arquivos - set(por_caminho)):
         erros.append(f"{caminho}: sem registro de metadados no catálogo")

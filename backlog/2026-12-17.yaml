@@ -1316,6 +1316,38 @@ tarefas:
       agente-orquestrador (papel com agents/orquestrador.md;
       agente-produtor-vtx recusava o pacote de contexto).
       Sem ampliar escopo; parcial nomeada preservada.
+      Lote 66 (parcial nomeada, não concluída) sobre a main
+      f482dd2c, sem duplicar o PR #668 VTX-305 em revisão nem
+      as frentes/produtores disjuntos desta rodada.
+      Reverificação: 144 registros, 134 completos, 10
+      pendentes, 0 sem registro; os 10 bloqueados do lote 65
+      seguem intactos (6 exclusões de escopo da matriz do
+      lote 36, dono Samuel revogar; VTX-251, VTX-147, VTX-292
+      e VTX-285 em andamento, dono cada tarefa fechar com
+      evidência) e nenhuma promoção era executável sem
+      inventar metadado ou executar decisão alheia. Restante
+      executável real entregue: sondagem adversarial sintética
+      reproduziu lacunas fail-open no validador — revisado_em
+      no futuro ou não canônico, revisar_em_dias absurdo
+      (10^9 estourava OverflowError), registro completo sem
+      referências verificáveis e documento fora da descoberta
+      (INDEX/ROADMAP em subdiretório, .MD/.markdown) passavam.
+      Correção fail-closed no mesmo validador (data só
+      AAAA-MM-DD e nunca futura, intervalo de 1 a 365,
+      completo/pendente sem referências vira achado, descoberta
+      .md/.markdown em qualquer caixa com estruturais só na
+      raiz), catálogo vigente aprovado sem alterar registro,
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-300-lote-66-endurecimento-validador-2026-12-17.md,
+      INDEX atualizado, teste dedicado
+      tests/test_vtx300_lote66.py e frequência do produtor
+      registrada. ROADMAP sem diff esperado (status, título e
+      entregável inalterados), paridade do gerador oficial a
+      conferir no gate de qualidade. Sem A2 executada, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa. VTX-300 segue parcial/em andamento,
+      sujeita a CI verde e veredito independente na HEAD
+      final exata. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-292
     titulo: "Login em ferramenta externa por conta de serviço"
     area: "Segurança"
