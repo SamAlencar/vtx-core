@@ -1,6 +1,6 @@
-# Prova de risco VTX-152 — partes 1, 2 e 3 (lado That Open): camada de objetos sobre o IFC (Postgres), diff, volta só com alterados, desempenho 3D e endurecimento da ida e volta
+# Prova de risco VTX-152 — partes 1, 2 e 3 (lado That Open): camada de objetos sobre o IFC (Postgres), diff, volta só com alterados, desempenho 3D, endurecimento da ida e volta e pós-condição completa
 
-> Status: **partes 1 e 2 de 3 concluídas e lado That Open da parte 3 medido, VTX-152 em andamento (parcial nomeada).** Parte 2 em 2026-12-16; parte 3 (lado That Open) em 2026-12-17, §8; endurecimento da ida e volta em 2026-12-17, §9; restante da parte 3 nomeado na §7. Medido em 31/10/2026 numa máquina de 8 vCPU / 15 GB (2 GB livres), Python 3.13, IfcOpenShell 0.9.0.post1, PostgreSQL 17.11 local. Decisão de origem: VTX-151 §7.1 ([versionamento-ifc.md](../../../../knowledge/engenharia/bim/versionamento-ifc.md)).
+> Status: **partes 1 e 2 de 3 concluídas e lado That Open da parte 3 medido, VTX-152 em andamento (parcial nomeada).** Parte 2 em 2026-12-16; parte 3 (lado That Open) em 2026-12-17, §8; endurecimento da ida e volta em 2026-12-17, §9; pós-condição completa em 2026-12-17, §10; restante da parte 3 nomeado na §7. Medido em 31/10/2026 numa máquina de 8 vCPU / 15 GB (2 GB livres), Python 3.13, IfcOpenShell 0.9.0.post1, PostgreSQL 17.11 local. Decisão de origem: VTX-151 §7.1 ([versionamento-ifc.md](../../../../knowledge/engenharia/bim/versionamento-ifc.md)).
 
 ## 1. O que foi testado
 O IFC aprovado de cada versão continua sendo a fonte da verdade (arquivo fechado com hash). A partir dele geramos **um objeto JSON por elemento**, guardado em Postgres `jsonb`, que é a camada de trabalho da IA e do visualizador. Edições feitas nessa camada voltam ao IFC base aplicando só a diferença, e o resultado é a próxima versão.
@@ -134,6 +134,38 @@ nasceria divergente do snapshot aprovado sem nenhum erro:
 
 Evidência:
 [vtx-152-endurecimento-ida-e-volta-2026-12-17.md](../../../../docs/evidencias/vtx-152-endurecimento-ida-e-volta-2026-12-17.md).
+Nada disto fecha o aceite: o restante da parte 3 segue na §7, com donos
+(Speckle em Docker aprovado por Samuel, modelos reais do Eng
+TM-261/TM-264, validador do tek-catalog TK-032 e decisão final).
+
+## 10. Pós-condição completa da ida e volta (2026-12-17)
+
+Auditoria adversarial sintética sobre as §§6 e 9 encontrou a classe
+restante de divergência silenciosa: só `materiais` eram conferidos depois
+de aplicar. Os demais campos podiam não bater com o snapshot aprovado e o
+lote ainda reportava sucesso — por exemplo, propriedade com valor `null`
+(o `edit_pset` interpreta como remoção, então a próxima extração omite a
+propriedade em vez de reproduzir o `null` declarado) ou coerção de tipo
+da API IFC (inteiro gravado em propriedade real volta como real, e a
+comparação sensível ao tipo da §9 passaria a apontar edição fantasma).
+
+- **Pós-condição completa:** após aplicar o lote, cada objeto é
+  reextraído do IFC resultante e conferido campo a campo contra o pedido
+  (`grupos` como conjunto; referência de lote parcial sem `nome` confere
+  só o GlobalId; campo ausente segue "não mexer"). Divergência em
+  qualquer campo reverte a transação inteira com `falha_aplicacao`, sem
+  ecoar valores — sucesso só quando a ida e volta reproduz o snapshot.
+- **Snapshot semântico:** `grupos` reordenados não são edição (relação de
+  conjunto; antes destacava no diff visual e enviava objeto sem mudança
+  à volta) e referência de snapshot completo exige `nome` como `extrair`
+  produz (omitir o nome passava como "alterado" sem mudança real).
+- **Texto armazenável:** NUL e surrogate isolado em nome, referência,
+  Pset/propriedade, valor ou material são recusados na validação — não
+  são armazenáveis no Postgres `jsonb` da camada nem codificáveis em
+  UTF-8, então aceitá-los só adiaria a falha para depois do diff.
+
+Evidência:
+[vtx-152-pos-condicao-ida-e-volta-2026-12-17.md](../../../../docs/evidencias/vtx-152-pos-condicao-ida-e-volta-2026-12-17.md).
 Nada disto fecha o aceite: o restante da parte 3 segue na §7, com donos
 (Speckle em Docker aprovado por Samuel, modelos reais do Eng
 TM-261/TM-264, validador do tek-catalog TK-032 e decisão final).
