@@ -101,7 +101,7 @@ invocações, tokens e acesso declarado.
 - **VTX-076:** inventário e instrumento entregues parcialmente; falta coleta empírica suficiente para frequência e economia.
 - **VTX-078, VTX-079 e VTX-080:** permanecem itens separados e dependentes de VTX-076; não implementados neste PR.
 - **VTX-077:** permanece cancelada.
-- **VTX-081:** permanece aguardando suas dependências e refinamento.
+- **VTX-081:** parcial nomeada entregue em 2026-12-17 — receitas em `skills/` dos scripts existentes; permanece `aguardando` as receitas de VTX-078/079/080 após a coleta (VTX-077 cancelada não gera receita).
 - Nenhuma rotina autoriza publicação, deploy, alteração de permissões, uso de credenciais ou serviço pago.
 - Nenhum gate, workflow ou controle de qualidade/segurança de outra frente foi alterado.
 

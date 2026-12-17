@@ -772,7 +772,7 @@ tarefas:
   - VTX-078
   - VTX-079
   - VTX-080
-  notas: 'Receitas curtas para o Cursor e para os agentes chamarem os scripts do arsenal. O gatilho de 3 clientes foi removido pela decisão A2-2026-001; permanece aguardando porque depende de VTX-077, cancelada, exigindo decisão de escopo/refinamento antes de criar as receitas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Parcial nomeada entregue em 2026-12-17 (não concluída): refinamento da dependência VTX-077 cancelada — receitas curtas em skills/ somente dos scripts existentes (partida-e-contexto, verificacao-rapida, validacao-documental, medicao-de-uso), índice com regras e pendências, teste de contrato tests/test_vtx081_skills_arsenal.py e evidência docs/evidencias/vtx-081-skills-arsenal-2026-12-17.md. Restante aguardando a coleta da VTX-076 até 2027-01-13 e os scripts de VTX-078 (revisao.py), VTX-079 (seguranca.py) e VTX-080 (prontidao_deploy.py): uma receita por script quando cada um fechar, sem documentar comando inexistente. VTX-077 cancelada não gera receita de scaffold. Status permanece aguardando por dependência externa; ROADMAP sem diff (status, título e entregável inalterados).'
 - id: VTX-082
   titulo: 'Adotar o formato-fonte de agentes e os exportadores compartilhados'
   fase: F10
@@ -1142,14 +1142,14 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 108
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-096
   - VTX-117
   - VTX-112
-  notas: 'Filtros por projeto, ferramenta, ambiente e estado; link para o doc do catálogo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Filtros por projeto, ferramenta, ambiente e estado; link para o doc do catálogo. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Parcial nomeada em 2026-12-17: aba Ferramentas e conexões mesclada no vtx-acompanhamento PR #14 (HEAD final 3dd4c563, merge ff643832, CI verde, veredito 7794353131) com filtros por projeto/ferramenta/ambiente/estado, links do catálogo F12 e fixture exclusivamente sintética demo-* sem credencial; revisor endureceu a validação estrita em todos os níveis. Falta a fonte operacional real de conexões por projeto atrás do Access e a publicação protegida/teste negativo da VTX-096 (dono Samuel).'
 - id: VTX-093
   titulo: 'Interface web: métricas, custos e alertas'
   fase: F11
@@ -1747,7 +1747,6 @@ tarefas:
   - VTX-031
   - VTX-083
   notas: 'IA como "Assistente de Modelagem e Extração de Dados"; projetista responde pelo projeto; arquivos tratados como dados pessoais; encarregado (DPO). Rascunho pelo papel jurídico; publicação exige aprovação do Samuel e recomenda revisão por advogado. Levantamento de 31/10 (pedido do Samuel) a partir do briefing de plataforma-projetos; ver projects/plataforma-projetos/docs/lacunas-vtx.md. Só ferramentas grátis/open-source; sem texto de ABNT ou fonte paga. Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Incremento 2026-12-17 (parcial nomeada): minutas preliminares e mapa de dados em projects/plataforma-projetos/docs/juridico/ (evidência docs/evidencias/vtx-160-minutas-juridicas-2026-12-17.md), não aprovadas/não vigentes/não publicadas e sem parecer jurídico; VTX-160 segue aguardando VTX-031/VTX-083, revisão por advogado e aprovação expressa do Samuel para publicar/adotar.'
-
 - id: VTX-161
   titulo: 'Programa alpha com 5 a 10 projetistas'
   fase: F13

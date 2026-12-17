@@ -23,7 +23,7 @@ A IA está nomeada como **“Assistente de Modelagem e Extração de Dados”**.
 - VTX-083 — papéis administrativos (jurídico/LGPD): backlog mestre aguardando gatilho comercial. Papel jurídico formal ainda não disponível; este pacote não finge ter sido produzido ou aprovado por profissional jurídico.
 - Dono dos próximos passos: Samuel — decidir o gatilho comercial/execução das dependências e, em etapa posterior, designar/revisar responsáveis e aprovar eventual publicação. Advogado deve revisar antes de adoção.
 - Não autorizado/não realizado: publicar, colocar em vigor, assinar, comunicar usuários, habilitar coleta, importar ou processar dados reais, contratar fornecedor ou iniciar piloto.
-- Estado da tarefa: parcial nomeada; backlog mestre e ROADMAP permanecem inalterados. Regeneração futura somente por scripts/gerar_roadmap.py após mudança legítima de status.
+- Estado da tarefa: parcial nomeada; status no backlog mestre (`aguardando`) e ROADMAP permanecem inalterados (só a nota do mestre registra o incremento). Regeneração futura somente por scripts/gerar_roadmap.py após mudança legítima de status.
 
 ## Reuso declarado
 - knowledge/seguranca/lgpd-compliance.md — reaproveitado para conceitos LGPD, papéis, bases legais como decisão, retenção, direitos, segurança, incidentes, transferência e IA.
