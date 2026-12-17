@@ -11,11 +11,11 @@ tarefas:
       índices/ponteiros mesclados nos destinos med-hub PR #6
       (merge 05f0ab925ff07344fd8612b91441c7783616b90c) e
       plataforma-projetos PR #11 (merge 7fa44ca01fe17df1eaf1e99fe728322e4cfbbf85).
-      Os 19 documentos internos não foram copiados. Os três .gitkeep
+      Os 23 documentos internos não foram copiados. Os três .gitkeep
       vazios classificados para descarte foram removidos neste pacote;
       teste contratual atualizado para exigir sua ausência. Manifesto,
       ponteiros, política VTX-175 e índices existentes foram reutilizados.
-      Os dois repositórios de destino continuam públicos; cópia dos 19
+      Os dois repositórios de destino continuam públicos; cópia dos 23
       documentos, remoção do legado e atualização dos links/testes
       dependem de decisão de Samuel: tornar os destinos privados ou
       autorizar expressamente a publicação. PR #645 mesclado em 2026-12-17 às 04:30:18 America/Sao_Paulo (07:30:18Z; merge 458239d78e0f827e52c329f81b9b662fed08ac1b); CI e revisão independente concluídos na HEAD final. A parcial permanece pelo bloqueio de Samuel. Bloqueio nomeado; VTX-187
@@ -24,6 +24,30 @@ tarefas:
       status efetivo não mudou; gerar somente por scripts/gerar_roadmap.py.
       Não duplica VTX-062, VTX-091, VTX-251-revisão ou VTX-285.
       Produtor não mescla nem revisa o próprio PR.
+      PR #680 aberto, HEAD inicial f960311d7518ea18674deb77218d210be2998a32. Endurecimento executável fail-closed: teste anterior aceitava
+      qualquer classificação conhecida, permitindo promover documento interno
+      a público sem falha. Allowlist exata 23 internos (12/11), uma exceção
+      conexoes.yaml com blob_sha fixo e três .gitkeep vazios; teste negativo
+      reproduz reclassificação sintética e exige bloqueio. Destinos reconferidos
+      pela API como públicos; migração real segue bloqueada por Samuel.
+      Revisão independente: allowlist passou a fixar também a identidade
+      exata dos 23 internos (repositório/origem/destino/blob_sha/bytes);
+      contagem igual com documento substituído, destino ou hash trocado
+      ou duplicado no lugar de outro era aceita e agora falha (regressões
+      sintéticas). Segunda sincronização do produtor com a main 2faf5707
+      sem reversão preservada.
+
+      Continuação da revisão independente: main avançou para
+      c5952513ecc13b79cebb794583011b400142d37d (PR #681/VTX-158),
+      incluindo fingerprint exato para falso positivo JWT sintético
+      de VTX-302 no histórico; sincronização em união, sem afrouxar
+      regras do Gitleaks. A revisão e a frequência final aguardam CI
+      integral verde na nova HEAD exata.
+      Sincronização adicional em união com a main
+      1d4a08875e77683fc063f7cd831b97d5785a7ee0 (VTX-147), preservando
+      as alterações concorrentes no mestre, diário e frequência. CI da
+      HEAD anterior estava integralmente verde; nova validação obrigatória
+      na HEAD final desta sincronização.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
