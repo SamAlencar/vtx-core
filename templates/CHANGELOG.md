@@ -1,5 +1,27 @@
 # Changelog dos templates
 
+## 2026-12-17 — esqueleto projeto 1.2.1 (VTX-060, fechamento)
+
+- `README.md` e `AGENTS.md` do `templates/projeto` apontam
+  `docs/instrucoes-de-uso.md` (entrada operacional), listam perfil,
+  suporte e checklist de encerramento, esclarecem que `docs/memoria/`
+  é criado pelo bootstrap e registram o comando local equivalente ao
+  CI (`python -m unittest discover -s tests -v`, `ruff check src tests`).
+- `.gitignore` ignora chaves e credenciais comuns com classes de caixa
+  (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.pkcs12`, `*.keystore`,
+  `*.jks`, `*.p8`, `*.ppk`, `*.keytab`, `*.kdbx`, `id_rsa`/`id_ed25519`/
+  `id_ecdsa` inclusive variantes `*_sk` e `id_dsa`, `credentials.*` e
+  `secrets.*` em JSON/YAML/TOML, `*service-account*.json`/YAML,
+  `auth.json`, `token.json`, `.netrc`, `.pypirc`, `.envrc`, `kubeconfig`,
+  `terraform.tfstate*`, `*.tfvars`, `.aws/`, `.ssh/`, tudo com classes de
+  caixa em cada letra) e caches locais; antes só
+  `.env` estava coberto e o hook gitleaks era a única trava.
+- CI do esqueleto ganha `timeout-minutes: 10` e `concurrency` por ref
+  com cancelamento de execução superada, mantendo permissão só de
+  leitura.
+- Impacto em projetos já gerados: nenhum arquivo é alterado
+  automaticamente; copiar as linhas novas manualmente.
+
 ## 2026-12-17 — esqueleto app-expo 1.0.1 (VTX-203, parcial nomeada)
 
 - `.gitignore` do `templates/app-expo` ignora credenciais de assinatura
