@@ -2541,3 +2541,20 @@ documentos:
       - knowledge/processos/fluxos/entrevista-cliente.md
       - knowledge/processos/metricas-software-house.md
       - docs/evidencias/vtx-161-programa-alpha-2026-12-17.md
+  - caminho: knowledge/engenharia/ia/dataset-fine-tuning.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 90
+    evidencia: "VTX-162 parcial nomeada em 2026-12-17: pacote de preparação do dataset de fine-tuning entregue com validador fail-closed scripts/validar_dataset_fine_tuning.py, teste de contrato tests/test_vtx162_dataset_fine_tuning.py e evidência em docs/evidencias/vtx-162-dataset-fine-tuning-2026-12-17.md. Experimental porque a captura não foi ativada: lançamento, decisão do Samuel, consentimento revisado por advogado e produto de captura seguem pendentes."
+    uso:
+      classe: desenvolvimento
+      carga: sob_demanda
+      criterio: "Preparação do dataset pedido para ação no IFC: esquema do registro, consentimento explícito, anonimização, opt-out, retenção, curadoria e validador."
+      quando: "Ao preparar ou ativar captura de pares pedido e ação para fine-tuning, após decisão do Samuel."
+      nao_carregar_por_padrao: "Não carregar fora da preparação/ativação do dataset; estar no catálogo não autoriza captura de dado real, consentimento presumido, contato com cliente ou fine-tuning."
+    referencias:
+      - knowledge/conformidade/ia-privacidade.md
+      - knowledge/engenharia/ia/funcoes-de-dominio.md
+      - docs/evidencias/vtx-162-dataset-fine-tuning-2026-12-17.md

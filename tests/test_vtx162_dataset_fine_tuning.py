@@ -1,0 +1,270 @@
+"""VTX-162: contrato da preparação do dataset de fine-tuning.
+
+A captura não está ativada: o teste trava estado, esquema, consentimento,
+anonimização, opt-out, retenção, curadoria/vieses, o exemplo sintético do
+documento e o validador fail-closed (sem consentimento, com identificador
+pessoal e fora do esquema são recusados sem ecoar o valor).
+"""
+
+import copy
+import importlib.util
+import json
+import re
+import unittest
+from pathlib import Path
+
+import yaml
+
+RAIZ = Path(__file__).resolve().parents[1]
+DOC = RAIZ / "knowledge/engenharia/ia/dataset-fine-tuning.md"
+EVIDENCIA = RAIZ / "docs/evidencias/vtx-162-dataset-fine-tuning-2026-12-17.md"
+
+_spec = importlib.util.spec_from_file_location(
+    "validar_dataset_fine_tuning",
+    RAIZ / "scripts/validar_dataset_fine_tuning.py",
+)
+validador = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(validador)
+
+
+def exemplo_sintetico():
+    texto = DOC.read_text(encoding="utf-8")
+    bloco = re.search(r"```json\n(.*?)```", texto, re.DOTALL)
+    assert bloco is not None
+    return json.loads(bloco.group(1))
+
+
+def registro_consentido():
+    registro = exemplo_sintetico()
+    registro["id_registro"] = "reg-00000001"
+    registro["origem"] = "consentido"
+    registro["pedido"]["canal"] = "chat"
+    registro["consentimento"] = {
+        "estado": "concedido",
+        "versao_termo": "termo-teste-v1",
+        "registrado_em": "2026-12-17",
+        "escopo": ["fine_tuning"],
+        "opt_out_disponivel": True,
+    }
+    return registro
+
+
+class TestVTX162DatasetFineTuning(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.texto = DOC.read_text(encoding="utf-8")
+        cls.minusculo = cls.texto.lower()
+
+    def test_estado_preparacao_nao_ativada(self):
+        self.assertIn("preparação completa, captura NÃO ativada", self.texto)
+        self.assertIn("Nenhum dado real foi capturado", self.texto)
+        self.assertIn("fine-tuning foi feito", self.minusculo)
+        self.assertIn("adiada até 3 clientes pagantes", self.minusculo)
+
+    def test_aceite_esquema_e_consentimento(self):
+        for trecho in (
+            "## 2. Esquema do registro (versão 1)",
+            "## 3. Consentimento explícito",
+            "Opt-in separado e específico",
+            "Sem consentimento presumido",
+            "pedido → ação",
+            "contexto_ifc",
+            "resultado.estado",
+            "metadados.retencao_ate",
+        ):
+            self.assertIn(trecho, self.texto)
+
+    def test_anonimizacao_opt_out_e_retencao(self):
+        for trecho in (
+            "## 4. Anonimização",
+            "## 5. Opção de sair (opt-out) e revogação",
+            "## 6. Retenção e exclusão",
+            "GlobalId real nunca entra",
+            "Teto de 24 meses",
+            "não \"desaprende\"",
+        ):
+            self.assertIn(trecho, self.texto)
+
+    def test_qualidade_curadoria_e_vieses(self):
+        for trecho in (
+            "## 7. Qualidade, curadoria e vieses",
+            "Deduplicação",
+            "sem vazamento",
+            "Vieses conhecidos e mitigação",
+            "Norma não nasce do dataset",
+            "VTX-163",
+        ):
+            self.assertIn(trecho, self.texto)
+
+    def test_fronteiras_e_checklist_com_donos(self):
+        for trecho in (
+            "VTX-150",
+            "VTX-146",
+            "VTX-160",
+            "VTX-161",
+            "VTX-083",
+            "## 10. Checklist de ativação (portões e donos)",
+            "decisão de ativar a",
+        ):
+            self.assertIn(trecho, self.texto)
+
+    def test_links_relativos_existem(self):
+        for alvo in (
+            "../../conformidade/ia-privacidade.md",
+            "funcoes-de-dominio.md",
+            "evals.md",
+            "../../processos/programa-alpha.md",
+            "../../../scripts/validar_dataset_fine_tuning.py",
+        ):
+            self.assertIn(f"]({alvo})", self.texto)
+            self.assertTrue((DOC.parent / alvo).resolve().is_file(), alvo)
+
+    def test_exemplo_sintetico_do_documento_valida(self):
+        registro = exemplo_sintetico()
+        self.assertEqual(registro["origem"], "sintetico")
+        self.assertEqual(validador.validar_registro(registro), [])
+        self.assertEqual(validador.validar_registro(registro_consentido()), [])
+
+    def test_sem_consentimento_recusa(self):
+        for estado in ("ausente", "revogado", "sintetico_sem_titular"):
+            registro = registro_consentido()
+            registro["consentimento"]["estado"] = estado
+            erros = validador.validar_registro(registro)
+            self.assertTrue(
+                any("sem_consentimento_vigente" in erro for erro in erros),
+                (estado, erros),
+            )
+        registro = registro_consentido()
+        registro["consentimento"]["versao_termo"] = None
+        self.assertTrue(validador.validar_registro(registro))
+        registro = registro_consentido()
+        registro["consentimento"]["opt_out_disponivel"] = False
+        erros = validador.validar_registro(registro)
+        self.assertTrue(any("opt_out_obrigatorio" in erro for erro in erros))
+        registro = registro_consentido()
+        registro["consentimento"]["escopo"] = ["avaliacao"]
+        erros = validador.validar_registro(registro)
+        self.assertTrue(any("sem_fine_tuning" in erro for erro in erros))
+
+    def test_identificador_pessoal_recusa_sem_ecoar(self):
+        casos = []
+        registro = registro_consentido()
+        registro["pedido"]["texto"] = "Enviar para pessoa@exemplo.test a parede."
+        casos.append(registro)
+        registro = registro_consentido()
+        registro["pedido"]["texto"] = "Parede do CPF 123.456.789-00 no fundo."
+        casos.append(registro)
+        registro = registro_consentido()
+        registro["acao"]["parametros"]["nome_cliente"] = "alguem"
+        casos.append(registro)
+        registro = registro_consentido()
+        registro["contexto_ifc"]["elementos"][0]["propriedades"]["global_id"] = "x"
+        casos.append(registro)
+        for registro in casos:
+            erros = validador.validar_registro(registro)
+            self.assertTrue(erros)
+            junto = " ".join(erros)
+            self.assertNotIn("pessoa@exemplo.test", junto)
+            self.assertNotIn("123.456.789-00", junto)
+            self.assertNotIn("alguem", junto)
+
+    def test_fora_do_esquema_recusa(self):
+        registro = registro_consentido()
+        registro["campo_extra"] = True
+        erros = validador.validar_registro(registro)
+        self.assertTrue(any("campo_fora_do_esquema" in erro for erro in erros))
+        registro = registro_consentido()
+        del registro["consentimento"]
+        erros = validador.validar_registro(registro)
+        self.assertTrue(any("campo_ausente" in erro for erro in erros))
+        registro = registro_consentido()
+        registro["versao_esquema"] = 2
+        self.assertTrue(validador.validar_registro(registro))
+        registro = registro_consentido()
+        registro["anonimizacao"]["aplicada"] = False
+        erros = validador.validar_registro(registro)
+        self.assertTrue(any("anonimizacao_obrigatoria" in erro for erro in erros))
+        registro = registro_consentido()
+        registro["metadados"]["retencao_ate"] = "2030-01-01"
+        erros = validador.validar_registro(registro)
+        self.assertTrue(any("fora_do_teto_de_retencao" in erro for erro in erros))
+        registro = registro_consentido()
+        registro["resultado"]["estado"] = "rejeitado"
+        erros = validador.validar_registro(registro)
+        self.assertTrue(any("descartar" in erro for erro in erros))
+
+    def test_catalogo_roteamento_e_index(self):
+        catalogo = yaml.safe_load(
+            (RAIZ / "knowledge/catalogo.yaml").read_text(encoding="utf-8")
+        )
+        documentos = catalogo["documentos"]
+        registros = {item["caminho"]: item for item in documentos}
+        item = registros["knowledge/engenharia/ia/dataset-fine-tuning.md"]
+        self.assertEqual(item["maturidade"], "experimental")
+        self.assertEqual(item["proprietario"], "agente-orquestrador")
+        self.assertEqual(item["uso"]["classe"], "desenvolvimento")
+        self.assertEqual(item["uso"]["carga"], "sob_demanda")
+        self.assertIn("VTX-162", item["evidencia"])
+        pendentes = [x for x in documentos if x.get("curadoria") == "pendente"]
+        contagem = (
+            len(documentos),
+            len(documentos) - len(pendentes),
+            len(pendentes),
+        )
+        self.assertEqual(contagem, (142, 131, 11))
+        for referencia in item["referencias"]:
+            self.assertTrue((RAIZ / referencia).is_file(), referencia)
+        roteamento = json.loads(
+            (RAIZ / "knowledge/roteamento.json").read_text(encoding="utf-8")
+        )
+        fora = {x["caminho"] for x in roteamento["fora_roteamento"]}
+        self.assertIn("knowledge/engenharia/ia/dataset-fine-tuning.md", fora)
+        indice = (RAIZ / "knowledge/INDEX.md").read_text(encoding="utf-8")
+        self.assertIn("(engenharia/ia/dataset-fine-tuning.md)", indice)
+        self.assertIn("VTX-162, aguardando", indice)
+        self.assertIn("| 124 | [Dataset de fine-tuning", indice)
+        numeros = [
+            int(linha.split("|")[1])
+            for linha in indice.splitlines()
+            if linha.startswith("| ") and linha.split("|")[1].strip().isdigit()
+        ]
+        self.assertEqual(len(numeros), len(set(numeros)))
+
+    def test_backlog_parcial_nomeada_uma_entrada(self):
+        mestre = yaml.safe_load(
+            (RAIZ / "backlog/projeto.yaml").read_text(encoding="utf-8")
+        )
+        tarefas = {t["id"]: t for t in mestre["tarefas"]}
+        self.assertEqual(tarefas["VTX-162"]["status"], "aguardando")
+        self.assertEqual(
+            tarefas["VTX-162"]["entregavel"],
+            "knowledge/engenharia/ia/dataset-fine-tuning.md",
+        )
+        self.assertIn("parcial nomeada", tarefas["VTX-162"]["notas"])
+        diario = yaml.safe_load(
+            (RAIZ / "backlog/2026-12-17.yaml").read_text(encoding="utf-8")
+        )
+        entradas = [t for t in diario["tarefas"] if t["id"] == "VTX-162"]
+        self.assertEqual(len(entradas), 1)
+        self.assertEqual(entradas[0]["status"], "aguardando")
+        self.assertIn("Parcial nomeada (não concluída)", entradas[0]["notas"])
+
+    def test_evidencia_com_reuso_e_restante(self):
+        texto = EVIDENCIA.read_text(encoding="utf-8")
+        for trecho in (
+            "Declaração de reuso",
+            "parcial nomeada",
+            "142 registros, 131 completos, 11 pendentes, 0 sem registro",
+            "Produtor não mescla",
+        ):
+            self.assertIn(trecho, texto)
+
+    def test_copia_profunda_nao_muta_exemplo(self):
+        registro = exemplo_sintetico()
+        copia = copy.deepcopy(registro)
+        copia["pedido"]["texto"] = "outro"
+        self.assertNotEqual(registro["pedido"]["texto"], "outro")
+
+
+if __name__ == "__main__":
+    unittest.main()
