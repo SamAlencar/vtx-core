@@ -13,6 +13,7 @@ Saída 0 = válido; 1 = recusado; 2 = uso/arquivo inválido.
 """
 
 import json
+import math
 import re
 import sys
 from datetime import date, datetime
@@ -86,12 +87,21 @@ CHAVES_PROIBIDAS = {
     "segredo",
 }
 
+TOKENS_CHAVE_PROIBIDA = {
+    "nome", "cliente", "email", "cpf", "cnpj", "rg", "telefone",
+    "celular", "endereco", "usuario", "conta", "empresa", "responsavel",
+    "autor", "guid", "senha", "token", "chave", "segredo",
+}
+
 PADROES_IDENTIFICADOR = (
     ("email", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
     ("cpf_formatado", re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")),
     ("cnpj_formatado", re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b")),
     ("telefone", re.compile(r"\(\d{2}\)\s?9?\d{4}-\d{4}\b")),
-    ("url", re.compile(r"https?://", re.IGNORECASE)),
+    ("url", re.compile(r"https?://|www\.", re.IGNORECASE)),
+    ("documento_sem_formato", re.compile(r"\b\d{11}\b|\b\d{14}\b")),
+    ("telefone_sem_parenteses", re.compile(r"\b\d{2}\s?9\d{4}[- ]\d{4}\b")),
+    ("global_id_ifc", re.compile(r"\b[0-9A-Za-z_$]{22}\b")),
 )
 RE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{7,63}$")
 RE_CHAVE = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -119,20 +129,34 @@ def _instante(valor):
         return None
 
 
+def _sem_surrogate(valor):
+    return not any(0xD800 <= ord(c) <= 0xDFFF for c in valor)
+
+
 def _texto(valor, minimo, maximo):
     return (
         isinstance(valor, str)
+        and _sem_surrogate(valor)
         and minimo <= len(valor.strip()) <= maximo
         and valor == valor.strip()
     )
+
+
+def _em(valor, conjunto):
+    return isinstance(valor, str) and valor in conjunto
 
 
 def _campos_exatos(objeto, esperados, caminho, erros):
     if not isinstance(objeto, dict):
         erros.append(f"{caminho}:tipo_invalido")
         return False
-    for campo in sorted(set(objeto) - esperados):
-        erros.append(f"{caminho}.{campo}:campo_fora_do_esquema")
+    for campo in sorted(set(objeto) - esperados, key=str):
+        if isinstance(campo, str) and RE_CHAVE.match(campo):
+            erros.append(f"{caminho}.{campo}:campo_fora_do_esquema")
+        else:
+            # Nome de campo fora do esquema pode ser o proprio identificador;
+            # nunca ecoar chave que nao seja nome de campo seguro.
+            erros.append(f"{caminho}:campo_fora_do_esquema")
     for campo in sorted(esperados - set(objeto)):
         erros.append(f"{caminho}.{campo}:campo_ausente")
     return set(objeto) == esperados
@@ -154,7 +178,9 @@ def _varrer_livre(valor, caminho, erros, profundidade=0):
             if not isinstance(chave, str) or not RE_CHAVE.match(chave):
                 erros.append(f"{caminho}:chave_fora_do_esquema")
                 continue
-            if chave in CHAVES_PROIBIDAS:
+            if chave in CHAVES_PROIBIDAS or TOKENS_CHAVE_PROIBIDA & set(
+                chave.split("_")
+            ):
                 erros.append(f"{caminho}.{chave}:chave_identificadora_proibida")
             _varrer_livre(item, f"{caminho}.{chave}", erros, profundidade + 1)
     elif isinstance(valor, list):
@@ -163,13 +189,14 @@ def _varrer_livre(valor, caminho, erros, profundidade=0):
         for indice, item in enumerate(valor):
             _varrer_livre(item, f"{caminho}[{indice}]", erros, profundidade + 1)
     elif isinstance(valor, str):
-        if len(valor) > 500:
+        if len(valor) > 500 or not _sem_surrogate(valor):
             erros.append(f"{caminho}:texto_excedido")
         _varrer_texto(valor, caminho, erros)
     elif isinstance(valor, bool) or valor is None:
         return
     elif isinstance(valor, (int, float)):
-        return
+        if isinstance(valor, float) and not math.isfinite(valor):
+            erros.append(f"{caminho}:numero_nao_finito")
     else:
         erros.append(f"{caminho}:tipo_invalido")
 
@@ -180,8 +207,8 @@ def validar_registro(registro):
     if not _campos_exatos(registro, CAMPOS_RAIZ, "registro", erros):
         return erros
 
-    if registro["versao_esquema"] != VERSAO_ESQUEMA or isinstance(
-        registro["versao_esquema"], bool
+    if type(registro["versao_esquema"]) is not int or (
+        registro["versao_esquema"] != VERSAO_ESQUEMA
     ):
         erros.append("registro.versao_esquema:versao_nao_suportada")
     if not isinstance(registro["id_registro"], str) or not RE_ID.match(
@@ -189,7 +216,7 @@ def validar_registro(registro):
     ):
         erros.append("registro.id_registro:formato_invalido")
     origem = registro["origem"]
-    if origem not in ORIGENS:
+    if not _em(origem, ORIGENS):
         erros.append("registro.origem:valor_fora_do_esquema")
 
     pedido = registro["pedido"]
@@ -200,15 +227,15 @@ def validar_registro(registro):
             _varrer_texto(pedido["texto"], "pedido.texto", erros)
         if pedido["idioma"] != "pt-BR":
             erros.append("pedido.idioma:valor_fora_do_esquema")
-        if pedido["canal"] not in CANAIS:
+        if not _em(pedido["canal"], CANAIS):
             erros.append("pedido.canal:valor_fora_do_esquema")
 
     contexto = registro["contexto_ifc"]
     campos_contexto = {"esquema_ifc", "disciplina", "unidades", "elementos"}
     if _campos_exatos(contexto, campos_contexto, "contexto_ifc", erros):
-        if contexto["esquema_ifc"] not in ESQUEMAS_IFC:
+        if not _em(contexto["esquema_ifc"], ESQUEMAS_IFC):
             erros.append("contexto_ifc.esquema_ifc:valor_fora_do_esquema")
-        if contexto["disciplina"] not in DISCIPLINAS:
+        if not _em(contexto["disciplina"], DISCIPLINAS):
             erros.append("contexto_ifc.disciplina:valor_fora_do_esquema")
         if contexto["unidades"] != "mm":
             erros.append("contexto_ifc.unidades:valor_fora_do_esquema")
@@ -242,7 +269,7 @@ def validar_registro(registro):
     acao = registro["acao"]
     campos_acao = {"tipo", "funcao", "versao_esquema_funcao", "parametros"}
     if _campos_exatos(acao, campos_acao, "acao", erros):
-        if acao["tipo"] not in TIPOS_ACAO:
+        if not _em(acao["tipo"], TIPOS_ACAO):
             erros.append("acao.tipo:valor_fora_do_esquema")
         if not isinstance(acao["funcao"], str) or not RE_FUNCAO.match(
             acao["funcao"]
@@ -260,9 +287,9 @@ def validar_registro(registro):
     resultado = registro["resultado"]
     campos_resultado = {"estado", "validacao_ifc", "correcao"}
     if _campos_exatos(resultado, campos_resultado, "resultado", erros):
-        if resultado["estado"] not in ESTADOS_RESULTADO:
+        if not _em(resultado["estado"], ESTADOS_RESULTADO):
             erros.append("resultado.estado:valor_fora_do_esquema")
-        if resultado["validacao_ifc"] not in VALIDACOES_IFC:
+        if not _em(resultado["validacao_ifc"], VALIDACOES_IFC):
             erros.append("resultado.validacao_ifc:valor_fora_do_esquema")
         correcao = resultado["correcao"]
         if resultado["estado"] == "corrigido":
@@ -285,7 +312,7 @@ def validar_registro(registro):
         consentimento, campos_consentimento, "consentimento", erros
     ):
         estado = consentimento["estado"]
-        if estado not in ESTADOS_CONSENTIMENTO:
+        if not _em(estado, ESTADOS_CONSENTIMENTO):
             erros.append("consentimento.estado:valor_fora_do_esquema")
         if consentimento["opt_out_disponivel"] is not True:
             erros.append("consentimento.opt_out_disponivel:opt_out_obrigatorio")
@@ -293,6 +320,7 @@ def validar_registro(registro):
         if (
             not isinstance(escopo, list)
             or not escopo
+            or not all(isinstance(item, str) for item in escopo)
             or len(set(escopo)) != len(escopo)
             or not set(escopo) <= {"fine_tuning", "avaliacao"}
         ):
@@ -304,6 +332,12 @@ def validar_registro(registro):
                 erros.append("consentimento.estado:sem_consentimento_vigente")
             if not _texto(consentimento["versao_termo"], 1, 40):
                 erros.append("consentimento.versao_termo:obrigatoria")
+            else:
+                _varrer_texto(
+                    consentimento["versao_termo"],
+                    "consentimento.versao_termo",
+                    erros,
+                )
             if _data(consentimento["registrado_em"]) is None:
                 erros.append("consentimento.registrado_em:data_invalida")
         elif origem == "sintetico":
@@ -338,8 +372,14 @@ def validar_registro(registro):
     }
     if _campos_exatos(metadados, campos_metadados, "metadados", erros):
         criado = _instante(metadados["criado_em"])
-        if criado is None:
+        if (
+            criado is None
+            or criado.tzinfo is None
+            or not isinstance(metadados["criado_em"], str)
+            or "T" not in metadados["criado_em"]
+        ):
             erros.append("metadados.criado_em:instante_invalido")
+            criado = None
         modelo = metadados["modelo"]
         if modelo is not None and not _texto(modelo, 1, 80):
             erros.append("metadados.modelo:texto_invalido")
@@ -347,6 +387,8 @@ def validar_registro(registro):
             _varrer_texto(modelo, "metadados.modelo", erros)
         if not _texto(metadados["versao_prompt"], 1, 40):
             erros.append("metadados.versao_prompt:texto_invalido")
+        else:
+            _varrer_texto(metadados["versao_prompt"], "metadados.versao_prompt", erros)
         retencao = _data(metadados["retencao_ate"])
         if retencao is None:
             erros.append("metadados.retencao_ate:data_invalida")
@@ -359,7 +401,7 @@ def validar_registro(registro):
         if _campos_exatos(qualidade, campos_qualidade, "metadados.qualidade", erros):
             if not isinstance(qualidade["revisado_por_humano"], bool):
                 erros.append("metadados.qualidade.revisado_por_humano:tipo_invalido")
-            if qualidade["rotulo"] not in ROTULOS:
+            if not _em(qualidade["rotulo"], ROTULOS):
                 erros.append("metadados.qualidade.rotulo:valor_fora_do_esquema")
             if qualidade["rotulo"] == "ouro":
                 if qualidade["revisado_por_humano"] is not True:
@@ -380,7 +422,37 @@ def validar_registro(registro):
                         "metadados.qualidade.rotulo:rejeitado_ou_erro_e_descartar"
                     )
 
+    # Cronologia: consentimento e verificacao de anonimizacao nao podem
+    # ser posteriores a criacao do registro.
+    criado_final = None
+    if isinstance(metadados, dict):
+        instante = _instante(metadados.get("criado_em"))
+        if instante is not None and instante.tzinfo is not None:
+            criado_final = instante.date()
+    if criado_final is not None:
+        if isinstance(consentimento, dict):
+            registrado = _data(consentimento.get("registrado_em"))
+            if registrado is not None and registrado > criado_final:
+                erros.append("consentimento.registrado_em:posterior_a_criacao")
+        if isinstance(anonimizacao, dict):
+            verificado = _data(anonimizacao.get("verificado_em"))
+            if verificado is not None and verificado > criado_final:
+                erros.append("anonimizacao.verificado_em:posterior_a_criacao")
+
     return erros
+
+
+def _objeto_sem_duplicados(pares):
+    objeto = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            raise ValueError("chave_duplicada")
+        objeto[chave] = valor
+    return objeto
+
+
+def _constante_invalida(_valor):
+    raise ValueError("constante_nao_finita")
 
 
 def main(argv):
@@ -389,7 +461,11 @@ def main(argv):
         return 2
     try:
         with open(argv[1], encoding="utf-8") as arquivo:
-            conteudo = json.load(arquivo)
+            conteudo = json.load(
+                arquivo,
+                object_pairs_hook=_objeto_sem_duplicados,
+                parse_constant=_constante_invalida,
+            )
     except (OSError, ValueError):
         print("arquivo_invalido", file=sys.stderr)
         return 2
@@ -398,8 +474,15 @@ def main(argv):
         print("lista_vazia")
         return 1
     recusados = 0
+    ids_vistos = set()
     for indice, registro in enumerate(registros):
         erros = validar_registro(registro)
+        if isinstance(registro, dict):
+            id_registro = registro.get("id_registro")
+            if isinstance(id_registro, str) and RE_ID.match(id_registro):
+                if id_registro in ids_vistos:
+                    erros = [*erros, "registro.id_registro:duplicado_no_lote"]
+                ids_vistos.add(id_registro)
         if erros:
             recusados += 1
             for erro in erros:

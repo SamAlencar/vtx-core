@@ -74,7 +74,7 @@ identificador pessoal entra.
 | `resultado.correcao` | O que o humano corrigiu | Obrigatória se `corrigido`, proibida nos demais |
 | `consentimento` | Estado, versão do termo, data, escopo e opt-out | Seção 3 |
 | `anonimizacao` | Aplicada, método e data de verificação | Seção 4; sem aplicar, não entra |
-| `metadados.criado_em` | Instante de criação | Sem fuso inventado: ISO 8601 |
+| `metadados.criado_em` | Instante de criação | ISO 8601 com hora e fuso explícitos; data solta recusa |
 | `metadados.modelo` | Nome/versão do modelo que agiu, ou `null` | Nunca chave, conta ou endpoint com credencial |
 | `metadados.versao_prompt` | Versão do prompt | Reproduzibilidade do par |
 | `metadados.retencao_ate` | Data limite de retenção | Teto de 24 meses, seção 6 |
@@ -125,10 +125,13 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    Modelo IFC inteiro, arquivo original e histórico de conversa não entram
    no dataset.
 4. **Varredura automática.** O validador recusa padrão de e-mail, CPF/CNPJ
-   formatado, telefone e URL em qualquer texto, e chave com nome de
-   identificador (`nome`, `cliente`, `global_id`, `token` etc.) em qualquer
-   nível de parâmetros e propriedades. Erro devolve caminho e código,
-   nunca o valor recusado.
+   formatado ou sem formato, telefone com ou sem parênteses, URL com ou sem
+   esquema (`www.`), GlobalId IFC de 22 caracteres e chave com token de
+   identificador (`nome_do_cliente`, `cliente`, `global_id`, `token` etc.)
+   em qualquer nível de parâmetros e propriedades, além de identificador
+   em versão de termo/prompt e modelo. Erro devolve caminho e código,
+   nunca o valor recusado — nem nome de campo fora do esquema que possa ser
+   o próprio identificador.
 5. **Revisão humana amostral.** Texto livre pode identificar sem padrão
    ("a casa da esquina da rua X"). Amostra de registros novos passa por
    revisão humana antes de virar `ouro`; achado de identificador apaga o
@@ -274,7 +277,13 @@ identificador pessoal e fora do esquema são recusadas.
 implementa o contrato: esquema exato em todos os níveis, enums fechados,
 consentimento vigente ou sintético sem titular, opt-out obrigatório,
 anonimização aplicada, varredura de identificador pessoal em texto e em
-chave, retenção dentro do teto e coerência de rótulo. Uso:
+chave, retenção dentro do teto e coerência de rótulo. Endurecimento de
+2026-12-17 (parcial nomeada, captura segue não ativada): tipo fora do
+esquema recusa com código em vez de exceção, número não finito
+(`NaN`/`Infinity`) e chave JSON duplicada em qualquer nível recusam o
+arquivo, `id_registro` duplicado no lote recusa, versão do esquema é
+inteiro exato, `criado_em` exige hora e fuso, e consentimento/verificação
+de anonimização posteriores à criação recusam. Uso:
 
 ```bash
 python scripts/validar_dataset_fine_tuning.py lote.json

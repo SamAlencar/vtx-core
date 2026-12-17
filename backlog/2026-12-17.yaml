@@ -587,6 +587,24 @@ tarefas:
       executado, custo, publicação, captura de dado real,
       consentimento presumido ou fine-tuning. Produtor não mescla
       nem revisa o próprio PR.
+      Endurecimento do validador (mesma data, parcial nomeada
+      preservada, uma entrada): reverificação na main efc69690
+      reproduziu lacunas fail-closed executáveis sem A2 — tipo
+      não-hashable derrubava com exceção, NaN/Infinity e chave
+      JSON duplicada passavam, chave composta nome_do_cliente,
+      CPF/CNPJ sem formato, www., GlobalId IFC e e-mail em
+      versao_termo passavam, campo extra ecoava identificador,
+      cronologia incoerente e id duplicado no lote passavam.
+      Correções no validador e no documento, testes de contrato
+      ampliados e evidência com declaração de reuso em
+      docs/evidencias/vtx-162-endurecimento-validador-2026-12-17.md.
+      Status aguardando preservado: restante é lançamento e
+      decisão do Samuel, consentimento do advogado/VTX-160,
+      encarregado VTX-083, captura no produto após opt-in e
+      evals VTX-163. ROADMAP sem diff esperado, paridade do
+      gerador no gate qualidade. Sem A2, custo, publicação,
+      segredo ou dado real/pessoal. Produtor não mescla nem
+      revisa o próprio PR.
   - id: VTX-030
     titulo: "Estimativas e planejamento"
     area: "Gestão"

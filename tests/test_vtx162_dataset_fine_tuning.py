@@ -10,6 +10,7 @@ import copy
 import importlib.util
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -255,6 +256,77 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             "Declaração de reuso",
             "parcial nomeada",
             "143 registros, 132 completos, 11 pendentes, 0 sem registro",
+            "Produtor não mescla",
+        ):
+            self.assertIn(trecho, texto)
+
+    def test_endurecimento_fail_closed_tipos_e_cronologia(self):
+        # Tipos nao-hashable recusam com codigo, sem excecao/traceback.
+        for mutar in (
+            lambda r: r["consentimento"].update(escopo=[["fine_tuning"]]),
+            lambda r: r.update(origem=["consentido"]),
+            lambda r: r["pedido"].update(canal=["chat"]),
+            lambda r: r.update(versao_esquema=1.0),
+            lambda r: r["metadados"].update(criado_em="2026-12-17"),
+            lambda r: r["consentimento"].update(registrado_em="2027-06-01"),
+            lambda r: r["anonimizacao"].update(verificado_em="2027-06-01"),
+            lambda r: r["acao"]["parametros"].update(x=float("nan")),
+            lambda r: r["acao"]["parametros"].update(x=float("inf")),
+        ):
+            registro = registro_consentido()
+            mutar(registro)
+            self.assertTrue(validador.validar_registro(registro))
+
+    def test_endurecimento_identificador_sem_ecoar(self):
+        casos = []
+        registro = registro_consentido()
+        registro["acao"]["parametros"]["nome_do_cliente"] = "alguem"
+        casos.append(registro)
+        registro = registro_consentido()
+        registro["pedido"]["texto"] = "Parede do CPF 12345678900 no fundo."
+        casos.append(registro)
+        registro = registro_consentido()
+        registro["pedido"]["texto"] = "Ver www.exemplo.test e a parede."
+        casos.append(registro)
+        registro = registro_consentido()
+        registro["consentimento"]["versao_termo"] = "pessoa@exemplo.test"
+        casos.append(registro)
+        registro = registro_consentido()
+        registro["pessoa@exemplo.test"] = True
+        casos.append(registro)
+        for registro in casos:
+            erros = validador.validar_registro(registro)
+            self.assertTrue(erros)
+            junto = " ".join(erros)
+            self.assertNotIn("pessoa@exemplo.test", junto)
+            self.assertNotIn("12345678900", junto)
+            self.assertNotIn("alguem", junto)
+
+    def test_cli_json_estrito_e_id_duplicado_no_lote(self):
+        for conteudo in ('{"a": 1, "a": 2}', '{"a": NaN}', '{"a": Infinity}'):
+            with tempfile.NamedTemporaryFile(
+                "w", suffix=".json", encoding="utf-8"
+            ) as arquivo:
+                arquivo.write(conteudo)
+                arquivo.flush()
+                self.assertEqual(validador.main(["x", arquivo.name]), 2)
+        lote = [registro_consentido(), registro_consentido()]
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".json", encoding="utf-8"
+        ) as arquivo:
+            json.dump(lote, arquivo)
+            arquivo.flush()
+            self.assertEqual(validador.main(["x", arquivo.name]), 1)
+
+    def test_evidencia_endurecimento_com_reuso(self):
+        texto = (
+            RAIZ
+            / "docs/evidencias/vtx-162-endurecimento-validador-2026-12-17.md"
+        ).read_text(encoding="utf-8")
+        for trecho in (
+            "Declaração de reuso",
+            "parcial nomeada",
+            "duplicado_no_lote",
             "Produtor não mescla",
         ):
             self.assertIn(trecho, texto)
