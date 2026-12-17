@@ -32,6 +32,16 @@ caminhos, tipos e descrições curtas de lacuna. A validação
 (`validar_registro_acesso` em `scripts/arsenal/medir_uso.py`) falha fechada
 e conta linhas inválidas, id repetido e arquivo duplicado no mesmo registro.
 
+Caminho é **canônico**: uma única grafia por arquivo, sem `./`, `//`,
+segmento `.` ou `..`, espaços nas bordas nem fragmento `#` em
+`arquivos[].caminho` (fragmento `#L<n>` só em `fonte`). Grafia alternativa
+dividiria a frequência e marcaria arquivo acessado como "sem acesso
+registrado" — ausência fabricada. `data` é só `AAAA-MM-DD` de calendário.
+Linha com UTF-8 quebrado, chave JSON duplicada ou constante `NaN`/`Infinity`
+conta como inválida, sem derrubar o relatório. Período `--inicio`/`--fim`
+inválido ou invertido e caminho de `--acessos` inexistente fazem o
+agregador falhar sem relatório, em vez de fingir cobertura zero.
+
 ## Contrato para a plataforma de acompanhamento (F11)
 
 Decisão de Samuel em 2026-12-16 (22:05): o controle também vai para a

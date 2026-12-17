@@ -39,7 +39,8 @@
     },
     "data": {
       "format": "date",
-      "type": "string"
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
     },
     "tarefa": {
       "pattern": "^[A-Z]+-[0-9]+$",
@@ -90,21 +91,23 @@
       ]
     },
     "fonte": {
-      "description": "Caminho relativo no repositório (opcional sufixo #L<n>) que comprova o registro. Obrigatório quando origem=retrospectivo.",
+      "description": "Caminho relativo canônico no repositório (sem ./, //, segmento . ou .., espaços nas bordas; opcional sufixo #L<n> com n>=1) que comprova o registro. Obrigatório quando origem=retrospectivo.",
       "maxLength": 256,
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "pattern": "^(?!\\s)(?!.*\\s$)(?!/)(?!~)(?!\\./)(?!\\.$)(?!.*//)(?!.*/\\./)(?!.*/\\.$)(?!.*/$)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*#(?!L[1-9][0-9]*$)).+$"
     },
     "arquivos": {
       "items": {
         "additionalProperties": false,
         "properties": {
           "caminho": {
-            "description": "Caminho relativo ao repositório, sem .. nem caminho absoluto.",
+            "description": "Caminho relativo canônico ao repositório (sem ./, //, segmento . ou .., espaços nas bordas nem fragmento #): uma única grafia por arquivo, para a frequência não dividir nem fabricar ausência.",
             "maxLength": 256,
-            "type": "string"
+            "type": "string",
+            "pattern": "^(?!\\s)(?!.*\\s$)(?!/)(?!~)(?!\\./)(?!\\.$)(?!.*//)(?!.*/\\./)(?!.*/\\.$)(?!.*/$)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*#).+$"
           },
           "tipo": {
             "enum": [

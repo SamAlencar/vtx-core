@@ -264,5 +264,137 @@ class TestFrequenciaAcessoVTX076(unittest.TestCase):
         )
 
 
+class TestEndurecimentoFailClosedVTX076(unittest.TestCase):
+    """Ausência fabricada não entra: caminho, período e leitura falham fechado."""
+
+    def test_caminho_nao_canonico_e_recusado(self):
+        nao_canonicos = [
+            "./knowledge/INDEX.md",
+            "knowledge//INDEX.md",
+            "knowledge/./INDEX.md",
+            " knowledge/INDEX.md",
+            "knowledge/INDEX.md ",
+            "knowledge/INDEX.md#L1",
+            "#",
+            ".",
+            "knowledge/",
+            "knowledge/../segredo.md",
+        ]
+        for caminho in nao_canonicos:
+            with self.subTest(caminho=caminho):
+                registro = _registro(
+                    arquivos=[
+                        {
+                            "caminho": caminho,
+                            "tipo": "knowledge",
+                            "uso": "consultado",
+                            "utilidade": "util",
+                        }
+                    ]
+                )
+                self.assertIn("caminho_invalido", validar_registro_acesso(registro))
+        for caminho in (".github/prompts/revisar-pr.prompt.md", ".gitleaksignore"):
+            with self.subTest(caminho=caminho):
+                registro = _registro(
+                    arquivos=[
+                        {
+                            "caminho": caminho,
+                            "tipo": "prompt",
+                            "uso": "consultado",
+                            "utilidade": "util",
+                        }
+                    ]
+                )
+                self.assertEqual(validar_registro_acesso(registro), [])
+
+    def test_fonte_aceita_so_fragmento_de_linha(self):
+        valida = _registro(
+            origem="retrospectivo", fonte="docs/evidencia.md#L12"
+        )
+        self.assertEqual(validar_registro_acesso(valida), [])
+        for fonte in ("docs/evidencia.md#L0", "docs/evidencia.md#trecho",
+                      "./docs/evidencia.md"):
+            with self.subTest(fonte=fonte):
+                registro = _registro(origem="retrospectivo", fonte=fonte)
+                self.assertIn(
+                    "retrospectivo_sem_fonte", validar_registro_acesso(registro)
+                )
+
+    def test_data_de_semana_iso_e_recusada(self):
+        self.assertIn(
+            "data_invalida",
+            validar_registro_acesso(_registro(data="2026-W51-4")),
+        )
+
+    def test_periodo_invalido_ou_invertido_falha(self):
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso([_registro()], inicio="lixo")
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso(
+                [_registro()], inicio="2027-01-13", fim="2026-12-15"
+            )
+        agregado = agregar_frequencia_acesso(
+            [_registro()], inicio="2026-12-15", fim="2027-01-13"
+        )
+        self.assertEqual(agregado["cobertura"]["registros_validos"], 1)
+
+    def test_acessos_inexistente_falha_em_vez_de_cobertura_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError):
+                ler_registros_acesso(Path(tmp) / "nao-existe")
+            with self.assertRaises(FileNotFoundError):
+                ler_registros_acesso(Path(tmp) / "nao-existe.jsonl")
+
+    def test_linha_corrompida_conta_invalida_sem_excecao(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            conteudo = (
+                json.dumps(_registro()).encode("utf-8")
+                + b"\n"
+                + b'{"versao":1,\xff}\n'
+                + b'{"id":"x","id":"y"}\n'
+                + b'{"versao":NaN}\n'
+            )
+            (pasta / "2026-12.jsonl").write_bytes(conteudo)
+            (pasta / "2027-01.jsonl").mkdir()
+            validos, invalidos = ler_registros_acesso(pasta)
+        self.assertEqual((len(validos), invalidos), (1, 4))
+
+    def test_universo_duplicado_conta_uma_vez_e_absoluto_falha(self):
+        agregado = agregar_frequencia_acesso(
+            [],
+            universo=["knowledge/INDEX.md", "knowledge/INDEX.md"],
+        )
+        universo = agregado["universo_sem_acesso_registrado"]
+        self.assertEqual(
+            (universo["universo_total"], universo["sem_registro_total"]), (1, 1)
+        )
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso([], universo=["/etc/passwd"])
+
+    def test_lacuna_agrupa_espacos_e_caixa(self):
+        outro = _registro(
+            id="2026-12-16-vtx-076-revisor",
+            lacunas=[
+                {
+                    "tipo": "nao_encontrado",
+                    "procurado": "Registro  de   acesso anterior",
+                    "descricao": "Mesma lacuna, escrita com espaços a mais.",
+                }
+            ],
+        )
+        agregado = agregar_frequencia_acesso([_registro(), outro])
+        self.assertEqual(len(agregado["lacunas_recorrentes"]), 1)
+        self.assertEqual(agregado["lacunas_recorrentes"][0]["ocorrencias"], 2)
+
+    def test_coleta_versionada_continua_valida(self):
+        raiz = Path(__file__).resolve().parents[1]
+        validos, invalidos = ler_registros_acesso(
+            raiz / "registro" / "frequencia-acesso"
+        )
+        self.assertEqual(invalidos, 0)
+        self.assertGreater(len(validos), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

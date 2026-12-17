@@ -72,6 +72,16 @@ invocações, tokens e acesso declarado.
   retrospectivos com fonte + 2 declarados, produtor e revisor), em
   `docs/evidencias/vtx-076/primeiro-relatorio-frequencia-2026-12-16.md`.
   Acesso passado sem evidência versionada não foi reconstruído.
+- Endurecimento fail-closed do instrumento (2026-12-17, parcial nomeada):
+  caminho canônico único por arquivo (sem `./`, `//`, segmento `.`/`..`,
+  espaços nas bordas nem fragmento em `arquivos[].caminho`), `data` só
+  `AAAA-MM-DD`, linha corrompida (UTF-8 quebrado, chave JSON duplicada,
+  `NaN`/`Infinity`) contada inválida sem derrubar o relatório, período
+  inválido/invertido e `--acessos` inexistente falhando sem relatório em
+  vez de cobertura zero fabricada, e universo sem duplicados. Evidência em
+  `docs/evidencias/vtx-076/endurecimento-fail-closed-2026-12-17.md`. A
+  coleta segue até 2027-01-13; nada disso fecha a VTX-076 nem libera
+  VTX-078/079/080.
 
 ## Período de coleta
 
