@@ -103,6 +103,7 @@ jobs:
           - templates/api
           - templates/site
           - templates/web-next
+          - templates/app-expo
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -275,6 +276,49 @@ jobs:
         working-directory: ${{ runner.temp }}/demo-api
         run: npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test && npm run openapi:check && npm run build && npm audit --omit=dev
 
+  app-expo:
+    timeout-minutes: 25
+    # VTX-203: template de app Expo (lint, tipos e testes; sem build EAS,
+    # que exige conta real e aprovação do Samuel).
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: templates/app-expo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint, tipos e testes do template
+        run: npm run lint && npm run typecheck && npm test
+
+  app-expo-gerado:
+    timeout-minutes: 25
+    # VTX-203: gera um app pelo bootstrap e roda o pipeline dele.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Gerar app pelo bootstrap
+        run: bash scripts/bootstrap_projeto.sh --tipo app-expo demo-app "$RUNNER_TEMP/demo-app"
+
+      - name: Pipeline do app gerado
+        working-directory: ${{ runner.temp }}/demo-app
+        run: npm ci --no-audit --no-fund && npm run lint && npm run typecheck && npm test
+
   qualidade:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -352,6 +396,8 @@ jobs:
       - site-gerado
       - api
       - api-gerado
+      - app-expo
+      - app-expo-gerado
       - qualidade
     runs-on: ubuntu-latest
     permissions:

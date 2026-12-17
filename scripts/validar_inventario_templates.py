@@ -1,4 +1,4 @@
-"""Valida inventário, classificação e versões dos quatro esqueletos VTX."""
+"""Valida inventário, classificação e versões dos cinco esqueletos VTX."""
 
 from __future__ import annotations
 
@@ -10,14 +10,14 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVO_INVENTARIO = RAIZ / "templates" / "INVENTARIO.json"
 PADRAO_SEMVER = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\Z")
-TIPOS = ("python", "api", "site", "web")
+TIPOS = ("python", "api", "site", "web", "app-expo")
 
 
 def carregar_inventario(caminho: Path = ARQUIVO_INVENTARIO) -> dict:
     """Carrega o manifesto de inventário."""
     dados = json.loads(caminho.read_text(encoding="utf-8"))
     if dados.get("schema") != 1 or set(dados.get("templates", {})) != set(TIPOS):
-        raise ValueError("inventário deve declarar exatamente os quatro esqueletos")
+        raise ValueError("inventário deve declarar exatamente os cinco esqueletos")
     return dados
 
 
@@ -90,7 +90,7 @@ def main() -> int:
     if erros:
         print("\n".join(erros), file=sys.stderr)
         return 1
-    print("Inventário válido: quatro esqueletos, GERIDOS e versões SemVer conferidos.")
+    print("Inventário válido: cinco esqueletos, GERIDOS e versões SemVer conferidos.")
     return 0
 
 

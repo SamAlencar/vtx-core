@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "descricao": "Inventário explícito dos arquivos dos quatro esqueletos. Toda inclusão, remoção ou movimentação exige atualização deliberada deste manifesto.",
+  "descricao": "Inventário explícito dos arquivos dos cinco esqueletos. Toda inclusão, remoção ou movimentação exige atualização deliberada deste manifesto.",
   "templates": {
     "python": {
       "diretorio": "projeto",
@@ -376,6 +376,44 @@
         "docs/perfil-projeto.yaml",
         "docs/checklist-encerramento.md",
         "docs/suporte.md"
+      ]
+    },
+    "app-expo": {
+      "diretorio": "app-expo",
+      "versao": "1.0.0",
+      "arquivos_geridos": [],
+      "arquivos_versionados_individualmente": [
+        ".cursor/rules/papeis/execucao.mdc",
+        ".cursor/rules/papeis/planejamento.mdc",
+        ".env.example",
+        ".github/workflows/ci.yml",
+        ".gitignore",
+        ".nvmrc",
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "README.md",
+        "VERSION",
+        "app.json",
+        "app/_layout.tsx",
+        "app/index.tsx",
+        "docs/adr/0000-modelo.md",
+        "docs/arquitetura.md",
+        "docs/checklist-encerramento.md",
+        "docs/perfil-projeto.yaml",
+        "docs/plano.md",
+        "docs/produto/PRD.md",
+        "docs/runbook.md",
+        "docs/suporte.md",
+        "eas.json",
+        "eslint.config.mjs",
+        "package-lock.json",
+        "package.json",
+        "src/componentes/CartaoExemplo.tsx",
+        "src/exemplo.ts",
+        "testes/plano.md",
+        "tests/exemplo.test.ts",
+        "tsconfig.json",
+        "vitest.config.mts"
       ]
     }
   }
