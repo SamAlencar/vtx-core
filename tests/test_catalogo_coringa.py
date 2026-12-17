@@ -165,7 +165,7 @@ class TestCatalogoCoringa(unittest.TestCase):
         self.assertEqual(
             resultado.returncode, 0, resultado.stdout + resultado.stderr
         )
-        self.assertIn("documentos com metadados completos: 130", resultado.stdout)
+        self.assertIn("documentos com metadados completos: 131", resultado.stdout)
         self.assertIn("curadoria pendente: 11", resultado.stdout)
         # Lote 53 registrou os 14 documentos da fila (VTX-062/063/150/153/
         # 155/156/157/163/268) e promoveu 6 pendentes com evidência formal.

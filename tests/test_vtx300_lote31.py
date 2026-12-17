@@ -87,14 +87,14 @@ class TestVtx300Lote31(unittest.TestCase):
                     ):
                         self.assertNotIn(campo, item)
 
-        self.assertEqual(len(catalogo["documentos"]), 141)
+        self.assertEqual(len(catalogo["documentos"]), 142)
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in catalogo["documentos"]),
             11,
         )
         self.assertEqual(
             sum("curadoria" not in item for item in catalogo["documentos"]),
-            130,
+            131,
         )
 
     def test_index_referencia_memory_bank_e_relatorio(self):
