@@ -32,21 +32,20 @@ f260e43f81030f90d80b4315857c121408d54cd0:tests/test_vtx302_auditor_superficies.p
 # Falso positivo histórico do PR #701 (VTX-302): cabeçalhos de
 # autorização sintéticos de teste do revisor, regra curl-auth-header.
 # O teste atual monta os valores em tempo de execução; fingerprint
-# exato, sem afrouxar regra alguma. Linha sincronizada em união pelo
-# revisor do PR #696: a varredura examina todas as refs e o commit
-# ee8e7a49 derrubava o gate qualidade desta branch sem o fingerprint.
+# exato, sem afrouxar regra alguma.
 ee8e7a49cd91ef2a2c4ed05980bc4737fc969ad9:tests/test_vtx302_auditor_superficies.py:curl-auth-header:518
 ee8e7a49cd91ef2a2c4ed05980bc4737fc969ad9:tests/test_vtx302_auditor_superficies.py:curl-auth-header:519
-# Falso positivo histórico do PR #696 (VTX-187): valores sintéticos de
-# teste do revisor final, regra generic-api-key. Fingerprint exato, sem
-# afrouxar regra alguma; fonte a montar em tempo de execução no PR dono.
-# União pelo revisor do PR #704: a varredura examina todas as refs.
-55ae7bc5f352874b62dce2f2f5a466f3da604473:tests/test_vtx187_migracao.py:generic-api-key:291
-55ae7bc5f352874b62dce2f2f5a466f3da604473:tests/test_vtx187_migracao.py:generic-api-key:297
 # Falso positivo do commit intermediário de revisão do PR #702
 # (VTX-152): os mesmos valores sintéticos da VTX-081 ainda com a
 # palavra-chave inteira na fonte; a fonte atual divide também a
 # palavra-chave e monta em tempo de execução. Fingerprint exato,
-# sem afrouxar regra alguma. União pelo revisor do PR #704.
+# sem afrouxar regra alguma.
 ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:generic-api-key:541
 ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:generic-api-key:543
+# Falso positivo histórico do PR #696 (VTX-187): valores sintéticos de
+# teste do revisor final, regra generic-api-key, commit da branch do
+# PR dono. O gitleaks varre todas as refs e derruba PRs alheios;
+# fingerprint exato, sem afrouxar regra alguma; fonte a montar em
+# tempo de execução no PR dono.
+55ae7bc5f352874b62dce2f2f5a466f3da604473:tests/test_vtx187_migracao.py:generic-api-key:291
+55ae7bc5f352874b62dce2f2f5a466f3da604473:tests/test_vtx187_migracao.py:generic-api-key:297
