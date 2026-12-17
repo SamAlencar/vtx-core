@@ -95,6 +95,31 @@ class TestVarreduraHistoricoVtx252(unittest.TestCase):
             self.texto.index('gitleaks" detect'),
         )
 
+    def test_supressao_controlada_pelo_alvo_nao_esconde_achado(
+        self,
+    ) -> None:
+        # Sem --config o Gitleaks leria (alvo)/.gitleaks.toml ou as
+        # variaveis GITLEAKS_CONFIG/GITLEAKS_CONFIG_TOML, o ignore
+        # padrao e "." e gitleaks:allow no historico suprime achado:
+        # a varredura so vale com regras padrao explicitas fora do
+        # alvo, ignore vazio e allow ignorado.
+        self.assertIn("useDefault = true", self.texto)
+        self.assertIn('config_gitleaks="$RUNNER_TEMP/', self.texto)
+        self.assertIn('ignore_gitleaks="$RUNNER_TEMP/', self.texto)
+        self.assertIn("--config \"$config_gitleaks\"", self.texto)
+        self.assertIn(
+            "--gitleaks-ignore-path \"$ignore_gitleaks\"", self.texto
+        )
+        self.assertIn("--ignore-gitleaks-allow", self.texto)
+        self.assertIn(
+            "unset GITLEAKS_CONFIG GITLEAKS_CONFIG_TOML", self.texto
+        )
+        self.assertLess(
+            self.texto.index("useDefault = true"),
+            self.texto.index('gitleaks" detect'),
+        )
+        self.assertIn('"$config_gitleaks" "$ignore_gitleaks"', self.texto)
+
     def test_saida_sanitizada_sem_valor_de_segredo(self) -> None:
         # O resumo imprime só regra/commit/contagem; os campos sensíveis
         # do relatório bruto nunca são lidos para impressão nem sobem
@@ -149,6 +174,7 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
         origem="https://github.com/SamAlencar/painel-central",
         omitir=(),
         env_extra=None,
+        tamanho_relatorio=None,
     ):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
@@ -171,7 +197,18 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
                     )
             caminho = raiz / "relatorio.json"
             if relatorio is not None:
+                if "{head}" in relatorio and com_alvo:
+                    head = subprocess.run(
+                        ["git", "-C", str(raiz / "alvo"), "rev-parse", "HEAD"],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    ).stdout.strip()
+                    relatorio = relatorio.replace("{head}", head)
                 caminho.write_text(relatorio, encoding="utf-8")
+            if tamanho_relatorio is not None:
+                with open(caminho, "ab") as fh:
+                    fh.truncate(tamanho_relatorio)
             env = {
                 **os.environ,
                 "REPOSITORIO_ALVO": repo or "SamAlencar/painel-central",
@@ -203,7 +240,7 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
         self.assertIn("achados: 0", limpo.stdout)
         self.assertIn("nenhum vazamento encontrado", limpo.stdout)
         achado = json.dumps(
-            [{"RuleID": "regra-sintetica", "Commit": "a" * 40}]
+            [{"RuleID": "regra-sintetica", "Commit": "{head}"}]
         )
         sujo = self._rodar(achado, 1)
         self.assertEqual(sujo.returncode, 1, sujo.stdout)
@@ -390,6 +427,25 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
             self.assertEqual(resultado.returncode, 2, resultado.stdout)
             self.assertNotIn("nenhum vazamento", resultado.stdout)
             self.assertNotIn("Traceback", resultado.stderr)
+
+    def test_achado_fora_do_historico_e_relatorio_gigante(self) -> None:
+        # Commit bem formado mas ausente do historico varrido nao e
+        # achado atribuivel ao alvo; relatorio acima do teto nao e
+        # lido nem vira resultado.
+        fora = self._rodar(
+            json.dumps(
+                [{"RuleID": "regra-sintetica", "Commit": "a" * 40}]
+            ),
+            1,
+        )
+        self.assertEqual(fora.returncode, 2, fora.stdout)
+        self.assertNotIn("nenhum vazamento", fora.stdout)
+        gigante = self._rodar(
+            "[]", 0, tamanho_relatorio=64 * 1024 * 1024 + 1
+        )
+        self.assertEqual(gigante.returncode, 2, gigante.stdout)
+        self.assertNotIn("nenhum vazamento", gigante.stdout)
+        self.assertNotIn("Traceback", gigante.stderr)
 
     def test_falha_de_ambiente_vira_erro_nomeado(self) -> None:
         casos = (

@@ -709,6 +709,32 @@ tarefas:
       traceback saída 1 reproduzidos com sintético e fechados no
       mesmo sanitizador, regressões 14/14 locais no arquivo da
       tarefa e evidência corrigida; parcial nomeada preservada.
+      Continuação em 2026-12-17 (supressão controlada pelo alvo,
+      sobre a main de823e97; PRs #692/#693/#694 em revisão em áreas
+      disjuntas, sem duplicar): auditoria documental reproduziu que
+      o scanner rodava sem --config, --gitleaks-ignore-path e
+      --ignore-gitleaks-allow, então .gitleaks.toml do alvo,
+      GITLEAKS_CONFIG/GITLEAKS_CONFIG_TOML, .gitleaksignore ou
+      gitleaks:allow no histórico podiam transformar achado em
+      zero sem erro. Correção no mesmo workflow: configuração
+      explícita só com regras padrão gerada fora do alvo, ignore
+      vazio, allow ignorado, variáveis removidas, achado só com
+      commit presente no histórico varrido e teto de 64 MiB do
+      relatório antes da leitura; regressões sintéticas 21/21
+      locais nos dois arquivos da tarefa (ruff indisponível local,
+      declarado), evidência com declaração de reuso em
+      docs/evidencias/vtx-252-supressao-alvo-2026-12-17.md e linha
+      no INDEX. Nenhum dos quatro alvos tem .gitleaks.toml ou
+      .gitleaksignore na HEAD conferida pela API, mas o zero
+      achados do run 49983272630 só fica revalidado após redisparo
+      pós-merge pela coordenação; nenhuma varredura nova disparada
+      e nenhum valor de segredo lido ou registrado. Parcial nomeada
+      preservada (não concluída): escopo de repositórios de
+      clientes é decisão de Samuel e rotação de eventual achado
+      futuro é A2 dele. ROADMAP sem mudança de status/contagem, só
+      pelo gerador (paridade no gate de CI). Sem A2 executada,
+      custo, publicação, segredo, dado real ou pessoal ou mudança
+      administrativa. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-051
     titulo: "Projeto piloto: execução do fluxo completo"
     area: "Validação"
