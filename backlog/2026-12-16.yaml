@@ -1962,3 +1962,29 @@ tarefas:
       valida ruff e testes. VTX-261 permanece em andamento até veredito
       independente. ROADMAP não alterado: status efetivo não mudou e não
       houve edição manual. Produtor não mescla.
+  - id: VTX-091
+    titulo: "Interface web: atividade dos agentes e handoffs"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Pacote sintético executável entregue no PR
+      https://github.com/SamAlencar/vtx-acompanhamento/pull/11,
+      HEAD final 9f0159f9fad118f485a458bf2e6cc5b0ca33f8c7 (correção do
+      revisor: validação de tipo/data/campos do handoff), merge
+      8d9e586d6a6d089e08b0c4c39a961c31a98b9b9b; CI do PR verde nessa HEAD: suíte unittest, geração de JSON privado
+      fora do workspace, sintaxe JS e testes de métricas. Interface
+      apresenta linha do tempo ordenada, filtro por projeto e handoff
+      sintético com papel de origem/destino, estado e item fictício;
+      valida contrato e renderiza por textContent, sem escrita nem
+      chamadas externas. Evidência e registro de frequência/reuso em
+      vtx-acompanhamento/docs/evidencias/vtx-091-atividade-handoffs-2026-12-16.md.
+      Parcial nomeada: VTX-096 (Access/Cloudflare, ambiente e publicação),
+      responsável Samuel para decisão, conta, custo, segredo e autorização;
+      integração de eventos operacionais reais permanece pendente da fonte
+      e do contrato de registro, responsável Orquestrador. Nenhum A2 novo,
+      publicação, dado real/pessoal, segredo ou custo. Produtor não mescla.
+      ROADMAP: não editado manualmente; revisor executou
+      scripts/gerar_roadmap.py sobre os arquivos desta branch e conferiu
+      paridade sem diff (37 pendentes; status efetivo em andamento não
+      altera a lista). Mestre reconciliado para em andamento pelo revisor.
