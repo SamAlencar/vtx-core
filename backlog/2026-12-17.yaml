@@ -797,7 +797,31 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Reconciliação de 17/12/2026 sobre a main ab5eb598, PR #641 aberto: secret scanning e push protection habilitados nos nove repositórios por A2-2026-006/007; auditor somente-leitura diário e primeiro run 49964271472 concluído com sucesso. Proposta neutra para os quatro repositórios sem referência e matriz dos oito B-09 documentadas em docs/evidencias/vtx-302-proposta-intencao-repositorios-2026-12-17.md; nenhum conteúdo externo foi acessado e nenhuma configuração alterada. O token padrão do job retornou 403 nos endpoints de alertas (abertos=null, não zero); cobertura de alertas exige decisão A2 sobre credencial de leitura. Permanecem bloqueios nomeados, todos com dono Samuel: intenção dos quatro repositórios, proteção de branch nos oito e credencial de leitura para alertas. Teste contratual em tests/test_vtx302_intencao_repositorios.py; CI e revisão independente na HEAD exata pendentes. ROADMAP não alterado porque status efetivo, título e entregável permanecem; não editar manualmente, conferir paridade pelo gerador oficial. Sem custo, segredo, dado pessoal, publicação ou alteração administrativa. Produtor não mescla nem revisa o próprio PR.
+      Parcial nomeada (não concluída) sobre a main a845300e, nenhum PR
+      aberto ao despachar. Primeiro run 49964271472 já registrado e
+      reconciliado e proposta dos bloqueios mesclada no PR #641
+      (merge 83cc528a). Superfícies reverificadas somente-leitura:
+      nove repositórios públicos do owner, secret scanning e push
+      protection habilitados nos nove (A2-2026-006/007), Pages só em
+      painel-central e pub-policy, ruleset da main do vtx-core ativo
+      sem bypass e B-09 aberto nas oito branches padrão. Restante
+      executável sem A2 entregue inteiro: endurecimento fail-closed
+      do auditor (atribuição não mascarada vira achado com
+      placeholder fora, entrada duplicada de ZIP lida pelo ZipInfo,
+      .tar.gz/.tgz/.gz aninhados inspecionados com teto, entrada
+      acima do teto ou ilegível e alerta 403 viram lacuna nomeada
+      abertos=null não zero), teste sintético
+      tests/test_vtx302_auditor_superficies.py, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-302-endurecimento-auditor-2026-12-17.md e
+      seção 17 do relatório de exposição. Mestre reconciliado para
+      em andamento (mesmo status efetivo); ROADMAP sem diff esperado,
+      regeneração só pelo gerador oficial e paridade no gate
+      qualidade. Pendências nomeadas dono Samuel (A2): proteção de
+      branch B-09 nas oito, intenção individual dos quatro não
+      referenciados e token de leitura para alertas no agendamento.
+      Sem custo, segredo, dado pessoal, publicação ou mudança
+      administrativa. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"

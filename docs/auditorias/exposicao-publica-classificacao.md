@@ -285,3 +285,24 @@ foram reutilizados, sem ampliação de permissões ou criação de segredo.
 Dono dos três bloqueios: Samuel, com decisão A2 individual. Nenhuma
 visibilidade, proteção, permissão, publicação, conta ou configuração
 administrativa foi alterada. VTX-302 permanece parcial nomeada.
+
+## 17. Endurecimento fail-closed do auditor (2026-12-17)
+
+Rodada completa em
+[evidência VTX-302 do endurecimento do auditor](../evidencias/vtx-302-endurecimento-auditor-2026-12-17.md).
+Superfícies reverificadas somente-leitura sobre a `main` `a845300e`:
+nove repositórios públicos do owner, secret scanning e push
+protection habilitados nos nove, Pages só em `painel-central` e
+`pub-policy`, B-09 aberto nas oito branches padrão sem proteção.
+Auditoria adversarial do auditor com amostras sintéticas reproduziu
+e fechou lacunas fail-open: atribuição não mascarada agora é achado
+confirmado (placeholder óbvio fora), entrada duplicada de ZIP é lida
+pelo `ZipInfo`, `.tar.gz`/`.tgz`/`.gz` aninhados são inspecionados
+com teto de profundidade, entrada acima do teto ou ilegível vira
+lacuna nomeada, gzip corrompido não derruba o run e endpoint de
+alertas inacessível (403 do primeiro run) aparece em `lacunas` como
+`abertos=null, não zero`. Amostra segue sendo amostra; ausência
+absoluta não é afirmada. VTX-302 permanece parcial nomeada somente
+até as decisões A2 de Samuel: B-09, intenção dos quatro não
+referenciados e token de leitura para alertas. Nenhuma visibilidade,
+permissão, proteção, publicação ou segredo foi alterado.

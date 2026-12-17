@@ -13,3 +13,8 @@
 # O teste atual monta o valor em tempo de execução; fingerprint exato,
 # sem afrouxar regra alguma.
 d1eb991914443368acccf37b055507aabc0500d4:tests/test_medicao_arsenal.py:generic-api-key:140
+# Falso positivo histórico do PR #667 (VTX-302): valor sintético de teste
+# após palavra de credencial, regra generic-api-key, primeiro commit do
+# produtor. O teste atual monta o valor em tempo de execução; fingerprint
+# exato, sem afrouxar regra alguma.
+f260e43f81030f90d80b4315857c121408d54cd0:tests/test_vtx302_auditor_superficies.py:generic-api-key:52
