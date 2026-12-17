@@ -10,7 +10,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from validar_ambiente_nuvem import validar_ambiente
+from validar_ambiente_nuvem import main, validar_ambiente
 
 AMBIENTE = RAIZ / ".cursor" / "environment.json"
 AMBIENTE_PRODUTO = (
@@ -157,6 +157,7 @@ class TestAmbienteNuvem(unittest.TestCase):
         caminhos = {item["caminho"] for item in roteamento["documentos"]}
         self.assertIn("knowledge/processos/ambiente-agentes-nuvem.md", caminhos)
 
+
 class TestAmbienteProdutoWebNext(unittest.TestCase):
     """VTX-062: perfil do template de produto (med-hub), mesmo fail-closed."""
 
@@ -170,6 +171,18 @@ class TestAmbienteProdutoWebNext(unittest.TestCase):
         self.assertTrue(validar_ambiente(dados, "vtx-core"))
         self.assertTrue(validar_ambiente(ambiente_valido(), "web-next"))
         self.assertTrue(validar_ambiente(dados, "perfil-inventado"))
+        # Revisão: perfil/campo recusado nunca é ecoado (pode ser segredo).
+        segredo = "gh" + "p_" + "B" * 30
+        self.assertNotIn(segredo, " ".join(validar_ambiente(dados, segredo)))
+        com_campo = copy.deepcopy(dados)
+        com_campo[segredo] = True
+        self.assertNotIn(
+            segredo, " ".join(validar_ambiente(com_campo, "web-next"))
+        )
+        # Revisão: CLI falha fechado com argumento extra/desconhecido.
+        self.assertEqual(main(["a.json", "b.json"]), 2)
+        self.assertEqual(main(["--desconhecido"]), 2)
+        self.assertEqual(main(["--perfil", "web-next", "--perfil", "vtx-core"]), 2)
 
     def test_install_do_produto_travado_e_sem_e2e(self):
         dados = self.ambiente_produto()

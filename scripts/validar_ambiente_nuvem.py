@@ -53,7 +53,7 @@ PERFIS = {
     # Template de produto (med-hub): Node 24 é pré-condição da imagem base
     # (engines/.nvmrc do template); sem ele o baseInstall falha fechado em
     # vez de baixar runtime fora da lista de egress. O install prova
-    # lint/typecheck/testes do CI web sem e2e (Playwright baixa navegador
+    # typecheck/testes do CI web sem e2e (Playwright baixa navegador
     # de domínio fora da lista; e2e segue no CI do GitHub).
     "web-next": {
         "name": "web-next",
@@ -106,15 +106,16 @@ def _erros_comando(campo: str, valor: object) -> list[str]:
 def validar_ambiente(dados: object, perfil: str = "vtx-core") -> list[str]:
     """Retorna a lista de erros; vazia significa ambiente aceito."""
     if perfil not in PERFIS:
-        return [f"perfil desconhecido: {perfil} (use vtx-core ou web-next)"]
+        return ["perfil desconhecido (use vtx-core ou web-next)"]
     politica = PERFIS[perfil]
     if not isinstance(dados, dict):
         return ["environment.json: raiz deve ser um objeto JSON"]
     erros: list[str] = []
-    desconhecidos = sorted(set(dados) - CAMPOS_PERMITIDOS)
+    desconhecidos = set(dados) - CAMPOS_PERMITIDOS
     if desconhecidos:
+        # Nomes de campo recusados não são ecoados (podem carregar segredo).
         erros.append(
-            "campos fora da política do vtx-core: " + ", ".join(desconhecidos)
+            f"campos fora da política: {len(desconhecidos)} campo(s) recusado(s)"
         )
     if dados.get("$schema") != SCHEMA_OFICIAL:
         erros.append("$schema: deve apontar para o schema oficial do Cursor")
@@ -160,6 +161,9 @@ def validar_ambiente(dados: object, perfil: str = "vtx-core") -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     args = list(argv if argv is not None else sys.argv[1:])
     perfil = "vtx-core"
+    if args.count("--perfil") > 1:
+        print("ambiente de nuvem inválido: --perfil repetido")
+        return 2
     if "--perfil" in args:
         indice = args.index("--perfil")
         if indice + 1 >= len(args):
@@ -167,6 +171,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         perfil = args[indice + 1]
         del args[indice : indice + 2]
+    if len(args) > 1 or (args and args[0].startswith("-")):
+        # Argumento extra/desconhecido falha fechado, sem ecoar o valor.
+        print("ambiente de nuvem inválido: uso [caminho] [--perfil PERFIL]")
+        return 2
     caminho = Path(args[0]) if args else Path(".cursor/environment.json")
     try:
         dados = json.loads(caminho.read_text(encoding="utf-8"))
@@ -183,6 +191,7 @@ def main(argv: list[str] | None = None) -> int:
         "MCP desligado, egress mínimo"
     )
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
