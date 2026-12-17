@@ -1,6 +1,6 @@
-# Prova de risco VTX-152 — partes 1, 2 e 3 (lado That Open): camada de objetos sobre o IFC (Postgres), diff, volta só com alterados e desempenho 3D
+# Prova de risco VTX-152 — partes 1, 2 e 3 (lado That Open): camada de objetos sobre o IFC (Postgres), diff, volta só com alterados, desempenho 3D e endurecimento da ida e volta
 
-> Status: **partes 1 e 2 de 3 concluídas e lado That Open da parte 3 medido, VTX-152 em andamento (parcial nomeada).** Parte 2 em 2026-12-16; parte 3 (lado That Open) em 2026-12-17, §8; restante da parte 3 nomeado na §8. Medido em 31/10/2026 numa máquina de 8 vCPU / 15 GB (2 GB livres), Python 3.13, IfcOpenShell 0.9.0.post1, PostgreSQL 17.11 local. Decisão de origem: VTX-151 §7.1 ([versionamento-ifc.md](../../../../knowledge/engenharia/bim/versionamento-ifc.md)).
+> Status: **partes 1 e 2 de 3 concluídas e lado That Open da parte 3 medido, VTX-152 em andamento (parcial nomeada).** Parte 2 em 2026-12-16; parte 3 (lado That Open) em 2026-12-17, §8; endurecimento da ida e volta em 2026-12-17, §9; restante da parte 3 nomeado na §7. Medido em 31/10/2026 numa máquina de 8 vCPU / 15 GB (2 GB livres), Python 3.13, IfcOpenShell 0.9.0.post1, PostgreSQL 17.11 local. Decisão de origem: VTX-151 §7.1 ([versionamento-ifc.md](../../../../knowledge/engenharia/bim/versionamento-ifc.md)).
 
 ## 1. O que foi testado
 O IFC aprovado de cada versão continua sendo a fonte da verdade (arquivo fechado com hash). A partir dele geramos **um objeto JSON por elemento**, guardado em Postgres `jsonb`, que é a camada de trabalho da IA e do visualizador. Edições feitas nessa camada voltam ao IFC base aplicando só a diferença, e o resultado é a próxima versão.
@@ -102,8 +102,45 @@ renderiza por software (SwiftShader, sem GPU), então a fluidez medida é
 piso de desempenho do caminho That Open, não a experiência no aparelho do
 usuário nem comparação com o Speckle — essas seguem na §7 com donos.
 
+## 9. Endurecimento da ida e volta (2026-12-17): remoção explícita e snapshot tipado
+
+Auditoria adversarial sintética sobre as partes 1 e 2 encontrou edições que
+o diff apontava, a volta reportava como sucesso e o IFC ignorava — o pior
+modo de falha para uma camada de trabalho da IA, porque a próxima versão
+nasceria divergente do snapshot aprovado sem nenhum erro:
+
+- **Remoção ignorada:** `andar: null`, `tipo: null` e Pset inteiro ausente
+  do snapshot novo não removiam nada (`aplicar` só tratava referência não
+  nula e iterava os Psets presentes). Agora campo ausente num lote parcial
+  continua "não mexer", mas `null` explícito desvincula andar/tipo
+  (`unassign_container`/`unassign_type`), `grupos: []` desvincula grupos e
+  Pset ausente do objeto completo é removido (`remove_pset`). Ao trocar ou
+  remover o tipo, `materiais` do snapshot novo é consequência da herança,
+  não edição de campo somente leitura — sem isso, a troca legítima de tipo
+  era recusada pelo material herdado que ela mesma muda.
+- **Snapshot sem tipo:** `psets` em texto, `nome` numérico, `andar` em
+  texto, classe fora do padrão `Ifc*`, grupo repetido, valor de propriedade
+  aninhado ou NaN/Infinity (JSON inválido no `jsonb`) passavam como
+  "alterado". O diff agora valida o tipo de cada campo como `extrair` o
+  produz e devolve `valor_invalido` sem diff parcial; a propriedade `id`
+  é recusada porque `extrair` a esconde (é o id interno do IfcOpenShell).
+- **Referência pela metade:** referência com chave extra ou `nome`
+  divergente do IFC base era aplicada só pelo GlobalId, ignorando o resto
+  em silêncio (snapshot velho renomeando andar/tipo/grupo). Agora recusa
+  com `referencia_invalida`, sem mutar o lote.
+- **Tipo JSON confundido:** `1`, `1.0` e `true` são valores IFC distintos
+  (inteiro, real, booleano), mas o `==` do Python os igualava e a edição
+  sumia do diff. A comparação passou a ser sensível ao tipo.
+
+Evidência:
+[vtx-152-endurecimento-ida-e-volta-2026-12-17.md](../../../../docs/evidencias/vtx-152-endurecimento-ida-e-volta-2026-12-17.md).
+Nada disto fecha o aceite: o restante da parte 3 segue na §7, com donos
+(Speckle em Docker aprovado por Samuel, modelos reais do Eng
+TM-261/TM-264, validador do tek-catalog TK-032 e decisão final).
+
 ## Fontes
 - IfcOpenShell `util.element` (get_psets, get_material, get_container, get_type): https://docs.ifcopenshell.org/autoapi/ifcopenshell/util/element/index.html
 - `api.pset.edit_pset` (valor `None` remove a propriedade): https://docs.ifcopenshell.org/autoapi/ifcopenshell/api/pset/edit_pset/index.html
 - PostgreSQL 17, índices GIN em jsonb (`jsonb_path_ops`, operador `@>`): https://www.postgresql.org/docs/17/datatype-json.html
 - Speckle Server (licença): https://github.com/specklesystems/speckle-server
+- IfcOpenShell `api.pset.remove_pset`, `api.spatial.unassign_container` e `api.type.unassign_type`: https://docs.ifcopenshell.org/autoapi/ifcopenshell/api/pset/index.html
