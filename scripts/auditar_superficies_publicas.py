@@ -86,23 +86,15 @@ PADROES_ACHADO = (
 # Valores de atribuição que não são segredo: referência a segredo/variável,
 # placeholder documentado ou literal vazio/booleano. Qualquer outro valor
 # com 8+ caracteres conta como atribuição não mascarada (achado).
-_PLACEHOLDERS = (
-    "***",
-    "${{",
-    "secrets.",
-    "example",
-    "exemplo",
-    "placeholder",
-    "redacted",
-    "masked",
-    "mascarado",
-    "changeme",
-    "xxxx",
-    "null",
-    "none",
-    "false",
-    "true",
+# Placeholder só mascara como valor inteiro ou prefixo delimitado: marca
+# embutida num valor maior (``abc-true-xyz``, ``minhaexamplechave``) não
+# esconde atribuição real (correção do revisor, fail-closed).
+_PLACEHOLDER_PREFIXO = re.compile(
+    r"^(?:example|exemplo|placeholder|redacted|masked|mascarado|changeme|"
+    r"x{4,})(?:[^a-z0-9]|$)"
 )
+_LITERAIS_MASCARADOS = frozenset({"null", "none", "false", "true"})
+_REFERENCIA = re.compile(r"^\$(?:\{\{?)?[A-Z_][A-Z0-9_.]*\}?$|^\$\{\{$")
 PROFUNDIDADE_MAXIMA = 3
 
 
@@ -117,8 +109,11 @@ def contar_padroes(texto: str) -> dict[str, int]:
         baixo = limpo.lower()
         if (
             "***" in limpo
-            or limpo.startswith(("$", "<"))
-            or any(marca in baixo for marca in _PLACEHOLDERS)
+            or baixo in _LITERAIS_MASCARADOS
+            or baixo.startswith("secrets.")
+            or _PLACEHOLDER_PREFIXO.match(baixo)
+            or _REFERENCIA.match(limpo)
+            or (limpo.startswith("<") and limpo.endswith(">"))
         ):
             contagens["atribuicao_mascarada"] += 1
         elif len(limpo) >= 8:
@@ -133,7 +128,7 @@ def _somar(destino: dict[str, int], origem: dict[str, int]) -> None:
 
 def _eh_arquivo_aninhado(nome: str) -> bool:
     baixo = nome.lower()
-    return baixo.endswith((".tar", ".tar.gz", ".tgz", ".gz"))
+    return baixo.endswith((".zip", ".tar", ".tar.gz", ".tgz", ".gz"))
 
 
 def _escanear_conteudo(
@@ -149,6 +144,11 @@ def _escanear_conteudo(
     if profundidade >= PROFUNDIDADE_MAXIMA:
         return [], {}, [f"{nome}: arquivo aninhado além do teto de profundidade"]
     baixo = nome.lower()
+    if baixo.endswith(".zip"):
+        try:
+            return escanear_zip(conteudo, profundidade + 1)
+        except (zipfile.BadZipFile, EOFError, OSError, zlib.error):
+            return [], {}, [f"{nome}: zip aninhado ilegível"]
     if baixo.endswith(".gz") and not baixo.endswith((".tar.gz", ".tgz")):
         return _escanear_gzip(conteudo, profundidade + 1)
     return _escanear_tar(conteudo, profundidade + 1)
@@ -181,7 +181,7 @@ def _escanear_gzip(
 
 
 def escanear_zip(
-    dados: bytes,
+    dados: bytes, profundidade: int = 0
 ) -> tuple[list[str], dict[str, int], list[str]]:
     """Nomes das entradas, contagens de padrões e lacunas da inspeção.
 
@@ -189,7 +189,7 @@ def escanear_zip(
     acestep-runpod, VTX-302) é descomprimido com teto e escaneado.
     Entrada duplicada é lida pelo ``ZipInfo`` (ler pelo nome devolveria
     só a última e esconderia a primeira), arquivo aninhado
-    (``.tar``/``.tar.gz``/``.tgz``/``.gz``, caixa ignorada) é aberto com
+    (``.zip``/``.tar``/``.tar.gz``/``.tgz``/``.gz``, caixa ignorada) é aberto com
     teto de profundidade, e entrada acima do teto ou ilegível vira
     lacuna nomeada. Outro formato levanta ``zipfile.BadZipFile`` e vira
     lacuna nomeada no chamador, nunca ausência alegada.
@@ -223,7 +223,7 @@ def escanear_zip(
                 lacunas.append(f"{info.filename}: entrada ilegível")
                 continue
             nomes_int, contagens_int, lacunas_int = _escanear_conteudo(
-                info.filename, conteudo, 0
+                info.filename, conteudo, profundidade
             )
             nomes.extend(nomes_int)
             _somar(contagens, contagens_int)

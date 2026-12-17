@@ -99,3 +99,19 @@ o helper `custom.github-vtx` da coordenação para as leituras e as
 evidências anteriores da VTX-302 como base. Nenhum código novo de
 auditoria foi criado; o pacote endurece o auditor existente e
 adiciona teste, evidência, seção no relatório e reconciliação.
+
+## Correções do revisor independente
+
+Reproduzidas localmente sobre a HEAD despachada e fechadas sem ampliar
+escopo: (1) placeholder como substring mascarava valor real
+(`abc-true-xyz`, `minhaexamplechave`, `$egredo…` contavam como
+mascarados) — agora só valor inteiro, prefixo delimitado, referência
+`$VAR`/`${{ secrets.… }}` ou `<…>` mascara; (2) `.zip` aninhado no
+artefato não era aberto nem virava lacuna — agora é inspecionado com o
+mesmo teto de profundidade e zip ilegível vira lacuna nomeada. O CI
+vermelho era Gitleaks `leaks found: 1` no histórico completo: fonte
+identificada localmente (gitleaks 8.30.1) no primeiro commit do
+produtor deste PR, valor sintético de teste já montado em tempo de
+execução na HEAD; fingerprint exato em `.gitleaksignore`, precedente
+PRs #502/#507/#605, sem afrouxar regra nem expor valor. VTX-302 segue
+parcial nomeada; pendências A2 de Samuel inalteradas.

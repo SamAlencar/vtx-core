@@ -74,6 +74,32 @@ class TestContagemDePadroes(unittest.TestCase):
 
 
 class TestEscaneamentoDeArtefato(unittest.TestCase):
+    def test_marca_embutida_nao_mascara_valor_real(self) -> None:
+        # Correção do revisor: placeholder como substring escondia valor
+        # real; só valor inteiro/prefixo delimitado/referência mascara.
+        for valor in (
+            "abc-true-xyz123",
+            "minhaexamplechave123",
+            "valor-null-123456",
+            "$egredoReal123",
+        ):
+            contagens = auditor.contar_padroes(f"api_key = {valor}")
+            self.assertEqual(contagens["atribuicao_nao_mascarada"], 1, valor)
+            self.assertEqual(contagens["atribuicao_mascarada"], 0, valor)
+
+    def test_zip_aninhado_e_inspecionado(self) -> None:
+        # Correção do revisor: .zip dentro do artefato não era aberto nem
+        # virava lacuna (fail-open).
+        dados = _zip([("interno.zip", _zip([("x.txt", TOKEN_SINTETICO)]))])
+        nomes, contagens, lacunas = auditor.escanear_zip(dados)
+        self.assertIn("x.txt", nomes)
+        self.assertEqual(contagens["token_github"], 1)
+        self.assertEqual(lacunas, [])
+        dados = _zip([("interno.zip", b"nao-e-zip")])
+        _nomes, _contagens, lacunas = auditor.escanear_zip(dados)
+        self.assertEqual(len(lacunas), 1)
+        self.assertIn("ilegível", lacunas[0])
+
     def test_entrada_duplicada_e_lida_pelo_zipinfo(self) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
