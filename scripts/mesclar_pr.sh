@@ -11,7 +11,9 @@
 # Sinais conflitantes ou ambíguos nunca liberam: linha de veredito fora do
 # formato exato, review CHANGES_REQUESTED com linha liberadora no corpo,
 # veredito negativo em review COMMENTED e empate de instante entre
-# liberação e bloqueio recusam o merge (fail-closed).
+# liberação e bloqueio recusam o merge (fail-closed). Sem allowlist (fase
+# atual), só o veredito liberador do próprio usuário autenticado (executor,
+# distinto do autor) conta: autor e terceiro qualquer nunca liberam.
 set -euo pipefail
 
 uso() {
@@ -28,15 +30,19 @@ precisa() {
 }
 
 REPO="$(gh repo view --json nameWithOwner --jq '.nameWithOwner')"
-meta="$(gh pr view "$PR" --json headRefOid,state,labels,url,author)"
+meta="$(gh pr view "$PR" --json headRefOid,state,labels,url,author,baseRefName,isDraft)"
 estado="$(printf '%s' "$meta" | jq -r '.state')"
 sha="$(printf '%s' "$meta" | jq -r '.headRefOid')"
 url="$(printf '%s' "$meta" | jq -r '.url')"
-sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name] | index("precisa do Samuel") | if . then "sim" else "nao" end')"
+sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | ascii_downcase | gsub("^\\s+|\\s+$";"")] | index("precisa do samuel") | if . then "sim" else "nao" end')"
+base="$(printf '%s' "$meta" | jq -r '.baseRefName // empty')"
+rascunho="$(printf '%s' "$meta" | jq -r '.isDraft // false')"
 autor="$(printf '%s' "$meta" | jq -r '.author.login // empty')"
 executor="$(gh api user --jq .login)"
 
 [[ "$estado" == "OPEN" ]] || precisa "PR #$PR não está aberto (estado=$estado)."
+[[ "$rascunho" != "true" ]] || precisa "PR #$PR está em rascunho (draft); recuso o merge."
+[[ "$base" == "main" ]] || precisa "PR #$PR não tem a main como base (base=$base); este portão só integra na main."
 [[ -n "$autor" && -n "$executor" ]] || precisa "não consegui identificar o autor do PR e o usuário GitHub autenticado."
 # Login do GitHub não distingue caixa: comparar em minúsculas para o
 # produtor nunca integrar o próprio PR com grafia diferente da conta.
@@ -153,6 +159,7 @@ printf '%s' "$reviews_json" | jq -e 'type == "array"' >/dev/null \
 # liberador e bloqueador bloqueia: ordem ambígua nunca libera.
 veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
   --argjson revisores "$revisores_json" --arg autor "$autor_min" \
+  --arg executor "$executor_min" \
   --argjson reviews "$reviews_json" '
   def captura_veredito:
     # // null: sem linha de veredito a captura é vazia, e review formal
@@ -175,18 +182,22 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         else $v end
     end;
   def bloqueio_no_corpo:
-    # Bloqueio explícito em qualquer linha do corpo (indentado, citado
-    # uma ou mais vezes, em lista, caixa alta, negrito com __ ou fechado
-    # após os dois-pontos, sem HEAD ou com HEAD em caixa alta) nunca fica
-    # escondido atrás de liberação anterior ou na primeira linha do
-    # mesmo corpo; só é ignorado quando todas as HEAD citadas são
-    # diferentes da atual (sinal antigo) — citar HEAD antiga antes da
+    # Bloqueio explícito em qualquer linha do corpo nunca fica escondido
+    # atrás de liberação anterior ou na primeira linha do mesmo corpo:
+    # indentado, citado, em lista/checkbox/tabela/cabeçalho, caixa alta,
+    # negrito em outra grafia (inclusive só no valor ou em HTML), sem
+    # negrito nenhum, com invisível/BOM partindo a palavra, sem HEAD ou
+    # com HEAD em caixa alta. Só é ignorado quando todas as HEAD citadas
+    # são diferentes da atual (sinal antigo) — citar HEAD antiga antes da
     # atual não esconde o bloqueio. Liberação continua exigindo a
     # primeira linha no formato exato: a assimetria é intencional e
     # fail-closed.
-    [ split("\n")[]
-      | (capture("(?i)^\\s*(?:>\\s*)*(?:[-*+]\\s+|\\d+[.)]\\s+)?(?:\\*\\*|__)\\s*Veredito\\s*:\\s*(?<v>.+?)(?:\\*\\*|__)(?<resto>.*)$")?
-         // capture("(?i)^\\s*(?:>\\s*)*(?:[-*+]\\s+|\\d+[.)]\\s+)?(?:\\*\\*|__)\\s*Veredito\\s*:(?:\\*\\*|__)\\s*(?<v>[^(]+?)(?<resto>\\(.*)$")?
+    (gsub("[\u200b-\u200f\u202a-\u202e\u2060\ufeff]"; "")
+     | gsub("\u00a0"; " ")) as $corpo
+    | [ $corpo | split("\n")[]
+      | (capture("(?i)^(?:\\s|>|[-*+]\\s+|\\d+[.)]\\s+|\\[[ xX]\\]\\s*|#{1,6}\\s+|\\|\\s*)*(?:\\*\\*|__|<strong>|<b>)\\s*Veredito\\s*:\\s*(?<v>.+?)(?:\\*\\*|__|<\\/strong>|<\\/b>)(?<resto>.*)$")?
+         // capture("(?i)^(?:\\s|>|[-*+]\\s+|\\d+[.)]\\s+|\\[[ xX]\\]\\s*|#{1,6}\\s+|\\|\\s*)*(?:\\*\\*|__|<strong>|<b>)\\s*Veredito\\s*:(?:\\*\\*|__|<\\/strong>|<\\/b>)\\s*(?<v>[^(]+)(?<resto>\\(.*|)$")?
+         // capture("(?i)^(?:\\s|>|[-*+]\\s+|\\d+[.)]\\s+|\\[[ xX]\\]\\s*|#{1,6}\\s+|\\|\\s*)*Veredito\\s*:\\s*(?:\\*\\*|__|<strong>|<b>)?\\s*(?<v>[^(]+?)(?:\\*\\*|__|<\\/strong>|<\\/b>)?\\s*(?<resto>\\(.*|HEAD.*|)$")?
          // empty)
       | ([.resto | match("HEAD[ `]*`(?<h>[0-9a-fA-F]{7,40})`"; "g")
           | .captures[0].string]) as $heads
@@ -200,13 +211,22 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
   def revisor_valido($login):
     ($revisores | length) == 0
     or (($revisores | index($login)) != null and $login != $autor);
+  def liberador_valido($login):
+    # Com allowlist, só identidade revisora listada e distinta do autor.
+    # Sem allowlist (fase atual), só o usuário autenticado que executa o
+    # portão (distinto do autor, já conferido): o autor nunca escreve a
+    # linha que libera o próprio PR e terceiro qualquer não libera.
+    if ($revisores | length) > 0
+    then (($revisores | index($login)) != null and $login != $autor)
+    else $login == $executor end;
   [ (to_entries[]
      | .key as $ordem | .value
      | select(.body and .user.login)
      | (.user.login | ascii_downcase) as $login
-     | select(revisor_valido($login))
      | (.body | captura_veredito) as $captura
      | (.body | bloqueio_no_corpo) as $bloqueio
+     | select(if $bloqueio != null then revisor_valido($login)
+              else liberador_valido($login) end)
      | select(($captura | na_head) or $bloqueio != null)
      | {veredito: ($bloqueio // ($captura | texto_veredito)), login: $login,
         tempo: (.updated_at // .created_at // ""), ordem: $ordem}),
@@ -247,7 +267,7 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
 veredito="$(printf '%s' "$veredito_e_revisor" | cut -f1)"
 revisor="$(printf '%s' "$veredito_e_revisor" | cut -f2)"
 
-if [[ -z "$veredito" && "$revisores_json" != "[]" ]]; then
+if [[ -z "$veredito" ]]; then
   veredito_outra_identidade="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
     --argjson reviews "$reviews_json" '
     ([ .[]
@@ -262,8 +282,10 @@ if [[ -z "$veredito" && "$revisores_json" != "[]" ]]; then
                        or .state == "CHANGES_REQUESTED"))
        ] | length)
   ')"
-  if [[ "$veredito_outra_identidade" -gt 0 ]]; then
+  if [[ "$veredito_outra_identidade" -gt 0 && "$revisores_json" != "[]" ]]; then
     precisa "PR #$PR ($curto) tem veredito nesta HEAD, mas de identidade fora de VTX_REVISOR_LOGINS ou do próprio autor; só a identidade do revisor libera o merge (VTX-227). Recuso o merge."
+  elif [[ "$veredito_outra_identidade" -gt 0 ]]; then
+    precisa "PR #$PR ($curto) tem veredito nesta HEAD, mas não do usuário autenticado que executa o portão; sem VTX_REVISOR_LOGINS (fase atual), autor e terceiro qualquer nunca liberam o merge (VTX-227). Recuso o merge."
   fi
 fi
 
