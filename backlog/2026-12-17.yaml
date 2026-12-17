@@ -1099,6 +1099,32 @@ tarefas:
       pelo gerador, sem diff esperado (status inalterado).
       Produtor não mescla nem revisa o próprio PR; aguarda CI
       verde e veredito independente na HEAD exata.
+      Endurecimento posterior no mesmo dia, sobre a main
+      ac53999e (nenhum PR aberto ao produzir; sem duplicar
+      VTX-094 nem produtores VTX-252/227/158): auditoria do
+      validador da cópia reproduziu lacunas fail-open com
+      cópia sintética — diretório de credencial/VCS comparado
+      com caixa exata (.GIT/config, .AWS/credentials e
+      .Ssh/config passavam), nomes conhecidos de segredo
+      (.kube/config, .docker/config.json,
+      .config/gh/hosts.yml, prod.env, .pgpass, .vault-token,
+      credentials, chave.kdbx, .hg/hgrc) e diretório ilegível
+      pulado em silêncio pelo os.walk. Correção fail-closed
+      em scripts/sandbox_agente.py (caixa ignorada, lista
+      ampliada por nome/caminho, .config legítimo permitido,
+      erro de leitura recusado, teto de diretórios), teste
+      novo com 15 casos recusados antes do Docker, guia §4 e
+      evidência atualizados com declaração de reuso; 22/22
+      testes dos quatro arquivos do sandbox localmente, ruff
+      indisponível e suíte completa não rodada localmente
+      (declarado; CI integral na HEAD exata). Pendências
+      nomeadas inalteradas, dono Samuel: imagem aprovada
+      para o host, agente real em worktree descartável e
+      imposição no runtime Cursor/VS Code (VTX-279). Sem A2,
+      custo, publicação, segredo, dado pessoal, pull ou
+      mudança administrativa; ROADMAP somente pelo gerador,
+      sem diff esperado (status inalterado). Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
