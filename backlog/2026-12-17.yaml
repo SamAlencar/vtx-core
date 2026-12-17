@@ -207,11 +207,19 @@ tarefas:
       parecer jurídico. Revisor corrigiu CI vermelho (ordem de imports
       do teste e classificação das quatro minutas no manifesto
       VTX-187 como interno-aguardando-destino-privado) e sincronizou
-      com a main. Falta, com donos: VTX-031 (a fazer), VTX-083
-      (aguardando gatilho comercial, dono Samuel), revisão por
-      advogado e aprovação expressa do Samuel antes de qualquer
-      publicação/adoção. Sem A2, custo, publicação, dado real ou
-      segredo. ROADMAP somente pelo gerador oficial.
+      com a main. Reverificação pós-dependências em 2026-12-17:
+      VTX-031 concluída com evidência (PR #650) e preparação da
+      VTX-083 entregue (parcial nomeada); pré-revisão interna item
+      a item contra o checklist por projeto da VTX-031 e as saídas
+      do papel LGPD/encarregado da VTX-083 registrada no README do
+      pacote jurídico, com estados defasados corrigidos nas
+      minutas e restante com donos nomeados. Falta, com donos:
+      ativação da VTX-083 no gatilho comercial (Samuel),
+      encarregado/canal, bases legais e retenção, fornecedores e
+      instrumentos, inventário contra a implementação real,
+      revisão por advogado e aprovação expressa do Samuel antes
+      de qualquer publicação/adoção. Sem A2, custo, publicação,
+      dado real ou segredo. ROADMAP somente pelo gerador oficial.
   - id: VTX-093
     titulo: "Interface web: métricas, custos e alertas"
     area: "Plataforma interna"

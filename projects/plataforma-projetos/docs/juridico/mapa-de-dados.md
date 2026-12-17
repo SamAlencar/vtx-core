@@ -61,7 +61,7 @@ Fluxo hipotético derivado do PRD, não evidência de passos operacionais.
 | Região e transferência | Não confirmadas | Inventário de fornecedor/país e mecanismo |
 | IA: treino, retenção, logs e região | Não confirmados | Contrato do provedor e evidência técnica; alinhar VTX-150 |
 | Direitos do titular | Não demonstrados no produto | Fluxo de atendimento e funcionalidades testadas |
-| Segurança e incidentes | Requisitos no guia VTX-031; execução não provada | Testes, runbook e responsabilidades |
+| Segurança e incidentes | Requisitos no guia VTX-031 (concluída, PR #650) conferidos na pré-revisão interna; execução não provada | Testes, runbook e responsabilidades |
 | RIPD/alto risco | Necessidade a avaliar | Avaliação de risco e decisão jurídica |
 
 ## 7. Condições para transformar o mapa em registro de operações
@@ -75,5 +75,6 @@ Fluxo hipotético derivado do PRD, não evidência de passos operacionais.
 ## Referências internas
 - projects/plataforma-projetos/ficha.md e docs/produto/PRD.md — finalidade e escopo.
 - projects/plataforma-projetos/conexoes.yaml — conexões declaradas (vazio na revisão).
-- knowledge/seguranca/lgpd-compliance.md (VTX-031) — guia técnico, não parecer.
+- knowledge/seguranca/lgpd-compliance.md (VTX-031, concluída com evidência no PR #650) — guia técnico, não parecer.
+- knowledge/papeis/administrativos/lgpd-encarregado.md (VTX-083, preparação entregue; ativação aguardando gatilho comercial) — saídas do papel conferidas na pré-revisão interna do README, sem encarregado autodeclarado.
 - knowledge/processos/governanca-e-aprovacoes.md — portões A2 de dados pessoais, jurídico e publicação.
