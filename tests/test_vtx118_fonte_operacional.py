@@ -1,0 +1,45 @@
+"""Contrato da reconciliação VTX-118 (fonte operacional, parcial nomeada)."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+
+class Vtx118FonteOperacionalTest(unittest.TestCase):
+    def test_mestre_mantem_parcial_nomeada_com_bloqueio(self) -> None:
+        mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
+        trecho = mestre.split("- id: VTX-118", 1)[1].split("- id: VTX-093", 1)[0]
+        self.assertIn("status: em andamento", trecho)
+        self.assertIn("vtx-acompanhamento PR #18", trecho)
+        self.assertIn("descarta segredo_ref", trecho)
+        self.assertIn("VTX-096 (dono Samuel)", trecho)
+
+    def test_diario_uma_entrada_da_tarefa(self) -> None:
+        diario = (RAIZ / "backlog" / "2026-12-17.yaml").read_text(encoding="utf-8")
+        self.assertEqual(diario.count("- id: VTX-118"), 1)
+        self.assertIn("private-project-connections", diario)
+
+    def test_evidencia_com_reuso_e_limites(self) -> None:
+        evidencia = (
+            RAIZ / "docs" / "evidencias" / "vtx-118-fonte-operacional-2026-12-17.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("parcial nomeada", evidencia)
+        self.assertIn("Declaração de reuso", evidencia)
+        self.assertIn("8dcbe5259bb2f98042400a646008f3e17d60c248", evidencia)
+        self.assertIn("VTX-096 (dono Samuel)", evidencia)
+
+    def test_frequencia_do_produtor_registrada(self) -> None:
+        linhas = (
+            RAIZ / "registro" / "frequencia-acesso" / "2026-12.jsonl"
+        ).read_text(encoding="utf-8").splitlines()
+        registros = [json.loads(linha) for linha in linhas if linha.strip()]
+        ids = [registro["id"] for registro in registros]
+        self.assertEqual(ids.count("2026-12-17-vtx-118-produtor-fonte-operacional"), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

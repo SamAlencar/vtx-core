@@ -136,7 +136,31 @@ tarefas:
       administrativa. ROADMAP somente pelo gerador oficial
       (status a fazer para em andamento; pendentes não mudam).
       Esta reconciliação aguarda revisão independente; quem a
-      produziu não a mescla nem a revisa.
+      produziu não a mescla nem a revisa. Rodada seguinte em
+      2026-12-17 (produtor subagente, área disjunta): fonte
+      operacional entregue no SamAlencar/vtx-acompanhamento PR #18,
+      HEAD 8dcbe5259bb2f98042400a646008f3e17d60c248 sobre main
+      54032a21, CI preview-and-generator-tests success nessa HEAD
+      (run 50002467764), aguardando revisão independente (produtor
+      não mescla nem revisa; cadeia: acompanhamento antes do
+      núcleo). gerador/conexoes.py lê manifestos VTX-115
+      explicitamente declarados e payload de catálogo F12 declarado,
+      valida fail-closed espelhando o schema e o validador web,
+      descarta segredo_ref sem resolver e gera JSON privado
+      private-project-connections fora da árvore Git (0600); a aba
+      aceita a fonte privada atrás do Access e mantém a fixture
+      sintética na prévia pública, com erro explícito se a fonte
+      privada estiver inválida. Testes só sintéticos: 8 novos
+      Python e 2 novos Node (8/8 cada local), ensaio CLI com
+      manifesto sintético vazio; ruff indisponível localmente
+      (declarado). Evidência com declaração de reuso em
+      docs/evidencias/vtx-118-fonte-operacional-2026-12-17.md.
+      VTX-118 segue parcial nomeada em andamento: alimentar com
+      manifestos reais atrás do Access e publicação
+      protegida/teste negativo da VTX-096 (dono Samuel). Sem A2,
+      custo, publicação, dado real/pessoal, segredo ou mudança
+      administrativa. ROADMAP sem diff esperado (status e contagem
+      inalterados), regeneração só pelo gerador oficial.
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"
