@@ -791,7 +791,7 @@ tarefas:
   status: aguardando
   tamanho: P
   entregavel: knowledge/papeis/administrativos/
-  notas: 'Aguardando gatilho comercial: iniciar somente quando a VTX estiver próxima de atender o primeiro cliente. Não é trabalho executável antes disso. Adaptar os papéis genéricos do tek-team; assinaturas, atos jurídicos, pagamentos e obrigações fiscais permanecem sob responsabilidade do Samuel.'
+  notas: 'Aguardando gatilho comercial. Pacote de preparação entregue em 2026-12-17 (parcial nomeada, não concluída): knowledge/papeis/administrativos/ com comercial, financeiro, jurídico e LGPD/encarregado, limites A2/A3, exemplos sintéticos e checklist de ativação; evidência em docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md. Ativação somente quando a VTX estiver próxima de atender o primeiro cliente, com decisão do Samuel, validação por advogado/contador, condições comerciais aprovadas e designação formal de encarregado. Assinaturas, atos jurídicos, pagamentos, cobrança, comunicação externa e obrigações fiscais permanecem sob responsabilidade do Samuel.'
 - id: VTX-098
   titulo: 'Base do catálogo de ferramentas (estrutura, modelo, critérios, matriz)'
   fase: F12

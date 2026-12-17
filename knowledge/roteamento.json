@@ -1541,6 +1541,26 @@
     {
       "caminho": "knowledge/ferramentas/receitas/diagramas.md",
       "motivo": "Receita de domínio especializada de diagramas (VTX-274); é selecionada quando o documento ou projeto pede diagrama, não pelo roteador geral."
+    },
+    {
+      "caminho": "knowledge/papeis/administrativos/README.md",
+      "motivo": "Referência administrativa VTX-083 em preparação, aguardando gatilho comercial; papel ainda não é agente em agents/, descoberta pelo índice do pacote e pelo INDEX, roteamento próprio nasce na ativação."
+    },
+    {
+      "caminho": "knowledge/papeis/administrativos/comercial.md",
+      "motivo": "Referência administrativa VTX-083 em preparação, aguardando gatilho comercial; papel ainda não é agente em agents/, descoberta pelo índice do pacote e pelo INDEX, roteamento próprio nasce na ativação."
+    },
+    {
+      "caminho": "knowledge/papeis/administrativos/financeiro.md",
+      "motivo": "Referência administrativa VTX-083 em preparação, aguardando gatilho comercial; papel ainda não é agente em agents/, descoberta pelo índice do pacote e pelo INDEX, roteamento próprio nasce na ativação."
+    },
+    {
+      "caminho": "knowledge/papeis/administrativos/juridico.md",
+      "motivo": "Referência administrativa VTX-083 em preparação, aguardando gatilho comercial; papel ainda não é agente em agents/, descoberta pelo índice do pacote e pelo INDEX, roteamento próprio nasce na ativação."
+    },
+    {
+      "caminho": "knowledge/papeis/administrativos/lgpd-encarregado.md",
+      "motivo": "Referência administrativa VTX-083 em preparação, aguardando gatilho comercial; papel ainda não é agente em agents/, descoberta pelo índice do pacote e pelo INDEX, roteamento próprio nasce na ativação."
     }
   ]
 }

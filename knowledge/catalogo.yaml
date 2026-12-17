@@ -2439,3 +2439,88 @@ documentos:
       - knowledge/processos/fluxos/sistema-web-saas.md
       - scripts/formulario_concepcao_ui.py
       - tests/test_formulario_concepcao_ui.py
+  - caminho: knowledge/papeis/administrativos/README.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 90
+    evidencia: "VTX-083 parcial nomeada em 2026-12-17: pacote de preparação dos papéis administrativos entregue com teste de contrato tests/test_vtx083_papeis_administrativos.py e evidência em docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md. Experimental porque nenhum papel foi ativado: gatilho comercial, validação por advogado/contador e designação de encarregado seguem com o Samuel."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Índice e regras comuns dos papéis administrativos (comercial, financeiro, jurídico e LGPD), com gatilho de ativação."
+      quando: "Ao preparar ou ativar papel administrativo da software house, ou conferir limites A2/A3 e o que falta para a VTX-083 fechar."
+      nao_carregar_por_padrao: "Não carregar fora da preparação/ativação administrativa; estar no catálogo não autoriza contato com cliente, cobrança, assinatura, publicação ou dado pessoal real."
+    referencias:
+      - knowledge/organizacao/papeis-de-agentes.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md
+  - caminho: knowledge/papeis/administrativos/comercial.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 90
+    evidencia: "VTX-083 parcial nomeada em 2026-12-17: pacote de preparação dos papéis administrativos entregue com teste de contrato tests/test_vtx083_papeis_administrativos.py e evidência em docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md. Experimental porque nenhum papel foi ativado: gatilho comercial, validação por advogado/contador e designação de encarregado seguem com o Samuel."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Papel comercial: qualificação, proposta como minuta e funil, sem comunicação externa nem preço inventado."
+      quando: "Ao preparar qualificação ou minuta de proposta para decisão do Samuel, após o gatilho comercial."
+      nao_carregar_por_padrao: "Não carregar fora da preparação/ativação administrativa; estar no catálogo não autoriza contato com cliente, cobrança, assinatura, publicação ou dado pessoal real."
+    referencias:
+      - knowledge/gestao/estimativas.md
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md
+  - caminho: knowledge/papeis/administrativos/financeiro.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 90
+    evidencia: "VTX-083 parcial nomeada em 2026-12-17: pacote de preparação dos papéis administrativos entregue com teste de contrato tests/test_vtx083_papeis_administrativos.py e evidência em docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md. Experimental porque nenhum papel foi ativado: gatilho comercial, validação por advogado/contador e designação de encarregado seguem com o Samuel."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Papel financeiro: recebíveis, custos e calendário de obrigações com fonte do contador, sem movimentar dinheiro."
+      quando: "Ao preparar mapa de recebíveis/custos, fechamento ou alertas de vencimento para o Samuel."
+      nao_carregar_por_padrao: "Não carregar fora da preparação/ativação administrativa; estar no catálogo não autoriza contato com cliente, cobrança, assinatura, publicação ou dado pessoal real."
+    referencias:
+      - knowledge/processos/metricas-software-house.md
+      - knowledge/operacao/metricas-produto-saas.md
+      - docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md
+  - caminho: knowledge/papeis/administrativos/juridico.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 90
+    evidencia: "VTX-083 parcial nomeada em 2026-12-17: pacote de preparação dos papéis administrativos entregue com teste de contrato tests/test_vtx083_papeis_administrativos.py e evidência em docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md. Experimental porque nenhum papel foi ativado: gatilho comercial, validação por advogado/contador e designação de encarregado seguem com o Samuel."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Papel jurídico: minutas preliminares e mapa de riscos para decisão do Samuel com advogado."
+      quando: "Ao preparar minuta de contrato, termo ou política, ou mapear riscos antes de assinatura/publicação."
+      nao_carregar_por_padrao: "Não carregar fora da preparação/ativação administrativa; estar no catálogo não autoriza contato com cliente, cobrança, assinatura, publicação ou dado pessoal real."
+    referencias:
+      - knowledge/processos/governanca-e-aprovacoes.md
+      - knowledge/seguranca/lgpd-compliance.md
+      - docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md
+  - caminho: knowledge/papeis/administrativos/lgpd-encarregado.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 90
+    evidencia: "VTX-083 parcial nomeada em 2026-12-17: pacote de preparação dos papéis administrativos entregue com teste de contrato tests/test_vtx083_papeis_administrativos.py e evidência em docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md. Experimental porque nenhum papel foi ativado: gatilho comercial, validação por advogado/contador e designação de encarregado seguem com o Samuel."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Papel LGPD/encarregado: mapa de dados, direitos do titular e preparação de incidente, sem declarar conformidade."
+      quando: "Ao mapear tratamento de dado pessoal por projeto ou preparar resposta ao titular/incidente para o Samuel."
+      nao_carregar_por_padrao: "Não carregar fora da preparação/ativação administrativa; estar no catálogo não autoriza contato com cliente, cobrança, assinatura, publicação ou dado pessoal real."
+    referencias:
+      - knowledge/seguranca/lgpd-compliance.md
+      - knowledge/seguranca/lgpd-por-projeto.md
+      - docs/evidencias/vtx-083-papeis-administrativos-2026-12-17.md
