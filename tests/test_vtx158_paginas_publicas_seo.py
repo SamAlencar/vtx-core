@@ -198,7 +198,7 @@ class TestVTX158PaginasPublicasSeo(unittest.TestCase):
             len(documentos) - len(pendentes),
             len(pendentes),
         )
-        self.assertEqual(contagem, (142, 131, 11))
+        self.assertEqual(contagem, (143, 132, 11))
         for referencia in item["referencias"]:
             self.assertTrue((RAIZ / referencia).is_file(), referencia)
         roteamento = json.loads(
@@ -241,7 +241,7 @@ class TestVTX158PaginasPublicasSeo(unittest.TestCase):
         for trecho in (
             "Declaração de reuso",
             "parcial nomeada",
-            "142 registros, 131 completos, 11 pendentes, 0 sem registro",
+            "143 registros, 132 completos, 11 pendentes, 0 sem registro",
             "Produtor não mescla",
         ):
             self.assertIn(trecho, texto)
