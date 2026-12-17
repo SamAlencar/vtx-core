@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 import tempfile
 import unittest
 from collections import Counter
@@ -45,10 +46,37 @@ HEX40 = re.compile(r"^[0-9a-f]{40}$")
 # credencial nela é vazamento, não metadado de migração.
 NOTA_SENSIVEL = re.compile(
     r"[\w.+-]+@[\w-]+\.[\w.]+"
+    r"|[\w.+-]+\s*(?:\[at\]|\(at\)|arroba)\s*[\w-]+"
     r"|ghp_[A-Za-z0-9]|github_pat_|sk-[A-Za-z0-9]|AKIA[0-9A-Z]|ASIA[0-9A-Z]"
-    r"|Bearer\s+\S|PRIVATE KEY",
+    r"|AIza[0-9A-Za-z_-]"
+    r"|(?:Bearer|Basic|Token)\s+\S|PRIVATE KEY"
+    r"|(?:secret_?key|access_?token|api_?key|chave_api|senha|password"
+    r"|token)\s*[:=]\s*\S"
+    r"|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}"
+    r"|\(\d{2}\)\s*9?\d{4}-\d{4}",
     re.IGNORECASE,
 )
+REPOSITORIOS = {"SamAlencar/4medco-med-hub", "SamAlencar/plataforma-projetos"}
+
+
+def _sem_invisiveis(texto):
+    # Token partido por invisível (word joiner, seletor de variação,
+    # grapheme joiner, marca direcional) não escapa dos padrões.
+    limpo = "".join(
+        c
+        for c in texto
+        if unicodedata.category(c) != "Cf"
+        and c not in "\u034f\ufe0e\ufe0f"
+        and not ("\U000e0100" <= c <= "\U000e01ef")
+    )
+    return unicodedata.normalize("NFKC", limpo)
+
+
+def _caminho_canonico_relativo(caminho):
+    if not isinstance(caminho, str) or not caminho or "\\" in caminho:
+        return False
+    partes = caminho.split("/")
+    return all(parte not in ("", ".", "..") for parte in partes)
 
 
 class _LoaderEstrito(yaml.SafeLoader):
@@ -88,7 +116,8 @@ class TestVtx187Migracao(unittest.TestCase):
             set(manifesto), {"tarefa", "base_vtx_core", "arquivos"}
         )
         self.assertEqual(manifesto["tarefa"], "VTX-187")
-        self.assertRegex(str(manifesto["base_vtx_core"]), HEX40)
+        self.assertIsInstance(manifesto["base_vtx_core"], str)
+        self.assertRegex(manifesto["base_vtx_core"], HEX40)
         self.assertIsInstance(manifesto["arquivos"], list)
         for item in manifesto["arquivos"]:
             self.assertIsInstance(item, dict)
@@ -96,15 +125,31 @@ class TestVtx187Migracao(unittest.TestCase):
             for campo in ("repositorio", "origem", "classificacao", "nota"):
                 self.assertIsInstance(item[campo], str, campo)
                 self.assertTrue(item[campo].strip(), campo)
+            self.assertIn(item["repositorio"], REPOSITORIOS)
+            self.assertIn(item["classificacao"], CLASSES)
+            self.assertTrue(
+                _caminho_canonico_relativo(item["origem"]), item["origem"]
+            )
+            self.assertIsInstance(item["blob_sha"], str)
             self.assertRegex(item["blob_sha"], HEX40)
             self.assertIs(type(item["bytes"]), int)
             self.assertGreaterEqual(item["bytes"], 0)
-            self.assertIsNone(NOTA_SENSIVEL.search(item["nota"]), item["origem"])
+            self.assertFalse(
+                any(
+                    unicodedata.category(c) in ("Cc", "Cf")
+                    for c in item["nota"]
+                ),
+                item["origem"],
+            )
+            self.assertIsNone(
+                NOTA_SENSIVEL.search(_sem_invisiveis(item["nota"])),
+                item["origem"],
+            )
             if item["destino"] is not None:
-                self.assertIsInstance(item["destino"], str)
-                partes = Path(item["destino"]).parts
-                self.assertNotIn("..", partes, item["origem"])
-                self.assertFalse(item["destino"].startswith("/"))
+                self.assertTrue(
+                    _caminho_canonico_relativo(item["destino"]),
+                    item["origem"],
+                )
 
     def test_manifesto_tem_esquema_exato(self):
         self._assert_esquema_exato(self.manifesto)
@@ -119,6 +164,34 @@ class TestVtx187Migracao(unittest.TestCase):
             lambda m: m["arquivos"][0].update(
                 nota="contato sintetico@example.invalid"
             ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico [at] example.invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico arroba example.invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="doc sintetico 529.982.247-25"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="ligar (11) 98765-4321"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="secretKey: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="Authorization: Token sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="ghp\u2060_sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(origem="../../fora.md"),
+            lambda m: m["arquivos"][0].update(origem="/fora.md"),
+            lambda m: m["arquivos"][0].update(destino=""),
+            lambda m: m["arquivos"][0].update(destino="..\\fora.md"),
+            lambda m: m.update(base_vtx_core=int("1" * 40)),
+            lambda m: m["arquivos"][0].update(repositorio="Outro/repo"),
+            lambda m: m["arquivos"][0].update(classificacao="publico"),
         )
         for mutacao in mutacoes:
             alterado = deepcopy(self.manifesto)
@@ -149,6 +222,12 @@ class TestVtx187Migracao(unittest.TestCase):
                     caminho.exists() or caminho.is_symlink(), item["origem"]
                 )
                 continue
+            pai = raiz
+            for parte in Path(item["origem"]).parts[:-1]:
+                pai = pai / parte
+                self.assertFalse(
+                    pai.is_symlink(), f"{item['origem']} sob link simbólico"
+                )
             self.assertTrue(caminho.is_file(), f"{item['origem']} ausente")
             self.assertFalse(
                 caminho.is_symlink(), f"{item['origem']} é link simbólico"

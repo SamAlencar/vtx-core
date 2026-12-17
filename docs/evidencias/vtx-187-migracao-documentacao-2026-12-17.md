@@ -346,3 +346,20 @@ publicado, e nenhuma visibilidade foi alterada. ROADMAP sem alteração
 `scripts/gerar_roadmap.py`, paridade no gate de qualidade). Sem A2,
 custo, publicação, segredo, dado real/pessoal ou mudança administrativa.
 Produtor não revisa nem mescla o próprio PR.
+
+Correção do revisor independente (17/12/2026): a main avançou com o
+merge do PR #694/VTX-300 (`6f877b6b`) durante a revisão e a branch foi
+sincronizada em união sem reversão (mestre/diário/frequência preservando
+VTX-300 e VTX-187). Sondagem sintética de variantes do mesmo mecanismo
+reproduziu fail-open residual: a `nota`, único campo livre do manifesto
+(fora da allowlist exata), aceitava e-mail ofuscado (`[at]`/`arroba`),
+CPF e telefone formatados, atribuição `secretKey`, `Authorization:
+Token` e token partido por caractere invisível; origem/destino sem
+forma canônica (travessia, absoluto, barra invertida, vazio) passavam
+no esquema, `base_vtx_core` numérico de 40 dígitos passava e componente
+pai linkado na árvore não era recusado. Fechado no mesmo contrato
+(normalização sem invisíveis antes dos padrões da nota, padrões de
+contato/documento/atribuição ampliados, caminho canônico relativo no
+esquema, tipos exatos e pai linkado recusado) com regressões sintéticas,
+sem sobrebloquear as notas vigentes. Bloqueio de Samuel inalterado;
+nenhum documento copiado, removido ou publicado.
