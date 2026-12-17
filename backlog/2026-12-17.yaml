@@ -609,16 +609,22 @@ tarefas:
       amostra 20/20, timestamp 6/6; não evidência de uso), 13
       testes novos (suíte do acompanhamento 91/91 local) e
       evidência com declaração de reuso nos dois repositórios.
-      Falta, com donos: semana de uso real com dado real atrás do
-      Access e registro diário (Samuel; depende da VTX-096,
-      publicação protegida e teste negativo, dono Samuel) e a
-      decisão continuar/pivotar/parar com destino do código
-      (portão de Samuel). H4 não avaliada; VTX-097 operacional
-      segue bloqueada até a decisão de continuar. ROADMAP somente
-      pelo gerador oficial (status a fazer para em andamento;
-      pendentes não mudam). Sem A2 novo, custo, publicação,
-      segredo ou dado real. Produtor não mescla nem revisa o
-      próprio PR.
+      VTX-096 concluída com evidência em 2026-12-17:
+      publicação protegida e teste negativo sem login verificados
+      em produção e preview (docs/evidencias/vtx-096-publicacao-
+      protegida-2026-12-17.md); a dependência de proteção está
+      satisfeita. Falta a semana de uso real com dado real atrás
+      do Access e registro diário, cuja exposição/execução depende
+      de Samuel, e a decisão continuar/pivotar/parar com destino
+      do código (portão de Samuel). H4 não avaliada; VTX-097
+      operacional segue bloqueada até a decisão de continuar.
+      ROADMAP sem alteração: status permanece em andamento e a
+      contagem de pendentes não muda; qualquer geração é somente
+      pelo gerador oficial. PR #698 aberto para esta reconciliação;
+      CI integral e veredito técnico em comentário aguardados (a
+      conta conectada coincide com a autora, sem review formal).
+      Sem A2 novo, custo, publicação, segredo ou dado real nesta
+      execução. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-161
     titulo: "Programa alpha com 5 a 10 projetistas"
     area: "Validação"
@@ -1258,6 +1264,34 @@ tarefas:
       em outra grafia/HEAD antiga antes da atual fechados no mesmo
       portão com regressões sintéticas; VTX-227 segue parcial
       nomeada, pendência dono Samuel inalterada.
+      Endurecimento posterior em 2026-12-17 sobre a main de823e97,
+      sem duplicar revisores #691-#694, produtores VTX-252/VTX-187,
+      frentes do ChatGPT VTX-203/261/062/292/279/285/305/306/308 nem
+      revisor dedicado: sondagem sintética reproduziu, sem allowlist,
+      veredito liberador do próprio autor e de terceiro qualquer
+      contando na fase atual, bloqueio explícito sem negrito, com
+      negrito só no valor, em cabeçalho/checkbox/tabela/HTML, após
+      citação em lista ou com invisível/BOM partindo a palavra sendo
+      ignorado atrás de aprovação anterior, etiqueta sensível em
+      outra caixa sem exigir o aval delegado e PR em rascunho ou com
+      base fora da main passando pelo portão. Correção fail-closed em
+      scripts/mesclar_pr.sh (sem allowlist só o executor autenticado
+      distinto do autor libera; bloqueio normalizado e amplo, com
+      sinal só de HEAD antiga ainda ignorado; etiqueta sem caixa;
+      isDraft/baseRefName conferidos), AGENTS.md e
+      porta-para-producao.md §1 alinhados, 4 testes novos sintéticos
+      com stub gh (50 no arquivo) e evidência com declaração de reuso
+      em docs/evidencias/vtx-227-identidade-fase-atual-2026-12-17.md.
+      Mestre e diário mantêm em andamento; ROADMAP sem diff esperado,
+      paridade do gerador no gate qualidade. Falta só o ato A2 de
+      Samuel, com VTX-172/250: criar/configurar a identidade do
+      revisor, definir VTX_REVISOR_LOGINS e
+      VTX_EXIGIR_IDENTIDADE_REVISOR=1 no ambiente do verificador,
+      evidência real de aceite/recusa e só depois a trava do ruleset.
+      Sem A2 executado, custo, conta nova, segredo, dado pessoal ou
+      real, publicação ou mudança administrativa. Classe sensível:
+      etiqueta precisa do Samuel. Produtor não mescla nem revisa o
+      próprio PR.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
