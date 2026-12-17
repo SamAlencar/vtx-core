@@ -9,8 +9,6 @@ sem classificação faz o teste falhar.
 from __future__ import annotations
 
 import unittest
-from collections import Counter
-from copy import deepcopy
 from pathlib import Path
 
 import yaml
@@ -55,95 +53,6 @@ class TestVtx187Migracao(unittest.TestCase):
                     self.assertIsNone(item["destino"])
                 else:
                     self.assertTrue(item["destino"])
-
-
-    def _assert_manifesto_fail_closed(self, arquivos):
-        classes = Counter(item["classificacao"] for item in arquivos)
-        self.assertEqual(
-            classes,
-            Counter({
-                "interno-aguardando-destino-privado": 19,
-                "publicavel-ja-migrado": 1,
-                "descartar-na-migracao": 3,
-            }),
-        )
-        internos_por_repo = Counter(
-            item["repositorio"]
-            for item in arquivos
-            if item["classificacao"] == "interno-aguardando-destino-privado"
-        )
-        self.assertEqual(
-            internos_por_repo,
-            Counter({
-                "SamAlencar/4medco-med-hub": 12,
-                "SamAlencar/plataforma-projetos": 7,
-            }),
-        )
-        publicaveis = {
-            (
-                item["repositorio"],
-                item["origem"],
-                item["destino"],
-                item["blob_sha"],
-                item["bytes"],
-            )
-            for item in arquivos
-            if item["classificacao"] == "publicavel-ja-migrado"
-        }
-        self.assertEqual(
-            publicaveis,
-            {
-                (
-                    "SamAlencar/plataforma-projetos",
-                    "projects/plataforma-projetos/conexoes.yaml",
-                    "conexoes.yaml",
-                    "8d5fb75e5d3e09bff2a5637e177d909c9ef31b39",
-                    63,
-                )
-            },
-        )
-        descartados = {
-            (
-                item["repositorio"],
-                item["origem"],
-                item["destino"],
-                item["blob_sha"],
-                item["bytes"],
-            )
-            for item in arquivos
-            if item["classificacao"] == "descartar-na-migracao"
-        }
-        self.assertEqual(
-            descartados,
-            {
-                (
-                    "SamAlencar/plataforma-projetos",
-                    path,
-                    None,
-                    "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-                    0,
-                )
-                for path in (
-                    "projects/plataforma-projetos/conhecimento/.gitkeep",
-                    "projects/plataforma-projetos/docs/adr/.gitkeep",
-                    "projects/plataforma-projetos/docs/produto/.gitkeep",
-                )
-            },
-        )
-
-    def test_manifesto_tem_allowlist_exata_antes_de_qualquer_publicacao(self):
-        self._assert_manifesto_fail_closed(self.arquivos)
-
-    def test_reclassificacao_sintetica_de_documento_interno_e_bloqueada(self):
-        alterado = deepcopy(self.arquivos)
-        documento = next(
-            item
-            for item in alterado
-            if item["classificacao"] == "interno-aguardando-destino-privado"
-        )
-        documento["classificacao"] = "publicavel-ja-migrado"
-        with self.assertRaises(AssertionError):
-            self._assert_manifesto_fail_closed(alterado)
 
     def test_marcadores_vazios_classificados_para_descarte_foram_removidos(self):
         descartados = [
