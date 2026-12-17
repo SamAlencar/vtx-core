@@ -45,6 +45,17 @@ o status efetivo da VTX-094 não mudou e a VTX-096 já saiu dos pendentes;
 não foi editado manualmente. A geração do ROADMAP permanece exclusiva
 de `scripts/gerar_roadmap.py`.
 
+## Sincronização em união com a main atual (2026-12-17)
+
+A main avançou para `d378cab8c67ab8683a4f1d4cd2dff60b3af04614`
+durante a revisão. A branch foi sincronizada em união, sem reversão,
+pelo commit de merge `e2170729503d9171c94fec4b6e8a75b4a0c71c49`,
+com a main como primeiro pai e a HEAD anterior do PR como segundo pai.
+As alterações concorrentes da main foram preservadas; a reconciliação
+da VTX-094 foi reaplicada somente nos arquivos sobrepostos. A comparação
+final antes da validação reportou a branch sem commits pendentes atrás
+da main (`behind_by=0`) e manteve a VTX-094 em andamento.
+
 ## Declaração de reuso
 
 Reaproveita o relatório e avaliador preparados na entrega anterior da
