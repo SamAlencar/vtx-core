@@ -88,8 +88,8 @@ etapas 5–6, o portão de decisão e o destino do código do fluxo
 `knowledge/processos/fluxos/mvp-poc.md`, a regra "Supabase + auth só
 se justificado" de
 `knowledge/projetos-internos/plataforma-acompanhamento.md` e da visão
-do acompanhamento, o padrão fixture sintética + validação fail-closed
-+ teste de contrato das VTX-092/093/118 e a fronteira
+do acompanhamento, o padrão de fixture sintética, validação fail-closed
+e teste de contrato das VTX-092/093/118 e a fronteira
 somente-leitura da VTX-096. Nenhuma dependência nova, nenhum código
 copiado de fora dos repositórios.
 
