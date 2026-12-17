@@ -22,6 +22,79 @@ export const TTL_RESERVA_UPLOAD_SEGUNDOS =
  */
 const TOLERANCIA_RELOGIO_SEGUNDOS = 60;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// MIME tipo/subtipo com parâmetros simples; sem controle, CR/LF ou espaço
+// livre. O limite de 160 espelha a conferência da RPC de confirmação.
+const TOKEN_MIME = "[A-Za-z0-9!#$&^_.+\\-]+";
+const CONTENT_TYPE = new RegExp(
+  `^${TOKEN_MIME}/${TOKEN_MIME}(?:;\\s?${TOKEN_MIME}=(?:${TOKEN_MIME}|"[^"\\\\\\u0000-\\u001f\\u007f]{1,64}"))*$`,
+);
+// URL assinada é bearer secret entregue ao cliente: teto generoso só para
+// recusar resposta absurda do provedor sem truncar token legítimo.
+const TAMANHO_MAXIMO_URL_ASSINADA = 8192;
+
+function ehUuid(valor: unknown): valor is string {
+  return typeof valor === "string" && UUID.test(valor);
+}
+
+function contentTypeValido(valor: unknown): valor is string {
+  return (
+    typeof valor === "string" &&
+    valor.length >= 3 &&
+    valor.length <= 160 &&
+    CONTENT_TYPE.test(valor)
+  );
+}
+
+/**
+ * URL assinada devolvida pelo provedor só é aceita como URL HTTPS completa:
+ * prefixo `https://` sozinho aceitava host vazio, credencial embutida,
+ * espaço e controle (que o parser de URL apaga, mudando o destino). Sem
+ * credencial embutida nem fragmento; o valor devolvido é o conferido.
+ */
+function urlAssinadaValida(valor: unknown): valor is string {
+  if (
+    typeof valor !== "string" ||
+    valor.length < 1 ||
+    valor.length > TAMANHO_MAXIMO_URL_ASSINADA ||
+    /[\u0000-\u0020\u007f\\]/.test(valor)
+  ) {
+    return false;
+  }
+  try {
+    const url = new URL(valor);
+    return (
+      url.protocol === "https:" &&
+      url.hostname.length > 0 &&
+      url.username === "" &&
+      url.password === "" &&
+      url.hash === ""
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Relógio injetado malformado (NaN, texto, negativo) não pode desligar a
+ * conferência de validade: comparações com NaN são sempre falsas e qualquer
+ * `expiresAt` passaria. Falha fechado antes de reservar ou emitir.
+ */
+function instanteSegundos(agora: () => number): number {
+  let milissegundos: unknown;
+  try {
+    milissegundos = agora();
+  } catch {
+    throw new Error("relógio de emissão inválido");
+  }
+  if (
+    typeof milissegundos !== "number" ||
+    !Number.isFinite(milissegundos) ||
+    milissegundos <= 0
+  ) {
+    throw new Error("relógio de emissão inválido");
+  }
+  return Math.floor(milissegundos / 1000);
+}
 
 export type PrepararUploadAssinado = {
   projectId: string;
@@ -64,70 +137,118 @@ export type UploadAssinadoPreparado = {
  * inclusão em telemetria. A reserva de cota vive 15 minutos além da URL para a
  * confirmação não disputar o vencimento; a expiração em lote só libera a cota
  * depois desse prazo.
+ *
+ * Cada campo da entrada, das dependências e das respostas é lido uma única
+ * vez e copiado antes do uso: getter que troca valor entre validação e uso
+ * não muda o projeto autorizado, a reserva liberada nem a URL entregue.
  */
 export async function prepararUploadAssinado(
   entrada: PrepararUploadAssinado,
   deps: DependenciasUploadAssinado,
 ): Promise<UploadAssinadoPreparado> {
-  if (!UUID.test(entrada.projectId) || !UUID.test(entrada.requestedBy)) {
+  let projectId: unknown;
+  let requestedBy: unknown;
+  let sizeBytes: unknown;
+  let contentType: unknown;
+  let autorizarProjeto: DependenciasUploadAssinado["autorizarProjeto"];
+  let reservar: DependenciasUploadAssinado["reservar"];
+  let criarUrlAssinada: DependenciasUploadAssinado["criarUrlAssinada"];
+  let liberar: DependenciasUploadAssinado["liberar"];
+  let agora: () => number;
+  try {
+    projectId = entrada.projectId;
+    requestedBy = entrada.requestedBy;
+    sizeBytes = entrada.sizeBytes;
+    contentType = entrada.contentType;
+    autorizarProjeto = deps.autorizarProjeto;
+    reservar = deps.reservar;
+    criarUrlAssinada = deps.criarUrlAssinada;
+    liberar = deps.liberar;
+    agora = deps.agora ?? Date.now;
+  } catch {
+    throw new Error("entrada de upload inválida");
+  }
+  if (!ehUuid(projectId) || !ehUuid(requestedBy)) {
     throw new Error("identidade ou projeto inválido");
   }
-  if (!Number.isSafeInteger(entrada.sizeBytes) || entrada.sizeBytes <= 0 || entrada.sizeBytes > 50_000_000) {
+  if (!Number.isSafeInteger(sizeBytes) || (sizeBytes as number) <= 0 || (sizeBytes as number) > 50_000_000) {
     throw new Error("tamanho de upload inválido");
   }
-  if (typeof entrada.contentType !== "string" || entrada.contentType.length < 1 || entrada.contentType.length > 160) {
+  if (!contentTypeValido(contentType)) {
     throw new Error("content-type inválido");
   }
+  if (
+    typeof autorizarProjeto !== "function" ||
+    typeof reservar !== "function" ||
+    typeof criarUrlAssinada !== "function" ||
+    typeof liberar !== "function" ||
+    typeof agora !== "function"
+  ) {
+    throw new Error("dependência de upload inválida");
+  }
+  const inicio = instanteSegundos(agora);
 
   // Autorização precede qualquer reserva ou emissão de credencial temporária.
-  await deps.autorizarProjeto({ projectId: entrada.projectId, requestedBy: entrada.requestedBy });
-  const reserva = await deps.reservar({
-    projectId: entrada.projectId,
-    requestedBy: entrada.requestedBy,
-    sizeBytes: entrada.sizeBytes,
+  await autorizarProjeto.call(deps, { projectId, requestedBy });
+  const reserva = await reservar.call(deps, {
+    projectId,
+    requestedBy,
+    sizeBytes: sizeBytes as number,
     ttlSeconds: TTL_RESERVA_UPLOAD_SEGUNDOS,
   });
-  if (!UUID.test(reserva.reservationId)) {
+  let reservationId: unknown;
+  try {
+    reservationId = reserva.reservationId;
+  } catch {
+    reservationId = undefined;
+  }
+  if (!ehUuid(reservationId)) {
     // A reserva já pode existir: tente liberá-la mesmo diante de resposta inválida.
     try {
-      await deps.liberar(reserva.reservationId);
+      await liberar.call(deps, reservationId as string);
     } catch {
       throw new Error("identificador de reserva inválido e a reserva não pôde ser liberada; aguarda expiração");
     }
     throw new Error("identificador de reserva inválido; reserva liberada");
   }
 
-  // Chave opaca, imutável e limitada ao namespace do projeto.
-  const objectKey = `${entrada.projectId}/${randomUUID()}`;
-  const agora = deps.agora ?? Date.now;
-  const inicio = Math.floor(agora() / 1000);
+  // Chave opaca, imutável e limitada ao namespace do projeto autorizado.
+  const objectKey = `${projectId}/${randomUUID()}`;
   try {
-    const assinada = await deps.criarUrlAssinada({
+    const assinada = await criarUrlAssinada.call(deps, {
       objectKey,
-      contentType: entrada.contentType,
+      contentType,
       expiresInSeconds: VALIDADE_UPLOAD_ASSINADO_SEGUNDOS,
       upsert: false,
     });
+    let signedUrl: unknown;
+    let expiresAt: unknown;
+    try {
+      signedUrl = assinada.signedUrl;
+      expiresAt = assinada.expiresAt;
+    } catch {
+      signedUrl = undefined;
+      expiresAt = undefined;
+    }
     if (
-      typeof assinada.signedUrl !== "string" ||
-      !assinada.signedUrl.startsWith("https://") ||
-      !Number.isSafeInteger(assinada.expiresAt) ||
-      assinada.expiresAt <= inicio ||
-      assinada.expiresAt > inicio + VALIDADE_UPLOAD_ASSINADO_SEGUNDOS + TOLERANCIA_RELOGIO_SEGUNDOS
+      !urlAssinadaValida(signedUrl) ||
+      !Number.isSafeInteger(expiresAt) ||
+      (expiresAt as number) <= inicio ||
+      (expiresAt as number) > inicio + VALIDADE_UPLOAD_ASSINADO_SEGUNDOS + TOLERANCIA_RELOGIO_SEGUNDOS
     ) {
       throw new Error("provedor não confirmou URL HTTPS com validade máxima de 2 horas");
     }
     return {
-      reservationId: reserva.reservationId,
+      reservationId,
       objectKey,
-      signedUrl: assinada.signedUrl,
-      expiresAt: assinada.expiresAt,
+      signedUrl,
+      expiresAt: expiresAt as number,
     };
   } catch (erro) {
     // A reserva é liberada se a emissão falhar; se a limpeza também falhar,
     // a expiração curta no banco limita o impacto e a falha é explicitada.
     try {
-      await deps.liberar(reserva.reservationId);
+      await liberar.call(deps, reservationId);
     } catch {
       throw new Error("emissão da URL falhou e a reserva não pôde ser liberada; aguarda expiração");
     }
@@ -166,44 +287,66 @@ export type DownloadAssinadoPreparado = {
 /**
  * Emite acesso temporário de leitura após autorização do projeto.
  * A URL é um bearer secret: entregar somente ao solicitante autorizado e nunca
- * persistir, registrar em log ou incluir em telemetria.
+ * persistir, registrar em log ou incluir em telemetria. Entrada, dependências
+ * e respostas são lidas uma única vez e copiadas antes do uso.
  */
 export async function prepararDownloadAssinado(
   entrada: PrepararDownloadAssinado,
   deps: DependenciasDownloadAssinado,
 ): Promise<DownloadAssinadoPreparado> {
-  if (
-    !UUID.test(entrada.projectId) ||
-    !UUID.test(entrada.requestedBy) ||
-    !UUID.test(entrada.objectId)
-  ) {
+  let projectId: unknown;
+  let requestedBy: unknown;
+  let objectId: unknown;
+  let autorizarLeitura: DependenciasDownloadAssinado["autorizarLeitura"];
+  let resolverObjeto: DependenciasDownloadAssinado["resolverObjeto"];
+  let criarUrlDownload: DependenciasDownloadAssinado["criarUrlDownload"];
+  let agora: () => number;
+  try {
+    projectId = entrada.projectId;
+    requestedBy = entrada.requestedBy;
+    objectId = entrada.objectId;
+    autorizarLeitura = deps.autorizarLeitura;
+    resolverObjeto = deps.resolverObjeto;
+    criarUrlDownload = deps.criarUrlDownload;
+    agora = deps.agora ?? Date.now;
+  } catch {
+    throw new Error("entrada de download inválida");
+  }
+  if (!ehUuid(projectId) || !ehUuid(requestedBy) || !ehUuid(objectId)) {
     throw new Error("identidade, projeto ou objeto inválido");
   }
+  if (
+    typeof autorizarLeitura !== "function" ||
+    typeof resolverObjeto !== "function" ||
+    typeof criarUrlDownload !== "function" ||
+    typeof agora !== "function"
+  ) {
+    throw new Error("dependência de download inválida");
+  }
+  const inicio = instanteSegundos(agora);
 
-  await deps.autorizarLeitura({
-    projectId: entrada.projectId,
-    requestedBy: entrada.requestedBy,
-  });
+  await autorizarLeitura.call(deps, { projectId, requestedBy });
 
-  const objeto = await deps.resolverObjeto({
-    projectId: entrada.projectId,
-    objectId: entrada.objectId,
-  });
-  if (!objeto || typeof objeto.objectKey !== "string") {
+  const objeto = await resolverObjeto.call(deps, { projectId, objectId });
+  let objectKey: unknown;
+  try {
+    objectKey = objeto?.objectKey;
+  } catch {
+    objectKey = undefined;
+  }
+  if (typeof objectKey !== "string") {
     throw new Error("objeto não encontrado");
   }
 
   // Impede que metadados inconsistentes gerem uma URL fora do namespace autorizado.
-  if (!new RegExp(`^${entrada.projectId}/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`, "i").test(objeto.objectKey)) {
+  if (!new RegExp(`^${projectId}/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`, "i").test(objectKey)) {
     throw new Error("objeto não pertence ao projeto autorizado");
   }
 
-  const agora = deps.agora ?? Date.now;
-  const inicio = Math.floor(agora() / 1000);
   let assinada: { signedUrl: string; expiresAt: number };
   try {
-    assinada = await deps.criarUrlDownload({
-      objectKey: objeto.objectKey,
+    assinada = await criarUrlDownload.call(deps, {
+      objectKey,
       expiresInSeconds: TTL_DOWNLOAD_SEGUNDOS,
       download: false,
     });
@@ -211,15 +354,23 @@ export async function prepararDownloadAssinado(
     throw new Error("não foi possível emitir acesso temporário ao objeto");
   }
 
+  let signedUrl: unknown;
+  let expiresAt: unknown;
+  try {
+    signedUrl = assinada.signedUrl;
+    expiresAt = assinada.expiresAt;
+  } catch {
+    signedUrl = undefined;
+    expiresAt = undefined;
+  }
   if (
-    typeof assinada.signedUrl !== "string" ||
-    !assinada.signedUrl.startsWith("https://") ||
-    !Number.isSafeInteger(assinada.expiresAt) ||
-    assinada.expiresAt <= inicio ||
-    assinada.expiresAt > inicio + TTL_DOWNLOAD_SEGUNDOS
+    !urlAssinadaValida(signedUrl) ||
+    !Number.isSafeInteger(expiresAt) ||
+    (expiresAt as number) <= inicio ||
+    (expiresAt as number) > inicio + TTL_DOWNLOAD_SEGUNDOS
   ) {
     throw new Error("provedor não confirmou URL HTTPS com validade máxima de 5 minutos");
   }
 
-  return { signedUrl: assinada.signedUrl, expiresAt: assinada.expiresAt };
+  return { signedUrl, expiresAt: expiresAt as number };
 }

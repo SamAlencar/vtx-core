@@ -1780,6 +1780,28 @@ tarefas:
     passará depois; sem cobrar nem pedir chaves); Cloudflare Pages só
     para validação hospedada. Sem A2 executada, custo, publicação,
     segredo ou dado real.
+    Endurecimento de 2026-12-17 (produtor subagente de Devi, parcial
+    nomeada): sondagem adversarial sintética reproduziu fail-open na
+    URL assinada e no adaptador Supabase mesclados
+    (templates/api/src/armazenamento/url-assinada.ts e
+    supabase-adapter.ts) — getter trocava projeto/papel/chave/tamanho
+    entre validação e uso (autorizar um projeto e cunhar URL em
+    outro, viewer virando owner), URL assinada aceita só pelo prefixo
+    https:// (host vazio, credencial embutida, espaço e controle),
+    relógio injetado NaN desligando a validade de 2h, content-type
+    com CR/LF e nome de bucket livre no cliente privilegiado.
+    Correção nos mesmos módulos (template api 1.11.3): leitura única
+    e cópia de entrada, opções, dependências e respostas; URL HTTPS
+    completa sem credencial/fragmento/espaço/controle; relógio
+    malformado fail-closed; content-type MIME até 160 caracteres;
+    bucket em padrão fechado; reserva acima do teto de 50.000.000
+    bytes recusada. Evidência em
+    docs/evidencias/vtx-154-endurecimento-url-assinada-2026-12-17.md.
+    VTX-154 segue parcial nomeada: persistência e execução reais
+    dependem do nome/project_ref do Supabase Free (dono Samuel,
+    passará depois; sem cobrar nem pedir chaves); Cloudflare Pages só
+    para validação hospedada. Sem A2 executada, custo, publicação,
+    segredo ou dado real.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

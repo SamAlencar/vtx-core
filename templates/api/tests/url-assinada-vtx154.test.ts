@@ -220,3 +220,73 @@ describe("preparação server-side de URL assinada para download VTX-154", () =>
     await expect(prepararDownloadAssinado(downloadEntrada, deps)).rejects.toThrow("não foi possível emitir acesso temporário");
   });
 });
+
+describe("endurecimento fail-closed da URL assinada VTX-154", () => {
+  it("getter que troca valor entre validação e uso não muda o projeto autorizado", async () => {
+    const outroProjeto = "77777777-7777-4777-8777-777777777777";
+    let leituras = 0;
+    const entradaGetter = {
+      get projectId() { leituras += 1; return leituras <= 2 ? entrada.projectId : outroProjeto; },
+      requestedBy: entrada.requestedBy,
+      sizeBytes: entrada.sizeBytes,
+      contentType: entrada.contentType,
+    };
+    const deps = dependencias();
+    const resultado = await prepararUploadAssinado(entradaGetter, deps);
+    expect(deps.autorizarProjeto).toHaveBeenCalledWith({
+      projectId: entrada.projectId, requestedBy: entrada.requestedBy,
+    });
+    expect(deps.reservar).toHaveBeenCalledWith(expect.objectContaining({ projectId: entrada.projectId }));
+    expect(resultado.objectKey.startsWith(`${entrada.projectId}/`)).toBe(true);
+  });
+
+  it.each([
+    "https://",
+    "https://usuario:senha@storage.invalid/upload",
+    "https://storage.invalid/upload\nX-Inject: 1",
+    "https://storage .invalid/upload",
+    "https://storage.invalid/upload#fragmento",
+  ])("recusa URL assinada fora do formato HTTPS completo (%s) e libera a reserva", async (signedUrl) => {
+    const deps = dependencias({
+      criarUrlAssinada: vi.fn(async () => ({ signedUrl, expiresAt: agora / 1000 + 7200 })),
+    });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("validade máxima de 2 horas");
+    expect(deps.liberar).toHaveBeenCalledWith(reservaId);
+  });
+
+  it("relógio malformado não desliga a conferência de validade nem reserva cota", async () => {
+    const deps = dependencias({ agora: () => Number.NaN });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("relógio de emissão inválido");
+    expect(deps.autorizarProjeto).not.toHaveBeenCalled();
+    expect(deps.reservar).not.toHaveBeenCalled();
+  });
+
+  it("recusa content-type com CR/LF antes de qualquer dependência", async () => {
+    const deps = dependencias();
+    await expect(prepararUploadAssinado(
+      { ...entrada, contentType: "text/plain\r\nX-Inject: 1" }, deps,
+    )).rejects.toThrow("content-type inválido");
+    expect(deps.autorizarProjeto).not.toHaveBeenCalled();
+  });
+
+  it("getter na chave do objeto não cunha download de outro projeto", async () => {
+    const { prepararDownloadAssinado } = await import("../src/armazenamento/url-assinada.ts");
+    const chaveAutorizada = `${entrada.projectId}/66666666-6666-4666-8666-666666666666`;
+    const chaveOutroProjeto = "77777777-7777-4777-8777-777777777777/66666666-6666-4666-8666-666666666666";
+    let leituras = 0;
+    const objeto = { get objectKey() { leituras += 1; return leituras <= 2 ? chaveAutorizada : chaveOutroProjeto; } };
+    const criarUrlDownload = vi.fn(async () => ({
+      signedUrl: "https://storage.invalid/download", expiresAt: agora / 1000 + 300,
+    }));
+    await prepararDownloadAssinado(
+      { projectId: entrada.projectId, requestedBy: entrada.requestedBy, objectId: "55555555-5555-4555-8555-555555555555" },
+      {
+        autorizarLeitura: vi.fn(async () => undefined),
+        resolverObjeto: vi.fn(async () => objeto),
+        criarUrlDownload,
+        agora: () => agora,
+      },
+    );
+    expect(criarUrlDownload).toHaveBeenCalledWith(expect.objectContaining({ objectKey: chaveAutorizada }));
+  });
+});

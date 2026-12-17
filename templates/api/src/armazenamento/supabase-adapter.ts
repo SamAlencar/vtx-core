@@ -6,6 +6,16 @@ import {
 } from "./url-assinada.ts";
 
 const BUCKET_PADRAO = "vtx-project-files";
+// Nome de bucket é configuração do backend, nunca entrada do cliente:
+// padrão fechado recusa caminho, caixa trocada e nome vazio sem chamar o
+// provedor privilegiado em bucket diverso do esperado.
+const BUCKET = /^[a-z0-9][a-z0-9._-]{0,62}$/;
+const TAMANHO_MAXIMO_OBJETO_BYTES = 50_000_000;
+const TAMANHO_MAXIMO_URL_ASSINADA = 8192;
+const TOKEN_MIME = "[A-Za-z0-9!#$&^_.+\\-]+";
+const CONTENT_TYPE = new RegExp(
+  `^${TOKEN_MIME}/${TOKEN_MIME}(?:;\\s?${TOKEN_MIME}=(?:${TOKEN_MIME}|"[^"\\\\\\u0000-\\u001f\\u007f]{1,64}"))*$`,
+);
 type Resultado<T> = { data: T | null; error: unknown | null };
 type Consulta = { eq(coluna: string, valor: string): Consulta; maybeSingle(): PromiseLike<Resultado<unknown>> };
 type Tabela = { select(colunas: string): Consulta };
@@ -26,28 +36,78 @@ export type OpcoesAdaptadorSupabase = { bucket?: string; agora?: () => number };
 function falhaProvedor(): Error {
   return new Error("operação de armazenamento indisponível");
 }
-function exigirSucesso<T>(resultado: Resultado<T>): T {
-  if ((resultado.error !== null && resultado.error !== undefined) || resultado.data === null || resultado.data === undefined) {
+/**
+ * Envelope do provedor é lido uma única vez e copiado: getter que troca
+ * `error`/`data` entre a conferência e o uso não fabrica sucesso.
+ */
+function lerEnvelope<T>(resultado: Resultado<T>): { data: T | null; error: unknown } {
+  try {
+    if (resultado === null || typeof resultado !== "object" || Array.isArray(resultado)) {
+      throw falhaProvedor();
+    }
+    const error = resultado.error;
+    const data = resultado.data;
+    return { data, error };
+  } catch {
     throw falhaProvedor();
   }
-  return resultado.data;
+}
+function exigirSucesso<T>(resultado: Resultado<T>): T {
+  const { data, error } = lerEnvelope(resultado);
+  if ((error !== null && error !== undefined) || data === null || data === undefined) {
+    throw falhaProvedor();
+  }
+  return data;
 }
 function exigirUrl(valor: unknown): string {
-  if (typeof valor !== "string") throw falhaProvedor();
+  if (
+    typeof valor !== "string" ||
+    valor.length < 1 ||
+    valor.length > TAMANHO_MAXIMO_URL_ASSINADA ||
+    /[\u0000-\u0020\u007f\\]/.test(valor)
+  ) {
+    throw falhaProvedor();
+  }
   try {
     const url = new URL(valor);
-    if (url.protocol !== "https:") throw falhaProvedor();
+    if (
+      url.protocol !== "https:" ||
+      url.hostname.length === 0 ||
+      url.username !== "" ||
+      url.password !== "" ||
+      url.hash !== ""
+    ) {
+      throw falhaProvedor();
+    }
     return url.toString();
   } catch {
     throw falhaProvedor();
   }
 }
-function uuid(valor: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(valor);
+function uuid(valor: unknown): valor is string {
+  return typeof valor === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(valor);
 }
-function chaveValida(valor: string): boolean {
+function chaveValida(valor: unknown): valor is string {
+  if (typeof valor !== "string") return false;
   const partes = valor.split("/");
-  return partes.length === 2 && uuid(partes[0] ?? "") && uuid(partes[1] ?? "");
+  return partes.length === 2 && uuid(partes[0]) && uuid(partes[1]);
+}
+function contentTypeValido(valor: unknown): valor is string {
+  return typeof valor === "string" && valor.length >= 3 && valor.length <= 160 &&
+    CONTENT_TYPE.test(valor);
+}
+function instanteSegundos(agora: () => number): number {
+  let milissegundos: unknown;
+  try {
+    milissegundos = agora();
+  } catch {
+    throw falhaProvedor();
+  }
+  if (typeof milissegundos !== "number" || !Number.isFinite(milissegundos) || milissegundos <= 0) {
+    throw falhaProvedor();
+  }
+  return Math.floor(milissegundos / 1000);
 }
 
 /**
@@ -62,38 +122,120 @@ function chaveValida(valor: string): boolean {
  * 22:53), sem prazo menor nem revogação individual; por isso a reserva exige
  * TTL exato de 2h15 e a emissão exige validade pedida exata de 2h — pedir
  * menos seria declarar uma validade que o provedor não cumpre.
+ *
+ * Entradas, opções e respostas do provedor são lidas uma única vez e
+ * copiadas antes do uso: getter que troca valor entre validação e uso não
+ * muda papel, chave, tamanho nem bucket.
  */
 export function criarDependenciasSupabase(
   userClient: ClienteSupabaseArmazenamento,
   serviceClient: ClienteSupabaseArmazenamento,
   opcoes: OpcoesAdaptadorSupabase = {},
 ): DependenciasUploadAssinado & DependenciasDownloadAssinado {
-  const bucket = opcoes.bucket ?? BUCKET_PADRAO;
-  const agora = opcoes.agora ?? Date.now;
+  let bucket: unknown;
+  let agora: () => number;
+  try {
+    bucket = opcoes.bucket ?? BUCKET_PADRAO;
+    agora = opcoes.agora ?? Date.now;
+  } catch {
+    throw new Error("opções do adaptador inválidas");
+  }
+  if (typeof bucket !== "string" || !BUCKET.test(bucket) || typeof agora !== "function") {
+    throw new Error("opções do adaptador inválidas");
+  }
 
-  async function papelDoMembro(projectId: string, requestedBy: string): Promise<string> {
-    if (!uuid(projectId) || !uuid(requestedBy)) throw new Error("identidade ou projeto inválido");
-    let resultado: Resultado<unknown>;
+  async function consultarMembroOuObjeto(
+    tabela: string,
+    colunas: string,
+    filtros: Array<[string, string]>,
+  ): Promise<Resultado<unknown>> {
     try {
-      resultado = await userClient.from("vtx_storage_project_members").select("role")
-        .eq("project_id", projectId).eq("user_id", requestedBy).maybeSingle();
+      const from = userClient.from;
+      if (typeof from !== "function") throw falhaProvedor();
+      const tabelaRef = from.call(userClient, tabela);
+      const select = tabelaRef.select;
+      if (typeof select !== "function") throw falhaProvedor();
+      let consulta = select.call(tabelaRef, colunas);
+      for (const [coluna, valor] of filtros) {
+        const eq = consulta.eq;
+        if (typeof eq !== "function") throw falhaProvedor();
+        consulta = eq.call(consulta, coluna, valor);
+      }
+      const maybeSingle = consulta.maybeSingle;
+      if (typeof maybeSingle !== "function") throw falhaProvedor();
+      return await maybeSingle.call(consulta);
     } catch {
       throw falhaProvedor();
     }
-    if (resultado.error !== null && resultado.error !== undefined) throw falhaProvedor();
-    const registro = resultado.data;
-    if (typeof registro !== "object" || registro === null || !("role" in registro) || typeof registro.role !== "string") {
+  }
+
+  async function chamarRpcUsuario(
+    funcao: string,
+    argumentos: Record<string, unknown>,
+  ): Promise<Resultado<unknown>> {
+    try {
+      const rpc = userClient.rpc;
+      if (typeof rpc !== "function") throw falhaProvedor();
+      return await rpc.call(userClient, funcao, argumentos);
+    } catch {
+      throw falhaProvedor();
+    }
+  }
+
+  function bucketPrivilegiado(): StorageBucket {
+    try {
+      const storage = serviceClient.storage;
+      const from = storage.from;
+      if (typeof from !== "function") throw falhaProvedor();
+      return from.call(storage, bucket as string);
+    } catch {
+      throw falhaProvedor();
+    }
+  }
+
+  async function papelDoMembro(projectId: unknown, requestedBy: unknown): Promise<string> {
+    if (!uuid(projectId) || !uuid(requestedBy)) throw new Error("identidade ou projeto inválido");
+    const resultado = await consultarMembroOuObjeto(
+      "vtx_storage_project_members",
+      "role",
+      [["project_id", projectId], ["user_id", requestedBy]],
+    );
+    const { data: registro, error } = lerEnvelope(resultado);
+    if (error !== null && error !== undefined) throw falhaProvedor();
+    let papel: unknown;
+    try {
+      papel = (registro as { role?: unknown } | null)?.role;
+    } catch {
+      papel = undefined;
+    }
+    if (typeof registro !== "object" || registro === null || typeof papel !== "string") {
       throw new Error("projeto não autorizado");
     }
-    return registro.role;
+    return papel;
   }
 
   const autorizarProjeto = async (input: { projectId: string; requestedBy: string }): Promise<void> => {
-    const papel = await papelDoMembro(input.projectId, input.requestedBy);
+    let projectId: unknown;
+    let requestedBy: unknown;
+    try {
+      projectId = input.projectId;
+      requestedBy = input.requestedBy;
+    } catch {
+      throw new Error("identidade ou projeto inválido");
+    }
+    const papel = await papelDoMembro(projectId, requestedBy);
     if (papel !== "owner" && papel !== "editor") throw new Error("projeto não autorizado para upload");
   };
   const autorizarLeitura = async (input: { projectId: string; requestedBy: string }): Promise<void> => {
-    const papel = await papelDoMembro(input.projectId, input.requestedBy);
+    let projectId: unknown;
+    let requestedBy: unknown;
+    try {
+      projectId = input.projectId;
+      requestedBy = input.requestedBy;
+    } catch {
+      throw new Error("identidade ou projeto inválido");
+    }
+    const papel = await papelDoMembro(projectId, requestedBy);
     if (papel !== "owner" && papel !== "editor" && papel !== "viewer") {
       throw new Error("projeto não autorizado para leitura");
     }
@@ -102,62 +244,88 @@ export function criarDependenciasSupabase(
   const upload: DependenciasUploadAssinado = {
     autorizarProjeto,
     async reservar(input) {
-      // TTL exato coordenado: reserva mais curta venceria com a URL de 2h
-      // ainda viva; mais longa seguraria cota além do necessário.
-      if (!uuid(input.projectId) || !uuid(input.requestedBy) ||
-          !Number.isSafeInteger(input.sizeBytes) || input.sizeBytes < 1 ||
-          input.ttlSeconds !== TTL_RESERVA_UPLOAD_SEGUNDOS) {
+      let projectId: unknown;
+      let requestedBy: unknown;
+      let sizeBytes: unknown;
+      let ttlSeconds: unknown;
+      try {
+        projectId = input.projectId;
+        requestedBy = input.requestedBy;
+        sizeBytes = input.sizeBytes;
+        ttlSeconds = input.ttlSeconds;
+      } catch {
         throw new Error("reserva de cota inválida");
       }
-      let resultado: Resultado<unknown>;
-      try {
-        resultado = await userClient.rpc("vtx_storage_reservar_upload", {
-          p_project_id: input.projectId,
-          p_size_bytes: input.sizeBytes,
-          p_ttl: `${input.ttlSeconds} seconds`,
-        });
-      } catch {
-        throw falhaProvedor();
+      // TTL exato coordenado: reserva mais curta venceria com a URL de 2h
+      // ainda viva; mais longa seguraria cota além do necessário. Tamanho
+      // também respeita o teto do bucket, sem reservar cota impossível.
+      if (!uuid(projectId) || !uuid(requestedBy) ||
+          !Number.isSafeInteger(sizeBytes) || (sizeBytes as number) < 1 ||
+          (sizeBytes as number) > TAMANHO_MAXIMO_OBJETO_BYTES ||
+          ttlSeconds !== TTL_RESERVA_UPLOAD_SEGUNDOS) {
+        throw new Error("reserva de cota inválida");
       }
+      const resultado = await chamarRpcUsuario("vtx_storage_reservar_upload", {
+        p_project_id: projectId,
+        p_size_bytes: sizeBytes,
+        p_ttl: `${ttlSeconds} seconds`,
+      });
       const id = exigirSucesso(resultado);
-      if (typeof id !== "string" || !uuid(id)) throw new Error("resposta inválida ao reservar cota");
+      if (!uuid(id)) throw new Error("resposta inválida ao reservar cota");
       return { reservationId: id };
     },
     async criarUrlAssinada(input) {
+      let objectKey: unknown;
+      let contentType: unknown;
+      let expiresInSeconds: unknown;
+      let upsert: unknown;
+      try {
+        objectKey = input.objectKey;
+        contentType = input.contentType;
+        expiresInSeconds = input.expiresInSeconds;
+        upsert = input.upsert;
+      } catch {
+        throw new Error("chave ou validade de upload inválida");
+      }
       // Validade exata: o provedor sempre emite 2h. Pedir menos não encurta o
       // token e pedir mais excede o teto decidido; ambos falham fechados sem
       // chamar o provedor. O content-type não é vinculado pelo provedor à URL:
       // quem o confere é a confirmação confiável sobre os bytes baixados.
-      if (input.upsert !== false || !chaveValida(input.objectKey) ||
-          input.expiresInSeconds !== VALIDADE_UPLOAD_ASSINADO_SEGUNDOS ||
-          typeof input.contentType !== "string" ||
-          input.contentType.length < 1 || input.contentType.length > 160) {
+      if (upsert !== false || !chaveValida(objectKey) ||
+          expiresInSeconds !== VALIDADE_UPLOAD_ASSINADO_SEGUNDOS ||
+          !contentTypeValido(contentType)) {
         throw new Error("chave ou validade de upload inválida");
       }
-      const inicio = Math.floor(agora() / 1000);
+      const inicio = instanteSegundos(agora);
       let resultado: Resultado<{ signedUrl?: string; token?: string; path?: string }>;
       try {
-        resultado = await serviceClient.storage.from(bucket).createSignedUploadUrl(
-          input.objectKey, { upsert: false },
-        );
+        const bucketRef = bucketPrivilegiado();
+        const criar = bucketRef.createSignedUploadUrl;
+        if (typeof criar !== "function") throw falhaProvedor();
+        resultado = await criar.call(bucketRef, objectKey, { upsert: false });
       } catch {
         throw falhaProvedor();
       }
       const dados = exigirSucesso(resultado);
-      if (dados.path !== undefined && dados.path !== input.objectKey) throw falhaProvedor();
+      let caminho: unknown;
+      let signedUrl: unknown;
+      try {
+        caminho = dados.path;
+        signedUrl = dados.signedUrl;
+      } catch {
+        throw falhaProvedor();
+      }
+      if (caminho !== undefined && caminho !== objectKey) throw falhaProvedor();
       return {
-        signedUrl: exigirUrl(dados.signedUrl),
+        signedUrl: exigirUrl(signedUrl),
         expiresAt: inicio + VALIDADE_UPLOAD_ASSINADO_SEGUNDOS,
       };
     },
     async liberar(reservationId) {
       if (!uuid(reservationId)) throw new Error("identificador de reserva inválido");
-      let resultado: Resultado<unknown>;
-      try {
-        resultado = await userClient.rpc("vtx_storage_liberar_upload", { p_reservation_id: reservationId });
-      } catch {
-        throw falhaProvedor();
-      }
+      const resultado = await chamarRpcUsuario("vtx_storage_liberar_upload", {
+        p_reservation_id: reservationId,
+      });
       // A RPC retorna false quando a reserva não existe ou não está pendente:
       // não declarar liberada uma reserva que o banco não confirmou.
       if (exigirSucesso(resultado) !== true) throw falhaProvedor();
@@ -168,39 +336,69 @@ export function criarDependenciasSupabase(
   const download: DependenciasDownloadAssinado = {
     autorizarLeitura,
     async resolverObjeto(input) {
-      if (!uuid(input.projectId) || !uuid(input.objectId)) throw new Error("identificador de objeto inválido");
-      let resultado: Resultado<unknown>;
+      let projectId: unknown;
+      let objectId: unknown;
       try {
-        resultado = await userClient.from("vtx_storage_objects").select("object_key")
-          .eq("project_id", input.projectId).eq("id", input.objectId).maybeSingle();
+        projectId = input.projectId;
+        objectId = input.objectId;
       } catch {
-        throw falhaProvedor();
+        throw new Error("identificador de objeto inválido");
       }
-      if (resultado.error !== null && resultado.error !== undefined) throw falhaProvedor();
-      if (resultado.data === null) return null;
-      const registro = resultado.data;
-      if (typeof registro !== "object" || registro === null || !("object_key" in registro) || typeof registro.object_key !== "string" ||
-          !chaveValida(registro.object_key) ||
-          !registro.object_key.toLowerCase().startsWith(`${input.projectId.toLowerCase()}/`)) {
+      if (!uuid(projectId) || !uuid(objectId)) throw new Error("identificador de objeto inválido");
+      const resultado = await consultarMembroOuObjeto(
+        "vtx_storage_objects",
+        "object_key",
+        [["project_id", projectId], ["id", objectId]],
+      );
+      const { data: registro, error } = lerEnvelope(resultado);
+      if (error !== null && error !== undefined) throw falhaProvedor();
+      if (registro === null) return null;
+      let objectKey: unknown;
+      try {
+        objectKey = (registro as { object_key?: unknown }).object_key;
+      } catch {
+        objectKey = undefined;
+      }
+      if (typeof registro !== "object" || !chaveValida(objectKey) ||
+          !objectKey.toLowerCase().startsWith(`${projectId.toLowerCase()}/`)) {
         throw new Error("metadado de objeto inválido");
       }
-      return { objectKey: registro.object_key };
+      return { objectKey };
     },
     async criarUrlDownload(input) {
-      if (input.download !== false || !Number.isSafeInteger(input.expiresInSeconds) ||
-          input.expiresInSeconds < 1 || input.expiresInSeconds > 300 || !chaveValida(input.objectKey)) {
+      let objectKey: unknown;
+      let expiresInSeconds: unknown;
+      let downloadFlag: unknown;
+      try {
+        objectKey = input.objectKey;
+        expiresInSeconds = input.expiresInSeconds;
+        downloadFlag = input.download;
+      } catch {
         throw new Error("validade ou chave de download inválida");
       }
+      if (downloadFlag !== false || !Number.isSafeInteger(expiresInSeconds) ||
+          (expiresInSeconds as number) < 1 || (expiresInSeconds as number) > 300 ||
+          !chaveValida(objectKey)) {
+        throw new Error("validade ou chave de download inválida");
+      }
+      const inicio = instanteSegundos(agora);
       let resultado: Resultado<{ signedUrl?: string }>;
       try {
-        resultado = await serviceClient.storage.from(bucket).createSignedUrl(
-          input.objectKey, input.expiresInSeconds, { download: false },
-        );
+        const bucketRef = bucketPrivilegiado();
+        const criar = bucketRef.createSignedUrl;
+        if (typeof criar !== "function") throw falhaProvedor();
+        resultado = await criar.call(bucketRef, objectKey, expiresInSeconds as number, { download: false });
       } catch {
         throw falhaProvedor();
       }
       const dados = exigirSucesso(resultado);
-      return { signedUrl: exigirUrl(dados.signedUrl), expiresAt: Math.floor(agora() / 1000) + input.expiresInSeconds };
+      let signedUrl: unknown;
+      try {
+        signedUrl = dados.signedUrl;
+      } catch {
+        throw falhaProvedor();
+      }
+      return { signedUrl: exigirUrl(signedUrl), expiresAt: inicio + (expiresInSeconds as number) };
     },
     agora,
   };

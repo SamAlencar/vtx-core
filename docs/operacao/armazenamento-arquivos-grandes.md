@@ -148,6 +148,26 @@ RPC exatamente `{object_id: uuid, duplicado: boolean}`. Ver
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).
 
+Endurecimento de 2026-12-17 (parcial nomeada): sondagem adversarial
+sintética reproduziu fail-open na URL assinada e no adaptador Supabase
+mesclados (`templates/api/src/armazenamento/url-assinada.ts` e
+`supabase-adapter.ts`) — getter trocava projeto/papel/chave/tamanho
+entre validação e uso (autorizar um projeto e cunhar URL em outro,
+`viewer` virando `owner`), URL assinada era aceita só pelo prefixo
+`https://` (host vazio, credencial embutida, espaço e controle),
+relógio injetado `NaN` desligava a conferência de validade de 2h,
+content-type com CR/LF chegava ao provedor e nome de bucket livre era
+passado ao cliente privilegiado. Correção nos mesmos módulos (template
+api 1.11.3): leitura única e cópia de entrada, opções, dependências e
+respostas; URL assinada só como URL HTTPS completa sem credencial
+embutida, fragmento, espaço ou controle; relógio malformado falha
+fechado antes de reservar ou cunhar; content-type MIME até 160
+caracteres; bucket em padrão fechado; reserva recusada acima do teto
+de 50.000.000 bytes do bucket. Ver
+[evidência do endurecimento da URL assinada](../evidencias/vtx-154-endurecimento-url-assinada-2026-12-17.md).
+VTX-154 permanece parcial: persistência e execução reais seguem
+pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).
+
 ## 11. Limpeza física de órfãos implementada (VTX-154, 2026-12-17)
 
 Objeto enviado pela URL assinada e nunca confirmado (abandono ou tamanho

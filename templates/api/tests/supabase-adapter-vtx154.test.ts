@@ -186,3 +186,82 @@ describe("adaptador Supabase Storage VTX-154", () => {
       .rejects.toThrow("operação de armazenamento indisponível");
   });
 });
+
+describe("endurecimento fail-closed do adaptador Supabase VTX-154", () => {
+  it("getter que troca o papel entre conferência e uso não autoriza upload de viewer", async () => {
+    let leituras = 0;
+    const registro = { get role() { leituras += 1; return leituras === 1 ? "viewer" : "owner"; } };
+    type ConsultaGetter = { eq: () => ConsultaGetter; maybeSingle: () => Promise<{ data: typeof registro; error: null }> };
+    const consulta: ConsultaGetter = { eq: () => consulta, maybeSingle: async () => ({ data: registro, error: null }) };
+    const user = {
+      from: () => ({ select: () => consulta }),
+      rpc: vi.fn(async () => ({ data: reserva, error: null })),
+      storage: { from: vi.fn() },
+    } as unknown as ClienteSupabaseArmazenamento;
+    const deps = criarDependenciasSupabase(user, cliente().result, { agora: () => agora });
+    await expect(deps.autorizarProjeto({ projectId: projeto, requestedBy: usuario }))
+      .rejects.toThrow("projeto não autorizado para upload");
+  });
+
+  it("getter na chave de metadado não devolve objeto de outro projeto", async () => {
+    let leituras = 0;
+    const registro = {
+      get object_key() {
+        leituras += 1;
+        return leituras <= 3 ? chave : "44444444-4444-4444-8444-444444444444/66666666-6666-4666-8666-666666666666";
+      },
+    };
+    type ConsultaGetter = { eq: () => ConsultaGetter; maybeSingle: () => Promise<{ data: typeof registro; error: null }> };
+    const consulta: ConsultaGetter = { eq: () => consulta, maybeSingle: async () => ({ data: registro, error: null }) };
+    const user = {
+      from: () => ({ select: () => consulta }),
+      rpc: vi.fn(async () => ({ data: null, error: null })),
+      storage: { from: vi.fn() },
+    } as unknown as ClienteSupabaseArmazenamento;
+    const deps = criarDependenciasSupabase(user, cliente().result, { agora: () => agora });
+    await expect(deps.resolverObjeto({ projectId: projeto, objectId: objeto }))
+      .resolves.toEqual({ objectKey: chave });
+  });
+
+  it("getter no tamanho não reserva cota acima do conferido nem acima do teto do bucket", async () => {
+    const user = cliente("editor");
+    const deps = criarDependenciasSupabase(user.result, cliente().result, { agora: () => agora });
+    let leituras = 0;
+    const entradaGetter = {
+      projectId: projeto,
+      requestedBy: usuario,
+      get sizeBytes() { leituras += 1; return leituras === 1 ? 10 : 999_999_999; },
+      ttlSeconds: 8100,
+    };
+    await deps.reservar(entradaGetter);
+    expect(user.rpc).toHaveBeenCalledWith("vtx_storage_reservar_upload", {
+      p_project_id: projeto, p_size_bytes: 10, p_ttl: "8100 seconds",
+    });
+    await expect(deps.reservar({
+      projectId: projeto, requestedBy: usuario, sizeBytes: 50_000_001, ttlSeconds: 8100,
+    })).rejects.toThrow("reserva de cota inválida");
+  });
+
+  it("recusa bucket fora do padrão e URL do provedor com credencial embutida", async () => {
+    expect(() => criarDependenciasSupabase(cliente().result, cliente().result, { bucket: "../outro" }))
+      .toThrow("opções do adaptador inválidas");
+    const service = cliente();
+    service.createSignedUploadUrl.mockResolvedValueOnce({
+      data: { signedUrl: "https://usuario:senha@storage.invalid/upload", token: "token-sintetico", path: chave },
+      error: null,
+    });
+    const deps = criarDependenciasSupabase(cliente("editor").result, service.result, { agora: () => agora });
+    await expect(deps.criarUrlAssinada({
+      objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 7200, upsert: false,
+    })).rejects.toThrow("operação de armazenamento indisponível");
+  });
+
+  it("relógio malformado falha fechado sem cunhar URL", async () => {
+    const service = cliente();
+    const deps = criarDependenciasSupabase(cliente("editor").result, service.result, { agora: () => Number.NaN });
+    await expect(deps.criarUrlAssinada({
+      objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 7200, upsert: false,
+    })).rejects.toThrow("operação de armazenamento indisponível");
+    expect(service.storageFrom).not.toHaveBeenCalled();
+  });
+});
