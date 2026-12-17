@@ -2069,3 +2069,42 @@ tarefas:
       regressões (10/10 local), evidência atualizada e frequência do
       revisor. Pendência nomeada inalterada: Samuel revisar o template e
       a simulada; VTX-261 segue em andamento, não concluída.
+  - id: VTX-117
+    titulo: "Painel Markdown: conexões por projeto e alertas de conexão"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Endurecimento fail-closed em 2026-12-17 sobre a main d0974fd2 do
+      vtx-core e a main d7ae877e do vtx-acompanhamento (nenhum PR aberto
+      nos dois repositórios ao despachar; área disjunta de VTX-148/149,
+      das frentes ChatGPT e do revisor dedicado). Tarefa já concluída
+      com evidência em 2026-12-16 (acompanhamento PRs #4/#5/#7); esta
+      rodada não reabre nem conclui de novo. Sondagem adversarial só
+      com sintético reproduziu fail-open no caminho do relatório
+      conexoes.md, distinto da fonte web endurecida na VTX-118: campo
+      livre do manifesto emitido no relatório privado (padrão de
+      token, e-mail, quebra de linha/Markdown), enum fora do contrato
+      VTX-115, id duplicado, projeto_id divergente do diretório, campo
+      extra token, segredo_ref fora do formato, teto de 50 excedido,
+      chave YAML duplicada escondendo conexões e schema_version
+      true/1.0 aceitos; no metadado temporal, source com
+      credencial/URL/e-mail, ids livres, timestamp não canônico e
+      check de conexão não declarada com resultado falha ignorado sem
+      alerta. Correção no vtx-acompanhamento PR #26, HEAD
+      2a5f57984b494cd7a7268e44c76c1fe1fd842187 sobre main d7ae877e,
+      reusando carregar_manifesto de gerador/conexoes.py (VTX-118) e
+      endurecendo gerador/temporal.py (schema inteiro exato, ids
+      VTX-115, source identificador curto, timestamp canônico com
+      fuso, teto de checks, check órfão recusando a fonte, JSON
+      estrito na CLI), com 7 regressões sintéticas, contrato e
+      evidência com declaração de reuso nos dois repositórios;
+      29/29 testes locais dos três arquivos do painel, ruff
+      indisponível local declarado. Aguardando revisão independente
+      (produtor não revisa nem mescla; cadeia acompanhamento antes
+      do núcleo). ROADMAP sem diff: status não muda e a tarefa não
+      consta nele; paridade pelo gerador no gate qualidade. Sem
+      A2 executada, custo, publicação, segredo, dado real ou pessoal
+      ou mudança administrativa; manifestos reais vazios. Limite
+      inalterado fora do aceite: fonte de observação real ou
+      credencial exigiria A2 próprio de Samuel.
