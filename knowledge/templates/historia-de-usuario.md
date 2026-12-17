@@ -9,6 +9,7 @@
 - **Três partes (Jeffries):** cartão (a frase da história), conversa (dúvidas resolvidas com o cliente) e confirmação (os critérios de aceite). Sem confirmação, a história não entra na fila.
 - **Fonte:** toda história cita de onde veio (trecho da entrevista, documento, decisão do Samuel). Lacuna vira linha em "Dúvidas em aberto", nunca suposição.
 - **Critérios em Gherkin**, em português (`# language: pt`): um comportamento por cenário, no vocabulário do usuário, sem cliques nem nomes de tela técnicos. Cenários com a mesma regra e dados diferentes viram `Esquema do Cenário` com `Exemplos`.
+- **Cenário completo e verificável:** todo cenário tem `Dado` (contexto), `Quando` (ação) e `Então` (resultado observável e mensurável), nessa ordem. Cubra o caminho principal, pelo menos uma recusa/erro com motivo e o limite ou fronteira da regra (o valor exato em que aceita e o primeiro em que recusa); permissão negada entra quando o perfil importa.
 - **Número em vez de adjetivo:** nada de *rápido, fácil, intuitivo, adequado*; o que for qualidade vai para um NFR medível do PRD, citado pelo id.
 - **Sem dado pessoal real** nos exemplos: nomes, CPF e e-mails fictícios.
 - **Grande demais?** Fatie na vertical (um pedaço de valor que atravessa tela, regra e dados), não por camada. Uma história cabe num incremento; maior que isso vira épico com histórias filhas.
@@ -113,6 +114,89 @@ Cenário: nova versão dos termos
 ```
 
 O que o modelo cobra a mais: o cenário "registro do aceite" começa sem `Dado` e "nova versão dos termos" não tem `Quando`; o QA completa o contexto e a ação antes de escrever o teste (ex.: `Dado que tenho conta e aceitei a versão 1` / `Quando a versão 2 é publicada e eu entro`).
+
+## Exemplo sintético
+
+História fictícia e completa, só para copiar o formato: nenhum dado, pessoa
+ou instituição real. Diferente do exemplo anterior (HU-04 real, com lacunas
+apontadas), aqui todos os campos estão preenchidos e todo cenário tem
+`Dado`, `Quando` e `Então`.
+
+**HU-S1 · Reservar exemplar disponível**
+
+| Campo | Valor |
+|---|---|
+| Prioridade (MoSCoW) | Must |
+| Épico | R: Reservas da Biblioteca Horizonte (fictícia) |
+| Perfil | Leitora cadastrada |
+| Fonte | Entrevista sintética de 2026-12-17, criada para este modelo |
+| Depende de | nada |
+| NFRs afetados | nenhum |
+| Dados pessoais | nenhum dado real; conta e exemplar são sintéticos |
+
+**História:** Como leitora cadastrada, quero reservar um exemplar
+disponível para retirar em até 48 horas sem ir à biblioteca antes.
+
+**Critérios de aceite:**
+
+```gherkin
+# language: pt
+Funcionalidade: Reserva de exemplar
+
+  Cenário: reserva dentro do limite
+    Dado um exemplar disponível e 1 reserva ativa na minha conta
+    Quando confirmo a reserva desse exemplar
+    Então a reserva fica registrada com retirada em até 48 horas
+    E o exemplar sai da lista de disponíveis
+
+  Cenário: limite de reservas atingido
+    Dado um exemplar disponível e 3 reservas ativas na minha conta
+    Quando tento reservar esse exemplar
+    Então a reserva é recusada com o motivo "limite de 3 reservas ativas"
+    Mas as 3 reservas existentes permanecem ativas
+
+  Cenário: exemplar indisponível
+    Dado um exemplar emprestado e nenhuma reserva ativa na minha conta
+    Quando tento reservar esse exemplar
+    Então a reserva é recusada com o motivo "exemplar indisponível"
+    Mas nenhuma reserva nova é criada
+
+  Esquema do Cenário: fronteira do limite de reservas
+    Dado um exemplar disponível e "<ativas>" reservas ativas na minha conta
+    Quando confirmo a reserva desse exemplar
+    Então o resultado é "<resultado>"
+
+    Exemplos:
+      | ativas | resultado |
+      | 0      | aceita    |
+      | 2      | aceita    |
+      | 3      | recusada  |
+```
+
+**Fora do escopo:** renovação de empréstimo, multa e fila de espera.
+
+**Dúvidas em aberto:** nenhuma.
+
+**Rastreabilidade:** história sintética, sem issue nem PR reais; teste de
+aceite ilustrativo `test_hus1_reserva_exemplar`.
+
+## Anti-padrões
+
+História ou critério com qualquer sinal abaixo volta para a conversa antes
+de entrar na fila; não se corrige com suposição do agente.
+
+| Anti-padrão | Sinal | Correção |
+|---|---|---|
+| Tarefa técnica disfarçada | "Como sistema, quero uma tabela nova" | Reescrever pelo benefício do perfil; a solução vai para a arquitetura |
+| Solução embutida | História nomeia tela, botão, biblioteca ou endpoint | Descrever o objetivo; detalhe de solução fica para a conversa |
+| Critério com adjetivo | "rápido", "fácil", "intuitivo", "adequado" no `Então` | Número mensurável no cenário ou NFR citado pelo id |
+| Cenário incompleto | Falta `Dado` ou `Quando`, ou o `Então` não é observável | Completar contexto, ação e resultado antes do teste |
+| Vários comportamentos num cenário | Um `Quando` com ações independentes e vários `Então` sem relação | Um cenário por comportamento; fatiar a história se crescer |
+| Épico disfarçado de história | Não cabe num incremento nem passa no INVEST | Virar épico com histórias filhas fatiadas na vertical |
+| Dependência escondida | Só funciona depois de outra história não citada | Preencher "Depende de" ou reordenar a fila |
+| Dado real no exemplo | Nome, documento ou contato de pessoa real | Exemplo sintético e fictício, sempre |
+| Recusa sem motivo | Erro genérico, sem dizer o que não aconteceu | Motivo da recusa no `Então` e o que permanece intacto no `Mas` |
+| Fonte ausente | Ninguém sabe de onde a história veio | Citar entrevista, documento ou decisão; lacuna vira dúvida em aberto |
 
 ## Fontes
 
