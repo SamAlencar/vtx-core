@@ -15,6 +15,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -139,18 +140,30 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
             for linha in bloco.group(1).splitlines()
         )
 
-    def _rodar(self, relatorio, codigo, com_alvo=True, repo=None):
+    def _rodar(
+        self,
+        relatorio,
+        codigo,
+        com_alvo=True,
+        repo=None,
+        origem="https://github.com/SamAlencar/painel-central",
+        omitir=(),
+        env_extra=None,
+    ):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
             if com_alvo:
                 alvo = raiz / "alvo"
                 alvo.mkdir()
-                for args in (
+                comandos = [
                     ["init", "-q"],
                     ["config", "user.email", "sintetico@example.invalid"],
                     ["config", "user.name", "Sintetico"],
                     ["commit", "-q", "--allow-empty", "-m", "sintetico"],
-                ):
+                ]
+                if origem is not None:
+                    comandos.append(["remote", "add", "origin", origem])
+                for args in comandos:
                     subprocess.run(
                         ["git", "-C", str(alvo), *args],
                         check=True,
@@ -166,8 +179,17 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
                 "CODIGO_GITLEAKS": str(codigo),
             }
             env.pop("GITHUB_STEP_SUMMARY", None)
+            if env_extra:
+                env.update(
+                    {
+                        chave: valor.replace("{raiz}", str(raiz))
+                        for chave, valor in env_extra.items()
+                    }
+                )
+            for chave in omitir:
+                env.pop(chave, None)
             return subprocess.run(
-                ["python3", "-c", self.codigo],
+                [sys.executable, "-c", self.codigo],
                 cwd=raiz,
                 env=env,
                 capture_output=True,
@@ -210,6 +232,8 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
                 0,
             ),
             ("[]", 2),
+            ("[]", " +0 "),
+            ("[]", ""),
         ]
         for relatorio, codigo in casos:
             with self.subTest(relatorio=relatorio, codigo=codigo):
@@ -241,6 +265,101 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
         fora = self._rodar("[]", 0, repo="SamAlencar/outro")
         self.assertEqual(fora.returncode, 2, fora.stdout)
         self.assertNotIn("SamAlencar/outro", fora.stdout)
+
+    def test_alvo_nao_amarrado_ao_repositorio_declarado(self) -> None:
+        for origem in (
+            "https://github.com/SamAlencar/outro-repo",
+            "https://github.com/SamAlencar/painel-central-extra",
+            None,
+        ):
+            resultado = self._rodar("[]", 0, origem=origem)
+            self.assertEqual(resultado.returncode, 2, resultado.stdout)
+            self.assertNotIn("nenhum vazamento", resultado.stdout)
+            self.assertNotIn("outro-repo", resultado.stdout)
+        for origem in (
+            "https://github.com/SamAlencar/painel-central.git",
+            "git@github.com:SamAlencar/painel-central.git",
+        ):
+            resultado = self._rodar("[]", 0, origem=origem)
+            self.assertEqual(resultado.returncode, 0, resultado.stdout)
+
+    def test_clone_shallow_nao_sustenta_limpo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            origem_repo = raiz / "origem"
+            origem_repo.mkdir()
+            for args in (
+                ["init", "-q"],
+                ["config", "user.email", "sintetico@example.invalid"],
+                ["config", "user.name", "Sintetico"],
+                ["commit", "-q", "--allow-empty", "-m", "um"],
+                ["commit", "-q", "--allow-empty", "-m", "dois"],
+            ):
+                subprocess.run(
+                    ["git", "-C", str(origem_repo), *args],
+                    check=True,
+                    capture_output=True,
+                )
+            subprocess.run(
+                [
+                    "git",
+                    "clone",
+                    "-q",
+                    "--depth",
+                    "1",
+                    f"file://{origem_repo}",
+                    str(raiz / "alvo"),
+                ],
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(raiz / "alvo"),
+                    "remote",
+                    "set-url",
+                    "origin",
+                    "https://github.com/SamAlencar/painel-central",
+                ],
+                check=True,
+                capture_output=True,
+            )
+            relatorio = raiz / "relatorio.json"
+            relatorio.write_text("[]", encoding="utf-8")
+            env = {
+                **os.environ,
+                "REPOSITORIO_ALVO": "SamAlencar/painel-central",
+                "RELATORIO": str(relatorio),
+                "CODIGO_GITLEAKS": "0",
+            }
+            env.pop("GITHUB_STEP_SUMMARY", None)
+            resultado = subprocess.run(
+                [sys.executable, "-c", self.codigo],
+                cwd=raiz,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(resultado.returncode, 2, resultado.stdout)
+            self.assertNotIn("nenhum vazamento", resultado.stdout)
+
+    def test_falha_de_ambiente_vira_erro_nomeado(self) -> None:
+        casos = (
+            {"omitir": ("REPOSITORIO_ALVO",)},
+            {"omitir": ("RELATORIO",)},
+            {"omitir": ("CODIGO_GITLEAKS",)},
+            {"env_extra": {"PATH": "/nonexistent"}},
+            {"env_extra": {"GITHUB_STEP_SUMMARY": "{raiz}"}},
+        )
+        for kwargs in casos:
+            resultado = self._rodar("[]", 0, **kwargs)
+            self.assertEqual(resultado.returncode, 2, resultado.stdout)
+            self.assertIn("erro da varredura", resultado.stdout)
+            self.assertNotIn("nenhum vazamento", resultado.stdout)
+            self.assertNotIn("Traceback", resultado.stderr)
 
 
 if __name__ == "__main__":

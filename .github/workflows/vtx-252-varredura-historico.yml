@@ -80,8 +80,8 @@ jobs:
           from collections import Counter
           from pathlib import Path
 
-          repo = os.environ["REPOSITORIO_ALVO"]
-          caminho = Path(os.environ["RELATORIO"])
+          repo = os.environ.get("REPOSITORIO_ALVO", "")
+          relatorio = os.environ.get("RELATORIO", "")
           ALVOS = {
               "SamAlencar/vtx-acompanhamento",
               "SamAlencar/plataforma-projetos",
@@ -100,31 +100,64 @@ jobs:
               sys.exit(2)
 
 
-          try:
-              codigo = int(os.environ["CODIGO_GITLEAKS"])
-          except (KeyError, ValueError):
+          texto_codigo = os.environ.get("CODIGO_GITLEAKS", "")
+          if not re.fullmatch(r"[0-9]{1,3}", texto_codigo):
               erro("codigo do scanner ausente ou invalido")
+          codigo = int(texto_codigo)
           if repo not in ALVOS:
               erro("repositorio fora do escopo varrido")
           if codigo not in (0, 1):
               erro(f"codigo do scanner inesperado: {codigo}")
+          if not relatorio:
+              erro("relatorio do scanner ausente ou invalido")
+          caminho = Path(relatorio)
 
 
-          def git(*args: str) -> str:
-              resultado = subprocess.run(
-                  ["git", "-C", "alvo", *args],
-                  capture_output=True,
-                  text=True,
-                  check=False,
-              )
+          def git(*args: str, motivo: str = "historico do alvo nao comprovado") -> str:
+              try:
+                  resultado = subprocess.run(
+                      ["git", "-C", "alvo", *args],
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                  )
+              except OSError:
+                  erro(motivo)
               if resultado.returncode != 0:
-                  erro("historico do alvo nao comprovado")
+                  erro(motivo)
               return resultado.stdout.strip()
 
 
+          # O alvo precisa ser o repositorio declarado, com historico
+          # completo: remote de outro repositorio, remote ausente ou
+          # clone shallow nao sustentam resultado limpo atribuido ao
+          # alvo. A URL nunca e ecoada.
+          origem = git(
+              "remote",
+              "get-url",
+              "origin",
+              motivo="alvo nao corresponde ao repositorio declarado",
+          )
+          origem_norm = origem.strip().lower()
+          if origem_norm.endswith(".git"):
+              origem_norm = origem_norm[:-4]
+          origens_validas = {
+              f"https://github.com/{repo.lower()}",
+              f"git@github.com:{repo.lower()}",
+              f"ssh://git@github.com/{repo.lower()}",
+          }
+          if origem_norm not in origens_validas:
+              erro("alvo nao corresponde ao repositorio declarado")
+          if git("rev-parse", "--is-shallow-repository") != "false":
+              erro("historico do alvo nao comprovado")
           commits = git("rev-list", "--all", "--count")
           head = git("rev-parse", "HEAD")
-          if not SHA.fullmatch(head) or not commits.isdigit() or int(commits) < 1:
+          if (
+              not SHA.fullmatch(head)
+              or not commits.isascii()
+              or not commits.isdigit()
+              or int(commits) < 1
+          ):
               erro("historico do alvo nao comprovado")
 
 
@@ -186,15 +219,18 @@ jobs:
 
           resumo = os.environ.get("GITHUB_STEP_SUMMARY")
           if resumo:
-              with open(resumo, "a", encoding="utf-8") as fh:
-                  fh.write(f"## VTX-252 — {repo}\n\n")
-                  fh.write(f"- head: `{head}`\n")
-                  fh.write(f"- commits no histórico: {commits}\n")
-                  fh.write(f"- achados: {len(achados)}\n")
-                  for (regra, commit), contagem in sorted(grupos.items()):
-                      fh.write(
-                          f"- regra `{regra}` commit `{commit}`: {contagem}\n"
-                      )
+              try:
+                  with open(resumo, "a", encoding="utf-8") as fh:
+                      fh.write(f"## VTX-252 — {repo}\n\n")
+                      fh.write(f"- head: `{head}`\n")
+                      fh.write(f"- commits no histórico: {commits}\n")
+                      fh.write(f"- achados: {len(achados)}\n")
+                      for (regra, commit), contagem in sorted(grupos.items()):
+                          fh.write(
+                              f"- regra `{regra}` commit `{commit}`: {contagem}\n"
+                          )
+              except OSError:
+                  erro("resumo do job nao gravado")
 
           if achados:
               print("resultado: achados presentes; rotacao e decisao A2")

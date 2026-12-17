@@ -59,6 +59,29 @@ ou checksum do Gitleaks:
   (run `49983272630`, zero achados) não muda: esta rodada endurece o
   mecanismo, não reivindica varredura nova.
 
+## Correção do revisor independente (2026-12-17, só sintético)
+
+Sondagem do revisor sobre a HEAD do produtor reproduziu três
+lacunas restantes, fechadas no mesmo sanitizador com regressões
+executáveis no mesmo arquivo de teste (13/13 locais neste arquivo;
+ruff indisponível localmente, declarado):
+
+- o alvo não era amarrado ao repositório declarado: `origin` de
+  outro repositório ou ausente ainda saía como histórico limpo
+  atribuído ao alvo — agora a origem precisa corresponder
+  exatamente ao repositório declarado (formas https/ssh, com ou
+  sem `.git`, sem ecoar a URL) e clone shallow (histórico parcial)
+  não sustenta resultado limpo;
+- variável de ambiente ausente, Git indisponível e resumo do job
+  não gravável viravam traceback com saída 1 (semântica de
+  achados) — agora viram erro nomeado com saída 2, sem frase de
+  sucesso, e o código do scanner só aceita formato canônico.
+
+A sincronização com a main avançada (merges dos PRs #678/VTX-251,
+#676/VTX-081 e #677/VTX-261 durante a revisão) foi feita em união sem reversão.
+Nenhuma varredura nova foi disparada e nenhum valor de segredo foi
+lido ou registrado.
+
 ## Pendências nomeadas (parcial, não concluída)
 
 - **Escopo de repositórios de clientes (dono: Samuel)**: definir se
