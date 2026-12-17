@@ -18,7 +18,7 @@ tarefas:
       Os dois repositórios de destino continuam públicos; cópia dos 19
       documentos, remoção do legado e atualização dos links/testes
       dependem de decisão de Samuel: tornar os destinos privados ou
-      autorizar expressamente a publicação. PR #645 aberto com o pacote executável e a reconciliação; aguarda CI e revisão independente na HEAD exata. Bloqueio nomeado; VTX-187
+      autorizar expressamente a publicação. PR #645 mesclado em 2026-12-17 às 07:30:18 (merge 458239d78e0f827e52c329f81b9b662fed08ac1b); CI e revisão independente concluídos na HEAD final. A parcial permanece pelo bloqueio de Samuel. Bloqueio nomeado; VTX-187
       permanece em andamento. Sem mudança de visibilidade, A2, custo,
       publicação, segredo ou dado pessoal. ROADMAP sem alteração porque
       status efetivo não mudou; gerar somente por scripts/gerar_roadmap.py.
