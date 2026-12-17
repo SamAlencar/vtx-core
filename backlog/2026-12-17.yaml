@@ -57,29 +57,34 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Parcial nomeada (não concluída): parte 3, lado That Open, sobre a
-      main cc2e37de. Harness e2e da VTX-144 estendido
-      (.cursor/skills/ifc-web/e2e/gerar-modelo-sintetico.mjs +
-      pagina.mjs + executar.mjs): IFC4 sintético determinístico de
-      2.000 e 10.000 paredes gerado na página, carga no That
-      Open/Fragments, diff visual por GlobalId nas três categorias
-      (alterados/adicionados/removidos, 1% cada, disjuntas) e órbita
-      de câmera de 60 quadros com média/p95/máximo/fps, chamadas e
-      triângulos no JSON do harness; validação fail-closed reprova
-      destaque incompleto, menos de 30 quadros, p95 acima de 1.000 ms
-      ou pixels sem as cores do diff. Testes puros novos 4/4 e do
-      validador 8/8 executados localmente (node --test); navegador
-      real roda no job ifc-web do CI (SwiftShader sem GPU: piso de
-      desempenho, não aparelho do usuário). Evidência em
-      docs/evidencias/vtx-152-parte3-thatopen-desempenho-diff-2026-12-17.md,
-      com declaração de reuso; poc/objetos-ifc.md §8. Falta da parte
-      3, com donos: Speckle hospedado em ambiente Docker com imagens
+      Parcial nomeada (não concluída): endurecimento da ida e volta sobre
+      a main fc6818bb, depois do lado That Open da parte 3. Auditoria
+      adversarial sintética reproduziu remoção ignorada em silêncio
+      (andar/tipo null e Pset inteiro ausente reportavam sucesso sem
+      mudar o IFC), troca de tipo recusada pelo material herdado,
+      snapshot sem tipo passando como alterado (psets em texto, nome
+      numérico, valor aninhado/NaN, propriedade id, grupo repetido),
+      referência com nome divergente aplicada só pelo GlobalId e
+      1/1.0/true confundidos pelo == do Python. Correção fail-closed em
+      core/vtx_ifc/diff_objetos.py e objetos.py: remoção explícita
+      (unassign_container/unassign_type/remove_pset; campo ausente em
+      lote parcial segue sem mexer), material pós-troca de tipo conferido contra o IFC efetivo (divergência
+      reverte a transação), validação de tipos sem diff parcial, referência conferida
+      com o IFC base e comparação sensível ao tipo JSON. Testes puros
+      do diff 9/9 locais; 6 de integração novos rodam no CI
+      (IfcOpenShell ausente nesta máquina, declarado). Evidência em
+      docs/evidencias/vtx-152-endurecimento-ida-e-volta-2026-12-17.md,
+      com declaração de reuso; poc/objetos-ifc.md §9. Falta da parte 3,
+      com donos: Speckle hospedado em ambiente Docker com imagens
       aprovadas/pinadas (Samuel) e comparação That Open × Speckle;
       modelos reais do Eng (TM-261/TM-264) e validador do
       tek-catalog (TK-032); decisão final viável/não viável. Sem A2,
       custo, publicação, segredo ou dado real. ROADMAP somente pelo
-      gerador oficial (status em andamento inalterado). Produtor não
-      mescla nem revisa o próprio PR.
+      gerador oficial (status em andamento inalterado). Revisão do PR #675:
+      CI vermelho corrigido com pós-condição de materiais e rollback em
+      divergência; teste cobre preservação e recusa fail-closed. CI verde
+      na HEAD final, frequência do revisor registrada. VTX-152 permanece
+      parcial nomeada. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-285
     titulo: "Exemplo ponta a ponta plug and play"
     area: "Qualidade"
