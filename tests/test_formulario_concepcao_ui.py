@@ -8,6 +8,7 @@ artefato exportado no checklist de saída).
 
 import copy
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from scripts.formulario_concepcao_ui import (
     config_da_etapa,
     etapas_do_assistente,
     gerar_html,
+    main,
     regras_do_assistente,
     validar_config,
     validar_descoberta,
@@ -384,6 +386,86 @@ class TestDescobertaEmEtapas(unittest.TestCase):
                 self._descoberta(),
                 [*self._respostas_todas(), {"respostas": [{"id": "fantasma", "resposta": "sim"}]}],
             )
+
+    def test_resposta_multipla_e_ordenacao_fora_dos_limites_rejeitada(self):
+        # Artefato editado à mão não pode contornar os limites que o HTML
+        # impõe: territorio-visual aceita de 1 a 3 seleções sem repetição.
+        for resposta in (
+            [{"id": "confianca"}, {"id": "confianca"}],
+            [{"id": opcao} for opcao in
+             ("confianca", "agilidade", "acolhimento", "precisao")],
+        ):
+            respostas = self._respostas_todas()
+            for item in respostas[1]["respostas"]:
+                if item["id"] == "territorio-visual":
+                    item["resposta"] = resposta
+            with self.assertRaises(ConfigInvalida):
+                aplicar_direcionamento(self._descoberta(), respostas)
+        # Ordenação só vale como permutação completa das opções.
+        descoberta = self._descoberta()
+        descoberta["etapas"][2]["secoes"][0]["perguntas"].append({
+            "id": "prioridade", "tipo": "ordenacao",
+            "titulo": "Ordene as prioridades", "obrigatoria": True,
+            "objetivo": "Priorizar", "conceito_ux": "lei-de-miller",
+            "opcoes": [
+                {"id": "rapidez", "titulo": "Rapidez", "descricao": "Entregar antes."},
+                {"id": "qualidade", "titulo": "Qualidade", "descricao": "Errar menos."},
+            ],
+        })
+        for resposta in (["rapidez"], ["rapidez", "rapidez"]):
+            respostas = self._respostas_todas()
+            respostas.append({"respostas": [{"id": "prioridade", "resposta": resposta}]})
+            with self.assertRaises(ConfigInvalida):
+                aplicar_direcionamento(descoberta, respostas)
+        respostas = self._respostas_todas()
+        respostas.append(
+            {"respostas": [{"id": "prioridade", "resposta": ["qualidade", "rapidez"]}]}
+        )
+        aplicar_direcionamento(descoberta, respostas)
+        # Abaixo do mínimo também é recusado (não só repetição/máximo).
+        descoberta_min = self._descoberta()
+        for etapa in descoberta_min["etapas"]:
+            for secao in etapa["secoes"]:
+                for pergunta in secao["perguntas"]:
+                    if pergunta["id"] == "territorio-visual":
+                        pergunta["minimo_selecoes"] = 3
+                        pergunta["maximo_selecoes"] = 3
+        respostas = self._respostas_todas()
+        for item in respostas[1]["respostas"]:
+            if item["id"] == "territorio-visual":
+                item["resposta"] = [{"id": "confianca"}]
+        with self.assertRaises(ConfigInvalida):
+            aplicar_direcionamento(descoberta_min, respostas)
+        # Item aninhado/não textual é erro nomeado, não TypeError da CLI:
+        # artefato editado à mão com lista dentro da lista (revisor).
+        for pid, resposta in (
+            ("territorio-visual", [["confianca"]]),
+            ("prioridade", [["rapidez"], "qualidade"]),
+        ):
+            respostas = self._respostas_todas()
+            if pid == "prioridade":
+                respostas.append({"respostas": [{"id": pid, "resposta": resposta}]})
+            else:
+                for item in respostas[1]["respostas"]:
+                    if item["id"] == pid:
+                        item["resposta"] = resposta
+            with self.assertRaises(ConfigInvalida):
+                aplicar_direcionamento(descoberta, respostas)
+
+    def test_cli_json_estrito_sem_chave_duplicada_nan_ou_aninhamento(self):
+        # json.loads padrão aceitaria os três em silêncio (último valor
+        # vence; NaN/Infinity não são JSON; aninhamento derruba a CLI).
+        casos = (
+            '{"versao": 1, "versao": 1}',
+            '{"versao": NaN}',
+            '{"versao": Infinity}',
+            "[" * 20000 + "]" * 20000,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho = Path(tmp) / "config.json"
+            for conteudo in casos:
+                caminho.write_text(conteudo, encoding="utf-8")
+                self.assertEqual(main([str(caminho), "--validar"]), 2, conteudo[:40])
 
     def test_sim_nao_renderiza_e_fluxo_cita_etapas(self):
         pagina = gerar_html(config_da_etapa(self._descoberta(), "triagem"))
