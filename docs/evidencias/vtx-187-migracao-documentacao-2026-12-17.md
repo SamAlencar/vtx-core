@@ -280,3 +280,18 @@ sem reversão, usando a main como segundo pai; o conteúdo de VTX-081 e
 demais alterações concorrentes foi preservado. A tarefa VTX-187 manteve
 seu bloco próprio no mestre/diário e sua entrada de frequência única.
 Nenhum dos PRs #676, #677 ou #678 foi editado por esta frente.
+
+## Correção do revisor independente (17/12/2026)
+
+Sondagem sintética sobre a HEAD do produtor mostrou que a allowlist
+fixava só as contagens dos 23 internos (e a identidade da exceção
+pública e dos descartáveis): trocar destino, `blob_sha`/`bytes` ou a
+própria identidade de um documento interno — inclusive duplicar um
+interno no lugar de outro — mantinha as contagens e passava. O contrato
+agora fixa também o conjunto exato dos 23 internos
+(repositório/origem/destino/`blob_sha`/`bytes`), com regressões
+sintéticas para cada mutação. Registros reconciliados: manifesto de 27
+itens (23 internos 12/11, uma exceção, três descartáveis). Nenhum
+documento foi copiado, removido ou publicado; a migração real segue
+bloqueada por Samuel (destinos públicos). Sem A2, custo, publicação,
+segredo, dado real/pessoal ou mudança administrativa.
