@@ -2464,6 +2464,29 @@ tarefas:
       diff porque status, título e entregável não mudam (revisor confere
       paridade com o gerador). Sem A2 executada, custo, publicação,
       segredo ou dado real. Produtor não revisa nem mescla o próprio PR.
+      Segundo endurecimento em 2026-12-17 sobre a main 2b328911 (parcial
+      nomeada, em andamento preservado, sem duplicar PR #696/VTX-187 nem
+      frentes/produtores disjuntos da rodada): sondagem sintética
+      reproduziu tipo malformado derrubando o validador (TypeError),
+      data futura, pr/retrabalho/arquivos sem teto, caminho com
+      controle/invisível/surrogaté/percent/NFD e duplicado por caixa,
+      diretório vazio ou só .JSONL em cobertura zero silenciosa,
+      agregador confiando em registro não validado/duplicado, evento
+      com rotina livre ecoada/campo extra/futuro/tokens sem teto, fonte
+      de eventos ausente como zero silencioso e segredo em outra grafia
+      na lacuna. Correção no mesmo instrumento medir_uso.py com espelho
+      em esquema.json/README/fixture/inventário, 8 testes novos (27/27
+      local), coleta intacta (199 válidos, 0 inválidos, ids únicos) e
+      evidência com declaração de reuso em
+      docs/evidências/vtx-076/endurecimento2-fail-closed-2026-12-17.md.
+      Ruff indisponivel local e suíte completa não rodada localmente
+      (declarado; CI integral na HEAD do PR). Pendência nomeada
+      inalterada: coleta até 2027-01-13 (tempo) e relatório final;
+      VTX-078/079/080 bloqueadas; frequência declarada não prova
+      desuso. ROADMAP sem diff (status, título e entregável inalterados;
+      paridade do gerador no gaté qualidade). Sem A2 executada, custo,
+      publicação, segredo ou dado real. Produtor não revisa nem mescla
+      o proprio PR.
   - id: VTX-261
     titulo: "Template de estimativa e escopo técnico para proposta"
     area: "Templates"

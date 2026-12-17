@@ -82,6 +82,17 @@ invocações, tokens e acesso declarado.
   `docs/evidencias/vtx-076/endurecimento-fail-closed-2026-12-17.md`. A
   coleta segue até 2027-01-13; nada disso fecha a VTX-076 nem libera
   VTX-078/079/080.
+- Segundo endurecimento fail-closed (2026-12-17, parcial nomeada): tipo
+  malformado não derruba o validador, data futura e tetos de
+  `pr`/retrabalho/arquivos/lacunas recusados, caminho sem
+  controle/invisível/percent-encoding/NFD nem duplicado por caixa,
+  diretório sem `.jsonl` falha sem relatório, agregador recusa registro
+  não validado/duplicado, evento exige campos exatos e rotina slug, e
+  fonte de eventos ausente é sinalizada em vez de zero silencioso.
+  Evidência em
+  `docs/evidencias/vtx-076/endurecimento2-fail-closed-2026-12-17.md`.
+  Coleta segue até 2027-01-13; VTX-078/079/080 seguem bloqueadas e
+  frequência declarada não prova desuso.
 
 ## Período de coleta
 
