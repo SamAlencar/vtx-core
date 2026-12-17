@@ -2,9 +2,9 @@
 
 Data: 2026-12-17. Base/main: `de823e97365b8c96f46fe006b66adbbed08dcecf`
 (auditoria iniciada sobre `238f6970`; conteúdo do escopo idêntico nas
-duas). PRs abertos ao despachar, em áreas disjuntas e não tocados:
-#691 VTX-149, #692 VTX-081, #693 VTX-251 e #694 VTX-300 (ao fechar a
-produção, #691 já mesclado e #692–#694 abertos). Frentes do ChatGPT
+duas). PRs abertos ao despachar, em áreas disjuntas e não tocados: os de
+número 691 (VTX-149), 692 (VTX-081), 693 (VTX-251) e 694 (VTX-300); ao
+fechar a produção, o 691 já mesclado e os demais abertos. Frentes do ChatGPT
 VTX-203/261/062/292/279/285/305/306/308, revisor dedicado e produtores
 VTX-252/VTX-187 não duplicados.
 
