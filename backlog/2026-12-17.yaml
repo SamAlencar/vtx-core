@@ -95,6 +95,19 @@ tarefas:
       aspas, URL/ftp/domínio nu, Authorization em qualquer esquema e
       destino com unidade, espaço na borda ou invisível. Bloqueio de
       Samuel inalterado; nenhum documento copiado/removido/publicado.
+      Continuação final da revisão independente (revisor anterior
+      expirado sem veredito): HEAD 4c3fc647 sobre a main e1820d47
+      reconferida pela API, CI 22/22 verde, 0 comentários. Variantes
+      sintéticas restantes da nota do manifesto fechadas no mesmo
+      contrato (e-mail at/dot por extenso ou entre parênteses,
+      domínio com dot, encryptionKey/credencial/passwd,
+      cookie/session, JWT/glpat montados em runtime, chave privada,
+      bearer com dois-pontos), regressões sintéticas, evidência com
+      declaração de reuso e frequência do revisor final. Bloqueio
+      de Samuel inalterado (23 documentos internos aguardando
+      destino privado ou autorização expressa de publicação);
+      nenhum documento copiado, removido ou publicado. Parcial
+      nomeada, não concluída; ROADMAP sem diff (status inalterado).
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"

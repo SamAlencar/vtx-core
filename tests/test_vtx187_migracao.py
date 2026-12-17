@@ -48,16 +48,24 @@ NOTA_SENSIVEL = re.compile(
     r"[\w.+-]+@[\w-]+\.[\w.]+"
     r"|[\w.+-]+\s*(?:\[at\]|\(at\)|\[arroba\]|\(arroba\)|arroba|@)"
     r"\s*[\w-]+(?:\s*\.\s*[\w-]+)+"
+    r"|[\w.+-]+\s+(?:at|arroba)\s+[\w-]+\s+(?:dot|ponto)\s+[\w-]+"
+    r"|[\w.+-]+\s*\((?:at|arroba)\)\s*[\w-]+\s*\((?:dot|ponto)\)"
+    r"\s*[\w-]+"
     r"|ghp_[A-Za-z0-9]|github_pat_|sk-[A-Za-z0-9]|AKIA[0-9A-Z]|ASIA[0-9A-Z]"
-    r"|AIza[0-9A-Za-z_-]"
-    r"|(?:Bearer|Basic|Token)\s+\S|PRIVATE KEY"
+    r"|AIza[0-9A-Za-z_-]|xox[baprs]-|glpat-|npm_[A-Za-z0-9]|pypi-AgEI"
+    r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\."
+    r"|(?:Bearer|Basic|Token)[\s:]+\S|PRIVATE KEY|chave privada"
     r"|authorization\s*:\s*\S"
     r"|(?:secret[\s_-]?key|access[\s_-]?token|api[\s_-]?key"
-    r"|chave[\s_-]?api|senha|password|token)[\"']?\s*[:=]\s*\S"
+    r"|encryption[\s_-]?key|chave[\s_-]?api|senha|password|passwd|pwd"
+    r"|credencial|credential|cookie|session|sessao|token)"
+    r"[\"']?\s*[:=]\s*\S"
     r"|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}"
     r"|\(?\d{2}\)?\s*9\d{4}-?\d{4}"
     r"|(?:https?|ftp)://\S"
-    r"|\b[\w-]+\.(?:com|net|org|io|dev|invalid|br)(?:\.[a-z]{2})?\b",
+    r"|\b[\w-]+\.(?:com|net|org|io|dev|invalid|br)(?:\.[a-z]{2})?\b"
+    r"|\b[\w-]+\s+(?:dot|ponto)\s+"
+    r"(?:com|net|org|io|dev|invalid|br)\b",
     re.IGNORECASE,
 )
 # Documento sem formatação ou agrupado com espaços só é recusado com
@@ -273,6 +281,37 @@ class TestVtx187Migracao(unittest.TestCase):
             lambda m: m["arquivos"][0].update(
                 destino="docs/\u2060x.md"
             ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico at example dot invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="contato sintetico(at)example(dot)invalid"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="encryptionKey: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="credencial: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="passwd: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="cookie: session=sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="jwt " + "eyJ" + "hbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.assinatura"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="glpat" + "-sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="chave privada: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="bearer: sintetico123456"
+            ),
+            lambda m: m["arquivos"][0].update(nota="ver example dot invalid"),
         )
         for mutacao in mutacoes:
             alterado = deepcopy(self.manifesto)

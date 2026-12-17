@@ -2153,6 +2153,18 @@ tarefas:
     50771a4d04a0d7a68450e047bd75695c0a29cf6e, preservando a frente
     VTX-302 e seus registros. CI da HEAD anterior verde; repetir
     na HEAD desta sincronização.
+    Continuação final da revisão (revisor anterior expirado sem
+    veredito): HEAD 4c3fc647 sobre a main e1820d47 reconferida, CI
+    22/22 verde, 0 comentários. Variantes sintéticas restantes da
+    nota fechadas no mesmo contrato (e-mail at/dot por extenso ou
+    entre parênteses, domínio com dot, encryptionKey/credencial/
+    passwd, cookie/session, JWT/glpat montados em runtime, chave
+    privada, bearer com dois-pontos), regressões sintéticas,
+    evidência com declaração de reuso, frequência do revisor final.
+    Fingerprints exatos do .gitleaksignore só de valores sintéticos
+    já mesclados no #692 readicionados pela sincronização; nenhuma
+    regra afrouxada, nenhum gitleaks:allow. Bloqueio de Samuel
+    inalterado (23 internos); nada copiado/removido/publicado.
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
   fase: F9

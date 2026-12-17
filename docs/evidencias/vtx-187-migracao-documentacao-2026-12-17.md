@@ -383,3 +383,29 @@ lint e suíte completa no CI. Bloqueio de Samuel inalterado: os 23
 documentos internos seguem aguardando destino privado ou autorização
 expressa de publicação; nenhum documento copiado, removido ou
 publicado.
+
+Continuação final da revisão independente (17/12/2026, revisor anterior
+expirado sem veredito; HEAD reconferida `4c3fc647` sobre a main
+`e1820d47`, CI 22/22 verde e 0 comentários antes de agir): sondagem
+sintética de variantes restantes do mesmo mecanismo reproduziu
+fail-open residual na `nota` do manifesto: e-mail ofuscado com
+`at`/`dot` por extenso ou entre parênteses, domínio com `dot` por
+extenso, atribuição `encryptionKey`/`credencial`/`passwd`, cookie com
+`session=`, JWT e token `glpat-` montados em tempo de execução nos
+testes, `chave privada` e `bearer:` com dois-pontos. Fechado no mesmo
+contrato (padrões da nota ampliados) com regressões sintéticas, sem
+sobre bloquear as notas vigentes; contrato local verde nos testes do
+esquema/allowlist/árvore sintética, ruff indisponível local declarado,
+lint e suíte completa no CI. Os dois fingerprints exatos no
+`.gitleaksignore` referem-se só a valores sintéticos de teste já
+mesclados no PR #692, readicionados à história pela sincronização em
+união desta branch; nenhuma regra foi afrouxada e nenhum
+`gitleaks:allow` foi usado. Bloqueio de Samuel inalterado: os 23
+documentos internos seguem aguardando destino privado ou autorização
+expressa de publicação; nenhum documento copiado, removido ou
+publicado. Sem A2, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa.
+
+**Declaração de reuso:** reaproveitados manifesto, allowlist, teste
+contratual, evidência e registros anteriores desta tarefa; só os
+padrões da nota e as regressões sintéticas são novos.
