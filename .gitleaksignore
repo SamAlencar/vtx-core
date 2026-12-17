@@ -54,3 +54,8 @@ ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:gen
 # ee8e7a49 derrubava o gate qualidade desta branch sem o fingerprint.
 # teste do revisor final, regra generic-api-key. Fingerprint exato, sem
 # afrouxar regra alguma; fonte a montar em tempo de execução no PR dono.
+# Falso positivo historico do proprio PR #696 (VTX-187): valores
+# sinteticos de teste do revisor anterior apos palavra de credencial,
+# regra generic-api-key, commit 55ae7bc5. O teste atual monta os
+# valores em tempo de execucao; fingerprint exato, sem afrouxar regra
+# alguma e sem gitleaks:allow.

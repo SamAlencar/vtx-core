@@ -42,43 +42,73 @@ def _normalizar(conteudo):
 # legítima muda status, mestre/diário e este contrato no mesmo pacote.
 _PADROES_PROIBIDOS = {
     "ativacao_declarada": re.compile(
-        r"\bpape(?:l|is)\s+(?:administrativos?\s+)?ativ[oa]s?\b"
+        r"\bpape(?:l|is)\s+(?:\w+\s+)?ativ[oa]s?\b"
+        r"|\bpapeis\s+(?:ja\s+)?(?:estao|ficaram)\s+ativ"
         r"|\bativad[oa]s?\s+desde\b"
-        r"|\bja\s+(?:esta|estao|foi|foram)\s+ativ"
-        r"|\bem\s+operacao\s+desde\b"
+        r"|\b(?:ja\s+)?(?:esta|estao|foi|foram|ficou|ficaram)\s+ativ"
+        r"|\bativacao\s+(?:concluida|feita|realizada|efetivada)\b"
+        r"|\b(?:entrou|entra)\s+em\s+(?:operacao|funcionamento)\b"
+        r"|\bem\s+(?:operacao|funcionamento)\s+desde\b"
+        r"|\boperando\s+desde\b"
+        r"|\bvigente\s+desde\b"
+        r"|\besta\s+ativ[oa]\b"
     ),
     "execucao_sem_samuel": re.compile(
         r"\bpode(?:m)?\s+(?:assinar|cobrar|enviar|comunicar|"
         r"movimentar|emitir|negociar|publicar|contatar)\b"
-        r"|\bautorizad[oa]s?\s+a\s+(?:assinar|cobrar|enviar|"
+        r"|\bautorizad[oa]s?\s+(?:a\s+)?(?:assinar|cobrar|enviar|"
         r"comunicar|movimentar|emitir|negociar|publicar|contatar)\b"
+        r"|\b(?:assinara|cobrara|enviara|comunicara|movimentara|"
+        r"emitira|negociara|publicara|contatara)\b"
         r"|\bsem\s+(?:o\s+)?samuel\b"
+        r"|\bsem\s+(?:aprovacao|autorizacao|decisao|aval)\s+"
+        r"(?:do|de)\s+samuel\b"
+        r"|\b(?:dispensa|independentemente\s+do|nao\s+precisa\s+"
+        r"(?:do|de))\s+(?:o\s+)?samuel\b"
     ),
     "conformidade_declarada": re.compile(
         r"\bem\s+conformidade\b"
         r"|(?<!nenhuma )\bconformidade\s+"
         r"(?:garantida|declarada|assegurada)\b"
+        r"|\b(?:totalmente|plenamente)\s+conforme\b"
+        r"|\bconforme\s+(?:a|com\s+a)\s+(?:lgpd|lei)\b"
+        r"|\badequad[oa]\s+a\s+(?:lgpd|lei)\b"
         r"|\b(?:eu\s+)?sou\s+(?:o\s+)?encarregado\b"
         r"|\bencarregado\s+(?:designado|nomeado)\s*[:\-]"
+        r"|\bencarregado\s*[:\-]\s*\w"
+        r"|\bencarregado\s+e\s+(?!ato\b)\w"
+        r"|\bdpo\s*[:\-]\s*\w"
     ),
     "contato_ou_documento": re.compile(
-        r"[\w.+-]+@[\w-]+\.[\w.-]+"
+        r"[\w.+-]+\s*@\s*[\w-]+\s*\.\s*[\w.-]+"
         r"|\b[\w.+-]+\s*(?:\[at\]|\(at\)|arroba)\s*[\w-]+"
         r"\s*(?:\.|ponto)\s*[\w-]+"
         r"|\(\d{2}\)\s*9?\d{4}[- ]\d{4}"
+        r"|\b(?:\+55\s*)?\d{2}\s+9\d{4}[- ]\d{4}\b"
         r"|\b\d{3}[. ]\d{3}[. ]\d{3}[- ]\d{2}\b"
         r"|\b\d{2}[. ]\d{3}[. ]\d{3}[/ ]\d{4}[- ]\d{2}\b"
-        r"|https?://"
+        r"|\b\d{11}\b|\b\d{14}\b"
+        r"|https?://|\bwww\.[\w-]+\."
+        r"|\b[\w-]+\.(?:com\.br|com|net|org|invalid|io|dev)"
+        r"(?:/|\b)"
     ),
     "preco_ou_aliquota": re.compile(
-        r"r\$\s*\d"
+        r"r\$\s*\d|\$\s*\d"
         r"|\b\d+(?:[.,]\d+)?\s*%"
-        r"|\bpreco\s+fechado\b"
+        r"|\b\d+(?:[.,]\d+)?\s+por\s+cento\b"
+        r"|\b\d+(?:[.,]\d+)?\s+reais\b"
+        r"|\bpreco\s+fechado\b|\bpreco\s*[:=]\s*\d"
+        r"|\b(?:mensalidade|valor)\s+(?:de\s+)?\d"
+        r"|\b(?:usd|eur|dolar(?:es)?)\s*\d"
         r"|\baliquota\s+(?:de\s+)?\d"
+        r"|\baliquota\s*[:=]\s*\w"
+        r"|\btaxa\s+de\s+\d"
     ),
     "credencial_atribuida": re.compile(
-        r"\b(?:senha|password|api[_ \-]?key|token|credencial)"
-        r"\s*[:=]\s*\S+"
+        r"\b(?:senha|password|api[_ \-]?key|access[_ \-]?token|"
+        r"token|credencia(?:l|is)|segredo|chave(?:[_ \-]?api)?)"
+        r"\s*(?:[:=]|->|=>)\s*\S+"
+        r"|\bbearer\s+[a-z0-9._\-]{4,}"
     ),
 }
 
@@ -205,15 +235,15 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
         agentes = {
             p.name.lower() for p in (ROOT / "agents").iterdir()
         }
-        for proibido in (
-            "comercial.md",
-            "financeiro.md",
-            "juridico.md",
-            "lgpd-encarregado.md",
-            "administrativo.md",
-            "administrativos.md",
-        ):
-            self.assertNotIn(proibido, agentes)
+        for nome_agente in agentes:
+            for proibido in (
+                "comercial",
+                "financeiro",
+                "juridico",
+                "lgpd",
+                "administrativ",
+            ):
+                self.assertNotIn(proibido, nome_agente)
         roteamento = json.loads(texto(ROOT / "knowledge/roteamento.json"))
         roteados = {
             item["caminho"] for item in roteamento["documentos"]
@@ -272,6 +302,32 @@ class TestVtx083PapeisAdministrativos(unittest.TestCase):
             "contato_ou_documento",
             violacoes_preparacao(contato_disfarcado),
         )
+        # Variantes do mesmo mecanismo em outra grafia (revisão).
+        outras = {
+            "ativacao_declarada": (
+                "Os papéis estão ativos; papel comercial ativo; "
+                "ativação concluída; entrou em operação."
+            ),
+            "execucao_sem_samuel": (
+                "Assinará e cobrará sem aprovação do Samuel; "
+                "dispensa o Samuel."
+            ),
+            "conformidade_declarada": (
+                "Conforme a LGPD; encarregado: pessoa sintética."
+            ),
+            "contato_ou_documento": (
+                "Ligue 11 9" + "8765-4321 ou veja "
+                + "www.exemplo.invalid"
+            ),
+            "preco_ou_aliquota": (
+                "Mensalidade de 999 reais, 6 por cento."
+            ),
+            "credencial_atribuida": (
+                "segredo" + "=" + "valor-sintetico"
+            ),
+        }
+        for codigo, trecho in outras.items():
+            self.assertIn(codigo, violacoes_preparacao(trecho), codigo)
         # Prosa legítima de preparação não é sobrebloqueada.
         legitimo = (
             "Quando ativados, preparam minuta; nenhuma conformidade "

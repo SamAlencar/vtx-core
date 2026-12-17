@@ -73,3 +73,23 @@ administrativa. Nenhuma minuta da VTX-160 foi tocada.
 Sem A2 executado, custo, publicação, assinatura, cobrança, segredo ou
 dado real/pessoal; só sintético. Produtor não mescla nem revisa o
 próprio PR.
+
+## Revisão independente (2026-12-17)
+
+Sondagem adversarial sintética do revisor reproduziu variantes do mesmo
+mecanismo ainda passando: ativação em outra grafia (papéis estão ativos,
+papel comercial ativo, ativação concluída, entrou em operação),
+execução futura ou sem aprovação do Samuel, conformidade conforme a
+LGPD e encarregado/DPO atribuído com dois-pontos, telefone sem
+parênteses, documento sem formatação, contato com espaços e domínio
+nu/`www`, preço em reais/por cento/mensalidade e credencial como
+segredo/token de acesso/seta/`Bearer`. Correção no mesmo contrato,
+sem ampliar escopo, com regressões sintéticas e sem sobrebloquear a
+prosa legítima dos cinco documentos (conforme aprovação do Samuel,
+minutas vigentes, encarregado formal como ato do Samuel); nome de
+agente administrativo composto também recusa. Testes locais do
+contrato verdes; ruff indisponível local (declarado), CI integral na
+HEAD final exata é o gate. Pendências inalteradas com Samuel: gatilho
+comercial, advogado/contador, condições comerciais e encarregado
+formal. Sem A2, custo, publicação, assinatura, cobrança, segredo ou
+dado real/pessoal; só sintético.
