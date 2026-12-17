@@ -131,7 +131,7 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
     def setUpClass(cls) -> None:
         texto = WORKFLOW.read_text(encoding="utf-8")
         bloco = re.search(
-            r"python3 - <<'PY'\n(.*?)\n          PY", texto, re.S
+            r"python3 - <<'PY'\n(.*?)\n          PY", texto, re.DOTALL
         )
         assert bloco is not None
         cls.codigo = "\n".join(
