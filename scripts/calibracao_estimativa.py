@@ -4,17 +4,22 @@
 A estimativa registrada em knowledge/gestao/estimativas.md §3 é de 16 dias
 corridos (P85) após o A2 da VTX-197, com aceite de calibração
 erro = |real - estimado| ÷ real ≤ 30%. Este script não reestima: a estimativa
-fica congelada para a conferência ser honesta. Ele lê o `respondido_em` do A2
-da VTX-197 e o status das histórias do incremento (VTX-245, VTX-246, VTX-247)
-do backlog e diz, para uma data de referência, se a calibração está pendente,
-calibrada, fora da faixa ou vencida sem aceite.
+fica congelada para a conferência ser honesta, e nenhum parâmetro a altera —
+`--estimado` diferente de 16 é recusado, porque ajustar o estimado ao prazo
+real transformaria qualquer aceite em "calibrada". Ele lê o `respondido_em`
+do A2 da VTX-197 e o status das histórias do incremento (VTX-245, VTX-246,
+VTX-247) do backlog e diz, para uma data de referência, se a calibração está
+pendente, calibrada, fora da faixa ou vencida sem aceite.
 
 Uso:
     python scripts/calibracao_estimativa.py [--backlog backlog] [--hoje AAAA-MM-DD]
-                                            [--aceite AAAA-MM-DD] [--estimado 16]
+                                            [--aceite AAAA-MM-DD]
 
 Sem `--aceite`, nenhum aceite é inferido do status das histórias: o aceite do
 incremento é o registro da retrospectiva, não a conclusão da última história.
+Com `--aceite`, as três histórias precisam estar `concluído` no backlog:
+aceite registrado antes disso não calibra nada e é recusado. Datas só no
+formato canônico AAAA-MM-DD; entrada inválida falha fechado sem ecoar o valor.
 """
 from __future__ import annotations
 
@@ -22,8 +27,10 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 from datetime import date, timedelta
+from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from backlog_lib import carregar
@@ -32,15 +39,58 @@ ESTIMADO_DIAS = 16
 TOLERANCIA = 0.30
 TAREFA_A2 = "VTX-197"
 HISTORIAS_INCREMENTO = ("VTX-245", "VTX-246", "VTX-247")
+_PADRAO_DATA = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _tolerancia_exata(tolerancia: float) -> Fraction:
+    """Tolerância como fração exata; recusa bool, texto e fora de (0, 1)."""
+    if isinstance(tolerancia, bool) or not isinstance(tolerancia, (int, float)) or not math.isfinite(tolerancia):
+        raise ValueError("tolerância deve ser número entre 0 e 1, sem incluir os extremos")
+    exata = Fraction(tolerancia).limit_denominator(1_000_000)
+    if not 0 < exata < 1:
+        raise ValueError("tolerância deve estar entre 0 e 1, sem incluir os extremos")
+    return exata
+
+
+def _validar_estimado(estimado: int) -> int:
+    if type(estimado) is not int or estimado <= 0:
+        raise ValueError("estimado deve ser inteiro positivo de dias")
+    return estimado
+
+
+def _validar_data(valor: object, nome: str) -> date:
+    """Só `date` puro: `datetime` e texto não entram na conta de dias."""
+    if type(valor) is not date:
+        raise ValueError(f"{nome} deve ser uma data AAAA-MM-DD")
+    return valor
+
+
+def _parse_data_canonica(valor: object, nome: str) -> date:
+    """Data canônica AAAA-MM-DD (ou `date` do YAML); sem ecoar o valor.
+
+    `date.fromisoformat` sozinho aceita formato básico (20261211) e semana
+    ISO (2026-W50-5); o registro do backlog é canônico e o resto é recusado.
+    """
+    if type(valor) is date:
+        return valor
+    if isinstance(valor, str) and _PADRAO_DATA.fullmatch(valor):
+        try:
+            parsed = date.fromisoformat(valor)
+        except ValueError:
+            parsed = None
+        if parsed is not None and parsed.isoformat() == valor:
+            return parsed
+    raise ValueError(f"{nome} deve ser uma data canônica AAAA-MM-DD")
 
 
 def faixa_calibrada(estimado: int, tolerancia: float = TOLERANCIA) -> tuple[int, int]:
     """Intervalo fechado de dias reais com |real - estimado| ÷ real ≤ tolerância."""
-    if estimado <= 0:
-        raise ValueError("estimado deve ser positivo")
-    if not 0 < tolerancia < 1:
-        raise ValueError("tolerância deve estar entre 0 e 1, sem incluir os extremos")
-    return math.ceil(estimado / (1 + tolerancia)), math.floor(estimado / (1 - tolerancia))
+    estimado = _validar_estimado(estimado)
+    exata = _tolerancia_exata(tolerancia)
+    minimo = Fraction(estimado) / (1 + exata)
+    maximo = Fraction(estimado) / (1 - exata)
+    # Teto/piso exatos em fração, sem depender de arredondamento binário.
+    return -(-minimo.numerator // minimo.denominator), maximo.numerator // maximo.denominator
 
 
 def avaliar(
@@ -51,7 +101,13 @@ def avaliar(
     tolerancia: float = TOLERANCIA,
 ) -> dict:
     """Estado da calibração na data de referência; falha fechado em entrada inválida."""
+    estimado = _validar_estimado(estimado)
+    exata = _tolerancia_exata(tolerancia)
     minimo, maximo = faixa_calibrada(estimado, tolerancia)
+    inicio = _validar_data(inicio, "início (A2)")
+    hoje = _validar_data(hoje, "data de referência")
+    if aceite is not None:
+        aceite = _validar_data(aceite, "aceite")
     if hoje < inicio:
         raise ValueError("data de referência anterior ao início (A2)")
     if aceite is not None and aceite < inicio:
@@ -81,9 +137,9 @@ def avaliar(
         if real <= 0:
             resultado["status"] = "fora_da_faixa"
             return resultado
-        erro = abs(real - estimado) / real
-        resultado["erro"] = round(erro, 4)
-        resultado["status"] = "calibrada" if erro <= tolerancia else "fora_da_faixa"
+        erro = Fraction(abs(real - estimado), real)
+        resultado["erro"] = round(float(erro), 4)
+        resultado["status"] = "calibrada" if erro <= exata else "fora_da_faixa"
         return resultado
     if resultado["dias_decorridos"] > maximo:
         # Mesmo aceitando hoje, o erro já passaria da tolerância: não é mais
@@ -95,20 +151,51 @@ def avaliar(
 
 
 def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimado: int) -> dict:
-    projeto, _dias = carregar(dir_backlog)
-    por_id = {t["id"]: t for t in projeto.get("tarefas", [])}
+    """Conferência sobre o backlog real, com a estimativa congelada imposta."""
+    if type(estimado) is not int or estimado != ESTIMADO_DIAS:
+        raise ValueError(
+            f"estimativa congelada em {ESTIMADO_DIAS} dias corridos: "
+            "reestimar destruiria a conferência da VTX-030"
+        )
+    hoje = _validar_data(hoje, "data de referência")
+    if aceite is not None:
+        aceite = _validar_data(aceite, "aceite")
+    try:
+        projeto, _dias = carregar(dir_backlog)
+    except Exception:
+        # YAML malformado ou estrutura inesperada: recusa sem ecoar conteúdo.
+        raise ValueError("backlog ilegível ou inválido") from None
+    tarefas = projeto.get("tarefas") if isinstance(projeto, dict) else None
+    if not isinstance(tarefas, list):
+        raise ValueError("backlog sem lista de tarefas")
+    por_id: dict[str, dict] = {}
+    for tarefa in tarefas:
+        if not isinstance(tarefa, dict) or not isinstance(tarefa.get("id"), str):
+            raise ValueError("tarefa do backlog sem id textual")
+        if tarefa["id"] in por_id:
+            # Duplicado sobrescreveria início/status em silêncio (o último
+            # vencia): o relógio da calibração não pode depender da ordem.
+            raise ValueError("id de tarefa duplicado no backlog")
+        por_id[tarefa["id"]] = tarefa
     tarefa_a2 = por_id.get(TAREFA_A2)
     if tarefa_a2 is None:
         raise ValueError(f"{TAREFA_A2} não encontrada no backlog")
-    respondido_em = (tarefa_a2.get("aprovacao") or {}).get("respondido_em")
-    if not respondido_em:
+    aprovacao = tarefa_a2.get("aprovacao")
+    if not isinstance(aprovacao, dict) or not aprovacao.get("respondido_em"):
         raise ValueError(f"{TAREFA_A2} sem aprovacao.respondido_em: o relógio da estimativa não começou")
-    inicio = date.fromisoformat(str(respondido_em))
+    inicio = _parse_data_canonica(aprovacao["respondido_em"], f"{TAREFA_A2} aprovacao.respondido_em")
     historias = {}
     for tid in HISTORIAS_INCREMENTO:
         if tid not in por_id:
             raise ValueError(f"{tid} não encontrada no backlog")
         historias[tid] = por_id[tid].get("status")
+    if aceite is not None:
+        abertas = [tid for tid, status in historias.items() if status != "concluído"]
+        if abertas:
+            raise ValueError(
+                "aceite sem histórias do incremento concluídas: "
+                + ", ".join(f"{tid} ({historias[tid]})" for tid in abertas)
+            )
     resultado = avaliar(estimado, inicio, hoje, aceite)
     resultado["historias_incremento"] = historias
     resultado["incremento_aceito"] = aceite is not None
@@ -120,11 +207,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--backlog", default="backlog", help="diretório do backlog (padrão: backlog)")
     parser.add_argument("--hoje", help="data de referência AAAA-MM-DD (padrão: hoje)")
     parser.add_argument("--aceite", help="data do aceite do incremento registrada na retrospectiva")
-    parser.add_argument("--estimado", type=int, default=ESTIMADO_DIAS, help="estimativa congelada em dias corridos")
+    parser.add_argument(
+        "--estimado",
+        type=int,
+        default=ESTIMADO_DIAS,
+        help="estimativa congelada em dias corridos (só 16; outro valor é recusado)",
+    )
     args = parser.parse_args(argv)
     try:
-        hoje = date.fromisoformat(args.hoje) if args.hoje else date.today()
-        aceite = date.fromisoformat(args.aceite) if args.aceite else None
+        hoje = _parse_data_canonica(args.hoje, "--hoje") if args.hoje else date.today()
+        aceite = _parse_data_canonica(args.aceite, "--aceite") if args.aceite else None
         resultado = estado_do_backlog(args.backlog, hoje, aceite, args.estimado)
     except ValueError as exc:
         print(f"erro: {exc}", file=sys.stderr)
