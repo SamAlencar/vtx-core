@@ -124,15 +124,24 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
 3. **Minimizar o contexto.** Só os elementos e propriedades que a ação usa.
    Modelo IFC inteiro, arquivo original e histórico de conversa não entram
    no dataset.
-4. **Varredura automática.** O validador recusa padrão de e-mail, CPF/CNPJ
-   formatado ou sem formato, telefone com ou sem parênteses, URL com ou sem
-   esquema (`www.`), CPF espaçado, GlobalId IFC de 22 caracteres e chave
-   com token ou forma concatenada de identificador (`nome_do_cliente`,
-   `globalid`, `nomecliente`, `cliente`, `global_id`, `token` etc.)
-   em qualquer nível de parâmetros e propriedades, além de identificador
-   em versão de termo/prompt e modelo. Erro devolve caminho e código,
-   nunca o valor recusado — nem nome de campo fora do esquema que possa ser
-   o próprio identificador.
+4. **Varredura automática.** O validador recusa padrão de e-mail (também
+   espaçado, com `(arroba)` ou a palavra `arroba`/`ponto`, largura cheia ou
+   caractere invisível no meio),
+   CPF/CNPJ com qualquer mistura de separador ou sem formato — inclusive
+   como número JSON, sem formato de texto —, telefone com ou sem
+   parênteses, CEP, URL com ou sem esquema (`www.`), GlobalId IFC de 22
+   caracteres, segredo colado (JWT, `Bearer`, chave de acesso) e chave com
+   token ou forma concatenada de identificador ou segredo
+   (`nome_do_cliente`, `globalid`, `nomecliente`, `cliente`, `global_id`,
+   `token`, `api_key`, `password`, `secret`, `credencial`, `whatsapp`,
+   `latitude` etc.) em qualquer nível de parâmetros e propriedades, além
+   de identificador em versão de termo/prompt, modelo, nome de função e
+   `id_registro`, inclusive token concatenado (`registrocliente`,
+   `minhasenha`). Versão de termo/prompt e modelo são rótulos sem espaço
+   nem token identificador, não texto livre, e domínio/endpoint não é
+   nome de modelo. Erro devolve caminho
+   e código, nunca o valor recusado — nem nome de campo fora do esquema
+   que possa ser o próprio identificador.
 5. **Revisão humana amostral.** Texto livre pode identificar sem padrão
    ("a casa da esquina da rua X"). Amostra de registros novos passa por
    revisão humana antes de virar `ouro`; achado de identificador apaga o
@@ -285,7 +294,11 @@ esquema recusa com código em vez de exceção, número não finito
 aninhado recusam o arquivo (saída 2), `id_registro` duplicado no lote
 recusa, versão do esquema é
 inteiro exato, `criado_em` exige hora e fuso, e consentimento/verificação
-de anonimização posteriores à criação recusam. Uso:
+de anonimização posteriores à criação recusam. Segundo endurecimento de
+2026-12-17 (parcial nomeada, captura segue não ativada): identificador
+numérico ou ofuscado e segredo colado recusam, data só canônica
+`AAAA-MM-DD`, `criado_em` no futuro recusa e rótulo de versão/modelo,
+nome de função e `id_registro` não carregam identificador. Uso:
 
 ```bash
 python scripts/validar_dataset_fine_tuning.py lote.json
