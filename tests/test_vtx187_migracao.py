@@ -54,6 +54,17 @@ class TestVtx187Migracao(unittest.TestCase):
                 else:
                     self.assertTrue(item["destino"])
 
+    def test_marcadores_vazios_classificados_para_descarte_foram_removidos(self):
+        descartados = [
+            item["origem"]
+            for item in self.arquivos
+            if item["classificacao"] == "descartar-na-migracao"
+        ]
+        self.assertEqual(len(descartados), 3)
+        for rel in descartados:
+            with self.subTest(arquivo=rel):
+                self.assertFalse((RAIZ / rel).exists(), f"{rel} ainda existe")
+
     def test_ponteiros_citam_produto_e_manifesto(self):
         esperado = {
             "projects/med-hub/README.md": "SamAlencar/4medco-med-hub",
