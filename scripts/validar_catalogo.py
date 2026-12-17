@@ -66,14 +66,21 @@ NOME_SENSIVEL = re.compile(
 )
 
 
+def contem_padrao_sensivel(texto):
+    """True para segredo/dado pessoal em padrão, sem ecoar o valor."""
+    if not isinstance(texto, str):
+        return False
+    limpo = unicodedata.normalize("NFKC", texto)
+    return any(padrao.search(limpo) for padrao in PADROES_SENSIVEIS)
+
+
 def contem_sensivel(texto):
     """True para segredo/dado pessoal/controle, sem ecoar o valor."""
     if not isinstance(texto, str):
         return False
     if any(unicodedata.category(c) in ("Cc", "Cf") for c in texto):
         return True
-    limpo = unicodedata.normalize("NFKC", texto)
-    return any(padrao.search(limpo) for padrao in PADROES_SENSIVEIS)
+    return contem_padrao_sensivel(texto)
 
 
 def rotulo_seguro(caminho, indice):
@@ -336,9 +343,16 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
             if not isinstance(referencia, str) or not referencia.strip():
                 erros.append(f"{rotulo}: referência inválida")
                 continue
-            if contem_sensivel(referencia):
+            if contem_padrao_sensivel(referencia):
                 erros.append(
                     f"{rotulo}: referência contém dado sensível ou controle"
+                )
+                continue
+            if contem_sensivel(referencia):
+                # Controle (ex.: NUL) mantém o achado histórico de
+                # referência não resolvível, sem ecoar o valor.
+                erros.append(
+                    f"{rotulo}: referência inválida ou não resolvível"
                 )
                 continue
             if referencia in referencias_vistas:
