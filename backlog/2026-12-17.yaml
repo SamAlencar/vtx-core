@@ -1310,6 +1310,35 @@ tarefas:
       conferir na revisão. Sem A2 executada, custo, publicação,
       segredo, dado real/pessoal ou mudança administrativa.
 
+      Endurecimento fail-closed em 2026-12-17 (parcial nomeada, não
+      concluída): sondagem adversarial sintética reproduziu fail-open
+      na fonte operacional mesclada — projeto do evento sem validação,
+      padrões de segredo estreitos, CPF/CNPJ sem formatação e e-mail
+      partido por zero-width sem redação, data não canônica e chave
+      JSON duplicada escondendo estado bloqueado. Correção no mesmo
+      gerador/atividade.py no SamAlencar/vtx-acompanhamento PR #23,
+      HEAD do produtor 7b8e1864 sobre a main bcc4db8d, revisado
+      independentemente e mesclado como parcial nomeada (HEAD final
+      c510006b, merge b28a481e, CI 2/2 verde na HEAD final; o revisor
+      fechou variantes do mesmo mecanismo: invisíveis fora da lista
+      original, Bearer/Basic/Token só com letras, chave privada em
+      minúsculas, atribuição em outra grafia, CPF agrupado com
+      espaços, e-mail [at]/arroba e JSON aninhado fundo demais):
+      projeto validado,
+      texto normalizado sem invisíveis, padrões ampliados, documento
+      sem formatação redigido com dígito verificador válido, data só
+      AAAA-MM-DD e JSON estrito sem chave duplicada; contrato
+      atualizado, 6 regressões sintéticas do produtor e regressões do
+      revisor, evidência com declaração
+      de reuso em docs/evidencias/vtx-091-endurecimento-atividade-
+      2026-12-17.md. VTX-096 já concluída com evidência; falta
+      autorização de Samuel para dado real atrás do Access, desenho
+      aprovado da concepção (etapa 2 aguarda respostas dele) e semana
+      de uso real VTX-094 para fechar; tela só com fixture sintética,
+      nao_fornecidos segue sem virar zero handoffs. ROADMAP sem diff,
+      paridade do gerador no gate qualidade do PR de reconciliação. Sem A2
+      executada, custo, publicação, segredo, dado real/pessoal ou
+      mudança administrativa.
   - id: VTX-253
     titulo: "Schema de handoff entre agentes validável"
     area: "Processo"
