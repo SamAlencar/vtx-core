@@ -103,3 +103,8 @@ exibido é declarativo, não medição de saúde.
 A main do núcleo avançou de `7ac44e9a` para `78134e593fc1cdac00a7b148e4e29d1db4b307fe` com três commits, incluindo #688/VTX-091. A branch deste PR foi sincronizada por merge commit `c4fce8ee5b37168e0a0cb57e5955f264203586be`, com pais na HEAD produtora e na main atual; os blocos VTX-091 do mestre/diário e seus registros de frequência foram preservados, junto dos registros VTX-118. Nenhuma alteração em `knowledge/ROADMAP.md`; a paridade continua verificada pelo gate do gerador oficial.
 
 A integração final da branch coloca a main atual como primeiro pai e a HEAD produtora como segundo pai, preservando o histórico de ambos; commit de sincronização final `d00c814a0ef49c2d991dafd2d84023c53f9ce25b`. O merge base confirmado é a main `78134e593fc1cdac00a7b148e4e29d1db4b307fe`; diff continua restrito aos cinco arquivos acima.
+
+
+## Bloqueio atual de merge
+
+Após sincronizar em união, GitHub informa `mergeable=false` / `mergeable_state=dirty` para o PR #687, embora a comparação com a main `78134e593fc1cdac00a7b148e4e29d1db4b307fe` mostre `ahead`, `behind_by=0` e merge base igual à main. A API de merge rejeitou a tentativa com HTTP 405, mensagem `Pull Request has merge conflicts`. Não forcei atualização, não contornei a proteção nem mesclei diretamente na main. O último CI integral verde é na HEAD `2012e5f7fcd905f1751b7172b95e8ea70a2693eb` (21/21 testes + 1/1 supply-chain); a HEAD posterior de registro/sincronização ainda precisa de CI final e o conflito reportado pela API precisa ser esclarecido. VTX-118 continua parcial nomeada.
