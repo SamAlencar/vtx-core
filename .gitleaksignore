@@ -12,4 +12,4 @@
 # após palavra de credencial, regra generic-api-key, commit do produtor.
 # O teste atual monta o valor em tempo de execução; fingerprint exato,
 # sem afrouxar regra alguma.
-d1eb991914443368acccf37b055507aabc0500d4:tests/test_medicao_arsenal.py:generic-api-key:126
+d1eb991914443368acccf37b055507aabc0500d4:tests/test_medicao_arsenal.py:generic-api-key:140
