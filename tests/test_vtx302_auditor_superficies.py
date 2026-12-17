@@ -9,9 +9,11 @@ valor sintético abaixo é credencial real.
 
 from __future__ import annotations
 
+import bz2
 import gzip
 import importlib.util
 import io
+import lzma
 import tarfile
 import unittest
 import warnings
@@ -186,3 +188,133 @@ class TestLacunasDeAlertas(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSegundoEndurecimento(unittest.TestCase):
+    """Regressões de 2026-12-17 (segunda rodada), só sintético."""
+
+    def test_atribuicao_composta_e_json_sao_achado(self) -> None:
+        # Forma composta e chave JSON entre aspas passavam sem contagem.
+        valor = "valor-" + "sintetico-" + "longo-123"
+        texto = (
+            f"{'client' + '_secret'} = {valor}\n"
+            f"{'access' + '_token'}: {valor}\n"
+            f'"{"tok" + "en"}": "{valor}"\n'
+            f"{'credencial'} = {valor}\n"
+            f"{'pass' + 'word'} = \"abc def ghi jkl\"\n"
+        )
+        contagens = auditor.contar_padroes(texto)
+        self.assertEqual(contagens["atribuicao_nao_mascarada"], 5)
+        # Chave que fala do segredo sem contê-lo não é achado.
+        limpo = auditor.contar_padroes(
+            "token_count: 12345678\nsecret_scanning: enabled\n"
+        )
+        self.assertEqual(limpo["atribuicao_nao_mascarada"], 0)
+
+    def test_mascara_embutida_nao_esconde_valor(self) -> None:
+        for valor in (
+            "abc***def123456",
+            "secrets." + "valor-real-longo",
+            "<valor-real-longo-123>",
+        ):
+            contagens = auditor.contar_padroes(f"{'tok' + 'en'} = {valor}")
+            self.assertEqual(contagens["atribuicao_nao_mascarada"], 1, valor)
+            self.assertEqual(contagens["atribuicao_mascarada"], 0, valor)
+        for valor in ("****1234", "<seu-token>", "secrets.NOME_VARIAVEL"):
+            contagens = auditor.contar_padroes(f"{'tok' + 'en'} = {valor}")
+            self.assertEqual(contagens["atribuicao_mascarada"], 1, valor)
+
+    def test_padroes_novos_sao_achado(self) -> None:
+        texto = (
+            "Authorization: " + "Basic " + "dXNlcjpwYXNzd29yZC1zaW50ZXRpY28=\n"
+            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0."
+            "assinatura-sintetica-longa\n"
+            "12.345.678/0001-95\n"
+            "-----BEGIN PGP PRIVATE KEY BLOCK-----\n"
+        )
+        contagens = auditor.contar_padroes(texto)
+        for padrao in ("basic", "jwt", "cnpj", "chave_privada"):
+            self.assertEqual(contagens[padrao], 1, padrao)
+            self.assertIn(padrao, auditor.PADROES_ACHADO)
+
+    def test_aninhado_por_assinatura_sem_extensao(self) -> None:
+        interno = _zip([("x.txt", TOKEN_SINTETICO)])
+        casos = [
+            _zip([("payload", interno)]),
+            _zip([("payload.bin", interno)]),
+            _zip([("interno.zip ", interno)]),
+            _zip([("x.txt.bz2", bz2.compress(TOKEN_SINTETICO.encode()))]),
+            _zip([("x.txt.xz", lzma.compress(TOKEN_SINTETICO.encode()))]),
+            gzip.compress(interno),
+            _zip([("x.txt", TOKEN_SINTETICO.encode("utf-16"))]),
+        ]
+        for dados in casos:
+            _nomes, contagens, lacunas = auditor.escanear_zip(dados)
+            self.assertEqual(contagens["token_github"], 1)
+            self.assertEqual(lacunas, [])
+
+    def test_formato_sem_leitor_e_nome_sensivel(self) -> None:
+        dados = _zip([("x.7z", b"7z\xbc\xaf'\x1c" + b"\x00" * 20)])
+        _nomes, _contagens, lacunas = auditor.escanear_zip(dados)
+        self.assertEqual(len(lacunas), 1)
+        self.assertIn("não inspecionado", lacunas[0])
+        dados = _zip([(TOKEN_SINTETICO + ".txt", "limpo")])
+        nomes, contagens, _lacunas = auditor.escanear_zip(dados)
+        self.assertEqual(contagens["token_github"], 1)
+        self.assertNotIn(TOKEN_SINTETICO, " ".join(nomes))
+
+    def test_status_nao_confirmado_vira_lacuna(self) -> None:
+        class Cliente(_ClienteFalso):
+            def get(self, caminho: str) -> tuple[int, dict]:
+                if caminho == "/repos/x/y":
+                    return 200, {
+                        "visibility": "public",
+                        "default_branch": "main",
+                        "has_pages": False,
+                        "security_and_analysis": {
+                            "secret_scanning": {"status": "enabled"},
+                            "secret_scanning_push_protection": {
+                                "status": "disabled"
+                            },
+                        },
+                    }
+                return 200, {"total_count": 0, "workflow_runs": []}
+
+            def paged(self, caminho: str, chave: str | None = None):
+                if "/branches" in caminho:
+                    return 200, [{"name": "main", "protected": False}]
+                return 200, []
+
+        relatorio = auditor.auditar_repositorio(Cliente(), "x/y", 0, 0)
+        texto = "\n".join(relatorio["lacunas"])
+        self.assertIn("push protection 'disabled'", texto)
+        self.assertIn("branch padrão sem proteção (B-09", texto)
+        self.assertEqual(relatorio["achados"], [])
+
+    def test_inventario_owner_repositorio_novo_e_achado(self) -> None:
+        class Cliente:
+            def paged(self, caminho: str, chave: str | None = None):
+                return 200, [
+                    {"full_name": "SamAlencar/vtx-core", "private": False},
+                    {"full_name": "SamAlencar/novo", "private": False},
+                    {"full_name": "SamAlencar/privado", "private": True},
+                    "lixo",
+                ]
+
+        resultado = auditor.verificar_inventario_owner(
+            Cliente(), ("SamAlencar/vtx-core", "SamAlencar/sumiu")
+        )
+        self.assertEqual(len(resultado["achados"]), 1)
+        self.assertIn("SamAlencar/novo", resultado["achados"][0])
+        self.assertEqual(len(resultado["lacunas"]), 1)
+        self.assertIn("SamAlencar/sumiu", resultado["lacunas"][0])
+
+    def test_paged_truncado_ou_malformado_nao_e_vazio(self) -> None:
+        cliente = auditor.ClienteGitHub(None)
+        cliente.get = lambda caminho: (200, [{"id": 1}] * 100)  # type: ignore
+        status, itens = cliente.paged("/x")
+        self.assertEqual(status, 0)
+        self.assertEqual(len(itens), 2000)
+        cliente.get = lambda caminho: (200, {"nao": "lista"})  # type: ignore
+        status, _itens = cliente.paged("/x")
+        self.assertEqual(status, 0)

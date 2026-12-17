@@ -306,3 +306,29 @@ absoluta não é afirmada. VTX-302 permanece parcial nomeada somente
 até as decisões A2 de Samuel: B-09, intenção dos quatro não
 referenciados e token de leitura para alertas. Nenhuma visibilidade,
 permissão, proteção, publicação ou segredo foi alterado.
+
+## 18. Segundo endurecimento fail-closed do auditor (2026-12-17)
+
+Rodada completa em
+[evidência VTX-302 do segundo endurecimento](../evidencias/vtx-302-endurecimento2-auditor-2026-12-17.md).
+Superfícies reverificadas somente-leitura sobre a `main` `9446168`:
+nove repositórios públicos do owner, secret scanning e push
+protection habilitados nos nove (A2-2026-006/A2-2026-007), Pages só em
+`painel-central` e `pub-policy`, B-09 aberto nas oito branches padrão
+sem proteção e primeiro run agendado da cobertura contínua com sucesso
+(run `50063745192`). Auditoria adversarial do auditor com amostras
+sintéticas reproduziu e fechou lacunas fail-open: atribuição composta
+(`client_secret`/`access_token`) e chave JSON entre aspas agora contam,
+máscara embutida (`abc***…`, `secrets.valor`, `<valor>`) não esconde
+valor, `Basic`/JWT/CNPJ/PGP/token de serviço são achado, arquivo
+aninhado é aberto pela assinatura (renomeado, `.bz2`/`.xz`, gzip de
+zip, UTF-16) com 7z/rar e membro link de tar como lacuna nomeada, nome
+de entrada com padrão sensível é contado sem ser ecoado, push
+protection desligada/status não confirmado/branch sem proteção viram
+lacuna nomeada, repositório público novo do owner fora do inventário é
+achado confirmado e paginação truncada/malformada nunca sai como
+total. Amostra segue sendo amostra; ausência absoluta não é afirmada.
+VTX-302 permanece parcial nomeada somente até as decisões A2 de Samuel:
+B-09, intenção dos quatro não referenciados e token de leitura para
+alertas. Nenhuma visibilidade, permissão, proteção, publicação ou
+segredo foi alterado.

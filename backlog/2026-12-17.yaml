@@ -967,31 +967,37 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Parcial nomeada (não concluída) sobre a main a845300e, nenhum PR
-      aberto ao despachar. Primeiro run 49964271472 já registrado e
-      reconciliado e proposta dos bloqueios mesclada no PR #641
-      (merge 83cc528a). Superfícies reverificadas somente-leitura:
-      nove repositórios públicos do owner, secret scanning e push
-      protection habilitados nos nove (A2-2026-006/007), Pages só em
-      painel-central e pub-policy, ruleset da main do vtx-core ativo
-      sem bypass e B-09 aberto nas oito branches padrão. Restante
-      executável sem A2 entregue inteiro: endurecimento fail-closed
-      do auditor (atribuição não mascarada vira achado com
-      placeholder fora, entrada duplicada de ZIP lida pelo ZipInfo,
-      .tar.gz/.tgz/.gz aninhados inspecionados com teto, entrada
-      acima do teto ou ilegível e alerta 403 viram lacuna nomeada
-      abertos=null não zero), teste sintético
-      tests/test_vtx302_auditor_superficies.py, evidência com
-      declaração de reuso em
-      docs/evidencias/vtx-302-endurecimento-auditor-2026-12-17.md e
-      seção 17 do relatório de exposição. Mestre reconciliado para
-      em andamento (mesmo status efetivo); ROADMAP sem diff esperado,
-      regeneração só pelo gerador oficial e paridade no gate
-      qualidade. Pendências nomeadas dono Samuel (A2): proteção de
-      branch B-09 nas oito, intenção individual dos quatro não
-      referenciados e token de leitura para alertas no agendamento.
-      Sem custo, segredo, dado pessoal, publicação ou mudança
-      administrativa. Produtor não mescla nem revisa o próprio PR.
+      Parcial nomeada (não concluída) sobre a main 9446168; PRs abertos
+      #679 VTX-252, #680 VTX-187, #681 VTX-158 e #682 VTX-227 em área
+      disjunta, sem duplicação. Superfícies reverificadas
+      somente-leitura: nove repositórios públicos do owner, secret
+      scanning e push protection habilitados nos nove
+      (A2-2026-006/007), Pages só em painel-central e pub-policy,
+      ruleset da main do vtx-core ativo sem bypass, B-09 aberto nas
+      oito branches padrão e primeiro run agendado da cobertura
+      contínua com sucesso (run 50063745192), além do manual
+      49964271472. Restante executável sem A2 entregue inteiro:
+      segundo endurecimento fail-closed do auditor (atribuição
+      composta/JSON e senha com espaços contam, máscara embutida não
+      esconde valor, Basic/JWT/CNPJ/PGP/token de serviço são achado,
+      aninhado aberto pela assinatura — renomeado, bz2/xz, gzip de
+      zip, UTF-16 — com 7z/rar e membro link de tar como lacuna
+      nomeada, nome de entrada com padrão contado sem ecoar valor,
+      push protection desligada/status não confirmado/B-09 como
+      lacuna nomeada, repositório público novo do owner como achado
+      confirmado e paginação truncada/malformada nunca como total),
+      teste sintético tests/test_vtx302_auditor_superficies.py
+      (19 testes; 26 com o contrato da cobertura contínua, rodados
+      localmente), evidência com declaração de reuso em
+      docs/evidencias/vtx-302-endurecimento2-auditor-2026-12-17.md e
+      seção 18 do relatório de exposição. Mestre em andamento (mesmo
+      status efetivo); ROADMAP sem diff esperado, regeneração só pelo
+      gerador oficial e paridade no gate qualidade. Pendências
+      nomeadas dono Samuel (A2): proteção de branch B-09 nas oito,
+      intenção individual dos quatro não referenciados e token de
+      leitura para alertas no agendamento. Sem custo, segredo, dado
+      pessoal, publicação ou mudança administrativa. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"
