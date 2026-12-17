@@ -36,11 +36,11 @@ from __future__ import annotations
 import argparse
 import bz2
 import gzip
+import html
 import io
 import json
 import lzma
 import os
-import html
 import re
 import sys
 import tarfile
@@ -286,7 +286,7 @@ def _normalizar(texto: str) -> str:
     # CDATA e homóglifo cirílico/grego são o mesmo disfarce de grafia
     # (revisor): decodifica só para detectar, nada é ecoado.
     sem_ansi = re.sub(
-        r"<!\[CDATA\[(.*?)\]\]>", r"\1", sem_ansi, flags=re.S
+        r"<!\[CDATA\[(.*?)\]\]>", r"\1", sem_ansi, flags=re.DOTALL
     )
     sem_ansi = html.unescape(sem_ansi)
     sem_ansi = re.sub(

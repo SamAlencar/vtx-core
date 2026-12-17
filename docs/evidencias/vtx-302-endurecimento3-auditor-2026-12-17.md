@@ -98,26 +98,6 @@ páginas e runs divergente da página como malformado. Sem sobrebloquear
 main com os merges dos PRs #698/VTX-094 e #697/VTX-227, preservando
 diário, mestre e frequência dessas tarefas.
 
-## Correção do revisor independente
-
-Sondagem sintética do revisor reproduziu variantes do mesmo mecanismo
-ainda abertas e fechou no mesmo auditor: homóglifo cirílico/grego,
-entidade HTML, percent-encoding, escape JSON, CDATA e namespace XML,
-atribuição com seta ou tabela Markdown, grafia leet, `passphrase`/`pwd`,
-bearer/basic curtos opacos (prosa `bearer/basic authentication` fora),
-credencial em URL sem usuário ou só com token, CPF/CNPJ com outros
-separadores, e-mail `at`/`dot` e `(arroba)`/`(ponto)`, telefone
-brasileiro formatado como achado e nome com telefone sem ecoar,
-superfícies ecoadas só por enum conhecido ou nome seguro
-(visibilidade, branch padrão, estado de workflow, status de análise,
-inventário do owner e tipo de alerta com padrão contado sem ecoar),
-item malformado de workflow como lacuna, `total_count` que muda entre
-páginas e runs divergente da página como malformado. Sem sobrebloquear
-`token_count`, `chave_primaria`/`chave_publica`, URL de exemplo nem
-`https://git@github.com`. Sincronização em união sem reversão sobre a
-main com os merges dos PRs #698/VTX-094 e #697/VTX-227, preservando
-diário, mestre e frequência dessas tarefas.
-
 ## Estado da VTX-302
 
 VTX-302 permanece **parcial nomeada**, sem conclusão: proteção de
