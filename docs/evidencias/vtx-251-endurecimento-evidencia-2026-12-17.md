@@ -57,10 +57,9 @@ segredo, dado real/pessoal ou mudança administrativa; só sintético.
   removido ao fim, inclusive em erro.
 - `espelhar`: `HEAD`/`config` do espelho como link simbólico recusam a
   execução antes de qualquer operação Git no espelho.
-- `verificar_saude`: bundle precisa de cabeçalho `# v2/# v3 git bundle`,
-  ao menos uma ref válida (`HEAD` ou `refs/...`, sem controle/espaço) e
-  packfile (`PACK`) após a linha em branco, senão
-  `bundle_formato_invalido`; `refs` inteiro positivo e métricas
+- `verificar_saude`: bundle precisa de cabeçalho `# v2/# v3 git bundle`
+  com ao menos uma ref válida e packfile íntegro restaurável (correção
+  do revisor abaixo), senão `bundle_formato_invalido`; `refs` inteiro positivo e métricas
   RPO/RTO/duração/`ultimo_dado_recuperavel_em` no formato gravado, senão
   `metricas_inconsistentes` (relatório antigo sem os campos alerta até a
   próxima execução, como já ocorria com o hash); duplicidade só por
@@ -77,19 +76,49 @@ segredo, dado real/pessoal ou mudança administrativa; só sintético.
   28/28 testes do arquivo verdes localmente.
 - Ensaio sintético pela CLI com repositório descartável: backup saída 0
   e `--verificar` saudável saída 0 com o bundle real gerado pelo script.
-- Variantes conferidas na sondagem: bundle v3 com capability e
-  pré-requisito passa; sem packfile, sem refs ou ref com caractere de
-  controle alertam; `refs` booleano, RPO textual e instante sem fuso
-  alertam `metricas_inconsistentes`.
+- Variantes conferidas na sondagem do produtor: sem packfile, sem refs
+  ou ref com caractere de controle alertam; `refs` booleano, RPO
+  textual e instante sem fuso alertam `metricas_inconsistentes`.
 - Ruff indisponível no ambiente do produtor e suíte completa não
   executada localmente (declarado; CI integral na HEAD exata do PR).
   ROADMAP sem diff esperado (status, título e entregável inalterados),
   paridade do gerador a conferir no gate de qualidade.
 
+## Correção do revisor independente (mesma data, HEAD do produtor)
+
+Achado bloqueante do revisor dedicado na HEAD exata do produtor: a
+validação de formato só conferia o prefixo `PACK` do packfile — a
+própria fixture saudável dos testes (`PACKbundle-sintetico`, com
+tamanho e SHA-256 certos no relatório) era declarada saudável, sem
+prova alguma de integridade do pack. Reproduzido só com sintético
+antes de corrigir (`saudavel=true`, zero alertas). Conferido também
+que `git bundle verify` não basta: ele só checa cabeçalho e
+pré-requisitos e aceita o pack forjado/truncado/corrompido.
+
+Correção no mesmo `scripts/backup.py`, sem ampliar escopo: com tamanho
+e hash conferindo, `--verificar` restaura o bundle em diretório
+temporário descartável (clone espelho + `git fsck --full --strict`,
+reusando o mecanismo de `verificar_restauracao`) e exige as refs
+restauradas idênticas às do cabeçalho e à contagem `refs` do relatório
+(`bundle_refs_divergentes`); o destino não é tocado e o custo é
+proporcional ao snapshot. Cabeçalho endurecido no mesmo mecanismo:
+pré-requisito (história incompleta), capability fora de
+`object-format` (ex.: `filter`, bundle parcial), ref duplicada e SHA
+zerado recusam. Fixture saudável dos testes agora é bundle Git real
+mínimo (commit+tree+blob) montado só com sintético. Regressão
+adversarial nova com evidência forjada em conjunto (tamanho/SHA-256
+certos): prefixo `PACK` sem pack, pack truncado, pack corrompido,
+lixo após o pack, ref sem objeto, pré-requisito, capability `filter`,
+ref duplicada — todos `bundle_formato_invalido` — e contagem de refs
+forjada. 29/29 testes do arquivo verdes localmente; ruff indisponível
+local (declarado; CI integral na HEAD final exata).
+
 ## Limites
 
 O monitoramento continua provando só o destino informado: não prova
-destino externo/independente nem substitui o ensaio de restauração.
+destino externo/independente. A restauração em temporário do
+`--verificar` prova o bundle citado, mas não substitui o ensaio
+operacional de restauração completa documentada com desvios.
 Manifesto real, destino externo, metas RPO/RTO por classe, classes B–E e
 restauração operacional completa seguem com Samuel. VTX-251 permanece
 parcial nomeada, não concluída. Produtor não revisa nem mescla o próprio

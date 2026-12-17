@@ -155,7 +155,8 @@ a proteção contra force push depende da retenção dos bundles.
 
 Backup que parou de rodar em silêncio é o modo de falha mais comum. O mesmo
 script monitora o destino em modo somente-leitura, sem apagar nem corrigir
-nada:
+nada no destino (a prova de integridade restaura o bundle em diretório
+temporário descartável):
 
     python scripts/backup.py --verificar --destino /volume-externo/vtx-backups --manifesto /caminho/seguro/repositorios.txt --idade-maxima-horas 72
 
@@ -178,10 +179,17 @@ nada:
   `bundle_bytes` não inteiro; `bundle_sha256` ausente ou divergente do
   conteúdo atual. Relatório gravado antes do campo de hash alerta
   `bundle_sem_hash` até a próxima execução do backup gravá-lo. Hash certo
-  não basta: bundle sem cabeçalho de bundle Git (v2/v3) com ao menos uma
-  ref e o packfile alerta `bundle_formato_invalido` — zeros com tamanho e
-  SHA-256 forjados em conjunto com o relatório não são snapshot
-  restaurável. `refs` não inteiro positivo, métricas RPO/RTO/duração fora
+  não basta, nem o prefixo `PACK`: com tamanho e hash conferindo, o
+  bundle precisa restaurar íntegro em diretório temporário descartável
+  (clone espelho + `git fsck --full --strict`, refs restauradas
+  idênticas às do cabeçalho), senão alerta `bundle_formato_invalido` —
+  zeros, pack truncado/corrompido ou ref sem objeto, com tamanho e
+  SHA-256 forjados em conjunto com o relatório, não são snapshot
+  restaurável. Pré-requisito no cabeçalho (história incompleta) e
+  capability fora de `object-format` (ex.: `filter`, bundle parcial)
+  também recusam, e contagem `refs` do relatório divergente das refs
+  do bundle alerta `bundle_refs_divergentes`. O destino não é tocado; o
+  custo da verificação é proporcional ao tamanho do snapshot. `refs` não inteiro positivo, métricas RPO/RTO/duração fora
   do formato gravado ou `ultimo_dado_recuperavel_em` não canônico alertam
   `metricas_inconsistentes`; nome duplicado só por caixa alerta
   `repositorio_duplicado` e relatório com nome fora do padrão no destino
@@ -192,9 +200,10 @@ nada:
   alerta operacional, não meta de RPO. Samuel pode apertar o limiar ao
   aprovar metas por classe.
 - O monitoramento só prova que o destino informado tem relatório e bundle
-  recentes, consistentes entre nome e campos, e com conteúdo idêntico ao
-  SHA-256 registrado. Não prova que o destino é externo/independente, nem
-  substitui o ensaio de restauração.
+  recentes, consistentes entre nome e campos, com conteúdo idêntico ao
+  SHA-256 registrado e restaurável íntegro em temporário. Não prova que
+  o destino é externo/independente, nem substitui o ensaio operacional
+  de restauração completa documentada com desvios.
 
 ## Inventário e cobertura de ativos fora do Git
 

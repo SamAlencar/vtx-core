@@ -330,38 +330,85 @@ def _instante_relatorio(arquivo: str) -> datetime | None:
         return None
 
 
-def _bundle_git_valido(caminho: Path) -> bool:
-    """Cabeçalho de bundle Git real (v2/v3) com ao menos uma ref e o
-    packfile logo após a linha em branco. Hash confere o conteúdo com o
-    relatório, mas relatório e arquivo forjados juntos (zeros com o
-    SHA-256 certo) não provam snapshot restaurável algum."""
+def _cabecalho_bundle(caminho: Path) -> dict[str, str] | None:
+    """Refs do cabeçalho de um bundle Git autossuficiente (v2/v3).
+
+    Pré-requisito (linha ``-``) significa história incompleta, que só
+    restaura com objetos de outro repositório: não é snapshot de backup.
+    Capability fora de ``object-format`` (ex.: ``filter``, bundle parcial
+    sem todos os objetos) também não. Ref duplicada ou SHA zerado idem.
+    """
     try:
         with caminho.open("rb") as arquivo:
-            if arquivo.readline(64) not in (b"# v2 git bundle\n", b"# v3 git bundle\n"):
-                return False
-            refs = 0
+            primeira = arquivo.readline(64)
+            if primeira not in (b"# v2 git bundle\n", b"# v3 git bundle\n"):
+                return None
+            versao = 3 if primeira.startswith(b"# v3") else 2
+            formato = "sha1"
+            refs: dict[str, str] = {}
             lidos = 0
             while True:
                 linha = arquivo.readline(4096)
                 lidos += len(linha)
                 if not linha or lidos > 16 * 1024 * 1024 or len(linha) == 4096:
-                    return False
+                    return None
                 if linha == b"\n":
                     break
                 texto = linha.decode("ascii").rstrip("\n")
-                if texto.startswith("@") or texto.startswith("-"):
+                if texto.startswith("@"):
+                    if versao != 3 or texto not in (
+                        "@object-format=sha1", "@object-format=sha256",
+                    ):
+                        return None
+                    formato = texto.rsplit("=", 1)[1]
                     continue
+                if texto.startswith("-"):
+                    return None
                 sha, _, ref = texto.partition(" ")
+                tamanho_sha = 64 if formato == "sha256" else 40
                 if (
-                    not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", sha)
+                    not re.fullmatch(r"[0-9a-f]{%d}" % tamanho_sha, sha)
+                    or set(sha) == {"0"}
                     or not (ref == "HEAD" or ref.startswith("refs/"))
+                    or ref in refs
                     or any(c.isspace() or ord(c) < 32 for c in ref)
                 ):
-                    return False
-                refs += 1
-            return refs >= 1 and arquivo.read(4) == b"PACK"
+                    return None
+                refs[ref] = sha
+            if not any(ref != "HEAD" for ref in refs):
+                return None
+            return refs if arquivo.read(4) == b"PACK" else None
     except (OSError, UnicodeDecodeError):
-        return False
+        return None
+
+
+def _bundle_restauravel(caminho: Path) -> int | None:
+    """Prova de integridade do packfile: restaura o bundle em temporário.
+
+    Conferir só o prefixo ``PACK`` (ou o hash do relatório, forjável em
+    conjunto com o arquivo) não prova snapshot algum: pack truncado,
+    corrompido, com lixo no fim, ref apontando para objeto ausente ou
+    história com pré-requisito passariam. O clone espelho em diretório
+    descartável valida o pack inteiro (checksum, zlib, deltas, objetos
+    das refs) e o ``fsck`` valida o grafo; as refs restauradas precisam
+    ser exatamente as do cabeçalho. Devolve a contagem de refs (sem
+    ``HEAD``) ou ``None``. O destino do backup não é tocado; o custo é
+    proporcional ao tamanho do snapshot.
+    """
+    cabecalho = _cabecalho_bundle(caminho)
+    if cabecalho is None:
+        return None
+    esperadas = {ref: sha for ref, sha in cabecalho.items() if ref != "HEAD"}
+    try:
+        with tempfile.TemporaryDirectory(prefix="vtx-verificar-bundle-") as temporario:
+            restaurado = Path(temporario) / "restaurado.git"
+            executar(["git", "clone", "--mirror", str(caminho), str(restaurado)])
+            executar(["git", "fsck", "--full", "--strict"], cwd=restaurado)
+            if refs_git(restaurado) != esperadas:
+                return None
+    except (OSError, RuntimeError, subprocess.CalledProcessError):
+        return None
+    return len(esperadas)
 
 
 def _metrica_valida(valor: object, *, aceita_nulo: bool = False) -> bool:
@@ -397,7 +444,10 @@ def verificar_saude(
     Git com ref e packfile, refs/métricas fora do formato que o script
     grava, nome duplicado só por caixa e relatório com nome não
     reconhecido também alertam: evidência forjada em conjunto não é
-    saúde.
+    saúde. Com tamanho e hash conferindo, o bundle ainda precisa
+    restaurar em temporário descartável (clone espelho + fsck, refs
+    idênticas às do cabeçalho e à contagem do relatório): prefixo PACK
+    ou hash certo não provam integridade do packfile.
     """
     if not math.isfinite(idade_maxima_horas) or idade_maxima_horas <= 0:
         raise ValueError("Idade máxima deve ser positiva.")
@@ -544,15 +594,38 @@ def verificar_saude(
             alertar(nome, "bundle_ausente", "Bundle citado no relatório não está no destino.")
         else:
             tamanho = item.get("bundle_bytes")
-            if isinstance(tamanho, bool) or not isinstance(tamanho, int) or tamanho <= 0 or tamanho != arquivo.stat().st_size:
+            tamanho_ok = (
+                not isinstance(tamanho, bool) and isinstance(tamanho, int)
+                and tamanho > 0 and tamanho == arquivo.stat().st_size
+            )
+            if not tamanho_ok:
                 alertar(nome, "bundle_divergente", "Tamanho do bundle difere do relatório.")
             hash_registrado = item.get("bundle_sha256")
+            hash_ok = False
             if not isinstance(hash_registrado, str) or not SHA256_VALIDO.fullmatch(hash_registrado):
                 alertar(nome, "bundle_sem_hash", "Relatório sem SHA-256 do bundle; execute o backup de novo.")
             elif not hmac.compare_digest(hash_registrado, _sha256_arquivo(arquivo)):
                 alertar(nome, "bundle_hash_divergente", "Conteúdo do bundle difere do SHA-256 do relatório.")
-            if not _bundle_git_valido(arquivo):
-                alertar(nome, "bundle_formato_invalido", "Bundle sem cabeçalho Git com ref e packfile; hash certo não prova snapshot.")
+            else:
+                hash_ok = True
+            # Só restaura o que já confere em tamanho e hash: bundle
+            # divergente já alertou, e não se gasta clone com ele.
+            if tamanho_ok and hash_ok:
+                refs_bundle = _bundle_restauravel(arquivo)
+                if refs_bundle is None:
+                    alertar(
+                        nome, "bundle_formato_invalido",
+                        "Bundle não restaura íntegro (cabeçalho/packfile/refs); "
+                        "hash certo não prova snapshot.",
+                    )
+                elif (
+                    not isinstance(refs, bool) and isinstance(refs, int)
+                    and refs >= 1 and refs_bundle != refs
+                ):
+                    alertar(
+                        nome, "bundle_refs_divergentes",
+                        "Contagem de refs do relatório difere das refs do bundle.",
+                    )
         snapshot_em = _instante_canonico(item.get("snapshot_em"))
         if snapshot_em is None:
             alertar(nome, "snapshot_sem_data", "Snapshot sem instante canônico registrado.")

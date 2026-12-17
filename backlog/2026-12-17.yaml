@@ -1349,7 +1349,21 @@ tarefas:
       inalterados), paridade do gerador a conferir na revisão. Sem A2
       executada, custo, conta, publicação, segredo, dado real/pessoal ou
       mudança administrativa. Produtor não mescla nem revisa o próprio
-      PR.
+      PR. Correção do revisor independente na HEAD exata do produtor
+      (achado bloqueante do revisor dedicado): a validação só conferia
+      o prefixo PACK do packfile e a fixture PACKbundle-sintetico com
+      tamanho/SHA-256 certos passava saudável, reproduzido só com
+      sintético; git bundle verify também não prova o pack. Agora, com
+      tamanho e hash conferindo, o --verificar restaura o bundle em
+      temporário descartável (clone espelho + fsck, refs idênticas às
+      do cabeçalho e à contagem do relatório), recusando pré-requisito,
+      capability filter, ref duplicada/zerada e pack truncado,
+      corrompido ou com lixo no fim; fixture saudável virou bundle Git
+      real mínimo sintético e regressão adversarial nova cobre as
+      variantes (29/29 local, ruff indisponível local declarado, CI
+      integral na HEAD final exata). Pendências de Samuel inalteradas;
+      tarefa segue parcial nomeada, sem A2/custo/publicação/segredo/
+      dado real ou pessoal/mudança administrativa.
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
     area: "Integração Cursor"
