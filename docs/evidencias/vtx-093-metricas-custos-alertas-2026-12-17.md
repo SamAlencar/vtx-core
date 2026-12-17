@@ -19,12 +19,13 @@ acompanhamento, reconciliação parcial nomeada em PR próprio).
 
 - Implementação: `SamAlencar/vtx-acompanhamento` PR #15, branch
   `feat/vtx-093-metricas-custos-alertas`, HEAD do produtor
-  `3b96f1c6cf0d462cd722e2b6c9bb4349dc3ad72c` sobre a main
-  `ff643832` (VTX-118 mesclada, aba de conexões preservada), CI
-  `preview-and-generator-tests` **success** nessa HEAD exata.
-  Aguarda revisão independente e merge sequencial; esta
-  reconciliação reivindica a conclusão e o revisor confere na
-  HEAD final exata dos dois PRs, sincronizando se a main avançar.
+  `8508e4219f8d5275652de27575a2b72a153244af` sobre a main
+  `ff643832` (VTX-118 mesclada, aba de conexões preservada; HEAD do
+  produtor `3b96f1c6` mais correção do revisor no comando de build do
+  `web/README.md`, travada por teste), CI
+  `preview-and-generator-tests` **success** nessa HEAD final exata,
+  veredito da revisão independente e merge `1c0180d3` no
+  acompanhamento (merged=true confirmado).
 - Aba **Métricas, custos e alertas**, distinta da aba de uso de
   recursos da VTX-076: cartões de vazão média semanal, lead time
   mediano (mediana das medianas semanais ponderada por PRs,
