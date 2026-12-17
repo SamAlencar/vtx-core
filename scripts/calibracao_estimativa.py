@@ -48,9 +48,13 @@ def _tolerancia_exata(tolerancia: float) -> Fraction:
     """Tolerância como fração exata; recusa bool, texto e fora de (0, 1)."""
     if isinstance(tolerancia, bool) or not isinstance(tolerancia, (int, float)) or not math.isfinite(tolerancia):
         raise ValueError("tolerância deve ser número entre 0 e 1, sem incluir os extremos")
-    exata = Fraction(tolerancia).limit_denominator(1_000_000)
-    if not 0 < exata < 1:
+    if not 0 < tolerancia < 1:
         raise ValueError("tolerância deve estar entre 0 e 1, sem incluir os extremos")
+    exata = Fraction(tolerancia).limit_denominator(1_000_000)
+    if exata in (0, 1):
+        # Tolerância extrema mas válida (ex.: 1e-9): a aproximação decimal
+        # colapsava para o extremo e recusava entrada dentro de (0, 1).
+        exata = Fraction(tolerancia)
     return exata
 
 
@@ -165,8 +169,10 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
     hoje = _validar_data(hoje, "data de referência")
     if aceite is not None:
         aceite = _validar_data(aceite, "aceite")
+    if not isinstance(dir_backlog, str) or not dir_backlog.strip():
+        raise ValueError("diretório do backlog vazio")
     try:
-        projeto, _dias = carregar(dir_backlog)
+        projeto, dias = carregar(dir_backlog)
     except (OSError, KeyError, TypeError, AttributeError, ValueError, yaml.YAMLError):
         # YAML malformado ou estrutura inesperada: recusa sem ecoar conteúdo.
         raise ValueError("backlog ilegível ou inválido") from None
@@ -182,6 +188,18 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
             # vencia): o relógio da calibração não pode depender da ordem.
             raise ValueError("id de tarefa duplicado no backlog")
         por_id[tarefa["id"]] = tarefa
+    # Duplicado no mesmo diário também sobrescrevia em silêncio: o
+    # `carregar` aplica as entradas do dia em ordem e a última vencia,
+    # inclusive movendo o `respondido_em` da VTX-197. Uma entrada por
+    # tarefa relevante por dia, como no mestre.
+    relevantes = {TAREFA_A2, *HISTORIAS_INCREMENTO}
+    for dia in dias:
+        vistos: set[str] = set()
+        for entrada in dia.get("tarefas") or []:
+            if isinstance(entrada, dict) and entrada.get("id") in relevantes:
+                if entrada["id"] in vistos:
+                    raise ValueError("id de tarefa duplicado no diário do backlog")
+                vistos.add(entrada["id"])
     tarefa_a2 = por_id.get(TAREFA_A2)
     if tarefa_a2 is None:
         raise ValueError(f"{TAREFA_A2} não encontrada no backlog")
@@ -197,9 +215,9 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
     if aceite is not None:
         abertas = [tid for tid, status in historias.items() if status != "concluído"]
         if abertas:
+            # Sem ecoar o status registrado: só os ids das histórias abertas.
             raise ValueError(
-                "aceite sem histórias do incremento concluídas: "
-                + ", ".join(f"{tid} ({historias[tid]})" for tid in abertas)
+                "aceite sem histórias do incremento concluídas: " + ", ".join(abertas)
             )
     resultado = avaliar(estimado, inicio, hoje, aceite)
     resultado["historias_incremento"] = historias
@@ -228,8 +246,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
-        hoje = _parse_data_canonica(args.hoje, "--hoje") if args.hoje else date.today()
-        aceite = _parse_data_canonica(args.aceite, "--aceite") if args.aceite else None
+        # Valor vazio explícito é entrada inválida, não ausência do parâmetro:
+        # `--aceite ""` era ignorado e devolvia pendente com código 0.
+        hoje = _parse_data_canonica(args.hoje, "--hoje") if args.hoje is not None else date.today()
+        aceite = _parse_data_canonica(args.aceite, "--aceite") if args.aceite is not None else None
         resultado = estado_do_backlog(args.backlog, hoje, aceite, args.estimado)
     except ValueError as exc:
         print(f"erro: {exc}", file=sys.stderr)

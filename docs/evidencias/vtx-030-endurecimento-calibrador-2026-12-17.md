@@ -114,3 +114,32 @@ Produtor não revisa nem mescla o próprio PR.
   Nenhum segredo real envolvido.
 - Frequência de acesso do revisor registrada; status `aguardando` e a
   pendência nomeada de Samuel (aceite e retrospectiva) inalterados.
+
+## Correção do revisor independente — continuação (PR #704)
+
+- CI na HEAD `22c83cfb` vermelho em `lint-python`/`qualidade`/`ci-required`
+  (19/22): `lint-python` era EXE001 — o script perdeu o bit executável
+  (`100755`) na escrita; restaurado no mesmo arquivo. `qualidade` era o
+  Gitleaks de todas as refs com 2 achados restantes, falsos positivos
+  sintéticos de branches alheias já diagnosticados pelos revisores donos
+  (valores de teste da VTX-187 do PR #696 e valores da VTX-081
+  readicionados no commit intermediário do PR #702). Correção em união:
+  os 4 fingerprints exatos adicionais no `.gitleaksignore`, sem
+  `gitleaks:allow` e sem afrouxar regra; nenhum segredo real envolvido e
+  nenhum valor ecoado.
+- Variantes do mesmo mecanismo reproduzidas só com sintético e fechadas no
+  mesmo calibrador: id duplicado no mesmo diário movia o `respondido_em`
+  da VTX-197 em silêncio (a última entrada vencia no `carregar`), agora
+  recusado como o duplicado do mestre; `--aceite ""`/`--hoje ""` eram
+  ignorados e devolviam `pendente` com código 0, agora valor vazio
+  explícito recusa (inclusive `--backlog ""`); o erro de aceite sem
+  histórias concluídas ecoava o status registrado, agora só lista os ids;
+  tolerância extrema válida (1e-9) colapsava para 0 na fração aproximada
+  e era recusada, agora usa a fração exata nesse caso. 3 regressões novas
+  (arquivo com 25 casos; subconjunto executável fora da árvore completa
+  21/21 local do revisor da continuação, arquivo completo no gate
+  `unittest`; ruff indisponível local declarado, gate `lint-python`
+  confere).
+- Frequência de acesso do revisor da continuação registrada; status
+  `aguardando` e a pendência nomeada de Samuel (aceite e retrospectiva)
+  inalterados, sem presumir aceite.

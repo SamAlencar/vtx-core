@@ -236,6 +236,52 @@ class TestEndurecimentoCalibrador(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 2)
         self.assertNotIn("valor-invalido-sintetico", saida.getvalue())
 
+    def test_id_duplicado_no_diario_nao_move_o_inicio(self):
+        # Revisor (continuação): duplicado no mesmo diário movia o
+        # respondido_em de 11/12 para 20/12 em silêncio (a última vencia).
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, _BASE)
+            (Path(tmp) / "2026-12-17.yaml").write_text(
+                "data: 2026-12-17\n"
+                "tarefas:\n"
+                "  - id: VTX-197\n"
+                "    status: concluído\n"
+                '    aprovacao: {respondido_em: "2026-12-11"}\n'
+                "  - id: VTX-197\n"
+                "    status: concluído\n"
+                '    aprovacao: {respondido_em: "2026-12-20"}\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 27), None, 16)
+
+    def test_cli_valor_vazio_recusa_e_status_sem_eco(self):
+        # Revisor (continuação): --aceite ""/--hoje "" eram ignorados e
+        # devolviam pendente com código 0; status fora do enum não é ecoado.
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, _BASE)
+            for argv in (
+                ["--backlog", backlog, "--aceite", ""],
+                ["--backlog", backlog, "--hoje", ""],
+                ["--backlog", ""],
+            ):
+                saida = io.StringIO()
+                with contextlib.redirect_stderr(saida):
+                    self.assertEqual(main(argv), 2)
+            tarefas = _BASE.replace(
+                "  - id: VTX-245\n    status: concluído",
+                "  - id: VTX-245\n    status: valor-invalido-sintetico",
+            )
+            backlog = _backlog_sintetico(tmp, tarefas)
+            with self.assertRaises(ValueError) as ctx:
+                estado_do_backlog(backlog, date(2026, 12, 27), date(2026, 12, 27), 16)
+            self.assertNotIn("valor-invalido-sintetico", str(ctx.exception))
+
+    def test_tolerancia_extrema_valida_nao_colapsa(self):
+        # Revisor (continuação): 1e-9 está em (0, 1), mas a fração aproximada
+        # colapsava para 0 e a entrada válida era recusada.
+        self.assertEqual(faixa_calibrada(16, 1e-9), (16, 16))
+
     def test_documento_nao_promete_fechamento_com_erro_acima_da_faixa(self):
         texto = (RAIZ / "knowledge/gestao/estimativas.md").read_text(encoding="utf-8")
         self.assertNotIn("fecharia pela via do erro acima de 30%", texto)
