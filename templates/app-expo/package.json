@@ -34,5 +34,9 @@
     "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
   },
-  "packageManager": "npm@11.21.1"
+  "packageManager": "npm@11.21.1",
+  "overrides": {
+    "argparse": "^3.0.4",
+    "minimatch": "^11.0.13"
+  }
 }

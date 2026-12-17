@@ -107,7 +107,7 @@ class TestTemplateAppExpo(unittest.TestCase):
         self.assertEqual(preview["distribution"], "internal")
         self.assertEqual(preview["android"]["buildType"], "apk")
         bruto = _texto("eas.json") + _texto("app.json")
-        for proibido in PROIBIDOS + ["project" + "Id"]:
+        for proibido in [*PROIBIDOS, "project" + "Id"]:
             self.assertNotIn(proibido, bruto)
 
     def test_sem_segredo_nem_placeholder_perigoso(self):

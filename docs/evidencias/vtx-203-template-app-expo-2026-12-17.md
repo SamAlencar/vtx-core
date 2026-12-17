@@ -17,6 +17,13 @@ não há cliente de app real e nenhum build de preview EAS foi executado.
 | Build de preview EAS no plano gratuito | **Não executado.** `eas.json` traz só o perfil `preview` como modelo (distribuição interna, APK Android, simulador iOS), sem conta, projeto ou `projectId` real; passo a passo e portão de aprovação no README do template |
 | Só entra na frente com demanda real de app | Demanda real não existe ainda; a preparação foi despachada pela regra de Samuel de 2026-12-16 23:22 (tarefa pendente executável vai para as frentes/subagentes) e o restante ficou nomeado abaixo |
 
+Overrides de supply chain no `package.json`: `argparse` 3 (PSF-2.0, na
+allowlist de licenças; a linha 2 transitiva do `js-yaml` do Expo é
+Python-2.0, fora da allowlist e sem exceção A2) e `minimatch` 11.0.13 ou
+maior (vulnerabilidade moderada transitiva via `@expo/fingerprint`).
+`NOTICE` regenerado pelo validador oficial de licenças com o novo
+lockfile, sem exceção A2 nova.
+
 Contrato automatizado: `tests/test_vtx203_template_app_expo.py` (arquivos
 obrigatórios, inventário, scripts e versões fixadas, `app.json` sem
 projeto real, `eas.json` só preview, ausência de segredo/placeholder

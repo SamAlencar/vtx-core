@@ -68,6 +68,10 @@ nuvem; iOS local exige macOS com Xcode.
 - Permissão do sistema só é pedida no momento do uso, com o motivo; negar
   não pode travar o app. Rede ruim é o normal: toda leitura tem estado de
   carregando, erro e vazio, com nova tentativa.
+- Os `overrides` do `package.json` fixam `argparse` 3 (licença PSF-2.0,
+  na allowlist VTX) e `minimatch` 11.0.13 ou maior (correção de
+  vulnerabilidade transitiva do Expo); não remova sem rodar o gate de
+  licenças e o `npm audit`.
 - Código nativo próprio ou sair do fluxo gerenciado (`android/`/`ios/`
   versionados) exige ADR.
 
