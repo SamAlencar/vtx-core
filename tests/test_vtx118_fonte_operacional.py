@@ -88,6 +88,7 @@ class Vtx118FonteOperacionalTest(unittest.TestCase):
             RAIZ / "registro" / "frequencia-acesso" / "2026-12.jsonl"
         ).read_text(encoding="utf-8").splitlines()
         registros = [json.loads(linha) for linha in linhas if linha.strip()]
+        ids = [registro["id"] for registro in registros]
         revisor = [
             r for r in registros
             if r["id"] == "2026-12-17-vtx-118-revisor-reconciliacao"
