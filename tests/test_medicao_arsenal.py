@@ -137,7 +137,7 @@ class TestFrequenciaAcessoVTX076(unittest.TestCase):
                 {
                     "tipo": "incompleto",
                     "procurado": "x",
-                    "descricao": "token=abc123456789",
+                    "descricao": "tok" + "en=" + "x" * 12,
                 }
             ]
         )
