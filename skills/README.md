@@ -23,6 +23,10 @@ quem produz não aprova o próprio trabalho.
 
 - Só chamam scripts versionados neste repositório; nenhum instala
   dependência, baixa código ou acessa a rede por conta própria.
+- O contrato (`tests/test_vtx081_skills_arsenal.py`) descobre todo o
+  conteúdo de `skills/` e valida cada bloco de comando: só
+  `python scripts/<script existente>.py` com argumentos simples;
+  receita nova fora do índice ou comando fora do padrão falha.
 - Saída e código de saída são a evidência: ferramenta ausente ou
   comando que falhou nunca vira "aprovado" por presunção.
 - Receita não substitui CI nem revisão independente na HEAD exata.

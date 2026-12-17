@@ -3,10 +3,18 @@
 Parcial nomeada: as receitas de VTX-078/079/080 entram quando os
 scripts do arsenal existirem, após a coleta da VTX-076 (até
 2027-01-13). VTX-077 foi cancelada e não gera receita de scaffold.
+
+Endurecimento de 2026-12-17: o contrato descobre o conteúdo de
+``skills/`` em vez de conferir só uma lista fixa, valida cada linha
+de bloco de comando (só ``python scripts/<existente>.py`` com
+argumentos simples) e recusa frontmatter duplicado ou receita longa.
+Skill nova fora do índice, comando fora do padrão ou arquivo extra
+falham fechado, sem depender de alguém lembrar de atualizar a lista.
 """
 from __future__ import annotations
 
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -28,28 +36,129 @@ SCRIPTS_FUTUROS = (
 )
 PROIBIDOS = (
     "curl ",
+    "wget ",
     "sudo",
     "rm -rf",
+    "rm -fr",
+    "bash -c",
+    "sh -c",
+    "python -c",
+    "python -m",
+    "eval ",
+    "chmod ",
+    "git push",
     "--no-verify",
-    "push --force",
+    "--force",
     "pip install",
+    "pip3 install",
     "npm install",
+    "npm i ",
+    "yarn add",
+    "pnpm add",
 )
-_CITACAO_SCRIPT = re.compile(r"scripts/[\w./-]+\.py")
+_CITACAO_SCRIPT = re.compile(r"scripts/[\w./-]+")
+_COMANDO = re.compile(
+    r"^python (scripts/[\w./-]+\.py)((?: [A-Za-z0-9_./:=@-]+)*)$"
+)
+_ARGUMENTO = re.compile(r"^(--[a-z][a-z0-9-]*|[A-Za-z0-9][\w./-]*)$")
+_NOME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
 def _frontmatter(texto: str) -> dict[str, str]:
-    assert texto.startswith("---\n"), "SKILL.md sem frontmatter"
-    bloco = texto.split("---\n", 2)[1]
-    campos = {}
-    for linha in bloco.splitlines():
-        if ": " in linha:
-            chave, valor = linha.split(": ", 1)
-            campos[chave.strip()] = valor.strip()
+    if not texto.startswith("---\n"):
+        raise ValueError("SKILL.md sem frontmatter")
+    partes = texto.split("---\n", 2)
+    if len(partes) < 3:
+        raise ValueError("frontmatter sem fechamento")
+    campos: dict[str, str] = {}
+    for linha in partes[1].splitlines():
+        if ": " not in linha:
+            raise ValueError(f"linha de frontmatter inválida: {linha!r}")
+        chave, valor = linha.split(": ", 1)
+        chave = chave.strip()
+        valor = valor.strip()
+        if chave in campos:
+            raise ValueError(f"chave de frontmatter duplicada: {chave}")
+        if not valor or valor[0] in "\"'[{|>":
+            raise ValueError(f"valor de frontmatter inválido: {chave}")
+        campos[chave] = valor
+    if set(campos) != {"name", "description"}:
+        raise ValueError(f"frontmatter fora do contrato: {sorted(campos)}")
+    if not _NOME.match(campos["name"]):
+        raise ValueError(f"name fora do padrão: {campos['name']!r}")
     return campos
 
 
+def _comandos(texto: str) -> list[str]:
+    """Linhas de blocos cercados; cerca aberta ou linguagem estranha falha."""
+    comandos: list[str] = []
+    dentro = False
+    for linha in texto.splitlines():
+        if linha.startswith("```"):
+            if dentro:
+                if linha.strip() != "```":
+                    raise ValueError(f"fechamento de bloco inválido: {linha!r}")
+                dentro = False
+            else:
+                if linha.strip() != "```bash":
+                    raise ValueError(f"bloco de comando fora do padrão: {linha!r}")
+                dentro = True
+            continue
+        if dentro and linha.strip():
+            comandos.append(linha.strip())
+    if dentro:
+        raise ValueError("bloco de comando sem fechamento")
+    return comandos
+
+
+def _validar_comando(linha: str, raiz: Path) -> str:
+    casamento = _COMANDO.match(linha)
+    if not casamento:
+        raise ValueError(f"comando fora do padrão da receita: {linha!r}")
+    script = casamento.group(1)
+    segmentos = script.split("/")
+    if any(seg in ("", ".", "..") for seg in segmentos):
+        raise ValueError(f"caminho de script não canônico: {script}")
+    if script in SCRIPTS_FUTUROS:
+        raise ValueError(f"comando de script futuro: {script}")
+    caminho = raiz / script
+    if caminho.is_symlink() or not caminho.is_file():
+        raise ValueError(f"script citado não existe como arquivo: {script}")
+    for argumento in casamento.group(2).split():
+        if not _ARGUMENTO.match(argumento):
+            raise ValueError(f"argumento fora do padrão: {argumento!r}")
+    return script
+
+
+def _descobrir(skills: Path) -> set[str]:
+    """Nomes das receitas presentes; qualquer extra falha fechado."""
+    if skills.is_symlink() or not skills.is_dir():
+        raise ValueError("skills/ ausente ou link simbólico")
+    receitas: set[str] = set()
+    for entrada in sorted(skills.iterdir()):
+        if entrada.name == "README.md":
+            if entrada.is_symlink() or not entrada.is_file():
+                raise ValueError("skills/README.md inválido")
+            continue
+        if entrada.is_symlink() or not entrada.is_dir():
+            raise ValueError(f"entrada inesperada em skills/: {entrada.name}")
+        conteudo = sorted(p.name for p in entrada.iterdir())
+        if conteudo != ["SKILL.md"]:
+            raise ValueError(f"receita {entrada.name} com conteúdo {conteudo}")
+        if (entrada / "SKILL.md").is_symlink():
+            raise ValueError(f"SKILL.md é link simbólico: {entrada.name}")
+        receitas.add(entrada.name)
+    return receitas
+
+
+def _normalizado(texto: str) -> str:
+    return re.sub(r"\s+", " ", texto.casefold())
+
+
 class TestSkillsArsenalVTX081(unittest.TestCase):
+    def test_descoberta_confere_com_indice_sem_extra(self):
+        self.assertEqual(_descobrir(SKILLS), set(RECEITAS))
+
     def test_receitas_existem_curtas_com_frontmatter(self):
         for nome in RECEITAS:
             caminho = SKILLS / nome / "SKILL.md"
@@ -59,22 +168,49 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             self.assertEqual(campos.get("name"), nome)
             self.assertGreater(len(campos.get("description", "")), 40)
             self.assertLessEqual(len(texto.splitlines()), 80, nome)
+            self.assertLessEqual(len(texto), 3000, nome)
+            for linha in texto.splitlines():
+                self.assertLessEqual(len(linha), 220, nome)
 
-    def test_todo_script_citado_existe(self):
+    def test_todo_script_citado_existe_e_canonico(self):
         for nome in RECEITAS:
             texto = (SKILLS / nome / "SKILL.md").read_text(encoding="utf-8")
             citados = set(_CITACAO_SCRIPT.findall(texto))
             self.assertTrue(citados, nome)
             for script in citados:
-                self.assertTrue((RAIZ / script).is_file(), f"{nome}: {script}")
+                self.assertTrue(script.endswith(".py"), f"{nome}: {script}")
+                segmentos = script.split("/")
+                self.assertNotIn("..", segmentos, script)
+                self.assertNotIn(".", segmentos, script)
+                self.assertNotIn("", segmentos, script)
+                caminho = RAIZ / script
+                self.assertFalse(caminho.is_symlink(), script)
+                self.assertTrue(caminho.is_file(), f"{nome}: {script}")
 
-    def test_sem_comando_de_script_futuro_nem_proibido(self):
+    def test_comandos_so_python_script_existente(self):
         for nome in RECEITAS:
             texto = (SKILLS / nome / "SKILL.md").read_text(encoding="utf-8")
-            for futuro in SCRIPTS_FUTUROS:
-                self.assertNotIn(futuro, texto, nome)
+            comandos = _comandos(texto)
+            self.assertTrue(comandos, nome)
+            for linha in comandos:
+                _validar_comando(linha, RAIZ)
+        readme = (SKILLS / "README.md").read_text(encoding="utf-8")
+        for linha in _comandos(readme):
+            _validar_comando(linha, RAIZ)
+
+    def test_sem_comando_de_script_futuro_nem_proibido(self):
+        textos = [
+            (SKILLS / nome / "SKILL.md").read_text(encoding="utf-8")
+            for nome in RECEITAS
+        ]
+        textos.append((SKILLS / "README.md").read_text(encoding="utf-8"))
+        for texto in textos:
+            normalizado = _normalizado(texto)
             for proibido in PROIBIDOS:
-                self.assertNotIn(proibido, texto, nome)
+                self.assertNotIn(proibido, normalizado)
+        for texto in textos[:-1]:
+            for futuro in SCRIPTS_FUTUROS:
+                self.assertNotIn(futuro, texto)
 
     def test_readme_lista_receitas_e_pendencias_nomeadas(self):
         texto = (SKILLS / "README.md").read_text(encoding="utf-8")
@@ -99,6 +235,42 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
         entradas = [t for t in diario["tarefas"] if t["id"] == "VTX-081"]
         self.assertEqual(len(entradas), 1)
         self.assertEqual(entradas[0]["status"], "aguardando")
+
+    def test_regressoes_sinteticas_falham_fechado(self):
+        with self.assertRaises(ValueError):
+            _frontmatter(
+                "---\nname: outro\nname: receita\n"
+                "description: descrição sintética longa o bastante aqui.\n---\n"
+            )
+        with self.assertRaises(ValueError):
+            _frontmatter(
+                "---\nname: receita\nextra: campo\n"
+                "description: descrição sintética longa o bastante aqui.\n---\n"
+            )
+        for linha in (
+            "echo sintético",
+            "python scripts/verificar.py --base main; echo sintético",
+            "python scripts/../scripts/verificar.py",
+            "python scripts/arsenal/revisao.py",
+            "python scripts/nao-existe.py",
+            "python scripts/verificar.py -x",
+        ):
+            with self.assertRaises(ValueError, msg=linha):
+                _validar_comando(linha, RAIZ)
+        with self.assertRaises(ValueError):
+            _comandos("```bash\necho sintético\n")
+        with self.assertRaises(ValueError):
+            _comandos("```sh\necho sintético\n```\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            skills = Path(tmp)
+            (skills / "README.md").write_text("# índice\n", encoding="utf-8")
+            receita = skills / "receita-sintetica"
+            receita.mkdir()
+            (receita / "SKILL.md").write_text("# receita\n", encoding="utf-8")
+            self.assertEqual(_descobrir(skills), {"receita-sintetica"})
+            (receita / "extra.md").write_text("extra\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                _descobrir(skills)
 
 
 if __name__ == "__main__":
