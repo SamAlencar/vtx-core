@@ -1311,6 +1311,73 @@ tarefas:
       inalterados), paridade do gerador a conferir na revisão. Sem A2
       executada, custo, conta, publicação, segredo, dado real/pessoal ou
       administrativa. Produtor não mescla nem revisa o próprio PR.
+      Segundo endurecimento fail-closed (parcial nomeada, não concluída)
+      sobre a main be5eecb5 (sincronizado em união sem reversão com a
+      main 238f6970 após o merge do #689/VTX-117 durante a produção),
+      sem duplicar os PRs #689/VTX-117 e
+      #691/VTX-149 em revisão, os produtores VTX-081/VTX-300 desta rodada
+      nem as frentes ChatGPT. Reverificação pela API: mestre em
+      andamento, entregável documento + script de espelho + registro de
+      ensaio, sem dependências, esta entrada única no diário, ROADMAP
+      lista a tarefa e A2-2026-002 fixou espelho privado gratuito.
+      Restante executável real entregue: sondagem adversarial sintética
+      reproduziu retenção aplicada apagando todos os bundles reais com
+      um bundle datado no futuro como referência da janela GFS,
+      relatório gravado seguindo link simbólico plantado no temporário
+      previsível e sobrescrevendo arquivo fora do destino, bundle de
+      zeros com tamanho e SHA-256 forjados em conjunto e refs/métricas
+      inválidas declarado saudável pelo --verificar, relatório com nome
+      não reconhecido ignorado, duplicidade só por caixa sem alerta e
+      config do espelho como link simbólico seguido. Correção no mesmo
+      scripts/backup.py: bundle no futuro preservado como não
+      reconhecido na retenção, relatório por temporário imprevisível
+      O_EXCL com link final sem sobrescrita, HEAD/config do espelho
+      como link recusados e formato Git do bundle (cabeçalho v2/v3, ref
+      e packfile), refs/métricas, duplicidade por caixa e relatório não
+      reconhecido alertando; documento operacional, INDEX e evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-251-endurecimento-evidencia-2026-12-17.md,
+      4 testes novos (28/28 local) e ensaio sintético pela CLI (backup
+      e verificar saudáveis, saída 0). Ruff indisponível no ambiente do
+      produtor e suíte completa não executada localmente (declarado; CI
+      integral na HEAD exata). Pendências nomeadas dono Samuel
+      inalteradas: manifesto real e destino externo independente
+      (espelho privado gratuito já decidido, sem custo novo), metas de
+      RPO/RTO por classe, ativação das classes B–E com evidência própria
+      e restauração operacional completa documentada com desvios.
+      ROADMAP sem diff esperado (status, título e entregável
+      inalterados), paridade do gerador a conferir na revisão. Sem A2
+      executada, custo, conta, publicação, segredo, dado real/pessoal ou
+      mudança administrativa. Produtor não mescla nem revisa o próprio
+      PR. Correção do revisor independente na HEAD exata do produtor
+      (achado bloqueante do revisor dedicado): a validação só conferia
+      o prefixo PACK do packfile e a fixture PACKbundle-sintetico com
+      tamanho/SHA-256 certos passava saudável, reproduzido só com
+      sintético; git bundle verify também não prova o pack. Agora, com
+      tamanho e hash conferindo, o --verificar restaura o bundle em
+      temporário descartável (clone espelho + fsck, refs idênticas às
+      do cabeçalho e à contagem do relatório), recusando pré-requisito,
+      capability filter, ref duplicada/zerada e pack truncado,
+      corrompido ou com lixo no fim; fixture saudável virou bundle Git
+      real mínimo sintético e regressão adversarial nova cobre as
+      variantes (29/29 local, ruff indisponível local declarado, CI
+      integral na HEAD final exata). Pendências de Samuel inalteradas;
+      tarefa segue parcial nomeada, sem A2/custo/publicação/segredo/
+      dado real ou pessoal/mudança administrativa. Continuação da
+      revisão independente na rodada seguinte (revisor anterior
+      interrompido por timeout sem veredito na HEAD 821f0443, CI 22/22
+      verde reconferida): sincronização em união sem reversão com a
+      main de823e97 após o merge do #691/VTX-149 (diário/mestre/
+      frequência preservando as duas tarefas; segunda união sem
+      reversão com a main pós-#694/VTX-300, que avançou durante a
+      revisão, frequência 172 registros ids únicos) e variantes do mesmo mecanismo fechadas só com
+      sintético — cabeçalho do bundle em UTF-8 estrito aceita ref
+      não-ASCII legítima (branch correção) que o ASCII recusava com
+      falso alerta permanente, e qualquer entrada conhecida do espelho
+      (HEAD/config/objects/refs/packed-refs/hooks/info) como link
+      simbólico recusa antes de qualquer operação Git; 2 regressões
+      novas (31/31 local). Pendências de Samuel inalteradas; parcial
+      nomeada, sem A2/custo/publicação/segredo/dado real.
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
     area: "Integração Cursor"
