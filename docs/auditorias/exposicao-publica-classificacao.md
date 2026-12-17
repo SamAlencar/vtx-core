@@ -272,7 +272,6 @@ no agendamento. Nenhuma visibilidade, permissão, proteção, publicação
 ou segredo foi alterado; ROADMAP não muda enquanto o status efetivo
 continuar pendente.
 
-
 ## 16. Proposta neutra dos bloqueios remanescentes — 17/12/2026
 
 A proposta documental em

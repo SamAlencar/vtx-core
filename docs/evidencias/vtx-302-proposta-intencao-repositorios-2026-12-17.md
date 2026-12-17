@@ -63,3 +63,5 @@ O token padrão do job recebeu HTTP 403 nos endpoints de alertas dos nove reposi
 ## Validação
 
 Teste contratual: `tests/test_vtx302_intencao_repositorios.py` verifica os quatro nomes, os oito alvos de B-09, o caráter de proposta e a preservação dos bloqueios A2. A execução integral e o CI devem ser avaliados na HEAD exata do PR; não se declara teste aprovado antes do resultado do CI.
+
+Correção do revisor independente: removida linha em branco dupla (MD012) em `docs/auditorias/exposicao-publica-classificacao.md`, única falha do `lint-markdown` na HEAD despachada; nenhum conteúdo, escopo ou bloqueio alterado.
