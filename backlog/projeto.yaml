@@ -679,10 +679,10 @@ tarefas:
   fase: F8
   area: Validação
   prioridade: 117
-  status: aguardando
+  status: concluído
   tamanho: P
   entregavel: projects/plataforma-projetos/
-  notas: 'Adiado até 3 clientes pagantes. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Histórico: adiado até 3 clientes pagantes (auditoria de backlog 24/11/2026, §5). Retrospectiva feita em 2026-12-16 por decisão de Samuel após o piloto antecipado VTX-051 (A2-2026-011): projects/plataforma-projetos/docs/retrospectivas/2026-12-16-piloto-vtx051.md, com métricas do fluxo (4 produtores/4 revisores, 89 testes, PRs #4 a #7 do plataforma-projetos) e 3 ajustes aplicados na base em knowledge/processos/fluxo-entre-agentes.md (dono de contrato entre fatias com representação única antes do despacho paralelo; isolamento transversal testado em cada fatia; checklist de revisão com números inválidos, aprovação humana não forjável e idempotência), com teste de contrato em tests/test_fluxo_entre_agentes.py e verificar_retrospectiva.py ok. VTX-052 concluída com evidência; VTX-051 segue parcial nomeada nas lacunas F13.'
 - id: VTX-073
   titulo: 'Validação automática do backlog no CI (ids, campos, status, dependências)'
   fase: F8

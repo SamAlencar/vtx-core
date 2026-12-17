@@ -56,3 +56,42 @@ class TestFluxoEntreAgentes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestContratoEntreFatiasVTX052(unittest.TestCase):
+    """VTX-052: ajustes da retrospectiva do piloto VTX-051 no SOP."""
+
+    def test_sop_exige_contrato_com_dono_e_isolamento_transversal(self):
+        texto = (ROOT / "knowledge/processos/fluxo-entre-agentes.md").read_text(encoding="utf-8")
+        for trecho in (
+            "Contrato entre fatias tem dono",
+            "dono do contrato entre fatias",
+            "Representação única de entidade compartilhada",
+            "isolamento",
+            "requisito transversal",
+            "autor nunca é texto livre",
+            "Unidades, relógio, ids e erros comuns",
+            "Transação e idempotência entre elos",
+        ):
+            self.assertIn(trecho.lower(), texto.lower())
+
+    def test_checklist_revisao_cobre_achados_do_piloto(self):
+        texto = (ROOT / "knowledge/processos/fluxo-entre-agentes.md").read_text(encoding="utf-8")
+        for trecho in (
+            "Checklist de revisão",
+            "NaN e infinito",
+            "Aprovação humana não forjável",
+            "nunca referência",
+            "nem sobrescreve",
+            "tentativa cruzada entre escopos",
+        ):
+            self.assertIn(trecho.lower(), texto.lower())
+
+    def test_retrospectiva_piloto_registrada_com_tres_ajustes(self):
+        caminho = (
+            ROOT
+            / "projects/plataforma-projetos/docs/retrospectivas/2026-12-16-piloto-vtx051.md"
+        )
+        texto = caminho.read_text(encoding="utf-8")
+        for trecho in ("VTX-052", "89", "4 produtores e 4 revisores", "VTX-051 segue"):
+            self.assertIn(trecho, texto)

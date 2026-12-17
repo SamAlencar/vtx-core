@@ -1723,3 +1723,31 @@ tarefas:
       fora do aceite: eficácia operacional não ensaiada em
       exercício autorizado; nenhum incidente real criado.
       ROADMAP regenerado pelo gerador oficial. Produtor não mescla.
+
+  - id: VTX-052
+    titulo: "Projeto piloto: retrospectiva e ajustes na base"
+    area: "Validação"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Retrospectiva do piloto VTX-051 feita em 2026-12-16 por
+      decisão de Samuel (21:41), a partir dos achados em
+      docs/piloto-vtx051-integracao-achados.md do
+      SamAlencar/plataforma-projetos: 4 produtores e 4 revisores
+      independentes em áreas disjuntas, 89 testes, PRs #4 a #7
+      mesclados com CI verde na HEAD final exata. Retrospectiva em
+      projects/plataforma-projetos/docs/retrospectivas/2026-12-16-piloto-vtx051.md
+      (verificar_retrospectiva.py ok), com 3 ajustes aplicados na
+      base em knowledge/processos/fluxo-entre-agentes.md: dono de
+      contrato entre fatias nomeado antes do despacho paralelo com
+      representação única de entidade compartilhada; isolamento
+      como requisito transversal testado em cada fatia; checklist
+      de revisão com números inválidos (NaN/infinito), aprovação
+      humana não forjável, cópias em vez de referências vivas e
+      regeneração idempotente sem sobrescrever decisão. Teste de
+      contrato em tests/test_fluxo_entre_agentes.py. Sem custo,
+      publicação, dado real ou A2 novo. VTX-052 concluída com
+      evidência; VTX-051 segue parcial nomeada (visualização 3D,
+      persistência/identidade/storage, parser IFC real, merge
+      assistido e Tekto/LLM reais nas lacunas F13). ROADMAP
+      regenerado pelo gerador oficial. Produtor não mescla.
