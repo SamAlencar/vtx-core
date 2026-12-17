@@ -71,3 +71,28 @@ Até o item 1, a VTX-030 fica `aguardando` no mestre e no diário. A
 estimativa de 16 dias permanece congelada: reestimar durante a execução
 destruiria a conferência. Sem custo, deploy, segredo, dado pessoal ou A2
 neste pacote.
+
+
+## Atualização de 2026-12-17 — QA entregue, aceite ainda bloqueado
+
+Snapshot da `main` do vtx-core em `8c412e63d91c69b3d8138b27a37a40b06a828b67`. O único PR aberto do núcleo conferido foi o #637 (VTX-172), sem sobreposição com VTX-030.
+
+### Atualização das evidências do incremento 1
+
+- PR #1 (VTX-245), PR #3 (VTX-246) e PR #4 (VTX-247) permanecem mesclados; os respectivos merges são `c3618b30`, `e6f9b830` e `b8f13a00`.
+- O relatório de QA do item 7 foi revisado independentemente e mesclado no `SamAlencar/4medco-med-hub` PR #5: HEAD `10068e76141ecbaef699100fc56950a4c4f49c5c`, merge `63a61fffe548a789974b500ac4615f358cffab56`. O veredito independente foi **APROVADO** na HEAD exata e o CI `qualidade` e `web` terminou `success` (run 49832422569).
+- O comentário do revisor do PR #5 afirma expressamente que o merge do relatório **não declara aceite de Samuel**. Não foi encontrado registro de aceite/retrospectiva no backlog mestre ou diário do núcleo; a lacuna permanece com Samuel como dono.
+
+### Conferência reproduzível em 2026-12-17
+
+Com A2 da VTX-197 respondido em 2026-12-11, passaram-se 6 dias corridos. A estimativa congelada permanece em 16 dias (P85), data prevista 2026-12-27, com faixa calibrada de 13 a 22 dias reais e janela de aceite de 2026-12-24 a 2027-01-02.
+
+`python scripts/calibracao_estimativa.py --hoje 2026-12-17` deve devolver `status: pendente`, `dias_decorridos: 6`, `aceite: null` e `incremento_aceito: false`. A simulação de aceite em 17/12 resulta em 6 dias reais e erro `|6 − 16| ÷ 6 = 166,7%`; é cenário hipotético, não aceite real. Os testes contratuais também cobrem os extremos aceitos (13 e 22 dias) e a expiração em 03/01/2027 (23 dias; erro de 30,4%).
+
+### Reuso, limite e próximo responsável
+
+Reuso declarado: método e critérios de `knowledge/gestao/estimativas.md`, lógica de `scripts/calibracao_estimativa.py`, testes existentes, plano VTX-030, evidência histórica e gerador oficial do ROADMAP. Não foi criado segundo estimador nem alterada a estimativa para favorecer o resultado.
+
+**Bloqueio de fechamento — dono Samuel:** registrar o aceite explícito do incremento 1 e produzir a retrospectiva com prazo real e erro. Com erro ≤ 30%, registrar calibração; com erro > 30%, registrar o fator que errou e ajustar a seção 2.1 antes de encerrar. Supabase Free real e modelo real do chat permanecem limites separados, sem inferir aceite nem executar A2.
+
+Status mestre e diário permanecem `aguardando`. O ROADMAP não foi editado manualmente: a alteração de diário é apenas uma entrada `aguardando`, sem alterar o status efetivo nem as métricas de throughput; geração continua exclusiva de `scripts/gerar_roadmap.py`. Sem A2, custo, publicação, deploy, segredo ou dado real.
