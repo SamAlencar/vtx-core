@@ -126,8 +126,9 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    no dataset.
 4. **Varredura automática.** O validador recusa padrão de e-mail, CPF/CNPJ
    formatado ou sem formato, telefone com ou sem parênteses, URL com ou sem
-   esquema (`www.`), GlobalId IFC de 22 caracteres e chave com token de
-   identificador (`nome_do_cliente`, `cliente`, `global_id`, `token` etc.)
+   esquema (`www.`), CPF espaçado, GlobalId IFC de 22 caracteres e chave
+   com token ou forma concatenada de identificador (`nome_do_cliente`,
+   `globalid`, `nomecliente`, `cliente`, `global_id`, `token` etc.)
    em qualquer nível de parâmetros e propriedades, além de identificador
    em versão de termo/prompt e modelo. Erro devolve caminho e código,
    nunca o valor recusado — nem nome de campo fora do esquema que possa ser
@@ -280,8 +281,9 @@ anonimização aplicada, varredura de identificador pessoal em texto e em
 chave, retenção dentro do teto e coerência de rótulo. Endurecimento de
 2026-12-17 (parcial nomeada, captura segue não ativada): tipo fora do
 esquema recusa com código em vez de exceção, número não finito
-(`NaN`/`Infinity`) e chave JSON duplicada em qualquer nível recusam o
-arquivo, `id_registro` duplicado no lote recusa, versão do esquema é
+(`NaN`/`Infinity`), chave JSON duplicada em qualquer nível e JSON muito
+aninhado recusam o arquivo (saída 2), `id_registro` duplicado no lote
+recusa, versão do esquema é
 inteiro exato, `criado_em` exige hora e fuso, e consentimento/verificação
 de anonimização posteriores à criação recusam. Uso:
 

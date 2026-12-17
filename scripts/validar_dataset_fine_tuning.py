@@ -80,6 +80,19 @@ CHAVES_PROIBIDAS = {
     "responsavel",
     "autor",
     "global_id",
+    "globalid",
+    "nomecliente",
+    "nomecompleto",
+    "nomeusuario",
+    "nomeempresa",
+    "nomeprojeto",
+    "nomeresponsavel",
+    "nomeautor",
+    "nometitular",
+    "username",
+    "user_id",
+    "titular",
+    "proprietario",
     "guid",
     "senha",
     "token",
@@ -90,8 +103,18 @@ CHAVES_PROIBIDAS = {
 TOKENS_CHAVE_PROIBIDA = {
     "nome", "cliente", "email", "cpf", "cnpj", "rg", "telefone",
     "celular", "endereco", "usuario", "conta", "empresa", "responsavel",
-    "autor", "guid", "senha", "token", "chave", "segredo",
+    "autor", "guid", "senha", "token", "chave", "segredo", "titular",
+    "proprietario", "globalid", "username", "userid",
 }
+
+# Chave concatenada sem separador (globalid, emailcliente) tambem recusa:
+# substring forte sobre a chave sem "_", sem token curto/ambiguo como
+# "nome" (renomear), "autor" (autorizado) ou "conta" (contagem).
+SUBSTRINGS_CHAVE_PROIBIDA = (
+    "cliente", "email", "cpf", "cnpj", "telefone", "celular",
+    "endereco", "usuario", "responsavel", "globalid", "username",
+    "userid", "titular", "proprietario",
+)
 
 PADROES_IDENTIFICADOR = (
     ("email", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
@@ -100,6 +123,7 @@ PADROES_IDENTIFICADOR = (
     ("telefone", re.compile(r"\(\d{2}\)\s?9?\d{4}-\d{4}\b")),
     ("url", re.compile(r"https?://|www\.", re.IGNORECASE)),
     ("documento_sem_formato", re.compile(r"\b\d{11}\b|\b\d{14}\b")),
+    ("cpf_espacado", re.compile(r"\b\d{3} \d{3} \d{3} \d{2}\b")),
     ("telefone_sem_parenteses", re.compile(r"\b\d{2}\s?9\d{4}[- ]\d{4}\b")),
     ("global_id_ifc", re.compile(r"\b[0-9A-Za-z_$]{22}\b")),
 )
@@ -178,8 +202,13 @@ def _varrer_livre(valor, caminho, erros, profundidade=0):
             if not isinstance(chave, str) or not RE_CHAVE.match(chave):
                 erros.append(f"{caminho}:chave_fora_do_esquema")
                 continue
-            if chave in CHAVES_PROIBIDAS or TOKENS_CHAVE_PROIBIDA & set(
-                chave.split("_")
+            if (
+                chave in CHAVES_PROIBIDAS
+                or TOKENS_CHAVE_PROIBIDA & set(chave.split("_"))
+                or any(
+                    trecho in chave.replace("_", "")
+                    for trecho in SUBSTRINGS_CHAVE_PROIBIDA
+                )
             ):
                 erros.append(f"{caminho}.{chave}:chave_identificadora_proibida")
             _varrer_livre(item, f"{caminho}.{chave}", erros, profundidade + 1)
@@ -466,7 +495,9 @@ def main(argv):
                 object_pairs_hook=_objeto_sem_duplicados,
                 parse_constant=_constante_invalida,
             )
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
+        # JSON muito aninhado estoura a recursao do parser: arquivo
+        # invalido (saida 2), nunca traceback.
         print("arquivo_invalido", file=sys.stderr)
         return 2
     registros = conteudo if isinstance(conteudo, list) else [conteudo]

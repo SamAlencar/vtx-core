@@ -296,6 +296,14 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
         registro = registro_consentido()
         registro["pessoa@exemplo.test"] = True
         casos.append(registro)
+        # Chave concatenada de identificador e CPF espacado (revisor).
+        for chave in ("globalid", "nomecliente", "username", "emailcliente"):
+            registro = registro_consentido()
+            registro["acao"]["parametros"][chave] = "alguem"
+            casos.append(registro)
+        registro = registro_consentido()
+        registro["pedido"]["texto"] = "Parede do CPF 123 456 789 00 no fundo."
+        casos.append(registro)
         for registro in casos:
             erros = validador.validar_registro(registro)
             self.assertTrue(erros)
@@ -305,7 +313,12 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             self.assertNotIn("alguem", junto)
 
     def test_cli_json_estrito_e_id_duplicado_no_lote(self):
-        for conteudo in ('{"a": 1, "a": 2}', '{"a": NaN}', '{"a": Infinity}'):
+        for conteudo in (
+            '{"a": 1, "a": 2}',
+            '{"a": NaN}',
+            '{"a": Infinity}',
+            "[" * 20000 + "]" * 20000,
+        ):
             with tempfile.NamedTemporaryFile(
                 "w", suffix=".json", encoding="utf-8"
             ) as arquivo:

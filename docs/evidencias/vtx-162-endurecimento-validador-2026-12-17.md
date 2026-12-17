@@ -24,6 +24,8 @@ concluída)**, status `aguardando` no mestre e uma entrada no diário de
 | Consentimento/anonimização posteriores à criação, `criado_em` sem hora/fuso e `versao_esquema: 1.0` passavam | Cronologia, instante ISO com fuso e inteiro exato exigidos |
 | `id_registro` duplicado no lote passava | Lote recusa com `duplicado_no_lote`, sem ecoar o id |
 | `ref_anonima`/`estado` em lista derrubavam com `TypeError` (revisor) | Só `str` entra no conjunto de refs e nas comparações de estado; recusa com código |
+| Chave concatenada `globalid`/`nomecliente`/`username` e CPF espaçado passavam (revisor final) | Substring forte de identificador na chave sem separador e padrão de CPF espaçado recusam sem ecoar |
+| JSON muito aninhado derrubava a CLI com `RecursionError` (revisor final) | Parser recusa como arquivo inválido, saída 2, sem traceback |
 
 Contrato automatizado ampliado em
 `tests/test_vtx162_dataset_fine_tuning.py` (mutações acima, CLI com JSON
