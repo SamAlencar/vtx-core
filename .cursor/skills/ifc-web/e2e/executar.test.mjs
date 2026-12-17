@@ -22,6 +22,27 @@ function resultadoBom() {
       },
       { nome: "navegado", deslocamento: 3.2 },
       { nome: "renderizado", webgl: true, pixelsNaoFundo: 5000 },
+      {
+        nome: "desempenho-diff-visual",
+        escalas: [2000, 10000].map((total) => ({
+          total,
+          bytesIfc: total * 200,
+          carregarMs: 1200,
+          esperados: {
+            alterados: total / 100,
+            adicionados: total / 100,
+            removidos: total / 100,
+          },
+          destacados: {
+            alterados: total / 100,
+            adicionados: total / 100,
+            removidos: total / 100,
+          },
+          quadros: { quadros: 59, mediaMs: 33, p95Ms: 50, maxMs: 80, fpsMedio: 30.3 },
+          desenho: { chamadas: 12, triangulos: total * 12 },
+          pixels: { webgl: true, pixelsNaoFundo: 9000, coresDistintas: 6 },
+        })),
+      },
     ],
   };
 }
@@ -67,6 +88,24 @@ test("classificação ignora data:/blob: e separa externas", () => {
   );
   assert.deepEqual(locais, [`${ORIGEM}/`]);
   assert.deepEqual(externas, ["https://cdn.exemplo/x.js"]);
+});
+
+test("desempenho VTX-152 sem destaque completo ou com travamento reprova", () => {
+  const resultado = resultadoBom();
+  const etapa = resultado.etapas.find((e) => e.nome === "desempenho-diff-visual");
+  etapa.escalas[0].destacados.alterados = 0;
+  etapa.escalas[1].quadros.p95Ms = 1500;
+  const problemas = validarResultado(resultado, requisicoesBoas(), ORIGEM);
+  assert.ok(problemas.some((p) => p.includes("diff visual alterados")), problemas.join("; "));
+  assert.ok(problemas.some((p) => p.includes("travamento")), problemas.join("; "));
+
+  const semEtapa = resultadoBom();
+  semEtapa.etapas = semEtapa.etapas.filter((e) => e.nome !== "desempenho-diff-visual");
+  assert.ok(
+    validarResultado(semEtapa, requisicoesBoas(), ORIGEM).some((p) =>
+      p.includes("escalas sintéticas ausentes"),
+    ),
+  );
 });
 
 test("VTX_CHROME_BIN tem prioridade nos candidatos", () => {

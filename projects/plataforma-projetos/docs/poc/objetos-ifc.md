@@ -1,6 +1,6 @@
-# Prova de risco VTX-152 — partes 1 e 2: camada de objetos sobre o IFC (Postgres), diff e volta só com alterados
+# Prova de risco VTX-152 — partes 1, 2 e 3 (lado That Open): camada de objetos sobre o IFC (Postgres), diff, volta só com alterados e desempenho 3D
 
-> Status: **partes 1 e 2 de 3 concluídas, VTX-152 em andamento (parcial nomeada).** Parte 2 em 2026-12-16, sobre a main pós-VTX-144 concluída; parte 3 nomeada na §6. Medido em 31/10/2026 numa máquina de 8 vCPU / 15 GB (2 GB livres), Python 3.13, IfcOpenShell 0.9.0.post1, PostgreSQL 17.11 local. Decisão de origem: VTX-151 §7.1 ([versionamento-ifc.md](../../../../knowledge/engenharia/bim/versionamento-ifc.md)).
+> Status: **partes 1 e 2 de 3 concluídas e lado That Open da parte 3 medido, VTX-152 em andamento (parcial nomeada).** Parte 2 em 2026-12-16; parte 3 (lado That Open) em 2026-12-17, §8; restante da parte 3 nomeado na §8. Medido em 31/10/2026 numa máquina de 8 vCPU / 15 GB (2 GB livres), Python 3.13, IfcOpenShell 0.9.0.post1, PostgreSQL 17.11 local. Decisão de origem: VTX-151 §7.1 ([versionamento-ifc.md](../../../../knowledge/engenharia/bim/versionamento-ifc.md)).
 
 ## 1. O que foi testado
 O IFC aprovado de cada versão continua sendo a fonte da verdade (arquivo fechado com hash). A partir dele geramos **um objeto JSON por elemento**, guardado em Postgres `jsonb`, que é a camada de trabalho da IA e do visualizador. Edições feitas nessa camada voltam ao IFC base aplicando só a diferença, e o resultado é a próxima versão.
@@ -72,9 +72,35 @@ com IfcOpenShell no CI). Evidência:
   edições, como a parte 1 previu.
 
 ## 7. Falta (parte 3 de 3, mantém a VTX-152 em andamento)
-- [ ] Speckle hospedado por nós (Apache-2.0): precisa de Docker, que esta máquina não tem; rodar onde houver Docker e medir as mesmas consultas e a ida e volta. Dono: ambiente com Docker.
-- [ ] Fluidez 3D e diff visual (destacar alterados) no navegador: That Open (skill [ifc-web](../../../../.cursor/skills/ifc-web/SKILL.md), VTX-144 concluída com harness e2e) × visualizador do Speckle, em navegador real. O contrato de destaque por GlobalId já existe (parte 2); falta medir fluidez e comparar. Dono: parte 3, junto do Speckle.
+- [ ] Speckle hospedado por nós (Apache-2.0): precisa de Docker e de imagens aprovadas/pinadas; medir as mesmas consultas e a ida e volta. Dono: ambiente com Docker aprovado por Samuel (imagens por digest, sem custo/publicação).
+- [x] Fluidez 3D e diff visual no navegador, lado That Open: medido em 2026-12-17 (§8). A comparação com o visualizador do Speckle segue pendente junto do item acima.
 - [ ] Repetir com modelos reais do Eng (TM-261/TM-264: critério de campos e modelos do tek-catalog/tek-model) e com o validador do tek-catalog (TK-032), e só então a decisão final viável/não viável do aceite. Dono: Eng (modelos/critério) e tek-catalog (validador).
+
+## 8. Parte 3, lado That Open (2026-12-17): desempenho 3D e diff visual em escala sintética
+
+Fecha a metade executável da parte 3 sem Docker nem modelo real: o harness
+e2e da VTX-144 (navegador real headless no job `ifc-web`, WASM/Worker do
+próprio domínio, nenhuma requisição externa) agora também gera um IFC4
+**sintético nomeado como tal** de 2.000 e de 10.000 paredes
+([gerar-modelo-sintetico.mjs](../../../../.cursor/skills/ifc-web/e2e/gerar-modelo-sintetico.mjs),
+determinístico, GlobalId por índice), carrega no That Open/Fragments,
+aplica o diff visual por GlobalId nas três categorias da parte 2
+(alterados âmbar, adicionados verde, removidos vermelho; 1% cada,
+disjuntas) e mede a órbita da câmera por 60 quadros
+(`requestAnimationFrame`). Evidência:
+[vtx-152-parte3-thatopen-desempenho-diff-2026-12-17.md](../../../../docs/evidencias/vtx-152-parte3-thatopen-desempenho-diff-2026-12-17.md).
+
+O que o harness reprova (fail-closed, em
+[executar.mjs](../../../../.cursor/skills/ifc-web/e2e/executar.mjs)): escala
+ausente, carga sem evidência, qualquer categoria destacando menos que o
+esperado, menos de 30 quadros de órbita, p95 de quadro acima de 1.000 ms
+(travamento) ou desenho/pixels sem as cores do diff. Os números de cada
+execução (geração, carga, diff visual, média/p95/máximo de quadro, fps,
+chamadas e triângulos) saem no JSON do harness no log do job `ifc-web`;
+não são copiados para cá porque variam por máquina. Limite nomeado: o CI
+renderiza por software (SwiftShader, sem GPU), então a fluidez medida é
+piso de desempenho do caminho That Open, não a experiência no aparelho do
+usuário nem comparação com o Speckle — essas seguem na §7 com donos.
 
 ## Fontes
 - IfcOpenShell `util.element` (get_psets, get_material, get_container, get_type): https://docs.ifcopenshell.org/autoapi/ifcopenshell/util/element/index.html
