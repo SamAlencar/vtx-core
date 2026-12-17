@@ -93,6 +93,38 @@ O Dev precisa de fila de tarefas. Biblioteca open-source gratuita → A1: escolh
 - [ ] Permissões do agente = mínimo da tarefa
 - [ ] Portões do fluxo do projeto conferidos (vale o mais rigoroso)
 
+## 10. Revisão obrigatória antes do merge (VTX-172)
+
+Todo PR exige revisão independente antes do merge: quem produz não
+revisa nem mescla o próprio PR, o veredito cita a HEAD exata revisada
+e push novo exige veredito novo nessa HEAD. O template
+`.github/pull_request_template.md` carrega esse checklist em todo PR
+novo (aceite, evidência, testes, reconciliação, limites A2 e bloqueio
+nomeado), e `.github/CODEOWNERS` declara o dono das áreas sensíveis
+(`.github/`, backlog, registros e as regras de aprovação/merge).
+
+Estado administrativo conferido pela API em 2026-12-17 sobre a `main`
+`fd07fc56`: o ruleset ativo "Proteção da main" (29515867) exige PR,
+bloqueia deleção e non-fast-forward e exige os checks `unittest`,
+`lint-python`, `qualidade` e `ci-required`; mas ainda tem
+`required_approving_review_count=0`, `require_code_owner_review=false`,
+`dismiss_stale_reviews_on_push=false` e
+`required_review_thread_resolution=false`. Ou seja: hoje a revisão
+obrigatória é regra de processo com veredito registrado, não trava
+administrativa do GitHub — e template/CODEOWNERS, sozinhos, não
+bloqueiam merge.
+
+Falta para a trava administrativa (decisão A2 do Samuel, com a
+VTX-250): ligar `require_code_owner_review` e
+`required_approving_review_count>=1` (e decidir sobre
+`dismiss_stale_reviews_on_push` e resolução de conversas) somente
+junto com a identidade distinta do revisor da VTX-227. Sem identidade
+distinta, autor e dono de código são a mesma conta e o autor não pode
+aprovar o próprio PR, então a exigência travaria todo PR em vez de
+proteger. Nenhuma configuração administrativa foi alterada por esta
+entrega; a VTX-172 segue parcial nomeada até essa ativação com
+evidência de recusa e de aceite.
+
 ## Fontes
 - NIST, *AI Risk Management Framework 1.0* (2023): https://www.nist.gov/itl/ai-risk-management-framework
 - União Europeia, *AI Act*, art. 14 (supervisão humana): https://artificialintelligenceact.eu/article/14/ · texto oficial: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
