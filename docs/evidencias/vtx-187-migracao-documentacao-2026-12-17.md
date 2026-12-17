@@ -246,3 +246,16 @@ a evidência anterior e a política VTX-175. A única ampliação executável
 foi a allowlist de classificação e seu teste negativo sintético; sem
 cópia de conteúdo, nova integração, segredo, custo ou alteração
 administrativa. VTX-187 permanece parcial nomeada, não concluída.
+
+
+## Sincronização com a main antes da revisão (17/12/2026)
+
+A main avançou da base inicial `52f4b7aa501e2563cc38209e8c93ca96daafac19`
+para `301451a3fb7e533589c69afb859f277547a37d98` enquanto o PR #680 estava
+em execução. A branch foi sincronizada por merge commit
+`8bd46aace534706e4499a8b37e9df0aa3bd01dd0`, com a main como segundo pai,
+sem reversão: os cinco commits concorrentes e suas alterações de backup,
+INDEX, evidência e frequência foram preservados. A comparação final deve
+manter `behind_by=0`; nenhuma alteração dos PRs de outras frentes foi
+editada ou removida. O status da VTX-187 não mudou e o ROADMAP continua
+validado exclusivamente pelo gerador oficial no job de qualidade.
