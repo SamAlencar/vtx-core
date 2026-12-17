@@ -25,8 +25,8 @@ from __future__ import annotations
 import re
 import tempfile
 import unicodedata
-from datetime import date
 import unittest
+from datetime import date
 from pathlib import Path
 
 import yaml
