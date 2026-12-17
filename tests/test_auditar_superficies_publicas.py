@@ -52,7 +52,7 @@ class ClienteFalso:
         self.chamadas.append(caminho)
         if caminho.endswith("/actions/runs?per_page=100"):
             return 200, {
-                "total_count": 7,
+                "total_count": 1,
                 "workflow_runs": [{"id": 11, "status": "completed"}],
             }
         if caminho.endswith("/actions/runs/11/jobs?per_page=100"):
