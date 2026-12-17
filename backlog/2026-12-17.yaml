@@ -1845,7 +1845,20 @@ tarefas:
       mount do mesmo sistema de arquivos fechados no
       mesmo validador com regressão sintética, sem
       sobrebloquear código sobre credencial; frequência
-      do revisor registrada.
+      do revisor registrada. Continuação da revisão sobre
+      a HEAD e6c16394 (main e1820d47): qualidade/ci-required
+      vermelhos só no Gitleaks do histórico (falsos positivos
+      sintéticos externos VTX-081/VTX-302, valores não
+      ecoados) corrigidos pela união dos fingerprints exatos
+      já registrados nas branches vizinhas no .gitleaksignore,
+      sem afrouxar regra nem gitleaks:allow; sondagem própria
+      fechou ainda qualificador final/versão/ano
+      (credentials-final, secrets-2026.yaml), id-rsa2/id.rsa,
+      envrc/prod.envrc e my.secrets.yaml no mesmo validador
+      com regressão sintética, sem sobrebloquear
+      credentials-helper.py/auth-helper.json; frequência da
+      continuação registrada. Pendências nomeadas
+      inalteradas, dono Samuel; VTX-147 segue em andamento.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"

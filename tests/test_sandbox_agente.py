@@ -463,6 +463,23 @@ class TestSandboxAgente(unittest.TestCase):
             "credentials2",
             "secrets2.yaml",
             "auth2.json",
+            # Continuação da revisão: qualificador final/versão/ano,
+            # chave privada numerada/sem separador, envrc com prefixo
+            # e prefixo com ponto ainda passavam.
+            "credentials-final",
+            "credentials-v2",
+            "secrets-final.yaml",
+            "auth-final.json",
+            "kubeconfig-final",
+            "secrets-2026.yaml",
+            "credentials-prod2",
+            "id-rsa2",
+            "id.rsa",
+            "my-id-rsa",
+            "envrc",
+            "prod.envrc",
+            "my.secrets.yaml",
+            "my.credentials.json",
         )
         with patch("sandbox_codigo.subprocess.run") as docker:
             for indice, relativo in enumerate(relativos):
@@ -480,7 +497,12 @@ class TestSandboxAgente(unittest.TestCase):
             copia = Path(self.temporary.name) / "copia-rev-ok"
             copia.mkdir(parents=True)
             (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
-            for nome in ("test-credentials.py", "my-secrets.py"):
+            for nome in (
+                "test-credentials.py",
+                "my-secrets.py",
+                "auth-helper.json",
+                "secrets-scan.yml",
+            ):
                 (copia / nome).write_text("x\n", encoding="utf-8")
             sandbox_agente.validar_worktree(copia)
             # Bind mount do mesmo dispositivo dentro da cópia recusa.

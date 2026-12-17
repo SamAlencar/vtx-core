@@ -97,6 +97,7 @@ _ARQUIVOS_PROIBIDOS = {
     ".terraform.d",
     ".password-store",
     ".envrc",
+    "envrc",
     # Configuração de ferramenta que pode embutir credencial: gitconfig
     # (credential helper/insteadOf com token), kubeconfig fora do ".kube",
     # curl/wget/authinfo (auth), pip/conda (índice com credencial),
@@ -156,6 +157,8 @@ _SUFIXOS_PROIBIDOS = (
     ".kubeconfig",
     # Arquivo de ambiente com qualquer prefixo: "prod.env", "app.env.local".
     ".env",
+    # direnv com prefixo: "prod.envrc" carrega o mesmo segredo.
+    ".envrc",
 )
 _SHELLS_PROIBIDOS = {"sh", "bash", "zsh", "fish", "dash", "ash", "ksh", "csh", "tcsh"}
 # Cópia de backup do mesmo segredo: "cert.pem.bak" expõe o mesmo conteúdo
@@ -208,7 +211,40 @@ _QUALIFICADORES_VARIANTE = {
     "test",
     "homol",
     "homologacao",
+    "final",
+    "real",
+    "atual",
+    "vigente",
+    "principal",
+    "master",
+    "live",
+    "ativo",
+    "ativa",
+    "oficial",
+    "definitivo",
+    "definitiva",
+    "recente",
+    "ultimo",
+    "ultima",
 }
+
+
+def _qualificador_variante(qualificador: str) -> bool:
+    """Qualificador que marca variante do mesmo arquivo, não código.
+
+    "credentials-final", "credentials-v2", "secrets-2026.yaml" e
+    "credentials-prod2" guardam o mesmo conteúdo; "credentials-helper"
+    e "auth-helper.json" (código/configuração sobre credencial, sem o
+    segredo) continuam permitidos.
+    """
+    if qualificador in _QUALIFICADORES_VARIANTE or qualificador.isdigit():
+        return True
+    if re.fullmatch(r"v\d+", qualificador):
+        return True
+    return any(
+        re.fullmatch(rf"{palavra}\d+", qualificador)
+        for palavra in _QUALIFICADORES_VARIANTE
+    )
 # Segmentos dos caminhos de credencial, para a forma com separador do
 # mesmo diretório (".config/gh-qualquer") também recusar.
 _SEGMENTOS_CAMINHO = {
@@ -305,7 +341,7 @@ def _variante_conhecida(minusculo: str) -> bool:
                 if nome.startswith(".") or resto[:1].isdigit():
                     return True
                 qualificador = re.split(r"[._\-+~=]", resto, maxsplit=1)[0]
-                if qualificador in _QUALIFICADORES_VARIANTE:
+                if _qualificador_variante(qualificador):
                     return True
         if "." in nome and not nome.startswith("."):
             tronco = nome.split(".", 1)[0]
@@ -314,7 +350,7 @@ def _variante_conhecida(minusculo: str) -> bool:
                 if minusculo.startswith(prefixo):
                     resto = minusculo[len(prefixo) :]
                     qualificador = re.split(r"[._\-+~=]", resto, maxsplit=1)[0]
-                    if qualificador in _QUALIFICADORES_VARIANTE:
+                    if _qualificador_variante(qualificador):
                         return True
     return False
 
@@ -338,8 +374,10 @@ def _variante_prefixo_numerica(minusculo: str) -> bool:
                 rf"{re.escape(tronco)}\d+\.{re.escape(extensao)}", minusculo
             ):
                 return True
-        # Prefixo com separador e nome no fim: "old-credentials".
-        for separador in _SEPARADORES_VARIANTE:
+        # Prefixo com separador e nome no fim: "old-credentials" e
+        # também com ponto, "my.secrets.yaml"/"my.credentials.json"
+        # (código "test.credentials.py" continua permitido).
+        for separador in (*_SEPARADORES_VARIANTE, "."):
             if minusculo.endswith(separador + nome):
                 return True
             # "my-credentials.json": nome com extensão de configuração.
@@ -382,10 +420,12 @@ def _nome_conhecido(minusculo: str) -> bool:
         return True
     if minusculo.startswith("id_") and not minusculo.endswith(".pub"):
         return True
-    # Chave privada com separador trocado: "id-rsa", "id-ed25519-old".
-    if re.match(r"id[-_+~=](rsa|ed25519|ecdsa|dsa)($|[._\-+~=])", minusculo) and (
-        not minusculo.endswith(".pub")
-    ):
+    # Chave privada com separador trocado, ausente ou com prefixo:
+    # "id-rsa", "id.rsa", "idrsa", "id-rsa2", "my-id-rsa" (exceto .pub).
+    if re.search(
+        r"(^|[-_+~=.])id[-_+~=. ]?(rsa|ed25519|ecdsa|dsa)(\d+)?($|[._\-+~=])",
+        minusculo,
+    ) and not minusculo.endswith(".pub"):
         return True
     return minusculo.endswith(_SUFIXOS_PROIBIDOS)
 
