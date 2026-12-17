@@ -3512,12 +3512,18 @@ tarefas:
   depende_de:
   - VTX-304
   notas: >-
-    Aceite: função Cloudflare Pages valida token do Access no servidor
-    (assinatura, audiência e e-mail autorizado) e abre PR com o registro
-    usando token dedicado guardado só como segredo no servidor. Motivo de
-    aguardando: passo manual de Samuel de criar o token dedicado de escopo
-    mínimo e guardá-lo como segredo na Cloudflare; nenhuma chave no chat
-    nem no front.
+    Parcial executável entregue no SamAlencar/vtx-acompanhamento PR #20
+    (função Pages, validação JWT RS256/JWKS, emissor, audiência, validade
+    e e-mail autorizado, validação contra pedido VTX-304, hash canônico e
+    abertura de PR no vtx-core com segredo exclusivamente servidor).
+    Evidência e declaração de reuso em
+    vtx-acompanhamento/docs/evidencias/vtx-305-funcao-cloudflare-2026-12-17.md.
+    CI verde no PR #20; a revisão
+    independente do PR #20 ainda está pendente. Bloqueio nomeado, dono
+    Samuel: criar credencial GitHub fine-grained dedicado ao vtx-core com escopo mínimo, guardar exclusivamente como segredo no projeto
+    Cloudflare Pages e configurar o domínio da equipe e a audiência do Access. Nenhuma credencial criada, recebida ou
+    configurada; sem teste hospedado, publicação, decisão A2 adicional,
+    custo, segredo ou dado real. Produtor não revisa nem mescla o próprio PR.
 - id: VTX-306
   titulo: Canal de decisões — cartão de decisão na plataforma
   fase: F11
