@@ -1120,12 +1120,12 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 106
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: 'vtx-acompanhamento/web/'
   depende_de:
   - VTX-096
-  notas: 'A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Parcial nomeada em 2026-12-16: linha do tempo de atividade e handoffs somente com fixture sintética mesclada no vtx-acompanhamento (PR #11, HEAD final 9f0159f9, merge 8d9e586d, CI verde); falta a VTX-096 (Access/Cloudflare, ambiente protegido e publicação, dono Samuel) e a fonte operacional real de eventos/handoffs com contrato de registro (dono Orquestrador) para fechar.'
 - id: VTX-092
   titulo: 'Interface web: fila de aprovações e registro de decisões'
   fase: F11

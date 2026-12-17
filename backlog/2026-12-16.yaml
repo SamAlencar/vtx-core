@@ -1970,8 +1970,9 @@ tarefas:
     notas: |
       Pacote sintético executável entregue no PR
       https://github.com/SamAlencar/vtx-acompanhamento/pull/11,
-      HEAD 4961b53b7cafe4e538c6a714abc2702cc3756555; CI do PR
-      (run 49963527835) verde: suíte unittest, geração de JSON privado
+      HEAD final 9f0159f9fad118f485a458bf2e6cc5b0ca33f8c7 (correção do
+      revisor: validação de tipo/data/campos do handoff), merge
+      8d9e586d6a6d089e08b0c4c39a961c31a98b9b9b; CI do PR verde nessa HEAD: suíte unittest, geração de JSON privado
       fora do workspace, sintaxe JS e testes de métricas. Interface
       apresenta linha do tempo ordenada, filtro por projeto e handoff
       sintético com papel de origem/destino, estado e item fictício;
@@ -1983,7 +1984,7 @@ tarefas:
       integração de eventos operacionais reais permanece pendente da fonte
       e do contrato de registro, responsável Orquestrador. Nenhum A2 novo,
       publicação, dado real/pessoal, segredo ou custo. Produtor não mescla.
-      ROADMAP: não editado manualmente; verificador deve executar
-      scripts/gerar_roadmap.py e conferir paridade neste PR, pois a rota
-      desta sessão foi somente pelo conector GitHub e não executa o script
-      local do repositório.
+      ROADMAP: não editado manualmente; revisor executou
+      scripts/gerar_roadmap.py sobre os arquivos desta branch e conferiu
+      paridade sem diff (37 pendentes; status efetivo em andamento não
+      altera a lista). Mestre reconciliado para em andamento pelo revisor.
