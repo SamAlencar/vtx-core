@@ -137,7 +137,9 @@ reais antigos, e é preservado e listado como não reconhecido. Bundle
 datado no futuro também não conta: como referência da janela GFS ele
 empurraria todos os snapshots reais para fora da retenção e autorizaria
 apagar o histórico inteiro; é preservado e listado como não reconhecido.
-`HEAD`/`config` do espelho como link simbólico recusam a execução, e o
+Qualquer entrada conhecida do espelho (`HEAD`, `config`, `objects`,
+`refs`, `packed-refs`, `hooks`, `info`) como link simbólico recusa a
+execução antes de qualquer operação Git no espelho, e o
 relatório é gravado por temporário imprevisível criado com `O_EXCL` e
 link final sem sobrescrita: link plantado no destino não redireciona a
 escrita para fora dele nem apaga relatório existente. Janelas são ajustáveis por

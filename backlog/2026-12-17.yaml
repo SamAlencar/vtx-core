@@ -1363,7 +1363,20 @@ tarefas:
       variantes (29/29 local, ruff indisponível local declarado, CI
       integral na HEAD final exata). Pendências de Samuel inalteradas;
       tarefa segue parcial nomeada, sem A2/custo/publicação/segredo/
-      dado real ou pessoal/mudança administrativa.
+      dado real ou pessoal/mudança administrativa. Continuação da
+      revisão independente na rodada seguinte (revisor anterior
+      interrompido por timeout sem veredito na HEAD 821f0443, CI 22/22
+      verde reconferida): sincronização em união sem reversão com a
+      main de823e97 após o merge do #691/VTX-149 (diário/mestre/
+      frequência preservando as duas tarefas, frequência 169 registros
+      ids únicos) e variantes do mesmo mecanismo fechadas só com
+      sintético — cabeçalho do bundle em UTF-8 estrito aceita ref
+      não-ASCII legítima (branch correção) que o ASCII recusava com
+      falso alerta permanente, e qualquer entrada conhecida do espelho
+      (HEAD/config/objects/refs/packed-refs/hooks/info) como link
+      simbólico recusa antes de qualquer operação Git; 2 regressões
+      novas (31/31 local). Pendências de Samuel inalteradas; parcial
+      nomeada, sem A2/custo/publicação/segredo/dado real.
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
     area: "Integração Cursor"
@@ -2203,3 +2216,56 @@ tarefas:
       ou mudança administrativa; manifestos reais vazios. Limite
       inalterado fora do aceite: fonte de observação real ou
       credencial exigiria A2 próprio de Samuel.
+  - id: VTX-149
+    titulo: "Medição de tokens, franquia com pausa e chave própria (BYOK)"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Endurecimento fail-closed sobre a main d0974fd2, sem duplicar
+      produtores VTX-117/VTX-148 desta rodada, frentes ChatGPT
+      (VTX-051/160/162/083/161/282/300/285) nem revisor dedicado;
+      nenhum PR aberto no vtx-core nem no vtx-acompanhamento ao
+      despachar. Reverificação pela API: mestre já concluído
+      (fechamento PR #547 em 2026-12-16), entregável
+      knowledge/engenharia/ia/medicao-tokens-byok.md, depende de
+      VTX-148/VTX-020, ROADMAP sem a tarefa por já estar concluída e
+      nenhuma decisão nova; limites restantes são do produto adotante
+      (adaptador real de usage, persistência transacional/RLS,
+      entitlement Premium, vault/KMS/rotação). Restante executável
+      real encontrado e entregue: sondagem adversarial sintética
+      reproduziu fail-open no domínio mesclado — NUL em referência
+      tornava o AAD ambíguo entre contextos distintos, referência
+      opaca aceitava e-mail, documento com dígito válido, controle,
+      bidi, invisível e texto sem teto, getter gerava registro
+      inconsistente/negativo com o total validado, campo extra era
+      ignorado em registro/envelope e ecoado no erro do contexto, e
+      base64 aceitava padding excessivo. Correção nos mesmos módulos
+      medicao.ts/chaves-byok.ts (referenciaOpaca com formato/teto
+      reutilizada pelo BYOK, AAD inequívoco e compatível para
+      referências válidas, campo extra recusado sem ecoar, leitura
+      única por campo, base64 canônica sem padding excessivo, chave
+      do provedor sem controle interno), regressões Vitest sintéticas,
+      guia reconciliado, template web-next 2.1.1, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-149-endurecimento-aad-registro-2026-12-17.md
+      e frequência do produtor. Sondagem e harness Node locais
+      verdes (34 asserções); ruff indisponível local e
+      Vitest/typecheck/suíte completa só no CI (declarado). ROADMAP
+      sem diff porque status, título e entregável não mudam (paridade
+      do gerador no gate qualidade). Sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; só sintético. Produtor não revisa nem mescla o
+      próprio PR; branch congelada após abrir.
+      Revisão independente: sondagem sintética reproduziu variantes do
+      mesmo mecanismo (documento em separadores `:`/`_`/`+` ou
+      embutido e URL como referência opaca, campo extra ignorado em
+      uso/estado da franquia e herdado em registro/contexto/envelope,
+      chave do provedor com invisível/bidi/espaço unicode); correção
+      nos mesmos módulos com regressão Vitest sintética, evidência e
+      frequência do revisor, sem sobrebloqueio de referência de
+      configuração nem de chave multilinha. Status concluído mantido;
+      limites do produto adotante inalterados. Revisão complementar
+      (rodada 14:20) fechou variantes restantes do mesmo mecanismo:
+      extra herdado não enumerável/símbolo, getter/proxy que lança com
+      eco, URL sem esquema e invisíveis novos na chave do provedor.

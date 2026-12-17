@@ -113,6 +113,28 @@ ref duplicada — todos `bundle_formato_invalido` — e contagem de refs
 forjada. 29/29 testes do arquivo verdes localmente; ruff indisponível
 local (declarado; CI integral na HEAD final exata).
 
+## Continuação da revisão independente (rodada seguinte, mesma data)
+
+O revisor anterior foi interrompido por timeout após a correção acima,
+sem veredito; a HEAD `821f0443` foi reconferida (CI 22/22 verde, 0
+comentários) e a main havia avançado com o merge do #691/VTX-149:
+sincronização em união sem reversão (diário/mestre/frequência
+preservando VTX-149 e VTX-251; frequência 169 registros, ids únicos).
+Sondagem de variantes do mesmo mecanismo, só com sintético, achou dois
+resíduos: (1) o cabeçalho do bundle era decodificado em ASCII, então
+bundle legítimo com branch não-ASCII (ex.: `correção`, comum em pt-BR)
+era recusado como `bundle_formato_invalido` — falso alerta permanente,
+embora o próprio `espelhar` restaure esse bundle; (2) só `HEAD`/`config`
+do espelho eram recusados como link simbólico, mas `objects`/`refs`/
+`packed-refs`/`hooks`/`info` como link seriam seguidos pelo Git
+(hooks executam; objects/refs escrevem fora do destino). Correção no
+mesmo `scripts/backup.py`: cabeçalho em UTF-8 estrito (byte inválido e
+controle/DEL na ref continuam recusando) e qualquer entrada conhecida
+do espelho como link recusa antes de qualquer operação Git. Duas
+regressões sintéticas novas (ref não-ASCII saudável; hooks/objects/refs
+como link recusados): 31/31 testes do arquivo. Sem ampliar escopo;
+pendências de Samuel inalteradas.
+
 ## Limites
 
 O monitoramento continua provando só o destino informado: não prova

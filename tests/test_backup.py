@@ -805,6 +805,51 @@ class TestRetencao(unittest.TestCase):
             self.assertEqual(fora.read_bytes(), (destino / "teste.git" / "config").read_bytes())
 
 
+    def test_monitoramento_aceita_ref_nao_ascii_legitima(self):
+        # Continuação da revisão: cabeçalho decodificado em ASCII recusava
+        # bundle legítimo com branch não-ASCII (ex.: "correção"), gerando
+        # falso alerta permanente embora o espelho restaure esse bundle.
+        saudavel = bundle_sintetico()
+        cabecalho, pack = saudavel.split(b"\n\n", 1)
+        sha = cabecalho.splitlines()[1].split(b" ")[0]
+        conteudo = (
+            cabecalho + b"\n" + sha + " refs/heads/correção".encode()
+            + b"\n\n" + pack
+        )
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            bundle = next(destino.glob("teste-*.bundle"))
+            bundle.write_bytes(conteudo)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            dados["repositorios"][0]["bundle_bytes"] = len(conteudo)
+            dados["repositorios"][0]["bundle_sha256"] = hashlib.sha256(
+                conteudo,
+            ).hexdigest()
+            dados["repositorios"][0]["refs"] = 2
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertTrue(saude["saudavel"], saude)
+            self.assertEqual(saude["alertas"], [])
+
+    def test_espelho_com_entrada_link_simbolico_e_recusado(self):
+        # Mesmo mecanismo do config: hooks/objects/refs como link seriam
+        # seguidos pelo Git (execução/escrita fora do destino).
+        for entrada in ("hooks", "objects", "refs"):
+            with self.subTest(entrada=entrada), \
+                    tempfile.TemporaryDirectory() as temporario:
+                raiz = Path(temporario)
+                remoto, _ = criar_origem(raiz)
+                destino = raiz / "backups"
+                espelhar(Repositorio("teste", str(remoto)), destino)
+                alvo = destino / "teste.git" / entrada
+                fora = raiz / f"{entrada}-fora"
+                fora.mkdir()
+                shutil.rmtree(alvo)
+                alvo.symlink_to(fora, target_is_directory=True)
+                with self.assertRaisesRegex(RuntimeError, "link simbólico"):
+                    espelhar(Repositorio("teste", str(remoto)), destino)
+
     def test_monitoramento_cli_sai_um_com_alerta_e_zero_saudavel(self):
         with tempfile.TemporaryDirectory() as temporario:
             destino = self._destino_saudavel(Path(temporario))

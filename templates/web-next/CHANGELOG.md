@@ -1,5 +1,10 @@
 # Changelog — template web-next
 
+## 2.1.1 — 2026-12-17
+
+- Medição/BYOK endurecidos (VTX-149): referência opaca com formato e teto (e-mail, documento com dígito verificador, controle/bidi/invisível e NUL recusados — NUL tornava o AAD ambíguo entre contextos), registro e envelope só com os campos do contrato (campo extra recusado sem ecoar o nome), leitura única de cada campo contra getter, base64 canônica sem padding excessivo e chave do provedor sem controle interno. Envelopes já cifrados com referências válidas seguem decifrando (AAD inalterado para esse caso).
+- Para projetos existentes, copiar e adaptar `src/agentes/harness/medicao.ts` e `chaves-byok.ts` manualmente; validação mais estrita pode recusar entradas antes aceitas e nenhum projeto gerado é atualizado automaticamente.
+
 ## 2.1.0 — 2026-12-16
 
 - Ambiente de agente de nuvem (VTX-062): novo `.cursor/environment.json` no schema oficial do Cursor — Node 24 conferido fail-closed no `baseInstall`, `install` idempotente `npm ci && npm run typecheck && npm test`, MCP desligado, egress `network_settings_only` só para `registry.npmjs.org`, sem segredo embutido e sem e2e no install (Playwright baixa navegador fora da lista; e2e segue no CI). Validado pelo perfil `web-next` de `scripts/validar_ambiente_nuvem.py` do vtx-core.

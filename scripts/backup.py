@@ -165,8 +165,14 @@ def espelhar(repositorio: Repositorio, destino: Path) -> dict[str, object]:
     if espelho.is_symlink():
         raise RuntimeError(f"Destino do espelho é link simbólico: {repositorio.nome}.")
     if espelho.exists():
-        if (espelho / "HEAD").is_symlink() or (espelho / "config").is_symlink():
-            raise RuntimeError(f"HEAD/config do espelho é link simbólico: {repositorio.nome}.")
+        # Qualquer entrada conhecida do espelho como link simbólico é
+        # seguida pelo Git (config/hooks executam, objects/refs escrevem
+        # fora do destino): recusa antes de qualquer operação no espelho.
+        if any(
+            (espelho / entrada).is_symlink()
+            for entrada in ("HEAD", "config", "objects", "refs", "packed-refs", "hooks", "info")
+        ):
+            raise RuntimeError(f"Entrada do espelho é link simbólico: {repositorio.nome}.")
         if not (espelho / "HEAD").is_file() or not (espelho / "config").is_file():
             raise RuntimeError(f"Destino existe mas não é um repositório Git: {repositorio.nome}.")
         remoto = executar(["git", "remote", "get-url", "origin"], cwd=espelho)
@@ -354,7 +360,10 @@ def _cabecalho_bundle(caminho: Path) -> dict[str, str] | None:
                     return None
                 if linha == b"\n":
                     break
-                texto = linha.decode("ascii").rstrip("\n")
+                # Ref pode ser nao-ASCII legitima (branch em pt-BR):
+                # UTF-8 estrito, como o for-each-ref devolve; byte
+                # invalido continua recusando o bundle.
+                texto = linha.decode("utf-8").rstrip("\n")
                 if texto.startswith("@"):
                     if versao != 3 or texto not in (
                         "@object-format=sha1", "@object-format=sha256",
@@ -371,7 +380,7 @@ def _cabecalho_bundle(caminho: Path) -> dict[str, str] | None:
                     or set(sha) == {"0"}
                     or not (ref == "HEAD" or ref.startswith("refs/"))
                     or ref in refs
-                    or any(c.isspace() or ord(c) < 32 for c in ref)
+                    or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in ref)
                 ):
                     return None
                 refs[ref] = sha
