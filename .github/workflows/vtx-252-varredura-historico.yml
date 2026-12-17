@@ -5,7 +5,10 @@ name: vtx-252-varredura-historico
 # Somente leitura e somente disparo manual: nenhum agendamento, nenhum
 # segredo configurado, nenhuma escrita em repositório algum. Os quatro
 # alvos estão públicos temporariamente, então o checkout não usa token
-# de escrita nem persiste credencial. A saída é sanitizada: só
+# de escrita nem persiste credencial. A configuração do scanner é só
+# a padrão do Gitleaks, gerada no job fora do alvo: .gitleaks.toml/.gitleaksignore do
+# repositório varrido e comentários gitleaks:allow no histórico não
+# podem suprimir achado. A saída é sanitizada: só
 # repositório, regra, commit e contagem — valor de segredo nunca vai
 # para log, resumo ou artefato (redaction ligada e relatório bruto
 # apagado no próprio job, sem upload).
@@ -61,10 +64,31 @@ jobs:
           tar -xzf "$arquivo_gitleaks" -C "$RUNNER_TEMP/gitleaks" gitleaks || exit 2
           relatorio="$RUNNER_TEMP/vtx-252-relatorio.json"
           log_bruto="$RUNNER_TEMP/vtx-252-gitleaks.log"
-          # Sem --log-opts, o Gitleaks examina o histórico Git completo.
+          # Supressao controlada pelo alvo nao vale nesta varredura:
+          # sem --config o Gitleaks leria (alvo)/.gitleaks.toml (e as
+          # variaveis GITLEAKS_CONFIG/GITLEAKS_CONFIG_TOML), o
+          # .gitleaksignore padrao e "." e comentarios gitleaks:allow
+          # no historico escondem achado. Configuracao explicita so
+          # com as regras padrao, ignore vazio, tudo fora do alvo.
+          config_gitleaks="$RUNNER_TEMP/vtx-252-gitleaks.toml"
+          ignore_gitleaks="$RUNNER_TEMP/vtx-252-ignore/.gitleaksignore"
+          printf '[extend]\nuseDefault = true\n' >"$config_gitleaks" || exit 2
+          mkdir -p "$RUNNER_TEMP/vtx-252-ignore" || exit 2
+          : >"$ignore_gitleaks" || exit 2
+          unset GITLEAKS_CONFIG GITLEAKS_CONFIG_TOML
+          # --log-opts repete os padroes do Gitleaks (--full-history
+          # --all) sem excluir typechange e forca patch textual de
+          # merge: .gitattributes binary/-diff, arquivo com NUL,
+          # symlink que vira arquivo e segredo introduzido so na
+          # resolucao de merge nao escondem a linha do git log -p
+          # que o scanner le; textconv/diff externo desligados.
           # A saída bruta fica em arquivo temporário e nunca é impressa:
           # só o resumo sanitizado abaixo chega ao log do run.
           "$RUNNER_TEMP/gitleaks/gitleaks" detect --no-banner --redact \
+            --config "$config_gitleaks" \
+            --gitleaks-ignore-path "$ignore_gitleaks" \
+            --ignore-gitleaks-allow --exit-code 1 \
+            --log-opts="--full-history --all --diff-filter=uxdb --diff-merges=separate --text --no-textconv --no-ext-diff" \
             --source alvo --report-format json \
             --report-path "$relatorio" >"$log_bruto" 2>&1
           codigo_gitleaks=$?
@@ -159,6 +183,9 @@ jobs:
               or int(commits) < 1
           ):
               erro("historico do alvo nao comprovado")
+          historico = set(git("rev-list", "--all").splitlines())
+          if len(historico) != int(commits) or head not in historico:
+              erro("historico do alvo nao comprovado")
 
 
           def sem_duplicada(pares):
@@ -176,6 +203,12 @@ jobs:
 
           # Relatorio ausente, vazio, corrompido ou fora do formato nao
           # vira zero achados: sem relatorio valido nao ha resultado.
+          try:
+              tamanho = caminho.stat().st_size
+          except OSError:
+              erro("relatorio do scanner ausente ou invalido")
+          if tamanho > 64 * 1024 * 1024:
+              erro("relatorio do scanner ausente ou invalido")
           try:
               bruto = caminho.read_text(encoding="utf-8")
               dados = json.loads(
@@ -198,6 +231,7 @@ jobs:
                   or not REGRA.fullmatch(regra)
                   or not isinstance(commit, str)
                   or not SHA.fullmatch(commit)
+                  or commit not in historico
               ):
                   erro("achado fora do formato sanitizado")
           if (codigo == 0) != (not achados):
@@ -238,5 +272,6 @@ jobs:
           print("resultado: nenhum vazamento encontrado")
           PY
           codigo_resumo=$?
-          rm -f "$relatorio" "$log_bruto" "$arquivo_gitleaks"
+          rm -f "$relatorio" "$log_bruto" "$arquivo_gitleaks" \
+            "$config_gitleaks" "$ignore_gitleaks"
           exit "$codigo_resumo"
