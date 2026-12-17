@@ -346,6 +346,98 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
         ):
             self.assertIn(trecho, texto)
 
+    def test_endurecimento2_identificador_numerico_e_segredo(self):
+        # Documento/telefone como numero e chave de segredo em ingles
+        # ou portugues recusam sem ecoar o valor.
+        casos = []
+        for chave, valor in (
+            ("documento", 12345678901),
+            ("documento", 12345678000199),
+            ("api_key", "valor-sintetico"),
+            ("password", "valor-sintetico"),
+            ("secret", "valor-sintetico"),
+            ("credencial", "valor-sintetico"),
+            ("whatsapp", "valor-sintetico"),
+        ):
+            registro = registro_consentido()
+            registro["acao"]["parametros"][chave] = valor
+            casos.append(registro)
+        registro = registro_consentido()
+        registro["contexto_ifc"]["elementos"][0]["propriedades"]["latitude"] = -22.1
+        casos.append(registro)
+        # Segredo colado como valor: montado em runtime, nunca literal.
+        for valor in (
+            "eyJ" + "hbGciOiJIUzI1NiJ9" + "." + "eyJzdWIiOiIxMjM0NTY3ODkwIn0"
+            + "." + "assinatura",
+            "Bearer " + "abc12345xyz",
+            "sk-" + "a1" * 12,
+        ):
+            registro = registro_consentido()
+            registro["acao"]["parametros"]["cabecalho"] = valor
+            casos.append(registro)
+        for registro in casos:
+            erros = validador.validar_registro(registro)
+            self.assertTrue(erros)
+            self.assertNotIn("12345678901", " ".join(erros))
+            self.assertNotIn("valor-sintetico", " ".join(erros))
+
+    def test_endurecimento2_ofuscacao_e_rotulos(self):
+        for texto in (
+            "Criar parede no CEP 19000-000.",
+            "Enviar para pessoa @ exemplo.test.",
+            "Enviar para pessoa(arroba)exemplo.test.",
+            "Enviar para pessoa\u200b@exemplo.test.",
+            "Empresa 12 345 678 0001 99 pediu parede.",
+            "Documento 123.456.789 00 pediu parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        # Rotulo de versao/modelo, nome de funcao e id nao sao texto
+        # livre identificavel; endpoint nao e nome de modelo.
+        for mutar in (
+            lambda r: r["consentimento"].update(versao_termo="termo do cliente"),
+            lambda r: r["metadados"].update(versao_prompt="prompt do cliente"),
+            lambda r: r["metadados"].update(modelo="api.exemplo.test/v1"),
+            lambda r: r["metadados"].update(modelo="modelo do cliente"),
+            lambda r: r["acao"].update(funcao="criar_para_cliente_exemplo"),
+            lambda r: r.update(id_registro="registro-cliente-exemplo"),
+        ):
+            registro = registro_consentido()
+            mutar(registro)
+            self.assertTrue(validador.validar_registro(registro))
+        registro = registro_consentido()
+        registro["metadados"]["modelo"] = "modelo-x/v2.1"
+        self.assertEqual(validador.validar_registro(registro), [])
+
+    def test_endurecimento2_datas_canonicas_e_futuro(self):
+        for mutar in (
+            lambda r: r["anonimizacao"].update(verificado_em="20261217"),
+            lambda r: r["anonimizacao"].update(verificado_em="2026-W51-4"),
+            lambda r: r["consentimento"].update(registrado_em="20261217"),
+            lambda r: r["metadados"].update(
+                criado_em="2099-01-01T00:00:00-03:00",
+                retencao_ate="2100-12-31",
+            ),
+            lambda r: r["acao"]["parametros"].update(comprimento_mm=10**30),
+        ):
+            registro = registro_consentido()
+            mutar(registro)
+            self.assertTrue(validador.validar_registro(registro))
+
+    def test_evidencia_endurecimento2_com_reuso(self):
+        texto = (
+            RAIZ
+            / "docs/evidencias/vtx-162-endurecimento2-validador-2026-12-17.md"
+        ).read_text(encoding="utf-8")
+        for trecho in (
+            "Declaração de reuso",
+            "parcial nomeada",
+            "documento_numerico",
+            "Produtor não mescla",
+        ):
+            self.assertIn(trecho, texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

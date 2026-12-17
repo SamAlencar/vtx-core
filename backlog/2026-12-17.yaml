@@ -645,6 +645,29 @@ tarefas:
       espaçado e RecursionError em JSON muito aninhado
       (arquivo inválido, saída 2), reproduzidos pelo revisor,
       com teste. Parcial nomeada preservada.
+      Segundo endurecimento do validador (mesma data, parcial
+      nomeada preservada, uma entrada): reverificação na main
+      4ad37a06 (único PR aberto #668 VTX-305, não duplicado;
+      produtores VTX-160/154 e frentes VTX-250/172/097 fora
+      desta área) reproduziu lacunas executáveis sem A2 —
+      CPF/CNPJ/telefone como número JSON, chave api_key/
+      password/secret/credencial/whatsapp/latitude, segredo
+      colado (JWT/Bearer/chave de acesso), CEP, e-mail
+      espaçado/com (arroba)/largura cheia/caractere invisível,
+      CPF/CNPJ com separador misto, data não canônica
+      (20261217, semana ISO), criado_em no futuro e versão de
+      termo/prompt, modelo, função e id_registro em texto
+      identificável passavam. Correções no validador e no
+      documento, testes de contrato ampliados e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-162-endurecimento2-validador-2026-12-17.md.
+      Status aguardando preservado: restante é lançamento e
+      decisão do Samuel, consentimento do advogado/VTX-160,
+      encarregado VTX-083, captura no produto após opt-in e
+      evals VTX-163. ROADMAP sem diff esperado, paridade do
+      gerador no gate qualidade. Sem A2, custo, publicação,
+      segredo ou dado real/pessoal; só sintético. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-030
     titulo: "Estimativas e planejamento"
     area: "Gestão"
