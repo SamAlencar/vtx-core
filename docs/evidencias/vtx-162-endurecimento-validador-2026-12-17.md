@@ -2,8 +2,8 @@
 
 ## Entrega
 
-Reverificação do aceite na `main` `efc69690` (preparação mesclada no PR
-#634, `merged=true` conferido pela API): esquema, consentimento,
+Reverificação do aceite na `main` `efc69690` (preparação mesclada no
+PR #634, `merged=true` conferido pela API): esquema, consentimento,
 anonimização, opt-out, retenção, curadoria/vieses, exemplo sintético e
 validador já entregues; dependências VTX-146/VTX-150 concluídas. O
 restante de ativação segue dono de Samuel/advogado/produto real (abaixo),
