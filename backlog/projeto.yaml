@@ -2043,11 +2043,24 @@ tarefas:
   - VTX-175
   notas: |
     Aceite: no vtx-core, cada pasta fica só com README-ponteiro e metadados públicos; a documentação de produto migra para o repositório correspondente, com links do INDEX/testes atualizados no mesmo pacote. VTX-175 concluída.
-    Pacote já entregue e mesclado: vtx-core PR #619 (merge 013d825e56dd768b7c4a74be1c9eb56426b47749); med-hub PR #6 (merge 05f0ab925ff07344fd8612b91441c7783616b90c); plataforma-projetos PR #11 (merge 7fa44ca01fe17df1eaf1e99fe728322e4cfbbf85). O pacote contém manifesto classificado por arquivo (23 itens: 19 documentos internos aguardando destino privado, conexoes.yaml já migrado e idêntico, 3 marcadores vazios classificados para descarte), índices nos produtos, ponteiros no core, referências atualizadas e teste contratual.
+    Pacote já entregue e mesclado: vtx-core PR #619 (merge 013d825e56dd768b7c4a74be1c9eb56426b47749); med-hub PR #6 (merge 05f0ab925ff07344fd8612b91441c7783616b90c); plataforma-projetos PR #11 (merge 7fa44ca01fe17df1eaf1e99fe728322e4cfbbf85). O pacote contém manifesto classificado por arquivo (27 itens: 23 documentos internos aguardando destino privado, conexoes.yaml já migrado e idêntico, 3 marcadores vazios classificados para descarte), índices nos produtos, ponteiros no core, referências atualizadas e teste contratual.
     Atualização executável desta entrega (PR #645): removidos os três .gitkeep vazios de plataforma-projetos, conforme manifesto; teste contratual verifica a ausência dos itens classificados para descarte. Evidência atualizada em docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md.
-    Confirmação de integração: PR #645 mesclado em 2026-12-17 às 04:30:18 America/Sao_Paulo (07:30:18Z; merge 458239d78e0f827e52c329f81b9b662fed08ac1b); CI e revisão independente concluídos. O estado continua em andamento somente pelos 19 documentos internos bloqueados pela visibilidade pública dos destinos.
-    Bloqueio nomeado, dono Samuel: os destinos SamAlencar/4medco-med-hub e SamAlencar/plataforma-projetos continuam públicos. Copiar os 19 documentos internos para eles constituiria publicação; a remoção do legado e a troca dos links/testes dependem de os destinos voltarem a privados por decisão de Samuel ou de autorização expressa de publicação. Nenhuma dessas decisões foi presumida ou executada. Sem A2, publicação, custo, segredo, dado pessoal ou mudança administrativa.
+    Confirmação de integração: PR #645 mesclado em 2026-12-17 às 04:30:18 America/Sao_Paulo (07:30:18Z; merge 458239d78e0f827e52c329f81b9b662fed08ac1b); CI e revisão independente concluídos. O estado continua em andamento somente pelos 23 documentos internos bloqueados pela visibilidade pública dos destinos.
+    Bloqueio nomeado, dono Samuel: os destinos SamAlencar/4medco-med-hub e SamAlencar/plataforma-projetos continuam públicos. Copiar os 23 documentos internos para eles constituiria publicação; a remoção do legado e a troca dos links/testes dependem de os destinos voltarem a privados por decisão de Samuel ou de autorização expressa de publicação. Nenhuma dessas decisões foi presumida ou executada. Sem A2, publicação, custo, segredo, dado pessoal ou mudança administrativa.
     ROADMAP permanece sem alteração porque o status efetivo continua em andamento; quando houver mudança que afete o ROADMAP, usar exclusivamente scripts/gerar_roadmap.py. Produtor não mescla nem revisa o próprio PR.
+    PR #680 aberto, HEAD inicial f960311d7518ea18674deb77218d210be2998a32. Endurecimento executável fail-closed: teste anterior aceitava
+    qualquer classificação conhecida, permitindo promover documento interno
+    a público sem falha. Allowlist exata 23 internos (12/11) com identidade
+    exata (repositório/origem/destino/blob_sha/bytes), uma exceção
+    conexoes.yaml com blob_sha fixo e três .gitkeep vazios; testes negativos
+    reproduzem reclassificação/substituição sintética e exigem bloqueio.
+    Destinos reconferidos pela API como públicos; migração real segue
+    bloqueada por Samuel.
+    Revisão independente: branch sincronizada em união com a main
+    c5952513ecc13b79cebb794583011b400142d37d, preservando o fingerprint
+    exato já registrado para o falso positivo JWT sintético de VTX-302;
+    nenhuma regra do Gitleaks foi afrouxada. Veredito e CI serão registrados
+    somente na HEAD final exata.
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
   fase: F9
