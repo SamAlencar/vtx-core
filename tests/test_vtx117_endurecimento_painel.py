@@ -15,7 +15,8 @@ class Vtx117EndurecimentoPainelTest(unittest.TestCase):
         trecho = mestre.split("- id: VTX-117", 1)[1].split("- id: VTX-095", 1)[0]
         self.assertIn("status: concluído", trecho)
         self.assertIn("vtx-acompanhamento PR #26", trecho)
-        self.assertIn("2a5f57984b494cd7a7268e44c76c1fe1fd842187", trecho)
+        self.assertIn("21988fd8d23bbb2797eb638505260611c2fcc42f", trecho)
+        self.assertIn("844741fd3037f6920668af26c0c4eb35c9364c23", trecho)
         self.assertIn("A2 próprio de Samuel", trecho)
 
     def test_diario_uma_entrada_da_tarefa(self) -> None:
@@ -30,7 +31,9 @@ class Vtx117EndurecimentoPainelTest(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("Declaração de reuso", evidencia)
         self.assertIn("carregar_manifesto", evidencia)
-        self.assertIn("2a5f57984b494cd7a7268e44c76c1fe1fd842187", evidencia)
+        self.assertIn("21988fd8d23bbb2797eb638505260611c2fcc42f", evidencia)
+        self.assertIn("844741fd3037f6920668af26c0c4eb35c9364c23", evidencia)
+        self.assertIn("Correção do revisor", evidencia)
         self.assertIn("A2 próprio de Samuel", evidencia)
         self.assertIn("0 concluídas", evidencia)
 
@@ -42,6 +45,9 @@ class Vtx117EndurecimentoPainelTest(unittest.TestCase):
         ids = [registro["id"] for registro in registros]
         self.assertEqual(
             ids.count("2026-12-17-vtx-117-produtor-endurecimento-painel"), 1
+        )
+        self.assertEqual(
+            ids.count("2026-12-17-vtx-117-revisor-endurecimento-painel"), 1
         )
         self.assertEqual(len(ids), len(set(ids)))
 

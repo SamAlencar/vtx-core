@@ -2091,8 +2091,7 @@ tarefas:
       true/1.0 aceitos; no metadado temporal, source com
       credencial/URL/e-mail, ids livres, timestamp não canônico e
       check de conexão não declarada com resultado falha ignorado sem
-      alerta. Correção no vtx-acompanhamento PR #26, HEAD
-      2a5f57984b494cd7a7268e44c76c1fe1fd842187 sobre main d7ae877e,
+      alerta. Correção no vtx-acompanhamento PR #26,
       reusando carregar_manifesto de gerador/conexoes.py (VTX-118) e
       endurecendo gerador/temporal.py (schema inteiro exato, ids
       VTX-115, source identificador curto, timestamp canônico com
@@ -2100,9 +2099,16 @@ tarefas:
       estrito na CLI), com 7 regressões sintéticas, contrato e
       evidência com declaração de reuso nos dois repositórios;
       29/29 testes locais dos três arquivos do painel, ruff
-      indisponível local declarado. Aguardando revisão independente
-      (produtor não revisa nem mescla; cadeia acompanhamento antes
-      do núcleo). ROADMAP sem diff: status não muda e a tarefa não
+      indisponível local declarado. Revisão independente aprovou e
+      mesclou o acompanhamento antes do núcleo: HEAD final
+      21988fd8d23bbb2797eb638505260611c2fcc42f sobre main d7ae877e, merge
+      844741fd3037f6920668af26c0c4eb35c9364c23, CI 2/2 verde nessa HEAD,
+      veredito comentário 7814341601. O revisor fechou variantes do
+      mesmo mecanismo só com sintético: id/ferramenta/escopo com
+      padrão de token que o formato de id aceita, âncora/alias YAML
+      expansivo, source temporal com padrão de credencial/documento,
+      timestamp -00:00/deslocamento implausível e leitura JSON da
+      CLI sem teto (33/33 locais após a correção). ROADMAP sem diff: status não muda e a tarefa não
       consta nele; paridade pelo gerador no gate qualidade. Sem
       A2 executada, custo, publicação, segredo, dado real ou pessoal
       ou mudança administrativa; manifestos reais vazios. Limite
