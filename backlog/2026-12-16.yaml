@@ -671,6 +671,27 @@ tarefas:
       plena pelo agendamento e primeiro run comprovado da cobertura
       contínua. ROADMAP inalterado (status efetivo pendente). Produtor
       não mescla nem revisa o próprio PR.
+      Primeiro run da cobertura contínua comprovado em seguida, em
+      2026-12-17 00:02 America/Sao_Paulo sobre a main be431a0d, em
+      docs/evidencias/vtx-302-primeiro-run-cobertura-2026-12-17.md e
+      seção 15 de docs/auditorias/exposicao-publica-classificacao.md:
+      workflow vtx-302-auditar-superficies.yml tinha zero runs; disparo
+      manual somente-leitura concluiu com sucesso (run 49964271472,
+      job auditar verde, achados vazios nos nove; amostra de 3
+      artefatos e 7 logs sem token/chave/CPF/bearer; ausência absoluta
+      não afirmada). Limite provado: alertas retornaram 403 com o
+      token do job nos nove, então o agendamento não enxerga alertas
+      abertos. Revalidação somente-leitura: nove repositórios
+      públicos, secret scanning e push protection habilitados em nove
+      de nove, só a main do vtx-core protegida. VTX-302 segue parcial
+      nomeada somente até A2 de Samuel: proteção de branch B-09 nas
+      oito branches padrão sem proteção, intenção dos quatro não
+      referenciados (acestep-runpod, percept-drive, pub-policy,
+      tek-token; só registrada, sem alteração) e token de leitura para
+      alertas no agendamento. Sem custo, segredo, dado pessoal,
+      publicação ou mudança administrativa; ROADMAP inalterado
+      (status efetivo pendente). Produtor não mescla nem revisa o
+      próprio PR.
   - id: VTX-164
     titulo: "Inventário das ferramentas Tekto para a v1 (Calc, Docs, Model)"
     area: "Domínio BIM"
