@@ -19,12 +19,18 @@ class TestMedicaoTokensByokDoc(unittest.TestCase):
             "byok_master_key",
             "persistência concorrente",
             "não comprovam persistência concorrente",
+            "referência opaca",
+            "campo extra",
+            "inequívoca",
+            "padding excessivo",
         ):
             self.assertIn(termo, texto)
 
     def test_documento_aponta_para_implementacao_e_teste(self):
         self.assertIn("export function reservarFranquia", MEDICAO.read_text(encoding="utf-8"))
         self.assertIn("export function cifrarChaveByok", BYOK.read_text(encoding="utf-8"))
+        self.assertIn("export function referenciaOpaca", MEDICAO.read_text(encoding="utf-8"))
+        self.assertIn("recusarCamposExtras", BYOK.read_text(encoding="utf-8"))
         self.assertIn("cifra e decifra", TESTE.read_text(encoding="utf-8"))
 
 

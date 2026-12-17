@@ -34,18 +34,85 @@ function inteiroNaoNegativo(valor: number, campo: string): number {
   if (!Number.isSafeInteger(valor) || valor < 0) {
     throw new RangeError(campo + " deve ser um inteiro não negativo.");
   }
-  return valor;
+  // Normaliza -0: o registro persistido nunca carrega zero negativo.
+  return valor === 0 ? 0 : valor;
 }
 
-function textoObrigatorio(valor: string, campo: string): string {
+function exigirObjeto(valor: unknown, rotulo: string): Record<string, unknown> {
+  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
+    throw new TypeError(rotulo + " é obrigatório.");
+  }
+  return valor as Record<string, unknown>;
+}
+
+/**
+ * Recusa campo fora do contrato, inclusive não enumerável ou símbolo, sem
+ * ecoar o nome do campo (que pode ser o próprio dado colado por engano).
+ * Ignorar em silêncio faria o chamador supor que o campo foi persistido ou
+ * que vincula o registro/envelope.
+ */
+export function recusarCamposExtras(
+  objeto: object,
+  permitidos: readonly string[],
+  rotulo: string,
+): void {
+  const nomes = Object.getOwnPropertyNames(objeto);
+  if (
+    Object.getOwnPropertySymbols(objeto).length > 0 ||
+    nomes.some((nome) => !permitidos.includes(nome))
+  ) {
+    throw new TypeError(rotulo + " contém campo não suportado.");
+  }
+}
+
+function documentoComDigitoValido(digitos: string): boolean {
+  // Sequência repetida é documento de fachada clássico, nunca referência.
+  if (/^(\d)\1+$/.test(digitos)) {
+    return true;
+  }
+  const numeros = digitos.split("").map(Number);
+  const digito = (base: number[], pesos: number[]): number => {
+    const soma = base.reduce((total, valor, indice) => total + valor * pesos[indice], 0);
+    const resto = soma % 11;
+    return resto < 2 ? 0 : 11 - resto;
+  };
+  if (digitos.length === 11) {
+    // CPF: pesos 10..2 e depois 11..2, com a regra (soma * 10) % 11.
+    const primeiro = (numeros.slice(0, 9).reduce((t, v, i) => t + v * (10 - i), 0) * 10) % 11;
+    const segundo = (numeros.slice(0, 10).reduce((t, v, i) => t + v * (11 - i), 0) * 10) % 11;
+    return (
+      numeros[9] === (primeiro === 10 ? 0 : primeiro) &&
+      numeros[10] === (segundo === 10 ? 0 : segundo)
+    );
+  }
+  // CNPJ: pesos 5..2,9..2 e depois 6..2,9..2.
+  return (
+    numeros[12] === digito(numeros.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) &&
+    numeros[13] === digito(numeros.slice(0, 13), [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2])
+  );
+}
+
+/**
+ * Referência opaca (UUID/código de configuração): só letras, dígitos e
+ * `._:/+-`, até 128 caracteres, aparada nas pontas. Espaço interno, `@`
+ * (e-mail), documento com dígito verificador válido, controle, bidi e
+ * invisível indicam dado pessoal ou texto livre colado por engano, que
+ * nunca entra no registro mínimo nem no AAD do envelope BYOK — em
+ * particular, NUL tornaria a junção do AAD ambígua entre contextos.
+ */
+export function referenciaOpaca(valor: string, campo: string): string {
   if (typeof valor !== "string" || valor.trim().length === 0) {
     throw new TypeError(campo + " é obrigatório.");
   }
   const texto = valor.trim();
-  // Referências são opacas (UUID/código): espaço interno indica dado pessoal
-  // ou texto livre colado por engano, que nunca entra no registro mínimo.
-  if (/\s/.test(texto)) {
+  if (texto.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._:/+-]*$/.test(texto)) {
     throw new TypeError(campo + " deve ser uma referência opaca sem espaços.");
+  }
+  const digitos = texto.replace(/[.\-/]/g, "");
+  if (/^\d{11}$/.test(digitos) || /^\d{14}$/.test(digitos)) {
+    if (documentoComDigitoValido(digitos)) {
+      throw new TypeError(campo + " deve ser uma referência opaca, não um documento.");
+    }
   }
   return texto;
 }
@@ -58,7 +125,11 @@ function timestampUtc(valor: string, campo: string): string {
     throw new TypeError(campo + " deve ser um timestamp ISO 8601 em UTC (sufixo Z).");
   }
   const [ano, mes, dia, hora, minuto, segundo] = partes.slice(1, 7).map(Number);
-  const data = new Date(Date.UTC(ano, mes - 1, dia, hora, minuto, segundo));
+  // Date.UTC mapeia anos 0..99 para 1900..1999; setUTCFullYear atômico
+  // confere a data no ano literal, inclusive 29/02 de ano bissexto antigo.
+  const data = new Date(0);
+  data.setUTCHours(hora, minuto, segundo, 0);
+  data.setUTCFullYear(ano, mes - 1, dia);
   const existe =
     data.getUTCFullYear() === ano &&
     data.getUTCMonth() === mes - 1 &&
@@ -73,9 +144,14 @@ function timestampUtc(valor: string, campo: string): string {
 }
 
 export function totalizarTokens(uso: UsoTokens): number {
+  exigirObjeto(uso, "uso de tokens");
   const entrada = inteiroNaoNegativo(uso.tokensEntrada, "tokensEntrada");
   const saida = inteiroNaoNegativo(uso.tokensSaida, "tokensSaida");
-  const cache = inteiroNaoNegativo(uso.tokensEntradaCache ?? 0, "tokensEntradaCache");
+  // Cache omitido (undefined) é zero; null é defeito do chamador, não omissão.
+  const cache = inteiroNaoNegativo(
+    uso.tokensEntradaCache === undefined ? 0 : uso.tokensEntradaCache,
+    "tokensEntradaCache",
+  );
   if (cache > entrada) {
     throw new RangeError("tokensEntradaCache não pode superar tokensEntrada.");
   }
@@ -86,28 +162,56 @@ export function totalizarTokens(uso: UsoTokens): number {
   return total;
 }
 
+const CAMPOS_REGISTRO = [
+  "execucaoId",
+  "usuarioRef",
+  "projetoRef",
+  "modeloRef",
+  "tokensEntrada",
+  "tokensSaida",
+  "tokensEntradaCache",
+  "registradoEm",
+] as const;
+
 /** Cria um registro mínimo: nunca recebe prompt, resposta, chave ou dado pessoal. */
 export function criarRegistroUso(
   entrada: Omit<RegistroUso, "tokensTotais">,
 ): RegistroUso {
-  // Chamador JavaScript pode omitir o cache apesar do tipo: normaliza para 0
-  // em vez de persistir undefined no registro.
-  const tokensEntradaCache = entrada.tokensEntradaCache ?? 0;
+  exigirObjeto(entrada, "registro de uso");
+  // Prompt/resposta/chave em campo extra é recusado, não ignorado em
+  // silêncio: quem colou o conteúdo precisa saber que ele não entra.
+  recusarCamposExtras(entrada, CAMPOS_REGISTRO, "registro de uso");
+  // Cada campo é lido uma única vez: getter que muda entre a validação e
+  // a montagem não gera registro inconsistente com o total validado.
+  const execucaoId = entrada.execucaoId;
+  const usuarioRef = entrada.usuarioRef;
+  const projetoRef = entrada.projetoRef;
+  const modeloRef = entrada.modeloRef;
+  const tokensEntrada = inteiroNaoNegativo(entrada.tokensEntrada, "tokensEntrada");
+  const tokensSaida = inteiroNaoNegativo(entrada.tokensSaida, "tokensSaida");
+  // Chamador JavaScript pode omitir o cache apesar do tipo: normaliza para
+  // zero em vez de persistir undefined; null é recusado como defeito.
+  const cacheBruto = entrada.tokensEntradaCache;
+  const tokensEntradaCache = inteiroNaoNegativo(
+    cacheBruto === undefined ? 0 : cacheBruto,
+    "tokensEntradaCache",
+  );
+  const registradoEm = entrada.registradoEm;
   const tokensTotais = totalizarTokens({
-    tokensEntrada: entrada.tokensEntrada,
-    tokensSaida: entrada.tokensSaida,
+    tokensEntrada,
+    tokensSaida,
     tokensEntradaCache,
   });
   return {
-    execucaoId: textoObrigatorio(entrada.execucaoId, "execucaoId"),
-    usuarioRef: textoObrigatorio(entrada.usuarioRef, "usuarioRef"),
-    projetoRef: textoObrigatorio(entrada.projetoRef, "projetoRef"),
-    modeloRef: textoObrigatorio(entrada.modeloRef, "modeloRef"),
-    tokensEntrada: entrada.tokensEntrada,
-    tokensSaida: entrada.tokensSaida,
+    execucaoId: referenciaOpaca(execucaoId, "execucaoId"),
+    usuarioRef: referenciaOpaca(usuarioRef, "usuarioRef"),
+    projetoRef: referenciaOpaca(projetoRef, "projetoRef"),
+    modeloRef: referenciaOpaca(modeloRef, "modeloRef"),
+    tokensEntrada,
+    tokensSaida,
     tokensEntradaCache,
     tokensTotais,
-    registradoEm: timestampUtc(entrada.registradoEm, "registradoEm"),
+    registradoEm: timestampUtc(registradoEm, "registradoEm"),
   };
 }
 
@@ -119,6 +223,7 @@ export function reservarFranquia(
   estado: EstadoFranquia,
   estimativaTokens: number,
 ): ResultadoReserva {
+  exigirObjeto(estado, "estado da franquia");
   const limiteTokens = inteiroNaoNegativo(estado.limiteTokens, "limiteTokens");
   const consumidosTokens = inteiroNaoNegativo(estado.consumidosTokens, "consumidosTokens");
   const reservadosTokens = inteiroNaoNegativo(estado.reservadosTokens, "reservadosTokens");
@@ -144,6 +249,7 @@ export function concluirReserva(
   tokensReservados: number,
   usoRealTokens: number,
 ): { estado: EstadoFranquia; pausada: boolean; excedeuReserva: boolean } {
+  exigirObjeto(estado, "estado da franquia");
   const limiteTokens = inteiroNaoNegativo(estado.limiteTokens, "limiteTokens");
   const consumidosTokens = inteiroNaoNegativo(estado.consumidosTokens, "consumidosTokens");
   const reservadosTokens = inteiroNaoNegativo(estado.reservadosTokens, "reservadosTokens");
@@ -156,14 +262,17 @@ export function concluirReserva(
   if (!Number.isSafeInteger(novoConsumo)) {
     throw new RangeError("consumo de tokens excede o inteiro seguro.");
   }
+  const restantes = reservadosTokens - reserva;
   const novoEstado = {
     limiteTokens,
     consumidosTokens: novoConsumo,
-    reservadosTokens: reservadosTokens - reserva,
+    reservadosTokens: restantes,
   };
   return {
     estado: novoEstado,
-    pausada: novoEstado.consumidosTokens + novoEstado.reservadosTokens >= limiteTokens,
+    // Forma algébrica exata de consumidos + restantes >= limite, sem soma
+    // que possa passar do inteiro seguro perto do teto.
+    pausada: novoConsumo >= limiteTokens - restantes,
     excedeuReserva: uso > reserva,
   };
 }

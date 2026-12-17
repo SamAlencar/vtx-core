@@ -2069,3 +2069,44 @@ tarefas:
       regressões (10/10 local), evidência atualizada e frequência do
       revisor. Pendência nomeada inalterada: Samuel revisar o template e
       a simulada; VTX-261 segue em andamento, não concluída.
+  - id: VTX-149
+    titulo: "Medição de tokens, franquia com pausa e chave própria (BYOK)"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Endurecimento fail-closed sobre a main d0974fd2, sem duplicar
+      produtores VTX-117/VTX-148 desta rodada, frentes ChatGPT
+      (VTX-051/160/162/083/161/282/300/285) nem revisor dedicado;
+      nenhum PR aberto no vtx-core nem no vtx-acompanhamento ao
+      despachar. Reverificação pela API: mestre já concluído
+      (fechamento PR #547 em 2026-12-16), entregável
+      knowledge/engenharia/ia/medicao-tokens-byok.md, depende de
+      VTX-148/VTX-020, ROADMAP sem a tarefa por já estar concluída e
+      nenhuma decisão nova; limites restantes são do produto adotante
+      (adaptador real de usage, persistência transacional/RLS,
+      entitlement Premium, vault/KMS/rotação). Restante executável
+      real encontrado e entregue: sondagem adversarial sintética
+      reproduziu fail-open no domínio mesclado — NUL em referência
+      tornava o AAD ambíguo entre contextos distintos, referência
+      opaca aceitava e-mail, documento com dígito válido, controle,
+      bidi, invisível e texto sem teto, getter gerava registro
+      inconsistente/negativo com o total validado, campo extra era
+      ignorado em registro/envelope e ecoado no erro do contexto, e
+      base64 aceitava padding excessivo. Correção nos mesmos módulos
+      medicao.ts/chaves-byok.ts (referenciaOpaca com formato/teto
+      reutilizada pelo BYOK, AAD inequívoco e compatível para
+      referências válidas, campo extra recusado sem ecoar, leitura
+      única por campo, base64 canônica sem padding excessivo, chave
+      do provedor sem controle interno), regressões Vitest sintéticas,
+      guia reconciliado, template web-next 2.1.1, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-149-endurecimento-aad-registro-2026-12-17.md
+      e frequência do produtor. Sondagem e harness Node locais
+      verdes (34 asserções); ruff indisponível local e
+      Vitest/typecheck/suíte completa só no CI (declarado). ROADMAP
+      sem diff porque status, título e entregável não mudam (paridade
+      do gerador no gate qualidade). Sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; só sintético. Produtor não revisa nem mescla o
+      próprio PR; branch congelada após abrir.

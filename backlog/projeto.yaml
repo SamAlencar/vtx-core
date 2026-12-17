@@ -1574,6 +1574,23 @@ tarefas:
     transacional/RLS, entitlement Premium operacional e
     vault/KMS/rotação são do produto adotante. Sem A2 novo, custo,
     conta, segredo, dado pessoal ou publicação.
+    Endurecimento em 2026-12-17 sobre a main d0974fd2 (tarefa já
+    concluída; status mantido): sondagem adversarial sintética
+    reproduziu fail-open no domínio mesclado — NUL em referência
+    tornava o AAD ambíguo entre contextos (envelope de um contexto
+    decifrava em outro), referência opaca aceitava e-mail, documento,
+    controle, bidi, invisível e texto sem teto, getter gerava registro
+    inconsistente com o total validado, campo extra era ignorado em
+    registro/envelope (e ecoado no erro do contexto) e base64 aceitava
+    padding excessivo. Correção nos mesmos módulos: referenciaOpaca
+    com formato/teto reutilizada pelo BYOK (AAD inequívoco e compatível
+    para referências válidas), campo extra recusado sem ecoar,
+    leitura única por campo, base64 canônica sem padding excessivo e
+    chave do provedor sem controle interno; guia, template web-next
+    2.1.1 e evidência em
+    docs/evidencias/vtx-149-endurecimento-aad-registro-2026-12-17.md.
+    Limites do produto adotante inalterados. Sem A2 novo, custo, conta,
+    segredo, dado pessoal ou publicação.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-150
