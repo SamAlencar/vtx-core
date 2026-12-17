@@ -827,3 +827,40 @@ tarefas:
       custo, conta, segredo, dado pessoal ou publicação nova.
       Produtor não mescla nem revisa o próprio PR; ordem da cadeia:
       med-hub PR #7 antes da reconciliação no núcleo.
+  - id: VTX-091
+    titulo: "Interface web: atividade dos agentes e handoffs"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Restante executável sem A2
+      entregue inteiro no SamAlencar/vtx-acompanhamento PR #17, HEAD
+      0962c41f sobre a main 0a030542, CI preview-and-generator-tests
+      success nessa HEAD exata (run 49997222976), aguardando revisão
+      independente (produtor não mescla nem revisa): fonte operacional
+      em gerador/atividade.py derivando eventos status_registrado dos
+      diários do backlog (allowlist sem notas livres, data com
+      granularidade de dia sem hora inventada, status fora do enum
+      como null contado na cobertura) e handoffs somente por payload
+      declarado no knowledge/processos/handoff.schema.json
+      (schema_version 1, campos estritos) via --handoffs-json; sem
+      arquivo, cobertura handoffs_estado nao_fornecidos (ausência de
+      fonte não é zero handoffs, nada inferido de diário ou PR).
+      Seção atividade no JSON privado e por repositório no catálogo
+      VTX-097, validação fail-closed reusando padrões do gerador
+      VTX-089, contrato docs/contrato-atividade-handoffs.md, exemplo
+      sintético gerador/handoffs.synthetic.json, 10 testes novos
+      (suíte do acompanhamento 101/101 local) e ensaio somente-leitura
+      sobre mestre+diário de 2026-12-17 com 23 eventos derivados e 0
+      sem status válido, sem dado real versionado. Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-091-fonte-operacional-2026-12-17.md e teste
+      de contrato tests/test_vtx091_fonte_operacional.py. Ruff
+      indisponível no ambiente do produtor (declarado; CI integral na
+      HEAD exata). Falta a VTX-096 (Access/Cloudflare, publicação
+      protegida e teste negativo sem login, dono Samuel) e a
+      alimentação com dado real atrás do Access para fechar; tela
+      continua só com fixture sintética. ROADMAP sem diff esperado
+      (status, título e entregável inalterados), paridade do gerador a
+      conferir na revisão. Sem A2 executada, custo, publicação,
+      segredo, dado real/pessoal ou mudança administrativa.

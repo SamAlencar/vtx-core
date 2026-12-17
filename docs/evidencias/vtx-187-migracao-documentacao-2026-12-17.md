@@ -167,3 +167,16 @@ frequência inválido: o id do revisor colidia com o do revisor da
 rodada anterior da VTX-187; o revisor renomeou o próprio registro
 para `2026-12-17-vtx-187-revisor-descarte-marcadores`. VTX-187
 segue parcial nomeada pelo bloqueio de Samuel acima.
+
+## Sincronização do revisor pós-VTX-091
+
+A HEAD `bf9009c9` tinha CI 22/22 verde e veredito registrado, mas a
+`main` avançou com o merge do PR #646 (VTX-091, merge `cf02e035`)
+antes do merge deste PR. O revisor independente sincronizou com a
+`main` atual por união de diário, mestre e frequência sem reversão
+(VTX-062 e VTX-091 preservadas, arquivos novos da VTX-091 incluídos,
+frequência desta sincronização registrada), sem ampliar o escopo e
+sem editar o ROADMAP, cujo status efetivo não mudou. O veredito
+anterior fica supersedido pelo veredito na HEAD final exata desta
+sincronização. VTX-187 segue parcial nomeada pelo bloqueio de Samuel
+acima.
