@@ -211,7 +211,7 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             len(documentos) - len(pendentes),
             len(pendentes),
         )
-        self.assertEqual(contagem, (142, 131, 11))
+        self.assertEqual(contagem, (143, 132, 11))
         for referencia in item["referencias"]:
             self.assertTrue((RAIZ / referencia).is_file(), referencia)
         roteamento = json.loads(
@@ -222,7 +222,7 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
         indice = (RAIZ / "knowledge/INDEX.md").read_text(encoding="utf-8")
         self.assertIn("(engenharia/ia/dataset-fine-tuning.md)", indice)
         self.assertIn("VTX-162, aguardando", indice)
-        self.assertIn("| 124 | [Dataset de fine-tuning", indice)
+        self.assertIn("| 125 | [Dataset de fine-tuning", indice)
         numeros = [
             int(linha.split("|")[1])
             for linha in indice.splitlines()
@@ -254,7 +254,7 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
         for trecho in (
             "Declaração de reuso",
             "parcial nomeada",
-            "142 registros, 131 completos, 11 pendentes, 0 sem registro",
+            "143 registros, 132 completos, 11 pendentes, 0 sem registro",
             "Produtor não mescla",
         ):
             self.assertIn(trecho, texto)

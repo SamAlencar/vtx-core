@@ -29,12 +29,12 @@ e esta evidência).
 ## Catálogo, roteamento e índice
 
 - `knowledge/catalogo.yaml`: +1 registro `experimental`, desenvolvimento,
-  sob demanda (142 registros, 131 completos, 11 pendentes, 0 sem registro);
+  sob demanda (143 registros, 132 completos, 11 pendentes, 0 sem registro);
   contagens históricas dos testes do catálogo atualizadas no mesmo pacote.
 - `knowledge/roteamento.json`: exclusão justificada em `fora_roteamento`
   (captura em preparação, aguardando lançamento e decisão do Samuel;
   roteamento próprio nasce na ativação).
-- `knowledge/INDEX.md`: linha de intenção e documento 124 (parcial).
+- `knowledge/INDEX.md`: linha de intenção e documento 125 (parcial).
 - ROADMAP: status, título e entregável inalterados, sem diff esperado;
   paridade do gerador (`scripts/gerar_roadmap.py`) a conferir na revisão.
 

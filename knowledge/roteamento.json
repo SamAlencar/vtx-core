@@ -1567,6 +1567,10 @@
       "motivo": "Programa alpha VTX-161 em preparação, aguardando validação comercial e decisão do Samuel; descoberta pelo INDEX, roteamento próprio nasce na ativação."
     },
     {
+      "caminho": "knowledge/engenharia/paginas-publicas-seo.md",
+      "motivo": "Páginas públicas de portfólio VTX-158 em preparação, aguardando validação comercial e decisão do Samuel; descoberta pelo INDEX, roteamento próprio nasce na ativação."
+    },
+    {
       "caminho": "knowledge/engenharia/ia/dataset-fine-tuning.md",
       "motivo": "Dataset de fine-tuning VTX-162 em preparação, aguardando lançamento e decisão do Samuel; descoberta pelo INDEX, roteamento próprio nasce na ativação da captura."
     }

@@ -2541,6 +2541,23 @@ documentos:
       - knowledge/processos/fluxos/entrevista-cliente.md
       - knowledge/processos/metricas-software-house.md
       - docs/evidencias/vtx-161-programa-alpha-2026-12-17.md
+  - caminho: knowledge/engenharia/paginas-publicas-seo.md
+    tipo: guia
+    maturidade: experimental
+    proprietario: agente-orquestrador
+    revisado_em: "2026-12-17"
+    revisar_em_dias: 90
+    evidencia: "VTX-158 parcial nomeada em 2026-12-17: pacote de preparação de páginas públicas de portfólio com SEO entregue com teste de contrato tests/test_vtx158_paginas_publicas_seo.py e evidência em docs/evidencias/vtx-158-paginas-publicas-seo-2026-12-17.md. Experimental porque nenhuma página real foi publicada: ativação, dono, conteúdo e validação comercial seguem pendentes com o Samuel e os clientes."
+    uso:
+      classe: operacional
+      carga: sob_demanda
+      criterio: "Preparação de página pública de portfólio com SEO: checklist técnico, página-modelo sintética, visualizador leve, acessibilidade e revisão de publicidade pela ética profissional."
+      quando: "Ao preparar ou publicar página pública de portfólio, após decisão comercial do Samuel."
+      nao_carregar_por_padrao: "Não carregar fora da preparação/publicação de portfólio; estar no catálogo não autoriza publicação, uso de dado real ou promessa comercial."
+    referencias:
+      - knowledge/processos/fluxos/site-landing-page.md
+      - knowledge/tecnologia/frontend-web.md
+      - docs/evidencias/vtx-158-paginas-publicas-seo-2026-12-17.md
   - caminho: knowledge/engenharia/ia/dataset-fine-tuning.md
     tipo: guia
     maturidade: experimental
