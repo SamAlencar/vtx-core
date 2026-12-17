@@ -4,9 +4,9 @@
 
 Aplicação da descoberta em etapas ao piloto `plataforma-projetos`, sem preencher respostas em nome de Samuel:
 
-- `projects/plataforma-projetos/docs/concepcao-ui/descoberta-etapas.json`: configuração específica do piloto; seis perguntas curtas de triagem e estrutura das etapas posteriores mantida como scaffold não aprovado.
-- `projects/plataforma-projetos/docs/concepcao-ui/README.md`: objetivo, conceito UX, critério de saída e instruções para abrir o formulário, preencher e exportar JSON/Markdown.
-- `projects/plataforma-projetos/docs/concepcao-ui/exemplo-sintetico-etapa1.md`: exemplo fictício separado e explicitamente rotulado.
+- `docs/concepcao-ui/plataforma-projetos/descoberta-etapas.json`: configuração específica do piloto; seis perguntas curtas de triagem e estrutura das etapas posteriores mantida como scaffold não aprovado.
+- `docs/concepcao-ui/plataforma-projetos/README.md`: objetivo, conceito UX, critério de saída e instruções para abrir o formulário, preencher e exportar JSON/Markdown.
+- `docs/concepcao-ui/plataforma-projetos/exemplo-sintetico-etapa1.md`: exemplo fictício separado e explicitamente rotulado.
 - `tests/test_vtx051_triagem_etapa1.py`: contrato da configuração e execução de CLI do gerador oficial em diretório temporário.
 
 ## Reuso declarado
@@ -32,3 +32,19 @@ O status da VTX-051 permanece `em andamento`; não se altera o conjunto de depen
 Sem nova A2, custo, publicação, contato com projetistas, segredo ou dado real. Produtor não mescla nem revisa o próprio PR. Revisão independente deve emitir veredito na HEAD exata após CI.
 
 Não duplica VTX-158, VTX-162, VTX-203, VTX-252 ou VTX-094.
+
+## Correção do revisor independente (CI vermelho na HEAD do produtor)
+
+A HEAD do produtor reprovou em `unittest` (3 falhas): o pacote estava em
+`projects/plataforma-projetos/docs/concepcao-ui/`, área legada onde só
+documentação `.md` e diagrama são permitidos
+(`test_isolamento_clientes`) e todo arquivo precisa constar do manifesto
+de migração da VTX-187 (`test_vtx187_migracao`); além disso, a asserção do
+teste do exemplo sintético colidia com a frase "arquivo de respostas
+reais" do próprio exemplo. O revisor relocou o pacote, sem mudar conteúdo
+nem escopo, para `docs/concepcao-ui/plataforma-projetos/` (fora do legado
+`projects/`), ajustou a frase do exemplo para "arquivo de respostas do
+cliente" e reforçou a asserção, e sincronizou com a `main` após o merge
+do PR #631 (VTX-252) por união de diário, mestre e frequência, sem
+reversão. Nenhuma resposta foi preenchida em nome de Samuel; a parcial
+nomeada permanece: etapas 2 e 3 só depois das respostas reais dele.

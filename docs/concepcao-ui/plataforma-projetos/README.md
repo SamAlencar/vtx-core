@@ -15,8 +15,8 @@ Divulgação progressiva / funil de perguntas: primeiro escolhas simples (sim/n�
 Na raiz do repositório `SamAlencar/vtx-core`:
 
 ```bash
-python scripts/formulario_concepcao_ui.py projects/plataforma-projetos/docs/concepcao-ui/descoberta-etapas.json --validar
-python scripts/formulario_concepcao_ui.py projects/plataforma-projetos/docs/concepcao-ui/descoberta-etapas.json --etapa triagem --saida projects/plataforma-projetos/docs/concepcao-ui/etapa-1-triagem.html
+python scripts/formulario_concepcao_ui.py docs/concepcao-ui/plataforma-projetos/descoberta-etapas.json --validar
+python scripts/formulario_concepcao_ui.py docs/concepcao-ui/plataforma-projetos/descoberta-etapas.json --etapa triagem --saida docs/concepcao-ui/plataforma-projetos/etapa-1-triagem.html
 ```
 
 1. Abra `etapa-1-triagem.html` no navegador.

@@ -382,6 +382,45 @@ tarefas:
       Sem A2 executado, custo, publicação, convite, contato com
       projetista, segredo ou dado real/pessoal. Produtor não
       mescla nem revisa o próprio PR.
+  - id: VTX-252
+    titulo: "Varredura de segredos no histórico completo"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) pela rota CI, sobre a main
+      c7da43d0 do vtx-core, sem PR aberto no início e sem duplicar
+      VTX-158/162/051/203. O histórico do vtx-core já estava varrido
+      (Gitleaks 8.30.1, fetch-depth: 0, sem vazamentos). Faltavam
+      SamAlencar/vtx-acompanhamento, SamAlencar/plataforma-projetos,
+      SamAlencar/4medco-med-hub e SamAlencar/painel-central, públicos
+      temporariamente com secret scanning e push protection
+      habilitados. Bloqueio respeitado: clones locais da tentativa
+      anterior foram sinalizados por verificação de segurança do
+      sistema e não foram processados (sem git, código, testes ou
+      scanner dentro deles); nenhuma varredura local foi executada e
+      nenhuma ausência de segredos nos quatro é reivindicada.
+      Entregue o mecanismo no CI do GitHub:
+      .github/workflows/vtx-252-varredura-historico.yml somente
+      manual (workflow_dispatch), permissões mínimas contents: read,
+      matriz exata dos quatro repositórios com fail-fast desligado,
+      checkout fixado por SHA com fetch-depth: 0 e sem credencial
+      persistida, Gitleaks 8.30.1 com SHA-256 fixado e conferido
+      antes de extrair, detect --redact sem --log-opts sobre o
+      histórico completo e saída sanitizada (só
+      repositório/regra/commit/contagem; relatório e log brutos
+      apagados no job, sem artefato). Teste de contrato
+      tests/test_vtx252_varredura_historico.py, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-252-varredura-historico-ci-2026-12-17.md e
+      plano atualizado. Pendências nomeadas: disparo pós-merge e
+      relatório sanitizado dos resultados em rodada seguinte da
+      coordenação; escopo de repositórios de clientes é decisão de
+      Samuel; rotação de eventual achado é A2 dele. ROADMAP sem
+      mudança de status/contagem, só pelo gerador (paridade no gate
+      de CI). Sem A2 executada, custo, publicação, segredo, dado
+      pessoal ou mudança administrativa. Produtor não mescla nem
+      revisa o próprio PR.
   - id: VTX-051
     titulo: "Projeto piloto: execução do fluxo completo"
     area: "Validação"
@@ -391,7 +430,7 @@ tarefas:
       Continuação parcial em 2026-12-17: aplicada a descoberta em etapas
       ao piloto plataforma-projetos sem responder pelo cliente. Pacote da
       etapa 1 preparado em
-      projects/plataforma-projetos/docs/concepcao-ui/: configuração JSON
+      docs/concepcao-ui/plataforma-projetos/: configuração JSON
       específica da triagem (seis perguntas curtas), instruções de
       preenchimento/geração, exemplo sintético separado e rotulado e teste
       de contrato que executa scripts/formulario_concepcao_ui.py e verifica

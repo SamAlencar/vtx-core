@@ -1,0 +1,143 @@
+name: vtx-252-varredura-historico
+
+# VTX-252: varredura de segredos no histórico completo dos quatro
+# repositórios que faltam (o vtx-core já foi varrido no CI principal).
+# Somente leitura e somente disparo manual: nenhum agendamento, nenhum
+# segredo configurado, nenhuma escrita em repositório algum. Os quatro
+# alvos estão públicos temporariamente, então o checkout não usa token
+# de escrita nem persiste credencial. A saída é sanitizada: só
+# repositório, regra, commit e contagem — valor de segredo nunca vai
+# para log, resumo ou artefato (redaction ligada e relatório bruto
+# apagado no próprio job, sem upload).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vtx-252-varredura-historico
+  cancel-in-progress: false
+
+jobs:
+  varrer:
+    name: Varrer histórico de ${{ matrix.repositorio }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repositorio: SamAlencar/vtx-acompanhamento
+          - repositorio: SamAlencar/plataforma-projetos
+          - repositorio: SamAlencar/4medco-med-hub
+          - repositorio: SamAlencar/painel-central
+    steps:
+      # fetch-depth: 0 traz o histórico completo (todas as branches e
+      # tags), não só o commit da ponta.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repositorio }}
+          path: alvo
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instalar Gitleaks fixado e varrer o histórico completo
+        env:
+          REPOSITORIO_ALVO: ${{ matrix.repositorio }}
+          GITLEAKS_VERSION: "8.30.1"
+          # SHA-256 publicado para gitleaks_8.30.1_linux_x64.tar.gz
+          # (linux/amd64), o mesmo já fixado no workflow principal.
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          set -uo pipefail
+          arquivo_gitleaks="$RUNNER_TEMP/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o "$arquivo_gitleaks" || exit 2
+          echo "${GITLEAKS_SHA256}  $arquivo_gitleaks" | sha256sum --check --strict || exit 2
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$arquivo_gitleaks" -C "$RUNNER_TEMP/gitleaks" gitleaks || exit 2
+          relatorio="$RUNNER_TEMP/vtx-252-relatorio.json"
+          log_bruto="$RUNNER_TEMP/vtx-252-gitleaks.log"
+          # Sem --log-opts, o Gitleaks examina o histórico Git completo.
+          # A saída bruta fica em arquivo temporário e nunca é impressa:
+          # só o resumo sanitizado abaixo chega ao log do run.
+          "$RUNNER_TEMP/gitleaks/gitleaks" detect --no-banner --redact \
+            --source alvo --report-format json \
+            --report-path "$relatorio" >"$log_bruto" 2>&1
+          codigo_gitleaks=$?
+          REPOSITORIO_ALVO="$REPOSITORIO_ALVO" \
+          RELATORIO="$relatorio" \
+          CODIGO_GITLEAKS="$codigo_gitleaks" \
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          from collections import Counter
+          from pathlib import Path
+
+          repo = os.environ["REPOSITORIO_ALVO"]
+          codigo = int(os.environ["CODIGO_GITLEAKS"])
+          caminho = Path(os.environ["RELATORIO"])
+
+          def git(*args: str) -> str:
+              resultado = subprocess.run(
+                  ["git", "-C", "alvo", *args],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              return resultado.stdout.strip() if resultado.returncode == 0 else "?"
+
+          commits = git("rev-list", "--all", "--count")
+          head = git("rev-parse", "HEAD")
+
+          achados = []
+          if caminho.is_file() and caminho.stat().st_size > 0:
+              try:
+                  dados = json.loads(caminho.read_text(encoding="utf-8"))
+              except (OSError, ValueError):
+                  dados = None
+              if isinstance(dados, list):
+                  achados = dados
+
+          # Sanitização: só regra, commit e contagem. Secret, Match,
+          # arquivo e linha do relatório bruto nunca são impressos.
+          grupos = Counter(
+              (str(a.get("RuleID", "?")), str(a.get("Commit", "?")))
+              for a in achados
+              if isinstance(a, dict)
+          )
+          print(f"repositorio: {repo}")
+          print(f"head: {head}")
+          print(f"commits no historico: {commits}")
+          print(f"achados: {len(achados)}")
+          for (regra, commit), contagem in sorted(grupos.items()):
+              print(f"achado regra={regra} commit={commit} contagem={contagem}")
+
+          resumo = os.environ.get("GITHUB_STEP_SUMMARY")
+          if resumo:
+              with open(resumo, "a", encoding="utf-8") as fh:
+                  fh.write(f"## VTX-252 — {repo}\n\n")
+                  fh.write(f"- head: `{head}`\n")
+                  fh.write(f"- commits no histórico: {commits}\n")
+                  fh.write(f"- achados: {len(achados)}\n")
+                  for (regra, commit), contagem in sorted(grupos.items()):
+                      fh.write(
+                          f"- regra `{regra}` commit `{commit}`: {contagem}\n"
+                      )
+
+          if codigo not in (0, 1):
+              print(f"erro do scanner: codigo={codigo} (sem log bruto)")
+              sys.exit(2)
+          if achados or codigo == 1:
+              print("resultado: achados presentes; rotacao e decisao A2")
+              sys.exit(1)
+          print("resultado: nenhum vazamento encontrado")
+          PY
+          codigo_resumo=$?
+          rm -f "$relatorio" "$log_bruto" "$arquivo_gitleaks"
+          exit "$codigo_resumo"

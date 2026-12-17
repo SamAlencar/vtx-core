@@ -1,7 +1,7 @@
 # Exemplo sintético — NÃO É RESPOSTA DE SAMUEL
 
 Este exemplo é fictício e separado do formulário de resposta. Não copiar
-para o arquivo de respostas reais nem usar para gerar a etapa 2 do piloto.
+para o arquivo de respostas do cliente nem usar para gerar a etapa 2 do piloto.
 
 | Pergunta | Resposta fictícia |
 |---|---|

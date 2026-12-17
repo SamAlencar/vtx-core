@@ -15,7 +15,7 @@ from scripts.formulario_concepcao_ui import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-PASTA = ROOT / "projects/plataforma-projetos/docs/concepcao-ui"
+PASTA = ROOT / "docs/concepcao-ui/plataforma-projetos"
 CONFIG = PASTA / "descoberta-etapas.json"
 EXEMPLO = PASTA / "exemplo-sintetico-etapa1.md"
 
@@ -82,6 +82,7 @@ class TestVTX051TriagemEtapa1(unittest.TestCase):
         texto = EXEMPLO.read_text(encoding="utf-8")
         self.assertIn("NÃO É RESPOSTA DE SAMUEL", texto)
         self.assertIn("fictício", texto)
+        self.assertIn("Não copiar", texto)
         self.assertNotIn("respostas reais", texto.lower())
 
 
