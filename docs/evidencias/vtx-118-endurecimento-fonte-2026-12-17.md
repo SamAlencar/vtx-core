@@ -86,9 +86,8 @@ Reuso: fonte operacional e descarte de `segredo_ref` (PR #18),
 recusa de chave duplicada (PR #22), schema VTX-115 (teto do escopo),
 unittest, `node:test`, padrões de validação do gerador e validador
 web já existentes e workflows CI existentes. Nenhuma dependência,
-biblioteca, skill ou ferramenta externa nova. Nenhuma
-dependência, biblioteca, skill ou ferramenta externa nova; nenhum
-manifesto real lido ou versionado.
+biblioteca, skill ou ferramenta externa nova; nenhum manifesto real
+lido ou versionado.
 
 ## Limites e pendências nomeadas
 
@@ -98,3 +97,8 @@ protegida/teste negativo sem login são da VTX-096 (dono Samuel),
 após a concepção etapa 2 da plataforma de acompanhamento. Até lá a
 prévia pública mostra somente a fixture sintética e o estado
 exibido é declarativo, não medição de saúde.
+
+
+## Sincronização em união desta reconciliação
+
+A main do núcleo avançou de `7ac44e9a` para `78134e593fc1cdac00a7b148e4e29d1db4b307fe` com três commits, incluindo #688/VTX-091. A branch deste PR foi sincronizada por merge commit `c4fce8ee5b37168e0a0cb57e5955f264203586be`, com pais na HEAD produtora e na main atual; os blocos VTX-091 do mestre/diário e seus registros de frequência foram preservados, junto dos registros VTX-118. Nenhuma alteração em `knowledge/ROADMAP.md`; a paridade continua verificada pelo gate do gerador oficial.
