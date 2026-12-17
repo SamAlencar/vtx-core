@@ -20,6 +20,12 @@ EVIDENCIA = (
     / "evidencias"
     / "vtx-302-cobertura-logs-artefatos-2026-12-16.md"
 )
+EVIDENCIA_PRIMEIRO_RUN = (
+    RAIZ
+    / "docs"
+    / "evidencias"
+    / "vtx-302-primeiro-run-cobertura-2026-12-17.md"
+)
 
 REPOSITORIOS = (
     "SamAlencar/vtx-core",
@@ -34,6 +40,7 @@ class TestExposicaoPublicaVtx302(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.relatorio = RELATORIO.read_text(encoding="utf-8")
         cls.evidencia = EVIDENCIA.read_text(encoding="utf-8")
+        cls.primeiro_run = EVIDENCIA_PRIMEIRO_RUN.read_text(encoding="utf-8")
 
     def test_quatro_repositorios_inventariados(self) -> None:
         for repo in REPOSITORIOS:
@@ -68,6 +75,36 @@ class TestExposicaoPublicaVtx302(unittest.TestCase):
         self.assertIn(
             "vtx-302-cobertura-logs-artefatos-2026-12-16.md", self.relatorio
         )
+
+
+    def test_primeiro_run_comprovado_sem_alerta_visivel(self) -> None:
+        for termo in (
+            "49964271472",
+            "zero runs",
+            "achados do auditor",
+            "403",
+            "abertos: null",
+            "token de leitura",
+            "ausência absoluta não é afirmada",
+        ):
+            self.assertIn(termo, self.primeiro_run)
+        self.assertIn(
+            "vtx-302-primeiro-run-cobertura-2026-12-17.md", self.relatorio
+        )
+
+    def test_pendencias_a2_nomeadas_com_dono(self) -> None:
+        for termo in (
+            "B-09",
+            "oito branches",
+            "acestep-runpod",
+            "percept-drive",
+            "pub-policy",
+            "tek-token",
+            "dono: Samuel, A2",
+            "parcial nomeada",
+        ):
+            self.assertIn(termo, self.primeiro_run)
+        self.assertNotIn("VTX-302 concluída", self.primeiro_run)
 
 
 if __name__ == "__main__":

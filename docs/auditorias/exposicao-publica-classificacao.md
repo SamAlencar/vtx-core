@@ -244,3 +244,30 @@ branch (B-09), intenção dos repositórios não referenciados, token de
 leitura para cobertura plena pelo agendamento e o primeiro run
 comprovado da cobertura contínua. ROADMAP não muda enquanto o status
 efetivo continuar pendente.
+
+## 15. Primeiro run da cobertura contínua e revalidação (2026-12-17)
+
+Rodada completa em
+[evidência VTX-302 do primeiro run](../evidencias/vtx-302-primeiro-run-cobertura-2026-12-17.md).
+O workflow `vtx-302-auditar-superficies.yml`, que tinha zero runs, foi
+disparado manualmente na `main` `be431a0d` e concluiu com sucesso
+(run `49964271472`, job `auditar` verde, achados `[]` nos nove
+repositórios; amostra de 3 artefatos e 7 logs sem
+token/chave/CPF/bearer e sem atribuição não mascarada; ausência
+absoluta não é afirmada). O run também provou o limite do token do
+job: endpoints de alertas retornaram 403 nos nove repositórios
+(`abertos: null`), então o agendamento não enxerga alertas abertos —
+cobertura plena segue exigindo token de leitura próprio (A2).
+
+Revalidação somente-leitura dos nove repositórios públicos do owner:
+secret scanning e push protection habilitados em nove de nove
+(A2-2026-006/A2-2026-007); só a `main` do `vtx-core` tem proteção de
+branch — B-09 segue aberto nas outras oito branches padrão. Os quatro
+não referenciados (`acestep-runpod`, `percept-drive`, `pub-policy` com
+Pages, `tek-token`) seguem públicos com intenção não registrada, só
+registrada aqui sem alteração. A VTX-302 permanece parcial nomeada
+somente até as decisões A2 de Samuel: proteção de branch B-09,
+intenção dos quatro não referenciados e token de leitura para alertas
+no agendamento. Nenhuma visibilidade, permissão, proteção, publicação
+ou segredo foi alterado; ROADMAP não muda enquanto o status efetivo
+continuar pendente.
