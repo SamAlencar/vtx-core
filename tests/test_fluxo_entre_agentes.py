@@ -240,10 +240,6 @@ class TestFrequenciaAcessoVTX076(unittest.TestCase):
         self.assertIn("VTX-087", readme)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestFechamentoVTX010(unittest.TestCase):
     """VTX-010: fechamento do SOP sem apagar VTX-227/VTX-250."""
 
@@ -300,3 +296,7 @@ class TestFechamentoVTX010(unittest.TestCase):
         self.assertEqual(status("VTX-250"), "em andamento")
         diario = (ROOT / "backlog/2026-12-16.yaml").read_text(encoding="utf-8")
         self.assertEqual(diario.count("- id: VTX-010"), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
