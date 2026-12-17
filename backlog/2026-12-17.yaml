@@ -1343,6 +1343,15 @@ tarefas:
       sobrebloquear token_count, chave_primaria/pública, prosa
       bearer/basic authentication nem URL de exemplo. VTX-302 segue
       parcial nomeada, pendências A2 de Samuel inalteradas.
+      Continuidade da revisão independente corrigiu o CI vermelho
+      da HEAD 0dfec666 sem ampliar escopo: fixture de runs com
+      total_count coerente com a página (unittest verde nos dois
+      arquivos da tarefa, reproduzido localmente) e Gitleaks na
+      fonte/união exata (teste VTX-081 montando os valores
+      sintéticos em tempo de execução e fingerprints exatos do
+      conjunto VTX-081 unidos aos do PR #701 no .gitleaksignore,
+      sem gitleaks:allow nem regra afrouxada). VTX-302 segue
+      parcial nomeada, pendências A2 de Samuel inalteradas.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"

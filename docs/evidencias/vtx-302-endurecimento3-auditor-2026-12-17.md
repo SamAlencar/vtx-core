@@ -118,3 +118,32 @@ o helper `custom.github-vtx` da coordenação para as leituras e as
 evidências anteriores da VTX-302 como base. Nenhum código novo de
 auditoria foi criado; o pacote endurece o auditor existente e
 adiciona teste, evidência, seção no relatório e reconciliação.
+
+## Correção do revisor (continuidade, CI vermelho)
+
+A HEAD `0dfec666` ficou vermelha em `unittest`/`qualidade`/
+`ci-required`. Causas e correções, sem ampliar escopo:
+
+- `unittest`: a fixture antiga de
+  `tests/test_auditar_superficies_publicas.py` declarava
+  `total_count: 7` com um único run na página; com o contrato
+  fail-closed de runs divergente da página, a amostra de logs
+  saía vazia (`IndexError`). A fixture passa a declarar
+  `total_count: 1`, coerente com a página devolvida; o auditor
+  não foi afrouxado. Reproduzido localmente antes (36 testes,
+  1 erro) e verde depois nos dois arquivos da tarefa.
+- `qualidade`/Gitleaks: a varredura examina todas as refs e os
+  2 achados restantes são o conjunto sintético VTX-081
+  (`generic-api-key` em `tests/test_vtx081_skills_arsenal.py`,
+  valores já mesclados no PR #692 e readicionados pelo commit de
+  restauração da sincronização do PR #696). Correção na fonte e
+  na união exata: o teste VTX-081 passa a montar os dois valores
+  em tempo de execução (valor exato preservado) e o
+  `.gitleaksignore` ganha os fingerprints exatos desse conjunto,
+  unindo-se aos do próprio PR #701. Sem `gitleaks:allow`, sem
+  afrouxar regra, nenhum segredo real.
+
+VTX-302 segue parcial nomeada; pendências A2 de Samuel
+inalteradas (B-09, intenção dos quatro não referenciados e token
+de leitura para alertas). Ruff indisponível local (declarado);
+CI integral na HEAD final exata decide.
