@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.11.0 — 2026-12-17
+
+- Limpeza física de órfãos VTX-154: `src/armazenamento/limpeza-orfaos.ts` planeja candidatos a partir de snapshots injetados (dry-run por padrão; retenção mínima de 2h15 alinhada ao teto de upload de 2h + margem de confirmação, padrão de 24h; lote até 1.000) e executa a remoção somente com confirmação explícita pela dependência do backend `service_role`, de forma idempotente e fail-closed. Execução real e persistência continuam pendentes do projeto Supabase de desenvolvimento.
+
 ## 1.10.0 — 2026-12-15
 
 - Upload assinado Supabase habilitado com teto de 2 horas (decisão de Samuel em 2026-12-15): emissão pelo cliente privilegiado com upsert desligado, validade pedida exata de 7.200 s e reserva de cota coordenada de 2h15 (URL + 15 min de confirmação), com migração aditiva apertando o teto da RPC de reserva de 24h para 2h15. Download segue em até 5 minutos. Persistência real continua pendente do projeto Supabase de desenvolvimento.

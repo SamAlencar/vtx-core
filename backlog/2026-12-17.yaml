@@ -69,3 +69,38 @@ tarefas:
       mudança administrativa. ROADMAP somente pelo gerador oficial.
       Esta reconciliação aguarda revisão independente; quem a
       produziu não a mescla.
+  - id: VTX-154
+    titulo: "Armazenamento de arquivos grandes com custo zero inicial"
+    area: "Infraestrutura"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main cc2e37de. A frente
+      ChatGPT da VTX-154 respondeu citando o PR antigo #500 sem avançar;
+      produtor subagente de Devi executou o restante executável sem duplicar PRs abertos
+      #621 a #623, em áreas disjuntas. Entregue: limpeza física de
+      órfãos em templates/api/src/armazenamento/limpeza-orfaos.ts —
+      planejamento dry-run fail-closed a partir de snapshots injetados
+      (só candidata órfão sem metadado, sem reserva pendente válida ou
+      confirmada, chave no padrão uuid/uuid, retenção mínima forçada de
+      2h15 alinhada ao teto de upload de 2h decidido por Samuel em
+      2026-12-15 + margem de confirmação, padrão de 24h, lote até
+      1.000) e execução somente com confirmação explícita pela
+      dependência do backend service_role, idempotente e com resposta
+      fora do plano recusada inteira. Testes sintéticos Vitest (12
+      casos), contrato tests/test_vtx154_limpeza_orfaos.py, template
+      api 1.11.0, documento operacional §11 e runbook atualizados,
+      evidência em docs/evidencias/vtx-154-limpeza-orfaos-2026-12-17.md
+      com declaração de reuso e registro de frequência do produtor.
+      Harness local em Node 24 sobre o módulo novo verde; suíte
+      completa, ruff e typecheck ficam para o CI integral na HEAD do
+      PR e a revisão independente. ROADMAP sem mudança de status ou
+      contagem por esta tarefa; regeneração só pelo gerador oficial,
+      sem edição manual. Falta, com dono Samuel: nome/project_ref do
+      Supabase Free de desenvolvimento para persistência real
+      (migração aplicada, pgTAP, RLS comportamental, concorrência,
+      upload/download sintéticos) e a primeira execução real da
+      limpeza contra o bucket; nome do Cloudflare Pages só para
+      validação hospedada posterior. Sem conta nova, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa. Produtor não mescla nem revisa o próprio PR.

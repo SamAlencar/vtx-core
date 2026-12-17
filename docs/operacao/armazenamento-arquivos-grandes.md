@@ -129,3 +129,26 @@ O bucket vtx-project-files é privado e limitado a 50 MB por arquivo. Não há p
 Teto de upload de 2 horas, decidido por Samuel em 2026-12-15: é a validade fixa do createSignedUploadUrl do Supabase, que não aceita prazo menor nem revogação individual do token. Reserva, expiração e limpeza foram revisadas de forma coordenada: a reserva de cota vive 2h15 (as 2h da URL mais 15 minutos para a confirmação confiável baixar os bytes, recalcular o SHA-256 e chamar a RPC), o teto da RPC de reserva no banco caiu de 24h para 2h15, e a expiração em lote só libera reservas vencidas, ou seja, depois da URL e da margem. A conferência do expiresAt admite 60 segundos de tolerância de relógio, sem ampliar a validade real do token. Risco residual aceito na decisão: quem obtém a URL pode enviar até 50 MB naquela chave aleatória, sem upsert, por até 2h; o content-type não é vinculado pelo provedor, e tamanho divergente do reservado é recusado na confirmação, deixando objeto órfão para a reconciliação física, que continua pendente de execução real.
 
 Os testes Vitest cobrem o contrato textual da migração; não substituem execução PostgreSQL/RLS com dois usuários. A migração não foi aplicada e não há evidência de persistência real. Para completar: identificar/configurar o projeto dev Supabase e segredos fora do chat; aplicar a migração no dev; executar testes reais de RLS, concorrência e quota; integrar RPC/URLs assinadas; realizar upload/download sintético com checksum; reconciliar objetos físicos e metadados e registrar evidência sanitizada. A identificação do projeto Cloudflare Pages não é necessária para provar persistência no Supabase. Ver [evidência de persistência preparada](../evidencias/vtx-154-persistencia-supabase-2026-12-15.md). VTX-154 permanece parcial.
+
+## 11. Limpeza física de órfãos implementada (VTX-154, 2026-12-17)
+
+Objeto enviado pela URL assinada e nunca confirmado (abandono ou tamanho
+divergente do reservado) permanece no bucket como órfão. O módulo
+`templates/api/src/armazenamento/limpeza-orfaos.ts` fecha a parte executável
+sem ambiente real: `planejarLimpezaOrfaos` cruza snapshots injetados de
+objetos físicos, chaves com metadado lógico e reservas, e só candidata
+órfão com chave no padrão `<uuid-projeto>/<uuid-objeto>`, sem metadado, sem
+reserva `pending` ainda válida (URL de 2h + 15 min de margem) nem
+`committed`, e com idade maior ou igual à retenção (mínimo forçado de 2h15,
+padrão de 24h). Lote de até 250 por padrão e 1.000 no máximo; snapshot
+malformado aborta o plano inteiro. `executarLimpezaOrfaos` remove somente
+por dependência injetada do backend (`service_role`) e somente com
+confirmação explícita — planejar é o dry-run padrão. Objeto já ausente é
+sucesso idempotente; resposta fora do plano é recusada inteira.
+
+A execução real contra um bucket continua pendente do projeto Supabase Free
+de desenvolvimento ainda não identificado por Samuel, junto da persistência
+real (migração aplicada, pgTAP, RLS comportamental, concorrência e
+upload/download sintéticos). Ver
+[evidência da limpeza de órfãos](../evidencias/vtx-154-limpeza-orfaos-2026-12-17.md).
+VTX-154 permanece parcial.
