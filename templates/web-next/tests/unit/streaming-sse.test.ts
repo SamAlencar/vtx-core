@@ -125,7 +125,7 @@ describe("criarRespostaSseTexto", () => {
     expect(await leitor.read()).toMatchObject({ done: true });
   });
 
-  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+  it.each([0, -1, 1.5, 2_147_483_648, Number.NaN, Number.POSITIVE_INFINITY])(
     "rejeita intervalo de heartbeat inválido (%s)",
     (intervaloHeartbeatMs) => {
       expect(() =>
@@ -133,4 +133,28 @@ describe("criarRespostaSseTexto", () => {
       ).toThrow(RangeError);
     },
   );
+
+  it("rejeita fonte, signal e opções fora do contrato em runtime", () => {
+    expect(() => criarRespostaSseTexto(null as never)).toThrow(
+      "AsyncIterable válido",
+    );
+    expect(() =>
+      criarRespostaSseTexto(fragmentos("A"), { aborted: "false" } as never),
+    ).toThrow("AbortSignal válido");
+    expect(() =>
+      criarRespostaSseTexto(fragmentos("A"), undefined, null as never),
+    ).toThrow("opcoes deve ser um objeto");
+  });
+
+  it("signal falso cujo removeEventListener lança não trava o encerramento", async () => {
+    const signal = {
+      aborted: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => {
+        throw new Error("detalhe interno sintético");
+      },
+    } as unknown as AbortSignal;
+    const resposta = criarRespostaSseTexto(fragmentos("A"), signal);
+    await expect(resposta.text()).resolves.toContain('data: "A"');
+  });
 });

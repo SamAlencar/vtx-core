@@ -2069,6 +2069,42 @@ tarefas:
       regressões (10/10 local), evidência atualizada e frequência do
       revisor. Pendência nomeada inalterada: Samuel revisar o template e
       a simulada; VTX-261 segue em andamento, não concluída.
+
+  - id: VTX-148
+    titulo: "Orquestração de LLM: roteamento por modelo, streaming e fallback"
+    area: "IA aplicada"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reverificação pela API na main d0974fd2ce90b7e40529fe7c817632f574c3d15d:
+      mestre concluído, entregável knowledge/engenharia/ia/orquestracao-llm.md,
+      depende de VTX-023, ROADMAP não lista a tarefa, A2-2026-002 liberou a
+      base F13 e provedor real segue A2 de Samuel. Restante executável real
+      entregue sem reabrir a tarefa: sondagem adversarial sintética
+      reproduziu fail-open de runtime nos módulos mesclados — flag string
+      "false" roteando para a classe pequena, modelo ausente retornando
+      undefined, orçamento pequeno maior que o grande, mensagem crua da
+      fonte e fragmento não textual após emissão sem contagem, done não
+      booleano encerrando como completo, timeoutMs/heartbeat fora da faixa
+      do temporizador e streaming sem teto de tokens de saída. Correção
+      fail-closed nos mesmos módulos (roteamento, streaming-seguro,
+      streaming-texto com maxTokensSaida, streaming-sse), leitura única de
+      campos, regressões sintéticas Vitest, guia e contrato documental
+      atualizados, evidência com declaração de reuso em
+      docs/evidencias/vtx-148-endurecimento-runtime-2026-12-17.md e
+      frequência do produtor. Sonda local Node 24 verde nos casos
+      sintéticos; ruff indisponível local e suíte completa só no CI
+      (declarado). ROADMAP sem diff porque status não muda; regeneração
+      somente pelo gerador oficial. Sem A2 executada, custo, publicação,
+      segredo, dado real ou pessoal ou mudança administrativa; só
+      sintético. Produtor não revisa nem mescla o próprio PR; branch
+      congelada ao abrir.
+      Revisão independente: variantes do mesmo mecanismo reproduzidas só
+      com sintético (getter de done/value e de campo lançando com eco,
+      signal falso cujo método/getter lança, removeEventListener lançando
+      no encerramento, modelo false/0/lista/String vazia) corrigidas nos
+      mesmos módulos com regressões sintéticas e registro na evidência;
+      status concluído mantido, provedor real segue A2 de Samuel.
   - id: VTX-149
     titulo: "Medição de tokens, franquia com pausa e chave própria (BYOK)"
     area: "IA aplicada"

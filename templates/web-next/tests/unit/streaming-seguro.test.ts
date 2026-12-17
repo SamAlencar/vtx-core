@@ -64,10 +64,117 @@ describe("iterarTextoSeguro", () => {
     expect(retorno).toHaveBeenCalledTimes(1);
   });
 
-  it("rejeita valores que não sejam texto em tempo de execução", async () => {
+  it("rejeita valores que não sejam texto antes da primeira emissão", async () => {
+    const fluxo = iterarTextoSeguro(fragmentos(42 as unknown as string));
+    await expect(fluxo.next()).rejects.toThrow("somente fragmentos de texto");
+  });
+
+  it("fragmento não textual depois da emissão encerra como incompleta", async () => {
     const fonte = fragmentos("ok", 42 as unknown as string);
     const fluxo = iterarTextoSeguro(fonte);
     expect(await fluxo.next()).toEqual({ value: "ok", done: false });
-    await expect(fluxo.next()).rejects.toThrow("somente fragmentos de texto");
+    await expect(fluxo.next()).rejects.toMatchObject({
+      name: "StreamingInterrompidoError",
+      chunksEmitidos: 1,
+    });
+  });
+
+  it("erro da fonte depois da emissão não vaza a mensagem e marca incompleta", async () => {
+    async function* fonteComErro() {
+      yield "parcial";
+      throw new Error("detalhe interno sintético do provedor");
+    }
+    const fluxo = iterarTextoSeguro(fonteComErro());
+    expect(await fluxo.next()).toEqual({ value: "parcial", done: false });
+    const erro = await fluxo.next().catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(StreamingInterrompidoError);
+    expect(String(erro)).not.toContain("detalhe interno");
+  });
+
+  it("erro da fonte antes da emissão vira falha genérica sem eco", async () => {
+    async function* fonteComErro() {
+      throw new Error("detalhe interno sintético do provedor");
+    }
+    const erro = await iterarTextoSeguro(fonteComErro())
+      .next()
+      .catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(Error);
+    expect(String(erro)).toContain("Falha ao ler o fluxo de streaming");
+    expect(String(erro)).not.toContain("detalhe interno");
+  });
+
+  it("done não booleano não encerra o fluxo como completo", async () => {
+    const fonte = {
+      [Symbol.asyncIterator]: () => ({
+        next: async () => ({ done: "false", value: "não emitir" }),
+      }),
+    } as unknown as AsyncIterable<string>;
+    await expect(iterarTextoSeguro(fonte).next()).rejects.toThrow(
+      "resultado inválido",
+    );
+  });
+
+  it("rejeita fonte e signal fora do contrato em runtime", async () => {
+    await expect(
+      iterarTextoSeguro(null as never).next(),
+    ).rejects.toThrow("AsyncIterable válido");
+    await expect(
+      iterarTextoSeguro(fragmentos("a"), { aborted: "false" } as never).next(),
+    ).rejects.toThrow("AbortSignal válido");
+  });
+
+  it("getter de done/value que lança depois da emissão não vaza a mensagem", async () => {
+    const segredo = "detalhe interno sintético do provedor";
+    for (const resultado of [
+      { done: false, get value(): string { throw new Error(segredo); } },
+      { get done(): boolean { throw new Error(segredo); } },
+    ]) {
+      let chamadas = 0;
+      const fonte = {
+        [Symbol.asyncIterator]: () => ({
+          next: async () =>
+            chamadas++ === 0 ? { done: false, value: "parcial" } : resultado,
+        }),
+      } as unknown as AsyncIterable<string>;
+      const fluxo = iterarTextoSeguro(fonte);
+      expect(await fluxo.next()).toEqual({ value: "parcial", done: false });
+      const erro = await fluxo.next().catch((e: unknown) => e);
+      expect(erro).toBeInstanceOf(StreamingInterrompidoError);
+      expect(String(erro)).not.toContain("detalhe interno");
+    }
+  });
+
+  it("signal falso cujo método lança falha fechado sem eco nem travar", async () => {
+    const segredo = "detalhe interno sintético do provedor";
+    const adicionaLancando = {
+      aborted: false,
+      addEventListener: () => { throw new Error(segredo); },
+      removeEventListener: () => undefined,
+    } as unknown as AbortSignal;
+    const erro = await iterarTextoSeguro(fragmentos("a"), adicionaLancando)
+      .next()
+      .catch((e: unknown) => e);
+    expect(String(erro)).toContain("AbortSignal válido");
+    expect(String(erro)).not.toContain("detalhe interno");
+
+    const removeLancando = {
+      aborted: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => { throw new Error(segredo); },
+    } as unknown as AbortSignal;
+    const recebido: string[] = [];
+    for await (const parte of iterarTextoSeguro(fragmentos("A", "B"), removeLancando)) {
+      recebido.push(parte);
+    }
+    expect(recebido).toEqual(["A", "B"]);
+
+    const getterLancando = {
+      get aborted(): boolean { throw new Error(segredo); },
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    } as unknown as AbortSignal;
+    await expect(
+      iterarTextoSeguro(fragmentos("a"), getterLancando).next(),
+    ).rejects.toThrow("AbortSignal válido");
   });
 });

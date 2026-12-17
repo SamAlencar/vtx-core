@@ -52,4 +52,43 @@ describe("transmitirTextoAgente", () => {
       StreamingInterrompidoError,
     );
   });
+
+  it("aceita maxTokensSaida válido como teto de saída", async () => {
+    const fragmentos = await coletar(
+      transmitirTextoAgente({
+        objetivo: "resuma",
+        modelo: modeloFalsoTextoStream(["ok"]),
+        timeoutMs: 2000,
+        maxTokensSaida: 800,
+      }),
+    );
+    expect(fragmentos).toEqual(["ok"]);
+  });
+
+  it.each([
+    [{ timeoutMs: Number.NaN }, "timeoutMs"],
+    [{ timeoutMs: Number.POSITIVE_INFINITY }, "timeoutMs"],
+    [{ timeoutMs: 0 }, "timeoutMs"],
+    [{ timeoutMs: 1.5 }, "timeoutMs"],
+    [{ timeoutMs: 2_147_483_648 }, "timeoutMs"],
+    [{ timeoutMs: "2000" }, "timeoutMs"],
+    [{ maxTokensSaida: 0 }, "maxTokensSaida"],
+    [{ maxTokensSaida: 1.5 }, "maxTokensSaida"],
+    [{ objetivo: "   " }, "objetivo"],
+    [{ objetivo: 42 }, "objetivo"],
+    [{ sistema: 42 }, "sistema"],
+    [{ modelo: undefined }, "modelo"],
+    [{ signal: { aborted: "false" } }, "signal"],
+  ] as const)("rejeita pedido fora do contrato antes de chamar o modelo", async (extra, campo) => {
+    await expect(
+      coletar(
+        transmitirTextoAgente({
+          objetivo: "resuma",
+          modelo: modeloFalsoTextoStream(["não emitir"]),
+          timeoutMs: 2000,
+          ...extra,
+        } as never),
+      ),
+    ).rejects.toMatchObject({ codigo: "PARAMETRO_INVALIDO", campo });
+  });
 });
