@@ -57,7 +57,7 @@ ignorado sem alerta.
 - Aqui: mestre (nota, status segue `concluído`), diário 2026-12-17
   uma entrada `concluído`, esta evidência, contrato
   `tests/test_vtx117_endurecimento_painel.py` e frequência do
-  produtor e do revisor (163 registros, ids únicos). ROADMAP sem diff: status
+  produtor e do revisor (165 registros, ids únicos). ROADMAP sem diff: status
   não muda e a tarefa não consta nele; paridade pelo gerador no
   gate `qualidade`.
 

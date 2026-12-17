@@ -110,6 +110,28 @@ class TestFechamentoVTX148(unittest.TestCase):
     def test_limite_de_tokens_de_saida(self):
         self.assertIn("maxTokensSaida", self.executar)
         self.assertIn("maxOutputTokens", self.executar)
+        # O streaming textual aceita o mesmo teto da rota.
+        self.assertIn("maxTokensSaida", self.streaming)
+        self.assertIn("maxOutputTokens", self.streaming)
+
+    def test_endurecimento_runtime_sem_coercao(self):
+        raiz = ROOT
+        roteamento = (
+            raiz / "templates/web-next/src/agentes/harness/roteamento.ts"
+        ).read_text(encoding="utf-8")
+        seguro = (
+            raiz / "templates/web-next/src/agentes/harness/streaming-seguro.ts"
+        ).read_text(encoding="utf-8")
+        sse = (
+            raiz / "templates/web-next/src/agentes/harness/streaming-sse.ts"
+        ).read_text(encoding="utf-8")
+        self.assertIn("deve ser booleano", roteamento)
+        self.assertIn("tokensPequeno deve ser menor ou igual a tokensGrande", roteamento)
+        self.assertIn("obterIteradorTexto", seguro)
+        self.assertIn("validarSignal", seguro)
+        self.assertIn("Falha ao ler o fluxo de streaming", seguro)
+        self.assertIn("HEARTBEAT_MAX_MS", sse)
+        self.assertIn("sem coerção", self.texto)
 
 
 if __name__ == "__main__":
