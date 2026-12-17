@@ -63,6 +63,11 @@ class TestBackup(unittest.TestCase):
             self.assertEqual(resultado["integridade"], "git-fsck-e-bundle-verify-ok")
             self.assertEqual(resultado["refs"], 2)
             self.assertGreater(resultado["bundle_bytes"], 0)
+            bundle = destino / str(resultado["snapshot"])
+            self.assertEqual(
+                resultado["bundle_sha256"],
+                hashlib.sha256(bundle.read_bytes()).hexdigest(),
+            )
             self.assertIsNotNone(resultado["ultimo_dado_recuperavel_em"])
             self.assertGreaterEqual(resultado["rpo_observado_segundos"], 0)
             self.assertGreaterEqual(resultado["rto_observado_segundos"], 0)
@@ -355,6 +360,7 @@ class TestRetencao(unittest.TestCase):
                 "snapshot": snapshot,
                 "snapshot_em": instante.isoformat(),
                 "bundle_bytes": len(b"bundle-sintetico"),
+                "bundle_sha256": hashlib.sha256(b"bundle-sintetico").hexdigest(),
                 "integridade": "git-fsck-e-bundle-verify-ok",
                 "restauracao": "validada",
             }],
@@ -447,6 +453,150 @@ class TestRetencao(unittest.TestCase):
             for idade in (float("nan"), float("inf"), 0, -1):
                 with self.assertRaises(ValueError):
                     verificar_saude(destino, idade_maxima_horas=idade)
+
+    def test_monitoramento_rejeita_evidencia_inconsistente(self):
+        # Bundle e relatório antigos no nome, campos recentes: a idade real
+        # é a do carimbo do arquivo, não a do campo forjável do JSON.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario), idade_horas=200)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            agora = datetime.now(UTC).isoformat()
+            dados["executado_em"] = agora
+            dados["repositorios"][0]["snapshot_em"] = agora
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            codigos = {a["alerta"] for a in saude["alertas"]}
+            self.assertFalse(saude["saudavel"])
+            self.assertIn("relatorio_inconsistente", codigos)
+            self.assertIn("snapshot_inconsistente", codigos)
+            self.assertIn("snapshot_defasado", codigos)
+        # Chave JSON duplicada escondendo falha e data não canônica/sem fuso.
+        for mutacao in ("duplicada", "naive", "basica", "so_data"):
+            with tempfile.TemporaryDirectory() as temporario:
+                destino = self._destino_saudavel(Path(temporario))
+                relatorio = next(destino.glob("relatorio-backup-*.json"))
+                dados = json.loads(relatorio.read_text(encoding="utf-8"))
+                if mutacao == "duplicada":
+                    item = dados["repositorios"][0]
+                    texto = json.dumps(dados).replace(
+                        '"status": "ok"', '"status": "falha", "status": "ok"',
+                    )
+                    self.assertIn(item["nome"], texto)
+                else:
+                    valor = {
+                        "naive": dados["executado_em"].replace("+00:00", ""),
+                        "basica": "20261217T100000+00:00",
+                        "so_data": "2026-12-17",
+                    }[mutacao]
+                    dados["executado_em"] = valor
+                    dados["repositorios"][0]["snapshot_em"] = valor
+                    texto = json.dumps(dados)
+                relatorio.write_text(texto, encoding="utf-8")
+                saude = verificar_saude(destino, esperados=["teste"])
+                self.assertFalse(saude["saudavel"], mutacao)
+                self.assertIn(
+                    "relatorio_ilegivel",
+                    {a["alerta"] for a in saude["alertas"]},
+                    mutacao,
+                )
+
+    def test_monitoramento_rejeita_carimbo_do_relatorio_no_futuro(self):
+        # Carimbo do nome 59 min no futuro com executado_em recente: dentro
+        # da tolerância de consistência, mas evidência futura não é saúde.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario), idade_horas=0)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            futuro = datetime.now(UTC) + timedelta(minutes=59)
+            carimbo = futuro.strftime("%Y%m%dT%H%M%S.%fZ")
+            relatorio.rename(destino / f"relatorio-backup-{carimbo}.json")
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertFalse(saude["saudavel"])
+            self.assertIn(
+                "relatorio_no_futuro",
+                {a["alerta"] for a in saude["alertas"]},
+            )
+
+    def test_monitoramento_rejeita_bundle_sem_integridade_real(self):
+        # Mesmo tamanho, conteúdo trocado: tamanho sozinho não prova nada.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            bundle = next(destino.glob("teste-*.bundle"))
+            bundle.write_bytes(b"\x00" * bundle.stat().st_size)
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertIn(
+                "bundle_hash_divergente",
+                {a["alerta"] for a in saude["alertas"]},
+            )
+        # Sem hash registrado, tamanho não inteiro e bundle como link.
+        for mutacao in ("sem_hash", "tamanho_float", "link"):
+            with tempfile.TemporaryDirectory() as temporario:
+                raiz = Path(temporario)
+                destino = self._destino_saudavel(raiz)
+                relatorio = next(destino.glob("relatorio-backup-*.json"))
+                dados = json.loads(relatorio.read_text(encoding="utf-8"))
+                if mutacao == "sem_hash":
+                    del dados["repositorios"][0]["bundle_sha256"]
+                    esperado = "bundle_sem_hash"
+                elif mutacao == "tamanho_float":
+                    dados["repositorios"][0]["bundle_bytes"] = float(
+                        dados["repositorios"][0]["bundle_bytes"],
+                    )
+                    esperado = "bundle_divergente"
+                else:
+                    bundle = next(destino.glob("teste-*.bundle"))
+                    fora = raiz / "fora.bundle"
+                    fora.write_bytes(bundle.read_bytes())
+                    bundle.unlink()
+                    bundle.symlink_to(fora)
+                    esperado = "bundle_link_simbolico"
+                relatorio.write_text(json.dumps(dados), encoding="utf-8")
+                saude = verificar_saude(destino, esperados=["teste"])
+                self.assertFalse(saude["saudavel"], mutacao)
+                self.assertIn(
+                    esperado, {a["alerta"] for a in saude["alertas"]}, mutacao,
+                )
+
+    def test_retencao_link_pendurado_nao_conta_nem_apaga_reais(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = Path(temporario)
+            for arquivo, _ in self._snapshots([40, 80]):
+                (destino / arquivo).write_bytes(b"bundle-real")
+            pendurado = self._snapshots([0])[0][0]
+            (destino / pendurado).symlink_to(destino / "inexistente")
+            resultado = aplicar_retencao(
+                destino, "teste", PoliticaRetencao(1, 0, 0), aplicar=True,
+            )
+            # O link é preservado e listado; o real mais recente fica, e só
+            # o excedente real é removido.
+            self.assertIn(pendurado, resultado["nao_reconhecidos_preservados"])
+            restantes = {p.name for p in destino.glob("*.bundle")}
+            self.assertIn(pendurado, restantes)
+            self.assertIn(self._snapshots([40])[0][0], restantes)
+            self.assertNotIn(self._snapshots([80])[0][0], restantes)
+
+    def test_manifesto_rejeita_caixa_duplicada_e_opcao_injetada(self):
+        casos = [
+            "Teste file:///a.git\nteste file:///b.git\n",
+            "repo -oProxyCommand=evil@host:path\n",
+            "repo ssh://-oProxyCommand=evil@host/path.git\n",
+            "repo git@host:-oProxyCommand=evil\n",
+            "repo file://host/path/repo.git\n",
+            "repo https://github.com:99999/org/repo.git\n",
+            "repo https://github.com/org/repo.git com-espaco\n",
+            "repo git@-oProxyCommand=evil:path/repo.git\n",
+            "repo ssh://git@-oProxyCommand=evil/path.git\n",
+            "repo https://-host.example/repo.git\n",
+            "repo ssh://git@host:0/path.git\n",
+            "repo file://user@localhost/tmp/repo.git\n",
+            "repo ssh://git@host:99999/path.git\n",
+        ]
+        with tempfile.TemporaryDirectory() as temporario:
+            manifesto = Path(temporario) / "repos.txt"
+            for conteudo in casos:
+                manifesto.write_text(conteudo, encoding="utf-8")
+                with self.subTest(conteudo=conteudo), self.assertRaises(ValueError):
+                    ler_manifesto(manifesto)
 
     def test_monitoramento_cli_sai_um_com_alerta_e_zero_saudavel(self):
         with tempfile.TemporaryDirectory() as temporario:

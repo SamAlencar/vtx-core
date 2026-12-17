@@ -129,5 +129,7 @@ ou citação) pode ser link simbólico, com regressões sintéticas.
 Regra espelhada em `skills/README.md`. A main avançou durante a
 revisão (PRs #674/#675 mesclados): sincronização em união sem
 reversão de diário, mestre e frequência, preservando os fatos da
-VTX-118/VTX-152 e o pacote da VTX-081; ROADMAP sem diff, paridade
-do gerador no gate de qualidade.
+VTX-118/VTX-152 e o pacote da VTX-081; o merge do #678 (VTX-251)
+durante a revisão exigiu ressincronização em união preservando a
+VTX-251, com veredito novo na HEAD final. ROADMAP sem diff,
+paridade do gerador no gate de qualidade.
