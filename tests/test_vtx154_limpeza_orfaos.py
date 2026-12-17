@@ -59,6 +59,7 @@ class TestLimpezaOrfaosVTX154(unittest.TestCase):
             "outra caixa",
             "getter que troca",
             "mutação do array",
+            "iterador divergente do length",
         ):
             self.assertIn(trecho, fonte)
 

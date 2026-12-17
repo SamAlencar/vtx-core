@@ -66,6 +66,7 @@ class TestSandboxAgente(unittest.TestCase):
         run_command = next(command for command in calls if command[1] == "run")
         for flag in (
             "--pull=never",
+            "--no-healthcheck",
             "--network=none",
             "--read-only",
             "--cap-drop=ALL",
@@ -160,6 +161,120 @@ class TestSandboxAgente(unittest.TestCase):
             (copia / ".config" / "ferramenta" / "config.toml").write_text(
                 "x = 1\n", encoding="utf-8"
             )
+            sandbox_agente.validar_worktree(copia)
+        docker.assert_not_called()
+
+    def test_recusa_forma_alternativa_e_backup_de_credencial_antes_do_docker(self):
+        # Endurecimento: a forma XDG/backup do mesmo segredo já recusado
+        # na forma clássica não pode passar — ".config/docker/config.json"
+        # guarda o mesmo auth que ".docker/config.json", "cert.pem.bak"
+        # expõe o mesmo conteúdo que "cert.pem" e diretório chamado
+        # "credentials" esconderia o conteúdo atrás de nome interno.
+        relativos = (
+            ".config/docker/config.json",
+            ".config/containers/auth.json",
+            ".config/git/config",
+            ".config/pip/pip.conf",
+            ".local/share/keyrings/login.keyring",
+            ".subversion/auth/svn.simple/x",
+            ".oci/config",
+            ".openstack/clouds.yaml",
+            ".jj/repo/config.toml",
+            "private-keys-v1.d/chave.key",
+            ".gitconfig",
+            "kubeconfig",
+            "prod.kubeconfig",
+            ".curlrc",
+            ".authinfo",
+            ".yarnrc.yml",
+            "pip.conf",
+            "auth.json",
+            "credentials.toml",
+            "credentials.yaml",
+            "credentials.tfrc.json",
+            "secrets.yaml",
+            "terraform.tfvars",
+            "cert.pem.bak",
+            "private.key.old",
+            "credentials.json.bak",
+            ".netrc~",
+            "credentials/interno.txt",
+            "prod.env/interno.txt",
+        )
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for indice, relativo in enumerate(relativos):
+                copia = Path(self.temporary.name) / f"copia-alt-{indice}"
+                alvo = copia / relativo
+                alvo.parent.mkdir(parents=True)
+                (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+                alvo.write_text("sintetico\n", encoding="utf-8")
+                with self.subTest(relativo=relativo):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            # Raiz da cópia dentro da forma XDG também falha fechado.
+            raiz = Path(self.temporary.name) / "raiz-xdg" / ".config" / "docker"
+            raiz.mkdir(parents=True)
+            (raiz / "config.json").write_text("sintetico\n", encoding="utf-8")
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(raiz, DIGEST, COMANDO)
+            # Sem sobrebloqueio: módulo "secrets.py", backup de arquivo
+            # comum e ".config" de ferramenta continuam permitidos.
+            copia = Path(self.temporary.name) / "copia-alt-ok"
+            (copia / ".config" / "ferramenta").mkdir(parents=True)
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            (copia / "secrets.py").write_text("x = 1\n", encoding="utf-8")
+            (copia / "config.toml.bak").write_text("x = 1\n", encoding="utf-8")
+            (copia / ".config" / "ferramenta" / "config.toml").write_text(
+                "x = 1\n", encoding="utf-8"
+            )
+            sandbox_agente.validar_worktree(copia)
+        docker.assert_not_called()
+
+    def test_recusa_backup_rotacao_e_raiz_em_nome_proibido(self):
+        # Correção do revisor: variantes do mesmo mecanismo ainda
+        # passavam — backup ".backup"/".copy", rotação numerada, nome
+        # conhecido com extensão extra, diretório de credencial em
+        # forma de backup e raiz dentro de diretório com nome proibido.
+        relativos = (
+            "cert.pem.backup",
+            "credentials.json.copy",
+            "credentials.json.1",
+            ".netrc.bak2",
+            "cert.pem.swo",
+            "credentials.json.txt",
+            "private.key.txt",
+            "prod.tfvars.json",
+            "cert.pem.",
+            ".config/docker.bak/config.json",
+            ".config/gh.bak/hosts.yml",
+            ".local/share/keyrings.bak/login.keyring",
+        )
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for indice, relativo in enumerate(relativos):
+                copia = Path(self.temporary.name) / f"copia-rev-{indice}"
+                alvo = copia / relativo
+                alvo.parent.mkdir(parents=True)
+                (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+                alvo.write_text("sintetico\n", encoding="utf-8")
+                with self.subTest(relativo=relativo):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            for indice, trecho in enumerate(
+                ("credentials/sub", "prod.env/sub", "cert.pem.bak/sub")
+            ):
+                raiz = Path(self.temporary.name) / f"raiz-rev-{indice}" / trecho
+                raiz.mkdir(parents=True)
+                (raiz / "agente.py").write_text("print(1)\n", encoding="utf-8")
+                with self.subTest(raiz=trecho):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(raiz, DIGEST, COMANDO)
+            # Sem sobrebloqueio: rotação/backup de arquivo comum e nome
+            # comum com extensão extra continuam permitidos.
+            copia = Path(self.temporary.name) / "copia-rev-ok"
+            copia.mkdir(parents=True)
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            (copia / "relatorio.1").write_text("x\n", encoding="utf-8")
+            (copia / "notas.txt.bak").write_text("x\n", encoding="utf-8")
             sandbox_agente.validar_worktree(copia)
         docker.assert_not_called()
 

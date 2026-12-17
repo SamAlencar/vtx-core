@@ -77,6 +77,21 @@ sobre o módulo da `main`, sem conta, custo ou dado real:
   `no-useless-assignment`), corrigida pelo produtor antes da revisão
   sem mudar a semântica.
 
+## Correção do revisor independente (2026-12-17)
+
+Sondagem adversarial sintética do revisor reproduziu variante do mesmo
+mecanismo ainda fail-open: array com iterador customizado divergente do
+`length` escondia metadado lógico e reserva `committed` (o objeto virava
+candidato à remoção) e um plano com `length` 1 cujo iterador entregava
+1.001 candidatos removia lote acima do máximo de 1.000. Correção no
+mesmo módulo: snapshot, plano e resposta da dependência são lidos por
+índice com o `length` lido uma única vez (`lerItensArray`), nunca pelo
+iterador, com teto de comprimento conferido antes da leitura dos itens
+no plano (1.000) e na resposta (quantidade solicitada). Regressão
+sintética nova no Vitest (iterador divergente do length); sonda do
+revisor em Node 24 reproduziu as três variantes antes e a retenção/lote
+declarado depois. Sem ampliar escopo: VTX-154 segue parcial nomeada.
+
 ## Declaração de reuso
 
 Reaproveitados: o próprio módulo e testes da limpeza de órfãos de

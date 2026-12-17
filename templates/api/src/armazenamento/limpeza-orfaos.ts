@@ -21,7 +21,10 @@
  *   aborta o plano inteiro em vez de planejar sobre dado duvidoso;
  * - cada propriedade é lida uma única vez e copiada para objeto simples:
  *   getter/proxy que troca o valor entre validação e uso não muda o plano
- *   nem a remoção; a comparação de chaves ignora a caixa (UUID canônico é
+ *   nem a remoção; arrays são lidos por índice com o `length` lido uma
+ *   única vez, nunca pelo iterador, para iterador divergente não esconder
+ *   metadado/reserva nem entregar lote acima do máximo; a comparação de
+ *   chaves ignora a caixa (UUID canônico é
  *   minúsculo), então metadado/reserva em outra caixa retém o objeto e
  *   duplicidade só por caixa aborta o snapshot;
  * - objeto acima do limite do bucket (50.000.000 bytes da migração) é
@@ -115,14 +118,35 @@ function snapshotInvalido(): Error {
   return new Error("snapshot de inventário inválido para limpeza de órfãos");
 }
 
+/**
+ * Lê os itens de um array por índice, com o `length` lido uma única vez.
+ * Iterador customizado divergente do `length` não esconde item (metadado
+ * ou reserva que reteria o objeto) nem entrega itens além do declarado
+ * (lote acima do máximo). `null` quando não é array ou o `length` lido
+ * não é inteiro seguro não negativo; exceção de getter propaga para o
+ * chamador normalizar.
+ */
+function lerItensArray(valor: unknown, maximo?: number): unknown[] | null {
+  if (!Array.isArray(valor)) return null;
+  const comprimento: unknown = valor.length;
+  if (!inteiroNaoNegativo(comprimento)) return null;
+  if (maximo !== undefined && comprimento > maximo) return null;
+  const itens: unknown[] = [];
+  for (let indice = 0; indice < comprimento; indice += 1) {
+    itens.push(valor[indice]);
+  }
+  return itens;
+}
+
 function validarFisicos(
   fisicos: ObjetoFisicoInventario[],
 ): ObjetoFisicoInventario[] {
-  if (!Array.isArray(fisicos)) throw snapshotInvalido();
   const vistos = new Set<string>();
   const copia: ObjetoFisicoInventario[] = [];
   try {
-    for (const item of fisicos) {
+    const itens = lerItensArray(fisicos);
+    if (itens === null) throw snapshotInvalido();
+    for (const item of itens) {
       if (item === null || typeof item !== "object" || Array.isArray(item)) {
         throw snapshotInvalido();
       }
@@ -152,10 +176,11 @@ function validarFisicos(
 }
 
 function validarChavesLogicas(chavesLogicas: string[]): Set<string> {
-  if (!Array.isArray(chavesLogicas)) throw snapshotInvalido();
   const conjunto = new Set<string>();
   try {
-    for (const chave of chavesLogicas) {
+    const itens = lerItensArray(chavesLogicas);
+    if (itens === null) throw snapshotInvalido();
+    for (const chave of itens) {
       if (typeof chave !== "string" || chave.length === 0) {
         throw snapshotInvalido();
       }
@@ -172,10 +197,11 @@ function validarChavesLogicas(chavesLogicas: string[]): Set<string> {
 function validarReservas(
   reservas: ReservaInventario[],
 ): Map<string, ReservaInventario[]> {
-  if (!Array.isArray(reservas)) throw snapshotInvalido();
   const porChave = new Map<string, ReservaInventario[]>();
   try {
-    for (const reserva of reservas) {
+    const itens = lerItensArray(reservas);
+    if (itens === null) throw snapshotInvalido();
+    for (const reserva of itens) {
       if (
         reserva === null ||
         typeof reserva !== "object" ||
@@ -328,16 +354,14 @@ function validarPlano(plano: PlanoLimpezaOrfaos): CandidatoLimpezaOrfao[] {
   } catch {
     throw new Error("plano de limpeza de órfãos inválido");
   }
-  if (
-    !Array.isArray(candidatos) ||
-    candidatos.length > LIMITE_MAXIMO_LIMPEZA_ORFAOS
-  ) {
-    throw new Error("plano de limpeza de órfãos inválido");
-  }
   const vistos = new Set<string>();
   const copia: CandidatoLimpezaOrfao[] = [];
   try {
-    for (const candidato of candidatos) {
+    const itens = lerItensArray(candidatos, LIMITE_MAXIMO_LIMPEZA_ORFAOS);
+    if (itens === null) {
+      throw new Error("plano de limpeza de órfãos inválido");
+    }
+    for (const candidato of itens) {
       if (
         candidato === null ||
         typeof candidato !== "object" ||
@@ -445,11 +469,17 @@ export async function executarLimpezaOrfaos(
   if (erro !== null && erro !== undefined) {
     throw new Error("remoção de objetos órfãos indisponível");
   }
-  if (!Array.isArray(dados)) {
+  let itensDados: unknown[] | null;
+  try {
+    itensDados = lerItensArray(dados, chaves.length);
+  } catch {
+    throw new Error("resposta inválida da remoção de objetos órfãos");
+  }
+  if (itensDados === null) {
     throw new Error("resposta inválida da remoção de objetos órfãos");
   }
   const removidas = new Set<string>();
-  for (const item of dados) {
+  for (const item of itensDados) {
     if (
       typeof item !== "string" ||
       !solicitadas.has(item) ||

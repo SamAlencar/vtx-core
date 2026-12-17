@@ -19,20 +19,26 @@ endpoints inacessíveis viram lacunas nomeadas no relatório, não falha
 silenciosa nem alegação de ausência.
 
 Saída 0 = sem achado confirmado; 1 = achado confirmado (alerta de secret
-scanning aberto ou padrão de token/chave/CPF/atribuição não mascarada na
-amostra); 2 = erro de uso. Lacunas conhecidas (secret scanning
-desabilitado, endpoint de alertas sem permissão, entrada de artefato não
-inspecionada) são listadas e não mudam o código de saída: habilitá-las é
-decisão administrativa (A2) do Samuel. Lacuna nunca é ausência: endpoint
-que respondeu erro aparece em ``lacunas`` mesmo com o run verde.
+scanning aberto, repositório público fora do inventário ou padrão de
+token/chave/CPF/CNPJ/atribuição não mascarada na amostra); 2 = erro de
+uso. Lacunas conhecidas (secret scanning/push protection desabilitados
+ou não confirmados, branch padrão sem proteção, endpoint de alertas sem
+permissão, entrada de artefato não inspecionada) são listadas e não
+mudam o código de saída: corrigi-las é decisão administrativa (A2) do
+Samuel. Lacuna nunca é ausência: endpoint que respondeu erro aparece em
+``lacunas`` mesmo com o run verde. Sem ``--repo``, o inventário público
+do owner é conferido contra os nove conhecidos: repositório público novo
+é achado (superfície fora da auditoria), nunca silêncio.
 """
 
 from __future__ import annotations
 
 import argparse
+import bz2
 import gzip
 import io
 import json
+import lzma
 import os
 import re
 import sys
@@ -63,15 +69,50 @@ PADROES = {
         r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b"
         r"|\bgithub_pat_[A-Za-z0-9_]{20,}\b"
     ),
-    "chave_aws": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
-    "chave_privada": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    "chave_aws": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    "chave_privada": re.compile(
+        r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----"
+    ),
     "bearer": re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{16,}"),
+    "basic": re.compile(
+        r"(?i)(?:\bbasic\s+[A-Za-z0-9+/]{16,}={0,2}\b"
+        r"|\bauthorization:\s*token\s+[A-Za-z0-9._~+/=-]{16,})"
+    ),
+    "jwt": re.compile(
+        r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"
+    ),
+    "token_servico": re.compile(
+        r"\b(?:xox[baprs]-[A-Za-z0-9-]{10,}|sk_(?:live|test)_[A-Za-z0-9]{16,}"
+        r"|glpat-[A-Za-z0-9_-]{16,}|npm_[A-Za-z0-9]{20,}"
+        r"|AIza[A-Za-z0-9_-]{35}|sk-proj-[A-Za-z0-9_-]{20,})\b"
+    ),
     "cpf": re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
+    "cnpj": re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
     "email": re.compile(r"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"),
 }
-# Atribuição secret/token/senha: separa valor mascarado (***) do restante.
+# Atribuição chave=valor / "chave": "valor" (JSON, YAML, env): a chave é
+# classificada por segmento, então ``client_secret``, ``access_token`` e
+# ``api_token`` contam — antes só a palavra isolada casava e a forma
+# composta, a mais comum em log/config, passava sem contagem.
 ATRIBUICAO = re.compile(
-    r"(?i)\b(?:api[_-]?key|secret|senha|password|token)\b\s*[:=]\s*(\S+)"
+    r"""(?ix)
+    ["']?([A-Za-z][A-Za-z0-9_-]*)["']?\s*[:=]\s*
+    ("[^"\n]*"|'[^'\n]*'|\S+)
+    """
+)
+_SEGMENTOS_SEGREDO = frozenset(
+    {"secret", "token", "senha", "password", "passwd", "credencial",
+     "credential", "credentials"}
+)
+_CHAVES_SEGREDO = frozenset(
+    {"apikey", "api_key", "api-key", "access_key", "access-key",
+     "private_key", "private-key", "auth"}
+)
+# Chave que fala do segredo sem contê-lo: contagem, tipo, política, nome.
+_SEGMENTOS_NAO_SEGREDO = frozenset(
+    {"count", "total", "tipo", "type", "status", "policy", "politica",
+     "url", "name", "nome", "id", "scanning", "protection", "enabled",
+     "disabled", "display", "length", "size", "expira", "expires"}
 )
 # Padrões que, na amostra, são achado confirmado (e-mail pode ser público
 # por origem, como metadado de mantenedor em SBOM: só conta).
@@ -80,7 +121,11 @@ PADROES_ACHADO = (
     "chave_aws",
     "chave_privada",
     "bearer",
+    "basic",
+    "jwt",
+    "token_servico",
     "cpf",
+    "cnpj",
     "atribuicao_nao_mascarada",
 )
 # Valores de atribuição que não são segredo: referência a segredo/variável,
@@ -95,26 +140,62 @@ _PLACEHOLDER_PREFIXO = re.compile(
 )
 _LITERAIS_MASCARADOS = frozenset({"null", "none", "false", "true"})
 _REFERENCIA = re.compile(r"^\$(?:\{\{?)?[A-Z_][A-Z0-9_.]*\}?$|^\$\{\{$")
+# Máscara só como valor inteiro (``***``, ``****1234``): ``***`` embutido
+# num valor maior não mascara. Referência ``secrets.NOME`` só com nome de
+# variável; ``secrets.valor-real`` é valor, não referência. ``<…>`` só
+# mascara com palavra de placeholder dentro, não qualquer valor entre <>.
+_MASCARA = re.compile(r"^\*{3,}[A-Za-z0-9]{0,4}$")
+_REFERENCIA_SECRETS = re.compile(r"^secrets\.[A-Z_][A-Z0-9_]*$")
+_PLACEHOLDER_ANGULO = frozenset(
+    {"token", "secret", "senha", "password", "exemplo", "example",
+     "placeholder", "redacted", "mascarado", "changeme", "sua-senha",
+     "seu-token", "your-token", "your-password", "api-key", "chave"}
+)
 PROFUNDIDADE_MAXIMA = 3
+
+
+def _chave_de_segredo(chave: str) -> bool:
+    baixo = chave.lower()
+    if baixo in _CHAVES_SEGREDO:
+        return True
+    # camelCase/PascalCase é a forma composta comum em JSON de log/config
+    # (clientSecret, apiToken, secretKey): segmenta também na transição
+    # minúscula->maiúscula, senão a chave inteira não casa segmento algum.
+    segmentada = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", chave)
+    if segmentada.lower() in _CHAVES_SEGREDO:
+        return True
+    segmentos = [s for s in re.split(r"[_-]", segmentada.lower()) if s]
+    if not segmentos or segmentos[-1] in _SEGMENTOS_NAO_SEGREDO:
+        return False
+    return any(segmento in _SEGMENTOS_SEGREDO for segmento in segmentos)
+
+
+def _valor_mascarado(limpo: str) -> bool:
+    baixo = limpo.lower()
+    return bool(
+        _MASCARA.match(limpo)
+        or baixo in _LITERAIS_MASCARADOS
+        or _REFERENCIA_SECRETS.match(limpo)
+        or _PLACEHOLDER_PREFIXO.match(baixo)
+        or _REFERENCIA.match(limpo)
+        or (
+            limpo.startswith("<")
+            and limpo.endswith(">")
+            and limpo[1:-1].lower() in _PLACEHOLDER_ANGULO
+        )
+    )
 
 
 def contar_padroes(texto: str) -> dict[str, int]:
     """Conta padrões sensíveis sem devolver nenhum trecho do texto."""
     contagens = {nome: len(padrao.findall(texto)) for nome, padrao in PADROES.items()}
-    valores = ATRIBUICAO.findall(texto)
     contagens["atribuicao_mascarada"] = 0
     contagens["atribuicao_nao_mascarada"] = 0
-    for valor in valores:
+    for chave, valor in ATRIBUICAO.findall(texto):
+        if not _chave_de_segredo(chave):
+            continue
         limpo = valor.strip("\"',;")
-        baixo = limpo.lower()
-        if (
-            "***" in limpo
-            or baixo in _LITERAIS_MASCARADOS
-            or baixo.startswith("secrets.")
-            or _PLACEHOLDER_PREFIXO.match(baixo)
-            or _REFERENCIA.match(limpo)
-            or (limpo.startswith("<") and limpo.endswith(">"))
-        ):
+        if _valor_mascarado(limpo):
             contagens["atribuicao_mascarada"] += 1
         elif len(limpo) >= 8:
             contagens["atribuicao_nao_mascarada"] += 1
@@ -127,8 +208,80 @@ def _somar(destino: dict[str, int], origem: dict[str, int]) -> None:
 
 
 def _eh_arquivo_aninhado(nome: str) -> bool:
-    baixo = nome.lower()
-    return baixo.endswith((".zip", ".tar", ".tar.gz", ".tgz", ".gz"))
+    baixo = nome.lower().strip()
+    return baixo.endswith(
+        (".zip", ".tar", ".tar.gz", ".tgz", ".gz", ".bz2", ".xz",
+         ".tar.bz2", ".tbz2", ".tar.xz", ".txz", ".7z", ".rar",
+         ".zst", ".tar.zst")
+    )
+
+
+def _formato_por_assinatura(conteudo: bytes) -> str | None:
+    """Formato comprimido pela assinatura, sem confiar na extensão.
+
+    Arquivo aninhado renomeado (``payload``, ``payload.bin``,
+    ``interno.zip `` com espaço) era escaneado como texto bruto: o
+    conteúdo comprimido contava zero e nenhuma lacuna era gerada.
+    """
+    if conteudo[:4] in (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"):
+        return "zip"
+    if conteudo[:2] == b"\x1f\x8b":
+        return "gzip"
+    if conteudo[:3] == b"BZh" and conteudo[3:4].isdigit():
+        return "bz2"
+    if conteudo[:6] == b"\xfd7zXZ\x00":
+        return "xz"
+    if conteudo[:6] == b"7z\xbc\xaf'\x1c":
+        return "7z"
+    if conteudo[:7] == b"Rar!\x1a\x07\x00" or conteudo[:8] == b"Rar!\x1a\x07\x01\x00":
+        return "rar"
+    if conteudo[:4] == b"\x28\xb5\x2f\xfd":
+        return "zstd"
+    if len(conteudo) > 262 and conteudo[257:262] == b"ustar":
+        return "tar"
+    return None
+
+
+def _decodificar(conteudo: bytes) -> str:
+    """Texto da amostra, inclusive UTF-16/32 (log de Windows).
+
+    Decodificar UTF-16 como UTF-8 com ``ignore`` quebra cada padrão
+    com NUL e conta zero: o segredo some sem lacuna.
+    """
+    if conteudo.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+        return conteudo.decode("utf-32", "ignore")
+    if conteudo.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return conteudo.decode("utf-16", "ignore")
+    if conteudo:
+        amostra = conteudo[:4096]
+        if len(amostra) >= 8 and amostra.count(b"\x00") > len(amostra) // 2:
+            # UTF-32 sem BOM: três NUL a cada quatro bytes; decodificar
+            # como UTF-16 deixaria NUL entre os caracteres e contaria zero.
+            quartos = [amostra[i::4].count(0) for i in range(4)]
+            codificacao = (
+                "utf-32-be" if quartos[0] >= quartos[3] else "utf-32-le"
+            )
+            return conteudo.decode(codificacao, "ignore")
+        if amostra.count(b"\x00") > len(amostra) // 8:
+            pares = amostra[0::2].count(0)
+            impares = amostra[1::2].count(0)
+            codificacao = "utf-16-be" if pares > impares else "utf-16-le"
+            return conteudo.decode(codificacao, "ignore")
+    return conteudo.decode("utf-8", "ignore")
+
+
+def _nome_seguro(nome: str, contagens: dict[str, int]) -> str:
+    """Nome de entrada sem ecoar padrão sensível contido nele.
+
+    O relatório lista nomes de entradas e lacunas com o nome: padrão
+    no nome do arquivo vazaria pelo próprio relatório do auditor.
+    Conta o padrão e devolve marcador no lugar do nome.
+    """
+    do_nome = contar_padroes(nome)
+    if any(do_nome.get(padrao) for padrao in PADROES_ACHADO):
+        _somar(contagens, do_nome)
+        return "(nome com padrão sensível, não exibido)"
+    return nome
 
 
 def _escanear_conteudo(
@@ -136,22 +289,69 @@ def _escanear_conteudo(
 ) -> tuple[list[str], dict[str, int], list[str]]:
     """Escaneia um conteúdo, descendo em arquivos aninhados com teto.
 
-    Entrada não inspecionada (teto de profundidade, formato ilegível)
-    vira lacuna nomeada, nunca ausência alegada.
+    A decisão de abrir é pela assinatura (e pela extensão, para
+    formato declarado ilegível virar lacuna). Entrada não
+    inspecionada (teto de profundidade, formato sem leitor na
+    biblioteca padrão, ilegível) vira lacuna nomeada, nunca ausência
+    alegada.
     """
-    if not _eh_arquivo_aninhado(nome):
-        return [], contar_padroes(conteudo.decode("utf-8", "ignore")), []
+    formato = _formato_por_assinatura(conteudo)
+    if formato is None and not _eh_arquivo_aninhado(nome):
+        return [], contar_padroes(_decodificar(conteudo)), []
     if profundidade >= PROFUNDIDADE_MAXIMA:
         return [], {}, [f"{nome}: arquivo aninhado além do teto de profundidade"]
-    baixo = nome.lower()
-    if baixo.endswith(".zip"):
+    if formato in ("7z", "rar", "zstd"):
+        return [], {}, [
+            f"{nome}: arquivo {formato} sem leitor na biblioteca padrão, "
+            "conteúdo não inspecionado"
+        ]
+    if formato == "zip" or (formato is None and nome.lower().strip().endswith(".zip")):
         try:
             return escanear_zip(conteudo, profundidade + 1)
         except (zipfile.BadZipFile, EOFError, OSError, zlib.error):
             return [], {}, [f"{nome}: zip aninhado ilegível"]
-    if baixo.endswith(".gz") and not baixo.endswith((".tar.gz", ".tgz")):
+    if formato == "gzip":
         return _escanear_gzip(conteudo, profundidade + 1)
+    if formato == "bz2":
+        return _escanear_comprimido(conteudo, profundidade + 1, "bz2")
+    if formato == "xz":
+        return _escanear_comprimido(conteudo, profundidade + 1, "xz")
+    baixo = nome.lower().strip()
+    if formato is None and baixo.endswith((".gz", ".bz2", ".xz")):
+        # Extensão comprimida sem assinatura: ilegível, não texto limpo.
+        return [], {}, [f"{nome}: arquivo comprimido ilegível"]
+    if formato is None and baixo.endswith((".7z", ".rar", ".zst")):
+        return [], {}, [
+            f"{nome}: arquivo sem leitor na biblioteca padrão, "
+            "conteúdo não inspecionado"
+        ]
     return _escanear_tar(conteudo, profundidade + 1)
+
+
+def _escanear_comprimido(
+    dados: bytes, profundidade: int, formato: str
+) -> tuple[list[str], dict[str, int], list[str]]:
+    """bz2/xz com teto; o conteúdo pode ser tar/zip/texto aninhado."""
+    lacunas: list[str] = []
+    try:
+        if formato == "bz2":
+            with bz2.BZ2File(io.BytesIO(dados)) as arquivo:
+                conteudo = arquivo.read(LIMITE_GZIP_BYTES + 1)
+        else:
+            with lzma.LZMAFile(io.BytesIO(dados)) as arquivo:
+                conteudo = arquivo.read(LIMITE_GZIP_BYTES + 1)
+    except (EOFError, OSError, lzma.LZMAError):
+        return [f"({formato})"], {}, [f"{formato} ilegível ou truncado"]
+    if len(conteudo) > LIMITE_GZIP_BYTES:
+        lacunas.append(
+            f"{formato} acima de {LIMITE_GZIP_BYTES} bytes: "
+            "cauda não inspecionada"
+        )
+        conteudo = conteudo[:LIMITE_GZIP_BYTES]
+    nomes, contagens, internas = _escanear_conteudo(
+        f"({formato})", conteudo, profundidade
+    )
+    return [f"({formato})", *nomes], contagens, [*lacunas, *internas]
 
 
 def _escanear_gzip(
@@ -168,15 +368,12 @@ def _escanear_gzip(
             f"gzip acima de {LIMITE_GZIP_BYTES} bytes: cauda não inspecionada"
         )
         conteudo = conteudo[:LIMITE_GZIP_BYTES]
-    # O conteúdo descomprimido pode ser um tar sem nome (.dockerbuild):
-    # com assinatura tar, escaneia membro a membro (sem dupla contagem
-    # do texto bruto); senão, contagem textual do conteúdo.
-    if tarfile.is_tarfile(io.BytesIO(conteudo)):
-        nomes, contagens, internas = _escanear_tar(conteudo, profundidade)
-    else:
-        nomes, contagens, internas = _escanear_conteudo(
-            "(gzip)", conteudo, profundidade
-        )
+    # O conteúdo descomprimido pode ser tar sem nome (.dockerbuild),
+    # zip ou outro comprimido: a assinatura decide, sem dupla
+    # contagem do texto bruto.
+    nomes, contagens, internas = _escanear_conteudo(
+        "(gzip)", conteudo, profundidade
+    )
     return ["(gzip)", *nomes], contagens, [*lacunas, *internas]
 
 
@@ -188,25 +385,32 @@ def escanear_zip(
     Artefato que não é ZIP mas é gzip (ex.: ``.dockerbuild`` do
     acestep-runpod, VTX-302) é descomprimido com teto e escaneado.
     Entrada duplicada é lida pelo ``ZipInfo`` (ler pelo nome devolveria
-    só a última e esconderia a primeira), arquivo aninhado
-    (``.zip``/``.tar``/``.tar.gz``/``.tgz``/``.gz``, caixa ignorada) é aberto com
-    teto de profundidade, e entrada acima do teto ou ilegível vira
-    lacuna nomeada. Outro formato levanta ``zipfile.BadZipFile`` e vira
-    lacuna nomeada no chamador, nunca ausência alegada.
+    só a última e esconderia a primeira), arquivo aninhado é aberto
+    pela assinatura ou extensão com teto de profundidade, nome de
+    entrada com padrão sensível é contado sem ser ecoado, e entrada
+    acima do teto ou ilegível vira lacuna nomeada. Outro formato
+    levanta ``zipfile.BadZipFile`` e vira lacuna nomeada no chamador,
+    nunca ausência alegada.
     """
-    if dados[:2] == b"\x1f\x8b":
-        return _escanear_gzip(dados)
+    formato = _formato_por_assinatura(dados)
+    if formato == "gzip":
+        return _escanear_gzip(dados, profundidade)
+    if formato in ("bz2", "xz"):
+        return _escanear_comprimido(dados, profundidade, formato)
+    if formato == "tar":
+        return _escanear_tar(dados, profundidade)
     nomes: list[str] = []
     contagens: dict[str, int] = {}
     lacunas: list[str] = []
     with zipfile.ZipFile(io.BytesIO(dados)) as arquivo:
         for info in arquivo.infolist():
-            nomes.append(info.filename)
+            nome = _nome_seguro(info.filename, contagens)
+            nomes.append(nome)
             if info.is_dir():
                 continue
             if info.file_size > LIMITE_ENTRADA_BYTES:
                 lacunas.append(
-                    f"{info.filename}: {info.file_size} bytes acima do teto "
+                    f"{nome}: {info.file_size} bytes acima do teto "
                     f"de {LIMITE_ENTRADA_BYTES}, conteúdo não inspecionado"
                 )
                 continue
@@ -220,10 +424,10 @@ def escanear_zip(
                 NotImplementedError,
                 zlib.error,
             ):
-                lacunas.append(f"{info.filename}: entrada ilegível")
+                lacunas.append(f"{nome}: entrada ilegível")
                 continue
             nomes_int, contagens_int, lacunas_int = _escanear_conteudo(
-                info.filename, conteudo, profundidade
+                nome, conteudo, profundidade
             )
             nomes.extend(nomes_int)
             _somar(contagens, contagens_int)
@@ -240,28 +444,34 @@ def _escanear_tar(
     try:
         with tarfile.open(fileobj=io.BytesIO(dados), mode="r:*") as arquivo:
             for membro in arquivo.getmembers():
-                nomes.append(membro.name)
+                nome = _nome_seguro(membro.name, contagens)
+                nomes.append(nome)
+                if membro.issym() or membro.islnk():
+                    lacunas.append(
+                        f"{nome}: membro link, alvo não inspecionado"
+                    )
+                    continue
                 if not membro.isfile():
                     continue
                 if membro.size > LIMITE_ENTRADA_BYTES:
                     lacunas.append(
-                        f"{membro.name}: {membro.size} bytes acima do teto "
+                        f"{nome}: {membro.size} bytes acima do teto "
                         f"de {LIMITE_ENTRADA_BYTES}, conteúdo não inspecionado"
                     )
                     continue
                 extraido = arquivo.extractfile(membro)
                 if extraido is None:
-                    lacunas.append(f"{membro.name}: membro ilegível")
+                    lacunas.append(f"{nome}: membro ilegível")
                     continue
                 nomes_int, contagens_int, lacunas_int = _escanear_conteudo(
-                    membro.name, extraido.read(), profundidade
+                    nome, extraido.read(), profundidade
                 )
                 nomes.extend(nomes_int)
                 _somar(contagens, contagens_int)
                 lacunas.extend(lacunas_int)
     except (tarfile.TarError, EOFError, OSError, zlib.error):
         lacunas.append("tar ilegível ou truncado: só contagem textual bruta")
-        _somar(contagens, contar_padroes(dados.decode("utf-8", "ignore")))
+        _somar(contagens, contar_padroes(_decodificar(dados)))
     return nomes, contagens, lacunas
 
 
@@ -300,14 +510,22 @@ class ClienteGitHub:
             )
             if status != 200:
                 return status, itens
-            lote = dados.get(chave, []) if chave and isinstance(dados, dict) else dados
+            if chave and not (isinstance(dados, dict) and chave in dados):
+                # Resposta sem a chave esperada não é lista vazia: sem
+                # isto, workflows/artifacts malformados saíam como zero.
+                return 0, itens
+            lote = dados[chave] if chave else dados
             if not isinstance(lote, list):
-                return status, itens
+                # Resposta malformada não é lista vazia: status 0 vira
+                # lacuna nomeada no chamador, nunca ausência alegada.
+                return 0, itens
             itens.extend(lote)
             if len(lote) < 100:
                 return 200, itens
             pagina += 1
-        return 200, itens
+        # Teto de páginas atingido com lote cheio: contagem truncada
+        # não pode sair como total; status 0 vira lacuna nomeada.
+        return 0, itens
 
     def get_bytes(self, caminho: str) -> tuple[int, bytes]:
         """Baixa bytes (zip de artefato/log); redirect sem o token."""
@@ -343,12 +561,82 @@ def _alertas(cliente: ClienteGitHub, base: str, rota: str) -> dict:
     if status == 200 and "secret-scanning" in rota:
         resultado["tipos"] = sorted(
             {
-                str(a.get("secret_type_display_name") or a.get("secret_type"))
+                str(tipo)
                 for a in alertas
                 if isinstance(a, dict)
+                for tipo in [
+                    a.get("secret_type_display_name") or a.get("secret_type")
+                ]
+                if tipo
             }
         )
     return resultado
+
+
+def _status_analise(analise: dict, chave: str) -> object:
+    valor = analise.get(chave)
+    return valor.get("status") if isinstance(valor, dict) else None
+
+
+def _dicts(itens: object) -> list[dict]:
+    """Só itens dict da API; item malformado não derruba o auditor."""
+    if not isinstance(itens, list):
+        return []
+    return [item for item in itens if isinstance(item, dict)]
+
+
+def verificar_inventario_owner(
+    cliente: ClienteGitHub, esperados: tuple[str, ...] = REPOSITORIOS_PADRAO
+) -> dict:
+    """Confere os públicos do owner contra o inventário conhecido.
+
+    Repositório público novo é superfície fora da auditoria (achado,
+    reprova o run); conhecido que sumiu da lista pública ou endpoint
+    inacessível é lacuna nomeada. Só leitura, sem descrição/homepage.
+    """
+    owner = esperados[0].split("/", 1)[0] if esperados else ""
+    status, repos = cliente.paged(f"/users/{owner}/repos?type=owner")
+    if status != 200:
+        return {
+            "publicos": None,
+            "lacunas": [
+                f"inventário do owner não consultável (HTTP {status})"
+            ],
+            "achados": [],
+        }
+    malformados = sum(
+        1
+        for repo in repos
+        if not isinstance(repo, dict)
+        or not isinstance(repo.get("full_name"), str)
+        or not isinstance(repo.get("private"), bool)
+    )
+    publicos = sorted(
+        str(repo["full_name"])
+        for repo in _dicts(repos)
+        if repo.get("full_name") and repo.get("private") is False
+    )
+    lacunas = (
+        [
+            f"inventário do owner com {malformados} item(ns) malformado(s) "
+            "não classificável(is), sem ecoar conteúdo"
+        ]
+        if malformados
+        else []
+    )
+    lacunas += [
+        f"{nome}: conhecido fora da lista pública do owner "
+        "(visibilidade mudou? confirmar intenção, A2)"
+        for nome in esperados
+        if nome not in publicos
+    ]
+    achados = [
+        f"{nome}: repositório público fora do inventário auditado; "
+        "classificar e registrar intenção (dono: Samuel, A2)"
+        for nome in publicos
+        if nome not in esperados
+    ]
+    return {"publicos": publicos, "lacunas": lacunas, "achados": achados}
 
 
 def auditar_repositorio(
@@ -368,16 +656,18 @@ def auditar_repositorio(
             "lacunas": [f"repositório inacessível (HTTP {status})"],
             "achados": [],
         }
-    analise = repo.get("security_and_analysis") or {}
+    analise = repo.get("security_and_analysis")
+    if not isinstance(analise, dict):
+        analise = {}
     resultado: dict = {
         "repositorio": repositorio,
         "visibilidade": repo.get("visibility"),
         "branch_padrao": repo.get("default_branch"),
         "pages": bool(repo.get("has_pages")),
-        "secret_scanning": (analise.get("secret_scanning") or {}).get("status"),
-        "push_protection": (
-            analise.get("secret_scanning_push_protection") or {}
-        ).get("status"),
+        "secret_scanning": _status_analise(analise, "secret_scanning"),
+        "push_protection": _status_analise(
+            analise, "secret_scanning_push_protection"
+        ),
     }
 
     status, branches = cliente.paged(f"{base}/branches")
@@ -385,7 +675,12 @@ def auditar_repositorio(
     if status != 200:
         lacunas.append(f"branches inacessíveis (HTTP {status})")
     padrao = next(
-        (b for b in branches if b.get("name") == repo.get("default_branch")), None
+        (
+            b
+            for b in _dicts(branches)
+            if b.get("name") == repo.get("default_branch")
+        ),
+        None,
     )
     resultado["branch_padrao_protegida"] = (
         bool(padrao.get("protected")) if padrao else None
@@ -397,7 +692,7 @@ def auditar_repositorio(
     resultado["workflows"] = (
         [
             {"nome": w.get("name"), "caminho": w.get("path"), "estado": w.get("state")}
-            for w in workflows
+            for w in _dicts(workflows)
         ]
         if status == 200
         else None
@@ -410,19 +705,27 @@ def auditar_repositorio(
     if status != 200:
         lacunas.append(f"releases inacessíveis (HTTP {status})")
 
-    status_artefatos, artefatos = cliente.paged(f"{base}/actions/artifacts", "artifacts")
+    status_artefatos, artefatos = cliente.paged(
+        f"{base}/actions/artifacts", "artifacts"
+    )
     if status_artefatos == 200:
         resultado["artefatos"] = {
             "total": len(artefatos),
-            "bytes": sum(a.get("size_in_bytes", 0) for a in artefatos),
-            "expirados": sum(1 for a in artefatos if a.get("expired")),
+            "bytes": sum(
+                a.get("size_in_bytes", 0)
+                for a in _dicts(artefatos)
+                if isinstance(a.get("size_in_bytes", 0), int)
+            ),
+            "expirados": sum(1 for a in _dicts(artefatos) if a.get("expired")),
         }
     else:
         resultado["artefatos"] = None
         lacunas.append(f"artefatos inacessíveis (HTTP {status_artefatos})")
 
     status, runs = cliente.get(f"{base}/actions/runs?per_page=100")
-    recentes = runs.get("workflow_runs", []) if isinstance(runs, dict) else []
+    recentes = (
+        _dicts(runs.get("workflow_runs")) if isinstance(runs, dict) else []
+    )
     resultado["runs_total"] = (
         runs.get("total_count") if status == 200 and isinstance(runs, dict) else None
     )
@@ -452,14 +755,37 @@ def auditar_repositorio(
             f"(tipos: {', '.join(resultado['alertas']['secret_scanning']['tipos'])}); "
             "valor não exibido, escalar para rotação A2"
         )
-    if resultado["secret_scanning"] == "disabled":
+    if resultado["secret_scanning"] != "enabled":
         lacunas.append(
-            f"{repositorio}: secret scanning desabilitado (habilitar é A2)"
+            f"{repositorio}: secret scanning "
+            f"{resultado['secret_scanning']!r}, não confirmado habilitado "
+            "(habilitar é A2)"
+        )
+    if resultado["push_protection"] != "enabled":
+        lacunas.append(
+            f"{repositorio}: push protection "
+            f"{resultado['push_protection']!r}, não confirmada habilitada "
+            "(habilitar é A2)"
+        )
+    if resultado["visibilidade"] != "public":
+        lacunas.append(
+            f"{repositorio}: visibilidade {resultado['visibilidade']!r} "
+            "diferente do inventário público (confirmar intenção, A2)"
+        )
+    if resultado["branch_padrao_protegida"] is False:
+        lacunas.append(
+            f"{repositorio}: branch padrão sem proteção (B-09, dono: "
+            "Samuel, A2)"
         )
 
     resultado["amostra_artefatos"] = _amostrar_artefatos(
-        cliente, base, artefatos if status_artefatos == 200 else [], amostra_artefatos,
-        repositorio, lacunas, achados,
+        cliente,
+        base,
+        artefatos if status_artefatos == 200 else [],
+        amostra_artefatos,
+        repositorio,
+        lacunas,
+        achados,
     )
     resultado["amostra_logs"] = _amostrar_logs(
         cliente, base, recentes, amostra_logs, repositorio, lacunas, achados
@@ -490,7 +816,14 @@ def _amostrar_artefatos(
     achados: list[str],
 ) -> list[dict]:
     amostra: list[dict] = []
-    vigentes = [a for a in artefatos if not a.get("expired")]
+    vigentes = [
+        a for a in _dicts(artefatos) if not a.get("expired") and a.get("id")
+    ]
+    if quantidade > 0 and artefatos and not vigentes:
+        lacunas.append(
+            f"{repositorio}: artefatos sem item vigente identificável, "
+            "amostra não inspecionada"
+        )
     for artefato in vigentes[: max(quantidade, 0)]:
         status, dados = cliente.get_bytes(
             f"{base}/actions/artifacts/{artefato['id']}/zip"
@@ -504,7 +837,10 @@ def _amostrar_artefatos(
         try:
             entradas, contagens, lacunas_amostra = escanear_zip(dados)
         except (zipfile.BadZipFile, EOFError, OSError, zlib.error):
-            lacunas.append(f"{repositorio}: artefato {artefato['id']} não é ZIP nem gzip")
+            lacunas.append(
+                f"{repositorio}: artefato {artefato['id']} formato "
+                "não inspecionado"
+            )
             continue
         lacunas.extend(
             f"{repositorio} artefato {artefato['id']}: {lacuna}"
@@ -517,7 +853,11 @@ def _amostrar_artefatos(
                 "id": artefato["id"],
                 "nome": artefato.get("name"),
                 "bytes": artefato.get("size_in_bytes"),
-                "run_id": (artefato.get("workflow_run") or {}).get("id"),
+                "run_id": (
+                    artefato["workflow_run"].get("id")
+                    if isinstance(artefato.get("workflow_run"), dict)
+                    else None
+                ),
                 "entradas": entradas,
                 "padroes": contagens,
             }
@@ -535,10 +875,20 @@ def _amostrar_logs(
     achados: list[str],
 ) -> list[dict]:
     amostra: list[dict] = []
-    concluidos = [r for r in recentes if r.get("status") == "completed"]
+    concluidos = [
+        r
+        for r in _dicts(recentes)
+        if r.get("status") == "completed" and r.get("id")
+    ]
     for run in concluidos[: max(quantidade, 0)]:
-        status, dados = cliente.get(f"{base}/actions/runs/{run['id']}/jobs?per_page=100")
-        jobs = dados.get("jobs", []) if isinstance(dados, dict) else []
+        status, dados = cliente.get(
+            f"{base}/actions/runs/{run['id']}/jobs?per_page=100"
+        )
+        jobs = (
+            [j for j in _dicts(dados.get("jobs")) if j.get("id")]
+            if isinstance(dados, dict)
+            else []
+        )
         if status != 200 or not jobs:
             lacunas.append(
                 f"{repositorio}: jobs do run {run['id']} inacessíveis "
@@ -552,7 +902,7 @@ def _amostrar_logs(
                 f"{repositorio}: log do job {job['id']} inacessível (HTTP {status})"
             )
             continue
-        linhas = bruto.decode("utf-8", "ignore").splitlines()[-LINHAS_LOG:]
+        linhas = _decodificar(bruto).splitlines()[-LINHAS_LOG:]
         contagens = contar_padroes("\n".join(linhas))
         local = f"{repositorio} run {run['id']} job {job['id']}"
         _registrar_padroes(contagens, local, achados)
@@ -589,10 +939,20 @@ def main(argv: list[str] | None = None) -> int:
         )
         for repo in (args.repositorios or REPOSITORIOS_PADRAO)
     ]
+    inventario = (
+        verificar_inventario_owner(cliente)
+        if not args.repositorios
+        else {"publicos": None, "lacunas": [], "achados": []}
+    )
     achados = [a for r in relatorios for a in r.get("achados", [])]
+    achados.extend(inventario["achados"])
     if args.json:
         print(json.dumps(
-            {"repositorios": relatorios, "achados": achados},
+            {
+                "repositorios": relatorios,
+                "inventario_owner": inventario,
+                "achados": achados,
+            },
             ensure_ascii=False, indent=2,
         ))
     else:
@@ -606,6 +966,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             for lacuna in relatorio.get("lacunas", []):
                 print(f"  lacuna: {lacuna}")
+        for lacuna in inventario["lacunas"]:
+            print(f"  lacuna: {lacuna}")
         for achado in achados:
             print(f"ACHADO: {achado}")
     return 1 if achados else 0

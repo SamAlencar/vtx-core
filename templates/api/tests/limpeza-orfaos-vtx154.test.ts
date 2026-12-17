@@ -413,4 +413,62 @@ describe("endurecimento fail-closed da limpeza de órfãos VTX-154", () => {
     }
     expect(deps.removerObjetos).not.toHaveBeenCalled();
   });
+
+  it("iterador divergente do length não esconde retenção nem amplia o lote", async () => {
+    // Metadado lógico escondido por iterador vazio (length 1) retém.
+    const logicas = [chave(1)];
+    Object.defineProperty(logicas, Symbol.iterator, {
+      value: function* () {},
+    });
+    const porMetadado = planejarLimpezaOrfaos(
+      [fisico(1, 2 * DIA)],
+      logicas,
+      [],
+      { agoraMs: AGORA },
+    );
+    expect(porMetadado.candidatos).toEqual([]);
+    expect(porMetadado.retidos[0]?.motivo).toBe("metadado_logico_presente");
+    // Reserva committed escondida por iterador vazio (length 1) retém.
+    const reservas = [
+      { chave: chave(1), status: "committed" as const, expiraEmMs: AGORA },
+    ];
+    Object.defineProperty(reservas, Symbol.iterator, {
+      value: function* () {},
+    });
+    const porReserva = planejarLimpezaOrfaos(
+      [fisico(1, 2 * DIA)],
+      [],
+      reservas,
+      { agoraMs: AGORA },
+    );
+    expect(porReserva.candidatos).toEqual([]);
+    expect(porReserva.retidos[0]?.motivo).toBe("reserva_confirmada");
+    // Plano com length 1 e iterador entregando 1.001 remove só o declarado.
+    const muitos = Array.from({ length: 1_001 }, (_, indice) => ({
+      chave: chave(indice + 1),
+      tamanhoBytes: 1,
+      idadeMs: 2 * DIA,
+    }));
+    const candidatos = [muitos[0] as (typeof muitos)[number]];
+    Object.defineProperty(candidatos, "length", { value: 1 });
+    Object.defineProperty(candidatos, Symbol.iterator, {
+      value: function* () {
+        yield* muitos;
+      },
+    });
+    const removidas: string[][] = [];
+    const deps: DependenciasLimpezaOrfaos = {
+      removerObjetos: vi.fn(async (chaves: string[]) => {
+        removidas.push([...chaves]);
+        return { data: [...chaves], error: null };
+      }),
+    };
+    const resultado = await executarLimpezaOrfaos(
+      deps,
+      { candidatos, retidos: [], bytesCandidatos: 1, truncado: false },
+      { confirmar: true },
+    );
+    expect(resultado.solicitados).toBe(1);
+    expect(removidas).toEqual([[chave(1)]]);
+  });
 });

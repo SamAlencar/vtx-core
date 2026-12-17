@@ -387,7 +387,13 @@ tarefas:
       limpeza; Cloudflare Pages só para validação hospedada. Sem A2
       executada, custo, publicação, segredo, dado real/pessoal ou
       mudança administrativa. Produtor não mescla nem revisa o próprio
-      PR.
+      PR. Revisão independente em 2026-12-17: sondagem sintética do
+      revisor reproduziu iterador divergente do length escondendo
+      metadado/reserva committed e entregando lote de 1.001; correção
+      no mesmo módulo (leitura por índice com length lido uma vez,
+      teto antes da leitura) com regressão, sincronização em união
+      com a main pós-VTX-147/VTX-302 sem reversão e frequência do revisor.
+      VTX-154 segue parcial nomeada, pendência dono Samuel inalterada.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"
@@ -1061,31 +1067,43 @@ tarefas:
     status: "em andamento"
     responsavel: "agente-produtor-vtx"
     notas: |
-      Parcial nomeada (não concluída) sobre a main a845300e, nenhum PR
-      aberto ao despachar. Primeiro run 49964271472 já registrado e
-      reconciliado e proposta dos bloqueios mesclada no PR #641
-      (merge 83cc528a). Superfícies reverificadas somente-leitura:
-      nove repositórios públicos do owner, secret scanning e push
-      protection habilitados nos nove (A2-2026-006/007), Pages só em
-      painel-central e pub-policy, ruleset da main do vtx-core ativo
-      sem bypass e B-09 aberto nas oito branches padrão. Restante
-      executável sem A2 entregue inteiro: endurecimento fail-closed
-      do auditor (atribuição não mascarada vira achado com
-      placeholder fora, entrada duplicada de ZIP lida pelo ZipInfo,
-      .tar.gz/.tgz/.gz aninhados inspecionados com teto, entrada
-      acima do teto ou ilegível e alerta 403 viram lacuna nomeada
-      abertos=null não zero), teste sintético
-      tests/test_vtx302_auditor_superficies.py, evidência com
-      declaração de reuso em
-      docs/evidencias/vtx-302-endurecimento-auditor-2026-12-17.md e
-      seção 17 do relatório de exposição. Mestre reconciliado para
-      em andamento (mesmo status efetivo); ROADMAP sem diff esperado,
-      regeneração só pelo gerador oficial e paridade no gate
-      qualidade. Pendências nomeadas dono Samuel (A2): proteção de
-      branch B-09 nas oito, intenção individual dos quatro não
-      referenciados e token de leitura para alertas no agendamento.
-      Sem custo, segredo, dado pessoal, publicação ou mudança
-      administrativa. Produtor não mescla nem revisa o próprio PR.
+      Parcial nomeada (não concluída) sobre a main 9446168; PRs abertos
+      #679 VTX-252, #680 VTX-187, #681 VTX-158 e #682 VTX-227 em área
+      disjunta, sem duplicação. Superfícies reverificadas
+      somente-leitura: nove repositórios públicos do owner, secret
+      scanning e push protection habilitados nos nove
+      (A2-2026-006/007), Pages só em painel-central e pub-policy,
+      ruleset da main do vtx-core ativo sem bypass, B-09 aberto nas
+      oito branches padrão e primeiro run agendado da cobertura
+      contínua com sucesso (run 50063745192), além do manual
+      49964271472. Restante executável sem A2 entregue inteiro:
+      segundo endurecimento fail-closed do auditor (atribuição
+      composta/JSON e senha com espaços contam, máscara embutida não
+      esconde valor, Basic/JWT/CNPJ/PGP/token de serviço são achado,
+      aninhado aberto pela assinatura — renomeado, bz2/xz, gzip de
+      zip, UTF-16 — com 7z/rar e membro link de tar como lacuna
+      nomeada, nome de entrada com padrão contado sem ecoar valor,
+      push protection desligada/status não confirmado/B-09 como
+      lacuna nomeada, repositório público novo do owner como achado
+      confirmado e paginação truncada/malformada nunca como total),
+      teste sintético tests/test_vtx302_auditor_superficies.py
+      (19 testes; 26 com o contrato da cobertura contínua, rodados
+      localmente), evidência com declaração de reuso em
+      docs/evidencias/vtx-302-endurecimento2-auditor-2026-12-17.md e
+      seção 18 do relatório de exposição. Mestre em andamento (mesmo
+      status efetivo); ROADMAP sem diff esperado, regeneração só pelo
+      gerador oficial e paridade no gate qualidade. Pendências
+      nomeadas dono Samuel (A2): proteção de branch B-09 nas oito,
+      intenção individual dos quatro não referenciados e token de
+      leitura para alertas no agendamento. Sem custo, segredo, dado
+      pessoal, publicação ou mudança administrativa. Produtor não
+      mescla nem revisa o próprio PR.
+      Revisão independente: variantes camelCase, Authorization Token,
+      ASIA/AIza/sk-proj-, UTF-32 sem BOM, .zst como lacuna, paginação
+      sem chave esperada e inventário malformado como lacuna fechados
+      no mesmo auditor com regressões sintéticas (22 testes no
+      arquivo); VTX-302 segue parcial nomeada, pendências A2 do Samuel
+      inalteradas.
   - id: VTX-282
     titulo: "MCP mínimo somente-leitura aprovado"
     area: "Integração VS Code"
@@ -1449,6 +1467,55 @@ tarefas:
       mudança administrativa; ROADMAP somente pelo gerador,
       sem diff esperado (status inalterado). Produtor não
       mescla nem revisa o próprio PR.
+      Endurecimento posterior no mesmo dia, sobre a main
+      9446168 (PRs #679/#680/#681/#682 de outras frentes em
+      revisão, não tocados; frentes ChatGPT VTX-172/250/091
+      e produtores VTX-154/302 disjuntos): sondagem
+      adversarial sintética reproduziu fail-open na cópia —
+      forma XDG/backup do mesmo segredo recusado na forma
+      clássica passava (.config/docker/config.json,
+      .config/containers/auth.json, .config/git/config,
+      .gitconfig, .local/share/keyrings, .subversion, .oci,
+      .openstack, .jj, private-keys-v1.d, kubeconfig,
+      prod.kubeconfig, .curlrc, .authinfo, .yarnrc.yml,
+      pip.conf, auth.json, credentials.toml/.yaml/.tfrc.json,
+      secrets.yaml, terraform.tfvars, cert.pem.bak,
+      private.key.old, .netrc~ e diretório credentials/ ou
+      prod.env/ escondendo conteúdo) e o healthcheck da
+      imagem não era desligado, podendo rodar comando da
+      configuração da imagem por fora do argv. Correção
+      fail-closed em scripts/sandbox_agente.py (caminhos por
+      trecho contíguo, diretórios/arquivos/sufixos conhecidos,
+      sufixo de backup removido e base conferida, diretório
+      com nome proibido recusado, raiz na forma XDG recusada;
+      secrets.py, backup comum e .config de ferramenta
+      permitidos) e --no-healthcheck no perfil comum em
+      scripts/sandbox_codigo.py, guia §3/§4 e evidência
+      atualizados com declaração de reuso; teste novo com 29
+      casos recusados antes do Docker, 24/24 testes dos
+      quatro arquivos do sandbox localmente, ruff
+      indisponível e suíte completa não rodada localmente
+      (declarado; CI integral na HEAD exata, ensaio Docker
+      real redisparado por tocar os runners). Pendências
+      nomeadas inalteradas, dono Samuel: imagem aprovada
+      para o host, agente real em worktree descartável e
+      imposição no runtime Cursor/VS Code (VTX-279). Sem A2,
+      custo, publicação, segredo, dado pessoal, pull ou
+      mudança administrativa; ROADMAP somente pelo gerador,
+      sem diff esperado (status inalterado). Produtor não
+      mescla nem revisa o próprio PR.
+      Correção do revisor independente no mesmo dia:
+      variantes do mecanismo ainda passavam (backup
+      .backup/.copy/.swo, rotação numerada, nome conhecido
+      com extensão extra, diretório de credencial em forma
+      de backup e raiz dentro de diretório com nome
+      proibido) — fechadas no mesmo validador com
+      regressões sintéticas, guia e evidência atualizados;
+      sincronização com a main pós-#679/#682/#681 em união sem
+      reversão. Pendências nomeadas inalteradas, dono
+      Samuel. Sem A2, custo, publicação, segredo, dado
+      pessoal ou mudança administrativa; ROADMAP somente
+      pelo gerador, sem diff esperado (status inalterado).
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
