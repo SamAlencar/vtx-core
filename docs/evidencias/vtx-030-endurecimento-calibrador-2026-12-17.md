@@ -71,7 +71,7 @@ retrospectiva continua sendo a evidência, com Samuel como dono.
   (8 casos: estimado ajustável, aceite sem histórias concluídas, id
   duplicado, `respondido_em` não canônico e sem eco, `aprovacao` fora de
   mapa, tipos estritos, CLI sem eco, documento sem promessa de fechamento
-  fora da faixa); arquivo inteiro 20/20 local. Ruff indisponível no
+  fora da faixa); arquivo inteiro 20/20 local do produtor (regressões do revisor verdes local; arquivo completo no gate `unittest`). Ruff indisponível no
   ambiente local do produtor, declarado; o gate `lint-python` da CI confere
   na HEAD do PR.
 - Conferência real reproduzida: `--hoje 2026-12-17` devolve `pendente`,
@@ -96,3 +96,21 @@ aceite não é atendido e vale o caminho do §3.2. Supabase Free real e modelo
 real do chat seguem limites separados. Sem A2 executada, custo, publicação,
 segredo, dado real ou pessoal, nem mudança administrativa; só sintético.
 Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor independente (PR #704)
+
+- Variantes do mesmo mecanismo reproduzidas só com sintético e fechadas no
+  mesmo calibrador: estimado/início extremos estouravam `OverflowError` com
+  traceback em `avaliar`, e o `argparse` ecoava o valor de `--estimado` não
+  inteiro; agora recusa limpa sem eco, com 2 regressões novas (verdes local no subconjunto executável
+  fora da árvore completa; ruff indisponível local declarado, gate `lint-python` confere).
+- CI `qualidade` vermelho fora do diff: o Gitleaks varre todas as refs e os
+  4 achados são falsos positivos sintéticos já diagnosticados — valores de
+  teste da VTX-081 readicionados pelo commit de restauração de árvore do
+  PR #696 e cabeçalhos sintéticos do PR #701. Correção em união: fingerprints
+  exatos dos dois conjuntos no `.gitleaksignore` (sem `gitleaks:allow`, sem
+  afrouxar regra) e fonte de `tests/test_vtx081_skills_arsenal.py` montando
+  os dois valores em tempo de execução, preservando os valores exatos.
+  Nenhum segredo real envolvido.
+- Frequência de acesso do revisor registrada; status `aguardando` e a
+  pendência nomeada de Samuel (aceite e retrospectiva) inalterados.

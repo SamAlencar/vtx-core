@@ -22,3 +22,18 @@ f260e43f81030f90d80b4315857c121408d54cd0:tests/test_vtx302_auditor_superficies.p
 # regra jwt, primeiro commit do produtor. O teste atual monta o valor em
 # tempo de execução; fingerprint exato, sem afrouxar regra alguma.
 27747aea0522d20503841819cc8a99bbb42fe64b:tests/test_vtx302_auditor_superficies.py:jwt:230
+# Falso positivo da sincronização do PR #696 (VTX-187): a árvore da
+# sincronização readicionou tests/test_vtx081_skills_arsenal.py da main
+# (valores sintéticos de teste já mesclados no PR #692), regra
+# generic-api-key, commit de restauração da árvore do revisor.
+# Fingerprint exato, sem afrouxar regra alguma.
+3dbd75d32ed27d57fedbb6eef71e074e6ee59b8e:tests/test_vtx081_skills_arsenal.py:generic-api-key:541
+3dbd75d32ed27d57fedbb6eef71e074e6ee59b8e:tests/test_vtx081_skills_arsenal.py:generic-api-key:543
+# Falso positivo histórico do PR #701 (VTX-302): cabeçalhos de
+# autorização sintéticos de teste do revisor, regra curl-auth-header.
+# O teste atual monta os valores em tempo de execução; fingerprint
+# exato, sem afrouxar regra alguma. Linha sincronizada em união pelo
+# revisor do PR #696: a varredura examina todas as refs e o commit
+# ee8e7a49 derrubava o gate qualidade desta branch sem o fingerprint.
+ee8e7a49cd91ef2a2c4ed05980bc4737fc969ad9:tests/test_vtx302_auditor_superficies.py:curl-auth-header:518
+ee8e7a49cd91ef2a2c4ed05980bc4737fc969ad9:tests/test_vtx302_auditor_superficies.py:curl-auth-header:519

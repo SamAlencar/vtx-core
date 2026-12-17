@@ -1064,9 +1064,13 @@ tarefas:
       fechamento com erro acima de 30%. Evidência com declaração
       de reuso em
       docs/evidencias/vtx-030-endurecimento-calibrador-2026-12-17.md;
-      testes em tests/test_calibracao_estimativa.py (20/20 local,
+      testes em tests/test_calibracao_estimativa.py (regressões do revisor verdes local,
       ruff indisponível local declarado). Frequência de acesso do
-      produtor registrada no mesmo PR. ROADMAP não editado
+      produtor registrada no mesmo PR. Revisor independente fechou
+      variantes do mesmo mecanismo (overflow sem traceback, CLI sem
+      ecoar --estimado inválido) e o vermelho externo do Gitleaks em
+      união de fingerprints exatos com fonte VTX-081 em tempo de
+      execução; frequência do revisor registrada. ROADMAP não editado
       manualmente; status efetivo não mudou, e a saída segue sob
       responsabilidade de scripts/gerar_roadmap.py. Sem A2, custo,
       deploy, publicação, segredo ou dado real. Produtor não

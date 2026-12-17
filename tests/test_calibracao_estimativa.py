@@ -221,6 +221,21 @@ class TestEndurecimentoCalibrador(unittest.TestCase):
         self.assertEqual(codigo, 2)
         self.assertNotIn("valor-invalido-sintetico", saida.getvalue())
 
+    def test_overflow_recusa_sem_traceback(self):
+        # Revisor: estimado/início extremos estouravam OverflowError.
+        with self.assertRaises(ValueError):
+            avaliar(10**9, INICIO, date(2026, 12, 27))
+        with self.assertRaises(ValueError):
+            avaliar(16, date(9999, 12, 20), date(9999, 12, 31))
+
+    def test_cli_estimado_invalido_sem_eco(self):
+        # Revisor: o argparse ecoava o valor de --estimado não inteiro.
+        saida = io.StringIO()
+        with contextlib.redirect_stderr(saida), self.assertRaises(SystemExit) as ctx:
+            main(["--estimado", "valor-invalido-sintetico"])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertNotIn("valor-invalido-sintetico", saida.getvalue())
+
     def test_documento_nao_promete_fechamento_com_erro_acima_da_faixa(self):
         texto = (RAIZ / "knowledge/gestao/estimativas.md").read_text(encoding="utf-8")
         self.assertNotIn("fecharia pela via do erro acima de 30%", texto)

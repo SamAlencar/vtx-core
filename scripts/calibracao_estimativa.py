@@ -116,16 +116,19 @@ def avaliar(
         raise ValueError("aceite anterior ao início (A2)")
     if aceite is not None and aceite > hoje:
         raise ValueError("aceite posterior à data de referência")
+    try:
+        data_prevista = inicio + timedelta(days=estimado)
+        janela_entre = [inicio + timedelta(days=minimo), inicio + timedelta(days=maximo)]
+    except OverflowError:
+        # Estimado/início extremos estouravam com traceback: recusa limpa.
+        raise ValueError("estimado ou datas fora do intervalo representável") from None
     resultado = {
         "estimado_dias": estimado,
         "inicio_a2": inicio.isoformat(),
-        "data_prevista": (inicio + timedelta(days=estimado)).isoformat(),
+        "data_prevista": data_prevista.isoformat(),
         "janela_calibrada": {
             "dias_reais": [minimo, maximo],
-            "aceite_entre": [
-                (inicio + timedelta(days=minimo)).isoformat(),
-                (inicio + timedelta(days=maximo)).isoformat(),
-            ],
+            "aceite_entre": [d.isoformat() for d in janela_entre],
         },
         "dias_decorridos": (hoje - inicio).days,
         "aceite": aceite.isoformat() if aceite else None,
@@ -204,8 +207,16 @@ def estado_do_backlog(dir_backlog: str, hoje: date, aceite: date | None, estimad
     return resultado
 
 
+class _ParserSemEco(argparse.ArgumentParser):
+    """Erro de argumento sem ecoar o valor recebido (ex.: --estimado texto)."""
+
+    def error(self, message: str) -> None:
+        print("erro: argumentos inválidos (use --help)", file=sys.stderr)
+        raise SystemExit(2)
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _ParserSemEco(description=__doc__)
     parser.add_argument("--backlog", default="backlog", help="diretório do backlog (padrão: backlog)")
     parser.add_argument("--hoje", help="data de referência AAAA-MM-DD (padrão: hoje)")
     parser.add_argument("--aceite", help="data do aceite do incremento registrada na retrospectiva")
