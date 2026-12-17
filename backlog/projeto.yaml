@@ -555,8 +555,10 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 85
-  status: a fazer
+  status: concluído
+  tamanho: P
   entregavel: .cursor/rules/assuntos/testes-api.mdc
+  notas: 'Concluída de fato em 2026-12-11 (PR #89 mesclado, squash 97b7a5e, diário 2026-12-11 concluído); mestre estava defasado em a fazer e o ROADMAP já não listava a tarefa. Reconciliação e fechamento de lacunas em 2026-12-17: os globs não alcançavam testes .mjs/.js, harness e2e, lib/http, src/contrato, gerador/OpenAPI nem route handlers fora de app/api (320 de 330 arquivos de teste da árvore; agora 330 de 330, sem casar os negativos), e a regra dizia só use dado fictício, sem a metade observada na VTX-206 de montar valor sintético com formato de credencial em tempo de execução, nunca como literal. Correção nas quatro superfícies espelhadas (raiz, versão do cliente VTX-236 e espelhos Copilot VTX-238, mesmos globs), contrato ampliado em tests/test_regras_assunto_testes_api.py e evidência em docs/evidencias/vtx-057-fechamento-testes-api-2026-12-17.md. Uso real no editor segue o piloto VTX-279. Sem A2, custo, segredo, dado pessoal ou publicação.'
 - id: VTX-058
   titulo: 'Regras por assunto com globs: frontend/mobile e segurança'
   fase: F9
