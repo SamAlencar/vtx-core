@@ -1,0 +1,31 @@
+{
+  "formulario": "descoberta-exemplo-generico-aprofundamento",
+  "projeto": "exemplo",
+  "respostas": [
+    {
+      "id": "job-principal",
+      "resposta": "Fechar o atendimento do dia sem retrabalho."
+    },
+    {
+      "id": "dor-atual",
+      "resposta": "Informação espalhada em planilhas e mensagens."
+    },
+    {
+      "id": "frequencia-uso",
+      "resposta": "5"
+    },
+    {
+      "id": "primeiro-olhar",
+      "resposta": "O que está pendente para hoje."
+    },
+    {
+      "id": "territorio-visual",
+      "resposta": [
+        {
+          "id": "confianca",
+          "titulo": "Confiança e seriedade"
+        }
+      ]
+    }
+  ]
+}

@@ -1779,6 +1779,27 @@ tarefas:
       na rodada de concepção do piloto com Samuel como cliente,
       além das lacunas F13 já registradas. Status inalterado;
       ROADMAP sem regeneração. Produtor não mescla.
+      Insights de Samuel em 2026-12-16 23:12 implementados como
+      evolução da ferramenta, sem aplicar ao piloto: descoberta em
+      múltiplos formulários em etapas antes do HTML final — triagem
+      simples/objetiva (sim/não, escolha curta, escala; obrigatória,
+      máx. 12), aprofundamento (objetivos, jornada, dores,
+      referências) e direcionamento (expectativas, limites, aceite),
+      cada etapa com objetivo, conceito de UX (divulgação
+      progressiva, funil de perguntas, carga cognitiva) e critério
+      de saída. Regras declarativas de direcionamento com trilha
+      auditável: respostas incluem/excluem seções e perguntas da
+      etapa seguinte e da configuração final, com motivo nomeado;
+      fail-closed em regra inválida, triagem profunda ou resposta
+      ausente. Gerador estendido (--etapa, --respostas,
+      --config-direcionada, --trilha), tipo sim_nao, exemplo
+      genérico completo de etapas + respostas sintéticas em
+      knowledge/processos/concepcao-ui/, guia e etapa 1.5/fluxo
+      sistema-web-saas atualizados, testes em
+      tests/test_formulario_concepcao_ui.py. Gestor humano conduz;
+      agente nunca responde pelo cliente. VTX-051 segue parcial
+      nomeada; status inalterado, ROADMAP sem regeneração.
+      Produtor não mescla.
 
   - id: VTX-258
     titulo: "Runbook de incidentes do núcleo e do painel"

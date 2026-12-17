@@ -48,8 +48,14 @@ custo que esta etapa evita.
    designado por ele, nunca um agente no lugar dele.
    O instrumento desta descoberta é o **formulário dinâmico de
    concepção** ([guia](concepcao-ui-formularios.md),
-   `scripts/formulario_concepcao_ui.py`): configuração declarativa por
-   demanda (objetivos/público, jornada/telas-chave, identidade visual
+   `scripts/formulario_concepcao_ui.py`), conduzido como **descoberta
+   em etapas**: triagem simples e objetiva (sim/não, escolha curta),
+   aprofundamento (objetivos, jornada, dores, referências) e
+   direcionamento (expectativas, limites, aceite), com as respostas de
+   uma etapa direcionando a próxima e a configuração do formulário HTML
+   final por regras declarativas com trilha auditável — divulgação
+   progressiva e funil de perguntas, nunca formulário isolado e
+   profundo de uma vez. Configuração declarativa por demanda (objetivos/público, jornada/telas-chave, identidade visual
    fonte/cor, layout/organização, formas de exibição, navegação/menu/
    barra lateral, ferramentas por página, conteúdo, referências,
    expectativas e critérios de aceite visual), propostas visuais
@@ -87,9 +93,12 @@ Checklist de saída da concepção de UI:
 
 - [ ] Cliente identificado e participou da descoberta (não foi
       representado por agente)
-- [ ] Formulário dinâmico de concepção preenchido pelo gestor humano
-      com o cliente e artefato de decisão exportado (JSON + Markdown)
-      versionado no projeto
+- [ ] Descoberta em etapas conduzida pelo gestor humano com o cliente
+      (triagem simples, aprofundamento, direcionamento), artefato de
+      cada etapa exportado e trilha de direcionamento versionada
+- [ ] Formulário dinâmico de concepção direcionado preenchido pelo
+      gestor humano com o cliente e artefato de decisão exportado
+      (JSON + Markdown) versionado no projeto
 - [ ] Expectativas, necessidades e referências registradas como
       artefato
 - [ ] Jornada e telas-chave ligadas às histórias do PRD
