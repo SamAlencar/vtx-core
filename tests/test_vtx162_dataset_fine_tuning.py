@@ -272,6 +272,8 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             lambda r: r["anonimizacao"].update(verificado_em="2027-06-01"),
             lambda r: r["acao"]["parametros"].update(x=float("nan")),
             lambda r: r["acao"]["parametros"].update(x=float("inf")),
+            lambda r: r["contexto_ifc"]["elementos"][0].update(ref_anonima=["x"]),
+            lambda r: r["resultado"].update(estado=["aceito"]),
         ):
             registro = registro_consentido()
             mutar(registro)

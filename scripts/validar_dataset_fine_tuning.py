@@ -258,7 +258,8 @@ def validar_registro(registro):
                     erros.append(f"{caminho}.ref_anonima:formato_invalido")
                 elif ref in refs:
                     erros.append(f"{caminho}.ref_anonima:duplicada")
-                refs.add(ref)
+                if isinstance(ref, str):
+                    refs.add(ref)
                 if not isinstance(elemento["propriedades"], dict):
                     erros.append(f"{caminho}.propriedades:tipo_invalido")
                 else:
@@ -407,16 +408,15 @@ def validar_registro(registro):
                 if qualidade["revisado_por_humano"] is not True:
                     erros.append("metadados.qualidade.rotulo:ouro_exige_revisao_humana")
                 if isinstance(resultado, dict) and (
-                    resultado.get("estado") not in {"aceito", "corrigido"}
+                    not _em(resultado.get("estado"), {"aceito", "corrigido"})
                     or resultado.get("validacao_ifc") != "aprovado"
                 ):
                     erros.append(
                         "metadados.qualidade.rotulo:ouro_exige_resultado_validado"
                     )
-            if isinstance(resultado, dict) and resultado.get("estado") in {
-                "rejeitado",
-                "erro",
-            }:
+            if isinstance(resultado, dict) and _em(
+                resultado.get("estado"), {"rejeitado", "erro"}
+            ):
                 if qualidade["rotulo"] != "descartar":
                     erros.append(
                         "metadados.qualidade.rotulo:rejeitado_ou_erro_e_descartar"

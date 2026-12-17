@@ -23,6 +23,7 @@ concluída)**, status `aguardando` no mestre e uma entrada no diário de
 | Campo extra com nome-identificador era ecoado no erro | Só nome de campo seguro é ecoado; o resto devolve código genérico |
 | Consentimento/anonimização posteriores à criação, `criado_em` sem hora/fuso e `versao_esquema: 1.0` passavam | Cronologia, instante ISO com fuso e inteiro exato exigidos |
 | `id_registro` duplicado no lote passava | Lote recusa com `duplicado_no_lote`, sem ecoar o id |
+| `ref_anonima`/`estado` em lista derrubavam com `TypeError` (revisor) | Só `str` entra no conjunto de refs e nas comparações de estado; recusa com código |
 
 Contrato automatizado ampliado em
 `tests/test_vtx162_dataset_fine_tuning.py` (mutações acima, CLI com JSON
