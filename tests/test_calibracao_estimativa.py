@@ -83,16 +83,33 @@ class TestEstadoDoBacklog(unittest.TestCase):
     def test_documento_registra_acompanhamento_sem_reestimar(self):
         texto = (RAIZ / "knowledge/gestao/estimativas.md").read_text(encoding="utf-8")
         for trecho in (
-            "Acompanhamento em 16/12/2026",
-            "Decorridos em 16/12/2026",
+            "Acompanhamento em 17/12/2026",
+            "Decorridos em 17/12/2026",
             "Nenhum aceite de incremento registrado",
-            "220%",
+            "166,7%",
+            "PR #5 mesclado",
             "estimativa congelada",
             "24/12/2026 a 02/01/2027",
             "calibracao_estimativa.py",
             "parcial nomeada",
         ):
             self.assertIn(trecho, texto)
+
+    def test_estado_em_2026_12_17_permanece_pendente_sem_aceite(self):
+        r = estado_do_backlog(str(RAIZ / "backlog"), date(2026, 12, 17), None, 16)
+        self.assertEqual(r["inicio_a2"], "2026-12-11")
+        self.assertEqual(r["dias_decorridos"], 6)
+        self.assertEqual(r["status"], "pendente")
+        self.assertFalse(r["incremento_aceito"])
+        self.assertIsNone(r["aceite"])
+        self.assertIsNone(r["erro"])
+
+    def test_evidencia_nao_confunde_merge_do_qa_com_aceite(self):
+        texto = (RAIZ / "docs/evidencias/vtx-030-calibracao-2026-12-15.md").read_text(encoding="utf-8")
+        self.assertIn("PR #5 mesclado", texto)
+        self.assertIn("Nenhum aceite de Samuel", texto)
+        self.assertIn("bloqueio", texto.lower())
+
 
 
 if __name__ == "__main__":
