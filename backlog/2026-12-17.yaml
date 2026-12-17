@@ -987,6 +987,41 @@ tarefas:
       segredo, dado pessoal, publicação ou mudança administrativa.
       Classe sensível: etiqueta precisa do Samuel. Produtor não
       mescla nem revisa o próprio PR.
+      Endurecimento posterior em 2026-12-17 sobre a main 301451a3,
+      sem duplicar PRs #676 VTX-081 e #677 VTX-261 em revisão,
+      frentes do ChatGPT VTX-172/250/091 nem produtores
+      VTX-158/252 da rodada: auditoria do portão mesclado encontrou
+      sinais conflitantes ou ambíguos liberando o merge só com
+      sintético — linha liberadora fora do formato exato (negação ou
+      texto fora da linha), CHANGES_REQUESTED com linha Aprovado ou
+      aval delegado no corpo, veredito negativo em review COMMENTED
+      escondido atrás de aprovação anterior, empate de instante
+      desempatado a favor da liberação e caixa do login do executor
+      comparada com caixa. Correção fail-closed em
+      scripts/mesclar_pr.sh (formato exato para liberar sem esconder
+      bloqueio, estado formal em conflito vale como mudanças
+      necessárias, COMMENTED negativo bloqueia em qualquer fase sem
+      COMMENTED liberador liberar, empate bloqueia, executor em
+      minúsculas), AGENTS.md e porta-para-producao.md §1 alinhados,
+      7 testes novos sintéticos com stub gh (43 no arquivo) e
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-227-sinais-conflitantes-2026-12-17.md.
+      Testes e ruff não rodados localmente pelo produtor (declarado;
+      CI integral na HEAD exata). Mestre e diário mantêm em
+      andamento; ROADMAP sem diff esperado, paridade do gerador no
+      gate qualidade. Falta só o ato A2 de Samuel, com
+      VTX-172/250: criar/configurar a identidade do revisor, definir
+      VTX_REVISOR_LOGINS e VTX_EXIGIR_IDENTIDADE_REVISOR=1 no
+      ambiente do verificador, evidência real de aceite/recusa e só
+      depois a trava do ruleset. Sem A2 executado, custo, conta
+      nova, segredo, dado pessoal ou real, publicação ou mudança
+      administrativa. Classe sensível: etiqueta precisa do Samuel.
+      Produtor não mescla nem revisa o próprio PR. Revisão
+      independente: bloqueio fora da primeira linha, checks só
+      skipping e variantes em lista/citação dupla/caixa alta/negrito
+      em outra grafia/HEAD antiga antes da atual fechados no mesmo
+      portão com regressões sintéticas; VTX-227 segue parcial
+      nomeada, pendência dono Samuel inalterada.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
