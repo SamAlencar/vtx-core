@@ -23,12 +23,20 @@ const CONTENT_TYPE = new RegExp(
   `^${TOKEN_MIME}/${TOKEN_MIME}(?:;\\s?${TOKEN_MIME}=(?:${TOKEN_MIME}|"[^"\\\\\\u0000-\\u001f\\u007f]{1,64}"))*$`,
 );
 
+function temEspacoOuControle(valor: string): boolean {
+  for (let i = 0; i < valor.length; i++) {
+    const codigo = valor.charCodeAt(i);
+    if (codigo <= 0x20 || codigo === 0x7f) return true;
+  }
+  return false;
+}
+
 function origemSupabase(valor: unknown): string {
   // A chave service_role só sai para a origem configurada, em HTTPS (HTTP
   // apenas em loopback, para o Supabase local de desenvolvimento). URL com
   // credencial embutida, caminho, query ou fragmento é recusada: o caminho
   // das chamadas é fixo neste módulo, nunca vem da configuração.
-  if (typeof valor !== "string" || valor.length < 1 || valor.length > 512 || /[\s\u0000-\u001f\u007f]/.test(valor)) {
+  if (typeof valor !== "string" || valor.length < 1 || valor.length > 512 || temEspacoOuControle(valor)) {
     throw new Error("configuração de storage indisponível");
   }
   let url: URL;
@@ -58,7 +66,7 @@ function chaveServiceRole(valor: unknown): string {
     typeof valor !== "string" ||
     valor.length < 1 ||
     valor.length > 4_096 ||
-    /[\s\u0000-\u001f\u007f]/.test(valor)
+    temEspacoOuControle(valor)
   ) {
     throw new Error("configuração de storage indisponível");
   }
@@ -117,6 +125,8 @@ async function medirObjeto(resposta: Response): Promise<{ sha256: string; tamanh
     } catch {
       throw new Error("não foi possível verificar o objeto no Storage");
     }
+    let falhaLeitura: unknown;
+    let falhou = false;
     try {
       for (;;) {
         const { done, value } = await leitor.read();
@@ -127,13 +137,22 @@ async function medirObjeto(resposta: Response): Promise<{ sha256: string; tamanh
         consumir(value);
       }
     } catch (erro) {
+      falhou = true;
+      falhaLeitura = erro;
       try {
         await leitor.cancel();
       } catch {
         // Cancelamento é só liberação de recurso; o erro original decide.
       }
-      if (erro instanceof Error && erro.message.startsWith("objeto acima do limite")) throw erro;
-      if (erro instanceof Error && erro.message === "não foi possível verificar o objeto no Storage") throw erro;
+    }
+    if (falhou) {
+      // Erro do provedor é normalizado sem ecoar detalhe nem anexar a
+      // causa original, que pode conter URL ou credencial.
+      const conhecida =
+        falhaLeitura instanceof Error &&
+        (falhaLeitura.message.startsWith("objeto acima do limite") ||
+          falhaLeitura.message === "não foi possível verificar o objeto no Storage");
+      if (conhecida) throw falhaLeitura;
       throw new Error("não foi possível verificar o objeto no Storage");
     }
   } else {
