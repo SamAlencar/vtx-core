@@ -3075,14 +3075,14 @@ tarefas:
   fase: F8
   area: Qualidade
   prioridade: 37
-  status: a fazer
+  status: concluído
   tamanho: M
   entregavel: knowledge/processos/evals-ambiente-agente.md
   depende_de:
   - VTX-254
   - VTX-264
   - VTX-268
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Medir se cartão de partida, pacote de contexto, INDEX roteável e golden paths melhoram sucesso, tokens, ferramentas, retrabalho e violações de governança, com e sem os artefatos, sem inventar resultado. Aceite: linha de base registrada, critérios definidos e pelo menos uma melhoria ou remoção decidida pela medição.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. Medir se cartão de partida, pacote de contexto, INDEX roteável e golden paths melhoram sucesso, tokens, ferramentas, retrabalho e violações de governança, com e sem os artefatos, sem inventar resultado. Aceite: linha de base registrada, critérios definidos e pelo menos uma melhoria ou remoção decidida pela medição. Concluída com evidência em 2026-12-15 (docs/evidencias/vtx-275-evals-ambiente-2026-12-15.md): critérios e linha de base em knowledge/processos/evals-ambiente-agente.md e evals-ambiente-registro.json, harness somente leitura scripts/evals_ambiente.py, testes tests/test_evals_ambiente.py e remoção decidida pela medição aplicada no cartão de partida (INDEX inteiro e golden paths inteiro fora do contexto inicial padrão, sob demanda por trecho roteado). Reconciliação formal em 2026-12-17 (docs/evidencias/vtx-275-reconciliacao-2026-12-17.md): o diário de 2026-12-15 já registrava concluído e a tarefa já estava fora do ROADMAP de pendentes, mas o mestre seguia defasado em a fazer; corrigido sem apagar o aceite nem o histórico. Dependências VTX-254, VTX-264 e VTX-268 concluídas no mestre. Limites declarados sem inventar resultado: sucesso real de agente, tokens reais, efeito sobre retrabalho sem separação por condição de contexto e violações ocorridas seguem não medidos, como registram o documento e o registro da linha de base de 2026-12-15. ROADMAP somente pelo gerador oficial, sem diff esperado. Sem A2, custo, publicação, segredo, dado real ou pessoal ou mudança administrativa.'
 - id: VTX-276
   titulo: 'Versões e documentação oficial pinadas por stack'
   fase: F12
