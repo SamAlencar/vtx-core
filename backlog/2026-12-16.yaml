@@ -1896,6 +1896,37 @@ tarefas:
       em andamento no mestre), conferido pelo revisor; sem
       regeneração necessária. Produtor não mescla.
 
+  - id: VTX-010
+    titulo: "Fluxo de trabalho entre agentes (SOP)"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Concluída com evidência em 2026-12-16 sobre a main
+      b7117ef2. O aceite é o SOP operável na fase atual em
+      knowledge/processos/fluxo-entre-agentes.md: etapas com dono,
+      entrada, saída e portão; passagem por artefato com
+      Definition of Ready e Definition of Done; QA distinto do
+      revisor independente; contrato entre fatias com dono;
+      checklist de revisão; reuso da base declarado no PR;
+      registro de frequência de acesso; WIP de 1 tarefa por
+      agente; escalação ao Samuel. Exercício sintético ponta a
+      ponta (triagem à retrospectiva, com devolução por entrada
+      incompleta e limite de retrabalho) e reverificação
+      administrativa do ruleset 29515867 em
+      docs/evidencias/vtx-010-fechamento-sop-2026-12-16.md;
+      testes de contrato e de fechamento em
+      tests/test_fluxo_entre_agentes.py. Limites nomeados, sem
+      apagar pendência: VTX-227 (identidade distinta do revisor
+      e integração automática na operação com clientes) e
+      VTX-250 (aprovação obrigatória, resolução de conversas e
+      evidência de recusa de push direto, não ensaiada) seguem
+      em andamento em tarefas próprias; nenhuma configuração
+      administrativa, conta ou auto-merge foi alterado.
+      ROADMAP regenerado pelo gerador oficial (38 para 37
+      pendentes). Sem A2, custo, publicação, segredo ou dado
+      real. Produtor não mescla.
+
   - id: VTX-261
     titulo: "Template de estimativa e escopo técnico para proposta"
     area: "Templates"
