@@ -19,10 +19,12 @@ endpoints inacessíveis viram lacunas nomeadas no relatório, não falha
 silenciosa nem alegação de ausência.
 
 Saída 0 = sem achado confirmado; 1 = achado confirmado (alerta de secret
-scanning aberto ou padrão de token/chave/CPF na amostra); 2 = erro de
-uso. Lacunas conhecidas (secret scanning desabilitado, endpoint sem
-permissão) são listadas e não mudam o código de saída: habilitá-las é
-decisão administrativa (A2) do Samuel.
+scanning aberto ou padrão de token/chave/CPF/atribuição não mascarada na
+amostra); 2 = erro de uso. Lacunas conhecidas (secret scanning
+desabilitado, endpoint de alertas sem permissão, entrada de artefato não
+inspecionada) são listadas e não mudam o código de saída: habilitá-las é
+decisão administrativa (A2) do Samuel. Lacuna nunca é ausência: endpoint
+que respondeu erro aparece em ``lacunas`` mesmo com o run verde.
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ import os
 import re
 import sys
 import tarfile
+import zlib
 import urllib.error
 import urllib.request
 import zipfile
@@ -72,17 +75,54 @@ ATRIBUICAO = re.compile(
 )
 # Padrões que, na amostra, são achado confirmado (e-mail pode ser público
 # por origem, como metadado de mantenedor em SBOM: só conta).
-PADROES_ACHADO = ("token_github", "chave_aws", "chave_privada", "bearer", "cpf")
+PADROES_ACHADO = (
+    "token_github",
+    "chave_aws",
+    "chave_privada",
+    "bearer",
+    "cpf",
+    "atribuicao_nao_mascarada",
+)
+# Valores de atribuição que não são segredo: referência a segredo/variável,
+# placeholder documentado ou literal vazio/booleano. Qualquer outro valor
+# com 8+ caracteres conta como atribuição não mascarada (achado).
+_PLACEHOLDERS = (
+    "***",
+    "${{",
+    "secrets.",
+    "example",
+    "exemplo",
+    "placeholder",
+    "redacted",
+    "masked",
+    "mascarado",
+    "changeme",
+    "xxxx",
+    "null",
+    "none",
+    "false",
+    "true",
+)
+PROFUNDIDADE_MAXIMA = 3
 
 
 def contar_padroes(texto: str) -> dict[str, int]:
     """Conta padrões sensíveis sem devolver nenhum trecho do texto."""
     contagens = {nome: len(padrao.findall(texto)) for nome, padrao in PADROES.items()}
     valores = ATRIBUICAO.findall(texto)
-    contagens["atribuicao_mascarada"] = sum(1 for v in valores if "***" in v)
-    contagens["atribuicao_nao_mascarada"] = sum(
-        1 for v in valores if "***" not in v and len(v.strip("\"'")) >= 8
-    )
+    contagens["atribuicao_mascarada"] = 0
+    contagens["atribuicao_nao_mascarada"] = 0
+    for valor in valores:
+        limpo = valor.strip("\"',;")
+        baixo = limpo.lower()
+        if (
+            "***" in limpo
+            or limpo.startswith(("$", "<"))
+            or any(marca in baixo for marca in _PLACEHOLDERS)
+        ):
+            contagens["atribuicao_mascarada"] += 1
+        elif len(limpo) >= 8:
+            contagens["atribuicao_nao_mascarada"] += 1
     return contagens
 
 
@@ -91,58 +131,138 @@ def _somar(destino: dict[str, int], origem: dict[str, int]) -> None:
         destino[chave] = destino.get(chave, 0) + valor
 
 
-def escanear_zip(dados: bytes) -> tuple[list[str], dict[str, int]]:
-    """Nomes das entradas e contagens de padrões do conteúdo textual.
+def _eh_arquivo_aninhado(nome: str) -> bool:
+    baixo = nome.lower()
+    return baixo.endswith((".tar", ".tar.gz", ".tgz", ".gz"))
 
-    Artefato que não é ZIP mas é gzip (ex.: ``.dockerbuild`` do
-    acestep-runpod, VTX-302) é descomprimido com teto e escaneado como
-    texto; outro formato levanta ``zipfile.BadZipFile`` e vira lacuna
-    nomeada no chamador, nunca ausência alegada.
+
+def _escanear_conteudo(
+    nome: str, conteudo: bytes, profundidade: int
+) -> tuple[list[str], dict[str, int], list[str]]:
+    """Escaneia um conteúdo, descendo em arquivos aninhados com teto.
+
+    Entrada não inspecionada (teto de profundidade, formato ilegível)
+    vira lacuna nomeada, nunca ausência alegada.
     """
-    if dados[:2] == b"\x1f\x8b":
+    if not _eh_arquivo_aninhado(nome):
+        return [], contar_padroes(conteudo.decode("utf-8", "ignore")), []
+    if profundidade >= PROFUNDIDADE_MAXIMA:
+        return [], {}, [f"{nome}: arquivo aninhado além do teto de profundidade"]
+    baixo = nome.lower()
+    if baixo.endswith(".gz") and not baixo.endswith((".tar.gz", ".tgz")):
+        return _escanear_gzip(conteudo, profundidade + 1)
+    return _escanear_tar(conteudo, profundidade + 1)
+
+
+def _escanear_gzip(
+    dados: bytes, profundidade: int = 0
+) -> tuple[list[str], dict[str, int], list[str]]:
+    lacunas: list[str] = []
+    try:
         with gzip.GzipFile(fileobj=io.BytesIO(dados)) as arquivo_gz:
             conteudo = arquivo_gz.read(LIMITE_GZIP_BYTES + 1)
-        return ["(gzip)"], contar_padroes(
-            conteudo[:LIMITE_GZIP_BYTES].decode("utf-8", "ignore")
+    except (EOFError, OSError, zlib.error):
+        return ["(gzip)"], {}, ["gzip ilegível ou truncado"]
+    if len(conteudo) > LIMITE_GZIP_BYTES:
+        lacunas.append(
+            f"gzip acima de {LIMITE_GZIP_BYTES} bytes: cauda não inspecionada"
         )
+        conteudo = conteudo[:LIMITE_GZIP_BYTES]
+    # O conteúdo descomprimido pode ser um tar sem nome (.dockerbuild):
+    # com assinatura tar, escaneia membro a membro (sem dupla contagem
+    # do texto bruto); senão, contagem textual do conteúdo.
+    if tarfile.is_tarfile(io.BytesIO(conteudo)):
+        nomes, contagens, internas = _escanear_tar(conteudo, profundidade)
+    else:
+        nomes, contagens, internas = _escanear_conteudo(
+            "(gzip)", conteudo, profundidade
+        )
+    return ["(gzip)", *nomes], contagens, [*lacunas, *internas]
+
+
+def escanear_zip(
+    dados: bytes,
+) -> tuple[list[str], dict[str, int], list[str]]:
+    """Nomes das entradas, contagens de padrões e lacunas da inspeção.
+
+    Artefato que não é ZIP mas é gzip (ex.: ``.dockerbuild`` do
+    acestep-runpod, VTX-302) é descomprimido com teto e escaneado.
+    Entrada duplicada é lida pelo ``ZipInfo`` (ler pelo nome devolveria
+    só a última e esconderia a primeira), arquivo aninhado
+    (``.tar``/``.tar.gz``/``.tgz``/``.gz``, caixa ignorada) é aberto com
+    teto de profundidade, e entrada acima do teto ou ilegível vira
+    lacuna nomeada. Outro formato levanta ``zipfile.BadZipFile`` e vira
+    lacuna nomeada no chamador, nunca ausência alegada.
+    """
+    if dados[:2] == b"\x1f\x8b":
+        return _escanear_gzip(dados)
     nomes: list[str] = []
     contagens: dict[str, int] = {}
+    lacunas: list[str] = []
     with zipfile.ZipFile(io.BytesIO(dados)) as arquivo:
         for info in arquivo.infolist():
             nomes.append(info.filename)
-            if info.file_size > LIMITE_ENTRADA_BYTES:
+            if info.is_dir():
                 continue
-            conteudo = arquivo.read(info.filename)
-            if info.filename.endswith(".tar"):
-                nomes_tar, contagens_tar = _escanear_tar(conteudo)
-                nomes.extend(nomes_tar)
-                _somar(contagens, contagens_tar)
-            else:
-                _somar(
-                    contagens,
-                    contar_padroes(conteudo.decode("utf-8", "ignore")),
+            if info.file_size > LIMITE_ENTRADA_BYTES:
+                lacunas.append(
+                    f"{info.filename}: {info.file_size} bytes acima do teto "
+                    f"de {LIMITE_ENTRADA_BYTES}, conteúdo não inspecionado"
                 )
-    return nomes, contagens
+                continue
+            try:
+                conteudo = arquivo.read(info)
+            except (
+                zipfile.BadZipFile,
+                EOFError,
+                OSError,
+                RuntimeError,
+                NotImplementedError,
+                zlib.error,
+            ):
+                lacunas.append(f"{info.filename}: entrada ilegível")
+                continue
+            nomes_int, contagens_int, lacunas_int = _escanear_conteudo(
+                info.filename, conteudo, 0
+            )
+            nomes.extend(nomes_int)
+            _somar(contagens, contagens_int)
+            lacunas.extend(lacunas_int)
+    return nomes, contagens, lacunas
 
 
-def _escanear_tar(dados: bytes) -> tuple[list[str], dict[str, int]]:
+def _escanear_tar(
+    dados: bytes, profundidade: int = 0
+) -> tuple[list[str], dict[str, int], list[str]]:
     nomes: list[str] = []
     contagens: dict[str, int] = {}
+    lacunas: list[str] = []
     try:
-        with tarfile.open(fileobj=io.BytesIO(dados)) as arquivo:
+        with tarfile.open(fileobj=io.BytesIO(dados), mode="r:*") as arquivo:
             for membro in arquivo.getmembers():
                 nomes.append(membro.name)
-                if not membro.isfile() or membro.size > LIMITE_ENTRADA_BYTES:
+                if not membro.isfile():
+                    continue
+                if membro.size > LIMITE_ENTRADA_BYTES:
+                    lacunas.append(
+                        f"{membro.name}: {membro.size} bytes acima do teto "
+                        f"de {LIMITE_ENTRADA_BYTES}, conteúdo não inspecionado"
+                    )
                     continue
                 extraido = arquivo.extractfile(membro)
-                if extraido is not None:
-                    _somar(
-                        contagens,
-                        contar_padroes(extraido.read().decode("utf-8", "ignore")),
-                    )
-    except tarfile.TarError:
+                if extraido is None:
+                    lacunas.append(f"{membro.name}: membro ilegível")
+                    continue
+                nomes_int, contagens_int, lacunas_int = _escanear_conteudo(
+                    membro.name, extraido.read(), profundidade
+                )
+                nomes.extend(nomes_int)
+                _somar(contagens, contagens_int)
+                lacunas.extend(lacunas_int)
+    except (tarfile.TarError, EOFError, OSError, zlib.error):
+        lacunas.append("tar ilegível ou truncado: só contagem textual bruta")
         _somar(contagens, contar_padroes(dados.decode("utf-8", "ignore")))
-    return nomes, contagens
+    return nomes, contagens, lacunas
 
 
 class ClienteGitHub:
@@ -270,6 +390,8 @@ def auditar_repositorio(
     resultado["branch_padrao_protegida"] = (
         bool(padrao.get("protected")) if padrao else None
     )
+    if status == 200 and padrao is None:
+        lacunas.append("branch padrão ausente da listagem de branches")
 
     status, workflows = cliente.paged(f"{base}/actions/workflows", "workflows")
     resultado["workflows"] = (
@@ -285,6 +407,8 @@ def auditar_repositorio(
 
     status, releases = cliente.paged(f"{base}/releases")
     resultado["releases"] = len(releases) if status == 200 else None
+    if status != 200:
+        lacunas.append(f"releases inacessíveis (HTTP {status})")
 
     status_artefatos, artefatos = cliente.paged(f"{base}/actions/artifacts", "artifacts")
     if status_artefatos == 200:
@@ -310,6 +434,17 @@ def auditar_repositorio(
         "code_scanning": _alertas(cliente, base, "/code-scanning/alerts"),
         "dependabot": _alertas(cliente, base, "/dependabot/alerts"),
     }
+    for tipo, alerta in resultado["alertas"].items():
+        if alerta["status"] != 200:
+            lacunas.append(
+                f"{repositorio}: alertas de {tipo} não consultáveis "
+                f"(HTTP {alerta['status']}, abertos=null, não zero)"
+            )
+        elif tipo != "secret_scanning" and alerta["abertos"]:
+            lacunas.append(
+                f"{repositorio}: {alerta['abertos']} alerta(s) de {tipo} "
+                "aberto(s) aguardando triagem (dono: Samuel)"
+            )
     abertos = resultado["alertas"]["secret_scanning"]["abertos"]
     if abertos:
         achados.append(
@@ -367,10 +502,14 @@ def _amostrar_artefatos(
             )
             continue
         try:
-            entradas, contagens = escanear_zip(dados)
-        except zipfile.BadZipFile:
+            entradas, contagens, lacunas_amostra = escanear_zip(dados)
+        except (zipfile.BadZipFile, EOFError, OSError, zlib.error):
             lacunas.append(f"{repositorio}: artefato {artefato['id']} não é ZIP nem gzip")
             continue
+        lacunas.extend(
+            f"{repositorio} artefato {artefato['id']}: {lacuna}"
+            for lacuna in lacunas_amostra
+        )
         local = f"{repositorio} artefato {artefato['id']}"
         _registrar_padroes(contagens, local, achados)
         amostra.append(
