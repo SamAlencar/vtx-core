@@ -712,7 +712,7 @@ tarefas:
       só com o autor recusada como erro de configuração, review
       formal APPROVED/CHANGES_REQUESTED da identidade revisora com
       commit_id igual à HEAD exata na mesma fila do comentário de
-      veredito (stale, DISMISSED e PENDING fora; linha de veredito
+      veredito (COMMENTED não conta como review formal) (stale, DISMISSED e PENDING fora; linha de veredito
       no corpo prevalece e o aval delegado em PR sensível não é
       substituído por aprovação formal), ordenação por
       updated_at/submitted_at para edição valer na posição da
