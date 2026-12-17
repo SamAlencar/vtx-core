@@ -772,7 +772,7 @@ tarefas:
   - VTX-078
   - VTX-079
   - VTX-080
-  notas: 'Receitas curtas para o Cursor e para os agentes chamarem os scripts do arsenal. O gatilho de 3 clientes foi removido pela decisão A2-2026-001; permanece aguardando porque depende de VTX-077, cancelada, exigindo decisão de escopo/refinamento antes de criar as receitas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Parcial nomeada entregue em 2026-12-17 (não concluída): refinamento da dependência VTX-077 cancelada — receitas curtas em skills/ somente dos scripts existentes (partida-e-contexto, verificacao-rapida, validacao-documental, medicao-de-uso), índice com regras e pendências, teste de contrato tests/test_vtx081_skills_arsenal.py e evidência docs/evidencias/vtx-081-skills-arsenal-2026-12-17.md. Restante aguardando a coleta da VTX-076 até 2027-01-13 e os scripts de VTX-078 (revisao.py), VTX-079 (seguranca.py) e VTX-080 (prontidao_deploy.py): uma receita por script quando cada um fechar, sem documentar comando inexistente. VTX-077 cancelada não gera receita de scaffold. Status permanece aguardando por dependência externa; ROADMAP sem diff (status, título e entregável inalterados).'
 - id: VTX-082
   titulo: 'Adotar o formato-fonte de agentes e os exportadores compartilhados'
   fase: F10
