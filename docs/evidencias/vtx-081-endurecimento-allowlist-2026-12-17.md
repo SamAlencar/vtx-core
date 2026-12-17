@@ -109,3 +109,33 @@ nenhum código copiado de fora do repositório.
   restantes entrarem com os scripts e o contrato cobrir o conjunto
   inteiro, atualizando lista permitida, índice e pendências no
   mesmo PR.
+
+## Correção do revisor (2026-12-17)
+
+Revisão independente sondou variantes do mesmo mecanismo, só com
+sintético, e fechou no mesmo contrato, sem ampliar o escopo:
+
+- comando inline na prosa fora do bloco cercado
+  (`python scripts/backup.py` com destino livre, `partida.py` sem
+  `--check-only`) e script de outra receita citado na prosa
+  passavam; agora comando só existe no bloco cercado validado e
+  script citado na prosa é da própria receita; cerca ou comando em
+  lista/citação também falha;
+- link com título, link por referência e link HTML/autolink
+  escapavam da validação de links; agora falham fechado;
+- padrão sensível em outra grafia passava: atribuição com prefixo
+  ou aspas (`access_token`, `senha"`), `api key`, contato ofuscado
+  (`[at]`/`arroba`), documento sem formatação ou agrupado com
+  espaços, telefone sem parênteses, `Bearer` solto, `ftp://`,
+  domínio nu e endereço relativo ao protocolo; a varredura também
+  remove acentos decompostos antes de procurar proibidos e
+  sensíveis.
+
+Regressões sintéticas de cada variante no próprio contrato e regra
+registrada em `skills/README.md`. A main avançou durante a revisão
+(merge do PR #691/VTX-149, `de823e97`): sincronização em união sem
+reversão de diário, mestre e frequência, preservando a VTX-149 e a
+VTX-081, com registro de frequência do revisor. CI integral na
+HEAD final exata conferida pelo revisor antes do veredito.
+VTX-081 segue parcial nomeada, `aguardando` preservado; restante
+inalterado acima, sem antecipar a coleta da VTX-076.

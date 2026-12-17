@@ -34,7 +34,9 @@ quem produz não aprova o próprio trabalho.
   falham. A prosa também é conferida: URL externa, contato,
   documento formatado, padrão de segredo, caractere invisível ou de
   controle e link que sai do repositório ou aponta para arquivo
-  inexistente falham.
+  inexistente falham. Comando fora do bloco cercado, script de
+  outra receita citado na prosa e link com título, por referência
+  ou em HTML também falham.
 - Saída e código de saída são a evidência: ferramenta ausente ou
   comando que falhou nunca vira "aprovado" por presunção.
 - Receita não substitui CI nem revisão independente na HEAD exata.
