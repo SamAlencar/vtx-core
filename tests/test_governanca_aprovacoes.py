@@ -1,4 +1,4 @@
-"""VTX-286: contrato documental de agrupamento sem enfraquecer A2 ou review independente."""
+"""VTX-286/VTX-014: contrato documental da governança sem enfraquecer A2 ou review independente."""
 
 import unittest
 from pathlib import Path
@@ -58,6 +58,71 @@ class TestAgrupamentoAprovacoes(unittest.TestCase):
             self.assertIn(tarefa, texto)
         self.assertIn("6/6", texto)
         self.assertIn("A2-2026-001", texto)
+
+class TestFechamentoVTX014(unittest.TestCase):
+    """VTX-014: quem aprova, limites da aprovação, canal e portões vigentes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.texto = DOC.read_text(encoding="utf-8")
+
+    def test_quem_aprova_o_que_sem_substituicao(self):
+        for trecho in (
+            "### 2.1 Quem aprova o quê",
+            "Cliente do projeto",
+            "Revisor de IA (aval delegado ao Tzu)",
+            "Aprovação de um não vale como aprovação de outro",
+            "aprovar\no desenho como cliente não aprova custo nem produção",
+            "revisão aprovada não autoriza custo, produção, credencial nem dado pessoal",
+        ):
+            self.assertIn(trecho, self.texto)
+
+    def test_aprovacao_vale_so_nos_limites_registrados(self):
+        for trecho in (
+            "### 3.2 Aprovação vale só nos limites registrados",
+            "aprovar preview gratuito não aprova",
+            "aprovar o MVP não aprova custo, publicação",
+            "antecipar um piloto com dado sintético não aprova provedor",
+            "Na dúvida sobre se uma ação cabe",
+            "Aprovação\nexpirada pelo prazo registrado também não autoriza",
+            "nunca edição do registro",
+        ):
+            self.assertIn(trecho, self.texto)
+
+    def test_portoes_vigentes_concepcao_e_administrativo(self):
+        for trecho in (
+            "aprovar o MVP no PRD não aprova a tela",
+            "desenho aprovado pelo cliente é portão próprio",
+            "mudança administrativa de repositório ou serviço",
+            "nunca é feita por agente sem decisão registrada do Samuel",
+        ):
+            self.assertIn(trecho, self.texto)
+        self.assertTrue((RAIZ / "knowledge" / "processos" / "concepcao-ui-formularios.md").is_file())
+
+    def test_canal_decisoes_a2_2026_012_fail_closed(self):
+        for trecho in (
+            "### 4.3 Canal de decisões na plataforma (A2-2026-012)",
+            "só vale após CI",
+            "antes disso nada\ndestrava",
+            "não prova que\nfoi Samuel",
+            "relê o registro mesclado",
+            "pedido expirado volta",
+            "nenhuma chave no chat nem no front",
+            "não trate o canal como",
+        ):
+            self.assertIn(trecho, self.texto)
+        self.assertTrue((RAIZ / "knowledge" / "processos" / "canal-decisoes.md").is_file())
+        decisoes = (RAIZ / "backlog" / "decisoes.yaml").read_text(encoding="utf-8")
+        self.assertIn("A2-2026-012", decisoes)
+
+    def test_revisor_corrige_sem_ampliar_escopo_nem_executar_a2(self):
+        for trecho in (
+            "O revisor corrige o PR em",
+            "inclusive CI vermelho",
+            "sem devolver ao produtor, sem ampliar",
+            "sem executar decisão A2 do Samuel",
+        ):
+            self.assertIn(trecho, self.texto)
 
 
 if __name__ == "__main__":
