@@ -35,21 +35,25 @@
     "id": {
       "description": "Único entre todos os meses; sugestão: AAAA-MM-DD-<tarefa minuscula>-<papel>[-n].",
       "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
-      "type": "string"
+      "type": "string",
+      "maxLength": 128
     },
     "data": {
       "format": "date",
       "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Data da execução, nunca no futuro (margem de 1 dia de fuso no validador); data futura inflaria a cobertura da coleta."
     },
     "tarefa": {
       "pattern": "^[A-Z]+-[0-9]+$",
-      "type": "string"
+      "type": "string",
+      "maxLength": 16
     },
     "projeto": {
       "type": "string",
       "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
-      "description": "Slug do projeto (ex.: vtx-core, plataforma-projetos); fragmenta a tela da plataforma de acompanhamento (F11)."
+      "description": "Slug do projeto (ex.: vtx-core, plataforma-projetos); fragmenta a tela da plataforma de acompanhamento (F11).",
+      "maxLength": 64
     },
     "papel": {
       "enum": [
@@ -77,7 +81,8 @@
       "type": [
         "integer",
         "null"
-      ]
+      ],
+      "maximum": 1000000
     },
     "resultado": {
       "enum": [
@@ -97,17 +102,17 @@
         "string",
         "null"
       ],
-      "pattern": "^(?!\\s)(?!.*\\s$)(?!/)(?!~)(?!\\./)(?!\\.$)(?!.*//)(?!.*/\\./)(?!.*/\\.$)(?!.*/$)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*#(?!L[1-9][0-9]*$)).+$"
+      "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f])(?![\\s\\S]*%[0-9a-fA-F]{2})(?!\\s)(?!.*\\s$)(?!/)(?!~)(?!\\./)(?!\\.$)(?!.*//)(?!.*/\\./)(?!.*/\\.$)(?!.*/$)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*#(?!L[1-9][0-9]*$)).+$"
     },
     "arquivos": {
       "items": {
         "additionalProperties": false,
         "properties": {
           "caminho": {
-            "description": "Caminho relativo canônico ao repositório (sem ./, //, segmento . ou .., espaços nas bordas nem fragmento #): uma única grafia por arquivo, para a frequência não dividir nem fabricar ausência.",
+            "description": "Caminho relativo canônico ao repositório (sem ./, //, segmento . ou .., espaços nas bordas nem fragmento #): uma única grafia por arquivo, para a frequência não dividir nem fabricar ausência. Sem controle/invisível, percent-encoding nem grafia NFD; duplicado por caixa no mesmo registro é recusado.",
             "maxLength": 256,
             "type": "string",
-            "pattern": "^(?!\\s)(?!.*\\s$)(?!/)(?!~)(?!\\./)(?!\\.$)(?!.*//)(?!.*/\\./)(?!.*/\\.$)(?!.*/$)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*#).+$"
+            "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f])(?![\\s\\S]*%[0-9a-fA-F]{2})(?!\\s)(?!.*\\s$)(?!/)(?!~)(?!\\./)(?!\\.$)(?!.*//)(?!.*/\\./)(?!.*/\\.$)(?!.*/$)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*#).+$"
           },
           "tipo": {
             "enum": [
@@ -146,7 +151,8 @@
         "type": "object"
       },
       "minItems": 1,
-      "type": "array"
+      "type": "array",
+      "maxItems": 500
     },
     "lacunas": {
       "items": {
@@ -154,12 +160,14 @@
         "properties": {
           "descricao": {
             "maxLength": 240,
-            "type": "string"
+            "type": "string",
+            "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f]).+$"
           },
           "procurado": {
             "description": "O que se procurou, curto e agregável (a recorrência agrupa por tipo + procurado).",
             "maxLength": 160,
-            "type": "string"
+            "type": "string",
+            "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f]).+$"
           },
           "tipo": {
             "enum": [
@@ -177,7 +185,10 @@
         ],
         "type": "object"
       },
-      "type": "array"
+      "type": "array",
+      "maxItems": 100,
+      "uniqueItems": true,
+      "description": "Lacuna repetida no mesmo registro (tipo + procurado normalizado sem caixa/acento) é recusada pelo validador: inflaria a recorrência."
     },
     "sucesso_fluxo": {
       "type": "object",
@@ -211,7 +222,8 @@
             "null"
           ],
           "minimum": 0,
-          "description": "Ciclos de correção após revisão; null = ainda não observável, nunca estimado."
+          "description": "Ciclos de correção após revisão; null = ainda não observável, nunca estimado.",
+          "maximum": 100
         }
       }
     }

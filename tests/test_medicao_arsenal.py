@@ -396,5 +396,324 @@ class TestEndurecimentoFailClosedVTX076(unittest.TestCase):
         self.assertGreater(len(validos), 0)
 
 
+
+class TestEndurecimento2FailClosedVTX076(unittest.TestCase):
+    """Segundo endurecimento: tipo malformado não derruba, futuro/teto fora."""
+
+    def test_tipo_malformado_conta_invalido_sem_excecao(self):
+        mutacoes = [
+            _registro(papel=["produtor"]),
+            _registro(origem=["declarado"]),
+            _registro(resultado={}),
+            _registro(
+                arquivos=[
+                    {
+                        "caminho": ["knowledge/INDEX.md"],
+                        "tipo": ["knowledge"],
+                        "uso": "consultado",
+                        "utilidade": "util",
+                    }
+                ]
+            ),
+            _registro(
+                lacunas=[
+                    {"tipo": ["x"], "procurado": "x", "descricao": "y"}
+                ]
+            ),
+            _registro(
+                sucesso_fluxo={
+                    "desfecho_tarefa": ["parcial"],
+                    "ci": ["verde"],
+                    "retrabalho_revisao": None,
+                }
+            ),
+        ]
+        for registro in mutacoes:
+            with self.subTest(registro=registro["id"]):
+                self.assertTrue(validar_registro_acesso(registro))
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            linhas = [json.dumps(_registro())] + [
+                json.dumps(mutacao) for mutacao in mutacoes
+            ]
+            (pasta / "2026-12.jsonl").write_text(
+                "\n".join(linhas) + "\n", encoding="utf-8"
+            )
+            validos, invalidos = ler_registros_acesso(pasta)
+        self.assertEqual((len(validos), invalidos), (1, len(mutacoes)))
+
+    def test_data_futura_e_tetos_recusados(self):
+        self.assertIn(
+            "data_futura", validar_registro_acesso(_registro(data="2099-01-01"))
+        )
+        self.assertTrue(validar_registro_acesso(_registro(pr=10**18)))
+        self.assertTrue(
+            validar_registro_acesso(
+                _registro(
+                    sucesso_fluxo={
+                        "desfecho_tarefa": "parcial",
+                        "ci": "verde",
+                        "retrabalho_revisao": 10**18,
+                    }
+                )
+            )
+        )
+        muitos = [
+            {
+                "caminho": f"knowledge/f{i}.md",
+                "tipo": "knowledge",
+                "uso": "consultado",
+                "utilidade": "util",
+            }
+            for i in range(501)
+        ]
+        self.assertIn(
+            "arquivos_excedentes",
+            validar_registro_acesso(_registro(arquivos=muitos)),
+        )
+
+    def test_caminho_controle_invisivel_percent_e_nfd_recusado(self):
+        for caminho in (
+            "knowledge/a\nb.md",
+            "knowledge/a\u200bb.md",
+            "knowledge/a\ud800.md",
+            "knowledge/%2e%2e/segredo.md",
+            "knowledge/cafe\u0301.md",
+            "knowledge/ arquivo.md",
+            "knowledge/arquivo.md.",
+        ):
+            with self.subTest(caminho=repr(caminho)):
+                registro = _registro(
+                    arquivos=[
+                        {
+                            "caminho": caminho,
+                            "tipo": "knowledge",
+                            "uso": "consultado",
+                            "utilidade": "util",
+                        }
+                    ]
+                )
+                self.assertIn(
+                    "caminho_invalido", validar_registro_acesso(registro)
+                )
+        duplicado_caixa = _registro(
+            arquivos=[
+                {
+                    "caminho": "Knowledge/INDEX.md",
+                    "tipo": "knowledge",
+                    "uso": "consultado",
+                    "utilidade": "util",
+                },
+                {
+                    "caminho": "knowledge/index.md",
+                    "tipo": "knowledge",
+                    "uso": "reaproveitado",
+                    "utilidade": "util",
+                },
+            ]
+        )
+        self.assertIn(
+            "arquivo_duplicado", validar_registro_acesso(duplicado_caixa)
+        )
+
+    def test_segredo_em_outra_grafia_recusado_sem_sobre_bloquear(self):
+        for texto in (
+            "senha -> valor-sintetico",
+            "credenciais=valor-sintetico",
+            "codigo_secreto: valor-sintetico",
+            "bearer=valor-sintetico",
+            "api_key=valor-sintetico",
+        ):
+            with self.subTest(texto=texto):
+                registro = _registro(
+                    lacunas=[
+                        {
+                            "tipo": "incompleto",
+                            "procurado": texto,
+                            "descricao": "lacuna sintetica",
+                        }
+                    ]
+                )
+                self.assertTrue(validar_registro_acesso(registro))
+        prosa = _registro(
+            lacunas=[
+                {
+                    "tipo": "incompleto",
+                    "procurado": "token de leitura para alertas",
+                    "descricao": "Credencial de leitura depende de decisao.",
+                }
+            ]
+        )
+        self.assertEqual(validar_registro_acesso(prosa), [])
+
+    def test_diretorio_vazio_falha_e_jsonl_maiusculo_e_lido(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            with self.assertRaises(FileNotFoundError):
+                ler_registros_acesso(pasta)
+            (pasta / "2026-12.JSONL").write_text(
+                json.dumps(_registro()) + "\n", encoding="utf-8"
+            )
+            validos, invalidos = ler_registros_acesso(pasta)
+        self.assertEqual((len(validos), invalidos), (1, 0))
+
+    def test_agregador_recusa_registro_nao_validado_e_duplicado(self):
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso([{"id": "x"}])
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso([_registro(), _registro()])
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso([], invalidos=-1)
+
+    def test_lacuna_agrupa_acento_e_markdown_escapa_caminho(self):
+        outro = _registro(
+            id="2026-12-16-vtx-076-revisor",
+            lacunas=[
+                {
+                    "tipo": "nao_encontrado",
+                    "procurado": "régistro de acesso anterior",
+                    "descricao": "Mesma lacuna com acento.",
+                }
+            ],
+            arquivos=[
+                {
+                    "caminho": "knowledge/a|b`c.md",
+                    "tipo": "knowledge",
+                    "uso": "consultado",
+                    "utilidade": "util",
+                }
+            ],
+        )
+        agregado = agregar_frequencia_acesso([_registro(), outro])
+        self.assertEqual(len(agregado["lacunas_recorrentes"]), 1)
+        markdown = relatorio_frequencia_markdown(agregado)
+        self.assertIn(r"knowledge/a\|b\`c.md", markdown)
+
+    def test_evento_rotina_campo_extra_futuro_e_fonte_ausente(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(raiz)], check=True)
+            subprocess.run(
+                ["git", "-C", str(raiz), "config", "user.email", "t@e.invalid"],
+                check=True,
+            )
+            subprocess.run(
+                ["git", "-C", str(raiz), "config", "user.name", "T"],
+                check=True,
+            )
+            (raiz / "fonte.md").write_text("fonte\n", encoding="utf-8")
+            itens = [
+                {
+                    "tipo": "invocacao",
+                    "rotina": "senha -> valor-sintetico",
+                    "data": "2026-12-16",
+                    "fonte": "fonte.md",
+                },
+                {
+                    "tipo": "invocacao",
+                    "rotina": "montagem_contexto",
+                    "data": "2099-01-01",
+                    "fonte": "fonte.md",
+                },
+                {
+                    "tipo": "invocacao",
+                    "rotina": "montagem_contexto",
+                    "data": "2026-12-16",
+                    "fonte": "fonte.md",
+                    "extra": "texto livre",
+                },
+                {
+                    "tipo": "comparacao_tokens",
+                    "rotina": "montagem_contexto",
+                    "data": "2026-12-16",
+                    "fonte": "fonte.md",
+                    "tokens_antes": 10**18,
+                    "tokens_depois": 1,
+                },
+            ]
+            eventos = raiz / "eventos.jsonl"
+            eventos.write_text(
+                "\n".join(json.dumps(item) for item in itens) + "\n",
+                encoding="utf-8",
+            )
+            subprocess.run(
+                ["git", "-C", str(raiz), "add", "fonte.md", "eventos.jsonl"],
+                check=True,
+            )
+            subprocess.run(
+                ["git", "-C", str(raiz), "commit", "-qm", "fixture"],
+                check=True,
+            )
+            validos, invalidos = ler_eventos(eventos, raiz)
+            self.assertEqual((len(validos), invalidos), (0, 4))
+            relatorio = gerar_relatorio(raiz, raiz / "ausente.jsonl")
+            self.assertFalse(relatorio["eventos_fonte_presente"])
+            self.assertTrue(
+                any("ausente" in limite for limite in relatorio["limites"])
+            )
+
+    def test_revisor_variantes_mesmo_mecanismo_fechadas(self):
+        # Lacuna repetida no registro inflaria a recorrência.
+        duplicada = _registro(
+            lacunas=[
+                {"tipo": "incompleto", "procurado": "guia sintético",
+                 "descricao": "a"},
+                {"tipo": "incompleto", "procurado": "GUIA SINTETICO",
+                 "descricao": "b"},
+            ]
+        )
+        self.assertIn("lacuna_duplicada", validar_registro_acesso(duplicada))
+        # Grafia disfarçada do mesmo segredo/contato na lacuna.
+        for texto in (
+            '"senha": "valor-sintetico"',
+            "api key = valor-sintetico",
+            "secret key: valor-sintetico",
+            "chave de acesso = valor-sintetico",
+            "token de acesso: valor-sintetico",
+            "contato [at] exemplo [dot] com",
+            "\uff53\uff45\uff4e\uff48\uff41\uff1dvalor-sintetico",
+            "sénha=valor-sintetico",
+        ):
+            with self.subTest(texto=texto):
+                registro = _registro(
+                    lacunas=[{"tipo": "incompleto", "procurado": "x",
+                              "descricao": texto}]
+                )
+                self.assertTrue(validar_registro_acesso(registro))
+        # Caminho fullwidth/seletor de variação divide a frequência.
+        for caminho in ("\uff4bnowledge/INDEX.md", "knowledge/INDEX.md\ufe0f"):
+            registro = _registro(
+                arquivos=[{"caminho": caminho, "tipo": "knowledge",
+                           "uso": "consultado", "utilidade": "util"}]
+            )
+            self.assertIn("caminho_invalido", validar_registro_acesso(registro))
+        self.assertTrue(validar_registro_acesso(_registro(id="a" * 129)))
+        # Chave extra não textual não derruba nem é ecoada.
+        erros = validar_registro_acesso({**_registro(), 1: "x"})
+        self.assertIn("campos_desconhecidos", erros)
+        # Universo duplicado por caixa/tipo malformado falha fechado.
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso(
+                [_registro()], universo=["Knowledge/A.md", "knowledge/a.md"]
+            )
+        with self.assertRaises(ValueError):
+            agregar_frequencia_acesso([_registro()], universo=[["x"]])
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            (pasta / "2026-12.jsonl").write_text("\n\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                ler_registros_acesso(pasta)
+            (pasta / "2026-12.jsonl").write_text(
+                json.dumps(_registro()) + "\n", encoding="utf-8"
+            )
+            sub = pasta / "sub"
+            sub.mkdir()
+            (sub / "2026-11.jsonl").write_text(
+                json.dumps(_registro()) + "\n", encoding="utf-8"
+            )
+            validos, invalidos = ler_registros_acesso(pasta)
+            self.assertEqual((len(validos), invalidos), (1, 1))
+
+
 if __name__ == "__main__":
     unittest.main()

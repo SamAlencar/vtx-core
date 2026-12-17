@@ -42,6 +42,24 @@ conta como inválida, sem derrubar o relatório. Período `--inicio`/`--fim`
 inválido ou invertido e caminho de `--acessos` inexistente fazem o
 agregador falhar sem relatório, em vez de fingir cobertura zero.
 
+Segundo endurecimento (2026-12-17): campo com tipo malformado (lista/dict
+onde vai enum/caminho) conta inválido sem derrubar o validador; `data` no
+futuro (margem de 1 dia de fuso), `pr`/retrabalho/arquivos/lacunas acima dos
+tetos do esquema, caminho com controle/invisível, percent-encoding, grafia
+NFD ou duplicado por caixa no mesmo registro são recusados; diretório sem
+nenhum `.jsonl` (descoberta em qualquer caixa) falha sem relatório; o
+agregador recusa registro não validado ou id duplicado passado direto à API
+e agrupa lacuna ignorando acento. Evento de invocação/tokens exige campos
+exatos, rotina slug canônica, data não futura e teto de tokens; arquivo de
+eventos ausente é sinalizado no relatório (`eventos_fonte_presente`), para
+zero não fingir evidência de zero usos.
+Revisão independente (2026-12-17) fechou variantes do mesmo mecanismo:
+lacuna repetida no registro, segredo/contato em grafia disfarçada
+(fullwidth, acento trocado, chave entre aspas, `api key`, `[at]`/`[dot]`),
+caminho fullwidth ou com seletor de variação, tetos de `id`/`tarefa`/
+`projeto`, arquivo `.jsonl` vazio ou aninhado/linkado fora do contrato
+mensal e universo duplicado por caixa.
+
 ## Contrato para a plataforma de acompanhamento (F11)
 
 Decisão de Samuel em 2026-12-16 (22:05): o controle também vai para a
