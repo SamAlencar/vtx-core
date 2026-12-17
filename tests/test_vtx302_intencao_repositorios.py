@@ -1,6 +1,6 @@
 """Contrato documental da proposta restante da VTX-302."""
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 PROPOSTA = RAIZ / "docs/evidencias/vtx-302-proposta-intencao-repositorios-2026-12-17.md"
