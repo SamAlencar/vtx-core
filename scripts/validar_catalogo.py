@@ -216,7 +216,7 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
     if set(catalogo) - {"documentos"}:
         erros.append("catálogo: campo de raiz não reconhecido")
     if "documentos" not in catalogo:
-        return erros + ["documentos: coleção ausente"]
+        return [*erros, "documentos: coleção ausente"]
     registros = catalogo["documentos"]
     if not isinstance(registros, list):
         return ["documentos: coleção deve ser uma lista"]
