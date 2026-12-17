@@ -13,7 +13,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 SCRIPT = RAIZ / "scripts" / "sincronizar_regras.py"
 BOOTSTRAP = RAIZ / "scripts" / "bootstrap_projeto.sh"
 sys.path.insert(0, str(RAIZ / "scripts"))
-from sincronizar_regras import GERIDOS, main, validar_versao
+from sincronizar_regras import GERIDOS, main, validar_versao, verificar_inventario
 
 
 def _rodar(*args: str) -> subprocess.CompletedProcess:
@@ -264,6 +264,7 @@ class TestSincronizarRegras(unittest.TestCase):
             ),
             '{"clientes": [{"nome": "a", "caminho": "nao-existe"}]}',
             '{"clientes": [{"nome": "a\\ndesatualizado: falso", "caminho": "x"}]}',
+            '{"clientes": [{"nome": "a\\ud800", "caminho": "x"}]}',
         ]
         with tempfile.TemporaryDirectory() as tmp:
             inventario = Path(tmp) / "inventario.json"
@@ -276,6 +277,67 @@ class TestSincronizarRegras(unittest.TestCase):
             _rodar("--verificar-inventario", "/nao/existe/inventario.json").returncode,
             2,
         )
+
+    def test_verificar_inventario_rejeita_chaves_json_duplicadas(self):
+        # VTX-255 fail-closed: chave repetida não pode esconder cliente
+        # defasado atrás de um segundo "clientes" vazio (retornava 0).
+        casos = [
+            (
+                '{"clientes": [{"nome": "a", "caminho": "nao-existe"}],'
+                ' "clientes": []}'
+            ),
+            '{"clientes": [{"nome": "a", "nome": "b", "caminho": "x"}]}',
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            inventario = Path(tmp) / "inventario.json"
+            for caso in casos:
+                inventario.write_text(caso, encoding="utf-8")
+                r = _rodar("--verificar-inventario", str(inventario))
+                self.assertEqual(r.returncode, 2, caso)
+                self.assertIn("chave duplicada", r.stderr)
+                self.assertNotIn("Traceback", r.stderr)
+
+    def test_verificar_lote_manifesto_nao_utf8_retorna_dois(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifesto = Path(tmp) / "clientes.txt"
+            manifesto.write_bytes(b"\xff\xfe nao utf8")
+            r = _rodar("--verificar-lote", str(manifesto))
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("manifesto inválido", r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+
+    def test_verificar_inventario_link_em_loop_retorna_dois(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            cliente = raiz / "cliente"
+            alvo = cliente / GERIDOS[0][1]
+            alvo.parent.mkdir(parents=True)
+            alvo.symlink_to(alvo)
+            loop = raiz / "loop"
+            loop.symlink_to(loop)
+            inventario = raiz / "inventario.json"
+            for caminho in ("cliente", "loop"):
+                inventario.write_text(
+                    json.dumps({"clientes": [{"nome": "a", "caminho": caminho}]}),
+                    encoding="utf-8",
+                )
+                r = _rodar("--verificar-inventario", str(inventario))
+                self.assertEqual(r.returncode, 2, caminho)
+                self.assertNotIn("Traceback", r.stderr)
+
+    def test_verificar_inventario_falha_de_leitura_e_invalido(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            (raiz / "cliente").mkdir()
+            inventario = raiz / "inventario.json"
+            inventario.write_text(
+                '{"clientes": [{"nome": "a", "caminho": "cliente"}]}',
+                encoding="utf-8",
+            )
+            with patch(
+                "sincronizar_regras.diferentes", side_effect=OSError("ilegível")
+            ):
+                self.assertEqual(verificar_inventario(inventario, "1.0.0"), 2)
 
     def test_bootstrap_usa_a_mesma_lista(self):
         texto = BOOTSTRAP.read_text(encoding="utf-8")

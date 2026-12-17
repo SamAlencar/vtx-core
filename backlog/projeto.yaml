@@ -2810,12 +2810,12 @@ tarefas:
   fase: F9
   area: Integração Cursor
   prioridade: 17
-  status: em andamento
+  status: concluído
   tamanho: P
   entregavel: scripts/sincronizar_regras.py
   depende_de:
   - VTX-242
-  notas: 'A implementação de --verificar-lote e os testes de cliente atualizado/desatualizado, manifesto inválido/vazio e ausência de escrita já estão na main (scripts/sincronizar_regras.py; tests/test_sincronizar_regras.py). CI main run 49175375250 concluiu com sucesso em 12/12 jobs. A branch antiga vtx-255-verificacao-lote-clientes não é mais fonte de verdade. A dependência VTX-242 foi concluída pelo PR #116 (merge a40be12; CI run 48981669587 success). VTX-255 permanece em andamento até validar o inventário completo de repositórios-clientes gerados; nenhum inventário operacional foi localizado no vtx-core, e os projetos-piloto estão fora deste escopo.'
+  notas: 'A implementação de --verificar-lote e os testes de cliente atualizado/desatualizado, manifesto inválido/vazio e ausência de escrita já estão na main (scripts/sincronizar_regras.py; tests/test_sincronizar_regras.py). CI main run 49175375250 concluiu com sucesso em 12/12 jobs. A branch antiga vtx-255-verificacao-lote-clientes não é mais fonte de verdade. A dependência VTX-242 foi concluída pelo PR #116 (merge a40be12; CI run 48981669587 success). O inventário completo foi validado no PR #467 (merge 0b9dd2c5, merged=true): modo somente leitura --verificar-inventario com esquema estrito, alerta por cliente defasado e inventário vazio válido, que é o estado atual fora dos projetos-piloto (nenhum cliente gerado registrado; inventário real fica fora deste repositório, em local privado). O diário de 2026-12-15 já registrava a conclusão e o ROADMAP gerado já não listava a tarefa; o mestre estava defasado e foi reconciliado em 2026-12-17, junto com endurecimento fail-closed da verificação (chave JSON duplicada, manifesto não UTF-8, link simbólico em loop e falha de leitura retornam código 2 sem traceback) e evidência em docs/evidencias/vtx-255-reconciliacao-fail-closed-2026-12-17.md. VTX-255 concluída com evidência; registrar o primeiro cliente no inventário privado e rodar a verificação a cada ressincronização é rotina operacional, não pendência desta tarefa.'
 - id: VTX-256
   titulo: 'Ciclo de vida do cliente: suporte, manutenção e offboarding'
   fase: F14

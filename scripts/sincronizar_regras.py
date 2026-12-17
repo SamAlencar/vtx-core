@@ -255,17 +255,27 @@ def diferentes(destino: Path) -> list[tuple[str, str]]:
     ]
 
 
+def _resolver(caminho: Path) -> Path | None:
+    """Resolve sem propagar loop de link simbólico nem erro de leitura."""
+    try:
+        return caminho.resolve()
+    except (OSError, RuntimeError):
+        return None
+
+
 def validar_destino(destino: Path) -> str | None:
     """Valida o diretório sem permitir escrita fora do repositório do cliente."""
     if not destino.is_dir():
         return "destino não é diretório"
     if destino == RAIZ or RAIZ in destino.parents:
         return "destino está dentro do vtx-core"
-    fora = [
-        rel
-        for _, rel in GERIDOS
-        if not (destino / rel).resolve().is_relative_to(destino)
-    ]
+    fora = []
+    for _, rel in GERIDOS:
+        resolvido = _resolver(destino / rel)
+        if resolvido is None:
+            return "caminho gerido ilegível ou link simbólico em loop"
+        if not resolvido.is_relative_to(destino):
+            fora.append(rel)
     if fora:
         return f"caminho fora do destino por link simbólico: {', '.join(fora)}"
     return None
@@ -293,8 +303,16 @@ def _verificar_destinos(
             invalidos += 1
             continue
 
+        try:
+            faltam = diferentes(destino)
+        except OSError:
+            print(
+                f"inválido: {rotulo}: leitura dos arquivos geridos falhou",
+                file=sys.stderr,
+            )
+            invalidos += 1
+            continue
         verificados += 1
-        faltam = diferentes(destino)
         if faltam:
             desatualizados += 1
             for _, rel in faltam:
@@ -311,13 +329,19 @@ def _verificar_destinos(
 
 def verificar_lote(manifesto: Path, versao: str) -> int:
     """Verifica vários repositórios sem escrever em nenhum deles."""
-    manifesto = manifesto.expanduser().resolve()
-    if not manifesto.is_file():
-        print(f"manifesto não encontrado: {manifesto}", file=sys.stderr)
+    manifesto_resolvido = _resolver(manifesto.expanduser())
+    if manifesto_resolvido is None or not manifesto_resolvido.is_file():
+        print("manifesto não encontrado ou ilegível", file=sys.stderr)
+        return 2
+    manifesto = manifesto_resolvido
+    try:
+        texto = manifesto.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        print("manifesto inválido: leitura ou codificação UTF-8 falhou", file=sys.stderr)
         return 2
     entradas = [
         linha.strip()
-        for linha in manifesto.read_text(encoding="utf-8").splitlines()
+        for linha in texto.splitlines()
         if linha.strip() and not linha.lstrip().startswith("#")
     ]
     if not entradas:
@@ -329,8 +353,22 @@ def verificar_lote(manifesto: Path, versao: str) -> int:
         caminho = Path(entrada).expanduser()
         if not caminho.is_absolute():
             caminho = manifesto.parent / caminho
-        destinos.append((entrada, caminho.resolve()))
+        resolvido = _resolver(caminho)
+        if resolvido is None:
+            print(f"inválido: {entrada}: caminho ilegível ou link em loop", file=sys.stderr)
+            return 2
+        destinos.append((entrada, resolvido))
     return _verificar_destinos(destinos, versao, duplicado_invalido=False)
+
+
+def _objeto_sem_chaves_duplicadas(pares: list[tuple[str, object]]) -> dict:
+    """Recusa chave JSON repetida: a última não pode esconder a primeira."""
+    objeto: dict = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            raise ValueError(f"chave duplicada: {chave}")
+        objeto[chave] = valor
+    return objeto
 
 
 def verificar_inventario(inventario: Path, versao: str) -> int:
@@ -341,13 +379,17 @@ def verificar_inventario(inventario: Path, versao: str) -> int:
     são rejeitados para o inventário não virar depósito de dado de cliente.
     Somente leitura: nenhum repositório listado é escrito.
     """
-    inventario = inventario.expanduser().resolve()
-    if not inventario.is_file():
-        print(f"inventário não encontrado: {inventario}", file=sys.stderr)
+    inventario_resolvido = _resolver(inventario.expanduser())
+    if inventario_resolvido is None or not inventario_resolvido.is_file():
+        print("inventário não encontrado ou ilegível", file=sys.stderr)
         return 2
+    inventario = inventario_resolvido
     try:
-        dados = json.loads(inventario.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        dados = json.loads(
+            inventario.read_text(encoding="utf-8"),
+            object_pairs_hook=_objeto_sem_chaves_duplicadas,
+        )
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
         print(f"inventário inválido: {exc}", file=sys.stderr)
         return 2
     if not isinstance(dados, dict) or set(dados) != {"clientes"}:
@@ -382,7 +424,10 @@ def verificar_inventario(inventario: Path, versao: str) -> int:
         if not isinstance(caminho_bruto, str) or not caminho_bruto.strip():
             print(f"inventário inválido: {rotulo}.caminho vazio", file=sys.stderr)
             return 2
-        if any(ord(c) < 32 or ord(c) == 127 for c in nome.strip() + caminho_bruto.strip()):
+        if any(
+            ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF
+            for c in nome.strip() + caminho_bruto.strip()
+        ):
             print(
                 f"inventário inválido: {rotulo} com caractere de controle",
                 file=sys.stderr,
@@ -396,7 +441,14 @@ def verificar_inventario(inventario: Path, versao: str) -> int:
         caminho = Path(caminho_bruto.strip()).expanduser()
         if not caminho.is_absolute():
             caminho = inventario.parent / caminho
-        destinos.append((nome.strip(), caminho.resolve()))
+        resolvido = _resolver(caminho)
+        if resolvido is None:
+            print(
+                f"inventário inválido: {rotulo}.caminho ilegível ou link em loop",
+                file=sys.stderr,
+            )
+            return 2
+        destinos.append((nome.strip(), resolvido))
     return _verificar_destinos(destinos, versao, duplicado_invalido=True)
 
 
@@ -428,12 +480,20 @@ def main(args: list[str]) -> int:
     if len(resto) != 1 or resto[0].startswith("-"):
         print(__doc__.strip(), file=sys.stderr)
         return 2
-    destino = Path(resto[0]).resolve()
+    destino_resolvido = _resolver(Path(resto[0]))
+    if destino_resolvido is None:
+        print("Recusado: destino ilegível ou link simbólico em loop", file=sys.stderr)
+        return 2
+    destino = destino_resolvido
     erro = validar_destino(destino)
     if erro:
         print(f"Recusado: {erro}: {destino}", file=sys.stderr)
         return 2
-    faltam = diferentes(destino)
+    try:
+        faltam = diferentes(destino)
+    except OSError:
+        print("Recusado: leitura dos arquivos geridos falhou", file=sys.stderr)
+        return 2
     if verificar:
         for _, rel in faltam:
             print(f"desatualizado: {rel}")
