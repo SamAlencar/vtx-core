@@ -256,6 +256,34 @@ Pedido: "sistema de agendamento para clínica". Triagem → tipo *sistema web*. 
 - [ ] Retrospectiva registrada (no máximo 3 ajustes, cada um tarefa VTX ou PR; `verificar_retrospectiva.py` ok)
 - [ ] Despacho incluiu a obrigação do registro de frequência de acesso (VTX-076) e o relatório do período foi lido para ajustar prompt/coordenação
 
+## 8. Fechamento da VTX-010 e limites do aceite
+
+O aceite da VTX-010 é este SOP operável na fase atual: etapas com
+dono, entrada, saída e portão (§2), passagem por artefato com
+Definition of Ready e Definition of Done (§3), contrato entre
+fatias e checklist de revisão (§3.1–3.2), reuso declarado e
+registro de frequência de acesso (§3.3–3.4), coordenação com WIP
+de 1 tarefa por agente (§4) e escalação ao Samuel (§5). O SOP foi
+exercitado de ponta a ponta em exercício sintético e na operação
+real das frentes; a evidência de fechamento está em
+`docs/evidencias/vtx-010-fechamento-sop-2026-12-16.md`.
+
+Fechar a VTX-010 não fecha os portões da fase futura, que seguem
+em tarefas próprias, sem serem apagados nem presumidos:
+
+- **VTX-227** — identidade GitHub distinta do revisor e integração
+  automática na operação com clientes (meta futura; depende de
+  conta/GitHub App do Samuel).
+- **VTX-250** — completar os portões administrativos do ruleset
+  (aprovação obrigatória, resolução de conversas e evidência de
+  recusa de push direto; a recusa de push direto não foi ensaiada
+  e não é alegada como evidência).
+
+Na fase atual vale o que está escrito acima: produtor não integra
+o próprio PR, verificador autorizado mescla após CI verde e
+revisão independente aprovada na HEAD exata, e nenhuma
+configuração administrativa é alterada por este documento.
+
 ## Fontes
 - Hong et al., *MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework* (2023): https://arxiv.org/abs/2308.00352
 - Qian et al., *ChatDev: Communicative Agents for Software Development* (2023): https://arxiv.org/abs/2307.07924
