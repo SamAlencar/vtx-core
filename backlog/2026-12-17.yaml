@@ -501,6 +501,34 @@ tarefas:
       Sem A2 executada, custo, publicação, segredo, dado pessoal
       ou mudança administrativa/de visibilidade. Produtor não
       mescla nem revisa o próprio PR.
+      Continuação em 2026-12-17 (endurecimento do sanitizador,
+      sobre a main 52f4b7aa; PRs #676/#677/#678 em revisão em áreas
+      disjuntas, sem duplicar): sondagem adversarial sintética
+      reproduziu fail-open no sanitizador embutido do workflow —
+      relatório ausente, vazio, corrompido ou fora do formato com
+      código 0 virava achados 0 e nenhum vazamento com saída 0,
+      falha do Git no alvo virava head/commits desconhecidos
+      mantendo o sucesso e RuleID/Commit sem validação injetavam
+      linhas falsas no log/resumo. Correção fail-closed no mesmo
+      workflow: alvo só nos quatro do escopo, código só 0/1
+      consistente com o relatório, relatório JSON estrito
+      obrigatório com regra em formato estrito e commit SHA
+      completo, HEAD/commits comprovados antes de qualquer
+      resultado; desvio vira erro nomeado saída 2 sem ecoar valor e
+      sem frase de sucesso. Regressões executáveis sintéticas em
+      tests/test_vtx252_varredura_historico.py (15/15 locais nos
+      dois arquivos da tarefa; ruff indisponível local e suíte
+      completa não rodada localmente, declarado), evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-252-endurecimento-sanitizador-2026-12-17.md
+      e linha no INDEX. Nenhuma varredura nova disparada, nenhum
+      valor de segredo lido ou registrado. Parcial nomeada
+      preservada (não concluída): escopo de repositórios de
+      clientes é decisão de Samuel e rotação de eventual achado
+      futuro é A2 dele. ROADMAP sem mudança de status/contagem, só
+      pelo gerador (paridade no gate de CI). Sem A2 executada,
+      custo, publicação, segredo, dado real ou pessoal ou mudança
+      administrativa. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-051
     titulo: "Projeto piloto: execução do fluxo completo"
     area: "Validação"

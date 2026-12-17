@@ -74,14 +74,41 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import re
           import subprocess
           import sys
           from collections import Counter
           from pathlib import Path
 
           repo = os.environ["REPOSITORIO_ALVO"]
-          codigo = int(os.environ["CODIGO_GITLEAKS"])
           caminho = Path(os.environ["RELATORIO"])
+          ALVOS = {
+              "SamAlencar/vtx-acompanhamento",
+              "SamAlencar/plataforma-projetos",
+              "SamAlencar/4medco-med-hub",
+              "SamAlencar/painel-central",
+          }
+          REGRA = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+          SHA = re.compile(r"^[0-9a-f]{40}$")
+
+
+          def erro(motivo: str) -> None:
+              # Fail-closed e sanitizado: motivo nomeado, nenhum valor do
+              # relatorio bruto, e nunca a frase de sucesso.
+              print(f"repositorio: {repo if repo in ALVOS else '?'}")
+              print(f"erro da varredura: {motivo} (sem log bruto)")
+              sys.exit(2)
+
+
+          try:
+              codigo = int(os.environ["CODIGO_GITLEAKS"])
+          except (KeyError, ValueError):
+              erro("codigo do scanner ausente ou invalido")
+          if repo not in ALVOS:
+              erro("repositorio fora do escopo varrido")
+          if codigo not in (0, 1):
+              erro(f"codigo do scanner inesperado: {codigo}")
+
 
           def git(*args: str) -> str:
               resultado = subprocess.run(
@@ -90,26 +117,65 @@ jobs:
                   text=True,
                   check=False,
               )
-              return resultado.stdout.strip() if resultado.returncode == 0 else "?"
+              if resultado.returncode != 0:
+                  erro("historico do alvo nao comprovado")
+              return resultado.stdout.strip()
+
 
           commits = git("rev-list", "--all", "--count")
           head = git("rev-parse", "HEAD")
+          if not SHA.fullmatch(head) or not commits.isdigit() or int(commits) < 1:
+              erro("historico do alvo nao comprovado")
 
-          achados = []
-          if caminho.is_file() and caminho.stat().st_size > 0:
-              try:
-                  dados = json.loads(caminho.read_text(encoding="utf-8"))
-              except (OSError, ValueError):
-                  dados = None
-              if isinstance(dados, list):
-                  achados = dados
 
-          # Sanitização: só regra, commit e contagem. Secret, Match,
-          # arquivo e linha do relatório bruto nunca são impressos.
+          def sem_duplicada(pares):
+              objeto = {}
+              for chave, valor in pares:
+                  if chave in objeto:
+                      raise ValueError("chave duplicada")
+                  objeto[chave] = valor
+              return objeto
+
+
+          def constante_invalida(valor):
+              raise ValueError("constante nao JSON")
+
+
+          # Relatorio ausente, vazio, corrompido ou fora do formato nao
+          # vira zero achados: sem relatorio valido nao ha resultado.
+          try:
+              bruto = caminho.read_text(encoding="utf-8")
+              dados = json.loads(
+                  bruto,
+                  object_pairs_hook=sem_duplicada,
+                  parse_constant=constante_invalida,
+              )
+          except (OSError, ValueError, RecursionError):
+              erro("relatorio do scanner ausente ou invalido")
+          if not isinstance(dados, list) or len(dados) > 100000:
+              erro("relatorio do scanner ausente ou invalido")
+          achados = dados
+          for a in achados:
+              if not isinstance(a, dict):
+                  erro("relatorio do scanner ausente ou invalido")
+              regra = a.get("RuleID")
+              commit = a.get("Commit")
+              if (
+                  not isinstance(regra, str)
+                  or not REGRA.fullmatch(regra)
+                  or not isinstance(commit, str)
+                  or not SHA.fullmatch(commit)
+              ):
+                  erro("achado fora do formato sanitizado")
+          if (codigo == 0) != (not achados):
+              erro("codigo do scanner inconsistente com o relatorio")
+
+          # Sanitizacao: so regra, commit e contagem, ja validados em
+          # formato estrito. Secret, Match, arquivo e linha do relatorio
+          # bruto nunca sao impressos.
           grupos = Counter(
               (str(a.get("RuleID", "?")), str(a.get("Commit", "?")))
               for a in achados
-              if isinstance(a, dict)
           )
           print(f"repositorio: {repo}")
           print(f"head: {head}")
@@ -130,10 +196,7 @@ jobs:
                           f"- regra `{regra}` commit `{commit}`: {contagem}\n"
                       )
 
-          if codigo not in (0, 1):
-              print(f"erro do scanner: codigo={codigo} (sem log bruto)")
-              sys.exit(2)
-          if achados or codigo == 1:
+          if achados:
               print("resultado: achados presentes; rotacao e decisao A2")
               sys.exit(1)
           print("resultado: nenhum vazamento encontrado")

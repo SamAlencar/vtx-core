@@ -11,7 +11,11 @@ resultado de varredura antes do disparo pós-merge.
 
 from __future__ import annotations
 
+import json
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -118,6 +122,125 @@ class TestVarreduraHistoricoVtx252(unittest.TestCase):
         self.assertIsNone(
             re.search(r"achados: 0 nos quatro", self.evidencia)
         )
+
+
+class TestSanitizadorFailClosedVtx252(unittest.TestCase):
+    """Executa o sanitizador embutido no workflow, só com sintético."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        texto = WORKFLOW.read_text(encoding="utf-8")
+        bloco = re.search(
+            r"python3 - <<'PY'\n(.*?)\n          PY", texto, re.S
+        )
+        assert bloco is not None
+        cls.codigo = "\n".join(
+            linha[10:] if linha.startswith(" " * 10) else linha
+            for linha in bloco.group(1).splitlines()
+        )
+
+    def _rodar(self, relatorio, codigo, com_alvo=True, repo=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            if com_alvo:
+                alvo = raiz / "alvo"
+                alvo.mkdir()
+                for args in (
+                    ["init", "-q"],
+                    ["config", "user.email", "sintetico@example.invalid"],
+                    ["config", "user.name", "Sintetico"],
+                    ["commit", "-q", "--allow-empty", "-m", "sintetico"],
+                ):
+                    subprocess.run(
+                        ["git", "-C", str(alvo), *args],
+                        check=True,
+                        capture_output=True,
+                    )
+            caminho = raiz / "relatorio.json"
+            if relatorio is not None:
+                caminho.write_text(relatorio, encoding="utf-8")
+            env = {
+                **os.environ,
+                "REPOSITORIO_ALVO": repo or "SamAlencar/painel-central",
+                "RELATORIO": str(caminho),
+                "CODIGO_GITLEAKS": str(codigo),
+            }
+            env.pop("GITHUB_STEP_SUMMARY", None)
+            return subprocess.run(
+                ["python3", "-c", self.codigo],
+                cwd=raiz,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+    def test_limpo_valido_e_achado_valido(self) -> None:
+        limpo = self._rodar("[]", 0)
+        self.assertEqual(limpo.returncode, 0, limpo.stdout)
+        self.assertIn("achados: 0", limpo.stdout)
+        self.assertIn("nenhum vazamento encontrado", limpo.stdout)
+        achado = json.dumps(
+            [{"RuleID": "regra-sintetica", "Commit": "a" * 40}]
+        )
+        sujo = self._rodar(achado, 1)
+        self.assertEqual(sujo.returncode, 1, sujo.stdout)
+        self.assertIn("regra=regra-sintetica", sujo.stdout)
+        self.assertIn("rotacao e decisao A2", sujo.stdout)
+
+    def test_relatorio_invalido_nunca_vira_limpo(self) -> None:
+        casos = [
+            (None, 0),
+            ("", 0),
+            ("{quebrado", 0),
+            ('{"x": 1}', 0),
+            ('["x"]', 0),
+            (
+                '[{"RuleID": "r", "RuleID": "r", "Commit": "'
+                + "a" * 40
+                + '"}]',
+                1,
+            ),
+            ("[NaN]", 0),
+            ("[]", 1),
+            (
+                json.dumps(
+                    [{"RuleID": "regra-sintetica", "Commit": "a" * 40}]
+                ),
+                0,
+            ),
+            ("[]", 2),
+        ]
+        for relatorio, codigo in casos:
+            with self.subTest(relatorio=relatorio, codigo=codigo):
+                resultado = self._rodar(relatorio, codigo)
+                self.assertEqual(resultado.returncode, 2, resultado.stdout)
+                self.assertNotIn(
+                    "nenhum vazamento encontrado", resultado.stdout
+                )
+
+    def test_regra_e_commit_fora_do_formato_nao_injetam(self) -> None:
+        for achado in (
+            {
+                "RuleID": "x\nresultado: nenhum vazamento",
+                "Commit": "a" * 40,
+            },
+            {"RuleID": "regra-sintetica", "Commit": "nao-e-sha `x`"},
+            {"RuleID": "regra sintetica", "Commit": "a" * 40},
+            {"Commit": "a" * 40},
+        ):
+            resultado = self._rodar(json.dumps([achado]), 1)
+            self.assertEqual(resultado.returncode, 2, resultado.stdout)
+            self.assertNotIn("nenhum vazamento", resultado.stdout)
+            self.assertNotIn("nao-e-sha", resultado.stdout)
+
+    def test_sem_historico_comprovado_e_fora_de_escopo(self) -> None:
+        sem_alvo = self._rodar("[]", 0, com_alvo=False)
+        self.assertEqual(sem_alvo.returncode, 2, sem_alvo.stdout)
+        self.assertNotIn("nenhum vazamento", sem_alvo.stdout)
+        fora = self._rodar("[]", 0, repo="SamAlencar/outro")
+        self.assertEqual(fora.returncode, 2, fora.stdout)
+        self.assertNotIn("SamAlencar/outro", fora.stdout)
 
 
 if __name__ == "__main__":
