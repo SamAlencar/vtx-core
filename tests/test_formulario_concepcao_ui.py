@@ -131,6 +131,20 @@ class TestValidacaoFailClosed(unittest.TestCase):
         pergunta = config["secoes"][0]["perguntas"][0]
         pergunta.update(tipo="escolha_multipla", minimo_selecoes=3, maximo_selecoes=2)
         self._rejeita(config, "maior que")
+        # Mínimo impossível (acima do total de opções) e mínimo positivo
+        # em pergunta opcional também são rejeitados (fail-closed).
+        config = _config_minima()
+        pergunta = config["secoes"][0]["perguntas"][0]
+        pergunta.update(tipo="escolha_multipla", minimo_selecoes=99)
+        self._rejeita(config, "maior que o total de opções")
+        config = _config_minima()
+        pergunta = config["secoes"][0]["perguntas"][0]
+        pergunta.update(tipo="escolha_multipla", minimo_selecoes=1, obrigatoria=False)
+        self._rejeita(config, "exige 'obrigatoria'")
+        # versao booleana não passa por igualdade com 1.
+        config = _config_minima()
+        config["versao"] = True
+        self._rejeita(config, "'versao' deve ser")
 
 
 class TestGeracaoHtml(unittest.TestCase):
@@ -178,6 +192,9 @@ class TestGeracaoHtml(unittest.TestCase):
         ):
             self.assertIn(f'data-tipo="{tipo}"', pagina)
         self.assertIn('type="color"', pagina)
+        # Cor livre só entra no artefato se o gestor ajustar (sem padrão
+        # disfarçado de decisão) e ajuda é ligada ao fieldset.
+        self.assertIn("data-ajustada", pagina)
         self.assertIn("amostra-cor", pagina)
         self.assertIn("amostra-fonte", pagina)
         self.assertIn("Proposta A", pagina)

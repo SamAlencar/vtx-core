@@ -238,6 +238,13 @@ def _validar_pergunta(pergunta: object, onde: str, erros: list[str]) -> str | No
             erros.append(f"{onde}: 'maximo_selecoes' deve estar entre 1 e o total de opções")
         if _inteiro(minimo) and _inteiro(maximo) and minimo > maximo:
             erros.append(f"{onde}: 'minimo_selecoes' maior que 'maximo_selecoes'")
+        if _inteiro(minimo) and total and minimo > total:
+            erros.append(f"{onde}: 'minimo_selecoes' maior que o total de opções")
+        if _inteiro(minimo) and minimo > 0 and not pergunta.get("obrigatoria"):
+            erros.append(
+                f"{onde}: 'minimo_selecoes' positivo exige 'obrigatoria': true "
+                "(mínimo em pergunta opcional seria ignorado na exportação)"
+            )
     elif any(campo in pergunta for campo in ("minimo_selecoes", "maximo_selecoes")):
         erros.append(f"{onde}: limites de seleção só valem para escolha_multipla")
     _validar_opcoes(pergunta, onde, erros)
@@ -250,7 +257,7 @@ def validar_config(config: object) -> dict:
     if not isinstance(config, dict):
         raise ConfigInvalida(["configuração: a raiz deve ser um objeto JSON"])
     _chaves_desconhecidas(config, _CHAVES_RAIZ, "configuração", erros)
-    if config.get("versao") != VERSAO_ESQUEMA:
+    if not _inteiro(config.get("versao")) or config.get("versao") != VERSAO_ESQUEMA:
         erros.append(f"configuração: 'versao' deve ser {VERSAO_ESQUEMA}")
     if not isinstance(config.get("id"), str) or not _SLUG.match(config["id"]):
         erros.append("configuração: 'id' deve ser slug (a-z, 0-9, hífen)")
@@ -402,7 +409,8 @@ function coletar(){
       var sel=fs.querySelector("input[type=radio]:checked");
       var livre=fs.querySelector("input[type=color]");
       item.resposta={proposta:sel?{id:sel.value,titulo:sel.getAttribute("data-titulo"),
-        valor:sel.getAttribute("data-valor")}:null,cor_livre:livre?livre.value:null};
+        valor:sel.getAttribute("data-valor")}:null,
+        cor_livre:(livre&&livre.getAttribute("data-ajustada")==="sim")?livre.value:null};
     }else{
       var unico=fs.querySelector("input:checked");
       item.resposta=unico?{id:unico.value,titulo:unico.getAttribute("data-titulo"),
@@ -432,7 +440,8 @@ function validar(respostas){
     if(fs.getAttribute("data-obrigatoria")==="sim"&&!respondida(fs,respostas[i].resposta)){
       faltam.push(textoDe(fs.querySelector("legend")));
     }
-    if(fs.getAttribute("data-tipo")==="escolha_multipla"){
+    if(fs.getAttribute("data-tipo")==="escolha_multipla"&&
+       fs.getAttribute("data-obrigatoria")!=="sim"){
       var maximo=fs.getAttribute("data-maximo");
       if(maximo&&respostas[i].resposta.length>Number(maximo)){
         faltam.push(textoDe(fs.querySelector("legend"))+" (máximo de "+maximo+" seleções)");
@@ -557,6 +566,9 @@ function atualizarProgresso(){
   document.getElementById("progresso-texto").textContent=
     feitas+" de "+total+" perguntas obrigatórias respondidas";
 }
+document.addEventListener("input",function(ev){
+  if(ev.target&&ev.target.type==="color"){ev.target.setAttribute("data-ajustada","sim");}
+});
 document.addEventListener("change",atualizarProgresso);
 document.addEventListener("input",atualizarProgresso);
 atualizarProgresso();
@@ -613,10 +625,11 @@ def _pergunta_html(pergunta: dict) -> str:
         extras = f' data-minimo="{pergunta.get("minimo_selecoes", 0)}"'
         if pergunta.get("maximo_selecoes") is not None:
             extras += f' data-maximo="{pergunta["maximo_selecoes"]}"'
+    descrita = f' aria-describedby="ajuda-{_esc(pid)}"' if pergunta.get("ajuda") else ""
     partes = [
         f'<fieldset data-pergunta="{_esc(pid)}" data-tipo="{_esc(tipo)}" '
         f'data-obrigatoria="{obrigatoria}" data-objetivo="{_esc(pergunta["objetivo"])}" '
-        f'data-conceito="{_esc(pergunta["conceito_ux"])}"{extras}>',
+        f'data-conceito="{_esc(pergunta["conceito_ux"])}"{extras}{descrita}>',
         f"<legend>{_esc(pergunta['titulo'])}"
         + (" (obrigatória)" if obrigatoria == "sim" else " (opcional)")
         + "</legend>",
