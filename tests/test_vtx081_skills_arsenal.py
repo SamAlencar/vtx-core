@@ -151,10 +151,10 @@ _SENSIVEIS = tuple(
         r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b",
         r"authorization\s*:\s*(?:bearer|basic|token)\s+\S+"
         r"|\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}",
-        r"["']?\b(?:[\w-]*?(?:senha|passwd|password|token|secret)"
+        r"[\x22\x27]?\b(?:[\w-]*?(?:senha|passwd|password|token|secret)"
         r"|api[\s_-]?key|chave(?:\s+de)?[\s_-]?api"
         r"|access[\s_-]?key|private[\s_-]?key|credencial)"
-        r"\b["']?\s*[:=]\s*\S+",
+        r"\b[\x22\x27]?\s*[:=]\s*\S+",
     )
 )
 _LINK = re.compile(r"!?\[[^\]]*\]\(([^)]*)\)")
