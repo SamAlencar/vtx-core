@@ -216,17 +216,57 @@ _SEGMENTOS_CAMINHO = {
 }
 
 
+# Separadores de variante do mesmo nome: "-", "_", "+", "~" e "=".
+_SEPARADORES_VARIANTE = ("-", "_", "+", "~", "=")
+# Homóglifos cirílicos/gregos da mesma letra latina: ".\u0435nv",
+# "cred\u0435ntials", ".\u0455sh" ou "/bin/b\u0430sh" são a mesma grafia
+# disfarçada do nome conhecido e expõem o mesmo conteúdo.
+_HOMOGLIFOS = str.maketrans(
+    {
+        "\u0430": "a",  # а cirílico
+        "\u03b1": "a",  # α grego
+        "\u0441": "c",  # с cirílico
+        "\u03f2": "c",  # ϲ grego
+        "\u0501": "d",  # ԁ cirílico
+        "\u0435": "e",  # е cirílico
+        "\u0454": "e",  # є cirílico
+        "\u0261": "g",  # ɡ latino
+        "\u04bb": "h",  # һ cirílico
+        "\u0456": "i",  # і cirílico
+        "\u03b9": "i",  # ι grego
+        "\u0458": "j",  # ј cirílico
+        "\u03ba": "k",  # κ grego
+        "\u04cf": "l",  # ӏ cirílico
+        "\u03bc": "m",  # μ grego
+        "\u03b7": "n",  # η grego
+        "\u043e": "o",  # о cirílico
+        "\u03bf": "o",  # ο grego
+        "\u0440": "p",  # р cirílico
+        "\u03c1": "p",  # ρ grego
+        "\u0455": "s",  # ѕ cirílico
+        "\u03c4": "t",  # τ grego
+        "\u03c5": "u",  # υ grego
+        "\u03bd": "v",  # ν grego
+        "\u0445": "x",  # х cirílico
+        "\u03c7": "x",  # χ grego
+        "\u0443": "y",  # у cirílico
+        "\u03b3": "y",  # γ grego
+    }
+)
+
+
 def _normalizar(nome: str) -> str:
     """Grafia comparável do nome: NFKC, minúsculas, sem disfarce invisível.
 
     "cred\u200bentials", ".e\u200bnv", ".ssh\u200b" ou ".env" com ponto
     fullwidth expõem o mesmo conteúdo que o nome conhecido; a
-    comparação remove invisível/controle/marca combinante e espaço.
+    comparação remove invisível/controle/marca combinante e espaço e
+    dobra homóglifo cirílico/grego para a letra latina correspondente.
     """
     nfkc = unicodedata.normalize("NFKC", nome)
     return "".join(
         caractere
-        for caractere in nfkc.lower()
+        for caractere in nfkc.lower().translate(_HOMOGLIFOS)
         if not caractere.isspace()
         and unicodedata.category(caractere) not in {"Cf", "Cc", "Mn"}
     ).rstrip(".")
@@ -258,24 +298,60 @@ def _variante_conhecida(minusculo: str) -> bool:
     ("secrets-old.yaml", "auth-old.json") também é a mesma variante.
     """
     for nome in _ARQUIVOS_PROIBIDOS:
-        for separador in ("-", "_"):
+        for separador in _SEPARADORES_VARIANTE:
             prefixo = nome + separador
             if minusculo.startswith(prefixo):
                 resto = minusculo[len(prefixo) :]
                 if nome.startswith(".") or resto[:1].isdigit():
                     return True
-                qualificador = re.split(r"[._-]", resto, maxsplit=1)[0]
+                qualificador = re.split(r"[._\-+~=]", resto, maxsplit=1)[0]
                 if qualificador in _QUALIFICADORES_VARIANTE:
                     return True
         if "." in nome and not nome.startswith("."):
             tronco = nome.split(".", 1)[0]
-            for separador in ("-", "_"):
+            for separador in _SEPARADORES_VARIANTE:
                 prefixo = tronco + separador
                 if minusculo.startswith(prefixo):
                     resto = minusculo[len(prefixo) :]
-                    qualificador = re.split(r"[._-]", resto, maxsplit=1)[0]
+                    qualificador = re.split(r"[._\-+~=]", resto, maxsplit=1)[0]
                     if qualificador in _QUALIFICADORES_VARIANTE:
                         return True
+    return False
+
+
+def _variante_prefixo_numerica(minusculo: str) -> bool:
+    """Nome conhecido com prefixo de variante ou sufixo numérico colado.
+
+    "old-credentials", "my-credentials.json", "credentials2" e
+    "secrets2.yaml" guardam o mesmo conteúdo que a forma clássica.
+    Código sobre credencial continua permitido: "credentials-helper.py"
+    e "test-credentials.py" não são a forma de arquivo de credencial.
+    """
+    for nome in _ARQUIVOS_PROIBIDOS:
+        # Sufixo numérico colado: "credentials2", "credentials2.json".
+        if re.fullmatch(rf"{re.escape(nome)}\d+(\..+)?", minusculo):
+            return True
+        if "." in nome and not nome.startswith("."):
+            tronco, extensao = nome.split(".", 1)
+            # "secrets2.yaml", "auth2.json".
+            if re.fullmatch(
+                rf"{re.escape(tronco)}\d+\.{re.escape(extensao)}", minusculo
+            ):
+                return True
+        # Prefixo com separador e nome no fim: "old-credentials".
+        for separador in _SEPARADORES_VARIANTE:
+            if minusculo.endswith(separador + nome):
+                return True
+            # "my-credentials.json": nome com extensão de configuração.
+            if re.search(
+                rf"{re.escape(separador + nome)}\.(json|ya?ml|toml|ini|cfg|conf|txt)$",
+                minusculo,
+            ):
+                return True
+            if "." in nome and not nome.startswith("."):
+                # "old-secrets.yaml", "backup-auth.json".
+                if minusculo.endswith(separador + nome):
+                    return True
     return False
 
 
@@ -283,9 +359,9 @@ def _nome_conhecido(minusculo: str) -> bool:
     # Arquivo de ambiente em qualquer grafia de separador: ".env",
     # ".env-backup", ".env_old", ".env2", "env.local", "prod.env-old".
     if (
-        re.match(r"\.env($|[._-]|\d)", minusculo)
-        or re.match(r"env[._-]", minusculo)
-        or re.search(r"\.env($|[._-]|\d)", minusculo)
+        re.match(r"\.env($|[._\-+~=]|\d)", minusculo)
+        or re.match(r"env[._\-+~=]", minusculo)
+        or re.search(r"\.env($|[._\-+~=]|\d)", minusculo)
     ):
         return True
     if minusculo in _ARQUIVOS_PROIBIDOS:
@@ -294,20 +370,20 @@ def _nome_conhecido(minusculo: str) -> bool:
     # "credentials.json.txt", "cert.pem.txt", "prod.tfvars.json".
     if any(minusculo.startswith(nome + ".") for nome in _ARQUIVOS_PROIBIDOS):
         return True
-    if _variante_conhecida(minusculo):
+    if _variante_conhecida(minusculo) or _variante_prefixo_numerica(minusculo):
         return True
     # Sufixo conhecido seguido de separador: "cert.pem-old",
     # "private.key_backup".
     if any(
         sufixo + separador in minusculo
         for sufixo in _SUFIXOS_PROIBIDOS
-        for separador in (".", "-", "_")
+        for separador in (".",) + _SEPARADORES_VARIANTE
     ):
         return True
     if minusculo.startswith("id_") and not minusculo.endswith(".pub"):
         return True
     # Chave privada com separador trocado: "id-rsa", "id-ed25519-old".
-    if re.match(r"id[-_](rsa|ed25519|ecdsa|dsa)($|[._-])", minusculo) and (
+    if re.match(r"id[-_+~=](rsa|ed25519|ecdsa|dsa)($|[._\-+~=])", minusculo) and (
         not minusculo.endswith(".pub")
     ):
         return True
@@ -328,7 +404,7 @@ def _caminho_proibido(partes: tuple[str, ...]) -> bool:
     def _segmento(parte: str) -> str:
         base = _base_sem_backup(_normalizar(parte))
         while True:
-            variante = re.search(r"[-_]([a-z]+|\d+)$", base)
+            variante = re.search(r"[-_+~=]([a-z]+|\d+)$", base)
             if variante and (
                 variante.group(1).isdigit()
                 or variante.group(1) in _QUALIFICADORES_VARIANTE
@@ -348,6 +424,30 @@ def _caminho_proibido(partes: tuple[str, ...]) -> bool:
         for caminho in _CAMINHOS_PROIBIDOS
         for i in range(len(normalizadas) - len(caminho) + 1)
     )
+
+
+def _pontos_de_montagem() -> set[Path]:
+    """Pontos de montagem do processo (Linux), sem ecoar caminho algum."""
+    mountinfo = Path("/proc/self/mountinfo")
+    if not mountinfo.exists():
+        return set()
+    pontos = set()
+    for linha in mountinfo.read_text(encoding="utf-8", errors="replace").splitlines():
+        campos = linha.split()
+        if len(campos) < 5:
+            continue
+        # O ponto de montagem é o quinto campo; espaço e afins vêm
+        # escapados em octal (\\040) pelo kernel.
+        bruto = campos[4]
+        for escape, caractere in (
+            ("\\040", " "),
+            ("\\011", "\t"),
+            ("\\012", "\n"),
+            ("\\134", "\\"),
+        ):
+            bruto = bruto.replace(escape, caractere)
+        pontos.add(Path(bruto))
+    return pontos
 
 
 def validar_worktree(worktree: Path) -> Path:
@@ -385,6 +485,15 @@ def validar_worktree(worktree: Path) -> Path:
     # Ponto de montagem ou outro sistema de arquivos dentro da cópia
     # exporia conteúdo de fora dela (gravável) atrás de nome inocente:
     # a cópia descartável é uma árvore só, no mesmo dispositivo da raiz.
+    # Bind mount do mesmo sistema de arquivos tem o mesmo st_dev, então
+    # o ponto de montagem estritamente dentro da raiz também recusa.
+    if any(
+        ponto != raiz and raiz in ponto.parents
+        for ponto in _pontos_de_montagem()
+    ):
+        raise SandboxError(
+            "ponto de montagem ou outro sistema de arquivos na cópia"
+        )
     dispositivo_raiz = os.lstat(raiz).st_dev
     arquivos = 0
     diretorios = 0

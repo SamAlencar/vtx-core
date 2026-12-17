@@ -440,6 +440,59 @@ class TestSandboxAgente(unittest.TestCase):
                     with self.assertRaises(sandbox_codigo.SandboxError):
                         sandbox_agente.validar_worktree(copia)
 
+    def test_revisor_recusa_homoglifo_prefixo_numerico_e_bind_mount(self):
+        # Correção do revisor: variantes do mesmo mecanismo ainda
+        # passavam — homóglifo cirílico no nome/shell, separador "+"/"=",
+        # prefixo de variante, sufixo numérico colado e bind mount do
+        # mesmo sistema de arquivos (mesmo st_dev) dentro da cópia.
+        relativos = (
+            ".\u0435nv",
+            "cred\u0435ntials",
+            ".\u0455sh/config",
+            "auth.j\u0455on",
+            "cert.p\u0435m",
+            ".env+",
+            ".env=",
+            "credentials+old",
+            "secrets+old.yaml",
+            "cert.pem+old",
+            ".config/gh+old/hosts.yml",
+            "old-credentials",
+            "my-credentials.json",
+            "old-secrets.yaml",
+            "credentials2",
+            "secrets2.yaml",
+            "auth2.json",
+        )
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for indice, relativo in enumerate(relativos):
+                copia = Path(self.temporary.name) / f"copia-rev-{indice}"
+                alvo = copia / relativo
+                alvo.parent.mkdir(parents=True)
+                (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+                alvo.write_text("sintetico\n", encoding="utf-8")
+                with self.subTest(relativo=relativo):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.validar_comando(["/bin/b\u0430sh"])
+            # Sem sobrebloqueio novo: código sobre credencial continua.
+            copia = Path(self.temporary.name) / "copia-rev-ok"
+            copia.mkdir(parents=True)
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            for nome in ("test-credentials.py", "my-secrets.py"):
+                (copia / nome).write_text("x\n", encoding="utf-8")
+            sandbox_agente.validar_worktree(copia)
+            # Bind mount do mesmo dispositivo dentro da cópia recusa.
+            (copia / "montado").mkdir()
+            with patch(
+                "sandbox_agente._pontos_de_montagem",
+                return_value={copia.resolve() / "montado"},
+            ):
+                with self.assertRaises(sandbox_codigo.SandboxError):
+                    sandbox_agente.validar_worktree(copia)
+        docker.assert_not_called()
+
     def test_timeout_remove_container_e_preserva_falha(self):
         calls = []
 

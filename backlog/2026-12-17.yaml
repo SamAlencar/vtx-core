@@ -1839,7 +1839,13 @@ tarefas:
       pessoal, pull ou mudança administrativa; ROADMAP
       somente pelo gerador, sem diff esperado (status
       inalterado). Produtor não mescla nem revisa o
-      próprio PR.
+      próprio PR. Correção do revisor independente no
+      PR #699: homóglifo cirílico/grego, separador +/=,
+      prefixo de variante, sufixo numérico colado e bind
+      mount do mesmo sistema de arquivos fechados no
+      mesmo validador com regressão sintética, sem
+      sobrebloquear código sobre credencial; frequência
+      do revisor registrada.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
