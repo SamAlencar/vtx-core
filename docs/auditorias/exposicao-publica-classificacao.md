@@ -305,7 +305,13 @@ alertas inacessível (403 do primeiro run) aparece em `lacunas` como
 absoluta não é afirmada. VTX-302 permanece parcial nomeada somente
 até as decisões A2 de Samuel: B-09, intenção dos quatro não
 referenciados e token de leitura para alertas. Nenhuma visibilidade,
-permissão, proteção, publicação ou segredo foi alterado.
+permissão, proteção, publicação ou segredo foi alterado. A revisão independente fechou
+variantes sintéticas do mesmo mecanismo (homóglifo, entidade HTML,
+percent/escape JSON, CDATA/namespace XML, seta/tabela, leet,
+passphrase/pwd, bearer/basic curtos, credencial URL sem usuário ou só
+token, documento com outros separadores, e-mail at/dot, telefone
+formatado, superfícies ecoadas por enum/nome seguro e runs divergente
+da página), 29 testes no arquivo, sem sobrebloquear prosa.
 
 ## 18. Segundo endurecimento fail-closed do auditor (2026-12-17)
 
@@ -360,4 +366,10 @@ total. Amostra segue sendo amostra; ausência absoluta não é
 afirmada. VTX-302 permanece parcial nomeada somente até as decisões
 A2 de Samuel: B-09, intenção dos quatro não referenciados e token de
 leitura para alertas. Nenhuma visibilidade, permissão, proteção,
-publicação ou segredo foi alterado.
+publicação ou segredo foi alterado. A revisão independente fechou
+variantes sintéticas do mesmo mecanismo (homóglifo, entidade HTML,
+percent/escape JSON, CDATA/namespace XML, seta/tabela, leet,
+passphrase/pwd, bearer/basic curtos, credencial URL sem usuário ou só
+token, documento com outros separadores, e-mail at/dot, telefone
+formatado, superfícies ecoadas por enum/nome seguro e runs divergente
+da página), 29 testes no arquivo, sem sobrebloquear prosa.

@@ -71,12 +71,52 @@ com amostras sintéticas reproduziu, antes da correção:
 ## Testes e limites
 
 `tests/test_vtx302_auditor_superficies.py` ganha 5 regressões
-sintéticas dos itens acima (27 testes no arquivo; 34 com
+sintéticas dos itens acima e 2 do revisor (29 testes no arquivo; 36 com
 `tests/test_auditar_superficies_publicas.py`, executados localmente
 pelo produtor, todos verdes). Ruff indisponível local (declarado);
 CI integral na HEAD exata decide. Limites declarados: a amostra
 continua sendo amostra (1 artefato e 1 log por repositório, cauda de
 400 linhas, primeiro job do run); ausência absoluta não é afirmada.
+
+## Correção do revisor independente
+
+Sondagem sintética do revisor reproduziu variantes do mesmo mecanismo
+ainda abertas e fechou no mesmo auditor: homóglifo cirílico/grego,
+entidade HTML, percent-encoding, escape JSON, CDATA e namespace XML,
+atribuição com seta ou tabela Markdown, grafia leet, `passphrase`/`pwd`,
+bearer/basic curtos opacos (prosa `bearer/basic authentication` fora),
+credencial em URL sem usuário ou só com token, CPF/CNPJ com outros
+separadores, e-mail `at`/`dot` e `(arroba)`/`(ponto)`, telefone
+brasileiro formatado como achado e nome com telefone sem ecoar,
+superfícies ecoadas só por enum conhecido ou nome seguro
+(visibilidade, branch padrão, estado de workflow, status de análise,
+inventário do owner e tipo de alerta com padrão contado sem ecoar),
+item malformado de workflow como lacuna, `total_count` que muda entre
+páginas e runs divergente da página como malformado. Sem sobrebloquear
+`token_count`, `chave_primaria`/`chave_publica`, URL de exemplo nem
+`https://git@github.com`. Sincronização em união sem reversão sobre a
+main com os merges dos PRs #698/VTX-094 e #697/VTX-227, preservando
+diário, mestre e frequência dessas tarefas.
+
+## Correção do revisor independente
+
+Sondagem sintética do revisor reproduziu variantes do mesmo mecanismo
+ainda abertas e fechou no mesmo auditor: homóglifo cirílico/grego,
+entidade HTML, percent-encoding, escape JSON, CDATA e namespace XML,
+atribuição com seta ou tabela Markdown, grafia leet, `passphrase`/`pwd`,
+bearer/basic curtos opacos (prosa `bearer/basic authentication` fora),
+credencial em URL sem usuário ou só com token, CPF/CNPJ com outros
+separadores, e-mail `at`/`dot` e `(arroba)`/`(ponto)`, telefone
+brasileiro formatado como achado e nome com telefone sem ecoar,
+superfícies ecoadas só por enum conhecido ou nome seguro
+(visibilidade, branch padrão, estado de workflow, status de análise,
+inventário do owner e tipo de alerta com padrão contado sem ecoar),
+item malformado de workflow como lacuna, `total_count` que muda entre
+páginas e runs divergente da página como malformado. Sem sobrebloquear
+`token_count`, `chave_primaria`/`chave_publica`, URL de exemplo nem
+`https://git@github.com`. Sincronização em união sem reversão sobre a
+main com os merges dos PRs #698/VTX-094 e #697/VTX-227, preservando
+diário, mestre e frequência dessas tarefas.
 
 ## Estado da VTX-302
 

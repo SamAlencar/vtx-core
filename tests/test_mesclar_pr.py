@@ -39,6 +39,7 @@ def _check(*, name: str = "unittest", bucket: str, state: str) -> dict:
 def _gh_stub(
     dir_tmp: Path, *, checks, labels, comments, estado="OPEN",
     autor="produtor", executor="verificador", reviews=None,
+    base="main", rascunho=False,
 ) -> Path:
     binario = dir_tmp / "gh"
     payload = {
@@ -50,6 +51,8 @@ def _gh_stub(
         "autor": autor,
         "executor": executor,
         "reviews": reviews or [],
+        "base": base,
+        "rascunho": rascunho,
     }
     (dir_tmp / "payload.json").write_text(json.dumps(payload), encoding="utf-8")
     binario.write_text(
@@ -73,6 +76,8 @@ if args[:2] == ["pr", "view"]:
         "labels": labels,
         "url": "https://github.com/SamAlencar/vtx-core/pull/1",
         "author": {{"login": payload["autor"]}},
+        "baseRefName": payload["base"],
+        "isDraft": payload["rascunho"],
     }}))
     sys.exit(0)
 if args[:2] == ["pr", "checks"]:
@@ -498,15 +503,16 @@ class TestMesclarPr(unittest.TestCase):
             self.assertIn("login inválido", r.stderr)
 
     def test_sem_allowlist_avisa_fase_atual_e_mantem_portao_anterior(self) -> None:
-        # Sem identidade distinta configurada vale a fase atual registrada
-        # (mesma conta, sessão distinta), com aviso — nunca em silêncio.
+        # Sem identidade distinta configurada vale a fase atual registrada,
+        # com aviso — nunca em silêncio. Só o veredito do usuário
+        # autenticado (executor, distinto do autor) libera.
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             _gh_stub(
                 d,
                 checks=CHECKS_PASS,
                 labels=[],
-                comments=[_comentario("Aprovado", login="samuel")],
+                comments=[_comentario("Aprovado", login="verificador")],
             )
             r = _rodar(d, revisores=None)
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
@@ -972,6 +978,107 @@ class TestMesclarPr(unittest.TestCase):
                 self.assertNotEqual(r.returncode, 0, r.stderr)
                 self.assertFalse((d / "merged").exists())
                 self.assertIn("Mudanças necessárias", r.stderr)
+
+    def test_sem_allowlist_autor_e_terceiro_nao_liberam(self) -> None:
+        # Fase atual sem allowlist: o autor nunca libera o próprio PR e
+        # terceiro qualquer também não; só o executor autenticado conta.
+        for login in ("produtor", "intruso"):
+            with self.subTest(login=login), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_PASS,
+                    labels=[],
+                    comments=[_comentario("Aprovado", login=login)],
+                )
+                r = _rodar(d, revisores=None)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("autor e terceiro qualquer nunca liberam", r.stderr)
+
+    def test_bloqueio_sem_negrito_e_em_outras_grafias_nao_fica_escondido(self) -> None:
+        # Bloqueio explícito sem negrito, com negrito só no valor, em
+        # cabeçalho/checkbox/tabela/HTML, após citação em lista ou com
+        # invisível/BOM partindo a palavra liberava atrás de aprovação.
+        corpos = [
+            f"Veredito: Mudanças necessárias (HEAD `{SHA}`)",
+            f"Veredito: **Mudanças necessárias** (HEAD `{SHA}`)",
+            f"## **Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            f"- [ ] **Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            f"| **Veredito: Mudanças necessárias** (HEAD `{SHA}`) |",
+            f"<strong>Veredito: Mudanças necessárias</strong> (HEAD `{SHA}`)",
+            f"- > **Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            "\ufeff**Veredito: Mudanças necessárias** (HEAD `" + SHA + "`)",
+            f"**Veredito\u200b: Mudanças necessárias** (HEAD `{SHA}`)",
+            "**Veredito:** Mudanças necessárias",
+        ]
+        for corpo in corpos:
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_PASS,
+                    labels=[],
+                    comments=[
+                        _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
+                        _comentario_corpo(corpo),
+                    ],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("Mudanças necessárias", r.stderr)
+        # Bloqueio só de HEAD antiga, mesmo sem negrito, segue ignorado.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[
+                    _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
+                    _comentario_corpo(
+                        "Veredito: Mudanças necessárias (HEAD `0000000`)"
+                    ),
+                ],
+            )
+            r = _rodar(d)
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            self.assertTrue((d / "merged").exists())
+
+    def test_sensivel_etiqueta_em_outra_caixa_exige_aval(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=["Precisa do Samuel"],
+                comments=[_comentario("Aprovado")],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("aval do Samuel delegado", r.stderr)
+
+    def test_rascunho_e_base_fora_da_main_nao_mesclam(self) -> None:
+        for kwargs, trecho in (
+            ({"rascunho": True}, "rascunho"),
+            ({"base": "feature"}, "só integra na main"),
+        ):
+            with self.subTest(kwargs=kwargs), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_PASS,
+                    labels=[],
+                    comments=[_comentario("Aprovado")],
+                    **kwargs,
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn(trecho, r.stderr)
+
 
     def test_so_skipping_nao_libera(self) -> None:
         # Check pulado não é check verde: sem nenhum pass, recusa.
