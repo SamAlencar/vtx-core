@@ -376,6 +376,9 @@ tarefas:
       Node 24 reproduziu as lacunas na main e a recusa no módulo
       corrigido; suíte completa, ruff, typecheck e Vitest completos não
       rodados localmente (declarado; CI integral na HEAD do PR).
+      Primeira HEAD vermelha só no lint do template api
+      (preserve-caught-error/no-useless-assignment), corrigida pelo
+      produtor antes da revisão.
       ROADMAP sem mudança de status/contagem; regeneração só pelo
       gerador oficial. Falta, dono Samuel: nome/project_ref do
       Supabase Free de desenvolvimento (passará depois; sem cobrar nem

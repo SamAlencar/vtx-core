@@ -145,10 +145,7 @@ function validarFisicos(
       }
       copia.push({ chave, atualizadoEmMs, tamanhoBytes });
     }
-  } catch (erro) {
-    if (erro instanceof Error && erro.message === snapshotInvalido().message) {
-      throw erro;
-    }
+  } catch {
     throw snapshotInvalido();
   }
   return copia;
@@ -166,10 +163,7 @@ function validarChavesLogicas(chavesLogicas: string[]): Set<string> {
       if (conjunto.has(canonica)) throw snapshotInvalido();
       conjunto.add(canonica);
     }
-  } catch (erro) {
-    if (erro instanceof Error && erro.message === snapshotInvalido().message) {
-      throw erro;
-    }
+  } catch {
     throw snapshotInvalido();
   }
   return conjunto;
@@ -208,10 +202,7 @@ function validarReservas(
       lista.push({ chave, status, expiraEmMs });
       porChave.set(canonica, lista);
     }
-  } catch (erro) {
-    if (erro instanceof Error && erro.message === snapshotInvalido().message) {
-      throw erro;
-    }
+  } catch {
     throw snapshotInvalido();
   }
   return porChave;
@@ -372,13 +363,7 @@ function validarPlano(plano: PlanoLimpezaOrfaos): CandidatoLimpezaOrfao[] {
       vistos.add(chave.toLowerCase());
       copia.push({ chave, tamanhoBytes, idadeMs });
     }
-  } catch (erro) {
-    if (
-      erro instanceof Error &&
-      erro.message === "plano de limpeza de órfãos inválido"
-    ) {
-      throw erro;
-    }
+  } catch {
     throw new Error("plano de limpeza de órfãos inválido");
   }
   return copia;
@@ -396,7 +381,7 @@ export async function executarLimpezaOrfaos(
   opcoes: { confirmar: boolean },
 ): Promise<ResultadoLimpezaOrfaos> {
   const candidatos = validarPlano(plano);
-  let confirmado = false;
+  let confirmado: boolean;
   try {
     confirmado =
       opcoes !== null &&

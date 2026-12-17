@@ -72,7 +72,10 @@ sobre o módulo da `main`, sem conta, custo ou dado real:
   duplicidade por caixa e tamanho absurdo abortam o snapshot.
 - Suíte completa do repositório, ruff, typecheck e Vitest completos
   **não** foram executados localmente nesta sessão; o CI integral na
-  HEAD do PR e a revisão independente são o gate.
+  HEAD do PR e a revisão independente são o gate. A primeira HEAD do PR
+  ficou vermelha só no lint do template api (`preserve-caught-error` e
+  `no-useless-assignment`), corrigida pelo produtor antes da revisão
+  sem mudar a semântica.
 
 ## Declaração de reuso
 
