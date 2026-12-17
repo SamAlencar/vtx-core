@@ -18,7 +18,7 @@
 | **Produto** (lidera) | prepara o roteiro, conduz, sintetiza, escreve briefing/visão e backlog inicial |
 | **Arquiteto** (apoia) | levanta restrições técnicas, integrações, volumes, dados sensíveis; revisa viabilidade antes da validação |
 | **Orquestrador** | dispara a entrevista após a triagem, garante os portões, registra no backlog e informa o Samuel |
-| **Samuel** | aprova o briefing/visão (portão de saída). No piloto, também é o cliente |
+| **Samuel** | aprova o briefing/visão (portão de saída P3). Fora do piloto, quem valida pelo cliente é interlocutor com autoridade para isso, distinto do Samuel; no piloto o Samuel também é o cliente, exceção registrada em que a validação e o P3 recaem na mesma pessoa e não valem como precedente |
 
 ## 3. Metodologia (passo a passo)
 
@@ -29,7 +29,7 @@
 
 ### Etapa 2 — Abertura e rapport
 - **Teoria:** explicar objetivo, duração, como as respostas serão usadas; criar confiança.
-- **Prática:** uma mensagem curta: "vou fazer perguntas em blocos, não existe resposta errada, 'não sei' é uma ótima resposta". Pedir permissão para registrar. Começar pelo contexto do cliente, nunca pela solução.
+- **Prática:** uma mensagem curta: "vou fazer perguntas em blocos, não existe resposta errada, 'não sei' é uma ótima resposta". Antes de registrar, pedir **consentimento explícito** dizendo a finalidade (briefing da descoberta), o que será guardado (notas, áudio ou transcrição), quem acessa e por quanto tempo; gravar, transcrever ou enviar a ferramenta externa de transcrição/IA só com permissão específica para isso e ferramenta já aprovada, nunca por padrão. Sem permissão, só notas mínimas. O consentimento pode ser revogado a qualquer momento: para o registro futuro e o material já guardado é descartado conforme o combinado e a política aplicável. Se houver terceiros na sessão, o consentimento cobre todos os presentes ou não se grava. Começar pelo contexto do cliente, nunca pela solução.
 
 ### Etapa 3 — Contexto e problema (JTBD + Mom Test)
 - **Teoria:** descobrir o job (funcional, emocional, social), a situação em que surge, como é resolvido hoje e quanto custa. Perguntar sobre fatos passados e específicos; evitar perguntas indutivas ("você não acha que...?") e hipotéticas ("você usaria...?").
@@ -49,7 +49,7 @@
 
 ### Etapa 7 — Restrições
 - **Teoria:** orçamento, prazo, regulação, segurança e privacidade, integrações, plataformas, requisitos não funcionais (IREB: requisitos de qualidade e restrições).
-- **Prática:** orçamento e prazo costumam vir como "o mais barato/rápido possível"; oferecer faixas para escolha. Sempre perguntar sobre **dados pessoais (LGPD)** e **regras de conselhos/órgãos** do setor. O Arquiteto anota tudo que muda a arquitetura.
+- **Prática:** orçamento e prazo costumam vir como "o mais barato/rápido possível"; oferecer faixas para escolha apenas como hipótese declarada pelo cliente, nunca como proposta, estimativa ou compromisso da VTX. Sempre perguntar sobre **dados pessoais (LGPD)** e **regras de conselhos/órgãos** do setor. O Arquiteto anota tudo que muda a arquitetura.
 
 ### Etapa 8 — Modelo de negócio
 - **Teoria:** proposta de valor, segmentos, canais, receitas e custos (Business Model Canvas / Lean Canvas).
@@ -65,14 +65,14 @@
 
 ### Etapa 11 — Fechamento e próximos passos
 - **Teoria:** resumir o entendido, confirmar lacunas, combinar prazo da síntese e validação.
-- **Prática:** última pergunta fixa: "**o que eu deveria ter perguntado e não perguntei?**". Combinar quando o cliente recebe o briefing.
+- **Prática:** última pergunta fixa: "**o que eu deveria ter perguntado e não perguntei?**". Combinar quando o cliente recebe o briefing — prazo operacional da síntese, registrado como combinado de processo, não como prazo de entrega do projeto.
 
 ### Depois da entrevista
 1. **Síntese (Produto, até 1 dia):** organizar respostas por bloco; separar **fatos**, **opiniões** e **hipóteses**; listar lacunas e contradições.
 2. **Revisão técnica (Arquiteto):** viabilidade, restrições, riscos técnicos, estimativa grossa (camisetas P/M/G).
 2a. **Pesquisa de domínio (VTX-130):** antes do briefing/PRD, pesquisar o tema do serviço do cliente e montar `projects/<p>/conhecimento/`, reaproveitando a base existente do domínio — ver [pesquisa-de-dominio.md](../pesquisa-de-dominio.md).
 3. **Artefatos:** briefing/documento de visão (visão, personas, problema/JTBD, objetivos e métricas, escopo é/não é, MVP, restrições, modelo de negócio, riscos, MoSCoW) e **backlog inicial** (épicos e histórias do Must).
-4. **Validação com o cliente:** enviar o briefing e pedir correções explícitas por seção; repetir até "de acordo".
+4. **Validação com o cliente:** enviar o briefing e pedir correções explícitas por seção a interlocutor com autoridade para validar pelo cliente; repetir até "de acordo". Validação de quem não tem essa autoridade é registrada como opinião e vira lacuna com dono, não fecha o portão.
 5. **Portões:**
    - **P0 — entrada:** triagem feita, roteiro adaptado (Orquestrador).
    - **P1 — síntese completa:** todos os blocos respondidos ou com lacuna registrada (Produto).
@@ -81,7 +81,7 @@
 
 ### Contrato com a triagem e com o PRD (sem duplicar)
 - **Entrada (da triagem, VTX-066):** a ficha do projeto (`projects/<p>/ficha.yaml`) com tipo principal, módulos híbridos, incerteza, restrições conhecidas e riscos de escalonamento. A entrevista **não refaz a classificação**: usa a ficha para cortar blocos já respondidos e adaptar termos; dúvida de classificação volta ao Orquestrador, não vira pergunta solta ao cliente.
-- **Reclassificação:** se as respostas mudarem os sinais do tipo (ex.: o pedido vira manutenção de sistema existente, ou surge módulo novo), o Produto registra a evidência e o Orquestrador reclassifica na ficha antes do PRD, conforme a triagem. Briefing aprovado sobre tipo errado não vale como portão.
+- **Reclassificação:** se as respostas mudarem os sinais do tipo (ex.: o pedido vira manutenção de sistema existente, ou surge módulo novo), o Produto registra a evidência e o Orquestrador reclassifica na ficha antes do PRD, conforme a triagem. Briefing aprovado sobre tipo errado não vale como portão: se a reclassificação vier depois da validação do cliente ou do P3, briefing e ficha são atualizados e passam por nova validação do cliente e novo P3 antes do PRD.
 - **Saída (para o PRD):** briefing/visão validado pelo cliente e aprovado pelo Samuel (P3), backlog inicial do Must, lacunas e hipóteses nomeadas com dono e forma de validação, e a ficha atualizada. O PRD detalha requisitos a partir disso; a entrevista não escreve requisito detalhado, tela nem arquitetura — concepção de interface, quando houver, é etapa própria com aprovação do desenho pelo cliente.
 - **O que a entrevista nunca promete:** preço, prazo, escopo fechado, tecnologia ou data de entrega. Faixas e hipóteses são registradas como hipóteses; proposta comercial, custo novo e qualquer compromisso com o cliente são decisão do Samuel, fora da entrevista. Se o cliente pedir compromisso na sessão, registrar o pedido e escalar, sem responder em nome da VTX.
 
@@ -130,8 +130,8 @@ O que eu deveria ter perguntado e não perguntei? Há documentos, referências o
 - **Um bloco por mensagem**, numerado; o cliente responde no seu tempo, em texto ou áudio, inclusive parcialmente.
 - **Antes do próximo bloco:** resumir em 2–4 linhas o que foi entendido e fazer até 2 perguntas de aprofundamento ("por quê?", "me dá um exemplo?"). Só avançar quando o cliente confirmar o resumo.
 - **Respostas curtas são aceitas:** "não sei" vira lacuna registrada, não bloqueio.
-- **Registro:** respostas consolidadas no repositório do projeto (ex.: `docs/entrevista.md`) a cada bloco, para nada se perder entre sessões.
-- **Consentimento e dados pessoais:** gravar, transcrever ou guardar áudio só com permissão explícita do cliente, registrada no início; sem permissão, só notas. Registrar o mínimo necessário para o briefing: nada de documento, contato pessoal, dado de saúde ou dado financeiro de terceiros no registro da entrevista, e nenhum dado real de cliente em repositório público ou em exemplo deste fluxo. Quem acessa o registro é a equipe do projeto; retenção e descarte seguem o combinado com o cliente e a política de privacidade aplicável, nunca o padrão silencioso de guardar tudo para sempre.
+- **Registro:** respostas consolidadas no repositório do projeto (ex.: `docs/entrevista.md`) a cada bloco, para nada se perder entre sessões — somente em repositório privado ou de acesso controlado da equipe do projeto; em repositório público, no máximo síntese anonimizada, sem dado real de cliente.
+- **Consentimento e dados pessoais:** vale a regra da Etapa 2 também no assíncrono: gravar, transcrever, guardar áudio ou enviar a ferramenta externa de transcrição/IA só com permissão explícita e específica do cliente, registrada no início e revogável; sem permissão, só notas mínimas. Registrar o mínimo necessário para o briefing: nada de documento, contato pessoal, dado de saúde ou dado financeiro de terceiros no registro da entrevista, e nenhum dado real de cliente em repositório público ou em exemplo deste fluxo. Quem acessa o registro é a equipe do projeto; retenção e descarte seguem o combinado com o cliente e a política de privacidade aplicável, nunca o padrão silencioso de guardar tudo para sempre.
 - **Ritmo:** 1–2 blocos por dia; avisar quantos faltam ("bloco 3 de 10").
 - **Prática:** no chat o cliente tende a responder com soluções e listas; reforçar perguntas sobre fatos e exemplos. Propor rascunhos (visão, é/não é) para o cliente corrigir é mais rápido que pedir para ele escrever do zero.
 
@@ -140,7 +140,8 @@ Hipóteses iniciais: (1) clientes de residências pequenas acham projeto caro e 
 
 ## 7. Checklist
 - [ ] Triagem feita e roteiro adaptado; hipóteses e "3 coisas a saber" escritas
-- [ ] Abertura enviada (objetivo, formato, registro)
+- [ ] Abertura enviada (objetivo, formato, registro) e consentimento de registro obtido ou recusado e respeitado
+- [ ] Interlocutor que valida pelo cliente identificado, com autoridade para validar
 - [ ] Problema descrito com fatos passados, não só opiniões
 - [ ] Personas de todos os lados identificadas
 - [ ] Objetivos com métricas (mesmo provisórias)
@@ -166,6 +167,8 @@ A descoberta termina quando, ao mesmo tempo: todos os blocos foram respondidos o
 | Tipo errado da triagem | respostas contradizem a ficha | reclassificar com o Orquestrador antes do PRD |
 | Compromisso indevido | pedido de preço/prazo na sessão | registrar e escalar ao Samuel, sem prometer |
 | Dado pessoal em excesso | cliente envia documento ou dado de terceiro | não registrar, orientar o canal certo e seguir com o mínimo |
+| Gravação/transcrição sem consentimento | ferramenta grava ou transcreve por padrão | desligar, descartar o material e seguir só com notas permitidas |
+| Validação sem autoridade | interlocutor aprova sem poder decidir pelo cliente | registrar como opinião e abrir lacuna com dono |
 
 ## Recursos por papel
 Este fluxo ainda não escolhe stack. Depois do tipo definido, consultar o [registro](../../ferramentas/recursos.yaml) e as seções “Recursos por papel” em [Produto](../../../agents/produto.md) e [Orquestrador](../../../agents/orquestrador.md). Não adotar ferramenta na entrevista ou na triagem.

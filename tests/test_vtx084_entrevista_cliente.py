@@ -72,17 +72,34 @@ class TestVTX084EntrevistaCliente(unittest.TestCase):
     def test_registro_consentimento_e_dados_pessoais(self):
         for trecho in (
             "**Consentimento e dados pessoais:**",
-            "só com permissão explícita do cliente",
+            "consentimento explícito",
+            "ferramenta externa de transcrição/IA só com permissão específica",
+            "pode ser revogado a qualquer momento",
             "sem permissão, só notas",
             "nada de documento, contato pessoal, dado de saúde",
             "nenhum dado real de cliente em repositório público",
+            "somente em repositório privado ou de acesso controlado",
+            "interlocutor com autoridade para validar",
+            "nova validação do cliente e novo P3",
+            "exceção registrada",
+            "prazo operacional da síntese",
+            "nunca como proposta, estimativa ou compromisso da VTX",
         ):
             self.assertIn(trecho, self.texto)
-        # O próprio fluxo não carrega contato/documento de pessoa real.
-        self.assertIsNone(
-            re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", self.texto))
-        self.assertIsNone(
-            re.search(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b", self.texto))
+        # O próprio fluxo não carrega contato/documento de pessoa real,
+        # inclusive em grafia disfarçada ou sem formatação.
+        for padrao in (
+            r"[\w.+-]+@[\w-]+\.[\w.]+",
+            r"[\w.+-]+\s*(?:\[at\]|\(at\))\s*[\w-]+"
+            r"\s*(?:\[dot\]|\(dot\))\s*\w+",
+            r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
+            r"\b\d{11}\b",
+            r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b",
+            r"\b\d{14}\b",
+            r"\(\d{2}\)\s*9?\d{4}[- ]\d{4}\b",
+            r"\b\d{2}\s9\d{4}[- ]\d{4}\b",
+        ):
+            self.assertIsNone(re.search(padrao, self.texto), padrao)
 
     def test_riscos_tipicos_e_checklist(self):
         self.assertIn("### Riscos típicos", self.texto)

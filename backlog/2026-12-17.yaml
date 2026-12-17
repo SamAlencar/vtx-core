@@ -679,6 +679,20 @@ tarefas:
       conferir na revisão. Sem A2 executado, custo, publicação,
       assinatura, cobrança, segredo ou dado real/pessoal.
       Produtor não mescla nem revisa o próprio PR.
+      Endurecimento do portão de preparação em 2026-12-17
+      (parcial nomeada, aguardando preservado, sobre a main
+      2b328911; único PR aberto ao despachar #696 VTX-187, não
+      tocado): sondagem sintética mostrou que texto declarando
+      ativação, execução sem Samuel, conformidade, contato ou
+      preço inventado passava no contrato de presença; contrato
+      agora recusa essas declarações (inclusive grafia
+      disfarçada), arquivo extra, agente em agents/ e roteamento
+      automático, com regressões sintéticas e evidência em
+      docs/evidencias/vtx-083-endurecimento-preparacao-2026-12-17.md.
+      Restante inalterado com Samuel: gatilho comercial,
+      advogado/contador, condições comerciais e encarregado.
+      ROADMAP sem diff esperado, só pelo gerador. Sem A2, custo,
+      publicação, segredo ou dado real/pessoal.
   - id: VTX-094
     titulo: "Plataforma: uso real por uma semana e decisão continuar ou pivotar"
     area: "Plataforma interna"
@@ -2538,6 +2552,39 @@ tarefas:
       diff porque status, título e entregável não mudam (revisor confere
       paridade com o gerador). Sem A2 executada, custo, publicação,
       segredo ou dado real. Produtor não revisa nem mescla o próprio PR.
+      Segundo endurecimento em 2026-12-17 sobre a main 238f6970
+      (parcial nomeada, aguardando preservado): sondagem sintética
+      mostrou que qualquer script existente passava no bloco de
+      comando — partida sem --check-only (prepara clone e instala
+      hook), backup, sincronizar_regras e ensaio de rotação de
+      segredos com argumento livre — e que a prosa aceitava URL
+      externa, contato, documento formatado, padrão de segredo e
+      invisível partindo comando proibido. Contrato com lista
+      permitida exata por receita e comandos esperados, prosa e
+      links conferidos fail-closed, regra no skills/README.md e
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-081-endurecimento-allowlist-2026-12-17.md.
+      Restante inalterado: receitas de VTX-078/079/080 após a coleta
+      da VTX-076 até 2027-01-13. ROADMAP sem diff (status, título e
+      entregável inalterados; paridade pelo gerador no gate). Classe
+      sensível (skill): etiqueta "precisa do Samuel", revisão
+      independente na HEAD exata; produtor não revisa nem mescla.
+      Revisor em 2026-12-17 fechou comando inline na prosa, script
+      de outra receita citado, link com título/referência/HTML e
+      padrão sensível em outra grafia (access_token, contato
+      ofuscado, documento sem formatação, telefone sem parênteses,
+      Bearer solto, domínio nu), com regressões sintéticas;
+      sincronização em união com a main pós-#691/#694/#693 sem reversão.
+      Revisão independente (watchdog 18:50): HEAD db9e0b81 reconferida,
+      CI 22/22 verde, 0 comentários, mas dirty contra a main f690712d
+      (merge do PR #696/VTX-187); sincronizado em união sem reversão
+      preservando VTX-187 e VTX-076. Variantes sintéticas restantes
+      fechadas no mesmo instrumento (tipo de evento malformado, lacuna
+      duplicada, segredo/contato em grafia disfarçada, caminho
+      fullwidth/variação, tetos de id/tarefa/projeto, .jsonl
+      vazio/aninhado/linkado, universo duplicado por caixa), regressão
+      sintética nova, frequência do revisor. Coleta até 2027-01-13 e
+      bloqueios inalterados; parcial nomeada, não concluída.
   - id: VTX-261
     titulo: "Template de estimativa e escopo técnico para proposta"
     area: "Templates"

@@ -94,3 +94,28 @@ abrir. Revisor sincroniza em união sem reversão se #705/#706 ou
 frentes mesclarem antes (mestre/diário/frequência), regenera o ROADMAP
 pelo gerador se necessário, aguarda CI integral verde na HEAD final
 exata e dá veredito.
+
+## Revisão independente (2026-12-17, rodada watchdog das 19:20)
+
+Revisor subagente sobre a HEAD `f83a0626a1367e8e0ba5ec393a2e3de381691c43`
+(CI 22/22 verde, 0 comentários/reviews — nenhum achado da revisão
+somente leitura do ChatGPT presente antes do veredito). Correções do
+revisor no mesmo escopo, só com sintético: consentimento valia só no
+modo assíncrono e agora cobre também a sessão síncrona (finalidade,
+gravação/transcrição/ferramenta externa de IA só com permissão
+específica e ferramenta já aprovada, revogação, terceiros presentes);
+registro consolidado só em repositório privado ou de acesso
+controlado (público: no máximo síntese anonimizada); reclassificação
+após validação/P3 exige nova validação do cliente e novo P3;
+validação só fecha portão com interlocutor com autoridade pelo
+cliente, com a exceção do piloto (Samuel cliente e aprovador)
+nomeada como não precedente; faixas de orçamento/prazo são hipótese
+do cliente, nunca proposta da VTX, e o prazo combinado é o
+operacional da síntese, não o de entrega; contrato reforçado,
+inclusive contato/documento em grafia disfarçada ou sem formatação
+ausentes do próprio fluxo. Sincronização em união sem reversão sobre
+a main do merge do PR #706 (mestre/diário/frequência preservando
+VTX-083 e VTX-076, frequência do revisor registrada), ROADMAP sem
+diff/paridade pelo gerador no gate qualidade. Sem A2 executada,
+custo, publicação, segredo, dado real ou pessoal ou mudança
+administrativa.
