@@ -572,3 +572,44 @@ tarefas:
       executado, custo, publicação, captura de dado real,
       consentimento presumido ou fine-tuning. Produtor não mescla
       nem revisa o próprio PR.
+  - id: VTX-250
+    titulo: "Proteção de branch e portões do GitHub verificados"
+    area: "Integração Cursor"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main 8c412e63; só o
+      PR #637 VTX-172 estava aberto, em área disjunta, sem
+      duplicação. Reverificação somente-leitura pela API:
+      main protected=true, ruleset 29515867 Proteção da main
+      ativo em refs/heads/main sem atores de bypass,
+      allow_auto_merge=false, bloqueio de exclusão e
+      non-fast-forward, PR obrigatório e checks unittest,
+      lint-python, qualidade e ci-required com política estrita
+      de branch atualizada. Lacunas reverificadas sem maquiagem:
+      required_approving_review_count=0,
+      dismiss_stale_reviews_on_push=false,
+      require_code_owner_review=false,
+      require_last_push_approval=false e
+      required_review_thread_resolution=false. O retrato
+      .github/rulesets/protecao-main.json divergia do ruleset
+      vivo (nome, escopo, métodos de merge e política estrita,
+      divergência registrada pela VTX-172) e foi reconciliado
+      campo a campo como retrato conferido, não configuração-alvo
+      nem mecanismo de aplicação; documento de pontos de
+      aprovação e plano atualizados, contrato em
+      tests/test_vtx250_protecao_main.py e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-250-protecao-main-2026-12-17.md.
+      Status em andamento preservado no mestre e neste diário:
+      ativar aprovação mínima independente, descarte de
+      aprovações obsoletas, resolução de conversas e revisão de
+      dono de código é A2 do Samuel junto com a VTX-172 e a
+      identidade distinta do revisor VTX-227, sem a qual a trava
+      bloquearia todo PR; depois falta a evidência observável de
+      recusa de push direto em teste controlado e autorizado,
+      não ensaiado. ROADMAP sem diff esperado (status, título e
+      entregável inalterados), paridade do gerador a conferir na
+      revisão. Nenhuma configuração administrativa alterada; sem
+      custo, publicação, segredo ou dado real. Produtor não
+      mescla nem revisa o próprio PR.
