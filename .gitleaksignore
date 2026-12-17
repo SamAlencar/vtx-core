@@ -29,3 +29,11 @@ f260e43f81030f90d80b4315857c121408d54cd0:tests/test_vtx302_auditor_superficies.p
 # Fingerprint exato, sem afrouxar regra alguma.
 3dbd75d32ed27d57fedbb6eef71e074e6ee59b8e:tests/test_vtx081_skills_arsenal.py:generic-api-key:541
 3dbd75d32ed27d57fedbb6eef71e074e6ee59b8e:tests/test_vtx081_skills_arsenal.py:generic-api-key:543
+# Falso positivo histórico do PR #701 (VTX-302): cabeçalhos de
+# autorização sintéticos de teste do revisor, regra curl-auth-header.
+# O teste atual monta os valores em tempo de execução; fingerprint
+# exato, sem afrouxar regra alguma. Linha sincronizada em união pelo
+# revisor do PR #696: a varredura examina todas as refs e o commit
+# ee8e7a49 derrubava o gate qualidade desta branch sem o fingerprint.
+ee8e7a49cd91ef2a2c4ed05980bc4737fc969ad9:tests/test_vtx302_auditor_superficies.py:curl-auth-header:518
+ee8e7a49cd91ef2a2c4ed05980bc4737fc969ad9:tests/test_vtx302_auditor_superficies.py:curl-auth-header:519
