@@ -574,16 +574,20 @@ tarefas:
       amostra 20/20, timestamp 6/6; não evidência de uso), 13
       testes novos (suíte do acompanhamento 91/91 local) e
       evidência com declaração de reuso nos dois repositórios.
-      Falta, com donos: semana de uso real com dado real atrás do
-      Access e registro diário (Samuel; depende da VTX-096,
-      publicação protegida e teste negativo, dono Samuel) e a
-      decisão continuar/pivotar/parar com destino do código
-      (portão de Samuel). H4 não avaliada; VTX-097 operacional
-      segue bloqueada até a decisão de continuar. ROADMAP somente
-      pelo gerador oficial (status a fazer para em andamento;
-      pendentes não mudam). Sem A2 novo, custo, publicação,
-      segredo ou dado real. Produtor não mescla nem revisa o
-      próprio PR.
+      VTX-096 concluída com evidência em 2026-12-17:
+      publicação protegida e teste negativo sem login verificados
+      em produção e preview (docs/evidencias/vtx-096-publicacao-
+      protegida-2026-12-17.md); a dependência de proteção está
+      satisfeita. Falta a semana de uso real com dado real atrás
+      do Access e registro diário, cuja exposição/execução depende
+      de Samuel, e a decisão continuar/pivotar/parar com destino
+      do código (portão de Samuel). H4 não avaliada; VTX-097
+      operacional segue bloqueada até a decisão de continuar.
+      ROADMAP sem alteração: status permanece em andamento e a
+      contagem de pendentes não muda; qualquer geração é somente
+      pelo gerador oficial. Sem A2 novo, custo, publicação,
+      segredo ou dado real nesta execução. Produtor não mescla
+      nem revisa o próprio PR.
   - id: VTX-161
     titulo: "Programa alpha com 5 a 10 projetistas"
     area: "Validação"
