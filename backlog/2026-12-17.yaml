@@ -71,7 +71,7 @@ tarefas:
       lote parcial segue sem mexer), material derivado da troca de
       tipo, validação de tipos sem diff parcial, referência conferida
       com o IFC base e comparação sensível ao tipo JSON. Testes puros
-      do diff 9/9 locais; 5 de integração novos rodam no CI
+      do diff 9/9 locais; 6 de integração novos rodam no CI
       (IfcOpenShell ausente nesta máquina, declarado). Evidência em
       docs/evidencias/vtx-152-endurecimento-ida-e-volta-2026-12-17.md,
       com declaração de reuso; poc/objetos-ifc.md §9. Falta da parte 3,
