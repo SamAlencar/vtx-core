@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 NOME_VALIDO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
-SCP_URL = re.compile(r"^([^\s@]+)@([^\s:]+):(.+)$")
+SCP_URL = re.compile(r"^([^\s@/]+)@([^\s:/]+):(.+)$")
 INSTANTE_CANONICO = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?([+-]\d{2}:\d{2}|Z)$"
 )
@@ -48,18 +48,26 @@ def validar_url(url: str, numero: int) -> None:
     # a origem (o manifesto separa nome e URL pelo primeiro espaço).
     if any(c.isspace() for c in url) or "\\" in url:
         raise ValueError(f"URL Git inválida na linha {numero}.")
-    scp = SCP_URL.fullmatch(url)
+    # Só forma SCP sem esquema: "ssh://git@host:99999/..." não pode casar
+    # com o padrão SCP e escapar da validação de porta/host da URL.
+    scp = SCP_URL.fullmatch(url) if "://" not in url else None
     if scp:
-        usuario, _host, caminho = scp.groups()
-        if usuario.startswith("-") or caminho.startswith("-"):
+        usuario, host, caminho = scp.groups()
+        if usuario.startswith("-") or host.startswith("-") or caminho.startswith("-"):
             raise ValueError(f"URL Git inválida na linha {numero}.")
         return
     partes = urlsplit(url)
     try:
-        _porta = partes.port
+        porta = partes.port
     except ValueError:
         raise ValueError(f"URL Git inválida na linha {numero}.") from None
+    if porta == 0:
+        raise ValueError(f"URL Git inválida na linha {numero}.")
     if partes.username and partes.username.startswith("-"):
+        raise ValueError(f"URL Git inválida na linha {numero}.")
+    # Host começando com "-" é opção disfarçada para o transporte SSH,
+    # igual a usuário/caminho começando com "-".
+    if partes.hostname and partes.hostname.startswith("-"):
         raise ValueError(f"URL Git inválida na linha {numero}.")
     if partes.scheme in {"https", "http"}:
         if not partes.hostname or partes.username is not None or partes.password is not None:
@@ -71,7 +79,11 @@ def validar_url(url: str, numero: int) -> None:
         if not partes.hostname or partes.password is not None:
             raise ValueError(f"URL SSH inválida ou com senha na linha {numero}.")
         return
-    if partes.scheme == "file" and partes.path and partes.hostname in (None, "", "localhost"):
+    if (
+        partes.scheme == "file" and partes.path
+        and partes.hostname in (None, "", "localhost")
+        and partes.username is None and partes.password is None
+    ):
         return
     raise ValueError(f"URL Git inválida na linha {numero}.")
 
@@ -396,9 +408,12 @@ def verificar_saude(
             None, "relatorio_inconsistente",
             "Instante do relatório diverge do carimbo do nome do arquivo.",
         )
-    idade_relatorio = (instante - executado_em).total_seconds()
+    # Idade pelo instante mais antigo (campo x carimbo do nome) e futuro
+    # por qualquer um dos dois: carimbo futuro dentro da tolerância de
+    # consistência não declara saúde.
+    idade_relatorio = (instante - min(executado_em, carimbo_relatorio)).total_seconds()
     resultado["idade_relatorio_horas"] = round(idade_relatorio / 3600, 3)
-    if idade_relatorio < 0:
+    if executado_em > instante or carimbo_relatorio > instante:
         alertar(None, "relatorio_no_futuro", "Relatório mais recente tem data futura.")
     elif idade_relatorio > limite_segundos:
         alertar(

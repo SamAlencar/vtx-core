@@ -75,6 +75,19 @@ sintéticos descartáveis:
   `-`, porta inválida, `file://` com host remoto e espaço/barra invertida
   fora de caminho local recusados. Caminho local absoluto com espaço segue
   aceito.
+- Correção do revisor independente (sondagem sintética sobre a HEAD
+  despachada): host começando com `-` ainda passava como opção disfarçada
+  (`git@-oProxyCommand=...:path`, `ssh://git@-oProxyCommand=.../path`),
+  URL com esquema e porta casava com o padrão SCP e escapava da validação
+  (`ssh://git@host:99999/path.git` e porta 0 aceitos), `file://` com
+  usuário passava e carimbo do nome do relatório até 59 min no futuro, com
+  `executado_em` recente, declarava saúde. Fechados no mesmo script:
+  host com `-` recusado nas formas SCP e URL, forma SCP só sem esquema
+  (usuário/host sem `/`), porta 0 recusada, `file://` sem usuário/senha e
+  futuro/idade do relatório por campo × carimbo do nome (futuro por
+  qualquer um, idade pelo mais antigo), com regressões em
+  `tests/test_backup.py` (24/24 local pelo revisor; ruff indisponível
+  local, lint no CI da HEAD final).
 
 ## Evidência real (ensaio local descartável, dados sintéticos)
 
@@ -90,7 +103,7 @@ pela CLI do script corrigido:
 
 ## Testes
 
-`tests/test_backup.py`: 4 testes novos (evidência inconsistente/duplicada/
+`tests/test_backup.py`: 4 testes novos do produtor e 1 do revisor (evidência inconsistente/duplicada/
 não canônica; bundle sem integridade real — zeros mesmo tamanho, sem hash,
 tamanho não inteiro, link; retenção com link pendurado; manifesto com caixa
 duplicada e opção injetada) e asserção do `bundle_sha256` no teste de

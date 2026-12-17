@@ -501,6 +501,22 @@ class TestRetencao(unittest.TestCase):
                     mutacao,
                 )
 
+    def test_monitoramento_rejeita_carimbo_do_relatorio_no_futuro(self):
+        # Carimbo do nome 59 min no futuro com executado_em recente: dentro
+        # da tolerância de consistência, mas evidência futura não é saúde.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario), idade_horas=0)
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            futuro = datetime.now(UTC) + timedelta(minutes=59)
+            carimbo = futuro.strftime("%Y%m%dT%H%M%S.%fZ")
+            relatorio.rename(destino / f"relatorio-backup-{carimbo}.json")
+            saude = verificar_saude(destino, esperados=["teste"])
+            self.assertFalse(saude["saudavel"])
+            self.assertIn(
+                "relatorio_no_futuro",
+                {a["alerta"] for a in saude["alertas"]},
+            )
+
     def test_monitoramento_rejeita_bundle_sem_integridade_real(self):
         # Mesmo tamanho, conteúdo trocado: tamanho sozinho não prova nada.
         with tempfile.TemporaryDirectory() as temporario:
@@ -568,6 +584,12 @@ class TestRetencao(unittest.TestCase):
             "repo file://host/path/repo.git\n",
             "repo https://github.com:99999/org/repo.git\n",
             "repo https://github.com/org/repo.git com-espaco\n",
+            "repo git@-oProxyCommand=evil:path/repo.git\n",
+            "repo ssh://git@-oProxyCommand=evil/path.git\n",
+            "repo https://-host.example/repo.git\n",
+            "repo ssh://git@host:0/path.git\n",
+            "repo file://user@localhost/tmp/repo.git\n",
+            "repo ssh://git@host:99999/path.git\n",
         ]
         with tempfile.TemporaryDirectory() as temporario:
             manifesto = Path(temporario) / "repos.txt"

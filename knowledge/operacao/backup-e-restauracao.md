@@ -32,9 +32,10 @@ URLs HTTP(S) com usuário/senha/token são rejeitadas para impedir que credencia
 sejam gravadas em relatórios ou mensagens. Use autenticação Git já configurada
 no ambiente (Credential Manager ou SSH agent). O manifesto também recusa nome
 duplicado só por caixa (`Teste`/`teste` colidiriam em sistema de arquivos
-insensível a caixa), usuário/caminho começando com `-` (opção disfarçada de
-origem), porta inválida, `file://` com host remoto e espaço/barra invertida
-fora de caminho local.
+insensível a caixa), usuário/host/caminho começando com `-` (opção disfarçada de
+origem), porta inválida (inclusive `ssh://git@host:99999/...`, que não
+casa com a forma SCP sem esquema), `file://` com host remoto ou usuário e
+espaço/barra invertida fora de caminho local.
 
 Exemplo de manifesto local:
 
