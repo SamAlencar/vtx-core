@@ -2165,6 +2165,14 @@ tarefas:
     já mesclados no #692 readicionados pela sincronização; nenhuma
     regra afrouxada, nenhum gitleaks:allow. Bloqueio de Samuel
     inalterado (23 internos); nada copiado/removido/publicado.
+    Continuação da revisão (rodada watchdog das 17:20): HEAD
+    67a5adf1 sobre a main e1820d47, CI 20/22 (qualidade/ci-required
+    vermelhos pelos 2 valores sintéticos do próprio commit 55ae7bc5
+    deste PR, não pela união VTX-081/VTX-302 já presente);
+    corrigidos na fonte com montagem em tempo de execução e
+    fingerprints exatos do histórico, sem gitleaks:allow.
+    Frequência em união sem perda (181 + 4 + este revisor = 186, ids
+    únicos). Bloqueio de Samuel inalterado (23 internos).
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
   fase: F9

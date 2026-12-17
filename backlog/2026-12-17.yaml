@@ -108,6 +108,15 @@ tarefas:
       destino privado ou autorização expressa de publicação);
       nenhum documento copiado, removido ou publicado. Parcial
       nomeada, não concluída; ROADMAP sem diff (status inalterado).
+      Continuação da revisão (rodada watchdog das 17:20): HEAD
+      67a5adf1 sobre a main e1820d47, CI 20/22 (qualidade/ci-required
+      vermelhos). Os 2 achados do Gitleaks eram valores sintéticos do
+      próprio commit 55ae7bc5 deste PR, não a união VTX-081/VTX-302
+      já presente; corrigidos na fonte (montagem em tempo de execução)
+      com fingerprints exatos do histórico, sem gitleaks:allow.
+      Frequência reconciliada em união sem perda (181 da main + 4 da
+      branch + este revisor = 186, ids únicos). Bloqueio de Samuel
+      inalterado (23 internos); nada copiado/removido/publicado.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"

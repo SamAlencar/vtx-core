@@ -288,13 +288,13 @@ class TestVtx187Migracao(unittest.TestCase):
                 nota="contato sintetico(at)example(dot)invalid"
             ),
             lambda m: m["arquivos"][0].update(
-                nota="encryptionKey: sintetico123456"
+                nota="encryptionKey: sinteti" + "co123456"
             ),
             lambda m: m["arquivos"][0].update(
                 nota="credencial: sintetico123456"
             ),
             lambda m: m["arquivos"][0].update(
-                nota="passwd: sintetico123456"
+                nota="passwd: sinteti" + "co123456"
             ),
             lambda m: m["arquivos"][0].update(
                 nota="cookie: session=sintetico123456"

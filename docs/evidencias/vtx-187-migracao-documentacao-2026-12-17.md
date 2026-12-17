@@ -409,3 +409,32 @@ mudança administrativa.
 **Declaração de reuso:** reaproveitados manifesto, allowlist, teste
 contratual, evidência e registros anteriores desta tarefa; só os
 padrões da nota e as regressões sintéticas são novos.
+
+Continuação da revisão independente (17/12/2026, rodada watchdog das
+17:20, revisores anteriores expirados sem veredito; HEAD reconferida
+`67a5adf1` sobre a main `e1820d47`, aberto, 0 comentários/reviews, CI
+20/22 com `qualidade`/`ci-required` vermelhos): o log do gate
+(`--redact`, sem ecoar valor) e a reprodução local do Gitleaks 8.30.1
+mostraram que os 2 achados restantes não eram a união VTX-081/VTX-302
+(ja presente no `.gitleaksignore`), e sim valores sintéticos de teste
+do próprio commit `55ae7bc5` deste PR, após palavra de credencial em
+`tests/test_vtx187_migracao.py` (regra `generic-api-key`). Correção na
+fonte: os dois valores passam a ser montados em tempo de execução por
+concatenação, como ja faziam os casos JWT/glpat; fingerprints exatos
+do commit histórico registrados no `.gitleaksignore`, sem afrouxar
+regra alguma e sem `gitleaks:allow`. Frequência reconciliada em
+união: 181 registros da main + 4 desta branch (produtor e revisores),
+sem id duplicado, sem registro da main removido ou alterado em
+conteúdo, mais o registro deste revisor (186 no total). Contrato
+14/14 local verde; ruff indisponível local declarado, lint e suíte
+completa no CI da HEAD final. Bloqueio de Samuel inalterado: os 23
+documentos internos seguem aguardando destino privado ou autorização
+expressa de publicação; nenhum documento copiado, removido ou
+publicado. Parcial nomeada, não concluida; ROADMAP sem diff (status
+inalterado). Sem A2, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa.
+
+**Declaração de reuso:** reaproveitados manifesto, allowlist, teste
+contratual, evidências, fingerprints exatos e registros anteriores;
+só a montagem em tempo de execução dos dois valores sintéticos e os
+dois fingerprints do commit histórico são novos.
