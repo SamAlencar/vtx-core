@@ -241,7 +241,7 @@ class TestVTX158PaginasPublicasSeo(unittest.TestCase):
         for trecho in (
             "Declaração de reuso",
             "parcial nomeada",
-            "143 registros, 132 completos, 11 pendentes, 0 sem registro",
+            "142 registros, 131 completos, 11 pendentes, 0 sem registro",
             "Produtor não mescla",
         ):
             self.assertIn(trecho, texto)
