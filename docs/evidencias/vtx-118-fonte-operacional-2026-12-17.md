@@ -25,8 +25,9 @@ Implementação no `SamAlencar/vtx-acompanhamento` PR #18, branch
 `feat/vtx-118-fonte-operacional-2026-12-17`, HEAD do produtor
 `8dcbe5259bb2f98042400a646008f3e17d60c248` sobre a main `54032a21`,
 CI `preview-and-generator-tests` **success** nessa HEAD exata (run
-50002467764), aguardando revisão independente (produtor não mescla;
-cadeia: acompanhamento antes do núcleo):
+50002467764); revisor independente aprovou como parcial nomeada
+nessa HEAD (veredito 7799077571) e mesclou (merge `3c2dcbb1`,
+merged=true confirmado; cadeia: acompanhamento antes do núcleo):
 
 - `gerador/conexoes.py`: CLI somente leitura que lê manifestos
   VTX-115 explicitamente declarados (`--manifesto`, repetível) e um

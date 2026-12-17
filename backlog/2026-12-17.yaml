@@ -141,9 +141,10 @@ tarefas:
       operacional entregue no SamAlencar/vtx-acompanhamento PR #18,
       HEAD 8dcbe5259bb2f98042400a646008f3e17d60c248 sobre main
       54032a21, CI preview-and-generator-tests success nessa HEAD
-      (run 50002467764), aguardando revisão independente (produtor
-      não mescla nem revisa; cadeia: acompanhamento antes do
-      núcleo). gerador/conexoes.py lê manifestos VTX-115
+      (run 50002467764); revisor independente aprovou como parcial
+      nomeada na HEAD exata (veredito 7799077571) e mesclou
+      (merge 3c2dcbb1, merged=true confirmado; cadeia:
+      acompanhamento antes do núcleo). gerador/conexoes.py lê manifestos VTX-115
       explicitamente declarados e payload de catálogo F12 declarado,
       valida fail-closed espelhando o schema e o validador web,
       descarta segredo_ref sem resolver e gera JSON privado
@@ -919,3 +920,51 @@ tarefas:
       real/pessoal ou mudança administrativa. VTX-253 concluída com
       evidência, sujeita a CI verde e veredito independente na HEAD
       final exata. Produtor não mescla nem revisa o próprio PR.
+
+  - id: VTX-255
+    titulo: "Alerta de cliente defasado na ressincronização"
+    area: "Integração Cursor"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Reconciliação e fechamento com evidência sobre a main
+      458239d7 do vtx-core (único PR aberto ao conferir: #647
+      VTX-253, área disjunta, não tocado; VTX-187 mesclada
+      durante a produção e preservada). O aceite já estava entregue e mesclado no PR #467
+      (merge 0b9dd2c5, merged=true conferido pela API): modo
+      somente leitura --verificar-inventario sobre o mesmo núcleo
+      do --verificar-lote, esquema estrito
+      {"clientes": [{"nome", "caminho"}]}, alerta por cliente
+      defasado, códigos 0/1/2 e inventário vazio válido, que é o
+      estado atual fora dos projetos-piloto; o diário de
+      2026-12-15 já registrava a conclusão e o ROADMAP gerado já
+      não listava a tarefa, mas o mestre seguia em andamento
+      defasado. Nesta rodada o mestre foi reconciliado para
+      concluído e a verificação foi endurecida fail-closed após
+      reprodução local: chave JSON duplicada no topo escondia
+      cliente atrás de um segundo "clientes" vazio e retornava 0,
+      manifesto não UTF-8 e link simbólico em loop saíam com
+      traceback e código 1; agora chave duplicada em qualquer
+      nível, manifesto ilegível/não UTF-8, link em loop, caminho
+      ilegível, surrogate em nome/caminho e falha de leitura dos
+      arquivos geridos retornam código 2 sem traceback e sem
+      escrever em cliente nenhum. Testes 19/19 local em
+      tests/test_sincronizar_regras.py (4 novos); ruff
+      indisponível no ambiente do produtor (declarado) e suíte
+      completa não rodada localmente, só a relevante e a paridade
+      do gerador de ROADMAP (35 pendentes, sem diff esperado,
+      pois o status efetivo já era concluído). Evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-255-reconciliacao-fail-closed-2026-12-17.md.
+      Limite operacional nomeado, fora do aceite: o inventário
+      real de clientes fica fora deste repositório, em local
+      privado; ao gerar o primeiro cliente, registrar nome e
+      caminho lá e rodar --verificar-inventario a cada
+      ressincronização é rotina de operação, sem dado de cliente
+      neste repositório. Sem A2 executada, custo, publicação,
+      segredo, dado real/pessoal ou mudança administrativa.
+      A primeira HEAD do PR ficou vermelha só no lint-python
+      (modo executável 100755 do script derrubado no envio em
+      lote), corrigida pelo produtor com o modo explícito.
+      Produtor não mescla nem revisa o próprio PR; aguarda CI
+      verde e veredito independente na HEAD final exata.
