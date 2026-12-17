@@ -4,7 +4,8 @@
 
 ## 1. Conceitos
 - **Tipo de projeto:** categoria que define o fluxo a seguir (etapas, papéis, portões). A VTX trabalha com 7 tipos, cada um com seu documento em `knowledge/processos/fluxos/`.
-- **Ficha do projeto:** artefato de saída da triagem (modelo na seção 5). É a entrada do agente de Produto.
+- **Ficha do projeto:** artefato de saída da triagem (modelo na seção 5). É a entrada da [entrevista de descoberta](entrevista-cliente.md) (VTX-084) e, por ela, do agente de Produto: a entrevista usa a ficha e **não refaz a classificação** (contrato na seção 8).
+- **Classificação provisória:** o tipo e os módulos valem como hipótese de trabalho até a descoberta confirmar os sinais. Triagem não aprova escopo nem promete preço, prazo ou data (seção 8).
 - **Fluxo principal e módulos:** projeto híbrido segue **um** fluxo principal e incorpora etapas de outros fluxos como módulos, nunca dois fluxos completos em paralelo.
 - **Incerteza:** quanto menos claros forem o problema e a solução, mais curto deve ser o ciclo e mais cedo deve vir a validação (Cynefin; Stacey). Por isso a triagem também avalia incerteza, não só a tecnologia.
 - **Adaptação (tailoring):** o PMBOK 7 recomenda escolher a abordagem de desenvolvimento pelo contexto do projeto. A triagem é esse momento.
@@ -24,7 +25,7 @@
 A stack típica de cada tipo está na [matriz ferramenta × fluxo](../../ferramentas/README.md#matriz).
 
 ## 3. Metodologia (passo a passo)
-1. **Ler o pedido e extrair:** objetivo de negócio, usuário principal, plataformas, prazo, orçamento, integrações e se existe código prévio.
+1. **Ler o pedido e extrair só o necessário para classificar:** objetivo de negócio, usuário principal, plataformas, integrações e se existe código prévio. Prazo e orçamento citados pelo cliente entram na ficha como **hipótese declarada pelo cliente**, nunca como proposta, estimativa ou compromisso da VTX. Não coletar nem registrar dado pessoal além do mínimo da seção 9.
 2. **Responder às 6 perguntas de decisão, nesta ordem** (a primeira resposta "sim" define o fluxo principal):
    1. Já existe um sistema em produção que será alterado? → **Manutenção e evolução**
    2. O objetivo é validar uma ideia antes de investir (prazo fixo, escopo variável)? → **MVP / PoC**
@@ -36,8 +37,8 @@ A stack típica de cada tipo está na [matriz ferramenta × fluxo](../../ferrame
 3. **Listar módulos híbridos:** para cada parte que não pertence ao fluxo principal, anexar as etapas do fluxo correspondente (seção 4).
 4. **Classificar incerteza** (baixa / média / alta) em requisitos e em tecnologia. Se as duas forem altas, propor começar como MVP/PoC.
 5. **Avaliar riscos de escalonamento** do SOP: dado pessoal (LGPD), pagamento, serviço pago novo, prazo crítico.
-6. **Preencher a ficha** e enviá-la ao Samuel junto com a etapa de Requisitos. A classificação só fica firme após a aprovação do escopo.
-7. **Reclassificar quando necessário:** se, durante o projeto, os sinais mudarem (ex.: MVP aprovado vira produto), o Orquestrador abre nova ficha e troca o fluxo no próximo incremento.
+6. **Preencher a ficha** (seção 5) com os sinais que sustentam a classificação, as respostas às 6 perguntas, incerteza, riscos e dúvidas com dono. Enviar ao Samuel e entregar à entrevista de descoberta: ficha completa é o que satisfaz o portão de entrada (P0) da entrevista, sem duplicar os portões dela.
+7. **Reclassificar quando os sinais mudarem** (ex.: MVP aprovado vira produto, ou a entrevista revela sistema existente): seguir a regra da seção 8, com evidência registrada na própria ficha, sem apagar o histórico.
 
 ## 4. Projetos híbridos
 Regras:
@@ -59,34 +60,55 @@ Regras:
 ## 5. Modelo da ficha do projeto
 ```yaml
 projeto: "nome-curto"
-pedido: "resumo em 1–2 frases"
+estado: "provisoria"                 # provisoria | confirmada_na_descoberta | reclassificada
+pedido: "resumo em 1–2 frases, sem dado pessoal desnecessário"
 objetivo_negocio: ""
 usuario_principal: ""
 tipo_principal: "sistema-web-saas"   # um dos 7 tipos
-modulos: []                          # ex.: ["app-mobile"]
+modulos: []                          # ex.: ["app-mobile"]; módulo de IA obrigatório não conta no limite
+sinais_evidencia: []                 # sinais observados que sustentam tipo e módulos
+perguntas_decisao: []                # respostas às 6 perguntas, na ordem
 incerteza: {requisitos: "media", tecnologia: "baixa"}
-restricoes: {prazo: "", orcamento: "", stack_obrigatoria: ""}
+restricoes: {prazo_hipotese_cliente: "", orcamento_hipotese_cliente: "", stack_obrigatoria: ""}
 integracoes: []
 codigo_existente: false
-riscos_escalonar: []                 # ex.: ["LGPD", "pagamento"]
+riscos_escalonar: []                 # só a categoria, ex.: ["LGPD", "pagamento"], sem o dado em si
+hipoteses_lacunas: []                # cada uma com dono e forma de validação na descoberta
 duvidas_para_samuel: []
+reclassificacoes: []                 # histórico: data, de/para, evidência e quem decidiu
+registro_dados: {consentimento: "", minimizacao: "só o necessário para classificar"}
 ```
 
 ## 6. Exemplos
 - **"Quero um sistema de agendamento para minha clínica, com app para os pacientes."** Não há sistema existente; não é teste de ideia; a entrega central é o sistema de gestão. Principal: **Sistema web / SaaS**; módulo: **App mobile**; risco: dados de saúde (LGPD), escalar ao Samuel.
 - **"Nosso ERP precisa enviar pedidos para o Mercado Livre."** Sem tela própria, ERP de terceiro. Principal: **API e integrações**.
-- **"Tenho R$ 5 mil e 3 semanas para ver se um app de caronas funciona."** Prazo fixo e validação. Principal: **MVP / PoC**; módulo: **App mobile**.
+- **"Tenho uma verba limitada e poucas semanas para ver se um app de caronas funciona."** (exemplo sintético; valores e prazos citados seriam hipótese do cliente, não promessa da VTX). Prazo fixo e validação. Principal: **MVP / PoC**; módulo: **App mobile**.
 - **"O site da loja ficou lento e queremos um blog."** Já está em produção. Principal: **Manutenção e evolução**; módulo: **Site / landing page**.
 - **"Quero um assistente que preencha o rascunho do laudo para o profissional revisar."** A entrega principal é o agente, não o cadastro. Principal: **Agente de IA ou IA embutida**; risco: dado de saúde (LGPD), escalar ao Samuel.
 
 ## 7. Checklist da triagem
 - [ ] Objetivo de negócio e usuário principal identificados
-- [ ] As 6 perguntas respondidas na ordem; fluxo principal definido
+- [ ] As 6 perguntas respondidas na ordem; fluxo principal definido e sinais registrados na ficha
 - [ ] No máximo 2 módulos híbridos (o módulo de IA, quando obrigatório, não conta nesse limite); se mais, projeto dividido
 - [ ] Incerteza classificada; MVP considerado se ambas forem altas
-- [ ] Riscos de escalonamento (LGPD, pagamento, custo, prazo) listados
-- [ ] Ficha salva em `projects/<projeto>/ficha.yaml` e enviada ao Samuel
-- [ ] Dúvidas registradas, nada adivinhado
+- [ ] Riscos de escalonamento (LGPD, pagamento, custo, prazo) listados só pela categoria
+- [ ] Prazo/orçamento registrados só como hipótese do cliente; nenhum compromisso assumido
+- [ ] Consentimento e minimização da seção 9 respeitados no registro
+- [ ] Ficha salva em `projects/<projeto>/ficha.yaml`, enviada ao Samuel e entregue à entrevista
+- [ ] Dúvidas e lacunas registradas com dono, nada adivinhado
+
+## 8. Contrato com a entrevista, portões e reclassificação
+- **Saída da triagem (entrada da entrevista):** a ficha completa da seção 5, com tipo principal, módulos, sinais, incerteza, restrições conhecidas, riscos e lacunas. A entrevista (VTX-084) usa a ficha para cortar blocos já respondidos e adaptar o roteiro; dúvida de classificação volta ao Orquestrador, não vira pergunta solta ao cliente nem reclassificação informal na sessão.
+- **Portão da triagem:** o Orquestrador classifica e registra; o Samuel recebe a ficha e decide se a descoberta segue, sobretudo com risco escalonado (LGPD, pagamento, custo novo, prazo crítico). Sem essa ciência, não há compromisso com o cliente. Os portões seguintes (P0–P3) são da entrevista e não se duplicam aqui: a triagem só entrega o que o P0 exige.
+- **O que a triagem nunca promete:** preço, prazo, escopo fechado, tecnologia ou data de entrega. Classificar não é propor: proposta comercial, custo novo e qualquer compromisso são decisão do Samuel, fora da triagem. Se o cliente pedir compromisso já no pedido, registrar o pedido na ficha e escalar, sem responder em nome da VTX.
+- **Reclassificação:** quando evidência nova mudar os sinais (na entrevista ou durante o projeto), o Produto registra a evidência e o Orquestrador decide a reclassificação **na mesma ficha**, acrescentando uma entrada em `reclassificacoes` (data, de/para, evidência, quem decidiu) e atualizando tipo, módulos, incerteza e riscos — nunca apagando a classificação anterior nem abrindo ficha paralela. Portões dos fluxos envolvidos são reavaliados e vale o mais rigoroso. Reclassificação antes do PRD segue o fluxo novo; se vier depois da validação do cliente ou do P3 da entrevista, briefing e ficha passam por nova validação do cliente e novo P3 antes do PRD, conforme o contrato da entrevista. Samuel e cliente são informados quando a mudança afetar hipóteses já apresentadas, sem que isso vire promessa nova.
+- **Critérios de conclusão da triagem:** ficha completa e salva, classificação provisória com sinais, riscos e lacunas nomeados, nenhum compromisso assumido e entrega à entrevista feita — ou bloqueio nomeado com dono (ex.: risco aguardando decisão do Samuel). Faltando qualquer item, a entrevista não começa sobre premissa não nomeada.
+
+## 9. Consentimento e minimização no registro
+- **Finalidade e mínimo:** a triagem registra só o necessário para classificar e preparar a descoberta. Antes de guardar notas do pedido, dizer ao cliente a finalidade (classificação e briefing da descoberta), o que será guardado, quem acessa e por quanto tempo, e obter **consentimento explícito** para esse registro; sem consentimento, só notas mínimas internas sem dado pessoal, e a classificação segue provisória com a lacuna nomeada.
+- **O que nunca entra na ficha:** documento, contato pessoal, dado de saúde, dado financeiro ou dado de terceiros. Risco de LGPD se registra só pela categoria (ex.: "dados de saúde"), nunca com o dado em si. Nenhum dado real de cliente em repositório público ou em exemplo deste guia; ficha com dado real só em repositório privado ou de acesso controlado (público: no máximo síntese anonimizada).
+- **Gravação e ferramenta externa:** triagem não grava nem transcreve por padrão. Se houver conversa gravada, transcrita ou enviada a ferramenta externa de transcrição/IA, vale a regra da entrevista: só com permissão específica e ferramenta já aprovada, nunca por padrão.
+- **Revogação, retenção e descarte:** o consentimento pode ser revogado a qualquer momento: para o registro futuro e o material já guardado é descartado conforme o combinado e a política de privacidade aplicável. Retenção segue o combinado com o cliente, nunca o padrão silencioso de guardar tudo para sempre.
 
 ## Recursos por papel
 Este fluxo ainda não escolhe stack. Depois do tipo definido, consultar o [registro](../../ferramentas/recursos.yaml) e as seções “Recursos por papel” em [Orquestrador](../../../agents/orquestrador.md). Não adotar ferramenta na entrevista ou na triagem.
