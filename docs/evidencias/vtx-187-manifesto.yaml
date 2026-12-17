@@ -1,0 +1,167 @@
+# Manifesto da migração VTX-187 (gerado a partir da árvore da main 33438755).
+# Classificação por arquivo; conteúdo interno só é copiado com destino privado
+# ou autorização expressa de publicação do Samuel. Sem conteúdo de documento aqui.
+tarefa: VTX-187
+base_vtx_core: 33438755e2a03e0f6e32a76a2ce8fd85a0730ff8
+arquivos:
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/conhecimento/pesquisa-dominio.md
+    destino: conhecimento/pesquisa-dominio.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 11594
+    blob_sha: 02ef968361d5d8badcbbbd5c5ce0afc47c01fa3c
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/adr/0001-refazer-do-zero.md
+    destino: docs/adr/0001-refazer-do-zero.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 3589
+    blob_sha: bec05ded3d8572f4f8bc5b6d88bde7afc8ccd266
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/adr/0002-supabase-nuvem-gratuito.md
+    destino: docs/adr/0002-supabase-nuvem-gratuito.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 2172
+    blob_sha: ab4a0aeaa7c5be3534e96d3346a7c136f1728391
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/adr/0003-chat-first-3-mcps.md
+    destino: docs/adr/0003-chat-first-3-mcps.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 2251
+    blob_sha: df2d557e01b1070673612b641d7ca4de01497fe5
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/adr/0004-seguro-cobrado-pela-corretora.md
+    destino: docs/adr/0004-seguro-cobrado-pela-corretora.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 1437
+    blob_sha: 867afa09c0541fbb045544c6a5090e87a50dc635
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/adr/diagramas/0001-refazer-do-zero.html
+    destino: docs/adr/diagramas/0001-refazer-do-zero.html
+    classificacao: interno-aguardando-destino-privado
+    bytes: 5480
+    blob_sha: 3b6ee0c4186999bc4b3cd9219858f3a53cbc5e57
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/adr/diagramas/0002-supabase-nuvem-gratuito.html
+    destino: docs/adr/diagramas/0002-supabase-nuvem-gratuito.html
+    classificacao: interno-aguardando-destino-privado
+    bytes: 4870
+    blob_sha: ab44222e0e964dbf786e8d4ae24f7441a123fea6
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/adr/diagramas/0003-chat-first-3-mcps.html
+    destino: docs/adr/diagramas/0003-chat-first-3-mcps.html
+    classificacao: interno-aguardando-destino-privado
+    bytes: 6273
+    blob_sha: e1017f63cdc2a1d540067cffa127c411c9563b3b
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/adr/diagramas/0004-seguro-cobrado-pela-corretora.html
+    destino: docs/adr/diagramas/0004-seguro-cobrado-pela-corretora.html
+    classificacao: interno-aguardando-destino-privado
+    bytes: 4216
+    blob_sha: a5bfd4bad6d666a4ba37516c44dfed3c67043bb8
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/adr/diagramas/README.md
+    destino: docs/adr/diagramas/README.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 741
+    blob_sha: f1a45e9e0a74f3dbe3d10397c9ce1109d1f652e4
+    nota: "documentação de produto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/plano.md
+    destino: docs/plano.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 5869
+    blob_sha: fb2878e08ff92bfc220d12d755670362052a29c9
+    nota: "substitui o modelo atual do destino na cópia"
+  - repositorio: SamAlencar/4medco-med-hub
+    origem: projects/med-hub/docs/produto/PRD.md
+    destino: docs/produto/PRD.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 26490
+    blob_sha: 4be6d5575b88e1377444477dcc517b3f7084cf45
+    nota: "substitui o modelo atual do destino na cópia"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/conexoes.yaml
+    destino: conexoes.yaml
+    classificacao: publicavel-ja-migrado
+    bytes: 63
+    blob_sha: 8d5fb75e5d3e09bff2a5637e177d909c9ef31b39
+    nota: "blob idêntico já na raiz do destino; cópia no core é o manifesto-ponteiro permitido"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/conhecimento/bim-ifc.md
+    destino: conhecimento/bim-ifc.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 17033
+    blob_sha: 0320f35f7317fc8f8713e3287fc12caa52eda5d6
+    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/conhecimento/tekto-ferramentas.md
+    destino: conhecimento/tekto-ferramentas.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 8358
+    blob_sha: fe3730dc326325cbc8e1610fcab52e6b9316d7f3
+    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/lacunas-vtx.md
+    destino: docs/lacunas-vtx.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 4089
+    blob_sha: e408dd911005989cda7d10666399e988f74637cf
+    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/poc/objetos-ifc.md
+    destino: docs/poc/objetos-ifc.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 7154
+    blob_sha: 7e3117740de289e97432da22eb6ed323e2e8acc2
+    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/produto/PRD.md
+    destino: docs/produto/PRD.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 10754
+    blob_sha: b6f2ccbb79f1c7928785e40f13fd8a66d9da72a5
+    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/retrospectivas/2026-12-16-piloto-vtx051.md
+    destino: docs/retrospectivas/2026-12-16-piloto-vtx051.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 4915
+    blob_sha: c4464e9748ab03c5e312a51e48652027e47a7355
+    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/ficha.md
+    destino: ficha.md
+    classificacao: interno-aguardando-destino-privado
+    bytes: 2154
+    blob_sha: 9bda8ff0d8ba5399d8a3753458bb419316b79e5b
+    nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/conhecimento/.gitkeep
+    destino: null
+    classificacao: descartar-na-migracao
+    bytes: 0
+    blob_sha: e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+    nota: "marcador de pasta vazia; não migrar"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/adr/.gitkeep
+    destino: null
+    classificacao: descartar-na-migracao
+    bytes: 0
+    blob_sha: e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+    nota: "marcador de pasta vazia; não migrar"
+  - repositorio: SamAlencar/plataforma-projetos
+    origem: projects/plataforma-projetos/docs/produto/.gitkeep
+    destino: null
+    classificacao: descartar-na-migracao
+    bytes: 0
+    blob_sha: e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+    nota: "marcador de pasta vazia; não migrar"

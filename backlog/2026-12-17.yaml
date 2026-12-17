@@ -1,0 +1,44 @@
+data: "2026-12-17"
+tarefas:
+  - id: VTX-187
+    titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main 33438755 do
+      vtx-core. Destinos conferidos pela API antes de escrever:
+      SamAlencar/4medco-med-hub (main 63a61fff) e
+      SamAlencar/plataforma-projetos (master 21f7c79a), ambos
+      private=false temporariamente para o CI rodar, sem PR aberto
+      nos produtos; no core, PRs #615 a #618 em áreas disjuntas. Pacote
+      executável entregue: manifesto classificado por arquivo em
+      docs/evidencias/vtx-187-manifesto.yaml (23 arquivos: 19
+      internos aguardando destino privado, conexoes.yaml já migrado
+      e idêntico por blob_sha, 3 .gitkeep a descartar), índice
+      docs/migracao-vtx-187.md em cada repositório de produto (só
+      índice/ponteiro, sem conteúdo interno), ponteiros
+      projects/med-hub/README.md e
+      projects/plataforma-projetos/README.md reescritos,
+      projects/README.md e isolamento-clientes.md atualizados,
+      INDEX corrigido (PRD aprovado A2-2026-009) e teste de
+      contrato tests/test_vtx187_migracao.py. Evidência em
+      docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md,
+      com declaração de reuso. Falta copiar os 19 documentos
+      internos (PRD, ADRs, plano, ficha, retrospectiva, pesquisas),
+      remover o legado das duas pastas e trocar links de
+      INDEX/testes no mesmo pacote da cópia. Bloqueio com dono
+      Samuel: voltar os dois destinos a privados ou autorizar
+      expressamente a publicação, porque copiar documento interno
+      para repositório público é publicação nova e cópias/forks do
+      período público permanecem. ROADMAP somente pelo gerador
+      oficial (status a fazer para em andamento; pendentes não
+      mudam por esta tarefa). Sem A2 executado, custo, publicação
+      nova, segredo, dado real/pessoal ou mudança de visibilidade.
+      Produtor não mescla nem revisa o próprio PR.
+      Revisão independente em 2026-12-17: índices dos produtos
+      aprovados como parcial nomeada e mesclados (med-hub PR #6,
+      merge 05f0ab92; plataforma-projetos PR #11, merge 7fa44ca0),
+      diffs conferidos sem conteúdo interno copiado; este PR
+      sincronizado com a main 9e52d10a (VTX-147 preservada),
+      ROADMAP em paridade com o gerador (37 pendentes).

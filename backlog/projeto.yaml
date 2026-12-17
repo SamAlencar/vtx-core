@@ -2023,12 +2023,12 @@ tarefas:
   fase: F3
   area: Segurança
   prioridade: 90
-  status: a fazer
+  status: em andamento
   tamanho: M
   entregavel: projects/med-hub/README.md + projects/plataforma-projetos/README.md
   depende_de:
   - VTX-175
-  notas: 'Seguimento da revisão do Tzu no PR #22 (24/11/2026). Objetivo: tirar do vtx-core o PRD, os ADRs e o restante da documentação de produto hoje em projects/med-hub/ e projects/plataforma-projetos/, deixando só ponteiro e metadados públicos, conforme a política de isolamento. Arquivos afetados: essas pastas no core e os repositórios de destino. Critério de aceite: no vtx-core, cada pasta tem só README (link do repo) e metadados públicos; o conteúdo migrado está no repositório do produto, com links atualizados no INDEX se couber. Exige o repositório de destino (pode precisar do Samuel para indicar ou criar).'
+  notas: 'Seguimento da revisão do Tzu no PR #22 (24/11/2026). Objetivo: tirar do vtx-core o PRD, os ADRs e o restante da documentação de produto hoje em projects/med-hub/ e projects/plataforma-projetos/, deixando só ponteiro e metadados públicos, conforme a política de isolamento. Arquivos afetados: essas pastas no core e os repositórios de destino. Critério de aceite: no vtx-core, cada pasta tem só README (link do repo) e metadados públicos; o conteúdo migrado está no repositório do produto, com links atualizados no INDEX se couber. Exige o repositório de destino (pode precisar do Samuel para indicar ou criar). Parcial nomeada em 2026-12-17 sobre a main 33438755: destinos conferidos pela API (4medco-med-hub main 63a61fff e plataforma-projetos master 21f7c79a, ambos private=false temporariamente para o CI, sem PR aberto); manifesto classificado por arquivo em docs/evidencias/vtx-187-manifesto.yaml (19 internos aguardando destino privado, conexoes.yaml já migrado idêntico, 3 .gitkeep a descartar), índice docs/migracao-vtx-187.md em cada produto, ponteiros reescritos e teste tests/test_vtx187_migracao.py; evidência em docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md. Falta copiar os 19 documentos internos, remover o legado e trocar links de INDEX/testes: bloqueio com dono Samuel (voltar os destinos a privados ou autorizar expressamente a publicação), porque copiar documento interno para repositório público é publicação nova. Sem A2 executado, custo, publicação nova, segredo, dado real ou mudança de visibilidade.'
 
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
