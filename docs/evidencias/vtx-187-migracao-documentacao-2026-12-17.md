@@ -273,3 +273,13 @@ ainda era 19. O manifesto atual tem 27 itens: 23 internos (12 do med-hub,
 distribuição real; os quatro documentos jurídicos permanecem internos e
 não são publicados. A mutação sintética continua demonstrando que
 promover qualquer documento interno à classe pública faz o contrato falhar.
+
+
+## Segunda sincronização com a main (17/12/2026)
+
+A main avançou novamente para `2faf5707c1677c1311d3ed4bb6cb55f9682cc480` com alterações de outras frentes,
+incluindo VTX-081 (PR #676). A branch foi sincronizada por merge commit
+sem reversão, usando a main como segundo pai; o conteúdo de VTX-081 e
+demais alterações concorrentes foi preservado. A tarefa VTX-187 manteve
+seu bloco próprio no mestre/diário e sua entrada de frequência única.
+Nenhum dos PRs #676, #677 ou #678 foi editado por esta frente.
