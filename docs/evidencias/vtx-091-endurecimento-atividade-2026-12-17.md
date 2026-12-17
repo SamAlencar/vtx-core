@@ -36,7 +36,15 @@ de `estado: pronto`.
 Correção no mesmo módulo, no `SamAlencar/vtx-acompanhamento` PR #23,
 branch `vtx-091-endurecimento-atividade`, HEAD do produtor
 `7b8e1864314309f8779c12509889e3d605209105` sobre a main `bcc4db8d`,
-aguardando revisão independente: `projeto` validado, texto
+revisado independentemente e mesclado como parcial nomeada (HEAD
+final `c510006b0e3d75bf224803f2b5396c26df33ae51`, merge
+`b28a481ed02ddf48425a98e52f72fa560985d7e8`, CI 2/2 verde na HEAD
+final, veredito no comentário 7812305109 daquele PR; o revisor
+fechou variantes do mesmo mecanismo: invisíveis fora da lista
+original, `Bearer`/`Basic`/`Token` só com letras, chave privada em
+minúsculas, atribuição em outra grafia, CPF agrupado com espaços,
+e-mail `[at]`/`arroba` e JSON aninhado fundo demais): `projeto`
+validado, texto
 normalizado (NFKC, sem invisíveis), padrões ampliados sem disparar
 em `token_count`/`secret_scanning`, CPF/CNPJ sem formatação
 redigidos com dígito verificador válido, data só `AAAA-MM-DD`,
@@ -47,18 +55,20 @@ ausência de fonte, nunca zero handoffs.
 
 ## Verificação
 
-- Acompanhamento: 6 regressões novas sintéticas em
-  `tests/test_atividade.py` (valores montados em runtime); localmente
-  15 testes verdes e 1 pulado (integração com `backlog_lib`, fornecida
-  no CI daquele PR).
+- Acompanhamento: 6 regressões novas sintéticas do produtor em
+  `tests/test_atividade.py` (valores montados em runtime) e regressões
+  do revisor para as variantes acima; produtor localmente 15 testes
+  verdes e 1 pulado (integração com `backlog_lib`, fornecida no CI
+  daquele PR), revisor 16 verdes e 1 pulado; CI 2/2 verde na HEAD
+  final mesclada.
 - Ruff não está instalado no ambiente do produtor e não foi
   executado localmente (declarado); suíte completa deste repositório
   roda no CI do PR de reconciliação.
 - Reconciliação aqui: mestre `em andamento` preservado com nota da
   parcial, diário de 2026-12-17 uma entrada, teste de contrato
-  estendido, registro de frequência do produtor e ROADMAP sem diff
-  esperado (status, título e entregável inalterados; paridade do
-  gerador a conferir na revisão).
+  estendido, registros de frequência do produtor e do revisor e
+  ROADMAP sem diff (status, título e entregável inalterados;
+  paridade do gerador no gate qualidade do PR de reconciliação).
 
 ## Declaração de reuso
 
