@@ -83,4 +83,28 @@ describe("rotearModelo", () => {
     expect(rotearModelo(pedido, modelos).classe).toBe("pequeno");
     expect(leituras).toBe(1);
   });
+
+  it("rejeita modelo ausente disfarçado e getter que lança sem eco", () => {
+    for (const pequeno of [false, 0, [], new String("")]) {
+      expect(() =>
+        rotearModelo(
+          { estruturado: true, tools: 0, caracteres: 20 },
+          { pequeno, grande: "modelo-grande" } as never,
+        ),
+      ).toThrow("modelos.pequeno deve ser informado");
+    }
+    const pedido = {
+      tools: 0,
+      caracteres: 20,
+      get estruturado(): boolean {
+        throw new Error("detalhe interno sintético");
+      },
+    };
+    const erro = (() => {
+      try { rotearModelo(pedido, modelos); } catch (e) { return e; }
+      return null;
+    })();
+    expect(String(erro)).toContain("estruturado deve ser um valor válido");
+    expect(String(erro)).not.toContain("detalhe interno");
+  });
 });

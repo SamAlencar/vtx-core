@@ -85,6 +85,26 @@ Correção fail-closed nos mesmos módulos, sem ampliar escopo:
   frequência do produtor registrada; ROADMAP sem diff esperado (status
   e contagem inalterados), regeneração somente pelo gerador oficial.
 
+## Correção do revisor independente
+
+Sondagem adversarial sintética do revisor reproduziu variantes do mesmo
+mecanismo ainda abertas na HEAD do produtor: getter de `done`/`value` que
+lança depois da emissão ecoava a mensagem crua (sem contagem), signal falso
+cujo `addEventListener`/getter de `aborted` lança ecoava a mensagem, e
+`removeEventListener` que lança derrubava o encerramento (erro não tratado)
+em `iterarTextoSeguro` e travaria o SSE; modelo ausente disfarçado
+(`false`/`0`/lista/`String` vazia) ainda selecionava a classe pequena e
+getter de campo que lança ecoava a mensagem. Correção nos mesmos módulos,
+sem ampliar escopo: `prepararSignal` fixa e protege leitura/chamadas do
+signal (remover ouvinte nunca mascara a causa), leitura de
+`done`/`value`/iterador/fonte protegida sem eco (depois da emissão,
+`StreamingInterrompidoError` com contagem), campos de
+pedido/config/opções lidos com proteção e modelo só textual não vazio ou
+objeto/função. Regressões sintéticas Vitest novas em roteamento, streaming
+seguro e SSE; sonda Node 24 do revisor verde nas variantes. Ruff
+indisponível local (declarado); CI integral na HEAD final exata antes do
+veredito/merge.
+
 ## Declaração de reuso
 
 Reaproveitados, sem duplicar: guia e checklist da VTX-148, harness

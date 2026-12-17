@@ -1,8 +1,8 @@
 import {
   iterarTextoSeguro,
   obterIteradorTexto,
+  prepararSignal,
   StreamingInterrompidoError,
-  validarSignal,
 } from "./streaming-seguro";
 
 const encoder = new TextEncoder();
@@ -37,7 +37,12 @@ export function criarRespostaSseTexto(
   if (!opcoesBrutas || typeof opcoesBrutas !== "object" || Array.isArray(opcoesBrutas)) {
     throw new TypeError("opcoes deve ser um objeto.");
   }
-  const intervaloBruto: unknown = opcoesBrutas.intervaloHeartbeatMs;
+  let intervaloBruto: unknown;
+  try {
+    intervaloBruto = opcoesBrutas.intervaloHeartbeatMs;
+  } catch {
+    throw new TypeError("opcoes deve ser um objeto válido.");
+  }
   const intervaloHeartbeatMs =
     intervaloBruto === undefined ? HEARTBEAT_PADRAO_MS : intervaloBruto;
   if (
@@ -50,14 +55,14 @@ export function criarRespostaSseTexto(
       "O intervalo de heartbeat deve ser um inteiro positivo de até 2147483647 ms.",
     );
   }
-  validarSignal(signalExterno);
+  const signal = prepararSignal(signalExterno);
 
   const abortador = new AbortController();
-  const abortarExternamente = () => abortador.abort(signalExterno?.reason);
-  if (signalExterno?.aborted) {
+  const abortarExternamente = () => abortador.abort(signal?.motivo());
+  if (signal?.estaAbortado()) {
     abortarExternamente();
   } else {
-    signalExterno?.addEventListener("abort", abortarExternamente, { once: true });
+    signal?.adicionar(abortarExternamente);
   }
 
   const iteradorFonte = obterIteradorTexto(fonte);
@@ -91,7 +96,7 @@ export function criarRespostaSseTexto(
   const finalizar = () => {
     if (finalizado) return;
     finalizado = true;
-    signalExterno?.removeEventListener("abort", abortarExternamente);
+    signal?.remover(abortarExternamente);
   };
 
   const executarPull = async (controller: ReadableStreamDefaultController<Uint8Array>) => {

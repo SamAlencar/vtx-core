@@ -74,11 +74,34 @@ function booleanoOpcional(valor: unknown, campo: string): boolean {
   return booleano(valor, campo);
 }
 
+function lerCampo(
+  objetoBruto: Record<string, unknown>,
+  campo: string,
+): unknown {
+  try {
+    return objetoBruto[campo];
+  } catch {
+    // Getter que lança é campo fora do contrato, sem ecoar a mensagem.
+    throw new TypeError(campo + " deve ser um valor válido.");
+  }
+}
+
 function modeloPresente<Modelo>(valor: unknown, campo: string): Modelo {
-  if (valor === undefined || valor === null) {
+  // Modelo é referência textual ou objeto/função do provedor configurado;
+  // ausência disfarçada (false/0/lista/String vazia) não seleciona rota.
+  const textual =
+    typeof valor === "string" ||
+    (typeof valor === "object" &&
+      valor !== null &&
+      Object.prototype.toString.call(valor) === "[object String]");
+  if (textual && String(valor).trim().length === 0) {
     throw new TypeError(campo + " deve ser informado.");
   }
-  if (typeof valor === "string" && valor.trim().length === 0) {
+  if (
+    !textual &&
+    typeof valor !== "function" &&
+    (typeof valor !== "object" || valor === null || Array.isArray(valor))
+  ) {
     throw new TypeError(campo + " deve ser informado.");
   }
   return valor as Modelo;
@@ -95,20 +118,20 @@ export function rotearModelo<Modelo>(
   const configBruta = objeto(config, "config");
 
   // Leitura única de cada campo: a decisão usa exatamente o que foi validado.
-  const tools = inteiroNaoNegativo(pedidoBruto.tools, "tools");
-  const caracteres = inteiroNaoNegativo(pedidoBruto.caracteres, "caracteres");
-  const estruturado = booleano(pedidoBruto.estruturado, "estruturado");
-  const contextoLongo = booleanoOpcional(pedidoBruto.contextoLongo, "contextoLongo");
+  const tools = inteiroNaoNegativo(lerCampo(pedidoBruto, "tools"), "tools");
+  const caracteres = inteiroNaoNegativo(lerCampo(pedidoBruto, "caracteres"), "caracteres");
+  const estruturado = booleano(lerCampo(pedidoBruto, "estruturado"), "estruturado");
+  const contextoLongo = booleanoOpcional(lerCampo(pedidoBruto, "contextoLongo"), "contextoLongo");
   const raciocinioMultietapas = booleanoOpcional(
-    pedidoBruto.raciocinioMultietapas,
+    lerCampo(pedidoBruto, "raciocinioMultietapas"),
     "raciocinioMultietapas",
   );
-  const saidaComplexa = booleanoOpcional(pedidoBruto.saidaComplexa, "saidaComplexa");
-  const modeloPequeno = modeloPresente<Modelo>(modelosBrutos.pequeno, "modelos.pequeno");
-  const modeloGrande = modeloPresente<Modelo>(modelosBrutos.grande, "modelos.grande");
-  const limiarBruto = configBruta.limiarCaracteres;
-  const tokensPequenoBruto = configBruta.tokensPequeno;
-  const tokensGrandeBruto = configBruta.tokensGrande;
+  const saidaComplexa = booleanoOpcional(lerCampo(pedidoBruto, "saidaComplexa"), "saidaComplexa");
+  const modeloPequeno = modeloPresente<Modelo>(lerCampo(modelosBrutos, "pequeno"), "modelos.pequeno");
+  const modeloGrande = modeloPresente<Modelo>(lerCampo(modelosBrutos, "grande"), "modelos.grande");
+  const limiarBruto = lerCampo(configBruta, "limiarCaracteres");
+  const tokensPequenoBruto = lerCampo(configBruta, "tokensPequeno");
+  const tokensGrandeBruto = lerCampo(configBruta, "tokensGrande");
   const limiar = inteiroPositivo(
     limiarBruto === undefined ? 4_000 : limiarBruto,
     "limiarCaracteres",

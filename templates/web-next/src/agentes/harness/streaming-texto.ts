@@ -3,8 +3,9 @@ import { ErroAgente } from "./erros";
 import { lerTimeoutMs, type ModeloAgente } from "./executar";
 import {
   iterarTextoSeguro,
+  prepararSignal,
   StreamingInterrompidoError,
-  validarSignal,
+  type SignalPreparado,
 } from "./streaming-seguro";
 
 export type PedidoTextoStream = {
@@ -29,6 +30,17 @@ const TIMEOUT_MAX_MS = 2_147_483_647;
 
 function parametroInvalido(campo: string, mensagem: string): ErroAgente {
   return new ErroAgente("PARAMETRO_INVALIDO", mensagem, campo);
+}
+
+function lerCampo(
+  bruto: Record<string, unknown>,
+  campo: string,
+): unknown {
+  try {
+    return bruto[campo];
+  } catch {
+    throw parametroInvalido(campo, campo + " deve ser um valor válido.");
+  }
 }
 
 function textoObrigatorio(valor: unknown, campo: string): string {
@@ -69,17 +81,18 @@ export async function* transmitirTextoAgente(
   if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) {
     throw parametroInvalido("pedido", "pedido deve ser um objeto.");
   }
-  const objetivo = textoObrigatorio(bruto.objetivo, "objetivo");
-  const sistemaBruto: unknown = bruto.sistema;
+  const objetivo = textoObrigatorio(lerCampo(bruto, "objetivo"), "objetivo");
+  const sistemaBruto: unknown = lerCampo(bruto, "sistema");
   const sistema =
     sistemaBruto === undefined
       ? undefined
       : textoObrigatorio(sistemaBruto, "sistema");
-  const modeloBruto: unknown = bruto.modelo;
+  const modeloBruto: unknown = lerCampo(bruto, "modelo");
   if (
     modeloBruto === undefined ||
     modeloBruto === null ||
     (typeof modeloBruto === "string" && modeloBruto.trim().length === 0) ||
+    Array.isArray(modeloBruto) ||
     (typeof modeloBruto !== "string" &&
       typeof modeloBruto !== "object" &&
       typeof modeloBruto !== "function")
@@ -87,7 +100,7 @@ export async function* transmitirTextoAgente(
     throw parametroInvalido("modelo", "modelo deve ser informado.");
   }
   const modelo = modeloBruto as ModeloAgente;
-  const timeoutBruto: unknown = bruto.timeoutMs;
+  const timeoutBruto: unknown = lerCampo(bruto, "timeoutMs");
   const timeoutMs = inteiroPositivo(
     timeoutBruto === undefined ? lerTimeoutMs() : timeoutBruto,
     "timeoutMs",
@@ -98,26 +111,31 @@ export async function* transmitirTextoAgente(
       "timeoutMs deve ser um inteiro positivo de até 2147483647 ms.",
     );
   }
-  const maxTokensBruto: unknown = bruto.maxTokensSaida;
+  const maxTokensBruto: unknown = lerCampo(bruto, "maxTokensSaida");
   const maxTokensSaida =
     maxTokensBruto === undefined
       ? undefined
       : inteiroPositivo(maxTokensBruto, "maxTokensSaida");
-  const signalBruto: unknown = bruto.signal;
-  const signal = signalBruto as AbortSignal | undefined;
+  const signalBruto: unknown = lerCampo(bruto, "signal");
+  let signal: SignalPreparado | undefined;
   try {
-    validarSignal(signal);
+    signal = prepararSignal(signalBruto as AbortSignal | undefined);
   } catch {
     throw parametroInvalido("signal", "signal deve ser um AbortSignal válido.");
   }
 
   const controlador = new AbortController();
   const temporizador = setTimeout(() => controlador.abort(), timeoutMs);
-  const aoAbortarExterno = () => controlador.abort(signal?.reason);
-  if (signal?.aborted) {
-    aoAbortarExterno();
-  } else {
-    signal?.addEventListener("abort", aoAbortarExterno, { once: true });
+  const aoAbortarExterno = () => controlador.abort(signal?.motivo());
+  try {
+    if (signal?.estaAbortado()) {
+      aoAbortarExterno();
+    } else {
+      signal?.adicionar(aoAbortarExterno);
+    }
+  } catch {
+    clearTimeout(temporizador);
+    throw parametroInvalido("signal", "signal deve ser um AbortSignal válido.");
   }
 
   let emitidos = 0;
@@ -164,7 +182,7 @@ export async function* transmitirTextoAgente(
     throw new ErroAgente("ERRO_INTERNO", "Falha ao transmitir o texto do modelo.");
   } finally {
     clearTimeout(temporizador);
-    signal?.removeEventListener("abort", aoAbortarExterno);
+    signal?.remover(aoAbortarExterno);
     controlador.abort();
   }
 }

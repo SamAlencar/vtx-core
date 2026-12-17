@@ -145,4 +145,16 @@ describe("criarRespostaSseTexto", () => {
       criarRespostaSseTexto(fragmentos("A"), undefined, null as never),
     ).toThrow("opcoes deve ser um objeto");
   });
+
+  it("signal falso cujo removeEventListener lança não trava o encerramento", async () => {
+    const signal = {
+      aborted: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => {
+        throw new Error("detalhe interno sintético");
+      },
+    } as unknown as AbortSignal;
+    const resposta = criarRespostaSseTexto(fragmentos("A"), signal);
+    await expect(resposta.text()).resolves.toContain('data: "A"');
+  });
 });

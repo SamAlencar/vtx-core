@@ -33,31 +33,107 @@ export type IteradorTexto = {
   return?: () => Promise<unknown>;
 };
 
-/** Valida a forma de um `AbortSignal` vindo de chamador sem tipos. */
-export function validarSignal(signal: AbortSignal | undefined): void {
-  if (signal === undefined) return;
+/**
+ * Signal validado e fixado: `addEventListener`/`removeEventListener` são
+ * lidos uma única vez e toda leitura/chamada posterior é protegida — um
+ * signal falso cujo getter ou método lança falha fechado com erro nomeado,
+ * sem ecoar a mensagem, e remover o ouvinte nunca mascara a causa original.
+ */
+export type SignalPreparado = {
+  estaAbortado: () => boolean;
+  motivo: () => unknown;
+  adicionar: (aoAbortar: () => void) => void;
+  remover: (aoAbortar: () => void) => void;
+};
+
+export function prepararSignal(
+  signal: AbortSignal | undefined,
+): SignalPreparado | undefined {
+  if (signal === undefined) return undefined;
   const bruto = signal as unknown as Record<string, unknown> | null;
   if (!bruto || (typeof bruto !== "object" && typeof bruto !== "function")) {
     throw new TypeError("signal deve ser um AbortSignal válido.");
   }
-  const aborted: unknown = bruto.aborted;
-  const adicionar: unknown = bruto.addEventListener;
-  const remover: unknown = bruto.removeEventListener;
+  let aborted: unknown;
+  let adicionarBruto: unknown;
+  let removerBruto: unknown;
+  try {
+    aborted = bruto.aborted;
+    adicionarBruto = bruto.addEventListener;
+    removerBruto = bruto.removeEventListener;
+  } catch {
+    throw new TypeError("signal deve ser um AbortSignal válido.");
+  }
   if (
     typeof aborted !== "boolean" ||
-    typeof adicionar !== "function" ||
-    typeof remover !== "function"
+    typeof adicionarBruto !== "function" ||
+    typeof removerBruto !== "function"
   ) {
     throw new TypeError("signal deve ser um AbortSignal válido.");
   }
+  const adicionarFn = adicionarBruto as (
+    tipo: string,
+    ouvinte: () => void,
+    opcoes: { once: boolean },
+  ) => void;
+  const removerFn = removerBruto as (
+    tipo: string,
+    ouvinte: () => void,
+  ) => void;
+  return {
+    estaAbortado: () => {
+      let atual: unknown;
+      try {
+        atual = bruto.aborted;
+      } catch {
+        throw new TypeError("signal deve ser um AbortSignal válido.");
+      }
+      if (typeof atual !== "boolean") {
+        throw new TypeError("signal deve ser um AbortSignal válido.");
+      }
+      return atual;
+    },
+    motivo: () => {
+      try {
+        return bruto.reason;
+      } catch {
+        return undefined;
+      }
+    },
+    adicionar: (aoAbortar) => {
+      try {
+        adicionarFn.call(bruto, "abort", aoAbortar, { once: true });
+      } catch {
+        throw new TypeError("signal deve ser um AbortSignal válido.");
+      }
+    },
+    remover: (aoAbortar) => {
+      try {
+        removerFn.call(bruto, "abort", aoAbortar);
+      } catch {
+        // Remover o ouvinte é limpeza: nunca substitui a causa original.
+      }
+    },
+  };
 }
 
-function estaAbortado(signal: AbortSignal): boolean {
-  const aborted: unknown = signal.aborted;
-  if (typeof aborted !== "boolean") {
+/** Valida a forma de um `AbortSignal` vindo de chamador sem tipos. */
+export function validarSignal(signal: AbortSignal | undefined): void {
+  prepararSignal(signal);
+}
+
+function abortadoOuFalha(
+  signal: SignalPreparado,
+  chunksEmitidos: number,
+): boolean {
+  try {
+    return signal.estaAbortado();
+  } catch {
+    if (chunksEmitidos > 0) {
+      throw new StreamingInterrompidoError(chunksEmitidos);
+    }
     throw new TypeError("signal deve ser um AbortSignal válido.");
   }
-  return aborted;
 }
 
 /**
@@ -71,7 +147,12 @@ export function obterIteradorTexto(
   if (!bruto || (typeof bruto !== "object" && typeof bruto !== "function")) {
     throw new TypeError("A fonte de streaming deve ser um AsyncIterable válido.");
   }
-  const obterBruto: unknown = bruto[Symbol.asyncIterator];
+  let obterBruto: unknown;
+  try {
+    obterBruto = bruto[Symbol.asyncIterator];
+  } catch {
+    throw new TypeError("A fonte de streaming deve ser um AsyncIterable válido.");
+  }
   if (typeof obterBruto !== "function") {
     throw new TypeError("A fonte de streaming deve ser um AsyncIterable válido.");
   }
@@ -89,8 +170,14 @@ export function obterIteradorTexto(
     throw new TypeError("A fonte de streaming deve ser um AsyncIterable válido.");
   }
   const iterador = iteradorBruto as Record<string, unknown>;
-  const next = iterador.next;
-  const retorno = iterador.return;
+  let next: unknown;
+  let retorno: unknown;
+  try {
+    next = iterador.next;
+    retorno = iterador.return;
+  } catch {
+    throw new TypeError("O iterador de streaming deve ter next() válido.");
+  }
   if (typeof next !== "function") {
     throw new TypeError("O iterador de streaming deve ter next() válido.");
   }
@@ -133,7 +220,19 @@ function normalizarResultado(
     throw new TypeError("O iterador de streaming retornou resultado inválido.");
   }
   const bruto = resultado as Record<string, unknown>;
-  const done: unknown = bruto.done;
+  // Getter de done/value que lança é resultado inválido, sem eco: depois da
+  // emissão, a resposta parcial está incompleta.
+  let done: unknown;
+  let value: unknown;
+  try {
+    done = bruto.done;
+    if (done === false) value = bruto.value;
+  } catch {
+    if (chunksEmitidos > 0) {
+      throw new StreamingInterrompidoError(chunksEmitidos);
+    }
+    throw new TypeError("O iterador de streaming retornou resultado inválido.");
+  }
   if (typeof done !== "boolean") {
     if (chunksEmitidos > 0) {
       throw new StreamingInterrompidoError(chunksEmitidos);
@@ -141,7 +240,7 @@ function normalizarResultado(
     throw new TypeError("O iterador de streaming retornou resultado inválido.");
   }
   if (done) return { done: true };
-  return { done: false, value: bruto.value };
+  return { done: false, value };
 }
 
 function falhaDaFonte(chunksEmitidos: number): Error {
@@ -155,7 +254,7 @@ function falhaDaFonte(chunksEmitidos: number): Error {
 
 function lerProximo(
   iterador: IteradorTexto,
-  signal: AbortSignal | undefined,
+  signal: SignalPreparado | undefined,
   chunksEmitidos: number,
   encerrar: () => void,
 ): Promise<ProximoFragmento> {
@@ -169,14 +268,14 @@ function lerProximo(
         },
       );
   }
-  if (estaAbortado(signal)) {
+  if (abortadoOuFalha(signal, chunksEmitidos)) {
     encerrar();
     return Promise.reject(new StreamingInterrompidoError(chunksEmitidos));
   }
 
   return new Promise((resolve, reject) => {
     let finalizado = false;
-    const limpar = () => signal.removeEventListener("abort", aoAbortar);
+    const limpar = () => signal.remover(aoAbortar);
     const aoAbortar = () => {
       if (finalizado) return;
       finalizado = true;
@@ -185,8 +284,29 @@ function lerProximo(
       reject(new StreamingInterrompidoError(chunksEmitidos));
     };
 
-    signal.addEventListener("abort", aoAbortar, { once: true });
-    if (estaAbortado(signal)) {
+    try {
+      signal.adicionar(aoAbortar);
+    } catch {
+      finalizado = true;
+      encerrar();
+      reject(
+        chunksEmitidos > 0
+          ? new StreamingInterrompidoError(chunksEmitidos)
+          : new TypeError("signal deve ser um AbortSignal válido."),
+      );
+      return;
+    }
+    let abortado: boolean;
+    try {
+      abortado = abortadoOuFalha(signal, chunksEmitidos);
+    } catch (erro) {
+      finalizado = true;
+      limpar();
+      encerrar();
+      reject(erro);
+      return;
+    }
+    if (abortado) {
       aoAbortar();
       return;
     }
@@ -226,7 +346,7 @@ export async function* iterarTextoSeguro(
   fonte: AsyncIterable<string>,
   signal?: AbortSignal,
 ): AsyncGenerator<string, void, void> {
-  validarSignal(signal);
+  const signalPreparado = prepararSignal(signal);
   const iterador = obterIteradorTexto(fonte);
   let chunksEmitidos = 0;
   let fonteConcluida = false;
@@ -239,7 +359,7 @@ export async function* iterarTextoSeguro(
 
   try {
     while (true) {
-      const proximo = await lerProximo(iterador, signal, chunksEmitidos, encerrar);
+      const proximo = await lerProximo(iterador, signalPreparado, chunksEmitidos, encerrar);
       if (proximo.done) {
         fonteConcluida = true;
         break;
@@ -257,7 +377,7 @@ export async function* iterarTextoSeguro(
       yield fragmento;
     }
 
-    if (signal && estaAbortado(signal)) {
+    if (signalPreparado && abortadoOuFalha(signalPreparado, chunksEmitidos)) {
       throw new StreamingInterrompidoError(chunksEmitidos);
     }
   } finally {

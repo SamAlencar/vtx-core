@@ -2099,3 +2099,9 @@ tarefas:
       segredo, dado real ou pessoal ou mudança administrativa; só
       sintético. Produtor não revisa nem mescla o próprio PR; branch
       congelada ao abrir.
+      Revisão independente: variantes do mesmo mecanismo reproduzidas só
+      com sintético (getter de done/value e de campo lançando com eco,
+      signal falso cujo método/getter lança, removeEventListener lançando
+      no encerramento, modelo false/0/lista/String vazia) corrigidas nos
+      mesmos módulos com regressões sintéticas e registro na evidência;
+      status concluído mantido, provedor real segue A2 de Samuel.
