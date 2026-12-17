@@ -152,3 +152,22 @@ real (migração aplicada, pgTAP, RLS comportamental, concorrência e
 upload/download sintéticos). Ver
 [evidência da limpeza de órfãos](../evidencias/vtx-154-limpeza-orfaos-2026-12-17.md).
 VTX-154 permanece parcial.
+
+Endurecimento de 2026-12-17 (parcial nomeada): sondagem adversarial sintética
+reproduziu fail-open no módulo mesclado — getter trocando a chave do plano
+entre validação e remoção removia chave fora do plano, mutação do array de
+chaves pela dependência fazia a resposta declarar removida chave nunca
+solicitada, metadado/reserva em caixa divergente da chave física não retinha
+o objeto (UUID canônico é minúsculo) e tamanho absurdo passava com soma de
+bytes fora do inteiro seguro. Correção no mesmo módulo: leitura única e
+cópia de cada propriedade do snapshot/plano/opções, comparação de chaves sem
+caixa (duplicidade só por caixa aborta), teto de 50.000.000 bytes por objeto
+(limite do bucket na migração) no snapshot e no plano, e conjunto solicitado
+fixado antes da chamada, com cópia do array para a dependência. Revisão
+independente fechou variante do mesmo mecanismo: arrays do snapshot, do
+plano e da resposta são lidos por índice com o `length` lido uma única
+vez, nunca pelo iterador, para iterador divergente não esconder
+metadado/reserva nem entregar lote acima de 1.000. Ver
+[evidência do endurecimento](../evidencias/vtx-154-endurecimento-limpeza-orfaos-2026-12-17.md).
+VTX-154 permanece parcial: persistência e execução reais seguem pendentes do
+projeto Supabase Free de desenvolvimento (dono Samuel).

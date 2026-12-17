@@ -18,6 +18,10 @@ RUNBOOK = ROOT / "templates/api/docs/runbook.md"
 EVIDENCIA = (
     ROOT / "docs/evidencias/vtx-154-limpeza-orfaos-2026-12-17.md"
 )
+EVIDENCIA_ENDURECIMENTO = (
+    ROOT
+    / "docs/evidencias/vtx-154-endurecimento-limpeza-orfaos-2026-12-17.md"
+)
 
 
 class TestLimpezaOrfaosVTX154(unittest.TestCase):
@@ -35,6 +39,9 @@ class TestLimpezaOrfaosVTX154(unittest.TestCase):
             "limite_do_lote",
             "confirmação explícita",
             "service_role",
+            "TAMANHO_MAXIMO_OBJETO_BYTES = 50_000_000",
+            "toLowerCase()",
+            "Leitura única",
         ):
             self.assertIn(trecho, fonte)
         # Sem cliente criado, ambiente lido ou agendamento embutido.
@@ -49,6 +56,10 @@ class TestLimpezaOrfaosVTX154(unittest.TestCase):
             "dry-run",
             "idempotente",
             "snapshot malformado",
+            "outra caixa",
+            "getter que troca",
+            "mutação do array",
+            "iterador divergente do length",
         ):
             self.assertIn(trecho, fonte)
 
@@ -61,6 +72,10 @@ class TestLimpezaOrfaosVTX154(unittest.TestCase):
         self.assertIn("parcial nomeada", evidencia)
         self.assertIn("Samuel", evidencia)
         self.assertIn("Declaração de reuso", evidencia)
+        endurecimento = EVIDENCIA_ENDURECIMENTO.read_text(encoding="utf-8")
+        self.assertIn("parcial nomeada", endurecimento)
+        self.assertIn("Samuel", endurecimento)
+        self.assertIn("Declaração de reuso", endurecimento)
 
     def test_backlog_mantem_parcial_sem_fechamento(self):
         mestre = (ROOT / "backlog/projeto.yaml").read_text(encoding="utf-8")
