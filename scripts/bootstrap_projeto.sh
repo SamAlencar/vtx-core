@@ -59,24 +59,33 @@ case "$TIPO" in
     ;;
 esac
 
-if [[ ! "$NOME" =~ ^[A-Za-z0-9._-]+$ ]]; then
-  echo "Nome inválido: $NOME (use letras, números, ponto, _ ou -)" >&2
+if [[ ! "$NOME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+  echo "Nome inválido para --tipo $TIPO: $NOME (comece com letra ou número; depois letras, números, ponto, _ ou -)" >&2
   exit 2
 fi
 
-# Nos tipos web, site, api e app-expo o nome vira nome de pacote npm, que não pode começar com . ou _.
+# Nome em minúsculas usado no package.json dos tipos web, site, api e app-expo.
 PKG_NOME="$(printf '%s' "$NOME" | tr '[:upper:]' '[:lower:]')"
-if [[ ( "$TIPO" == "web" || "$TIPO" == "site" || "$TIPO" == "api" || "$TIPO" == "app-expo" ) && ! "$PKG_NOME" =~ ^[a-z0-9] ]]; then
-  echo "Nome inválido para --tipo $TIPO: $NOME (precisa começar com letra ou número)" >&2
-  exit 2
-fi
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 SRC="$ROOT/$SRC_REL"
 if [[ ! -d "$SRC" ]]; then
   echo "Template não encontrado: $SRC" >&2
   exit 1
 fi
+
+# Destino dentro do vtx-core é recusado antes de criar ou copiar qualquer
+# coisa (VTX-061): a sincronização de regras já recusava esse destino, mas
+# só depois da cópia, deixando o template despejado numa subpasta do
+# vtx-core. O caminho canônico resolve links simbólicos do trecho
+# existente, então link para dentro do vtx-core também recusa.
+DEST_CANON="$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$DEST")"
+case "$DEST_CANON" in
+  "$ROOT"|"$ROOT"/*)
+    echo "Destino dentro do vtx-core recusado: $DEST (crie o projeto fora do vtx-core)" >&2
+    exit 1
+    ;;
+esac
 
 if [[ -e "$DEST" ]]; then
   if [[ ! -d "$DEST" ]]; then
@@ -98,6 +107,34 @@ DEST="$(cd "$DEST" && pwd)"
 shopt -s dotglob
 cp -a "$SRC"/. "$DEST"/
 shopt -u dotglob
+# A cópia é da árvore de trabalho do template, não do Git: artefato só
+# local não pode vazar para o cliente (VTX-061). Sai o .git aninhado
+# (histórico/remotos do template; o cliente ganha git init próprio no
+# fim), .env e variantes com valor local (só *.example fica), .venv e
+# arquivo especial (FIFO/socket/dispositivo). Link simbólico que aponta
+# para fora do destino ou está quebrado também sai, com aviso: o cliente
+# não pode nascer apontando para a máquina de quem gerou. Link interno
+# válido fica.
+find "$DEST" -type d \( -name .git -o -name .venv \) -prune -exec rm -rf -- {} +
+find "$DEST" -type f -name .git -delete
+find "$DEST" \( -name '.env' -o -name '.env.*' \) ! -name '*.example' -prune -exec rm -rf -- {} +
+find "$DEST" ! -type f ! -type d ! -type l -delete
+python3 - "$DEST" <<'PY'
+import os
+import sys
+from pathlib import Path
+
+dest = Path(sys.argv[1]).resolve()
+for raiz, dirs, arquivos in os.walk(dest):
+    for nome in list(dirs) + arquivos:
+        caminho = Path(raiz) / nome
+        if not caminho.is_symlink():
+            continue
+        alvo = Path(os.path.realpath(caminho))
+        if not caminho.exists() or not alvo.is_relative_to(dest):
+            caminho.unlink()
+            print(f"aviso: link simbólico removido do projeto gerado: {caminho.relative_to(dest)}", file=sys.stderr)
+PY
 # Remove somente caches e saídas reproduzíveis do projeto recém-copiado.
 # A busca é recursiva (inclusive em workspaces) e não segue symlinks.
 find "$DEST" -type d \( \

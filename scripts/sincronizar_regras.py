@@ -264,7 +264,18 @@ def _resolver(caminho: Path) -> Path | None:
 
 
 def validar_destino(destino: Path) -> str | None:
-    """Valida o diretório sem permitir escrita fora do repositório do cliente."""
+    """Valida o diretório sem permitir escrita fora do repositório do cliente.
+
+    Pré-voo fail-closed (VTX-061, 2026-12-17): nenhum componente de um
+    caminho gerido pode ser link simbólico — nem apontando para dentro do
+    destino, porque a cópia seguiria o link e sobrescreveria outro arquivo
+    do cliente (ou criaria a regra no lugar errado, onde o editor não a
+    carrega). Arquivo gerido existente precisa ser arquivo regular de um
+    único link: hardlink escreveria no inode compartilhado fora do destino,
+    e diretório/FIFO/outro tipo derrubava a cópia no meio, com escrita
+    parcial e traceback. Componente pai existente que não é diretório
+    também recusa antes de qualquer escrita.
+    """
     if not destino.is_dir():
         return "destino não é diretório"
     if destino == RAIZ or RAIZ in destino.parents:
@@ -276,6 +287,26 @@ def validar_destino(destino: Path) -> str | None:
             return "caminho gerido ilegível ou link simbólico em loop"
         if not resolvido.is_relative_to(destino):
             fora.append(rel)
+            continue
+        atual = destino
+        partes = Path(rel).parts
+        for indice, parte in enumerate(partes):
+            atual = atual / parte
+            if atual.is_symlink():
+                return f"caminho gerido com link simbólico: {rel}"
+            if not atual.exists():
+                break
+            try:
+                estado = atual.stat()
+            except OSError:
+                return f"caminho gerido ilegível: {rel}"
+            if indice < len(partes) - 1:
+                if not atual.is_dir():
+                    return f"componente do caminho gerido não é diretório: {rel}"
+            elif not atual.is_file():
+                return f"caminho gerido existente não é arquivo regular: {rel}"
+            elif estado.st_nlink > 1:
+                return f"caminho gerido com hardlink (inode compartilhado): {rel}"
     if fora:
         return f"caminho fora do destino por link simbólico: {', '.join(fora)}"
     return None
@@ -523,8 +554,16 @@ def main(args: list[str]) -> int:
             return 2
         print(f"backup das divergências: {pasta_backup.relative_to(destino)}")
     for origem, rel in faltam:
-        (destino / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(RAIZ / origem, destino / rel)
+        try:
+            (destino / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(RAIZ / origem, destino / rel)
+        except OSError as exc:
+            print(
+                f"Falha ao atualizar {rel}: {exc}; "
+                "rode --verificar para ver o que ficou defasado",
+                file=sys.stderr,
+            )
+            return 2
         print(f"atualizado: {rel}")
     print(f"versão aplicada: {versao}")
     return 0
