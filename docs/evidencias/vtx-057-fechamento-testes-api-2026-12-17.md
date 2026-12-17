@@ -84,3 +84,14 @@ Uso real da regra no editor (Cursor e VS Code) continua sendo o
 piloto VTX-279, com Samuel; nada aqui prova esse uso. Sem A2
 executada, custo, publicação, segredo, dado real ou pessoal ou
 mudança administrativa; só dado sintético nas sondagens.
+
+Revisão independente (2026-12-17): sincronização em união sem reversão
+sobre a main do merge do PR #707 (VTX-034), preservando VTX-034 e
+VTX-084 em mestre, diário e frequência (216 registros, ids únicos).
+Sondagem sintética de variantes do mesmo mecanismo encontrou
+`.spec.cjs`, `.test`/`.spec` em `.mts`/`.cts` e `__tests__/` ainda
+fora dos globs; fechados nas quatro superfícies com regressão
+sintética no contrato, que também passou a exigir uma única linha de
+globs por superfície e a frase inteira do valor sintético. Ruff
+indisponível local declarado; verificação integral no CI da HEAD
+final exata.

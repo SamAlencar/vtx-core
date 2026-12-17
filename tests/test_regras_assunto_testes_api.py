@@ -34,6 +34,17 @@ DEVE_CASAR = [
     "templates/api/scripts/gerar-openapi.ts",
     "templates/api/openapi.json",
 ]
+# Variantes sintéticas do mesmo mecanismo (revisão 2026-12-17): a simetria
+# .test/.spec vale também para .cjs/.mts/.cts, e __tests__ é convenção
+# comum de teste fora de tests/. Não precisam existir na árvore.
+DEVE_CASAR_SINTETICO = [
+    "src/contrato.test.mts",
+    "src/contrato.test.cts",
+    "src/contrato.spec.cjs",
+    "src/contrato.spec.mts",
+    "src/contrato.spec.cts",
+    "src/__tests__/contrato.ts",
+]
 NAO_DEVE_CASAR = [
     "knowledge/INDEX.md",
     "templates/web-next/app/page.tsx",
@@ -81,7 +92,7 @@ class TestRegraTestesApi(unittest.TestCase):
     def test_globs_cobrem_testes_e_rotas(self):
         globs = _globs(self.texto)
         self.assertTrue(globs)
-        for c in DEVE_CASAR:
+        for c in DEVE_CASAR + DEVE_CASAR_SINTETICO:
             self.assertTrue(_casa(c, globs), c)
         for c in NAO_DEVE_CASAR:
             self.assertFalse(_casa(c, globs), c)
@@ -112,7 +123,19 @@ class TestRegraTestesApi(unittest.TestCase):
             with self.subTest(superficie=rel):
                 texto = (RAIZ / rel).read_text(encoding="utf-8")
                 self.assertEqual(_globs(texto), esperado, rel)
-                self.assertIn("nunca como literal", texto, rel)
+                # Uma única linha de globs/applyTo: uma segunda linha
+                # divergente passaria despercebida pela leitura da primeira.
+                self.assertEqual(
+                    len(re.findall(r"^(?:globs|applyTo):", texto, re.MULTILINE)),
+                    1,
+                    rel,
+                )
+                self.assertIn(
+                    "monte em tempo de execução qualquer valor sintético "
+                    "com formato de credencial, nunca como literal",
+                    texto,
+                    rel,
+                )
                 self.assertLessEqual(len(texto.splitlines()), LIMITE_LINHAS, rel)
 
     def test_aponta_para_as_fontes(self):
