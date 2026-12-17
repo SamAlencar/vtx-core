@@ -407,6 +407,7 @@ O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git
 - [VTX-158 — endurecimento do contrato da página-modelo SEO](../docs/evidencias/vtx-158-endurecimento-contrato-2026-12-17.md): validador fail-closed do modelo sintético (duplicatas, URL fora de `exemplo.invalid`, dado pessoal, promessa e JSON-LD escapado recusados); parcial nomeada inalterada, nenhuma página publicada.
 - [VTX-261 — endurecimento do contrato do template de proposta](../docs/evidencias/vtx-261-endurecimento-contrato-2026-12-17.md): contrato fail-closed (valor monetário/placeholder em qualquer formato, correspondência escopo/estimativa/marcos, hora pt-BR positiva); parcial nomeada, revisão do Samuel pendente.
 - [VTX-154 — endurecimento da limpeza de órfãos](../docs/evidencias/vtx-154-endurecimento-limpeza-orfaos-2026-12-17.md): leitura única/cópia de snapshot e plano, comparação de chaves sem caixa, teto de 50.000.000 bytes e conjunto solicitado fixado antes da remoção; parcial nomeada, persistência/execução reais pendentes do projeto Supabase Free (Samuel).
+- [VTX-154 — endurecimento da confirmação confiável](../docs/evidencias/vtx-154-endurecimento-confirmacao-2026-12-17.md): chave `service_role` só para a origem HTTPS configurada, leitura única da entrada, corpo em fluxo com teto do bucket e resposta da RPC em contrato exato; parcial nomeada, persistência/execução reais pendentes do projeto Supabase Free (Samuel).
 
 ### VTX-308 — ensaio sintético e rotação do token do canal de decisões
 
