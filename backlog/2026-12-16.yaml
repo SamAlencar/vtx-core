@@ -1715,8 +1715,17 @@ tarefas:
       persistência/identidade/storage, parser IFC real,
       Tekto/LLM reais, backend/auth e ações executáveis seguem
       fora, dependentes da base F13 e de decisões A2; VTX-051
-      não fecha sem aceite integral. ROADMAP regenerado pelo
-      gerador oficial. Produtor não mescla.
+      não fecha sem aceite integral. Preview do front publicado
+      em 2026-12-16 por pedido de Samuel, só dado sintético, sem
+      custo nem domínio: Cloudflare Pages
+      plataforma-projetos-preview, deployment preview
+      da4cefe3-82f6-424a-83fc-2be3ee698d40 com deploy success,
+      alias https://master.plataforma-projetos-preview.pages.dev;
+      integração Git tentada e recusada (app não alcança o
+      repositório), upload direto de web/ da master 21f7c79;
+      produção desligada. Evidência em
+      docs/evidencias/vtx-051-preview-front-2026-12-16.md.
+      ROADMAP inalterado (status igual). Produtor não mescla.
 
   - id: VTX-258
     titulo: "Runbook de incidentes do núcleo e do painel"
