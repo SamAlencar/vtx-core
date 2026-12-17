@@ -117,6 +117,9 @@ tarefas:
       Frequência reconciliada em união sem perda (181 da main + 4 da
       branch + este revisor = 186, ids únicos). Bloqueio de Samuel
       inalterado (23 internos); nada copiado/removido/publicado.
+      Sincronizado em união sobre a main e3f3c61d (merge #702/
+      VTX-152): frequência 189 ids únicos, identidade do documento
+      interno objetos-ifc reconciliada sem mudar classificação.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
@@ -209,6 +212,27 @@ tarefas:
       divergência; teste cobre preservação e recusa fail-closed. CI verde
       na HEAD final, frequência do revisor registrada. VTX-152 permanece
       parcial nomeada. Produtor não mescla nem revisa o próprio PR.
+      Pós-condição completa em 2026-12-17 sobre a main e1820d47 (parcial
+      nomeada, sintético): auditoria reproduziu divergência silenciosa
+      fora de materiais — propriedade null removida pelo edit_pset com
+      sucesso reportado, grupos reordenados como edição fantasma,
+      referência de snapshot completo sem nome e texto com NUL/surrogate
+      isolado não armazenável em jsonb passando como alterado. Correção:
+      reextração e conferência campo a campo de todos os campos pedidos
+      após aplicar (divergência reverte o lote), grupos como conjunto,
+      referência completa {globalid, nome} e texto armazenável na
+      validação. Testes puros do diff 11/11 locais; 3 de integração novos
+      rodam no CI (IfcOpenShell ausente nesta máquina, declarado).
+      Evidência em
+      docs/evidencias/vtx-152-pos-condicao-ida-e-volta-2026-12-17.md,
+      com declaração de reuso; poc/objetos-ifc.md §10. Falta da parte 3,
+      com donos inalterados: Speckle em Docker com imagens aprovadas por
+      Samuel e comparação That Open × Speckle; modelos reais do Eng
+      (TM-261/TM-264), validador tek-catalog (TK-032) e decisão final
+      viável/não viável. Sem A2, custo, publicação, segredo ou dado real.
+      ROADMAP somente pelo gerador oficial (status em andamento
+      inalterado). VTX-152 permanece parcial nomeada. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-285
     titulo: "Exemplo ponta a ponta plug and play"
     area: "Qualidade"

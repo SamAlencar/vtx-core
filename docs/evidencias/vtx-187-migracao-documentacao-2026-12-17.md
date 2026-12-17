@@ -438,3 +438,13 @@ mudança administrativa.
 contratual, evidências, fingerprints exatos e registros anteriores;
 só a montagem em tempo de execução dos dois valores sintéticos e os
 dois fingerprints do commit histórico são novos.
+
+Sincronização em união sem reversão sobre a main `e3f3c61d` (merge do
+PR #702/VTX-152) durante a revisão: `.gitleaksignore` e frequência
+unidos sem perda (184 registros da main + 5 desta branch = 189, ids
+únicos, nenhum conteúdo alterado). O documento interno
+`docs/poc/objetos-ifc.md` mudou na main com a VTX-152 e a conferência
+contra a árvore falhou de propósito; identidade (`bytes`/`blob_sha`)
+reconciliada no manifesto e na allowlist, classificação
+`interno-aguardando-destino-privado` inalterada, nenhum conteúdo
+copiado, removido ou publicado. Bloqueio de Samuel inalterado.

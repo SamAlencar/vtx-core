@@ -120,8 +120,8 @@ arquivos:
     origem: projects/plataforma-projetos/docs/poc/objetos-ifc.md
     destino: docs/poc/objetos-ifc.md
     classificacao: interno-aguardando-destino-privado
-    bytes: 11371
-    blob_sha: c9bf43624fdab1f3d65dd1e768204cc482746817
+    bytes: 13462
+    blob_sha: ff4beb5f07d5bf649d9b9cb7b8b74fed33913ae3
     nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/produto/PRD.md
