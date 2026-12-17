@@ -114,13 +114,13 @@ O exemplo é ilustrativo; a fila inicial permanece vazia e nenhum pedido ou apro
 - `id`: identificador estável `APR-AAAA-NNN`; não reutilizar.
 - `tarefa_id`: tarefa existente no backlog, formato `VTX-NNN`.
 - `categoria`: `escopo_prazo`, `dinheiro`, `producao_publicacao`, `comunicacao_externa`, `dados_lgpd`, `seguranca_acessos`, `irreversivel` ou `juridico_estrategico`.
-- `pedido`, `motivo` e `impacto_risco`: resumos sanitizados e publicáveis; nunca incluir dados pessoais, credenciais ou conteúdo privado.
-- `opcoes`: duas ou três opções textuais, incluindo não fazer quando aplicável; silêncio nunca é aprovação.
-- `pedido_em` e `prazo_decisao`: datas ISO `AAAA-MM-DD`; prazo não pode anteceder o pedido.
+- `pedido`, `motivo` e `impacto_risco`: resumos sanitizados e publicáveis de até 1000 caracteres; nunca incluir dados pessoais, credenciais ou conteúdo privado. O validador recusa padrão de dado sensível ou credencial no texto livre (mesmos padrões do registro central VTX-257 e da evidência A2 VTX-174, detecção sobre cópia normalizada sem ecoar o valor), caractere de controle ou invisível e resumo acima do teto.
+- `opcoes`: duas ou três opções textuais distintas de até 300 caracteres, incluindo não fazer quando aplicável; silêncio nunca é aprovação.
+- `pedido_em` e `prazo_decisao`: datas ISO `AAAA-MM-DD`; `pedido_em` não pode ser futura, o prazo não pode anteceder o pedido nem exceder 366 dias dele, e o ano do `id` é o ano de `pedido_em`.
 - `status`: `aguardando`, `respondida` ou `retirada`. Pedido aguardando não pode conter campos de resposta.
-- Ao responder: adicionar `decisao_a2_id` (`A2-AAAA-NNN`) e `respondido_em`. O ID deve existir em `backlog/decisoes.yaml`; resultado e evidência permanecem exclusivamente no registro central. Não transformar comentário, CI ou merge em aprovação do Samuel.
-- Ao retirar: adicionar `encerrada_em` e `motivo_encerramento`; retirada não equivale a aprovação.
-- Campos desconhecidos são recusados. IDs de pedido e de decisão não podem se repetir na fila.
+- Ao responder: adicionar `decisao_a2_id` (`A2-AAAA-NNN`) e `respondido_em` (não futura nem anterior ao pedido). O ID deve existir em `backlog/decisoes.yaml`, pertencer à mesma tarefa quando o registro central declara `tarefa_id` e ter o mesmo `respondido_em` do registro central; resultado e evidência permanecem exclusivamente no registro central. Não transformar comentário, CI ou merge em aprovação do Samuel.
+- Ao retirar: adicionar `encerrada_em` (não futura nem anterior ao pedido) e `motivo_encerramento` sanitizado; retirada não equivale a aprovação.
+- Campos desconhecidos são recusados, `versao` é o inteiro `1` e tipo malformado em qualquer campo é erro de validação, nunca exceção. IDs de pedido e de decisão não podem se repetir na fila. Sem `backlog/projeto.yaml` ou `backlog/decisoes.yaml` legíveis, a validação falha fechada.
 
 Validação local e no CI (via unittest):
 

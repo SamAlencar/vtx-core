@@ -19,7 +19,10 @@ def _raiz(central=True):
     if central:
         (raiz / "backlog" / "decisoes.yaml").write_text(
             'vigente_desde: "2026-12-14"\ndecisoes:\n'
-            '  - id: A2-2026-002\n    resultado: aprovada\n',
+            '  - id: A2-2026-002\n    tarefa_id: VTX-088\n'
+            '    respondido_em: "2026-12-15"\n    resultado: aprovada\n'
+            '  - id: A2-2026-003\n    tarefa_id: VTX-999\n'
+            '    respondido_em: "2026-12-16"\n    resultado: aprovada\n',
             encoding="utf-8",
         )
     return tmp, raiz
@@ -144,6 +147,87 @@ class TestFilaAprovacoes(unittest.TestCase):
             erros = validar({"versao": 1, "aprovacoes": [item]}, raiz)
             self.assertTrue(any("categoria inválida" in erro for erro in erros))
             self.assertTrue(any("tarefa_id" in erro for erro in erros))
+
+
+class TestFilaAprovacoesEndurecimento(unittest.TestCase):
+    """VTX-088 fechamento: sondagem sintética das lacunas do validador."""
+
+    def _erros(self, item=None, documento=None):
+        tmp, raiz = _raiz()
+        with tmp:
+            return validar(documento or {"versao": 1, "aprovacoes": [item]}, raiz)
+
+    def test_texto_livre_recusa_dado_sensivel_sem_ecoar(self):
+        # Valores sintéticos montados em tempo de execução, nunca literais.
+        sensiveis = [
+            "Enviar para " + "alguem" + "@" + "exemplo.com",
+            "Contato " + "alguem" + " [at] " + "exemplo [dot] com",
+            "Usar " + "ghp_" + "A" * 36,
+            "Documento " + "123" + "." + "456" + "." + "789" + "-" + "09",
+            "Empresa " + "12" + "." + "345" + "." + "678" + "/" + "0001" + "-" + "95",
+            "Ligar " + "(11) " + "98765" + "-" + "4321",
+            "Link https://" + "usuario" + ":" + "valor123" + "@exemplo.com/x",
+            "A " + "senha" + ": " + "valor12345",
+            "Cabecalho " + "Authorization" + ": Bearer " + "valor12345",
+        ]
+        for texto in sensiveis:
+            with self.subTest(texto=texto[:24]):
+                erros = self._erros(_item(pedido=texto))
+                self.assertTrue(any("dado sensível" in erro for erro in erros), erros)
+                self.assertFalse(any(texto in erro for erro in erros))
+
+    def test_prosa_legitima_sobre_seguranca_passa(self):
+        item = _item(
+            pedido="Aprovar rotação do token de acesso e da senha do serviço.",
+            motivo="Token: rotacionar antes do prazo; segredo fica no cofre.",
+            impacto_risco="Sem custo; decisão até 2026-12-20, PR #304 de referência.",
+        )
+        self.assertEqual(self._erros(item), [])
+
+    def test_versao_e_tipos_malformados_nao_derrubam(self):
+        for versao in (True, 1.0, "1"):
+            with self.subTest(versao=versao):
+                erros = self._erros(documento={"versao": versao, "aprovacoes": []})
+                self.assertTrue(any("versao deve ser 1" in erro for erro in erros))
+        for campo in ("categoria", "status"):
+            with self.subTest(campo=campo):
+                erros = self._erros(_item(**{campo: ["aguardando"]}))
+                self.assertTrue(any("inválid" in erro for erro in erros), erros)
+
+    def test_datas_coerentes_e_sem_futuro(self):
+        casos = [
+            _item(pedido_em="2999-01-01", prazo_decisao="2999-01-02",
+                  id="APR-2999-001"),
+            _item(prazo_decisao="2028-12-31"),
+            _item(status="retirada", encerrada_em="2026-12-01",
+                  motivo_encerramento="Pedido retirado."),
+            _item(status="retirada", encerrada_em="2999-01-01",
+                  motivo_encerramento="Pedido retirado."),
+            _item(id="APR-1999-001"),
+        ]
+        for item in casos:
+            with self.subTest(item=item["id"], status=item["status"]):
+                self.assertTrue(self._erros(item))
+
+    def test_opcoes_distintas_e_resumo_com_teto(self):
+        self.assertTrue(self._erros(_item(opcoes=["A) aprovar", " a)  aprovar "])))
+        self.assertTrue(self._erros(_item(pedido="x" * 1001)))
+        self.assertTrue(self._erros(_item(pedido="Aprovar\u200b escopo.")))
+
+    def test_resposta_coerente_com_registro_central(self):
+        outra = _item(status="respondida", decisao_a2_id="A2-2026-003",
+                      respondido_em="2026-12-16")
+        self.assertTrue(any("outra tarefa" in erro for erro in self._erros(outra)))
+        divergente = _item(status="respondida", decisao_a2_id="A2-2026-002",
+                           respondido_em="2026-12-16")
+        self.assertTrue(any("diverge do registro central" in erro
+                            for erro in self._erros(divergente)))
+
+    def test_registro_central_ausente_falha_fechado(self):
+        tmp, raiz = _raiz(central=False)
+        with tmp:
+            erros = validar({"versao": 1, "aprovacoes": []}, raiz)
+        self.assertTrue(any("decisoes.yaml não encontrado" in erro for erro in erros))
 
 
 if __name__ == "__main__":
