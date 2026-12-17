@@ -953,6 +953,42 @@ tarefas:
       inalterados), paridade do gerador a conferir na revisão. Sem
       custo, conta, publicação, segredo, dado pessoal ou mudança
       administrativa. Produtor não mescla nem revisa o próprio PR.
+      Endurecimento fail-closed (parcial nomeada, não concluída) sobre a
+      main fc6818bb, sem duplicar os PRs #674/#675 em revisão, as frentes
+      ChatGPT VTX-285/292 nem os produtores VTX-261/081 desta rodada.
+      Reverificação: mestre em andamento, entregável documento + script de
+      espelho + registro de ensaio, aceite restauração completa
+      documentada com data/ativo/integridade/tempo/desvios/evidência
+      sanitizada, esta entrada única no diário e ROADMAP lista a tarefa.
+      Restante executável real entregue: sondagem adversarial sintética
+      reproduziu lacunas no monitoramento/retenção/manifesto — relatório e
+      bundle antigos no carimbo do nome com campos recentes, chave JSON
+      duplicada escondendo falha, instante não canônico/sem fuso, bundle
+      de zeros do mesmo tamanho e bundle/relatório como link simbólico
+      passavam saudáveis; a retenção apagava bundles reais mantendo link
+      pendurado como mais recente; o manifesto aceitava nome duplicado só
+      por caixa e opção disfarçada na URL. Correção no mesmo
+      scripts/backup.py: bundle_sha256 gravado no relatório e conferido
+      no --verificar (relatório anterior sem hash alerta até a próxima
+      execução), consistência carimbo do nome x campos com idade pelo
+      mais antigo, JSON estrito sem chave duplicada nem NaN/Infinity,
+      instante só canônico com fuso, link simbólico não conta como
+      snapshot no monitoramento nem na retenção e manifesto endurecido;
+      documento operacional, INDEX e evidência com declaração de reuso
+      em docs/evidencias/vtx-251-endurecimento-monitoramento-2026-12-17.md,
+      4 testes novos (23/23 local) e ensaio sintético pela CLI (backup ok
+      com hash, verificar saudável saída 0, bundle adulterado no mesmo
+      tamanho com alerta saída 1). Ruff indisponível no ambiente do
+      produtor e suíte completa não executada localmente (declarado; CI
+      integral na HEAD exata). Pendências nomeadas dono Samuel
+      inalteradas: manifesto real e destino externo independente
+      (espelho privado gratuito já decidido, sem custo novo), metas de
+      RPO/RTO por classe, ativação das classes B–E com evidência própria
+      e restauração operacional completa documentada com desvios.
+      ROADMAP sem diff esperado (status, título e entregável
+      inalterados), paridade do gerador a conferir na revisão. Sem A2
+      executada, custo, conta, publicação, segredo, dado real/pessoal ou
+      administrativa. Produtor não mescla nem revisa o próprio PR.
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
     area: "Integração Cursor"
