@@ -47,3 +47,9 @@ Reutilizados diretamente: a regra e o contrato existentes da VTX-058, o mapa de 
 - `fnmatch` do teste deixa `*` atravessar `/`: é fumaça de cobertura, não reproduz o glob exato do Cursor.
 
 Sem A2 executada, custo, publicação, segredo, dado real ou pessoal ou mudança administrativa; sondagem e exemplos só sintéticos ou nomes de arquivos dos templates.
+
+## Revisão independente (2026-12-17)
+
+- HEAD despachada `b8cdcd82` sem nenhum check nem workflow run (0/0), embora as HEADs anteriores do PR tenham CI (a penúltima vermelha só em `unittest`, pela paridade da cópia do cliente ainda não sincronizada) e a `main` vigente tenha CI verde: ausência de disparo nessa HEAD, não verde fabricado. A sincronização em união sobre a `main` do merge do PR #707 (VTX-034), preservando VTX-034 e VTX-084 em mestre, diário e frequência, é o commit que deve disparar o CI integral; veredito só na HEAD final exata com CI verde.
+- Sondagem sintética e sobre a árvore real do revisor encontrou variantes do mesmo mecanismo ainda fora dos globs: adaptador e clientes `*supabase*.ts` fora de `lib/` (`templates/api/src/armazenamento/supabase-adapter.ts`, `jobs-supabase.ts`, `acoes-supabase.ts`, `sessao-supabase.ts`), sessão (`sessao.ts`), route handler (`app/api/**/route.ts`), arquivo de ambiente real (`.env.local`, não só o exemplo) e `auth`/`session`/`cookies` fora de `lib/`. Globs ampliados nas quatro superfícies em paridade, sem alcançar documentação sobre Supabase nem configuração genérica; `sessionStorage` e chave secreta entram na mesma linha de sessão e `service_role`.
+- Contrato reforçado pelo revisor: casamento de glob segmento a segmento (`*` não atravessa `/`, como no editor, em vez de `fnmatch`), conteúdo crítico exigido também na cópia do cliente e reconciliação com unicidade no mestre e status ancorado na linha, não citado em nota. Frequência do revisor registrada; ROADMAP sem diff esperado, paridade pelo gerador no gate `qualidade`.

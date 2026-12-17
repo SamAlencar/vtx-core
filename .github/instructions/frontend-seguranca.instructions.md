@@ -1,7 +1,7 @@
 ---
 name: "frontend-seguranca"
 description: "Frontend, mobile e segurança (concepção, estados, acessibilidade, segredos, RLS, LGPD) — VTX-058 — espelho Copilot VTX-238"
-applyTo: "**/*.tsx,**/*.jsx,**/*.css,**/*.scss,**/next.config.*,**/tailwind.config.*,**/postcss.config.*,**/app.json,**/app.config.*,**/eas.json,**/middleware.*,**/proxy.*,**/lib/auth*,**/http/auth*,**/auth*/**,**/lib/env*,**/src/env*,**/.env*.example,**/lib/supabase*,**/supabase/**,**/*.sql"
+applyTo: "**/*.tsx,**/*.jsx,**/*.css,**/*.scss,**/next.config.*,**/tailwind.config.*,**/postcss.config.*,**/app.json,**/app.config.*,**/eas.json,**/middleware.*,**/proxy.*,**/route.ts,**/lib/auth*,**/http/auth*,**/auth*/**,**/auth*.ts,**/auth*.tsx,**/sessao*.ts,**/session*.ts,**/cookies*.ts,**/lib/env*,**/src/env*,**/.env*,**/lib/supabase*,**/*supabase*.ts,**/*supabase*.tsx,**/supabase/**,**/*.sql"
 ---
 
 # Frontend, mobile e segurança
@@ -21,7 +21,7 @@ Aplique ao mudar tela, componente, configuração de app, autenticação, sessã
 ## Segurança
 
 - Nenhum segredo em `NEXT_PUBLIC_*`, `EXPO_PUBLIC_*`, componente cliente, log, URL ou mensagem de erro. `.env.example` só com nomes e valores fictícios. Chave anônima pública não é autorização: quem autoriza é RLS e servidor.
-- Sessão web em cookie httpOnly, Secure e SameSite, com proteção CSRF em mutação; no app em `expo-secure-store`. Token nunca em `localStorage` nem `AsyncStorage`; `service_role` só no servidor, nunca no cliente Supabase de browser.
+- Sessão web em cookie httpOnly, Secure e SameSite, com proteção CSRF em mutação; no app em `expo-secure-store`. Token nunca em `localStorage`, `sessionStorage` nem `AsyncStorage`; `service_role` só no servidor (chave secreta idem), nunca no cliente Supabase de browser.
 - Redirect e deep link só para destino de lista permitida; parâmetro de retorno não vira URL livre (open redirect).
 - Migração: RLS ligada em toda tabela exposta, política por dono/papel e teste com usuário A tentando ler dado de B; sem esse teste negativo verde, não mescla. SQL só parametrizado; `security definer` com `search_path` fixo e grant mínimo.
 - `dangerouslySetInnerHTML` proibido sem sanitização; cabeçalhos CSP, HSTS e `X-Content-Type-Options`.

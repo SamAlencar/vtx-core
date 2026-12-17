@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import fnmatch
 import re
 import unittest
 from pathlib import Path
@@ -34,6 +33,12 @@ DEVE_CASAR = [
     "templates/web-next/supabase/functions/disparar-worker-agente/index.ts",
     "templates/api/supabase/config.toml",
     "templates/web-next/supabase/migrations/20261204010000_jobs_agente.sql",
+    "templates/api/src/armazenamento/supabase-adapter.ts",
+    "templates/web-next/src/agentes/jobs/jobs-supabase.ts",
+    "templates/web-next/src/agentes/memoria/acoes-supabase.ts",
+    "templates/web-next/src/agentes/memoria/sessao-supabase.ts",
+    "templates/web-next/src/agentes/memoria/sessao.ts",
+    "templates/web-next/app/api/agentes/jobs/route.ts",
     "app.json",
     "eas.json",
     # Sintéticos: fronteira de segurança e estilo sem arquivo real no template.
@@ -42,6 +47,10 @@ DEVE_CASAR = [
     "app/globals.scss",
     "src/env.ts",
     ".env.local.example",
+    ".env.local",
+    "src/auth.ts",
+    "src/lib/session.ts",
+    "lib/cookies.ts",
 ]
 NAO_DEVE_CASAR = [
     "knowledge/INDEX.md",
@@ -50,6 +59,8 @@ NAO_DEVE_CASAR = [
     "tests/test_backlog.py",
     "templates/web-next/lib/http/problema.ts",
     "docs/evidencias/vtx-058-fechamento-frontend-seguranca-2026-12-17.md",
+    "knowledge/ferramentas/backend/supabase.md",
+    "templates/api/src/config.ts",
 ]
 
 
@@ -62,13 +73,31 @@ def _globs(texto: str) -> list[str]:
     return [g.strip() for g in _campo(texto, "globs").split(",") if g.strip()]
 
 
+def _traduz_glob(glob: str) -> str:
+    # Segmento a segmento: * não atravessa /, ** atravessa; **/ também casa zero diretórios.
+    partes = []
+    i = 0
+    while i < len(glob):
+        if glob.startswith("**/", i):
+            partes.append("(?:.*/)?")
+            i += 3
+        elif glob.startswith("**", i):
+            partes.append(".*")
+            i += 2
+        elif glob[i] == "*":
+            partes.append("[^/]*")
+            i += 1
+        elif glob[i] == "?":
+            partes.append("[^/]")
+            i += 1
+        else:
+            partes.append(re.escape(glob[i]))
+            i += 1
+    return "^" + "".join(partes) + "$"
+
+
 def _casa(caminho: str, globs: list[str]) -> bool:
-    for g in globs:
-        if fnmatch.fnmatch(caminho, g) or (
-            g.startswith("**/") and fnmatch.fnmatch(caminho, g[3:])
-        ):
-            return True
-    return False
+    return any(re.match(_traduz_glob(g), caminho) for g in globs)
 
 
 def _corpo(texto: str) -> str:
@@ -99,7 +128,6 @@ class TestRegraFrontendSeguranca(unittest.TestCase):
             self.assertFalse(_casa(c, globs), c)
 
     def test_exemplos_de_template_existem(self):
-        # fnmatch deixa * atravessar /: serve de fumaça, não reproduz o Cursor.
         for c in DEVE_CASAR:
             if c.startswith("templates/"):
                 self.assertTrue((RAIZ / c).is_file(), c)
@@ -129,7 +157,7 @@ class TestRegraFrontendSeguranca(unittest.TestCase):
             "carregando, vazio, erro e sucesso",
             "httpOnly, Secure e SameSite",
             "proteção CSRF",
-            "Token nunca em `localStorage` nem `AsyncStorage`",
+            "Token nunca em `localStorage`, `sessionStorage` nem `AsyncStorage`",
             "`service_role` só no servidor",
             "Chave anônima pública não é autorização",
             "open redirect",
@@ -153,6 +181,18 @@ class TestRegraFrontendSeguranca(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertEqual(_campo(cliente, "globs"), _campo(self.texto, "globs"))
         self.assertIn("alwaysApply: false", cliente)
+        for trecho in (
+            "Concepção antes do código",
+            "httpOnly, Secure e SameSite",
+            "proteção CSRF",
+            "Token nunca em `localStorage`, `sessionStorage` nem `AsyncStorage`",
+            "`service_role` só no servidor",
+            "Chave anônima pública não é autorização",
+            "open redirect",
+            "sem esse teste negativo verde, não mescla",
+            "analytics, log ou crash report",
+        ):
+            self.assertIn(trecho, cliente, trecho)
         self.assertNotIn("knowledge/", cliente)
         espelho_cliente = (
             RAIZ / "templates" / "projeto" / ".github" / "instructions"
@@ -170,13 +210,15 @@ class TestRegraFrontendSeguranca(unittest.TestCase):
 
     def test_reconciliacao_mestre_diario_roadmap(self):
         mestre = (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
-        bloco = re.search(r"^- id: VTX-058\n(.*?)(?=^- id: )", mestre, re.MULTILINE | re.DOTALL)
-        self.assertIsNotNone(bloco, "VTX-058 ausente do mestre")
-        self.assertIn("status: concluído", bloco.group(1))
+        blocos = re.findall(
+            r"^- id: VTX-058\n(.*?)(?=^- id: )", mestre, re.MULTILINE | re.DOTALL
+        )
+        self.assertEqual(len(blocos), 1, "VTX-058: um bloco no mestre")
+        self.assertRegex(blocos[0], r"(?m)^  status: concluído$")
         diario = (RAIZ / "backlog" / "2026-12-17.yaml").read_text(encoding="utf-8")
         entradas = re.findall(r"^  - id: VTX-058\n(.*?)(?=^  - id: |\Z)", diario, re.MULTILINE | re.DOTALL)
         self.assertEqual(len(entradas), 1, "diário de 2026-12-17: uma entrada VTX-058")
-        self.assertIn('status: "concluído"', entradas[0])
+        self.assertRegex(entradas[0], r'(?m)^    status: "concluído"$')
         roadmap = (RAIZ / "knowledge" / "ROADMAP.md").read_text(encoding="utf-8")
         self.assertNotIn("VTX-058", roadmap)
 
