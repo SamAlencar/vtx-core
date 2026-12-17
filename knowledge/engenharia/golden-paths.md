@@ -63,7 +63,6 @@ conta GitHub `SamAlencar` e todos os cabeçalhos consultados registram
 "Veredito: Mudanças necessárias". Portanto, não há base verificável para
 contar aprovações independentes a partir desses registros.
 
-
 ### Walkthrough reproduzível nos dois editores (VTX-285, 17/12/2026)
 
 Roteiro idêntico para Cursor e VS Code, para a evidência real ser comparável.
