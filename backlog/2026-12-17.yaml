@@ -1297,3 +1297,50 @@ tarefas:
       Sem A2 executada, custo, publicação, segredo, dado real ou
       pessoal ou mudança administrativa. Produtor não mescla nem
       revisa o próprio PR.
+
+  - id: VTX-304
+    titulo: "Canal de decisões — schema e validador de pedido e registro"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-012]
+    notas: |
+      Samuel aprovou o canal por registro estruturado com PR em 2026-12-17
+      07:27. Schema, validador fail-closed e 8 testes com negativos
+      entregues; evidência em
+      docs/evidencias/vtx-304-307-canal-decisoes-2026-12-17.md.
+  - id: VTX-305
+    titulo: "Canal de decisões — função de servidor validando Access e abrindo PR"
+    area: "Plataforma interna"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-012]
+    notas: |
+      Aguardando passo manual de Samuel: token dedicado de escopo mínimo
+      guardado como segredo na Cloudflare; nenhuma chave no chat/front.
+  - id: VTX-306
+    titulo: "Canal de decisões — cartão de decisão na plataforma"
+    area: "Plataforma interna"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-012]
+    notas: |
+      Aguardando desenho aprovado na concepção em etapas e a VTX-305.
+  - id: VTX-307
+    titulo: "Canal de decisões — protocolo do watchdog e dos agentes"
+    area: "Plataforma interna"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-012]
+    notas: |
+      Protocolo versionado em knowledge/processos/canal-decisoes.md:
+      descoberta, despacho citando o id, releitura na main, expiração sem
+      aprovação e substituição auditável.
+  - id: VTX-308
+    titulo: "Canal de decisões — ensaio ponta a ponta e runbook de rotação"
+    area: "Plataforma interna"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    decisoes_a2: [A2-2026-012]
+    notas: |
+      Aguardando VTX-305 e VTX-306 para ensaio sintético e runbook.
