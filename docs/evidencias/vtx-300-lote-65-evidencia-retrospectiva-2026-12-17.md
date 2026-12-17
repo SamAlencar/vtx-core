@@ -87,3 +87,19 @@ além deste arquivo de evidência e do teste dedicado do lote.
 - Sem custo, deploy, publicação, segredo ou dado pessoal. ROADMAP somente
   pelo gerador oficial `scripts/gerar_roadmap.py`; neste lote o status da
   VTX-300 não muda.
+
+## Correção do revisor independente
+
+A HEAD despachada `5586b6b0` tinha `unittest` e `ci-required`
+vermelhos (demais checks verdes; 1571 testes, 3 falhas e 2 erros).
+Correções sem ampliar escopo: contagem atual defasada
+`(143, 132, 11)` atualizada para `(143, 133, 10)` nos testes
+`test_vtx158_paginas_publicas_seo.py`,
+`test_vtx161_programa_alpha.py` e
+`test_vtx162_dataset_fine_tuning.py` (strings históricas de
+evidência preservadas) e `responsavel` da entrada VTX-300 do
+diário 2026-12-17 corrigido de `agente-produtor-vtx` (sem
+`agents/produtor-vtx.md`, pacote de contexto recusado) para
+`agente-orquestrador`, proprietário da curadoria deste lote.
+Frequência do revisor registrada. VTX-300 segue parcial nomeada,
+com os 10 bloqueados intactos.

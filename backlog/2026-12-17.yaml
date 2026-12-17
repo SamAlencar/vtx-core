@@ -1097,7 +1097,7 @@ tarefas:
     titulo: "Metadados de maturidade e descoberta da base de conhecimento"
     area: "Base de Conhecimento"
     status: "em andamento"
-    responsavel: "agente-produtor-vtx"
+    responsavel: "agente-orquestrador"
     notas: |
       Parcial nomeada (não concluída), lote 65 sobre a main
       862f79ad do vtx-core (nenhum PR aberto ao fechar a
@@ -1138,3 +1138,11 @@ tarefas:
       andamento, sujeita a CI verde e veredito independente
       na HEAD final exata. Produtor não mescla nem revisa o
       próprio PR.
+      Correção do revisor independente: HEAD despachada
+      5586b6b0 tinha unittest+ci-required vermelhos —
+      contagem atual defasada (143/132/11) nos testes
+      VTX-158/VTX-161/VTX-162 atualizada para 143/133/10
+      e responsavel do diário corrigido para
+      agente-orquestrador (papel com agents/orquestrador.md;
+      agente-produtor-vtx recusava o pacote de contexto).
+      Sem ampliar escopo; parcial nomeada preservada.
