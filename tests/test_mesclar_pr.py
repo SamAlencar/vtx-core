@@ -891,6 +891,14 @@ class TestMesclarPr(unittest.TestCase):
             f"texto\n**Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
             "**Veredito: Mudanças necessárias**",
             f"**Veredito: Mudanças necessárias** (HEAD `{SHA.upper()}`)",
+            f"- **Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            f">> **Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            f"1. **Veredito: Mudanças necessárias** (HEAD `{SHA}`)",
+            f"**VEREDITO: Mudanças necessárias** (HEAD `{SHA}`)",
+            f"__Veredito: Mudanças necessárias__ (HEAD `{SHA}`)",
+            f"**Veredito:** Mudanças necessárias (HEAD `{SHA}`)",
+            # HEAD antiga citada antes da atual não esconde o bloqueio.
+            f"**Veredito: Mudanças necessárias** (HEAD `0000000`, HEAD `{SHA}`)",
         ]
         for corpo in corpos:
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:

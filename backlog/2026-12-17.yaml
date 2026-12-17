@@ -943,7 +943,12 @@ tarefas:
       depois a trava do ruleset. Sem A2 executado, custo, conta
       nova, segredo, dado pessoal ou real, publicação ou mudança
       administrativa. Classe sensível: etiqueta precisa do Samuel.
-      Produtor não mescla nem revisa o próprio PR.
+      Produtor não mescla nem revisa o próprio PR. Revisão
+      independente: bloqueio fora da primeira linha, checks só
+      skipping e variantes em lista/citação dupla/caixa alta/negrito
+      em outra grafia/HEAD antiga antes da atual fechados no mesmo
+      portão com regressões sintéticas; VTX-227 segue parcial
+      nomeada, pendência dono Samuel inalterada.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"

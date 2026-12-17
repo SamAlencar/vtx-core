@@ -107,6 +107,15 @@ corpo entra na fila (só sinal citando HEAD antiga é ignorado), a
 liberação continua exigindo a primeira linha no formato exato e pelo
 menos um check `pass` é exigido. Três testes de regressão novos com
 stub de `gh` (46 no arquivo), reexecutados localmente pelo revisor.
+Sondagem posterior do revisor (HEAD já sincronizada, sem veredito)
+reproduziu variantes ainda liberando atrás de aprovação anterior:
+bloqueio em lista ou numerado, citação dupla, caixa alta, negrito com
+`__` ou fechado após os dois-pontos e HEAD antiga citada antes da
+atual. Fechadas no mesmo `bloqueio_no_corpo` (prefixos de citação e
+lista repetíveis, caixa ignorada, as duas grafias de negrito e todas
+as HEAD citadas conferidas; só sinal com todas as HEAD antigas é
+ignorado), com regressões no mesmo teste; aprovação sozinha e
+bloqueio só de HEAD antiga conferidos sem regressão, só com sintético.
 
 ## Declaração de reuso
 

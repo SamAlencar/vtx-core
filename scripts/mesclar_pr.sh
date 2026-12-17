@@ -175,18 +175,25 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         else $v end
     end;
   def bloqueio_no_corpo:
-    # Bloqueio explícito em qualquer linha do corpo (indentado, citado,
-    # sem HEAD ou com HEAD em caixa alta) nunca fica escondido atrás de
-    # liberação anterior ou na primeira linha do mesmo corpo; só é
-    # ignorado quando cita HEAD diferente da atual (sinal antigo).
-    # Liberação continua exigindo a primeira linha no formato exato:
-    # a assimetria é intencional e fail-closed.
+    # Bloqueio explícito em qualquer linha do corpo (indentado, citado
+    # uma ou mais vezes, em lista, caixa alta, negrito com __ ou fechado
+    # após os dois-pontos, sem HEAD ou com HEAD em caixa alta) nunca fica
+    # escondido atrás de liberação anterior ou na primeira linha do
+    # mesmo corpo; só é ignorado quando todas as HEAD citadas são
+    # diferentes da atual (sinal antigo) — citar HEAD antiga antes da
+    # atual não esconde o bloqueio. Liberação continua exigindo a
+    # primeira linha no formato exato: a assimetria é intencional e
+    # fail-closed.
     [ split("\n")[]
-      | (capture("^\\s*>?\\s*\\*\\*Veredito:\\s*(?<v>[^*]+)\\*\\*(?<resto>.*)$")? // empty)
-      | (.resto
-         | (capture("HEAD[ `]*`(?<h>[0-9a-fA-F]{7,40})`")? // null)) as $head
-      | select($head == null
-               or ($sha | startswith($head.h | ascii_downcase)))
+      | (capture("(?i)^\\s*(?:>\\s*)*(?:[-*+]\\s+|\\d+[.)]\\s+)?(?:\\*\\*|__)\\s*Veredito\\s*:\\s*(?<v>.+?)(?:\\*\\*|__)(?<resto>.*)$")?
+         // capture("(?i)^\\s*(?:>\\s*)*(?:[-*+]\\s+|\\d+[.)]\\s+)?(?:\\*\\*|__)\\s*Veredito\\s*:(?:\\*\\*|__)\\s*(?<v>[^(]+?)(?<resto>\\(.*)$")?
+         // empty)
+      | ([.resto | match("HEAD[ `]*`(?<h>[0-9a-fA-F]{7,40})`"; "g")
+          | .captures[0].string]) as $heads
+      | select(($heads | length) == 0
+               or ([$heads[] | . as $h
+                    | select($sha | startswith($h | ascii_downcase))]
+                   | length) > 0)
       | (.v | gsub("^\\s+|\\s+$"; ""))
       | select(liberador | not)
     ] | .[0] // null;
