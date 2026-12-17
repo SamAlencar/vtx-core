@@ -1,8 +1,8 @@
-# Manifesto da migração VTX-187 (gerado a partir da árvore da main 33438755).
+# Manifesto da migração VTX-187 (identidades reconciliadas com a árvore da main 238f6970).
 # Classificação por arquivo; conteúdo interno só é copiado com destino privado
 # ou autorização expressa de publicação do Samuel. Sem conteúdo de documento aqui.
 tarefa: VTX-187
-base_vtx_core: 33438755e2a03e0f6e32a76a2ce8fd85a0730ff8
+base_vtx_core: 238f6970e812cb081eacca5db243cb82f3a13191
 arquivos:
   - repositorio: SamAlencar/4medco-med-hub
     origem: projects/med-hub/conhecimento/pesquisa-dominio.md
@@ -120,8 +120,8 @@ arquivos:
     origem: projects/plataforma-projetos/docs/poc/objetos-ifc.md
     destino: docs/poc/objetos-ifc.md
     classificacao: interno-aguardando-destino-privado
-    bytes: 7154
-    blob_sha: 7e3117740de289e97432da22eb6ed323e2e8acc2
+    bytes: 11371
+    blob_sha: c9bf43624fdab1f3d65dd1e768204cc482746817
     nota: "documentação de produto/piloto; copiar só com destino privado ou autorização de publicação"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/produto/PRD.md
@@ -169,27 +169,27 @@ arquivos:
     origem: projects/plataforma-projetos/docs/juridico/README.md
     destino: docs/juridico/README.md
     classificacao: interno-aguardando-destino-privado
-    bytes: 1968
-    blob_sha: 7dbaaec0aadd8f302f8906f34b34ae91ef7763b4
+    bytes: 6056
+    blob_sha: c956ff01bd3d32d1a5bdd074ee9d25d7a67a7e8c
     nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/juridico/termos-de-uso.md
     destino: docs/juridico/termos-de-uso.md
     classificacao: interno-aguardando-destino-privado
-    bytes: 5312
-    blob_sha: e8d800feddcd05be64d7f68a7be52e7139e676f8
+    bytes: 5384
+    blob_sha: 6fefcbf047dfeeccf3f63d53be4ffa0aa1534d68
     nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/juridico/politica-de-privacidade.md
     destino: docs/juridico/politica-de-privacidade.md
     classificacao: interno-aguardando-destino-privado
-    bytes: 5647
-    blob_sha: af82a01d74754a451ae14cfd66009e6c06fd7c7b
+    bytes: 5794
+    blob_sha: c8283d16a359435c25970aeeca654d3d7b6854e1
     nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"
   - repositorio: SamAlencar/plataforma-projetos
     origem: projects/plataforma-projetos/docs/juridico/mapa-de-dados.md
     destino: docs/juridico/mapa-de-dados.md
     classificacao: interno-aguardando-destino-privado
-    bytes: 8070
-    blob_sha: 3df0b5ce2a7ae02afdea70cf78f11cd15baef900
+    bytes: 8394
+    blob_sha: d251b492167e866f3946afa7961d5bc74e9627cc
     nota: "minuta juridica VTX-160 nao aprovada/nao publicada; copiar so com destino privado ou autorizacao de publicacao do Samuel"

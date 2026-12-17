@@ -2121,6 +2121,20 @@ tarefas:
     50771a4d04a0d7a68450e047bd75695c0a29cf6e, preservando a frente
     VTX-302 e seus registros. CI da HEAD anterior verde; repetir
     na HEAD desta sincronização.
+    PR #680 mesclado (merge 4cb499cffe7dad4d94595217d036abc7f462d35f).
+    Integridade do manifesto contra a árvore real (main 238f6970):
+    sondagem sintética reproduziu fail-open — conteúdo divergente do
+    blob_sha/bytes, documento interno apagado e chave YAML duplicada
+    com campo extra passavam; deriva real em cinco documentos internos
+    da plataforma-projetos (objetos-ifc e os quatro juridico) com
+    manifesto defasado sem falha. Manifesto/allowlist reconciliados na
+    identidade atual (classificação interna inalterada), parse estrito
+    sem chave duplicada, esquema exato e conferência de existência,
+    arquivo regular, tamanho e blob Git contra a árvore; regressões
+    sintéticas, contrato 14/14 local sobre a árvore real, ruff
+    indisponível local declarado. Destinos reconferidos públicos pela
+    API; 23 internos seguem bloqueados por Samuel (destino privado ou
+    autorização expressa de publicação), sem cópia/remoção/publicação.
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
   fase: F9

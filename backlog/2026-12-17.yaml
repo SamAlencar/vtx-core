@@ -53,6 +53,26 @@ tarefas:
       as alterações concorrentes no mestre, diário e frequência. CI da
       HEAD anterior estava integralmente verde; nova validação obrigatória
       na HEAD final. Frequência final do revisor será registrada após CI.
+      PR #680 mesclado (merge 4cb499cffe7dad4d94595217d036abc7f462d35f).
+      Parcial nomeada (não concluída) sobre a main 238f6970, área
+      disjunta dos revisores #691-#694 e das frentes do ChatGPT.
+      Restante executável entregue: o contrato fixava o manifesto contra
+      ele mesmo, nunca contra a árvore — conteúdo divergente, documento
+      interno apagado e chave YAML duplicada com campo extra passavam
+      (sondagem sintética), e cinco documentos internos da
+      plataforma-projetos (objetos-ifc e os quatro juridico) já tinham
+      mudado na main com o manifesto defasado sem falha. Manifesto e
+      allowlist reconciliados na identidade atual sem mudar
+      classificação, parse estrito sem chave duplicada, esquema exato e
+      conferência contra a árvore real (existência, arquivo regular,
+      tamanho e blob Git); regressões sintéticas e contrato 14/14 local
+      sobre a árvore real; ruff indisponível local declarado.
+      Evidência e declaração de reuso atualizadas. Destinos
+      reconferidos públicos pela API; bloqueio inalterado, dono Samuel:
+      destino privado ou autorização expressa de publicação para os 23
+      documentos internos. Sem A2, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa; ROADMAP sem diff.
+      Produtor não revisa nem mescla o próprio PR.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"

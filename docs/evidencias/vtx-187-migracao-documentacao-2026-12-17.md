@@ -295,3 +295,54 @@ itens (23 internos 12/11, uma exceção, três descartáveis). Nenhum
 documento foi copiado, removido ou publicado; a migração real segue
 bloqueada por Samuel (destinos públicos). Sem A2, custo, publicação,
 segredo, dado real/pessoal ou mudança administrativa.
+
+## Integridade do manifesto contra a árvore real (17/12/2026)
+
+Reverificação sobre a main `238f6970e812cb081eacca5db243cb82f3a13191`
+(PR #680 já mesclado, merge `4cb499cffe7dad4d94595217d036abc7f462d35f`;
+destinos reconferidos pela API como públicos, `private: false` nos dois):
+a allowlist do PR #680 fixava o manifesto contra ele mesmo, mas nunca
+contra os arquivos reais. Sondagem sintética sobre o contrato mesclado
+reproduziu fail-open: conteúdo de todos os documentos divergente do
+`blob_sha`/`bytes` do manifesto passava, documento interno apagado
+passava, e chave YAML duplicada (`classificacao` pública escondida atrás
+da interna) com campo extra `autorizado_publicar: true` passava. A
+deriva era real, não só sintética: cinco documentos internos mudaram na
+main desde o manifesto e ele ficou defasado sem o teste falhar —
+`docs/poc/objetos-ifc.md` e os quatro de `docs/juridico/`
+(README, termos-de-uso, politica-de-privacidade e mapa-de-dados), todos
+da plataforma-projetos e todos ainda
+`interno-aguardando-destino-privado`.
+
+Correção no mesmo contrato (`tests/test_vtx187_migracao.py`), sem copiar,
+remover ou publicar documento algum: manifesto reconciliado com a árvore
+da main conferida (identidade `blob_sha`/`bytes` dos cinco documentos,
+classificação inalterada) e allowlist atualizada na mesma identidade;
+parse YAML estrito recusando chave duplicada em qualquer mapa; esquema
+exato (campos do manifesto e de cada item, tipos exatos com `bytes`
+inteiro e não booleano, destino relativo sem `..`, nota sem contato nem
+padrão de credencial); e conferência contra a árvore real — cada item
+não descartado existe como arquivo regular (não link simbólico) com
+tamanho e blob Git idênticos ao manifesto, e os descartados seguem
+ausentes. Regressões sintéticas cobrem chave duplicada, campo extra,
+tipo errado, destino com travessia, nota sensível e árvore
+apagada/alterada/linkada. Contrato executado localmente sobre a árvore
+real da main conferida: 14/14 verde; ruff indisponível localmente
+(declarado), lint e suíte completa no CI do PR.
+
+**Declaração de reuso:** reaproveitados o manifesto de 27 itens, a
+allowlist exata e as regressões do PR #680, os ponteiros, os índices dos
+produtos e a política VTX-175; o parse estrito sem chave duplicada segue
+o mesmo mecanismo já mesclado nos contratos das VTX-091/VTX-117/VTX-300,
+sem criar script ou conhecimento novo. Nenhum conteúdo de documento
+interno foi lido para esta reconciliação além de metadado de árvore
+(caminho, tamanho e `blob_sha` pela API) e da conferência de hash local.
+
+VTX-187 segue parcial nomeada, não concluída: os 23 documentos internos
+continuam aguardando destino privado ou autorização expressa de
+publicação do Samuel; nenhum documento interno foi copiado, removido ou
+publicado, e nenhuma visibilidade foi alterada. ROADMAP sem alteração
+(status efetivo inalterado; regeneração só por
+`scripts/gerar_roadmap.py`, paridade no gate de qualidade). Sem A2,
+custo, publicação, segredo, dado real/pessoal ou mudança administrativa.
+Produtor não revisa nem mescla o próprio PR.
