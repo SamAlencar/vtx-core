@@ -145,7 +145,11 @@ class TestHookPrePush(unittest.TestCase):
 
 
 class TestRulesetMain(unittest.TestCase):
-    """Testa o JSON versionado; não consulta nem comprova aplicação no GitHub."""
+    """Testa o retrato versionado reconciliado com o ruleset vivo (VTX-250).
+
+    Não consulta nem comprova aplicação no GitHub; a conferência
+    somente-leitura está na evidência da VTX-250.
+    """
 
     def setUp(self) -> None:
         self.ruleset = json.loads(RULESET.read_text(encoding="utf-8"))
@@ -154,7 +158,7 @@ class TestRulesetMain(unittest.TestCase):
         r = self.ruleset
         self.assertEqual(r["target"], "branch")
         self.assertEqual(r["enforcement"], "active")
-        self.assertEqual(r["conditions"]["ref_name"]["include"], ["~DEFAULT_BRANCH"])
+        self.assertEqual(r["conditions"]["ref_name"]["include"], ["refs/heads/main"])
         tipos = {regra["type"] for regra in r["rules"]}
         self.assertEqual(
             tipos, {"deletion", "non_fast_forward", "pull_request", "required_status_checks"}

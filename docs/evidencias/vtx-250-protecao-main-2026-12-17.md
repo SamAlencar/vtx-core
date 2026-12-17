@@ -61,6 +61,9 @@ administrativa:
 - `docs/planos/2026-12-13-vtx-250.md` com a reconciliação desta data;
   os dois itens abertos do plano seguem abertos.
 - Contrato `tests/test_vtx250_protecao_main.py` fixando retrato,
+  e `tests/test_pre_push_main.py` alinhado ao escopo vivo
+  `refs/heads/main` (a primeira HEAD ficou vermelha só nessa
+  asserção antiga, corrigida pelo produtor),
   lacunas e a não reivindicação de conclusão: se a configuração
   administrativa mudar, o teste falha até a reconciliação acompanhar.
 - Mestre e diário de 2026-12-17 com uma entrada `em andamento`,
