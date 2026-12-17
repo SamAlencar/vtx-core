@@ -1131,12 +1131,12 @@ tarefas:
   fase: F11
   area: Plataforma interna
   prioridade: 107
-  status: a fazer
+  status: concluído
   tamanho: M
-  entregavel: 'vtx-acompanhamento/web/'
+  entregavel: 'docs/evidencias/vtx-092-fila-aprovacoes-2026-12-16.md'
   depende_de:
   - VTX-096
-  notas: 'Links para aprovar no GitHub; sem ações na plataforma. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
+  notas: 'Links para aprovar no GitHub; sem ações na plataforma. Concluída com evidência sintética em 2026-12-16: aba Aprovações e decisões no vtx-acompanhamento (PR #12, HEAD final 26f2c730, CI success na HEAD exata, veredito 7793745854, merge c2324aec) com fila aguardando (decisão A2 e PR) com contexto/opções/recomendação, registro de decisões com justificativa, links só de PR/issue do GitHub validados fail-closed e nenhuma ação/escrita na plataforma; fixture sintética, contrato e evidência naquele repositório e docs/evidencias/vtx-092-fila-aprovacoes-2026-12-16.md aqui. Limites nomeados fora do aceite: publicação protegida e teste negativo sem login seguem na VTX-096 (parcial, dono Samuel) e a fila com dado real só entra atrás do Access, gerada de decisoes.yaml e PRs abertos. A decisão A2-2026-001, respondida por Samuel em 14/12/2026, removeu somente o gatilho de 3 clientes pagantes; o sequenciamento continua condicionado às dependências declaradas. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5).'
 - id: VTX-118
   titulo: 'Interface web: ferramentas e conexões por projeto'
   fase: F11
