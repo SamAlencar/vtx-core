@@ -968,3 +968,39 @@ tarefas:
       lote), corrigida pelo produtor com o modo explícito.
       Produtor não mescla nem revisa o próprio PR; aguarda CI
       verde e veredito independente na HEAD final exata.
+  - id: VTX-096
+    titulo: "Interface web: estrutura, login restrito e portfólio"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída). Código somente com fixture
+      sintética já mesclado no SamAlencar/vtx-acompanhamento PR #9
+      (merge 6879a358); falta a publicação protegida na Cloudflare
+      (cartão da escrita agrupada, dono Samuel) e o teste negativo
+      sem login para fechar. Nesta rodada nenhuma escrita na
+      Cloudflare foi feita nem cartão gerado. Parte executável sem
+      Samuel/Cloudflare entregue inteira no vtx-acompanhamento
+      PR #19, HEAD 034ef9b9ec2e6e54752fa95c639ab1d2361b8ed9 sobre
+      main 3c2dcbb1, CI preview-and-generator-tests success nessa
+      HEAD (run 50009194626), aguardando revisão independente
+      (cadeia: acompanhamento antes do núcleo): verificador
+      fail-closed gerador/verificar_acesso.py do teste negativo da
+      condição 3 do ADR 0001 — GET sem cookies/redirecionamento/
+      credencial sobre produção, preview e domínio opcional; só
+      redirecionamento Access protege, 200 sem login expõe, resto
+      inconclusivo; entrada inválida/host reservado recusados sem
+      rede; saída JSON sanitizada, códigos 0/1/2. Testes sintéticos
+      15/15 local, ensaio CLI com host reservado recusado (código
+      2), comando no web/README.md, evidência com declaração de
+      reuso em docs/evidencias/vtx-096-teste-negativo-preparacao-2026-12-17.md.
+      Ruff indisponível local e suíte completa do acompanhamento
+      não rodada localmente (declarado; CI integral verde no PR
+      #19). VTX-096 segue parcial nomeada em andamento: Samuel
+      aprovar o cartão da escrita agrupada (projeto Pages + Access
+      somente para ele, produção e previews) e, depois de
+      publicado, registrar o teste negativo real com o verificador.
+      Sem A2 novo, custo, publicação, segredo, dado real/pessoal ou
+      mudança administrativa. ROADMAP sem diff esperado (status e
+      contagem inalterados), regeneração só pelo gerador oficial.
+      Produtor não mescla nem revisa o próprio PR.
