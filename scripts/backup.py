@@ -140,7 +140,7 @@ def _instante_canonico(valor: object) -> datetime | None:
     if not isinstance(valor, str) or not INSTANTE_CANONICO.fullmatch(valor):
         return None
     try:
-        instante = datetime.fromisoformat(valor.replace("Z", "+00:00"))
+        instante = datetime.fromisoformat(valor)
     except ValueError:
         return None
     return instante if instante.tzinfo is not None else None
