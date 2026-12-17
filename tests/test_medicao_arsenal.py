@@ -76,7 +76,6 @@ class TestMedicaoArsenal(unittest.TestCase):
         self.assertEqual(invalidos, 1)
 
 
-
 def _registro(**mudancas):
     base = {
         "versao": 1,
@@ -230,6 +229,31 @@ class TestFrequenciaAcessoVTX076(unittest.TestCase):
             )
             validos, invalidos = ler_registros_acesso(pasta)
         self.assertEqual((len(validos), invalidos), (1, 2))
+
+    def test_retrospectivo_com_fonte_nao_versionada_e_excluido(self):
+        self.assertIn(
+            "versao_invalida", validar_registro_acesso(_registro(versao=True))
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(raiz)], check=True)
+            registro = _registro(
+                origem="retrospectivo", fonte="docs/evidencia.md"
+            )
+            pasta = raiz / "registro"
+            pasta.mkdir()
+            (pasta / "2026-12.jsonl").write_text(
+                json.dumps(registro) + "\n", encoding="utf-8"
+            )
+            validos, invalidos = ler_registros_acesso(pasta, raiz)
+            self.assertEqual((len(validos), invalidos), (0, 1))
+            (raiz / "docs").mkdir()
+            (raiz / "docs" / "evidencia.md").write_text("fonte\n", encoding="utf-8")
+            subprocess.run(
+                ["git", "-C", str(raiz), "add", "docs/evidencia.md"], check=True
+            )
+            validos, invalidos = ler_registros_acesso(pasta, raiz)
+            self.assertEqual((len(validos), invalidos), (1, 0))
 
     def test_sem_registros_nao_inventa_frequencia(self):
         agregado = agregar_frequencia_acesso([], universo=["knowledge/INDEX.md"])

@@ -1793,17 +1793,22 @@ tarefas:
       arquivo/tipo/papel, reaproveitamento por tarefa, lacunas
       recorrentes, universo sem acesso registrado, cobertura e
       viés de declaração, por projeto e com sucesso do fluxo;
-      fixture sintética do contrato para a tela F11; obrigação
-      incorporada ao SOP
-      (fluxo-entre-agentes §3.3), aos prompts executar-tarefa e
+      fixture sintética do contrato para a tela F11; a tela já foi
+      mesclada no SamAlencar/vtx-acompanhamento PR #10 (HEAD final
+      d4dd4955, merge beeaec43), com fixture sintética alinhada a
+      este esquema e dado real somente atrás do Access da VTX-096;
+      obrigação incorporada ao SOP
+      (fluxo-entre-agentes §3.4), aos prompts executar-tarefa e
       revisar-pr e aos papéis Orquestrador/Revisor, com testes de
       contrato. Primeiro relatório real com cobertura parcial
       declarada (4 retrospectivos com fonte versionada dos PRs
-      #335, #602 e #603 + 1 declarado desta execução) em
+      #335, #602 e #603 + 2 declarados desta entrega, produtor e
+      revisor do PR #605) em
       docs/evidencias/vtx-076/primeiro-relatorio-frequencia-2026-12-16.md;
       nenhum acesso reconstruído sem evidência. VTX-076 segue
       parcial/em andamento: coleta até 2027-01-13, sem comparação
       empírica de tokens e sem fechar por inferência; VTX-078,
       VTX-079 e VTX-080 seguem dependentes. ROADMAP: status e
-      contagens inalterados neste incremento; regeneração pelo
-      gerador oficial conferida pelo revisor. Produtor não mescla.
+      contagens inalterados neste incremento (VTX-076 já estava
+      em andamento no mestre), conferido pelo revisor; sem
+      regeneração necessária. Produtor não mescla.

@@ -57,16 +57,19 @@ invocações, tokens e acesso declarado.
   retrabalho de revisão). Sem dado pessoal nem segredo. Contrato
   consumível pela plataforma de acompanhamento (F11, VTX-087/VTX-089),
   fragmentável por projeto e papel, com fixture sintética em
-  `registro/frequencia-acesso/fixture-sintetica.exemplo.json`.
+  `registro/frequencia-acesso/fixture-sintetica.exemplo.json`. A tela já
+  foi mesclada no `SamAlencar/vtx-acompanhamento` PR #10 (merge
+  `beeaec43`), com fixture sintética alinhada a este esquema; dado real
+  somente atrás do Access da VTX-096.
 - Agregador: `python scripts/arsenal/medir_uso.py --formato markdown`
   (frequência por arquivo/tipo/papel, reaproveitamento por tarefa, lacunas
   recorrentes, universo sem acesso registrado, cobertura e viés).
 - Obrigação incorporada ao SOP
-  (`knowledge/processos/fluxo-entre-agentes.md` §3.3), aos prompts
+  (`knowledge/processos/fluxo-entre-agentes.md` §3.4), aos prompts
   `executar-tarefa` e `revisar-pr` e aos papéis Orquestrador/Revisor, com
   teste de contrato.
 - Primeiro relatório real, com cobertura parcial declarada (4
-  retrospectivos com fonte + 1 declarado), em
+  retrospectivos com fonte + 2 declarados, produtor e revisor), em
   `docs/evidencias/vtx-076/primeiro-relatorio-frequencia-2026-12-16.md`.
   Acesso passado sem evidência versionada não foi reconstruído.
 

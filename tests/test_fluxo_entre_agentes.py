@@ -173,7 +173,7 @@ class TestFrequenciaAcessoVTX076(unittest.TestCase):
         )
         self.assertEqual(esquema["properties"]["versao"]["const"], 1)
         validos, invalidos = ler_registros_acesso(
-            ROOT / "registro/frequencia-acesso"
+            ROOT / "registro/frequencia-acesso", ROOT
         )
         self.assertEqual(invalidos, 0)
         self.assertGreaterEqual(len(validos), 5)
@@ -200,7 +200,6 @@ class TestFrequenciaAcessoVTX076(unittest.TestCase):
         )
         self.assertIn("plataforma de acompanhamento (F11)", readme)
         self.assertIn("VTX-087", readme)
-
 
 
 if __name__ == "__main__":

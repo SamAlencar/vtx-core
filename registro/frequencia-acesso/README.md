@@ -46,7 +46,12 @@ tela web consome o agregado de `medir_uso.py` (`por_projeto`,
 `esquema.json`; nenhum campo novo entra sem atualizar esquema, validação
 e este README no mesmo PR.
 
-Fixture sintética idêntica ao contrato, para outro produtor gerar a tela
+A tela já foi mesclada no `SamAlencar/vtx-acompanhamento` PR #10 (merge
+`beeaec43`): aba de métricas fragmentável por projeto e papel, com fixture
+sintética alinhada a este esquema; dado real somente atrás do Access da
+VTX-096, sem publicação nova.
+
+Fixture sintética idêntica ao contrato, para gerar a tela
 sem dado real: [`fixture-sintetica.exemplo.json`](fixture-sintetica.exemplo.json)
 (um registro completo; arquivo `.json`, fora da coleta `.jsonl`). Copiar a
 estrutura e trocar valores mantendo enums e tipos produz fixture válida;

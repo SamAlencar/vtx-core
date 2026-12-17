@@ -218,7 +218,7 @@ def validar_registro_acesso(item: Any) -> list[str]:
     extras = set(item) - _CAMPOS_REGISTRO
     if extras:
         erros.append(f"campos_desconhecidos:{','.join(sorted(extras))}")
-    if item.get("versao") != 1:
+    if type(item.get("versao")) is not int or item.get("versao") != 1:
         erros.append("versao_invalida")
     if not isinstance(item.get("id"), str) or not _RE_ID.fullmatch(item["id"]):
         erros.append("id_invalido")
@@ -318,11 +318,15 @@ def validar_registro_acesso(item: Any) -> list[str]:
 
 def ler_registros_acesso(
     caminho: Path,
+    raiz: Path | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
     """Lê um .jsonl ou um diretório de .jsonl mensais; conta inválidos.
 
     Id repetido entre arquivos conta como inválido (a segunda ocorrência é
-    excluída), para reenvio do mesmo registro não inflar a frequência.
+    excluída), para reenvio do mesmo registro não inflar a frequência. Com
+    ``raiz`` informada, retrospectivo cuja ``fonte`` não existe versionada
+    no repositório também é excluído: citar um caminho qualquer não prova
+    acesso passado.
     """
     arquivos = (
         sorted(caminho.glob("*.jsonl")) if caminho.is_dir() else [caminho]
@@ -342,6 +346,13 @@ def ler_registros_acesso(
                 invalidos += 1
                 continue
             if validar_registro_acesso(item) or item["id"] in ids:
+                invalidos += 1
+                continue
+            if (
+                raiz is not None
+                and item["origem"] == "retrospectivo"
+                and not _arquivo_versionado(raiz, item["fonte"])
+            ):
                 invalidos += 1
                 continue
             ids.add(item["id"])
@@ -609,7 +620,7 @@ def gerar_relatorio(
     economia = antes - depois
     frequencia = None
     if acessos_path is not None:
-        registros, invalidos_acesso = ler_registros_acesso(acessos_path)
+        registros, invalidos_acesso = ler_registros_acesso(acessos_path, raiz)
         frequencia = agregar_frequencia_acesso(
             registros,
             invalidos=invalidos_acesso,
