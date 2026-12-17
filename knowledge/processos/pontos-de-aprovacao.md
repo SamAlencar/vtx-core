@@ -54,6 +54,13 @@ nenhuma alteração administrativa:
   `tests/test_vtx250_protecao_main.py` fixa o retrato e as lacunas:
   se a configuração administrativa mudar, o teste falha até documento,
   retrato e evidência serem reconciliados na mesma entrega.
+  Endurecimento na rodada watchdog das 20:20 do mesmo dia: o contrato
+  compara o retrato inteiro com igualdade estrita de tipo e recusa
+  mutações sintéticas (regra duplicada ou extra, chave ou parâmetro
+  desconhecidos, campo invertido sem asserção anterior e contagem de
+  aprovações como booleano), além de varrer documento e evidências
+  contra reivindicação de portão ou de conclusão que o estado vivo
+  não sustenta, sem sobrebloquear a prosa negada.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a
