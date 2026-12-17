@@ -572,3 +572,48 @@ tarefas:
       executado, custo, publicação, captura de dado real,
       consentimento presumido ou fine-tuning. Produtor não mescla
       nem revisa o próprio PR.
+  - id: VTX-172
+    titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
+    area: "Base de Conhecimento"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main fd07fc56 do
+      vtx-core; nenhum PR aberto duplicava a tarefa (#633 VTX-158,
+      #634 VTX-162, #635 VTX-203 e #636 VTX-252 em áreas disjuntas).
+      Aceite conferido no mestre: entregável
+      .github/pull_request_template.md + .github/CODEOWNERS +
+      knowledge/processos/governanca-e-aprovacoes.md, status
+      aguardando com nota antiga de branch protection impossível
+      (API 403), superada pelo repositório público temporário e
+      pelo ruleset da VTX-250. Conferido pela API antes de
+      escrever: template e CODEOWNERS não existiam (404), a
+      governança existia sem a seção de revisão obrigatória e o
+      ruleset ativo 29515867 exige PR e checks unittest,
+      lint-python, qualidade e ci-required, mas tem
+      required_approving_review_count=0,
+      require_code_owner_review=false,
+      dismiss_stale_reviews_on_push=false e
+      required_review_thread_resolution=false. Pacote executável
+      sem A2 entregue inteiro: template de PR com checklist de
+      aceite/evidência/testes/reconciliação/limites/bloqueio
+      nomeado, CODEOWNERS só das áreas sensíveis (sem curinga,
+      com o aviso de que sozinho não bloqueia merge), §10 da
+      governança com estado conferido e caminho de ativação,
+      teste de contrato
+      tests/test_vtx172_revisao_obrigatoria.py e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-172-revisao-obrigatoria-2026-12-17.md.
+      Mestre mantém aguardando (o restante é só decisão A2 do
+      Samuel com a VTX-227, sem trabalho executável de agente);
+      ROADMAP somente pelo gerador oficial (35 pendentes).
+      Falta a trava administrativa, decisão A2 do Samuel com a
+      VTX-250: ligar require_code_owner_review e aprovação
+      mínima maior ou igual a 1 somente junto com a identidade
+      distinta do revisor da VTX-227 (sem ela autor e dono são a
+      mesma conta e a exigência travaria todo PR), decidir
+      dismiss_stale_reviews_on_push e resolução de conversas, e
+      registrar evidência de recusa e de aceite após ativar.
+      Nenhuma configuração administrativa alterada; sem custo,
+      publicação, segredo ou dado real. Produtor não mescla nem
+      revisa o próprio PR.

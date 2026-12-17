@@ -1,0 +1,32 @@
+# VTX-172 — donos de código das áreas sensíveis.
+#
+# Estado em 2026-12-17 (conferido pela API): o ruleset ativo
+# "Proteção da main" (29515867) exige PR e checks, mas ainda tem
+# required_approving_review_count=0 e require_code_owner_review=false.
+# Portanto este arquivo, sozinho, NÃO bloqueia merge: ele declara quem
+# deve revisar cada área sensível e prepara a ativação.
+#
+# Ativação (decisão A2/administrativa do Samuel, VTX-172/VTX-250):
+# ligar require_code_owner_review e required_approving_review_count>=1
+# no ruleset somente junto com a identidade distinta do revisor
+# (VTX-227). Sem identidade distinta, autor e dono são a mesma conta
+# (SamAlencar) e a exigência travaria todo PR, porque o autor não pode
+# aprovar o próprio PR. Ver knowledge/processos/governanca-e-aprovacoes.md §10.
+#
+# Sem curinga "*": área comum segue revisão independente por processo
+# (produtor nunca revisa o próprio PR), sem transformar todo PR em
+# pedido formal ao Samuel.
+
+# Automação, portões e regras do repositório
+/.github/ @SamAlencar
+/AGENTS.md @SamAlencar
+/SECURITY.md @SamAlencar
+
+# Backlog, decisões e registros de governança
+/backlog/ @SamAlencar
+/registro/ @SamAlencar
+
+# Regras de aprovação, revisão e merge
+/knowledge/processos/governanca-e-aprovacoes.md @SamAlencar
+/knowledge/processos/porta-para-producao.md @SamAlencar
+/scripts/mesclar_pr.sh @SamAlencar
