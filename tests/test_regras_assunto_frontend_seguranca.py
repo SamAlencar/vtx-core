@@ -51,6 +51,15 @@ DEVE_CASAR = [
     "src/auth.ts",
     "src/lib/session.ts",
     "lib/cookies.ts",
+    "templates/web-next/tests/unit/env.test.ts",
+    "templates/web-next/tests/unit/modulos-auth.test.ts",
+    "templates/api/tests/apoio-auth.ts",
+    "src/supabase.js",
+    "src/supabase.mjs",
+    "app/api/sintetico/route.js",
+    "src/auth.mts",
+    "app/globals.sass",
+    "app/globals.less",
 ]
 NAO_DEVE_CASAR = [
     "knowledge/INDEX.md",

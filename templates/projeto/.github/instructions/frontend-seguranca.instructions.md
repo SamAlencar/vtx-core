@@ -1,7 +1,7 @@
 ---
 name: "frontend-seguranca"
 description: "Frontend, mobile e segurança (concepção, estados, acessibilidade, segredos, RLS, LGPD) — VTX-058, versão do cliente VTX-236 — espelho Copilot do cliente"
-applyTo: "**/*.tsx,**/*.jsx,**/*.css,**/*.scss,**/next.config.*,**/tailwind.config.*,**/postcss.config.*,**/app.json,**/app.config.*,**/eas.json,**/middleware.*,**/proxy.*,**/route.ts,**/lib/auth*,**/http/auth*,**/auth*/**,**/auth*.ts,**/auth*.tsx,**/sessao*.ts,**/session*.ts,**/cookies*.ts,**/lib/env*,**/src/env*,**/.env*,**/lib/supabase*,**/*supabase*.ts,**/*supabase*.tsx,**/supabase/**,**/*.sql"
+applyTo: "**/*.tsx,**/*.jsx,**/*.css,**/*.scss,**/*.sass,**/*.less,**/next.config.*,**/tailwind.config.*,**/postcss.config.*,**/app.json,**/app.config.*,**/eas.json,**/middleware.*,**/proxy.*,**/route.ts,**/route.js,**/lib/auth*,**/http/auth*,**/auth*/**,**/auth*.ts,**/auth*.tsx,**/sessao*.ts,**/session*.ts,**/cookies*.ts,**/lib/env*,**/src/env*,**/env*.ts,**/.env*,**/lib/supabase*,**/*supabase*.ts,**/*supabase*.tsx,**/*supabase*.js,**/*supabase*.mjs,**/*auth*.ts,**/*auth*.js,**/*auth*.mts,**/supabase/**,**/*.sql"
 ---
 
 # Frontend, mobile e segurança
