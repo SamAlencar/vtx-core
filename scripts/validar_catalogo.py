@@ -351,8 +351,14 @@ def validar_documentos(catalogo, root=ROOT, hoje=None):
             if contem_sensivel(referencia):
                 # Controle (ex.: NUL) mantém o achado histórico de
                 # referência não resolvível, sem ecoar o valor.
+                limpa = "".join(
+                    c
+                    for c in referencia
+                    if unicodedata.category(c) not in ("Cc", "Cf")
+                )
                 erros.append(
-                    f"{rotulo}: referência inválida ou não resolvível"
+                    f"{rotulo}: referência inválida ou não resolvível: "
+                    f"{limpa}"
                 )
                 continue
             if referencia in referencias_vistas:
