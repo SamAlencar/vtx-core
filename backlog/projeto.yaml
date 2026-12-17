@@ -2915,7 +2915,19 @@ tarefas:
     tests/test_proposta_tecnica.py. Pacote enviado a PR para revisão
     independente; revisão no PR não é gate prévio para abertura. Status segue
     em andamento até o veredito independente. Calibração do método contra
-    prazo real segue na VTX-030.
+    prazo real segue na VTX-030. Pacote mesclado no PR #612 (merge be431a0d);
+    parcial nomeada em 2026-12-17: contrato do template endurecido
+    fail-closed (valor monetário em qualquer formato, placeholder em outra
+    grafia, 12 seções da simulada, correspondência escopo/estimativa/marcos
+    com critério preenchido, hora pt-BR positiva sem milhar, faixa exata),
+    checklist espelhado e evidência com declaração de reuso em
+    docs/evidencias/vtx-261-endurecimento-contrato-2026-12-17.md. Segue em
+    andamento até o Samuel revisar o template e a proposta simulada
+    (aceite); calibração segue na VTX-030. Revisão independente do pacote
+    de 2026-12-17 corrigiu variantes monetárias e de placeholder que
+    ainda passavam (qualificador, código de moeda, quantia composta por
+    extenso, caixa baixa, linha de tabela sem espaços) no mesmo contrato,
+    com sincronização em união após os merges #674/#675.
 - id: VTX-262
   titulo: 'Versionamento e changelog dos templates'
   fase: F6

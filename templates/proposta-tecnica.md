@@ -56,7 +56,7 @@ Decisões do cliente necessárias antes ou durante a execução, com o marco em 
 
 ## 7. Estimativa em horas
 
-Três pontos por entregável (otimista `a`, provável `m`, pessimista `b`), com PERT `E = (a + 4m + b) / 6` apenas para somar a faixa; o número comunicado é a faixa provável–pessimista, nunca um ponto só. Trabalho com histórico comparável usa a classe de referência do método interno em vez de três pontos, e a base usada fica registrada na última coluna. Arredonde o PERT de cada linha para uma casa decimal; o PERT total deve ser recalculado sobre as somas não arredondadas de `a`, `m` e `b`, não pela soma dos PERTs já arredondados.
+Três pontos por entregável (otimista `a`, provável `m`, pessimista `b`), com PERT `E = (a + 4m + b) / 6` apenas para somar a faixa; o número comunicado é a faixa provável–pessimista, nunca um ponto só. Trabalho com histórico comparável usa a classe de referência do método interno em vez de três pontos, e a base usada fica registrada na última coluna. Arredonde o PERT de cada linha para uma casa decimal; o PERT total deve ser recalculado sobre as somas não arredondadas de `a`, `m` e `b`, não pela soma dos PERTs já arredondados. Horas são sempre positivas, com vírgula decimal (ex.: `6,3`); separador de milhar não entra na tabela. Número e nome de cada entregável são os mesmos na seção 3 e nesta tabela.
 
 | # | Entregável | Otimista (h) | Provável (h) | Pessimista (h) | PERT (h) | Base da estimativa |
 |---|---|---|---|---|---|---|
@@ -87,12 +87,12 @@ Pedido fora da seção 3 ou premissa da seção 5 que não se confirma não é a
 
 ## 11. Checklist antes de enviar
 
-- [ ] Nenhum campo `{{ }}` restante e nenhuma nota de preenchimento no texto enviado
-- [ ] Todo entregável tem critério de aceite verificável e aparece na estimativa e num marco
+- [ ] Nenhum campo `{{ }}` nem placeholder em outra grafia (`[A CONFIRMAR]`, `TODO`, `<preencher>`) e nenhuma nota de preenchimento no texto enviado
+- [ ] Todo entregável tem critério de aceite verificável, número e nome idênticos no escopo e na estimativa, e aparece em exatamente um marco
 - [ ] Fora de escopo lista o que o cliente poderia supor incluído
 - [ ] Premissas, dependências e decisões do cliente têm responsável e efeito se falharem
 - [ ] Somar as colunas da estimativa e conferir o PERT de cada linha e do total
-- [ ] Faixa comunicada, horas do Samuel e prazo estão separados e sem valor monetário
+- [ ] Faixa comunicada, horas do Samuel e prazo estão separados e sem valor monetário em qualquer formato (símbolo, por extenso ou como investimento/custo)
 - [ ] Riscos que movem a faixa estão nomeados, não embutidos em folga escondida
 
 ## 12. Registro de revisão
