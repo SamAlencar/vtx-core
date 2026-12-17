@@ -17,7 +17,7 @@ import math
 import re
 import sys
 import unicodedata
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 VERSAO_ESQUEMA = 1
 RETENCAO_MAXIMA_DIAS = 731
@@ -211,7 +211,7 @@ def _instante(valor):
     if not isinstance(valor, str) or not RE_INSTANTE.match(valor):
         return None
     try:
-        return datetime.fromisoformat(valor.replace("Z", "+00:00"))
+        return datetime.fromisoformat(valor)
     except ValueError:
         return None
 
@@ -250,7 +250,7 @@ def _campos_exatos(objeto, esperados, caminho, erros):
 
 
 def _varrer_texto(valor, caminho, erros):
-    # NFKC dobra largura cheia (＠ vira @) e caractere de largura zero
+    # NFKC dobra largura cheia (arroba cheia vira @) e largura zero
     # nao esconde o identificador da varredura.
     normalizado = unicodedata.normalize("NFKC", valor)
     for invisivel in ("\u200b", "\u200c", "\u200d", "\ufeff"):
@@ -488,7 +488,7 @@ def validar_registro(registro):
         if criado is None or criado.tzinfo is None:
             erros.append("metadados.criado_em:instante_invalido")
             criado = None
-        elif criado > datetime.now(timezone.utc) + timedelta(days=1):
+        elif criado > datetime.now(UTC) + timedelta(days=1):
             # Registro criado no futuro nao existe; tolerancia de 1 dia
             # cobre fuso e relogio, nao ano inventado.
             erros.append("metadados.criado_em:posterior_ao_presente")
