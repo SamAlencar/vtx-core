@@ -76,3 +76,16 @@ não executada localmente (sem clone completo); CI integral na HEAD exata.
 
 Sem custo, conta, credencial, segredo, dado pessoal ou alteração de
 produção. Produtor não mescla nem revisa o próprio PR.
+
+## Correção do revisor
+
+Na revisão, três furos do fail-closed foram reproduzidos e corrigidos:
+item duplicado no relatório (falha seguida de ok do mesmo repositório)
+escondia a falha, item malformado/sem nome era ignorado em silêncio e
+`--idade-maxima-horas` com `nan`/`inf` desligava o alerta de defasagem.
+Agora duplicidade e item inválido alertam (`repositorio_duplicado`,
+`relatorio_item_invalido`, nome validado pelo mesmo padrão do manifesto)
+e idade máxima não finita é recusada; teste novo cobre os três casos
+(19/19 em `tests/test_backup.py` local). Sincronização com a `main`
+pós-VTX-227/VTX-302/VTX-282 por união de diário, mestre e frequência,
+sem reversão, ROADMAP em paridade do gerador sem diff.

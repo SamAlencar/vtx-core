@@ -430,6 +430,24 @@ class TestRetencao(unittest.TestCase):
                 {alerta["alerta"] for alerta in saude["alertas"]},
             )
 
+    def test_monitoramento_relatorio_duplicado_malformado_e_idade_invalida(self):
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = self._destino_saudavel(Path(temporario))
+            relatorio = next(destino.glob("relatorio-backup-*.json"))
+            dados = json.loads(relatorio.read_text(encoding="utf-8"))
+            ok = dados["repositorios"][0]
+            dados["repositorios"] = [dict(ok, status="falha"), ok, "lixo", {"sem_nome": 1}]
+            relatorio.write_text(json.dumps(dados), encoding="utf-8")
+            saude = verificar_saude(destino, esperados=["teste"])
+            codigos = {alerta["alerta"] for alerta in saude["alertas"]}
+            self.assertFalse(saude["saudavel"])
+            self.assertIn("repositorio_duplicado", codigos)
+            self.assertIn("relatorio_item_invalido", codigos)
+            self.assertIn("ultima_execucao_falhou", codigos)
+            for idade in (float("nan"), float("inf"), 0, -1):
+                with self.assertRaises(ValueError):
+                    verificar_saude(destino, idade_maxima_horas=idade)
+
     def test_monitoramento_cli_sai_um_com_alerta_e_zero_saudavel(self):
         with tempfile.TemporaryDirectory() as temporario:
             destino = self._destino_saudavel(Path(temporario))

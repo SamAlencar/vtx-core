@@ -12,7 +12,7 @@
 
 Limitações do portão, nesta versão:
 
-- Na fase atual, autor e revisor publicam com a mesma conta GitHub; a revisão é o veredito registrado na HEAD exata por sessão diferente da produtora, e o autor nunca escreve a linha de veredito. O mecanismo da VTX-227 está pronto em `scripts/mesclar_pr.sh`: com `VTX_REVISOR_LOGINS` configurada (logins separados por vírgula, incluindo login de GitHub App com sufixo `[bot]`), só conta veredito de identidade listada e distinta do autor do PR; outra identidade, o próprio autor mesmo se listado, ou login inválido na configuração recusam o merge. Sem a variável, o script avisa explicitamente que vale a fase atual sem identidade distinta — nunca em silêncio. A ativação depende de Samuel criar/configurar a conta ou GitHub App do revisor e definir a variável no ambiente (decisão A2/conta); nenhuma conta foi criada por esta entrega, e a VTX-227 segue parcial até essa ativação com evidência real. Comentário do autor mencionando um revisor não conta como revisão.
+- Na fase atual, autor e revisor publicam com a mesma conta GitHub; a revisão é o veredito registrado na HEAD exata por sessão diferente da produtora, e o autor nunca escreve a linha de veredito. O mecanismo da VTX-227 está pronto em `scripts/mesclar_pr.sh`: com `VTX_REVISOR_LOGINS` configurada (logins separados por vírgula, incluindo login de GitHub App com sufixo `[bot]`), só conta veredito de identidade listada e distinta do autor do PR; outra identidade, o próprio autor mesmo se listado, ou login inválido na configuração recusam o merge. Sem a variável, o script avisa explicitamente que vale a fase atual sem identidade distinta — nunca em silêncio. Com `VTX_EXIGIR_IDENTIDADE_REVISOR=1` (modo de ativação), a ausência da allowlist recusa o merge em vez de cair para a fase atual, e allowlist só com o autor é recusada como erro de configuração. Com a allowlist configurada, review formal da identidade revisora (`APPROVED`/`CHANGES_REQUESTED` com `commit_id` igual à HEAD exata) entra na mesma fila de vereditos que o comentário no formato, ordenada pelo instante do veredito (edição de comentário vale na posição da edição); aprovação formal não substitui o aval delegado em PR sensível. A ativação depende de Samuel criar/configurar a conta ou GitHub App do revisor e definir as variáveis no ambiente (decisão A2/conta, roteiro no §3); nenhuma conta foi criada por esta entrega, e a VTX-227 segue parcial até essa ativação com evidência real. Comentário do autor mencionando um revisor não conta como revisão.
 - A aprovação A2 do Samuel continua obrigatória para decisões de escopo, gastos, credenciais, permissões, dados pessoais, comunicação externa e produção, conforme a [governança](governanca-e-aprovacoes.md). O review técnico não substitui esse aceite.
 
 ## 2. CI com autofix
@@ -25,11 +25,54 @@ Limitações do portão, nesta versão:
 ## 3. Revisão cruzada por IA
 
 - O revisor é sessão diferente da produtora, com contexto limpo (lê diff, descrição, CI e documentos citados, não a conversa de quem escreveu) e, quando possível, modelo diferente do autor. Na fase atual ele publica com a mesma conta GitHub; o mecanismo de identidade própria da VTX-227 (`VTX_REVISOR_LOGINS` em `scripts/mesclar_pr.sh`) está pronto e testado, mas a ativação aguarda a conta/GitHub App do revisor configurada por Samuel.
-- O veredito é registrado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Com `VTX_REVISOR_LOGINS` configurada, o portão só aceita o veredito da identidade revisora listada e distinta do autor (VTX-227); na fase futura de operação com clientes, essa configuração é obrigatória.
+- O veredito é registrado na HEAD exata: **Aprovado**, **Aprovado com ressalvas** ou **Mudanças necessárias**, com achados por arquivo/linha. Com `VTX_REVISOR_LOGINS` configurada, o portão só aceita o veredito da identidade revisora listada e distinta do autor (VTX-227), seja comentário no formato, seja review formal na HEAD exata; na fase futura de operação com clientes, essa configuração é obrigatória e o ambiente do verificador roda com `VTX_EXIGIR_IDENTIDADE_REVISOR=1`.
 - O veredito vale apenas para o commit revisado. Push novo, inclusive rebase, exige novo review na HEAD final.
 - **Aprovado com ressalvas:** o autor corrige os bloqueantes e solicita nova revisão. Somente **Aprovado** na HEAD final libera o PR para o fluxo de integração; ressalva não bloqueante vira tarefa de acompanhamento.
 - A revisão independente não substitui aprovação A2 do Samuel. Gastos, credenciais, permissões, dados pessoais, comunicação externa e produção exigem a aprovação humana definida na governança.
 - Autor e revisor nunca são a mesma sessão. Aprovar o próprio trabalho é A3. O produtor não integra o próprio PR; na fase atual, quem mescla é o verificador autorizado pelo Samuel, após CI verde e veredito aprovado na HEAD exata.
+
+### Ativação da identidade do revisor (VTX-227) — roteiro da decisão A2
+
+O mecanismo está pronto e testado; falta só a identidade real, que é
+decisão e ato de Samuel (conta/credencial, classe A2), junto com a
+VTX-172 (revisão obrigatória/CODEOWNERS) e a VTX-250 (portões do
+ruleset). Nenhum agente cria conta, identidade ou credencial por conta
+própria, nem altera ruleset/proteção.
+
+Opções para a identidade, com o trade-off que decide:
+
+| Opção | A favor | Contra / conferir na ativação |
+| --- | --- | --- |
+| Conta de usuário dedicada do revisor | Aprovação formal e CODEOWNERS sem ambiguidade; login entra direto em `VTX_REVISOR_LOGINS` e no CODEOWNERS da VTX-172 | Mais uma conta para guardar (2FA, e-mail, recuperação); conferir os termos vigentes do GitHub para conta de automação |
+| GitHub App próprio (login `nome[bot]`) | Token de instalação curto, sem senha de conta; o portão já aceita o sufixo `[bot]` | Conferir se aprovação de App conta para o ruleset e se login `[bot]` pode ser dono no CODEOWNERS; se não puder, o App não fecha a VTX-172 sozinho |
+
+Recomendação registrada: conta dedicada, porque fecha VTX-227 e
+VTX-172 com a mesma identidade e sem depender de comportamento de bot
+no ruleset. A decisão é de Samuel; o roteiro abaixo vale para as duas.
+
+Ordem de ativação (a ordem importa para não travar o fluxo):
+
+1. Samuel cria a identidade, ativa 2FA e convida como colaboradora com
+   escrita no repositório — sem administração. Permissões mínimas do
+   papel: comentar e revisar PR (`pull requests: write`); escrita em
+   conteúdo só se essa identidade também for corrigir PR em revisão.
+2. Credencial (token fine-grained restrito ao repositório, com prazo)
+   guardada no cofre já decidido (Bitwarden); nunca em chat, prompt,
+   commit ou variável versionada. Login é público e não é segredo.
+3. No ambiente do verificador: `VTX_REVISOR_LOGINS=<login>` e
+   `VTX_EXIGIR_IDENTIDADE_REVISOR=1`. A partir daí, configuração
+   perdida recusa o merge em vez de voltar à fase atual em silêncio.
+4. Ensaio em PR de teste: veredito de outra identidade recusado,
+   veredito da identidade revisora na HEAD exata aceito (comentário e
+   review formal), autor na allowlist recusado. Registrar a evidência
+   de aceite/recusa — é ela que fecha o aceite da VTX-227.
+5. Só depois do ensaio verde, VTX-172/VTX-250: ativar aprovação
+   obrigatória e revisão de dono no ruleset. Ativar antes da
+   identidade existir bloquearia todo PR, porque autor e dono seriam
+   a mesma conta.
+6. Reversão, se travar: remover `VTX_EXIGIR_IDENTIDADE_REVISOR` volta
+   à fase atual com aviso; ruleset e convite só Samuel altera; token
+   revogado no GitHub e no cofre encerra a identidade.
 
 ## 4. Classes de risco
 

@@ -97,3 +97,23 @@ Diferenças específicas de runtime, por desenho:
 - **Especialistas:** sem agente Copilot próprio (sob demanda, acima); no Cursor entram pela regra de execução como especialista chamado.
 - **Cliente:** `templates/projeto/` recebe a mesma superfície sem caminhos do vtx-core (VTX-242); a matriz acima é a do vtx-core e a versão do cliente não aponta para `agents/` daqui.
 - **Carregamento real no editor:** esta matriz prova paridade do conteúdo versionado; o disparo real no Cursor e no VS Code do Samuel é o piloto VTX-279, ainda aberto — diferença encontrada lá vira tarefa nova, não ajuste silencioso aqui.
+
+## MCP vazio na VTX-282
+
+O aceite original da VTX-282 pedia um servidor MCP mínimo somente-leitura adotado pelo catálogo, com pin, riscos e remoção registrados, e credencial nova como A2. A decisão registrada de Samuel em 2026-12-14 (A2-2026-002, em `backlog/decisoes.yaml`) foi "MCP permanece vazio": nenhum servidor está adotado, e adotar um é decisão nova dele, não trabalho executável de agente. Este registro fecha o que é executável sem A2 e deixa o portão de adoção pronto.
+
+Estado aprovado, travado por `scripts/validar_mcp.py` (fail-closed, coberto por `tests/test_vtx282_mcp_vazio.py`):
+
+- `.vscode/mcp.json` e `templates/projeto/.vscode/mcp.json` contêm exatamente `{"servers": {}}` — sem servidor, sem `inputs`, sem segredo versionado.
+- `.cursor/environment.json` e `templates/web-next/.cursor/environment.json` mantêm `disableAllMcpServers: true`, para o agente de nuvem não ligar servidor nenhum por fora do arquivo versionado.
+- Qualquer divergência (servidor adicionado, chave extra, arquivo ausente ou ilegível, ambiente liberado) reprova o validador nomeando a superfície e o portão A2.
+
+Portão de adoção, quando Samuel decidir adotar um servidor somente-leitura (tudo no mesmo PR, com etiqueta "precisa do Samuel"):
+
+1. Decisão A2 registrada em `backlog/decisoes.yaml` nomeando o servidor e a finalidade; credencial nova é A2 separado e nunca entra versionada (variável de ambiente ou input do editor, menor privilégio).
+2. Auditoria prévia conforme `knowledge/seguranca/auditoria-de-skills.md`, com pin exato de versão (nunca `latest`), origem e licença registrados aqui e no catálogo.
+3. Escopo somente-leitura demonstrado por teste: nenhuma ferramenta do servidor escreve, aprova merge/deploy/gasto ou comunica para fora; servidor que só oferece escrita não entra.
+4. Riscos registrados nesta seção: superfície de rede e egress, dado que o servidor enxerga, comportamento em falha e quem é o dono da manutenção.
+5. Atualizar `scripts/validar_mcp.py` e os testes para o novo estado aprovado, sem afrouxar o fail-closed das demais superfícies.
+
+Como remover um servidor adotado no futuro: apagar a entrada de `.vscode/mcp.json` (e do template, se tiver entrado), voltar `disableAllMcpServers` a `true` se for o último, revogar a credencial no provedor se houver, e registrar a remoção nesta seção e no diário, tudo num PR revisado. Desligar só localmente não muda o padrão do repositório.

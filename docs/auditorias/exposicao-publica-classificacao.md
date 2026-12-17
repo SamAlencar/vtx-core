@@ -271,3 +271,17 @@ intenção dos quatro não referenciados e token de leitura para alertas
 no agendamento. Nenhuma visibilidade, permissão, proteção, publicação
 ou segredo foi alterado; ROADMAP não muda enquanto o status efetivo
 continuar pendente.
+
+## 16. Proposta neutra dos bloqueios remanescentes — 17/12/2026
+
+A proposta documental em
+[evidência VTX-302 dos repositórios sem referência](../evidencias/vtx-302-proposta-intencao-repositorios-2026-12-17.md)
+consolida, sem inferir intenção, as perguntas individuais para
+`acestep-runpod`, `percept-drive`, `pub-policy` e `tek-token`;
+registra a matriz dos oito repositórios com branch padrão sem proteção
+(B-09); e mantém a lacuna de alertas do workflow (HTTP 403, portanto
+`abertos: null`, não zero). O script e o workflow diário existentes
+foram reutilizados, sem ampliação de permissões ou criação de segredo.
+Dono dos três bloqueios: Samuel, com decisão A2 individual. Nenhuma
+visibilidade, proteção, permissão, publicação, conta ou configuração
+administrativa foi alterada. VTX-302 permanece parcial nomeada.

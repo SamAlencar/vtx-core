@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -243,7 +244,6 @@ def redigir_origem(texto: str, url: str) -> str:
     return texto
 
 
-
 def _instante_relatorio(arquivo: str) -> datetime | None:
     prefixo, sufixo = "relatorio-backup-", ".json"
     if not arquivo.startswith(prefixo) or not arquivo.endswith(sufixo):
@@ -271,7 +271,7 @@ def verificar_saude(
     que o relatório (execução interrompida antes de gravar o relatório).
     A saída é sanitizada: nomes, idades e alertas, sem caminho nem URL.
     """
-    if idade_maxima_horas <= 0:
+    if not math.isfinite(idade_maxima_horas) or idade_maxima_horas <= 0:
         raise ValueError("Idade máxima deve ser positiva.")
     instante = agora or datetime.now(UTC)
     limite_segundos = idade_maxima_horas * 3600
@@ -330,8 +330,18 @@ def verificar_saude(
 
     por_nome: dict[str, dict[str, object]] = {}
     for item in itens:
-        if isinstance(item, dict) and isinstance(item.get("nome"), str):
-            por_nome[str(item["nome"])] = item
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("nome"), str)
+            or not NOME_VALIDO.fullmatch(str(item["nome"]))
+        ):
+            alertar(None, "relatorio_item_invalido", "Item do relatório malformado ou com nome inválido.")
+            continue
+        nome_item = str(item["nome"])
+        if nome_item in por_nome:
+            alertar(nome_item, "repositorio_duplicado", "Repositório repetido no relatório; duplicidade não esconde falha.")
+            continue
+        por_nome[nome_item] = item
     nomes = sorted(set(esperados or []) | set(por_nome))
     resumo: list[dict[str, object]] = []
     for nome in nomes:

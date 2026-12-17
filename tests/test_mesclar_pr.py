@@ -38,7 +38,7 @@ def _check(*, name: str = "unittest", bucket: str, state: str) -> dict:
 
 def _gh_stub(
     dir_tmp: Path, *, checks, labels, comments, estado="OPEN",
-    autor="produtor", executor="verificador",
+    autor="produtor", executor="verificador", reviews=None,
 ) -> Path:
     binario = dir_tmp / "gh"
     payload = {
@@ -49,6 +49,7 @@ def _gh_stub(
         "sha": SHA,
         "autor": autor,
         "executor": executor,
+        "reviews": reviews or [],
     }
     (dir_tmp / "payload.json").write_text(json.dumps(payload), encoding="utf-8")
     binario.write_text(
@@ -97,6 +98,12 @@ if args[:2] == ["pr", "checks"]:
 if args[:2] == ["api", "user"]:
     print(payload["executor"])
     sys.exit(0)
+if args[:1] == ["api"] and any("/reviews" in a for a in args):
+    reviews = payload["reviews"]
+    if "--paginate" not in args:
+        reviews = reviews[:30]
+    print(json.dumps(reviews))
+    sys.exit(0)
 if args[:1] == ["api"] and any("comments" in a for a in args):
     comments = payload["comments"]
     if "--paginate" not in args:
@@ -115,7 +122,9 @@ sys.exit(2)
     return dir_tmp / "gh.log"
 
 
-def _rodar(dir_tmp: Path, revisores: str | None = "revisor-ia") -> subprocess.CompletedProcess[str]:
+def _rodar(
+    dir_tmp: Path, revisores: str | None = "revisor-ia", exigir: str | None = None
+) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env["PATH"] = f"{dir_tmp}:{env['PATH']}"
     env["GH_CONFIG_DIR"] = str(dir_tmp / "ghconfig")
@@ -123,6 +132,10 @@ def _rodar(dir_tmp: Path, revisores: str | None = "revisor-ia") -> subprocess.Co
         env.pop("VTX_REVISOR_LOGINS", None)
     else:
         env["VTX_REVISOR_LOGINS"] = revisores
+    if exigir is None:
+        env.pop("VTX_EXIGIR_IDENTIDADE_REVISOR", None)
+    else:
+        env["VTX_EXIGIR_IDENTIDADE_REVISOR"] = exigir
     return subprocess.run(
         ["bash", str(SCRIPT), "1"],
         check=False,
@@ -133,9 +146,32 @@ def _rodar(dir_tmp: Path, revisores: str | None = "revisor-ia") -> subprocess.Co
     )
 
 
-def _comentario(veredito: str, sha: str = CURTO, login: str = "revisor-ia") -> dict:
-    return {
+def _comentario(
+    veredito: str, sha: str = CURTO, login: str = "revisor-ia", tempo: str | None = None
+) -> dict:
+    comentario = {
         "body": f"**Veredito: {veredito}** (HEAD `{sha}`)\n\nTexto.",
+        "user": {"login": login},
+    }
+    if tempo is not None:
+        comentario["created_at"] = tempo
+        comentario["updated_at"] = tempo
+    return comentario
+
+
+def _review(
+    estado: str,
+    *,
+    login: str = "revisor-ia",
+    commit: str = SHA,
+    tempo: str = "2026-12-17T03:00:00Z",
+    corpo: str = "",
+) -> dict:
+    return {
+        "state": estado,
+        "body": corpo,
+        "commit_id": commit,
+        "submitted_at": tempo,
         "user": {"login": login},
     }
 
@@ -465,6 +501,214 @@ class TestMesclarPr(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
             self.assertTrue((d / "merged").exists())
             self.assertIn("VTX_REVISOR_LOGINS não configurada", r.stderr)
+
+    def test_exigir_identidade_sem_allowlist_recusa(self) -> None:
+        # Modo de ativação (VTX-227): configuração perdida não cai para a
+        # fase atual; sem allowlist, mesmo veredito aprovado não mescla.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado", login="samuel")],
+            )
+            r = _rodar(d, revisores=None, exigir="1")
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("VTX_EXIGIR_IDENTIDADE_REVISOR=1", r.stderr)
+
+    def test_exigir_identidade_valor_invalido_recusa(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(d, checks=CHECKS_PASS, labels=[], comments=[_comentario("Aprovado")])
+            r = _rodar(d, exigir="sim")
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("VTX_EXIGIR_IDENTIDADE_REVISOR inválida", r.stderr)
+
+    def test_exigir_identidade_com_allowlist_e_veredito_mescla(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(d, checks=CHECKS_PASS, labels=[], comments=[_comentario("Aprovado")])
+            r = _rodar(d, exigir="1")
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            self.assertTrue((d / "merged").exists())
+
+    def test_allowlist_so_com_autor_recusa_nomeando_configuracao(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado", login="produtor")],
+            )
+            r = _rodar(d, revisores="Produtor")
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("só contém o autor", r.stderr)
+
+    def test_review_formal_aprovado_do_revisor_mescla_sem_comentario(self) -> None:
+        # Identidade distinta aprova pelo review formal do GitHub, com
+        # commit_id igual à HEAD exata: libera e registra o login.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[],
+                reviews=[_review("APPROVED")],
+            )
+            r = _rodar(d, exigir="1")
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            self.assertTrue((d / "merged").exists())
+            self.assertIn("Aprovado (review formal)", r.stdout)
+            self.assertIn("revisor: revisor-ia", r.stdout)
+
+    def test_review_commented_nao_conta_como_veredito_formal(self) -> None:
+        # COMMENTED não é aprovação nem solicitação formal de mudanças;
+        # mesmo com texto de veredito no corpo, não pode liberar o merge.
+        corpo = f"**Veredito: Aprovado** (HEAD `{SHA}`)\n\nComentário sem aprovação formal."
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[],
+                reviews=[_review("COMMENTED", corpo=corpo)],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("não tem veredito", r.stderr)
+
+    def test_review_formal_de_outra_identidade_nao_mescla(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[],
+                reviews=[_review("APPROVED", login="intruso")],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("identidade fora de VTX_REVISOR_LOGINS", r.stderr)
+
+    def test_review_formal_de_commit_antigo_nao_mescla(self) -> None:
+        # Aprovação stale: commit_id diferente da HEAD atual não conta.
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[],
+                reviews=[_review("APPROVED", commit="0" * 40)],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+
+    def test_review_dispensado_nao_mescla(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[],
+                reviews=[_review("DISMISSED")],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+
+    def test_mudancas_necessarias_formal_depois_da_aprovacao_bloqueia(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[_comentario("Aprovado", tempo="2026-12-17T02:00:00Z")],
+                reviews=[_review("CHANGES_REQUESTED", tempo="2026-12-17T03:00:00Z")],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("Mudanças necessárias (review formal)", r.stderr)
+
+    def test_aprovacao_formal_depois_das_mudancas_libera(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[
+                    _comentario("Mudanças necessárias", tempo="2026-12-17T02:00:00Z")
+                ],
+                reviews=[_review("APPROVED", tempo="2026-12-17T03:00:00Z")],
+            )
+            r = _rodar(d)
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            self.assertTrue((d / "merged").exists())
+
+    def test_comentario_editado_por_ultimo_vale_na_posicao_da_edicao(self) -> None:
+        # A rejeição é o primeiro comentário da lista, mas foi editada
+        # depois da aprovação: vale o updated_at, não a ordem de criação.
+        rejeicao = _comentario("Mudanças necessárias", tempo="2026-12-17T03:00:00Z")
+        rejeicao["created_at"] = "2026-12-17T01:00:00Z"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=[],
+                comments=[
+                    rejeicao,
+                    _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
+                ],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+
+    def test_sensivel_review_formal_sem_aval_delegado_nao_mescla(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=["precisa do Samuel"],
+                comments=[],
+                reviews=[_review("APPROVED")],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("aval do Samuel delegado", r.stderr)
+
+    def test_sensivel_review_com_aval_delegado_no_corpo_mescla(self) -> None:
+        corpo = f"**Veredito: Aprovado (aval do Samuel delegado ao Tzu)** (HEAD `{SHA}`)"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_PASS,
+                labels=["precisa do Samuel"],
+                comments=[],
+                reviews=[_review("APPROVED", corpo=corpo)],
+            )
+            r = _rodar(d)
+            self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+            self.assertTrue((d / "merged").exists())
 
 
 if __name__ == "__main__":
