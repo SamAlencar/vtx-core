@@ -43,10 +43,6 @@
         "id": "operacao",
         "titulo": "Equipe de operação"
       }
-    },
-    {
-      "id": "frequencia-uso",
-      "resposta": "5"
     }
   ]
 }

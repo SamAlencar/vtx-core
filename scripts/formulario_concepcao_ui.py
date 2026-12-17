@@ -1047,12 +1047,24 @@ def _coletar_respostas(artefatos: list) -> dict:
             raise ConfigInvalida(["respostas: cada artefato deve ser um objeto JSON"])
         itens = artefato.get("respostas")
         if isinstance(itens, list):
+            pares = []
             for item in itens:
-                if isinstance(item, dict) and isinstance(item.get("id"), str):
-                    respostas[item["id"]] = _normalizar_resposta(item.get("resposta"))
+                if not isinstance(item, dict) or not isinstance(item.get("id"), str) \
+                        or "resposta" not in item:
+                    raise ConfigInvalida(
+                        ["respostas: item de artefato sem 'id'/'resposta' (fail-closed)"]
+                    )
+                pares.append((item["id"], item["resposta"]))
         else:
-            for chave, valor in artefato.items():
-                respostas[chave] = _normalizar_resposta(valor)
+            pares = list(artefato.items())
+        for chave, valor in pares:
+            normalizada = _normalizar_resposta(valor)
+            if chave in respostas and respostas[chave] != normalizada:
+                raise ConfigInvalida(
+                    [f"respostas: '{chave}' respondida com valores conflitantes "
+                     "entre artefatos (fail-closed)"]
+                )
+            respostas[chave] = normalizada
     return respostas
 
 
@@ -1078,19 +1090,61 @@ def _regra_dispara(quando: dict, respostas: dict) -> tuple[bool, object]:
     return resposta <= valor, resposta
 
 
-def aplicar_direcionamento(descoberta: dict, artefatos_respostas: list) -> dict:
+def _validar_resposta(pergunta: dict, resposta: object) -> None:
+    """Resposta fora do domínio da pergunta é fail-closed, não chute."""
+    pid, tipo = pergunta["id"], pergunta.get("tipo")
+    opcoes = {o["id"] for o in pergunta.get("opcoes", []) if isinstance(o, dict)}
+    valida = True
+    if tipo == "sim_nao":
+        valida = resposta in ("sim", "nao")
+    elif tipo in ("escolha_unica", "cor", "fonte"):
+        valida = resposta in opcoes
+    elif tipo in ("escolha_multipla", "ordenacao"):
+        valida = isinstance(resposta, list) and bool(resposta) \
+            and all(item in opcoes for item in resposta)
+    elif tipo == "escala":
+        valida = _inteiro(resposta) and pergunta.get("escala_min", 0) <= resposta \
+            <= pergunta.get("escala_max", 10)
+    elif tipo == "texto_livre":
+        valida = _texto(resposta)
+    if not valida:
+        raise ConfigInvalida(
+            [f"resposta de '{pid}' fora do domínio da pergunta {tipo}: {resposta!r} "
+             "(fail-closed)"]
+        )
+
+
+def aplicar_direcionamento(
+    descoberta: dict, artefatos_respostas: list, escopos: set | None = None
+) -> dict:
     """Aplica as regras e devolve etapas direcionadas, config final e trilha.
 
     Tudo começa incluído; regra disparada inclui/exclui seção ou pergunta
     na etapa posterior ou na configuração final, na ordem declarada.
     A trilha nomeia cada regra avaliada e o destino de cada bloco.
+    Com ``escopos``, avalia só as regras que miram esses destinos: gerar
+    a etapa seguinte não exige resposta de etapa que ainda não aconteceu.
     """
     validar_descoberta(descoberta)
     respostas = _coletar_respostas(artefatos_respostas)
+    perguntas = {}
+    for etapa in descoberta["etapas"]:
+        perguntas.update(_perguntas_de_secoes(etapa["secoes"]))
+    desconhecidas = sorted(set(respostas) - set(perguntas))
+    if desconhecidas:
+        raise ConfigInvalida(
+            [f"respostas: pergunta desconhecida na descoberta '{pid}' (fail-closed)"
+             for pid in desconhecidas]
+        )
+    for pid, resposta in respostas.items():
+        if resposta not in (None, "", []):
+            _validar_resposta(perguntas[pid], resposta)
     excluidos: dict[tuple, str] = {}
     trilha: list[dict] = []
     for etapa in descoberta["etapas"]:
         for regra in etapa.get("regras", []):
+            if escopos is not None and regra["escopo"] not in escopos:
+                continue
             disparou, resposta = _regra_dispara(regra["quando"], respostas)
             chave = (regra["escopo"], regra["acao"].split("_", 1)[1], regra["alvo"])
             if disparou:
@@ -1161,12 +1215,20 @@ def aplicar_direcionamento(descoberta: dict, artefatos_respostas: list) -> dict:
 def config_da_etapa(descoberta: dict, etapa_id: str, artefatos_respostas: list | None = None) -> dict:
     """Configuração de formulário de uma etapa, já direcionada pelas respostas anteriores."""
     validar_descoberta(descoberta)
-    etapa = next((e for e in descoberta["etapas"] if e["id"] == etapa_id), None)
-    if etapa is None:
+    indice = next(
+        (i for i, e in enumerate(descoberta["etapas"]) if e["id"] == etapa_id), None
+    )
+    if indice is None:
         raise ConfigInvalida([f"etapa desconhecida '{etapa_id}'"])
+    etapa = descoberta["etapas"][indice]
     secoes = copy.deepcopy(etapa["secoes"])
-    if artefatos_respostas:
-        resultado = aplicar_direcionamento(descoberta, artefatos_respostas)
+    if indice > 0:
+        # Etapa seguinte nasce das respostas anteriores: só as regras que
+        # miram esta etapa são avaliadas, e resposta ausente é fail-closed
+        # (gerar sem direcionamento seria formulário isolado de novo).
+        resultado = aplicar_direcionamento(
+            descoberta, artefatos_respostas or [], escopos={etapa_id}
+        )
         secoes = resultado["etapas"][etapa_id]["secoes"]
         if not secoes:
             raise ConfigInvalida([f"direcionamento excluiu todas as seções da etapa '{etapa_id}'"])
@@ -1198,6 +1260,11 @@ def trilha_markdown(descoberta: dict, resultado: dict) -> str:
             f"{item['operador']} {item['valor']!r} -> {item['acao']} "
             f"{item['alvo']} em {item['escopo']}. Motivo: {item['motivo']}"
         )
+    for etapa_id, direcionada in resultado["etapas"].items():
+        if direcionada["removidos"]:
+            linhas += ["", f"Removidos da etapa {etapa_id} (nomeados):", ""]
+            for removido in direcionada["removidos"]:
+                linhas.append(f"- {removido['tipo']} `{removido['id']}`: {removido['motivo']}")
     linhas += ["", "Removidos da configuração final (nomeados, nunca silenciosos):", ""]
     if resultado["removidos_final"]:
         for removido in resultado["removidos_final"]:
@@ -1241,7 +1308,19 @@ def main(argv: list[str] | None = None) -> int:
                 print("descoberta em etapas válida")
                 return 0
             if args.etapa:
+                if args.config_direcionada:
+                    print("erro: --config-direcionada é a configuração final; "
+                          "com --etapa use só --saida/--trilha", file=sys.stderr)
+                    return 2
                 config = config_da_etapa(dados, args.etapa, artefatos or None)
+                if args.trilha:
+                    resultado = aplicar_direcionamento(
+                        dados, artefatos, escopos={args.etapa}
+                    )
+                    Path(args.trilha).write_text(
+                        trilha_markdown(dados, resultado), encoding="utf-8"
+                    )
+                    print(f"trilha de direcionamento gravada: {args.trilha}")
             else:
                 if not artefatos:
                     print("erro: descoberta exige --etapa ou --respostas das etapas anteriores",

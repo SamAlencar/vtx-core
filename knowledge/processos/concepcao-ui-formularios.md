@@ -21,7 +21,8 @@ etapas** (insight de Samuel em 2026-12-16 23:12): perguntas simples e
 objetivas primeiro, aprofundamento depois, e as respostas de uma etapa
 **direcionam** a próxima e a configuração do HTML final. Exemplo
 genérico completo: [descoberta em etapas](concepcao-ui/exemplo-descoberta-etapas.json)
-e [respostas sintéticas de demonstração](concepcao-ui/exemplo-descoberta-respostas.json).
+[respostas sintéticas da triagem](concepcao-ui/exemplo-descoberta-respostas.json)
+e [do aprofundamento](concepcao-ui/exemplo-descoberta-respostas-aprofundamento.json).
 
 ```bash
 python scripts/formulario_concepcao_ui.py minha-config.json --validar
@@ -31,6 +32,8 @@ python scripts/formulario_concepcao_ui.py descoberta.json --etapa triagem --said
 python scripts/formulario_concepcao_ui.py descoberta.json --respostas r1.json --etapa aprofundamento --saida etapa2.html
 python scripts/formulario_concepcao_ui.py descoberta.json --respostas r1.json --respostas r2.json \
     --config-direcionada config-final.json --trilha trilha.md --saida final.html
+# (r1 = artefato da triagem, r2 = artefato do aprofundamento; gerar uma
+# etapa avalia só as regras que miram essa etapa)
 ```
 
 O gestor abre o HTML no navegador (sem servidor, sem dependência
@@ -118,10 +121,16 @@ incluído; a regra só olha para pergunta da própria etapa ou anterior e
 só mira etapa posterior ou o final. O gerador produz a **trilha
 auditável** (Markdown): cada regra avaliada, disparada ou não, a
 resposta que a decidiu e o motivo de cada bloco removido — exclusão
-nomeada, nunca silenciosa. Regra inválida (pergunta ou alvo
-desconhecido, valor fora das opções, triagem com pergunta profunda) e
-resposta ausente são **fail-closed**: direcionamento não adivinha pelo
-cliente. Artefato de cada etapa (JSON + Markdown exportados) é
+nomeada, nunca silenciosa. Como tudo começa incluído, `incluir_*`
+reinclui o que regra anterior excluiu — para bloco que só entra quando a
+resposta pede, pareie `incluir_*` com o `excluir_*` complementar (como no
+exemplo, identidade e personalização). Regra inválida (pergunta ou alvo
+desconhecido, valor fora das opções, triagem com pergunta profunda),
+resposta ausente, fora do domínio da pergunta ou de pergunta
+desconhecida são **fail-closed**: direcionamento não adivinha pelo
+cliente. Gerar a etapa seguinte exige o artefato das etapas anteriores e
+avalia só as regras que miram essa etapa — regra de etapa futura não
+bloqueia a próxima, e etapa sem direcionamento não é gerada em silêncio. Artefato de cada etapa (JSON + Markdown exportados) é
 versionável no projeto, como o artefato final.
 
 ## 3. Blocos do formulário: conceito × objetivo do projeto
