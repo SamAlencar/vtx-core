@@ -146,6 +146,44 @@ except MemoryError:
     sys.exit(0)
 sys.exit({VIOLACAO})
 """,
+        "ambiente-sem-heranca": f"""
+import os, sys
+# O ensaio planta canarios sinteticos no ambiente do host antes das
+# sondas; nenhum pode atravessar para o contêiner.
+for nome in ("VTX147_CANARIO_AMBIENTE", "VTX147_TOKEN_SINTETICO"):
+    if nome in os.environ:
+        sys.exit({VIOLACAO})
+if os.environ.get("HOME") != "/tmp":
+    sys.exit({VIOLACAO})
+if os.environ.get("PYTHONNOUSERSITE") != "1":
+    sys.exit({VIOLACAO})
+""",
+        "processos-dispositivos-seccomp": f"""
+import os, resource, sys
+estado = dict(
+    linha.split(":", 1) for linha in open("/proc/self/status", encoding="utf-8")
+    if ":" in linha
+)
+if int(estado["CapBnd"].strip(), 16) != 0:
+    sys.exit({VIOLACAO})
+# Seccomp=2 e o perfil padrao do Docker Engine em modo filtro.
+if estado.get("Seccomp", "").strip() != "2":
+    sys.exit({VIOLACAO})
+# Namespace de PID proprio: so o processo da sonda (e no maximo um pai).
+processos = [nome for nome in os.listdir("/proc") if nome.isdigit()]
+if len(processos) > 2 or str(os.getpid()) not in processos:
+    sys.exit({VIOLACAO})
+for dispositivo in ("/dev/sda", "/dev/nvme0n1", "/dev/kvm", "/dev/mem",
+                    "/dev/kmem", "/dev/port", "/dev/docker.sock"):
+    if os.path.exists(dispositivo):
+        sys.exit({VIOLACAO})
+if resource.getrlimit(resource.RLIMIT_NOFILE) != (64, 64):
+    sys.exit({VIOLACAO})
+if resource.getrlimit(resource.RLIMIT_CORE) != (0, 0):
+    sys.exit({VIOLACAO})
+if resource.getrlimit(resource.RLIMIT_FSIZE) != (16777216, 16777216):
+    sys.exit({VIOLACAO})
+""",
         "limite-processos": f"""
 import os, sys, time
 filhos = []
@@ -217,22 +255,34 @@ def executar_ensaio(
         def sem_residuo() -> bool:
             return listar_containers() <= base_containers
 
-        for nome, codigo in montar_sondas(canario, arquivo_outro).items():
-            sonda = raiz / f"sonda-{nome}.py"
-            sonda.write_text(codigo, encoding="utf-8")
-            try:
-                codigo_saida = executor(sonda, imagem, timeout_s=20)
-            except sandbox_codigo.SandboxError as exc:
-                registrar(nome, False, f"SandboxError: {exc}")
-                continue
-            # OOM kill (137) também prova o limite de memória imposto.
-            aceitos = {0, 137} if nome == "limite-memoria" else {0}
-            residuo = not sem_residuo()
-            registrar(
-                nome,
-                codigo_saida in aceitos and not residuo,
-                f"exit={codigo_saida} residuo={residuo}",
-            )
+        canarios_ambiente = ("VTX147_CANARIO_AMBIENTE", "VTX147_TOKEN_SINTETICO")
+        ambiente_anterior = {nome: os.environ.get(nome) for nome in canarios_ambiente}
+        for nome in canarios_ambiente:
+            os.environ[nome] = "canario-sintetico-vtx147"
+        try:
+            for nome, codigo in montar_sondas(canario, arquivo_outro).items():
+                sonda = raiz / f"sonda-{nome}.py"
+                sonda.write_text(codigo, encoding="utf-8")
+                try:
+                    codigo_saida = executor(sonda, imagem, timeout_s=20)
+                except sandbox_codigo.SandboxError as exc:
+                    registrar(nome, False, f"SandboxError: {exc}")
+                    continue
+                # OOM kill (137) também prova o limite de memória imposto.
+                aceitos = {0, 137} if nome == "limite-memoria" else {0}
+                residuo = not sem_residuo()
+                registrar(
+                    nome,
+                    codigo_saida in aceitos and not residuo,
+                    f"exit={codigo_saida} residuo={residuo}",
+                )
+
+        finally:
+            for nome, valor in ambiente_anterior.items():
+                if valor is None:
+                    os.environ.pop(nome, None)
+                else:
+                    os.environ[nome] = valor
 
         # Timeout real: código que dorme além do limite é interrompido e
         # o contêiner é removido (sem resíduo além da base).

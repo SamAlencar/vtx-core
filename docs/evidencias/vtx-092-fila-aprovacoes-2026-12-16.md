@@ -16,10 +16,14 @@ mesclado, publicação parcial nomeada).
 ## Entrega
 
 - Implementação: `SamAlencar/vtx-acompanhamento` PR #12, branch
-  `feat/vtx-092-fila-aprovacoes-decisoes`, HEAD
+  `feat/vtx-092-fila-aprovacoes-decisoes`, HEAD do produtor
   `6057bfab66684a1b34c19a9e5bdef92f402e9d11` sobre a main
-  `beeaec43` daquele repositório; CI `preview-and-generator-tests`
-  **success** nessa HEAD exata.
+  `beeaec43`; revisor independente sincronizou sequencialmente
+  com a main `8d9e586d` (VTX-091) gerando a HEAD final
+  `26f2c730f26153814a313827cf8d849be946c78a`, CI
+  `preview-and-generator-tests` **success** nessa HEAD exata,
+  veredito no comentário 7793745854 e merge `merged=true`
+  `c2324aec8c873b35ddf7cd313067e18527c436b8`.
 - Aba **Aprovações e decisões**: fila aguardando (decisão do gestor
   A2 e PR para aprovar) com contexto, opções, recomendação,
   prioridade, projeto, tarefa, papel solicitante e data, ordenada
@@ -48,10 +52,10 @@ mesclado, publicação parcial nomeada).
   gerador e testes Node).
 - Ruff local: não instalado neste ambiente (declarado); o CI do
   vtx-core valida lint e testes deste PR de reconciliação.
-- ROADMAP: paridade do gerador oficial conferida byte a byte
-  contra a main vigente antes da mudança e contagem 37 → 36
-  pendentes após; o revisor confere com
-  `scripts/gerar_roadmap.py` na HEAD final.
+- ROADMAP: regenerado pelo revisor com o gerador oficial
+  `scripts/gerar_roadmap.py` após sincronização com a main
+  (paridade byte a byte conferida contra a main antes da
+  mudança); contagem 37 → 36 pendentes.
 
 ## Declaração de reuso
 
@@ -71,7 +75,8 @@ código copiado de fora do repositório.
   `backlog/decisoes.yaml` e dos PRs abertos; nesta etapa, somente
   fixture sintética, como determinado no despacho.
 - Sobreposição mínima com o PR #11 da VTX-091 em `web/index.html`
-  e `web/styles.css`: sincronização sequencial do revisor, sem
-  duplicar a atividade/handoffs daquela frente.
+  e `web/styles.css`: resolvida na sincronização sequencial do
+  revisor (atividade/handoffs preservados, estilos unidos), sem
+  duplicar aquela frente.
 - O registro oficial continua sendo `decisoes.yaml` e o GitHub; a
   tela é leitura, não fonte da verdade.
