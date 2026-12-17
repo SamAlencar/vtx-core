@@ -625,10 +625,10 @@ class TestCatalogoUsoCarga(unittest.TestCase):
             classes[item["uso"]["classe"]] += 1
             cargas[item["uso"]["carga"]] += 1
         self.assertEqual(
-            classes, {"operacional": 52, "desenvolvimento": 87, "historico": 1}
+            classes, {"operacional": 53, "desenvolvimento": 87, "historico": 1}
         )
         self.assertEqual(
-            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 137}
+            cargas, {"prioritaria_enxuta": 3, "sob_demanda": 138}
         )
         self.assertEqual(
             sum(item.get("curadoria") == "pendente" for item in documentos), 11
