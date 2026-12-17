@@ -112,11 +112,11 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 11
-  status: a fazer
+  status: concluído
   entregavel: knowledge/processos/fluxos/triagem.md
   depende_de:
   - VTX-010
-  notas: Como o Orquestrador identifica o tipo de projeto, escolhe o fluxo e combina fluxos em projetos híbridos.
+  notas: 'Como o Orquestrador identifica o tipo de projeto, escolhe o fluxo e combina fluxos em projetos híbridos. Reconciliação 2026-12-17: VTX-066 já constava concluída no diário de 2026-10-11 (status efetivo; ROADMAP já a excluía), com o mestre defasado em a fazer. Entregável reverificado e lacunas fechadas (contrato triagem/entrevista sem duplicar com ficha completa e estado, reclassificação com evidência e histórico na mesma ficha, portões sem promessa de preço/prazo/escopo com prazo/orçamento só como hipótese do cliente, consentimento e minimização no registro, critérios de conclusão), com teste de contrato e evidência docs/evidencias/vtx-066-fechamento-triagem-2026-12-17.md.'
 - id: VTX-067
   titulo: 'Fluxo de projeto: sistema web / plataforma SaaS'
   fase: F1
