@@ -230,6 +230,30 @@ tarefas:
       etiqueta "precisa do Samuel", CI verde e revisão independente
       na HEAD exata. Sem A2 executado, custo, publicação, segredo ou
       dado real. Produtor não mescla nem revisa o próprio PR.
+      Endurecimento posterior em 2026-12-17 sobre a main fc6818bb
+      (parcial nomeada, status aguardando preservado): sondagem
+      sintética mostrou que o contrato conferia só a lista fixa de
+      receitas — skill nova fora do índice, comando fora do padrão
+      com citação em prosa, frontmatter duplicado, receita longa e
+      bloco de comando no README passavam. Contrato endurecido em
+      tests/test_vtx081_skills_arsenal.py (descoberta de todo o
+      conteúdo de skills/, cada bloco só com python de script
+      existente e argumentos simples, frontmatter estrito, teto de
+      tamanho, regressões sintéticas), regra registrada em
+      skills/README.md e evidência com declaração de reuso em
+      docs/evidencias/vtx-081-endurecimento-contrato-2026-12-17.md.
+      Restante inalterado: receitas de VTX-078/079/080 após a coleta
+      da VTX-076 até 2027-01-13. ROADMAP sem diff (status, título e
+      entregável inalterados; paridade pelo gerador no gate).
+      Revisor independente em 2026-12-17: sondagem sintética
+      reproduziu cerca com til/indentada, bloco HTML/indentado,
+      argumento com .. ou script futuro e script sob diretório
+      link simbólico passando; corrigidos no mesmo contrato com
+      regressões, regra espelhada no README e evidência atualizada.
+      Sincronização em união com a main pós-#674/#675 sem reversão
+      (VTX-118/VTX-152 preservadas) e, após o merge do #678 durante
+      a revisão, ressincronização em união preservando a VTX-251.
+      Restante inalterado acima.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"
