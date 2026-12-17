@@ -11,7 +11,7 @@ tarefas:
       índices/ponteiros mesclados nos destinos med-hub PR #6
       (merge 05f0ab925ff07344fd8612b91441c7783616b90c) e
       plataforma-projetos PR #11 (merge 7fa44ca01fe17df1eaf1e99fe728322e4cfbbf85).
-      Os 19 documentos internos não foram copiados. Os três .gitkeep
+      Os 23 documentos internos não foram copiados. Os três .gitkeep
       vazios classificados para descarte foram removidos neste pacote;
       teste contratual atualizado para exigir sua ausência. Manifesto,
       ponteiros, política VTX-175 e índices existentes foram reutilizados.

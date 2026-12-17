@@ -225,8 +225,8 @@ conhecido. Uma alteração acidental de um documento interno para
 A lacuna foi reproduzida com fixture sintética (reclassificação de um dos
 19 documentos internos) e fechada em `tests/test_vtx187_migracao.py`.
 
-O contrato agora exige a distribuição exata de 19 documentos internos
-(12 do med-hub e 7 da plataforma-projetos), uma única exceção pública
+O contrato agora exige a distribuição exata de 23 documentos internos
+(12 do med-hub e 11 da plataforma-projetos), uma única exceção pública
 (`conexoes.yaml`, destino e `blob_sha` exatos), e os três marcadores
 vazios com caminho, destino nulo, hash vazio e tamanho zero. Um teste
 negativo modifica uma cópia em memória do manifesto para promover um
@@ -235,12 +235,12 @@ documento de produto foi copiado, removido ou publicado.
 
 **Estado reconferido pela API:** `SamAlencar/4medco-med-hub` e
 `SamAlencar/plataforma-projetos` continuam `visibility=public`; o
-primeiro usa `main`, o segundo `master`. A migração dos 19 documentos
+primeiro usa `main`, o segundo `master`. A migração dos 23 documentos
 internos, remoção do legado e troca dos links/testes seguem bloqueadas
 até Samuel tornar ambos os destinos privados ou autorizar expressamente
 a publicação. Nenhuma dessas ações foi presumida.
 
-**Declaração de reuso:** reaproveitados o manifesto de 23 itens, o teste
+**Declaração de reuso:** reaproveitados o manifesto de 27 itens, o teste
 contratual existente, os dois README-ponteiro, os índices dos produtos,
 a evidência anterior e a política VTX-175. A única ampliação executável
 foi a allowlist de classificação e seu teste negativo sintético; sem
@@ -259,3 +259,17 @@ INDEX, evidência e frequência foram preservados. A comparação final deve
 manter `behind_by=0`; nenhuma alteração dos PRs de outras frentes foi
 editada ou removida. O status da VTX-187 não mudou e o ROADMAP continua
 validado exclusivamente pelo gerador oficial no job de qualidade.
+
+
+## Correção do inventário e do teste (17/12/2026)
+
+A primeira execução da suíte completa encontrou uma divergência real no
+próprio manifesto: quatro documentos jurídicos adicionais da
+plataforma-projetos já estavam classificados como
+`interno-aguardando-destino-privado`, mas a contagem antiga da evidência
+ainda era 19. O manifesto atual tem 27 itens: 23 internos (12 do med-hub,
+11 da plataforma-projetos), um `conexoes.yaml` já migrado e três
+`.gitkeep` descartáveis. O teste foi corrigido para refletir essa
+distribuição real; os quatro documentos jurídicos permanecem internos e
+não são publicados. A mutação sintética continua demonstrando que
+promover qualquer documento interno à classe pública faz o contrato falhar.

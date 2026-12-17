@@ -62,7 +62,7 @@ class TestVtx187Migracao(unittest.TestCase):
         self.assertEqual(
             classes,
             Counter({
-                "interno-aguardando-destino-privado": 19,
+                "interno-aguardando-destino-privado": 23,
                 "publicavel-ja-migrado": 1,
                 "descartar-na-migracao": 3,
             }),
@@ -76,7 +76,7 @@ class TestVtx187Migracao(unittest.TestCase):
             internos_por_repo,
             Counter({
                 "SamAlencar/4medco-med-hub": 12,
-                "SamAlencar/plataforma-projetos": 7,
+                "SamAlencar/plataforma-projetos": 11,
             }),
         )
         publicaveis = {
