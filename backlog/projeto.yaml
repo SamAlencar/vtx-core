@@ -2951,12 +2951,12 @@ tarefas:
   fase: F1
   area: Base de Conhecimento
   prioridade: 27
-  status: em andamento
+  status: concluído
   tamanho: M
   entregavel: knowledge/INDEX.md
   depende_de:
   - VTX-263
-  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. PR #180 integrou o primeiro incremento, mas revisão independente encontrou três bloqueios: inventário não detectava Markdown novo, não exigia intenção por documento e omitia seis destinos do roteiro transversal. PR #181 corrige: inventaria todos os Markdown em knowledge, exige metadados/intenção para documentos roteáveis ou justificativa explícita para exclusão, e cobre os seis destinos. Inventário inicial: 109 arquivos, 21 roteáveis, 88 exclusões justificadas. Status permanece em andamento até CI e revisão independente aprovados na HEAD final. Aceite: os documentos da knowledge são classificados como roteáveis com metadados e intenção no top 3 ou excluídos com justificativa; cada intenção transversal do índice encontra o destino correto e documento novo sem classificação falha.'
+  notas: 'Origem: análise do ambiente para agentes aprovada pelo Samuel em 12/12/2026. PR #180 integrou o primeiro incremento, mas revisão independente encontrou três bloqueios: inventário não detectava Markdown novo, não exigia intenção por documento e omitia seis destinos do roteiro transversal. PR #181 corrige: inventaria todos os Markdown em knowledge, exige metadados/intenção para documentos roteáveis ou justificativa explícita para exclusão, e cobre os seis destinos. Inventário inicial: 109 arquivos, 21 roteáveis, 88 exclusões justificadas. Status permanece em andamento até CI e revisão independente aprovados na HEAD final. Aceite: os documentos da knowledge são classificados como roteáveis com metadados e intenção no top 3 ou excluídos com justificativa; cada intenção transversal do índice encontra o destino correto e documento novo sem classificação falha. Reconciliação 2026-12-17: CI e revisão independente aprovados na HEAD final do PR #181 e diário de 2026-12-13 concluído; mestre reconciliado de em andamento para concluído sem apagar histórico, com evidência em docs/evidencias/vtx-265-reconciliacao-2026-12-17.md e teste tests/test_vtx265_reconciliacao.py.'
 - id: VTX-266
   titulo: 'Catálogo coringa auditável de repositórios e recursos'
   fase: F12
@@ -3485,7 +3485,6 @@ tarefas:
     concluída após aceite registrado: gate aprovado nos três módulos (98,96%,
     81,76% e 98,70%), testes de fronteira acima/abaixo de 80% e workflow #1896
     com 18/18 jobs na HEAD avaliada do PR #351, já mesclado.
-
 - id: VTX-304
   titulo: Canal de decisões — schema e validador de pedido e registro
   fase: F11
