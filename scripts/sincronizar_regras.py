@@ -23,6 +23,7 @@ arquivos ausentes não geram backup. Nenhum outro arquivo do cliente é tocado.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import sys
@@ -263,6 +264,19 @@ def _resolver(caminho: Path) -> Path | None:
         return None
 
 
+def _sem_escrita(caminho: Path, modo: int, *, diretorio: bool = False) -> bool:
+    """Sem escrita pelo modo ou pelo acesso efetivo (dono/grupo/outros).
+
+    O modo pega o somente-leitura mesmo rodando como root (que escreveria
+    apesar do 0o444); o acesso efetivo pega o arquivo gravável só pelo
+    dono quando quem roda é outro usuário. Diretório também precisa de
+    execução para criar/abrir o que fica dentro dele.
+    """
+    if not modo & 0o222 or not os.access(caminho, os.W_OK):
+        return True
+    return diretorio and (not modo & 0o111 or not os.access(caminho, os.X_OK))
+
+
 def validar_destino(destino: Path) -> str | None:
     """Valida o diretório sem permitir escrita fora do repositório do cliente.
 
@@ -274,10 +288,18 @@ def validar_destino(destino: Path) -> str | None:
     único link: hardlink escreveria no inode compartilhado fora do destino,
     e diretório/FIFO/outro tipo derrubava a cópia no meio, com escrita
     parcial e traceback. Componente pai existente que não é diretório
-    também recusa antes de qualquer escrita.
+    também recusa antes de qualquer escrita. Follow-up do mesmo mecanismo
+    (2026-12-17): o caminho de backup das divergências
+    (.vtx/backups/sincronizacao) segue a mesma regra — link simbólico em
+    qualquer componente, mesmo interno, faria o backup escrever fora dos
+    caminhos geridos — e arquivo gerido, diretório pai ou componente de
+    backup sem permissão de escrita recusa no pré-voo, em vez de derrubar
+    a cópia no meio com escrita parcial.
     """
     if not destino.is_dir():
         return "destino não é diretório"
+    if _sem_escrita(destino, destino.stat().st_mode):
+        return "destino sem permissão de escrita"
     if destino == RAIZ or RAIZ in destino.parents:
         return "destino está dentro do vtx-core"
     fora = []
@@ -303,12 +325,33 @@ def validar_destino(destino: Path) -> str | None:
             if indice < len(partes) - 1:
                 if not atual.is_dir():
                     return f"componente do caminho gerido não é diretório: {rel}"
+                if _sem_escrita(atual, estado.st_mode, diretorio=True):
+                    return f"diretório do caminho gerido sem permissão de escrita: {rel}"
             elif not atual.is_file():
                 return f"caminho gerido existente não é arquivo regular: {rel}"
             elif estado.st_nlink > 1:
                 return f"caminho gerido com hardlink (inode compartilhado): {rel}"
+            elif _sem_escrita(atual, estado.st_mode):
+                return f"caminho gerido sem permissão de escrita: {rel}"
     if fora:
         return f"caminho fora do destino por link simbólico: {', '.join(fora)}"
+    # O backup das divergências também não pode seguir link: componente de
+    # .vtx/backups/sincronizacao como link simbólico (mesmo interno) faria a
+    # sincronização criar/escrever fora dos caminhos geridos do cliente.
+    atual = destino
+    for parte in (".vtx", "backups", "sincronizacao"):
+        atual = atual / parte
+        if atual.is_symlink():
+            return "caminho de backup com link simbólico: .vtx/backups/sincronizacao"
+        if atual.exists() and not atual.is_dir():
+            return "caminho de backup não é diretório: .vtx/backups/sincronizacao"
+        if atual.exists() and _sem_escrita(
+            atual, atual.stat().st_mode, diretorio=True
+        ):
+            return (
+                "caminho de backup sem permissão de escrita: "
+                ".vtx/backups/sincronizacao"
+            )
     return None
 
 

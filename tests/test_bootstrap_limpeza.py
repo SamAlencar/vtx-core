@@ -97,6 +97,20 @@ class TestLimpezaBootstrap(unittest.TestCase):
 
             (template / ".env").write_text("SEGREDO_SINTETICO=1\n", encoding="utf-8")
             (template / ".env.local").write_text("SEGREDO_SINTETICO=2\n", encoding="utf-8")
+            (template / ".envrc").write_text("SEGREDO_SINTETICO=4\n", encoding="utf-8")
+            (template / ".ENV").write_text("SEGREDO_SINTETICO=5\n", encoding="utf-8")
+            (template / "local.env").write_text("SEGREDO_SINTETICO=6\n", encoding="utf-8")
+            (template / ".ENVRC").write_text("SEGREDO_SINTETICO=7\n", encoding="utf-8")
+            (template / ".envrc.local").write_text(
+                "SEGREDO_SINTETICO=8\n", encoding="utf-8"
+            )
+            (template / "foo.ENV").write_text("SEGREDO_SINTETICO=9\n", encoding="utf-8")
+            (template / "local.env.example").write_text(
+                "EXEMPLO=\n", encoding="utf-8"
+            )
+            (template / ".npmrc").write_text(
+                "registry=https://exemplo.invalid/\n", encoding="utf-8"
+            )
             (template / "sub").mkdir(exist_ok=True)
             (template / "sub" / ".env.production").write_text(
                 "SEGREDO_SINTETICO=3\n", encoding="utf-8"
@@ -131,12 +145,18 @@ class TestLimpezaBootstrap(unittest.TestCase):
                 resultado.returncode, 0, resultado.stdout + resultado.stderr
             )
             for relativo in (
-                ".env", ".env.local", "sub/.env.production", "sub/.git",
+                ".env", ".env.local", ".envrc", ".ENV", "local.env",
+                ".ENVRC", ".envrc.local", "foo.ENV",
+                "sub/.env.production", "sub/.git",
                 ".venv", "atalho-fora.txt", "atalho-quebrado.txt", "fila",
             ):
                 self.assertFalse((destino / relativo).exists(), relativo)
                 self.assertFalse((destino / relativo).is_symlink(), relativo)
             self.assertTrue((destino / ".env.example").is_file())
+            self.assertTrue((destino / "local.env.example").is_file())
+            # .npmrc fica de propósito: pode ser configuração legítima de
+            # registro, sem valor local por definição do template.
+            self.assertTrue((destino / ".npmrc").is_file())
             self.assertTrue((destino / "sub" / ".env.example").is_file())
             self.assertTrue((destino / "atalho-readme.md").is_symlink())
             self.assertEqual(fora.read_text(encoding="utf-8"), "não vazar\n")
