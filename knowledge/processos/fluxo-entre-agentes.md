@@ -46,6 +46,18 @@ custo que esta etapa evita.
    primeiro e o que considera fora. Em piloto interno, o cliente
    é o Samuel; em projeto de cliente, é o cliente ou usuário
    designado por ele, nunca um agente no lugar dele.
+   O instrumento desta descoberta é o **formulário dinâmico de
+   concepção** ([guia](concepcao-ui-formularios.md),
+   `scripts/formulario_concepcao_ui.py`): configuração declarativa por
+   demanda (objetivos/público, jornada/telas-chave, identidade visual
+   fonte/cor, layout/organização, formas de exibição, navegação/menu/
+   barra lateral, ferramentas por página, conteúdo, referências,
+   expectativas e critérios de aceite visual), propostas visuais
+   comparáveis com prós/riscos e base teórica de UX ligada ao objetivo
+   do projeto. Quem preenche é o **gestor humano a partir do cliente**;
+   agente prepara configuração e propostas, nunca responde pelo
+   cliente. As respostas exportadas (JSON + Markdown) são o **artefato
+   de decisão exportado** da etapa, versionado no projeto.
 2. **Referências:** produtos, telas e padrões que o cliente traz ou
    aprova como referência de desenho e de experiência, registrados
    como artefato; referência não registrada não orienta o front.
@@ -75,6 +87,9 @@ Checklist de saída da concepção de UI:
 
 - [ ] Cliente identificado e participou da descoberta (não foi
       representado por agente)
+- [ ] Formulário dinâmico de concepção preenchido pelo gestor humano
+      com o cliente e artefato de decisão exportado (JSON + Markdown)
+      versionado no projeto
 - [ ] Expectativas, necessidades e referências registradas como
       artefato
 - [ ] Jornada e telas-chave ligadas às histórias do PRD
