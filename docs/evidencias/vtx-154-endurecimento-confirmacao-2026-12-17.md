@@ -2,8 +2,13 @@
 
 Data: 17/12/2026
 Base: `main` em `fc6625ed6daefcc5f353584796b98df6c4f5085b`, sincronizada
-em união sem reversão sobre `d378cab8` (merge do #695/VTX-252 durante a
-produção; mestre, diário, INDEX e frequência preservando a VTX-252).
+em união sem reversão sobre `d378cab8` (merge do #695/VTX-252) e depois
+sobre `e1820d47` (merges VTX-227/VTX-094), sempre preservando mestre,
+diário, INDEX e frequência das tarefas mescladas. As primeiras HEADs do
+PR ficaram vermelhas só no lint do template api
+(`no-control-regex`/`preserve-caught-error`) e no inventário de
+templates (versão 1.11.2 sem sincronizar), corrigidas pelo produtor
+antes da revisão, sem mudar a semântica.
 Produtor subagente de Devi, área disjunta VTX-154; sem duplicar os PRs
 abertos #695 (VTX-252), #696 (VTX-187), #697 (VTX-227) e #698 (VTX-094),
 os produtores VTX-302/VTX-147 desta rodada nem as frentes do ChatGPT
