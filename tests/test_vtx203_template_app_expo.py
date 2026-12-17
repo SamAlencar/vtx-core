@@ -153,6 +153,39 @@ class TestTemplateAppExpo(unittest.TestCase):
         ):
             self.assertIn(trecho, readme)
 
+    def test_gitignore_ignora_credenciais_de_assinatura(self):
+        # Build de preview EAS com credenciais locais gera estes arquivos
+        # na raiz do projeto gerado; sem padrão no .gitignore, um
+        # "git add ." commita a credencial de assinatura (fail-open).
+        padroes = {
+            linha.strip()
+            for linha in _texto(".gitignore").splitlines()
+            if linha.strip() and not linha.lstrip().startswith("#")
+        }
+        for padrao in (
+            "[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll][Ss].[Jj][Ss][Oo][Nn]",
+            "*.[Jj][Kk][Ss]",
+            "*.[Kk][Ee][Yy][Ss][Tt][Oo][Rr][Ee]",
+            "*.[Pp]8",
+            "*.[Pp]12",
+            "*.[Pp][Ff][Xx]",
+            "*.[Pp][Kk][Cc][Ss]12",
+            "*.[Mm][Oo][Bb][Ii][Ll][Ee][Pp][Rr][Oo][Vv][Ii][Ss][Ii][Oo][Nn]",
+            "*.[Pp][Rr][Oo][Vv][Ii][Ss][Ii][Oo][Nn][Pp][Rr][Oo][Ff][Ii][Ll][Ee]",
+            "[Gg][Oo][Oo][Gg][Ll][Ee]-[Ss][Ee][Rr][Vv][Ii][Cc][Ee][Ss]"
+            ".[Jj][Ss][Oo][Nn]",
+            "[Gg][Oo][Oo][Gg][Ll][Ee][Ss][Ee][Rr][Vv][Ii][Cc][Ee]"
+            "-[Ii][Nn][Ff][Oo].[Pp][Ll][Ii][Ss][Tt]",
+            "*[Ss][Ee][Rr][Vv][Ii][Cc][Ee]-[Aa][Cc][Cc][Oo][Uu][Nn][Tt]*"
+            ".[Jj][Ss][Oo][Nn]",
+        ):
+            self.assertIn(padrao, padroes)
+        # Nenhuma negação reabre credencial depois da trava.
+        self.assertFalse(
+            [linha for linha in padroes if linha.startswith("!*.")]
+        )
+        self.assertIn("credentials.json", _texto("README.md"))
+
     def test_parcial_nomeada_no_backlog_e_diario(self):
         mestre = yaml.safe_load(
             (RAIZ / "backlog" / "projeto.yaml").read_text(encoding="utf-8")
