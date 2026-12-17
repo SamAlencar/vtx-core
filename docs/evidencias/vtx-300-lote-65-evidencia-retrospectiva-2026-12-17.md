@@ -103,3 +103,8 @@ diário 2026-12-17 corrigido de `agente-produtor-vtx` (sem
 `agente-orquestrador`, proprietário da curadoria deste lote.
 Frequência do revisor registrada. VTX-300 segue parcial nomeada,
 com os 10 bloqueados intactos.
+
+Na primeira correção do revisor, a descrição da lacuna da
+frequência excedeu o limite do esquema (240 caracteres) e o
+`unittest` seguiu vermelho com 1 falha; descrição encurtada
+sem mudar o conteúdo registrado.
