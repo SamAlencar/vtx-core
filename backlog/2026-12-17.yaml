@@ -420,7 +420,31 @@ tarefas:
       mudança de status/contagem, só pelo gerador (paridade no gate
       de CI). Sem A2 executada, custo, publicação, segredo, dado
       pessoal ou mudança administrativa. Produtor não mescla nem
-      revisa o próprio PR.
+      revisa o próprio PR. Continuação em 2026-12-17 (disparo
+      pós-merge): workflow disparado pela API guardado pela HEAD
+      exata da main b2ebf6901b901967290c79a60f40c0fc6a337f0c, run
+      49983272630 com conclusão success nos quatro jobs e saída
+      sanitizada lida dos logs: SamAlencar/vtx-acompanhamento HEAD
+      0a030542e8f0ea916e424a2177122f05f1557f36, 84 commits, 0
+      achados (job 154069234209); SamAlencar/plataforma-projetos
+      HEAD 7fa44ca01fe17df1eaf1e99fe728322e4cfbbf85, 61 commits, 0
+      achados (job 154069233905); SamAlencar/4medco-med-hub HEAD
+      05f0ab925ff07344fd8612b91441c7783616b90c, 18 commits, 0
+      achados (job 154069234364); SamAlencar/painel-central HEAD
+      93a2f927ca6749dd45c326b57025b0b4620b756d, 110 commits, 0
+      achados (job 154069234200). Nenhum valor de segredo impresso
+      ou registrado e nenhum achado real a rotacionar. Relatório
+      sanitizado com declaração de reuso em
+      docs/evidencias/vtx-252-relatorio-varredura-2026-12-17.md,
+      plano atualizado e teste de contrato
+      tests/test_vtx252_relatorio_varredura.py. Parcial nomeada
+      preservada (não concluída): escopo de repositórios de
+      clientes segue decisão de Samuel e rotação de eventual
+      achado futuro é A2 dele. ROADMAP sem mudança de
+      status/contagem, só pelo gerador (paridade no gate de CI).
+      Sem A2 executada, custo, publicação, segredo, dado pessoal
+      ou mudança administrativa/de visibilidade. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-051
     titulo: "Projeto piloto: execução do fluxo completo"
     area: "Validação"
