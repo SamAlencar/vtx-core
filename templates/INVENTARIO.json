@@ -78,7 +78,7 @@
     },
     "api": {
       "diretorio": "api",
-      "versao": "1.11.1",
+      "versao": "1.11.2",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",

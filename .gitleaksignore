@@ -49,3 +49,8 @@ ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:gen
 # tempo de execução no PR dono.
 55ae7bc5f352874b62dce2f2f5a466f3da604473:tests/test_vtx187_migracao.py:generic-api-key:291
 55ae7bc5f352874b62dce2f2f5a466f3da604473:tests/test_vtx187_migracao.py:generic-api-key:297
+# exato, sem afrouxar regra alguma. Linha sincronizada em união pelo
+# revisor do PR #696: a varredura examina todas as refs e o commit
+# ee8e7a49 derrubava o gate qualidade desta branch sem o fingerprint.
+# teste do revisor final, regra generic-api-key. Fingerprint exato, sem
+# afrouxar regra alguma; fonte a montar em tempo de execução no PR dono.
