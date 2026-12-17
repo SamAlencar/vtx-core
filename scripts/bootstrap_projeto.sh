@@ -175,6 +175,7 @@ done < <(find "$DEST" -type f ! -path '*/.git/*' ! -path '*/node_modules/*' -pri
 if [[ -f "$DEST/package.json" ]]; then
   python3 - "$DEST" "$PKG_NOME" "$NOME" <<'PY'
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -196,8 +197,11 @@ if app_json.is_file():
     dados = json.loads(app_json.read_text(encoding="utf-8"))
     expo = dados.get("expo", {})
     expo["name"] = nome_exibicao
-    expo["slug"] = nome
-    expo["scheme"] = nome
+    # Slug/scheme do Expo: só minúsculas, números e hífen; o nome do
+    # pacote npm aceita "_" e ".", que aqui viram hífen.
+    slug = re.sub(r"[^a-z0-9-]+", "-", nome).strip("-")
+    expo["slug"] = slug
+    expo["scheme"] = slug
     dados["expo"] = expo
     app_json.write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 PY

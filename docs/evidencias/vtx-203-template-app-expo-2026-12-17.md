@@ -29,7 +29,9 @@ obrigatórios, inventário, scripts e versões fixadas, `app.json` sem
 projeto real, `eas.json` só preview, ausência de segredo/placeholder
 perigoso, CI, README e parcial nomeada no backlog/diário). O bootstrap
 ganhou `--tipo app-expo` no padrão dos outros esqueletos, com nome de
-pacote npm, `slug`/`scheme` em minúsculas e validação dos contratos
+pacote npm, `slug`/`scheme` saneados (minúsculas, só letras,
+números e hífen — correção da revisão independente: nome com `_`/`.`
+aceito pelo npm gerava slug/scheme inválido no Expo) e validação dos contratos
 documentais no projeto gerado.
 
 ## Inventário, catálogo e índice

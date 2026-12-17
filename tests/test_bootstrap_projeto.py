@@ -348,7 +348,7 @@ class TestBootstrapProjeto(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "demo-app"
             r = _rodar(
-                ["bash", str(SCRIPT), "--tipo", "app-expo", "Demo-App", str(dest)],
+                ["bash", str(SCRIPT), "--tipo", "app-expo", "Demo_App.v2", str(dest)],
                 cwd=str(RAIZ),
             )
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -364,15 +364,16 @@ class TestBootstrapProjeto(unittest.TestCase):
             ):
                 self.assertTrue((dest / rel).is_file(), rel)
             pkg = json.loads((dest / "package.json").read_text(encoding="utf-8"))
-            self.assertEqual(pkg["name"], "demo-app")
+            self.assertEqual(pkg["name"], "demo_app.v2")
             for script in ("lint", "typecheck", "test"):
                 self.assertIn(script, pkg["scripts"])
             lock = json.loads((dest / "package-lock.json").read_text(encoding="utf-8"))
-            self.assertEqual(lock["name"], "demo-app")
-            self.assertEqual(lock["packages"][""]["name"], "demo-app")
+            self.assertEqual(lock["name"], "demo_app.v2")
+            self.assertEqual(lock["packages"][""]["name"], "demo_app.v2")
             app = json.loads((dest / "app.json").read_text(encoding="utf-8"))["expo"]
-            self.assertEqual(app["name"], "Demo-App")
-            self.assertEqual(app["slug"], "demo-app")
+            self.assertEqual(app["name"], "Demo_App.v2")
+            self.assertEqual(app["slug"], "demo-app-v2")
+            self.assertEqual(app["scheme"], "demo-app-v2")
             self.assertNotIn("eas", app.get("extra", {}))
             eas = json.loads((dest / "eas.json").read_text(encoding="utf-8"))
             self.assertEqual(set(eas["build"]), {"preview"})
