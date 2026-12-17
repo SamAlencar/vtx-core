@@ -1584,25 +1584,29 @@ tarefas:
     responsavel: "agente-produtor-vtx"
     decisoes_a2: [A2-2026-002]
     notas: |
-      Parcial nomeada em 2026-12-16: ensaio real do sandbox contra
-      Docker Engine no CI, sem Docker local e sem pull de imagem não
-      aprovada. Workflow .github/workflows/vtx-147-ensaio-sandbox.yml
-      constrói a imagem localmente no job a partir do Python do runner
-      (docker import de rootfs mínimo) e scripts/ensaiar_sandbox_docker.py
-      roda sondas sintéticas pelo runner: canário do host, outro projeto
-      e socket do Docker inacessíveis; rede desligada; escrita restrita
-      com /tmp noexec limitado; CapEff=0 e NoNewPrivs=1; limites de
-      cgroup/memória/processos; timeout com remoção sem resíduo; digest
-      ausente falha fechado. Runner passou a aceitar ID de imagem local
-      (sem RepoDigests) executando pelo ID imutável com --pull=never.
-      Evidência em docs/evidencias/vtx-147-sandbox-2026-12-14.md (seção
-      2026-12-16) e no log do job de ensaio do PR. Pendências nomeadas:
-      imagem aprovada para uso operacional no host (Samuel), agente real
-      em worktree descartável e imposição no runtime Cursor/VS Code
-      (piloto VTX-279). VTX-147 permanece em andamento. ROADMAP somente
-      pelo gerador oficial. Sem custo, segredo, dado pessoal, publicação
-      ou deploy. Produtor não mescla.
-
+      Parcial nomeada atualizada na madrugada de 2026-12-17 (uma entrada,
+      consolidando a de 2026-12-16). Ensaio real contra Docker Engine no
+      CI, sem Docker local e sem pull: workflow
+      .github/workflows/vtx-147-ensaio-sandbox.yml constrói a imagem
+      localmente no job e scripts/ensaiar_sandbox_docker.py roda sondas
+      sintéticas pelo runner (canário/outro projeto/socket inacessíveis,
+      rede desligada, escrita restrita, CapEff=0/NoNewPrivs=1, limites
+      cgroup/memória/processos, timeout sem resíduo, digest ausente falha
+      fechado); run verde na main registrado: 49832188307, HEAD
+      c0868517, success. Reforço deste PR: ambiente do host não herdado
+      (canários plantados exigidos ausentes no contêiner), namespace de
+      PID próprio sem dispositivos do host, seccomp filtro e CapBnd=0,
+      tetos de descritores/arquivo/core dump, --log-driver=none,
+      --ipc/--cgroupns privados e ambiente mínimo explícito no runner,
+      com sondas reais novas (12 no job) e testes simulados atualizados.
+      Evidência em docs/evidencias/vtx-147-sandbox-2026-12-14.md (seções
+      2026-12-16 e 2026-12-17) e no log do job de ensaio do PR.
+      Pendências nomeadas: imagem aprovada para uso operacional no host
+      (Samuel), agente real em worktree descartável e imposição no
+      runtime Cursor/VS Code (piloto VTX-279). VTX-147 permanece em
+      andamento, não concluída. ROADMAP somente pelo gerador oficial
+      (status e contagem inalterados). Sem custo, segredo, dado pessoal,
+      publicação ou deploy. Produtor não mescla.
   - id: VTX-030
     titulo: "Estimativas e planejamento"
     area: "Base de Conhecimento"
