@@ -60,4 +60,5 @@ na mudança de visibilidade).
 ## Conclusão
 
 Com a limitação aceita por Samuel, o aceite da VTX-249 está atendido:
-**concluída com evidência**. A VTX-258, que depende dela, fica executável.
+**concluída com evidência**. A VTX-258, que dependia dela, já estava
+concluída no status efetivo (diário de 2026-12-15).
