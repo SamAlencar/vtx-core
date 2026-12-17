@@ -147,4 +147,51 @@ describe("confirmação confiável VTX-154", () => {
     await expect(confirmarUploadConfiavel(entrada, fake))
       .rejects.not.toThrow("apikey");
   });
+
+  it("variantes da resposta injetada não ecoam detalhe nem fabricam bytes", async () => {
+    // Revisão independente 2026-12-17: getter de getReader/message
+    // lançando, message não-textual, arrayBuffer() devolvendo string
+    // numérica e byteLength mentiroso passavam ou ecoavam o provedor.
+    const respostas: unknown[] = [
+      { ok: true, status: 200, body: { get getReader() { throw new Error("detalhe-fixture"); } } },
+      {
+        ok: true, status: 200,
+        body: { getReader: () => ({ read: async () => { const e = new Error("x"); Object.defineProperty(e, "message", { value: 123 }); throw e; }, cancel: async () => {} }) },
+      },
+      { ok: true, status: 200, body: null, arrayBuffer: async () => "5" },
+    ];
+    for (const resposta of respostas) {
+      const fake = (async () => resposta) as unknown as typeof fetch;
+      await expect(confirmarUploadConfiavel(entrada, fake))
+        .rejects.toThrow("não foi possível verificar o objeto no Storage");
+      await expect(confirmarUploadConfiavel(entrada, fake))
+        .rejects.not.toThrow("detalhe-fixture");
+    }
+    // Invisível na origem configurada não é normalizado para outro host.
+    let chamadas = 0;
+    const fakeContagem: typeof fetch = async () => { chamadas++; return Response.json([]); };
+    await expect(confirmarUploadConfiavel(
+      { ...entrada, supabaseUrl: "https://supa\u200bbase.invalid" }, fakeContagem,
+    )).rejects.toThrow("configuração de storage indisponível");
+    expect(chamadas).toBe(0);
+    // byteLength próprio mentiroso não dessincroniza tamanho e hash.
+    const trecho = new Uint8Array([1, 2, 3, 4, 5]);
+    Object.defineProperty(trecho, "byteLength", { value: 1 });
+    let corpoRpc = "";
+    const fakeFluxo = (async (input: unknown, init?: RequestInit) => {
+      if (String(input).includes("/storage/")) {
+        let i = 0;
+        return {
+          ok: true, status: 200,
+          body: { getReader: () => ({ read: async () => (i++ ? { done: true } : { done: false, value: trecho }), cancel: async () => {} }) },
+        };
+      }
+      corpoRpc = String(init?.body);
+      return Response.json([{ object_id: objetoId, duplicado: false }]);
+    }) as unknown as typeof fetch;
+    await confirmarUploadConfiavel(entrada, fakeFluxo);
+    const corpo = JSON.parse(corpoRpc) as Record<string, unknown>;
+    expect(corpo.p_verified_size_bytes).toBe(5);
+    expect(corpo.p_sha256).toBe(createHash("sha256").update(trecho).digest("hex"));
+  });
 });

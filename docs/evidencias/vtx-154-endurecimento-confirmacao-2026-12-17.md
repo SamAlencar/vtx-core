@@ -145,3 +145,20 @@ VTX-081 montando os dois valores em tempo de execução (valor final
 idêntico, conferido localmente), frequência do revisor registrada.
 VTX-154 segue parcial nomeada; pendência do Supabase Free inalterada,
 dono Samuel, sem cobrança nem pedido de chaves.
+
+Correção adicional do revisor da continuação (2026-12-17, mesma revisão,
+sem ampliar escopo): sondagem adversarial sintética sobre a HEAD com o
+gate verde reproduziu variantes do mesmo mecanismo — getter de
+`getReader` ou de `message` lançando ecoava detalhe do provedor,
+`message` não textual derrubava a normalização, `arrayBuffer()`
+injetado devolvendo string numérica fabricava bytes, `byteLength`
+próprio mentiroso dessincronizava tamanho e SHA-256 enviados à RPC e
+invisível na URL configurada era normalizado para outro host.
+Correção no mesmo módulo: `getReader` lido uma única vez dentro da
+normalização, mensagem conhecida lida com tipo conferido e relançada
+como erro novo, `arrayBuffer()` só aceito como `ArrayBuffer` de
+verdade, trecho copiado antes de medir/hashear e origem/chave só em
+ASCII imprimível; regressão sintética nova no Vitest e sonda local em
+Node 24 verde, com o fluxo legítimo (inclusive loopback) preservado.
+VTX-154 segue parcial nomeada; pendência do Supabase Free inalterada,
+dono Samuel, sem cobrança nem pedido de chaves.

@@ -24,9 +24,12 @@ const CONTENT_TYPE = new RegExp(
 );
 
 function temEspacoOuControle(valor: string): boolean {
+  // Origem e chave legítimas são ASCII imprimível (host IDN vai em
+  // punycode; a chave service_role é JWT): invisível ou não-ASCII na
+  // configuração é recusado em vez de normalizado para outro host.
   for (let i = 0; i < valor.length; i++) {
     const codigo = valor.charCodeAt(i);
-    if (codigo <= 0x20 || codigo === 0x7f) return true;
+    if (codigo <= 0x20 || codigo > 0x7e) return true;
   }
   return false;
 }
@@ -106,11 +109,15 @@ async function medirObjeto(resposta: Response): Promise<{ sha256: string; tamanh
   const hash = createHash("sha256");
   let tamanho = 0;
   const consumir = (trecho: Uint8Array): void => {
-    tamanho += trecho.byteLength;
+    // Cópia antes de medir: byteLength próprio mentiroso ou mutação do
+    // buffer entre medir e hashear não dessincroniza tamanho e SHA-256
+    // enviados à RPC.
+    const copia = new Uint8Array(trecho);
+    tamanho += copia.byteLength;
     if (tamanho > TAMANHO_MAXIMO_OBJETO_BYTES) {
       throw new Error("objeto acima do limite do bucket não pode ser confirmado");
     }
-    hash.update(trecho);
+    hash.update(copia);
   };
   let corpo: ReadableStream<Uint8Array> | null;
   try {
@@ -118,13 +125,20 @@ async function medirObjeto(resposta: Response): Promise<{ sha256: string; tamanh
   } catch {
     throw new Error("não foi possível verificar o objeto no Storage");
   }
-  if (corpo !== null && typeof corpo === "object" && typeof corpo.getReader === "function") {
-    let leitor: ReadableStreamDefaultReader<Uint8Array>;
+  let leitor: ReadableStreamDefaultReader<Uint8Array> | null = null;
+  if (corpo !== null && typeof corpo === "object") {
     try {
-      leitor = corpo.getReader();
+      // getReader é lido uma única vez: getter que lança ou troca a
+      // função entre conferir e chamar não ecoa detalhe do provedor.
+      const getReader: unknown = corpo.getReader;
+      if (typeof getReader === "function") {
+        leitor = (getReader as () => ReadableStreamDefaultReader<Uint8Array>).call(corpo);
+      }
     } catch {
       throw new Error("não foi possível verificar o objeto no Storage");
     }
+  }
+  if (leitor !== null) {
     let falhaLeitura: unknown;
     let falhou = false;
     try {
@@ -148,17 +162,33 @@ async function medirObjeto(resposta: Response): Promise<{ sha256: string; tamanh
     if (falhou) {
       // Erro do provedor é normalizado sem ecoar detalhe nem anexar a
       // causa original, que pode conter URL ou credencial.
-      const conhecida =
-        falhaLeitura instanceof Error &&
-        (falhaLeitura.message.startsWith("objeto acima do limite") ||
-          falhaLeitura.message === "não foi possível verificar o objeto no Storage");
-      if (conhecida) throw falhaLeitura;
+      let mensagemConhecida: string | null = null;
+      try {
+        if (falhaLeitura instanceof Error && typeof falhaLeitura.message === "string") {
+          mensagemConhecida = falhaLeitura.message;
+        }
+      } catch {
+        mensagemConhecida = null;
+      }
+      if (
+        mensagemConhecida !== null &&
+        (mensagemConhecida.startsWith("objeto acima do limite") ||
+          mensagemConhecida === "não foi possível verificar o objeto no Storage")
+      ) {
+        throw new Error(mensagemConhecida);
+      }
       throw new Error("não foi possível verificar o objeto no Storage");
     }
   } else {
     let bytes: Uint8Array;
     try {
-      bytes = new Uint8Array(await resposta.arrayBuffer());
+      const buffer: unknown = await resposta.arrayBuffer();
+      // Sem esta conferência, arrayBuffer() injetado devolvendo string
+      // numérica fabricaria bytes (new Uint8Array("5") tem 5 zeros).
+      if (!(buffer instanceof ArrayBuffer)) {
+        throw new Error("não foi possível verificar o objeto no Storage");
+      }
+      bytes = new Uint8Array(buffer);
     } catch {
       throw new Error("não foi possível verificar o objeto no Storage");
     }
