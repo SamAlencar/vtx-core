@@ -56,9 +56,16 @@ _ARQUIVOS_PROIBIDOS = {
     # Também como arquivo: .git pode ser gitfile de worktree apontando
     # para o repositório do host, e .envrc carrega segredos do direnv.
     ".git",
+    ".hg",
+    ".svn",
     ".ssh",
     ".gnupg",
     ".aws",
+    ".azure",
+    ".kube",
+    ".docker",
+    ".terraform.d",
+    ".password-store",
     ".envrc",
     ".netrc",
     ".git-credentials",
@@ -118,7 +125,14 @@ def validar_worktree(worktree: Path) -> Path:
     casa = Path.home().resolve()
     if raiz == Path(raiz.anchor) or raiz == casa or raiz in casa.parents:
         raise SandboxError("worktree não pode ser a raiz nem a home do usuário")
-    if raiz.name.lower() in _DIRETORIOS_PROIBIDOS:
+    # A raiz também não pode estar dentro de diretório de credencial/VCS:
+    # montar ".config/gh" ou ".ssh/sub" exporia o mesmo conteúdo que a
+    # varredura recusa dentro da cópia.
+    partes_raiz = tuple(parte.lower() for parte in raiz.parts)
+    if any(parte in _DIRETORIOS_PROIBIDOS for parte in partes_raiz) or any(
+        partes_raiz[i : i + 2] in _CAMINHOS_PROIBIDOS
+        for i in range(len(partes_raiz) - 1)
+    ):
         raise SandboxError("worktree não pode ser diretório de credencial/VCS")
 
     def _erro_de_leitura(erro: OSError) -> None:
@@ -185,7 +199,7 @@ def validar_comando(comando: list[str]) -> list[str]:
     executavel = comando[0]
     if not executavel.startswith("/") or ".." in Path(executavel).parts:
         raise SandboxError("executável do agente deve ser caminho absoluto na imagem")
-    if Path(executavel).name in _SHELLS_PROIBIDOS:
+    if Path(executavel).name.lower() in _SHELLS_PROIBIDOS:
         raise SandboxError("shell não é comando de agente; invoque a ferramenta direta")
     return list(comando)
 

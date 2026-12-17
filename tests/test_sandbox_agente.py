@@ -163,6 +163,28 @@ class TestSandboxAgente(unittest.TestCase):
             sandbox_agente.validar_worktree(copia)
         docker.assert_not_called()
 
+    def test_recusa_raiz_dentro_de_credencial_e_shell_com_caixa(self):
+        # Correção do revisor: a raiz da cópia dentro de diretório de
+        # credencial/VCS (".config/gh", ".ssh/sub") e shell com caixa
+        # diferente ("/bin/BASH") também falham fechado.
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for indice, relativo in enumerate((".config/gh", "x/.ssh/sub")):
+                copia = Path(self.temporary.name) / f"raiz-{indice}" / relativo
+                copia.mkdir(parents=True)
+                (copia / "config").write_text("sintetico\n", encoding="utf-8")
+                with self.subTest(relativo=relativo):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            copia = Path(self.temporary.name) / "copia-nome-proibido"
+            copia.mkdir()
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            (copia / ".kube").write_text("sintetico\n", encoding="utf-8")
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.validar_comando(["/bin/BASH", "-c", "x"])
+        docker.assert_not_called()
+
     def test_recusa_caminho_com_virgula_antes_do_docker(self):
         # Vírgula separa opções do --mount e poderia injetar um segundo src.
         copia = Path(self.temporary.name) / "copia,src=etc"
