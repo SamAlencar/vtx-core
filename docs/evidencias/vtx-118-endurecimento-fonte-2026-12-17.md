@@ -118,7 +118,6 @@ A tentativa anterior retornou HTTP 405 quando a base do PR ainda refletia `78134
 
 Após atualizar a base do PR para a main `dc860d0373b4673f30ed6fc7aa9d03003f2c0479`, o GitHub reportou `mergeable=true`. Na HEAD `e6e32b84a7987a6a41624396d3d1bb2189723051`, CI integral verde: `testes` run `50103551533` (21/21 jobs, incluindo `ci-required`) e `supply-chain` run `50103551699` (1/1 job). O registro de frequência do revisor foi atualizado para `resultado=aprovado`, `ci=verde`; a próxima HEAD só acrescenta essa reconciliação de frequência e seu teste contratual. VTX-118 permanece parcial nomeada.
 
-
 ## Reconciliação mestre/diário e frequência
 
 A reconciliação foi registrada na única entrada VTX-118 do mestre e do diário de 2026-12-17, mantendo `status: em andamento`; o diário conserva uma única entrada VTX-118 e a entrada concorrente VTX-091. A frequência do revisor foi atualizada uma única vez para `resultado=aprovado`, `ci=verde`, `desfecho_tarefa=parcial`. A HEAD de código `e6e32b84a7987a6a41624396d3d1bb2189723051` passou CI integral (testes run `50103551533`, 21/21; supply-chain run `50103551699`, 1/1). A atualização subsequente do mestre/diário e seus testes contratuais preserva o mesmo escopo e não altera código de produto nem ROADMAP.
