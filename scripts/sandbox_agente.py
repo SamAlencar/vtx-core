@@ -35,32 +35,75 @@ _MAX_BYTES_ARQUIVO = 64 * 1024 * 1024
 _TIMEOUT_MAX_S = 900
 
 # Nomes que nunca entram na cópia descartável (falha fechada, §4 do guia).
-_DIRETORIOS_PROIBIDOS = {".git", ".ssh", ".gnupg", ".aws"}
+# Comparação sempre em minúsculas: ".GIT/config" ou ".AWS/credentials"
+# expõem o mesmo conteúdo que ".git"/".aws" numa cópia montada.
+_DIRETORIOS_PROIBIDOS = {
+    ".git",
+    ".hg",
+    ".svn",
+    ".ssh",
+    ".gnupg",
+    ".aws",
+    ".azure",
+    ".kube",
+    ".docker",
+    ".terraform.d",
+    ".password-store",
+}
+# Diretórios de credencial sob ".config" (ex.: token do gh/gcloud).
+_CAMINHOS_PROIBIDOS = {(".config", "gh"), (".config", "gcloud"), (".config", "hub")}
 _ARQUIVOS_PROIBIDOS = {
     # Também como arquivo: .git pode ser gitfile de worktree apontando
     # para o repositório do host, e .envrc carrega segredos do direnv.
     ".git",
+    ".hg",
+    ".svn",
     ".ssh",
     ".gnupg",
     ".aws",
+    ".azure",
+    ".kube",
+    ".docker",
+    ".terraform.d",
+    ".password-store",
     ".envrc",
     ".netrc",
     ".git-credentials",
     ".npmrc",
     ".pypirc",
+    "credentials",
     "credentials.json",
+    ".pgpass",
+    ".my.cnf",
+    ".boto",
+    ".s3cfg",
+    ".vault-token",
+    ".terraformrc",
     "id_rsa",
     "id_ed25519",
     "id_ecdsa",
     "id_dsa",
 }
-_SUFIXOS_PROIBIDOS = (".pem", ".key", ".p12", ".pfx")
+_SUFIXOS_PROIBIDOS = (
+    ".pem",
+    ".key",
+    ".p12",
+    ".pfx",
+    ".ppk",
+    ".kdbx",
+    ".keystore",
+    ".jks",
+    ".tfstate",
+    ".tfstate.backup",
+    # Arquivo de ambiente com qualquer prefixo: "prod.env", "app.env.local".
+    ".env",
+)
 _SHELLS_PROIBIDOS = {"sh", "bash", "zsh", "fish", "dash", "ash", "ksh", "csh", "tcsh"}
 
 
 def _nome_proibido(nome: str) -> bool:
     minusculo = nome.lower()
-    if minusculo == ".env" or minusculo.startswith(".env."):
+    if minusculo == ".env" or minusculo.startswith(".env.") or ".env." in minusculo:
         return True
     if minusculo in _ARQUIVOS_PROIBIDOS:
         return True
@@ -82,15 +125,45 @@ def validar_worktree(worktree: Path) -> Path:
     casa = Path.home().resolve()
     if raiz == Path(raiz.anchor) or raiz == casa or raiz in casa.parents:
         raise SandboxError("worktree não pode ser a raiz nem a home do usuário")
+    # A raiz também não pode estar dentro de diretório de credencial/VCS:
+    # montar ".config/gh" ou ".ssh/sub" exporia o mesmo conteúdo que a
+    # varredura recusa dentro da cópia.
+    partes_raiz = tuple(parte.lower() for parte in raiz.parts)
+    if any(parte in _DIRETORIOS_PROIBIDOS for parte in partes_raiz) or any(
+        partes_raiz[i : i + 2] in _CAMINHOS_PROIBIDOS
+        for i in range(len(partes_raiz) - 1)
+    ):
+        raise SandboxError("worktree não pode ser diretório de credencial/VCS")
+
+    def _erro_de_leitura(erro: OSError) -> None:
+        # Sem isto o os.walk pula em silêncio diretório ilegível e a
+        # validação aprova conteúdo que nunca conferiu (fail-open).
+        raise SandboxError("cópia descartável ilegível durante a validação") from erro
 
     arquivos = 0
+    diretorios = 0
     bytes_total = 0
-    for diretorio, subdiretorios, nomes in os.walk(raiz, followlinks=False):
+    for diretorio, subdiretorios, nomes in os.walk(
+        raiz, followlinks=False, onerror=_erro_de_leitura
+    ):
         base = Path(diretorio)
         for nome in list(subdiretorios):
             caminho = base / nome
-            if nome in _DIRETORIOS_PROIBIDOS:
+            diretorios += 1
+            if diretorios > _MAX_ARQUIVOS:
+                raise SandboxError("cópia descartável acima dos limites de tamanho")
+            if nome.lower() in _DIRETORIOS_PROIBIDOS:
                 raise SandboxError(f"diretório proibido na cópia descartável: {nome}")
+            relativo = tuple(
+                parte.lower() for parte in caminho.relative_to(raiz).parts
+            )
+            if any(
+                relativo[i : i + 2] in _CAMINHOS_PROIBIDOS
+                for i in range(len(relativo) - 1)
+            ):
+                raise SandboxError(
+                    f"diretório de credencial na cópia descartável: {nome}"
+                )
             if caminho.is_symlink() or not caminho.is_dir():
                 raise SandboxError("symlink ou arquivo especial na cópia descartável")
         for nome in nomes:
@@ -126,7 +199,7 @@ def validar_comando(comando: list[str]) -> list[str]:
     executavel = comando[0]
     if not executavel.startswith("/") or ".." in Path(executavel).parts:
         raise SandboxError("executável do agente deve ser caminho absoluto na imagem")
-    if Path(executavel).name in _SHELLS_PROIBIDOS:
+    if Path(executavel).name.lower() in _SHELLS_PROIBIDOS:
         raise SandboxError("shell não é comando de agente; invoque a ferramenta direta")
     return list(comando)
 

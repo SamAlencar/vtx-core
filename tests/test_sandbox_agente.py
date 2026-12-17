@@ -123,6 +123,68 @@ class TestSandboxAgente(unittest.TestCase):
                         sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
         docker.assert_not_called()
 
+    def test_recusa_credencial_por_caixa_e_nome_conhecido_antes_do_docker(self):
+        # Endurecimento: caixa diferente não pode esconder diretório de
+        # credencial/VCS, e nomes conhecidos de segredo falham fechado.
+        relativos = (
+            ".GIT/config",
+            ".AWS/credentials",
+            ".Ssh/config",
+            ".kube/config",
+            ".docker/config.json",
+            ".hg/hgrc",
+            ".config/gh/hosts.yml",
+            ".config/gcloud/credentials.db",
+            "prod.env",
+            "app.env.local",
+            ".pgpass",
+            ".vault-token",
+            "credentials",
+            "chave.kdbx",
+            "estado.tfstate",
+        )
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for indice, relativo in enumerate(relativos):
+                copia = Path(self.temporary.name) / f"copia-cred-{indice}"
+                alvo = copia / relativo
+                alvo.parent.mkdir(parents=True)
+                (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+                alvo.write_text("sintetico\n", encoding="utf-8")
+                with self.subTest(relativo=relativo):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            # .config de ferramenta sem credencial continua permitido.
+            copia = Path(self.temporary.name) / "copia-config-ok"
+            (copia / ".config" / "ferramenta").mkdir(parents=True)
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            (copia / ".config" / "ferramenta" / "config.toml").write_text(
+                "x = 1\n", encoding="utf-8"
+            )
+            sandbox_agente.validar_worktree(copia)
+        docker.assert_not_called()
+
+    def test_recusa_raiz_dentro_de_credencial_e_shell_com_caixa(self):
+        # Correção do revisor: a raiz da cópia dentro de diretório de
+        # credencial/VCS (".config/gh", ".ssh/sub") e shell com caixa
+        # diferente ("/bin/BASH") também falham fechado.
+        with patch("sandbox_codigo.subprocess.run") as docker:
+            for indice, relativo in enumerate((".config/gh", "x/.ssh/sub")):
+                copia = Path(self.temporary.name) / f"raiz-{indice}" / relativo
+                copia.mkdir(parents=True)
+                (copia / "config").write_text("sintetico\n", encoding="utf-8")
+                with self.subTest(relativo=relativo):
+                    with self.assertRaises(sandbox_codigo.SandboxError):
+                        sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            copia = Path(self.temporary.name) / "copia-nome-proibido"
+            copia.mkdir()
+            (copia / "agente.py").write_text("print(1)\n", encoding="utf-8")
+            (copia / ".kube").write_text("sintetico\n", encoding="utf-8")
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.executar_agente(copia, DIGEST, COMANDO)
+            with self.assertRaises(sandbox_codigo.SandboxError):
+                sandbox_agente.validar_comando(["/bin/BASH", "-c", "x"])
+        docker.assert_not_called()
+
     def test_recusa_caminho_com_virgula_antes_do_docker(self):
         # Vírgula separa opções do --mount e poderia injetar um segundo src.
         copia = Path(self.temporary.name) / "copia,src=etc"
