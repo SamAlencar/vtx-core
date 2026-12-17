@@ -119,6 +119,13 @@ arquivo do modelo excetuadas), URL com espaço interno recusada e
 padrões de promessa ampliados. Regressões sintéticas no mesmo teste;
 modelo íntegro continua passando; ruff indisponível local (declarado).
 
+CI da HEAD sincronizada vermelha só em `qualidade`/Gitleaks
+(`leaks found: 1`, redigido): contaminação entre refs do JWT
+sintético de teste do primeiro commit do PR #685/VTX-302
+(`27747aea`, regra `jwt`), posterior à HEAD anterior verde deste PR;
+fingerprint exato acrescentado em `.gitleaksignore` (precedente
+#502/#507/#605/#669), sem afrouxar regra nem expor valor.
+
 ## Restante nomeado (parcial)
 
 - Samuel: liberar a VTX-158 da A2-2026-002 (gatilho de 3 clientes
