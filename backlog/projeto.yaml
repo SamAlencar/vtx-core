@@ -2124,7 +2124,7 @@ tarefas:
   prioridade: 57
   status: concluído
   entregavel: '.gitignore + .env.example + .pre-commit-config.yaml'
-  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P1 item 12. Concluída em 24/11/2026: .gitignore da raiz cobre .env/.env.* (exceto .env.example), node_modules/, dist/, *.db, *.sqlite e .venv/. .env.example na raiz. .pre-commit-config.yaml roda gitleaks v8.30.1 (igual ao job qualidade). README documenta pip install pre-commit && pre-commit install.'
+  notas: 'Depende do tek-team (SamAlencar/tek-team) concluir TT-096 e TT-100 a TT-103; o Tek avisa quando estiverem prontas. Formato e exportadores são responsabilidade do tek-team; a VTX só usa, sem duplicar. Cancelada: o projeto de validação do Cursor foi substituído pelo piloto interno med-hub. Auditoria de backlog 24/11/2026 (auditoria-backlog-vtx-core.md, §5). Revisor independente do PR #780 em 2026-12-18 fechou attr(-nome url), instrução de processamento qualquer com href/*schema= e meta de destino audio/video/link/sameAs/license/canonical/mainEntityOfPage/DC.*, com regressões sintéticas sem sobrebloquear meta de descrição/tipo nem <?xml?>; parcial nomeada e restante inalterados: receitas VTX-078/079/080 após coleta VTX-076 até 2027-01-13.'
 
 - id: VTX-174
   titulo: Human-in-the-loop verificável (evidência de aprovação A2)
