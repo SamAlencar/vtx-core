@@ -124,6 +124,12 @@ Variante fora da HEAD mesclada vira follow-up nomeado: letra solta
 distinta de `x` entre grupos (ex.: `123a456a789a00`) não é ditado
 nem símbolo e segue fora — reavaliar se a superfície mudar.
 
+Ressincronização em união sem reversão sobre a main do merge do
+PR #762 (`1855947f47317d4145220477b2f956ea22c420f8`) durante a
+revisão, antes do veredito: mestre só a linha VTX-162, diário uma
+entrada `aguardando`, frequência em união com ids únicos, arquivos
+do #762 preservados, ROADMAP fora do diff.
+
 ## Limites contra sobrebloqueio
 
 Continuam aceitos: `3000 mm`, `12345.678 mm`, versão `1.2.3` (inclusive
