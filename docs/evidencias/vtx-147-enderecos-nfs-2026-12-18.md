@@ -270,3 +270,70 @@ knowledge e `ruff` local. Parcial nomeada inalterada, dono Samuel:
 imagem aprovada, agente real e runtime VTX-279. Sem
 A2/custo/publicação/segredo/dado real ou pessoal/mudança
 administrativa; só sintético. Ressincronização em união sem reversão também sobre a `main` pós-#802 (`26c864ac`), que avançou durante o CI da HEAD anterior (23/23 verde), preservando os arquivos e registros do merge.
+
+## Revisão independente rodada das 14:20 (PR #793, redespacho)
+
+HEAD despachada `a5c3464d39784b4c282f8c8857ca96e64ccaa92a`
+sobre a `main` `26c864ac4e06f547fd979dd8e13a3c9a73f64303`
+(atrás 0), etiqueta `precisa do Samuel`, 0 comentários e 0
+reviews — nenhum veredito a reconciliar ou duplicar. CI
+nessa HEAD: 20 verdes incluindo `unittest`, `lint-python` e
+`lint-markdown`, e só `qualidade`/`ci-required` vermelhos
+pelo gitleaks de histórico completo que varre todas as
+refs (mesmo quadro dos demais PRs abertos, fora deste
+diff; nenhum valor reproduzido, sem afrouxar regra nem
+tocar `.gitleaksignore` ou outros PRs). Sondagem limitada
+de variantes do mesmo mecanismo, só com sintético (68
+casos), reproduziu escapes e fechou no mesmo
+`opcoes_validas()` fail-closed: zero à esquerda em valor
+decimal (`uid=01000`, `port=02049`, `size=050%`,
+`threads=04`, `tz=0180`; octal `mode=0755`/`umask=0022`
+segue aceito), `minorversion=` fora do NFSv4 inclusive
+zero (`vers=3,minorversion=0`), `resuid=`/`resgid=` fora
+de 32 bits, overlay com `upperdir=` sem `workdir=` ou
+vice-versa, upper/work igual a um lower ou entre si e
+lower repetido, mesmo arquivo em `usrjquota=`/
+`grpjquota=`, mesmo dispositivo em `device=`/`logdev=`/
+`rtdev=`, `swidth=` não múltiplo de `sunit=`,
+`congestion_threshold=` acima de `max_background=`,
+`active_logs=` fora de 2/4/6/8/16, `fragment=` acima de
+100, `codepage=` acima de 65535, máscara octal acima de
+0777 (`umask=1777`, `fmask=7777`; `mode=1777` segue
+aceito), componente vazio ou `.` em caminho/nome
+(`subvol=/a//b`, `subvol=/a/./b`, `subvol=/a/`,
+`lowerdir=/a//b`, `fsname=./x`, `name=.`),
+`iocharset=` com separador na borda, flag desligada com
+a chave do mesmo estado (`nocheck_int` com
+`check_int_data`, `nocheck_int_data` com
+`check_int_print_mask=`) e assinatura CIFS divergente do
+`sec=` (`sign` com `sec=none`, `nosign` com
+`sec=krb5p`). Sem sobrebloqueio: octal com zero à
+esquerda, `vers=4.2,minorversion=2`, `vers=3` com
+protocolo de montagem, overlay completo ou só com lower,
+arquivo/dispositivo distinto, `sunit=8,swidth=16`,
+`active_logs=8`, `fragment=50`, `subvol=/`,
+`name=systemd`, `fsname=portal`, `codepage=65001`,
+`iocharset=iso8859-1`, `check_int` com `check_int_data`,
+`sign` com `sec=krb5p` e o mountinfo real seguem aceitos.
+Regressões sintéticas novas no mesmo teste (34 linhas
+forjadas e 10 legítimas, nos dois campos); teste do
+mountinfo verde local em árvore simulada e `py_compile`
+ok; `ruff` indisponível local declarado (lint pelo CI) e
+suíte completa a cargo do CI integral na HEAD final
+exata. Guia §4 atualizado com a regra; mestre só a nota
+da VTX-147, diário uma entrada `em andamento`, frequência
+do revisor em união com IDs únicos, ROADMAP fora do
+diff/paridade no gate qualidade. Declaração de reuso do
+revisor: skill `github_official_change` e conector
+`custom.github-vtx` consultados e úteis;
+`scripts/sandbox_agente.py`, `tests/test_sandbox_agente.py`,
+guia §4, INDEX, evidência anterior, mestre, diário e
+registro de frequência reaproveitados; nenhum template se
+aplicava, nenhuma dependência, ferramenta, fixture real
+ou segundo validador criado; lacuna procurada e não
+encontrada: catálogo canônico de opções de montagem por
+sistema de arquivos na knowledge e `ruff` local. Parcial
+nomeada inalterada, dono Samuel: imagem aprovada, agente
+real e runtime VTX-279. Sem A2/custo/publicação/segredo/
+dado real ou pessoal/mudança administrativa; só
+sintético.

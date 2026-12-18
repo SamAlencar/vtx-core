@@ -635,6 +635,33 @@ tarefas:
       união pós-#799 sem reversão, frequência do revisor em união
       (436 registros, IDs únicos). Parcial nomeada preservada,
       pendências de Samuel inalteradas.
+      Revisão rodada das 14:20 (redespacho) sobre a HEAD
+      a5c3464d (atrás 0 sobre a main 26c864ac, 0
+      comentários/reviews, CI 20 verdes e só
+      qualidade/ci-required vermelhos pelo gitleaks
+      cross-branch fora do diff): escapes restantes do
+      mesmo mecanismo só com sintético (zero à esquerda
+      decimal, minorversion fora do NFSv4, resuid/resgid
+      fora de 32 bits, upperdir/workdir, mesmo
+      arquivo/dispositivo em duas chaves, swidth não
+      múltiplo de sunit, congestion acima do máximo,
+      active_logs/fragment/codepage fora da faixa,
+      máscara octal acima de 0777, componente vazio ou
+      "." em caminho/nome, iocharset com separador na
+      borda, flag desligada com a chave do mesmo estado
+      e sign/nosign divergente do sec=) fechados no
+      mesmo opcoes_validas() fail-closed, sem
+      sobrebloquear octal com zero à esquerda, overlay
+      completo ou só lower, subvol=/, name=systemd,
+      fsname=portal nem o mountinfo real; regressões
+      sintéticas novas (34 forjadas, 10 legítimas; teste
+      do mountinfo verde local em árvore simulada,
+      py_compile ok, ruff indisponível local declarado),
+      evidência e guia atualizados, frequência do
+      revisor em união com IDs únicos. Parcial nomeada
+      preservada, pendências de Samuel inalteradas; sem
+      veredito/merge enquanto o gitleaks cross-branch
+      não entrar na main.
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"

@@ -1442,6 +1442,72 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw,vers=4,mountproto=tcp\n",
             b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
             b" rw,vers=4,mountport=123\n",
+            # Revisão rodada das 14:20 (redespacho): mesmo
+            # mecanismo restante (zero à esquerda numérico,
+            # minorversion fora do NFSv4,
+            # resuid/resgid fora de 32 bits, overlay
+            # upper/work, mesmo arquivo/dispositivo em
+            # duas chaves, swidth não múltiplo de sunit,
+            # congestion acima do máximo, active_logs/
+            # fragment/codepage fora da faixa, máscara
+            # octal acima de 0777, componente vazio ou
+            # "." em caminho/nome, iocharset com separador
+            # na borda, flag desligada com a chave do
+            # mesmo estado e sign/nosign divergente do
+            # sec=), nos dois campos.
+            b"2 1 0:1 / /tmp/copia rw,uid=01000\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,port=02049\n",
+            b"2 1 0:1 / /tmp/copia rw,size=050%\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico"
+            b" sintetico rw,threads=04\n",
+            b"2 1 0:1 / /tmp/copia rw,tz=0180\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs servidor:/export"
+            b" rw,vers=3,minorversion=0\n",
+            b"2 1 0:1 / /tmp/copia rw,resuid=4294967296\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,resgid=9999999999\n",
+            b"2 1 0:1 / /tmp/copia rw,upperdir=/a\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,workdir=/b\n",
+            b"2 1 0:1 / /tmp/copia"
+            b" rw,lowerdir=/a,upperdir=/a,workdir=/c\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,lowerdir=/a,upperdir=/b,workdir=/b\n",
+            b"2 1 0:1 / /tmp/copia"
+            b" rw,lowerdir=/a:/a,upperdir=/b,workdir=/c\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,usrjquota=aquota.user,grpjquota=aquota.user\n",
+            b"2 1 0:1 / /tmp/copia rw,logdev=/dev/x,rtdev=/dev/x\n",
+            b"2 1 0:1 / /tmp/copia rw - xfs /dev/sintetico"
+            b" rw,device=/dev/x,logdev=/dev/x\n",
+            b"2 1 0:1 / /tmp/copia rw,sunit=8,swidth=12\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico"
+            b" sintetico rw,max_background=12,"
+            b"congestion_threshold=99\n",
+            b"2 1 0:1 / /tmp/copia rw,active_logs=3\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,fragment=101\n",
+            b"2 1 0:1 / /tmp/copia rw,umask=1777\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,fmask=7777\n",
+            b"2 1 0:1 / /tmp/copia rw,subvol=/a//b\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,subvol=/a/./b\n",
+            b"2 1 0:1 / /tmp/copia rw,subvol=/a/\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,lowerdir=/a//b\n",
+            b"2 1 0:1 / /tmp/copia rw,fsname=./x\n",
+            b"2 1 0:1 / /tmp/copia rw - cgroup cgroup rw,name=.\n",
+            b"2 1 0:1 / /tmp/copia rw,codepage=99999\n",
+            b"2 1 0:1 / /tmp/copia rw - vfat /dev/sintetico"
+            b" rw,iocharset=utf8-\n",
+            b"2 1 0:1 / /tmp/copia rw,nocheck_int,check_int_data\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,nocheck_int_data,check_int_print_mask=1\n",
+            b"2 1 0:1 / /tmp/copia rw,sign,sec=none\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento rw,nosign,sec=krb5p\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1830,6 +1896,44 @@ class TestSandboxAgente(unittest.TestCase):
             + b"111 1 0:5 / /tmp/fuse-nome rw,relatime"
             b" - fuse.sintetico sintetico"
             b" rw,fsname=portal,subtype=portal\n"
+            # Revisão rodada das 14:20 sem sobrebloqueio:
+            # octal com zero à esquerda, eixo NFS coerente,
+            # overlay completo ou só lower, arquivo/
+            # dispositivo distinto, faixa legítima e nome
+            # legítimo seguem aceitos.
+            + b"112 1 0:5 / /tmp/octal-legitimo rw,relatime"
+            b" - tmpfs tmpfs rw,mode=1777,umask=0022,uid=0\n"
+            + b"113 1 0:5 / /tmp/nfs-coerente rw,relatime"
+            b" - nfs4 servidor:/export"
+            b" rw,vers=4.2,minorversion=2,proto=tcp,port=2049,"
+            b"addr=servidor.exemplo\n"
+            + b"114 1 0:5 / /tmp/nfs3-montagem rw,relatime"
+            b" - nfs servidor:/export"
+            b" rw,vers=3,proto=udp,mountproto=udp,mountport=123,"
+            b"mountvers=3\n"
+            + b"115 1 0:5 / /tmp/overlay-completo rw,relatime"
+            b" - overlay overlay"
+            b" rw,lowerdir=/a:/b,upperdir=/c,workdir=/d\n"
+            + b"116 1 0:5 / /tmp/quota-distinta rw,relatime"
+            b" - ext4 /dev/sintetico"
+            b" rw,usrjquota=aquota.user,grpjquota=aquota.group,"
+            b"resuid=1000,resgid=1000\n"
+            + b"117 1 0:5 / /tmp/xfs-stripe rw,relatime"
+            b" - xfs /dev/sintetico"
+            b" rw,sunit=8,swidth=16,device=/dev/x,logdev=/dev/y,"
+            b"rtdev=/dev/z\n"
+            + b"118 1 0:5 / /tmp/f2fs-faixa2 rw,relatime"
+            b" - f2fs /dev/sintetico"
+            b" rw,active_logs=8,fragment=50,check_int,"
+            b"check_int_data\n"
+            + b"119 1 0:5 / /tmp/vfat-charset rw,relatime"
+            b" - vfat /dev/sintetico"
+            b" rw,codepage=65001,iocharset=iso8859-1\n"
+            + b"120 1 0:5 / /tmp/cifs-sign rw,relatime"
+            b" - cifs //servidor/compartilhamento"
+            b" rw,sign,sec=krb5p\n"
+            + b"121 1 0:5 / /tmp/btrfs-raiz rw,relatime"
+            b" - btrfs /dev/sintetico rw,subvol=/\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)

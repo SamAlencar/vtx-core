@@ -1472,7 +1472,8 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             )
             and all(
                 chave != "iocharset"
-                or re.fullmatch(r"[a-z][a-z0-9_-]{2,}", valor)
+                or re.fullmatch(r"[a-z][a-z0-9_-]*[a-z0-9]", valor)
+                and len(valor) >= 3
                 for chave, valor in valores.items()
             )
             # addr=/clientaddr=/mountaddr= do NFS levam
@@ -1546,7 +1547,8 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 chave
                 not in {
                     "uid", "gid", "dfltuid", "dfltgid",
-                    "backupuid", "backupgid", "user_id",
+                    "backupuid", "backupgid", "resuid", "resgid",
+                    "user_id",
                     "group_id", "cruid", "creator",
                 }
                 or (len(valor) <= 10 and int(valor) <= 4294967295)
@@ -1683,11 +1685,11 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 for chave, valor in valores.items()
             )
             and not (
-                valores.get("minorversion") not in {None, "0"}
+                "minorversion" in valores
                 and (
                     valores.get("vers")
                     in {"1.0", "2", "2.0", "2.1", "3", "3.0",
-                        "3.02", "3.1.1"}
+                        "3.02", "3.1.1", "default"}
                     or valores.get("nfsvers") in {"2", "3"}
                 )
             )
@@ -1701,6 +1703,172 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                     "mountproto" in valores
                     or "mountport" in valores
                 )
+            )
+            # Revisão rodada das 14:20 (redespacho): mesmo
+            # mecanismo restante só com sintético. Número
+            # decimal do kernel não leva zero à esquerda
+            # (uid=01000, port=02049, size=050%, threads=04
+            # passavam; octal mode=0755/umask=0022 segue
+            # aceito), máscara octal não passa de 0777
+            # (umask=1777, fmask=7777 passavam; mode=1777
+            # segue aceito), active_logs do F2FS é
+            # 2/4/6/8/16, fragment é percentual até 100 e
+            # codepage cabe em 16 bits.
+            and all(
+                chave not in chaves_valor_numerico
+                or not (
+                    len(digitos := valor.rstrip("%kKmMgG")) > 1
+                    and digitos.startswith("0")
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave not in {"threads", "tz", "time_offset"}
+                or not (
+                    len(digitos := valor.lstrip("-")) > 1
+                    and digitos.isdigit()
+                    and digitos.startswith("0")
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "umask", "fmask", "dmask", "file_mode",
+                    "dir_mode", "ptmxmode",
+                }
+                or int(valor, 8) <= 0o777
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "active_logs"
+                or valor in {"2", "4", "6", "8", "16"}
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "fragment"
+                or (len(valor) <= 3 and int(valor) <= 100)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "codepage"
+                or (len(valor) <= 5 and int(valor) <= 65535)
+                for chave, valor in valores.items()
+            )
+            # Mesmo estado em duas chaves/valores restantes:
+            # upperdir sem workdir (e vice-versa), upper ou
+            # work igual a um lower ou entre si, lower
+            # repetido, mesmo arquivo de quota de usuário e
+            # grupo, mesmo dispositivo em device/logdev/
+            # rtdev, swidth que não é múltiplo de sunit,
+            # congestion_threshold acima de max_background,
+            # flag desligada com a chave do mesmo estado
+            # (nocheck_int com check_int_data,
+            # nocheck_int_data com a máscara) e assinatura
+            # CIFS divergente do sec= (sign com sec=none,
+            # nosign com sec=krb5p/lkeyp/spkmp).
+            and ("upperdir" in valores) == ("workdir" in valores)
+            and not (
+                valores.get("upperdir") is not None
+                and valores.get("upperdir") == valores.get("workdir")
+            )
+            and not (
+                "lowerdir" in valores
+                and (
+                    len(
+                        componentes := valores["lowerdir"].split(":")
+                    )
+                    != len(set(componentes))
+                    or valores.get("upperdir") in componentes
+                    or valores.get("workdir") in componentes
+                )
+            )
+            and not (
+                valores.get("usrjquota") is not None
+                and valores.get("usrjquota")
+                == valores.get("grpjquota")
+            )
+            and len(
+                {
+                    valores[chave]
+                    for chave in ("device", "logdev", "rtdev")
+                    if chave in valores
+                }
+            )
+            == sum(
+                chave in valores
+                for chave in ("device", "logdev", "rtdev")
+            )
+            and not (
+                "sunit" in valores
+                and "swidth" in valores
+                and len(valores["sunit"]) <= 9
+                and len(valores["swidth"]) <= 9
+                and int(valores["sunit"]) >= 1
+                and int(valores["swidth"]) % int(valores["sunit"])
+            )
+            and not (
+                "max_background" in valores
+                and "congestion_threshold" in valores
+                and len(valores["max_background"]) <= 9
+                and len(valores["congestion_threshold"]) <= 9
+                and int(valores["congestion_threshold"])
+                > int(valores["max_background"])
+            )
+            and not (
+                "nocheck_int" in conjunto
+                and "check_int_data" in conjunto
+            )
+            and not (
+                "nocheck_int_data" in conjunto
+                and "check_int_print_mask" in valores
+            )
+            and not (
+                "sign" in conjunto
+                and valores.get("sec") == "none"
+            )
+            and not (
+                "nosign" in conjunto
+                and valores.get("sec") in {"krb5p", "lkeyp", "spkmp"}
+            )
+            # Componente vazio ou "." em caminho/nome é a
+            # mesma forma não canônica do ".." acima
+            # (subvol=/a//b, subvol=/a/./b, subvol=/a/,
+            # lowerdir=/a//b, fsname=./x, name=. passavam;
+            # subvol=/, lowerdir=/a:/b, name=systemd e
+            # fsname=portal seguem aceitos).
+            and all(
+                chave
+                not in {
+                    "subvol", "device", "logdev", "rtdev",
+                    "lowerdir", "upperdir", "workdir",
+                }
+                or valor == "/"
+                or all(
+                    componente not in ("", ".", "..")
+                    for caminho in valor.split(":")
+                    for componente in caminho.split("/")[1:]
+                    if caminho.startswith("/")
+                )
+                and all(
+                    componente not in ("", ".", "..")
+                    for caminho in valor.split(":")
+                    if not caminho.startswith("/")
+                    for componente in caminho.split("/")
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "snapdirname", "mds_namespace",
+                    "crush_location", "domain", "username",
+                    "aname", "uname", "fsname", "subtype",
+                    "name", "context", "fscontext",
+                    "defcontext", "rootcontext",
+                }
+                or "." not in re.split(r"[/:]", valor)
+                for chave, valor in valores.items()
             )
             and len(set(chaves)) == len(chaves)
             and all(not parte.endswith("=") for parte in partes)
