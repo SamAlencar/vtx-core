@@ -137,6 +137,15 @@ tarefas:
       lacuna acima do teto do esquema de frequência,
       corrigida pelo revisor. Parcial nomeada, pendências
       com Samuel inalteradas.
+      Continuação documental (18/12): leitura estática do
+      opcoes_validas identificou valor de opção/super-opção
+      aceitando controle cru/CR e lacuna de coerência de modo
+      quando codificada em valor. Sem patch executável ou teste
+      nesta rodada: conector GitHub-only não executa ruff/suíte.
+      Plano sintético e limites registrados em
+      docs/evidencias/vtx-147-opcoes-controle-2026-12-18.md;
+      VTX-147 segue em andamento, pendências de Samuel
+      inalteradas; ROADMAP sem edição manual.
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
