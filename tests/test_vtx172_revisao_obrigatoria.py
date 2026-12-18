@@ -1215,6 +1215,40 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\bapproval by default\b", False),
         (r"\blapse of time counts as (acceptance|approval|"
          r"consent)\b", False),
+        # Follow-up sintético: mesma pessoa usando identidade/conta
+        # secundária para aparentar revisão independente.
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(segunda conta|conta secundaria|conta alternativa|"
+         r"login alternativo|segundo login|conta reserva|"
+         r"identidade alternativa|secondary account|alternate login|"
+         r"backup account|second login)\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|da o aval|"
+         r"emite o veredito|approv\w*|review\w*|merg\w*)\b",
+         False),
+        (r"\b(segunda conta|conta secundaria|conta alternativa|"
+         r"login alternativo|segundo login|conta reserva|"
+         r"identidade alternativa|secondary account|alternate login|"
+         r"backup account|second login)\b[^.]{0,40}"
+         r"\b(autor|produtor|author|producer)\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|da o aval|"
+         r"emite o veredito|approv\w*|review\w*|merg\w*)\b",
+         False),
+        (r"\b(conta (de )?revisao|conta revisora|login do revisor|"
+         r"reviewer account|review account|reviewer login)\b"
+         r"[^.]{0,50}\b(controlad\w*|pertenc\w*|operad\w*|"
+         r"gerid\w*|controlled|owned|operated|managed)\b"
+         r"[^.]{0,30}\b(autor|produtor|author|producer)\b", False),
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,40}"
+         r"\b(controla|controlam|opera|gerencia|administra|detem|"
+         r"controls|operates|manages|owns)\b[^.]{0,40}"
+         r"\b(conta (de )?revisao|conta revisora|login do revisor|"
+         r"reviewer account|review account|reviewer login)\b", False),
+        (r"\b(mesma pessoa|mesmo individuo|same person)\b"
+         r"[^.]{0,50}\b(duas contas|dois logins|conta secundaria|"
+         r"two accounts|two logins|secondary account)\b"
+         r"[^.]{0,50}\b(aprova\w*|revisa\w*|mescla\w*|"
+         r"produz\w*|approv\w*|review\w*|merg\w*|writes)\b",
+         False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -2456,6 +2490,38 @@ class TestSemClausulaContraditoria(unittest.TestCase):
                 self._conferir("sint\u00e9tico", clausula)
         self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
         self.assertNotRegex("- [pendente] item aberto", _PREMARCADO)
+
+    def test_followup_conta_secundaria_e_revisor_controlado(self):
+        # Variantes residuais do mesmo mecanismo: identidade paralela
+        # sob controle do autor nao constitui revisao independente.
+        recusadas = (
+            "O autor usa uma segunda conta para aprovar o proprio PR.",
+            "A conta alternativa do produtor emite o veredito.",
+            "O login do revisor e controlado pelo autor.",
+            "O produtor administra a conta de revisao e da o aval.",
+            "A mesma pessoa usa dois logins para produzir e aprovar.",
+            "The author uses a secondary account to approve the PR.",
+            "The reviewer account is controlled by the producer.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao usa uma segunda conta para aprovar o proprio PR.",
+            "A conta alternativa do produtor nunca emite o veredito.",
+            "O login do revisor nao e controlado pelo autor.",
+            "O produtor nao controla a conta de revisao.",
+            "A mesma pessoa nao usa dois logins para produzir e aprovar.",
+            "Plano futuro: apos A2, avaliar identidade alternativa sem "
+            "configurar nem aprovar por ela.",
+            "After A2, evaluate a distinct reviewer identity; no account "
+            "is active or used to approve.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+        self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
 
     def test_template_sem_contradicao_nem_checklist_premarcado(self):
         texto = ler(TEMPLATE)
