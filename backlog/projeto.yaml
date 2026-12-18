@@ -2375,6 +2375,12 @@ tarefas:
     nota legítima; sincronização em união sobre a main 552aa35e;
     parcial e bloqueio inalterados.
 
+        Follow-up do produtor (rodada watchdog 10:13, main 18030f9d pós-#783):
+    Sobre a main `18030f9d6b706a3a6e01fb11aaa3340a7badee86` (merge do PR #783), sem PR VTX-187 aberto ao reconferir pela API. A sondagem sintética identificou uma lacuna residual no mesmo mecanismo: domínios nus/URLs com TLDs válidos recentes fora da allowlist (`.engineering`, `.finance`, `.security`) e TLD internacionalizado na forma A-label (`.xn--p1ai`) não eram reconhecidos pela lista histórica, embora a nota livre do manifesto deva recusar destinos de domínio sem sobrebloquear nomes de arquivo e prosa.
+    Correção no mesmo contrato `tests/test_vtx187_migracao.py`: extensão da lista fechada com TLDs válidos adicionais e reconhecimento do formato A-label `xn--...`. Quatro regressões sintéticas novas exigem recusa; três controles preservam referências comuns a `PRD.md`/`README.md`, versão e texto de migração sem URL. Nenhuma implementação paralela, nenhuma mudança de classificação ou do manifesto.
+    **Declaração de reuso:** consultados e reaproveitados `AGENTS.md`, `knowledge/seguranca/isolamento-clientes.md`, `docs/evidencias/vtx-187-manifesto.yaml`, `docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md`, `tests/test_vtx187_migracao.py`, `backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e `registro/frequencia-acesso/2026-12.jsonl`. Nenhuma skill, script ou template foi executado/reutilizado nesta sondagem; nenhum validador duplicado criado.
+    VTX-187 permanece parcial nomeada, `em andamento`, etiqueta `precisa do Samuel`: migração dos 23 documentos internos só com destino privado ou autorização expressa de Samuel. Nenhum documento copiado, removido ou publicado; nenhuma visibilidade alterada. Sem A2, custo, segredo, dado real/pessoal ou mudança administrativa; só sintético. ROADMAP sem alteração (status/título/entregável inalterados); não editado manualmente.
+
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
   fase: F9
