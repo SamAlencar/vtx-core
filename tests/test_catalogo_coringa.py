@@ -1001,6 +1001,33 @@ class TestCatalogoCoringa(unittest.TestCase):
             "security " + "answer * alfa beta",
             "security " + "answer... alfa beta",
             "resposta de seguranca > alfa beta",
+            # Revisao 12:35 lote 75: letra solta entre
+            # pontuacao colada, telefone com separador repetido/
+            # parenteses espacados/assinante entre parenteses e
+            # resposta com outro separador escapavam.
+            cpf[:3] + " (x) " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " _x_ " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " ~x~ " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " *x* " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            "11 // 98765-" + "4321",
+            "11 -- 98765-" + "4321",
+            "11 / / 98765-" + "4321",
+            "( 11 ) 98765-" + "4321",
+            "11 (98765) " + "4321",
+            "11 [98765] " + "4321",
+            "11 98765 - - " + "4321",
+            "security " + "answer # alfa beta",
+            "security " + "answer @ alfa beta",
+            "security " + "answer + alfa beta",
+            "security " + "answer _ alfa beta",
+            "security " + "answer: <alfa beta>",
+            "security " + "answer -- alfa beta",
+            "security " + "answer :: alfa beta",
+            "resposta de seguranca # alfa beta",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1118,6 +1145,13 @@ class TestCatalogoCoringa(unittest.TestCase):
             "versao 11 - 2 - 0 do documento",
             "security " + "answer > documentada no cofre",
             "security " + "answer ~ pendente de configuracao",
+            # Revisao 12:35 sem sobrebloqueio: enumeracao,
+            # data com separador repetido e prosa sem valor.
+            "enumeracao 123 (e) 456 do lote",
+            "versao 1 (x) 2 do documento",
+            "data 11 / / 12 / 2026 do registro",
+            "security " + "answer # documentada no cofre",
+            "security " + "answer -- pendente de configuracao",
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",

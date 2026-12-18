@@ -245,6 +245,18 @@ tarefas:
       nomeada aguardando preservada, etiqueta precisa do
       Samuel, trava não ativada, pendência do Samuel (A2 com
       VTX-250/VTX-227) inalterada.
+      Follow-up sintético após o PR #790: autor/produtor usando
+      segunda conta, login alternativo ou identidade paralela para
+      aprovar, conta revisora controlada pelo autor e mesma pessoa
+      usando dois logins fechados no mesmo contrato; controles
+      mantêm negação explícita e plano futuro sem sobrebloqueio.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-172-followup-conta-secundaria-2026-12-18.md.
+      Parcial nomeada aguardando, etiqueta precisa do Samuel e
+      pendência A2/identidade distinta inalteradas; nada
+      administrativo ativado. Rota GitHub API, sem clone; testes e
+      lint locais não executados, CI obrigatório na HEAD exata.
+      Correção do revisor corretor do PR #799 (rodada das 12:05): CI vermelho corrigido (cláusula inglesa de conta secundária) e variantes do mesmo mecanismo fechadas só com sintético, sincronização em união sem reversão sobre a main pós-#795; etiqueta precisa do Samuel aplicada. Parcial nomeada aguardando preservada; nada administrativo ativado.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -2028,3 +2040,22 @@ tarefas:
       andamento, não concluída.
       Ressincronização em união sem reversão sobre a main
       pós-#789, frequência ids únicos, ROADMAP fora do diff.
+      Revisão corretora independente (rodada watchdog das
+      12:35): CI integral 22/22 verde na HEAD despachada
+      `79281076`, 0 comentários/reviews, mas dirty atrás da
+      main pós-#799; sondagem sintética fechou letra solta
+      entre pontuação colada, telefone com separador repetido/
+      parênteses espaçados/assinante entre parênteses e
+      resposta de segurança com separador repetido ou
+      cerquilha/arroba/mais/sublinhado, sem sobrebloquear
+      enumeração, versão, data nem prosa sem valor (18
+      recusadas/5 legítimas novas, 2/2 testes locais,
+      py_compile ok, ruff indisponível local declarado);
+      sincronização em união sem reversão sobre a main
+      pós-#799, evidência com declaração de reuso e frequência
+      do revisor atualizados. ROADMAP fora do diff/paridade no
+      gate qualidade. Pendência inalterada: 10 bloqueados
+      intactos, exclusões dono Samuel revogar não executadas.
+      Sem A2/custo/publicação/segredo/dado real ou pessoal/
+      mudança administrativa; só sintético. VTX-300 segue
+      parcial/em andamento, não concluída.

@@ -341,8 +341,10 @@ PADROES_SENSIVEIS = [
         # valor (seta, barra, ponto e virgula, virgula, hifen,
         # parenteses/colchetes, "is:" ou nenhum) e o mesmo
         # valor sem aspas; prosa sem valor abaixo passa.
-        r"(?:\s*(?:->|=>|>>|>|\.{2,}|[:=|;,/\-\[({~*]|\bis\b\s*:?|\beh\b|\be\b)"
-        r"\s*[\[(\{\"'`]?\s*|\s+)"
+        # Revisao 12:35: separador repetido ou com cerquilha/
+        # arroba/mais/sublinhado e valor entre angulos idem.
+        r"(?:\s*(?:->|=>|>>|>|\.{2,}|[:=|;,/\-\[({~*#@+_]+|\bis\b\s*:?|\beh\b|\be\b)"
+        r"\s*[\[(<\{\"'`]?\s*|\s+)"
         r"(?!(?:documentad[ao]s?|obrigatori[ao]s?|pendentes?|"
         r"configurad[ao]s?|registrad[ao]s?|definid[ao]s?|"
         r"documented|required|mandatory|pending|configured|"
@@ -576,6 +578,31 @@ PADROES_SENSIVEIS = [
         r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ \t]"
         r"(?:9\d{4}|[2-5]\d{3})[ \t]*[./\-_:;,|~*#+=][ \t]*"
         r"\d{4}(?!\d)",
+        # Revisao 12:35 lote 75: separador repetido (colado ou
+        # espacado) apos o DDD ou no assinante, DDD entre
+        # parenteses espacados e assinante entre parenteses/
+        # colchetes sao o mesmo telefone; DDD valido no
+        # continuo e assinante canonico sao o portao, data/
+        # hora/versao e DDD invalido continuo passam.
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[ \t]*[./\-_:;,|~*#+=][ \t]*){2,}"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}(?:[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*){1,}\d{4}|[2-5]\d{3}(?:[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*){1,}\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[ \t]|(?:[ \t]*[./\-_:;,|~*#+=][ \t]*){1,})"
+        r"(?:9\d{4}|[2-5]\d{3})(?:[ \t]*[./\-_:;,|~*#+=][ \t]*){2,}"
+        r"\d{4}(?!\d)",
+        r"\(\s*\d{2}\s*\)[ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ \t]*"
+        r"(?:[./\-_:;,|~*#+=][ \t]*)?[\[(](?:9\d{4}|[2-5]\d{3})"
+        r"[\])][ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?\d{4}(?!\d)",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
@@ -736,7 +763,13 @@ def _contem_documento(texto):
                         # (enumeracao com virgula/#) segue fora.
                         r"[ \t]+|[ \t]*[A-Za-z][ \t]*|"
                         r"[ \t]+(?:[A-Za-z]|[^\w\s])[ \t]+"
-                        r"(?:(?:[A-Za-z]|[^\w\s])[ \t]+)*",
+                        r"(?:(?:[A-Za-z]|[^\w\s])[ \t]+)*|"
+                        # Revisao 12:35: letra solta entre
+                        # pontuacao colada e espacos ao redor
+                        # ("(x)", "_x_", "~x~") idem; pontuacao
+                        # colada sem espacos segue fora.
+                        r"[ \t]+(?:[^\w\s]|_)*[A-Za-z]"
+                        r"(?:[^\w\s]|_)*[ \t]+",
                         vao,
                     )
                     for vao in vaos
