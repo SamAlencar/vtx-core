@@ -24,6 +24,15 @@ reverte a transação inteira em vez de reportar sucesso. Antes só
 `materiais` tinha essa conferência, então os outros campos podiam
 divergir do snapshot aprovado em silêncio. Texto com NUL ou surrogate
 isolado é recusado na validação: não é armazenável no `jsonb` da camada.
+
+Pset compartilhado (2026-12-18): um `IfcPropertySet` pode definir vários
+elementos ao mesmo tempo (`IfcRelDefinesByProperties` com vários
+`RelatedObjects`, comum em exportação de ferramenta BIM). Editar ou
+remover esse Pset pela ocorrência de um elemento mutaria os outros em
+silêncio — fora do lote e fora da pós-condição. Antes de editar, o
+elemento é descompartilhado (sai da relação compartilhada e ganha Pset
+próprio com os valores pedidos); antes de remover, só ele sai da relação.
+Erro também não ecoa entrada inválida não armazenável.
 """
 from __future__ import annotations
 
@@ -93,6 +102,10 @@ def extrair(f, classe: str = "IfcElement") -> list[dict]:
 
 
 def _erro(gid, codigo, msg):
+    # Mesmo cuidado do diff: erro gravado na camada não ecoa GlobalId
+    # inválido não armazenável (NUL/surrogate) nem valor gigante.
+    if not (isinstance(gid, str) and len(gid) <= 64 and texto_json_valido(gid)):
+        gid = None
     return {"globalid": gid, "codigo": codigo, "mensagem": msg}
 
 
@@ -147,7 +160,8 @@ def _validar_lote(f, objetos):
         vistos.add(gid)
         desconhecidos = set(obj) - campos
         if desconhecidos:
-            erros.append(_erro(gid, "campo_desconhecido", f"campos não reconhecidos: {', '.join(sorted(map(str, desconhecidos)))}"))
+            erros.append(_erro(gid, "campo_desconhecido",
+                               f"{len(desconhecidos)} campo(s) não reconhecido(s) no lote"))
         try:
             elemento = f.by_guid(gid)
         except (RuntimeError, KeyError, TypeError, ValueError):
@@ -206,6 +220,29 @@ def _validar_lote(f, objetos):
     return preparados, erros
 
 
+def _descompartilhar_pset(e, pset) -> bool:
+    """Tira `e` das relações que definem `pset` também para outros.
+
+    Devolve True se o Pset era compartilhado (e `e` saiu da relação, sem
+    tocar nos demais definidos nem no Pset deles). Sem isto, `edit_pset`/
+    `remove_pset` na ocorrência de um elemento mutaria todos os elementos
+    que compartilham o mesmo `IfcPropertySet` — efeito fora do lote que a
+    pós-condição, que só confere os objetos pedidos, não enxerga.
+    """
+    compartilhado = False
+    for rel in list(getattr(e, "IsDefinedBy", []) or []):
+        if not rel.is_a("IfcRelDefinesByProperties"):
+            continue
+        if rel.RelatingPropertyDefinition != pset:
+            continue
+        relacionados = list(rel.RelatedObjects or [])
+        if len(relacionados) <= 1:
+            continue
+        rel.RelatedObjects = [x for x in relacionados if x != e]
+        compartilhado = True
+    return compartilhado
+
+
 def _aplicar_objeto(f, e, obj):
     atual, mudou = _objeto(e), False
     if "nome" in obj and obj["nome"] != atual["nome"]:
@@ -217,16 +254,22 @@ def _aplicar_objeto(f, e, obj):
         # snapshot aplicado, com sucesso reportado.
         for nome in atual["psets"]:
             if nome not in obj["psets"] and nome in existentes:
-                ifcopenshell.api.pset.remove_pset(
-                    f, product=e, pset=f.by_id(existentes[nome]["id"]))
+                # Pset compartilhado: remover é só sair da relação; os
+                # outros elementos mantêm o Pset intacto.
+                if not _descompartilhar_pset(e, f.by_id(existentes[nome]["id"])):
+                    ifcopenshell.api.pset.remove_pset(
+                        f, product=e, pset=f.by_id(existentes[nome]["id"]))
         for nome, props in obj["psets"].items():
             velho = atual["psets"].get(nome, {})
             novo = {**{p: None for p in velho if p not in props}, **props}
             if igual_valor(novo, velho):
                 continue
-            if nome in existentes:
+            if nome in existentes and not _descompartilhar_pset(
+                    e, f.by_id(existentes[nome]["id"])):
                 pset = f.by_id(existentes[nome]["id"])
             else:
+                # Novo ou descompartilhado: Pset próprio, sem mutar o
+                # compartilhado que segue valendo para os outros.
                 pset = ifcopenshell.api.pset.add_pset(f, product=e, name=nome)
             ifcopenshell.api.pset.edit_pset(f, pset=pset, properties=novo)
         mudou = True

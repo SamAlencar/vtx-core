@@ -164,6 +164,25 @@ class TestDiferenca(unittest.TestCase):
                 self.assertEqual(d["alterados"], [])
                 self.assertEqual(d["inalterados"], 0)
 
+    def test_erro_nao_ecoa_entrada_nao_armazenavel(self):
+        # O erro também é gravado na camada (jsonb/log): GlobalId ou nome
+        # de campo com surrogate isolado não pode quebrar o próprio erro.
+        import json
+
+        for depois in (
+            objeto("a\ud800"),
+            objeto("a", **{"cor\ud800": 1}),
+            objeto("a " * 100),
+        ):
+            with self.subTest(depois=repr(depois)[:40]):
+                d = diferenca([objeto("a")], [depois])
+                self.assertTrue(d["erros"])
+                json.dumps(d["erros"]).encode("utf-8")  # sem surrogate ecoado
+                for erro in d["erros"]:
+                    self.assertNotIn("\ud800", erro["mensagem"])
+                    self.assertTrue(
+                        erro["globalid"] is None or len(erro["globalid"]) <= 64)
+
     def test_codigos_de_erro(self):
         d = diferenca([objeto("a"), objeto("a")], [{k: v for k, v in objeto("b").items() if k != "nome"}])
         codigos = [e["codigo"] for e in d["erros"]]

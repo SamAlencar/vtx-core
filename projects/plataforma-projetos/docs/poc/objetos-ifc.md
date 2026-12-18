@@ -170,6 +170,31 @@ Nada disto fecha o aceite: o restante da parte 3 segue na §7, com donos
 (Speckle em Docker aprovado por Samuel, modelos reais do Eng
 TM-261/TM-264, validador do tek-catalog TK-032 e decisão final).
 
+## 11. Pset compartilhado e erro sem eco (2026-12-18)
+
+Auditoria adversarial sintética sobre as §§9–10 encontrou efeito fora do
+lote: um mesmo `IfcPropertySet` pode definir vários elementos
+(`IfcRelDefinesByProperties` com vários `RelatedObjects`, comum em
+exportação de ferramenta BIM). Editar ou remover esse Pset pela
+ocorrência de um elemento mutaria os outros em silêncio — fora do lote e
+fora da pós-condição da §10, que só confere os objetos pedidos.
+
+- **Descompartilhar antes de mutar:** ao editar, o elemento sai da
+  relação compartilhada e ganha Pset próprio com os valores pedidos; ao
+  remover, só ele sai da relação e os outros mantêm o Pset intacto.
+  Pset não compartilhado segue o caminho anterior (`edit_pset`/
+  `remove_pset`), sem sobrebloquear a edição legítima.
+- **Erro sem eco:** GlobalId inválido ou nome de campo desconhecido com
+  NUL/surrogate isolado (ou valor gigante) era ecoado no erro, que
+  também é gravado na camada (`jsonb`/log) e quebraria ao gravar. O erro
+  agora traz ausência/contagem, nunca a entrada inválida.
+
+Evidência:
+[vtx-152-pset-compartilhado-2026-12-18.md](../../../../docs/evidencias/vtx-152-pset-compartilhado-2026-12-18.md).
+Nada disto fecha o aceite: o restante da parte 3 segue na §7, com donos
+(Speckle em Docker aprovado por Samuel, modelos reais do Eng
+TM-261/TM-264, validador do tek-catalog TK-032 e decisão final).
+
 ## Fontes
 - IfcOpenShell `util.element` (get_psets, get_material, get_container, get_type): https://docs.ifcopenshell.org/autoapi/ifcopenshell/util/element/index.html
 - `api.pset.edit_pset` (valor `None` remove a propriedade): https://docs.ifcopenshell.org/autoapi/ifcopenshell/api/pset/edit_pset/index.html

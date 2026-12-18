@@ -310,6 +310,46 @@ class TestObjetos(unittest.TestCase):
         res = self.o.aplicar_diferenca(self.f, antes, depois)
         self.assertEqual((res["enviados"], res["alterados"], res["erros"]), (0, 0, []))
 
+    def _compartilhar_pset_p1_com_p2(self):
+        # Mesmo IfcPropertySet definindo p1 e p2 (exportação BIM comum):
+        # a relação de p1 passa a relacionar também p2.
+        rel = next(
+            r for r in self.p1.IsDefinedBy
+            if r.is_a("IfcRelDefinesByProperties")
+            and r.RelatingPropertyDefinition.Name == "Pset_WallCommon"
+        )
+        rel.RelatedObjects = list(rel.RelatedObjects) + [self.p2]
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+        return rel
+
+    def test_editar_pset_compartilhado_nao_muta_outro_elemento(self):
+        # Pset compartilhado 2026-12-18: editar pela ocorrência de p1
+        # mutava p2 em silêncio, fora do lote e da pós-condição.
+        self._compartilhar_pset_p1_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertIs(
+            objs[self.p1.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], False)
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+
+    def test_remover_pset_compartilhado_nao_muta_outro_elemento(self):
+        self._compartilhar_pset_p1_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+
     @unittest.skipUnless(TEK_MODEL.exists(), "tekto-model não clonado (só local)")
     def test_tipo_do_tek_model(self):
         tipos = self.o.extrair(ifcopenshell.open(str(TEK_MODEL)), classe="IfcElementType")

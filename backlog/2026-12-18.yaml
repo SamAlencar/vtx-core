@@ -65,3 +65,37 @@ tarefas:
       prefixo fechados no mesmo portão sem sobrebloquear prosa nem
       etiqueta distinta; sincronização em união sobre a main do
       merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
+  - id: VTX-152
+    titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
+    area: "Domínio BIM"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main 0808ffa4, rodada
+      watchdog das 01:20 de 2026-12-18; sem tocar PRs #751-#757 nem
+      frentes do ChatGPT VTX-091/118/162/187/261/302 nem produtores
+      VTX-172/250. Reverificação pela API: nenhum PR aberto da
+      VTX-152, mestre uma entrada em andamento, entregável
+      projects/plataforma-projetos/docs/poc/, diário de 2026-12-17
+      em andamento, ROADMAP listando a tarefa. Restante executável
+      sondado só com sintético e fechado no mesmo contrato: Pset
+      compartilhado entre elementos era editado/removido pela
+      ocorrência de um deles, mutando os outros fora do lote e da
+      pós-condição; agora o elemento é descompartilhado antes de
+      mutar. Erro não ecoa mais GlobalId/campo inválido não
+      armazenável. Testes puros do diff 12/12 locais; integração
+      IfcOpenShell e ruff indisponíveis local, declarados, gate é o
+      CI integral na HEAD exata. Evidência com declaração de reuso
+      em docs/evidencias/vtx-152-pset-compartilhado-2026-12-18.md,
+      poc/objetos-ifc.md §11, frequência do produtor registrada,
+      ROADMAP sem mudança de status/título/entregável (paridade no
+      gate qualidade). Pendência nomeada inalterada, com donos:
+      Speckle em Docker com imagens aprovadas por Samuel e
+      comparação That Open × Speckle, modelos reais do Eng
+      (TM-261/TM-264), validador tek-catalog (TK-032) e decisão
+      final viável/não viável. Sem A2, custo, publicação, segredo,
+      dado real ou pessoal, ou mudança administrativa; só
+      sintético. Produtor não mescla nem revisa o próprio PR;
+      branch congelada após abrir. Revisor sincroniza em união sem
+      reversão se a main avançar, aguarda CI integral na HEAD final
+      exata e dá veredito.

@@ -19,7 +19,9 @@ nem codificável em UTF-8, então aceitá-lo só adiaria a falha para depois do
 diff. Referência de snapshot completo exige `nome` (como `extrair` produz;
 omitir o nome não é edição) e `grupos` compara como conjunto, porque a
 relação de grupo não tem ordem — reordenar a lista não é mudança nem deve
-destacar o elemento no diff visual. Criação e exclusão de
+destacar o elemento no diff visual. Erro não ecoa entrada inválida
+(GlobalId ou nome de campo não armazenável vira ausência/contagem), porque
+o erro também é gravado na camada. Criação e exclusão de
 elemento aparecem como adicionados/removidos, mas não são aplicadas por
 esta camada: criar continua pelas funções de domínio.
 """
@@ -38,6 +40,11 @@ _CLASSE = re.compile(r"^Ifc[A-Za-z0-9]+$")
 
 
 def _erro(gid, codigo, msg):
+    # O erro também vai para a camada (jsonb/log): GlobalId inválido não é
+    # ecoado se não for texto armazenável e curto — um surrogate isolado
+    # ou um valor gigante no snapshot não pode quebrar o próprio erro.
+    if not (isinstance(gid, str) and len(gid) <= 64 and texto_json_valido(gid)):
+        gid = None
     return {"globalid": gid, "codigo": codigo, "mensagem": msg}
 
 
@@ -179,7 +186,10 @@ def _indexar(objetos, rotulo):
             continue
         desconhecidos = set(obj) - set(CAMPOS)
         if desconhecidos:
-            erros.append(_erro(gid, "campo_desconhecido", f"campos não reconhecidos: {', '.join(sorted(map(str, desconhecidos)))}"))
+            # Sem ecoar os nomes: chave com NUL/surrogate não é armazenável
+            # e quebraria o erro que deveria só recusar o snapshot.
+            erros.append(_erro(gid, "campo_desconhecido",
+                               f"{len(desconhecidos)} campo(s) não reconhecido(s) no snapshot {rotulo}"))
         ausentes = [c for c in CAMPOS if c not in obj]
         if ausentes:
             erros.append(_erro(gid, "campo_ausente", f"snapshot incompleto, faltam: {', '.join(ausentes)}"))
