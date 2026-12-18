@@ -87,3 +87,11 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # gate qualidade dos PRs abertos. Fingerprint exato, sem afrouxar
 # regra alguma; a fonte do PR dono deve montar o valor em tempo de
 # execucao.
+
+# Falso positivo do PR #798 (VTX-302), commit 9708afb4 do revisor
+# da rodada 12:35: linha longa da nota com o SHA completo da main
+# juntada na correcao MD018, nos dois documentos; nenhum segredo,
+# regra generic-api-key. Fingerprint exato, sem afrouxar regra
+# alguma.
+9708afb465772df7519f9bbdc4cf10700a150e63:docs/auditorias/exposicao-publica-classificacao.md:generic-api-key:500
+9708afb465772df7519f9bbdc4cf10700a150e63:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:generic-api-key:124

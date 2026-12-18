@@ -144,3 +144,46 @@ logs/artefatos). Só sintético; sem A2 executada, custo, publicação,
 segredo, dado real ou pessoal nem mudança administrativa.
 
 Declaração de reuso do revisor: reaproveitados e úteis o auditor, o contrato sintético, esta evidência, o relatório, mestre/diário, INDEX e o esquema do registro de frequência; nenhum arquivo novo além dos já no pacote; lacuna procurada e não achada além das variantes acima.
+
+## Correção do revisor independente (rodada 13:50, redespacho)
+
+Revisão corretora independente (PR #798, rodada watchdog 13:50,
+redespacho após revisores interrompidos): HEAD despachada
+`9708afb4` sobre a `main` `26c864ac` (atrás 0), 0
+comentários/reviews e etiqueta `precisa do Samuel`
+reconciliados sem duplicar veredito/merge; CI 20 verdes e
+`qualidade`/`ci-required` vermelhos só no Gitleaks (2 achados):
+a linha longa da nota da rodada 12:35 com o SHA completo da
+`main` juntada na correção MD018, nos dois documentos, é falso
+positivo sem segredo; fingerprints exatos dessa linha no
+commit despachado registrados no `.gitleaksignore`, sem
+afrouxar regra alguma. Sondagem limitada só sintética (40
+casos no contrato) reproduziu escapes restantes do mesmo
+mecanismo e fechou no mesmo auditor sem duplicar achado:
+rotação cor/ordinal/canary/shadow/direção e ano com letra
+(`api_key_red`, `api_key_third`, `api_key_canary`,
+`api_key_shadow`, `api_key_north`, `api_key_2026a`), plural
+`totps`/`otps`, `Digest` com separador `_`/`-`/`=` e
+colchete/parêntese colado, chave composta com separador
+colchete/parêntese/chave/aspa (`api<key=`, `api[key=`,
+`api'key=`), cerca de sublinhado/mais/barra no cabeçalho
+privado e referência com parênteses duplos ou segmento
+opcional após a chave, sem sobrebloquear
+`public_key_red`/`primary_key_third`/`host<key`/cabeçalho
+público/referência pública ou de host/contagem/
+`codigo_de_barras` (32 positivos exatamente um achado, 8
+controles negativos; 48 testes no arquivo, suíte local em
+árvore simulada 48/48, `py_compile`/YAML/JSONL ok, ruff
+indisponível local declarado, lint no CI). Declaração de
+reuso do revisor: reaproveitados e úteis o auditor, o
+contrato sintético, esta evidência, o relatório, mestre/diário,
+INDEX, o `.gitleaksignore` de fingerprints exatos e o esquema
+do registro de frequência; nenhum arquivo novo além dos já no
+pacote e do fingerprint; lacuna procurada e não achada além
+das variantes acima. Parcial nomeada `em andamento`
+preservada, etiqueta `precisa do Samuel` e pendências de
+Samuel inalteradas (B-09, intenção dos quatro repositórios,
+credencial de leitura de alertas com 403 como lacuna nunca
+zero e escopo de logs/artefatos). Só sintético; sem A2
+executada, custo, publicação, segredo, dado real ou pessoal
+nem mudança administrativa.

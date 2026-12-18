@@ -84,11 +84,14 @@ PADROES = {
         # Outra pontuacao colada e cerca de asterisco/igual sao a
         # mesma grafia (BEGIN*PRIVATE*KEY, BEGIN|PRIVATE|KEY,
         # *****BEGIN PRIVATE KEY*****; revisor rodada 12:35).
-        r"(?i)[-*=#~]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
+        # Cerca de sublinhado/mais/barra e a mesma grafia
+        # (___BEGIN PRIVATE KEY___, +++BEGIN PRIVATE KEY+++,
+        # ///BEGIN PRIVATE KEY///; revisor rodada 13:50).
+        r"(?i)[-*=#~_+/]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
         r"[A-Z\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]*PRIVATE"
         r"[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+KEY"
         r"(?:[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+BLOCK)?"
-        r"[-*=#~]{3,}"
+        r"[-*=#~_+/]{3,}"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -373,6 +376,9 @@ _PLURAIS = {
     # passphrases, apikeys; revisor rodada 12:35).
     "digests": "digest", "pins": "pin",
     "passphrases": "passphrase", "apikeys": "apikey",
+    # Plural de codigo de uso unico e a mesma credencial
+    # (totps, otps; revisor rodada 13:50).
+    "totps": "totp", "otps": "otp",
 }
 
 
@@ -540,6 +546,11 @@ def _chave_de_segredo(chave: str) -> bool:
         "sandbox", "qa", "hml", "fallback", "legacy", "main",
         "first", "second", "temp", "temporary", "alt",
         "alternate", "azul", "verde", "principal", "reserva",
+        # Cor/ordinal/direcao/implantacao restantes sao a mesma
+        # rotacao (api_key_red, api_key_third, api_key_canary,
+        # api_key_shadow, api_key_north; revisor rodada 13:50).
+        "red", "black", "white", "third", "fourth", "canary",
+        "shadow", "north", "south", "east", "west",
     }
     for i in range(len(segmentos) - 2):
         if segmentos[i] in _QUALIFICADORES_KEY and (
@@ -551,7 +562,8 @@ def _chave_de_segredo(chave: str) -> bool:
                 seg in _rotacao
                 or (len(seg) == 1 and seg.isalpha())
                 or bruto.isdigit()
-                or re.fullmatch(r"v\d+[a-z]?", bruto) is not None
+                or re.fullmatch(r"(?:v\d+|\d{4})[a-z]?", bruto)
+                is not None
                 for seg, bruto in zip(resto, resto_bruto)
             ):
                 return True
@@ -936,7 +948,10 @@ def contar_padroes(texto: str) -> dict[str, int]:
             # Separador \~/*/%/!/?/./$ colado e o mesmo Digest
             # (username=exemplo\response=valor; revisor 12:35).
             r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?"
-            r"[\s,;|&/+#:\\~*%!?.^$§]"
+            # Separador _/-/= e colchete/parentese colado e o
+            # mesmo Digest (username=exemplo_response=valor,
+            # username=exemplo<response=valor; revisor 13:50).
+            r"[\s,;|&/+#:\\~*%!?.^$§_\-=<>()\[\]{}]"
             r"response\s*=\s*\"?([^\"\s,]+)",
             texto,
         )
@@ -970,7 +985,11 @@ def contar_padroes(texto: str) -> dict[str, int]:
         r"([A-Za-z][A-Za-z0-9_.-]*))"
         # Referencia entre parenteses e a mesma referencia
         # ((config?.api_key) ?? literal; revisor rodada 12:35).
-        r"\)?\s*(?:\|\||\?\?|\?:|\bor\b)\s*"
+        # Parenteses duplos e segmento opcional apos a chave sao
+        # a mesma referencia (((config?.api_key)) ?? literal,
+        # config?.api_key?.valor ?? literal; revisor 13:50).
+        r"(?:\?\.[A-Za-z][A-Za-z0-9_.-]*)?\)?\)?"
+        r"\s*(?:\|\||\?\?|\?:|\bor\b)\s*"
         r"(\"[^\"]*\"|'[^']*'|`[^`]*`|§[^§]*§)",
         texto,
     ):
@@ -982,6 +1001,19 @@ def contar_padroes(texto: str) -> dict[str, int]:
             )
         ):
             _nome = "api_key"
+        elif not _chave_de_segredo(_nome):
+            # Segmento secreto intermediario com sufixo opcional
+            # generico e a mesma referencia
+            # (config?.api_key?.valor ?? literal; revisor 13:50);
+            # host/public_key intermediarios seguem livres.
+            _prefixo = _m.group(0)[: _m.start(4) - _m.start(0)]
+            if any(
+                _chave_de_segredo(_seg)
+                for _seg in re.findall(
+                    r"[A-Za-z][A-Za-z0-9_]*", _prefixo
+                )
+            ):
+                _nome = "api_key"
         _fallback_vistos.add((_m.end(), _m.group(4)))
         atribuicoes.append((_nome, _m.group(4)))
     # Cadeia env A || env B || "valor": classifica pelo primeiro elo
@@ -1079,12 +1111,16 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # Separador !/?/%/^/$/\ restante e a mesma chave composta
     # (api!key=, api$key=, backup%codes=; revisor rodada 12:35).
     atribuicoes += [
-        (re.sub(r"[·•|:;~*+#@!?%^$§]", "_", chave), valor)
+        (re.sub(r"[·•|:;~*+#@!?%^$§<>()\[\]{}']", "_", chave), valor)
         for chave, valor in re.findall(
             r"(?i)\b((?:api|private|access|signing|client|secret|auth"
             r"|backup|recovery|seed|db|admin|master|encryption|session"
             r"|tls|ssl|cert|wallet|keystore|vault)"
-            r"[·•|:;~*+#@!?%^$§](?:key|keys|code|codes|phrase|phrases"
+            # Separador colchete/parentese/chave/aspa e a mesma
+            # chave composta (api<key=, api[key=, api'key=;
+            # revisor rodada 13:50).
+            r"[·•|:;~*+#@!?%^$§<>()\[\]{}']"
+            r"(?:key|keys|code|codes|phrase|phrases"
             r"|pass|passes))"
             r"\s*[:=]\s*(\S+)",
             texto,

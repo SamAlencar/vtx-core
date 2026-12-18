@@ -3917,6 +3917,29 @@ tarefas:
     leitura de alertas com 403 como lacuna nunca zero e escopo de
     logs/artefatos). Só sintético; sem A2 executada, custo, publicação,
     segredo, dado real ou pessoal nem mudança administrativa.
+    Revisão corretora independente (PR #798, rodada watchdog 13:50,
+    redespacho): HEAD despachada 9708afb4 sobre a main 26c864ac
+    (atrás 0), 0 comentários/reviews e etiqueta precisa do Samuel
+    reconciliados sem duplicar; CI vermelho só no Gitleaks (2
+    achados, linha longa da nota 12:35 com SHA completo juntada no
+    MD018, falso positivo sem segredo), fingerprints exatos no
+    .gitleaksignore sem afrouxar regra. Sondagem limitada só
+    sintética fechou no mesmo auditor sem duplicar: rotação
+    cor/ordinal/canary/shadow/direção e ano com letra, plural
+    totps/otps, Digest com separador _/-/= e colchete/parêntese,
+    chave composta com separador colchete/parêntese/chave/aspa,
+    cerca de sublinhado/mais/barra e referência com parênteses
+    duplos ou segmento opcional após a chave, sem sobrebloquear
+    public_key_red/primary_key_third/host/cabeçalho
+    público/referência pública ou de host/contagem (32 positivos
+    exatamente um, 8 controles; 48 testes no arquivo, suíte local
+    em árvore simulada, ruff indisponível local declarado, lint no
+    CI). Parcial nomeada em andamento preservada, etiqueta precisa
+    do Samuel e pendências de Samuel inalteradas (B-09, intenção
+    dos quatro, credencial de leitura de alertas com 403 como
+    lacuna nunca zero, escopo logs/artefatos). Só sintético; sem
+    A2 executada, custo, publicação, segredo, dado real ou pessoal
+    nem mudança administrativa.
 - id: VTX-303
   titulo: 'Gate automatizado de cobertura quantitativa dos testes (80%)'
   fase: F8
