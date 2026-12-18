@@ -518,6 +518,11 @@ tarefas:
       sintéticas restantes da nota no mesmo contrato sem
       sobrebloquear nota legítima; parcial nomeada e bloqueio de
       Samuel inalterados.
+      Segunda revisão corretora do PR #773 (rodada 07:20) fechou
+      variantes sintéticas restantes da nota (pontuação de qualquer
+      alfabeto, separadores simbólicos, palavras-chave compostas,
+      documento/cartão/MAC com separador novo) sem sobrebloquear nota
+      legítima; parcial nomeada e bloqueio de Samuel inalterados.
 
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"

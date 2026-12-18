@@ -641,3 +641,36 @@ publicação. Parcial nomeada inalterada, dono Samuel: migração dos 23
 documentos internos só com destino privado ou autorização expressa
 de publicação dele. ROADMAP fora do diff, com paridade no gate
 qualidade, pois o status não mudou.
+
+## Segunda revisão corretora independente do PR #773 — rodada watchdog de 2026-12-18 07:20
+
+Sobre a HEAD `c94c32c04652a1ba1de3c771d8b3e16e28ba8335` (main
+`abd9eb0c57ac7ad99d3b48a459e2d995d46fae89`, CI 22/22 verde, sem
+comentários nem reviews), a sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes e os fechou no mesmo
+contrato: pontuação de frase de qualquer outro alfabeto (categoria Po
+a partir do armênio, mais o operador ponto) entre letras/dígitos
+separando domínio — varredura local de toda a categoria Po sem escape
+restante —, e-mail ofuscado `(a)`/`(.)`, separadores simbólicos
+novos (`»`, `*`, `@`, barra invertida e pares) com dígito no valor,
+palavras-chave compostas `api_secret`/`webhook_secret`/`signing_key`/
+`session_key`/`otp_code`/`sms_code`/`codigo_de_acesso` e
+`secret`/`chave`/`key` com valor, documento e cartão com `*`/`#`
+(só com dígito verificador/Luhn válidos) e MAC com sublinhado ou
+hífen entre grupos de quatro, sem sobrebloquear pontuação espaçada,
+contagem com vírgulas, segredo no cofre sem valor nem nota legítima
+(22 mutações novas recusadas, 6 notas legítimas novas aceitas, notas
+reais do manifesto sem bloqueio; 8/8 testes do contrato executáveis
+em árvore simulada, testes de árvore real fora da simulação,
+py_compile e YAML válidos, ruff indisponível local declarado; CI
+integral decide na HEAD final). Follow-up nomeado fora desta HEAD:
+formatos `AKID`/`LTAI`, `tan` com valor e `Digest` sem
+`Authorization`.
+
+**Reuso do revisor:** contrato, manifesto, esta evidência, mestre,
+diário e registro de frequência consultados e reaproveitados;
+nenhuma implementação duplicada, reclassificação, cópia, remoção ou
+publicação. Parcial nomeada inalterada, dono Samuel: migração dos 23
+documentos internos só com destino privado ou autorização expressa
+de publicação dele. ROADMAP fora do diff, com paridade no gate
+qualidade, pois o status não mudou.

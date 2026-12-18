@@ -2307,6 +2307,13 @@ tarefas:
     xapp-/ABIA/ACCA/dapi, documento/cartão com separador novo, MAC
     espaçado, grafia leet) fechadas no mesmo contrato sem
     sobrebloquear nota legítima; parcial e bloqueio inalterados.
+    Segunda revisão corretora do PR #773 (rodada 07:20): pontuação
+    de frase de qualquer alfabeto entre letras, (a)/(.), separadores
+    simbólicos novos, api_secret/webhook_secret/signing_key/
+    session_key/otp_code/sms_code/codigo_de_acesso e secret/chave/key
+    com valor, documento/cartão com */# e MAC com sublinhado/hífen
+    fechados no mesmo contrato sem sobrebloquear nota legítima;
+    parcial e bloqueio inalterados.
 
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor

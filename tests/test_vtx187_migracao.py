@@ -46,9 +46,10 @@ HEX40 = re.compile(r"^[0-9a-f]{40}$")
 # credencial nela é vazamento, não metadado de migração.
 NOTA_SENSIVEL = re.compile(
     r"[\w.+-]+@[\w-]+\.[\w.]+"
-    r"|[\w.+-]+\s*(?:\[at\]|\(at\)|\{at\}|<at>|\[a\s*t\]|\[a-t\]|\[arroba\]|\(arroba\)"
+    r"|[\w.+-]+\s*(?:\[at\]|\(at\)|\{at\}|<at>|\[a\s*t\]|\[a-t\]|\(a\)"
+    r"|\[arroba\]|\(arroba\)"
     r"|\{arroba\}|<arroba>|arroba|@)"
-    r"\s*[\w-]+(?:\s*(?:\.|\[\.\]|\(dot\)|\[dot\]|\{dot\}|<dot>|\[ponto\]"
+    r"\s*[\w-]+(?:\s*(?:\.|\[\.\]|\(\.\)|\(dot\)|\[dot\]|\{dot\}|<dot>|\[ponto\]"
     r"|\(ponto\)|\{ponto\}|<ponto>)"
     r"\s*[\w-]+)+"
     r"|[\w.+-]+\s+(?:at|arroba)\s+[\w-]+\s+(?:dot|ponto)\s+[\w-]+"
@@ -68,8 +69,8 @@ NOTA_SENSIVEL = re.compile(
     r"|Token\s*:\s*\S|Token\s+(?=\S*\d)\S"
     r"|(?:bearer|basic)\s*=\s*\S"
     r"|PRIVATE KEY|chave[\s_-]privada"
-    r"|\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b"
-    r"|\b[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}\b"
+    r"|\b(?:[0-9a-f]{2}[:\-_/]){5}[0-9a-f]{2}\b"
+    r"|\b[0-9a-f]{4}[.\-_][0-9a-f]{4}[.\-_][0-9a-f]{4}\b"
     r"|(?<![0-9a-f]{4} )\b[0-9a-f]{4} [0-9a-f]{4} [0-9a-f]{4}\b(?![ ][0-9a-f]{4}\b)"
     r"|\b(?:[0-9a-f]{2} ){5}[0-9a-f]{2}\b"
     r"|authorization\s*:\s*\S"
@@ -97,11 +98,15 @@ NOTA_SENSIVEL = re.compile(
     r"|passc[0o]de|[0o]tp|p[1i]n|mfa|2fa|cvv|cvc"
     r"|(?:verification|recovery|backup|auth|security)[\s_-]?code"
     r"|c[oó]digo[\s_-]?(?:de[\s_-]?)?verifica[cç][aã]o"
-    r"|(?:seed|recovery)[\s_-]?phrase|c[lI]ient[\s_-]?secret)"
+    r"|(?:seed|recovery)[\s_-]?phrase|c[lI]ient[\s_-]?secret"
+    r"|(?:api|app|shared|webhook)[\s_-]?secret|(?:signing|session)[\s_-]?key"
+    r"|(?:otp|pin|sms|email|access)[\s_-]?code"
+    r"|c[oó]digo[\s_-]?(?:sms|de[\s_-]?acesso)|secrets?|chave|key)"
     r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
     r"|(?:senhas?|passwords?|tokens?|segredos?|api[\s_.-]?key"
     r"|client[\s_-]?secret|passcode|otp|pin)"
-    r"\s*(?:\||#|\(\s*|~|;|/|>|-)\s*(?=\S*\d)\S"
+    r"\s*(?:\||#|\(\s*|~|;|/|>|-|»|›|•|·|\*|\+|@|\$|%|\^|&|!|\?|\\)"
+    r"\s*(?=\S*\d)\S"
     r"|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}"
     r"|(?<!\d)\(?\d{2}\)?[.\s]*9[.\s]?\d{4}[-.\s]?\d{4}(?!\d)"
     r"|(?<!\d)\(?\d{2}\)?[.\s]*[2-5]\d{3}[-.\s]?\d{4}(?!\d)"
@@ -123,11 +128,15 @@ NOTA_SENSIVEL = re.compile(
 # mistos só é recusado com dígito verificador válido, para não
 # sobrebloquear número comum da nota.
 _DOCUMENTO_CANDIDATO = re.compile(
-    r"\b\d{3}[ ./_:\;|+-]?\d{3}[ ./_:\;|+-]?\d{3}[ -/_:\;|+]?\d{2}\b"
-    r"|\b\d{2}[ ./_:\;|+-]?\d{3}[ ./_:\;|+-]?\d{3}[ ./_:\;|+-]?\d{4}[ -/_:\;|+]?\d{2}\b"
+    r"\b\d{3}[ ./_:\;|+#*~@\\-]?\d{3}[ ./_:\;|+#*~@\\-]?"
+    r"\d{3}[ -/_:\;|+#*~@\\]?\d{2}\b"
+    r"|\b\d{2}[ ./_:\;|+#*~@\\-]?\d{3}[ ./_:\;|+#*~@\\-]?"
+    r"\d{3}[ ./_:\;|+#*~@\\-]?\d{4}[ -/_:\;|+#*~@\\]?\d{2}\b"
 )
 # Cartão de 13 a 19 dígitos, agrupado ou contínuo, só com Luhn válido.
-_CARTAO_CANDIDATO = re.compile(r"\b\d(?:[ ./_:\;|+-]?\d){12,18}\b")
+_CARTAO_CANDIDATO = re.compile(
+    r"\b\d(?:[ ./_:\;|+#*~@\\-]?\d){12,18}\b"
+)
 # IPv4 com octetos válidos; versão de três partes não casa.
 _IPV4_CANDIDATO = re.compile(r"\b(?:\d{1,3}\s*\.\s*){3}\d{1,3}\b")
 # IPv6 (com :: ou grupo com letra a-f, para não sobrebloquear hora).
@@ -214,6 +223,19 @@ def _sem_invisiveis(texto):
         and not ("\U000e0100" <= c <= "\U000e01ef")
     )
     limpo = re.sub(r"(?<=\w)\u02d9(?=\w)", ".", limpo)
+    # Qualquer pontuação de frase de outro alfabeto (categoria Po a
+    # partir do armênio, mais o operador ponto) entre letras/dígitos
+    # também é separador disfarçado; espaçada ou ASCII (vírgula de
+    # contagem, barra de data), segue pontuação comum da nota.
+    limpo = "".join(
+        "."
+        if (unicodedata.category(c) == "Po" and ord(c) >= 0x550 or c == "\u22c5")
+        and 0 < i < len(limpo) - 1
+        and (limpo[i - 1].isalnum() or limpo[i - 1] == "_")
+        and (limpo[i + 1].isalnum() or limpo[i + 1] == "_")
+        else c
+        for i, c in enumerate(limpo)
+    )
     limpo = unicodedata.normalize("NFKC", limpo)
     limpo = limpo.replace("\u3002", ".").replace("\u2219", ".")
     # Ponto de outro alfabeto entre letras/dígitos é separador de
@@ -619,6 +641,37 @@ class TestVtx187Migracao(unittest.TestCase):
             lambda m: m["arquivos"][0].update(nota="placa aabb ccdd eeff registrada"),
             lambda m: m["arquivos"][0].update(nota="passc0de: 123456"),
             lambda m: m["arquivos"][0].update(nota="cIient_secret: " + "x9" * 6),
+            # Variantes da segunda revisão corretora do PR #773.
+            lambda m: m["arquivos"][0].update(nota="usuario@exemplo\u16eccom"),
+            lambda m: m["arquivos"][0].update(nota="usuario@exemplo\u1362com"),
+            lambda m: m["arquivos"][0].update(nota="usuario@exemplo\u166ecom"),
+            lambda m: m["arquivos"][0].update(nota="usuario@exemplo\u0964com"),
+            lambda m: m["arquivos"][0].update(nota="usuario@exemplo\u22c5com"),
+            lambda m: m["arquivos"][0].update(
+                nota="usuario (a) exemplo (.) com"
+            ),
+            lambda m: m["arquivos"][0].update(nota="senha » " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="senha * " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="senha @ " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="senha \\ " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="api_secret: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(
+                nota="webhook_secret: " + "x9" * 6
+            ),
+            lambda m: m["arquivos"][0].update(nota="signing_key: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="session_key: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="otp_code: 123456"),
+            lambda m: m["arquivos"][0].update(nota="sms_code: 123456"),
+            lambda m: m["arquivos"][0].update(nota="codigo_de_acesso: 123456"),
+            lambda m: m["arquivos"][0].update(nota="secret: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="doc 529*982*247*25"),
+            lambda m: m["arquivos"][0].update(nota="cartao 4111#1111#1111#1111"),
+            lambda m: m["arquivos"][0].update(
+                nota="placa aa_bb_cc_dd_ee_ff registrada"
+            ),
+            lambda m: m["arquivos"][0].update(
+                nota="placa aabb-ccdd-eeff registrada"
+            ),
         )
         for mutacao in mutacoes:
             alterado = deepcopy(self.manifesto)
@@ -649,6 +702,12 @@ class TestVtx187Migracao(unittest.TestCase):
             "otp no cofre sem valor na nota",
             "item \u104a outro item da lista interna",
             "senha - obrigatoria no destino",
+            "item \u1362 outro item da lista interna",
+            "senha + token no cofre sem valor",
+            "api secret guardado no cofre sem valor",
+            "otp code no cofre sem valor na nota",
+            "contagem 1,2,3 itens registrados",
+            "secret guardado no cofre sem valor",
         ):
             alterado = deepcopy(self.manifesto)
             alterado["arquivos"][0]["nota"] = nota
