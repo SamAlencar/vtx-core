@@ -206,7 +206,7 @@ describe("endurecimento SQL VTX-154", () => {
       "pg_catalog.pg_depend",
       "d.objid = f.oid",
       "acl.privilege_type = 'execute'",
-      "pr.proacl is null",
+      "f.proacl is null",
       "trigger security definer nas tabelas",
       "not t.tgisinternal",
     ]) {

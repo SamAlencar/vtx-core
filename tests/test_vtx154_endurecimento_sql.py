@@ -225,7 +225,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "pg_catalog.pg_depend",
             "d.objid = f.oid",
             "acl.privilege_type = 'execute'",
-            "pr.proacl is null",
+            "f.proacl is null",
             "trigger security definer nas tabelas",
             "not t.tgisinternal",
         ):
@@ -366,6 +366,10 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         # sem dependência do Storage passa.
         def cita_storage(corpo, proconfig=""):
             normalizado = corpo.lower().replace('"', "")
+            via_search_path = "search_path" in normalizado or (
+                proconfig.startswith("search_path=")
+                and "storage" in proconfig
+            )
             return bool(
                 re.search(
                     r"storage\s*\.\s*(objects|buckets)\b",
@@ -378,11 +382,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     normalizado,
                 )
                 or (
-                    (
-                        "search_path" in normalizado
-                        or proconfig.startswith("search_path=")
-                        and "storage" in proconfig
-                    )
+                    via_search_path
                     and re.search(
                         r"\b(objects|buckets)\b", normalizado
                     )
