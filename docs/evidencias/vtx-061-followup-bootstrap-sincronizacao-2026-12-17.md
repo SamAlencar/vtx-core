@@ -44,12 +44,21 @@ reabrir nem duplicar a tarefa (status segue `concluído`).
   recusa sem escrita e o que fica de propósito.
 - `knowledge/templates/projeto.md`: garantias atualizadas.
 - Mestre e diário de 2026-12-17 com o follow-up registrado na mesma entrada
-  `concluído` da VTX-061, sem apagar histórico; frequência do produtor
-  registrada (227 registros na união com a VTX-058, ids únicos).
+  `concluído` da VTX-061, sem apagar histórico; frequência do produtor e do revisor
+  registrada (230 registros na união com VTX-058 e VTX-066, ids únicos).
 - ROADMAP somente pelo gerador oficial: sem diff esperado, porque status
   efetivo, título e entregável não mudam; paridade conferida no gate de
   qualidade do CI. O gerador não foi executado localmente (sem checkout
   completo nesta rota), declarado.
+
+Correção do revisor independente, reproduzida só com sintético:
+destino com escrita mas sem execução (0o222) passava no pré-voo e
+derrubaria a cópia para usuário sem privilégio — o destino agora segue a
+mesma regra de diretório dos pais geridos e do backup; e backup de
+editor/variante com sufixo (`.env~`, `.envrc~`, `prod.env.bak`,
+`prod.env.local`) ainda vazava no bootstrap — a limpeza cobre
+`*.env.*`/`*.env~`/`*.envrc.*`/`*.envrc~`, mantendo `*.example` e
+`.npmrc`. Regressões sintéticas nos mesmos testes.
 
 ## Declaração de reuso
 

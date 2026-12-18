@@ -118,7 +118,7 @@ shopt -u dotglob
 # válido fica.
 find "$DEST" -type d \( -name .git -o -name .venv \) -prune -exec rm -rf -- {} +
 find "$DEST" -type f -name .git -delete
-find "$DEST" \( -iname '.env' -o -iname '.env.*' -o -iname '*.env' -o -iname '.envrc' -o -iname '.envrc.*' \) ! -iname '*.example' -prune -exec rm -rf -- {} +
+find "$DEST" \( -iname '.env' -o -iname '.env.*' -o -iname '*.env' -o -iname '*.env.*' -o -iname '*.env~' -o -iname '.envrc' -o -iname '.envrc.*' -o -iname '*.envrc.*' -o -iname '*.envrc~' \) ! -iname '*.example' -prune -exec rm -rf -- {} +
 find "$DEST" ! -type f ! -type d ! -type l -delete
 python3 - "$DEST" <<'PY'
 import os

@@ -105,6 +105,9 @@ class TestLimpezaBootstrap(unittest.TestCase):
                 "SEGREDO_SINTETICO=8\n", encoding="utf-8"
             )
             (template / "foo.ENV").write_text("SEGREDO_SINTETICO=9\n", encoding="utf-8")
+            # Backup de editor/variante com sufixo também é valor local.
+            for nome in (".env~", ".envrc~", "prod.env.bak", "prod.env.local"):
+                (template / nome).write_text("SEGREDO_SINTETICO=10\n", encoding="utf-8")
             (template / "local.env.example").write_text(
                 "EXEMPLO=\n", encoding="utf-8"
             )
@@ -147,6 +150,7 @@ class TestLimpezaBootstrap(unittest.TestCase):
             for relativo in (
                 ".env", ".env.local", ".envrc", ".ENV", "local.env",
                 ".ENVRC", ".envrc.local", "foo.ENV",
+                ".env~", ".envrc~", "prod.env.bak", "prod.env.local",
                 "sub/.env.production", "sub/.git",
                 ".venv", "atalho-fora.txt", "atalho-quebrado.txt", "fila",
             ):

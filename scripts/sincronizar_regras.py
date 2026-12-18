@@ -298,7 +298,7 @@ def validar_destino(destino: Path) -> str | None:
     """
     if not destino.is_dir():
         return "destino não é diretório"
-    if _sem_escrita(destino, destino.stat().st_mode):
+    if _sem_escrita(destino, destino.stat().st_mode, diretorio=True):
         return "destino sem permissão de escrita"
     if destino == RAIZ or RAIZ in destino.parents:
         return "destino está dentro do vtx-core"

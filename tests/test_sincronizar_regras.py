@@ -235,6 +235,17 @@ class TestSincronizarRegras(unittest.TestCase):
             finally:
                 pai.chmod(0o755)
 
+            cliente = raiz / "destino-sem-execucao"
+            cliente.mkdir()
+            cliente.chmod(0o222)
+            try:
+                r = _rodar(str(cliente))
+            finally:
+                cliente.chmod(0o755)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("escrita", r.stderr)
+            self.assertFalse((cliente / GERIDOS[0][1]).exists())
+
             if hasattr(os, "mkfifo"):
                 cliente = raiz / "fifo"
                 cliente.mkdir()

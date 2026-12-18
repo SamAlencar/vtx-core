@@ -3069,3 +3069,36 @@ tarefas:
       após abrir. Revisor sincroniza em união sem reversão se
       #707/#709/#710/#711 mesclarem antes (mestre, diário e frequência),
       aguarda CI integral na HEAD final exata e dá veredito.
+  - id: VTX-066
+    titulo: "Guia de classificação e triagem de projetos (inclui híbridos)"
+    area: "Base de Conhecimento"
+    status: "concluído"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Fechamento com evidência sobre a main
+      0c8f9e04f3e524b6a8efd638d96ca63be8157c85 (rodada watchdog das
+      19:50, área disjunta triagem; sem tocar PRs #709/#710/#711/#712,
+      produtores VTX-061/088, frentes ChatGPT
+      VTX-251/252/261/285/300/081/162/097 nem entrevista-cliente.md).
+      Reverificação pela API: mestre a fazer defasado, diário de
+      2026-10-11 já concluído (status efetivo), entregável
+      knowledge/processos/fluxos/triagem.md na main, ROADMAP com 37
+      pendentes sem a tarefa, nenhuma decisão sobre triagem até
+      A2-2026-012 e VTX-084 fechada no PR #708. Lacunas reais
+      fechadas: contrato triagem/entrevista sem duplicar (ficha
+      completa com estado/sinais/perguntas/lacunas satisfazendo o P0,
+      entrevista não refaz classificação), reclassificação com
+      evidência e histórico na mesma ficha (nova validação e novo P3
+      se após validação/P3), portões sem promessa de
+      preço/prazo/escopo (prazo/orçamento só hipótese do cliente),
+      consentimento e minimização no registro e critérios de
+      conclusão. Teste de contrato sintético
+      tests/test_vtx066_triagem.py e evidência com declaração de
+      reuso em docs/evidencias/vtx-066-fechamento-triagem-2026-12-17.md;
+      mestre reconciliado para concluído só nesta tarefa, frequência
+      do produtor registrada, ROADMAP só pelo gerador (paridade, sem
+      diff esperado). Ruff indisponível local declarado; suíte
+      completa no CI integral da HEAD exata. Sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal ou mudança
+      administrativa; só sintético. Produtor não revisa nem mescla o
+      próprio PR; branch congelada após abrir.
