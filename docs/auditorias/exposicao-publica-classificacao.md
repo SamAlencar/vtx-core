@@ -373,3 +373,63 @@ passphrase/pwd, bearer/basic curtos, credencial URL sem usuário ou só
 token, documento com outros separadores, e-mail at/dot, telefone
 formatado, superfícies ecoadas por enum/nome seguro e runs divergente
 da página), 29 testes no arquivo, sem sobrebloquear prosa.
+
+
+## 20. Revalidação watchdog e reconciliação — 18/12/2026
+
+Rodada somente-leitura pela API do GitHub sobre a `main`
+`5497da9786eec1424d5cffffa85ef08f44321c64`. O inventário atual do owner retornou os mesmos nove
+repositórios públicos já catalogados: `vtx-core`,
+`painel-central`, `vtx-acompanhamento`, `plataforma-projetos`,
+`4medco-med-hub`, `acestep-runpod`, `percept-drive`,
+`pub-policy` e `tek-token`. Nenhum novo repositório público foi
+observado na listagem atual. A consulta dos metadados das nove branches
+padrão confirmou `vtx-core:main` protegida e as outras oito sem
+proteção: `painel-central:main`, `vtx-acompanhamento:main`,
+`plataforma-projetos:master`, `4medco-med-hub:main`,
+`acestep-runpod:main`, `percept-drive:main`, `pub-policy:main`
+e `tek-token:main` (B-09). A API de detalhes de branch protection
+retorna 403 para a integração; o campo público `protected` das
+branches foi usado para esta confirmação, sem tentar alterar regras.
+
+O workflow `.github/workflows/vtx-302-auditar-superficies.yml`
+segue ativo, com permissões `contents: read`, `actions: read` e
+`security-events: read`, e usa apenas `github.token`. Os dois runs
+documentados foram reconsultados por ID: `49964271472`
+(`workflow_dispatch`) e `50063745192` (`schedule`), ambos
+`completed/success`. O run agendado permanece evidência da execução
+contínua. O limite de alertas permanece explícito: os endpoints de
+alertas retornaram HTTP 403 nos runs, portanto `abertos: null`
+significa não consultável, não ausência de alertas. Secret scanning e
+push protection 9/9 são mantidos como resultado das decisões
+A2-2026-006/007 já documentadas; não foram reconfigurados nem
+reexecutados nesta rodada.
+
+A busca por PRs abertos da VTX-302 retornou zero. Branches antigas
+com prefixo VTX-302 continuam no repositório, mas não há PR aberto
+para completar; não foram apagadas nem reutilizadas. As pendências
+continuam exatamente as três decisões individuais de Samuel: (1)
+B-09 — proteção de branch nas oito branches padrão sem proteção;
+(2) intenção dos quatro repositórios sem referência documental
+(`acestep-runpod`, `percept-drive`, `pub-policy`,
+`tek-token`); e (3) credencial de leitura para que o workflow
+consulte alertas. Nenhuma decisão A2 foi executada nesta rodada.
+
+A VTX-302 permanece **em andamento/parcial nomeada**. O inventário,
+a classificação, a cobertura somente-leitura, os testes sintéticos
+do auditor e o primeiro run agendado já estão versionados nas seções
+anteriores e evidências citadas; esta rodada reconcilia o retrato com
+a main atual, sem alegar inspeção exaustiva nova de conteúdo de logs
+ou artefatos. O ROADMAP não foi editado manualmente: status, título e
+entregável efetivos não mudaram, e a tarefa permanece listada. A
+paridade é conferida pelo gate oficial de qualidade no CI deste PR.
+
+## Frequência de acesso e reuso
+
+O registro declarado desta execução lista somente os arquivos lidos
+ou reutilizados e suas funções; não infere contagens de acesso além
+desta execução. Foram reutilizados o auditor e workflow existentes,
+o relatório, as evidências de inventário/proposta/primeiro run e os
+testes contratuais já versionados. Nenhum código novo de auditoria
+foi criado. Nenhum conteúdo de repositório externo foi lido nesta
+rodada, nem segredo, dado pessoal ou dado real.
