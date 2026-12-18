@@ -103,6 +103,43 @@ gerador oficial do ROADMAP. Esta entrega não edita governança,
 CODEOWNERS, template de PR nem retrato da proteção, para não duplicar
 VTX-172/250.
 
+## Follow-up da revisão do PR #746 (2026-12-18)
+
+O PR #746 foi aprovado pelo Tzu na HEAD
+`56b2331fbd11d25b13d0685813335ec32ee4b300`, sincronizado por ele para
+`d33166771f6115fd661507722eb341b2f8e794e3` sobre a main
+`6319f409e42a84f81043aa8fa3ecc6e039eb5448`, com CI 22/22 verde nessa
+HEAD exata, e mesclado por ele (merge
+`6200ab1b113de69b9f9a91b0e4e1c173741feb8e`). Na sondagem de variantes
+do mesmo mecanismo, só com sintético e fora da HEAD mesclada, o revisor
+independente reproduziu fail-open atrás de aprovação anterior:
+
+- **Qualificador mais longo ou em outra grafia:** `Veredito final do
+  revisor independente:` (quatro ou mais palavras), `Veredito nº 2:`,
+  `Veredito (final) (revisado):`, `Veredito do revisor (final):`,
+  `**Veredito final**:`, `*Veredito final*:`, `<strong>Veredito
+  final</strong>:`, `Veredito [final]:`, `Veredito «final»:`,
+  `Veredito final/revisado:` e `Veredito final, Mudanças necessárias`
+  (vírgula como separador) ficavam escondidos.
+- **Etiqueta sensível em outra grafia:** fullwidth
+  (`ｐｒｅｃｉｓａ ｄｏ ｓａｍｕｅｌ`), tab ou quebra de linha entre as
+  palavras e sufixo depois da frase (`precisa do Samuel (urgente)`)
+  não exigiam o aval delegado.
+
+Correção no mesmo portão, sem sobrebloquear prosa que só menciona o
+veredito, bloqueio só de HEAD antiga nem etiqueta distinta
+(`precisa do Samuelzinho`, `não precisa do Samuel`): o qualificador
+aceita até oito tokens (palavra com barra/hífen/nº, parêntese,
+colchete, guillemets e fechamento de ênfase/HTML) antes do separador,
+que passa a incluir a vírgula; separador fraco (`.` ou `,`) só é
+sinal com valor de veredito na linha, para prosa longa não
+sobrebloquear. A etiqueta normaliza fullwidth e tab/quebra como
+espaço e vale também com sufixo depois da frase. Dois testes novos
+sintéticos com stub de `gh` (63 no arquivo); ruff indisponível local
+declarado, CI integral na HEAD exata do follow-up. Revisão e merge do
+follow-up são de revisor independente; o produtor do follow-up não
+revisa nem mescla.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma

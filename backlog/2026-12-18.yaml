@@ -48,3 +48,14 @@ tarefas:
       união sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+      Follow-up da revisão do PR #746 (mesclado pelo Tzu, merge
+      6200ab1b): variantes do mesmo mecanismo reproduzidas só com
+      sintético fora da HEAD mesclada — qualificador longo/com
+      nº/colchetes/guillemets/barra/vírgula/itálico/HTML escondia o
+      bloqueio e etiqueta fullwidth/tab/quebra/sufixo dispensava o
+      aval — fechadas no mesmo portão sem sobrebloquear prosa, HEAD
+      antiga nem etiqueta distinta; 2 testes novos (63 no arquivo),
+      evidência atualizada, frequência do revisor registrada,
+      ROADMAP sem mudança de status/título/entregável. Pendência
+      nomeada e dono Samuel inalterados; produtor do follow-up não
+      revisa nem mescla.

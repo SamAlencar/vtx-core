@@ -23,7 +23,9 @@
 # bloqueio com qualificador/plural/acento precomposto/invisível novo,
 # sinal com identidade/estado/corpo malformados (nunca some da fila),
 # instante futuro ou cronologia invertida e etiqueta sensível em outra
-# grafia também não liberam nem ficam escondidos.
+# grafia também não liberam nem ficam escondidos. Follow-up do PR #746:
+# qualificador longo/com nº/colchetes/guillemets/barra/vírgula/itálico/
+# HTML e etiqueta fullwidth/tab/quebra/sufixo também não escondem.
 set -euo pipefail
 
 uso() {
@@ -58,7 +60,7 @@ printf '%s' "$meta" | jq -e '
 estado="$(printf '%s' "$meta" | jq -r '.state')"
 sha="$(printf '%s' "$meta" | jq -r '.headRefOid')"
 url="$(printf '%s' "$meta" | jq -r '.url')"
-sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\\x{e0001}\\x{e0020}-\\x{e007f}]"; "") | gsub("[\u0300-\u036f]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u00e0-\u00e5\u00c0-\u00c5\u0430\u03b1]"; "a") | gsub("[\u00e8-\u00eb\u00c8-\u00cb\u0435\u03b5]"; "e") | gsub("[\u00ec-\u00ef\u00cc-\u00cf]"; "i") | gsub("[\u00f2-\u00f6\u00d2-\u00d6\u043e\u03bf]"; "o") | gsub("[\u00f9-\u00fc\u00d9-\u00dc]"; "u") | gsub("[\u00e7\u00c7]"; "c") | ascii_downcase | gsub("[-_]"; " ") | gsub("[^a-z0-9 ]"; "") | gsub("\\s+"; " ") | gsub("^ | $";"")] | index("precisa do samuel") | if . then "sim" else "nao" end')"
+sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\\x{e0001}\\x{e0020}-\\x{e007f}]"; "") | gsub("[\u0300-\u036f]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u00e0-\u00e5\u00c0-\u00c5\u0430\u03b1]"; "a") | gsub("[\u00e8-\u00eb\u00c8-\u00cb\u0435\u03b5]"; "e") | gsub("[\u00ec-\u00ef\u00cc-\u00cf]"; "i") | gsub("[\u00f2-\u00f6\u00d2-\u00d6\u043e\u03bf]"; "o") | gsub("[\u00f9-\u00fc\u00d9-\u00dc]"; "u") | gsub("[\u00e7\u00c7]"; "c") | gsub("[\uff21\uff41]"; "a") | gsub("[\uff23\uff43]"; "c") | gsub("[\uff24\uff44]"; "d") | gsub("[\uff25\uff45]"; "e") | gsub("[\uff29\uff49]"; "i") | gsub("[\uff2c\uff4c]"; "l") | gsub("[\uff2d\uff4d]"; "m") | gsub("[\uff2f\uff4f]"; "o") | gsub("[\uff30\uff50]"; "p") | gsub("[\uff32\uff52]"; "r") | gsub("[\uff33\uff53]"; "s") | gsub("[\uff35\uff55]"; "u") | ascii_downcase | gsub("[-_]"; " ") | gsub("[\t\r\n]"; " ") | gsub("[^a-z0-9 ]"; "") | gsub("\\s+"; " ") | gsub("^ | $";"")] | map(select(test("^precisa do samuel( |$)"))) | if length > 0 then "sim" else "nao" end')"
 base="$(printf '%s' "$meta" | jq -r '.baseRefName // empty')"
 rascunho="$(printf '%s' "$meta" | jq -r '.isDraft // false')"
 autor="$(printf '%s' "$meta" | jq -r '.author.login // empty')"
@@ -275,14 +277,16 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         | .[8:] as $depois
         | ($depois | split("\n")) as $linhas
         | (($linhas[0]
-             | capture("^\\s*(?:s\\b)?[ \\t]*(?:\\*\\*|__|<\\/strong>|<\\/b>)?[ \\t]*"
-                       + "(?:\\([^)\\n]{0,40}\\)[ \\t]*)?"
-                       + "(?:[A-Za-z]+(?:[ \\t]+[A-Za-z]+){0,2}[ \\t]*)?"
-                       + "(?<sep>[:=;.|>-])"
+             | capture("^\\s*(?:s\\b)?[ \\t]*"
+                       + "(?:[ \\t]*(?:\\([^)\\n]{0,60}\\)|\\[[^\\]\\n]{0,60}\\]"
+                       + "|[«‹][^»›\\n]{0,60}[»›]"
+                       + "|\\*\\*|__|\\*|_|<\\/strong>|<\\/b>|<\\/em>|<\\/i>"
+                       + "|[A-Za-zÀ-ÿ0-9ºª]+(?:[/-][A-Za-zÀ-ÿ0-9ºª]+)*)){0,8}"
+                       + "[ \\t]*(?<sep>[:=;.|>,-])"
                        + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
                        + "(?<linha>.*)$")?)
             // ($linhas[0]
-                | capture("^\\s*(?<sep>[:=;.|>-]?)"
+                | capture("^\\s*(?<sep>[:=;.|>,-]?)"
                           + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
                           + "(?<linha>.*)$")?)
             // {sep: "", linha: ""}) as $cabeca
@@ -291,7 +295,10 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                   | gsub("^\\s*(?:[-*>#]+\\s*)?"; "")
                   | select(gsub("^\\s+|\\s+$"; "") != "")] | .[0] // "")
            else $cabeca.linha end) as $linha
-        | select($cabeca.sep != ""
+        | select((($cabeca.sep != "")
+                  and ((($cabeca.sep | test("[.,]")) | not)
+                       or ($linha
+                           | test("(?i)^[.\\s]*(aprovado|reprovado|mudanças|bloqueado|negado|recusado|pendente)\\b"))))
                  or ($linha | test("(?i)^(aprovado|reprovado|mudanças|bloqueado|negado|recusado|pendente)\\b")))
         | (($linha
             | capture("^(?<v>Aprovado \\(aval do Samuel delegado ao Tzu\\)"
