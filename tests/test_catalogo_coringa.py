@@ -891,6 +891,225 @@ class TestCatalogoCoringa(unittest.TestCase):
             "PIN de acesso: 1234",
             "https://example.invalid/cb?pin=" + "1234",
             "https://example.invalid/cb?mfa=" + "123456",
+            # Lote 75 (follow-up do lote 74 mesclado no PR #772):
+            # identificador com outra letra solta entre grupos,
+            # telefone continuo so com DDD e resposta de
+            # seguranca sem aspas em prosa escapavam.
+            "a".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "Q".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            " b ".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            ".k.".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "w".join((cnpj[:2], cnpj[2:5], cnpj[5:8],
+                      cnpj[8:12], cnpj[12:])),
+            "1198765" + "4321",
+            "113456" + "7890",
+            "8591234" + "5678",
+            "413222" + "1111",
+            "1198765-" + "4321",
+            "11 98765" + "4321",
+            "119 8765-" + "4321",
+            "security " + "answer: alfa beta",
+            "recovery " + "answer = alfa beta",
+            "resposta de seguranca: alfa beta",
+            "resposta de recuperacao: alfa",
+            "security_question_" + "answer: alfa beta",
+            "answer to security " + "question: alfa beta",
+            "resposta da pergunta de seguranca: alfa beta",
+            "security " + "answer is alfa beta",
+            "resposta de seguranca e alfa beta",
+            {"config": {"security_question_" + "answer": "alfa"}},
+            # Revisao lote 75: 9 separado apos DDD espacado,
+            # resposta sem aspas com mais palavras/digito e
+            # identificador letra+pontuacao escapavam.
+            "11 9 " + "8765-4321",
+            "11 9 " + "87654321",
+            "11.9." + "8765.4321",
+            "resposta de seguranca: alfa beta gama delta",
+            "security " + "answer: alfa123 beta",
+            cpf[:3] + "a" + cpf[3:6] + "." + cpf[6:9]
+            + "-" + cpf[9:],
+            # Redespacho lote 75: letra solta misturada a
+            # grupos espacados sem letra, telefone com outro
+            # separador apos o DDD ou assinante partido de
+            # outro modo e resposta de seguranca sem aspas com
+            # outro separador/formato de valor escapavam.
+            cpf[:3] + " " + cpf[3:6] + " x " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " x " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " " + cpf[3:6] + " " + cpf[6:9]
+            + " x " + cpf[9:],
+            cpf[:3] + " " + cpf[3:6] + " e " + cpf[6:9]
+            + " " + cpf[9:],
+            cnpj[:2] + " " + cnpj[2:5] + " w " + cnpj[5:8]
+            + " " + cnpj[8:12] + " " + cnpj[12:],
+            "4242 4242 x " + "4242 4242",
+            "11/98765-" + "4321",
+            "11_98765_" + "4321",
+            "11:98765:" + "4321",
+            "11,98765," + "4321",
+            "11|98765|" + "4321",
+            "11~98765~" + "4321",
+            "119876/" + "54321",
+            "11 9876-" + "54321",
+            "11 98-" + "7654321",
+            "11 3456/" + "7890",
+            "11/3456-" + "7890",
+            "(11)/98765-" + "4321",
+            "+55/11/98765-" + "4321",
+            "security " + "answer - alfa beta",
+            "security " + "answer -> alfa beta",
+            "security " + "answer (alfa beta)",
+            "security_" + "answer=alfa-beta",
+            "security_" + "answer=alfa_beta",
+            "security " + "answer: alfa/beta",
+            "security " + "answer: alfa beta gama delta "
+            "epsilon zeta eta",
+            "security." + "answer: alfa beta",
+            "security " + "answer alfa beta",
+            "resposta de seguranca - alfa beta",
+            # Revisao 12:05 lote 75: letra solta e pontuacao
+            # espacada misturada a grupos espacados, telefone
+            # com separador espacado e resposta de seguranca
+            # com maior/til/asterisco/reticencias escapavam.
+            cpf[:3] + " . " + cpf[3:6] + " x " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " " + cpf[3:6] + " . x . " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " - " + cpf[3:6] + " x " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " " + cpf[3:6] + " x - " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " / " + cpf[3:6] + " x " + cpf[6:9]
+            + " / " + cpf[9:],
+            cpf[:3] + " . " + cpf[3:6] + " . " + cpf[6:9]
+            + " x " + cpf[9:],
+            cpf[:3] + " . " + cpf[3:6] + "x" + cpf[6:9]
+            + " . " + cpf[9:],
+            "4242 4242 . x . " + "4242 4242",
+            "11 / 98765-" + "4321",
+            "11 - 98765 " + "4321",
+            "(11) / 98765-" + "4321",
+            "+55 / 11 / 98765-" + "4321",
+            "11 98765 / " + "4321",
+            "11 . 98765 . " + "4321",
+            "11  98765-" + "4321",
+            "11 3456 / " + "7890",
+            "security " + "answer > alfa beta",
+            "security " + "answer >> alfa beta",
+            "security " + "answer ~ alfa beta",
+            "security " + "answer * alfa beta",
+            "security " + "answer... alfa beta",
+            "resposta de seguranca > alfa beta",
+            # Revisao 12:35 lote 75: letra solta entre
+            # pontuacao colada, telefone com separador repetido/
+            # parenteses espacados/assinante entre parenteses e
+            # resposta com outro separador escapavam.
+            cpf[:3] + " (x) " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " _x_ " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " ~x~ " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + " *x* " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            "11 // 98765-" + "4321",
+            "11 -- 98765-" + "4321",
+            "11 / / 98765-" + "4321",
+            "( 11 ) 98765-" + "4321",
+            "11 (98765) " + "4321",
+            "11 [98765] " + "4321",
+            "11 98765 - - " + "4321",
+            "security " + "answer # alfa beta",
+            "security " + "answer @ alfa beta",
+            "security " + "answer + alfa beta",
+            "security " + "answer _ alfa beta",
+            "security " + "answer: <alfa beta>",
+            "security " + "answer -- alfa beta",
+            "security " + "answer :: alfa beta",
+            "resposta de seguranca # alfa beta",
+            # Revisao 13:50 lote 75: DDD entre colchetes/chaves,
+            # assinante entre chaves, separador tipografico no
+            # telefone e resposta com barra invertida, aspa
+            # simples, aspas angulares ou travessao escapavam.
+            "[11] 98765-" + "4321",
+            "{11} 98765-" + "4321",
+            "11 {98765} " + "4321",
+            "11\u201398765\u2013" + "4321",
+            "11\u201498765\u2014" + "4321",
+            "11\u00b798765\u00b7" + "4321",
+            "11 98765\u2013" + "4321",
+            "11 3456\u2013" + "7890",
+            "security " + "answer \\ alfa beta",
+            "security " + "answer 'alfa beta'",
+            "security " + "answer \u00abalfa beta\u00bb",
+            "security " + "answer \u2013 alfa beta",
+            "resposta de seguranca \u2014 alfa beta",
+            # Revisao 14:20 lote 75: letra solta com pontuacao
+            # colada de um so lado, telefone com DDD/assinante
+            # entre angulos ou outro separador e resposta com
+            # outro separador/rotulo escapavam.
+            cpf[:3] + " (x)" + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            cpf[:3] + "(x) " + cpf[3:6] + " " + cpf[6:9]
+            + " " + cpf[9:],
+            "<11> 98765-" + "4321",
+            "11 <98765> " + "4321",
+            "11\\98765\\" + "4321",
+            "11^98765^" + "4321",
+            "11?98765?" + "4321",
+            "11!3456!" + "7890",
+            "11&98765&" + "4321",
+            "11%98765%" + "4321",
+            "11$98765$" + "4321",
+            "11'98765'" + "4321",
+            '11"98765"' + "4321",
+            "11\u201098765\u2010" + "4321",
+            "11\u202298765\u2022" + "4321",
+            "11 98765\u2010" + "4321",
+            "security " + "answer ^ alfa beta",
+            "security " + "answer ? alfa beta",
+            "security " + "answer ! alfa beta",
+            "security " + "answer & alfa beta",
+            "security " + "answer % alfa beta",
+            "security " + "answer $ alfa beta",
+            "security " + 'answer "alfa beta"',
+            "answer for security " + "question: alfa beta",
+            "resposta a pergunta de seguranca: alfa beta",
+            "resposta \u00e0 pergunta de seguran\u00e7a: alfa",
+            # Revisao 16:05 lote 75 (drenagem): telefone com
+            # separador tipografico restante ou DDD/assinante
+            # entre aspas e resposta com separador restante ou
+            # rotulo "resposta para pergunta" escapavam.
+            "11`98765`" + "4321",
+            "11\u00b098765\u00b0" + "4321",
+            "11\u00a798765\u00a7" + "4321",
+            "11\u00b698765\u00b6" + "4321",
+            "11\u202098765\u2020" + "4321",
+            "11\u201298765\u2012" + "4321",
+            "11\u201598765\u2015" + "4321",
+            "11\u221298765\u2212" + "4321",
+            "11\u00a198765\u00a1" + "4321",
+            "11\u00bf3456\u00bf" + "7890",
+            "11\u203098765\u2030" + "4321",
+            "11\u203298765\u2032" + "4321",
+            "11 98765`" + "4321",
+            "11 98765\u2212" + "4321",
+            "\u00ab11\u00bb 98765-" + "4321",
+            "\u201c11\u201d 98765-" + "4321",
+            "'11' 98765-" + "4321",
+            '"11" 98765-' + "4321",
+            "`11` 98765-" + "4321",
+            "11 \u00ab98765\u00bb " + "4321",
+            "11 \u201c98765\u201d " + "4321",
+            "security " + "answer ` alfa beta",
+            "security " + "answer \u00b0 alfa beta",
+            "security " + "answer \u00a7 alfa beta",
+            "security " + "answer \u2020 alfa beta",
+            "security " + "answer \u2011 alfa beta",
+            "security " + "answer \u2212 alfa beta",
+            "security " + "answer \u2032 alfa beta",
+            "resposta para pergunta de seguranca: alfa beta",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -969,6 +1188,83 @@ class TestCatalogoCoringa(unittest.TestCase):
             {"config": {"otp_pin_count": 1, "wallet_pin_count": 1,
                         "security_answer_count": 1}},
             "security answer: documentada no cofre",
+            # Lote 75 sem sobrebloqueio: versao/dimensao com
+            # letra, contagem/epoch/DDD invalido, prosa sem
+            # valor e contagem de resposta.
+            "versao 1a2a3 do documento",
+            "dimensao 10a20 do lote",
+            "contagem 1034567890 registros",
+            "epoch 1760000000 do registro",
+            "codigo 2098765" + "4321 de lote",
+            "resposta de seguranca: documentada no cofre",
+            "resposta de seguranca: pendente de configuracao",
+            "security " + "answer: obrigatoria no login",
+            "recovery " + "answer: documented in vault",
+            {"config": {"security_question_answer_count": 1,
+                        "phone_count": 2}},
+            # Revisao lote 75 sem sobrebloqueio (CI qualidade):
+            # enumeracao de PRs, versao/hash com data e prosa
+            # de resposta sem valor passam.
+            "PRs #123, #456, #789, #101 e #112 integrados",
+            "versao ~12 c1b3456 (18/12/2026).",
+            "https://example.invalid/tree/"
+            "12dd345d678a901b23efb456789012345678",
+            "resposta de seguranca: deve ser guardada no cofre",
+            # Redespacho lote 75 sem sobrebloqueio: data/hora/
+            # versao com grupos, prosa de resposta sem valor
+            # com outro separador e contagem passam.
+            "data 11 2026-12-18 do registro",
+            "hora 11:30:45 do registro",
+            "versao 11.2.0.2 do documento",
+            "security " + "answer - documentada no cofre",
+            "security " + "answer is required for login",
+            "security " + "answer count: 3",
+            "resposta de seguranca e um campo obrigatorio",
+            # Revisao 12:05 sem sobrebloqueio: enumeracao,
+            # versao/data espacadas e prosa sem valor passam.
+            "versao 1 . 2 x 3 do documento",
+            "data 11 / 12 / 2026 do registro",
+            "versao 11 - 2 - 0 do documento",
+            "security " + "answer > documentada no cofre",
+            "security " + "answer ~ pendente de configuracao",
+            # Revisao 12:35 sem sobrebloqueio: enumeracao,
+            # data com separador repetido e prosa sem valor.
+            "enumeracao 123 (e) 456 do lote",
+            "versao 1 (x) 2 do documento",
+            "data 11 / / 12 / 2026 do registro",
+            "security " + "answer # documentada no cofre",
+            "security " + "answer -- pendente de configuracao",
+            # Revisao 13:50 sem sobrebloqueio: data/versao com
+            # separador tipografico, contagem entre colchetes/
+            # chaves, possessivo e prosa sem valor passam.
+            "data 11 \u2013 12 \u2013 2026 do registro",
+            "versao 11\u00b72\u00b70 do documento",
+            "contagem [11] registros do lote",
+            "enumeracao {11} itens do lote",
+            "security " + "answer's field is required",
+            "security " + "answer \u2013 obrigatoria no login",
+            "security " + "answer 'documentada no cofre'",
+            # Revisao 14:20 sem sobrebloqueio: enumeracao,
+            # versao/placar com outro separador, contagem entre
+            # angulos e prosa de resposta sem valor passam.
+            "enumeracao 123 (e)456 do lote",
+            "versao 11^2^0 do documento",
+            "placar 11 ? 9 do jogo",
+            "contagem <11> registros do lote",
+            "security " + "answer ? documentada no cofre",
+            "security " + "answer ^ pendente de configuracao",
+            "resposta a pergunta de seguranca: documentada",
+            "answer for security " + "question: required",
+            # Revisao 16:05 sem sobrebloqueio: versao/contagem
+            # com separador tipografico ou aspas e prosa de
+            # resposta sem valor passam.
+            "versao 11`2`0 do documento",
+            "versao 11\u22122\u22120 do documento",
+            "contagem \u00ab11\u00bb registros do lote",
+            "contagem `11` registros do lote",
+            "security " + "answer ` documentada no cofre",
+            "security " + "answer \u00a7 pendente de configuracao",
+            "resposta para pergunta de seguranca: documentada",
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",
