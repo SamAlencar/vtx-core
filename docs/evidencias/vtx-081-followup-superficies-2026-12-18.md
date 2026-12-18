@@ -838,3 +838,40 @@ após a coleta da VTX-076, até 2027-01-13. Somente
 sintético; sem A2/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa. ROADMAP fora do diff,
 paridade pelo gate de qualidade.
+
+## Rodada das 15:35 — revisor corretor (drenagem)
+
+Reconfirmação pela API: HEAD `2a5d5572` sobre a main
+`9e486510` (merge do PR #793), atrás 0, CI integral
+22/22 verde, etiqueta `precisa do Samuel`, status
+`aguardando` preservado; veredito anterior em HEAD
+superada e review antiga reconciliados sem duplicar.
+Entre o veredito nesta HEAD e o merge, a main avançou
+com o merge do PR #787 (`bbb5e973`), gerando conflito
+só nos arquivos compartilhados. Sincronização em união
+sem reversão sobre essa main: diário com as entradas
+das duas tarefas, mestre só a nota da VTX-081 (a nota
+da VTX-162 da main preservada), frequência em união
+ids únicos sem perda, arquivos da VTX-162 da main
+preservados com modos (validador `100755`),
+`.gitleaksignore` igual ao da main e fora do diff.
+Sem correção nova de código nem sondagem reaberta: a
+correção do revisor anterior já estava na HEAD
+despachada e nenhum achado bloqueante ou vermelho foi
+encontrado. Novo veredito na HEAD final exata após CI
+integral verde, reconciliando o veredito da HEAD
+anterior sem duplicar merge.
+
+Declaração de reuso desta rodada: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl` com seu
+esquema; nenhuma skill, script ou template novo, e a
+lacuna segue a pendência nomeada. Frequência deste
+revisor registrada em união, ids únicos. VTX-081
+permanece `aguardando`/parcial nomeada, etiqueta
+`precisa do Samuel`; receitas VTX-078/079/080 somente
+após a coleta da VTX-076, até 2027-01-13. Somente
+sintético; sem A2/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa. ROADMAP fora do diff,
+paridade pelo gate de qualidade.
