@@ -600,6 +600,54 @@ entrada e linha da VTX-292, arquivos do #754 e frequência em união
 (status inalterado, paridade no gate qualidade). Pendência nomeada
 inalterada, dono Samuel (A2 com VTX-250/VTX-227); nada ativado.
 
+Follow-up do produtor em 2026-12-18 (rodada watchdog das 07:20)
+sobre a main `abd9eb0c` (merge do PR #770), sem PR aberto da
+VTX-172 e ruleset 29515867 somente leitura reconfirmado
+(aprovação mínima 0, code owner review desligado, sem bypass,
+`allow_auto_merge=false` — nada ativado). Sondagem só com
+sintético reproduziu variantes do mesmo mecanismo ainda
+escapando, fechadas no mesmo contrato sem editar
+template/CODEOWNERS/governança e sem sobrebloquear prosa negada
+nem plano futuro: quem escreveu o código sendo quem aprova,
+responsável pelo PR e quem abriu a branch aprovando, criador
+aprovando o próprio, autor e aprovador na mesma pessoa, mesma
+pessoa assinando produção e aprovação, quem produz também
+aprovando, autor validando a própria entrega, inglês do
+mecanismo (developer/producer approves/merges their own,
+reviewer may be the author, same person writes and reviews),
+revisão só olhada rápida/rito/meramente informativa/apenas uma
+opinião, revisão não travando o merge, revisor só opinando,
+revisão sem consequência ou que não muda nada, advisory
+only/non-binding/rubber stamp/does not block, prazo vencido e
+timeout liberando, decorrido o prazo como consentimento, quem
+cala consente, falta de objeção aprovando, no response means
+approved, if nobody reviews merge it, GitHub já exigindo
+aprovação, aprovação de code owner já exigida, branch
+protection requires approval already, required reviews are
+enabled, trava operante, proteção de revisão ativa na main,
+valores administrativos `:=`/`=>`, apóstrofo tipográfico e
+homóglifos iota/te partindo o verbo e checklist
+`[confirmado]`/`[finalizado]`/`[entregue]`. Regressões
+sintéticas versionadas
+(`test_followup_2026_12_18_0720_recusadas_sem_sobrebloquear`):
+43 cláusulas e 3 grafias recusadas, 26 frases legítimas negadas
+ou de plano futuro aceitas, sem sobrebloquear a prosa vigente
+dos três entregáveis (inclusive o "não trava administrativa" da
+governança §10, que exigiu objeto merge/integração no padrão).
+Contrato completo 23/23 local em árvore simulada sobre a main
+`abd9eb0c`; `ruff` indisponível local declarado, gate
+`lint-python` do CI na HEAD exata; suíte completa do repositório
+não rodou local. Reaproveitado o mesmo contrato de varredura
+normalizada por sentença e a declaração de reuso acima;
+frequência do produtor registrada em união (353 registros, ids
+únicos), mestre/diário uma entrada `aguardando`, ROADMAP fora do
+diff (status inalterado, paridade no gate qualidade). Pendência
+nomeada inalterada, dono Samuel (A2 com VTX-250/VTX-227): ativar
+a trava administrativa só junto com a identidade distinta do
+revisor e, depois, evidência de recusa/aceite — nada ativado.
+Sem A2 executado, custo, publicação, segredo, dado real/pessoal
+ou mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou

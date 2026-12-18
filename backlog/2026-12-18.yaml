@@ -187,6 +187,31 @@ tarefas:
       Ressincronização em união sem reversão sobre a main
       pós-#754 (9df34f40): entrada da VTX-292, mestre e
       frequência do #754 preservados.
+      Follow-up do produtor (rodada watchdog das 07:20 de
+      2026-12-18) sobre a main abd9eb0c (merge do PR #770):
+      nenhum PR aberto da VTX-172, ruleset 29515867 somente
+      leitura (aprovação mínima 0, code owner review desligado,
+      sem bypass, allow_auto_merge=false), nada ativado.
+      Variantes do mesmo mecanismo reproduzidas só com sintético
+      e fechadas no mesmo contrato (quem escreveu sendo quem
+      aprova, responsável pelo PR/criador aprovando o próprio,
+      autor e aprovador na mesma pessoa, revisão olhada
+      rápida/rito/informativa/sem consequência, prazo
+      vencido/timeout/quem cala consente liberando, trava
+      operante/proteção de revisão ativa reivindicadas, valores
+      :=/=>, homóglifos e checklist confirmado/finalizado/
+      entregue), sem sobrebloquear prosa negada nem plano
+      futuro; evidência com declaração de reuso atualizada,
+      frequência do produtor em união ids únicos, ROADMAP fora
+      do diff/paridade no gate qualidade. Parcial nomeada
+      (não concluída) aguardando preservada, etiqueta precisa
+      do Samuel; pendência inalterada, dono Samuel (A2 com
+      VTX-250/VTX-227): ativar a trava só com identidade
+      distinta do revisor. Sem A2 executada, custo, publicação,
+      segredo, dado real ou pessoal ou mudança administrativa;
+      só sintético. Produtor não revisa nem mescla o próprio
+      PR; branch congelada após abrir.
+
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
