@@ -1021,6 +1021,55 @@ class TestSandboxAgente(unittest.TestCase):
             b" - fuse.sintetico sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - fuse.sintetico sintetico"
             b" rw,SUBTYPE=sintetico\n",
+            # Follow-up rodada das 07:20: sinônimo de valor de
+            # eixo em chave não enumerada (cache= do CIFS com
+            # directio/forcedirectio/strictcache,
+            # allow_other com allow_root, rescue=nologreplay
+            # com a flag nologreplay) e domínio de valor
+            # fechado (fsync=x, case=x, cache=x, rescue=x e
+            # caixa alta no valor), em opções e super-opções.
+            b"2 1 0:1 / /tmp/copia rw,cache=strict,directio"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento rw,cache=none,directio\n",
+            b"2 1 0:1 / /tmp/copia rw,cache=loose,strictcache"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento"
+            b" rw,cache=strict,forcedirectio\n",
+            b"2 1 0:1 / /tmp/copia rw,directio,strictcache"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento"
+            b" rw,forcedirectio,strictcache\n",
+            b"2 1 0:1 / /tmp/copia rw,allow_other,allow_root"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico sintetico"
+            b" rw,allow_root,allow_other\n",
+            b"2 1 0:1 / /tmp/copia rw,rescue=nologreplay,nologreplay"
+            b" - btrfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,nologreplay,rescue=nologreplay\n",
+            b"2 1 0:1 / /tmp/copia rw,fsync=x"
+            b" - overlay overlay rw\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,fsync=x\n",
+            b"2 1 0:1 / /tmp/copia rw,case=x"
+            b" - vfat /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - vfat /dev/sintetico"
+            b" rw,case=x\n",
+            b"2 1 0:1 / /tmp/copia rw,cache=x"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,rescue=x\n",
+            b"2 1 0:1 / /tmp/copia rw,cache=NONE"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,fsync=VOLATILE\n",
+            b"2 1 0:1 / /tmp/copia rw,case=LOWER"
+            b" - vfat /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,rescue=NOLOGREPLAY\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1182,6 +1231,32 @@ class TestSandboxAgente(unittest.TestCase):
             + b"50 1 0:5 / /tmp/fuse-nome rw,relatime"
             b" - fuse.sintetico sintetico"
             b" rw,fsname=sintetico,subtype=sintetico\n"
+            # Follow-up rodada das 07:20 sem sobrebloqueio: um
+            # lado só de cada eixo de sinônimo de valor e valor
+            # legítimo de cada domínio fechado seguem aceitos,
+            # inclusive rescue=usebackuproot com a flag
+            # nologreplay e directio com forcedirectio.
+            + b"51 1 0:5 / /tmp/cifs-cache rw,relatime"
+            b" - cifs //servidor/compartilhamento"
+            b" rw,vers=3.0,cache=none\n"
+            + b"52 1 0:5 / /tmp/cifs-directio rw,relatime"
+            b" - cifs //servidor/compartilhamento"
+            b" rw,vers=3.0,directio,forcedirectio\n"
+            + b"53 1 0:5 / /tmp/cifs-strictcache rw,relatime"
+            b" - cifs //servidor/compartilhamento"
+            b" rw,vers=3.0,strictcache\n"
+            + b"54 1 0:5 / /tmp/btrfs-rescue rw,relatime"
+            b" - btrfs /dev/sintetico"
+            b" rw,rescue=usebackuproot,nologreplay,subvol=/a\n"
+            + b"55 1 0:5 / /tmp/btrfs-rescue2 rw,relatime"
+            b" - btrfs /dev/sintetico rw,rescue=nologreplay\n"
+            + b"56 1 0:5 / /tmp/vfat-case rw,relatime"
+            b" - vfat /dev/sintetico rw,case=lower,utf8\n"
+            + b"57 1 0:5 / /tmp/overlay-fsync rw,relatime"
+            b" - overlay overlay"
+            b" rw,lowerdir=/a,upperdir=/c,workdir=/d,fsync=volatile\n"
+            + b"58 1 0:5 / /tmp/9p-cache rw,relatime - 9p hostshare"
+            b" rw,trans=virtio,cache=mmap\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
@@ -1214,6 +1289,11 @@ class TestSandboxAgente(unittest.TestCase):
         self.assertIn(Path("/tmp/cifs-symlink"), pontos)
         self.assertIn(Path("/tmp/f2fs-flush"), pontos)
         self.assertIn(Path("/tmp/fuse-nome"), pontos)
+        self.assertIn(Path("/tmp/cifs-cache"), pontos)
+        self.assertIn(Path("/tmp/cifs-directio"), pontos)
+        self.assertIn(Path("/tmp/btrfs-rescue"), pontos)
+        self.assertIn(Path("/tmp/vfat-case"), pontos)
+        self.assertIn(Path("/tmp/overlay-fsync"), pontos)
         # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
         if sys.platform.startswith("linux") and Path(
             "/proc/self/mountinfo"

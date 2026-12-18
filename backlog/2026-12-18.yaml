@@ -376,6 +376,31 @@ tarefas:
       qualidade. Parcial nomeada, pendências com Samuel
       inalteradas: imagem aprovada, agente real e runtime
       VTX-279.
+      Follow-up produtor rodada das 07:20 sobre a main
+      abd9eb0c pós-#770 (sem PR aberto da tarefa
+      reconfirmado): sinônimo de valor de eixo em chave
+      não enumerada reproduzido só com sintético (cache=
+      do CIFS com directio/forcedirectio/strictcache,
+      allow_other com allow_root, rescue=nologreplay com
+      a flag nologreplay) e domínio de valor fechado
+      (fsync=x, case=x, cache=x, rescue=x, caixa alta no
+      valor) fechados no mesmo opcoes_validas()
+      fail-closed, sem sobrebloquear um lado só de cada
+      eixo, valor legítimo (fsync=volatile, case=lower,
+      cache=mmap, rescue=usebackuproot com nologreplay)
+      nem o mountinfo real. Regressões sintéticas (20
+      forjadas novas recusadas, 8 legítimas novas
+      aceitas; suíte 16/16 local em árvore simulada, ruff
+      indisponível local declarado, suíte completa não
+      rodou local), evidência
+      docs/evidencias/vtx-147-sinonimo-valor-eixo-2026-12-18.md
+      com declaração de reuso, guia §4, INDEX, mestre só
+      a nota da VTX-147 e frequência em união (353
+      registros, IDs únicos); ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279. Produtor não revisa
+      nem mescla o próprio PR.
 
 
   - id: VTX-162

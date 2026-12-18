@@ -937,6 +937,22 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             {"quota", "uquota"},
             {"quota", "gquota"},
             {"quota", "pquota"},
+            # Follow-up rodada das 07:20: sinônimo de valor de
+            # eixo em chave não enumerada — cache= do CIFS/9p é
+            # o mesmo estado que directio/forcedirectio
+            # (cache=none) e strictcache (cache=strict), e
+            # directio/forcedirectio nunca coexistem com
+            # strictcache; allow_other e allow_root do FUSE são
+            # o mesmo eixo de acesso (allow_other é superconjunto
+            # de allow_root), nunca os dois no mesmo campo.
+            # directio com forcedirectio segue permitido: são
+            # formas distintas que podem coexistir.
+            {"cache", "directio"},
+            {"cache", "forcedirectio"},
+            {"cache", "strictcache"},
+            {"directio", "strictcache"},
+            {"forcedirectio", "strictcache"},
+            {"allow_other", "allow_root"},
         )
         eixos_contraditorios = (
             {"atime", "noatime", "relatime", "strictatime"},
@@ -1007,6 +1023,25 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             | {chave for par in pares_contraditorios for chave in par}
             | {chave for eixo in eixos_contraditorios for chave in eixo}
         )
+        # Domínio de valor enumerado: chave cujo valor do kernel
+        # é um conjunto fechado (cache= do CIFS/9p, fsync= do
+        # overlay, case= do vfat, rescue= do btrfs) com valor
+        # fora do domínio ou em caixa alta (cache=x, cache=NONE,
+        # fsync=x, case=x, rescue=x) é forma que o kernel nunca
+        # emite. Valor legítimo de cada domínio segue aceito
+        # (cache=strict/none/loose/mmap/fscache,
+        # fsync=volatile, case=lower/upper/asis,
+        # rescue=nologreplay/usebackuproot e afins), assim como
+        # a flag sem valor (fsync, case, nologreplay).
+        dominios_valor = {
+            "cache": {"none", "strict", "loose", "mmap", "fscache"},
+            "fsync": {"volatile"},
+            "case": {"lower", "upper", "asis"},
+            "rescue": {
+                "usebackuproot", "nologreplay", "ignorebadroots",
+                "ignoredatacsums", "ignoreqgroups",
+            },
+        }
         conjunto = set(chaves)
         valores = {
             parte.split("=", 1)[0]: parte.split("=", 1)[1]
@@ -1042,6 +1077,20 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             and not (
                 {"proto", "mountproto"} & valores.keys()
                 and conjunto & {"tcp", "udp", "rdma"}
+            )
+            # rescue=nologreplay é o sinônimo em valor da flag
+            # nologreplay do btrfs: os dois no mesmo campo é a
+            # mesma forma duplicada. Outro rescue= com a flag
+            # (rescue=usebackuproot,nologreplay) coexiste
+            # legitimamente e segue aceito.
+            and not (
+                valores.get("rescue") == "nologreplay"
+                and "nologreplay" in conjunto
+            )
+            and all(
+                chave not in dominios_valor
+                or valor in dominios_valor[chave]
+                for chave, valor in valores.items()
             )
             and not (
                 "actimeo" in valores
