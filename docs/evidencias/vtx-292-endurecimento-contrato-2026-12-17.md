@@ -412,7 +412,11 @@ contrato fail-closed, sem parser paralelo, sem sobrebloquear prosa
 negada nem plano futuro após A2: 37 mutações novas recusadas e 19
 frases legítimas novas aceitas na regressão; contrato 11/11 local em
 árvore simulada, `py_compile` ok, ruff indisponível local declarado,
-lint e suíte completa no CI. Declaração de reuso: mesmo
+lint e suíte completa no CI. Os 3 achados do gitleaks são os falsos
+positivos sintéticos do commit `f21b9a02` do PR #785, já com
+fingerprint exato registrado naquele PR e no #772; a mesma união
+exata foi aplicada aqui, sem afrouxar regra alguma. Declaração de
+reuso: mesmo
 normalizador, varredura por cláusula, guia, evidência, mestre,
 diário, INDEX e registro de frequência; nenhum validador paralelo ou
 dependência nova.
