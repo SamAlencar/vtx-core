@@ -130,3 +130,47 @@ CI, como declarado pelo produtor). Pendências nomeadas inalteradas,
 dono Samuel: manifesto real, destino externo independente, metas de
 RPO/RTO por classe, classes B–E e restauração operacional completa.
 VTX-251 segue parcial nomeada, não concluída.
+
+## Follow-up da revisão do PR #731 (variantes fora da HEAD mesclada)
+
+O PR #731 foi aprovado e mesclado pelo revisor dedicado na HEAD final
+`596d5f5f` (merge `2c2cbc29`); nenhuma sincronização, veredito ou merge
+foi duplicado por este revisor. Sondagem adversarial sintética das
+variantes do mesmo mecanismo, reproduzidas fora da HEAD mesclada:
+
+1. Bundle **válido de outro repositório** (restaura íntegro, sem commit
+   em comum) com nome/carimbo válidos como mais recente autorizava a
+   retenção aplicada a apagar o bundle real antigo — só o corrompido
+   não contava. Correção no mesmo contrato: a prova de restauração
+   devolve também os commits alcançáveis e a retenção confere a
+   identidade contra a referência (snapshot recém-criado protegido, ou
+   o mais recente); divergente no conjunto mantido é preservado como
+   não reconhecido com a seleção refeita sem ele, e divergente válido
+   no excedente é preservado em vez de apagado (corrompido continua
+   removível). Histórico reescrito sem commit em comum é preservado
+   pelo mesmo critério, nunca apagado no escuro.
+2. Hook plantado como arquivo regular em `hooks/` do espelho
+   (`reference-transaction`) era aceito — só link era recusado; fora de
+   ambiente que sanitiza hooks, o Git o executaria na atualização das
+   refs. `shallow`/`info/grafts` plantados também só falhavam depois,
+   na restauração do bundle já criado. Correção: qualquer entrada em
+   `hooks/` que não seja amostra `.sample` do `clone --mirror` recusa
+   antes de qualquer operação Git, assim como `shallow`/`info/grafts`.
+3. Relatório com bundle real/hash certo e cronologia/RPO consistentes,
+   mas `duracao_segundos`/`rto_observado_segundos` ordens de grandeza
+   acima de `duracao_total_segundos`, era declarado saudável.
+   Correção: duração do item maior que o total, RTO maior que a
+   duração do item ou soma das durações maior que o total alertam
+   `metricas_inconsistentes` (tolerância de arredondamento de ~1 s).
+
+Regressões sintéticas novas em `tests/test_backup.py` (39/39 locais;
+ruff indisponível local declarado, CI integral na HEAD final exata é
+do revisor deste follow-up), documento operacional e INDEX alinhados,
+mestre/diário uma entrada `em andamento`, frequência do revisor
+registrada, ROADMAP sem diff esperado (status, título e entregável
+inalterados). Pendências nomeadas inalteradas, dono Samuel: manifesto
+real, destino externo independente, metas de RPO/RTO por classe,
+classes B–E e restauração operacional completa. VTX-251 segue parcial
+nomeada, não concluída. Sem A2 executada, custo, conta, publicação,
+segredo, dado real/pessoal ou mudança administrativa; só sintético.
+Produtor deste follow-up não revisa nem mescla o próprio PR.

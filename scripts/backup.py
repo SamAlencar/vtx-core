@@ -283,11 +283,22 @@ def _validar_espelho(espelho: Path, nome: str) -> None:
     if any(
         (espelho / entrada).exists()
         for entrada in (
-            "commondir", "config.worktree",
+            "commondir", "config.worktree", "shallow", "info/grafts",
             "objects/info/alternates", "objects/info/http-alternates",
         )
     ):
         raise RuntimeError(f"Espelho redireciona para fora do destino: {nome}.")
+    # Hook plantado (arquivo regular, sem link) é executado pelo Git na
+    # atualização das refs (reference-transaction) fora de ambientes que
+    # sanitizam hooks; o clone --mirror só grava amostras .sample, que o
+    # Git ignora. shallow/info/grafts truncam ou reescrevem a história
+    # que o bundle declara preservar. Qualquer um recusa antes do Git.
+    hooks = espelho / "hooks"
+    if hooks.exists() and (
+        not hooks.is_dir()
+        or any(not entrada.name.endswith(".sample") for entrada in hooks.iterdir())
+    ):
+        raise RuntimeError(f"Hook plantado no espelho: {nome}.")
     _validar_config_espelho(espelho, nome)
 
 
@@ -407,7 +418,9 @@ def aplicar_retencao(
     fora da retenção, nunca o mais recente nem o snapshot recém-criado.
     Arquivos com nome não reconhecido são preservados e listados. Bundle
     corrompido (nome válido, conteúdo que não restaura) também não conta
-    como snapshot mantido nem autoriza apagar os reais."""
+    como snapshot mantido nem autoriza apagar os reais, e bundle válido
+    de outro repositório (sem commit em comum com a referência) é
+    preservado como não reconhecido em vez de contar ou ser apagado."""
     reconhecidos: list[tuple[str, datetime]] = []
     nao_reconhecidos: list[str] = []
     agora = datetime.now(UTC)
@@ -434,21 +447,61 @@ def aplicar_retencao(
     # é preservado como não reconhecido e a seleção é refeita sem ele,
     # até o manter inteiro ser restaurável. O excedente a remover não
     # precisa provar nada para sair.
+    # Bundle válido de outro repositório também não conta nem autoriza
+    # apagar: restaura íntegro, mas sem commit em comum com a referência
+    # (snapshot recém-criado protegido, ou o mais recente) ele não é
+    # snapshot deste repositório. No conjunto mantido, divergente é
+    # preservado como não reconhecido e a seleção é refeita sem ele; no
+    # excedente, divergente válido é preservado em vez de apagado
+    # (corrompido continua removível: não restaura nada). Histórico
+    # reescrito sem commit em comum idem: preserva, nunca apaga no escuro.
+    provas: dict[str, tuple[int, frozenset[str]] | None] = {}
+
+    def prova(arquivo: str) -> tuple[int, frozenset[str]] | None:
+        if arquivo not in provas:
+            provas[arquivo] = _prova_bundle(destino / arquivo)
+        return provas[arquivo]
+
+    preservados_divergentes: list[str] = []
     while True:
         manter, remover = selecionar_retencao(reconhecidos, politica)
         if protegido is not None and protegido in remover:
             remover.remove(protegido)
             manter.append(protegido)
-        invalidos = [
-            arquivo for arquivo in manter
-            if _bundle_restauravel(destino / arquivo) is None
-        ]
-        if not invalidos:
+        invalidos = [arquivo for arquivo in manter if prova(arquivo) is None]
+        if invalidos:
+            nao_reconhecidos.extend(invalidos)
+            reconhecidos = [
+                item for item in reconhecidos if item[0] not in invalidos
+            ]
+            continue
+        if not manter:
             break
-        nao_reconhecidos.extend(invalidos)
-        reconhecidos = [
-            item for item in reconhecidos if item[0] not in invalidos
+        referencia = protegido if protegido in manter else manter[0]
+        prova_referencia = prova(referencia)
+        commits_referencia = prova_referencia[1] if prova_referencia else frozenset()
+        divergentes = [
+            arquivo for arquivo in manter
+            if arquivo != referencia
+            and not ((prova(arquivo) or (0, frozenset()))[1] & commits_referencia)
         ]
+        if divergentes:
+            nao_reconhecidos.extend(divergentes)
+            reconhecidos = [
+                item for item in reconhecidos if item[0] not in divergentes
+            ]
+            continue
+        preservados_divergentes = [
+            arquivo for arquivo in remover
+            if (prova_arquivo := prova(arquivo)) is not None
+            and not (prova_arquivo[1] & commits_referencia)
+        ]
+        remover = [
+            arquivo for arquivo in remover
+            if arquivo not in preservados_divergentes
+        ]
+        nao_reconhecidos.extend(preservados_divergentes)
+        break
     removidos: list[str] = []
     if aplicar:
         for arquivo in remover:
@@ -542,6 +595,36 @@ def _cabecalho_bundle(caminho: Path) -> dict[str, str] | None:
         return None
 
 
+def _prova_bundle(caminho: Path) -> tuple[int, frozenset[str]] | None:
+    """Prova de restauração e commits alcançáveis do bundle.
+
+    Além da contagem de refs de ``_bundle_restauravel``, devolve os
+    commits alcançáveis das refs restauradas: é a identidade do
+    repositório que a retenção confere antes de apagar snapshot real
+    (bundle válido de outro repositório restaura, mas não é snapshot
+    deste). Ref para objeto não-commit não gera commit alcançável."""
+    cabecalho = _cabecalho_bundle(caminho)
+    if cabecalho is None:
+        return None
+    esperadas = {ref: sha for ref, sha in cabecalho.items() if ref != "HEAD"}
+    try:
+        with tempfile.TemporaryDirectory(prefix="vtx-verificar-bundle-") as temporario:
+            restaurado = Path(temporario) / "restaurado.git"
+            executar(["git", "clone", "--mirror", str(caminho), str(restaurado)])
+            executar(["git", "fsck", "--full", "--strict"], cwd=restaurado)
+            if refs_git(restaurado) != esperadas:
+                return None
+            try:
+                commits = executar(
+                    ["git", "rev-list", "--all"], cwd=restaurado,
+                ).splitlines()
+            except subprocess.CalledProcessError:
+                commits = []
+    except (OSError, RuntimeError, subprocess.CalledProcessError):
+        return None
+    return len(esperadas), frozenset(commits)
+
+
 def _bundle_restauravel(caminho: Path) -> int | None:
     """Prova de integridade do packfile: restaura o bundle em temporário.
 
@@ -555,20 +638,8 @@ def _bundle_restauravel(caminho: Path) -> int | None:
     ``HEAD``) ou ``None``. O destino do backup não é tocado; o custo é
     proporcional ao tamanho do snapshot.
     """
-    cabecalho = _cabecalho_bundle(caminho)
-    if cabecalho is None:
-        return None
-    esperadas = {ref: sha for ref, sha in cabecalho.items() if ref != "HEAD"}
-    try:
-        with tempfile.TemporaryDirectory(prefix="vtx-verificar-bundle-") as temporario:
-            restaurado = Path(temporario) / "restaurado.git"
-            executar(["git", "clone", "--mirror", str(caminho), str(restaurado)])
-            executar(["git", "fsck", "--full", "--strict"], cwd=restaurado)
-            if refs_git(restaurado) != esperadas:
-                return None
-    except (OSError, RuntimeError, subprocess.CalledProcessError):
-        return None
-    return len(esperadas)
+    prova = _prova_bundle(caminho)
+    return prova[0] if prova is not None else None
 
 
 def _metrica_valida(valor: object, *, aceita_nulo: bool = False) -> bool:
@@ -723,6 +794,8 @@ def verificar_saude(
         por_nome[nome_item] = item
     nomes = sorted(set(esperados or []) | set(por_nome))
     resumo: list[dict[str, object]] = []
+    soma_duracoes = 0.0
+    itens_com_duracao = 0
     for nome in nomes:
         item = por_nome.get(nome)
         entrada: dict[str, object] = {"nome": nome, "idade_snapshot_horas": None}
@@ -747,6 +820,21 @@ def verificar_saude(
             or (ultimo_dado is not None and _instante_canonico(ultimo_dado) is None)
         ):
             alertar(nome, "metricas_inconsistentes", "Refs/métricas fora do formato gravado pelo script.")
+        elif (
+            float(item["duracao_segundos"]) > float(duracao_total) + 1.001
+            or float(item["rto_observado_segundos"])
+            > float(item["duracao_segundos"]) + 1.001
+        ):
+            # O RTO é medido dentro da duração do item e o item roda
+            # dentro da duração total registrada: métrica maior que o
+            # intervalo que a contém é evidência montada, não medição.
+            alertar(
+                nome, "metricas_inconsistentes",
+                "Duração/RTO do item excede o intervalo que o contém.",
+            )
+        if _metrica_valida(item.get("duracao_segundos")):
+            soma_duracoes += float(item["duracao_segundos"])
+            itens_com_duracao += 1
         snapshot = item.get("snapshot")
         if not isinstance(snapshot, str) or _instante_snapshot(nome, snapshot) is None:
             alertar(nome, "snapshot_nao_reconhecido", "Snapshot do relatório fora do padrão.")
@@ -853,6 +941,12 @@ def verificar_saude(
                 nome, "bundle_sem_relatorio",
                 "Há bundle mais novo que o relatório; execução pode ter sido interrompida.",
             )
+    # Itens rodam em sequência dentro da duração total registrada.
+    if soma_duracoes > float(duracao_total) + 1.001 * max(itens_com_duracao, 1):
+        alertar(
+            None, "metricas_inconsistentes",
+            "Soma das durações dos itens excede a duração total registrada.",
+        )
     resultado["repositorios"] = resumo
     resultado["saudavel"] = not alertas
     return resultado
