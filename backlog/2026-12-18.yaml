@@ -630,6 +630,20 @@ tarefas:
       Ressincronização em união sem reversão sobre a main
       967a5304e3c35b45dd52334d79ce662476b9d0d1 (merge do PR
       #781) durante a revisão, arquivos do #781 preservados.
+      Follow-up do produtor após PR #774, sobre a main
+      29a4b981bab19f9d48f86b37564389b77802c99f: fecha no mesmo
+      validador, só com sintético, IP com mistura espaçada x + um
+      único separador não-x quando o contexto declara rede/host
+      (faixa de dimensões segue aceita), palavras/duas ou mais
+      letras repetidas entre grupos e CPF/CNPJ reagrupados em
+      tamanhos não canônicos por soma de 11/14 dígitos.
+      Evidência docs/evidencias/vtx-162-followup-misto-palavra-reagrupamento-2026-12-18.md.
+      Testes locais não executados pela rota GitHub-only; CI integral
+      na HEAD exata obrigatório. Status aguardando e donos inalterados;
+      só sintético, sem A2, captura, custo, publicação, segredo ou
+      dado real/pessoal/mudança administrativa. Produtor não revisa
+      nem mescla o próprio PR.
+
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
