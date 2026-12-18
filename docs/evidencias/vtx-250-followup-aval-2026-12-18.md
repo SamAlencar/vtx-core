@@ -103,7 +103,7 @@ revisão.
 
 Revisor corretor independente na mesma rodada, sobre a HEAD
 do produtor, sincronizado em união sem reversão sobre a
-`main` pós-#786 e ressincronizado sobre a main pós-#772 (mestre só a linha da tarefa, diário uma
+`main` pós-#786 e ressincronizado sobre as mains pós-#772/#785 (mestre só a linha da tarefa, diário uma
 entrada, frequência em união, ROADMAP fora do diff,
 `.gitleaksignore` em união): sondagem limitada de variantes
 do mesmo mecanismo, só com sintético, reproduziu escapes e
@@ -137,7 +137,7 @@ aceitas, contrato 9/9 local em árvore simulada,
 lint no CI; o `lint-markdown` da primeira HEAD do
 revisor apontou MD018 na evidência do produtor, corrigido
 no mesmo PR. Frequência em união com o registro do revisor
-(413 registros, ids únicos). Parcial nomeada preservada;
+(416 registros, ids únicos). Parcial nomeada preservada;
 nenhuma configuração administrativa foi alterada pelo
 revisor e a pendência A2 do Samuel segue inalterada.
 
