@@ -154,6 +154,48 @@ reuso do revisor: mesma skill, conector, guia, evidência,
 script e suíte do produtor acima, sem template aplicável e
 sem segundo validador.
 
+## Revisão independente (rodada das 06:50)
+
+Revisor corretor independente sobre a HEAD despachada
+`a1893324908bbfcfcd8f3e867834118be1c1bac3` (CI integral
+23/23 verde nessa HEAD, 1 comentário e 0 reviews): o parecer
+favorável do revisor dedicado 2 do ChatGPT (comentário 7836376645,
+parcial nomeada, bloqueio só de divergência da main) foi reconciliado sem duplicar veredito; revisores
+anteriores interrompidos não tiveram efeito no PR. A main
+avançou para `8fab22f791b80d0878bc7c99c958bf14fe83fbf3`
+(merge do PR #771, após o #757) e a branch estava atrás, com
+mergeabilidade suja: sincronização em união sem reversão
+sobre essa main (mestre só a linha VTX-147, diário uma
+entrada `em andamento`, frequência em união com IDs únicos,
+arquivos dos PRs #757/#761/#771 preservados, ROADMAP fora do
+diff/paridade no gate `qualidade`, modos 100644).
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu ainda aceitos nos dois campos e fechou
+no mesmo `opcoes_validas()`: pares específicos restantes
+(`orphan_file/noorphan_file` do ext4, `localio/nolocalio` do
+NFS, `rwpidforward/norwpidforward` e `mfsymlinks/sfu` do
+CIFS — esquema de symlink é estado único —,
+`data_flush/nodata_flush` do F2FS), sinônimo `quota` ao lado
+do tipo de quota (`usrquota`/`grpquota`/`prjquota` e formas
+`uquota`/`gquota`/`pquota`; o kernel emite o tipo, nunca
+`quota` junto dele), flag nova com valor ou caixa alta
+(`orphan_file=x`, `localio=x`, `LOCALIO`, `Orphan_File`) e
+chave FUSE com valor em caixa alta (`FSNAME=`, `SUBTYPE=`).
+Sem sobrebloqueio: um lado só de cada par novo
+(`orphan_file` com `usrquota,grpquota`, NFS `localio`, CIFS
+`norwpidforward,mfsymlinks`, F2FS `nodata_flush`), FUSE
+`fsname=`/`subtype=` em caixa baixa e o mountinfo real do
+ambiente seguem aceitos. Regressões sintéticas no mesmo
+arquivo; suíte do arquivo local em árvore simulada e
+`py_compile` declarados no veredito, `ruff` indisponível
+local declarado (lint pelo CI), suíte completa não rodou
+local. Declaração de reuso do revisor: mesma skill,
+conector, guia, evidência, script e suíte acima, sem
+template aplicável e sem segundo validador; lacuna
+procurada e não encontrada: catálogo canônico de opções por
+sistema de arquivos na knowledge.
+
 ## Reconciliação de estado
 
 - Mestre `backlog/projeto.yaml`: VTX-147 preservada como
@@ -163,10 +205,13 @@ sem segundo validador.
   entrada `em andamento`, sem segunda entrada nem mudança de
   status.
 - Frequência: registros do produtor
-  (`2026-12-18-vtx-147-produtor-pares-especificos`) e do
-  revisor (`2026-12-18-vtx-147-revisor-770-rodada-0520`) em
+  (`2026-12-18-vtx-147-produtor-pares-especificos`), do
+  revisor da rodada das 05:20
+  (`2026-12-18-vtx-147-revisor-770-rodada-0520`) e do revisor
+  da rodada das 06:50
+  (`2026-12-18-vtx-147-revisor-770-rodada-0650`) em
   `registro/frequencia-acesso/2026-12.jsonl`, em união sobre a
-  main pós-PRs #769/#754, 332 registros com IDs únicos. Registra arquivos consultados ou reutilizados,
+  main pós-PR #771, 352 registros com IDs únicos. Registra arquivos consultados ou reutilizados,
   não usuários nem tráfego.
 - Guia `knowledge/seguranca/sandbox-codigo-ia.md` (§4) e INDEX
   atualizados com a regra.
@@ -207,7 +252,7 @@ sintético) em worktree descartável com essa imagem; imposição
 no runtime Cursor/VS Code, vinculada à VTX-279. Follow-up
 nomeado fora desta HEAD, sem esconder montagem: sinônimo de
 valor de eixo ainda leniente quando sozinho ou em chave não
-enumerada (ex.: `quota` ao lado de `usrquota`, `cache=` do CIFS
+enumerada (ex.: `cache=` do CIFS
 ao lado de `directio`, chave específica fora da lista
 enumerada, `allow_other` com `allow_root` do FUSE,
 `rescue=` com `nologreplay` do btrfs, domínio de valor de

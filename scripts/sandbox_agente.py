@@ -777,6 +777,13 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "persistenthandles", "nostrictsync", "swalloc",
             "nologreplay", "uqnoenforce", "gqnoenforce",
             "pqnoenforce",
+            # Revisão independente rodada das 06:50: flags dos
+            # pares restantes (orphan_file do ext4, localio do
+            # NFS, norwpidforward do CIFS, data_flush do F2FS)
+            # também só sem valor e em caixa baixa.
+            "orphan_file", "noorphan_file", "localio",
+            "nolocalio", "norwpidforward", "data_flush",
+            "nodata_flush",
         }
         # Pares que o kernel nunca emite juntos no mesmo campo:
         # genéricos, de sistema de arquivos específico e o lado
@@ -910,6 +917,26 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             {"noquota", "uqnoenforce"},
             {"noquota", "gqnoenforce"},
             {"noquota", "pqnoenforce"},
+            # Revisão independente rodada das 06:50: pares
+            # específicos restantes no mesmo campo
+            # (orphan_file/noorphan_file do ext4,
+            # localio/nolocalio do NFS, rwpidforward/
+            # norwpidforward e mfsymlinks/sfu do CIFS — esquema
+            # de symlink é estado único —, data_flush/
+            # nodata_flush do F2FS) e sinônimo quota ao lado do
+            # tipo de quota (o kernel emite usrquota/grpquota/
+            # prjquota, nunca quota junto do tipo).
+            {"orphan_file", "noorphan_file"},
+            {"localio", "nolocalio"},
+            {"rwpidforward", "norwpidforward"},
+            {"data_flush", "nodata_flush"},
+            {"mfsymlinks", "sfu"},
+            {"quota", "usrquota"},
+            {"quota", "grpquota"},
+            {"quota", "prjquota"},
+            {"quota", "uquota"},
+            {"quota", "gquota"},
+            {"quota", "pquota"},
         )
         eixos_contraditorios = (
             {"atime", "noatime", "relatime", "strictatime"},
@@ -970,6 +997,9 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "name", "recover_session", "osd_idle_ttl",
             "crush_location", "write_from_replica",
             "snapdirname", "mds_namespace",
+            # Revisão rodada das 06:50: chaves com valor do FUSE
+            # em caixa alta (FSNAME=, SUBTYPE=) também forjadas.
+            "fsname", "subtype", "rootmode",
         }
         chaves_conhecidas = (
             flags_sem_valor

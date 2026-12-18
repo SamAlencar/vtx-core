@@ -988,6 +988,39 @@ class TestSandboxAgente(unittest.TestCase):
             b" - nfs4 servidor:/export rw\n",
             b"2 1 0:1 / /tmp/copia rw,MINORVERSION=1"
             b" - nfs4 servidor:/export rw\n",
+            # Revisão independente rodada das 06:50: pares
+            # específicos restantes (orphan_file/noorphan_file,
+            # localio/nolocalio, rwpidforward/norwpidforward,
+            # data_flush/nodata_flush, mfsymlinks/sfu), quota
+            # ao lado do tipo de quota, flag nova com valor ou
+            # caixa alta e chave FUSE com valor em caixa alta,
+            # em opções e em super-opções.
+            b"2 1 0:1 / /tmp/copia rw,orphan_file,noorphan_file"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,localio,nolocalio\n",
+            b"2 1 0:1 / /tmp/copia rw,rwpidforward,norwpidforward"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,data_flush,nodata_flush\n",
+            b"2 1 0:1 / /tmp/copia rw,mfsymlinks,sfu"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,quota,usrquota\n",
+            b"2 1 0:1 / /tmp/copia rw,quota,grpquota"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,orphan_file=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,localio=x\n",
+            b"2 1 0:1 / /tmp/copia rw,LOCALIO"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,Orphan_File"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,FSNAME=sintetico"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico sintetico"
+            b" rw,SUBTYPE=sintetico\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1134,6 +1167,21 @@ class TestSandboxAgente(unittest.TestCase):
             + b"45 1 0:5 / /tmp/overlay3 rw,relatime - overlay"
             b" overlay rw,lowerdir=/a,upperdir=/c,workdir=/d,"
             b"uuid=on,fsync=volatile,nouserxattr\n"
+            # Revisão rodada das 06:50 sem sobrebloqueio: um
+            # lado só dos pares novos e chave FUSE com valor
+            # em caixa baixa seguem aceitos.
+            + b"46 1 0:5 / /tmp/ext4-orphan rw,relatime - ext4"
+            b" /dev/sintetico rw,orphan_file,usrquota,grpquota\n"
+            + b"47 1 0:5 / /tmp/nfs-localio rw,relatime - nfs4"
+            b" servidor:/export rw,vers=4.2,localio\n"
+            + b"48 1 0:5 / /tmp/cifs-symlink rw,relatime - cifs"
+            b" //servidor/compartilhamento"
+            b" rw,vers=3.0,norwpidforward,mfsymlinks\n"
+            + b"49 1 0:5 / /tmp/f2fs-flush rw,relatime - f2fs"
+            b" /dev/sintetico rw,nodata_flush,gc_merge\n"
+            + b"50 1 0:5 / /tmp/fuse-nome rw,relatime"
+            b" - fuse.sintetico sintetico"
+            b" rw,fsname=sintetico,subtype=sintetico\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
@@ -1161,6 +1209,11 @@ class TestSandboxAgente(unittest.TestCase):
         self.assertIn(Path("/tmp/vfat"), pontos)
         self.assertIn(Path("/tmp/overlay2"), pontos)
         self.assertIn(Path("/tmp/cgroup"), pontos)
+        self.assertIn(Path("/tmp/ext4-orphan"), pontos)
+        self.assertIn(Path("/tmp/nfs-localio"), pontos)
+        self.assertIn(Path("/tmp/cifs-symlink"), pontos)
+        self.assertIn(Path("/tmp/f2fs-flush"), pontos)
+        self.assertIn(Path("/tmp/fuse-nome"), pontos)
         # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
         if sys.platform.startswith("linux") and Path(
             "/proc/self/mountinfo"
