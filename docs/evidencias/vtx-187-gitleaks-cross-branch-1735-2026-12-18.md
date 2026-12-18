@@ -51,14 +51,25 @@ commit `edd5c60a` na regra `sourcegraph-access-token`, nas
 linhas listadas acima. Nenhum fingerprint já presente na
 `main` foi tocado.
 
-Depois do merge deste conserto na `main`, cada revisor
-sincroniza a sua branch em união sem reversão, pois o
-checkout do gate lê o `.gitleaksignore` da branch do PR; o
-PR #796 pode então deixar de carregar a cópia local destes
-fingerprints na sincronização dele. A VTX-187 segue parcial
-nomeada como estava; este conserto não fecha nem avança o
-aceite dela, cuja pendência segue com Samuel (destino privado
-ou autorização expressa para migrar os documentos internos).
+## Reconciliação na revisão (rodada das 18:20)
+
+Antes da revisão deste PR, o PR #796 foi mesclado e trouxe
+os mesmos dez fingerprints à `main` (`38f59bf0`). O revisor
+conferiu pela API que o conjunto de fingerprints do
+`.gitleaksignore` desta branch e o da `main` são idênticos
+(31 no total, nenhum a mais de nenhum lado; só o comentário
+de justificativa difere) e que nenhum segredo real está
+envolvido. Para não duplicar nem perder registro, a branch
+foi sincronizada em união sem reversão sobre essa `main`,
+com o `.gitleaksignore` da `main` como está, preservando
+esta evidência, a entrada no `knowledge/INDEX.md` e os
+registros de frequência do produtor e do revisor. Cada
+revisor dos PRs restantes sincroniza a sua branch em união,
+pois o checkout do gate lê o `.gitleaksignore` da branch do
+PR. A VTX-187 segue parcial nomeada como estava; este
+conserto não fecha nem avança o aceite dela, cuja pendência
+segue com Samuel (destino privado ou autorização expressa
+para migrar os documentos internos).
 
 ## Declaração de reuso
 
