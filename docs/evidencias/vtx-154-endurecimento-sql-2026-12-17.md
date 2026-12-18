@@ -634,6 +634,35 @@ chave ou agendamento novo. Lacuna: dependência catalogada
 real em `pg_depend` e comportamento RLS só se provam no
 projeto Supabase de desenvolvimento (pendência abaixo).
 
+Revisão corretora independente do PR #800 (rodada watchdog
+das 12:05 de 2026-12-18, sincronizada em união sem reversão
+sobre a main pós-#795): o CI vermelho era real —
+`unittest`/`ci-required` falhavam porque a migração nova não
+estava inventariada em `templates/INVENTARIO.json`
+(classificação de versionamento individual divergente);
+corrigido no mesmo PR sem afrouxar regra. Sondagem limitada
+de variantes do mesmo mecanismo, só com sintético, reproduziu
+escapes restantes e fechou na mesma migração fail-closed:
+template de busca textual (`pg_ts_template`) como semente;
+`instance_eval { }`, `load(...)` sem espaço,
+`send(:system, ...)`, `Open3.capture3` e `fork { }` do
+PL/Ruby; `do 'arquivo'` e `require Modulo::Exemplo` do
+PL/Perl; `getattr(__builtins__, ...)`, `vars(os)` e
+`globals()[...]` do PL/Python; `plv8.execute`/
+`plv8.find_function` do PL/V8; `$interp eval`, `load`,
+`source` e `open |cmd` do PL/Tcl; `dyn.load`, `sys.source`
+e `library(...)` do PL/R; `require 'modulo'` e
+`dofile 'arquivo'` sem parênteses do Lua — sem sobrebloquear
+`send(:upcase, ...)`, literal com o nome do executor,
+`vars(obj)`, `re.compile`, `plv8.elog`, `open` de leitura
+do PL/Tcl nem literal comum (21 variantes novas recusadas,
+7 legítimas novas aceitas, 1 classe nova). Declaração de
+reuso da revisão: reaproveitados migração, espelho sintético
+e contrato textual do produtor e dos PRs anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket, chave
+ou agendamento novo. Parcial nomeada preservada, pendência
+dono Samuel inalterada.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

@@ -712,7 +712,8 @@ begin
            'pg_catalog.pg_trigger'::pg_catalog.regclass,
            'pg_catalog.pg_ts_config'::pg_catalog.regclass,
            'pg_catalog.pg_ts_config_map'
-             ::pg_catalog.regclass
+             ::pg_catalog.regclass,
+           'pg_catalog.pg_ts_template'::pg_catalog.regclass
          )
     ), funcoes_alcancaveis as (
       select oid from sementes
@@ -864,8 +865,15 @@ begin
            and (
              f.codigo
                ~ ('\y(instance_eval|class_eval|module_eval'
-                  || '|spawn|popen)\s*(\(|[a-z_])')
-             or f.codigo ~ '\y(load|require)\s+([a-z_]|\()'
+                  || '|spawn|popen)\s*(\(|[a-z_]|{)')
+             or f.codigo
+                  ~ '\y(load|require)(\s*\(|\s+[a-z_])'
+             or f.codigo
+                  ~ ('\y(send|public_send|__send__)'
+                     || '\s*\(?\s*:(eval|exec|system|spawn'
+                     || '|load|require)\y')
+             or f.codigo ~ '\yopen3\s*\.\s*\w+\s*\('
+             or f.codigo ~ '\yfork\s*(\(|{)'
            )
          )
          or (
@@ -875,12 +883,20 @@ begin
                ~ '\yopen\s*\(?\s*[^;]*[''"]\s*-?\||\|\s*[''"]'
              or f.codigo ~ '\y(do|require)\s*(\$|@|\()'
              or f.codigo ~ ('\yrequire\s+' || chr(1))
+             or f.codigo ~ ('\ydo\s+' || chr(1))
+             or f.codigo ~ '\yrequire\s+[a-z_]'
            )
          )
          or (
            f.linguagem like 'plpython%'
-           and f.codigo
-               ~ '\ygetattr\s*\(\s*(os|subprocess|pty)\y'
+           and (
+             f.codigo
+               ~ ('\ygetattr\s*\(\s*(os|subprocess|pty'
+                  || '|__builtins__|builtins)\y')
+             or f.codigo
+                  ~ '\yvars\s*\(\s*(os|subprocess|pty)\y'
+             or f.codigo ~ '\yglobals\s*\(\s*\)\s*\['
+           )
          )
          or (
            (
@@ -891,6 +907,9 @@ begin
              f.codigo ~ '\yimport\s*\('
              or f.codigo
                   ~ '\y(apply|call)\s*\(\s*(eval|function)\y'
+             or f.codigo
+                  ~ ('\yplv8\s*\.\s*(execute|find_function'
+                     || '|prepare)\s*\(')
            )
          )
          or (
@@ -899,19 +918,28 @@ begin
              f.codigo ~ '\y(interp|namespace)\s+eval\y'
              or f.codigo
                   ~ ('(^|[;\[' || chr(10)
-                     || '{])\s*(::)?apply\y')
+                     || '{])\s*(::)?(apply|load|source)\y')
+             or f.codigo ~ '\$\w+\s+eval\y'
+             or f.codigo ~ '\yopen\s+\|'
            )
          )
          or (
            f.linguagem = 'plr'
            and (
-             f.codigo ~ '\y(source|pipe)\s*\('
+             f.codigo
+               ~ ('\y(source|pipe|library|require'
+                  || '|dyn\.load|sys\.source)\s*\(')
              or f.codigo ~ '\.\s*(call|external)\s*\('
            )
          )
          or (
            f.linguagem like 'pllua%'
-           and f.codigo ~ '\y(require|loadlib)\s*\('
+           and (
+             f.codigo ~ '\y(require|loadlib)\s*\('
+             or f.codigo
+                  ~ ('\y(require|dofile|loadfile)\s+'
+                     || chr(1))
+           )
          )
          or (
            f.linguagem like 'plsh%'

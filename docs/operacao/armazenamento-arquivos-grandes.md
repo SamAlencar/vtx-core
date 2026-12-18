@@ -315,6 +315,20 @@ PL/V8, `interp`/`namespace eval`/`apply` do PL/Tcl,
 Lua) com varredura v4, sem sobrebloquear bloco `do { }`,
 `open` de leitura, import estático, `Reflect.apply` comum
 nem literal comum.
+A revisão do PR #800 corrigiu o inventário do template
+(a migração nova faltava em `templates/INVENTARIO.json`, CI
+vermelho real) e fechou na mesma migração variantes
+restantes do mesmo mecanismo: `pg_ts_template` como
+semente, `instance_eval { }`/`load(...)`/
+`send(:system, ...)`/`Open3`/`fork` do PL/Ruby,
+`do 'arquivo'`/`require Modulo` do PL/Perl,
+`getattr(__builtins__, ...)`/`vars(os)`/`globals()[...]`
+do PL/Python, `plv8.execute`/`find_function` do PL/V8,
+`$interp eval`/`load`/`source`/`open |cmd` do PL/Tcl,
+`dyn.load`/`sys.source`/`library` do PL/R e
+`require 'modulo'`/`dofile 'arquivo'` do Lua, sem
+sobrebloquear `send(:upcase, ...)`, `vars(obj)`,
+`re.compile`, `plv8.elog` nem `open` de leitura.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
