@@ -99,3 +99,13 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # hash de um commit publico. Fingerprint exato, sem afrouxar regra alguma;
 # a fonte atual cita o SHA curto.
 5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:generic-api-key:750
+# Mesmo falso positivo do PR #804, linha 750: a segunda regra
+# (sourcegraph-access-token) tambem dispara no mesmo SHA publico.
+5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:750
+# Falso positivo do PR #798 (VTX-302), commit 9708afb4 do revisor
+# da rodada 12:35: linha longa da nota com o SHA completo da main
+# juntada na correcao MD018, nos dois documentos; nenhum segredo,
+# regra generic-api-key. Fingerprint exato, sem afrouxar regra
+# alguma.
+9708afb465772df7519f9bbdc4cf10700a150e63:docs/auditorias/exposicao-publica-classificacao.md:generic-api-key:500
+9708afb465772df7519f9bbdc4cf10700a150e63:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:generic-api-key:124
