@@ -70,6 +70,20 @@ qualquer outro caractere do nome. Reproduzido só com sintético na
   simulada idêntico ao da `main` (sem diff, 37 pendentes),
   paridade no gate de qualidade.
 
+Correção do revisor independente (rodada watchdog das 00:50,
+sincronização em união sem reversão sobre a `main` `aecbdd9c` do
+merges dos PRs 747/VTX-251 e 750/VTX-300): variantes do mesmo mecanismo
+reproduzidas só com sintético ainda passavam — sufixo
+`//deleted` sem caminho virava `/` e satisfazia a montagem da
+raiz sem ela existir, byte NUL no ponto de montagem, última
+linha sem quebra de linha (mountinfo truncado), super-opções
+forjadas fora da forma do kernel, opções contraditórias `rw,ro`
+e campo opcional repetido do mesmo tipo. Fechadas no mesmo
+validador fail-closed, com regressões sintéticas nos mesmos
+testes e o mountinfo real do ambiente seguindo aceito; ruff
+indisponível local declarado, suíte completa no CI. Frequência
+do revisor registrada em união (276 registros, ids únicos).
+
 ## Declaração de reuso
 
 Reaproveita o validador da cópia e o parser estrito de mountinfo

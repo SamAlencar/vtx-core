@@ -601,7 +601,12 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
         # "//deleted" do kernel; sem removê-lo, ele não casaria com a
         # raiz e o bind mount passaria atrás do nome apagado.
         if caminho.endswith("//deleted"):
-            caminho = caminho[: -len("//deleted")] or "/"
+            # Prefixo vazio ("//deleted" sozinho) viraria "/" e
+            # satisfaria a montagem da raiz sem ela existir: o
+            # kernel emite o caminho original antes do sufixo.
+            caminho = caminho[: -len("//deleted")]
+            if not caminho:
+                raise SandboxError(erro_montagem)
         segmentos = caminho.split("/")
         # O kernel emite caminho absoluto canônico. Forma relativa,
         # com "//", "/./", "/../" ou barra final não casaria com a
@@ -634,10 +639,14 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
     # espaço/NBSP/tabulação crus no ponto de montagem e um campo
     # omitido truncava o caminho no campo 5 e passava como válida,
     # escondendo o bind mount da cópia atrás do nome truncado.
+    # Byte NUL não existe em nome nem em campo do kernel, e a
+    # última linha do kernel sempre termina em "\n": mountinfo
+    # truncado ou com NUL é mascarado/forjado.
+    if b"\x00" in bruto_bytes or not bruto_bytes.endswith(b"\n"):
+        raise SandboxError(erro_montagem)
     texto = bruto_bytes.decode("utf-8", errors="surrogateescape")
     linhas = texto.split("\n")
-    if linhas and linhas[-1] == "":
-        linhas.pop()
+    linhas.pop()
     for linha in linhas:
         campos = linha.split(" ")
         # Linha malformada não é pulada em silêncio: mountinfo
@@ -658,8 +667,20 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             or not re.fullmatch(
                 r"(rw|ro)(,[A-Za-z0-9_.-]+(=[^,]*)?)*", campos[5]
             )
+            # Opções contraditórias (rw e ro) e super-opções fora
+            # da forma do kernel (que também começam com rw/ro)
+            # são campo deslocado/forjado.
+            or {"rw", "ro"} <= set(campos[5].split(","))
             or campos[-4] != "-"
             or not re.fullmatch(r"[A-Za-z0-9_.-]+", campos[-3])
+            or not re.fullmatch(
+                r"(rw|ro)(,[A-Za-z0-9_.-]+(=[^,]*)?)*", campos[-1]
+            )
+            or {"rw", "ro"} <= set(campos[-1].split(","))
+            # Campo opcional repetido do mesmo tipo não é emitido
+            # pelo kernel.
+            or len({op.split(":", 1)[0] for op in campos[6:-4]})
+            != len(campos[6:-4])
             or any(
                 opcional != "unbindable"
                 and not re.fullmatch(

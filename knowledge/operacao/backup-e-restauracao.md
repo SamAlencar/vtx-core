@@ -142,12 +142,14 @@ conjunto mantido quem prova restauração (clone espelho + `fsck` em
 temporário, como no `--verificar`); quem não prova é preservado como não
 reconhecido e a seleção é refeita sem ele, para a retenção mínima nunca
 ficar só com lixo que não restaura nada. Bundle válido de outro
-repositório também não conta nem autoriza apagar: sem commit em comum
-com a referência (snapshot recém-criado, ou o mais recente), ele é
-preservado como não reconhecido — no conjunto mantido a seleção é
-refeita sem ele e no excedente ele não é apagado (corrompido continua
-removível). Histórico reescrito sem commit em comum com a referência é
-preservado pelo mesmo critério, nunca apagado no escuro. O custo é
+repositório também não conta nem autoriza apagar: snapshot deste
+repositório só tem commits alcançáveis da referência (snapshot
+recém-criado, ou o mais recente) — compartilhar um commit não basta,
+fork plantado com história própria é preservado como não reconhecido.
+No conjunto mantido a seleção é refeita sem ele e no excedente ele não
+é apagado (corrompido continua removível). Histórico reescrito ou
+branch apagada depois do snapshot é preservado pelo mesmo critério,
+nunca apagado no escuro. O custo é
 proporcional ao conjunto mantido e ao excedente conferido.
 Qualquer entrada conhecida do espelho (`HEAD`, `config`, `objects`,
 `refs`, `packed-refs`, `hooks`, `info`) como link simbólico recusa a
@@ -213,7 +215,9 @@ temporário descartável):
   fora do intervalo da execução registrada (`executado_em` é o fim, com
   `duracao_total_segundos` válida) alerta `snapshot_fora_da_execucao` e
   RPO divergente da diferença entre as datas declaradas (ou presente sem
-  último dado, e vice-versa) alerta `rpo_inconsistente`. Hash certo
+  último dado, e vice-versa, ou último dado posterior ao snapshot além
+  de 1 h de relógio de committer, com RPO zero) alerta
+  `rpo_inconsistente`. Hash certo
   não basta, nem o prefixo `PACK`: com tamanho e hash conferindo, o
   bundle precisa restaurar íntegro em diretório temporário descartável
   (clone espelho + `git fsck --full --strict`, refs restauradas

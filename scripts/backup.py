@@ -419,8 +419,9 @@ def aplicar_retencao(
     Arquivos com nome não reconhecido são preservados e listados. Bundle
     corrompido (nome válido, conteúdo que não restaura) também não conta
     como snapshot mantido nem autoriza apagar os reais, e bundle válido
-    de outro repositório (sem commit em comum com a referência) é
-    preservado como não reconhecido em vez de contar ou ser apagado."""
+    de outro repositório (commits fora dos da referência, ainda que
+    compartilhe algum) é preservado como não reconhecido em vez de
+    contar ou ser apagado."""
     reconhecidos: list[tuple[str, datetime]] = []
     nao_reconhecidos: list[str] = []
     agora = datetime.now(UTC)
@@ -448,13 +449,16 @@ def aplicar_retencao(
     # até o manter inteiro ser restaurável. O excedente a remover não
     # precisa provar nada para sair.
     # Bundle válido de outro repositório também não conta nem autoriza
-    # apagar: restaura íntegro, mas sem commit em comum com a referência
-    # (snapshot recém-criado protegido, ou o mais recente) ele não é
-    # snapshot deste repositório. No conjunto mantido, divergente é
+    # apagar: restaura íntegro, mas snapshot deste repositório só tem
+    # commits alcançáveis da referência (snapshot recém-criado protegido,
+    # ou o mais recente). Compartilhar um commit não basta: fork plantado
+    # com um commit real e história própria contaria como mantido e
+    # autorizaria apagar os reais. No conjunto mantido, divergente é
     # preservado como não reconhecido e a seleção é refeita sem ele; no
     # excedente, divergente válido é preservado em vez de apagado
     # (corrompido continua removível: não restaura nada). Histórico
-    # reescrito sem commit em comum idem: preserva, nunca apaga no escuro.
+    # reescrito ou branch apagada depois do snapshot idem: preserva,
+    # nunca apaga no escuro.
     provas: dict[str, tuple[int, frozenset[str]] | None] = {}
 
     def prova(arquivo: str) -> tuple[int, frozenset[str]] | None:
@@ -483,7 +487,7 @@ def aplicar_retencao(
         divergentes = [
             arquivo for arquivo in manter
             if arquivo != referencia
-            and not ((prova(arquivo) or (0, frozenset()))[1] & commits_referencia)
+            and not frozenset() < (prova(arquivo) or (0, frozenset()))[1] <= commits_referencia
         ]
         if divergentes:
             nao_reconhecidos.extend(divergentes)
@@ -494,7 +498,7 @@ def aplicar_retencao(
         preservados_divergentes = [
             arquivo for arquivo in remover
             if (prova_arquivo := prova(arquivo)) is not None
-            and not (prova_arquivo[1] & commits_referencia)
+            and not frozenset() < prova_arquivo[1] <= commits_referencia
         ]
         remover = [
             arquivo for arquivo in remover
@@ -908,7 +912,15 @@ def verificar_saude(
             rpo_esperado = max(
                 0.0, (snapshot_em - ultimo_instante).total_seconds(),
             )
-            if abs(float(rpo_registrado) - rpo_esperado) > 1.001:
+            if ultimo_instante > snapshot_em + timedelta(hours=1):
+                # Dado recuperável depois do snapshot (além de relógio
+                # adiantado de committer) com RPO zero é evidência
+                # montada: o max(0, ...) da fórmula escondia o futuro.
+                alertar(
+                    nome, "rpo_inconsistente",
+                    "Último dado recuperável é posterior ao snapshot.",
+                )
+            elif abs(float(rpo_registrado) - rpo_esperado) > 1.001:
                 alertar(
                     nome, "rpo_inconsistente",
                     "RPO registrado diverge das datas declaradas.",

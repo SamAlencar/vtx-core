@@ -706,12 +706,30 @@ class TestSandboxAgente(unittest.TestCase):
             b"01 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia  rw - ext4 /dev/sintetico rw\n",
             b"2 1 0:1 /host/../etc /tmp/copia rw - ext4 /dev/sintetico rw\n",
+            # Correção do revisor: sufixo de apagado sem caminho
+            # viraria "/" e satisfaria a raiz sem ela existir;
+            # NUL, super-opções forjadas, rw+ro contraditórios e
+            # campo opcional repetido também recusam.
+            b"2 1 0:1 / //deleted rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 //deleted /tmp/copia rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia\x00x rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico qualquer/coisa\n",
+            b"2 1 0:1 / /tmp/copia rw,ro - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw shared:1 shared:2"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw\r\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
             mountinfo.write_bytes(raiz + linha)
             with self.assertRaises(sandbox_codigo.SandboxError):
                 sandbox_agente._pontos_de_montagem(mountinfo)
+        truncado = base / "mountinfo-separador-truncado"
+        truncado.write_bytes(
+            raiz + b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw"
+        )
+        with self.assertRaises(sandbox_codigo.SandboxError):
+            sandbox_agente._pontos_de_montagem(truncado)
         # Sem sobrebloqueio: nome legítimo com caractere que o kernel
         # emite cru casa com o ponto de montagem real, opções ro/rw
         # do kernel e raiz de arquivo apagado seguem aceitos.
