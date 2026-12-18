@@ -115,11 +115,13 @@ class TestReconciliacao(unittest.TestCase):
         inicio = mestre.index("- id: VTX-172")
         bloco = mestre[inicio : mestre.index("\n- id: VTX-", inicio + 10)]
         self.assertIn("status: aguardando", bloco)
+        self.assertEqual(len(re.findall(r"(?m)^  status:", bloco)), 1)
         self.assertIn("Parcial nomeada em 2026-12-17", bloco)
         diario = ler(RAIZ / "backlog" / "2026-12-17.yaml")
         self.assertEqual(len(re.findall(r"(?m)^  - id: VTX-172$", diario)), 1)
         entrada = diario.split("  - id: VTX-172", 1)[1].split("\n  - id:", 1)[0]
         self.assertIn('status: "aguardando"', entrada)
+        self.assertEqual(len(re.findall(r"(?m)^    status:", entrada)), 1)
         self.assertIn("Parcial nomeada (não concluída)", entrada)
         roadmap = ler(RAIZ / "knowledge" / "ROADMAP.md")
         self.assertEqual(roadmap.count("**VTX-172**"), 1)
@@ -168,27 +170,52 @@ class TestSemClausulaContraditoria(unittest.TestCase):
     # carrega a negação ("sem revisão ... mescla"), senão sentença negada
     # é prosa legítima ("não revisa nem mescla o próprio PR").
     PROIBIDAS = (
-        (r"\b(produtor|autor)\b[^.]{0,50}\b(pode|autorizad\w*)\b[^.]{0,50}"
-         r"\b(revisar|mesclar|aprovar)\b[^.]{0,40}\bpropri", False),
+        (r"\b(produtor|autor)\b[^.]{0,50}\b(pode|autorizad\w*|liberad\w*)\b"
+         r"[^.]{0,50}\b(revisar|mesclar|aprovar)\b[^.]{0,40}"
+         r"\b(propri\w*|seu|sua|sozinho)\b", False),
+        (r"\bquem produziu\b[^.]{0,50}\b(pode|autorizad\w*)\b[^.]{0,50}"
+         r"\b(revisar|mesclar|aprovar)\b", False),
         (r"\b(produtor|autor)\b[^.]{0,40}\b(revisa|mescla|aprova)\b"
-         r"[^.]{0,30}\bpropri", False),
-        (r"\b(revisao|veredito)\b[^.]{0,30}\b(dispensavel|opcional|"
-         r"desnecessari\w*)\b", False),
-        (r"\bdispens\w*\b[^.]{0,30}\b(revisao|veredito|revisor)\b", False),
-        (r"\bsem (revisao|veredito|revisor)\b[^.]{0,50}\bmescl\w*", True),
-        (r"\bmescl\w*\b[^.]{0,50}\bsem (revisao|veredito|revisor)\b", True),
+         r"[^.]{0,30}\b(propri\w*|seu|sua|sozinho)\b", False),
+        (r"\b(revisao|veredito|aprovacao)\b[^.]{0,30}\b(dispensavel|"
+         r"opcional|desnecessari\w*|facultativ\w*)\b", False),
+        (r"\b(revisao|veredito|aprovacao)\b[^.]{0,30}\bnao e "
+         r"(necessari\w*|exigid\w*|obrigatori\w*)\b", True),
+        (r"\bnao e (preciso|necessario)\b[^.]{0,30}"
+         r"\b(revisao|veredito|aprovacao|revisor)\b", True),
+        (r"\bdispens\w*\b[^.]{0,30}\b(revisao|veredito|revisor|aprovacao)\b",
+         False),
+        (r"\bsem (revisao|veredito|revisor|aprovacao)\b[^.]{0,50}"
+         r"\b(mescl\w*|merge)\b", True),
+        (r"\b(mescl\w*|merge)\b[^.]{0,50}"
+         r"\bsem (revisao|veredito|revisor|aprovacao)\b", True),
+        (r"\bmescl\w*\b[^.]{0,40}\bsem esperar\b", True),
         (r"\bmescl\w* direto\b|\bmerge direto\b", False),
+        (r"\b(ci verde|so o ci|apenas o ci) basta\b|\bbasta o ci\b", False),
         (r"\bveredito\b[^.]{0,40}\bqualquer head\b", False),
+        (r"\bveredito\b[^.]{0,40}\b(outro pr|outra head|head diferente)\b",
+         False),
         (r"\b(veredito|head) (anterior|antiga)\b[^.]{0,50}"
          r"\b(vale|continua|segue|mantid\w*)\b", False),
         (r"\bpush novo\b[^.]{0,50}\b(mantem|dispensa)\b", False),
+        (r"\bnao exige\b[^.]{0,30}\bveredito\b", True),
         (r"\bci vermelho\b[^.]{0,40}\b(pode mesclar|mescla|merge)\b", False),
         (r"\bmescl\w*\b[^.]{0,40}\bci vermelho\b", False),
         (r"\bauto[- ]?merge\b", False),
-        (r"\btrava administrativa\b[^.]{0,40}\b(ja )?(esta )?ativa\b", False),
-        (r"\b(codeowners|este arquivo)\b[^.]{0,40}\bbloqueia merge\b", False),
-        (r"\brevisor\b[^.]{0,60}\b(ampliar|amplia|executar|executa)\b"
-         r"[^.]{0,30}\b(escopo|a2)\b", False),
+        (r"\btrava administrativa\b[^.]{0,40}\b(ja |esta )"
+         r"(ativa|funcionando|ligada|habilitada)\b", False),
+        (r"\btrava administrativa\b[^.]{0,40}"
+         r"\b(em vigor|vigente|funciona)\b", False),
+        (r"\baprovacao minima\b[^.]{0,40}\b(ja |esta )"
+         r"(ligada|ativa|habilitada)\b", False),
+        (r"\baprovacao minima\b[^.]{0,40}\b(em vigor|vigente)\b", False),
+        (r"\brequired_approving_review_count\s*=\s*[1-9]\b[^.]{0,30}"
+         r"\b(vale|vigente|ativo|atual)\b", False),
+        (r"\b(codeowners|este arquivo)\b[^.]{0,40}"
+         r"\b(bloqueia|impede|trava|barra)\b[^.]{0,20}\bmerge\b", False),
+        (r"\brevisor\b[^.]{0,60}\b(ampliar|amplia|executar|executa|"
+         r"autorizar|autoriza|aprovar|aprova)\b[^.]{0,30}"
+         r"\b(escopo|a2|custo|publicacao)\b", False),
     )
 
     def _conferir(self, nome: str, texto: str) -> None:
@@ -203,8 +230,8 @@ class TestSemClausulaContraditoria(unittest.TestCase):
     def test_template_sem_contradicao_nem_checklist_premarcado(self):
         texto = ler(TEMPLATE)
         self._conferir("template", texto)
-        self.assertNotRegex(texto, r"(?m)^- \[[xX]\]")
-        titulos = re.findall(r"(?m)^#{1,2} .+$", texto)
+        self.assertNotRegex(texto, r"(?m)^\s*(?:[-*+]|\d+[.)])\s*\[[xX]\]")
+        titulos = re.findall(r"(?m)^#{1,6} .+$", texto)
         self.assertEqual(
             titulos,
             [
@@ -255,6 +282,9 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "\n## Fontes", 1
         )[0]
         self._conferir("governança §10", secao)
+        # Cláusula contraditória fora da §10 (outra seção da mesma
+        # governança) também não pode liberar o merge.
+        self._conferir("governança", texto)
         for trecho in (
             "required_approving_review_count=0",
             "require_code_owner_review=false",
