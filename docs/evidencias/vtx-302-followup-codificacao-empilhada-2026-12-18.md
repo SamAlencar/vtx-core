@@ -40,7 +40,11 @@ O mesmo normalizador `_normalizar` agora repete, no máximo cinco vezes e até e
   cheia/profundo, prosa, referência sem valor nem percentual comum.
 - CI vermelho da HEAD do produtor corrigido no mesmo PR: `lint-markdown`
   MD012 (linhas em branco consecutivas no relatório) e `qualidade`
-  conferido na HEAD final exata. Etiqueta `precisa do Samuel` aplicada
+  (Gitleaks, 3 falsos positivos sintéticos do commit do produtor já
+  identificados com fingerprint exato na união do PR #772, linhas
+  1224/1225/1228 do teste; mesma união aplicada aqui sem afrouxar regra,
+  fonte atual montando chave/valor em tempo de execução), conferido na
+  HEAD final exata. Etiqueta `precisa do Samuel` aplicada
   pelo revisor. Declaração de reuso do revisor: reaproveitados e úteis
   o normalizador, o contrato sintético, esta evidência, relatório,
   mestre/diário, INDEX e esquema de frequência; nenhuma skill, knowledge,
