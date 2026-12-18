@@ -234,7 +234,12 @@ contrato executável pelo cliente, tabela estrangeira em
 `public`/`storage`, `bucket_id`/`id` generated/identity e papel
 alcançável dono de função de trigger das tabelas `vtx_storage`
 e trigger `SECURITY DEFINER` nessas tabelas com nome arbitrário
-(bloqueio do revisor dedicado, comentário 7833463532).
+(bloqueio do revisor dedicado, comentário 7833463532); quinta
+revisão fechou ainda função `SECURITY DEFINER` executável pelo
+cliente citando o Storage com identificador entre aspas ou
+`objects`/`buckets` sem qualificação via `search_path`
+(bloqueio do revisor dedicado, comentário 7834542578), com
+corpo normalizado e dependência catalogada em `pg_depend`.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

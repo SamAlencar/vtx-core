@@ -352,6 +352,24 @@ não, aborta explicitamente nesta migração (a migração
 tabelas; trigger `SECURITY INVOKER` passa nesta conferência, sem
 afrouxar aquela), com regressão sintética nos mesmos testes.
 
+Quinta correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, reconciliando o bloqueio
+do revisor dedicado do ChatGPT (comentário 7834542578, HEAD
+`d2d9710c`): função `SECURITY DEFINER` em `public` executável
+pelo cliente escapava da busca textual contígua em `prosrc`
+citando `"storage"."objects"` com identificador entre aspas ou
+resolvendo `objects`/`buckets` sem qualificação pelo
+`search_path`. Fechado na mesma migração aditiva ainda não
+mesclada/aplicada: corpo normalizado (caixa e aspas de
+identificador removidas), referência não qualificada a
+`objects`/`buckets` aborta, `search_path` da função apontando
+ao Storage com `objects`/`buckets` no corpo aborta e a
+dependência catalogada em `pg_depend` (função SQL) aborta, sem
+sobrebloquear função legítima sem dependência do
+Storage/`vtx_storage` nem função sem execute para o cliente.
+Regressões estruturais e espelho sintético nos mesmos testes
+Python/Vitest.
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,

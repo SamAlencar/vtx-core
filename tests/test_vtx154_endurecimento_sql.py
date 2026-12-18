@@ -218,7 +218,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "c.relkind = 'f'",
             "função security definer fora do contrato",
             "pr.prosecdef",
-            "pr.prosrc ilike '%storage.objects%'",
+            "regexp_replace(lower(pr.prosrc)",
+            "storage\\s*\\.\\s*(objects|buckets)\\y",
+            "(from|join|into|update|table)",
+            "search_path=%storage%",
+            "pg_catalog.pg_depend",
+            "d.objid = f.oid",
             "acl.privilege_type = 'execute'",
             "pr.proacl is null",
             "trigger security definer nas tabelas",
@@ -354,6 +359,61 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertTrue(trigger_fora(True, False))
         self.assertFalse(trigger_fora(False, False))
         self.assertFalse(trigger_fora(True, True))
+        # Espelho do bloqueio do revisor dedicado (comentário
+        # 7834542578): secdef executável citando o Storage com
+        # identificador entre aspas ou objects/buckets sem
+        # qualificação via search_path aborta; função legítima
+        # sem dependência do Storage passa.
+        def cita_storage(corpo, proconfig=""):
+            normalizado = corpo.lower().replace('"', "")
+            return bool(
+                re.search(
+                    r"storage\s*\.\s*(objects|buckets)\b",
+                    normalizado,
+                )
+                or "vtx_storage_" in normalizado
+                or re.search(
+                    r"\b(from|join|into|update|table)\s+"
+                    r"(only\s+)?(objects|buckets)\b",
+                    normalizado,
+                )
+                or (
+                    (
+                        "search_path" in normalizado
+                        or proconfig.startswith("search_path=")
+                        and "storage" in proconfig
+                    )
+                    and re.search(
+                        r"\b(objects|buckets)\b", normalizado
+                    )
+                )
+            )
+
+        self.assertTrue(
+            cita_storage('select * from "storage"."objects"')
+        )
+        self.assertTrue(
+            cita_storage('select * from "Storage" . "Buckets"')
+        )
+        self.assertTrue(
+            cita_storage(
+                "set search_path = storage; select * from objects"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "select * from buckets",
+                "search_path=storage, public",
+            )
+        )
+        self.assertTrue(
+            cita_storage('select * from "vtx_storage_objects"')
+        )
+        self.assertFalse(
+            cita_storage("select * from public.produtos")
+        )
+        self.assertFalse(cita_storage("return a + b"))
+        self.assertIn("quinta correção", evidencia.lower())
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

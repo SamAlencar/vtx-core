@@ -915,7 +915,12 @@ tarefas:
       trigger SECURITY DEFINER nessas tabelas com nome arbitrário
       (bloqueio do revisor dedicado), na mesma migração; INDEX
       corrigido e sincronização em união
-      sobre a main do PR #764, sem reversão.
+      sobre a main do PR #764, sem reversão. Quinta revisão do
+      PR #756 fechou ainda função SECURITY DEFINER executável
+      pelo cliente citando o Storage com identificador entre
+      aspas ou objects/buckets sem qualificação via search_path
+      (bloqueio do revisor dedicado 7834542578), com corpo
+      normalizado e pg_depend, na mesma migração.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"

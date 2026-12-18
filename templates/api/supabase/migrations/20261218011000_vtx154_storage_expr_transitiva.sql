@@ -83,6 +83,18 @@
 -- 20261218001000 já abortava qualquer trigger de usuário nessas
 -- tabelas; trigger SECURITY INVOKER passa nesta conferência,
 -- sem afrouxar aquela).
+-- Quinta revisão independente deste PR (2026-12-18, bloqueio do
+-- revisor dedicado do ChatGPT comentário 7834542578 na HEAD
+-- d2d9710c) reproduziu ainda: função SECURITY DEFINER em public
+-- executável pelo cliente escapava da busca textual contígua em
+-- prosrc citando "storage"."objects" com identificador entre
+-- aspas ou resolvendo objects/buckets sem qualificação pelo
+-- search_path. A conferência abaixo normaliza o corpo (caixa e
+-- aspas de identificador), aborta referência não qualificada a
+-- objects/buckets e search_path apontando ao Storage, e lê a
+-- dependência catalogada em pg_depend (função SQL), sem
+-- sobrebloquear função legítima sem dependência do Storage nem
+-- função sem execute para o cliente.
 
 do $$
 declare
@@ -353,8 +365,16 @@ begin
 
   -- Função SECURITY DEFINER fora do contrato executável pelo
   -- cliente: roda com o dono e ignora o RLS das tabelas citadas.
-  -- As vtx_storage_* do contrato e função sem citação ao
-  -- Storage/vtx_storage ou sem execute para o cliente passam.
+  -- A dependência não é só a grafia contígua: o corpo é
+  -- normalizado (caixa e aspas de identificador removidas, então
+  -- "storage"."objects" e storage . objects contam), referência
+  -- não qualificada a objects/buckets conta (resolve pelo
+  -- search_path do chamador ou da função), search_path da função
+  -- apontando ao Storage com objects/buckets no corpo conta, e a
+  -- dependência catalogada em pg_depend conta. As vtx_storage_*
+  -- do contrato, função legítima sem dependência do
+  -- Storage/vtx_storage e função sem execute para o cliente
+  -- passam.
   if exists (
     with recursive alcanca(member, roleid) as (
       select member, roleid from pg_catalog.pg_auth_members
@@ -370,23 +390,62 @@ begin
         from alcanca a
         join pg_catalog.pg_roles membro on membro.oid = a.member
        where membro.rolname in ('anon', 'authenticated')
+    ), candidatas as (
+      select pr.oid, pr.proacl, pr.proconfig,
+             regexp_replace(lower(pr.prosrc), '"', '', 'g') as corpo
+        from pg_catalog.pg_proc pr
+        join pg_catalog.pg_namespace n on n.oid = pr.pronamespace
+       where n.nspname = 'public'
+         and pr.prosecdef
+         and pr.proname not like 'vtx\_storage\_%'
     )
     select 1
-      from pg_catalog.pg_proc pr
-      join pg_catalog.pg_namespace n on n.oid = pr.pronamespace
-     where n.nspname = 'public'
-       and pr.prosecdef
-       and pr.proname not like 'vtx\_storage\_%'
-       and (
-         pr.prosrc ilike '%storage.objects%'
-         or pr.prosrc ilike '%storage.buckets%'
-         or pr.prosrc ilike '%vtx_storage_%'
-       )
-       and (
-         pr.proacl is null
+      from candidatas f
+     where (
+         f.corpo ~ 'storage\s*\.\s*(objects|buckets)\y'
+         or f.corpo ~ 'vtx_storage_'
+         or f.corpo ~ '\y(from|join|into|update|table)\s+(only\s+)?(objects|buckets)\y'
+         or (
+           f.corpo ~ 'search_path'
+           and f.corpo ~ '\y(objects|buckets)\y'
+         )
+         or (
+           exists (
+             select 1
+               from pg_catalog.unnest(
+                 coalesce(f.proconfig, array[]::text[])
+               ) cfg
+              where cfg like 'search_path=%storage%'
+           )
+           and f.corpo ~ '\y(objects|buckets)\y'
+         )
          or exists (
            select 1
-             from pg_catalog.aclexplode(pr.proacl) acl
+             from pg_catalog.pg_depend d
+             join pg_catalog.pg_class alvo on alvo.oid = d.refobjid
+             join pg_catalog.pg_namespace an
+               on an.oid = alvo.relnamespace
+            where d.classid = 'pg_catalog.pg_proc'::regclass
+              and d.objid = f.oid
+              and d.refclassid = 'pg_catalog.pg_class'::regclass
+              and (
+                (an.nspname = 'storage'
+                 and alvo.relname in ('objects', 'buckets'))
+                or (an.nspname = 'public'
+                    and alvo.relname in (
+                      'vtx_storage_projects',
+                      'vtx_storage_project_members',
+                      'vtx_storage_upload_reservations',
+                      'vtx_storage_objects'
+                    ))
+              )
+         )
+       )
+       and (
+         f.proacl is null
+         or exists (
+           select 1
+             from pg_catalog.aclexplode(f.proacl) acl
             where acl.privilege_type = 'EXECUTE'
               and (
                 acl.grantee = 0
