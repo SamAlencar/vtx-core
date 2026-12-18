@@ -61,6 +61,22 @@ Sondagem adversarial sobre `scripts/calibracao_estimativa.py` na main:
   `inicio_a2: 2026-12-11`, 6 dias decorridos e `incremento_aceito: false`:
   sem aceite, nada é inferido da conclusão das histórias.
 
+## Correção do revisor independente
+
+Variantes do mesmo mecanismo ainda devolviam `calibrada` na HEAD do
+produtor, reproduzidas só com sintético: id variante da história reaberta
+(`vtx-245`, invisível ou outro separador) era ignorado pela cronologia;
+diário com `data` divergente do nome do arquivo retrodatava a conclusão
+registrada; e `respondido_em` divergente no mestre era mascarado por
+diário posterior correto. Correção no mesmo script, antes da mescla:
+conferência do registro bruto (mestre e diários) recusando id variante de
+tarefa relevante, `data` divergente do arquivo e divergência no mestre, e
+status conflitantes da mesma história no mesmo dia. Regressão sintética
+`test_variantes_da_cronologia_recusadas_pelo_revisor`; caminho legítimo
+(conclusão registrada, aceite depois) segue calibrando. Sincronização em
+união sem reversão sobre a main do merge do PR #722 (VTX-062), preservando
+mestre, diário e frequência das duas frentes.
+
 ## Declaração de reuso
 
 Reaproveitados sem duplicar: o calibrador e o contrato de testes existentes

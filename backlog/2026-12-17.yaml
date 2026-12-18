@@ -1273,6 +1273,13 @@ tarefas:
       frequência do produtor registrada, ROADMAP só pelo gerador sem
       mudança de status. Sem A2 executada, custo, publicação, segredo ou
       dado real; produtor não revisa nem mescla o próprio PR.
+      Revisor independente: variantes do mesmo mecanismo fechadas
+      (id variante escondendo reabertura, data do diário divergente do
+      arquivo retrodatando conclusão, divergência no mestre mascarada
+      por diário posterior, status conflitantes no mesmo dia), com
+      regressão sintética; sincronização em união sem reversão sobre a
+      main do merge do PR #722/VTX-062. Parcial nomeada segue
+      aguardando aceite e retrospectiva de Samuel.
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
     area: "Base de Conhecimento"

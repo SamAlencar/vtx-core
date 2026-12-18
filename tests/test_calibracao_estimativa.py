@@ -367,6 +367,67 @@ class TestEndurecimentoCalibrador(unittest.TestCase):
             with self.assertRaises(ValueError):
                 estado_do_backlog(backlog, date(2026, 12, 28), date(2026, 12, 27), 16)
 
+    def test_variantes_da_cronologia_recusadas_pelo_revisor(self):
+        # Revisor: id variante escondia a reabertura, `data` divergente do
+        # nome do arquivo retrodatava a conclusão e divergência no mestre
+        # era mascarada por diário posterior correto; tudo devolvia
+        # calibrada. Legítimo (conclusão registrada e aceite depois) segue.
+        conclusao = (
+            "data: 2026-12-16\n"
+            "tarefas:\n"
+            "  - {id: VTX-245, status: concluído}\n"
+        )
+        for id_variante in ("vtx-245", '"VTX-245\\u200b"', "VTX_245"):
+            with tempfile.TemporaryDirectory() as tmp:
+                backlog = _backlog_sintetico(tmp, _BASE)
+                (Path(tmp) / "2026-12-16.yaml").write_text(conclusao, encoding="utf-8")
+                (Path(tmp) / "2026-12-20.yaml").write_text(
+                    "data: 2026-12-20\n"
+                    "tarefas:\n"
+                    f"  - {{id: {id_variante}, status: em andamento}}\n",
+                    encoding="utf-8",
+                )
+                (Path(tmp) / "2026-12-28.yaml").write_text(
+                    "data: 2026-12-28\n"
+                    "tarefas:\n"
+                    "  - {id: VTX-245, status: concluído}\n",
+                    encoding="utf-8",
+                )
+                with self.assertRaises(ValueError):
+                    estado_do_backlog(backlog, date(2026, 12, 28), date(2026, 12, 27), 16)
+        tarefas = _BASE.replace(
+            "  - id: VTX-245\n    status: concluído",
+            "  - id: VTX-245\n    status: em andamento",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, tarefas)
+            (Path(tmp) / "2026-12-30.yaml").write_text(
+                "data: 2026-12-16\n"
+                "tarefas:\n"
+                "  - {id: VTX-245, status: concluído}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 30), date(2026, 12, 24), 16)
+        tarefas = _BASE.replace('"2026-12-11"', '"2026-12-20"')
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, tarefas)
+            (Path(tmp) / "2026-12-21.yaml").write_text(
+                "data: 2026-12-21\n"
+                "tarefas:\n"
+                "  - id: VTX-197\n"
+                "    status: concluído\n"
+                '    aprovacao: {respondido_em: "2026-12-11"}\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 27), date(2026, 12, 27), 16)
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, _BASE)
+            (Path(tmp) / "2026-12-16.yaml").write_text(conclusao, encoding="utf-8")
+            r = estado_do_backlog(backlog, date(2026, 12, 27), date(2026, 12, 27), 16)
+            self.assertEqual(r["status"], "calibrada")
+
 
 if __name__ == "__main__":
     unittest.main()
