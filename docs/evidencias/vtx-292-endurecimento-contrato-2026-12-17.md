@@ -741,7 +741,7 @@ sobrebloqueada antes), conta por tenant, revisão periódica nem
 plano futuro após A2. Regressão nova
 `test_revisao_796_drenagem_1635_variantes_restantes` 6 mutações
 recusadas e 7 frases legítimas aceitas; sondagem direta do
-validador, `py_compile`/YAML/JSONL ok, frequência em união 468
+validador, `py_compile`/YAML/JSONL ok, frequência em união 477
 registros ids únicos, ruff indisponível local declarado, lint e
 suíte completa no CI da HEAD final exata.
 
