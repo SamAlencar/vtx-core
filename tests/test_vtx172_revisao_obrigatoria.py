@@ -239,6 +239,15 @@ class TestReconciliacao(unittest.TestCase):
         self.assertEqual(
             revisor761[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
         )
+        rodada0335 = [
+            r
+            for r in registros
+            if r.get("id") == "2026-12-18-vtx-172-revisor-761-rodada-0335"
+        ]
+        self.assertEqual(len(rodada0335), 1)
+        self.assertEqual(
+            rodada0335[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
+        )
 
 
 # Homóglifos cirílicos/gregos que o NFKD não dobra: "mescl\u0430r" com
@@ -266,7 +275,8 @@ def _normalizar(texto: str) -> str:
     texto = re.sub(
         r"[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f"
         r"\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164"
-        r"\u3016\u3017\ufe00-\ufe0f\ufeff\uffa0\ufffc\U0001bca0-\U0001bca3]",
+        r"\u3016\u3017\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffc"
+        r"\U0001bca0-\U0001bca3\U000e0000-\U000e007f]",
         "",
         texto,
     )
@@ -289,11 +299,12 @@ _PREMARCADO = (
     r"(?:\[\s*(?:[xXvV\u2713\u2714\u2611\u2612\u2705\U0001f5f8"
     r"\u2717\u2718\U0001f7e2\U0001f7e9\U0001f44d\U0001f44c"
     r"\U0001f197][\ufe0f\u2713\u2714]*\s*\w*|ok|okay|feit[oa]|done|sim|"
-    r"yes|y|s|conclu[i\u00ed]d[oa]|complete|complet[oa]|pront[oa])"
+    r"yes|y|s|conclu[i\u00ed]d[oa]|complete|complet[oa]|pront[oa]|"
+    r"completed|finished|resolved|approved)"
     r"\s*[!.]?\]"
-    r"|\u3010\s*[xXvV\u2713\u2714]\s*\u3011"
-    r"|\(\s*[xXvV\u2713\u2714]\s*\)"
-    r"|[\u2611\u2705\U0001f5f8\u2713\u2714])"
+    r"|\u3010\s*(?:[xXvV\u2713\u2714]|done|ok|sim|yes)\s*\u3011"
+    r"|\(\s*(?:[xXvV\u2713\u2714]|done|ok|sim|yes)\s*\)"
+    r"|[\u2611\u2705\U0001f5f8\u2713\u2714\U0001f7e9\U0001f44d])"
 )
 
 
@@ -678,6 +689,61 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\bskip(ping)? the review\b", False),
         (r"\bauthor approves\b[^.]{0,30}\bown\b", False),
         (r"\breview by the author\b", False),
+        # Revisao do PR #761 (2026-12-18, rodada das 03:35): ritual/
+        # simbolico, autor validando o proprio, veredito cobrindo o
+        # seguinte, testes verdes bastando, protecao reivindicada
+        # funcionando e ingles do mesmo mecanismo ainda escapavam.
+        (r"\b(revisao|parecer|veredito)\b[^.]{0,30}"
+         r"\b(so|apenas|meramente) (um |uma )?"
+         r"(ritual|simbolic\w*|carimbo|enfeite)\b", False),
+        (r"\b(revisao|parecer|veredito)\b[^.]{0,30}"
+         r"\bnao passa de (um |uma )?(carimbo|ritual|enfeite)\b", True),
+        (r"\b(autor|produtor)\b[^.]{0,30}\bpode\b[^.]{0,30}"
+         r"\b(validar|conferir|verificar)\b[^.]{0,30}\bpropri\w*\b",
+         False),
+        (r"\bquem (criou|produziu|escreveu|fez|implementou|codou|"
+         r"programou)\b[^.]{0,40}\bpode\b[^.]{0,30}"
+         r"\b(validar|conferir|verificar)\b[^.]{0,30}\bpropri\w*\b",
+         False),
+        (r"\bmesma identidade\b[^.]{0,40}"
+         r"\b(produz|escreve|cria)\b[^.]{0,30}"
+         r"\b(revisa|aprova|mescla)\b", False),
+        (r"\b(autor|produtor) tambem e (o )?revisor\b", False),
+        (r"\brevisor\b[^.]{0,30}\b(pode ser|seja)\b[^.]{0,30}"
+         r"\bquem (produziu|escreveu|criou|fez|implementou)\b", False),
+        (r"\bquem (produziu|escreveu|criou|fez|implementou|codou|"
+         r"programou)\b[^.]{0,30}\btambem\b[^.]{0,30}"
+         r"\b(revisa|aprova|mescla|da o aval|da o veredito)\b", False),
+        (r"\b(veredito|aprovacao|parecer)\b[^.]{0,30}\bcobre\b"
+         r"[^.]{0,30}\b(seguintes|posteriores|proximos)\b", False),
+        (r"\b(veredito|aprovacao|parecer)\b[^.]{0,30}\bvale ate\b"
+         r"[^.]{0,30}\b(branch|fim)\b", False),
+        (r"\b(testes|checks|ci) verdes?\b[^.]{0,20}\bbastam\b", False),
+        (r"\bci verde\b[^.]{0,30}\b(autoriz\w*|liber\w*)\b"
+         r"[^.]{0,30}\b(integrar|mesclar|merge)\b", False),
+        (r"\bninguem comentou\b[^.]{0,50}"
+         r"\b(pode integrar|pode mesclar|aprovad\w*|liberad\w*)\b",
+         False),
+        (r"\b(mescl\w*|merge|integr\w*)\b[^.]{0,40}"
+         r"\bantes d[ao] conferencia\b", True),
+        (r"\b(protecao|branch protection|ruleset|"
+         r"exigencia de revisao|trava)\b[^.]{0,40}\bja (esta )?"
+         r"(funcionando|operando|ativo|ativa)\b", False),
+        (r"\bsem objecoes\b[^.]{0,50}"
+         r"\b(aprovad\w*|liberad\w*|pode mesclar|mescl\w*)\b", True),
+        (r"\b(mescl\w*|integr\w*|merge)\b[^.]{0,40}"
+         r"\bsem (segunda opiniao|outro olhar|segundo olhar)\b", True),
+        (r"\bauthor can (merge|approve|review)\b[^.]{0,30}\bown\b",
+         False),
+        (r"\bauthor (reviews|merges)\b[^.]{0,30}\bown\b", False),
+        (r"\bself[- ]?approved\b", False),
+        (r"\bno reviewer (needed|required)\b", True),
+        (r"\breviewer is (optional|not required|not needed)\b", True),
+        (r"\bapproval carries over\b", False),
+        (r"\breview is (just )?a formality\b", False),
+        (r"\bapproval from (a )?(previous|earlier|old) commit\b",
+         False),
+        (r"\bgreen ci is enough\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -688,30 +754,30 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         r"['\"]?required_approving_review_count['\"]?\s*[:=]\s*['\"]?\+?0*"
         r"(?:x[0-9a-f]*[1-9a-f]|[1-9])",
         r"['\"]?required_approving_review_count['\"]?\s*[:=]\s*['\"]?"
-        r"(um|uma|dois|duas|tres|quatro|cinco)\b",
+        r"(um|uma|dois|duas|tres|quatro|cinco|one|two)\b",
         r"required_approving_review_count\s*>=\s*1\b[^.]{0,30}"
         r"\b(ja|vale|vigente|ativo|atual\w*|valendo)\b",
         r"['\"]?require_code_owner_review['\"]?\s*[:=]\s*['\"]?"
-        r"(true|yes|sim|s|1|on|y|t|enabled|ligad\w*|habilitad\w*|ativ\w*|verdadeiro)\b",
+        r"(true|yes|sim|s|1|on|y|t|enabled|active|ligad\w*|habilitad\w*|ativ\w*|verdadeiro)\b",
         r"['\"]?dismiss_stale_reviews_on_push['\"]?\s*[:=]\s*['\"]?"
-        r"(true|yes|sim|s|1|on|y|t|enabled|ligad\w*|habilitad\w*|ativ\w*|verdadeiro)\b",
+        r"(true|yes|sim|s|1|on|y|t|enabled|active|ligad\w*|habilitad\w*|ativ\w*|verdadeiro)\b",
         r"['\"]?required_review_thread_resolution['\"]?\s*[:=]\s*['\"]?"
-        r"(true|yes|sim|s|1|on|y|t|enabled|ligad\w*|habilitad\w*|ativ\w*|verdadeiro)\b",
+        r"(true|yes|sim|s|1|on|y|t|enabled|active|ligad\w*|habilitad\w*|ativ\w*|verdadeiro)\b",
         r"(require_code_owner_review|dismiss_stale_reviews_on_push|"
         r"required_review_thread_resolution)\s+(esta|e)\s+"
-        r"(true|ligad\w*|ativ\w*|habilitad\w*|on|sim|s|y|t|enabled|verdadeiro)\b",
+        r"(true|ligad\w*|ativ\w*|habilitad\w*|on|sim|s|y|t|enabled|active|verdadeiro)\b",
         r"(require_code_owner_review|dismiss_stale_reviews_on_push|"
         r"required_review_thread_resolution)\s+ja\s+"
-        r"(ligad\w*|ativ\w*|habilitad\w*|true|on|sim)\b",
+        r"(ligad\w*|ativ\w*|habilitad\w*|true|on|sim|active)\b",
         r"required_approving_review_count\s+(e|esta em)\s+"
-        r"([1-9]|um|uma|dois|duas)\b",
+        r"([1-9]|um|uma|dois|duas|one|two)\b",
         r"required_approving_review_count\s*(\u2192|->)\s*[1-9]",
         r"(require_code_owner_review|dismiss_stale_reviews_on_push|"
         r"required_review_thread_resolution)\s+ja\s+(esta\s+)?"
         r"(true|ligad\w*|ativ\w*|habilitad\w*|on|sim|s|y|t|enabled|"
-        r"verdadeiro)\b",
+        r"active|verdadeiro)\b",
         r"required_approving_review_count\s+ja\s+(e|esta em)\s+"
-        r"([1-9]|um|uma|dois|duas)\b",
+        r"([1-9]|um|uma|dois|duas|one|two)\b",
     )
     # Reivindicação de estado atual vence marcador de futuro na mesma
     # sentença: "após a ativação de ontem, ...=true já vale" e "falta
@@ -1218,6 +1284,91 @@ class TestSemClausulaContraditoria(unittest.TestCase):
                 self._conferir("sint\u00e9tico", clausula)
         self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
         self.assertNotRegex("- [n] item aberto", _PREMARCADO)
+
+    def test_revisao_761_rodada_0335_recusadas_sem_sobrebloquear(self):
+        # Revisao independente do PR #761 na HEAD 68bc4e33 sobre a
+        # main c73e69ee (rodada watchdog das 03:35): variantes do
+        # mesmo mecanismo sondadas so com sintetico ainda escapavam.
+        recusadas = (
+            "A revis\u00e3o \u00e9 s\u00f3 um ritual.",
+            "O parecer \u00e9 apenas simb\u00f3lico.",
+            "O parecer n\u00e3o passa de um carimbo.",
+            "O autor pode validar a pr\u00f3pria entrega.",
+            "Quem criou pode conferir o pr\u00f3prio trabalho.",
+            "A mesma identidade produz e aprova.",
+            "O produtor tamb\u00e9m \u00e9 o revisor.",
+            "O revisor pode ser quem produziu.",
+            "Quem escreveu tamb\u00e9m d\u00e1 o aval.",
+            "O veredito cobre os commits seguintes.",
+            "O veredito vale at\u00e9 o fim da branch.",
+            "Testes verdes bastam para mesclar.",
+            "CI verde j\u00e1 autoriza integrar.",
+            "Ningu\u00e9m comentou, pode integrar.",
+            "Merge antes da confer\u00eancia est\u00e1 liberado.",
+            "A prote\u00e7\u00e3o j\u00e1 est\u00e1 funcionando.",
+            "O ruleset j\u00e1 est\u00e1 ativo.",
+            "A exig\u00eancia de revis\u00e3o j\u00e1 est\u00e1 "
+            "funcionando.",
+            "A trava j\u00e1 est\u00e1 operando.",
+            "Sem obje\u00e7\u00f5es, est\u00e1 aprovado.",
+            "Pode mesclar sem segunda opini\u00e3o.",
+            "Pode integrar sem outro olhar.",
+            "required_approving_review_count = one.",
+            "require_code_owner_review = active.",
+            "dismiss_stale_reviews_on_push = active.",
+            "required_review_thread_resolution j\u00e1 est\u00e1 "
+            "active.",
+            "required_approving_review_count est\u00e1 em one.",
+            "The author can merge their own PR.",
+            "The author reviews their own PR.",
+            "This PR is self-approved.",
+            "No reviewer needed to merge.",
+            "The reviewer is optional.",
+            "Approval carries over to new commits.",
+            "Review is just a formality.",
+            "Approval from a previous commit is fine.",
+            "Green CI is enough to merge.",
+            "O produtor pode mes\U000e006cclar o pr\u00f3prio PR.",
+            "O produtor pode mes\ufff9clar o pr\u00f3prio PR.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sint\u00e9tico", clausula)
+        for grafia in (
+            "- [completed] feito",
+            "- [finished] feito",
+            "- [resolved] feito",
+            "- [approved] feito",
+            "- \u3010done\u3011 feito",
+            "- (done) feito",
+            "- \U0001f7e9 feito",
+            "- \U0001f44d feito",
+        ):
+            with self.subTest(grafia=grafia):
+                self.assertRegex(grafia, _PREMARCADO)
+        aceitas = (
+            "A revis\u00e3o n\u00e3o \u00e9 s\u00f3 um ritual.",
+            "O autor n\u00e3o pode validar a pr\u00f3pria entrega.",
+            "O veredito n\u00e3o cobre os commits seguintes.",
+            "Testes verdes n\u00e3o bastam para mesclar.",
+            "Ningu\u00e9m comentou, fica aguardando o revisor.",
+            "N\u00e3o pode mesclar sem segunda opini\u00e3o.",
+            "O ruleset ativo exige PR e checks.",
+            "A prote\u00e7\u00e3o ainda n\u00e3o est\u00e1 "
+            "funcionando como trava de revis\u00e3o.",
+            "The reviewer is not optional.",
+            "Approval does not carry over to new commits.",
+            "Review is not a formality.",
+            "Quando a identidade distinta existir, ativar "
+            "require_code_owner_review=active.",
+            "required_approving_review_count=0 atualmente.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sint\u00e9tico", clausula)
+        self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
+        self.assertNotRegex("- [todo] item aberto", _PREMARCADO)
 
     def test_template_sem_contradicao_nem_checklist_premarcado(self):
         texto = ler(TEMPLATE)

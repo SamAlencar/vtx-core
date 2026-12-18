@@ -136,6 +136,16 @@ tarefas:
       reuso e frequência registradas; parcial nomeada aguardando
       preservada, trava não ativada, pendência do Samuel (A2 com
       VTX-250/VTX-227) inalterada.
+      Revisão do PR #761 (rodada das 03:35, HEAD despachada
+      68bc4e33 sobre a main c73e69ee, CI 22/22 verde): variantes do
+      mesmo mecanismo sondadas só com sintético fechadas no mesmo
+      contrato (ritual/simbólico, autor validando o próprio, mesma
+      identidade, veredito cobrindo os seguintes, testes verdes
+      bastando, proteção já funcionando, valores one/active, inglês
+      do mecanismo, invisíveis e checklist novos), evidência com
+      declaração de reuso e frequência registradas; parcial nomeada
+      aguardando preservada, trava não ativada, pendência do Samuel
+      (A2 com VTX-250/VTX-227) inalterada.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"

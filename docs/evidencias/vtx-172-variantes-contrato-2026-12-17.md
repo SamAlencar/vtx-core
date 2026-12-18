@@ -395,6 +395,51 @@ recusa/aceite — nada ativado, ruleset 29515867 somente leitura
 `allow_auto_merge=false`). Sem A2 executado, custo, publicação,
 segredo, dado real/pessoal ou mudança administrativa; só sintético.
 
+## Revisão — PR #761 (2026-12-18, rodada das 03:35)
+
+Revisão independente corretora na HEAD despachada `68bc4e33` sobre a
+main `c73e69ee` (merge do PR #751; sincronização em união sem
+reversão já na HEAD, behind 0, CI integral 22/22 verde nessa HEAD,
+1 comentário do produtor e 0 reviews — sem veredito prévio para
+duplicar; ruleset 29515867 somente leitura, aprovação mínima 0,
+code owner review desligado, sem bypass, `allow_auto_merge=false`).
+Sondagem só com sintético reproduziu variantes do mesmo mecanismo
+ainda escapando, fechadas no mesmo contrato sem editar
+template/CODEOWNERS/governança: revisão só um ritual, parecer apenas
+simbólico ou não passando de um carimbo; autor podendo validar a
+própria entrega e quem criou podendo conferir o próprio trabalho;
+mesma identidade produzindo e aprovando, produtor também sendo o
+revisor, revisor podendo ser quem produziu e quem escreveu também
+dando o aval; veredito cobrindo os commits seguintes ou valendo até
+o fim da branch; testes verdes bastando e CI verde autorizando
+integrar; ninguém comentou liberando, merge antes da conferência,
+sem objeções aprovado, mesclar sem segunda opinião e integrar sem
+outro olhar; proteção/ruleset/exigência reivindicados já
+funcionando/ativos e trava já operando (sem sobrebloquear a prosa
+legítima "ruleset ativo exige PR e checks"); valores administrativos `one`/`active` nas chaves;
+inglês do mesmo mecanismo (author can merge/reviews their own,
+self-approved, no reviewer needed, reviewer is optional, approval
+carries over, review is just a formality, approval from a previous
+commit, green CI is enough); invisíveis de anotação interlinear
+U+FFF9 e de tag U+E006C; checklist `[completed]`, `[finished]`,
+`[resolved]`, `[approved]`, `【done】`, `(done)`, quadrado verde e
+polegar soltos. Regressões sintéticas versionadas
+(`test_revisao_761_rodada_0335_recusadas_sem_sobrebloquear`): 38
+cláusulas e 8 grafias recusadas, 13 frases legítimas negadas ou de
+plano futuro aceitas, sem sobrebloquear a prosa vigente dos três
+entregáveis (contrato 19/19 local em árvore simulada sobre a main
+sincronizada; `ruff` indisponível local declarado, gate
+`lint-python` do CI na HEAD final exata). Reaproveitado o mesmo
+contrato de varredura normalizada por sentença e a declaração de
+reuso acima; frequência desta rodada registrada (300 registros na
+união, ids únicos), mestre/diário uma entrada `aguardando`, ROADMAP
+fora do diff (status inalterado, paridade no gate qualidade).
+Pendência nomeada inalterada, dono Samuel (A2 com VTX-250/VTX-227):
+ativar a trava administrativa só junto com a identidade distinta do
+revisor e, depois, evidência de recusa/aceite — nada ativado. Sem
+A2 executado, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
