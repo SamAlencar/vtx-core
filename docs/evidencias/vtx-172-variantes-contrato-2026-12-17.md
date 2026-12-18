@@ -566,13 +566,24 @@ cláusulas e 4 grafias recusadas, 20 frases legítimas negadas ou de
 plano futuro aceitas, sem sobrebloquear a prosa vigente dos três
 entregáveis. Reaproveitado o mesmo contrato de varredura normalizada
 por sentença e a declaração de reuso acima; frequência desta rodada
-registrada em união (319 registros, ids únicos), mestre/diário uma
+registrada em união (326 registros, ids únicos), mestre/diário uma
 entrada `aguardando`, ROADMAP fora do diff (status inalterado,
 paridade no gate qualidade). Pendência nomeada inalterada, dono
 Samuel (A2 com VTX-250/VTX-227): ativar a trava administrativa só
 junto com a identidade distinta do revisor e, depois, evidência de
 recusa/aceite — nada ativado. Sem A2 executado, custo, publicação,
 segredo, dado real/pessoal ou mudança administrativa; só sintético.
+
+Ressincronização em união sem reversão sobre a main pós-#762
+(`1855947f`, merge do PR #762/VTX-152) durante a espera do CI:
+entrada e linha da VTX-152, arquivos do #762 e frequência em união
+(326 registros, ids únicos) preservados; comentário 7835359577 do
+revisor dedicado 1 do ChatGPT na HEAD anterior `19a4854a` (triagem
+aguardando CI integral, sem aprovação) reconciliado com o CI
+integral 22/22 verde nessa HEAD, sem duplicar veredito; ROADMAP
+fora do diff (status inalterado, paridade no gate qualidade).
+Pendência nomeada inalterada, dono Samuel (A2 com VTX-250/VTX-227);
+nada ativado.
 
 ## Limites
 

@@ -7,7 +7,7 @@ tek-catalog/tek-model é a parte 3 da VTX-152.
 import copy
 import unittest
 
-from vtx_ifc.diff_objetos import diferenca
+from vtx_ifc.diff_objetos import _erro, diferenca
 
 
 def objeto(gid, nome="Parede", **kw):
@@ -163,6 +163,78 @@ class TestDiferenca(unittest.TestCase):
                 self.assertTrue(d["erros"], nome)
                 self.assertEqual(d["alterados"], [])
                 self.assertEqual(d["inalterados"], 0)
+
+    def test_erro_nao_ecoa_entrada_nao_armazenavel(self):
+        # O erro também é gravado na camada (jsonb/log): GlobalId ou nome
+        # de campo com surrogate isolado não pode quebrar o próprio erro.
+        import json
+
+        for depois in (
+            objeto("a\ud800"),
+            objeto("a", **{"cor\ud800": 1}),
+            objeto("a " * 100),
+        ):
+            with self.subTest(depois=repr(depois)[:40]):
+                d = diferenca([objeto("a")], [depois])
+                self.assertTrue(d["erros"])
+                json.dumps(d["erros"]).encode("utf-8")  # sem surrogate ecoado
+                for erro in d["erros"]:
+                    self.assertNotIn("\ud800", erro["mensagem"])
+                    self.assertTrue(
+                        erro["globalid"] is None or len(erro["globalid"]) <= 64)
+
+    def test_mensagem_de_erro_sanitizada(self):
+        # Exceção ecoada pode trazer entrada não armazenável/gigante: a
+        # mensagem gravada na camada sai sem NUL/surrogate e limitada.
+        import json
+
+        erro = _erro(None, "falha_aplicacao", "nome\ud800\x00" + "x" * 5000)
+        json.dumps(erro, ensure_ascii=False).encode("utf-8")
+        self.assertNotIn("\ud800", erro["mensagem"])
+        self.assertNotIn("\x00", erro["mensagem"])
+        self.assertLessEqual(len(erro["mensagem"]), 500)
+
+    def test_erro_nao_ecoa_controle_ansi_nem_quebra_de_linha(self):
+        # Controle ecoado forja linha de log e ANSI/bidi inverte a
+        # leitura do erro gravado na camada; texto comum passa intacto.
+        erro = _erro("a\nb\x1b[31m", "falha_aplicacao",
+                     "linha1\nlinha2\x1b[31m\u202e fim")
+        self.assertIsNone(erro["globalid"])
+        for controle in ("\n", "\x1b", "\u202e"):
+            self.assertNotIn(controle, erro["mensagem"])
+        legitimo = _erro("abc", "valor_invalido",
+                         "Parede (exemplo): valor inválido.")
+        self.assertEqual(legitimo["globalid"], "abc")
+        self.assertEqual(legitimo["mensagem"],
+                         "Parede (exemplo): valor inválido.")
+
+    def test_erro_nao_ecoa_controle_c1_nem_invisivel(self):
+        # NEL/CSI (C1) também forjam linha/ANSI, e invisível ecoado
+        # (zero-width, BOM, seletor de variação, tag, filler) esconde o
+        # que entrou no erro gravado; texto comum passa intacto.
+        invisiveis = ("\x85", "\x9b", "\u061c", "\u200b", "\u200e",
+                      "\u2060", "\ufeff", "\u00ad", "\ufe0f",
+                      "\U000e0061", "\u3164", "\u2800", "\u034f",
+                      "\u17b4", "\u180b", "\u206a", "\u206f",
+                      "\ufff9", "\ufffc", "\u0600", "\u06dd",
+                      "\u070f", "\u0890", "\u08e2", "\U000110bd",
+                      "\U00013430", "\U0001bca0", "\U0001d173",
+                      "\ufff0", "\ufffe")
+        for invisivel in invisiveis:
+            with self.subTest(invisivel=repr(invisivel)):
+                erro = _erro(f"a{invisivel}b", "falha_aplicacao",
+                             f"msg{invisivel}fim")
+                self.assertIsNone(erro["globalid"])
+                self.assertNotIn(invisivel, erro["mensagem"])
+        # Acento combinante legítimo (e + U+0301) não é invisível
+        # de formato: passa intacto, sem sobrebloquear.
+        legitimo = _erro("abc_$123", "valor_invalido",
+                         "Parede ção — 1,5 m² (exemplo): inválido "
+                         "cafe\u0301.")
+        self.assertEqual(legitimo["globalid"], "abc_$123")
+        self.assertEqual(legitimo["mensagem"],
+                         "Parede ção — 1,5 m² (exemplo): inválido "
+                         "cafe\u0301.")
 
     def test_codigos_de_erro(self):
         d = diferenca([objeto("a"), objeto("a")], [{k: v for k, v in objeto("b").items() if k != "nome"}])

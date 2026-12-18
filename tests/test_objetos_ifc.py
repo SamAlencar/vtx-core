@@ -188,6 +188,9 @@ class TestObjetos(unittest.TestCase):
         res = self.o.aplicar_diferenca(self.f, antes, depois)
         self.assertEqual((res["enviados"], res["alterados"]), (0, 0))
         self.assertEqual(res["erros"][0]["codigo"], "criacao_exclusao_fora_da_camada")
+        # Mensagem traz contagem, não a lista de ids ecoada (ids no destaque).
+        self.assertIn("adicionados=1", res["erros"][0]["mensagem"])
+        self.assertNotIn("novoElemento0000000001", res["erros"][0]["mensagem"])
         self.assertEqual(self.f.to_string(), texto)
 
     def test_aplicar_diferenca_remove_pset_inteiro_e_andar(self):
@@ -309,6 +312,383 @@ class TestObjetos(unittest.TestCase):
         alvo["grupos"] = list(reversed(alvo["grupos"]))
         res = self.o.aplicar_diferenca(self.f, antes, depois)
         self.assertEqual((res["enviados"], res["alterados"], res["erros"]), (0, 0, []))
+
+    def _compartilhar_pset_p1_com_p2(self):
+        # Mesmo IfcPropertySet definindo p1 e p2 (exportação BIM comum):
+        # a relação de p1 passa a relacionar também p2.
+        rel = next(
+            r for r in self.p1.IsDefinedBy
+            if r.is_a("IfcRelDefinesByProperties")
+            and r.RelatingPropertyDefinition.Name == "Pset_WallCommon"
+        )
+        rel.RelatedObjects = [*list(rel.RelatedObjects), self.p2]
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+        return rel
+
+    def test_editar_pset_compartilhado_nao_muta_outro_elemento(self):
+        # Pset compartilhado 2026-12-18: editar pela ocorrência de p1
+        # mutava p2 em silêncio, fora do lote e da pós-condição.
+        self._compartilhar_pset_p1_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertIs(
+            objs[self.p1.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], False)
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+
+    def test_remover_pset_compartilhado_nao_muta_outro_elemento(self):
+        self._compartilhar_pset_p1_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+
+    def _relacao_solo_do_mesmo_pset(self, rel):
+        # Segunda relação, solo, definindo o mesmo Pset para p1: sem sair
+        # dela também, o Pset velho seguiria definindo p1.
+        solo = ifcopenshell.api.root.create_entity(
+            self.f, ifc_class="IfcRelDefinesByProperties")
+        solo.RelatedObjects = [self.p1]
+        solo.RelatingPropertyDefinition = rel.RelatingPropertyDefinition
+
+    def test_remover_pset_compartilhado_com_relacao_solo(self):
+        rel = self._compartilhar_pset_p1_com_p2()
+        self._relacao_solo_do_mesmo_pset(rel)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+
+    def test_editar_pset_compartilhado_com_relacao_solo(self):
+        rel = self._compartilhar_pset_p1_com_p2()
+        self._relacao_solo_do_mesmo_pset(rel)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertIs(
+            objs[self.p1.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], False)
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+
+    def _segundo_pset_mesmo_nome_compartilhado_com_p2(self):
+        # Segundo IfcPropertySet com o mesmo nome definindo p1 (e p2):
+        # get_psets colapsa por nome e devolve um id só.
+        api = ifcopenshell.api
+        segundo = api.pset.add_pset(
+            self.f, product=self.p1, name="Pset_WallCommon")
+        api.pset.edit_pset(self.f, pset=segundo, properties={
+            "IsExternal": True, "FireRating": "REI60"})
+        rel = next(
+            r for r in self.p1.IsDefinedBy
+            if r.is_a("IfcRelDefinesByProperties")
+            and r.RelatingPropertyDefinition == segundo)
+        rel.RelatedObjects = [*list(rel.RelatedObjects), self.p2]
+        return segundo
+
+    def _relacoes_pset(self, elemento, nome="Pset_WallCommon"):
+        def definicoes(r):
+            d = r.RelatingPropertyDefinition
+            if d is None:
+                return []
+            if isinstance(d, (list, tuple)):
+                return list(d)
+            if d.is_a("IfcPropertySetDefinitionSet"):
+                return list(d.wrappedValue or [])
+            return [d]
+        return [r for r in elemento.IsDefinedBy
+                if r.is_a("IfcRelDefinesByProperties")
+                and any(d.Name == nome for d in definicoes(r))]
+
+    def test_editar_pset_duplicado_mesmo_nome_nao_deixa_velho(self):
+        self._segundo_pset_mesmo_nome_compartilhado_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"],
+                         {"Pset_WallCommon": {"IsExternal": False}})
+        self.assertEqual(len(self._relacoes_pset(self.p1)), 1)
+        # O segundo Pset segue valendo para p2, intacto.
+        self.assertEqual(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"],
+            {"IsExternal": True, "FireRating": "REI60"})
+
+    def test_remover_pset_duplicado_mesmo_nome_remove_todos(self):
+        self._segundo_pset_mesmo_nome_compartilhado_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertEqual(self._relacoes_pset(self.p1), [])
+        self.assertEqual(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"],
+            {"IsExternal": True, "FireRating": "REI60"})
+
+    def test_remover_pset_com_elemento_duplicado_sem_relacao_vazia(self):
+        # RelatedObjects só com o próprio elemento duplicado não é
+        # compartilhamento: remover não pode deixar relação vazia órfã.
+        rel = self._relacoes_pset(self.p1)[0]
+        rel.RelatedObjects = [self.p1, self.p1]
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertEqual(self._relacoes_pset(self.p1), [])
+        for relacao in self.f.by_type("IfcRelDefinesByProperties"):
+            self.assertTrue(list(relacao.RelatedObjects or []))
+
+    def test_editar_pset_com_elemento_duplicado_sem_relacao_vazia(self):
+        # Mesmo duplicado, editando: sair de todas as ocorrências e
+        # ganhar Pset próprio, sem relação vazia órfã.
+        rel = self._relacoes_pset(self.p1)[0]
+        rel.RelatedObjects = [self.p1, self.p1]
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"],
+                         {"Pset_WallCommon": {"IsExternal": False}})
+        self.assertEqual(len(self._relacoes_pset(self.p1)), 1)
+        for relacao in self.f.by_type("IfcRelDefinesByProperties"):
+            self.assertTrue(list(relacao.RelatedObjects or []))
+
+    def _conjunto_de_definicoes_compartilhado_com_p2(
+            self, compartilhado=True, duplicado=False):
+        # Pset_WallCommon dentro de um conjunto de definições
+        # (IfcPropertySetDefinitionSet) junto de Pset_Extra e
+        # Pset_Extra2 (três definições: ao sair restam duas),
+        # definindo p1 e p2: editar/remover o primeiro não pode mutar
+        # p2 nem levar os demais Psets de p1 junto. O setter do
+        # IfcOpenShell não aceita atribuir o conjunto (Attribute not
+        # set com lista ou tupla), então a fixture válida é montada
+        # no STEP e relida, como um arquivo de ferramenta BIM chega:
+        # o conjunto é tipo definido e exige o invólucro
+        # IFCPROPERTYSETDEFINITIONSET((...)) — sem ele o atributo
+        # relê como tupla crua e até o get_psets quebra.
+        api = ifcopenshell.api
+        extras = []
+        for nome, codigo in (("Pset_Extra", "E1"), ("Pset_Extra2", "E2")):
+            extra = api.pset.add_pset(self.f, product=self.p1, name=nome)
+            api.pset.edit_pset(
+                self.f, pset=extra, properties={"Codigo": codigo})
+            extras.append(extra)
+        rels_extra = [
+            next(r for r in self.p1.IsDefinedBy
+                 if r.is_a("IfcRelDefinesByProperties")
+                 and r.RelatingPropertyDefinition == extra)
+            for extra in extras]
+        rel_wall = self._relacoes_pset(self.p1)[0]
+        wall = rel_wall.RelatingPropertyDefinition
+        objetos = f"(#{self.p1.id()}"
+        if compartilhado:
+            objetos += f",#{self.p2.id()}"
+        objetos += ")"
+        definicoes = ",".join(
+            f"#{d.id()}" for d in ([wall, wall] if duplicado
+                                   else [wall, *extras]))
+        linhas = []
+        for linha in self.f.to_string().splitlines():
+            if any(linha.startswith(f"#{r.id()}=") for r in rels_extra):
+                continue
+            if linha.startswith(f"#{rel_wall.id()}="):
+                conjunto = f"IFCPROPERTYSETDEFINITIONSET(({definicoes}))"
+                nova_linha = linha.replace(
+                    f",(#{self.p1.id()}),#{wall.id()});",
+                    f",{objetos},{conjunto});")
+                self.assertIn(conjunto, nova_linha)
+                linhas.append(nova_linha)
+                continue
+            linhas.append(linha)
+        gid_p1, gid_p2 = self.p1.GlobalId, self.p2.GlobalId
+        with tempfile.TemporaryDirectory() as d:
+            caminho = f"{d}/conjunto.ifc"
+            pathlib.Path(caminho).write_text(
+                "\n".join(linhas) + "\n", encoding="utf-8")
+            self.f = ifcopenshell.open(caminho)
+        self.p1 = self.f.by_guid(gid_p1)
+        self.p2 = self.f.by_guid(gid_p2)
+        objs = self.por_id(self.o.extrair(self.f))
+        if duplicado:
+            # Mesmo Pset repetido no conjunto, sem definição distinta.
+            self.assertEqual(objs[self.p1.GlobalId]["psets"],
+                             {"Pset_WallCommon": {"IsExternal": True}})
+            return wall, extras
+        self.assertEqual(
+            objs[self.p1.GlobalId]["psets"]["Pset_Extra"], {"Codigo": "E1"})
+        self.assertEqual(
+            objs[self.p1.GlobalId]["psets"]["Pset_Extra2"], {"Codigo": "E2"})
+        if compartilhado:
+            self.assertIs(
+                objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]
+                ["IsExternal"], True)
+        return wall, extras
+
+    def test_editar_pset_em_conjunto_compartilhado_preserva_demais(self):
+        self._conjunto_de_definicoes_compartilhado_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False},
+                      "Pset_Extra": {"Codigo": "E1"},
+                      "Pset_Extra2": {"Codigo": "E2"}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {
+            "Pset_WallCommon": {"IsExternal": False},
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {
+            "Pset_WallCommon": {"IsExternal": True},
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}})
+
+    def test_remover_pset_em_conjunto_compartilhado_preserva_demais(self):
+        self._conjunto_de_definicoes_compartilhado_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_Extra": {"Codigo": "E1"},
+                      "Pset_Extra2": {"Codigo": "E2"}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {
+            "Pset_WallCommon": {"IsExternal": True},
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}})
+
+    def test_editar_pset_em_conjunto_solo_preserva_demais(self):
+        # Conjunto de definições sem outro elemento: editar um Pset
+        # não pode levar os demais do conjunto junto.
+        self._conjunto_de_definicoes_compartilhado_com_p2(
+            compartilhado=False)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False},
+                      "Pset_Extra": {"Codigo": "E1"},
+                      "Pset_Extra2": {"Codigo": "E2"}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {
+            "Pset_WallCommon": {"IsExternal": False},
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {})
+
+    def test_conjunto_sem_involucro_tupla_crua_extrai(self):
+        # Sem o invólucro do tipo definido o atributo relê como tupla
+        # crua e o get_psets quebra; a extração abre as definições.
+        self._conjunto_de_definicoes_compartilhado_com_p2()
+        linhas = []
+        for linha in self.f.to_string().splitlines():
+            if "IFCPROPERTYSETDEFINITIONSET" in linha:
+                linha_sem_involucro = linha.replace(
+                    "IFCPROPERTYSETDEFINITIONSET((", "(").replace(
+                    "));", ");")
+                linhas.append(linha_sem_involucro)
+                continue
+            linhas.append(linha)
+        gid = self.p1.GlobalId
+        with tempfile.TemporaryDirectory() as d:
+            caminho = f"{d}/tupla.ifc"
+            pathlib.Path(caminho).write_text(
+                "\n".join(linhas) + "\n", encoding="utf-8")
+            f = ifcopenshell.open(caminho)
+        objs = self.por_id(self.o.extrair(f))
+        self.assertEqual(objs[gid]["psets"], {
+            "Pset_WallCommon": {"IsExternal": True},
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}})
+
+    def test_remover_pset_em_conjunto_solo_preserva_demais(self):
+        self._conjunto_de_definicoes_compartilhado_com_p2(
+            compartilhado=False)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_Extra": {"Codigo": "E1"},
+                      "Pset_Extra2": {"Codigo": "E2"}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {})
+
+    def test_lote_dois_elementos_do_conjunto_compartilhado(self):
+        # Os dois definidos pelo conjunto editam no mesmo lote: cada
+        # um sai sem tirar definição do outro.
+        self._conjunto_de_definicoes_compartilhado_com_p2()
+        lote = [{"globalid": gid, "psets": {
+            "Pset_WallCommon": {"IsExternal": False},
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}}}
+            for gid in (self.p1.GlobalId, self.p2.GlobalId)]
+        res = self.o.aplicar(self.f, lote)
+        self.assertEqual((res["alterados"], res["erros"]), (2, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        for gid in (self.p1.GlobalId, self.p2.GlobalId):
+            self.assertEqual(objs[gid]["psets"], {
+                "Pset_WallCommon": {"IsExternal": False},
+                "Pset_Extra": {"Codigo": "E1"},
+                "Pset_Extra2": {"Codigo": "E2"}})
+
+    def test_editar_pset_duplicado_no_conjunto_solo(self):
+        # Mesmo Pset repetido no conjunto solo não é conjunto de
+        # definições distintas: editar não pode deixar o velho
+        # definindo o elemento ao lado do novo.
+        self._conjunto_de_definicoes_compartilhado_com_p2(
+            compartilhado=False, duplicado=True)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"],
+                         {"Pset_WallCommon": {"IsExternal": False}})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {})
+
+    def test_remover_pset_duplicado_no_conjunto_solo(self):
+        self._conjunto_de_definicoes_compartilhado_com_p2(
+            compartilhado=False, duplicado=True)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {})
+        for relacao in self.f.by_type("IfcRelDefinesByProperties"):
+            self.assertTrue(list(relacao.RelatedObjects or []))
 
     @unittest.skipUnless(TEK_MODEL.exists(), "tekto-model não clonado (só local)")
     def test_tipo_do_tek_model(self):
