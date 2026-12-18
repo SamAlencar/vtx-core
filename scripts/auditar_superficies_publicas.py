@@ -139,9 +139,15 @@ PADROES = {
 # composta, a mais comum em log/config, passava sem contagem.
 ATRIBUICAO = re.compile(
     r"""(?ix)
-    ["']?(\$?[A-Za-z][A-Za-z0-9_@$-]*(?:[ .][A-Za-z][A-Za-z0-9_@$-]*)*)["']?
-    (\s*(?:=>|-+>|[:=;|])\s*|\s+)
-    ("[^"\n]*"|'[^'\n]*'|\S+)
+    ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\/-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\/-]*)*)["']?
+    (\s*(?:<==>|<=>|!==|==>|-+>>|=>>|<<|>>|<=|>=|<>|=~|~~|:::|::=|::|\.\.\.|\.\.|<->|<--|=:|=>|:=|===|==|!=|\+=|\?\?=|\|\|=|&&=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~\u21e2\u279d\u2243]
+          |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|])\s*
+     |\s+(?:--?|\.\.\.)\s+|\s+)
+    ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
+        |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
+      (?:[ \t]*(?:\+|\|\||\.)?\s*
+         (?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`))*
+    | \S+ )
     """
 )
 # Atribuição em XML (<password>valor</password>) não tem := e passava.
@@ -153,17 +159,27 @@ _SEGMENTOS_SEGREDO = frozenset(
     {"secret", "token", "senha", "password", "passwd", "credencial",
      "credential", "credentials", "authorization", "autorizacao",
      "cookie", "session", "sessao", "apikey", "chave", "passphrase",
-     "pwd", "passcode",
+     "pwd", "passcode", "pin", "otp", "totp",
      # Sinônimo em português e esquema como chave de atribuição
      # (bearer=valor, basic=valor) são o mesmo mecanismo (revisor).
      "segredo", "segredos", "secreto", "secreta", "credenciais",
-     "autenticacao", "bearer", "basic"}
+     "autenticacao", "bearer", "basic", "auth"}
 )
 # ``key`` sozinho é genérico (primary_key de banco); só conta com
 # qualificador de credencial (api/access/encryption/signing/...).
 _QUALIFICADORES_KEY = frozenset(
     {"api", "access", "private", "secret", "encryption", "signing",
-     "master", "auth", "client", "session", "ssh", "gpg", "pgp"}
+     "master", "auth", "client", "session", "ssh", "gpg", "pgp",
+     # Chave de licenca/servico/conta e a mesma credencial
+     # (license_key, service_key, account_key; revisor 06:50).
+     "license", "licenca", "product", "produto", "activation",
+     "ativacao", "service", "servico", "account", "conta", "storage",
+     "shared", "compartilhada", "consumer", "developer", "app",
+     "application", "aplicacao", "decryption", "descriptografia",
+     # Assinatura/webhook/banco e a mesma credencial qualificada
+     # (hmac_key, jwt_key, webhook_key, database_key; revisor 07:20).
+     "hmac", "jwt", "webhook", "database", "db", "tenant", "customer",
+     "partner", "system", "server", "device", "project", "integration"}
 )
 _CHAVES_SEGREDO = frozenset(
     {"apikey", "api_key", "api-key", "access_key", "access-key",
@@ -173,7 +189,25 @@ _CHAVES_SEGREDO = frozenset(
 _SEGMENTOS_NAO_SEGREDO = frozenset(
     {"count", "total", "tipo", "type", "status", "policy", "politica",
      "url", "name", "nome", "id", "scanning", "protection", "enabled",
-     "disabled", "display", "length", "size", "expira", "expires"}
+     "disabled", "display", "length", "size", "expira", "expires",
+     # Metadado sobre o segredo (validade, versão, rotação, escopo,
+     # emissor, algoritmo, campo/arquivo/referência) não contém o
+     # valor: contá-lo sobrebloqueava prosa/config legítima (revisor).
+     "expiry", "expiration", "expiracao", "issued", "created",
+     "updated", "changed", "version", "versao", "rotation",
+     "rotacao", "required", "obrigatoria", "algorithm", "algoritmo",
+     "scope", "scopes", "escopo", "issuer", "emissor", "audience",
+     "provider", "provedor", "source", "fonte", "field", "campo",
+     "header", "cabecalho", "prefix", "prefixo", "suffix", "sufixo",
+     "hint", "dica", "description", "descricao", "label", "rotulo",
+     "category", "categoria", "kind", "mode", "modo", "method",
+     "metodo", "scheme", "esquema", "flow", "fluxo", "lifetime",
+     "ttl", "age", "idade", "attempts", "tentativas", "history",
+     "historico", "format", "formato", "encoding", "location",
+     "local", "path", "caminho", "file", "arquivo", "env",
+     "variable", "variavel", "reference", "referencia", "at",
+     "date", "data", "time", "hora", "days", "dias",
+     "fingerprint", "digest", "hash", "last4"}
 )
 # Padrões que, na amostra, são achado confirmado (e-mail pode ser público
 # por origem, como metadado de mantenedor em SBOM: só conta).
@@ -213,8 +247,50 @@ _MASCARA = re.compile(r"^\*{3,}[A-Za-z0-9]{0,4}$")
 _REFERENCIA_SECRETS = re.compile(r"^secrets\.[A-Z_][A-Z0-9_]*$")
 _PLACEHOLDER_ANGULO = frozenset(
     {"token", "secret", "senha", "password", "exemplo", "example",
-     "placeholder", "redacted", "mascarado", "changeme", "sua-senha",
-     "seu-token", "your-token", "your-password", "api-key", "chave"}
+     "placeholder", "redacted", "masked", "mascarado", "changeme",
+     "sua", "seu", "your", "insert", "insira", "coloque", "here",
+     "aqui", "api", "key", "chave", "de", "acesso"}
+)
+# Placeholder instrucional inteiro ("your-api-key-here",
+# "insert-token-here", "sua-senha-aqui") e literal de ausência
+# ("undefined", "not-set") não são valor; a mesma marca embutida
+# num valor maior não mascara (âncoras nas duas pontas, revisor).
+_PLACEHOLDER_INSTRUCAO = re.compile(
+    # Meio so com palavra de placeholder: "insert-<valor>-here" com
+    # valor maior no meio nao mascara (revisor, fail-closed).
+    r"^(?:your|insert|insira|coloque|cole|ponha|sua|seu)"
+    r"(?:[-_ ](?:your|sua|seu|o|a|api|key|token|secret|password|senha"
+    r"|chave|de|acesso|the))*[-_ ](?:here|aqui)$"
+    r"|^(?:digite|preencha|informe|insira|coloque|cole|ponha)"
+    r"(?:[-_ ](?:com|o|a|your|sua|seu|api|key|token|secret|password"
+    r"|senha|chave|de|acesso|the))+$"
+    r"|^(?:your[-_ ])?(?:api[-_ ]?key|token|secret|password|senha"
+    r"|chave)[-_ ]goes[-_ ]here$"
+    r"|^replace[-_ ]with[-_ ]your[-_ ](?:api[-_ ]?key|token|secret"
+    r"|password)$"
+    r"|^substitua[-_ ](?:pelo|pela)[-_ ](?:seu|sua)[-_ ]"
+    r"(?:token|senha|chave|api[-_ ]?key)$"
+    r"|^(?:enter|paste|add|fill|type|put|set|configure|defina|inserir)"
+    r"(?:[-_ ](?:in|your|sua|seu|o|a|api|key|token|secret|password"
+    r"|senha|chave|de|acesso|the))+(?:[-_ ](?:here|aqui))?$"
+    r"|^(?:insira|coloque|cole|ponha|digite|preencha|informe|substitua"
+    r"|replace|change|insert)[-_ ](?:here|aqui)$"
+    r"|^(?:seu|sua)[-_ ](?:token|senha|chave|api[-_ ]?key)[-_ ]aqui$"
+    r"|^(?:token|senha|chave)[-_ ]aqui$"
+    r"|^(?:your[-_ ](?:api[-_ ]?key|token|secret|password)"
+    r"|sua-senha|seu-token|replace[-_ ]?me|change[-_ ]?me"
+    r"|undefined|not[-_ ]?set|unset|empty"
+    r"|vazio|nenhum|n/?a|todo|tbd)$"
+)
+# Referencia a variavel de ambiente como valor nao e o valor.
+_REFERENCIA_ENV = re.compile(
+    r"^(?:(?:process\.env|os\.environ|ENV|env)(?:\.[A-Z_][A-Z0-9_]*"
+    r"|\[[\"'][A-Z_][A-Z0-9_]*[\"']\])"
+    r"|(?:os\.getenv|getenv)\([\"'][A-Z_][A-Z0-9_]*[\"']\)"
+    r"|(?:vault|secretmanager|kms):[A-Za-z0-9_./-]+)$"
+)
+_REFERENCIA_TEMPLATE = re.compile(
+    r"^\$?\{\{\s*secrets\.[A-Z_][A-Z0-9_]*\s*\}\}$"
 )
 PROFUNDIDADE_MAXIMA = 3
 
@@ -240,8 +316,11 @@ def _chave_de_segredo(chave: str) -> bool:
                           "5": "s", "7": "t", "@": "a", "$": "s"})
     segmentos = [
         s.translate(leet)
-        for s in re.split(r"[_.,\s-]", segmentada.lower()) if s
+        for s in re.split(r"[_.,\s/\\-]", segmentada.lower()) if s
     ]
+    # Copula da prosa ("api_key e valor") nao e parte da chave.
+    if segmentos and segmentos[-1] in {"\u00e9", "e", "eh", "is"}:
+        segmentos = segmentos[:-1]
     if not segmentos or segmentos[-1] in _SEGMENTOS_NAO_SEGREDO:
         return False
     if any(s in {"public", "publica", "publico"} for s in segmentos):
@@ -254,23 +333,87 @@ def _chave_de_segredo(chave: str) -> bool:
         return False
     if any(segmento in _SEGMENTOS_SEGREDO for segmento in segmentos):
         return True
+    # api_key_value/access_key_valor: par qualificado + valor e o
+    # proprio valor, nao metadado (revisor rodada 06:05).
+    if segmentos[-1] in {"value", "valor"} and any(
+        segmentos[i + 1] == "key"
+        and segmentos[i] in _QUALIFICADORES_KEY
+        for i in range(len(segmentos) - 2)
+    ):
+        return True
+    # Codigo de autenticacao (auth_code, verification_code,
+    # access_code, mfa_code) e credencial; code sozinho e generico.
+    if segmentos[-1] in {"code", "codigo"} and any(
+        seg in {"auth", "verification", "verificacao", "access",
+                "acesso", "mfa", "otp", "totp", "security", "seguranca",
+                "recovery", "recuperacao", "backup", "login", "pin",
+                "sms", "confirmation", "confirmacao", "reset"}
+        for seg in segmentos[:-1]
+    ):
+        return True
+    # pass qualificado (db_pass, admin_pass) e a senha abreviada;
+    # pass sozinho segue generico (status/prosa; revisor 07:20).
+    if segmentos[-1] == "pass" and any(
+        s in {"db", "database", "user", "usuario", "admin", "login",
+              "system", "sistema", "root", "service", "servico",
+              "account", "conta", "ftp", "ssh", "mail", "email",
+              "smtp", "proxy"}
+        for s in segmentos[:-1]
+    ):
+        return True
     return segmentos[-1] == "key" and any(
         s in _QUALIFICADORES_KEY for s in segmentos[:-1]
     )
 
 
+def _chave_metadado_de_segredo(chave: str) -> bool:
+    """Chave de metadado sobre segredo (token_expiry, api_key_hint)."""
+    segmentada = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", chave)
+    segmentos = [
+        seg for seg in re.split(r"[_.,\s/\\-]", segmentada.lower()) if seg
+    ]
+    if len(segmentos) < 2 or segmentos[-1] not in _SEGMENTOS_NAO_SEGREDO:
+        return False
+    anteriores = segmentos[:-1]
+    return any(seg in _SEGMENTOS_SEGREDO for seg in anteriores) or any(
+        anteriores[i + 1] == "key"
+        and anteriores[i] in _QUALIFICADORES_KEY
+        for i in range(len(anteriores) - 1)
+    )
+
+
 def _valor_mascarado(limpo: str) -> bool:
     baixo = limpo.lower()
+    # Prefixo placeholder com resto longo e digito e valor maior
+    # mascarado pela marca ("redacted-<valor>"), nao placeholder
+    # inteiro: nao mascara (revisor, fail-closed). Resto curto de
+    # exemplo ("example-token-123") segue mascarado.
+    prefixo = _PLACEHOLDER_PREFIXO.match(baixo)
+    if prefixo:
+        resto = baixo[prefixo.end():]
+        if len(resto) >= 12 and any(c.isdigit() for c in resto):
+            return False
+    # "[redacted]" / "(masked)" é o mesmo placeholder entre colchetes.
+    if len(limpo) > 2 and limpo[0] in "[({" and limpo[-1] in "])}":
+        return _valor_mascarado(limpo[1:-1].strip())
     return bool(
         _MASCARA.match(limpo)
         or baixo in _LITERAIS_MASCARADOS
         or _REFERENCIA_SECRETS.match(limpo)
+        or _REFERENCIA_TEMPLATE.match(limpo)
         or _PLACEHOLDER_PREFIXO.match(baixo)
+        or _PLACEHOLDER_INSTRUCAO.match(baixo)
+        or _REFERENCIA_ENV.match(limpo)
         or _REFERENCIA.match(limpo)
         or (
             limpo.startswith("<")
             and limpo.endswith(">")
-            and limpo[1:-1].lower() in _PLACEHOLDER_ANGULO
+            and limpo[1:-1].strip()
+            and all(
+                parte in _PLACEHOLDER_ANGULO
+                for parte in re.split(r"[-_ ]+", limpo[1:-1].lower())
+                if parte
+            )
         )
     )
 
@@ -441,19 +584,168 @@ def contar_padroes(texto: str) -> dict[str, int]:
         # com valor que parece credencial, para prosa não virar
         # achado (revisor).
         if (
-            separador.strip() not in ("|", ";")
+            separador.strip()
+            not in ("|", ";", "-", "--", "<-", "\u2192", "\u21d2", "\u27f6",
+                    "\u279c", "\u21a6", "\u2014", "\u2013", "\u2022",
+                    "\u00b7", "\u25b8", "\u27f9", "\u2794", "\u27f8",
+                    "\u2b05", "\u2248", "\u225c", "~", "\u21e2",
+                    "\u279d", "\u2243", "...", "==", "===", "!=",
+                    "+=", "??=", "||=", "&&=", "<==>", "<=>", "!==",
+                    "==>", "->>", "=>>", "<<", ">>", "<=", ">=", "<>",
+                    "=~", "~~", ":::", "::", "..", "<->", "<--", "=:")
+
             and not separador.isspace()
         )
         or _parece_credencial(valor)
     ]
     atribuicoes += ATRIBUICAO_XML.findall(texto)
+    # Atribuição por ambiente/índice e esquema ApiKey são o mesmo
+    # mecanismo sem a forma chave=valor ($env:API_KEY=, os.environ[
+    # "API_KEY"]=, getenv com padrão, Authorization: ApiKey valor).
+    atribuicoes += [
+        (grupo1 or grupo2, valor)
+        for grupo1, grupo2, valor in re.findall(
+            r"(?i)(?:\[\s*[\"']([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
+            r"|env:([A-Za-z][A-Za-z0-9_.-]*))\s*=\s*"
+            r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`|\S+)",
+            texto,
+        )
+    ]
+    atribuicoes += re.findall(
+        r"(?i)(?:getenv|environ\.get|environ\.setdefault|setenv"
+        r"|[A-Za-z_][A-Za-z0-9_]*\.(?:get|fetch))"
+        r"\(\s*[\"']"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*,\s*"
+        r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)",
+        texto,
+    )
+    atribuicoes += [
+        ("authorization", valor)
+        for valor in re.findall(
+            r"(?i)\bauthorization\s*:\s*"
+            r"(?:apikey|api[-_]key|x-?api-?key|key|hmac|oauth2?|ssws"
+            r"|bot|client|digest|auth|ntlm|saml|jwt|private|basic"
+            r"|dpop|gnap|mac|hawk|negotiate|sharedkey)"
+            r"\s*[:=]?\s*(?:response\s*=\s*)?(\S+)",
+            texto,
+        )
+        if _parece_credencial(valor)
+    ]
+    # MAC/Hawk levam o valor no parametro mac=, nao logo apos o
+    # esquema (o id= curto nao pode mascarar; revisor 07:20).
+    atribuicoes += [
+        ("authorization", valor)
+        for valor in re.findall(
+            r"(?i)\bauthorization\s*:\s*(?:mac|hawk)\b[^\n]*?"
+            r"\bmac\s*=\s*\"?([^\"\s,]+)",
+            texto,
+        )
+        if _parece_credencial(valor)
+    ]
+    # Cadeia de fallback de ambiente (env A || env B || "valor") e a
+    # mesma atribuicao: a referencia intermediaria nao mascara o
+    # literal final (revisor 07:20).
+    atribuicoes += [
+        ((g1 or g2), valor)
+        for g1, g2, valor in re.findall(
+            r"(?i)(?:(?:process\.env|os\.environ)\."
+            r"([A-Za-z][A-Za-z0-9_.-]*)"
+            r"|(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
+            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\))"
+            r"(?:\s*(?:\|\||\?\?|\bor\b)\s*"
+            r"(?:(?:process\.env|os\.environ)\.[A-Za-z][A-Za-z0-9_.-]*"
+            r"|(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
+            r"[A-Za-z][A-Za-z0-9_.-]*[\"']\s*\)))+"
+            r"\s*(?:\|\||\?\?|\bor\b)\s*"
+            r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+            texto,
+        )
+    ]
+    # Padrao literal apos leitura de ambiente (getenv(...) or "valor",
+    # process.env.CHAVE ?? "valor") e parametro de query (?api_key=)
+    # sao a mesma atribuicao sem a forma chave=valor.
+    atribuicoes += [
+        (grupo1 or grupo2 or grupo3, valor)
+        for grupo1, grupo2, grupo3, valor in re.findall(
+            r"(?i)(?:(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
+            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
+            r"|(?:process\.env|os\.environ)\.([A-Za-z][A-Za-z0-9_.-]*)"
+            r"|(?:process\.env|os\.environ)\[\s*[\"']"
+            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\])"
+            r"\s*(?:\|\||\?\?|\bor\b)\s*"
+            r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+            texto,
+        )
+    ]
+    atribuicoes += re.findall(
+        r"[?&#;]([A-Za-z][A-Za-z0-9_.-]*)=([^\s&#\"']+)", texto
+    )
+    # Fallback por indice/ternario e a mesma atribuicao
+    # (config['api_key'] or "valor", getenv(...) if x else "valor",
+    # System.getenv(...) ?: "valor"; revisor 06:50).
+    atribuicoes += re.findall(
+        r"(?i)\[\s*[\"']([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
+        r"\s*(?:\|\||\?\?|\bor\b)\s*"
+        r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+        texto,
+    )
+    atribuicoes += re.findall(
+        r"(?i)(?:getenv|environ\.get)\(\s*[\"']"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
+        r"\s*(?:if\s+[^\n]*?\belse\b|\?:)\s*"
+        r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+        texto,
+    )
+    # ''.join([...]) e concatenacao do mesmo valor (revisor 06:05).
+    atribuicoes += re.findall(
+        r"([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*(?:''|\"\")\.join"
+        r"\(\s*\[([^\]]*)\]\)",
+        texto,
+    )
     for chave, valor in atribuicoes:
+        # Concatenação de literais ("syn" + "thetic") é um valor só.
+        fragmentos = re.findall(r"\"([^\"]*)\"|'([^']*)'|`([^`]*)`", valor)
+        if len(fragmentos) > 1:
+            limpo = "".join(
+                parte for grupo in fragmentos for parte in grupo if parte
+            )
+        else:
+            limpo = valor.strip().strip("\"',;`")
         if not _chave_de_segredo(chave):
+            # Metadado (expiry/hint/path) nao mascara valor com cara
+            # de credencial (longo, com digito e separador/caixa
+            # mista, fora de data): o sufixo nao pode esconder o
+            # valor. Data, versao, caminho e dica sem digito seguem
+            # sem achado.
+            if (
+                _chave_metadado_de_segredo(chave)
+                and not _valor_mascarado(limpo)
+                and len(limpo) >= 12
+                and any(c.isdigit() for c in limpo)
+                and (
+                    any(c in "-_" for c in limpo)
+                    or (
+                        any(c.isupper() for c in limpo)
+                        and any(c.islower() for c in limpo)
+                    )
+                )
+                and not re.fullmatch(
+                    r"\d{4}-\d{2}-\d{2}([T ].*)?", limpo
+                )
+            ):
+                contagens["atribuicao_nao_mascarada"] += 1
             continue
-        limpo = valor.strip().strip("\"',;")
         if _valor_mascarado(limpo):
             contagens["atribuicao_mascarada"] += 1
-        elif len(limpo) >= 8:
+        elif len(limpo) >= 8 or (
+            # Senha curta forte (6-7, quatro classes) é credencial;
+            # palavra curta comum não vira achado por isso.
+            len(limpo) >= 6
+            and any(c.isdigit() for c in limpo)
+            and any(c.isupper() for c in limpo)
+            and any(c.islower() for c in limpo)
+            and any(not c.isalnum() for c in limpo)
+        ):
             contagens["atribuicao_nao_mascarada"] += 1
     return contagens
 
