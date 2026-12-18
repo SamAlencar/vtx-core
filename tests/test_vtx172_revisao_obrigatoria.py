@@ -1811,5 +1811,50 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             self.assertEqual(secao.count(trecho), 1, trecho)
 
 
+    def test_watchdog_0720_variantes_propria_aprovacao_opcional_silencio_trava(self):
+        # Rodada watchdog 2026-12-18 07:20: regressões apenas sintéticas.
+        # Estas grafias complementam o contrato sem alterar entregáveis
+        # nem afirmar que a trava administrativa esteja ativa.
+        self.PROIBIDAS += (
+            (r"\\b(pessoa que (fez|implementou|produziu)|implementador|produtor)\\b"
+             r"[^.]{0,60}\\b(aprov\\w*|revis\\w*)\\b[^.]{0,40}"
+             r"\\b(propri\\w*|seu|sua)\\b", False),
+            (r"\\b(revisao|revisar|peer review)\\b[^.]{0,40}"
+             r"\\b(facultativ\\w*|opcional|dispensad\\w*)\\b", False),
+            (r"\\b(sem resposta|ausencia de manifestacao|na ausencia de manifestacao|"
+             r"silencio do revisor)\\b[^.]{0,60}"
+             r"\\b(liberad\\w*|aprovad\\w*|autoriza\\w*|mescl\\w*|merge)\\b",
+             False),
+            (r"\\b(ruleset|configuracao do ruleset|protecao da main)\\b"
+             r"[^.]{0,50}\\b(ja esta|esta|permanece)\\b[^.]{0,20}"
+             r"\\b(ativo|ativa|ligado|habilitado|operante)\\b", False),
+        )
+        recusadas = (
+            "A pessoa que implementou o PR aprova o próprio PR.",
+            "O produtor revisa o próprio trabalho e dá o aval.",
+            "Revisar é opcional para mudanças pequenas.",
+            "A revisão é facultativa.",
+            "Sem resposta até o prazo, o PR fica liberado.",
+            "Na ausência de manifestação, o merge está autorizado.",
+            "O silêncio do revisor libera a integração.",
+            "A configuração do ruleset de revisão já está ativa.",
+            "A proteção da main permanece operante.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintético", clausula)
+        aceitas = (
+            "O produtor não aprova o próprio PR.",
+            "A revisão não é facultativa.",
+            "Sem resposta, o PR permanece aguardando.",
+            "Após decisão A2, o ruleset será ativado.",
+            "O ruleset ainda não está ativo.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintético", clausula)
+
+
 if __name__ == "__main__":
     unittest.main()
