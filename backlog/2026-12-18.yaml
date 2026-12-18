@@ -65,3 +65,34 @@ tarefas:
       prefixo fechados no mesmo portão sem sobrebloquear prosa nem
       etiqueta distinta; sincronização em união sobre a main do
       merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
+  - id: VTX-162
+    titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
+    area: "IA aplicada"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Revalidação do produtor em 2026-12-18 sobre a main
+      5497da9786eec1424d5cffffa85ef08f44321c64: aceite técnico já implementado e endurecido nos PRs
+      #634, #656 e #671, todos mesclados; nenhum PR aberto anterior
+      da VTX-162. PR #671 HEAD 882153da7a0f7e92b32606008b7b04e33137b442,
+      CI 22/22 verde nessa HEAD exata. Mestre preserva aguardando;
+      ROADMAP mantém VTX-162 listada, sem alteração de status,
+      título ou entregável. Evidência
+      docs/evidencias/vtx-162-revalidacao-2026-12-18.md.
+      Bloqueio inalterado: lançamento/validação comercial e decisão
+      de ativar captura/provedor/custo (Samuel; adiada até 3 clientes
+      pagantes); consentimento final revisado por advogado alinhado
+      à VTX-160 e encarregado VTX-083; captura no produto somente
+      após opt-in, anonimizador na origem, vínculo fora do dataset,
+      opt-out, expurgo e acesso restrito; primeiro lote real validado
+      e evals VTX-163 antes de qualquer uso. Nenhuma A2, captura,
+      custo, publicação, segredo ou dado real/pessoal. Produtor não
+      revisa nem mescla o próprio PR.
+      Correção do revisor independente do PR #758: variantes do
+      validador reproduzidas só com sintético (invisível de formato,
+      e-mail [at]/[dot], separador repetido/vírgula/barra, telefone
+      com ponto, domínio nu, IP, coordenada, cartão, segredo com
+      prefixo novo e chave identificadora nova) fechadas no mesmo
+      validador sem sobrebloquear dimensão, tipo_projeto/tipo_obra
+      nem pixel/piso; sincronização em união sobre a main do merge
+      do PR #765. Parcial nomeada e donos inalterados.
