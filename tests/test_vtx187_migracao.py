@@ -105,7 +105,7 @@ NOTA_SENSIVEL = re.compile(
     r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
     r"|(?:senhas?|passwords?|tokens?|segredos?|api[\s_.-]?key"
     r"|client[\s_-]?secret|passcode|otp|pin)"
-    r"\s*(?:\||#|\(\s*|~|;|/|>|-|»|›|•|·|\*|\+|@|\$|%|\^|&|!|\?|\\)"
+    r"\s*(?:\||#|\(\s*|~|;|/|>|-|»|\u203a|•|·|\*|\+|@|\$|%|\^|&|!|\?|\\)"
     r"\s*(?=\S*\d)\S"
     r"|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}"
     r"|(?<!\d)\(?\d{2}\)?[.\s]*9[.\s]?\d{4}[-.\s]?\d{4}(?!\d)"
@@ -229,7 +229,7 @@ def _sem_invisiveis(texto):
     # contagem, barra de data), segue pontuação comum da nota.
     limpo = "".join(
         "."
-        if (unicodedata.category(c) == "Po" and ord(c) >= 0x550 or c == "\u22c5")
+        if ((unicodedata.category(c) == "Po" and ord(c) >= 0x550) or c == "\u22c5")
         and 0 < i < len(limpo) - 1
         and (limpo[i - 1].isalnum() or limpo[i - 1] == "_")
         and (limpo[i + 1].isalnum() or limpo[i + 1] == "_")
