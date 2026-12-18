@@ -17,6 +17,11 @@ MIGRACAO = (
     / "templates/api/supabase/migrations"
     / "20261217230000_vtx154_endurecimento_sql.sql"
 )
+MIGRACAO_AMBIENTE = (
+    ROOT
+    / "templates/api/supabase/migrations"
+    / "20261218001000_vtx154_ambiente_divergente.sql"
+)
 TESTE_TS = ROOT / "templates/api/tests/endurecimento-sql-vtx154.test.ts"
 DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 EVIDENCIA = (
@@ -72,6 +77,48 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertIsNone(
             re.search(r"grant execute[^;]*to (public|anon);", baixo)
         )
+
+    def test_ambiente_precriado_divergente_aborta(self):
+        # Follow-up do PR #735: create table if not exists mantinha
+        # constraint inline fraca/ausente, PK/FK/unique ausentes,
+        # grant de coluna/papel fora do contrato, trigger/view,
+        # overload e proacl nulo (execute para public).
+        fonte = MIGRACAO_AMBIENTE.read_text(encoding="utf-8")
+        baixo = "\n".join(
+            linha for linha in fonte.lower().splitlines()
+            if not linha.lstrip().startswith("--")
+        )
+        for trecho in (
+            "vtx_storage_projects_quota_positiva",
+            "vtx_storage_projects_uso_na_cota",
+            "vtx_storage_members_papel",
+            "vtx_storage_reservations_status",
+            "vtx_storage_reservations_conclusao_status",
+            "vtx_storage_objects_sha256_formato",
+            "check (sha256 ~ '^[0-9a-f]{64}$')",
+            "coluna do contrato ausente ou divergente",
+            "pk/fk/unique do contrato ausente",
+            "grant de tabela/coluna fora do contrato",
+            "trigger ou view inesperados",
+            "overload inesperado",
+            "p.proacl is null",
+            "grant de execução fora do contrato",
+            "aclexplode(a.attacl)",
+            "pg_get_function_identity_arguments",
+        ):
+            self.assertIn(trecho, baixo)
+        self.assertEqual(baixo.count("drop constraint if exists"), 7)
+        # Sem destruição nem abertura para papel cliente.
+        self.assertNotIn("drop table", baixo)
+        self.assertNotIn("delete from", baixo)
+        self.assertIsNone(
+            re.search(r"grant [^;]*to (public|anon)", baixo)
+        )
+        # Evidência e documento nomeiam o follow-up sem fechar a tarefa.
+        evidencia = EVIDENCIA.read_text(encoding="utf-8")
+        self.assertIn("ambiente pré-criado divergente", evidencia)
+        self.assertIn("20261218001000", DOC.read_text(encoding="utf-8"))
+
 
     def test_content_type_mime_recusa_controle(self):
         # Espelho sintético do padrão gravado na migração: CR/LF e
