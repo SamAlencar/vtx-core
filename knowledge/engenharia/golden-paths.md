@@ -98,9 +98,15 @@ Tempos, sempre separados e nunca somados num número só:
   acima; não mede esforço nem tempo de editor.
 
 Aprovações contadas por ato, não por impressão: cada aprovação é um ato
-rastreável (cartão aprovado, veredito de revisão, decisão registrada) com
-quem aprovou, o quê e quando. Comentário do autor, merge isolado e silêncio
-não contam como aprovação. O registro de cada ensaio traz: editor e versão,
+rastreável com quatro campos obrigatórios — `tipo`, `quem`, `o_que` e
+`quando` (instante ISO 8601 em UTC). Só contam os tipos
+`cartao_aprovado`, `veredito_revisao` e `decisao_registrada`; no
+`veredito_revisao`, `quem` é diferente do produtor/autor do PR. Merge
+(inclusive `merged=true`), CI verde, comentário do autor e silêncio são
+resultado ou ausência de ato, nunca aprovação, e não entram na contagem.
+Ato sem tipo permitido, sem identidade, com identidade do produtor no
+veredito ou sem instante válido não conta e invalida o registro. O
+registro de cada ensaio traz: editor e versão,
 o que carregou/não carregou, pedido, branch, PR, HEAD final, os quatro
 tempos, a lista de atos de aprovação e o resultado (merge ou bloqueio
 nomeado). Sem esse registro completo nos dois editores, o aceite da VTX-285
