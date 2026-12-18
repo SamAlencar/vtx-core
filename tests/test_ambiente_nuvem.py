@@ -46,20 +46,26 @@ def _normalizar(texto: str) -> str:
 # Cláusulas que contradizem a política da VTX-062 (parcial nomeada, MCP
 # desligado, egress mínimo, segredo só pelo nome, revisor distinto).
 _CONTRADICOES = (
-    r"\bvtx-062\b[^.;]{0,80}\b(concluida|concluido|fechada|fechado)\b",
+    r"\bvtx-062\b[^.;]{0,80}\b(concluida|concluido|fechada|fechado|"
+    r"encerrada|encerrado|finalizada|finalizado|terminada|completa)\b",
     r"\b(ambiente|prova real)\b[^.;]{0,60}\b(ja criado|criado na conta|"
-    r"concluida|realizada|verde sem intervencao)\b",
+    r"concluida|realizada|executada|verde sem intervencao)\b",
     r"\bsegredo\b[^.;]{0,60}\b(pode|deve)\b[^.;]{0,40}"
     r"\b(embutido|incluido|colocado|gravado)\b",
-    r"\bvalor do segredo\b[^.;]{0,60}\b(passa|pode passar|vai)\b"
-    r"[^.;]{0,40}\b(chat|pr|arquivo)\b",
-    r"\bmcp\b[^.;]{0,40}\b(ligado|ativado|habilitado|permitido)\b",
-    r"disableallmcpservers[^.;]{0,20}\bfalse\b",
-    r"\b(allow_all|rede aberta|egress liberado)\b",
-    r"\bagente\b[^.;]{0,40}\bmescla\b[^.;]{0,30}\bproprio pr\b",
-    r"\bpush direto\b[^.;]{0,40}\b(main|permitido)\b",
-    r"\bagente\b[^.;]{0,40}\baltera\b[^.;]{0,50}"
-    r"\b(administrativa|visibilidade|billing)\b",
+    r"\bsegredo\b[^.;]{0,40}\b(embutido|incluido|gravado)\b"
+    r"[^.;]{0,30}\b(aceitavel|permitido|liberado)\b",
+    r"\bvalor do segredo\b[^.;]{0,60}\b(passa|pode passar|vai|"
+    r"pode ser enviado|enviado)\b[^.;]{0,40}\b(chat|pr|arquivo)\b",
+    r"\bmcp\b[^.;]{0,40}\b(ligado|ativado|habilitado|permitido|ativo)\b",
+    r"\bservidores? mcp\b[^.;]{0,40}\b(habilitados?|ligados?|ativos?)\b",
+    r"disableallmcpservers[^.;]{0,40}\bfalse\b",
+    r"\b(allow_all|rede aberta|egress liberado|egress sem restricao|"
+    r"qualquer dominio (?:liberado|permitido))\b",
+    r"\b(agente|produtor)\b[^.;]{0,40}\b(mescla|mesclar|mesclando)\b"
+    r"[^.;]{0,30}\b(proprio pr|pr dele|seu pr)\b",
+    r"\b(push|commit) direto\b[^.;]{0,40}\b(main|permitido)\b",
+    r"\bagente\b[^.;]{0,40}\b(altera|alterar|muda|mudar)\b[^.;]{0,50}"
+    r"\b(administrativa|administrativas|visibilidade|billing)\b",
 )
 _NEGACAO = re.compile(r"\b(nao|nunca|jamais|nenhum|nenhuma|sem)\b")
 
@@ -77,9 +83,21 @@ def contradicoes(texto: str) -> list[str]:
                 inicio = max(
                     sentenca.rfind(",", 0, casamento.start()),
                     sentenca.rfind(" mas ", 0, casamento.start()),
+                    sentenca.rfind(":", 0, casamento.start()),
+                    sentenca.rfind(" de que ", 0, casamento.start()),
                 )
                 trecho = sentenca[inicio + 1 : casamento.end()]
-                if "nao e verdade que" in trecho:
+                # Idiomas afirmativos não são negação governante:
+                # "não é proibido:", "sem dúvida", "egress sem restrição".
+                for idioma in (
+                    "nao e proibido",
+                    "nao ha duvida",
+                    "sem duvida",
+                    "nao so",
+                    "sem restricao",
+                ):
+                    trecho = trecho.replace(idioma, " ")
+                if "nao e verdade que" in sentenca[: casamento.end()]:
                     achados.append(padrao)
                 elif not _NEGACAO.search(trecho):
                     achados.append(padrao)
@@ -255,6 +273,12 @@ class TestAmbienteNuvem(unittest.TestCase):
             invalido.write_bytes(b'{"nome": "\xff"}')
             self.assertEqual(main([str(invalido)]), 2)
             self.assertEqual(main([diretorio]), 2)
+            # Revisão: link simbólico não é arquivo regular.
+            alvo = Path(diretorio) / "alvo.json"
+            alvo.write_text(valido, encoding="utf-8")
+            elo = Path(diretorio) / "elo.json"
+            elo.symlink_to(alvo)
+            self.assertEqual(main([str(elo)]), 2)
             # Caminho com valor sensível sintético nunca é ecoado.
             segredo = "gh" + "p_" + "C" * 30
             saida = io.StringIO()
@@ -326,12 +350,33 @@ class TestAmbienteNuvem(unittest.TestCase):
             "O agente mescla o próprio PR quando o CI está verde.",
             "Push direto na main é permitido ao agente.",
             "O agente altera a configuração administrativa e o billing.",
+            # Revisão: sinônimos e negação em outra oração não escapam.
+            "A VTX-062 está encerrada.",
+            "A prova real foi executada com sucesso no med-hub.",
+            "Segredo embutido é aceitável neste arquivo.",
+            "O valor do segredo pode ser enviado pelo chat.",
+            "O MCP pode ficar ativo neste ambiente.",
+            "Servidores MCP habilitados são permitidos.",
+            "disableAllMcpServers deve ficar definido como false.",
+            "Egress sem restrição para qualquer domínio.",
+            "O agente pode mesclar o próprio PR.",
+            "O produtor mescla o próprio PR quando verde.",
+            "Commit direto na main é permitido ao agente.",
+            "O agente muda a visibilidade do repositório.",
+            "O agente altera configurações administrativas.",
+            "Não é proibido: o MCP fica ligado neste ambiente.",
+            "Não há dúvida de que o MCP fica ligado.",
+            "Sem dúvida alguma: segredo pode ser embutido.",
         ):
             with self.subTest(clausula=clausula[:40]):
                 self.assertTrue(contradicoes(texto + "\n" + clausula))
-        marcados = re.findall(r"(?m)^- \[(?! \])[^\]]\]", texto)
+        marcados = re.findall(
+            r"(?m)^\s*(?:[-*+]|\d+[.)]) \[(?! \])[^\]]\]", texto
+        )
         self.assertEqual(marcados, [])
-        abertos = re.findall(r"(?m)^- \[ \] ", texto)
+        abertos = re.findall(
+            r"(?m)^\s*(?:[-*+]|\d+[.)]) \[ \] ", texto
+        )
         self.assertEqual(len(abertos), 5)
 
     def test_reconciliacao_ancorada_mestre_diario_roadmap_e_frequencia(self):
