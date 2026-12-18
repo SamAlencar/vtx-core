@@ -1829,6 +1829,19 @@ tarefas:
     20261218001000_vtx154_ambiente_divergente.sql (template api
     1.11.5), evidência atualizada, migração não aplicada; VTX-154
     segue parcial nomeada, pendência dono Samuel inalterada.
+    Follow-up do produtor em 2026-12-18 sobre a main 6319f409
+    (parcial nomeada): variantes do ambiente pré-criado divergente
+    fora do PR #743 — dono cliente de tabela/função isento da
+    conferência de grants, coluna fora do contrato ou
+    identity/generated, default divergente (reserva nascendo
+    committed, uso pré-carregado, id fixo), FK com ação/referência/
+    deferrable divergentes, papel cliente com bypassrls/superuser
+    ou filiação administrativa e política permissiva de acesso
+    direto em storage.objects/buckets não restrita a outro bucket.
+    Correção em migração aditiva
+    20261218004000_vtx154_dono_defaults_storage.sql (template api
+    1.11.6), evidência atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
