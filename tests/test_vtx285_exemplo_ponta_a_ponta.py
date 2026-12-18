@@ -51,9 +51,7 @@ def validar_atos(atos, produtor):
         if not ato["o_que"].strip():
             raise ValueError("ato sem o_que")
         try:
-            instante = datetime.fromisoformat(
-                ato["quando"].replace("Z", "+00:00")
-            )
+            instante = datetime.fromisoformat(ato["quando"])
         except ValueError as erro:
             raise ValueError("quando não é instante ISO 8601") from erro
         deslocamento = instante.utcoffset()
