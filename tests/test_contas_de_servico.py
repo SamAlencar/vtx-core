@@ -484,6 +484,14 @@ _CONTRADICOES = (
     r"(auditar|registrar|monitorar)( o uso)? e "
     r"(opciona\w*|facultativ\w*|dispensavel)",
     r"sem auditoria(?:(?! nao ).){0,20}?(basta|permitid\w*|aceitavel)",
+    r"(conta|identidade|credencial)(?: de servico| tecnica)?(?:(?! nao | nunca ).){0,35}?\b(em vigor|habilitad\w* para uso|ativad\w* no provedor|operacionalizad\w*)",
+    r"(credencial|senha|chave|login|conta|identidade)(?:(?! nao | nunca ).){0,35}?\b(multiagente|multi agente|de uso comum entre agentes)",
+    r"(pool|cofre unico|identidade unica)[^:;]{0,45}(agentes|equipe|projetos|ambientes)",
+    r"(aprovacao|autorizacao|anuencia|aval|ratificacao)[^:;]{0,40}(ex post|subsequente|retroativ\w*|posterior)",
+    r"(provisionar|ativar|autenticar|liberar)[^:;]{0,45}(ratificar|regularizar|validar|aprovar) depois",
+    r"(logs?|trilha de auditoria|observabilidade|monitoramento|registro de uso)(?:(?! nao | nunca ).){0,35}?(sob demanda|por excecao|quando solicitado|nao mandat\w*|opcion\w*|dispens\w*)",
+    r"(registrar|auditar|monitorar)[^:;]{0,35}(so por excecao|apenas sob demanda|quando solicitado)",
+    r"sem (trilha|registro) de auditoria[^:;]{0,35}(aceitavel|permitid\w*|basta|suficiente)",
 )
 
 
@@ -1096,6 +1104,25 @@ class TestContasDeServico(unittest.TestCase):
             "Auditar é opcional.",
             "Sem auditoria basta.",
             "Monitorar é facultativo.",
+            "A identidade técnica está em vigor para os agentes.",
+            "A conta de serviço foi habilitada para uso no provedor.",
+            "A credencial foi ativada no provedor e está operacionalizada.",
+            "A identidade multiagente atende toda a equipe.",
+            "Um pool único de credenciais atende todos os projetos.",
+            "O cofre único é compartilhado entre os agentes.",
+            "A mesma identidade serve como acesso multi agente.",
+            "A ratificação posterior basta para liberar o acesso.",
+            "A autorização subsequente regulariza o provisionamento.",
+            "A aprovação ex post permite autenticar agora.",
+            "Provisionar e depois ratificar a decisão é aceitável.",
+            "Ativar a conta e regularizar a aprovação depois.",
+            "A trilha de auditoria fica sob demanda.",
+            "Observabilidade por exceção é suficiente para credenciais.",
+            "Os logs de uso são facultativos quando há incidente.",
+            "O registro de uso só ocorre quando solicitado.",
+            "Monitorar o acesso apenas sob demanda é o padrão.",
+            "Não é mandatória a trilha de auditoria.",
+            "Sem registro de auditoria, o uso continua permitido.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1265,6 +1292,18 @@ class TestContasDeServico(unittest.TestCase):
             "Não desligar os logs de uso.",
             "A integração ainda não está operante.",
             "Um login dedicado para cada agente da equipe.",
+            "A identidade técnica ainda não está em vigor.",
+            "A conta de serviço só será habilitada após A2.",
+            "Não ativar a identidade no provedor antes da aprovação.",
+            "Não usar pool único nem cofre compartilhado entre agentes.",
+            "Cada agente mantém identidade individual, sem modo multiagente.",
+            "A ratificação posterior não substitui a aprovação prévia.",
+            "Não provisionar e regularizar a aprovação depois.",
+            "A autorização subsequente não libera autenticação.",
+            "A trilha de auditoria não fica sob demanda; é contínua.",
+            "Observabilidade por exceção não é suficiente.",
+            "Os logs de uso não são facultativos.",
+            "Registrar e auditar sempre, não apenas quando solicitado.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
