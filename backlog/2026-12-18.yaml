@@ -111,3 +111,14 @@ tarefas:
       após abrir. Revisor sincroniza em união sem reversão se a
       main avançar, aguarda CI integral na HEAD final exata e dá
       veredito.
+      Correção do revisor do PR #761 (rodada das 02:05):
+      variantes do mesmo mecanismo sondadas só com sintético na
+      HEAD despachada fechadas no mesmo contrato (teatro/selo,
+      engenheiro/dev/quem implementou, veredito herdado,
+      proteção reivindicada sem já, valores já ligado/está s,
+      self-review, silêncio aprovando, invisíveis e checklist
+      novos), evidência com declaração de reuso e frequência do
+      revisor registradas; parcial nomeada aguardando preservada,
+      trava não ativada, sem veredito nem merge enquanto só
+      qualidade/ci-required estiverem vermelhos pelo gitleaks
+      cross-branch.

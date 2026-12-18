@@ -318,6 +318,41 @@ identidade distinta do revisor e, depois, evidência de
 recusa/aceite — nada ativado. Sem A2 executado, custo, publicação,
 segredo, dado real/pessoal ou mudança administrativa; só sintético.
 
+## Correção do revisor — PR #761 (2026-12-18, rodada das 02:05)
+
+Revisão independente na HEAD despachada `2dc0fd81` sobre a main
+`5497da97`, CI 20/22 com vermelho só em `qualidade` (gitleaks
+cross-branch, diagnosticador dedicado) e `ci-required` — sem
+enfraquecer o gitleaks. Sondagem só com sintético reproduziu variantes
+do mesmo mecanismo ainda escapando, fechadas no mesmo contrato sem
+editar template/CODEOWNERS/governança: revisão teatro/encenação/faz
+de conta/selo e revisor só assinando embaixo; engenheiro/dev e quem
+implementou/codou/programou aprovando ou revisando o próprio, quem
+criou dando o veredito; só um par de olhos/um olhar só bastando;
+veredito da semana passada, aprovação herdada/reaproveitada ou
+continua válida, HEAD/commits novos herdando e push adicional
+mantendo; ruleset exigindo, branch protection e main reivindicadas
+protegidas sem o "já"; valores `já ligado`, `está s`, `: s` nas outras
+chaves e contagem `é 1`; self-review/self-approval/auto-revisão;
+silêncio aprovando, sem resposta aprovado e revisor que não responde
+liberando; invisíveis U+3164/U+115F/U+2800/U+FFA0; checklist com
+quadrado verde, OK, `[pronta]`, `[feita]` e `[okay]`. Regressões
+sintéticas versionadas
+(`test_correcao_revisor_761_recusadas_sem_sobrebloquear`): 38
+cláusulas e 6 grafias recusadas, 14 frases legítimas negadas ou de
+plano futuro aceitas, sem sobrebloquear a prosa vigente dos três
+entregáveis. Reaproveitado o mesmo contrato de varredura normalizada
+por sentença e a declaração de reuso acima; frequência do revisor
+registrada (281 registros na união, ids únicos), mestre/diário uma
+entrada `aguardando`, ROADMAP fora do diff (status inalterado).
+`ruff` indisponível local declarado, gate `lint-python` do CI na HEAD
+final exata. Pendência nomeada inalterada, dono Samuel (A2 com
+VTX-250/VTX-227): ativar a trava só com identidade distinta do
+revisor — nada ativado. Sem A2 executado, custo, publicação, segredo,
+dado real/pessoal ou mudança administrativa; só sintético. Sem
+veredito nem merge enquanto só `qualidade`/`ci-required` estiverem
+vermelhos pelo gitleaks cross-branch.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
