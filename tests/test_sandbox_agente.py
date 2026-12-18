@@ -718,6 +718,23 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw shared:1 shared:2"
             b" - ext4 /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw\r\n",
+            # Continuação da revisão: escape fora dos quatro do
+            # kernel na fonte/opções/super-opções, tabulação crua
+            # com todos os campos, tipo forjado, opções duplicadas
+            # ou com valor vazio, opcional ":0" e id desmedido.
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/\\057sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,foo=\\057x - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw,foo=\\057x\n",
+            b"2 1 0:1 / /tmp/copia\tx rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - .. /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - - /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse..portal portal rw\n",
+            b"2 1 0:1 / /tmp/copia rw,rw,relatime,relatime"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,foo= - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw shared:0"
+            b" - ext4 /dev/sintetico rw\n",
+            b"99999999999 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -741,12 +758,28 @@ class TestSandboxAgente(unittest.TestCase):
             + b"4 1 0:1 / /tmp/copia\x0cx ro,nosuid,nodev,noexec"
             b" - fuse.portal portal ro\n"
             + b"5 1 0:1 /.#mascara//deleted /proc/mascara ro - proc proc ro\n"
+            # Formas legítimas do kernel sem sobrebloqueio: NFS,
+            # CIFS, overlay, 9p, autofs e binfmt_misc.
+            + b"6 1 0:5 / /tmp/nfs rw,relatime - nfs4 servidor:/export"
+            b" rw,vers=4.2\n"
+            + b"7 1 0:5 / /tmp/cifs rw,relatime - cifs"
+            b" //servidor/compartilhamento rw,vers=3.0\n"
+            + b"8 1 0:5 / /tmp/overlay rw,relatime - overlay overlay"
+            b" rw,lowerdir=/a:/b,upperdir=/c,workdir=/d,uuid=on\n"
+            + b"9 1 0:5 / /tmp/9p rw,relatime - 9p hostshare"
+            b" rw,trans=virtio\n"
+            + b"10 1 0:5 / /tmp/autofs rw,relatime - autofs systemd-1"
+            b" rw,fd=30,pgrp=1,timeout=0,minproto=5,maxproto=5,direct\n"
+            + b"11 1 0:5 / /proc/sys/fs/binfmt_misc rw,relatime"
+            b" - binfmt_misc binfmt_misc rw\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
         self.assertIn(Path("/tmp/copia\u2028x"), pontos)
         self.assertIn(Path("/tmp/copia\x0cx"), pontos)
         self.assertIn(Path("/proc/mascara"), pontos)
+        self.assertIn(Path("/tmp/nfs"), pontos)
+        self.assertIn(Path("/tmp/overlay"), pontos)
         # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
         if sys.platform.startswith("linux") and Path(
             "/proc/self/mountinfo"

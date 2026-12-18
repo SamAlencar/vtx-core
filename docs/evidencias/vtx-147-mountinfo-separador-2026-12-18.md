@@ -84,6 +84,25 @@ testes e o mountinfo real do ambiente seguindo aceito; ruff
 indisponível local declarado, suíte completa no CI. Frequência
 do revisor registrada em união (279 registros, ids únicos).
 
+Continuação da revisão independente (rodada watchdog das 01:20,
+revisor anterior interrompido por timeout sem veredito, HEAD
+`986fbc0e` sobre a `main` `0808ffa4` reconferida com CI 23/23
+verde): variantes do mesmo mecanismo reproduzidas só com
+sintético ainda passavam — escape octal fora dos quatro do kernel
+na fonte, nas opções e nas super-opções, tabulação crua no ponto
+de montagem com todos os campos presentes, tipo de sistema de
+arquivos forjado (`..`, `-`, `fuse..portal`), opções duplicadas
+ou com valor vazio, campo opcional `shared:0` e id de montagem
+desmedido. Fechadas no mesmo validador fail-closed, sem
+sobre-bloquear formas legítimas do kernel (NFS, CIFS, overlay,
+9p, autofs, `binfmt_misc`, `fuse.portal`, raiz de arquivo
+apagado e o mountinfo real do ambiente seguem aceitos; fonte
+arbitrária e pai fora do namespace não foram restringidos, pois
+o kernel os emite). Regressões sintéticas nos mesmos testes,
+16/16 local no arquivo; ruff indisponível local declarado,
+suíte completa no CI. Frequência deste revisor registrada em
+união (282 registros na união com a main, ids únicos).
+
 ## Declaração de reuso
 
 Reaproveita o validador da cópia e o parser estrito de mountinfo

@@ -624,8 +624,38 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
     def numero(campo: str) -> bool:
         # O kernel emite inteiro ASCII sem zero à esquerda; dígito
         # Unicode ou "01" é mountinfo forjado (e furaria a unicidade
-        # do id de montagem, comparada como texto).
-        return bool(re.fullmatch(r"0|[1-9][0-9]*", campo))
+        # do id de montagem, comparada como texto). Id de montagem é
+        # inteiro do kernel: forma desmedida também é forjada.
+        return len(campo) <= 10 and bool(
+            re.fullmatch(r"0|[1-9][0-9]*", campo)
+        )
+
+    def escape_valido(campo: str) -> bool:
+        # Em qualquer campo, barra só aparece nos quatro escapes
+        # octais do kernel (espaço, tabulação, quebra de linha e a
+        # própria barra); "\057" na fonte ou nas opções é forjado.
+        return all(
+            campo[indice + 1 : indice + 4]
+            in ("040", "011", "012", "134")
+            for indice, caractere in enumerate(campo)
+            if caractere == "\\"
+        )
+
+    def opcoes_validas(campo: str) -> bool:
+        # Opções e super-opções do kernel começam com rw/ro, sem
+        # rw+ro contraditórios, sem chave repetida e sem valor
+        # vazio; forma fora disso é campo deslocado/forjado.
+        if not re.fullmatch(
+            r"(rw|ro)(,[A-Za-z0-9_.-]+(=[^,]*)?)*", campo
+        ) or not escape_valido(campo):
+            return False
+        partes = campo.split(",")
+        chaves = [parte.split("=", 1)[0] for parte in partes]
+        return (
+            not {"rw", "ro"} <= set(partes)
+            and len(set(chaves)) == len(chaves)
+            and all(not parte.endswith("=") for parte in partes)
+        )
 
     # surrogateescape: nome de ponto de montagem com bytes não UTF-8
     # precisa casar com o caminho da raiz como o sistema de arquivos o
@@ -659,24 +689,31 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
         if (
             len(campos) < 10
             or any(campo == "" for campo in campos)
+            # Tabulação crua em qualquer campo é forjada: o kernel
+            # a escapa em octal, como espaço e quebra de linha.
+            or any("\t" in campo for campo in campos)
             or not numero(campos[0])
             or not numero(campos[1])
             or not re.fullmatch(
-                r"(0|[1-9][0-9]*):(0|[1-9][0-9]*)", campos[2]
+                r"(0|[1-9][0-9]{0,9}):(0|[1-9][0-9]{0,9})", campos[2]
             )
-            or not re.fullmatch(
-                r"(rw|ro)(,[A-Za-z0-9_.-]+(=[^,]*)?)*", campos[5]
-            )
-            # Opções contraditórias (rw e ro) e super-opções fora
-            # da forma do kernel (que também começam com rw/ro)
-            # são campo deslocado/forjado.
-            or {"rw", "ro"} <= set(campos[5].split(","))
+            or not opcoes_validas(campos[5])
             or campos[-4] != "-"
-            or not re.fullmatch(r"[A-Za-z0-9_.-]+", campos[-3])
+            # Tipo de sistema de arquivos do kernel é nome em
+            # segmentos (ext4, fuse.portal, binfmt_misc, 9p), nunca
+            # ".", "..", "-" nem forma de caminho.
             or not re.fullmatch(
-                r"(rw|ro)(,[A-Za-z0-9_.-]+(=[^,]*)?)*", campos[-1]
+                r"[A-Za-z0-9]+([._-][A-Za-z0-9]+)*", campos[-3]
             )
-            or {"rw", "ro"} <= set(campos[-1].split(","))
+            # Fonte (dispositivo, tmpfs, servidor:/export,
+            # //servidor/compartilhamento) sem controle cru e com
+            # escape só dos quatro do kernel.
+            or any(
+                ord(caractere) < 0x20 or ord(caractere) == 0x7F
+                for caractere in campos[-2]
+            )
+            or not escape_valido(campos[-2])
+            or not opcoes_validas(campos[-1])
             # Campo opcional repetido do mesmo tipo não é emitido
             # pelo kernel.
             or len({op.split(":", 1)[0] for op in campos[6:-4]})
@@ -684,7 +721,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             or any(
                 opcional != "unbindable"
                 and not re.fullmatch(
-                    r"(shared|master|propagate_from):(0|[1-9][0-9]*)",
+                    r"(shared|master|propagate_from):[1-9][0-9]{0,9}",
                     opcional,
                 )
                 for opcional in campos[6:-4]

@@ -1513,5 +1513,106 @@ class TestMesclarPr(unittest.TestCase):
             self.assertFalse((d / "merged").exists())
             self.assertIn("malformado", r.stderr)
 
+
+    def test_qualificador_longo_e_outras_grafias_nao_some(self) -> None:
+        # Follow-up do PR #746: qualificador longo, com nº, colchetes,
+        # guillemets, barra, vírgula, itálico ou HTML escondia o bloqueio.
+        aprovado = _comentario("Aprovado", tempo="2026-12-17T02:00:00Z")
+        for corpo in (
+            "Veredito final do revisor independente: Mudanças necessárias",
+            "Veredito final do revisor independente e completo: "
+            "Mudanças necessárias",
+            "Veredito nº 2: Mudanças necessárias",
+            "Veredito (final) (revisado): Mudanças necessárias",
+            "Veredito do revisor (final): Mudanças necessárias",
+            "**Veredito final**: Mudanças necessárias",
+            "*Veredito final*: Mudanças necessárias",
+            "<strong>Veredito final</strong>: Mudanças necessárias",
+            "Veredito [final]: Mudanças necessárias",
+            "Veredito «final»: Mudanças necessárias",
+            "Veredito final/revisado: Mudanças necessárias",
+            "Veredito final, Mudanças necessárias",
+            "Veredito final... Mudanças necessárias",
+            # Correção do revisor do PR #752: qualificador com mais de
+            # oito tokens, n.º, chaves ou ângulos também não some.
+            "Veredito final do revisor independente completo e "
+            "definitivo da rodada: Mudanças necessárias",
+            "Veredito n.º 2: Mudanças necessárias",
+            "Veredito {final}: Mudanças necessárias",
+            "Veredito <final>: Mudanças necessárias",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+        # Sem sobrebloquear prosa nem bloqueio só de HEAD antiga.
+        for corpo in (
+            "O veredito anterior foi discutido e o plano segue.",
+            "Veredito final do revisor independente: "
+            "Mudanças necessárias (HEAD `0000000`)",
+            "Veredito final, Mudanças necessárias (HEAD `0000000`)",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+    def test_etiqueta_fullwidth_tab_e_sufixo_exige_aval(self) -> None:
+        # Follow-up do PR #746: etiqueta fullwidth, com tab/quebra ou
+        # sufixo depois da frase não exigia o aval delegado.
+        for etiqueta in (
+            "\uff50\uff52\uff45\uff43\uff49\uff53\uff41 "
+            "\uff44\uff4f \uff53\uff41\uff4d\uff55\uff45\uff4c",
+            "precisa\tdo Samuel",
+            "precisa\ndo Samuel",
+            "precisa do Samuel (urgente)",
+            # Correção do revisor do PR #752: prefixo antes da frase
+            # também não dispensa o aval.
+            "urgente: precisa do Samuel",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        # Etiqueta distinta não vira sensível.
+        for etiqueta in (
+            "precisa do Samuelzinho",
+            "não precisa do Samuel",
+            "urgente: não precisa do Samuel",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
 if __name__ == "__main__":
     unittest.main()
