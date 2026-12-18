@@ -90,3 +90,25 @@ entregue; a captura e o fine-tuning não podem ser ativados nesta frente:
 
 Sem A2, captura, dado real/pessoal, custo, publicação, segredo ou
 mudança administrativa. O produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor independente (PR #758)
+
+Sondagem só com sintético na HEAD despachada encontrou variantes do
+mesmo mecanismo escapando do validador fail-closed, fechadas neste PR
+no mesmo validador, sem captura nem dado real: caractere invisível de
+formato (word joiner, soft hyphen, seletor de variação) e e-mail
+`[at]`/`(at)`/`[.]`/`(dot)`; CPF/CNPJ com separador repetido, vírgula,
+barra vertical ou travessão; telefone com ponto ou grupo do 9 separado;
+CEP com hífen repetido; domínio nu sem caminho, IP, par de coordenadas
+e cartão agrupado ou contínuo; `Bearer:` sem espaço, segredo com
+prefixo `sk_live_`/`gho_`/`glpat-`/`whsec_`, cabeçalho de chave privada
+e senha atribuída; chave identificadora `passaporte`, `cnh`,
+`data_nascimento`, `contato`, `pix`, `cartao`, `cvv`, `iban`,
+`agencia`, `obra`, `projeto`, `cidade`, `bairro`, `rua`, `tel`, `cel`,
+`documento`, `empreendimento` e `condominio`. Sem sobrebloquear
+dimensão, versão `1.2.3`, arquivo `parede.ifc`, `tipo_projeto`,
+`tipo_obra`, `pixel_mm` nem `piso` (sondagem local do revisor; ruff
+indisponível local declarado, lint no CI). Documento de contrato §4
+atualizado na mesma regra. Parcial nomeada e donos inalterados:
+VTX-162 continua `aguardando`, sem A2, captura, custo, publicação,
+segredo ou dado real/pessoal.

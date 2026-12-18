@@ -88,3 +88,11 @@ tarefas:
       e evals VTX-163 antes de qualquer uso. Nenhuma A2, captura,
       custo, publicação, segredo ou dado real/pessoal. Produtor não
       revisa nem mescla o próprio PR.
+      Correção do revisor independente do PR #758: variantes do
+      validador reproduzidas só com sintético (invisível de formato,
+      e-mail [at]/[dot], separador repetido/vírgula/barra, telefone
+      com ponto, domínio nu, IP, coordenada, cartão, segredo com
+      prefixo novo e chave identificadora nova) fechadas no mesmo
+      validador sem sobrebloquear dimensão, tipo_projeto/tipo_obra
+      nem pixel/piso; sincronização em união sobre a main do merge
+      do PR #765. Parcial nomeada e donos inalterados.
