@@ -216,7 +216,6 @@ contrato existente para a varredura. Contrato 9/9 local em
 indisponível localmente, declarado; CI integral na HEAD final
 exata a conferir antes do veredito e do merge.
 
-
 Drenagem pós-gitleaks na rodada das 14:20 sobre a HEAD
 `de8c38bfddf2978fc3f6b47a32b42934e5f4cfd1` (sem comentário nem
 review a duplicar; etiqueta `precisa do Samuel` mantida),
