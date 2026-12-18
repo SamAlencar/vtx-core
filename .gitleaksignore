@@ -109,3 +109,7 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # um commit publico. Fingerprints exatos, sem afrouxar regra alguma.
 9708afb465772df7519f9bbdc4cf10700a150e63:docs/auditorias/exposicao-publica-classificacao.md:generic-api-key:500
 9708afb465772df7519f9bbdc4cf10700a150e63:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:generic-api-key:124
+# Falso positivo do PR #804 (VTX-187), mesmo commit/linha do
+# produtor acima: regra generic-api-key sobre o SHA publico da
+# main citado na evidencia. Fingerprint exato, sem afrouxar regra.
+2687a27f88cda90485fedf6869a0aa41ad307bff:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:generic-api-key:738
