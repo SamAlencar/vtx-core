@@ -3049,6 +3049,8 @@ tarefas:
     horas entre ciclos e detecção de parada só no próximo ciclo
     agendado, acima do limite de alerta de 2 h, que permanece como
     limiar de detecção. VTX-249 concluída com evidência.
+    Follow-up produtor da rodada atual sobre a main 29a4b981 (PR #781 já mesclado, nenhum PR VTX-302 aberto): sondagem só sintética reproduziu atribuição sensível escondida por percent-encoding duplo/triplo, entidades HTML aninhadas e escape JSON que revela outro escape; mesmo normalizador generalizado para até cinco passadas, com parada por estabilidade. Seis positivos e cinco controles negativos no mesmo contrato; sem sobrebloquear prosa, placeholder e referência sem valor. Evidência docs/evidencias/vtx-302-followup-codificacao-empilhada-2026-12-18.md, relatório seção 21, INDEX e frequência atualizados. Execução local não realizada por restrição sem clone; CI integral decide na HEAD final exata. Parcial nomeada e quatro bloqueios do Samuel inalterados: B-09, intenção dos quatro, credencial de leitura de alertas e escopo logs/artefatos. ROADMAP sem alteração, paridade pelo gate qualidade. Só sintético; sem A2, custo, publicação, segredo, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR.
+
 - id: VTX-250
   titulo: 'Proteção de branch e portões do GitHub verificados'
   fase: F9
