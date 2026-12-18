@@ -669,3 +669,12 @@ nomeada, etiqueta `precisa do Samuel`; receitas
 VTX-078/079/080 somente após a coleta da VTX-076, até
 2027-01-13. Somente sintético; sem A2/custo/publicação/
 segredo/dado real ou pessoal/mudança administrativa.
+
+Ressincronização em união pós-#802 sem reversão: a HEAD
+intermediária `73588204b31c7b5d3a58ccd341c1a89b9e9d1c87`
+fechou CI integral 22/22 verde antes de a main avançar com
+o merge do PR #802 (`26c864ac4e06f547fd979dd8e13a3c9a73f64303`);
+arquivos e modos do merge preservados, mestre só a nota da
+VTX-081, diário uma entrada `aguardando`, frequência em
+união com ids únicos, ROADMAP fora do diff. VTX-081 segue
+`aguardando`/parcial nomeada; somente sintético.
