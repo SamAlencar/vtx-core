@@ -465,3 +465,50 @@ em união, ids únicos. Somente dados sintéticos; sem
 A2/custo/publicação externa/segredos/dados reais ou
 pessoais/mudança administrativa. Produtor não revisa nem
 mescla o próprio PR.
+
+Revisão corretora independente do PR #788 (rodada watchdog
+das 09:50 de 2026-12-18): HEAD despachada
+`64c1d5c872a86856f4cb0cc18256067bcc2f7bed` com CI
+`qualidade`/`ci-required` vermelhos e demais verdes, 0
+comentários e 0 reviews, atrás da main
+`450583583126eece60c3f45e1210a1e822f755fc` (merges dos
+PRs #773/#783/#782, com `.gitleaksignore` para falsos
+positivos sintéticos cross-branch). Sincronização em união sem reversão sobre
+essa main, preservando arquivos e modos (todos `100644` no
+conjunto sincronizado), mestre só a linha VTX-081, diário uma
+entrada `aguardando`, frequência em união com ids únicos e
+ROADMAP fora do diff, com paridade pelo gate de qualidade.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada e fechou no
+mesmo validador fail-closed: valor de
+`property`/`itemprop`/`name` com vários tokens ou espaço
+inicial (`og:title og:image`, `name image`, `author url`,
+nas duas ordens e em `<data>`), propriedade de destino
+restante (`seeAlso`, `about`, `isDefinedBy`,
+`foaf:homepage`/`depiction`/`page`, `dc:coverage`,
+`schema:about`), portador de valor de microdado (`time` com
+`datetime`, `meter`/`progress`/`input` com `value`, `data`
+com prefixo com sublinhado, elemento com sublinhado),
+`http-equiv` `Link`/`Content-Location` e instrução de
+processamento com `target`/`file`/`path`/`link`, sem
+sobreloquear valor multi-token legítimo
+(`og:title og:description`, `name description`), data de
+publicação, avaliação, `Content-Type`, `foaf:name`, SKU nem
+`itemid`/`vocab` (identificadores, controle já estabelecido).
+Regressões sintéticas novas (29 recusadas,
+9 controles aceitos); teste de regressões local
+em árvore simulada e `py_compile`/YAML ok; ruff indisponível
+local, declarado — lint e suíte completa no CI na HEAD
+final exata.
+
+Declaração de reuso do revisor: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl` com seu esquema;
+nenhuma skill, script ou template novo, e a lacuna segue a
+pendência nomeada. VTX-081 permanece `aguardando`/parcial
+nomeada, etiqueta `precisa do Samuel`; receitas
+VTX-078/079/080 somente após a coleta da VTX-076, até
+2027-01-13. Somente sintético; sem A2/custo/publicação/
+segredo/dado real ou pessoal/mudança administrativa.

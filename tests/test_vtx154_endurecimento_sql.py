@@ -32,6 +32,11 @@ MIGRACAO_STORAGE = (
     / "templates/api/supabase/migrations"
     / "20261218011000_vtx154_storage_expr_transitiva.sql"
 )
+MIGRACAO_RESTANTE = (
+    ROOT
+    / "templates/api/supabase/migrations"
+    / "20261218084000_vtx154_secdef_restante.sql"
+)
 TESTE_TS = ROOT / "templates/api/tests/endurecimento-sql-vtx154.test.ts"
 DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 EVIDENCIA = (
@@ -248,6 +253,55 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertIsNone(
             re.search(r"grant [^;]*to (public|anon)", baixo)
         )
+        # Follow-up do PR #756: nome forjado, schema fora de
+        # public, executor restante e varredura v2.
+        restante = "\n".join(
+            linha
+            for linha in MIGRACAO_RESTANTE.read_text(
+                encoding="utf-8"
+            ).lower().splitlines()
+            if not linha.lstrip().startswith("--")
+        )
+        for trecho in (
+            "create function pg_temp.vtx154_codigo2(",
+            "drop function pg_temp.vtx154_codigo2(text, text)",
+            "pg_temp.vtx154_codigo2(prosrc, linguagem) as codigo",
+            "com_escape := procedural or c = 'e'",
+            "tag ~ '^[0-9]'",
+            "ident ~ '^[a-z0-9_]+$'",
+            "linguagem like 'plpython%'",
+            "am.member = 0",
+            "filiação concedida a public fora do contrato",
+            "trigger security definer nas tabelas ",
+            "fn.nspname <> 'storage'",
+            "vtx_storage_reservar_upload",
+            "vtx_storage_expirar_reservas_lote",
+            "not f.contrato",
+            "select oid from candidatas where contrato",
+            "et.evtfoid",
+            "plpy\\s*\\.\\s*(execute_plan|prepare|cursor)",
+            "execute_plan|exec_plan|spi\\s*\\.\\s*\\w+",
+            "'pg_catalog', 'information_schema', 'pg_toast'",
+            "join pg_catalog.pg_language lg",
+            # Revisão do PR #782: assinatura exata do contrato,
+            # trigger de qualquer tabela como semente e
+            # comentários/strings das demais linguagens.
+            "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
+            "public.vtx_storage_expirar_reservas_lote(integer)",
+            "::pg_catalog.regprocedure",
+            "select t.tgfoid",
+            "linguagem = 'plr'",
+            "linguagem like 'plv8%'",
+            "linguagem like 'pllua%'",
+            "getattr\\s*\\(\\s*(plpy|pg|spi)",
+            "(loadstring|dofile|loadfile)",
+        ):
+            self.assertIn(trecho, restante)
+        self.assertNotIn("drop table", restante)
+        self.assertNotIn("delete from", restante)
+        self.assertIsNone(
+            re.search(r"grant [^;]*to (public|anon)", restante)
+        )
         # Espelho sintético dos padrões de expressão restrita.
         def capturado(expr, coluna="bucket_id"):
             padroes = (
@@ -377,7 +431,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         # identificador entre aspas ou objects/buckets sem
         # qualificação via search_path aborta; função legítima
         # sem dependência do Storage passa.
-        def cita_storage(corpo, proconfig=""):
+        def cita_storage(corpo, proconfig="", linguagem="plpgsql"):
             normalizado = corpo.lower().replace('"', "")
             limpo = re.sub(
                 r"--.*", " ",
@@ -440,15 +494,46 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 )
             )
             def codigo(texto):
-                # Espelho da varredura lexical pg_temp: consome
-                # comentário/literal/identificador na ordem.
+                # Espelho da varredura lexical pg_temp v2: barra
+                # só escapa em literal E ou linguagem procedural,
+                # tag dollar aceita letra não ASCII, identificador
+                # entre aspas preserva o conteúdo e comentário
+                # #/aspas triplas procedurais são consumidos.
                 texto = texto.lower()
+                procedural = linguagem not in (
+                    "sql", "plpgsql", "internal", "c"
+                )
                 saida = []
                 i = 0
                 while i < len(texto):
                     par = texto[i:i + 2]
                     c = texto[i]
-                    if par == "--":
+                    longa = re.match(
+                        r"(--)?\[(=*)\[", texto[i:]
+                    ) if linguagem.startswith("pllua") else None
+                    if longa:
+                        fecha = "]" + longa.group(2) + "]"
+                        fim = texto.find(
+                            fecha, i + longa.end()
+                        )
+                        i = (
+                            len(texto)
+                            if fim < 0
+                            else fim + len(fecha)
+                        )
+                        saida.append("\x01lit\x02")
+                    elif par == "--" or (
+                        c == "#"
+                        and (
+                            linguagem.startswith(
+                                ("plpython", "plperl", "plruby")
+                            )
+                            or linguagem == "plr"
+                        )
+                    ) or (
+                        par == "//"
+                        and linguagem.startswith("plv8")
+                    ):
                         fim = texto.find("\n", i)
                         i = len(texto) if fim < 0 else fim + 1
                         saida.append(" ")
@@ -465,18 +550,51 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             else:
                                 i += 1
                         saida.append(" ")
+                    elif linguagem.startswith("plpython") and (
+                        texto[i:i + 3] in (chr(39) * 3, chr(34) * 3)
+                    ):
+                        tag3 = texto[i:i + 3]
+                        fim = texto.find(tag3, i + 3)
+                        i = (
+                            len(texto)
+                            if fim < 0
+                            else fim + 3
+                        )
+                        saida.append("\x01lit\x02")
+                    elif c == "`" and linguagem.startswith(
+                        "plv8"
+                    ):
+                        i += 1
+                        while i < len(texto):
+                            if texto[i] == "\\":
+                                i += 2
+                            elif texto[i] == "`":
+                                i += 1
+                                break
+                            else:
+                                i += 1
+                        saida.append("\x01lit\x02")
                     elif c == '"':
                         i += 1
+                        ident = []
                         while i < len(texto):
                             if texto[i] == '"':
                                 if texto[i + 1:i + 2] == '"':
+                                    ident.append('"')
                                     i += 2
                                 else:
                                     i += 1
                                     break
                             else:
+                                ident.append(texto[i])
                                 i += 1
-                        saida.append(" ")
+                        nome_ident = "".join(ident)
+                        if re.fullmatch(
+                            r"[a-z0-9_]+", nome_ident
+                        ):
+                            saida.append(f" {nome_ident} ")
+                        else:
+                            saida.append(" ")
                     elif c == "'" or (
                         c in "ebx"
                         and texto[i + 1:i + 2] == "'"
@@ -487,11 +605,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             )
                         )
                     ):
+                        com_escape = procedural or c == "e"
                         if c != "'":
                             i += 1
                         i += 1
                         while i < len(texto):
-                            if texto[i] == "\\":
+                            if com_escape and texto[i] == "\\":
                                 i += 2
                             elif texto[i] == "'":
                                 if texto[i + 1:i + 2] == "'":
@@ -503,10 +622,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                                 i += 1
                         saida.append("\x01lit\x02")
                     elif c == "$" and re.match(
-                        r"\$([a-z_][a-z0-9_]*)?\$", texto[i:]
+                        r"\$(\w+)?\$", texto[i:]
+                    ) and not re.match(
+                        r"\$[0-9]", texto[i:]
                     ):
                         tag = re.match(
-                            r"\$([a-z_][a-z0-9_]*)?\$", texto[i:]
+                            r"\$(\w+)?\$", texto[i:]
                         ).group(0)
                         fim = texto.find(tag, i + len(tag))
                         i = (
@@ -536,10 +657,48 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     r"\b(spi_\w+|dblink\w*|eval|exec)\s*\(",
                     cod,
                 )
+                or re.search(
+                    r"\b(plpy\s*\.\s*"
+                    r"(execute_plan|prepare|cursor)"
+                    r"|execute_plan|exec_plan"
+                    r"|spi\s*\.\s*\w+)\s*\(",
+                    cod,
+                )
+                or re.search(
+                    r"\b(f|rf|fr)['\"][^;]*\{[^}]*"
+                    r"\b(eval|exec|execute"
+                    r"|spi_\w+|plpy|storage|objects|buckets)\b",
+                    corpo.lower(),
+                )
+                or re.search(
+                    r"`[^`]*\$\{[^}]*"
+                    r"\b(eval|exec|execute"
+                    r"|spi_\w+|plpy|storage|objects|buckets)\b",
+                    corpo.lower(),
+                )
+                or re.search(
+                    r"\$\{[^}]*`", corpo.lower()
+                )
+                or re.search(
+                    r"\b(getattr\s*\(\s*(plpy|pg|spi)\b"
+                    r"|__import__|importlib"
+                    r"|(loadstring|dofile|loadfile)"
+                    r"\s*\(|uplevel\b)",
+                    cod,
+                )
+                or (
+                    linguagem.startswith("plperl")
+                    and "`" in normalizado
+                )
                 or re.search(r"\bcopy\b[^;]*\bprogram\b", cod)
             )
             return bool(
                 execute_codigo
+                or re.search(
+                    r"storage\s*\.\s*(objects|buckets)\b",
+                    cod,
+                )
+                or "vtx_storage_" in cod
                 or re.search(
                     r"storage\s*\.\s*(objects|buckets)\b",
                     normalizado,
@@ -757,7 +916,6 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "y := 'c */ d'; end",
             "begin x := '--'; execute p_sql; end",
             "begin x := '-- nota'; execute p_sql; end",
-            "x = 'a\\''; cursor.execute(p_sql); y = 'b'",
             "spi_exec_query(p_sql)",
             "perform spi_exec(p_sql)",
             "eval(p_sql)",
@@ -766,6 +924,14 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "to program 'cat'",
         ):
             self.assertTrue(cita_storage(corpo), corpo)
+        # cursor.execute é PL/Python: barra escapa a aspa só
+        # em linguagem procedural (varredura v2).
+        self.assertTrue(
+            cita_storage(
+                "x = 'a\\''; cursor.execute(p_sql); y = 'b'",
+                linguagem="plpython3u",
+            )
+        )
         for corpo in (
             "return '/*'",
             "return $$don't$$",
@@ -781,6 +947,174 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         ):
             self.assertFalse(cita_storage(corpo), corpo)
         self.assertIn("nona correção", evidencia.lower())
+        # Follow-up do PR #756 (produtor, rodada das 08:05):
+        # variantes restantes do mesmo mecanismo só com
+        # sintético; nome forjado/schema fora de public entram
+        # nas candidatas e só as cinco do contrato passam.
+        contrato = {
+            "vtx_storage_reservar_upload",
+            "vtx_storage_confirmar_upload",
+            "vtx_storage_liberar_upload",
+            "vtx_storage_expirar_reservas",
+            "vtx_storage_expirar_reservas_lote",
+        }
+        sistemas = {
+            "pg_catalog", "information_schema", "auth",
+            "storage", "extensions",
+        }
+
+        def candidata(esquema, nome):
+            return esquema not in sistemas and not (
+                esquema == "public" and nome in contrato
+            )
+
+        self.assertTrue(candidata("public", "vtx_storage_evil"))
+        self.assertTrue(candidata("privado", "ler_objetos"))
+        self.assertTrue(
+            candidata("privado", "vtx_storage_reservar_upload")
+        )
+        self.assertFalse(
+            candidata("public", "vtx_storage_reservar_upload")
+        )
+        self.assertFalse(candidata("storage", "foldername"))
+        for corpo in (
+            "plpy.execute_plan(plano, [p_sql])",
+            "plano = plpy.prepare(p_sql)",
+            "for r in plpy.cursor(p_sql): pass",
+            "pg.spi.exec(p_sql)",
+            "execute_plan(plano)",
+            '"spi_exec_query"(p_sql)',
+            '"plpy"."execute_plan"(plano)',
+            "x := 'a\\'; execute p_sql; y := 'b'",
+            "x := $é$'$é$; execute p_sql; y := $é$'$é$",
+            "select * from \"storage\".\"objects\"",
+        ):
+            self.assertTrue(cita_storage(corpo), corpo)
+        self.assertTrue(
+            cita_storage(
+                "# nota ' solta\nexecute p_sql",
+                linguagem="plpython3u",
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "x = " + chr(39) * 3 + "a" + chr(39) + "b"
+                + chr(39) * 3 + "; eval(p_sql)",
+                linguagem="plpython3u",
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "return f'{eval(p_sql)}'",
+                linguagem="plpython3u",
+            )
+        )
+        for corpo in (
+            "return 'a\\b'",
+            "x := $é$don't$é$; return 1",
+            "return plpy.quote_literal(p_nome)",
+            "return 'execute_plan(plano)'",
+            'select "eval" from public.produtos',
+        ):
+            self.assertFalse(cita_storage(corpo), corpo)
+        self.assertFalse(
+            cita_storage(
+                "return f'nome {p_nome}'",
+                linguagem="plpython3u",
+            )
+        )
+        self.assertFalse(
+            cita_storage(
+                "# nota comum\nreturn 1",
+                linguagem="plpython3u",
+            )
+        )
+        # Revisão do PR #782 (sondagem limitada do revisor):
+        # assinatura exata, trigger de outra tabela sem
+        # EXECUTE do cliente como semente, f-string com
+        # aspas duplas/triplas/rf, comentário do PL/R e do
+        # PL/V8, template literal, long string do Lua e
+        # executor por indireção abortam; controles limpos
+        # passam.
+        assinaturas = {
+            "vtx_storage_reservar_upload": (
+                "uuid", "bigint", "interval",
+            ),
+            "vtx_storage_expirar_reservas": (),
+            "vtx_storage_expirar_reservas_lote": ("integer",),
+        }
+
+        def contrato_exato(esquema, nome, args):
+            return (
+                esquema == "public"
+                and assinaturas.get(nome) == args
+            )
+
+        self.assertTrue(contrato_exato(
+            "public", "vtx_storage_reservar_upload",
+            ("uuid", "bigint", "interval"),
+        ))
+        self.assertFalse(contrato_exato(
+            "public", "vtx_storage_reservar_upload", ("text",),
+        ))
+        self.assertFalse(contrato_exato(
+            "privado", "vtx_storage_expirar_reservas", (),
+        ))
+
+        def semente_trigger(interno, execute_cliente):
+            return not interno
+
+        self.assertTrue(semente_trigger(False, False))
+        self.assertFalse(semente_trigger(True, False))
+        for corpo, ling in (
+            ('return f"{eval(p_sql)}"', "plpython3u"),
+            (
+                "return f" + chr(39) * 3 + "{eval(p_sql)}"
+                + chr(39) * 3,
+                "plpython3u",
+            ),
+            ("return rf'{eval(p_sql)}'", "plpython3u"),
+            ("# nota ' solta\npg.spi.exec(p_sql)", "plr"),
+            ("// nota ' solta\neval(p_sql)", "plv8"),
+            ("x = `${`a'`}`; eval(p_sql)", "plv8"),
+            ("x = `${eval(p_sql)}`", "plv8"),
+            (
+                "x = [[a']]; spi_exec_query(p_sql); "
+                "y = [[b]]",
+                "pllua",
+            ),
+            (
+                "--[[\nnota '\n]]\nspi_exec_query(p_sql)",
+                "pllua",
+            ),
+            (
+                "getattr(plpy, 'exe' + 'cute')(p_sql)",
+                "plpython3u",
+            ),
+            ("getattr(plpy, p_nome)(p_sql)", "plpython3u"),
+            ("__import__('os').system(p_sql)", "plpython3u"),
+            ("loadstring(p_sql)()", "pllua"),
+            ("uplevel $p_sql", "pltcl"),
+            ("my $x = `cat arquivo`;", "plperl"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ('return f"nome {p_nome}"', "plpython3u"),
+            ("# nota comum\nreturn 1", "plr"),
+            ("// nota comum\nreturn 1", "plv8"),
+            ("x = `nome ${p_nome}`", "plv8"),
+            ("x = [[nome]]; return 1", "pllua"),
+            ("getattr(obj, 'nome')", "plpython3u"),
+            ("return 'loadstring(p_sql)'", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        self.assertIn("revisão do pr #782", evidencia.lower())
+        self.assertIn("follow-up do pr #756", evidencia.lower())
+        self.assertIn("20261218084000", DOC.read_text(encoding="utf-8"))
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

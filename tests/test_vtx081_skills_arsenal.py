@@ -103,6 +103,20 @@ processamento com ``url``/``uri``/``location``/``source``
 e SMIL mirando ``ping``/``handler``, sem bloquear meta de
 autor/descrição/título/tipo/seção, ``msapplication-window``,
 RDFa de título, microdado de autor/SKU nem ``<data>`` comum.
+A revisão corretora independente do PR #788 fechou variantes
+restantes do mesmo mecanismo: valor de ``property``/
+``itemprop``/``name`` com vários tokens ou espaço inicial
+(``og:title og:image``, ``name image``), propriedade de
+destino restante (``seeAlso``/``about``/``isDefinedBy``,
+``foaf:homepage``/``depiction``/``page``, ``dc:coverage``,
+``schema:about``), portador de valor de microdado
+(``time`` com ``datetime``, ``meter``/``progress``/``input``
+com ``value``, ``data`` com namespace ou prefixo com
+sublinhado, elemento com sublinhado), ``http-equiv``
+``Link``/``Content-Location`` e instrução de processamento
+com ``target``/``file``/``path``/``link``, sem bloquear
+valor multi-token legítimo, data de publicação, avaliação,
+``Content-Type``, ``foaf:name`` nem SKU.
 """
 from __future__ import annotations
 
@@ -306,6 +320,13 @@ _LINK_REFERENCIA = re.compile(
 # ``dc:source``/``music:song``/``video:movie``, instrução
 # de processamento com ``url``/``uri``/``location``/
 # ``source`` e SMIL mirando ``ping``/``handler``.
+# A revisão do PR #788 também fecha valor multi-token ou com
+# espaço inicial, ``seeAlso``/``about``/``isDefinedBy``/
+# ``foaf:homepage``/``depiction``/``page``/``dc:coverage``,
+# portador ``time``/``meter``/``progress``/``input`` e
+# ``data`` com namespace/prefixo, elemento com sublinhado,
+# ``http-equiv`` ``Link``/``Content-Location`` e instrução
+# de processamento com ``target``/``file``/``path``/``link``.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
@@ -315,7 +336,7 @@ _LINK_HTML = re.compile(
     r"|pluginspage|pluginurl|object"
     r"|(?<!data-)(?<!aria-)(?:resource|backgroundimage))\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\bhttp-equiv\s*=\s*[\"']?\s*refresh\b"
+    r"\bhttp-equiv\s*=\s*[\"']?\s*(?:refresh|link|content-location|location)\b"
     r"|<\s*script\b"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/]on[a-z]+\s*="
@@ -346,14 +367,16 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
     r"|<\?\s*[a-z][\w.-]*\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:href|src|url|uri|location|source|[a-z]*schema)\s*="
-    r"|<\s*[a-z][a-z0-9-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
+    r"\b(?:href|src|url|uri|location|source|target|file|path|link|[a-z]*schema)\s*="
+    r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|name|itemprop)\s*=\s*[\"']?\s*(?:[a-z0-9:_.-]+\s+)*"
     r"(?:(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
     r"|canonical|sameas|ofpage|source|relation|identifier"
     r"|references|song|album|movie|series)[a-z:_-]*"
+    r"|(?:[a-z]+:)+(?:page|about|coverage|homepage|depiction"
+    r"|seealso|isdefinedby)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
@@ -361,19 +384,22 @@ _LINK_HTML = re.compile(
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
     r"|ispartof|haspart|mentions|identifier|parentitem"
     r"|nextitem|previousitem)[a-z0-9_-]*"
-    r"|thumbnail|photo|apple-itunes-app"
+    r"|thumbnail|photo|seealso|about|isdefinedby|homepage"
+    r"|depiction|coverage|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
     r"(?:badge|notification|config|task)"
     r"[a-z0-9-]*)\b[\"']?"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bcontent\s*="
-    r"|<\s*[a-z][a-z0-9-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bcontent\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
+    r"\b(?:property|name|itemprop)\s*=\s*[\"']?\s*(?:[a-z0-9:_.-]+\s+)*"
     r"(?:(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
     r"|canonical|sameas|ofpage|source|relation|identifier"
     r"|references|song|album|movie|series)[a-z:_-]*"
+    r"|(?:[a-z]+:)+(?:page|about|coverage|homepage|depiction"
+    r"|seealso|isdefinedby)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
@@ -381,17 +407,21 @@ _LINK_HTML = re.compile(
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
     r"|ispartof|haspart|mentions|identifier|parentitem"
     r"|nextitem|previousitem)[a-z0-9_-]*"
-    r"|thumbnail|photo|apple-itunes-app"
+    r"|thumbnail|photo|seealso|about|isdefinedby|homepage"
+    r"|depiction|coverage|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
     r"(?:badge|notification|config|task)"
     r"[a-z0-9-]*)\b"
-    r"|<\s*data\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|itemprop)\s*=\s*[\"']?"
+    r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
+    r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|itemprop)\s*=\s*[\"']?\s*(?:[a-z0-9:_.-]+\s+)*"
     r"(?:(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
     r"|canonical|sameas|ofpage|source|relation|identifier"
     r"|references|song|album|movie|series)[a-z:_-]*"
+    r"|(?:[a-z]+:)+(?:page|about|coverage|homepage|depiction"
+    r"|seealso|isdefinedby)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
@@ -399,16 +429,20 @@ _LINK_HTML = re.compile(
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
     r"|ispartof|haspart|mentions|identifier|parentitem"
     r"|nextitem|previousitem)[a-z0-9_-]*"
-    r"|thumbnail|photo)\b[\"']?"
-    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bvalue\s*="
-    r"|<\s*data\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\bvalue\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:property|itemprop)\s*=\s*[\"']?"
+    r"|thumbnail|photo|seealso|about|isdefinedby|homepage"
+    r"|depiction|coverage)\b[\"']?"
+    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\b(?:value|datetime)\s*="
+    r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
+    r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:value|datetime)\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|itemprop)\s*=\s*[\"']?\s*(?:[a-z0-9:_.-]+\s+)*"
     r"(?:(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
     r"|canonical|sameas|ofpage|source|relation|identifier"
     r"|references|song|album|movie|series)[a-z:_-]*"
+    r"|(?:[a-z]+:)+(?:page|about|coverage|homepage|depiction"
+    r"|seealso|isdefinedby)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
@@ -416,7 +450,8 @@ _LINK_HTML = re.compile(
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
     r"|ispartof|haspart|mentions|identifier|parentitem"
     r"|nextitem|previousitem)[a-z0-9_-]*"
-    r"|thumbnail|photo)\b"
+    r"|thumbnail|photo|seealso|about|isdefinedby|homepage"
+    r"|depiction|coverage)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
     r"(?:(?!</style).)*?(?:@import|(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|-?[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>))))"
     r"|(?m:(?:^|>|[\[;])[ \t]*<!\s*"
@@ -1176,6 +1211,35 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             'to="../fora"/></a></svg>',
             '<svg><set attributeName="handler" '
             'to="../fora"/></svg>',
+            '<div property="og:title og:image" content="../fora.png">x</div>',
+            '<span itemprop="name image" content="../fora.png">x</span>',
+            '<span itemprop="author url" content="../fora">x</span>',
+            '<div property=" og:image" content="../fora.png">x</div>',
+            '<div content="../fora.png" property="og:title og:image">x</div>',
+            '<data itemprop="name url" value="../fora">x</data>',
+            '<data value="../fora" itemprop="name url">x</data>',
+            '<meta name="description dc:source" content="../fora">',
+            '<meta itemprop="seeAlso" content="../fora">',
+            '<meta itemprop="about" content="../fora">',
+            '<meta itemprop="isDefinedBy" content="../fora">',
+            '<div property="foaf:homepage" content="../fora">x</div>',
+            '<div property="foaf:depiction" content="../fora">x</div>',
+            '<div property="foaf:page" content="../fora">x</div>',
+            '<meta name="dc:coverage" content="../fora">',
+            '<meta property="schema:about" content="../fora">',
+            '<data itemprop="about" value="../fora">x</data>',
+            '<time itemprop="url" datetime="../fora">x</time>',
+            '<meter itemprop="url" value="1">x</meter>',
+            '<progress itemprop="image" value="1">x</progress>',
+            '<input itemprop="url" value="../fora">',
+            '<meta http-equiv="Link" content="../fora">',
+            '<meta http-equiv="Content-Location" content="../fora">',
+            '<?qualquer target="../fora"?>',
+            '<?qualquer file="../fora"?>',
+            '<?qualquer path="../fora"?>',
+            '<?qualquer link="../fora"?>',
+            '<meu_meta property="og:image" content="../fora.png">x</meu_meta>',
+            '<meu_data itemprop="url" value="../fora">x</meu_data>',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -1297,6 +1361,15 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<meta itemprop="name" content="exemplo">\n',
             '<meta name="viewport" '
             'content="width=device-width">\n',
+            '<div property="og:title og:description" content="texto">x</div>',
+            '<span itemprop="name description" content="texto">x</span>',
+            '<time itemprop="datePublished" datetime="2026-12-18">x</time>',
+            '<meter itemprop="ratingValue" value="4">x</meter>',
+            '<meta http-equiv="Content-Type" content="text/html">',
+            '<meu_meta property="og:title" content="texto">x</meu_meta>',
+            '<div property="foaf:name" content="equipe">x</div>',
+            '<meu_data itemprop="sku" value="123">x</meu_data>',
+            '<input itemprop="name" value="exemplo">',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (
