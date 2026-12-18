@@ -421,3 +421,17 @@ tarefas:
       Ressincronização em união sem reversão sobre a main
       0f72302e (merge do PR #755 durante o CI) antes do
       veredito, sem reverter a main.
+      Sexta correção do revisor independente (rodada watchdog
+      das 04:35 de 2026-12-18, só sintético): bloqueio do
+      comentário 7833462495 (remoção VTX-081 fora de escopo)
+      conferido reconciliado na HEAD e3c3090c, diff só 5
+      arquivos do escopo, atrás 0 da main 0f72302e, CI 22/22
+      verde; variantes fora dessa HEAD fechadas no mesmo
+      contrato sem sobrebloquear prosa negada (login único
+      para todos, credencial coletiva, não-oposição valendo
+      aprovação, autorização posterior, chave pelo WhatsApp,
+      TOTP em conjunto, auditoria pulada; 9 mutações novas
+      recusadas, 7 frases legítimas novas aceitas; contrato
+      11/11 local em árvore simulada, ruff indisponível local
+      declarado). Pendência inalterada, dono Samuel (A2 e
+      provisionamento autorizado).

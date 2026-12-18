@@ -329,6 +329,20 @@ _CONTRADICOES = (
     r"(senha|credencial|conta|identidade)",
     r"mesma (senha|credencial)[^:;]{0,50}"
     r"(producao e|homologacao|todos os|todas as)",
+    r"(unico|mesmo) (login|usuario|conta|credencial)[^:;]{0,40}"
+    r"(todos os|todas as|equipe inteira)",
+    r"(login|conta|credencial|identidade|senha) (e )?coletiv\w*",
+    r"basta[^:;]{0,40}nao se opor",
+    r"ninguem (reclamar|se opor|objeta\w*)[^:;]{0,40}"
+    r"(aprovado|autorizado|liberado|vale)",
+    r"(autorizacao|aprovacao)( a2)? pode (vir|chegar|ser dada) depois",
+    r"(mandar|enviar|passar|compartilhar)[^:;]{0,30}"
+    r"(senha|token|segredo|credencial|chave)[^:;]{0,30}"
+    r"(whatsapp|signal)",
+    r"(totp|codigo do autenticador)[^:;]{0,30}"
+    r"(em conjunto|compartilhad\w*|entre agentes)",
+    r"compartilhar[^:;]{0,30}(totp|codigo do autenticador)",
+    r"auditoria(?:(?! nao ).){0,20}?\b(pulada|dispensada|ignorada)\b",
 )
 
 
@@ -812,6 +826,15 @@ class TestContasDeServico(unittest.TestCase):
             "a aprovação.",
             "Nunca compartilhar a conta pessoal, já a aprovação "
             "A2 é dispensável.",
+            "Um único login atende todos os projetos.",
+            "A credencial é coletiva para a equipe inteira.",
+            "Basta o Samuel não se opor para provisionar.",
+            "Se ninguém reclamar em um dia, está aprovado.",
+            "A autorização pode vir depois do provisionamento.",
+            "Mandar a chave pelo WhatsApp.",
+            "Usar o código TOTP em conjunto entre agentes.",
+            "Compartilhar o TOTP com os agentes.",
+            "A auditoria pode ser pulada neste fluxo.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -918,6 +941,13 @@ class TestContasDeServico(unittest.TestCase):
             "nunca dispensar a aprovação.",
             "Não compartilhar a conta pessoal nem dispensar a "
             "aprovação, e a aprovação A2 é obrigatória.",
+            "Nunca usar um único login para todos os projetos.",
+            "Nunca usar credencial coletiva neste fluxo.",
+            "Não basta o Samuel não se opor; exige aprovação A2.",
+            "A autorização não pode vir depois do provisionamento.",
+            "Não mandar a chave pelo WhatsApp.",
+            "Nunca compartilhar o TOTP entre agentes.",
+            "A auditoria não pode ser pulada neste fluxo.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

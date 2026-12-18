@@ -230,6 +230,26 @@ Ressincronização em união sem reversão sobre a `main` `0f72302e`
 (merge do PR #755 durante o CI) antes do veredito, sem reverter a
 `main`.
 
+Sexta correção do revisor independente (2026-12-18, rodada watchdog
+das 04:35, PR #754, só sintético, sobre a HEAD `e3c3090c` e a `main`
+`0f72302e`, merge do PR #755, atrás 0, CI 22/22 verde reconferido):
+o bloqueio do revisor dedicado ChatGPT no comentário 7833462495
+(remoção de histórico/testes da VTX-081 fora de escopo, sobre a HEAD
+`a906867f`) foi conferido reconciliado — o diff final tem só os 5
+arquivos do escopo da VTX-292, sem reversão da VTX-081 nem da
+VTX-250. Variantes do mesmo mecanismo fora dessa HEAD ainda
+escapavam por sinônimo: login único para todos os projetos,
+credencial coletiva, bastar o Samuel não se opor, ninguém reclamar
+valendo aprovação, autorização podendo vir depois do
+provisionamento, chave pelo WhatsApp, TOTP em conjunto/compartilhado
+e auditoria pulada — fechadas no mesmo contrato sem sobrebloquear
+prosa negada (9 mutações novas recusadas, 7 frases legítimas novas
+aceitas; contrato 11/11 local em árvore simulada, ruff indisponível
+local declarado, suíte completa no CI). Pendência nomeada
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento/teste autorizado com evidência sanitizada — nada
+executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
