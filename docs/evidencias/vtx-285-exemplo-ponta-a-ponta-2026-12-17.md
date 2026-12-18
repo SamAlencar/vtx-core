@@ -26,7 +26,7 @@ editores, com tempos e aprovações contadas
 
 Números inventados só para provar que as regras fecham aritmeticamente:
 tempo de ciclo do PR = ativo + espera humana + espera de CI + revisão, e
-aprovações = número de atos listados. O teste de contrato recalcula as
+aprovações = número de atos válidos listados (tipo permitido, quem, o_que e quando; merge não conta). O teste de contrato recalcula as
 somas a partir deste bloco; se alguém trocar um número sem ajustar os
 outros, o CI acusa.
 
@@ -38,18 +38,34 @@ exemplo_sintetico:
     espera_ci_min: 6
     revisao_min: 3
     ciclo_pr_min: 31
+    produtor: agente-produtor-sintetico
+    aprovacoes_contadas: 2
     atos_de_aprovacao:
-      - veredito do revisor na HEAD final
-      - merge confirmado merged=true
+      - tipo: cartao_aprovado
+        quem: samuel-sintetico
+        o_que: escopo do ensaio sintetico
+        quando: 2026-12-17T12:00:00Z
+      - tipo: veredito_revisao
+        quem: agente-revisor-sintetico
+        o_que: veredito na HEAD final sintetica
+        quando: 2026-12-17T12:28:00Z
   - editor: vscode-sintetico
     ativo_min: 21
     espera_humana_min: 2
     espera_ci_min: 6
     revisao_min: 5
     ciclo_pr_min: 34
+    produtor: agente-produtor-sintetico
+    aprovacoes_contadas: 2
     atos_de_aprovacao:
-      - veredito do revisor na HEAD final
-      - merge confirmado merged=true
+      - tipo: decisao_registrada
+        quem: samuel-sintetico
+        o_que: escopo do ensaio sintetico
+        quando: 2026-12-17T13:00:00Z
+      - tipo: veredito_revisao
+        quem: agente-revisor-sintetico
+        o_que: veredito na HEAD final sintetica
+        quando: 2026-12-17T13:29:00Z
 ```
 
 ## O que falta, com dono
