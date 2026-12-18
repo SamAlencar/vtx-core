@@ -1402,6 +1402,46 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
             b" rw,port=0\n",
             b"2 1 0:1 / /tmp/copia rw,mountport=0\n",
+            # Revisão rodada das 12:35: mesmo mecanismo
+            # restante (componente .. em caminho/nome,
+            # faixa de namlen/rsize/wsize, zero em chave
+            # de contagem, numérico acima de int64 e eixo
+            # NFSv4/minorversion/montagem), nos dois
+            # campos.
+            b"2 1 0:1 / /tmp/copia rw,upperdir=../x\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,lowerdir=/a/../b\n",
+            b"2 1 0:1 / /tmp/copia rw,snapdirname=../x\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento rw,domain=../x\n",
+            b"2 1 0:1 / /tmp/copia rw,fsname=../x\n",
+            b"2 1 0:1 / /tmp/copia rw - cgroup cgroup"
+            b" rw,name=../x\n",
+            b"2 1 0:1 / /tmp/copia rw,context=../x\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,namlen=0\n",
+            b"2 1 0:1 / /tmp/copia rw,namlen=99999\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,rsize=999999999\n",
+            b"2 1 0:1 / /tmp/copia rw,wsize=999999999\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,timeo=0\n",
+            b"2 1 0:1 / /tmp/copia rw,active_logs=0\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,fragment=0\n",
+            b"2 1 0:1 / /tmp/copia rw,sbsector=0\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,block_unit=0\n",
+            b"2 1 0:1 / /tmp/copia rw,max_connect=0\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,alloc_start=99999999999999999999\n",
+            b"2 1 0:1 / /tmp/copia rw,afid=99999999999999999999\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs servidor:/export"
+            b" rw,vers=3,minorversion=1\n",
+            b"2 1 0:1 / /tmp/copia rw,nfsvers=3,minorversion=1\n",
+            b"2 1 0:1 / /tmp/copia rw,vers=4,mountproto=tcp\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,vers=4,mountport=123\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1768,6 +1808,28 @@ class TestSandboxAgente(unittest.TestCase):
             + b"106 1 0:5 / /tmp/udf-sessao rw,relatime"
             b" - udf /dev/sintetico"
             b" rw,session=0,lastblock=123,undelete,nostrict\n"
+            # Revisão rodada das 12:35 sem sobrebloqueio:
+            # caminho/nome legítimo, faixa de namlen/
+            # rsize/wsize/timeo e eixo NFS legítimo
+            # (vers=4.2 com minorversion, vers=3 com UDP)
+            # seguem aceitos.
+            + b"107 1 0:5 / /tmp/overlay-nome rw,relatime"
+            b" - overlay overlay"
+            b" rw,lowerdir=/a:/b,upperdir=/c,workdir=/d\n"
+            + b"108 1 0:5 / /tmp/nfs-faixa2 rw,relatime"
+            b" - nfs4 servidor:/export"
+            b" rw,vers=4.2,minorversion=2,proto=tcp,"
+            b"namlen=255,rsize=1048576,wsize=1048576,"
+            b"timeo=600,max_connect=4\n"
+            + b"109 1 0:5 / /tmp/nfs3-udp rw,relatime"
+            b" - nfs servidor:/export"
+            b" rw,vers=3,proto=udp,mountproto=udp,"
+            b"mountport=123\n"
+            + b"110 1 0:5 / /tmp/nome-legitimo rw,relatime"
+            b" - cgroup cgroup rw,name=systemd\n"
+            + b"111 1 0:5 / /tmp/fuse-nome rw,relatime"
+            b" - fuse.sintetico sintetico"
+            b" rw,fsname=portal,subtype=portal\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)

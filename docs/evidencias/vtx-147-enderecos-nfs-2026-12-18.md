@@ -230,3 +230,43 @@ conteúdo) e `ruff` local. Parcial nomeada inalterada, dono
 Samuel: imagem aprovada, agente real e runtime VTX-279. Sem
 A2/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa; só sintético.
+
+## Revisão independente rodada das 12:35 (PR #793)
+
+HEAD despachada `0a42a2bd427fb077c9be2cd29701679cbe8a4771`, CI integral
+verde, etiqueta `precisa do Samuel`, 0 comentários/reviews, atrás da
+`main` pós-#799 (`fe59f4d6`). Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes e fechou no mesmo
+`opcoes_validas()` fail-closed: componente `..` em caminho/nome de
+overlay, Ceph, CIFS, 9p, FUSE e cgroup (`upperdir=../x`,
+`lowerdir=/a/../b`, `snapdirname=../x`, `domain=../x`, `fsname=../x`,
+`name=../x`, `context=../x`), `namlen=` fora de 1–255, `rsize=`/`wsize=`
+acima de 16 MiB, zero em `timeo=`/`active_logs=`/`fragment=`/
+`sbsector=`/`block_unit=`/`max_connect=`, valor numérico acima de
+int64 e eixo NFSv4 com `minorversion=` ou protocolo de montagem
+(`vers=3,minorversion=1`, `nfsvers=3,minorversion=1`,
+`vers=4,mountproto=tcp`, `vers=4,mountport=123`). Sem sobrebloqueio:
+`lowerdir=/a:/b,upperdir=/c,workdir=/d`, `vers=4.2,minorversion=2`,
+`vers=4.2,proto=udp` (forma legítima já coberta), `vers=3,proto=udp`
+com `mountproto=udp,mountport=123`, `namlen=255`, `rsize=1048576`,
+`timeo=600`, `name=systemd`, `fsname=portal,subtype=portal` e o
+mountinfo real seguem aceitos. Regressões sintéticas novas no mesmo
+teste (23 linhas forjadas e 5 linhas legítimas, nos dois campos);
+teste do mountinfo verde local em árvore simulada e `py_compile` ok;
+`ruff` indisponível local declarado (lint pelo CI) e suíte completa a
+cargo do CI integral na HEAD final exata. Sincronização em união sem
+reversão sobre a `main` pós-#799 (arquivos do merge preservados,
+mestre só a nota da VTX-147, diário uma entrada `em andamento`,
+frequência em união com 433 registros e IDs únicos, ROADMAP fora do
+diff/paridade no gate qualidade). Declaração de reuso do revisor:
+skill `github_official_change` e conector `custom.github-vtx`
+consultados e úteis; `scripts/sandbox_agente.py`,
+`tests/test_sandbox_agente.py`, guia §4, INDEX, evidência anterior,
+mestre, diário e registro de frequência reaproveitados; nenhum
+template se aplicava, nenhuma dependência, ferramenta, fixture real
+ou segundo validador criado; lacuna procurada e não encontrada:
+catálogo canônico de opções de montagem por sistema de arquivos na
+knowledge e `ruff` local. Parcial nomeada inalterada, dono Samuel:
+imagem aprovada, agente real e runtime VTX-279. Sem
+A2/custo/publicação/segredo/dado real ou pessoal/mudança
+administrativa; só sintético.

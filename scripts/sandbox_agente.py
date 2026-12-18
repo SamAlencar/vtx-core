@@ -1569,6 +1569,8 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                     "rasize", "max_read", "blksize",
                     "subvolid", "thread_pool", "echo_interval",
                     "codepage",
+                    "timeo", "active_logs", "fragment",
+                    "sbsector", "block_unit", "max_connect",
                 }
                 or (len(valor) <= 19 and int(valor) >= 1)
                 for chave, valor in valores.items()
@@ -1634,6 +1636,71 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 }
                 or re.fullmatch(r"[a-z0-9][a-z0-9_-]*", valor)
                 for chave, valor in valores.items()
+            )
+            # Revisão rodada das 12:35: mesmo mecanismo
+            # restante só com sintético. Valor numérico
+            # acima de int64, namlen fora de 1-255 e
+            # rsize/wsize acima de 16 MiB o kernel não
+            # emite; componente ".." em caminho/nome de
+            # overlay, Ceph, CIFS, 9p, FUSE e cgroup é
+            # nome forjado (lowerdir=/a:/b, fsname=portal,
+            # name=systemd e context=system_u:...:s0
+            # seguem aceitos); minorversion só existe no
+            # NFSv4 e NFSv4 não usa protocolo de montagem
+            # (vers=3,minorversion=1 e
+            # vers=4,mountproto=tcp passavam;
+            # vers=4.2,minorversion=2, vers=4.2,proto=udp
+            # e vers=3,proto=udp seguem aceitos).
+            and all(
+                chave not in chaves_valor_numerico
+                or len(valor.rstrip("%kKmMgG")) <= 19
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave != "namlen"
+                or (len(valor) <= 3 and 1 <= int(valor) <= 255)
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave not in {"rsize", "wsize"}
+                or (
+                    len(valor) <= 8
+                    and int(valor) <= 16777216
+                )
+                for chave, valor in valores.items()
+            )
+            and all(
+                chave
+                not in {
+                    "lowerdir", "upperdir", "workdir",
+                    "snapdirname", "mds_namespace",
+                    "crush_location", "domain", "username",
+                    "aname", "uname", "fsname", "subtype",
+                    "name", "context", "fscontext",
+                    "defcontext", "rootcontext",
+                }
+                or ".." not in re.split(r"[/:]", valor)
+                for chave, valor in valores.items()
+            )
+            and not (
+                valores.get("minorversion") not in {None, "0"}
+                and (
+                    valores.get("vers")
+                    in {"1.0", "2", "2.0", "2.1", "3", "3.0",
+                        "3.02", "3.1.1"}
+                    or valores.get("nfsvers") in {"2", "3"}
+                )
+            )
+            and not (
+                (
+                    valores.get("vers") in {"4", "4.0", "4.1", "4.2"}
+                    or valores.get("nfsvers")
+                    in {"4", "4.0", "4.1", "4.2"}
+                )
+                and (
+                    "mountproto" in valores
+                    or "mountport" in valores
+                )
             )
             and len(set(chaves)) == len(chaves)
             and all(not parte.endswith("=") for parte in partes)

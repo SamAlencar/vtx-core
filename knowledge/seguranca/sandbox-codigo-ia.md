@@ -116,4 +116,4 @@ Ainda pendem, nomeados: imagem aprovada para uso operacional no host de Samuel (
 - [Isolamento por cliente](isolamento-clientes.md).
 - [Orientações de agentes de IA](../processos/orientacoes-agentes-ia.md), item 5.1.
 - [Docker Engine security](https://docs.docker.com/engine/security/).
-- [Docker run reference](https://docs.docker.com/reference/cli/docker/container/run/).
+- [Docker run reference](https://docs.docker.com/reference/cli/docker/container/run/). Na revisão da rodada das 12:35 o mesmo contrato passou a recusar também componente `..` em caminho/nome (`upperdir=../x`, `lowerdir=/a/../b`, `snapdirname=../x`, `domain=../x`, `fsname=../x`, `name=../x`, `context=../x`), `namlen=` fora de 1–255, `rsize=`/`wsize=` acima de 16 MiB, zero em `timeo=`/`active_logs=`/`fragment=`/`sbsector=`/`block_unit=`/`max_connect=`, valor numérico acima de int64 e eixo NFSv4 com `minorversion=` ou protocolo de montagem (`vers=3,minorversion=1`, `vers=4,mountproto=tcp`), sem bloquear `lowerdir=/a:/b`, `vers=4.2,minorversion=2`, `vers=4.2,proto=udp`, `vers=3,proto=udp,mountproto=udp`, `name=systemd` nem `fsname=portal`.
