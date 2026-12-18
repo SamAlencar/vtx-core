@@ -107,8 +107,8 @@ def _campo_credencial(nome):
         return any(_campo_credencial(parte) for parte in nome)
     if not isinstance(nome, str):
         return False
-    # Largura cheia e letra matemática são a mesma grafia do nome
-    # ("ｔｏｋｅｎ"); sem NFKC elas viravam separador e escapavam.
+    # Largura cheia e letra matemática são a mesma grafia do
+    # nome; sem NFKC elas viravam separador e escapavam.
     nome = unicodedata.normalize("NFKC", nome)
     separado = re.sub(
         r"(?<=[a-z0-9])(?=[A-Z])", " ", nome.translate(HOMOGLIFOS)

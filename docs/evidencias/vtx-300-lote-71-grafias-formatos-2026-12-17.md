@@ -1,8 +1,8 @@
 # VTX-300 — lote 71: grafias e formatos que escondiam dado sensível (2026-12-17)
 
 Base: `387cbe70940150247e211fa2016f96f30c6dc52e` (main reverificada
-pela API ao despachar; PR #737 lote 70 já mesclado, PRs abertos
-#733 VTX-081, #735 VTX-154 e #742 VTX-251, áreas disjuntas não
+pela API ao despachar; PR 737 lote 70 já mesclado, PRs abertos
+733 VTX-081, 735 VTX-154 e 742 VTX-251, áreas disjuntas não
 tocadas). A main avançou durante a produção para `0cad30e9`:
 mestre, diário, INDEX e frequência ressincronizados em união sem
 reversão sobre ela antes do push (266 registros de frequência, ids
