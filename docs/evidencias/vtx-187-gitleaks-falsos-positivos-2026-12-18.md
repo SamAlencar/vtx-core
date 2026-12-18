@@ -70,8 +70,7 @@ não fecha nem avança o aceite dela.
 ## Declaração de reuso
 
 Reaproveitados: `.gitleaksignore` (padrão de fingerprint exato com
-justificativa, já usado nos PRs #502/#507/#605/#667/#685/#696/#701/
-#702), `.github/workflows/testes.yml` (versão e SHA-256 do Gitleaks
+justificativa, já usado em PRs anteriores da mesma família), `.github/workflows/testes.yml` (versão e SHA-256 do Gitleaks
 e o comando do gate), `tests/test_gitleaks_workflow.py` (contrato
 do download pinado) e o esquema de
 `registro/frequencia-acesso/esquema.json`. Lacuna: o log do gate
