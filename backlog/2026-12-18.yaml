@@ -48,3 +48,47 @@ tarefas:
       união sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+  - id: VTX-097
+    titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
+    area: "Plataforma interna"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main
+      e7442da77c26510785c4f0ab4fa1aef4e4e47fc5 do vtx-core e
+      175ad37f6d18cc4893e0062f88ee41782bbcc2f5 do
+      vtx-acompanhamento, rodada watchdog das 00:50 de 2026-12-18;
+      sem tocar PRs #748 a #753, produtores VTX-251/292 nem frentes
+      do ChatGPT VTX-091/118/162/187/261/302. Sem PR aberto da
+      VTX-097 nos dois repositórios ao despachar. Reverificação pela
+      API: mestre em andamento uma entrada, entregável
+      vtx-acompanhamento/gerador/, depende da VTX-094, diário de
+      2026-12-17 em andamento, ROADMAP lista a tarefa. Restante
+      executável real sondado só com sintético e fechado no mesmo
+      gerador: apelido aceitava domínio com ponto unicode/fullwidth
+      e contato com arroba fullwidth, apelido fullwidth duplicava o
+      comum, id de tarefa/fase/dependência/diário fullwidth ou com
+      homóglifo cirílico escapava de duplicidade e
+      auto-dependência, diário com id em caixa divergente ou
+      desconhecido era ignorado em silêncio, status em NFD seria
+      coagido para a fazer mascarando concluído e depende_de
+      inexistente ou em caixa divergente passava. Correção
+      fail-closed sem sobrebloquear apelido com versão nem
+      dependência/status legítimos; regra no gerador/README.md,
+      regressão sintética nova, evidência com declaração de reuso
+      em docs/evidencias/vtx-097-identidade-unicode-catalogo-2026-12-18.md,
+      frequência do produtor registrada, ROADMAP sem diff (status e
+      dependência não mudam; paridade no gate qualidade).
+      vtx-acompanhamento PR #28, HEAD 436c0aa8, CI 2/2 verde nessa
+      HEAD exata após correção do produtor de HEAD inicial vermelha
+      (depende_de exato restrito ao snapshot do catálogo), aguardando
+      revisão independente. Ruff indisponível local declarado.
+      Pendência nomeada inalterada, dono Samuel: VTX-094, semana de
+      uso real e decisão continuar/pivotar antes de cliente ou
+      repositório real. Sem A2 executada, custo, publicação,
+      segredo, dado real ou pessoal ou mudança administrativa; só
+      sintético. Produtor não revisa nem mescla o próprio PR;
+      branches congeladas após abrir. Revisor sincroniza em união
+      sem reversão se a main avançar (mestre, diário, INDEX e
+      frequência), aguarda CI integral na HEAD final exata e dá
+      veredito.
