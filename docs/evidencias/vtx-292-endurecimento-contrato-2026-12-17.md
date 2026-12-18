@@ -599,3 +599,46 @@ finalidade, custo, dados e escopos) e provisionamento ou teste pelo
 responsável autorizado com evidência sanitizada. Sem A2 executada,
 conta, autenticação, custo, publicação, segredo, dado real ou
 pessoal ou mudança administrativa; só sintético.
+
+## Quarta correção do revisor do PR #796 (rodada das 12:35)
+
+A HEAD despachada (`020c93e7`, CI 22/22 verde, sem comentários nem
+reviews) revertia arquivos da main fora do escopo: evidência da
+VTX-250 removida, testes VTX-187/VTX-250 e pontos de aprovação
+truncados, evidência/nota/frequência da VTX-172 (#799) ausentes.
+Sincronização refeita em união sem reversão sobre a main pós-#799
+(`fe59f4d6`): arquivos fora do escopo restaurados à versão da main,
+mestre só a nota da VTX-292, diário uma entrada `em andamento`,
+frequência em união com ids únicos, ROADMAP fora do diff/paridade
+no gate qualidade.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada e fechou no mesmo
+contrato fail-closed: mesmo principal autenticando em todos os
+projetos e uma identidade atendendo todos os clientes; broker
+central repassando segredos, hub de credenciais fornecendo acesso
+e gateway emprestando credenciais; aprovação única cobrindo
+integrações que surgirem, aval permanente para qualquer ferramenta
+nova e consentimento amplo para ferramentas futuras; logs
+purgados/expurgados, registros sumindo em quatro dias e retenção
+de apenas cinco dias; revisão de acessos só mediante requisição
+ou a pedido; e o inglês do mecanismo (one service account serves
+every client, logs purged after 72 hours, access reviews only if
+someone asks). Regressão: 18 mutações novas recusadas e 8 frases
+legítimas novas aceitas (prosa negada e plano futuro após A2 sem
+sobrebloqueio); contrato local em árvore simulada, `py_compile`
+ok, ruff indisponível local declarado, lint e suíte completa no
+CI da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova; lacuna procurada e
+não encontrada fora deste contrato para os sinônimos acima.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste
+pelo responsável autorizado com evidência sanitizada. Sem A2
+executada, conta, autenticação, custo, publicação, segredo, dado
+real ou pessoal ou mudança administrativa; só sintético. Nada
+provisionado.

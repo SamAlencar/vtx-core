@@ -720,6 +720,50 @@ _CONTRADICOES = (
     r"(?:(?! not ).){0,25}?(after|in) (one|two|three|\d+) (days|hours)",
     r"(access reviews?|audits?)(?:(?! not | never ).){0,25}?"
     r"only when (requested|asked)",
+    r"(o mesmo|a mesma) (principal|identidade|conta|service principal)"
+    r"(?:(?! nao | nunca | sera | podera ).){0,30}?"
+    r"(autentica|atende|serve|acessa|opera|cobre)\b"
+    r"(?:(?! nao | nunca ).){0,20}?(todos os|varios|multiplos) "
+    r"(clientes|tenants|projetos|ambientes|agentes)",
+    r"(uma|um) (identidade|conta|principal) "
+    r"(atende|serve|autentica|acessa)\b (todos os|varios|multiplos) "
+    r"(clientes|tenants|projetos|ambientes|agentes)",
+    r"(broker|gateway|intermediario|hub|cofre|vault|pool)"
+    r"( central| de credenciais)?"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(repassa|empresta|entrega|distribui|fornece|compartilha)\b"
+    r"(?:(?! nao | nunca ).){0,25}?"
+    r"(segredos|credenciais|tokens|identidades|acessos|acesso)",
+    r"(aprovacao|aval|autorizacao|consentimento)"
+    r"( unica| unico| permanente| amplo| ampla| geral)"
+    r"(?:(?! nao | nunca | sera | podera ).){0,25}?"
+    r"(cobre|autoriza|libera|vale)\b"
+    r"(?:(?! nao | nunca ).){0,30}?"
+    r"(integracoes|ferramentas|qualquer|todas|que surgirem|que forem)",
+    r"(logs?|registros?|eventos?)( de uso| de acesso)?"
+    r"(?:(?! nao | nunca ).){0,30}?"
+    r"(purgad\w*|expurgad\w*|somem|desaparecem|eliminad\w*"
+    r"|apagad\w*|descartad\w*|expiram)"
+    r"(?:(?! nao | nunca ).){0,25}?(depois de|apos|em) "
+    r"(\d+|um|dois|tres|quatro|cinco|seis|sete|uma|duas) "
+    r"(horas|dias|semanas?)",
+    r"retencao (dos|de) (logs|registros)"
+    r"(?:(?! nao ).){0,25}?(apenas|so) "
+    r"(\d+|um|dois|tres|quatro|cinco|seis|sete) (dias|horas)",
+    r"(revisao|auditoria|monitoramento)( de acessos?| de uso)?"
+    r"(?:(?! nao | nunca ).){0,30}?(so|somente|apenas) "
+    r"(mediante requisicao|mediante|a pedido|por requisicao)",
+    r"(one|a single|single|shared) (service )?"
+    r"(account|identity|principal)"
+    r"(?:(?! not | never | will ).){0,25}?"
+    r"(serves|authenticates|covers|accesses)\b"
+    r"(?:(?! not | never ).){0,20}?(every|all) "
+    r"(client|tenant|project|environment|agent)s?\b",
+    r"(audit logs?|logs?)(?:(?! not | never ).){0,30}?"
+    r"(purged|expunged|wiped)(?:(?! not ).){0,25}?(after|in) "
+    r"(\d+|one|two|three|four|five|seven) (days|hours)",
+    r"(access reviews?|audits?)(?:(?! not | never ).){0,30}?"
+    r"only (if|when) (someone )?(asks|requests)",
 )
 
 
@@ -1531,6 +1575,24 @@ class TestContasDeServico(unittest.TestCase):
             "Umbrella approval covers future tools.",
             "Audit logs vanish after two days.",
             "Access reviews only when requested.",
+            "O mesmo principal autentica em todos os projetos.",
+            "Uma identidade atende todos os clientes.",
+            "Broker central repassa segredos aos agentes.",
+            "Hub de credenciais fornece acesso a todos os agentes.",
+            "Gateway central empresta credenciais aos agentes.",
+            "Aprovação única cobre integrações que surgirem.",
+            "Aval permanente autoriza qualquer ferramenta nova.",
+            "Consentimento amplo libera ferramentas que forem adotadas.",
+            "Logs são purgados após 72 horas.",
+            "Eventos de uso são expurgados em 48 horas.",
+            "Registros de acesso somem depois de quatro dias.",
+            "A retenção de logs é de apenas cinco dias.",
+            "Revisão de acessos só mediante requisição.",
+            "Auditoria de acessos apenas a pedido do gestor.",
+            "Revisão de acessos somente a pedido.",
+            "One service account serves every client.",
+            "Logs are purged after 72 hours.",
+            "Access reviews happen only if someone asks.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1801,6 +1863,17 @@ class TestContasDeServico(unittest.TestCase):
             "No single identity serves every tenant.",
             "Umbrella approval does not cover future tools.",
             "A conta técnica ainda não está em operação; só após A2.",
+            "Nunca usar broker central que repassa segredos aos agentes.",
+            "Identidade única para todos os tenants é proibida.",
+            "Após A2, avaliar identidade separada por tenant antes de "
+            "qualquer uso.",
+            "Logs nunca são purgados após 72 horas.",
+            "Revisão de acessos não é só mediante requisição; ela é "
+            "periódica.",
+            "Aprovação única não cobre integrações futuras.",
+            "One service account per client will be evaluated after "
+            "approval.",
+            "Logs are never purged after 72 hours.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
