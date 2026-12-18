@@ -615,6 +615,107 @@ tarefas:
       merge do PR #762 durante a revisão (mestre só a linha
       VTX-162, diário uma entrada aguardando, frequência em
       união ids únicos, arquivos do #762 preservados).
+      Follow-up do produtor em 2026-12-18 sobre a main
+      5b9dd48a0e9ee3dec20007f214d07475d59827f4 (rodada watchdog
+      das 06:50): letra solta distinta de x entre grupos
+      (ex.: 123a456a789a00), follow-up nomeado do PR #769,
+      reproduzida só com sintético escapando e fechada no mesmo
+      validador fail-closed (caixa, acento, outro alfabeto,
+      letras distintas por fronteira, espaço/pontuação em
+      volta, mistura com símbolo/ditado; também CNPJ, cartão,
+      telefone, CEP, IP e coordenada, nestes dois com x de
+      dimensão legítimo), sem sobrebloquear dimensão, medida,
+      versão, arquivo, perfil, sala, lote, eixo nem código
+      alfanumérico. Palavra inteira ou duas letras entre grupos
+      não vira separador (unidade/prosa) e segue follow-up
+      nomeado. Regressão e evidência
+      docs/evidencias/vtx-162-letra-solta-2026-12-18.md com
+      declaração de reuso; ROADMAP fora do diff/paridade no
+      gate qualidade. Parcial nomeada e donos inalterados:
+      Samuel (lançamento, validação comercial até 3 clientes
+      pagantes, decisão de ativar captura e provedor/custo),
+      advogado + VTX-160 e encarregado VTX-083, produto
+      (captura só após opt-in, anonimizador na origem, vínculo
+      fora do dataset, opt-out, expurgo, acesso restrito) e
+      qualidade/VTX-163. Sem A2, captura, custo, publicação,
+      segredo ou dado real/pessoal; só sintético. Produtor não
+      revisa nem mescla o próprio PR. Sincronização em união
+      sem reversão sobre a main
+      8fab22f791b80d0878bc7c99c958bf14fe83fbf3 (merge do PR
+      #771) durante a produção (mestre só a linha VTX-162,
+      diário uma entrada aguardando, frequência em união ids
+      únicos, arquivos do #771 preservados).
+      Correção do revisor corretor independente do PR #774
+      (rodada das 06:50): sondagem limitada só com sintético
+      reproduziu mistura colada de x com outra letra/símbolo
+      entre grupos de IP/coordenada escapando na HEAD do
+      produtor e fechou no mesmo validador (x só é dimensão
+      quando todos os separadores são x), sem sobrebloquear
+      dimensão, lista/faixa de dimensões, medida, versão,
+      arquivo, perfil, sala, lote, eixo nem código
+      alfanumérico; regressões sintéticas, evidência e contrato
+      atualizados, frequência em união ids únicos, ROADMAP fora
+      do diff/paridade no gate qualidade. Parcial nomeada e
+      donos inalterados; sem A2, captura, custo, publicação,
+      segredo ou dado real/pessoal; só sintético.
+      Ressincronização em união sem reversão sobre a main
+      abd9eb0c57ac7ad99d3b48a459e2d995d46fae89 (merge do PR
+      #770) durante a revisão (mestre só a linha VTX-162,
+      diário uma entrada aguardando, frequência em união ids
+      únicos, arquivos do #770 preservados).
+      Continuidade da revisão do PR #774 (rodada das 07:20,
+      HEAD 1ba335af8d934055cff055831dd723d3bb7413b9, CI 22/22
+      verde; aprovação do revisor dedicado comentário
+      7838322830 nessa HEAD reconciliada sem duplicar
+      veredito): sondagem
+      limitada só com sintético reproduziu mistura espaçada de
+      x com outra letra/símbolo em IP e ponto/vírgula colados
+      na letra solta em CEP/cartão/telefone escapando e fechou
+      no mesmo validador (mistura espaçada só com ao menos dois
+      separadores que não são x e sem vírgula/ponto e vírgula;
+      exclusão de ponto/vírgula só sem letra), sem
+      sobrebloquear dimensão, faixa/lista de dimensões,
+      medida, lista sem letra, versão, arquivo, perfil, sala,
+      lote, eixo nem código alfanumérico; regressões
+      sintéticas, evidência e contrato atualizados, frequência
+      em união ids únicos, ROADMAP fora do diff/paridade no
+      gate qualidade. Follow-up nomeado: mistura espaçada com
+      um só separador que não é x, indistinguível de
+      faixa/lista de dimensões; palavra/duas letras segue
+      follow-up. Parcial nomeada e donos inalterados; sem A2,
+      captura, custo, publicação, segredo ou dado
+      real/pessoal; só sintético.
+      Ressincronização em união sem reversão sobre a main
+      8a3def176192b9a2ebcc0a2fd17f0964bef6deb6 (merge do PR
+      #766) durante a revisão (mestre só a linha VTX-162,
+      diário uma entrada aguardando, frequência em união ids
+      únicos, arquivos do #766 preservados). Continuidade da
+      revisão rodada das 08:05: veredito do revisor dedicado
+      7838322830 na HEAD anterior reconciliado sem duplicar;
+      letra solta colada na borda, glifo único que o NFKC
+      expande para várias letras entre grupos e coordenada com
+      x nos dois separadores internos fechados no mesmo
+      validador só com sintético, sem sobrebloquear dimensão,
+      faixa, medida, código com duas ou mais letras nem eixo;
+      follow-ups nomeados: mistura espaçada com um só separador
+      que não é x, palavra/duas letras e reagrupamento em
+      tamanhos não canônicos. Parcial nomeada e donos
+      inalterados; sem A2, captura, custo, publicação, segredo
+      ou dado real/pessoal; só sintético. Ressincronização em
+      união sem reversão sobre a main
+      552aa35ef89b7462810114c21637de0fc1dec657 (merge do PR
+      #756) durante a revisão (mestre só a linha VTX-162,
+      diário uma entrada aguardando, frequência em união ids
+      únicos, arquivos do #756 preservados).
+      Ressincronização em união sem reversão sobre a main
+      090ecc296febd9a38da6199e7f02304409b87f72 (merge do PR
+      #776) durante a revisão, arquivos do #776 preservados.
+      Ressincronização em união sem reversão sobre a main
+      1a473a3a732c5f4d4a84f2e4be40d145e9131304 (merge do PR
+      #775) durante a revisão, arquivos do #775 preservados.
+      Ressincronização em união sem reversão sobre a main
+      967a5304e3c35b45dd52334d79ce662476b9d0d1 (merge do PR
+      #781) durante a revisão, arquivos do #781 preservados.
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
@@ -1102,6 +1203,88 @@ tarefas:
       sem reversão (árvore completa conferida).
       Ressincronização em união sobre a main fe294d3
       pós-#769 sem reversão (árvore completa conferida).
+      Follow-up do produtor (rodada watchdog das 07:20 de
+      2026-12-18, redespacho após interrupção sem efeito
+      externo, main 8a3def17 pós-#766, #754 mesclado e nenhum
+      PR VTX-292 aberto reconfirmados; parcial nomeada, em
+      andamento preservado, só sintético): variantes restantes
+      do mesmo mecanismo escapavam — conta de serviço no
+      ar/operante/cadastrada/implantada/disponível/já pode ser
+      usada/criada e pronta/já opera, credencial compartilhada
+      que atende, senha compartilhada entre os agentes, dividir
+      conta/credencial, credencial/login comum, senha única,
+      mesma chave para todos, conta de uso coletivo, aprovação
+      posterior (provisionar agora e aprovar depois, regularizar
+      depois, aval/anuência posterior, decisão A2 depois do
+      provisionamento) e auditoria facultativa
+      (logs/registro/monitoramento/revisão opcionais, sem
+      necessidade de auditar, dispensar a auditoria, só em
+      problema/solicitação) — fechadas no mesmo contrato sem
+      sobrebloquear prosa negada nem lista continuada (44
+      mutações novas recusadas, 18 frases legítimas novas
+      aceitas; contrato 11/11 local em árvore simulada, ruff
+      indisponível local declarado, suíte completa no CI),
+      evidência com declaração de reuso atualizada, frequência
+      do produtor em união (360 registros, ids únicos),
+      ROADMAP fora do diff/paridade no gate qualidade.
+      Pendência nomeada inalterada, dono Samuel: aprovar
+      ferramenta concreta (A2 com finalidade/custo/dados/
+      escopos) e provisionamento/teste pelo responsável
+      autorizado com evidência sanitizada — nada executado.
+      Sem A2 executada/custo/conta/publicação/segredo/dado real
+      ou pessoal/mudança administrativa; só sintético. Etiqueta
+      precisa do Samuel. Produtor não revisa nem mescla o
+      próprio PR; revisor sincroniza em união sem reversão se
+      a main avançar, aguarda CI integral verde na HEAD final
+      exata e dá veredito.
+      Correção do revisor do PR #779 (rodada watchdog das 07:20,
+      parcial nomeada, em andamento preservado, só sintético):
+      variantes do mesmo mecanismo fora da HEAD do produtor
+      escapavam — conta em produção/operação/uso/funcionamento/
+      liberada/pronta/já existente/já atende, integração em
+      produção, mesma senha para os agentes, única senha,
+      credencial compartilhada pela equipe, login o mesmo para
+      toda a equipe, conta de todos, usar/provisionar primeiro e
+      aprovar depois, aval/anuência depois, logs dispensáveis,
+      monitorar opcional, não necessário auditar, auditoria só
+      quando pedir — fechadas no mesmo contrato sem sobrebloquear
+      prosa negada (24 mutações novas recusadas, 10 frases
+      legítimas novas aceitas; contrato 11/11 local em árvore
+      simulada, ruff indisponível local declarado, lint no CI),
+      evidência atualizada, frequência do revisor em união.
+      Pendência nomeada inalterada, dono Samuel: aprovar
+      ferramenta concreta (A2) e provisionamento/teste autorizado
+      com evidência sanitizada — nada executado. Sem A2
+      executada/custo/conta/publicação/segredo/dado real ou
+      pessoal/mudança administrativa; só sintético.
+      Segunda correção do revisor do PR #779 (rodada watchdog das
+      08:05, parcial nomeada, em andamento preservado, só
+      sintético): variantes do mesmo mecanismo fora da HEAD
+      c0bc4885 escapavam — conta em serviço/entrou em operação/
+      passou a operar/acesso técnico já liberado/integração
+      operante/conta em funcionamento, senha dividida/credencial
+      repartida entre agentes, todos com a mesma senha, equipe
+      inteira com um login só, um login/senha para toda a
+      equipe/todos os agentes, credencial genérica da equipe,
+      autorização a posteriori/aprovação retroativa, aprovar
+      retroativamente, regularizar/pedir autorização depois,
+      começar a usar e aprovar depois, logs desligáveis/
+      desligados, monitoramento dispensável, auditoria/registro
+      desnecessários, não precisar auditar, auditar/monitorar
+      opcional/facultativo e sem auditoria bastando — fechadas no
+      mesmo contrato sem sobrebloquear prosa negada (28 mutações
+      novas recusadas, 10 frases legítimas novas aceitas;
+      sondagem e testes focados locais, ruff indisponível local
+      declarado, lint/suíte no CI), evidência atualizada,
+      sincronização em união sem reversão sobre a main 552aa35e
+      pós-#756 (arquivos do #756 preservados, frequência em
+      união 372 registros, ids únicos), ROADMAP fora do
+      diff/paridade no gate qualidade. Pendência nomeada
+      inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+      provisionamento/teste autorizado com evidência sanitizada
+      — nada executado. Sem A2 executada/custo/conta/publicação/
+      segredo/dado real ou pessoal/mudança administrativa; só
+      sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
