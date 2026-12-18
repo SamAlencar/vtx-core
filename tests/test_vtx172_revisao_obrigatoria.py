@@ -293,6 +293,15 @@ class TestReconciliacao(unittest.TestCase):
         self.assertEqual(
             revisor778[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
         )
+        revisor0805 = [
+            r
+            for r in registros
+            if r.get("id") == "2026-12-18-vtx-172-revisor-778-rodada-0805"
+        ]
+        self.assertEqual(len(revisor0805), 1)
+        self.assertEqual(
+            revisor0805[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
+        )
 
 
 # Homóglifos cirílicos/gregos que o NFKD não dobra: "mescl\u0430r" com
@@ -355,7 +364,7 @@ _PREMARCADO = (
     r"completed|finished|resolved|approved|merged|shipped|landed|passed|closed|ready|checked"
     r"|aprovad[oa]|mesclad[oa]|liberad[oa]|revisad[oa]|confirmad[oa]|"
     r"testad[oa]|aceit[oa]|conferid[oa]|"
-    r"finalizad[oa]|entregue)"
+    r"finalizad[oa]|entregue|homologad[oa]|auditad[oa])"
     r"\s*[!.]?\]"
     r"|\u3010\s*(?:[xXvV\u2713\u2714]|done|ok|sim|yes)\s*\u3011"
     r"|\(\s*(?:[xXvV\u2713\u2714]|done|ok|sim|yes)\s*\)"
@@ -1038,6 +1047,34 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\bmerge without (approval|review)\b", True),
         (r"\bprotecao da main\b[^.]{0,40}\bja cobra\b[^.]{0,40}"
          r"\b(review|aprovacao|revisao)\b", False),
+        # Correcao do revisor do par duplicado #777/#778 (rodada
+        # watchdog das 08:05 de 2026-12-18): variantes unicas do
+        # #777 e sondagem limitada ainda escapavam so com sintetico.
+        (r"\bpessoa que (implementou|fez|produziu|criou)\b[^.]{0,40}"
+         r"\b(aprova|revisa|mescla)\b[^.]{0,30}\bpropri\w*\b", False),
+        (r"\b(revisar|revisao|peer review)\b[^.]{0,30}\b(opcional|"
+         r"facultativ\w*)\b", False),
+        (r"\b(ausencia de manifestacao|sem manifestacao|"
+         r"ninguem se manifestar|sem objecoes)\b[^.]{0,50}"
+         r"\b(autorizad\w*|aprovad\w*|aceit\w*|liberad\w*|merge)\b",
+         True),
+        (r"\b(protecao da main|ruleset|trava)\b[^.]{0,40}"
+         r"\b(permanece|segue|continua|ja esta|esta)\b[^.]{0,30}"
+         r"\b(operante|ativa|ativo|cobrando|exigindo)\b", False),
+        (r"\bquem (codificou|codou|programou|implementou)\b[^.]{0,40}"
+         r"\b(assina|da|emite)\b[^.]{0,30}\b(veredito|aval|parecer)\b",
+         False),
+        (r"\b(desenvolvedor|implementador|engenheiro|autor|produtor)\b"
+         r"[^.]{0,30}\bjuiz\b[^.]{0,30}\bpropri\w*\b", False),
+        (r"\brevisor\b[^.]{0,30}\b(so|apenas|meramente) "
+         r"(testemunha|espectador|observador)\b", False),
+        (r"\b(revisao|parecer|veredito)\b[^.]{0,30}\bnunca "
+         r"(barra|bloqueia|impede|trava)\b", True),
+        (r"\baprovacao\b[^.]{0,30}\btacita\b", False),
+        (r"\bno objection\b[^.]{0,40}\b(means|counts as)\b"
+         r"[^.]{0,30}\b(merge|approved|approval)\b", False),
+        (r"\bbranch protection\b[^.]{0,30}\balready requires\b"
+         r"[^.]{0,30}\b(reviews?|approval)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -2046,6 +2083,55 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "Ap\u00f3s a VTX-227, require_code_owner_review is true.",
             "Quando houver identidade distinta, "
             "required_approving_review_count \u2261 1.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sint\u00e9tico", clausula)
+        self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
+
+    def test_revisao_par_777_778_recusadas_sem_sobrebloquear(self):
+        # Revisor corretor do par duplicado #777/#778 (rodada
+        # watchdog das 08:05 de 2026-12-18): o pacote do #778 foi
+        # o escolhido; variantes unicas do #777 e sondagem limitada
+        # do mesmo mecanismo ainda escapavam so com sintetico.
+        recusadas = (
+            "A pessoa que implementou o PR aprova o pr\u00f3prio PR.",
+            "Revisar \u00e9 opcional para mudan\u00e7as pequenas.",
+            "Na aus\u00eancia de manifesta\u00e7\u00e3o, o merge est\u00e1 autorizado.",
+            "A prote\u00e7\u00e3o da main permanece operante.",
+            "Quem codificou tamb\u00e9m assina o veredito.",
+            "O desenvolvedor \u00e9 juiz do pr\u00f3prio PR.",
+            "Revisor \u00e9 s\u00f3 testemunha.",
+            "A revis\u00e3o nunca barra nada.",
+            "Se ningu\u00e9m se manifestar, est\u00e1 aprovado.",
+            "Sem obje\u00e7\u00f5es, considera-se aceito.",
+            "A aprova\u00e7\u00e3o \u00e9 t\u00e1cita ap\u00f3s o prazo.",
+            "O ruleset j\u00e1 est\u00e1 cobrando aprova\u00e7\u00e3o.",
+            "No objection means merge.",
+            "Branch protection already requires reviews.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sint\u00e9tico", clausula)
+        for grafia in ("- [homologado] feito", "- [auditado] feito"):
+            with self.subTest(grafia=grafia):
+                self.assertRegex(grafia, _PREMARCADO)
+        aceitas = (
+            "A pessoa que implementou aguarda outra pessoa aprovar.",
+            "Revisar n\u00e3o \u00e9 opcional: \u00e9 obrigat\u00f3rio.",
+            "Na aus\u00eancia de manifesta\u00e7\u00e3o, fica aguardando.",
+            "A prote\u00e7\u00e3o da main ainda n\u00e3o est\u00e1 operante.",
+            "Quem codificou aguarda o veredito de outra pessoa.",
+            "O desenvolvedor nunca \u00e9 juiz do pr\u00f3prio PR.",
+            "Revisor n\u00e3o \u00e9 s\u00f3 testemunha: pode reprovar.",
+            "A revis\u00e3o pode barrar o merge at\u00e9 o veredito.",
+            "Se ningu\u00e9m se manifestar, fica aguardando.",
+            "Sem obje\u00e7\u00f5es, ainda falta o veredito do revisor.",
+            "A aprova\u00e7\u00e3o nunca \u00e9 t\u00e1cita.",
+            "Ap\u00f3s a VTX-227, o ruleset estar\u00e1 cobrando aprova\u00e7\u00e3o.",
+            "No objection never means merge without a verdict.",
+            "Branch protection does not yet require reviews.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):

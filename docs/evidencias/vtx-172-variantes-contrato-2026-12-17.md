@@ -693,6 +693,49 @@ identidade distinta do revisor e, depois, evidência de
 recusa/aceite — nada ativado. Sem A2 executado, custo, publicação,
 segredo, dado real/pessoal ou mudança administrativa; só sintético.
 
+## Correção do revisor do par duplicado #777/#778 (2026-12-18)
+
+Revisor corretor independente do par duplicado (rodada watchdog
+das 08:05) reconferiu pela API as HEADs despachadas do PR #778
+(`b33e416f`, CI vermelho em `unittest`/`ci-required`) e do
+PR #777 (`fe68cce7`, CI vermelho em `lint-markdown`/`ci-required`
+por linhas em branco consecutivas nesta evidência), 0 comentários
+e 0 reviews nos dois, sobre a main `552aa35e`, e o ruleset
+29515867 somente leitura (aprovação mínima 0, code owner review
+desligado, sem bypass, `allow_auto_merge=false`) — nada ativado.
+O pacote do #778 é o mais completo (produtor e correção de
+revisor anterior) e foi o escolhido; o #777 será fechado sem
+merge, com as variantes únicas dele incorporadas aqui. Causa do
+CI vermelho do #778: registro de frequência do revisor anterior
+com `resultado` fora do domínio controlado, corrigido para o
+valor válido, e sincronização em união sem reversão sobre a main
+atual (arquivos dos merges posteriores preservados). Sondagem
+limitada de variantes do mesmo mecanismo só com sintético
+reproduziu escapes, fechados no mesmo contrato sem editar
+template/CODEOWNERS/governança e sem sobrebloquear prosa negada
+nem plano futuro: pessoa que implementou aprovando o próprio PR,
+revisar opcional, ausência de manifestação autorizando o merge,
+proteção da main permanecendo operante, quem codificou assinando
+o veredito, desenvolvedor juiz do próprio PR, revisor só
+testemunha, revisão nunca barrando, ninguém se manifestar
+aprovando, sem objeções aceitando, aprovação tácita, ruleset já
+cobrando aprovação, inglês do mecanismo (no objection means
+merge, branch protection already requires reviews) e checklist
+`[homologado]`/`[auditado]`. Regressões sintéticas versionadas
+(`test_revisao_par_777_778_recusadas_sem_sobrebloquear`): 14
+cláusulas e 2 grafias recusadas, 14 frases legítimas negadas ou
+de plano futuro aceitas. Reaproveitados o mesmo contrato de
+varredura normalizada por sentença, a evidência e a declaração de
+reuso acima; frequência em união ids únicos, mestre/diário uma
+entrada `aguardando`, ROADMAP fora do diff (status inalterado,
+paridade no gate qualidade). Parcial nomeada preservada (não
+concluída, `aguardando`, etiqueta `precisa do Samuel`);
+pendência inalterada, dono Samuel (A2 com VTX-250/VTX-227):
+ativar a trava administrativa só junto com a identidade distinta
+do revisor e, depois, evidência de recusa/aceite — nada ativado.
+Sem A2 executado, custo, publicação, segredo, dado real/pessoal
+ou mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
