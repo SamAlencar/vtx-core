@@ -187,6 +187,18 @@ tarefas:
       Ressincronização em união sem reversão sobre a main
       pós-#754 (9df34f40): entrada da VTX-292, mestre e
       frequência do #754 preservados.
+      Follow-up produtor, rodada watchdog das 07:20 America/Sao_Paulo,
+      sobre a main despachada abd9eb0c: quatro variantes do mesmo
+      mecanismo cobertas só com sintético — produtor/implementador
+      aprovando o próprio PR, revisão facultativa/opcional, silêncio
+      ou ausência de manifestação liberando merge e ruleset/proteção
+      reivindicado ativo/operante. Teste e evidência atualizados com
+      declaração de reuso; nenhuma mudança em template, CODEOWNERS,
+      governança, ruleset ou ROADMAP (status inalterado; gerador não
+      executado nem arquivo editado). Parcial nomeada aguardando,
+      etiqueta precisa do Samuel e A2 do Samuel com VTX-227/VTX-250
+      preservadas; ruleset somente leitura, nada ativado.
+
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
