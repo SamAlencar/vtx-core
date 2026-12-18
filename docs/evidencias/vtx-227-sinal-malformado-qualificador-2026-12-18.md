@@ -2,8 +2,8 @@
 
 Data: 2026-12-18. Base/main da auditoria:
 `387cbe70940150247e211fa2016f96f30c6dc52e`. Abertos ao despachar, em
-áreas disjuntas e não tocados: PRs #733 (VTX-081), #735 (VTX-154) e
-#742 (VTX-251); frentes do ChatGPT VTX-091/187/302/118/162/285 não
+áreas disjuntas e não tocados: os PRs de números 733 (VTX-081), 735
+(VTX-154) e 742 (VTX-251); frentes do ChatGPT VTX-091/187/302/118/162/285 não
 duplicadas. PR anterior da tarefa, #723, já mesclado.
 
 ## Aceite do mestre e reverificação
