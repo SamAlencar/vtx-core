@@ -567,6 +567,36 @@ tarefas:
       VTX-078/079/080 somente após coleta VTX-076, até
       2027-01-13. Sem custo, publicação externa, segredos, dados
       reais/pessoais ou mudança administrativa; só sintético.
+      Follow-up do produtor da rodada das 05:20 sobre a main
+      78fc93c0, sincronizado em união sobre a main 1855947f
+      (merge do PR #762) durante a produção:
+      cross-fade/element/paint com identificador puro sem
+      destino externo e sem sobrebloqueio; variantes do
+      mesmo mecanismo fechadas no mesmo validador (attr()
+      tipado inclusive em cross-fade/paint,
+      target-counter/text/content, expression()/
+      AlphaImageLoader() legados, resource/backgroundImage
+      e SMIL mirando os dois, DTD/entidade/notação externa
+      ancorada), regressões sintéticas e controles de
+      citação. Contrato 8/8 local em árvore simulada, ruff
+      indisponível local declarado. Revisor independente
+      sincronizou em união sobre a main 9df34f40 (merge do
+      PR #754, após o #769) e fechou attr <image>/image,
+      target/**/counter e SMIL com namespace, sem
+      sobrebloquear attr(data-url), SMIL data-* nem
+      entidade interna system, com regressões sintéticas.
+      Parcial nomeada e pendência inalteradas; só sintético.
+      Revisor da rodada das 06:05 reconfirmou a HEAD 65f8e4a3 com CI
+      integral verde, reconciliou o veredito técnico do revisor
+      dedicado do ChatGPT (comentário 7836377744, favorável como
+      parcial nomeada, integração bloqueada só pela sincronização)
+      e sincronizou em união sem reversão sobre a main 594b7e08
+      (merge do PR #761), ressincronizado em união sobre a main
+      5b9dd48a que avançou durante a revisão. Sondagem de variantes
+      mecanismo só com sintético (24 recusadas, 12 controles
+      aceitos) já falhava fechada, sem correção nova de código;
+      ruff indisponível local declarado, lint no CI. Parcial
+      nomeada e pendência inalteradas; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"

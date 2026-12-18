@@ -352,3 +352,9 @@ query. Regressões sintéticas no mesmo teste (2/2 locais em
 árvore simulada, `py_compile` ok, ruff indisponível local
 declarado; suíte completa e ruff no CI). Pendências e
 follow-ups nomeados inalterados; só sintético.
+
+Sincronização do produtor antes da abertura sobre a main
+pós-#771 (`8fab22f7`): união sem reversão (mestre só a linha
+VTX-300, diário uma entrada `em andamento` ao lado da
+VTX-081, frequência em união com ids únicos, arquivos do
+#771 preservados; ROADMAP fora do diff).
