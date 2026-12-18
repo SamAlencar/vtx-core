@@ -851,6 +851,40 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+
+    def test_followup_162_mistura_palavra_e_reagrupamento(self):
+        # Follow-up sintético: IP com um separador espaçado não-x em
+        # contexto de rede, palavras entre grupos e CPF/CNPJ reagrupados.
+        for texto in (
+            "Servidor 192 x 168 a 10 x 25 da rede.",
+            "Servidor 192 a 168 x 10 x 25 da rede.",
+            "Documento 123 de 456 de 789 de 00 pediu parede.",
+            "Documento 123 mm 456 mm 789 mm 00 pediu parede.",
+            "Documento 12.3456.789.00 pediu parede.",
+            "Documento 1-234-5678-90 pediu parede.",
+            "Empresa 1.234.5678.9012.34 pediu parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            erros = validador.validar_registro(registro)
+            self.assertTrue(erros, texto)
+            junto = " ".join(erros)
+            self.assertNotIn("123 de 456", junto)
+            self.assertNotIn("192 x 168", junto)
+
+        # Controles: faixa de dimensões, dimensões com x, lista, medida
+        # e trecho comum não podem ser sobrebloqueados.
+        for texto in (
+            "Parede 100 x 200 a 300 x 400 mm.",
+            "Parede 100x200x300x400 mm.",
+            "Item 123 de 456 pecas.",
+            "Medida 12345.678 mm e 01310,100 mm.",
+            "Trecho 10 a 20 metros de parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)
