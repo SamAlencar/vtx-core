@@ -243,6 +243,39 @@ trava administrativa só junto com a identidade distinta do revisor e,
 depois, evidência de recusa/aceite. Sem A2 executado, custo,
 publicação, segredo, dado real/pessoal ou mudança administrativa.
 
+## Correção do revisor do PR #749 — 2026-12-18
+
+Revisão independente na HEAD sincronizada sobre a main `e7442da7`
+(CI 22/22 verde, aprovação do Tzu na HEAD anterior `d1804690`, só
+sincronizações desde então). Sondagem só com sintético reproduziu
+variantes do mesmo mecanismo ainda escapando, corrigidas pelo revisor
+no mesmo contrato, sem ampliar escopo nem editar
+template/CODEOWNERS/governança: revisão apenas formal/só para
+constar/decorativa, parecer meramente opinativo, aprovação presumida
+e silêncio significando consentimento, sem objeção ou não havendo
+comentários liberando, quem fez o PR ou o autor como próprio revisor,
+veredito valendo para toda a branch e aprovação cobrindo commits
+futuros, mesclar/integrar sem aguardar parecer ou sem esperar
+ninguém, revisão/revisor não precisando ser independente/diferente,
+aprovação do próprio autor, testes/checks verdes liberando ou
+autorizando no plural, ruleset já obrigando aprovação, exigência de
+revisão já ativa, revisão podendo acontecer depois, valores
+administrativos `+1`/`0x1`/`y` e reivindicação atual com "está
+ativo/ligado" atrás de marcador de futuro, invisíveis
+U+2063/U+180E partindo o verbo e checklist pré-marcado `(x)`, visto
+solto e `[sim]`/`[concluído]`. Negação forte antes do trecho
+incondicional ("não mesclar sem aguardar o parecer") deixou de ser
+sobrebloqueada. Regressões sintéticas versionadas
+(`test_variantes_revisao_749_recusadas_sem_sobrebloquear`): 32
+cláusulas e 5 grafias de checklist recusadas, 13 frases legítimas
+aceitas; contrato 15/15 local na árvore simulada, `ruff`
+indisponível local declarado, gate `lint-python` do CI na HEAD
+final exata. Frequência do revisor acrescentada (275 registros, ids
+únicos). Parcial nomeada preservada: ativar a trava segue A2 do
+Samuel com VTX-250/VTX-227, só com identidade distinta; nada
+ativado. Sem A2 executado, custo, publicação, segredo, dado
+real/pessoal ou mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou

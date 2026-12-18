@@ -1584,6 +1584,22 @@ tarefas:
       ativado. Sem A2 executado, custo, publicação, segredo, dado
       real/pessoal ou mudança administrativa. Produtor não mescla
       nem revisa o próprio PR.
+      Correção do revisor do PR #749 em 2026-12-18 (parcial nomeada,
+      não concluída): variantes do mesmo mecanismo reproduzidas só
+      com sintético na HEAD sincronizada sobre a main e7442da7
+      (revisão apenas formal/opinativa, aprovação presumida e
+      silêncio como consentimento, sem objeção/não havendo
+      comentários liberando, autor como próprio revisor, veredito
+      para toda a branch, sem aguardar parecer, valores +1/0x1/y,
+      está ativo atrás de marcador de futuro, invisíveis novos e
+      checklist (x)/visto solto) fechadas no mesmo contrato sem
+      sobrebloquear prosa negada; contrato 15/15 local, evidência
+      atualizada com declaração de reuso, frequência do revisor,
+      ROADMAP só pelo gerador sem diff de status. Pendência
+      inalterada: ativar a trava é A2 do Samuel com
+      VTX-250/VTX-227, só com identidade distinta; nada ativado.
+      Sem A2 executado, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
