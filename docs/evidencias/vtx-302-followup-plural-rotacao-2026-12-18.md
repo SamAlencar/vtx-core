@@ -346,3 +346,12 @@ preservadas), frequência em união 459 registros ids
 diff/paridade no gate qualidade; parcial nomeada e
 pendências de Samuel inalteradas (403 é lacuna, nunca
 zero).
+
+Nova ressincronização em união sem reversão sobre a `main`
+`32520d2a` (merge do PR #797), que avançou durante o CI:
+diário/mestre/INDEX em união, frequência em união 467
+registros ids únicos, arquivos da `main` preservados,
+`.gitleaksignore` da `main` como está e ROADMAP fora do
+diff/paridade no gate qualidade; parcial nomeada e
+pendências de Samuel inalteradas (403 é lacuna, nunca
+zero).

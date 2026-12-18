@@ -142,6 +142,10 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "bankpin", "securityanswer", "recoveryanswer",
     "respostaseguranca", "respostarecuperacao", "loginpasscode",
     "accesspasscode", "securitypasscode",
+    # Lote 75: resposta a pergunta de seguranca/recuperacao
+    # nomeia o mesmo valor; contagem nao entra.
+    "securityquestionanswer", "recoveryquestionanswer",
+    "respostaperguntaseguranca", "respostaperguntarecuperacao",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -323,6 +327,47 @@ PADROES_SENSIVEIS = [
         r"[\"']?\d{4,8}\b",
         r"(?i)\b(?:security|recovery)[ _-]answer\s*[:=]\s*"
         r"[\"'][a-z]+(?:\s+[a-z]+)+[\"']",
+        # Lote 75: resposta de seguranca/recuperacao sem aspas,
+        # em prosa ou atribuicao, e o mesmo valor; prosa sem
+        # valor (documentada/pendente/obrigatoria/campo) passa.
+        r"(?i)\b(?:(?:security|recovery)(?:[ _\-./]?question)?"
+        r"[ _\-./]?answer|answer\s+(?:to|for)\s+(?:the\s+)?"
+        r"(?:security|recovery)\s+question|resposta\s+"
+        r"(?:de|da\s+pergunta\s+de|a\s+pergunta\s+de|para\s+(?:a\s+)?pergunta\s+de)\s+"
+        r"(?:seguranca|recuperacao)|resposta[ _\-./]"
+        r"(?:seguranca|recuperacao)|resposta\s+"
+        r"(?:seguranca|recuperacao))"
+        # Redespacho lote 75: outro separador entre rotulo e
+        # valor (seta, barra, ponto e virgula, virgula, hifen,
+        # parenteses/colchetes, "is:" ou nenhum) e o mesmo
+        # valor sem aspas; prosa sem valor abaixo passa.
+        # Revisao 12:35: separador repetido ou com cerquilha/
+        # Revisao 13:50: barra invertida, aspa simples, aspas
+        # angulares e travessao/meia-risca idem; prosa sem
+        # valor abaixo passa.
+        # arroba/mais/sublinhado e valor entre angulos idem.
+        # Revisao 14:20: circunflexo/interrogacao/exclamacao/
+        # comercial/porcento/cifrao/aspas duplas idem.
+        r"(?:\s*(?:->|=>|>>|>|\.{2,}|'(?![sS]\b)|[:=|;,/\-\[({~*#@+_\\\u2013\u2014\u00ab\u00bb^?!&%$\u00b0\u00a7\u00b6\u2020\u2010\u2011\u2012\u2015\u2212\u00a1\u00bf\u2030\u2032`\"]+|\bis\b\s*:?|\beh\b|\be\b)"
+        r"\s*[\[(<\{\"'`]?\s*|\s+)"
+        r"(?!(?:documentad[ao]s?|obrigatori[ao]s?|pendentes?|"
+        r"configurad[ao]s?|registrad[ao]s?|definid[ao]s?|"
+        r"documented|required|mandatory|pending|configured|"
+        r"campo|field|pergunta|question|valor|value|etapa|"
+        r"procedimento|procedure|deve|devem|precisa|precisam|"
+        r"sera|foi|foram|esta|estao|nao|nunca|sempre|guardad[ao]s?|"
+        r"armazenad[ao]s?|must|should|will|stored|kept|count|"
+        r"contagem|total|quantidade|policy|politica|regra|fluxo|"
+        r"processo|protegid[ao]s?|criptografad[ao]s?|mascarad[ao]s?|"
+        r"ocult[ao]s?|ausentes?|inexistentes?|nul[ao]s?|vazi[ao]s?|"
+        r"cadastrad[ao]s?|informad[ao]s?|preenchid[ao]s?|"
+        r"exigid[ao]s?|solicitad[ao]s?|validad[ao]s?|"
+        r"verificad[ao]s?|um|uma|o|a|the|an|is|eh|e)\b)"
+        # Revisao lote 75: valor com mais palavras ou digito e o
+        # mesmo valor sem aspas; redespacho: valor partido por
+        # hifen/sublinhado/ponto/barra/arroba ou mais longo idem,
+        # prosa sem valor acima passa.
+        r"[a-z0-9]+(?:[ \t_\-./!@+~][a-z0-9]+){0,11}\b",
         r"(?i)\bc[o\u00f3]digo\s+(?:mfa|totp|2fa|otp)\s*[:=]\s*"
         r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
@@ -446,6 +491,189 @@ PADROES_SENSIVEIS = [
         # pais e o mesmo telefone brasileiro.
         r"(?<!\d)\d{2}[ .-]9\d{4}[-. ]\d{4}\b",
         r"(?<!\d)\d{2}[ .-][2-9]\d{3}[-. ]\d{4}\b",
+        # Lote 75: continuo so com DDD valido (celular 9 ou fixo
+        # 2-5) e o mesmo telefone; contagem/epoch/versao e DDD
+        # invalido passam. Assinante continuo apos o DDD ou
+        # partido so no ultimo grupo idem.
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])(?:9\d{8}|[2-5]\d{7})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ .-](?:9\d{8}|[2-5]\d{7})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])(?:9\d{4}|[2-5]\d{3})[-. ]\d{4}\b",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])9[ .-]\d{4}[-. ]\d{4}\b",
+        # Revisao lote 75: 9 separado apos DDD espacado/pontuado
+        # idem, inclusive assinante continuo.
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ .-]9[ .-]"
+        r"(?:\d{4}[-. ]\d{4}|\d{8})(?!\d)",
+        # Redespacho lote 75: outro separador apos o DDD
+        # (barra, sublinhado, dois-pontos, virgula, ponto e
+        # virgula, barra vertical, til, asterisco, cerquilha,
+        # mais, igual) e assinante partido de outro modo
+        # (um corte em qualquer posicao, canonico ou digito a
+        # digito) sao o mesmo telefone; DDD valido e o portao
+        # no continuo/partido, data/hora/versao com mais
+        # grupos e DDD invalido continuo passam. Com
+        # separador apos o DDD e assinante canonico, qualquer
+        # DDD idem (precedente do lote 74).
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[13457"
+        r"9]|8[1-9]|9[1-9])[ ./\-_:;,|~*#+=]??(?:9\d{8}|[2-5]\d{7}|9\d{0}["
+        r" ./\-_:;,|~*#+=]\d{8}|9\d{1}[ ./\-_:;,|~*#+=]\d{7}|9\d{2}[ ./\-_"
+        r":;,|~*#+=]\d{6}|9\d{3}[ ./\-_:;,|~*#+=]\d{5}|9\d{4}[ ./\-_:;,|~*"
+        r"#+=]\d{4}|9\d{5}[ ./\-_:;,|~*#+=]\d{3}|9\d{6}[ ./\-_:;,|~*#+=]\d"
+        r"{2}|9\d{7}[ ./\-_:;,|~*#+=]\d{1}|[2-5]\d{0}[ ./\-_:;,|~*#+=]\d{7"
+        r"}|[2-5]\d{1}[ ./\-_:;,|~*#+=]\d{6}|[2-5]\d{2}[ ./\-_:;,|~*#+=]\d"
+        r"{5}|[2-5]\d{3}[ ./\-_:;,|~*#+=]\d{4}|[2-5]\d{4}[ ./\-_:;,|~*#+=]"
+        r"\d{3}|[2-5]\d{5}[ ./\-_:;,|~*#+=]\d{2}|[2-5]\d{6}[ ./\-_:;,|~*#+"
+        r"=]\d{1}|9[ ./\-_:;,|~*#+=]\d{4}[ ./\-_:;,|~*#+=]\d{4}|9[ ./\-_:;"
+        r",|~*#+=](?:\d[ ./\-_:;,|~*#+=]){7}\d|[2-5][ ./\-_:;,|~*#+=](?:\d"
+        r"[ ./\-_:;,|~*#+=]){6}\d)(?!\d|[ ./\-_:;,|~*#+=]\d)",
+        r"(?<!\d)\d{2}[ ./\-_:;,|~*#+=](?:9\d{4}|[2-5]\d{3})[ ./\-_:;,|~*#"
+        r"+=]\d{4}(?!\d|[ ./\-_:;,|~*#+=]\d)",
+        r"(?:\(\+55\)|\+55|0055|(?<!\d)55)[ ./\-_:;,|~*#+=]??\(?\d{2}\)?[ "
+        r"./\-_:;,|~*#+=]??(?:9\d{8}|[2-5]\d{7}|9\d{0}[ ./\-_:;,|~*#+=]\d{"
+        r"8}|9\d{1}[ ./\-_:;,|~*#+=]\d{7}|9\d{2}[ ./\-_:;,|~*#+=]\d{6}|9\d"
+        r"{3}[ ./\-_:;,|~*#+=]\d{5}|9\d{4}[ ./\-_:;,|~*#+=]\d{4}|9\d{5}[ ."
+        r"/\-_:;,|~*#+=]\d{3}|9\d{6}[ ./\-_:;,|~*#+=]\d{2}|9\d{7}[ ./\-_:;"
+        r",|~*#+=]\d{1}|[2-5]\d{0}[ ./\-_:;,|~*#+=]\d{7}|[2-5]\d{1}[ ./\-_"
+        r":;,|~*#+=]\d{6}|[2-5]\d{2}[ ./\-_:;,|~*#+=]\d{5}|[2-5]\d{3}[ ./"
+        r"\-_:;,|~*#+=]\d{4}|[2-5]\d{4}[ ./\-_:;,|~*#+=]\d{3}|[2-5]\d{5}[ "
+        r"./\-_:;,|~*#+=]\d{2}|[2-5]\d{6}[ ./\-_:;,|~*#+=]\d{1}|9[ ./\-_:;"
+        r",|~*#+=]\d{4}[ ./\-_:;,|~*#+=]\d{4}|9[ ./\-_:;,|~*#+=](?:\d[ ./"
+        r"\-_:;,|~*#+=]){7}\d|[2-5][ ./\-_:;,|~*#+=](?:\d[ ./\-_:;,|~*#+=]"
+        r"){6}\d)(?!\d|[ ./\-_:;,|~*#+=]\d)",
+        r"\(\d{2}\)[ ./\-_:;,|~*#+=](?:9\d{8}|[2-5]\d{7}|9\d{0}[ ./\-_:;,|"
+        r"~*#+=]\d{8}|9\d{1}[ ./\-_:;,|~*#+=]\d{7}|9\d{2}[ ./\-_:;,|~*#+=]"
+        r"\d{6}|9\d{3}[ ./\-_:;,|~*#+=]\d{5}|9\d{4}[ ./\-_:;,|~*#+=]\d{4}|"
+        r"9\d{5}[ ./\-_:;,|~*#+=]\d{3}|9\d{6}[ ./\-_:;,|~*#+=]\d{2}|9\d{7}"
+        r"[ ./\-_:;,|~*#+=]\d{1}|[2-5]\d{0}[ ./\-_:;,|~*#+=]\d{7}|[2-5]\d{"
+        r"1}[ ./\-_:;,|~*#+=]\d{6}|[2-5]\d{2}[ ./\-_:;,|~*#+=]\d{5}|[2-5]"
+        r"\d{3}[ ./\-_:;,|~*#+=]\d{4}|[2-5]\d{4}[ ./\-_:;,|~*#+=]\d{3}|[2-"
+        r"5]\d{5}[ ./\-_:;,|~*#+=]\d{2}|[2-5]\d{6}[ ./\-_:;,|~*#+=]\d{1}|9"
+        r"[ ./\-_:;,|~*#+=]\d{4}[ ./\-_:;,|~*#+=]\d{4}|9[ ./\-_:;,|~*#+=]("
+        r"?:\d[ ./\-_:;,|~*#+=]){7}\d|[2-5][ ./\-_:;,|~*#+=](?:\d[ ./\-_:;"
+        r",|~*#+=]){6}\d)(?!\d|[ ./\-_:;,|~*#+=]\d)",
+        # Revisao 12:05 lote 75: separador espacado apos o DDD
+        # ou no assinante, e espaco duplo apos o DDD, sao o
+        # mesmo telefone; DDD valido no continuo e assinante
+        # canonico com separador sao o portao, data/hora/
+        # versao e DDD invalido continuo passam.
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[ \t]*[./\-_:;,|~*#+=][ \t]*|[ \t]{2,})"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4}|9\d{4}[ \t]\d{4}|[2-5]\d{3}[ \t]\d{4})(?!\d)",
+        r"(?<!\d)\d{2}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"(?:9\d{4}|[2-5]\d{3})[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4}(?!\d)",
+        r"(?:\(\+55\)|\+55|0055|(?<!\d)55)[ \t]*"
+        r"[./\-_:;,|~*#+=]?[ \t]*\(?\d{2}\)?[ \t]*"
+        r"[./\-_:;,|~*#+=][ \t]*"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4})(?!\d)",
+        r"\(\d{2}\)[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ \t]"
+        r"(?:9\d{4}|[2-5]\d{3})[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4}(?!\d)",
+        # Revisao 12:35 lote 75: separador repetido (colado ou
+        # espacado) apos o DDD ou no assinante, DDD entre
+        # parenteses espacados e assinante entre parenteses/
+        # colchetes sao o mesmo telefone; DDD valido no
+        # continuo e assinante canonico sao o portao, data/
+        # hora/versao e DDD invalido continuo passam.
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[ \t]*[./\-_:;,|~*#+=][ \t]*){2,}"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}(?:[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*){1,}\d{4}|[2-5]\d{3}(?:[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*){1,}\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[ \t]|(?:[ \t]*[./\-_:;,|~*#+=][ \t]*){1,})"
+        r"(?:9\d{4}|[2-5]\d{3})(?:[ \t]*[./\-_:;,|~*#+=][ \t]*){2,}"
+        r"\d{4}(?!\d)",
+        r"\(\s*\d{2}\s*\)[ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ \t]*"
+        r"(?:[./\-_:;,|~*#+=][ \t]*)?[\[({](?:9\d{4}|[2-5]\d{3})"
+        r"[\])}][ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?\d{4}(?!\d)",
+        # Revisao 13:50 lote 75: DDD entre colchetes/chaves e
+        # separador tipografico (travessao, meia-risca, ponto
+        # medio) apos o DDD ou no assinante sao o mesmo
+        # telefone; DDD valido no continuo e assinante
+        # canonico sao o portao, data/versao passam.
+        r"[\[{]\s*\d{2}\s*[\]}][ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[\u2013\u2014\u00b7](?:9\d{8}|[2-5]\d{7}|"
+        r"9\d{4}[\u2013\u2014\u00b7\-]\d{4}|"
+        r"[2-5]\d{3}[\u2013\u2014\u00b7\-]\d{4})|"
+        r"[ \t](?:9\d{4}|[2-5]\d{3})[\u2013\u2014\u00b7]\d{4})"
+        r"(?!\d)",
+        # Revisao 14:20 lote 75: DDD entre angulos, assinante
+        # entre angulos e outro separador (barra invertida,
+        # circunflexo, interrogacao, exclamacao, comercial,
+        # porcento, cifrao, aspas, hifen tipografico, marcador)
+        # apos o DDD ou no assinante sao o mesmo telefone; DDD
+        # valido no continuo e assinante canonico sao o portao,
+        # data/versao/placar passam.
+        r"<\s*\d{2}\s*>[ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ \t]*"
+        r"(?:[./\-_:;,|~*#+=][ \t]*)?<(?:9\d{4}|[2-5]\d{3})"
+        r">[ \t]*(?:[./\-_:;,|~*#+=][ \t]*)?\d{4}(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[\\^?!&%$'\"\u2010\u2022](?:9\d{8}|[2-5]\d{7}|"
+        r"9\d{4}[\\^?!&%$'\"\u2010\u2022\-]\d{4}|"
+        r"[2-5]\d{3}[\\^?!&%$'\"\u2010\u2022\-]\d{4})|"
+        r"[ \t](?:9\d{4}|[2-5]\d{3})"
+        r"[\\^?!&%$'\"\u2010\u2022]\d{4})(?!\d)",
+        # Revisao 16:05 lote 75 (drenagem): outro separador
+        # tipografico (crase, grau, secao, paragrafo, adaga,
+        # figura/barra longa, menos, invertidos, permil, primo)
+        # apos o DDD ou no assinante, DDD/assinante entre aspas
+        # angulares/tipograficas/simples/duplas/crase sao o
+        # mesmo telefone; DDD valido e assinante canonico sao
+        # o portao, versao/placar/contagem passam.
+        r"[\u00ab\u201c'\"`]\s*\d{2}\s*[\u00bb\u201d'\"`][ \t]*"
+        r"(?:[./\-_:;,|~*#+=][ \t]*)?"
+        r"(?:9\d{8}|[2-5]\d{7}|9\d{4}[ \t]*[./\-_:;,|~*#+=]"
+        r"[ \t]*\d{4}|[2-5]\d{3}[ \t]*[./\-_:;,|~*#+=][ \t]*"
+        r"\d{4})(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ \t]*"
+        r"(?:[./\-_:;,|~*#+=][ \t]*)?[\u00ab\u201c'\"`]"
+        r"(?:9\d{4}|[2-5]\d{3})[\u00bb\u201d'\"`][ \t]*"
+        r"(?:[./\-_:;,|~*#+=][ \t]*)?\d{4}(?!\d)",
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])"
+        r"(?:[`\u00b0\u00a7\u00b6\u2020\u2012\u2015\u2212"
+        r"\u00a1\u00bf\u2030\u2032](?:9\d{8}|[2-5]\d{7}|"
+        r"9\d{4}[`\u00b0\u00a7\u00b6\u2020\u2012\u2015\u2212"
+        r"\u00a1\u00bf\u2030\u2032\-]\d{4}|"
+        r"[2-5]\d{3}[`\u00b0\u00a7\u00b6\u2020\u2012\u2015"
+        r"\u2212\u00a1\u00bf\u2030\u2032\-]\d{4})|"
+        r"[ \t](?:9\d{4}|[2-5]\d{3})"
+        r"[`\u00b0\u00a7\u00b6\u2020\u2012\u2015\u2212"
+        r"\u00a1\u00bf\u2030\u2032]\d{4})(?!\d)",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
@@ -554,19 +782,113 @@ def _contem_documento(texto):
     # continua sendo o portão, então versão/data passam.
     # "x" entre grupos ("123x456x...") também separa o mesmo
     # identificador; dimensão/versão sem dígito verificador passa.
+    # Lote 75: qualquer letra solta (uma só, com pontuação ou
+    # espaço ao redor) entre grupos idem; palavra inteira entre
+    # grupos não separa, e o dígito verificador/Luhn continua
+    # sendo o portão, então versão/dimensão/contagem passam.
     separacao = re.compile(
-        r"(?:[ \t]*(?:[^\w\s]|_|[xXyYzZ]))+[ \t]*|[ \t]+"
+        r"[ \t]*(?:(?:[^\w\s]|_)[ \t]*)*"
+        r"(?:[A-Za-z][ \t]*(?:(?:[^\w\s]|_)[ \t]*)*)?"
     )
+
+    def _letra_solta_valida(indice, seguinte, cruzou_espaco, vaos):
+        # Revisao lote 75 (CI qualidade vermelho): letra solta
+        # juntava grupos sem relacao ate fechar digito
+        # verificador/Luhn por acaso -- versao/hash seguido de
+        # data e enumeracao de PRs com "e". Letra solta so conta
+        # sem cruzar espaco sem letra no caminho e fora de token
+        # com corrida de letras entre digitos (hash/versao);
+        # palavra-prefixo/sufixo do token nao bloqueia.
+        # Redespacho lote 75: letra solta misturada a grupos
+        # espacados sem letra e o mesmo identificador quando
+        # todos os vaos sao so espaco ou letra solta espacada/
+        # colada, sem pontuacao (enumeracao com virgula/# e
+        # versao/hash com data pontuada seguem fora), grupos
+        # curtos de identificador e digito verificador/Luhn
+        # como portao.
+        if cruzou_espaco or any(
+            re.fullmatch(r"[ \t]+[A-Za-z][ \t]+", vao)
+            and vao.strip().lower() in "aeo"
+            for vao in vaos
+        ) or any(
+            any(c.isspace() for c in vao)
+            and any(not c.isalnum() and not c.isspace() for c in vao)
+            and re.search(r"[A-Za-z]", vao)
+            for vao in vaos
+        ):
+            tamanhos = [
+                len(grupo[0])
+                for grupo in grupos[indice:seguinte + 1]
+            ]
+            return (
+                len(tamanhos) >= 3
+                and all(1 <= tamanho <= 5 for tamanho in tamanhos)
+                and any(
+                    re.search(r"[ \t]", vao) for vao in vaos
+                )
+                and all(
+                    re.fullmatch(
+                        # Revisao 12:05: pontuacao espacada
+                        # misturada a letra solta e grupos
+                        # espacados idem; pontuacao colada
+                        # (enumeracao com virgula/#) segue fora.
+                        r"[ \t]+|[ \t]*[A-Za-z][ \t]*|"
+                        r"[ \t]+(?:[A-Za-z]|[^\w\s])[ \t]+"
+                        r"(?:(?:[A-Za-z]|[^\w\s])[ \t]+)*|"
+                        # Revisao 12:35: letra solta entre
+                        # pontuacao colada e espacos ao redor
+                        # ("(x)", "_x_", "~x~") idem; pontuacao
+                        # colada sem espacos segue fora.
+                        r"[ \t]+(?:[^\w\s]|_)*[A-Za-z]"
+                        r"(?:[^\w\s]|_)*[ \t]+|"
+                        # Revisao 14:20: pontuacao colada de um
+                        # so lado da letra solta (" (x)444",
+                        # "111(x) ") misturada a grupos
+                        # espacados idem; enumeracao sem letra
+                        # segue fora.
+                        r"[ \t]+(?:[^\w\s]|_)+[A-Za-z]"
+                        r"(?:[^\w\s]|_)*|"
+                        r"(?:[^\w\s]|_)+[A-Za-z]"
+                        r"(?:[^\w\s]|_)*[ \t]+",
+                        vao,
+                    )
+                    for vao in vaos
+                )
+            )
+        inicio, fim = grupos[indice][1], grupos[seguinte][2]
+        while inicio > 0 and texto[inicio - 1].isalnum():
+            inicio -= 1
+        while fim < len(texto) and texto[fim].isalnum():
+            fim += 1
+        trecho = texto[inicio:fim]
+        return not re.search(r"\d[A-Za-z]{2,}\d", trecho)
+
     for indice in range(len(grupos)):
         digitos = ""
+        usou_letra = False
+        cruzou_espaco = False
+        vaos = []
         for seguinte in range(indice, len(grupos)):
             if seguinte > indice:
                 vao = texto[grupos[seguinte - 1][2]:grupos[seguinte][1]]
                 if not separacao.fullmatch(vao):
                     break
+                vaos.append(vao)
+                if re.search(r"[A-Za-z]", vao):
+                    # "a"/"e"/"o" espacado e letra com espaco e
+                    # pontuacao sao fronteira de prosa, salvo a
+                    # forma misturada so com espacos validada em
+                    # _letra_solta_valida (redespacho lote 75).
+                    usou_letra = True
+                elif any(c.isspace() for c in vao):
+                    cruzou_espaco = True
             digitos += grupos[seguinte][0]
             if len(digitos) > 19:
                 break
+            if usou_letra and not _letra_solta_valida(
+                indice, seguinte, cruzou_espaco, vaos
+            ):
+                continue
             if len(digitos) == 11 and _documento_valido(
                 digitos, pesos_cpf
             ):
