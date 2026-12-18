@@ -308,16 +308,23 @@ _SEP_IP_MISTO = (
     r"(?:[^\w\s\d]*)"
 )
 # Frase de duas ou mais palavras repetida identica entre os grupos
-# (123 foo bar 456 foo bar 789 foo bar 01) e palavra com virgula
-# espacada repetida (1234 foo, 5678 foo, 901) tambem sao separador
-# disfarcado; prosa com substantivos distintos por fronteira
-# (1234 itens e 5678 pecas e 901 caixas) nao e.
+# (123 foo bar 456 foo bar 789 foo bar 01), palavra com virgula
+# espacada repetida (1234 foo, 5678 foo, 901), frase com pontuacao
+# interna entre as palavras (foo/bar, foo, bar, foo.bar), token
+# alfanumerico repetido (foo1, 1foo, foo_1) e frase numa fronteira
+# so de reagrupamento em dois grupos (1234567 foo bar 8901) tambem
+# sao separador disfarcado; prosa com substantivos distintos por
+# fronteira (1234 itens e 5678 pecas e 901 caixas) nao e.
+# Token com letra (foo, foo1, 1foo, foo_1) e cola maxima de
+# nao-palavra entre tokens: fronteiras forcadas pelas classes de
+# caractere, sem retrocesso catastrofico em prosa longa.
+_TOKEN_FRASE = r"(?:_*\d*[^\W\d_]\w*)"
 _SEP_FRASE = (
-    r"(?:\s*[^\w\s]*\s*[^\W\d_]+(?:\s+[^\W\d_]+)*"
-    r"\s*[^\w\s]*\s*)"
+    r"(?:[^\w]*" + _TOKEN_FRASE
+    + r"(?:[^\w]+" + _TOKEN_FRASE + r")*[^\w]*)"
 )
 _PADRAO_FRASE_REPETIDA = re.compile(
-    r"(?<!\w)\d{1,13}(?:" + _SEP_FRASE + r"\d{1,13}){2,13}(?!\w)"
+    r"(?<!\w)\d{1,13}(?:" + _SEP_FRASE + r"\d{1,13}){1,13}(?!\w)"
 )
 _PADRAO_IP_MISTO_UM_NAO_X = re.compile(
     r"(?<!\w)(\d{1,3})\s*" + _SEP_IP_MISTO + r"\s*(\d{1,3})"
@@ -675,17 +682,38 @@ def _varrer_texto(valor, caminho, erros):
 
     for candidato in _PADRAO_FRASE_REPETIDA.finditer(normalizado):
         texto = candidato.group()
-        grupos = re.findall(r"\d+", texto)
+        # Tokeniza: grupo e token so de digitos; separador e a
+        # sequencia de tokens com letra (foo1/1foo inclusive) entre
+        # grupos, pontuacao interna ignorada na comparacao.
+        grupos = []
+        frases = []
+        atual = []
+        for token in re.findall(r"\w+", texto):
+            if token.isdigit():
+                if grupos:
+                    frases.append(tuple(atual))
+                    atual = []
+                grupos.append(token)
+            else:
+                atual.append(token.lower().strip("_"))
         separadores = re.split(r"\d+", texto)[1:-1]
-        frases = [
-            tuple(re.findall(r"[^\W\d_]+", sep.lower()))
-            for sep in separadores
-        ]
         if not frases or len(set(frases)) != 1 or not frases[0]:
             continue
         # So o que as regras anteriores nao cobrem: frase com duas
-        # ou mais palavras, ou palavra com virgula/ponto e virgula.
-        if len(frases[0]) < 2 and not any(
+        # ou mais palavras, palavra com virgula/ponto e virgula
+        # repetida ou token alfanumerico repetido. Fronteira unica
+        # so com frase curta (prosa longa entre dois numeros nao
+        # vira separador) e sem palavra unica com virgula (lista).
+        alfanumerico = any(
+            any(caractere.isdigit() for caractere in token)
+            for token in frases[0]
+        )
+        if len(frases) == 1 and (
+            len(frases[0]) > 3
+            or (len(frases[0]) < 2 and not alfanumerico)
+        ):
+            continue
+        if len(frases[0]) < 2 and not alfanumerico and not any(
             "," in sep or ";" in sep for sep in separadores
         ):
             continue

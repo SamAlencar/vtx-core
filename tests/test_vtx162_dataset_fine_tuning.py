@@ -945,6 +945,37 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_followup_787_revisor_frase_pontuacao_alfanumerico(self):
+        # Correcao do revisor (rodada 12:05): frase repetida com
+        # pontuacao interna entre as palavras, token alfanumerico
+        # repetido e frase curta numa fronteira so de reagrupamento
+        # em dois grupos tambem sao separador disfarcado.
+        for texto in (
+            "Documento 123 foo/bar 456 foo/bar 789 foo/bar 01 pediu.",
+            "Documento 123 foo, bar 456 foo, bar 789 foo, bar 01 pediu.",
+            "Documento 123 foo.bar 456 foo.bar 789 foo.bar 01 pediu.",
+            "Documento 1234 foo1 5678 foo1 901 pediu.",
+            "Documento 1234 1foo 5678 1foo 901 pediu.",
+            "Documento 123 foo_1 456 foo_1 789 foo_1 01 pediu.",
+            "Documento 1234567 foo bar 8901 pediu.",
+            "Empresa 1234567 foo bar 8901234 pediu.",
+            "Cartao 41111111 foo bar 11111111 pediu.",
+            "192 foo/bar 168 foo/bar 10 foo/bar 25",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 itens, pecas 5678 caixas, portas 901 da parede.",
+            "Prosa 1234567 itens da parede nova e 8901 pecas soltas.",
+            "Lista 1234567 itens, 8901 pecas no patio.",
+            "Dimensao 10 mm 20 mm 30 mm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

@@ -209,7 +209,11 @@ e preservam dimensões, faixa, listas, medidas, data/hora, versão,
 prosa e trechos comuns. Frase de duas ou mais palavras repetida
 idêntica entre os grupos, e palavra com vírgula espaçada repetida,
 também são separador disfarçado; prosa com substantivos distintos
-por fronteira segue aceita.
+por fronteira segue aceita. O mesmo vale para frase repetida com
+pontuação interna entre as palavras, token alfanumérico repetido
+entre os grupos e frase curta numa fronteira só de reagrupamento
+em dois grupos; prosa longa entre dois números e lista com vírgula
+seguem aceitas.
 
 ## 5. Opção de sair (opt-out) e revogação
 

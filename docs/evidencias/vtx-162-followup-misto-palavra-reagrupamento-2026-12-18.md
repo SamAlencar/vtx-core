@@ -88,3 +88,22 @@ registrada em união, mestre só a linha VTX-162, diário uma entrada
 `aguardando`, ROADMAP fora do diff/paridade no gate qualidade.
 Parcial nomeada e pendências inalteradas; só sintético, sem A2,
 captura, custo, publicação, segredo ou dado real/pessoal.
+
+## Correção do revisor corretor independente (rodada das 12:05)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes na HEAD despachada e fechou no mesmo
+validador: frase repetida com pontuação interna entre as palavras
+(barra, vírgula/ponto e vírgula espaçados, ponto, dois-pontos,
+pipe e afins), token alfanumérico repetido entre os grupos e frase
+curta numa fronteira só de reagrupamento em dois grupos de
+documento, empresa, cartão e telefone. Prosa com substantivos
+distintos por fronteira, prosa longa entre dois números, lista com
+vírgula, dimensão com unidade, medida, data/hora e versão seguem
+aceitas (regressão sintética nova no teste contratual; sondagem
+local 32 recusadas/20 legítimas). Declaração de reuso acima vale
+também para esta correção; frequência do revisor registrada em
+união, mestre só a linha VTX-162, diário uma entrada `aguardando`,
+ROADMAP fora do diff/paridade no gate qualidade. Parcial nomeada e
+pendências inalteradas; só sintético, sem A2, captura, custo,
+publicação, segredo ou dado real/pessoal.

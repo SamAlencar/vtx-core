@@ -744,7 +744,11 @@ tarefas:
       aguardando e donos inalterados; só sintético, sem A2,
       captura, custo, publicação, segredo ou dado real/pessoal/
       mudança administrativa. Produtor não revisa nem mescla o
-      próprio PR.
+      próprio PR. Continuidade da revisão rodada das 12:05: frase
+      repetida com pontuação interna, token alfanumérico repetido e
+      frase curta em fronteira única de dois grupos fechados no
+      mesmo validador só com sintético, sem sobrebloquear prosa
+      longa, lista, dimensão nem medida.
 
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
