@@ -67,7 +67,37 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "consumerkey", "pgpkey", "gpgkey", "clientkey",
     # Revisão do lote 71: "key" sozinho, "db_pass" e
     # "access_key_id" nomeiam o mesmo valor/identificador.
-    "key", "accesskeyid",
+    # Revisão do lote 72: plural e "_id" idem ("keys", "key_id",
+    # "private_key_id", "apikey_id").
+    "key", "keys", "keyid", "accesskeyid", "privatekeyid",
+    "apikeyid",
+    # Correção do revisor do lote 73: plural de "key" composto e
+    # "key_ids"/"keys_id" nomeiam o mesmo valor/identificador.
+    "keyids", "keysid", "privatekeys", "apikeys", "accesskeys",
+    "clientkeys", "consumerkeys", "encryptionkeys", "signingkeys",
+    "masterkeys", "sshkeys", "pgpkeys", "gpgkeys",
+    # Continuação pós-gitleaks do lote 73: plural de composto com
+    # "_id"/"_ids"/"_value" e "auth/session/jwt_key(s)" nomeiam o
+    # mesmo valor/identificador; "public_keys"/"key_name" não.
+    "authkeyid", "authkeyids", "authkeys", "sessionkey",
+    "sessionkeys", "jwtkey", "jwtkeys", "privatekeyids",
+    "apikeyids", "accesskeyids", "keysids", "clientkeyid",
+    "clientkeyids", "clientkeysid", "consumerkeyid",
+    "consumerkeyids", "signingkeyid", "signingkeyids",
+    "encryptionkeyid", "encryptionkeyids", "masterkeyid",
+    "masterkeyids", "sshkeyid", "sshkeyids", "pgpkeyid",
+    "gpgkeyid", "keyvalue", "keysvalue", "privatekeyvalue",
+    "apikeyvalue", "accesskeyvalue", "authkeysid",
+    "sessionkeyid", "sessionkeyids", "jwtkeyid", "privatekeysid",
+    "apikeysid", "accesskeysid",
+    # Revisão pós-#751 do lote 73: composto de chave com "_code"
+    # nomeia o mesmo identificador ("api_key_code"); "key_code"
+    # sozinho (código de tecla) não entra.
+    "apikeycode", "apikeycodes", "privatekeycode", "accesskeycode",
+    "authkeycode", "sessionkeycode", "encryptionkeycode",
+    "signingkeycode", "masterkeycode", "clientkeycode",
+    "consumerkeycode", "sshkeycode", "pgpkeycode", "gpgkeycode",
+    "jwtkeycode",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -85,6 +115,10 @@ PARTES_CREDENCIAL = {
 CAMPOS_METADADO_CREDENCIAL = {
     "tokencount", "secretcount", "keycount", "passcount",
     "chavecount", "sessioncount",
+    # "key_code"/"key_number" sozinhos são código/número de tecla;
+    # composto ("api_key_codes", "api_key_number") é credencial.
+    "keycode", "keycodes", "keycodigo", "keycodigos",
+    "keynumber", "keynumbers", "keynumero", "keynumeros",
     # Chave pública, palavra-chave e chave de banco não são valor
     # de credencial; sem a exceção, a parte "chave" as recusaria.
     "publickey", "chavepublica", "palavrachave", "palavraschave",
@@ -127,10 +161,33 @@ def _campo_credencial(nome):
     ]
     partes = [parte for parte in partes if parte]
     normalizado = "".join(partes)
-    if normalizado in CAMPOS_METADADO_CREDENCIAL:
+    # Sufixo numérico não muda o campo: "token2", "key2" e
+    # "session_id2" são o mesmo campo; "token_count2" continua
+    # metadado de contagem, como "token_count".
+    base = normalizado.rstrip("0123456789")
+    if base in CAMPOS_METADADO_CREDENCIAL:
         return False
-    # Sufixo numérico não muda o campo: "token2" é o mesmo campo.
-    return normalizado in CAMPOS_CREDENCIAL_NORMALIZADOS or any(
+    # Sufixo "_value(s)"/"_valor(es)" não muda o campo:
+    # "encryption_key_value", "session_key_value" e "key_values"
+    # são o mesmo valor; "public_key_value" continua metadado.
+    sem_valor = re.sub(r"(?:values?|valores?)$", "", base)
+    if sem_valor in CAMPOS_METADADO_CREDENCIAL:
+        return False
+    # Sufixo "_code(s)"/"_codigo(s)"/"_number(s)"/"_numero(s)" idem:
+    # "auth_key_codes", "api_key_codigo", "api_key_number",
+    # "session_code", "auth_code", "otp_code" e "pin_code" nomeiam
+    # o mesmo identificador/código; "key_code" sozinho (tecla) e
+    # "public_key_code" continuam metadado, como acima.
+    sem_codigo = re.sub(
+        r"(?:codes?|codigos?|numbers?|numeros?)$", "", sem_valor
+    )
+    if base in ("pincode", "pincodes", "pincodigo", "pincodigos"):
+        return True
+    return (
+        base in CAMPOS_CREDENCIAL_NORMALIZADOS
+        or sem_valor in CAMPOS_CREDENCIAL_NORMALIZADOS
+        or sem_codigo in CAMPOS_CREDENCIAL_NORMALIZADOS
+    ) or any(
         parte.rstrip("0123456789") in PARTES_CREDENCIAL
         for parte in partes
     )
@@ -148,10 +205,10 @@ PADROES_SENSIVEIS = [
         # prefixo já nomeia o segredo, sem depender de atribuição.
         r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}",
         r"dop_v1_[A-Za-z0-9]{32,}",
-        r"shpat_[A-Za-z0-9]{16,}",
+        r"shp(?:at|ca|ss)_(?:(?:test|live|prod)_)?[A-Za-z0-9]{16,}",
         r"SK[0-9a-f]{32}",
         r"key-[0-9a-f]{32}",
-        r"whsec_[A-Za-z0-9]{16,}",
+        r"whsec_(?:(?:test|live|prod)_)?[A-Za-z0-9]{16,}",
         r"glpat-[A-Za-z0-9_-]{16,}",
         r"hf_[A-Za-z0-9]{20,}",
         r"npm_[A-Za-z0-9]{20,}",
@@ -162,7 +219,7 @@ PADROES_SENSIVEIS = [
         r"xapp-[A-Za-z0-9-]{16,}",
         r"(?:AKIA|ASIA)[0-9A-Z]{16}",
         r"AIza[0-9A-Za-z_-]{20,}",
-        r"xox[baprs]-[A-Za-z0-9-]{10,}",
+        r"xox[baprse]-[A-Za-z0-9-]{10,}",
         r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}",
         r"(?i)-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----",
         r"(?i)\b(?:bearer|basic)(?:\s+|\s*[:=]\s*)"
@@ -180,14 +237,22 @@ PADROES_SENSIVEIS = [
         r"passwd|segredo|cookie|api[_-]?key|chave[_-]?api|"
         r"client[_-]?secret|access[_-]?key|secret[_-]?key|"
         r"access[_-]?token|auth[_-]?token|refresh[_-]?token|"
-        r"private[_-]?key)(?:[_-](?!count\b)[a-z0-9]+)?"
-        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(]?(?![<{*$])"
-        r"[A-Za-z0-9._~+/=-]{4,}",
-        r"(?i)\b[a-z]*(?:Token|Secret|Password|Passwd)"
+        r"private[_-]?key)s?(?:[_-](?!count\b)[a-z0-9]+)?"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(\[]*\s*[\"'`]?"
+        r"(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
+        # Valor entre chaves/colchetes/ângulos com opaco misto é
+        # o mesmo segredo ("{[valor]}", "<valor>"); placeholder
+        # de template sem dígito ("{senha}", "<senha>") passa.
+        r"(?i)\b(?:token|secret|senha|password|passwd|segredo|"
+        r"api[_-]?key|access[_-]?token|private[_-]?key)"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[{<]+\s*[\[({<\"'`]*\s*"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{8,}",
+        r"(?i)\b[a-z]*(?:Token|Secret|Password|Passwd)s?"
         r"(?!Count\b)[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
         r"(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
         r"(?i)\b(?:secretKey|accessToken|authToken|refreshToken|"
-        r"privateKey|apiKey)[\"'`]?\s*(?::=|=>|->|[:=|])\s*"
+        r"privateKey|apiKey)s?[\"'`]?\s*(?::=|=>|->|[:=|])\s*"
         r"[\"'`]?(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
         # "auth"/"chave"/"pass" só com valor opaco misto (letra e
         # dígito): "auth: obrigatorio" e "chave: primaria" são
@@ -196,8 +261,23 @@ PADROES_SENSIVEIS = [
         r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{6,}",
-        r"(?i)\b(?:pin|otp|totp)\s*[:=]\s*"
-        r"(?:\d{4,8}|\d{3}[- ]\d{3}|\d{4}[- ]\d{4})\b",
+        # Sinônimo composto de chave e "session" só com valor
+        # opaco misto longo: "encryption_key: algoritmo" e
+        # "session: ativa" são metadado legítimo e passam.
+        r"(?i)\b(?:(?:encryption|signing|master|ssh|auth|client|"
+        r"consumer|pgp|gpg|session|jwt)[_-]?keys?"
+        r"(?:[_-](?:codes?|codigos?|ids?|values?|numbers?|"
+        r"numeros?))?|session(?:[_-](?:code|codigo))?)"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(\[]*\s*[\"'`]?"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{8,}",
+        # PIN/OTP agrupado em pares/trios ou com ponto é o mesmo
+        # código, e OTP sem separador idem; "pin" sem separador
+        # é pinagem de versão/commit no catálogo e passa, como
+        # versão fixada ("pin 1.2.3", grupos de um dígito).
+        r"(?i)(?:\bpin\s*[:=]\s*|\b(?:otp|totp)(?:\s*[:=]\s*|\s+))"
+        r"[\[({\"'`]?\s*"
+        r"(?:\d{4,8}|\d{2,4}[- .]\d{2,4}(?:[- .]\d{2,4})?)\b",
         # Token sem separador de atribuição, com valor opaco longo
         # misto ou entre parênteses; prosa sobre token no cofre,
         # sem dígito no valor, passa.
@@ -213,16 +293,31 @@ PADROES_SENSIVEIS = [
         # genérico com segmento opaco misto no caminho.
         r"(?i)[?&](?:key|signature|sig|auth|access)="
         r"[A-Za-z0-9._~+/=-]{8,}",
+        # Segmento intermediário antes do opaco ("webhook/v1/...",
+        # "webhook/beta/...", quantos forem) não muda o webhook com
+        # segredo no caminho; sem opaco misto, configuração passa.
         r"(?i)/(?:webhooks?|hooks?)/"
+        r"(?:[A-Za-z0-9][A-Za-z0-9_-]*/)*"
         r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
         r"[A-Za-z0-9_-]{16,}",
         # Telefone brasileiro formatado é dado pessoal: DDD entre
         # parênteses ou código do país, com hífen/espaço.
-        r"(?:\+55[\s-]?)?\(\d{2}\)\s*\d{4,5}[-\s]\d{4}\b",
-        r"\+55\s*\d{2}\s*9?\d{4}[-\s]\d{4}\b",
+        r"(?:\+55[\s.-]?)?\(\d{2}\)\s*\d{4,5}[-.\s]\d{4}\b",
+        r"\+55\s*\d{2}\s*9?\d{4}[-.\s]\d{4}\b",
+        # Formatado sem "+" ou com "00"/parênteses no código do
+        # país é o mesmo telefone.
+        r"(?:\(\+55\)|0055|(?<!\d)55)[\s.-]?\(?\d{2}\)?\s*"
+        r"9?\d{4}[-.\s]\d{4}\b",
         # Contínuo com código do país ou DDD entre parênteses é o
         # mesmo telefone, sem hífen/espaço para separar.
-        r"\+55\d{2}9\d{8}\b",
+        r"(?:\+55|0055|(?<!\d)55)\d{2}9\d{8}\b",
+        # Fixo contínuo com código do país idem, inclusive sem
+        # "+" ou com prefixo internacional "00".
+        r"(?:\+55|0055|(?<!\d)55)\d{2}[2-9]\d{7}\b",
+        # Celular com o 9 separado do restante é o mesmo telefone.
+        r"(?:\(\+55\)|\+55|0055|(?<!\d)55)[\s.-]?\(?\d{2}\)?\s*"
+        r"9[\s.-]\d{4}[-.\s]\d{4}\b",
+        r"\(\d{2}\)\s*9[\s.-]\d{4}[-.\s]\d{4}\b",
         r"\(\d{2}\)\s*9?\d{4}-?\d{4}\b",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
@@ -237,19 +332,24 @@ PADROES_SENSIVEIS = [
         r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+"
         r"(?:\s*\.\s*[A-Za-z0-9-]+)*\s+\.\s*[A-Za-z]{2,}",
         r"(?i)[A-Za-z0-9._%+-]+\s*"
-        r"(?:\[at\]|\(at\)|\{at\}|\[arroba\]|\(arroba\)|"
-        r"\{arroba\}|\barroba\b)\s*"
-        r"[A-Za-z0-9.-]+(?:\.|\[\.\]|\(\.\)|\{\.\})[A-Za-z]{2,}",
-        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+"
-        r"(?:\[\.\]|\(\.\)|\{\.\})[A-Za-z]{2,}",
-        # "pessoa at exemplo dot com" é o mesmo e-mail ofuscado.
-        r"(?i)[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+\s+dot\s+"
+        r"(?:\[at\]|\(at\)|\{at\}|<at>|\[arroba\]|\(arroba\)|"
+        r"\{arroba\}|<arroba>|\barroba\b)\s*"
+        r"[A-Za-z0-9.-]+?\s*(?:\.|\[\.\]|\(\.\)|\{\.\})\s*"
         r"[A-Za-z]{2,}",
+        r"[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9-]+\s*"
+        r"(?:\[\.\]|\(\.\)|\{\.\})\s*[A-Za-z]{2,}",
+        # "pessoa at exemplo dot com" é o mesmo e-mail ofuscado,
+        # e "pessoa at exemplo . com" idem.
+        r"(?i)[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+"
+        r"(?:\s+(?:dot|ponto)\s+|"
+        r"\s*[\[({<]\s*(?:dot|ponto)\s*[\])}>]\s*|"
+        r"\s*\.\s*|\s*[\[({]\. [\])}]\s*|"
+        r"\s*[\[({]\.[\])}]\s*)[A-Za-z]{2,}",
         # Ofuscação com [dot]/(dot)/ponto no lugar do ponto final.
         r"(?i)[A-Za-z0-9._%+-]+\s*"
-        r"(?:\[at\]|\(at\)|\{at\}|\barroba\b|@)\s*"
+        r"(?:\[at\]|\(at\)|\{at\}|<at>|\barroba\b|@)\s*"
         r"[A-Za-z0-9-]+\s*"
-        r"(?:\[dot\]|\(dot\)|\{dot\}|\bdot\b|\bponto\b)\s*"
+        r"(?:\[dot\]|\(dot\)|\{dot\}|<dot>|\bdot\b|\bponto\b)\s*"
         r"[A-Za-z]{2,}",
         r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
         r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b",
@@ -275,7 +375,7 @@ def _documento_valido(digitos, pesos):
 
 
 def _luhn_valido(digitos):
-    """Cartão de 13/15/16 dígitos; só número com Luhn válido dispara."""
+    """Cartão de 12 a 19 dígitos; só número com Luhn válido dispara."""
     if len(set(digitos)) == 1:
         return False
     soma = 0
@@ -299,7 +399,7 @@ def _contem_documento(texto):
     conferia os agrupamentos nomeados. A varredura acumula grupos
     de dígitos vizinhos separados só por pontuação/espaço curto e
     confere cada total de 11 (CPF), 14 (CNPJ) ou 15/16 (cartão)
-    dígitos; o dígito verificador/Luhn continua sendo o portão,
+    dígitos (cartão de 12 a 19); o dígito verificador/Luhn é o portão,
     então versão, data ou número agrupado sem dígito verificador
     passa. Notação científica textual do identificador idem.
     """
@@ -319,18 +419,24 @@ def _contem_documento(texto):
         (achado.group(), achado.start(), achado.end())
         for achado in re.finditer(r"\d+", texto)
     ]
-    # Separador triplo ou espaçado ("123---456", "123  -  456")
-    # agrupa o mesmo identificador que o separador simples.
-    separacao = re.compile(r"[ \t]*(?:[^\w\s]|_){1,3}[ \t]*|[ \t]+")
+    # Separador repetido ou espaçado ("123----456",
+    # "123 - - - 456", "123-----456") agrupa o mesmo
+    # identificador que o simples; o dígito verificador/Luhn
+    # continua sendo o portão, então versão/data passam.
+    # "x" entre grupos ("123x456x...") também separa o mesmo
+    # identificador; dimensão/versão sem dígito verificador passa.
+    separacao = re.compile(
+        r"(?:[ \t]*(?:[^\w\s]|_|[xXyY]))+[ \t]*|[ \t]+"
+    )
     for indice in range(len(grupos)):
         digitos = ""
         for seguinte in range(indice, len(grupos)):
             if seguinte > indice:
                 vao = texto[grupos[seguinte - 1][2]:grupos[seguinte][1]]
-                if len(vao) > 6 or not separacao.fullmatch(vao):
+                if not separacao.fullmatch(vao):
                     break
             digitos += grupos[seguinte][0]
-            if len(digitos) > 16:
+            if len(digitos) > 19:
                 break
             if len(digitos) == 11 and _documento_valido(
                 digitos, pesos_cpf
@@ -340,8 +446,33 @@ def _contem_documento(texto):
                 digitos, pesos_cnpj
             ):
                 return True
-            if len(digitos) in (13, 15, 16) and _luhn_valido(digitos):
-                return True
+            if 12 <= len(digitos) <= 19 and _luhn_valido(digitos):
+                # Prefixo de agrupamento maior (até 19 dígitos)
+                # não é cartão sozinho: o total maior é conferido
+                # na acumulação seguinte, sem sobrebloquear número
+                # agrupado cujo prefixo fecha Luhn por acaso.
+                continua = False
+                if seguinte + 1 < len(grupos):
+                    vao = texto[
+                        grupos[seguinte][2]:grupos[seguinte + 1][1]
+                    ]
+                    continua = (
+                        bool(separacao.fullmatch(vao))
+                        and len(digitos)
+                        + len(grupos[seguinte + 1][0]) <= 19
+                    )
+                # Cartão seguido de grupo curto (CVV de 3, ou
+                # grupo de até 4 após 15/16) continua sendo
+                # cartão, mesmo agrupado; prefixo de agrupamento
+                # maior com grupo de 4 após 12-14 não dispara só.
+                if not continua or (
+                    len(grupos[seguinte + 1][0]) == 3
+                    or (
+                        len(digitos) in (15, 16)
+                        and len(grupos[seguinte + 1][0]) <= 4
+                    )
+                ):
+                    return True
     return False
 
 
