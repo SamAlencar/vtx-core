@@ -1568,7 +1568,7 @@ class TestMesclarPr(unittest.TestCase):
         # Follow-up do PR #746: etiqueta fullwidth, com tab/quebra ou
         # sufixo depois da frase não exigia o aval delegado.
         for etiqueta in (
-            "ｐｒｅｃｉｓａ ｄｏ ｓａｍｕｅｌ",
+            "\uff50\uff52\uff45\uff43\uff49\uff53\uff41 " r"\uff44\uff4f \uff53\uff41\uff4d\uff55\uff45\uff4c",
             "precisa\tdo Samuel",
             "precisa\ndo Samuel",
             "precisa do Samuel (urgente)",
