@@ -171,7 +171,15 @@ NOTA_SENSIVEL = re.compile(
     r"|certidao|(?:instagram|twitter)[\s_-]?handle"
     r"|(?:facebook|linkedin)[\s_-]?profile|whatsapp[\s_-]?number"
     r"|latitude|longitude|coordenadas|gps|geolocation"
-    r"|serial[\s_-]?number|numero[\s_-]?serie|iccid|meid|uuid|guid)"
+    r"|serial[\s_-]?number|numero[\s_-]?serie|iccid|meid|uuid|guid"
+    r"|(?:authorization|device|user|login|activation|invite|referral"
+    r"|promo|coupon|voucher|sort)[\s_-]?code"
+    r"|(?:gift|credit|debit)[\s_-]?card|bic|ifsc|clabe"
+    r"|(?:team|group|organization|company|vendor|supplier|partner"
+    r"|merchant|seller|buyer|shop|branch|warehouse|inventory|author"
+    r"|editor|reviewer|approver|assignee|reporter|owner|creator|build"
+    r"|deploy|release|commit|repo|repository|parent)[\s_-]id"
+    r"|sku|barcode|ean|upc|gtin)"
     r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
     r"|(?:c[oó]digo|code)(?:\s*[:=]\s*\d[\d\s-]{3,}\d"
     r"|\s+\d{6}|\s+\d{3}[\s-]\d{3})\b"
@@ -239,6 +247,18 @@ NOTA_SENSIVEL = re.compile(
     r"|mendeley|readwise|pocket|instapaper|raindrop|mymind|capacities"
     r"|tana|mem|reflect|craft|logseq|roam|anytype|affine|appflowy"
     r"|bookstack)://\S"
+    r"|(?:mastodon|lemmy|bluesky|bsky|threads|bereal|clubhouse"
+    r"|quora|medium|substack|patreon|etsy|ebay|shopify|wix"
+    r"|squarespace|wordpress|webflow|framer|bubble|retool|appsmith"
+    r"|budibase|tooljet|n8n|zapier|make|ifttt|pipedream|temporal"
+    r"|airflow|prefect|dagster|dbt|fivetran|airbyte|segment"
+    r"|amplitude|mixpanel|heap|fullstory|hotjar|logrocket|sentry"
+    r"|datadog|newrelic|grafana|prometheus|pagerduty|opsgenie"
+    r"|statuspage|launchdarkly|optimizely|ably|pusher|pubnub"
+    r"|sendbird|twilio|vonage|plivo|intercom|drift|crisp|zendesk"
+    r"|freshdesk|helpscout|front|superhuman|protonmail|tutanota"
+    r"|fastmail|zoho|odoo|sap|salesforce|hubspot|attio|smartsheet"
+    r"|wrike|basecamp|teamwork|proofhub)://\S"
     # Domínio com ponto espaçado dos dois lados; exigir os dois espaços
     # não sobrebloqueia fim de frase ("documentação. Com destino...").
     r"|\b[\w-]+(?:\.|\s+\.\s+)(?:com|net|org|io|dev|invalid|br|xyz|app"
@@ -320,7 +340,11 @@ NOTA_SENSIVEL = re.compile(
     r"|europe|lat|kyoto|osaka|yokohama|kobe|sapporo|sendai|hiroshima"
     r"|fukuoka|nagano|aichi|nara|wakayama|okayama|yamaguchi|kagawa"
     r"|ehime|kochi|saga|nagasaki|kumamoto|oita|miyazaki|kagoshima"
-    r"|lotto|slots|gambling|realestate|humanresources)"
+    r"|lotto|slots|gambling|realestate|humanresources"
+    r"|nfl|nba|mlb|nhl|fifa|bbc|cnn|hbo|fox|sky|itv|arte|nhk|abc"
+    r"|cbs|nbc|mtv|espn|makeup|nails|massage|therapy|eyewear|glasses"
+    r"|vlaanderen|frl|ruhr|saarland|schweiz|swiss|zuerich|helsinki"
+    r"|stockholm|oslo|dubai|moscow|istanbul)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br|museum|info|biz|gov|edu)\b",
@@ -2062,6 +2086,206 @@ class TestVtx187Migracao(unittest.TestCase):
             "coordenadas sem valor na nota interna",
             "instagram sem perfil na nota interna",
             "serial sem numero na nota interna",
+            "arquivo exemplo.so e exemplo.in revisados",
+            "dados exemplo.json e exemplo.yaml revisados",
+            "documentacao interna aguardando destino privado",
+        ):
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            self._assert_esquema_exato(alterado)
+
+    def test_revisao_804_redespacho_rejeita_variantes_restantes(self):
+        # Redespacho da revisão do PR #804 (rodada watchdog
+        # 13:05), só sintético: esquemas, TLDs e
+        # palavras-chave restantes escapavam da HEAD
+        # despachada; fechados no mesmo contrato.
+        recusadas = (
+            "ver mastodon://exemplo depois",
+            "ver lemmy://exemplo depois",
+            "ver bluesky://exemplo depois",
+            "ver bsky://exemplo depois",
+            "ver threads://exemplo depois",
+            "ver bereal://exemplo depois",
+            "ver clubhouse://exemplo depois",
+            "ver quora://exemplo depois",
+            "ver medium://exemplo depois",
+            "ver substack://exemplo depois",
+            "ver patreon://exemplo depois",
+            "ver etsy://exemplo depois",
+            "ver ebay://exemplo depois",
+            "ver shopify://exemplo depois",
+            "ver wix://exemplo depois",
+            "ver squarespace://exemplo depois",
+            "ver wordpress://exemplo depois",
+            "ver webflow://exemplo depois",
+            "ver framer://exemplo depois",
+            "ver bubble://exemplo depois",
+            "ver retool://exemplo depois",
+            "ver appsmith://exemplo depois",
+            "ver budibase://exemplo depois",
+            "ver tooljet://exemplo depois",
+            "ver n8n://exemplo depois",
+            "ver zapier://exemplo depois",
+            "ver make://exemplo depois",
+            "ver ifttt://exemplo depois",
+            "ver pipedream://exemplo depois",
+            "ver temporal://exemplo depois",
+            "ver airflow://exemplo depois",
+            "ver prefect://exemplo depois",
+            "ver dagster://exemplo depois",
+            "ver dbt://exemplo depois",
+            "ver fivetran://exemplo depois",
+            "ver airbyte://exemplo depois",
+            "ver segment://exemplo depois",
+            "ver amplitude://exemplo depois",
+            "ver mixpanel://exemplo depois",
+            "ver heap://exemplo depois",
+            "ver fullstory://exemplo depois",
+            "ver hotjar://exemplo depois",
+            "ver logrocket://exemplo depois",
+            "ver sentry://exemplo depois",
+            "ver datadog://exemplo depois",
+            "ver newrelic://exemplo depois",
+            "ver grafana://exemplo depois",
+            "ver prometheus://exemplo depois",
+            "ver pagerduty://exemplo depois",
+            "ver opsgenie://exemplo depois",
+            "ver statuspage://exemplo depois",
+            "ver launchdarkly://exemplo depois",
+            "ver optimizely://exemplo depois",
+            "ver ably://exemplo depois",
+            "ver pusher://exemplo depois",
+            "ver pubnub://exemplo depois",
+            "ver sendbird://exemplo depois",
+            "ver twilio://exemplo depois",
+            "ver vonage://exemplo depois",
+            "ver plivo://exemplo depois",
+            "ver intercom://exemplo depois",
+            "ver drift://exemplo depois",
+            "ver crisp://exemplo depois",
+            "ver zendesk://exemplo depois",
+            "ver freshdesk://exemplo depois",
+            "ver helpscout://exemplo depois",
+            "ver front://exemplo depois",
+            "ver superhuman://exemplo depois",
+            "ver protonmail://exemplo depois",
+            "ver tutanota://exemplo depois",
+            "ver fastmail://exemplo depois",
+            "ver zoho://exemplo depois",
+            "ver odoo://exemplo depois",
+            "ver sap://exemplo depois",
+            "ver salesforce://exemplo depois",
+            "ver hubspot://exemplo depois",
+            "ver attio://exemplo depois",
+            "ver smartsheet://exemplo depois",
+            "ver wrike://exemplo depois",
+            "ver basecamp://exemplo depois",
+            "ver teamwork://exemplo depois",
+            "ver proofhub://exemplo depois",
+            "ver exemplo.nfl depois",
+            "ver exemplo.nba depois",
+            "ver exemplo.mlb depois",
+            "ver exemplo.nhl depois",
+            "ver exemplo.fifa depois",
+            "ver exemplo.bbc depois",
+            "ver exemplo.cnn depois",
+            "ver exemplo.hbo depois",
+            "ver exemplo.fox depois",
+            "ver exemplo.sky depois",
+            "ver exemplo.itv depois",
+            "ver exemplo.arte depois",
+            "ver exemplo.nhk depois",
+            "ver exemplo.abc depois",
+            "ver exemplo.cbs depois",
+            "ver exemplo.nbc depois",
+            "ver exemplo.mtv depois",
+            "ver exemplo.espn depois",
+            "ver exemplo.makeup depois",
+            "ver exemplo.nails depois",
+            "ver exemplo.massage depois",
+            "ver exemplo.therapy depois",
+            "ver exemplo.eyewear depois",
+            "ver exemplo.glasses depois",
+            "ver exemplo.vlaanderen depois",
+            "ver exemplo.frl depois",
+            "ver exemplo.ruhr depois",
+            "ver exemplo.saarland depois",
+            "ver exemplo.schweiz depois",
+            "ver exemplo.swiss depois",
+            "ver exemplo.zuerich depois",
+            "ver exemplo.helsinki depois",
+            "ver exemplo.stockholm depois",
+            "ver exemplo.oslo depois",
+            "ver exemplo.dubai depois",
+            "ver exemplo.moscow depois",
+            "ver exemplo.istanbul depois",
+            "authorization_code: exemplo123",
+            "device_code: exemplo123",
+            "user_code: exemplo123",
+            "login_code: exemplo123",
+            "activation_code: exemplo123",
+            "invite_code: exemplo123",
+            "referral_code: exemplo123",
+            "promo_code: exemplo123",
+            "coupon_code: exemplo123",
+            "voucher_code: exemplo123",
+            "gift_card: exemplo123",
+            "credit_card: exemplo123",
+            "debit_card: exemplo123",
+            "bic: exemplo123",
+            "sort_code: exemplo123",
+            "ifsc: exemplo123",
+            "clabe: exemplo123",
+            "team_id: exemplo123",
+            "group_id: exemplo123",
+            "organization_id: exemplo123",
+            "company_id: exemplo123",
+            "vendor_id: exemplo123",
+            "supplier_id: exemplo123",
+            "partner_id: exemplo123",
+            "merchant_id: exemplo123",
+            "seller_id: exemplo123",
+            "buyer_id: exemplo123",
+            "shop_id: exemplo123",
+            "branch_id: exemplo123",
+            "warehouse_id: exemplo123",
+            "inventory_id: exemplo123",
+            "sku: exemplo123",
+            "barcode: exemplo123",
+            "ean: exemplo123",
+            "upc: exemplo123",
+            "gtin: exemplo123",
+            "author_id: exemplo123",
+            "editor_id: exemplo123",
+            "reviewer_id: exemplo123",
+            "approver_id: exemplo123",
+            "assignee_id: exemplo123",
+            "reporter_id: exemplo123",
+            "owner_id: exemplo123",
+            "creator_id: exemplo123",
+            "build_id: exemplo123",
+            "deploy_id: exemplo123",
+            "release_id: exemplo123",
+            "commit_id: exemplo123",
+            "repo_id: exemplo123",
+            "repository_id: exemplo123",
+            "parent_id: exemplo123",
+        )
+        for nota in recusadas:
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            with self.assertRaises(AssertionError, msg=nota):
+                self._assert_esquema_exato(alterado)
+        for nota in (
+            "nota sobre mastodon e lemmy sem perfil",
+            "nota sobre shopify e wordpress sem destino",
+            "nota sobre sentry e grafana sem destino",
+            "cidade de dubai e moscow na nota interna",
+            "esporte nfl e nba sem destino na nota",
+            "authorization e device sem codigo na nota",
+            "team e group sem identificador na nota",
+            "sku e barcode sem valor na nota interna",
+            "author e reviewer sem identificador na nota",
             "arquivo exemplo.so e exemplo.in revisados",
             "dados exemplo.json e exemplo.yaml revisados",
             "documentacao interna aguardando destino privado",
