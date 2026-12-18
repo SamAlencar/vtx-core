@@ -798,3 +798,14 @@ provisionamento ou teste autorizado com evidência sanitizada.
 Sem A2 executada, conta, autenticação, custo, publicação,
 segredo, dado real ou pessoal ou mudança administrativa; só
 sintético. Nada provisionado.
+
+Nota do revisor (drenagem 17:05): o `qualidade` da HEAD
+`83e7d1b8` ficou vermelho pelo gitleaks de histórico completo
+(10 leaks), com os dois `npm audit` já verdes, confirmando a
+falha de rede no checkout. Isolamento local das linhas
+adicionadas do commit de sincronização `edd5c60a` do PR #803
+achou exatamente os 10: SHAs públicos de commit citados em
+evidência/auditoria da VTX-302, regra
+`sourcegraph-access-token`, nenhum segredo real. Só os 10
+fingerprints exatos entram no `.gitleaksignore`, sobre o da
+main como está, sem afrouxar regra alguma.
