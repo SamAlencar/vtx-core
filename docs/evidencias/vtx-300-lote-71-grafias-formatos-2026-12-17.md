@@ -217,3 +217,30 @@ ROADMAP sem diff esperado (status, título e entregável
 inalterados), paridade no gate de qualidade, não editado
 manualmente. VTX-300 segue parcial/em andamento, 10 bloqueados
 e A2-2026-003 intactos.
+
+Correção do revisor na continuação pós-gitleaks do lote 73
+(2026-12-18): sincronização em união sem reversão sobre a main
+atual (fingerprints do PR #765 e merges seguintes preservados,
+gitleaks não enfraquecido) e sondagem só com sintético reproduziu
+variantes do mesmo mecanismo ainda escapando — campo composto
+plural com `_id(s)`/`_value` ou sufixo numérico
+(`auth_keys`, `session_key`, `private_key_ids`, `key_value`,
+`key2`, `session_id2`), atribuição com sinônimo composto de
+chave/`session` com valor opaco misto (`encryption_key=`,
+`auth_key=`, `session=`), webhook com mais segmentos
+intermediários antes do opaco, e-mail `at` com `(dot)`/`[dot]`,
+telefone formatado sem `+` ou com `00`/parênteses no código do
+país, valor opaco entre `{[ ]}`/`< >` e identificador válido com
+separador `x`. Fechadas fail-closed no mesmo validador, sem
+sobrebloquear contagem (inclusive `token_count2`), chave
+pública/nome de chave, prosa de algoritmo/sessão ativa, versão
+com `x`, placeholder de template nem webhook de configuração;
+regressões sintéticas no mesmo teste, valores montados em tempo
+de execução. Local: 2/2 testes de grafias/formatos; ruff
+indisponível local (declarado), suíte completa e ruff no CI da
+HEAD corrigida. Reaproveitados o mesmo validador, teste coringa,
+evidência, INDEX e registro de frequência; nenhum validador
+paralelo. ROADMAP sem diff esperado (status, título e
+entregável inalterados), paridade no gate de qualidade, não
+editado manualmente. VTX-300 segue parcial/em andamento, 10
+bloqueados intactos e A2-2026-003 não executada.
