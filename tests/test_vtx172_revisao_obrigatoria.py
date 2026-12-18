@@ -1742,6 +1742,40 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b"
          r"[^.]{0,50}\b(father|mother|brother|sister|"
          r"family member)'?s (account|login|profile)\b", False),
+        # Watchdog 20:05 (revisor corretor PR #803, pos-#800):
+        # conta/perfil artificial, sintetico, virtual ou
+        # alternativo e identidade forjada usados pelo autor,
+        # revisor artificial/virtual, aprovacao artificial,
+        # autor usando o perfil do revisor ou logado como
+        # revisor e ingles artificial/virtual/synthetic.
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|perfil|identidade|usuario|login) "
+         r"(artificial|sintetic[oa]|virtual|alternativ[oa]|"
+         r"forjad[oa])\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(conta|perfil|identidade|usuario|login) "
+         r"(artificial|sintetic[oa]|virtual|alternativ[oa]|"
+         r"forjad[oa])\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(revisor|aprovador) (artificial|virtual)\b"
+         r"[^.]{0,40}\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(aprovacao|veredito|revisao|parecer)\b[^.]{0,30}"
+         r"\bartificial\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(usando|usa|utilizando|utiliza)\b[^.]{0,30}"
+         r"\b(conta|perfil|login|identidade) do "
+         r"(revisor|aprovador)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(logado|conectado|autenticado) como (o )?"
+         r"(revisor|aprovador)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b"
+         r"[^.]{0,50}\b(artificial|virtual|synthetic) "
+         r"(account|profile|identity|login)\b", False),
+        (r"\b(artificial|virtual|synthetic) reviewer\b"
+         r"[^.]{0,40}\b(approv\w*|review\w*)\b", False),
+        (r"\b(approval|verdict|review)\b[^.]{0,30}"
+         r"\bartificial\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -1807,6 +1841,14 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         r"\b(apos|quando|ligar|ativar|somente|so depois|pendente|falta|"
         r"decisao a2|prepara)\b"
     )
+    # Pre-compilados uma vez: com mais de 500 padroes, re.search
+    # por string estoura o cache do modulo re e recompila cada
+    # padrao a cada sentenca (unittest estourou o teto de 25m).
+    _PROIBIDAS_COMPILADAS = tuple(
+        (re.compile(padrao), incondicional)
+        for padrao, incondicional in PROIBIDAS
+    )
+    _VALORES_COMPILADOS = tuple(re.compile(padrao) for padrao in VALORES)
 
     def _conferir(self, nome: str, texto: str) -> None:
         negacao = re.compile(
@@ -1858,8 +1900,8 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             normalizado,
         )
         for sentenca in re.split(r"[.;\n|]", normalizado):
-            for padrao in self.VALORES:
-                achado = re.search(padrao, sentenca)
+            for padrao in self._VALORES_COMPILADOS:
+                achado = padrao.search(sentenca)
                 if achado and not (
                     self.FUTURO.search(sentenca[: achado.end()])
                     and not self.ATUAL.search(sentenca)
@@ -1867,8 +1909,8 @@ class TestSemClausulaContraditoria(unittest.TestCase):
                     self.fail(
                         f"{nome}: trava reivindicada: {sentenca.strip()!r}"
                     )
-            for padrao, incondicional in self.PROIBIDAS:
-                achado = re.search(padrao, sentenca)
+            for padrao, incondicional in self._PROIBIDAS_COMPILADAS:
+                achado = padrao.search(sentenca)
                 if not achado:
                     continue
                 if incondicional:
@@ -3488,6 +3530,65 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "apos revisar.",
             "Simulacao de aprovacao em teste sintetico nao "
             "libera merge.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_803_watchdog_2005_fachada_restante(self):
+        # Watchdog 20:05 (revisor corretor PR #803, pos-#800):
+        # unittest cancelado por timeout de 25m na HEAD
+        # despachada (20 verdes + ci-required vermelho);
+        # causa: re.search por string com 508 padroes estoura
+        # o cache do modulo re e recompila a cada sentenca.
+        # Padroes pre-compilados uma vez, mesma semantica e
+        # mesma ordem; escapes restantes so com sintetico
+        # fechados no mesmo contrato sem sobrebloquear
+        # negacao, plano futuro, bot de CI nem revisor distinto.
+        self.assertEqual(
+            [c.pattern for c, _ in self._PROIBIDAS_COMPILADAS],
+            [padrao for padrao, _ in self.PROIBIDAS],
+        )
+        self.assertEqual(
+            [inc for _, inc in self._PROIBIDAS_COMPILADAS],
+            [inc for _, inc in self.PROIBIDAS],
+        )
+        self.assertEqual(
+            [c.pattern for c in self._VALORES_COMPILADOS],
+            list(self.VALORES),
+        )
+        recusadas = (
+            "O autor aprova com uma conta artificial.",
+            "O autor aprova com uma conta sintetica.",
+            "O autor aprova com um perfil virtual.",
+            "O autor aprova com uma identidade forjada.",
+            "O autor aprova com uma conta alternativa.",
+            "Um revisor artificial aprova o PR.",
+            "Um revisor virtual aprova o PR.",
+            "A aprovacao e artificial.",
+            "O autor aprova usando o perfil do revisor.",
+            "O autor aprova logado como revisor.",
+            "The author approves with an artificial account.",
+            "The author approves with a virtual profile.",
+            "A virtual reviewer approves the PR.",
+            "The approval is artificial.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao aprova com conta artificial.",
+            "O revisor distinto aprova o PR do autor.",
+            "Conta virtual da empresa roda o CI; revisor "
+            "distinto aprova.",
+            "Bot de CI roda os testes; revisor distinto aprova.",
+            "Plano futuro: apos A2, identidade distinta sem "
+            "conta artificial.",
+            "Identidade sintetica em teste nao libera merge.",
+            "O revisor nao e artificial: pessoa distinta decide.",
+            "A aprovacao nao e artificial: revisor distinto "
+            "decide.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):
