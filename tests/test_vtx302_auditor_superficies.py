@@ -1364,3 +1364,95 @@ class TestRevisao785Rodada0950(unittest.TestCase):
                     any(contagens[p] for p in auditor.PADROES_ACHADO),
                     texto[:48],
                 )
+
+    def test_variantes_plural_rotacao_e_separador_produtor(self):
+        # Produtor rodada 09:50 (pos-#785): plural conhecido, sufixo
+        # de rotacao, Digest com separador colado, chave composta com
+        # separador fraco, cabecalho de chave privada com ponto/hifen,
+        # encadeamento opcional e comentario entre fragmentos da
+        # concatenacao escapavam; cada positivo exatamente um achado.
+        valor = "synthetic" + "12345"
+        auth = "Author" + "ization"
+        positivos = [
+            f"api_keys={valor}",
+            f"access_tokens={valor}",
+            f"client_secrets={valor}",
+            f"private_keys={valor}",
+            f"backup_codes={valor}",
+            f"recovery_codes={valor}",
+            f"seed_phrases={valor}",
+            f"passwords={valor}",
+            f"tokens={valor}",
+            f"secrets={valor}",
+            f"senhas={valor}",
+            f"chaves_privadas={valor}",
+            f"pass_codes={valor}",
+            f"db_passes={valor}",
+            f"api_keys_info={valor}",
+            f"tokens_info={valor}",
+            f"api_key_1={valor}",
+            f"api_key_v2={valor}",
+            f"private_key_old={valor}",
+            f"access_key_2={valor}",
+            f"signing_key_2026={valor}",
+            f"api_key_primary={valor}",
+            f"{auth}: Digest username=exemplo;response={valor}",
+            f"{auth}: Digest username=exemplo|response={valor}",
+            f"{auth}: Digest username=exemplo&response={valor}",
+            f"api\u00b7key={valor}",
+            f"backup\u2022codes={valor}",
+            f"seed\u2022phrase={valor}",
+            f"db|pass={valor}",
+            f"private:key={valor}",
+            f"access;key={valor}",
+            "-----BEGIN-" + "PRIVATE" + "-KEY-----",
+            "-----BEGIN.OPENSSH." + "PRIVATE" + ".KEY-----",
+            "-----BEGIN-ENCRYPTED-" + "PRIVATE" + "-KEY-----",
+            f"config?.api_key ?? '{valor}'",
+            f"settings?.token ?? '{valor}'",
+            f"config?.api_key if ativo else '{valor}'",
+            "api_key = 'parte1' /* comentario */ + 'parte2abc123'",
+            "api_key = 'parte1' // comentario\n + 'parte2abc123'",
+            "api_key = 'parte1' # comentario\n + 'parte2abc123'",
+        ]
+        for texto in positivos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertEqual(
+                    sum(contagens[p] for p in auditor.PADROES_ACHADO), 1
+                )
+
+    def test_variantes_plural_rotacao_nao_sobrebloqueiam(self):
+        valor = "synthetic" + "12345"
+        negativos = [
+            f"public_keys={valor}",
+            f"verification_keys={valor}",
+            f"primary_keys={valor}",
+            f"key_values={valor}",
+            f"hash_values={valor}",
+            f"catch_phrases={valor}",
+            "token_counts=12345678",
+            "api_keys_count=12345678",
+            f"key_1={valor}",
+            f"primary_key_1={valor}",
+            f"verification_key_1={valor}",
+            f"public_key_1={valor}",
+            f"host|key={valor}",
+            f"public\u00b7key={valor}",
+            "-----BEGIN PUBLIC KEY-----",
+            "-----BEGIN.PUBLIC.KEY-----",
+            f"config?.host ?? '{valor}'",
+            f"config?.public_key ?? '{valor}'",
+            "api_key = config?.api_key",
+            "api_key = 'parte1' /* comentario */",
+            "temperatura = 25 graus",
+            "api_keys = ${API_KEYS}",
+            "api_key_1 = process.env.API_KEY_1",
+        ]
+        for texto in negativos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertFalse(
+                    any(contagens[p] for p in auditor.PADROES_ACHADO),
+                    texto[:48],
+                )

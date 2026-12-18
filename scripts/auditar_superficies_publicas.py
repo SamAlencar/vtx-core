@@ -74,7 +74,11 @@ PADROES = {
     "chave_aws": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     # Separador por tabulação/quebra de linha (log) é a mesma chave.
     "chave_privada": re.compile(
-        r"(?i)-----BEGIN[\s_]+[A-Z\s_]*PRIVATE[\s_]KEY(?:[\s_]BLOCK)?-----"
+        # Separador ponto/hifen e a mesma grafia do cabecalho
+        # (BEGIN-PRIVATE-KEY, BEGIN.OPENSSH.PRIVATE.KEY; produtor
+        # rodada 09:50). BEGIN PUBLIC KEY segue livre.
+        r"(?i)-----BEGIN[\s_.-]+[A-Z\s_.-]*PRIVATE[\s_.-]KEY"
+        r"(?:[\s_.-]BLOCK)?-----"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -146,7 +150,8 @@ ATRIBUICAO = re.compile(
      |\s+(?:--?|\.\.\.)\s+|\s+)
     ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
         |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
-      (?:[ \t]*\\?\s*(?:\+|\|\||\.)?\s*
+      (?:[ \t]*(?:/\*[^*]*\*/|//[^\n]*\n|\#[^\n]*\n)?[ \t]*\\?\s*
+         (?:\+|\|\||\.)?\s*(?:/\*[^*]*\*/\s*)?
          (?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`))*
     | \S+ )
     """
@@ -324,7 +329,7 @@ _REFERENCIA_CHAMADA = re.compile(
     # Atributo com o nome exato da chave tambem e referencia
     # (settings.api_key, config.secret, self.token, settings.apiKey):
     # contar sobrebloqueava config legitima (revisor 08:05).
-    r"|^(?:[A-Za-z][A-Za-z0-9]*\.)+(?:[A-Z][A-Z0-9_]{2,}"
+    r"|^(?:[A-Za-z][A-Za-z0-9]*\??\.)+(?:[A-Z][A-Z0-9_]{2,}"
     r"|api_key|apiKey|client_secret|clientSecret|access_token"
     r"|accessToken|auth_token|authToken|secret|token|password"
     r"|senha|credential|auth"
@@ -333,6 +338,27 @@ _REFERENCIA_CHAMADA = re.compile(
     r"[a-z0-9_]*)$"
 )
 PROFUNDIDADE_MAXIMA = 3
+# Plural conhecido e a mesma chave (api_keys, access_tokens,
+# backup_codes, senhas, chaves_privadas): normaliza so o segmento
+# conhecido, sem afrouxar public_keys/verification_keys/key_values
+# nem contagem (token_counts; produtor rodada 09:50).
+_PLURAIS = {
+    "keys": "key", "tokens": "token", "secrets": "secret",
+    "passwords": "password", "senhas": "senha", "passcodes": "passcode",
+    "codes": "code", "codigos": "codigo", "phrases": "phrase",
+    "frases": "frase", "passes": "pass", "cookies": "cookie",
+    "sessions": "session", "sessoes": "sessao", "chaves": "chave",
+    "privadas": "privada", "publicas": "publica", "publicos": "publico",
+    "counts": "count", "values": "value", "valores": "valor",
+    "materials": "material", "seeds": "seed",
+    "signatures": "signature", "assinaturas": "assinatura",
+    "mnemonics": "mnemonic", "assertions": "assertion",
+    "authorizations": "authorization",
+}
+
+
+def _normalizar_segmentos(segmentos: list[str]) -> list[str]:
+    return [_PLURAIS.get(seg, seg) for seg in segmentos]
 
 
 def _chave_de_segredo(chave: str) -> bool:
@@ -354,10 +380,11 @@ def _chave_de_segredo(chave: str) -> bool:
     # Grafia leet da chave (s3nh4, t0k3n) é o mesmo disfarce (revisor).
     leet = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a",
                           "5": "s", "7": "t", "@": "a", "$": "s"})
-    segmentos = [
-        s.translate(leet)
-        for s in re.split(r"[_.,\s/\\-]", segmentada.lower()) if s
-    ]
+    segmentos_brutos = _normalizar_segmentos([
+        s
+        for s in re.split(r"[_.,\s/\\|;:·•-]", segmentada.lower()) if s
+    ])
+    segmentos = [s.translate(leet) for s in segmentos_brutos]
     # Copula da prosa ("api_key e valor") nao e parte da chave.
     if segmentos and segmentos[-1] in {"\u00e9", "e", "eh", "is"}:
         segmentos = segmentos[:-1]
@@ -467,17 +494,38 @@ def _chave_de_segredo(chave: str) -> bool:
         for s in segmentos[:-1]
     ):
         return True
-    return segmentos[-1] == "key" and any(
+    if segmentos[-1] == "key" and any(
         s in _QUALIFICADORES_KEY for s in segmentos[:-1]
+    ):
+        return True
+    # Sufixo de rotacao apos chave qualificada e a mesma chave
+    # (api_key_1, api_key_v2, private_key_old, signing_key_2026);
+    # key_1/primary_key_1/verification_key_1 seguem livres
+    # (produtor rodada 09:50).
+    return (
+        len(segmentos) >= 3
+        and segmentos[-2] == "key"
+        and segmentos[-3] in _QUALIFICADORES_KEY
+        and (
+            segmentos_brutos[-1].isdigit()
+            or re.fullmatch(r"v\d+", segmentos_brutos[-1]) is not None
+            or segmentos[-1] in {
+                "old", "new", "primary", "secondary", "previous",
+                "current", "next", "antiga", "nova", "atual",
+                "anterior",
+            }
+        )
     )
 
 
 def _chave_metadado_de_segredo(chave: str) -> bool:
     """Chave de metadado sobre segredo (token_expiry, api_key_hint)."""
     segmentada = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", chave)
-    segmentos = [
-        seg for seg in re.split(r"[_.,\s/\\-]", segmentada.lower()) if seg
-    ]
+    segmentos = _normalizar_segmentos([
+        seg
+        for seg in re.split(r"[_.,\s/\\|;:·•-]", segmentada.lower())
+        if seg
+    ])
     # Info/meta/detalhes de chave qualificada mascara igual
     # (api_key_info, signing_key_info; revisor 08:05).
     if len(segmentos) < 2 or segmentos[-1] not in (
@@ -840,7 +888,10 @@ def contar_padroes(texto: str) -> dict[str, int]:
     atribuicoes += [
         ("authorization", valor)
         for valor in re.findall(
-            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?[\s,]"
+            # Separador ;/|/& colado entre parametros e o mesmo
+            # Digest (username=exemplo;response=valor; produtor
+            # rodada 09:50).
+            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?[\s,;|&]"
             r"response\s*=\s*\"?([^\"\s,]+)",
             texto,
         )
@@ -867,14 +918,21 @@ def contar_padroes(texto: str) -> dict[str, int]:
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
         r"|[A-Za-z_][A-Za-z0-9_.]*\[\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
-        r"|(?:[A-Za-z_][A-Za-z0-9_]*\.)+"
+        # Encadeamento opcional e a mesma referencia
+        # (config?.api_key ?? literal; produtor rodada 09:50).
+        r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
         r"([A-Za-z][A-Za-z0-9_.-]*))"
         r"\s*(?:\|\||\?\?|\?:|\bor\b)\s*"
         r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
         texto,
     ):
         _nome = _m.group(1) or _m.group(2) or _m.group(3)
-        if _nome.lower().endswith(("_key", "-key", ".key")):
+        if _nome.lower().endswith(("_key", "-key", ".key")) and not (
+            _nome.lower().startswith(
+                ("public", "publica", "verification", "verify",
+                 "primary", "foreign")
+            )
+        ):
             _nome = "api_key"
         _fallback_vistos.add((_m.end(), _m.group(4)))
         atribuicoes.append((_nome, _m.group(4)))
@@ -918,7 +976,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
     for _m in re.finditer(
         r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\[\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
-        r"|(?:[A-Za-z_][A-Za-z0-9_]*\.)+"
+        r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
         r"([A-Za-z][A-Za-z0-9_.-]*)"
         r"|[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\))"
@@ -927,7 +985,12 @@ def contar_padroes(texto: str) -> dict[str, int]:
         texto,
     ):
         _nome = _m.group(1) or _m.group(2) or _m.group(3)
-        if _nome.lower().endswith(("_key", "-key", ".key")):
+        if _nome.lower().endswith(("_key", "-key", ".key")) and not (
+            _nome.lower().startswith(
+                ("public", "publica", "verification", "verify",
+                 "primary", "foreign")
+            )
+        ):
             _nome = "api_key"
         if (_m.end(), _m.group(4)) in _fallback_vistos:
             continue
@@ -957,6 +1020,20 @@ def contar_padroes(texto: str) -> dict[str, int]:
         )
         if (m.end(), m.group(2)) not in _fallback_vistos
     ]
+    # Chave composta com separador fraco interno e a mesma chave
+    # (api·key=, backup•codes=, db|pass=, private:key=): a atribuicao
+    # comum so alcancava o segundo segmento generico. Primeiro
+    # segmento qualificador e segundo generico, sem duplicar
+    # x|token/secret|token nem host|key/public·key (produtor
+    # rodada 09:50).
+    atribuicoes += re.findall(
+        r"(?i)\b((?:api|private|access|signing|client|secret|auth"
+        r"|backup|recovery|seed|db|admin|master|encryption|session"
+        r"|tls|ssl|cert|wallet|keystore|vault)"
+        r"[·•|:;](?:key|keys|code|codes|phrase|phrases|pass|passes))"
+        r"\s*[:=]\s*(\S+)",
+        texto,
+    )
     # Chave comecando por digito (2fa_code) nao casa a atribuicao
     # comum, cuja chave comeca por letra para numero de linha nao
     # engolir a chave seguinte (produtor).

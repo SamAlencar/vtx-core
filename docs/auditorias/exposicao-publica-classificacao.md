@@ -454,3 +454,26 @@ Na `main` `29a4b981bab19f9d48f86b37564389b77802c99f`, a sondagem sintética do m
 Revisão corretora (rodada 09:05): a sondagem limitada só sintética reproduziu escape além do teto inicial de cinco passadas e com sinal de percentual/e-comercial/dígitos em largura cheia, que só viravam ASCII depois da decodificação; o mesmo normalizador passou a oito passadas com NFKD dentro do laço, sem sobrebloquear placeholder, prosa, referência sem valor nem percentual comum (10 positivos e 8 controles negativos no contrato, chave/valor montados em tempo de execução; 41 testes no arquivo). O CI vermelho inicial (`lint-markdown` MD012 e `qualidade`) é corrigido neste mesmo PR pelo revisor. Parcial nomeada e pendências de Samuel inalteradas, incluindo alertas 403 como lacuna, nunca zero.
 
 Revisão corretora (rodada 09:50, redespacho): sincronização em união sem reversão sobre a `main` pós-#773/#783/#782/#792/#784/#786/#772 e sondagem limitada só sintética do pacote retido do produtor fecharam no mesmo auditor, sem duplicar achado, esquema `Authorization` com separador colado, `Digest` com parâmetros por espaço e parâmetro de assinatura/token direto, chaves de frase/seed/valor de HMAC/MAC/material, `pass_code`, `pass`/chave qualificados de keystore/carteira/cofre/certificado/TLS/PEM/DER, metadado de formato com valor opaco, separador símbolo fraco e de apresentação por categoria/dobra exigindo cara de credencial, ternário com referência genérica/invertido e `join` com gerador/`map`, sem sobrebloquear referência, prosa, enumeração, `catch_phrase`, `key_value`/`hash_value` nem `public_key_pem` (52 positivos exatamente um achado, 16 controles negativos; 43 testes no arquivo). Parcial nomeada e pendências de Samuel inalteradas, incluindo alertas 403 como lacuna, nunca zero.
+
+## 22. Follow-up de plural e rotação — 18/12/2026
+
+Na `main` `f69217f7ccf8349a2818527b359450f705571e67` (merge do
+PR #785), a sondagem limitada só sintética do mesmo auditor
+reproduziu escapes do mesmo mecanismo, fechados no mesmo auditor
+sem duplicar achado: plural conhecido da chave e metadado no
+plural com valor opaco, sufixo de rotação após chave qualificada,
+`Digest` com separador `;`/`|`/`&` colado entre parâmetros, chave
+composta com separador fraco interno, cabeçalho de chave privada
+com ponto ou hífen, encadeamento opcional na referência com
+literal de reserva ou ternário e comentário entre fragmentos da
+concatenação, sem sobrebloquear `public_keys`/`verification_keys`,
+contagem, `key_1` genérico, `host|key`, cabeçalho público,
+referência sem literal, prosa nem placeholder (40 positivos
+exatamente um achado, 23 controles negativos; suíte do arquivo
+45/45 local em árvore simulada, `py_compile` ok, ruff indisponível
+local declarado). Evidência:
+`docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md`.
+Parcial nomeada e pendências de Samuel inalteradas: B-09, intenção
+individual dos quatro repositórios, credencial de leitura para
+alertas (403 segue lacuna, nunca zero) e escopo de logs/artefatos.
+ROADMAP fora do diff, paridade pelo gate qualidade.

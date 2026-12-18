@@ -1,0 +1,79 @@
+# VTX-302 — follow-up de plural e rotação (2026-12-18)
+
+## Estado e base
+
+- Produtor da rodada watchdog das 09:50 sobre a `main`
+  `f69217f7ccf8349a2818527b359450f705571e67` (merge do PR #785,
+  parcial nomeada); nenhum PR VTX-302 aberto reconfirmado pela API
+  antes de produzir.
+- VTX-302 permanece `em andamento`, parcial nomeada, etiqueta
+  `precisa do Samuel`. Somente marcadores sintéticos; nenhuma
+  amostra real, credencial, dado pessoal ou conteúdo de cliente
+  foi consultado.
+
+## Variantes reproduzidas e correção
+
+Sondagem limitada só sintética do mesmo auditor reproduziu escapes
+do mesmo mecanismo, fechados no mesmo auditor sem duplicar achado:
+
+- plural conhecido da chave (`api_keys`, `access_tokens`,
+  `backup_codes`, `seed_phrases`, `senhas`, `chaves_privadas`,
+  `pass_codes`, `db_passes`) e metadado no plural com valor opaco
+  (`api_keys_info`, `tokens_info`), normalizando só o segmento
+  conhecido;
+- sufixo de rotação após chave qualificada (`api_key_1`,
+  `api_key_v2`, `private_key_old`, `signing_key_2026`,
+  `api_key_primary`), conferido no segmento bruto antes da
+  tradução leet;
+- `Digest` com separador `;`, `|` ou `&` colado entre parâmetros
+  antes de `response=`;
+- chave composta com separador fraco interno (`api·key=`,
+  `backup•codes=`, `db|pass=`, `private:key=`, `access;key=`),
+  com primeiro segmento qualificador e segundo genérico;
+- cabeçalho de chave privada com ponto ou hífen
+  (`BEGIN-PRIVATE-KEY`, `BEGIN.OPENSSH.PRIVATE.KEY`);
+- encadeamento opcional na referência com literal de reserva ou
+  ternário (`config?.api_key ?? literal`), referência opcional sem
+  literal livre e `public_key` de reserva sem virar `api_key`;
+- comentário `/* */`, `//` ou `#` entre fragmentos da
+  concatenação de literais.
+
+Sem sobrebloquear `public_keys`, `verification_keys`,
+`primary_keys`, `key_values`/`hash_values` genéricos,
+`catch_phrases`, contagem (`token_counts`, `api_keys_count`),
+`key_1`/`primary_key_1`/`verification_key_1`/`public_key_1`,
+`host|key`, `public·key`, cabeçalho `BEGIN PUBLIC KEY` com espaço
+ou ponto, referência de host ou pública com encadeamento opcional,
+referência sem literal, prosa, placeholder nem referência de
+ambiente sem valor.
+
+## Regressões sintéticas
+
+- 40 positivos novos, cada um exigindo exatamente um achado, e 23
+  controles negativos novos exigindo zero achados; chave e valor
+  montados em tempo de execução quando o literal pareceria
+  credencial.
+- Suíte do arquivo 45/45 local em árvore simulada (43 anteriores +
+  2 novos), `py_compile` ok, ruff indisponível local declarado;
+  lint e CI integral decidem na HEAD final exata.
+
+## Reconciliação, reuso e limites
+
+- Mestre só a nota da VTX-302 e diário uma entrada `em andamento`;
+  relatório seção 22 e INDEX reconciliados; frequência do produtor
+  em união, ids únicos; ROADMAP fora do diff, status, título e
+  entregável inalterados, paridade pelo gate qualidade (gerador).
+- Declaração de reuso: reaproveitados e úteis o auditor, o
+  contrato sintético, a evidência do follow-up anterior, o
+  relatório, mestre/diário, INDEX e o esquema do registro de
+  frequência; nenhuma skill, knowledge, script ou template novo
+  foi criado; lacuna procurada e não achada além das variantes
+  acima.
+- Pendências nomeadas inalteradas, dono Samuel: B-09 (proteção
+  das oito branches padrão), intenção individual de
+  `acestep-runpod`, `percept-drive`, `pub-policy` e `tek-token`,
+  credencial de leitura para alertas (403 segue lacuna, nunca
+  zero) e escopo de inspeção de logs/artefatos.
+- Sem A2 executada, custo, publicação, segredo, dado real ou
+  pessoal nem mudança administrativa; só sintético. Produtor não
+  revisa nem mescla o próprio PR.
