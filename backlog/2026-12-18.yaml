@@ -137,6 +137,47 @@ tarefas:
       lacuna acima do teto do esquema de frequência,
       corrigida pelo revisor. Parcial nomeada, pendências
       com Samuel inalteradas.
+      Continuação documental (18/12): leitura estática do
+      opcoes_validas identificou valor de opção/super-opção
+      aceitando controle cru/CR e lacuna de coerência de modo
+      quando codificada em valor. Sem patch executável ou teste
+      nesta rodada: conector GitHub-only não executa ruff/suíte.
+      Plano sintético e limites registrados em
+      docs/evidencias/vtx-147-opcoes-controle-2026-12-18.md;
+      VTX-147 segue em andamento, pendências de Samuel
+      inalteradas; ROADMAP sem edição manual.
+      Correção do revisor independente (18/12): lacuna
+      implementada no mesmo validador fail-closed — rw/ro
+      como chave com valor e controle cru/CR/DEL em valor
+      de opção/super-opção recusam, sem sobrebloquear bind
+      remount (opções ro com super-opções rw e vice-versa)
+      nem o mountinfo real; regressões sintéticas no mesmo
+      arquivo de testes. Parcial nomeada, pendências com
+      Samuel inalteradas.
+      Revisão independente (rodada das 04:05): sincronização
+      em união sem reversão sobre a main dos merges dos
+      PRs #764 e #755
+      e variantes do mesmo mecanismo fechadas no mesmo
+      validador — flag genérica sem valor com valor
+      (nosuid=x, sync=x, relatime=x, seclabel=x), caixa alta
+      (RW, Ro=x, NOSUID) e par contraditório no mesmo campo
+      (suid/nosuid, exec/noexec, dev/nodev, sync/async,
+      relatime/noatime, mand/nomand, acl/noacl,
+      private/shared) recusam em opções e super-opções, sem
+      sobrebloquear eixo atime único com nodiratime, sync com
+      dirsync, acl/user_xattr, discard=async nem o mountinfo
+      real; regressões sintéticas no mesmo arquivo (16/16
+      local em árvore simulada, ruff indisponível local
+      declarado). Parcial nomeada, pendências com Samuel
+      inalteradas.
+      Revisão independente (rodada das 04:35): par
+      contraditório diratime/nodiratime no mesmo campo
+      (opções e super-opções) reproduzido só com sintético
+      e fechado no mesmo validador, sem sobrebloquear
+      relatime,diratime, noatime,nodiratime nem o
+      mountinfo real; regressões sintéticas no mesmo
+      arquivo. Parcial nomeada, pendências com Samuel
+      inalteradas.
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
@@ -325,3 +366,25 @@ tarefas:
       parcial nomeada preservada, pendência A2 do Samuel
       inalterada; sem custo, publicação, segredo, dado real ou
       mudança administrativa.
+  - id: VTX-081
+    titulo: "Skills: receitas curtas que usam o arsenal de scripts"
+    area: "Integração Cursor"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Follow-up em 2026-12-18 após incorporação do PR #751.
+      Produtor registrou inspeção estática e matriz de sondagens
+      sintéticas como não executada; revisor independente executou
+      a matriz (comentários/escapes CSS, entidades HTML e grafias
+      XML/meta/SMIL) e fechou comentário CSS entre os tokens do
+      destino (url/**/(, u/**/rl(, @/**/import, image/**/set e
+      comentário não fechado), com regressões sintéticas sem
+      sobrebloquear title/data-, style sem destino nem none;
+      demais itens já falhavam fechado. Contrato 8/8 local em
+      árvore simulada, ruff indisponível local declarado.
+      Evidência docs/evidencias/vtx-081-followup-superficies-2026-12-18.md.
+      ROADMAP sem mudança de status/título/entregável e sem
+      edição manual. Parcial nomeada preservada: receitas
+      VTX-078/079/080 somente após coleta VTX-076, até
+      2027-01-13. Sem custo, publicação externa, segredos, dados
+      reais/pessoais ou mudança administrativa; só sintético.
