@@ -92,10 +92,42 @@ def _grupos(e) -> list[dict]:
     return sorted((_ref(r.RelatingGroup) for r in rels), key=lambda g: g["globalid"])
 
 
+def _psets_proprios(e, **k) -> dict:
+    """`get_psets` sem herdar, abrindo conjunto de definições.
+
+    Com o invólucro válido (`IFCPROPERTYSETDEFINITIONSET`) o
+    `get_psets` desempacota sozinho; sem ele o atributo relê como
+    tupla crua e o `get_psets` quebra em `definition.is_a(...)`.
+    Nesse caso as definições são abertas aqui e lidas uma a uma,
+    com a mesma semântica (nome -> {id, propriedades}).
+    """
+    try:
+        return ue.get_psets(e, should_inherit=False, **k)
+    except AttributeError:
+        if e.is_a("IfcTypeObject"):
+            definicoes = list(getattr(e, "HasPropertySets", []) or [])
+        else:
+            definicoes = [d for rel in getattr(e, "IsDefinedBy", []) or []
+                          if rel.is_a("IfcRelDefinesByProperties")
+                          for d in _definicoes(rel)]
+        psets: dict = {}
+        for definicao in definicoes:
+            if k.get("psets_only") and not definicao.is_a(
+                    "IfcPropertySet") and not definicao.is_a(
+                    "IfcPreDefinedPropertySet"):
+                continue
+            if k.get("qtos_only") and not definicao.is_a(
+                    "IfcElementQuantity"):
+                continue
+            psets.setdefault(definicao.Name, {}).update(
+                ue.get_property_definition(definicao))
+        return psets
+
+
 def _objeto(e) -> dict:
     def proprios(**k):
         return {n: {p: _json(v) for p, v in d.items() if p != "id"}
-                for n, d in ue.get_psets(e, should_inherit=False, **k).items()}
+                for n, d in _psets_proprios(e, **k).items()}
     return {
         "globalid": e.GlobalId, "classe": e.is_a(), "nome": e.Name,
         "tipo": _ref(ue.get_type(e)) if not e.is_a("IfcTypeObject") else None,
@@ -365,7 +397,7 @@ def _aplicar_objeto(f, e, obj):
     if "nome" in obj and obj["nome"] != atual["nome"]:
         e.Name, mudou = obj["nome"], True
     if "psets" in obj and not igual_valor(obj["psets"], atual["psets"]):
-        existentes = ue.get_psets(e, should_inherit=False, psets_only=True)
+        existentes = _psets_proprios(e, psets_only=True)
         # Pset inteiro ausente do objeto novo é remoção, não "não mexer":
         # sem isto ele sobrevivia à volta e a próxima extração divergia do
         # snapshot aplicado, com sucesso reportado.

@@ -210,15 +210,16 @@ inalterada, com donos acima; parcial nomeada preservada.
 
 CI da HEAD despachada vermelha em `unittest` (3 erros) e
 `lint-python` (PLW2901), achado do revisor dedicado do ChatGPT no
-comentário 7833522345 reconciliado sem duplicar: a fixture do
+comentários 7833522345 e 7834545156 reconciliados sem duplicar: a fixture do
 conjunto de definições gravava o conjunto sem o invólucro do tipo
 definido — `IfcPropertySetDefinitionSet` exige
 `IFCPROPERTYSETDEFINITIONSET((#a,#b))` no STEP; sem ele o atributo
 relê como tupla crua e até o `get_psets` do IfcOpenShell quebra
 (`'tuple' object has no attribute 'is_a'`). Correções neste PR:
 fixture válida com o invólucro; `_definicoes()` desempacota
-`wrappedValue` (como o `get_psets`), mantendo tupla/lista crua por
-defesa; e, sondando com IfcOpenShell local só com sintético, o
+`wrappedValue` (como o `get_psets`) e a extração abre as
+definições uma a uma quando o atributo relê como tupla crua sem
+invólucro, em vez de delegar ao `get_psets` que quebra; e, sondando com IfcOpenShell local só com sintético, o
 desfazimento do conjunto compartilhado tirava o Pset dos outros
 elementos (a relação original ficava com a primeira definição
 restante) — agora ela fica com os outros e o próprio Pset, e as
@@ -228,7 +229,7 @@ sobrebloquear: conjunto unitário solo/compartilhado (editar e
 remover), remover definição do meio do conjunto, elemento
 duplicado na relação do conjunto e lote editando os dois elementos
 definidos pelo conjunto. Testes locais com IfcOpenShell:
-`tests/test_objetos_ifc.py` 35 testes OK (1 skip local do
+`tests/test_objetos_ifc.py` 36 testes OK (1 skip local do
 tekto-model), incluindo remover em conjunto solo e lote com os
 dois elementos; ruff local limpo nos arquivos tocados. Identidade
 do `objetos-ifc.md` reconciliada no manifesto e na allowlist

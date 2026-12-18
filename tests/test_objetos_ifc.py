@@ -515,10 +515,12 @@ class TestObjetos(unittest.TestCase):
                 continue
             if linha.startswith(f"#{rel_wall.id()}="):
                 conjunto = f"IFCPROPERTYSETDEFINITIONSET(({definicoes}))"
-                linha = linha.replace(
+                nova_linha = linha.replace(
                     f",(#{self.p1.id()}),#{wall.id()});",
                     f",{objetos},{conjunto});")
-                self.assertIn(conjunto, linha)
+                self.assertIn(conjunto, nova_linha)
+                linhas.append(nova_linha)
+                continue
             linhas.append(linha)
         gid_p1, gid_p2 = self.p1.GlobalId, self.p2.GlobalId
         with tempfile.TemporaryDirectory() as d:
@@ -593,6 +595,31 @@ class TestObjetos(unittest.TestCase):
             "Pset_Extra": {"Codigo": "E1"},
             "Pset_Extra2": {"Codigo": "E2"}})
         self.assertEqual(objs[self.p2.GlobalId]["psets"], {})
+
+    def test_conjunto_sem_involucro_tupla_crua_extrai(self):
+        # Sem o invólucro do tipo definido o atributo relê como tupla
+        # crua e o get_psets quebra; a extração abre as definições.
+        self._conjunto_de_definicoes_compartilhado_com_p2()
+        linhas = []
+        for linha in self.f.to_string().splitlines():
+            if "IFCPROPERTYSETDEFINITIONSET" in linha:
+                linha_sem_involucro = linha.replace(
+                    "IFCPROPERTYSETDEFINITIONSET((", "(").replace(
+                    "));", ");")
+                linhas.append(linha_sem_involucro)
+                continue
+            linhas.append(linha)
+        gid = self.p1.GlobalId
+        with tempfile.TemporaryDirectory() as d:
+            caminho = f"{d}/tupla.ifc"
+            pathlib.Path(caminho).write_text(
+                "\n".join(linhas) + "\n", encoding="utf-8")
+            f = ifcopenshell.open(caminho)
+        objs = self.por_id(self.o.extrair(f))
+        self.assertEqual(objs[gid]["psets"], {
+            "Pset_WallCommon": {"IsExternal": True},
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}})
 
     def test_remover_pset_em_conjunto_solo_preserva_demais(self):
         self._conjunto_de_definicoes_compartilhado_com_p2(
