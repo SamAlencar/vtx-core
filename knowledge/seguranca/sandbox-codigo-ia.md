@@ -98,6 +98,10 @@ O runner:
 - monta somente a cópia validada como único mount gravável em `/workspace`, com o mesmo isolamento do runner de código (rede desligada, rootfs somente leitura, UID 65532, capabilities removidas, `no-new-privileges`, ambiente mínimo sem herança, log do daemon desligado, healthcheck da imagem desligado, namespaces privados, swap desligado) e limites de agente: 1 GiB de memória, 2 CPUs, 128 processos, tmpfs e `/dev/shm` de 64 MiB, 256 descritores, arquivo de até 64 MiB e timeout de até 900 s (padrão 300 s). A cópia precisa ser gravável pelo UID 65532 (propriedade/permissões ajustadas só na cópia descartável);
 - não repassa stdout/stderr do agente: o resultado é o exit code e os arquivos alterados na cópia, que o operador confere como diff no host antes de qualquer integração. Sem `.git` nem credenciais, o contêiner não faz push/merge.
 
+
+
+A validação de `addr=`, `clientaddr=` e `mountaddr=` também é estrita: IPv4/IPv6 passam pela biblioteca padrão `ipaddress`; nomes DNS só passam como nomes pontuados com rótulos ASCII válidos. IPv4 fora da faixa, IPv6 malformado e dígitos Unicode não são aceitos como endereços. O contrato preserva endereços IP válidos e DNS pontuado, sem tentar impor catálogo fechado aos valores legítimos de nome/caminho (`subvol=`, `device=`, `name=`, `domain=`, `context=`). Consulte a evidência sintética `docs/evidencias/vtx-147-enderecos-nfs-2026-12-18.md`.
+
 **Limite atual:** o mecanismo é executável e ensaiado no CI com agente sintético (seção 5), mas a imposição no runtime Cursor/VS Code e a execução de um agente real ainda não foram forçadas/ensaiadas — isso é o piloto VTX-279, na máquina de Samuel, e exige a imagem aprovada para o host. Não afirmar que os agentes já rodam isolados por padrão.
 
 ## 5. Testes e evidência
