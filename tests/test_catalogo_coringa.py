@@ -918,6 +918,16 @@ class TestCatalogoCoringa(unittest.TestCase):
             "security " + "answer is alfa beta",
             "resposta de seguranca e alfa beta",
             {"config": {"security_question_" + "answer": "alfa"}},
+            # Revisao lote 75: 9 separado apos DDD espacado,
+            # resposta sem aspas com mais palavras/digito e
+            # identificador letra+pontuacao escapavam.
+            "11 9 " + "8765-4321",
+            "11 9 " + "87654321",
+            "11.9." + "8765.4321",
+            "resposta de seguranca: alfa beta gama delta",
+            "security " + "answer: alfa123 beta",
+            cpf[:3] + "a" + cpf[3:6] + "." + cpf[6:9]
+            + "-" + cpf[9:],
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -1010,6 +1020,14 @@ class TestCatalogoCoringa(unittest.TestCase):
             "recovery " + "answer: documented in vault",
             {"config": {"security_question_answer_count": 1,
                         "phone_count": 2}},
+            # Revisao lote 75 sem sobrebloqueio (CI qualidade):
+            # enumeracao de PRs, versao/hash com data e prosa
+            # de resposta sem valor passam.
+            "PRs #123, #456, #789, #101 e #112 integrados",
+            "versao ~12 c1b3456 (18/12/2026).",
+            "https://example.invalid/tree/"
+            "12dd345d678a901b23efb456789012345678",
+            "resposta de seguranca: deve ser guardada no cofre",
             "codigo MFA: pendente de configuracao",
             "PIN de acesso: obrigatorio no login",
             "https://example.invalid/cb?pin=12",

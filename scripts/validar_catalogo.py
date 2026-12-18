@@ -341,8 +341,12 @@ PADROES_SENSIVEIS = [
         r"configurad[ao]s?|registrad[ao]s?|definid[ao]s?|"
         r"documented|required|mandatory|pending|configured|"
         r"campo|field|pergunta|question|valor|value|etapa|"
-        r"procedimento|procedure)\b)"
-        r"[a-z]+(?:\s+[a-z]+){0,2}(?=\s*(?:[.;,]|$))",
+        r"procedimento|procedure|deve|devem|precisa|precisam|"
+        r"sera|foi|foram|esta|estao|nao|nunca|sempre|guardad[ao]s?|"
+        r"armazenad[ao]s?|must|should|will|stored|kept)\b)"
+        # Revisao lote 75: valor com mais palavras ou digito e o
+        # mesmo valor sem aspas; prosa sem valor acima passa.
+        r"[a-z0-9]+(?:\s+[a-z0-9]+){0,5}(?=\s*(?:[.;,]|$))",
         r"(?i)\bc[o\u00f3]digo\s+(?:mfa|totp|2fa|otp)\s*[:=]\s*"
         r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
@@ -478,6 +482,11 @@ PADROES_SENSIVEIS = [
         r"6[1-9]|7[134579]|8[1-9]|9[1-9])(?:9\d{4}|[2-5]\d{3})[-. ]\d{4}\b",
         r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
         r"6[1-9]|7[134579]|8[1-9]|9[1-9])9[ .-]\d{4}[-. ]\d{4}\b",
+        # Revisao lote 75: 9 separado apos DDD espacado/pontuado
+        # idem, inclusive assinante continuo.
+        r"(?<!\d)(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|"
+        r"6[1-9]|7[134579]|8[1-9]|9[1-9])[ .-]9[ .-]"
+        r"(?:\d{4}[-. ]\d{4}|\d{8})(?!\d)",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
@@ -594,16 +603,62 @@ def _contem_documento(texto):
         r"[ \t]*(?:(?:[^\w\s]|_)[ \t]*)*"
         r"(?:[A-Za-z][ \t]*(?:(?:[^\w\s]|_)[ \t]*)*)?"
     )
+
+    def _letra_solta_valida(indice, seguinte, cruzou_espaco):
+        # Revisao lote 75 (CI qualidade vermelho): letra solta
+        # juntava grupos sem relacao ate fechar digito
+        # verificador/Luhn por acaso -- versao/hash seguido de
+        # data e enumeracao de PRs com "e". Letra solta so conta
+        # sem cruzar espaco sem letra no caminho e fora de token
+        # com corrida de letras entre digitos (hash/versao);
+        # palavra-prefixo/sufixo do token nao bloqueia.
+        if cruzou_espaco:
+            return False
+        inicio, fim = grupos[indice][1], grupos[seguinte][2]
+        while inicio > 0 and texto[inicio - 1].isalnum():
+            inicio -= 1
+        while fim < len(texto) and texto[fim].isalnum():
+            fim += 1
+        token = texto[inicio:fim]
+        return not re.search(r"\d[A-Za-z]{2,}\d", token)
+
     for indice in range(len(grupos)):
         digitos = ""
+        usou_letra = False
+        cruzou_espaco = False
         for seguinte in range(indice, len(grupos)):
             if seguinte > indice:
                 vao = texto[grupos[seguinte - 1][2]:grupos[seguinte][1]]
                 if not separacao.fullmatch(vao):
                     break
+                letras = re.findall(r"[A-Za-z]", vao)
+                if letras:
+                    # "a"/"e"/"o" espacado e palavra da prosa
+                    # (enumeracao), nao separador de identificador.
+                    if (
+                        letras[0].lower() in "aeo"
+                        and vao[:1].isspace()
+                        and vao[-1:].isspace()
+                    ):
+                        break
+                    # Letra com espaco e pontuacao no vao e
+                    # fronteira de prosa (sufixo de versao antes
+                    # de data entre parenteses), nao separador.
+                    if any(c.isspace() for c in vao) and any(
+                        not c.isalnum() and not c.isspace()
+                        for c in vao
+                    ):
+                        break
+                    usou_letra = True
+                elif any(c.isspace() for c in vao):
+                    cruzou_espaco = True
             digitos += grupos[seguinte][0]
             if len(digitos) > 19:
                 break
+            if usou_letra and not _letra_solta_valida(
+                indice, seguinte, cruzou_espaco
+            ):
+                continue
             if len(digitos) == 11 and _documento_valido(
                 digitos, pesos_cpf
             ):
