@@ -87,7 +87,7 @@ tarefas:
       permanecem conforme evidências A2-2026-006/007, sem nova alteração.
       Restante somente A2 de Samuel: B-09 nas oito branches, intenção
       individual de acestep-runpod/percept-drive/pub-policy/tek-token e
-      credencial de leitura para alertas no workflow. Evidência
+      credencial de leitura para alertas no workflow. Lacuna adicional: amostragem de logs/artefatos (1 por repositório) não prova ausência absoluta; inspeção integral de conteúdo real não foi feita por proibição expressa desta rodada. Dono Samuel para decisão de escopo futuro/ajuste formal do critério. Evidência
       docs/evidencias/vtx-302-watchdog-reconciliacao-2026-12-18.md;
       seção 20 do relatório atualizada. Reuso declarado: script e
       workflow existentes, testes e evidências anteriores; nenhum
