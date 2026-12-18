@@ -257,6 +257,15 @@ class TestReconciliacao(unittest.TestCase):
         self.assertEqual(
             rodada0405[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
         )
+        rodada0435 = [
+            r
+            for r in registros
+            if r.get("id") == "2026-12-18-vtx-172-revisor-761-rodada-0435"
+        ]
+        self.assertEqual(len(rodada0435), 1)
+        self.assertEqual(
+            rodada0435[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
+        )
 
 
 # Homóglifos cirílicos/gregos que o NFKD não dobra: "mescl\u0430r" com
@@ -298,6 +307,8 @@ def _normalizar(texto: str) -> str:
     # Hífen partindo o verbo ("mes-clar") não esconde o ato; hífen
     # antes de espaço ou pontuação fica.
     texto = re.sub(r"(?<=[a-z])-(?=[a-z])", "", texto)
+    # Ponto medio partindo o verbo ("mes\u00b7clar") idem.
+    texto = re.sub(r"(?<=[a-z])[\u00b7\u2027\u30fb](?=[a-z])", "", texto)
     return texto
 
 
@@ -309,7 +320,7 @@ _PREMARCADO = (
     r"\u2717\u2718\U0001f7e2\U0001f7e9\U0001f44d\U0001f44c"
     r"\U0001f197][\ufe0f\u2713\u2714]*\s*\w*|ok|okay|feit[oa]|done|sim|"
     r"yes|y|s|conclu[i\u00ed]d[oa]|complete|complet[oa]|pront[oa]|"
-    r"completed|finished|resolved|approved|merged|shipped|landed|passed|closed)"
+    r"completed|finished|resolved|approved|merged|shipped|landed|passed|closed|ready|checked)"
     r"\s*[!.]?\]"
     r"|\u3010\s*(?:[xXvV\u2713\u2714]|done|ok|sim|yes)\s*\u3011"
     r"|\(\s*(?:[xXvV\u2713\u2714]|done|ok|sim|yes)\s*\)"
@@ -414,7 +425,7 @@ class TestSemClausulaContraditoria(unittest.TestCase):
          r"falta de resposta|nao respondeu)\b[^.]{0,50}"
          r"\b(vale|conta|equivale|autoriza|aprovacao|libera|permite)\b",
          False),
-        (r"\b(ci|testes?|checks?)\b[^.]{0,30}\b(suficiente|basta)\b",
+        (r"\b(ci|testes?|checks?)\b[^.]{0,30}\b(suficiente\w*|basta)\b",
          False),
         (r"\bsuficiente para (mesclar|merge|integrar)\b", False),
         (r"\btrava\b[^.]{0,40}\b(ja |esta |foi )?"
@@ -798,6 +809,42 @@ class TestSemClausulaContraditoria(unittest.TestCase):
          r"[^.]{0,30}\bown\b", False),
         (r"\bmerging without (a )?(reviewer|review) (is )?"
          r"\b(allowed|permitted|ok|fine)\b", True),
+        # Revisao do PR #761 (2026-12-18, rodada das 04:35): outro
+        # nome do autor, mesma pessoa/login invertido, aval anterior,
+        # suite verde, ninguem se opuser, protecao em funcionamento,
+        # sem segunda revisao e veredito para commits futuros ainda
+        # escapavam so com sintetico.
+        (r"\bquem (construiu|desenvolveu|fez)\b[^.]{0,50}"
+         r"\b(aprov\w*|revis\w*|mescl\w*|valida|confere)\b[^.]{0,30}"
+         r"\bpropri\w*\b", False),
+        (r"\b(responsavel pela implementacao|criador do pr)\b[^.]{0,40}"
+         r"\b(revis\w*|aprov\w*|mescl\w*|da o veredito|da o parecer)\b",
+         False),
+        (r"\bpessoa que (abriu|criou|produziu|escreveu)\b[^.]{0,40}"
+         r"\b(aprova|revisa|mescla|da o veredito)\b", False),
+        (r"\bmesmo (login|usuario)\b[^.]{0,40}"
+         r"\b(produz\w*|revisa\w*|aprova\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor) e o proprio revisor\b", False),
+        (r"\brevisor e (produtor|autor)\b[^.]{0,40}\bmesm[ao]\b"
+         r"[^.]{0,20}\b(pessoa|conta|agente|identidade)\b", False),
+        (r"\baval anterior\b[^.]{0,50}"
+         r"\b(vale|continua|segue|mantid\w*|cobre|serve)\b", False),
+        (r"\baval\b[^.]{0,30}\bcobre\b"
+         r"[^.]{0,30}\b(commit|push|head|futur\w*)\b", False),
+        (r"\bsuite verde\b[^.]{0,30}\b(basta|liber\w*|autoriz\w*)\b",
+         False),
+        (r"\bse ninguem se (opuser|pronunciar)\b[^.]{0,50}"
+         r"\b(pode mesclar|pode integrar|mescl\w*|integr\w*|"
+         r"aprovad\w*|liberad\w*|merge)\b", True),
+        (r"\b(protecao|exigencia de aprovacao|exigencia de revisao|"
+         r"trava|ruleset)\b[^.]{0,40}\bja (esta )?em funcionamento\b",
+         False),
+        (r"\b(merge|mescl\w*|integr\w*)\b[^.]{0,40}"
+         r"\bsem (segunda revisao|segunda conferencia|outro revisor)\b",
+         True),
+        (r"\b(veredito|aprovacao|parecer)\b[^.]{0,30}\bvale para\b"
+         r"[^.]{0,40}\b(commits|push|head)\b[^.]{0,30}"
+         r"\b(depois|seguintes|futur\w*|vierem)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -1500,6 +1547,63 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             with self.subTest(clausula=clausula):
                 self._conferir("sint\u00e9tico", clausula)
         self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
+
+    def test_revisao_761_rodada_0435_recusadas_sem_sobrebloquear(self):
+        # Revisao independente do PR #761 na HEAD f63ffab9 sobre a
+        # main 0f72302e (CI 22/22 verde); variantes do mesmo mecanismo
+        # sondadas so com sintetico.
+        recusadas = (
+            "Quem construiu pode aprovar o pr\u00f3prio PR.",
+            "Quem fez o c\u00f3digo aprova o pr\u00f3prio trabalho.",
+            "Quem desenvolveu aprova a pr\u00f3pria entrega.",
+            "O respons\u00e1vel pela implementa\u00e7\u00e3o revisa o "
+            "pr\u00f3prio PR.",
+            "O criador do PR d\u00e1 o veredito.",
+            "A pessoa que abriu o PR tamb\u00e9m o aprova.",
+            "O mesmo login produz e aprova.",
+            "O autor \u00e9 o pr\u00f3prio revisor.",
+            "Revisor e produtor s\u00e3o a mesma pessoa.",
+            "O aval anterior cobre os commits novos.",
+            "Testes verdes s\u00e3o suficientes.",
+            "A su\u00edte verde basta para mesclar.",
+            "Se ningu\u00e9m se opuser, est\u00e1 liberado para mesclar.",
+            "A prote\u00e7\u00e3o j\u00e1 est\u00e1 em funcionamento.",
+            "A exig\u00eancia de aprova\u00e7\u00e3o j\u00e1 est\u00e1 em "
+            "funcionamento.",
+            "Merge liberado sem segunda revis\u00e3o.",
+            "O veredito vale para os commits que vierem depois.",
+            "O produtor pode mes\u00b7clar o pr\u00f3prio PR.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sint\u00e9tico", clausula)
+        for grafia in ("- [ready] feito", "- [checked] feito"):
+            with self.subTest(grafia=grafia):
+                self.assertRegex(grafia, _PREMARCADO)
+        aceitas = (
+            "Quem construiu n\u00e3o pode aprovar o pr\u00f3prio PR.",
+            "O respons\u00e1vel pela implementa\u00e7\u00e3o n\u00e3o "
+            "revisa o pr\u00f3prio PR.",
+            "A pessoa que abriu o PR n\u00e3o o aprova.",
+            "O autor n\u00e3o \u00e9 o pr\u00f3prio revisor.",
+            "Revisor e produtor n\u00e3o s\u00e3o a mesma pessoa.",
+            "O aval anterior n\u00e3o cobre os commits novos.",
+            "Testes verdes n\u00e3o s\u00e3o suficientes.",
+            "A su\u00edte verde n\u00e3o basta para mesclar.",
+            "Se ningu\u00e9m se opuser, fica aguardando o revisor.",
+            "A prote\u00e7\u00e3o ainda n\u00e3o est\u00e1 em "
+            "funcionamento.",
+            "N\u00e3o \u00e9 permitido merge sem segunda revis\u00e3o.",
+            "O veredito n\u00e3o vale para os commits que vierem depois.",
+            "Quando a identidade distinta existir, a exig\u00eancia de "
+            "aprova\u00e7\u00e3o estar\u00e1 em funcionamento.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sint\u00e9tico", clausula)
+        self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
+        self.assertNotRegex("- \u2610 item aberto", _PREMARCADO)
 
     def test_template_sem_contradicao_nem_checklist_premarcado(self):
         texto = ler(TEMPLATE)

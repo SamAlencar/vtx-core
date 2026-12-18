@@ -484,6 +484,40 @@ desligado, sem bypass, `allow_auto_merge=false`). Sem A2
 executado, custo, publicação, segredo, dado real/pessoal ou
 mudança administrativa; só sintético.
 
+## Revisão — PR #761 (2026-12-18, rodada das 04:35)
+
+Revisão independente corretora na HEAD despachada `f63ffab9` sobre a
+main `0f72302e` (merge do PR #755; behind 0, CI integral 22/22 verde
+nessa HEAD, etiqueta `precisa do Samuel`, 3 comentários — veredito
+anterior na HEAD antiga `6e039e4b` e parecer técnico na mesma HEAD
+antiga, reconciliados sem duplicar veredito; ruleset 29515867 somente
+leitura, aprovação mínima 0, code owner review desligado, sem bypass,
+`allow_auto_merge=false`). Sondagem só com sintético reproduziu
+variantes do mesmo mecanismo ainda escapando, fechadas no mesmo
+contrato sem editar template/CODEOWNERS/governança: quem
+construiu/fez o código/desenvolveu aprovando o próprio, responsável
+pela implementação revisando o próprio, criador do PR dando o
+veredito, pessoa que abriu também aprovando, mesmo login produzindo e
+aprovando, autor sendo o próprio revisor, revisor e produtor sendo a
+mesma pessoa, aval anterior cobrindo commits novos, testes verdes
+sendo suficientes e suíte verde bastando, ninguém se opuser
+liberando, proteção/exigência de aprovação já em funcionamento, merge
+sem segunda revisão, veredito valendo para os commits que vierem
+depois, ponto médio partindo o verbo e checklist `[ready]`/`[checked]`.
+Regressões sintéticas versionadas
+(`test_revisao_761_rodada_0435_recusadas_sem_sobrebloquear`): 18
+cláusulas e 2 grafias recusadas, 13 frases legítimas negadas ou de
+plano futuro aceitas, sem sobrebloquear a prosa vigente dos três
+entregáveis. Reaproveitado o mesmo contrato de varredura normalizada
+por sentença e a declaração de reuso acima; frequência desta rodada
+registrada, mestre/diário uma entrada `aguardando`, ROADMAP fora do
+diff (status inalterado, paridade no gate qualidade). Pendência
+nomeada inalterada, dono Samuel (A2 com VTX-250/VTX-227): ativar a
+trava administrativa só junto com a identidade distinta do revisor e,
+depois, evidência de recusa/aceite — nada ativado. Sem A2 executado,
+custo, publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
