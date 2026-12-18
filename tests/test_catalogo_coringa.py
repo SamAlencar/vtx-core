@@ -747,6 +747,153 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Lote 74 (18/12/2026; follow-up do lote 73 mesclado no
+        # PR #755): variantes do mesmo mecanismo ainda escapavam
+        # -- campo de codigo de verificacao/recuperacao/seguranca,
+        # PIN/OTP por id/numero/valor, CVV/CVC, numero de cartao e
+        # frase de recuperacao; atribuicao equivalente e esquema
+        # ApiKey; formato de outro provedor; webhook com segmento
+        # opaco partido por ponto; codigo de autorizacao em query;
+        # telefone com DDD formatado sem parenteses/pais; e-mail
+        # (arroba)/(ponto); identificador com separador "z".
+        for valor in (
+            "z".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            {"config": {"pin_" + "number": opaco}},
+            {"config": {"pin_" + "id": opaco}},
+            {"config": {"mfa_" + "code": opaco}},
+            {"config": {"verification_" + "code": opaco}},
+            {"config": {"recovery_" + "code": opaco}},
+            {"config": {"backup_" + "codes": opaco}},
+            {"config": {"security_" + "code": opaco}},
+            {"config": {"cv" + "v": opaco}},
+            {"config": {"card_" + "number": opaco}},
+            {"config": {"recovery_" + "phrase": opaco}},
+            {"config": {"seed_" + "phrase": opaco}},
+            {"config": {"otp_" + "id": opaco}},
+            "verification_" + "code = 482910",
+            "recovery_" + "code: " + amostra,
+            "mfa_" + "code=482910",
+            "pin_" + "code = 4829",
+            "otp_" + "code = 482910",
+            "cv" + "v: 123",
+            "security_" + "code = 1234",
+            "card_" + "number = 4111 1111 1117 1111",
+            "Authori" + "zation: ApiKey " + amostra,
+            "sb" + "p_" + amostra + amostra,
+            "sb_" + "secret_" + amostra + amostra,
+            "gs" + "k_" + amostra + amostra,
+            "xa" + "i-" + amostra + amostra,
+            "r" + "8_" + amostra + amostra,
+            "pp" + "lx-" + amostra + amostra,
+            "https://example.invalid/web" + "hook/"
+            + "abc12345.def67890",
+            "https://example.invalid/callback?co" + "de="
+            + amostra + "5678",
+            "11 98765-" + "4321",
+            "11 3456-" + "7890",
+            "contato (arroba) exemplo (ponto) com",
+            "contato[arroba]exemplo[ponto]com",
+            # Continuacao do lote 74: rotulo espacado PT/EN,
+            # authenticator/sms/one-time, CVV2, frase entre
+            # aspas, query otp, webhook com ~ e telefone com
+            # espaco sao o mesmo mecanismo.
+            "verification " + "code: 123456",
+            "c\u00f3digo de verifica\u00e7\u00e3o: 123456",
+            "authenticator_" + "code: 123456",
+            "one_time_" + "code = 123456",
+            "sms_" + "code: 123456",
+            "cv" + "v2: 123",
+            "seed " + "phrase: 'alfa beta gama delta'",
+            "https://example.invalid/cb?ot" + "p="
+            + amostra + "5678",
+            "https://example.invalid/web" + "hook/"
+            + "abc12345~def67890",
+            "11 98765 " + "4321",
+            {"oneTime" + "Code": "123456"},
+            {"authenticator_" + "code": "123456"},
+            # Revisao do lote 74: codigo de acesso, "one time
+            # code" espacado, 2FA, PIN composto, chave de
+            # recuperacao, CVV entre aspas, frase PT entre
+            # aspas, query auth_code, webhook com "+" e
+            # telefone com ponto/hifen apos o DDD.
+            "c\u00f3digo de acesso: 123456",
+            "one time " + "code: 123456",
+            "2fa_" + "code: 123456",
+            "security_" + "pin: 1234",
+            {"security_" + "pin": "1234"},
+            {"access_" + "pin": "1234"},
+            {"verification_" + "pin": "1234"},
+            {"recovery_" + "key": amostra},
+            {"2fa_" + "code": "123456"},
+            "cv" + "v = '123'",
+            "frase de recupera\u00e7\u00e3o: "
+            "'alfa beta gama delta'",
+            "https://example.invalid/cb?auth_" + "code="
+            + amostra + "5678",
+            "https://example.invalid/web" + "hook/"
+            + "abc12345+def67890",
+            "11.98765-" + "4321",
+            "11-98765-" + "4321",
+            # Revisao pos-770: login/confirmacao, PIN de
+            # auth/sms/cartao, two-factor, palavras-semente,
+            # passcode rotulado/em query e pin_code_value.
+            {"login_" + "code": "123456"},
+            {"confirm_" + "code": "123456"},
+            {"confirmation_" + "code": "123456"},
+            {"auth_" + "pin": "1234"},
+            {"sms_" + "pin": "1234"},
+            {"card_" + "pin": "1234"},
+            {"two_factor_" + "code": "123456"},
+            {"seed_" + "words": "alfa beta gama"},
+            {"wallet_" + "seed": "alfa beta gama"},
+            {"pin_code_" + "value": "1234"},
+            "pass" + "code: 123456",
+            "login " + "code: 123456",
+            "confirmation " + "code: 123456",
+            "c\u00f3digo de confirma\u00e7\u00e3o: 123456",
+            "https://example.invalid/cb?pass" + "code="
+            + amostra + "5678",
+            # Revisao pos-756: access/auth/two-factor code em
+            # campo, rotulo e query; mnemonic, palavras/frase de
+            # recuperacao/backup e PIN de login/confirmacao.
+            {"access_" + "code": "123456"},
+            {"mnemonic": "alfa beta gama delta"},
+            {"recovery_" + "words": "alfa beta gama"},
+            {"backup_" + "phrase": "alfa beta gama"},
+            {"login_" + "pin": "1234"},
+            {"confirm_" + "pin": "1234"},
+            {"two_factor_" + "pin": "1234"},
+            {"wallet_seed_" + "phrase": "alfa beta gama"},
+            "access " + "code: 123456",
+            "auth " + "code: 123456",
+            "two-factor " + "code: 123456",
+            "recovery " + "words: 'alfa beta gama delta'",
+            "seed " + "words: 'alfa beta gama delta'",
+            "https://example.invalid/cb?access_" + "code="
+            + amostra + "5678",
+            "https://example.invalid/cb?two_factor_" + "code="
+            + amostra + "5678",
+            # Revisao rodada 09:50: PIN de otp/totp/authenticator/
+            # carteira/banco, resposta de seguranca/recuperacao,
+            # passcode de login, rotulos PT e query numerica.
+            {"otp_" + "pin": "1234"},
+            {"totp_" + "pin": "1234"},
+            {"authenticator_" + "pin": "1234"},
+            {"wallet_" + "pin": "1234"},
+            {"bank_" + "pin": "1234"},
+            {"security_" + "answer": "alfa beta"},
+            {"recovery_" + "answer": "alfa beta"},
+            {"login_" + "passcode": "123456"},
+            "otp " + "pin: 1234",
+            "login " + "passcode: 123456",
+            "security " + "answer: 'alfa beta'",
+            "c\u00f3digo MFA: 123456",
+            "PIN de acesso: 1234",
+            "https://example.invalid/cb?pin=" + "1234",
+            "https://example.invalid/cb?mfa=" + "123456",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -786,6 +933,45 @@ class TestCatalogoCoringa(unittest.TestCase):
             "https://example.invalid/webhook/"
             + "/".join("seg" + str(i) for i in range(12))
             + "/configuracao",
+            "versao 1z2z3 do documento",
+            "verification_" + "code: etapa2 do fluxo",
+            "recovery_" + "code: documentado no cofre",
+            "cv" + "v: obrigatorio no checkout",
+            "card_" + "number: exemplo mascarado",
+            "https://example.invalid/webhook/assinatura.v2",
+            "https://example.invalid/webhook/config-v2.final",
+            "https://example.invalid/callback?code=promocao2026",
+            "recovery: procedimento documentado",
+            "codigo de verificacao: documentado no cofre",
+            "recovery phrase: documentada no cofre",
+            "https://example.invalid/webhook/assinatura~v2",
+            "https://example.invalid/cb?otp=promocao2026",
+            {"config": {"client_id": "exemplo",
+                        "card_count": 3,
+                        "verification_count": 2}},
+            "codigo de acesso: documentado no cofre",
+            "one time code: etapa do fluxo",
+            "security pin: obrigatorio no login",
+            "frase de recuperacao: documentada no cofre",
+            "https://example.invalid/webhook/assinatura+v2",
+            {"config": {"pin_count": 2,
+                        "security_pin_count": 1}},
+            "pass" + "code: obrigatorio no login",
+            "login code: etapa do fluxo",
+            "access code: etapa do fluxo",
+            "auth code: documentado no cofre",
+            "two-factor code: obrigatorio no login",
+            "recovery words: documentadas no cofre",
+            {"config": {"access_code_count": 2,
+                        "mnemonic_count": 1,
+                        "login_pin_count": 1}},
+            {"config": {"login_count": 2, "totp_enabled": True}},
+            {"config": {"otp_pin_count": 1, "wallet_pin_count": 1,
+                        "security_answer_count": 1}},
+            "security answer: documentada no cofre",
+            "codigo MFA: pendente de configuracao",
+            "PIN de acesso: obrigatorio no login",
+            "https://example.invalid/cb?pin=12",
             {
                 "config": {
                     "pin": "1.2.3",
