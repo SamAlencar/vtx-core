@@ -1,0 +1,123 @@
+# VTX-227 — bloqueio com qualificador, sinal malformado e instante futuro (parcial nomeada)
+
+Data: 2026-12-18. Base/main da auditoria:
+`387cbe70940150247e211fa2016f96f30c6dc52e`. Abertos ao despachar, em
+áreas disjuntas e não tocados: PRs #733 (VTX-081), #735 (VTX-154) e
+#742 (VTX-251); frentes do ChatGPT VTX-091/187/302/118/162/285 não
+duplicadas. PR anterior da tarefa, #723, já mesclado.
+
+## Aceite do mestre e reverificação
+
+Dar ao revisor uma identidade própria (conta GitHub ou GitHub App) e
+fazer `scripts/mesclar_pr.sh` aceitar o veredito só dessa identidade:
+comentário no formato de veredito publicado por outra identidade é
+recusado; o veredito da identidade do revisor na HEAD exata é aceito.
+
+Reverificado pela API na main acima: mestre `em andamento`, entregável
+`scripts/mesclar_pr.sh`, depende de VTX-214; diário de 2026-12-17 com
+uma entrada VTX-227 `em andamento`; ROADMAP lista a tarefa; nenhuma
+decisão de ativação em `backlog/decisoes.yaml`. Ruleset `29515867`
+reverificado somente-leitura: ativo em `refs/heads/main`, sem bypass,
+`allow_auto_merge=false`, `required_approving_review_count=0`,
+`require_code_owner_review=false` e checks obrigatórios `unittest`,
+`lint-python`, `qualidade` e `ci-required`. Nenhuma configuração foi
+alterada, nenhuma conta foi criada.
+
+## Lacunas fail-open encontradas por sondagem sintética
+
+Sobre o portão mesclado, só com casos sintéticos (stub de `gh`, sem
+rede nem conta real), liberavam o merge atrás de aprovação anterior:
+
+- **Bloqueio com qualificador era ignorado:** `Veredito final:`,
+  `Veredito (final):`, `Veredito do revisor:`, plural `Vereditos:` e
+  fechamento de negrito `**Veredito**:` não casavam o reconhecimento
+  de bloqueio. Acento precomposto (`Veredíto:`) e invisível novo
+  partindo a palavra (caractere tag, braille em branco) também
+  escondiam o sinal. De quebra, a classe do separador casava por
+  acidente letras como `u` e dígitos (faixa acidental dos travessões
+  multibyte na classe), e o travessão como separador não casava de
+  verdade.
+- **Sinal malformado sumia da fila:** comentário de bloqueio com
+  `user` nulo, review `CHANGES_REQUESTED` com `user` nulo, review
+  `COMMENTED` com estado em caixa variante e review `APPROVED` com
+  corpo não-texto eram descartados em silêncio; a aprovação anterior
+  liberava sozinha.
+- **Instante futuro vencia o bloqueio:** aprovação (comentário ou
+  review formal) datada de 9998 ordenava depois de qualquer bloqueio
+  real. Bloqueio com `updated_at` anterior à criação ordenava antes
+  da aprovação e sumia.
+- **Etiqueta e login em outra grafia:** etiqueta sensível com acento
+  combinante, pontuação final ou hífen não exigia o aval delegado;
+  autor com espaço no login parecia outra pessoa para a conferência
+  de produtor.
+
+## Correção entregue
+
+- **Bloqueio com qualificador:** o reconhecimento aceita plural,
+  fechamento de negrito/HTML, qualificador entre parênteses ou até
+  três palavras antes do separador obrigatório; normalização ganha
+  acento precomposto, tag, braille e travessão virando hífen, e a
+  classe do separador fica só ASCII. Sem sobrebloquear prosa que só
+  menciona o veredito (`O veredito anterior foi discutido...`),
+  bloqueio só de HEAD antiga com qualificador nem aprovação legítima.
+  A liberação segue exigindo a primeira linha exata.
+- **Sinal malformado nunca some:** comentário/review com identidade
+  ausente ou malformada, estado de review fora do conjunto da API ou
+  corpo não-texto entra na fila como recusa nomeada no seu instante
+  (aprovação válida posterior ainda pode superar); `DISMISSED` e
+  `PENDING` seguem fora, e comentário comum sem sinal não bloqueia.
+- **Instante íntegro:** instante válido exige data real, não futura
+  (margem de um dia) e não anterior à era do GitHub; cronologia
+  invertida de comentário vale pelo instante maior.
+- **Etiqueta e login íntegros:** etiqueta sensível normalizada com
+  combinante, acento, pontuação e hífen/underscore; login de autor e
+  executor conferido no formato do GitHub.
+- Documentação alinhada em `AGENTS.md` e em
+  `knowledge/processos/porta-para-producao.md` §1.
+
+## Evidência e limites declarados
+
+- `tests/test_mesclar_pr.py`: 4 testes novos com stub de `gh`
+  (qualificador e grafias sem sobrebloquear prosa/HEAD antiga; sinal
+  malformado; instante futuro e cronologia invertida; etiqueta
+  variante e login malformado), totalizando 61 testes no arquivo.
+- Suíte do arquivo executada localmente pelo produtor: 61/61 verdes.
+  Ruff indisponível no ambiente local (declarado;
+  `lint-python` do CI na HEAD exata é o portão) e suíte completa só
+  no CI.
+- ROADMAP regenerado pelo gerador oficial (base 18/12/2026, 37
+  pendentes; status, título e entregável da VTX-227 inalterados).
+  ROADMAP nunca editado à mão.
+- O script mantém o modo executável; a escrita é por lote da API com
+  modo `100755` declarado e o diff do PR deve ser conferido na
+  revisão.
+
+## Declaração de reuso
+
+Reusado sem duplicar: allowlist, modo de ativação, fila de vereditos,
+`bloqueio_no_corpo`, stub de `gh` e fixture de checks das entregas
+anteriores da VTX-227, roteiro de ativação de
+`porta-para-producao.md` §3, retrato de checks obrigatórios do
+ruleset reverificado na VTX-250, esquema de frequência de acesso e
+gerador oficial do ROADMAP. Esta entrega não edita governança,
+CODEOWNERS, template de PR nem retrato da proteção, para não duplicar
+VTX-172/250.
+
+## Limite nomeado — por que segue parcial
+
+Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma
+credencial foi gerada e nenhuma variável foi configurada em ambiente
+real: isso é decisão A2/conta de Samuel, junto com ligar aprovação
+obrigatória e revisão de dono no ruleset (VTX-172/VTX-250). A VTX-227
+permanece `em andamento` (parcial nomeada), não concluída. Fechamento
+exige, na ordem do roteiro: Samuel criar/configurar a identidade,
+definir `VTX_REVISOR_LOGINS` e `VTX_EXIGIR_IDENTIDADE_REVISOR=1` no
+ambiente do verificador, registrar evidência real de veredito aceito
+dessa identidade e de outra recusada na HEAD exata e só depois a trava
+do ruleset.
+
+Sem A2 executado, custo, conta nova, segredo, dado pessoal ou real,
+publicação ou mudança administrativa; só sintético. Classe sensível
+(portão de merge e regra de processo): etiqueta `precisa do Samuel`.
+Produtor não mescla nem revisa o próprio PR; merge só após CI verde e
+veredito independente na HEAD final exata.

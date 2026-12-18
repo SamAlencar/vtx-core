@@ -19,7 +19,11 @@
 # trocar o texto mantendo a identidade aparente do revisor; veredito novo
 # se publica em comentário novo (bloqueio editado continua bloqueando).
 # O portão só integra SamAlencar/vtx-core, exige os checks obrigatórios do
-# ruleset por nome em pass/SUCCESS e recusa metadado/sinal malformado.
+# ruleset por nome em pass/SUCCESS e recusa metadado/sinal malformado:
+# bloqueio com qualificador/plural/acento precomposto/invisível novo,
+# sinal com identidade/estado/corpo malformados (nunca some da fila),
+# instante futuro ou cronologia invertida e etiqueta sensível em outra
+# grafia também não liberam nem ficam escondidos.
 set -euo pipefail
 
 uso() {
@@ -54,7 +58,7 @@ printf '%s' "$meta" | jq -e '
 estado="$(printf '%s' "$meta" | jq -r '.state')"
 sha="$(printf '%s' "$meta" | jq -r '.headRefOid')"
 url="$(printf '%s' "$meta" | jq -r '.url')"
-sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u0430\u03b1]"; "a") | gsub("[\u0435\u03b5]"; "e") | gsub("[\u043e\u03bf]"; "o") | ascii_downcase | gsub("\\s+"; " ") | gsub("^ | $";"")] | index("precisa do samuel") | if . then "sim" else "nao" end')"
+sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\\x{e0001}\\x{e0020}-\\x{e007f}]"; "") | gsub("[\u0300-\u036f]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u00e0-\u00e5\u00c0-\u00c5\u0430\u03b1]"; "a") | gsub("[\u00e8-\u00eb\u00c8-\u00cb\u0435\u03b5]"; "e") | gsub("[\u00ec-\u00ef\u00cc-\u00cf]"; "i") | gsub("[\u00f2-\u00f6\u00d2-\u00d6\u043e\u03bf]"; "o") | gsub("[\u00f9-\u00fc\u00d9-\u00dc]"; "u") | gsub("[\u00e7\u00c7]"; "c") | ascii_downcase | gsub("[-_]"; " ") | gsub("[^a-z0-9 ]"; "") | gsub("\\s+"; " ") | gsub("^ | $";"")] | index("precisa do samuel") | if . then "sim" else "nao" end')"
 base="$(printf '%s' "$meta" | jq -r '.baseRefName // empty')"
 rascunho="$(printf '%s' "$meta" | jq -r '.isDraft // false')"
 autor="$(printf '%s' "$meta" | jq -r '.author.login // empty')"
@@ -64,6 +68,11 @@ executor="$(gh api user --jq .login)"
 [[ "$rascunho" != "true" ]] || precisa "PR #$PR está em rascunho (draft); recuso o merge."
 [[ "$base" == "main" ]] || precisa "PR #$PR não tem a main como base (base=$base); este portão só integra na main."
 [[ -n "$autor" && -n "$executor" ]] || precisa "não consegui identificar o autor do PR e o usuário GitHub autenticado."
+# Login malformado (espaço/invisível/caixa estranha) não pode fazer o
+# autor parecer outra pessoa nem o executor parecer o revisor.
+[[ "$autor" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?(\[bot\])?$ \
+   && "$executor" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?(\[bot\])?$ ]] \
+  || precisa "login do autor ou do usuário autenticado malformado; recuso o merge."
 # Login do GitHub não distingue caixa: comparar em minúsculas para o
 # produtor nunca integrar o próprio PR com grafia diferente da conta.
 autor_min="$(printf '%s' "$autor" | tr '[:upper:]' '[:lower:]')"
@@ -225,11 +234,17 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         else $v end
     end;
   def normalizar_sinal:
-    gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "")
+    gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "")
+    | gsub("[\\x{e0001}\\x{e0020}-\\x{e007f}]"; "")
     | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ")
     | gsub("[\u0300-\u036f]"; "")
+    | gsub("[\u00e8-\u00eb]"; "e") | gsub("[\u00c8-\u00cb]"; "E")
+    | gsub("[\u00ec-\u00ef]"; "i") | gsub("[\u00cc-\u00cf]"; "I")
+    | gsub("[\u00f2-\u00f6]"; "o") | gsub("[\u00d2-\u00d6]"; "O")
+    | gsub("[\u0442\u03c4]"; "t") | gsub("[\u0422\u03a4]"; "T")
     | gsub("(?i)&colon;|&#0*58;?|&#x0*3a;?"; ":")
     | gsub("\uff1a"; ":")
+    | gsub("[\u2014\u2013]"; "-")
     | gsub("[\uff21\uff41]"; "A") | gsub("[\uff24\uff44]"; "d")
     | gsub("[\uff25\uff45]"; "e") | gsub("[\uff29\uff49]"; "i")
     | gsub("[\uff2f\uff4f]"; "o") | gsub("[\uff30\uff50]"; "p")
@@ -260,9 +275,17 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         | .[8:] as $depois
         | ($depois | split("\n")) as $linhas
         | (($linhas[0]
-            | capture("^\\s*(?<sep>[:=;\\.\\-\\u2014\\u2013|>]?)"
-                      + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
-                      + "(?<linha>.*)$")) // {sep: "", linha: ""}) as $cabeca
+             | capture("^\\s*(?:s\\b)?[ \\t]*(?:\\*\\*|__|<\\/strong>|<\\/b>)?[ \\t]*"
+                       + "(?:\\([^)\\n]{0,40}\\)[ \\t]*)?"
+                       + "(?:[A-Za-z]+(?:[ \\t]+[A-Za-z]+){0,2}[ \\t]*)?"
+                       + "(?<sep>[:=;.|>-])"
+                       + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
+                       + "(?<linha>.*)$")?)
+            // ($linhas[0]
+                | capture("^\\s*(?<sep>[:=;.|>-]?)"
+                          + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
+                          + "(?<linha>.*)$")?)
+            // {sep: "", linha: ""}) as $cabeca
         | (if ($cabeca.linha | gsub("^\\s+|\\s+$"; "")) == ""
            then ([$linhas[1:3][]
                   | gsub("^\\s*(?:[-*>#]+\\s*)?"; "")
@@ -313,7 +336,11 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
            [($t.m | tonumber) - 1])
       and ($t.hh | tonumber) <= 23
       and ($t.mm | tonumber) <= 59
-      and ($t.ss | tonumber) <= 59;
+      and ($t.ss | tonumber) <= 59
+      # Instante futuro (ou anterior à era do GitHub) ordenaria depois
+      # de qualquer bloqueio real e liberaria sem ordem: recusa.
+      and ((. | fromdateiso8601) >= 1199145600)
+      and ((. | fromdateiso8601) <= (now + 86400));
   def revisor_valido($login):
     ($revisores | length) == 0
     or (($revisores | index($login)) != null and $login != $autor);
@@ -327,17 +354,34 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
     else $login == $executor end;
   [ (to_entries[]
      | .key as $ordem | .value
-     | select(.body and .user.login)
-     | (.user.login | ascii_downcase) as $login
-     | (.body | captura_veredito) as $captura
-     | (.body | bloqueio_no_corpo) as $bloqueio
-     | select(if $bloqueio != null then revisor_valido($login)
-              else liberador_valido($login) end)
+     | (if (.body | type) == "string" then .body else "" end) as $corpo
+     | (if (.user.login | type) == "string"
+        then (.user.login | ascii_downcase) else "" end) as $login
+     | ($corpo | captura_veredito) as $captura
+     | (if (.body | type) != "string"
+        then "Sinal malformado recusado"
+        else ($corpo | bloqueio_no_corpo) end) as $bloqueio
+     # Sinal potencial com identidade ausente/malformada nunca some da
+     # fila: pode ser o bloqueio do revisor com metadado quebrado.
+     | (($login
+         | test("^[a-z0-9]([a-z0-9-]{0,37}[a-z0-9])?(\\[bot\\])?$"))
+        | not) as $identidade_malformada
      | select(($captura | na_head) or $bloqueio != null)
-     | (.created_at // "") as $criado | (.updated_at // "") as $editado
+     | select(if $identidade_malformada then true
+              elif $bloqueio != null then revisor_valido($login)
+              else liberador_valido($login) end)
+     | (if (.created_at | type) == "string" then .created_at else "" end)
+       as $criado
+     | (if (.updated_at | type) == "string" then .updated_at else "" end)
+       as $editado
+     # Cronologia invertida vale pelo instante maior: bloqueio não
+     # ordena antes da aprovação por updated_at anterior à criação.
      | (if ($criado | instante_valido) and ($editado | instante_valido)
-        then $editado else "9999-12-31T23:59:59Z" end) as $tempo
-     | {veredito: (if $bloqueio != null then $bloqueio
+        then ([$criado, $editado] | max)
+        else "9999-12-31T23:59:59Z" end) as $tempo
+     | {veredito: (if $identidade_malformada
+                     then "Sinal com identidade malformada recusado"
+                   elif $bloqueio != null then $bloqueio
                    elif $tempo == "9999-12-31T23:59:59Z"
                      then "Sinal sem instante válido recusado"
                    elif ($captura | texto_veredito | liberador)
@@ -347,16 +391,43 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         login: $login, tempo: $tempo, ordem: $ordem}),
     ($reviews | to_entries[]
      | .key as $ordem | .value
-     | select(.user.login and .commit_id == $sha)
-     | (.user.login | ascii_downcase) as $login
-     | select(revisor_valido($login))
-     | ((.body // "") | captura_veredito) as $captura
-     | ((.body // "") | bloqueio_no_corpo) as $bloqueio
-     | select(((.state == "APPROVED" or .state == "CHANGES_REQUESTED")
-               and ($revisores | length) > 0)
-              or (.state == "COMMENTED" and $bloqueio != null))
-     | {veredito: (if $bloqueio != null then $bloqueio
-                   elif (((.submitted_at // "") | instante_valido) | not)
+     | select(.commit_id == $sha)
+     | (if (.body | type) == "string" then .body else "" end) as $corpo
+     | (if (.user.login | type) == "string"
+        then (.user.login | ascii_downcase) else "" end) as $login
+     | ($corpo | captura_veredito) as $captura
+     | (if (.body | type) != "string" and .body != null
+        then "Sinal malformado recusado"
+        else ($corpo | bloqueio_no_corpo) end) as $bloqueio
+     | (($login
+         | test("^[a-z0-9]([a-z0-9-]{0,37}[a-z0-9])?(\\[bot\\])?$"))
+        | not) as $identidade_malformada
+     # Estado fora do conjunto da API (caixa variante inclusive) na
+     # HEAD é sinal malformado: nunca libera e nunca some da fila.
+     # DISMISSED/PENDING seguem fora, como antes.
+     | ((.state as $estado
+         | ["APPROVED", "CHANGES_REQUESTED", "COMMENTED",
+            "DISMISSED", "PENDING"] | index($estado)) == null)
+       as $estado_malformado
+     | ($estado_malformado
+        or ($identidade_malformada
+            and .state != "DISMISSED" and .state != "PENDING")
+        or ($bloqueio == "Sinal malformado recusado"
+            and .state != "DISMISSED" and .state != "PENDING"))
+       as $sinal_malformado
+     | select($sinal_malformado
+              or (revisor_valido($login)
+                  and (((.state == "APPROVED"
+                         or .state == "CHANGES_REQUESTED")
+                        and ($revisores | length) > 0)
+                       or (.state == "COMMENTED"
+                           and $bloqueio != null))))
+     | (if (.submitted_at | type) == "string" then .submitted_at
+        else "" end) as $enviado
+     | {veredito: (if $sinal_malformado
+                     then "Sinal malformado recusado"
+                   elif $bloqueio != null then $bloqueio
+                   elif (($enviado | instante_valido) | not)
                      then "Sinal sem instante válido recusado"
                    elif .state == "COMMENTED"
                      then ($captura | texto_veredito)
@@ -371,8 +442,8 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                      then "Mudanças necessárias (review formal)"
                    else empty end),
         login: $login,
-        tempo: (if ((.submitted_at // "") | instante_valido)
-                then .submitted_at else "9999-12-31T23:59:59Z" end),
+        tempo: (if ($enviado | instante_valido)
+                then $enviado else "9999-12-31T23:59:59Z" end),
         ordem: (1000000 + $ordem)})
   ] | sort_by([.tempo, .ordem]) as $fila
     | if ($fila | length) == 0 then empty
@@ -390,7 +461,7 @@ if [[ -z "$veredito" ]]; then
   veredito_outra_identidade="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
     --argjson reviews "$reviews_json" '
     ([ .[]
-       | select(.body)
+       | select((.body | type) == "string")
        | (.body | split("\n")[0])
        | capture("^\\*\\*Veredito:\\s*(?<v>[^*]+)\\*\\*[^\\n]*HEAD[ `]*`(?<h>[0-9a-f]{7,40})`")?
        | select(. and (.h as $h | $sha | startswith($h)))

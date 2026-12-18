@@ -1320,5 +1320,198 @@ class TestMesclarPr(unittest.TestCase):
                 self.assertIn("aval do Samuel delegado", r.stderr)
 
 
+    def test_bloqueio_com_qualificador_e_outras_grafias_nao_some(self) -> None:
+        # Qualificador/plural/fechamento de negrito entre a palavra e o
+        # separador, acento precomposto e invisível novo (tag, braille)
+        # escondiam o bloqueio atrás de aprovação anterior.
+        aprovado = _comentario("Aprovado", tempo="2026-12-17T02:00:00Z")
+        for corpo in (
+            f"Veredito final: Mudanças necessárias (HEAD `{CURTO}`)",
+            "Veredito (final): Mudanças necessárias",
+            "Veredito do revisor: Reprovado",
+            "Vereditos: Mudanças necessárias",
+            "**Veredito**: Mudanças necessárias",
+            "Veredíto: Mudanças necessárias",
+            "Vered\U000e0069ito: Mudanças necessárias",
+            "Vered\u2800ito: Mudanças necessárias",
+            "Veredito — Mudanças necessárias",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+        # Sem sobrebloquear: prosa que só menciona o veredito e bloqueio
+        # só de HEAD antiga com qualificador não seguram a aprovação.
+        for corpo in (
+            "O veredito anterior foi discutido e o plano segue.",
+            "Veredito final: Mudanças necessárias (HEAD `0000000`)",
+        ):
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[],
+                    comments=[aprovado, _comentario_corpo(corpo)],
+                )
+                r = _rodar(d)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((d / "merged").exists())
+
+    def test_sinal_malformado_nao_some_da_fila(self) -> None:
+        # Identidade ausente, estado em caixa variante e corpo não-texto
+        # faziam o sinal sumir e a aprovação anterior liberar sozinha.
+        aprovado = _comentario("Aprovado", tempo="2026-12-17T02:00:00Z")
+        casos = [
+            (
+                [aprovado, {
+                    "body": f"**Veredito: Mudanças necessárias** (HEAD `{CURTO}`)",
+                    "user": None,
+                    "created_at": "2026-12-17T03:00:00Z",
+                    "updated_at": "2026-12-17T03:00:00Z",
+                }],
+                [],
+            ),
+            (
+                [aprovado],
+                [{
+                    "state": "CHANGES_REQUESTED",
+                    "body": "",
+                    "commit_id": SHA,
+                    "submitted_at": "2026-12-17T03:00:00Z",
+                    "user": None,
+                }],
+            ),
+            (
+                [aprovado],
+                [_review(
+                    "commented",
+                    corpo=f"**Veredito: Mudanças necessárias** (HEAD `{CURTO}`)",
+                )],
+            ),
+            (
+                [],
+                [{
+                    "state": "APPROVED",
+                    "body": 123,
+                    "commit_id": SHA,
+                    "submitted_at": "2026-12-17T03:00:00Z",
+                    "user": {"login": "revisor-ia"},
+                }],
+            ),
+        ]
+        for comentarios, reviews in casos:
+            with self.subTest(reviews=reviews), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[],
+                    comments=comentarios,
+                    reviews=reviews,
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("malformad", r.stderr)
+
+    def test_instante_futuro_e_cronologia_invertida_nao_liberam(self) -> None:
+        # Aprovação com instante futuro ordenava depois de qualquer
+        # bloqueio; bloqueio com updated_at anterior à criação ordenava
+        # antes da aprovação e sumia.
+        bloqueio = _comentario(
+            "Mudanças necessárias", tempo="2026-12-17T03:00:00Z"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_OK,
+                labels=[],
+                comments=[
+                    bloqueio,
+                    _comentario("Aprovado", tempo="9998-01-01T00:00:00Z"),
+                ],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_OK,
+                labels=[],
+                comments=[bloqueio],
+                reviews=[_review("APPROVED", tempo="9998-01-01T00:00:00Z")],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_OK,
+                labels=[],
+                comments=[
+                    _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
+                    {
+                        "body": (
+                            f"**Veredito: Mudanças necessárias** "
+                            f"(HEAD `{CURTO}`)"
+                        ),
+                        "user": {"login": "revisor-ia"},
+                        "created_at": "2026-12-17T03:00:00Z",
+                        "updated_at": "2026-12-17T01:00:00Z",
+                    },
+                ],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+
+    def test_etiqueta_variante_e_login_malformado_recusam(self) -> None:
+        # Etiqueta sensível com combinante, pontuação ou hífen não
+        # exigia o aval delegado; autor com espaço no login parecia
+        # outra pessoa para o portão.
+        for etiqueta in (
+            "pre\u0301cisa do Samuel",
+            "precisa do Samuel!",
+            "precisa-do-Samuel",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_OK,
+                labels=[],
+                comments=[_comentario("Aprovado")],
+                autor="verificador ",
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("malformado", r.stderr)
+
 if __name__ == "__main__":
     unittest.main()
