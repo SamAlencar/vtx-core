@@ -645,6 +645,42 @@ tarefas:
       validação hospedada. Sem A2 executada, custo, publicação,
       segredo, dado real/pessoal ou mudança administrativa. Produtor
       não mescla nem revisa o próprio PR.
+      Endurecimento posterior em 2026-12-17 sobre a main 7dce8b7a, sincronizado em união sobre 8d1019dd
+      (produtor subagente de Devi, parcial nomeada, sem tocar PRs
+      abertos #713/#716/#717/#718; sincronização em união sem
+      reversão preservando VTX-058/VTX-061): sondagem adversarial
+      sintética reproduziu fail-open na URL assinada e no adaptador
+      Supabase mesclados — getter trocava projeto/papel/chave/tamanho
+      entre validação e uso (autorizar um projeto e cunhar URL em
+      outro, viewer virando owner), URL assinada aceita só pelo
+      prefixo https:// (host vazio, credencial embutida, espaço e
+      controle), relógio injetado NaN desligando a validade de 2h,
+      content-type com CR/LF e nome de bucket livre no cliente
+      privilegiado. Correção nos mesmos módulos url-assinada.ts e
+      supabase-adapter.ts (template api 1.11.3): leitura única e
+      cópia de entrada, opções, dependências e respostas; URL HTTPS
+      completa sem credencial/fragmento/espaço/controle; relógio
+      malformado fail-closed antes de reservar ou cunhar;
+      content-type MIME até 160 caracteres; bucket em padrão
+      fechado; reserva acima do teto de 50.000.000 bytes recusada.
+      Regressões sintéticas Vitest nos dois arquivos de teste,
+      contrato tests/test_vtx154_url_assinada.py, documento §10,
+      changelog, inventário de templates e INDEX, evidência em
+      docs/evidencias/vtx-154-endurecimento-url-assinada-2026-12-17.md
+      com declaração de reuso e frequência do produtor. Sonda local
+      em Node 24 reproduziu as lacunas na main e a recusa nos módulos
+      corrigidos, com o fluxo legítimo preservado (46/46 testes
+      sintéticos locais com stub de Vitest); suíte completa, ruff
+      (indisponível local), typecheck e Vitest completos não rodados
+      localmente (declarado; CI integral na HEAD do PR). ROADMAP sem
+      mudança de status/contagem; regeneração só pelo gerador
+      oficial. Falta, dono Samuel: nome/project_ref do Supabase Free
+      de desenvolvimento (passará depois; sem cobrar nem pedir
+      chaves) para persistência real e primeira execução real da
+      limpeza; Cloudflare Pages só para validação hospedada. Sem A2
+      executada, custo, publicação, segredo, dado real/pessoal ou
+      mudança administrativa. Produtor não mescla nem revisa o
+      próprio PR.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"

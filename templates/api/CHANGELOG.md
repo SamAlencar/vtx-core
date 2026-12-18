@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.11.3 — 2026-12-17
+
+- Endurecimento fail-closed da URL assinada e do adaptador Supabase VTX-154: leitura única e cópia de entrada, opções, dependências e respostas (getter que troca valor entre validação e uso não muda projeto, papel, chave nem tamanho), URL assinada só como URL HTTPS completa sem credencial embutida, fragmento, espaço ou controle, relógio injetado malformado falha fechado antes de reservar ou cunhar, content-type MIME até 160 caracteres, nome de bucket em padrão fechado e reserva recusada acima do teto de 50.000.000 bytes do bucket. Persistência real continua pendente do projeto Supabase de desenvolvimento.
+
 ## 1.11.2 — 2026-12-17
 
 - Endurecimento fail-closed da confirmação confiável VTX-154: leitura única e cópia de cada campo da entrada (getter que troca valor entre validação e uso não muda origem nem chave), chave `service_role` só para a origem HTTPS configurada (HTTP apenas em loopback local, sem credencial/caminho/query na URL, sem seguir redirecionamento), UUID estrito, content-type MIME até 160 caracteres, corpo medido em fluxo com o teto de 50.000.000 bytes do bucket, erros do provedor normalizados sem eco e resposta da RPC exatamente uma linha `{object_id: uuid, duplicado: boolean}`. Persistência real continua pendente do projeto Supabase de desenvolvimento.
