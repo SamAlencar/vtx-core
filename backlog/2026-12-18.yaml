@@ -1045,6 +1045,206 @@ tarefas:
       nomeada e pendências do dono Samuel inalteradas.
 
       Follow-up produtor (18/12): sobre a main 29a4b981, após PR #781 mesclado e sem PR VTX-302 aberto, sondagem só sintética reproduziu atribuição sensível escondida por percent-encoding duplo/triplo, entidades HTML aninhadas e escape JSON em camadas. Mesmo normalizador generalizado para até cinco passadas, parando por estabilidade; seis positivos e cinco controles negativos no mesmo contrato, sem sobrebloquear prosa, placeholder ou referência sem valor. Evidência docs/evidencias/vtx-302-followup-codificacao-empilhada-2026-12-18.md e seção 21 do relatório; INDEX e frequência reconciliados. Execução local não feita por restrição sem clone; CI integral decide na HEAD final exata. ROADMAP sem diff, status/título/entregável inalterados, paridade pelo gate qualidade. Parcial nomeada e quatro bloqueios de Samuel inalterados: B-09, intenção dos quatro repositórios, credencial de leitura de alertas e escopo logs/artefatos. Só sintético; sem A2, custo, publicação, segredo, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR. Revisão corretora rodada 09:05: oito passadas e NFKD no laço fecham camada profunda/largura cheia sem sobrebloquear placeholder/prosa/referência (10/8 no contrato, 41 testes), CI vermelho corrigido no mesmo PR, etiqueta precisa do Samuel; parcial nomeada e pendências inalteradas (403 é lacuna, nunca zero). Revisão corretora 09:50 (redespacho): união sem reversão pós-#773/#783/#782/#792/#784/#786/#772 e variantes retidas fechadas no mesmo auditor sem duplicar (esquema/Digest/frase/seed/HMAC/pass_code/formato/símbolo/ternário/join; 52/16, 43 testes), sem sobrebloquear referência/prosa/public_key; parcial nomeada e bloqueios de Samuel inalterados (403 é lacuna, nunca zero).
+      Follow-up produtor rodada 09:50 sobre a main f69217f7 (PR #785
+      mesclado, nenhum PR VTX-302 aberto): variantes restantes do
+      mesmo mecanismo fechadas no mesmo auditor sem duplicar (plural
+      conhecido/metadado no plural, sufixo de rotação, Digest com
+      separador colado, chave composta com separador fraco,
+      cabeçalho privado com ponto/hífen, encadeamento opcional,
+      comentário na concatenação; 40 positivos exatamente um, 23
+      controles, 45 testes no arquivo), sem sobrebloquear
+      public_keys/contagem/referência/prosa; evidência
+      docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md
+      com declaração de reuso, relatório seção 22, INDEX e
+      frequência em união, ROADMAP fora do diff/paridade no gate
+      qualidade. Parcial nomeada e pendências de Samuel inalteradas:
+      B-09, intenção dos quatro repositórios, credencial de leitura
+      de alertas (403 é lacuna, nunca zero) e escopo logs/artefatos.
+      Só sintético; sem A2/custo/publicação/segredo/dado real ou
+      pessoal/mudança administrativa. Produtor não revisa nem mescla
+      o próprio PR.
+      Correção do revisor independente do PR #798 (rodada
+      watchdog das 09:50 de 2026-12-18, HEAD despachada
+      e2ef03ca CI 22/22 verde, 0 comentários/reviews, etiqueta
+      precisa do Samuel; sincronização em união sem reversão
+      sobre a main 0d93ed63 pós-#794): variantes do mesmo
+      mecanismo sondadas só com sintético na HEAD despachada
+      fechadas no mesmo auditor sem duplicar (rotação
+      ambiente/backup/letra/encadeada, código com qualificador
+      em qualquer posição, Digest com separador /#/+/:, chave
+      composta com separador fraco ~/*/+/#/@, cabeçalho privado
+      com +/~/:: e 3+ hífens, colchete opcional, comentário
+      /** */HTML/--/após operador; 30 positivos exatamente um,
+      33 controles, 46 testes no arquivo), sem sobrebloquear
+      public_keys/primary_key_a/host~key/cabeçalho
+      público/codigo_de_barras/status_code/prosa; evidência com
+      declaração de reuso, relatório seção 22, INDEX e
+      frequência em união registrados, ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada em
+      andamento preservada, etiqueta precisa do Samuel e
+      pendências de Samuel inalteradas (403 é lacuna, nunca
+      zero). Só sintético; sem A2/custo/publicação/segredo/dado
+      real ou pessoal/mudança administrativa.
+      Revisão corretora independente (PR #798, rodada watchdog 12:35): HEAD
+      despachada 745b657ff14c5819b6952f29fc7d071d5fe4eb6b com CI 22/22 verde e
+      0 comentários/reviews reconciliada sem duplicar; main avançou para
+      26c864ac4e06f547fd979dd8e13a3c9a73f64303 (merge do PR #802, após o
+      #799), sincronizada em união sem reversão. O CI da HEAD intermediária
+      ficou vermelho só na intermitência conhecida do sandbox VTX-147 da main
+      (ponto de montagem na cópia do runner, fora deste diff), reexecutado na
+      mesma HEAD. Sondagem limitada só sintética reproduziu escapes restantes
+      do mesmo mecanismo e fechou no mesmo auditor sem duplicar achado: plural
+      restante (hmac_digests, pins, passphrases, apikeys), rotação de
+      região/cor/ordinal/ambiente (api_key_eu, api_key_blue, api_key_first,
+      api_key_sandbox, api_key_fallback, api_key_v2a), Digest com separador
+      colado restante, chave composta com separador fraco restante, cabeçalho
+      privado com outra pontuação colada e cerca de asterisco/igual, colchete
+      opcional com crase e referência entre parênteses com literal de
+      reserva/ternário, sem sobrebloquear
+      public_keys/primary_key_eu/host!key/cabeçalho público/referência de host
+      ou pública/prosa (57 positivos exatamente um achado, 21 controles
+      negativos; 47 testes no arquivo, suíte local em árvore simulada, ruff
+      indisponível local declarado, lint no CI). Parcial nomeada em andamento
+      preservada, etiqueta precisa do Samuel e pendências de Samuel
+      inalteradas (B-09, intenção dos quatro repositórios, credencial de
+      leitura de alertas com 403 como lacuna nunca zero e escopo de
+      logs/artefatos). Só sintético; sem A2 executada, custo, publicação,
+      segredo, dado real ou pessoal nem mudança administrativa.
+      Revisão corretora independente (PR #798, rodada watchdog 13:50,
+      redespacho): HEAD despachada 9708afb4 sobre a main 26c864ac
+      (atrás 0), 0 comentários/reviews e etiqueta precisa do Samuel
+      reconciliados sem duplicar; CI vermelho só no Gitleaks (2
+      achados, gate global que varre todas as refs; falso positivo
+      da evidência do PR #804, SHA público da main na mesma linha
+      da palavra sourcegraph), fingerprints exatos dessa nota e união
+      dos do revisor do #804 (inclusive
+      cross-branch VTX-081/VTX-227) no .gitleaksignore sem
+      afrouxar regra. Sondagem limitada só
+      sintética fechou no mesmo auditor sem duplicar: rotação
+      cor/ordinal/canary/shadow/direção e ano com letra, plural
+      totps/otps, Digest com separador _/-/= e colchete/parêntese,
+      chave composta com separador colchete/parêntese/chave/aspa,
+      cerca de sublinhado/mais/barra e referência com parênteses
+      duplos ou segmento opcional após a chave, sem sobrebloquear
+      public_key_red/primary_key_third/host/cabeçalho
+      público/referência pública ou de host/contagem (32 positivos
+      exatamente um, 8 controles; 48 testes no arquivo, suíte local
+      em árvore simulada, ruff indisponível local declarado, lint no
+      CI). Parcial nomeada em andamento preservada, etiqueta precisa
+      do Samuel e pendências de Samuel inalteradas (B-09, intenção
+      dos quatro, credencial de leitura de alertas com 403 como
+      lacuna nunca zero, escopo logs/artefatos). Só sintético; sem
+      A2 executada, custo, publicação, segredo, dado real ou pessoal
+      nem mudança administrativa.
+      Revisão corretora independente (PR #798, rodada watchdog
+      14:20, redespacho): HEAD despachada ac2e55f8 sobre a main
+      26c864ac (atrás 0), 0 comentários/reviews e etiqueta
+      precisa do Samuel reconciliados sem duplicar; CI com
+      unittest/qualidade/ci-required vermelhos pela nota da
+      rodada 13:50 com indentação quebrada neste diário (YAML
+      inválido), corrigida aqui sem tocar .gitleaksignore nem
+      outros PRs. Sondagem limitada só sintética fechou no
+      mesmo auditor sem duplicar: rotação cor/ordinal/ambiente/
+      estado restante, plural abreviado pwds/creds/auths/
+      bearers, Digest com separador aroba/aspa, chave composta
+      com separador &/vírgula, cerca de ponto/dois-pontos/barra
+      vertical/aroba e referência com índice opcional após a
+      chave, sem sobrebloquear public_key_yellow/
+      primary_key_fifth/host com separador/cabeçalho público/
+      referência pública/contagem (34 positivos exatamente um,
+      11 controles; 49 testes no arquivo, suíte local em árvore
+      simulada, ruff indisponível local declarado, lint no
+      CI). Parcial nomeada em andamento preservada, etiqueta
+      precisa do Samuel e pendências de Samuel inalteradas
+      (B-09, intenção dos quatro, credencial de leitura de
+      alertas com 403 como lacuna nunca zero, escopo
+      logs/artefatos). Só sintético; sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal nem mudança
+      administrativa.
+      Revisão corretora independente (PR #798, drenagem
+      pós-gitleaks da rodada watchdog 14:20 de 2026-12-18, teto
+      de trabalho em andamento de Samuel às 14:49): HEAD
+      despachada `74b43729` já corrigida e pronta, 0
+      comentários/reviews reconciliados sem duplicar; o PR #805
+      mesclou os dois fingerprints exatos dos falsos positivos
+      cross-branch na `main` `0eee229e`, e esta revisão
+      sincroniza em união sobre essa `main` sem reversão,
+      removendo os fingerprints obsoletos só da branch e
+      mantendo os dois da `main` no `.gitleaksignore`, sem
+      afrouxar regra. Sondagem limitada só sintética reproduziu
+      escapes restantes do mesmo mecanismo e fechou no mesmo
+      auditor sem duplicar achado: rotação cor/ordinal/direção
+      composta/estado/escopo restante (`api_key_brown`,
+      `api_key_sixth`, `api_key_northeast`, `api_key_active`,
+      `api_key_failover`, `api_key_central`, `api_key_marrom`,
+      `api_key_sexta`) e cerca de circunflexo/cifrão/porcento/
+      exclamação/interrogação no cabeçalho privado, sem
+      sobrebloquear `public_key_brown`/`primary_key_sixth`/
+      `public_key_central`/cabeçalho público/contagem/
+      `codigo_de_barras`/`hash`/`cert` sozinhos (67 positivos
+      exatamente um achado, 12 controles negativos; 50 testes
+      no arquivo, suíte local em árvore simulada 50/50,
+      `py_compile`/YAML/JSONL ok, ruff indisponível local
+      declarado, lint no CI). Declaração de reuso do revisor:
+      reaproveitados e úteis o auditor, o contrato sintético,
+      esta evidência, o relatório, mestre/diário, INDEX, a
+      evidência do PR #805 e o esquema do registro de
+      frequência; nenhum arquivo novo além dos já no pacote e
+      dos vindos da `main` na sincronização; lacuna procurada
+      e não achada além das variantes acima. Parcial nomeada
+      `em andamento` preservada, etiqueta `precisa do Samuel`
+      e pendências de Samuel inalteradas (B-09, intenção dos
+      quatro repositórios, credencial de leitura de alertas
+      com 403 como lacuna nunca zero e escopo de
+      logs/artefatos). Só sintético; sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal nem mudança
+      administrativa.
+      Revisão corretora drenagem 15:35 (PR #798, HEAD despachada
+      e39d9ec5, CI 22/22 verde, 0 comentários/reviews, etiqueta
+      precisa do Samuel): sincronização em união sem reversão
+      sobre a main bbb5e973 pós-#793/#787 (diário uma entrada em
+      andamento, mestre só a nota da VTX-302, frequência em união
+      453 registros ids únicos, .gitleaksignore da main como
+      está, ROADMAP fora do diff/paridade no gate qualidade);
+      correção do revisor anterior já na HEAD, sem sondagem nova;
+      parcial nomeada e pendências de Samuel inalteradas (403 é
+      lacuna, nunca zero).
+      Revisão corretora drenagem 16:05 (PR #798, HEAD despachada
+      bd4555aa atrás 0 sobre a main bbb5e973, 0
+      comentários/reviews, etiqueta precisa do Samuel,
+      reconciliados sem duplicar): sondagem só sintética fechou
+      no mesmo auditor ordinal/estado/direção em português
+      restantes, cerca de pontuação restante no cabeçalho
+      privado e plural autorizacoes, sem sobrebloquear
+      public_key_primeira/primary_key_thirteenth/cabeçalho
+      público/contagem (41 positivos exatamente um, 10
+      controles; 51 testes no arquivo, suíte local 51/51, ruff
+      indisponível local declarado, lint no CI); frequência em
+      união 454 registros ids únicos, .gitleaksignore da main
+      como está, ROADMAP fora do diff/paridade no gate
+      qualidade; parcial nomeada e pendências de Samuel
+      inalteradas (403 é lacuna, nunca zero).
+      Ressincronização em união sem reversão sobre a main
+      0d2f1142 pós-#801 durante o CI, frequência em união 459
+      registros ids únicos; parcial nomeada inalterada.
+      Nova ressincronização em união sem reversão sobre a main
+      32520d2a pós-#797 durante o CI, frequência em união 467
+      registros ids únicos; parcial nomeada inalterada.
+      Revisão corretora drenagem 16:35 (PR #798, HEAD despachada
+      ee02033b atrás 0 sobre a main 32520d2a, CI 22/22 verde, 0
+      comentários/reviews, etiqueta precisa do Samuel,
+      reconciliados sem duplicar): sondagem só sintética fechou
+      no mesmo auditor rotação ordinal/cor/estado/escopo
+      restante, sufixo palavra+número, plural autenticacoes e
+      cerca de e-comercial no cabeçalho privado, sem
+      sobrebloquear public_key_amarela/primary_key_twentyfirst/
+      cabeçalho público/contagem (50 positivos exatamente um, 8
+      controles; 52 testes no arquivo, suíte local 52/52, ruff
+      indisponível local declarado, lint no CI); frequência em
+      união 468 registros ids únicos, .gitleaksignore da main
+      como está, ROADMAP fora do diff/paridade no gate
+      qualidade; parcial nomeada e pendências de Samuel
+      inalteradas (403 é lacuna, nunca zero).
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
@@ -1696,6 +1896,29 @@ tarefas:
       revisor em união. Parcial nomeada e pendência
       inalteradas: receitas VTX-078/079/080 somente após
       a coleta da VTX-076, até 2027-01-13; só sintético.
+      Redespacho da revisão do PR #788 (rodada das 17:05,
+      drenagem sob teto WIP, HEAD despachada 5ee7be84 atrás
+      da main e56e18d7 pós-#798, CI 17/22 com vermelho de
+      conexão do runner em web-gerado/lint-markdown/npm
+      audit e qualidade pelo Gitleaks cross-branch,
+      vereditos/review anteriores reconciliados sem
+      duplicar) ressincronizou em união sem reversão sobre
+      a main atual (.gitleaksignore da main como está,
+      frequência em união 480 registros ids únicos,
+      ROADMAP fora do diff/paridade no gate qualidade) e
+      fechou variantes restantes do mesmo mecanismo só
+      com sintético (separador tipográfico restante entre
+      tokens e prefixo, http-equiv de política restante,
+      instrução de processamento com ação/destino restante
+      e meta de geo/identificador inclusive prefixada) sem
+      sobrebloquear nome«descricao, geography, doing,
+      addressLocality, X-Content-Type-Options nem
+      autor/descrição. Regressões sintéticas novas (54
+      recusadas, 4 controles), evidência com declaração de
+      reuso e frequência do revisor em união. Parcial
+      nomeada e pendência inalteradas: receitas
+      VTX-078/079/080 somente após a coleta da VTX-076,
+      até 2027-01-13; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
