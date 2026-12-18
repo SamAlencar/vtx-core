@@ -277,6 +277,8 @@ autorizado com evidência sanitizada — nada executado.
 Ressincronização em união sobre a main `1855947f` pós-#762
 restaurando os arquivos VTX-147/VTX-152 da main sem reversão
 (árvore completa conferida contra a main).
+Ressincronização em união sobre a main `fe294d3c` pós-#769
+sem reversão.
 
 ## Declaração de reuso
 
