@@ -615,7 +615,7 @@ query curta. Regressões sintéticas novas no mesmo teste coringa
 `py_compile`/YAML/JSON ok, catálogo local sem achados, ruff
 indisponível local declarado; suíte completa e ruff no CI da
 HEAD final). Sincronização em união sem reversão sobre a main
-pós-#785 que avançou durante a revisão (arquivos e modos dos
+pós-#785/#790 que avançou durante a revisão (arquivos e modos dos
 merges preservados, mestre só a nota da VTX-300, diário uma
 entrada `em andamento`, frequência em união com ids únicos,
 `.gitleaksignore` em união, ROADMAP fora do diff/paridade no
