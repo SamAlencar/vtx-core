@@ -134,3 +134,30 @@ acrescentados ao mesmo instrumento, sem módulo novo.
   `scripts/gerar_roadmap.py`; neste lote status, título e
   entregável da VTX-300 não mudam, sem diff e com paridade a
   conferir no gate de qualidade.
+
+## Lote 72 — follow-up da revisão independente (2026-12-18)
+
+O PR #745 foi aprovado e mesclado pelo revisor dedicado (HEAD
+`f040a8d3`, merge `c362200b`) durante a sondagem deste revisor;
+nenhuma sincronização, veredito ou merge duplicado. Sondagem só
+com sintético reproduziu variantes do mesmo mecanismo fora da
+HEAD mesclada: identificador válido com separador triplo ou
+espaçado, cartão de 13 dígitos com Luhn válido, telefone
+brasileiro contínuo com código do país ou DDD entre parênteses,
+campo `key`/`db_pass`/`access_key_id`, webhook no plural ou
+`hook` com segmento opaco, formato de provedor de teste ou de
+outro provedor, e-mail com `[.]`, atribuição "senha é", valor
+entre parênteses após o separador e PIN/OTP agrupado. Fechadas
+no mesmo validador, sem sobrebloquear versão, data, cartão sem
+Luhn, prosa de senha/token no cofre, contagem
+(`pass_count`/`session_count`) nem webhook de configuração;
+regressões sintéticas no mesmo teste, valores montados em tempo
+de execução. Local: 4/4 testes dos lotes 68/69/70/71-72; ruff
+indisponível local (declarado), suíte completa e ruff no CI da
+HEAD deste follow-up. Reaproveitados o mesmo validador, teste
+coringa, evidência, INDEX e registro de frequência; nenhum
+validador paralelo. ROADMAP sem diff esperado (status, título e
+entregável inalterados), paridade no gate de qualidade. VTX-300
+segue parcial/em andamento, 10 bloqueados e A2-2026-003
+intactos. Produtor deste follow-up não revisa nem mescla o
+próprio PR.
