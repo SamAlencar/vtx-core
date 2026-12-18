@@ -547,6 +547,39 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Revisão independente do lote 71 (lote 72): variantes do
+        # mesmo mecanismo ainda escapavam (separador
+        # triplo/espaçado, cartão de 13 dígitos, telefone
+        # contínuo, campo "key"/"db_pass"/"access_key_id",
+        # webhook no plural ou "hook", formato de provedor de
+        # teste/outro provedor, e-mail com [.] e atribuição
+        # "senha é"/valor entre parênteses/PIN agrupado).
+        for valor in (
+            "---".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "  -  ".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "4222" + "2222" + "22222",
+            "+55" + "11" + "98765" + "4321",
+            "(11)" + "98765" + "4321",
+            {"config": {"ke" + "y": opaco}},
+            {"config": {"db_" + "pass": opaco}},
+            {"config": {"access_" + "key_id": opaco}},
+            "https://example.invalid/web" + "hooks/" + amostra + "5678",
+            "https://example.invalid/ho" + "ok/" + amostra + "5678",
+            "sk_" + "test_" + amostra + amostra,
+            "rk_" + "test_" + amostra + amostra,
+            "dop_" + "v1_" + amostra + amostra + amostra,
+            "sh" + "pat_" + amostra + amostra,
+            "SK" + "0123456789abcdef" * 2,
+            "ke" + "y-" + "0123456789abcdef" * 2,
+            "contato[at]exemplo[.]com",
+            "contato@exemplo[.]com",
+            "sen" + "ha \u00e9 " + amostra + "5678",
+            "to" + "ken: (" + amostra + ")",
+            "pi" + "n: 123-456",
+            "ot" + "p: 1234 5678",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -558,6 +591,8 @@ class TestCatalogoCoringa(unittest.TestCase):
             "chave: primaria da tabela",
             "pass: aprovado nos testes",
             "https://example.invalid/webhook/configuracao",
+            "https://example.invalid/webhooks/configuracao",
+            {"config": {"pass_count": 3, "session_count": 2}},
             {
                 "config": {
                     "pin": "1.2.3",
