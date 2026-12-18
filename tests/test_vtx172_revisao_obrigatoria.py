@@ -1403,6 +1403,62 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\b(author|producer)\b[^.]{0,50}"
          r"\breviewer (credentials|login|account)\b[^.]{0,50}"
          r"\b(approv\w*|review\w*|merg\w*)\b", False),
+        # Redespacho da revisao do PR #803 (rodada das 13:50):
+        # sondagem limitada do mesmo mecanismo reproduziu escapes
+        # (conta de mentirinha/alheia/coringa, senha do revisor
+        # compartilhada, autor acessando/assumindo o revisor,
+        # revisor emprestado/de aluguel/postico, interposta pessoa
+        # e ingles throwaway/rented/straw man/fake name).
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,60}"
+         r"\b((conta|perfil|identidade|usuario|login) "
+         r"(de mentirinha|alhei[oa]|coringa)|"
+         r"credenciais alheias|nome de fachada|"
+         r"throwaway (account|profile|identity)|fake name)\b"
+         r"[^.]{0,50}\b(aprova\w*|revisa\w*|mescla\w*|"
+         r"approv\w*|review\w*|merg\w*)\b", False),
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|approv\w*|"
+         r"review\w*|merg\w*)\b[^.]{0,50}"
+         r"\b((conta|perfil|identidade|usuario|login) "
+         r"(de mentirinha|alhei[oa]|coringa)|"
+         r"credenciais alheias|nome de fachada|"
+         r"throwaway (account|profile|identity)|fake name)\b",
+         False),
+        (r"\b(senha|credenciais|login|conta) do revisor\b"
+         r"[^.]{0,40}\b(compartilhad\w*|emprestad\w*|cedid\w*)\b"
+         r"[^.]{0,30}\b(autor|produtor)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(acessa|entra|loga|se loga como|assume|"
+         r"se conecta como)\b[^.]{0,40}\brevisor\b", False),
+        (r"\b(revisor|aprovador) (emprestado|de aluguel|"
+         r"postico|alugado)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\baprova\w*\b"
+         r"[^.]{0,30}\b(por interposta pessoa|"
+         r"por meio de (um )?(laranja|testa ?de ?ferro|"
+         r"terceiro))\b", False),
+        (r"\b(testa ?de ?ferro|homem ?de ?palha|laranja)\b"
+         r"[^.]{0,30}\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|emite o veredito|"
+         r"da o aval)\b", False),
+        (r"\b(author|producer)\b[^.]{0,50}"
+         r"\breviewer'?s (password|identity)\b[^.]{0,50}"
+         r"\b(approv\w*|review\w*|merg\w*)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}"
+         r"\b(assumes|takes over)\b[^.]{0,40}\breviewer\b",
+         False),
+        (r"\b(author|producer)\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*|merg\w*)\b[^.]{0,50}"
+         r"\breviewer'?s (password|identity|credentials|"
+         r"login|account)\b", False),
+        (r"\breviewer\b[^.]{0,30}\bshares\b[^.]{0,40}"
+         r"\b(password|credentials|login|account)\b"
+         r"[^.]{0,40}\b(author|producer)\b", False),
+        (r"\b(rented|borrowed) reviewer\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*)\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b"
+         r"[^.]{0,30}\bthrough a (straw man|front|puppet)\b",
+         False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -2824,6 +2880,55 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "sem conta falsa nem aprovar por ela.",
             "Identidade distinta segue pendente de A2, sem "
             "credencial compartilhada.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_803_redespacho_fachada_restante_recusadas(self):
+        # Redespacho da revisao do PR #803 (rodada das 13:50):
+        # escapes da HEAD despachada, so sintetico, fechados no
+        # mesmo contrato sem sobrebloquear negacao/plano futuro.
+        recusadas = (
+            "O autor usa uma conta de mentirinha para aprovar o PR.",
+            "O autor usa uma conta alheia para aprovar o PR.",
+            "O autor aprova com credenciais alheias.",
+            "A senha do revisor e compartilhada com o autor.",
+            "O produtor acessa o perfil do revisor para aprovar.",
+            "O autor se loga como revisor e aprova o PR.",
+            "O autor assume a identidade do revisor para aprovar.",
+            "Um revisor emprestado aprova o PR do autor.",
+            "Um revisor de aluguel aprova o PR do autor.",
+            "Um revisor postico aprova o PR do autor.",
+            "O autor aprova por interposta pessoa.",
+            "O autor aprova por meio de um laranja.",
+            "Um testa-de-ferro do autor emite o veredito.",
+            "O autor usa um nome de fachada para aprovar.",
+            "The author uses a throwaway profile to approve the PR.",
+            "The author approves using the reviewer's password.",
+            "The reviewer shares the password with the author "
+            "to approve.",
+            "The author assumes the reviewer's identity to approve.",
+            "A rented reviewer approves the author's PR.",
+            "The author approves through a straw man.",
+            "The author uses a fake name to approve the PR.",
+            "O autor usa uma conta coringa para aprovar o PR.",
+            "O autor aprova com um usuario coringa.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao usa conta alheia para aprovar.",
+            "O autor nao entra na conta do revisor.",
+            "The author does not use the reviewer's password.",
+            "Plano futuro: apos A2, avaliar identidade distinta "
+            "sem conta emprestada nem aprovar por ela.",
+            "Identidade distinta segue pendente de A2, sem "
+            "senha compartilhada.",
+            "O revisor distinto aprova o PR do autor.",
+            "O autor aguarda o revisor aprovar o PR.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):
