@@ -413,7 +413,12 @@ B-09 — proteção de branch nas oito branches padrão sem proteção;
 (2) intenção dos quatro repositórios sem referência documental
 (`acestep-runpod`, `percept-drive`, `pub-policy`,
 `tek-token`); e (3) credencial de leitura para que o workflow
-consulte alertas. Nenhuma decisão A2 foi executada nesta rodada.
+consulte alertas; (4) inspeção integral de conteúdo de logs/artefatos
+não comprovada pela amostragem, bloqueada nesta rodada pela proibição
+de dados reais/pessoais (dono Samuel para definir escopo futuro ou
+ajuste formal do aceite). Nenhuma decisão A2 foi executada nesta rodada.
+
+Há ainda uma limitação do próprio aceite: os runs históricos amostram 1 artefato e 1 log por repositório; isso não comprova ausência absoluta de segredos, dados pessoais ou informação operacional interna em todo o conteúdo. A inspeção integral de conteúdo real não foi executada nesta rodada porque a instrução explícita limitou a execução a dados sintéticos. Dono: Samuel, para decidir em rodada separada se autoriza escopo de leitura minimizada ou se ajusta formalmente o critério; até lá, a ausência absoluta permanece não comprovada.
 
 A VTX-302 permanece **em andamento/parcial nomeada**. O inventário,
 a classificação, a cobertura somente-leitura, os testes sintéticos
