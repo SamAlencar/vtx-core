@@ -282,6 +282,128 @@ class TestCatalogoCoringa(unittest.TestCase):
         recurso["extra"] = {"contagem": 42}
         self.assertEqual(validar([recurso]), [])
 
+    def test_grafias_que_escondiam_dado_sensivel_recusadas(self):
+        # Lote 70: variantes dos mecanismos dos lotes 67/69 ainda
+        # escapavam só pela grafia. Identificadores sintéticos com
+        # dígito verificador válido, montados em tempo de execução.
+        cpf = "".join(map(str, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 9]))
+        cnpj = "".join(
+            map(str, [1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 1, 9, 5])
+        )
+        cpf_tres_zeros = int(
+            "".join(map(str, [0, 0, 0, 1, 2, 3, 4, 5, 6, 0, 1]))
+        )
+        cnpj_tres_zeros = int(
+            "".join(
+                map(str, [0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 3, 0])
+            )
+        )
+        agrupados = (
+            # Só pontos, só hífens, barras, underscore, misto.
+            f"{cpf[:3]}.{cpf[3:6]}.{cpf[6:9]}.{cpf[9:]}",
+            f"{cpf[:3]}-{cpf[3:6]}-{cpf[6:9]}-{cpf[9:]}",
+            f"{cpf[:3]}/{cpf[3:6]}/{cpf[6:9]}/{cpf[9:]}",
+            f"{cpf[:3]}_{cpf[3:6]}_{cpf[6:9]}_{cpf[9:]}",
+            f"{cpf[:3]} {cpf[3:6]} {cpf[6:9]}-{cpf[9:]}",
+            f"{cnpj[:2]} {cnpj[2:5]} {cnpj[5:8]} "
+            f"{cnpj[8:12]} {cnpj[12:]}",
+            f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}."
+            f"{cnpj[8:12]}.{cnpj[12:]}",
+        )
+        for valor in agrupados:
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+        # Três zeros à esquerda perdidos no número (8/11 dígitos).
+        for valor in (
+            cpf_tres_zeros,
+            cnpj_tres_zeros,
+            -cnpj_tres_zeros,
+            float(cpf_tres_zeros),
+            {"extra": [cpf_tres_zeros]},
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Campo de credencial aninhado ou em outra grafia, com valor
+        # opaco que não casa padrão algum.
+        for valor in (
+            {"config": {"token": "opaco123"}},
+            {"config": [{"senha": "opaco123"}]},
+            {"config": {"client_secret": "opaco123"}},
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Atribuição com chave entre aspas/seta, Authorization opaco,
+        # webhook e URL com senha embutida.
+        for valor in (
+            '"token": "abcd1234efgh"',
+            "'api_key': 'abcd1234efgh'",
+            "token => abcd1234efgh",
+            "Authorization: abcd1234efgh5678",
+            "https://hooks.slack.com/services/"
+            "T00000000/B00000000/" + "a" * 24,
+            "https://usuario:segredo123@localhost/painel",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Marca combinante/separador de linha partindo o padrão,
+        # acento no domínio e e-mail ofuscado ou percent-encoded.
+        for valor in (
+            "g\u0301hp_" + "A" * 24,
+            "to\u0301ken=abcd1234efgh",
+            "ghp_\u2028" + "A" * 24,
+            "contato@exämple.com",
+            "contato[at]exemplo[dot]com",
+            "contato@exemplo . com",
+            "contato%40exemplo%2ecom",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
+        # Sem sobrebloqueio: versão, data, agrupado sem dígito
+        # verificador, prosa sobre token/senha, contagem e número
+        # comum de 8 dígitos passam.
+        for valor in (
+            "versão 1.2.3.4 do documento",
+            "data 2026-12-17 e hora 22:35",
+            f"{cpf[:3]}.{cpf[3:6]}.{cpf[6:9]}.01",
+            "token dedicado guardado no cofre",
+            "senha armazenada no cofre",
+            "Authorization: obrigatorio para chamadas",
+            "https://example.invalid/caminho%40usuario",
+            {"config": {"token_count": 42, "autenticacao": "cofre"}},
+            20261217,
+            12345678,
+        ):
+            self.assertFalse(contem_sensivel_recursivo(valor), valor)
+
+        # No recurso, grafia de campo de credencial no topo e campo
+        # aninhado são achados nomeados sem ecoar o valor.
+        recurso = {
+            "id": "sintetico",
+            "nome": "sintético",
+            "link": "https://example.invalid",
+            "licenca": "MIT",
+            "status": "em avaliação",
+            "uso_agentes": "sintético",
+            "riscos": "sintético",
+            "responsavel": "equipe",
+            "revisado_em": "2026-12-17",
+            "access-token": "opaco123",
+        }
+        erros = validar([recurso])
+        self.assertTrue(
+            any("campo de credencial" in erro for erro in erros), erros
+        )
+        self.assertNotIn("opaco123", "\n".join(erros))
+        del recurso["access-token"]
+        recurso["config"] = {"token": "opaco123"}
+        erros = validar([recurso])
+        self.assertTrue(
+            any("config contém dado sensível" in erro for erro in erros),
+            erros,
+        )
+        self.assertNotIn("opaco123", "\n".join(erros))
+        recurso["config"] = {"token_count": 42}
+        self.assertEqual(validar([recurso]), [])
+
     def test_validador_cli_catalogo_documental_real(self):
         resultado = subprocess.run(
             [sys.executable, str(ROOT / "scripts/validar_catalogo.py")],
