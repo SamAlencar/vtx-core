@@ -600,6 +600,40 @@ revisão: reaproveitados migração, espelho e contrato textual
 deste follow-up e dos PRs #748/#782; nenhuma conta, bucket,
 chave ou agendamento novo.
 
+Follow-up do PR #794 (produtor Devi, rodada watchdog das
+11:35 de 2026-12-18, sobre a main do merge do PR #794):
+sondagem só com sintético reproduziu escapes restantes do
+mesmo mecanismo — função fora do contrato referenciada só
+por aggregate, método de acesso, collation, event trigger,
+servidor estrangeiro, linguagem, opfamily, tipo range,
+estatística comum, trigger ou configuração/mapa de busca
+textual não era semente da inspeção; e executor por
+indireção escapava da varredura v3 (`instance_eval`/
+`class_eval`/`module_eval`, `spawn`, `IO.popen` e
+`load`/`require` sem parênteses do PL/Ruby, `open` com
+pipe, `do` e `require` de arquivo do PL/Perl,
+`getattr(os/subprocess/pty, ...)` do PL/Python,
+`import(...)` dinâmico e `apply(eval, ...)` do PL/V8,
+`interp`/`namespace eval` e `apply` em posição de comando
+do PL/Tcl, `source`, `pipe` e `.Call`/`.External` do PL/R,
+`require`/`loadlib` do Lua). Fechados em migração aditiva
+nova `20261218120000_vtx154_indirecao_restante.sql`
+(template api 1.11.10), sem editar as anteriores e sem
+sobrebloquear função limpa referenciada pelas novas
+classes, bloco `do { }` e `open` de leitura do PL/Perl,
+`getattr` de objeto comum, import estático e
+`Reflect.apply` de função comum do PL/V8, `namespace
+current` do PL/Tcl nem literal comum com o nome do
+executor. Regressões estruturais e espelho sintético (21
+variantes recusadas, 10 legítimas aceitas, 12 classes de
+referência) nos mesmos testes Python/Vitest; evidência com
+declaração de reuso: reaproveitados migração, espelho e
+contrato textual do PR #794 e dos anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Lacuna: dependência catalogada
+real em `pg_depend` e comportamento RLS só se provam no
+projeto Supabase de desenvolvimento (pendência abaixo).
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

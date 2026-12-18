@@ -300,6 +300,21 @@ interpolação do PL/Ruby, interpolação `${\...}` do PL/Perl,
 `load(...)` do Lua e `os.exec*`/`os.spawn*` do PL/Python, sem
 sobrebloquear função anônima, interpolação comum nem literal
 comum.
+O follow-up do PR #794 fechou em
+`20261218120000_vtx154_indirecao_restante.sql` referência
+catalogada restante (aggregate, método de acesso,
+collation, event trigger, servidor estrangeiro, linguagem,
+opfamily, range, estatística comum, trigger,
+configuração/mapa de busca textual) como semente e
+executor por indireção (`instance_eval`/`spawn`/
+`IO.popen`/`load`/`require` do PL/Ruby, `open` com pipe/
+`do`/`require` do PL/Perl, `getattr(os, ...)` do
+PL/Python, `import(...)` dinâmico/`apply(eval, ...)` do
+PL/V8, `interp`/`namespace eval`/`apply` do PL/Tcl,
+`source`/`pipe`/`.Call` do PL/R, `require`/`loadlib` do
+Lua) com varredura v4, sem sobrebloquear bloco `do { }`,
+`open` de leitura, import estático, `Reflect.apply` comum
+nem literal comum.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

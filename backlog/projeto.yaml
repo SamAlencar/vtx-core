@@ -1930,6 +1930,22 @@ tarefas:
     api 1.11.9), evidência atualizada, migração não aplicada;
     VTX-154 segue parcial nomeada, pendência dono Samuel
     inalterada.
+    Follow-up do produtor em 2026-12-18 sobre a main do merge
+    do PR #794 (parcial nomeada, rodada watchdog das 11:35):
+    referência catalogada restante (aggregate, método de
+    acesso, collation, event trigger, servidor estrangeiro,
+    linguagem, opfamily, range, estatística comum, trigger,
+    configuração/mapa de busca textual) fora das sementes e
+    executor por indireção (instance_eval/spawn/IO.popen/
+    load/require do PL/Ruby, open com pipe/do/require do
+    PL/Perl, getattr(os, ...) do PL/Python, import dinâmico/
+    apply(eval, ...) do PL/V8, interp/namespace eval/apply
+    do PL/Tcl, source/pipe/.Call do PL/R, require/loadlib
+    do Lua) escapando da varredura v3. Correção em migração
+    aditiva 20261218120000_vtx154_indirecao_restante.sql
+    (template api 1.11.10), evidência atualizada, migração
+    não aplicada; VTX-154 segue parcial nomeada, pendência
+    dono Samuel inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

@@ -42,6 +42,11 @@ MIGRACAO_REFERENCIA = (
     / "templates/api/supabase/migrations"
     / "20261218103000_vtx154_referencia_restante.sql"
 )
+MIGRACAO_INDIRECAO = (
+    ROOT
+    / "templates/api/supabase/migrations"
+    / "20261218120000_vtx154_indirecao_restante.sql"
+)
 TESTE_TS = ROOT / "templates/api/tests/endurecimento-sql-vtx154.test.ts"
 DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 EVIDENCIA = (
@@ -357,6 +362,48 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertNotIn("delete from", referencia)
         self.assertIsNone(
             re.search(r"grant [^;]*to (public|anon)", referencia)
+        )
+        # Follow-up do PR #794: referencia catalogada restante
+        # e executor por indirecao abortam (varredura v4).
+        indirecao = "\n".join(
+            linha
+            for linha in MIGRACAO_INDIRECAO.read_text(
+                encoding="utf-8"
+            ).lower().splitlines()
+            if not linha.lstrip().startswith("--")
+        )
+        for trecho in (
+            "create function pg_temp.vtx154_codigo4(",
+            "drop function pg_temp.vtx154_codigo4(text, text)",
+            "pg_temp.vtx154_codigo4(prosrc, linguagem) as codigo",
+            "'pg_catalog.pg_aggregate'::pg_catalog.regclass",
+            "'pg_catalog.pg_am'::pg_catalog.regclass",
+            "'pg_catalog.pg_collation'::pg_catalog.regclass",
+            "'pg_catalog.pg_event_trigger'",
+            "'pg_catalog.pg_foreign_server'",
+            "'pg_catalog.pg_language'::pg_catalog.regclass",
+            "'pg_catalog.pg_opfamily'::pg_catalog.regclass",
+            "'pg_catalog.pg_range'::pg_catalog.regclass",
+            "'pg_catalog.pg_statistic'::pg_catalog.regclass",
+            "'pg_catalog.pg_trigger'::pg_catalog.regclass",
+            "'pg_catalog.pg_ts_config'::pg_catalog.regclass",
+            "'pg_catalog.pg_ts_config_map'",
+            "(instance_eval|class_eval|module_eval",
+            "(load|require)",
+            "getattr\\s*\\(\\s*(os|subprocess|pty)",
+            "(apply|call)",
+            "(interp|namespace)",
+            "(source|pipe)",
+            "(require|loadlib)",
+            "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
+            "select t.tgfoid",
+            "am.member = 0",
+        ):
+            self.assertIn(trecho, indirecao)
+        self.assertNotIn("drop table", indirecao)
+        self.assertNotIn("delete from", indirecao)
+        self.assertIsNone(
+            re.search(r"grant [^;]*to (public|anon)", indirecao)
         )
         # Espelho sintético dos padrões de expressão restrita.
         def capturado(expr, coluna="bucket_id"):
@@ -1075,6 +1122,84 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     )
                 )
                 or (
+                    linguagem.startswith("plruby")
+                    and (
+                        re.search(
+                            r"\b(instance_eval|class_eval"
+                            r"|module_eval|spawn|popen)"
+                            r"\s*(\(|[a-z_])",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(load|require)\s+([a-z_]|\()",
+                            cod,
+                        )
+                    )
+                )
+                or (
+                    linguagem.startswith("plperl")
+                    and (
+                        re.search(
+                            r"\bopen\s*\(?\s*[^;]*['\"]"
+                            r"\s*-?\||\|\s*['\"]",
+                            corpo.lower(),
+                        )
+                        or re.search(
+                            r"\b(do|require)\s*(\$|@|\()",
+                            cod,
+                        )
+                        or re.search(r"\brequire\s+\x01", cod)
+                    )
+                )
+                or (
+                    linguagem.startswith("plpython")
+                    and re.search(
+                        r"\bgetattr\s*\(\s*"
+                        r"(os|subprocess|pty)\b",
+                        cod,
+                    )
+                )
+                or (
+                    linguagem.startswith("plv8")
+                    and (
+                        re.search(r"\bimport\s*\(", cod)
+                        or re.search(
+                            r"\b(apply|call)\s*\(\s*"
+                            r"(eval|function)\b",
+                            cod,
+                        )
+                    )
+                )
+                or (
+                    linguagem.startswith("pltcl")
+                    and (
+                        re.search(
+                            r"\b(interp|namespace)\s+eval\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"(^|[;\[\n{])\s*(::)?apply\b",
+                            cod,
+                        )
+                    )
+                )
+                or (
+                    linguagem == "plr"
+                    and (
+                        re.search(r"\b(source|pipe)\s*\(", cod)
+                        or re.search(
+                            r"\.\s*(call|external)\s*\(",
+                            cod,
+                        )
+                    )
+                )
+                or (
+                    linguagem.startswith("pllua")
+                    and re.search(
+                        r"\b(require|loadlib)\s*\(", cod
+                    )
+                )
+                or (
                     linguagem.startswith("plsh")
                     and re.search(r"\$\(|`", cod)
                 )
@@ -1513,6 +1638,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "pg_transform", "pg_conversion", "pg_ts_dict",
             "pg_ts_parser", "pg_proc",
             "pg_foreign_data_wrapper",
+            "pg_aggregate", "pg_am", "pg_collation",
+            "pg_event_trigger", "pg_foreign_server",
+            "pg_language", "pg_opfamily", "pg_range",
+            "pg_statistic", "pg_trigger", "pg_ts_config",
+            "pg_ts_config_map",
         }
 
         def semente_referencia(classe, execute_cliente, trigger):
@@ -1647,6 +1777,66 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             self.assertFalse(
                 cita_storage(corpo, linguagem=ling), corpo
             )
+        # Follow-up do PR #794 (produtor, rodada das 11:35):
+        # referencia catalogada restante vira semente e
+        # executor por indirecao aborta; controles limpos
+        # passam.
+        for classe in (
+            "pg_aggregate", "pg_am", "pg_collation",
+            "pg_event_trigger", "pg_foreign_server",
+            "pg_language", "pg_opfamily", "pg_range",
+            "pg_statistic", "pg_trigger", "pg_ts_config",
+            "pg_ts_config_map",
+        ):
+            self.assertTrue(
+                semente_referencia(classe, False, False), classe
+            )
+        for corpo, ling in (
+            ("instance_eval(p_sql)", "plruby"),
+            ("class_eval(p_sql)", "plruby"),
+            ("spawn(p_sql)", "plruby"),
+            ("IO.popen(p_sql)", "plruby"),
+            ("load p_sql", "plruby"),
+            ("require p_sql", "plruby"),
+            ("open my $fh, '-|', $p;", "plperl"),
+            ("open(FH, \"cmd |\");", "plperl"),
+            ("do $p;", "plperl"),
+            ("require $p;", "plperl"),
+            ("getattr(os, 'system')(p_sql)", "plpython3u"),
+            ("import(p_sql)", "plv8"),
+            ("Reflect.apply(eval, null, [p_sql])", "plv8"),
+            ("interp eval $i $p", "pltcl"),
+            ("namespace eval ::x $p", "pltcl"),
+            ("apply $p", "pltcl"),
+            ("source(p_sql)", "plr"),
+            ("pipe(p_sql)", "plr"),
+            (".Call(p_sql)", "plr"),
+            ("require(p_sql)", "pllua"),
+            ("package.loadlib(p_sql, 'x')", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("x = nome; return 1", "plruby"),
+            ("return 'spawn(p_sql)'", "plruby"),
+            ("my $x = do { 1 }; return $x;", "plperl"),
+            ("open my $fh, '<', $p; return 1;", "plperl"),
+            ("getattr(obj, 'nome')", "plpython3u"),
+            ("import nome from 'modulo'; return 1", "plv8"),
+            ("Reflect.apply(nome, null, []); return 1",
+             "plv8"),
+            ("set x [namespace current]; return 1", "pltcl"),
+            ("x <- nome; return 1", "plr"),
+            ("return 'require(p_sql)'", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        self.assertIn("follow-up do pr #794", evidencia.lower())
+        self.assertIn(
+            "20261218120000", DOC.read_text(encoding="utf-8")
+        )
         self.assertIn("revisão do pr #794", evidencia.lower())
         self.assertIn("follow-up do pr #782", evidencia.lower())
         self.assertIn(

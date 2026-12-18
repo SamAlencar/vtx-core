@@ -62,6 +62,16 @@ const referencia = readFileSync(
   .replace(/--.*$/gm, "")
   .toLowerCase();
 
+const indirecao = readFileSync(
+  new URL(
+    "../supabase/migrations/20261218120000_vtx154_indirecao_restante.sql",
+    import.meta.url,
+  ),
+  "utf-8",
+)
+  .replace(/--.*$/gm, "")
+  .toLowerCase();
+
 const funcoes = [
   "vtx_storage_reservar_upload",
   "vtx_storage_confirmar_upload",
@@ -313,5 +323,28 @@ describe("endurecimento SQL VTX-154", () => {
     expect(referencia).not.toContain("drop table");
     expect(referencia).not.toContain("delete from");
     expect(referencia).not.toMatch(/grant [^;]*to (public|anon)/);
+  });
+  it("referência restante e indireção abortam (follow-up do PR #794)", () => {
+    for (const trecho of [
+      "create function pg_temp.vtx154_codigo4(",
+      "drop function pg_temp.vtx154_codigo4(text, text)",
+      "'pg_catalog.pg_aggregate'::pg_catalog.regclass",
+      "'pg_catalog.pg_collation'::pg_catalog.regclass",
+      "'pg_catalog.pg_language'::pg_catalog.regclass",
+      "'pg_catalog.pg_opfamily'::pg_catalog.regclass",
+      "'pg_catalog.pg_range'::pg_catalog.regclass",
+      "'pg_catalog.pg_ts_config'::pg_catalog.regclass",
+      "(instance_eval|class_eval|module_eval",
+      "(interp|namespace)",
+      "(source|pipe)",
+      "(require|loadlib)",
+      "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
+      "am.member = 0",
+    ]) {
+      expect(indirecao).toContain(trecho);
+    }
+    expect(indirecao).not.toContain("drop table");
+    expect(indirecao).not.toContain("delete from");
+    expect(indirecao).not.toMatch(/grant [^;]*to (public|anon)/);
   });
 });
