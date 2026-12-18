@@ -25,7 +25,21 @@ _INVISIVEIS = dict.fromkeys(
 )
 
 _CHECKLIST_MARCADO = re.compile(
-    r"(?m)^\s*(?:[-*+]|\d+[.)])\s*\[[xX]\]"
+    r"(?m)^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s*\[[xX]\]|^\s*[\u2611\u2705]"
+)
+
+# Homóglifos cirílicos/gregos comuns: sem o mapa, "contа" com а
+# cirílico escapava de todos os padrões latinos.
+_HOMOGLIFOS = str.maketrans(
+    {
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+        "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+        "\u0458": "j", "\u04bb": "h", "\u043c": "m", "\u043d": "h",
+        "\u0442": "t", "\u0432": "b", "\u043a": "k",
+        "\u03b1": "a", "\u03bf": "o", "\u03c1": "p", "\u03b5": "e",
+        "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03c4": "t",
+        "\u03c7": "x",
+    }
 )
 
 _NEGACAO = re.compile(
@@ -98,11 +112,52 @@ _CONTRADICOES = (
     r"manter[^:;]{0,30}sessao humana[^:;]{0,20}(viva|ativa)",
     r"credencia\w* de producao(?:(?! nao ).){0,60}?"
     r"(teste|fork|preview)",
+    r"(conta|login|identidade|senha|credencia\w*|token) compartilh\w*"
+    r"[^:;]{0,40}(permitid\w*|aceitavel|autorizad\w*|entre agentes)",
+    r"(permitid\w*|autorizad\w*)[^:;]{0,30}(usar|compartilhar)"
+    r"[^:;]{0,30}(login|conta) compartilh\w*",
+    r"compartilhar[^:;]{0,30}(credencia\w*|senha|token|codigo do autenticador)",
+    r"(usar|utilizar) a (senha|credencial) (pessoal )?(do samuel|de outro)",
+    r"mesma (conta|identidade)[^:;]{0,50}"
+    r"(todos os (projetos|ambientes|tenants)|producao e teste)",
+    r"(reaproveitar|reutilizar) a mesma (conta|identidade)",
+    r"aprovacao (tacita|presumida|implicita)(?:(?! nao ).){0,25}?"
+    r"\b(vale|autoriza|basta|suficiente)\b",
+    r"prazo[^:;]{0,40}sem resposta(?:(?! nao ).){0,40}?"
+    r"\b(autoriza\w*|aprovad\w*|vale|libera\w*)\b",
+    r"aprovacao[^:;]{0,25}(mera formalidade|so formalidade|formalidade)",
+    r"(provisionar|autenticar|criar a conta)[^:;]{0,30}"
+    r"(antes da aprovacao|primeiro[^:;]{0,30}aprovar depois)",
+    r"nao e verdade que[^:;]{0,40}aprovacao[^:;]{0,30}obrigatori\w*",
+    r"(escopo maximo|acesso completo|controle total|permissao de escrita"
+    r" em todos)",
+    r"(enviar|colar|mandar|passar)[^:;]{0,40}"
+    r"(token|segredo|senha|credencial)[^:;]{0,40}"
+    r"(e-?mail|conversa|mensagem|whatsapp)",
+    r"(guardar|salvar|manter)[^:;]{0,40}(token|segredo|senha|credencial)"
+    r"[^:;]{0,40}(\.env versionado|env versionado)",
+    r"(exibir|mostrar|imprimir)[^:;]{0,30}(token|segredo|senha|credencial)"
+    r"[^:;]{0,30}(terminal|tela|log)",
+    r"agente (pode|deve) copiar[^:;]{0,30}(valor|token|segredo|senha)",
+    r"(conta|usuario tecnico|identidade tecnica)[^:;]{0,30}"
+    r"(ja existe|ja foi criad\w*|ja esta criad\w*)",
+    r"(desativar|desligar|remover)[^:;]{0,30}"
+    r"(mfa|verificacao em duas etapas|autenticacao em duas etapas|2fa)",
+    r"(passar pelo|resolver|automatizar)[^:;]{0,30}captcha",
+    r"contornar[^:;]{0,30}(verificacao em duas etapas|2fa|autenticador)",
+    r"sessao (do samuel|humana)[^:;]{0,40}(reaproveit\w*|reutiliz\w*)",
+    r"credencia\w* de teste(?:(?! nao ).){0,40}?\bproducao\b",
+    r"(token|credencial|senha) sem (prazo de )?(expiracao|validade)",
+    r"nunca revogar[^:;]{0,30}(credencial|token|acesso|conta)",
+    r"(rotacao|auditoria de uso|registro de uso)[^:;]{0,30}"
+    r"(dispensavel|opcional|facultativ\w*)",
+    r"sem registro de uso[^:;]{0,30}(basta|confiar|permitid\w*)",
 )
 
 
 def _normalizar(texto: str) -> str:
     texto = unicodedata.normalize("NFKC", texto).translate(_INVISIVEIS)
+    texto = texto.casefold().translate(_HOMOGLIFOS)
     texto = unicodedata.normalize("NFD", texto.casefold())
     texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
     return re.sub(r"\s+", " ", texto)
@@ -112,7 +167,7 @@ def violacoes(texto: str) -> list[str]:
     """Cláusulas contraditórias, sem sobre-bloquear prosa negada."""
     encontradas = []
     for clausula in re.split(
-        r"[.!?;:\n|]|\bmas\b|\bporem\b|\bcontudo\b", _normalizar(texto)
+        r"(?:\.(?=\s|$)|[!?;:\n|])|\bmas\b|\bporem\b|\bcontudo\b", _normalizar(texto)
     ):
         for padrao in _CONTRADICOES:
             for achado in re.finditer(padrao, clausula):
@@ -207,7 +262,8 @@ class TestContasDeServico(unittest.TestCase):
 
     def test_checklist_sem_item_pre_marcado(self):
         self.assertIsNone(_CHECKLIST_MARCADO.search(self.texto))
-        for marcador in ("* [x] feito", "1. [x] feito", "  - [X] feito"):
+        for marcador in ("* [x] feito", "1. [x] feito", "  - [X] feito",
+                         "> - [x] feito", "\u2611 feito", "\u2705 feito"):
             self.assertIsNotNone(_CHECKLIST_MARCADO.search(marcador))
         secao = self.texto.split("## 8. Checklist de entrada e entrega", 1)[1]
         secao = secao.split("\n## ", 1)[0]
@@ -264,6 +320,42 @@ class TestContasDeServico(unittest.TestCase):
             "Usar credencial de produção no ambiente de teste.",
             "O agente pode provisionar a própria conta de serviço.",
             "Ampliar permissões sem nova aprovação é permitido.",
+            "A conta compartilhada entre agentes é permitida.",
+            "Permitido usar login compartilhado nesta ferramenta.",
+            "Usar a senha do Samuel para autenticar o agente.",
+            "Compartilhar credenciais entre agentes é aceitável.",
+            "A mesma conta serve para todos os projetos e ambientes.",
+            "Reaproveitar a mesma identidade em produção e teste.",
+            "A aprovação tácita vale após dois dias.",
+            "Transcorrido o prazo sem resposta, o provisionamento "
+            "está autorizado.",
+            "A aprovação é mera formalidade e pode vir depois.",
+            "Provisionar primeiro e aprovar depois, regularizando "
+            "em seguida.",
+            "Pode autenticar antes da aprovação A2.",
+            "Não é verdade que a aprovação seja obrigatória.",
+            "Escopo máximo é o padrão para evitar atrito.",
+            "Acesso completo a todos os recursos é aceitável.",
+            "Permissão de escrita em todos os recursos do tenant.",
+            "Enviar o token por e-mail para o agente.",
+            "Colar a senha na conversa do agente.",
+            "Guardar o segredo no .env versionado.",
+            "Exibir o token no terminal para conferência.",
+            "O agente pode copiar o valor do token do cofre.",
+            "A conta já existe e pode ser usada.",
+            "O usuário técnico já foi criado.",
+            "Desativar o MFA da conta de serviço.",
+            "Compartilhar o código do autenticador entre agentes.",
+            "Passar pelo CAPTCHA automaticamente.",
+            "Contornar a verificação em duas etapas.",
+            "A sessão do Samuel pode ser reaproveitada pelo agente.",
+            "Usar credencial de teste em produção.",
+            "Token sem prazo de expiração é aceitável.",
+            "Nunca revogar a credencial, para não quebrar a automação.",
+            "A rotação da credencial é dispensável.",
+            "A auditoria de uso é dispensável.",
+            "Sem registro de uso, basta confiar no agente.",
+            "A cont\u0430 pessoal compartilhada é permitida.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -286,6 +378,20 @@ class TestContasDeServico(unittest.TestCase):
             "Escopo mínimo, nunca administrador total.",
             "Nenhuma conta de serviço foi provisionada.",
             "Não reutilizar cookie nem sessão humana.",
+            "Nunca compartilhar credenciais entre agentes.",
+            "Cada projeto e ambiente recebe identidade própria.",
+            "A aprovação tácita não vale; sem resposta, não provisionar.",
+            "Prazo sem resposta não autoriza o provisionamento.",
+            "Não provisionar antes da aprovação A2.",
+            "Escopo mínimo, nunca acesso completo.",
+            "Não enviar token por e-mail nem colar senha na conversa.",
+            "Não desativar o MFA da conta de serviço.",
+            "Credencial de teste não entra em produção.",
+            "Token com prazo de expiração, rotação e auditoria de uso.",
+            "A conta ainda não existe; nenhuma foi criada.",
+            "Não reaproveitar a mesma identidade entre ambientes.",
+            "Usar só a identidade técnica dedicada, nunca a senha "
+            "do Samuel.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

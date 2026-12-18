@@ -64,6 +64,35 @@ própria conta, ampliar permissões sem nova aprovação e checklist
 pré-marcado com outro marcador (`* [x]`, `1. [x]`) — fechadas no mesmo
 contrato sem sobre-bloquear prosa negada, com regressões sintéticas.
 
+Variantes 2 do produtor (2026-12-18, rodada watchdog das 00:50, só
+sintético, sobre a `main` `aecbdd9c` após o merge do lote 72 da
+VTX-300; mestre uma entrada `em andamento`, diário de 2026-12-17 uma
+entrada, ROADMAP listando a VTX-292, nenhum PR aberto da tarefa —
+os abertos eram das VTX-147/227/081/172/154): o mesmo mecanismo ainda
+escapava por sinônimo e grafia — conta/login/senha/credencial/token
+compartilhado entre agentes ou permitido na ordem inversa, senha do
+Samuel, mesma conta/identidade para todos os projetos/ambientes ou
+reaproveitada entre produção e teste, aprovação tácita/presumida,
+prazo sem resposta autorizando, aprovação como mera formalidade,
+provisionar/autenticar antes da aprovação ou aprovar depois, dupla
+negação ("não é verdade que a aprovação seja obrigatória"), escopo
+máximo/acesso completo/controle total/escrita em todos os recursos,
+segredo por e-mail/conversa, `.env` versionado (o ponto partia a
+cláusula), segredo exibido no terminal, agente copiando o valor,
+conta/usuário técnico já existente/criado, desativar MFA/2FA,
+compartilhar código do autenticador, passar pelo CAPTCHA, contornar
+verificação em duas etapas, sessão do Samuel reaproveitada,
+credencial de teste em produção, token sem expiração, nunca revogar,
+rotação/auditoria/registro de uso dispensáveis, checklist pré-marcado
+em citação ou com ☑/✅ e homóglifo cirílico em "contа" — fechadas no
+mesmo contrato (mapa de homóglifos, ponto só separa sentença com
+espaço/fim) sem sobre-bloquear prosa negada, com regressões sintéticas
+versionadas (34 mutações novas recusadas, 13 frases legítimas novas
+aceitas; contrato 11/11 local, ruff indisponível local declarado,
+suíte completa no CI). Pendência nomeada inalterada, dono Samuel:
+aprovar ferramenta concreta (A2) e provisionamento/teste autorizado
+com evidência sanitizada — nada executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação

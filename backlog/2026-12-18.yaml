@@ -48,3 +48,43 @@ tarefas:
       união sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+  - id: VTX-292
+    titulo: "Login em ferramenta externa por conta de serviço"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída, em andamento preservado),
+      rodada watchdog das 00:50 de 2026-12-18, área disjunta contas
+      de serviço; sem tocar PRs abertos das VTX-147/227/081/172/154,
+      produtores VTX-251/097 nem frentes ChatGPT
+      VTX-091/118/162/187/261/302. Reverificação pela API sobre a
+      main aecbdd9c: mestre uma entrada em andamento, diário de
+      2026-12-17 uma entrada, ROADMAP listando a VTX-292, nenhum PR
+      aberto da tarefa (follow-up anterior já mesclado). Restante
+      executável real sondado só com sintético: variantes do mesmo
+      mecanismo escapavam por sinônimo/grafia — compartilhado entre
+      agentes, senha do Samuel, mesma conta para todos os
+      projetos/ambientes, aprovação tácita/prazo sem
+      resposta/formalidade/antes da aprovação, escopo
+      máximo/acesso completo, segredo por e-mail/conversa/.env
+      versionado/terminal, conta já existente, desativar MFA/2FA,
+      CAPTCHA, sessão reaproveitada, credencial de teste em
+      produção, token sem expiração/nunca revogar,
+      rotação/auditoria dispensáveis, checklist em citação/☑ e
+      homóglifo cirílico — fechadas no mesmo contrato sem
+      sobre-bloquear prosa negada (34 mutações novas recusadas, 13
+      frases legítimas novas aceitas; contrato 11/11 local, ruff
+      indisponível local declarado), evidência com declaração de
+      reuso atualizada, frequência do produtor registrada, ROADMAP
+      sem diff esperado/paridade no gate qualidade. Pendência
+      nomeada inalterada, dono Samuel: aprovar ferramenta concreta
+      (A2 com finalidade/custo/dados/escopos) e
+      provisionamento/teste pelo responsável autorizado com
+      evidência sanitizada — nada executado. Sem A2
+      executada/custo/conta/publicação/segredo/dado real ou
+      pessoal/mudança administrativa; só sintético. Etiqueta
+      precisa do Samuel. Produtor não revisa nem mescla o próprio
+      PR; revisor sincroniza em união sem reversão se a main
+      avançar, aguarda CI integral na HEAD final exata e dá
+      veredito.
