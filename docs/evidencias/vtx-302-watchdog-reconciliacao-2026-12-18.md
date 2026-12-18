@@ -82,7 +82,13 @@ Na revisão desta parcial, o CI da HEAD inicial ficou vermelho em
 quatro pendências. O revisor corrigiu no próprio PR, sem ampliar o
 escopo: uma linha em branco removida e a contagem reconciliada como
 três decisões A2 mais uma decisão de escopo/aceite, nos dois
-documentos. Nenhuma pendência do dono Samuel foi executada ou
+documentos. O gate `qualidade` também ficou vermelho só no
+Gitleaks (1 achado varrendo todas as refs): padrão sintético de
+teste do commit intermediário de revisão do PR #754, já corrigido
+na fonte dele, mas presente no histórico. O revisor adicionou o
+fingerprint exato desse falso positivo ao `.gitleaksignore`, sem
+afrouxar regra alguma, como nas uniões anteriores. Nenhuma
+pendência do dono Samuel foi executada ou
 alterada. Variantes do auditor fora desta HEAD documental vão para
 follow-up nomeado, sem misturar código nesta reconciliação.
 

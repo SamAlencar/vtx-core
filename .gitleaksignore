@@ -59,3 +59,10 @@ ce1e42e9de10ea2372c64361d3f9a153159a28b3:tests/test_vtx081_skills_arsenal.py:gen
 # regra generic-api-key, commit 55ae7bc5. O teste atual monta os
 # valores em tempo de execucao; fingerprint exato, sem afrouxar regra
 # alguma e sem gitleaks:allow.
+# Falso positivo historico do commit intermediario de revisao do PR
+# #754 (VTX-292): padrao sintetico de teste apos palavra de
+# credencial, regra generic-api-key, linha 199. A fonte atual ja usa
+# grafia que nao dispara o generico; o gitleaks varre todas as refs e
+# derrubava o gate qualidade de PRs alheios. Fingerprint exato, sem
+# afrouxar regra alguma.
+6fbe3f832caf26139fe177f6d9a5cb68617b70a4:tests/test_contas_de_servico.py:generic-api-key:199
