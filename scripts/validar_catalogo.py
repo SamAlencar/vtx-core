@@ -140,17 +140,37 @@ def contem_sensivel(texto):
 
 
 def contem_sensivel_recursivo(valor):
-    """True se alguma chave/texto aninhado contém dado sensível."""
-    if isinstance(valor, str):
-        return contem_sensivel(valor)
-    if isinstance(valor, dict):
-        return any(
-            contem_sensivel_recursivo(chave)
-            or contem_sensivel_recursivo(item)
-            for chave, item in valor.items()
-        )
-    if isinstance(valor, (list, tuple)):
-        return any(contem_sensivel_recursivo(item) for item in valor)
+    """True se alguma chave/texto aninhado contém dado sensível.
+
+    Estruturas YAML com aliases podem formar ciclos. Cada contêiner é
+    inspecionado uma vez por identidade; revisitar um objeto já percorrido
+    encerra aquele ramo sem esconder texto sensível encontrado antes.
+    """
+    # Pilha explícita: aninhamento profundo sem ciclo também não pode
+    # derrubar a varredura com RecursionError. Conjuntos (``!!set``) e
+    # bytes (``!!binary``) são tipos YAML reais e entram na inspeção.
+    vistos = set()
+    pilha = [valor]
+    while pilha:
+        item = pilha.pop()
+        if isinstance(item, str):
+            if contem_sensivel(item):
+                return True
+        elif isinstance(item, (bytes, bytearray)):
+            if contem_sensivel(bytes(item).decode("utf-8", "ignore")):
+                return True
+        elif isinstance(item, dict):
+            if id(item) in vistos:
+                continue
+            vistos.add(id(item))
+            for chave, conteudo in item.items():
+                pilha.append(chave)
+                pilha.append(conteudo)
+        elif isinstance(item, (list, tuple, set, frozenset)):
+            if id(item) in vistos:
+                continue
+            vistos.add(id(item))
+            pilha.extend(item)
     return False
 
 
