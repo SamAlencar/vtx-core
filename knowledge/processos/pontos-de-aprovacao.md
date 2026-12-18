@@ -105,6 +105,29 @@ nenhuma alteração administrativa:
   dispensáveis e revisão dada como opcional também recusam no
   mesmo contrato, sem sobrebloquear meta-negação, prosa negada
   nem plano futuro.
+  Follow-up na rodada watchdog das 08:35 do mesmo dia, sobre a
+  `main` `1a473a3a` (merge do PR #775), sincronizado em
+  união sobre a `main` `967a5304` (merge do PR #781),
+  reverificado
+  somente-leitura com as mesmas lacunas: contraste conclusivo
+  sem vírgula legitimando a afirmação seguinte, meta-negação
+  de negar, conclusão dada como tendo concluído ou marcada
+  como concluída, separador do identificador com bullet, por
+  cento, e-comercial ou interrogação, trava dada como
+  implementada, implantada, configurada, no ar ou rodando,
+  revisão dada como mandatória ou indispensável, merge dado
+  como exigindo aprovação ou só acontecendo com ela, valores
+  "sessenta"/"thirteen"/"twenty" e romano, booleano "y",
+  automerge dado como ativo, push direto dado como rejeitado
+  ou vedado, aprovações antigas dadas como invalidadas,
+  resolução de conversas dada como obrigatória sem verbo,
+  code owner no singular dado como precisando aprovar,
+  aprovação dada como dispensada, administradores com carta
+  branca, equipe com bypass e bypass dado como ligado também
+  recusam no mesmo contrato, sem sobrebloquear meta-negação,
+  prosa negada, configuração desejada nem plano futuro, com
+  evidência em
+  `docs/evidencias/vtx-250-followup-contraste-2026-12-18.md`.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

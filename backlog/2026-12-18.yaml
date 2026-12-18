@@ -747,6 +747,40 @@ tarefas:
       publicação, segredo, dado real ou mudança
       administrativa. Produtor não mescla nem revisa o próprio
       PR; branch congelada após abrir.
+      Follow-up do produtor (rodada das 08:35) sobre a main
+      1a473a3a (merge do PR #775), sem PR aberto da tarefa e
+      sem tocar os PRs abertos em áreas disjuntas:
+      reverificação somente-leitura com as mesmas lacunas e
+      variantes sintéticas do mesmo mecanismo fechadas no
+      mesmo contrato (contraste conclusivo sem vírgula e
+      meta-negação de negar legitimando a afirmação seguinte,
+      conclusão com concluiu ou marcada como concluída,
+      separador do identificador com bullet, por cento,
+      e-comercial ou interrogação, trava dada como
+      implementada, no ar ou rodando, revisão dada como
+      mandatória ou indispensável, merge dado como exigindo
+      aprovação ou só acontecendo com ela, valores sessenta,
+      thirteen, twenty e romano, booleano y, automerge dado
+      como ativo, push direto dado como rejeitado ou vedado,
+      aprovações antigas dadas como invalidadas, resolução
+      de conversas dada como obrigatória sem verbo, code
+      owner no singular, aprovação dada como dispensada,
+      administradores com carta branca e equipe com bypass),
+      sem sobrebloquear meta-negação, prosa negada,
+      configuração desejada nem plano futuro; 53 frases
+      contraditórias novas recusadas e 12 legítimas novas
+      aceitas, contrato 9/9 local em árvore simulada,
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-250-followup-contraste-2026-12-18.md,
+      frequência do produtor registrada em união, ROADMAP
+      fora do diff com paridade no gate de qualidade. Ruff
+      indisponível local declarado; suíte completa não
+      executada localmente, CI integral na HEAD exata a
+      conferir na revisão. Parcial nomeada preservada,
+      pendência A2 do Samuel (com VTX-172/VTX-227)
+      inalterada; sem custo, publicação, segredo, dado real
+      ou mudança administrativa. Produtor não mescla nem
+      revisa o próprio PR; branch congelada após abrir.
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"
