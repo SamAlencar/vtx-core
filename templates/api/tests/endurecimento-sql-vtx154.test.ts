@@ -52,6 +52,16 @@ const restante = readFileSync(
   .replace(/--.*$/gm, "")
   .toLowerCase();
 
+const referencia = readFileSync(
+  new URL(
+    "../supabase/migrations/20261218103000_vtx154_referencia_restante.sql",
+    import.meta.url,
+  ),
+  "utf-8",
+)
+  .replace(/--.*$/gm, "")
+  .toLowerCase();
+
 const funcoes = [
   "vtx_storage_reservar_upload",
   "vtx_storage_confirmar_upload",
@@ -269,5 +279,31 @@ describe("endurecimento SQL VTX-154", () => {
     expect(restante).not.toContain("drop table");
     expect(restante).not.toContain("delete from");
     expect(restante).not.toMatch(/grant [^;]*to (public|anon)/);
+  });
+  it("referência catalogada e demais linguagens abortam (follow-up do PR #782)", () => {
+    for (const trecho of [
+      "create function pg_temp.vtx154_codigo3(",
+      "drop function pg_temp.vtx154_codigo3(text, text)",
+      "pg_temp.vtx154_codigo3(prosrc, linguagem) as codigo",
+      "'pg_catalog.pg_policy'::pg_catalog.regclass",
+      "'pg_catalog.pg_rewrite'::pg_catalog.regclass",
+      "'pg_catalog.pg_attrdef'::pg_catalog.regclass",
+      "'pg_catalog.pg_constraint'::pg_catalog.regclass",
+      "'pg_catalog.pg_class'::pg_catalog.regclass",
+      "d.refclassid = 'pg_catalog.pg_proc'::pg_catalog.regclass",
+      "pendente text := ''",
+      "linguagem not like 'pltcl%'",
+      "(eval|exec|system)",
+      "(eval|exec|subst|uplevel|spi_",
+      "(system|system2|shell)",
+      "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
+      "select t.tgfoid",
+      "am.member = 0",
+    ]) {
+      expect(referencia).toContain(trecho);
+    }
+    expect(referencia).not.toContain("drop table");
+    expect(referencia).not.toContain("delete from");
+    expect(referencia).not.toMatch(/grant [^;]*to (public|anon)/);
   });
 });

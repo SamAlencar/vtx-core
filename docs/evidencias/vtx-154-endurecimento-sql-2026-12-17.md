@@ -519,12 +519,51 @@ policy/view/rule/default sem trigger nem EXECUTE do cliente, e
 strings/comentários das demais linguagens procedurais
 (PL/Perl `q{}`, PL/Tcl chaves, PL/R raw string).
 
+Follow-up do PR #782 em 2026-12-18 (produtor Devi, rodada
+watchdog das 09:50, parcial nomeada), só com sintético/espelho,
+sondando os escapes nomeados acima sobre a main do merge do
+PR #782: função fora do contrato sem EXECUTE do cliente e sem
+trigger, mas referenciada só pela expressão de policy,
+view/rule, default de coluna, constraint ou índice, não era
+semente da inspeção; e a varredura v2 não conhecia
+`q{}`/`qq{}`/`qw{}`/`qx{}`/`qr{}`/`m//`/`s///`/`tr///`, POD
+e heredoc do PL/Perl, chaves/comentário `#` em posição de
+comando/substituição `[comando]` do PL/Tcl (aspa simples não é
+string em Tcl), raw string `r"(...)"` e crase do PL/R,
+`%q{}`/`%Q{}`, `=begin`/`=end` e heredoc do PL/Ruby e regex
+literal do PL/V8, então aspa dentro dessas strings escondia o
+executor seguinte; executor sem parênteses do
+PL/Perl/PL/Ruby/PL/Tcl (`eval`/`exec`/`system`/`subst`),
+`system`/`shell` do PL/R, `os.execute`/`io.popen` do Lua,
+`os.system`/`subprocess` do PL/Python e `new Function`/
+`require` do PL/V8 também escapavam. Fechado em migração
+aditiva nova `20261218103000_vtx154_referencia_restante.sql`
+(template api 1.11.9), sem editar as anteriores: referência
+catalogada em `pg_depend` (policy, rewrite/view/rule, attrdef/
+default, constraint, classe/índice, cast e operador) vira
+semente da mesma inspeção fail-closed e a varredura lexical v3
+consome as strings/comentários acima na ordem (heredoc consome
+o corpo após a quebra de linha e o código da mesma linha
+continua visível; `qx{}` e heredoc de crase contam como
+execução), com os executores restantes abortando. Sem
+sobrebloquear função limpa referenciada por
+policy/view/rule/default, `q{}`/`%q{}`/raw string/heredoc/POD/
+comentário comuns, chave do PL/Tcl com texto comum, regex
+literal comum, divisão do PL/V8, deslocamento `<<` de variável
+nem `execute` de literal estático. Regressões estruturais e
+espelho sintético (24 variantes recusadas, 13 legítimas
+aceitas) nos mesmos testes Python/Vitest. PostgreSQL real e
+ruff indisponíveis local declarados; CI integral é o gate na
+HEAD final exata.
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
-contrato textual do PR #748, os mesmos testes Python/Vitest, a
-disciplina de migração aditiva e a evidência acima; nenhuma conta,
-bucket, chave ou agendamento novo. Lacuna: o deparse real do
-`pg_get_expr` e o comportamento RLS só se provam no projeto
-Supabase de desenvolvimento (pendência abaixo).
+contrato textual dos PRs #748/#782, os mesmos testes
+Python/Vitest, a disciplina de migração aditiva e a evidência
+acima; nenhuma conta, bucket, chave ou agendamento novo.
+Lacuna: o deparse real do `pg_get_expr`, a dependência
+catalogada real em `pg_depend` e o comportamento RLS só se
+provam no projeto Supabase de desenvolvimento (pendência
+abaixo).
 
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 

@@ -1,0 +1,857 @@
+-- VTX-154: função referenciada só por policy/view/rule/
+-- default e strings/comentários das demais linguagens
+-- procedurais abortam (parcial nomeada, follow-up do PR #782).
+-- Migração aditiva, posterior a 20261218084000; artefato
+-- preparatório, aplicar somente após validação em ambiente dev
+-- autorizado. Não foi aplicada, não cria conta/bucket/chave e
+-- não toca dado real.
+--
+-- Sondagem só com sintético sobre a main do merge do PR #782
+-- reproduziu os escapes nomeados no follow-up da revisão:
+-- função fora do contrato sem EXECUTE do cliente e sem
+-- trigger, mas referenciada só pela expressão de uma policy,
+-- de uma view/rule, de um default de coluna, de uma
+-- constraint ou de um índice, não era semente da inspeção e
+-- podia citar storage.objects/buckets ou executor dinâmico
+-- sem abortar; e a varredura lexical v2 não conhecia as
+-- strings/comentários das demais linguagens procedurais --
+-- PL/Perl q{}/qq{}/qw{}/qx{}/qr{}/m//s///tr///, POD e
+-- heredoc, PL/Tcl chaves (aspa simples não é string em Tcl),
+-- comentário # em posição de comando e substituição
+-- [comando] entre aspas duplas, PL/R raw string
+-- r"(...)" e identificador entre crases, PL/Ruby %q{}/%Q{}
+-- e =begin/=end, heredoc e regex literal do PL/V8 --, então
+-- uma aspa dentro dessas strings escondia o executor
+-- seguinte da varredura. Executor sem parênteses do
+-- PL/Perl/PL/Ruby/PL/Tcl (eval/exec/system/subst),
+-- system/shell do PL/R, os.execute/io.popen do Lua,
+-- os.system/subprocess do PL/Python e new Function/require
+-- do PL/V8 também escapavam.
+-- Tudo aborta abaixo fail-closed, sem sobrebloquear função
+-- limpa referenciada por policy/view/rule/default, q{}/
+-- %q{}/raw string/heredoc/POD/comentário comuns, chave do
+-- PL/Tcl com texto comum, regex literal comum, divisão do
+-- PL/V8, deslocamento << de variável nem execute de literal
+-- estático. As conferências do PR #782 (filiação a PUBLIC,
+-- trigger do Storage, assinatura exata do contrato, trigger
+-- de qualquer tabela como semente) seguem repetidas abaixo
+-- com a varredura v3, para a migração valer sozinha.
+
+-- Varredura lexical v3: como a v2 do PR #782, mais
+-- q/qq/qw/qx/qr/m/s/tr/y do PL/Perl com delimitador pareado
+-- aninhado, POD/__END__/__DATA__ e heredoc do PL/Perl e do
+-- PL/Ruby (corpo após a quebra de linha, código da mesma
+-- linha continua visível), %q/%Q/%w/%r e =begin/=end do
+-- PL/Ruby, raw string e crase do PL/R, aspa simples comum e
+-- comentário # em posição de comando do PL/Tcl e regex
+-- literal do PL/V8 só onde divisão não cabe. Função
+-- temporária, removida ao fim.
+create function pg_temp.vtx154_codigo3(
+  p_corpo text, p_linguagem text
+)
+returns text
+language plpgsql
+immutable
+set search_path = ''
+as $vtx154$
+declare
+  corpo text := lower(coalesce(p_corpo, ''));
+  linguagem text := lower(coalesce(p_linguagem, ''));
+  procedural boolean :=
+    linguagem not in ('sql', 'plpgsql', 'internal', 'c');
+  n integer := length(lower(coalesce(p_corpo, '')));
+  i integer := 1;
+  saida text := '';
+  c text;
+  par text;
+  fecha integer;
+  profundidade integer;
+  com_escape boolean;
+  tag text;
+  delimitador text;
+  ident text;
+  abertura text;
+  fechamento text;
+  pendente text := '';
+  partes integer;
+  aspas text;
+begin
+  while i <= n loop
+    c := substring(corpo from i for 1);
+    par := substring(corpo from i for 2);
+    if c = chr(10) and pendente <> '' then
+      -- Corpo do heredoc: consome linhas até a linha do
+      -- terminador; o código da linha do <<TAG já foi lido.
+      i := i + 1;
+      while i <= n loop
+        fecha := position(chr(10) in substring(corpo from i));
+        if fecha = 0 then
+          i := n + 1;
+          exit;
+        end if;
+        if trim(
+             both E' \t\r'
+             from substring(corpo from i for fecha - 1)
+           ) = pendente then
+          i := i + fecha;
+          exit;
+        end if;
+        i := i + fecha;
+      end loop;
+      pendente := '';
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif (linguagem like 'plperl%' or linguagem like 'plruby%')
+       and (i = 1 or substring(corpo from i - 1 for 1) = chr(10))
+       and substring(corpo from i) ~ '^(__end__|__data__)\y' then
+      i := n + 1;
+      saida := saida || ' ';
+    elsif (linguagem like 'plperl%' or linguagem like 'plruby%')
+       and (i = 1 or substring(corpo from i - 1 for 1) = chr(10))
+       and substring(corpo from i)
+             ~ '^=(pod|begin|head[0-9]|over|item|for|encoding)\y'
+    then
+      fecha := position(chr(10) || '=cut' in substring(corpo from i));
+      if fecha = 0
+         or (
+           position(chr(10) || '=end' in substring(corpo from i)) > 0
+           and position(chr(10) || '=end' in substring(corpo from i))
+               < fecha
+         ) then
+        fecha := position(
+          chr(10) || '=end' in substring(corpo from i)
+        );
+      end if;
+      if fecha = 0 then
+        i := n + 1;
+      else
+        i := i + fecha;
+        fecha := position(chr(10) in substring(corpo from i));
+        if fecha = 0 then
+          i := n + 1;
+        else
+          i := i + fecha;
+        end if;
+      end if;
+      saida := saida || ' ';
+    elsif (linguagem like 'plperl%' or linguagem like 'plruby%')
+       and substring(corpo from i)
+             ~ '^<<(~|-)?([''"`]?)([a-z_][a-z0-9_]*)\2'
+       and (
+         substring(corpo from i for 3) in ('<<~', '<<-')
+         or substring(corpo from i + 2 for 1) in ('''', '"', '`')
+         or substring(corpo from i + 3 for 1) in ('''', '"', '`')
+         or rtrim(substring(corpo from 1 for i - 1)) = ''
+         or right(rtrim(substring(corpo from 1 for i - 1)), 1)
+              in ('=', '(', ',', ';', '!', '&', '|', '?', '{', ':')
+         or rtrim(substring(corpo from 1 for i - 1))
+              ~ '\y(return|print|say|printf)$'
+       ) then
+      tag := (
+        regexp_match(
+          substring(corpo from i),
+          '^<<(~|-)?([''"`]?)([a-z_][a-z0-9_]*)\2'
+        )
+      )[3];
+      aspas := (
+        regexp_match(
+          substring(corpo from i),
+          '^<<(~|-)?([''"`]?)([a-z_][a-z0-9_]*)\2'
+        )
+      )[2];
+      pendente := tag;
+      i := i + 2
+        + (case when substring(corpo from i + 2 for 1) in ('~', '-')
+                then 1 else 0 end)
+        + 2 * length(coalesce(aspas, '')) + length(tag);
+      if aspas = '`' then
+        saida := saida || ' exec ( ';
+      else
+        saida := saida || chr(1) || 'lit' || chr(2);
+      end if;
+    elsif linguagem = 'plr'
+       and (i = 1 or substring(corpo from i - 1 for 1) !~ '[a-z0-9_.$]')
+       and substring(corpo from i) ~ '^r([''"])(-*)([\(\[\{])' then
+      aspas := (
+        regexp_match(substring(corpo from i), '^r([''"])(-*)([\(\[\{])')
+      )[1];
+      tag := (
+        regexp_match(substring(corpo from i), '^r([''"])(-*)([\(\[\{])')
+      )[2];
+      abertura := (
+        regexp_match(substring(corpo from i), '^r([''"])(-*)([\(\[\{])')
+      )[3];
+      fechamento := case abertura
+        when '(' then ')' when '[' then ']' else '}' end;
+      delimitador := fechamento || coalesce(tag, '') || aspas;
+      fecha := position(
+        delimitador in substring(
+          corpo from i + 3 + length(coalesce(tag, ''))
+        )
+      );
+      if fecha = 0 then
+        i := n + 1;
+      else
+        i := i + 3 + length(coalesce(tag, '')) + fecha - 1
+          + length(delimitador);
+      end if;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif linguagem = 'plr' and c = '`' then
+      fecha := position('`' in substring(corpo from i + 1));
+      if fecha = 0 then
+        i := n + 1;
+      else
+        i := i + 1 + fecha;
+      end if;
+      saida := saida || ' ';
+    elsif linguagem like 'plperl%'
+       and (i = 1 or substring(corpo from i - 1 for 1) !~ '[a-z0-9_$@%{]')
+       and substring(corpo from i)
+             ~ '^(qq|qw|qx|qr|q|m|s|tr|y)[^a-z0-9_[:space:]=;,.?:]'
+    then
+      tag := (
+        regexp_match(
+          substring(corpo from i), '^(qq|qw|qx|qr|q|m|s|tr|y)'
+        )
+      )[1];
+      i := i + length(tag);
+      partes := case when tag in ('s', 'tr', 'y') then 2 else 1 end;
+      while partes > 0 and i <= n loop
+        abertura := substring(corpo from i for 1);
+        if partes = 1 and tag in ('s', 'tr', 'y')
+           and abertura not in ('{', '(', '[', '<')
+           and abertura !~ '[^a-z0-9_[:space:]]' then
+          -- Segunda parte de s/a/b/: sem delimitador inicial,
+          -- fecha no mesmo delimitador da primeira parte.
+          abertura := fechamento;
+          profundidade := 1;
+        else
+          fechamento := case abertura
+            when '{' then '}' when '(' then ')'
+            when '[' then ']' when '<' then '>'
+            else abertura end;
+          profundidade := 1;
+          i := i + 1;
+        end if;
+        while i <= n and profundidade > 0 loop
+          c := substring(corpo from i for 1);
+          if c = '\' then
+            i := i + 2;
+          elsif abertura in ('{', '(', '[', '<')
+                and c = abertura then
+            profundidade := profundidade + 1;
+            i := i + 1;
+          elsif c = fechamento then
+            profundidade := profundidade - 1;
+            i := i + 1;
+          else
+            i := i + 1;
+          end if;
+        end loop;
+        partes := partes - 1;
+      end loop;
+      if tag = 'qx' then
+        saida := saida || ' exec ( ';
+      else
+        saida := saida || chr(1) || 'lit' || chr(2);
+      end if;
+    elsif linguagem like 'plruby%'
+       and (i = 1 or substring(corpo from i - 1 for 1) !~ '[]a-z0-9_)]')
+       and substring(corpo from i)
+             ~ '^%[qQwWiIrs]?[^a-z0-9_[:space:]=]' then
+      i := i + 1;
+      if substring(corpo from i for 1) ~ '[qQwWiIrs]' then
+        i := i + 1;
+      end if;
+      abertura := substring(corpo from i for 1);
+      fechamento := case abertura
+        when '{' then '}' when '(' then ')'
+        when '[' then ']' when '<' then '>'
+        else abertura end;
+      profundidade := 1;
+      i := i + 1;
+      while i <= n and profundidade > 0 loop
+        c := substring(corpo from i for 1);
+        if c = '\' then
+          i := i + 2;
+        elsif abertura in ('{', '(', '[', '<')
+              and c = abertura then
+          profundidade := profundidade + 1;
+          i := i + 1;
+        elsif c = fechamento then
+          profundidade := profundidade - 1;
+          i := i + 1;
+        else
+          i := i + 1;
+        end if;
+      end loop;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif c = '/'
+       and (
+         linguagem like 'plv8%'
+         or linguagem in ('javascript', 'pljs')
+       )
+       and par not in ('//', '/*')
+       and (
+         rtrim(substring(corpo from 1 for i - 1)) = ''
+         or right(rtrim(substring(corpo from 1 for i - 1)), 1)
+              in ('=', '(', ',', ';', '!', '&', '|', '?', '{', '[',
+                  ':', '+', '-', '*', '%', '<', '>', '~', '^')
+         or rtrim(substring(corpo from 1 for i - 1))
+              ~ '\y(return|typeof|case|delete|void|in|of|new|yield|await)$'
+       ) then
+      i := i + 1;
+      partes := 0;
+      while i <= n loop
+        c := substring(corpo from i for 1);
+        if c = '\' then
+          i := i + 2;
+        elsif c = '[' then
+          partes := 1;
+          i := i + 1;
+        elsif c = ']' then
+          partes := 0;
+          i := i + 1;
+        elsif c = '/' and partes = 0 then
+          i := i + 1;
+          exit;
+        elsif c = chr(10) then
+          exit;
+        else
+          i := i + 1;
+        end if;
+      end loop;
+      while i <= n
+            and substring(corpo from i for 1) ~ '[a-z]' loop
+        i := i + 1;
+      end loop;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif linguagem like 'pllua%'
+       and substring(corpo from i) ~ '^(--)?\[=*\[' then
+      tag := substring(
+        substring(corpo from i) from '^(?:--)?\[(=*)\['
+      );
+      delimitador := ']' || coalesce(tag, '') || ']';
+      fecha := position(
+        delimitador in substring(
+          corpo from i + (case when par = '--' then 2 else 0 end)
+            + 2 + length(coalesce(tag, ''))
+        )
+      );
+      if fecha = 0 then
+        i := n + 1;
+      else
+        i := i + (case when par = '--' then 2 else 0 end)
+          + 2 + length(coalesce(tag, '')) + fecha - 1
+          + length(delimitador);
+      end if;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif par = '--'
+       or (
+         c = '#'
+         and (
+           linguagem like 'plpython%'
+           or linguagem like 'plperl%'
+           or linguagem = 'plr'
+           or linguagem like 'plruby%'
+           or linguagem like 'plsh%'
+           or (
+             linguagem like 'pltcl%'
+             and (
+               rtrim(substring(corpo from 1 for i - 1)) = ''
+               or substring(corpo from i - 1 for 1) = chr(10)
+               or right(
+                    rtrim(substring(corpo from 1 for i - 1)), 1
+                  ) in (';', '{')
+             )
+           )
+         )
+       )
+       or (
+         par = '//'
+         and (
+           linguagem like 'plv8%'
+           or linguagem in ('javascript', 'pljs')
+         )
+       ) then
+      fecha := position(E'\n' in substring(corpo from i));
+      if fecha = 0 then
+        i := n + 1;
+      else
+        i := i + fecha;
+      end if;
+      saida := saida || ' ';
+    elsif par = '/*' then
+      profundidade := 1;
+      i := i + 2;
+      while i <= n and profundidade > 0 loop
+        if substring(corpo from i for 2) = '/*' then
+          profundidade := profundidade + 1;
+          i := i + 2;
+        elsif substring(corpo from i for 2) = '*/' then
+          profundidade := profundidade - 1;
+          i := i + 2;
+        else
+          i := i + 1;
+        end if;
+      end loop;
+      saida := saida || ' ';
+    elsif linguagem like 'plpython%'
+       and substring(corpo from i for 3) in ('''''', '"""') then
+      delimitador := substring(corpo from i for 3);
+      fecha := position(
+        delimitador in substring(corpo from i + 3)
+      );
+      if fecha = 0 then
+        i := n + 1;
+      else
+        i := i + 3 + fecha - 1 + 3;
+      end if;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif c = '`'
+       and (
+         linguagem like 'plv8%'
+         or linguagem in ('javascript', 'pljs')
+       ) then
+      i := i + 1;
+      while i <= n loop
+        c := substring(corpo from i for 1);
+        if c = '\' then
+          i := i + 2;
+        elsif c = '`' then
+          i := i + 1;
+          exit;
+        else
+          i := i + 1;
+        end if;
+      end loop;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif c = '"' then
+      ident := '';
+      i := i + 1;
+      while i <= n loop
+        if substring(corpo from i for 1) = '"' then
+          if substring(corpo from i + 1 for 1) = '"' then
+            ident := ident || '"';
+            i := i + 2;
+          else
+            i := i + 1;
+            exit;
+          end if;
+        else
+          ident := ident || substring(corpo from i for 1);
+          i := i + 1;
+        end if;
+      end loop;
+      if ident ~ '^[a-z0-9_]+$' then
+        saida := saida || ' ' || ident || ' ';
+      else
+        saida := saida || ' ';
+      end if;
+    elsif (
+         c = ''''
+         and linguagem not like 'pltcl%'
+       )
+       or (
+         c in ('e', 'b', 'x')
+         and substring(corpo from i + 1 for 1) = ''''
+         and (
+           i = 1
+           or substring(corpo from i - 1 for 1) !~ '[a-z0-9_$]'
+         )
+       ) then
+      com_escape := procedural or c = 'e';
+      if c <> '''' then
+        i := i + 1;
+      end if;
+      i := i + 1;
+      while i <= n loop
+        c := substring(corpo from i for 1);
+        if com_escape and c = '\' then
+          i := i + 2;
+        elsif c = '''' then
+          if substring(corpo from i + 1 for 1) = '''' then
+            i := i + 2;
+          else
+            i := i + 1;
+            exit;
+          end if;
+        else
+          i := i + 1;
+        end if;
+      end loop;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif c = '$'
+      and substring(corpo from i) ~ '^\$(\w+)?\$' then
+      tag := (
+        regexp_match(substring(corpo from i), '^\$(\w+)?\$')
+      )[1];
+      if tag ~ '^[0-9]' then
+        saida := saida || c;
+        i := i + 1;
+      else
+        delimitador := '$' || coalesce(tag, '') || '$';
+        fecha := position(
+          delimitador
+          in substring(corpo from i + length(delimitador))
+        );
+        if fecha = 0 then
+          i := n + 1;
+        else
+          i := i + length(delimitador) + fecha - 1
+            + length(delimitador);
+        end if;
+        saida := saida || chr(1) || 'lit' || chr(2);
+      end if;
+    else
+      saida := saida || c;
+      i := i + 1;
+    end if;
+  end loop;
+  return saida;
+end;
+$vtx154$;
+
+do $$
+begin
+  -- Filiação concedida a PUBLIC (member = 0) alcança anon,
+  -- authenticated e qualquer papel sem passar pelas filiações
+  -- conferidas; fora do contrato, aborta fail-closed.
+  if exists (
+    select 1 from pg_catalog.pg_auth_members am
+     where am.member = 0
+  ) then
+    raise exception 'filiação concedida a public fora do contrato';
+  end if;
+
+  -- Trigger SECURITY DEFINER nas tabelas do Storage com função
+  -- fora do schema storage: escrita permitida dispara a função
+  -- sob o dono, fora do RLS. Trigger interno ou do próprio
+  -- schema storage (proteção do provedor) passa aqui.
+  if exists (
+    select 1
+      from pg_catalog.pg_trigger t
+      join pg_catalog.pg_class c on c.oid = t.tgrelid
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      join pg_catalog.pg_proc pr on pr.oid = t.tgfoid
+      join pg_catalog.pg_namespace fn
+        on fn.oid = pr.pronamespace
+     where n.nspname = 'storage'
+       and c.relname in ('objects', 'buckets')
+       and not t.tgisinternal
+       and pr.prosecdef
+       and fn.nspname <> 'storage'
+  ) then
+    raise exception 'trigger security definer nas tabelas '
+      || 'do storage fora do contrato';
+  end if;
+
+  -- Função SECURITY DEFINER fora do contrato executável pelo
+  -- cliente, em qualquer schema não sistema e com qualquer
+  -- nome (inclusive vtx_storage_* forjado fora das cinco do
+  -- contrato), auxiliar alcançável por chamada a partir de
+  -- função do contrato, de SECURITY DEFINER executável pelo
+  -- cliente ou de trigger/event trigger das tabelas
+  -- conferidas: mesma inspeção fail-closed do PR #756 com a
+  -- varredura v2 e os executores dinâmicos restantes.
+  if exists (
+    with recursive alcanca(member, roleid) as (
+      select member, roleid from pg_catalog.pg_auth_members
+      union
+      select a.member, am.roleid
+        from alcanca a
+        join pg_catalog.pg_auth_members am on am.member = a.roleid
+    ), alcancaveis as (
+      select oid from pg_catalog.pg_roles
+       where rolname in ('anon', 'authenticated')
+      union
+      select a.roleid
+        from alcanca a
+        join pg_catalog.pg_roles membro on membro.oid = a.member
+       where membro.rolname in ('anon', 'authenticated')
+    ), candidatas as (
+      select oid, esquema, proname, prosecdef, proacl, proconfig,
+             linguagem,
+             contrato, corpo, corpo_limpo, corpo_bruto,
+             pg_temp.vtx154_codigo3(prosrc, linguagem) as codigo,
+             regexp_replace(
+               regexp_replace(corpo_limpo, '[^a-z0-9_.]+', ' ', 'g'),
+               '\s*\.\s*', '.', 'g'
+             ) as corpo_norm,
+             regexp_replace(
+               regexp_replace(
+                 regexp_replace(
+                   corpo_limpo, '''([^'']|'''')*''', ' ', 'g'
+                 ),
+                 '\$([a-z_][a-z0-9_]*)\$.*?\$\1\$', ' ', 'gs'
+               ),
+               '\$\$.*?\$\$', ' ', 'gs'
+             ) as corpo_sem_literal
+        from (
+          select pr.oid, n.nspname as esquema,
+                 lower(pr.proname) as proname,
+                 pr.prosecdef, pr.proacl, pr.proconfig, pr.prosrc,
+                 lg.lanname as linguagem,
+                 (
+                   n.nspname = 'public'
+                   and pr.oid in (
+                     'public.vtx_storage_reservar_upload(uuid,bigint,interval)'::pg_catalog.regprocedure,
+                     'public.vtx_storage_confirmar_upload(uuid,uuid,text,text,bigint,text)'::pg_catalog.regprocedure,
+                     'public.vtx_storage_liberar_upload(uuid)'::pg_catalog.regprocedure,
+                     'public.vtx_storage_expirar_reservas()'::pg_catalog.regprocedure,
+                     'public.vtx_storage_expirar_reservas_lote(integer)'::pg_catalog.regprocedure
+                   )
+                 ) as contrato,
+                 regexp_replace(
+                   lower(pr.prosrc), '"', '', 'g'
+                 ) as corpo,
+                 lower(pr.prosrc) as corpo_bruto,
+                 regexp_replace(
+                   regexp_replace(
+                     regexp_replace(
+                       lower(pr.prosrc), '"', '', 'g'
+                     ),
+                     '/\*.*?\*/', ' ', 'gs'
+                   ),
+                   '--.*', ' ', 'g'
+                 ) as corpo_limpo
+            from pg_catalog.pg_proc pr
+            join pg_catalog.pg_namespace n
+              on n.oid = pr.pronamespace
+            join pg_catalog.pg_language lg
+              on lg.oid = pr.prolang
+           where n.nspname not in (
+             'pg_catalog', 'information_schema', 'pg_toast',
+             'auth', 'storage', 'realtime', 'extensions',
+             'graphql', 'graphql_public', 'vault', 'net',
+             'cron', 'pgsodium', 'supabase_functions',
+             'pgbouncer', '_realtime', '_analytics'
+           )
+        ) base
+    ), executaveis as (
+      select oid
+        from candidatas f
+       where f.prosecdef
+         and not f.contrato
+         and (
+           f.proacl is null
+           or exists (
+             select 1
+               from pg_catalog.aclexplode(f.proacl) acl
+              where acl.privilege_type = 'EXECUTE'
+                and (
+                  acl.grantee = 0
+                  or acl.grantee in (select oid from alcancaveis)
+                )
+           )
+         )
+    ), sementes as (
+      select oid from executaveis
+      union
+      select oid from candidatas where contrato
+      union
+      -- Trigger dispara sem EXECUTE do cliente: função de
+      -- qualquer trigger não interno é semente, não só das
+      -- tabelas conferidas (revisão do PR #782).
+      select t.tgfoid
+        from pg_catalog.pg_trigger t
+       where not t.tgisinternal
+      union
+      select et.evtfoid from pg_catalog.pg_event_trigger et
+      union
+      -- Referência catalogada sem EXECUTE do cliente nem
+      -- trigger (follow-up do PR #782): expressão de policy,
+      -- view/rule, default de coluna, constraint, índice,
+      -- cast ou operador chama a função na operação da
+      -- tabela/view, então ela é semente da mesma inspeção.
+      select d.refobjid
+        from pg_catalog.pg_depend d
+       where d.refclassid = 'pg_catalog.pg_proc'::pg_catalog.regclass
+         and d.classid in (
+           'pg_catalog.pg_policy'::pg_catalog.regclass,
+           'pg_catalog.pg_rewrite'::pg_catalog.regclass,
+           'pg_catalog.pg_attrdef'::pg_catalog.regclass,
+           'pg_catalog.pg_constraint'::pg_catalog.regclass,
+           'pg_catalog.pg_class'::pg_catalog.regclass,
+           'pg_catalog.pg_cast'::pg_catalog.regclass,
+           'pg_catalog.pg_operator'::pg_catalog.regclass
+         )
+    ), funcoes_alcancaveis as (
+      select oid from sementes
+      union
+      select c.oid
+        from candidatas c
+        join funcoes_alcancaveis a on true
+        join candidatas chamadora on chamadora.oid = a.oid
+       where chamadora.oid <> c.oid
+         and chamadora.corpo_norm ~ (
+           '\y'
+           || regexp_replace(
+                c.proname, '([^a-z0-9_])', '\\\1', 'g'
+              )
+           || '\s'
+         )
+    )
+    select 1
+      from candidatas f
+     where f.oid in (select oid from funcoes_alcancaveis)
+       and not f.contrato
+       and (
+         f.corpo ~ 'storage\s*\.\s*(objects|buckets)\y'
+         or f.corpo ~ 'vtx_storage_'
+         or f.corpo ~ '\y(from|join|into|update|table)\s+(only\s+)?(objects|buckets)\y'
+         or f.corpo_norm ~ 'storage\.(objects|buckets)\y'
+         or f.corpo_norm ~ 'vtx_\s*storage'
+         or f.corpo_norm
+              ~ '\y(from|join|into|update|table)\s+(only\s+)?(objects|buckets)\y'
+         or f.codigo ~ 'storage\s*\.\s*(objects|buckets)\y'
+         or f.codigo ~ 'vtx_storage_'
+         or f.corpo_limpo ~ 'u&'
+         or (
+           f.corpo_limpo ~ '/\*|\*/'
+           and f.corpo_limpo ~ '\y(storage|objects|buckets|vtx)'
+         )
+         or (
+           f.corpo_norm ~ '\yexecute\y'
+           and (
+             f.corpo_norm
+               ~ '\y(chr|encode|decode|convert_from)\s'
+             or (
+               f.corpo_norm ~ '\ystorage\y'
+               and f.corpo_norm ~ '\y(objects|buckets)\y'
+             )
+             or f.corpo_limpo ~ '\ye'''
+             or f.corpo_limpo ~ '\|\|'
+             or f.corpo_norm
+                  ~ '\y(concat|concat_ws|format|array_to_string|string_agg|reverse)\s'
+           )
+         )
+         or regexp_replace(
+              f.corpo_sem_literal || ';',
+              '\yexecute\s*(\(\s*)*\s*(\)\s*)*'
+              || '(::[a-z_.]+)?\s*'
+              || '(;|,|into\y|using\y|loop\y|:=|\n)',
+              ' ', 'g'
+            ) ~ '\yexecute\y'
+         or regexp_replace(
+              f.codigo || ';',
+              '\yexecute\s*(\(\s*)*'
+              || chr(1) || 'lit' || chr(2)
+              || '\s*(\)\s*)*(::[a-z_.]+)?\s*'
+              || '(;|,|into\y|using\y|loop\y|:=|\n)',
+              ' ', 'g'
+            ) ~ '\yexecute\y'
+         or f.codigo
+              ~ '\y(spi_\w+|dblink\w*|eval|exec)\s*\('
+         or f.codigo
+              ~ '\y(plpy\s*\.\s*(execute_plan|prepare|cursor)'
+              || '|execute_plan|exec_plan|spi\s*\.\s*\w+)\s*\('
+         or f.corpo_bruto
+              ~ '\y(f|rf|fr)[''"][^;]*\{[^}]*'
+              || '\y(eval|exec|execute|spi_\w+|plpy|storage|objects|buckets)\y'
+         or f.corpo_bruto
+              ~ '`[^`]*\$\{[^}]*'
+              || '\y(eval|exec|execute|spi_\w+|plpy|storage|objects|buckets)\y'
+         or f.codigo
+              ~ '\y(getattr\s*\(\s*(plpy|pg|spi)\y'
+              || '|__import__|importlib'
+              || '|(loadstring|dofile|loadfile)\s*\(|uplevel\y)'
+         or (f.linguagem like 'plperl%' and f.corpo ~ '`')
+         or (
+           f.linguagem like 'plperl%'
+           and f.corpo_bruto ~ '@\{\s*\['
+         )
+         or (
+           f.linguagem like 'plperl%'
+           and f.codigo
+                 ~ ('\y(eval|exec|system)\s*(\(|'
+                    || chr(1) || '|\$|@|\{)')
+         )
+         or (
+           f.linguagem like 'plruby%'
+           and f.codigo
+                 ~ ('\y(eval|exec|system)\s*(\(|'
+                    || chr(1) || '|[a-z_])')
+         )
+         or (
+           f.linguagem like 'pltcl%'
+           and (
+             f.codigo
+               ~ '(^|[;\[' || chr(10)
+                 || '{])\s*(eval|exec|subst|uplevel|spi_\w+)\y'
+             or f.corpo_bruto
+                  ~ '\[\s*(spi_\w+|eval|exec|uplevel|subst)\y'
+           )
+         )
+         or (
+           f.linguagem = 'plr'
+           and f.codigo ~ '\y(system|system2|shell)\s*\('
+         )
+         or (
+           f.linguagem like 'pllua%'
+           and f.codigo
+                 ~ '\y(os\s*\.\s*execute|io\s*\.\s*popen)\s*\('
+         )
+         or (
+           f.linguagem like 'plpython%'
+           and f.codigo
+                 ~ ('\y(os\s*\.\s*(system|popen)'
+                    || '|subprocess|pty\s*\.\s*spawn)\y')
+         )
+         or (
+           (
+             f.linguagem like 'plv8%'
+             or f.linguagem in ('javascript', 'pljs')
+           )
+           and f.codigo ~ '\y(new\s+function|require)\s*\('
+         )
+         or (
+           f.linguagem like 'plsh%'
+           and f.codigo ~ '\$\(|`'
+         )
+         or f.corpo_bruto ~ '\$\{[^}]*`'
+         or f.codigo ~ '\ycopy\y[^;]*\yprogram\y'
+         or f.corpo_norm ~ '\ydblink(_exec)?\s'
+         or (
+           f.corpo ~ 'search_path'
+           and f.corpo ~ '\y(objects|buckets)\y'
+         )
+         or (
+           exists (
+             select 1
+               from pg_catalog.unnest(
+                 coalesce(f.proconfig, array[]::text[])
+               ) cfg
+              where cfg like 'search_path=%storage%'
+           )
+           and f.corpo ~ '\y(objects|buckets)\y'
+         )
+         or exists (
+           select 1
+             from pg_catalog.pg_depend d
+             join pg_catalog.pg_class alvo on alvo.oid = d.refobjid
+             join pg_catalog.pg_namespace an
+               on an.oid = alvo.relnamespace
+            where d.classid = 'pg_catalog.pg_proc'::regclass
+              and d.objid = f.oid
+              and d.refclassid = 'pg_catalog.pg_class'::regclass
+              and (
+                (an.nspname = 'storage'
+                 and alvo.relname in ('objects', 'buckets'))
+                or (an.nspname = 'public'
+                    and alvo.relname in (
+                      'vtx_storage_projects',
+                      'vtx_storage_project_members',
+                      'vtx_storage_upload_reservations',
+                      'vtx_storage_objects'
+                    ))
+              )
+         )
+       )
+  ) then
+    raise exception 'função security definer fora do contrato '
+      || 'executável pelo cliente';
+  end if;
+end;
+$$;
+
+drop function pg_temp.vtx154_codigo3(text, text);

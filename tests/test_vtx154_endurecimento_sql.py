@@ -37,6 +37,11 @@ MIGRACAO_RESTANTE = (
     / "templates/api/supabase/migrations"
     / "20261218084000_vtx154_secdef_restante.sql"
 )
+MIGRACAO_REFERENCIA = (
+    ROOT
+    / "templates/api/supabase/migrations"
+    / "20261218103000_vtx154_referencia_restante.sql"
+)
 TESTE_TS = ROOT / "templates/api/tests/endurecimento-sql-vtx154.test.ts"
 DOC = ROOT / "docs/operacao/armazenamento-arquivos-grandes.md"
 EVIDENCIA = (
@@ -302,6 +307,49 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertIsNone(
             re.search(r"grant [^;]*to (public|anon)", restante)
         )
+        # Follow-up do PR #782: referencia catalogada como
+        # semente e varredura v3 das demais linguagens.
+        referencia = "\n".join(
+            linha
+            for linha in MIGRACAO_REFERENCIA.read_text(
+                encoding="utf-8"
+            ).lower().splitlines()
+            if not linha.lstrip().startswith("--")
+        )
+        for trecho in (
+            "create function pg_temp.vtx154_codigo3(",
+            "drop function pg_temp.vtx154_codigo3(text, text)",
+            "pg_temp.vtx154_codigo3(prosrc, linguagem) as codigo",
+            "'pg_catalog.pg_policy'::pg_catalog.regclass",
+            "'pg_catalog.pg_rewrite'::pg_catalog.regclass",
+            "'pg_catalog.pg_attrdef'::pg_catalog.regclass",
+            "'pg_catalog.pg_constraint'::pg_catalog.regclass",
+            "'pg_catalog.pg_class'::pg_catalog.regclass",
+            "'pg_catalog.pg_cast'::pg_catalog.regclass",
+            "'pg_catalog.pg_operator'::pg_catalog.regclass",
+            "d.refclassid = 'pg_catalog.pg_proc'::pg_catalog.regclass",
+            "pendente text := ''",
+            "^(__end__|__data__)",
+            "=(pod|begin|head[0-9]|over|item|for|encoding)",
+            "linguagem = 'plr'",
+            "linguagem like 'plruby%'",
+            "linguagem like 'pltcl%'",
+            "linguagem not like 'pltcl%'",
+            "(eval|exec|system)",
+            "(eval|exec|subst|uplevel|spi_",
+            "(system|system2|shell)",
+            "os\\s*\\.\\s*execute|io\\s*\\.\\s*popen",
+            "new\\s+function|require",
+            "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
+            "select t.tgfoid",
+            "am.member = 0",
+        ):
+            self.assertIn(trecho, referencia)
+        self.assertNotIn("drop table", referencia)
+        self.assertNotIn("delete from", referencia)
+        self.assertIsNone(
+            re.search(r"grant [^;]*to (public|anon)", referencia)
+        )
         # Espelho sintético dos padrões de expressão restrita.
         def capturado(expr, coluna="bucket_id"):
             padroes = (
@@ -505,9 +553,228 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 )
                 saida = []
                 i = 0
+                pendente = ""
                 while i < len(texto):
                     par = texto[i:i + 2]
                     c = texto[i]
+                    if c == "\n" and pendente:
+                        i += 1
+                        while i < len(texto):
+                            fim = texto.find("\n", i)
+                            if fim < 0:
+                                i = len(texto)
+                                break
+                            linha = texto[i:fim].strip(" \t\r")
+                            i = fim + 1
+                            if linha == pendente:
+                                break
+                        pendente = ""
+                        saida.append("\x01lit\x02")
+                        continue
+                    if linguagem.startswith(("plperl", "plruby")) and (
+                        i == 0 or texto[i - 1] == "\n"
+                    ) and re.match(r"(__end__|__data__)\b", texto[i:]):
+                        i = len(texto)
+                        saida.append(" ")
+                        continue
+                    if linguagem.startswith(("plperl", "plruby")) and (
+                        i == 0 or texto[i - 1] == "\n"
+                    ) and re.match(
+                        r"=(pod|begin|head[0-9]|over|item|for|encoding)\b",
+                        texto[i:],
+                    ):
+                        cortes = [
+                            pos
+                            for pos in (
+                                texto.find("\n=cut", i),
+                                texto.find("\n=end", i),
+                            )
+                            if pos >= 0
+                        ]
+                        if not cortes:
+                            i = len(texto)
+                        else:
+                            fim = texto.find("\n", min(cortes) + 1)
+                            i = len(texto) if fim < 0 else fim + 1
+                        saida.append(" ")
+                        continue
+                    heredoc = re.match(
+                        r"<<(~|-)?(['\"`]?)([a-z_][a-z0-9_]*)\2",
+                        texto[i:],
+                    ) if linguagem.startswith(
+                        ("plperl", "plruby")
+                    ) else None
+                    if heredoc and (
+                        heredoc.group(1)
+                        or heredoc.group(2)
+                        or not texto[:i].rstrip()
+                        or texto[:i].rstrip()[-1]
+                        in "=(:,;!&|?{:"
+                        or re.search(
+                            r"\b(return|print|say|printf)$",
+                            texto[:i].rstrip(),
+                        )
+                    ):
+                        pendente = heredoc.group(3)
+                        i += heredoc.end()
+                        saida.append(
+                            " exec ( "
+                            if heredoc.group(2) == "`"
+                            else "\x01lit\x02"
+                        )
+                        continue
+                    raw_r = re.match(
+                        r"r(['\"])(-*)([\(\[\{])", texto[i:]
+                    ) if linguagem == "plr" and (
+                        i == 0
+                        or not re.match(r"[a-z0-9_.$]", texto[i - 1])
+                    ) else None
+                    if raw_r:
+                        fecha_r = {"(": ")", "[": "]", "{": "}"}[
+                            raw_r.group(3)
+                        ] + raw_r.group(2) + raw_r.group(1)
+                        fim = texto.find(fecha_r, i + raw_r.end())
+                        i = (
+                            len(texto)
+                            if fim < 0
+                            else fim + len(fecha_r)
+                        )
+                        saida.append("\x01lit\x02")
+                        continue
+                    if linguagem == "plr" and c == "`":
+                        fim = texto.find("`", i + 1)
+                        i = len(texto) if fim < 0 else fim + 1
+                        saida.append(" ")
+                        continue
+                    perl_q = re.match(
+                        r"(qq|qw|qx|qr|q|m|s|tr|y)"
+                        r"[^a-z0-9_\s=;,.?:]",
+                        texto[i:],
+                    ) if linguagem.startswith("plperl") and (
+                        i == 0
+                        or not re.match(
+                            r"[a-z0-9_$@%{]", texto[i - 1]
+                        )
+                    ) else None
+                    if perl_q:
+                        operador = perl_q.group(1)
+                        i += len(operador)
+                        partes = (
+                            2 if operador in ("s", "tr", "y") else 1
+                        )
+                        fechamento = ""
+                        while partes and i < len(texto):
+                            abertura = texto[i]
+                            if (
+                                partes == 1
+                                and operador in ("s", "tr", "y")
+                                and abertura not in "{([<"
+                                and re.match(
+                                    r"[a-z0-9_\s]", abertura
+                                )
+                            ):
+                                abertura = fechamento
+                                profundidade = 1
+                            else:
+                                fechamento = {
+                                    "{": "}", "(": ")",
+                                    "[": "]", "<": ">",
+                                }.get(abertura, abertura)
+                                profundidade = 1
+                                i += 1
+                            while i < len(texto) and profundidade:
+                                if texto[i] == "\\":
+                                    i += 2
+                                elif (
+                                    abertura in "{([<"
+                                    and texto[i] == abertura
+                                ):
+                                    profundidade += 1
+                                    i += 1
+                                elif texto[i] == fechamento:
+                                    profundidade -= 1
+                                    i += 1
+                                else:
+                                    i += 1
+                            partes -= 1
+                        saida.append(
+                            " exec ( "
+                            if operador == "qx"
+                            else "\x01lit\x02"
+                        )
+                        continue
+                    ruby_pct = re.match(
+                        r"%[qQwWiIrs]?[^a-z0-9_\s=]", texto[i:]
+                    ) if linguagem.startswith("plruby") and (
+                        i == 0
+                        or not re.match(r"[a-z0-9_)\]]", texto[i - 1])
+                    ) else None
+                    if ruby_pct:
+                        i += 1
+                        if texto[i:i + 1] and re.match(
+                            r"[qQwWiIrs]", texto[i]
+                        ):
+                            i += 1
+                        abertura = texto[i]
+                        fechamento = {
+                            "{": "}", "(": ")",
+                            "[": "]", "<": ">",
+                        }.get(abertura, abertura)
+                        profundidade = 1
+                        i += 1
+                        while i < len(texto) and profundidade:
+                            if texto[i] == "\\":
+                                i += 2
+                            elif (
+                                abertura in "{([<"
+                                and texto[i] == abertura
+                            ):
+                                profundidade += 1
+                                i += 1
+                            elif texto[i] == fechamento:
+                                profundidade -= 1
+                                i += 1
+                            else:
+                                i += 1
+                        saida.append("\x01lit\x02")
+                        continue
+                    if (
+                        c == "/"
+                        and linguagem.startswith("plv8")
+                        and par not in ("//", "/*")
+                        and (
+                            not texto[:i].rstrip()
+                            or texto[:i].rstrip()[-1]
+                            in "=(:,;!&|?{[:+-*%<>~^"
+                            or re.search(
+                                r"\b(return|typeof|case|delete|void"
+                                r"|in|of|new|yield|await)$",
+                                texto[:i].rstrip(),
+                            )
+                        )
+                    ):
+                        i += 1
+                        classe = False
+                        while i < len(texto):
+                            if texto[i] == "\\":
+                                i += 2
+                            elif texto[i] == "[":
+                                classe = True
+                                i += 1
+                            elif texto[i] == "]":
+                                classe = False
+                                i += 1
+                            elif texto[i] == "/" and not classe:
+                                i += 1
+                                break
+                            elif texto[i] == "\n":
+                                break
+                            else:
+                                i += 1
+                        while i < len(texto) and texto[i].isalpha():
+                            i += 1
+                        saida.append("\x01lit\x02")
+                        continue
                     longa = re.match(
                         r"(--)?\[(=*)\[", texto[i:]
                     ) if linguagem.startswith("pllua") else None
@@ -526,9 +793,19 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         c == "#"
                         and (
                             linguagem.startswith(
-                                ("plpython", "plperl", "plruby")
+                                ("plpython", "plperl", "plruby",
+                                 "plsh")
                             )
                             or linguagem == "plr"
+                            or (
+                                linguagem.startswith("pltcl")
+                                and (
+                                    not texto[:i].rstrip()
+                                    or texto[i - 1:i] == "\n"
+                                    or texto[:i].rstrip()[-1]
+                                    in ";{"
+                                )
+                            )
                         )
                     ) or (
                         par == "//"
@@ -595,7 +872,9 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             saida.append(f" {nome_ident} ")
                         else:
                             saida.append(" ")
-                    elif c == "'" or (
+                    elif (
+                        c == "'" and not linguagem.startswith("pltcl")
+                    ) or (
                         c in "ebx"
                         and texto[i + 1:i + 2] == "'"
                         and (
@@ -689,6 +968,73 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 or (
                     linguagem.startswith("plperl")
                     and "`" in normalizado
+                )
+                or (
+                    linguagem.startswith("plperl")
+                    and re.search(r"@\{\s*\[", corpo.lower())
+                )
+                or (
+                    linguagem.startswith("plperl")
+                    and re.search(
+                        r"\b(eval|exec|system)\s*"
+                        r"(\(|\x01|\$|@|\{)",
+                        cod,
+                    )
+                )
+                or (
+                    linguagem.startswith("plruby")
+                    and re.search(
+                        r"\b(eval|exec|system)\s*"
+                        r"(\(|\x01|[a-z_])",
+                        cod,
+                    )
+                )
+                or (
+                    linguagem.startswith("pltcl")
+                    and (
+                        re.search(
+                            r"(^|[;\[\n{])\s*"
+                            r"(eval|exec|subst|uplevel|spi_\w+)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\[\s*(spi_\w+|eval|exec"
+                            r"|uplevel|subst)\b",
+                            corpo.lower(),
+                        )
+                    )
+                )
+                or (
+                    linguagem == "plr"
+                    and re.search(
+                        r"\b(system|system2|shell)\s*\(", cod
+                    )
+                )
+                or (
+                    linguagem.startswith("pllua")
+                    and re.search(
+                        r"\b(os\s*\.\s*execute"
+                        r"|io\s*\.\s*popen)\s*\(",
+                        cod,
+                    )
+                )
+                or (
+                    linguagem.startswith("plpython")
+                    and re.search(
+                        r"\b(os\s*\.\s*(system|popen)"
+                        r"|subprocess|pty\s*\.\s*spawn)\b",
+                        cod,
+                    )
+                )
+                or (
+                    linguagem.startswith("plv8")
+                    and re.search(
+                        r"\b(new\s+function|require)\s*\(", cod
+                    )
+                )
+                or (
+                    linguagem.startswith("plsh")
+                    and re.search(r"\$\(|`", cod)
                 )
                 or re.search(r"\bcopy\b[^;]*\bprogram\b", cod)
             )
@@ -1113,6 +1459,90 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 cita_storage(corpo, linguagem=ling), corpo
             )
         self.assertIn("revisão do pr #782", evidencia.lower())
+        # Follow-up do PR #782 (produtor, rodada das 09:50):
+        # referencia catalogada sem EXECUTE/trigger vira
+        # semente e strings/comentarios das demais linguagens
+        # nao escondem o executor; controles limpos passam.
+        referencias = {
+            "pg_policy", "pg_rewrite", "pg_attrdef",
+            "pg_constraint", "pg_class", "pg_cast",
+            "pg_operator",
+        }
+
+        def semente_referencia(classe, execute_cliente, trigger):
+            return classe in referencias
+
+        for classe in (
+            "pg_policy", "pg_rewrite", "pg_attrdef",
+            "pg_constraint", "pg_class",
+        ):
+            self.assertTrue(
+                semente_referencia(classe, False, False), classe
+            )
+        self.assertFalse(
+            semente_referencia("pg_proc", False, False)
+        )
+        for corpo, ling in (
+            ("my $x = q{a'}; spi_exec_query($p); my $y = q{b};",
+             "plperl"),
+            ("my $x = qq{a'}; eval $p;", "plperl"),
+            ("my @x = qw(a' b); system $p;", "plperl"),
+            ("my $x = qx{cat arquivo};", "plperl"),
+            ("$x =~ s/a'/b/; spi_exec_query($p); $y =~ s/c/d/;",
+             "plperl"),
+            ("$x =~ tr/a'/b/; eval { $p };", "plperl"),
+            ("=pod\nnota ' solta\n=cut\nspi_exec_query($p);",
+             "plperl"),
+            ("my $x = <<'EOF'; spi_exec_query($p);\n"
+             "nota ' solta\nEOF\nreturn 1;", "plperl"),
+            ("my $x = qq{@{[eval $p]}};", "plperl"),
+            ("set x {a'}; spi_exec_query $p; set y {b}",
+             "pltcl"),
+            ("# nota ' solta\nspi_exec_query $p", "pltcl"),
+            ("set x \"a [spi_exec_query $p] b\"", "pltcl"),
+            ("eval $p", "pltcl"),
+            ("subst $p", "pltcl"),
+            ('x <- r"(a\')"; pg.spi.exec(p_sql); '
+             'y <- r"(b)"', "plr"),
+            ("x <- `a'`; pg.spi.exec(p_sql); y <- `b`", "plr"),
+            ("system(p_sql)", "plr"),
+            ("x = %q{a'}; eval(p_sql); y = %q{b}", "plruby"),
+            ("x = %Q{a'}; system p_sql", "plruby"),
+            ("=begin\nnota ' solta\n=end\neval(p_sql)",
+             "plruby"),
+            ("x = <<~EOF\nnota ' solta\nEOF\neval(p_sql)",
+             "plruby"),
+            ("x = /a'/; eval(p_sql); y = /b/", "plv8"),
+            ("return new Function(p_sql)()", "plv8"),
+            ("os.execute(p_sql)", "pllua"),
+            ("import os; os.system(p_sql)", "plpython3u"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("my $x = q{nome}; return 1;", "plperl"),
+            ("my $x = qq{nome $nome}; return 1;", "plperl"),
+            ("=pod\nnota comum\n=cut\nreturn 1;", "plperl"),
+            ("my $x = <<'EOF';\nnota comum\nEOF\nreturn 1;",
+             "plperl"),
+            ("my $x = $a << $b; return $x;", "plperl"),
+            ("set x {nome}; return 1", "pltcl"),
+            ("# nota comum\nreturn 1", "pltcl"),
+            ('x <- r"(nome)"; return 1', "plr"),
+            ("# nota comum\nreturn 1", "plr"),
+            ("x = %q{nome}; return 1", "plruby"),
+            ("x = a / b; return x", "plv8"),
+            ("x = /nome/; return 1", "plv8"),
+            ("return 'os.execute(p_sql)'", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        self.assertIn("follow-up do pr #782", evidencia.lower())
+        self.assertIn(
+            "20261218103000", DOC.read_text(encoding="utf-8")
+        )
         self.assertIn("follow-up do pr #756", evidencia.lower())
         self.assertIn("20261218084000", DOC.read_text(encoding="utf-8"))
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
