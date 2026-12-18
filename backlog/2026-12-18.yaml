@@ -2108,3 +2108,8 @@ tarefas:
       VTX-300 segue parcial/em andamento, não concluída; sem
       veredito/merge enquanto só o gitleaks cross-branch
       bloquear.
+      Ressincronização em união sem reversão sobre a main
+      `0eee229e` pós-#805 (fingerprints obsoletos da branch
+      removidos, mantidos os da main, frequência ids únicos,
+      ROADMAP fora do diff); VTX-300 segue parcial/em
+      andamento, não concluída.

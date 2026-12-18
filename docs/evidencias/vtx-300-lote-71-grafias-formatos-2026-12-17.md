@@ -861,3 +861,11 @@ executada, custo, publicação, segredo, dado real/pessoal
 ou mudança administrativa; só sintético. Se só o gitleaks
 cross-branch restar na HEAD final, o PR fica corrigido e
 pronto sem veredito/merge até o conserto entrar na main.
+
+Ressincronização em união sem reversão sobre a main
+`0eee229e` (merge do PR 805, conserto do gitleaks
+cross-branch): fingerprints obsoletos da branch removidos
+do `.gitleaksignore`, mantidos os da main, arquivos do
+merge preservados, frequência em união com ids únicos,
+ROADMAP fora do diff/paridade no gate qualidade.
+VTX-300 segue parcial nomeada/em andamento.
