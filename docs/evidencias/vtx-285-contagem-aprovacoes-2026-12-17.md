@@ -11,8 +11,8 @@ o exemplo sintético de
 `merge confirmado merged=true` como ato de aprovação nos dois editores
 sintéticos, contradizendo a regra do próprio golden-paths ("merge
 isolado e silêncio não contam"). E
-`tests/test_vtx285_exemplo_ponta_a_ponta.py` só contava linhas
-`      - ` (2 por bloco): qualquer texto — silêncio, comentário do
+`tests/test_vtx285_exemplo_ponta_a_ponta.py` só contava linhas de item
+(2 por bloco): qualquer texto — silêncio, comentário do
 autor, merge — contaria, sem validar tipo, identidade nem instante.
 
 ## Correção no mesmo contrato
