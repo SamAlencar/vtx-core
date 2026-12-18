@@ -235,6 +235,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "f.proacl is null",
             "trigger security definer nas tabelas",
             "not t.tgisinternal",
+            "create function pg_temp.vtx154_codigo",
+            "drop function pg_temp.vtx154_codigo(text)",
+            "pg_temp.vtx154_codigo(prosrc) as codigo",
+            "chr(1) || 'lit' || chr(2)",
+            "spi_\\w+|dblink\\w*|eval|exec",
+            "copy\\y[^;]*\\yprogram\\y",
         ):
             self.assertIn(trecho, baixo)
         self.assertNotIn("drop table", baixo)
@@ -402,9 +408,9 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 re.search(
                     r"\bexecute\b",
                     re.sub(
-                        r"\bexecute\s*(?:\(\s*\))?\s*"
-                        r"(?:::[a-z_.]+)?\s*"
-                        r"(?:;|into\b|using\b|loop\b|:=)",
+                        r"\bexecute\s*(?:\(\s*)*\s*"
+                        r"(?:\)\s*)*(?:::[a-z_.]+)?\s*"
+                        r"(?:;|,|into\b|using\b|loop\b|:=|\n)",
                         " ",
                         sem_literal + ";",
                     ),
@@ -433,8 +439,108 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     )
                 )
             )
-            return bool(
+            def codigo(texto):
+                # Espelho da varredura lexical pg_temp: consome
+                # comentário/literal/identificador na ordem.
+                texto = texto.lower()
+                saida = []
+                i = 0
+                while i < len(texto):
+                    par = texto[i:i + 2]
+                    c = texto[i]
+                    if par == "--":
+                        fim = texto.find("\n", i)
+                        i = len(texto) if fim < 0 else fim + 1
+                        saida.append(" ")
+                    elif par == "/*":
+                        profundidade = 1
+                        i += 2
+                        while i < len(texto) and profundidade:
+                            if texto[i:i + 2] == "/*":
+                                profundidade += 1
+                                i += 2
+                            elif texto[i:i + 2] == "*/":
+                                profundidade -= 1
+                                i += 2
+                            else:
+                                i += 1
+                        saida.append(" ")
+                    elif c == '"':
+                        i += 1
+                        while i < len(texto):
+                            if texto[i] == '"':
+                                if texto[i + 1:i + 2] == '"':
+                                    i += 2
+                                else:
+                                    i += 1
+                                    break
+                            else:
+                                i += 1
+                        saida.append(" ")
+                    elif c == "'" or (
+                        c in "ebx"
+                        and texto[i + 1:i + 2] == "'"
+                        and (
+                            i == 0
+                            or not re.match(
+                                r"[a-z0-9_$]", texto[i - 1]
+                            )
+                        )
+                    ):
+                        if c != "'":
+                            i += 1
+                        i += 1
+                        while i < len(texto):
+                            if texto[i] == "\\":
+                                i += 2
+                            elif texto[i] == "'":
+                                if texto[i + 1:i + 2] == "'":
+                                    i += 2
+                                else:
+                                    i += 1
+                                    break
+                            else:
+                                i += 1
+                        saida.append("\x01lit\x02")
+                    elif c == "$" and re.match(
+                        r"\$([a-z_][a-z0-9_]*)?\$", texto[i:]
+                    ):
+                        tag = re.match(
+                            r"\$([a-z_][a-z0-9_]*)?\$", texto[i:]
+                        ).group(0)
+                        fim = texto.find(tag, i + len(tag))
+                        i = (
+                            len(texto)
+                            if fim < 0
+                            else fim + len(tag)
+                        )
+                        saida.append("\x01lit\x02")
+                    else:
+                        saida.append(c)
+                        i += 1
+                return "".join(saida)
+
+            cod = codigo(corpo)
+            execute_codigo = bool(
                 re.search(
+                    r"\bexecute\b",
+                    re.sub(
+                        r"\bexecute\s*(?:\(\s*)*\x01lit\x02"
+                        r"\s*(?:\)\s*)*(?:::[a-z_.]+)?\s*"
+                        r"(?:;|,|into\b|using\b|loop\b|:=|\n)",
+                        " ",
+                        cod + ";",
+                    ),
+                )
+                or re.search(
+                    r"\b(spi_\w+|dblink\w*|eval|exec)\s*\(",
+                    cod,
+                )
+                or re.search(r"\bcopy\b[^;]*\bprogram\b", cod)
+            )
+            return bool(
+                execute_codigo
+                or re.search(
                     r"storage\s*\.\s*(objects|buckets)\b",
                     normalizado,
                 )
@@ -636,6 +742,45 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         )
         self.assertNotIn("auxiliar", alcancavel(grafo, ()))
         self.assertIn("oitava correção", evidencia.lower())
+        # Nona revisão (sondagem limitada sobre a HEAD com a
+        # oitava correção): delimitador dentro de literal ou
+        # comentário escondia o execute parametrizado da
+        # remoção por regex em sequência, e executor dinâmico
+        # sem a palavra execute escapava; varredura lexical
+        # fecha fail-closed sem sobrebloquear literal comum.
+        for corpo in (
+            "begin x := $$'$$; execute p_sql; y := $$'$$; end",
+            "begin x := $q$'$q$; execute p_sql; "
+            "y := $q$'$q$; end",
+            "begin x := '/*'; execute p_sql; y := '*/'; end",
+            "begin x := 'a /* b'; execute p_sql; "
+            "y := 'c */ d'; end",
+            "begin x := '--'; execute p_sql; end",
+            "begin x := '-- nota'; execute p_sql; end",
+            "x = 'a\\''; cursor.execute(p_sql); y = 'b'",
+            "spi_exec_query(p_sql)",
+            "perform spi_exec(p_sql)",
+            "eval(p_sql)",
+            "exec(p_sql)",
+            "copy (select * from public.produtos) "
+            "to program 'cat'",
+        ):
+            self.assertTrue(cita_storage(corpo), corpo)
+        for corpo in (
+            "return '/*'",
+            "return $$don't$$",
+            "/* nota */ return 'a'",
+            "execute $$select 'a'$$",
+            "x := '/*'; return 1; y := '*/'",
+            "x := $$'$$; return 1",
+            "execute (('select 1'));",
+            "cursor.execute('select 1', p_id)",
+            "return 'eval(p_sql)'",
+            "/* spi_exec_query(p) */ return 1",
+            "copy public.produtos to stdout",
+        ):
+            self.assertFalse(cita_storage(corpo), corpo)
+        self.assertIn("nona correção", evidencia.lower())
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

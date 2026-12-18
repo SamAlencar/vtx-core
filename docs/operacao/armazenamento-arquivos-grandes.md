@@ -251,7 +251,13 @@ fechou ainda SQL dinâmico parametrizado (`EXECUTE p_sql`,
 bloqueio do revisor dedicado, comentário 7837100244) só
 aceitando `execute` de literal estático, com `dblink` e
 função alcançável por chamada privilegiada na mesma
-conferência fail-closed.
+conferência fail-closed; nona revisão fechou ainda
+delimitador dentro de literal/comentário escondendo o
+`execute` parametrizado da remoção por regex (aspas em
+dollar-quote, `/*`/`--` em literal) e executor dinâmico sem
+a palavra execute (`spi_*`, `eval`/`exec`,
+`copy ... program`), com varredura lexical temporária
+`pg_temp` removida ao fim da migração.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

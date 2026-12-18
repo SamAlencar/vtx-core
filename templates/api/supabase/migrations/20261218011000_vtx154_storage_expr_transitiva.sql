@@ -135,6 +135,160 @@
 -- chamadora) abortam fail-closed, sem sobrebloquear literal
 -- estático com `using`, citação de `execute` em literal nem
 -- função comum sem chamada privilegiada.
+-- Nona revisão independente deste PR (2026-12-18), sondagem
+-- limitada de variantes do mesmo mecanismo só com sintético
+-- sobre a HEAD b17da940 (oitava correção já aplicada, bloqueio
+-- 7837100244 reconciliado sem duplicar): a remoção de literais
+-- e comentários por regex em sequência confundia delimitador
+-- dentro de outro literal/comentário e escondia o `execute`
+-- parametrizado -- aspas simples dentro de dollar-quote
+-- (`x := $$'$$; execute p_sql; y := $$'$$`), `/*`/`*/` ou
+-- `--` dentro de literal simples na mesma linha -- e
+-- executores dinâmicos equivalentes sem a palavra execute
+-- (`spi_exec_query` do plperl, `eval`/`exec` de linguagem
+-- procedural, `copy ... to program`) também escapavam.
+-- Fechado na mesma migração aditiva ainda não
+-- mesclada/aplicada com varredura lexical de verdade
+-- (função temporária pg_temp, removida ao fim): comentário de
+-- linha/bloco aninhado, literal simples/E/B/X, dollar-quote
+-- com ou sem tag e identificador entre aspas são consumidos
+-- na ordem em que aparecem, literal vira marcador e só
+-- `execute` de literal estático passa no código restante;
+-- `spi_*`, `dblink*`, `eval`/`exec` e `copy ... program`
+-- abortam fail-closed. Sem sobrebloquear literal estático
+-- com into/using/loop, citação de execute em literal,
+-- comentário comum nem literal contendo delimitador sem
+-- execute parametrizado.
+
+-- Varredura lexical do corpo de função candidata: consome
+-- comentário, literal e identificador entre aspas na ordem em
+-- que aparecem, para delimitador dentro de literal/comentário
+-- não esconder código seguinte. Literal vira marcador
+-- chr(1)||'lit'||chr(2); comentário e identificador viram
+-- espaço. Função temporária desta migração, removida ao fim;
+-- não é SECURITY DEFINER nem fica no schema do contrato.
+create function pg_temp.vtx154_codigo(p_corpo text)
+returns text
+language plpgsql
+immutable
+set search_path = ''
+as $vtx154$
+declare
+  corpo text := lower(coalesce(p_corpo, ''));
+  n integer := length(lower(coalesce(p_corpo, '')));
+  i integer := 1;
+  saida text := '';
+  c text;
+  par text;
+  fecha integer;
+  profundidade integer;
+  com_escape boolean;
+  tag text;
+  delimitador text;
+begin
+  while i <= n loop
+    c := substring(corpo from i for 1);
+    par := substring(corpo from i for 2);
+    if par = '--' then
+      fecha := position(E'\n' in substring(corpo from i));
+      if fecha = 0 then
+        i := n + 1;
+      else
+        i := i + fecha;
+      end if;
+      saida := saida || ' ';
+    elsif par = '/*' then
+      profundidade := 1;
+      i := i + 2;
+      while i <= n and profundidade > 0 loop
+        if substring(corpo from i for 2) = '/*' then
+          profundidade := profundidade + 1;
+          i := i + 2;
+        elsif substring(corpo from i for 2) = '*/' then
+          profundidade := profundidade - 1;
+          i := i + 2;
+        else
+          i := i + 1;
+        end if;
+      end loop;
+      saida := saida || ' ';
+    elsif c = '"' then
+      i := i + 1;
+      while i <= n loop
+        if substring(corpo from i for 1) = '"' then
+          if substring(corpo from i + 1 for 1) = '"' then
+            i := i + 2;
+          else
+            i := i + 1;
+            exit;
+          end if;
+        else
+          i := i + 1;
+        end if;
+      end loop;
+      saida := saida || ' ';
+    elsif c = ''''
+       or (
+         c in ('e', 'b', 'x')
+         and substring(corpo from i + 1 for 1) = ''''
+         and (
+           i = 1
+           or substring(corpo from i - 1 for 1) !~ '[a-z0-9_$]'
+         )
+       ) then
+      -- Escape com barra sempre: literal E e linguagem
+      -- procedural (Python) escapam aspas assim; no literal
+      -- SQL comum a conferência corpo_sem_literal acima
+      -- continua valendo para o execute seguinte.
+      com_escape := true;
+      if c <> '''' then
+        i := i + 1;
+      end if;
+      i := i + 1;
+      while i <= n loop
+        c := substring(corpo from i for 1);
+        if com_escape and c = '\' then
+          i := i + 2;
+        elsif c = '''' then
+          if substring(corpo from i + 1 for 1) = '''' then
+            i := i + 2;
+          else
+            i := i + 1;
+            exit;
+          end if;
+        else
+          i := i + 1;
+        end if;
+      end loop;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    elsif c = '$'
+      and substring(corpo from i)
+            ~ '^\$([a-z_][a-z0-9_]*)?\$' then
+      tag := (
+        regexp_match(
+          substring(corpo from i),
+          '^\$([a-z_][a-z0-9_]*)?\$'
+        )
+      )[1];
+      delimitador := '$' || coalesce(tag, '') || '$';
+      fecha := position(
+        delimitador in substring(corpo from i + length(delimitador))
+      );
+      if fecha = 0 then
+        i := n + 1;
+      else
+        i := i + length(delimitador) + fecha - 1
+          + length(delimitador);
+      end if;
+      saida := saida || chr(1) || 'lit' || chr(2);
+    else
+      saida := saida || c;
+      i := i + 1;
+    end if;
+  end loop;
+  return saida;
+end;
+$vtx154$;
 
 do $$
 declare
@@ -422,6 +576,11 @@ begin
   -- cliente nem chamada a partir de função privilegiada
   -- executável pelo cliente passam. Execute de variável,
   -- parâmetro ou expressão é opaco: só literal estático passa.
+  -- A varredura lexical (pg_temp.vtx154_codigo) consome
+  -- comentário/literal/identificador na ordem, então
+  -- delimitador dentro de literal ou comentário não esconde
+  -- o execute seguinte; spi_*, dblink*, eval/exec e
+  -- copy ... program também abortam fail-closed.
   if exists (
     with recursive alcanca(member, roleid) as (
       select member, roleid from pg_catalog.pg_auth_members
@@ -439,7 +598,7 @@ begin
        where membro.rolname in ('anon', 'authenticated')
     ), candidatas as (
       select oid, proname, prosecdef, proacl, proconfig, corpo,
-             corpo_limpo,
+             corpo_limpo, pg_temp.vtx154_codigo(prosrc) as codigo,
              regexp_replace(
                regexp_replace(corpo_limpo, '[^a-z0-9_.]+', ' ', 'g'),
                '\s*\.\s*', '.', 'g'
@@ -455,7 +614,7 @@ begin
              ) as corpo_sem_literal
         from (
           select pr.oid, lower(pr.proname) as proname,
-                 pr.prosecdef, pr.proacl, pr.proconfig,
+                 pr.prosecdef, pr.proacl, pr.proconfig, pr.prosrc,
                  regexp_replace(
                    lower(pr.prosrc), '"', '', 'g'
                  ) as corpo,
@@ -539,10 +698,22 @@ begin
          )
          or regexp_replace(
               f.corpo_sem_literal || ';',
-              '\yexecute\s*(\(\s*\))?\s*(::[a-z_.]+)?\s*'
-              || '(;|into\y|using\y|loop\y|:=)',
+              '\yexecute\s*(\(\s*)*\s*(\)\s*)*'
+              || '(::[a-z_.]+)?\s*'
+              || '(;|,|into\y|using\y|loop\y|:=|\n)',
               ' ', 'g'
             ) ~ '\yexecute\y'
+         or regexp_replace(
+              f.codigo || ';',
+              '\yexecute\s*(\(\s*)*'
+              || chr(1) || 'lit' || chr(2)
+              || '\s*(\)\s*)*(::[a-z_.]+)?\s*'
+              || '(;|,|into\y|using\y|loop\y|:=|\n)',
+              ' ', 'g'
+            ) ~ '\yexecute\y'
+         or f.codigo
+              ~ '\y(spi_\w+|dblink\w*|eval|exec)\s*\('
+         or f.codigo ~ '\ycopy\y[^;]*\yprogram\y'
          or f.corpo_norm ~ '\ydblink(_exec)?\s'
          or (
            f.corpo ~ 'search_path'
@@ -708,3 +879,5 @@ begin
   end loop;
 end;
 $$;
+
+drop function pg_temp.vtx154_codigo(text);

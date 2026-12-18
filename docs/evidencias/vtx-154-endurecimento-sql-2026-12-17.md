@@ -430,6 +430,35 @@ Python/Vitest; sincronização em união sem reversão sobre a
 main pós-#771/#770 (mestre só a linha VTX-154, nota da VTX-172 da
 main restaurada, diário uma entrada, frequência em união).
 
+Nona correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, sondagem limitada de
+variantes do mesmo mecanismo sobre a HEAD `b17da940` (oitava
+correção já aplicada; bloqueio 7837100244 reconciliado sem
+duplicar): a remoção de literais e comentários por regex em
+sequência confundia delimitador dentro de outro literal ou
+comentário e escondia o `execute` parametrizado — aspas
+simples dentro de dollar-quote
+(`x := $$'$$; execute p_sql; y := $$'$$`), `/*`/`*/` ou
+`--` dentro de literal simples na mesma linha e escape de
+aspas em linguagem procedural — e executor dinâmico sem a
+palavra execute (`spi_exec_query`/`spi_exec`, `eval`/`exec`,
+`copy ... to program`) também escapava. Fechado na mesma
+migração aditiva ainda não mesclada/aplicada com varredura
+lexical de verdade (função temporária `pg_temp`, removida ao
+fim da migração): comentário de linha/bloco aninhado, literal
+simples/E/B/X, dollar-quote com ou sem tag e identificador
+entre aspas são consumidos na ordem em que aparecem, literal
+vira marcador e só `execute` de literal estático passa no
+código restante; `spi_*`, `dblink*`, `eval`/`exec` e
+`copy ... program` abortam fail-closed. Sem sobrebloquear
+literal estático com `into`/`using`/`loop`, citação de
+execute/eval em literal, comentário comum, literal contendo
+delimitador sem execute parametrizado nem `copy ... to
+stdout`. Regressões estruturais e espelho sintético (12
+variantes recusadas, 11 legítimas aceitas) nos mesmos testes
+Python/Vitest. PostgreSQL real e ruff indisponíveis local
+declarados; CI integral é o gate na HEAD final exata.
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,

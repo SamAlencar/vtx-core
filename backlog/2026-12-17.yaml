@@ -936,7 +936,14 @@ tarefas:
       dedicado 7837100244) só aceitando execute de literal
       estático, com dblink e função alcançável por chamada
       privilegiada na mesma migração; sincronização em união
-      sobre a main pós-#771/#770, sem reversão.
+      sobre a main pós-#771/#770, sem reversão. Nona revisão
+      do PR #756 fechou ainda delimitador dentro de
+      literal/comentário escondendo o execute parametrizado
+      da remoção por regex e executor dinâmico sem a palavra
+      execute (spi_*, eval/exec, copy program), com
+      varredura lexical temporária pg_temp na mesma migração;
+      em andamento preservado, pendência dono Samuel
+      inalterada.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"

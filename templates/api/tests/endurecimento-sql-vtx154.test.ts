@@ -216,6 +216,12 @@ describe("endurecimento SQL VTX-154", () => {
       "f.proacl is null",
       "trigger security definer nas tabelas",
       "not t.tgisinternal",
+      "create function pg_temp.vtx154_codigo",
+      "drop function pg_temp.vtx154_codigo(text)",
+      "pg_temp.vtx154_codigo(prosrc) as codigo",
+      "chr(1) || 'lit' || chr(2)",
+      "spi_\\w+|dblink\\w*|eval|exec",
+      "copy\\y[^;]*\\yprogram\\y",
     ]) {
       expect(storage).toContain(trecho);
     }
