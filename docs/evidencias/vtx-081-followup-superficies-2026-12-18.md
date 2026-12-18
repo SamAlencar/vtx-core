@@ -678,3 +678,13 @@ arquivos e modos do merge preservados, mestre só a nota da
 VTX-081, diário uma entrada `aguardando`, frequência em
 união com ids únicos, ROADMAP fora do diff. VTX-081 segue
 `aguardando`/parcial nomeada; somente sintético.
+
+CI da HEAD ressincronizada: `qualidade`/`ci-required`
+vermelhos só pelo Gitleaks no histórico completo (1 achado),
+falso positivo cross-ref do commit do produtor do PR #804
+(`2687a27f88cda90485fedf6869a0aa41ad307bff`, SHA público da
+main citado na evidência da VTX-187, regra
+`sourcegraph-access-token`), que derrubava o gate de todos
+os PRs abertos; fingerprint exato adicionado ao
+`.gitleaksignore` neste PR, sem afrouxar regra alguma e sem
+valor real. Demais checks verdes nessa HEAD.

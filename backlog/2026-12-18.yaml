@@ -1312,6 +1312,10 @@ tarefas:
       antes de a main avançar com o merge do PR #802
       (26c864ac); arquivos do merge preservados, parcial
       nomeada e pendência inalteradas.
+      Gate qualidade vermelho só pelo Gitleaks cross-ref (falso
+      positivo do produtor do PR #804, SHA público na evidência
+      da VTX-187); fingerprint exato no .gitleaksignore, sem
+      afrouxar regra nem valor real.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
