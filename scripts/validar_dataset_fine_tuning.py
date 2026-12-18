@@ -189,8 +189,8 @@ SUBSTRINGS_CHAVE_PROIBIDA = (
 # ou pontuacao em volta, tambem esconde o agrupamento, ex.
 # 123a456a789a00. Nao e ditado nem simbolo, mas e o mesmo mecanismo
 # de separador entre grupos. Palavra inteira ou duas letras entre
-# grupos nao entra: unidade e prosa legitimas (mm, de, por) nao
-# podem virar separador.
+# grupos (follow-up do PR #774) tambem e separador quando repetida
+# entre os grupos do agrupamento: unidade/conector nao anonimiza.
 _LETRA_SOLTA = r"[^\W\d_]"
 _SEP_LETRA = (
     r"(?:\s*(?:[^\w]|_)*\s*" + _LETRA_SOLTA
@@ -229,6 +229,8 @@ _SEP_GRUPO = (
     r"|ponto|tra[cç]o|h[ií]fen|barra|v[ií]rgula|asterisco|cerquilha"
     r"|arroba|underline|espa[cç]o|igual|mais|vezes|x)"
     r"\s*(?:[^\w]|_)*\s*"
+    r"|\s*(?:[^\w]|_)*\s*(?:[^\W\d_]{2,}(?:[-_][^\W\d_]+)*|[^\W\d_](?:[-_][^\W\d_]+)+)"
+    r"\s*(?:[^\w]|_)*\s*"
     r"|" + _SEP_LETRA + r")"
 )
 # Separador alternativo dos demais agrupamentos numericos: a classe
@@ -238,7 +240,11 @@ _SEP_GRUPO = (
 # qualquer sequencia sem letra nem digito, sem virgula
 # (lista/medida legitima), ou a letra solta; o CEP tambem sem
 # ponto (medida legitima 12345.678 mm).
-_SEP_NUM = r"(?:(?:[^\w,]|_)+|" + _SEP_LETRA_NUM + r")"
+_SEP_PALAVRA = (
+    r"(?:\s*(?:[^\w,]|_)*\s*(?:[^\W\d_]{2,}(?:[-_][^\W\d_]+)*|[^\W\d_](?:[-_][^\W\d_]+)+)"
+    r"\s*(?:[^\w,]|_)*\s*)"
+)
+_SEP_NUM = r"(?:(?:[^\w,]|_)+|" + _SEP_PALAVRA + r"|" + _SEP_LETRA_NUM + r")"
 _SEP_CEP = r"(?:(?:[^\w.,]|_)+|" + _SEP_LETRA_CEP + r")"
 _SEP_DIMENSAO = r"(?:(?:[^\w]|_)+|" + _SEP_LETRA_DIMENSAO + r")"
 # Mistura colada de x com outra letra ou simbolo entre os grupos de
@@ -278,6 +284,58 @@ _SEP_DIM_MISTO = (
 # pontuacao de frase (virgula/ponto e virgula/dois-pontos em prosa
 # nao viram dominio).
 _SEP_DOMINIO = r"(?:[^\w\s,;:()[\]{}<>\"']|_)+"
+
+# Reagrupamento nao canonico: total de 11/14 digitos em dois ou mais
+# grupos de qualquer tamanho, com separador simbolo, palavra ou
+# letra (pontuacao em volta inclusive) ou virgula/ponto e virgula
+# colados. Lista com virgula espacada, data/hora e dimensao/faixa
+# com x sao preservadas na varredura abaixo.
+_SEP_REAGRUP = (
+    r"(?:[^\w\d]+|[^\w\d]*[^\W\d_]+(?:[-_][^\W\d_]+)*[^\w\d]*)"
+)
+_PADRAO_GRUPOS_NUMERICOS = re.compile(
+    r"(?<!\w)(?:[^\W\d_])?\d{1,13}(?:"
+    + _SEP_REAGRUP
+    + r"\d{1,13}){1,13}(?:[^\W\d_](?!\w)|(?!\w))"
+)
+# Mistura espacada com um so separador que nao e x, ou palavra
+# qualquer entre os grupos, tambem e IP quando os quatro octetos
+# sao validos (<= 255) e nao ha unidade depois do ultimo grupo:
+# faixa/lista de dimensoes (octeto invalido, unidade ou virgula)
+# continua legitima.
+_SEP_IP_MISTO = (
+    r"(?:[^\w\s\d]*)(x|\u00d7|[^\w\s\d]+|[^\W\d_]+(?:[-_][^\W\d_]+)*)"
+    r"(?:[^\w\s\d]*)"
+)
+# Frase de duas ou mais palavras repetida identica entre os grupos
+# (123 foo bar 456 foo bar 789 foo bar 01), palavra com virgula
+# espacada repetida (1234 foo, 5678 foo, 901), frase com pontuacao
+# interna entre as palavras (foo/bar, foo, bar, foo.bar), token
+# alfanumerico repetido (foo1, 1foo, foo_1), frase com acento
+# divergente numa fronteira (foo bar / foo bár), frase com uma so
+# fronteiras divergentes proximas da frase de referencia (ordem
+# trocada, plural, palavra extra/ausente ou frase colada, inclusive
+# duas divergentes de formas distintas) e frase numa fronteira
+# so de reagrupamento em dois grupos (1234567 foo bar 8901) tambem
+# sao separador disfarcado; prosa com substantivos distintos por
+# fronteira (1234 itens e 5678 pecas e 901 caixas) nao e.
+# Token com letra (foo, foo1, 1foo, foo_1) e cola maxima de
+# nao-palavra entre tokens: fronteiras forcadas pelas classes de
+# caractere, sem retrocesso catastrofico em prosa longa.
+_TOKEN_FRASE = r"(?:_*\d*[^\W\d_]\w*)"
+_SEP_FRASE = (
+    r"(?:[^\w]*" + _TOKEN_FRASE
+    + r"(?:[^\w]+" + _TOKEN_FRASE + r")*[^\w]*)"
+)
+_PADRAO_FRASE_REPETIDA = re.compile(
+    r"(?<!\w)\d{1,13}(?:" + _SEP_FRASE + r"\d{1,13}){1,13}(?!\w)"
+)
+_PADRAO_IP_MISTO_UM_NAO_X = re.compile(
+    r"(?<!\w)(\d{1,3})\s*" + _SEP_IP_MISTO + r"\s*(\d{1,3})"
+    r"\s*" + _SEP_IP_MISTO + r"\s*(\d{1,3})"
+    r"\s*" + _SEP_IP_MISTO + r"\s*(\d{1,3})(?!\w)",
+    re.IGNORECASE,
+)
 
 PADROES_IDENTIFICADOR = (
     # E-mail tambem espacado ou ofuscado: (arroba), [at], {at}, [.] e
@@ -563,6 +621,186 @@ def _varrer_texto(valor, caminho, erros):
         if padrao.search(normalizado):
             erros.append(f"{caminho}:identificador_pessoal_{nome}")
 
+    for candidato in _PADRAO_GRUPOS_NUMERICOS.finditer(normalizado):
+        texto = candidato.group()
+        grupos = re.findall(r"\d+", texto)
+        tamanhos = tuple(len(grupo) for grupo in grupos)
+        total = sum(tamanhos)
+        if not (
+            (total == 11 and tamanhos != (3, 3, 3, 2))
+            or (total == 14 and tamanhos != (2, 3, 3, 4, 2))
+        ):
+            continue
+        separadores = re.split(r"\d+", texto)[1:-1]
+        limpos = [
+            re.sub(r"[^\w\u00d7]", "", sep, flags=re.UNICODE).lower()
+            for sep in separadores
+        ]
+        # Dimensao com x em todos os separadores e faixa de dimensoes
+        # (x, letra solta, x) nao sao documento reagrupado; a mistura
+        # de IP e decidida pela regra propria abaixo.
+        if all(sep in ("x", "\u00d7") for sep in limpos):
+            continue
+        if (
+            len(limpos) == 3
+            and limpos[0] in ("x", "\u00d7")
+            and limpos[2] in ("x", "\u00d7")
+            and len(limpos[1]) == 1
+            and limpos[1].isalpha()
+        ):
+            continue
+        # Lista com virgula/ponto e virgula espacados, decimal com
+        # uma so virgula e data/hora legitimas nao sobrebloqueiam.
+        if re.search(r"[,;]\s", texto):
+            continue
+        if len(grupos) == 2 and sum(
+            sep.count(",") + sep.count(";") for sep in separadores
+        ) == 1:
+            continue
+        if re.search(r"\d{2}/\d{2}/\d{4}|\d{4}-\d{2}-\d{2}", texto) or (
+            re.search(r"\d{1,2}:\d{2}(:\d{2})?", texto)
+            and any("/" in sep or "-" in sep for sep in separadores)
+        ):
+            continue
+        erros.append(f"{caminho}:identificador_pessoal_documento_reagrupado")
+        break
+
+    for candidato in _PADRAO_IP_MISTO_UM_NAO_X.finditer(normalizado):
+        octetos = [int(candidato.group(i)) for i in (1, 3, 5, 7)]
+        separadores = [candidato.group(i) for i in (2, 4, 6)]
+        if any(octeto > 255 for octeto in octetos):
+            continue
+        if any("," in sep or ";" in sep for sep in separadores):
+            continue
+        depois = normalizado[candidato.end():candidato.end() + 12]
+        if re.match(r"\s*(?:mm|cm|km|m|pol|polegadas?)\b", depois, re.IGNORECASE):
+            continue
+        limpos = [
+            re.sub(r"[^\w\u00d7]", "", sep, flags=re.UNICODE).lower()
+            for sep in separadores
+        ]
+        nao_x = [sep for sep in limpos if sep not in ("x", "\u00d7")]
+        if nao_x:
+            erros.append(f"{caminho}:identificador_pessoal_ip_misto")
+            break
+
+    for candidato in _PADRAO_FRASE_REPETIDA.finditer(normalizado):
+        texto = candidato.group()
+        # Tokeniza: grupo e token so de digitos; separador e a
+        # sequencia de tokens com letra (foo1/1foo inclusive) entre
+        # grupos, pontuacao interna ignorada na comparacao.
+        grupos = []
+        frases = []
+        atual = []
+        for token in re.findall(r"\w+", texto):
+            if token.isdigit():
+                if grupos:
+                    frases.append(tuple(atual))
+                    atual = []
+                grupos.append(token)
+            else:
+                limpo = "".join(
+                    caractere
+                    for caractere in unicodedata.normalize(
+                        "NFKD", token.lower().strip("_")
+                    )
+                    if unicodedata.category(caractere) != "Mn"
+                )
+                # foo_bar e a mesma frase que foo bar/foo-bar.
+                atual.extend(parte for parte in limpo.split("_") if parte)
+        separadores = re.split(r"\d+", texto)[1:-1]
+        if not frases or not any(frases):
+            continue
+        # Frase repetida identica, ou com fronteiras divergentes
+        # proximas de uma frase de referencia (ordem trocada, plural,
+        # letra dobrada, palavra extra/ausente ou frase colada
+        # foobar), inclusive duas divergentes de formas distintas,
+        # tambem e separador disfarcado; prosa com frases distintas
+        # por fronteira, sem referencia comum, segue aceita.
+        frase_ref = max(set(frases), key=frases.count)
+        if len(set(frases)) != 1:
+
+            def _radical(token):
+                return re.sub(r"(.)\1+", r"\1", token.rstrip("s"))
+
+            def _perto(divergente, referencia):
+                return bool(divergente) and (
+                    sorted(divergente) == sorted(referencia)
+                    or "".join(divergente) == "".join(referencia)
+                    or any(
+                        referencia[i : i + len(divergente)] == divergente
+                        for i in range(len(referencia) - len(divergente) + 1)
+                    )
+                    or any(
+                        divergente[i : i + len(referencia)] == referencia
+                        for i in range(len(divergente) - len(referencia) + 1)
+                    )
+                    or (
+                        len(divergente) == len(referencia)
+                        and sum(
+                            1
+                            for a, b in zip(divergente, referencia, strict=True)
+                            if a != b
+                        )
+                        == 1
+                        and all(
+                            _radical(a) == _radical(b)
+                            for a, b in zip(divergente, referencia, strict=True)
+                        )
+                    )
+                )
+
+            candidatas = [frase for frase in set(frases) if len(frase) >= 2]
+            frase_ref = next(
+                (
+                    candidata
+                    for candidata in sorted(
+                        candidatas, key=lambda frase: -frases.count(frase)
+                    )
+                    if all(
+                        frase == candidata or _perto(frase, candidata)
+                        for frase in frases
+                    )
+                ),
+                None,
+            )
+            if frase_ref is None:
+                continue
+        # So o que as regras anteriores nao cobrem: frase com duas
+        # ou mais palavras, palavra com virgula/ponto e virgula
+        # repetida ou token alfanumerico repetido. Fronteira unica
+        # so com frase curta (prosa longa entre dois numeros nao
+        # vira separador) e sem palavra unica com virgula (lista).
+        alfanumerico = any(
+            any(caractere.isdigit() for caractere in token)
+            for token in frase_ref
+        )
+        if len(frases) == 1 and (
+            len(frase_ref) > 3
+            or (len(frase_ref) < 2 and not alfanumerico)
+        ):
+            continue
+        if len(frase_ref) < 2 and not alfanumerico and not any(
+            "," in sep or ";" in sep for sep in separadores
+        ):
+            continue
+        if frase_ref in (("x",), ("\u00d7",)):
+            continue
+        total = sum(len(grupo) for grupo in grupos)
+        depois = normalizado[candidato.end():candidato.end() + 12]
+        unidade = re.match(
+            r"\s*(?:mm|cm|km|m|pol|polegadas?)\b", depois, re.IGNORECASE
+        )
+        eh_ip = (
+            len(grupos) == 4
+            and all(len(grupo) <= 3 and int(grupo) <= 255 for grupo in grupos)
+            and not unidade
+        )
+        if total in (11, 14, 15, 16) or eh_ip:
+            erros.append(
+                f"{caminho}:identificador_pessoal_documento_reagrupado"
+            )
+            break
 
 def _varrer_livre(valor, caminho, erros, profundidade=0):
     """Parametros/propriedades: JSON raso, chave limpa, sem identificador."""

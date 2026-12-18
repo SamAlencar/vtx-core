@@ -541,6 +541,134 @@ tarefas:
       inalteradas.
 
 
+      Follow-up produtor (base 45058358 pós-#783): regex das
+      chaves NFS addr/clientaddr/mountaddr aceitava IPv4 fora
+      da faixa, IPv6 malformado e dígitos Unicode. Validação
+      por ipaddress e DNS pontuado ASCII adicionada no mesmo
+      opcoes_validas(), com regressões sintéticas negativas e
+      controle DNS/IP legítimo. Nenhum teste local foi
+      executado pela rota GitHub-only; CI integral e revisão
+      independente pendentes na HEAD final. Evidência
+      docs/evidencias/vtx-147-enderecos-nfs-2026-12-18.md,
+      guia §4, INDEX e frequência em união; ROADMAP não
+      editado diretamente. Parcial em andamento; imagem
+      aprovada, agente real e runtime VTX-279 seguem com
+      Samuel. Correção do revisor corretor independente
+      rodada das 09:50: lint-markdown/lint-python vermelhos (MD012 no
+      guia, RUF001 nos dígitos fullwidth) e escapes do mesmo mecanismo reproduzidos só
+      com sintético na HEAD do produtor (vers=999/4.9,
+      nfsvers=9, mountvers=9, minproto=9, maxproto=1,
+      compress=zstd:999/zlib:0/lzo:3, addr=exemplo.123,
+      size=999%, port=99999, journal_ioprio=8,
+      time_offset=9999 e o legítimo time_offset=-180
+      recusado, forma de flag de checkpoint/mpol/
+      huge/fsname/domain/usrjquota/compress_extension e
+      mesmo estado em duas chaves) fechados no mesmo
+      opcoes_validas() fail-closed, sem sobrebloquear
+      vers=4.2, vers=3.1.1, compress=zstd:15, size=100%,
+      time_offset=-180, iocharset=utf8 com a flag utf8
+      nem o mountinfo real; regressões sintéticas novas
+      (39 forjadas, 9 legítimas; suíte do arquivo 16/16
+      local em árvore simulada, ruff indisponível local
+      declarado), evidência e guia atualizados,
+      frequência do revisor em união com IDs únicos.
+      Parcial nomeada preservada, pendências de Samuel
+      inalteradas. Revisão rodada das 11:35 sobre a HEAD
+      172951b2 (CI verde, sem veredito a duplicar): escapes
+      restantes do mesmo mecanismo só com sintético
+      (compress com compress-force, mínimo acima do
+      máximo, valor da flag desligada, faixa de
+      uid/tz/nconnect/logbufs, tamanho zero, sufixo
+      numérico fora da chave de tamanho com port=1k
+      quebrando o int(), último rótulo DNS não alfabético
+      e caminho/nome forjado) fechados no mesmo
+      opcoes_validas() fail-closed, sem sobrebloquear
+      faixa legítima, size=1024k, logbsize=32k nem o
+      mountinfo real; regressões sintéticas novas (40
+      forjadas, 6 legítimas; suíte do arquivo 16/16 local
+      em árvore simulada, ruff indisponível local
+      declarado), evidência e guia atualizados,
+      frequência do revisor em união com IDs únicos.
+      Parcial nomeada preservada, pendências de Samuel
+      inalteradas.
+      Revisão rodada das 12:05 sobre a HEAD 06597a45
+      (CI 21 verdes/2 vermelhos, 0 comentários): log do
+      job isolou o vermelho nos testes do sandbox
+      VTX-147 — _pontos_de_montagem() recusou o
+      mountinfo real daquele runner, mesma
+      intermitência já registrada na main; sem afrouxar
+      regra, diagnóstico da linha malformada agora cita
+      só linha, tipo e chaves saneadas (sem caminho nem
+      valor) e sondagem sintética fechou escapes
+      restantes do mesmo mecanismo (chave
+      numérica/octal/enumerada com valor livre
+      pipe_ino/nr_blocks/snapshot/map/fatal_errors/
+      max_background/reserve_root/journal_dev/
+      allow_utime/session, flag restante com valor
+      noforceuid/auto_unmount/noalign/dotsOK, mesmo
+      eixo em duas grafias strictsync/forceuid/bsddf,
+      DOTSOK e porta zero) no mesmo opcoes_validas()
+      fail-closed, sem sobrebloquear valor legítimo,
+      dotsOK canônico nem o mountinfo real; regressões
+      sintéticas novas (27 forjadas, 7 legítimas; suíte
+      do arquivo 16/16 local em árvore simulada, ruff
+      indisponível local declarado), evidência e guia
+      atualizados, sincronização em união pós-#795 sem
+      reversão, frequência do revisor em união com IDs
+      únicos. Parcial nomeada preservada, pendências de
+      Samuel inalteradas.
+      Revisão rodada das 12:35 sobre a HEAD 0a42a2bd (CI verde, 0
+      comentários/reviews, atrás da main pós-#799): escapes
+      restantes do mesmo mecanismo só com sintético (componente ..
+      em caminho/nome de overlay/Ceph/CIFS/9p/FUSE/cgroup, namlen
+      fora de 1-255, rsize/wsize acima de 16 MiB, zero em
+      timeo/active_logs/fragment/sbsector/block_unit/max_connect,
+      numérico acima de int64 e eixo NFSv4 com minorversion ou
+      protocolo de montagem) fechados no mesmo opcoes_validas()
+      fail-closed, sem sobreobloquear lowerdir=/a:/b, vers=4.2 com
+      minorversion=2, vers=4.2 com proto=udp, vers=3 com
+      proto=udp/mountproto/mountport, name=systemd, fsname=portal
+      nem o mountinfo real; regressões sintéticas novas (23
+      forjadas, 5 legítimas; teste do mountinfo verde local em
+      árvore simulada, py_compile ok, ruff indisponível local
+      declarado), evidência e guia atualizados, sincronização em
+      união pós-#799 sem reversão, frequência do revisor em união
+      (436 registros, IDs únicos). Parcial nomeada preservada,
+      pendências de Samuel inalteradas.
+      Revisão rodada das 14:20 (redespacho) sobre a HEAD
+      a5c3464d (atrás 0 sobre a main 26c864ac, 0
+      comentários/reviews, CI 20 verdes e só
+      qualidade/ci-required vermelhos pelo gitleaks
+      cross-branch fora do diff): escapes restantes do
+      mesmo mecanismo só com sintético (zero à esquerda
+      decimal, minorversion fora do NFSv4, resuid/resgid
+      fora de 32 bits, upperdir/workdir, mesmo
+      arquivo/dispositivo em duas chaves, swidth não
+      múltiplo de sunit, congestion acima do máximo,
+      active_logs/fragment/codepage fora da faixa,
+      máscara octal acima de 0777, componente vazio ou
+      "." em caminho/nome, iocharset com separador na
+      borda, flag desligada com a chave do mesmo estado
+      e sign/nosign divergente do sec=) fechados no
+      mesmo opcoes_validas() fail-closed, sem
+      sobrebloquear octal com zero à esquerda, overlay
+      completo ou só lower, subvol=/, name=systemd,
+      fsname=portal nem o mountinfo real; regressões
+      sintéticas novas (34 forjadas, 10 legítimas; teste
+      do mountinfo verde local em árvore simulada,
+      py_compile ok, ruff indisponível local declarado),
+      evidência e guia atualizados, frequência do
+      revisor em união com IDs únicos. Parcial nomeada
+      preservada, pendências de Samuel inalteradas; sem
+      veredito/merge enquanto o gitleaks cross-branch
+      não entrar na main. Ressincronização em união
+      pós-#805 (main 0eee229e, conserto do gitleaks
+      cross-branch): .gitleaksignore da main como está,
+      evidência/INDEX da VTX-187 preservados em união,
+      frequência em união (438 registros, IDs únicos);
+      veredito/merge só com CI integral verde na HEAD
+      final exata.
+
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
     area: "IA aplicada"
@@ -737,6 +865,45 @@ tarefas:
       Ressincronização em união sem reversão sobre a main
       967a5304e3c35b45dd52334d79ce662476b9d0d1 (merge do PR
       #781) durante a revisão, arquivos do #781 preservados.
+      Follow-up do produtor após PR #774, sobre a main
+      29a4b981bab19f9d48f86b37564389b77802c99f, e correção do
+      revisor corretor independente do PR #787 (rodadas watchdog
+      das 09:05 e 09:50): fecha no mesmo validador, só com
+      sintético, IP com mistura espaçada x + um único separador
+      não-x por octetos válidos sem unidade depois e palavra
+      qualquer em IP, palavras/duas ou mais letras repetidas
+      entre grupos de documento/cartão/telefone e CPF/CNPJ
+      reagrupados em tamanhos não canônicos por soma de 11/14
+      dígitos, sem sobrebloquear dimensão/faixa/lista/medida/
+      data/hora/versão/prosa. Evidência
+      docs/evidencias/vtx-162-followup-misto-palavra-reagrupamento-2026-12-18.md.
+      CI vermelho corrigido (gitleaks cross-branch resolvido pelo
+      .gitleaksignore da main) e sincronização em união sem
+      reversão sobre as mains pós-#778, pós-#773, pós-#783 e
+      pós-#790 (52143742a758e62215da86b4c5b40d55e3471b6c). Status
+      aguardando e donos inalterados; só sintético, sem A2,
+      captura, custo, publicação, segredo ou dado real/pessoal/
+      mudança administrativa. Produtor não revisa nem mescla o
+      próprio PR. Continuidade da revisão rodada das 12:05: frase
+      repetida com pontuação interna, token alfanumérico repetido e
+      frase curta em fronteira única de dois grupos fechados no
+      mesmo validador só com sintético, sem sobrebloquear prosa
+      longa, lista, dimensão nem medida. Rodada das 12:35: frase
+      repetida com acento divergente numa fronteira fechada no
+      mesmo validador (comparação sem diacríticos), só sintético.
+      Rodada das 13:50: frase repetida com uma fronteira
+      divergente próxima da maioria repetida (ordem trocada,
+      plural, letra dobrada, palavra extra/ausente, frase
+      colada) fechada no mesmo validador, só sintético, sem
+      sobrebloquear prosa distinta nem enumeração alfanumérica
+      com dígito variando. Status aguardando e donos
+      inalterados. Rodada das 14:20, drenagem pós-gitleaks:
+      frase repetida com duas fronteiras divergentes de formas
+      distintas fechada no mesmo validador, só sintético, sem
+      sobrebloquear prosa distinta; sincronização em união
+      sobre a main pós-#805 mantendo os 2 fingerprints do
+      gitleaks. Status aguardando e donos inalterados.
+
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
