@@ -210,6 +210,70 @@ tarefas:
       validador sem sobrebloquear dimensão, tipo_projeto/tipo_obra
       nem pixel/piso; sincronização em união sobre a main do merge
       do PR #765. Parcial nomeada e donos inalterados.
+      Follow-up do produtor após PR #758, sobre a main c73e69ee980ff939655751236f98eaf789fcec2f:
+      variante sintética de CPF/CNPJ com quatro ou mais separadores
+      repetidos entre grupos escapa do padrão atual limitado a 1–3;
+      exemplo apenas fictício: 000....000....000....00. Lacuna
+      registrada, não corrigida em código: rota GitHub-only não
+      executa ruff nem testes locais antes do envio. Sem afirmar
+      aceite técnico. Dimensões/medidas e campos genéricos não devem
+      ser sobrebloqueados: 3000 mm, 12345.678 mm, pixel_mm, piso,
+      tipo_projeto e tipo_obra. Evidência
+      docs/evidencias/vtx-162-cpf-separadores-4plus-2026-12-18.md.
+      ROADMAP sem edição manual; gerador oficial permanece a única
+      fonte. Status aguardando e donos inalterados: Samuel mantém
+      lançamento, validação comercial e decisão de ativar captura.
+      Correção do revisor independente do PR #769: lacuna fechada
+      em código no mesmo PR, separador entre grupos sem teto em
+      CPF/CNPJ (4+ também), CEP, cartão, telefone, IP, domínio,
+      e-mail e coordenada, só sintético, sem sobrebloquear
+      dimensão, versão, arquivo, tipo_projeto/tipo_obra nem
+      pixel/piso; regressões e evidência atualizadas. Parcial
+      nomeada e donos inalterados.
+      Continuidade da revisão do PR #769 (rodada das 04:05): CI
+      vermelho era só registro de frequência do produtor com uso
+      fora do enum, corrigido sem mudar o sentido; variantes de
+      separador entre grupos (pontuação fora da classe, colchetes,
+      ditado ponto/traço, CEP/cartão/telefone/IP/coordenada com
+      separador alternativo) reproduzidas só com sintético e
+      fechadas no mesmo validador, sem sobrebloquear medida,
+      dimensão, versão, arquivo nem tipo_projeto/tipo_obra;
+      sincronização em união sem reversão sobre a main do merge do
+      PR #764 (mestre/diário/frequência), ROADMAP fora do diff com
+      paridade no gate qualidade. Ressincronização em união sobre
+      a main do merge do PR #755 durante a revisão. Parcial
+      nomeada e donos inalterados.
+      Continuidade da revisão do PR #769 (rodada das 04:35): achado
+      do revisor dedicado do ChatGPT (comentário 7833491681, uso fora
+      do enum no registro de frequência) já reconciliado e
+      reconfirmado, unittest verde; variantes de símbolo fora da
+      classe estreita entre grupos de CPF/CNPJ, ditado barra/vírgula
+      e separador alternativo em CEP/cartão/telefone/IP/coordenada/
+      e-mail/domínio reproduzidas só com sintético e fechadas no
+      mesmo validador, sem sobrebloquear dimensão, versão, arquivo
+      nem tipo_projeto/tipo_obra. Parcial nomeada e donos inalterados.
+      Ressincronização em união sem reversão sobre a main
+      c0fd82dc6cf87f61bf67a778de994a360c962e08 durante a revisão.
+      Continuidade da revisão do PR #769 (rodada das 05:20):
+      HEAD despachada com CI integral verde e achado do revisor
+      dedicado (comentário 7833491681) já reconciliado, sem
+      duplicar; variantes do mesmo mecanismo de separador entre
+      grupos reproduzidas só com sintético e fechadas no mesmo
+      validador (símbolo qualquer %, =, +, ~, ^, !, ?, $, euro,
+      estrela ou bullet em CEP/cartão/telefone/IP/coordenada/
+      e-mail/domínio e ditado em maiúsculas, com pontuação em
+      volta, outro nome de símbolo ou x em CPF/CNPJ), sem
+      sobrebloquear dimensão com x, desconto, igualdade solta,
+      prosa com vírgula antes de "com", medida nem versão;
+      sincronização em união sem reversão sobre a main do merge
+      do PR #768 (mestre só a linha VTX-162, diário uma entrada
+      aguardando, frequência em união ids únicos), ROADMAP fora
+      do diff com paridade no gate qualidade. Parcial nomeada e
+      donos inalterados.
+      Ressincronização em união sem reversão sobre a main do
+      merge do PR #762 durante a revisão (mestre só a linha
+      VTX-162, diário uma entrada aguardando, frequência em
+      união ids únicos, arquivos do #762 preservados).
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
