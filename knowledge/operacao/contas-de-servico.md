@@ -125,7 +125,7 @@ Não preencher “ativo”, “aprovado” ou “revogado” por inferência. Se
 
 Esta entrega é normativa e documental. Não foi criada conta, sessão, aplicação OAuth, token, secret, integração, permissão ou conexão com ferramenta externa. Não houve autenticação, teste de login, consulta a tenant, alteração de configuração ou verificação de custo. Portanto, não há evidência de ferramenta aprovada ou identidade técnica ativa; tais estados permanecem **não verificados** e dependem de A2 e execução pelo responsável autorizado.
 
-O teste automatizado deste documento verifica a presença dos portões, separação de identidade, menor privilégio, fluxo e checklist. Ele não comprova configuração ou funcionamento de qualquer ferramenta externa.
+O teste automatizado deste documento verifica a presença dos portões, separação de identidade, menor privilégio, fluxo e checklist sem item pré-marcado, e recusa cláusulas contraditórias (conta pessoal compartilhada permitida, aprovação A2 dispensável, escopo amplo, segredo fora do cofre, conta afirmada como provisionada/ativa, automação de MFA/sessão humana, credencial de produção em teste/fork ou agente criando conta), sem sobre-bloquear prosa negada. Ele não comprova configuração ou funcionamento de qualquer ferramenta externa.
 
 ## Fontes
 

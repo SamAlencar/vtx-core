@@ -1,5 +1,6 @@
 """Contrato VTX-292: mestre, diários e fluxo por conta de serviço."""
 
+import re
 import unittest
 from pathlib import Path
 
@@ -45,7 +46,56 @@ class TestVtx292Reconciliacao(unittest.TestCase):
         mapa = MAPA.read_text(encoding="utf-8")
         self.assertIn("Nenhuma provisionada ou confirmada", mapa)
         roadmap = (RAIZ / "knowledge/ROADMAP.md").read_text(encoding="utf-8")
-        self.assertIn("**VTX-292**", roadmap)
+        self.assertEqual(roadmap.count("**VTX-292**"), 1)
+        self.assertIn(
+            "**VTX-292** (M) Login em ferramenta externa por conta de "
+            "serviço → `knowledge/operacao/contas-de-servico.md`",
+            roadmap,
+        )
+
+    def test_entrada_unica_com_status_unico_no_texto_bruto(self):
+        # Uma segunda entrada ou um segundo status no bloco esconderia
+        # a parcial atrás de um fechamento que não aconteceu.
+        for caminho, indentacao in (
+            ("backlog/projeto.yaml", ""),
+            ("backlog/2026-12-17.yaml", "  "),
+        ):
+            with self.subTest(caminho=caminho):
+                bruto = (RAIZ / caminho).read_text(encoding="utf-8")
+                inicios = [
+                    m.start()
+                    for m in re.finditer(
+                        rf"^{indentacao}- id: VTX-292$", bruto, re.M
+                    )
+                ]
+                self.assertEqual(len(inicios), 1)
+                resto = bruto[inicios[0]:]
+                proxima = re.search(
+                    rf"^{indentacao}- id: VTX-", resto[1:], re.M
+                )
+                bloco = resto[: proxima.start() + 1] if proxima else resto
+                status = re.findall(
+                    rf"^{indentacao}  status: (.+)$", bloco, re.M
+                )
+                self.assertEqual(len(status), 1)
+                self.assertIn("em andamento", status[0])
+                self.assertNotIn("concluído", status[0])
+
+    def test_evidencia_do_endurecimento_com_reuso_e_limite(self):
+        evidencia = (
+            RAIZ
+            / "docs/evidencias/vtx-292-endurecimento-contrato-2026-12-17.md"
+        ).read_text(encoding="utf-8")
+        for termo in (
+            "Parcial nomeada, não concluída",
+            "Declaração de reuso",
+            "Dono Samuel",
+            "Sem A2 executada",
+        ):
+            self.assertIn(termo, evidencia, termo)
+        guia = GUIA.read_text(encoding="utf-8")
+        self.assertIn("cláusulas contraditórias", guia)
+        self.assertIn("checklist sem item pré-marcado", guia)
 
 
 if __name__ == "__main__":

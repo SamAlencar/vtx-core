@@ -2513,6 +2513,26 @@ tarefas:
       administrativa. ROADMAP sem diff esperado (status efetivo
       inalterado), regeneração só pelo gerador oficial. Produtor
       não mescla nem revisa o próprio PR.
+      Endurecimento do contrato (mesma data, parcial nomeada
+      preservada, uma entrada): reverificação na main 28a43225
+      reproduziu só com sintético que o contrato por presença
+      aceitava cláusula contraditória ao lado dos portões (conta
+      pessoal compartilhada permitida, A2 dispensável/silêncio
+      autorizando, administrador total, token no chat/commit,
+      conta afirmada provisionada/ativa, checklist pré-marcado,
+      MFA automatizado e produção em teste/fork, 8/8). Correção
+      no mesmo contrato: varredura normalizada por sentença sem
+      sobre-bloquear prosa negada, checklist da seção 8 sem
+      pré-marcação (16 itens abertos), entrada e status únicos
+      no texto bruto e linha exata no ROADMAP, regressões
+      sintéticas nos dois testes, guia seção 9 alinhado e
+      evidência com declaração de reuso em
+      docs/evidencias/vtx-292-endurecimento-contrato-2026-12-17.md.
+      Pendência inalterada, dono Samuel: aprovar ferramenta
+      concreta (A2) e provisionamento/teste pelo responsável
+      autorizado com evidência sanitizada. Sem A2 executada,
+      conta, credencial, custo, publicação, segredo, dado
+      pessoal ou mudança administrativa; só sintético.
   - id: VTX-275
     titulo: "Evals de ambiente com agente e contexto limitados"
     area: "Qualidade"
