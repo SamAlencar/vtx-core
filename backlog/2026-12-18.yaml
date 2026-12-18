@@ -306,3 +306,15 @@ tarefas:
       indisponível local declarado. Parcial nomeada preservada,
       pendência A2 do Samuel inalterada; sem custo, publicação,
       segredo, dado real ou mudança administrativa.
+      Correção do bloqueio P1 do revisor 2 (rodada das 03:35,
+      HEAD f14be817): negação de afirmação independente na mesma
+      oração não suprime mais a reivindicação positiva seguinte;
+      negação só legitima ligada à afirmação-alvo, sem
+      sobrebloquear lista sob meta-negação, coordenação com nem
+      nem negação da subordinada. Quatorze variantes sintéticas
+      recusadas e quatro legítimas aceitas; contrato 9/9 local
+      em árvore simulada, ruff indisponível local declarado.
+      Reverificação somente-leitura com as mesmas lacunas;
+      parcial nomeada preservada, pendência A2 do Samuel
+      inalterada; sem custo, publicação, segredo, dado real ou
+      mudança administrativa.

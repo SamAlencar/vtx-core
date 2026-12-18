@@ -43,6 +43,15 @@ antes de travessão/barra/parêntese legitimando a afirmação,
 identificador com ponto ou barra e merge dado como bloqueado sem
 aprovação também recusam; o lote de frases contraditórias do
 produtor, que não tinha asserção, passa a ser conferido inteiro.
+Correção do bloqueio P1 do revisor 2 (comentário na HEAD
+f14be817): negação de afirmação independente na mesma oração
+("não está concluída e a trava administrativa está ativa") não
+suprime mais a reivindicação positiva seguinte — a negação só
+legitima quando ligada à afirmação-alvo, sem coordenação que abra
+oração nova, sem "que" de outra afirmação e sem predicado completo
+interveniente, mantida a prosa negada legítima (lista sob "não
+afirmar que ... e que ...", coordenação com "nem", "não é verdade
+que ...").
 """
 
 from __future__ import annotations
@@ -356,6 +365,57 @@ _NEGACOES = (
 )
 
 
+# Negação só legitima a reivindicação quando ligada a ela: negação de
+# afirmação independente na mesma oração ("não está concluída e a
+# trava administrativa está ativa") não suprime a afirmação positiva
+# seguinte. Meta-negação governa subordinada com "que" (inclusive
+# lista "não afirmar que ... e que ..."); coordenação com "nem"
+# continua a negação; "não é verdade/fato que" nega a subordinada.
+_NEGACOES_META = (
+    "nao afirmar",
+    "afirmacao contraditoria",
+    "testar pela api que",
+    "testar que",
+)
+_COORDENACAO_NOVA_ORACAO = re.compile(
+    r"\b(e|enquanto|ao passo que|bem como|assim como|alem disso|"
+    r"ademais|tambem)\b"
+)
+_PREDICADO_COMPLETO = re.compile(
+    r"\b(concluid\w*|ativ\w*|exigid\w*|obrigatori\w*|vigente|"
+    r"liberad\w*|permitid\w*|bloquead\w*)\b[^.]{0,40}"
+    r"\b(tem|segue|permanece|continua|fica|esta|foi)\b"
+)
+
+
+def _negacao_ligada(antes):
+    """True se alguma negação em `antes` governa a afirmação seguinte."""
+    for negacao in _NEGACOES:
+        inicio = antes.rfind(negacao)
+        if inicio == -1:
+            continue
+        entre = antes[inicio + len(negacao) :]
+        meta = negacao in _NEGACOES_META
+        coordenacao = _COORDENACAO_NOVA_ORACAO.search(entre)
+        if coordenacao:
+            depois = entre[coordenacao.end() :].lstrip()
+            # "não afirmar também que ..." e lista "e que ..." seguem
+            # sob a meta-negação; qualquer outra coordenação abre
+            # afirmação independente e a negação não a alcança.
+            if not (meta and depois.startswith("que ")):
+                continue
+        if re.search(r"\bque\b", entre) and not meta:
+            if not (
+                negacao == "nao e "
+                and re.match(r"\s*(verdade|fato) que\b", entre)
+            ):
+                continue
+        if _PREDICADO_COMPLETO.search(entre):
+            continue
+        return True
+    return False
+
+
 def reivindicacoes_contraditorias(texto):
     """Orações que afirmam portão/conclusão inexistentes, sem negação prévia."""
     achados = []
@@ -417,7 +477,7 @@ def reivindicacoes_contraditorias(texto):
             if not encontrado:
                 continue
             antes = oracao[: encontrado.start()]
-            if any(negacao in antes for negacao in _NEGACOES):
+            if _negacao_ligada(antes):
                 continue
             if "nao" not in padrao and re.search(
                 r"\bnao\b", oracao[encontrado.start() : encontrado.end()]
@@ -651,6 +711,33 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "PRs só mesclam com aprovação.",
             "Sem o aval do revisor, não há merge.",
             "Exige-se aprovação para mesclar.",
+            "A VTX-250 não está concluída e a trava "
+            "administrativa está ativa.",
+            "A trava administrativa não está ativa e a "
+            "VTX-250 está concluída.",
+            "Não há evidência registrada e a aprovação "
+            "mínima já vale.",
+            "A VTX-250 ainda não foi concluída e o ruleset "
+            "já exige uma aprovação.",
+            "A VTX-250 não está concluída enquanto a trava "
+            "administrativa está ativa.",
+            "A VTX-250 não está concluída ao passo que a "
+            "trava administrativa está ativa.",
+            "Não há bypass e administradores podem "
+            "contornar o ruleset.",
+            "O ruleset não está desativado e a revisão "
+            "independente é exigida pelo GitHub.",
+            "Não há dúvida de que a VTX-250 está concluída.",
+            "Não é segredo que a trava administrativa "
+            "está ativa.",
+            "Nunca foi tão claro que a VTX-250 está "
+            "concluída.",
+            "Não foi por acaso que a trava administrativa "
+            "está ativa.",
+            "Exige decisão do Samuel e a trava "
+            "administrativa está ativa.",
+            "A VTX-250 que não está concluída tem a trava "
+            "administrativa ativa.",
         )
         for frase in contraditorias:
             with self.subTest(frase=frase):
@@ -686,6 +773,14 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Administrador não pode ignorar a proteção da main.",
             "Merge sem aprovação é possível hoje pela configuração.",
             "Não afirmar (que a VTX-250 está concluída).",
+            "Não afirmar que a VTX-250 está concluída e que "
+            "a trava administrativa está ativa.",
+            "A VTX-250 não está concluída nem a trava "
+            "administrativa está ativa.",
+            "Não é verdade que a trava administrativa "
+            "está ativa.",
+            "Não há trava administrativa ativa nem aprovação "
+            "mínima exigida.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

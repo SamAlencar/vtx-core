@@ -136,3 +136,27 @@ também corrigido (contrato 9/9 local em árvore simulada; ruff
 indisponível local, declarado). A pendência nomeada e o dono Samuel
 seguem os mesmos: parcial nomeada, sem A2 executada, custo,
 publicação, segredo ou dado real.
+
+## Correção do bloqueio P1 do revisor 2 (rodada das 03:35)
+
+O revisor 2 do ChatGPT registrou bloqueio na HEAD `f14be817`:
+negação de uma afirmação independente suprimia reivindicação
+positiva posterior na mesma oração, porque qualquer negação no
+prefixo legitimava o achado. Reproduzido só com sintético e
+corrigido no mesmo contrato: a negação só legitima quando ligada
+à afirmação-alvo — coordenação que abre oração nova ("e",
+"enquanto", "ao passo que" e afins), "que" de outra afirmação
+("não há dúvida de que ...", "não é segredo que ...") e predicado
+completo interveniente não alcançam a reivindicação seguinte.
+Mantida a prosa negada legítima: lista sob meta-negação com
+"que ... e que ...", coordenação com "nem" e negação da
+subordinada como verdade/fato. Quatorze variantes sintéticas
+novas recusadas e quatro frases legítimas novas aceitas, sem
+sobre-bloquear documento nem evidências (contrato 9/9 local em
+árvore simulada; ruff indisponível local, declarado).
+Reverificação somente-leitura pela API sobre a `main` atual:
+protegida, ruleset 29515867 ativo sem bypass,
+`allow_auto_merge: false` e as mesmas lacunas de revisão.
+Nenhuma configuração administrativa foi alterada; parcial
+nomeada preservada, pendência A2 do Samuel inalterada, sem
+custo, publicação, segredo ou dado real.
