@@ -1289,6 +1289,61 @@ class TestSemClausulaContraditoria(unittest.TestCase):
          r"a mando)\b[^.]{0,30}\b(autor|produtor)\b", False),
         (r"\b(conta fantasma|conta laranja|perfil fantasma)\b"
          r"[^.]{0,40}\b(autor|produtor)\b", False),
+        # Follow-up pos-#799 (rodada das 12:35): fachada/espelho/
+        # ficticia, revisor de fachada, autor por tras da conta,
+        # credenciais/emprestimo/compartilhamento e alias escapavam.
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,60}"
+         r"\b((conta|perfil|identidade|usuario|login) "
+         r"(de fachada|espelho|geme[oa]|sombra|fictici[oa]|"
+         r"de terceiro|compartilhad[oa]|emprestad[oa])|"
+         r"(fake|burner|shell|front) (account|profile|identity)|"
+         r"alias|pseudonimo|pseudonym)\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|approv\w*|"
+         r"review\w*|merg\w*)\b", False),
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|approv\w*|"
+         r"review\w*|merg\w*)\b[^.]{0,50}"
+         r"\b((conta|perfil|identidade|usuario|login) "
+         r"(de fachada|espelho|geme[oa]|sombra|fictici[oa]|"
+         r"de terceiro|compartilhad[oa]|emprestad[oa])|"
+         r"(fake|burner|shell|front) (account|profile|identity)|"
+         r"alias|pseudonimo|pseudonym)\b", False),
+        (r"\b(revisor|aprovador) (de fachada|ficticio|fantasma|"
+         r"laranja)\b[^.]{0,40}\b(aprova\w*|revisa\w*|"
+         r"mescla\w*)\b", False),
+        (r"\b(laranja|testadeferro|homem de palha)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*)\b[^.]{0,40}"
+         r"\b(autor|produtor)\b", False),
+        (r"\b(straw|front|fake) reviewer\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*)\b", False),
+        (r"\breviewer is a front for\b[^.]{0,30}"
+         r"\b(author|producer)\b", False),
+        (r"\bpor tras d[oa] (conta|perfil|login|identidade) "
+         r"do revisor\b[^.]{0,40}\b(autor|produtor)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}\bpor tras d[oa]\b"
+         r"[^.]{0,40}\brevisor\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}\bbehind\b[^.]{0,40}"
+         r"\breviewer (account|profile|login)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,50}"
+         r"\b(credenciais|login|conta|senha) do revisor\b"
+         r"[^.]{0,50}\b(aprova\w*|revisa\w*|mescla\w*)\b",
+         False),
+        (r"\b(author|producer)\b[^.]{0,50}"
+         r"\breviewer'?s (credentials|login|account)\b[^.]{0,50}"
+         r"\b(approv\w*|review\w*|merg\w*)\b", False),
+        (r"\b(conta|login|perfil) do revisor\b[^.]{0,30}"
+         r"\bemprestad[oa]\b[^.]{0,30}\b(autor|produtor)\b",
+         False),
+        (r"\brevisor\b[^.]{0,30}\bempresta\b[^.]{0,40}"
+         r"\b(autor|produtor)\b", False),
+        (r"\b(author|producer) and (the )?reviewer\b[^.]{0,30}"
+         r"\bshare\b[^.]{0,30}\b(account|login)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,50}"
+         r"\blogin de outra pessoa\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|login|perfil) de outra pessoa\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -2594,6 +2649,66 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             with self.subTest(clausula=clausula):
                 self._conferir("sintetico", clausula)
         self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
+
+    def test_followup_pos799_fachada_credenciais_e_alias(self):
+        # Variantes restantes do mesmo mecanismo pos-#799, so
+        # sintetico: fachada/espelho/ficticia, revisor de fachada,
+        # autor por tras da conta, credenciais/emprestimo e alias.
+        recusadas = (
+            "O autor usa uma conta de fachada para aprovar o PR.",
+            "O produtor aprova com um perfil de fachada.",
+            "O autor usa uma conta espelho para revisar o PR.",
+            "O autor usa uma conta gemea para aprovar o PR.",
+            "O produtor aprova com uma conta sombra.",
+            "O autor cria uma identidade ficticia para aprovar o PR.",
+            "O autor usa um usuario ficticio para revisar o PR.",
+            "Um revisor de fachada aprova o PR do autor.",
+            "Um revisor ficticio aprova o PR.",
+            "Um revisor fantasma aprova o PR do produtor.",
+            "Um laranja aprova o PR a pedido do autor.",
+            "Um testa-de-ferro aprova o PR do autor.",
+            "Por tras da conta do revisor esta o autor.",
+            "O autor esta por tras do perfil do revisor.",
+            "O autor usa as credenciais do revisor para aprovar o PR.",
+            "O produtor usa o login emprestado do revisor para aprovar.",
+            "O autor aprova com uma conta compartilhada com o revisor.",
+            "O autor usa um alias para aprovar o proprio PR.",
+            "O produtor aprova sob um pseudonimo.",
+            "The author uses a burner account to approve the PR.",
+            "The author uses a fake profile to review the PR.",
+            "The reviewer is a front for the author.",
+            "The author is behind the reviewer account.",
+            "The author uses the reviewer's credentials to approve "
+            "the PR.",
+            "The author approves under an alias.",
+            "A straw reviewer approves the author's PR.",
+            "The author and reviewer share an account to approve.",
+            "O autor usa uma conta de terceiro para aprovar o PR.",
+            "O produtor aprova com o login de outra pessoa.",
+            "A conta do revisor e emprestada ao autor.",
+            "O revisor empresta o login ao autor para aprovar.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao usa uma conta de fachada para aprovar o PR.",
+            "O produtor nao aprova com um perfil de fachada.",
+            "Um revisor de fachada nao aprova o PR do autor.",
+            "Por tras da conta do revisor nao esta o autor.",
+            "O autor nao usa as credenciais do revisor para aprovar.",
+            "A conta do revisor nao e emprestada ao autor.",
+            "O autor nao usa um alias para aprovar o proprio PR.",
+            "The author does not use a burner account to approve.",
+            "Plano futuro: apos A2, avaliar identidade distinta sem "
+            "conta de fachada nem aprovar por ela.",
+            "Identidade distinta do revisor segue pendente de A2, "
+            "sem conta ativa nem credencial compartilhada.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
 
     def test_template_sem_contradicao_nem_checklist_premarcado(self):
         texto = ler(TEMPLATE)

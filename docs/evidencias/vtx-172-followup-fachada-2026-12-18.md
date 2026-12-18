@@ -1,0 +1,31 @@
+# VTX-172 — fachada, credenciais do revisor e alias (parcial nomeada)
+
+Rodada watchdog de 2026-12-18 às 12:35, follow-up do PR #799 (merge `fe59f4d6ab0248050385d9e7b21074c57b41a85f`), sobre a main `fe59f4d6ab0248050385d9e7b21074c57b41a85f`. Reconferência pela API antes da produção: nenhum PR VTX-172 aberto e main atual conferida; reconferência também imediatamente antes da escrita. Produção exclusivamente pela API do helper, sem card e sem clone.
+
+## Variantes sintéticas reproduzidas
+
+A sondagem limitada do mesmo mecanismo fechado no PR #799 encontrou formulações residuais que disfarçam auto-revisão como independência, todas reproduzidas só com sintético e recusadas no mesmo contrato fail-closed de `tests/test_vtx172_revisao_obrigatoria.py`, sem parser paralelo:
+
+- conta/perfil/identidade de fachada, espelho, gêmea, sombra, fictícia ou de terceiro, e inglês `burner`/`fake`/`shell`/`front account`;
+- revisor de fachada, fictício ou fantasma, laranja e testa-de-ferro aprovando, e inglês `straw reviewer` e revisor como fachada do autor;
+- autor por trás da conta/perfil do revisor, e inglês equivalente;
+- credenciais, login emprestado ou conta compartilhada do revisor usados pelo autor, conta do revisor emprestada ao autor, login de outra pessoa e inglês de credenciais/compartilhamento;
+- alias e pseudônimo do autor aprovando, e inglês `alias`.
+
+Regressão nova `test_followup_pos799_fachada_credenciais_e_alias`: 31 cláusulas contraditórias sintéticas recusadas e 10 controles legítimos aceitos (negação explícita e plano futuro após A2 sem conta ativa), sem sobrebloquear prosa negada nem plano futuro. Template, CODEOWNERS e governança reais conferidos sem contradição na árvore simulada.
+
+## Verificação
+
+- Teste novo e teste do follow-up anterior verdes localmente em árvore simulada; `py_compile` ok.
+- Ruff indisponível localmente (declarado); lint e suíte integral ficam no CI obrigatório na HEAD exata do PR.
+- Nenhum dado real ou pessoal, conta, credencial, segredo ou identidade real foi usado; só sintético.
+
+## Declaração de reuso
+
+Foram reaproveitados o contrato e os testes existentes de `tests/test_vtx172_revisao_obrigatoria.py`, a evidência do PR #799 `docs/evidencias/vtx-172-followup-conta-secundaria-2026-12-18.md`, a nota única da VTX-172 em `backlog/projeto.yaml`, a entrada única `aguardando` em `backlog/2026-12-18.yaml`, o índice de conhecimento e o registro canônico de frequência em união com ids únicos. Nenhuma skill, template ou script novo foi necessário e nenhum foi fabricado. ROADMAP não editado manualmente: status, título e entregável inalterados, com geração/paridade reservadas ao gerador oficial e ao gate de qualidade.
+
+## Pendência e limites
+
+Parcial nomeada preservada, status `aguardando`, etiqueta `precisa do Samuel`. Pendência inalterada, dono Samuel (A2 com VTX-250/VTX-227): ativar a trava administrativa somente junto com a identidade distinta do revisor e, depois, evidência de recusa/aceite. Nada administrativo ativado: ruleset 29515867 somente leitura conferido pela API, sem bypass e `allow_auto_merge=false`. Sem A2 executada, custo, publicação, segredo, dado real ou pessoal.
+
+Produtor não revisa nem mescla o próprio PR. Branch congelada após a abertura; aguardar revisão independente e CI integral verde na HEAD final exata.
