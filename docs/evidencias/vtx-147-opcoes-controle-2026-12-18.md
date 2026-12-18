@@ -33,10 +33,11 @@ sem segundo validador. Acrescentar somente regras para:
 1. rejeitar controle cru (incluindo CR, LF, NUL, demais C0 e DEL) em
    valor de opção/super-opção, mantendo escapes octais válidos do kernel
    nos campos em que o kernel os emite;
-2. detectar contradição semântica de modo quando uma chave de opção
-   com valor em opções de montagem e super-opções declarar modos
-   incompatíveis (`rw` versus `ro`), sem interpretar valores de chaves
-   não relacionadas como flags;
+2. rejeitar `rw`/`ro` usados como chave com valor (por exemplo,
+   `rw=ro` ou `ro=rw`) tanto em opções de montagem quanto em
+   super-opções: esses flags são tokens sem valor; não comparar os
+   tokens bare `rw`/`ro` entre os dois campos, pois opções por-montagem
+   e superbloco podem legitimamente divergir em bind remounts;
 3. preservar valores legítimos de opções não relacionadas, opções
    conhecidas com valores, sistemas de arquivos reais e mountinfo real
    do ambiente.
