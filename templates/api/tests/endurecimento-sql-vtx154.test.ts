@@ -1,0 +1,83 @@
+// VTX-154: contrato estrutural do endurecimento SQL; não executa PostgreSQL.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const sql = readFileSync(
+  new URL(
+    "../supabase/migrations/20261217230000_vtx154_endurecimento_sql.sql",
+    import.meta.url,
+  ),
+  "utf-8",
+)
+  .replace(/--.*$/gm, "")
+  .toLowerCase();
+
+const funcoes = [
+  "vtx_storage_reservar_upload",
+  "vtx_storage_confirmar_upload",
+  "vtx_storage_liberar_upload",
+  "vtx_storage_expirar_reservas",
+  "vtx_storage_expirar_reservas_lote",
+];
+
+describe("endurecimento SQL VTX-154", () => {
+  it("constraints de tabela fecham tamanho, validade, chave e content-type", () => {
+    for (const trecho of [
+      "vtx_storage_reservations_size_teto",
+      "vtx_storage_reservations_validade_teto",
+      "vtx_storage_reservations_conclusao_cronologia",
+      "vtx_storage_objects_size_teto",
+      "vtx_storage_objects_content_type_mime",
+      "vtx_storage_objects_object_key_padrao",
+      "size_bytes between 1 and 50000000",
+      "expires_at <= created_at + interval '2 hours 15 minutes'",
+      "content_type !~ '[[:cntrl:]]'",
+      "add constraint",
+    ]) {
+      expect(sql).toContain(trecho);
+    }
+  });
+
+  it("todas as funções SECURITY DEFINER usam search_path só pg_catalog", () => {
+    expect(sql.match(/security definer/g)).toHaveLength(funcoes.length);
+    expect(sql.match(/set search_path = pg_catalog/g)).toHaveLength(
+      funcoes.length,
+    );
+    expect(sql).not.toContain("set search_path = pg_catalog, public");
+    expect(sql).not.toContain("set search_path = pg_catalog, public, auth");
+  });
+
+  it("reserva recusa tamanho acima do teto do bucket e projeto nulo", () => {
+    expect(sql).toContain("p_project_id is null");
+    expect(sql).toContain("p_size_bytes > 50000000");
+    expect(sql).toContain("p_ttl > interval '2 hours 15 minutes'");
+    expect(sql).toContain("status = 'pending' and expires_at > now()");
+    expect(sql).toContain("v_used + v_reserved + p_size_bytes > v_quota");
+  });
+
+  it("confirmação exige MIME sem controle e dígitos limitados do metadata", () => {
+    expect(sql).toContain("p_verified_size_bytes > 50000000");
+    expect(sql).toContain("p_content_type ~ '[[:cntrl:]]'");
+    expect(sql).toContain("v_storage_metadata_size !~ '^[0-9]{1,8}$'");
+    expect(sql).not.toContain("v_storage_metadata_size !~ '^[0-9]+$'");
+    expect(sql).toContain("coalesce(auth.role(), '') <> 'service_role'");
+    expect(sql).toContain("on conflict (project_id,sha256) do nothing");
+  });
+
+  it("vínculo é travado em modo compartilhado antes de autorizar", () => {
+    // reserva, confirmação e liberação serializam com a remoção do membro
+    expect(sql.match(/for share;/g)).toHaveLength(3);
+    expect(sql).toContain("role in ('owner','editor')");
+  });
+
+  it("privilégios reafirmados sem abrir papel cliente", () => {
+    for (const funcao of funcoes) {
+      expect(sql).toContain(`revoke all on function public.${funcao}(`);
+      expect(sql).toContain(`grant execute on function public.${funcao}(`);
+    }
+    expect(sql).not.toMatch(/grant execute[^;]*to (public|anon);/);
+    expect(sql).toContain("bucket vtx-project-files precisa ser privado");
+    expect(sql).not.toContain("delete from");
+    expect(sql).not.toContain("drop table");
+  });
+});

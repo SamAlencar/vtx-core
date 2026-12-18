@@ -763,6 +763,35 @@ tarefas:
       executada, custo, publicação, segredo, dado real/pessoal ou
       mudança administrativa. Produtor não mescla nem revisa o
       próprio PR.
+      Endurecimento posterior em 2026-12-17 sobre a main be3ee7c0
+      (produtor subagente de Devi, parcial nomeada, sem tocar PRs
+      abertos #728/#731): sondagem sintética reproduziu fail-open na
+      camada SQL das migrações mescladas — RPC de reserva aceitando
+      tamanho acima do teto de 50.000.000 bytes do bucket por chamada
+      direta de authenticated, content-type só pelo comprimento
+      (CR/LF passava), metadata.size sem teto de dígitos,
+      search_path com public nas cinco funções SECURITY DEFINER,
+      vínculo sem trava de linha e tabelas sem constraint de
+      teto/padrão. Correção em migração aditiva
+      20261217230000_vtx154_endurecimento_sql.sql (template api
+      1.11.4): constraints de tabela, search_path = pg_catalog, teto
+      de tamanho na reserva/confirmação, metadata.size com 1 a 8
+      dígitos e trava compartilhada no vínculo; testes sintéticos
+      Vitest e contrato Python, documento §10/changelog/INDEX,
+      evidência em
+      docs/evidencias/vtx-154-endurecimento-sql-2026-12-17.md com
+      declaração de reuso e frequência do produtor. Migração não
+      aplicada; PostgreSQL real, suíte completa, ruff (indisponível
+      local), typecheck e Vitest completos não rodados localmente
+      (declarado; CI integral na HEAD do PR). ROADMAP sem mudança de
+      status/contagem; regeneração só pelo gerador oficial. Falta,
+      dono Samuel: nome/project_ref do Supabase Free de
+      desenvolvimento (passará depois; sem cobrar nem pedir chaves)
+      para persistência real e primeira execução real da limpeza;
+      Cloudflare Pages só para validação hospedada. Sem A2
+      executada, custo, publicação, segredo, dado real/pessoal ou
+      mudança administrativa. Produtor não mescla nem revisa o
+      próprio PR.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"

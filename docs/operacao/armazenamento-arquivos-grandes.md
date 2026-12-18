@@ -176,6 +176,25 @@ a URL devolvida é o valor conferido, sem normalização.
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).
 
+Endurecimento de 2026-12-17 (parcial nomeada): sondagem sintética
+reproduziu fail-open na camada SQL das migrações mescladas — a RPC de
+reserva aceitava tamanho acima do teto de 50.000.000 bytes do bucket
+quando chamada direto por `authenticated`, a confirmação aceitava
+content-type só pelo comprimento (CR/LF passava), `metadata.size` sem
+teto de dígitos estourava a conversão para `bigint`, as cinco funções
+`SECURITY DEFINER` rodavam com `public` no `search_path`, o vínculo
+era conferido sem travar a linha do membro e as tabelas não tinham
+constraint de teto/padrão. Correção em migração aditiva
+`20261217230000_vtx154_endurecimento_sql.sql` (template api 1.11.4),
+sem editar as anteriores: constraints de tabela (tamanho, validade
+2h15, cronologia, content-type MIME sem controle, chave UUID/UUID),
+`search_path = pg_catalog` nas cinco funções, teto de tamanho na
+reserva e na confirmação, `metadata.size` com 1 a 8 dígitos e trava
+compartilhada no vínculo. A migração não foi aplicada. Ver
+[evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
+VTX-154 permanece parcial: persistência e execução reais seguem
+pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).
+
 ## 11. Limpeza física de órfãos implementada (VTX-154, 2026-12-17)
 
 Objeto enviado pela URL assinada e nunca confirmado (abandono ou tamanho
