@@ -196,7 +196,10 @@ completa no CI integral da HEAD final. Reverificação
 somente-leitura confirmou `main` protegida, ruleset 29515867
 ativo sem bypass e `allow_auto_merge: false`, com as mesmas
 lacunas e nenhuma alteração administrativa. Frequência deste
-revisor registrada em união (373 registros, ids únicos).
+revisor registrada em união (376 registros após
+ressincronização em união sobre a main pós-#776, ids únicos;
+CI integral 22/22 verde na HEAD anterior à ressincronização e
+regateado na HEAD final).
 Declaração de reuso: reaproveitados o contrato, o documento de
 pontos de aprovação, o retrato versionado e esta evidência,
 ampliados sem duplicar; nenhum mecanismo novo foi criado.
