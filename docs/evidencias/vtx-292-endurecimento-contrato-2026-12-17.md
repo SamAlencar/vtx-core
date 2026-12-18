@@ -347,8 +347,9 @@ opcional/facultativo e sem auditoria bastando — fechadas no mesmo
 contrato sem sobrebloquear prosa negada (28 mutações novas
 recusadas, 10 frases legítimas novas aceitas; contrato local,
 ruff indisponível local declarado, lint no CI), sincronização em
-união sem reversão sobre a main `552aa35e` pós-#756 (arquivos do
-#756 preservados, frequência em união). Pendência nomeada
+união sem reversão sobre a main `552aa35e` pós-PR 756 (arquivos
+desse PR preservados, frequência em união) e ressincronização
+em união sobre a main `090ecc29` pós-PR 776. Pendência nomeada
 inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
 provisionamento/teste autorizado com evidência sanitizada — nada
 executado.
