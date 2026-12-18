@@ -479,7 +479,7 @@ alertas (403 segue lacuna, nunca zero) e escopo de logs/artefatos.
 ROADMAP fora do diff, paridade pelo gate qualidade.
 
 Revisão corretora (PR #798, rodada 09:50): sincronização em
-união sem reversão sobre a `main` pós-#790 e sondagem limitada
+união sem reversão sobre a `main` pós-#794 e sondagem limitada
 só sintética fecharam no mesmo auditor, sem duplicar achado,
 rotação de ambiente/backup/letra única/encadeada, código com
 qualificador em qualquer posição, `Digest` com separador

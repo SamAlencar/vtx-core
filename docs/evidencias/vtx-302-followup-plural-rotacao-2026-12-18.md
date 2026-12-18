@@ -83,7 +83,8 @@ ambiente sem valor.
 HEAD despachada `e2ef03ca213da63718f447c4985cca655ea1d70a`, CI
 22/22 verde, 0 comentários/reviews e etiqueta `precisa do Samuel`
 reconfirmados pela API; `main` havia avançado para
-`52143742a758e62215da86b4c5b40d55e3471b6c` (merge do PR #790),
+`0d93ed63bf34bf7c682987662507b2fdebb7cd93` (merge do PR #794,
+após o #790),
 sincronizada em união sem reversão (arquivos/modos preservados,
 auditor 100755, mestre só a nota da VTX-302, diário uma entrada
 `em andamento`, frequência em união com ids únicos, ROADMAP fora
