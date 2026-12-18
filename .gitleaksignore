@@ -72,7 +72,15 @@ eb74496faf9a29fa5eef9958065823fe25524d2e:docs/evidencias/vtx-187-migracao-docume
 # na main sob outro prefixo. Fingerprint exato, sem afrouxar regra
 # alguma; a fonte do PR dono deve montar o valor em tempo de execucao.
 5574bcf31cfefe656332dfc610b5efe36fa275d2:tests/test_vtx187_migracao.py:generic-api-key:481
-
+# Falsos positivos sinteticos isolados em 2026-12-18 (gate qualidade
+# vermelho em todos os PRs; gitleaks varre todas as refs): fixtures
+# de teste dos PRs #785 (VTX-302) e #763 (sincronizacao da VTX-187),
+# regra generic-api-key. Fingerprints exatos, sem afrouxar regra
+# alguma; nenhum valor real, nada a revogar.
+f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.py:generic-api-key:1224
+f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.py:generic-api-key:1225
+f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.py:generic-api-key:1228
+8ee8cfd73b91e30bc8484e353f5719838dbadf10:tests/test_vtx187_migracao.py:generic-api-key:522
 # Falso positivo da sincronizacao do PR #763 (VTX-227): a arvore da
 # sincronizacao readicionou tests/test_vtx081_skills_arsenal.py da main
 # (valores sinteticos de teste ja mesclados), regra generic-api-key,
@@ -93,7 +101,6 @@ eb74496faf9a29fa5eef9958065823fe25524d2e:docs/evidencias/vtx-187-migracao-docume
 6e4593de539748191492f546f5f097b897043b58:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:generic-api-key:381
 6e4593de539748191492f546f5f097b897043b58:backlog/2026-12-18.yaml:generic-api-key:996
 6e4593de539748191492f546f5f097b897043b58:backlog/2026-12-18.yaml:generic-api-key:1011
-
 # Falso positivo cross-branch do PR #780 (VTX-081) e sincronizacoes:
 # valores sinteticos de teste apos palavra de credencial em
 # tests/test_vtx081_skills_arsenal.py, regra generic-api-key.

@@ -409,6 +409,51 @@ reuso: mesmos arquivos das seções anteriores
 evidência e o registro de frequência), úteis; nenhuma lacuna nova
 de reuso.
 
+## Revisão independente — rodada 09:50 (PR #763)
+
+HEAD despachada `590dcd1df1290ed88d72975fc3cede08e6d334d2` sobre a
+base `f74a9775db0e492239ffaa04adaca20398f334ce`, CI
+`qualidade`/`ci-required` vermelhos (Gitleaks, 3 vazamentos
+aparentes cross-branch) e mergeable dirty/conflito com a main
+`31f72f4455770d6916d18222c3cd0d959c81523e` (merge do #773, que
+trouxe `.gitleaksignore` para falsos positivos sintéticos);
+etiqueta `precisa do Samuel` presente. Sete comentários e zero
+reviews reconciliados sem duplicar veredito: achado de lint
+7833522830 já corrigido, aprovações em HEADs antigas 7835457620,
+7838323701 e 7839185310, triagens aguardando CI/sincronização
+7836385949, 7839777949 e 7840417108 — nenhum estendido à HEAD
+final sem novo veredito. Sincronização em união sem reversão
+sobre a main atual (pós-#773/#783): fingerprints exatos do
+`.gitleaksignore` em união sem afrouxar regra nem reproduzir
+valor (varredura local do histórico completo e das branches de
+origem sem vazamentos), mestre só a linha VTX-227, diário uma
+entrada `em andamento`, frequência em união com ids únicos,
+arquivos e modos da main preservados (`scripts/mesclar_pr.sh`
+100755), ROADMAP fora do diff/paridade no gate qualidade.
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu dispensa do aval com etiqueta em
+modificador maiúsculo, numeral romano, script/letterlike
+(script e/euler/o/m/l, angstrom, ohm), IPA (esh, m virado, v
+virado), cirílico estendido (o barrado, schwa, palochka, u
+reto, el/em com cauda, che com descendente e vogais
+precompostas), armênio vo minúsculo, cherokee (vogais, s, ma e
+minúsculas), ligadura (ß/œ/æ), rho símbolo e invisível ou
+combinante novo partindo a palavra (seletor de variação
+suplementar, tag, mongol, interlinear, formato shorthand/
+musical e combinantes de outros blocos). Correção no mesmo
+mapa de normalização da etiqueta do portão fail-closed, com
+remoção dos invisíveis/combinantes também na normalização do
+corpo, sem sobrebloquear etiqueta distinta negada (inclusive
+negação com eng ou invisível novo) nem etiqueta de outra
+pessoa. Regressões sintéticas no mesmo teste (escapes Unicode,
+sem RUF001/RUF003); teste da etiqueta verde localmente, ruff
+indisponível local declarado, lint e CI integral na HEAD final
+exata. Declaração de reuso: mesmos arquivos das seções
+anteriores (`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`,
+`AGENTS.md`, `knowledge/processos/porta-para-producao.md`,
+mestre/diário, esta evidência e o registro de frequência),
+úteis; nenhuma lacuna nova de reuso.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma
