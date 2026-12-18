@@ -226,6 +226,10 @@ completa no CI). Pendência nomeada inalterada, dono Samuel: aprovar
 ferramenta concreta (A2) e provisionamento/teste autorizado com
 evidência sanitizada — nada executado.
 
+Ressincronização em união sem reversão sobre a `main` `0f72302e`
+(merge do PR #755 durante o CI) antes do veredito, sem reverter a
+`main`.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação

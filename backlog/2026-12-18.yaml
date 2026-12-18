@@ -418,3 +418,6 @@ tarefas:
       reconciliado na HEAD a906867f (negação por segmento e
       frequência pr_aberto). Pendência inalterada, dono
       Samuel (A2 e provisionamento autorizado).
+      Ressincronização em união sem reversão sobre a main
+      0f72302e (merge do PR #755 durante o CI) antes do
+      veredito, sem reverter a main.
