@@ -818,10 +818,12 @@ versionadas
 (`test_revisao_790_rodada_0950_recusadas_sem_sobrebloquear`):
 27 cláusulas e 9 grafias recusadas, 21 frases legítimas
 negadas ou de plano futuro aceitas. Sincronização em união
-sem reversão sobre a main `45058358` (merge do PR #782) que
-avançou durante a revisão: arquivos do #782 preservados,
+sem reversão sobre a main `45058358` (merge do PR #782) e
+ressincronização sobre a main `873f1516` (merge do
+PR #792, só frequência) que avançaram durante a revisão:
+arquivos dos dois preservados,
 mestre só a nota da VTX-172, diário uma entrada `aguardando`,
-frequência em união (400 registros, ids únicos), ROADMAP
+frequência em união (401 registros, ids únicos), ROADMAP
 fora do diff (status inalterado, paridade no gate qualidade).
 Declaração de reuso: reaproveitados o mesmo contrato de
 varredura normalizada por sentença, esta evidência e a
