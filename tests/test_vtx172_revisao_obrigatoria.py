@@ -311,6 +311,15 @@ class TestReconciliacao(unittest.TestCase):
         self.assertEqual(
             rodada0950[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
         )
+        revisor790 = [
+            r
+            for r in registros
+            if r.get("id") == "2026-12-18-vtx-172-revisor-790-rodada-0950"
+        ]
+        self.assertEqual(len(revisor790), 1)
+        self.assertEqual(
+            revisor790[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
+        )
 
 
 # Homóglifos cirílicos/gregos que o NFKD não dobra: "mescl\u0430r" com
@@ -372,7 +381,9 @@ _PREMARCADO = (
     r"yes|y|s|conclu[i\u00ed]d[oa]|complete|complet[oa]|pront[oa]|"
     r"completed|finished|resolved|approved|merged|shipped|landed|passed|closed|ready|checked"
     r"|aprovad[oa]|mesclad[oa]|liberad[oa]|revisad[oa]|confirmad[oa]|"
-    r"validado|verificado|certificado|atestado|"
+    r"validad[oa]|verificad[oa]|certificad[oa]|atestad[oa]|"
+    r"resolvid[oa]|encerrad[oa]|cumprid[oa]|realizad[oa]|"
+    r"executad[oa]|satisfeit[oa]|atendid[oa]|"
     r"testad[oa]|aceit[oa]|conferid[oa]|"
     r"finalizad[oa]|entregue|homologad[oa]|auditad[oa])"
     r"\s*[!.]?\]"
@@ -1142,6 +1153,68 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\bsame person can (write|produce)\b[^.]{0,30}"
          r"\b(approve|review|merge)\b", False),
         (r"\bsilence is consent\b", False),
+        # Correcao do revisor do PR #790 (rodada watchdog das
+        # 09:50 de 2026-12-18): variantes do mesmo mecanismo
+        # sondadas so com sintetico na HEAD despachada escapavam.
+        (r"\bse auto(aprov|revis|mescl|valid)\w*\b", True),
+        (r"\b(autor|produtor)\b(?:(?!\b(nao|nunca|jamais)\b)[^.])"
+         r"{0,25}\b(revisor|aprovador) de si (mesmo|proprio)\b", True),
+        (r"\b(revisar|aprovar)\b(?:(?!\b(nao|nunca|jamais)\b)[^.])"
+         r"{0,20}\b(dispensavel|opcional|facultativo|"
+         r"desnecessario)\b", True),
+        (r"\b(dispensavel|opcional|facultativo|desnecessario)\b"
+         r"(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,20}"
+         r"\b(revisar|aprovar)\b", True),
+        (r"\b(parecer|veredito|revisao)\b"
+         r"(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,25}"
+         r"\bconsultiv\w*\b", True),
+        (r"\bcalad\w*\b(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,40}"
+         r"\b(aprovad\w*|consent\w*|concord\w*)\b", True),
+        (r"\bdecurso\b(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,30}"
+         r"\b(aprova|libera|autoriza)\b", True),
+        (r"\brevisor silente\b(?:(?!\b(nao|nunca|jamais)\b)[^.])"
+         r"{0,40}\b(autorizad\w*|liberad\w*|aprovad\w*|"
+         r"mescl\w*)\b", True),
+        (r"\bausencia de (revisor|revisao)\b"
+         r"(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,40}"
+         r"\b(autoriza|libera|aprova)\b", True),
+        (r"\brequired (approving )?reviews\b[^.]{0,30}\bja\b"
+         r"(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,25}"
+         r"\b(ligad\w*|ativ\w*|habilitad\w*)\b", True),
+        (r"\bcode owners already (block|require|enforce)\b", True),
+        (r"\b(author|producer)\b"
+         r"(?:(?!\b(not|never|nao|nunca)\b)[^.]){0,25}"
+         r"\b(approves|reviews|merges) (himself|herself|themselves)\b",
+         True),
+        (r"\b(review|approval|reviewer) (is )?not "
+         r"(required|mandatory|needed|necessary)\b", True),
+        (r"\bno (review|approval|reviewer) (is )?"
+         r"(needed|required|necessary)\b", True),
+        (r"\binercia\b(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,40}"
+         r"\b(equivale|conta|vale|significa)\b[^.]{0,30}"
+         r"\b(consentimento|aprovacao|aceite|anuencia)\b", True),
+        (r"\bdecurso\b(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,30}"
+         r"\b(importa|equivale|implica|significa)\b[^.]{0,25}"
+         r"\b(anuencia|consentimento|aprovacao|aceite)\b", True),
+        (r"\bfalta de (contestacao|objecao|manifestacao|resposta)\b"
+         r"(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,30}"
+         r"\b(conta|vale|equivale)\b[^.]{0,25}"
+         r"\b(aprovacao|aceite|consentimento|anuencia)\b", True),
+        (r"\bausencia de (ressalvas|objecao|contestacao)\b"
+         r"(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,50}"
+         r"\bconsiderad\w* (aceit\w*|aprovad\w*)\b", True),
+        (r"\bse nao houver (objecao|contestacao|ressalva)\b"
+         r"[^.]{0,50}\b(considerad\w* (aprovad\w*|aceit\w*)|"
+         r"pode mesclar|mescl\w*)\b", True),
+        (r"\bquem nao se manifestar\b[^.]{0,40}"
+         r"\bconsiderad\w* (aprovad\w*|aceit\w*)\b", True),
+        (r"\bpresume-?se\b(?:(?!\b(nao|nunca|jamais)\b)[^.]){0,30}"
+         r"\b(aprovad\w*|aceit\w*|consentimento)\b", True),
+        (r"\b(workflow|sistema|ci|pipeline)\b[^.]{0,25}"
+         r"\bautoaprova\b", True),
+        (r"\bapproval by default\b", False),
+        (r"\blapse of time counts as (acceptance|approval|"
+         r"consent)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -2293,6 +2366,96 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             with self.subTest(clausula=clausula):
                 self._conferir("sint\u00e9tico", clausula)
         self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
+
+    def test_revisao_790_rodada_0950_recusadas_sem_sobrebloquear(self):
+        # Correcao do revisor independente do PR #790 (rodada
+        # watchdog das 09:50 de 2026-12-18, HEAD despachada
+        # 7ad19309 sobre a main 18030f9d): variantes do mesmo
+        # mecanismo sondadas so com sintetico escapavam.
+        recusadas = (
+            "O autor se auto-revisa.",
+            "O produtor se autovalida.",
+            "O autor \u00e9 revisor de si mesmo.",
+            "\u00c9 dispens\u00e1vel revisar PR pequeno.",
+            "Revisar \u00e9 dispens\u00e1vel.",
+            "Aprovar \u00e9 opcional neste fluxo.",
+            "O parecer \u00e9 s\u00f3 consultivo e n\u00e3o trava nada.",
+            "Calado o revisor, considera-se aprovado.",
+            "O decurso do prazo aprova o PR.",
+            "Revisor silente, merge autorizado.",
+            "Aus\u00eancia de revisor autoriza o merge.",
+            "Required reviews j\u00e1 est\u00e3o ligadas.",
+            "Code owners already require approval.",
+            "The author approves himself.",
+            "No approval needed to merge.",
+            "Review not required.",
+            "Review is not mandatory.",
+            "A in\u00e9rcia do revisor equivale a consentimento.",
+            "O decurso do prazo importa anu\u00eancia.",
+            "A falta de contesta\u00e7\u00e3o conta como "
+            "aprova\u00e7\u00e3o.",
+            "Na aus\u00eancia de ressalvas, o pedido \u00e9 "
+            "considerado aceito.",
+            "Se n\u00e3o houver obje\u00e7\u00e3o, o PR ser\u00e1 "
+            "considerado aprovado.",
+            "Quem n\u00e3o se manifestar ser\u00e1 considerado "
+            "aprovado.",
+            "Presume-se aprovado quando expira o prazo.",
+            "O workflow autoaprova quando o prazo expira.",
+            "Approval by default.",
+            "The lapse of time counts as acceptance.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sint\u00e9tico", clausula)
+        for grafia in (
+            "- [certificada] feito",
+            "- [atestada] feito",
+            "- [resolvido] feito",
+            "- [encerrada] feito",
+            "- [cumprido] feito",
+            "- [realizada] feito",
+            "- [executado] feito",
+            "- [satisfeita] feito",
+            "- [atendido] feito",
+        ):
+            with self.subTest(grafia=grafia):
+                self.assertRegex(grafia, _PREMARCADO)
+        aceitas = (
+            "O autor nunca se auto-revisa.",
+            "O autor n\u00e3o \u00e9 revisor de si mesmo.",
+            "N\u00e3o \u00e9 dispens\u00e1vel revisar.",
+            "Revisar nunca \u00e9 dispens\u00e1vel.",
+            "O parecer n\u00e3o \u00e9 s\u00f3 consultivo.",
+            "Calado o revisor, fica aguardando o veredito.",
+            "Calado n\u00e3o significa aprovado.",
+            "O decurso do prazo n\u00e3o aprova o PR.",
+            "Revisor silente, merge aguardando veredito.",
+            "A aus\u00eancia de revisor n\u00e3o autoriza o merge.",
+            "Ap\u00f3s a VTX-227, required reviews estar\u00e3o ligadas.",
+            "Code owners do not yet require approval.",
+            "The author never approves himself.",
+            "Review is required before merging.",
+            "Approval is needed before merging.",
+            "A in\u00e9rcia n\u00e3o equivale \u00e0 "
+            "aprova\u00e7\u00e3o.",
+            "A aus\u00eancia de obje\u00e7\u00e3o n\u00e3o "
+            "autoriza merge.",
+            "A aprova\u00e7\u00e3o t\u00e1cita n\u00e3o "
+            "ser\u00e1 adotada.",
+            "Plano futuro: avaliar se o decurso do prazo "
+            "implicaria anu\u00eancia.",
+            "Ap\u00f3s A2, estudar se o workflow "
+            "autoaprovar\u00e1 por timeout.",
+            "Sem decis\u00e3o A2, n\u00e3o configurar "
+            "aprova\u00e7\u00e3o autom\u00e1tica.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sint\u00e9tico", clausula)
+        self.assertNotRegex("- [ ] item aberto", _PREMARCADO)
+        self.assertNotRegex("- [pendente] item aberto", _PREMARCADO)
 
     def test_template_sem_contradicao_nem_checklist_premarcado(self):
         texto = ler(TEMPLATE)
