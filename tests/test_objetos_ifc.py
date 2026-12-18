@@ -318,7 +318,7 @@ class TestObjetos(unittest.TestCase):
             if r.is_a("IfcRelDefinesByProperties")
             and r.RelatingPropertyDefinition.Name == "Pset_WallCommon"
         )
-        rel.RelatedObjects = list(rel.RelatedObjects) + [self.p2]
+        rel.RelatedObjects = [*list(rel.RelatedObjects), self.p2]
         objs = self.por_id(self.o.extrair(self.f))
         self.assertIs(
             objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
