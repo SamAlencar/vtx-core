@@ -54,7 +54,9 @@ def criar_origem(raiz: Path) -> tuple[Path, Path]:
 
 
 
-def bundle_sintetico(conteudo: bytes = b"conteudo sintetico\n") -> bytes:
+def bundle_sintetico(
+    conteudo: bytes = b"conteudo sintetico\n", *, filho_do_sintetico: bool = False,
+) -> bytes:
     """Bundle Git real mínimo (commit+tree+blob) montado só com sintético:
     fixture saudável precisa restaurar de verdade, não só começar com PACK."""
     def objeto(tipo: bytes, dados: bytes) -> tuple[bytes, bytes]:
@@ -70,6 +72,26 @@ def bundle_sintetico(conteudo: bytes = b"conteudo sintetico\n") -> bytes:
         b"committer Teste <teste@example.invalid> 0 +0000\n\ninicial\n",
     )
     objetos = [(1, commit), (2, tree), (3, blob)]
+    if filho_do_sintetico:
+        # Fork plantado: compartilha o commit sintético real como pai,
+        # mas a história alcançável tem commit fora da referência.
+        pai_sha, pai = objeto(
+            b"commit",
+            b"tree " + tree_sha.hex().encode() + b"\n"
+            b"author Teste <teste@example.invalid> 0 +0000\n"
+            b"committer Teste <teste@example.invalid> 0 +0000\n\ninicial\n",
+        )
+        filho_sha, filho = objeto(
+            b"commit",
+            b"tree " + tree_sha.hex().encode() + b"\n"
+            b"parent " + pai_sha.hex().encode() + b"\n"
+            b"author Teste <teste@example.invalid> 0 +0000\n"
+            b"committer Teste <teste@example.invalid> 0 +0000\n\nfork\n",
+        )
+        # pai é o commit padrão (mesma tree/conteúdo): objetos já o têm.
+        assert pai == commit
+        commit_sha = filho_sha
+        objetos = [(1, filho), *objetos]
     pack = b"PACK" + (2).to_bytes(4, "big") + len(objetos).to_bytes(4, "big")
     for tipo, dados in objetos:
         tamanho = len(dados)
@@ -1099,6 +1121,27 @@ class TestRetencao(unittest.TestCase):
                 resultado["nao_reconhecidos_preservados"],
             )
 
+        with tempfile.TemporaryDirectory() as temporario:
+            # Fork que compartilha um commit real não é snapshot deste
+            # repositório: preservado como não reconhecido, nunca apagado
+            # nem contando como mantido.
+            destino = Path(temporario)
+            real_recente, _ = self._snapshots([0])[0]
+            fork_antigo, _ = self._snapshots([400])[0]
+            (destino / real_recente).write_bytes(bundle_sintetico())
+            (destino / fork_antigo).write_bytes(
+                bundle_sintetico(filho_do_sintetico=True),
+            )
+            resultado = aplicar_retencao(
+                destino, "teste", PoliticaRetencao(1, 0, 0), aplicar=True,
+                protegido=real_recente,
+            )
+            self.assertEqual(resultado["removidos"], [])
+            self.assertTrue((destino / fork_antigo).exists())
+            self.assertIn(
+                fork_antigo, resultado["nao_reconhecidos_preservados"],
+            )
+
     def test_espelho_recusa_hook_shallow_e_grafts_plantados(self):
         with tempfile.TemporaryDirectory() as temporario:
             raiz = Path(temporario)
@@ -1127,7 +1170,10 @@ class TestRetencao(unittest.TestCase):
             self.assertEqual(resultado["restauracao"], "validada")
 
     def test_monitoramento_rejeita_metricas_fora_do_intervalo(self):
-        for mutacao in ("duracao_maior_que_total", "rto_maior_que_duracao"):
+        for mutacao in (
+            "duracao_maior_que_total", "rto_maior_que_duracao",
+            "ultimo_dado_no_futuro",
+        ):
             with self.subTest(mutacao=mutacao), \
                     tempfile.TemporaryDirectory() as temporario:
                 destino = self._destino_saudavel(Path(temporario))
@@ -1137,13 +1183,21 @@ class TestRetencao(unittest.TestCase):
                 if mutacao == "duracao_maior_que_total":
                     item["duracao_segundos"] = 999999.0
                     item["rto_observado_segundos"] = 888888.0
-                else:
+                elif mutacao == "rto_maior_que_duracao":
                     item["rto_observado_segundos"] = 999.0
+                else:
+                    futuro = datetime.fromisoformat(
+                        item["snapshot_em"],
+                    ) + timedelta(days=2)
+                    item["ultimo_dado_recuperavel_em"] = futuro.isoformat()
+                    item["rpo_observado_segundos"] = 0.0
                 relatorio.write_text(json.dumps(dados), encoding="utf-8")
                 saude = verificar_saude(destino, esperados=["teste"])
                 self.assertFalse(saude["saudavel"], mutacao)
                 self.assertIn(
-                    "metricas_inconsistentes",
+                    "rpo_inconsistente"
+                    if mutacao == "ultimo_dado_no_futuro"
+                    else "metricas_inconsistentes",
                     {a["alerta"] for a in saude["alertas"]},
                     mutacao,
                 )

@@ -140,6 +140,24 @@ declarado, CI integral na HEAD exata do follow-up. Revisão e merge do
 follow-up são de revisor independente; o produtor do follow-up não
 revisa nem mescla.
 
+## Correção do revisor do PR #752 (2026-12-18)
+
+A HEAD inicial do follow-up (`227325d9150f567f00e6835688ec1f003910626d`)
+ficou vermelha em `unittest`/`ci-required`: o teste da etiqueta
+fullwidth tinha a segunda metade como string crua (escapes literais),
+então a etiqueta sintética não era fullwidth de verdade. Correção do
+revisor corretor, sem devolver ao produtor: escapes reais no teste e,
+na sondagem de variantes do mesmo mecanismo só com sintético, mais
+fail-open atrás de aprovação anterior fechado no mesmo portão —
+qualificador com mais de oito tokens (agora até dezesseis), `n.º`,
+chaves e ângulos no qualificador e etiqueta sensível com prefixo
+(`urgente: precisa do Samuel`), sem sobrebloquear prosa, HEAD antiga
+nem etiqueta distinta (`não precisa do Samuel`, inclusive com
+prefixo). Regressões nos mesmos dois testes (63 no arquivo, verdes
+localmente; ruff indisponível local declarado, CI integral na HEAD
+final exata). Sincronização em união sem reversão sobre a main com o
+merges dos PRs #747/VTX-251 e #750/VTX-300 (mestre e frequência).
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma

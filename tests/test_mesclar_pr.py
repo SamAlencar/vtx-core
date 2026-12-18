@@ -1533,6 +1533,13 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito final/revisado: Mudanças necessárias",
             "Veredito final, Mudanças necessárias",
             "Veredito final... Mudanças necessárias",
+            # Correção do revisor do PR #752: qualificador com mais de
+            # oito tokens, n.º, chaves ou ângulos também não some.
+            "Veredito final do revisor independente completo e "
+            "definitivo da rodada: Mudanças necessárias",
+            "Veredito n.º 2: Mudanças necessárias",
+            "Veredito {final}: Mudanças necessárias",
+            "Veredito <final>: Mudanças necessárias",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1568,10 +1575,14 @@ class TestMesclarPr(unittest.TestCase):
         # Follow-up do PR #746: etiqueta fullwidth, com tab/quebra ou
         # sufixo depois da frase não exigia o aval delegado.
         for etiqueta in (
-            "\uff50\uff52\uff45\uff43\uff49\uff53\uff41 " r"\uff44\uff4f \uff53\uff41\uff4d\uff55\uff45\uff4c",
+            "\uff50\uff52\uff45\uff43\uff49\uff53\uff41 "
+            "\uff44\uff4f \uff53\uff41\uff4d\uff55\uff45\uff4c",
             "precisa\tdo Samuel",
             "precisa\ndo Samuel",
             "precisa do Samuel (urgente)",
+            # Correção do revisor do PR #752: prefixo antes da frase
+            # também não dispensa o aval.
+            "urgente: precisa do Samuel",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1586,7 +1597,11 @@ class TestMesclarPr(unittest.TestCase):
                 self.assertFalse((d / "merged").exists())
                 self.assertIn("aval do Samuel delegado", r.stderr)
         # Etiqueta distinta não vira sensível.
-        for etiqueta in ("precisa do Samuelzinho", "não precisa do Samuel"):
+        for etiqueta in (
+            "precisa do Samuelzinho",
+            "não precisa do Samuel",
+            "urgente: não precisa do Samuel",
+        ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
                 _gh_stub(

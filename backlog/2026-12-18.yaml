@@ -59,3 +59,9 @@ tarefas:
       ROADMAP sem mudança de status/título/entregável. Pendência
       nomeada e dono Samuel inalterados; produtor do follow-up não
       revisa nem mescla.
+      Correção do revisor do PR #752: HEAD inicial vermelha em
+      unittest por escape literal no teste fullwidth; qualificador
+      com mais de oito tokens, n.º, chaves/ângulos e etiqueta com
+      prefixo fechados no mesmo portão sem sobrebloquear prosa nem
+      etiqueta distinta; sincronização em união sobre a main do
+      merges dos PRs #747 e #750. Pendência nomeada e dono Samuel inalterados.
