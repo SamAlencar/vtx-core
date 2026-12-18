@@ -269,6 +269,23 @@ localmente nesta sessão (declarado; CI integral na HEAD do PR e
 revisão independente são o gate). Migração não aplicada. Produtor
 do follow-up não revisa nem mescla o próprio PR.
 
+Correção da revisão independente deste PR em 2026-12-18, só com
+sintético/espelho dos padrões: expressão ausente por comando
+(política UPDATE/ALL sem `qual`, que vale `true`, com `with_check`
+restrito passava), collation `default` não determinística e
+collation não determinística nas colunas do Storage
+(`bucket_id`/`id`) mudando a igualdade do bucket, e papel
+alcançável transitivamente com atributo administrativo
+(superuser/bypassrls/createrole/createdb/replication) ou dono das
+tabelas do Storage, das tabelas `vtx_storage` ou das funções
+`SECURITY DEFINER` escapavam. Fechados na mesma migração aditiva
+ainda não mesclada/aplicada, sem sobrebloquear UPDATE/ALL com
+`qual` restrito e `with_check` ausente (herda o `qual`), INSERT
+com `with_check` restrito, SELECT com `qual` restrito nem
+filiação comum; política de escrita direta em `storage.buckets`
+passa a incluir INSERT. Regressões estruturais e espelho
+sintético por comando nos mesmos testes Python/Vitest.
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,

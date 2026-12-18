@@ -876,7 +876,13 @@ tarefas:
       execução real da limpeza. Sem A2 executada, custo,
       publicação, segredo, dado real/pessoal ou mudança
       administrativa. Produtor do follow-up não revisa nem mescla
-      o próprio PR.
+      o próprio PR. Revisão independente do PR em 2026-12-18
+      reproduziu só com sintético e fechou na mesma migração
+      ainda não mesclada: expressão ausente por comando
+      (UPDATE/ALL sem qual), collation não determinística
+      default/do Storage e papel alcançável administrativo ou
+      dono; sem sobrebloquear with_check ausente herdando qual
+      restrito.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"

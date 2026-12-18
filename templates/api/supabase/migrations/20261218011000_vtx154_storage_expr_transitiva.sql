@@ -26,6 +26,18 @@
 -- de outro bucket como igualdade exata ou primeira conjunção do
 -- `AND` (inclusive com `is not null` depois), filiação comum,
 -- RLS ligado no Storage e collation padrão seguem aceitos.
+-- Revisão independente deste PR (2026-12-18) reproduziu variantes
+-- do mesmo mecanismo ainda fora: política UPDATE/ALL sem qual
+-- (qual ausente vale true) com with_check restrito passava;
+-- collation default não determinística e collation não
+-- determinística nas colunas do Storage (bucket_id/id) mudavam a
+-- igualdade do bucket; e papel alcançável transitivamente com
+-- atributo administrativo (superuser/bypassrls/createrole/
+-- createdb/replication) ou dono das tabelas do Storage, das
+-- tabelas vtx_storage ou das funções SECURITY DEFINER escapava
+-- por não ter nome administrativo. Tudo aborta abaixo, sem
+-- sobrebloquear UPDATE/ALL com qual restrito e with_check
+-- ausente (o check herda o qual) nem filiação comum.
 
 do $$
 declare
@@ -54,10 +66,17 @@ begin
        )
        and a.attnum > 0 and not a.attisdropped
        and a.attcollation <> 0
-       and a.attcollation <> (
-         select oid from pg_catalog.pg_collation
-          where collname = 'default'
-            and collnamespace = 'pg_catalog'::regnamespace
+       and (
+         a.attcollation <> (
+           select oid from pg_catalog.pg_collation
+            where collname = 'default'
+              and collnamespace = 'pg_catalog'::regnamespace
+         )
+         or exists (
+           select 1 from pg_catalog.pg_collation col
+            where col.oid = a.attcollation
+              and not col.collisdeterministic
+         )
        )
   ) then
     raise exception 'collation divergente nas tabelas vtx_storage';
@@ -85,6 +104,76 @@ begin
        )
   ) then
     raise exception 'storage.objects/buckets sem RLS ou com dono cliente fora do contrato';
+  end if;
+
+  -- Collation não determinística nas colunas do Storage muda a
+  -- igualdade de bucket_id/id: política restrita a outro bucket
+  -- em caixa/acento diferente passaria a casar este bucket.
+  if exists (
+    select 1
+      from pg_catalog.pg_attribute a
+      join pg_catalog.pg_class c on c.oid = a.attrelid
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      join pg_catalog.pg_collation col on col.oid = a.attcollation
+     where n.nspname = 'storage'
+       and c.relname in ('objects', 'buckets')
+       and a.attnum > 0 and not a.attisdropped
+       and a.attcollation <> 0
+       and not col.collisdeterministic
+  ) then
+    raise exception 'collation não determinística nas tabelas do Storage fora do contrato';
+  end if;
+
+  -- Papel alcançável transitivamente com atributo administrativo
+  -- ou dono do Storage, das tabelas vtx_storage ou das funções
+  -- SECURITY DEFINER: dono ignora política sem force e pode
+  -- trocar o corpo da função, atributo administrativo ignora RLS.
+  if exists (
+    with recursive alcanca(member, roleid) as (
+      select member, roleid from pg_catalog.pg_auth_members
+      union
+      select a.member, am.roleid
+        from alcanca a
+        join pg_catalog.pg_auth_members am on am.member = a.roleid
+    ), alcancaveis as (
+      select oid from pg_catalog.pg_roles
+       where rolname in ('anon', 'authenticated')
+      union
+      select a.roleid
+        from alcanca a
+        join pg_catalog.pg_roles membro on membro.oid = a.member
+       where membro.rolname in ('anon', 'authenticated')
+    )
+    select 1
+      from pg_catalog.pg_roles papel
+     where papel.oid in (select oid from alcancaveis)
+       and (
+         papel.rolsuper or papel.rolbypassrls or papel.rolcreaterole
+         or papel.rolcreatedb or papel.rolreplication
+         or papel.oid in (
+           select c.relowner
+             from pg_catalog.pg_class c
+             join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+            where (n.nspname = 'storage'
+                   and c.relname in ('objects', 'buckets'))
+               or (n.nspname = 'public'
+                   and c.relname in (
+                     'vtx_storage_projects',
+                     'vtx_storage_project_members',
+                     'vtx_storage_upload_reservations',
+                     'vtx_storage_objects'
+                   ))
+         )
+         or papel.oid in (
+           select pr.proowner
+             from pg_catalog.pg_proc pr
+             join pg_catalog.pg_namespace n on n.oid = pr.pronamespace
+            where n.nspname = 'public'
+              and pr.proname like 'vtx\_storage\_%'
+         )
+       )
+  ) then
+    raise exception 'papel alcançável administrativo ou dono fora do contrato';
   end if;
 
   -- Filiação transitiva a papel administrativo ou ao backend:
@@ -128,7 +217,8 @@ begin
        and p.permissive = 'PERMISSIVE'
        and (
          p.tablename = 'objects'
-         or (p.tablename = 'buckets' and p.cmd in ('UPDATE', 'DELETE', 'ALL'))
+         or (p.tablename = 'buckets'
+             and p.cmd in ('INSERT', 'UPDATE', 'DELETE', 'ALL'))
        )
        and p.roles::text[] && (
          array['public', 'anon', 'authenticated']
@@ -148,7 +238,15 @@ begin
       when pol.tablename = 'objects' then 'bucket_id'
       else 'id'
     end;
-    restrita := (pol.qual is not null or pol.with_check is not null);
+    -- Expressão ausente por comando: qual ausente em
+    -- SELECT/UPDATE/DELETE/ALL vale true para toda linha, mesmo
+    -- com with_check restrito; with_check ausente em INSERT vale
+    -- true. Em UPDATE/ALL, with_check ausente herda o qual
+    -- restrito e passa; em SELECT/DELETE não há with_check.
+    restrita := case
+      when pol.cmd = 'INSERT' then pol.with_check is not null
+      else pol.qual is not null
+    end;
     foreach expr in array array[pol.qual, pol.with_check]
     loop
       if expr is not null then

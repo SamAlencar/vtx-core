@@ -177,6 +177,12 @@ describe("endurecimento SQL VTX-154", () => {
       "política permissiva de acesso direto do cliente em storage.",
       "capturado <> 'vtx-project-files'",
       "fecha = length(expr)",
+      "not col.collisdeterministic",
+      "collation não determinística nas tabelas do storage",
+      "papel alcançável administrativo ou dono",
+      "papel.rolbypassrls",
+      "when pol.cmd = 'insert' then pol.with_check is not null",
+      "else pol.qual is not null",
     ]) {
       expect(storage).toContain(trecho);
     }

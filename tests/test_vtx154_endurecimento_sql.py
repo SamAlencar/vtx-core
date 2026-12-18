@@ -190,6 +190,15 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "política permissiva de acesso direto do cliente em storage.",
             "capturado <> 'vtx-project-files'",
             "fecha = length(expr)",
+            "not col.collisdeterministic",
+            "collation não determinística nas tabelas do storage",
+            "papel alcançável administrativo ou dono",
+            "papel.rolbypassrls",
+            "papel.rolcreaterole",
+            "c.relowner",
+            "pr.proowner",
+            "when pol.cmd = 'insert' then pol.with_check is not null",
+            "else pol.qual is not null",
         ):
             self.assertIn(trecho, baixo)
         self.assertNotIn("drop table", baixo)
@@ -235,8 +244,27 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 "(bucket_id = ('vtx-'::text || 'project-files'::text))"
             )
         )
+        # Espelho sintético da expressão ausente por comando:
+        # qual ausente vale true mesmo com with_check restrito;
+        # with_check ausente em UPDATE/ALL herda o qual restrito.
+        def restrita(cmd, qual, check):
+            base = check is not None if cmd == "INSERT" else qual is not None
+            return base and all(
+                e == "outro" for e in (qual, check) if e is not None
+            )
+
+        self.assertFalse(restrita("UPDATE", None, "outro"))
+        self.assertFalse(restrita("ALL", None, "outro"))
+        self.assertFalse(restrita("INSERT", None, None))
+        self.assertFalse(restrita("SELECT", None, None))
+        self.assertTrue(restrita("UPDATE", "outro", None))
+        self.assertTrue(restrita("ALL", "outro", None))
+        self.assertTrue(restrita("INSERT", None, "outro"))
+        self.assertTrue(restrita("SELECT", "outro", None))
+        self.assertFalse(restrita("UPDATE", "outro", "vtx-project-files"))
         evidencia = EVIDENCIA.read_text(encoding="utf-8")
         self.assertIn("expressão invertida", evidencia)
+        self.assertIn("expressão ausente por comando", evidencia)
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

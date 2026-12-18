@@ -1850,6 +1850,9 @@ tarefas:
     20261218011000_vtx154_storage_expr_transitiva.sql (template api
     1.11.7), evidência atualizada, migração não aplicada; VTX-154
     segue parcial nomeada, pendência dono Samuel inalterada.
+    Revisão do próprio PR fechou ainda expressão ausente por
+    comando, collation não determinística default/do Storage e
+    papel alcançável administrativo ou dono, na mesma migração.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
