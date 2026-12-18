@@ -1243,5 +1243,82 @@ class TestMesclarPr(unittest.TestCase):
                 self.assertIn("Mudanças necessárias", r.stderr)
 
 
+    def test_bloqueio_em_outros_separadores_e_sinais_no_mesmo_corpo(self) -> None:
+        # Variantes do mesmo mecanismo (revisão independente): só o
+        # primeiro sinal da linha era varrido, negação entre parênteses
+        # depois de valor liberador sumia e separador =/;/nenhum,
+        # entidade sem ponto e vírgula, homoglifo/combinante na palavra
+        # e valor na linha seguinte ficavam escondidos atrás da
+        # aprovação anterior.
+        corpos = [
+            "Veredito: Aprovado (não mesclar)",
+            f"Veredito: Aprovado (HEAD `{CURTO}`) Veredito: Reprovado",
+            "Veredito = Reprovado",
+            "Veredito; Reprovado",
+            "Veredito Reprovado",
+            "Veredito&colon; Reprovado",
+            "Veredito&#58 Reprovado",
+            "Ver\u0435dito: Reprovado",
+            "Vere\u0301dito: Reprovado",
+            "Veredito:\nReprovado",
+            f"**Veredito: Aprovado** (HEAD `{CURTO}`)\n\n"
+            "Veredito: Aprovado (não mesclar)",
+        ]
+        for corpo in corpos:
+            with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[],
+                    comments=[
+                        _comentario("Aprovado", tempo="2026-12-17T02:00:00Z"),
+                        _comentario_corpo(corpo),
+                    ],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+
+    def test_instante_fora_do_calendario_e_etiqueta_variante_recusam(self) -> None:
+        # Instante com formato certo mas data impossível ordenava
+        # depois do bloqueio; etiqueta sensível com outro invisível,
+        # espaço Unicode ou espaços duplos não exigia o aval delegado.
+        liberador = _comentario("Aprovado", tempo="2026-13-40T99:99:99Z")
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            _gh_stub(
+                d,
+                checks=CHECKS_OK,
+                labels=[],
+                comments=[
+                    _comentario_corpo("Veredito: Reprovado"),
+                    liberador,
+                ],
+            )
+            r = _rodar(d)
+            self.assertNotEqual(r.returncode, 0, r.stderr)
+            self.assertFalse((d / "merged").exists())
+            self.assertIn("sem instante válido", r.stderr)
+        for etiqueta in (
+            "preci\u00adsa do Samuel",
+            "precisa\u00a0do Samuel",
+            "precisa\u061c do Samuel",
+            "precisa  do  Samuel",
+        ):
+            with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                _gh_stub(
+                    d,
+                    checks=CHECKS_OK,
+                    labels=[etiqueta],
+                    comments=[_comentario("Aprovado")],
+                )
+                r = _rodar(d)
+                self.assertNotEqual(r.returncode, 0, r.stderr)
+                self.assertFalse((d / "merged").exists())
+                self.assertIn("aval do Samuel delegado", r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

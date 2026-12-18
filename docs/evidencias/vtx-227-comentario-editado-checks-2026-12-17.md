@@ -111,6 +111,29 @@ rede nem conta real), liberavam o merge sem revisão independente
   modo `100755` declarado e o diff do PR deve ser conferido na
   revisão.
 
+## Correção do revisor independente (mesma entrega)
+
+Sondagem sintética do revisor sobre a HEAD do produtor reproduziu
+variantes do mesmo mecanismo ainda fail-open, fechadas no mesmo
+contrato sem ampliar escopo: só o primeiro sinal de cada linha era
+varrido (bloqueio depois de liberação na mesma linha sumia), negação
+entre parênteses depois de valor liberador
+(`Veredito: Aprovado (não mesclar)`) era ignorada, separador `=`, `;`
+ou nenhum antes do valor, entidade `&colon;` ou sem ponto e vírgula,
+homoglifo cirílico e combinante na palavra e valor na linha seguinte
+ficavam escondidos atrás de aprovação anterior; instante com formato
+certo mas data fora do calendário ordenava depois do bloqueio; e
+etiqueta sensível com outro invisível (hífen suave, U+061C, seletor
+de variação), espaço Unicode ou espaços duplos não exigia o aval
+delegado. Agora todos os sinais do corpo são varridos, resto depois
+de valor liberador que não é só a citação da HEAD bloqueia como
+ambíguo, instante exige data real do calendário e a etiqueta é
+normalizada (invisíveis ampliados, espaços Unicode e múltiplos,
+homoglifos), sem sobrebloquear aprovação legítima com prosa nem
+bloqueio só de HEAD antiga. Regressões sintéticas nos mesmos testes
+(2 testes novos), documentação alinhada acima. Pendência nomeada
+inalterada: identidade do revisor é A2/conta de Samuel, não executada.
+
 ## Declaração de reuso
 
 Reusado sem duplicar: allowlist, modo de ativação, fila de vereditos,

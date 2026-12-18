@@ -54,7 +54,7 @@ printf '%s' "$meta" | jq -e '
 estado="$(printf '%s' "$meta" | jq -r '.state')"
 sha="$(printf '%s' "$meta" | jq -r '.headRefOid')"
 url="$(printf '%s' "$meta" | jq -r '.url')"
-sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u200b-\u200f\u202a-\u202e\u2060\ufeff]"; "") | ascii_downcase | gsub("^\\s+|\\s+$";"")] | index("precisa do samuel") | if . then "sim" else "nao" end')"
+sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u0430\u03b1]"; "a") | gsub("[\u0435\u03b5]"; "e") | gsub("[\u043e\u03bf]"; "o") | ascii_downcase | gsub("\\s+"; " ") | gsub("^ | $";"")] | index("precisa do samuel") | if . then "sim" else "nao" end')"
 base="$(printf '%s' "$meta" | jq -r '.baseRefName // empty')"
 rascunho="$(printf '%s' "$meta" | jq -r '.isDraft // false')"
 autor="$(printf '%s' "$meta" | jq -r '.author.login // empty')"
@@ -224,37 +224,96 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         then "Aprovado (formato ambíguo recusado)"
         else $v end
     end;
+  def normalizar_sinal:
+    gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "")
+    | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ")
+    | gsub("[\u0300-\u036f]"; "")
+    | gsub("(?i)&colon;|&#0*58;?|&#x0*3a;?"; ":")
+    | gsub("\uff1a"; ":")
+    | gsub("[\uff21\uff41]"; "A") | gsub("[\uff24\uff44]"; "d")
+    | gsub("[\uff25\uff45]"; "e") | gsub("[\uff29\uff49]"; "i")
+    | gsub("[\uff2f\uff4f]"; "o") | gsub("[\uff30\uff50]"; "p")
+    | gsub("[\uff32\uff52]"; "r") | gsub("[\uff34\uff54]"; "t")
+    | gsub("[\uff36\uff56]"; "v")
+    | gsub("[\u0430\u03b1]"; "a") | gsub("[\u0435\u03b5]"; "e")
+    | gsub("[\u0456\u03b9]"; "i") | gsub("[\u043e\u03bf]"; "o")
+    | gsub("[\u0440\u03c1]"; "p") | gsub("\u03bd"; "v");
   def bloqueio_no_corpo:
     # Bloqueio explícito em qualquer ponto do corpo nunca fica escondido
     # atrás de liberação anterior ou na primeira linha do mesmo corpo:
-    # indentado, citado, em lista/checkbox/tabela/cabeçalho, link, código
-    # inline, itálico, meio de linha, caixa alta, negrito em outra grafia
-    # (inclusive só no valor ou em HTML), sem negrito nenhum, com
-    # invisível/BOM partindo a palavra, entidade/fullwidth no separador,
-    # sem HEAD ou com HEAD em caixa alta. Só é ignorado quando todas as
-    # HEAD citadas são diferentes da atual (sinal antigo) — citar HEAD
-    # antiga antes da atual não esconde o bloqueio. Liberação continua
-    # exigindo a primeira linha no formato exato: a assimetria é
-    # intencional e fail-closed.
-    (gsub("[\u200b-\u200f\u202a-\u202e\u2060\ufeff]"; "")
-     | gsub("\u00a0"; " ")
-     | gsub("(?i)&#58;|&#x3a;"; ":")
-     | gsub("\uff36\uff45\uff52\uff45\uff44\uff49\uff54\uff4f"; "Veredito")
-     | gsub("\uff56\uff45\uff52\uff45\uff44\uff49\uff54\uff4f"; "veredito")
-     | gsub("\uff1a"; ":")) as $corpo
-    | [ $corpo | split("\n")[]
-      | (capture("(?i)Veredito\\s*(?::|[-\u2014\u2013]|\\|)\\s*(?:\\*\\*|__|<strong>|<b>)?\\s*(?<v>[^(|]+?)(?:\\*\\*|__|<\\/strong>|<\\/b>)?\\s*(?<resto>\\(.*|HEAD.*|\\|.*|)$")?
-         // empty)
-      | ([.resto | match("HEAD[ `]*`(?<h>[0-9a-fA-F]{7,40})`"; "g")
-          | .captures[0].string]) as $heads
-      | select(($heads | length) == 0
-               or ([$heads[] | . as $h
-                    | select($sha | startswith($h | ascii_downcase))]
-                   | length) > 0)
-      | (.v | gsub("^\\s+|\\s+$"; "")
-             | gsub("[\\s\\*_`\\].]+$"; ""))
-      | select(length > 0 and (liberador | not))
-    ] | .[0] // null;
+    # todos os sinais do corpo são varridos (dois na mesma linha, o
+    # segundo não some atrás do primeiro), com separador :, =, ;, ., -,
+    # travessão, |, > ou nenhum antes de valor de veredito, entidade
+    # HTML com ou sem ponto e vírgula, fullwidth misturado, homoglifo ou
+    # combinante na palavra, valor na linha seguinte e negação entre
+    # parênteses depois de valor liberador (resto que não é só a
+    # citação da HEAD é ambíguo e bloqueia). Só é ignorado o sinal com
+    # todas as HEAD citadas na sua linha diferentes da atual. Liberação
+    # continua exigindo a primeira linha no formato exato: a assimetria
+    # é intencional e fail-closed.
+    (normalizar_sinal) as $corpo
+    | ([ $corpo | match("(?i)veredito"; "g") | .offset ]) as $inicios
+    | [ range(0; $inicios | length) as $i
+        | $corpo[$inicios[$i]
+                 : (if $i + 1 < ($inicios | length)
+                    then $inicios[$i + 1] else ($corpo | length) end)]
+        | .[8:] as $depois
+        | ($depois | split("\n")) as $linhas
+        | (($linhas[0]
+            | capture("^\\s*(?<sep>[:=;\\.\\-\\u2014\\u2013|>]?)"
+                      + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
+                      + "(?<linha>.*)$")) // {sep: "", linha: ""}) as $cabeca
+        | (if ($cabeca.linha | gsub("^\\s+|\\s+$"; "")) == ""
+           then ([$linhas[1:3][]
+                  | gsub("^\\s*(?:[-*>#]+\\s*)?"; "")
+                  | select(gsub("^\\s+|\\s+$"; "") != "")] | .[0] // "")
+           else $cabeca.linha end) as $linha
+        | select($cabeca.sep != ""
+                 or ($linha | test("(?i)^(aprovado|reprovado|mudanças|bloqueado|negado|recusado|pendente)\\b")))
+        | (($linha
+            | capture("^(?<v>Aprovado \\(aval do Samuel delegado ao Tzu\\)"
+                      + "|Aprovado \\(review formal\\)|[^(|]+?)"
+                      + "(?:\\*\\*|__|<\\/strong>|<\\/b>)?\\s*"
+                      + "(?<resto>\\(.*|HEAD.*|\\|.*|)$")) // null) as $sinal
+        | select($sinal != null)
+        | ([ $linha | match("HEAD[ `]*`(?<h>[0-9a-fA-F]{7,40})`"; "g")
+             | .captures[0].string ]) as $heads
+        | select(($heads | length) == 0
+                 or ([$heads[] | . as $h
+                      | select($sha | startswith($h | ascii_downcase))]
+                     | length) > 0)
+        | ($sinal.v | gsub("^\\s+|\\s+$"; "")
+                      | gsub("[\\s\\*_`\\].]+$"; "")) as $valor
+        | select($valor != "")
+        | if ($valor | liberador)
+          then select(($sinal.resto
+                       | test("^(\\(\\s*HEAD[ `]*`[0-9a-fA-F]{7,40}`\\s*\\)"
+                              + "|HEAD[ `]*`[0-9a-fA-F]{7,40}`"
+                              + "|\\|\\s*HEAD[ `]*`[0-9a-fA-F]{7,40}`\\s*\\|?)"
+                              + "\\s*[\\].*_`]*$|^\\s*[\\].*_`]*$") | not))
+               | "\($valor) (resto ambíguo recusado)"
+          else $valor end
+      ] | .[0] // null;
+  def instante_valido:
+    # Formato da API e data real: mês/dia/hora fora do calendário
+    # ordenaria depois de qualquer bloqueio e liberaria sem ordem.
+    (capture("^(?<a>[0-9]{4})-(?<m>[0-9]{2})-(?<d>[0-9]{2})"
+             + "T(?<hh>[0-9]{2}):(?<mm>[0-9]{2}):(?<ss>[0-9]{2})Z$")?
+     // null) as $t
+    | $t != null
+      and ($t.m | tonumber) >= 1 and ($t.m | tonumber) <= 12
+      and ($t.d | tonumber) >= 1
+      and ($t.d | tonumber) <=
+          ([31,
+            (if (($t.a | tonumber) % 4 == 0
+                 and ((($t.a | tonumber) % 100 != 0)
+                      or (($t.a | tonumber) % 400 == 0)))
+             then 29 else 28 end),
+            31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+           [($t.m | tonumber) - 1])
+      and ($t.hh | tonumber) <= 23
+      and ($t.mm | tonumber) <= 59
+      and ($t.ss | tonumber) <= 59;
   def revisor_valido($login):
     ($revisores | length) == 0
     or (($revisores | index($login)) != null and $login != $autor);
@@ -276,8 +335,7 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
               else liberador_valido($login) end)
      | select(($captura | na_head) or $bloqueio != null)
      | (.created_at // "") as $criado | (.updated_at // "") as $editado
-     | (if ($criado | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))
-           and ($editado | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))
+     | (if ($criado | instante_valido) and ($editado | instante_valido)
         then $editado else "9999-12-31T23:59:59Z" end) as $tempo
      | {veredito: (if $bloqueio != null then $bloqueio
                    elif $tempo == "9999-12-31T23:59:59Z"
@@ -298,9 +356,7 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                and ($revisores | length) > 0)
               or (.state == "COMMENTED" and $bloqueio != null))
      | {veredito: (if $bloqueio != null then $bloqueio
-                   elif (((.submitted_at // "")
-                          | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))
-                         | not)
+                   elif (((.submitted_at // "") | instante_valido) | not)
                      then "Sinal sem instante válido recusado"
                    elif .state == "COMMENTED"
                      then ($captura | texto_veredito)
@@ -315,8 +371,7 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                      then "Mudanças necessárias (review formal)"
                    else empty end),
         login: $login,
-        tempo: (if ((.submitted_at // "")
-                     | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))
+        tempo: (if ((.submitted_at // "") | instante_valido)
                 then .submitted_at else "9999-12-31T23:59:59Z" end),
         ordem: (1000000 + $ordem)})
   ] | sort_by([.tempo, .ordem]) as $fila
