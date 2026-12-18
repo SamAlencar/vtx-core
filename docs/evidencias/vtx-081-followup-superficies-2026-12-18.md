@@ -565,8 +565,8 @@ segredo/dado real ou pessoal/mudança administrativa.
 Redespacho da revisão corretora independente do PR #788
 (rodada watchdog das 12:05 de 2026-12-18): HEAD despachada
 `8c4602d47b7347e13aa2ec163e6b2b11bdf50c84` sobre a main
-`0d93ed63bf34bf7c682987662507b2fdebb7cd93` (merge do PR
-#794), CI integral 22/22 verde nessa HEAD, etiqueta
+`0d93ed63bf34bf7c682987662507b2fdebb7cd93` (merge do
+PR #794), CI integral 22/22 verde nessa HEAD, etiqueta
 `precisa do Samuel` mantida, 1 comentário e 1 review
 anteriores reconciliados sem duplicar veredito (veredito na
 HEAD `5f38407944ee29180cf00283e8016cd0047cf301`, supersedido
