@@ -173,6 +173,65 @@ nenhuma alteração administrativa:
   negação com "não é mentira que" também recusam no mesmo
   contrato, sem sobrebloquear meta-negação, prosa negada,
   configuração desejada nem plano futuro.
+  Follow-up do produtor na rodada das 09:50, frente
+  liberada pelo merge do PR #784, reverificado
+  somente-leitura com as mesmas lacunas: contraste "a
+  saber"/"no fundo"/"vale ressaltar"/"cumpre notar"/"em
+  última instância" legitimando a afirmação seguinte,
+  conclusão dada como saída da fila de pendentes, trava
+  dada como plenamente ativa ou em pleno funcionamento
+  sem verbo, barreira administrativa e mecanismo de
+  revisão dados como ativos, revisão prévia, por pares,
+  peer review e code review dados como obrigatórios,
+  aval ou visto do revisor dado como obrigatório,
+  revisão dada como inegociável, merge dado como só com
+  aval ou como mediante aprovação, nada dado como
+  entrando na main sem aprovação, checks dados como
+  meramente informativos ou como não bloqueando o
+  merge, push na main e commit direto dados como
+  recusados, aprovações dadas como expirando a cada
+  push ou invalidadas por push novo, conversa aberta no
+  singular dada como bloqueando, discussões e
+  comentários dados como precisando ser resolvidos,
+  dono do código dado como tendo de dar o aval, equipe
+  e administradores dados como ignorando o ruleset ou
+  fora dele, GitHub dado como mesclando sozinho,
+  valores "thousand", romano além de X no campo e
+  número com sublinhado, aprovação mínima de duas sem
+  qualificador, booleano "liberado", enforcement dado
+  como observação, ruleset dado como apenas observando,
+  proteção dada como decorativa e protected dado como
+  desligado também recusam no mesmo contrato, sem
+  sobrebloquear meta-negação, prosa negada,
+  configuração desejada nem plano futuro, com evidência
+  em `docs/evidencias/vtx-250-followup-aval-2026-12-18.md`.
+  Correção do revisor independente na mesma rodada, em
+  união sem reversão sobre a main pós-#786: conclusão dada
+  como saída da lista de pendências ou como dispensando
+  acompanhamento, barreira de revisão e portão de
+  aprovação dados como ativos, crivo e aval prévio dados
+  como obrigatórios, merge dado como dependendo do aval,
+  checks dados como meramente decorativos ou como podendo
+  ser pulados, push na main dado como proibido, aprovação
+  dada como expirando com novo push, conversas dadas como
+  precisando ser resolvidas, aprovação do code owner dada
+  como exigida, GitHub dado como mesclando automaticamente
+  e main dada como não protegida também recusam no mesmo
+  contrato, sem sobrebloquear prosa negada nem plano
+  futuro. Redespacho da revisão na mesma rodada:
+  conclusão dada como deixando de ser pendência ou como
+  fora da fila, cláusula solta dada como concluída,
+  barreira dada como de pé, trava dada como ativa sem
+  qualificador, crivo, visto e sinal verde dados como
+  obrigatórios, merge dado como aguardando aval, checks
+  dados como desconsiderados, aprovações antigas dadas
+  como caindo a cada push, discussões abertas dadas como
+  impedindo, administradores dados como contornando o
+  ruleset, GitHub dado como fazendo merge sozinho, peer
+  review dado como obrigatório sem verbo e aprovação da
+  última versão dada como exigida também recusam no mesmo
+  contrato, sem sobrebloquear prosa negada nem plano
+  futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a
