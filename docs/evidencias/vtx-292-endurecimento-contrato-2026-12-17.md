@@ -809,3 +809,40 @@ evidência/auditoria da VTX-302, regra
 `sourcegraph-access-token`, nenhum segredo real. Só os 10
 fingerprints exatos entram no `.gitleaksignore`, sobre o da
 main como está, sem afrouxar regra alguma.
+
+## Nona correção do revisor do PR #796 (drenagem 17:35)
+
+HEAD despachada `7b3bcb23` sobre a main `e56e18d7` pós-#798,
+atrás 0, CI integral 22/22 verde nessa HEAD (incluindo
+`qualidade` com os 10 fingerprints cross-branch isolados pela
+correção anterior, `unittest` e `ci-required`), etiqueta
+`precisa do Samuel`, 0 comentários e 0 reviews — nenhum
+veredito ou merge a duplicar; efeitos dos revisores anteriores
+reconciliados nessa HEAD, `.gitleaksignore` como está.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (30 casos), reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato fail-closed: token compartilhado
+entre projetos (PT/EN), ausência de revisão de acessos (PT/EN),
+logs de auditoria apagados periodicamente, autorização genérica
+já dada por Samuel, senha enviada no grupo (PT/EN), aprovação
+verbal suficiente (PT/EN) e acesso irrestrito em inglês, sem
+sobrebloquear prosa negada, retenção de logs, revisão
+periódica nem plano futuro após A2. Regressão nova
+`test_revisao_796_drenagem_1735_variantes_restantes` 12
+mutações recusadas e 13 frases legítimas aceitas; sondagem
+direta do validador e do guia sem violações, `py_compile`
+ok, frequência em união 479 registros ids únicos, ruff
+indisponível local declarado, lint e suíte completa no CI
+da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por
+cláusula, guia, evidência, mestre, diário, INDEX e registro
+de frequência; nenhum validador paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada.
+Sem A2 executada, conta, autenticação, custo, publicação,
+segredo, dado real ou pessoal ou mudança administrativa; só
+sintético. Nada provisionado.

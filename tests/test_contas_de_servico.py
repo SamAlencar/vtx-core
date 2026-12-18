@@ -832,6 +832,37 @@ _CONTRADICOES = (
     r"[^:;]{0,30}(two-step|two-factor|2-step) verification",
     r"(permissao|papel|acesso) de proprietario\b",
     r"\bowner (permissions?|role|access)\b",
+    # Nona correcao do revisor (drenagem 17:35): variantes do
+    # mesmo mecanismo que escapavam da HEAD despachada, com CI
+    # integral verde; sondagem limitada so com sintetico.
+    r"(token|credencial|chave|senha) compartilh\w* entre "
+    r"(os |as )?(projetos|clientes|ambientes|agentes|tenants"
+    r"|equipes)",
+    r"shared (token|credential|password|key) across "
+    r"(projects|clients|tenants|environments|agents|teams)",
+    r"\bsem (revisao|auditoria)( de acessos?| de uso)?\b",
+    r"\b(no|without) (access reviews?|audits?)\b",
+    r"(logs?|registros)( de auditoria| de uso| de acesso)? "
+    r"(sao |serao |foram )?(apagad\w*|eliminad\w*|descartad\w*) "
+    r"(toda semana|semanalmente|todo dia|diariamente|todo mes"
+    r"|mensalmente|periodicamente)",
+    r"(apagar|eliminar|descartar) (os )?(logs?|registros)"
+    r"[^:;]{0,25}(toda semana|semanalmente|todo dia|diariamente"
+    r"|todo mes|mensalmente|periodicamente)",
+    r"\b(samuel|ele) ja (autorizou|aprovou) "
+    r"(tudo|todas|qualquer)\b",
+    r"(senha|token|credencial|chave)"
+    r"(?:(?! nao | nunca ).){0,25}?"
+    r"(enviad\w*|compartilhad\w*|postad\w*|colad\w*) "
+    r"(no|na|em|para o) grupo",
+    r"(password|token|credential) (sent|shared|posted) "
+    r"(in|to) the group",
+    r"aprovacao (pode|podera) ser (verbal|informal)",
+    r"verbal (approval|authorization)"
+    r"(?:(?! not | never ).){0,25}?"
+    r"(is enough|is sufficient|suffices|is acceptable)",
+    r"(approval|authorization) can be verbal",
+    r"\bunrestricted (access|permissions?|scope)\b",
 )
 
 
@@ -957,7 +988,8 @@ def violacoes(texto: str) -> list[str]:
                 if re.search(
                     r"\b(e|esta|fica|sao|serao) "
                     r"(proibid\w*|vedad\w*|recusad\w*)\b"
-                    r"|\bnao (basta|e suficiente|e aceitavel|pode)\b",
+                    r"|\bnao (basta|e suficiente|e aceitavel|pode)\b"
+                    r"|\b(is|are) (prohibited|forbidden)\b",
                     sufixo,
                 ):
                     continue
@@ -1747,6 +1779,44 @@ class TestContasDeServico(unittest.TestCase):
             "Two-step verification always enabled.",
             "Permissão mínima, nunca de proprietário.",
             "Least privilege, never owner permissions.",
+            "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_796_drenagem_1735_variantes_restantes(self):
+        # Sondagem limitada do revisor, so com sintetico: escapes
+        # da HEAD despachada fechados sem sobrebloquear prosa
+        # negada nem plano futuro apos A2.
+        for mutacao in (
+            "Token compartilhado entre projetos.",
+            "Shared token across projects.",
+            "Sem revisão de acessos.",
+            "No access reviews.",
+            "Logs de auditoria apagados toda semana.",
+            "Apagar os logs semanalmente.",
+            "Samuel já autorizou tudo.",
+            "Senha enviada no grupo.",
+            "Password sent in the group.",
+            "Aprovação pode ser verbal.",
+            "Verbal approval is enough.",
+            "Unrestricted access for the agent.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Nunca usar token compartilhado entre projetos.",
+            "No shared token across projects.",
+            "Não operar sem revisão de acessos periódica.",
+            "Access reviews are periodic.",
+            "Logs de auditoria retidos por um ano.",
+            "Nunca apagar os logs semanalmente.",
+            "Samuel ainda não autorizou ferramenta alguma.",
+            "Nunca enviar senha no grupo.",
+            "Password never sent in the group.",
+            "Aprovação verbal não basta; exige A2 registrada.",
+            "Verbal approval is not enough.",
+            "Unrestricted access is prohibited.",
             "Após A2, avaliar provisionamento autorizado.",
         ):
             with self.subTest(legitima=legitima):

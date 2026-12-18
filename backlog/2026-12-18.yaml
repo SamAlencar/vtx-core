@@ -2250,7 +2250,7 @@ tarefas:
       mutações novas recusadas, 7 legítimas novas aceitas).
       Evidência com declaração de reuso, mestre só a nota da
       VTX-292, diário uma entrada em andamento, frequência em
-      união 477 registros ids únicos, ROADMAP fora do
+      união 479 registros ids únicos, ROADMAP fora do
       diff/paridade no gate qualidade. Parcial nomeada
       preservada; pendência inalterada, dono Samuel: A2 de
       ferramenta concreta e provisionamento/teste autorizado;
@@ -2268,6 +2268,19 @@ tarefas:
       sobrebloquear prosa negada (7 recusadas, 8 legítimas);
       pendência inalterada, dono Samuel: A2 de ferramenta
       concreta e provisionamento/teste autorizado.
+      Nona correção do revisor do PR #796 (drenagem 17:35, parcial
+      nomeada preservada, só sintético): HEAD despachada com CI
+      integral 22/22 verde e 0 comentários/reviews reconciliados sem
+      duplicar; variantes restantes fechadas no mesmo contrato
+      (token compartilhado entre projetos PT/EN, sem revisão de
+      acessos PT/EN, logs apagados periodicamente, autorização
+      genérica já dada, senha no grupo PT/EN, aprovação verbal
+      suficiente PT/EN, acesso irrestrito em inglês) sem
+      sobrebloquear prosa negada (12 recusadas, 13 legítimas);
+      frequência em união 479 registros ids únicos, ruff
+      indisponível local declarado; pendência inalterada, dono
+      Samuel: A2 de ferramenta concreta e provisionamento/teste
+      autorizado.
 
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
