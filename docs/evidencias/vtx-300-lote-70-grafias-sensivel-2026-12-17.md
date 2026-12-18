@@ -5,7 +5,7 @@ pela API ao despachar; PRs abertos #728 VTX-081 e #731 VTX-251, áreas
 disjuntas não tocadas). A main avançou durante a produção (merge
 do PR #728/VTX-081, main `c9b149b1`): mestre, diário e frequência
 ressincronizados em união sem reversão sobre ela antes do push
-(253 registros de frequência, ids únicos). Produtor não revisa nem
+(frequência em união, ids únicos). Produtor não revisa nem
 mescla o próprio PR.
 
 ## Reverificação dos bloqueados (contagem na main atual)
@@ -120,3 +120,34 @@ arquivo de evidência.
   `scripts/gerar_roadmap.py`; neste lote status, título e
   entregável da VTX-300 não mudam, sem diff esperado e com paridade
   a conferir no gate de qualidade.
+
+## Correção do revisor independente (PR #737)
+
+Sondagem do revisor, só com sintético montado em tempo de execução,
+reproduziu variantes do mesmo mecanismo ainda fora da HEAD do
+produtor, fechadas no mesmo validador sem sobrebloquear contagem
+(`token_count`), tokenização, versão, data nem prosa sobre
+token/senha no cofre:
+
+- identificador válido agrupado com dois-pontos, vírgula, ponto e
+  vírgula, barra vertical, sinal de mais, ponto médio, travessão ou
+  espaço repetido/ao redor do separador;
+- campo de credencial aninhado com nome composto, plural ou
+  sinônimo (`api-token`, `session_token`, `meu_token`,
+  `token_value`, `senha_usuario`, `cookie`, `segredo`,
+  `chave-secreta`, `tokens`), inclusive chave em bytes/tupla;
+- atribuição com prefixo/sufixo no nome, chave em crase e
+  separador seta/barra, percent-encoding (inclusive duplo) e
+  entidade HTML do separador, homóglifo cirílico/grego na
+  palavra-chave e `Bearer:` com dois-pontos;
+- e-mail com espaço ao redor do `@` ou depois do ponto, com
+  entidade HTML ou percent-encoding duplo, webhook do Telegram e
+  cabeçalho de chave privada PGP com `BLOCK`.
+
+Regressões no mesmo teste coringa; sincronização em união sem
+reversão sobre a main `938151d7` (merges do #734/VTX-172 e do #738/VTX-147),
+preservando mestre, diário e frequência das duas frentes
+(257 registros, ids únicos). Ruff indisponível local declarado;
+suíte completa e ruff no CI da HEAD final exata, com veredito do
+revisor nessa HEAD. Pendência nomeada inalterada: os 10 bloqueados
+acima, donos Samuel e as tarefas VTX-251/VTX-147/VTX-292/VTX-285.

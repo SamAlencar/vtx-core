@@ -49,23 +49,69 @@ CAMPOS_CREDENCIAL = {
 # mesmo campo de credencial que "access_token", inclusive aninhado em
 # campo opcional de recurso, onde o nome não passava pela allowlist.
 CAMPOS_CREDENCIAL_NORMALIZADOS = {
-    "token", "secret", "senha", "password", "passwd", "credencial",
+    "token", "tokens", "secret", "secrets", "senha", "senhas",
+    "password", "passwords", "passwd", "credencial",
     "credenciais", "credential", "credentials", "apikey",
-    "secretkey", "accesstoken", "privatekey", "chaveapi",
+    "xapikey", "secretkey", "accesstoken", "privatekey", "chaveapi",
     "clientsecret", "authtoken", "refreshtoken", "accesskey",
+    "apitoken", "bearertoken", "sessiontoken", "privatetoken",
+    "cookie", "cookies", "authorization", "segredo", "segredos",
+    "secreta", "secreto",
 }
+# Parte do nome (separada por separador ou camelCase) que já nomeia a
+# credencial: "session_token", "meu-token", "tokenValue" e
+# "senha_usuario" são o mesmo campo, embora a forma inteira não
+# estivesse na lista. Metadado de contagem ("token_count") não é
+# valor de credencial e segue permitido.
+PARTES_CREDENCIAL = {
+    "token", "tokens", "secret", "secrets", "senha", "senhas",
+    "password", "passwords", "passwd", "credencial", "credenciais",
+    "credential", "credentials", "segredo", "segredos", "secreta", "secreto",
+    "cookie",
+    "cookies", "authorization",
+}
+CAMPOS_METADADO_CREDENCIAL = {"tokencount", "secretcount"}
+# Homóglifo cirílico/grego na palavra-chave é a mesma grafia escondida
+# que a marca combinante: a detecção traduz para a letra latina.
+HOMOGLIFOS = str.maketrans({
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+    "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K",
+    "\u041c": "M", "\u041d": "H", "\u041e": "O", "\u0420": "P",
+    "\u0421": "C", "\u0422": "T", "\u0425": "X",
+    "\u03b1": "a", "\u03b5": "e", "\u03b9": "i", "\u03bf": "o",
+    "\u03c1": "p", "\u03c4": "t", "\u03c5": "u", "\u03c7": "x",
+})
 
 
 def _campo_credencial(nome):
     """True se o nome do campo é de credencial, em qualquer grafia."""
+    if isinstance(nome, (bytes, bytearray)):
+        nome = bytes(nome).decode("utf-8", "ignore")
+    if isinstance(nome, (tuple, list, set, frozenset)):
+        return any(_campo_credencial(parte) for parte in nome)
     if not isinstance(nome, str):
         return False
-    normalizado = "".join(
-        c
-        for c in unicodedata.normalize("NFKD", nome.lower())
-        if c.isascii() and c.isalnum()
+    separado = re.sub(
+        r"(?<=[a-z0-9])(?=[A-Z])", " ", nome.translate(HOMOGLIFOS)
     )
-    return normalizado in CAMPOS_CREDENCIAL_NORMALIZADOS
+    partes = [
+        "".join(
+            c
+            for c in unicodedata.normalize("NFKD", parte.lower())
+            if c.isascii() and c.isalnum()
+        )
+        for parte in re.split(r"[^0-9A-Za-z\u00c0-\u00ff]+", separado)
+    ]
+    partes = [parte for parte in partes if parte]
+    normalizado = "".join(partes)
+    if normalizado in CAMPOS_METADADO_CREDENCIAL:
+        return False
+    return normalizado in CAMPOS_CREDENCIAL_NORMALIZADOS or any(
+        parte in PARTES_CREDENCIAL for parte in partes
+    )
+
+
 # Metadado é registro versionado e achado é saída de CI: segredo, dado
 # pessoal ou controle em campo livre não pode passar nem ser ecoado.
 PADROES_SENSIVEIS = [
@@ -78,29 +124,40 @@ PADROES_SENSIVEIS = [
         r"AIza[0-9A-Za-z_-]{20,}",
         r"xox[baprs]-[A-Za-z0-9-]{10,}",
         r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}",
-        r"(?i)-----BEGIN [A-Z ]*PRIVATE KEY-----",
-        r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}",
+        r"(?i)-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----",
+        r"(?i)\b(?:bearer|basic)(?:\s+|\s*[:=]\s*)"
+        r"[A-Za-z0-9._~+/=-]{8,}",
         r"(?i)\bauthorization\s*:\s*token\s+[A-Za-z0-9._~+/=-]{8,}",
         # Authorization com valor opaco, sem bearer/basic/token.
         r"(?i)\bauthorization\s*[:=]\s*[\"']?"
         r"[A-Za-z0-9._~+/=-]{12,}",
         # Atribuição em grafia JSON/YAML com chave entre aspas ou
-        # seta ("token": "valor", token => valor) é o mesmo segredo
-        # rotulado que token=valor.
-        r"(?i)\b(?:token|secret|senha|password|passwd|api[_-]?key|"
-        r"chave[_-]?api|client[_-]?secret|access[_-]?key|"
-        r"secret[_-]?key|access[_-]?token|auth[_-]?token|"
-        r"refresh[_-]?token|private[_-]?key)[\"']?\s*"
-        r"(?::=|=>|[:=])\s*[\"'`]?(?![<{*$])"
+        # seta é o mesmo segredo rotulado que a forma com igual.
+        # Prefixo/sufixo no nome ("session_token", "token_value"),
+        # chave em crase e separador seta/barra idem; sufixo de
+        # contagem é metadado, não valor.
+        r"(?i)\b(?:[a-z0-9]+[_-])?(?:token|secret|senha|password|"
+        r"passwd|segredo|cookie|api[_-]?key|chave[_-]?api|"
+        r"client[_-]?secret|access[_-]?key|secret[_-]?key|"
+        r"access[_-]?token|auth[_-]?token|refresh[_-]?token|"
+        r"private[_-]?key)(?:[_-](?!count\b)[a-z0-9]+)?"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?(?![<{*$])"
         r"[A-Za-z0-9._~+/=-]{4,}",
-        r"(?i)\b(?:secretKey|accessToken|authToken|refreshToken|"
-        r"privateKey|apiKey)[\"']?\s*(?::=|=>|[:=])\s*[\"'`]?"
+        r"(?i)\b[a-z]*(?:Token|Secret|Password|Passwd)"
+        r"(?!Count\b)[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
         r"(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
+        r"(?i)\b(?:secretKey|accessToken|authToken|refreshToken|"
+        r"privateKey|apiKey)[\"'`]?\s*(?::=|=>|->|[:=|])\s*"
+        r"[\"'`]?(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
         r"(?i)discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9._-]{10,}",
+        r"(?i)api\.telegram\.org/bot\d+:[A-Za-z0-9_-]{10,}",
         r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        # Espaço ao redor do @ ou depois do ponto é o mesmo e-mail.
+        r"[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9-]+"
+        r"(?:\s*\.\s*[A-Za-z0-9-]+)*\s*\.\s*[A-Za-z]{2,}",
         # Ponto espaçado no domínio continua sendo o mesmo e-mail.
         r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+"
         r"(?:\s*\.\s*[A-Za-z0-9-]+)*\s+\.\s*[A-Za-z]{2,}",
@@ -142,7 +199,10 @@ def _contem_documento(texto):
     dígito verificador continua sendo o portão, então versão, data
     ou número agrupado sem dígito verificador passa.
     """
-    separador = r"[.\-/_ ]"
+    # Dois-pontos, vírgula, ponto e vírgula, barra vertical, sinal
+    # de mais, ponto médio e travessão, com espaço ao redor ou
+    # repetido, agrupam o mesmo identificador.
+    separador = r"(?:\s*[.\-/_:;,|+\u00b7\u2013\u2014]\s*|\s+)"
     for achado in re.findall(
         r"\b\d{11}\b"
         rf"|\b\d{{3}}{separador}\d{{3}}{separador}\d{{3}}"
@@ -188,9 +248,21 @@ def contem_padrao_sensivel(texto):
         if unicodedata.category(c) not in ("Cf", "Mn", "Me", "Zl", "Zp")
         and not "\U000e0100" <= c <= "\U000e01ef"
     )
-    # Percent-encoding do @ e do ponto não muda o e-mail gravado.
-    limpo = re.sub(r"(?i)%40", "@", limpo)
-    limpo = re.sub(r"(?i)%2e", ".", limpo)
+    limpo = limpo.translate(HOMOGLIFOS)
+    # Percent-encoding (inclusive duplo) e entidade HTML do @, do
+    # ponto e do separador de atribuição não mudam o valor gravado.
+    limpo = re.sub(r"(?i)%25(?=(?:40|2e|3d|3a))", "%", limpo)
+    for codificado, claro in (
+        ("%40", "@"), ("%2e", "."), ("%3d", "="), ("%3a", ":"),
+    ):
+        limpo = re.sub(r"(?i)" + codificado, claro, limpo)
+    for entidade, claro in (
+        (r"&#0*64;|&#x0*40;|&commat;", "@"),
+        (r"&#0*46;|&#x0*2e;|&period;", "."),
+        (r"&#0*61;|&#x0*3d;|&equals;", "="),
+        (r"&#0*58;|&#x0*3a;|&colon;", ":"),
+    ):
+        limpo = re.sub(r"(?i)" + entidade, claro, limpo)
     return any(
         padrao.search(limpo) for padrao in PADROES_SENSIVEIS
     ) or _contem_documento(limpo)

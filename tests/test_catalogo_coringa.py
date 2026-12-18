@@ -378,6 +378,54 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertFalse(contem_sensivel_recursivo(valor), valor)
 
+        # Revisão independente: variantes do mesmo mecanismo ainda
+        # escapavam — separador de agrupamento além dos do produtor,
+        # nome de campo composto/plural/sinônimo aninhado, atribuição
+        # com crase/seta/barra/percent-encoding/entidade/homóglifo,
+        # e-mail espaçado ou com entidade e cabeçalho de chave PGP.
+        # Amostras sintéticas montadas em tempo de execução.
+        for separador in (":", ",", ";", "|", "\u2013", "\u00b7", "  "):
+            valor = separador.join(
+                (cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])
+            )
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+        for nome in (
+            "api-" + "token",
+            "session_" + "token",
+            "meu_" + "token",
+            "to" + "ken_value",
+            "sen" + "ha_usuario",
+            "coo" + "kie",
+            "segre" + "do",
+            "chave-" + "secreta",
+            "to" + "kens",
+        ):
+            valor = {"config": {nome: opaco}}
+            self.assertTrue(contem_sensivel_recursivo(valor), nome)
+        for valor in (
+            "`to" + "ken`=" + amostra,
+            "to" + "ken -> " + amostra,
+            "to" + "ken | " + amostra,
+            "session_" + "token=" + amostra,
+            "to" + "ken%3D" + amostra,
+            "to" + "ken&#61;" + amostra,
+            "t\u043eken=" + amostra,
+            "Bea" + "rer:" + amostra + "5678",
+            "contato @ exemplo.com",
+            "contato@exemplo. com",
+            "contato&#64;exemplo.com",
+            "contato%2540exemplo.com",
+            "-----BEGIN PGP PRIVATE " + "KEY BLOCK-----",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+        # Sem sobrebloqueio da revisão: contagem e tokenização.
+        for valor in (
+            {"config": {"token_count": 42, "tokenizacao": "ativa"}},
+            "token_count: 42",
+            "contato@equipe no canal interno",
+        ):
+            self.assertFalse(contem_sensivel_recursivo(valor), valor)
+
         # No recurso, grafia de campo de credencial no topo e campo
         # aninhado são achados nomeados sem ecoar o valor.
         recurso = {
