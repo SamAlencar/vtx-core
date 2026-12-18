@@ -467,3 +467,13 @@ união 376 registros ids únicos; ROADMAP fora do diff, paridade
 no gate qualidade). Sem correção nova de mecanismo nesta
 ressincronização. VTX-300 segue parcial/em andamento, 10
 bloqueados intactos, A2-2026-003 não executada; só sintético.
+
+Ressincronização do revisor sobre a main `1a473a3a` (merge do
+PR 775, VTX-250), que avançou durante o CI verde 22/22 da HEAD
+`f3bc9eb6`: união sem reversão (arquivos do PR 775 preservados,
+mestre só a linha VTX-300, diário uma entrada `em andamento`,
+frequência em união 380 registros ids únicos; ROADMAP fora do
+diff, paridade no gate qualidade). Sem correção nova de
+mecanismo nesta ressincronização. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+só sintético.

@@ -703,6 +703,32 @@ tarefas:
       parcial nomeada preservada, pendência A2 do Samuel
       inalterada; sem custo, publicação, segredo, dado real ou
       mudança administrativa.
+      Follow-up do produtor (rodada das 06:50) sobre a main
+      5b9dd48a, sincronizado em união sobre a main
+      8fab22f7 (merge do PR #771), sem PR aberto da tarefa e sem tocar os PRs
+      abertos em áreas disjuntas: reverificação somente-leitura
+      com as mesmas lacunas e variantes sintéticas do mesmo
+      mecanismo fechadas no mesmo contrato (coordenação
+      ou/porque/ora/pois e temporal após predicado completo,
+      identificador com dois-pontos/barra vertical/cerquilha/
+      mais, conclusão pronta/entregue/done, trava dada como
+      ativada/em vigor/seguindo ativa, merge apenas com
+      aprovação ou dependente dela, valores além de três, em
+      inglês e hex/octal com zero, booleano enabled/ativado,
+      dupla negação nova e estado oposto dado como fato), sem
+      sobrebloquear meta-negação com ou que, prosa negada nem
+      plano futuro; 51 frases contraditórias novas recusadas e
+      14 legítimas novas aceitas, evidência com declaração de
+      reuso em
+      docs/evidencias/vtx-250-followup-coordenacao-2026-12-18.md,
+      frequência do produtor registrada, ROADMAP fora do diff
+      com paridade no gate de qualidade. Ruff indisponível
+      local declarado; CI integral na HEAD exata a conferir na
+      revisão. Parcial nomeada preservada, pendência A2 do
+      Samuel (com VTX-172/VTX-227) inalterada; sem custo,
+      publicação, segredo, dado real ou mudança
+      administrativa. Produtor não mescla nem revisa o próprio
+      PR; branch congelada após abrir.
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"
@@ -1262,3 +1288,6 @@ tarefas:
       pós-#776 durante o CI, união sem reversão (arquivos
       do PR 776 preservados); parcial nomeada, 10 bloqueados
       intactos; só sintético.
+      Ressincronização do revisor sobre a main 1a473a3a
+      pós-#775 durante o CI, união sem reversão; parcial
+      nomeada, 10 bloqueados intactos; só sintético.
