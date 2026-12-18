@@ -190,9 +190,11 @@ fora da pós-condição da §10, que só confere os objetos pedidos.
   todas as ocorrências (o `remove_pset` tira uma só e o lote revertia
   na pós-condição), sem deixar relação vazia órfã; e Pset dentro de
   conjunto de definições compartilhado ou solo sai sem levar as demais
-  definições do elemento nem mutar os outros definidos (o setter do
-  IfcOpenShell não aceita atribuir o conjunto de volta, então ele é
-  desfeito em relações de definição única).
+  definições do elemento nem mutar os outros definidos (o conjunto é
+  tipo definido, `IFCPROPERTYSETDEFINITIONSET((...))`, desempacotado
+  via `wrappedValue`; o setter do IfcOpenShell não aceita atribuí-lo
+  de volta, então ele é desfeito em relações de definição única,
+  preservando o Pset para os outros definidos).
 - **Erro sem eco:** GlobalId inválido ou nome de campo desconhecido com
   NUL/surrogate isolado (ou valor gigante) era ecoado no erro, que
   também é gravado na camada (`jsonb`/log) e quebraria ao gravar. O erro

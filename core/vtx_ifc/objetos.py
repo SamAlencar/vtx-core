@@ -223,12 +223,22 @@ def _validar_lote(f, objetos):
 
 
 def _definicoes(rel) -> list:
-    """Definições de uma relação: entidade única ou conjunto (tupla)."""
+    """Definições de uma relação: entidade única ou conjunto.
+
+    `IfcPropertySetDefinitionSet` é tipo definido que envolve um
+    conjunto de definições: no STEP chega como
+    `IFCPROPERTYSETDEFINITIONSET((#a,#b))` e o IfcOpenShell o expõe
+    com `wrappedValue` (é assim que o `get_psets` o desempacota).
+    Tupla/lista crua também é aberta, por defesa.
+    """
     definicao = rel.RelatingPropertyDefinition
     if definicao is None:
         return []
     if isinstance(definicao, (list, tuple)):
         return [d for d in definicao if d is not None]
+    is_a = getattr(definicao, "is_a", None)
+    if is_a is not None and is_a("IfcPropertySetDefinitionSet"):
+        return [d for d in definicao.wrappedValue or [] if d is not None]
     return [definicao]
 
 
@@ -300,14 +310,14 @@ def _descompartilhar_pset(f, e, pset) -> bool:
             rel.RelatedObjects = outros
         elif outros:
             # Conjunto compartilhado: a relação original fica com os
-            # outros e a primeira definição restante; as demais ganham
-            # relação própria para os outros e todas definem `e` em
-            # relações próprias.
+            # outros e o próprio Pset (que segue valendo para eles);
+            # as demais definições ganham relação própria para os
+            # outros e também definem `e` em relações próprias. Sem
+            # isto, sair do conjunto tiraria o Pset dos outros.
             rel.RelatedObjects = outros
-            rel.RelatingPropertyDefinition = restantes[0]
-            for definicao in restantes[1:]:
-                nova_relacao(outros, definicao)
+            rel.RelatingPropertyDefinition = pset
             for definicao in restantes:
+                nova_relacao(outros, definicao)
                 nova_relacao([e], definicao)
         elif restantes:
             # Conjunto solo: a relação original fica com `e` (sem

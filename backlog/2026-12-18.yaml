@@ -379,3 +379,14 @@ tarefas:
       main pós-#764 e identidade do objetos-ifc.md reconciliada no
       manifesto e na allowlist VTX-187 sem mudar classificação.
       Parcial nomeada preservada, pendência e donos inalterados.
+      Continuação do revisor corretor rodada das 04:35: CI vermelha
+      em unittest/lint-python corrigida (fixture do conjunto sem o
+      invólucro IFCPROPERTYSETDEFINITIONSET relia como tupla e
+      quebrava o get_psets; _definicoes desempacota wrappedValue;
+      desfazer conjunto compartilhado tirava o Pset dos outros,
+      agora preservado), variantes conjunto unitário/meio do
+      conjunto/duplicado no conjunto/lote dos dois elementos
+      fechadas, 35 testes locais com IfcOpenShell OK e ruff limpo,
+      identidade do objetos-ifc.md reconciliada no manifesto e na
+      allowlist VTX-187 sem mudar classificação. Parcial nomeada
+      preservada, pendência e donos inalterados.

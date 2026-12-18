@@ -403,10 +403,18 @@ class TestObjetos(unittest.TestCase):
         return segundo
 
     def _relacoes_pset(self, elemento, nome="Pset_WallCommon"):
+        def definicoes(r):
+            d = r.RelatingPropertyDefinition
+            if d is None:
+                return []
+            if isinstance(d, (list, tuple)):
+                return list(d)
+            if d.is_a("IfcPropertySetDefinitionSet"):
+                return list(d.wrappedValue or [])
+            return [d]
         return [r for r in elemento.IsDefinedBy
                 if r.is_a("IfcRelDefinesByProperties")
-                and r.RelatingPropertyDefinition is not None
-                and r.RelatingPropertyDefinition.Name == nome]
+                and any(d.Name == nome for d in definicoes(r))]
 
     def test_editar_pset_duplicado_mesmo_nome_nao_deixa_velho(self):
         self._segundo_pset_mesmo_nome_compartilhado_com_p2()
@@ -477,7 +485,10 @@ class TestObjetos(unittest.TestCase):
         # p2 nem levar os demais Psets de p1 junto. O setter do
         # IfcOpenShell não aceita atribuir o conjunto (Attribute not
         # set com lista ou tupla), então a fixture válida é montada
-        # no STEP e relida, como um arquivo de ferramenta BIM chega.
+        # no STEP e relida, como um arquivo de ferramenta BIM chega:
+        # o conjunto é tipo definido e exige o invólucro
+        # IFCPROPERTYSETDEFINITIONSET((...)) — sem ele o atributo
+        # relê como tupla crua e até o get_psets quebra.
         api = ifcopenshell.api
         extras = []
         for nome, codigo in (("Pset_Extra", "E1"), ("Pset_Extra2", "E2")):
@@ -503,10 +514,11 @@ class TestObjetos(unittest.TestCase):
             if any(linha.startswith(f"#{r.id()}=") for r in rels_extra):
                 continue
             if linha.startswith(f"#{rel_wall.id()}="):
+                conjunto = f"IFCPROPERTYSETDEFINITIONSET(({definicoes}))"
                 linha = linha.replace(
                     f",(#{self.p1.id()}),#{wall.id()});",
-                    f",{objetos},({definicoes}));")
-                self.assertIn(f"({definicoes})", linha)
+                    f",{objetos},{conjunto});")
+                self.assertIn(conjunto, linha)
             linhas.append(linha)
         gid_p1, gid_p2 = self.p1.GlobalId, self.p2.GlobalId
         with tempfile.TemporaryDirectory() as d:
@@ -581,6 +593,39 @@ class TestObjetos(unittest.TestCase):
             "Pset_Extra": {"Codigo": "E1"},
             "Pset_Extra2": {"Codigo": "E2"}})
         self.assertEqual(objs[self.p2.GlobalId]["psets"], {})
+
+    def test_remover_pset_em_conjunto_solo_preserva_demais(self):
+        self._conjunto_de_definicoes_compartilhado_com_p2(
+            compartilhado=False)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_Extra": {"Codigo": "E1"},
+                      "Pset_Extra2": {"Codigo": "E2"}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {})
+
+    def test_lote_dois_elementos_do_conjunto_compartilhado(self):
+        # Os dois definidos pelo conjunto editam no mesmo lote: cada
+        # um sai sem tirar definição do outro.
+        self._conjunto_de_definicoes_compartilhado_com_p2()
+        lote = [{"globalid": gid, "psets": {
+            "Pset_WallCommon": {"IsExternal": False},
+            "Pset_Extra": {"Codigo": "E1"},
+            "Pset_Extra2": {"Codigo": "E2"}}}
+            for gid in (self.p1.GlobalId, self.p2.GlobalId)]
+        res = self.o.aplicar(self.f, lote)
+        self.assertEqual((res["alterados"], res["erros"]), (2, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        for gid in (self.p1.GlobalId, self.p2.GlobalId):
+            self.assertEqual(objs[gid]["psets"], {
+                "Pset_WallCommon": {"IsExternal": False},
+                "Pset_Extra": {"Codigo": "E1"},
+                "Pset_Extra2": {"Codigo": "E2"}})
 
     @unittest.skipUnless(TEK_MODEL.exists(), "tekto-model não clonado (só local)")
     def test_tipo_do_tek_model(self):

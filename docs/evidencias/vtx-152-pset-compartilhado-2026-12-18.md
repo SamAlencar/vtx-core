@@ -205,3 +205,38 @@ Declaração de reuso: mesmo contrato, fixture e descompartilhamento
 deste PR; novo só o tratamento do duplicado, o desfazimento do
 conjunto e os invisíveis restantes, sem dependência nova. Pendência nomeada
 inalterada, com donos acima; parcial nomeada preservada.
+
+## Continuação do revisor corretor (PR #762, rodada das 04:35)
+
+CI da HEAD despachada vermelha em `unittest` (3 erros) e
+`lint-python` (PLW2901), achado do revisor dedicado do ChatGPT no
+comentário 7833522345 reconciliado sem duplicar: a fixture do
+conjunto de definições gravava o conjunto sem o invólucro do tipo
+definido — `IfcPropertySetDefinitionSet` exige
+`IFCPROPERTYSETDEFINITIONSET((#a,#b))` no STEP; sem ele o atributo
+relê como tupla crua e até o `get_psets` do IfcOpenShell quebra
+(`'tuple' object has no attribute 'is_a'`). Correções neste PR:
+fixture válida com o invólucro; `_definicoes()` desempacota
+`wrappedValue` (como o `get_psets`), mantendo tupla/lista crua por
+defesa; e, sondando com IfcOpenShell local só com sintético, o
+desfazimento do conjunto compartilhado tirava o Pset dos outros
+elementos (a relação original ficava com a primeira definição
+restante) — agora ela fica com os outros e o próprio Pset, e as
+demais definições ganham relação própria para os outros e para o
+elemento. Variantes do mesmo mecanismo sondadas e fechadas sem
+sobrebloquear: conjunto unitário solo/compartilhado (editar e
+remover), remover definição do meio do conjunto, elemento
+duplicado na relação do conjunto e lote editando os dois elementos
+definidos pelo conjunto. Testes locais com IfcOpenShell:
+`tests/test_objetos_ifc.py` 35 testes OK (1 skip local do
+tekto-model), incluindo remover em conjunto solo e lote com os
+dois elementos; ruff local limpo nos arquivos tocados. Identidade
+do `objetos-ifc.md` reconciliada no manifesto e na allowlist
+VTX-187 sem mudar classificação. ROADMAP fora do diff (status,
+título e entregável inalterados; paridade no gate `qualidade`).
+Declaração de reuso: mesmo contrato, fixture e
+descompartilhamento deste PR e `get_psets` do IfcOpenShell como
+referência do desempacotamento; novo só o invólucro válido, o
+`wrappedValue` e a preservação do Pset dos outros, sem
+dependência nova. Pendência nomeada inalterada, com donos acima;
+parcial nomeada preservada.
