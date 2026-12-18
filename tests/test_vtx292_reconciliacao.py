@@ -65,17 +65,17 @@ class TestVtx292Reconciliacao(unittest.TestCase):
                 inicios = [
                     m.start()
                     for m in re.finditer(
-                        rf"^{indentacao}- id: VTX-292$", bruto, re.M
+                        rf"^{indentacao}- id: VTX-292$", bruto, re.MULTILINE
                     )
                 ]
                 self.assertEqual(len(inicios), 1)
                 resto = bruto[inicios[0]:]
                 proxima = re.search(
-                    rf"^{indentacao}- id: VTX-", resto[1:], re.M
+                    rf"^{indentacao}- id: VTX-", resto[1:], re.MULTILINE
                 )
                 bloco = resto[: proxima.start() + 1] if proxima else resto
                 status = re.findall(
-                    rf"^{indentacao}  status: (.+)$", bloco, re.M
+                    rf"^{indentacao}  status: (.+)$", bloco, re.MULTILINE
                 )
                 self.assertEqual(len(status), 1)
                 self.assertIn("em andamento", status[0])

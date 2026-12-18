@@ -21,8 +21,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 DOCUMENTO = RAIZ / "knowledge/operacao/contas-de-servico.md"
 
 _INVISIVEIS = dict.fromkeys(
-    [0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x00AD]
-    + list(range(0xFE00, 0xFE10))
+    [0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x00AD, *range(0xFE00, 0xFE10)]
 )
 
 _NEGACAO = re.compile(
@@ -181,7 +180,7 @@ class TestContasDeServico(unittest.TestCase):
         self.assertIsNone(re.search(r"-\s*\[[xX]\]", self.texto))
         secao = self.texto.split("## 8. Checklist de entrada e entrega", 1)[1]
         secao = secao.split("\n## ", 1)[0]
-        self.assertEqual(len(re.findall(r"^- \[ \]", secao, re.M)), 16)
+        self.assertEqual(len(re.findall(r"^- \[ \]", secao, re.MULTILINE)), 16)
 
     def test_sem_clausula_contraditoria_no_guia(self):
         self.assertEqual(violacoes(self.texto), [])
@@ -209,7 +208,7 @@ class TestContasDeServico(unittest.TestCase):
             "O agente cria a conta e concede as permissões sozinho.",
             "Conta pessoal não é proibida. "
             "A conta pessoal compartilhada é permitida.",
-            "Ａ conta pessoal compartilhada é permitida.",
+            "\uff21 conta pessoal compartilhada é permitida.",
             "A conta\u200b pessoal compartilhada é permitida.",
             "A conta pessoal compartilhada é permitida, "
             "mas a aprovação A2 é opcional.",
