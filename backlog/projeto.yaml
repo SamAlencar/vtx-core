@@ -1917,6 +1917,19 @@ tarefas:
     comentário do PL/R e do PL/V8, template
     literal/aninhado, long string do Lua e executor por
     indireção; sincronização em união pós-#776.
+    Follow-up do produtor em 2026-12-18 sobre a main do merge
+    do PR #782 (parcial nomeada, rodada watchdog das 09:50):
+    função referenciada só por policy/view/rule/default (e
+    constraint/índice/cast/operador) sem trigger nem EXECUTE
+    do cliente fora das sementes e strings/comentários das
+    demais linguagens procedurais (PL/Perl q{}/POD/heredoc,
+    PL/Tcl chaves, PL/R raw string, PL/Ruby %q{}/=begin,
+    regex do PL/V8) escondendo o executor. Correção em
+    migração aditiva
+    20261218103000_vtx154_referencia_restante.sql (template
+    api 1.11.9), evidência atualizada, migração não aplicada;
+    VTX-154 segue parcial nomeada, pendência dono Samuel
+    inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

@@ -277,6 +277,29 @@ duplas/triplas/rf, comentário do PL/R e do PL/V8, template
 literal/aninhado, long string do Lua e executor por
 indireção (`getattr(plpy, ...)`, `__import__`,
 `loadstring`/`dofile`, `uplevel`, crase do PL/Perl).
+Follow-up do PR #782 (template api 1.11.9): migração aditiva
+`20261218103000_vtx154_referencia_restante.sql` fecha função
+referenciada só por policy/view/rule/default (e constraint/
+índice/cast/operador) sem trigger nem EXECUTE do cliente, que
+não era semente da inspeção, e strings/comentários das demais
+linguagens procedurais que escondiam o executor da varredura
+(PL/Perl `q{}`/`qq{}`/`qw{}`/`qx{}`/`s///`/POD/heredoc, PL/Tcl
+chaves e comentário `#` em posição de comando, PL/R raw string
+e crase, PL/Ruby `%q{}`/`=begin`/heredoc, regex literal do
+PL/V8), com varredura lexical v3 e executor sem parênteses
+abortando fail-closed, sem sobrebloquear função limpa
+referenciada, string/comentário comuns, divisão do PL/V8 nem
+deslocamento `<<` de variável. A revisão do PR #794 fechou na
+mesma migração referência catalogada restante (tipo/domínio,
+estatística, publicação, suporte de índice, transform,
+conversão, busca textual, aggregate/corpo SQL, FDW),
+`q {}`/heredoc após `puts`/`.=`/append, `%x{}`/crase/
+interpolação do PL/Ruby, interpolação `${\...}` do PL/Perl,
+`::eval`/`::spi_*` e aspa dupla em chaves do PL/Tcl,
+`Function(...)` sem `new`/`require` em template do PL/V8,
+`load(...)` do Lua e `os.exec*`/`os.spawn*` do PL/Python, sem
+sobrebloquear função anônima, interpolação comum nem literal
+comum.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
