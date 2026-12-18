@@ -426,6 +426,8 @@ O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git
 - [VTX-285 — contagem de aprovações por ato válido](../docs/evidencias/vtx-285-contagem-aprovacoes-2026-12-17.md): merge/`merged=true`, CI verde, comentário do autor e silêncio não contam; ato exige tipo permitido, quem, o_que e quando ISO 8601 UTC, veredito de quem não produziu; parcial nomeada, walkthroughs reais Cursor/VS Code seguem de Samuel (VTX-279).
 - [VTX-097 — diário, symlink interno e rótulos no catálogo](../docs/evidencias/vtx-097-diario-symlink-catalogo-2026-12-17.md): diário do snapshot com data do arquivo e status válido obrigatório, link simbólico interno recusado, apelido sem domínio nu e campo curto sem controle; parcial nomeada, inclusão operacional bloqueada pela VTX-094 (Samuel).
 - [VTX-147 — raiz da cópia como ponto de montagem](../docs/evidencias/vtx-147-raiz-montagem-2026-12-17.md): raiz da cópia descartável ela própria como ponto de montagem (bind mount ou outro sistema de arquivos) recusada fail-closed, cópia comum dentro de ponto de montagem permitida; parcial nomeada, imagem aprovada, agente real e VTX-279 seguem com Samuel.
+- [VTX-187 — falsos positivos do Gitleaks que travavam todos os PRs](../docs/evidencias/vtx-187-gitleaks-falsos-positivos-2026-12-18.md): SHA público da main após a palavra API e valor sintético de teste do PR #759 isolados por varredura local das linhas adicionadas; dois fingerprints exatos no `.gitleaksignore`, sem afrouxar regra; VTX-187 segue parcial nomeada.
+- [VTX-302 — rodada watchdog e reconciliação](../docs/evidencias/vtx-302-watchdog-reconciliacao-2026-12-18.md): nove públicos e oito branches sem proteção reverificados somente-leitura, runs da cobertura contínua success, alertas 403 como `abertos: null`; variantes de separador/telefone contínuo/e-mail ℀ fechadas no auditor; parcial nomeada, B-09, intenção dos quatro, credencial de alertas e escopo de inspeção integral seguem com Samuel (A2).
 
 ### VTX-308 — ensaio sintético e rotação do token do canal de decisões
 
@@ -434,3 +436,4 @@ Runbook operacional controlado: `docs/runbooks/rotacao-token-canal-decisoes.md`.
 A evidência delimita o ensaio offline e os bloqueios do E2E integrado
 (VTX-305/VTX-306). O validador canônico permanece
 `scripts/validar_decisoes_canal.py`; não duplicar validação.
+- [VTX-147 — separador forjado no mountinfo](../docs/evidencias/vtx-147-mountinfo-separador-2026-12-18.md): linha forjada com espaço/NBSP/tabulação crus truncando o ponto de montagem e campo omitido recusada fail-closed, nome legítimo com NBSP/U+2028/form feed aceito sem sobrebloqueio; parcial nomeada, imagem aprovada, agente real e VTX-279 seguem com Samuel.

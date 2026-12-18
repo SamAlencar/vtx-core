@@ -65,6 +65,178 @@ tarefas:
       prefixo fechados no mesmo portão sem sobrebloquear prosa nem
       etiqueta distinta; sincronização em união sobre a main do
       merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
+  - id: VTX-147
+    titulo: "Execução isolada de código gerado por IA (sandbox)"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main
+      c362200b, rodada watchdog das 00:20 de 2026-12-18;
+      PRs #747 VTX-251, #748 VTX-154, #749 VTX-172 e
+      #750 VTX-300 com revisores próprios e frentes
+      ChatGPT VTX-091/118/162/187/261/302 disjuntos, não
+      tocados. Reverificação pela API: mestre e diário de
+      2026-12-17 em andamento, uma entrada em cada,
+      entregável knowledge/seguranca/sandbox-codigo-ia.md,
+      ROADMAP (37 pendentes) listando a tarefa uma vez.
+      Variantes do mecanismo de mountinfo ainda não
+      cobertas, reproduzidas só com sintético: linha
+      forjada com espaço, NBSP ou tabulação crus no ponto
+      de montagem e um campo omitido truncava o caminho e
+      passava como válida, escondendo bind mount da cópia
+      atrás do nome truncado; opções forjadas sem rw/ro e
+      id Unicode/com zero à esquerda também passavam; e
+      nome legítimo com NBSP/U+2028/form feed (que o
+      kernel emite cru) era recusado. Corrigido
+      fail-closed no mesmo validador: linha e campo
+      separados só como o kernel emite, opções começando
+      com rw/ro, tipo de sistema de arquivos sem forma de
+      caminho, ids ASCII sem zero à esquerda e raiz
+      canônica, sem sobrebloquear nome exótico legítimo,
+      raiz de arquivo apagado nem o mountinfo real do
+      ambiente. Regressão sintética em
+      tests/test_sandbox_agente.py (16/16 local no
+      arquivo, 29/29 nos três arquivos do sandbox; ruff
+      indisponível local declarado), guia §4 e evidência
+      docs/evidencias/vtx-147-mountinfo-separador-2026-12-18.md
+      com declaração de reuso, INDEX e frequência do
+      produtor registrados; ROADMAP pelo gerador oficial
+      em árvore simulada idêntico ao da main (sem diff,
+      37 pendentes). Pendências nomeadas inalteradas,
+      dono Samuel: imagem aprovada para o host, agente
+      real em worktree descartável e imposição no runtime
+      Cursor/VS Code (VTX-279). Sem A2, custo, publicação,
+      segredo, dado pessoal, pull ou mudança
+      administrativa; só sintético. Produtor não mescla
+      nem revisa o próprio PR; branch congelada após
+      abrir. Revisor sincroniza em união sem reversão se
+      a main avançar, aguarda CI integral na HEAD final
+      exata e dá veredito.
+      Correção do revisor independente: sufixo de apagado
+      sem caminho, NUL, truncamento, super-opções forjadas,
+      rw+ro e opcional repetido fechados no mesmo validador;
+      sincronização em união sem reversão sobre a main
+      0808ffa4.
+      Continuação da revisão (watchdog das 01:20): escape fora
+      dos quatro do kernel na fonte/opções, tabulação crua,
+      tipo forjado, opções duplicadas/valor vazio, opcional
+      :0 e id desmedido fechados no mesmo validador, sem
+      sobre-bloquear NFS/CIFS/overlay/9p/autofs; parcial
+      nomeada, pendências com Samuel inalteradas.
+      Segunda continuação da revisão (watchdog das 02:05,
+      HEAD ba9884e8 sobre a main 5497da97, CI 21/23 com
+      qualidade/ci-required vermelhos só no gitleaks
+      cross-branch): id de montagem 0, major:minor 0:0,
+      opcional em combinação/ordem que o kernel não emite e
+      chave de opção com borda de dígito/pontuação fechados
+      no mesmo validador, sem sobre-bloquear shared+master
+      nem master+propagate_from; sem veredito/merge, HEAD
+      final aguardando gitleaks; HEAD inicial desta
+      continuação vermelha em unittest por descrição de
+      lacuna acima do teto do esquema de frequência,
+      corrigida pelo revisor. Parcial nomeada, pendências
+      com Samuel inalteradas.
+
+  - id: VTX-162
+    titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
+    area: "IA aplicada"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Revalidação do produtor em 2026-12-18 sobre a main
+      5497da9786eec1424d5cffffa85ef08f44321c64: aceite técnico já implementado e endurecido nos PRs
+      #634, #656 e #671, todos mesclados; nenhum PR aberto anterior
+      da VTX-162. PR #671 HEAD 882153da7a0f7e92b32606008b7b04e33137b442,
+      CI 22/22 verde nessa HEAD exata. Mestre preserva aguardando;
+      ROADMAP mantém VTX-162 listada, sem alteração de status,
+      título ou entregável. Evidência
+      docs/evidencias/vtx-162-revalidacao-2026-12-18.md.
+      Bloqueio inalterado: lançamento/validação comercial e decisão
+      de ativar captura/provedor/custo (Samuel; adiada até 3 clientes
+      pagantes); consentimento final revisado por advogado alinhado
+      à VTX-160 e encarregado VTX-083; captura no produto somente
+      após opt-in, anonimizador na origem, vínculo fora do dataset,
+      opt-out, expurgo e acesso restrito; primeiro lote real validado
+      e evals VTX-163 antes de qualquer uso. Nenhuma A2, captura,
+      custo, publicação, segredo ou dado real/pessoal. Produtor não
+      revisa nem mescla o próprio PR.
+      Correção do revisor independente do PR #758: variantes do
+      validador reproduzidas só com sintético (invisível de formato,
+      e-mail [at]/[dot], separador repetido/vírgula/barra, telefone
+      com ponto, domínio nu, IP, coordenada, cartão, segredo com
+      prefixo novo e chave identificadora nova) fechadas no mesmo
+      validador sem sobrebloquear dimensão, tipo_projeto/tipo_obra
+      nem pixel/piso; sincronização em união sobre a main do merge
+      do PR #765. Parcial nomeada e donos inalterados.
+  - id: VTX-187
+    titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Auditoria watchdog 2026-12-18 sobre a main 5497da9786eec1424d5cffffa85ef08f44321c64: mestre em andamento;
+      diário anterior de 2026-12-17 em andamento; ROADMAP lista VTX-187.
+      PRs #619, #645, #664, #680 e #696 integrados. PR #696 (HEAD
+      dc3a3f76d4417a011df49e7b725d6c06f97a15c1) concluiu a implementação
+      executável: manifesto/allowlist fail-closed, parse YAML estrito,
+      esquema exato, comparação de blob/bytes contra a árvore real,
+      ponteiros, testes sintéticos e declaração de reuso. CI histórico
+      nessa HEAD: 22/22 jobs verdes (testes 21/21 + supply-chain 1/1);
+      teste contratual 14/14 local conforme evidência do PR.
+      Reverificação atual pela API: ambos os destinos seguem públicos
+      (SamAlencar/4medco-med-hub, main; e SamAlencar/plataforma-projetos,
+      master). Permanecem bloqueados os 23 documentos internos (12 + 11),
+      cópia, remoção do legado e atualização dos links/testes. Dono:
+      Samuel, que deve tornar ambos destinos privados ou autorizar
+      expressamente a publicação. Nenhuma decisão presumida, documento
+      copiado/removido/publicado ou visibilidade alterada. ROADMAP sem diff
+      esperado porque status não mudou; gerador oficial é a única via.
+      Sem A2, custo, segredo ou dado real/pessoal. Frequência da auditoria
+      registrada em registro/frequencia-acesso/2026-12.jsonl.
+      Revisão corretora independente (PR #759): lint-markdown MD018
+      corrigido e variantes sintéticas da nota do manifesto fechadas
+      no mesmo contrato sem sobrebloquear nota legítima; parcial
+      nomeada mantida, bloqueio de Samuel inalterado.
+      Segunda revisão corretora (PR #759): sincronizado em união
+      sobre a main do merge do PR #765 (fingerprints gitleaks),
+      grafia das duas linhas-fonte trocada e variantes sintéticas
+      restantes da nota do manifesto fechadas no mesmo contrato;
+      parcial nomeada e bloqueio de Samuel inalterados.
+
+  - id: VTX-302
+    titulo: "Auditoria de exposição pública e classificação de informações internas"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main 5497da9786eec1424d5cffffa85ef08f44321c64, rodada
+      watchdog de 2026-12-18 01:42 America/Sao_Paulo. Reverificação
+      pela API: mestre VTX-302 em andamento; aceite integral preservado;
+      ROADMAP lista a tarefa; busca de PRs VTX-302 abertos sem resultado,
+      sem duplicar PR/branch histórica. Inventário atual do owner:
+      nove repositórios públicos, sem novo público fora dos nove já
+      inventariados. Branches padrão conferidas: vtx-core:main protegida;
+      oito restantes sem proteção (B-09). Workflow
+      vtx-302-auditar-superficies ativo, somente leitura; runs
+      49964271472 (manual) e 50063745192 (agendado) conferidos success.
+      Alertas seguem não consultáveis (HTTP 403, abertos=null; nunca
+      interpretado como zero). Secret scanning e push protection 9/9
+      permanecem conforme evidências A2-2026-006/007, sem nova alteração.
+      Restante somente A2 de Samuel: B-09 nas oito branches, intenção
+      individual de acestep-runpod/percept-drive/pub-policy/tek-token e
+      credencial de leitura para alertas no workflow. Lacuna adicional: amostragem de logs/artefatos (1 por repositório) não prova ausência absoluta; inspeção integral de conteúdo real não foi feita por proibição expressa desta rodada. Dono Samuel para decisão de escopo futuro/ajuste formal do critério. Evidência
+      docs/evidencias/vtx-302-watchdog-reconciliacao-2026-12-18.md;
+      seção 20 do relatório atualizada. Reuso declarado: script e
+      workflow existentes, testes e evidências anteriores; nenhum
+      código de auditoria novo. Revisão sincronizou sobre a main
+      pós-#765, removeu supressão de Gitleaks sem achado e fechou
+      variantes sintéticas do auditor (separador espaço/quebra/ponto
+      e vírgula, telefone contínuo com país, e-mail ℀), 31 testes.
+      Frequência declarada no registro mensal.
+      Sem A2, custo, segredo, dado pessoal/real, publicação, visibilidade,
+      permissão ou configuração administrativa alterada. Produtor não
+      revisa nem mescla o próprio PR.
   - id: VTX-292
     titulo: "Login em ferramenta externa por conta de serviço"
     area: "Segurança"
@@ -117,3 +289,16 @@ tarefas:
       indisponível local declarado); CI 20/22 nessa HEAD com
       qualidade/ci-required vermelhos só no gitleaks cross-branch.
       Pendência inalterada, dono Samuel (A2 e provisionamento).
+      Terceira correção do revisor independente (rodada watchdog
+      das 02:35 de 2026-12-18, pós-gitleaks do PR #765, só
+      sintético): sincronização em união sem reversão sobre a main
+      5f3edd31 e variantes fora da HEAD b21eccdf fechadas no mesmo
+      contrato sem sobrebloquear prosa negada (mesma credencial
+      para todos, aprovação presumida, dono da organização,
+      segredo em wiki/texto claro/áudio, conta já habilitada,
+      autenticador desligado, cookies do navegador, produção em
+      homologação, chave eterna, acesso após desligamento, agente
+      abrindo conta, negação falsa, invisível U+2063, checklist
+      [done]/[pronto]); contrato 11/11 local em árvore simulada,
+      ruff indisponível local declarado. Pendência inalterada,
+      dono Samuel (A2 e provisionamento autorizado).

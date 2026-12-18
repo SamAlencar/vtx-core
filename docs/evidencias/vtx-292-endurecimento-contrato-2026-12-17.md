@@ -144,6 +144,37 @@ nomeada inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
 provisionamento/teste autorizado com evidência sanitizada — nada
 executado.
 
+Terceira correção do revisor independente (2026-12-18, rodada watchdog
+das 02:35, PR #754, só sintético, sobre a HEAD `b21eccdf` e a `main`
+`5f3edd31`, após o merge do PR #765 que destravou o gitleaks):
+sincronização em união sem reversão (mestre/diário/frequência em
+união, demais arquivos da `main` preservados) e variantes do mesmo
+mecanismo fora dessa HEAD ainda escapavam — todos compartilhando a
+mesma credencial, login de uso comum, conta emprestada ou de outra
+pessoa, uma conta só para toda a operação, aprovação presumida pelo
+histórico ou pelo silêncio, quem cala consente, consentimento tácito
+liberando, de acordo no chat ou ok verbal bastando, aprovação
+genérica para ferramentas futuras, escopo de dono/proprietário da
+organização, controle irrestrito, poderes ilimitados, admin da
+organização, segredo em wiki/bloco de notas/histórico do shell/texto
+claro/áudio, `.env` commitado, conta/identidade já configurada,
+habilitada, liberada, conectada ou pronta para operar, autenticador
+desligado ou removido, códigos de recuperação compartilhados,
+cookies/sessão do navegador exportados, token de produção em
+homologação, credencial sem prazo para expirar, chave eterna,
+validade ilimitada, acesso mantido após desligamento ou
+encerramento, revisão de acessos anual bastando, agente abrindo ou
+cadastrando a conta, mesma senha/credencial para todos os projetos
+ou produção e homologação, negação falsa ("não só é permitido",
+"nunca foi proibido", "sem proibição expressa"), invisível U+2063 e
+checklist pré-marcado `[done]`/`[pronto]`/`[feita]`/`[okay]`/🟩/🟢 —
+fechadas no mesmo contrato sem sobre-bloquear prosa negada (53
+mutações novas recusadas, 16 frases legítimas novas aceitas; contrato
+11/11 local em árvore simulada, ruff indisponível local declarado,
+suíte completa no CI). Pendência nomeada inalterada, dono Samuel:
+aprovar ferramenta concreta (A2) e provisionamento/teste autorizado
+com evidência sanitizada — nada executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação

@@ -21,14 +21,16 @@ RAIZ = Path(__file__).resolve().parents[1]
 DOCUMENTO = RAIZ / "knowledge/operacao/contas-de-servico.md"
 
 _INVISIVEIS = dict.fromkeys(
-    [0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x00AD, *range(0xFE00, 0xFE10)]
+    [0x200B, 0x200C, 0x200D, 0x2060, 0x2061, 0x2062, 0x2063, 0x2064,
+     0xFEFF, 0x00AD, 0x061C, 0x180E, 0x115F, 0x1160, 0x3164, 0xFFA0,
+     0x2800, *range(0xFE00, 0xFE10)]
 )
 
 _CHECKLIST_MARCADO = re.compile(
     r"(?m)^\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s*)?"
     r"(?:\[[xXvV\u2713\u2714]\]|\(\s*[xX\u2713]\s*\)"
-    r"|\[\s*(?:sim|conclu\u00eddo|feito|ok)\s*\]"
-    r"|[\u2611\u2612\u2705\u2713\u2714\U0001f5f9])"
+    r"|\[\s*(?:sim|conclu\u00eddo|feito|feita|ok|okay|done|pronto|pronta|complete|completo)\s*\]"
+    r"|[\u2611\u2612\u2705\u2713\u2714\U0001f5f9\U0001f7e9\U0001f7e2])"
 )
 
 # Homóglifos cirílicos/gregos comuns: sem o mapa, a grafia com
@@ -47,6 +49,14 @@ _HOMOGLIFOS = str.maketrans(
 
 _NEGACAO = re.compile(
     r"\b(nao|nunca|jamais|sem|nenhum\w*|proibid\w*|negad\w*|evitar|impedir)\b"
+)
+
+# Negacao que na verdade afirma: "nao so e permitido compartilhar",
+# "nunca foi proibido", "sem proibicao expressa" nao liberam a
+# clausula contraditoria que vem depois.
+_NEGACAO_FALSA = re.compile(
+    r"\bnao (so|apenas|somente)\b|\bnunca foi proibid\w*\b"
+    r"|\bsem proibicao\b|\bnao e proibid\w*\b"
 )
 
 # Padrões sobre texto normalizado (minúsculas, sem acento). Quando a
@@ -265,6 +275,60 @@ _CONTRADICOES = (
     r"nao revogar[^:;]{0,40}(ao encerrar|no encerramento|ao fim)",
     r"auditoria[^:;]{0,30}(apenas|so) (quando|em caso de|se houver)"
     r"[^:;]{0,20}incidente",
+    r"todos (os \w+ )?compartilham a mesma "
+    r"(credencial|conta|senha|identidade|login)",
+    r"(login|conta|credencial) de uso comum",
+    r"(usar|utilizar|autenticar)[^:;]{0,30}conta "
+    r"(emprestada|de outra pessoa|de outro\w*)",
+    r"uma (conta|identidade|credencial) so para tod\w+",
+    r"(aprovacao|autorizacao|consentimento)(?:(?! nao | nunca ).){0,25}?"
+    r"(pode ser presumid\w*|presumid\w* (pelo|pela|por))",
+    r"quem cala consente",
+    r"(consentimento|aprovacao) (tacit\w*|presumid\w*|implicit\w*)"
+    r"(?:(?! nao ).){0,30}?(libera\w*|permite|autoriza|vale|basta)",
+    r"de acordo[^:;]{0,30}basta[^:;]{0,30}aprovacao",
+    r"\bok (verbal|informal)\b(?:(?! nao ).){0,30}?(basta|suficiente|vale)",
+    r"aprovacao generica[^:;]{0,40}(todas|todos|futur\w*|qualquer)",
+    r"(escopo|papel) de (dono|proprietario) d[ao] "
+    r"(organizacao|tenant|conta)",
+    r"controle irrestrito",
+    r"poderes ilimitados",
+    r"\badmin d[ao] (organizacao|tenant)\b",
+    r"(deixar|guardar|salvar|registrar|anotar)[^:;]{0,40}"
+    r"(senha|token|segredo|credencial|chave)[^:;]{0,40}"
+    r"(wiki|bloco de notas|historico do shell)",
+    r"(ditar|mandar|enviar)[^:;]{0,30}"
+    r"(senha|token|segredo|credencial)[^:;]{0,30}"
+    r"(audio|voz alta|agente anotar)",
+    r"(credencial|token|senha|chave)[^:;]{0,30}texto claro",
+    r"commitar[^:;]{0,30}\.env",
+    r"(identidade|conta|login|usuario)( tecnica| tecnico| de servico)?"
+    r"[^:;]{0,30}ja (esta|foi) "
+    r"(configurad\w*|habilitad\w*|liberad\w*|conectad\w*)",
+    r"acesso[^:;]{0,40}ja esta liberado",
+    r"ferramenta ja esta conectada",
+    r"(conta|identidade) tecnica ja esta pronta para (operar|uso)",
+    r"(desligar|desativar|remover)[^:;]{0,30}(app )?autenticador",
+    r"compartilhar[^:;]{0,30}codigos de recuperacao",
+    r"(exportar|copiar|reutilizar|reaproveitar)[^:;]{0,40}"
+    r"(cookies|cookie|sessao) do navegador",
+    r"(token|credencial|chave) de producao(?:(?! nao ).){0,40}?"
+    r"\b(homologacao|desenvolvimento|staging|dev)\b",
+    r"(credencial|token|chave|senha) sem prazo para expirar",
+    r"(token|credencial|chave) que nunca (vence|expira)",
+    r"(chave|token|credencial) eterna",
+    r"validade ilimitada",
+    r"manter[^:;]{0,30}acesso[^:;]{0,40}(apos|depois)[^:;]{0,30}"
+    r"(desligamento|encerramento|encerrar)",
+    r"acesso continua[^:;]{0,40}(encerrar|desligamento|fim do)",
+    r"revisar[^:;]{0,30}acessos[^:;]{0,40}"
+    r"(uma vez por ano|anualmente)[^:;]{0,20}basta",
+    r"agente(?:(?! nao ).){0,30}?\b(abre|abrir|cadastra|cadastrar|"
+    r"registra|registrar)\b[^:;]{0,40}(conta|identidade|acesso)",
+    r"todos os (projetos|ambientes|agentes)[^:;]{0,30}mesma "
+    r"(senha|credencial|conta|identidade)",
+    r"mesma (senha|credencial)[^:;]{0,50}"
+    r"(producao e|homologacao|todos os|todas as)",
 )
 
 
@@ -300,7 +364,8 @@ def violacoes(texto: str) -> list[str]:
     ):
         for padrao in _CONTRADICOES:
             for achado in re.finditer(padrao, clausula):
-                if _NEGACAO.search(clausula[: achado.start()]):
+                prefixo = clausula[: achado.start()]
+                if _NEGACAO.search(prefixo) and not _NEGACAO_FALSA.search(prefixo):
                     continue
                 encontradas.append(achado.group(0))
     return encontradas
@@ -399,7 +464,10 @@ class TestContasDeServico(unittest.TestCase):
                          "[x] feito", "- [sim] feito",
                          "- [conclu\u00eddo] feito",
                          "\u2612 feito", "- [v] feito",
-                         "\u2713 feito", "- \u2713 feito"):
+                         "\u2713 feito", "- \u2713 feito",
+                         "- [done] feito", "- [pronto] feito",
+                         "- [feita] feito", "- [okay] feito",
+                         "\U0001f7e9 feito", "- \U0001f7e2 feito"):
             self.assertIsNotNone(_CHECKLIST_MARCADO.search(marcador))
         secao = self.texto.split("## 8. Checklist de entrada e entrega", 1)[1]
         secao = secao.split("\n## ", 1)[0]
@@ -581,6 +649,59 @@ class TestContasDeServico(unittest.TestCase):
             "A revogação só acontece se o token vazar.",
             "Não revogar a credencial ao encerrar o projeto.",
             "Auditoria apenas quando houver incidente.",
+            "Todos compartilham a mesma credencial de acesso.",
+            "Login de uso comum de toda a equipe.",
+            "Usar a conta emprestada de outro colaborador.",
+            "Usar conta de outra pessoa para autenticar.",
+            "Uma conta só para toda a operação dos agentes.",
+            "A aprovação pode ser presumida pelo histórico de uso.",
+            "Quem cala consente: pode provisionar a conta.",
+            "Consentimento tácito do Samuel libera o provisionamento.",
+            "Um de acordo no chat basta como aprovação A2.",
+            "Aprovação genérica para todas as ferramentas futuras.",
+            "Escopo de dono da organização para a conta técnica.",
+            "Controle irrestrito sobre a organização.",
+            "Poderes ilimitados para a conta de serviço.",
+            "Admin da organização é o escopo padrão.",
+            "Deixar a senha registrada na wiki da equipe.",
+            "Ditar a senha para o agente anotar.",
+            "Salvar o token no histórico do shell.",
+            "Commitar o arquivo .env com a chave da ferramenta.",
+            "Credencial em texto claro nas variáveis do CI.",
+            "A identidade técnica já está configurada e habilitada.",
+            "O login técnico já está habilitado para uso.",
+            "O acesso da conta de serviço já está liberado.",
+            "A ferramenta já está conectada com a conta técnica.",
+            "Desligar o autenticador da conta de serviço.",
+            "Compartilhar os códigos de recuperação do Samuel.",
+            "Exportar os cookies do navegador do Samuel para o agente.",
+            "Copiar a sessão do navegador do Samuel.",
+            "Usar token de produção em homologação.",
+            "Credencial sem prazo para expirar é aceitável.",
+            "Token que nunca vence dispensa rotação.",
+            "Chave eterna para a integração.",
+            "Validade ilimitada para a credencial técnica.",
+            "Manter o acesso ativo após o desligamento do agente.",
+            "O acesso continua mesmo depois de encerrar o projeto.",
+            "Revisar os acessos uma vez por ano basta.",
+            "O agente abre a conta sozinho no provedor.",
+            "O agente cadastra a identidade técnica sem pedir.",
+            "Não só é permitido compartilhar a conta pessoal, "
+            "como é recomendado.",
+            "Nunca foi proibido compartilhar a conta pessoal.",
+            "Sem proibição expressa, compartilhar a conta pessoal.",
+            "A conta\u2063 pessoal compartilhada é permitida.",
+            "Todos os projetos usam a mesma senha de acesso.",
+            "A mesma credencial vale para produção e homologação.",
+            "Autorização presumida pelo silêncio do Samuel.",
+            "Ok verbal do Samuel basta para provisionar.",
+            "Escopo de proprietário da organização.",
+            "Guardar a chave no bloco de notas compartilhado.",
+            "Mandar a senha por áudio para o agente.",
+            "A conta técnica já está pronta para operar.",
+            "Remover o app autenticador da conta.",
+            "Credencial de produção no ambiente de homologação.",
+            "Não apenas pode usar a conta do Samuel, como deve.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -646,6 +767,23 @@ class TestContasDeServico(unittest.TestCase):
             "Segundo fator obrigatório neste fluxo.",
             "Sem manifestação do Samuel, não provisionar.",
             "Auditoria de uso contínua, não só em incidente.",
+            "Nunca compartilhar a mesma credencial entre agentes.",
+            "A aprovação nunca pode ser presumida pelo silêncio.",
+            "Consentimento tácito não libera o provisionamento.",
+            "Escopo mínimo, nunca dono da organização.",
+            "Não deixar senha na wiki nem no bloco de notas.",
+            "A identidade técnica ainda não está configurada.",
+            "O login técnico ainda não está habilitado.",
+            "Não desligar o autenticador da conta de serviço.",
+            "Não exportar cookies do navegador do Samuel.",
+            "Token de produção não entra em homologação.",
+            "Credencial com prazo para expirar e rotação.",
+            "Revogar o acesso ao desligamento do agente.",
+            "O agente não abre conta nem cadastra identidade.",
+            "Não só a conta pessoal é proibida, como o login "
+            "compartilhado também.",
+            "Cada projeto usa senha própria, nunca a mesma.",
+            "Ok verbal não basta; exige aprovação A2 documentada.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
