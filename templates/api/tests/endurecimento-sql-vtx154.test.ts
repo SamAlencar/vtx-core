@@ -42,6 +42,16 @@ const storage = readFileSync(
   .replace(/--.*$/gm, "")
   .toLowerCase();
 
+const restante = readFileSync(
+  new URL(
+    "../supabase/migrations/20261218084000_vtx154_secdef_restante.sql",
+    import.meta.url,
+  ),
+  "utf-8",
+)
+  .replace(/--.*$/gm, "")
+  .toLowerCase();
+
 const funcoes = [
   "vtx_storage_reservar_upload",
   "vtx_storage_confirmar_upload",
@@ -228,5 +238,29 @@ describe("endurecimento SQL VTX-154", () => {
     expect(storage).not.toContain("drop table");
     expect(storage).not.toContain("delete from");
     expect(storage).not.toMatch(/grant [^;]*to (public|anon)/);
+  });
+  it("nome forjado, schema fora de public e executor restante abortam (follow-up do PR #756)", () => {
+    for (const trecho of [
+      "create function pg_temp.vtx154_codigo2(",
+      "drop function pg_temp.vtx154_codigo2(text, text)",
+      "pg_temp.vtx154_codigo2(prosrc, linguagem) as codigo",
+      "com_escape := procedural or c = 'e'",
+      "tag ~ '^[0-9]'",
+      "ident ~ '^[a-z0-9_]+$'",
+      "am.member = 0",
+      "fn.nspname <> 'storage'",
+      "not f.contrato",
+      "select oid from candidatas where contrato",
+      "et.evtfoid",
+      "plpy\\s*\\.\\s*(execute_plan|prepare|cursor)",
+      "execute_plan|exec_plan|spi\\s*\\.\\s*\\w+",
+      "'pg_catalog', 'information_schema', 'pg_toast'",
+      "join pg_catalog.pg_language lg",
+    ]) {
+      expect(restante).toContain(trecho);
+    }
+    expect(restante).not.toContain("drop table");
+    expect(restante).not.toContain("delete from");
+    expect(restante).not.toMatch(/grant [^;]*to (public|anon)/);
   });
 });

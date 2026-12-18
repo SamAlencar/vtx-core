@@ -257,7 +257,20 @@ delimitador dentro de literal/comentário escondendo o
 dollar-quote, `/*`/`--` em literal) e executor dinâmico sem
 a palavra execute (`spi_*`, `eval`/`exec`,
 `copy ... program`), com varredura lexical temporária
-`pg_temp` removida ao fim da migração.
+`pg_temp` removida ao fim da migração. Follow-up do PR #756
+(template api 1.11.8): migração aditiva
+`20261218084000_vtx154_secdef_restante.sql` fecha nome forjado
+`vtx_storage_*` fora das cinco do contrato e schema fora de
+`public` fora das candidatas, auxiliar alcançável a partir do
+contrato/trigger, executor dinâmico restante
+(`plpy.execute_plan`/`prepare`/`cursor`, `pg.spi.*`) e citado
+entre aspas, barra em literal SQL comum e tag dollar não ASCII
+escondendo `execute` parametrizado, comentário `#`/aspas
+triplas/f-string dinâmica procedurais, filiação concedida a
+`PUBLIC` e trigger `SECURITY DEFINER` do Storage fora do
+schema `storage`, com varredura lexical v2 ciente da linguagem
+e abortos fail-closed sem sobrebloquear função limpa, literal
+comum nem `execute` estático.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

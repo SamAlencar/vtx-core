@@ -459,6 +459,42 @@ variantes recusadas, 11 legítimas aceitas) nos mesmos testes
 Python/Vitest. PostgreSQL real e ruff indisponíveis local
 declarados; CI integral é o gate na HEAD final exata.
 
+Follow-up do PR #756 em 2026-12-18 (produtor Devi, rodada
+watchdog das 08:05, parcial nomeada), só com sintético/espelho,
+sondando variantes restantes do mesmo mecanismo sobre a main
+do merge do PR #756: função `SECURITY DEFINER` executável pelo
+cliente com nome forjado `vtx_storage_*` fora das cinco do
+contrato ou em schema fora de `public` nem entrava nas
+candidatas, auxiliar chamado a partir de função do contrato ou
+de trigger também não; executor dinâmico restante
+(`plpy.execute_plan`/`prepare`/`cursor`, `pg.spi.*`,
+`execute_plan`) e executor citado como identificador entre
+aspas escapavam; barra antes da aspa em literal SQL comum e
+tag de dollar-quote com letra não ASCII escondiam o `execute`
+parametrizado da varredura, assim como comentário `#`, aspas
+triplas procedurais e f-string com expressão dinâmica;
+filiação concedida a `PUBLIC` alcançava todo papel; e trigger
+`SECURITY DEFINER` em `storage.objects`/`buckets` com função
+fora do schema `storage` disparava sob o dono. Fechado em
+migração aditiva nova
+`20261218084000_vtx154_secdef_restante.sql` (template api
+1.11.8), sem editar as anteriores: candidatas em qualquer
+schema não sistema com qualquer nome, só as cinco do contrato
+isentas e servindo de semente de alcance junto de trigger/event
+trigger, varredura lexical v2 ciente da linguagem (barra só em
+literal `E`/procedural, tag dollar não ASCII sem dígito
+inicial, identificador entre aspas preservado, `#`/aspas
+triplas procedurais), executores restantes e f-string
+dinâmica abortando fail-closed, filiação a `PUBLIC` e trigger
+`SECURITY DEFINER` do Storage fora do schema `storage`
+abortando. Sem sobrebloquear função limpa em outro schema,
+literal comum com barra, `execute` de literal estático,
+f-string sem expressão dinâmica, comentário comum nem trigger
+interno/do schema `storage`. Regressões estruturais e espelho
+sintético nos mesmos testes Python/Vitest. PostgreSQL real e
+ruff indisponíveis local declarados; CI integral é o gate na
+HEAD final exata.
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,
