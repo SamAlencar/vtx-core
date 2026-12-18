@@ -645,17 +645,33 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
         # Opções e super-opções do kernel começam com rw/ro, sem
         # rw+ro contraditórios, sem chave repetida e sem valor
         # vazio; chave do kernel começa com letra e não termina
-        # em pontuação. Forma fora disso é campo deslocado/forjado.
-        if not re.fullmatch(
-            r"(rw|ro)(,[A-Za-z_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?"
-            r"(=[^,]*)?)*",
-            campo,
-        ) or not escape_valido(campo):
+        # em pontuação. rw/ro são flags sem valor: "rw,ro=x" ou
+        # "ro,rw=x" codifica o modo contraditório em valor e o
+        # kernel nunca emite, em nenhum dos dois campos (a
+        # divergência entre os campos, porém, é legítima em bind
+        # remount: opções ro com super-opções rw e vice-versa).
+        # Valor também não leva controle cru (CR, demais C0, DEL):
+        # o kernel escapa em octal o que é separador e não emite
+        # controle em valor de opção. Forma fora disso é campo
+        # deslocado/forjado.
+        if (
+            any(
+                ord(caractere) < 0x20 or ord(caractere) == 0x7F
+                for caractere in campo
+            )
+            or not re.fullmatch(
+                r"(rw|ro)(,[A-Za-z_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?"
+                r"(=[^,]*)?)*",
+                campo,
+            )
+            or not escape_valido(campo)
+        ):
             return False
         partes = campo.split(",")
         chaves = [parte.split("=", 1)[0] for parte in partes]
         return (
             not {"rw", "ro"} <= set(partes)
+            and not any(chave in {"rw", "ro"} for chave in chaves[1:])
             and len(set(chaves)) == len(chaves)
             and all(not parte.endswith("=") for parte in partes)
         )

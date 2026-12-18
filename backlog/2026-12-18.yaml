@@ -146,6 +146,14 @@ tarefas:
       docs/evidencias/vtx-147-opcoes-controle-2026-12-18.md;
       VTX-147 segue em andamento, pendências de Samuel
       inalteradas; ROADMAP sem edição manual.
+      Correção do revisor independente (18/12): lacuna
+      implementada no mesmo validador fail-closed — rw/ro
+      como chave com valor e controle cru/CR/DEL em valor
+      de opção/super-opção recusam, sem sobrebloquear bind
+      remount (opções ro com super-opções rw e vice-versa)
+      nem o mountinfo real; regressões sintéticas no mesmo
+      arquivo de testes. Parcial nomeada, pendências com
+      Samuel inalteradas.
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"

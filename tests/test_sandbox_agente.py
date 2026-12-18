@@ -760,6 +760,21 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw,.foo - ext4 /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw,foo- - ext4 /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw,foo.\n",
+            # Correção do revisor (follow-up documental): rw/ro
+            # são flags sem valor; modo contraditório codificado
+            # em valor ("rw,ro=x", "ro,rw=x") em opções ou
+            # super-opções e controle cru/CR/DEL em valor de
+            # opção/super-opção também recusam.
+            b"2 1 0:1 / /tmp/copia rw,ro=x - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia ro,rw=x - ext4 /dev/sintetico ro\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw,ro=x\n",
+            b"2 1 0:1 / /tmp/copia ro - ext4 /dev/sintetico ro,rw=x\n",
+            b"2 1 0:1 / /tmp/copia rw,foo=a\rb - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw,foo=a\rb\n",
+            b"2 1 0:1 / /tmp/copia rw,foo=a\x01b - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,foo=a\x7fb - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw,foo=a\x0bb\n",
+            b"2 1 0:1 / /tmp/copia rw,foo=a\x1bb - ext4 /dev/sintetico rw\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -808,6 +823,18 @@ class TestSandboxAgente(unittest.TestCase):
             b" propagate_from:1 - ext4 /dev/sintetico rw\n"
             + b"15 1 0:5 / /tmp/memoria rw,nosuid,nodev - tmpfs tmpfs"
             b" rw,size=1024k,nr_inodes=1024,inode64\n"
+            # Bind remount legítimo sem sobrebloqueio: o modo das
+            # opções por-montagem diverge do superbloco (ro sobre
+            # rw e rw sobre ro) e valor legítimo com pontuação,
+            # inclusive "errors=remount-ro" e "discard=async",
+            # segue aceito.
+            + b"16 1 0:5 / /tmp/remount-ro ro,relatime - ext4"
+            b" /dev/sintetico rw,errors=remount-ro,discard=async\n"
+            + b"17 1 0:5 / /tmp/remount-rw rw,relatime - ext4"
+            b" /dev/sintetico ro,data=ordered,commit=5\n"
+            + b"18 1 0:5 / /tmp/contexto rw,relatime,seclabel"
+            b" - ext4 /dev/sintetico"
+            b" rw,context=system_u:object_r:tmp_t:s0\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
@@ -820,6 +847,9 @@ class TestSandboxAgente(unittest.TestCase):
         self.assertIn(Path("/tmp/escrava"), pontos)
         self.assertIn(Path("/tmp/ambas"), pontos)
         self.assertIn(Path("/tmp/memoria"), pontos)
+        self.assertIn(Path("/tmp/remount-ro"), pontos)
+        self.assertIn(Path("/tmp/remount-rw"), pontos)
+        self.assertIn(Path("/tmp/contexto"), pontos)
         # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
         if sys.platform.startswith("linux") and Path(
             "/proc/self/mountinfo"
