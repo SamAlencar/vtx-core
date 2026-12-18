@@ -205,22 +205,33 @@ _LINK_REFERENCIA = re.compile(
 # (``<a title=">" href=...>``); o destino depois dele não pode
 # escapar. Atributos de destino menos comuns, meta refresh
 # e destino em CSS (``<style>`` com ``@import``/``url()``,
-# atributo ``style`` com ``url()``/``image-set()``) também
-# falham fechado; ``style`` sem destino segue permitido.
+# atributo ``style`` com ``url()``/``image-set()``/``image()``)
+# também falham fechado; ``style`` sem destino segue permitido.
+# Destino escondido em código também falha: elemento de script
+# (import/fetch inline), manipulador de evento, destinos de
+# plugin/applet (``pluginspage``/``pluginurl``/``object`` e
+# ``value`` de ``param``) e animação SMIL mirando ``href``.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
     r"|background|longdesc|ping|codebase|archive|classid|code"
     r"|manifest|profile|dynsrc|lowsrc|usemap|srcdoc|icon"
-    r"|imagesrcset|attributionsrc|definitionurl|altimg)\s*="
+    r"|imagesrcset|attributionsrc|definitionurl|altimg"
+    r"|pluginspage|pluginurl|object)\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bhttp-equiv\s*=\s*[\"']?\s*refresh\b"
+    r"|<\s*script\b"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\bstyle\s*=\s*(?:\"[^\"]*(?:url|image-set)\s*\([^\"]*\""
-    r"|'[^']*(?:url|image-set)\s*\([^']*'"
-    r"|[^\s>\"']*?(?:url|image-set)\s*\([^\s>]*)"
+    r"[\s/]on[a-z]+\s*="
+    r"|<\s*param\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bvalue\s*="
+    r"|<\s*(?:animate|set)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\battributename\s*=\s*[\"']?\s*(?:xlink:)?href\b"
+    r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\bstyle\s*=\s*(?:\"[^\"]*(?:url|image-set|image)\s*\([^\"]*\""
+    r"|'[^']*(?:url|image-set|image)\s*\([^']*'"
+    r"|[^\s>\"']*?(?:url|image-set|image)\s*\([^\s>]*)"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
-    r"(?:(?!</style).)*?(?:@import|(?:url|image-set)\s*\())",
+    r"(?:(?!</style).)*?(?:@import|(?:url|image-set|image)\s*\())",
     re.IGNORECASE,
 )
 _AUTOLINK = re.compile(r"<[a-z][a-z0-9+.-]*:[^>\s]+>", re.IGNORECASE)
@@ -735,6 +746,19 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<style>@\\69mport "../fora.css";</style>\n',
             "<style>.a{background:u\\72l(../fora.png)}</style>\n",
             '<div style="background:u\\72l(../fora.png)">x</div>\n',
+            '<script>import("../fora.js")</script>\n',
+            '<script>fetch("../fora")</script>\n',
+            '<details ontoggle="location=\'../fora\'">x</details>\n',
+            '<div onclick="location=\'../fora\'">x</div>\n',
+            '<embed pluginspage="../fora">\n',
+            '<embed pluginurl="../fora">\n',
+            '<applet object="../fora.ser"></applet>\n',
+            '<object><param name="movie" value="../fora.swf"></object>\n',
+            '<svg><a><animate attributeName="href" '
+            'values="../fora"/></a></svg>\n',
+            '<svg><a><set attributeName="href" to="../fora"/></a></svg>\n',
+            '<div style="background:image(\'../fora.png\')">x</div>\n',
+            '<style>.a{background:image("../fora.png")}</style>\n',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -750,6 +774,10 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             "- [x] tarefa feita\n",
             "<details style=color:red>texto</details>\n",
             '<details title="a &amp; b">texto</details>\n',
+            '<details title="onclick=exemplo">texto</details>\n',
+            '<details data-onclick="exemplo">texto</details>\n',
+            '<div style="background-image:'
+            'linear-gradient(red,blue)">x</div>\n',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (
