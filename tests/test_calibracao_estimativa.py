@@ -287,6 +287,86 @@ class TestEndurecimentoCalibrador(unittest.TestCase):
         self.assertNotIn("fecharia pela via do erro acima de 30%", texto)
         self.assertIn("não atende ao aceite", texto)
 
+    def test_diario_posterior_nao_move_o_inicio(self):
+        # Produtor (rodada 21:20): um único diário posterior com
+        # respondido_em em 20/12 movia o relógio e aceite em 05/01
+        # devolvia calibrada com erro zero, sem duplicar id no mesmo dia.
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, _BASE)
+            (Path(tmp) / "2026-12-20.yaml").write_text(
+                "data: 2026-12-20\n"
+                "tarefas:\n"
+                "  - id: VTX-197\n"
+                "    status: concluído\n"
+                '    aprovacao: {respondido_em: "2026-12-20"}\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2027, 1, 5), date(2027, 1, 5), 16)
+            # Mover e restaurar em diário ainda posterior também recusa:
+            # a divergência registrada não some porque o final voltou.
+            (Path(tmp) / "2026-12-21.yaml").write_text(
+                "data: 2026-12-21\n"
+                "tarefas:\n"
+                "  - id: VTX-197\n"
+                "    status: concluído\n"
+                '    aprovacao: {respondido_em: "2026-12-11"}\n',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 27), None, 16)
+
+    def test_inicio_divergente_no_mestre_recusa(self):
+        tarefas = _BASE.replace('"2026-12-11"', '"2026-12-20"')
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, tarefas)
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2027, 1, 5), date(2027, 1, 5), 16)
+
+    def test_aceite_anterior_a_conclusao_registrada_recusa(self):
+        # Produtor (rodada 21:20): histórias concluídas só no diário de
+        # 30/12 e aceite em 24/12 devolvia calibrada pelo status final.
+        tarefas = _BASE.replace("status: concluído", "status: em andamento")
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, tarefas)
+            (Path(tmp) / "2026-12-30.yaml").write_text(
+                "data: 2026-12-30\n"
+                "tarefas:\n"
+                "  - {id: VTX-245, status: concluído}\n"
+                "  - {id: VTX-246, status: concluído}\n"
+                "  - {id: VTX-247, status: concluído}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 30), date(2026, 12, 24), 16)
+            # Aceite na data da conclusão registrada segue válido.
+            r = estado_do_backlog(backlog, date(2026, 12, 30), date(2026, 12, 30), 16)
+            self.assertEqual(r["status"], "calibrada")
+
+    def test_aceite_com_historia_reaberta_na_data_recusa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            backlog = _backlog_sintetico(tmp, _BASE)
+            (Path(tmp) / "2026-12-16.yaml").write_text(
+                "data: 2026-12-16\n"
+                "tarefas:\n"
+                "  - {id: VTX-245, status: concluído}\n",
+                encoding="utf-8",
+            )
+            (Path(tmp) / "2026-12-20.yaml").write_text(
+                "data: 2026-12-20\n"
+                "tarefas:\n"
+                "  - {id: VTX-245, status: em andamento}\n",
+                encoding="utf-8",
+            )
+            (Path(tmp) / "2026-12-28.yaml").write_text(
+                "data: 2026-12-28\n"
+                "tarefas:\n"
+                "  - {id: VTX-245, status: concluído}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                estado_do_backlog(backlog, date(2026, 12, 28), date(2026, 12, 27), 16)
+
 
 if __name__ == "__main__":
     unittest.main()
