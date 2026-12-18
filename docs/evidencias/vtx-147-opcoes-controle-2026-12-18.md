@@ -70,9 +70,12 @@ verificada localmente.
   `em andamento`, com as pendências anteriores e esta lacuna residual.
 - Diário `backlog/2026-12-18.yaml`: uma continuação acrescentada à
   entrada existente, sem criar segunda entrada nem alterar status.
-- Frequência: uma linha declarada do produtor nesta execução, com os
-  arquivos efetivamente consultados/reutilizados; não é métrica de
-  usuários nem de tráfego.
+- Frequência: linha declarada do produtor em
+  `registro/frequencia-acesso/2026-12.jsonl`, ID
+  `2026-12-18-vtx-147-produtor-opcoes-controle`, PR #768. A união
+  verificada tinha 296 registros e 296 IDs únicos antes da inclusão;
+  passa a 297 registros/IDs únicos. Registra arquivos consultados ou
+  reutilizados, não usuários nem tráfego.
 - INDEX atualizado para apontar esta evidência complementar.
 - ROADMAP não editado diretamente.
 
