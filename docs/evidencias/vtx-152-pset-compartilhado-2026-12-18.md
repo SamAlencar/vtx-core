@@ -79,6 +79,24 @@ sem eco. Nenhuma dependência nova, nenhum download em runtime. Lacuna
 procurada e não encontrada: helper existente de descompartilhar Pset na
 base — a relação é manipulada direto, no mesmo módulo.
 
+## Correção do revisor corretor (PR #762, 2026-12-18)
+
+CI da HEAD do produtor vermelha em `unittest` além de `qualidade`
+(gitleaks cross-branch, diagnosticador dedicado, sem enfraquecer):
+o produtor reconciliou a identidade do `objetos-ifc.md` no manifesto
+VTX-187, mas não na allowlist exata de `tests/test_vtx187_migracao.py`
+— allowlist atualizada para a mesma identidade (14879 bytes). Variantes
+do mesmo mecanismo sondadas só com sintético e fechadas neste PR:
+Pset compartilhado também definido por relação solo para o mesmo
+elemento (sair só da compartilhada manteria o Pset velho definindo o
+elemento ao lado do novo, ou após a remoção — agora sai de todas as
+relações daquele Pset) e mensagem de erro ecoando exceção/lista de ids
+gigante ou não armazenável (mensagem sanitizada e limitada nos dois
+`_erro`; `aplicar_diferenca` traz contagem, ids seguem no destaque).
+Testes: diff 13/13 locais; integração ganha editar/remover com relação
+solo (IfcOpenShell/ruff indisponíveis local, declarados; gate é o CI
+integral na HEAD final exata). Frequência do revisor registrada.
+
 ## Limites
 
 Nenhum Speckle, nenhuma comparação entre visualizadores, nenhum modelo

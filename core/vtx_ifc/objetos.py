@@ -103,9 +103,12 @@ def extrair(f, classe: str = "IfcElement") -> list[dict]:
 
 def _erro(gid, codigo, msg):
     # Mesmo cuidado do diff: erro gravado na camada não ecoa GlobalId
-    # inválido não armazenável (NUL/surrogate) nem valor gigante.
+    # inválido não armazenável (NUL/surrogate) nem valor gigante, e a
+    # mensagem (inclusive exceção ecoada) passa pelo mesmo crivo.
     if not (isinstance(gid, str) and len(gid) <= 64 and texto_json_valido(gid)):
         gid = None
+    msg = "".join(c if c != "\x00" and not 0xD800 <= ord(c) <= 0xDFFF else "?"
+                  for c in str(msg))[:500]
     return {"globalid": gid, "codigo": codigo, "mensagem": msg}
 
 
@@ -229,18 +232,17 @@ def _descompartilhar_pset(e, pset) -> bool:
     que compartilham o mesmo `IfcPropertySet` — efeito fora do lote que a
     pós-condição, que só confere os objetos pedidos, não enxerga.
     """
-    compartilhado = False
-    for rel in list(getattr(e, "IsDefinedBy", []) or []):
-        if not rel.is_a("IfcRelDefinesByProperties"):
-            continue
-        if rel.RelatingPropertyDefinition != pset:
-            continue
-        relacionados = list(rel.RelatedObjects or [])
-        if len(relacionados) <= 1:
-            continue
-        rel.RelatedObjects = [x for x in relacionados if x != e]
-        compartilhado = True
-    return compartilhado
+    rels = [rel for rel in list(getattr(e, "IsDefinedBy", []) or [])
+            if rel.is_a("IfcRelDefinesByProperties")
+            and rel.RelatingPropertyDefinition == pset]
+    if not any(len(list(rel.RelatedObjects or [])) > 1 for rel in rels):
+        return False
+    # Compartilhado em alguma relação: `e` sai de todas as que definem
+    # este Pset, inclusive uma solo — senão a solo manteria o Pset velho
+    # definindo `e` ao lado do novo (editar) ou após a remoção.
+    for rel in rels:
+        rel.RelatedObjects = [x for x in list(rel.RelatedObjects or []) if x != e]
+    return True
 
 
 def _aplicar_objeto(f, e, obj):
@@ -390,7 +392,8 @@ def aplicar_diferenca(f, antes: list[dict], depois: list[dict]) -> dict:
         return {**base, "erros": [_erro(
             None, "criacao_exclusao_fora_da_camada",
             "adicionados/removidos não são aplicados pela camada de objetos: "
-            f"adicionados={diff['adicionados']}, removidos={diff['removidos']}")]}
+            f"adicionados={len(diff['adicionados'])}, "
+            f"removidos={len(diff['removidos'])} (ids no destaque)")]}
     objetos = [a["objeto"] for a in diff["alterados"]]
     if not objetos:
         return {**base, "erros": []}

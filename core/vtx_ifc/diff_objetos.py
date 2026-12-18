@@ -43,8 +43,12 @@ def _erro(gid, codigo, msg):
     # O erro também vai para a camada (jsonb/log): GlobalId inválido não é
     # ecoado se não for texto armazenável e curto — um surrogate isolado
     # ou um valor gigante no snapshot não pode quebrar o próprio erro.
+    # A mensagem passa pelo mesmo crivo: exceção da API IFC ecoada pode
+    # trazer nome/valor não armazenável ou gigante da entrada.
     if not (isinstance(gid, str) and len(gid) <= 64 and texto_json_valido(gid)):
         gid = None
+    msg = "".join(c if c != "\x00" and not 0xD800 <= ord(c) <= 0xDFFF else "?"
+                  for c in str(msg))[:500]
     return {"globalid": gid, "codigo": codigo, "mensagem": msg}
 
 

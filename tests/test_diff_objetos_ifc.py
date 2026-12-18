@@ -7,7 +7,7 @@ tek-catalog/tek-model é a parte 3 da VTX-152.
 import copy
 import unittest
 
-from vtx_ifc.diff_objetos import diferenca
+from vtx_ifc.diff_objetos import _erro, diferenca
 
 
 def objeto(gid, nome="Parede", **kw):
@@ -182,6 +182,17 @@ class TestDiferenca(unittest.TestCase):
                     self.assertNotIn("\ud800", erro["mensagem"])
                     self.assertTrue(
                         erro["globalid"] is None or len(erro["globalid"]) <= 64)
+
+    def test_mensagem_de_erro_sanitizada(self):
+        # Exceção ecoada pode trazer entrada não armazenável/gigante: a
+        # mensagem gravada na camada sai sem NUL/surrogate e limitada.
+        import json
+
+        erro = _erro(None, "falha_aplicacao", "nome\ud800\x00" + "x" * 5000)
+        json.dumps(erro, ensure_ascii=False).encode("utf-8")
+        self.assertNotIn("\ud800", erro["mensagem"])
+        self.assertNotIn("\x00", erro["mensagem"])
+        self.assertLessEqual(len(erro["mensagem"]), 500)
 
     def test_codigos_de_erro(self):
         d = diferenca([objeto("a"), objeto("a")], [{k: v for k, v in objeto("b").items() if k != "nome"}])

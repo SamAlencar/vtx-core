@@ -188,6 +188,9 @@ class TestObjetos(unittest.TestCase):
         res = self.o.aplicar_diferenca(self.f, antes, depois)
         self.assertEqual((res["enviados"], res["alterados"]), (0, 0))
         self.assertEqual(res["erros"][0]["codigo"], "criacao_exclusao_fora_da_camada")
+        # Mensagem traz contagem, não a lista de ids ecoada (ids no destaque).
+        self.assertIn("adicionados=1", res["erros"][0]["mensagem"])
+        self.assertNotIn("novoElemento0000000001", res["erros"][0]["mensagem"])
         self.assertEqual(self.f.to_string(), texto)
 
     def test_aplicar_diferenca_remove_pset_inteiro_e_andar(self):
@@ -347,6 +350,40 @@ class TestObjetos(unittest.TestCase):
         self.assertEqual((res["alterados"], res["erros"]), (1, []))
         objs = self.por_id(self.o.extrair(self.f))
         self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+
+    def _relacao_solo_do_mesmo_pset(self, rel):
+        # Segunda relação, solo, definindo o mesmo Pset para p1: sem sair
+        # dela também, o Pset velho seguiria definindo p1.
+        solo = ifcopenshell.api.root.create_entity(
+            self.f, ifc_class="IfcRelDefinesByProperties")
+        solo.RelatedObjects = [self.p1]
+        solo.RelatingPropertyDefinition = rel.RelatingPropertyDefinition
+
+    def test_remover_pset_compartilhado_com_relacao_solo(self):
+        rel = self._compartilhar_pset_p1_com_p2()
+        self._relacao_solo_do_mesmo_pset(rel)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertIs(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
+
+    def test_editar_pset_compartilhado_com_relacao_solo(self):
+        rel = self._compartilhar_pset_p1_com_p2()
+        self._relacao_solo_do_mesmo_pset(rel)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertIs(
+            objs[self.p1.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], False)
         self.assertIs(
             objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
 
