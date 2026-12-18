@@ -546,3 +546,365 @@ sem valor, versão nem query curta de etapa. Regressões sintéticas no
 mesmo teste (2/2 testes de grafias/formatos locais em árvore
 simulada, `py_compile` ok, ruff indisponível local declarado; suíte
 completa e ruff no CI da HEAD final).
+
+## Lote 75 — follow-up do lote 74 (PR 772 mesclado)
+
+Produtor Devi, rodada watchdog das 09:50 de 2026-12-18, sobre a
+main `4acde172` (merge do PR 772, lote 74 parcial nomeada), sem
+PR VTX-300 aberto ao conferir pela API. Sondagem limitada de
+variantes do mesmo mecanismo, só com sintético, reproduziu os
+três escapes nomeados no follow-up do lote 74 e fechou no mesmo
+validador fail-closed: identificador válido com outra letra
+solta entre grupos (qualquer letra única, com espaço ou
+pontuação ao redor; palavra inteira entre grupos não separa e o
+dígito verificador/Luhn segue sendo o portão), telefone
+contínuo só com DDD válido (celular com 9 ou fixo 2-5, inclusive
+assinante contínuo após o DDD ou partido só no último grupo) e
+resposta de segurança/recuperação sem aspas em prosa ou
+atribuição (inclusive pergunta de segurança e campo
+`security_question_answer`), sem sobrebloquear contagem
+(inclusive `security_question_answer_count`/`phone_count`),
+prosa sem valor (documentada/pendente/obrigatória/documented),
+versão/dimensão com letra, epoch, DDD inválido nem query curta
+de etapa. Regressões sintéticas no mesmo teste coringa (2/2
+testes de grafias/formatos locais em árvore simulada,
+`py_compile` ok, ruff indisponível local declarado; suíte
+completa e ruff no CI da HEAD final). Declaração de reuso:
+reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis;
+nenhuma lacuna nova de skill/knowledge/script/template além das
+variantes do mesmo mecanismo. ROADMAP fora do diff, paridade no
+gate qualidade, sem edição manual. VTX-300 segue parcial
+nomeada/em andamento (não concluída), 10 bloqueados intactos
+(6 exclusões da matriz do lote 36, dono Samuel revogar,
+A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285,
+dono cada tarefa fechar com evidência). Sem A2 executada,
+custo, publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético. Produtor não revisa nem mescla o
+próprio PR.
+
+### Correção do revisor independente do lote 75 (PR 797)
+
+Revisor corretor independente, rodada watchdog das 09:50 de
+2026-12-18, HEAD despachada `0cbb6f6c` sobre a main `4acde172`,
+etiqueta `precisa do Samuel` já aplicada, 0 comentários/reviews
+ao abrir. CI na HEAD despachada: `qualidade`, `unittest` e
+`ci-required` vermelhos e `ifc-web` vermelho por timeout do
+Chrome headless (fora deste diff). Causa do vermelho de
+qualidade: a letra solta juntava grupos sem relação até fechar
+dígito verificador/Luhn por acaso em entradas reais do catálogo
+(versão/hash seguido de data e enumeração de PRs com "e"),
+sobrebloqueando 5 registros. Correção no mesmo PR restringindo
+só a letra nova, sem afrouxar o mecanismo: letra solta não cruza
+espaço sem letra no caminho, `a`/`e`/`o` espaçado é palavra da
+prosa, token com corrida de letras entre dígitos é hash/versão e
+letra com espaço e pontuação no vão é fronteira de prosa;
+identificador com letra solta colada, espaçada ou pontuada e
+misturada a pontuação continua recusado. Sondagem limitada de
+variantes do mesmo mecanismo, só com sintético, reproduziu e
+fechou ainda telefone com o 9 separado após DDD espaçado ou
+pontuado (inclusive assinante contínuo) e resposta de
+segurança sem aspas com mais palavras ou dígito, sem
+sobrebloquear contagem, prosa sem valor (inclusive "deve ser
+guardada no cofre"), versão/dimensão, epoch, DDD inválido nem
+query curta. Regressões sintéticas novas no mesmo teste coringa
+(2/2 testes de grafias/formatos locais em árvore simulada,
+`py_compile`/YAML/JSON ok, catálogo local sem achados, ruff
+indisponível local declarado; suíte completa e ruff no CI da
+HEAD final). Sincronização em união sem reversão sobre a main
+pós-#785/#790 que avançou durante a revisão (arquivos e modos dos
+merges preservados, mestre só a nota da VTX-300, diário uma
+entrada `em andamento`, frequência em união com ids únicos,
+`.gitleaksignore` em união, ROADMAP fora do diff/paridade no
+gate qualidade, sem edição manual). Declaração de reuso:
+reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis; nenhuma
+lacuna nova de skill/knowledge/script/template além das
+variantes do mesmo mecanismo. Follow-up nomeado fora da HEAD
+final: identificador com letra solta misturada a grupos
+espaçados sem letra (fechado no redespacho abaixo). VTX-300 segue parcial nomeada/em andamento
+(não concluída), 10 bloqueados intactos (6 exclusões da matriz
+do lote 36, dono Samuel revogar, A2-2026-003 não executada;
+VTX-251/VTX-147/VTX-292/VTX-285). Sem A2 executada, custo,
+publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético.
+
+### Redespacho do revisor do lote 75 (PR 797, rodada das 11:35)
+
+Revisor corretor independente, redespacho da rodada watchdog das
+11:35 de 2026-12-18, HEAD despachada `aa215c85` atrás 0 da main
+`52143742` (merge do PR 790) ao conferir, etiqueta `precisa do
+Samuel`, 0 comentários/reviews, diff só 7 arquivos, ROADMAP fora
+do diff. CI na HEAD despachada fechou com `unittest` e
+`ci-required` vermelhos: a descrição da lacuna do registro de
+frequência do revisor anterior passava de 240 caracteres
+(`descricao_lacuna_invalida`, 1 registro inválido) — corrigido
+encurtando a descrição sem apagar o registro, frequência em
+união com ids únicos. Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu e fechou no mesmo
+validador fail-closed as três categorias restantes: letra solta
+misturada a grupos espaçados sem letra (todos os vãos só espaço
+ou letra solta espaçada/colada, sem pontuação — enumeração com
+vírgula/`#` e versão/hash com data pontuada seguem fora, grupos
+curtos e dígito verificador/Luhn como portão), telefone com
+outro separador após o DDD (barra, sublinhado, dois-pontos,
+vírgula, ponto e vírgula, barra vertical, til, asterisco,
+cerquilha, mais, igual, inclusive com código do país ou DDD
+entre parênteses) e assinante partido de outro modo (um corte
+em qualquer posição, canônico ou dígito a dígito; DDD válido é
+o portão no contínuo/partido e, com separador após o DDD e
+assinante canônico, qualquer DDD pelo precedente do lote 74) e
+resposta de segurança/recuperação sem aspas com outro separador
+(seta, barra, ponto e vírgula, vírgula, hífen, parênteses/
+colchetes, `is:` ou nenhum) ou formato de valor (hífen,
+sublinhado, ponto, barra, arroba ou mais palavras), sem
+sobrebloquear data/hora/versão com grupos, prosa sem valor
+(inclusive com outro separador e `is required`), contagem,
+epoch, DDD inválido contínuo nem query curta. Regressões
+sintéticas novas no mesmo teste coringa (2/2 testes de
+grafias/formatos locais em árvore simulada, `py_compile`/YAML/
+JSON ok, frequência validada localmente sem inválidos, ruff
+indisponível local declarado; suíte completa e ruff no CI da
+HEAD final). Sincronização em união sem reversão sobre a main
+pós-#794 que avançou durante a revisão (arquivos e modos do
+merge preservados, mestre só a nota da VTX-300, diário uma
+entrada `em andamento`, frequência em união com ids únicos,
+ROADMAP fora do diff/paridade no gate qualidade, sem edição
+manual). Declaração de reuso: reaproveitados
+`scripts/validar_catalogo.py`, `tests/test_catalogo_coringa.py`,
+esta evidência, `knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis; nenhuma
+lacuna nova de skill/knowledge/script/template além das
+variantes do mesmo mecanismo. Follow-up nomeado fora da HEAD
+final: identificador com letra solta e pontuação espaçada
+misturada a grupos espaçados. VTX-300 segue parcial
+nomeada/em andamento (não concluída), 10 bloqueados intactos
+(6 exclusões da matriz do lote 36, dono Samuel revogar,
+A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285).
+Sem A2 executada/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa; só sintético.
+
+### Revisão corretora do lote 75 (PR 797, rodada das 12:05)
+
+Revisor corretor independente, rodada watchdog das 12:05 de
+2026-12-18, HEAD despachada `fa442b69` CI 22/22 verde, atrás
+da main pós-#795, etiqueta `precisa do Samuel`, 0
+comentários/reviews — nenhum veredito a reconciliar/duplicar.
+Sincronização em união sem reversão sobre a main pós-#795
+(arquivos do merge preservados, mestre só a nota da VTX-300,
+diário uma entrada `em andamento`, frequência em união com ids
+únicos, ROADMAP fora do diff/paridade no gate qualidade, sem
+edição manual). Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu e fechou no mesmo
+validador fail-closed o follow-up nomeado e variantes irmãs:
+identificador com letra solta e pontuação espaçada misturada
+a grupos espaçados (pontuação colada de enumeração com
+vírgula/cerquilha segue fora), telefone com separador
+espaçado após o DDD ou no assinante e espaço duplo após o DDD,
+e resposta de segurança/recuperação sem aspas com maior, til,
+asterisco ou reticências, sem sobrebloquear enumeração,
+versão/data espaçadas, contagem, epoch, DDD inválido nem
+prosa sem valor (22 recusadas/16 legítimas na sondagem;
+regressões sintéticas novas no mesmo teste coringa, 2/2
+testes de grafias/formatos locais em árvore simulada,
+`py_compile`/YAML/JSON ok, varredura local dos arquivos
+conhecidos sem achado novo, ruff indisponível local declarado;
+suíte completa e ruff no CI da HEAD final). Declaração de
+reuso: reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis;
+nenhuma lacuna nova de skill/knowledge/script/template além
+das variantes do mesmo mecanismo. VTX-300 segue parcial
+nomeada/em andamento (não concluída), 10 bloqueados intactos
+(6 exclusões da matriz do lote 36, dono Samuel revogar,
+A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285).
+Sem A2 executada/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa; só sintético.
+Ressincronização em união sem reversão sobre a main
+pós-#789 que avançou durante o CI (arquivos do merge
+preservados, frequência em união com ids únicos).
+
+### Revisão corretora independente do lote 75 (rodada das 12:35)
+
+Revisor corretor independente, rodada watchdog das 12:35 de
+2026-12-18, HEAD despachada `79281076` sobre a main `a253d106`
+(merge do PR 789), CI integral 22/22 verde nessa HEAD, etiqueta
+`precisa do Samuel`, 0 comentários/reviews — nenhum veredito a
+reconciliar ou duplicar — mas `dirty` atrás da main atual
+pós-#799. Sondagem limitada de variantes do mesmo mecanismo, só
+com sintético, reproduziu escapes e fechou no mesmo validador
+fail-closed: letra solta entre pontuação colada com espaços ao
+redor (`(x)`, `_x_`, `~x~`, `*x*`) misturada a grupos espaçados,
+telefone com separador repetido colado ou espaçado após o DDD
+ou no assinante, DDD entre parênteses espaçados e assinante
+entre parênteses/colchetes, e resposta de segurança sem aspas
+com separador cerquilha/arroba/mais/sublinhado, repetido
+(`--`, `::`) ou valor entre ângulos, sem sobrebloquear
+enumeração, versão, data com separador repetido nem prosa sem
+valor (18 recusadas/5 legítimas novas na regressão, 2/2 testes
+de grafias/formatos locais em árvore simulada, `py_compile` ok,
+ruff indisponível local declarado; suíte completa e ruff no CI
+da HEAD final). Sincronização em união sem reversão sobre a main
+pós-#799 (arquivos do merge preservados, mestre só a nota da
+VTX-300, diário uma entrada `em andamento`, frequência em união
+com ids únicos, ROADMAP fora do diff/paridade no gate
+qualidade, sem edição manual). Declaração de reuso:
+reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis; nenhuma
+lacuna nova de skill/knowledge/script/template além das
+variantes do mesmo mecanismo. VTX-300 segue parcial
+nomeada/em andamento (não concluída), 10 bloqueados intactos
+(6 exclusões da matriz do lote 36, dono Samuel revogar,
+A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285).
+Sem A2 executada, custo, publicação, segredo, dado real/pessoal
+ou mudança administrativa; só sintético.
+
+### Revisão corretora independente do lote 75 (rodada das 13:50)
+
+Revisor corretor independente, rodada watchdog das 13:50 de
+2026-12-18, redespacho após revisores anteriores interrompidos;
+HEAD despachada `4d2d44a8` sobre a main `26c864ac` (merge do
+PR 802), atrás 0, etiqueta `precisa do Samuel`, 0
+comentários/reviews — nenhum veredito a reconciliar ou
+duplicar. CI na HEAD despachada: 20 verdes, `qualidade` e
+`ci-required` vermelhos pelo gitleaks (1 achado no histórico
+de todas as refs): falso positivo do PR 804, o SHA público da
+main citado por extenso na evidência da VTX-187, regra
+sourcegraph-access-token; corrigido em união no
+`.gitleaksignore` com o fingerprint exato já usado nos PRs
+804/788, sem afrouxar regra alguma (não é segredo, nada a
+revogar). Sondagem limitada de variantes do mesmo mecanismo
+(35 casos), só com sintético, reproduziu escapes e fechou no
+mesmo validador fail-closed: telefone com DDD entre
+colchetes/chaves, assinante entre chaves e separador
+tipográfico (travessão, meia-risca, ponto médio) após o DDD
+ou no assinante, e resposta de segurança sem aspas com barra
+invertida, aspa simples, aspas angulares ou travessão, sem
+sobrebloquear data/versão com separador tipográfico, contagem
+entre colchetes/chaves, possessivo em inglês nem prosa sem
+valor (13 recusadas/7 legítimas novas na regressão, 2/2
+testes de grafias/formatos locais em árvore simulada,
+`py_compile`/YAML/JSONL ok, ruff indisponível local declarado;
+suíte completa e ruff no CI da HEAD final). Declaração de
+reuso: reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml`,
+`registro/frequencia-acesso/2026-12.jsonl` e `.gitleaksignore`,
+todos úteis; nenhuma lacuna nova de
+skill/knowledge/script/template além das variantes do mesmo
+mecanismo. ROADMAP fora do diff/paridade no gate qualidade,
+sem edição manual. VTX-300 segue parcial nomeada/em andamento
+(não concluída), 10 bloqueados intactos (6 exclusões da matriz
+do lote 36, dono Samuel revogar, A2-2026-003 não executada;
+VTX-251/VTX-147/VTX-292/VTX-285). Sem A2 executada, custo,
+publicação, segredo, dado real/pessoal ou mudança
+administrativa; só sintético.
+
+### Revisão corretora independente do lote 75 (rodada das 14:20)
+
+Revisor corretor independente, rodada watchdog das 14:20 de
+2026-12-18, redespacho após revisor anterior
+cancelado/interrompido; HEAD despachada `907d4afa` sobre a
+main `26c864ac` (merge do PR 802), atrás 0, etiqueta
+`precisa do Samuel`, 0 comentários/reviews — nenhum
+veredito/merge a reconciliar ou duplicar. CI na HEAD
+despachada: 20 verdes incluindo `unittest`/`lint-python`/
+`lint-markdown`, só `qualidade`/`ci-required` vermelhos
+pelo gitleaks de histórico completo de todas as refs
+(1 achado, fora deste diff, nenhum valor reproduzido);
+nesta rodada `.gitleaksignore` não foi tocado nem outros
+PRs, sem afrouxar regra. Sondagem limitada de variantes
+do mesmo mecanismo (cerca de 40 casos), só com sintético,
+reproduziu escapes e fechou no mesmo validador
+fail-closed: letra solta com pontuação colada de um só
+lado misturada a grupos espaçados, telefone com DDD ou
+assinante entre ângulos e separador barra invertida,
+circunflexo, interrogação, exclamação, comercial,
+porcento, cifrão, aspas, hífen tipográfico ou marcador
+após o DDD ou no assinante, e resposta de segurança sem
+aspas com separador circunflexo/interrogação/exclamação/
+comercial/porcento/cifrão/aspas duplas ou rótulo
+`answer for`/`resposta à pergunta de`, sem sobrebloquear
+enumeração, versão/placar com outro separador, contagem
+entre ângulos nem prosa sem valor (26 recusadas/8
+legítimas novas na regressão, 2/2 testes de
+grafias/formatos locais em árvore simulada,
+`py_compile`/YAML/JSONL ok, ruff indisponível local
+declarado; suíte completa e ruff no CI da HEAD final).
+Declaração de reuso: reaproveitados
+`scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis;
+nenhuma lacuna nova de skill/knowledge/script/template
+além das variantes do mesmo mecanismo. ROADMAP fora do
+diff/paridade no gate qualidade, sem edição manual.
+VTX-300 segue parcial nomeada/em andamento (não
+concluída), 10 bloqueados intactos (6 exclusões da matriz
+do lote 36, dono Samuel revogar, A2-2026-003 não
+executada; VTX-251/VTX-147/VTX-292/VTX-285). Sem A2
+executada, custo, publicação, segredo, dado real/pessoal
+ou mudança administrativa; só sintético. Se só o gitleaks
+cross-branch restar na HEAD final, o PR fica corrigido e
+pronto sem veredito/merge até o conserto entrar na main.
+
+Ressincronização em união sem reversão sobre a main
+`0eee229e` (merge do PR 805, conserto do gitleaks
+cross-branch): fingerprints obsoletos da branch removidos
+do `.gitleaksignore`, mantidos os da main, arquivos do
+merge preservados, frequência em união com ids únicos,
+ROADMAP fora do diff/paridade no gate qualidade.
+VTX-300 segue parcial nomeada/em andamento.
+
+Revisão corretora independente (rodada watchdog das 16:05,
+drenagem sob teto WIP de Samuel): HEAD despachada
+`06f2473d` com CI integral 22/22 verde, 0
+comentários/reviews, etiqueta `precisa do Samuel` mantida,
+atrás da main pós-#793/#787/#801. Sondagem sintética limitada
+(35 casos) reproduziu escapes e fechou fail-closed no
+mesmo validador: telefone com separador tipográfico
+restante (crase, grau, seção, parágrafo, adaga, figura,
+barra longa, menos, invertidos, permil, primo) após o DDD
+ou no assinante, DDD/assinante entre aspas angulares,
+tipográficas, simples, duplas ou crase, e resposta de
+segurança sem aspas com separador restante (inclusive
+hífen inquebrável) ou rótulo `resposta para pergunta de`,
+sem sobrebloquear versão/contagem com separador ou aspas
+nem prosa sem valor (28 recusadas/7 legítimas novas na
+regressão, 2/2 testes de grafias/formatos locais em árvore
+simulada, `py_compile` ok, ruff indisponível local
+declarado; suíte completa e ruff no CI da HEAD final).
+Ressincronização em união sem reversão sobre a main atual
+pós-#793/#787/#801: arquivos dos merges preservados,
+`.gitleaksignore` da main como está sem fingerprint
+obsoleto da branch, frequência em união com 459 registros
+e ids únicos, mestre só a nota da VTX-300, diário uma
+entrada `em andamento`. Declaração de reuso:
+reaproveitados `scripts/validar_catalogo.py`,
+`tests/test_catalogo_coringa.py`, esta evidência,
+`knowledge/INDEX.md`, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl`, todos úteis;
+nenhuma lacuna nova de skill/knowledge/script/template
+além das variantes do mesmo mecanismo. ROADMAP fora do
+diff/paridade no gate qualidade, sem edição manual.
+VTX-300 segue parcial nomeada/em andamento (não
+concluída), 10 bloqueados intactos (6 exclusões da matriz
+do lote 36, dono Samuel revogar, A2-2026-003 não
+executada; VTX-251/VTX-147/VTX-292/VTX-285). Sem A2
+executada, custo, publicação, segredo, dado real/pessoal
+ou mudança administrativa; só sintético.
