@@ -103,9 +103,9 @@ ambiente. Regressões sintéticas novas (11 forjadas
 recusadas, 3 linhas legítimas aceitas, nos dois campos);
 teste de mountinfo local em árvore simulada ok,
 `py_compile` ok, `ruff` indisponível local declarado
-(lint pelo CI). Frequência do revisor em união (389
+(lint pelo CI). Frequência do revisor em união (392
 registros, IDs únicos, sincronizada em união sem reversão
-sobre a main pós-#775/#781/#774/#779/#780).
+sobre a main pós-#775/#781/#774/#779/#780/#778).
 
 ## Declaração de reuso
 
