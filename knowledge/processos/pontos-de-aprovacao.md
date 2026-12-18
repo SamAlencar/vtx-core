@@ -288,6 +288,20 @@ nenhuma alteração administrativa:
    de pé e conclusão dada como saída do radar de pendências
    também recusam no mesmo contrato, sem sobrebloquear prosa
    negada nem plano futuro.
+  Redespacho da revisão na rodada das 13:50, sobre a HEAD já
+  sincronizada em união sobre a main pós-#802: crivo de revisão
+  e filtro de aprovação dados como de pé, crivo administrativo
+  dado como valendo, sem anuência prévia ou parecer favorável
+  dado como não havendo merge, merge dado como só saindo com
+  anuência ou parecer, PR dado como só entrando com anuência e
+  sem parecer dado como não entrando, main dada como só
+  recebendo código com aval, checks verdes dados como só
+  enfeite, threads dadas como tendo de estar fechadas, dono do
+  código dado como tendo de dar o ok, required approvals e
+  approval count com valor em inglês depois de dois-pontos,
+  exigência de anuência dada como ativa e consentimento prévio
+  dado como condição do merge também recusam no mesmo contrato,
+  sem sobrebloquear prosa negada nem plano futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

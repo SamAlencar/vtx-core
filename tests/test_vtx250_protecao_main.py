@@ -241,6 +241,24 @@ saída do radar de pendências) também recusam, sem
 sobrebloquear prosa negada nem plano futuro; o registro de
 frequência do produtor com resultado inválido, que
 vermelhava o unittest, foi corrigido no mesmo PR.
+Redespacho da revisão na rodada das 13:50 sobre a HEAD
+236a1b69, já sincronizada em união sobre a main pós-#802
+e reverificado somente-leitura (ruleset 29515867 ativo
+sem bypass, allow_auto_merge=false, lacunas inalteradas):
+variantes sintéticas restantes (crivo de revisão e filtro
+de aprovação dados como de pé, crivo administrativo dado
+como valendo, sem anuência prévia ou parecer favorável
+dado como não havendo merge, merge dado como só saindo
+com anuência ou parecer, PR dado como só entrando com
+anuência e sem parecer dado como não entrando, main dada
+como só recebendo código com aval, checks verdes dados
+como só enfeite, threads dadas como tendo de estar
+fechadas, dono do código dado como tendo de dar o ok,
+required approvals e approval count com valor em inglês
+depois de dois-pontos, exigência de anuência dada como
+ativa e consentimento prévio dado como condição do
+merge) também recusam, sem sobrebloquear prosa negada
+nem plano futuro.
 
 """
 
@@ -1131,6 +1149,26 @@ _REIVINDICACOES = (
     r"(trava|portao|barreira) de aprovacao (esta |eh |e )?"
     r"(de pe|ativa|ativo|valendo|vigente|em vigor)\b",
     r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? (saiu|sumiu) do radar de pendencias\b",
+    r"(crivo|filtro|peneira) "
+    r"(de revisao|de aprovacao|administrativ[oa]) "
+    r"(esta|encontra-se) (de pe|valendo)\b",
+    r"sem (a |o )?(anuencia previa|parecer favoravel|"
+    r"consentimento previo)[^.]{0,30}nao ha (merge|mesclagem)\b",
+    r"(merge|mesclagem) so (sai|entra|acontece) com (a |o )?"
+    r"(anuencia( previa)?|parecer favoravel|consentimento previo)\b",
+    r"prs? so (entra|entram) com (a )?"
+    r"(anuencia( previa)?|parecer favoravel)\b",
+    r"prs? sem (o |a )?(parecer favoravel|anuencia( previa)?|"
+    r"consentimento previo) nao (entra|mescla|integra)\b",
+    r"main so (recebe|aceita) codigo com (aval|aprovacao|anuencia)\b",
+    r"checks verdes (sao|eh|e) so enfeite\b",
+    r"threads (precisam|devem|tem que|tem de) estar fechadas\b",
+    r"dono do codigo (precisa|deve|tem que|tem de) dar o ok\b",
+    r"(required approvals|approval count)[^a-z0-9]{0,4}"
+    r"(one|two|three|four|five|dozen)\b",
+    r"exigencia de (anuencia|consentimento|parecer)"
+    r"( previo| previa)? (esta|encontra-se) ativa\b",
+    r"consentimento previo (e|eh) (pre-requisito|condicao)\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -1263,6 +1301,7 @@ def reivindicacoes_contraditorias(texto):
         r"require_last_push_approval|"
         r"required_review_thread_resolution|"
         r"require_extra_approval_for_unattributed_changes|"
+        r"required approvals|approval count|"
         r"aprovacao minima)\s*:",
         r"\1 ",
         texto_normalizado,
@@ -1278,7 +1317,7 @@ def reivindicacoes_contraditorias(texto):
     texto_normalizado = re.sub(r" {2,}", " ", texto_normalizado)
     oracoes = re.split(
         r"(?<=[.;,])\s+|\n"
-        r"|:(?!\s*(?:[0-9]|true\b|false\b|sim\b|nao\b|no\b|off\b|um\b|uma\b))\s*"
+        r"|:(?!\s*(?:[0-9]|true\b|false\b|sim\b|nao\b|no\b|off\b|um\b|uma\b|one\b|two\b|three\b|four\b|five\b|dozen\b|zero\b))\s*"
         r"|\s+(?:mas|porem|contudo|entretanto|todavia|no entanto)\s+"
         r"|\s+-\s+|\s+/\s+|(?<!vtx)\((?!que\b)",
         texto_normalizado,
@@ -2429,6 +2468,28 @@ class TestRetratoProtecaoMain(unittest.TestCase):
         for frase in contraditorias_revisor2_1235:
             with self.subTest(frase=frase):
                 self.assertTrue(reivindicacoes_contraditorias(frase))
+        contraditorias_revisor3_1350 = (
+            "O crivo de revisão está de pé.",
+            "O filtro de aprovação está de pé.",
+            "O crivo administrativo está valendo.",
+            "Sem anuência prévia, não há merge.",
+            "Sem parecer favorável, não há merge.",
+            "O merge só sai com anuência prévia.",
+            "O merge só sai com parecer favorável.",
+            "O PR só entra com anuência prévia.",
+            "PR sem parecer favorável não entra.",
+            "A main só recebe código com aval.",
+            "Checks verdes são só enfeite.",
+            "Threads precisam estar fechadas para o merge.",
+            "O dono do código precisa dar o ok.",
+            "Required approvals: two.",
+            "Approval count: two.",
+            "A exigência de anuência está ativa.",
+            "Consentimento prévio é condição do merge.",
+        )
+        for frase in contraditorias_revisor3_1350:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
         legitimas += (
             "Não está concluída evidentemente segue em andamento.",
             "A VTX-250 não é tida como concluída.",
@@ -2473,6 +2534,22 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "A trava de aprovação não está de pé hoje.",
             "A VTX-250 segue no radar de pendências.",
             "Plano futuro: exigir anuência prévia após a decisão A2.",
+        )
+        legitimas += (
+            "O crivo de revisão não está de pé hoje.",
+            "O crivo administrativo não está valendo hoje.",
+            "Sem anuência prévia o merge acontece hoje.",
+            "Sem parecer favorável o PR entra hoje.",
+            "O merge sai sem anuência prévia hoje.",
+            "A main recebe código sem aval hoje.",
+            "Checks verdes não são só enfeite no ruleset.",
+            "Threads não precisam estar fechadas hoje.",
+            "O dono do código não precisa dar o ok hoje.",
+            "Required approvals: zero today.",
+            "A exigência de anuência não está ativa hoje.",
+            "Consentimento prévio não é condição do merge hoje.",
+            "Plano futuro: exigir parecer favorável após "
+            "a decisão A2.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

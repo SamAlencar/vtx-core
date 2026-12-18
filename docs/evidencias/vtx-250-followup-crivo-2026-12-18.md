@@ -177,6 +177,45 @@ varredura. Contrato local em árvore simulada e
 localmente, declarado; CI integral na HEAD final exata a
 conferir antes do veredito e do merge.
 
+Redespacho da revisão na rodada das 13:50 sobre a HEAD
+`236a1b69b8ad044fa6b7f391bea5366a95aee931` (revisores anteriores
+interrompidos por timeout, sem comentário nem review a duplicar;
+etiqueta `precisa do Samuel` mantida), já sincronizada em união
+sem reversão sobre a main
+`26c864ac4e06f547fd979dd8e13a3c9a73f64303` pós-#802 e
+reverificado somente-leitura (ruleset 29515867 ativo sem bypass,
+`allow_auto_merge: false`, lacunas inalteradas). O CI nessa HEAD
+tinha 20 checks verdes e `qualidade`/`ci-required` vermelhos
+pelo gitleaks, que varre todas as refs; o vermelho não veio do
+diff deste PR, cujas HEADs anteriores tinham `qualidade` verde.
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (40 casos), reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato: crivo de revisão e filtro de aprovação
+dados como de pé, crivo administrativo dado como valendo, sem
+anuência prévia ou parecer favorável dado como não havendo
+merge, merge dado como só saindo com anuência ou parecer, PR
+dado como só entrando com anuência e sem parecer dado como não
+entrando, main dada como só recebendo código com aval, checks
+verdes dados como só enfeite, threads dadas como tendo de estar
+fechadas, dono do código dado como tendo de dar o ok, required
+approvals e approval count com valor em inglês depois de dois-
+pontos, exigência de anuência dada como ativa e consentimento
+prévio dado como condição do merge — sem sobrebloquear prosa
+negada nem plano futuro (17 frases contraditórias novas
+recusadas, 13 legítimas novas aceitas). Frequência em união com
+o registro deste revisor (435 registros, ids únicos), mestre só
+a nota da VTX-250, diário uma entrada `em andamento`, ROADMAP
+fora do diff com paridade no gate qualidade. Declaração de reuso
+deste revisor: skill `github_official_change`, documento de
+pontos de aprovação, evidências anteriores da tarefa, contrato
+existente ampliado no mesmo arquivo e helper da API do conector
+`custom.github-vtx`, todos úteis; nenhum template novo; lacuna
+procurada e não encontrada: mecanismo reaproveitável fora do
+contrato existente para a varredura. Contrato 9/9 local em
+árvore simulada e `py_compile` conferidos na revisão, ruff
+indisponível localmente, declarado; CI integral na HEAD final
+exata a conferir antes do veredito e do merge.
+
 ## Declaração de reuso
 
 Skills consultadas: `github_official_change` (pacote
