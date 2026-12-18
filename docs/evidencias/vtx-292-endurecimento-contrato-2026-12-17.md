@@ -118,7 +118,6 @@ CI). Pendência nomeada inalterada, dono Samuel: aprovar ferramenta
 concreta (A2) e provisionamento/teste autorizado com evidência
 sanitizada — nada executado.
 
-
 Segunda correção do revisor independente (2026-12-18, rodada watchdog
 das 02:05, PR #754, só sintético, sobre a HEAD `12376636` e a `main`
 `5497da97`, CI 20/22 com `qualidade`/`ci-required` vermelhos só no
