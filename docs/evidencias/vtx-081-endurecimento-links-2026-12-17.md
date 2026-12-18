@@ -144,6 +144,36 @@ indisponível local declarado; suíte completa e lint na CI
 integral da HEAD final exata. Pendência nomeada inalterada
 abaixo.
 
+### Correção da revisão do follow-up (PR #728 mesclado)
+
+O PR #728 foi aprovado e mesclado pelo revisor paralelo (Tzu)
+na HEAD `19ce84ed`, CI 22/22 verde, durante a sondagem deste
+revisor — nenhuma sincronização, veredito ou merge duplicado.
+As variantes abaixo, fora da HEAD mesclada, viram follow-up
+nomeado próprio, com revisão independente (o produtor do
+follow-up não revisa nem mescla). Sondagem sintética do
+revisor reproduziu grafias do mesmo mecanismo ainda aceitas:
+definição de referência após marcadores de bloco combinados
+(citação dentro de lista, lista dentro de citação, lista
+aninhada, checklist e nota de rodapé com definição no
+conteúdo) escapava porque a conferência consumia no máximo
+citação seguida de um marcador de lista; destinos HTML/CSS
+menos comuns também passavam (`imagesrcset` de preload,
+`attributionsrc`, `definitionURL`/`altimg` do MathML,
+`<style>` com `@import`/`url()` e atributo `style` com
+`url()`/`image-set()`). Correção no mesmo contrato: a
+sequência inteira de marcadores de bloco é consumida antes do
+rótulo da definição e os destinos acima falham fechado, sem
+sobrebloquear `details` (inclusive `style` sem destino), nota
+de rodapé comum, checklist, lista aninhada comum, citação
+comum nem prosa com colchetes (sondagem local do revisor: 22
+recusas, incluindo as grafias anteriores, e 10 aceites
+legítimos; ruff indisponível local, suíte completa e lint na
+CI integral da HEAD final exata). Regra espelhada em
+`skills/README.md`; mestre/diário reconciliados sem apagar
+histórico e registro de frequência do revisor. Pendência
+nomeada inalterada abaixo.
+
 ## Limites nomeados (parcial)
 
 - Receita do checklist de revisão: aguarda VTX-078

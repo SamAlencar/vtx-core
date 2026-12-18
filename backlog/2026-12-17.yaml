@@ -552,6 +552,16 @@ tarefas:
       no mesmo contrato com regressões sintéticas, sem
       sobrebloquear details, nota de rodapé ou checklist.
       Restante inalterado acima.
+      Revisão do PR #728 já mesclado em 2026-12-17: sondagem
+      sintética reproduziu definição de referência após
+      marcadores de bloco combinados (citação em lista, lista
+      em citação, lista aninhada, checklist, nota de rodapé) e
+      destinos HTML/CSS menos comuns (imagesrcset,
+      attributionsrc, definitionURL/altimg, style com
+      @import/url/image-set) — fechados em follow-up nomeado
+      no mesmo contrato, sem sobrebloquear details, nota de
+      rodapé, checklist nem lista/citação comuns. Restante
+      inalterado acima.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"
