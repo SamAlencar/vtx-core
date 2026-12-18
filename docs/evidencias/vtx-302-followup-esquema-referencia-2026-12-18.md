@@ -97,3 +97,37 @@ real/pessoal ou mudança administrativa.
 - Frequência do produtor registrada em
   `registro/frequencia-acesso/2026-12.jsonl`, em união com a
   `main` (sincronizar em união se outro PR mesclar antes).
+
+## Revisão corretora independente (rodada 08:05)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+sobre a HEAD despachada: escapes reproduzidos e fechados no mesmo
+auditor fail-closed — esquema `Authorization` com ponto no nome
+(`X.Token`), chaves `wallet_seed`/`wallet_phrase`/
+`signing_material`, digest de HMAC/assinatura
+(`hmac_digest`/`signature_digest`), código de
+autenticação/dispositivo/pareamento
+(`message_authentication_code`/`device_code`/`pairing_code`),
+`mac_key`, separador símbolo fora das faixas anteriores (seção,
+copyright, adaga, por mil, emoji de chave; separador fraco segue
+exigindo valor que parece credencial), `''.join((...))` com tupla,
+padrão literal como argumento nomeado
+(`config.get("api_key", default="valor")`) e fallback Elvis
+(`config.get("api_key") ?: "valor"`, sem duplicar o `getenv`
+já coberto) e metadado info/meta/detalhes de chave qualificada
+(`api_key_info`, `signing_key_info`, `key_info`) com valor opaco.
+Sobrebloqueios corrigidos sem afrouxar: referência por atributo com
+nome exato da chave (`settings.api_key`, `config.secret`,
+`self.token`, `settings.apiKey`) não é o valor e caminho de arquivo
+com dígito/hífen (`/etc/app-2026/segredo.txt`) segue metadado
+legítimo; `verification_key` (chave pública), `promo_code`, prosa
+com símbolo e referência de host seguem sem achado. Regressão nova
+(23 positivos contando exatamente um, 11 negativos); suíte do
+arquivo 39/39 local em árvore simulada, `py_compile` ok, ruff
+indisponível local declarado, lint/suíte completa no CI integral da
+HEAD final. Declaração de reuso da revisão: reaproveitados e úteis
+o mesmo auditor, o mesmo arquivo de testes, esta evidência,
+mestre/diário e o esquema da frequência; nenhuma skill/template
+novo. Parcial nomeada e pendências do dono Samuel inalteradas;
+nenhuma A2 executada/custo/publicação/segredo/dado real ou pessoal/
+mudança administrativa.

@@ -580,6 +580,10 @@ tarefas:
       leitura para alertas e escopo de logs/artefatos. Sem A2/custo/
       publicação/segredo/dado real/mudança administrativa; só
       sintético. Produtor não revisa nem mescla o próprio PR.
+      Revisão corretora rodada 08:05: variantes do mesmo mecanismo
+      fechadas no mesmo auditor e sobrebloqueio de referência por
+      atributo/caminho corrigido (39 testes no arquivo), parcial
+      nomeada e pendências do dono Samuel inalteradas.
 
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"

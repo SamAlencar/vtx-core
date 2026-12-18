@@ -1163,3 +1163,55 @@ class TestFollowupProdutorRodada0805(unittest.TestCase):
                 any(contagens[p] for p in auditor.PADROES_ACHADO),
                 texto[:48],
             )
+
+
+class TestRevisao781Rodada0805(unittest.TestCase):
+    def test_variantes_esquema_simbolo_referencia_revisor(self):
+        valor = "synthetic12345"
+        for texto in [
+            f"Authorization: X.Token {valor}",
+            f"wallet_seed = {valor}",
+            f"signing_material = {valor}",
+            f"wallet_phrase = {valor}",
+            f"hmac_digest = {valor}",
+            f"signature_digest = {valor}",
+            f"message_authentication_code = {valor}",
+            f"device_code = {valor}",
+            f"pairing_code = {valor}",
+            f"mac_key = {valor}",
+            f"api_key \u00a7 {valor}",
+            f"api_key \u00a9 {valor}",
+            f"api_key \u2020 {valor}",
+            f"api_key \u2030 {valor}",
+            f"api_key \U0001f511 {valor}",
+            "api_key = ''.join(('abc123', 'def456'))",
+            f"api_key = config.get('api_key', default='{valor}')",
+            f"api_key = config.get('api_key') ?: '{valor}'",
+            f"api_key_info = {valor}",
+            f"signing_key_info = {valor}",
+            f"key_info = {valor}",
+            f"api_key_meta = {valor}",
+            f"encryption_key_details = {valor}",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:48]
+            )
+        for texto in [
+            "api_key = settings.api_key",
+            "api_key = config.secret",
+            "token = self.token",
+            "api_key = settings.apiKey",
+            "api_key_info = rotacao trimestral",
+            "api_key \u00a7 definida no cofre",
+            "status \u2665 ativo",
+            f"promo_code = {valor}",
+            f"verification_key = {valor}",
+            "secret_file = /etc/app-2026/segredo.txt",
+            "host = config.get('host') or 'exemplo.interno'",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:48],
+            )

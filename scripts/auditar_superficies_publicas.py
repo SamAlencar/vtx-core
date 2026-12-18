@@ -142,7 +142,7 @@ ATRIBUICAO = re.compile(
     ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\/-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\/-]*)*)["']?
     (\s*(?:<==>|<=>|!==|==>|-+>>|=>>|<<|>>|<=|>=|<>|=~|~~|:::|::=|::|\.\.\.|\.\.|<->|<--|=:|=>|:=|===|==|!=|\+=|\?\?=|\|\|=|&&=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~\u21e2\u279d\u2243]
           |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|]
-          |[\u00ab\u00bb\u2190-\u2bff\u2200-\u22ff])\s*
+          |[\u00a1-\u00bf\u2000-\u2bff\U0001f000-\U0001faff])\s*
      |\s+(?:--?|\.\.\.)\s+|\s+)
     ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
         |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
@@ -187,6 +187,7 @@ _QUALIFICADORES_KEY = frozenset(
      # Cofre/KMS/raiz/admin/backup e a mesma chave qualificada
      # (vault_key, kms_key, root_key, backup_key; produtor).
      "vault", "kms", "data", "dados", "root", "raiz", "admin", "user",
+     "mac", "authenticator", "totp", "otp",
      "usuario", "backup", "recovery", "recuperacao"}
 )
 _CHAVES_SEGREDO = frozenset(
@@ -315,7 +316,13 @@ _REFERENCIA_CHAMADA = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_.]*\([\"']" + _NOME_CHAVE_REF + r"[\"']?,?$"
     r"|^[A-Za-z_][A-Za-z0-9_.]*\([\"']" + _NOME_CHAVE_REF + r"[\"']\)$"
     r"|^[A-Za-z_][A-Za-z0-9_.]*\[[\"']" + _NOME_CHAVE_REF + r"[\"']\]$"
+    # Atributo com o nome exato da chave tambem e referencia
+    # (settings.api_key, config.secret, self.token, settings.apiKey):
+    # contar sobrebloqueava config legitima (revisor 08:05).
     r"|^(?:[A-Za-z][A-Za-z0-9]*\.)+(?:[A-Z][A-Z0-9_]{2,}"
+    r"|api_key|apiKey|client_secret|clientSecret|access_token"
+    r"|accessToken|auth_token|authToken|secret|token|password"
+    r"|senha|credential|auth"
     r"|[a-z][a-z0-9_]*"
     r"(?:api_key|secret|token|password|senha|credential|auth)"
     r"[a-z0-9_]*)$"
@@ -357,18 +364,27 @@ def _chave_de_segredo(chave: str) -> bool:
     # sozinhos seguem genericos (prosa/contagem).
     if segmentos[-1] in {"phrase", "frase"} and any(
         seg in {"seed", "recovery", "recuperacao", "pass", "backup",
-                "mnemonic", "mnemonico"}
+                "mnemonic", "mnemonico", "wallet", "carteira"}
         for seg in segmentos[:-1]
     ):
         return True
     if "seed" in segmentos and any(
         seg in {"private", "privada", "recovery", "recuperacao",
-                "backup", "master", "mnemonic", "mnemonico"}
+                "backup", "master", "mnemonic", "mnemonico",
+                "wallet", "carteira", "auth", "key"}
         for seg in segmentos
     ):
         return True
     if segmentos[-1] == "material" and any(
-        seg in _SEGMENTOS_SEGREDO or seg == "key"
+        seg in _SEGMENTOS_SEGREDO or seg in {"key", "signing",
+                "encryption", "auth", "credential", "wallet"}
+        for seg in segmentos[:-1]
+    ):
+        return True
+    # Digest de HMAC/assinatura e o valor da assinatura, nao
+    # metadado publico (hmac_digest, signature_digest; revisor).
+    if segmentos[-1] == "digest" and any(
+        seg in {"hmac", "signature", "assinatura", "mac", "auth"}
         for seg in segmentos[:-1]
     ):
         return True
@@ -400,6 +416,9 @@ def _chave_de_segredo(chave: str) -> bool:
                 "recovery", "recuperacao", "backup", "login", "pin",
                 "sms", "confirmation", "confirmacao", "reset",
                 "activation", "ativacao", "license", "licenca",
+                "authentication", "autenticacao", "authorization",
+                "autorizacao", "device", "dispositivo", "pairing",
+                "pareamento",
                 "invite", "convite", "factor", "fator", "one", "2fa",
                 "time"}
         for seg in segmentos[:-1]
@@ -426,7 +445,14 @@ def _chave_metadado_de_segredo(chave: str) -> bool:
     segmentos = [
         seg for seg in re.split(r"[_.,\s/\\-]", segmentada.lower()) if seg
     ]
-    if len(segmentos) < 2 or segmentos[-1] not in _SEGMENTOS_NAO_SEGREDO:
+    # Info/meta/detalhes de chave qualificada mascara igual
+    # (api_key_info, signing_key_info; revisor 08:05).
+    if len(segmentos) < 2 or segmentos[-1] not in (
+        _SEGMENTOS_NAO_SEGREDO
+        | {"info", "meta", "metadata", "metadados", "details",
+           "detail", "detalhes", "config", "settings", "options",
+           "properties", "attributes", "summary", "resumo"}
+    ):
         return False
     anteriores = segmentos[:-1]
     if anteriores == ["key"]:
@@ -644,9 +670,9 @@ def contar_padroes(texto: str) -> dict[str, int]:
             not (
                 len(separador.strip()) == 1
                 and (
-                    0x2190 <= ord(separador.strip()) <= 0x2BFF
-                    or 0x2200 <= ord(separador.strip()) <= 0x22FF
-                    or separador.strip() in "\u00ab\u00bb"
+                    0x00A1 <= ord(separador.strip()) <= 0x00BF
+                    or 0x2000 <= ord(separador.strip()) <= 0x2BFF
+                    or 0x1F000 <= ord(separador.strip()) <= 0x1FAFF
                 )
             )
             and separador.strip()
@@ -682,6 +708,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
         r"(?i)[A-Za-z_][A-Za-z0-9_.]*"
         r"\(\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*,\s*"
+        r"(?:[A-Za-z_][A-Za-z0-9_]*\s*=\s*)?"
         r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)",
         texto,
     )
@@ -693,7 +720,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
         ("authorization", valor)
         for valor in re.findall(
             r"(?i)\bauthorization\s*:\s*"
-            r"[A-Za-z][A-Za-z0-9_-]*"
+            r"[A-Za-z][A-Za-z0-9._+-]*"
             r"\s*[:=]?\s*(?:response\s*=\s*)?(\S+)",
             texto,
         )
@@ -737,7 +764,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
         r"|(?:[A-Za-z_][A-Za-z0-9_]*\.)+"
         r"([A-Za-z][A-Za-z0-9_.-]*))"
-        r"\s*(?:\|\||\?\?|\bor\b)\s*"
+        r"\s*(?:\|\||\?\?|\?:|\bor\b)\s*"
         r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
         texto,
     ):
@@ -778,14 +805,19 @@ def contar_padroes(texto: str) -> dict[str, int]:
     atribuicoes += re.findall(
         r"[?&#;]([A-Za-z][A-Za-z0-9_.-]*)=([^\s&#\"']+)", texto
     )
-    # Fallback ternario e a mesma atribuicao
-    atribuicoes += re.findall(
-        r"(?i)(?:getenv|environ\.get)\(\s*[\"']"
-        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
-        r"\s*(?:if\s+[^\n]*?\belse\b|\?:)\s*"
-        r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
-        texto,
-    )
+    # Fallback ternario e a mesma atribuicao; o Elvis generico
+    # acima ja alcanca getenv(...) ?: literal, sem duplicar.
+    atribuicoes += [
+        (m.group(1), m.group(2))
+        for m in re.finditer(
+            r"(?i)(?:getenv|environ\.get)\(\s*[\"']"
+            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
+            r"\s*(?:if\s+[^\n]*?\belse\b|\?:)\s*"
+            r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+            texto,
+        )
+        if (m.end(), m.group(2)) not in _fallback_vistos
+    ]
     # Chave comecando por digito (2fa_code) nao casa a atribuicao
     # comum, cuja chave comeca por letra para numero de linha nao
     # engolir a chave seguinte (produtor).
@@ -796,7 +828,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
     atribuicoes += re.findall(
         r"([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*"
         r"(?:''|\"\"|'[^'\n]{0,3}'|\"[^\"\n]{0,3}\")\.join"
-        r"\(\s*\[([^\]]*)\]\)",
+        r"\(\s*[\[(]([^\])]*)[\])]\)",
         texto,
     )
     for chave, valor in atribuicoes:
@@ -842,6 +874,15 @@ def contar_padroes(texto: str) -> dict[str, int]:
                 )
                 and not re.fullmatch(
                     r"\d{4}-\d{2}-\d{2}([T ].*)?", limpo
+                )
+                # Caminho de arquivo com digito/hifen e metadado
+                # legitimo, nao valor opaco (revisor 08:05).
+                and not (
+                    limpo.startswith(("/", "./", "../", "~/"))
+                    or (
+                        "/" in limpo
+                        and re.search(r"\.[A-Za-z]{2,4}$", limpo)
+                    )
                 )
             ):
                 contagens["atribuicao_nao_mascarada"] += 1
