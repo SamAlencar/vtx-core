@@ -322,6 +322,28 @@ Regressões estruturais e espelho sintético herança/rule/view nos
 mesmos testes Python/Vitest; sincronização em união sem reversão
 sobre a main do merge do PR #751 nesta revisão.
 
+Quarta correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho: view/materialized view
+dependente das tabelas `vtx_storage` (não só do Storage) lia com o
+dono da view fora do RLS; função `SECURITY DEFINER` fora das
+`vtx_storage_*` em `public`, citando `storage.objects`/`buckets`
+ou `vtx_storage_*` e executável pelo cliente (inclusive `proacl`
+nulo, execute para public), lia com o dono da função; tabela
+estrangeira em `public`/`storage` lia fora das políticas
+conferidas; `bucket_id`/`id` generated/identity derivava a
+igualdade do bucket; e papel alcançável dono da função de trigger
+das tabelas `vtx_storage` alterava linha fora do contrato.
+Fechados na mesma migração aditiva ainda não mesclada/aplicada,
+sem sobrebloquear as funções `vtx_storage_*` do contrato, função
+`SECURITY DEFINER` sem citação ao Storage/`vtx_storage` ou sem
+execute para o cliente, nem coluna comum. Regressões estruturais
+e espelho sintético nos mesmos testes Python/Vitest; `knowledge/INDEX.md`
+corrigido (três linhas repetidas da limpeza de órfãos substituíam
+confirmação confiável, URL assinada e camada SQL) e sincronização
+em união sem reversão sobre a main do merge do PR #764 nesta
+revisão (mestre só com a linha VTX-154 sobre a main nova, diário
+uma entrada `em andamento`, frequência em união).
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,

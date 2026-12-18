@@ -188,12 +188,20 @@ describe("endurecimento SQL VTX-154", () => {
       "ns.nspowner",
       "db.datdba",
       "else pol.qual is not null",
-      "herança, rule ou view fora do contrato",
+      "herança, rule, view ou tabela estrangeira",
       "inh.inhparent = c.oid or inh.inhrelid = c.oid",
       "r.rulename <> '_return'",
       "pg_catalog.pg_event_trigger",
       "et.evtowner",
       "t.tgfoid",
+      "a.attgenerated <> ''",
+      "a.attidentity <> ''",
+      "c.relkind = 'f'",
+      "função security definer fora do contrato",
+      "pr.prosecdef",
+      "pr.prosrc ilike '%storage.objects%'",
+      "acl.privilege_type = 'execute'",
+      "pr.proacl is null",
     ]) {
       expect(storage).toContain(trecho);
     }

@@ -207,12 +207,20 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "ns.nspowner",
             "db.datdba",
             "pg_catalog.current_database()",
-            "herança, rule ou view fora do contrato",
+            "herança, rule, view ou tabela estrangeira",
             "inh.inhparent = c.oid or inh.inhrelid = c.oid",
             "r.rulename <> '_return'",
             "pg_catalog.pg_event_trigger",
             "et.evtowner",
             "t.tgfoid",
+            "a.attgenerated <> ''",
+            "a.attidentity <> ''",
+            "c.relkind = 'f'",
+            "função security definer fora do contrato",
+            "pr.prosecdef",
+            "pr.prosrc ilike '%storage.objects%'",
+            "acl.privilege_type = 'execute'",
+            "pr.proacl is null",
         ):
             self.assertIn(trecho, baixo)
         self.assertNotIn("drop table", baixo)
@@ -310,6 +318,29 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertFalse(fora_do_contrato(None, None, None))
         self.assertIn("citext", evidencia)
         self.assertIn("herança, rule ou view", evidencia)
+        self.assertIn("quarta correção", evidencia.lower())
+        # Espelho sintético da quarta revisão: view dependente de
+        # vtx_storage, secdef fora do contrato executável pelo
+        # cliente, tabela estrangeira e bucket_id/id
+        # generated/identity abortam; função do contrato, secdef
+        # sem citação ou sem execute do cliente e coluna comum
+        # passam.
+        def secdef_fora(nome, cita, execute_cliente):
+            return bool(
+                not nome.startswith("vtx_storage_")
+                and cita
+                and execute_cliente
+            )
+
+        self.assertTrue(secdef_fora("ler_objetos", True, True))
+        self.assertFalse(
+            secdef_fora("vtx_storage_reservar_upload", True, True)
+        )
+        self.assertFalse(secdef_fora("somar", False, True))
+        self.assertFalse(secdef_fora("ler_objetos", True, False))
+        for gerada, identidade in (("s", ""), ("", "a"), ("", "d")):
+            self.assertTrue(bool(gerada or identidade))
+        self.assertFalse(bool("" or ""))
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

@@ -61,6 +61,20 @@
 -- do Storage ou de event trigger podia alterar linha/objeto fora
 -- do contrato (trigger interno do Storage com dono fora do
 -- cliente, como o de proteção, segue aceito). Tudo aborta abaixo.
+-- Quarta revisão independente deste PR (2026-12-18) reproduziu
+-- ainda: view/materialized view dependente das tabelas
+-- vtx_storage (não só do Storage) lia com o dono da view; função
+-- SECURITY DEFINER fora das vtx_storage_* em public, citando
+-- storage.objects/buckets ou vtx_storage_* e executável pelo
+-- cliente (inclusive proacl nulo, execute para public), lia fora
+-- do RLS com o dono da função; tabela estrangeira em
+-- public/storage lia fora das políticas conferidas; bucket_id/id
+-- generated/identity derivava a igualdade do bucket; e papel
+-- alcançável dono da função de trigger das tabelas vtx_storage
+-- alterava linha fora do contrato. Tudo aborta abaixo, sem
+-- sobrebloquear as funções vtx_storage_* do contrato nem função
+-- SECURITY DEFINER sem citação ao Storage/vtx_storage ou sem
+-- execute para o cliente.
 
 do $$
 declare
@@ -139,7 +153,11 @@ begin
      where n.nspname = 'storage'
        and ((c.relname = 'objects' and a.attname = 'bucket_id')
             or (c.relname = 'buckets' and a.attname = 'id'))
-       and pg_catalog.format_type(a.atttypid, a.atttypmod) <> 'text'
+       and (
+         pg_catalog.format_type(a.atttypid, a.atttypmod) <> 'text'
+         or a.attgenerated <> ''
+         or a.attidentity <> ''
+       )
   ) then
     raise exception 'storage.objects/buckets sem RLS ou com dono cliente fora do contrato';
   end if;
@@ -200,13 +218,25 @@ begin
       join pg_catalog.pg_namespace vn on vn.oid = v.relnamespace
       join pg_catalog.pg_class c on c.oid = d.refobjid
       join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-     where n.nspname = 'storage'
-       and c.relname in ('objects', 'buckets')
+     where (
+         (n.nspname = 'storage'
+          and c.relname in ('objects', 'buckets'))
+         or (n.nspname = 'public' and c.relname in (
+           'vtx_storage_projects', 'vtx_storage_project_members',
+           'vtx_storage_upload_reservations', 'vtx_storage_objects'
+         ))
+       )
        and v.relkind in ('v', 'm')
        and vn.nspname not in ('pg_catalog', 'information_schema')
+  ) or exists (
+    select 1
+      from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where c.relkind = 'f'
+       and n.nspname in ('public', 'storage')
   ) then
-    raise exception 'herança, rule ou view fora do contrato '
-      || 'nas tabelas do Storage/vtx_storage';
+    raise exception 'herança, rule, view ou tabela estrangeira '
+      || 'fora do contrato nas tabelas do Storage/vtx_storage';
   end if;
 
   -- Papel alcançável transitivamente com atributo administrativo
@@ -272,8 +302,16 @@ begin
              join pg_catalog.pg_class c on c.oid = t.tgrelid
              join pg_catalog.pg_namespace n on n.oid = c.relnamespace
              join pg_catalog.pg_proc pr on pr.oid = t.tgfoid
-            where n.nspname = 'storage'
-              and c.relname in ('objects', 'buckets')
+            where (
+                (n.nspname = 'storage'
+                 and c.relname in ('objects', 'buckets'))
+                or (n.nspname = 'public' and c.relname in (
+                  'vtx_storage_projects',
+                  'vtx_storage_project_members',
+                  'vtx_storage_upload_reservations',
+                  'vtx_storage_objects'
+                ))
+              )
               and not t.tgisinternal
          )
          or papel.oid in (
@@ -282,6 +320,54 @@ begin
        )
   ) then
     raise exception 'papel alcançável administrativo ou dono fora do contrato';
+  end if;
+
+  -- Função SECURITY DEFINER fora do contrato executável pelo
+  -- cliente: roda com o dono e ignora o RLS das tabelas citadas.
+  -- As vtx_storage_* do contrato e função sem citação ao
+  -- Storage/vtx_storage ou sem execute para o cliente passam.
+  if exists (
+    with recursive alcanca(member, roleid) as (
+      select member, roleid from pg_catalog.pg_auth_members
+      union
+      select a.member, am.roleid
+        from alcanca a
+        join pg_catalog.pg_auth_members am on am.member = a.roleid
+    ), alcancaveis as (
+      select oid from pg_catalog.pg_roles
+       where rolname in ('anon', 'authenticated')
+      union
+      select a.roleid
+        from alcanca a
+        join pg_catalog.pg_roles membro on membro.oid = a.member
+       where membro.rolname in ('anon', 'authenticated')
+    )
+    select 1
+      from pg_catalog.pg_proc pr
+      join pg_catalog.pg_namespace n on n.oid = pr.pronamespace
+     where n.nspname = 'public'
+       and pr.prosecdef
+       and pr.proname not like 'vtx\_storage\_%'
+       and (
+         pr.prosrc ilike '%storage.objects%'
+         or pr.prosrc ilike '%storage.buckets%'
+         or pr.prosrc ilike '%vtx_storage_%'
+       )
+       and (
+         pr.proacl is null
+         or exists (
+           select 1
+             from pg_catalog.aclexplode(pr.proacl) acl
+            where acl.privilege_type = 'EXECUTE'
+              and (
+                acl.grantee = 0
+                or acl.grantee in (select oid from alcancaveis)
+              )
+         )
+       )
+  ) then
+    raise exception 'função security definer fora do contrato '
+      || 'executável pelo cliente';
   end if;
 
   -- Filiação transitiva a papel administrativo ou ao backend:

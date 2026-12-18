@@ -899,11 +899,21 @@ tarefas:
       default/do Storage e papel alcançável administrativo ou
       dono; sem sobrebloquear with_check ausente herdando qual
       restrito.
+      Segunda revisão do PR #756 fechou ainda tipo citext/bpchar
+      em bucket_id/id, Storage particionado/com filha e papel
+      alcançável dono de schema/banco, na mesma migração.
       Terceira revisão do PR #756 fechou ainda herança nas
       tabelas vtx_storage e Storage como filha, rule de escrita,
       view dependente do Storage e papel alcançável dono de
       função de trigger do Storage ou de event trigger, na mesma
       migração; sincronização em união sobre a main do PR #751.
+      Quarta revisão do PR #756 fechou ainda view dependente das
+      tabelas vtx_storage, função SECURITY DEFINER fora do contrato
+      executável pelo cliente, tabela estrangeira em
+      public/storage, bucket_id/id generated/identity e dono
+      alcançável de função de trigger das tabelas vtx_storage, na
+      mesma migração; INDEX corrigido e sincronização em união
+      sobre a main do PR #764, sem reversão.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"
