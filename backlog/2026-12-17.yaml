@@ -931,6 +931,12 @@ tarefas:
       7836384566) tratando SQL dinâmico composto como opaco
       fail-closed, na mesma migração; sincronização em união
       sobre a main pós-#761, sem reversão.
+      Oitava revisão do PR #756 fechou ainda SQL dinâmico
+      parametrizado (EXECUTE p_sql, bloqueio do revisor
+      dedicado 7837100244) só aceitando execute de literal
+      estático, com dblink e função alcançável por chamada
+      privilegiada na mesma migração; sincronização em união
+      sobre a main pós-#771, sem reversão.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"

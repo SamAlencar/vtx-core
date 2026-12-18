@@ -246,7 +246,12 @@ inspeção textual dessas funções, com abortos fail-closed para
 SQL dinâmico opaco; sétima revisão fechou ainda fragmentação
 do nome em SQL dinâmico (`'stor' || 'age.objects'`, bloqueio
 do revisor dedicado, comentário 7836384566) tratando SQL
-dinâmico composto como opaco fail-closed.
+dinâmico composto como opaco fail-closed; oitava revisão
+fechou ainda SQL dinâmico parametrizado (`EXECUTE p_sql`,
+bloqueio do revisor dedicado, comentário 7837100244) só
+aceitando `execute` de literal estático, com `dblink` e
+função alcançável por chamada privilegiada na mesma
+conferência fail-closed.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

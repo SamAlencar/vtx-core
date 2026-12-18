@@ -226,6 +226,9 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "corpo_norm",
             "corpo_limpo ~ 'u&'",
             "corpo_limpo ~ '\\|\\|'",
+            "corpo_sem_literal",
+            "funcoes_alcancaveis",
+            "dblink(_exec)?",
             "pg_catalog.pg_depend",
             "d.objid = f.oid",
             "acl.privilege_type = 'execute'",
@@ -384,6 +387,30 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                 proconfig.startswith("search_path=")
                 and "storage" in proconfig
             )
+            sem_literal = re.sub(
+                r"\$\$.*?\$\$",
+                " ",
+                re.sub(
+                    r"\$([a-z_][a-z0-9_]*)\$.*?\$\1\$",
+                    " ",
+                    re.sub(r"'(?:[^']|'')*'", " ", limpo),
+                    flags=re.DOTALL,
+                ),
+                flags=re.DOTALL,
+            )
+            execute_opaco = bool(
+                re.search(
+                    r"\bexecute\b",
+                    re.sub(
+                        r"\bexecute\s*(?:\(\s*\))?\s*"
+                        r"(?:::[a-z_.]+)?\s*"
+                        r"(?:;|into\b|using\b|loop\b|:=)",
+                        " ",
+                        sem_literal + ";",
+                    ),
+                )
+                or re.search(r"\bdblink(_exec)?\s", colapsado)
+            )
             dinamico_opaco = bool(
                 re.search(r"\bexecute\b", colapsado)
                 and (
@@ -434,6 +461,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     )
                 )
                 or dinamico_opaco
+                or execute_opaco
                 or (
                     via_search_path
                     and re.search(
@@ -558,6 +586,56 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertFalse(cita_storage("return 'a' || 'b'"))
         self.assertIn("sexta correção", evidencia.lower())
         self.assertIn("sétima correção", evidencia.lower())
+        # Oitava revisão (bloqueio do revisor dedicado do
+        # ChatGPT, comentário 7837100244): SQL dinâmico
+        # parametrizado aborta fail-closed; literal estático,
+        # using e citação em literal passam. Auxiliar alcançável
+        # por chamada de função privilegiada executável pelo
+        # cliente conta, mesmo sem execute direto do cliente.
+        for corpo in (
+            "begin execute p_sql; end",
+            "execute v_sql",
+            "execute $1",
+            "execute (p_sql)",
+            "q := p_sql; execute q",
+            "execute get_sql()",
+            "for r in execute p_sql loop end loop",
+            "return query execute p_sql",
+            "select dblink(p_sql)",
+            "select dblink_exec(p_sql)",
+        ):
+            self.assertTrue(cita_storage(corpo), corpo)
+        for corpo in (
+            "execute 'select * from public.produtos'",
+            "execute 'select * from public.produtos' into v",
+            "execute 'select $1' using p_id",
+            "execute ('select 1');",
+            "execute $$select * from public.produtos$$",
+            "execute $q$select 1$q$ into v",
+            "for r in execute 'select 1' loop end loop",
+            "return 'execute p_sql'",
+            "raise notice 'execute'; return 1",
+        ):
+            self.assertFalse(cita_storage(corpo), corpo)
+
+        def alcancavel(chamadas, executaveis):
+            vistos = set(executaveis)
+            fila = list(executaveis)
+            while fila:
+                atual = fila.pop()
+                for alvo in chamadas.get(atual, ()):
+                    if alvo not in vistos:
+                        vistos.add(alvo)
+                        fila.append(alvo)
+            return vistos
+
+        grafo = {"wrapper": ("auxiliar",), "auxiliar": ("interno",)}
+        self.assertEqual(
+            alcancavel(grafo, ("wrapper",)),
+            {"wrapper", "auxiliar", "interno"},
+        )
+        self.assertNotIn("auxiliar", alcancavel(grafo, ()))
+        self.assertIn("oitava correção", evidencia.lower())
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

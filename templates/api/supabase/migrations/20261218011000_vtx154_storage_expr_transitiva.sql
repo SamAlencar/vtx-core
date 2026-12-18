@@ -121,6 +121,20 @@
 -- concat/concat_ws/format/array_to_string/string_agg/reverse
 -- aborta fail-closed, sem sobrebloquear `execute` de literal
 -- simples nem concatenação sem `execute`.
+-- Oitava revisão independente deste PR (2026-12-18, bloqueio do
+-- revisor dedicado do ChatGPT comentário 7837100244 na HEAD
+-- 2020d1aa) reproduziu ainda SQL dinâmico parametrizado:
+-- `EXECUTE p_sql` em função SECURITY DEFINER executável pelo
+-- cliente não contém marcador enumerado e o chamador controla o
+-- texto executado sob o dono. A conferência abaixo só aceita
+-- `execute` de literal estático (aspas simples ou dollar-quote,
+-- com into/using/loop); `execute` de variável, parâmetro ou
+-- expressão, `dblink`/`dblink_exec` e função alcançável por
+-- chamada a partir de SECURITY DEFINER executável pelo cliente
+-- (auxiliar SECURITY DEFINER ou INVOKER, que roda sob o dono da
+-- chamadora) abortam fail-closed, sem sobrebloquear literal
+-- estático com `using`, citação de `execute` em literal nem
+-- função comum sem chamada privilegiada.
 
 do $$
 declare
@@ -404,7 +418,10 @@ begin
   -- citando o Storage e SQL dinâmico opaco abortam fail-closed.
   -- As vtx_storage_* do contrato, função legítima sem
   -- dependência do Storage/vtx_storage, comentário comum,
-  -- execute comum e função sem execute para o cliente passam.
+  -- execute de literal estático e função sem execute para o
+  -- cliente nem chamada a partir de função privilegiada
+  -- executável pelo cliente passam. Execute de variável,
+  -- parâmetro ou expressão é opaco: só literal estático passa.
   if exists (
     with recursive alcanca(member, roleid) as (
       select member, roleid from pg_catalog.pg_auth_members
@@ -421,13 +438,24 @@ begin
         join pg_catalog.pg_roles membro on membro.oid = a.member
        where membro.rolname in ('anon', 'authenticated')
     ), candidatas as (
-      select oid, proacl, proconfig, corpo, corpo_limpo,
+      select oid, proname, prosecdef, proacl, proconfig, corpo,
+             corpo_limpo,
              regexp_replace(
                regexp_replace(corpo_limpo, '[^a-z0-9_.]+', ' ', 'g'),
                '\s*\.\s*', '.', 'g'
-             ) as corpo_norm
+             ) as corpo_norm,
+             regexp_replace(
+               regexp_replace(
+                 regexp_replace(
+                   corpo_limpo, '''([^'']|'''')*''', ' ', 'g'
+                 ),
+                 '\$([a-z_][a-z0-9_]*)\$.*?\$\1\$', ' ', 'gs'
+               ),
+               '\$\$.*?\$\$', ' ', 'gs'
+             ) as corpo_sem_literal
         from (
-          select pr.oid, pr.proacl, pr.proconfig,
+          select pr.oid, lower(pr.proname) as proname,
+                 pr.prosecdef, pr.proacl, pr.proconfig,
                  regexp_replace(
                    lower(pr.prosrc), '"', '', 'g'
                  ) as corpo,
@@ -444,13 +472,44 @@ begin
             join pg_catalog.pg_namespace n
               on n.oid = pr.pronamespace
            where n.nspname = 'public'
-             and pr.prosecdef
              and pr.proname not like 'vtx\_storage\_%'
         ) base
+    ), executaveis as (
+      select oid
+        from candidatas f
+       where f.prosecdef
+         and (
+           f.proacl is null
+           or exists (
+             select 1
+               from pg_catalog.aclexplode(f.proacl) acl
+              where acl.privilege_type = 'EXECUTE'
+                and (
+                  acl.grantee = 0
+                  or acl.grantee in (select oid from alcancaveis)
+                )
+           )
+         )
+    ), funcoes_alcancaveis as (
+      select oid from executaveis
+      union
+      select c.oid
+        from candidatas c
+        join funcoes_alcancaveis a on true
+        join candidatas chamadora on chamadora.oid = a.oid
+       where chamadora.oid <> c.oid
+         and chamadora.corpo_norm ~ (
+           '\y'
+           || regexp_replace(
+                c.proname, '([^a-z0-9_])', '\\\1', 'g'
+              )
+           || '\s'
+         )
     )
     select 1
       from candidatas f
-     where (
+     where f.oid in (select oid from funcoes_alcancaveis)
+       and (
          f.corpo ~ 'storage\s*\.\s*(objects|buckets)\y'
          or f.corpo ~ 'vtx_storage_'
          or f.corpo ~ '\y(from|join|into|update|table)\s+(only\s+)?(objects|buckets)\y'
@@ -478,6 +537,13 @@ begin
                   ~ '\y(concat|concat_ws|format|array_to_string|string_agg|reverse)\s'
            )
          )
+         or regexp_replace(
+              f.corpo_sem_literal || ';',
+              '\yexecute\s*(\(\s*\))?\s*(::[a-z_.]+)?\s*'
+              || '(;|into\y|using\y|loop\y|:=)',
+              ' ', 'g'
+            ) ~ '\yexecute\y'
+         or f.corpo_norm ~ '\ydblink(_exec)?\s'
          or (
            f.corpo ~ 'search_path'
            and f.corpo ~ '\y(objects|buckets)\y'
@@ -511,18 +577,6 @@ begin
                       'vtx_storage_upload_reservations',
                       'vtx_storage_objects'
                     ))
-              )
-         )
-       )
-       and (
-         f.proacl is null
-         or exists (
-           select 1
-             from pg_catalog.aclexplode(f.proacl) acl
-            where acl.privilege_type = 'EXECUTE'
-              and (
-                acl.grantee = 0
-                or acl.grantee in (select oid from alcancaveis)
               )
          )
        )

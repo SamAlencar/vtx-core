@@ -406,6 +406,30 @@ tabela e `vtx_storage_`, `concat`, `format` e variável montada
 antes do `execute`) nos mesmos testes Python/Vitest;
 sincronização em união sem reversão sobre a main pós-#761.
 
+Oitava correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, reconciliando o bloqueio
+do revisor dedicado do ChatGPT (comentário 7837100244, HEAD
+`2020d1aa`): SQL dinâmico parametrizado (`EXECUTE p_sql`) em
+função `SECURITY DEFINER` executável pelo cliente escapava,
+pois nenhum marcador enumerado aparece e o chamador controla o
+texto executado sob o dono. Reproduzido no espelho sintético
+(parâmetro, variável atribuída, `$1`, parênteses, função,
+`FOR ... IN EXECUTE` e `RETURN QUERY EXECUTE`) e fechado na
+mesma migração aditiva ainda não mesclada/aplicada: só
+`execute` de literal estático (aspas simples ou dollar-quote,
+com `into`/`using`/`loop`) passa; `execute` de variável,
+parâmetro ou expressão e `dblink`/`dblink_exec` abortam
+fail-closed, e função alcançável por chamada a partir de
+`SECURITY DEFINER` executável pelo cliente (auxiliar
+`SECURITY DEFINER` ou `INVOKER`, que roda sob o dono da
+chamadora) entra na mesma conferência. Sem sobrebloquear
+literal estático com `using`, citação de `execute` em literal
+nem função comum sem chamada privilegiada. Regressões
+estruturais e espelho sintético nos mesmos testes
+Python/Vitest; sincronização em união sem reversão sobre a
+main pós-#771 (mestre só a linha VTX-154, nota da VTX-172 da
+main restaurada, diário uma entrada, frequência em união).
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,
