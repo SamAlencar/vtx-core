@@ -488,6 +488,15 @@ tarefas:
       gate). Classe sensível (skill): etiqueta "precisa do
       Samuel", revisão independente na HEAD exata; produtor não
       revisa nem mescla.
+      Revisor independente em 2026-12-17: sondagem sintética
+      reproduziu grafias que escondiam o alvo do link da
+      conferência — texto com colchete escapado ou aninhado,
+      definição de referência com tabulação/quebra antes do
+      destino, em citação ou em item de lista, e HTML além de
+      a/img (iframe, srcset, form) — corrigidas no mesmo
+      contrato com regressões sintéticas, regra espelhada no
+      README e evidência atualizada, sem sobrebloquear link real,
+      nota de rodapé ou checklist. Restante inalterado acima.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"

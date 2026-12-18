@@ -95,6 +95,35 @@ evidência, reconciliação e registro de frequência já adotados.
 Nenhuma dependência nova, nenhum script novo, nenhuma receita
 nova e nenhum código copiado de fora do repositório.
 
+## Correção da revisão independente (follow-up nomeado)
+
+O PR #726 foi aprovado e mesclado pelo revisor paralelo (Tzu)
+na HEAD `59ccfa6f`, CI 22/22 verde, durante a sondagem deste
+revisor — nenhuma ação duplicada. As variantes abaixo, fora da
+HEAD mesclada, viram este follow-up nomeado, com revisão
+independente própria (o produtor do follow-up não revisa nem
+mescla). Sondagem sintética do revisor reproduziu grafias do mesmo
+mecanismo — link válido para o renderizador, invisível para a
+conferência — ainda aceitas na HEAD do produtor: texto com
+colchete escapado (`[a\]b](../fora.md)`) ou aninhado
+(`[a [b] c](../fora.md)`), definição de referência com tabulação
+ou quebra de linha antes do destino, em citação ou em item de
+lista, e HTML além de `a`/`img` (`iframe src`, `img srcset`,
+`form action`). Correção no mesmo contrato: o destino inline é
+conferido onde quer que `](` apareça; definição de referência
+falha fechada em qualquer dessas grafias (nota de rodapé
+`[^1]:` segue permitida, não é link); qualquer elemento HTML
+com atributo de destino (`href`, `src`, `srcset`, `action`,
+`formaction`, `poster`, `cite`, `data`, `background`,
+`longdesc`) falha. Regressões sintéticas no contrato; link
+relativo real, nota de rodapé, checklist e prosa com colchetes
+sem link seguem aceitos (sondagem local do revisor: 13 recusas e
+5 aceites legítimos; ruff indisponível local, suíte completa e
+lint na CI integral da HEAD final exata). Regra espelhada em
+`skills/README.md`; mestre/diário reconciliados sem apagar
+histórico e registro de frequência do revisor. Pendência nomeada
+inalterada abaixo.
+
 ## Limites nomeados (parcial)
 
 - Receita do checklist de revisão: aguarda VTX-078
