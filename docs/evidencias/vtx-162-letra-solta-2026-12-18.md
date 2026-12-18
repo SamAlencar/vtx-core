@@ -169,6 +169,14 @@ Ressincronização em união sem reversão sobre a main
 durante a revisão, arquivos do #756 preservados; CI integral
 regateado na HEAD final exata.
 
+Ressincronização em união sem reversão sobre a main
+`090ecc296febd9a38da6199e7f02304409b87f72` (merge do PR #776)
+durante a revisão, arquivos do #776 preservados; CI integral
+regateado na HEAD final exata. O comentário 7839183374 do
+revisor dedicado 2 do ChatGPT, aguardando CI integral na HEAD
+anterior sem bloqueador adicional, foi reconciliado sem duplicar
+veredito.
+
 ## Reconciliação e ROADMAP
 
 - `backlog/projeto.yaml`: só a linha da VTX-162; status
