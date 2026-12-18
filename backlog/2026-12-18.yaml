@@ -124,3 +124,13 @@ tarefas:
       :0 e id desmedido fechados no mesmo validador, sem
       sobre-bloquear NFS/CIFS/overlay/9p/autofs; parcial
       nomeada, pendências com Samuel inalteradas.
+      Segunda continuação da revisão (watchdog das 02:05,
+      HEAD ba9884e8 sobre a main 5497da97, CI 21/23 com
+      qualidade/ci-required vermelhos só no gitleaks
+      cross-branch): id de montagem 0, major:minor 0:0,
+      opcional em combinação/ordem que o kernel não emite e
+      chave de opção com borda de dígito/pontuação fechados
+      no mesmo validador, sem sobre-bloquear shared+master
+      nem master+propagate_from; sem veredito/merge, HEAD
+      final aguardando gitleaks. Parcial nomeada,
+      pendências com Samuel inalteradas.

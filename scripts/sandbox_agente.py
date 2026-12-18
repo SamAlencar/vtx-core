@@ -644,9 +644,12 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
     def opcoes_validas(campo: str) -> bool:
         # Opções e super-opções do kernel começam com rw/ro, sem
         # rw+ro contraditórios, sem chave repetida e sem valor
-        # vazio; forma fora disso é campo deslocado/forjado.
+        # vazio; chave do kernel começa com letra e não termina
+        # em pontuação. Forma fora disso é campo deslocado/forjado.
         if not re.fullmatch(
-            r"(rw|ro)(,[A-Za-z0-9_.-]+(=[^,]*)?)*", campo
+            r"(rw|ro)(,[A-Za-z_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?"
+            r"(=[^,]*)?)*",
+            campo,
         ) or not escape_valido(campo):
             return False
         partes = campo.split(",")
@@ -655,6 +658,36 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             not {"rw", "ro"} <= set(partes)
             and len(set(chaves)) == len(chaves)
             and all(not parte.endswith("=") for parte in partes)
+        )
+
+    def opcionais_validos(opcionais: list[str]) -> bool:
+        # O kernel emite os campos opcionais numa ordem só
+        # (shared, master, propagate_from, unbindable), sem
+        # repetir tipo; unbindable é exclusivo e propagate_from
+        # só aparece em montagem escrava (com master), embora
+        # shared e master possam coexistir. Combinação ou ordem
+        # fora disso é mountinfo forjado.
+        ordem = {
+            "shared": 0,
+            "master": 1,
+            "propagate_from": 2,
+            "unbindable": 3,
+        }
+        tipos = [op.split(":", 1)[0] for op in opcionais]
+        return (
+            all(
+                op == "unbindable"
+                or re.fullmatch(
+                    r"(shared|master|propagate_from):[1-9][0-9]{0,9}",
+                    op,
+                )
+                for op in opcionais
+            )
+            and [ordem[tipo] for tipo in tipos]
+            == sorted(ordem[tipo] for tipo in tipos)
+            and len(set(tipos)) == len(tipos)
+            and not ("unbindable" in tipos and len(tipos) > 1)
+            and ("propagate_from" not in tipos or "master" in tipos)
         )
 
     # surrogateescape: nome de ponto de montagem com bytes não UTF-8
@@ -697,6 +730,11 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             or not re.fullmatch(
                 r"(0|[1-9][0-9]{0,9}):(0|[1-9][0-9]{0,9})", campos[2]
             )
+            # Id de montagem do kernel nunca é 0 (como o grupo
+            # opcional ":0" já recusado) e major:minor 0:0 não é
+            # dispositivo nem anon dev de pseudo-sistema.
+            or campos[0] == "0"
+            or campos[2] == "0:0"
             or not opcoes_validas(campos[5])
             or campos[-4] != "-"
             # Tipo de sistema de arquivos do kernel é nome em
@@ -714,18 +752,9 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             )
             or not escape_valido(campos[-2])
             or not opcoes_validas(campos[-1])
-            # Campo opcional repetido do mesmo tipo não é emitido
-            # pelo kernel.
-            or len({op.split(":", 1)[0] for op in campos[6:-4]})
-            != len(campos[6:-4])
-            or any(
-                opcional != "unbindable"
-                and not re.fullmatch(
-                    r"(shared|master|propagate_from):[1-9][0-9]{0,9}",
-                    opcional,
-                )
-                for opcional in campos[6:-4]
-            )
+            # Campo opcional repetido, em combinação ou ordem que
+            # o kernel não emite também recusa.
+            or not opcionais_validos(campos[6:-4])
             or campos[0] in ids
         ):
             raise SandboxError(erro_montagem)

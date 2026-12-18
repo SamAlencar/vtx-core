@@ -103,6 +103,30 @@ o kernel os emite). Regressões sintéticas nos mesmos testes,
 suíte completa no CI. Frequência deste revisor registrada em
 união (282 registros na união com a main, ids únicos).
 
+Segunda continuação da revisão independente (rodada watchdog
+das 02:05, HEAD `ba9884e8` sobre a `main` `5497da97`
+reconferida, CI 21/23 nessa HEAD com `qualidade`/`ci-required`
+vermelhos só no gitleaks cross-branch, diagnosticador dedicado,
+sem enfraquecer o gitleaks; nenhum comentário ou review prévio,
+sem veredito duplicado): variantes do mesmo mecanismo
+reproduzidas só com sintético ainda passavam — id de montagem
+0, major:minor 0:0, campo opcional em combinação ou ordem que
+o kernel não emite (`unbindable` com `shared`/`master`,
+`propagate_from` sem `master`, ordem fora de
+shared/master/propagate_from/unbindable) e chave de opção ou
+super-opção começando com dígito/pontuação ou terminando em
+pontuação. Fechadas no mesmo validador fail-closed, sem
+sobre-bloquear propagação legítima (`shared` e `master`
+coexistindo, `master` com `propagate_from`, `unbindable`
+sozinho), chave legítima com dígito/sublinhado
+(`inode64`, `nr_inodes`) nem o mountinfo real do ambiente.
+Regressões sintéticas nos mesmos testes; ruff indisponível
+local declarado, suíte completa no CI. Frequência deste
+revisor registrada em união (283 registros, ids únicos). Sem
+veredito nem merge nesta rodada: a HEAD final aguarda o
+gitleaks sair dos refs e o revisor seguinte aguarda CI
+integral verde na HEAD final exata antes de dar veredito.
+
 ## Declaração de reuso
 
 Reaproveita o validador da cópia e o parser estrito de mountinfo

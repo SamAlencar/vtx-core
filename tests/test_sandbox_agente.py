@@ -735,6 +735,31 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw shared:0"
             b" - ext4 /dev/sintetico rw\n",
             b"99999999999 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw\n",
+            # Segunda continuação da revisão: id de montagem 0,
+            # major:minor 0:0, campo opcional em combinação ou
+            # ordem que o kernel não emite (unbindable exclusivo,
+            # propagate_from só com master, ordem canônica) e
+            # chave de opção começando com dígito/pontuação ou
+            # terminando em pontuação.
+            b"0 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:0 / /tmp/copia rw - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw unbindable shared:1"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw master:1 unbindable"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw propagate_from:1"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw shared:1 propagate_from:1"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw master:1 shared:2"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw propagate_from:1 master:1"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,123 - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,-foo - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,.foo - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,foo- - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw,foo.\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -772,6 +797,17 @@ class TestSandboxAgente(unittest.TestCase):
             b" rw,fd=30,pgrp=1,timeout=0,minproto=5,maxproto=5,direct\n"
             + b"11 1 0:5 / /proc/sys/fs/binfmt_misc rw,relatime"
             b" - binfmt_misc binfmt_misc rw\n"
+            # Propagação legítima do kernel sem sobrebloqueio:
+            # shared e master coexistem, propagate_from acompanha
+            # master e chave de opção com dígito/sublinhado vale.
+            + b"12 1 0:5 / /tmp/compartilhada rw shared:12 master:3"
+            b" - ext4 /dev/sintetico rw\n"
+            + b"13 1 0:5 / /tmp/escrava rw master:3 propagate_from:1"
+            b" - ext4 /dev/sintetico rw\n"
+            + b"14 1 0:5 / /tmp/ambas rw shared:14 master:3"
+            b" propagate_from:1 - ext4 /dev/sintetico rw\n"
+            + b"15 1 0:5 / /tmp/memoria rw,nosuid,nodev - tmpfs tmpfs"
+            b" rw,size=1024k,nr_inodes=1024,inode64\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
@@ -780,6 +816,10 @@ class TestSandboxAgente(unittest.TestCase):
         self.assertIn(Path("/proc/mascara"), pontos)
         self.assertIn(Path("/tmp/nfs"), pontos)
         self.assertIn(Path("/tmp/overlay"), pontos)
+        self.assertIn(Path("/tmp/compartilhada"), pontos)
+        self.assertIn(Path("/tmp/escrava"), pontos)
+        self.assertIn(Path("/tmp/ambas"), pontos)
+        self.assertIn(Path("/tmp/memoria"), pontos)
         # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
         if sys.platform.startswith("linux") and Path(
             "/proc/self/mountinfo"
