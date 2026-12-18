@@ -119,6 +119,28 @@ Suíte local do arquivo 16/16 em árvore simulada; `ruff`
 indisponível local, declarado — lint vale pelo CI na HEAD final
 exata.
 
+## Revisão independente (rodada das 04:35)
+
+Varredura limitada de variantes do mesmo mecanismo
+(opções/super-opções) sobre a HEAD despachada, só com
+sintético: o par contraditório `diratime,nodiratime` no
+mesmo campo ainda passava, em opções e em super-opções —
+é o eixo de atime de diretórios, análogo ao eixo
+`atime/noatime/relatime/strictatime` já fechado. Fechado
+neste PR no mesmo `opcoes_validas()`, com regressões
+sintéticas nos dois campos. Sem sobrebloqueio:
+`relatime,diratime`, `noatime,nodiratime`, eixo atime
+único com `nodiratime` e o mountinfo real do ambiente
+seguem aceitos. Variantes fora desta HEAD (pares de
+sistema de arquivos específico, ex.: `discard/nodiscard`,
+`barrier/nobarrier`, `hard/soft`) viram follow-up nomeado,
+sem esconder montagem: opções não decidem o ponto.
+Frequência do revisor desta rodada registrada
+(`2026-12-18-vtx-147-revisor-768-diratime`), 309 registros
+com IDs únicos. Declaração de reuso acima inalterada:
+mesmo validador, mesma suíte, guia, mestre/diário e
+instrumento de frequência; nenhum segundo parser.
+
 ## Parcial nomeada e limites de Samuel
 
 VTX-147 continua **em andamento** (parcial nomeada, não concluída).

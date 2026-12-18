@@ -170,6 +170,14 @@ tarefas:
       local em árvore simulada, ruff indisponível local
       declarado). Parcial nomeada, pendências com Samuel
       inalteradas.
+      Revisão independente (rodada das 04:35): par
+      contraditório diratime/nodiratime no mesmo campo
+      (opções e super-opções) reproduzido só com sintético
+      e fechado no mesmo validador, sem sobrebloquear
+      relatime,diratime, noatime,nodiratime nem o
+      mountinfo real; regressões sintéticas no mesmo
+      arquivo. Parcial nomeada, pendências com Samuel
+      inalteradas.
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"

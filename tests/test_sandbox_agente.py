@@ -812,6 +812,13 @@ class TestSandboxAgente(unittest.TestCase):
             b" - ext4 /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
             b" rw,sync,async\n",
+            # Revisão independente (rodada das 04:35): o eixo
+            # diratime/nodiratime também é contraditório no
+            # mesmo campo, em opções e em super-opções.
+            b"2 1 0:1 / /tmp/copia rw,diratime,nodiratime"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,diratime,nodiratime\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -881,6 +888,8 @@ class TestSandboxAgente(unittest.TestCase):
             b" - ext4 /dev/sintetico rw,discard=async\n"
             + b"21 1 0:5 / /tmp/strict rw,strictatime,nodiratime"
             b" - ext4 /dev/sintetico rw\n"
+            + b"22 1 0:5 / /tmp/diratime rw,relatime,diratime"
+            b" - ext4 /dev/sintetico rw,noatime,nodiratime\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
@@ -899,6 +908,7 @@ class TestSandboxAgente(unittest.TestCase):
         self.assertIn(Path("/tmp/atime"), pontos)
         self.assertIn(Path("/tmp/sync"), pontos)
         self.assertIn(Path("/tmp/strict"), pontos)
+        self.assertIn(Path("/tmp/diratime"), pontos)
         # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
         if sys.platform.startswith("linux") and Path(
             "/proc/self/mountinfo"

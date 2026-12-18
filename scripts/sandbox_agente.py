@@ -688,8 +688,9 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "unbindable",
         }
         # Pares que o kernel nunca emite juntos no mesmo campo;
-        # relatime/noatime/strictatime/atime são um eixo só
-        # (nodiratime é eixo separado e coexiste com qualquer um).
+        # relatime/noatime/strictatime/atime são um eixo só e
+        # diratime/nodiratime outro (nodiratime coexiste com
+        # qualquer eixo atime, mas nunca com diratime).
         pares_contraditorios = (
             {"rw", "ro"},
             {"suid", "nosuid"},
@@ -701,6 +702,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             {"iversion", "noiversion"},
             {"acl", "noacl"},
             {"user_xattr", "nouser_xattr"},
+            {"diratime", "nodiratime"},
         )
         conjunto = set(chaves)
         return (
