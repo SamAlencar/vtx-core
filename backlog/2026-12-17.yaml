@@ -573,6 +573,16 @@ tarefas:
       image() em CSS — fechados em follow-up nomeado no mesmo
       contrato, sem sobrebloquear details, gradiente nem
       atributo data-. Restante inalterado acima.
+      Produtor em 2026-12-18 sobre a main 6319f409 (avançando
+      durante a produção, sem tocar o escopo): sondagem
+      sintética reproduziu destino CSS em atributo de
+      apresentação SVG, SMIL mirando outro atributo de destino
+      ou com função de destino nos valores, base XML, src() em
+      CSS, meta de imagem/URL, handler e folha de estilo XML —
+      fechados no mesmo contrato, sem sobrebloquear apresentação
+      sem destino, SMIL de opacidade/transform, xml:lang, meta
+      de descrição/título nem atributo data-. Restante
+      inalterado acima.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"

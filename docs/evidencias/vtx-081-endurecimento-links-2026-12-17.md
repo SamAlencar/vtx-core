@@ -219,6 +219,37 @@ na CI integral da HEAD final exata). Regra espelhada em
 histórico e registro de frequência do revisor. Pendência
 nomeada inalterada abaixo.
 
+### Continuação do produtor (PR #744 mesclado)
+
+O PR #744 foi mesclado (merge `aaacb358`); a main vista ao
+despachar era `6319f409` e avançou durante a produção
+(`6200ab1b`, depois `c362200b`), sem tocar os arquivos deste
+escopo; mestre/diário/frequência em união sem reversão. Mestre e diário
+seguem com uma entrada `aguardando` e o ROADMAP lista a
+VTX-081 (item 32, 37 pendentes), sem duplicar o #744. Sondagem
+sintética do produtor reproduziu variantes do mesmo mecanismo
+ainda aceitas: destino CSS fora do `style`, em atributo de
+apresentação SVG (`fill`/`stroke`/`filter`/`clip-path`/
+`mask`/`marker-end`/`cursor` com `url()`, inclusive com escape
+CSS ou entidade HTML); animação SMIL mirando atributo de
+destino diferente de `href` (`src`, `poster`) ou com função de
+destino nos valores (`fill`/`style` com `url()`); base XML
+(`xml:base`) mudando a resolução do relativo; função CSS
+`src()` em elemento/atributo `style`; meta de imagem/URL com
+`content` (nas duas ordens de atributo); instrução de folha de
+estilo XML com `href`; e elemento/atributo `handler`. Correção
+no mesmo contrato, sem ampliar escopo: essas grafias falham
+fechado, sem sobrebloquear apresentação sem destino (cor,
+cursor comum, `filter`/`clip-path`/`mask` com `none`), SMIL de
+opacidade/transform, `xml:lang`, meta de descrição/título,
+título citando a grafia nem atributo `data-` (sondagem local do
+produtor: 23 recusas novas e 10 aceites legítimos novos, além
+de amostra das grafias anteriores; ruff indisponível local,
+suíte completa e lint na CI integral da HEAD final exata).
+Regra espelhada em `skills/README.md`; mestre/diário
+reconciliados sem apagar histórico e registro de frequência do
+produtor. Pendência nomeada inalterada abaixo.
+
 ## Limites nomeados (parcial)
 
 - Receita do checklist de revisão: aguarda VTX-078

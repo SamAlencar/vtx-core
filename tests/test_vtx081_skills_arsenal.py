@@ -42,7 +42,12 @@ aninhada, checklist e nota de rodapé) e destinos HTML/CSS
 menos comuns (``imagesrcset``, ``attributionsrc``,
 ``definitionURL``/``altimg`` do MathML, ``<style>`` com
 ``@import``/``url()`` e atributo ``style`` com ``url()``/
-``image-set()``).
+``image-set()``). A revisão do follow-up fechou destino em
+script inline, manipulador de evento, plugin/applet, SMIL
+mirando ``href`` e ``image()`` em CSS. O produtor da rodada
+seguinte fechou destino CSS em atributo de apresentação SVG,
+SMIL mirando outro atributo de destino, base XML, ``src()``
+em CSS, meta de imagem/URL, ``handler`` e folha de estilo XML.
 """
 from __future__ import annotations
 
@@ -211,6 +216,16 @@ _LINK_REFERENCIA = re.compile(
 # (import/fetch inline), manipulador de evento, destinos de
 # plugin/applet (``pluginspage``/``pluginurl``/``object`` e
 # ``value`` de ``param``) e animação SMIL mirando ``href``.
+# O mesmo destino CSS fora do ``style`` também falha: atributo
+# de apresentação SVG (``fill``/``stroke``/``filter``/
+# ``clip-path``/``mask``/``marker-*``/``cursor``) com função de
+# destino, SMIL mirando qualquer atributo de destino (não só
+# ``href``) ou com função de destino nos valores, base XML que
+# muda a resolução do relativo, ``src()`` em CSS, meta de
+# imagem/URL com ``content``, elemento/atributo ``handler`` e
+# instrução de folha de estilo XML com ``href``. Apresentação
+# sem destino (cor, cursor comum), SMIL de opacidade/transform,
+# ``xml:lang`` e meta de descrição seguem permitidos.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
@@ -224,14 +239,47 @@ _LINK_HTML = re.compile(
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/]on[a-z]+\s*="
     r"|<\s*param\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bvalue\s*="
-    r"|<\s*(?:animate|set)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\battributename\s*=\s*[\"']?\s*(?:xlink:)?href\b"
+    r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
+    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\battributename\s*=\s*[\"']?\s*"
+    r"(?:xlink:href|xml:base|href|src|poster|data|action"
+    r"|formaction|background|cite|longdesc|codebase|archive"
+    r"|classid|code|manifest|profile|dynsrc|lowsrc|usemap"
+    r"|srcdoc|icon|imagesrcset|attributionsrc|definitionurl"
+    r"|altimg|pluginspage|pluginurl|object|value)\b"
+    r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
+    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:values|to|from|by)\s*=\s*"
+    r"(?:\"[^\"]*(?:url|image-set|image|src)\s*\([^\"]*\""
+    r"|'[^']*(?:url|image-set|image|src)\s*\([^']*'"
+    r"|[^\s>\"']*?(?:url|image-set|image|src)\s*\([^\s>]*)"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\bstyle\s*=\s*(?:\"[^\"]*(?:url|image-set|image)\s*\([^\"]*\""
-    r"|'[^']*(?:url|image-set|image)\s*\([^']*'"
-    r"|[^\s>\"']*?(?:url|image-set|image)\s*\([^\s>]*)"
+    r"\bstyle\s*=\s*(?:\"[^\"]*(?:url|image-set|image|src)\s*\([^\"]*\""
+    r"|'[^']*(?:url|image-set|image|src)\s*\([^']*'"
+    r"|[^\s>\"']*?(?:url|image-set|image|src)\s*\([^\s>]*)"
+    r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"[\s/](?:fill|stroke|filter|clip-path|clip|mask-image|mask"
+    r"|marker-start|marker-mid|marker-end|marker|cursor)\s*=\s*"
+    r"(?:\"[^\"]*(?:url|image-set|image|src)\s*\([^\"]*\""
+    r"|'[^']*(?:url|image-set|image|src)\s*\([^']*'"
+    r"|[^\s>\"']*?(?:url|image-set|image|src)\s*\([^\s>]*)"
+    r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"[\s/](?:xml:base|handler)\s*="
+    r"|<\s*handler\b"
+    r"|<\?\s*xml-stylesheet\b"
+    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bhref\s*="
+    r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
+    r"(?:(?:og|twitter):[a-z:]*(?:image|url|video|audio|player)"
+    r"[a-z:]*|image|url|contenturl|embedurl|thumbnailurl)\b[\"']?"
+    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bcontent\s*="
+    r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\bcontent\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
+    r"(?:(?:og|twitter):[a-z:]*(?:image|url|video|audio|player)"
+    r"[a-z:]*|image|url|contenturl|embedurl|thumbnailurl)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
-    r"(?:(?!</style).)*?(?:@import|(?:url|image-set|image)\s*\())",
+    r"(?:(?!</style).)*?(?:@import|(?:url|image-set|image|src)\s*\())",
     re.IGNORECASE,
 )
 _AUTOLINK = re.compile(r"<[a-z][a-z0-9+.-]*:[^>\s]+>", re.IGNORECASE)
@@ -759,6 +807,34 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<svg><a><set attributeName="href" to="../fora"/></a></svg>\n',
             '<div style="background:image(\'../fora.png\')">x</div>\n',
             '<style>.a{background:image("../fora.png")}</style>\n',
+            '<svg><rect fill="url(../fora.svg)"/></svg>\n',
+            '<svg><rect stroke="url(../fora.svg)"/></svg>\n',
+            '<svg><rect filter="url(../fora.svg)"/></svg>\n',
+            '<svg><rect clip-path="url(../fora.svg)"/></svg>\n',
+            '<svg><rect mask="url(../fora.svg)"/></svg>\n',
+            '<svg><path marker-end="url(../fora.svg)"/></svg>\n',
+            '<svg><rect cursor="url(../fora.cur),auto"/></svg>\n',
+            '<svg><rect fill="u\\72l(../fora.svg)"/></svg>\n',
+            '<svg><rect fill="url&#40;../fora.svg)"/></svg>\n',
+            '<svg><image><set attributeName="src" '
+            'to="../fora.png"/></image></svg>\n',
+            '<svg><image><animate attributeName="src" '
+            'values="../fora.png"/></image></svg>\n',
+            '<svg><a><set attributeName="poster" '
+            'to="../fora.png"/></a></svg>\n',
+            '<svg><rect><animate attributeName="fill" '
+            'values="url(../fora.svg)"/></rect></svg>\n',
+            '<svg><rect><animate attributeName="style" '
+            'values="background:url(../fora.png)"/></rect></svg>\n',
+            '<svg xml:base="../fora/"><rect/></svg>\n',
+            '<div style="background:src(../fora.png)">x</div>\n',
+            '<style>@font-face{src:src(../fora.woff)}</style>\n',
+            '<meta property="og:image" content="../fora.png">\n',
+            '<meta content="../fora.png" property="og:image">\n',
+            '<meta name="twitter:image" content="../fora.png">\n',
+            '<?xml-stylesheet href="../fora.css"?>\n',
+            '<handler>location="../fora"</handler>\n',
+            '<listener event="click" handler="../fora"/>\n',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -778,6 +854,21 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<details data-onclick="exemplo">texto</details>\n',
             '<div style="background-image:'
             'linear-gradient(red,blue)">x</div>\n',
+            '<svg><rect fill="red" stroke="blue" '
+            'cursor="pointer"/></svg>\n',
+            '<svg><rect filter="none" clip-path="none" '
+            'mask="none"/></svg>\n',
+            '<svg><rect><animate attributeName="opacity" '
+            'values="0;1"/></rect></svg>\n',
+            '<svg><rect><animateTransform '
+            'attributeName="transform" type="rotate" '
+            'values="0;1"/></rect></svg>\n',
+            '<div xml:lang="pt-BR">x</div>\n',
+            '<meta name="description" content="texto">\n',
+            '<meta property="og:title" content="texto">\n',
+            '<details title="fill=url(exemplo)">x</details>\n',
+            '<details data-fill="url(exemplo)">x</details>\n',
+            '<details data-handler="exemplo">x</details>\n',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (

@@ -46,12 +46,15 @@ quem produz não aprova o próprio trabalho.
   ou em HTML/CSS (qualquer elemento com
   `href`/`src`/`srcset`/`action` e afins — inclusive
   `imagesrcset`, `attributionsrc` e destinos do MathML —,
-  após atributo entre aspas com `>`, meta refresh, elemento `style` com
-  `@import`/`url()`/`image()` e atributo `style` com
-  `url()`/`image-set()`/`image()`, inclusive sem aspas, com
-  entidade HTML ou escape CSS, destino escondido em elemento de
-  script ou manipulador de evento e destinos de plugin, applet
-  ou animação SMIL mirando o link) também falham; texto com
+  após atributo entre aspas com `>`, meta refresh ou de
+  imagem/URL, elemento `style` com
+  `@import`/`url()`/`image()`/`src()` e atributo `style` com
+  `url()`/`image-set()`/`image()`/`src()`, inclusive sem aspas, com
+  entidade HTML ou escape CSS, destino CSS em atributo de
+  apresentação SVG, base XML, destino escondido em elemento de
+  script, manipulador de evento ou `handler` e destinos de
+  plugin, applet, animação SMIL mirando atributo de destino ou
+  instrução de folha de estilo XML) também falham; texto com
   colchete escapado ou
   aninhado não esconde o alvo da conferência.
 - Saída e código de saída são a evidência: ferramenta ausente ou
