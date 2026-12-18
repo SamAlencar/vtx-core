@@ -124,3 +124,11 @@ tarefas:
       preservando VTX-172/VTX-227. Pendência nomeada inalterada,
       dono Samuel: VTX-094, semana de uso real e decisão
       continuar/pivotar.
+      Revisão do PR #757 na HEAD ce5c6444 (CI 20/22, vermelho só
+      qualidade/ci-required no gitleaks cross-branch, sem veredito
+      nem merge): variantes fora da HEAD mesclada do PR #28
+      (operador bullet, vírgula ideográfica/fullwidth, elipse,
+      contato {at}/<at>/[a t]/℀, small caps duplicando apelido)
+      em follow-up nomeado no vtx-acompanhamento PR #29, HEAD
+      71ce162c, CI 2/2 verde nessa HEAD exata, aguardando revisão
+      independente. Pendência VTX-094 inalterada, dono Samuel.

@@ -109,3 +109,37 @@ semana de uso real e decisão continuar/pivotar antes de
 cliente/repositório real. Sem A2 executada, custo, publicação,
 segredo, dado real ou pessoal, ou mudança administrativa; só
 sintético.
+
+## Revisão do PR #757 e follow-up nomeado (2026-12-18)
+
+Revisor corretor independente na HEAD
+`ce5c644407ce65caad2162c4a7827640e56423d1` sobre a main `5497da97`:
+sem comentários nem reviews prévios neste PR, diff só nos 5 arquivos
+do escopo, coerente com o PR #28 do `vtx-acompanhamento` já mesclado
+(HEAD `de6f61c0`, merge `47885042`, CI 2/2 verde), parcial nomeada
+`em andamento` preservada e pendência VTX-094 com Samuel. CI nesta
+HEAD 20/22, vermelho só `qualidade`/`ci-required` (gitleaks
+cross-branch, diagnosticador dedicado; gitleaks não enfraquecido) —
+sem veredito nem merge enquanto esse vermelho externo persistir.
+
+Sondagem de variantes só com sintético contra o gerador mesclado
+achou variantes do mesmo mecanismo fora da HEAD mesclada do PR #28:
+domínio com operador bullet (U+2219), vírgula ideográfica
+(U+3001)/fullwidth e elipse entre letras, contato ofuscado
+`{at}`/`<at>`/`[a t]`/`℀` (U+2100) de rótulo único e apelido em
+small caps duplicando o comum. Follow-up nomeado aberto para revisão
+independente no `vtx-acompanhamento` PR #29 (branch
+`vtx-097-followup-separador-small-caps`, HEAD
+`71ce162c28f00c79d9e8ef0f47b74837de09cbe6` sobre a main `47885042`,
+diff só 4 arquivos do escopo, CI 2/2 verde nessa HEAD exata
+incluindo `preview-and-generator-tests`; suíte local 27/27 com a
+biblioteca canônica, ruff indisponível local declarado), fechando as
+variantes no mesmo gerador sem sobrebloquear vírgula espaçada,
+apelido com versão nem `Projeto Arroba`. Produtor do follow-up não
+revisa nem mescla o próprio PR. Reuso: mesmo gerador, fixture
+sintética, biblioteca canônica `backlog_lib`, evidência/INDEX e
+workflows existentes; nenhum serviço, dependência ou dado novo.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
+real e decisão continuar/pivotar. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa; só sintético.
