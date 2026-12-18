@@ -72,3 +72,19 @@ na main (faixa com letra solta a/e, CEP com palavra em fronteira
 única ambígua com medida) ficam como follow-up nomeado, fora
 deste pacote. Declaração de reuso acima vale também para esta
 continuidade.
+
+## Correção do revisor corretor independente (rodada das 11:35)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes na HEAD despachada e fechou no mesmo
+validador: frase de duas ou mais palavras repetida idêntica entre
+os grupos de documento, cartão, telefone e IP, e palavra com
+vírgula espaçada repetida entre grupos reagrupados. Prosa com
+substantivos distintos por fronteira, dimensão com unidade, lista
+com vírgula espaçada, medida, data/hora e versão seguem aceitas
+(regressão sintética nova no teste contratual). Declaração de
+reuso acima vale também para esta correção; frequência do revisor
+registrada em união, mestre só a linha VTX-162, diário uma entrada
+`aguardando`, ROADMAP fora do diff/paridade no gate qualidade.
+Parcial nomeada e pendências inalteradas; só sintético, sem A2,
+captura, custo, publicação, segredo ou dado real/pessoal.

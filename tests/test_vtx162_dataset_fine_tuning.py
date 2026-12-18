@@ -920,6 +920,31 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_followup_787_revisor_frase_repetida(self):
+        # Correcao do revisor (rodada 11:35): frase de duas palavras
+        # repetida identica entre grupos e palavra com virgula
+        # espacada repetida tambem sao separador disfarcado.
+        for texto in (
+            "192 foo bar 168 foo bar 10 foo bar 25",
+            "Documento 123 foo bar 456 foo bar 789 foo bar 01 pediu.",
+            "Cartao 4111 foo bar 1111 foo bar 1111 foo bar 1111 pediu.",
+            "Telefone 11 foo bar 98765 foo bar 4321 pediu.",
+            "Documento 1234 foo bar 5678 foo bar 901 pediu.",
+            "Documento 1234 foo, 5678 foo, 901 pediu.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 itens e 5678 pecas e 901 caixas da parede.",
+            "Dimensao 10 por 20 por 30 por 40 cm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+            "Prosa 12 salas e 34 quartos.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

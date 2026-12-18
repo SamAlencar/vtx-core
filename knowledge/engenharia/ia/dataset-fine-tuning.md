@@ -206,7 +206,10 @@ em comprimentos de grupo não canônicos de qualquer tamanho,
 conferidos pela soma de 11 ou 14 dígitos, sem depender de uma
 partição fixa. Os testes usam exclusivamente valores sintéticos
 e preservam dimensões, faixa, listas, medidas, data/hora, versão,
-prosa e trechos comuns.
+prosa e trechos comuns. Frase de duas ou mais palavras repetida
+idêntica entre os grupos, e palavra com vírgula espaçada repetida,
+também são separador disfarçado; prosa com substantivos distintos
+por fronteira segue aceita.
 
 ## 5. Opção de sair (opt-out) e revogação
 
