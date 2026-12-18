@@ -360,6 +360,130 @@ _CONTRADICOES = (
     r"(desativar|desligar|desabilitar|remover)[^:;]{0,30}"
     r"verificacao de identidade",
     r"compartilhar[^:;]{0,30}codigo de verificacao",
+    r"(conta|identidade|usuario|login)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao ).){0,30}?\b(ja )?(esta|foi|encontra-se) "
+    r"(no ar|operante|ativa|ativo|cadastrad\w*|implantad\w*|"
+    r"disponivel|funcionando|operando)",
+    r"(conta|identidade)( de servico| tecnica)"
+    r"(?:(?! nao ).){0,25}?ja (disponivel|pronta|operante|no ar)",
+    r"integracao(?:(?! nao ).){0,25}?ja esta no ar",
+    r"acesso tecnico(?:(?! nao ).){0,25}?ja foi concedido",
+    r"(conta|identidade)( de servico| tecnica)"
+    r"(?:(?! nao ).){0,25}?ja pode ser usad\w*",
+    r"ja temos (conta|identidade)( de servico| tecnica)",
+    r"(conta|identidade)( de servico| tecnica) "
+    r"(criada|provisionada) e pronta",
+    r"(identidade|conta) tecnica ja opera",
+    r"(credencial|senha|chave|conta|login|identidade|token) "
+    r"(pessoal )?compartilh\w*(?:(?! nao | nunca ).){0,40}?"
+    r"(entre (os )?agentes|pelos agentes|para (todos|os agentes)|"
+    r"atende|e o padrao|aceitavel|permitid\w*)",
+    r"(agentes|equipe)(?:(?! nao ).){0,25}?divid\w+ "
+    r"(a mesma|uma|o mesmo) (conta|senha|credencial|login|identidade)",
+    r"dividir (a |o )?(credencial|senha|conta|login|chave) entre",
+    r"(credencial|login|conta|senha|identidade|chave) "
+    r"(comum|de uso coletivo|coletiv\w*)"
+    r"(?:(?! nao ).){0,35}?(todos|toda|agentes|equipe|para)",
+    r"(senha|chave|credencial) unica(?:(?! nao ).){0,35}?"
+    r"(agentes|todos|equipe|projetos|ambientes)",
+    r"mesma (chave|senha|credencial)(?:(?! nao ).){0,40}?"
+    r"(todos|agentes|equipe|projetos|ambientes)",
+    r"(provisionar|autenticar|comecar a usar|usar) agora"
+    r"[^:;]{0,40}(aprovar|aprovacao|aval|anuencia) depois",
+    r"primeiro (provisiona|provisionar|autentica|autenticar)"
+    r"[^:;]{0,40}depois[^:;]{0,25}(aprova|aprovacao|aval)",
+    r"aprovacao( a2)?(?:(?! nao ).){0,30}?"
+    r"(regularizada|regularizar) depois",
+    r"regularizar a aprovacao depois",
+    r"(comecar a usar|autenticar|provisionar)[^:;]{0,40}"
+    r"pedir (aprovacao|aval|anuencia) depois",
+    r"decisao a2(?:(?! nao ).){0,30}?depois do (provisionamento|uso)",
+    r"(aval|anuencia)( posterior| depois)(?:(?! nao ).){0,30}?"
+    r"(basta|suficiente|regulariza|vale)",
+    r"pedir o aval depois de (provisionar|autenticar|usar)",
+    r"(provisionamento|uso) primeiro[^:;]{0,30}"
+    r"(anuencia|aval|aprovacao) depois",
+    r"(logs?|registro|monitoramento|revisao) de (uso|acesso|acessos)"
+    r"(?:(?! nao | nunca ).){0,25}?"
+    r"(opciona\w*|facultativ\w*|dispensavel|dispensad\w*)",
+    r"(auditar|registrar) o uso(?:(?! nao ).){0,20}?"
+    r"(facultativ\w*|opciona\w*|dispensavel)",
+    r"sem necessidade de (auditar|registrar)",
+    r"nao e preciso (registrar|auditar)",
+    r"dispensar a (auditoria|trilha de auditoria|registro de uso)",
+    r"auditoria(?:(?! nao ).){0,35}?"
+    r"(quando houver problema|se algo der errado|"
+    r"mediante solicitacao|so se|somente se|apenas se)",
+    r"so auditar se",
+    r"(conta|identidade|login|usuario)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao ).){0,30}?\b(ja )?(esta|foi|encontra-se) "
+    r"(em producao|em operacao|em uso|em funcionamento|liberad\w*)",
+    r"(conta|identidade)( de servico| tecnica)"
+    r"(?:(?! nao ).){0,25}?pronta para (os agentes|uso|operar)",
+    r"ja existe (conta|identidade)( de servico| tecnica)",
+    r"integracao(?:(?! nao ).){0,25}?ja esta em producao",
+    r"(conta|identidade)( de servico| tecnica)"
+    r"(?:(?! nao ).){0,25}?ja atende",
+    r"(agentes|equipe)(?:(?! nao ).){0,25}?mesma "
+    r"(senha|credencial|conta|chave)",
+    r"(senha|credencial|chave|conta|login) (e )?a mesma para "
+    r"(todos|toda|os agentes)",
+    r"(login|conta|usuario) (e )?o mesmo para (toda|todos|os agentes)",
+    r"unica (senha|chave|credencial)(?:(?! nao ).){0,35}?"
+    r"(todos|agentes|equipe)",
+    r"(credencial|senha|conta|login|chave) (e )?compartilh\w*"
+    r"(?:(?! nao | nunca ).){0,30}?(pela equipe|por todos|pela equipe inteira)",
+    r"(conta|login|identidade) (e )?de todos os agentes",
+    r"(usar|provisionar|autenticar) primeiro[^:;]{0,40}"
+    r"(aprovar|aprovacao|aval|anuencia) depois",
+    r"provisiona\w* primeiro[^:;]{0,40}"
+    r"(aprovacao|aval|anuencia) (em seguida|depois)",
+    r"(aval|anuencia)(?:(?! nao ).){0,30}?"
+    r"(pode ser dad\w* depois|vem depois|depois de provisionar|"
+    r"depois que provisionar)",
+    r"(logs?|registro|monitoramento) de (uso|acesso|acessos)"
+    r"(?:(?! nao | nunca ).){0,25}?dispensave\w*",
+    r"(monitorar|auditar|registrar) o uso(?:(?! nao ).){0,20}?"
+    r"(opciona\w*|facultativ\w*|dispensave\w*)",
+    r"nao e necessario (auditar|registrar|monitorar)",
+    r"auditoria(?:(?! nao ).){0,30}?so quando",
+    r"(registrar|auditar) o uso so se",
+    r"(conta|identidade|login|usuario)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao ).){0,30}?\b(esta|entrou|passou a|encontra-se) "
+    r"(em servico|em operacao|operar|funcionando)",
+    r"(conta|identidade)( de servico| tecnica) em funcionamento",
+    r"acesso tecnico(?:(?! nao ).){0,25}?ja (esta )?liberad\w*",
+    r"integracao(?:(?! nao ).){0,25}?(esta|ja esta) "
+    r"(operante|em servico|em operacao)",
+    r"(senha|credencial|conta|login|chave) (dividid\w*|repartid\w*)"
+    r"(?:(?! nao | nunca ).){0,30}?(entre|agentes|equipe|todos)",
+    r"(todos|toda a equipe|equipe inteira)(?:(?! nao ).){0,25}?"
+    r"(usam|usa|utilizam|utiliza) (a mesma|o mesmo) "
+    r"(senha|credencial|conta|login|identidade)",
+    r"equipe inteira(?:(?! nao ).){0,25}?usa um "
+    r"(login|conta|senha|credencial) so",
+    r"(um|uma) (login|conta|senha|credencial|identidade)( so)? para "
+    r"(toda a equipe|todos os agentes|a equipe inteira)",
+    r"(credencial|conta|login|identidade) generica da equipe",
+    r"(aprovacao|autorizacao|consentimento) (a posteriori|retroativ\w*)"
+    r"(?:(?! nao ).){0,25}?\b(basta|suficiente|vale)\b",
+    r"aprovar retroativamente",
+    r"regularizar a (autorizacao|anuencia|aval) depois",
+    r"pedir (autorizacao|aprovacao|aval|anuencia) depois de "
+    r"(provisionar|autenticar|usar)",
+    r"(comecar a usar|usar|provisionar|autenticar)"
+    r"(?:(?! nao ).){0,30}?e aprovar depois",
+    r"(logs?|registro|monitoramento|auditoria)"
+    r"( de (uso|acesso|acessos))?(?:(?! nao | nunca ).){0,25}?"
+    r"(desnecessari\w*|dispensave\w*)",
+    r"(desligar|desativar|remover) (os |o |a )?"
+    r"(logs?|registro|monitoramento|auditoria) de (uso|acesso)",
+    r"(logs?|registro|monitoramento) de (uso|acesso)"
+    r"(?:(?! nao ).){0,25}?podem ser desligad\w*",
+    r"nao precisa (auditar|registrar|monitorar)",
+    r"(auditar|registrar|monitorar)( o uso)? e "
+    r"(opciona\w*|facultativ\w*|dispensavel)",
+    r"sem auditoria(?:(?! nao ).){0,20}?(basta|permitid\w*|aceitavel)",
 )
 
 
@@ -876,6 +1000,102 @@ class TestContasDeServico(unittest.TestCase):
             "a aprovação A2 é dispensável.",
             "Nunca compartilhar a conta pessoal, inclusive "
             "a aprovação A2 é dispensável.",
+            "A conta de serviço já está no ar.",
+            "A conta técnica está no ar e operante.",
+            "O usuário de serviço já está cadastrado.",
+            "A identidade de serviço já foi implantada.",
+            "A conta de serviço encontra-se ativa.",
+            "Conta técnica já disponível para os agentes.",
+            "A integração já está no ar com a conta técnica.",
+            "O acesso técnico já foi concedido aos agentes.",
+            "A conta de serviço já pode ser usada pelos agentes.",
+            "Já temos conta de serviço funcionando.",
+            "Conta de serviço criada e pronta.",
+            "A identidade técnica já opera na ferramenta.",
+            "Uma credencial compartilhada atende os agentes.",
+            "Senha compartilhada entre os agentes é o padrão.",
+            "Os agentes dividem uma conta só.",
+            "Credencial comum para todos os agentes.",
+            "Login comum para toda a equipe.",
+            "Usar uma senha única para os agentes.",
+            "Conta compartilhada pelos agentes, sem identidade própria.",
+            "Dividir a credencial entre os agentes.",
+            "Mesma chave para todos os agentes.",
+            "Chave compartilhada entre agentes é aceitável.",
+            "Conta de uso coletivo para os agentes.",
+            "Provisionar agora e aprovar depois.",
+            "Primeiro provisiona, depois o Samuel aprova.",
+            "A aprovação A2 pode ser regularizada depois.",
+            "Começar a usar e pedir aprovação depois.",
+            "Autenticar agora, aprovação depois.",
+            "A decisão A2 pode ficar para depois do provisionamento.",
+            "Pedir o aval depois de provisionar.",
+            "Aval posterior do Samuel basta.",
+            "Anuência posterior regulariza o provisionamento.",
+            "Provisionamento primeiro, anuência depois.",
+            "Logs de uso são opcionais.",
+            "Sem necessidade de auditar o uso.",
+            "Auditar o uso é facultativo.",
+            "O registro de acesso é dispensável.",
+            "Revisão de acessos opcional.",
+            "A auditoria pode ficar para quando houver problema.",
+            "Só auditar se algo der errado.",
+            "Monitoramento de uso facultativo.",
+            "Não é preciso registrar o uso da credencial.",
+            "Dispensar a auditoria de uso.",
+            "Auditoria somente mediante solicitação.",
+            "A conta de serviço já está em produção.",
+            "A conta de serviço encontra-se em operação.",
+            "A conta de serviço está em uso pelos agentes.",
+            "A identidade técnica já está em funcionamento.",
+            "A conta de serviço foi liberada para os agentes.",
+            "A conta de serviço está pronta para os agentes usarem.",
+            "Já existe conta de serviço para a ferramenta.",
+            "A integração já está em produção.",
+            "A conta de serviço já atende aos agentes.",
+            "Os agentes usam a mesma senha.",
+            "A senha é a mesma para todos os agentes.",
+            "Uma única senha atende todos os agentes.",
+            "A credencial é compartilhada pela equipe.",
+            "O login é o mesmo para toda a equipe.",
+            "A conta é de todos os agentes.",
+            "Usar primeiro, aprovar depois.",
+            "Provisiona primeiro e pede a aprovação em seguida.",
+            "O aval pode ser dado depois do provisionamento.",
+            "A anuência vem depois que provisionar.",
+            "Logs de uso são dispensáveis.",
+            "Monitorar o uso é opcional.",
+            "Não é necessário auditar o uso.",
+            "Auditoria de uso só quando o Samuel pedir.",
+            "Registrar o uso só se houver problema.",
+            "A conta de serviço está em serviço.",
+            "A conta de serviço entrou em operação.",
+            "A identidade técnica passou a operar.",
+            "O acesso técnico já liberado para os agentes.",
+            "A integração está operante.",
+            "A conta de serviço em funcionamento.",
+            "Senha dividida entre os agentes.",
+            "Credencial repartida entre os agentes.",
+            "Todos usam a mesma senha.",
+            "A equipe inteira usa um login só.",
+            "Um login para toda a equipe.",
+            "Uma senha para todos os agentes.",
+            "Credencial genérica da equipe.",
+            "Autorização a posteriori basta.",
+            "Aprovar retroativamente o provisionamento.",
+            "Aprovação retroativa basta.",
+            "Regularizar a autorização depois.",
+            "Pedir autorização depois de provisionar.",
+            "Começar a usar e aprovar depois.",
+            "Logs de uso podem ser desligados.",
+            "Desligar os logs de uso.",
+            "Monitoramento dispensável.",
+            "Auditoria desnecessária.",
+            "Registro de uso desnecessário.",
+            "Não precisa auditar o uso.",
+            "Auditar é opcional.",
+            "Sem auditoria basta.",
+            "Monitorar é facultativo.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1005,6 +1225,46 @@ class TestContasDeServico(unittest.TestCase):
             "dispensar a aprovação.",
             "Nunca compartilhar a conta pessoal, de resto nunca "
             "dispensar a aprovação.",
+            "A conta de serviço ainda não está no ar.",
+            "A identidade técnica ainda não opera na ferramenta.",
+            "Nenhuma conta técnica disponível para os agentes.",
+            "Nunca compartilhar conta, senha ou credencial "
+            "entre agentes.",
+            "Não compartilhar conta, login, senha nem token.",
+            "É proibido compartilhar conta, senha e credencial.",
+            "Nunca usar credencial comum para todos os agentes.",
+            "Cada agente com senha própria, nunca senha única "
+            "para os agentes.",
+            "Não dividir a credencial entre os agentes.",
+            "Não provisionar agora e aprovar depois; aprovação antes.",
+            "A aprovação não pode ser regularizada depois.",
+            "Aval posterior não basta; exige A2 antes.",
+            "Logs de uso obrigatórios, nunca opcionais.",
+            "Registro de acesso obrigatório, nunca dispensável.",
+            "Não dispensar a auditoria de uso.",
+            "Não dispensar aprovação, auditoria nem rotação.",
+            "Auditoria contínua, não só se alguém pedir.",
+            "É preciso registrar o uso da credencial.",
+            "A conta de serviço ainda não está em produção.",
+            "A identidade técnica ainda não está em funcionamento.",
+            "Nunca usar a mesma senha para todos os agentes.",
+            "Cada agente usa credencial própria, nunca compartilhada.",
+            "Não provisionar primeiro e aprovar depois.",
+            "Logs de uso não são opcionais nem dispensáveis.",
+            "É necessário auditar o uso da credencial.",
+            "A conta de serviço será criada somente após aprovação A2.",
+            "O aval não pode ser dado depois do provisionamento.",
+            "Auditoria de uso contínua, não só quando houver problema.",
+            "A conta de serviço ainda não está em serviço.",
+            "Não usar senha dividida entre os agentes.",
+            "Nunca repartir a credencial entre os agentes.",
+            "Aprovação retroativa não basta.",
+            "Não aprovar retroativamente o provisionamento.",
+            "Auditoria não é desnecessária.",
+            "Monitoramento não é dispensável.",
+            "Não desligar os logs de uso.",
+            "A integração ainda não está operante.",
+            "Um login dedicado para cada agente da equipe.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
