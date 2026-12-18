@@ -245,6 +245,18 @@ tarefas:
       nomeada aguardando preservada, etiqueta precisa do
       Samuel, trava não ativada, pendência do Samuel (A2 com
       VTX-250/VTX-227) inalterada.
+      Follow-up sintético após o PR #790: autor/produtor usando
+      segunda conta, login alternativo ou identidade paralela para
+      aprovar, conta revisora controlada pelo autor e mesma pessoa
+      usando dois logins fechados no mesmo contrato; controles
+      mantêm negação explícita e plano futuro sem sobrebloqueio.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-172-followup-conta-secundaria-2026-12-18.md.
+      Parcial nomeada aguardando, etiqueta precisa do Samuel e
+      pendência A2/identidade distinta inalteradas; nada
+      administrativo ativado. Rota GitHub API, sem clone; testes e
+      lint locais não executados, CI obrigatório na HEAD exata.
+      Correção do revisor corretor do PR #799 (rodada das 12:05): CI vermelho corrigido (cláusula inglesa de conta secundária) e variantes do mesmo mecanismo fechadas só com sintético, sincronização em união sem reversão sobre a main pós-#795; etiqueta precisa do Samuel aplicada. Parcial nomeada aguardando preservada; nada administrativo ativado.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -786,6 +798,7 @@ tarefas:
       Revisão corretora independente do PR #789 (rodada watchdog das 12:05): HEAD 79757c6e sobre a main pós-#795, CI 22/22 verde, veredito anterior em HEAD superada reconciliado sem duplicar; escapes sintéticos de TLDs válidos, esquemas e palavras-chave de credencial restantes fechados no mesmo contrato sem sobrebloquear nota legítima; evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
       Follow-up do produtor pós-#789 (rodada watchdog das 12:05, main a253d106 merge do #789, sem PR VTX-187 aberto reconfirmado pela API): escapes sintéticos restantes (TLDs/ccTLDs, esquemas de banco/armazenamento/aplicativo e palavras-chave de contato/documento) fechados no mesmo contrato sem sobrebloquear nota legítima; evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
       Revisão corretora independente do PR #802 (rodada watchdog das 12:05): HEAD e4f0854d sobre a main a253d106, atrás 0, 0 comentários/reviews; escapes sintéticos de TLDs geográficos/ccTLDs, esquemas e palavras-chave restantes fechados no mesmo contrato sem sobrebloquear nota legítima; evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
+      Revisão corretora independente do PR #802 (redespacho rodada watchdog das 12:35): HEAD despachada 12ab35ce sobre a main a253d106, CI 22/22 verde, etiqueta precisa do Samuel, 0 comentários/reviews, main avançada pelo merge do #799; escapes sintéticos de TLDs, esquemas e palavras-chave restantes fechados no mesmo contrato sem sobrebloquear nota legítima; sincronização em união sem reversão sobre a main atual, evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
 
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"

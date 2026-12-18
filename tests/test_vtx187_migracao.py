@@ -131,6 +131,12 @@ NOTA_SENSIVEL = re.compile(
     r"|endpoint|hostname|salt|doi|isbn|issn"
     r"|account[\s_-]?name|defaultendpointsprotocol"
     r"|shared[\s_-]?access[\s_-]?signature"
+    r"|matricula|prontuario|jwt|certificado|certificate|keystore"
+    r"|truststore|orcid|linha[\s_-]digitavel|boleto"
+    r"|c[oó]digo[\s_-]de[\s_-]barras"
+    r"|(?:tenant|customer|subscription|workspace|project|user"
+    r"|account|org)[\s_-]?id"
+    r"|senhas?[\s_-](?:do|da|de)[\s_-]\w+"
     r"|(?:postgres(?:ql)?|mysql|sqlite|rabbitmq|elasticsearch|supabase"
     r"|firebase|storage|bucket)[\s_-]?(?:url|uri|name)"
     r"|s3[\s_-]?bucket|phone[\s_-]?number|mobile[\s_-]?number"
@@ -191,6 +197,11 @@ NOTA_SENSIVEL = re.compile(
     r"|market|itms-apps|zoomus|webex|gotomeeting|ringcentral"
     r"|evernote|onenote|bear|omnifocus|todoist|safari-extension"
     r"|edge|brave|opera|firefox|minio|ceph)://\S"
+    r"|(?:wa|fb|instagram|twitter|linkedin|tiktok|youtube|twitch"
+    r"|reddit|sublime|vivaldi|arc|zmq|zeromq|rabbitmq|scylla"
+    r"|tigergraph|daytime|echo|chargen)://\S"
+    r"|(?:ms-word|ms-excel|ms-powerpoint|ms-outlook|ms-teams"
+    r"|bitcoin-cash):\S"
     # Domínio com ponto espaçado dos dois lados; exigir os dois espaços
     # não sobrebloqueia fim de frase ("documentação. Com destino...").
     r"|\b[\w-]+(?:\.|\s+\.\s+)(?:com|net|org|io|dev|invalid|br|xyz|app"
@@ -254,7 +265,9 @@ NOTA_SENSIVEL = re.compile(
     r"|corsica|bzh|alsace|cancerresearch|abogado"
     r"|id|ph|pk|th|vn|my|no|lt|lv|ee|hr|sk|si|bg|ba|mk|al|ge|am"
     r"|az|kz|uz|by|lu|mt|cy|is|li|mc|ad|sm|va|gi|je|gg|im|fo|gl"
-    r"|ky|bm|bs|bb|jm|tt|do|pr|pa|cr|gt|hn|ni|sv|cu)"
+    r"|ky|bm|bs|bb|jm|tt|do|pr|pa|cr|gt|hn|ni|sv|cu"
+    r"|wtf|ing|meme|esq|box|bot|car|scot|wales|cymru|koeln"
+    r"|tienda|viajes|vuelos|ltda|sarl|inc|xxx|eat|new)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br|museum|info|biz|gov|edu)\b",
@@ -1441,6 +1454,102 @@ class TestVtx187Migracao(unittest.TestCase):
             "nota sobre signal: mensageiro do documento",
             "nota sobre edge: navegador do documento",
             "nota sobre idea: ferramenta do documento",
+            "documentacao interna aguardando destino privado",
+        ):
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            self._assert_esquema_exato(alterado)
+
+    def test_revisao_802_redespacho_rejeita_variantes_restantes(self):
+        # Redespacho do revisor corretor do PR #802 (rodada
+        # watchdog 12:35), só sintético: TLDs, esquemas e
+        # palavras-chave restantes escapavam da HEAD despachada
+        # 12ab35ce; fechados no mesmo contrato.
+        recusadas = (
+            "ver exemplo.wtf depois",
+            "ver exemplo.ing depois",
+            "ver exemplo.meme depois",
+            "ver exemplo.esq depois",
+            "ver exemplo.box depois",
+            "ver exemplo.bot depois",
+            "ver exemplo.car depois",
+            "ver exemplo.scot depois",
+            "ver exemplo.wales depois",
+            "ver exemplo.cymru depois",
+            "ver exemplo.koeln depois",
+            "ver exemplo.tienda depois",
+            "ver exemplo.viajes depois",
+            "ver exemplo.vuelos depois",
+            "ver exemplo.ltda depois",
+            "ver exemplo.sarl depois",
+            "ver exemplo.inc depois",
+            "ver exemplo.xxx depois",
+            "ver exemplo.eat depois",
+            "ver exemplo.new depois",
+            "ver wa://exemplo depois",
+            "ver fb://exemplo depois",
+            "ver instagram://exemplo depois",
+            "ver twitter://exemplo depois",
+            "ver linkedin://exemplo depois",
+            "ver tiktok://exemplo depois",
+            "ver youtube://exemplo depois",
+            "ver twitch://exemplo depois",
+            "ver reddit://exemplo depois",
+            "ver sublime://exemplo depois",
+            "ver vivaldi://exemplo depois",
+            "ver arc://exemplo depois",
+            "ver zmq://exemplo depois",
+            "ver zeromq://exemplo depois",
+            "ver rabbitmq://exemplo depois",
+            "ver scylla://exemplo depois",
+            "ver tigergraph://exemplo depois",
+            "ver daytime://exemplo depois",
+            "ver echo://exemplo depois",
+            "ver chargen://exemplo depois",
+            "ver ms-word:exemplo depois",
+            "ver ms-excel:exemplo depois",
+            "ver ms-powerpoint:exemplo depois",
+            "ver ms-outlook:exemplo depois",
+            "ver ms-teams:exemplo depois",
+            "ver bitcoin-cash:exemplo depois",
+            "matricula: exemplo123",
+            "prontuario: exemplo123",
+            "tenant_id: exemplo123",
+            "customer_id: exemplo123",
+            "subscription_id: exemplo123",
+            "workspace_id: exemplo123",
+            "project_id: exemplo123",
+            "user_id: exemplo123",
+            "account_id: exemplo123",
+            "org_id: exemplo123",
+            "jwt: exemplo123",
+            "certificado: exemplo123",
+            "certificate: exemplo123",
+            "keystore: exemplo123",
+            "truststore: exemplo123",
+            "orcid: exemplo123",
+            "linha digitavel: exemplo123",
+            "codigo de barras: exemplo123",
+            "boleto: exemplo123",
+            "senha do wifi: exemplo123",
+            "senha da rede: exemplo123",
+        )
+        for nota in recusadas:
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            with self.assertRaises(AssertionError, msg=nota):
+                self._assert_esquema_exato(alterado)
+        for nota in (
+            "nota sobre caixa e robo sem destino",
+            "nota sobre carro e viagem sem destino",
+            "nota sobre rede social sem perfil",
+            "matricula sem valor na nota interna",
+            "projeto sem identificador na nota interna",
+            "certificado sem valor na nota interna",
+            "boleto sem numero na nota interna",
+            "senha do documento interno sem valor",
+            "arquivo exemplo.so e exemplo.in revisados",
+            "dados exemplo.json e exemplo.yaml revisados",
             "documentacao interna aguardando destino privado",
         ):
             alterado = deepcopy(self.manifesto)
