@@ -506,7 +506,7 @@ aceitas (18 do pacote e 8 do revisor); contrato 11/11 local em
 declarado, lint e suíte completa no CI. Sincronização em união sem
 reversão sobre a main pós-#772 (arquivos e modos preservados,
 `.gitleaksignore` em união, mestre só a nota da VTX-292, diário uma
-entrada `em andamento`, frequência em união 413 registros ids
+entrada `em andamento`, frequência em união 416 registros ids
 únicos, ROADMAP fora do diff/paridade no gate qualidade).
 Declaração de reuso: mesmo normalizador, varredura por cláusula,
 guia, evidência, mestre, diário, INDEX e registro de frequência;
