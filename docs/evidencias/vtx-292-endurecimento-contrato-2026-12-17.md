@@ -328,6 +328,31 @@ Pendência nomeada inalterada, dono Samuel: aprovar ferramenta
 concreta (A2) e provisionamento/teste autorizado com evidência
 sanitizada — nada executado.
 
+Segunda correção do revisor independente do PR #779 (rodada
+watchdog das 08:05 de 2026-12-18, parcial nomeada preservada, só
+sintético): sondagem limitada de variantes do mesmo mecanismo
+reproduziu escapes da HEAD `c0bc4885` — conta de serviço em
+serviço, entrou em operação, identidade que passou a operar,
+acesso técnico já liberado, integração operante e conta em
+funcionamento; senha dividida e credencial repartida entre
+agentes, todos usando a mesma senha, equipe inteira com um login
+só, um login/senha para toda a equipe/todos os agentes e
+credencial genérica da equipe; autorização a posteriori e
+aprovação retroativa bastando, aprovar retroativamente,
+regularizar a autorização depois, pedir autorização depois de
+provisionar e começar a usar e aprovar depois; logs desligáveis
+ou desligados, monitoramento dispensável, auditoria/registro
+desnecessários, não precisar auditar, auditar/monitorar
+opcional/facultativo e sem auditoria bastando — fechadas no mesmo
+contrato sem sobrebloquear prosa negada (28 mutações novas
+recusadas, 10 frases legítimas novas aceitas; contrato local,
+ruff indisponível local declarado, lint no CI), sincronização em
+união sem reversão sobre a main `552aa35e` pós-#756 (arquivos do
+#756 preservados, frequência em união). Pendência nomeada
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento/teste autorizado com evidência sanitizada — nada
+executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação

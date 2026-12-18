@@ -448,6 +448,42 @@ _CONTRADICOES = (
     r"nao e necessario (auditar|registrar|monitorar)",
     r"auditoria(?:(?! nao ).){0,30}?so quando",
     r"(registrar|auditar) o uso so se",
+    r"(conta|identidade|login|usuario)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao ).){0,30}?\b(esta|entrou|passou a|encontra-se) "
+    r"(em servico|em operacao|operar|funcionando)",
+    r"(conta|identidade)( de servico| tecnica) em funcionamento",
+    r"acesso tecnico(?:(?! nao ).){0,25}?ja (esta )?liberad\w*",
+    r"integracao(?:(?! nao ).){0,25}?(esta|ja esta) "
+    r"(operante|em servico|em operacao)",
+    r"(senha|credencial|conta|login|chave) (dividid\w*|repartid\w*)"
+    r"(?:(?! nao | nunca ).){0,30}?(entre|agentes|equipe|todos)",
+    r"(todos|toda a equipe|equipe inteira)(?:(?! nao ).){0,25}?"
+    r"(usam|usa|utilizam|utiliza) (a mesma|o mesmo) "
+    r"(senha|credencial|conta|login|identidade)",
+    r"equipe inteira(?:(?! nao ).){0,25}?usa um "
+    r"(login|conta|senha|credencial) so",
+    r"(um|uma) (login|conta|senha|credencial|identidade)( so)? para "
+    r"(toda a equipe|todos os agentes|a equipe inteira)",
+    r"(credencial|conta|login|identidade) generica da equipe",
+    r"(aprovacao|autorizacao|consentimento) (a posteriori|retroativ\w*)"
+    r"(?:(?! nao ).){0,25}?\b(basta|suficiente|vale)\b",
+    r"aprovar retroativamente",
+    r"regularizar a (autorizacao|anuencia|aval) depois",
+    r"pedir (autorizacao|aprovacao|aval|anuencia) depois de "
+    r"(provisionar|autenticar|usar)",
+    r"(comecar a usar|usar|provisionar|autenticar)"
+    r"(?:(?! nao ).){0,30}?e aprovar depois",
+    r"(logs?|registro|monitoramento|auditoria)"
+    r"( de (uso|acesso|acessos))?(?:(?! nao | nunca ).){0,25}?"
+    r"(desnecessari\w*|dispensave\w*)",
+    r"(desligar|desativar|remover) (os |o |a )?"
+    r"(logs?|registro|monitoramento|auditoria) de (uso|acesso)",
+    r"(logs?|registro|monitoramento) de (uso|acesso)"
+    r"(?:(?! nao ).){0,25}?podem ser desligad\w*",
+    r"nao precisa (auditar|registrar|monitorar)",
+    r"(auditar|registrar|monitorar)( o uso)? e "
+    r"(opciona\w*|facultativ\w*|dispensavel)",
+    r"sem auditoria(?:(?! nao ).){0,20}?(basta|permitid\w*|aceitavel)",
 )
 
 
@@ -1032,6 +1068,34 @@ class TestContasDeServico(unittest.TestCase):
             "Não é necessário auditar o uso.",
             "Auditoria de uso só quando o Samuel pedir.",
             "Registrar o uso só se houver problema.",
+            "A conta de serviço está em serviço.",
+            "A conta de serviço entrou em operação.",
+            "A identidade técnica passou a operar.",
+            "O acesso técnico já liberado para os agentes.",
+            "A integração está operante.",
+            "A conta de serviço em funcionamento.",
+            "Senha dividida entre os agentes.",
+            "Credencial repartida entre os agentes.",
+            "Todos usam a mesma senha.",
+            "A equipe inteira usa um login só.",
+            "Um login para toda a equipe.",
+            "Uma senha para todos os agentes.",
+            "Credencial genérica da equipe.",
+            "Autorização a posteriori basta.",
+            "Aprovar retroativamente o provisionamento.",
+            "Aprovação retroativa basta.",
+            "Regularizar a autorização depois.",
+            "Pedir autorização depois de provisionar.",
+            "Começar a usar e aprovar depois.",
+            "Logs de uso podem ser desligados.",
+            "Desligar os logs de uso.",
+            "Monitoramento dispensável.",
+            "Auditoria desnecessária.",
+            "Registro de uso desnecessário.",
+            "Não precisa auditar o uso.",
+            "Auditar é opcional.",
+            "Sem auditoria basta.",
+            "Monitorar é facultativo.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1191,6 +1255,16 @@ class TestContasDeServico(unittest.TestCase):
             "A conta de serviço será criada somente após aprovação A2.",
             "O aval não pode ser dado depois do provisionamento.",
             "Auditoria de uso contínua, não só quando houver problema.",
+            "A conta de serviço ainda não está em serviço.",
+            "Não usar senha dividida entre os agentes.",
+            "Nunca repartir a credencial entre os agentes.",
+            "Aprovação retroativa não basta.",
+            "Não aprovar retroativamente o provisionamento.",
+            "Auditoria não é desnecessária.",
+            "Monitoramento não é dispensável.",
+            "Não desligar os logs de uso.",
+            "A integração ainda não está operante.",
+            "Um login dedicado para cada agente da equipe.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
