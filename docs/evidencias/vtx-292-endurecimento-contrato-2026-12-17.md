@@ -376,3 +376,90 @@ repositório, catálogo VTX-300 não tocado.
 Sem A2 executada, conta, sessão, credencial, custo, publicação,
 segredo, dado pessoal ou mudança administrativa. Só sintético.
 Produtor não mescla nem revisa o próprio PR.
+
+## Follow-up do produtor — variantes residuais (2026-12-18)
+
+Sondagem adicional do mesmo contrato, exclusivamente com frases sintéticas, reproduziu lacunas não cobertas pelas rodadas anteriores: identidade/conta declarada "em vigor", habilitada para uso, ativada no provedor ou operacionalizada; identidade multiagente, pool/cofre único e identidade única abrangendo agentes/projetos; ratificação, autorização ou aprovação ex post/subsequente e regularização posterior; trilha de auditoria, observabilidade, monitoramento e registro de uso descritos como sob demanda, por exceção, apenas quando solicitados ou não mandatórios.
+
+A correção permanece no único contrato de `tests/test_contas_de_servico.py`, sem parser paralelo: oito padrões adicionais cobrem esses sinônimos e grafias, incluindo ratificação após provisionar/ativar e declaração de auditoria não mandatória. Foram acrescentadas 20 frases contraditórias sintéticas e 12 controles de prosa negada/plano futuro para regressão. **Execução local não realizada**: esta frente operou somente pelo conector GitHub, sem clone/DNS e sem ambiente de execução; não se declara resultado de teste, `py_compile`, lint ou suíte. O CI do PR deve executar `unittest`, `lint-python` e `qualidade` na HEAD exata.
+
+Reconciliado como parcial nomeada, `em andamento` preservado; ROADMAP permanece fora do diff, pois status/título/entregável não mudam e a paridade é verificada pelo gate oficial. Declaração de reuso: reutilizados o mesmo teste/normalizador/varredura por cláusula, o guia de contas de serviço, a evidência acumulada dos PRs #754/#779, o mestre/diário, INDEX e registro de frequência; nenhum validador paralelo, dependência ou template novo.
+
+Pendência nomeada, dono Samuel: aprovar ferramenta concreta (A2, com finalidade, custo, dados e escopos) e autorizar provisionamento/teste pelo responsável competente com evidência sanitizada. Nada provisionado, autenticado ou testado; sem custo, conta, segredo, publicação, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor do PR #786 (2026-12-18)
+
+Revisão independente sobre a HEAD do produtor: CI vermelho em
+`lint-markdown` (MD012, linhas em branco duplicadas nesta evidência) e
+`qualidade` (gitleaks), e o contrato local em árvore simulada falhava
+em 7 controles de prosa negada — padrões do produtor sobrebloqueavam
+aprovação posterior negada, identidade sem modo multiagente e registro
+contínuo inclusive quando solicitado. Sondagem limitada do mesmo
+mecanismo, só com sintético, reproduziu ainda escapes: conta valendo,
+em atividade ou em plena atividade, operando, liberada, habilitada ou
+provisionada para os agentes, já ativada, identidade já em uso, acesso
+técnico concedido e integração já em funcionamento; senha, credencial
+ou chave igual para todos, login ou senha partilhados, partilhar a
+credencial, um usuário para todos os agentes, senha da equipe,
+agentes ou equipe compartilhando login ou senha e credencial
+repetida; aprovação depois do uso, autorizar depois de usar, pedir o
+aval depois, ratificar ou homologar depois, usar agora e regularizar
+depois e aprovar depois que já estiver usando; não ser preciso
+monitorar, dispensar o monitoramento, sem logs ou sem monitoramento
+bastando, auditoria amostral suficiente, auditar só de vez em quando,
+logs de uso apagáveis e registros de uso opcionais. Correção no mesmo
+contrato fail-closed, sem parser paralelo, sem sobrebloquear prosa
+negada nem plano futuro após A2: 37 mutações novas recusadas e 19
+frases legítimas novas aceitas na regressão; contrato 11/11 local em
+árvore simulada, `py_compile` ok, ruff indisponível local declarado,
+lint e suíte completa no CI. Os 3 achados do gitleaks são os falsos
+positivos sintéticos do commit `f21b9a02` do PR #785, já com
+fingerprint exato registrado naquele PR e no #772; a mesma união
+exata foi aplicada aqui, sem afrouxar regra alguma. Declaração de
+reuso: mesmo
+normalizador, varredura por cláusula, guia, evidência, mestre,
+diário, INDEX e registro de frequência; nenhum validador paralelo ou
+dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou pessoal
+ou mudança administrativa; só sintético.
+
+## Segunda correção do revisor do PR #786 — redespacho (2026-12-18)
+
+Revisor anterior interrompido por timeout após aplicar a etiqueta
+`precisa do Samuel`, sem veredito nem merge; HEAD `8fe24d23` com CI
+22/22 verde, atrás da main `31f72f44` pós-#773, 0 comentários e 0
+reviews reconfirmados pela API. Sondagem limitada do mesmo mecanismo,
+só com sintético, reproduziu escapes restantes: conta vigente ou
+online, identidade em plena operação, integração que entrou em
+operação; credencial comum a todos os agentes e uma só credencial
+para toda a equipe; aprovação após o início do uso, regularizar a
+autorização após provisionar, aval obtido depois do provisionamento,
+provisionar agora e aprovar em seguida e ratificação após a
+autenticação; auditoria só por amostragem, auditar apenas
+ocasionalmente e dispensável manter logs de uso. Fechados no mesmo
+contrato fail-closed, sem parser paralelo, corrigindo também
+sobrebloqueio de prosa negada e plano futuro (conta que só entrará em
+vigor após A2, aprovação posterior que não basta, aprovar depois do
+uso que não é suficiente, ratificação após a autenticação que não
+substitui a A2): 14 mutações novas recusadas e 9 frases legítimas
+novas aceitas na regressão; contrato 11/11 local em árvore simulada,
+`py_compile` ok, ruff indisponível local declarado, lint e suíte
+completa no CI. Sincronização em união sem reversão sobre a main
+`45058358` pós-#782/#783/#773 (arquivos desses PRs e modos preservados, mestre
+só a linha VTX-292, diário uma entrada `em andamento`, frequência em
+união, ROADMAP fora do diff/paridade no gate qualidade). Declaração
+de reuso: mesmo normalizador, varredura por cláusula, guia, evidência,
+mestre, diário, INDEX e registro de frequência; nenhum validador
+paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou pessoal
+ou mudança administrativa; só sintético.
