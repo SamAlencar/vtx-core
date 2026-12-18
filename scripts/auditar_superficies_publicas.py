@@ -87,11 +87,15 @@ PADROES = {
         # Cerca de sublinhado/mais/barra e a mesma grafia
         # (___BEGIN PRIVATE KEY___, +++BEGIN PRIVATE KEY+++,
         # ///BEGIN PRIVATE KEY///; revisor rodada 13:50).
-        r"(?i)[-*=#~_+/]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
+        # Cerca de ponto/dois-pontos/barra vertical/aroba e a
+        # mesma grafia (...BEGIN PRIVATE KEY...,
+        # :::BEGIN PRIVATE KEY:::, |||BEGIN PRIVATE KEY|||,
+        # @@@BEGIN PRIVATE KEY@@@; revisor rodada 14:20).
+        r"(?i)[-*=#~_+/.:|@]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
         r"[A-Z\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]*PRIVATE"
         r"[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+KEY"
         r"(?:[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+BLOCK)?"
-        r"[-*=#~_+/]{3,}"
+        r"[-*=#~_+/.:|@]{3,}"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -156,7 +160,7 @@ PADROES = {
 # composta, a mais comum em log/config, passava sem contagem.
 ATRIBUICAO = re.compile(
     r"""(?ix)
-    ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\/-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\/-]*)*)["']?
+    ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\&/,-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\&/,-]*)*)["']?
     (\s*(?:<==>|<=>|!==|==>|-+>>|=>>|<<|>>|<=|>=|<>|=~|~~|:::|::=|::|\.\.\.|\.\.|<->|<--|=:|=>|:=|===|==|!=|\+=|\?\?=|\|\|=|&&=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~\u21e2\u279d\u2243]
           |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|]
           |[\u00a1-\u00bf\u2000-\u2bff\U0001f000-\U0001faff])\s*
@@ -186,7 +190,7 @@ _SEGMENTOS_SEGREDO = frozenset(
      "pwd", "passcode", "pin", "otp", "totp",
      # Sinônimo em português e esquema como chave de atribuição
      # (bearer=valor, basic=valor) são o mesmo mecanismo (revisor).
-     "segredo", "segredos", "secreto", "secreta", "credenciais",
+     "segredo", "segredos", "secreto", "secreta", "credenciais", "cred",
      "autenticacao", "bearer", "basic", "auth",
      # Assinatura/assertion e mnemonico sao a propria credencial
      # (x-signature, hmac_signature, client_assertion; produtor).
@@ -379,6 +383,10 @@ _PLURAIS = {
     # Plural de codigo de uso unico e a mesma credencial
     # (totps, otps; revisor rodada 13:50).
     "totps": "totp", "otps": "otp",
+    # Plural abreviado e a mesma credencial (pwds, creds,
+    # auths, bearers; revisor rodada 14:20).
+    "pwds": "pwd", "creds": "cred", "auths": "auth",
+    "bearers": "bearer",
 }
 
 
@@ -407,7 +415,7 @@ def _chave_de_segredo(chave: str) -> bool:
                           "5": "s", "7": "t", "@": "a", "$": "s"})
     segmentos_brutos = _normalizar_segmentos([
         s
-        for s in re.split(r"[_.,\s/\\|;:·•-]", segmentada.lower()) if s
+        for s in re.split(r"[_.,\s/\\|;:·•&,-]", segmentada.lower()) if s
     ])
     segmentos = [s.translate(leet) for s in segmentos_brutos]
     # Copula da prosa ("api_key e valor") nao e parte da chave.
@@ -551,6 +559,14 @@ def _chave_de_segredo(chave: str) -> bool:
         # api_key_shadow, api_key_north; revisor rodada 13:50).
         "red", "black", "white", "third", "fourth", "canary",
         "shadow", "north", "south", "east", "west",
+        # Cor/ordinal/ambiente/estado restantes sao a mesma
+        # rotacao (api_key_yellow, api_key_fifth,
+        # api_key_preview, api_key_standby, api_key_vault;
+        # revisor rodada 14:20).
+        "yellow", "purple", "orange", "pink", "gray", "grey",
+        "fifth", "tenth", "preview", "trial", "demo", "internal",
+        "external", "standby", "mirror", "replica", "vault",
+        "hot", "cold", "warm", "dead",
     }
     for i in range(len(segmentos) - 2):
         if segmentos[i] in _QUALIFICADORES_KEY and (
@@ -575,7 +591,7 @@ def _chave_metadado_de_segredo(chave: str) -> bool:
     segmentada = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", chave)
     segmentos = _normalizar_segmentos([
         seg
-        for seg in re.split(r"[_.,\s/\\|;:·•-]", segmentada.lower())
+        for seg in re.split(r"[_.,\s/\\|;:·•&,-]", segmentada.lower())
         if seg
     ])
     # Info/meta/detalhes de chave qualificada mascara igual
@@ -951,7 +967,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
             # Separador _/-/= e colchete/parentese colado e o
             # mesmo Digest (username=exemplo_response=valor,
             # username=exemplo<response=valor; revisor 13:50).
-            r"[\s,;|&/+#:\\~*%!?.^$§_\-=<>()\[\]{}]"
+            r"[\s,;|&/+#:\\~*%!?.^$§_\-=<>()\[\]{}@\"]"
             r"response\s*=\s*\"?([^\"\s,]+)",
             texto,
         )
@@ -988,7 +1004,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
         # Parenteses duplos e segmento opcional apos a chave sao
         # a mesma referencia (((config?.api_key)) ?? literal,
         # config?.api_key?.valor ?? literal; revisor 13:50).
-        r"(?:\?\.[A-Za-z][A-Za-z0-9_.-]*)?\)?\)?"
+        r"(?:\?\.(?:[A-Za-z][A-Za-z0-9_.-]*|\[\d+\]))?\)?\)?"
         r"\s*(?:\|\||\?\?|\?:|\bor\b)\s*"
         r"(\"[^\"]*\"|'[^']*'|`[^`]*`|§[^§]*§)",
         texto,

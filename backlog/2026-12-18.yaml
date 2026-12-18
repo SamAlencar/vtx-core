@@ -951,8 +951,8 @@ tarefas:
       da evidência do PR #804, SHA público da main na mesma linha
       da palavra sourcegraph), fingerprints exatos dessa nota e união
       dos do revisor do #804 (inclusive
-      cross-branch VTX-081/VTX-227) (inclusive
-    cross-branch VTX-081/VTX-227) no .gitleaksignore sem afrouxar regra. Sondagem limitada só
+      cross-branch VTX-081/VTX-227) no .gitleaksignore sem
+      afrouxar regra. Sondagem limitada só
       sintética fechou no mesmo auditor sem duplicar: rotação
       cor/ordinal/canary/shadow/direção e ano com letra, plural
       totps/otps, Digest com separador _/-/= e colchete/parêntese,
@@ -969,6 +969,31 @@ tarefas:
       lacuna nunca zero, escopo logs/artefatos). Só sintético; sem
       A2 executada, custo, publicação, segredo, dado real ou pessoal
       nem mudança administrativa.
+      Revisão corretora independente (PR #798, rodada watchdog
+      14:20, redespacho): HEAD despachada ac2e55f8 sobre a main
+      26c864ac (atrás 0), 0 comentários/reviews e etiqueta
+      precisa do Samuel reconciliados sem duplicar; CI com
+      unittest/qualidade/ci-required vermelhos pela nota da
+      rodada 13:50 com indentação quebrada neste diário (YAML
+      inválido), corrigida aqui sem tocar .gitleaksignore nem
+      outros PRs. Sondagem limitada só sintética fechou no
+      mesmo auditor sem duplicar: rotação cor/ordinal/ambiente/
+      estado restante, plural abreviado pwds/creds/auths/
+      bearers, Digest com separador aroba/aspa, chave composta
+      com separador &/vírgula, cerca de ponto/dois-pontos/barra
+      vertical/aroba e referência com índice opcional após a
+      chave, sem sobrebloquear public_key_yellow/
+      primary_key_fifth/host com separador/cabeçalho público/
+      referência pública/contagem (34 positivos exatamente um,
+      11 controles; 49 testes no arquivo, suíte local em árvore
+      simulada, ruff indisponível local declarado, lint no
+      CI). Parcial nomeada em andamento preservada, etiqueta
+      precisa do Samuel e pendências de Samuel inalteradas
+      (B-09, intenção dos quatro, credencial de leitura de
+      alertas com 403 como lacuna nunca zero, escopo
+      logs/artefatos). Só sintético; sem A2 executada, custo,
+      publicação, segredo, dado real ou pessoal nem mudança
+      administrativa.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"

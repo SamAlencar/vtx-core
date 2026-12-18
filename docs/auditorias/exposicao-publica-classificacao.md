@@ -562,3 +562,43 @@ credencial de leitura de alertas com 403 como lacuna nunca
 zero e escopo de logs/artefatos). Só sintético; sem A2
 executada, custo, publicação, segredo, dado real ou pessoal
 nem mudança administrativa.
+
+Revisão corretora independente (PR #798, rodada watchdog
+14:20 de 2026-12-18, redespacho): HEAD despachada
+`ac2e55f8` sobre a `main` `26c864ac` (atrás 0), 0
+comentários/reviews e etiqueta `precisa do Samuel`
+reconciliados sem duplicar veredito/merge; CI com
+`unittest`/`qualidade`/`ci-required` vermelhos pela nota
+da rodada 13:50 com indentação quebrada no diário e no
+mestre (YAML inválido, 9 falhas e 25 erros em cascata no
+`unittest`), corrigida neste PR sem tocar
+`.gitleaksignore` nem outros PRs. Sondagem limitada só
+sintética (45 casos no contrato) reproduziu escapes
+restantes do mesmo mecanismo e fechou no mesmo auditor
+sem duplicar achado: rotação cor/ordinal/ambiente/estado
+restante (`api_key_yellow`, `api_key_fifth`,
+`api_key_preview`, `api_key_standby`, `api_key_vault`),
+plural abreviado `pwds`/`creds`/`auths`/`bearers`,
+`Digest` com separador aroba/aspa colado, chave composta
+com separador `&`/vírgula (`api&key=`, `api,key=`), cerca
+de ponto/dois-pontos/barra vertical/aroba no cabeçalho
+privado e referência com índice opcional após a chave,
+sem sobrebloquear `public_key_yellow`/
+`primary_key_fifth`/host com separador/cabeçalho
+público/referência pública/contagem/`codigo_de_barras`
+(34 positivos exatamente um achado, 11 controles
+negativos; 49 testes no arquivo, suíte local em árvore
+simulada, `py_compile`/YAML/JSONL ok, ruff indisponível
+local declarado, lint no CI). Declaração de reuso do
+revisor: reaproveitados e úteis o auditor, o contrato
+sintético, esta evidência, o relatório, mestre/diário,
+INDEX e o esquema do registro de frequência; nenhum
+arquivo novo além dos já no pacote; lacuna procurada e
+não achada além das variantes acima. Parcial nomeada
+`em andamento` preservada, etiqueta `precisa do Samuel`
+e pendências de Samuel inalteradas (B-09, intenção dos
+quatro repositórios, credencial de leitura de alertas
+com 403 como lacuna nunca zero e escopo de
+logs/artefatos). Só sintético; sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal nem mudança
+administrativa.
