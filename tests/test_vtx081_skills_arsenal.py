@@ -54,7 +54,25 @@ pelo produtor (comentários/escapes CSS, entidades e grafias
 XML/meta/SMIL) e fechou comentário CSS entre os tokens do
 destino (``url/**/(``, ``u/**/rl(``, ``@/**/import``), que
 passava; os demais itens já falhavam fechado e os controles
-legítimos seguem permitidos.
+legítimos seguem permitidos. O follow-up seguinte reavaliou
+``cross-fade``/``element``/``paint`` com identificador puro:
+sem destino externo alcançável (forma inválida ou referência
+a elemento/worklet de script já bloqueado), seguem permitidos
+sem sobrebloquear citação legítima; a sondagem de variantes
+do mesmo mecanismo fechou ``attr()`` tipado como destino
+(``attr(data-x url)``/``type(<url>)``, inclusive dentro de
+``cross-fade``/``paint``), ``target-counter``/``target-text``/
+``target-content``, ``expression()``/``AlphaImageLoader()``
+legados, atributo ``resource``/``backgroundImage`` (e SMIL
+mirando os dois) e DTD/entidade/notação externa
+(``DOCTYPE``/``ENTITY``/``NOTATION`` com ``SYSTEM``/``PUBLIC``
+ancorado), sem bloquear ``content:attr()`` comum, doctype
+sem identificador externo nem citação em ``title``/``data-``.
+O revisor independente fechou ainda ``attr(data-x <image>)``/
+``attr(data-x image)``, ``target/**/counter`` e SMIL mirando
+atributo de destino com namespace, sem sobrebloquear
+``attr(data-url)``/``attr(url)`` como texto, SMIL mirando
+``data-*`` nem entidade interna com a palavra ``system``.
 """
 from __future__ import annotations
 
@@ -234,7 +252,17 @@ _LINK_REFERENCIA = re.compile(
 # como ``article:image`` e ``msapplication-TileImage``),
 # elemento/atributo ``handler`` (inclusive com namespace, como
 # ``ev:handler``) e instrução de folha de estilo XML com
-# ``href``. Apresentação sem destino (cor, cursor comum), SMIL
+# ``href``. ``cross-fade``/``element``/``paint`` com
+# identificador puro não buscam destino externo e seguem
+# permitidos; o destino entra por ``attr()`` tipado
+# (``attr(data-x url)``/``type(<url>)``/``type(<image>)``,
+# inclusive dentro de ``cross-fade``/``paint``), por
+# ``target-counter``/``target-text``/``target-content`` de
+# impressão, por ``expression()``/``AlphaImageLoader()``
+# legados, por atributo ``resource`` (XForms)/
+# ``backgroundImage`` (SMIL) e por DTD/entidade/notação
+# externa ancorada (``SYSTEM``/``PUBLIC``). Apresentação sem
+# destino (cor, cursor comum), ``content:attr()`` comum, SMIL
 # de opacidade/transform, ``xml:lang``, meta de descrição e
 # citação em ``title``/``data-``/``aria-`` seguem permitidos.
 _LINK_HTML = re.compile(
@@ -243,7 +271,8 @@ _LINK_HTML = re.compile(
     r"|background|longdesc|ping|codebase|archive|classid|code"
     r"|manifest|profile|dynsrc|lowsrc|usemap|srcdoc|icon"
     r"|imagesrcset|attributionsrc|definitionurl|altimg"
-    r"|pluginspage|pluginurl|object)\s*="
+    r"|pluginspage|pluginurl|object"
+    r"|(?<!data-)(?<!aria-)(?:resource|backgroundimage))\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bhttp-equiv\s*=\s*[\"']?\s*refresh\b"
     r"|<\s*script\b"
@@ -253,23 +282,24 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\battributename\s*=\s*[\"']?\s*"
-    r"(?:xlink:href|xml:base|href|src|poster|data|action"
-    r"|formaction|background|cite|longdesc|codebase|archive"
-    r"|classid|code|manifest|profile|dynsrc|lowsrc|usemap"
-    r"|srcdoc|icon|imagesrcset|attributionsrc|definitionurl"
-    r"|altimg|pluginspage|pluginurl|object|value)\b"
+    r"(?:xml:base|(?:[a-z][a-z0-9.-]*:)?(?:href|src|poster|data"
+    r"|action|formaction|background|cite|longdesc|codebase"
+    r"|archive|classid|code|manifest|profile|dynsrc|lowsrc"
+    r"|usemap|srcdoc|icon|imagesrcset|attributionsrc"
+    r"|definitionurl|altimg|pluginspage|pluginurl|object|value"
+    r"|resource|backgroundimage))(?=[\"'\s/>]|$)"
     r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:values|to|from|by)\s*=\s*"
-    r"(?:\"[^\"]*(?:url|image-?set|image|src)\s*\([^\"]*\""
-    r"|'[^']*(?:url|image-?set|image|src)\s*\([^']*'"
-    r"|[^\s>\"']*?(?:url|image-?set|image|src)\s*\([^\s>]*)"
+    r"(?:\"[^\"]*(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^\"]*\""
+    r"|'[^']*(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^']*'"
+    r"|[^\s>\"']*?(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\([^\s>]*)"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/](?!data-|title\b|alt\b|aria-)"
     r"-?[a-z][a-z0-9:.-]*\s*=\s*"
-    r"(?:\"[^\"]*\b(?:url|image-?set|image|src)\s*\([^\"]*\""
-    r"|'[^']*\b(?:url|image-?set|image|src)\s*\([^']*'"
-    r"|[^\s>\"']*?\b(?:url|image-?set|image|src)\s*\([^\s>]*)"
+    r"(?:\"[^\"]*\b(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^\"]*\""
+    r"|'[^']*\b(?:(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>)))[^']*'"
+    r"|[^\s>\"']*?\b(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\([^\s>]*)"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/](?:xml:base|(?:[a-z][a-z0-9.-]*:)?handler)\s*="
     r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
@@ -292,7 +322,12 @@ _LINK_HTML = re.compile(
     r"|msapplication-[a-z0-9-]*(?:image|logo|config)"
     r"[a-z0-9-]*)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
-    r"(?:(?!</style).)*?(?:@import|(?:url|image-?set|image|src)\s*\())",
+    r"(?:(?!</style).)*?(?:@import|(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counter|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?[a-z_][\w.-]*(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>))))"
+    r"|(?m:(?:^|>|[\[;])[ \t]*<!\s*"
+    r"(?:doctype\s+[\w:.-]+|entity\s+(?:%\s*)?[\w:.-]+"
+    r"|notation\s+[\w:.-]+)\s+"
+    r"(?:system\s*[\"']|public\s+[\"'][^\"']*[\"']"
+    r"(?:\s*[\"'])?))",
     re.IGNORECASE,
 )
 _AUTOLINK = re.compile(r"<[a-z][a-z0-9+.-]*:[^>\s]+>", re.IGNORECASE)
@@ -881,6 +916,73 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             'values="url/**/(../fora.svg)"/></rect></svg>\n',
             '<style>.a{background:url/*(../fora.png)}</style>\n',
             '<svg><rect fill="URL/**/(../fora.svg)"/></svg>\n',
+            '<div data-x="../fora.png" '
+            'style="background:attr(data-x url)">x</div>',
+            '<div data-x="../fora.png" '
+            'style="background:attr(data-x type(<url>))">x</div>',
+            '<div data-x="../fora.png" '
+            'style="background:attr(data-x type(<image>))">x</div>',
+            '<style>.a{background:attr(data-x url)}</style>'
+            '<div class="a" data-x="../fora.png">x</div>',
+            '<svg><rect data-x="../fora.svg">'
+            '<animate attributeName="fill" '
+            'values="attr(data-x url)"/></rect></svg>',
+            '<svg><rect fill="attr(data-x url)" '
+            'data-x="../fora.svg"/></svg>',
+            '<div data-x="../fora.png" style="background:'
+            'cross-fade(attr(data-x url),red,50%)">x</div>',
+            '<div data-x="../fora.png" style="background:'
+            'paint(exemplo,attr(data-x url))">x</div>',
+            '<div data-x="../fora.png" '
+            'style="background:attr(data-x/**/url)">x</div>',
+            '<div data-x="../fora.png" '
+            'style="background:a/**/ttr(data-x url)">x</div>',
+            '<div data-x="../fora.png" '
+            'style="background:attr(data-x \\75rl)">x</div>',
+            '<div data-x="../fora" style="content:'
+            'target-counter(attr(data-x),page)">x</div>',
+            '<div data-x="../fora" style="content:'
+            'target-text(attr(data-x))">x</div>',
+            '<div data-x="../fora" style="content:'
+            'target-content(attr(data-x))">x</div>',
+            '<div style="width:expression(location=1)">x</div>',
+            '<style>.a{width:expression(alert(1))}</style>',
+            "<div style=\"filter:progid:DXImageTransform."
+            "Microsoft.AlphaImageLoader(src='../fora.png')\">"
+            "x</div>",
+            '<xf:load resource="../fora"/>',
+            '<root-layout backgroundImage="../fora.png"/>',
+            '<svg><set attributeName="resource" '
+            'to="../fora"/></svg>',
+            '<root-layout><set attributeName="backgroundImage" '
+            'to="../fora.png"/></root-layout>',
+            '<!DOCTYPE exemplo SYSTEM "../fora.dtd">\n'
+            '<div>x</div>',
+            '<!DOCTYPE exemplo PUBLIC "-//EXEMPLO//DTD//PT" '
+            '"../fora.dtd">',
+            '<!DOCTYPE exemplo [ <!ENTITY % interno '
+            'SYSTEM "../fora.dtd"> %interno; ]>',
+            '<div>x</div><!ENTITY exemplo SYSTEM "../fora.txt">',
+            '<!DOCTYPE exemplo [ <!NOTATION exemplo '
+            'SYSTEM "../fora"> ]>',
+            '<?xml version="1.0"?>'
+            '<!DOCTYPE exemplo SYSTEM "../fora.dtd">',
+            '<div data-x="../fora.png" '
+            'style="background:attr(data-x <image>)">x</div>',
+            '<div data-x="../fora.png" '
+            'style="background:attr(data-x image)">x</div>',
+            '<div data-x="../fora.png" style="background:'
+            'attr(data-x type(<image-set>))">x</div>',
+            '<div data-x="../fora" style="content:'
+            'target/**/counter(attr(data-x),page)">x</div>',
+            '<svg><set attributeName="xf:resource" '
+            'to="../fora"/></svg>',
+            '<svg><set attributeName="smil:backgroundImage" '
+            'to="../fora.png"/></svg>',
+            '<svg><set attributeName="foo:href" '
+            'to="../fora"/></svg>',
+            '<!DOCTYPE exemplo [ <!ENTITY e SYSTEM '
+            '"../fora" NDATA gif> ]>',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -925,6 +1027,49 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<details title="url/**/(exemplo)">x</details>\n',
             '<details data-fill="url/**/(exemplo)">x</details>\n',
             '<svg><rect fill="none"/></svg>\n',
+            '<div style="background:cross-fade('
+            'linear-gradient(red,blue),'
+            'linear-gradient(blue,red),50%)">x</div>',
+            '<div style="background:element(#exemplo)">x</div>',
+            '<div style="background:-moz-element(#exemplo)">'
+            'x</div>',
+            '<div style="background:paint(exemplo)">x</div>',
+            '<div style="background:-webkit-canvas(exemplo)">'
+            'x</div>',
+            '<svg><rect fill="paint(exemplo)"/></svg>',
+            '<svg><rect fill="element(#exemplo)"/></svg>',
+            '<svg><rect><animate attributeName="fill" '
+            'values="paint(exemplo)"/></rect></svg>',
+            '<div style="content:attr(title)">x</div>',
+            '<div data-x="texto" style="content:attr(data-x)">'
+            'x</div>',
+            '<div style="content:attr(data-x, \"url\")">x</div>',
+            '<details title="attr(data-x url)">x</details>',
+            '<details data-x="attr(data-y url)">x</details>',
+            '<details title="expression(exemplo)">x</details>',
+            '<div data-resource="../fora">x</div>',
+            '<details title="resource=exemplo">x</details>',
+            '<!DOCTYPE html>\n<div>x</div>',
+            '<!DOCTYPE exemplo [ <!ENTITY interno "texto"> ]>',
+            '<details title="<!DOCTYPE exemplo SYSTEM fora>">'
+            'x</details>',
+            '`<!DOCTYPE exemplo SYSTEM "../fora.dtd">` citação\n',
+            '<meta http-equiv="default-style" '
+            'content="exemplo">',
+            '<div itemid="../fora" vocab="../fora">x</div>',
+            '<div style="content:attr(data-url)">x</div>',
+            '<div style="content:attr(data-image)">x</div>',
+            '<div style="content:attr(url)">x</div>',
+            '<div style="width:attr(data-x <length>)">x</div>',
+            '<svg><set attributeName="data-resource" '
+            'to="exemplo"/></svg>',
+            '<svg><set attributeName="data-x" '
+            'to="exemplo"/></svg>',
+            '<svg><set attributeName="foo:opacity" '
+            'to="0.5"/></svg>',
+            '<!DOCTYPE exemplo [ <!ENTITY interno '
+            '"system"> ]>',
+            '<!DOCTYPE exemplo [ <!-- system --> ]>',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (

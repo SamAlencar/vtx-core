@@ -287,6 +287,54 @@ evidência), úteis; nenhuma lacuna nova de reuso. Ruff indisponível
 local declarado; sondagem e testes locais sintéticos declarados no
 veredito, lint e CI integral na HEAD final exata.
 
+## Revisão independente rodada 06:50 (PR #763)
+
+HEAD despachada `2ba778d191f9bfae4d4ecc3879b903da1b4abb98` sobre a
+main `5b9dd48a0e9ee3dec20007f214d07475d59827f4` (merge do PR #757;
+ressincronizado sobre a main pós-#771/#770 durante a revisão),
+sem check runs nessa HEAD reconfirmado; três comentários e zero
+reviews — achado de lint do revisor dedicado (7833522830) já
+reconciliado, favorável em HEAD antiga (7835457620) e triagem
+aguardando CI integral (7836385949) reconciliados sem duplicar
+veredito. Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu liberação atrás de aprovação anterior com
+separadores fracos novos (menos matemático, círculo/quadrado
+cheio, setas, fullwidth de interrogação/exclamação/til/barra,
+vírgula/ponto ideográfico, reticências de dois pontos, hífens,
+barras matemáticas e de caixa, pontos médios de outros alfabetos,
+estrela vazia, losango/coração, visto/cruz pesados e graus
+Celsius/Fahrenheit), colchetes novos (⧘⧙⧚⧛⧼⧽, aspas de
+citação, colchetes de canto, formas pequenas/fullwidth, ⟅⟆ e
+parênteses subscritos), símbolo do qualificador novo (til,
+parágrafo, estrela, registrado, marca, mais-menos, comparações,
+infinito, somatório/produtório/integral, delta/pi), bloqueio sem
+separador depois do qualificador e etiqueta com homóglifo
+cirílico/grego/armênio/IPA dispensando o aval. Correção genérica
+no mesmo portão fail-closed, sem enumerar símbolo a símbolo:
+qualquer símbolo é separador fraco (só bloqueia com valor de
+veredito na linha; separadores fortes `:=;|>-` inalterados),
+qualquer símbolo é token do qualificador (sem consumir o
+separador quando seguido de valor de veredito), separador
+zero quando valor de veredito segue o qualificador e mapa de
+homóglifos cirílico/grego/armênio/IPA na etiqueta, sem
+sobrebloquear prosa com separador fraco, bloqueio só de HEAD
+antiga nem etiqueta distinta negada (inclusive negação com
+homóglifo). Regressões sintéticas representativas nos mesmos
+dois testes (escapes Unicode, sem RUF001/RUF003), `AGENTS.md` e
+`porta-para-producao.md` alinhados, sincronização em união sem
+reversão sobre a main pós-#757/#771/#770 (mestre só a linha VTX-227,
+diário uma entrada `em andamento`, frequência em união com ids
+únicos, arquivos da main preservados, ROADMAP fora do
+diff/paridade no gate qualidade, `scripts/mesclar_pr.sh` modo
+100755). Declaração de reuso: mesmos arquivos reaproveitados das
+seções anteriores (`scripts/mesclar_pr.sh`,
+`tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário e
+esta evidência), úteis; nenhuma lacuna nova de reuso. Ruff
+indisponível local declarado; os dois testes do mecanismo
+rodaram locais em árvore simulada, lint e CI integral na HEAD
+final exata.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma

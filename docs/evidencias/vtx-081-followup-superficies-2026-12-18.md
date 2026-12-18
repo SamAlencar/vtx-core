@@ -120,3 +120,172 @@ e ficam como follow-up nomeado se a superfície mudar.
 Sondagem local sintética e `py_compile` ok; Ruff
 indisponível no ambiente local, declarado — lint no CI.
 Parcial nomeada e pendência inalteradas.
+
+## Follow-up do produtor da rodada das 05:20
+
+Produtor da rodada watchdog das 05:20 de 2026-12-18, sobre a
+main `78fc93c01f72d161b3c360f7e704241ddb957d06` (merge do
+PR #768, posterior ao #767), sincronizado em união sobre
+a main `1855947f47317d4145220477b2f956ea22c420f8` (merge
+do PR #762) durante a produção, reavaliou o follow-up nomeado
+`cross-fade`/`element`/`paint` com identificador puro, só
+com dados sintéticos, contra o contrato dessa main:
+
+1. Identificador puro não busca destino externo e segue
+   permitido, sem sobrebloquear: `cross-fade` de gradientes,
+   `element(#exemplo)`, `-moz-element(#exemplo)`,
+   `paint(exemplo)`, `-webkit-canvas(exemplo)`, apresentação
+   SVG `fill="paint(exemplo)"`/`fill="element(#exemplo)"` e
+   SMIL com `values="paint(exemplo)"`. Identificador puro é
+   inválido em `cross-fade`; `element`/`paint` referenciam
+   elemento do documento ou worklet registrado por script,
+   que o contrato já bloqueia. `cross-fade(url(...))` já
+   falhava fechado.
+2. Variantes do mesmo mecanismo que passavam e foram
+   fechadas neste PR no mesmo validador fail-closed:
+   `attr()` tipado como destino (`attr(data-x url)`,
+   `attr(data-x type(<url>))`, `attr(data-x type(<image>))`)
+   em atributo `style`, em `<style>`, em apresentação SVG e
+   em valores SMIL, inclusive dentro de `cross-fade(...)` e
+   `paint(...)` e com comentário/escape entre os tokens
+   (`attr(data-x/**/url)`, `a/**/ttr(...)`, `\75rl`);
+   `target-counter`/`target-text`/`target-content` de
+   impressão com `attr(data-x)`; `expression()` e
+   `AlphaImageLoader(src=...)` legados em atributo e em
+   `<style>`; atributo `resource` (XForms) e
+   `backgroundImage` (SMIL), inclusive SMIL mirando os dois
+   em `attributeName`; e DTD/entidade/notação externa
+   ancorada (`DOCTYPE`/`ENTITY`/`NOTATION` com
+   `SYSTEM`/`PUBLIC` no início, após `>` ou em subconjunto
+   interno), que um parser XML buscaria.
+3. Controles legítimos preservados: `content:attr(title)`,
+   `attr(data-x)` como texto e com reserva entre aspas,
+   citação de `attr(data-x url)`/`expression(...)`/doctype
+   externo em `title`/`data-` e em código inline,
+   `data-resource`, `title="resource=exemplo"`,
+   `<!DOCTYPE html>` sem identificador externo, entidade
+   interna sem `SYSTEM`, meta `default-style` e referência
+   `itemid`/`vocab` sem busca.
+
+Regressões sintéticas dos itens fechados e dos controles
+foram acrescentadas ao mesmo contrato. Contrato 8/8 local
+em árvore simulada com os arquivos reais da main (receitas,
+índice, backlog mestre/diário e arquivos ligados pelas
+receitas; scripts citados como presença); Ruff indisponível
+no ambiente local do produtor, declarado — o lint e a
+suíte completa rodam no CI na HEAD exata. Não rodaram
+localmente: Ruff, suíte completa do repositório e gerador
+do ROADMAP (status, título e entregável inalterados, sem
+edição manual; paridade pelo gate de qualidade do CI).
+
+Reconciliação e reuso: VTX-081 permanece
+`aguardando`/parcial nomeada, etiqueta `precisa do Samuel`;
+mestre e diário de 2026-12-18 reconciliados com uma entrada
+`aguardando`, sem apagar histórico. Pendência intacta:
+receitas das VTX-078, VTX-079 e VTX-080 somente depois da
+coleta da VTX-076, até 2027-01-13; VTX-077 cancelada não
+gera receita. Foram consultados/reaproveitados
+`tests/test_vtx081_skills_arsenal.py`,
+`docs/evidencias/vtx-081-followup-superficies-2026-12-18.md`,
+`skills/README.md` e as quatro receitas, `backlog/projeto.yaml`,
+`backlog/2026-12-18.yaml`, `backlog/2026-12-17.yaml`,
+`scripts/arsenal/INVENTARIO.md`, os documentos ligados pelas
+receitas e `registro/frequencia-acesso/2026-12.jsonl` com seu
+esquema. Nenhuma skill, script ou template novo foi criado;
+a lacuna registrada é a pendência das receitas
+VTX-078/079/080. Frequência de acesso do produtor
+registrada em `registro/frequencia-acesso/2026-12.jsonl`.
+Somente dados sintéticos; sem custo, publicação externa,
+segredos, dados reais/pessoais ou mudanças administrativas.
+Produtor não revisa nem mescla o próprio PR.
+
+## Revisão independente do PR #771
+
+Revisor corretor independente da rodada watchdog das 05:20 de
+2026-12-18 reconfirmou a HEAD despachada
+`d86527b5826cf6e5ca5ef31d364835e1eb1da119` sobre a main
+`1855947f47317d4145220477b2f956ea22c420f8`, sem comentários
+nem reviews (nenhum achado do revisor dedicado do ChatGPT
+para reconciliar), e sincronizou em união sem reversão sobre
+a main `9df34f40851fa248125a49afbc233c5bc16e7cd3` (merge do
+PR #754, após o #769), que avançou durante a revisão
+tocando só mestre/diário/frequência compartilhados e
+arquivos das VTX-162/292. A sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu passando e fechou no mesmo
+validador fail-closed: `attr(data-x <image>)` e
+`attr(data-x image)` como tipo de destino (e
+`type(<image-set>)`), `target/**/counter`/`target/**/text`/
+`target/**/content` com comentário entre os tokens e SMIL
+mirando atributo de destino com namespace
+(`xf:resource`, `smil:backgroundImage`, `foo:href`).
+Sobrebloqueios corrigidos sem afrouxar destino:
+`content:attr(data-url)`/`attr(data-image)`/`attr(url)` como
+texto (o tipo agora é o token após o nome do atributo), SMIL
+mirando `data-resource`/`data-x`/`foo:opacity` (o valor de
+`attributeName` é conferido inteiro) e entidade interna com
+a palavra `system` ou comentário `system` no subconjunto
+interno (o identificador externo agora exige
+`SYSTEM`/`PUBLIC` logo após o nome declarado, seguido de
+literal). Regressões sintéticas dos itens fechados e dos
+controles foram acrescentadas ao mesmo contrato; frequência
+do revisor em união com ids únicos; mestre só a linha
+VTX-081, diário uma entrada `aguardando`, ROADMAP fora do
+diff/paridade no gate qualidade. Ruff indisponível no
+ambiente local do revisor, declarado — lint e suíte completa
+no CI na HEAD final exata. Parcial nomeada e pendência
+inalteradas: receitas VTX-078/079/080 somente após a coleta
+da VTX-076, até 2027-01-13. Somente dados sintéticos; sem
+A2/custo/publicação/segredo/dado real/mudança administrativa.
+
+## Revisão independente da rodada das 06:05 do PR #771
+
+Revisor corretor independente da rodada watchdog das 06:05 de
+2026-12-18 reconfirmou a HEAD `65f8e4a3a152d9b4288fa23739c4d236eb580c04`
+com CI integral verde (22/22) e a main
+`594b7e08c2c425355432b4d7587732fdff7f2a58` (merge do PR #761),
+15 commits à frente da base do PR, com conflito de integração.
+O veredito técnico do revisor dedicado do ChatGPT, comentário
+7836377744 nessa HEAD exata, foi favorável ao conteúdo como
+parcial nomeada e bloqueou só a integração até a sincronização;
+foi reconciliado sem duplicar veredito na mesma HEAD (0 reviews
+formais). A sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, conferiu 24 variantes que devem recusar
+(`attr()` tipado em caixa alta, `type( <url> )` espaçado,
+`<url>` com fallback, namespace `*|` e `|`, comentário antes de
+`type(<url>)`, `attr()` dentro de `image-set`, escape em
+`target\-counter`, comentário em `expression`/`AlphaImageLoader`,
+`resource`/`backgroundImage` com namespace e entidade,
+`SYSTEM` com quebra de linha, `ENTITY`/`NOTATION` `PUBLIC`,
+SMIL mirando `resource` espaçado/`backgroundimage` minúsculo e
+`style` com `attr()` tipado, `target-counter` sem aspas,
+`<image-set>` em `<style>` e dentro de `cross-fade`,
+`type(<src>)`) e 12 controles legítimos (fallback textual
+`"url"`, `attr()` de comprimento/texto, citação em `title`,
+`data-resource`, doctype sem identificador externo, entidade
+interna `system`, SMIL mirando `data-resource`/`foo:opacity`,
+`paint`/`element` com identificador puro, meta
+`default-style`): todas as variantes já falhavam fechadas e os
+controles seguem aceitos, sem correção nova de código e sem
+sobrebloqueio. Sincronização em união sem reversão sobre a main
+`594b7e08`, ressincronizada em união sobre a main
+`5b9dd48a0e9ee3dec20007f214d07475d59827f4` que avançou durante
+a revisão (arquivos da VTX-097 e `knowledge/INDEX.md` da main
+preservados): mestre só a linha VTX-081, diário uma entrada
+`aguardando`, frequência em união com ids únicos (349 registros,
+incluindo produtor, revisor da rodada das 05:20 e este revisor),
+arquivos da VTX-172 da main preservados, ROADMAP fora do diff
+(status/título/entregável inalterados; paridade pelo gate de
+qualidade, sem edição manual). Declaração de reuso: foram
+consultados/reaproveitados `tests/test_vtx081_skills_arsenal.py`,
+esta evidência, `backlog/projeto.yaml`, `backlog/2026-12-18.yaml`
+e `registro/frequencia-acesso/2026-12.jsonl` com seu esquema;
+nenhuma skill, script ou template novo foi criado; a lacuna
+segue sendo as receitas VTX-078/079/080 após a coleta da
+VTX-076. Ruff indisponível no ambiente local do revisor,
+declarado; `py_compile` do contrato e a sondagem sintética
+rodaram localmente, lint e suíte completa no CI na HEAD final
+exata. Parcial nomeada e pendência inalteradas: receitas
+VTX-078/079/080 somente após a coleta da VTX-076, até
+2027-01-13; VTX-077 cancelada sem receita. Somente dados
+sintéticos; sem A2/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa.

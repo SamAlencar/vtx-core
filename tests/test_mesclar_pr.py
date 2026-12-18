@@ -1643,6 +1643,55 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito \u201efinal\u201c: Mudanças necessárias",
             "Veredito final \u00a6revisado: Mudanças necessárias",
             "Veredito final \u2022 revisado: Mudanças necessárias",
+            # Revisao rodada 06:50: separador fraco generico,
+            # colchete/simbolo generico no qualificador e bloqueio
+            # sem separador tambem nao somem (escapes Unicode).
+            "Veredito final \u2212 Mudanças necessárias",
+            "Veredito final \u25cf Mudanças necessárias",
+            "Veredito final \u25a0 Mudanças necessárias",
+            "Veredito final \u21a6 Mudanças necessárias",
+            "Veredito final \u27f6 Mudanças necessárias",
+            "Veredito final \uff1f Mudanças necessárias",
+            "Veredito final \uff01 Mudanças necessárias",
+            "Veredito final \uff5e Mudanças necessárias",
+            "Veredito final \uff0f Mudanças necessárias",
+            "Veredito final \u3001 Mudanças necessárias",
+            "Veredito final \u3002 Mudanças necessárias",
+            "Veredito final \u2025 Mudanças necessárias",
+            "Veredito final \u2e3a Mudanças necessárias",
+            "Veredito final \u2010 Mudanças necessárias",
+            "Veredito final \u2215 Mudanças necessárias",
+            "Veredito final \u2571 Mudanças necessárias",
+            "Veredito final \u29f8 Mudanças necessárias",
+            "Veredito final \u0387 Mudanças necessárias",
+            "Veredito final \u2027 Mudanças necessárias",
+            "Veredito final \u30fb Mudanças necessárias",
+            "Veredito final \u2606 Mudanças necessárias",
+            "Veredito final \u2666 Mudanças necessárias",
+            "Veredito final \u2714 Mudanças necessárias",
+            "Veredito final \u2103 Mudanças necessárias",
+            "Veredito \u29d8final\u29d9: Mudanças necessárias",
+            "Veredito \u29fcfinal\u29fd: Mudanças necessárias",
+            "Veredito \u2e02final\u2e03: Mudanças necessárias",
+            "Veredito \u2e09final\u2e0a: Mudanças necessárias",
+            "Veredito \u2e1cfinal\u2e1d: Mudanças necessárias",
+            "Veredito \u300cfinal\u300d: Mudanças necessárias",
+            "Veredito \ufe59final\ufe5a: Mudanças necessárias",
+            "Veredito \uff08final\uff09: Mudanças necessárias",
+            "Veredito \uff3bfinal\uff3d: Mudanças necessárias",
+            "Veredito \u27c5final\u27c6: Mudanças necessárias",
+            "Veredito \u208dfinal\u208e: Mudanças necessárias",
+            "Veredito final ~revisado: Mudanças necessárias",
+            "Veredito final \u00b6revisado: Mudanças necessárias",
+            "Veredito final \u2605revisado: Mudanças necessárias",
+            "Veredito final \u00aerevisado: Mudanças necessárias",
+            "Veredito final \u2122revisado: Mudanças necessárias",
+            "Veredito final \u00b1revisado: Mudanças necessárias",
+            "Veredito final \u2264revisado: Mudanças necessárias",
+            "Veredito final \u221erevisado: Mudanças necessárias",
+            "Veredito final \u2211revisado: Mudanças necessárias",
+            "Veredito final \u0394revisado: Mudanças necessárias",
+            "Veredito final Mudanças necessárias",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1671,6 +1720,9 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito final \u203a o plano segue.",
             "Veredito final \u00a6 o plano segue sem bloqueio.",
             "Veredito final \uff1d o plano segue sem bloqueio.",
+            "Veredito final \u2212 o plano segue sem bloqueio.",
+            "Veredito final \u25cf o plano segue.",
+            "Veredito \u29d8final\u29d9 o plano segue sem bloqueio.",
             "Veredito " + "palavra " * 600 + "o plano segue sem bloqueio.",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
@@ -1732,6 +1784,25 @@ class TestMesclarPr(unittest.TestCase):
             # Revisao rodada 05:20: etiqueta subscrita tambem exige.
             "\u209a\u1d63\u2091\u1d9c\u2071\u02e2\u1d43 \u1d48\u1d52 "
             "\u02e2\u1d43\u1d50\u1d58\u2091\u029f",
+            # Revisao rodada 06:50: homoglifo cirilico/grego/
+            # armenio/IPA na etiqueta tambem exige o aval.
+            "pre\u0441isa do Samuel",
+            "\u0440recisa do Samuel",
+            "preci\u0455a do Samuel",
+            "prec\u0456sa do Samuel",
+            "precisa \u0501o Samuel",
+            "precisa do Sa\u043cuel",
+            "precisa do Sam\u0443el",
+            "precisa do Samue\u04bb",
+            "\u03c1recisa do Samuel",
+            "prec\u03b9sa do Samuel",
+            "precisa do Sa\u03bcuel",
+            "precisa do Sam\u03c5el",
+            "preci\u057da do Samuel",
+            "prec\u056bsa do Samuel",
+            "precisa do Sa\u0574uel",
+            "\u057arecisa do Samuel",
+            "\u01a5\u027e\u025b\u0255\u026a\u0282\u0251 do Samuel",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1756,6 +1827,7 @@ class TestMesclarPr(unittest.TestCase):
             "ɴᴀ̃\u1d0f ᴘʀᴇᴄɪꜱᴀ ᴅ\u1d0f ꜱᴀᴍᴜᴇʟ",
             "ⁿᵃᵒ ᵖʳᵉᶜⁱˢᵃ ᵈᵒ ˢᵃᵐᵘᵉˡ",
             "ᴘʀᴇᴄɪꜱᴀ ᴅ\u1d0f ꜱᴀᴍᴜᴇʟᴢɪɴʜ\u1d0f",
+            "n\u0430o pre\u0441isa do Samuel",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
