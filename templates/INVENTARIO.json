@@ -78,7 +78,7 @@
     },
     "api": {
       "diretorio": "api",
-      "versao": "1.11.3",
+      "versao": "1.11.4",
       "arquivos_geridos": [],
       "arquivos_versionados_individualmente": [
         ".cursor/rules/papeis/execucao.mdc",
@@ -157,7 +157,9 @@
         "src/armazenamento/supabase-adapter.ts",
         "tests/supabase-adapter-vtx154.test.ts",
         "src/armazenamento/limpeza-orfaos.ts",
-        "tests/limpeza-orfaos-vtx154.test.ts"
+        "tests/limpeza-orfaos-vtx154.test.ts",
+        "supabase/migrations/20261217230000_vtx154_endurecimento_sql.sql",
+        "tests/endurecimento-sql-vtx154.test.ts"
       ]
     },
     "site": {

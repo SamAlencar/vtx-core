@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.11.4 — 2026-12-17
+
+- Endurecimento fail-closed da camada SQL VTX-154 em migração aditiva `20261217230000_vtx154_endurecimento_sql.sql`: constraints de tabela para tamanho até 50.000.000 bytes, validade da reserva até 2h15, content-type MIME sem controle e chave UUID/UUID; as cinco funções `SECURITY DEFINER` com `search_path = pg_catalog`; reserva e confirmação recusando tamanho acima do teto do bucket; `metadata.size` com 1 a 8 dígitos antes da conversão; trava compartilhada na linha do vínculo; correção do revisor recria constraints homônimas com a definição exata, prende a chave ao projeto da linha e reafirma RLS/grants/políticas. Migração não aplicada; persistência real continua pendente do projeto Supabase de desenvolvimento.
+
 ## 1.11.3 — 2026-12-17
 
 - Endurecimento fail-closed da URL assinada e do adaptador Supabase VTX-154: leitura única e cópia de entrada, opções, dependências e respostas (getter que troca valor entre validação e uso não muda projeto, papel, chave nem tamanho), URL assinada só como URL HTTPS completa sem credencial embutida, fragmento, espaço ou controle, relógio injetado malformado falha fechado antes de reservar ou cunhar, content-type MIME até 160 caracteres, nome de bucket em padrão fechado e reserva recusada acima do teto de 50.000.000 bytes do bucket. Persistência real continua pendente do projeto Supabase de desenvolvimento.
