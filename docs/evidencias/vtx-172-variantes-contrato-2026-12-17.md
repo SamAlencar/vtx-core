@@ -606,3 +606,35 @@ Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
 mudança administrativa; sondagens só com sintético. Produtor não
 mescla nem revisa o próprio PR; aguarda revisão independente na HEAD
 final exata.
+
+
+## Follow-up do produtor — watchdog 2026-12-18 07:20 (America/Sao_Paulo)
+
+Parcial nomeada preservada; esta rodada amplia somente o contrato executável
+com regressões sintéticas para quatro variantes do mesmo mecanismo:
+
+- produtor/implementador aprovando ou revisando o próprio PR, inclusive
+  formulações com a pessoa que implementou;
+- revisão descrita como facultativa, opcional ou dispensável;
+- silêncio/ausência de resposta ou manifestação tratado como liberação,
+  aprovação ou autorização de merge;
+- ruleset/proteção da main reivindicado como ativo, ligado ou operante.
+
+As regressões foram acrescentadas a
+`tests/test_vtx172_revisao_obrigatoria.py`, reaproveitando a normalização,
+a varredura por sentença e a regra de negação/plano futuro já existentes.
+Também foram incluídas frases legítimas negadas ou futuras para evitar
+sobrebloqueio. Somente dados sintéticos; nenhuma alteração em template,
+CODEOWNERS, governança ou configuração administrativa.
+
+Reuso: mesmo arquivo de testes, mesma evidência de contrato e esquema de
+frequência de acesso já existentes; nenhuma dependência ou documento de
+regra novo. O ROADMAP permanece sem alteração porque o status e a presença
+da tarefa não mudam; não foi editado manualmente nem regenerado fora do
+gerador oficial.
+
+Pendência intacta: ativação de `require_code_owner_review` e aprovação
+mínima permanece A2 do Samuel, condicionada à identidade distinta da
+VTX-227/VTX-250 e à posterior evidência de recusa/aceite. O ruleset foi
+tratado somente como leitura; nada foi ativado. O follow-up permanece
+parcial nomeado, `aguardando`, etiqueta `precisa do Samuel`.
