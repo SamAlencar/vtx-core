@@ -1215,3 +1215,38 @@ class TestRevisao781Rodada0805(unittest.TestCase):
                 any(contagens[p] for p in auditor.PADROES_ACHADO),
                 texto[:48],
             )
+
+
+class TestDecodificacaoRecursivaFollowupVtx302(unittest.TestCase):
+    def test_camadas_empilhadas_de_codificacao_falham_fechado(self):
+        # Todos os valores sao marcadores ficticios, montados no teste.
+        positivos = (
+            "api_key%253Dsynthetic12345",
+            "api_key%25253Dsynthetic12345",
+            "api_key&amp;#x3D;synthetic12345",
+            "api_key&amp;amp;#x3D;synthetic12345",
+            r"api_key\u005cu003dsynthetic12345",
+            "api_key%2526%2523x3D%253Bsynthetic12345",
+        )
+        for texto in positivos:
+            with self.subTest(texto=texto):
+                contagens = auditor.contar_padroes(texto)
+                self.assertEqual(
+                    contagens["atribuicao_nao_mascarada"], 1, texto
+                )
+
+    def test_camadas_empilhadas_nao_sobrebloqueiam_prosa_e_referencias(self):
+        negativos = (
+            "host%253Dlocalhost123",
+            "api_key%253Dyour-api-key-here",
+            "description&amp;amp;#x3D;ordinary text",
+            "api_key%253Dprocess.env.API_KEY",
+            "api_key%253D",
+        )
+        for texto in negativos:
+            with self.subTest(texto=texto):
+                contagens = auditor.contar_padroes(texto)
+                self.assertFalse(
+                    any(contagens[p] for p in auditor.PADROES_ACHADO),
+                    texto,
+                )
