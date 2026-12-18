@@ -218,10 +218,13 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "c.relkind = 'f'",
             "função security definer fora do contrato",
             "pr.prosecdef",
-            "regexp_replace(lower(pr.prosrc)",
+            "lower(pr.prosrc)",
             "storage\\s*\\.\\s*(objects|buckets)\\y",
             "(from|join|into|update|table)",
             "search_path=%storage%",
+            "corpo_limpo",
+            "corpo_norm",
+            "corpo_limpo ~ 'u&'",
             "pg_catalog.pg_depend",
             "d.objid = f.oid",
             "acl.privilege_type = 'execute'",
@@ -366,9 +369,35 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         # sem dependência do Storage passa.
         def cita_storage(corpo, proconfig=""):
             normalizado = corpo.lower().replace('"', "")
+            limpo = re.sub(
+                r"--.*", " ",
+                re.sub(
+                    r"/\*.*?\*/", " ", normalizado, flags=re.S
+                ),
+            )
+            colapsado = re.sub(
+                r"\s*\.\s*", ".",
+                re.sub(r"[^a-z0-9_.]+", " ", limpo),
+            )
             via_search_path = "search_path" in normalizado or (
                 proconfig.startswith("search_path=")
                 and "storage" in proconfig
+            )
+            dinamico_opaco = bool(
+                re.search(r"\bexecute\b", colapsado)
+                and (
+                    re.search(
+                        r"\b(chr|encode|decode|convert_from)\s",
+                        colapsado,
+                    )
+                    or (
+                        re.search(r"\bstorage\b", colapsado)
+                        and re.search(
+                            r"\b(objects|buckets)\b", colapsado
+                        )
+                    )
+                    or re.search(r"\be'", limpo)
+                )
             )
             return bool(
                 re.search(
@@ -381,6 +410,23 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     r"(only\s+)?(objects|buckets)\b",
                     normalizado,
                 )
+                or re.search(
+                    r"storage\.(objects|buckets)\b", colapsado
+                )
+                or re.search(r"vtx_\s*storage", colapsado)
+                or re.search(
+                    r"\b(from|join|into|update|table)\s+"
+                    r"(only\s+)?(objects|buckets)\b",
+                    colapsado,
+                )
+                or "u&" in limpo
+                or (
+                    re.search(r"/\*|\*/", limpo)
+                    and re.search(
+                        r"\b(storage|objects|buckets|vtx)", limpo
+                    )
+                )
+                or dinamico_opaco
                 or (
                     via_search_path
                     and re.search(
@@ -413,7 +459,52 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             cita_storage("select * from public.produtos")
         )
         self.assertFalse(cita_storage("return a + b"))
+        # Sexta revisão: comentário entre tokens, parênteses,
+        # concatenação dinâmica e escape Unicode abortam;
+        # comentário comum e execute comum passam.
+        self.assertTrue(
+            cita_storage("select * from storage/**/.objects")
+        )
+        self.assertTrue(
+            cita_storage(
+                "select * from storage /*x*/ . /*y*/ objects"
+            )
+        )
+        self.assertTrue(
+            cita_storage("select * from /*x*/ objects")
+        )
+        self.assertTrue(cita_storage("select * from (objects)"))
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from storage' || '.objects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute 'select * from vtx_' || 'storage_objects'"
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                'select * from U&"stor\\0061ge"."objects"'
+            )
+        )
+        self.assertTrue(
+            cita_storage(
+                "execute format('select * from %I.%I',"
+                " 'storage', 'objects')"
+            )
+        )
+        self.assertFalse(
+            cita_storage("-- lista objects do cliente\nreturn 1")
+        )
+        self.assertFalse(
+            cita_storage(
+                "execute 'select * from public.produtos'"
+            )
+        )
         self.assertIn("quinta correção", evidencia.lower())
+        self.assertIn("sexta correção", evidencia.lower())
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

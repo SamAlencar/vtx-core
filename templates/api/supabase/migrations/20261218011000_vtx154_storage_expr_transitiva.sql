@@ -95,6 +95,22 @@
 -- dependência catalogada em pg_depend (função SQL), sem
 -- sobrebloquear função legítima sem dependência do Storage nem
 -- função sem execute para o cliente.
+-- Sexta revisão independente deste PR (2026-12-18) reproduziu
+-- ainda, só com sintético, variantes do mesmo mecanismo de
+-- inspeção textual: comentário SQL entre os tokens
+-- (`storage/**/.objects`, `from /*x*/ objects`), tabela entre
+-- parênteses (`from (objects)`), concatenação dinâmica
+-- (`'storage' || '.objects'`, `'vtx_' || 'storage_objects'`) e
+-- identificador com escape Unicode (`U&"stor\0061ge"`) escapavam
+-- da normalização anterior. A conferência abaixo também remove
+-- comentários, colapsa pontuação em espaço (parênteses e
+-- concatenação viram fronteira comum) e aborta fail-closed
+-- escape Unicode, comentário aninhado/não fechado citando o
+-- Storage e SQL dinâmico opaco (`execute` com `chr`/`encode`/
+-- `decode`/`convert_from`, string `E'...'` ou `storage` e
+-- `objects`/`buckets` separados, como em `format %I`), sem
+-- sobrebloquear função legítima sem dependência do Storage,
+-- comentário comum nem `execute` comum sem essas marcas.
 
 do $$
 declare
@@ -371,10 +387,14 @@ begin
   -- não qualificada a objects/buckets conta (resolve pelo
   -- search_path do chamador ou da função), search_path da função
   -- apontando ao Storage com objects/buckets no corpo conta, e a
-  -- dependência catalogada em pg_depend conta. As vtx_storage_*
-  -- do contrato, função legítima sem dependência do
-  -- Storage/vtx_storage e função sem execute para o cliente
-  -- passam.
+  -- dependência catalogada em pg_depend conta. Comentário entre
+  -- tokens, tabela entre parênteses e concatenação dinâmica
+  -- contam pela forma sem comentários e com pontuação colapsada
+  -- em espaço; escape Unicode, comentário aninhado/não fechado
+  -- citando o Storage e SQL dinâmico opaco abortam fail-closed.
+  -- As vtx_storage_* do contrato, função legítima sem
+  -- dependência do Storage/vtx_storage, comentário comum,
+  -- execute comum e função sem execute para o cliente passam.
   if exists (
     with recursive alcanca(member, roleid) as (
       select member, roleid from pg_catalog.pg_auth_members
@@ -391,13 +411,32 @@ begin
         join pg_catalog.pg_roles membro on membro.oid = a.member
        where membro.rolname in ('anon', 'authenticated')
     ), candidatas as (
-      select pr.oid, pr.proacl, pr.proconfig,
-             regexp_replace(lower(pr.prosrc), '"', '', 'g') as corpo
-        from pg_catalog.pg_proc pr
-        join pg_catalog.pg_namespace n on n.oid = pr.pronamespace
-       where n.nspname = 'public'
-         and pr.prosecdef
-         and pr.proname not like 'vtx\_storage\_%'
+      select oid, proacl, proconfig, corpo, corpo_limpo,
+             regexp_replace(
+               regexp_replace(corpo_limpo, '[^a-z0-9_.]+', ' ', 'g'),
+               '\s*\.\s*', '.', 'g'
+             ) as corpo_norm
+        from (
+          select pr.oid, pr.proacl, pr.proconfig,
+                 regexp_replace(
+                   lower(pr.prosrc), '"', '', 'g'
+                 ) as corpo,
+                 regexp_replace(
+                   regexp_replace(
+                     regexp_replace(
+                       lower(pr.prosrc), '"', '', 'g'
+                     ),
+                     '/\*.*?\*/', ' ', 'gs'
+                   ),
+                   '--.*', ' ', 'g'
+                 ) as corpo_limpo
+            from pg_catalog.pg_proc pr
+            join pg_catalog.pg_namespace n
+              on n.oid = pr.pronamespace
+           where n.nspname = 'public'
+             and pr.prosecdef
+             and pr.proname not like 'vtx\_storage\_%'
+        ) base
     )
     select 1
       from candidatas f
@@ -405,6 +444,27 @@ begin
          f.corpo ~ 'storage\s*\.\s*(objects|buckets)\y'
          or f.corpo ~ 'vtx_storage_'
          or f.corpo ~ '\y(from|join|into|update|table)\s+(only\s+)?(objects|buckets)\y'
+         or f.corpo_norm ~ 'storage\.(objects|buckets)\y'
+         or f.corpo_norm ~ 'vtx_\s*storage'
+         or f.corpo_norm
+              ~ '\y(from|join|into|update|table)\s+(only\s+)?(objects|buckets)\y'
+         or f.corpo_limpo ~ 'u&'
+         or (
+           f.corpo_limpo ~ '/\*|\*/'
+           and f.corpo_limpo ~ '\y(storage|objects|buckets|vtx)'
+         )
+         or (
+           f.corpo_norm ~ '\yexecute\y'
+           and (
+             f.corpo_norm
+               ~ '\y(chr|encode|decode|convert_from)\s'
+             or (
+               f.corpo_norm ~ '\ystorage\y'
+               and f.corpo_norm ~ '\y(objects|buckets)\y'
+             )
+             or f.corpo_limpo ~ '\ye'''
+           )
+         )
          or (
            f.corpo ~ 'search_path'
            and f.corpo ~ '\y(objects|buckets)\y'

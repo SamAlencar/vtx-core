@@ -239,7 +239,11 @@ revisão fechou ainda função `SECURITY DEFINER` executável pelo
 cliente citando o Storage com identificador entre aspas ou
 `objects`/`buckets` sem qualificação via `search_path`
 (bloqueio do revisor dedicado, comentário 7834542578), com
-corpo normalizado e dependência catalogada em `pg_depend`.
+corpo normalizado e dependência catalogada em `pg_depend`;
+sexta revisão fechou ainda comentário entre tokens, tabela
+entre parênteses, concatenação dinâmica e escape Unicode na
+inspeção textual dessas funções, com abortos fail-closed para
+SQL dinâmico opaco.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

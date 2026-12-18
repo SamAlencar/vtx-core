@@ -370,6 +370,25 @@ Storage/`vtx_storage` nem função sem execute para o cliente.
 Regressões estruturais e espelho sintético nos mesmos testes
 Python/Vitest.
 
+Sexta correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, sondando variantes do
+mesmo mecanismo de inspeção textual de funções
+`SECURITY DEFINER`: comentário SQL entre os tokens
+(`storage/**/.objects`, `from /*x*/ objects`), tabela entre
+parênteses (`from (objects)`), concatenação dinâmica
+(`'storage' || '.objects'`, `'vtx_' || 'storage_objects'`) e
+identificador com escape Unicode (`U&"stor\0061ge"`) escapavam
+da normalização da quinta correção. Fechado na mesma migração
+aditiva ainda não mesclada/aplicada: corpo também sem
+comentários e com pontuação colapsada em espaço, e abortos
+fail-closed para escape Unicode, comentário aninhado/não
+fechado citando o Storage e SQL dinâmico opaco (`execute` com
+`chr`/`encode`/`decode`/`convert_from`, string `E'...'` ou
+`storage` e `objects`/`buckets` separados), sem sobrebloquear
+função legítima sem dependência do Storage, comentário comum
+nem `execute` comum. Regressões estruturais e espelho
+sintético nos mesmos testes Python/Vitest.
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,
