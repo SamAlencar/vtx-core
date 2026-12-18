@@ -16,8 +16,8 @@ Gitleaks 8.30.1, então um achado numa branch derruba o gate de
 todos os PRs. Os logs do job nas HEADs dos PRs #803
 (`f751ca6a`) e #788 (`acf2a922`) registraram
 `leaks found: 10`, com o `--redact` sem nomear commit nem
-arquivo; os PRs #796, #804 e #763 estavam 22/22 verdes, o
-#796 já com estes fingerprints na própria branch.
+arquivo; os PRs #796, #804 e #763 estavam 22/22 verdes,
+com o #796 já carregando estes fingerprints na branch dele.
 
 Método, o mesmo do conserto mesclado no PR #805: Gitleaks
 8.30.1 local, com `--redact`, sobre as linhas adicionadas do
