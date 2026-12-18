@@ -300,6 +300,148 @@ interpolação do PL/Ruby, interpolação `${\...}` do PL/Perl,
 `load(...)` do Lua e `os.exec*`/`os.spawn*` do PL/Python, sem
 sobrebloquear função anônima, interpolação comum nem literal
 comum.
+O follow-up do PR #794 fechou em
+`20261218120000_vtx154_indirecao_restante.sql` referência
+catalogada restante (aggregate, método de acesso,
+collation, event trigger, servidor estrangeiro, linguagem,
+opfamily, range, estatística comum, trigger,
+configuração/mapa de busca textual) como semente e
+executor por indireção (`instance_eval`/`spawn`/
+`IO.popen`/`load`/`require` do PL/Ruby, `open` com pipe/
+`do`/`require` do PL/Perl, `getattr(os, ...)` do
+PL/Python, `import(...)` dinâmico/`apply(eval, ...)` do
+PL/V8, `interp`/`namespace eval`/`apply` do PL/Tcl,
+`source`/`pipe`/`.Call` do PL/R, `require`/`loadlib` do
+Lua) com varredura v4, sem sobrebloquear bloco `do { }`,
+`open` de leitura, import estático, `Reflect.apply` comum
+nem literal comum.
+A revisão do PR #800 corrigiu o inventário do template
+(a migração nova faltava em `templates/INVENTARIO.json`, CI
+vermelho real) e fechou na mesma migração variantes
+restantes do mesmo mecanismo: `pg_ts_template` como
+semente, `instance_eval { }`/`load(...)`/
+`send(:system, ...)`/`Open3`/`fork` do PL/Ruby,
+`do 'arquivo'`/`require Modulo` do PL/Perl,
+`getattr(__builtins__, ...)`/`vars(os)`/`globals()[...]`
+do PL/Python, `plv8.execute`/`find_function` do PL/V8,
+`$interp eval`/`load`/`source`/`open |cmd` do PL/Tcl,
+`dyn.load`/`sys.source`/`library` do PL/R e
+`require 'modulo'`/`dofile 'arquivo'` do Lua, sem
+sobrebloquear `send(:upcase, ...)`, `vars(obj)`,
+`re.compile`, `plv8.elog` nem `open` de leitura.
+A segunda revisão do PR #800 (rodada das 12:35,
+sincronizada em união sobre a main pós-#799/#802) fechou na
+mesma migração `send("system", ...)`/`method(:system)`/
+`open("|cmd")` do PL/Ruby, `use Modulo`/`open` com modo
+opaco do PL/Perl, `compile` solto/`__builtins__[...]`/
+`locals()[...]`/`ctypes` do PL/Python,
+`constructor.constructor`/`eval.call`/
+`Reflect.construct(Function, ...)` do PL/V8, `slave eval`/
+`namespace inscope`/`package require` do PL/Tcl,
+`match.fun(...)`/`loadNamespace`/`.Internal` do
+PL/R e `require[[...]]`/`load` como valor do Lua, sem
+sobrebloquear `use strict`, `obj.compile`, `fn.call`
+comum, `package present` nem literal comum.
+A terceira revisão do PR #800 (rodada das 14:20, drenagem
+pós-gitleaks, sincronizada em união sobre a main atual)
+fechou na mesma migração `instance_exec`/`class_exec`/
+`module_exec`, `load`/`require` com literal,
+`require_relative` e `autoload` do PL/Ruby, `use` de
+módulo minúsculo fora dos pragmas do PL/Perl, `os.fork` e
+`__dict__`/`__getattribute__` de módulo executor do
+PL/Python, `WebAssembly.compile`/`instantiate` do PL/V8,
+`getFunction`/`library.dynam` do PL/R e
+`getfenv`/`setfenv`/`debug.getregistry` do Lua, sem
+sobrebloquear `use strict`/`warnings`/`feature`,
+`__dict__` de objeto comum, `WebAssembly.validate`, `get`
+comum nem `debug.traceback`.
+A quarta revisão do PR #800 (rodada das 16:05, drenagem
+sob teto WIP, sincronizada em união sobre a main atual;
+vermelho despachado só de sandbox/mountinfo fora do
+escopo) fechou na mesma migração `IO.read`/`File.read`
+com pipe do PL/Ruby, `pty.fork`/`runpy`/`code.interact`
+do PL/Python, `(eval)(...)`/`(0, eval)(...)` do PL/V8,
+`after ... eval`/`coroutine ... eval` do PL/Tcl,
+`.External2`/`.Call.graphics` do PL/R e `require` como
+valor do Lua, sem sobrebloquear leitura de arquivo
+comum, `obj.run_path`, `after 0 puts`, `pcall` comum nem
+literal comum.
+A quinta revisão do PR #800 (rodada das 16:35, drenagem
+sob teto WIP) fechou na mesma migração
+`RubyVM`/`ERB.new`/`Fiddle` do PL/Ruby, coderef opaco
+`&$p`/`$p->()` do PL/Perl, `vars()[...]`/`sys.modules`/
+`operator.attrgetter`/`methodcaller`/
+`pickle`/`marshal.loads` do PL/Python,
+`globalThis[...]`/`__proto__.constructor`/
+`.constructor(...)` do PL/V8, `time`/`catch`/`try`/`if`
+com script em variável e `{*}$p` em posição de comando
+do PL/Tcl, `requireNamespace`/`attachNamespace`/
+`getExportedValue`/`.Primitive` do PL/R e
+`rawget(_G/_ENV, ...)`/`_G[...]`/`_ENV[...]` do Lua,
+sem sobrebloquear método comum, `vars(obj)`,
+`json.loads`, `constructor.name`, script entre chaves,
+expansão de lista fora de posição de comando nem
+literal comum.
+A sexta revisão do PR #800 (rodada das 17:05, drenagem
+sob teto WIP; vermelho despachado só de checkout/rede
+do runner em `api`/`npm audit`, sem vulnerabilidade)
+fechou na mesma migração `Kernel`/`Object.const_get`
+e `send`/`method` com nome opaco do PL/Ruby, `&{$p}`/
+`$$p()`/`fork` do PL/Perl,
+`__subclasses__`/`__globals__`/`FunctionType`/
+`multiprocessing`/`create_subprocess` do PL/Python,
+`this[...]`/`getOwnPropertyDescriptor(globalThis)`/
+`Reflect.get(this, ...)` do PL/V8, corpo em variável
+em `after`/`foreach`/`while`/`for`/`proc`/`tailcall`/
+`dict for` do PL/Tcl, `get`/`get0` com literal
+executor do PL/R e `getmetatable(_G/_ENV)`/
+`package.loaded[...]`/`debug.getmetatable` do Lua,
+sem sobrebloquear objeto comum, `send(:upcase)`,
+variável `$fork`, `asyncio.sleep`, `this.nome`, corpo
+entre chaves, `get(nome)` nem literal comum.
+A sétima revisão do PR #800 (rodada das 18:20,
+drenagem sob teto WIP; vermelho despachado só de
+`qualidade`/`ci-required` pelo gitleaks cross-branch,
+fingerprints exatos já na main pós-#796) fechou na
+mesma migração `instance_eval`/`class_eval`/`spawn`
+com literal e `Module`/`Class.const_get` do PL/Ruby,
+`fork` após atribuição/`return` do PL/Perl,
+`os.posix_spawn`/`globals()`/`locals().get`/
+`vars(sys)`/`getattr(sys, ...)`/`sys.__dict__`/
+`exec_module`/`operator.call` do PL/Python,
+`[eval]`/`[Function]`/`{f: eval}` como valor,
+`fn['constructor'] (...)`,
+`Object.values(globalThis)`/`WebAssembly.Module` do
+PL/V8, corpo em variável em `coroutine`/
+`try ... finally`/`fileevent`/`trace add`/
+`dict map`/`lmap` e `interp invokehidden` do PL/Tcl,
+`.C`/`.Fortran`/`eval.parent`/`unserialize`/
+`readRDS`/`getAnywhere` do PL/R e
+`package.searchers`/`loaders`/
+`rawget(package.loaded, ...)`/
+`debug.getlocal`/`setlocal` do Lua, sem
+sobre-bloquear literal comum, objeto comum, variável
+`$fork`, `sys.version`, função comum em array/objeto,
+corpo entre chaves, `c(...)`, `serialize`/`saveRDS`
+nem `package.path`.
+A oitava revisão do PR #800 (rodada das 18:50,
+drenagem sob teto WIP; HEAD despachada dirty atrás da
+main pós-#806/#788, 0 checks, ressincronizada em união sem
+reversão) fechou na mesma migração
+`ObjectSpace.each_object`/`TracePoint.new`/
+`define_method` opaco do PL/Ruby, `tie` com classe
+opaca do PL/Perl, `breakpoint`/
+`code.InteractiveInterpreter`/`InteractiveConsole`/
+`CodeType`/`ProcessPoolExecutor`/`subprocess_exec` do
+PL/Python, `setTimeout`/`setInterval` com string do
+PL/V8, `bind` com script em variável do PL/Tcl,
+`mget` com executor literal ou nome opaco e
+`getS3method` opaco do PL/R e `string.dump` do Lua,
+sem sobre-bloquear `define_method(:nome)`, `tie`
+literal, `ThreadPoolExecutor`, `create_task`,
+`setTimeout` com função, `bind` entre chaves,
+`mget('nome')`, `getS3method` literal nem
+`string.format`.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
