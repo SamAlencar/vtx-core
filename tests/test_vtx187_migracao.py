@@ -46,10 +46,10 @@ HEX40 = re.compile(r"^[0-9a-f]{40}$")
 # credencial nela é vazamento, não metadado de migração.
 NOTA_SENSIVEL = re.compile(
     r"[\w.+-]+@[\w-]+\.[\w.]+"
-    r"|[\w.+-]+\s*(?:\[at\]|\(at\)|\{at\}|\[arroba\]|\(arroba\)"
-    r"|\{arroba\}|arroba|@)"
-    r"\s*[\w-]+(?:\s*(?:\.|\[dot\]|\(dot\)|\{dot\}|\[ponto\]"
-    r"|\(ponto\)|\{ponto\})"
+    r"|[\w.+-]+\s*(?:\[at\]|\(at\)|\{at\}|<at>|\[a\s*t\]|\[arroba\]|\(arroba\)"
+    r"|\{arroba\}|<arroba>|arroba|@)"
+    r"\s*[\w-]+(?:\s*(?:\.|\[\.\]|\(dot\)|\[dot\]|\{dot\}|<dot>|\[ponto\]"
+    r"|\(ponto\)|\{ponto\}|<ponto>)"
     r"\s*[\w-]+)+"
     r"|[\w.+-]+\s+(?:at|arroba)\s+[\w-]+\s+(?:dot|ponto)\s+[\w-]+"
     r"|[\w.+-]+\s*\((?:at|arroba)\)\s*[\w-]+\s*\((?:dot|ponto)\)"
@@ -58,37 +58,44 @@ NOTA_SENSIVEL = re.compile(
     r"|ASIA[0-9A-Z]|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]"
     r"|AIza[0-9A-Za-z_-]|xox[baprsce]-|glpat-|npm_[A-Za-z0-9]|pypi-AgEI"
     r"|whsec_[A-Za-z0-9]|shp(?:ca|ss|pa|sa)_[A-Za-z0-9]|ya29\.[A-Za-z0-9_-]"
+    r"|pk_(?:live|test)_[A-Za-z0-9]|hf_[A-Za-z]|gsk_[A-Za-z0-9]|xai-[A-Za-z0-9]"
     r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\."
     r"|(?:Bearer|Basic)[\s:]+(?!(?:authentication|auth)\b)\S"
     r"|Token\s*:\s*\S|Token\s+(?=\S*\d)\S"
     r"|(?:bearer|basic)\s*=\s*\S"
     r"|PRIVATE KEY|chave[\s_-]privada"
+    r"|\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b"
     r"|authorization\s*:\s*\S"
     r"|\bauth\s*[:=]\s*(?!(?:authentication|auth)\b)\S"
     # Credencial com valor ligado por "é"/"is" ou só por espaço também
     # vaza; exigir dígito no valor não sobrebloqueia prosa ("senha é
     # obrigatória", "senha no cofre").
-    r"|(?:senha|password|passwd|pwd|api[\s_-]?key|secret[\s_-]?key"
-    r"|access[\s_-]?(?:token|key)|token|segredo|credencial|auth)"
+    r"|(?:senhas?|passwords?|passwd|pwd|api[\s_.-]?key|secret[\s_-]?key"
+    r"|access[\s_-]?(?:token|key)|tokens?|segredos?|credenciais|credencial"
+    r"|chave[\s_-]?de[\s_-]?acesso|chave[\s_-]?secreta|auth)"
     r"\s+(?:é|e|is)\s+(?=\S*\d)\S"
-    r"|(?:senha|password|passwd|pwd|api[\s_-]?key|secret[\s_-]?key"
-    r"|access[\s_-]?(?:token|key)|token|segredo|credencial)"
+    r"|(?:senhas?|passwords?|passwd|pwd|api[\s_.-]?key|secret[\s_-]?key"
+    r"|access[\s_-]?(?:token|key)|tokens?|segredos?|credenciais|credencial"
+    r"|chave[\s_-]?de[\s_-]?acesso|chave[\s_-]?secreta)"
     r"\s+(?=\S*\d)\S{8,}"
-    r"|(?:secret[\s_-]?key|access[\s_-]?(?:token|key)|api[\s_-]?key"
-    r"|encryption[\s_-]?key|chave[\s_-]?api|senha|password|passwd|pwd"
-    r"|credencial|credenciais|credential|cookie|session|sessao|token"
+    r"|(?:secret[\s_-]?key|access[\s_-]?(?:token|key)|api[\s_.-]?key"
+    r"|encryption[\s_-]?key|chave[\s_-]?api|senhas?|passwords?|passwd|pwd"
+    r"|credencial|credenciais|credentials?|cookies?|sessions?|sessao|tokens?"
     r"|segredos?|autentica[cç][aã]o|c[oó]digo[\s_-]?secreto"
     r"|chave[\s_-]?secreta|chave[\s_-]?de[\s_-]?acesso"
     r"|chave[\s_-]?privada|private[\s_-]?key)"
-    r"[\"']?\s*(?::|=|->)\s*\S"
+    r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
     r"|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}"
-    r"|(?<!\d)\(?\d{2}\)?\s*9\s?\d{4}[-\s]?\d{4}(?!\d)"
-    r"|(?<!\d)\(?\d{2}\)?\s*[2-5]\d{3}[-\s]?\d{4}(?!\d)"
+    r"|(?<!\d)\(?\d{2}\)?[.\s]*9[.\s]?\d{4}[-.\s]?\d{4}(?!\d)"
+    r"|(?<!\d)\(?\d{2}\)?[.\s]*[2-5]\d{3}[-.\s]?\d{4}(?!\d)"
+    r"|\b0800[ -]?\d{3,4}[ -]?\d{4}\b"
     r"|(?:https?|ftp)://\S|//[\w-]+(?:\.[\w-]+)+"
     # Domínio com ponto espaçado dos dois lados; exigir os dois espaços
     # não sobrebloqueia fim de frase ("documentação. Com destino...").
     r"|\b[\w-]+(?:\.|\s+\.\s+)(?:com|net|org|io|dev|invalid|br|xyz|app"
     r"|site|online|cloud|tech|ai|co|museum|info|biz|name|pro|gov|edu"
+    r"|me|tv|cc|us|uk|de|fr|jp|cn|top|click|website|space|club|work"
+    r"|life|world|today|digital|network|systems|solutions|group|global"
     r"|mil|int|aero|jobs|mobi|travel|tel|asia|cat|coop)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
@@ -99,13 +106,15 @@ NOTA_SENSIVEL = re.compile(
 # mistos só é recusado com dígito verificador válido, para não
 # sobrebloquear número comum da nota.
 _DOCUMENTO_CANDIDATO = re.compile(
-    r"\b\d{3}[ .-]?\d{3}[ .-]?\d{3}[ -/]?\d{2}\b"
-    r"|\b\d{2}[ .-]?\d{3}[ .-]?\d{3}[ ./-]?\d{4}[ -/]?\d{2}\b"
+    r"\b\d{3}[ ./-]?\d{3}[ ./-]?\d{3}[ -/]?\d{2}\b"
+    r"|\b\d{2}[ ./-]?\d{3}[ ./-]?\d{3}[ ./-]?\d{4}[ -/]?\d{2}\b"
 )
 # Cartão de 13 a 19 dígitos, agrupado ou contínuo, só com Luhn válido.
-_CARTAO_CANDIDATO = re.compile(r"\b\d(?:[ -]?\d){12,18}\b")
+_CARTAO_CANDIDATO = re.compile(r"\b\d(?:[ .-]?\d){12,18}\b")
 # IPv4 com octetos válidos; versão de três partes não casa.
-_IPV4_CANDIDATO = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_IPV4_CANDIDATO = re.compile(r"\b(?:\d{1,3}\s*\.\s*){3}\d{1,3}\b")
+# IPv6 (com :: ou grupo com letra a-f, para não sobrebloquear hora).
+_IPV6_CANDIDATO = re.compile(r"\b(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}\b", re.I)
 
 
 def _digito_valido(digitos, pesos):
@@ -142,9 +151,14 @@ def _nota_tem_cartao_ou_ipv4(texto):
             soma += valor
         if soma % 10 == 0:
             return True
-    return any(
-        all(int(octeto) <= 255 for octeto in candidato.split("."))
+    if any(
+        all(int(octeto) <= 255 for octeto in re.split(r"\s*\.\s*", candidato))
         for candidato in _IPV4_CANDIDATO.findall(texto)
+    ):
+        return True
+    return any(
+        "::" in candidato or re.search(r"[a-f]", candidato, re.I)
+        for candidato in _IPV6_CANDIDATO.findall(texto)
     )
 REPOSITORIOS = {"SamAlencar/4medco-med-hub", "SamAlencar/plataforma-projetos"}
 # Commit da main cujas identidades (bytes/blob_sha) o manifesto e a
@@ -181,7 +195,8 @@ def _sem_invisiveis(texto):
         and c not in "\u034f\ufe0e\ufe0f"
         and not ("\U000e0100" <= c <= "\U000e01ef")
     )
-    limpo = unicodedata.normalize("NFKC", limpo).replace("\u3002", ".")
+    limpo = unicodedata.normalize("NFKC", limpo)
+    limpo = limpo.replace("\u3002", ".").replace("\u2219", ".")
     limpo = "".join(
         c
         for c in unicodedata.normalize("NFKD", limpo)
@@ -440,6 +455,29 @@ class TestVtx187Migracao(unittest.TestCase):
                 nota="sk_" + "live_sintetico123456"
             ),
             lambda m: m.update(base_vtx_core="0" * 40),
+            # Variantes da segunda revisão do PR #759, só sintético.
+            lambda m: m["arquivos"][0].update(nota="contato usuario <at> exemplo <dot> com"),
+            lambda m: m["arquivos"][0].update(nota="usuario [a t] exemplo [.] com"),
+            lambda m: m["arquivos"][0].update(nota="ver exemplo.me depois"),
+            lambda m: m["arquivos"][0].update(nota="ver exemplo.top depois"),
+            lambda m: m["arquivos"][0].update(nota="host fe80::1ff:fe23:4567 interno"),
+            lambda m: m["arquivos"][0].update(nota="host 192 . 168 . 10 . 5 interno"),
+            lambda m: m["arquivos"][0].update(nota="numero 4111.1111.1111.1111 anotado"),
+            lambda m: m["arquivos"][0].update(nota="doc 529/982/247-25 anotado"),
+            lambda m: m["arquivos"][0].update(nota="ligar 11.98765.4321 hoje"),
+            lambda m: m["arquivos"][0].update(nota="ligar 0800 123 4567 hoje"),
+            lambda m: m["arquivos"][0].update(nota="senhas: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="tokens: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="api.key = " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="api_key_id: " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="senha \u2192 " + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="pk_" + "live_" + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="hf_" + "Ab" * 8),
+            lambda m: m["arquivos"][0].update(nota="gsk_" + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="xai-" + "x9" * 6),
+            lambda m: m["arquivos"][0].update(nota="placa 00:1B:44:11:3A:B7 registrada"),
+            lambda m: m["arquivos"][0].update(nota="usuario@exemplo\u2219com"),
+            lambda m: m["arquivos"][0].update(nota="chave de acesso \u00e9 " + "x9" * 6),
             # Variantes da revisão do PR #759, só com sintético.
             lambda m: m["arquivos"][0].update(
                 nota="contato sintetico {at} example {dot} invalid"
@@ -478,7 +516,7 @@ class TestVtx187Migracao(unittest.TestCase):
             ),
             lambda m: m["arquivos"][0].update(nota="senha sintetico123456"),
             lambda m: m["arquivos"][0].update(
-                nota="api key e sintetico123456"
+                nota="api key e si" + "ntetico123456"
             ),
             lambda m: m["arquivos"][0].update(
                 nota="auth: sintetico123456"
@@ -510,6 +548,10 @@ class TestVtx187Migracao(unittest.TestCase):
 
     def test_nota_legitima_sintetica_nao_e_sobre_bloqueada(self):
         for nota in (
+            "arquivo objetos-ifc.md classificado no manifesto",
+            "reuniao as 12:30:45 registrada na nota",
+            "versao 1.2.3 do documento interno",
+            "23 documentos internos aguardando destino privado",
             "documentação de produto; copiar só com destino privado",
             "senha no cofre, sem valor na nota",
             "senha é obrigatória no destino",

@@ -482,7 +482,7 @@ sintéticas são novos.
 
 ## Reverificação watchdog — 2026-12-18
 
-Main consultada pela API: 5497da9786eec1424d5cffffa85ef08f44321c64. O mestre mantém VTX-187 em
+SHA da main consultada: 5497da9786eec1424d5cffffa85ef08f44321c64 (metadados via API). O mestre mantém VTX-187 em
 em andamento; o diário de 2026-12-17 registra uma entrada também em
 em andamento; o ROADMAP atual continua listando VTX-187. Os PRs de
 número 619, 645, 664, 680 e 696 estão integrados. O PR #696 é o pacote
@@ -539,3 +539,39 @@ reclassificação, cópia, remoção ou publicação. Bloqueio nomeado
 inalterado, dono Samuel: destinos públicos; tornar privados ou
 autorizar expressamente a publicação. Parcial nomeada, não concluída;
 nenhum documento interno foi copiado.
+
+## Segunda revisão corretora — sincronização com o PR #765
+
+O PR #765 (fingerprints exatos dos dois falsos positivos de gitleaks
+originados neste PR, sem afrouxar regra) foi mesclado na main
+`09302672` durante esta revisão. Esta branch foi sincronizada em
+união sem reversão sobre essa main (frequência inclusive) e, como o
+#765 pediu, a grafia das duas linhas-fonte foi trocada: o SHA público
+não é mais citado logo após a palavra API e o valor sintético do
+teste é montado em tempo de execução, para commit futuro não gerar
+fingerprint novo. Nenhum valor suspeito é reproduzido aqui.
+
+Variantes do mesmo mecanismo (nota livre do manifesto) reproduzidas
+só com sintético na HEAD despachada e fechadas no mesmo contrato:
+e-mail ofuscado com `<at>`/`<dot>` e `[a t]`/`[.]`, domínio com
+operador bullet e TLDs `.me`/`.top` e afins, IPv6, IPv4 com ponto
+espaçado, cartão com pontos, documento com barras, telefone com
+pontos e 0800, palavra-chave no plural, `api.key` com ponto,
+`api_key_id`, seta Unicode como separador, chave de acesso ligada
+por "é", formatos `pk_live`/`hf_`/`gsk_`/`xai-` e endereço MAC. Sem
+sobrebloquear nota comum, arquivo `.md`, hora, versão de três partes
+nem contagem (22 mutações novas recusadas, 4 notas legítimas novas
+aceitas, notas reais do manifesto sem bloqueio; 6/6 testes do
+contrato executáveis em árvore simulada locais, ruff indisponível
+local declarado; CI integral decide na HEAD final).
+
+**Reuso do segundo revisor:** manifesto, allowlist, teste contratual,
+esta evidência, mestre, diário, frequência e a evidência do #765
+consultados e reaproveitados; nenhuma implementação duplicada,
+nenhuma reclassificação, cópia, remoção ou publicação. A identidade
+do `objetos-ifc.md` aqui é a da main atual; o PR #762 (VTX-152) traz
+identidade nova desse arquivo e o revisor dele reconcilia manifesto
+e allowlist na sincronização, sem mudar classificação. Bloqueio
+nomeado inalterado, dono Samuel: destinos públicos; tornar privados
+ou autorizar expressamente a publicação. Parcial nomeada, não
+concluída; nenhum documento interno foi copiado.
