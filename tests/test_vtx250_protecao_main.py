@@ -40,8 +40,8 @@ infinito no JSON também recusam, sem sobrebloquear a prosa negada.
 from __future__ import annotations
 
 import copy
-import math
 import json
+import math
 import re
 import unicodedata
 import unittest
