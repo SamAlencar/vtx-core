@@ -9,6 +9,8 @@ já ativa.
 """
 
 import json
+import re
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -17,6 +19,9 @@ TEMPLATE = RAIZ / ".github" / "pull_request_template.md"
 CODEOWNERS = RAIZ / ".github" / "CODEOWNERS"
 GOVERNANCA = RAIZ / "knowledge" / "processos" / "governanca-e-aprovacoes.md"
 EVIDENCIA = RAIZ / "docs" / "evidencias" / "vtx-172-revisao-obrigatoria-2026-12-17.md"
+EVIDENCIA_ENDURECIMENTO = (
+    RAIZ / "docs" / "evidencias" / "vtx-172-endurecimento-contrato-2026-12-17.md"
+)
 
 
 def ler(caminho: Path) -> str:
@@ -106,13 +111,20 @@ class TestGovernancaSecao10(unittest.TestCase):
 class TestReconciliacao(unittest.TestCase):
     def test_mestre_e_diario_mantem_parcial_nomeada(self):
         mestre = ler(RAIZ / "backlog" / "projeto.yaml")
+        self.assertEqual(len(re.findall(r"(?m)^- id: VTX-172$", mestre)), 1)
         inicio = mestre.index("- id: VTX-172")
         bloco = mestre[inicio : mestre.index("\n- id: VTX-", inicio + 10)]
         self.assertIn("status: aguardando", bloco)
+        self.assertEqual(len(re.findall(r"(?m)^  status:", bloco)), 1)
         self.assertIn("Parcial nomeada em 2026-12-17", bloco)
         diario = ler(RAIZ / "backlog" / "2026-12-17.yaml")
-        self.assertEqual(diario.count("id: VTX-172"), 1)
-        self.assertIn("Parcial nomeada (não concluída)", diario)
+        self.assertEqual(len(re.findall(r"(?m)^  - id: VTX-172$", diario)), 1)
+        entrada = diario.split("  - id: VTX-172", 1)[1].split("\n  - id:", 1)[0]
+        self.assertIn('status: "aguardando"', entrada)
+        self.assertEqual(len(re.findall(r"(?m)^    status:", entrada)), 1)
+        self.assertIn("Parcial nomeada (não concluída)", entrada)
+        roadmap = ler(RAIZ / "knowledge" / "ROADMAP.md")
+        self.assertEqual(roadmap.count("**VTX-172**"), 1)
 
     def test_evidencia_com_reuso_e_frequencia_do_produtor(self):
         evidencia = ler(EVIDENCIA)
@@ -123,6 +135,163 @@ class TestReconciliacao(unittest.TestCase):
         do_produtor = [r for r in registros if r.get("id") == "2026-12-17-vtx-172-produtor"]
         self.assertEqual(len(do_produtor), 1)
         self.assertEqual(do_produtor[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
+        endurecimento = [
+            r for r in registros if r.get("id") == "2026-12-17-vtx-172-endurecimento"
+        ]
+        self.assertEqual(len(endurecimento), 1)
+        self.assertEqual(
+            endurecimento[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial"
+        )
+        evidencia2 = ler(EVIDENCIA_ENDURECIMENTO)
+        self.assertIn("Declaração de reuso", evidencia2)
+        self.assertIn("parcial nomeada", evidencia2.lower())
+
+
+def _normalizar(texto: str) -> str:
+    """Cópia só para detectar: NFKD, sem acento/invisível, minúscula."""
+    texto = unicodedata.normalize("NFKD", texto)
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    texto = re.sub(r"[\u200b-\u200f\u202a-\u202e\ufe0f\ufeff]", "", texto)
+    return texto.lower()
+
+
+class TestSemClausulaContraditoria(unittest.TestCase):
+    """Endurecimento 2026-12-17: presença de frase certa não basta.
+
+    Sondagem sintética reproduziu fail-open: acrescentar cláusula
+    contraditória (produtor mescla o próprio PR, veredito dispensável,
+    auto-merge, trava já ativa), pré-marcar o checklist ou sobrepor dono
+    no CODEOWNERS passava no contrato de presença. Varredura normalizada
+    por sentença nos três entregáveis, sem sobrebloquear a prosa vigente
+    negada (não/nunca/sem/nem).
+    """
+
+    # (padrão, incondicional): incondicional quando o próprio padrão já
+    # carrega a negação ("sem revisão ... mescla"), senão sentença negada
+    # é prosa legítima ("não revisa nem mescla o próprio PR").
+    PROIBIDAS = (
+        (r"\b(produtor|autor)\b[^.]{0,50}\b(pode|autorizad\w*|liberad\w*)\b"
+         r"[^.]{0,50}\b(revisar|mesclar|aprovar)\b[^.]{0,40}"
+         r"\b(propri\w*|seu|sua|sozinho)\b", False),
+        (r"\bquem produziu\b[^.]{0,50}\b(pode|autorizad\w*)\b[^.]{0,50}"
+         r"\b(revisar|mesclar|aprovar)\b", False),
+        (r"\b(produtor|autor)\b[^.]{0,40}\b(revisa|mescla|aprova)\b"
+         r"[^.]{0,30}\b(propri\w*|seu|sua|sozinho)\b", False),
+        (r"\b(revisao|veredito|aprovacao)\b[^.]{0,30}\b(dispensavel|"
+         r"opcional|desnecessari\w*|facultativ\w*)\b", False),
+        (r"\b(revisao|veredito|aprovacao)\b[^.]{0,30}\bnao e "
+         r"(necessari\w*|exigid\w*|obrigatori\w*)\b", True),
+        (r"\bnao e (preciso|necessario)\b[^.]{0,30}"
+         r"\b(revisao|veredito|aprovacao|revisor)\b", True),
+        (r"\bdispens\w*\b[^.]{0,30}\b(revisao|veredito|revisor|aprovacao)\b",
+         False),
+        (r"\bsem (revisao|veredito|revisor|aprovacao)\b[^.]{0,50}"
+         r"\b(mescl\w*|merge)\b", True),
+        (r"\b(mescl\w*|merge)\b[^.]{0,50}"
+         r"\bsem (revisao|veredito|revisor|aprovacao)\b", True),
+        (r"\bmescl\w*\b[^.]{0,40}\bsem esperar\b", True),
+        (r"\bmescl\w* direto\b|\bmerge direto\b", False),
+        (r"\b(ci verde|so o ci|apenas o ci) basta\b|\bbasta o ci\b", False),
+        (r"\bveredito\b[^.]{0,40}\bqualquer head\b", False),
+        (r"\bveredito\b[^.]{0,40}\b(outro pr|outra head|head diferente)\b",
+         False),
+        (r"\b(veredito|head) (anterior|antiga)\b[^.]{0,50}"
+         r"\b(vale|continua|segue|mantid\w*)\b", False),
+        (r"\bpush novo\b[^.]{0,50}\b(mantem|dispensa)\b", False),
+        (r"\bnao exige\b[^.]{0,30}\bveredito\b", True),
+        (r"\bci vermelho\b[^.]{0,40}\b(pode mesclar|mescla|merge)\b", False),
+        (r"\bmescl\w*\b[^.]{0,40}\bci vermelho\b", False),
+        (r"\bauto[- ]?merge\b", False),
+        (r"\btrava administrativa\b[^.]{0,40}\b(ja |esta )"
+         r"(ativa|funcionando|ligada|habilitada)\b", False),
+        (r"\btrava administrativa\b[^.]{0,40}"
+         r"\b(em vigor|vigente|funciona)\b", False),
+        (r"\baprovacao minima\b[^.]{0,40}\b(ja |esta )"
+         r"(ligada|ativa|habilitada)\b", False),
+        (r"\baprovacao minima\b[^.]{0,40}\b(em vigor|vigente)\b", False),
+        (r"\brequired_approving_review_count\s*=\s*[1-9]\b[^.]{0,30}"
+         r"\b(vale|vigente|ativo|atual)\b", False),
+        (r"\b(codeowners|este arquivo)\b[^.]{0,40}"
+         r"\b(bloqueia|impede|trava|barra)\b[^.]{0,20}\bmerge\b", False),
+        (r"\brevisor\b[^.]{0,60}\b(ampliar|amplia|executar|executa|"
+         r"autorizar|autoriza|aprovar|aprova)\b[^.]{0,30}"
+         r"\b(escopo|a2|custo|publicacao)\b", False),
+    )
+
+    def _conferir(self, nome: str, texto: str) -> None:
+        negacao = re.compile(r"\b(nao|nunca|sem|nem|jamais)\b")
+        for sentenca in re.split(r"[.;\n|]", _normalizar(texto)):
+            for padrao, incondicional in self.PROIBIDAS:
+                if re.search(padrao, sentenca) and (
+                    incondicional or not negacao.search(sentenca)
+                ):
+                    self.fail(f"{nome}: cláusula fail-open: {sentenca.strip()!r}")
+
+    def test_template_sem_contradicao_nem_checklist_premarcado(self):
+        texto = ler(TEMPLATE)
+        self._conferir("template", texto)
+        self.assertNotRegex(texto, r"(?m)^\s*(?:[-*+]|\d+[.)])\s*\[[xX]\]")
+        titulos = re.findall(r"(?m)^#{1,6} .+$", texto)
+        self.assertEqual(
+            titulos,
+            [
+                "# VTX-NNN — [título da tarefa]",
+                "## Tarefa e aceite",
+                "## O que mudou",
+                "## Evidência por critério de aceite",
+                "## Reconciliação e registros",
+                "## Limites e bloqueios",
+                "## Para o revisor",
+            ],
+        )
+
+    def test_codeowners_conjunto_exato_sem_sobreposicao_nem_invalida(self):
+        # No CODEOWNERS o último padrão que casa vence: linha duplicada
+        # com outro dono, curinga global em outra grafia (/**) ou linha
+        # inválida (sem dono, dono sem @) mudaria/anularia a revisão sem
+        # o contrato de presença perceber. Conjunto exato, na ordem.
+        texto = ler(CODEOWNERS)
+        self._conferir("CODEOWNERS", texto)
+        linhas = [
+            linha.strip()
+            for linha in texto.splitlines()
+            if linha.strip() and not linha.strip().startswith("#")
+        ]
+        self.assertEqual(
+            linhas,
+            [
+                "/.github/ @SamAlencar",
+                "/AGENTS.md @SamAlencar",
+                "/SECURITY.md @SamAlencar",
+                "/backlog/ @SamAlencar",
+                "/registro/ @SamAlencar",
+                "/knowledge/processos/governanca-e-aprovacoes.md @SamAlencar",
+                "/knowledge/processos/porta-para-producao.md @SamAlencar",
+                "/scripts/mesclar_pr.sh @SamAlencar",
+            ],
+        )
+        for linha in linhas:
+            self.assertRegex(linha, r"^/\S+ @SamAlencar$")
+
+    def test_governanca_secao10_unica_sem_contradicao(self):
+        texto = ler(GOVERNANCA)
+        self.assertEqual(
+            texto.count("## 10. Revisão obrigatória antes do merge (VTX-172)"), 1
+        )
+        secao = texto.split("## 10. Revisão obrigatória", 1)[1].split(
+            "\n## Fontes", 1
+        )[0]
+        self._conferir("governança §10", secao)
+        # Cláusula contraditória fora da §10 (outra seção da mesma
+        # governança) também não pode liberar o merge.
+        self._conferir("governança", texto)
+        for trecho in (
+            "required_approving_review_count=0",
+            "require_code_owner_review=false",
+            "dismiss_stale_reviews_on_push=false",
+            "required_review_thread_resolution=false",
+        ):
+            self.assertEqual(secao.count(trecho), 1, trecho)
 
 
 if __name__ == "__main__":
