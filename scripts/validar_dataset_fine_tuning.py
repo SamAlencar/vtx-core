@@ -229,6 +229,7 @@ _SEP_GRUPO = (
     r"|ponto|tra[cç]o|h[ií]fen|barra|v[ií]rgula|asterisco|cerquilha"
     r"|arroba|underline|espa[cç]o|igual|mais|vezes|x)"
     r"\s*(?:[^\w]|_)*\s*"
+    r"|\s*(?i:[a-zá-ÿ]{2,})\s*"
     r"|" + _SEP_LETRA + r")"
 )
 # Separador alternativo dos demais agrupamentos numericos: a classe
@@ -278,6 +279,17 @@ _SEP_DIM_MISTO = (
 # pontuacao de frase (virgula/ponto e virgula/dois-pontos em prosa
 # nao viram dominio).
 _SEP_DOMINIO = r"(?:[^\w\s,;:()[\]{}<>\"']|_)+"
+
+_PADRAO_GRUPOS_NUMERICOS = re.compile(
+    r"(?<!\w)\d{1,6}(?:(?:\s*(?:[^\w\d,;]+|[a-zá-ÿ]+)\s*)\d{1,6}){1,5}(?!\w)",
+    re.IGNORECASE,
+)
+_PADRAO_IP_MISTO_UM_NAO_X = re.compile(
+    r"(?<!\w)(\d{1,3})\s*(x|[^\w\d,;]+|[a-z])\s*(\d{1,3})"
+    r"\s*(x|[^\w\d,;]+|[a-z])\s*(\d{1,3})"
+    r"\s*(x|[^\w\d,;]+|[a-z])\s*(\d{1,3})(?!\w)",
+    re.IGNORECASE,
+)
 
 PADROES_IDENTIFICADOR = (
     # E-mail tambem espacado ou ofuscado: (arroba), [at], {at}, [.] e
@@ -562,6 +574,26 @@ def _varrer_texto(valor, caminho, erros):
     for nome, padrao in PADROES_IDENTIFICADOR:
         if padrao.search(normalizado):
             erros.append(f"{caminho}:identificador_pessoal_{nome}")
+
+    for candidato in _PADRAO_GRUPOS_NUMERICOS.finditer(normalizado):
+        grupos = re.findall(r"\d+", candidato.group())
+        tamanhos = tuple(len(grupo) for grupo in grupos)
+        total = sum(tamanhos)
+        if (total == 11 and tamanhos != (3, 3, 3, 2)) or (
+            total == 14 and tamanhos != (2, 3, 3, 4, 2)
+        ):
+            erros.append(f"{caminho}:identificador_pessoal_documento_reagrupado")
+            break
+
+    for candidato in _PADRAO_IP_MISTO_UM_NAO_X.finditer(normalizado):
+        separadores = [candidato.group(2), candidato.group(4), candidato.group(6)]
+        nao_x = [sep for sep in separadores if sep.strip().lower() != "x"]
+        if len(nao_x) != 1:
+            continue
+        contexto = normalizado[max(0, candidato.start() - 80):min(len(normalizado), candidato.end() + 40)]
+        if re.search(r"\b(?:ip(?:v4)?|servidor|host|gateway|roteador|dns|endereço de rede|endereco de rede)\b", contexto, re.IGNORECASE):
+            erros.append(f"{caminho}:identificador_pessoal_ip_misto")
+            break
 
 
 def _varrer_livre(valor, caminho, erros, profundidade=0):
