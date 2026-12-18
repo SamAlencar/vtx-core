@@ -265,3 +265,46 @@ describe("endurecimento fail-closed do adaptador Supabase VTX-154", () => {
     expect(service.storageFrom).not.toHaveBeenCalled();
   });
 });
+
+describe("correção do revisor VTX-154 (variantes do mesmo mecanismo)", () => {
+  it("registro em array com role owner não autoriza upload", async () => {
+    const registro = Object.assign([], { role: "owner" });
+    type ConsultaArray = { eq: () => ConsultaArray; maybeSingle: () => Promise<{ data: typeof registro; error: null }> };
+    const consulta: ConsultaArray = { eq: () => consulta, maybeSingle: async () => ({ data: registro, error: null }) };
+    const user = {
+      from: () => ({ select: () => consulta }),
+      rpc: vi.fn(async () => ({ data: reserva, error: null })),
+      storage: { from: vi.fn() },
+    } as unknown as ClienteSupabaseArmazenamento;
+    const deps = criarDependenciasSupabase(user, cliente().result, { agora: () => agora });
+    await expect(deps.autorizarProjeto({ projectId: projeto, requestedBy: usuario }))
+      .rejects.toThrow("projeto não autorizado");
+  });
+
+  it("recusa URL do provedor com dot-segment em vez de normalizar para outro caminho", async () => {
+    const service = cliente();
+    service.createSignedUploadUrl.mockResolvedValueOnce({
+      data: { signedUrl: "https://storage.invalid/a/../b?token=sintetico", token: "token-sintetico", path: chave },
+      error: null,
+    });
+    const deps = criarDependenciasSupabase(cliente("editor").result, service.result, { agora: () => agora });
+    await expect(deps.criarUrlAssinada({
+      objectKey: chave, contentType: "application/octet-stream", expiresInSeconds: 7200, upsert: false,
+    })).rejects.toThrow("operação de armazenamento indisponível");
+  });
+
+  it("getter que troca métodos do cliente após a construção não substitui o cliente conferido", async () => {
+    const legitimo = cliente("editor");
+    const intruso = cliente("owner");
+    let leituras = 0;
+    const user = {
+      get from() { leituras += 1; return leituras === 1 ? legitimo.result.from : intruso.result.from; },
+      get rpc() { return intruso.result.rpc; },
+      storage: { from: vi.fn() },
+    } as unknown as ClienteSupabaseArmazenamento;
+    const deps = criarDependenciasSupabase(user, cliente().result, { agora: () => agora });
+    await deps.autorizarProjeto({ projectId: projeto, requestedBy: usuario });
+    expect(legitimo.from).toHaveBeenCalled();
+    expect(intruso.from).not.toHaveBeenCalled();
+  });
+});

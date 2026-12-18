@@ -290,3 +290,28 @@ describe("endurecimento fail-closed da URL assinada VTX-154", () => {
     expect(criarUrlDownload).toHaveBeenCalledWith(expect.objectContaining({ objectKey: chaveAutorizada }));
   });
 });
+
+describe("correção do revisor VTX-154 (variantes do mesmo mecanismo)", () => {
+  it.each([
+    "https://storage.invalid/a/../b?token=sintetico",
+    "https://storage.invalid/%2e%2e/b?token=sintetico",
+    "https://@storage.invalid/upload?token=sintetico",
+    "https://storage.invalid/upload?token=sintetico#",
+    "https://storage.invalid/upload\u00a0x?token=sintetico",
+    "https://storage.invalid/upload\u0085x?token=sintetico",
+  ])("recusa URL que o parser normalizaria para outro destino (%s)", async (signedUrl) => {
+    const deps = dependencias({
+      criarUrlAssinada: vi.fn(async () => ({ signedUrl, expiresAt: agora / 1000 + 7200 })),
+    });
+    await expect(prepararUploadAssinado(entrada, deps)).rejects.toThrow("validade máxima de 2 horas");
+    expect(deps.liberar).toHaveBeenCalledWith(reservaId);
+  });
+
+  it("recusa content-type com controle C1 entre aspas", async () => {
+    const deps = dependencias();
+    await expect(prepararUploadAssinado(
+      { ...entrada, contentType: "text/plain; x=\"a\u0085b\"" }, deps,
+    )).rejects.toThrow("content-type inválido");
+    expect(deps.autorizarProjeto).not.toHaveBeenCalled();
+  });
+});

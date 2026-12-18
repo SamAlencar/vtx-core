@@ -26,7 +26,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 // livre. O limite de 160 espelha a conferência da RPC de confirmação.
 const TOKEN_MIME = "[A-Za-z0-9!#$&^_.+\\-]+";
 const CONTENT_TYPE = new RegExp(
-  `^${TOKEN_MIME}/${TOKEN_MIME}(?:;\\s?${TOKEN_MIME}=(?:${TOKEN_MIME}|"[^"\\\\\\u0000-\\u001f\\u007f]{1,64}"))*$`,
+  `^${TOKEN_MIME}/${TOKEN_MIME}(?:;\\s?${TOKEN_MIME}=(?:${TOKEN_MIME}|"[^"\\\\\\u0000-\\u001f\\u007f-\u00a0]{1,64}"))*$`,
 );
 // URL assinada é bearer secret entregue ao cliente: teto generoso só para
 // recusar resposta absurda do provedor sem truncar token legítimo.
@@ -54,16 +54,37 @@ function contentTypeValido(valor: unknown): valor is string {
 function temControleEspacoOuBarra(valor: string): boolean {
   for (let i = 0; i < valor.length; i += 1) {
     const codigo = valor.charCodeAt(i);
-    if (codigo <= 0x20 || codigo === 0x7f || codigo === 0x5c) return true;
+    // C0, espaço, DEL, C1 e NBSP: o parser de URL apaga ou recodifica
+    // esses caracteres, mudando o destino conferido.
+    if (codigo <= 0x20 || (codigo >= 0x7f && codigo <= 0xa0) || codigo === 0x5c) return true;
   }
   return false;
+}
+// Segmento "." ou ".." (inclusive com %2e) é resolvido pelo parser/cliente
+// e muda o caminho assinado: a URL entregue apontaria para outro objeto.
+function temSegmentoPonto(valor: string): boolean {
+  const caminho = valor.split(/[?#]/, 1)[0];
+  return caminho.split("/").some((segmento) => {
+    const decodificado = segmento.replace(/%2e/gi, ".");
+    return decodificado === "." || decodificado === "..";
+  });
+}
+// "@" na autoridade é credencial embutida mesmo vazia ("https://@host"),
+// que o parser esconde ao expor username/password vazios; "#" idem para
+// fragmento vazio.
+function temCredencialOuFragmento(valor: string): boolean {
+  if (valor.includes("#")) return true;
+  const autoridade = valor.slice("https://".length).split(/[/?]/, 1)[0];
+  return autoridade.includes("@");
 }
 function urlAssinadaValida(valor: unknown): valor is string {
   if (
     typeof valor !== "string" ||
     valor.length < 1 ||
     valor.length > TAMANHO_MAXIMO_URL_ASSINADA ||
-    temControleEspacoOuBarra(valor)
+    temControleEspacoOuBarra(valor) ||
+    temSegmentoPonto(valor) ||
+    temCredencialOuFragmento(valor)
   ) {
     return false;
   }

@@ -14,7 +14,7 @@ const TAMANHO_MAXIMO_OBJETO_BYTES = 50_000_000;
 const TAMANHO_MAXIMO_URL_ASSINADA = 8192;
 const TOKEN_MIME = "[A-Za-z0-9!#$&^_.+\\-]+";
 const CONTENT_TYPE = new RegExp(
-  `^${TOKEN_MIME}/${TOKEN_MIME}(?:;\\s?${TOKEN_MIME}=(?:${TOKEN_MIME}|"[^"\\\\\\u0000-\\u001f\\u007f]{1,64}"))*$`,
+  `^${TOKEN_MIME}/${TOKEN_MIME}(?:;\\s?${TOKEN_MIME}=(?:${TOKEN_MIME}|"[^"\\\\\\u0000-\\u001f\\u007f-\u00a0]{1,64}"))*$`,
 );
 type Resultado<T> = { data: T | null; error: unknown | null };
 type Consulta = { eq(coluna: string, valor: string): Consulta; maybeSingle(): PromiseLike<Resultado<unknown>> };
@@ -62,16 +62,33 @@ function exigirSucesso<T>(resultado: Resultado<T>): T {
 function temControleEspacoOuBarra(valor: string): boolean {
   for (let i = 0; i < valor.length; i += 1) {
     const codigo = valor.charCodeAt(i);
-    if (codigo <= 0x20 || codigo === 0x7f || codigo === 0x5c) return true;
+    if (codigo <= 0x20 || (codigo >= 0x7f && codigo <= 0xa0) || codigo === 0x5c) return true;
   }
   return false;
+}
+function temSegmentoPonto(valor: string): boolean {
+  const caminho = valor.split(/[?#]/, 1)[0];
+  return caminho.split("/").some((segmento) => {
+    const decodificado = segmento.replace(/%2e/gi, ".");
+    return decodificado === "." || decodificado === "..";
+  });
+}
+function temCredencialOuFragmento(valor: string): boolean {
+  if (valor.includes("#")) return true;
+  const autoridade = valor.slice("https://".length).split(/[/?]/, 1)[0];
+  return autoridade.includes("@");
+}
+function registroValido(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }
 function exigirUrl(valor: unknown): string {
   if (
     typeof valor !== "string" ||
     valor.length < 1 ||
     valor.length > TAMANHO_MAXIMO_URL_ASSINADA ||
-    temControleEspacoOuBarra(valor)
+    temControleEspacoOuBarra(valor) ||
+    temSegmentoPonto(valor) ||
+    temCredencialOuFragmento(valor)
   ) {
     throw falhaProvedor();
   }
@@ -86,7 +103,9 @@ function exigirUrl(valor: unknown): string {
     ) {
       throw falhaProvedor();
     }
-    return url.toString();
+    // Devolve o valor conferido, sem normalizar: normalizar resolve
+    // dot-segments e muda o caminho que o provedor assinou.
+    return valor;
   } catch {
     throw falhaProvedor();
   }
@@ -150,6 +169,24 @@ export function criarDependenciasSupabase(
   if (typeof bucket !== "string" || !BUCKET.test(bucket) || typeof agora !== "function") {
     throw new Error("opções do adaptador inválidas");
   }
+  // Métodos dos clientes capturados uma única vez na construção: getter
+  // que troca `from`/`rpc`/`storage` entre autorizar e reservar/cunhar
+  // não substitui o cliente conferido por outro mais privilegiado.
+  let fromUsuario: unknown;
+  let rpcUsuario: unknown;
+  let storageServico: unknown;
+  let fromStorageServico: unknown;
+  try {
+    fromUsuario = userClient.from;
+    rpcUsuario = userClient.rpc;
+    storageServico = serviceClient.storage;
+    fromStorageServico = (storageServico as { from?: unknown } | null)?.from;
+  } catch {
+    fromUsuario = undefined;
+    rpcUsuario = undefined;
+    storageServico = undefined;
+    fromStorageServico = undefined;
+  }
 
   async function consultarMembroOuObjeto(
     tabela: string,
@@ -157,9 +194,8 @@ export function criarDependenciasSupabase(
     filtros: Array<[string, string]>,
   ): Promise<Resultado<unknown>> {
     try {
-      const from = userClient.from;
-      if (typeof from !== "function") throw falhaProvedor();
-      const tabelaRef = from.call(userClient, tabela);
+      if (typeof fromUsuario !== "function") throw falhaProvedor();
+      const tabelaRef = (fromUsuario as ClienteSupabaseArmazenamento["from"]).call(userClient, tabela);
       const select = tabelaRef.select;
       if (typeof select !== "function") throw falhaProvedor();
       let consulta = select.call(tabelaRef, colunas);
@@ -181,9 +217,8 @@ export function criarDependenciasSupabase(
     argumentos: Record<string, unknown>,
   ): Promise<Resultado<unknown>> {
     try {
-      const rpc = userClient.rpc;
-      if (typeof rpc !== "function") throw falhaProvedor();
-      return await rpc.call(userClient, funcao, argumentos);
+      if (typeof rpcUsuario !== "function") throw falhaProvedor();
+      return await (rpcUsuario as ClienteSupabaseArmazenamento["rpc"]).call(userClient, funcao, argumentos);
     } catch {
       throw falhaProvedor();
     }
@@ -191,10 +226,8 @@ export function criarDependenciasSupabase(
 
   function bucketPrivilegiado(): StorageBucket {
     try {
-      const storage = serviceClient.storage;
-      const from = storage.from;
-      if (typeof from !== "function") throw falhaProvedor();
-      return from.call(storage, bucket as string);
+      if (typeof fromStorageServico !== "function") throw falhaProvedor();
+      return (fromStorageServico as (bucket: string) => StorageBucket).call(storageServico, bucket as string);
     } catch {
       throw falhaProvedor();
     }
@@ -215,7 +248,7 @@ export function criarDependenciasSupabase(
     } catch {
       papel = undefined;
     }
-    if (typeof registro !== "object" || registro === null || typeof papel !== "string") {
+    if (!registroValido(registro) || typeof papel !== "string") {
       throw new Error("projeto não autorizado");
     }
     return papel;
@@ -314,6 +347,7 @@ export function criarDependenciasSupabase(
         throw falhaProvedor();
       }
       const dados = exigirSucesso(resultado);
+      if (!registroValido(dados)) throw falhaProvedor();
       let caminho: unknown;
       let signedUrl: unknown;
       try {
@@ -366,7 +400,7 @@ export function criarDependenciasSupabase(
       } catch {
         objectKey = undefined;
       }
-      if (typeof registro !== "object" || !chaveValida(objectKey) ||
+      if (!registroValido(registro) || !chaveValida(objectKey) ||
           !objectKey.toLowerCase().startsWith(`${projectId.toLowerCase()}/`)) {
         throw new Error("metadado de objeto inválido");
       }
@@ -399,6 +433,7 @@ export function criarDependenciasSupabase(
         throw falhaProvedor();
       }
       const dados = exigirSucesso(resultado);
+      if (!registroValido(dados)) throw falhaProvedor();
       let signedUrl: unknown;
       try {
         signedUrl = dados.signedUrl;

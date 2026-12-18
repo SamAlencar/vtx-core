@@ -165,6 +165,14 @@ fechado antes de reservar ou cunhar; content-type MIME até 160
 caracteres; bucket em padrão fechado; reserva recusada acima do teto
 de 50.000.000 bytes do bucket. Ver
 [evidência do endurecimento da URL assinada](../evidencias/vtx-154-endurecimento-url-assinada-2026-12-17.md).
+Correção do revisor independente no mesmo PR: variantes do mesmo
+mecanismo reproduzidas só com sintético — dot-segment (`..`/`%2e%2e`)
+normalizado pelo parser para outro caminho, credencial vazia
+(`https://@host`), fragmento vazio, controle C1/NBSP na URL e no
+content-type entre aspas, registro do provedor em array com `role`
+autorizando e getter trocando métodos dos clientes após a construção
+do adaptador — fechadas nos mesmos módulos com regressões sintéticas;
+a URL devolvida é o valor conferido, sem normalização.
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).
 
