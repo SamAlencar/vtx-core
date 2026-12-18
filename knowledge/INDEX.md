@@ -118,7 +118,7 @@ A descoberta por intenção usa o registro estruturado [roteamento.json](roteame
 | planejar testes e QA | [Testes e qualidade](engenharia/testes-e-qualidade.md) |
 | provar a operação ponta a ponta em CI | [Testes ponta a ponta](engenharia/testes-ponta-a-ponta.md) e `tests/integration/` |
 | configurar Git e CI/CD | [Git e CI/CD](engenharia/git-e-ci-cd.md) |
-| revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md), [auditoria de uso de acessos](seguranca/auditoria-de-acessos.md), [sandbox local para código de IA](seguranca/sandbox-codigo-ia.md) (VTX-147) e [relatório Gitleaks do núcleo](seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md) |
+| revisar segurança | [Desenvolvimento seguro](seguranca/desenvolvimento-seguro.md), [auditoria de uso de acessos](seguranca/auditoria-de-acessos.md), [sandbox local para código de IA](seguranca/sandbox-codigo-ia.md) (VTX-147; [evidência sintética de endereços NFS](../docs/evidencias/vtx-147-enderecos-nfs-2026-12-18.md)) e [relatório Gitleaks do núcleo](seguranca/relatorio-gitleaks-vtx-core-2026-12-13.md) |
 | instrumentar observabilidade | [Observabilidade](operacao/observabilidade.md) |
 | medir pagantes, churn e custo de IA por projeto | [Métricas de produto SaaS](operacao/metricas-produto-saas.md) (VTX-165) |
 | responder a incidente operacional | [Runbook de incidentes](operacao/incidentes.md) |
