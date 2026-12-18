@@ -182,6 +182,27 @@ no arquivo); declaração de reuso acima vale também para este
 follow-up (mesmos arquivos reaproveitados, nenhuma lacuna nova de
 reuso). Produtor do follow-up não revisa nem mescla; branch congelada.
 
+## Correção do revisor do PR #763 (2026-12-18)
+
+Revisão independente sondou variantes do mesmo mecanismo só com
+sintético e reproduziu escapes na HEAD do produtor: parênteses com
+mais de 200 caracteres e qualificador com mais de 32 tokens,
+separadores `/`, `•`, `→` e `»`, colchetes `〚〛`/`⁽⁾`, símbolos
+`#`/`$`/`%` no qualificador e etiqueta em math-italic, sans,
+monospace, double-struck, fraktur e parenthesized dispensavam o
+bloqueio ou o aval. Correção no mesmo portão: abertura de
+parênteses/colchetes como token solto (qualificador longo tokenizado,
+até 128 tokens), `〚〛`/`⁽⁾`/`⦅⦆`, separadores fracos `/•·→»` só com
+valor de veredito na linha, símbolos `# $ %` como token e letras dos
+demais estilos Unicode normalizadas na etiqueta — sem sobrebloquear
+prosa com separador fraco nem etiqueta distinta negada. Regressões
+nos mesmos dois testes (63 no arquivo); declaração de reuso acima
+vale também para esta correção (mesmos arquivos reaproveitados,
+nenhuma lacuna nova de reuso). Revisor não mescla com CI vermelho:
+`qualidade`/`ci-required` vermelhos só no Gitleaks cross-branch
+(diagnosticador dedicado), pronto aguardando CI integral verde na
+HEAD final exata para veredito e merge.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma

@@ -74,3 +74,14 @@ tarefas:
       frequência do revisor registrada, ROADMAP sem mudança de
       status/título/entregável. Pendência nomeada e dono Samuel
       inalterados; produtor do follow-up não revisa nem mescla.
+      Correção do revisor do PR #763: parênteses/colchetes longos
+      tokenizados (até 128 tokens), 〚〛/⁽⁾, separadores fracos
+      /•·→», símbolos # $ % e etiqueta em math-italic/sans/
+      monospace/double-struck/fraktur/parenthesized reproduzidos só
+      com sintético e fechados no mesmo portão sem sobrebloquear
+      prosa nem etiqueta distinta; evidência e frequência do revisor
+      atualizadas, ROADMAP sem mudança de status/título/entregável.
+      CI 20/22, qualidade/ci-required vermelhos só no Gitleaks
+      cross-branch: pronto aguardando CI integral verde na HEAD
+      final exata para veredito/merge. Pendência nomeada e dono
+      Samuel inalterados.

@@ -30,7 +30,10 @@
 # oito tokens, n.º, chaves/ângulos e etiqueta com prefixo).
 # Follow-up da revisão do PR #752: qualificador aninhado/longo/【】/
 # ?!~…/&+@/apóstrofo e etiqueta com pontuação/barra/math-bold/circled
-# também não escondem nem dispensam.
+# também não escondem nem dispensam. Correção do revisor do PR #763:
+# parênteses/colchetes longos tokenizados (abertura solta, até 128
+# tokens), 〚〛/⁽⁾/⦅⦆, separadores fracos /•·→», símbolos # $ % e
+# etiqueta em outros estilos Unicode também não escondem/dispensam.
 set -euo pipefail
 
 uso() {
@@ -65,7 +68,7 @@ printf '%s' "$meta" | jq -e '
 estado="$(printf '%s' "$meta" | jq -r '.state')"
 sha="$(printf '%s' "$meta" | jq -r '.headRefOid')"
 url="$(printf '%s' "$meta" | jq -r '.url')"
-sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\\x{e0001}\\x{e0020}-\\x{e007f}]"; "") | gsub("[\u0300-\u036f]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u00e0-\u00e5\u00c0-\u00c5\u0430\u03b1]"; "a") | gsub("[\u00e8-\u00eb\u00c8-\u00cb\u0435\u03b5]"; "e") | gsub("[\u00ec-\u00ef\u00cc-\u00cf]"; "i") | gsub("[\u00f2-\u00f6\u00d2-\u00d6\u043e\u03bf]"; "o") | gsub("[\u00f9-\u00fc\u00d9-\u00dc]"; "u") | gsub("[\u00e7\u00c7]"; "c") | gsub("[\uff21\uff41]"; "a") | gsub("[\uff23\uff43]"; "c") | gsub("[\uff24\uff44]"; "d") | gsub("[\uff25\uff45]"; "e") | gsub("[\uff29\uff49]"; "i") | gsub("[\uff2c\uff4c]"; "l") | gsub("[\uff2d\uff4d]"; "m") | gsub("[\uff2f\uff4f]"; "o") | gsub("[\uff30\uff50]"; "p") | gsub("[\uff32\uff52]"; "r") | gsub("[\uff33\uff53]"; "s") | gsub("[\uff35\uff55]"; "u") | gsub("[\\x{1d41a}\\x{1d400}\\x{24d0}\\x{24b6}]"; "a") | gsub("[\\x{1d41c}\\x{1d402}\\x{24d2}\\x{24b8}]"; "c") | gsub("[\\x{1d41d}\\x{1d403}\\x{24d3}\\x{24b9}]"; "d") | gsub("[\\x{1d41e}\\x{1d404}\\x{24d4}\\x{24ba}]"; "e") | gsub("[\\x{1d422}\\x{1d408}\\x{24d8}\\x{24be}]"; "i") | gsub("[\\x{1d425}\\x{1d40b}\\x{24db}\\x{24c1}]"; "l") | gsub("[\\x{1d426}\\x{1d40c}\\x{24dc}\\x{24c2}]"; "m") | gsub("[\\x{1d428}\\x{1d40e}\\x{24de}\\x{24c4}]"; "o") | gsub("[\\x{1d429}\\x{1d40f}\\x{24df}\\x{24c5}]"; "p") | gsub("[\\x{1d42b}\\x{1d411}\\x{24e1}\\x{24c7}]"; "r") | gsub("[\\x{1d42c}\\x{1d412}\\x{24e2}\\x{24c8}]"; "s") | gsub("[\\x{1d42e}\\x{1d414}\\x{24e4}\\x{24ca}]"; "u") | ascii_downcase | gsub("[-_]"; " ") | gsub("[\t\r\n]"; " ") | gsub("[^a-z0-9 ]"; " ") | gsub("\\s+"; " ") | gsub("^ | $";"")] | map(select(test("(^| )precisa do samuel( |$)") and (test("(^| )nao precisa do samuel( |$)") | not))) | if length > 0 then "sim" else "nao" end')"
+sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\\x{e0001}\\x{e0020}-\\x{e007f}]"; "") | gsub("[\u0300-\u036f]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u00e0-\u00e5\u00c0-\u00c5\u0430\u03b1]"; "a") | gsub("[\u00e8-\u00eb\u00c8-\u00cb\u0435\u03b5]"; "e") | gsub("[\u00ec-\u00ef\u00cc-\u00cf]"; "i") | gsub("[\u00f2-\u00f6\u00d2-\u00d6\u043e\u03bf]"; "o") | gsub("[\u00f9-\u00fc\u00d9-\u00dc]"; "u") | gsub("[\u00e7\u00c7]"; "c") | gsub("[\uff21\uff41]"; "a") | gsub("[\uff23\uff43]"; "c") | gsub("[\uff24\uff44]"; "d") | gsub("[\uff25\uff45]"; "e") | gsub("[\uff29\uff49]"; "i") | gsub("[\uff2c\uff4c]"; "l") | gsub("[\uff2d\uff4d]"; "m") | gsub("[\uff2f\uff4f]"; "o") | gsub("[\uff30\uff50]"; "p") | gsub("[\uff32\uff52]"; "r") | gsub("[\uff33\uff53]"; "s") | gsub("[\uff35\uff55]"; "u") | gsub("[\\x{1d41a}\\x{1d400}\\x{24d0}\\x{24b6}]"; "a") | gsub("[\\x{1d41c}\\x{1d402}\\x{24d2}\\x{24b8}]"; "c") | gsub("[\\x{1d41d}\\x{1d403}\\x{24d3}\\x{24b9}]"; "d") | gsub("[\\x{1d41e}\\x{1d404}\\x{24d4}\\x{24ba}]"; "e") | gsub("[\\x{1d422}\\x{1d408}\\x{24d8}\\x{24be}]"; "i") | gsub("[\\x{1d425}\\x{1d40b}\\x{24db}\\x{24c1}]"; "l") | gsub("[\\x{1d426}\\x{1d40c}\\x{24dc}\\x{24c2}]"; "m") | gsub("[\\x{1d428}\\x{1d40e}\\x{24de}\\x{24c4}]"; "o") | gsub("[\\x{1d429}\\x{1d40f}\\x{24df}\\x{24c5}]"; "p") | gsub("[\\x{1d42b}\\x{1d411}\\x{24e1}\\x{24c7}]"; "r") | gsub("[\\x{1d42c}\\x{1d412}\\x{24e2}\\x{24c8}]"; "s") | gsub("[\\x{1d42e}\\x{1d414}\\x{24e4}\\x{24ca}]"; "u") | gsub("[\\x{1d44e}\\x{1d434}\\x{1d482}\\x{1d468}\\x{1d5ba}\\x{1d5a0}\\x{1d5ee}\\x{1d5d4}\\x{1d622}\\x{1d608}\\x{1d656}\\x{1d63c}\\x{1d68a}\\x{1d670}\\x{1d552}\\x{1d538}\\x{1d51e}\\x{1d504}\\x{1d586}\\x{1d56c}\\x{249c}\\x{1f150}\\x{1f130}\\x{1f170}]"; "a") | gsub("[\\x{1d450}\\x{1d436}\\x{1d484}\\x{1d46a}\\x{1d5bc}\\x{1d5a2}\\x{1d5f0}\\x{1d5d6}\\x{1d624}\\x{1d60a}\\x{1d658}\\x{1d63e}\\x{1d68c}\\x{1d672}\\x{1d554}\\x{2102}\\x{1d520}\\x{212d}\\x{1d588}\\x{1d56e}\\x{249e}\\x{1f152}\\x{1f132}\\x{1f172}]"; "c") | gsub("[\\x{1d451}\\x{1d437}\\x{1d485}\\x{1d46b}\\x{1d5bd}\\x{1d5a3}\\x{1d5f1}\\x{1d5d7}\\x{1d625}\\x{1d60b}\\x{1d659}\\x{1d63f}\\x{1d68d}\\x{1d673}\\x{1d555}\\x{1d53b}\\x{1d521}\\x{1d507}\\x{1d589}\\x{1d56f}\\x{249f}\\x{1f153}\\x{1f133}\\x{1f173}]"; "d") | gsub("[\\x{1d452}\\x{1d438}\\x{1d486}\\x{1d46c}\\x{1d5be}\\x{1d5a4}\\x{1d5f2}\\x{1d5d8}\\x{1d626}\\x{1d60c}\\x{1d65a}\\x{1d640}\\x{1d68e}\\x{1d674}\\x{1d556}\\x{1d53c}\\x{1d522}\\x{1d508}\\x{1d58a}\\x{1d570}\\x{24a0}\\x{1f154}\\x{1f134}\\x{1f174}]"; "e") | gsub("[\\x{1d456}\\x{1d43c}\\x{1d48a}\\x{1d470}\\x{1d5c2}\\x{1d5a8}\\x{1d5f6}\\x{1d5dc}\\x{1d62a}\\x{1d610}\\x{1d65e}\\x{1d644}\\x{1d692}\\x{1d678}\\x{1d55a}\\x{1d540}\\x{1d526}\\x{2111}\\x{1d58e}\\x{1d574}\\x{24a4}\\x{1f158}\\x{1f138}\\x{1f178}]"; "i") | gsub("[\\x{1d459}\\x{1d43f}\\x{1d48d}\\x{1d473}\\x{1d5c5}\\x{1d5ab}\\x{1d5f9}\\x{1d5df}\\x{1d62d}\\x{1d613}\\x{1d661}\\x{1d647}\\x{1d695}\\x{1d67b}\\x{1d55d}\\x{1d543}\\x{1d529}\\x{1d50f}\\x{1d591}\\x{1d577}\\x{24a7}\\x{1f15b}\\x{1f13b}\\x{1f17b}]"; "l") | gsub("[\\x{1d45a}\\x{1d440}\\x{1d48e}\\x{1d474}\\x{1d5c6}\\x{1d5ac}\\x{1d5fa}\\x{1d5e0}\\x{1d62e}\\x{1d614}\\x{1d662}\\x{1d648}\\x{1d696}\\x{1d67c}\\x{1d55e}\\x{1d544}\\x{1d52a}\\x{1d510}\\x{1d592}\\x{1d578}\\x{24a8}\\x{1f15c}\\x{1f13c}\\x{1f17c}]"; "m") | gsub("[\\x{1d45c}\\x{1d442}\\x{1d490}\\x{1d476}\\x{1d5c8}\\x{1d5ae}\\x{1d5fc}\\x{1d5e2}\\x{1d630}\\x{1d616}\\x{1d664}\\x{1d64a}\\x{1d698}\\x{1d67e}\\x{1d560}\\x{1d546}\\x{1d52c}\\x{1d512}\\x{1d594}\\x{1d57a}\\x{24aa}\\x{1f15e}\\x{1f13e}\\x{1f17e}]"; "o") | gsub("[\\x{1d45d}\\x{1d443}\\x{1d491}\\x{1d477}\\x{1d5c9}\\x{1d5af}\\x{1d5fd}\\x{1d5e3}\\x{1d631}\\x{1d617}\\x{1d665}\\x{1d64b}\\x{1d699}\\x{1d67f}\\x{1d561}\\x{2119}\\x{1d52d}\\x{1d513}\\x{1d595}\\x{1d57b}\\x{24ab}\\x{1f15f}\\x{1f13f}\\x{1f17f}]"; "p") | gsub("[\\x{1d45f}\\x{1d445}\\x{1d493}\\x{1d479}\\x{1d5cb}\\x{1d5b1}\\x{1d5ff}\\x{1d5e5}\\x{1d633}\\x{1d619}\\x{1d667}\\x{1d64d}\\x{1d69b}\\x{1d681}\\x{1d563}\\x{1d549}\\x{1d52f}\\x{211c}\\x{1d597}\\x{1d57d}\\x{24ad}\\x{1f161}\\x{1f141}\\x{1f181}]"; "r") | gsub("[\\x{1d460}\\x{1d446}\\x{1d494}\\x{1d47a}\\x{1d5cc}\\x{1d5b2}\\x{1d600}\\x{1d5e6}\\x{1d634}\\x{1d61a}\\x{1d668}\\x{1d64e}\\x{1d69c}\\x{1d682}\\x{1d564}\\x{1d54a}\\x{1d530}\\x{1d516}\\x{1d598}\\x{1d57e}\\x{24ae}\\x{1f162}\\x{1f142}\\x{1f182}]"; "s") | gsub("[\\x{1d462}\\x{1d448}\\x{1d496}\\x{1d47c}\\x{1d5ce}\\x{1d5b4}\\x{1d602}\\x{1d5e8}\\x{1d636}\\x{1d61c}\\x{1d66a}\\x{1d650}\\x{1d69e}\\x{1d684}\\x{1d566}\\x{1d54c}\\x{1d532}\\x{1d518}\\x{1d59a}\\x{1d580}\\x{24b0}\\x{1f164}\\x{1f144}\\x{1f184}]"; "u") | ascii_downcase | gsub("[-_]"; " ") | gsub("[\t\r\n]"; " ") | gsub("[^a-z0-9 ]"; " ") | gsub("\\s+"; " ") | gsub("^ | $";"")] | map(select(test("(^| )precisa do samuel( |$)") and (test("(^| )nao precisa do samuel( |$)") | not))) | if length > 0 then "sim" else "nao" end')"
 base="$(printf '%s' "$meta" | jq -r '.baseRefName // empty')"
 rascunho="$(printf '%s' "$meta" | jq -r '.isDraft // false')"
 autor="$(printf '%s' "$meta" | jq -r '.author.login // empty')"
@@ -287,14 +290,15 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                        + "|[«‹][^»›\\n]{0,200}[»›]"
                        + "|\\{[^}\\n]{0,200}\\}|<[^>\\n]{0,200}>"
                        + "|【[^】\\n]{0,200}】|『[^』\\n]{0,200}』"
-                       + "|[)\\]}>»›】』]|[&+@]+"
+                       + "|〚[^〛\\n]{0,200}〛|⁽[^⁾\\n]{0,200}⁾|⦅[^⦆\\n]{0,200}⦆"
+                       + "|[(\\[{<«‹【『〚⁽⦅]|[)\\]}>»›】』〛⁾⦆]|[&+@#$%]+"
                        + "|\\*\\*|__|\\*|_|<\\/strong>|<\\/b>|<\\/em>|<\\/i>"
-                       + "|[A-Za-zÀ-ÿ0-9ºª]+(?:[/._\u0027’-][A-Za-zÀ-ÿ0-9ºª]+)*)){0,32}"
-                       + "[ \\t]*(?<sep>[:=;.|>,?!~…-])"
+                       + "|[A-Za-zÀ-ÿ0-9ºª]+(?:[/._\u0027’-][A-Za-zÀ-ÿ0-9ºª]+)*)){0,128}"
+                       + "[ \\t]*(?<sep>[:=;.|>,?!~…/•·→»-])"
                        + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
                        + "(?<linha>.*)$")?)
             // ($linhas[0]
-                | capture("^\\s*(?<sep>[:=;.|>,?!~…-]?)"
+                | capture("^\\s*(?<sep>[:=;.|>,?!~…/•·→»-]?)"
                           + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
                           + "(?<linha>.*)$")?)
             // {sep: "", linha: ""}) as $cabeca
@@ -304,7 +308,7 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                   | select(gsub("^\\s+|\\s+$"; "") != "")] | .[0] // "")
            else $cabeca.linha end) as $linha
         | select((($cabeca.sep != "")
-                  and ((($cabeca.sep | test("[.,…~?!]")) | not)
+                  and ((($cabeca.sep | test("[.,…~?!/•·→»]")) | not)
                        or ($linha
                            | test("(?i)^[.\\s]*(aprovado|reprovado|mudanças|bloqueado|negado|recusado|pendente)\\b"))))
                  or ($linha | test("(?i)^(aprovado|reprovado|mudanças|bloqueado|negado|recusado|pendente)\\b")))

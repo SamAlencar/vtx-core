@@ -1554,6 +1554,21 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito final + revisado: Mudanças necessárias",
             "Veredito final @revisor: Mudanças necessárias",
             "Veredito do revisor's final: Mudanças necessárias",
+            # Correção do revisor do PR #763: parênteses com mais de
+            # 200 caracteres, qualificador com mais de 32 tokens,
+            # 〚〛/⁽⁾, separador fraco /•·→» e símbolo #/$/% no
+            # qualificador também não somem.
+            "Veredito (" + "palavra " * 40 + "final): Mudanças necessárias",
+            "Veredito " + "palavra " * 40 + ": Mudanças necessárias",
+            "Veredito 〚final〛: Mudanças necessárias",
+            "Veredito ⁽final⁾: Mudanças necessárias",
+            "Veredito final / Mudanças necessárias",
+            "Veredito final • Mudanças necessárias",
+            "Veredito final → Mudanças necessárias",
+            "Veredito final » Mudanças necessárias",
+            "Veredito final #revisado: Mudanças necessárias",
+            "Veredito final $revisado: Mudanças necessárias",
+            "Veredito final %revisado: Mudanças necessárias",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1573,6 +1588,8 @@ class TestMesclarPr(unittest.TestCase):
             "Mudanças necessárias (HEAD `0000000`)",
             "Veredito final, Mudanças necessárias (HEAD `0000000`)",
             "Veredito final? O plano segue sem bloqueio.",
+            "Veredito final / o plano segue sem bloqueio.",
+            "Veredito final • o plano segue.",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1612,6 +1629,15 @@ class TestMesclarPr(unittest.TestCase):
             "\U0001d425",
             "\u24df\u24e1\u24d4\u24d2\u24d8\u24e2\u24d0 "
             "\u24d3\u24de \u24e2\u24d0\u24dc\u24e4\u24d4\u24db",
+            # Correção do revisor do PR #763: outros estilos Unicode
+            # (math-italic, sans, monospace, double-struck, fraktur e
+            # parenthesized) também exigem o aval.
+            "\U0001d45d\U0001d45f\U0001d452\U0001d450\U0001d456\U0001d460\U0001d44e \U0001d451\U0001d45c \U0001d460\U0001d44e\U0001d45a\U0001d462\U0001d452\U0001d459",
+            "\U0001d5c9\U0001d5cb\U0001d5be\U0001d5bc\U0001d5c2\U0001d5cc\U0001d5ba \U0001d5bd\U0001d5c8 \U0001d5cc\U0001d5ba\U0001d5c6\U0001d5ce\U0001d5be\U0001d5c5",
+            "\U0001d699\U0001d69b\U0001d68e\U0001d68c\U0001d692\U0001d69c\U0001d68a \U0001d68d\U0001d698 \U0001d69c\U0001d68a\U0001d696\U0001d69e\U0001d68e\U0001d695",
+            "\U0001d561\U0001d563\U0001d556\U0001d554\U0001d55a\U0001d564\U0001d552 \U0001d555\U0001d560 \U0001d564\U0001d552\U0001d55e\U0001d566\U0001d556\U0001d55d",
+            "\U0001d52d\U0001d52f\U0001d522\U0001d520\U0001d526\U0001d530\U0001d51e \U0001d521\U0001d52c \U0001d530\U0001d51e\U0001d52a\U0001d532\U0001d522\U0001d529",
+            "\U000024ab\U000024ad\U000024a0\U0000249e\U000024a4\U000024ae\U0000249c \U0000249f\U000024aa \U000024ae\U0000249c\U000024a8\U000024b0\U000024a0\U000024a7",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1632,6 +1658,7 @@ class TestMesclarPr(unittest.TestCase):
             "urgente: não precisa do Samuel",
             "não-precisa do Samuel",
             "imprecisa do Samuel",
+            "não " + "\U0001d45d\U0001d45f\U0001d452\U0001d450\U0001d456\U0001d460\U0001d44e \U0001d451\U0001d45c \U0001d460\U0001d44e\U0001d45a\U0001d462\U0001d452\U0001d459",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
