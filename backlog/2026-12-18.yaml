@@ -237,3 +237,22 @@ tarefas:
       Sem A2, custo, segredo, dado pessoal/real, publicação, visibilidade,
       permissão ou configuração administrativa alterada. Produtor não
       revisa nem mescla o próprio PR.
+  - id: VTX-081
+    titulo: "Skills: receitas curtas que usam o arsenal de scripts"
+    area: "Integração Cursor"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Follow-up documental em 2026-12-18 sobre a main c73e69ee, após
+      incorporação do PR #751. Inspeção estática confirmou cobertura
+      existente das famílias de destino SVG/CSS/SMIL/XML/meta/handler;
+      sondagens sintéticas adicionais (comentários/escapes CSS,
+      entidades HTML e grafias XML/meta/SMIL) ficaram explicitamente
+      como não executadas, sem vulnerabilidade confirmada. Ruff e suíte
+      não são executáveis pelo conector GitHub; nenhum código foi
+      alterado. Evidência docs/evidencias/vtx-081-followup-superficies-2026-12-18.md;
+      registro de frequência em registro/frequencia-acesso/2026-12-vtx-081.jsonl.
+      ROADMAP sem mudança de status/título/entregável e sem edição manual.
+      Parcial nomeada preservada: receitas VTX-078/079/080 somente após
+      coleta VTX-076, até 2027-01-13. Sem custo, publicação externa,
+      segredos, dados reais/pessoais ou mudança administrativa.
