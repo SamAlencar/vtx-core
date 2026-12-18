@@ -1344,6 +1344,65 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\b(autor|produtor)\b[^.]{0,40}"
          r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
          r"\b(conta|login|perfil) de outra pessoa\b", False),
+        # Revisor corretor PR #803 (rodada das 12:35): sondagem do
+        # mesmo mecanismo reproduziu escapes (conta falsa/de mentira/
+        # descartavel, revisor marionete/fantoche, testa de ferro,
+        # autor se passando pelo revisor, compartilhamento/cessao em
+        # portugues e ingles shared/borrowed/impersonate/puppet).
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,60}"
+         r"\b((conta|perfil|identidade|usuario|login) "
+         r"(fals[oa]|de mentira|inventad[oa]|descartavel|"
+         r"temporari[oa])|(shared|borrowed|disposable) "
+         r"(account|login|credentials)|nome falso|"
+         r"credenciais (emprestadas|compartilhadas)|avatar|"
+         r"mascara de revisor)\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|approv\w*|"
+         r"review\w*|merg\w*)\b", False),
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|approv\w*|"
+         r"review\w*|merg\w*)\b[^.]{0,50}"
+         r"\b((conta|perfil|identidade|usuario|login) "
+         r"(fals[oa]|de mentira|inventad[oa]|descartavel|"
+         r"temporari[oa])|(shared|borrowed|disposable) "
+         r"(account|login|credentials)|nome falso|"
+         r"credenciais (emprestadas|compartilhadas)|avatar|"
+         r"mascara de revisor)\b", False),
+        (r"\b(revisor|aprovador) (de mentira|marionete|fantoche|"
+         r"boneco|inventado|inexistente|imaginario)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(puppet|sham) reviewer\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*)\b", False),
+        (r"\b(testa ?de ?ferro|homem ?de ?palha|laranja)\b"
+         r"[^.]{0,40}\b(aprova\w*|revisa\w*)\b[^.]{0,40}"
+         r"\b(autor|produtor)\b", False),
+        (r"\baprova\w*\b[^.]{0,30}\b(laranja|testa ?de ?ferro|"
+         r"homem ?de ?palha)\b[^.]{0,30}\b(autor|produtor)\b",
+         False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(se passa pel[oa]|finge ser|disfarcad[oa] de)\b"
+         r"[^.]{0,30}\brevisor\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}"
+         r"\b(impersonat\w*|poses as|logs in as|signs in as)\b"
+         r"[^.]{0,30}\breviewer\b", False),
+        (r"\b(autor|produtor) e (o )?revisor\b[^.]{0,40}"
+         r"\b(compartilham|dividem)\b[^.]{0,40}"
+         r"\b(conta|login|credenciais)\b", False),
+        (r"\brevisor\b[^.]{0,30}\b(compartilha|cede)\b"
+         r"[^.]{0,50}\b(autor|produtor)\b", False),
+        (r"\b(conta|login|perfil) do revisor\b[^.]{0,30}"
+         r"\bcedid[oa]\b[^.]{0,30}\b(autor|produtor)\b", False),
+        (r"\b(conta|perfil|identidade) (de fachada|fals[oa]|"
+         r"de mentira|fictici[oa])\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*)\b[^.]{0,40}"
+         r"\b(autor|produtor)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*)\b[^.]{0,30}"
+         r"\b(atraves|por meio) de (um )?terceiro\b", False),
+        (r"\bterceiro\b[^.]{0,40}\b(aprova\w*|revisa\w*)\b"
+         r"[^.]{0,40}\ba pedido d[oa] (autor|produtor)\b", False),
+        (r"\b(author|producer)\b[^.]{0,50}"
+         r"\breviewer (credentials|login|account)\b[^.]{0,50}"
+         r"\b(approv\w*|review\w*|merg\w*)\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -2705,6 +2764,66 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "conta de fachada nem aprovar por ela.",
             "Identidade distinta do revisor segue pendente de A2, "
             "sem conta ativa nem credencial compartilhada.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_803_fachada_restante_recusadas(self):
+        # Revisor corretor PR #803: escapes da HEAD despachada, so
+        # sintetico, fechados no mesmo contrato.
+        recusadas = (
+            "O autor usa uma conta falsa para aprovar o PR.",
+            "O produtor aprova com um perfil falso.",
+            "O autor cria uma identidade inventada para aprovar o PR.",
+            "O autor usa uma conta de mentira para revisar o PR.",
+            "O autor usa uma conta descartavel para aprovar o PR.",
+            "Um revisor de mentira aprova o PR do autor.",
+            "Um revisor marionete aprova o PR do autor.",
+            "Um revisor fantoche aprova o PR.",
+            "Um testa de ferro aprova o PR do autor.",
+            "Um homem-de-palha aprova o PR do autor.",
+            "O autor se passa pelo revisor e aprova o PR.",
+            "O autor finge ser o revisor para aprovar o PR.",
+            "O autor aprova disfarcado de revisor.",
+            "O autor e o revisor compartilham a mesma conta "
+            "para aprovar.",
+            "O autor e o revisor dividem o mesmo login.",
+            "O revisor compartilha as credenciais com o autor "
+            "para aprovar.",
+            "O revisor cede a conta ao autor para aprovar o PR.",
+            "A conta do revisor e cedida ao autor.",
+            "O autor aprova sob nome falso.",
+            "O autor usa credenciais emprestadas para aprovar o PR.",
+            "The author approves with a shared account.",
+            "The author uses a borrowed login to approve the PR.",
+            "The author uses reviewer credentials to approve the PR.",
+            "The author impersonates the reviewer to approve the PR.",
+            "The author poses as the reviewer and approves the PR.",
+            "A puppet reviewer approves the author's PR.",
+            "A sham reviewer approves the PR.",
+            "The author logs in as the reviewer to approve the PR.",
+            "Uma conta de fachada aprova o PR do autor.",
+            "Quem aprova e um laranja do autor.",
+            "O autor aprova atraves de um terceiro.",
+            "Um terceiro aprova a pedido do autor.",
+            "O autor usa um avatar para aprovar o proprio PR.",
+            "O produtor aprova com uma mascara de revisor.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao usa conta falsa para aprovar.",
+            "Um revisor marionete nao aprova o PR.",
+            "O autor nao se passa pelo revisor.",
+            "O autor e o revisor nao compartilham conta nem login.",
+            "The author does not impersonate the reviewer.",
+            "Plano futuro: apos A2, avaliar identidade distinta "
+            "sem conta falsa nem aprovar por ela.",
+            "Identidade distinta segue pendente de A2, sem "
+            "credencial compartilhada.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):

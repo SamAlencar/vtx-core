@@ -2074,7 +2074,7 @@ tarefas:
   prioridade: 50
   status: concluído
   entregavel: 'knowledge/INDEX.md + projects/med-hub/docs/produto/PRD.md + scripts/gerar_roadmap.py'
-  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P0 item 5. Concluída no mesmo dia: PRD do med-hub aponta para ../adr/0001-0004 e ../../conhecimento/pesquisa-dominio.md; INDEX ganhou os 5 documentos que faltavam (versionamento IFC, funções de domínio, pagamentos, Graphify, radar); gerar_roadmap.py lista só o pendente com status efetivo.'
+  notas: 'Auditoria 24/11/2026 (parecer-vtx-core.md, main 8d4e29a, nota 3/10), P0 item 5. Concluída no mesmo dia: PRD do med-hub aponta para ../adr/0001-0004 e ../../conhecimento/pesquisa-dominio.md; INDEX ganhou os 5 documentos que faltavam (versionamento IFC, funções de domínio, pagamentos, Graphify, radar); gerar_roadmap.py lista só o pendente com status efetivo. Correção do revisor corretor do PR #803 em 2026-12-18 (rodada watchdog das 12:35): variantes do mesmo mecanismo sondadas só com sintético (conta falsa/de mentira/descartável, revisor marionete/fantoche, testa de ferro, autor se passando pelo revisor, compartilhamento/cessão em português e inglês shared/borrowed/impersonate/puppet) fechadas no mesmo contrato sem sobrebloquear negação nem plano futuro, evidência atualizada. Parcial nomeada preservada, trava não ativada, pendência do Samuel (A2 com VTX-250/VTX-227) inalterada.'
 - id: VTX-167
   titulo: 'Status aguardando e cancelado no backlog, e VTX-142 cancelada (auditoria P0)'
   fase: F8
