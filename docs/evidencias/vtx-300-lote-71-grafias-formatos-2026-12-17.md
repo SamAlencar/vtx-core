@@ -364,8 +364,8 @@ MD018 (linha da evidência começando com `#771`), `unittest` com
 responsável do diário sem arquivo `agents/` correspondente
 (`agente-produtor-vtx`; restaurado `agente-orquestrador`, o do
 diário anterior da VTX-300) e registro de frequência do produtor
-sem o campo `pr` exigido pelo esquema (preenchido com o PR deste
-lote). Corrigidos no mesmo PR, sem tocar outros PRs/frentes.
+com `descricao` da lacuna acima do limite de 240 do esquema
+(encurtada; campo `pr` também preenchido). Corrigidos no mesmo PR, sem tocar outros PRs/frentes.
 Sondagem limitada de variantes do mesmo mecanismo só com
 sintético reproduziu escapes vizinhos e fechou no mesmo
 validador fail-closed: rótulo `código de acesso`, `one time code`
@@ -392,3 +392,13 @@ Samuel revogar, A2-2026-003 não executada; VTX-251/VTX-147/
 VTX-292/VTX-285, dono cada tarefa fechar com evidência). Sem A2
 executada, custo, publicação, segredo, dado real/pessoal ou
 mudança administrativa; só sintético.
+
+Ressincronização do revisor sobre a main pós-PR 770
+(`abd9eb0c`, VTX-147) durante a revisão: união sem reversão
+(mestre só a linha VTX-300, diário uma entrada `em andamento` ao
+lado da VTX-147, INDEX só o acréscimo do lote 74, frequência em
+união 354 registros ids únicos preservando linhas da main,
+arquivos do PR 770 preservados; ROADMAP fora do diff). A segunda
+HEAD do revisor ainda tinha `unittest` vermelho só pelos dois
+registros de frequência com `descricao` acima de 240, corrigidos
+acima nesta ressincronização.

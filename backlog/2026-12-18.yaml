@@ -300,6 +300,83 @@ tarefas:
       mountinfo real; regressões sintéticas no mesmo
       arquivo. Parcial nomeada, pendências com Samuel
       inalteradas.
+      Follow-up produtor (rodada das 05:20, base 78fc93c0
+      pós-#768, sincronizado em união sobre a main
+      1855947f pós-#762, sem PR aberto da tarefa): par
+      contraditório de sistema de arquivos específico no
+      mesmo campo de opções/super-opções
+      (discard/nodiscard, discard=async/nodiscard,
+      barrier=1/nobarrier, hard/soft, ssd/nossd,
+      compress=zstd/nocompress, quota/noquota e afins),
+      flag específica com valor ou caixa alta (hard=x,
+      DISCARD), eixo de sinônimos (user_xattr/userxattr,
+      grpid/sysvgroups, acl/posixacl, usrquota/uquota) e
+      sinônimo NFS de chave distinta (proto=tcp com udp,
+      vers com nfsvers) reproduzidos só com sintético e
+      fechados no mesmo validador fail-closed, sem
+      sobrebloquear valor legítimo (discard=async,
+      barrier=1, compress=zstd, space_cache=v2, uuid=on,
+      data=ordered, errors=remount-ro, dotsOK),
+      coexistência real (ssd com ssd_spread, usrquota com
+      grpquota/prjquota, compress_extension com
+      nocompress_extension) nem o mountinfo real; rw,ro=x
+      e controle cru/CR reconfirmados recusados.
+      Regressões sintéticas no mesmo arquivo (16/16 local
+      em árvore simulada, ruff indisponível local
+      declarado), evidência
+      docs/evidencias/vtx-147-pares-especificos-2026-12-18.md
+      com declaração de reuso, guia §4, INDEX e frequência
+      do produtor atualizados; ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279. Produtor não revisa
+      nem mescla o próprio PR.
+      Revisão independente (rodada das 05:20, HEAD despachada
+      dfb68289, CI vermelho só lint-markdown MD018 na
+      evidência, corrigido; main avançou para fe294d3c pós-#769
+      e a sincronização foi em união sem reversão): variantes
+      do mesmo mecanismo reproduzidas só com sintético e
+      fechadas no mesmo validador — lado de par com valor
+      (load=x, quota=x, swap=x), pares largeio/nolargeio,
+      ikeep/noikeep e sign/nosign, sinônimo do mesmo estado
+      (disable_roll_forward com norecovery, noquota com
+      uqnoenforce), flag específica com valor fora da lista
+      (sign=x, allow_root=x), sinônimo NFS proto=rdma com rdma
+      e mountproto= com flag de transporte, actimeo= com tempo
+      individual e caixa alta em MINORVERSION=/MOUNTADDR= — sem
+      sobrebloquear um lado só de cada par, usrquota com
+      uqnoenforce, NFS proto=rdma/minorversion/mountaddr,
+      actimeo= sozinho, allow_root, nologreplay nem o
+      mountinfo real (fsync=volatile do overlay é valor
+      legítimo e entrou como chave com valor, par
+      fsync/nofsync preservado). Regressões sintéticas no
+      mesmo arquivo (16/16 local em árvore simulada, ruff
+      indisponível local declarado), evidência com declaração
+      de reuso do revisor, guia §4, INDEX e frequência em união
+      (332 registros, IDs únicos, ressincronizada em união
+      sobre a main 9df34f40 pós-#754) atualizados; ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279.
+      Revisão independente rodada das 06:50 (HEAD
+      despachada a1893324, CI 23/23 verde, parecer do
+      revisor dedicado 7836376645 reconciliado sem duplicar
+      veredito, sincronização em união sobre a main
+      8fab22f7 pós-#771 sem reversão): variantes do mesmo
+      mecanismo só com sintético fechadas no mesmo
+      validador (orphan_file/noorphan_file,
+      localio/nolocalio, rwpidforward/norwpidforward,
+      data_flush/nodata_flush, mfsymlinks/sfu, quota ao
+      lado do tipo de quota, flag nova com valor/caixa alta
+      e FSNAME=/SUBTYPE= do FUSE), sem sobrebloquear um
+      lado só de cada par nem o mountinfo real; evidência
+      com declaração de reuso do revisor, guia §4, INDEX e
+      frequência em união (352 registros, IDs únicos)
+      atualizados; ROADMAP fora do diff/paridade no gate
+      qualidade. Parcial nomeada, pendências com Samuel
+      inalteradas: imagem aprovada, agente real e runtime
+      VTX-279.
+
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
@@ -1064,7 +1141,7 @@ tarefas:
       06:50): CI vermelho corrigido no mesmo PR (lint-markdown
       MD018 na evidência, responsável do diário sem perfil
       agents/ e registro de frequência do produtor sem o
-      campo pr) e variantes vizinhas do mesmo mecanismo
+      descricao da lacuna acima de 240) e variantes vizinhas do mesmo mecanismo
       fechadas só com sintético (código de acesso, one time
       code espaçado, 2FA, PIN composto, chave de recuperação,
       CVV entre aspas, frase de recuperação PT entre aspas,
