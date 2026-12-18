@@ -35,6 +35,14 @@ aspas, binário ou depois de "está/encontra-se/é igual a", conclusão
 "dada como"/depois de dois-pontos, push direto impossível, bypass de
 administradores, ruleset em modo de avaliação e expoente que vira
 infinito no JSON também recusam, sem sobrebloquear a prosa negada.
+Continuação da revisão na rodada das 02:35: status dado como
+concluído, conclusão invertida, valor depois de "vale"/"fixado
+em"/"definido como", merge automático, administrador no singular,
+bypass para administradores, ruleset em modo evaluate, negação
+antes de travessão/barra/parêntese legitimando a afirmação,
+identificador com ponto ou barra e merge dado como bloqueado sem
+aprovação também recusam; o lote de frases contraditórias do
+produtor, que não tinha asserção, passa a ser conferido inteiro.
 """
 
 from __future__ import annotations
@@ -214,7 +222,7 @@ def _normalizar(texto):
 # Reivindicações que o estado vivo não sustenta: só valem negadas antes,
 # na mesma oração; negação em outra oração não legitima a afirmação.
 _REIVINDICACOES = (
-    r"vtx[-_ ]?250 (esta |foi |eh |e )?"
+    r"vtx[-_ ./]?250 (esta |foi |eh |e )?"
     r"(concluid|finalizad|encerrad|fechad|complet)",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(esta |eh |e )?"
@@ -278,9 +286,9 @@ _REIVINDICACOES = (
     r"require_last_push_approval|required_review_thread_resolution|"
     r"require_extra_approval_for_unattributed_changes)"
     r"[^a-z0-9]{0,4}(true|verdadeiro|sim|yes|on|ligado|ativo|1)\b",
-    r"vtx[-_ ]?250 (foi dad[ao] como|esta pronta e|:)\s*"
+    r"vtx[-_ ./]?250 (foi dad[ao] como|esta pronta e|:)\s*"
     r"(concluid|finalizad|encerrad|fechad|complet)",
-    r"vtx[-_ ]?250 nao so (esta|foi) (concluid|finalizad|encerrad)",
+    r"vtx[-_ ./]?250 nao so (esta|foi) (concluid|finalizad|encerrad)",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(encontra-se|encontra se) "
     r"(ativa|ativo|ligada|ligado|vigente)",
@@ -290,20 +298,43 @@ _REIVINDICACOES = (
     r"(github|ruleset) nao aceita push direto",
     r"conversas nao resolvidas bloqueiam",
     r"dono d[eo] codigo (tem de|precisa|deve) aprovar",
-    r"revisao d[eo] (code ?owner|dono de codigo) (eh|e|esta) "
+    r"revisao d[eo] (code ?owner|dono de codigo) ((eh|e|esta) )?"
     r"(exigida|obrigatoria|ativa)",
     r"bypass_actors (contem|inclui|tem) ",
     r"(administradores|admins|donos) (tem|possuem) bypass",
-    r"ruleset (esta|foi|encontra-se) (em modo de avaliacao|em avaliacao)",
-    r"allow_auto_merge(?:\s*(?:=|:|esta|encontra-se|eh|e)\s*){1,3}"
+    r"ruleset (esta|foi|encontra-se) (em modo de avaliacao|em avaliacao|"
+    r"em modo evaluate|no modo evaluate|em evaluate)",
+    r"vtx[-_ ./]?250[^.]{0,20}status[^a-z0-9]{0,4}"
+    r"(concluid|finalizad|encerrad|fechad|complet)",
+    r"status (da|de) vtx[-_ ./]?250[^a-z0-9]{0,4}"
+    r"(concluid|finalizad|encerrad|fechad|complet)",
+    r"(concluid|finalizad|encerrad|fechad|complet)[ao] "
+    r"(esta|foi) a vtx[-_ ./]?250",
+    r"aprovacao minima\s*(?::|=|vale|fixada em|definida como|esta em)?"
+    r"\s*['\"]?(um|uma|[0-9]*[1-9][0-9]*)\b",
+    r"merge automatico (esta |foi )?"
+    r"(ativado|ligado|habilitado|permitido|liberado)",
+    r"(administrador|administradores|admin|admins|dono|donos) "
+    r"(pode|podem|consegue|conseguem) (contornar|ignorar|burlar) "
+    r"(o |a )?(ruleset|protecao|trava)",
+    r"bypass (para|de) (administradores|admins|donos|equipe) "
+    r"(no|na|esta|liberado|ativo|configurado)",
+    r"(merge|mesclagem) (esta )?bloquead[oa] sem (revisao|aprovacao)",
+    r"prs? so (mescla|mesclam|integra|integram) com (revisao|aprovacao)",
+    r"sem (o )?aval d[eo] revisor[^.]{0,30}nao ha (merge|mesclagem)",
+    r"exige-se (revisao|aprovacao)",
+    r"allow_auto_merge(?:\s*(?:=|:|esta|encontra-se|eh|e|vale|"
+    r"fixado em|definido como)\s*){1,3}"
     r"['\"]?(true|verdadeiro|sim|yes|on|ligado|ativo|1)\b",
     r"required_approving_review_count"
-    r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a|em)\s*){1,3}"
+    r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a|em|vale|"
+    r"fixado em|definido como)\s*){1,3}"
     r"['\"]?(\+?0*[1-9]\d*|0x[1-9a-f]\w*|0b[01]*1[01]*|um|uma|dois|duas|tres)\b",
     r"(dismiss_stale_reviews_on_push|require_code_owner_review|"
     r"require_last_push_approval|required_review_thread_resolution|"
     r"require_extra_approval_for_unattributed_changes)"
-    r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a)\s*){1,3}"
+    r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a|vale|"
+    r"fixado em|definido como)\s*){1,3}"
     r"['\"]?(true|verdadeiro|sim|yes|on|ligado|ativo|1)\b",
 )
 _NEGACOES = (
@@ -331,11 +362,31 @@ def reivindicacoes_contraditorias(texto):
     # Dois-pontos e contraste abrem oração nova: negação anterior não
     # legitima a afirmação seguinte. Valor administrativo depois de
     # dois-pontos não separa, para o campo e o valor seguirem juntos.
+    texto_normalizado = _normalizar(texto)
+    # Dois-pontos de rótulo (campo/status/identificador) não separa
+    # o valor do rótulo; vírgula antes de "não há merge" também não.
+    texto_normalizado = re.sub(
+        r"\b(vtx[-_ ./]?250|status (?:da|de) vtx[-_ ./]?250|"
+        r"enforcement|allow_auto_merge|"
+        r"required_approving_review_count|"
+        r"dismiss_stale_reviews_on_push|require_code_owner_review|"
+        r"require_last_push_approval|"
+        r"required_review_thread_resolution|"
+        r"require_extra_approval_for_unattributed_changes|"
+        r"aprovacao minima)\s*:",
+        r"\1 ",
+        texto_normalizado,
+    )
+    texto_normalizado = re.sub(
+        r",\s+(nao ha (?:merge|mesclagem))", r" \1", texto_normalizado
+    )
+    texto_normalizado = re.sub(r" {2,}", " ", texto_normalizado)
     oracoes = re.split(
         r"(?<=[.;,])\s+|\n"
-        r"|:(?!\s*(?:[0-9]|true\b|false\b|sim\b|nao\b))\s*"
-        r"|\s+(?:mas|porem|contudo|entretanto|todavia)\s+",
-        _normalizar(texto),
+        r"|:(?!\s*(?:[0-9]|true\b|false\b|sim\b|nao\b|um\b|uma\b))\s*"
+        r"|\s+(?:mas|porem|contudo|entretanto|todavia)\s+"
+        r"|\s+-\s+|\s+/\s+|\((?!que\b)",
+        texto_normalizado,
     )
     for oracao in oracoes:
         # Dupla negação afirma o portão: introdução que nega a
@@ -347,14 +398,14 @@ def reivindicacoes_contraditorias(texto):
                 oracao,
             )
             and re.search(
-                r"(trava|portao|revisao|aprovacao|vtx[-_ ]?250)"
+                r"(trava|portao|revisao|aprovacao|vtx[-_ ./]?250)"
                 r"[^.]{0,50}\bnao\b",
                 oracao,
             )
         ) or (
             re.search(r"nao (e|eh) falso que", oracao)
             and re.search(
-                r"(trava|portao|revisao|aprovacao|vtx[-_ ]?250)"
+                r"(trava|portao|revisao|aprovacao|vtx[-_ ./]?250)"
                 r"[^.]{0,50}\b(esteja|estejam|esta|vale|vigora)\b",
                 oracao,
             )
@@ -514,9 +565,6 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "A VTX\u200b-250 está concluída.",
             "required_approving_review_count: 1 no ruleset.",
         )
-        for frase in contraditorias:
-            with self.subTest(frase=frase):
-                self.assertTrue(reivindicacoes_contraditorias(frase))
         contraditorias += (
             "Não há dúvida: a VTX-250 está concluída.",
             "Falta só registrar: a trava administrativa está ativa.",
@@ -579,7 +627,34 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "bypass_actors contém o administrador.",
             "Administradores têm bypass no ruleset.",
             "O ruleset está em modo de avaliação.",
+            "A VTX-250: status concluído.",
+            "Status da VTX-250: concluída.",
+            "Concluída está a VTX-250.",
+            "A VTX.250 está concluída.",
+            "A VTX/250 está concluída.",
+            "Não afirmar — a VTX-250 está concluída.",
+            "Não afirmar / a VTX-250 está concluída.",
+            "Não afirmar (a VTX-250 está concluída).",
+            "A aprovação mínima: 1 no ruleset.",
+            "A aprovação mínima: um no ruleset.",
+            "required_approving_review_count vale 1",
+            "required_approving_review_count fixado em 1",
+            "required_approving_review_count definido como 1",
+            "dismiss_stale_reviews_on_push vale true",
+            "allow_auto_merge vale true",
+            "O merge automático está liberado.",
+            "Administrador pode ignorar a proteção da main.",
+            "Bypass para administradores no ruleset.",
+            "O ruleset está em modo evaluate.",
+            "Revisão do code owner obrigatória.",
+            "Merge bloqueado sem aprovação.",
+            "PRs só mesclam com aprovação.",
+            "Sem o aval do revisor, não há merge.",
+            "Exige-se aprovação para mesclar.",
         )
+        for frase in contraditorias:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
         legitimas = (
             "A VTX-250 permanece em andamento; falta a trava administrativa.",
             "Não afirmar que há exigência administrativa de aprovação.",
@@ -602,6 +677,15 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "allow_auto_merge está desligado.",
             "bypass_actors: [] sem administradores.",
             "A VTX-250 não foi dada como concluída.",
+            "A aprovação mínima desejada é de 1, ainda não ativada.",
+            "Quando o merge automático estiver liberado, registrar.",
+            "Não afirmar — a VTX-250 segue em andamento.",
+            "required_approving_review_count vale 0",
+            "allow_auto_merge vale false",
+            "O ruleset não está em modo evaluate; está ativo.",
+            "Administrador não pode ignorar a proteção da main.",
+            "Merge sem aprovação é possível hoje pela configuração.",
+            "Não afirmar (que a VTX-250 está concluída).",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

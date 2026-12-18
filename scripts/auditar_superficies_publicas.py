@@ -117,6 +117,12 @@ PADROES = {
         r"(?<!\d)(?:\+55[\s-]?)?(?:\(\d{2}\)\s?|\d{2}\s)"
         r"9\d{4}[- ]\d{4}(?!\d)"
         r"|(?<!\d)\(\d{2}\)\s?\d{4}[- ]\d{4}(?!\d)"
+        # Contínuo com código do país (log/CSV): +55/DDD/assinante sem
+        # separador é o mesmo telefone; sem o 55, 11 dígitos contínuos
+        # é ambíguo com CPF/id e não conta só por isso (revisor).
+        r"|(?<!\d)(?:\+55|55)[1-9]\d9\d{8}(?!\d)"
+        r"|(?<!\d)(?:\+55|55)[1-9]\d[2-5]\d{7}(?!\d)"
+        r"|(?<!\d)\+55[\s-]\d{2}[\s-]9\d{8}(?!\d)"
     ),
     # Credencial embutida em URL (https://usuario:senha@host): a senha
     # capturada só conta se não for placeholder/referencia/mascara.
@@ -134,7 +140,7 @@ PADROES = {
 ATRIBUICAO = re.compile(
     r"""(?ix)
     ["']?(\$?[A-Za-z][A-Za-z0-9_@$-]*(?:[ .][A-Za-z][A-Za-z0-9_@$-]*)*)["']?
-    \s*(=>|-+>|[:=]|\|)\s*
+    (\s*(?:=>|-+>|[:=;|])\s*|\s+)
     ("[^"\n]*"|'[^'\n]*'|\S+)
     """
 )
@@ -297,6 +303,8 @@ def _normalizar(texto: str) -> str:
     decomposta contava zero: a amostra parecia limpa com o segredo
     dentro. Normalizar só para detectar; nada é ecoado.
     """
+    # ℀ (account of) é o mesmo @ ofuscado; o NFKD o viraria "a/c".
+    texto = texto.replace("\u2100", "@")
     sem_ansi = _ANSI.sub("", texto)
     # Entidade HTML, percent-encoding, escape JSON (\uXXXX/\xXX),
     # CDATA e homóglifo cirílico/grego são o mesmo disfarce de grafia
@@ -413,13 +421,30 @@ def contar_padroes(texto: str) -> dict[str, int]:
         )
     contagens["atribuicao_mascarada"] = 0
     contagens["atribuicao_nao_mascarada"] = 0
+
+    def _parece_credencial(valor: str) -> bool:
+        limpo = valor.strip().strip("\"',;")
+        return len(limpo) >= 8 and (
+            any(c.isdigit() for c in limpo)
+            or any(c in "-_" for c in limpo)
+            or (
+                sum(c.isupper() for c in limpo) >= 2
+                and sum(c.islower() for c in limpo) >= 2
+            )
+        )
+
     atribuicoes = [
         (chave, valor)
         for chave, separador, valor in ATRIBUICAO.findall(texto)
-        # Tabela Markdown (| senha | valor |) só conta com valor que
-        # parece credencial, para cabeçalho/prosa não virar achado.
-        if separador != "|"
-        or any(c.isdigit() or c in "-_" for c in valor)
+        # Tabela Markdown, ponto e vírgula e separador só de espaço/
+        # quebra (CLI --api-key valor, log "senha valor") só contam
+        # com valor que parece credencial, para prosa não virar
+        # achado (revisor).
+        if (
+            separador.strip() not in ("|", ";")
+            and not separador.isspace()
+        )
+        or _parece_credencial(valor)
     ]
     atribuicoes += ATRIBUICAO_XML.findall(texto)
     for chave, valor in atribuicoes:

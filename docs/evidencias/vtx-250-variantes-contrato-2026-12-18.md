@@ -111,3 +111,28 @@ sobre-bloquear a prosa negada (contrato 9/9 local em árvore
 simulada; ruff indisponível local, declarado). Nenhuma configuração
 administrativa foi alterada nesta correção; a pendência nomeada e o
 dono Samuel seguem os mesmos.
+
+## Continuidade da revisão (rodada das 02:35)
+
+Sincronização em união sem reversão sobre a `main` atual (merges
+dos PRs #765, #758, #759, #760 e #753; mestre, diário e frequência
+em união, registros com ids únicos) e reverificação somente-leitura
+pela API: `main` protegida, ruleset 29515867 ativo sem bypass,
+`allow_auto_merge: false` e as mesmas lacunas de revisão; nenhuma
+configuração administrativa foi alterada. Sondagem adicional só com
+sintético reproduziu variantes do mesmo mecanismo fora da HEAD
+anterior — status dado como concluído, conclusão invertida, valor
+administrativo depois de "vale", "fixado em" ou "definido como",
+merge automático dado como liberado, administrador no singular
+podendo ignorar a proteção, bypass para administradores, ruleset
+em modo evaluate, negação antes de travessão, barra ou parêntese
+legitimando a afirmação seguinte, identificador com ponto ou barra
+e merge dado como bloqueado sem aprovação — fechadas no mesmo
+contrato sem sobre-bloquear a prosa negada nem a configuração
+desejada. O lote de frases contraditórias acrescentado pelo
+produtor não tinha asserção no teste; passa a ser conferido
+inteiro, o que expôs dois-pontos de rótulo separando campo e valor,
+também corrigido (contrato 9/9 local em árvore simulada; ruff
+indisponível local, declarado). A pendência nomeada e o dono Samuel
+seguem os mesmos: parcial nomeada, sem A2 executada, custo,
+publicação, segredo ou dado real.

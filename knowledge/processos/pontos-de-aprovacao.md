@@ -71,6 +71,14 @@ nenhuma alteração administrativa:
   retrato com JSON estrito e confere o diário de 2026-12-18, com
   evidência em
   `docs/evidencias/vtx-250-variantes-contrato-2026-12-18.md`.
+  Continuidade da revisão na rodada das 02:35 do mesmo dia,
+  sincronizada em união sobre a `main` atual e reverificada
+  somente-leitura com as mesmas lacunas: status dado como
+  concluído, valor depois de "vale"/"fixado em", merge automático,
+  administrador no singular, bypass para administradores, ruleset
+  em modo evaluate e negação antes de travessão/barra/parêntese
+  também recusam no mesmo contrato, com o lote contraditório
+  inteiro conferido por asserção.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a
