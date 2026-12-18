@@ -210,6 +210,41 @@ tarefas:
       distinta do revisor. Sem A2 executada, custo, publicação,
       segredo, dado real ou pessoal ou mudança administrativa;
       só sintético.
+      Follow-up do produtor (rodada watchdog das 09:50 de
+      2026-12-18, frente liberada pelo merge do PR #778 e
+      duplicado #777 fechado sem merge): reconferido pela API
+      nenhum PR aberto da VTX-172 e ruleset 29515867 somente
+      leitura (aprovação mínima 0, code owner review desligado,
+      sem bypass, allow_auto_merge=false), nada ativado.
+      Variantes restantes do mesmo mecanismo reproduzidas só
+      com sintético e fechadas no mesmo contrato (autoaprovação
+      reflexiva, revisão não necessária/vinculante,
+      silêncio/timeout/decurso aprovando, aceite
+      implícito/tácito, trava reivindicada exigindo/bloqueando
+      e inglês), sem sobrebloquear prosa negada nem plano
+      futuro; evidência com declaração de reuso atualizada,
+      frequência do produtor em união, ROADMAP fora do diff.
+      Parcial nomeada aguardando preservada, etiqueta precisa
+      do Samuel; pendência inalterada, dono Samuel (A2 com
+      VTX-250/VTX-227). Produtor não revisa nem mescla.
+      Correção do revisor independente do PR #790 (rodada
+      watchdog das 09:50 de 2026-12-18, HEAD despachada
+      7ad19309 sobre a main 18030f9d, CI na fila e nenhum
+      comentário/review ao conferir; sincronização em união
+      sem reversão sobre a main 45058358 pós-#782): variantes
+      do mesmo mecanismo sondadas só com sintético na HEAD
+      despachada fechadas no mesmo contrato (auto-revisão
+      reflexiva, autor revisor de si mesmo, revisar
+      dispensável, parecer só consultivo que não trava,
+      calado/decurso/revisor silente/ausência de revisor
+      aprovando, required reviews já ligadas, inglês do
+      mecanismo e checklist pré-marcado restante), sem
+      sobrebloquear prosa negada nem plano futuro; evidência
+      com declaração de reuso e frequência do revisor em
+      união registradas, ROADMAP fora do diff. Parcial
+      nomeada aguardando preservada, etiqueta precisa do
+      Samuel, trava não ativada, pendência do Samuel (A2 com
+      VTX-250/VTX-227) inalterada.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
