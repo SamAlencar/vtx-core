@@ -463,3 +463,15 @@ finalidade, custo, dados e escopos) e provisionamento ou teste pelo
 responsável autorizado com evidência sanitizada. Sem A2 executada,
 conta, autenticação, custo, publicação, segredo, dado real ou pessoal
 ou mudança administrativa; só sintético.
+
+## Follow-up do produtor — isolamento multi-tenant e retenção de auditoria (2026-12-18)
+
+Sondagem adicional exclusivamente sintética identificou variantes residuais de três mecanismos do mesmo contrato: (1) identidade técnica transversal, descrita como *service principal*, identidade de workload ou principal multi-tenant, atendendo clientes, tenants, projetos ou ambientes distintos; (2) broker/gateway/pool central distribuindo credenciais ou tokens entre agentes; (3) aprovação global/guarda-chuva aplicada a ferramentas ou integrações futuras, além de trilha de autenticação sem retenção definida, registros descartados após prazo curto e revisão de acessos somente sob solicitação.
+
+As variantes foram acrescentadas ao único contrato de `tests/test_contas_de_servico.py`, sem parser paralelo ou dependência nova. Oito mutações contraditórias e oito controles legítimos foram adicionados: prosa negada, plano de avaliação posterior à A2, ausência de provisionamento nessa etapa, rejeição de aprovação global e preservação de retenção/revisão contínuas. Os padrões exigem afirmação operacional, evitando tratar mera menção ou plano futuro como estado ativo.
+
+**Execução local não realizada**: rota sem clone, operação somente pelo conector GitHub; não se declara resultado de testes, `py_compile`, lint ou suíte. CI obrigatório deve executar `unittest`, `lint-python` e `qualidade` na HEAD exata do PR.
+
+Declaração de reuso: reaproveitados o mesmo normalizador, a varredura por cláusula e o mecanismo de negação por segmento de `tests/test_contas_de_servico.py`; guia `knowledge/operacao/contas-de-servico.md`; evidência acumulada dos PRs #754/#779/#786; teste de reconciliação, mestre/diário, INDEX e registro de frequência. Nenhum código externo, parser paralelo, dependência, template ou integração nova.
+
+VTX-292 permanece parcial nomeada e `em andamento`. Pendência inalterada, dono Samuel: aprovar uma ferramenta concreta por A2 individual (finalidade, custo, dados e escopos) e, somente depois, decidir sobre provisionamento/teste pelo responsável autorizado com evidência sanitizada. Nada aprovado, provisionado, autenticado ou testado; sem conta, custo, segredo, publicação, dado real/pessoal ou mudança administrativa. Produtor não revisa nem mescla o próprio PR.
