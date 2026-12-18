@@ -344,3 +344,13 @@ nomeada inalterada, dono Samuel: imagem aprovada, agente
 real e runtime VTX-279. Sem A2/custo/publicação/segredo/
 dado real ou pessoal/mudança administrativa; só
 sintético.
+
+Ressincronização em união sem reversão sobre a `main`
+pós-#805 (`0eee229e`), que trouxe o conserto do gitleaks
+cross-branch: `.gitleaksignore` da main adotado como está
+(dois fingerprints exatos mantidos, nenhum obsoleto da
+branch sem achado), evidência da VTX-187 e linha do INDEX
+preservadas em união com a desta tarefa e frequência em
+união com 438 registros e IDs únicos. Parcial nomeada
+preservada; veredito e merge só com CI integral verde na
+HEAD final exata.

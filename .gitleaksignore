@@ -87,3 +87,13 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # gate qualidade dos PRs abertos. Fingerprint exato, sem afrouxar
 # regra alguma; a fonte do PR dono deve montar o valor em tempo de
 # execucao.
+# Falsos positivos cross-branch de 2026-12-18 (gate qualidade
+# vermelho nos 11 PRs abertos; gitleaks varre todas as refs):
+# SHAs publicos de commit citados em evidencia, regra
+# sourcegraph-access-token (hex de 40). Commit 2687a27f do PR #804
+# cita o SHA da main (merge do PR #802); commit eed92035 do PR #788
+# cita o SHA do commit do produtor do PR #804. Hash de commit
+# publico nao e segredo; fingerprints exatos, sem afrouxar regra
+# alguma. Isolados por varredura local das linhas adicionadas.
+2687a27f88cda90485fedf6869a0aa41ad307bff:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:738
+eed920353c659334c6b988e27e9aa863142a3f56:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:685

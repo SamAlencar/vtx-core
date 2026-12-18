@@ -661,7 +661,13 @@ tarefas:
       revisor em união com IDs únicos. Parcial nomeada
       preservada, pendências de Samuel inalteradas; sem
       veredito/merge enquanto o gitleaks cross-branch
-      não entrar na main.
+      não entrar na main. Ressincronização em união
+      pós-#805 (main 0eee229e, conserto do gitleaks
+      cross-branch): .gitleaksignore da main como está,
+      evidência/INDEX da VTX-187 preservados em união,
+      frequência em união (438 registros, IDs únicos);
+      veredito/merge só com CI integral verde na HEAD
+      final exata.
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
