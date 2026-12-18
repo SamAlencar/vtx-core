@@ -701,3 +701,367 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
         self.assertEqual(
             auditor.contar_padroes("contato 11987654321")["telefone"], 0
         )
+
+    def test_variantes_atribuicao_e_prosa_followup_766(self) -> None:
+        # Revisor do PR #766: o follow-up era só documental (plano de
+        # sondagem); a sondagem sintética executada achou escapes do
+        # mesmo mecanismo e sobrebloqueio de metadado/placeholder.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api_key \u2192 {valor}",
+            f"api_key \u2014 {valor}",
+            f"api_key - {valor}",
+            f"api/key = {valor}",
+            "api\\key = " + valor,
+            f"Authorization: ApiKey {valor}",
+            f'$env:API_KEY = "{valor}"',
+            f'os.environ["API_KEY"] = "{valor}"',
+            f'os.getenv("API_KEY", "{valor}")',
+            "api_key = 'valor-' + 'sintetico-123456'",
+            f"api_key = `{valor}`",
+            "password = Abc123!",
+            # Marca de placeholder embutida não mascara valor maior.
+            f'api_key = "your-api-key-here-{valor}"',
+            f'api_key = "[redacted]{valor}"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            "o cabeçalho Authorization descreve o mecanismo",
+            "a senha é redefinida pelo usuário",
+            "senha - redefinida pelo usuario",
+            "token_expiry: 2027-01-01",
+            "password_changed_at: 2026-12-01",
+            "secret_version: versao-dois",
+            "token_rotation: semanalmente",
+            "token_issuer: servico-central",
+            "password_algorithm: argon2id",
+            "secret_scope: leitura-apenas",
+            'api_key = "your-api-key-here"',
+            'api_key = "[redacted]"',
+            'api_key = "(masked)"',
+            'api_key = "<insert api key>"',
+            'api_key = "{{secrets.API_KEY}}"',
+            'api_key = "insert-token-here"',
+            'api_key = "undefined"',
+            'senha = "sua-senha-aqui"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )
+
+    def test_variantes_separador_placeholder_revisor_766b(self) -> None:
+        # Revisor corretor (rodada 04:35): variantes do mesmo mecanismo
+        # reproduzidas na HEAD e9c80292 e fechadas no mesmo auditor.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api_key := {valor}",
+            f"api_key ::= {valor}",
+            f"api_key <- {valor}",
+            f"api_key \u27f6 {valor}",
+            f"api_key \u279c {valor}",
+            f"api_key \u21a6 {valor}",
+            f"api_key \u2254 {valor}",
+            f"api_key \u2022 {valor}",
+            f"api_key \u00b7 {valor}",
+            f"api_key \u25b8 {valor}",
+            f"Authorization: ApiKey: {valor}",
+            f'os.environ.setdefault("API_KEY", "{valor}")',
+            f'setenv("API_KEY", "{valor}")',
+            "api_key = 'valor-'.'sintetico-123456'",
+            "api_key = 'valor-' || 'sintetico-123456'",
+            f'api_key = """{valor}"""',
+            f"api_key = '''{valor}'''",
+            # Marca placeholder nao mascara valor maior embutido.
+            f'api_key = "redacted-{valor}"',
+            f'api_key = "example-{valor}"',
+            f'api_key = "insert-{valor}-here"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            'api_key = "your api key"',
+            'api_key = "replace-me"',
+            'api_key = "change-me"',
+            "api_key = process.env.API_KEY",
+            "api_key \u2022 descricao do campo",
+            "api_key <- descricao do campo",
+            'api_key = "example-token-123"',
+            'api_key = "insert-your-api-key-here"',
+            "Authorization: ApiKey mecanismo descrito",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )
+
+    def test_variantes_fallback_query_metadado_revisor_766c(self) -> None:
+        # Revisor corretor (rodada 05:20): variantes do mesmo mecanismo
+        # reproduzidas na HEAD 963a80fa e fechadas no mesmo auditor.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api_key \u27f9 {valor}",
+            f"api_key \u2794 {valor}",
+            f"api_key \u27f8 {valor}",
+            f"api_key \u2b05 {valor}",
+            f"api_key \u2248 {valor}",
+            f"api_key ~ {valor}",
+            f"api_key \u225c {valor}",
+            f"Authorization: Key {valor}",
+            f"Authorization: XApiKey {valor}",
+            f"os.getenv('API_KEY') or '{valor}'",
+            f'os.environ.get("API_KEY") or "{valor}"',
+            f'process.env.API_KEY ?? "{valor}"',
+            f'process.env.API_KEY || "{valor}"',
+            "api_key = 'valor-' 'sintetico-123456'",
+            # Sufixo de metadado nao mascara valor com cara de
+            # credencial.
+            f"token_expiry: {valor}",
+            f"api_key_hint: {valor}",
+            f"secret_path: {valor}",
+            f"https://exemplo.invalid/?api_key={valor}&x=1",
+            f"api_key \u00e9 {valor}",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            'senha = "digite-sua-senha"',
+            'api_key = "preencha-com-seu-token"',
+            'api_key = "informe-seu-token"',
+            'api_key = os.environ["API_KEY"]',
+            "api_key = vault:secret/caminho",
+            "token_expiry: 2027-01-01",
+            "api_key_hint: ultimos-dois-digitos",
+            "secret_path: /run/secrets/api",
+            "a api_key \u2794 descricao do campo",
+            "api_key ~ descricao do campo",
+            "secret_version: versao-dois",
+            "password_algorithm: argon2id",
+            "https://exemplo.invalid/?pagina=2&ordem=nome",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )
+
+    def test_variantes_operador_esquema_padrao_revisor_766d(self) -> None:
+        # Revisor corretor (rodada 06:05): variantes do mesmo
+        # mecanismo reproduzidas na HEAD 215a8f81 e fechadas no
+        # mesmo auditor; placeholder instrucional nao sobrebloqueia.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api_key \u21e2 {valor}",
+            f"api_key \u279d {valor}",
+            f"api_key \u2243 {valor}",
+            f"api_key ... {valor}",
+            f"api_key -- {valor}",
+            f"api_key == {valor}",
+            f"api_key === {valor}",
+            f"api_key != {valor}",
+            f"api_key += {valor}",
+            f"api_key ??= {valor}",
+            f"api_key ||= {valor}",
+            f"api_key &&= {valor}",
+            f"Authorization: Digest response={valor}",
+            f"Authorization: HMAC {valor}",
+            f"Authorization: OAuth {valor}",
+            f"Authorization: SSWS {valor}",
+            f"Authorization: Bot {valor}",
+            f"Authorization: Client {valor}",
+            f'ENV.fetch("API_KEY", "{valor}")',
+            f'config.get("api_key", "{valor}")',
+            f'process.env.API_KEY ??= "{valor}"',
+            "api_key = ''.join(['valor-', 'sintetico-123456'])",
+            f"api_key_value: {valor}",
+            f"access_key_valor: {valor}",
+            f"api_key_last4: {valor}",
+            f"password_hash: {valor}",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            'api_key = "cole-seu-token-aqui"',
+            'api_key = "ponha-sua-senha-aqui"',
+            'api_key = "your-token-goes-here"',
+            'api_key = "token-goes-here"',
+            'api_key = "replace-with-your-token"',
+            'api_key = "substitua-pelo-seu-token"',
+            'senha = "informe-a-senha"',
+            'api_key = "preencha-o-token"',
+            'api_key = "digite-o-token"',
+            'api_key = "insira-o-token-aqui"',
+            "api_key \u279d descricao do campo",
+            "api_key == descricao",
+            "Authorization: HMAC mecanismo descrito",
+            "Authorization: Digest mecanismo descrito",
+            'config.get("api_key")',
+            "password_hash: argon2id",
+            "api_key_last4: ultimos-dois",
+            f'api_key = "insert-{valor}-here"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            if "insert-" in texto:
+                self.assertEqual(
+                    contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+                )
+            else:
+                self.assertFalse(
+                    any(contagens[p] for p in auditor.PADROES_ACHADO),
+                    texto[:40],
+                )
+
+    def test_variantes_operador_esquema_chave_revisor_766e(self) -> None:
+        # Revisor corretor (rodada 06:50): variantes do mesmo
+        # mecanismo reproduzidas na HEAD 0fcd27fa e fechadas no
+        # mesmo auditor; placeholder instrucional nao sobrebloqueia.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api_key <=> {valor}",
+            f"api_key <==> {valor}",
+            f"api_key =: {valor}",
+            f"api_key ->> {valor}",
+            f"api_key =>> {valor}",
+            f"api_key >> {valor}",
+            f"api_key << {valor}",
+            f"api_key <= {valor}",
+            f"api_key >= {valor}",
+            f"api_key <> {valor}",
+            f"api_key !== {valor}",
+            f"api_key =~ {valor}",
+            f"api_key ~~ {valor}",
+            f"api_key ::: {valor}",
+            f"api_key :: {valor}",
+            f"api_key .. {valor}",
+            f"api_key <-> {valor}",
+            f"api_key ==> {valor}",
+            f"api_key <-- {valor}",
+            f"Authorization: Auth {valor}",
+            f"Authorization: NTLM {valor}",
+            f"Authorization: SAML {valor}",
+            f"Authorization: JWT {valor}",
+            f"Authorization: OAuth2 {valor}",
+            f"Authorization: Private {valor}",
+            f"Authorization: Basic {valor}",
+            f"license_key = {valor}",
+            f"service_key = {valor}",
+            f"account_key = {valor}",
+            f"storage_key = {valor}",
+            f"shared_key = {valor}",
+            f"app_key = {valor}",
+            f"decryption_key = {valor}",
+            f"licenseKey = {valor}",
+            f"pin = {valor}",
+            f"otp = {valor}",
+            f"totp = {valor}",
+            f"auth_code = {valor}",
+            f"verification_code = {valor}",
+            f"access_code = {valor}",
+            f"mfa_code = {valor}",
+            f"https://exemplo.invalid/cb;api_key={valor}",
+            f"https://exemplo.invalid/cb#api_key={valor}",
+            f"config['api_key'] or '{valor}'",
+            f"os.getenv('API_KEY') if True else '{valor}'",
+            f"System.getenv('API_KEY') ?: '{valor}'",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            'api_key = "enter-your-token"',
+            'api_key = "paste-your-token-here"',
+            'api_key = "add-your-api-key"',
+            'api_key = "fill-in-your-token"',
+            'api_key = "type-your-password"',
+            'api_key = "put-your-token-here"',
+            'api_key = "set-your-api-key"',
+            'api_key = "configure-your-token"',
+            'api_key = "inserir-token-aqui"',
+            'api_key = "defina-seu-token"',
+            'api_key = "configure-seu-token"',
+            'api_key = "token-aqui"',
+            'api_key = "digite-aqui"',
+            'api_key = "preencha-aqui"',
+            'api_key = "informe-aqui"',
+            'api_key = "substitua-aqui"',
+            'api_key = "replace-here"',
+            'api_key = "change-here"',
+            "api_key >> descricao do campo",
+            "api_key <=> descricao",
+            "Authorization: JWT mecanismo descrito",
+            "Authorization: NTLM mecanismo descrito",
+            f"public_key = {valor}",
+            f"primary_key = {valor}",
+            f'api_key = "enter-{valor}-here"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            if "enter-valor" in texto:
+                self.assertEqual(
+                    contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+                )
+            else:
+                self.assertFalse(
+                    any(contagens[p] for p in auditor.PADROES_ACHADO),
+                    texto[:40],
+                )
+
+
+class TestRevisao766Rodada0720(unittest.TestCase):
+    def test_variantes_esquema_chave_fallback_revisor_766f(self):
+        valor = "synthetic12345"
+        for texto in [
+            f"Authorization: DPoP {valor}",
+            f"Authorization: GNAP {valor}",
+            f'Authorization: MAC id="x1", mac="{valor}"',
+            f'Authorization: Hawk id="x1", mac="{valor}"',
+            f"x-auth: {valor}",
+            f"db_pass = {valor}",
+            f"admin_pass = {valor}",
+            f"hmac_key = {valor}",
+            f"jwt_key = {valor}",
+            f"webhook_key = {valor}",
+            f"database_key = {valor}",
+            f"recovery_code = {valor}",
+            f"backup_code = {valor}",
+            f"login_code = {valor}",
+            "api_key = process.env.API_KEY"
+            f' || process.env.OTHER_KEY || "{valor}"',
+            "api_key = os.getenv('API_KEY')"
+            f" or os.getenv('OTHER') or '{valor}'",
+            'api_key = "abc123" +\n    "def456"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            "Authorization: DPoP authentication",
+            "Authorization: MAC authentication",
+            f"public_key = {valor}",
+            f"primary_key = {valor}",
+            "token_count = 12345678",
+            "pass = approved123",
+            f"status_code = {valor}",
+            "api_key = os.getenv('API_KEY')",
+            'api_key = "your-api-key-here"',
+            "auth_type = oauth2thing1",
+            "process.env.HOST || process.env.PORT"
+            ' || "localhost123"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )
