@@ -740,3 +740,57 @@ da VTX-076, até 2027-01-13. Somente sintético; sem
 A2/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa. ROADMAP fora do diff,
 paridade pelo gate de qualidade.
+
+## Redespacho da revisão corretora — rodada das 14:20
+
+Reconfirmação pela API: HEAD despachada
+`5892f61925e7b888f0434dd4ecf5596aa02f60ef` sobre a main
+`26c864ac` (merge do PR #802), atrás 0, diff só os 6
+arquivos do escopo, etiqueta `precisa do Samuel`, status
+`aguardando` preservado; CI com 19 verdes e
+`unittest`/`qualidade`/`ci-required` vermelhos —
+`unittest` por sandbox/mountinfo fora do escopo VTX-081
+(9 falhas de montagem no runner) e `qualidade` só pelo
+Gitleaks no histórico completo (1 achado cross-branch,
+fora deste diff). Comentário de veredito anterior em HEAD
+superada e review antiga reconciliados sem duplicar
+veredito nem merge; `.gitleaksignore` não tocado neste
+redespacho.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (40 casos), reproduziu escapes e os fechou no
+mesmo validador fail-closed: separador restante entre
+tokens de `property`/`itemprop`/`name`/`rel`/`rev`
+(`nome^image`, `nome&image`, `nome$image` e prefixo
+`^og:image`/`$og:image`), `http-equiv` de política/origem
+restante (`Document-Policy`, `Clear-Site-Data`,
+`Cross-Origin-Opener-Policy`,
+`Cross-Origin-Embedder-Policy`,
+`Cross-Origin-Resource-Policy`,
+`Service-Worker-Allowed`, `Origin-Agent-Cluster`),
+instrução de processamento com
+`domain`/`site`/`portal`/`gateway`/`notify`/`issuer`/
+`audience`/`subscriber`, relação
+`translationOfWork`/`workTranslation` e identificador
+`fb:pages`/`fb:admins`/`al:ios:app_store_id`, sem
+sobreloquear `nome^descricao`,
+`og:title^og:description`, `Content-Language`,
+`X-UA-Compatible`, avaliação, patrocinador nem
+`twitter:card`. Regressões sintéticas novas (25
+recusadas, 6 controles aceitos); teste de regressões
+local em árvore simulada verde, `py_compile` ok, ruff
+indisponível local declarado (lint no CI).
+
+Declaração de reuso deste redespacho: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl` com seu
+esquema; nenhuma skill, script ou template novo, e a
+lacuna segue a pendência nomeada. Frequência deste
+revisor registrada em união, ids únicos. VTX-081
+permanece `aguardando`/parcial nomeada, etiqueta
+`precisa do Samuel`; receitas VTX-078/079/080 somente
+após a coleta da VTX-076, até 2027-01-13. Somente
+sintético; sem A2/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa. ROADMAP fora do diff,
+paridade pelo gate de qualidade.

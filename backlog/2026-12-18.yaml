@@ -1334,6 +1334,24 @@ tarefas:
       PR #804. Parcial nomeada e pendência inalteradas:
       receitas VTX-078/079/080 somente após a coleta da
       VTX-076, até 2027-01-13; só sintético.
+      Redespacho da revisão do PR #788 (rodada das 14:20)
+      sobre a HEAD 5892f619 (atrás 0, unittest vermelho por
+      sandbox/mountinfo fora do escopo e qualidade só pelo
+      Gitleaks cross-branch, veredito/review anteriores
+      reconciliados sem duplicar, .gitleaksignore não
+      tocado) fechou variantes restantes do mesmo mecanismo
+      só com sintético (separador ^ & $ entre tokens e
+      prefixo, http-equiv de política/origem restante, PI
+      com domain/site e afins, relação de tradução,
+      fb:pages/fb:admins/al:ios:app_store_id) sem
+      sobrebloquear nome^descricao, Content-Language,
+      X-UA-Compatible, avaliação nem twitter:card.
+      Regressões sintéticas novas (25 recusadas, 6
+      controles), evidência com declaração de reuso e
+      frequência do revisor em união. Parcial nomeada e
+      pendência inalteradas: receitas VTX-078/079/080
+      somente após a coleta da VTX-076, até 2027-01-13; só
+      sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
