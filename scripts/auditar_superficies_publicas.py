@@ -542,7 +542,7 @@ def _normalizar(texto: str) -> str:
     for _ in range(5):
         anterior = sem_ansi
         sem_ansi = re.sub(
-            r"<!\\[CDATA\\[(.*?)\\]\\]>", r"\\1", sem_ansi, flags=re.DOTALL
+            r"<!\[CDATA\[(.*?)\]\]>", r"\1", sem_ansi, flags=re.DOTALL
         )
         sem_ansi = html.unescape(sem_ansi)
         sem_ansi = re.sub(
@@ -555,12 +555,12 @@ def _normalizar(texto: str) -> str:
             sem_ansi,
         )
         sem_ansi = re.sub(
-            r"\\\\u([0-9A-Fa-f]{4})",
+            r"\\u([0-9A-Fa-f]{4})",
             lambda m: chr(int(m.group(1), 16)),
             sem_ansi,
         )
         sem_ansi = re.sub(
-            r"\\\\x([0-9A-Fa-f]{2})",
+            r"\\x([0-9A-Fa-f]{2})",
             lambda m: chr(int(m.group(1), 16)),
             sem_ansi,
         )
