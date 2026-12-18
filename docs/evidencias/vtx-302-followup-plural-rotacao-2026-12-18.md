@@ -336,3 +336,13 @@ repositórios, credencial de leitura de alertas com 403
 como lacuna nunca zero e escopo de logs/artefatos). Só
 sintético; sem A2 executada, custo, publicação, segredo,
 dado real ou pessoal nem mudança administrativa.
+
+Ressincronização em união sem reversão sobre a `main`
+`0d2f1142` (merge do PR #801), que avançou durante o CI:
+diário/mestre em união (notas da VTX-250 e da VTX-302
+preservadas), frequência em união 459 registros ids
+únicos, arquivos novos da `main` preservados,
+`.gitleaksignore` da `main` como está e ROADMAP fora do
+diff/paridade no gate qualidade; parcial nomeada e
+pendências de Samuel inalteradas (403 é lacuna, nunca
+zero).
