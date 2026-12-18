@@ -307,3 +307,49 @@ sem reversão; ROADMAP fora do diff/paridade no gate qualidade.
 Aguardando CI integral verde na nova HEAD final exata, veredito
 citando a HEAD e merge com `merged=true`. Reuso e pendência
 VTX-094 (Samuel) inalterados; só sintético, parcial preservada.
+
+## Ressincronização pós-PR #768 (rodada das 05:20)
+
+Revisor corretor independente na HEAD despachada
+`270f593a283f5f46789b81b663c2c3c8303429ef` sobre a main antiga
+`c0fd82dc6cf87f61bf67a778de994a360c962e08`: CI integral 22/22
+verde nessa HEAD exata, etiqueta `precisa do Samuel`, parcial
+nomeada `em andamento` preservada e 0 reviews. Os 3 comentários
+do revisor dedicado do ChatGPT (7833464044, 7833469143 e
+7834543426) cobrem HEADs antigas e não trazem achado funcional:
+os dois primeiros só condicionavam o veredito ao CI então em
+andamento e o terceiro bloqueava só pelo CI em execução na HEAD
+`6841a7e1`, que depois fechou integral verde; sem veredito na
+HEAD despachada para duplicar. Conferência em profundidade:
+mestre e diário com uma entrada `em andamento` cada,
+`depende_de` só VTX-094, INDEX apontando para esta evidência e
+frequência com ids únicos dentro do esquema.
+
+A main avançou para
+`78fc93c01f72d161b3c360f7e704241ddb957d06` (merge do PR #768
+VTX-147) e a branch ficou atrás, com mergeabilidade suja.
+Ressincronização em união sem reversão sobre essa main: mestre
+só a nota da VTX-097 sobre a main nova (nota da VTX-147
+preservada), diário uma entrada `em andamento` ao lado da
+VTX-147, INDEX com as duas evidências, frequência em união
+(320 registros, ids únicos, linhas originais preservadas,
+incluindo registro deste revisor) e arquivos da main pós-#768
+sem reversão; ROADMAP fora do diff (status e dependência não
+mudam, paridade no gate qualidade), modos 100644. Este PR é
+documental/de reconciliação: o gerador vive no
+`vtx-acompanhamento` (PRs #28, #29 e #30 mesclados) e não é
+tocado aqui; variante fora da HEAD final vira follow-up
+nomeado naquele repositório. Reuso: mesmo gerador do
+`vtx-acompanhamento`, fixture sintética, biblioteca canônica
+`backlog_lib`, evidência/INDEX e workflows existentes; nenhum
+serviço, dependência ou dado novo. Ruff indisponível local
+declarado (nenhum Python alterado neste PR); YAML válido local
+e o CI integral na HEAD final exata são a evidência.
+Aguardando CI integral verde na nova HEAD final exata,
+veredito citando a HEAD e merge com `merged=true`, sem
+auto-merge nem bypass. Pendência nomeada inalterada, dono
+Samuel: VTX-094, semana de uso real e decisão
+continuar/pivotar antes de cliente ou repositório real. Sem
+A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa; só sintético. Parcial
+nomeada preservada, não concluída.
