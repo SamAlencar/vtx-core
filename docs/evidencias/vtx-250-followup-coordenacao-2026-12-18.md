@@ -91,6 +91,30 @@ as variantes. Lacuna procurada e não encontrada: mecanismo
 reaproveitável fora do contrato existente para a varredura de
 reivindicações — a ampliação ficou no mesmo arquivo.
 
+## Correção do revisor independente
+
+Sondagem limitada do revisor, só com frases sintéticas, reproduziu
+variantes restantes do mesmo mecanismo escapando da HEAD despachada e
+fechou no mesmo contrato: contraste com "no entanto" legitimando a
+afirmação seguinte, separadores restantes do identificador,
+conclusão dada como terminada ou cumprida e forma com
+"encontra-se pronta", trava dada como operacional, operante,
+instalada ou como tendo entrado em operação, aprovação dada como
+condição ou requisito do merge, valores novos depois de dois-pontos
+(por extenso além de três, hexadecimal e octal com zero e binário)
+e dupla negação com introdução do tipo "não procede afirmar que".
+Regressões sintéticas novas no mesmo arquivo: 25 frases
+contraditórias recusadas e 5 legítimas aceitas, sem sobrebloquear
+prosa negada nem plano futuro; contrato 9/9 local em árvore
+simulada, ruff indisponível local declarado, lint e suíte completa
+no CI integral da HEAD final. Reverificação somente-leitura do
+revisor confirmou as mesmas lacunas, sem nenhuma alteração
+administrativa. Frequência do revisor registrada em união
+(351 registros, ids únicos). Declaração de reuso do revisor:
+reaproveitados o contrato, o documento de pontos de aprovação, o
+retrato versionado e esta evidência, ampliados sem duplicar;
+nenhum mecanismo novo foi criado.
+
 ## Limites e pendência nomeada
 
 Nenhuma configuração administrativa, de proteção, de ruleset

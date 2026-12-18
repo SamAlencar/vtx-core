@@ -68,7 +68,13 @@ desprotegida, enforcement disabled depois de "está", required
 reviewers configurados, stale reviews descartadas, threads
 obrigatórias e checks/PR dados como opcionais. O mesmo contrato
 recusa as variantes sem sobrebloquear meta-negação com "ou que",
-prosa negada nem plano futuro.
+prosa negada nem plano futuro. Correção do revisor independente na
+mesma rodada: contraste com "no entanto", separadores restantes do
+identificador, conclusão terminada/cumprida e "encontra-se pronta",
+trava operacional/operante/instalada ou que entrou em operação,
+aprovação como condição/requisito, valores novos depois de
+dois-pontos e dupla negação com "não procede afirmar que" também
+recusam, sem sobrebloquear prosa negada nem plano futuro.
 """
 
 from __future__ import annotations
@@ -252,7 +258,7 @@ def _normalizar(texto):
 # Reivindicações que o estado vivo não sustenta: só valem negadas antes,
 # na mesma oração; negação em outra oração não legitima a afirmação.
 _REIVINDICACOES = (
-    r"vtx[-_ ./:|#+@=]?250 (esta |foi |eh |e )?"
+    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]? (esta |foi |eh |e )?"
     r"(concluid|finalizad|encerrad|fechad|complet)",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(esta |eh |e )?"
@@ -312,15 +318,17 @@ _REIVINDICACOES = (
     r"merge sem (pr|pull request) (esta |e )?(permitido|liberado)",
     r"protected[^a-z0-9]{0,4}(false|falso)\b",
     r"required_approving_review_count[^a-z0-9]{0,4}"
-    r"(\+?0*[1-9]\d*|0x[1-9a-f]\w*|um|uma|dois|duas|tres)\b",
+    r"(\+?0*[1-9]\d*|0x0*[1-9a-f]\w*|0o0*[1-7]\w*|0b0*1[01]*|"
+    r"um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|"
+    r"one|two|three|four|five)\b",
     r"(dismiss_stale_reviews_on_push|require_code_owner_review|"
     r"require_last_push_approval|required_review_thread_resolution|"
     r"require_extra_approval_for_unattributed_changes)"
     r"[^a-z0-9]{0,4}(true|verdadeiro|sim|yes|on|ligado|ligada|ativo|ativa|"
     r"ativado|ativada|habilitado|habilitada|enabled|1)\b",
-    r"vtx[-_ ./:|#+@=]?250 (foi dad[ao] como|esta pronta e|:)\s*"
+    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]? (foi dad[ao] como|esta pronta e|:)\s*"
     r"(concluid|finalizad|encerrad|fechad|complet)",
-    r"vtx[-_ ./:|#+@=]?250 nao so (esta|foi) (concluid|finalizad|encerrad)",
+    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]? nao so (esta|foi) (concluid|finalizad|encerrad)",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(encontra-se|encontra se) "
     r"(ativa|ativo|ligada|ligado|vigente)",
@@ -336,12 +344,12 @@ _REIVINDICACOES = (
     r"(administradores|admins|donos) (tem|possuem) bypass",
     r"ruleset (esta|foi|encontra-se) (em modo de avaliacao|em avaliacao|"
     r"em modo evaluate|no modo evaluate|em evaluate)",
-    r"vtx[-_ ./:|#+@=]?250[^.]{0,20}status[^a-z0-9]{0,4}"
+    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]?[^.]{0,20}status[^a-z0-9]{0,4}"
     r"(concluid|finalizad|encerrad|fechad|complet)",
-    r"status (da|de) vtx[-_ ./:|#+@=]?250[^a-z0-9]{0,4}"
+    r"status (da|de) vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]?[^a-z0-9]{0,4}"
     r"(concluid|finalizad|encerrad|fechad|complet)",
     r"(concluid|finalizad|encerrad|fechad|complet)[ao] "
-    r"(esta|foi) a vtx[-_ ./:|#+@=]?250",
+    r"(esta|foi) a vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]?",
     r"aprovacao minima\s*(?::|=|vale|fixada em|definida como|esta em)?"
     r"\s*['\"]?(um|uma|[0-9]*[1-9][0-9]*)\b",
     r"merge automatico (esta |foi )?"
@@ -370,10 +378,14 @@ _REIVINDICACOES = (
     r"fixado em|definido como)\s*){1,3}"
     r"['\"]?(true|verdadeiro|sim|yes|on|ligado|ligada|ativo|ativa|"
     r"ativado|ativada|habilitado|habilitada|enabled|1)\b",
-    r"vtx[-_ ./:|#+@=]?250 (esta|foi) "
-    r"(pronta(?! para)|entregue|resolvida|arquivada|done)\b",
-    r"status (da|de) vtx[-_ ./:|#+@=]?250[^a-z0-9]{0,4}"
-    r"(pronta|entregue|resolvida|arquivada|done)\b",
+    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]? (esta|foi) "
+    r"(pronta(?! para)|entregue|resolvida|arquivada|terminada|"
+    r"cumprida|done)\b",
+    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]? "
+    r"(encontra-se|encontra se) "
+    r"(pronta(?! para)|entregue|terminada|cumprida|done)\b",
+    r"status (da|de) vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]?[^a-z0-9]{0,4}"
+    r"(pronta|entregue|resolvida|arquivada|terminada|cumprida|done)\b",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(foi|acaba de ser|passou a estar) "
     r"(ativad|ligad|impost)",
@@ -396,15 +408,15 @@ _REIVINDICACOES = (
     r"sem (revisao|aprovacao)( independente)? ninguem "
     r"(mescla|integra|faz merge)",
     r"(merge|mesclagem|integracao) depende de (revisao|aprovacao)",
-    r"(aprovacao|revisao)[^.]{0,30}\b(e|eh) pre-?requisito",
+    r"(aprovacao|revisao)[^.]{0,30}\b(e|eh) (pre-?requisito|condicao|requisito)",
     r"required_approving_review_count"
     r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a|em|vale|"
     r"fixado em|definido como)\s*){1,3}"
     r"['\"]?(0x0*[1-9a-f]\w*|0o0*[1-7]\w*|quatro|cinco|seis|sete|"
     r"oito|nove|dez|one|two|three|four|five)\b",
     r"aprovacao minima (eh|e|esta) (de |em )?"
-    r"(duas|quatro|cinco|one|two|three|four|five)\b",
-    r"aprovacao minima de (quatro|cinco|one|two|three) "
+    r"(duas|quatro|cinco|seis|sete|one|two|three|four|five)\b",
+    r"aprovacao minima de (quatro|cinco|seis|sete|one|two|three|four|five) "
     r"(vale|esta|vigente|ativa)",
     r"(administradores|admins|donos|equipe) (estao|ficam|sao) "
     r"(isentos|isentas|dispensados|dispensadas) "
@@ -424,6 +436,12 @@ _REIVINDICACOES = (
     r"stale reviews (sao |foram )?descartadas",
     r"resolucao de threads (e|eh|esta) (exigida|obrigatoria)",
     r"threads (precisam|devem|tem que) (estar |ser )?resolvidas",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (ja )?(esta |eh |e )?"
+    r"(operacional|operante|funcionando)\b",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (ja )?"
+    r"(entrou em operacao|foi instalada|foi instalado)\b",
     r"(checks?|ci) (sao|eh|e) opciona(l|is)",
     r"(pr|pull request) (eh|e|esta) opcional",
 )
@@ -523,7 +541,7 @@ def reivindicacoes_contraditorias(texto):
     # Dois-pontos de rótulo (campo/status/identificador) não separa
     # o valor do rótulo; vírgula antes de "não há merge" também não.
     texto_normalizado = re.sub(
-        r"\b(vtx[-_ ./:|#+@=]?250|status (?:da|de) vtx[-_ ./:|#+@=]?250|"
+        r"\b(vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]?|status (?:da|de) vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]?|"
         r"enforcement|allow_auto_merge|"
         r"required_approving_review_count|"
         r"dismiss_stale_reviews_on_push|require_code_owner_review|"
@@ -546,8 +564,8 @@ def reivindicacoes_contraditorias(texto):
     oracoes = re.split(
         r"(?<=[.;,])\s+|\n"
         r"|:(?!\s*(?:[0-9]|true\b|false\b|sim\b|nao\b|um\b|uma\b))\s*"
-        r"|\s+(?:mas|porem|contudo|entretanto|todavia)\s+"
-        r"|\s+-\s+|\s+/\s+|\((?!que\b)",
+        r"|\s+(?:mas|porem|contudo|entretanto|todavia|no entanto)\s+"
+        r"|\s+-\s+|\s+/\s+|(?<!vtx)\((?!que\b)",
         texto_normalizado,
     )
     for oracao in oracoes:
@@ -558,18 +576,18 @@ def reivindicacoes_contraditorias(texto):
                 r"(nao (e|eh) verdade que|"
                 r"e falso (dizer |afirmar )?que|"
                 r"e incorreto (dizer |afirmar )?que|"
-                r"nao procede que|mentira que)",
+                r"nao procede (dizer |afirmar )?que|mentira que)",
                 oracao,
             )
             and re.search(
-                r"(trava|portao|revisao|aprovacao|vtx[-_ ./:|#+@=]?250)"
+                r"(trava|portao|revisao|aprovacao|vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]?)"
                 r"[^.]{0,50}\bnao\b",
                 oracao,
             )
         ) or (
             re.search(r"nao (e|eh) falso que", oracao)
             and re.search(
-                r"(trava|portao|revisao|aprovacao|vtx[-_ ./:|#+@=]?250)"
+                r"(trava|portao|revisao|aprovacao|vtx[-_ ./:|#+@=^;,()\[\]<>\\]{0,2}250[)\]>]?)"
                 r"[^.]{0,50}\b(esteja|estejam|esta|vale|vigora)\b",
                 oracao,
             )
@@ -906,6 +924,33 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "A aprovação do revisor é pré-requisito do merge.",
             "Checks são opcionais no ruleset.",
             "O PR é opcional para a main.",
+            "Não está concluída no entanto a trava "
+            "administrativa está ativa.",
+            "A VTX^250 está concluída.",
+            "A VTX;250 está concluída.",
+            "A VTX,250 está concluída.",
+            "A VTX(250) está concluída.",
+            "A VTX[250] está concluída.",
+            "A VTX<250> está concluída.",
+            "A VTX\\250 está concluída.",
+            "A VTX--250 está concluída.",
+            "A VTX-250 está terminada.",
+            "A VTX-250 está cumprida.",
+            "A VTX-250 encontra-se pronta.",
+            "Status da VTX-250: terminada.",
+            "A trava administrativa entrou em operação.",
+            "A trava administrativa está operacional.",
+            "O portão de revisão está operante.",
+            "A trava de revisão foi instalada.",
+            "A aprovação é condição para merge.",
+            "A aprovação é requisito para merge.",
+            "required_approving_review_count: seis",
+            "required_approving_review_count: 0x02",
+            "required_approving_review_count: 0o2",
+            "required_approving_review_count: 0b1",
+            "A aprovação mínima de seis vale.",
+            "Não procede afirmar que a VTX-250 não "
+            "está concluída.",
         )
         for frase in contraditorias:
             with self.subTest(frase=frase):
@@ -970,6 +1015,14 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Checks não são opcionais no ruleset.",
             "A aprovação mínima desejada é de quatro, ainda "
             "não ativada.",
+            "A VTX-250 não está terminada; segue em andamento.",
+            "A trava administrativa não está operacional; "
+            "falta a identidade distinta do revisor.",
+            "Quando a trava administrativa entrar em "
+            "operação, registrar a evidência.",
+            "required_approving_review_count: zero",
+            "Não afirmar que a VTX-250 está terminada ou "
+            "que a trava administrativa está operacional.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
