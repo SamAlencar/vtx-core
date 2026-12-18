@@ -1,0 +1,30 @@
+# VTX-162 — mistura espaçada, palavras e reagrupamento (18/12/2026)
+
+## Base e escopo
+
+- Repositório: SamAlencar/vtx-core.
+- Main reconfirmada pela API antes da produção: 29a4b981bab19f9d48f86b37564389b77802c99f (merge do PR #780).
+- PR #774 mesclado; nenhum PR aberto da VTX-162 encontrado antes da produção.
+- Produtor pela rota exclusiva do conector GitHub, sem clone. Só valores sintéticos; nenhuma captura, dado real/pessoal, A2, custo, publicação, segredo ou mudança administrativa.
+
+## Lacunas do mesmo mecanismo e correção
+
+1. **Mistura espaçada com um único separador não-x em IP.** A variante é ambígua com faixa de dimensões. O validador só recusa a forma quando há contexto explícito de rede/host (por exemplo, servidor, gateway ou IP), preservando faixa de dimensões sem esse contexto.
+2. **Palavra ou duas letras entre grupos.** O mesmo separador passa a reconhecer tokens alfabéticos repetidos entre grupos, como unidade/palavra usada para disfarçar a fronteira.
+3. **Reagrupamento não canônico.** A varredura identifica candidatos com 11 ou 14 dígitos em dois ou mais grupos e recusa partições diferentes dos comprimentos canônicos de CPF/CNPJ.
+
+Tudo foi adicionado ao mesmo scripts/validar_dataset_fine_tuning.py, sem validador paralelo. Regressões sintéticas adicionadas ao teste contratual existente. Controles de não regressão preservam faixa de dimensões, dimensão com x, lista, medida e trecho comum.
+
+## Verificação
+
+A rota GitHub-only não executa ruff, py_compile ou a suíte local. Portanto, nenhum resultado local é alegado. A branch deve passar lint, suíte integral, qualidade e paridade do ROADMAP no CI; o revisor independente deve conferir a HEAD final exata e corrigir qualquer CI vermelho antes de emitir veredito. ROADMAP não foi editado manualmente porque status, título e entregável permanecem inalterados.
+
+## Declaração de reuso
+
+Reutilizados: validador existente, teste contratual existente, contrato de dataset §4, evidência do PR #774, esquema de frequência, mestre e diário. Nenhuma skill, knowledge, script ou template adicional necessário; não foi encontrada lacuna de reuso além das três variantes sintéticas tratadas. Sem novo validador, sem dados de teste reais.
+
+## Parcial nomeada e pendências
+
+VTX-162 continua **não concluída**, status aguardando. Pendências inalteradas com donos: Samuel (lançamento, validação comercial até 3 clientes pagantes, decisão de ativar captura e provedor/custo); advogado + VTX-160 e encarregado VTX-083 (consentimento final/governança); produto (captura somente após opt-in, anonimizador na origem, vínculo fora do dataset, opt-out, expurgo e acesso restrito); qualidade/VTX-163 (lote real validado e evals). Nada disso foi executado.
+
+O produtor não revisa nem mescla o próprio PR. Revisor independente deve sincronizar em união sem reversão se a main avançar, aguardar CI integral verde na HEAD final exata, registrar correções e veredito citando essa HEAD e mesclar sem auto-merge/bypass.
