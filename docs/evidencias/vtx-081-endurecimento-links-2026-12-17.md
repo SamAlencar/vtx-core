@@ -1,0 +1,114 @@
+# Evidência — VTX-081: links sem resolver antes de conferir (parcial)
+
+Data: 2026-12-17. Produtor: subagente de Devi, área disjunta
+`skills/`. Base: main `01c66b97`. Sem A2 executado, custo,
+publicação, segredo ou dado real ou pessoal; só sintético.
+Produtor não mescla nem revisa o próprio PR. Classe de risco:
+sensível (skill de ferramenta de agente) — PR com etiqueta
+"precisa do Samuel", CI verde e revisão independente na HEAD
+exata, conforme a porta para produção.
+
+## Aceite e reverificação
+
+Backlog mestre (`backlog/projeto.yaml`): VTX-081, "Skills: receitas
+curtas que usam o arsenal de scripts", status `aguardando`,
+entregável `skills/`, dependências VTX-077 (cancelada), VTX-078,
+VTX-079 e VTX-080 — os três últimos dependem da coleta da VTX-076
+até 2027-01-13, que não foi antecipada. Diário de 2026-12-17: uma
+entrada `aguardando`. ROADMAP lista a VTX-081 (item 32). As quatro
+receitas dos scripts existentes e os dois endurecimentos do
+contrato já estão mesclados; nenhuma receita nova pode fechar
+nesta rodada sem documentar comando de script inexistente.
+
+## Lacuna reproduzida (sintético)
+
+A frente do ChatGPT sondou e o produtor reverificou na main atual,
+só com sintético: `_validar_links`, em
+`tests/test_vtx081_skills_arsenal.py`, fazia
+`(base / alvo).resolve()` antes de conferir os componentes do
+caminho. Resolver primeiro apaga o link simbólico interno — o que
+aponta para dentro do próprio repositório — e a checagem de
+componentes sobre o caminho já resolvido nunca o vê. Réplica
+isolada do padrão vigente, em árvore sintética, aceitou os três
+casos: link por diretório simbólico interno
+(`atalho/alvo.md`), link para arquivo simbólico interno
+(`atalho.md`) e link que atravessa o atalho e volta com `..`
+(`atalho/../docs/alvo.md`). Link simbólico para fora já falhava,
+porque o caminho resolvido saía do repositório; o interno, não.
+
+## Correção
+
+- `_validar_links` caminha os componentes como escritos, sem
+  `resolve()` antes: pilha lexical a partir da base (também
+  conferida segmento a segmento), `..` só sobe dentro da pilha e
+  qualquer segmento link simbólico — diretório, arquivo final ou
+  antes de um `..` — falha fechado, no mesmo padrão que
+  `_validar_comando` já usava para o caminho do script.
+- Variantes do mesmo mecanismo fechadas junto: alvo
+  percent-encoded (`%2e%2e/...`, que o renderizador decodifica),
+  fragmento ou consulta (`arquivo.md#secao`, `arquivo.md?x=1`),
+  segmento vazio (`a//b.md`) e arquivo final com mais de um nome
+  (hardlink, `st_nlink > 1`), que apontaria para conteúdo fora do
+  caminho conferido sem ser link simbólico.
+- Regressões sintéticas no próprio contrato (árvore temporária
+  com atalho interno de diretório e de arquivo, volta com `..`,
+  subida e reentrada pelo atalho, percent-encoded, fragmento,
+  consulta e hardlink), mantendo aceito o link relativo real.
+- Regra registrada em `skills/README.md`; mestre e diário de
+  2026-12-17 reconciliados (uma entrada, `aguardando` preservado);
+  registro de frequência do produtor.
+
+## Evidência executada
+
+- Conferência pela API antes de escrever: main `01c66b97`
+  (merge do PR #720/VTX-154), avançando para `52e0de70` com o
+  merge do PR #722/VTX-062 durante a produção, sem tocar os
+  arquivos deste escopo (shas conferidos idênticos); abertos os
+  PRs #721 (VTX-030), #723 (VTX-227) e #724 (VTX-062), áreas
+  disjuntas não tocadas; nenhum PR da VTX-081.
+- Reprodução sintética do padrão vigente: 3/3 casos de link
+  simbólico interno passavam antes da correção.
+- Lógica nova executada localmente em harness sintético isolado
+  (função extraída do arquivo editado, árvore temporária):
+  16/16 casos — links reais aceitos; atalho interno de diretório
+  e de arquivo, volta com `..`, saída do repositório,
+  percent-encoded, fragmento, consulta, inexistente, diretório,
+  vazio, segmento vazio e hardlink recusados.
+- YAML do mestre e do diário validados localmente; uma única
+  entrada da VTX-081 em cada um, `aguardando`; frequência com
+  240 registros e ids únicos.
+- Ruff indisponível no ambiente do produtor (declarado) e suíte
+  completa não rodada localmente; a CI integral do PR, na HEAD
+  exata, é a evidência de lint e suíte, conferida pelo revisor.
+- ROADMAP: status (`aguardando`), título e entregável não mudam,
+  portanto o gerador oficial produz o mesmo arquivo e o ROADMAP
+  fica fora do diff; paridade conferida pelo gate de qualidade,
+  sem edição manual do gerado.
+
+## Declaração de reuso
+
+Reaproveita as quatro receitas, o índice e o contrato já mesclados
+da VTX-081 (inclusive o padrão de caminhada por componentes de
+`_validar_comando`), o padrão de endurecimento fail-closed com
+sondagem sintética das entregas recentes da VTX e o formato de
+evidência, reconciliação e registro de frequência já adotados.
+Nenhuma dependência nova, nenhum script novo, nenhuma receita
+nova e nenhum código copiado de fora do repositório.
+
+## Limites nomeados (parcial)
+
+- Receita do checklist de revisão: aguarda VTX-078
+  (`scripts/arsenal/revisao.py`), após a coleta da VTX-076 até
+  2027-01-13 (tempo; dono da coleta: VTX-076).
+- Receita das verificações de segurança: aguarda VTX-079
+  (`scripts/arsenal/seguranca.py`), mesma coleta.
+- Receita da prontidão pré-deploy: aguarda VTX-080
+  (`scripts/arsenal/prontidao_deploy.py`), mesma coleta.
+- VTX-077 cancelada: nenhuma receita de scaffold.
+- A conferência é sobre a árvore no momento do teste; troca do
+  arquivo entre a conferência e a leitura (corrida) está fora do
+  contrato, como nos demais contratos de caminho do repositório.
+- VTX-081 permanece `aguardando`; fecha quando as três receitas
+  restantes entrarem com os scripts e o contrato cobrir o conjunto
+  inteiro, atualizando lista permitida, índice e pendências no
+  mesmo PR.
