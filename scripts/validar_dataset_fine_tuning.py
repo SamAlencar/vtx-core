@@ -313,8 +313,9 @@ _SEP_IP_MISTO = (
 # interna entre as palavras (foo/bar, foo, bar, foo.bar), token
 # alfanumerico repetido (foo1, 1foo, foo_1), frase com acento
 # divergente numa fronteira (foo bar / foo bár), frase com uma so
-# fronteira divergente proxima da maioria repetida (ordem trocada,
-# plural, palavra extra/ausente ou frase colada) e frase numa fronteira
+# fronteiras divergentes proximas da frase de referencia (ordem
+# trocada, plural, palavra extra/ausente ou frase colada, inclusive
+# duas divergentes de formas distintas) e frase numa fronteira
 # so de reagrupamento em dois grupos (1234567 foo bar 8901) tambem
 # sao separador disfarcado; prosa com substantivos distintos por
 # fronteira (1234 itens e 5678 pecas e 901 caixas) nao e.
@@ -710,55 +711,60 @@ def _varrer_texto(valor, caminho, erros):
         separadores = re.split(r"\d+", texto)[1:-1]
         if not frases or not any(frases):
             continue
-        # Frase repetida identica, ou com uma so fronteira divergente
-        # proxima da maioria repetida (ordem trocada, plural, letra
-        # dobrada, palavra extra/ausente ou frase colada foobar),
+        # Frase repetida identica, ou com fronteiras divergentes
+        # proximas de uma frase de referencia (ordem trocada, plural,
+        # letra dobrada, palavra extra/ausente ou frase colada
+        # foobar), inclusive duas divergentes de formas distintas,
         # tambem e separador disfarcado; prosa com frases distintas
-        # por fronteira, sem maioria repetida, segue aceita.
+        # por fronteira, sem referencia comum, segue aceita.
         frase_ref = max(set(frases), key=frases.count)
         if len(set(frases)) != 1:
-            if len(frases) == 2:
-                frase_ref = max(frases, key=len)
-            elif frases.count(frase_ref) < 2 or frases.count(frase_ref) < (
-                len(frases) - 1
-            ):
-                continue
-            if len(frase_ref) < 2:
-                continue
-            divergente = next(frase for frase in frases if frase != frase_ref)
 
             def _radical(token):
                 return re.sub(r"(.)\1+", r"\1", token.rstrip("s"))
 
-            perto = (
-                bool(divergente)
-                and (
-                    sorted(divergente) == sorted(frase_ref)
-                    or "".join(divergente) == "".join(frase_ref)
+            def _perto(divergente, referencia):
+                return bool(divergente) and (
+                    sorted(divergente) == sorted(referencia)
+                    or "".join(divergente) == "".join(referencia)
                     or any(
-                        frase_ref[i : i + len(divergente)] == divergente
-                        for i in range(len(frase_ref) - len(divergente) + 1)
+                        referencia[i : i + len(divergente)] == divergente
+                        for i in range(len(referencia) - len(divergente) + 1)
                     )
                     or any(
-                        divergente[i : i + len(frase_ref)] == frase_ref
-                        for i in range(len(divergente) - len(frase_ref) + 1)
+                        divergente[i : i + len(referencia)] == referencia
+                        for i in range(len(divergente) - len(referencia) + 1)
                     )
                     or (
-                        len(divergente) == len(frase_ref)
+                        len(divergente) == len(referencia)
                         and sum(
                             1
-                            for a, b in zip(divergente, frase_ref, strict=True)
+                            for a, b in zip(divergente, referencia, strict=True)
                             if a != b
                         )
                         == 1
                         and all(
                             _radical(a) == _radical(b)
-                            for a, b in zip(divergente, frase_ref, strict=True)
+                            for a, b in zip(divergente, referencia, strict=True)
                         )
                     )
                 )
+
+            candidatas = [frase for frase in set(frases) if len(frase) >= 2]
+            frase_ref = next(
+                (
+                    candidata
+                    for candidata in sorted(
+                        candidatas, key=lambda frase: -frases.count(frase)
+                    )
+                    if all(
+                        frase == candidata or _perto(frase, candidata)
+                        for frase in frases
+                    )
+                ),
+                None,
             )
-            if not perto:
+            if frase_ref is None:
                 continue
         # So o que as regras anteriores nao cobrem: frase com duas
         # ou mais palavras, palavra com virgula/ponto e virgula

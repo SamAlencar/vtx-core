@@ -769,7 +769,12 @@ tarefas:
       colada) fechada no mesmo validador, só sintético, sem
       sobrebloquear prosa distinta nem enumeração alfanumérica
       com dígito variando. Status aguardando e donos
-      inalterados.
+      inalterados. Rodada das 14:20, drenagem pós-gitleaks:
+      frase repetida com duas fronteiras divergentes de formas
+      distintas fechada no mesmo validador, só sintético, sem
+      sobrebloquear prosa distinta; sincronização em união
+      sobre a main pós-#805 mantendo os 2 fingerprints do
+      gitleaks. Status aguardando e donos inalterados.
 
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"

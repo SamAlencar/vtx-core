@@ -1031,6 +1031,32 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_followup_787_revisor_duas_fronteiras_divergentes(self):
+        # Correcao do revisor (rodada 14:20, drenagem pos-gitleaks):
+        # duas fronteiras divergentes de formas distintas, cada uma
+        # proxima da frase de referencia, tambem sao separador.
+        for texto in (
+            "Documento 123 foo barr 456 foo baar 789 foo bar 01 pediu.",
+            "Documento 123 foobar 456 foobar 789 foo bar 01 pediu.",
+            "Documento 123 foo bar baz 456 foo bar qux 789 foo bar 01 pediu.",
+            "Documento 123 foo 456 bar 789 foo bar 01 pediu.",
+            "Cartao 1234 foo barr 5678 foo baar 9012 foo bar 3456 pediu.",
+            "192 foo barr 168 foo baar 10 foo bar 25",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 itens e 5678 pecas e 901 caixas da parede.",
+            "Foram 1234 caixas grandes 5678 caixas pequenas 901 pecas.",
+            "Foram 1234 itens da parede 5678 pecas da parede 901 caixas.",
+            "Dimensao 1200 x 800 mm.",
+            "Lista 12, 3456, 789, 00 pecas.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

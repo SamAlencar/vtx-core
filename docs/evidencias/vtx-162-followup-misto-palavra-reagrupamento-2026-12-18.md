@@ -149,3 +149,31 @@ VTX-162, diário uma entrada `aguardando`, ROADMAP fora do
 diff/paridade no gate qualidade. Parcial nomeada e pendências
 inalteradas; só sintético, sem A2, captura, custo, publicação,
 segredo ou dado real/pessoal.
+
+## Correção do revisor corretor independente (rodada das 14:20, drenagem pós-gitleaks)
+
+HEAD despachada `9d4f70bb990981bfaded084a76a12beac5356d79` sobre
+a main `26c864ac4e06f547fd979dd8e13a3c9a73f64303`, vereditos
+anteriores em HEADs superadas reconciliados sem duplicar. Com o
+conserto do gitleaks cross-branch mesclado no PR #805 (main
+`0eee229e115f70b0c467cb17f0114266ceee84a6`), sincronização em
+união sem reversão sobre essa main, mantendo os 2 fingerprints
+exatos dela no `.gitleaksignore` (a branch não tinha fingerprint
+obsoleto sem achado a remover). Sondagem limitada de variantes do
+mesmo mecanismo, só com sintético (18 casos), reproduziu escapes
+na HEAD despachada e fechou no mesmo validador: frase repetida
+com duas fronteiras divergentes de formas distintas, cada uma
+próxima da frase de referência (letra dobrada de dois jeitos,
+frase colada nas duas fronteiras, palavra extra distinta em cada
+uma e frase repartida entre fronteiras) em documento, cartão e
+IP. Prosa com frases distintas por fronteira, lista com vírgula
+e dimensão com unidade seguem aceitas (regressão sintética nova
+`test_followup_787_revisor_duas_fronteiras_divergentes`, testes
+follow-up 8/8 locais em árvore simulada, `py_compile` ok, ruff
+indisponível local declarado, lint no CI). Declaração de reuso
+acima vale também para esta correção; frequência do revisor
+registrada em união, mestre só a nota da VTX-162, diário uma
+entrada `aguardando`, ROADMAP fora do diff/paridade no gate
+qualidade. Parcial nomeada e pendências inalteradas; só
+sintético, sem A2, captura, custo, publicação, segredo ou dado
+real/pessoal.
