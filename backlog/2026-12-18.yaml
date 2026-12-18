@@ -65,3 +65,33 @@ tarefas:
       prefixo fechados no mesmo portão sem sobrebloquear prosa nem
       etiqueta distinta; sincronização em união sobre a main do
       merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
+
+  - id: VTX-302
+    titulo: "Auditoria de exposição pública e classificação de informações internas"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main 5497da9786eec1424d5cffffa85ef08f44321c64, rodada
+      watchdog de 2026-12-18 01:42 America/Sao_Paulo. Reverificação
+      pela API: mestre VTX-302 em andamento; aceite integral preservado;
+      ROADMAP lista a tarefa; busca de PRs VTX-302 abertos sem resultado,
+      sem duplicar PR/branch histórica. Inventário atual do owner:
+      nove repositórios públicos, sem novo público fora dos nove já
+      inventariados. Branches padrão conferidas: vtx-core:main protegida;
+      oito restantes sem proteção (B-09). Workflow
+      vtx-302-auditar-superficies ativo, somente leitura; runs
+      49964271472 (manual) e 50063745192 (agendado) conferidos success.
+      Alertas seguem não consultáveis (HTTP 403, abertos=null; nunca
+      interpretado como zero). Secret scanning e push protection 9/9
+      permanecem conforme evidências A2-2026-006/007, sem nova alteração.
+      Restante somente A2 de Samuel: B-09 nas oito branches, intenção
+      individual de acestep-runpod/percept-drive/pub-policy/tek-token e
+      credencial de leitura para alertas no workflow. Evidência
+      docs/evidencias/vtx-302-watchdog-reconciliacao-2026-12-18.md;
+      seção 20 do relatório atualizada. Reuso declarado: script e
+      workflow existentes, testes e evidências anteriores; nenhum
+      código de auditoria novo. Frequência declarada no registro mensal.
+      Sem A2, custo, segredo, dado pessoal/real, publicação, visibilidade,
+      permissão ou configuração administrativa alterada. Produtor não
+      revisa nem mescla o próprio PR.
