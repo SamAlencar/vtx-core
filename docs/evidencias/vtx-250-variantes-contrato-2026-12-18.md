@@ -93,3 +93,21 @@ depois, registrar a evidência observável de recusa de push direto
 em teste controlado e autorizado, não ensaiado nesta rodada. Sem
 custo, publicação, segredo ou dado real. Produtor não mescla nem
 revisa o próprio PR.
+
+## Correção do revisor corretor independente
+
+Na revisão do PR desta parcial, o `unittest` estava vermelho por
+registro de frequência do produtor com descrição de lacuna acima do
+teto do validador (254 caracteres, limite de 240): descrição
+encurtada sem mudar o sentido e registro do revisor acrescentado,
+com a coleta validando sem inválidos. Sondagem adicional só com
+sintético reproduziu variantes do mesmo mecanismo fora da HEAD do
+produtor — valor administrativo entre aspas, binário ou depois de
+"está", "encontra-se" ou "é igual a", conclusão dada como feita ou
+depois de dois-pontos, push direto dado como impossível, bypass de
+administradores, ruleset dado como em modo de avaliação e expoente que vira
+infinito na leitura do retrato — fechadas no mesmo contrato sem
+sobre-bloquear a prosa negada (contrato 9/9 local em árvore
+simulada; ruff indisponível local, declarado). Nenhuma configuração
+administrativa foi alterada nesta correção; a pendência nomeada e o
+dono Samuel seguem os mesmos.

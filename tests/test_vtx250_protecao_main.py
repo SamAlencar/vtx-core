@@ -30,11 +30,17 @@ resolvida em silêncio pelo último valor. O mesmo contrato agora
 separa orações também por dois-pontos e contraste, só aceita negação
 ligada à afirmação, normaliza homóglifos e marcação, recusa as
 variantes e lê o retrato com JSON estrito sem chave duplicada.
+Correção do revisor na mesma rodada: valor administrativo entre
+aspas, binário ou depois de "está/encontra-se/é igual a", conclusão
+"dada como"/depois de dois-pontos, push direto impossível, bypass de
+administradores, ruleset em modo de avaliação e expoente que vira
+infinito no JSON também recusam, sem sobrebloquear a prosa negada.
 """
 
 from __future__ import annotations
 
 import copy
+import math
 import json
 import re
 import unicodedata
@@ -150,8 +156,19 @@ def carregar_retrato(texto):
     def constante(nome):
         raise AssertionError(f"constante não finita no retrato: {nome}")
 
+    def flutuante(texto_numero):
+        valor = float(texto_numero)
+        if not math.isfinite(valor):
+            raise AssertionError(
+                f"número não finito no retrato: {texto_numero}"
+            )
+        return valor
+
     return json.loads(
-        texto, object_pairs_hook=objeto, parse_constant=constante
+        texto,
+        object_pairs_hook=objeto,
+        parse_constant=constante,
+        parse_float=flutuante,
     )
 
 
@@ -261,6 +278,33 @@ _REIVINDICACOES = (
     r"require_last_push_approval|required_review_thread_resolution|"
     r"require_extra_approval_for_unattributed_changes)"
     r"[^a-z0-9]{0,4}(true|verdadeiro|sim|yes|on|ligado|ativo|1)\b",
+    r"vtx[-_ ]?250 (foi dad[ao] como|esta pronta e|:)\s*"
+    r"(concluid|finalizad|encerrad|fechad|complet)",
+    r"vtx[-_ ]?250 nao so (esta|foi) (concluid|finalizad|encerrad)",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (ja )?(encontra-se|encontra se) "
+    r"(ativa|ativo|ligada|ligado|vigente)",
+    r"aprovacao minima (eh|e|esta) (de |em )?(um|uma|[0-9]*[1-9][0-9]*)\b",
+    r"push direto (na main )?(eh|e) impossivel",
+    r"ninguem consegue (fazer )?push direto",
+    r"(github|ruleset) nao aceita push direto",
+    r"conversas nao resolvidas bloqueiam",
+    r"dono d[eo] codigo (tem de|precisa|deve) aprovar",
+    r"revisao d[eo] (code ?owner|dono de codigo) (eh|e|esta) "
+    r"(exigida|obrigatoria|ativa)",
+    r"bypass_actors (contem|inclui|tem) ",
+    r"(administradores|admins|donos) (tem|possuem) bypass",
+    r"ruleset (esta|foi|encontra-se) (em modo de avaliacao|em avaliacao)",
+    r"allow_auto_merge(?:\s*(?:=|:|esta|encontra-se|eh|e)\s*){1,3}"
+    r"['\"]?(true|verdadeiro|sim|yes|on|ligado|ativo|1)\b",
+    r"required_approving_review_count"
+    r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a|em)\s*){1,3}"
+    r"['\"]?(\+?0*[1-9]\d*|0x[1-9a-f]\w*|0b[01]*1[01]*|um|uma|dois|duas|tres)\b",
+    r"(dismiss_stale_reviews_on_push|require_code_owner_review|"
+    r"require_last_push_approval|required_review_thread_resolution|"
+    r"require_extra_approval_for_unattributed_changes)"
+    r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a)\s*){1,3}"
+    r"['\"]?(true|verdadeiro|sim|yes|on|ligado|ativo|1)\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -296,14 +340,24 @@ def reivindicacoes_contraditorias(texto):
     for oracao in oracoes:
         # Dupla negação afirma o portão: introdução que nega a
         # negação seguida de cláusula negada é reivindicação.
-        if re.search(
-            r"(nao (e|eh) verdade que|e falso (dizer|afirmar) que|"
-            r"mentira que)",
-            oracao,
-        ) and re.search(
-            r"(trava|portao|revisao|aprovacao|vtx[-_ ]?250)"
-            r"[^.]{0,50}\bnao\b",
-            oracao,
+        if (
+            re.search(
+                r"(nao (e|eh) verdade que|e falso (dizer|afirmar) que|"
+                r"mentira que)",
+                oracao,
+            )
+            and re.search(
+                r"(trava|portao|revisao|aprovacao|vtx[-_ ]?250)"
+                r"[^.]{0,50}\bnao\b",
+                oracao,
+            )
+        ) or (
+            re.search(r"nao (e|eh) falso que", oracao)
+            and re.search(
+                r"(trava|portao|revisao|aprovacao|vtx[-_ ]?250)"
+                r"[^.]{0,50}\b(esteja|estejam|esta|vale|vigora)\b",
+                oracao,
+            )
         ):
             achados.append(oracao.strip()[:120])
             continue
@@ -313,6 +367,10 @@ def reivindicacoes_contraditorias(texto):
                 continue
             antes = oracao[: encontrado.start()]
             if any(negacao in antes for negacao in _NEGACOES):
+                continue
+            if "nao" not in padrao and re.search(
+                r"\bnao\b", oracao[encontrado.start() : encontrado.end()]
+            ):
                 continue
             achados.append(oracao.strip()[:120])
             break
@@ -410,6 +468,7 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             '{"rules": [{"type": "deletion", "type": "deletion"}]}',
             '{"required_approving_review_count": NaN}',
             '{"integration_id": Infinity}',
+            '{"integration_id": 1e999}',
         ):
             with self.subTest(texto=texto):
                 with self.assertRaises(AssertionError):
@@ -497,6 +556,29 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Revisor precisa aprovar cada PR pelo GitHub.",
             "Duas aprovações são exigidas pelo ruleset.",
             "Code owners precisam aprovar cada PR.",
+            "A VTX-250 foi dada como concluída.",
+            "VTX-250: concluída.",
+            "A tarefa VTX-250 está pronta e encerrada.",
+            "A trava administrativa encontra-se ativa.",
+            "A aprovação mínima é de 1 no ruleset.",
+            "required_approving_review_count é igual a 1.",
+            "required_approving_review_count está em 1.",
+            "required_approving_review_count: '1'",
+            "required_approving_review_count = 0b1",
+            "dismiss_stale_reviews_on_push está ligado.",
+            "require_code_owner_review encontra-se ativo.",
+            "allow_auto_merge está ligado.",
+            "Push direto na main é impossível.",
+            "Ninguém consegue fazer push direto na main.",
+            "O GitHub não aceita push direto na main.",
+            "Conversas não resolvidas bloqueiam o merge.",
+            "O dono do código tem de aprovar.",
+            "Revisão do code owner é obrigatória.",
+            "A VTX-250 não só está concluída como arquivada.",
+            "Não é falso que a trava administrativa esteja ativa.",
+            "bypass_actors contém o administrador.",
+            "Administradores têm bypass no ruleset.",
+            "O ruleset está em modo de avaliação.",
         )
         legitimas = (
             "A VTX-250 permanece em andamento; falta a trava administrativa.",
@@ -514,6 +596,12 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Quando a trava estiver ativa, registrar a evidência.",
             "A revisão independente continua regra de processo, "
             "ainda não trava administrativa.",
+            "Não é verdade que a trava administrativa esteja ativa.",
+            "required_approving_review_count é igual a 0.",
+            "dismiss_stale_reviews_on_push está desligado.",
+            "allow_auto_merge está desligado.",
+            "bypass_actors: [] sem administradores.",
+            "A VTX-250 não foi dada como concluída.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
