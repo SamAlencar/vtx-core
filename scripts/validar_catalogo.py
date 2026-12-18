@@ -146,29 +146,32 @@ def contem_sensivel_recursivo(valor):
     inspecionado uma vez por identidade; revisitar um objeto já percorrido
     encerra aquele ramo sem esconder texto sensível encontrado antes.
     """
+    # Pilha explícita: aninhamento profundo sem ciclo também não pode
+    # derrubar a varredura com RecursionError. Conjuntos (``!!set``) e
+    # bytes (``!!binary``) são tipos YAML reais e entram na inspeção.
     vistos = set()
-
-    def visitar(item):
+    pilha = [valor]
+    while pilha:
+        item = pilha.pop()
         if isinstance(item, str):
-            return contem_sensivel(item)
-        if isinstance(item, dict):
-            identidade = id(item)
-            if identidade in vistos:
-                return False
-            vistos.add(identidade)
-            return any(
-                visitar(chave) or visitar(conteudo)
-                for chave, conteudo in item.items()
-            )
-        if isinstance(item, (list, tuple)):
-            identidade = id(item)
-            if identidade in vistos:
-                return False
-            vistos.add(identidade)
-            return any(visitar(conteudo) for conteudo in item)
-        return False
-
-    return visitar(valor)
+            if contem_sensivel(item):
+                return True
+        elif isinstance(item, (bytes, bytearray)):
+            if contem_sensivel(bytes(item).decode("utf-8", "ignore")):
+                return True
+        elif isinstance(item, dict):
+            if id(item) in vistos:
+                continue
+            vistos.add(id(item))
+            for chave, conteudo in item.items():
+                pilha.append(chave)
+                pilha.append(conteudo)
+        elif isinstance(item, (list, tuple, set, frozenset)):
+            if id(item) in vistos:
+                continue
+            vistos.add(id(item))
+            pilha.extend(item)
+    return False
 
 
 def rotulo_seguro(caminho, indice):

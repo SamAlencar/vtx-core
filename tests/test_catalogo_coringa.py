@@ -182,6 +182,27 @@ class TestCatalogoCoringa(unittest.TestCase):
         arvore = [compartilhado, compartilhado]
         self.assertFalse(contem_sensivel_recursivo(arvore))
 
+        # Tipos YAML reais: !!set vira set e !!binary vira bytes; nenhum
+        # dos dois pode esconder texto sensível da varredura.
+        amostra = "ghp_" + ("B" * 24)
+        self.assertTrue(contem_sensivel_recursivo({amostra}))
+        self.assertTrue(
+            contem_sensivel_recursivo(frozenset([amostra]))
+        )
+        self.assertTrue(
+            contem_sensivel_recursivo({"extra": amostra.encode()})
+        )
+        self.assertFalse(
+            contem_sensivel_recursivo({"extra": b"texto sintetico"})
+        )
+
+        # Aninhamento profundo sem ciclo não derruba com RecursionError
+        # nem mascara o conteúdo sensível no fundo.
+        fundo = amostra
+        for _ in range(3000):
+            fundo = [fundo]
+        self.assertTrue(contem_sensivel_recursivo(fundo))
+
     def test_validador_cli_catalogo_documental_real(self):
         resultado = subprocess.run(
             [sys.executable, str(ROOT / "scripts/validar_catalogo.py")],
