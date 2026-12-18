@@ -35,10 +35,18 @@ destino e HTML além de ``a``/``img`` (``iframe``, ``srcset``,
 ``form`` e afins). O revisor do follow-up fechou ainda ``>``
 dentro de atributo entre aspas, atributos de destino menos
 comuns, meta refresh e definição indentada em continuação de
-lista ou com tabulação após marcador/citação.
+lista ou com tabulação após marcador/citação. A revisão do
+follow-up fechou ainda definição após marcadores combinados
+(lista dentro de citação, citação dentro de lista, lista
+aninhada, checklist e nota de rodapé) e destinos HTML/CSS
+menos comuns (``imagesrcset``, ``attributionsrc``,
+``definitionURL``/``altimg`` do MathML, ``<style>`` com
+``@import``/``url()`` e atributo ``style`` com ``url()``/
+``image-set()``).
 """
 from __future__ import annotations
 
+import html
 import re
 import tempfile
 import unicodedata
@@ -182,23 +190,37 @@ _SENSIVEIS = tuple(
 _LINK = re.compile(r"\]\(([^)]*)\)")
 # Definição de referência falha fechada em qualquer grafia que o
 # renderizador aceita: citação, item de lista, tabulação ou quebra
-# de linha antes do destino e colchete escapado no rótulo. Nota de
-# rodapé (``[^1]:``) não é link e segue permitida.
+# de linha antes do destino e colchete escapado no rótulo. Os
+# marcadores de bloco combinam (citação dentro de lista, lista
+# dentro de citação, lista aninhada, checklist, nota de rodapé
+# com definição no conteúdo): a sequência inteira é consumida
+# antes do rótulo. Nota de rodapé (``[^1]:``) sem definição no
+# conteúdo não é link e segue permitida.
 _LINK_REFERENCIA = re.compile(
-    r"(?m)^[ ]*(?:>[ \t]?)*(?:[-*+][ \t]+|[0-9]+[.)][ \t]+)?"
+    r"(?m)^[ \t]*(?:(?:>[ \t]?|[-*+][ \t]+(?:\[[ xX]\][ \t]+)?"
+    r"|[0-9]+[.)][ \t]+|\[\^[^\]]+\]:[ \t]+)[ \t]*)*"
     r"\[(?!\^)(?:\\.|[^\]])+\]:[ \t]*(?:\r?\n[ \t]*)?\S+"
 )
 # Atributo entre aspas pode conter ``>`` sem fechar a tag
 # (``<a title=">" href=...>``); o destino depois dele não pode
-# escapar. Atributos de destino menos comuns e meta refresh
-# também falham fechado.
+# escapar. Atributos de destino menos comuns, meta refresh
+# e destino em CSS (``<style>`` com ``@import``/``url()``,
+# atributo ``style`` com ``url()``/``image-set()``) também
+# falham fechado; ``style`` sem destino segue permitido.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
     r"|background|longdesc|ping|codebase|archive|classid|code"
-    r"|manifest|profile|dynsrc|lowsrc|usemap|srcdoc|icon)\s*="
+    r"|manifest|profile|dynsrc|lowsrc|usemap|srcdoc|icon"
+    r"|imagesrcset|attributionsrc|definitionurl|altimg)\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\bhttp-equiv\s*=\s*[\"']?\s*refresh\b",
+    r"\bhttp-equiv\s*=\s*[\"']?\s*refresh\b"
+    r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\bstyle\s*=\s*(?:\"[^\"]*(?:url|image-set)\s*\([^\"]*\""
+    r"|'[^']*(?:url|image-set)\s*\([^']*'"
+    r"|[^\s>\"']*?(?:url|image-set)\s*\([^\s>]*)"
+    r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
+    r"(?:(?!</style).)*?(?:@import|(?:url|image-set)\s*\())",
     re.IGNORECASE,
 )
 _AUTOLINK = re.compile(r"<[a-z][a-z0-9+.-]*:[^>\s]+>", re.IGNORECASE)
@@ -372,6 +394,33 @@ def _validar_texto(texto: str, rotulo: str) -> None:
             raise ValueError(f"padrão sensível ou externo em {rotulo}")
 
 
+def _decodificado(texto: str) -> str:
+    """Entidade HTML e escape CSS não escondem o destino.
+
+    O navegador decodifica entidade no atributo antes do CSS
+    (``url&#40;`` vira ``url(``) e o CSS decodifica escape no
+    identificador (``u\\72l(`` e ``@\\69mport``); a conferência
+    procura o destino também na forma decodificada.
+    """
+    texto = html.unescape(texto)
+
+    def _escape(casamento: re.Match[str]) -> str:
+        hexadecimal = casamento.group(1)
+        if hexadecimal:
+            codigo = int(hexadecimal, 16)
+            if 0 < codigo <= 0x10FFFF:
+                return chr(codigo)
+            return "\ufffd"
+        return casamento.group(2)
+
+    return re.sub(
+        r"\\(?:([0-9a-fA-F]{1,6})[ \t\r\n\f]?|(.))",
+        _escape,
+        texto,
+        flags=re.DOTALL,
+    )
+
+
 def _validar_links(texto: str, base: Path, raiz: Path) -> None:
     """Link só relativo, dentro do repositório e para arquivo real.
 
@@ -380,9 +429,17 @@ def _validar_links(texto: str, base: Path, raiz: Path) -> None:
     aponta para dentro do repositório) e a checagem de componentes
     sobre o caminho já resolvido nunca o vê.
     """
-    if _LINK_HTML.search(texto) or _AUTOLINK.search(texto):
+    decodificado = _decodificado(texto)
+    if (
+        _LINK_HTML.search(texto)
+        or _LINK_HTML.search(decodificado)
+        or _AUTOLINK.search(texto)
+        or _AUTOLINK.search(decodificado)
+    ):
         raise ValueError("link HTML ou autolink fora do contrato")
-    if _LINK_REFERENCIA.search(texto):
+    if _LINK_REFERENCIA.search(texto) or _LINK_REFERENCIA.search(
+        decodificado
+    ):
         raise ValueError("link por referência fora do contrato")
     alvos: list[str] = []
     for conteudo in _LINK.findall(texto):
@@ -655,6 +712,29 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             ">\t[ref]: ../fora.md\n",
             "- item\n\n    [ref]: ../fora.md\n\n[fora][ref]\n",
             "<ftp://exemplo.invalid/x>\n",
+            "- > [ref]: ../fora.md\n\n[fora][ref]\n",
+            "1. > [ref]: ../fora.md\n",
+            "- - [ref]: ../fora.md\n",
+            "> - - [ref]: ../fora.md\n",
+            "- > - [ref]: ../fora.md\n",
+            "[^1]: [ref]: ../fora.md\n\n[fora][ref]\n",
+            "- [ ] [ref]: ../fora.md\n",
+            '<link rel="preload" as="image" '
+            'imagesrcset="../fora.png">\n',
+            '<a attributionsrc="../fora">x</a>\n',
+            '<mi definitionURL="../fora">x</mi>\n',
+            '<math altimg="../fora.png"></math>\n',
+            '<style>@import "../fora.css";</style>\n',
+            '<svg><style>@import url(../fora.css);</style></svg>\n',
+            '<div style="background:url(../fora.png)">x</div>\n',
+            "<div style='background-image:"
+            'image-set("../fora.png" 1x)\'>x</div>\n',
+            "<div style=background:url(../fora.png)>x</div>\n",
+            '<div style="background:url&#40;../fora.png)">x</div>\n',
+            '<div style="background:&#117;rl(../fora.png)">x</div>\n',
+            '<style>@\\69mport "../fora.css";</style>\n',
+            "<style>.a{background:u\\72l(../fora.png)}</style>\n",
+            '<div style="background:u\\72l(../fora.png)">x</div>\n',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -664,6 +744,12 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             "[^1]: nota de rodapé\n",
             "- [ ] tarefa\n",
             "prosa com [colchetes] sem link\n",
+            '<details style="color:red">texto</details>\n',
+            "- item\n  - subitem\n",
+            "> citação comum\n",
+            "- [x] tarefa feita\n",
+            "<details style=color:red>texto</details>\n",
+            '<details title="a &amp; b">texto</details>\n',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (
