@@ -110,7 +110,7 @@ simulada, ruff indisponível local declarado, lint e suíte completa
 no CI integral da HEAD final. Reverificação somente-leitura do
 revisor confirmou as mesmas lacunas, sem nenhuma alteração
 administrativa. Frequência do revisor registrada em união
-(351 registros, ids únicos). Declaração de reuso do revisor:
+(354 registros após ressincronização em união sobre a main pós-#770, ids únicos). Declaração de reuso do revisor:
 reaproveitados o contrato, o documento de pontos de aprovação, o
 retrato versionado e esta evidência, ampliados sem duplicar;
 nenhum mecanismo novo foi criado.
