@@ -1927,7 +1927,7 @@ tarefas:
       ressincronizou em união sem reversão sobre a main
       38f59bf0 pós-#796 (.gitleaksignore da main como
       está, com os 10 fingerprints exatos, frequência
-      em união 492 registros ids únicos, ROADMAP fora
+      em união 494 registros ids únicos, ROADMAP fora
       do diff/paridade no gate qualidade) e fechou
       variantes restantes do mesmo mecanismo só com
       sintético (separador tipográfico/largura total

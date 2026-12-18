@@ -1005,7 +1005,7 @@ main: arquivos do merge #796 preservados,
 `.gitleaksignore` da main como está (fingerprints
 obsoletos da branch fora), mestre só a nota da
 VTX-081, diário uma entrada `aguardando`, frequência
-em união (492 registros, ids únicos), ROADMAP fora
+em união (494 registros, ids únicos), ROADMAP fora
 do diff, paridade pelo gate de qualidade.
 
 Sondagem limitada de variantes do mesmo mecanismo,
@@ -1048,3 +1048,17 @@ após a coleta da VTX-076, até 2027-01-13. Somente
 sintético; sem A2/custo/publicação/segredo/dado real
 ou pessoal/mudança administrativa. ROADMAP fora do
 diff, paridade pelo gate de qualidade.
+
+Ressincronização pós-#806: a main avançou para
+`70af4e3a` (merge do PR #806, fingerprints do
+Gitleaks cross-branch) entre o veredito na HEAD
+`b1ba66a7` (CI integral 22/22 verde) e o merge,
+que foi recusado por conflito; a branch foi
+ressincronizada em união sem reversão sobre a main
+atual (`.gitleaksignore` da main como está, mestre
+só a nota da VTX-081, diário uma entrada
+`aguardando`, frequência em união ids únicos,
+ROADMAP fora do diff), sem correção nova nem
+ampliação de escopo, para CI integral verde na HEAD
+final exata, novo veredito nessa HEAD e merge como
+parcial nomeada.
