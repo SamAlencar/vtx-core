@@ -42,6 +42,25 @@
 -- instance_variable_get, attr_accessor, use strict/
 -- warnings/feature, __dict__ de objeto comum,
 -- WebAssembly.validate, get comum nem debug.traceback.
+-- Quinta revisão do PR #800 (rodada watchdog das 16:35,
+-- drenagem sob teto WIP): variantes restantes do mesmo
+-- mecanismo só com sintético também abortam --
+-- RubyVM/ERB.new/Fiddle do PL/Ruby; coderef opaco
+-- &$p/$p->() do PL/Perl; vars()[...], sys.modules,
+-- operator.attrgetter/methodcaller e pickle/marshal.loads
+-- do PL/Python; globalThis[...]/Reflect.get(globalThis,
+-- ...), __proto__.constructor e .constructor(...) do
+-- PL/V8; time/catch/try/if com script em variável e
+-- {*}$p em posição de comando do PL/Tcl;
+-- requireNamespace/attachNamespace/getExportedValue/
+-- .Primitive do PL/R; rawget(_G/_ENV, ...) e
+-- _G[...]/_ENV[...] do Lua -- sem sobrebloquear
+-- sub nomeada/método comum do PL/Perl, vars(obj),
+-- sys.version, itemgetter, json.loads, globalThis.nome,
+-- Reflect.get de objeto comum, constructor.name, script
+-- entre chaves do PL/Tcl, expansão de lista fora de
+-- posição de comando, get comum do PL/R, rawget de
+-- objeto comum nem literal comum.
 
 -- Varredura lexical v4: como a v2 do PR #782, mais
 -- q/qq/qw/qx/qr/m/s/tr/y do PL/Perl com delimitador pareado
@@ -909,6 +928,8 @@ begin
                   ~ ('\y(io|file)\s*\.\s*'
                      || '(read|open|foreach|readlines|binread)'
                      || '\s*\(?\s*[''"]\s*\|')
+             or f.codigo ~ '\y(rubyvm|fiddle)\y'
+             or f.codigo ~ '\yerb\s*\.\s*new\s*\('
            )
          )
          or (
@@ -935,6 +956,8 @@ begin
                      || '|mro|if|less|sort|diagnostics'
                      || '|charnames|filetest|ops|blib'
                      || '|vmsish)\y)[a-z_]')
+             or f.codigo ~ '&\s*\$[a-z_]'
+             or f.codigo ~ '\$[a-z_]\w*\s*->\s*\('
            )
          )
          or (
@@ -960,6 +983,13 @@ begin
                   ~ ('\y(pty\s*\.\s*fork|runpy'
                      || '|code\s*\.\s*'
                      || '(interact|compile_command))\y')
+             or f.codigo ~ '\yvars\s*\(\s*\)\s*\['
+             or f.codigo ~ '\ysys\s*\.\s*modules\y'
+             or f.codigo
+                  ~ '\yoperator\s*\.\s*'
+                    || '(attrgetter|methodcaller)\s*\('
+             or f.codigo
+                  ~ '\y(pickle|marshal)\s*\.\s*loads\s*\('
            )
          )
          or (
@@ -987,6 +1017,13 @@ begin
              or f.codigo
                   ~ ('\(\s*([a-z0-9_.$]+\s*,\s*)?'
                      || '(eval|function)\s*\)\s*\(')
+             or f.codigo ~ '\yglobalthis\s*\['
+             or f.codigo
+                  ~ ('\yreflect\s*\.\s*get\s*\(\s*'
+                     || 'globalthis\y')
+             or f.codigo
+                  ~ '\y__proto__\s*\.\s*constructor\y'
+             or f.codigo ~ '\.\s*constructor\s*\('
            )
          )
          or (
@@ -1008,6 +1045,17 @@ begin
              or f.codigo
                   ~ ('\y(after|coroutine)\y[^;' || chr(10)
                      || ']*\yeval\y')
+             or f.codigo
+                  ~ ('(^|[;\[' || chr(10)
+                     || '{])\s*(::)?(time|catch|try)'
+                     || '\s+\$[a-z_]')
+             or f.codigo
+                  ~ ('\yif\y[^;' || chr(10)
+                     || ']*\s\$[a-z_]\w*\s*(;|'
+                     || chr(10) || '|$)')
+             or f.codigo
+                  ~ ('(^|[;\[' || chr(10)
+                     || '{])\s*\{\*\}\s*\$[a-z_]')
            )
          )
          or (
@@ -1022,8 +1070,10 @@ begin
              or f.codigo ~ '\ymatch\.fun\s*\('
              or f.codigo
                   ~ ('\y(loadnamespace|getfromnamespace'
-                     || '|attach|evalq)\s*\(')
-             or f.codigo ~ '\.internal\s*\('
+                     || '|attach|evalq|requirenamespace'
+                     || '|attachnamespace|getexportedvalue)'
+                     || '\s*\(')
+             or f.codigo ~ '\.(internal|primitive)\s*\('
              or f.codigo
                   ~ '\y(getfunction|library\.dynam)\s*\('
            )
@@ -1043,6 +1093,9 @@ begin
                   ~ ('\ydebug\s*\.\s*(getregistry'
                      || '|getinfo|getupvalue|setupvalue'
                      || '|sethook)\s*\(')
+             or f.codigo
+                  ~ '\yrawget\s*\(\s*(_g|_env)\y'
+             or f.codigo ~ '\y(_g|_env)\s*\['
            )
          )
          or (

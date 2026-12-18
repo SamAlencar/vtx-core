@@ -415,6 +415,18 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             r"pty\s*\.\s*fork|runpy",
             "(after|coroutine)",
             "(call|external)",
+            "(rubyvm|fiddle)",
+            r"erb\s*\.\s*new\s*\(",
+            r"vars\s*\(\s*\)\s*\[",
+            r"sys\s*\.\s*modules",
+            "(attrgetter|methodcaller)",
+            "(pickle|marshal)",
+            r"globalthis\s*\[",
+            "__proto__",
+            "(time|catch|try)",
+            "requirenamespace",
+            "(internal|primitive)",
+            "rawget",
             "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
             "select t.tgfoid",
             "am.member = 0",
@@ -1204,6 +1216,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"|binread)\s*\(?\s*['\"]\s*\|",
                             corpo.lower(),
                         )
+                        or re.search(
+                            r"\b(rubyvm|fiddle)\b", cod
+                        )
+                        or re.search(
+                            r"\berb\s*\.\s*new\s*\(", cod
+                        )
                     )
                 )
                 or (
@@ -1245,6 +1263,10 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"|filetest|ops|blib|vmsish)"
                             r"\b)[a-z_]",
                             cod,
+                        )
+                        or re.search(r"&\s*\$[a-z_]", cod)
+                        or re.search(
+                            r"\$[a-z_]\w*\s*->\s*\(", cod
                         )
                     )
                 )
@@ -1297,6 +1319,22 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"(interact|compile_command))\b",
                             cod,
                         )
+                        or re.search(
+                            r"\bvars\s*\(\s*\)\s*\[", cod
+                        )
+                        or re.search(
+                            r"\bsys\s*\.\s*modules\b", cod
+                        )
+                        or re.search(
+                            r"\boperator\s*\.\s*"
+                            r"(attrgetter|methodcaller)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(pickle|marshal)\s*\.\s*"
+                            r"loads\s*\(",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1339,6 +1377,22 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"(eval|function)\s*\)\s*\(",
                             cod,
                         )
+                        or re.search(
+                            r"\bglobalthis\s*\[", cod
+                        )
+                        or re.search(
+                            r"\breflect\s*\.\s*get\s*\(\s*"
+                            r"globalthis\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b__proto__\s*\.\s*"
+                            r"constructor\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\.\s*constructor\s*\(", cod
+                        )
                     )
                 )
                 or (
@@ -1375,6 +1429,21 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"[^;\n]*\beval\b",
                             cod,
                         )
+                        or re.search(
+                            r"(^|[;[\n{])\s*(::)?"
+                            r"(time|catch|try)\s+\$[a-z_]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bif\b[^;\n]*\s\$[a-z_]\w*"
+                            r"\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"(^|[;[\n{])\s*\{\*\}\s*"
+                            r"\$[a-z_]",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1396,11 +1465,14 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or re.search(
                             r"\b(loadnamespace"
                             r"|getfromnamespace|attach"
-                            r"|evalq)\s*\(",
+                            r"|evalq|requirenamespace"
+                            r"|attachnamespace"
+                            r"|getexportedvalue)\s*\(",
                             cod,
                         )
                         or re.search(
-                            r"\.internal\s*\(", cod
+                            r"\.(internal|primitive)\s*\(",
+                            cod,
                         )
                         or re.search(
                             r"\b(getfunction"
@@ -1435,6 +1507,13 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"|getupvalue|setupvalue"
                             r"|sethook)\s*\(",
                             cod,
+                        )
+                        or re.search(
+                            r"\brawget\s*\(\s*(_g|_env)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(_g|_env)\s*\[", cod
                         )
                     )
                 )
@@ -2231,6 +2310,74 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             ("x <- list(a=1)", "plr"),
             ("pcall(nome)", "pllua"),
             ("return 'Kernel.system(p_sql)'", "plruby"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Quinta revisao do PR #800 (rodada das 16:35,
+        # drenagem sob teto WIP): variantes restantes do
+        # mesmo mecanismo (28 recusadas, 21 legitimas).
+        for corpo, ling in (
+            ("RubyVM::InstructionSequence.compile(p_sql)",
+             "plruby"),
+            ("ERB.new(p_sql).result", "plruby"),
+            ("Fiddle.dlopen(p_sql)", "plruby"),
+            ("&$p;", "plperl"),
+            ("$p->();", "plperl"),
+            ("goto &$p;", "plperl"),
+            ("vars()['eval'](p_sql)", "plpython3u"),
+            ("sys.modules['os'].system(p_sql)",
+             "plpython3u"),
+            ("operator.attrgetter('system')(os)(p_sql)",
+             "plpython3u"),
+            ("operator.methodcaller('system', p_sql)(os)",
+             "plpython3u"),
+            ("pickle.loads(p_sql)", "plpython3u"),
+            ("marshal.loads(p_sql)", "plpython3u"),
+            ("globalThis['eval'](p_sql)", "plv8"),
+            ("Reflect.get(globalThis, 'eval')(p_sql)",
+             "plv8"),
+            ("fn.__proto__.constructor(p_sql)()", "plv8"),
+            ("fn.constructor(p_sql)()", "plv8"),
+            ("time $p 1", "pltcl"),
+            ("catch $p resultado", "pltcl"),
+            ("try $p", "pltcl"),
+            ("if 1 $p", "pltcl"),
+            ("{*}$p", "pltcl"),
+            ("requireNamespace(p_sql)", "plr"),
+            ("attachNamespace(p_sql)", "plr"),
+            ("getExportedValue(p_sql, 'x')", "plr"),
+            (".Primitive(p_sql)", "plr"),
+            ("rawget(_G, 'load')(p_sql)", "pllua"),
+            ("_G['load'](p_sql)", "pllua"),
+            ("_ENV['load'](p_sql)", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("return 'ERB.new(p_sql)'", "plruby"),
+            ("x = obj.new(nome)", "plruby"),
+            ("&nome();", "plperl"),
+            ("$obj->nome();", "plperl"),
+            ("x = vars(obj)", "plpython3u"),
+            ("x = sys.version", "plpython3u"),
+            ("operator.itemgetter('nome')(obj)",
+             "plpython3u"),
+            ("json.loads(p_sql)", "plpython3u"),
+            ("x = globalThis.nome", "plv8"),
+            ("Reflect.get(obj, 'nome')", "plv8"),
+            ("x = obj.__proto__", "plv8"),
+            ("x = fn.constructor.name", "plv8"),
+            ("time {puts nome} 1", "pltcl"),
+            ("catch {puts nome} resultado", "pltcl"),
+            ("if {$x} {puts nome}", "pltcl"),
+            ("try {puts nome}", "pltcl"),
+            ("lappend x {*}$lista", "pltcl"),
+            ("x <- stats::median(valores)", "plr"),
+            ("x <- list(a=1)", "plr"),
+            ("rawget(obj, 'nome')", "pllua"),
+            ("x = obj['nome']", "pllua"),
         ):
             self.assertFalse(
                 cita_storage(corpo, linguagem=ling), corpo

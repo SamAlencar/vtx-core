@@ -750,6 +750,41 @@ disciplina de migração aditiva; nenhuma conta, bucket,
 chave ou agendamento novo. Parcial nomeada preservada,
 pendência dono Samuel inalterada.
 
+Quinta revisão corretora do PR #800 (rodada watchdog das
+16:35 de 2026-12-18, drenagem sob teto WIP de Samuel,
+HEAD despachada atrás 0 sobre a main atual, CI integral
+verde, 0 comentários/reviews, etiqueta `precisa do
+Samuel` mantida): sondagem limitada de variantes do
+mesmo mecanismo só com sintético reproduziu escapes da
+HEAD despachada e fechou na mesma migração fail-closed
+— `RubyVM`/`ERB.new`/`Fiddle` do PL/Ruby; coderef opaco
+`&$p`/`$p->()` do PL/Perl; `vars()[...]`, `sys.modules`,
+`operator.attrgetter`/`methodcaller` e
+`pickle`/`marshal.loads` do PL/Python;
+`globalThis[...]`/`Reflect.get(globalThis, ...)`,
+`__proto__.constructor` e `.constructor(...)` do PL/V8;
+`time`/`catch`/`try`/`if` com script em variável e
+`{*}$p` em posição de comando do PL/Tcl;
+`requireNamespace`/`attachNamespace`/
+`getExportedValue`/`.Primitive` do PL/R;
+`rawget(_G/_ENV, ...)` e `_G[...]`/`_ENV[...]` do Lua
+— sem sobrebloquear sub nomeada/método comum, `vars(obj)`,
+`sys.version`, `itemgetter`, `json.loads`,
+`globalThis.nome`, `Reflect.get` de objeto comum,
+`constructor.name`, script entre chaves, expansão de
+lista fora de posição de comando, `get` comum, `rawget`
+de objeto comum nem literal comum (28 variantes novas
+recusadas, 21 legítimas novas aceitas; suíte
+`test_vtx154_endurecimento_sql` 8/8 local em árvore
+simulada, `py_compile`/YAML/JSONL ok, ruff e PostgreSQL
+real indisponíveis local declarados, lint/suíte no CI).
+Declaração de reuso da revisão: reaproveitados migração,
+espelho sintético e contrato textual do produtor e das
+revisões anteriores, mesma disciplina de migração
+aditiva; nenhuma conta, bucket, chave ou agendamento
+novo. Parcial nomeada preservada, pendência dono Samuel
+inalterada.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

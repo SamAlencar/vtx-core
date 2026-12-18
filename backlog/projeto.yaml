@@ -2138,6 +2138,28 @@ tarefas:
     evidência com declaração de reuso atualizada,
     migração não aplicada; VTX-154 segue parcial nomeada,
     pendência dono Samuel inalterada.
+    Quinta revisão corretora do PR #800 (rodada watchdog
+    das 16:35, drenagem sob teto WIP; HEAD despachada
+    atrás 0, CI integral verde, 0 comentários/reviews,
+    etiqueta precisa do Samuel mantida): variantes
+    restantes do mesmo mecanismo fechadas na mesma
+    migração (RubyVM/ERB.new/Fiddle do PL/Ruby; coderef
+    opaco &$p/$p->() do PL/Perl; vars()[...]/sys.modules/
+    operator.attrgetter/methodcaller/pickle/marshal.loads
+    do PL/Python; globalThis[...]/Reflect.get(globalThis,
+    ...)/__proto__.constructor/.constructor(...) do
+    PL/V8; time/catch/try/if com script em variável e
+    {*}$p em posição de comando do PL/Tcl;
+    requireNamespace/attachNamespace/getExportedValue/
+    .Primitive do PL/R; rawget(_G/_ENV, ...) e
+    _G[...]/_ENV[...] do Lua), sem sobrebloquear método
+    comum, vars(obj), json.loads, constructor.name,
+    script entre chaves, expansão de lista fora de
+    posição de comando nem literal comum (28 recusadas
+    novas, 21 legítimas novas); evidência com declaração
+    de reuso atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel
+    inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155

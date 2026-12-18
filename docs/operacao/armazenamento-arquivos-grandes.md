@@ -366,6 +366,22 @@ do PL/Python, `(eval)(...)`/`(0, eval)(...)` do PL/V8,
 valor do Lua, sem sobrebloquear leitura de arquivo
 comum, `obj.run_path`, `after 0 puts`, `pcall` comum nem
 literal comum.
+A quinta revisão do PR #800 (rodada das 16:35, drenagem
+sob teto WIP) fechou na mesma migração
+`RubyVM`/`ERB.new`/`Fiddle` do PL/Ruby, coderef opaco
+`&$p`/`$p->()` do PL/Perl, `vars()[...]`/`sys.modules`/
+`operator.attrgetter`/`methodcaller`/
+`pickle`/`marshal.loads` do PL/Python,
+`globalThis[...]`/`__proto__.constructor`/
+`.constructor(...)` do PL/V8, `time`/`catch`/`try`/`if`
+com script em variável e `{*}$p` em posição de comando
+do PL/Tcl, `requireNamespace`/`attachNamespace`/
+`getExportedValue`/`.Primitive` do PL/R e
+`rawget(_G/_ENV, ...)`/`_G[...]`/`_ENV[...]` do Lua,
+sem sobrebloquear método comum, `vars(obj)`,
+`json.loads`, `constructor.name`, script entre chaves,
+expansão de lista fora de posição de comando nem
+literal comum.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
