@@ -1192,6 +1192,28 @@ class TestSandboxAgente(unittest.TestCase):
             b" - xfs /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
             b" rw,type=X\n",
+            # Revisão rodada das 08:05: domínio restante do
+            # mesmo mecanismo (mountvers=/addr= e afins,
+            # afid/cruid/creator numéricos e forma de flag de
+            # chave de nome/caminho/endereço), nos dois campos.
+            b"2 1 0:1 / /tmp/copia rw,mountvers=x\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,addr=x\n",
+            b"2 1 0:1 / /tmp/copia rw,clientaddr=x\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,mountaddr=x\n",
+            b"2 1 0:1 / /tmp/copia rw,afid=x\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento rw,cruid=x\n",
+            b"2 1 0:1 / /tmp/copia rw,creator=x\n",
+            b"2 1 0:1 / /tmp/copia rw,addr\n",
+            b"2 1 0:1 / /tmp/copia rw - overlay overlay"
+            b" rw,lowerdir\n",
+            b"2 1 0:1 / /tmp/copia rw,context\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,subvol\n",
+            b"2 1 0:1 / /tmp/copia rw,name\n",
+            b"2 1 0:1 / /tmp/copia rw,device\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1432,6 +1454,20 @@ class TestSandboxAgente(unittest.TestCase):
             b" rw,tz=UTC,iocharset=utf8,type=9p\n"
             + b"73 1 0:5 / /tmp/tmpfs-dominio2 rw,relatime"
             b" - tmpfs tmpfs rw,resize=50%,hash=sha256\n"
+            # Revisão rodada das 08:05 sem sobrebloqueio:
+            # mountvers numérico, endereço IP, afid/cruid/
+            # creator numéricos e valor de nome/caminho
+            # legítimo seguem aceitos.
+            + b"74 1 0:5 / /tmp/nfs-dominio3 rw,relatime"
+            b" - nfs4 servidor:/export"
+            b" rw,mountvers=3,addr=192.0.2.1,"
+            b"clientaddr=2001:db8::1,mountaddr=192.0.2.1\n"
+            + b"75 1 0:5 / /tmp/9p-dominio rw,relatime"
+            b" - 9p hostshare rw,afid=1,cruid=1000,creator=1000\n"
+            + b"76 1 0:5 / /tmp/nome-dominio rw,relatime"
+            b" - overlay overlay"
+            b" rw,lowerdir=/a:/b,subvol=/a,name=sintetico,"
+            b"device=/dev/sintetico\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)

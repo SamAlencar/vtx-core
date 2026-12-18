@@ -82,6 +82,31 @@ pelo CI) e suíte completa não rodou local.
 - ROADMAP não editado diretamente; paridade no gate
   qualidade.
 
+## Correção do revisor independente (rodada das 08:05)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada e o CI
+vermelho em `lint-python` (RUF021, parênteses em
+`type=`): `mountvers=x`, `addr=x`/`clientaddr=x`/
+`mountaddr=x`, `afid=x`/`cruid=x`/`creator=x` e a forma de
+flag sem valor de chave de nome/caminho/endereço (`addr`,
+`lowerdir`, `context`, `subvol`, `name`, `device` e afins)
+passavam. Fechado no mesmo `opcoes_validas()` fail-closed:
+`mountvers=` só versão numérica como `vers=`,
+`addr=`/`clientaddr=`/`mountaddr=` só endereço IP (v4
+pontuado ou v6), `afid=`/`cruid=`/`creator=` numéricos e
+essas chaves só com valor, sem sobrebloquear valor
+legítimo (`mountvers=3`, `addr=192.0.2.1`,
+`clientaddr=2001:db8::1`, `afid=1`, `lowerdir=/a:/b`,
+`subvol=/a`, `name=sintetico`) nem o mountinfo real do
+ambiente. Regressões sintéticas novas (13 forjadas
+recusadas, 3 linhas legítimas aceitas, nos dois campos);
+teste de mountinfo local em árvore simulada ok,
+`py_compile` ok, `ruff` indisponível local declarado
+(lint pelo CI). Frequência do revisor em união (374
+registros, IDs únicos; sincronizar em união se outro PR
+mesclar antes).
+
 ## Declaração de reuso
 
 Skills consultadas e úteis: `github_official_change`

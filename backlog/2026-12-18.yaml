@@ -455,7 +455,20 @@ tarefas:
       diff/paridade no gate qualidade. Parcial nomeada,
       pendências com Samuel inalteradas: imagem aprovada,
       agente real e runtime VTX-279. Produtor não revisa
-      nem mescla o próprio PR.
+      nem mescla o próprio PR. Correção do revisor
+      independente rodada das 08:05: CI vermelho
+      lint-python (RUF021) e escapes do mesmo mecanismo
+      reproduzidos só com sintético (mountvers=x, addr=x,
+      afid=x/cruid=x/creator=x e forma de flag de
+      lowerdir/context/subvol/name/device) fechados no
+      mesmo opcoes_validas() fail-closed, sem
+      sobrebloquear mountvers=3, addr=192.0.2.1,
+      lowerdir=/a:/b nem o mountinfo real; regressões
+      sintéticas novas (13 forjadas, 3 legítimas),
+      evidência e guia atualizados, frequência do revisor
+      em união (374 registros, IDs únicos). Parcial
+      nomeada preservada, pendências de Samuel
+      inalteradas.
 
 
   - id: VTX-162

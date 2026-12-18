@@ -1153,6 +1153,9 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "size", "nr_inodes", "pagesize", "min_size",
             "sb", "resize", "ratio", "metadata_ratio",
             "sbsector", "block_unit", "unusable_cap",
+            # Revisão rodada das 08:05: afid/cruid/creator
+            # também só levam número (uid/fid).
+            "afid", "cruid", "creator",
         }
         chaves_valor_octal = {
             "mode", "umask", "fmask", "dmask", "file_mode",
@@ -1175,6 +1178,17 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "minorversion", "recover_session",
             "write_from_replica", "cache_strategy", "threads",
             "hash", "type", "tz", "iocharset",
+            # Revisão rodada das 08:05: chave de nome/caminho/
+            # endereço que o kernel só emite com valor; a
+            # forma de flag sem valor é forjada (o valor de
+            # nome/caminho segue livre, sem catálogo fechado).
+            "mountvers", "addr", "clientaddr", "mountaddr",
+            "lowerdir", "upperdir", "workdir", "subvol",
+            "device", "logdev", "rtdev", "context",
+            "fscontext", "defcontext", "rootcontext",
+            "domain", "username", "uname", "aname",
+            "usrjquota", "grpjquota", "name", "fsname",
+            "subtype", "snapdirname", "mds_namespace",
         } | chaves_valor_numerico | chaves_valor_octal
         conjunto = set(chaves)
         valores = {
@@ -1246,7 +1260,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 for chave, valor in valores.items()
             )
             and all(
-                chave not in {"vers", "nfsvers"}
+                chave not in {"vers", "nfsvers", "mountvers"}
                 or valor == "default"
                 or re.fullmatch(r"\d+(\.\d+)*", valor)
                 for chave, valor in valores.items()
@@ -1279,10 +1293,12 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             )
             and all(
                 chave != "type"
-                or re.fullmatch(
-                    r"[a-z0-9][a-z0-9]*([._-][a-z0-9]+)*", valor,
+                or (
+                    re.fullmatch(
+                        r"[a-z0-9][a-z0-9]*([._-][a-z0-9]+)*", valor,
+                    )
+                    and len(valor) >= 2
                 )
-                and len(valor) >= 2
                 for chave, valor in valores.items()
             )
             and all(
@@ -1294,6 +1310,18 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             and all(
                 chave != "iocharset"
                 or re.fullmatch(r"[a-z][a-z0-9_-]{2,}", valor)
+                for chave, valor in valores.items()
+            )
+            # addr=/clientaddr=/mountaddr= do NFS levam
+            # endereço IP (v4 pontuado ou v6 com dois-pontos),
+            # nunca nome solto (addr=x).
+            and all(
+                chave not in {"addr", "clientaddr", "mountaddr"}
+                or re.fullmatch(
+                    r"(\d{1,3}\.){3}\d{1,3}"
+                    r"|[0-9a-fA-F:]*:[0-9a-fA-F:]+",
+                    valor,
+                )
                 for chave, valor in valores.items()
             )
             and not (
