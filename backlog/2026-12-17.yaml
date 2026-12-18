@@ -2379,6 +2379,31 @@ tarefas:
       sobre credencial nem nome comum acentuado; frequência
       da continuação registrada. Pendências nomeadas
       inalteradas, dono Samuel; VTX-147 segue em andamento.
+      Endurecimento posterior no mesmo dia, sobre a main
+      c9b149b1 (PR #731 VTX-251 e produtores VTX-300/172/154
+      disjuntos, não tocados; achado da frente ChatGPT não
+      publicado): a raiz da cópia descartável ela própria
+      como ponto de montagem era aceita — só montagem
+      estritamente dentro recusava —, expondo bind mount de
+      diretório do host atrás de nome inocente como se fosse
+      cópia descartável, com escrita do agente para fora
+      dela. Reproduzido só com sintético na main atual e
+      corrigido fail-closed em scripts/sandbox_agente.py
+      (raiz igual a ponto de montagem recusa; sem mountinfo,
+      raiz em dispositivo diferente do pai também recusa;
+      cópia comum dentro de ponto de montagem continua
+      permitida), regressão sintética em
+      tests/test_sandbox_agente.py, guia §4 e evidência
+      docs/evidencias/vtx-147-raiz-montagem-2026-12-17.md
+      com declaração de reuso; frequência do produtor
+      registrada. Pendências nomeadas inalteradas, dono
+      Samuel: imagem aprovada para o host, agente real em
+      worktree descartável e imposição no runtime
+      Cursor/VS Code (VTX-279). Sem A2, custo, publicação,
+      segredo, dado pessoal, pull ou mudança
+      administrativa; ROADMAP somente pelo gerador, sem
+      diff esperado (status inalterado). Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-096
     titulo: "Interface web: estrutura, login restrito e portfólio"
     area: "Plataforma interna"
