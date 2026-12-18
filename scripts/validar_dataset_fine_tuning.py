@@ -184,12 +184,18 @@ SUBSTRINGS_CHAVE_PROIBIDA = (
     "dependente", "conjuge", "contato",
 )
 
-# Separador entre grupos de CPF/CNPJ: qualquer pontuacao repetida sem
-# teto, ou ditado (ponto/traco) entre os grupos.
+# Separador entre grupos de CPF/CNPJ: qualquer sequencia sem letra
+# nem digito (pontuacao ou simbolo, repetida sem teto), ou ditado
+# (ponto/traco/barra/virgula) entre os grupos. Classe estreita de
+# pontuacao era a brecha: simbolo fora dela escondia o documento.
 _SEP_GRUPO = (
-    r"(?:[.\s_/|,:;*+=~^\\#$%&!?@·•°\u2032\u2019\u2215→\u00d7÷()\[\]{}<>\"'-]+"
-    r"|\s+(?:ponto|traco|traço|hifen|hífen)\s+)"
+    r"(?:(?:[^\w]|_)+"
+    r"|\s+(?:ponto|traco|traço|hifen|hífen|barra|virgula|vírgula)\s+)"
 )
+# Separador alternativo dos demais agrupamentos numericos: a classe
+# estreita [-. _/;:] tambem escondia CEP/cartao/telefone/IP quando o
+# separador era outro simbolo.
+_SEP_NUM = r"[-. _/;:*|#@\u00a7\u00b6\u2020\u2021\u00ab\u00bb]+"
 
 PADROES_IDENTIFICADOR = (
     # E-mail tambem espacado ou ofuscado: (arroba), [at], {at}, [.] e
@@ -199,7 +205,7 @@ PADROES_IDENTIFICADOR = (
         re.compile(
             r"[\w.+-]+\s*(?:@|[\(\[\{<]\s*(?:arroba|at)\s*[\)\]\}>]"
             r"|\barroba\b)\s*[\w-]+"
-            r"(?:\s*(?:\.+|\bponto\b|[\(\[\{<]\s*(?:\.|dot|ponto)"
+            r"(?:\s*(?:\.+|[*\u00a7]+|\bponto\b|[\(\[\{<]\s*(?:\.|dot|ponto)"
             r"\s*[\)\]\}>])\s*[\w-]+)+",
             re.IGNORECASE,
         ),
@@ -223,7 +229,7 @@ PADROES_IDENTIFICADOR = (
         ),
     ),
     ("telefone", re.compile(
-        r"\(\d{2}\)[\s._/;:-]*9?\d{4}[-. _/;:]+\d{4}\b")),
+        r"\(\d{2}\)[\s._/;:*|#@\u00a7-]*9?\d{4}" + _SEP_NUM + r"\d{4}\b")),
     (
         "url",
         re.compile(
@@ -235,37 +241,37 @@ PADROES_IDENTIFICADOR = (
     (
         "dominio",
         re.compile(
-            r"\b[\w-]+\.+(?:com|net|org|io|dev|app|br|gov|edu|info|site"
-            r"|online|tech|ai|co|test)(?:\.+[\w-]+)?\b",
+            r"\b[\w-]+(?:\.+|[*\u00a7]+)(?:com|net|org|io|dev|app|br|gov|edu|info|site"
+            r"|online|tech|ai|co|test)(?:(?:\.+|[*\u00a7]+)[\w-]+)?\b",
             re.IGNORECASE,
         ),
     ),
-    ("ip", re.compile(r"\b(?:\d{1,3}[.,;_]+){3}\d{1,3}\b")),
+    ("ip", re.compile(r"\b(?:\d{1,3}[.,;_*|#@\u00a7]+){3}\d{1,3}\b")),
     (
         "coordenada",
-        re.compile(r"-?\d{1,2}[.,]+\d{4,}(?:\s*[,;]+\s*|\s+)"
-                   r"-?\d{1,3}[.,]+\d{4,}"),
+        re.compile(r"-?\d{1,2}[.,*\u00a7]+\d{4,}(?:\s*[,;|/]+\s*|\s+)"
+                   r"-?\d{1,3}[.,*\u00a7]+\d{4,}"),
     ),
     ("documento_sem_formato", re.compile(r"\b\d{11,14}\b")),
     (
         "cartao",
         re.compile(
-            r"\b\d{4}(?:[-. _/;:]+\d{4}){3}\b"
-            r"|\b\d{4}[-. _/;:]+\d{6}[-. _/;:]+\d{5}\b"
+            r"\b\d{4}(?:[-. _/;:*|#@\u00a7]+\d{4}){3}\b"
+            r"|\b\d{4}[-. _/;:*|#@\u00a7]+\d{6}[-. _/;:*|#@\u00a7]+\d{5}\b"
             r"|\b\d{15,19}\b"
         ),
     ),
     (
         "telefone_sem_parenteses",
         re.compile(
-            r"\b\d{2}[-. _/;:]+9[-. _/;:]*\d{4}[-. _/;:]+\d{4}\b"
-            r"|\b\d{2}\s*9\d{4}[-. _/;:]+\d{4}\b"
-            r"|\b\d{2}[-. _/;:]+[2-5]\d{3}[-. _/;:]+\d{4}\b"
-            r"|\b\d{2}\s+[2-5]\d{3}[-. _/;:]+\d{4}\b"
+            r"\b\d{2}[-. _/;:*|#@\u00a7]+9[-. _/;:*|#@\u00a7]*\d{4}[-. _/;:*|#@\u00a7]+\d{4}\b"
+            r"|\b\d{2}\s*9\d{4}[-. _/;:*|#@\u00a7]+\d{4}\b"
+            r"|\b\d{2}[-. _/;:*|#@\u00a7]+[2-5]\d{3}[-. _/;:*|#@\u00a7]+\d{4}\b"
+            r"|\b\d{2}\s+[2-5]\d{3}[-. _/;:*|#@\u00a7]+\d{4}\b"
         ),
     ),
     ("global_id_ifc", re.compile(r"\b[0-9A-Za-z_$]{22}\b")),
-    ("cep", re.compile(r"\b\d{5}[-_ /;:]+\d{3}\b")),
+    ("cep", re.compile(r"\b\d{5}[-_ /;:*|#@\u00a7]+\d{3}\b")),
     # Segredo colado no pedido/parametro tambem nao entra no dataset.
     (
         "jwt",

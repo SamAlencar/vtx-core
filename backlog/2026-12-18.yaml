@@ -202,6 +202,15 @@ tarefas:
       paridade no gate qualidade. Ressincronização em união sobre
       a main do merge do PR #755 durante a revisão. Parcial
       nomeada e donos inalterados.
+      Continuidade da revisão do PR #769 (rodada das 04:35): achado
+      do revisor dedicado do ChatGPT (comentário 7833491681, uso fora
+      do enum no registro de frequência) já reconciliado e
+      reconfirmado, unittest verde; variantes de símbolo fora da
+      classe estreita entre grupos de CPF/CNPJ, ditado barra/vírgula
+      e separador alternativo em CEP/cartão/telefone/IP/coordenada/
+      e-mail/domínio reproduzidas só com sintético e fechadas no
+      mesmo validador, sem sobrebloquear dimensão, versão, arquivo
+      nem tipo_projeto/tipo_obra. Parcial nomeada e donos inalterados.
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"

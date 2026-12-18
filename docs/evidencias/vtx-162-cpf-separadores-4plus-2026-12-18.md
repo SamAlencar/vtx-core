@@ -66,6 +66,27 @@ com ids únicos, ROADMAP fora do diff com paridade no gate qualidade.
 Ressincronização em união sobre a main do merge do PR #755 durante a
 revisão (mestre/diário/frequência), sem reversão.
 
+## Continuidade da revisão (rodada das 04:35)
+
+Achado do revisor dedicado do ChatGPT (comentário 7833491681, HEAD
+antiga): registro de frequência do produtor com `uso` fora do enum —
+já reconciliado na rodada anterior (uso corrigido para o enum,
+`unittest` verde) e reconfirmado nesta rodada, sem duplicar. Variantes
+do mesmo mecanismo de separador entre grupos, reproduzidas só com
+sintético na HEAD despachada e fechadas no mesmo validador: símbolo
+fora da classe estreita de pontuação entre grupos de CPF/CNPJ (§, ★,
+€, ¶ e afins — separador vira qualquer sequência sem letra nem
+dígito), ditado `barra`/`vírgula`, e separador alternativo `*`, `|`,
+`#`, `@` ou `§` em CEP (sem ponto nem vírgula, medida legítima),
+cartão, telefone com e sem parênteses, IP, coordenada, e-mail e
+domínio. Regressão `test_revisao_769_simbolo_fora_da_classe`: 19
+variantes recusadas e 5 legítimas aceitas (seção solta, símbolo
+solto, dimensão com `x`, lista, medida), sem sobrebloquear dimensão,
+versão, arquivo, `tipo_projeto`/`tipo_obra` nem `pixel_mm`/`piso`.
+Sondagem local sintética na árvore preparada; ruff indisponível no
+ambiente local do revisor, declarado — lint e suíte integral valem
+pelo CI na HEAD final exata. Contrato §4 atualizado com a regra.
+
 ## Limites contra sobrebloqueio
 
 Continuam aceitos: `3000 mm`, `12345.678 mm`, versão `1.2.3` (inclusive

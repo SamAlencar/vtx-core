@@ -639,6 +639,49 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_revisao_769_simbolo_fora_da_classe(self):
+        # Rodada das 04:35: simbolo fora da classe estreita de
+        # pontuacao (secao, estrela, euro, paragrafo), ditado
+        # barra/virgula e separador alternativo *|#@ em CEP, cartao,
+        # telefone, IP, coordenada, e-mail e dominio escapavam do
+        # mesmo mecanismo de separador entre grupos. So sintetico.
+        for texto in (
+            "Documento 123\u00a7456\u00a7789\u00a700 pediu parede.",
+            "Documento 123\u2605456\u2605789\u260500 pediu parede.",
+            "Documento 123\u20ac456\u20ac789\u20ac00 pediu parede.",
+            "Documento 123 barra 456 barra 789 barra 00 pediu parede.",
+            "Documento 123 virgula 456 virgula 789 virgula 00 parede.",
+            "Empresa 12\u00b6345\u00b6678\u00b60001\u00b690 parede.",
+            "Criar parede no CEP 01310*100.",
+            "Criar parede no CEP 01310|100.",
+            "Criar parede no CEP 01310\u00a7100.",
+            "Cartao 4111*1111*1111*1111 da parede.",
+            "Cartao 4111|1111|1111|1111 da parede.",
+            "Ligar (11) 98765*4321 sobre a parede.",
+            "Ligar 11*98765*4321 sobre a parede.",
+            "Servidor 192*168*10*25 da parede.",
+            "Servidor 192|168|10|25 da parede.",
+            "Local -22*123456 -47*123456 da parede.",
+            "Local -22.123456|-47.123456 da parede.",
+            "Enviar para pessoa@exemplo*test a parede.",
+            "Ver exemplo*com da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        # Legitimo nao sobrebloqueia: secao solta, simbolo solto,
+        # dimensao com x, lista, medida, versao e arquivo continuam.
+        for texto in (
+            "Secao \u00a73 item 123 da parede de 3000 mm.",
+            "Nota 123 \u2605 456 da parede, versao 1.2.3.",
+            "Parede 3000 x 2100 mm, arquivo parede.ifc.",
+            "Lista 100, 200, 300 de medidas da parede.",
+            "Medida 12345.678 mm e 01310,100 mm de parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)
