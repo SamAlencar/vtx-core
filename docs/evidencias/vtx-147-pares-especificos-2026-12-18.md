@@ -1,0 +1,169 @@
+# VTX-147 — pares específicos de opções do mountinfo (18/12/2026)
+
+## Estado e base
+
+Follow-up da parcial nomeada VTX-147 após o PR #768 incorporado
+(merge `78fc93c01f72d161b3c360f7e704241ddb957d06`, sem PR
+aberto da tarefa; pacote sincronizado em união sobre a main
+`1855947f47317d4145220477b2f956ea22c420f8` do merge do PR
+#762, que avançou durante a produção tocando só mestre,
+diário e frequência compartilhados).
+Produtor Devi, rodada watchdog das 05:20 de 2026-12-18
+(America/Sao_Paulo), pacote inteiro antes do PR, só com dado
+sintético. As variantes registradas antes — opção contraditória
+com valor (`rw,ro=x`, `ro,rw=x`) e valor com controle cru/CR —
+foram reconfirmadas recusadas nos dois campos na main atual,
+sem regressão; o follow-up nomeado restante era o par
+contraditório de sistema de arquivos específico.
+
+## Lacuna reproduzida
+
+Em `scripts/sandbox_agente.py`, `_pontos_de_montagem()` /
+`opcoes_validas()`, sondagem sintética na main: par contraditório
+de sistema de arquivos específico no mesmo campo ainda passava
+como mountinfo do kernel, em opções e em super-opções —
+`discard,nodiscard`, `discard=async,nodiscard`,
+`nodiscard,discard=sync`, `barrier,nobarrier`,
+`barrier=1,nobarrier`, `barrier=0,nobarrier`, `hard,soft` e
+`soft,hard`. O mesmo mecanismo aceitava flag específica com
+valor (`hard=x`, `soft=x`, `nodiscard=x`, `nobarrier=x`) e em
+caixa alta (`DISCARD,NODISCARD`, `Discard,Nodiscard`,
+`HARD,SOFT`). O ponto de montagem continuava detectado (opções
+não decidem o ponto), mas campo forjado passava como forma do
+kernel.
+
+## Correção fail-closed, sem sobrebloquear mountinfo real
+
+No mesmo `opcoes_validas()`, valendo para opções e
+super-opções, sem segundo parser:
+
+1. pares contraditórios de sistema de arquivos específico
+   recusam no mesmo campo, inclusive o lado com valor do mesmo
+   estado (`discard=async` com `nodiscard`, `barrier=1` com
+   `nobarrier`, `compress=zstd`/`compress-force=zstd` com
+   `nocompress`, `space_cache=v2` com `nospace_cache`,
+   `uuid=on` com `nouuid`, `dax=always` com `nodax`), além dos
+   pares de ext4/xfs/btrfs/f2fs/NFS/CIFS/FUSE/Ceph/vfat/ntfs3/
+   iso9660/JFS/ReiserFS/overlay/tmpfs/9p/autofs/cgroup já
+   enumerados no código (`ssd/nossd`, `quota/noquota` e cada
+   tipo de quota com `noquota`, `inode32/inode64`,
+   `delalloc/nodelalloc`, `bg/fg`, `tcp/udp`, `lock/nolock`,
+   `ac/noac`, `fsc/nofsc`, `serverino/noserverino`,
+   `sync/nosync`, `gc_merge/nogc_merge`,
+   `inline_data/noinline_data`, `async_read/sync_read`,
+   `dcache/nodcache`, `flush/noflush`, `case/nocase`,
+   `rock/norock`, `tail/notail`, `direct/indirect`,
+   `fsync/nofsync`, `swap/noswap`, `loose/fscache`,
+   `volatile/novolatile`, `xattr/noxattr` e afins);
+2. eixo de sinônimos do mesmo estado emite no máximo uma forma
+   por campo: `user_xattr/nouser_xattr/userxattr/nouserxattr`,
+   `grpid/nogrpid/bsdgroups/sysvgroups`, `mand/nomand/forcemand`,
+   `acl/noacl/posixacl/noposixacl`, `usrquota/uquota`,
+   `grpquota/gquota`, `prjquota/pquota`, além dos eixos atime e
+   de propagação já existentes;
+3. flag específica sem valor com valor (`hard=x`,
+   `nodiscard=x`, `ssd=x`) ou em caixa alta (`DISCARD`,
+   `Hard`) recusa; chave com valor legítimo em algum sistema
+   (`discard=async`, `barrier=1`, `compress=zstd`,
+   `space_cache=v2`, `uuid=on`, `dax=always`, `data=ordered`,
+   `errors=remount-ro`, `context=...`) não é bloqueada por
+   levar valor, só pelo par ou pela caixa (`DATA=ordered`,
+   `Errors=remount-ro`, `VERS=4.2` recusam; a grafia mista
+   legítima `dotsOK` do vfat fica fora de propósito);
+4. sinônimo NFS de chave distinta recusa: `vers=` ao lado de
+   `nfsvers=` e flag `tcp`/`udp` ao lado de `proto=`
+   (`proto=tcp,udp` contraditório, `proto=tcp,tcp` duplicado).
+
+Sem sobrebloqueio, seguem aceitos: um lado só de cada par
+(`discard`, `nodiscard`, `discard=async`, `barrier`,
+`nobarrier`, `barrier=1`, `hard`, `soft`), coexistências reais
+(`ssd,ssd_spread,space_cache=v2,compress=zstd:3,discard=async`,
+`usrquota,grpquota,prjquota`, `attr2,inode64,noquota`,
+NFS `vers=4.2,hard,proto=tcp,local_lock=none`, CIFS
+`vers=3.0,soft,cache=strict`, f2fs `compress_extension` com
+`nocompress_extension`, overlay
+`uuid=on,metacopy=on,index=on,xino=auto,redirect_dir=on`,
+vfat `dotsOK,utf8,shortname=mixed`, tmpfs
+`size,nr_inodes,mode,inode64`, proc `hidepid,subset`, devpts
+`gid,mode,ptmxmode`, cgroup2 `nsdelegate,memory_recursiveprot`,
+bind remount com divergência entre campos) e o mountinfo real
+do ambiente. Nenhuma fixture usa mountinfo, caminho, usuário ou
+conteúdo real; servidor e dispositivo das regressões são
+sintéticos.
+
+## Verificação
+
+- Sondagem local sintética na main: os pares e variantes acima
+  eram aceitos nos dois campos; após a correção, 49 formas
+  forjadas representativas recusam nos dois campos, 37 formas
+  legítimas representativas seguem aceitas nos dois campos e o
+  mountinfo real do ambiente segue aceito. `rw,ro=x`,
+  `ro,rw=x` e controle cru/CR em valor reconfirmados recusados
+  (já fechados no PR #768).
+- Suíte local do arquivo: 16/16 testes verdes em árvore
+  simulada (só `scripts/` e `tests/` buscados pela API);
+  `ruff` indisponível local, declarado — lint vale pelo CI na
+  HEAD final exata. Suíte completa do repositório não rodou
+  local (árvore parcial); vale o CI integral na HEAD exata.
+- ROADMAP não editado manualmente: status não muda; paridade
+  pelo gate `qualidade` do CI.
+
+## Reconciliação de estado
+
+- Mestre `backlog/projeto.yaml`: VTX-147 preservada como
+  `em andamento`, nota com este follow-up, pendências
+  anteriores inalteradas.
+- Diário `backlog/2026-12-18.yaml`: continuação na mesma
+  entrada `em andamento`, sem segunda entrada nem mudança de
+  status.
+- Frequência: registro do produtor
+  (`2026-12-18-vtx-147-produtor-pares-especificos`) em
+  `registro/frequencia-acesso/2026-12.jsonl`, 320 registros com
+  IDs únicos. Registra arquivos consultados ou reutilizados,
+  não usuários nem tráfego.
+- Guia `knowledge/seguranca/sandbox-codigo-ia.md` (§4) e INDEX
+  atualizados com a regra.
+- ROADMAP não editado diretamente.
+
+## Declaração de reuso
+
+Skills consultadas e úteis: `github_official_change`
+(`~/workspace/custom-skills/github_official_change/SKILL.md`,
+pacote inteiro, parcial nomeada, evidência e frequência) e o
+conector `custom.github-vtx`
+(`~/workspace/custom-connectors/custom.github-vtx/CONNECTOR.md`,
+escrita só pela API do helper, sem cartão). Knowledge
+reutilizada: guia `knowledge/seguranca/sandbox-codigo-ia.md`
+(§4, regra do mountinfo), evidência do PR #768
+(`docs/evidencias/vtx-147-opcoes-controle-2026-12-18.md`,
+follow-up nomeado e limites) e INDEX. Scripts reutilizados:
+`scripts/sandbox_agente.py` como fonte canônica corrigida
+(mesmo `opcoes_validas()`, sem segundo parser),
+`scripts/sandbox_codigo.py` como dependência da suíte e o
+helper do conector para ler/escrever pela API. Testes
+reutilizados: `tests/test_sandbox_agente.py` como suíte
+canônica das regressões sintéticas. Templates: nenhum template
+do repositório se aplicava a esta correção; nenhum foi criado.
+Lacunas procuradas e não encontradas: catálogo canônico de
+opções de montagem por sistema de arquivos na knowledge (a
+lista foi construída no próprio validador, agrupada e
+comentada, sem copiar código externo) e `ruff` local
+indisponível (declarado; lint pelo CI). Nenhuma dependência,
+ferramenta, fixture real ou segundo validador foi criado.
+
+## Parcial nomeada e limites de Samuel
+
+VTX-147 continua **em andamento** (parcial nomeada, não
+concluída). Permanecem inalteradas, sob responsabilidade de
+Samuel: imagem aprovada para o host; agente real (não
+sintético) em worktree descartável com essa imagem; imposição
+no runtime Cursor/VS Code, vinculada à VTX-279. Follow-up
+nomeado fora desta HEAD, sem esconder montagem: sinônimo de
+valor de eixo ainda leniente quando sozinho ou em chave não
+enumerada (ex.: `quota` ao lado de `usrquota`, `cache=` do CIFS
+ao lado de `directio`, chave específica fora da lista
+enumerada) — opções não decidem o ponto de montagem. Esta
+rodada não executou A2, publicação, custo, pull, uso de
+segredo, dados reais/pessoais, agente real ou mudança
+administrativa. Produtor não revisa nem mescla o próprio PR;
+correção, veredito e merge são do revisor independente.

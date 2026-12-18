@@ -178,6 +178,37 @@ tarefas:
       mountinfo real; regressões sintéticas no mesmo
       arquivo. Parcial nomeada, pendências com Samuel
       inalteradas.
+      Follow-up produtor (rodada das 05:20, base 78fc93c0
+      pós-#768, sincronizado em união sobre a main
+      1855947f pós-#762, sem PR aberto da tarefa): par
+      contraditório de sistema de arquivos específico no
+      mesmo campo de opções/super-opções
+      (discard/nodiscard, discard=async/nodiscard,
+      barrier=1/nobarrier, hard/soft, ssd/nossd,
+      compress=zstd/nocompress, quota/noquota e afins),
+      flag específica com valor ou caixa alta (hard=x,
+      DISCARD), eixo de sinônimos (user_xattr/userxattr,
+      grpid/sysvgroups, acl/posixacl, usrquota/uquota) e
+      sinônimo NFS de chave distinta (proto=tcp com udp,
+      vers com nfsvers) reproduzidos só com sintético e
+      fechados no mesmo validador fail-closed, sem
+      sobrebloquear valor legítimo (discard=async,
+      barrier=1, compress=zstd, space_cache=v2, uuid=on,
+      data=ordered, errors=remount-ro, dotsOK),
+      coexistência real (ssd com ssd_spread, usrquota com
+      grpquota/prjquota, compress_extension com
+      nocompress_extension) nem o mountinfo real; rw,ro=x
+      e controle cru/CR reconfirmados recusados.
+      Regressões sintéticas no mesmo arquivo (16/16 local
+      em árvore simulada, ruff indisponível local
+      declarado), evidência
+      docs/evidencias/vtx-147-pares-especificos-2026-12-18.md
+      com declaração de reuso, guia §4, INDEX e frequência
+      do produtor atualizados; ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279. Produtor não revisa
+      nem mescla o próprio PR.
 
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
