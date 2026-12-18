@@ -90,6 +90,42 @@ mesclar antes). Contrato 9/9 local em árvore simulada,
 e suíte completa não executada localmente — CI integral na
 HEAD exata a conferir na revisão.
 
+## Correção do revisor independente
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+frases sintéticas, reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato: contraste "na verdade"/"enfim"/
+"por sinal"/"de resto" legitimando a afirmação seguinte,
+conclusão dada como não estando mais em andamento, como
+tendo deixado de estar em andamento ou como tendo se tornado
+concluída, separador do identificador com seção, parágrafo,
+seta ou aspas, trava dada como em operação, operando,
+seguindo implementada ou permanecendo rodando, revisão dada
+como exigência ou pré-condição, merge dado como necessitando
+de aprovação, como apenas acontecendo com ela ou como só se
+mesclando com ela, valores "duzentos"/"sixty" e romano além
+de IV, booleano "s"/"positivo", push direto dado como vetado
+ou como não permitido, aprovações anteriores dadas como
+invalidadas, resolução de threads dada como obrigatória sem
+verbo, proprietário do código dado como precisando aprovar,
+administrador ou admin no singular com bypass, equipe
+possuindo bypass e checks dados como dispensados, sem
+sobrebloquear meta-negação, prosa negada, configuração
+desejada nem plano futuro. Regressões sintéticas novas do
+revisor: 33 frases contraditórias recusadas e 10 legítimas
+aceitas, além das anteriores; contrato 9/9 local em árvore
+simulada, `py_compile` válido, ruff indisponível localmente,
+declarado. Sincronização em união sem reversão sobre a
+`main` `50692bbe` (merge do PR #774, que tocou só mestre,
+diário e frequência compartilhados além do escopo próprio):
+mestre só a linha VTX-250, diário uma entrada `em andamento`,
+frequência em união (384 registros, ids únicos), ROADMAP
+fora do diff com paridade no gate de qualidade.
+Reverificação somente-leitura do revisor pela API: `main`
+protegida na HEAD acima, ruleset 29515867 ativo sem bypass,
+`allow_auto_merge: false`, lacunas inalteradas; nenhuma
+configuração administrativa alterada.
+
 ## Declaração de reuso
 
 Skills consultadas: `github_official_change` (pacote inteiro,

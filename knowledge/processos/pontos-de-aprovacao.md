@@ -128,6 +128,21 @@ nenhuma alteração administrativa:
   prosa negada, configuração desejada nem plano futuro, com
   evidência em
   `docs/evidencias/vtx-250-followup-contraste-2026-12-18.md`.
+  Correção do revisor independente na mesma rodada,
+  sincronizada em união sobre a `main` pós-#774:
+  contraste "na verdade"/"enfim", conclusão dada como não
+  estando mais em andamento, separador do identificador com
+  seção/parágrafo/seta/aspas, trava dada como em operação ou
+  seguindo implementada, revisão dada como exigência ou
+  pré-condição, merge dado como necessitando de aprovação,
+  valores "duzentos"/"sixty" e romano além de IV, booleano
+  "s"/"positivo", push direto dado como vetado, aprovações
+  anteriores dadas como invalidadas, resolução de threads
+  dada como obrigatória sem verbo, proprietário do código
+  dado como precisando aprovar, administrador no singular
+  com bypass e checks dados como dispensados também recusam
+  no mesmo contrato, sem sobrebloquear meta-negação, prosa
+  negada, configuração desejada nem plano futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a
