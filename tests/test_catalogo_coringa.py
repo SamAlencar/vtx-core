@@ -217,6 +217,15 @@ class TestCatalogoCoringa(unittest.TestCase):
         cpf_zero = int(
             "".join(map(str, [0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 8]))
         )
+        # Dois zeros à esquerda perdidos (9/12 dígitos) também.
+        cpf_dois_zeros = int(
+            "".join(map(str, [0, 0, 1, 2, 3, 4, 5, 6, 7, 9, 7]))
+        )
+        cnpj_dois_zeros = int(
+            "".join(
+                map(str, [0, 0, 1, 2, 3, 4, 5, 6, 0, 0, 0, 1, 4, 9])
+            )
+        )
         for valor in (
             cpf,
             {"extra": [cpf]},
@@ -226,6 +235,10 @@ class TestCatalogoCoringa(unittest.TestCase):
             -cpf,
             float(cpf),
             cpf_zero,
+            cpf_dois_zeros,
+            {"extra": [cnpj_dois_zeros]},
+            -cnpj_dois_zeros,
+            float(cpf_dois_zeros),
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -237,6 +250,10 @@ class TestCatalogoCoringa(unittest.TestCase):
             True,
             1.5,
             int("".join(map(str, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1]))),
+            int("".join(map(str, [1, 2, 3, 4, 5, 6, 7, 8, 9]))),
+            int(
+                "".join(map(str, [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2]))
+            ),
             int("1" + str(cpf)),
             10**5000,
         ):

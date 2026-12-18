@@ -87,6 +87,18 @@ existente; a evidência do lote 68 como fonte da lista de bloqueados;
 validador paralelo, documento, script ou template novo além deste
 arquivo de evidência.
 
+## Correção do revisor independente
+
+Variante do mesmo mecanismo reproduzida só com sintético na revisão:
+identificador válido com **dois** zeros à esquerda, gravado sem
+aspas, vira inteiro de 9 dígitos (CPF) ou 12 dígitos (CNPJ) e ainda
+escapava, pois a correção original só completava um zero perdido
+(10/13 dígitos). A faixa de magnitude passou a cobrir 9–14 dígitos e
+a forma completa é conferida com até dois zeros restaurados, sem
+sobrebloquear número de 9/12 dígitos sem dígito verificador válido;
+regressões sintéticas no mesmo teste coringa. Sem ampliar escopo:
+os 10 bloqueados seguem intactos e A2-2026-003 não foi executada.
+
 ## Limites e pendência nomeada
 
 - VTX-300 segue **parcial/em andamento**: restam os 10 bloqueados

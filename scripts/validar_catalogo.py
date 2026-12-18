@@ -145,14 +145,15 @@ def _numero_contem_documento(valor):
     YAML sem aspas transforma o identificador em ``int`` (ou ``float``
     integral em notação científica), e a varredura de texto não o via.
     Só dispara com dígito verificador válido, como no texto: número
-    comum, pequeno ou sem dígito verificador passa. Um zero à esquerda
-    perdido na conversão para número (10/13 dígitos) também é
-    conferido na forma completa de 11/14 dígitos. A faixa de magnitude
+    comum, pequeno ou sem dígito verificador passa. Até dois zeros à
+    esquerda perdidos na conversão para número (9/10 dígitos para CPF,
+    12/13 para CNPJ) também são conferidos na forma completa de
+    11/14 dígitos. A faixa de magnitude
     é checada antes de converter, para inteiro gigante não derrubar a
     varredura no limite de conversão do Python.
     """
     magnitude = abs(valor)
-    if not (10**9 <= magnitude < 10**11 or 10**12 <= magnitude < 10**14):
+    if not 10**8 <= magnitude < 10**14:
         return False
     digitos = (
         str(magnitude)
@@ -161,7 +162,13 @@ def _numero_contem_documento(valor):
     )
     if _contem_documento(digitos):
         return True
-    return len(digitos) in (10, 13) and _contem_documento("0" + digitos)
+    # Dois zeros à esquerda também se perdem: 9 dígitos completam o
+    # CPF e 12 dígitos completam o CNPJ, como 10/13 com um zero.
+    if len(digitos) in (9, 10):
+        return _contem_documento(digitos.rjust(11, "0"))
+    return len(digitos) in (12, 13) and _contem_documento(
+        digitos.rjust(14, "0")
+    )
 
 
 def contem_sensivel_recursivo(valor):
