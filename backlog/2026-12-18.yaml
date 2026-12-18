@@ -455,6 +455,43 @@ tarefas:
       diff/paridade no gate qualidade. Parcial nomeada,
       pendências com Samuel inalteradas: imagem aprovada,
       agente real e runtime VTX-279.
+      Follow-up produtor rodada das 08:05 sobre a main
+      090ecc29 pós-#776 (sem PR aberto da tarefa
+      reconfirmado): domínio de valor das chaves livres
+      nomeadas no PR #776 reproduzido só com sintético
+      (cache_strategy=x, threads=x, type=x, hash=x, caixa
+      alta no valor, forma de flag sem valor e demais do
+      mesmo mecanismo sb=x/resize=x/tz=x/iocharset=x) e
+      fechado no mesmo opcoes_validas() fail-closed, sem
+      sobrebloquear valor legítimo
+      (cache_strategy=readaround, threads=percpu,
+      hash=siphash, type=9p, tz=UTC, resize=50%) nem o
+      mountinfo real. Regressões sintéticas (20 forjadas
+      novas recusadas, 5 legítimas novas aceitas; suíte
+      16/16 local em árvore simulada, ruff indisponível
+      local declarado, suíte completa não rodou local),
+      evidência
+      docs/evidencias/vtx-147-dominio-valor-livre-2026-12-18.md
+      com declaração de reuso, guia §4, INDEX, mestre só
+      a nota da VTX-147 e frequência em união (373
+      registros, IDs únicos); ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279. Produtor não revisa
+      nem mescla o próprio PR. Correção do revisor
+      independente rodada das 08:05: CI vermelho
+      lint-python (RUF021) e escapes do mesmo mecanismo
+      reproduzidos só com sintético (mountvers=x, addr=x,
+      afid=x/cruid=x/creator=x e forma de flag de
+      lowerdir/workdir/subvol) fechados no
+      mesmo opcoes_validas() fail-closed, sem
+      sobrebloquear mountvers=3, addr=192.0.2.1,
+      lowerdir=/a:/b nem o mountinfo real; regressões
+      sintéticas novas (11 forjadas, 3 legítimas),
+      evidência e guia atualizados, frequência do revisor
+      em união (374 registros, IDs únicos). Parcial
+      nomeada preservada, pendências de Samuel
+      inalteradas.
 
 
   - id: VTX-162
@@ -686,6 +723,27 @@ tarefas:
       sobre a main do merge do PR #765 (fingerprints gitleaks),
       grafia das duas linhas-fonte trocada e variantes sintéticas
       restantes da nota do manifesto fechadas no mesmo contrato;
+      parcial nomeada e bloqueio de Samuel inalterados.
+      Follow-up do produtor (rodada watchdog 2026-12-18 06:50, main
+      5b9dd48a, sem PR aberto da tarefa): variantes sintéticas da
+      nota livre do manifesto fechadas no mesmo contrato sem
+      sobrebloquear nota legítima, evidência com declaração de
+      reuso e frequência do produtor. Parcial nomeada mantida, em
+      andamento: 23 internos só com destino privado ou autorização
+      expressa de Samuel; nada copiado, removido ou publicado.
+      Revisão corretora independente do PR #773 fechou variantes
+      sintéticas restantes da nota no mesmo contrato sem
+      sobrebloquear nota legítima; parcial nomeada e bloqueio de
+      Samuel inalterados.
+      Segunda revisão corretora do PR #773 (rodada 07:20) fechou
+      variantes sintéticas restantes da nota (pontuação de qualquer
+      alfabeto, separadores simbólicos, palavras-chave compostas,
+      documento/cartão/MAC com separador novo) sem sobrebloquear nota
+      legítima; parcial nomeada e bloqueio de Samuel inalterados.
+      Terceira revisão corretora do PR #773 (rodada 08:05) fechou
+      variantes sintéticas restantes da nota (AKID/LTAI, tan, Digest
+      sem Authorization, authenticator, pix, service_account, codigo
+      numérico, separadores < [ {) sem sobrebloquear nota legítima;
       parcial nomeada e bloqueio de Samuel inalterados.
 
   - id: VTX-302
@@ -964,6 +1022,33 @@ tarefas:
       do Samuel (com VTX-172/VTX-227) inalterada; sem
       custo, publicação, segredo, dado real ou mudança
       administrativa.
+      Redespacho da revisão independente na rodada das
+      09:50, sobre a HEAD c848cce5 com CI qualidade e
+      ci-required vermelhos pelo gitleaks cross-branch e
+      comentário do revisor dedicado pedindo sincronização,
+      reconciliado sem duplicar: sondagem sintética limitada
+      reproduziu variantes restantes do mesmo mecanismo e
+      fechou no mesmo contrato (revisão ou aprovação dada
+      como obrigatória sem qualificador, checks ou PR dados
+      como não exigidos, aprovações obsoletas dadas como
+      apagadas e o inglês do mecanismo, trava dada como
+      entrada em efeito, já surtindo efeito ou em pleno
+      vigor, conclusão dada como não constando mais como
+      pendente ou fora do backlog, merge sem aval ou só
+      depois da aprovação, conversas ou threads abertas
+      dadas como bloqueando, dono do código dado como quem
+      aprova, push direto dado como não aceito e dupla
+      negação com não é mentira que), sem sobrebloquear
+      meta-negação, prosa negada, configuração desejada nem
+      plano futuro; 21 frases contraditórias novas recusadas
+      e 10 legítimas novas aceitas, contrato 9/9 local,
+      ruff indisponível local declarado, sincronização em
+      união sem reversão sobre a main pós-#783, frequência
+      em união (400 registros, ids únicos), ROADMAP fora do
+      diff com paridade no gate qualidade. Parcial nomeada
+      preservada, pendência A2 do Samuel (com
+      VTX-172/VTX-227) inalterada; sem custo, publicação,
+      segredo, dado real ou mudança administrativa.
 
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"

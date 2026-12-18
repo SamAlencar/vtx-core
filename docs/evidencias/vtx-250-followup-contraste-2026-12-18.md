@@ -178,6 +178,37 @@ ruleset 29515867 ativo sem bypass, `allow_auto_merge:
 false`, lacunas inalteradas; nenhuma configuração
 administrativa alterada.
 
+Redespacho da revisão independente na rodada das 09:50
+(revisor anterior interrompido por timeout após empurrar a
+correção, sem veredito final nem merge), sobre a HEAD
+`c848cce5` com CI `qualidade`/`ci-required` vermelhos pelo
+gitleaks cross-branch e um comentário do revisor dedicado do
+ChatGPT pedindo sincronização, reconciliado sem duplicar.
+Sondagem limitada de variantes do mesmo mecanismo, só com
+frases sintéticas, reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato: revisão ou aprovação dada como
+obrigatória sem qualificador, checks ou PR dados como não
+exigidos, aprovações obsoletas dadas como apagadas e o
+inglês do mecanismo, trava dada como entrada em efeito, já
+surtindo efeito ou em pleno vigor, conclusão dada como não
+constando mais como pendente ou fora do backlog, merge sem
+aval ou só depois da aprovação, conversas ou threads
+abertas dadas como bloqueando, dono do código dado como
+quem aprova, push direto dado como não aceito e dupla
+negação com "não é mentira que", sem sobrebloquear
+meta-negação, prosa negada, configuração desejada nem plano
+futuro; 21 frases contraditórias novas recusadas e 10
+legítimas novas aceitas, contrato 9/9 local, `py_compile`
+válido, ruff indisponível localmente, declarado.
+Sincronização em união sem reversão sobre a `main` pós-#783
+(que trouxe o `.gitleaksignore` do #773): mestre só a linha
+VTX-250, diário uma entrada `em andamento`, frequência em
+união (400 registros, ids únicos), ROADMAP fora do diff com
+paridade no gate de qualidade. Reverificação somente-leitura
+pela API: `main` protegida, ruleset 29515867 ativo sem
+bypass, `allow_auto_merge: false`, lacunas inalteradas;
+nenhuma configuração administrativa alterada.
+
 ## Declaração de reuso
 
 Skills consultadas: `github_official_change` (pacote inteiro,

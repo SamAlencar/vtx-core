@@ -160,6 +160,19 @@ nenhuma alteração administrativa:
   como desnecessários também recusam no mesmo contrato, sem
   sobrebloquear meta-negação, prosa negada, configuração
   desejada nem plano futuro.
+  Redespacho da revisão na rodada das 09:50, sincronizado em
+  união sobre a `main` pós-#783: revisão ou aprovação dada
+  como obrigatória sem qualificador, checks ou PR dados como
+  não exigidos, aprovações obsoletas dadas como apagadas e o
+  inglês do mecanismo, trava dada como entrada em efeito, já
+  surtindo efeito ou em pleno vigor, conclusão dada como não
+  constando mais como pendente ou fora do backlog, merge sem
+  aval ou só depois da aprovação, conversas ou threads
+  abertas dadas como bloqueando, dono do código dado como
+  quem aprova, push direto dado como não aceito e dupla
+  negação com "não é mentira que" também recusam no mesmo
+  contrato, sem sobrebloquear meta-negação, prosa negada,
+  configuração desejada nem plano futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

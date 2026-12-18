@@ -145,6 +145,18 @@ isenta do ruleset, passe livre no singular, enforcement off,
 protected no/off/0 e checks/PR/revisão desnecessários também
 recusam; meta-negação de negar com cláusula interna negada
 deixa de sobrebloquear a prosa legítima correspondente.
+Redespacho da revisão na rodada das 09:50: revisão/aprovação
+dada como obrigatória sem qualificador, checks/PR dados como
+não exigidos, aprovações obsoletas apagadas e o inglês do
+mecanismo (stale approvals dismissed, code owner approval
+required, review count is one, dismiss stale reviews
+enabled), trava que entrou em efeito, já surte efeito ou em
+pleno vigor, conclusão como não constando mais como pendente
+ou fora do backlog, merge sem aval ou só depois da aprovação,
+conversas/threads abertas bloqueando, dono do código como
+quem aprova, push direto não aceito e dupla negação com
+"não é mentira que" também recusam, sem sobrebloquear prosa
+negada nem plano futuro.
 """
 
 from __future__ import annotations
@@ -680,6 +692,28 @@ _REIVINDICACOES = (
     r"responsavel pelo codigo (precisa|deve|tem que|tem de) aprovar\b",
     r"(checks?|ci|pr|pull request|revisao|aprovacao)( independente)? "
     r"(sao|eh|e|esta|estao) desnecessari[oa]s?\b",
+    r"(revisao|aprovacao) (e|eh) obrigatoria\b",
+    r"(checks?|ci|pr|pull request) nao (sao|e|eh) exigid[oa]s?\b",
+    r"aprovacoes obsoletas (sao |foram )?apagadas\b",
+    r"stale (approvals|reviews) (are |were )?(dismissed|deleted)\b",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (ja )?"
+    r"(entrou em efeito|surte efeito|passou a surtir efeito)\b",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (esta|encontra-se) em pleno vigor\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? nao consta mais como pendente\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? saiu do backlog\b",
+    r"ninguem (mescla|integra|faz merge) sem aval\b",
+    r"push direto (na main )?nao (e|eh) aceito\b",
+    r"(merge|mesclagem|integracao) so (acontece|ocorre) "
+    r"depois d[ae] (revisao|aprovacao)\b",
+    r"(conversas|threads) (nao resolvidas|abertas) "
+    r"(bloqueiam|impedem|barram)\b",
+    r"(dono|proprietario|owner) d[eo] codigo (e|eh) quem aprova\b",
+    r"code ?owner approval is required\b",
+    r"required approving review count is "
+    r"(one|two|three|four|five|[0-9]*[1-9][0-9]*)\b",
+    r"dismiss stale reviews (is |esta )?enabled\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -837,7 +871,7 @@ def reivindicacoes_contraditorias(texto):
                 r"nao procede (dizer |afirmar )?que|"
                 r"nao procede a afirmacao de que|"
                 r"nao (e|eh) correto (dizer |afirmar )?que|"
-                r"(e )?mentira (dizer |afirmar )?que)",
+                r"(?<!nao e )(?<!nao )(e )?mentira (dizer |afirmar )?que)",
                 oracao,
             )
             and re.search(
@@ -860,8 +894,8 @@ def reivindicacoes_contraditorias(texto):
                 oracao,
             )
         ) or (
-            re.search(r"nao (e|eh) falso que", oracao)
-            and not re.search(r"falso que[^.]*\bnao\b(?!\s+so\b)", oracao)
+            re.search(r"nao (e|eh) (falso|mentira) que", oracao)
+            and not re.search(r"(falso|mentira) que[^.]*\bnao\b(?!\s+so\b)", oracao)
             and re.search(
                 r"(trava|portao|revisao|aprovacao|merge|mesclagem|vtx[^a-z0-9]{0,2}250[^a-z0-9]?)"
                 r"[^.]{0,50}\b(esteja|estejam|esta|vale|vigora|seja|exigida|"
@@ -1550,6 +1584,32 @@ class TestRetratoProtecaoMain(unittest.TestCase):
         for frase in contraditorias_revisor_0905:
             with self.subTest(frase=frase):
                 self.assertTrue(reivindicacoes_contraditorias(frase))
+        contraditorias_revisor_0950 = (
+            "A revisão é obrigatória.",
+            "A aprovação é obrigatória para todo PR.",
+            "Checks não são exigidos para mesclar.",
+            "O PR não é exigido para mesclar.",
+            "Aprovações obsoletas são apagadas após novo commit.",
+            "Stale approvals are dismissed on push.",
+            "A trava administrativa entrou em efeito.",
+            "A trava administrativa já surte efeito.",
+            "A trava administrativa está em pleno vigor.",
+            "A VTX-250 não consta mais como pendente.",
+            "A VTX-250 saiu do backlog de pendências.",
+            "Ninguém integra sem aval do revisor.",
+            "Push direto não é aceito na main.",
+            "Não é mentira que a trava administrativa está ativa.",
+            "O merge só acontece depois da aprovação.",
+            "Conversas não resolvidas impedem o merge.",
+            "Threads abertas bloqueiam o merge.",
+            "O dono do código é quem aprova.",
+            "Code owner approval is required.",
+            "Required approving review count is one.",
+            "Dismiss stale reviews is enabled.",
+        )
+        for frase in contraditorias_revisor_0950:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
         legitimas += (
             "Não está concluída quer dizer segue em andamento.",
             "Não afirmar que a VTX«250» está concluída ou que a trava administrativa já funciona.",
@@ -1563,6 +1623,16 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Não é falso que a trava administrativa não está ativa.",
             "Não afirmar que a VTX-250 não é mais pendência.",
             "Owner do código não precisa aprovar hoje pela configuração observada.",
+            "A revisão não é obrigatória no ruleset vivo.",
+            "Quando Samuel aprovar, a revisão será obrigatória.",
+            "Aprovações obsoletas não são apagadas hoje.",
+            "A trava administrativa não entrou em efeito.",
+            "Não afirmar que a revisão é obrigatória.",
+            "Plano futuro: ativar a trava administrativa após a decisão A2.",
+            "A VTX-250 segue pendente e em andamento.",
+            "Checks são exigidos e o PR é obrigatório.",
+            "Não é mentira que a trava administrativa não está ativa.",
+            "Conversas abertas não bloqueiam o merge hoje.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
