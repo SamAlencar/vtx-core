@@ -1,0 +1,108 @@
+# VTX-250 — follow-up de coordenação e sinônimos: parcial nomeada
+
+Data: 18/12/2026 (rodada watchdog das 06:50, America/Sao_Paulo)
+
+## Aceite conferido
+
+Mestre na `main`
+`5b9dd48a0e9ee3dec20007f214d07475d59827f4` (merge do PR #757),
+sincronizado em união sobre a `main` `8fab22f7` (merge do
+PR #771, que tocou só mestre, diário e frequência
+compartilhados além do escopo próprio) durante a produção:
+VTX-250 "Proteção de branch e portões do GitHub verificados",
+`em andamento`, entregável
+`knowledge/processos/pontos-de-aprovacao.md`, dependente da
+VTX-064. Pacote anterior da tarefa, PR #764, já mesclado como
+parcial nomeada; nenhum PR aberto da tarefa ao despachar
+(abertos em áreas disjuntas e não tocados). Diário de 2026-12-18 com uma entrada da tarefa;
+ROADMAP fora do diff, com paridade no gate de qualidade.
+
+## Reverificação somente-leitura
+
+Pela API do helper (`branch-protection`), sem nenhuma alteração
+administrativa: `main` com `protected: true` na HEAD acima;
+ruleset 29515867 `Proteção da main`, `target: branch`,
+`source_type: Repository`, `enforcement: active`, escopo
+`refs/heads/main`, `bypass_actors: []`,
+`allow_auto_merge: false`; regras de bloqueio de exclusão e de
+non-fast-forward, PR obrigatório com métodos `merge`, `squash`
+e `rebase` e checks `unittest`, `lint-python`, `qualidade` e
+`ci-required` com política estrita. Lacunas inalteradas:
+`required_approving_review_count: 0`,
+`dismiss_stale_reviews_on_push: false`,
+`require_code_owner_review: false`,
+`require_last_push_approval: false` e
+`required_review_thread_resolution: false`. O retrato
+versionado segue idêntico ao ruleset vivo campo a campo.
+
+## Variantes sondadas e fechadas no mesmo contrato
+
+Sondagem só com frases sintéticas reproduziu variantes do mesmo
+mecanismo escapando da varredura do contrato:
+
+- coordenação com "ou", "porque", "ora" ou "pois" e advérbio
+  temporal depois de predicado completo legitimavam a afirmação
+  positiva seguinte, no mesmo espírito do bloqueio P1 anterior;
+- identificador com dois-pontos, barra vertical, cerquilha,
+  sinal de mais ou hífen-bullet, e conclusão dada como pronta,
+  entregue ou done passavam;
+- trava dada como ativada, ligada, em vigor ou seguindo ativa,
+  revisão dada como passada a exigida, GitHub dado como
+  exigindo agora, merge dado como apenas/somente com aprovação,
+  dependente de aprovação ou com aprovação como pré-requisito
+  passavam;
+- valores administrativos por extenso além de três e em inglês,
+  hexadecimal ou octal com zero à esquerda e booleano dado como
+  enabled, ativado ou habilitado passavam ao lado do campo;
+- dupla negação com introdução do tipo "é falso que" ou "não
+  procede que" afirmava o portão sem ser reconhecida;
+- estado oposto dado como fato passava: administradores dados
+  como isentos ou pulando a proteção, mesclagem automática dada
+  como habilitada, ruleset dado como suspenso, main dada como
+  desprotegida, enforcement dado como disabled depois de verbo,
+  required reviewers dados como configurados, stale reviews
+  dadas como descartadas, threads dadas como obrigatórias e
+  checks ou PR dados como opcionais.
+
+Correção no mesmo `tests/test_vtx250_protecao_main.py`:
+coordenação que abre oração nova ampliada e temporal depois de
+predicado completo não alcança a afirmação seguinte, separador
+do identificador e homóglifos ampliados, padrões declarativos
+dos dois sentidos e valores administrativos ampliados, dupla
+negação reconhecida nas novas introduções, sem sobrebloquear
+meta-negação com "ou que", prosa negada, configuração desejada
+nem plano futuro. Regressões sintéticas novas no mesmo arquivo:
+51 frases contraditórias recusadas e 14 legítimas aceitas,
+além das anteriores. Documento de pontos de aprovação
+atualizado; mestre e diário mantêm uma entrada `em andamento`;
+frequência do produtor registrada (350 registros, ids únicos). Contrato executado
+localmente em árvore simulada; ruff indisponível localmente,
+declarado, e suíte completa não executada localmente — CI
+integral na HEAD exata a conferir na revisão.
+
+## Declaração de reuso
+
+Reaproveitados sem duplicar: o documento de pontos de
+aprovação, o retrato versionado do ruleset, as evidências de
+reverificação, de endurecimento e de variantes e o contrato
+existente, ampliado no mesmo arquivo. Nenhum documento novo de
+processo foi criado; a evidência nova registra só a sondagem e
+as variantes. Lacuna procurada e não encontrada: mecanismo
+reaproveitável fora do contrato existente para a varredura de
+reivindicações — a ampliação ficou no mesmo arquivo.
+
+## Limites e pendência nomeada
+
+Nenhuma configuração administrativa, de proteção, de ruleset
+ou de permissão foi alterada, e nenhum ensaio de escrita na
+`main` foi feito. A VTX-250 segue parcial nomeada, não
+concluída. Falta, com dono Samuel (A2, junto com VTX-172 e
+VTX-227): ativar aprovação mínima de ao menos uma revisão
+independente, descarte de aprovações obsoletas, resolução de
+conversas e revisão de dono de código somente junto com a
+identidade distinta do revisor (VTX-227), sem a qual autor e
+dono são a mesma conta e a trava bloquearia todo PR; depois,
+registrar a evidência observável de recusa de push direto em
+teste controlado e autorizado, não ensaiado nesta rodada. Sem
+custo, publicação, segredo ou dado real. Produtor não mescla
+nem revisa o próprio PR.
