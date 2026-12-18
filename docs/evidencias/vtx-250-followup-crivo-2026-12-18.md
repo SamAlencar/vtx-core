@@ -216,6 +216,40 @@ contrato existente para a varredura. Contrato 9/9 local em
 indisponível localmente, declarado; CI integral na HEAD final
 exata a conferir antes do veredito e do merge.
 
+
+Drenagem pós-gitleaks na rodada das 14:20 sobre a HEAD
+`de8c38bfddf2978fc3f6b47a32b42934e5f4cfd1` (sem comentário nem
+review a duplicar; etiqueta `precisa do Samuel` mantida),
+sincronizada em união sem reversão sobre a main pós-#805, que
+trouxe os dois fingerprints exatos dos falsos positivos
+cross-branch no `.gitleaksignore`; a branch não tinha
+fingerprint obsoleto próprio e os da main foram preservados
+sem afrouxar regra. Reverificado somente-leitura (ruleset
+29515867 ativo sem bypass, `allow_auto_merge: false`, lacunas
+inalteradas). Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético (40 casos), reproduziu escapes da
+HEAD despachada e fechou no mesmo contrato: sem visto prévio
+dado como não havendo merge, nenhum PR dado como entrando sem
+parecer favorável, ci-required e unittest dados como só
+enfeite, sem revisão prévia dado como o PR não entrando,
+merge dado como dependendo de parecer favorável, checks
+verdes dados como não bloqueando e descarte de aprovações
+obsoletas dado como ativo — sem sobrebloquear prosa negada
+nem plano futuro (11 frases contraditórias novas recusadas, 8
+legítimas novas aceitas). Frequência em união com o registro
+deste revisor, mestre só a nota da VTX-250, diário uma entrada
+`em andamento`, ROADMAP fora do diff com paridade no gate
+qualidade. Declaração de reuso deste revisor: skill
+`github_official_change`, documento de pontos de aprovação,
+evidências anteriores da tarefa, contrato existente ampliado
+no mesmo arquivo e helper da API do conector
+`custom.github-vtx`, todos úteis; nenhum template novo;
+lacuna procurada e não encontrada: mecanismo reaproveitável
+fora do contrato existente para a varredura. `py_compile`
+conferido na revisão, ruff indisponível localmente, declarado;
+CI integral na HEAD final exata a conferir antes do veredito
+e do merge.
+
 ## Declaração de reuso
 
 Skills consultadas: `github_official_change` (pacote

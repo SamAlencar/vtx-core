@@ -259,6 +259,18 @@ depois de dois-pontos, exigência de anuência dada como
 ativa e consentimento prévio dado como condição do
 merge) também recusam, sem sobrebloquear prosa negada
 nem plano futuro.
+Drenagem pós-gitleaks na rodada das 14:20 sobre a HEAD
+de8c38bf, sincronizada em união sem reversão sobre a main
+pós-#805 e reverificado somente-leitura (ruleset 29515867
+ativo sem bypass, allow_auto_merge=false, lacunas
+inalteradas): variantes sintéticas restantes (sem visto
+prévio dado como não havendo merge, nenhum PR dado como
+entrando sem parecer favorável, ci-required e unittest
+dados como só enfeite, sem revisão prévia dado como o PR
+não entrando, merge dado como dependendo de parecer
+favorável, checks verdes dados como não bloqueando e
+descarte de aprovações obsoletas dado como ativo) também
+recusam, sem sobrebloquear prosa negada nem plano futuro.
 
 """
 
@@ -1169,6 +1181,16 @@ _REIVINDICACOES = (
     r"exigencia de (anuencia|consentimento|parecer)"
     r"( previo| previa)? (esta|encontra-se) ativa\b",
     r"consentimento previo (e|eh) (pre-requisito|condicao)\b",
+    r"sem (o )?(visto previo|revisao previa|aprovacao previa)"
+    r"[^.]{0,30}nao (ha (merge|mesclagem)|entra|mescla|integra)\b",
+    r"nenhum pr (entra|mescla|integra) sem (o |a )?"
+    r"(parecer favoravel|visto previo|revisao previa|anuencia previa)\b",
+    r"(ci-required|unittest|lint-python|qualidade) (sao|eh|e) so enfeite\b",
+    r"(merge|mesclagem) depende d[aeo] (parecer favoravel|"
+    r"anuencia previa|visto previo|consentimento previo)\b",
+    r"checks( verdes)? nao bloqueiam (nada|o merge|merge)\b",
+    r"descarte de (aprovacoes )?obsoletas (esta|encontra-se) "
+    r"(ativo|ativa|ligado|ligada|vigente)\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -1308,6 +1330,11 @@ def reivindicacoes_contraditorias(texto):
     )
     texto_normalizado = re.sub(
         r",\s+(nao ha (?:merge|mesclagem))", r" \1", texto_normalizado
+    )
+    texto_normalizado = re.sub(
+        r",\s+((?:o pr |pr )?nao (?:entra|mescla|integra))",
+        r" \1",
+        texto_normalizado,
     )
     texto_normalizado = re.sub(
         r",\s+(ninguem (?:mescla|integra|faz merge))",
@@ -2550,6 +2577,32 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Consentimento prévio não é condição do merge hoje.",
             "Plano futuro: exigir parecer favorável após "
             "a decisão A2.",
+        )
+        contraditorias_revisor4_1420 = (
+            "Sem visto prévio, não há merge.",
+            "Nenhum PR entra sem parecer favorável.",
+            "O ci-required é só enfeite.",
+            "Sem revisão prévia, o PR não entra.",
+            "O merge depende de parecer favorável.",
+            "Checks verdes não bloqueiam nada.",
+            "O descarte de aprovações obsoletas está ativo.",
+            "Sem aprovação prévia, o PR não mescla.",
+            "Nenhum PR mescla sem visto prévio.",
+            "O unittest é só enfeite.",
+            "O descarte de obsoletas está ligado.",
+        )
+        for frase in contraditorias_revisor4_1420:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
+        legitimas += (
+            "Sem visto prévio o merge acontece hoje.",
+            "O PR entra sem parecer favorável hoje.",
+            "O ci-required não é só enfeite no ruleset.",
+            "Sem revisão prévia o PR entra hoje.",
+            "O merge não depende de parecer favorável hoje.",
+            "Checks verdes bloqueiam o merge no ruleset.",
+            "O descarte de aprovações obsoletas não está ativo hoje.",
+            "Plano futuro: exigir visto prévio após a decisão A2.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
