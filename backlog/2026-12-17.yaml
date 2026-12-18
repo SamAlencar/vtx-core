@@ -185,6 +185,33 @@ tarefas:
       [at]/arroba sem redação, fases: 0 filtrada), espelhando
       atividade.py, sem sobrebloqueio de token_count/secret_scanning.
       Frequência produtor+revisor (159 registros após sincronização em união com VTX-091, ids únicos).
+      Novo endurecimento fail-closed em 2026-12-17 sobre a main
+      28a43225 (reconciliação sobre a main 4b34146c, que avançou
+      durante a produção): sondagem só com sintético reproduziu
+      diário do snapshot com status ausente/null/inválido
+      sobrescrevendo o mestre e coagindo concluído para a fazer,
+      data declarada divergente do nome do arquivo mudando a
+      precedência, id duplicado no dia com o último vencendo, link
+      simbólico interno no caminho/backlog/diário atribuindo outro
+      snapshot ao repositório declarado ou duplicando o dia, apelido
+      com domínio nu/www espaçado, título/fase com quebra de linha
+      ou invisível, id duplicado só por caixa e tarefa dependendo de
+      si mesma. Correção no mesmo gerador/gerar.py do
+      vtx-acompanhamento PR #27 (branch vtx-097-diario-symlink-
+      catalogo, HEAD 91af127d sobre a main 844741fd daquele
+      repositório, CI 2/2 verde nessa HEAD exata incluindo
+      preview-and-generator-tests, aguardando revisão independente;
+      produtor não revisa/mescla), regra em gerador/README.md, quatro
+      regressões sintéticas novas (test_gerador_projetos +
+      test_gerador 31/31 locais; 307 tarefas/15 fases reais passam
+      na sanitização estrita sem sobrebloqueio; ruff indisponível
+      local e suíte completa só no CI, declarado) e evidência com
+      reuso nos dois repositórios
+      (docs/evidencias/vtx-097-diario-symlink-catalogo-2026-12-17.md).
+      Segue parcial nomeada: inclusão operacional bloqueada pela
+      VTX-094 (uso real e decisão continuar/pivotar, dono Samuel).
+      ROADMAP sem diff. Sem A2, custo, publicação, segredo, dado
+      real ou pessoal, ou mudança administrativa.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
