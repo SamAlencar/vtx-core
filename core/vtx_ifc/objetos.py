@@ -253,8 +253,14 @@ def _descompartilhar_pset(f, e, pset) -> bool:
     # entidade levaria junto as demais definições do conjunto.
     compartilhado = any(x != e for rel in rels
                         for x in list(rel.RelatedObjects or []))
-    if not compartilhado and not any(len(_definicoes(rel)) > 1
-                                     for rel in rels):
+    # Elemento duplicado em RelatedObjects (mesma ocorrência repetida,
+    # sem outro elemento) também exige sair por aqui: o remove_pset
+    # tira uma ocorrência só e o Pset seguiria definindo `e` — a
+    # pós-condição divergia e o lote inteiro revertia.
+    duplicado = any(list(rel.RelatedObjects or []).count(e) > 1
+                    for rel in rels)
+    if not compartilhado and not duplicado and not any(
+            len(_definicoes(rel)) > 1 for rel in rels):
         return False
     # Compartilhado em alguma relação: `e` sai de todas as que definem
     # este Pset, inclusive uma solo — senão a solo manteria o Pset velho
@@ -269,14 +275,19 @@ def _descompartilhar_pset(f, e, pset) -> bool:
                 nova = ifcopenshell.api.root.create_entity(
                     f, ifc_class="IfcRelDefinesByProperties")
                 nova.RelatedObjects = [e]
+                # Lista, não tupla: o setter do IfcOpenShell recusa
+                # tupla no select de conjunto de definições
+                # (Attribute not set); a leitura devolve tupla.
                 nova.RelatingPropertyDefinition = (
                     restantes[0] if len(restantes) == 1
-                    else tuple(restantes))
+                    else list(restantes))
         elif restantes:
             rel.RelatingPropertyDefinition = (
-                restantes[0] if len(restantes) == 1 else tuple(restantes))
+                restantes[0] if len(restantes) == 1 else list(restantes))
         else:
-            rel.RelatedObjects = []
+            # Relação só definia este Pset para `e`: removê-la em vez
+            # de deixar RelatedObjects vazio órfão (SET [1:?]).
+            f.remove(rel)
     return True
 
 

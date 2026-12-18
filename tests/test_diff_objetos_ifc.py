@@ -214,18 +214,24 @@ class TestDiferenca(unittest.TestCase):
         # que entrou no erro gravado; texto comum passa intacto.
         invisiveis = ("\x85", "\x9b", "\u061c", "\u200b", "\u200e",
                       "\u2060", "\ufeff", "\u00ad", "\ufe0f",
-                      "\U000e0061", "\u3164", "\u2800")
+                      "\U000e0061", "\u3164", "\u2800", "\u034f",
+                      "\u17b4", "\u180b", "\u206a", "\u206f",
+                      "\ufff9", "\ufffc")
         for invisivel in invisiveis:
             with self.subTest(invisivel=repr(invisivel)):
                 erro = _erro(f"a{invisivel}b", "falha_aplicacao",
                              f"msg{invisivel}fim")
                 self.assertIsNone(erro["globalid"])
                 self.assertNotIn(invisivel, erro["mensagem"])
+        # Acento combinante legítimo (e + U+0301) não é invisível
+        # de formato: passa intacto, sem sobrebloquear.
         legitimo = _erro("abc_$123", "valor_invalido",
-                         "Parede ção — 1,5 m² (exemplo): inválido.")
+                         "Parede ção — 1,5 m² (exemplo): inválido "
+                         "cafe\u0301.")
         self.assertEqual(legitimo["globalid"], "abc_$123")
         self.assertEqual(legitimo["mensagem"],
-                         "Parede ção — 1,5 m² (exemplo): inválido.")
+                         "Parede ção — 1,5 m² (exemplo): inválido "
+                         "cafe\u0301.")
 
     def test_codigos_de_erro(self):
         d = diferenca([objeto("a"), objeto("a")], [{k: v for k, v in objeto("b").items() if k != "nome"}])
