@@ -136,7 +136,10 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    acento ou outro alfabeto, com espaço ou pontuação em volta — o
    mesmo vale para CNPJ, cartão, telefone e CEP, e para IP e par de
    coordenadas com letra distinta do `x` de dimensão, que continua
-   legítimo em `100x200x300x400 mm`; palavra inteira ou duas letras
+   legítimo em `100x200x300x400 mm` — mistura colada de `x` com
+   outra letra ou símbolo entre os grupos (`192x168a10a25`,
+   `-22x123456 -47a123456`) também recusa, sem sobrebloquear
+   lista/faixa de dimensões; palavra inteira ou duas letras
    entre grupos não vira separador, para unidade e prosa legítimas
    como `mm`, `de` e `por` não sobrebloquearem), ou
    sem formato — inclusive como número

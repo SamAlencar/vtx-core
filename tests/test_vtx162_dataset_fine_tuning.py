@@ -767,6 +767,14 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             "Servidor 192a168a10a25 da parede.",
             "Servidor 192 a 168 a 10 a 25 da parede.",
             "Local -22a123456 -47a123456 da parede.",
+            # Mistura colada de x com outra letra/simbolo em IP e
+            # coordenada (revisor): o x so e dimensao quando todos
+            # os separadores sao x.
+            "Servidor 192x168a10a25 da parede.",
+            "Servidor 192a168x10a25 da parede.",
+            "Servidor 192.168x10.25 da parede.",
+            "Local -22x123456 -47a123456 da parede.",
+            "Local -22a123456 -47x123456 da parede.",
         ):
             registro = registro_consentido()
             registro["pedido"]["texto"] = texto
@@ -794,6 +802,8 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             "Lista 100, 200, 300 de medidas da parede.",
             "Medidas 12345 mm, 678 mm de parede.",
             "Trecho 10 a 20 metros de parede.",
+            "Parede 100x200, 300x400 mm e 100x200 e 300x400 mm.",
+            "Parede 100x200 a 300x400 mm, lista 100x200;300x400.",
         ):
             registro = registro_consentido()
             registro["pedido"]["texto"] = texto

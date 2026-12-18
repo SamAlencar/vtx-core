@@ -52,8 +52,8 @@ de palavra e também fica fora.
 
 Regressão sintética
 `test_followup_769_letra_solta_entre_grupos` em
-`tests/test_vtx162_dataset_fine_tuning.py`: 26 variantes recusadas
-sem ecoar valor e 14 legítimas aceitas (dimensão com `x` inclusive
+`tests/test_vtx162_dataset_fine_tuning.py`: 31 variantes recusadas
+sem ecoar valor e 16 legítimas aceitas (dimensão com `x` inclusive
 de quatro grupos, medida `12345.678 mm`/`01310,100 mm`, versão,
 arquivo, perfil `W150x13`, sala/lote/quadra/nível, eixo/pilar,
 código alfanumérico, unidade, lista e trecho). Sondagem local do
@@ -65,6 +65,30 @@ paridade do ROADMAP valem pelo CI na HEAD final exata. Contrato
 `knowledge/engenharia/ia/dataset-fine-tuning.md` §4 atualizado com
 a regra.
 
+## Correção do revisor corretor independente neste PR
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, na HEAD despachada do produtor (CI integral verde
+reconferido, sem comentário nem review do revisor dedicado até a
+correção): a mistura colada de `x` com outra letra ou símbolo
+entre os grupos de IP (`192x168a10a25`, `192a168x10a25`,
+`192.168x10.25`) e de coordenada (`-22x123456 -47a123456`,
+`-22a123456 -47x123456`, `-22.123456 -47x123456`) ainda escapava,
+porque o `x` era excluído do separador de IP/coordenada em
+qualquer fronteira. Fechado no mesmo validador: o `x` só é
+dimensão legítima quando todos os separadores são `x`; mistura
+colada sem vírgula/ponto e vírgula vira separador, sem
+sobrebloquear dimensão só com `x` (inclusive quatro grupos),
+lista/faixa de dimensões (`100x200, 300x400 mm`,
+`100x200 e 300x400 mm`, `100x200 a 300x400 mm`), medida, versão,
+arquivo, perfil, sala/lote, eixo, código alfanumérico, unidade
+nem trecho. Regressões sintéticas novas no mesmo teste (5
+recusadas e 2 legítimas a mais); contrato 29/29 local em árvore
+simulada, `py_compile` ok, ruff indisponível local declarado —
+lint, suíte integral e paridade do ROADMAP pelo CI na HEAD final
+exata. Palavra inteira ou duas letras entre grupos segue
+follow-up nomeado do produtor, sem ampliação de escopo.
+
 ## Reconciliação e ROADMAP
 
 - `backlog/projeto.yaml`: só a linha da VTX-162; status
@@ -74,8 +98,8 @@ a regra.
 - `knowledge/ROADMAP.md`: fora do diff; status, título e
   entregável sem mudança, paridade pelo gerador no gate
   qualidade/CI.
-- `registro/frequencia-acesso/2026-12.jsonl`: registro declarativo
-  do produtor, ids únicos.
+- `registro/frequencia-acesso/2026-12.jsonl`: registros
+  declarativos do produtor e do revisor em união, ids únicos.
 
 ## Declaração de reuso
 
@@ -85,9 +109,10 @@ existente, o contrato
 `knowledge/engenharia/ia/dataset-fine-tuning.md` §4, a evidência
 do PR #769
 (`docs/evidencias/vtx-162-cpf-separadores-4plus-2026-12-18.md`), o
-esquema de frequência, o mestre e o diário. Nenhuma lacuna de reuso
-encontrada além da própria brecha de separador, fechada no mesmo
-validador; nenhum validador paralelo, conjunto de captura ou dado
+esquema de frequência, o mestre e o diário. O revisor reaproveitou os mesmos
+arquivos e a sondagem sintética do produtor. Nenhuma lacuna de
+reuso encontrada além da própria brecha de separador, fechada no
+mesmo validador; nenhum validador paralelo, conjunto de captura ou dado
 de teste real foi criado.
 
 ## Parcial nomeada e pendências
@@ -105,6 +130,6 @@ dataset, opt-out, expurgo, acesso restrito) e qualidade/VTX-163
 captura, custo, publicação, segredo, dado real/pessoal ou mudança
 administrativa; só sintético.
 
-O produtor não revisa nem mescla o próprio PR; veredito e merge são
-do revisor corretor independente, na HEAD final exata com CI
-integral verde.
+O produtor não revisa nem mescla o próprio PR; a correção acima,
+o veredito na HEAD final exata com CI integral verde e o merge
+guardado são do revisor corretor independente.

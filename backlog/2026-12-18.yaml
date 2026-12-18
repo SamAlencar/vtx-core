@@ -426,6 +426,19 @@ tarefas:
       #771) durante a produção (mestre só a linha VTX-162,
       diário uma entrada aguardando, frequência em união ids
       únicos, arquivos do #771 preservados).
+      Correção do revisor corretor independente do PR #774
+      (rodada das 06:50): sondagem limitada só com sintético
+      reproduziu mistura colada de x com outra letra/símbolo
+      entre grupos de IP/coordenada escapando na HEAD do
+      produtor e fechou no mesmo validador (x só é dimensão
+      quando todos os separadores são x), sem sobrebloquear
+      dimensão, lista/faixa de dimensões, medida, versão,
+      arquivo, perfil, sala, lote, eixo nem código
+      alfanumérico; regressões sintéticas, evidência e contrato
+      atualizados, frequência em união ids únicos, ROADMAP fora
+      do diff/paridade no gate qualidade. Parcial nomeada e
+      donos inalterados; sem A2, captura, custo, publicação,
+      segredo ou dado real/pessoal; só sintético.
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"

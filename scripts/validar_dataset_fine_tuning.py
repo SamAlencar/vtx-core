@@ -236,6 +236,22 @@ _SEP_GRUPO = (
 _SEP_NUM = r"(?:(?:[^\w,]|_)+|" + _SEP_LETRA_NUM + r")"
 _SEP_CEP = r"(?:(?:[^\w.,]|_)+|" + _SEP_LETRA_CEP + r")"
 _SEP_DIMENSAO = r"(?:(?:[^\w]|_)+|" + _SEP_LETRA_DIMENSAO + r")"
+# Mistura colada de x com outra letra ou simbolo entre os grupos de
+# IP (192x168a10a25, 192.168x10.25) tambem esconde o agrupamento: o
+# x so e dimensao legitima quando todos os separadores sao x. A
+# mistura vale colada e sem virgula/ponto e virgula, para lista e
+# faixa de dimensoes legitimas (100x200, 300x400; 100x200 e 300x400)
+# nao sobrebloquearem.
+_SEP_DIM_JUNTO_NAO_X = (
+    r"(?:(?:[^\w\s,;]|_)+"
+    r"|(?:[^\w\s,;]|_)*(?![xX])" + _LETRA_SOLTA
+    + r"(?:[^\w\s,;]|_)*)"
+)
+_SEP_DIM_JUNTO = (
+    r"(?:(?:[^\w\s,;]|_)+"
+    r"|(?:[^\w\s,;]|_)*" + _LETRA_SOLTA
+    + r"(?:[^\w\s,;]|_)*)"
+)
 # Dominio/e-mail: simbolo no lugar do ponto, sem espaco nem
 # pontuacao de frase (virgula/ponto e virgula/dois-pontos em prosa
 # nao viram dominio).
@@ -292,12 +308,33 @@ PADROES_IDENTIFICADOR = (
             re.IGNORECASE,
         ),
     ),
-    ("ip", re.compile(r"\b(?:\d{1,3}" + _SEP_DIMENSAO + r"){3}\d{1,3}\b")),
+    (
+        "ip",
+        re.compile(
+            r"\b(?:\d{1,3}" + _SEP_DIMENSAO + r"){3}\d{1,3}\b"
+            r"|\b\d{1,3}(?:"
+            + _SEP_DIM_JUNTO_NAO_X + r"\d{1,3}" + _SEP_DIM_JUNTO
+            + r"\d{1,3}" + _SEP_DIM_JUNTO
+            + r"|" + _SEP_DIM_JUNTO + r"\d{1,3}"
+            + _SEP_DIM_JUNTO_NAO_X + r"\d{1,3}" + _SEP_DIM_JUNTO
+            + r"|" + _SEP_DIM_JUNTO + r"\d{1,3}" + _SEP_DIM_JUNTO
+            + r"\d{1,3}" + _SEP_DIM_JUNTO_NAO_X
+            + r")\d{1,3}\b"
+        ),
+    ),
     (
         "coordenada",
-        re.compile(r"-?\d{1,2}" + _SEP_DIMENSAO + r"\d{4,}"
-                   + _SEP_DIMENSAO + r"-?\d{1,3}" + _SEP_DIMENSAO
-                   + r"\d{4,}"),
+        re.compile(
+            r"-?\d{1,2}" + _SEP_DIMENSAO + r"\d{4,}"
+            + _SEP_DIMENSAO + r"-?\d{1,3}" + _SEP_DIMENSAO
+            + r"\d{4,}"
+            r"|-?\d{1,2}(?:"
+            + _SEP_DIMENSAO + r"\d{4,}" + _SEP_DIMENSAO
+            + r"-?\d{1,3}" + _SEP_LETRA
+            + r"|" + _SEP_LETRA + r"\d{4,}" + _SEP_DIMENSAO
+            + r"-?\d{1,3}" + _SEP_DIMENSAO
+            + r")\d{4,}"
+        ),
     ),
     ("documento_sem_formato", re.compile(r"\b\d{11,14}\b")),
     (
