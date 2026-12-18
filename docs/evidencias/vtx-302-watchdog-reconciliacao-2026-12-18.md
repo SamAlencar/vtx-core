@@ -71,6 +71,8 @@ Esses itens são decisões individuais de Samuel, não autorização implícita.
 
 Reutilizados sem duplicação: auditor e workflow de cobertura contínua; testes contratuais existentes; relatório de exposição; evidências de inventário, proposta dos quatro repositórios, primeiro run e endurecimentos anteriores; esquema de frequência e gerador/ROADMAP existente. Não foi criado novo código de auditoria nem novo mecanismo de cobertura. Nenhum outro repositório foi modificado.
 
+PR aberto: [#760](https://github.com/SamAlencar/vtx-core/pull/760), branch congelada para revisão independente após o registro de frequência.
+
 ## Resultado
 
 **PARCIAL NOMEADA.** O pacote executável de inventário, classificação, cobertura somente-leitura, testes sintéticos, primeiro run agendado e reconciliação documental está versionado. O aceite integral não pode ser declarado concluído enquanto as três decisões A2 acima permanecerem pendentes. Produtor não revisa nem mescla o próprio PR.
