@@ -268,3 +268,27 @@ com 403 como lacuna nunca zero e escopo de
 logs/artefatos). Só sintético; sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal nem mudança
 administrativa.
+
+## Revisão corretora — drenagem 15:35 (pós-#793/#787)
+
+HEAD despachada `e39d9ec5` reconfirmada pela API com CI
+integral 22/22 verde, 0 comentários/reviews e etiqueta
+`precisa do Samuel`; nenhum veredito anterior a reconciliar
+ou duplicar. A correção do revisor anterior já estava nessa
+HEAD, sem sondagem nova nesta rodada. Sincronização em união
+sem reversão sobre a `main` `bbb5e973` (merges dos PRs #793 e #787):
+diário com uma entrada `em andamento`, mestre só com a nota
+da VTX-302, frequência em união com 453 registros e ids
+únicos, `.gitleaksignore` da `main` como está (só os dois
+fingerprints com achado, nenhum obsoleto da branch) e
+ROADMAP fora do diff, com paridade pelo gate qualidade.
+Declaração de reuso do revisor: reaproveitados e úteis o
+auditor, o contrato sintético, esta evidência, o relatório,
+mestre/diário, INDEX e o esquema do registro de frequência;
+lacuna procurada e não achada além das pendências nomeadas.
+Parcial nomeada preservada e pendências de Samuel
+inalteradas (B-09, intenção dos quatro repositórios,
+credencial de leitura de alertas com 403 como lacuna nunca
+zero e escopo de logs/artefatos). Só sintético; sem A2
+executada, custo, publicação, segredo, dado real ou pessoal
+nem mudança administrativa.
