@@ -399,6 +399,31 @@ executor do PL/R e `getmetatable(_G/_ENV)`/
 sem sobrebloquear objeto comum, `send(:upcase)`,
 variável `$fork`, `asyncio.sleep`, `this.nome`, corpo
 entre chaves, `get(nome)` nem literal comum.
+A sétima revisão do PR #800 (rodada das 18:20,
+drenagem sob teto WIP; vermelho despachado só de
+`qualidade`/`ci-required` pelo gitleaks cross-branch,
+fingerprints exatos já na main pós-#796) fechou na
+mesma migração `instance_eval`/`class_eval`/`spawn`
+com literal e `Module`/`Class.const_get` do PL/Ruby,
+`fork` após atribuição/`return` do PL/Perl,
+`os.posix_spawn`/`globals()`/`locals().get`/
+`vars(sys)`/`getattr(sys, ...)`/`sys.__dict__`/
+`exec_module`/`operator.call` do PL/Python,
+`[eval]`/`[Function]`/`{f: eval}` como valor,
+`fn['constructor'](...)`,
+`Object.values(globalThis)`/`WebAssembly.Module` do
+PL/V8, corpo em variável em `coroutine`/
+`try ... finally`/`fileevent`/`trace add`/
+`dict map`/`lmap` e `interp invokehidden` do PL/Tcl,
+`.C`/`.Fortran`/`eval.parent`/`unserialize`/
+`readRDS`/`getAnywhere` do PL/R e
+`package.searchers`/`loaders`/
+`rawget(package.loaded, ...)`/
+`debug.getlocal`/`setlocal` do Lua, sem
+sobre-bloquear literal comum, objeto comum, variável
+`$fork`, `sys.version`, função comum em array/objeto,
+corpo entre chaves, `c(...)`, `serialize`/`saveRDS`
+nem `package.path`.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

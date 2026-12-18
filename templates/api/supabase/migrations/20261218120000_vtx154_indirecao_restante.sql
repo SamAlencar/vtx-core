@@ -903,7 +903,8 @@ begin
          or (
            f.linguagem like 'plpython%'
            and f.codigo
-                 ~ ('\y(os\s*\.\s*(system|popen|exec\w*|spawn\w*|fork)'
+                 ~ ('\y(os\s*\.\s*(system|popen|exec\w*'
+                    || '|spawn\w*|fork|posix_spawn\w*)'
                     || '|subprocess|pty\s*\.\s*spawn)\y')
          )
          or (
@@ -922,7 +923,8 @@ begin
              f.codigo
                ~ ('\y(instance_eval|class_eval|module_eval'
                   || '|instance_exec|class_exec|module_exec'
-                  || '|spawn|popen)\s*(\(|[a-z_]|{)')
+                  || '|spawn|popen)\s*(\(|[a-z_]|{'
+                  || chr(1) || ')')
              or f.codigo
                   ~ ('\y(load|require|require_relative)'
                      || '(\s*\(|\s+[a-z_]|\s*' || chr(1) || ')')
@@ -955,8 +957,8 @@ begin
              or f.codigo ~ '\y(rubyvm|fiddle)\y'
              or f.codigo ~ '\yerb\s*\.\s*new\s*\('
              or f.codigo
-                  ~ ('\y(kernel|object)\s*\.\s*'
-                     || 'const_get\s*\(')
+                  ~ ('\y(kernel|object|module|class)'
+                     || '\s*\.\s*const_get\s*\(')
              or f.codigo
                   ~ ('\y(send|public_send|__send__'
                      || '|method)\s*\(?\s*(?!['
@@ -992,9 +994,8 @@ begin
              or f.codigo ~ '&\s*\{\s*\$[a-z_]'
              or f.codigo ~ '\$\$[a-z_]\w*\s*\('
              or f.codigo
-                  ~ ('(^|[;{' || chr(10)
-                     || '])\s*fork\s*(;|\(|'
-                     || chr(10) || '|$)')
+                  ~ ('(^|[^$a-z0-9_])fork\s*(;|\(|\)|'
+                     || chr(10) || '|$|\s+(or|and)\y)')
            )
          )
          or (
@@ -1002,9 +1003,9 @@ begin
            and (
              f.codigo
                ~ ('\ygetattr\s*\(\s*(os|subprocess|pty'
-                  || '|__builtins__|builtins)\y')
+                  || '|__builtins__|builtins|sys)\y')
              or f.codigo
-                  ~ '\yvars\s*\(\s*(os|subprocess|pty)\y'
+                  ~ '\yvars\s*\(\s*(os|subprocess|pty|sys)\y'
              or f.codigo ~ '\yglobals\s*\(\s*\)\s*\['
              or f.codigo ~ '(^|[^.a-z0-9_])compile\s*\('
              or f.codigo ~ '\y(__builtins__|builtins)\s*\['
@@ -1014,7 +1015,7 @@ begin
              or f.codigo ~ '\yctypes\y'
              or f.codigo
                   ~ ('\y(os|subprocess|pty|__builtins__'
-                     || '|builtins)\s*\.\s*(__dict__\s*\['
+                     || '|builtins|sys)\s*\.\s*(__dict__\s*\['
                      || '|__getattribute__\s*\()')
              or f.codigo
                   ~ ('\y(pty\s*\.\s*fork|runpy'
@@ -1024,7 +1025,11 @@ begin
              or f.codigo ~ '\ysys\s*\.\s*modules\y'
              or f.codigo
                   ~ '\yoperator\s*\.\s*'
-                    || '(attrgetter|methodcaller)\s*\('
+                    || '(attrgetter|methodcaller|call)\s*\('
+             or f.codigo
+                  ~ ('\y(globals|locals|vars)\s*\(\s*\)'
+                     || '\s*\.\s*get\s*\(')
+             or f.codigo ~ '\yexec_module\s*\('
              or f.codigo
                   ~ '\y(pickle|marshal)\s*\.\s*loads\s*\('
              or f.codigo
@@ -1056,7 +1061,7 @@ begin
                   ~ '\yconstruct\s*\(\s*(eval|function)\y'
              or f.codigo
                   ~ ('\ywebassembly\s*\.\s*'
-                     || '(compile|instantiate)\s*\(')
+                     || '(compile|instantiate|module|instance)\y')
              or f.codigo
                   ~ ('\(\s*([a-z0-9_.$]+\s*,\s*)?'
                      || '(eval|function)\s*\)\s*\(')
@@ -1074,6 +1079,15 @@ begin
              or f.codigo
                   ~ ('\yreflect\s*\.\s*get\s*\(\s*'
                      || 'this\y')
+             or f.codigo ~ '\[\s*(eval|function)\s*\]'
+             or f.codigo
+                  ~ '\{\s*[a-z_]\w*\s*:\s*eval\y'
+             or f.corpo_bruto
+                  ~ '\[\s*[''"]constructor[''"]\s*\]\s*\('
+             or f.codigo
+                  ~ ('\y(object\s*\.\s*(values|entries|keys)'
+                     || '|reflect\s*\.\s*ownkeys)'
+                     || '\s*\(\s*(globalthis|this)\y')
            )
          )
          or (
@@ -1120,6 +1134,28 @@ begin
                   ~ ('\ydict\s+for\y[^;' || chr(10)
                      || ']*\s\$[a-z_]\w*\s*(;|'
                      || chr(10) || '|$)')
+             or f.codigo
+                  ~ ('(^|[;[' || chr(10)
+                     || '{])\s*(::)?(coroutine|fileevent|lmap)'
+                     || '\y[^;' || chr(10)
+                     || ']*\s\$[a-z_]\w*\s*(;|'
+                     || chr(10) || '|$)')
+             or f.codigo
+                  ~ ('\ytry\y[^;' || chr(10)
+                     || ']*\y(finally|on\s+[a-z_]+)'
+                     || '\s+\$[a-z_]')
+             or f.codigo
+                  ~ ('\ytrace\s+add\y[^;' || chr(10)
+                     || ']*\s\$[a-z_]\w*\s*(;|'
+                     || chr(10) || '|$)')
+             or f.codigo
+                  ~ '\yinterp\s+(invokehidden|alias)\y'
+             or f.codigo ~ '\$\w+\s+invokehidden\y'
+             or f.codigo
+                  ~ ('\ydict\s+(map|filter|with|update)'
+                     || '\y[^;' || chr(10)
+                     || ']*\s\$[a-z_]\w*\s*(;|'
+                     || chr(10) || '|$)')
            )
          )
          or (
@@ -1146,6 +1182,11 @@ begin
                      || '|source|library|require'
                      || '|dyn\.load|sys\.source|eval'
                      || '|parse)[''"]')
+             or f.codigo ~ '\.\s*(c|fortran)\s*\('
+             or f.codigo
+                  ~ '\yeval\s*\.\s*(parent|global)\s*\('
+             or f.codigo
+                  ~ '\y(unserialize|readrds|getanywhere)\s*\('
            )
          )
          or (
@@ -1163,7 +1204,8 @@ begin
                   ~ ('\ydebug\s*\.\s*(getregistry'
                      || '|getinfo|getupvalue|setupvalue'
                      || '|sethook|getmetatable'
-                     || '|setmetatable)\s*\(')
+                     || '|setmetatable|getlocal|setlocal)'
+                     || '\s*\(')
              or f.codigo
                   ~ '\yrawget\s*\(\s*(_g|_env)\y'
              or f.codigo ~ '\y(_g|_env)\s*\['
@@ -1172,7 +1214,11 @@ begin
                      || '(_g|_env)\y')
              or f.codigo
                   ~ ('\ypackage\s*\.\s*'
-                     || '(loaded|preload)\s*\[')
+                     || '(loaded|preload|searchers|loaders)'
+                     || '\s*\[')
+             or f.codigo
+                  ~ ('\yrawget\s*\(\s*package\s*\.\s*'
+                     || '(loaded|preload|searchers|loaders)\y')
            )
          )
          or (

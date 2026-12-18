@@ -824,6 +824,51 @@ de migração aditiva; nenhuma conta, bucket, chave ou
 agendamento novo. Parcial nomeada preservada,
 pendência dono Samuel inalterada.
 
+Sétima revisão corretora do PR #800 (rodada watchdog das
+18:20 de 2026-12-18, drenagem sob teto WIP de Samuel,
+sincronizada em união sem reversão sobre a main atual
+pós-#796, com o `.gitleaksignore` da main como está —
+os 10 fingerprints exatos dos falsos positivos
+cross-branch agora na main — e frequência em união de
+ids únicos; HEAD despachada CI 20/22 verdes, só
+`qualidade`/`ci-required` vermelhos pelo gitleaks
+cross-branch `leaks found: 10`, 0 comentários/reviews,
+etiqueta `precisa do Samuel` mantida): sondagem
+limitada de variantes do mesmo mecanismo só com
+sintético reproduziu escapes da HEAD despachada e
+fechou na mesma migração fail-closed —
+`instance_eval`/`class_eval`/`spawn` com literal e
+`Module`/`Class.const_get` do PL/Ruby; `fork` após
+atribuição/`return` do PL/Perl;
+`os.posix_spawn`, `globals()`/`locals().get`,
+`vars(sys)`/`getattr(sys, ...)`/`sys.__dict__`,
+`exec_module` e `operator.call` do PL/Python;
+`[eval]`/`[Function]`/`{f: eval}` como valor,
+`fn['constructor'](...)`, `Object.values(globalThis)`/
+`Reflect.ownKeys(globalThis)` e
+`WebAssembly.Module` do PL/V8; corpo em variável em
+`coroutine`/`try ... finally`/`fileevent`/
+`trace add`/`dict map`/`lmap` e
+`interp invokehidden` do PL/Tcl; `.C`/`.Fortran`,
+`eval.parent`, `unserialize`/`readRDS`/
+`getAnywhere` do PL/R; `package.searchers`/`loaders`,
+`rawget(package.loaded, ...)` e
+`debug.getlocal`/`setlocal` do Lua — sem
+sobre-bloquear literal comum, `obj.const_get`,
+variável `$fork`, chave `fork =>`, `sys.version`,
+`globals().keys()`, função comum em array/objeto,
+`constructor.name` por colchetes sem chamada,
+`Object.values(obj)`, `WebAssembly.validate`, corpo
+entre chaves do PL/Tcl, `interp exists`, `c(...)`,
+`serialize`/`saveRDS` nem `package.path` (41
+variantes novas recusadas, 24 legítimas novas
+aceitas). Declaração de reuso da revisão:
+reaproveitados migração, espelho sintético e contrato
+textual do produtor e das revisões anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto
