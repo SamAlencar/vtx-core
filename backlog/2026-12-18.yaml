@@ -155,7 +155,8 @@ tarefas:
       arquivo de testes. Parcial nomeada, pendências com
       Samuel inalteradas.
       Revisão independente (rodada das 04:05): sincronização
-      em união sem reversão sobre a main do merge do PR #764
+      em união sem reversão sobre a main dos merges dos
+      PRs #764 e #755
       e variantes do mesmo mecanismo fechadas no mesmo
       validador — flag genérica sem valor com valor
       (nosuid=x, sync=x, relatime=x, seclabel=x), caixa alta

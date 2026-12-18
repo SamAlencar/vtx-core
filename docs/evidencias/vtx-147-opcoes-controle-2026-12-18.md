@@ -73,9 +73,9 @@ fixture usa mountinfo, caminho, usuário ou conteúdo real.
 - Frequência: registros do produtor
   (`2026-12-18-vtx-147-produtor-opcoes-controle`) e do revisor
   (`2026-12-18-vtx-147-revisor-768`) em
-  `registro/frequencia-acesso/2026-12.jsonl`, 303 registros com IDs
-  únicos (união com a main do merge do PR #764 e registro
-deste revisor). Registra arquivos consultados ou reutilizados, não
+  `registro/frequencia-acesso/2026-12.jsonl`, 308 registros com IDs
+  únicos (união com a main dos merges dos PRs #764/#755 e
+  registro deste revisor). Registra arquivos consultados ou reutilizados, não
   usuários nem tráfego.
 - Guia `knowledge/seguranca/sandbox-codigo-ia.md` (§4) e INDEX
   atualizados com a regra.
@@ -93,8 +93,8 @@ segundo validador foi criado. Não foi copiado código externo.
 
 ## Revisão independente (rodada das 04:05)
 
-Sincronização em união sem reversão sobre a main
-`134368aadbb5f48c788e1dca3baee7e7f85a1935` (merge do PR #764):
+Sincronização em união sem reversão sobre a main dos
+merges dos PRs #764 e #755:
 mestre só com a linha da VTX-147 sobre a main nova, diário com a
 entrada da VTX-250 da main preservada, frequência em união e
 arquivos da main (evidência, documento e teste da VTX-250) sem
