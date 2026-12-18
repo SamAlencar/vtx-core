@@ -114,7 +114,7 @@ _CARTAO_CANDIDATO = re.compile(r"\b\d(?:[ .-]?\d){12,18}\b")
 # IPv4 com octetos válidos; versão de três partes não casa.
 _IPV4_CANDIDATO = re.compile(r"\b(?:\d{1,3}\s*\.\s*){3}\d{1,3}\b")
 # IPv6 (com :: ou grupo com letra a-f, para não sobrebloquear hora).
-_IPV6_CANDIDATO = re.compile(r"\b(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}\b", re.I)
+_IPV6_CANDIDATO = re.compile(r"\b(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}\b", re.IGNORECASE)
 
 
 def _digito_valido(digitos, pesos):
@@ -157,7 +157,7 @@ def _nota_tem_cartao_ou_ipv4(texto):
     ):
         return True
     return any(
-        "::" in candidato or re.search(r"[a-f]", candidato, re.I)
+        "::" in candidato or re.search(r"[a-f]", candidato, re.IGNORECASE)
         for candidato in _IPV6_CANDIDATO.findall(texto)
     )
 REPOSITORIOS = {"SamAlencar/4medco-med-hub", "SamAlencar/plataforma-projetos"}

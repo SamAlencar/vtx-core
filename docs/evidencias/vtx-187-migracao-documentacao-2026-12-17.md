@@ -546,7 +546,7 @@ O PR #765 (fingerprints exatos dos dois falsos positivos de gitleaks
 originados neste PR, sem afrouxar regra) foi mesclado na main
 `09302672` durante esta revisão. Esta branch foi sincronizada em
 união sem reversão sobre essa main (frequência inclusive) e, como o
-#765 pediu, a grafia das duas linhas-fonte foi trocada: o SHA público
+O PR #765 pediu, a grafia das duas linhas-fonte foi trocada: o SHA público
 não é mais citado logo após a palavra API e o valor sintético do
 teste é montado em tempo de execução, para commit futuro não gerar
 fingerprint novo. Nenhum valor suspeito é reproduzido aqui.
