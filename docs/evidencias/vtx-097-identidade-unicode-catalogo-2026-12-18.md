@@ -221,3 +221,34 @@ Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
 real e decisão continuar/pivotar antes de cliente ou repositório
 real. Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa; só sintético.
+
+## Revisão corretora final do PR #757 (2026-12-18)
+
+Revisor corretor independente na HEAD
+`3b1c3761a195814c247f59cb058cc2dc6f8b1426` sobre a main antiga
+`c73e69ee980ff939655751236f98eaf789fcec2f`: CI integral 22/22 verde
+nessa HEAD exata, 0 comentários e 0 reviews (sem veredito prévio
+para duplicar), etiqueta `precisa do Samuel` presente e parcial
+nomeada `em andamento` preservada. O acompanhamento PR #29 já está
+mesclado e o follow-up nomeado PR #30 daquele repositório segue
+aguardando revisão independente de outro revisor, sem toque neste
+PR.
+
+Sincronização em união sem reversão sobre a main atual
+`134368aadbb5f48c788e1dca3baee7e7f85a1935` (merge do PR #764):
+mestre só a nota da VTX-097 sobre a main nova (nota da VTX-250 da
+main preservada), diário uma entrada `em andamento` da VTX-097 ao
+lado da entrada da VTX-250, frequência em união com ids únicos
+(incluindo registro deste revisor) e arquivos da main pós-#764 sem
+reversão; ROADMAP fora do diff (status e dependência não mudam,
+paridade no gate qualidade). Aguardando CI integral verde na HEAD
+final exata, veredito citando a HEAD e merge com `merged=true`, sem
+auto-merge nem bypass. Reuso: mesmo gerador do
+`vtx-acompanhamento`, fixture sintética, biblioteca canônica
+`backlog_lib`, evidência/INDEX e workflows existentes; nenhum
+serviço, dependência ou dado novo. Ruff indisponível local
+declarado; o CI integral na HEAD final exata é a evidência.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
+real e decisão continuar/pivotar antes de cliente ou repositório
+real. Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa; só sintético.

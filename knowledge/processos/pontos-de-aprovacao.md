@@ -61,6 +61,24 @@ nenhuma alteração administrativa:
   aprovações como booleano), além de varrer documento e evidências
   contra reivindicação de portão ou de conclusão que o estado vivo
   não sustenta, sem sobrebloquear a prosa negada.
+  Variantes na rodada watchdog das 01:20 de 18/12/2026, sobre a
+  `main` `0808ffa4`, sincronizado em união sobre a `main`
+  `5497da97`, reverificadas somente-leitura com as mesmas
+  lacunas: negação ampla legitimando afirmação seguinte, sinônimos
+  declarativos dos dois sentidos, valores por extenso, homóglifo e
+  marcação escondendo a reivindicação e chave duplicada no JSON do
+  retrato passavam; o mesmo contrato recusa as variantes, lê o
+  retrato com JSON estrito e confere o diário de 2026-12-18, com
+  evidência em
+  `docs/evidencias/vtx-250-variantes-contrato-2026-12-18.md`.
+  Continuidade da revisão na rodada das 02:35 do mesmo dia,
+  sincronizada em união sobre a `main` atual e reverificada
+  somente-leitura com as mesmas lacunas: status dado como
+  concluído, valor depois de "vale"/"fixado em", merge automático,
+  administrador no singular, bypass para administradores, ruleset
+  em modo evaluate e negação antes de travessão/barra/parêntese
+  também recusam no mesmo contrato, com o lote contraditório
+  inteiro conferido por asserção.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a
