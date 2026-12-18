@@ -158,6 +158,11 @@ tarefas:
       evidência com declaração de reuso e frequência registradas;
       parcial nomeada aguardando preservada, trava não ativada,
       pendência do Samuel (A2 com VTX-250/VTX-227) inalterada.
+      Ressincronização em união sem reversão sobre a main
+      pós-#767 (c0fd82dc): entrada da VTX-081, mestre e
+      frequência do #767 preservados; comentário 7834544421 do
+      revisor dedicado do ChatGPT na HEAD despachada reconciliado
+      sem achado bloqueante, sem duplicar veredito.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -411,3 +416,25 @@ tarefas:
       parcial nomeada preservada, pendência A2 do Samuel
       inalterada; sem custo, publicação, segredo, dado real ou
       mudança administrativa.
+  - id: VTX-081
+    titulo: "Skills: receitas curtas que usam o arsenal de scripts"
+    area: "Integração Cursor"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Follow-up em 2026-12-18 após incorporação do PR #751.
+      Produtor registrou inspeção estática e matriz de sondagens
+      sintéticas como não executada; revisor independente executou
+      a matriz (comentários/escapes CSS, entidades HTML e grafias
+      XML/meta/SMIL) e fechou comentário CSS entre os tokens do
+      destino (url/**/(, u/**/rl(, @/**/import, image/**/set e
+      comentário não fechado), com regressões sintéticas sem
+      sobrebloquear title/data-, style sem destino nem none;
+      demais itens já falhavam fechado. Contrato 8/8 local em
+      árvore simulada, ruff indisponível local declarado.
+      Evidência docs/evidencias/vtx-081-followup-superficies-2026-12-18.md.
+      ROADMAP sem mudança de status/título/entregável e sem
+      edição manual. Parcial nomeada preservada: receitas
+      VTX-078/079/080 somente após coleta VTX-076, até
+      2027-01-13. Sem custo, publicação externa, segredos, dados
+      reais/pessoais ou mudança administrativa; só sintético.

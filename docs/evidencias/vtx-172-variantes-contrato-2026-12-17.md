@@ -518,6 +518,17 @@ depois, evidência de recusa/aceite — nada ativado. Sem A2 executado,
 custo, publicação, segredo, dado real/pessoal ou mudança
 administrativa; só sintético.
 
+Ressincronização em união sem reversão sobre a main pós-#767
+(`c0fd82dc`, merge do PR #767/VTX-081): entrada e linha da VTX-081 no
+diário/mestre, evidência e teste da VTX-081 e frequência em união
+(314 registros, ids únicos) preservados; ROADMAP fora do diff
+(status inalterado, paridade no gate qualidade). Comentário
+7834544421 do revisor dedicado 1 do ChatGPT na HEAD despachada
+`f63ffab9` (aprovável como parcial nomeada, sem achado bloqueante)
+reconciliado com esta revisão independente, sem duplicar veredito na
+HEAD final. Pendência nomeada inalterada, dono Samuel (A2 com
+VTX-250/VTX-227); nada ativado.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
