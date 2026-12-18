@@ -477,3 +477,18 @@ Parcial nomeada e pendências de Samuel inalteradas: B-09, intenção
 individual dos quatro repositórios, credencial de leitura para
 alertas (403 segue lacuna, nunca zero) e escopo de logs/artefatos.
 ROADMAP fora do diff, paridade pelo gate qualidade.
+
+Revisão corretora (PR #798, rodada 09:50): sincronização em
+união sem reversão sobre a `main` pós-#790 e sondagem limitada
+só sintética fecharam no mesmo auditor, sem duplicar achado,
+rotação de ambiente/backup/letra única/encadeada, código com
+qualificador em qualquer posição, `Digest` com separador
+`/`/`#`/`+`/`:` colado, chave composta com separador fraco
+`~`/`*`/`+`/`#`/`@`, cabeçalho privado com `+`/`/`/`~`/`::` e 3+
+hífens, colchete opcional e comentário `/** */`/HTML/`--`/após o
+operador na concatenação, sem sobrebloquear
+`public_keys`/`primary_key_a`/`host~key`/cabeçalho
+público/`codigo_de_barras`/`status_code`/prosa (30 positivos
+exatamente um achado, 33 controles negativos; 46 testes no
+arquivo). Parcial nomeada e pendências de Samuel inalteradas,
+incluindo alertas 403 como lacuna, nunca zero.

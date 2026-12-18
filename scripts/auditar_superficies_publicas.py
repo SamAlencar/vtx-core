@@ -77,8 +77,12 @@ PADROES = {
         # Separador ponto/hifen e a mesma grafia do cabecalho
         # (BEGIN-PRIVATE-KEY, BEGIN.OPENSSH.PRIVATE.KEY; produtor
         # rodada 09:50). BEGIN PUBLIC KEY segue livre.
-        r"(?i)-----BEGIN[\s_.-]+[A-Z\s_.-]*PRIVATE[\s_.-]KEY"
-        r"(?:[\s_.-]BLOCK)?-----"
+        # Separador +/~/: e 3+ hifens sao a mesma grafia
+        # (BEGIN+PRIVATE+KEY, BEGIN/PRIVATE/KEY,
+        # BEGIN::PRIVATE::KEY; revisor PR #798). BEGIN PUBLIC
+        # KEY segue livre porque PRIVATE e exigido.
+        r"(?i)-{3,}BEGIN[\s_.+/~:-]+[A-Z\s_.+/~:-]*PRIVATE"
+        r"[\s_.+/~:-]+KEY(?:[\s_.+/~:-]+BLOCK)?-{3,}"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -150,8 +154,13 @@ ATRIBUICAO = re.compile(
      |\s+(?:--?|\.\.\.)\s+|\s+)
     ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
         |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
-      (?:[ \t]*(?:/\*[^*]*\*/|//[^\n]*\n|\#[^\n]*\n)?[ \t]*\\?\s*
-         (?:\+|\|\||\.)?\s*(?:/\*[^*]*\*/\s*)?
+      (?:[ \t]*(?:/\*(?:[^*]|\*(?!/))*\*/
+                    |<!--(?:[^-]|-(?!->))*-->
+                    |//[^\n]*\n|\#[^\n]*\n|--[^\n]*\n)?
+         [ \t]*\\?\s*(?:\+|\|\||\.)?\s*
+         (?:(?:/\*(?:[^*]|\*(?!/))*\*/
+              |<!--(?:[^-]|-(?!->))*-->
+              |//[^\n]*\n|\#[^\n]*\n|--[^\n]*\n)\s*)?
          (?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`))*
     | \S+ )
     """
@@ -463,7 +472,11 @@ def _chave_de_segredo(chave: str) -> bool:
         return True
     # Codigo de autenticacao (auth_code, verification_code,
     # access_code, mfa_code) e credencial; code sozinho e generico.
-    if segmentos[-1] in {"code", "codigo"} and any(
+    # Codigo com qualificador em qualquer posicao e a mesma
+    # credencial (codigos_de_recuperacao, recovery_codes;
+    # codigo_de_barras/status_code seguem genericos porque o
+    # qualificador nao e de credencial; revisor PR #798).
+    if any(seg in {"code", "codigo"} for seg in segmentos) and any(
         seg in {"auth", "verification", "verificacao", "access",
                 "acesso", "mfa", "otp", "totp", "security", "seguranca",
                 "recovery", "recuperacao", "backup", "login", "pin",
@@ -476,7 +489,7 @@ def _chave_de_segredo(chave: str) -> bool:
                 # pass_code e o mesmo passcode segmentado (revisor
                 # rodada 09:50).
                 "pass", "time"}
-        for seg in segmentos[:-1]
+        for seg in segmentos
     ):
         return True
     # pass qualificado (db_pass, admin_pass) e a senha abreviada;
@@ -502,20 +515,30 @@ def _chave_de_segredo(chave: str) -> bool:
     # (api_key_1, api_key_v2, private_key_old, signing_key_2026);
     # key_1/primary_key_1/verification_key_1 seguem livres
     # (produtor rodada 09:50).
-    return (
-        len(segmentos) >= 3
-        and segmentos[-2] == "key"
-        and segmentos[-3] in _QUALIFICADORES_KEY
-        and (
-            segmentos_brutos[-1].isdigit()
-            or re.fullmatch(r"v\d+", segmentos_brutos[-1]) is not None
-            or segmentos[-1] in {
-                "old", "new", "primary", "secondary", "previous",
-                "current", "next", "antiga", "nova", "atual",
-                "anterior",
-            }
-        )
-    )
+    # Sufixo de ambiente/backup/letra unica e rotacao encadeada
+    # sao a mesma chave (api_key_backup, api_key_prod,
+    # api_key_live, api_key_a, api_key_v2_old; revisor PR #798).
+    _rotacao = {
+        "old", "new", "primary", "secondary", "previous",
+        "current", "next", "antiga", "nova", "atual", "anterior",
+        "backup", "prod", "production", "live", "dev", "test",
+        "staging", "homologacao", "producao",
+    }
+    for i in range(len(segmentos) - 2):
+        if segmentos[i] in _QUALIFICADORES_KEY and (
+            segmentos[i + 1] == "key"
+        ):
+            resto = segmentos[i + 2:]
+            resto_bruto = segmentos_brutos[i + 2:]
+            if resto and all(
+                seg in _rotacao
+                or (len(seg) == 1 and seg.isalpha())
+                or bruto.isdigit()
+                or re.fullmatch(r"v\d+", bruto) is not None
+                for seg, bruto in zip(resto, resto_bruto)
+            ):
+                return True
+    return False
 
 
 def _chave_metadado_de_segredo(chave: str) -> bool:
@@ -891,7 +914,9 @@ def contar_padroes(texto: str) -> dict[str, int]:
             # Separador ;/|/& colado entre parametros e o mesmo
             # Digest (username=exemplo;response=valor; produtor
             # rodada 09:50).
-            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?[\s,;|&]"
+            # Separador /#/+/: colado e o mesmo Digest
+            # (username=exemplo/response=valor; revisor PR #798).
+            r"(?i)\bauthorization\s*:\s*digest\b[^\n]*?[\s,;|&/+#:]"
             r"response\s*=\s*\"?([^\"\s,]+)",
             texto,
         )
@@ -916,9 +941,10 @@ def contar_padroes(texto: str) -> dict[str, int]:
     for _m in re.finditer(
         r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\(\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
-        r"|[A-Za-z_][A-Za-z0-9_.]*\[\s*[\"']"
+        r"|[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
         # Encadeamento opcional e a mesma referencia
+        # (config?.['api_key'] ?? literal; revisor PR #798).
         # (config?.api_key ?? literal; produtor rodada 09:50).
         r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
         r"([A-Za-z][A-Za-z0-9_.-]*))"
@@ -974,7 +1000,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # : referencia) sao a mesma atribuicao; referencia sem literal
     # segue livre (revisor rodada 09:50).
     for _m in re.finditer(
-        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*\[\s*[\"']"
+        r"(?i)(?:[A-Za-z_][A-Za-z0-9_.]*(?:\?\.)?\[\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
         r"|(?:[A-Za-z_][A-Za-z0-9_]*\??\.)+"
         r"([A-Za-z][A-Za-z0-9_.-]*)"
@@ -1026,14 +1052,20 @@ def contar_padroes(texto: str) -> dict[str, int]:
     # segmento qualificador e segundo generico, sem duplicar
     # x|token/secret|token nem host|key/public·key (produtor
     # rodada 09:50).
-    atribuicoes += re.findall(
-        r"(?i)\b((?:api|private|access|signing|client|secret|auth"
-        r"|backup|recovery|seed|db|admin|master|encryption|session"
-        r"|tls|ssl|cert|wallet|keystore|vault)"
-        r"[·•|:;](?:key|keys|code|codes|phrase|phrases|pass|passes))"
-        r"\s*[:=]\s*(\S+)",
-        texto,
-    )
+    # Separador fraco ~/\*/+/#/@ e a mesma chave composta
+    # (api~key=, backup~codes=, db~pass=; revisor PR #798).
+    atribuicoes += [
+        (re.sub(r"[·•|:;~*+#@]", "_", chave), valor)
+        for chave, valor in re.findall(
+            r"(?i)\b((?:api|private|access|signing|client|secret|auth"
+            r"|backup|recovery|seed|db|admin|master|encryption|session"
+            r"|tls|ssl|cert|wallet|keystore|vault)"
+            r"[·•|:;~*+#@](?:key|keys|code|codes|phrase|phrases"
+            r"|pass|passes))"
+            r"\s*[:=]\s*(\S+)",
+            texto,
+        )
+    ]
     # Chave comecando por digito (2fa_code) nao casa a atribuicao
     # comum, cuja chave comeca por letra para numero de linha nao
     # engolir a chave seguinte (produtor).

@@ -77,3 +77,40 @@ ambiente sem valor.
 - Sem A2 executada, custo, publicação, segredo, dado real ou
   pessoal nem mudança administrativa; só sintético. Produtor não
   revisa nem mescla o próprio PR.
+
+## Correção do revisor independente (PR #798)
+
+HEAD despachada `e2ef03ca213da63718f447c4985cca655ea1d70a`, CI
+22/22 verde, 0 comentários/reviews e etiqueta `precisa do Samuel`
+reconfirmados pela API; `main` havia avançado para
+`52143742a758e62215da86b4c5b40d55e3471b6c` (merge do PR #790),
+sincronizada em união sem reversão (arquivos/modos preservados,
+auditor 100755, mestre só a nota da VTX-302, diário uma entrada
+`em andamento`, frequência em união com ids únicos, ROADMAP fora
+do diff/paridade no gate qualidade). Sondagem limitada de
+variantes do mesmo mecanismo, só com sintético, reproduziu
+escapes da HEAD despachada e fechou no mesmo auditor sem
+duplicar achado: rotação de ambiente/backup/letra única e
+encadeada (`api_key_backup`, `api_key_prod`, `api_key_live`,
+`api_key_a`, `api_key_v2_old`), código com qualificador em
+qualquer posição (`codigos_de_recuperacao`), `Digest` com
+separador `/`/`#`/`+`/`:` colado, chave composta com separador
+fraco `~`/`*`/`+`/`#`/`@`, cabeçalho privado com `+`/`/`/`~`/`::`
+e 3+ hífens, colchete opcional (`config?.['api_key'] ?? literal`)
+e comentário `/** */`, HTML, `--` ou após o operador entre
+fragmentos da concatenação, sem sobrebloquear
+`public_keys`/`verification_keys`/`primary_keys`, contagem,
+`primary_key_a`/`verification_key_backup`, `host~key`, cabeçalho
+público com `+`, referência de host/pública, `codigo_de_barras`,
+`status_code`/`error_code`, prosa nem placeholder (regressão nova
+30 positivos exatamente um achado, 33 controles negativos;
+suíte do arquivo 46/46 local em árvore simulada, `py_compile`
+ok, ruff indisponível local declarado, lint no CI). Declaração
+de reuso do revisor: reaproveitados e úteis o auditor, o
+contrato sintético, esta evidência, o relatório, mestre/diário,
+INDEX e o esquema do registro de frequência; nenhum arquivo novo
+além dos já no pacote; lacuna procurada e não achada além das
+variantes acima. Parcial nomeada e pendências de Samuel
+inalteradas (403 segue lacuna, nunca zero); sem A2 executada,
+custo, publicação, segredo, dado real ou pessoal nem mudança
+administrativa; só sintético.

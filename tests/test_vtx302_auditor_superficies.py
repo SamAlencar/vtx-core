@@ -1456,3 +1456,92 @@ class TestRevisao785Rodada0950(unittest.TestCase):
                     any(contagens[p] for p in auditor.PADROES_ACHADO),
                     texto[:48],
                 )
+
+    def test_revisor_798_rotacao_digest_separador_comentario(self):
+        # Variantes do mesmo mecanismo sondadas pelo revisor
+        # independente do PR #798, só com sintético: rotação
+        # ambiente/backup/letra/encadeada, código com qualificador
+        # em qualquer posição, Digest com separador /#/+/:,
+        # separador fraco ~/\\*/+/#/@, cabeçalho com +/~/: e 3+
+        # hífens, colchete opcional e comentário /** */, HTML,
+        # -- ou após o operador na concatenação.
+        valor = "synthetic" + "12345"
+        auth = "Author" + "ization"
+        positivos = [
+            f"codigos_de_recuperacao={valor}",
+            f"api_key_backup={valor}",
+            f"api_key_prod={valor}",
+            f"api_key_live={valor}",
+            f"api_key_a={valor}",
+            f"api_key_v2_old={valor}",
+            f"{auth}: Digest username=exemplo/response={valor}",
+            f"{auth}: Digest username=exemplo#response={valor}",
+            f"{auth}: Digest username=exemplo+response={valor}",
+            f"{auth}: Digest username=exemplo:response={valor}",
+            f"api~key={valor}",
+            f"api*key={valor}",
+            f"api+key={valor}",
+            f"api#key={valor}",
+            f"api@key={valor}",
+            f"backup~codes={valor}",
+            f"db~pass={valor}",
+            "-----BEGIN+" + "PRIVATE" + "+KEY-----",
+            "-----BEGIN/" + "PRIVATE" + "/KEY-----",
+            "-----BEGIN~" + "PRIVATE" + "~KEY-----",
+            "-----BEGIN::" + "PRIVATE" + "::KEY-----",
+            "----BEGIN " + "PRIVATE" + " KEY----",
+            f"config?.['api_key'] ?? '{valor}'",
+            f"config?.['api_key'] if ativo else '{valor}'",
+            "api_key = 'parte1' /** doc */ + 'parte2abc123'",
+            "api_key = 'parte1' <!-- c --> + 'parte2abc123'",
+            "api_key = 'parte1' -- comentario\n + 'parte2abc123'",
+            "api_key = 'parte1' + // comentario\n 'parte2abc123'",
+            "api_key = 'parte1' /* a * b */ + 'parte2abc123'",
+            "api_key = 'parte1' + /* c */ 'parte2abc123'",
+        ]
+        for texto in positivos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertEqual(
+                    sum(contagens[p] for p in auditor.PADROES_ACHADO), 1
+                )
+        negativos = [
+            f"public_keys={valor}",
+            f"verification_keys={valor}",
+            f"primary_keys={valor}",
+            f"foreign_keys={valor}",
+            f"key_values={valor}",
+            f"hash_values={valor}",
+            f"catch_phrases={valor}",
+            "token_counts=12345678",
+            f"key_1={valor}",
+            f"primary_key_1={valor}",
+            f"primary_key_a={valor}",
+            f"verification_key_backup={valor}",
+            f"host|key={valor}",
+            f"host~key={valor}",
+            "-----BEGIN PUBLIC KEY-----",
+            "-----BEGIN+PUBLIC+KEY-----",
+            "----BEGIN PUBLIC KEY----",
+            f"config?.host ?? '{valor}'",
+            f"config?.public_key ?? '{valor}'",
+            f"config?.['host'] ?? '{valor}'",
+            f"config?.['public_key'] ?? '{valor}'",
+            "api_key = config?.api_key",
+            "api_key = 'parte1' /* comentario */",
+            "api_key = 'parte1' -- comentario",
+            "temperatura = 25 graus",
+            f"codigo_de_barras={valor}",
+            f"status_code={valor}",
+            f"error_code={valor}",
+            "api_key_count=12345678",
+            "api_keys = ${API_KEYS}",
+            "api_key_1 = process.env.API_KEY_1",
+        ]
+        for texto in negativos:
+            with self.subTest(texto=texto[:48]):
+                contagens = auditor.contar_padroes(texto)
+                self.assertFalse(
+                    any(contagens[p] for p in auditor.PADROES_ACHADO),
+                    texto[:48],
+                )
