@@ -455,6 +455,43 @@ tarefas:
       diff/paridade no gate qualidade. Parcial nomeada,
       pendências com Samuel inalteradas: imagem aprovada,
       agente real e runtime VTX-279.
+      Follow-up produtor rodada das 08:05 sobre a main
+      090ecc29 pós-#776 (sem PR aberto da tarefa
+      reconfirmado): domínio de valor das chaves livres
+      nomeadas no PR #776 reproduzido só com sintético
+      (cache_strategy=x, threads=x, type=x, hash=x, caixa
+      alta no valor, forma de flag sem valor e demais do
+      mesmo mecanismo sb=x/resize=x/tz=x/iocharset=x) e
+      fechado no mesmo opcoes_validas() fail-closed, sem
+      sobrebloquear valor legítimo
+      (cache_strategy=readaround, threads=percpu,
+      hash=siphash, type=9p, tz=UTC, resize=50%) nem o
+      mountinfo real. Regressões sintéticas (20 forjadas
+      novas recusadas, 5 legítimas novas aceitas; suíte
+      16/16 local em árvore simulada, ruff indisponível
+      local declarado, suíte completa não rodou local),
+      evidência
+      docs/evidencias/vtx-147-dominio-valor-livre-2026-12-18.md
+      com declaração de reuso, guia §4, INDEX, mestre só
+      a nota da VTX-147 e frequência em união (373
+      registros, IDs únicos); ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279. Produtor não revisa
+      nem mescla o próprio PR. Correção do revisor
+      independente rodada das 08:05: CI vermelho
+      lint-python (RUF021) e escapes do mesmo mecanismo
+      reproduzidos só com sintético (mountvers=x, addr=x,
+      afid=x/cruid=x/creator=x e forma de flag de
+      lowerdir/workdir/subvol) fechados no
+      mesmo opcoes_validas() fail-closed, sem
+      sobrebloquear mountvers=3, addr=192.0.2.1,
+      lowerdir=/a:/b nem o mountinfo real; regressões
+      sintéticas novas (11 forjadas, 3 legítimas),
+      evidência e guia atualizados, frequência do revisor
+      em união (374 registros, IDs únicos). Parcial
+      nomeada preservada, pendências de Samuel
+      inalteradas.
 
 
   - id: VTX-162
@@ -686,6 +723,27 @@ tarefas:
       sobre a main do merge do PR #765 (fingerprints gitleaks),
       grafia das duas linhas-fonte trocada e variantes sintéticas
       restantes da nota do manifesto fechadas no mesmo contrato;
+      parcial nomeada e bloqueio de Samuel inalterados.
+      Follow-up do produtor (rodada watchdog 2026-12-18 06:50, main
+      5b9dd48a, sem PR aberto da tarefa): variantes sintéticas da
+      nota livre do manifesto fechadas no mesmo contrato sem
+      sobrebloquear nota legítima, evidência com declaração de
+      reuso e frequência do produtor. Parcial nomeada mantida, em
+      andamento: 23 internos só com destino privado ou autorização
+      expressa de Samuel; nada copiado, removido ou publicado.
+      Revisão corretora independente do PR #773 fechou variantes
+      sintéticas restantes da nota no mesmo contrato sem
+      sobrebloquear nota legítima; parcial nomeada e bloqueio de
+      Samuel inalterados.
+      Segunda revisão corretora do PR #773 (rodada 07:20) fechou
+      variantes sintéticas restantes da nota (pontuação de qualquer
+      alfabeto, separadores simbólicos, palavras-chave compostas,
+      documento/cartão/MAC com separador novo) sem sobrebloquear nota
+      legítima; parcial nomeada e bloqueio de Samuel inalterados.
+      Terceira revisão corretora do PR #773 (rodada 08:05) fechou
+      variantes sintéticas restantes da nota (AKID/LTAI, tan, Digest
+      sem Authorization, authenticator, pix, service_account, codigo
+      numérico, separadores < [ {) sem sobrebloquear nota legítima;
       parcial nomeada e bloqueio de Samuel inalterados.
 
   - id: VTX-302
@@ -1293,6 +1351,33 @@ tarefas:
       sanitizada. Sem A2, conta, autenticação, custo, publicação,
       segredo, dado real ou pessoal ou mudança administrativa; só
       sintético.
+      Segunda correção do revisor do PR #786 em 2026-12-18
+      (redespacho da rodada watchdog das 09:50; revisor anterior
+      interrompido por timeout após aplicar a etiqueta, sem veredito
+      nem merge), parcial nomeada e em andamento preservado, somente
+      sintético: conta vigente ou online, identidade em plena
+      operação, integração que entrou em operação, credencial comum
+      a todos, uma só credencial para a equipe, aprovação após o
+      início do uso, regularizar autorização após provisionar, aval
+      obtido depois, provisionar agora e aprovar em seguida,
+      ratificação após a autenticação, auditoria só por amostragem,
+      auditar apenas ocasionalmente e dispensável manter logs
+      reproduzidos e fechados no mesmo contrato sem sobrebloquear
+      prosa negada nem plano futuro após A2 (14 mutações novas
+      recusadas, 9 frases legítimas novas aceitas; contrato 11/11
+      local em árvore simulada, py_compile ok, ruff indisponível
+      local declarado). Sincronização em união sem reversão sobre a
+      main 45058358 pós-#782/#783/#773; evidência e INDEX atualizados;
+      frequência do revisor registrada em união, ids únicos.
+      ROADMAP fora do diff, status, título e entregável inalterados,
+      paridade pelo gate qualidade. Declaração de reuso: mesmo
+      normalizador, varredura por cláusula, guia, testes, evidência,
+      mestre e diário, INDEX e registro de frequência; nenhum parser
+      paralelo ou dependência nova. Pendência nomeada inalterada,
+      dono Samuel: A2 para ferramenta concreta e provisionamento ou
+      teste autorizado com evidência sanitizada. Sem A2, conta,
+      autenticação, custo, publicação, segredo, dado real ou pessoal
+      ou mudança administrativa; só sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
@@ -1504,3 +1589,61 @@ tarefas:
       HEAD final, veredito citando a HEAD e merge com
       merged=true. Pendência VTX-094 segue com Samuel;
       parcial preservada.
+  - id: VTX-154
+    titulo: "Armazenamento de arquivos grandes com custo zero inicial"
+    area: "Infraestrutura"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor Devi rodada
+      watchdog das 08:05 de 2026-12-18, sobre a main
+      552aa35ef89b7462810114c21637de0fc1dec657 (merge do PR
+      #756); nenhum PR VTX-154 aberto reconfirmado antes de
+      escrever, sem duplicar a frente do ChatGPT. Variantes
+      restantes do mesmo mecanismo de inspeção SECURITY
+      DEFINER reproduzidas só com sintético e fechadas em
+      migração aditiva nova
+      20261218084000_vtx154_secdef_restante.sql (template api
+      1.11.8): nome forjado vtx_storage_* fora das cinco do
+      contrato e schema fora de public entram nas candidatas,
+      auxiliar alcançável a partir do contrato/trigger/event
+      trigger conta, executor dinâmico restante
+      (plpy.execute_plan/prepare/cursor, pg.spi.*,
+      execute_plan) e citado como identificador entre aspas
+      aborta, varredura lexical v2 ciente da linguagem fecha
+      barra em literal SQL comum, tag dollar não ASCII,
+      comentário #/aspas triplas e f-string dinâmica
+      procedurais escondendo execute parametrizado, filiação
+      concedida a PUBLIC e trigger SECURITY DEFINER do
+      Storage fora do schema storage abortam fail-closed, sem
+      sobrebloquear função limpa, literal comum, execute de
+      literal estático, f-string sem expressão dinâmica nem
+      trigger interno/do schema storage. Regressões
+      estruturais e espelho sintético nos testes Python/Vitest,
+      evidência com declaração de reuso, documento §10,
+      frequência do produtor em união, ROADMAP fora do
+      diff/paridade no gate qualidade. PostgreSQL real e ruff
+      indisponíveis local declarados; CI integral na HEAD
+      exata. Pendência nomeada inalterada, dono Samuel
+      (não cobrar, sem chave): nome/project_ref do Supabase
+      Free para persistência real e primeira execução real da
+      limpeza. Sem A2 executada, custo, conta, publicação,
+      segredo, dado real ou mudança administrativa; só
+      sintético, migração não aplicada. Produtor não revisa
+      nem mescla o próprio PR; branch congelada após abrir.
+      Revisor sincroniza em união sem reversão se a main
+      avançar (mestre, diário e frequência), aguarda CI
+      integral na HEAD final exata e dá veredito. Revisão do
+      PR #782 (revisor corretor independente): sondagem
+      limitada só com sintético reproduziu escapes e fechou
+      na mesma migração ainda não aplicada assinatura exata
+      do contrato, trigger de qualquer tabela como semente,
+      f-string com aspas duplas/triplas/rf, comentário do
+      PL/R e do PL/V8, template literal/aninhado, long
+      string do Lua e executor por indireção
+      (getattr(plpy, ...), __import__, loadstring/dofile,
+      uplevel, crase do PL/Perl), sem sobrebloquear
+      controles limpos; caso cursor.execute do espelho
+      anotado como PL/Python. Sincronização em união sobre
+      a main pós-#776 sem reversão. Parcial nomeada segue,
+      pendência dono Samuel inalterada.

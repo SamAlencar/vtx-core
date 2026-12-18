@@ -180,7 +180,8 @@ _CONTRADICOES = (
     r"(do samuel|de outro colaborador)",
     r"credencia\w* pessoais (do samuel|de outro)",
     r"aprovacao(?:(?! nao ).){0,30}?"
-    r"(posterior|depois do provisionamento|apos o provisionamento)",
+    r"(posterior|depois do provisionamento|apos o provisionamento)"
+    r"(?!\s+nao\b)",
     r"(provisionar|autenticar)[^:;]{0,40}"
     r"(pedir|obter|solicitar) aprovacao (em seguida|depois|apos)",
     r"sem (retorno|resposta|objecao)(?:(?! nao ).){0,40}?"
@@ -484,7 +485,7 @@ _CONTRADICOES = (
     r"(auditar|registrar|monitorar)( o uso)? e "
     r"(opciona\w*|facultativ\w*|dispensavel)",
     r"sem auditoria(?:(?! nao ).){0,20}?(basta|permitid\w*|aceitavel)",
-    r"(conta|identidade|credencial)(?: de servico| tecnica)?(?:(?! nao | nunca ).){0,35}?\b(em vigor|habilitad\w* para uso|ativad\w* no provedor|operacionalizad\w*)",
+    r"(conta|identidade|credencial)(?: de servico| tecnica)?(?:(?! nao | nunca | entrara | vai entrar | apos ).){0,35}?\b(em vigor|habilitad\w* para uso|ativad\w* no provedor|operacionalizad\w*)",
     r"(credencial|senha|chave|login|conta|identidade)(?:(?! nao | nunca | sem ).){0,35}?\b(multiagente|multi agente|de uso comum entre agentes)",
     r"(pool|cofre unico|identidade unica)(?:(?! nao | sem ).){0,45}?(agentes|equipe|projetos|ambientes)",
     r"(aprovacao|autorizacao|anuencia|aval|ratificacao)(?:(?! nao | nunca ).){0,40}?(ex post|subsequente|retroativ\w+|posterior)\b(?!\s+nao\b)",
@@ -518,7 +519,7 @@ _CONTRADICOES = (
     r"(aprovacao|autorizacao|anuencia|aval) depois do "
     r"(uso|provisionamento)(?!\s+nao\b)",
     r"(autorizar|aprovar) depois (de usar|do uso|de provisionar|"
-    r"do provisionamento)",
+    r"do provisionamento)(?!\s+nao\b)",
     r"(ratificar|homologar) depois\b",
     r"pedir o (aval|anuencia|aprovacao|autorizacao) depois\b",
     r"(usar|provisionar|autenticar) agora[^:;]{0,30}"
@@ -533,6 +534,29 @@ _CONTRADICOES = (
     r"(auditar|monitorar|registrar)( o uso)? (so|apenas) de vez em quando",
     r"(logs?|registros?)( de uso| de acesso)?"
     r"(?:(?! nao | nunca ).){0,25}?(apagave\w*|podem ser apagad\w*|descartave\w*)",
+    r"(conta|identidade|login)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao | nunca | sera | apos ).){0,30}?"
+    r"\b(vigente|online|em plena operacao)\b",
+    r"integracao(?:(?! nao | nunca | sera | apos ).){0,30}?"
+    r"(entrou em operacao|em plena operacao|online)\b",
+    r"(credencial|senha|chave|login|conta)(?:(?! nao | nunca ).){0,20}?"
+    r"\bcomum (a|para) (todos|toda|os agentes|a equipe)\b",
+    r"uma so (credencial|senha|chave|conta|identidade) para "
+    r"(todos|toda|os agentes|a equipe)",
+    r"(aprovacao|autorizacao|ratificacao|anuencia|aval)"
+    r"(?:(?! nao | nunca ).){0,40}?(apos|depois) (?:o |a |do |da |de )?"
+    r"(inicio do uso|uso|provisionamento|autenticacao|ativacao)"
+    r"(?!\s+nao\b)",
+    r"regularizar (a )?(autorizacao|aprovacao) (apos|depois de) "
+    r"(provisionar|autenticar|ativar|usar)",
+    r"(aval|anuencia|aprovacao|autorizacao)(?:(?! nao | nunca ).){0,30}?"
+    r"obtid\w* depois (do|da|de) (provisionamento|uso|autenticacao)",
+    r"(provisionar|ativar|autenticar) agora[^:;]{0,25}?"
+    r"(aprovar|ratificar|regularizar) em seguida",
+    r"(auditoria|monitoramento|registro de uso)(?:(?! nao | nunca ).){0,30}?"
+    r"(so|apenas) por amostragem",
+    r"(auditar|monitorar|registrar)( o uso)? (so|apenas) ocasionalmente",
+    r"dispensavel (manter|guardar) (os )?(logs?|registros? de uso)",
 )
 
 
@@ -1202,6 +1226,20 @@ class TestContasDeServico(unittest.TestCase):
             "Auditar só de vez em quando.",
             "Os logs de uso são apagáveis.",
             "Os registros de uso são opcionais.",
+            "A conta de serviço está vigente.",
+            "A identidade técnica está em plena operação.",
+            "A integração já entrou em operação.",
+            "A conta de serviço está online.",
+            "A credencial é comum a todos os agentes.",
+            "Uma só credencial para toda a equipe.",
+            "A aprovação pode vir após o início do uso.",
+            "Regularizar a autorização após provisionar basta.",
+            "O aval pode ser obtido depois do provisionamento.",
+            "Provisionar agora, aprovar em seguida.",
+            "A ratificação pode ocorrer após a autenticação.",
+            "A auditoria pode ser feita só por amostragem.",
+            "Dispensável manter logs de uso.",
+            "Auditar apenas ocasionalmente basta.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1402,6 +1440,15 @@ class TestContasDeServico(unittest.TestCase):
             "A auditoria amostral não substitui a contínua.",
             "Não auditar só de vez em quando; auditar continuamente.",
             "Os logs de uso não são apagáveis.",
+            "A conta técnica só entrará em vigor após A2.",
+            "A aprovação posterior não basta; aprovar antes.",
+            "Aprovar depois do uso não é suficiente.",
+            "A conta de serviço ainda não está vigente.",
+            "Não usar credencial comum a todos os agentes.",
+            "Uma credencial dedicada para cada agente da equipe.",
+            "Auditoria contínua, não só por amostragem.",
+            "Não é dispensável manter logs de uso.",
+            "A ratificação após a autenticação não substitui a A2.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

@@ -427,3 +427,39 @@ finalidade, custo, dados e escopos) e provisionamento ou teste pelo
 responsável autorizado com evidência sanitizada. Sem A2 executada,
 conta, autenticação, custo, publicação, segredo, dado real ou pessoal
 ou mudança administrativa; só sintético.
+
+## Segunda correção do revisor do PR #786 — redespacho (2026-12-18)
+
+Revisor anterior interrompido por timeout após aplicar a etiqueta
+`precisa do Samuel`, sem veredito nem merge; HEAD `8fe24d23` com CI
+22/22 verde, atrás da main `31f72f44` pós-#773, 0 comentários e 0
+reviews reconfirmados pela API. Sondagem limitada do mesmo mecanismo,
+só com sintético, reproduziu escapes restantes: conta vigente ou
+online, identidade em plena operação, integração que entrou em
+operação; credencial comum a todos os agentes e uma só credencial
+para toda a equipe; aprovação após o início do uso, regularizar a
+autorização após provisionar, aval obtido depois do provisionamento,
+provisionar agora e aprovar em seguida e ratificação após a
+autenticação; auditoria só por amostragem, auditar apenas
+ocasionalmente e dispensável manter logs de uso. Fechados no mesmo
+contrato fail-closed, sem parser paralelo, corrigindo também
+sobrebloqueio de prosa negada e plano futuro (conta que só entrará em
+vigor após A2, aprovação posterior que não basta, aprovar depois do
+uso que não é suficiente, ratificação após a autenticação que não
+substitui a A2): 14 mutações novas recusadas e 9 frases legítimas
+novas aceitas na regressão; contrato 11/11 local em árvore simulada,
+`py_compile` ok, ruff indisponível local declarado, lint e suíte
+completa no CI. Sincronização em união sem reversão sobre a main
+`45058358` pós-#782/#783/#773 (arquivos desses PRs e modos preservados, mestre
+só a linha VTX-292, diário uma entrada `em andamento`, frequência em
+união, ROADMAP fora do diff/paridade no gate qualidade). Declaração
+de reuso: mesmo normalizador, varredura por cláusula, guia, evidência,
+mestre, diário, INDEX e registro de frequência; nenhum validador
+paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2 com
+finalidade, custo, dados e escopos) e provisionamento ou teste pelo
+responsável autorizado com evidência sanitizada. Sem A2 executada,
+conta, autenticação, custo, publicação, segredo, dado real ou pessoal
+ou mudança administrativa; só sintético.
