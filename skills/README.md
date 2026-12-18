@@ -33,8 +33,12 @@ quem produz não aprova o próprio trabalho.
   indentada, bloco HTML ou indentado e receita nova fora do índice
   falham. A prosa também é conferida: URL externa, contato,
   documento formatado, padrão de segredo, caractere invisível ou de
-  controle e link que sai do repositório ou aponta para arquivo
-  inexistente falham. Comando fora do bloco cercado, script de
+  controle e link que sai do repositório, aponta para arquivo
+  inexistente ou passa por link simbólico — inclusive interno,
+  que aponta para dentro do repositório — falham; a conferência
+  caminha os componentes como escritos, sem resolver o caminho
+  antes, e alvo percent-encoded, com fragmento/consulta ou para
+  arquivo com outro nome (hardlink) também falha. Comando fora do bloco cercado, script de
   outra receita citado na prosa e link com título, por referência
   ou em HTML também falham.
 - Saída e código de saída são a evidência: ferramenta ausente ou

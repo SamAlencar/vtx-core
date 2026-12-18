@@ -489,6 +489,24 @@ tarefas:
       ofuscado, documento sem formatação, telefone sem parênteses,
       Bearer solto, domínio nu), com regressões sintéticas;
       sincronização em união com a main pós-#691/#694/#693 sem reversão.
+      Terceiro endurecimento em 2026-12-17 sobre a main 01c66b97
+      (parcial nomeada, aguardando preservado): frente do ChatGPT
+      sondou e o produtor reverificou só com sintético que
+      _validar_links resolvia o caminho antes de conferir os
+      componentes — link simbólico interno (diretório, arquivo
+      final ou antes de ..) passava. Conferência agora caminha os
+      componentes como escritos, sem resolver antes, e recusa
+      também alvo percent-encoded, fragmento/consulta e arquivo
+      com outro nome (hardlink), com regressões sintéticas no
+      contrato, regra em skills/README.md e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-081-endurecimento-links-2026-12-17.md.
+      Restante inalterado: receitas de VTX-078/079/080 após a
+      coleta da VTX-076 até 2027-01-13. ROADMAP sem diff (status,
+      título e entregável inalterados; paridade pelo gerador no
+      gate). Classe sensível (skill): etiqueta "precisa do
+      Samuel", revisão independente na HEAD exata; produtor não
+      revisa nem mescla.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"
