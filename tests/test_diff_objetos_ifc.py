@@ -194,6 +194,20 @@ class TestDiferenca(unittest.TestCase):
         self.assertNotIn("\x00", erro["mensagem"])
         self.assertLessEqual(len(erro["mensagem"]), 500)
 
+    def test_erro_nao_ecoa_controle_ansi_nem_quebra_de_linha(self):
+        # Controle ecoado forja linha de log e ANSI/bidi inverte a
+        # leitura do erro gravado na camada; texto comum passa intacto.
+        erro = _erro("a\nb\x1b[31m", "falha_aplicacao",
+                     "linha1\nlinha2\x1b[31m\u202e fim")
+        self.assertIsNone(erro["globalid"])
+        for controle in ("\n", "\x1b", "\u202e"):
+            self.assertNotIn(controle, erro["mensagem"])
+        legitimo = _erro("abc", "valor_invalido",
+                         "Parede (exemplo): valor inválido.")
+        self.assertEqual(legitimo["globalid"], "abc")
+        self.assertEqual(legitimo["mensagem"],
+                         "Parede (exemplo): valor inválido.")
+
     def test_codigos_de_erro(self):
         d = diferenca([objeto("a"), objeto("a")], [{k: v for k, v in objeto("b").items() if k != "nome"}])
         codigos = [e["codigo"] for e in d["erros"]]

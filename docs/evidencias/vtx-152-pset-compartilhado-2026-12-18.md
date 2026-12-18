@@ -104,3 +104,34 @@ real, nenhum validador do tek-catalog e nenhuma decisão final nesta
 entrega — restante nomeado acima com donos. Sem custo, publicação/deploy,
 segredo, dado real ou pessoal, mudança administrativa ou A2 novo.
 Produtor não mescla nem revisa o próprio PR.
+
+## Continuação do revisor corretor (PR #762, sincronização pós-#759)
+
+Sincronização em união sem reversão sobre a main atual (pós-#765,
+#758, #759, #760 e #753): mestre, diário e frequência em união
+(296 registros, ids únicos) e arquivos da main trazidos sem reversão.
+Identidade do `objetos-ifc.md` reconciliada contra a main pós-#759:
+a versão deste PR (14879 bytes) é a nova e entra no manifesto
+VTX-187 e na allowlist exata de `tests/test_vtx187_migracao.py` sobre
+o teste já endurecido na main, sem mudar classificação
+(`interno-aguardando-destino-privado`) nem copiar/remover/publicar
+documento algum.
+
+Variantes do mesmo mecanismo sondadas só com sintético e fechadas
+neste PR: dois `IfcPropertySet` de mesmo nome definindo o elemento
+(o `get_psets` colapsa por nome e devolve um id só; editar/remover
+só esse manteria o outro definindo o elemento com valores velhos —
+agora todos os de mesmo nome são tratados, compartilhado segue
+valendo para os outros); `RelatedObjects` só com o próprio elemento
+duplicado (não é compartilhamento; tratar como tal deixaria relação
+vazia órfã — compartilhado agora é definir outro elemento); e
+controle/ANSI/quebra de linha/bidi ecoados no erro (forja linha de
+log e inverte a leitura; sanitização única nos dois `_erro`, texto
+comum intacto). Testes: diff 14/14 locais em árvore simulada;
+integração ganha editar/remover Pset duplicado de mesmo nome e
+remover com elemento duplicado sem relação vazia (IfcOpenShell e
+ruff indisponíveis local, declarados; gate é o CI integral na HEAD
+final exata). Declaração de reuso: mesmo contrato, fixture e
+descompartilhamento deste PR; novo só o tratamento de mesmo nome,
+a detecção por outro elemento e a sanitização de controle, sem
+dependência nova. Pendência nomeada inalterada, com donos acima.

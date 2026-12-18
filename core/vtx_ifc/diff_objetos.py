@@ -20,7 +20,8 @@ diff. Referência de snapshot completo exige `nome` (como `extrair` produz;
 omitir o nome não é edição) e `grupos` compara como conjunto, porque a
 relação de grupo não tem ordem — reordenar a lista não é mudança nem deve
 destacar o elemento no diff visual. Erro não ecoa entrada inválida
-(GlobalId ou nome de campo não armazenável vira ausência/contagem), porque
+(GlobalId ou nome de campo não armazenável vira ausência/contagem e
+controle/ANSI/quebra de linha ecoado é neutralizado), porque
 o erro também é gravado na camada. Criação e exclusão de
 elemento aparecem como adicionados/removidos, mas não são aplicadas por
 esta camada: criar continua pelas funções de domínio.
@@ -39,17 +40,32 @@ _GLOBALID = re.compile(r"^[0-9A-Za-z_$]+$")
 _CLASSE = re.compile(r"^Ifc[A-Za-z0-9]+$")
 
 
+def _sanitizar_erro(texto) -> str:
+    # Controle C0/DEL, surrogate, separador de linha/parágrafo e bidi não
+    # vão para a camada/log: além de não armazenável (NUL/surrogate),
+    # quebra de linha/ANSI ecoado forja linha de log e bidi inverte a
+    # leitura da mensagem. Texto comum (acento, pontuação) passa intacto.
+    return "".join(
+        "?" if (ord(c) < 0x20 or ord(c) == 0x7F
+                or 0xD800 <= ord(c) <= 0xDFFF
+                or ord(c) in (0x2028, 0x2029)
+                or 0x202A <= ord(c) <= 0x202E
+                or 0x2066 <= ord(c) <= 0x2069)
+        else c
+        for c in str(texto))
+
+
 def _erro(gid, codigo, msg):
     # O erro também vai para a camada (jsonb/log): GlobalId inválido não é
-    # ecoado se não for texto armazenável e curto — um surrogate isolado
-    # ou um valor gigante no snapshot não pode quebrar o próprio erro.
-    # A mensagem passa pelo mesmo crivo: exceção da API IFC ecoada pode
-    # trazer nome/valor não armazenável ou gigante da entrada.
-    if not (isinstance(gid, str) and len(gid) <= 64 and texto_json_valido(gid)):
+    # ecoado se não for texto armazenável, curto e sem controle — um
+    # surrogate isolado ou um valor gigante no snapshot não pode quebrar
+    # o próprio erro. A mensagem passa pelo mesmo crivo: exceção da API
+    # IFC ecoada pode trazer nome/valor não armazenável ou gigante.
+    if not (isinstance(gid, str) and len(gid) <= 64 and texto_json_valido(gid)
+            and _sanitizar_erro(gid) == gid):
         gid = None
-    msg = "".join(c if c != "\x00" and not 0xD800 <= ord(c) <= 0xDFFF else "?"
-                  for c in str(msg))[:500]
-    return {"globalid": gid, "codigo": codigo, "mensagem": msg}
+    return {"globalid": gid, "codigo": codigo,
+            "mensagem": _sanitizar_erro(msg)[:500]}
 
 
 def texto_json_valido(valor) -> bool:

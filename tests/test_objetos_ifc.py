@@ -387,6 +387,71 @@ class TestObjetos(unittest.TestCase):
         self.assertIs(
             objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"]["IsExternal"], True)
 
+    def _segundo_pset_mesmo_nome_compartilhado_com_p2(self):
+        # Segundo IfcPropertySet com o mesmo nome definindo p1 (e p2):
+        # get_psets colapsa por nome e devolve um id só.
+        api = ifcopenshell.api
+        segundo = api.pset.add_pset(
+            self.f, product=self.p1, name="Pset_WallCommon")
+        api.pset.edit_pset(self.f, pset=segundo, properties={
+            "IsExternal": True, "FireRating": "REI60"})
+        rel = next(
+            r for r in self.p1.IsDefinedBy
+            if r.is_a("IfcRelDefinesByProperties")
+            and r.RelatingPropertyDefinition == segundo)
+        rel.RelatedObjects = [*list(rel.RelatedObjects), self.p2]
+        return segundo
+
+    def _relacoes_pset(self, elemento, nome="Pset_WallCommon"):
+        return [r for r in elemento.IsDefinedBy
+                if r.is_a("IfcRelDefinesByProperties")
+                and r.RelatingPropertyDefinition is not None
+                and r.RelatingPropertyDefinition.Name == nome]
+
+    def test_editar_pset_duplicado_mesmo_nome_nao_deixa_velho(self):
+        self._segundo_pset_mesmo_nome_compartilhado_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"],
+                         {"Pset_WallCommon": {"IsExternal": False}})
+        self.assertEqual(len(self._relacoes_pset(self.p1)), 1)
+        # O segundo Pset segue valendo para p2, intacto.
+        self.assertEqual(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"],
+            {"IsExternal": True, "FireRating": "REI60"})
+
+    def test_remover_pset_duplicado_mesmo_nome_remove_todos(self):
+        self._segundo_pset_mesmo_nome_compartilhado_com_p2()
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertEqual(self._relacoes_pset(self.p1), [])
+        self.assertEqual(
+            objs[self.p2.GlobalId]["psets"]["Pset_WallCommon"],
+            {"IsExternal": True, "FireRating": "REI60"})
+
+    def test_remover_pset_com_elemento_duplicado_sem_relacao_vazia(self):
+        # RelatedObjects só com o próprio elemento duplicado não é
+        # compartilhamento: remover não pode deixar relação vazia órfã.
+        rel = self._relacoes_pset(self.p1)[0]
+        rel.RelatedObjects = [self.p1, self.p1]
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertEqual(self._relacoes_pset(self.p1), [])
+        for relacao in self.f.by_type("IfcRelDefinesByProperties"):
+            self.assertTrue(list(relacao.RelatedObjects or []))
+
     @unittest.skipUnless(TEK_MODEL.exists(), "tekto-model não clonado (só local)")
     def test_tipo_do_tek_model(self):
         tipos = self.o.extrair(ifcopenshell.open(str(TEK_MODEL)), classe="IfcElementType")

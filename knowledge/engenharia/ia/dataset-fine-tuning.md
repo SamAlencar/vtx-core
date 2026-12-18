@@ -125,16 +125,23 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    Modelo IFC inteiro, arquivo original e histórico de conversa não entram
    no dataset.
 4. **Varredura automática.** O validador recusa padrão de e-mail (também
-   espaçado, com `(arroba)` ou a palavra `arroba`/`ponto`, largura cheia ou
-   caractere invisível no meio),
-   CPF/CNPJ com qualquer mistura de separador ou sem formato — inclusive
-   como número JSON, sem formato de texto —, telefone com ou sem
-   parênteses, CEP, URL com ou sem esquema (`www.`), GlobalId IFC de 22
-   caracteres, segredo colado (JWT, `Bearer`, chave de acesso) e chave com
+   espaçado, com `(arroba)`, `[at]`/`(at)`, `[.]`/`(dot)` ou a palavra
+   `arroba`/`ponto`, largura cheia ou caractere invisível/de formato no
+   meio), CPF/CNPJ com separador misto, repetido, vírgula ou barra
+   vertical ou sem formato — inclusive como número JSON, sem formato de
+   texto —, telefone com ou sem parênteses e com ponto ou grupo do 9,
+   CEP, URL com ou sem esquema (`www.`), domínio nu, IP, par de
+   coordenadas, cartão agrupado, GlobalId IFC de 22 caracteres, segredo
+   colado (JWT, `Bearer` com ou sem espaço após os dois-pontos, chave de
+   acesso com prefixo de provedor, cabeçalho de chave privada, senha
+   atribuída) e chave com
    token ou forma concatenada de identificador ou segredo
    (`nome_do_cliente`, `globalid`, `nomecliente`, `cliente`, `global_id`,
    `token`, `api_key`, `password`, `secret`, `credencial`, `whatsapp`,
-   `latitude` etc.) em qualquer nível de parâmetros e propriedades, além
+   `latitude`, `passaporte`, `cnh`, `data_nascimento`, `contato`, `pix`,
+   `cartao`, `obra`, `projeto`, `cidade` etc.; `tipo_projeto`/`tipo_obra`
+   genéricos continuam válidos) em qualquer nível de parâmetros e
+   propriedades, além
    de identificador em versão de termo/prompt, modelo, nome de função e
    `id_registro`, inclusive token concatenado (`registrocliente`,
    `minhasenha`). Versão de termo/prompt e modelo são rótulos sem espaço

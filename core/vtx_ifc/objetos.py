@@ -32,7 +32,9 @@ remover esse Pset pela ocorrência de um elemento mutaria os outros em
 silêncio — fora do lote e fora da pós-condição. Antes de editar, o
 elemento é descompartilhado (sai da relação compartilhada e ganha Pset
 próprio com os valores pedidos); antes de remover, só ele sai da relação.
-Erro também não ecoa entrada inválida não armazenável.
+Erro também não ecoa entrada inválida não armazenável nem controle.
+Dois Psets de mesmo nome no elemento são tratados todos, não só o id
+que o `get_psets` devolve.
 """
 from __future__ import annotations
 
@@ -43,7 +45,7 @@ import ifcopenshell.api.spatial
 import ifcopenshell.api.type
 import ifcopenshell.util.element as ue
 
-from .diff_objetos import diferenca, igual_valor, texto_json_valido, valor_json_valido
+from .diff_objetos import _erro, diferenca, igual_valor, texto_json_valido, valor_json_valido
 
 EDITAVEIS = ("nome", "psets", "andar", "grupos", "tipo")
 SOMENTE_LEITURA = ("classe", "materiais", "qtos")
@@ -99,17 +101,6 @@ def _objeto(e) -> dict:
 def extrair(f, classe: str = "IfcElement") -> list[dict]:
     """Um objeto JSON-serializável por entidade da classe, ordenado por GlobalId."""
     return sorted((_objeto(e) for e in f.by_type(classe)), key=lambda o: o["globalid"])
-
-
-def _erro(gid, codigo, msg):
-    # Mesmo cuidado do diff: erro gravado na camada não ecoa GlobalId
-    # inválido não armazenável (NUL/surrogate) nem valor gigante, e a
-    # mensagem (inclusive exceção ecoada) passa pelo mesmo crivo.
-    if not (isinstance(gid, str) and len(gid) <= 64 and texto_json_valido(gid)):
-        gid = None
-    msg = "".join(c if c != "\x00" and not 0xD800 <= ord(c) <= 0xDFFF else "?"
-                  for c in str(msg))[:500]
-    return {"globalid": gid, "codigo": codigo, "mensagem": msg}
 
 
 def _por_gid(f, ref, classe):
@@ -235,7 +226,10 @@ def _descompartilhar_pset(e, pset) -> bool:
     rels = [rel for rel in list(getattr(e, "IsDefinedBy", []) or [])
             if rel.is_a("IfcRelDefinesByProperties")
             and rel.RelatingPropertyDefinition == pset]
-    if not any(len(list(rel.RelatedObjects or [])) > 1 for rel in rels):
+    # Compartilhado é definir OUTRO elemento: RelatedObjects só com o
+    # próprio elemento duplicado não compartilha com ninguém — tratar
+    # como compartilhado deixaria relação vazia órfã ao sair dela.
+    if not any(x != e for rel in rels for x in list(rel.RelatedObjects or [])):
         return False
     # Compartilhado em alguma relação: `e` sai de todas as que definem
     # este Pset, inclusive uma solo — senão a solo manteria o Pset velho
@@ -243,6 +237,28 @@ def _descompartilhar_pset(e, pset) -> bool:
     for rel in rels:
         rel.RelatedObjects = [x for x in list(rel.RelatedObjects or []) if x != e]
     return True
+
+
+def _psets_mesmo_nome(e, nome) -> list:
+    """Todos os IfcPropertySet distintos com `nome` definindo `e`.
+
+    `get_psets` colapsa por nome e devolve um id só: com dois Psets de
+    mesmo nome no elemento (exportação duplicada), editar/remover só o
+    devolvido manteria o outro definindo `e` com os valores velhos —
+    ao lado do novo, ou após a remoção — fora do lote/pós-condição.
+    """
+    vistos, psets = set(), []
+    for rel in list(getattr(e, "IsDefinedBy", []) or []):
+        if not rel.is_a("IfcRelDefinesByProperties"):
+            continue
+        definicao = rel.RelatingPropertyDefinition
+        if definicao is None or not definicao.is_a("IfcPropertySet"):
+            continue
+        if definicao.Name != nome or definicao.id() in vistos:
+            continue
+        vistos.add(definicao.id())
+        psets.append(definicao)
+    return psets
 
 
 def _aplicar_objeto(f, e, obj):
@@ -256,22 +272,35 @@ def _aplicar_objeto(f, e, obj):
         # snapshot aplicado, com sucesso reportado.
         for nome in atual["psets"]:
             if nome not in obj["psets"] and nome in existentes:
-                # Pset compartilhado: remover é só sair da relação; os
-                # outros elementos mantêm o Pset intacto.
-                if not _descompartilhar_pset(e, f.by_id(existentes[nome]["id"])):
-                    ifcopenshell.api.pset.remove_pset(
-                        f, product=e, pset=f.by_id(existentes[nome]["id"]))
+                # Todos os Psets desse nome, não só o id que o
+                # `get_psets` devolve. Compartilhado: remover é só sair
+                # da relação; os outros mantêm o Pset intacto.
+                for pset in _psets_mesmo_nome(e, nome) or [
+                        f.by_id(existentes[nome]["id"])]:
+                    if not _descompartilhar_pset(e, pset):
+                        ifcopenshell.api.pset.remove_pset(
+                            f, product=e, pset=pset)
         for nome, props in obj["psets"].items():
             velho = atual["psets"].get(nome, {})
             novo = {**{p: None for p in velho if p not in props}, **props}
             if igual_valor(novo, velho):
                 continue
-            if nome in existentes and not _descompartilhar_pset(
-                    e, f.by_id(existentes[nome]["id"])):
-                pset = f.by_id(existentes[nome]["id"])
+            velhos = _psets_mesmo_nome(e, nome) if nome in existentes else []
+            if len(velhos) == 1 and not _descompartilhar_pset(e, velhos[0]):
+                # Único e não compartilhado: edita no lugar, como antes.
+                pset = velhos[0]
             else:
-                # Novo ou descompartilhado: Pset próprio, sem mutar o
-                # compartilhado que segue valendo para os outros.
+                # Novo, compartilhado ou duplicado de mesmo nome: sai de
+                # todos os velhos (compartilhado segue valendo para os
+                # outros; solo duplicado é removido) e ganha Pset
+                # próprio. Cada velho é avaliado uma vez só: depois de
+                # sair da relação compartilhada, reavaliar diria "solo"
+                # e o remove_pset mutaria o Pset dos outros.
+                restantes = velhos[1:] if len(velhos) == 1 else velhos
+                for velho_pset in restantes:
+                    if not _descompartilhar_pset(e, velho_pset):
+                        ifcopenshell.api.pset.remove_pset(
+                            f, product=e, pset=velho_pset)
                 pset = ifcopenshell.api.pset.add_pset(f, product=e, name=nome)
             ifcopenshell.api.pset.edit_pset(f, pset=pset, properties=novo)
         mudou = True
