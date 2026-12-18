@@ -48,6 +48,23 @@ tarefas:
       união sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+      Follow-up da revisão do PR #746 (mesclado pelo Tzu, merge
+      6200ab1b): variantes do mesmo mecanismo reproduzidas só com
+      sintético fora da HEAD mesclada — qualificador longo/com
+      nº/colchetes/guillemets/barra/vírgula/itálico/HTML escondia o
+      bloqueio e etiqueta fullwidth/tab/quebra/sufixo dispensava o
+      aval — fechadas no mesmo portão sem sobrebloquear prosa, HEAD
+      antiga nem etiqueta distinta; 2 testes novos (63 no arquivo),
+      evidência atualizada, frequência do revisor registrada,
+      ROADMAP sem mudança de status/título/entregável. Pendência
+      nomeada e dono Samuel inalterados; produtor do follow-up não
+      revisa nem mescla.
+      Correção do revisor do PR #752: HEAD inicial vermelha em
+      unittest por escape literal no teste fullwidth; qualificador
+      com mais de oito tokens, n.º, chaves/ângulos e etiqueta com
+      prefixo fechados no mesmo portão sem sobrebloquear prosa nem
+      etiqueta distinta; sincronização em união sobre a main do
+      merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
   - id: VTX-162
     titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
     area: "IA aplicada"
@@ -55,9 +72,9 @@ tarefas:
     responsavel: "agente-produtor-vtx"
     notas: |
       Revalidação do produtor em 2026-12-18 sobre a main
-      0808ffa4f138fdefac895e837a7d31ef9eae7f63: aceite técnico já implementado e endurecido nos PRs
-      #634, #656 e #671, todos mesclados; nenhum PR aberto da VTX-162.
-      PR #671 HEAD 882153da7a0f7e92b32606008b7b04e33137b442,
+      5497da9786eec1424d5cffffa85ef08f44321c64: aceite técnico já implementado e endurecido nos PRs
+      #634, #656 e #671, todos mesclados; nenhum PR aberto anterior
+      da VTX-162. PR #671 HEAD 882153da7a0f7e92b32606008b7b04e33137b442,
       CI 22/22 verde nessa HEAD exata. Mestre preserva aguardando;
       ROADMAP mantém VTX-162 listada, sem alteração de status,
       título ou entregável. Evidência
