@@ -115,6 +115,10 @@ PARTES_CREDENCIAL = {
 CAMPOS_METADADO_CREDENCIAL = {
     "tokencount", "secretcount", "keycount", "passcount",
     "chavecount", "sessioncount",
+    # "key_code"/"key_number" sozinhos são código/número de tecla;
+    # composto ("api_key_codes", "api_key_number") é credencial.
+    "keycode", "keycodes", "keycodigo", "keycodigos",
+    "keynumber", "keynumbers", "keynumero", "keynumeros",
     # Chave pública, palavra-chave e chave de banco não são valor
     # de credencial; sem a exceção, a parte "chave" as recusaria.
     "publickey", "chavepublica", "palavrachave", "palavraschave",
@@ -169,9 +173,20 @@ def _campo_credencial(nome):
     sem_valor = re.sub(r"(?:values?|valores?)$", "", base)
     if sem_valor in CAMPOS_METADADO_CREDENCIAL:
         return False
+    # Sufixo "_code(s)"/"_codigo(s)"/"_number(s)"/"_numero(s)" idem:
+    # "auth_key_codes", "api_key_codigo", "api_key_number",
+    # "session_code", "auth_code", "otp_code" e "pin_code" nomeiam
+    # o mesmo identificador/código; "key_code" sozinho (tecla) e
+    # "public_key_code" continuam metadado, como acima.
+    sem_codigo = re.sub(
+        r"(?:codes?|codigos?|numbers?|numeros?)$", "", sem_valor
+    )
+    if base in ("pincode", "pincodes", "pincodigo", "pincodigos"):
+        return True
     return (
         base in CAMPOS_CREDENCIAL_NORMALIZADOS
         or sem_valor in CAMPOS_CREDENCIAL_NORMALIZADOS
+        or sem_codigo in CAMPOS_CREDENCIAL_NORMALIZADOS
     ) or any(
         parte.rstrip("0123456789") in PARTES_CREDENCIAL
         for parte in partes
@@ -250,7 +265,9 @@ PADROES_SENSIVEIS = [
         # opaco misto longo: "encryption_key: algoritmo" e
         # "session: ativa" são metadado legítimo e passam.
         r"(?i)\b(?:(?:encryption|signing|master|ssh|auth|client|"
-        r"consumer|pgp|gpg|session|jwt)[_-]?keys?|session)"
+        r"consumer|pgp|gpg|session|jwt)[_-]?keys?"
+        r"(?:[_-](?:codes?|codigos?|ids?|values?|numbers?|"
+        r"numeros?))?|session(?:[_-](?:code|codigo))?)"
         r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(\[]*\s*[\"'`]?"
         r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{8,}",
@@ -277,10 +294,10 @@ PADROES_SENSIVEIS = [
         r"(?i)[?&](?:key|signature|sig|auth|access)="
         r"[A-Za-z0-9._~+/=-]{8,}",
         # Segmento intermediário antes do opaco ("webhook/v1/...",
-        # "webhook/beta/...") não muda o webhook com segredo no
-        # caminho; sem segmento opaco misto, configuração passa.
+        # "webhook/beta/...", quantos forem) não muda o webhook com
+        # segredo no caminho; sem opaco misto, configuração passa.
         r"(?i)/(?:webhooks?|hooks?)/"
-        r"(?:[A-Za-z0-9][A-Za-z0-9_-]*/){0,8}"
+        r"(?:[A-Za-z0-9][A-Za-z0-9_-]*/)*"
         r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
         r"[A-Za-z0-9_-]{16,}",
         # Telefone brasileiro formatado é dado pessoal: DDD entre
@@ -297,6 +314,10 @@ PADROES_SENSIVEIS = [
         # Fixo contínuo com código do país idem, inclusive sem
         # "+" ou com prefixo internacional "00".
         r"(?:\+55|0055|(?<!\d)55)\d{2}[2-9]\d{7}\b",
+        # Celular com o 9 separado do restante é o mesmo telefone.
+        r"(?:\(\+55\)|\+55|0055|(?<!\d)55)[\s.-]?\(?\d{2}\)?\s*"
+        r"9[\s.-]\d{4}[-.\s]\d{4}\b",
+        r"\(\d{2}\)\s*9[\s.-]\d{4}[-.\s]\d{4}\b",
         r"\(\d{2}\)\s*9?\d{4}-?\d{4}\b",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",

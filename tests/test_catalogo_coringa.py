@@ -724,6 +724,29 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Revisão pós-#764 do lote 73: campo composto com
+        # "_codes"/"_codigo"/"_number" e "session_code"/"auth_code"/
+        # "otp_code"/"pin_code", webhook com mais de oito segmentos
+        # intermediários e telefone com o 9 separado escapavam.
+        for valor in (
+            {"config": {"auth_" + "key_codes": opaco}},
+            {"config": {"session_" + "key_codes": opaco}},
+            {"config": {"api_" + "key_codigo": opaco}},
+            {"config": {"api_" + "key_number": opaco}},
+            {"config": {"session_" + "code": opaco}},
+            {"config": {"auth_" + "code": opaco}},
+            {"config": {"otp_" + "code": opaco}},
+            {"config": {"pin_" + "code": opaco}},
+            "auth_" + "key_codes=" + amostra,
+            "https://example.invalid/web" + "hook/"
+            + "/".join("seg" + str(i) for i in range(12))
+            + "/" + amostra + "5678",
+            "+55 (11) 9 " + "8765-4321",
+            "55 11 9 " + "8765 4321",
+            "(11) 9." + "8765.4321",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -758,6 +781,11 @@ class TestCatalogoCoringa(unittest.TestCase):
             "https://example.invalid/webhook/a/b/c/d/e/configuracao",
             "sen" + "ha: <<senha>>",
             "versao 1y2y3 do documento",
+            {"config": {"key_code": 13, "key_number": 2}},
+            {"config": {"public_key_code": "exemplo"}},
+            "https://example.invalid/webhook/"
+            + "/".join("seg" + str(i) for i in range(12))
+            + "/configuracao",
             {
                 "config": {
                     "pin": "1.2.3",

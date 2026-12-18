@@ -268,3 +268,20 @@ paralelo. ROADMAP sem diff esperado (status, título e
 entregável inalterados), paridade no gate de qualidade, não
 editado manualmente. VTX-300 segue parcial/em andamento, 10
 bloqueados intactos e A2-2026-003 não executada.
+
+Revisão pós-#764 do lote 73 (18/12/2026): sincronização em união sem
+reversão sobre a main atual (merge do PR #764 preservado;
+mestre/diário/frequência em união, ids únicos) e variantes do mesmo
+mecanismo ainda escapando — campo composto com
+`_codes`/`_codigo`/`_number` e
+`session_code`/`auth_code`/`otp_code`/`pin_code`, webhook com mais de
+oito segmentos intermediários e telefone com o 9 separado do restante —
+fechadas fail-closed no mesmo validador, sem sobrebloquear
+`key_code`/`key_number` sozinhos, chave pública com `_code`, contagem,
+pin de versão nem webhook de configuração; regressão sintética no teste
+coringa (2/2 testes de grafias/formatos locais, ruff indisponível local
+declarado), evidência com declaração de reuso, INDEX e frequência do
+revisor atualizados. ROADMAP sem diff esperado, paridade no gate de
+qualidade, não editado manualmente. Sem A2, custo, publicação, segredo,
+dado real/pessoal ou mudança administrativa. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada.
