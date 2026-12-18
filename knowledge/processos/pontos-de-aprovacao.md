@@ -144,7 +144,7 @@ nenhuma alteração administrativa:
   no mesmo contrato, sem sobrebloquear meta-negação, prosa
   negada, configuração desejada nem plano futuro.
   Continuidade da revisão na rodada das 09:05, sincronizada
-  em união sobre a `main` pós-#780: contraste "quer dizer",
+  em união sobre a `main` pós-#778: contraste "quer dizer",
   separador do identificador generalizado para qualquer
   pontuação ou símbolo, conclusão dada como dada por
   concluída ou como não sendo mais pendência, trava dada

@@ -132,7 +132,7 @@ Revisor corretor independente da rodada watchdog das 09:05
 sobre a HEAD `e04aad45` (correção do revisor anterior já
 empurrada, CI integral 22/22 verde nessa HEAD, nenhum
 comentário ou review a reconciliar, branch atrás da `main`
-`29a4b981`, merge do PR #780). Sondagem limitada de variantes
+`f74a9775`, merge do PR #778). Sondagem limitada de variantes
 do mesmo mecanismo, só com frases sintéticas, reproduziu
 escapes da HEAD despachada e fechou no mesmo contrato:
 contraste "quer dizer"/"em última análise"/"basicamente"
@@ -157,15 +157,20 @@ off ou 0 e checks, PR ou revisão dados como desnecessários,
 sem sobrebloquear meta-negação, prosa negada, configuração
 desejada nem plano futuro; meta-negação de negar com
 cláusula interna negada deixou de sobrebloquear a prosa
-legítima correspondente. Regressões sintéticas novas desta
+legítima correspondente. CI vermelho da primeira HEAD desta
+continuidade corrigido no mesmo PR: sinal de multiplicação
+da frase sintética escapado para o lint (RUF001) e frequência
+em união preservando as linhas originais da `main` sem
+reformatar registros alheios (gitleaks do gate de
+qualidade). Regressões sintéticas novas desta
 continuidade: 42 frases contraditórias recusadas e 12
 legítimas aceitas, além das anteriores; contrato 9/9 local
 em árvore simulada, `py_compile` válido, ruff indisponível
 localmente, declarado. Sincronização em união sem reversão
-sobre a `main` `29a4b981` (merge do PR #780, que tocou só
+sobre a `main` `f74a9775` (merge do PR #778, que tocou só
 mestre, diário e frequência compartilhados além do escopo
 próprio): mestre só a linha VTX-250, diário uma entrada
-`em andamento`, frequência em união (390 registros, ids
+`em andamento`, frequência em união (393 registros, ids
 únicos), arquivos do PR #779 preservados, ROADMAP fora do
 diff com paridade no gate de qualidade. Reverificação
 somente-leitura pela API: `main` protegida na HEAD acima,

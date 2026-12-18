@@ -1511,7 +1511,7 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "A VTX-250 não é mais pendência.",
             "A VTX«250» está concluída.",
             "A VTX¿250 está concluída.",
-            "A VTX×250 está concluída.",
+            "A VTX\u00d7250 está concluída.",
             "A VTX€250 está concluída.",
             "A VTX✓250 está concluída.",
             "A trava administrativa já funciona.",
