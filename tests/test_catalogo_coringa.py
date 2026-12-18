@@ -834,6 +834,25 @@ class TestCatalogoCoringa(unittest.TestCase):
             + "abc12345+def67890",
             "11.98765-" + "4321",
             "11-98765-" + "4321",
+            # Revisao pos-770: login/confirmacao, PIN de
+            # auth/sms/cartao, two-factor, palavras-semente,
+            # passcode rotulado/em query e pin_code_value.
+            {"login_" + "code": "123456"},
+            {"confirm_" + "code": "123456"},
+            {"confirmation_" + "code": "123456"},
+            {"auth_" + "pin": "1234"},
+            {"sms_" + "pin": "1234"},
+            {"card_" + "pin": "1234"},
+            {"two_factor_" + "code": "123456"},
+            {"seed_" + "words": "alfa beta gama"},
+            {"wallet_" + "seed": "alfa beta gama"},
+            {"pin_code_" + "value": "1234"},
+            "pass" + "code: 123456",
+            "login " + "code: 123456",
+            "confirmation " + "code: 123456",
+            "c\u00f3digo de confirma\u00e7\u00e3o: 123456",
+            "https://example.invalid/cb?pass" + "code="
+            + amostra + "5678",
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -899,6 +918,9 @@ class TestCatalogoCoringa(unittest.TestCase):
             "https://example.invalid/webhook/assinatura+v2",
             {"config": {"pin_count": 2,
                         "security_pin_count": 1}},
+            "pass" + "code: obrigatorio no login",
+            "login code: etapa do fluxo",
+            {"config": {"login_count": 2, "totp_enabled": True}},
             {
                 "config": {
                     "pin": "1.2.3",

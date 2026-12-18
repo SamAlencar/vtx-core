@@ -120,6 +120,13 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "securitypin", "accesspin", "verificationpin", "mfapin",
     "backuppin", "recoverykey", "recoverykeys",
     "2facode", "2facodes", "codigoacesso",
+    # Revisao pos-770 do lote 74: codigo de login/confirmacao,
+    # PIN de auth/sms/cartao, two-factor e palavras-semente
+    # nomeiam o mesmo valor; contagem nao entra.
+    "logincode", "logincodes", "confirmcode", "confirmcodes",
+    "confirmationcode", "confirmationcodes", "authpin",
+    "smspin", "cardpin", "twofactorcode", "twofactorcodes",
+    "seedwords", "walletseed",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -203,7 +210,7 @@ def _campo_credencial(nome):
     sem_codigo = re.sub(
         r"(?:codes?|codigos?|numbers?|numeros?)$", "", sem_valor
     )
-    if base in ("pincode", "pincodes", "pincodigo", "pincodigos"):
+    if sem_valor in ("pincode", "pincodes", "pincodigo", "pincodigos"):
         return True
     return (
         base in CAMPOS_CREDENCIAL_NORMALIZADOS
@@ -267,19 +274,20 @@ PADROES_SENSIVEIS = [
         r"(?i)\bauthorization\s*:\s*(?:api[_-]?key)\s+"
         r"[A-Za-z0-9._~+/=-]{8,}",
         r"(?i)\b(?:verification|recovery|backup|security|mfa|"
-        r"pin|otp|totp|authenticator|one[ _-]?time|sms|email|2fa)"
+        r"pin|otp|totp|authenticator|one[ _-]?time|sms|email|2fa|login|confirm(?:ation)?)"
         r"[ _-]?codes?\s*[:=]\s*[\[({\"'`]?\s*"
         r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{8,})\b",
         r"(?i)\b(?:cvv|cvc)2?\s*[:=]\s*[\"']?\d{3,4}\b",
+        r"(?i)\bpasscode\s*[:=]\s*[\"']?\d{4,8}\b",
         r"(?i)\b(?:card|credit[_-]?card)[_-]?number\s*[:=]\s*"
         r"(?:\d[ .-]?){11,18}\d\b",
         # Continuacao do lote 74: rotulo espacado em portugues,
         # CVV2/CVC2 e frase de recuperacao entre aspas sao o
         # mesmo valor rotulado; prosa sem aspas/digito passa.
         r"(?i)\bc[o\u00f3]digo\s+de\s+(?:acesso|verifica[c\u00e7][a\u00e3]o|"
-        r"recupera[c\u00e7][a\u00e3]o|seguran[c\u00e7]a)\s*[:=]\s*"
+        r"recupera[c\u00e7][a\u00e3]o|seguran[c\u00e7]a|confirma[c\u00e7][a\u00e3]o)\s*[:=]\s*"
         r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{8,})\b",
@@ -361,7 +369,7 @@ PADROES_SENSIVEIS = [
         # promocional sem mistura longa passa.
         r"(?i)[?&](?:code|otp|pin|totp|mfa|auth_code|"
         r"verification_code|recovery_code|security_code|"
-        r"backup_code)="
+        r"backup_code|passcode|login_code|confirm_code)="
         r"(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{16,}",

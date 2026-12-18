@@ -402,3 +402,30 @@ arquivos do PR 770 preservados; ROADMAP fora do diff). A segunda
 HEAD do revisor ainda tinha `unittest` vermelho só pelos dois
 registros de frequência com `descricao` acima de 240, corrigidos
 acima nesta ressincronização.
+
+Correção do revisor na rodada watchdog das 07:20 (18/12/2026):
+o CI vermelho da HEAD `cd241f9e` (`unittest`/`qualidade`,
+`ci-required`) era um único link quebrado — a ressincronização
+anterior tinha revertido arquivos do PR 770 já mesclado
+(evidência VTX-147 apagada; `scripts/sandbox_agente.py`,
+`tests/test_sandbox_agente.py` e
+`knowledge/seguranca/sandbox-codigo-ia.md` revertidos).
+Restaurados byte a byte da main `abd9eb0c`, sem tocar o escopo
+da VTX-147. Sondagem limitada de variantes do mesmo mecanismo
+só com sintético reproduziu escapes vizinhos e fechou no mesmo
+validador fail-closed: campo `login_code`/`confirm_code`/
+`confirmation_code`/`auth_pin`/`sms_pin`/`card_pin`/
+`two_factor_code`/`seed_words`/`wallet_seed`/`pin_code_value`,
+rótulo `passcode` numérico, `login code`/`confirmation code` e
+`código de confirmação`, e código opaco em query `passcode`/
+`login_code`/`confirm_code`, sem sobrebloquear prosa sem valor,
+contagem nem `totp_enabled`. Regressões sintéticas no mesmo
+teste (2/2 testes de grafias/formatos locais em árvore
+simulada, `py_compile` ok, ruff indisponível local declarado;
+suíte completa e ruff no CI da HEAD final). Reaproveitados o
+mesmo validador, teste coringa, evidência, INDEX e registro de
+frequência. ROADMAP fora do diff, paridade no gate de
+qualidade, sem edição manual. VTX-300 segue parcial/em
+andamento, 10 bloqueados intactos, A2-2026-003 não executada;
+sem A2/custo/publicação/segredo/dado real ou pessoal/mudança
+administrativa; só sintético.

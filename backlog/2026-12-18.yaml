@@ -1154,3 +1154,14 @@ tarefas:
       união ids únicos. Parcial nomeada preservada, 10
       bloqueados intactos, A2-2026-003 não executada; só
       sintético.
+      Correção do revisor na rodada das 07:20: CI vermelho da
+      HEAD cd241f9e era link quebrado por reversão de arquivos
+      do PR 770 na ressincronização anterior; restaurados byte
+      a byte da main abd9eb0c. Variantes vizinhas fechadas só
+      com sintético (login/confirm/confirmation code, PIN de
+      auth/sms/cartão, two-factor, seed_words/wallet_seed,
+      pin_code_value, passcode rotulado/em query, código de
+      confirmação), sem sobrebloquear prosa/contagem; 2/2
+      testes de grafias locais, ruff indisponível local
+      declarado, CI é o gate. Parcial nomeada preservada, 10
+      bloqueados intactos; só sintético.
