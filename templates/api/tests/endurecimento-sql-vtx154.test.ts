@@ -182,6 +182,11 @@ describe("endurecimento SQL VTX-154", () => {
       "papel alcançável administrativo ou dono",
       "papel.rolbypassrls",
       "when pol.cmd = 'insert' then pol.with_check is not null",
+      "c.relkind <> 'r'",
+      "pg_catalog.pg_inherits",
+      "format_type(a.atttypid, a.atttypmod) <> 'text'",
+      "ns.nspowner",
+      "db.datdba",
       "else pol.qual is not null",
     ]) {
       expect(storage).toContain(trecho);

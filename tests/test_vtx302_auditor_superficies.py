@@ -656,3 +656,48 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
         self.assertNotIn(TOKEN_SINTETICO, str(amostra))
         self.assertIsNone(amostra[0]["bytes"])
         self.assertIsNone(amostra[0]["run_id"])
+
+    def test_separador_espaco_telefone_continuo_e_email_conta(self) -> None:
+        # Revisor do PR #760: separador só de espaço/quebra/ponto e
+        # vírgula, telefone contínuo com código do país e e-mail com
+        # ℀ escapavam; prosa e contínuo sem país não viram achado.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api-key {valor}",
+            f"--api-key {valor}",
+            f"password\n{valor}",
+            f"password\t{valor}",
+            f"token;{valor}",
+            f"senha {valor}",
+            f"api key {valor}",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:30]
+            )
+        self.assertEqual(
+            auditor.contar_padroes("pessoa\u2100exemplo.com")["email"], 1
+        )
+        for texto in [
+            "+5511987654321",
+            "5511987654321",
+            "+551132654321",
+            "+55 11 987654321",
+        ]:
+            self.assertEqual(
+                auditor.contar_padroes(texto)["telefone"], 1, texto
+            )
+        for texto in [
+            "a senha deve ser trocada periodicamente",
+            "password authentication is enabled",
+            "token dedicado para o servico",
+            "token; dedicado",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:30],
+            )
+        self.assertEqual(
+            auditor.contar_padroes("contato 11987654321")["telefone"], 0
+        )

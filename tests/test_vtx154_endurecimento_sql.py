@@ -199,6 +199,14 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "pr.proowner",
             "when pol.cmd = 'insert' then pol.with_check is not null",
             "else pol.qual is not null",
+            "c.relkind <> 'r'",
+            "c.relpersistence <> 'p'",
+            "pg_catalog.pg_inherits",
+            "inh.inhparent = c.oid",
+            "format_type(a.atttypid, a.atttypmod) <> 'text'",
+            "ns.nspowner",
+            "db.datdba",
+            "pg_catalog.current_database()",
         ):
             self.assertIn(trecho, baixo)
         self.assertNotIn("drop table", baixo)
@@ -262,9 +270,26 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         self.assertTrue(restrita("INSERT", None, "outro"))
         self.assertTrue(restrita("SELECT", "outro", None))
         self.assertFalse(restrita("UPDATE", "outro", "vtx-project-files"))
+        # Espelho sintético da igualdade por tipo: citext ignora
+        # caixa e bpchar ignora espaços finais, então literal
+        # capturado diferente de vtx-project-files casaria este
+        # bucket; só text mantém a igualdade exata conferida.
+        def casa(tipo, literal):
+            if tipo == "citext":
+                return literal.lower() == "vtx-project-files"
+            if tipo == "character(32)":
+                return literal.rstrip() == "vtx-project-files"
+            return literal == "vtx-project-files"
+
+        self.assertTrue(casa("citext", "VTX-PROJECT-FILES"))
+        self.assertTrue(casa("character(32)", "vtx-project-files "))
+        self.assertFalse(casa("text", "VTX-PROJECT-FILES"))
+        self.assertFalse(casa("text", "vtx-project-files "))
+        self.assertFalse(casa("text", "outro"))
         evidencia = EVIDENCIA.read_text(encoding="utf-8")
         self.assertIn("expressão invertida", evidencia)
         self.assertIn("expressão ausente por comando", evidencia)
+        self.assertIn("citext", evidencia)
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

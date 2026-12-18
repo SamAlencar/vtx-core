@@ -38,6 +38,18 @@
 -- por não ter nome administrativo. Tudo aborta abaixo, sem
 -- sobrebloquear UPDATE/ALL com qual restrito e with_check
 -- ausente (o check herda o qual) nem filiação comum.
+-- Segunda revisão independente deste PR (2026-12-18) reproduziu
+-- ainda: bucket_id/id com tipo citext ou bpchar mudava a
+-- igualdade do bucket sem collation não determinística
+-- (citext ignora caixa, bpchar ignora espaços finais, então
+-- literal capturado diferente casava este bucket); tabela do
+-- Storage particionada ou com filha por herança escapava da
+-- conferência de políticas (política/RLS da filha não eram
+-- lidos); e papel alcançável dono do schema storage/public ou
+-- do banco podia remover/substituir os objetos conferidos.
+-- Tudo aborta abaixo, sem sobrebloquear o Storage do contrato
+-- (tabela comum persistente, bucket_id/id text, dono de schema
+-- e banco fora do cliente).
 
 do $$
 declare
@@ -100,8 +112,23 @@ begin
        and c.relname in ('objects', 'buckets')
        and (
          not c.relrowsecurity
+         or c.relkind <> 'r'
+         or c.relpersistence <> 'p'
          or dono.rolname in ('anon', 'authenticated', 'public')
+         or exists (
+           select 1 from pg_catalog.pg_inherits inh
+            where inh.inhparent = c.oid
+         )
        )
+  ) or exists (
+    select 1
+      from pg_catalog.pg_attribute a
+      join pg_catalog.pg_class c on c.oid = a.attrelid
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'storage'
+       and ((c.relname = 'objects' and a.attname = 'bucket_id')
+            or (c.relname = 'buckets' and a.attname = 'id'))
+       and pg_catalog.format_type(a.atttypid, a.atttypmod) <> 'text'
   ) then
     raise exception 'storage.objects/buckets sem RLS ou com dono cliente fora do contrato';
   end if;
@@ -163,6 +190,16 @@ begin
                      'vtx_storage_upload_reservations',
                      'vtx_storage_objects'
                    ))
+         )
+         or papel.oid in (
+           select ns.nspowner
+             from pg_catalog.pg_namespace ns
+            where ns.nspname in ('storage', 'public')
+         )
+         or papel.oid in (
+           select db.datdba
+             from pg_catalog.pg_database db
+            where db.datname = pg_catalog.current_database()
          )
          or papel.oid in (
            select pr.proowner

@@ -222,7 +222,10 @@ administrativo/`service_role` ou com política direta,
 collation divergente nas colunas de texto; revisão do próprio PR
 fechou ainda expressão ausente por comando (UPDATE/ALL sem `qual`),
 collation não determinística default/do Storage e papel alcançável
-administrativo ou dono. As migrações não foram
+administrativo ou dono; segunda revisão fechou ainda tipo
+`citext`/`bpchar` em `bucket_id`/`id`, Storage particionado ou
+com filha por herança e papel alcançável dono de schema/banco.
+As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
 VTX-154 permanece parcial: persistência e execução reais seguem

@@ -286,6 +286,24 @@ filiação comum; política de escrita direta em `storage.buckets`
 passa a incluir INSERT. Regressões estruturais e espelho
 sintético por comando nos mesmos testes Python/Vitest.
 
+Segunda correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho: `bucket_id`/`id` com tipo
+`citext` (ignora caixa) ou `bpchar` (ignora espaços finais)
+mudava a igualdade do bucket sem collation não determinística,
+então literal capturado diferente de `vtx-project-files` casava
+este bucket; tabela do Storage particionada ou com filha por
+herança escapava da conferência de políticas/RLS da filha; e
+papel alcançável dono do schema `storage`/`public` ou do banco
+podia remover/substituir os objetos conferidos. Fechados na
+mesma migração aditiva ainda não mesclada/aplicada
+(`relkind`/`relpersistence` de tabela comum, sem filha em
+`pg_inherits`, `bucket_id`/`id` exatamente `text`, dono de
+schema/banco fora dos papéis alcançáveis), sem sobrebloquear o
+Storage do contrato. Regressões estruturais e espelho sintético
+da igualdade por tipo nos mesmos testes Python/Vitest;
+sincronização em união sem reversão sobre a main pós-#765/#758/
+#759/#760/#753 nesta revisão.
+
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
 disciplina de migração aditiva e a evidência acima; nenhuma conta,

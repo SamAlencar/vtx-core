@@ -479,3 +479,99 @@ administrativa; só sintético.
 contratual, evidência, fingerprints exatos e registros anteriores;
 só a referência da base, os padrões da nota e as regressões
 sintéticas são novos.
+
+## Reverificação watchdog — 2026-12-18
+
+SHA da main consultada: 5497da9786eec1424d5cffffa85ef08f44321c64 (metadados via API). O mestre mantém VTX-187 em
+em andamento; o diário de 2026-12-17 registra uma entrada também em
+em andamento; o ROADMAP atual continua listando VTX-187. Os PRs de
+número 619, 645, 664, 680 e 696 estão integrados. O PR #696 é o pacote
+executável mais recente, com HEAD
+dc3a3f76d4417a011df49e7b725d6c06f97a15c1, CI histórico 22/22 jobs
+verdes (workflow testes 21/21 e supply-chain 1/1), e teste contratual
+14/14 local reportado em sua descrição.
+
+A API confirmou novamente que SamAlencar/4medco-med-hub (branch
+main) e SamAlencar/plataforma-projetos (branch master) seguem
+públicos. Portanto, continuam sem autorização os atos de copiar os 23
+documentos internos (12 med-hub e 11 plataforma-projetos), remover o
+legado e trocar links/testes. Bloqueio nomeado — dono Samuel: tornar
+privados os dois destinos ou autorizar expressamente a publicação.
+Nenhuma visibilidade foi alterada e nenhum conteúdo interno foi
+copiado, removido ou publicado. A tarefa permanece parcial nomeada.
+
+**Reuso nesta rodada:** consultados e reutilizados o manifesto,
+allowlist, teste contratual, evidência, ponteiros, índices, política
+VTX-175, histórico dos PRs e ROADMAP. Nenhuma implementação ou teste
+foi duplicado; não houve reclassificação nem cópia de conteúdo.
+**Frequência:** esta consulta à API GitHub está registrada no
+registro/frequencia-acesso/2026-12.jsonl; acessos listados são
+arquivos e metadados efetivamente consultados, sem estimativa de
+tempo, chamadas ou volume não fornecido pela API.
+
+## Correção do revisor corretor independente — PR #759
+
+Na HEAD despachada, `lint-markdown` falhou (MD018: linha da seção
+acima começando com número de PR) e `qualidade` falhou só no Gitleaks
+varrendo todos os refs (1 achado fora do diff deste PR; a main da base
+estava verde em `qualidade`). A linha foi refluída nesta correção.
+
+Variantes do mesmo mecanismo (nota livre do manifesto em repositório
+público) reproduzidas só com sintético e fechadas no mesmo contrato
+`tests/test_vtx187_migracao.py`: e-mail ofuscado com chaves, domínio
+com ponto espaçado, TLD fora da lista anterior e ponto ideográfico,
+IPv4 com octetos válidos, telefone com o 9 agrupado à parte, documento
+com separadores mistos e dígito verificador válido, cartão de 13 a 19
+dígitos com Luhn válido, credencial ligada por "é"/"is" ou só por
+espaço com dígito no valor, campo de autenticação curto, formatos de
+token de webhook/loja/chat/OAuth e palavra-chave com homóglifo
+cirílico ou acento. Sem sobrebloquear nota comum, senha/token no
+cofre sem valor, senha obrigatória, versão de três partes, contagem,
+cartão sem Luhn nem fim de frase. Regressões sintéticas novas no
+contrato (24 mutações recusadas, 8 notas legítimas aceitas; 9/9 testes
+do contrato executáveis em árvore simulada locais, ruff indisponível
+local declarado; CI integral decide na HEAD final).
+
+**Reuso do revisor:** manifesto, allowlist, teste contratual, esta
+evidência, mestre, diário e registro de frequência consultados e
+reaproveitados; nenhuma implementação duplicada, nenhuma
+reclassificação, cópia, remoção ou publicação. Bloqueio nomeado
+inalterado, dono Samuel: destinos públicos; tornar privados ou
+autorizar expressamente a publicação. Parcial nomeada, não concluída;
+nenhum documento interno foi copiado.
+
+## Segunda revisão corretora — sincronização com o PR #765
+
+O PR #765 (fingerprints exatos dos dois falsos positivos de gitleaks
+originados neste PR, sem afrouxar regra) foi mesclado na main
+`09302672` durante esta revisão. Esta branch foi sincronizada em
+união sem reversão sobre essa main (frequência inclusive) e, como o
+O PR #765 pediu, a grafia das duas linhas-fonte foi trocada: o SHA público
+não é mais citado logo após a palavra API e o valor sintético do
+teste é montado em tempo de execução, para commit futuro não gerar
+fingerprint novo. Nenhum valor suspeito é reproduzido aqui.
+
+Variantes do mesmo mecanismo (nota livre do manifesto) reproduzidas
+só com sintético na HEAD despachada e fechadas no mesmo contrato:
+e-mail ofuscado com `<at>`/`<dot>` e `[a t]`/`[.]`, domínio com
+operador bullet e TLDs `.me`/`.top` e afins, IPv6, IPv4 com ponto
+espaçado, cartão com pontos, documento com barras, telefone com
+pontos e 0800, palavra-chave no plural, `api.key` com ponto,
+`api_key_id`, seta Unicode como separador, chave de acesso ligada
+por "é", formatos `pk_live`/`hf_`/`gsk_`/`xai-` e endereço MAC. Sem
+sobrebloquear nota comum, arquivo `.md`, hora, versão de três partes
+nem contagem (22 mutações novas recusadas, 4 notas legítimas novas
+aceitas, notas reais do manifesto sem bloqueio; 6/6 testes do
+contrato executáveis em árvore simulada locais, ruff indisponível
+local declarado; CI integral decide na HEAD final).
+
+**Reuso do segundo revisor:** manifesto, allowlist, teste contratual,
+esta evidência, mestre, diário, frequência e a evidência do #765
+consultados e reaproveitados; nenhuma implementação duplicada,
+nenhuma reclassificação, cópia, remoção ou publicação. A identidade
+do `objetos-ifc.md` aqui é a da main atual; o PR #762 (VTX-152) traz
+identidade nova desse arquivo e o revisor dele reconcilia manifesto
+e allowlist na sincronização, sem mudar classificação. Bloqueio
+nomeado inalterado, dono Samuel: destinos públicos; tornar privados
+ou autorizar expressamente a publicação. Parcial nomeada, não
+concluída; nenhum documento interno foi copiado.

@@ -122,6 +122,39 @@ CHAVES_PROIBIDAS = {
     "session",
     "bearer",
     "auth",
+    "passaporte",
+    "cnh",
+    "pis",
+    "pasep",
+    "nascimento",
+    "data_nascimento",
+    "contato",
+    "pix",
+    "cartao",
+    "cvv",
+    "iban",
+    "agencia",
+    "banco",
+    "obra",
+    "empreendimento",
+    "condominio",
+    "edificio",
+    "projeto",
+    "cidade",
+    "bairro",
+    "rua",
+    "avenida",
+    "logradouro",
+    "tel",
+    "cel",
+    "ddd",
+    "ramal",
+    "eleitor",
+    "titulo_eleitor",
+    "documento",
+    "mae",
+    "conjuge",
+    "dependente",
 }
 
 TOKENS_CHAVE_PROIBIDA = {
@@ -132,6 +165,9 @@ TOKENS_CHAVE_PROIBIDA = {
     "secret", "credencial", "credential", "credentials", "whatsapp",
     "fone", "cep", "latitude", "longitude", "coordenada", "coordenadas",
     "cookie", "sessao", "session", "bearer", "auth", "apikey",
+    "passaporte", "cnh", "pis", "pasep", "nascimento", "pix", "cartao",
+    "cvv", "iban", "empreendimento", "condominio", "logradouro",
+    "eleitor", "mae", "conjuge", "dependente",
 }
 
 # Chave concatenada sem separador (globalid, emailcliente) tambem recusa:
@@ -143,29 +179,37 @@ SUBSTRINGS_CHAVE_PROIBIDA = (
     "userid", "titular", "proprietario", "password", "secret",
     "credencial", "whatsapp", "latitude", "longitude", "apikey",
     "senha", "token", "segredo", "cookie", "sessao", "session",
-    "bearer", "auth",
+    "bearer", "auth", "passaporte", "nascimento", "cartao",
+    "empreendimento", "condominio", "logradouro", "eleitor",
+    "dependente", "conjuge", "contato",
 )
 
 PADROES_IDENTIFICADOR = (
-    # E-mail tambem espacado ou com (arroba): ofuscar nao anonimiza.
+    # E-mail tambem espacado ou ofuscado: (arroba), [at], {at}, [.] e
+    # (dot) nao anonimizam.
     (
         "email",
         re.compile(
-            r"[\w.+-]+\s*(?:@|\(arroba\)|\[arroba\]|\barroba\b)\s*"
-            r"[\w-]+\s*(?:\.|\bponto\b)\s*[\w.-]+",
+            r"[\w.+-]+\s*(?:@|[\(\[\{<]\s*(?:arroba|at)\s*[\)\]\}>]"
+            r"|\barroba\b)\s*[\w-]+"
+            r"(?:\s*(?:\.|\bponto\b|[\(\[\{<]\s*(?:\.|dot|ponto)"
+            r"\s*[\)\]\}>])\s*[\w-]+)+",
             re.IGNORECASE,
         ),
     ),
-    # CPF/CNPJ com qualquer mistura de ponto, espaco, barra e hifen.
+    # CPF/CNPJ com separador misto, repetido, virgula, barra vertical
+    # ou dois-pontos entre os grupos.
     (
         "cpf_formatado",
-        re.compile(r"\b\d{3}[.\s_/]\d{3}[.\s_/]\d{3}[-\s_/]\d{2}\b"),
+        re.compile(r"\b\d{3}[.\s_/|,:-]{1,3}\d{3}[.\s_/|,:-]{1,3}"
+                   r"\d{3}[.\s_/|,:-]{1,3}\d{2}\b"),
     ),
     (
         "cnpj_formatado",
-        re.compile(r"\b\d{2}[.\s_/]\d{3}[.\s_/]\d{3}[/\s_]\d{4}[-\s_/]\d{2}\b"),
+        re.compile(r"\b\d{2}[.\s_/|,:-]{1,3}\d{3}[.\s_/|,:-]{1,3}"
+                   r"\d{3}[.\s_/|,:-]{1,3}\d{4}[.\s_/|,:-]{1,3}\d{2}\b"),
     ),
-    ("telefone", re.compile(r"\(\d{2}\)\s?9?\d{4}-\d{4}\b")),
+    ("telefone", re.compile(r"\(\d{2}\)\s?9?\d{4}[-. ]\d{4}\b")),
     (
         "url",
         re.compile(
@@ -173,13 +217,39 @@ PADROES_IDENTIFICADOR = (
             re.IGNORECASE,
         ),
     ),
-    ("documento_sem_formato", re.compile(r"\b\d{11}\b|\b\d{14}\b")),
+    # Dominio nu, sem caminho, tambem identifica a origem.
+    (
+        "dominio",
+        re.compile(
+            r"\b[\w-]+\.(?:com|net|org|io|dev|app|br|gov|edu|info|site"
+            r"|online|tech|ai|co|test)(?:\.[\w-]+)?\b",
+            re.IGNORECASE,
+        ),
+    ),
+    ("ip", re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")),
+    (
+        "coordenada",
+        re.compile(r"-?\d{1,2}\.\d{4,}\s*,\s*-?\d{1,3}\.\d{4,}"),
+    ),
+    ("documento_sem_formato", re.compile(r"\b\d{11,14}\b")),
+    (
+        "cartao",
+        re.compile(
+            r"\b\d{4}(?:[-. ]\d{4}){3}\b|\b\d{4}[-. ]\d{6}[-. ]\d{5}\b"
+            r"|\b\d{15,19}\b"
+        ),
+    ),
     (
         "telefone_sem_parenteses",
-        re.compile(r"\b\d{2}\s?9\d{4}[- ]\d{4}\b|\b\d{2}\s[2-5]\d{3}[- ]\d{4}\b"),
+        re.compile(
+            r"\b\d{2}[-. ]9[-. ]?\d{4}[-. ]\d{4}\b"
+            r"|\b\d{2}\s?9\d{4}[-. ]\d{4}\b"
+            r"|\b\d{2}[-. ][2-5]\d{3}[-. ]\d{4}\b"
+            r"|\b\d{2}\s[2-5]\d{3}[- ]\d{4}\b"
+        ),
     ),
     ("global_id_ifc", re.compile(r"\b[0-9A-Za-z_$]{22}\b")),
-    ("cep", re.compile(r"\b\d{5}[- ]\d{3}\b")),
+    ("cep", re.compile(r"\b\d{5}[- ]{1,2}\d{3}\b")),
     # Segredo colado no pedido/parametro tambem nao entra no dataset.
     (
         "jwt",
@@ -188,8 +258,8 @@ PADROES_IDENTIFICADOR = (
     (
         "bearer",
         re.compile(
-            r"\bbearer\s*:?\s+[A-Za-z0-9._-]{8,}"
-            r"|\bbasic\s+[A-Za-z0-9+/=]{8,}",
+            r"\bbearer(?:\s*:\s*|\s+)[A-Za-z0-9._-]{8,}"
+            r"|\bbasic(?:\s*:\s*|\s+)[A-Za-z0-9+/=]{8,}",
             re.IGNORECASE,
         ),
     ),
@@ -197,8 +267,22 @@ PADROES_IDENTIFICADOR = (
         "chave_acesso",
         re.compile(
             r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{16,}\b"
-            r"|\bghp_[A-Za-z0-9]{20,}\b|\bgithub_pat_[A-Za-z0-9_]{20,}\b"
+            r"|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}\b"
+            r"|\bwhsec_[A-Za-z0-9]{16,}\b"
+            r"|\bgh[pousr]_[A-Za-z0-9]{20,}\b"
+            r"|\bgithub_pat_[A-Za-z0-9_]{20,}\b"
+            r"|\bglpat-[A-Za-z0-9_-]{16,}\b"
+            r"|\bnpm_[A-Za-z0-9]{20,}\b|\bhf_[A-Za-z0-9]{20,}\b"
             r"|\bxox[baprs]-[A-Za-z0-9-]{10,}\b|\bAIza[A-Za-z0-9_-]{20,}\b"
+            r"|-{5}BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-{5}"
+        ),
+    ),
+    (
+        "senha_atribuida",
+        re.compile(
+            r"\b(?:senha|password|passwd|segredo|secret|api[_-]?key)"
+            r"\s*[:=]\s*\S{4,}",
+            re.IGNORECASE,
         ),
     ),
 )
@@ -292,8 +376,19 @@ def _varrer_texto(valor, caminho, erros):
     # NFKC dobra largura cheia (arroba cheia vira @) e largura zero
     # nao esconde o identificador da varredura.
     normalizado = unicodedata.normalize("NFKC", valor)
-    for invisivel in ("\u200b", "\u200c", "\u200d", "\ufeff"):
-        normalizado = normalizado.replace(invisivel, "")
+    # Todo caractere de formato (Cf: largura zero, word joiner, soft
+    # hyphen, separador invisivel) e seletor de variacao sai da
+    # varredura; travessao vira hifen para o separador nao esconder.
+    normalizado = "".join(
+        caractere
+        for caractere in normalizado
+        if unicodedata.category(caractere) != "Cf"
+        and not "\ufe00" <= caractere <= "\ufe0f"
+        and caractere != "\u034f"
+    )
+    for travessao in ("\u2010", "\u2011", "\u2012", "\u2013", "\u2014",
+                      "\u2015", "\u2212"):
+        normalizado = normalizado.replace(travessao, "-")
     for nome, padrao in PADROES_IDENTIFICADOR:
         if padrao.search(normalizado):
             erros.append(f"{caminho}:identificador_pessoal_{nome}")
