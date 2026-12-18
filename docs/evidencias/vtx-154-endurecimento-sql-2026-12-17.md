@@ -665,7 +665,7 @@ dono Samuel inalterada.
 
 Segunda revisão corretora independente do PR #800 (rodada
 watchdog das 12:35 de 2026-12-18, sincronizada em união sem
-reversão sobre a main pós-#799; HEAD despachada com CI
+reversão sobre a main pós-#799/#802; HEAD despachada com CI
 integral verde mas `dirty` pelo avanço da main, 0
 comentários/reviews — nenhum veredito a reconciliar ou
 duplicar): sondagem limitada de variantes do mesmo

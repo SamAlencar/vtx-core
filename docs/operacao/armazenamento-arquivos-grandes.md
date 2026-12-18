@@ -330,7 +330,7 @@ do PL/Python, `plv8.execute`/`find_function` do PL/V8,
 sobrebloquear `send(:upcase, ...)`, `vars(obj)`,
 `re.compile`, `plv8.elog` nem `open` de leitura.
 A segunda revisão do PR #800 (rodada das 12:35,
-sincronizada em união sobre a main pós-#799) fechou na
+sincronizada em união sobre a main pós-#799/#802) fechou na
 mesma migração `send("system", ...)`/`method(:system)`/
 `open("|cmd")` do PL/Ruby, `use Modulo`/`open` com modo
 opaco do PL/Perl, `compile` solto/`__builtins__[...]`/
