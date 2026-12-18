@@ -428,8 +428,6 @@ O relatório do backup redige a URL de origem (e a variante com/sem sufixo `.git
 - [VTX-147 — raiz da cópia como ponto de montagem](../docs/evidencias/vtx-147-raiz-montagem-2026-12-17.md): raiz da cópia descartável ela própria como ponto de montagem (bind mount ou outro sistema de arquivos) recusada fail-closed, cópia comum dentro de ponto de montagem permitida; parcial nomeada, imagem aprovada, agente real e VTX-279 seguem com Samuel.
 - [VTX-187 — falsos positivos do Gitleaks que travavam todos os PRs](../docs/evidencias/vtx-187-gitleaks-falsos-positivos-2026-12-18.md): SHA público da main após a palavra API e valor sintético de teste do PR #759 isolados por varredura local das linhas adicionadas; dois fingerprints exatos no `.gitleaksignore`, sem afrouxar regra; VTX-187 segue parcial nomeada.
 
-- [VTX-147 — separador forjado no mountinfo](../docs/evidencias/vtx-147-mountinfo-separador-2026-12-18.md): linha forjada com espaço/NBSP/tabulação crus truncando o ponto de montagem e campo omitido recusada fail-closed, nome legítimo com NBSP/U+2028/form feed aceito sem sobrebloqueio; parcial nomeada, imagem aprovada, agente real e VTX-279 seguem com Samuel.
-
 ### VTX-308 — ensaio sintético e rotação do token do canal de decisões
 
 Harness de regressão sintético: `tests/test_vtx308_ensaio_canal.py`.
@@ -437,3 +435,4 @@ Runbook operacional controlado: `docs/runbooks/rotacao-token-canal-decisoes.md`.
 A evidência delimita o ensaio offline e os bloqueios do E2E integrado
 (VTX-305/VTX-306). O validador canônico permanece
 `scripts/validar_decisoes_canal.py`; não duplicar validação.
+- [VTX-147 — separador forjado no mountinfo](../docs/evidencias/vtx-147-mountinfo-separador-2026-12-18.md): linha forjada com espaço/NBSP/tabulação crus truncando o ponto de montagem e campo omitido recusada fail-closed, nome legítimo com NBSP/U+2028/form feed aceito sem sobrebloqueio; parcial nomeada, imagem aprovada, agente real e VTX-279 seguem com Samuel.
