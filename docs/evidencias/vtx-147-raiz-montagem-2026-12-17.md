@@ -69,3 +69,24 @@ mountinfo estiver ilegível e o dispositivo for o mesmo do pai.
 Sem A2 executada, custo, publicação, segredo, dado pessoal ou
 mudança administrativa. Só sintético. Produtor não mescla nem
 revisa o próprio PR.
+
+## Correção do revisor independente (mesma HEAD em revisão)
+
+Variante do mesmo mecanismo reproduzida só com sintético: o parser do
+mountinfo decodificava com `errors="replace"`, então ponto de
+montagem com byte não UTF-8 no nome virava U+FFFD, não casava com a
+raiz (que o sistema de arquivos devolve com surrogateescape) e bind
+mount do mesmo dispositivo na raiz escapava. Mountinfo presente mas
+vazio/mascarado (sem nem a montagem de `/`) ou ilegível também virava
+"sem montagem" em silêncio ou erro cru. Correção no mesmo validador:
+leitura em bytes com `surrogateescape`, mountinfo presente ilegível,
+vazio ou sem a montagem da raiz recusa fail-closed sem ecoar caminho;
+mountinfo ausente (fora do Linux) segue conjunto vazio, com o
+dispositivo da raiz contra o pai valendo. Regressão sintética nova
+(nome não UTF-8, espaço escapado em octal, vazio, sem raiz, ilegível,
+ausente): 14/14 locais no arquivo; ruff indisponível local declarado,
+suíte completa e CI integral na HEAD final exata. Sondagem do revisor
+sem divergência: montagem em arquivo/profunda dentro da cópia recusa,
+ancestral montado e irmão com prefixo textual permitem, raiz com
+barra final/`./` recusa, raiz em outro dispositivo recusa mesmo com
+mountinfo ancestral.
