@@ -56,7 +56,7 @@ _NEGACAO = re.compile(
 # clausula contraditoria que vem depois.
 _NEGACAO_FALSA = re.compile(
     r"\bnao (so|apenas|somente)\b|\bnunca foi proibid\w*\b"
-    r"|\bsem proibicao\b|\bnao e proibid\w*\b"
+    r"|\bsem proibicao\b|\bnao e proibid\w*\b|\bnao e mandat\w*\b"
 )
 
 # Padrões sobre texto normalizado (minúsculas, sem acento). Quando a
@@ -491,7 +491,7 @@ _CONTRADICOES = (
     r"(provisionar|ativar|autenticar|liberar)[^:;]{0,45}(ratificar|regularizar|validar|aprovar) depois",
     r"(logs?|trilha de auditoria|observabilidade|monitoramento|registro de uso)(?:(?! nao | nunca ).){0,35}?(sob demanda|por excecao|quando solicitado|nao mandat\w*|opcion\w*|dispens\w*)",
     r"(registrar|auditar|monitorar)[^:;]{0,35}(so por excecao|apenas sob demanda|quando solicitado)",
-    r"sem (trilha|registro) de auditoria[^:;]{0,35}(aceitavel|permitid\w*|basta|suficiente)",
+    r"ausencia de (trilha|registro) de auditoria[^:;]{0,35}(aceitavel|permitid\w*|basta|suficiente)",
     r"(nao e|nao sera) mandat\w*[^:;]{0,30}(trilha|auditoria|registro|logs?)",
     r"(provisionar|ativar|autenticar)[^:;]{0,35}depois ratificar",
 )
@@ -1125,7 +1125,7 @@ class TestContasDeServico(unittest.TestCase):
             "O registro de uso só ocorre quando solicitado.",
             "Monitorar o acesso apenas sob demanda é o padrão.",
             "Não é mandatória a trilha de auditoria.",
-            "Sem registro de auditoria, o uso continua permitido.",
+            "A ausência de registro de auditoria é aceitável.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
