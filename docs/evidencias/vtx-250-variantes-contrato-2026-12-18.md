@@ -115,7 +115,7 @@ dono Samuel seguem os mesmos.
 ## Continuidade da revisão (rodada das 02:35)
 
 Sincronização em união sem reversão sobre a `main` atual (merges
-dos PRs #765, #758, #759, #760 e #753; mestre, diário e frequência
+dos PRs #765, #758, #759, #760, #753 e #751; mestre, diário e frequência
 em união, registros com ids únicos) e reverificação somente-leitura
 pela API: `main` protegida, ruleset 29515867 ativo sem bypass,
 `allow_auto_merge: false` e as mesmas lacunas de revisão; nenhuma

@@ -293,7 +293,7 @@ tarefas:
       final exata e dá veredito.
       Continuidade da revisão (rodada das 02:35):
       sincronização em união sem reversão sobre a main atual
-      (merges dos PRs #765, #758, #759, #760 e #753) e
+      (merges dos PRs #765, #758, #759, #760, #753 e #751) e
       reverificação somente-leitura com as mesmas lacunas.
       Variantes sintéticas restantes fechadas no mesmo contrato
       (status concluído, valor vale/fixado em/definido como,
