@@ -563,6 +563,9 @@ tarefas:
       PR #771) que avançou durante a revisão.
       Ressincronização em união sobre a main abd9eb0c (merge do PR #770)
       que avançou durante a revisão.
+      Revisão corretora rodada 07:20: variantes do mesmo mecanismo
+      fechadas no mesmo auditor (37 testes no arquivo), parcial
+      nomeada B-09 inalterada, dono Samuel.
 
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"

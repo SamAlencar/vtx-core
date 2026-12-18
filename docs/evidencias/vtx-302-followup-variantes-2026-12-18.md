@@ -249,3 +249,36 @@ Samuel inalterados; nenhuma A2 executada.
 Ressincronização em união sem reversão sobre a `main` em
 `abd9eb0c57ac7ad99d3b48a459e2d995d46fae89` (merge do PR #770), que avançou durante a revisão/CI, sem
 reversão dos arquivos dessa main; parcial nomeada inalterada.
+
+## Revisão corretora — rodada watchdog das 07:20
+
+Sobre a HEAD `7f09d354c9bf45eb5ae4a7632304dada5b2061d9` sobre a
+`main` em `abd9eb0c57ac7ad99d3b48a459e2d995d46fae89` (merge do
+PR #770), CI integral 22/22 verde reconferido, atrás 0, 5 comentários
+e 0 reviews — veredito do revisor dedicado 1 do ChatGPT comentário
+7837100921 aprovando como parcial nomeada em HEAD anterior com
+integração bloqueada só pela divergência da main, reconciliado sem
+duplicar; revisor anterior cancelado sem veredito/merge. Sondagem
+limitada de variantes do mesmo mecanismo, só com sintético, reproduziu
+escapes e fechou no mesmo auditor: esquemas `Authorization: DPoP/GNAP`
+e valor no parâmetro `mac=` de `MAC/Hawk`, chave `x-auth`, `pass`
+qualificado (`db_pass`/`admin_pass`, `pass` sozinho segue genérico),
+qualificadores de chave `hmac/jwt/webhook/database` e afins, código
+de recuperação/backup/login, cadeia de fallback de ambiente
+(`env A || env B || "valor"`) e concatenação de literais com quebra
+de linha após o operador. Controles legítimos sem achado: esquema
+descrito em prosa, `public_key`/`primary_key`, `token_count`, `pass`
+sozinho, `status_code`, referência de ambiente sem literal,
+placeholder inteiro, `auth_type` e cadeia de fallback de chave não
+secreta. Regressão nova
+`test_variantes_esquema_chave_fallback_revisor_766f` (17 positivos,
+11 negativos); suíte do arquivo local em árvore simulada: 37/37
+verde. Ruff indisponível localmente (declarado); lint no CI integral
+da HEAD final. ROADMAP fora do diff/paridade no gate `qualidade`.
+Declaração de reuso: mesmo auditor e mesmo arquivo de testes
+reaproveitados e úteis, evidência/mestre/diário/frequência
+reaproveitados, ROADMAP só consultado; nenhuma skill ou template
+novo, lacuna procurada e não achada além das variantes fechadas.
+Gitleaks não enfraquecido, nenhum ignore adicionado, nenhum valor
+impresso. Parcial nomeada e os quatro bloqueios do dono Samuel
+inalterados; nenhuma A2 executada.

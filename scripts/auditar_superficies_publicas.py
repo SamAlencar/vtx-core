@@ -145,7 +145,7 @@ ATRIBUICAO = re.compile(
      |\s+(?:--?|\.\.\.)\s+|\s+)
     ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
         |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
-      (?:[ \t]*(?:\+|\|\||\.)?[ \t]*
+      (?:[ \t]*(?:\+|\|\||\.)?\s*
          (?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`))*
     | \S+ )
     """
@@ -163,7 +163,7 @@ _SEGMENTOS_SEGREDO = frozenset(
      # Sinônimo em português e esquema como chave de atribuição
      # (bearer=valor, basic=valor) são o mesmo mecanismo (revisor).
      "segredo", "segredos", "secreto", "secreta", "credenciais",
-     "autenticacao", "bearer", "basic"}
+     "autenticacao", "bearer", "basic", "auth"}
 )
 # ``key`` sozinho é genérico (primary_key de banco); só conta com
 # qualificador de credencial (api/access/encryption/signing/...).
@@ -175,7 +175,11 @@ _QUALIFICADORES_KEY = frozenset(
      "license", "licenca", "product", "produto", "activation",
      "ativacao", "service", "servico", "account", "conta", "storage",
      "shared", "compartilhada", "consumer", "developer", "app",
-     "application", "aplicacao", "decryption", "descriptografia"}
+     "application", "aplicacao", "decryption", "descriptografia",
+     # Assinatura/webhook/banco e a mesma credencial qualificada
+     # (hmac_key, jwt_key, webhook_key, database_key; revisor 07:20).
+     "hmac", "jwt", "webhook", "database", "db", "tenant", "customer",
+     "partner", "system", "server", "device", "project", "integration"}
 )
 _CHAVES_SEGREDO = frozenset(
     {"apikey", "api_key", "api-key", "access_key", "access-key",
@@ -341,8 +345,20 @@ def _chave_de_segredo(chave: str) -> bool:
     # access_code, mfa_code) e credencial; code sozinho e generico.
     if segmentos[-1] in {"code", "codigo"} and any(
         seg in {"auth", "verification", "verificacao", "access",
-                "acesso", "mfa", "otp", "totp", "security", "seguranca"}
+                "acesso", "mfa", "otp", "totp", "security", "seguranca",
+                "recovery", "recuperacao", "backup", "login", "pin",
+                "sms", "confirmation", "confirmacao", "reset"}
         for seg in segmentos[:-1]
+    ):
+        return True
+    # pass qualificado (db_pass, admin_pass) e a senha abreviada;
+    # pass sozinho segue generico (status/prosa; revisor 07:20).
+    if segmentos[-1] == "pass" and any(
+        s in {"db", "database", "user", "usuario", "admin", "login",
+              "system", "sistema", "root", "service", "servico",
+              "account", "conta", "ftp", "ssh", "mail", "email",
+              "smtp", "proxy"}
+        for s in segmentos[:-1]
     ):
         return True
     return segmentos[-1] == "key" and any(
@@ -608,11 +624,42 @@ def contar_padroes(texto: str) -> dict[str, int]:
         for valor in re.findall(
             r"(?i)\bauthorization\s*:\s*"
             r"(?:apikey|api[-_]key|x-?api-?key|key|hmac|oauth2?|ssws"
-            r"|bot|client|digest|auth|ntlm|saml|jwt|private|basic)"
+            r"|bot|client|digest|auth|ntlm|saml|jwt|private|basic"
+            r"|dpop|gnap|mac|hawk|negotiate|sharedkey)"
             r"\s*[:=]?\s*(?:response\s*=\s*)?(\S+)",
             texto,
         )
         if _parece_credencial(valor)
+    ]
+    # MAC/Hawk levam o valor no parametro mac=, nao logo apos o
+    # esquema (o id= curto nao pode mascarar; revisor 07:20).
+    atribuicoes += [
+        ("authorization", valor)
+        for valor in re.findall(
+            r"(?i)\bauthorization\s*:\s*(?:mac|hawk)\b[^\n]*?"
+            r"\bmac\s*=\s*\"?([^\"\s,]+)",
+            texto,
+        )
+        if _parece_credencial(valor)
+    ]
+    # Cadeia de fallback de ambiente (env A || env B || "valor") e a
+    # mesma atribuicao: a referencia intermediaria nao mascara o
+    # literal final (revisor 07:20).
+    atribuicoes += [
+        ((g1 or g2), valor)
+        for g1, g2, valor in re.findall(
+            r"(?i)(?:(?:process\.env|os\.environ)\."
+            r"([A-Za-z][A-Za-z0-9_.-]*)"
+            r"|(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
+            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\))"
+            r"(?:\s*(?:\|\||\?\?|\bor\b)\s*"
+            r"(?:(?:process\.env|os\.environ)\.[A-Za-z][A-Za-z0-9_.-]*"
+            r"|(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
+            r"[A-Za-z][A-Za-z0-9_.-]*[\"']\s*\)))+"
+            r"\s*(?:\|\||\?\?|\bor\b)\s*"
+            r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+            texto,
+        )
     ]
     # Padrao literal apos leitura de ambiente (getenv(...) or "valor",
     # process.env.CHAVE ?? "valor") e parametro de query (?api_key=)

@@ -1016,3 +1016,52 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
                     any(contagens[p] for p in auditor.PADROES_ACHADO),
                     texto[:40],
                 )
+
+
+class TestRevisao766Rodada0720(unittest.TestCase):
+    def test_variantes_esquema_chave_fallback_revisor_766f(self):
+        valor = "synthetic12345"
+        for texto in [
+            f"Authorization: DPoP {valor}",
+            f"Authorization: GNAP {valor}",
+            f'Authorization: MAC id="x1", mac="{valor}"',
+            f'Authorization: Hawk id="x1", mac="{valor}"',
+            f"x-auth: {valor}",
+            f"db_pass = {valor}",
+            f"admin_pass = {valor}",
+            f"hmac_key = {valor}",
+            f"jwt_key = {valor}",
+            f"webhook_key = {valor}",
+            f"database_key = {valor}",
+            f"recovery_code = {valor}",
+            f"backup_code = {valor}",
+            f"login_code = {valor}",
+            "api_key = process.env.API_KEY"
+            f' || process.env.OTHER_KEY || "{valor}"',
+            "api_key = os.getenv('API_KEY')"
+            f" or os.getenv('OTHER') or '{valor}'",
+            'api_key = "abc123" +\n    "def456"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            "Authorization: DPoP authentication",
+            "Authorization: MAC authentication",
+            f"public_key = {valor}",
+            f"primary_key = {valor}",
+            "token_count = 12345678",
+            "pass = approved123",
+            f"status_code = {valor}",
+            "api_key = os.getenv('API_KEY')",
+            'api_key = "your-api-key-here"',
+            "auth_type = oauth2thing1",
+            "process.env.HOST || process.env.PORT"
+            ' || "localhost123"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )
