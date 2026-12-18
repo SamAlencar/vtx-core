@@ -51,12 +51,19 @@ function contentTypeValido(valor: unknown): valor is string {
  * espaço e controle (que o parser de URL apaga, mudando o destino). Sem
  * credencial embutida nem fragmento; o valor devolvido é o conferido.
  */
+function temControleEspacoOuBarra(valor: string): boolean {
+  for (let i = 0; i < valor.length; i += 1) {
+    const codigo = valor.charCodeAt(i);
+    if (codigo <= 0x20 || codigo === 0x7f || codigo === 0x5c) return true;
+  }
+  return false;
+}
 function urlAssinadaValida(valor: unknown): valor is string {
   if (
     typeof valor !== "string" ||
     valor.length < 1 ||
     valor.length > TAMANHO_MAXIMO_URL_ASSINADA ||
-    /[\u0000-\u0020\u007f\\]/.test(valor)
+    temControleEspacoOuBarra(valor)
   ) {
     return false;
   }

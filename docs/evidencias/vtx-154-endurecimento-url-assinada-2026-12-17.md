@@ -2,7 +2,7 @@
 
 Data: 17/12/2026
 Base: `main` em `7dce8b7a960871195304a5fc05cd584a23063144` (merges
-#712/VTX-058 e #715/VTX-061 durante a produção, sincronização em união
+PRs #712/VTX-058 e #715/VTX-061 durante a produção, sincronização em união
 sem reversão de mestre/diário/frequência; despachada sobre
 `80b55f31dde0a1995771866877d091aa9b0835f9`,
 ROADMAP com 37 pendentes e VTX-154 listada).

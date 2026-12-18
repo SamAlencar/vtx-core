@@ -59,12 +59,19 @@ function exigirSucesso<T>(resultado: Resultado<T>): T {
   }
   return data;
 }
+function temControleEspacoOuBarra(valor: string): boolean {
+  for (let i = 0; i < valor.length; i += 1) {
+    const codigo = valor.charCodeAt(i);
+    if (codigo <= 0x20 || codigo === 0x7f || codigo === 0x5c) return true;
+  }
+  return false;
+}
 function exigirUrl(valor: unknown): string {
   if (
     typeof valor !== "string" ||
     valor.length < 1 ||
     valor.length > TAMANHO_MAXIMO_URL_ASSINADA ||
-    /[\u0000-\u0020\u007f\\]/.test(valor)
+    temControleEspacoOuBarra(valor)
   ) {
     throw falhaProvedor();
   }
