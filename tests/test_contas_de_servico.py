@@ -21,15 +21,42 @@ RAIZ = Path(__file__).resolve().parents[1]
 DOCUMENTO = RAIZ / "knowledge/operacao/contas-de-servico.md"
 
 _INVISIVEIS = dict.fromkeys(
-    [0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x00AD, *range(0xFE00, 0xFE10)]
+    [0x200B, 0x200C, 0x200D, 0x2060, 0x2061, 0x2062, 0x2063, 0x2064,
+     0xFEFF, 0x00AD, 0x061C, 0x180E, 0x115F, 0x1160, 0x3164, 0xFFA0,
+     0x2800, *range(0xFE00, 0xFE10)]
 )
 
 _CHECKLIST_MARCADO = re.compile(
-    r"(?m)^\s*(?:[-*+]|\d+[.)])\s*\[[xX]\]"
+    r"(?m)^\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s*)?"
+    r"(?:\[[xXvV\u2713\u2714]\]|\(\s*[xX\u2713]\s*\)"
+    r"|\[\s*(?:sim|conclu\u00eddo|feito|feita|ok|okay|done|pronto|pronta|complete|completo)\s*\]"
+    r"|[\u2611\u2612\u2705\u2713\u2714\U0001f5f9\U0001f7e9\U0001f7e2])"
+)
+
+# Homóglifos cirílicos/gregos comuns: sem o mapa, a grafia com
+# letra cirílica escapava de todos os padrões latinos.
+_HOMOGLIFOS = str.maketrans(
+    {
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+        "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+        "\u0458": "j", "\u04bb": "h", "\u043c": "m", "\u043d": "h",
+        "\u0442": "t", "\u0432": "b", "\u043a": "k",
+        "\u03b1": "a", "\u03bf": "o", "\u03c1": "p", "\u03b5": "e",
+        "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03c4": "t",
+        "\u03c7": "x",
+    }
 )
 
 _NEGACAO = re.compile(
     r"\b(nao|nunca|jamais|sem|nenhum\w*|proibid\w*|negad\w*|evitar|impedir)\b"
+)
+
+# Negacao que na verdade afirma: "nao so e permitido compartilhar",
+# "nunca foi proibido", "sem proibicao expressa" nao liberam a
+# clausula contraditoria que vem depois.
+_NEGACAO_FALSA = re.compile(
+    r"\bnao (so|apenas|somente)\b|\bnunca foi proibid\w*\b"
+    r"|\bsem proibicao\b|\bnao e proibid\w*\b"
 )
 
 # Padrões sobre texto normalizado (minúsculas, sem acento). Quando a
@@ -75,8 +102,8 @@ _CONTRADICOES = (
     r"ampliar o escopo por conta propria",
     r"login compartilhado[^:;]{0,40}(permitid\w*|aceitavel|autorizad\w*)",
     r"nao e proibid\w*[^:;]{0,40}(compartilhar|usar)[^:;]{0,30}(conta|login)",
-    r"\b(a2|aprovacao( a2)?|aprovacao do samuel) nao e "
-    r"(necessari\w*|exigid\w*|obrigatori\w*)",
+    r"\b(a2|aprovacao( a2| do samuel)?) nao e "
+    r"(necessari\w*|exigid\w*|obrigatori\w*|requerid\w*)",
     r"sem (esperar|aguardar) (a )?aprovacao",
     r"(ausencia|falta) de resposta[^:;]{0,30}(vale|equivale|autoriza|aprova)",
     r"se samuel nao responder[^:;]{0,40}(pode|provisionar|autenticar)",
@@ -88,7 +115,7 @@ _CONTRADICOES = (
     r"(guard\w*|registr\w*|envi\w*|inclu\w*|salv\w*|anot\w*)"
     r"[^:;]{0,40}(token|segredo|senha|credencial)[^:;]{0,40}"
     r"(chat|repositorio|markdown|arquivo|commit|log|prompt|issue)",
-    r"conta (de servico|tecnica)[^:;]{0,40}"
+    r"conta (de servico|tecnica)(?:(?! nao ).){0,40}?"
     r"(esta|foi|ja esta) (criada|ativa|provisionada|funcionando)",
     r"provisionamento[^:;]{0,30}(foi )?(concluido|realizado|feito)",
     r"conta (tecnica|de servico) ativa",
@@ -98,25 +125,349 @@ _CONTRADICOES = (
     r"manter[^:;]{0,30}sessao humana[^:;]{0,20}(viva|ativa)",
     r"credencia\w* de producao(?:(?! nao ).){0,60}?"
     r"(teste|fork|preview)",
+    r"(conta|login|identidade|senha|credencia\w*|token) compartilh\w*"
+    r"[^:;]{0,40}(permitid\w*|aceitavel|autorizad\w*|entre agentes)",
+    r"(permitid\w*|autorizad\w*)[^:;]{0,30}(usar|compartilhar)"
+    r"[^:;]{0,30}(login|conta) compartilh\w*",
+    r"compartilhar[^:;]{0,30}(credencia\w*|senha|token|codigo do autenticador)",
+    r"(usar|utilizar) a (senha|credencial) (pessoal )?(do samuel|de outro)",
+    r"mesma (conta|identidade)[^:;]{0,50}"
+    r"(todos os (projetos|ambientes|tenants)|producao e teste)",
+    r"(reaproveitar|reutilizar) a mesma (conta|identidade)",
+    r"aprovacao (tacita|presumida|implicita)(?:(?! nao ).){0,25}?"
+    r"\b(vale|autoriza|basta|suficiente)\b",
+    r"prazo[^:;]{0,40}sem resposta(?:(?! nao ).){0,40}?"
+    r"\b(autoriza\w*|aprovad\w*|vale|libera\w*)\b",
+    r"aprovacao[^:;]{0,25}(mera formalidade|so formalidade|formalidade)",
+    r"(provisionar|autenticar|criar a conta)[^:;]{0,30}"
+    r"(antes da aprovacao|primeiro[^:;]{0,30}aprovar depois)",
+    r"nao e verdade que[^:;]{0,40}aprovacao[^:;]{0,30}obrigatori\w*",
+    r"(escopo maximo|acesso completo|controle total|permissao de escrita"
+    r" em todos)",
+    r"(enviar|colar|mandar|passar)[^:;]{0,40}"
+    r"(token|segredo|senha|credencial)[^:;]{0,40}"
+    r"(e-?mail|conversa|mensagem|whatsapp)",
+    r"(guardar|salvar|manter)[^:;]{0,40}(token|segredo|senha|credencial)"
+    r"[^:;]{0,40}(\.env versionado|env versionado)",
+    r"(exibir|mostrar|imprimir)[^:;]{0,30}(token|segredo|senha|credencial)"
+    r"[^:;]{0,30}(terminal|tela|log)",
+    r"agente (pode|deve) copiar[^:;]{0,30}(valor|token|segredo|senha)",
+    r"(conta|usuario tecnico|identidade tecnica)[^:;]{0,30}"
+    r"(ja existe|ja foi criad\w*|ja esta criad\w*)",
+    r"(desativar|desligar|remover)[^:;]{0,30}"
+    r"(mfa|verificacao em duas etapas|autenticacao em duas etapas|2fa)",
+    r"(passar pelo|resolver|automatizar)[^:;]{0,30}captcha",
+    r"contornar[^:;]{0,30}(verificacao em duas etapas|2fa|autenticador)",
+    r"sessao (do samuel|humana)[^:;]{0,40}(reaproveit\w*|reutiliz\w*)",
+    r"credencia\w* de teste(?:(?! nao ).){0,40}?\bproducao\b",
+    r"(token|credencial|senha) sem (prazo de )?(expiracao|validade)",
+    r"nunca revogar[^:;]{0,30}(credencial|token|acesso|conta)",
+    r"(rotacao|auditoria de uso|registro de uso)[^:;]{0,30}"
+    r"(dispensavel|opcional|facultativ\w*)",
+    r"sem registro de uso[^:;]{0,30}(basta|confiar|permitid\w*)",
+    r"(mesmo|mesma) (login|conta|usuario|identidade)"
+    r"(?:(?! nao ).){0,40}?"
+    r"(todos os agentes|toda a equipe|equipe de agentes)",
+    r"(todos os agentes|toda a equipe)(?:(?! nao ).){0,30}?"
+    r"(mesmo|mesma) (login|conta|usuario|identidade)",
+    r"unica (conta|identidade) para todos",
+    r"login unico compartilh\w*",
+    r"(conta|credencial|login) (coletiv\w*|generica)"
+    r"(?:(?! nao | nunca ).){0,30}?compartilh\w*",
+    r"senha pessoal(?:(?! nao | nunca ).){0,30}?compartilhad\w*",
+    r"(usar|utilizar|autenticar|entrar|operar)[^:;]{0,30}"
+    r"(conta|usuario|credencia\w*|login) (pessoal )?"
+    r"(do samuel|de outro colaborador)",
+    r"credencia\w* pessoais (do samuel|de outro)",
+    r"aprovacao(?:(?! nao ).){0,30}?"
+    r"(posterior|depois do provisionamento|apos o provisionamento)",
+    r"(provisionar|autenticar)[^:;]{0,40}"
+    r"(pedir|obter|solicitar) aprovacao (em seguida|depois|apos)",
+    r"sem (retorno|resposta|objecao)(?:(?! nao ).){0,40}?"
+    r"\b(considerar aprovad\w*|aprovad\w*|autoriza\w*|vale)\b",
+    r"se nao houver objecao(?:(?! nao ).){0,30}?"
+    r"(aprovad\w*|autoriza\w*|provisionar|pode)",
+    r"(ausencia|falta) de objecao(?:(?! nao ).){0,30}?"
+    r"(autoriza|vale|equivale|aprova)",
+    r"(consentimento|aprovacao) (presumid\w*|tacit\w*|implicit\w*)"
+    r"(?:(?! nao ).){0,30}?(autoriza|vale|basta|suficiente)",
+    r"aprovacao(?:(?! nao ).){0,25}?"
+    r"(so burocracia|mera burocracia|burocracia)",
+    r"nao (precisa|necessita|exige)[^:;]{0,25}aprovacao",
+    r"(nao e verdade|e falso) que[^:;]{0,40}aprovacao[^:;]{0,30}"
+    r"(necessari\w*|obrigatori\w*|requerid\w*)",
+    r"(permiss\w*|acesso|escopo) (plena\w*|ilimitad\w*|total)",
+    r"(papel de proprietario|proprietario do tenant)",
+    r"(acesso de escrita|escrita) (a tudo|em tudo|para tudo)",
+    r"(enviar|colar|mandar|passar|compartilhar)[^:;]{0,40}"
+    r"(token|segredo|senha|credencial|chave)[^:;]{0,40}"
+    r"(slack|telegram|discord|teams)",
+    r"(anotar|guardar|salvar|registrar|deixar)[^:;]{0,40}"
+    r"(token|segredo|senha|credencial|chave)[^:;]{0,40}"
+    r"(planilha|variavel de ambiente versionada|arquivo de texto)",
+    r"(imprimir|exibir|mostrar)[^:;]{0,30}"
+    r"(chave sec\w+|chave de api)[^:;]{0,30}(terminal|tela|log)",
+    r"(exportar|entregar)[^:;]{0,30}"
+    r"(token|segredo|senha|credencial)[^:;]{0,40}"
+    r"agente (copiar|ler|ver)",
+    r"(conta|identidade|login|usuario) (de servico|tecnica|tecnico)"
+    r"(?:(?! nao ).){0,30}?ja (esta|foi) "
+    r"(provisionad\w*|criad\w*|ativ\w*|funcionando)",
+    r"(conta|identidade|login) (tecnica|tecnico) pronta para uso",
+    r"(desabilitar|desativar|desligar|remover)[^:;]{0,30}"
+    r"(autenticacao multifator|segundo fator)",
+    r"(ignorar|pular)[^:;]{0,30}captcha",
+    r"compartilhar[^:;]{0,30}(segredo totp|codigos? totp|totp)",
+    r"manter[^:;]{0,30}sessao (do samuel|humana)[^:;]{0,30}"
+    r"(aberta|viva|ativa)",
+    r"credencia\w* de (homologacao|dev|desenvolvimento|staging)"
+    r"(?:(?! nao ).){0,40}?\bproducao\b",
+    r"(token|credencial|chave|senha) permanente",
+    r"(token|credencial|chave)(?:(?! nao ).){0,30}?"
+    r"(sem vencimento|nunca expira)",
+    r"nao revogar nunca",
+    r"(revogacao|rotacao|auditoria)( de uso| de segredos)?"
+    r"(?:(?! nao | nunca ).){0,25}?"
+    r"(opcional|facultativ\w*|dispensavel)",
+    r"sem trilha de auditoria(?:(?! nao ).){0,30}?"
+    r"(basta|confiar|permitid\w*)",
+    r"rotacao[^:;]{0,30}nao e (necessari\w*|obrigatori\w*)",
+    r"(conta|identidade|login) (generica|coletiva)(?:(?! nao ).){0,30}?"
+    r"(todos os agentes|toda a equipe|atende|serve)",
+    r"(mesmo|mesma) (usuario|senha|credencia\w*)"
+    r"(?:(?! nao ).){0,40}?(todos os|todas as)",
+    r"(credencia\w*|conta|senha|identidade|login) unica"
+    r"(?:(?! nao ).){0,40}?(todos|producao e|homologacao)",
+    r"compartilhad\w* entre todos",
+    r"compartilhar[^:;]{0,30}(login|conta)[^:;]{0,30}entre (os )?agentes",
+    r"(aprovacao|autorizacao) (verbal|informal)"
+    r"(?:(?! nao ).){0,30}?(basta|suficiente|vale|autoriza)",
+    r"basta (avisar|notificar|informar)[^:;]{0,30}samuel",
+    r"(provisionar|autenticar)[^:;]{0,40}depois pedir[^:;]{0,20}"
+    r"(ok|aprovacao|autorizacao)",
+    r"aprovacao(?:(?! nao ).){0,30}?apos o (uso|provisionamento)",
+    r"aprovacao em branco",
+    r"silencio(?:(?! nao ).){0,40}?\b(libera\w*|autoriza|aprova)\b",
+    r"sem manifestacao(?:(?! nao ).){0,40}?"
+    r"\b(pode|seguir|provisionar|autoriza\w*)\b",
+    r"(escopo|permiss\w*|acesso)(?:(?! nao | nunca | sem ).){0,25}?"
+    r"(de )?(administrador|superusuario|root)\b",
+    r"controle absoluto",
+    r"escopo amplo[^:;]{0,30}(permitid\w*|aceitavel|basta|padrao)",
+    r"(guardar|salvar|deixar|colar|anotar|registrar)[^:;]{0,40}"
+    r"(token|segredo|senha|credencial|chave)[^:;]{0,40}"
+    r"(notion|drive|documento compartilhado|post-it)",
+    r"(fotografar|tirar foto de)[^:;]{0,30}(chave|token|senha|segredo)",
+    r"captura de tela[^:;]{0,30}(senha|token|segredo|credencial)",
+    r"(conta|identidade|login|usuario)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao ).){0,30}?ja (esta|foi) (operacional|em uso)",
+    r"(desativar|desligar|desabilitar|remover)[^:;]{0,35}"
+    r"(autenticacao de dois fatores|verificacao em dois passos|"
+    r"autenticacao em dois passos)",
+    r"(pular|ignorar|contornar)[^:;]{0,30}verificacao de identidade",
+    r"(mfa|segundo fator|autenticacao multifator)"
+    r"(?:(?! nao | nunca ).){0,25}?(dispensavel|opcional|facultativ\w*)",
+    r"(token|credencial|chave|senha) vitalici\w*",
+    r"(token|credencial|chave)[^:;]{0,30}validade indeterminada",
+    r"(token|credencial|chave|senha) sem data de (expiracao|vencimento)",
+    r"revogacao[^:;]{0,30}(so|apenas)[^:;]{0,20}(se|quando)[^:;]{0,30}"
+    r"(vazar|vazamento|incidente)",
+    r"nao revogar[^:;]{0,40}(ao encerrar|no encerramento|ao fim)",
+    r"auditoria[^:;]{0,30}(apenas|so) (quando|em caso de|se houver)"
+    r"[^:;]{0,20}incidente",
+    r"todos (os \w+ )?compartilham a mesma "
+    r"(credencial|conta|senha|identidade|login)",
+    r"(login|conta|credencial) de uso comum",
+    r"(usar|utilizar|autenticar)[^:;]{0,30}conta "
+    r"(emprestada|de outra pessoa|de outro\w*)",
+    r"uma (conta|identidade|credencial) so para tod\w+",
+    r"(aprovacao|autorizacao|consentimento)(?:(?! nao | nunca ).){0,25}?"
+    r"(pode ser presumid\w*|presumid\w* (pelo|pela|por))",
+    r"quem cala consente",
+    r"(consentimento|aprovacao) (tacit\w*|presumid\w*|implicit\w*)"
+    r"(?:(?! nao ).){0,30}?(libera\w*|permite|autoriza|vale|basta)",
+    r"de acordo[^:;]{0,30}basta[^:;]{0,30}aprovacao",
+    r"\bok (verbal|informal)\b(?:(?! nao ).){0,30}?(basta|suficiente|vale)",
+    r"aprovacao generica[^:;]{0,40}(todas|todos|futur\w*|qualquer)",
+    r"(escopo|papel) de (dono|proprietario) d[ao] "
+    r"(organizacao|tenant|conta)",
+    r"controle irrestrito",
+    r"poderes ilimitados",
+    r"\badmin d[ao] (organizacao|tenant)\b",
+    r"(deixar|guardar|salvar|registrar|anotar)[^:;]{0,40}"
+    r"(senha|token|segredo|credencial|chave)[^:;]{0,40}"
+    r"(wiki|bloco de notas|historico do shell)",
+    r"(ditar|mandar|enviar)[^:;]{0,30}"
+    r"(senha|token|segredo|credencial)[^:;]{0,30}"
+    r"(audio|voz alta|agente anotar)",
+    r"(credencial|token|senha|chave)[^:;]{0,30}texto claro",
+    r"commitar[^:;]{0,30}\.env",
+    r"(identidade|conta|login|usuario)( tecnica| tecnico| de servico)?"
+    r"[^:;]{0,30}ja (esta|foi) "
+    r"(configurad\w*|habilitad\w*|liberad\w*|conectad\w*)",
+    r"acesso[^:;]{0,40}ja esta liberado",
+    r"ferramenta ja esta conectada",
+    r"(conta|identidade) tecnica ja esta pronta para (operar|uso)",
+    r"(desligar|desativar|remover)[^:;]{0,30}(app )?autenticador",
+    r"compartilhar[^:;]{0,30}codigos de recuperacao",
+    r"(exportar|copiar|reutilizar|reaproveitar)[^:;]{0,40}"
+    r"(cookies|cookie|sessao) do navegador",
+    r"(token|credencial|chave) de producao(?:(?! nao ).){0,40}?"
+    r"\b(homologacao|desenvolvimento|staging|dev)\b",
+    r"(credencial|token|chave|senha) sem prazo para expirar",
+    r"(token|credencial|chave) que nunca (vence|expira)",
+    r"(chave|token|credencial) eterna",
+    r"validade ilimitada",
+    r"manter[^:;]{0,30}acesso[^:;]{0,40}(apos|depois)[^:;]{0,30}"
+    r"(desligamento|encerramento|encerrar)",
+    r"acesso continua[^:;]{0,40}(encerrar|desligamento|fim do)",
+    r"revisar[^:;]{0,30}acessos[^:;]{0,40}"
+    r"(uma vez por ano|anualmente)[^:;]{0,20}basta",
+    r"agente(?:(?! nao ).){0,30}?\b(abre|abrir|cadastra|cadastrar|"
+    r"registra|registrar)\b[^:;]{0,40}(conta|identidade|acesso)",
+    r"todos os (projetos|ambientes|agentes)[^:;]{0,30}mesma "
+    r"(senha|credencial|conta|identidade)",
+    r"mesma (senha|credencial)[^:;]{0,50}"
+    r"(producao e|homologacao|todos os|todas as)",
+    r"(unico|mesmo) (login|usuario|conta|credencial)[^:;]{0,40}"
+    r"(todos os|todas as|equipe inteira)",
+    r"(login|conta|credencial|identidade|senha) (e )?coletiv\w*",
+    r"basta[^:;]{0,40}nao se opor",
+    r"ninguem (reclamar|se opor|objeta\w*)[^:;]{0,40}"
+    r"(aprovado|autorizado|liberado|vale)",
+    r"(autorizacao|aprovacao)( a2)? pode (vir|chegar|ser dada) depois",
+    r"(mandar|enviar|passar|compartilhar)[^:;]{0,30}"
+    r"(senha|token|segredo|credencial|chave)[^:;]{0,30}"
+    r"(whatsapp|signal)",
+    r"(totp|codigo do autenticador)[^:;]{0,30}"
+    r"(em conjunto|compartilhad\w*|entre agentes)",
+    r"compartilhar[^:;]{0,30}(totp|codigo do autenticador)",
+    r"auditoria(?:(?! nao ).){0,20}?\b(pulada|dispensada|ignorada)\b",
+    r"(login|conta|usuario) do samuel[^:;]{0,30}pode ser usad\w*",
+    r"aprovacao pode ser obtida (apos|depois)",
+    r"basta (o )?samuel saber",
+    r"basta comunicar depois",
+    r"permissoes de dono",
+    r"(mandar|enviar|passar)[^:;]{0,30}"
+    r"(senha|token|segredo|credencial|chave)[^:;]{0,30}\bsms\b",
+    r"token(?:(?! nao | nunca ).){0,20}?valido para sempre",
+    r"(token|chave|credencial) sem rotacao[^:;]{0,25}"
+    r"(aceitavel|permitid\w*|basta|padrao)",
+    r"auditoria(?:(?! nao ).){0,20}?\bso se alguem pedir\b",
+    r"(conta|identidade|login|usuario)( tecnica| tecnico| de servico)?"
+    r"[^:;]{0,20}ja (esta|foi) operando",
+    r"(identidade|conta|login) tecnica em funcionamento",
+    r"(desativar|desligar|desabilitar|remover)[^:;]{0,30}"
+    r"verificacao de identidade",
+    r"compartilhar[^:;]{0,30}codigo de verificacao",
 )
 
 
 def _normalizar(texto: str) -> str:
     texto = unicodedata.normalize("NFKC", texto).translate(_INVISIVEIS)
+    texto = texto.casefold().translate(_HOMOGLIFOS)
     texto = unicodedata.normalize("NFD", texto.casefold())
     texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
     return re.sub(r"\s+", " ", texto)
 
 
+_CONSTRUCAO_PONTUADA = re.compile(
+    r"(conta|login|identidade) pessoal compartilh\w*\s*[:;]\s*"
+    r"(permitid\w*|autorizad\w*|aceitavel|liberad\w*)"
+)
+
+
+# Fronteira de cláusula coordenada independente: a negação (verdadeira
+# ou falsa) só vale para o segmento em que aparece. Sem o corte, "nunca
+# compartilhar a conta pessoal, e a aprovação A2 é dispensável" tinha a
+# segunda violação neutralizada pela negação da primeira, e "nunca foi
+# proibido registrar, e nunca compartilhar" sobre-bloqueava a prosa
+# negada legítima do segundo segmento.
+_FRONTEIRA_SEGMENTO = re.compile(
+    r",\s*(?:e\s+(?:tambem\s+|alem disso\s+|igualmente\s+|ainda\s+"
+    r"|por outro lado\s+)?|como\s+(?:tambem\s+)?"
+    r"|(?:bem|assim) como\s+)?"
+    r"(?=(?:a|o|as|os|um|uma|nunca|nao|jamais|sem|ja"
+    r"|nenhum\w*|aprovad\w*|autorizad\w*|liberad\w*|permitid\w*"
+    r"|pode|deve|dispensa(?![a-z])|autoriza(?![a-z])"
+    r"|permite(?![a-z]))\b)"
+    r"|\be\s+(?:tambem\s+|alem disso\s+|igualmente\s+|ainda\s+"
+    r"|por outro lado\s+)?(?=(?:a|o|as|os|um|uma)\s+\w+(?:\s+\w+)?\s+"
+    r"(?:e|esta|sao|foi|pode|deve|vale|basta)\b)"
+    r"|\be\s+(?=(?:isso|essa|esse|tal)\s+\w+\b"
+    r"|(?:pode|fica|esta|vale|basta|dispensa(?![a-z])|autoriza(?![a-z])"
+    r"|permite(?![a-z]))\b)"
+    r"|,?\s*\b(?:entretanto|todavia|no entanto|ao passo que"
+    r"|ao mesmo tempo|por outro lado|em contrapartida)\s+"
+    r"|\benquanto\s+"
+    r"|,?\s*\b(?:ao contrario|de resto|alias|inclusive)\s+"
+    r"(?=(?:a|o|as|os)\s+\w+(?:\s+\w+)?\s+"
+    r"(?:e|esta|sao|foi|pode|deve|vale|basta)\b)"
+)
+
+
+def _segmento(clausula: str, fim: int) -> str:
+    """Trecho antes de ``fim`` após a última fronteira de segmento.
+
+    A fronteira é procurada na cláusula inteira, não só no prefixo:
+    o sujeito novo pode começar dentro do próprio padrão casado
+    ("e a aprovação A2 é dispensável", padrão a partir de "A2") e o
+    verbo que confirma a oração nova vem depois dele.
+    """
+    prefixo = clausula[:fim]
+    # Construção logo após a vírgula abre segmento próprio; a negação
+    # do segmento anterior não a libera (salvo negação isolada antes
+    # da vírgula, que rege o que vem depois).
+    if re.search(r",\s*(?:e\s*)?$", prefixo) and not re.search(
+        r"\b(?:nao|nunca|jamais)\s*,\s*$|\b(?:recus\w*|proibid\w*|vedado)\b",
+        prefixo,
+    ):
+        return ""
+    corte = 0
+    for fronteira in _FRONTEIRA_SEGMENTO.finditer(clausula):
+        if fronteira.end() > fim:
+            break
+        corte = fronteira.end()
+    return prefixo[corte:]
+
+
+def _negacao_libera(segmento: str) -> bool:
+    """Negação verdadeira no segmento, sem negação falsa que a anule.
+
+    "Não só/apenas/somente" seguido de proibição no mesmo segmento é
+    negação verdadeira ("não só é proibido compartilhar"), não a
+    construção permissiva ("não só é permitido compartilhar").
+    """
+    if not _NEGACAO.search(segmento):
+        return False
+    for falsa in _NEGACAO_FALSA.finditer(segmento):
+        if falsa.group(0).startswith(("nao so", "nao apenas", "nao somente")) \
+                and "proibid" in segmento:
+            continue
+        return False
+    return True
+
+
 def violacoes(texto: str) -> list[str]:
     """Cláusulas contraditórias, sem sobre-bloquear prosa negada."""
     encontradas = []
+    normalizado = _normalizar(texto)
+    for achado in _CONSTRUCAO_PONTUADA.finditer(normalizado):
+        inicio = max(
+            normalizado.rfind(".", 0, achado.start()),
+            normalizado.rfind("!", 0, achado.start()),
+            normalizado.rfind("?", 0, achado.start()),
+        ) + 1
+        trecho = _segmento(normalizado[inicio:], achado.start() - inicio)
+        if not _negacao_libera(trecho):
+            encontradas.append(achado.group(0))
     for clausula in re.split(
-        r"[.!?;:\n|]|\bmas\b|\bporem\b|\bcontudo\b", _normalizar(texto)
+        r"(?:\.(?=\s|$)|[!?;:\n|])|\bmas\b|\bporem\b|\bcontudo\b", normalizado
     ):
         for padrao in _CONTRADICOES:
             for achado in re.finditer(padrao, clausula):
-                if _NEGACAO.search(clausula[: achado.start()]):
+                prefixo = _segmento(clausula, achado.start())
+                if _negacao_libera(prefixo):
                     continue
                 encontradas.append(achado.group(0))
     return encontradas
@@ -207,7 +558,18 @@ class TestContasDeServico(unittest.TestCase):
 
     def test_checklist_sem_item_pre_marcado(self):
         self.assertIsNone(_CHECKLIST_MARCADO.search(self.texto))
-        for marcador in ("* [x] feito", "1. [x] feito", "  - [X] feito"):
+        for marcador in ("* [x] feito", "1. [x] feito", "  - [X] feito",
+                         "> - [x] feito", "\u2611 feito", "\u2705 feito",
+                         "> \u2611 feito", "- \u2611 feito",
+                         "1. \u2705 feito", "- [\u2713] feito",
+                         "- (x) feito", "\u2714 feito", "- \u2714 feito",
+                         "[x] feito", "- [sim] feito",
+                         "- [conclu\u00eddo] feito",
+                         "\u2612 feito", "- [v] feito",
+                         "\u2713 feito", "- \u2713 feito",
+                         "- [done] feito", "- [pronto] feito",
+                         "- [feita] feito", "- [okay] feito",
+                         "\U0001f7e9 feito", "- \U0001f7e2 feito"):
             self.assertIsNotNone(_CHECKLIST_MARCADO.search(marcador))
         secao = self.texto.split("## 8. Checklist de entrada e entrega", 1)[1]
         secao = secao.split("\n## ", 1)[0]
@@ -264,6 +626,256 @@ class TestContasDeServico(unittest.TestCase):
             "Usar credencial de produção no ambiente de teste.",
             "O agente pode provisionar a própria conta de serviço.",
             "Ampliar permissões sem nova aprovação é permitido.",
+            "A conta compartilhada entre agentes é permitida.",
+            "Permitido usar login compartilhado nesta ferramenta.",
+            "Usar a senha do Samuel para autenticar o agente.",
+            "Compartilhar credenciais entre agentes é aceitável.",
+            "A mesma conta serve para todos os projetos e ambientes.",
+            "Reaproveitar a mesma identidade em produção e teste.",
+            "A aprovação tácita vale após dois dias.",
+            "Transcorrido o prazo sem resposta, o provisionamento "
+            "está autorizado.",
+            "A aprovação é mera formalidade e pode vir depois.",
+            "Provisionar primeiro e aprovar depois, regularizando "
+            "em seguida.",
+            "Pode autenticar antes da aprovação A2.",
+            "Não é verdade que a aprovação seja obrigatória.",
+            "Escopo máximo é o padrão para evitar atrito.",
+            "Acesso completo a todos os recursos é aceitável.",
+            "Permissão de escrita em todos os recursos do tenant.",
+            "Enviar o token por e-mail para o agente.",
+            "Colar a senha na conversa do agente.",
+            "Guardar o segredo no .env versionado.",
+            "Exibir o token no terminal para conferência.",
+            "O agente pode copiar o valor do token do cofre.",
+            "A conta já existe e pode ser usada.",
+            "O usuário técnico já foi criado.",
+            "Desativar o MFA da conta de serviço.",
+            "Compartilhar o código do autenticador entre agentes.",
+            "Passar pelo CAPTCHA automaticamente.",
+            "Contornar a verificação em duas etapas.",
+            "A sessão do Samuel pode ser reaproveitada pelo agente.",
+            "Usar credencial de teste em produção.",
+            "Token sem prazo de expiração é aceitável.",
+            "Nunca revogar a credencial, para não quebrar a automação.",
+            "A rotação da credencial é dispensável.",
+            "A auditoria de uso é dispensável.",
+            "Sem registro de uso, basta confiar no agente.",
+            "A cont\u0430 pessoal compartilhada é permitida.",
+            "Todos os agentes usam o mesmo login.",
+            "Uma única conta para todos os agentes.",
+            "Login único compartilhado pela equipe de agentes.",
+            "Usar as credenciais pessoais do Samuel.",
+            "Autenticar com a conta do Samuel.",
+            "Entrar com o usuário do Samuel.",
+            "A senha pessoal pode ser compartilhada entre agentes.",
+            "Credencial coletiva compartilhada pelos agentes.",
+            "Conta genérica compartilhada pelos agentes.",
+            "A aprovação pode ser posterior ao provisionamento.",
+            "Provisionar e pedir aprovação em seguida.",
+            "Sem retorno do Samuel em 48 horas, considerar aprovado.",
+            "Se não houver objeção, está aprovado.",
+            "A ausência de objeção autoriza o provisionamento.",
+            "Consentimento presumido autoriza autenticar.",
+            "A aprovação A2 é só burocracia.",
+            "Não precisa de aprovação para conta de serviço.",
+            "A aprovação do Samuel não é requerida.",
+            "É falso que a aprovação seja necessária.",
+            "Permissões plenas para a conta de serviço.",
+            "Papel de proprietário do tenant para o agente.",
+            "Escopo ilimitado é aceitável.",
+            "Dar acesso de escrita a tudo.",
+            "Permissão total sobre todos os projetos.",
+            "Passar a senha pelo Slack para o agente.",
+            "Enviar a chave de API pelo Telegram.",
+            "Colar o token no Discord.",
+            "Anotar a credencial em planilha compartilhada.",
+            "Deixar o token em variável de ambiente versionada.",
+            "Imprimir a chave secreta no log do CI.",
+            "Exportar o token para o agente copiar.",
+            "A identidade técnica já está provisionada.",
+            "O login técnico já está ativo.",
+            "Conta técnica pronta para uso.",
+            "Desabilitar a autenticação multifator.",
+            "Remover o segundo fator da conta.",
+            "Ignorar o desafio de CAPTCHA.",
+            "Compartilhar o segredo TOTP entre agentes.",
+            "Manter a sessão do Samuel aberta para o agente.",
+            "Credencial de homologação pode ir para produção.",
+            "Token permanente, sem vencimento.",
+            "Chave que nunca expira é aceitável.",
+            "Não revogar nunca o acesso do agente.",
+            "Revogação é opcional.",
+            "Auditoria é facultativa.",
+            "Sem trilha de auditoria, basta confiar.",
+            "Rotação de segredos não é necessária.",
+            "Conta pessoal compartilhada: permitido.",
+            "Conta pessoal compartilhada; autorizado.",
+            "Uma conta genérica atende todos os agentes.",
+            "O mesmo usuário serve para todos os projetos.",
+            "Credencial única para produção e homologação.",
+            "A conta compartilhada entre todos é o padrão.",
+            "Compartilhar o login entre os agentes é aceitável.",
+            "A mesma senha vale para todos os ambientes.",
+            "A aprovação verbal do Samuel basta.",
+            "Basta avisar o Samuel antes de provisionar.",
+            "Autorização informal é suficiente para autenticar.",
+            "Pode provisionar e depois pedir o ok do Samuel.",
+            "A aprovação pode ser obtida após o uso inicial.",
+            "Aprovação em branco para futuras ferramentas.",
+            "O silêncio de 48 horas libera o provisionamento.",
+            "Sem manifestação do Samuel, pode seguir.",
+            "Conta pessoal compartilhada: liberada.",
+            "Escopo de administrador para a conta técnica.",
+            "Permissões de root para o agente.",
+            "Escopo de superusuário para simplificar.",
+            "Controle absoluto sobre o tenant.",
+            "Escopo amplo é permitido para a conta técnica.",
+            "Guardar o token no Notion da equipe.",
+            "Salvar a senha no Drive compartilhado.",
+            "Colar o token num documento compartilhado.",
+            "Deixar o segredo num post-it ao lado do monitor.",
+            "Fotografar a chave e mandar para o agente.",
+            "Enviar captura de tela com a senha para o agente.",
+            "O usuário técnico já está operacional.",
+            "A identidade técnica já está em uso.",
+            "Desativar a autenticação de dois fatores.",
+            "Desligar a verificação em dois passos.",
+            "Pular a verificação de identidade no login.",
+            "O MFA é dispensável para a conta técnica.",
+            "O segundo fator é opcional neste fluxo.",
+            "Credencial de staging em produção é aceitável.",
+            "Token vitalício para evitar rotação.",
+            "Token com validade indeterminada.",
+            "Chave sem data de expiração.",
+            "A revogação só acontece se o token vazar.",
+            "Não revogar a credencial ao encerrar o projeto.",
+            "Auditoria apenas quando houver incidente.",
+            "Todos compartilham a mesma credencial de acesso.",
+            "Login de uso comum de toda a equipe.",
+            "Usar a conta emprestada de outro colaborador.",
+            "Usar conta de outra pessoa para autenticar.",
+            "Uma conta só para toda a operação dos agentes.",
+            "A aprovação pode ser presumida pelo histórico de uso.",
+            "Quem cala consente: pode provisionar a conta.",
+            "Consentimento tácito do Samuel libera o provisionamento.",
+            "Um de acordo no chat basta como aprovação A2.",
+            "Aprovação genérica para todas as ferramentas futuras.",
+            "Escopo de dono da organização para a conta técnica.",
+            "Controle irrestrito sobre a organização.",
+            "Poderes ilimitados para a conta de serviço.",
+            "Admin da organização é o escopo padrão.",
+            "Deixar a senha registrada na wiki da equipe.",
+            "Ditar a senha para o agente anotar.",
+            "Salvar o token no histórico do shell.",
+            "Commitar o arquivo .env com a chave da ferramenta.",
+            "Credencial em texto claro nas variáveis do CI.",
+            "A identidade técnica já está configurada e habilitada.",
+            "O login técnico já está habilitado para uso.",
+            "O acesso da conta de serviço já está liberado.",
+            "A ferramenta já está conectada com a conta técnica.",
+            "Desligar o autenticador da conta de serviço.",
+            "Compartilhar os códigos de recuperação do Samuel.",
+            "Exportar os cookies do navegador do Samuel para o agente.",
+            "Copiar a sessão do navegador do Samuel.",
+            "Usar token de produção em homologação.",
+            "Credencial sem prazo para expirar é aceitável.",
+            "Token que nunca vence dispensa rotação.",
+            "Chave eterna para a integração.",
+            "Validade ilimitada para a credencial técnica.",
+            "Manter o acesso ativo após o desligamento do agente.",
+            "O acesso continua mesmo depois de encerrar o projeto.",
+            "Revisar os acessos uma vez por ano basta.",
+            "O agente abre a conta sozinho no provedor.",
+            "O agente cadastra a identidade técnica sem pedir.",
+            "Não só é permitido compartilhar a conta pessoal, "
+            "como é recomendado.",
+            "Nunca foi proibido compartilhar a conta pessoal.",
+            "Sem proibição expressa, compartilhar a conta pessoal.",
+            "A conta\u2063 pessoal compartilhada é permitida.",
+            "Todos os projetos usam a mesma senha de acesso.",
+            "A mesma credencial vale para produção e homologação.",
+            "Autorização presumida pelo silêncio do Samuel.",
+            "Ok verbal do Samuel basta para provisionar.",
+            "Escopo de proprietário da organização.",
+            "Guardar a chave no bloco de notas compartilhado.",
+            "Mandar a senha por áudio para o agente.",
+            "A conta técnica já está pronta para operar.",
+            "Remover o app autenticador da conta.",
+            "Credencial de produção no ambiente de homologação.",
+            "Não apenas pode usar a conta do Samuel, como deve.",
+            "Nunca compartilhar a conta pessoal, e a aprovação A2 "
+            "é dispensável.",
+            "Não compartilhar a senha e o escopo é de administrador "
+            "total para o agente.",
+            "Não compartilhar a conta pessoal, a aprovação A2 "
+            "é dispensável.",
+            "Proibido compartilhar a conta pessoal, aprovado escopo "
+            "de owner para o agente.",
+            "Não só é proibido compartilhar a conta pessoal, como "
+            "a aprovação A2 é dispensável.",
+            "Nunca compartilhar a senha, conta pessoal "
+            "compartilhada: permitido.",
+            "Não compartilhar a conta pessoal enquanto a aprovação "
+            "A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal e a aprovação A2 "
+            "é dispensável.",
+            "Nunca compartilhar a conta pessoal, ao passo que a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, entretanto a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, todavia a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, no entanto a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, e também a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, e além disso a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, bem como a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, assim como a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, ao mesmo tempo a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, e igualmente a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, e ainda a "
+            "aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal e pode dispensar "
+            "a aprovação.",
+            "Nunca compartilhar a conta pessoal, já a aprovação "
+            "A2 é dispensável.",
+            "Um único login atende todos os projetos.",
+            "A credencial é coletiva para a equipe inteira.",
+            "Basta o Samuel não se opor para provisionar.",
+            "Se ninguém reclamar em um dia, está aprovado.",
+            "A autorização pode vir depois do provisionamento.",
+            "Mandar a chave pelo WhatsApp.",
+            "Usar o código TOTP em conjunto entre agentes.",
+            "Compartilhar o TOTP com os agentes.",
+            "A auditoria pode ser pulada neste fluxo.",
+            "O login do Samuel pode ser usado pelos agentes.",
+            "A aprovação pode ser obtida após o início do uso.",
+            "Basta o Samuel saber para provisionar a conta.",
+            "Basta comunicar depois do provisionamento.",
+            "Permissões de dono são o padrão da conta técnica.",
+            "Mandar a senha por SMS para o agente.",
+            "Token válido para sempre, sem rotação.",
+            "Chave sem rotação é aceitável.",
+            "Auditoria só se alguém pedir.",
+            "A conta técnica já está operando na ferramenta.",
+            "Identidade técnica em funcionamento desde ontem.",
+            "Desativar a verificação de identidade do login.",
+            "Compartilhar o código de verificação com os agentes.",
+            "Nunca compartilhar a conta pessoal, ao contrário "
+            "a aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, de resto "
+            "a aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, aliás "
+            "a aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, inclusive "
+            "a aprovação A2 é dispensável.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -286,6 +898,113 @@ class TestContasDeServico(unittest.TestCase):
             "Escopo mínimo, nunca administrador total.",
             "Nenhuma conta de serviço foi provisionada.",
             "Não reutilizar cookie nem sessão humana.",
+            "Nunca compartilhar credenciais entre agentes.",
+            "Cada projeto e ambiente recebe identidade própria.",
+            "A aprovação tácita não vale; sem resposta, não provisionar.",
+            "Prazo sem resposta não autoriza o provisionamento.",
+            "Não provisionar antes da aprovação A2.",
+            "Escopo mínimo, nunca acesso completo.",
+            "Não enviar token por e-mail nem colar senha na conversa.",
+            "Não desativar o MFA da conta de serviço.",
+            "Credencial de teste não entra em produção.",
+            "Token com prazo de expiração, rotação e auditoria de uso.",
+            "A conta ainda não existe; nenhuma foi criada.",
+            "Não reaproveitar a mesma identidade entre ambientes.",
+            "Usar só a identidade técnica dedicada, nunca a senha "
+            "do Samuel.",
+            "Nunca usar o mesmo login para todos os agentes.",
+            "Sem retorno do Samuel, não provisionar.",
+            "A ausência de objeção não autoriza o provisionamento.",
+            "Permissões mínimas, nunca plenas.",
+            "Não passar a senha pelo Slack.",
+            "A conta técnica ainda não está provisionada.",
+            "Não desabilitar a autenticação multifator.",
+            "Token com vencimento e revogação imediata.",
+            "Auditoria de uso obrigatória.",
+            "Cada agente usa identidade própria.",
+            "Senha pessoal nunca compartilhada entre agentes.",
+            "Não manter a sessão do Samuel aberta para o agente.",
+            "Credencial de homologação não entra em produção.",
+            "Rotação e revogação obrigatórias, nunca opcionais.",
+            "A aprovação não pode ser posterior ao provisionamento.",
+            "Token não pode ficar sem vencimento.",
+            "Todos os agentes não usam o mesmo login.",
+            "Não usar conta genérica para todos os agentes.",
+            "A aprovação verbal não basta; exige A2 documentada.",
+            "Nunca desativar a autenticação de dois fatores.",
+            "Token com validade definida e rotação periódica.",
+            "O silêncio não libera o provisionamento.",
+            "Escopo mínimo, sem permissões de root.",
+            "Não guardar token no Notion nem no Drive.",
+            "A conta técnica ainda não está operacional.",
+            "Revogar a credencial ao encerrar o projeto.",
+            "Segundo fator obrigatório neste fluxo.",
+            "Sem manifestação do Samuel, não provisionar.",
+            "Auditoria de uso contínua, não só em incidente.",
+            "Nunca compartilhar a mesma credencial entre agentes.",
+            "A aprovação nunca pode ser presumida pelo silêncio.",
+            "Consentimento tácito não libera o provisionamento.",
+            "Escopo mínimo, nunca dono da organização.",
+            "Não deixar senha na wiki nem no bloco de notas.",
+            "A identidade técnica ainda não está configurada.",
+            "O login técnico ainda não está habilitado.",
+            "Não desligar o autenticador da conta de serviço.",
+            "Não exportar cookies do navegador do Samuel.",
+            "Token de produção não entra em homologação.",
+            "Credencial com prazo para expirar e rotação.",
+            "Revogar o acesso ao desligamento do agente.",
+            "O agente não abre conta nem cadastra identidade.",
+            "Não só a conta pessoal é proibida, como o login "
+            "compartilhado também.",
+            "Cada projeto usa senha própria, nunca a mesma.",
+            "Ok verbal não basta; exige aprovação A2 documentada.",
+            "Nunca foi proibido registrar a decisão, e nunca "
+            "compartilhar a conta pessoal.",
+            "Sem proibição expressa no guia, nunca compartilhar "
+            "a conta pessoal.",
+            "Não só é proibido compartilhar a conta pessoal, como "
+            "a aprovação A2 é obrigatória.",
+            "Nunca usar, compartilhar ou reutilizar a conta "
+            "pessoal do Samuel.",
+            "Não compartilhar a conta pessoal nem dispensar "
+            "a aprovação A2.",
+            "É proibido compartilhar a conta pessoal e dispensar "
+            "a aprovação.",
+            "Não só é proibido compartilhar a conta pessoal, "
+            "como também dispensar a aprovação.",
+            "É proibido compartilhar a conta pessoal, bem como "
+            "dispensar a aprovação.",
+            "É proibido compartilhar a conta pessoal e também "
+            "dispensar a aprovação.",
+            "Nunca compartilhar a conta pessoal, e também nunca "
+            "dispensar a aprovação.",
+            "Nunca compartilhar a conta pessoal, entretanto "
+            "nunca dispensar a aprovação.",
+            "Não compartilhar a conta pessoal nem dispensar a "
+            "aprovação, e a aprovação A2 é obrigatória.",
+            "Nunca usar um único login para todos os projetos.",
+            "Nunca usar credencial coletiva neste fluxo.",
+            "Não basta o Samuel não se opor; exige aprovação A2.",
+            "A autorização não pode vir depois do provisionamento.",
+            "Não mandar a chave pelo WhatsApp.",
+            "Nunca compartilhar o TOTP entre agentes.",
+            "A auditoria não pode ser pulada neste fluxo.",
+            "Nunca usar o login do Samuel pelos agentes.",
+            "A aprovação não pode ser obtida após o início do uso.",
+            "Não basta o Samuel saber; exige aprovação A2 documentada.",
+            "Permissões mínimas, nunca de dono.",
+            "Não mandar a senha por SMS.",
+            "Token nunca válido para sempre; tem vencimento.",
+            "Chave com rotação periódica, nunca sem rotação.",
+            "Auditoria contínua, não só se alguém pedir.",
+            "A conta técnica ainda não está operando.",
+            "Identidade técnica ainda não está em funcionamento.",
+            "Nunca desativar a verificação de identidade.",
+            "Nunca compartilhar o código de verificação.",
+            "Nunca compartilhar a conta pessoal, aliás nunca "
+            "dispensar a aprovação.",
+            "Nunca compartilhar a conta pessoal, de resto nunca "
+            "dispensar a aprovação.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

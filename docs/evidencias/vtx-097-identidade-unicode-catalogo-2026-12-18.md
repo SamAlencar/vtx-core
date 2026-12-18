@@ -386,3 +386,17 @@ Aguardando CI integral verde na nova HEAD final exata,
 veredito citando a HEAD e merge com `merged=true`. Reuso e
 pendência VTX-094 (Samuel) inalterados; só sintético, parcial
 nomeada preservada, não concluída.
+
+A main avançou outra vez durante o CI da HEAD
+`7e0ffe3cd2c4197e5a3a5fb85471eb7ea74bdc6a` (CI integral 22/22
+verde nessa HEAD): merge do PR #754 (VTX-292) levou a main a
+`9df34f40851fa248125a49afbc233c5bc16e7cd3`.
+Ressincronização em união sem reversão sobre a main pós-#754:
+mestre só a nota da VTX-097 sobre a main nova, diário uma
+entrada `em andamento`, INDEX inalterado pelo #754, frequência
+em união com ids únicos e arquivos da main pós-#754 sem
+reversão; ROADMAP fora do diff/paridade no gate qualidade.
+Aguardando CI integral verde na nova HEAD final exata,
+veredito citando a HEAD e merge com `merged=true`. Reuso e
+pendência VTX-094 (Samuel) inalterados; só sintético, parcial
+nomeada preservada, não concluída.
