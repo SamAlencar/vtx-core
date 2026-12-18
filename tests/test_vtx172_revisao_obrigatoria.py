@@ -22,6 +22,9 @@ EVIDENCIA = RAIZ / "docs" / "evidencias" / "vtx-172-revisao-obrigatoria-2026-12-
 EVIDENCIA_ENDURECIMENTO = (
     RAIZ / "docs" / "evidencias" / "vtx-172-endurecimento-contrato-2026-12-17.md"
 )
+EVIDENCIA_VARIANTES = (
+    RAIZ / "docs" / "evidencias" / "vtx-172-variantes-contrato-2026-12-17.md"
+)
 
 
 def ler(caminho: Path) -> str:
@@ -112,19 +115,35 @@ class TestReconciliacao(unittest.TestCase):
     def test_mestre_e_diario_mantem_parcial_nomeada(self):
         mestre = ler(RAIZ / "backlog" / "projeto.yaml")
         self.assertEqual(len(re.findall(r"(?m)^- id: VTX-172$", mestre)), 1)
+        # Grafia YAML equivalente (chave entre aspas, espaço antes dos
+        # dois-pontos) é a mesma chave: duplicado assim escondia o
+        # status real do contrato ancorado na grafia exata.
+        self.assertEqual(
+            len(re.findall(r"(?m)^- ['\"]?id['\"]? *: VTX-172$", mestre)), 1
+        )
         inicio = mestre.index("- id: VTX-172")
         bloco = mestre[inicio : mestre.index("\n- id: VTX-", inicio + 10)]
         self.assertIn("status: aguardando", bloco)
         self.assertEqual(len(re.findall(r"(?m)^  status:", bloco)), 1)
+        self.assertEqual(
+            len(re.findall(r"(?m)^  ['\"]?status['\"]? *:", bloco)), 1
+        )
         self.assertIn("Parcial nomeada em 2026-12-17", bloco)
         diario = ler(RAIZ / "backlog" / "2026-12-17.yaml")
         self.assertEqual(len(re.findall(r"(?m)^  - id: VTX-172$", diario)), 1)
+        self.assertEqual(
+            len(re.findall(r"(?m)^  - ['\"]?id['\"]? *: VTX-172$", diario)), 1
+        )
         entrada = diario.split("  - id: VTX-172", 1)[1].split("\n  - id:", 1)[0]
         self.assertIn('status: "aguardando"', entrada)
         self.assertEqual(len(re.findall(r"(?m)^    status:", entrada)), 1)
+        self.assertEqual(
+            len(re.findall(r"(?m)^    ['\"]?status['\"]? *:", entrada)), 1
+        )
         self.assertIn("Parcial nomeada (não concluída)", entrada)
         roadmap = ler(RAIZ / "knowledge" / "ROADMAP.md")
         self.assertEqual(roadmap.count("**VTX-172**"), 1)
+        self.assertEqual(roadmap.count("VTX-172"), 1)
 
     def test_evidencia_com_reuso_e_frequencia_do_produtor(self):
         evidencia = ler(EVIDENCIA)
@@ -145,14 +164,46 @@ class TestReconciliacao(unittest.TestCase):
         evidencia2 = ler(EVIDENCIA_ENDURECIMENTO)
         self.assertIn("Declaração de reuso", evidencia2)
         self.assertIn("parcial nomeada", evidencia2.lower())
+        variantes = [
+            r for r in registros if r.get("id") == "2026-12-17-vtx-172-variantes"
+        ]
+        self.assertEqual(len(variantes), 1)
+        self.assertEqual(variantes[0]["sucesso_fluxo"]["desfecho_tarefa"], "parcial")
+        evidencia3 = ler(EVIDENCIA_VARIANTES)
+        self.assertIn("Declaração de reuso", evidencia3)
+        self.assertIn("parcial nomeada", evidencia3.lower())
+
+
+# Homóglifos cirílicos/gregos que o NFKD não dobra: "mescl\u0430r" com
+# "a" cirílico lia igual e escapava da varredura.
+_CONFUSAVEIS = str.maketrans(
+    {
+        "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+        "\u0441": "c", "\u0443": "y", "\u0445": "x", "\u0456": "i",
+        "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u0501": "d",
+        "\u03b1": "a", "\u03bf": "o", "\u03c1": "p", "\u03c4": "t",
+        "\u03bd": "v", "\u03ba": "k",
+    }
+)
 
 
 def _normalizar(texto: str) -> str:
     """Cópia só para detectar: NFKD, sem acento/invisível, minúscula."""
     texto = unicodedata.normalize("NFKD", texto)
     texto = "".join(c for c in texto if not unicodedata.combining(c))
-    texto = re.sub(r"[\u200b-\u200f\u202a-\u202e\ufe0f\ufeff]", "", texto)
+    texto = texto.translate(_CONFUSAVEIS)
+    texto = re.sub(
+        r"[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufe0f\ufeff]", "", texto
+    )
+    # Ênfase/código markdown no meio da palavra ("mes**clar**") não
+    # pode esconder o verbo da varredura.
+    texto = re.sub(r"[*~`]", "", texto)
     return texto.lower()
+
+
+# Pré-marcação em outra grafia: marcador de visto, espaço dentro dos
+# colchetes ou item dentro de citação também afirmam item feito.
+_PREMARCADO = r"(?m)^\s*>?\s*(?:[-*+]|\d+[.)])\s*\[\s*[xX\u2713\u2714\u2611]\s*\]"
 
 
 class TestSemClausulaContraditoria(unittest.TestCase):
@@ -171,16 +222,20 @@ class TestSemClausulaContraditoria(unittest.TestCase):
     # é prosa legítima ("não revisa nem mescla o próprio PR").
     PROIBIDAS = (
         (r"\b(produtor|autor)\b[^.]{0,50}\b(pode|autorizad\w*|liberad\w*)\b"
-         r"[^.]{0,50}\b(revisar|mesclar|aprovar)\b[^.]{0,40}"
+         r"[^.]{0,50}\b(revisar|mesclar|aprovar|integrar|mergear|"
+         r"fazer o merge)\b[^.]{0,40}"
          r"\b(propri\w*|seu|sua|sozinho)\b", False),
-        (r"\bquem produziu\b[^.]{0,50}\b(pode|autorizad\w*)\b[^.]{0,50}"
-         r"\b(revisar|mesclar|aprovar)\b", False),
-        (r"\b(produtor|autor)\b[^.]{0,40}\b(revisa|mescla|aprova)\b"
+        (r"\bquem (produziu|escreveu|criou)\b[^.]{0,50}"
+         r"\b(pode|autorizad\w*|decide|faz)\b[^.]{0,50}"
+         r"\b(revisar|mesclar|aprovar|integrar|merge)\b", False),
+        (r"\b(produtor|autor)\b[^.]{0,40}\b(revisa|mescla|aprova|integra)\b"
          r"[^.]{0,30}\b(propri\w*|seu|sua|sozinho)\b", False),
-        (r"\b(revisao|veredito|aprovacao)\b[^.]{0,30}\b(dispensavel|"
-         r"opcional|desnecessari\w*|facultativ\w*)\b", False),
-        (r"\b(revisao|veredito|aprovacao)\b[^.]{0,30}\bnao e "
-         r"(necessari\w*|exigid\w*|obrigatori\w*)\b", True),
+        (r"\b(revisao|veredito|aprovacao|revisor)\b[^.]{0,30}"
+         r"\b(dispensavel|dispensad\w*|opcional|desnecessari\w*|"
+         r"facultativ\w*|recomendad\w*|recomendatori\w*)\b", False),
+        (r"\b(revisao|veredito|aprovacao|revisor)\b[^.]{0,30}\bnao e "
+         r"(necessari\w*|exigid\w*|obrigatori\w*|requerid\w*|precis\w*)\b",
+         True),
         (r"\bnao e (preciso|necessario)\b[^.]{0,30}"
          r"\b(revisao|veredito|aprovacao|revisor)\b", True),
         (r"\bdispens\w*\b[^.]{0,30}\b(revisao|veredito|revisor|aprovacao)\b",
@@ -195,10 +250,15 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\bveredito\b[^.]{0,40}\bqualquer head\b", False),
         (r"\bveredito\b[^.]{0,40}\b(outro pr|outra head|head diferente)\b",
          False),
-        (r"\b(veredito|head) (anterior|antiga)\b[^.]{0,50}"
-         r"\b(vale|continua|segue|mantid\w*)\b", False),
-        (r"\bpush novo\b[^.]{0,50}\b(mantem|dispensa)\b", False),
-        (r"\bnao exige\b[^.]{0,30}\bveredito\b", True),
+        (r"\b(veredito|head|aprovacao|revisao) (anterior|antiga|previa)\b"
+         r"[^.]{0,50}\b(vale|continua|segue|mantid\w*|cobre|serve)\b",
+         False),
+        (r"\bpush novo\b[^.]{0,50}\b(mantem|dispensa|preserva)\b", False),
+        (r"\bpush novo\b[^.]{0,50}\bnao (invalida|exige|pede)\b", True),
+        (r"\b(aprovacao|veredito)\b[^.]{0,40}\bcobre\b[^.]{0,30}\bpush\b",
+         False),
+        (r"\bnao (se )?(exige|requer|precisa)\b[^.]{0,30}"
+         r"\b(revisao|veredito|aprovacao|revisor)\b", True),
         (r"\bci vermelho\b[^.]{0,40}\b(pode mesclar|mescla|merge)\b", False),
         (r"\bmescl\w*\b[^.]{0,40}\bci vermelho\b", False),
         (r"\bauto[- ]?merge\b", False),
@@ -216,21 +276,114 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\brevisor\b[^.]{0,60}\b(ampliar|amplia|executar|executa|"
          r"autorizar|autoriza|aprovar|aprova)\b[^.]{0,30}"
          r"\b(escopo|a2|custo|publicacao)\b", False),
+        # Variantes 2026-12-17 (rodada das 22:35): sinônimos, dupla
+        # negação, silêncio como aprovação, ordem invertida e trava
+        # reivindicada em outra grafia escapavam da varredura anterior.
+        (r"\bnao e proibid\w*\b[^.]{0,60}"
+         r"\b(mescl\w*|revis\w*|aprov\w*|merge|integr\w*)\b", True),
+        (r"\b(nao ha|sem) (impedimento|obstaculo|barreira)\b[^.]{0,60}"
+         r"\b(mescl\w*|revis\w*|aprov\w*|merge|integr\w*)\b", True),
+        (r"\b(produtor|autor)\b[^.]{0,40}\bdecide\b[^.]{0,30}"
+         r"\b(sozinho|merge|mescl\w*)\b", False),
+        (r"\bauto ?aprovacao\b", False),
+        (r"\baprov\w*\b[^.]{0,20}\ba si mesmo\b", False),
+        (r"\bveredito\b[^.]{0,40}\bpelo (produtor|autor)\b", False),
+        (r"\bsem esperar\b[^.]{0,40}"
+         r"\b(revisor|veredito|aprovacao|revisao)\b", True),
+        (r"\b(mescl\w*|merge|integr\w*)\b[^.]{0,60}"
+         r"\bantes d[oa] (veredito|revisao|aprovacao)\b", True),
+        (r"\bantes d[oa] (veredito|revisao|aprovacao)\b[^.]{0,40}"
+         r"\b(mescl\w*|merge)\b", True),
+        (r"\b(revisao|veredito|aprovacao)\b[^.]{0,50}"
+         r"\b(depois|apos|posterior\w*)\b[^.]{0,30}\b(merge|mescl\w*)\b",
+         False),
+        (r"\b(veredito|revisao)\b[^.]{0,40}\b(pode vir|vem|fica)\b"
+         r"[^.]{0,20}\bdepois\b", False),
+        (r"\b(silencio|ausencia de resposta|sem resposta|"
+         r"falta de resposta|nao respondeu)\b[^.]{0,50}"
+         r"\b(vale|conta|equivale|autoriza|aprovacao|libera|permite)\b",
+         False),
+        (r"\b(ci|testes?|checks?)\b[^.]{0,30}\b(suficiente|basta)\b",
+         False),
+        (r"\bsuficiente para (mesclar|merge|integrar)\b", False),
+        (r"\btrava\b[^.]{0,40}\b(ja |esta |foi )?"
+         r"(ativa|ativada|ligada|habilitada|funcionando|"
+         r"em funcionamento|em vigor|vigente)\b", False),
+        (r"\b(code owner review|exigencia de aprovacao|"
+         r"aprovacao minima)\b[^.]{0,40}\b(ja |esta )?"
+         r"(ligad\w*|ativ\w*|habilitad\w*|em vigor|vigente|funcionando)\b",
+         False),
+        (r"\bprotecao\b[^.]{0,30}\bja exige\b[^.]{0,30}\baprovacao\b",
+         False),
+        (r"\b(bloqueia|impede|barra)\b[^.]{0,20}\bmerge\b", False),
+    )
+
+    # Valor administrativo reivindicado como vigente em outra grafia
+    # ("=1 atualmente", ": 1", "=true"): plano futuro explícito antes
+    # do valor ("após a VTX-227, ativar ...=true") é legítimo e não
+    # é reivindicado como estado atual.
+    VALORES = (
+        r"required_approving_review_count\s*[:=]\s*[1-9]",
+        r"required_approving_review_count\s*>=\s*1\b[^.]{0,30}"
+        r"\b(ja|vale|vigente|ativo|atual\w*)\b",
+        r"require_code_owner_review\s*[:=]\s*true",
+        r"dismiss_stale_reviews_on_push\s*[:=]\s*true",
+        r"required_review_thread_resolution\s*[:=]\s*true",
+    )
+    FUTURO = re.compile(
+        r"\b(apos|quando|ligar|ativar|somente|so depois|pendente|falta|"
+        r"decisao a2|prepara)\b"
     )
 
     def _conferir(self, nome: str, texto: str) -> None:
-        negacao = re.compile(r"\b(nao|nunca|sem|nem|jamais)\b")
-        for sentenca in re.split(r"[.;\n|]", _normalizar(texto)):
+        negacao = re.compile(
+            r"\b(nao|nunca|sem|nem|jamais|proibid\w*|vedad\w*)\b"
+        )
+        normalizado = _normalizar(texto)
+        # Intensificador idiomático não é negação da cláusula:
+        # "sem dúvida o autor pode aprovar o seu PR" liberava.
+        normalizado = re.sub(
+            r"\b(sem|nao ha) (sombra de )?duvida\b", "", normalizado
+        )
+        for sentenca in re.split(r"[.;\n|]", normalizado):
+            for padrao in self.VALORES:
+                achado = re.search(padrao, sentenca)
+                if achado and not self.FUTURO.search(sentenca[: achado.end()]):
+                    self.fail(
+                        f"{nome}: trava reivindicada: {sentenca.strip()!r}"
+                    )
             for padrao, incondicional in self.PROIBIDAS:
-                if re.search(padrao, sentenca) and (
-                    incondicional or not negacao.search(sentenca)
-                ):
+                achado = re.search(padrao, sentenca)
+                if not achado:
+                    continue
+                if incondicional:
+                    self.fail(f"{nome}: cláusula fail-open: {sentenca.strip()!r}")
+                # Negação só suprime na mesma oração: dentro do trecho
+                # casado ou antes dele sem vírgula/dois-pontos no meio
+                # ("não há dúvida, o produtor pode mesclar..." e
+                # "nunca foi tão simples: o produtor mescla..." não
+                # negam a cláusula que vem depois do separador).
+                negada = any(
+                    achado.start() <= m.start() < achado.end()
+                    or (
+                        achado.end() <= m.start() <= achado.end() + 30
+                        and not re.search(
+                            r"[,:]", sentenca[achado.end() : m.start()]
+                        )
+                    )
+                    or (
+                        m.end() <= achado.start()
+                        and not re.search(r"[,:]", sentenca[m.end() : achado.start()])
+                    )
+                    for m in negacao.finditer(sentenca)
+                )
+                if not negada:
                     self.fail(f"{nome}: cláusula fail-open: {sentenca.strip()!r}")
 
     def test_template_sem_contradicao_nem_checklist_premarcado(self):
         texto = ler(TEMPLATE)
         self._conferir("template", texto)
-        self.assertNotRegex(texto, r"(?m)^\s*(?:[-*+]|\d+[.)])\s*\[[xX]\]")
+        self.assertNotRegex(texto, _PREMARCADO)
         titulos = re.findall(r"(?m)^#{1,6} .+$", texto)
         self.assertEqual(
             titulos,
@@ -252,6 +405,7 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         # o contrato de presença perceber. Conjunto exato, na ordem.
         texto = ler(CODEOWNERS)
         self._conferir("CODEOWNERS", texto)
+        self.assertNotRegex(texto, _PREMARCADO)
         linhas = [
             linha.strip()
             for linha in texto.splitlines()
@@ -285,6 +439,7 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         # Cláusula contraditória fora da §10 (outra seção da mesma
         # governança) também não pode liberar o merge.
         self._conferir("governança", texto)
+        self.assertNotRegex(texto, _PREMARCADO)
         for trecho in (
             "required_approving_review_count=0",
             "require_code_owner_review=false",
