@@ -1896,6 +1896,27 @@ tarefas:
     copy program), com varredura lexical temporária pg_temp
     na mesma migração; VTX-154 segue parcial nomeada,
     pendência dono Samuel inalterada.
+    Follow-up do produtor em 2026-12-18 sobre a main do merge
+    do PR #756 (parcial nomeada, rodada watchdog das 08:05):
+    variantes restantes da inspeção SECURITY DEFINER — nome
+    forjado vtx_storage_* fora das cinco do contrato e schema
+    fora de public fora das candidatas, auxiliar alcançável a
+    partir do contrato/trigger, executor dinâmico restante
+    (plpy.execute_plan/prepare/cursor, pg.spi.*) e citado entre
+    aspas, barra em literal SQL comum e tag dollar não ASCII
+    escondendo execute parametrizado, comentário #/aspas
+    triplas/f-string dinâmica procedurais, filiação a PUBLIC e
+    trigger SECURITY DEFINER do Storage fora do schema storage.
+    Correção em migração aditiva
+    20261218084000_vtx154_secdef_restante.sql (template api
+    1.11.8), evidência atualizada, migração não aplicada;
+    VTX-154 segue parcial nomeada, pendência dono Samuel
+    inalterada. Revisão do PR #782 fechou na mesma migração
+    assinatura exata do contrato, trigger de qualquer tabela
+    como semente, f-string com aspas duplas/triplas/rf,
+    comentário do PL/R e do PL/V8, template
+    literal/aninhado, long string do Lua e executor por
+    indireção; sincronização em união pós-#776.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
@@ -2374,11 +2395,12 @@ tarefas:
     separadores < [ { fechados no mesmo contrato sem sobrebloquear
     nota legítima; sincronização em união sobre a main 552aa35e;
     parcial e bloqueio inalterados.
-
     Follow-up do produtor (rodada watchdog 10:13, main 18030f9d pós-#783):
     Sondagem somente sintética identificou variantes residuais do mesmo mecanismo: domínios/URLs com TLDs válidos fora da lista histórica (.engineering, .finance, .security) e TLD internacionalizado em A-label (.xn--p1ai) escapavam. Fechadas no mesmo contrato, com quatro regressões de recusa e três controles de nota legítima (PRD.md/README.md, versão e prosa sem URL).
     Evidência atualizada com declaração de reuso; mestre/diário reconciliados; frequência em união com IDs únicos. ROADMAP sem alteração, pois status/título/entregável não mudaram.
     Parcial nomeada preservada, em andamento, etiqueta precisa do Samuel: migração dos 23 documentos internos só com destino privado ou autorização expressa. Nenhum documento copiado, removido ou publicado. Sem A2, custo, segredo, dado real/pessoal ou mudança administrativa; só sintético.
+    Revisão corretora independente do PR #789 (rodada watchdog das 09:50): CI vermelho lint-markdown (MD012) corrigido, sondagem só sintético do pacote local retido do produtor subagente fechou no mesmo contrato as variantes que escapavam na HEAD despachada (palavras-chave com valor, separadores fracos só com valor longo com dígito, ligação igual a/definida como, formatos de provedor restantes, domínios internos/novos, esquemas mailto/tel/sms/ssh/ws e de banco, documento/cartão com vírgula ou travessão, telefone com hífen/sublinhado após o DDD, e-mail com [a], codigo/code agrupado) sem sobrebloquear nota legítima; sincronização em união sem reversão sobre a main pós-#782, evidência com declaração de reuso, frequência em união, ROADMAP fora do diff/paridade no gate qualidade; parcial e bloqueio inalterados.
+
 - id: VTX-188
   titulo: Remover a cópia redundante das regras de tokens em knowledge/templates/cursor
   fase: F9
