@@ -1300,6 +1300,149 @@ tarefas:
       preservada, pendência A2 do Samuel (com
       VTX-172/VTX-227) inalterada; sem custo, publicação,
       segredo, dado real ou mudança administrativa.
+      Follow-up do produtor (rodada watchdog das 12:05 de
+      2026-12-18, frente liberada pelo merge do PR #795)
+      sobre a main 57c767d6, reverificado somente-leitura
+      (ruleset 29515867 ativo sem bypass,
+      allow_auto_merge=false, lacunas inalteradas) e nenhum
+      PR aberto da tarefa reconfirmado antes de produzir:
+      variantes sintéticas restantes do mesmo mecanismo
+      (contraste em bom português, conclusão constando como
+      concluída ou baixa do backlog, trava em plena
+      vigência, crivo/filtro/peneira de revisão e
+      trava/mecanismo de aprovação ativos, aval/visto de
+      terceiro, aprovação externa, revisão cruzada,
+      anuência/parecer prévios obrigatórios, merge
+      requerendo anuência, nenhum PR mesclando sem
+      aprovação, main só aceitando PR aprovado, checks
+      meramente ilustrativos ou atropeláveis,
+      ci-required/unittest opcionais, commit direto
+      recusado, push na main não aceito, aprovações
+      anuladas/resetadas a cada push, conversas
+      obrigatórias de resolver, aprovação do proprietário
+      exigida, code owner tendo de aprovar, bypass para a
+      equipe, administradores furando o ruleset, GitHub
+      integrando sozinho, merge automático, booleano
+      aberto, ruleset somente leitura, proteção apenas
+      simbólica, valores million/aprovação mínima de mil)
+      fechadas no mesmo contrato sem sobrebloquear prosa
+      negada nem plano futuro; 68 frases contraditórias
+      novas recusadas e 20 legítimas novas aceitas,
+      contrato 9/9 local em árvore simulada, ruff
+      indisponível local declarado, evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-250-followup-crivo-2026-12-18.md,
+      frequência do produtor em união (422 registros, ids
+      únicos), ROADMAP fora do diff com paridade no gate
+      qualidade. Parcial nomeada preservada, pendência A2
+      do Samuel (com VTX-172/VTX-227) inalterada; sem
+      custo, publicação, segredo, dado real ou mudança
+      administrativa.
+      Correção do revisor corretor independente (rodada
+      watchdog das 12:05) sobre a HEAD despachada,
+      reverificado somente-leitura (ruleset 29515867 ativo
+      sem bypass, allow_auto_merge=false, lacunas
+      inalteradas): variantes sintéticas restantes do mesmo
+      mecanismo (contraste sem vírgula legitimando afirmação
+      seguinte, conclusão tida como concluída ou fora do
+      radar de pendências, crivo/filtro/peneira de revisão
+      ativos, consentimento prévio obrigatório, parecer
+      favorável e visto do revisor como condição do merge,
+      main só recebendo PR com aval, checks decorativos,
+      commit direto barrado, commit novo apagando
+      aprovações, owner approval mandatório, GitHub
+      mesclando por conta própria, ruleset só observador ou
+      não impondo nada, proteção só de fachada, valores
+      dozen/approval count/required approvals) fechadas no
+      mesmo contrato sem sobrebloquear prosa negada nem
+      plano futuro; 33 frases contraditórias novas
+      recusadas e 18 legítimas novas aceitas, evidência das
+      12:05 também na varredura, frequência do revisor em
+      união (423 registros, ids únicos), ROADMAP fora do
+      diff com paridade no gate qualidade. Parcial nomeada
+      preservada, pendência A2 do Samuel (com
+      VTX-172/VTX-227) inalterada; sem custo, publicação,
+      segredo, dado real ou mudança administrativa.
+      Redespacho da revisão (rodada watchdog das 12:35)
+      sobre a HEAD 2ca86d35, sincronizado em união sem
+      reversão sobre a main pós-#802 e reverificado
+      somente-leitura (ruleset 29515867 ativo sem bypass,
+      allow_auto_merge=false, lacunas inalteradas): CI
+      vermelho do unittest corrigido no mesmo PR (registro
+      de frequência do produtor com resultado inválido) e
+      variantes sintéticas restantes do mesmo mecanismo
+      (crivo de aprovação dado como valendo, anuência
+      prévia dada como condição do merge, main dada como só
+      recebendo código aprovado, checks dados como só
+      enfeite e checks verdes dados como facultativos,
+      aprovação antiga dada como sumindo a cada commit,
+      conversas dadas como tendo de estar fechadas, owner
+      dado como tendo de dar o ok, GitHub dado como fazendo
+      merge automático, ruleset dado como só observação e o
+      inglês read-only/only symbolic, required approvals
+      com valor em inglês, PR dado como só entrando com
+      visto do revisor, trava de aprovação dada como de pé
+      e conclusão dada como saída do radar de pendências)
+      fechadas no mesmo contrato sem sobrebloquear prosa
+      negada nem plano futuro; 18 frases contraditórias
+      novas recusadas e 18 legítimas novas aceitas,
+      frequência em união (434 registros, ids únicos),
+      ROADMAP fora do diff com paridade no gate qualidade.
+      Parcial nomeada preservada, pendência A2 do Samuel
+      (com VTX-172/VTX-227) inalterada; sem custo,
+      publicação, segredo, dado real ou mudança
+      administrativa.
+      Redespacho da revisão (rodada watchdog das 13:50) sobre a
+      HEAD 236a1b69, já sincronizada em união sem reversão sobre
+      a main pós-#802 e reverificado somente-leitura (ruleset
+      29515867 ativo sem bypass, allow_auto_merge=false, lacunas
+      inalteradas), sem comentário nem review a duplicar:
+      sondagem limitada de variantes sintéticas do mesmo
+      mecanismo (40 casos) reproduziu escapes e fechou no mesmo
+      contrato (crivo de revisão e filtro de aprovação dados
+      como de pé, crivo administrativo dado como valendo, sem
+      anuência prévia ou parecer favorável dado como não havendo
+      merge, merge dado como só saindo com anuência ou parecer,
+      PR dado como só entrando com anuência e sem parecer dado
+      como não entrando, main dada como só recebendo código com
+      aval, checks verdes dados como só enfeite, threads dadas
+      como tendo de estar fechadas, dono do código dado como
+      tendo de dar o ok, required approvals e approval count com
+      valor em inglês depois de dois-pontos, exigência de
+      anuência dada como ativa e consentimento prévio dado como
+      condição do merge) sem sobrebloquear prosa negada nem
+      plano futuro; 17 frases contraditórias novas recusadas e
+      13 legítimas novas aceitas, contrato 9/9 local em árvore
+      simulada, ruff indisponível local declarado, frequência em
+      união (435 registros, ids únicos), ROADMAP fora do diff
+      com paridade no gate qualidade. Parcial nomeada
+      preservada, pendência A2 do Samuel (com VTX-172/VTX-227)
+      inalterada; sem custo, publicação, segredo, dado real ou
+      mudança administrativa.
+      Drenagem pós-gitleaks (rodada das 14:20) sobre a HEAD
+      de8c38bf, sincronização em união sem reversão sobre a
+      main pós-#805 (fingerprints da main preservados,
+      nenhum fingerprint obsoleto na branch) e reverificação
+      somente-leitura (ruleset 29515867 ativo sem bypass,
+      allow_auto_merge=false, lacunas inalteradas), sem
+      comentário nem review a duplicar: sondagem limitada de
+      variantes sintéticas do mesmo mecanismo (40 casos)
+      reproduziu escapes e fechou no mesmo contrato (sem
+      visto prévio dado como não havendo merge, nenhum PR
+      dado como entrando sem parecer favorável, ci-required
+      e unittest dados como só enfeite, sem revisão prévia
+      dado como o PR não entrando, merge dado como
+      dependendo de parecer favorável, checks verdes dados
+      como não bloqueando e descarte de aprovações
+      obsoletas dado como ativo) sem sobrebloquear prosa
+      negada nem plano futuro; 11 frases contraditórias
+      novas recusadas e 8 legítimas novas aceitas, frequência
+      em união ids únicos, ROADMAP fora do diff com paridade
+      no gate qualidade. Parcial nomeada preservada,
+      pendência A2 do Samuel (com VTX-172/VTX-227)
+      inalterada; sem custo, publicação, segredo, dado real
+      ou mudança administrativa.
+
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"
