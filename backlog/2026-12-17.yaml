@@ -268,6 +268,25 @@ tarefas:
       pendentes), regeneração só pelo gerador oficial. Sem A2, custo,
       publicação, segredo ou dado real/pessoal. Produtor não mescla
       nem revisa o próprio PR.
+      Incremento contagem de aprovações (17/12/2026, base 52e0de70):
+      sondagem sintética reproduziu que o exemplo contava merge
+      confirmado (merged=true) como aprovação e o teste só contava
+      linhas de atos, sem tipo/identidade/instante. Contrato
+      fail-closed no mesmo teste: tipo permitido
+      (cartao_aprovado/veredito_revisao/decisao_registrada), quem,
+      o_que e quando ISO 8601 UTC obrigatórios, quem do veredito
+      diferente do produtor, aprovacoes_contadas igual aos atos
+      válidos; merge, CI verde, comentário do autor e silêncio não
+      contam. Golden-paths e exemplo sintético alinhados; evidência
+      com declaração de reuso em
+      docs/evidencias/vtx-285-contagem-aprovacoes-2026-12-17.md;
+      INDEX e frequência registrados. ROADMAP sem diff esperado
+      (status/título/entregável inalterados), só pelo gerador.
+      VTX-285 segue parcial/em andamento; falta só o dono Samuel
+      (piloto VTX-279): walkthroughs reais Cursor/VS Code, tempos
+      ativos e aprovações por execução, revisão do aceite. Sem A2,
+      custo, publicação, segredo ou dado real/pessoal. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-118
     titulo: "Interface web: ferramentas e conexões por projeto"
     area: "Plataforma interna"

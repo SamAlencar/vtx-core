@@ -3426,6 +3426,18 @@ tarefas:
     o que depende dos editores reais: execução no Cursor e no VS Code do
     Samuel (piloto VTX-279), tempo ativo e aprovações por execução real e
     revisão independente do aceite completo.
+    Incremento 2026-12-17 (contagem de aprovações, parcial nomeada):
+    sondagem sintética mostrou que o exemplo contava merge confirmado
+    (merged=true) como ato de aprovação e que o teste só contava linhas,
+    sem validar tipo, identidade nem instante. Corrigido no mesmo
+    contrato: ato válido exige tipo em cartao_aprovado/veredito_revisao/
+    decisao_registrada, quem, o_que e quando ISO 8601 UTC, com quem do
+    veredito diferente do produtor; merge, CI verde, comentário do autor
+    e silêncio não contam. Evidência em
+    docs/evidencias/vtx-285-contagem-aprovacoes-2026-12-17.md. Falta só
+    o que depende dos editores reais do Samuel (piloto VTX-279):
+    walkthroughs no Cursor e no VS Code, tempos ativos medidos,
+    aprovações por execução real e revisão independente do aceite.
 - id: VTX-286
   tamanho: M
   titulo: 'Redução de aprovações repetidas'
