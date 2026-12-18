@@ -1852,7 +1852,9 @@ tarefas:
     tabelas vtx_storage, função SECURITY DEFINER fora do contrato
     executável pelo cliente, tabela estrangeira em public/storage,
     bucket_id/id generated/identity e dono alcançável de função de
-    trigger das tabelas vtx_storage, na mesma migração; INDEX
+    trigger das tabelas vtx_storage e trigger SECURITY DEFINER
+    nessas tabelas com nome arbitrário (bloqueio do revisor
+    dedicado), na mesma migração; INDEX
     corrigido (linhas repetidas) e sincronização em união sobre a
     main do PR #764.
     Follow-up do produtor em 2026-12-18 sobre a main 6319f409

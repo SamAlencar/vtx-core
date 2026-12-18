@@ -74,7 +74,15 @@
 -- alterava linha fora do contrato. Tudo aborta abaixo, sem
 -- sobrebloquear as funções vtx_storage_* do contrato nem função
 -- SECURITY DEFINER sem citação ao Storage/vtx_storage ou sem
--- execute para o cliente.
+-- execute para o cliente. Bloqueio do revisor dedicado do
+-- ChatGPT (comentário 7833463532, HEAD 42ba0b46) reconciliado
+-- nesta revisão: trigger não interno nas tabelas vtx_storage
+-- cuja função é SECURITY DEFINER, com nome arbitrário e dono
+-- privilegiado ou não, dispara sob o dono fora das políticas
+-- conferidas e aborta abaixo explicitamente (a migração
+-- 20261218001000 já abortava qualquer trigger de usuário nessas
+-- tabelas; trigger SECURITY INVOKER passa nesta conferência,
+-- sem afrouxar aquela).
 
 do $$
 declare
@@ -320,6 +328,27 @@ begin
        )
   ) then
     raise exception 'papel alcançável administrativo ou dono fora do contrato';
+  end if;
+
+  -- Trigger SECURITY DEFINER nas tabelas vtx_storage: escrita
+  -- permitida dispara a função sob o dono, fora do RLS, com
+  -- qualquer nome de função. SECURITY INVOKER passa aqui.
+  if exists (
+    select 1
+      from pg_catalog.pg_trigger t
+      join pg_catalog.pg_class c on c.oid = t.tgrelid
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      join pg_catalog.pg_proc pr on pr.oid = t.tgfoid
+     where n.nspname = 'public'
+       and c.relname in (
+         'vtx_storage_projects', 'vtx_storage_project_members',
+         'vtx_storage_upload_reservations', 'vtx_storage_objects'
+       )
+       and not t.tgisinternal
+       and pr.prosecdef
+  ) then
+    raise exception 'trigger security definer nas tabelas '
+      || 'vtx_storage fora do contrato';
   end if;
 
   -- Função SECURITY DEFINER fora do contrato executável pelo

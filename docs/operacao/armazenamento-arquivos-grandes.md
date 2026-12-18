@@ -232,7 +232,9 @@ ou de event trigger; quarta revisão fechou ainda view dependente
 das tabelas `vtx_storage`, função `SECURITY DEFINER` fora do
 contrato executável pelo cliente, tabela estrangeira em
 `public`/`storage`, `bucket_id`/`id` generated/identity e papel
-alcançável dono de função de trigger das tabelas `vtx_storage`.
+alcançável dono de função de trigger das tabelas `vtx_storage`
+e trigger `SECURITY DEFINER` nessas tabelas com nome arbitrário
+(bloqueio do revisor dedicado, comentário 7833463532).
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

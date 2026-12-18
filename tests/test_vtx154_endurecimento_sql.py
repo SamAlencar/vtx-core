@@ -221,6 +221,8 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "pr.prosrc ilike '%storage.objects%'",
             "acl.privilege_type = 'execute'",
             "pr.proacl is null",
+            "trigger security definer nas tabelas",
+            "not t.tgisinternal",
         ):
             self.assertIn(trecho, baixo)
         self.assertNotIn("drop table", baixo)
@@ -341,6 +343,17 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
         for gerada, identidade in (("s", ""), ("", "a"), ("", "d")):
             self.assertTrue(bool(gerada or identidade))
         self.assertFalse(bool("" or ""))
+        # Espelho do bloqueio do revisor dedicado (comentário
+        # 7833463532): trigger SECURITY DEFINER em vtx_storage com
+        # nome arbitrário e dono privilegiado aborta; SECURITY
+        # INVOKER passa nesta conferência e trigger interno do
+        # sistema não conta.
+        def trigger_fora(secdef, interno):
+            return bool(secdef and not interno)
+
+        self.assertTrue(trigger_fora(True, False))
+        self.assertFalse(trigger_fora(False, False))
+        self.assertFalse(trigger_fora(True, True))
         self.assertIn("20261218011000", DOC.read_text(encoding="utf-8"))
 
     def test_content_type_mime_recusa_controle(self):

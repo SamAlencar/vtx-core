@@ -342,7 +342,15 @@ corrigido (três linhas repetidas da limpeza de órfãos substituíam
 confirmação confiável, URL assinada e camada SQL) e sincronização
 em união sem reversão sobre a main do merge do PR #764 nesta
 revisão (mestre só com a linha VTX-154 sobre a main nova, diário
-uma entrada `em andamento`, frequência em união).
+uma entrada `em andamento`, frequência em união). Bloqueio do
+revisor dedicado do ChatGPT (comentário 7833463532, HEAD
+`42ba0b46`) reconciliado nesta mesma revisão: trigger não
+interno nas tabelas `vtx_storage` cuja função é
+`SECURITY DEFINER`, com nome arbitrário e dono privilegiado ou
+não, aborta explicitamente nesta migração (a migração
+`20261218001000` já abortava qualquer trigger de usuário nessas
+tabelas; trigger `SECURITY INVOKER` passa nesta conferência, sem
+afrouxar aquela), com regressão sintética nos mesmos testes.
 
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a

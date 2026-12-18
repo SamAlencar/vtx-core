@@ -911,8 +911,10 @@ tarefas:
       tabelas vtx_storage, função SECURITY DEFINER fora do contrato
       executável pelo cliente, tabela estrangeira em
       public/storage, bucket_id/id generated/identity e dono
-      alcançável de função de trigger das tabelas vtx_storage, na
-      mesma migração; INDEX corrigido e sincronização em união
+      alcançável de função de trigger das tabelas vtx_storage e
+      trigger SECURITY DEFINER nessas tabelas com nome arbitrário
+      (bloqueio do revisor dedicado), na mesma migração; INDEX
+      corrigido e sincronização em união
       sobre a main do PR #764, sem reversão.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"

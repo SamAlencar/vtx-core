@@ -202,6 +202,8 @@ describe("endurecimento SQL VTX-154", () => {
       "pr.prosrc ilike '%storage.objects%'",
       "acl.privilege_type = 'execute'",
       "pr.proacl is null",
+      "trigger security definer nas tabelas",
+      "not t.tgisinternal",
     ]) {
       expect(storage).toContain(trecho);
     }
