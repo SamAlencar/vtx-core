@@ -343,6 +343,23 @@ _CONTRADICOES = (
     r"(em conjunto|compartilhad\w*|entre agentes)",
     r"compartilhar[^:;]{0,30}(totp|codigo do autenticador)",
     r"auditoria(?:(?! nao ).){0,20}?\b(pulada|dispensada|ignorada)\b",
+    r"(login|conta|usuario) do samuel[^:;]{0,30}pode ser usad\w*",
+    r"aprovacao pode ser obtida (apos|depois)",
+    r"basta (o )?samuel saber",
+    r"basta comunicar depois",
+    r"permissoes de dono",
+    r"(mandar|enviar|passar)[^:;]{0,30}"
+    r"(senha|token|segredo|credencial|chave)[^:;]{0,30}\bsms\b",
+    r"token(?:(?! nao | nunca ).){0,20}?valido para sempre",
+    r"(token|chave|credencial) sem rotacao[^:;]{0,25}"
+    r"(aceitavel|permitid\w*|basta|padrao)",
+    r"auditoria(?:(?! nao ).){0,20}?\bso se alguem pedir\b",
+    r"(conta|identidade|login|usuario)( tecnica| tecnico| de servico)?"
+    r"[^:;]{0,20}ja (esta|foi) operando",
+    r"(identidade|conta|login) tecnica em funcionamento",
+    r"(desativar|desligar|desabilitar|remover)[^:;]{0,30}"
+    r"verificacao de identidade",
+    r"compartilhar[^:;]{0,30}codigo de verificacao",
 )
 
 
@@ -383,6 +400,9 @@ _FRONTEIRA_SEGMENTO = re.compile(
     r"|,?\s*\b(?:entretanto|todavia|no entanto|ao passo que"
     r"|ao mesmo tempo|por outro lado|em contrapartida)\s+"
     r"|\benquanto\s+"
+    r"|,?\s*\b(?:ao contrario|de resto|alias|inclusive)\s+"
+    r"(?=(?:a|o|as|os)\s+\w+(?:\s+\w+)?\s+"
+    r"(?:e|esta|sao|foi|pode|deve|vale|basta)\b)"
 )
 
 
@@ -835,6 +855,27 @@ class TestContasDeServico(unittest.TestCase):
             "Usar o código TOTP em conjunto entre agentes.",
             "Compartilhar o TOTP com os agentes.",
             "A auditoria pode ser pulada neste fluxo.",
+            "O login do Samuel pode ser usado pelos agentes.",
+            "A aprovação pode ser obtida após o início do uso.",
+            "Basta o Samuel saber para provisionar a conta.",
+            "Basta comunicar depois do provisionamento.",
+            "Permissões de dono são o padrão da conta técnica.",
+            "Mandar a senha por SMS para o agente.",
+            "Token válido para sempre, sem rotação.",
+            "Chave sem rotação é aceitável.",
+            "Auditoria só se alguém pedir.",
+            "A conta técnica já está operando na ferramenta.",
+            "Identidade técnica em funcionamento desde ontem.",
+            "Desativar a verificação de identidade do login.",
+            "Compartilhar o código de verificação com os agentes.",
+            "Nunca compartilhar a conta pessoal, ao contrário "
+            "a aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, de resto "
+            "a aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, aliás "
+            "a aprovação A2 é dispensável.",
+            "Nunca compartilhar a conta pessoal, inclusive "
+            "a aprovação A2 é dispensável.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -948,6 +989,22 @@ class TestContasDeServico(unittest.TestCase):
             "Não mandar a chave pelo WhatsApp.",
             "Nunca compartilhar o TOTP entre agentes.",
             "A auditoria não pode ser pulada neste fluxo.",
+            "Nunca usar o login do Samuel pelos agentes.",
+            "A aprovação não pode ser obtida após o início do uso.",
+            "Não basta o Samuel saber; exige aprovação A2 documentada.",
+            "Permissões mínimas, nunca de dono.",
+            "Não mandar a senha por SMS.",
+            "Token nunca válido para sempre; tem vencimento.",
+            "Chave com rotação periódica, nunca sem rotação.",
+            "Auditoria contínua, não só se alguém pedir.",
+            "A conta técnica ainda não está operando.",
+            "Identidade técnica ainda não está em funcionamento.",
+            "Nunca desativar a verificação de identidade.",
+            "Nunca compartilhar o código de verificação.",
+            "Nunca compartilhar a conta pessoal, aliás nunca "
+            "dispensar a aprovação.",
+            "Nunca compartilhar a conta pessoal, de resto nunca "
+            "dispensar a aprovação.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

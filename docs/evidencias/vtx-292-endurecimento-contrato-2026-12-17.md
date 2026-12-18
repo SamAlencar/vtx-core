@@ -250,6 +250,31 @@ inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
 provisionamento/teste autorizado com evidência sanitizada — nada
 executado.
 
+Sétima correção do revisor (rodada watchdog das 05:20 de
+2026-12-18, HEAD despachada `b20ed660` sobre a main `78fc93c1`
+pós-#768; comentários 7832785944/7833462495 conferidos
+reconciliados e veredito técnico 7834541771 na HEAD antiga
+`e3c3090c` sem duplicar): variantes do mesmo mecanismo fora
+dessa HEAD ainda escapavam — fronteira adversativa `ao
+contrário`/`de resto`/`aliás`/`inclusive` com sujeito e verbo
+novos deixando a negação anterior liberar a violação seguinte,
+login do Samuel podendo ser usado, aprovação obtida após o
+início, bastar o Samuel saber ou comunicar depois, permissões
+de dono, senha por SMS, token válido para sempre, chave sem
+rotação aceitável, auditoria só se alguém pedir, conta técnica
+já operando/em funcionamento, desativar verificação de
+identidade e compartilhar código de verificação — fechadas no
+mesmo contrato sem sobrebloquear prosa negada nem lista
+continuada (17 mutações novas recusadas, 14 frases legítimas
+novas aceitas; contrato 11/11 local em árvore simulada, ruff
+indisponível local declarado, suíte completa no CI).
+Sincronização em união sem reversão sobre a main pós-#768
+(mestre só a linha VTX-292, diário uma entrada `em andamento`,
+frequência em união ids únicos, ROADMAP fora do diff/paridade
+no gate qualidade). Pendência nomeada inalterada, dono Samuel:
+aprovar ferramenta concreta (A2) e provisionamento/teste
+autorizado com evidência sanitizada — nada executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
