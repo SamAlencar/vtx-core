@@ -87,6 +87,22 @@ qualquer com ``href``/``*schema=`` e meta de destino
 ``audio``/``video``/``link``/``sameAs``/``license``/
 ``canonical``/``mainEntityOfPage``/``DC.*``, sem bloquear
 meta de descrição/palavras-chave/tipo nem ``<?xml?>``.
+O follow-up da rodada das 09:05 fechou variantes restantes
+do mesmo mecanismo: meta de destino de esquema
+(``mainEntity``/``subjectOf``/``citation``/``isBasedOn``/
+``archivedAt``/``exampleOfWork``/``workExample``/
+``isPartOf``/``hasPart``/``mentions``/``identifier``/
+``parentItem``), ``msapplication-task`` e
+``apple-itunes-app``, meta com prefixo de destino
+(``dc:source``/``dc:relation``/``dc:identifier``,
+``music:song``/``album``, ``video:movie``/``series``),
+destino RDFa/microdado fora de ``meta`` (``property``/
+``itemprop`` com ``content`` em qualquer elemento e
+``<data itemprop=... value=...>``), instrução de
+processamento com ``url``/``uri``/``location``/``source``
+e SMIL mirando ``ping``/``handler``, sem bloquear meta de
+autor/descrição/título/tipo/seção, ``msapplication-window``,
+RDFa de título, microdado de autor/SKU nem ``<data>`` comum.
 """
 from __future__ import annotations
 
@@ -282,6 +298,14 @@ _LINK_REFERENCIA = re.compile(
 # destino (cor, cursor comum), ``content:attr()`` comum, SMIL
 # de opacidade/transform, ``xml:lang``, meta de descrição e
 # citação em ``title``/``data-``/``aria-`` seguem permitidos.
+# Destino de esquema fora de ``meta`` também falha: RDFa/
+# microdado (``property``/``itemprop`` de destino com
+# ``content`` em qualquer elemento, ``<data>`` com
+# ``value``), meta ``mainEntity``/``citation``/afins,
+# ``msapplication-task``, ``apple-itunes-app``, prefixo
+# ``dc:source``/``music:song``/``video:movie``, instrução
+# de processamento com ``url``/``uri``/``location``/
+# ``source`` e SMIL mirando ``ping``/``handler``.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
@@ -304,7 +328,7 @@ _LINK_HTML = re.compile(
     r"|archive|classid|code|manifest|profile|dynsrc|lowsrc"
     r"|usemap|srcdoc|icon|imagesrcset|attributionsrc"
     r"|definitionurl|altimg|pluginspage|pluginurl|object|value"
-    r"|resource|backgroundimage))(?=[\"'\s/>]|$)"
+    r"|resource|backgroundimage|ping|handler))(?=[\"'\s/>]|$)"
     r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:values|to|from|by)\s*=\s*"
@@ -322,37 +346,77 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
     r"|<\?\s*[a-z][\w.-]*\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:href|src|[a-z]*schema)\s*="
-    r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:href|src|url|uri|location|source|[a-z]*schema)\s*="
+    r"|<\s*[a-z][a-z0-9-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
     r"(?:(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
-    r"|canonical|sameas|ofpage)[a-z:_-]*"
+    r"|canonical|sameas|ofpage|source|relation|identifier"
+    r"|references|song|album|movie|series)[a-z:_-]*"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
-    r"|sameas|license|canonical|ofpage)[a-z0-9_-]*"
-    r"|thumbnail|photo"
+    r"|sameas|license|canonical|ofpage|mainentity|subjectof"
+    r"|citation|isbasedon|archivedat|exampleofwork|workexample"
+    r"|ispartof|haspart|mentions|identifier|parentitem"
+    r"|nextitem|previousitem)[a-z0-9_-]*"
+    r"|thumbnail|photo|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
-    r"(?:badge|notification|config)"
+    r"(?:badge|notification|config|task)"
     r"[a-z0-9-]*)\b[\"']?"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bcontent\s*="
-    r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"|<\s*[a-z][a-z0-9-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bcontent\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
     r"(?:(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
-    r"|canonical|sameas|ofpage)[a-z:_-]*"
+    r"|canonical|sameas|ofpage|source|relation|identifier"
+    r"|references|song|album|movie|series)[a-z:_-]*"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
-    r"|sameas|license|canonical|ofpage)[a-z0-9_-]*"
-    r"|thumbnail|photo"
+    r"|sameas|license|canonical|ofpage|mainentity|subjectof"
+    r"|citation|isbasedon|archivedat|exampleofwork|workexample"
+    r"|ispartof|haspart|mentions|identifier|parentitem"
+    r"|nextitem|previousitem)[a-z0-9_-]*"
+    r"|thumbnail|photo|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
-    r"(?:badge|notification|config)"
+    r"(?:badge|notification|config|task)"
     r"[a-z0-9-]*)\b"
+    r"|<\s*data\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|itemprop)\s*=\s*[\"']?"
+    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"(?:image|url|video|audio|player|logo|see_also|author"
+    r"|publisher|musician|actor|director|link|license"
+    r"|canonical|sameas|ofpage|source|relation|identifier"
+    r"|references|song|album|movie|series)[a-z:_-]*"
+    r"|(?:dc|dcterms)\.[a-z][a-z-]*"
+    r"|[a-z0-9_-]*"
+    r"(?:image|url|logo|media|screenshot|audio|video|link"
+    r"|sameas|license|canonical|ofpage|mainentity|subjectof"
+    r"|citation|isbasedon|archivedat|exampleofwork|workexample"
+    r"|ispartof|haspart|mentions|identifier|parentitem"
+    r"|nextitem|previousitem)[a-z0-9_-]*"
+    r"|thumbnail|photo)\b[\"']?"
+    r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bvalue\s*="
+    r"|<\s*data\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\bvalue\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:property|itemprop)\s*=\s*[\"']?"
+    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"(?:image|url|video|audio|player|logo|see_also|author"
+    r"|publisher|musician|actor|director|link|license"
+    r"|canonical|sameas|ofpage|source|relation|identifier"
+    r"|references|song|album|movie|series)[a-z:_-]*"
+    r"|(?:dc|dcterms)\.[a-z][a-z-]*"
+    r"|[a-z0-9_-]*"
+    r"(?:image|url|logo|media|screenshot|audio|video|link"
+    r"|sameas|license|canonical|ofpage|mainentity|subjectof"
+    r"|citation|isbasedon|archivedat|exampleofwork|workexample"
+    r"|ispartof|haspart|mentions|identifier|parentitem"
+    r"|nextitem|previousitem)[a-z0-9_-]*"
+    r"|thumbnail|photo)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
     r"(?:(?!</style).)*?(?:@import|(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|-?[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>))))"
     r"|(?m:(?:^|>|[\[;])[ \t]*<!\s*"
@@ -1071,6 +1135,47 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<meta name="DC.identifier" content="../fora">\n',
             '<meta content="../fora" '
             'name="dcterms.relation">\n',
+            '<meta itemprop="mainEntity" content="../fora">\n',
+            '<meta content="../fora" '
+            'itemprop="subjectOf">\n',
+            '<meta itemprop="citation" content="../fora">\n',
+            '<meta itemprop="isBasedOn" content="../fora">\n',
+            '<meta itemprop="archivedAt" content="../fora">\n',
+            '<meta itemprop="exampleOfWork" '
+            'content="../fora">\n',
+            '<meta itemprop="workExample" content="../fora">\n',
+            '<meta itemprop="isPartOf" content="../fora">\n',
+            '<meta itemprop="hasPart" content="../fora">\n',
+            '<meta itemprop="mentions" content="../fora">\n',
+            '<meta itemprop="identifier" content="../fora">\n',
+            '<meta itemprop="parentItem" content="../fora">\n',
+            '<meta name="msapplication-task" '
+            'content="name=x;action-uri=../fora">\n',
+            '<meta name="apple-itunes-app" '
+            'content="app-id=1, app-argument=../fora">\n',
+            '<meta name="dc:source" content="../fora">\n',
+            '<meta name="dc:relation" content="../fora">\n',
+            '<meta name="dc:identifier" content="../fora">\n',
+            '<meta property="music:song" content="../fora">\n',
+            '<meta property="music:album" content="../fora">\n',
+            '<meta property="video:movie" content="../fora">\n',
+            '<meta property="video:series" content="../fora">\n',
+            '<div property="og:image" '
+            'content="../fora.png">x</div>',
+            '<div content="../fora.png" '
+            'property="og:image">x</div>',
+            '<span itemprop="image" '
+            'content="../fora.png">x</span>',
+            '<data itemprop="url" value="../fora">x</data>',
+            '<data value="../fora" itemprop="url">x</data>',
+            '<?qualquer url="../fora"?>\n',
+            '<?qualquer uri="../fora"?>\n',
+            '<?qualquer location="../fora"?>\n',
+            '<?qualquer source="../fora"?>\n',
+            '<svg><a><set attributeName="ping" '
+            'to="../fora"/></a></svg>',
+            '<svg><set attributeName="handler" '
+            'to="../fora"/></svg>',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -1179,6 +1284,19 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<meta property="og:type" content="website">\n',
             '<?xml version="1.0" encoding="UTF-8"?>\n',
             '<div style="content:attr(data-x, texto)">x</div>',
+            '<meta property="profile:first_name" '
+            'content="exemplo">\n',
+            '<meta property="article:section" '
+            'content="exemplo">\n',
+            '<meta name="msapplication-window" '
+            'content="width=800;height=600">\n',
+            '<div property="og:title" content="texto">x</div>',
+            '<span itemprop="author" content="equipe">x</span>',
+            '<data value="123">x</data>',
+            '<data itemprop="sku" value="123">x</data>',
+            '<meta itemprop="name" content="exemplo">\n',
+            '<meta name="viewport" '
+            'content="width=device-width">\n',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (

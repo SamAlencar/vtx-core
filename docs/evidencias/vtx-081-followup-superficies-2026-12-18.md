@@ -391,3 +391,77 @@ nenhuma skill, script ou template novo. VTX-081 permanece
 somente após a coleta da VTX-076, até 2027-01-13. Somente
 dados sintéticos; sem A2/custo/publicação/segredo/dado real
 ou pessoal/mudança administrativa.
+
+## Follow-up do produtor da rodada das 09:05
+
+Produtor da rodada watchdog das 09:05 de 2026-12-18, sobre
+a main `29a4b981bab19f9d48f86b37564389b77802c99f` (merge
+do PR #780 reconfirmado; nenhum PR VTX-081 aberto antes de
+produzir), sincronizado em união sem reversão sobre a
+main `f74a9775db0e492239ffaa04adaca20398f334ce` (merge
+do PR #778) que avançou durante a produção. Sondagem limitada de variantes restantes do
+mesmo mecanismo, só com dados sintéticos, reproduziu 32
+escapes do validador e os fechou no mesmo
+`tests/test_vtx081_skills_arsenal.py` fail-closed, sem
+sobreloquear legítimos:
+
+1. Meta de destino de esquema fora da lista anterior, nas
+   duas ordens de `content`: `mainEntity`, `subjectOf`,
+   `citation`, `isBasedOn`, `archivedAt`,
+   `exampleOfWork`, `workExample`, `isPartOf`, `hasPart`,
+   `mentions`, `identifier`, `parentItem` (e
+   `nextItem`/`previousItem` na mesma palavra de destino),
+   além de `msapplication-task` (com `action-uri` no
+   `content`) e `apple-itunes-app` (com `app-argument`).
+2. Meta com prefixo de destino: `dc:source`,
+   `dc:relation`, `dc:identifier`, `music:song`,
+   `music:album`, `video:movie` e `video:series`
+   (generalizando a palavra de destino após o prefixo,
+   como `og:see_also`/`article:author` já recusados).
+3. Destino RDFa/microdado fora de `meta`: `property`/
+   `itemprop` de destino com `content` em qualquer
+   elemento, nas duas ordens, e `<data>` com
+   `itemprop`/`property` de destino e `value`, nas duas
+   ordens.
+4. Instrução de processamento qualquer com atributo de
+   destino `url`/`uri`/`location`/`source`, generalizando
+   `href`/`src`/`*schema=`.
+5. SMIL mirando `ping` ou `handler`, generalizando a
+   lista de atributos de destino do `attributeName`.
+
+Controles aceitos: meta de autor/descrição/título/tipo,
+`profile:first_name`, `article:section`,
+`msapplication-window`, RDFa de título (`og:title`),
+microdado de autor, `<data>` comum e com SKU,
+`itemprop="name"`, `viewport`, `<?xml version?>` sem
+destino e SMIL de opacidade. Regressões sintéticas novas
+(32 recusadas, 9 controles novos aceitos; sondagem de 16
+controles legítimos aceitos) no mesmo contrato; teste de
+regressões passou local em árvore simulada e
+`py_compile` ok. Ruff indisponível no ambiente local do
+produtor, declarado — lint e suíte completa rodam no CI
+na HEAD exata. Não rodaram localmente: Ruff, suíte
+completa do repositório e gerador do ROADMAP (status,
+título e entregável inalterados, sem edição manual;
+paridade pelo gate de qualidade do CI; ROADMAP fora do
+diff).
+
+Reconciliação e reuso: VTX-081 permanece
+`aguardando`/parcial nomeada, etiqueta `precisa do
+Samuel`; mestre só a linha da VTX-081 e diário de
+2026-12-18 com uma entrada `aguardando`, sem apagar
+histórico. Pendência intacta: receitas das VTX-078,
+VTX-079 e VTX-080 somente depois da coleta da VTX-076,
+até 2027-01-13; VTX-077 cancelada não gera receita.
+Foram consultados/reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl` com seu
+esquema; nenhuma skill, script ou template novo foi
+criado, e a lacuna registrada é a pendência das receitas
+VTX-078/079/080. Frequência de acesso do produtor
+registrada em `registro/frequencia-acesso/2026-12.jsonl`
+em união, ids únicos. Somente dados sintéticos; sem
+A2/custo/publicação externa/segredos/dados reais ou
+pessoais/mudança administrativa. Produtor não revisa nem
+mescla o próprio PR.

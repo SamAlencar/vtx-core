@@ -949,6 +949,30 @@ tarefas:
       sintéticas novas, evidência com declaração de reuso e
       frequência do revisor em união. Parcial nomeada e
       pendência inalteradas; só sintético.
+      Follow-up do produtor da rodada das 09:05 sobre a
+      main 29a4b981 (merge do PR #780, nenhum PR VTX-081
+      aberto): variantes restantes do mesmo mecanismo
+      reproduzidas só com sintético (32 escapes) e fechadas
+      no mesmo validador fail-closed — meta de esquema
+      (mainEntity/subjectOf/citation/isBasedOn/archivedAt/
+      exampleOfWork/workExample/isPartOf/hasPart/mentions/
+      identifier/parentItem), msapplication-task,
+      apple-itunes-app, prefixo dc:source/relation/
+      identifier, music:song/album, video:movie/series,
+      RDFa/microdado fora de meta (property/itemprop com
+      content, data com value), instrução de processamento
+      com url/uri/location/source e SMIL mirando
+      ping/handler — sem sobrebloquear meta de autor/
+      descrição/título/tipo/seção, msapplication-window,
+      RDFa de título, microdado de autor/SKU nem data
+      comum. Regressões sintéticas (32 recusadas, 9
+      controles novos), teste de regressões local em
+      árvore simulada, py_compile ok, ruff indisponível
+      local declarado. Evidência com declaração de reuso,
+      frequência do produtor em união, ROADMAP fora do
+      diff/paridade no gate. Parcial nomeada e pendência
+      inalteradas: receitas VTX-078/079/080 somente após a
+      coleta da VTX-076, até 2027-01-13; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
