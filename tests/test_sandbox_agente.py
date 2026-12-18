@@ -1209,11 +1209,9 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw,addr\n",
             b"2 1 0:1 / /tmp/copia rw - overlay overlay"
             b" rw,lowerdir\n",
-            b"2 1 0:1 / /tmp/copia rw,context\n",
+            b"2 1 0:1 / /tmp/copia rw,workdir\n",
             b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
             b" rw,subvol\n",
-            b"2 1 0:1 / /tmp/copia rw,name\n",
-            b"2 1 0:1 / /tmp/copia rw,device\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"

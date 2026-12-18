@@ -460,11 +460,11 @@ tarefas:
       lint-python (RUF021) e escapes do mesmo mecanismo
       reproduzidos só com sintético (mountvers=x, addr=x,
       afid=x/cruid=x/creator=x e forma de flag de
-      lowerdir/context/subvol/name/device) fechados no
+      lowerdir/workdir/subvol) fechados no
       mesmo opcoes_validas() fail-closed, sem
       sobrebloquear mountvers=3, addr=192.0.2.1,
       lowerdir=/a:/b nem o mountinfo real; regressões
-      sintéticas novas (13 forjadas, 3 legítimas),
+      sintéticas novas (11 forjadas, 3 legítimas),
       evidência e guia atualizados, frequência do revisor
       em união (374 registros, IDs únicos). Parcial
       nomeada preservada, pendências de Samuel

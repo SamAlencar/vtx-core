@@ -90,7 +90,7 @@ vermelho em `lint-python` (RUF021, parênteses em
 `type=`): `mountvers=x`, `addr=x`/`clientaddr=x`/
 `mountaddr=x`, `afid=x`/`cruid=x`/`creator=x` e a forma de
 flag sem valor de chave de nome/caminho/endereço (`addr`,
-`lowerdir`, `context`, `subvol`, `name`, `device` e afins)
+`lowerdir`, `workdir`, `subvol` e afins)
 passavam. Fechado no mesmo `opcoes_validas()` fail-closed:
 `mountvers=` só versão numérica como `vers=`,
 `addr=`/`clientaddr=`/`mountaddr=` só endereço IP (v4
@@ -99,7 +99,7 @@ essas chaves só com valor, sem sobrebloquear valor
 legítimo (`mountvers=3`, `addr=192.0.2.1`,
 `clientaddr=2001:db8::1`, `afid=1`, `lowerdir=/a:/b`,
 `subvol=/a`, `name=sintetico`) nem o mountinfo real do
-ambiente. Regressões sintéticas novas (13 forjadas
+ambiente. Regressões sintéticas novas (11 forjadas
 recusadas, 3 linhas legítimas aceitas, nos dois campos);
 teste de mountinfo local em árvore simulada ok,
 `py_compile` ok, `ruff` indisponível local declarado
