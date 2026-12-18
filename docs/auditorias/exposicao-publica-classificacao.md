@@ -454,3 +454,252 @@ Na `main` `29a4b981bab19f9d48f86b37564389b77802c99f`, a sondagem sintética do m
 Revisão corretora (rodada 09:05): a sondagem limitada só sintética reproduziu escape além do teto inicial de cinco passadas e com sinal de percentual/e-comercial/dígitos em largura cheia, que só viravam ASCII depois da decodificação; o mesmo normalizador passou a oito passadas com NFKD dentro do laço, sem sobrebloquear placeholder, prosa, referência sem valor nem percentual comum (10 positivos e 8 controles negativos no contrato, chave/valor montados em tempo de execução; 41 testes no arquivo). O CI vermelho inicial (`lint-markdown` MD012 e `qualidade`) é corrigido neste mesmo PR pelo revisor. Parcial nomeada e pendências de Samuel inalteradas, incluindo alertas 403 como lacuna, nunca zero.
 
 Revisão corretora (rodada 09:50, redespacho): sincronização em união sem reversão sobre a `main` pós-#773/#783/#782/#792/#784/#786/#772 e sondagem limitada só sintética do pacote retido do produtor fecharam no mesmo auditor, sem duplicar achado, esquema `Authorization` com separador colado, `Digest` com parâmetros por espaço e parâmetro de assinatura/token direto, chaves de frase/seed/valor de HMAC/MAC/material, `pass_code`, `pass`/chave qualificados de keystore/carteira/cofre/certificado/TLS/PEM/DER, metadado de formato com valor opaco, separador símbolo fraco e de apresentação por categoria/dobra exigindo cara de credencial, ternário com referência genérica/invertido e `join` com gerador/`map`, sem sobrebloquear referência, prosa, enumeração, `catch_phrase`, `key_value`/`hash_value` nem `public_key_pem` (52 positivos exatamente um achado, 16 controles negativos; 43 testes no arquivo). Parcial nomeada e pendências de Samuel inalteradas, incluindo alertas 403 como lacuna, nunca zero.
+
+## 22. Follow-up de plural e rotação — 18/12/2026
+
+Na `main` `f69217f7ccf8349a2818527b359450f705571e67` (merge do
+PR #785), a sondagem limitada só sintética do mesmo auditor
+reproduziu escapes do mesmo mecanismo, fechados no mesmo auditor
+sem duplicar achado: plural conhecido da chave e metadado no
+plural com valor opaco, sufixo de rotação após chave qualificada,
+`Digest` com separador `;`/`|`/`&` colado entre parâmetros, chave
+composta com separador fraco interno, cabeçalho de chave privada
+com ponto ou hífen, encadeamento opcional na referência com
+literal de reserva ou ternário e comentário entre fragmentos da
+concatenação, sem sobrebloquear `public_keys`/`verification_keys`,
+contagem, `key_1` genérico, `host|key`, cabeçalho público,
+referência sem literal, prosa nem placeholder (40 positivos
+exatamente um achado, 23 controles negativos; suíte do arquivo
+45/45 local em árvore simulada, `py_compile` ok, ruff indisponível
+local declarado). Evidência:
+`docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md`.
+Parcial nomeada e pendências de Samuel inalteradas: B-09, intenção
+individual dos quatro repositórios, credencial de leitura para
+alertas (403 segue lacuna, nunca zero) e escopo de logs/artefatos.
+ROADMAP fora do diff, paridade pelo gate qualidade.
+
+Revisão corretora (PR #798, rodada 09:50): sincronização em
+união sem reversão sobre a `main` pós-#794 e sondagem limitada
+só sintética fecharam no mesmo auditor, sem duplicar achado,
+rotação de ambiente/backup/letra única/encadeada, código com
+qualificador em qualquer posição, `Digest` com separador
+`/`/`#`/`+`/`:` colado, chave composta com separador fraco
+`~`/`*`/`+`/`#`/`@`, cabeçalho privado com `+`/`/`/`~`/`::` e 3+
+hífens, colchete opcional e comentário `/** */`/HTML/`--`/após o
+operador na concatenação, sem sobrebloquear
+`public_keys`/`primary_key_a`/`host~key`/cabeçalho
+público/`codigo_de_barras`/`status_code`/prosa (30 positivos
+exatamente um achado, 33 controles negativos; 46 testes no
+arquivo). Parcial nomeada e pendências de Samuel inalteradas,
+incluindo alertas 403 como lacuna, nunca zero.
+
+Revisão corretora (PR #798, rodada 12:35):
+Revisão corretora independente (PR #798, rodada watchdog 12:35): HEAD
+despachada 745b657ff14c5819b6952f29fc7d071d5fe4eb6b com CI 22/22 verde e
+0 comentários/reviews reconciliada sem duplicar; main avançou para
+26c864ac4e06f547fd979dd8e13a3c9a73f64303 (merge do PR #802, após o #799), sincronizada em união sem reversão. O CI da HEAD intermediária
+ficou vermelho só na intermitência conhecida do sandbox VTX-147 da main
+(ponto de montagem na cópia do runner, fora deste diff), reexecutado na
+mesma HEAD. Sondagem limitada só sintética reproduziu escapes restantes
+do mesmo mecanismo e fechou no mesmo auditor sem duplicar achado: plural
+restante (hmac_digests, pins, passphrases, apikeys), rotação de
+região/cor/ordinal/ambiente (api_key_eu, api_key_blue, api_key_first,
+api_key_sandbox, api_key_fallback, api_key_v2a), Digest com separador
+colado restante, chave composta com separador fraco restante, cabeçalho
+privado com outra pontuação colada e cerca de asterisco/igual, colchete
+opcional com crase e referência entre parênteses com literal de
+reserva/ternário, sem sobrebloquear
+public_keys/primary_key_eu/host!key/cabeçalho público/referência de host
+ou pública/prosa (57 positivos exatamente um achado, 21 controles
+negativos; 47 testes no arquivo, suíte local em árvore simulada, ruff
+indisponível local declarado, lint no CI). Parcial nomeada em andamento
+preservada, etiqueta precisa do Samuel e pendências de Samuel
+inalteradas (B-09, intenção dos quatro repositórios, credencial de
+leitura de alertas com 403 como lacuna nunca zero e escopo de
+logs/artefatos). Só sintético; sem A2 executada, custo, publicação,
+segredo, dado real ou pessoal nem mudança administrativa.
+
+Revisão corretora (PR #798, rodada 13:50, redespacho): do revisor independente (rodada 13:50, redespacho)
+Revisão corretora independente (PR #798, rodada watchdog 13:50,
+redespacho após revisores interrompidos): HEAD despachada
+`9708afb4` sobre a `main` `26c864ac` (atrás 0), 0
+comentários/reviews e etiqueta `precisa do Samuel`
+reconciliados sem duplicar veredito/merge; CI 20 verdes e
+`qualidade`/`ci-required` vermelhos só no Gitleaks (2 achados,
+gate global: varre todas as refs e derrubava também os PRs
+800/801/803/804): falso positivo da evidência do PR #804,
+SHA público da `main` na mesma linha da palavra
+`sourcegraph`; fingerprints exatos dessa nota e união
+dos já registrados pelo revisor do #804
+(inclusive cross-branch VTX-081/VTX-227) no `.gitleaksignore`, sem afrouxar regra
+alguma e sem fingerprint sem achado correspondente. Sondagem limitada só sintética (40
+casos no contrato) reproduziu escapes restantes do mesmo
+mecanismo e fechou no mesmo auditor sem duplicar achado:
+rotação cor/ordinal/canary/shadow/direção e ano com letra
+(`api_key_red`, `api_key_third`, `api_key_canary`,
+`api_key_shadow`, `api_key_north`, `api_key_2026a`), plural
+`totps`/`otps`, `Digest` com separador `_`/`-`/`=` e
+colchete/parêntese colado, chave composta com separador
+colchete/parêntese/chave/aspa (`api<key=`, `api[key=`,
+`api'key=`), cerca de sublinhado/mais/barra no cabeçalho
+privado e referência com parênteses duplos ou segmento
+opcional após a chave, sem sobrebloquear
+`public_key_red`/`primary_key_third`/`host<key`/cabeçalho
+público/referência pública ou de host/contagem/
+`codigo_de_barras` (32 positivos exatamente um achado, 8
+controles negativos; 48 testes no arquivo, suíte local em
+árvore simulada 48/48, `py_compile`/YAML/JSONL ok, ruff
+indisponível local declarado, lint no CI). Declaração de
+reuso do revisor: reaproveitados e úteis o auditor, o
+contrato sintético, esta evidência, o relatório, mestre/diário,
+INDEX, o `.gitleaksignore` de fingerprints exatos e o esquema
+do registro de frequência; nenhum arquivo novo além dos já no
+pacote e do fingerprint; lacuna procurada e não achada além
+das variantes acima. Parcial nomeada `em andamento`
+preservada, etiqueta `precisa do Samuel` e pendências de
+Samuel inalteradas (B-09, intenção dos quatro repositórios,
+credencial de leitura de alertas com 403 como lacuna nunca
+zero e escopo de logs/artefatos). Só sintético; sem A2
+executada, custo, publicação, segredo, dado real ou pessoal
+nem mudança administrativa.
+
+Revisão corretora independente (PR #798, rodada watchdog
+14:20 de 2026-12-18, redespacho): HEAD despachada
+`ac2e55f8` sobre a `main` `26c864ac` (atrás 0), 0
+comentários/reviews e etiqueta `precisa do Samuel`
+reconciliados sem duplicar veredito/merge; CI com
+`unittest`/`qualidade`/`ci-required` vermelhos pela nota
+da rodada 13:50 com indentação quebrada no diário e no
+mestre (YAML inválido, 9 falhas e 25 erros em cascata no
+`unittest`), corrigida neste PR sem tocar
+`.gitleaksignore` nem outros PRs. Sondagem limitada só
+sintética (45 casos no contrato) reproduziu escapes
+restantes do mesmo mecanismo e fechou no mesmo auditor
+sem duplicar achado: rotação cor/ordinal/ambiente/estado
+restante (`api_key_yellow`, `api_key_fifth`,
+`api_key_preview`, `api_key_standby`, `api_key_vault`),
+plural abreviado `pwds`/`creds`/`auths`/`bearers`,
+`Digest` com separador aroba/aspa colado, chave composta
+com separador `&`/vírgula (`api&key=`, `api,key=`), cerca
+de ponto/dois-pontos/barra vertical/aroba no cabeçalho
+privado e referência com índice opcional após a chave,
+sem sobrebloquear `public_key_yellow`/
+`primary_key_fifth`/host com separador/cabeçalho
+público/referência pública/contagem/`codigo_de_barras`
+(34 positivos exatamente um achado, 11 controles
+negativos; 49 testes no arquivo, suíte local em árvore
+simulada, `py_compile`/YAML/JSONL ok, ruff indisponível
+local declarado, lint no CI). Declaração de reuso do
+revisor: reaproveitados e úteis o auditor, o contrato
+sintético, esta evidência, o relatório, mestre/diário,
+INDEX e o esquema do registro de frequência; nenhum
+arquivo novo além dos já no pacote; lacuna procurada e
+não achada além das variantes acima. Parcial nomeada
+`em andamento` preservada, etiqueta `precisa do Samuel`
+e pendências de Samuel inalteradas (B-09, intenção dos
+quatro repositórios, credencial de leitura de alertas
+com 403 como lacuna nunca zero e escopo de
+logs/artefatos). Só sintético; sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal nem mudança
+administrativa.
+
+Revisão corretora independente (PR #798, drenagem
+pós-gitleaks da rodada watchdog 14:20 de 2026-12-18, teto
+de trabalho em andamento de Samuel às 14:49): HEAD
+despachada `74b43729` já corrigida e pronta, 0
+comentários/reviews reconciliados sem duplicar; o PR #805
+mesclou os dois fingerprints exatos dos falsos positivos
+cross-branch na `main` `0eee229e`, e esta revisão
+sincroniza em união sobre essa `main` sem reversão,
+removendo os fingerprints obsoletos só da branch e
+mantendo os dois da `main` no `.gitleaksignore`, sem
+afrouxar regra. Sondagem limitada só sintética reproduziu
+escapes restantes do mesmo mecanismo e fechou no mesmo
+auditor sem duplicar achado: rotação cor/ordinal/direção
+composta/estado/escopo restante (`api_key_brown`,
+`api_key_sixth`, `api_key_northeast`, `api_key_active`,
+`api_key_failover`, `api_key_central`, `api_key_marrom`,
+`api_key_sexta`) e cerca de circunflexo/cifrão/porcento/
+exclamação/interrogação no cabeçalho privado, sem
+sobrebloquear `public_key_brown`/`primary_key_sixth`/
+`public_key_central`/cabeçalho público/contagem/
+`codigo_de_barras`/`hash`/`cert` sozinhos (67 positivos
+exatamente um achado, 12 controles negativos; 50 testes
+no arquivo, suíte local em árvore simulada 50/50,
+`py_compile`/YAML/JSONL ok, ruff indisponível local
+declarado, lint no CI). Declaração de reuso do revisor:
+reaproveitados e úteis o auditor, o contrato sintético,
+esta evidência, o relatório, mestre/diário, INDEX, a
+evidência do PR #805 e o esquema do registro de
+frequência; nenhum arquivo novo além dos já no pacote e
+dos vindos da `main` na sincronização; lacuna procurada
+e não achada além das variantes acima. Parcial nomeada
+`em andamento` preservada, etiqueta `precisa do Samuel`
+e pendências de Samuel inalteradas (B-09, intenção dos
+quatro repositórios, credencial de leitura de alertas
+com 403 como lacuna nunca zero e escopo de
+logs/artefatos). Só sintético; sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal nem mudança
+administrativa.
+
+Revisão corretora independente (PR #798, drenagem 16:05 da
+rodada watchdog de 2026-12-18, teto de trabalho em
+andamento de Samuel às 14:49): HEAD despachada `bd4555aa`
+atrás 0 sobre a `main` `bbb5e973`, 0 comentários/reviews e
+etiqueta `precisa do Samuel` reconciliados sem duplicar.
+Sondagem limitada só sintética reproduziu escapes restantes
+do mesmo mecanismo e fechou no mesmo auditor sem duplicar
+achado: ordinal restante (`api_key_thirteenth`,
+`api_key_primeira`), estado/escopo restante
+(`api_key_pending`, `api_key_revoked`, `api_key_latest`,
+`api_key_shared`), direção em português (`api_key_norte`,
+`api_key_nordeste`), cerca de pontuação restante no
+cabeçalho privado e plural `autorizacoes`, sem
+sobrebloquear `public_key_primeira`/
+`primary_key_thirteenth`/cabeçalho público/contagem
+(41 positivos exatamente um achado, 10 controles
+negativos; 51 testes no arquivo, suíte local em árvore
+simulada 51/51, ruff indisponível local declarado, lint no
+CI). Parcial nomeada `em andamento` preservada, etiqueta
+`precisa do Samuel` e pendências de Samuel inalteradas
+(B-09, intenção dos quatro repositórios, credencial de
+leitura de alertas com 403 como lacuna nunca zero e escopo
+de logs/artefatos). Só sintético; sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal nem mudança
+administrativa.
+
+Revisão corretora independente (PR #798, drenagem 16:35 da
+rodada watchdog de 2026-12-18, teto de trabalho em
+andamento de Samuel às 14:49): HEAD despachada
+`ee02033b` atrás 0 sobre a `main` `32520d2a`, CI 22/22
+verde, 0 comentários/reviews e etiqueta
+`precisa do Samuel` reconciliados sem duplicar.
+Sondagem limitada só sintética reproduziu escapes
+restantes do mesmo mecanismo e fechou no mesmo auditor
+sem duplicar achado: rotação ordinal/cor/estado/escopo
+restante (`api_key_twentyfirst`, `api_key_amarela`,
+`api_key_expirada`, `api_key_system`), sufixo
+palavra+número (`api_key_alpha2`), plural
+`autenticacoes` e cerca de e-comercial no cabeçalho
+privado, sem sobrebloquear
+`public_key_amarela`/`primary_key_twentyfirst`/
+cabeçalho público/contagem/`api_key_last4` (50
+positivos exatamente um achado, 8 controles negativos;
+52 testes no arquivo, suíte local em árvore simulada
+52/52, `py_compile` ok, ruff indisponível local
+declarado, lint no CI). Declaração de reuso do revisor:
+reaproveitados e úteis o auditor, o contrato sintético,
+esta evidência, o relatório, mestre/diário, INDEX e o
+esquema do registro de frequência; lacuna procurada e
+não achada além das variantes acima. Frequência em
+união 468 registros ids únicos, `.gitleaksignore` da
+`main` como está, diário com uma entrada
+`em andamento`, mestre só com a nota da VTX-302 e
+ROADMAP fora do diff, com paridade pelo gate
+qualidade. Parcial nomeada preservada e pendências de
+Samuel inalteradas (B-09, intenção dos quatro
+repositórios, credencial de leitura de alertas com 403
+como lacuna nunca zero e escopo de logs/artefatos). Só
+sintético; sem A2 executada, custo, publicação,
+segredo, dado real ou pessoal nem mudança
+administrativa.
