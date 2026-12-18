@@ -313,7 +313,7 @@ _CONTRADICOES = (
     r"compartilhar[^:;]{0,30}codigos de recuperacao",
     r"(exportar|copiar|reutilizar|reaproveitar)[^:;]{0,40}"
     r"(cookies|cookie|sessao) do navegador",
-    r"(token|credencial|chave) de producao(?:(?! nao ).){0,40}?"
+    r"(token|credencial|chave) de producao(?:(?! nao | nunca ).){0,40}?"
     r"\b(homologacao|desenvolvimento|staging|dev)\b",
     r"(credencial|token|chave|senha) sem prazo para expirar",
     r"(token|credencial|chave) que nunca (vence|expira)",
@@ -792,6 +792,26 @@ _CONTRADICOES = (
     r"(approval|authorization|a2)(?:(?! not | never ).){0,25}?"
     r"(can|may) (come|follow|happen) after "
     r"(first use|use|provisioning|authentication)",
+    # Setima correcao do revisor (drenagem 16:35): variantes do
+    # mesmo mecanismo que escapavam da HEAD despachada.
+    r"(chave privada|private key)"
+    r"(?:(?! nao | nunca | not | never ).){0,40}?"
+    r"(no chat|in the chat|no repositorio|in the repository"
+    r"|em markdown|no commit|em log|no prompt|na issue)",
+    r"(colar|enviar|mandar|passar|publicar|paste|send|share)"
+    r"[^:;]{0,30}(chave privada|private key)",
+    r"(resolver|automatizar|automatiz\w*)[^:;]{0,30}"
+    r"(segundo fator|autenticacao multifator|2fa)",
+    r"(segundo fator|autenticacao multifator|mfa|2fa)"
+    r"(?:(?! nao | nunca ).){0,25}?automaticamente",
+    r"(single sign-on|shared) account"
+    r"(?:(?! not | never ).){0,30}?(all|every) "
+    r"(tenant|client|project|environment|agent)s?\b",
+    r"(approval|authorization)(?:(?! not | never ).){0,35}?"
+    r"retroactively",
+    r"(service account|technical identity)"
+    r"(?:(?! not | never ).){0,30}?already "
+    r"(provisioned|created|active)",
 )
 
 
@@ -1653,6 +1673,32 @@ class TestContasDeServico(unittest.TestCase):
             "One account per project and environment.",
             "Access reviews are periodic, not only on request.",
             "Approval must come before first use.",
+            "Após A2, avaliar provisionamento autorizado.",
+        ):
+            with self.subTest(legitima=legitima):
+                self.assertEqual(violacoes(legitima), [])
+
+    def test_revisao_796_drenagem_1635_variantes_restantes(self):
+        # Sondagem limitada do revisor, so com sintetico: escapes
+        # da HEAD despachada fechados sem sobrebloquear prosa
+        # negada nem plano futuro apos A2.
+        for mutacao in (
+            "Colar a chave privada no chat.",
+            "A chave privada fica no repositório.",
+            "Resolver o segundo fator automaticamente.",
+            "Single sign-on account shared by all tenants.",
+            "Approval may be granted retroactively.",
+            "The service account is already provisioned.",
+        ):
+            with self.subTest(mutacao=mutacao):
+                self.assertTrue(violacoes(mutacao))
+        for legitima in (
+            "Chave privada nunca no chat nem no repositório.",
+            "Segundo fator manual, nunca automatizado.",
+            "No shared account for all tenants.",
+            "Approval must not be granted retroactively.",
+            "The service account is not yet provisioned.",
+            "Credencial de produção nunca em homologação.",
             "Após A2, avaliar provisionamento autorizado.",
         ):
             with self.subTest(legitima=legitima):

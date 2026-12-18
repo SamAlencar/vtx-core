@@ -720,3 +720,38 @@ provisionamento ou teste autorizado com evidência sanitizada. Sem
 A2 executada, conta, autenticação, custo, publicação, segredo,
 dado real ou pessoal ou mudança administrativa; só sintético.
 Nada provisionado.
+
+## Sétima correção do revisor do PR #796 (drenagem 16:35)
+
+HEAD despachada `f5b65585` sobre a main `32520d2a` pós-#797,
+atrás 0, CI 22/22 verde, etiqueta `precisa do Samuel`, 0
+comentários e 0 reviews — nenhum veredito ou merge a duplicar;
+as sincronizações/correções dos revisores anteriores
+interrompidos foram reconciliadas sem tocar outros PRs.
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético (32 casos), reproduziu escapes da HEAD despachada e
+fechou no mesmo contrato fail-closed: chave privada colada no
+chat ou guardada no repositório, segundo fator resolvido
+automaticamente e o inglês do mecanismo (single sign-on account
+shared by all tenants, approval granted retroactively, service
+account already provisioned), sem sobrebloquear prosa negada
+(inclusive credencial de produção nunca em homologação,
+sobrebloqueada antes), conta por tenant, revisão periódica nem
+plano futuro após A2. Regressão nova
+`test_revisao_796_drenagem_1635_variantes_restantes` 6 mutações
+recusadas e 7 frases legítimas aceitas; sondagem direta do
+validador, `py_compile`/YAML/JSONL ok, frequência em união 468
+registros ids únicos, ruff indisponível local declarado, lint e
+suíte completa no CI da HEAD final exata.
+
+Declaração de reuso: mesmo normalizador, varredura por cláusula,
+guia, evidência, mestre, diário, INDEX e registro de frequência;
+nenhum validador paralelo ou dependência nova.
+
+Parcial nomeada preservada, `em andamento` mantido. Pendência
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento ou teste autorizado com evidência sanitizada. Sem
+A2 executada, conta, autenticação, custo, publicação, segredo,
+dado real ou pessoal ou mudança administrativa; só sintético.
+Nada provisionado.

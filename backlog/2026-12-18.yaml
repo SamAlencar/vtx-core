@@ -2039,6 +2039,24 @@ tarefas:
       provisionamento/teste autorizado; nada provisionado, sem
       custo, conta, autenticação, segredo, publicação, dado real/
       pessoal ou mudança administrativa; só sintético.
+      Sétima correção do revisor do PR #796 (drenagem das 16:35,
+      HEAD despachada f5b65585 sobre a main 32520d2a pós-#797,
+      atrás 0, CI 22/22 verde, sem veredito a duplicar):
+      sondagem limitada só com sintético (32 casos) fechou chave
+      privada no chat/repositório, segundo fator automático e
+      inglês do mecanismo, sem sobrebloquear prosa negada
+      (inclusive credencial de produção nunca em homologação,
+      sobrebloqueada antes) nem plano futuro após A2 (6
+      mutações novas recusadas, 7 legítimas novas aceitas).
+      Evidência com declaração de reuso, mestre só a nota da
+      VTX-292, diário uma entrada em andamento, frequência em
+      união 468 registros ids únicos, ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada
+      preservada; pendência inalterada, dono Samuel: A2 de
+      ferramenta concreta e provisionamento/teste autorizado;
+      nada provisionado, sem custo, conta, autenticação,
+      segredo, publicação, dado real/pessoal ou mudança
+      administrativa; só sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
