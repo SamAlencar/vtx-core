@@ -427,7 +427,7 @@ literal estático com `using`, citação de `execute` em literal
 nem função comum sem chamada privilegiada. Regressões
 estruturais e espelho sintético nos mesmos testes
 Python/Vitest; sincronização em união sem reversão sobre a
-main pós-#771 (mestre só a linha VTX-154, nota da VTX-172 da
+main pós-#771/#770 (mestre só a linha VTX-154, nota da VTX-172 da
 main restaurada, diário uma entrada, frequência em união).
 
 Declaração de reuso deste follow-up: reaproveitados a migração e o

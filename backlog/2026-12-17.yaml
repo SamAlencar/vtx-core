@@ -936,7 +936,7 @@ tarefas:
       dedicado 7837100244) só aceitando execute de literal
       estático, com dblink e função alcançável por chamada
       privilegiada na mesma migração; sincronização em união
-      sobre a main pós-#771, sem reversão.
+      sobre a main pós-#771/#770, sem reversão.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"
