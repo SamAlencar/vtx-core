@@ -2011,6 +2011,42 @@ tarefas:
       simbólico recusa antes de qualquer operação Git; 2 regressões
       novas (31/31 local). Pendências de Samuel inalteradas; parcial
       nomeada, sem A2/custo/publicação/segredo/dado real.
+      Terceiro endurecimento fail-closed (parcial nomeada, não
+      concluída) sobre a main 28a43225, rodada watchdog das 21:50, sem
+      tocar os PRs #723/#725/#726/#727 nem as frentes
+      VTX-091/147/187/302/162/118 e produtores VTX-097/292.
+      Reverificação pela API: mestre em andamento, entregável documento
+      + script de espelho + registro de ensaio, aceite restauração
+      completa documentada, esta entrada única no diário, ROADMAP 37
+      pendentes listando a tarefa (gerador rodado localmente, idêntico
+      ao da main) e A2-2026-002 fixou espelho privado gratuito.
+      Restante executável real entregue: sondagem adversarial sintética
+      reproduziu retenção aplicada apagando o bundle real antigo com um
+      bundle corrompido de nome/carimbo válidos como mais recente,
+      link aninhado em refs/heads do espelho escrevendo ref fora do
+      destino, config local do espelho com chave de comando
+      (core.sshCommand/credential.helper/include.path) e
+      commondir/alternates sem recusa, e relatório com bundle real/hash
+      certo mas snapshot depois do fim da execução, RPO divergente das
+      datas e duracao_total inválida declarado saudável. Correção no
+      mesmo scripts/backup.py: só bundle que prova restauração entra no
+      conjunto mantido da retenção (corrompido preservado como não
+      reconhecido, seleção refeita), link em qualquer profundidade e
+      redirecionamento recusam, config local só no perfil do clone
+      --mirror (autenticação pelo ambiente), cronologia/RPO conferidos
+      no --verificar; documento operacional, INDEX e evidência com
+      declaração de reuso em
+      docs/evidencias/vtx-251-endurecimento-destino-2026-12-17.md, 4
+      testes novos (35/35 local) e ensaio sintético pela CLI (backup
+      com retenção aplicada e verificar saudáveis, saída 0). Ruff
+      indisponível local e suíte completa só no CI, declarado.
+      Pendências nomeadas dono Samuel inalteradas: manifesto real e
+      destino externo independente (espelho privado gratuito já
+      decidido, sem custo novo), metas de RPO/RTO por classe, classes
+      B–E e restauração operacional completa. ROADMAP sem diff
+      (gerador conferido). Sem A2 executada, custo, conta, publicação,
+      segredo, dado real/pessoal ou mudança administrativa. Produtor
+      não revisa nem mescla o próprio PR.
   - id: VTX-062
     titulo: "Ambiente dos agentes de nuvem (environment.json, segredos, permissões)"
     area: "Integração Cursor"

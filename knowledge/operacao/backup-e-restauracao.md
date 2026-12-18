@@ -137,9 +137,28 @@ reais antigos, e é preservado e listado como não reconhecido. Bundle
 datado no futuro também não conta: como referência da janela GFS ele
 empurraria todos os snapshots reais para fora da retenção e autorizaria
 apagar o histórico inteiro; é preservado e listado como não reconhecido.
+Bundle corrompido com nome/carimbo válidos também não conta: só entra no
+conjunto mantido quem prova restauração (clone espelho + `fsck` em
+temporário, como no `--verificar`); quem não prova é preservado como não
+reconhecido e a seleção é refeita sem ele, para a retenção mínima nunca
+ficar só com lixo que não restaura nada. O custo é proporcional ao
+conjunto mantido (no máximo as janelas GFS), não ao excedente removido.
 Qualquer entrada conhecida do espelho (`HEAD`, `config`, `objects`,
 `refs`, `packed-refs`, `hooks`, `info`) como link simbólico recusa a
-execução antes de qualquer operação Git no espelho, e o
+execução antes de qualquer operação Git no espelho — e link em qualquer
+profundidade também (`refs/heads`, `objects/<fanout>`, arquivo em
+`hooks/` escrevem/executam fora do destino). A config local do espelho só
+pode ter o perfil que o `clone --mirror` grava, com valores conferidos
+(inclusive `remote.origin.tagopt = --no-tags` do Git atual; chave
+duplicada, valor plantado ou obrigatória ausente também recusa):
+chave de comando plantada
+no destino (`core.sshCommand`, `credential.helper`, `core.hooksPath`,
+`include.path`, `remote.origin.uploadpack` etc.) recusa antes de qualquer
+operação Git, assim como `commondir`/`config.worktree`/
+`objects/info/alternates`, que redirecionam o Git ou fazem o bundle
+incluir objetos de outro repositório. Autenticação legítima vem do
+ambiente (SSH agent, Credential Manager global, `GIT_SSH_COMMAND`), nunca
+da config local do espelho. O
 relatório é gravado por temporário imprevisível criado com `O_EXCL` e
 link final sem sobrescrita: link plantado no destino não redireciona a
 escrita para fora dele nem apaga relatório existente. Janelas são ajustáveis por
@@ -180,7 +199,11 @@ temporário descartável):
   usa o carimbo mais antigo); relatório ou bundle como link simbólico;
   `bundle_bytes` não inteiro; `bundle_sha256` ausente ou divergente do
   conteúdo atual. Relatório gravado antes do campo de hash alerta
-  `bundle_sem_hash` até a próxima execução do backup gravá-lo. Hash certo
+  `bundle_sem_hash` até a próxima execução do backup gravá-lo; snapshot
+  fora do intervalo da execução registrada (`executado_em` é o fim, com
+  `duracao_total_segundos` válida) alerta `snapshot_fora_da_execucao` e
+  RPO divergente da diferença entre as datas declaradas (ou presente sem
+  último dado, e vice-versa) alerta `rpo_inconsistente`. Hash certo
   não basta, nem o prefixo `PACK`: com tamanho e hash conferindo, o
   bundle precisa restaurar íntegro em diretório temporário descartável
   (clone espelho + `git fsck --full --strict`, refs restauradas
@@ -260,5 +283,10 @@ apagar os reais na retenção, relatório gravado sem seguir link nem
 sobrescrever, bundle forjado com hash certo sem formato Git não declara
 saúde), parcial nomeada:
 `docs/evidencias/vtx-251-endurecimento-evidencia-2026-12-17.md`.
+Terceiro endurecimento em 2026-12-17 (bundle corrompido recente não
+autoriza apagar os reais na retenção, link aninhado/config executável/
+redirecionamento no espelho recusados, cronologia e RPO do relatório
+conferidos contra as próprias datas), parcial nomeada:
+`docs/evidencias/vtx-251-endurecimento-destino-2026-12-17.md`.
 
 Backup sem ensaio de restauração é esperança, não backup.
