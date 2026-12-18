@@ -49,7 +49,7 @@ recusavam pelo produtor), percentual acima do total
 (`size=999%`, `nr_inodes=101%`, `resize=999%`), porta acima
 de 16 bits (`port=99999`, `mountport=65536`),
 `journal_ioprio=8`, `time_offset=9999`, forma de flag sem
-valor de chave enumerada/de nome (`checkpoint`, `memory`,
+valor de chave enumerada/de nome (`checkpoint`,
 `mpol`, `huge`, `fsname`, `subtype`, `aname`, `uname`,
 `domain`, `username`, `snapdirname`, `mds_namespace`,
 `crush_location`, `usrjquota`, `grpjquota`,
@@ -63,7 +63,12 @@ NFS/CIFS de `vers=`, NFS de `nfsvers=`, `mountvers=` 1–3,
 `zlib` 1–9 / `zstd` −15..15 / `lzo` e `no` sem nível,
 percentual até 100%, porta até 65535, `time_offset=`
 −720..840 com sinal e as chaves acima só com valor (forma
-ambígua `name`/`device`/`context`/`check` segue fora).
+ambígua `name`/`device`/`context`/`check` segue fora e
+`memory` sem valor também, pois é a flag do controlador
+memory do cgroup v1 no mountinfo real de runner — o
+`unittest` de uma HEAD intermediária reprovou só nisso e
+a forma foi relaxada sem afrouxar o domínio
+`memory=normal/low`).
 Sem sobrebloqueio: `vers=4.2`, `vers=3.1.1`, `vers=default`,
 `compress=zstd:15`, `compress=zstd:-15`, `compress=lzo`,
 `addr=servidor.exemplo`, `size=100%`, `port=2049`,
@@ -72,7 +77,7 @@ Sem sobrebloqueio: `vers=4.2`, `vers=3.1.1`, `vers=default`,
 `compress_extension=so` com `nocompress_extension=apk`
 seguem aceitos, assim como o mountinfo real do ambiente
 de revisão (só leitura, sem copiar conteúdo). Regressões
-sintéticas novas no mesmo teste (40 linhas forjadas e 8
+sintéticas novas no mesmo teste (39 linhas forjadas e 9
 linhas legítimas, nos dois campos, somadas às do produtor);
 suíte do arquivo 16/16 local em árvore simulada e
 `py_compile` ok; `ruff` indisponível local declarado (lint

@@ -1258,7 +1258,6 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw,time_offset=9999\n",
             b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
             b" rw,checkpoint\n",
-            b"2 1 0:1 / /tmp/copia rw,memory\n",
             b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs rw,mpol\n",
             b"2 1 0:1 / /tmp/copia rw,huge\n",
             b"2 1 0:1 / /tmp/copia rw - fuse.sintetico"
@@ -1568,6 +1567,8 @@ class TestSandboxAgente(unittest.TestCase):
             + b"90 1 0:5 / /tmp/vfat-offset rw,relatime"
             b" - vfat /dev/sintetico"
             b" rw,dotsOK,utf8,iocharset=utf8,time_offset=-180\n"
+            + b"93 1 0:5 / /sys/fs/cgroup/memory rw,relatime"
+            b" - cgroup cgroup rw,memory\n"
             + b"91 1 0:5 / /tmp/f2fs-nome rw,relatime"
             b" - f2fs /dev/sintetico"
             b" rw,checkpoint=disable,memory=low,"

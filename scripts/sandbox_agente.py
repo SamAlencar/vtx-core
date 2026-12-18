@@ -1205,15 +1205,18 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "logdev", "rtdev",
             # Follow-up rodada das 09:50: chave enumerada ou
             # de nome restante que o kernel só emite com valor
-            # (checkpoint/memory do F2FS, mpol/huge do tmpfs,
+            # (checkpoint do F2FS, mpol/huge do tmpfs,
             # fsname/subtype do FUSE, aname/uname do 9p,
             # domain/username do CIFS, snapdirname/
             # mds_namespace/crush_location do Ceph,
             # usrjquota/grpjquota do ext4 e
             # compress_extension/nocompress_extension do
             # F2FS); forma de flag ambígua (name/device/
-            # context) segue fora, como na revisão anterior.
-            "checkpoint", "memory", "mpol", "huge", "fsname",
+            # context) segue fora, como na revisão anterior, e
+            # memory sem valor também: é a flag do controlador
+            # memory do cgroup v1 no mountinfo real (o domínio
+            # memory=normal/low do F2FS segue conferido).
+            "checkpoint", "mpol", "huge", "fsname",
             "subtype", "aname", "uname", "domain", "username",
             "snapdirname", "mds_namespace", "crush_location",
             "usrjquota", "grpjquota", "compress_extension",
