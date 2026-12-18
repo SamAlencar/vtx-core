@@ -191,8 +191,7 @@ ROADMAP, ruleset 29515867 ativo sem bypass e `allow_auto_merge=false`,
 mas `required_approving_review_count=0`,
 `require_code_owner_review=false`,
 `dismiss_stale_reviews_on_push=false` e
-`required_review_thread_resolution=false` — nada ativado. PRs abertos
-#745/#746/#747 e frentes paralelas não tocados. Durante a produção
+`required_review_thread_resolution=false` — nada ativado. PRs abertos (745, 746 e 747) e frentes paralelas não tocados. Durante a produção
 a main avançou para `6200ab1b113de69b9f9a91b0e4e1c173741feb8e` com
 o merge do PR #746/VTX-227; mestre, frequência e ROADMAP foram
 sincronizados em união sem reversão sobre a main nova, contrato
