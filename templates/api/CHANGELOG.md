@@ -1,5 +1,9 @@
 # Changelog — template api
 
+## 1.11.6 — 2026-12-18
+
+- Follow-up do PR #743 (VTX-154, parcial nomeada): migração aditiva `20261218004000_vtx154_dono_defaults_storage.sql` fecha variantes do ambiente pré-criado divergente que a conferência anterior não alcançava — tabela/função de dono cliente ou tipo/persistência divergente, coluna fora do contrato ou identity/generated, default divergente (reserva nascendo committed, uso pré-carregado, id fixo), FK com ação/referência/deferrable divergentes, papel cliente com bypassrls/superuser ou filiação administrativa e política permissiva de acesso direto em `storage.objects`/`storage.buckets` não restrita a outro bucket abortam. Migração não aplicada; persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).
+
 ## 1.11.5 — 2026-12-18
 
 - Follow-up do PR #735 (VTX-154, parcial nomeada): migração aditiva `20261218001000_vtx154_ambiente_divergente.sql` fecha o ambiente pré-criado divergente — constraints inline restantes (cota/uso, papel, status, cronologia, SHA-256) recriadas com a definição exata e abortando em PK/FK/unique/coluna divergente, grant de tabela/coluna ou de execução fora do contrato (inclusive `proacl` nulo, que é execute para public), trigger/view inesperados e overload das funções `vtx_storage_*`. Migração não aplicada; persistência real continua pendente do projeto Supabase de desenvolvimento (Samuel).

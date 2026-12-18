@@ -270,8 +270,8 @@ sobrebloqueada. Regressões sintéticas versionadas
 cláusulas e 5 grafias de checklist recusadas, 13 frases legítimas
 aceitas; contrato 15/15 local na árvore simulada, `ruff`
 indisponível local declarado, gate `lint-python` do CI na HEAD
-final exata. Frequência do revisor acrescentada (276 registros na união com
-a main `aecbdd9c`, ids únicos). Parcial nomeada preservada: ativar a trava segue A2 do
+final exata. Frequência do revisor acrescentada (registros na união com a
+main atual, ids únicos, conferidos no gate). Parcial nomeada preservada: ativar a trava segue A2 do
 Samuel com VTX-250/VTX-227, só com identidade distinta; nada
 ativado. Sem A2 executado, custo, publicação, segredo, dado
 real/pessoal ou mudança administrativa; só sintético.

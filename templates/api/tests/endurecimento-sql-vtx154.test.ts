@@ -22,6 +22,16 @@ const ambiente = readFileSync(
   .replace(/--.*$/gm, "")
   .toLowerCase();
 
+const dono = readFileSync(
+  new URL(
+    "../supabase/migrations/20261218004000_vtx154_dono_defaults_storage.sql",
+    import.meta.url,
+  ),
+  "utf-8",
+)
+  .replace(/--.*$/gm, "")
+  .toLowerCase();
+
 const funcoes = [
   "vtx_storage_reservar_upload",
   "vtx_storage_confirmar_upload",
@@ -124,5 +134,26 @@ describe("endurecimento SQL VTX-154", () => {
     expect(ambiente).not.toContain("drop table");
     expect(ambiente).not.toContain("delete from");
     expect(ambiente).not.toMatch(/grant [^;]*to (public|anon)/);
+  });
+  it("dono, defaults, FK e Storage direto abortam (follow-up do PR #743)", () => {
+    for (const trecho of [
+      "dono fora do contrato",
+      "c.relkind <> 'r'",
+      "coluna fora do contrato ou identity/generated",
+      "default divergente nas tabelas vtx_storage",
+      "pg_get_expr(d.adbin, d.adrelid) <> all (e.padroes)",
+      "fk do contrato com ação, referência ou deferrable divergente",
+      "not k.condeferrable and not k.condeferred",
+      "papel cliente com atributo ou filiação administrativa",
+      "rolbypassrls",
+      "política permissiva de acesso direto do cliente em storage.",
+      "bucket_id = ''([^'']+)''",
+      "p.permissive = 'permissive'",
+    ]) {
+      expect(dono).toContain(trecho);
+    }
+    expect(dono).not.toContain("drop table");
+    expect(dono).not.toContain("delete from");
+    expect(dono).not.toMatch(/grant [^;]*to (public|anon)/);
   });
 });
