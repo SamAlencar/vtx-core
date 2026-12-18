@@ -110,14 +110,15 @@ shopt -u dotglob
 # A cópia é da árvore de trabalho do template, não do Git: artefato só
 # local não pode vazar para o cliente (VTX-061). Sai o .git aninhado
 # (histórico/remotos do template; o cliente ganha git init próprio no
-# fim), .env e variantes com valor local (só *.example fica), .venv e
+# fim), .env e variantes com valor local (.envrc, *.env e caixa alta
+# inclusos; só *.example fica), .venv e
 # arquivo especial (FIFO/socket/dispositivo). Link simbólico que aponta
 # para fora do destino ou está quebrado também sai, com aviso: o cliente
 # não pode nascer apontando para a máquina de quem gerou. Link interno
 # válido fica.
 find "$DEST" -type d \( -name .git -o -name .venv \) -prune -exec rm -rf -- {} +
 find "$DEST" -type f -name .git -delete
-find "$DEST" \( -name '.env' -o -name '.env.*' \) ! -name '*.example' -prune -exec rm -rf -- {} +
+find "$DEST" \( -iname '.env' -o -iname '.env.*' -o -iname '*.env' -o -iname '*.env.*' -o -iname '*.env~' -o -iname '.envrc' -o -iname '.envrc.*' -o -iname '*.envrc.*' -o -iname '*.envrc~' \) ! -iname '*.example' -prune -exec rm -rf -- {} +
 find "$DEST" ! -type f ! -type d ! -type l -delete
 python3 - "$DEST" <<'PY'
 import os
