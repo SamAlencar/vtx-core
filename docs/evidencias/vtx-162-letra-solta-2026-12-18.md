@@ -7,7 +7,10 @@
   reconfirmada pela API do helper, sem PR aberto da VTX-162;
   sincronização em união sem reversão sobre a main
   `8fab22f791b80d0878bc7c99c958bf14fe83fbf3` (merge do PR #771)
-  durante a produção, arquivos do #771 preservados.
+  durante a produção, arquivos do #771 preservados;
+  ressincronização em união sem reversão sobre a main
+  `abd9eb0c57ac7ad99d3b48a459e2d995d46fae89` (merge do PR #770)
+  durante a revisão, arquivos do #770 preservados.
 - Pacote anterior: PR #769 mesclado como parcial nomeada. Follow-up
   nomeado fora da HEAD mesclada: letra solta distinta de `x` entre
   grupos (ex.: `123a456a789a00`) não é ditado nem símbolo — reavaliar
