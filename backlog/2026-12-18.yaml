@@ -705,7 +705,7 @@ tarefas:
       CI vermelho corrigido (gitleaks cross-branch resolvido pelo
       .gitleaksignore da main) e sincronização em união sem
       reversão sobre as mains pós-#778, pós-#773, pós-#783 e
-      pós-#782 (450583583126eece60c3f45e1210a1e822f755fc). Status
+      pós-#792 (873f151629bee5a4caa7134f2e592a27f694ccc0). Status
       aguardando e donos inalterados; só sintético, sem A2,
       captura, custo, publicação, segredo ou dado real/pessoal/
       mudança administrativa. Produtor não revisa nem mescla o
