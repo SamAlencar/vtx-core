@@ -125,7 +125,11 @@ local declarado, suíte completa no CI. Frequência deste
 revisor registrada em união (283 registros, ids únicos). Sem
 veredito nem merge nesta rodada: a HEAD final aguarda o
 gitleaks sair dos refs e o revisor seguinte aguarda CI
-integral verde na HEAD final exata antes de dar veredito.
+integral verde na HEAD final exata antes de dar veredito. A
+HEAD inicial desta continuação ficou vermelha também em
+`unittest` (descrição da lacuna no registro de frequência
+acima do teto de 240 caracteres do esquema), corrigida pelo
+revisor encurtando a descrição, sem mudar o validador.
 
 ## Declaração de reuso
 
