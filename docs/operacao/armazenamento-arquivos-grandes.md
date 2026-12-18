@@ -382,6 +382,23 @@ sem sobrebloquear método comum, `vars(obj)`,
 `json.loads`, `constructor.name`, script entre chaves,
 expansão de lista fora de posição de comando nem
 literal comum.
+A sexta revisão do PR #800 (rodada das 17:05, drenagem
+sob teto WIP; vermelho despachado só de checkout/rede
+do runner em `api`/`npm audit`, sem vulnerabilidade)
+fechou na mesma migração `Kernel`/`Object.const_get`
+e `send`/`method` com nome opaco do PL/Ruby, `&{$p}`/
+`$$p()`/`fork` do PL/Perl,
+`__subclasses__`/`__globals__`/`FunctionType`/
+`multiprocessing`/`create_subprocess` do PL/Python,
+`this[...]`/`getOwnPropertyDescriptor(globalThis)`/
+`Reflect.get(this, ...)` do PL/V8, corpo em variável
+em `after`/`foreach`/`while`/`for`/`proc`/`tailcall`/
+`dict for` do PL/Tcl, `get`/`get0` com literal
+executor do PL/R e `getmetatable(_G/_ENV)`/
+`package.loaded[...]`/`debug.getmetatable` do Lua,
+sem sobrebloquear objeto comum, `send(:upcase)`,
+variável `$fork`, `asyncio.sleep`, `this.nome`, corpo
+entre chaves, `get(nome)` nem literal comum.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

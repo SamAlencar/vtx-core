@@ -2581,7 +2581,39 @@ tarefas:
       execução real da limpeza. Sem A2 executada, custo,
       conta, publicação, segredo, dado real ou mudança
       administrativa; só sintético, migração não
-      aplicada.
+      aplicada. Sexta revisão corretora independente
+      (rodada watchdog das 17:05 de 2026-12-18,
+      drenagem sob teto WIP de Samuel; HEAD despachada
+      atrás 0 sobre a main atual, CI 19/22 verdes com
+      vermelhos só de checkout/rede do runner em
+      api/npm audit, sem vulnerabilidade, 0
+      comentários/reviews, etiqueta precisa do Samuel
+      mantida, nenhum veredito a duplicar): sondagem
+      limitada de variantes do mesmo mecanismo só com
+      sintético fechou escapes restantes na mesma
+      migração fail-closed (Kernel/Object.const_get e
+      send/method com nome opaco do PL/Ruby;
+      &{$p}/$$p()/fork do PL/Perl;
+      __subclasses__/__globals__/FunctionType/
+      multiprocessing/create_subprocess do PL/Python;
+      this[...]/getOwnPropertyDescriptor(globalThis)/
+      Reflect.get(this, ...) do PL/V8; corpo em
+      variável em after/foreach/while/for/proc/
+      tailcall/dict for do PL/Tcl; get/get0 com
+      literal executor do PL/R;
+      getmetatable(_G/_ENV)/package.loaded[...]/
+      debug.getmetatable do Lua), sem sobrebloquear
+      objeto comum, send(:upcase), variável $fork,
+      asyncio.sleep, this.nome, corpo entre chaves,
+      get(nome) nem literal comum (29 recusadas novas,
+      21 legítimas novas), evidência com declaração de
+      reuso atualizada. Parcial nomeada preservada,
+      pendência dono Samuel inalterada (não cobrar, sem
+      chave): nome/project_ref do Supabase Free e
+      primeira execução real da limpeza. Sem A2
+      executada, custo, conta, publicação, segredo,
+      dado real ou mudança administrativa; só
+      sintético, migração não aplicada.
 
   - id: VTX-300
     titulo: "Metadados de maturidade e descoberta da base de conhecimento"

@@ -968,7 +968,9 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                                 ident.append(texto[i])
                                 i += 1
                         nome_ident = "".join(ident)
-                        if re.fullmatch(
+                        if procedural:
+                            saida.append("\x01lit\x02")
+                        elif re.fullmatch(
                             r"[a-z0-9_]+", nome_ident
                         ):
                             saida.append(f" {nome_ident} ")
@@ -1002,7 +1004,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             else:
                                 i += 1
                         saida.append("\x01lit\x02")
-                    elif c == "$" and re.match(
+                    elif c == "$" and not procedural and re.match(
                         r"\$(\w+)?\$", texto[i:]
                     ) and not re.match(
                         r"\$[0-9]", texto[i:]
@@ -1086,7 +1088,9 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     linguagem.startswith("plruby")
                     and re.search(
                         r"#\{[^}]*\b(eval|exec|system|spawn"
-                        r"|popen|storage|objects|buckets)\b",
+                        r"|popen|storage|objects|buckets"
+                        r"|send|method|const_get|load"
+                        r"|require|fork)\b",
                         corpo.lower(),
                     )
                 )
@@ -1222,6 +1226,17 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or re.search(
                             r"\berb\s*\.\s*new\s*\(", cod
                         )
+                        or re.search(
+                            r"\b(kernel|object)\s*\.\s*"
+                            r"const_get\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(send|public_send|__send__"
+                            r"|method)\s*\(?\s*"
+                            r"(?![\x01:])[a-z_]",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1267,6 +1282,17 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or re.search(r"&\s*\$[a-z_]", cod)
                         or re.search(
                             r"\$[a-z_]\w*\s*->\s*\(", cod
+                        )
+                        or re.search(
+                            r"&\s*\{\s*\$[a-z_]", cod
+                        )
+                        or re.search(
+                            r"\$\$[a-z_]\w*\s*\(", cod
+                        )
+                        or re.search(
+                            r"(^|[;{\n])\s*fork\s*"
+                            r"(;|\(|\n|$)",
+                            cod,
                         )
                     )
                 )
@@ -1335,6 +1361,21 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"loads\s*\(",
                             cod,
                         )
+                        or re.search(
+                            r"\b(__subclasses__|__globals__)"
+                            r"\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bfunctiontype\s*\(", cod
+                        )
+                        or re.search(
+                            r"\bmultiprocessing\b", cod
+                        )
+                        or re.search(
+                            r"\bcreate_subprocess\w*\s*\(",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1393,6 +1434,17 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or re.search(
                             r"\.\s*constructor\s*\(", cod
                         )
+                        or re.search(r"\bthis\s*\[", cod)
+                        or re.search(
+                            r"\bgetownpropertydescriptors?"
+                            r"\s*\(\s*(globalthis|this)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\breflect\s*\.\s*get\s*\(\s*"
+                            r"this\b",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1444,6 +1496,23 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"\$[a-z_]",
                             cod,
                         )
+                        or re.search(
+                            r"\bafter\b[^;\n]*\s\$[a-z_]"
+                            r"\w*\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"(^|[;[\n{])\s*(::)?"
+                            r"(foreach|while|for|proc"
+                            r"|tailcall)\b[^;\n]*\s\$[a-z_]"
+                            r"\w*\s*(;|\n|$)",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bdict\s+for\b[^;\n]*"
+                            r"\s\$[a-z_]\w*\s*(;|\n|$)",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1479,6 +1548,14 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"|library\.dynam)\s*\(",
                             cod,
                         )
+                        or re.search(
+                            r"\b(get|get0)\s*\(\s*['\"]"
+                            r"(system|system2|shell|pipe"
+                            r"|source|library|require"
+                            r"|dyn\.load|sys\.source|eval"
+                            r"|parse)['\"]",
+                            corpo.lower(),
+                        )
                     )
                 )
                 or (
@@ -1505,7 +1582,8 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"\bdebug\s*\.\s*"
                             r"(getregistry|getinfo"
                             r"|getupvalue|setupvalue"
-                            r"|sethook)\s*\(",
+                            r"|sethook|getmetatable"
+                            r"|setmetatable)\s*\(",
                             cod,
                         )
                         or re.search(
@@ -1514,6 +1592,16 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         )
                         or re.search(
                             r"\b(_g|_env)\s*\[", cod
+                        )
+                        or re.search(
+                            r"\bgetmetatable\s*\(\s*"
+                            r"(_g|_env)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bpackage\s*\.\s*"
+                            r"(loaded|preload)\s*\[",
+                            cod,
                         )
                     )
                 )
@@ -2378,6 +2466,79 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             ("x <- list(a=1)", "plr"),
             ("rawget(obj, 'nome')", "pllua"),
             ("x = obj['nome']", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Sexta revisao do PR #800 (rodada watchdog das
+        # 17:05, drenagem sob teto WIP; vermelho despachado
+        # so de checkout/rede do runner em api/npm audit):
+        # variantes restantes do mesmo mecanismo (29
+        # recusadas, 21 legitimas).
+        for corpo, ling in (
+            ("Kernel.const_get(p_nome)", "plruby"),
+            ("Object.const_get(p_nome)", "plruby"),
+            ("send(p_nome, p_sql)", "plruby"),
+            ("method(p_nome).call(p_sql)", "plruby"),
+            ("&{$p}();", "plperl"),
+            ("$$p();", "plperl"),
+            ("fork();", "plperl"),
+            ("obj.__class__.__subclasses__()",
+             "plpython3u"),
+            ("fn.__globals__['eval'](p_sql)",
+             "plpython3u"),
+            ("types.FunctionType(p_code, {})()",
+             "plpython3u"),
+            ("multiprocessing.Process(target=p_fn)",
+             "plpython3u"),
+            ("asyncio.create_subprocess_exec(p_sql)",
+             "plpython3u"),
+            ("this[p_nome](p_sql)", "plv8"),
+            ("Object.getOwnPropertyDescriptor"
+             "(globalThis, p_nome)", "plv8"),
+            ("Reflect.get(this, p_nome)(p_sql)", "plv8"),
+            ("after 0 $p", "pltcl"),
+            ("foreach x $lista $p", "pltcl"),
+            ("while 1 $p", "pltcl"),
+            ("for {} {} {} $p", "pltcl"),
+            ("proc nome {} $p", "pltcl"),
+            ("tailcall $p", "pltcl"),
+            ("dict for {k v} $d $p", "pltcl"),
+            ("get('system')(p_sql)", "plr"),
+            ("get0('pipe')(p_sql)", "plr"),
+            ("getmetatable(_G)", "pllua"),
+            ("getmetatable(_ENV)", "pllua"),
+            ("package.loaded[p_nome]", "pllua"),
+            ("package.preload[p_nome]", "pllua"),
+            ("debug.getmetatable(obj)", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("obj.const_get(:Nome)", "plruby"),
+            ("send(:upcase, nome)", "plruby"),
+            ("JSON.parse(p_sql)", "plruby"),
+            ("&nome();", "plperl"),
+            ("my $fork = 1; return $fork;", "plperl"),
+            ("x = obj.__class__.__name__", "plpython3u"),
+            ("types.SimpleNamespace(nome=1)",
+             "plpython3u"),
+            ("asyncio.sleep(0)", "plpython3u"),
+            ("x = this.nome", "plv8"),
+            ("Object.getOwnPropertyDescriptor"
+             "(obj, 'nome')", "plv8"),
+            ("Reflect.get(obj, 'nome')", "plv8"),
+            ("after 0 puts nome", "pltcl"),
+            ("foreach x $lista {puts $x}", "pltcl"),
+            ("while {$x} {puts nome}", "pltcl"),
+            ("proc nome {} {puts nome}", "pltcl"),
+            ("tailcall nome", "pltcl"),
+            ("x <- get(nome)", "plr"),
+            ("x <- get0('nome')", "plr"),
+            ("getmetatable(obj)", "pllua"),
+            ("x = package.loaded", "pllua"),
+            ("return debug.traceback()", "pllua"),
         ):
             self.assertFalse(
                 cita_storage(corpo, linguagem=ling), corpo

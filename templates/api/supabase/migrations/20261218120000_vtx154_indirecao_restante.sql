@@ -61,6 +61,26 @@
 -- entre chaves do PL/Tcl, expansão de lista fora de
 -- posição de comando, get comum do PL/R, rawget de
 -- objeto comum nem literal comum.
+-- Sexta revisão do PR #800 (rodada watchdog das 17:05,
+-- drenagem sob teto WIP; vermelho despachado só de
+-- checkout/rede do runner em api/npm audit, sem
+-- vulnerabilidade): variantes restantes do mesmo
+-- mecanismo só com sintético também abortam --
+-- Kernel/Object.const_get e send/method com nome opaco
+-- do PL/Ruby; &{$p}, $$p() e fork do PL/Perl;
+-- __subclasses__/__globals__, FunctionType,
+-- multiprocessing e create_subprocess do PL/Python;
+-- this[...], getOwnPropertyDescriptor(globalThis/this)
+-- e Reflect.get(this, ...) do PL/V8; after/foreach/
+-- while/for/proc/tailcall/dict for com corpo em
+-- variável do PL/Tcl; get/get0 com literal executor do
+-- PL/R; getmetatable(_G/_ENV), package.loaded/preload
+-- [...] e debug.getmetatable/setmetatable do Lua --
+-- sem sobrebloquear const_get de objeto comum,
+-- send(:upcase), variável $fork, __class__.__name__,
+-- asyncio.sleep, this.nome, descritor de objeto comum,
+-- corpo entre chaves do PL/Tcl, get(nome)/get0('nome'),
+-- getmetatable de objeto comum nem literal comum.
 
 -- Varredura lexical v4: como a v2 do PR #782, mais
 -- q/qq/qw/qx/qr/m/s/tr/y do PL/Perl com delimitador pareado
@@ -484,7 +504,9 @@ begin
           i := i + 1;
         end if;
       end loop;
-      if ident ~ '^[a-z0-9_]+$' then
+      if procedural then
+        saida := saida || chr(1) || 'lit' || chr(2);
+      elsif ident ~ '^[a-z0-9_]+$' then
         saida := saida || ' ' || ident || ' ';
       else
         saida := saida || ' ';
@@ -522,7 +544,7 @@ begin
         end if;
       end loop;
       saida := saida || chr(1) || 'lit' || chr(2);
-    elsif c = '$'
+    elsif c = '$' and not procedural
       and substring(corpo from i) ~ '^\$(\w+)?\$' then
       tag := (
         regexp_match(substring(corpo from i), '^\$(\w+)?\$')
@@ -843,7 +865,9 @@ begin
            f.linguagem like 'plruby%'
            and f.corpo_bruto
                  ~ ('#\{[^}]*\y(eval|exec|system|spawn|popen'
-                    || '|storage|objects|buckets)\y')
+                    || '|storage|objects|buckets|send'
+                    || '|method|const_get|load|require'
+                    || '|fork)\y')
          )
          or (
            f.linguagem like 'plperl%'
@@ -930,6 +954,13 @@ begin
                      || '\s*\(?\s*[''"]\s*\|')
              or f.codigo ~ '\y(rubyvm|fiddle)\y'
              or f.codigo ~ '\yerb\s*\.\s*new\s*\('
+             or f.codigo
+                  ~ ('\y(kernel|object)\s*\.\s*'
+                     || 'const_get\s*\(')
+             or f.codigo
+                  ~ ('\y(send|public_send|__send__'
+                     || '|method)\s*\(?\s*(?!['
+                     || chr(1) || ':])[a-z_]')
            )
          )
          or (
@@ -958,6 +989,12 @@ begin
                      || '|vmsish)\y)[a-z_]')
              or f.codigo ~ '&\s*\$[a-z_]'
              or f.codigo ~ '\$[a-z_]\w*\s*->\s*\('
+             or f.codigo ~ '&\s*\{\s*\$[a-z_]'
+             or f.codigo ~ '\$\$[a-z_]\w*\s*\('
+             or f.codigo
+                  ~ ('(^|[;{' || chr(10)
+                     || '])\s*fork\s*(;|\(|'
+                     || chr(10) || '|$)')
            )
          )
          or (
@@ -990,6 +1027,12 @@ begin
                     || '(attrgetter|methodcaller)\s*\('
              or f.codigo
                   ~ '\y(pickle|marshal)\s*\.\s*loads\s*\('
+             or f.codigo
+                  ~ '\y(__subclasses__|__globals__)\y'
+             or f.codigo ~ '\yfunctiontype\s*\('
+             or f.codigo ~ '\ymultiprocessing\y'
+             or f.codigo
+                  ~ '\ycreate_subprocess\w*\s*\('
            )
          )
          or (
@@ -1024,6 +1067,13 @@ begin
              or f.codigo
                   ~ '\y__proto__\s*\.\s*constructor\y'
              or f.codigo ~ '\.\s*constructor\s*\('
+             or f.codigo ~ '\ythis\s*\['
+             or f.codigo
+                  ~ ('\ygetownpropertydescriptors?'
+                     || '\s*\(\s*(globalthis|this)\y')
+             or f.codigo
+                  ~ ('\yreflect\s*\.\s*get\s*\(\s*'
+                     || 'this\y')
            )
          )
          or (
@@ -1056,6 +1106,20 @@ begin
              or f.codigo
                   ~ ('(^|[;\[' || chr(10)
                      || '{])\s*\{\*\}\s*\$[a-z_]')
+             or f.codigo
+                  ~ ('\yafter\y[^;' || chr(10)
+                     || ']*\s\$[a-z_]\w*\s*(;|'
+                     || chr(10) || '|$)')
+             or f.codigo
+                  ~ ('(^|[;\[' || chr(10)
+                     || '{])\s*(::)?(foreach|while|for'
+                     || '|proc|tailcall)\y[^;' || chr(10)
+                     || ']*\s\$[a-z_]\w*\s*(;|'
+                     || chr(10) || '|$)')
+             or f.codigo
+                  ~ ('\ydict\s+for\y[^;' || chr(10)
+                     || ']*\s\$[a-z_]\w*\s*(;|'
+                     || chr(10) || '|$)')
            )
          )
          or (
@@ -1076,6 +1140,12 @@ begin
              or f.codigo ~ '\.(internal|primitive)\s*\('
              or f.codigo
                   ~ '\y(getfunction|library\.dynam)\s*\('
+             or f.corpo_bruto
+                  ~ ('\y(get|get0)\s*\(\s*[''"]'
+                     || '(system|system2|shell|pipe'
+                     || '|source|library|require'
+                     || '|dyn\.load|sys\.source|eval'
+                     || '|parse)[''"]')
            )
          )
          or (
@@ -1092,10 +1162,17 @@ begin
              or f.codigo
                   ~ ('\ydebug\s*\.\s*(getregistry'
                      || '|getinfo|getupvalue|setupvalue'
-                     || '|sethook)\s*\(')
+                     || '|sethook|getmetatable'
+                     || '|setmetatable)\s*\(')
              or f.codigo
                   ~ '\yrawget\s*\(\s*(_g|_env)\y'
              or f.codigo ~ '\y(_g|_env)\s*\['
+             or f.codigo
+                  ~ ('\ygetmetatable\s*\(\s*'
+                     || '(_g|_env)\y')
+             or f.codigo
+                  ~ ('\ypackage\s*\.\s*'
+                     || '(loaded|preload)\s*\[')
            )
          )
          or (

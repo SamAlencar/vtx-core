@@ -785,6 +785,45 @@ aditiva; nenhuma conta, bucket, chave ou agendamento
 novo. Parcial nomeada preservada, pendência dono Samuel
 inalterada.
 
+Sexta revisão corretora do PR #800 (rodada watchdog das
+17:05 de 2026-12-18, drenagem sob teto WIP de Samuel,
+HEAD despachada atrás 0 sobre a main atual, CI 19/22
+verdes com vermelhos só em `api`, `npm audit
+(templates/web-next)` e `ci-required` — logs mostram
+falha de rede no checkout do runner, git 128 ao
+conectar em github.com, sem vulnerabilidade nem erro
+de código; 0 comentários/reviews, etiqueta `precisa
+do Samuel` mantida): sondagem limitada de variantes
+do mesmo mecanismo só com sintético reproduziu
+escapes da HEAD despachada e fechou na mesma
+migração fail-closed — `Kernel`/`Object.const_get` e
+`send`/`method` com nome opaco do PL/Ruby; `&{$p}`,
+`$$p()` (com dollar-quote restrito a SQL/plpgsql no
+scanner) e `fork` do PL/Perl;
+`__subclasses__`/`__globals__`, `FunctionType`,
+`multiprocessing` e `create_subprocess` do
+PL/Python; `this[...]`,
+`getOwnPropertyDescriptor(globalThis/this)` e
+`Reflect.get(this, ...)` do PL/V8;
+`after`/`foreach`/`while`/`for`/`proc`/`tailcall`/
+`dict for` com corpo em variável do PL/Tcl;
+`get`/`get0` com literal executor do PL/R;
+`getmetatable(_G/_ENV)`, `package.loaded`/`preload`
+`[...]` e `debug.getmetatable`/`setmetatable` do
+Lua — sem sobrebloquear `const_get` de objeto comum,
+`send(:upcase)`, variável `$fork`,
+`__class__.__name__`, `asyncio.sleep`, `this.nome`,
+descritor de objeto comum, corpo entre chaves do
+PL/Tcl, `get(nome)`/`get0('nome')`, `getmetatable`
+de objeto comum nem literal comum (29 variantes
+novas recusadas, 21 legítimas novas aceitas).
+Declaração de reuso da revisão: reaproveitados
+migração, espelho sintético e contrato textual do
+produtor e das revisões anteriores, mesma disciplina
+de migração aditiva; nenhuma conta, bucket, chave ou
+agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

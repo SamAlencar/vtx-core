@@ -2160,6 +2160,30 @@ tarefas:
     de reuso atualizada, migração não aplicada; VTX-154
     segue parcial nomeada, pendência dono Samuel
     inalterada.
+    Sexta revisão corretora do PR #800 (rodada watchdog
+    das 17:05, drenagem sob teto WIP; HEAD despachada
+    atrás 0, CI 19/22 verdes com vermelhos só de
+    checkout/rede do runner em api/npm audit, sem
+    vulnerabilidade, 0 comentários/reviews, etiqueta
+    precisa do Samuel mantida): variantes restantes do
+    mesmo mecanismo fechadas na mesma migração
+    (Kernel/Object.const_get e send/method com nome
+    opaco do PL/Ruby; &{$p}/$$p()/fork do PL/Perl;
+    __subclasses__/__globals__/FunctionType/
+    multiprocessing/create_subprocess do PL/Python;
+    this[...]/getOwnPropertyDescriptor(globalThis)/
+    Reflect.get(this, ...) do PL/V8; corpo em variável
+    em after/foreach/while/for/proc/tailcall/dict for
+    do PL/Tcl; get/get0 com literal executor do PL/R;
+    getmetatable(_G/_ENV)/package.loaded[...]/
+    debug.getmetatable do Lua), sem sobrebloquear
+    objeto comum, send(:upcase), variável $fork,
+    asyncio.sleep, this.nome, corpo entre chaves,
+    get(nome) nem literal comum (29 recusadas novas,
+    21 legítimas novas); evidência com declaração de
+    reuso atualizada, migração não aplicada; VTX-154
+    segue parcial nomeada, pendência dono Samuel
+    inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
