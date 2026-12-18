@@ -492,6 +492,19 @@ tarefas:
       em união (374 registros, IDs únicos). Parcial
       nomeada preservada, pendências de Samuel
       inalteradas.
+      Follow-up produtor (base 45058358 pós-#783): regex das
+      chaves NFS addr/clientaddr/mountaddr aceitava IPv4 fora
+      da faixa, IPv6 malformado e dígitos Unicode. Validação
+      por ipaddress e DNS pontuado ASCII adicionada no mesmo
+      opcoes_validas(), com regressões sintéticas negativas e
+      controle DNS/IP legítimo. Nenhum teste local foi
+      executado pela rota GitHub-only; CI integral e revisão
+      independente pendentes na HEAD final. Evidência
+      docs/evidencias/vtx-147-enderecos-nfs-2026-12-18.md,
+      guia §4, INDEX e frequência em união; ROADMAP não
+      editado diretamente. Parcial em andamento; imagem
+      aprovada, agente real e runtime VTX-279 seguem com
+      Samuel.
 
 
   - id: VTX-162
