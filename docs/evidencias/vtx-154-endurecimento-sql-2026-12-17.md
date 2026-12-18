@@ -695,6 +695,33 @@ disciplina de migração aditiva; nenhuma conta, bucket,
 chave ou agendamento novo. Parcial nomeada preservada,
 pendência dono Samuel inalterada.
 
+Terceira revisão corretora do PR #800 (rodada watchdog das
+14:20 de 2026-12-18, drenagem pós-gitleaks do PR #805,
+sincronizada em união sem reversão sobre a main atual com
+os 2 fingerprints da main mantidos e nenhum fingerprint
+obsoleto da branch): sondagem limitada de variantes do
+mesmo mecanismo só com sintético reproduziu escapes da
+HEAD despachada e fechou na mesma migração fail-closed —
+`instance_exec`/`class_exec`/`module_exec`,
+`load`/`require` com literal, `require_relative` e
+`autoload` do PL/Ruby; `use` de módulo minúsculo fora dos
+pragmas do PL/Perl; `os.fork` e
+`__dict__`/`__getattribute__` de módulo executor do
+PL/Python; `WebAssembly.compile`/`instantiate` do PL/V8;
+`getFunction`/`library.dynam` do PL/R;
+`getfenv`/`setfenv` e `debug.getregistry` e afins do Lua
+— sem sobrebloquear `instance_variable_get`,
+`attr_accessor`, `use strict`/`warnings`/`feature`,
+`__dict__`/`__getattribute__` de objeto comum,
+`WebAssembly.validate`, `get` comum do PL/R nem
+`debug.traceback` (16 variantes novas recusadas, 9
+legítimas novas aceitas). Declaração de reuso da revisão:
+reaproveitados migração, espelho sintético e contrato
+textual do produtor e das revisões anteriores, mesma
+disciplina de migração aditiva; nenhuma conta, bucket,
+chave ou agendamento novo. Parcial nomeada preservada,
+pendência dono Samuel inalterada.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

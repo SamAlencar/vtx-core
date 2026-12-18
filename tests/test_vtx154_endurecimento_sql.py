@@ -389,7 +389,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "'pg_catalog.pg_ts_config'::pg_catalog.regclass",
             "'pg_catalog.pg_ts_config_map'",
             "(instance_eval|class_eval|module_eval",
-            "(load|require)",
+            "(load|require|require_relative)",
             "getattr\\s*\\(\\s*(os|subprocess|pty",
             "(apply|call)",
             "(interp|namespace)",
@@ -404,6 +404,12 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "namespace\\s+(inscope|code)",
             "package\\s+require",
             "compile\\s*\\(",
+            "instance_exec|class_exec|module_exec",
+            "require_relative",
+            "autoload",
+            "webassembly",
+            "(getfunction|library\\.dynam)",
+            "(getfenv|setfenv)",
             "ctypes",
             "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
             "select t.tgfoid",
@@ -1117,7 +1123,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     linguagem.startswith("plpython")
                     and re.search(
                         r"\b(os\s*\.\s*(system|popen|exec\w*|spawn\w*)"
-                        r"|subprocess|pty\s*\.\s*spawn)\b",
+                        r"|subprocess|pty\s*\.\s*spawn|os\s*\.\s*fork)\b",
                         cod,
                     )
                 )
@@ -1136,14 +1142,20 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                     and (
                         re.search(
                             r"\b(instance_eval|class_eval"
-                            r"|module_eval|spawn|popen)"
+                            r"|module_eval|instance_exec"
+                            r"|class_exec|module_exec"
+                            r"|spawn|popen)"
                             r"\s*(\(|[a-z_]|{)",
                             cod,
                         )
                         or re.search(
-                            r"\b(load|require)"
-                            r"(\s*\(|\s+[a-z_])",
+                            r"\b(load|require"
+                            r"|require_relative)"
+                            r"(\s*\(|\s+[a-z_]|\s*\x01)",
                             cod,
+                        )
+                        or re.search(
+                            r"\bautoload\s*\(?\s*:", cod
                         )
                         or re.search(
                             r"\b(send|public_send|__send__)"
@@ -1211,6 +1223,19 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"\s*\$[a-z_]\w*\s*[,);]",
                             cod,
                         )
+                        or re.search(
+                            r"\buse\s+(?!(strict|warnings"
+                            r"|feature|utf8|constant|lib"
+                            r"|base|parent|vars|subs|fields"
+                            r"|attributes|autodie"
+                            r"|experimental|open|integer"
+                            r"|bytes|re|overload|locale"
+                            r"|sigtrap|encoding|mro|if|less"
+                            r"|sort|diagnostics|charnames"
+                            r"|filetest|ops|blib|vmsish)"
+                            r"\b)[a-z_]",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1249,6 +1274,13 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             cod,
                         )
                         or re.search(r"\bctypes\b", cod)
+                        or re.search(
+                            r"\b(os|subprocess|pty"
+                            r"|__builtins__|builtins)"
+                            r"\s*\.\s*(__dict__\s*\["
+                            r"|__getattribute__\s*\()",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1279,6 +1311,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or re.search(
                             r"\bconstruct\s*\(\s*"
                             r"(eval|function)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bwebassembly\s*\.\s*"
+                            r"(compile|instantiate)\s*\(",
                             cod,
                         )
                     )
@@ -1338,6 +1375,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or re.search(
                             r"\.internal\s*\(", cod
                         )
+                        or re.search(
+                            r"\b(getfunction"
+                            r"|library\.dynam)\s*\(",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1354,6 +1396,17 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or re.search(
                             r"\b(load|loadstring|dofile"
                             r"|loadfile)\s*[,)]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(getfenv|setfenv)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bdebug\s*\.\s*"
+                            r"(getregistry|getinfo"
+                            r"|getupvalue|setupvalue"
+                            r"|sethook)\s*\(",
                             cod,
                         )
                     )
@@ -2070,6 +2123,50 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             ("set modo eval; return 1", "pltcl"),
             ("x <- rbind(a, b)", "plr"),
             ("return 'require[[modulo]]'", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Terceira revisao do PR #800 (rodada das 14:20,
+        # drenagem pos-gitleaks): variantes restantes do
+        # mesmo mecanismo (16 recusadas, 9 legitimas).
+        for corpo, ling in (
+            ("require_relative 'modulo'", "plruby"),
+            ("load 'arquivo.rb'", "plruby"),
+            ("require 'modulo'", "plruby"),
+            ("instance_exec { p_sql }", "plruby"),
+            ("class_exec(p_sql)", "plruby"),
+            ("module_exec(p_sql)", "plruby"),
+            ("autoload :Exemplo, 'exemplo'", "plruby"),
+            ("use exemplo; return 1;", "plperl"),
+            ("return os.fork()", "plpython3u"),
+            ("os.__dict__['system'](p_sql)",
+             "plpython3u"),
+            ("os.__getattribute__('system')(p_sql)",
+             "plpython3u"),
+            ("WebAssembly.compile(p_sql)", "plv8"),
+            ("getFunction(p_nome)", "plr"),
+            ("library.dynam(p_sql)", "plr"),
+            ("getfenv(0)", "pllua"),
+            ("debug.getregistry()", "pllua"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("obj.instance_variable_get(:@nome)",
+             "plruby"),
+            ("attr_accessor :nome", "plruby"),
+            ("use strict; use warnings; "
+             "use feature 'say'; return 1;", "plperl"),
+            ("x = obj.__dict__['nome']", "plpython3u"),
+            ("obj.__getattribute__('nome')",
+             "plpython3u"),
+            ("WebAssembly.validate(p_sql)", "plv8"),
+            ("set lista [list nome valor]; return 1",
+             "pltcl"),
+            ("x <- get(nome)", "plr"),
+            ("return debug.traceback()", "pllua"),
         ):
             self.assertFalse(
                 cita_storage(corpo, linguagem=ling), corpo

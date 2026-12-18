@@ -344,6 +344,10 @@ describe("endurecimento SQL VTX-154", () => {
       "namespace\\s+(inscope|code)",
       "package\\s+require",
       "ctypes",
+      "instance_exec|class_exec|module_exec",
+      "require_relative",
+      "webassembly",
+      "(getfenv|setfenv)",
       "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
       "am.member = 0",
     ]) {

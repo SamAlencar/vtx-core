@@ -342,6 +342,19 @@ opaco do PL/Perl, `compile` solto/`__builtins__[...]`/
 PL/R e `require[[...]]`/`load` como valor do Lua, sem
 sobrebloquear `use strict`, `obj.compile`, `fn.call`
 comum, `package present` nem literal comum.
+A terceira revisão do PR #800 (rodada das 14:20, drenagem
+pós-gitleaks, sincronizada em união sobre a main atual)
+fechou na mesma migração `instance_exec`/`class_exec`/
+`module_exec`, `load`/`require` com literal,
+`require_relative` e `autoload` do PL/Ruby, `use` de
+módulo minúsculo fora dos pragmas do PL/Perl, `os.fork` e
+`__dict__`/`__getattribute__` de módulo executor do
+PL/Python, `WebAssembly.compile`/`instantiate` do PL/V8,
+`getFunction`/`library.dynam` do PL/R e
+`getfenv`/`setfenv`/`debug.getregistry` do Lua, sem
+sobrebloquear `use strict`/`warnings`/`feature`,
+`__dict__` de objeto comum, `WebAssembly.validate`, `get`
+comum nem `debug.traceback`.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

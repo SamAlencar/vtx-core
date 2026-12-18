@@ -1980,6 +1980,38 @@ tarefas:
       Free e primeira execução real da limpeza. Sem A2
       executada, custo, conta, publicação, segredo, dado
       real ou mudança administrativa; só sintético,
+      migração não aplicada. Terceira revisão corretora
+      independente (rodada watchdog das 14:20 de
+      2026-12-18, drenagem pós-gitleaks), sincronizada em
+      união sem reversão sobre a main atual pós-#805 (2
+      fingerprints da main mantidos, nenhum obsoleto da
+      branch, mestre só a nota da VTX-154, diário uma
+      entrada em andamento, frequência em união ids
+      únicos, ROADMAP fora do diff/paridade no gate
+      qualidade; HEAD despachada 0 comentários/reviews,
+      CI só qualidade/ci-required vermelhos pelo
+      gitleaks cross-branch, nenhum veredito a duplicar):
+      sondagem limitada de variantes do mesmo mecanismo
+      só com sintético fechou escapes restantes na mesma
+      migração fail-closed (instance_exec/class_exec/
+      module_exec, load/require com literal,
+      require_relative e autoload do PL/Ruby; use de
+      módulo minúsculo fora dos pragmas do PL/Perl;
+      os.fork e __dict__/__getattribute__ de módulo
+      executor do PL/Python;
+      WebAssembly.compile/instantiate do PL/V8;
+      getFunction/library.dynam do PL/R;
+      getfenv/setfenv/debug.getregistry do Lua), sem
+      sobrebloquear use strict/warnings/feature,
+      __dict__ de objeto comum, WebAssembly.validate,
+      get comum nem debug.traceback (16 recusadas novas,
+      9 legítimas novas), evidência com declaração de
+      reuso atualizada. Parcial nomeada preservada,
+      pendência dono Samuel inalterada (não cobrar, sem
+      chave): nome/project_ref do Supabase Free e
+      primeira execução real da limpeza. Sem A2
+      executada, custo, conta, publicação, segredo, dado
+      real ou mudança administrativa; só sintético,
       migração não aplicada.
 
   - id: VTX-300

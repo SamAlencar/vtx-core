@@ -29,6 +29,19 @@
 -- PUBLIC, trigger do Storage, assinatura exata do contrato,
 -- trigger de qualquer tabela como semente) seguem repetidas
 -- abaixo com a varredura v4, para a migração valer sozinha.
+-- Terceira revisão do PR #800 (rodada watchdog das 14:20,
+-- drenagem pós-gitleaks): variantes restantes do mesmo
+-- mecanismo só com sintético também abortam --
+-- instance_exec/class_exec/module_exec, load/require com
+-- literal, require_relative e autoload do PL/Ruby; use de
+-- módulo minúsculo fora dos pragmas do PL/Perl; os.fork e
+-- __dict__/__getattribute__ de módulo executor do
+-- PL/Python; WebAssembly.compile/instantiate do PL/V8;
+-- getFunction/library.dynam do PL/R; getfenv/setfenv e
+-- debug.getregistry e afins do Lua -- sem sobrebloquear
+-- instance_variable_get, attr_accessor, use strict/
+-- warnings/feature, __dict__ de objeto comum,
+-- WebAssembly.validate, get comum nem debug.traceback.
 
 -- Varredura lexical v4: como a v2 do PR #782, mais
 -- q/qq/qw/qx/qr/m/s/tr/y do PL/Perl com delimitador pareado
@@ -847,7 +860,7 @@ begin
          or (
            f.linguagem like 'plpython%'
            and f.codigo
-                 ~ ('\y(os\s*\.\s*(system|popen|exec\w*|spawn\w*)'
+                 ~ ('\y(os\s*\.\s*(system|popen|exec\w*|spawn\w*|fork)'
                     || '|subprocess|pty\s*\.\s*spawn)\y')
          )
          or (
@@ -865,9 +878,12 @@ begin
            and (
              f.codigo
                ~ ('\y(instance_eval|class_eval|module_eval'
+                  || '|instance_exec|class_exec|module_exec'
                   || '|spawn|popen)\s*(\(|[a-z_]|{)')
              or f.codigo
-                  ~ '\y(load|require)(\s*\(|\s+[a-z_])'
+                  ~ ('\y(load|require|require_relative)'
+                     || '(\s*\(|\s+[a-z_]|\s*' || chr(1) || ')')
+             or f.codigo ~ '\yautoload\s*\(?\s*:'
              or f.codigo
                   ~ ('\y(send|public_send|__send__)'
                      || '\s*\(?\s*:(eval|exec|system|spawn'
@@ -906,6 +922,15 @@ begin
              or f.codigo
                   ~ '\yopen\s*\(?[^;,]*,\s*\$[a-z_]\w*'
                     || '\s*[,);]'
+             or f.codigo
+                  ~ ('\yuse\s+(?!(strict|warnings|feature'
+                     || '|utf8|constant|lib|base|parent|vars'
+                     || '|subs|fields|attributes|autodie'
+                     || '|experimental|open|integer|bytes|re'
+                     || '|overload|locale|sigtrap|encoding'
+                     || '|mro|if|less|sort|diagnostics'
+                     || '|charnames|filetest|ops|blib'
+                     || '|vmsish)\y)[a-z_]')
            )
          )
          or (
@@ -923,6 +948,10 @@ begin
              or f.codigo
                   ~ '\yvars\s*\(\s*(__builtins__|builtins)\y'
              or f.codigo ~ '\yctypes\y'
+             or f.codigo
+                  ~ ('\y(os|subprocess|pty|__builtins__'
+                     || '|builtins)\s*\.\s*(__dict__\s*\['
+                     || '|__getattribute__\s*\()')
            )
          )
          or (
@@ -944,6 +973,9 @@ begin
                     || '(call|apply|bind)\s*\('
              or f.codigo
                   ~ '\yconstruct\s*\(\s*(eval|function)\y'
+             or f.codigo
+                  ~ ('\ywebassembly\s*\.\s*'
+                     || '(compile|instantiate)\s*\(')
            )
          )
          or (
@@ -976,6 +1008,8 @@ begin
                   ~ ('\y(loadnamespace|getfromnamespace'
                      || '|attach|evalq)\s*\(')
              or f.codigo ~ '\.internal\s*\('
+             or f.codigo
+                  ~ '\y(getfunction|library\.dynam)\s*\('
            )
          )
          or (
@@ -988,6 +1022,11 @@ begin
              or f.codigo
                   ~ '\y(load|loadstring|dofile|loadfile)'
                     || '\s*[,)]'
+             or f.codigo ~ '\y(getfenv|setfenv)\s*\('
+             or f.codigo
+                  ~ ('\ydebug\s*\.\s*(getregistry'
+                     || '|getinfo|getupvalue|setupvalue'
+                     || '|sethook)\s*\(')
            )
          )
          or (

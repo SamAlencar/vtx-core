@@ -2098,6 +2098,27 @@ tarefas:
     13 legítimas novas); evidência com declaração de reuso
     atualizada, migração não aplicada; VTX-154 segue
     parcial nomeada, pendência dono Samuel inalterada.
+    Terceira revisão corretora do PR #800 (rodada watchdog
+    das 14:20, drenagem pós-gitleaks), sincronizada em
+    união sem reversão sobre a main atual pós-#805 (2
+    fingerprints da main mantidos, nenhum obsoleto da
+    branch; HEAD despachada 0 comentários/reviews, CI só
+    qualidade/ci-required vermelhos pelo gitleaks
+    cross-branch): variantes restantes do mesmo mecanismo
+    fechadas na mesma migração (instance_exec/class_exec/
+    module_exec, load/require com literal,
+    require_relative e autoload do PL/Ruby; use de módulo
+    minúsculo fora dos pragmas do PL/Perl; os.fork e
+    __dict__/__getattribute__ de módulo executor do
+    PL/Python; WebAssembly.compile/instantiate do PL/V8;
+    getFunction/library.dynam do PL/R;
+    getfenv/setfenv/debug.getregistry do Lua), sem
+    sobrebloquear use strict/warnings/feature, __dict__ de
+    objeto comum, WebAssembly.validate, get comum nem
+    debug.traceback (16 recusadas novas, 9 legítimas
+    novas); evidência com declaração de reuso atualizada,
+    migração não aplicada; VTX-154 segue parcial nomeada,
+    pendência dono Samuel inalterada.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
