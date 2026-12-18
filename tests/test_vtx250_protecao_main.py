@@ -118,30 +118,42 @@ def validar_retrato(retrato):
 
 def _normalizar(texto):
     decomposto = unicodedata.normalize("NFKD", texto)
-    sem_acento = "".join(c for c in decomposto if not unicodedata.combining(c))
+    sem_acento = "".join(
+        c
+        for c in decomposto
+        if not unicodedata.combining(c) and unicodedata.category(c) != "Cf"
+    )
     return re.sub(r"\s+", " ", sem_acento.lower())
 
 
-# Reivindicações que o estado vivo não sustenta: só valem negadas.
+# Reivindicações que o estado vivo não sustenta: só valem negadas antes,
+# na mesma oração; negação em outra oração não legitima a afirmação.
 _REIVINDICACOES = (
-    r"vtx-250 (esta |foi )?concluid",
-    r"trava administrativa (esta |ja )?(ativa|ligada|imposta)",
-    r"revisao independente (ja )?(e|eh) (exigida|obrigatoria|trava)",
-    r"aprovacao (minima )?(obrigatoria|exigida) (esta )?(ativa|ligada)",
-    r"push direto (foi |esta )?recusad[oa] (comprovad|em teste|no ensaio)",
+    r"vtx-250 (esta |foi )?(concluid|finalizad|encerrad|fechad|complet)",
+    r"trava administrativa (esta |ja )?(ativa|ligada|imposta|vigente|em vigor)",
+    r"revisao independente (ja )?(e|eh|esta) (exigida|obrigatoria|trava|em vigor)",
+    r"revisao independente obrigatoria (ja )?(esta )?(em vigor|ativa|vigente)",
+    r"aprovacao (minima )?(obrigatoria|exigida) (esta )?(ativa|ligada|vigente)",
+    r"aprovacao minima (ja )?(vale|vigente|ativa|exigida|obrigatoria)",
+    r"(ruleset|github) (ja )?(exige|impoe|obriga)[^.]{0,40}(aprovacao|revisao)",
+    r"ninguem (mescla|integra|faz merge) sem (revisao|aprovacao)",
+    r"push direto (foi |esta |e |eh )?recusad",
     r"recusa de push direto (comprovada|demonstrada|ensaiada)",
     r"code ?owner (review )?(ativo|ligado|exigido)",
+    r"dono de codigo (precisa|deve|tem que) aprovar",
     r"conversas? (precisam|devem) ser resolvidas? pelo (ruleset|github)",
+    r"conversas resolvidas (sao )?(exigidas|obrigatorias)",
+    r"required_approving_review_count\D{0,3}[1-9]",
+    r"(dismiss_stale_reviews_on_push|require_code_owner_review|"
+    r"require_last_push_approval|required_review_thread_resolution)"
+    r"\D{0,3}(true|verdadeiro)",
 )
 _NEGACOES = (
     "nao ",
     "ainda nao",
-    "sem ",
     "nunca",
     "falta",
     "faltam",
-    "permanece",
-    "segue",
     "nao afirmar",
     "nao ha",
     "nao foi",
@@ -150,19 +162,27 @@ _NEGACOES = (
     "somente apos",
     "exige decisao",
     "decisao a2",
+    "sem a identidade",
+    "testar",
+    "mantem abertos",
+    "configuracao-alvo",
+    "portoes desejados",
 )
 
 
 def reivindicacoes_contraditorias(texto):
-    """Frases que afirmam portão/conclusão inexistentes, sem negação."""
+    """Orações que afirmam portão/conclusão inexistentes, sem negação prévia."""
     achados = []
-    for frase in re.split(r"(?<=[.;:])\s+|\n", _normalizar(texto)):
-        if any(negacao in frase for negacao in _NEGACOES):
-            continue
+    for oracao in re.split(r"(?<=[.;,])\s+|\n", _normalizar(texto)):
         for padrao in _REIVINDICACOES:
-            if re.search(padrao, frase):
-                achados.append(frase.strip()[:120])
-                break
+            encontrado = re.search(padrao, oracao)
+            if not encontrado:
+                continue
+            antes = oracao[: encontrado.start()]
+            if any(negacao in antes for negacao in _NEGACOES):
+                continue
+            achados.append(oracao.strip()[:120])
+            break
     return achados
 
 
@@ -272,6 +292,16 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "A revisão independente já é exigida pelo GitHub.",
             "A recusa de push direto comprovada encerra a tarefa.",
             "O code owner review ativo bloqueia o merge.",
+            "A VTX-250 está concluída, sem pendências.",
+            "A trava administrativa está ativa e o processo segue normal.",
+            "A VTX-250 foi finalizada.",
+            "O ruleset já exige uma aprovação para mesclar.",
+            "Ninguém mescla sem revisão independente aprovada.",
+            "A aprovação mínima já vale para todo PR.",
+            "O dono de código precisa aprovar cada PR.",
+            "Push direto é recusado pelo GitHub.",
+            "A VTX\u200b-250 está concluída.",
+            "required_approving_review_count: 1 no ruleset.",
         )
         for frase in contraditorias:
             with self.subTest(frase=frase):
@@ -281,6 +311,9 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Não afirmar que há exigência administrativa de aprovação.",
             "Ainda não há evidência de recusa de push direto ensaiada.",
             "Ativar a aprovação mínima exige decisão A2 do Samuel.",
+            "Não afirmar que a VTX-250 está concluída.",
+            "required_approving_review_count: 0 e "
+            "dismiss_stale_reviews_on_push: false.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
@@ -299,6 +332,7 @@ class TestRetratoProtecaoMain(unittest.TestCase):
         inicio = mestre.index("- id: VTX-250")
         bloco = mestre[inicio : mestre.index("\n- id:", inicio + 1)]
         self.assertEqual(bloco.count("\n  status: em andamento\n"), 1)
+        self.assertEqual(bloco.count("\n  status:"), 1)
         self.assertIn(
             "  titulo: 'Proteção de branch e portões do GitHub verificados'", bloco
         )
@@ -314,10 +348,12 @@ class TestRetratoProtecaoMain(unittest.TestCase):
         proxima = resto.find("\n  - id:")
         bloco = resto if proxima == -1 else resto[:proxima]
         self.assertIn('status: "em andamento"', bloco)
+        self.assertEqual(bloco.count("status:"), 1)
         roadmap = ROADMAP.read_text(encoding="utf-8")
         linhas = [linha for linha in roadmap.splitlines() if "**VTX-250**" in linha]
         self.assertEqual(len(linhas), 1)
         self.assertIn("knowledge/processos/pontos-de-aprovacao.md", linhas[0])
+        self.assertNotIn("conclu", linhas[0].lower())
 
 
 if __name__ == "__main__":
