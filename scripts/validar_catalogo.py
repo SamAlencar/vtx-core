@@ -139,8 +139,40 @@ def contem_sensivel(texto):
     return contem_padrao_sensivel(texto)
 
 
+def _numero_contem_documento(valor):
+    """CPF/CNPJ válido gravado como número, não como texto.
+
+    YAML sem aspas transforma o identificador em ``int`` (ou ``float``
+    integral em notação científica), e a varredura de texto não o via.
+    Só dispara com dígito verificador válido, como no texto: número
+    comum, pequeno ou sem dígito verificador passa. Até dois zeros à
+    esquerda perdidos na conversão para número (9/10 dígitos para CPF,
+    12/13 para CNPJ) também são conferidos na forma completa de
+    11/14 dígitos. A faixa de magnitude
+    é checada antes de converter, para inteiro gigante não derrubar a
+    varredura no limite de conversão do Python.
+    """
+    magnitude = abs(valor)
+    if not 10**8 <= magnitude < 10**14:
+        return False
+    digitos = (
+        str(magnitude)
+        if isinstance(valor, int)
+        else f"{magnitude:.0f}"
+    )
+    if _contem_documento(digitos):
+        return True
+    # Dois zeros à esquerda também se perdem: 9 dígitos completam o
+    # CPF e 12 dígitos completam o CNPJ, como 10/13 com um zero.
+    if len(digitos) in (9, 10):
+        return _contem_documento(digitos.rjust(11, "0"))
+    return len(digitos) in (12, 13) and _contem_documento(
+        digitos.rjust(14, "0")
+    )
+
+
 def contem_sensivel_recursivo(valor):
-    """True se alguma chave/texto aninhado contém dado sensível.
+    """True se alguma chave/texto/número aninhado contém dado sensível.
 
     Estruturas YAML com aliases podem formar ciclos. Cada contêiner é
     inspecionado uma vez por identidade; revisitar um objeto já percorrido
@@ -158,6 +190,16 @@ def contem_sensivel_recursivo(valor):
                 return True
         elif isinstance(item, (bytes, bytearray)):
             if contem_sensivel(bytes(item).decode("utf-8", "ignore")):
+                return True
+        elif isinstance(item, bool):
+            continue
+        elif isinstance(item, int):
+            # Identificador válido sem aspas vira inteiro no YAML e
+            # escapava da varredura, que só olhava texto/bytes.
+            if _numero_contem_documento(item):
+                return True
+        elif isinstance(item, float):
+            if item.is_integer() and _numero_contem_documento(item):
                 return True
         elif isinstance(item, dict):
             if id(item) in vistos:
