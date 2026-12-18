@@ -152,3 +152,40 @@ verde. Ruff indisponível localmente (declarado); lint no CI integral
 da HEAD final. Gitleaks não enfraquecido, nenhum ignore adicionado,
 nenhum valor impresso. Parcial nomeada e os quatro bloqueios do dono
 Samuel inalterados; nenhuma A2 executada.
+
+## Revisão corretora — rodada watchdog das 06:05
+
+Sobre a HEAD `215a8f813cc2f86e330b034d1f73fad54f05abaa` (CI integral
+22/22 verde reconferido; 3 comentários e 0 reviews — parecer do
+revisor dedicado sobre HEAD documental antiga, aprovação sobre HEAD
+intermediária `7514895c` e veredito técnico 7836375275 sobre esta
+HEAD favorável como parcial nomeada com integração bloqueada até
+sincronizar com a main `594b7e08`, reconciliados sem duplicar
+veredito). Sincronização em união sem reversão sobre essa main
+(`update-branch` recusado por conflito; união via API com segundo
+pai, arquivos da main referenciados por blob, mestre/diário uma
+entrada `em andamento`, frequência em união, ROADMAP fora do diff,
+paridade no gate `qualidade`). Varredura limitada de variantes do
+mesmo mecanismo, só com sintético, reproduziu escapes e fechou no
+mesmo auditor: separadores fracos novos e operadores de
+comparação/atribuição composta (`==`/`===`/`!=`/`+=`/`??=`/`||=`/
+`&&=`, exigindo valor que parece credencial), esquemas
+`Authorization: HMAC/OAuth/SSWS/Bot/Client` e `Digest response=`,
+padrão literal em `.get`/`.fetch` com chave de segredo,
+`''.join([...])`, `api_key_value`/`access_key_valor` como o próprio
+valor e sufixo de metadado `last4`/`hash` mascarando valor com cara
+de credencial. Sobrebloqueios corrigidos sem afrouxar: placeholder
+instrucional `cole-seu-token-aqui`, `ponha-sua-senha-aqui`,
+`your-token-goes-here`, `replace-with-your-token`,
+`substitua-pelo-seu-token`, `informe-a-senha` e afins; prosa com
+seta/operador, esquema descrito, `password_hash: argon2id` e dica
+sem dígito seguem sem achado, e marca placeholder embutida em valor
+maior continua achado. Regressão nova
+`test_variantes_operador_esquema_padrao_revisor_766d` (26 positivos,
+17 negativos). Declaração de reuso: mesmo auditor e mesmo arquivo de
+testes reaproveitados e úteis, evidência/mestre/diário/INDEX/
+frequência reaproveitados, ROADMAP só consultado; nenhuma skill ou
+template novo, lacuna procurada e não achada além das variantes
+fechadas. Gitleaks não enfraquecido, nenhum ignore adicionado,
+nenhum valor impresso. Parcial nomeada e os quatro bloqueios do
+dono Samuel inalterados; nenhuma A2 executada.

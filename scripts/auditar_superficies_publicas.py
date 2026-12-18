@@ -140,9 +140,9 @@ PADROES = {
 ATRIBUICAO = re.compile(
     r"""(?ix)
     ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\/-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\/-]*)*)["']?
-    (\s*(?:=>|::=|:=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~]
+    (\s*(?:=>|::=|:=|===|==|!=|\+=|\?\?=|\|\|=|&&=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~\u21e2\u279d\u2243]
           |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|])\s*
-     |\s+-\s+|\s+)
+     |\s+(?:--?|\.\.\.)\s+|\s+)
     ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
         |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
       (?:[ \t]*(?:\+|\|\||\.)?[ \t]*
@@ -196,7 +196,8 @@ _SEGMENTOS_NAO_SEGREDO = frozenset(
      "historico", "format", "formato", "encoding", "location",
      "local", "path", "caminho", "file", "arquivo", "env",
      "variable", "variavel", "reference", "referencia", "at",
-     "date", "data", "time", "hora", "days", "dias"}
+     "date", "data", "time", "hora", "days", "dias",
+     "fingerprint", "digest", "hash", "last4"}
 )
 # Padrões que, na amostra, são achado confirmado (e-mail pode ser público
 # por origem, como metadado de mantenedor em SBOM: só conta).
@@ -247,12 +248,18 @@ _PLACEHOLDER_ANGULO = frozenset(
 _PLACEHOLDER_INSTRUCAO = re.compile(
     # Meio so com palavra de placeholder: "insert-<valor>-here" com
     # valor maior no meio nao mascara (revisor, fail-closed).
-    r"^(?:your|insert|insira|coloque|sua|seu)"
-    r"(?:[-_ ](?:your|sua|seu|api|key|token|secret|password|senha"
+    r"^(?:your|insert|insira|coloque|cole|ponha|sua|seu)"
+    r"(?:[-_ ](?:your|sua|seu|o|a|api|key|token|secret|password|senha"
     r"|chave|de|acesso|the))*[-_ ](?:here|aqui)$"
-    r"|^(?:digite|preencha|informe|insira|coloque)"
-    r"(?:[-_ ](?:com|your|sua|seu|api|key|token|secret|password"
+    r"|^(?:digite|preencha|informe|insira|coloque|cole|ponha)"
+    r"(?:[-_ ](?:com|o|a|your|sua|seu|api|key|token|secret|password"
     r"|senha|chave|de|acesso|the))+$"
+    r"|^(?:your[-_ ])?(?:api[-_ ]?key|token|secret|password|senha"
+    r"|chave)[-_ ]goes[-_ ]here$"
+    r"|^replace[-_ ]with[-_ ]your[-_ ](?:api[-_ ]?key|token|secret"
+    r"|password)$"
+    r"|^substitua[-_ ](?:pelo|pela)[-_ ](?:seu|sua)[-_ ]"
+    r"(?:token|senha|chave|api[-_ ]?key)$"
     r"|^(?:your[-_ ](?:api[-_ ]?key|token|secret|password)"
     r"|sua-senha|seu-token|replace[-_ ]?me|change[-_ ]?me"
     r"|undefined|not[-_ ]?set|unset|empty"
@@ -309,6 +316,14 @@ def _chave_de_segredo(chave: str) -> bool:
         return False
     if any(segmento in _SEGMENTOS_SEGREDO for segmento in segmentos):
         return True
+    # api_key_value/access_key_valor: par qualificado + valor e o
+    # proprio valor, nao metadado (revisor rodada 06:05).
+    if segmentos[-1] in {"value", "valor"} and any(
+        segmentos[i + 1] == "key"
+        and segmentos[i] in _QUALIFICADORES_KEY
+        for i in range(len(segmentos) - 2)
+    ):
+        return True
     return segmentos[-1] == "key" and any(
         s in _QUALIFICADORES_KEY for s in segmentos[:-1]
     )
@@ -323,9 +338,10 @@ def _chave_metadado_de_segredo(chave: str) -> bool:
     if len(segmentos) < 2 or segmentos[-1] not in _SEGMENTOS_NAO_SEGREDO:
         return False
     anteriores = segmentos[:-1]
-    return any(seg in _SEGMENTOS_SEGREDO for seg in anteriores) or (
-        anteriores[-1] == "key"
-        and any(seg in _QUALIFICADORES_KEY for seg in anteriores[:-1])
+    return any(seg in _SEGMENTOS_SEGREDO for seg in anteriores) or any(
+        anteriores[i + 1] == "key"
+        and anteriores[i] in _QUALIFICADORES_KEY
+        for i in range(len(anteriores) - 1)
     )
 
 
@@ -532,10 +548,12 @@ def contar_padroes(texto: str) -> dict[str, int]:
         # achado (revisor).
         if (
             separador.strip()
-            not in ("|", ";", "-", "<-", "\u2192", "\u21d2", "\u27f6",
+            not in ("|", ";", "-", "--", "<-", "\u2192", "\u21d2", "\u27f6",
                     "\u279c", "\u21a6", "\u2014", "\u2013", "\u2022",
                     "\u00b7", "\u25b8", "\u27f9", "\u2794", "\u27f8",
-                    "\u2b05", "\u2248", "\u225c", "~")
+                    "\u2b05", "\u2248", "\u225c", "~", "\u21e2",
+                    "\u279d", "\u2243", "...", "==", "===", "!=",
+                    "+=", "??=", "||=", "&&=")
             and not separador.isspace()
         )
         or _parece_credencial(valor)
@@ -554,7 +572,8 @@ def contar_padroes(texto: str) -> dict[str, int]:
         )
     ]
     atribuicoes += re.findall(
-        r"(?i)(?:getenv|environ\.get|environ\.setdefault|setenv)"
+        r"(?i)(?:getenv|environ\.get|environ\.setdefault|setenv"
+        r"|[A-Za-z_][A-Za-z0-9_]*\.(?:get|fetch))"
         r"\(\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*,\s*"
         r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)",
@@ -564,8 +583,9 @@ def contar_padroes(texto: str) -> dict[str, int]:
         ("authorization", valor)
         for valor in re.findall(
             r"(?i)\bauthorization\s*:\s*"
-            r"(?:apikey|api[-_]key|x-?api-?key|key)"
-            r"\s*[:=]?\s*(\S+)",
+            r"(?:apikey|api[-_]key|x-?api-?key|key|hmac|oauth|ssws"
+            r"|bot|client|digest)"
+            r"\s*[:=]?\s*(?:response\s*=\s*)?(\S+)",
             texto,
         )
         if _parece_credencial(valor)
@@ -588,6 +608,12 @@ def contar_padroes(texto: str) -> dict[str, int]:
     ]
     atribuicoes += re.findall(
         r"[?&]([A-Za-z][A-Za-z0-9_.-]*)=([^\s&#\"']+)", texto
+    )
+    # ''.join([...]) e concatenacao do mesmo valor (revisor 06:05).
+    atribuicoes += re.findall(
+        r"([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*(?:''|\"\")\.join"
+        r"\(\s*\[([^\]]*)\]\)",
+        texto,
     )
     for chave, valor in atribuicoes:
         # Concatenação de literais ("syn" + "thetic") é um valor só.
