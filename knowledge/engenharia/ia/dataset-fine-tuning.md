@@ -132,6 +132,13 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    letra nem dígito), colchetes ou ditado (nome de símbolo como
    `ponto`/`traço`/`barra`/`vírgula`/`asterisco`/`cerquilha`, em
    maiúsculas ou com pontuação em volta, ou o `x` entre grupos), ou
+   uma letra solta qualquer entre os grupos (`123a456a789a00`, caixa,
+   acento ou outro alfabeto, com espaço ou pontuação em volta — o
+   mesmo vale para CNPJ, cartão, telefone e CEP, e para IP e par de
+   coordenadas com letra distinta do `x` de dimensão, que continua
+   legítimo em `100x200x300x400 mm`; palavra inteira ou duas letras
+   entre grupos não vira separador, para unidade e prosa legítimas
+   como `mm`, `de` e `por` não sobrebloquearem), ou
    sem formato — inclusive como número
    JSON, sem formato de texto —, telefone com ou sem parênteses, com
    ponto, grupo do 9 ou separador repetido/alternativo sem teto, CEP

@@ -396,6 +396,36 @@ tarefas:
       merge do PR #762 durante a revisão (mestre só a linha
       VTX-162, diário uma entrada aguardando, frequência em
       união ids únicos, arquivos do #762 preservados).
+      Follow-up do produtor em 2026-12-18 sobre a main
+      5b9dd48a0e9ee3dec20007f214d07475d59827f4 (rodada watchdog
+      das 06:50): letra solta distinta de x entre grupos
+      (ex.: 123a456a789a00), follow-up nomeado do PR #769,
+      reproduzida só com sintético escapando e fechada no mesmo
+      validador fail-closed (caixa, acento, outro alfabeto,
+      letras distintas por fronteira, espaço/pontuação em
+      volta, mistura com símbolo/ditado; também CNPJ, cartão,
+      telefone, CEP, IP e coordenada, nestes dois com x de
+      dimensão legítimo), sem sobrebloquear dimensão, medida,
+      versão, arquivo, perfil, sala, lote, eixo nem código
+      alfanumérico. Palavra inteira ou duas letras entre grupos
+      não vira separador (unidade/prosa) e segue follow-up
+      nomeado. Regressão e evidência
+      docs/evidencias/vtx-162-letra-solta-2026-12-18.md com
+      declaração de reuso; ROADMAP fora do diff/paridade no
+      gate qualidade. Parcial nomeada e donos inalterados:
+      Samuel (lançamento, validação comercial até 3 clientes
+      pagantes, decisão de ativar captura e provedor/custo),
+      advogado + VTX-160 e encarregado VTX-083, produto
+      (captura só após opt-in, anonimizador na origem, vínculo
+      fora do dataset, opt-out, expurgo, acesso restrito) e
+      qualidade/VTX-163. Sem A2, captura, custo, publicação,
+      segredo ou dado real/pessoal; só sintético. Produtor não
+      revisa nem mescla o próprio PR. Sincronização em união
+      sem reversão sobre a main
+      8fab22f791b80d0878bc7c99c958bf14fe83fbf3 (merge do PR
+      #771) durante a produção (mestre só a linha VTX-162,
+      diário uma entrada aguardando, frequência em união ids
+      únicos, arquivos do #771 preservados).
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"

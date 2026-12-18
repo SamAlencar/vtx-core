@@ -731,6 +731,74 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_followup_769_letra_solta_entre_grupos(self):
+        # Follow-up nomeado do PR #769: letra solta distinta de x
+        # entre grupos (123a456a789a00) nao e ditado nem simbolo e
+        # escapava do mesmo mecanismo de separador entre grupos.
+        # Reproduzido so com sintetico e fechado no mesmo validador:
+        # caixa, acento, outro alfabeto, letras distintas por
+        # fronteira, espaco/pontuacao em volta e mistura com simbolo
+        # ou ditado, tambem em CNPJ, cartao, telefone, CEP, IP e
+        # coordenada. Sem ecoar valor.
+        for texto in (
+            "Documento 123a456a789a00 pediu parede.",
+            "Documento 123A456A789A00 pediu parede.",
+            "Documento 123z456z789z00 pediu parede.",
+            "Documento 123a456b789c00 pediu parede.",
+            "Documento 123 a 456 a 789 a 00 pediu parede.",
+            "Documento 123a.456a.789a.00 pediu parede.",
+            "Documento 123.a456.a789.a00 pediu parede.",
+            "Documento 123-a-456-a-789-a-00 pediu parede.",
+            "Documento 123\u00e9456\u00e9789\u00e900 pediu parede.",
+            "Documento 123\u03b1456\u03b1789\u03b100 pediu parede.",
+            "Documento 123\u0431456\u0431789\u043100 pediu parede.",
+            "Documento 123\u00b5456\u00b5789\u00b500 pediu parede.",
+            "Documento 123.456a789-00 pediu parede.",
+            "Documento 123 ponto 456a789a00 pediu parede.",
+            "Empresa 12a345a678a0001a00 pediu parede.",
+            "Empresa 12 A 345 A 678 A 0001 A 00 pediu parede.",
+            "Cartao 4111a1111a1111a1111 da parede.",
+            "Cartao 4111 a 1111 a 1111 a 1111 da parede.",
+            "Ligar 11a98765a4321 sobre a parede.",
+            "Ligar (11) 98765a4321 sobre a parede.",
+            "Ligar 11a3456a7890 sobre a parede.",
+            "Criar parede no CEP 01310a100.",
+            "Criar parede no CEP 01310 a 100.",
+            "Servidor 192a168a10a25 da parede.",
+            "Servidor 192 a 168 a 10 a 25 da parede.",
+            "Local -22a123456 -47a123456 da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            erros = validador.validar_registro(registro)
+            self.assertTrue(erros, texto)
+            self.assertNotIn("123a456", " ".join(erros), texto)
+        # Legitimo nao sobrebloqueia: dimensao com x (inclusive
+        # quatro grupos), medida, versao, arquivo, perfil, sala,
+        # lote, eixo, codigo alfanumerico, unidade e lista continuam.
+        # Palavra inteira ou duas letras entre grupos (mm, de, por)
+        # nao vira separador.
+        for texto in (
+            "Parede de 3000 mm por 2100 mm, versao 1.2.3, "
+            "arquivo parede.ifc.",
+            "Medida 12345.678 mm e 01310,100 mm de parede.",
+            "Parede 1200x800 mm e secao 100x100x5 mm.",
+            "Dimensao 100x200x300x400 mm da parede.",
+            "Parede 3000 x 2100 mm, arquivo parede.ifc.",
+            "Perfil W150x13 e tubo de 50mm na parede.",
+            "Sala 101 a 102, lote 12a, quadra 34b, nivel 2b.",
+            "Eixo 1a 2b 3c e pilar P12a da parede.",
+            "Codigo 123abc456 e referencia a123b456 da parede.",
+            "Item 123 de 456 pecas, turma 1a serie.",
+            "Area 25m2, volume 3m3, escala 1:50, raio 2r.",
+            "Lista 100, 200, 300 de medidas da parede.",
+            "Medidas 12345 mm, 678 mm de parede.",
+            "Trecho 10 a 20 metros de parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

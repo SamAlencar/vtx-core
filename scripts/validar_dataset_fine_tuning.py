@@ -184,27 +184,58 @@ SUBSTRINGS_CHAVE_PROIBIDA = (
     "dependente", "conjuge", "contato",
 )
 
+# Letra solta entre grupos (follow-up do PR #769): uma unica letra
+# qualquer (caixa, acento ou alfabeto) entre os grupos, com espaco
+# ou pontuacao em volta, tambem esconde o agrupamento, ex.
+# 123a456a789a00. Nao e ditado nem simbolo, mas e o mesmo mecanismo
+# de separador entre grupos. Palavra inteira ou duas letras entre
+# grupos nao entra: unidade e prosa legitimas (mm, de, por) nao
+# podem virar separador.
+_LETRA_SOLTA = r"[^\W\d_]"
+_SEP_LETRA = (
+    r"(?:\s*(?:[^\w]|_)*\s*" + _LETRA_SOLTA
+    + r"\s*(?:[^\w]|_)*\s*)"
+)
+_SEP_LETRA_NUM = (
+    r"(?:\s*(?:[^\w,]|_)*\s*" + _LETRA_SOLTA
+    + r"\s*(?:[^\w,]|_)*\s*)"
+)
+_SEP_LETRA_CEP = (
+    r"(?:\s*(?:[^\w.,]|_)*\s*" + _LETRA_SOLTA
+    + r"\s*(?:[^\w.,]|_)*\s*)"
+)
+# IP/coordenada tem tamanho de dimensao: o x de dimensao entre
+# grupos (100x200x300x400) continua legitimo, outra letra solta
+# nao.
+_SEP_LETRA_DIMENSAO = (
+    r"(?:\s*(?:[^\w]|_)*\s*(?![xX])" + _LETRA_SOLTA
+    + r"\s*(?:[^\w]|_)*\s*)"
+)
 # Separador entre grupos de CPF/CNPJ: qualquer sequencia sem letra
-# nem digito (pontuacao ou simbolo, repetida sem teto), ou ditado
+# nem digito (pontuacao ou simbolo, repetida sem teto), ditado
 # entre os grupos (ponto/traco/barra/virgula e demais nomes de
 # simbolo, maiusculas inclusive, com pontuacao em volta ou o x de
-# dimensao). Classe estreita de pontuacao era a brecha: simbolo ou
-# ditado fora dela escondia o documento.
+# dimensao) ou uma letra solta qualquer. Classe estreita de
+# pontuacao era a brecha: simbolo, ditado ou letra fora dela
+# escondia o documento.
 _SEP_GRUPO = (
     r"(?:(?:[^\w]|_)+"
     r"|\s*(?:[^\w]|_)*\s*(?i:ponto\s+e\s+v[ií]rgula|dois\s+pontos"
     r"|ponto|tra[cç]o|h[ií]fen|barra|v[ií]rgula|asterisco|cerquilha"
     r"|arroba|underline|espa[cç]o|igual|mais|vezes|x)"
-    r"\s*(?:[^\w]|_)*\s*)"
+    r"\s*(?:[^\w]|_)*\s*"
+    r"|" + _SEP_LETRA + r")"
 )
 # Separador alternativo dos demais agrupamentos numericos: a classe
 # estreita de simbolos tambem escondia CEP/cartao/telefone/IP/
 # coordenada quando o separador era outro simbolo (%, =, +, ~, ^,
-# !, ?, $, euro, estrela, bullet e afins). Vale qualquer sequencia
-# sem letra nem digito, sem virgula (lista/medida legitima); o CEP
-# tambem sem ponto (medida legitima 12345.678 mm).
-_SEP_NUM = r"(?:[^\w,]|_)+"
-_SEP_CEP = r"(?:[^\w.,]|_)+"
+# !, ?, $, euro, estrela, bullet e afins) ou uma letra solta. Vale
+# qualquer sequencia sem letra nem digito, sem virgula
+# (lista/medida legitima), ou a letra solta; o CEP tambem sem
+# ponto (medida legitima 12345.678 mm).
+_SEP_NUM = r"(?:(?:[^\w,]|_)+|" + _SEP_LETRA_NUM + r")"
+_SEP_CEP = r"(?:(?:[^\w.,]|_)+|" + _SEP_LETRA_CEP + r")"
+_SEP_DIMENSAO = r"(?:(?:[^\w]|_)+|" + _SEP_LETRA_DIMENSAO + r")"
 # Dominio/e-mail: simbolo no lugar do ponto, sem espaco nem
 # pontuacao de frase (virgula/ponto e virgula/dois-pontos em prosa
 # nao viram dominio).
@@ -261,11 +292,12 @@ PADROES_IDENTIFICADOR = (
             re.IGNORECASE,
         ),
     ),
-    ("ip", re.compile(r"\b(?:\d{1,3}(?:[^\w]|_)+){3}\d{1,3}\b")),
+    ("ip", re.compile(r"\b(?:\d{1,3}" + _SEP_DIMENSAO + r"){3}\d{1,3}\b")),
     (
         "coordenada",
-        re.compile(r"-?\d{1,2}(?:[^\w]|_)+\d{4,}"
-                   r"(?:[^\w]|_)+-?\d{1,3}(?:[^\w]|_)+\d{4,}"),
+        re.compile(r"-?\d{1,2}" + _SEP_DIMENSAO + r"\d{4,}"
+                   + _SEP_DIMENSAO + r"-?\d{1,3}" + _SEP_DIMENSAO
+                   + r"\d{4,}"),
     ),
     ("documento_sem_formato", re.compile(r"\b\d{11,14}\b")),
     (
