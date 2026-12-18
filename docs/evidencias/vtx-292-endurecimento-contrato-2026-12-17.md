@@ -280,6 +280,80 @@ restaurando os arquivos VTX-147/VTX-152 da main sem reversão
 Ressincronização em união sobre a main `fe294d3c` pós-#769
 sem reversão.
 
+Follow-up do produtor (rodada watchdog das 07:20 de 2026-12-18,
+redespacho após interrupção sem efeito externo, sobre a main
+`8a3def17` pós-#766, pacote anterior #754 mesclado e nenhum PR
+VTX-292 aberto reconfirmados): variantes restantes do mesmo
+mecanismo ainda escapavam só com sintético — conta de serviço
+afirmada no ar/operante/cadastrada/implantada/encontra-se
+ativa/disponível/já pode ser usada/já temos/criada e pronta/já
+opera, integração no ar e acesso técnico já concedido; credencial
+compartilhada que atende, senha compartilhada entre os agentes,
+agentes dividindo uma conta, credencial/login comum, senha única
+para os agentes, conta compartilhada pelos agentes, dividir a
+credencial, mesma chave para todos, chave compartilhada e conta
+de uso coletivo; aprovação posterior por provisionar/autenticar
+agora e aprovar depois, primeiro provisiona depois aprova,
+regularizar depois, começar a usar e pedir depois, decisão A2
+depois do provisionamento, aval/anuência posterior e
+provisionamento primeiro; auditoria facultativa por logs/registro/
+monitoramento/revisão opcionais ou dispensáveis, auditar facultativo,
+sem necessidade de auditar, não é preciso registrar, dispensar a
+auditoria e auditoria só em problema/solicitação — fechadas no
+mesmo contrato sem sobrebloquear prosa negada nem lista continuada
+(44 mutações novas recusadas, 18 frases legítimas novas aceitas;
+contrato 11/11 local em árvore simulada, `py_compile` ok, ruff
+indisponível local declarado, suíte completa não rodou local e
+fica no CI). Pendência nomeada inalterada, dono Samuel: aprovar
+ferramenta concreta (A2) e provisionamento/teste autorizado com
+evidência sanitizada — nada executado.
+
+Correção do revisor independente do PR #779 (rodada watchdog das
+07:20 de 2026-12-18, parcial nomeada preservada, só sintético):
+sondagem limitada de variantes do mesmo mecanismo reproduziu
+escapes da HEAD do produtor — conta de serviço em
+produção/operação/uso/funcionamento, liberada, pronta para os
+agentes, já existente e já atendendo, integração em produção;
+agentes usando a mesma senha, senha a mesma para todos, única
+senha para todos, credencial compartilhada pela equipe, login o
+mesmo para toda a equipe e conta de todos os agentes; usar
+primeiro e aprovar depois, provisiona primeiro e pede aprovação
+em seguida, aval/anuência depois; logs dispensáveis, monitorar
+opcional, não ser necessário auditar, auditoria só quando pedir
+e registrar só se houver problema — fechadas no mesmo contrato
+sem sobrebloquear prosa negada (24 mutações novas recusadas, 10
+frases legítimas novas aceitas; contrato 11/11 local em árvore
+simulada, ruff indisponível local declarado, lint no CI).
+Pendência nomeada inalterada, dono Samuel: aprovar ferramenta
+concreta (A2) e provisionamento/teste autorizado com evidência
+sanitizada — nada executado.
+
+Segunda correção do revisor independente do PR #779 (rodada
+watchdog das 08:05 de 2026-12-18, parcial nomeada preservada, só
+sintético): sondagem limitada de variantes do mesmo mecanismo
+reproduziu escapes da HEAD `c0bc4885` — conta de serviço em
+serviço, entrou em operação, identidade que passou a operar,
+acesso técnico já liberado, integração operante e conta em
+funcionamento; senha dividida e credencial repartida entre
+agentes, todos usando a mesma senha, equipe inteira com um login
+só, um login/senha para toda a equipe/todos os agentes e
+credencial genérica da equipe; autorização a posteriori e
+aprovação retroativa bastando, aprovar retroativamente,
+regularizar a autorização depois, pedir autorização depois de
+provisionar e começar a usar e aprovar depois; logs desligáveis
+ou desligados, monitoramento dispensável, auditoria/registro
+desnecessários, não precisar auditar, auditar/monitorar
+opcional/facultativo e sem auditoria bastando — fechadas no mesmo
+contrato sem sobrebloquear prosa negada (28 mutações novas
+recusadas, 10 frases legítimas novas aceitas; contrato local,
+ruff indisponível local declarado, lint no CI), sincronização em
+união sem reversão sobre a main `552aa35e` pós-PR 756 (arquivos
+desse PR preservados, frequência em união) e ressincronização
+em união sobre a main `090ecc29` pós-PR 776. Pendência nomeada
+inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+provisionamento/teste autorizado com evidência sanitizada — nada
+executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
