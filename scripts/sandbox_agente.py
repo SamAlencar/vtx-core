@@ -542,13 +542,26 @@ def _caminho_proibido(partes: tuple[str, ...]) -> bool:
     )
 
 
-def _pontos_de_montagem() -> set[Path]:
+def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
     """Pontos de montagem do processo (Linux), sem ecoar caminho algum."""
-    mountinfo = Path("/proc/self/mountinfo")
+    if mountinfo is None:
+        mountinfo = Path("/proc/self/mountinfo")
     if not mountinfo.exists():
         return set()
+    try:
+        bruto_bytes = mountinfo.read_bytes()
+    except OSError as erro:
+        # Mountinfo presente mas ilegível não pode virar "sem montagem":
+        # bind mount do mesmo dispositivo escaparia sem detecção.
+        raise SandboxError(
+            "ponto de montagem ou outro sistema de arquivos na cópia"
+        ) from erro
     pontos = set()
-    for linha in mountinfo.read_text(encoding="utf-8", errors="replace").splitlines():
+    # surrogateescape: nome de ponto de montagem com bytes não UTF-8
+    # precisa casar com o caminho da raiz como o sistema de arquivos o
+    # devolve; "replace" trocaria o byte por U+FFFD e o bind mount do
+    # mesmo dispositivo passaria atrás do nome ilegível.
+    for linha in bruto_bytes.decode("utf-8", errors="surrogateescape").splitlines():
         campos = linha.split()
         if len(campos) < 5:
             continue
@@ -563,6 +576,12 @@ def _pontos_de_montagem() -> set[Path]:
         ):
             bruto = bruto.replace(escape, caractere)
         pontos.add(Path(bruto))
+    if Path("/") not in pontos:
+        # Mountinfo presente mas vazio/mascarado (sem nem a montagem da
+        # raiz) não prova ausência de montagem: recusa fail-closed.
+        raise SandboxError(
+            "ponto de montagem ou outro sistema de arquivos na cópia"
+        )
     return pontos
 
 
