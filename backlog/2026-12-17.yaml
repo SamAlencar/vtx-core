@@ -1331,6 +1331,30 @@ tarefas:
       revisão. Nenhuma configuração administrativa alterada; sem
       custo, publicação, segredo ou dado real. Produtor não
       mescla nem revisa o próprio PR.
+      Endurecimento na rodada watchdog das 20:20 sobre a main
+      a9cf3d6e, sincronizado em união sobre a main 60927225 (merge
+      do PR #715/VTX-061 durante a produção; abertos #712/#713 em
+      áreas disjuntas, não tocados): reverificação somente-leitura
+      confirmou protected=true, ruleset 29515867 ativo sem bypass,
+      allow_auto_merge=false e as mesmas lacunas de revisão.
+      Sondagem sintética reproduziu fail-open do contrato por
+      presença — regra duplicada sobrescrita, regra extra, chave ou
+      parâmetro desconhecidos, campo de aprovação extra invertido,
+      contagem de aprovações booleana e reivindicação contraditória
+      passavam — e o mesmo contrato agora compara o retrato inteiro
+      com igualdade estrita de tipo, recusa as mutações e varre
+      documento e evidências sem sobrebloquear prosa negada.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-250-endurecimento-contrato-2026-12-17.md,
+      frequência do produtor e ROADMAP pelo gerador sem diff (37
+      pendentes). Parcial nomeada preservada, uma entrada: ativar
+      aprovação mínima, descarte de obsoletas, conversas e dono de
+      código é A2 do Samuel com VTX-172 e a identidade distinta
+      VTX-227; depois falta a evidência de recusa de push direto em
+      teste controlado e autorizado, não ensaiado. Nenhuma
+      configuração administrativa alterada; sem custo, publicação,
+      segredo ou dado real. Produtor não mescla nem revisa o
+      próprio PR.
   - id: VTX-227
     titulo: "Separar a identidade do revisor de IA no portão de merge"
     area: "Processo"
