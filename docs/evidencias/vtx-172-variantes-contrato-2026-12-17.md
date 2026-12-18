@@ -358,9 +358,9 @@ vermelhos pelo gitleaks cross-branch.
 Revisão independente corretora na HEAD despachada `815193cc` (CI
 20/22, vermelho só `qualidade`/`ci-required` pelo gitleaks
 cross-branch já destravado pelos fingerprints exatos do PR #765 na
-main), sincronizada em união sem reversão sobre a main `5f3edd31`
-(merges dos PRs #765, #758, #759, #760 e #753; mestre/diário/
-frequência em união, 296 registros com ids únicos). Sondagem só com sintético
+main), sincronizada em união sem reversão sobre a main `c73e69ee`
+(merges dos PRs #765, #758, #759, #760, #753 e #751; mestre/
+diário/frequência em união, 299 registros com ids únicos). Sondagem só com sintético
 reproduziu variantes do mesmo mecanismo ainda escapando, fechadas no
 mesmo contrato sem editar template/CODEOWNERS/governança: parecer
 meramente ilustrativo, revisão ritual vazio e veredito opinião sem

@@ -124,7 +124,8 @@ tarefas:
       cross-branch.
       Continuação da revisão do PR #761 (rodada das 02:35, HEAD
       despachada 815193cc): sincronização em união sem reversão
-      sobre a main 5f3edd31 (merges #765/#758/#759/#760/#753, gitleaks
+      sobre a main c73e69ee (merges #765/#758/#759/#760/#753/#751,
+      gitleaks
       destravado) e variantes do mesmo mecanismo sondadas só com
       sintético fechadas no mesmo contrato (parecer ilustrativo/
       ritual vazio, quem fez validando o próprio, mesma conta,
