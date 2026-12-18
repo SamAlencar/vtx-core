@@ -1435,7 +1435,9 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 or re.fullmatch(r"[0-7]{1,4}", valor)
                 for chave, valor in valores.items()
             )
-            # threads= leva contagem ou o percpu do mountinfo
+            # threads= leva contagem, o percpu do mountinfo
+            # real ou o single do squashfs (linha real de
+            # runner no ensaio-docker-real desta rodada)
             # real; type= leva nome de tipo em caixa baixa
             # (ext4, 9p, autofs), nunca uma letra só nem caixa
             # alta; tz= do vfat leva UTC ou deslocamento em
@@ -1443,7 +1445,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             # charset (utf8, iso8859-1), nunca uma letra só.
             and all(
                 chave != "threads"
-                or valor == "percpu"
+                or valor in {"percpu", "single"}
                 or (
                     re.fullmatch(r"\d+", valor)
                     and len(valor) <= 9 and int(valor) >= 1
@@ -1472,8 +1474,10 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             )
             and all(
                 chave != "iocharset"
-                or re.fullmatch(r"[a-z][a-z0-9_-]*[a-z0-9]", valor)
-                and len(valor) >= 3
+                or (
+                    re.fullmatch(r"[a-z][a-z0-9_-]*[a-z0-9]", valor)
+                    and len(valor) >= 3
+                )
                 for chave, valor in valores.items()
             )
             # addr=/clientaddr=/mountaddr= do NFS levam
@@ -1844,7 +1848,8 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                     "lowerdir", "upperdir", "workdir",
                 }
                 or valor == "/"
-                or all(
+                or (
+                    all(
                     componente not in ("", ".", "..")
                     for caminho in valor.split(":")
                     for componente in caminho.split("/")[1:]
@@ -1855,6 +1860,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                     for caminho in valor.split(":")
                     if not caminho.startswith("/")
                     for componente in caminho.split("/")
+                    )
                 )
                 for chave, valor in valores.items()
             )

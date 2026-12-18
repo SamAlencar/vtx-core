@@ -1934,6 +1934,9 @@ class TestSandboxAgente(unittest.TestCase):
             b" rw,sign,sec=krb5p\n"
             + b"121 1 0:5 / /tmp/btrfs-raiz rw,relatime"
             b" - btrfs /dev/sintetico rw,subvol=/\n"
+            + b"122 1 0:5 / /tmp/squashfs-threads ro,relatime"
+            b" - squashfs /dev/sintetico"
+            b" ro,errors=continue,threads=single\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)

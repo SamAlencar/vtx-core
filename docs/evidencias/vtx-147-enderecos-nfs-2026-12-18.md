@@ -315,8 +315,15 @@ arquivo/dispositivo distinto, `sunit=8,swidth=16`,
 `name=systemd`, `fsname=portal`, `codepage=65001`,
 `iocharset=iso8859-1`, `check_int` com `check_int_data`,
 `sign` com `sec=krb5p` e o mountinfo real seguem aceitos.
-Regressões sintéticas novas no mesmo teste (34 linhas
-forjadas e 10 legítimas, nos dois campos); teste do
+O `ensaio-docker-real` da primeira HEAD desta rodada
+isolou variante legítima de runner ainda recusada —
+linha squashfs com `threads=single`, forma canônica do
+squashfs ao lado do `percpu` já aceito — aceita sem
+afrouxar o domínio de contagem; o `lint-python` da mesma
+HEAD apontou RUF021 em duas expressões novas, corrigido
+com parênteses. Regressões sintéticas novas no mesmo
+teste (34 linhas forjadas e 11 legítimas, nos dois
+campos); teste do
 mountinfo verde local em árvore simulada e `py_compile`
 ok; `ruff` indisponível local declarado (lint pelo CI) e
 suíte completa a cargo do CI integral na HEAD final
