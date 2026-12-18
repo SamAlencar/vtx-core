@@ -17,7 +17,8 @@ CHECKS_PASS = json.loads((FIXTURES / "checks-pass-pr36.json").read_text(encoding
 # Fixture histórica do PR #36 não tinha lint-python/ci-required; o portão
 # exige os obrigatórios do ruleset por nome, então o conjunto verde dos
 # testes completa a fixture com esses dois pass/SUCCESS sintéticos.
-CHECKS_OK = CHECKS_PASS + [
+CHECKS_OK = [
+    *CHECKS_PASS,
     {"bucket": "pass", "name": "lint-python", "state": "SUCCESS"},
     {"bucket": "pass", "name": "ci-required", "state": "SUCCESS"},
 ]
@@ -292,8 +293,10 @@ class TestMesclarPr(unittest.TestCase):
             d = Path(tmp)
             _gh_stub(
                 d,
-                checks=CHECKS_OK
-                + [_check(name="opcional", bucket="skipping", state="SKIPPED")],
+                checks=[
+                    *CHECKS_OK,
+                    _check(name="opcional", bucket="skipping", state="SKIPPED"),
+                ],
                 labels=[],
                 comments=[_comentario("Aprovado")],
             )
@@ -1146,8 +1149,10 @@ class TestMesclarPr(unittest.TestCase):
                 _check(name=n, bucket="pass", state="SUCCESS")
                 for n in ("unittest", "qualidade")
             ],
-            CHECKS_OK
-            + [_check(name="unittest", bucket="skipping", state="SKIPPED")],
+            [
+                *CHECKS_OK,
+                _check(name="unittest", bucket="skipping", state="SKIPPED"),
+            ],
             [
                 _check(name=n, bucket="pass", state="FAILURE")
                 if n == "unittest"
