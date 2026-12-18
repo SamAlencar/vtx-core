@@ -667,3 +667,39 @@ leitura de alertas com 403 como lacuna nunca zero e escopo
 de logs/artefatos). Só sintético; sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal nem mudança
 administrativa.
+
+Revisão corretora independente (PR #798, drenagem 16:35 da
+rodada watchdog de 2026-12-18, teto de trabalho em
+andamento de Samuel às 14:49): HEAD despachada
+`ee02033b` atrás 0 sobre a `main` `32520d2a`, CI 22/22
+verde, 0 comentários/reviews e etiqueta
+`precisa do Samuel` reconciliados sem duplicar.
+Sondagem limitada só sintética reproduziu escapes
+restantes do mesmo mecanismo e fechou no mesmo auditor
+sem duplicar achado: rotação ordinal/cor/estado/escopo
+restante (`api_key_twentyfirst`, `api_key_amarela`,
+`api_key_expirada`, `api_key_system`), sufixo
+palavra+número (`api_key_alpha2`), plural
+`autenticacoes` e cerca de e-comercial no cabeçalho
+privado, sem sobrebloquear
+`public_key_amarela`/`primary_key_twentyfirst`/
+cabeçalho público/contagem/`api_key_last4` (50
+positivos exatamente um achado, 8 controles negativos;
+52 testes no arquivo, suíte local em árvore simulada
+52/52, `py_compile` ok, ruff indisponível local
+declarado, lint no CI). Declaração de reuso do revisor:
+reaproveitados e úteis o auditor, o contrato sintético,
+esta evidência, o relatório, mestre/diário, INDEX e o
+esquema do registro de frequência; lacuna procurada e
+não achada além das variantes acima. Frequência em
+união 468 registros ids únicos, `.gitleaksignore` da
+`main` como está, diário com uma entrada
+`em andamento`, mestre só com a nota da VTX-302 e
+ROADMAP fora do diff, com paridade pelo gate
+qualidade. Parcial nomeada preservada e pendências de
+Samuel inalteradas (B-09, intenção dos quatro
+repositórios, credencial de leitura de alertas com 403
+como lacuna nunca zero e escopo de logs/artefatos). Só
+sintético; sem A2 executada, custo, publicação,
+segredo, dado real ou pessoal nem mudança
+administrativa.

@@ -101,11 +101,11 @@ PADROES = {
         # aspas/parenteses/colchetes/chaves/maior-menor e a
         # mesma grafia (;;;BEGIN PRIVATE KEY;;;,
         # (((BEGIN PRIVATE KEY))); revisor drenagem 16:05).
-        r"(?i)[-*=#~_+/.:|@^$%!?§;,\\\'\"()\[\]{}<>]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
+        r"(?i)[-*=#~_+/.:|@^$%!?§;,&\\\'\"()\[\]{}<>]{3,}BEGIN[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+"
         r"[A-Z\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]*PRIVATE"
         r"[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+KEY"
         r"(?:[\s_.+/~:*#@%!|;,=&\\?^$()\[\]{}<>§-]+BLOCK)?"
-        r"[-*=#~_+/.:|@^$%!?§;,\\\'\"()\[\]{}<>]{3,}"
+        r"[-*=#~_+/.:|@^$%!?§;,&\\\'\"()\[\]{}<>]{3,}"
     ),
     # Bearer/Basic/token capturam o valor: conta com 16+ ou com 12+
     # contendo dígito, para "bearer/basic authentication" (prosa) não
@@ -400,6 +400,7 @@ _PLURAIS = {
     # Plural em portugues e a mesma credencial
     # (autorizacoes; revisor drenagem 16:05).
     "autorizacoes": "autorizacao",
+    "autenticacoes": "autenticacao",
 }
 
 
@@ -609,6 +610,19 @@ def _chave_de_segredo(chave: str) -> bool:
         "pending", "revoked", "latest", "shared", "norte",
         "sul", "leste", "oeste", "nordeste", "noroeste",
         "sudeste", "sudoeste",
+        # Ordinal/cor/estado/escopo restantes sao a mesma
+        # rotacao (api_key_twentyfirst, api_key_amarela,
+        # api_key_expirada, api_key_system; revisor drenagem
+        # 16:35). Sufixo palavra+numero tambem e rotacao
+        # (api_key_alpha2, api_key_central2).
+        "twentyfirst", "twentysecond", "twenty", "vigesima",
+        "amarela", "vermelha", "preta", "branca", "roxa",
+        "dourada", "prateada", "expirada", "suspensa",
+        "temporaria", "permanente", "secundaria",
+        "alternativa", "interna", "externa", "nacional",
+        "gamma", "delta", "omega", "one", "two", "three",
+        "uno", "dos", "primaria", "system", "service", "app",
+        "web", "mobile", "desktop", "uat", "real", "official",
     }
     for i in range(len(segmentos) - 2):
         if segmentos[i] in _QUALIFICADORES_KEY and (
@@ -617,11 +631,17 @@ def _chave_de_segredo(chave: str) -> bool:
             resto = segmentos[i + 2:]
             resto_bruto = segmentos_brutos[i + 2:]
             if resto and all(
-                seg in _rotacao
-                or (len(seg) == 1 and seg.isalpha())
-                or bruto.isdigit()
-                or re.fullmatch(r"(?:v\d+|\d{4})[a-z]?", bruto)
-                is not None
+                seg not in _SEGMENTOS_NAO_SEGREDO
+                and bruto not in _SEGMENTOS_NAO_SEGREDO
+                and (
+                    seg in _rotacao
+                    or (len(seg) == 1 and seg.isalpha())
+                    or bruto.isdigit()
+                    or re.fullmatch(
+                        r"(?:v\d+|\d{4}|[a-z]+\d+)[a-z]?", bruto
+                    )
+                    is not None
+                )
                 for seg, bruto in zip(resto, resto_bruto)
             ):
                 return True

@@ -1230,6 +1230,21 @@ tarefas:
       Nova ressincronização em união sem reversão sobre a main
       32520d2a pós-#797 durante o CI, frequência em união 467
       registros ids únicos; parcial nomeada inalterada.
+      Revisão corretora drenagem 16:35 (PR #798, HEAD despachada
+      ee02033b atrás 0 sobre a main 32520d2a, CI 22/22 verde, 0
+      comentários/reviews, etiqueta precisa do Samuel,
+      reconciliados sem duplicar): sondagem só sintética fechou
+      no mesmo auditor rotação ordinal/cor/estado/escopo
+      restante, sufixo palavra+número, plural autenticacoes e
+      cerca de e-comercial no cabeçalho privado, sem
+      sobrebloquear public_key_amarela/primary_key_twentyfirst/
+      cabeçalho público/contagem (50 positivos exatamente um, 8
+      controles; 52 testes no arquivo, suíte local 52/52, ruff
+      indisponível local declarado, lint no CI); frequência em
+      união 468 registros ids únicos, .gitleaksignore da main
+      como está, ROADMAP fora do diff/paridade no gate
+      qualidade; parcial nomeada e pendências de Samuel
+      inalteradas (403 é lacuna, nunca zero).
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
