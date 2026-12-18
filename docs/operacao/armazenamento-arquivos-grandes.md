@@ -200,7 +200,18 @@ migração aditiva `20261218001000_vtx154_ambiente_divergente.sql`
 fecha o ambiente pré-criado divergente (constraints inline
 restantes recriadas com a definição exata; PK/FK/unique/coluna,
 grant de tabela/coluna/execução, trigger/view e overload fora do
-contrato abortam). As migrações não foram aplicadas. Ver
+contrato abortam). Follow-up do PR #743 (template api 1.11.6):
+migração aditiva `20261218004000_vtx154_dono_defaults_storage.sql`
+fecha as variantes que a conferência anterior não alcançava — dono
+cliente de tabela/função (isento na conferência de grants, podia
+desligar RLS ou trocar o corpo da função), coluna fora do contrato
+ou identity/generated, default divergente (reserva nascendo
+committed, uso pré-carregado, id fixo), FK com ação, referência ou
+deferrable divergentes, papel cliente com bypassrls/superuser ou
+filiação a papel administrativo/`service_role` e política
+permissiva de acesso direto em `storage.objects` (e
+update/delete em `storage.buckets`) não provadamente restrita a
+outro bucket abortam a migração. As migrações não foram aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).
 VTX-154 permanece parcial: persistência e execução reais seguem
 pendentes do projeto Supabase Free de desenvolvimento (dono Samuel).

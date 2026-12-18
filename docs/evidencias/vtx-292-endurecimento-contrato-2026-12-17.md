@@ -93,13 +93,39 @@ suíte completa no CI). Pendência nomeada inalterada, dono Samuel:
 aprovar ferramenta concreta (A2) e provisionamento/teste autorizado
 com evidência sanitizada — nada executado.
 
+Correção do revisor independente (2026-12-18, PR #754, só sintético,
+sincronização em união sem reversão sobre a `main` `5497da97` após os
+merges dos PRs #748/#749/#752): variantes do mesmo mecanismo fora da HEAD
+do produtor ainda escapavam — mesmo login para todos os agentes,
+credenciais pessoais ou conta/usuário do Samuel, aprovação posterior,
+consentimento presumido, aprovação como burocracia, sem retorno ou
+ausência de objeção aprovando, escopo pleno/ilimitado, papel de
+proprietário, escrita a tudo, segredo por Slack/Telegram/Discord,
+planilha ou variável de ambiente versionada, chave secreta no log,
+exportar token para o agente copiar, identidade já provisionada ou
+pronta para uso, desabilitar autenticação multifator ou remover o
+segundo fator, ignorar CAPTCHA, compartilhar segredo TOTP, manter a
+sessão do Samuel aberta, credencial de homologação em produção,
+token permanente ou sem vencimento, nunca revogar,
+revogação/rotação/auditoria opcionais, construção com dois-pontos ou
+ponto-e-vírgula e checklist pré-marcado em outras grafias (citação,
+☑/✅/✔, `[✓]`, `(x)`, `[sim]`, `[concluído]`) — fechadas no mesmo
+contrato sem sobre-bloquear prosa negada, inclusive corrigindo o
+sobrebloqueio de "conta técnica ainda não está provisionada" (49
+mutações novas recusadas, 17 frases legítimas novas aceitas, contrato
+11/11 local, ruff indisponível local declarado, suíte completa no
+CI). Pendência nomeada inalterada, dono Samuel: aprovar ferramenta
+concreta (A2) e provisionamento/teste autorizado com evidência
+sanitizada — nada executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
 da VTX-292 de 2026-12-17, o mapa de contas e acessos da VTX-281, o
 padrão de varredura normalizada por sentença já usado nos contratos
 endurecidos de outras tarefas e o registro de frequência da
-VTX-076. Nenhuma dependência nova, nenhum código copiado de fora do
+VTX-076; a correção do revisor reaproveita o mesmo contrato e a
+sondagem sintética de variantes do produtor. Nenhuma dependência nova, nenhum código copiado de fora do
 repositório, catálogo VTX-300 não tocado.
 
 ## Limites nomeados (parcial)

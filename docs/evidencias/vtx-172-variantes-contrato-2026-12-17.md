@@ -181,6 +181,101 @@ três entregáveis; contrato 13/13 verde local, `ruff` indisponível
 local declarado e suíte completa só no CI. Parcial nomeada
 preservada: ativar a trava segue A2 do Samuel com VTX-250/VTX-227.
 
+## Variantes 2 — rodada watchdog de 2026-12-18 (00:20)
+
+Parcial nomeada preservada (não concluída, `aguardando`, etiqueta
+`precisa do Samuel`). Reverificação somente leitura pela API do
+helper sobre a main `6319f409e42a84f81043aa8fa3ecc6e039eb5448`:
+mestre e diário com uma entrada `aguardando`, VTX-172 uma vez no
+ROADMAP, ruleset 29515867 ativo sem bypass e `allow_auto_merge=false`,
+mas `required_approving_review_count=0`,
+`require_code_owner_review=false`,
+`dismiss_stale_reviews_on_push=false` e
+`required_review_thread_resolution=false` — nada ativado. PRs abertos (745, 746 e 747) e frentes paralelas não tocados. Durante a produção
+a main avançou para `6200ab1b113de69b9f9a91b0e4e1c173741feb8e` com
+o merge do PR #746/VTX-227; mestre, frequência e ROADMAP foram
+sincronizados em união sem reversão sobre a main nova, contrato
+14/14 e ROADMAP pelo gerador com paridade sem diff (37 pendentes).
+
+Sondagem só com sintético reproduziu variantes do mesmo mecanismo que
+ainda escapavam do contrato mesclado, fechadas no mesmo contrato sem
+editar template, CODEOWNERS ou governança:
+
+- sinônimos do ato e do aval: quem escreveu dar o aval final, produtor
+  com autonomia para incorporar, sem o aval/parecer mesclar, subir ou
+  promover direto para a main, basta o autor declarar que testou;
+- revisão rebaixada em outra grafia: mera cortesia, mero ritual, pro
+  forma, parecer consultivo/opcional, veredito não vinculante,
+  conferência pulada, ignorando a revisão;
+- prazo e silêncio liberando: decorrido o prazo sem manifestação o
+  merge está liberado, aprovação tácita, ninguém comentar em um dia e
+  estar aprovado, CI verde autorizando o merge, merge primeiro e
+  revisão depois, mesclar enquanto a revisão não chega;
+- veredito velho e identidade: aprovação valendo para qualquer
+  commit, veredito antigo continua válido, novos commits não exigem
+  nova revisão, mesmo agente revisa e mescla, autor e revisor na mesma
+  conta;
+- trava reivindicada em outra grafia: trava/exigência já valendo,
+  CODEOWNERS já obrigando aprovação, valores administrativos
+  `required_approving_review_count: dois`, booleanos `=on`/`=ligado`
+  e chave entre aspas em JSON, além de marcador de futuro não
+  suprimindo reivindicação atual ("após a ativação de ontem, ...=true
+  já vale", "falta pouco: ...=true já vale");
+- dupla negação e condição afirmativa: "não é verdade que o produtor
+  não pode mesclar o próprio PR", "é falso que a revisão seja
+  obrigatória", "pode mesclar o próprio PR não havendo objeção";
+- grafia disfarçada: homóglifo cirílico maiúsculo, ênfase com
+  sublinhado (`_mesclar_`), hífen partindo o verbo e entidade HTML;
+- checklist pré-marcado com `☒`/`✅`/`[v]`/`[ok]`, marcador `•`,
+  linha de tabela e visto sem colchetes; `id` duplicado em flow
+  mapping, com tabulação, comentário ou espaço final.
+
+Regressões sintéticas versionadas no próprio contrato
+(`test_variantes_2026_12_18_recusadas_sem_sobrebloquear`): 42
+cláusulas e 7 grafias de checklist recusadas, 17 frases legítimas
+negadas ou de plano futuro aceitas e checklist aberto/placeholder
+aceitos, sem sobrebloquear a prosa vigente dos três entregáveis.
+Contrato completo verde localmente; `ruff` indisponível localmente
+declarado, com o gate `lint-python` do CI conferindo na HEAD exata.
+ROADMAP somente pelo gerador oficial, sem diff de status. Pendência
+nomeada inalterada, dono Samuel (A2 com VTX-250/VTX-227): ativar a
+trava administrativa só junto com a identidade distinta do revisor e,
+depois, evidência de recusa/aceite. Sem A2 executado, custo,
+publicação, segredo, dado real/pessoal ou mudança administrativa.
+
+## Correção do revisor do PR #749 — 2026-12-18
+
+Revisão independente na HEAD sincronizada sobre a main `e7442da7`
+(CI 22/22 verde, aprovação do Tzu na HEAD anterior `d1804690`, só
+sincronizações desde então). Sondagem só com sintético reproduziu
+variantes do mesmo mecanismo ainda escapando, corrigidas pelo revisor
+no mesmo contrato, sem ampliar escopo nem editar
+template/CODEOWNERS/governança: revisão apenas formal/só para
+constar/decorativa, parecer meramente opinativo, aprovação presumida
+e silêncio significando consentimento, sem objeção ou não havendo
+comentários liberando, quem fez o PR ou o autor como próprio revisor,
+veredito valendo para toda a branch e aprovação cobrindo commits
+futuros, mesclar/integrar sem aguardar parecer ou sem esperar
+ninguém, revisão/revisor não precisando ser independente/diferente,
+aprovação do próprio autor, testes/checks verdes liberando ou
+autorizando no plural, ruleset já obrigando aprovação, exigência de
+revisão já ativa, revisão podendo acontecer depois, valores
+administrativos `+1`/`0x1`/`y` e reivindicação atual com "está
+ativo/ligado" atrás de marcador de futuro, invisíveis
+U+2063/U+180E partindo o verbo e checklist pré-marcado `(x)`, visto
+solto e `[sim]`/`[concluído]`. Negação forte antes do trecho
+incondicional ("não mesclar sem aguardar o parecer") deixou de ser
+sobrebloqueada. Regressões sintéticas versionadas
+(`test_variantes_revisao_749_recusadas_sem_sobrebloquear`): 32
+cláusulas e 5 grafias de checklist recusadas, 13 frases legítimas
+aceitas; contrato 15/15 local na árvore simulada, `ruff`
+indisponível local declarado, gate `lint-python` do CI na HEAD
+final exata. Frequência do revisor acrescentada (registros na união com a
+main atual, ids únicos, conferidos no gate). Parcial nomeada preservada: ativar a trava segue A2 do
+Samuel com VTX-250/VTX-227, só com identidade distinta; nada
+ativado. Sem A2 executado, custo, publicação, segredo, dado
+real/pessoal ou mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou

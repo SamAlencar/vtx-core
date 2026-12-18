@@ -159,6 +159,70 @@ pgTAP e RLS comportamental seguem não executados (pendência
 nomeada abaixo), CI integral na HEAD final exata é o gate.
 Produtor do follow-up não revisa nem mescla o próprio PR.
 
+## Follow-up do produtor (dono, defaults, FK e Storage direto)
+
+Rodada watchdog de 2026-12-18 00:20 (produtor subagente de Devi,
+área disjunta VTX-154; main `6319f409` com o PR #743 já mesclado,
+abertos #745/#746/#747 de outras frentes não tocados).
+Reverificação pela API do helper: mestre e diário 2026-12-17 com uma
+entrada `em andamento`, ROADMAP listando a VTX-154 entre 37
+pendentes, template api 1.11.5. Sondagem sintética sobre as
+migrações mescladas reproduziu variantes do mesmo mecanismo do
+ambiente pré-criado divergente que o PR #743 não alcançava:
+
+1. **Dono cliente isento da conferência de grants:** a conferência
+   de 20261218001000 isenta `relowner`/`proowner` sem conferir quem
+   ele é; tabela ou função pertencente a `authenticated`/`anon`
+   podia ser alterada por esse papel (desligar RLS, trocar o corpo
+   da função `SECURITY DEFINER`, conceder execute a anon) por fora
+   de todas as reafirmações. Tipo/persistência divergentes
+   (particionada, estrangeira, unlogged) também passavam.
+2. **Coluna fora do contrato exposta:** só as colunas do contrato
+   eram conferidas; coluna extra era exposta pelo grant de select
+   de `authenticated`, e coluna identity/generated mudava a escrita
+   das RPCs.
+3. **Default divergente:** a RPC confia nos defaults de
+   status/id/created_at e no `used_bytes` inicial; reserva nascendo
+   `committed` (fora da soma de cota), uso pré-carregado, id
+   fixo/previsível ou `created_at` plantado passavam.
+4. **FK com ação/referência/deferrable divergentes:** a FK só
+   precisava existir validada; `on delete set null`, referência a
+   outra coluna ou FK deferrable (integridade só no fim da
+   transação) passavam.
+5. **Papel cliente administrativo:** `anon`/`authenticated` com
+   bypassrls/superuser ou membros de
+   postgres/supabase_admin/`service_role` escapavam das políticas
+   sem nenhum grant novo aparecer.
+6. **Política direta do Storage nunca conferida:** política
+   permissiva em `storage.objects` para papel cliente (inclusive
+   papel herdado) permitia upload/download/delete sem reserva,
+   cota nem URL assinada, contra o contrato de acesso só pelo
+   backend; update/delete em `storage.buckets` podia tornar o
+   bucket público depois da migração.
+
+Correção em migração aditiva
+`20261218004000_vtx154_dono_defaults_storage.sql` (template api
+1.11.6), sem editar as anteriores: dono de tabela/função só
+postgres/supabase_admin e tabela ordinária persistente; nenhuma
+coluna fora do contrato nem identity/generated; defaults exatos de
+20261215010000 (grafias equivalentes do deparse aceitas); FK com
+coluna, referência `id`, ação de delete/update e imediatez exatas;
+papel cliente sem atributo administrativo nem filiação a papel
+administrativo/`service_role`; política permissiva em
+`storage.objects` (e update/delete/all em `storage.buckets`) para
+papel cliente ou herdado só passa se cada expressão for
+provadamente restrita a outro bucket (`bucket_id = '<outro>'` ou
+`id = '<outro>'`, sem `or`/`not` e sem citar `vtx-project-files`).
+Sem sobrebloquear o ambiente do contrato nem política de outro
+bucket ou restritiva. Regressões estruturais nos mesmos testes
+Python/Vitest, documento §10, changelog, inventário e INDEX
+atualizados, mestre/diário uma entrada `em andamento`, frequência
+do produtor. PostgreSQL real, pgTAP, RLS comportamental, suíte
+completa, ruff, typecheck e Vitest completos não rodados
+localmente nesta sessão (declarado; CI integral na HEAD do PR e
+revisão independente são o gate). Migração não aplicada. Produtor
+não revisa nem mescla o próprio PR.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

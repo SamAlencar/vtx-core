@@ -830,6 +830,32 @@ tarefas:
       chaves). Sem A2 executada, custo, publicação, segredo, dado
       real/pessoal ou mudança administrativa. Produtor do follow-up
       não revisa nem mescla o próprio PR.
+      Follow-up do produtor em 2026-12-18 sobre a main 6319f409
+      (parcial nomeada, em andamento preservado; abertos
+      #745/#746/#747 de outras frentes não tocados): sondagem
+      sintética reproduziu variantes do ambiente pré-criado
+      divergente fora do PR #743 — dono cliente de tabela/função
+      isento da conferência de grants (podia desligar RLS ou trocar
+      o corpo da função), coluna fora do contrato ou
+      identity/generated exposta pelo select, default divergente
+      (reserva nascendo committed fora da soma de cota, uso
+      pré-carregado, id fixo), FK com ação/referência/deferrable
+      divergentes, papel cliente com bypassrls/superuser ou
+      filiação a papel administrativo/service_role e política
+      permissiva de acesso direto em storage.objects (e
+      update/delete em storage.buckets) não provadamente restrita
+      a outro bucket. Correção em migração aditiva
+      20261218004000_vtx154_dono_defaults_storage.sql (template api
+      1.11.6), testes estruturais nos mesmos arquivos, documento
+      §10/changelog/inventário/INDEX e evidência atualizados,
+      frequência do produtor. Migração não aplicada; PostgreSQL
+      real, ruff e suíte completa não rodados localmente
+      (declarado; CI integral na HEAD do PR). ROADMAP sem mudança
+      de status/contagem. Falta, dono Samuel: nome/project_ref do
+      Supabase Free (sem cobrar nem pedir chaves) e primeira
+      execução real da limpeza. Sem A2 executada, custo,
+      publicação, segredo, dado real/pessoal ou mudança
+      administrativa. Produtor não revisa nem mescla o próprio PR.
   - id: VTX-083
     titulo: "Papéis administrativos para software house (comercial, financeiro, jurídico e LGPD)"
     area: "Papéis"
@@ -1553,6 +1579,53 @@ tarefas:
       ativado. Sem A2 executado, custo, publicação, segredo, dado
       real/pessoal ou mudança administrativa. Produtor do follow-up
       não mescla nem revisa o próprio PR.
+      Variantes 2 (parcial nomeada, não concluída) em 2026-12-18
+      sobre a main 6319f409, rodada watchdog das 00:20, sem tocar os
+      PRs #745/#746/#747 nem frentes paralelas. Reverificação pela
+      API: mestre e diário aguardando uma entrada, VTX-172 uma vez
+      no ROADMAP, ruleset 29515867 sem bypass e auto-merge
+      desligado, mas aprovação mínima 0 e code owner review
+      desligado; nada ativado. Sondagem só com sintético reproduziu
+      variantes do mesmo mecanismo escapando do contrato mesclado
+      (aval/incorporar/subir direto para a main, revisão mera
+      cortesia/mero ritual/pro forma, parecer consultivo/opcional,
+      veredito não vinculante, conferência pulada, prazo sem
+      manifestação e aprovação tácita liberando o merge, CI verde
+      autorizando, merge primeiro, aprovação para qualquer commit,
+      veredito antigo válido, novos commits sem nova revisão, mesmo
+      agente e autor/revisor na mesma conta, trava já valendo,
+      valores administrativos dois/on/ligado e chave entre aspas,
+      marcador de futuro não suprimindo reivindicação atual, dupla
+      negação, não havendo objeção, homóglifo maiúsculo, ênfase com
+      sublinhado, hífen no verbo, entidade HTML, checklist
+      pré-marcado em outras grafias e id duplicado flow/tab/
+      comentário) — fechadas no mesmo contrato, sem editar
+      template/CODEOWNERS/governança e sem sobrebloquear prosa
+      negada nem plano futuro, com regressões sintéticas versionadas
+      no contrato. Evidência atualizada com declaração de reuso em
+      docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md,
+      frequência do produtor, ROADMAP só pelo gerador sem diff de
+      status. Pendência inalterada: ativar a trava é A2 do Samuel
+      com VTX-250/VTX-227, só com identidade distinta; nada
+      ativado. Sem A2 executado, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa. Produtor não mescla
+      nem revisa o próprio PR.
+      Correção do revisor do PR #749 em 2026-12-18 (parcial nomeada,
+      não concluída): variantes do mesmo mecanismo reproduzidas só
+      com sintético na HEAD sincronizada sobre a main e7442da7
+      (revisão apenas formal/opinativa, aprovação presumida e
+      silêncio como consentimento, sem objeção/não havendo
+      comentários liberando, autor como próprio revisor, veredito
+      para toda a branch, sem aguardar parecer, valores +1/0x1/y,
+      está ativo atrás de marcador de futuro, invisíveis novos e
+      checklist (x)/visto solto) fechadas no mesmo contrato sem
+      sobrebloquear prosa negada; contrato 15/15 local, evidência
+      atualizada com declaração de reuso, frequência do revisor,
+      ROADMAP só pelo gerador sem diff de status. Pendência
+      inalterada: ativar a trava é A2 do Samuel com
+      VTX-250/VTX-227, só com identidade distinta; nada ativado.
+      Sem A2 executado, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"
