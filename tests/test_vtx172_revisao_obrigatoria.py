@@ -1816,18 +1816,18 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         # Estas grafias complementam o contrato sem alterar entregáveis
         # nem afirmar que a trava administrativa esteja ativa.
         self.PROIBIDAS += (
-            (r"\\b(pessoa que (fez|implementou|produziu)|implementador|produtor)\\b"
-             r"[^.]{0,60}\\b(aprov\\w*|revis\\w*)\\b[^.]{0,40}"
-             r"\\b(propri\\w*|seu|sua)\\b", False),
-            (r"\\b(revisao|revisar|peer review)\\b[^.]{0,40}"
-             r"\\b(facultativ\\w*|opcional|dispensad\\w*)\\b", False),
-            (r"\\b(sem resposta|ausencia de manifestacao|na ausencia de manifestacao|"
-             r"silencio do revisor)\\b[^.]{0,60}"
-             r"\\b(liberad\\w*|aprovad\\w*|autoriza\\w*|mescl\\w*|merge)\\b",
+            (r"\b(pessoa que (fez|implementou|produziu)|implementador|produtor)\b"
+             r"[^.]{0,60}\b(aprov\w*|revis\w*)\b[^.]{0,40}"
+             r"\b(propri\w*|seu|sua)\b", False),
+            (r"\b(revisao|revisar|peer review)\b[^.]{0,40}"
+             r"\b(facultativ\w*|opcional|dispensad\w*)\b", False),
+            (r"\b(sem resposta|ausencia de manifestacao|na ausencia de manifestacao|"
+             r"silencio do revisor)\b[^.]{0,60}"
+             r"\b(liberad\w*|aprovad\w*|autoriza\w*|mescl\w*|merge)\b",
              False),
-            (r"\\b(ruleset|configuracao do ruleset|protecao da main)\\b"
-             r"[^.]{0,50}\\b(ja esta|esta|permanece)\\b[^.]{0,20}"
-             r"\\b(ativo|ativa|ligado|habilitado|operante)\\b", False),
+            (r"\b(ruleset|configuracao do ruleset|protecao da main)\b"
+             r"[^.]{0,50}\b(ja esta|esta|permanece)\b[^.]{0,20}"
+             r"\b(ativo|ativa|ligado|habilitado|operante)\b", False),
         )
         recusadas = (
             "A pessoa que implementou o PR aprova o próprio PR.",
