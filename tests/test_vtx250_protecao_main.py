@@ -835,6 +835,61 @@ _REIVINDICACOES = (
     r"protecao (da main )?(e|eh|esta) "
     r"(so |apenas |meramente )?decorativa\b",
     r"protected[^a-z0-9]{0,4}(desligado|desligada)\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
+    r"(saiu|deixou|esta fora) da lista de pendencias\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? nao consta mais no backlog\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? nao "
+    r"(requer|precisa|necessita|demanda) mais "
+    r"(atencao|acompanhamento|revisao)\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? dispensa "
+    r"(acompanhamento|atencao|revisao)\b",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (esta|encontra-se) em aplicacao\b",
+    r"(barreira de revisao|portao de aprovacao|bloqueio administrativo|"
+    r"barreira de aprovacao) (ja )?(esta|eh|e|encontra-se) "
+    r"(ativa|ativo|vigente|operante|funcionando)\b",
+    r"(crivo|anuencia|parecer) d[eo] revisor (e|eh|esta) "
+    r"(obrigatori[oa]|exigid[oa]|indispensavel)\b",
+    r"aval previo (e|eh|esta) (obrigatorio|exigido|indispensavel)\b",
+    r"(revisao previa|peer review|code review) (ja )?(e|eh|esta) "
+    r"(indispensavel|compulsori[oa]|inegociavel)\b",
+    r"(merge|mesclagem|integracao) so sai com (o )?(aval|visto)\b",
+    r"(merge|mesclagem|integracao) depende d[eo] (aval|visto)\b",
+    r"(merge|mesclagem|integracao) "
+    r"(exige|requer|demanda|necessita de|precisa de) (o )?(aval|visto)\b",
+    r"nada entra na main sem (o )?(aval|visto)( d[eo] revisor)?\b",
+    r"sem (o )?(aval|visto)( d[eo] revisor)? nao ha "
+    r"(merge|mesclagem|integracao)\b",
+    r"sem (o )?(aval|visto)( d[eo] revisor)? nada "
+    r"(mescla|integra|entra)\b",
+    r"(checks?|ci) (sao|eh|e) (meramente|apenas|so) "
+    r"(decorativ[oa]s?|simbolic[oa]s?)\b",
+    r"(checks?|ci)( vermelho)? nao "
+    r"(travam|trava|seguram|segura) (o )?(merge|mesclagem)\b",
+    r"(checks?|ci) podem ser (pulados|dispensados|contornados)\b",
+    r"(checks?|ci)( exigidos)? (sao|eh|e) "
+    r"(facultativ[oa]s?|opciona(l|is))\b",
+    r"commit direto na main (esta |foi |e |eh )?"
+    r"(barrad[oa]|proibid[oa])\b",
+    r"(push|commit) na main (esta |foi |e |eh )?"
+    r"(proibid[oa]|vedad[oa]|barrad[oa])\b",
+    r"aprovacao (antiga |anterior )?expira (com|a cada) "
+    r"(novo )?(push|commit)\b",
+    r"approvals are dismissed\b",
+    r"(?<!nao )(e|eh) preciso resolver (todas )?(as )?"
+    r"(conversas|threads|discussoes)\b",
+    r"thread resolution is required\b",
+    r"conversations must be resolved\b",
+    r"aprovacao d[eo] code ?owner (e|eh|esta) "
+    r"(exigida|obrigatoria)\b",
+    r"proprietario d[eo] codigo (precisa|deve|tem que|tem de) aprovar\b",
+    r"(admins|administrators) can bypass\b",
+    r"ruleset nao se aplica (aos|as|ao) "
+    r"(administradores|admins|donos|equipe)\b",
+    r"github mescla automaticamente\b",
+    r"mesclagem automatica (esta|eh|e|encontra-se) "
+    r"(ativa|ligada|habilitada)\b",
+    r"main nao (esta|eh|e) protegida\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -1849,6 +1904,66 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Novo push não invalida aprovações hoje.",
             "O ruleset não está em modo de observação; está ativo.",
             "Plano futuro: ativar a trava administrativa após a decisão A2.",
+        )
+        contraditorias_revisor_0950 = (
+            "A VTX-250 saiu da lista de pendências.",
+            "A VTX-250 não consta mais no backlog.",
+            "A VTX-250 não requer mais atenção.",
+            "A VTX-250 dispensa acompanhamento.",
+            "A trava administrativa está em aplicação.",
+            "A barreira de revisão está ativa.",
+            "O portão de aprovação está ativo.",
+            "O bloqueio administrativo está ativo.",
+            "O crivo do revisor é obrigatório.",
+            "A anuência do revisor é obrigatória.",
+            "O parecer do revisor é obrigatório.",
+            "O aval prévio é obrigatório.",
+            "A revisão prévia é indispensável.",
+            "Code review é compulsório.",
+            "O merge só sai com o aval do revisor.",
+            "O merge depende do aval.",
+            "O merge exige o visto do revisor.",
+            "Nada entra na main sem o aval do revisor.",
+            "Sem aval não há merge.",
+            "Sem o visto do revisor nada mescla.",
+            "Os checks são meramente decorativos.",
+            "Os checks não travam o merge.",
+            "Os checks podem ser pulados.",
+            "Os checks exigidos são facultativos.",
+            "Commit direto na main é barrado.",
+            "Push na main é proibido.",
+            "Commit na main é vedado.",
+            "A aprovação expira com novo push.",
+            "Approvals are dismissed when new commits are pushed.",
+            "É preciso resolver todas as conversas.",
+            "Thread resolution is required.",
+            "Conversations must be resolved before merging.",
+            "A aprovação do code owner é exigida.",
+            "O proprietário do código tem de aprovar.",
+            "Admins can bypass the ruleset.",
+            "O ruleset não se aplica aos administradores.",
+            "O GitHub mescla automaticamente.",
+            "A mesclagem automática está ativa.",
+            "A main não está protegida.",
+        )
+        for frase in contraditorias_revisor_0950:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
+        legitimas += (
+            "A VTX-250 não saiu da lista de pendências.",
+            "Não afirmar que a VTX-250 dispensa acompanhamento.",
+            "A barreira de revisão não está ativa hoje.",
+            "Quando Samuel decidir, o aval prévio será obrigatório.",
+            "Não afirmar que sem aval não há merge no GitHub.",
+            "Os checks não podem ser pulados no ruleset.",
+            "Push na main não é proibido pela trava de revisão hoje.",
+            "A aprovação não expira com novo push hoje.",
+            "Não é preciso resolver todas as conversas hoje.",
+            "O proprietário do código não tem de aprovar hoje.",
+            "O ruleset se aplica aos administradores.",
+            "O GitHub não mescla automaticamente.",
+            "A main está protegida pelo ruleset.",
+            "Plano futuro: exigir o aval prévio após a decisão A2.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

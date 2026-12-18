@@ -205,6 +205,20 @@ nenhuma alteração administrativa:
   sobrebloquear meta-negação, prosa negada,
   configuração desejada nem plano futuro, com evidência
   em `docs/evidencias/vtx-250-followup-aval-2026-12-18.md`.
+  Correção do revisor independente na mesma rodada, em
+  união sem reversão sobre a main pós-#786: conclusão dada
+  como saída da lista de pendências ou como dispensando
+  acompanhamento, barreira de revisão e portão de
+  aprovação dados como ativos, crivo e aval prévio dados
+  como obrigatórios, merge dado como dependendo do aval,
+  checks dados como meramente decorativos ou como podendo
+  ser pulados, push na main dado como proibido, aprovação
+  dada como expirando com novo push, conversas dadas como
+  precisando ser resolvidas, aprovação do code owner dada
+  como exigida, GitHub dado como mesclando automaticamente
+  e main dada como não protegida também recusam no mesmo
+  contrato, sem sobrebloquear prosa negada nem plano
+  futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

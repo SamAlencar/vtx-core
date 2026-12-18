@@ -99,6 +99,46 @@ localmente, declarado, e suíte completa não executada
 localmente — CI integral na HEAD exata a conferir na
 revisão.
 
+## Correção do revisor independente
+
+Revisor corretor independente na mesma rodada, sobre a HEAD
+do produtor, sincronizado em união sem reversão sobre a
+`main` pós-#786 (mestre só a linha da tarefa, diário uma
+entrada, frequência em união, ROADMAP fora do diff,
+`.gitleaksignore` em união): sondagem limitada de variantes
+do mesmo mecanismo, só com sintético, reproduziu escapes e
+fechou no mesmo contrato — conclusão dada como saída da
+lista de pendências, como não constando mais no backlog,
+como não requerendo mais atenção ou como dispensando
+acompanhamento; trava dada como em aplicação e barreira de
+revisão, portão de aprovação e bloqueio administrativo dados
+como ativos; crivo, anuência e parecer do revisor e aval
+prévio dados como obrigatórios, revisão prévia dada como
+indispensável e code review dado como compulsório; merge
+dado como só saindo com aval, como dependendo do aval ou
+como exigindo o visto, nada dado como entrando na main sem o
+aval e sem aval dado como não havendo merge; checks dados
+como meramente decorativos, como não travando o merge, como
+podendo ser pulados ou como facultativos mesmo exigidos;
+commit direto dado como barrado e push e commit na main
+dados como proibido e vedado; aprovação dada como expirando
+com novo push e o inglês do descarte de aprovações; conversas
+dadas como precisando ser resolvidas com é preciso e o
+inglês da resolução obrigatória de conversas;
+aprovação do code owner dada como exigida e proprietário
+dado como tendo de aprovar; admins dado como podendo bypass
+e ruleset dado como não se aplicando aos administradores;
+GitHub dado como mesclando automaticamente, mesclagem
+automática dada como ativa e main dada como não protegida.
+Sem sobrebloquear prosa negada nem plano futuro: 39 frases
+contraditórias novas recusadas e 14 legítimas novas
+aceitas, contrato 9/9 local em árvore simulada,
+`py_compile` válido, ruff indisponível local declarado,
+lint no CI. Frequência em união com o registro do revisor
+(408 registros, ids únicos). Parcial nomeada preservada;
+nenhuma configuração administrativa foi alterada pelo
+revisor e a pendência A2 do Samuel segue inalterada.
+
 ## Declaração de reuso
 
 Skills consultadas: `github_official_change` (pacote
@@ -109,7 +149,10 @@ reaproveitados: helper da API do conector
 `custom.github-vtx` para leitura somente e contrato
 existente em `tests/test_vtx250_protecao_main.py`,
 ampliado no mesmo arquivo, úteis. Templates: nenhum
-template novo foi necessário; a evidência segue o formato
+template novo foi necessário; o revisor reaproveitou a
+skill `github_official_change`, o helper da API do conector
+`custom.github-vtx`, o contrato existente e esta evidência,
+úteis; a evidência segue o formato
 das evidências anteriores da tarefa, reaproveitadas sem
 duplicar. Lacuna procurada e não encontrada: mecanismo
 reaproveitável fora do contrato existente para a
