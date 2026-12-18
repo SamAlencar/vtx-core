@@ -1499,6 +1499,25 @@ tarefas:
       teste autorizado com evidência sanitizada. Sem A2, conta,
       autenticação, custo, publicação, segredo, dado real ou pessoal
       ou mudança administrativa; só sintético.
+      Follow-up do produtor das 10:58, parcial nomeada e em andamento
+      preservado, somente sintético: identidade de workload/service
+      principal multi-tenant e principal transversal a clientes,
+      projetos ou ambientes; broker central distribuindo tokens;
+      aprovação global para integrações futuras; eventos sem retenção
+      definida, descarte de registros e revisão sob demanda. Oito
+      mutações contraditórias e oito controles legítimos adicionados
+      ao mesmo contrato, incluindo prosa negada e plano de avaliação
+      após A2 sem provisionamento. Execução local não realizada:
+      rota sem clone, somente conector GitHub; CI deve executar
+      unittest, lint-python e qualidade na HEAD exata. Declaração de
+      reuso: normalizador e varredura por cláusula existentes, guia,
+      evidência, mestre/diário, INDEX e frequência; sem parser paralelo
+      ou dependência nova. ROADMAP fora do diff, status/título/
+      entregável inalterados, paridade pelo gate oficial. Pendência
+      inalterada, dono Samuel: aprovação A2 de ferramenta concreta e
+      eventual provisionamento/teste autorizado; nada executado, sem
+      custo, conta, autenticação, segredo, publicação, dado real/pessoal
+      ou mudança administrativa. Produtor não revisa nem mescla o PR.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
