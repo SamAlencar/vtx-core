@@ -198,6 +198,34 @@ inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
 provisionamento/teste autorizado com evidência sanitizada — nada
 executado.
 
+Quinta correção do revisor independente (2026-12-18, rodada watchdog
+das 04:05, PR #754, só sintético, sobre a HEAD `a906867f` e a `main`
+`134368aa`, merge do PR #764): sincronização em união sem reversão
+(mestre só a linha VTX-292, diário uma entrada `em andamento`,
+frequência em união com ids únicos, arquivos da VTX-081 da `main`
+restaurados, ROADMAP fora do diff/paridade no gate qualidade). O
+bloqueio do revisor dedicado ChatGPT no comentário 7832785944, sobre
+a HEAD `bfad82cf`, foi conferido reconciliado na HEAD `a906867f`:
+negação delimitada ao segmento e registro de frequência do revisor
+em `pr_aberto`, sem antecipar veredito. Variantes do mesmo mecanismo
+fora dessa HEAD ainda escapavam: coordenação sem vírgula com sujeito
+novo ("nunca compartilhar a conta pessoal e a aprovação A2 é
+dispensável" — o sujeito novo começa dentro do padrão casado e o
+verbo vem depois dele, por isso a fronteira agora é procurada na
+cláusula inteira), conectivos adversativos (entretanto, todavia, no
+entanto, ao passo que, ao mesmo tempo, por outro lado) e "e
+também/além disso/igualmente/ainda", "bem como/assim como" e "já"
+com sujeito novo neutralizavam violação independente; no sentido
+oposto, "como também" com infinitivo sob proibição ("não só é
+proibido compartilhar, como também dispensar a aprovação")
+sobrebloqueava prosa negada legítima. Fechadas no mesmo contrato sem
+sobrebloquear infinitivo coordenado sob proibição (14 mutações
+novas recusadas, 6 frases legítimas novas aceitas; contrato 11/11
+local em árvore simulada, ruff indisponível local declarado, suíte
+completa no CI). Pendência nomeada inalterada, dono Samuel: aprovar
+ferramenta concreta (A2) e provisionamento/teste autorizado com
+evidência sanitizada — nada executado.
+
 ## Declaração de reuso
 
 Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
