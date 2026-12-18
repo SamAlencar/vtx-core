@@ -158,6 +158,30 @@ localmente; ruff indisponível local declarado, CI integral na HEAD
 final exata). Sincronização em união sem reversão sobre a main com o
 merges dos PRs #747/VTX-251, #750/VTX-300 e #748/VTX-154 e #749/VTX-172 (mestre e frequência).
 
+## Follow-up da revisão do PR #752 (2026-12-18)
+
+O PR #752 foi aprovado e mesclado como parcial nomeada (merge
+`5497da9786eec1424d5cffffa85ef08f44321c64`, veredito na HEAD exata
+`c7a65d7bee36fada3d7736dde9da60fcf486b603`, CI 22/22 verde). Na
+sondagem do revisor, só com sintético e fora da HEAD mesclada,
+liberavam atrás de aprovação anterior: qualificador entre parênteses
+com mais de 60 caracteres ou aninhado, `【final】`, separador fraco
+`?`/`!`/`~`/`…` e qualificador com `&`/`+`/`@`/apóstrofo; e
+dispensavam o aval delegado etiqueta sensível com pontuação, barra ou
+travessão entre as palavras, prefixo/sufixo com barra e letras
+math-bold/circled. Fechado no mesmo portão: conteúdo de colchetes até
+200 caracteres, `【】`/`『』`, fechamento solto, símbolos `&+@` como
+token do qualificador (até 32 tokens), apóstrofo dentro da palavra,
+separadores fracos `?!~…` só com valor de veredito na linha (prosa em
+pergunta não sobrebloqueia), pontuação da etiqueta virando espaço em
+vez de sumir e letras math-bold/circled normalizadas — sem
+sobrebloquear prosa, HEAD antiga nem etiqueta distinta
+(`precisa do Samuelzinho`, `não precisa do Samuel` inclusive com
+hífen, `imprecisa do Samuel`). Regressões nos mesmos dois testes (63
+no arquivo); declaração de reuso acima vale também para este
+follow-up (mesmos arquivos reaproveitados, nenhuma lacuna nova de
+reuso). Produtor do follow-up não revisa nem mescla; branch congelada.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma

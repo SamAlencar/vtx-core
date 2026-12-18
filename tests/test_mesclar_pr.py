@@ -1540,6 +1540,20 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito n.º 2: Mudanças necessárias",
             "Veredito {final}: Mudanças necessárias",
             "Veredito <final>: Mudanças necessárias",
+            # Follow-up da revisão do PR #752: parênteses longos ou
+            # aninhados, 【】, separador fraco ?!~… e qualificador com
+            # &/+/@/apóstrofo também não somem.
+            "Veredito (" + "palavra " * 12 + "final): Mudanças necessárias",
+            "Veredito ((final)): Mudanças necessárias",
+            "Veredito 【final】: Mudanças necessárias",
+            "Veredito final? Mudanças necessárias",
+            "Veredito final! Mudanças necessárias",
+            "Veredito final~ Mudanças necessárias",
+            "Veredito final… Mudanças necessárias",
+            "Veredito final & revisado: Mudanças necessárias",
+            "Veredito final + revisado: Mudanças necessárias",
+            "Veredito final @revisor: Mudanças necessárias",
+            "Veredito do revisor's final: Mudanças necessárias",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1558,6 +1572,7 @@ class TestMesclarPr(unittest.TestCase):
             "Veredito final do revisor independente: "
             "Mudanças necessárias (HEAD `0000000`)",
             "Veredito final, Mudanças necessárias (HEAD `0000000`)",
+            "Veredito final? O plano segue sem bloqueio.",
         ):
             with self.subTest(corpo=corpo), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1583,6 +1598,20 @@ class TestMesclarPr(unittest.TestCase):
             # Correção do revisor do PR #752: prefixo antes da frase
             # também não dispensa o aval.
             "urgente: precisa do Samuel",
+            # Follow-up da revisão do PR #752: pontuação/barra/
+            # travessão entre as palavras, prefixo/sufixo com barra e
+            # letras math-bold/circled também exigem o aval.
+            "precisa.do.Samuel",
+            "precisa/do/Samuel",
+            "precisa—do—Samuel",
+            "x/precisa do Samuel",
+            "precisa do Samuel/urgente",
+            "\U0001d429\U0001d42b\U0001d41e\U0001d41c\U0001d422"
+            "\U0001d42c\U0001d41a \U0001d41d\U0001d428 "
+            "\U0001d412\U0001d41a\U0001d426\U0001d42e\U0001d41e"
+            "\U0001d425",
+            "\u24df\u24e1\u24d4\u24d2\u24d8\u24e2\u24d0 "
+            "\u24d3\u24de \u24e2\u24d0\u24dc\u24e4\u24d4\u24db",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1601,6 +1630,8 @@ class TestMesclarPr(unittest.TestCase):
             "precisa do Samuelzinho",
             "não precisa do Samuel",
             "urgente: não precisa do Samuel",
+            "não-precisa do Samuel",
+            "imprecisa do Samuel",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)

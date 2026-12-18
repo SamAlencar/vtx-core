@@ -28,6 +28,9 @@
 # HTML e etiqueta fullwidth/tab/quebra/prefixo/sufixo também não
 # escondem (correção do revisor do PR #752: qualificador com mais de
 # oito tokens, n.º, chaves/ângulos e etiqueta com prefixo).
+# Follow-up da revisão do PR #752: qualificador aninhado/longo/【】/
+# ?!~…/&+@/apóstrofo e etiqueta com pontuação/barra/math-bold/circled
+# também não escondem nem dispensam.
 set -euo pipefail
 
 uso() {
@@ -62,7 +65,7 @@ printf '%s' "$meta" | jq -e '
 estado="$(printf '%s' "$meta" | jq -r '.state')"
 sha="$(printf '%s' "$meta" | jq -r '.headRefOid')"
 url="$(printf '%s' "$meta" | jq -r '.url')"
-sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\\x{e0001}\\x{e0020}-\\x{e007f}]"; "") | gsub("[\u0300-\u036f]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u00e0-\u00e5\u00c0-\u00c5\u0430\u03b1]"; "a") | gsub("[\u00e8-\u00eb\u00c8-\u00cb\u0435\u03b5]"; "e") | gsub("[\u00ec-\u00ef\u00cc-\u00cf]"; "i") | gsub("[\u00f2-\u00f6\u00d2-\u00d6\u043e\u03bf]"; "o") | gsub("[\u00f9-\u00fc\u00d9-\u00dc]"; "u") | gsub("[\u00e7\u00c7]"; "c") | gsub("[\uff21\uff41]"; "a") | gsub("[\uff23\uff43]"; "c") | gsub("[\uff24\uff44]"; "d") | gsub("[\uff25\uff45]"; "e") | gsub("[\uff29\uff49]"; "i") | gsub("[\uff2c\uff4c]"; "l") | gsub("[\uff2d\uff4d]"; "m") | gsub("[\uff2f\uff4f]"; "o") | gsub("[\uff30\uff50]"; "p") | gsub("[\uff32\uff52]"; "r") | gsub("[\uff33\uff53]"; "s") | gsub("[\uff35\uff55]"; "u") | ascii_downcase | gsub("[-_]"; " ") | gsub("[\t\r\n]"; " ") | gsub("[^a-z0-9 ]"; "") | gsub("\\s+"; " ") | gsub("^ | $";"")] | map(select(test("(^| )precisa do samuel( |$)") and (test("(^| )nao precisa do samuel( |$)") | not))) | if length > 0 then "sim" else "nao" end')"
+sensivel="$(printf '%s' "$meta" | jq -r '[.labels[].name | gsub("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0]"; "") | gsub("[\\x{e0001}\\x{e0020}-\\x{e007f}]"; "") | gsub("[\u0300-\u036f]"; "") | gsub("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"; " ") | gsub("[\u00e0-\u00e5\u00c0-\u00c5\u0430\u03b1]"; "a") | gsub("[\u00e8-\u00eb\u00c8-\u00cb\u0435\u03b5]"; "e") | gsub("[\u00ec-\u00ef\u00cc-\u00cf]"; "i") | gsub("[\u00f2-\u00f6\u00d2-\u00d6\u043e\u03bf]"; "o") | gsub("[\u00f9-\u00fc\u00d9-\u00dc]"; "u") | gsub("[\u00e7\u00c7]"; "c") | gsub("[\uff21\uff41]"; "a") | gsub("[\uff23\uff43]"; "c") | gsub("[\uff24\uff44]"; "d") | gsub("[\uff25\uff45]"; "e") | gsub("[\uff29\uff49]"; "i") | gsub("[\uff2c\uff4c]"; "l") | gsub("[\uff2d\uff4d]"; "m") | gsub("[\uff2f\uff4f]"; "o") | gsub("[\uff30\uff50]"; "p") | gsub("[\uff32\uff52]"; "r") | gsub("[\uff33\uff53]"; "s") | gsub("[\uff35\uff55]"; "u") | gsub("[\\x{1d41a}\\x{1d400}\\x{24d0}\\x{24b6}]"; "a") | gsub("[\\x{1d41c}\\x{1d402}\\x{24d2}\\x{24b8}]"; "c") | gsub("[\\x{1d41d}\\x{1d403}\\x{24d3}\\x{24b9}]"; "d") | gsub("[\\x{1d41e}\\x{1d404}\\x{24d4}\\x{24ba}]"; "e") | gsub("[\\x{1d422}\\x{1d408}\\x{24d8}\\x{24be}]"; "i") | gsub("[\\x{1d425}\\x{1d40b}\\x{24db}\\x{24c1}]"; "l") | gsub("[\\x{1d426}\\x{1d40c}\\x{24dc}\\x{24c2}]"; "m") | gsub("[\\x{1d428}\\x{1d40e}\\x{24de}\\x{24c4}]"; "o") | gsub("[\\x{1d429}\\x{1d40f}\\x{24df}\\x{24c5}]"; "p") | gsub("[\\x{1d42b}\\x{1d411}\\x{24e1}\\x{24c7}]"; "r") | gsub("[\\x{1d42c}\\x{1d412}\\x{24e2}\\x{24c8}]"; "s") | gsub("[\\x{1d42e}\\x{1d414}\\x{24e4}\\x{24ca}]"; "u") | ascii_downcase | gsub("[-_]"; " ") | gsub("[\t\r\n]"; " ") | gsub("[^a-z0-9 ]"; " ") | gsub("\\s+"; " ") | gsub("^ | $";"")] | map(select(test("(^| )precisa do samuel( |$)") and (test("(^| )nao precisa do samuel( |$)") | not))) | if length > 0 then "sim" else "nao" end')"
 base="$(printf '%s' "$meta" | jq -r '.baseRefName // empty')"
 rascunho="$(printf '%s' "$meta" | jq -r '.isDraft // false')"
 autor="$(printf '%s' "$meta" | jq -r '.author.login // empty')"
@@ -280,16 +283,18 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
         | ($depois | split("\n")) as $linhas
         | (($linhas[0]
              | capture("^\\s*(?:s\\b)?[ \\t]*"
-                       + "(?:[ \\t]*(?:\\([^)\\n]{0,60}\\)|\\[[^\\]\\n]{0,60}\\]"
-                       + "|[«‹][^»›\\n]{0,60}[»›]"
-                       + "|\\{[^}\\n]{0,60}\\}|<[^>\\n]{0,60}>"
+                       + "(?:[ \\t]*(?:\\([^)\\n]{0,200}\\)|\\[[^\\]\\n]{0,200}\\]"
+                       + "|[«‹][^»›\\n]{0,200}[»›]"
+                       + "|\\{[^}\\n]{0,200}\\}|<[^>\\n]{0,200}>"
+                       + "|【[^】\\n]{0,200}】|『[^』\\n]{0,200}』"
+                       + "|[)\\]}>»›】』]|[&+@]+"
                        + "|\\*\\*|__|\\*|_|<\\/strong>|<\\/b>|<\\/em>|<\\/i>"
-                       + "|[A-Za-zÀ-ÿ0-9ºª]+(?:[/._-][A-Za-zÀ-ÿ0-9ºª]+)*)){0,16}"
-                       + "[ \\t]*(?<sep>[:=;.|>,-])"
+                       + "|[A-Za-zÀ-ÿ0-9ºª]+(?:[/._\u0027’-][A-Za-zÀ-ÿ0-9ºª]+)*)){0,32}"
+                       + "[ \\t]*(?<sep>[:=;.|>,?!~…-])"
                        + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
                        + "(?<linha>.*)$")?)
             // ($linhas[0]
-                | capture("^\\s*(?<sep>[:=;.|>,-]?)"
+                | capture("^\\s*(?<sep>[:=;.|>,?!~…-]?)"
                           + "[ \\t]*(?:\\*\\*|__|<strong>|<b>)?[ \\t]*"
                           + "(?<linha>.*)$")?)
             // {sep: "", linha: ""}) as $cabeca
@@ -299,7 +304,7 @@ veredito_e_revisor="$(printf '%s' "$comentarios" | jq -r --arg sha "$sha" \
                   | select(gsub("^\\s+|\\s+$"; "") != "")] | .[0] // "")
            else $cabeca.linha end) as $linha
         | select((($cabeca.sep != "")
-                  and ((($cabeca.sep | test("[.,]")) | not)
+                  and ((($cabeca.sep | test("[.,…~?!]")) | not)
                        or ($linha
                            | test("(?i)^[.\\s]*(aprovado|reprovado|mudanças|bloqueado|negado|recusado|pendente)\\b"))))
                  or ($linha | test("(?i)^(aprovado|reprovado|mudanças|bloqueado|negado|recusado|pendente)\\b")))

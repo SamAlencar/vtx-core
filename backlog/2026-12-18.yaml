@@ -65,3 +65,12 @@ tarefas:
       prefixo fechados no mesmo portão sem sobrebloquear prosa nem
       etiqueta distinta; sincronização em união sobre a main do
       merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
+      Follow-up da revisão do PR #752 (mesclado, merge 5497da97):
+      qualificador aninhado/longo/【】/?!~…/&+@/apóstrofo escondia o
+      bloqueio e etiqueta com pontuação/barra/math-bold/circled
+      dispensava o aval, reproduzidos só com sintético fora da HEAD
+      mesclada e fechados no mesmo portão sem sobrebloquear prosa,
+      HEAD antiga nem etiqueta distinta; evidência atualizada,
+      frequência do revisor registrada, ROADMAP sem mudança de
+      status/título/entregável. Pendência nomeada e dono Samuel
+      inalterados; produtor do follow-up não revisa nem mescla.
