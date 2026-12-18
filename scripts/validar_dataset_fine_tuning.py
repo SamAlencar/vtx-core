@@ -184,27 +184,96 @@ SUBSTRINGS_CHAVE_PROIBIDA = (
     "dependente", "conjuge", "contato",
 )
 
+# Letra solta entre grupos (follow-up do PR #769): uma unica letra
+# qualquer (caixa, acento ou alfabeto) entre os grupos, com espaco
+# ou pontuacao em volta, tambem esconde o agrupamento, ex.
+# 123a456a789a00. Nao e ditado nem simbolo, mas e o mesmo mecanismo
+# de separador entre grupos. Palavra inteira ou duas letras entre
+# grupos nao entra: unidade e prosa legitimas (mm, de, por) nao
+# podem virar separador.
+_LETRA_SOLTA = r"[^\W\d_]"
+_SEP_LETRA = (
+    r"(?:\s*(?:[^\w]|_)*\s*" + _LETRA_SOLTA
+    + r"\s*(?:[^\w]|_)*\s*)"
+)
+# Ponto/virgula colados na letra solta (01310.a100, 4111,a1111)
+# tambem sao separador: a exclusao de ponto/virgula vale so para o
+# separador de simbolo sem letra, que preserva medida e lista
+# legitimas (01310,100 mm; 4111, 1111, ...). Com a letra presente,
+# nao ha medida nem lista a preservar.
+_SEP_LETRA_NUM = _SEP_LETRA
+_SEP_LETRA_CEP = _SEP_LETRA
+# IP/coordenada tem tamanho de dimensao: o x de dimensao entre
+# grupos (100x200x300x400) continua legitimo, outra letra solta
+# nao.
+_SEP_LETRA_DIMENSAO = (
+    r"(?:\s*(?:[^\w]|_)*\s*(?![xX])" + _LETRA_SOLTA
+    + r"\s*(?:[^\w]|_)*\s*)"
+)
+# Letra solta colada na borda do agrupamento (a123a456a789a00,
+# 12345678900a) tambem esconde a fronteira: uma unica letra colada
+# antes ou depois, sem outra letra/digito em volta, nao anonimiza.
+# Codigo com duas ou mais letras coladas nao entra.
+_BORDA_LETRA_ANTES = r"(?<!\w)(?:" + _LETRA_SOLTA + r")?"
+_BORDA_LETRA_DEPOIS = r"(?:" + _LETRA_SOLTA + r"(?!\w)|(?!\w))"
 # Separador entre grupos de CPF/CNPJ: qualquer sequencia sem letra
-# nem digito (pontuacao ou simbolo, repetida sem teto), ou ditado
+# nem digito (pontuacao ou simbolo, repetida sem teto), ditado
 # entre os grupos (ponto/traco/barra/virgula e demais nomes de
 # simbolo, maiusculas inclusive, com pontuacao em volta ou o x de
-# dimensao). Classe estreita de pontuacao era a brecha: simbolo ou
-# ditado fora dela escondia o documento.
+# dimensao) ou uma letra solta qualquer. Classe estreita de
+# pontuacao era a brecha: simbolo, ditado ou letra fora dela
+# escondia o documento.
 _SEP_GRUPO = (
     r"(?:(?:[^\w]|_)+"
     r"|\s*(?:[^\w]|_)*\s*(?i:ponto\s+e\s+v[ií]rgula|dois\s+pontos"
     r"|ponto|tra[cç]o|h[ií]fen|barra|v[ií]rgula|asterisco|cerquilha"
     r"|arroba|underline|espa[cç]o|igual|mais|vezes|x)"
-    r"\s*(?:[^\w]|_)*\s*)"
+    r"\s*(?:[^\w]|_)*\s*"
+    r"|" + _SEP_LETRA + r")"
 )
 # Separador alternativo dos demais agrupamentos numericos: a classe
 # estreita de simbolos tambem escondia CEP/cartao/telefone/IP/
 # coordenada quando o separador era outro simbolo (%, =, +, ~, ^,
-# !, ?, $, euro, estrela, bullet e afins). Vale qualquer sequencia
-# sem letra nem digito, sem virgula (lista/medida legitima); o CEP
-# tambem sem ponto (medida legitima 12345.678 mm).
-_SEP_NUM = r"(?:[^\w,]|_)+"
-_SEP_CEP = r"(?:[^\w.,]|_)+"
+# !, ?, $, euro, estrela, bullet e afins) ou uma letra solta. Vale
+# qualquer sequencia sem letra nem digito, sem virgula
+# (lista/medida legitima), ou a letra solta; o CEP tambem sem
+# ponto (medida legitima 12345.678 mm).
+_SEP_NUM = r"(?:(?:[^\w,]|_)+|" + _SEP_LETRA_NUM + r")"
+_SEP_CEP = r"(?:(?:[^\w.,]|_)+|" + _SEP_LETRA_CEP + r")"
+_SEP_DIMENSAO = r"(?:(?:[^\w]|_)+|" + _SEP_LETRA_DIMENSAO + r")"
+# Mistura colada de x com outra letra ou simbolo entre os grupos de
+# IP (192x168a10a25, 192.168x10.25) tambem esconde o agrupamento: o
+# x so e dimensao legitima quando todos os separadores sao x. A
+# mistura vale colada e sem virgula/ponto e virgula, para lista e
+# faixa de dimensoes legitimas (100x200, 300x400; 100x200 e 300x400)
+# nao sobrebloquearem.
+_SEP_DIM_JUNTO_NAO_X = (
+    r"(?:(?:[^\w\s,;]|_)+"
+    r"|(?:[^\w\s,;]|_)*(?![xX])" + _LETRA_SOLTA
+    + r"(?:[^\w\s,;]|_)*)"
+)
+_SEP_DIM_JUNTO = (
+    r"(?:(?:[^\w\s,;]|_)+"
+    r"|(?:[^\w\s,;]|_)*" + _LETRA_SOLTA
+    + r"(?:[^\w\s,;]|_)*)"
+)
+# Mistura espacada de x com outra letra ou simbolo em IP
+# (192 x 168 a 10 a 25, 192.168 x 10.25) tambem esconde o
+# agrupamento. Exige ao menos dois separadores que nao sao x e
+# nenhum separador com virgula/ponto e virgula, para faixa e lista
+# de dimensoes legitimas (100 x 200 a 300 x 400 mm, 100 x 200 e
+# 300 x 400 mm, 100 x 200, 300 x 400 mm) nao sobrebloquearem: nelas
+# so um separador nao e x, ou o separador de lista tem virgula.
+_SEP_DIM_MISTO_NAO_X = (
+    r"(?:(?:[^\w,;]|_)+"
+    r"|\s*(?:[^\w,;]|_)*\s*(?![xX])" + _LETRA_SOLTA
+    + r"\s*(?:[^\w,;]|_)*\s*)"
+)
+_SEP_DIM_MISTO = (
+    r"(?:(?:[^\w,;]|_)+"
+    r"|\s*(?:[^\w,;]|_)*\s*" + _LETRA_SOLTA
+    + r"\s*(?:[^\w,;]|_)*\s*)"
+)
 # Dominio/e-mail: simbolo no lugar do ponto, sem espaco nem
 # pontuacao de frase (virgula/ponto e virgula/dois-pontos em prosa
 # nao viram dominio).
@@ -229,16 +298,17 @@ PADROES_IDENTIFICADOR = (
     (
         "cpf_formatado",
         re.compile(
-            r"\b\d{3}" + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO
-            + r"\d{3}" + _SEP_GRUPO + r"\d{2}\b"
+            _BORDA_LETRA_ANTES + r"\d{3}" + _SEP_GRUPO + r"\d{3}"
+            + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO + r"\d{2}"
+            + _BORDA_LETRA_DEPOIS
         ),
     ),
     (
         "cnpj_formatado",
         re.compile(
-            r"\b\d{2}" + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO
-            + r"\d{3}" + _SEP_GRUPO + r"\d{4}" + _SEP_GRUPO
-            + r"\d{2}\b"
+            _BORDA_LETRA_ANTES + r"\d{2}" + _SEP_GRUPO + r"\d{3}"
+            + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO + r"\d{4}"
+            + _SEP_GRUPO + r"\d{2}" + _BORDA_LETRA_DEPOIS
         ),
     ),
     ("telefone", re.compile(
@@ -261,19 +331,64 @@ PADROES_IDENTIFICADOR = (
             re.IGNORECASE,
         ),
     ),
-    ("ip", re.compile(r"\b(?:\d{1,3}(?:[^\w]|_)+){3}\d{1,3}\b")),
+    (
+        "ip",
+        re.compile(
+            r"\b(?:\d{1,3}" + _SEP_DIMENSAO + r"){3}\d{1,3}\b"
+            r"|\b\d{1,3}(?:"
+            + _SEP_DIM_JUNTO_NAO_X + r"\d{1,3}" + _SEP_DIM_JUNTO
+            + r"\d{1,3}" + _SEP_DIM_JUNTO
+            + r"|" + _SEP_DIM_JUNTO + r"\d{1,3}"
+            + _SEP_DIM_JUNTO_NAO_X + r"\d{1,3}" + _SEP_DIM_JUNTO
+            + r"|" + _SEP_DIM_JUNTO + r"\d{1,3}" + _SEP_DIM_JUNTO
+            + r"\d{1,3}" + _SEP_DIM_JUNTO_NAO_X
+            + r")\d{1,3}\b"
+            r"|\b\d{1,3}(?:"
+            + _SEP_DIM_MISTO_NAO_X + r"\d{1,3}"
+            + _SEP_DIM_MISTO_NAO_X + r"\d{1,3}" + _SEP_DIM_MISTO
+            + r"|" + _SEP_DIM_MISTO_NAO_X + r"\d{1,3}" + _SEP_DIM_MISTO
+            + r"\d{1,3}" + _SEP_DIM_MISTO_NAO_X
+            + r"|" + _SEP_DIM_MISTO + r"\d{1,3}"
+            + _SEP_DIM_MISTO_NAO_X + r"\d{1,3}"
+            + _SEP_DIM_MISTO_NAO_X
+            + r")\d{1,3}\b"
+        ),
+    ),
     (
         "coordenada",
-        re.compile(r"-?\d{1,2}(?:[^\w]|_)+\d{4,}"
-                   r"(?:[^\w]|_)+-?\d{1,3}(?:[^\w]|_)+\d{4,}"),
+        re.compile(
+            r"-?\d{1,2}" + _SEP_DIMENSAO + r"\d{4,}"
+            + _SEP_DIMENSAO + r"-?\d{1,3}" + _SEP_DIMENSAO
+            + r"\d{4,}"
+            r"|-?\d{1,2}(?:"
+            + _SEP_DIMENSAO + r"\d{4,}" + _SEP_DIMENSAO
+            + r"-?\d{1,3}" + _SEP_LETRA
+            + r"|" + _SEP_LETRA + r"\d{4,}" + _SEP_DIMENSAO
+            + r"-?\d{1,3}" + _SEP_DIMENSAO
+            + r")\d{4,}"
+            # x nos dois separadores internos tambem e coordenada
+            # (-22x123456 -47x123456, espacado inclusive): par com
+            # sinal e grupos de 4+ digitos nao e dimensao legitima.
+            + r"|-?\d{1,2}" + _SEP_LETRA + r"\d{4,}"
+            + _SEP_DIMENSAO + r"-?\d{1,3}" + _SEP_LETRA
+            + r"\d{4,}"
+        ),
     ),
-    ("documento_sem_formato", re.compile(r"\b\d{11,14}\b")),
+    (
+        "documento_sem_formato",
+        re.compile(
+            _BORDA_LETRA_ANTES + r"\d{11,14}" + _BORDA_LETRA_DEPOIS
+        ),
+    ),
     (
         "cartao",
         re.compile(
-            r"\b\d{4}(?:" + _SEP_NUM + r"\d{4}){3}\b"
-            r"|\b\d{4}" + _SEP_NUM + r"\d{6}" + _SEP_NUM + r"\d{5}\b"
-            r"|\b\d{15,19}\b"
+            _BORDA_LETRA_ANTES + r"\d{4}(?:" + _SEP_NUM
+            + r"\d{4}){3}" + _BORDA_LETRA_DEPOIS
+            + r"|" + _BORDA_LETRA_ANTES + r"\d{4}" + _SEP_NUM
+            + r"\d{6}" + _SEP_NUM + r"\d{5}" + _BORDA_LETRA_DEPOIS
+            + r"|" + _BORDA_LETRA_ANTES + r"\d{15,19}"
+            + _BORDA_LETRA_DEPOIS
         ),
     ),
     (
@@ -287,7 +402,13 @@ PADROES_IDENTIFICADOR = (
         ),
     ),
     ("global_id_ifc", re.compile(r"\b[0-9A-Za-z_$]{22}\b")),
-    ("cep", re.compile(r"\b\d{5}" + _SEP_CEP + r"\d{3}\b")),
+    (
+        "cep",
+        re.compile(
+            _BORDA_LETRA_ANTES + r"\d{5}" + _SEP_CEP + r"\d{3}"
+            + _BORDA_LETRA_DEPOIS
+        ),
+    ),
     # Segredo colado no pedido/parametro tambem nao entra no dataset.
     (
         "jwt",
@@ -413,6 +534,17 @@ def _nome_identificador(valor):
 def _varrer_texto(valor, caminho, erros):
     # NFKC dobra largura cheia (arroba cheia vira @) e largura zero
     # nao esconde o identificador da varredura.
+    # Glifo unico que o NFKC expande para duas ou mais letras
+    # (numeral romano, ligadura, unidade em um so caractere) entre
+    # grupos e letra solta visual, nao palavra: vira uma letra so
+    # antes da normalizacao, sem tocar palavra/duas letras digitadas.
+    valor = "".join(
+        "a"
+        if len(unicodedata.normalize("NFKC", caractere)) > 1
+        and unicodedata.normalize("NFKC", caractere).isalpha()
+        else caractere
+        for caractere in valor
+    )
     normalizado = unicodedata.normalize("NFKC", valor)
     # Todo caractere de formato (Cf: largura zero, word joiner, soft
     # hyphen, separador invisivel) e seletor de variacao sai da
