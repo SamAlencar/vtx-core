@@ -27,7 +27,15 @@ resolução e passava. A conferência agora caminha os componentes
 como escritos, sem resolver antes: qualquer segmento link
 simbólico no caminho do link — diretório, arquivo final ou antes de
 um ``..`` — falha fechado, assim como alvo percent-encoded, com
-fragmento/consulta ou arquivo com mais de um nome (hardlink).
+fragmento/consulta ou arquivo com mais de um nome (hardlink). A
+revisão independente fechou as grafias que escondiam o alvo da
+conferência: texto com colchete escapado ou aninhado, definição de
+referência em citação/lista ou com tabulação/quebra antes do
+destino e HTML além de ``a``/``img`` (``iframe``, ``srcset``,
+``form`` e afins). O revisor do follow-up fechou ainda ``>``
+dentro de atributo entre aspas, atributos de destino menos
+comuns, meta refresh e definição indentada em continuação de
+lista ou com tabulação após marcador/citação.
 """
 from __future__ import annotations
 
@@ -166,10 +174,32 @@ _SENSIVEIS = tuple(
         r"\b[\x22\x27]?\s*[:=]\s*\S+",
     )
 )
-_LINK = re.compile(r"!?\[[^\]]*\]\(([^)]*)\)")
-_LINK_REFERENCIA = re.compile(r"(?m)^[ ]{0,3}\[[^\]]+\]:[ ]*(\S+)")
+
+# Destino de link inline é conferido onde quer que ``](`` apareça:
+# texto com colchete escapado ou aninhado (``[a\]b](alvo)``,
+# ``[a [b] c](alvo)``) é link válido para o renderizador e não pode
+# esconder o alvo da conferência.
+_LINK = re.compile(r"\]\(([^)]*)\)")
+# Definição de referência falha fechada em qualquer grafia que o
+# renderizador aceita: citação, item de lista, tabulação ou quebra
+# de linha antes do destino e colchete escapado no rótulo. Nota de
+# rodapé (``[^1]:``) não é link e segue permitida.
+_LINK_REFERENCIA = re.compile(
+    r"(?m)^[ ]*(?:>[ \t]?)*(?:[-*+][ \t]+|[0-9]+[.)][ \t]+)?"
+    r"\[(?!\^)(?:\\.|[^\]])+\]:[ \t]*(?:\r?\n[ \t]*)?\S+"
+)
+# Atributo entre aspas pode conter ``>`` sem fechar a tag
+# (``<a title=">" href=...>``); o destino depois dele não pode
+# escapar. Atributos de destino menos comuns e meta refresh
+# também falham fechado.
 _LINK_HTML = re.compile(
-    r"<\s*(?:a|img)\b[^>]*\b(?:href|src)\s*=", re.IGNORECASE
+    r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
+    r"|background|longdesc|ping|codebase|archive|classid|code"
+    r"|manifest|profile|dynsrc|lowsrc|usemap|srcdoc|icon)\s*="
+    r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
+    r"\bhttp-equiv\s*=\s*[\"']?\s*refresh\b",
+    re.IGNORECASE,
 )
 _AUTOLINK = re.compile(r"<[a-z][a-z0-9+.-]*:[^>\s]+>", re.IGNORECASE)
 
@@ -352,6 +382,8 @@ def _validar_links(texto: str, base: Path, raiz: Path) -> None:
     """
     if _LINK_HTML.search(texto) or _AUTOLINK.search(texto):
         raise ValueError("link HTML ou autolink fora do contrato")
+    if _LINK_REFERENCIA.search(texto):
+        raise ValueError("link por referência fora do contrato")
     alvos: list[str] = []
     for conteudo in _LINK.findall(texto):
         partes = conteudo.split()
@@ -360,7 +392,6 @@ def _validar_links(texto: str, base: Path, raiz: Path) -> None:
                 f"link com título ou vazio fora do contrato: {conteudo}"
             )
         alvos.append(partes[0].strip("<>"))
-    alvos.extend(_LINK_REFERENCIA.findall(texto))
     try:
         pilha_base = list(base.relative_to(raiz).parts)
     except ValueError:
@@ -602,11 +633,39 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             "[ausente](nao-existe.md)\n",
             '[fora](../fora.md "titulo")\n',
             "[fora][ref]\n\n[ref]: ../fora.md\n",
+            "[fora][ref]\n\n[ref]:\t../fora.md\n",
+            "[fora][ref]\n\n[ref]:\n  ../fora.md\n",
+            "> [fora][ref]\n>\n> [ref]: ../fora.md\n",
+            "- [ref]: ../fora.md\n\n[fora][ref]\n",
+            "[a\\]b](../fora.md)\n",
+            "[a [b] c](../fora.md)\n",
             '<a href="../fora.md">fora</a>\n',
+            '<iframe src="../fora.md"></iframe>\n',
+            '<img srcset="../fora.md">\n',
+            '<form action="../fora.md"></form>\n',
+            '<a title=">" href="../fora.md">fora</a>\n',
+            "<img alt='a>b' src='../fora.md'>\n",
+            '<area ping="../fora.md">\n',
+            '<object codebase="../fora/">\n',
+            '<html manifest="../fora.appcache">\n',
+            '<img dynsrc="../fora.md">\n',
+            '<meta http-equiv="refresh" '
+            'content="0;url=../fora.md">\n',
+            "-\t[ref]: ../fora.md\n\n[fora][ref]\n",
+            ">\t[ref]: ../fora.md\n",
+            "- item\n\n    [ref]: ../fora.md\n\n[fora][ref]\n",
             "<ftp://exemplo.invalid/x>\n",
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
+        for texto_sintetico in (
+            "<details><summary>x</summary>texto</details>\n",
+            '<details title="href=exemplo">texto</details>\n',
+            "[^1]: nota de rodapé\n",
+            "- [ ] tarefa\n",
+            "prosa com [colchetes] sem link\n",
+        ):
+            _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (
             "[codificado](%2e%2e/fora.md)\n",
             "[fragmento](README.md#secao)\n",
