@@ -186,3 +186,38 @@ Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
 real e decisão continuar/pivotar antes de cliente ou repositório
 real. Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa; só sintético.
+
+## Revisão corretora pós-PR #29 e follow-up PR #30
+
+Sondagem só com sintético sobre a `main` do `vtx-acompanhamento`
+pós-PR #29 (`5f432bea4e5b8d9067b5b605eae1eb52b10d58f9`) reproduziu
+variantes do mesmo mecanismo fora da HEAD mesclada: domínio com
+ponto final de outro alfabeto entre letras (siríaco U+0701/U+0702,
+hebraico U+05C3, armênio U+0589, birmanês U+104B, etíope U+1362,
+mongol U+1803, ponto elevado U+2E33, separador decimal árabe
+U+066B, ponto final árabe U+06D4, vai U+A60E, ponto médio de
+separação U+2E31), contato com a circulado (U+24D0)/parentesado
+(U+249C) de rótulo único e apelido com homóglifo cherokee
+(U+13AA)/grego upsilon (U+03C5) duplicando o comum. Fechadas no
+mesmo gerador sem sobrebloquear vírgula espaçada (`Aurora, Sul`),
+apelido com versão, `Projeto Arroba` nem enumeração
+`Projeto (a) Sul`, em follow-up nomeado no `vtx-acompanhamento`
+PR #30, HEAD `4c8f132dedafc3db16bc54fff4a91512957563d4`, CI 2/2
+verde nessa HEAD exata, aguardando revisão independente (produtor
+do follow-up não revisa nem mescla o próprio PR).
+
+Este PR sincronizado em união sem reversão sobre a main
+`c73e69ee980ff939655751236f98eaf789fcec2f` (merge do PR #751):
+mestre só a nota da VTX-097 sobre a main nova, diário uma entrada
+`em andamento`, frequência em união (301 registros, ids únicos,
+incluindo registro deste revisor) e arquivos da main pós-#751 sem
+reversão; ROADMAP fora do diff (status e dependência não mudam,
+paridade no gate qualidade). Reuso: mesmo gerador do
+`vtx-acompanhamento`, fixture sintética, biblioteca canônica
+`backlog_lib`, evidência/INDEX e workflows existentes; nenhum
+serviço, dependência ou dado novo. Ruff indisponível local
+declarado; o CI integral na HEAD final exata é a evidência.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
+real e decisão continuar/pivotar antes de cliente ou repositório
+real. Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa; só sintético.
