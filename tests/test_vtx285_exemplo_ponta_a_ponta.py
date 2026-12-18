@@ -1,22 +1,91 @@
 """Contrato da VTX-285: walkthrough reproduzível, contagem e parcial honesta.
 
 O exemplo sintético da evidência prova as regras de contagem (tempos
-separados somando o ciclo; aprovações por ato). A execução real nos
-editores do Samuel (VTX-279) segue pendente: este teste falha se alguém
-marcar o aceite completo sem essa evidência.
+separados somando o ciclo; aprovações só por ato válido com tipo, quem,
+o_que e quando — merge não conta). A execução real nos editores do
+Samuel (VTX-279) segue pendente: este teste falha se alguém marcar o
+aceite completo sem essa evidência.
 """
 
 import re
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "knowledge/engenharia/golden-paths.md"
 EVIDENCIA = ROOT / "docs/evidencias/vtx-285-exemplo-ponta-a-ponta-2026-12-17.md"
+EVIDENCIA_CONTAGEM = (
+    ROOT / "docs/evidencias/vtx-285-contagem-aprovacoes-2026-12-17.md"
+)
+
+TIPOS_APROVACAO = {"cartao_aprovado", "veredito_revisao", "decisao_registrada"}
+IDENTIDADE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
 def ler(caminho):
     return caminho.read_text(encoding="utf-8")
+
+
+def validar_atos(atos, produtor):
+    """Contagem fail-closed: só ato válido conta; inválido levanta.
+
+    Merge (inclusive merged=true), CI verde, comentário do autor e
+    silêncio não são tipos permitidos. Veredito exige identidade
+    diferente da do produtor; instante exige ISO 8601 em UTC.
+    """
+    if not atos:
+        raise ValueError("sem atos de aprovação")
+    if not produtor or not IDENTIDADE.match(produtor):
+        raise ValueError("produtor sem identidade válida")
+    instantes = []
+    for ato in atos:
+        if set(ato) != {"tipo", "quem", "o_que", "quando"}:
+            raise ValueError(f"ato com campos inválidos: {sorted(ato)}")
+        if ato["tipo"] not in TIPOS_APROVACAO:
+            raise ValueError(f"tipo não conta como aprovação: {ato['tipo']}")
+        if not IDENTIDADE.match(ato["quem"]):
+            raise ValueError("ato sem identidade válida")
+        if ato["tipo"] == "veredito_revisao" and ato["quem"] == produtor:
+            raise ValueError("veredito do próprio produtor não conta")
+        if not ato["o_que"].strip():
+            raise ValueError("ato sem o_que")
+        try:
+            instante = datetime.fromisoformat(
+                ato["quando"].replace("Z", "+00:00")
+            )
+        except ValueError as erro:
+            raise ValueError("quando não é instante ISO 8601") from erro
+        deslocamento = instante.utcoffset()
+        if instante.tzinfo is None or deslocamento != timezone.utc.utcoffset(
+            instante
+        ):
+            raise ValueError("quando precisa estar em UTC")
+        instantes.append(instante)
+    if instantes != sorted(instantes):
+        raise ValueError("atos fora de ordem cronológica")
+    return len(atos)
+
+
+def extrair_atos(corpo):
+    atos = []
+    for bloco in re.findall(
+        r"^      - tipo: (\S+)\n"
+        r"        quem: (\S+)\n"
+        r"        o_que: (.+)\n"
+        r"        quando: (\S+)$",
+        corpo,
+        re.MULTILINE,
+    ):
+        atos.append(
+            {
+                "tipo": bloco[0],
+                "quem": bloco[1],
+                "o_que": bloco[2],
+                "quando": bloco[3],
+            }
+        )
+    return atos
 
 
 class TestVTX285(unittest.TestCase):
@@ -43,22 +112,40 @@ class TestVTX285(unittest.TestCase):
             "não mede esforço nem tempo de editor",
             "Aprovações contadas por ato",
             "silêncio",
-            "não contam como aprovação",
+            "não entram na contagem",
+            "`cartao_aprovado`, `veredito_revisao` e `decisao_registrada`",
+            "Merge",
+            "nunca aprovação",
         ):
             self.assertIn(trecho, texto)
 
-    def test_exemplo_sintetico_fecha_as_somas(self):
+    def test_exemplo_sintetico_fecha_as_somas_e_conta_so_ato_valido(self):
         texto = ler(EVIDENCIA)
-        blocos = re.findall(r"editor: (\S+)\n(.*?)(?=\n  - editor:|\n```)",
-                            texto, re.DOTALL)
-        self.assertEqual([b[0] for b in blocos],
-                         ["cursor-sintetico", "vscode-sintetico"])
+        self.assertNotIn("merge confirmado merged=true", texto)
+        blocos = re.findall(
+            r"editor: (\S+)\n(.*?)(?=\n  - editor:|\n```)",
+            texto,
+            re.DOTALL,
+        )
+        self.assertEqual(
+            [b[0] for b in blocos], ["cursor-sintetico", "vscode-sintetico"]
+        )
         for editor, corpo in blocos:
             with self.subTest(editor=editor):
                 numeros = {
                     chave: int(valor)
                     for chave, valor in re.findall(r"(\w+_min): (\d+)", corpo)
                 }
+                self.assertEqual(
+                    set(numeros),
+                    {
+                        "ativo_min",
+                        "espera_humana_min",
+                        "espera_ci_min",
+                        "revisao_min",
+                        "ciclo_pr_min",
+                    },
+                )
                 partes = sum(
                     numeros[chave]
                     for chave in (
@@ -69,8 +156,56 @@ class TestVTX285(unittest.TestCase):
                     )
                 )
                 self.assertEqual(partes, numeros["ciclo_pr_min"])
-                atos = re.findall(r"^      - ", corpo, re.MULTILINE)
-                self.assertEqual(len(atos), 2)
+                produtor = re.search(r"produtor: (\S+)", corpo).group(1)
+                contadas = int(
+                    re.search(r"aprovacoes_contadas: (\d+)", corpo).group(1)
+                )
+                atos = extrair_atos(corpo)
+                # Nenhuma linha de ato solta fora do formato estruturado.
+                self.assertEqual(corpo.count("      - "), len(atos))
+                self.assertEqual(validar_atos(atos, produtor), contadas)
+                self.assertEqual(contadas, 2)
+
+    def test_contagem_recusa_merge_silencio_e_ato_incompleto(self):
+        valido = {
+            "tipo": "veredito_revisao",
+            "quem": "agente-revisor-sintetico",
+            "o_que": "veredito na HEAD final sintetica",
+            "quando": "2026-12-17T12:28:00Z",
+        }
+        self.assertEqual(
+            validar_atos([valido], "agente-produtor-sintetico"), 1
+        )
+        mutacoes = [
+            {**valido, "tipo": "merge_confirmado"},
+            {**valido, "tipo": "merged_true"},
+            {**valido, "tipo": "ci_verde"},
+            {**valido, "tipo": "comentario_do_autor"},
+            {**valido, "tipo": "silencio"},
+            {**valido, "quem": "agente-produtor-sintetico"},
+            {**valido, "quem": ""},
+            {**valido, "quem": "Revisor Sem Identidade"},
+            {**valido, "o_que": "  "},
+            {**valido, "quando": "ontem"},
+            {**valido, "quando": "2026-12-17T12:28:00"},
+            {**valido, "quando": "2026-12-17T09:28:00-03:00"},
+            {chave: valor for chave, valor in valido.items() if chave != "quem"},
+            {**valido, "extra": "campo a mais"},
+        ]
+        for mutacao in mutacoes:
+            with self.subTest(mutacao=mutacao):
+                with self.assertRaises(ValueError):
+                    validar_atos([mutacao], "agente-produtor-sintetico")
+        with self.assertRaises(ValueError):
+            validar_atos([], "agente-produtor-sintetico")
+        with self.assertRaises(ValueError):
+            validar_atos(
+                [
+                    valido,
+                    {**valido, "quando": "2026-12-17T12:00:00Z"},
+                ],
+                "agente-produtor-sintetico",
+            )
 
     def test_parcial_nomeada_sem_aceite_fabricado(self):
         golden = ler(GOLDEN)
@@ -83,22 +218,27 @@ class TestVTX285(unittest.TestCase):
             "- [ ] Walkthrough executado nos dois editores reais",
         ):
             self.assertIn(pendente, golden)
-        evidencia = ler(EVIDENCIA)
-        self.assertIn("parcial nomeada, não", evidencia)
-        self.assertIn("dono Samuel, piloto VTX-279", evidencia)
-        self.assertIn("Declaração de reuso", evidencia)
-        self.assertIn("não é evidência real", evidencia)
+        for caminho in (EVIDENCIA, EVIDENCIA_CONTAGEM):
+            evidencia = ler(caminho)
+            self.assertIn("parcial nomeada, não", evidencia)
+            self.assertIn("dono Samuel, piloto VTX-279", evidencia)
+            self.assertIn("Declaração de reuso", evidencia)
+        self.assertIn("não é evidência real", ler(EVIDENCIA))
 
     def test_mestre_e_diario_em_andamento_uma_entrada(self):
         mestre = ler(ROOT / "backlog/projeto.yaml")
         bloco = mestre.split("- id: VTX-285\n", 1)[1].split("\n- id:", 1)[0]
         self.assertIn("status: em andamento", bloco)
         self.assertIn("walkthrough reproduzível", bloco)
+        self.assertIn("contagem de aprovações", bloco)
         diario = ler(ROOT / "backlog/2026-12-17.yaml")
         self.assertEqual(diario.count("- id: VTX-285"), 1)
-        entrada = diario.split("- id: VTX-285", 1)[1]
+        entrada = diario.split("- id: VTX-285", 1)[1].split(
+            "\n  - id:", 1
+        )[0]
         self.assertIn('status: "em andamento"', entrada)
         self.assertIn("VTX-279", entrada)
+        self.assertIn("contagem de aprovações", entrada)
 
 
 if __name__ == "__main__":
