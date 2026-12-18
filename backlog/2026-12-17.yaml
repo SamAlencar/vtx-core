@@ -1591,6 +1591,46 @@ tarefas:
       real, publicação ou mudança administrativa. Classe sensível:
       etiqueta precisa do Samuel. Produtor não mescla nem revisa o
       próprio PR.
+      Endurecimento posterior em 2026-12-17 sobre a main 01c66b97,
+      sincronizado em união sem reversão sobre a main 52e0de70
+      (merge do PR #722/VTX-062 durante a produção; PR #721 VTX-030
+      aberto em área disjunta, não tocado; frentes do ChatGPT
+      VTX-091/147/187/302/261/285/300/081 não duplicadas):
+      reverificação pela API (mestre e diário em andamento uma
+      entrada, ROADMAP lista a tarefa, nenhuma decisão de
+      ativação, ruleset 29515867 sem alteração com checks
+      obrigatórios unittest, lint-python, qualidade e ci-required)
+      e sondagem adversarial sintética reproduziu fail-open do
+      portão mesclado — comentário liberador editado liberava
+      mantendo a identidade aparente de quem criou (a API não expõe
+      quem editou), checks obrigatórios ausentes ou bucket pass com
+      state FAILURE passavam, bloqueio em link, código inline,
+      itálico, entidade/fullwidth, meio de linha, separador hífen
+      ou tabela sem dois-pontos ficava escondido, bloqueio sem
+      instante ordenava antes da aprovação e sumia, isDraft
+      numérico e etiqueta sensível com invisível passavam e outro
+      repositório integraria pelo mesmo formato. Correção
+      fail-closed em scripts/mesclar_pr.sh (liberação por comentário
+      só sem edição e com instantes válidos, bloqueio editado segue
+      bloqueando; obrigatórios por nome pass/SUCCESS sem duplicado
+      contraditório; bloqueio em qualquer ponto do corpo com só
+      HEAD antiga ignorada; sinal sem instante válido recusa; só
+      SamAlencar/vtx-core, metadados com tipos conferidos), AGENTS.md
+      e porta-para-producao.md §1 alinhados, 5 testes novos
+      sintéticos com stub gh (55 no arquivo, verdes localmente;
+      ruff indisponível local e suíte completa só no CI, declarado)
+      e evidência com declaração de reuso em
+      docs/evidencias/vtx-227-comentario-editado-checks-2026-12-17.md.
+      Mestre e diário mantêm em andamento; ROADMAP sem diff
+      esperado, paridade do gerador no gate qualidade. Falta só o
+      ato A2 de Samuel, com VTX-172/250: criar/configurar a
+      identidade do revisor, definir VTX_REVISOR_LOGINS e
+      VTX_EXIGIR_IDENTIDADE_REVISOR=1 no ambiente do verificador,
+      evidência real de aceite/recusa e só depois a trava do
+      ruleset. Sem A2 executado, custo, conta nova, segredo, dado
+      pessoal ou real, publicação ou mudança administrativa.
+      Classe sensível: etiqueta precisa do Samuel. Produtor não
+      mescla nem revisa o próprio PR.
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
     area: "Segurança"
