@@ -57,6 +57,14 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "apitoken", "bearertoken", "sessiontoken", "privatetoken",
     "cookie", "cookies", "authorization", "segredo", "segredos",
     "secreta", "secreto",
+    # Sinônimos e compostos que nomeiam o mesmo valor opaco:
+    # "encryption_key", "chave_acesso", "pwd", "jwt" e "session_id"
+    # escapavam porque só a lista acima era conferida.
+    "pwd", "pass", "passphrase", "otp", "totp", "jwt",
+    "bearer", "auth", "authheader", "authkey", "session",
+    "sessionid", "chave", "chaveacesso", "chaveprivada",
+    "encryptionkey", "signingkey", "masterkey", "sshkey",
+    "consumerkey", "pgpkey", "gpgkey", "clientkey",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -68,9 +76,16 @@ PARTES_CREDENCIAL = {
     "password", "passwords", "passwd", "credencial", "credenciais",
     "credential", "credentials", "segredo", "segredos", "secreta", "secreto",
     "cookie",
-    "cookies", "authorization",
+    "cookies", "authorization", "pwd", "passphrase", "bearer",
+    "chave",
 }
-CAMPOS_METADADO_CREDENCIAL = {"tokencount", "secretcount"}
+CAMPOS_METADADO_CREDENCIAL = {
+    "tokencount", "secretcount", "keycount",
+    # Chave pública, palavra-chave e chave de banco não são valor
+    # de credencial; sem a exceção, a parte "chave" as recusaria.
+    "publickey", "chavepublica", "palavrachave", "palavraschave",
+    "chaveprimaria", "chaveestrangeira",
+}
 # Homóglifo cirílico/grego na palavra-chave é a mesma grafia escondida
 # que a marca combinante: a detecção traduz para a letra latina.
 HOMOGLIFOS = str.maketrans({
@@ -92,6 +107,9 @@ def _campo_credencial(nome):
         return any(_campo_credencial(parte) for parte in nome)
     if not isinstance(nome, str):
         return False
+    # Largura cheia e letra matemática são a mesma grafia do
+    # nome; sem NFKC elas viravam separador e escapavam.
+    nome = unicodedata.normalize("NFKC", nome)
     separado = re.sub(
         r"(?<=[a-z0-9])(?=[A-Z])", " ", nome.translate(HOMOGLIFOS)
     )
@@ -107,8 +125,10 @@ def _campo_credencial(nome):
     normalizado = "".join(partes)
     if normalizado in CAMPOS_METADADO_CREDENCIAL:
         return False
+    # Sufixo numérico não muda o campo: "token2" é o mesmo campo.
     return normalizado in CAMPOS_CREDENCIAL_NORMALIZADOS or any(
-        parte in PARTES_CREDENCIAL for parte in partes
+        parte.rstrip("0123456789") in PARTES_CREDENCIAL
+        for parte in partes
     )
 
 
@@ -120,6 +140,18 @@ PADROES_SENSIVEIS = [
         r"gh[pousr]_[A-Za-z0-9]{20,}",
         r"github_pat_[A-Za-z0-9_]{20,}",
         r"sk-(?:proj-)?[A-Za-z0-9_-]{20,}",
+        # Formatos conhecidos sem hífen ou de outro provedor: o
+        # prefixo já nomeia o segredo, sem depender de atribuição.
+        r"(?:sk|rk)_live_[A-Za-z0-9]{16,}",
+        r"whsec_[A-Za-z0-9]{16,}",
+        r"glpat-[A-Za-z0-9_-]{16,}",
+        r"hf_[A-Za-z0-9]{20,}",
+        r"npm_[A-Za-z0-9]{20,}",
+        r"pypi-[A-Za-z0-9_-]{20,}",
+        r"SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}",
+        r"ya29\.[A-Za-z0-9_-]{20,}",
+        r"dckr_pat_[A-Za-z0-9_-]{16,}",
+        r"xapp-[A-Za-z0-9-]{16,}",
         r"(?:AKIA|ASIA)[0-9A-Z]{16}",
         r"AIza[0-9A-Za-z_-]{20,}",
         r"xox[baprs]-[A-Za-z0-9-]{10,}",
@@ -136,7 +168,7 @@ PADROES_SENSIVEIS = [
         # Prefixo/sufixo no nome ("session_token", "token_value"),
         # chave em crase e separador seta/barra idem; sufixo de
         # contagem é metadado, não valor.
-        r"(?i)\b(?:[a-z0-9]+[_-])?(?:token|secret|senha|password|"
+        r"(?i)\b(?:[a-z0-9]+[_-])?(?:token|secret|senha|password|pwd|passphrase|jwt|"
         r"passwd|segredo|cookie|api[_-]?key|chave[_-]?api|"
         r"client[_-]?secret|access[_-]?key|secret[_-]?key|"
         r"access[_-]?token|auth[_-]?token|refresh[_-]?token|"
@@ -149,23 +181,57 @@ PADROES_SENSIVEIS = [
         r"(?i)\b(?:secretKey|accessToken|authToken|refreshToken|"
         r"privateKey|apiKey)[\"'`]?\s*(?::=|=>|->|[:=|])\s*"
         r"[\"'`]?(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
+        # "auth"/"chave"/"pass" só com valor opaco misto (letra e
+        # dígito): "auth: obrigatorio" e "chave: primaria" são
+        # metadado legítimo e passam. PIN/OTP é o código numérico.
+        r"(?i)\b(?:auth|pass|chave(?:[_-]?(?:acesso|privada|secreta))?)"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{6,}",
+        r"(?i)\b(?:pin|otp|totp)\s*[:=]\s*\d{4,8}\b",
+        # Token sem separador de atribuição, com valor opaco longo
+        # misto ou entre parênteses; prosa sobre token no cofre,
+        # sem dígito no valor, passa.
+        r"(?i)\b(?:token|secret|senha|password)\s+"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{12,}",
+        r"(?i)\b(?:token|secret|senha|password)\s*\(\s*"
+        r"[A-Za-z0-9._~+/=-]{8,}\s*\)",
+        # Segredo em query/fragmento com nome genérico e webhook
+        # genérico com segmento opaco misto no caminho.
+        r"(?i)[?&](?:key|signature|sig|auth|access)="
+        r"[A-Za-z0-9._~+/=-]{8,}",
+        r"(?i)/(?:webhook|hooks)/"
+        r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
+        r"[A-Za-z0-9_-]{16,}",
+        # Telefone brasileiro formatado é dado pessoal: DDD entre
+        # parênteses ou código do país, com hífen/espaço.
+        r"(?:\+55[\s-]?)?\(\d{2}\)\s*\d{4,5}[-\s]\d{4}\b",
+        r"\+55\s*\d{2}\s*9?\d{4}[-\s]\d{4}\b",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
         r"(?i)discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9._-]{10,}",
         r"(?i)api\.telegram\.org/bot\d+:[A-Za-z0-9_-]{10,}",
-        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9._-]+\.[A-Za-z]{2,}",
         # Espaço ao redor do @ ou depois do ponto é o mesmo e-mail.
         r"[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9-]+"
         r"(?:\s*\.\s*[A-Za-z0-9-]+)*\s*\.\s*[A-Za-z]{2,}",
         # Ponto espaçado no domínio continua sendo o mesmo e-mail.
         r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+"
         r"(?:\s*\.\s*[A-Za-z0-9-]+)*\s+\.\s*[A-Za-z]{2,}",
-        r"(?i)[A-Za-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
+        r"(?i)[A-Za-z0-9._%+-]+\s*"
+        r"(?:\[at\]|\(at\)|\{at\}|\[arroba\]|\(arroba\)|"
+        r"\{arroba\}|\barroba\b)\s*"
         r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        # "pessoa at exemplo dot com" é o mesmo e-mail ofuscado.
+        r"(?i)[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+\s+dot\s+"
+        r"[A-Za-z]{2,}",
         # Ofuscação com [dot]/(dot)/ponto no lugar do ponto final.
-        r"(?i)[A-Za-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b|@)\s*"
-        r"[A-Za-z0-9-]+\s*(?:\[dot\]|\(dot\)|\bdot\b|\bponto\b)\s*"
+        r"(?i)[A-Za-z0-9._%+-]+\s*"
+        r"(?:\[at\]|\(at\)|\{at\}|\barroba\b|@)\s*"
+        r"[A-Za-z0-9-]+\s*"
+        r"(?:\[dot\]|\(dot\)|\{dot\}|\bdot\b|\bponto\b)\s*"
         r"[A-Za-z]{2,}",
         r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
         r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b",
@@ -190,43 +256,72 @@ def _documento_valido(digitos, pesos):
     return True
 
 
-def _contem_documento(texto):
-    """CPF/CNPJ sem formatação ou agrupado, com dígito verificador.
+def _luhn_valido(digitos):
+    """Cartão de 15/16 dígitos; só número com Luhn válido dispara."""
+    if len(set(digitos)) == 1:
+        return False
+    soma = 0
+    for indice, caractere in enumerate(reversed(digitos)):
+        numero = int(caractere)
+        if indice % 2 == 1:
+            numero *= 2
+            if numero > 9:
+                numero -= 9
+        soma += numero
+    return soma % 10 == 0
 
-    O agrupamento canônico (ponto/hífen/barra) não é a única grafia:
-    só pontos, só hífens, barras, underscore, espaços ou separador
-    misto escondiam o mesmo identificador válido da varredura. O
-    dígito verificador continua sendo o portão, então versão, data
-    ou número agrupado sem dígito verificador passa.
+
+def _contem_documento(texto):
+    """CPF/CNPJ/cartão agrupados, com dígito verificador/Luhn.
+
+    O agrupamento canônico não é a única grafia: separador qualquer
+    (asterisco, cerquilha, til, igual, barra invertida, aspas,
+    parênteses), agrupamento alternativo ou dígito a dígito
+    escondiam o mesmo identificador válido da varredura, que só
+    conferia os agrupamentos nomeados. A varredura acumula grupos
+    de dígitos vizinhos separados só por pontuação/espaço curto e
+    confere cada total de 11 (CPF), 14 (CNPJ) ou 15/16 (cartão)
+    dígitos; o dígito verificador/Luhn continua sendo o portão,
+    então versão, data ou número agrupado sem dígito verificador
+    passa. Notação científica textual do identificador idem.
     """
-    # Dois-pontos, vírgula, ponto e vírgula, barra vertical, sinal
-    # de mais, ponto médio e travessão, com espaço ao redor ou
-    # repetido, agrupam o mesmo identificador.
-    separador = r"(?:\s*[.\-/_:;,|+\u00b7\u2013\u2014]\s*|\s+)"
-    for achado in re.findall(
-        r"\b\d{11}\b"
-        rf"|\b\d{{3}}{separador}\d{{3}}{separador}\d{{3}}"
-        rf"{separador}\d{{2}}\b",
-        texto,
+    pesos_cpf = (range(10, 1, -1), range(11, 1, -1))
+    pesos_cnpj = (
+        (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2),
+        (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2),
+    )
+    for padrao, pesos in (
+        (r"\b(\d)\.(\d{10})[eE]\+?10\b", pesos_cpf),
+        (r"\b(\d)\.(\d{13})[eE]\+?13\b", pesos_cnpj),
     ):
-        digitos = re.sub(r"\D", "", achado)
-        if _documento_valido(
-            digitos, (range(10, 1, -1), range(11, 1, -1))
-        ):
-            return True
-    for achado in re.findall(
-        r"\b\d{14}\b"
-        rf"|\b\d{{2}}{separador}\d{{3}}{separador}\d{{3}}"
-        rf"{separador}\d{{4}}{separador}\d{{2}}\b",
-        texto,
-    ):
-        digitos = re.sub(r"\D", "", achado)
-        if _documento_valido(
-            digitos,
-            ((5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2),
-             (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)),
-        ):
-            return True
+        for inicio, resto in re.findall(padrao, texto):
+            if _documento_valido(inicio + resto, pesos):
+                return True
+    grupos = [
+        (achado.group(), achado.start(), achado.end())
+        for achado in re.finditer(r"\d+", texto)
+    ]
+    separacao = re.compile(r"[ \t]*(?:[^\w\s]|_){1,2}[ \t]*|[ \t]+")
+    for indice in range(len(grupos)):
+        digitos = ""
+        for seguinte in range(indice, len(grupos)):
+            if seguinte > indice:
+                vao = texto[grupos[seguinte - 1][2]:grupos[seguinte][1]]
+                if len(vao) > 4 or not separacao.fullmatch(vao):
+                    break
+            digitos += grupos[seguinte][0]
+            if len(digitos) > 16:
+                break
+            if len(digitos) == 11 and _documento_valido(
+                digitos, pesos_cpf
+            ):
+                return True
+            if len(digitos) == 14 and _documento_valido(
+                digitos, pesos_cnpj
+            ):
+                return True
+            if len(digitos) in (15, 16) and _luhn_valido(digitos):
+                return True
     return False
 
 
@@ -249,6 +344,8 @@ def contem_padrao_sensivel(texto):
         and not "\U000e0100" <= c <= "\U000e01ef"
     )
     limpo = limpo.translate(HOMOGLIFOS)
+    # Ponto ideográfico no domínio é o mesmo ponto do e-mail.
+    limpo = limpo.replace("\u3002", ".")
     # Percent-encoding (inclusive duplo) e entidade HTML do @, do
     # ponto e do separador de atribuição não mudam o valor gravado.
     limpo = re.sub(r"(?i)%25(?=(?:40|2e|3d|3a))", "%", limpo)
