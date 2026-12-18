@@ -801,3 +801,55 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
                 any(contagens[p] for p in auditor.PADROES_ACHADO),
                 texto[:40],
             )
+
+    def test_variantes_fallback_query_metadado_revisor_766c(self) -> None:
+        # Revisor corretor (rodada 05:20): variantes do mesmo mecanismo
+        # reproduzidas na HEAD 963a80fa e fechadas no mesmo auditor.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api_key \u27f9 {valor}",
+            f"api_key \u2794 {valor}",
+            f"api_key \u27f8 {valor}",
+            f"api_key \u2b05 {valor}",
+            f"api_key \u2248 {valor}",
+            f"api_key ~ {valor}",
+            f"api_key \u225c {valor}",
+            f"Authorization: Key {valor}",
+            f"Authorization: XApiKey {valor}",
+            f"os.getenv('API_KEY') or '{valor}'",
+            f'os.environ.get("API_KEY") or "{valor}"',
+            f'process.env.API_KEY ?? "{valor}"',
+            f'process.env.API_KEY || "{valor}"',
+            "api_key = 'valor-' 'sintetico-123456'",
+            # Sufixo de metadado nao mascara valor com cara de
+            # credencial.
+            f"token_expiry: {valor}",
+            f"api_key_hint: {valor}",
+            f"secret_path: {valor}",
+            f"https://exemplo.invalid/?api_key={valor}&x=1",
+            f"api_key \u00e9 {valor}",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            'senha = "digite-sua-senha"',
+            'api_key = "preencha-com-seu-token"',
+            'api_key = "informe-seu-token"',
+            'api_key = os.environ["API_KEY"]',
+            "api_key = vault:secret/caminho",
+            "token_expiry: 2027-01-01",
+            "api_key_hint: ultimos-dois-digitos",
+            "secret_path: /run/secrets/api",
+            "a api_key \u2794 descricao do campo",
+            "api_key ~ descricao do campo",
+            "secret_version: versao-dois",
+            "password_algorithm: argon2id",
+            "https://exemplo.invalid/?pagina=2&ordem=nome",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )

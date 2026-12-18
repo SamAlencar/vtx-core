@@ -123,3 +123,32 @@ bloqueios do dono Samuel inalterados; nenhuma A2 executada.
 
 Produtor não revisa nem mescla o próprio PR; o veredito é do revisor
 corretor independente na HEAD final exata.
+
+## Revisão corretora — rodada watchdog das 05:20
+
+Sobre a HEAD `963a80fa83bcac8a04dac593c2db7da7b95b283c` (main
+`78fc93c0`, atrás 0, CI integral 22/22 verde reconferido, 1
+comentário — parecer técnico do revisor dedicado sobre a HEAD
+documental antiga `9fc60217`, sem achado bloqueante e já superado —
+e 0 reviews; sem duplicar veredito). Varredura limitada de variantes
+do mesmo mecanismo, só com sintético, reproduziu escapes e fechou no
+mesmo auditor: separadores fracos `⟹`/`➔`/`⟸`/`⬅`/`≈`/`≜`/`~`
+(exigindo valor que parece credencial), esquema `Authorization: Key`
+e `XApiKey`, padrão literal após leitura de ambiente
+(`getenv(...) or "valor"`, `environ.get(...) or "valor"`,
+`process.env.CHAVE ?? "valor"`, `||`), literais adjacentes
+(`'a' 'b'`), parâmetro de query (`?api_key=valor`), cópula
+(`api_key é valor`) e sufixo de metadado mascarando valor com cara de
+credencial (`token_expiry`/`api_key_hint`/`secret_path` com valor
+longo com dígito e separador, fora de data). Sobrebloqueios
+corrigidos sem afrouxar: placeholder instrucional
+`digite-sua-senha`/`preencha-com-seu-token`/`informe-seu-token` e
+referência `os.environ["API_KEY"]`/`vault:secret/caminho` como valor;
+data de expiração, dica sem dígito, caminho, versão, algoritmo e
+prosa com seta/`~` seguem sem achado. Regressão nova
+`test_variantes_fallback_query_metadado_revisor_766c` (19 positivos,
+13 negativos); suíte do arquivo local em árvore simulada: 34/34
+verde. Ruff indisponível localmente (declarado); lint no CI integral
+da HEAD final. Gitleaks não enfraquecido, nenhum ignore adicionado,
+nenhum valor impresso. Parcial nomeada e os quatro bloqueios do dono
+Samuel inalterados; nenhuma A2 executada.

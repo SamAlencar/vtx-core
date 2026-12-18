@@ -285,6 +285,9 @@ tarefas:
       134368aa. Parcial nomeada B-09 inalterada, dono Samuel: proteção
       das oito branches padrão, intenção dos quatro repositórios,
       credencial de leitura para alertas e escopo de logs/artefatos.
+      Revisão corretora rodada 05:20: variantes do mesmo mecanismo
+      fechadas no mesmo auditor (34 testes no arquivo), parcial
+      nomeada B-09 inalterada, dono Samuel.
 
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"

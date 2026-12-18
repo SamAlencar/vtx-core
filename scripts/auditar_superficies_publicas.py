@@ -140,12 +140,12 @@ PADROES = {
 ATRIBUICAO = re.compile(
     r"""(?ix)
     ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\/-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\/-]*)*)["']?
-    (\s*(?:=>|::=|:=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254]
+    (\s*(?:=>|::=|:=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~]
           |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|])\s*
      |\s+-\s+|\s+)
     ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
         |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
-      (?:\s*(?:\+|\|\||\.)\s*
+      (?:[ \t]*(?:\+|\|\||\.)?[ \t]*
          (?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`))*
     | \S+ )
     """
@@ -250,6 +250,9 @@ _PLACEHOLDER_INSTRUCAO = re.compile(
     r"^(?:your|insert|insira|coloque|sua|seu)"
     r"(?:[-_ ](?:your|sua|seu|api|key|token|secret|password|senha"
     r"|chave|de|acesso|the))*[-_ ](?:here|aqui)$"
+    r"|^(?:digite|preencha|informe|insira|coloque)"
+    r"(?:[-_ ](?:com|your|sua|seu|api|key|token|secret|password"
+    r"|senha|chave|de|acesso|the))+$"
     r"|^(?:your[-_ ](?:api[-_ ]?key|token|secret|password)"
     r"|sua-senha|seu-token|replace[-_ ]?me|change[-_ ]?me"
     r"|undefined|not[-_ ]?set|unset|empty"
@@ -257,7 +260,10 @@ _PLACEHOLDER_INSTRUCAO = re.compile(
 )
 # Referencia a variavel de ambiente como valor nao e o valor.
 _REFERENCIA_ENV = re.compile(
-    r"^(?:process\.env|os\.environ|ENV|env)\.[A-Z_][A-Z0-9_]*$"
+    r"^(?:(?:process\.env|os\.environ|ENV|env)(?:\.[A-Z_][A-Z0-9_]*"
+    r"|\[[\"'][A-Z_][A-Z0-9_]*[\"']\])"
+    r"|(?:os\.getenv|getenv)\([\"'][A-Z_][A-Z0-9_]*[\"']\)"
+    r"|(?:vault|secretmanager|kms):[A-Za-z0-9_./-]+)$"
 )
 _REFERENCIA_TEMPLATE = re.compile(
     r"^\$?\{\{\s*secrets\.[A-Z_][A-Z0-9_]*\s*\}\}$"
@@ -288,6 +294,9 @@ def _chave_de_segredo(chave: str) -> bool:
         s.translate(leet)
         for s in re.split(r"[_.,\s/\\-]", segmentada.lower()) if s
     ]
+    # Copula da prosa ("api_key e valor") nao e parte da chave.
+    if segmentos and segmentos[-1] in {"\u00e9", "e", "eh", "is"}:
+        segmentos = segmentos[:-1]
     if not segmentos or segmentos[-1] in _SEGMENTOS_NAO_SEGREDO:
         return False
     if any(s in {"public", "publica", "publico"} for s in segmentos):
@@ -302,6 +311,21 @@ def _chave_de_segredo(chave: str) -> bool:
         return True
     return segmentos[-1] == "key" and any(
         s in _QUALIFICADORES_KEY for s in segmentos[:-1]
+    )
+
+
+def _chave_metadado_de_segredo(chave: str) -> bool:
+    """Chave de metadado sobre segredo (token_expiry, api_key_hint)."""
+    segmentada = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", chave)
+    segmentos = [
+        seg for seg in re.split(r"[_.,\s/\\-]", segmentada.lower()) if seg
+    ]
+    if len(segmentos) < 2 or segmentos[-1] not in _SEGMENTOS_NAO_SEGREDO:
+        return False
+    anteriores = segmentos[:-1]
+    return any(seg in _SEGMENTOS_SEGREDO for seg in anteriores) or (
+        anteriores[-1] == "key"
+        and any(seg in _QUALIFICADORES_KEY for seg in anteriores[:-1])
     )
 
 
@@ -510,7 +534,8 @@ def contar_padroes(texto: str) -> dict[str, int]:
             separador.strip()
             not in ("|", ";", "-", "<-", "\u2192", "\u21d2", "\u27f6",
                     "\u279c", "\u21a6", "\u2014", "\u2013", "\u2022",
-                    "\u00b7", "\u25b8")
+                    "\u00b7", "\u25b8", "\u27f9", "\u2794", "\u27f8",
+                    "\u2b05", "\u2248", "\u225c", "~")
             and not separador.isspace()
         )
         or _parece_credencial(valor)
@@ -538,15 +563,33 @@ def contar_padroes(texto: str) -> dict[str, int]:
     atribuicoes += [
         ("authorization", valor)
         for valor in re.findall(
-            r"(?i)\bauthorization\s*:\s*(?:apikey|api-key|x-api-key)"
+            r"(?i)\bauthorization\s*:\s*"
+            r"(?:apikey|api[-_]key|x-?api-?key|key)"
             r"\s*[:=]?\s*(\S+)",
             texto,
         )
         if _parece_credencial(valor)
     ]
+    # Padrao literal apos leitura de ambiente (getenv(...) or "valor",
+    # process.env.CHAVE ?? "valor") e parametro de query (?api_key=)
+    # sao a mesma atribuicao sem a forma chave=valor.
+    atribuicoes += [
+        (grupo1 or grupo2 or grupo3, valor)
+        for grupo1, grupo2, grupo3, valor in re.findall(
+            r"(?i)(?:(?:os\.)?(?:getenv|environ\.get)\(\s*[\"']"
+            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
+            r"|(?:process\.env|os\.environ)\.([A-Za-z][A-Za-z0-9_.-]*)"
+            r"|(?:process\.env|os\.environ)\[\s*[\"']"
+            r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\])"
+            r"\s*(?:\|\||\?\?|\bor\b)\s*"
+            r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+            texto,
+        )
+    ]
+    atribuicoes += re.findall(
+        r"[?&]([A-Za-z][A-Za-z0-9_.-]*)=([^\s&#\"']+)", texto
+    )
     for chave, valor in atribuicoes:
-        if not _chave_de_segredo(chave):
-            continue
         # Concatenação de literais ("syn" + "thetic") é um valor só.
         fragmentos = re.findall(r"\"([^\"]*)\"|'([^']*)'|`([^`]*)`", valor)
         if len(fragmentos) > 1:
@@ -555,6 +598,30 @@ def contar_padroes(texto: str) -> dict[str, int]:
             )
         else:
             limpo = valor.strip().strip("\"',;`")
+        if not _chave_de_segredo(chave):
+            # Metadado (expiry/hint/path) nao mascara valor com cara
+            # de credencial (longo, com digito e separador/caixa
+            # mista, fora de data): o sufixo nao pode esconder o
+            # valor. Data, versao, caminho e dica sem digito seguem
+            # sem achado.
+            if (
+                _chave_metadado_de_segredo(chave)
+                and not _valor_mascarado(limpo)
+                and len(limpo) >= 12
+                and any(c.isdigit() for c in limpo)
+                and (
+                    any(c in "-_" for c in limpo)
+                    or (
+                        any(c.isupper() for c in limpo)
+                        and any(c.islower() for c in limpo)
+                    )
+                )
+                and not re.fullmatch(
+                    r"\d{4}-\d{2}-\d{2}([T ].*)?", limpo
+                )
+            ):
+                contagens["atribuicao_nao_mascarada"] += 1
+            continue
         if _valor_mascarado(limpo):
             contagens["atribuicao_mascarada"] += 1
         elif len(limpo) >= 8 or (
