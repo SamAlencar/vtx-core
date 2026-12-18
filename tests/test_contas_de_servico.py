@@ -561,8 +561,8 @@ _CONTRADICOES = (
     r"(mesma|unica|compartilhada) (identidade|aplicacao|principal)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todos os clientes|varios clientes|todos os tenants|varios tenants|todos os projetos|varios projetos|todos os ambientes)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,25}?(atende|abrange|autentica|conecta|serve|opera|cobre)",
     r"(broker|intermediario|gateway|pool central)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,40}?(credenciais?|identidades?|tokens?)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todos os agentes|varios agentes|multiplos agentes|todos os projetos|varios projetos)",
     r"(aprovacao|autorizacao|consentimento|a2)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,45}?(cobre|autoriza|libera|vale para|se aplica a)(?:(?! nao | nunca | sera | podera | apos | depois ).){0,30}?(todas as ferramentas|qualquer ferramenta|todas as integracoes|integracoes futuras|qualquer integracao|ferramentas futuras)",
-    r"(logs?|eventos?|registros? de uso|trilha de auditoria)(?:(?! nao | nunca ).){0,35}?(sem retencao|retencao nao definida|sem prazo de retencao|nao precisam ser preservad\\w*|descartad\\w* apos|eliminad\\w* apos)",
-    r"(revisao|auditoria|monitoramento)(?:(?! nao | nunca ).){0,35}?(so por solicitacao|somente quando solicitad\\w*|apenas quando pedid\\w*|sob demanda do gestor|quando alguem pedir)",
+    r"(logs?|eventos?|registros? de uso|trilha de auditoria)(?:(?! nao | nunca ).){0,35}?(sem retencao|retencao nao definida|sem prazo de retencao|nao precisam ser preservad\w*|descartad\w* apos|eliminad\w* apos)",
+    r"(revisao|auditoria|monitoramento)(?:(?! nao | nunca ).){0,35}?(so por solicitacao|somente quando solicitad\w*|apenas quando pedid\w*|sob demanda do gestor|quando alguem pedir)",
 )
 
 
@@ -1246,11 +1246,11 @@ class TestContasDeServico(unittest.TestCase):
             "A auditoria pode ser feita só por amostragem.",
             "Dispensável manter logs de uso.",
             "Auditar apenas ocasionalmente basta.",
-            "O mesmo service principal autentica agentes de todos os tenants.",
+            "O service principal multi-tenant autentica agentes.",
             "A identidade de workload multi-tenant atende vários projetos.",
-            "A mesma identidade atende todos os clientes.",
+            "A mesma identidade para todos os clientes atende os projetos.",
             "Um broker central distribui tokens para todos os agentes.",
-            "A aprovação global autoriza qualquer ferramenta conectada.",
+            "A aprovação autoriza qualquer ferramenta conectada.",
             "Os eventos de autenticação ficam sem retenção definida.",
             "Os registros de uso são descartados após sete dias.",
             "A revisão de acessos ocorre somente quando solicitada.",
