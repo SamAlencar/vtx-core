@@ -140,9 +140,13 @@ PADROES = {
 ATRIBUICAO = re.compile(
     r"""(?ix)
     ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\/-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\/-]*)*)["']?
-    (\s*(?:=>|-+>|\u2192|\u21d2|\u2014|\u2013|[:=;|])\s*|\s+-\s+|\s+)
-    ( (?:"[^"\n]*"|'[^'\n]*'|`[^`\n]*`)
-      (?:\s*\+\s*(?:"[^"\n]*"|'[^'\n]*'|`[^`\n]*`))*
+    (\s*(?:=>|::=|:=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254]
+          |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|])\s*
+     |\s+-\s+|\s+)
+    ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
+        |\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)
+      (?:\s*(?:\+|\|\||\.)\s*
+         (?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`))*
     | \S+ )
     """
 )
@@ -241,11 +245,19 @@ _PLACEHOLDER_ANGULO = frozenset(
 # ("undefined", "not-set") não são valor; a mesma marca embutida
 # num valor maior não mascara (âncoras nas duas pontas, revisor).
 _PLACEHOLDER_INSTRUCAO = re.compile(
-    r"^(?:your|insert|insira|coloque|sua|seu)[-_ ].*[-_ ]"
-    r"(?:here|aqui)$"
-    r"|^(?:your[-_](?:api[-_]?key|token|secret|password)"
-    r"|sua-senha|seu-token|undefined|not[-_ ]?set|unset|empty"
+    # Meio so com palavra de placeholder: "insert-<valor>-here" com
+    # valor maior no meio nao mascara (revisor, fail-closed).
+    r"^(?:your|insert|insira|coloque|sua|seu)"
+    r"(?:[-_ ](?:your|sua|seu|api|key|token|secret|password|senha"
+    r"|chave|de|acesso|the))*[-_ ](?:here|aqui)$"
+    r"|^(?:your[-_ ](?:api[-_ ]?key|token|secret|password)"
+    r"|sua-senha|seu-token|replace[-_ ]?me|change[-_ ]?me"
+    r"|undefined|not[-_ ]?set|unset|empty"
     r"|vazio|nenhum|n/?a|todo|tbd)$"
+)
+# Referencia a variavel de ambiente como valor nao e o valor.
+_REFERENCIA_ENV = re.compile(
+    r"^(?:process\.env|os\.environ|ENV|env)\.[A-Z_][A-Z0-9_]*$"
 )
 _REFERENCIA_TEMPLATE = re.compile(
     r"^\$?\{\{\s*secrets\.[A-Z_][A-Z0-9_]*\s*\}\}$"
@@ -295,6 +307,15 @@ def _chave_de_segredo(chave: str) -> bool:
 
 def _valor_mascarado(limpo: str) -> bool:
     baixo = limpo.lower()
+    # Prefixo placeholder com resto longo e digito e valor maior
+    # mascarado pela marca ("redacted-<valor>"), nao placeholder
+    # inteiro: nao mascara (revisor, fail-closed). Resto curto de
+    # exemplo ("example-token-123") segue mascarado.
+    prefixo = _PLACEHOLDER_PREFIXO.match(baixo)
+    if prefixo:
+        resto = baixo[prefixo.end():]
+        if len(resto) >= 12 and any(c.isdigit() for c in resto):
+            return False
     # "[redacted]" / "(masked)" é o mesmo placeholder entre colchetes.
     if len(limpo) > 2 and limpo[0] in "[({" and limpo[-1] in "])}":
         return _valor_mascarado(limpo[1:-1].strip())
@@ -305,6 +326,7 @@ def _valor_mascarado(limpo: str) -> bool:
         or _REFERENCIA_TEMPLATE.match(limpo)
         or _PLACEHOLDER_PREFIXO.match(baixo)
         or _PLACEHOLDER_INSTRUCAO.match(baixo)
+        or _REFERENCIA_ENV.match(limpo)
         or _REFERENCIA.match(limpo)
         or (
             limpo.startswith("<")
@@ -486,7 +508,9 @@ def contar_padroes(texto: str) -> dict[str, int]:
         # achado (revisor).
         if (
             separador.strip()
-            not in ("|", ";", "-", "\u2192", "\u21d2", "\u2014", "\u2013")
+            not in ("|", ";", "-", "<-", "\u2192", "\u21d2", "\u27f6",
+                    "\u279c", "\u21a6", "\u2014", "\u2013", "\u2022",
+                    "\u00b7", "\u25b8")
             and not separador.isspace()
         )
         or _parece_credencial(valor)
@@ -505,7 +529,8 @@ def contar_padroes(texto: str) -> dict[str, int]:
         )
     ]
     atribuicoes += re.findall(
-        r"(?i)(?:getenv|environ\.get)\(\s*[\"']"
+        r"(?i)(?:getenv|environ\.get|environ\.setdefault|setenv)"
+        r"\(\s*[\"']"
         r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*,\s*"
         r"(\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)",
         texto,
@@ -514,7 +539,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
         ("authorization", valor)
         for valor in re.findall(
             r"(?i)\bauthorization\s*:\s*(?:apikey|api-key|x-api-key)"
-            r"\s+(\S+)",
+            r"\s*[:=]?\s*(\S+)",
             texto,
         )
         if _parece_credencial(valor)
@@ -524,7 +549,7 @@ def contar_padroes(texto: str) -> dict[str, int]:
             continue
         # Concatenação de literais ("syn" + "thetic") é um valor só.
         fragmentos = re.findall(r"\"([^\"]*)\"|'([^']*)'|`([^`]*)`", valor)
-        if fragmentos and "+" in valor:
+        if len(fragmentos) > 1:
             limpo = "".join(
                 parte for grupo in fragmentos for parte in grupo if parte
             )

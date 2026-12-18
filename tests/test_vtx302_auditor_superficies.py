@@ -753,3 +753,51 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
                 any(contagens[p] for p in auditor.PADROES_ACHADO),
                 texto[:40],
             )
+
+    def test_variantes_separador_placeholder_revisor_766b(self) -> None:
+        # Revisor corretor (rodada 04:35): variantes do mesmo mecanismo
+        # reproduzidas na HEAD e9c80292 e fechadas no mesmo auditor.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api_key := {valor}",
+            f"api_key ::= {valor}",
+            f"api_key <- {valor}",
+            f"api_key \u27f6 {valor}",
+            f"api_key \u279c {valor}",
+            f"api_key \u21a6 {valor}",
+            f"api_key \u2254 {valor}",
+            f"api_key \u2022 {valor}",
+            f"api_key \u00b7 {valor}",
+            f"api_key \u25b8 {valor}",
+            f"Authorization: ApiKey: {valor}",
+            f'os.environ.setdefault("API_KEY", "{valor}")',
+            f'setenv("API_KEY", "{valor}")',
+            "api_key = 'valor-'.'sintetico-123456'",
+            "api_key = 'valor-' || 'sintetico-123456'",
+            f'api_key = """{valor}"""',
+            f"api_key = '''{valor}'''",
+            # Marca placeholder nao mascara valor maior embutido.
+            f'api_key = "redacted-{valor}"',
+            f'api_key = "example-{valor}"',
+            f'api_key = "insert-{valor}-here"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            'api_key = "your api key"',
+            'api_key = "replace-me"',
+            'api_key = "change-me"',
+            "api_key = process.env.API_KEY",
+            "api_key \u2022 descricao do campo",
+            "api_key <- descricao do campo",
+            'api_key = "example-token-123"',
+            'api_key = "insert-your-api-key-here"',
+            "Authorization: ApiKey mecanismo descrito",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertFalse(
+                any(contagens[p] for p in auditor.PADROES_ACHADO),
+                texto[:40],
+            )

@@ -95,5 +95,31 @@ exibido, nem dado real/pessoal acessado.
   `registro/frequencia-acesso/2026-12.jsonl` (produtor e revisor, em
   união com a `main`).
 
+## Revisão corretora — rodada watchdog das 04:35
+
+Sobre a HEAD `e9c802920c24bae16dca08f8cbd41404ceb42c52` (main
+`0f72302e`, atrás 0, CI integral verde reconferido; único comentário
+era o parecer técnico do revisor dedicado sobre a HEAD documental
+antiga `9fc60217`, sem achado bloqueante e já superado pelas
+correções de código). Varredura limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes e fechou no mesmo
+auditor: separadores `:=`/`::=`/`<−`/setas `⟶`/`➜`/`↦`/`≔` e
+bullets `•`/`·`/`▸` (fracos exigindo valor que parece credencial),
+`Authorization: ApiKey: valor`, `environ.setdefault`/`setenv` com
+padrão, concatenação de literais com `.`/`||`, valor em aspas
+triplas e marca placeholder mascarando valor maior embutido
+(`redacted-<valor>`, `example-<valor>`, `insert-<valor>-here`).
+Sobrebloqueios corrigidos sem afrouxar: `your api key`,
+`replace-me`/`change-me` e referência `process.env.API_KEY`;
+`example-token-123` e `insert-your-api-key-here` seguem mascarados,
+prosa com bullet/seta segue sem achado. Regressão nova
+`test_variantes_separador_placeholder_revisor_766b` (20 positivos,
+9 negativos); suíte do arquivo local em árvore simulada: 33/33
+verde. Ruff indisponível localmente (declarado); lint no CI integral
+da HEAD final. Variante fora da HEAD final vira follow-up nomeado
+(ex.: chave `secret_file`/`api_key_file` com valor que não é caminho
+segue tratada como metadado de arquivo). Parcial nomeada e os quatro
+bloqueios do dono Samuel inalterados; nenhuma A2 executada.
+
 Produtor não revisa nem mescla o próprio PR; o veredito é do revisor
 corretor independente na HEAD final exata.
