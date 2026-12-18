@@ -191,6 +191,37 @@ específico pode ser reconhecível por quem conhece o projeto. Por isso o
 dataset fica em acesso restrito, fora de repositório público, e o opt-out
 da seção 5 continua valendo mesmo depois da anonimização.
 
+### Follow-up sintético — mistura espaçada, palavras e reagrupamento
+
+O endurecimento posterior ao PR #774 mantém o mesmo validador e fecha
+três grafias ainda não cobertas: (1) IP com mistura espaçada de x e
+um único separador diferente de x, ou palavra qualquer entre os
+grupos, recusado quando os quatro octetos são válidos e não há
+unidade depois do último grupo (faixa/lista de dimensões como
+100 x 200 a 300 x 400 mm segue aceita); (2) palavras ou sequências
+de duas ou mais letras repetidas entre grupos numéricos de
+documento, cartão e telefone, com pontuação em volta inclusive,
+que não anonimizam um identificador; e (3) CPF/CNPJ reagrupados
+em comprimentos de grupo não canônicos de qualquer tamanho,
+conferidos pela soma de 11 ou 14 dígitos, sem depender de uma
+partição fixa. Os testes usam exclusivamente valores sintéticos
+e preservam dimensões, faixa, listas, medidas, data/hora, versão,
+prosa e trechos comuns. Frase de duas ou mais palavras repetida
+idêntica entre os grupos, e palavra com vírgula espaçada repetida,
+também são separador disfarçado; prosa com substantivos distintos
+por fronteira segue aceita. O mesmo vale para frase repetida com
+pontuação interna entre as palavras, token alfanumérico repetido
+entre os grupos e frase curta numa fronteira só de reagrupamento
+em dois grupos e frase com acento divergente numa fronteira
+(a comparação ignora diacríticos); prosa longa entre dois números
+e lista com vírgula seguem aceitas. Frase repetida com
+fronteiras divergentes próximas da frase de referência (ordem
+trocada, plural, letra dobrada, palavra extra ou ausente, frase
+colada, inclusive duas divergentes de formas distintas) também é
+separador disfarçado; prosa com frases distintas por
+fronteira e enumeração alfanumérica com dígito variando seguem
+aceitas.
+
 ## 5. Opção de sair (opt-out) e revogação
 
 - Sair é tão fácil quanto entrar: mesmo canal do consentimento, sem

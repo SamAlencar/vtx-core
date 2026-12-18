@@ -866,6 +866,45 @@ tarefas:
       Ressincronização em união sem reversão sobre a main
       967a5304e3c35b45dd52334d79ce662476b9d0d1 (merge do PR
       #781) durante a revisão, arquivos do #781 preservados.
+      Follow-up do produtor após PR #774, sobre a main
+      29a4b981bab19f9d48f86b37564389b77802c99f, e correção do
+      revisor corretor independente do PR #787 (rodadas watchdog
+      das 09:05 e 09:50): fecha no mesmo validador, só com
+      sintético, IP com mistura espaçada x + um único separador
+      não-x por octetos válidos sem unidade depois e palavra
+      qualquer em IP, palavras/duas ou mais letras repetidas
+      entre grupos de documento/cartão/telefone e CPF/CNPJ
+      reagrupados em tamanhos não canônicos por soma de 11/14
+      dígitos, sem sobrebloquear dimensão/faixa/lista/medida/
+      data/hora/versão/prosa. Evidência
+      docs/evidencias/vtx-162-followup-misto-palavra-reagrupamento-2026-12-18.md.
+      CI vermelho corrigido (gitleaks cross-branch resolvido pelo
+      .gitleaksignore da main) e sincronização em união sem
+      reversão sobre as mains pós-#778, pós-#773, pós-#783 e
+      pós-#790 (52143742a758e62215da86b4c5b40d55e3471b6c). Status
+      aguardando e donos inalterados; só sintético, sem A2,
+      captura, custo, publicação, segredo ou dado real/pessoal/
+      mudança administrativa. Produtor não revisa nem mescla o
+      próprio PR. Continuidade da revisão rodada das 12:05: frase
+      repetida com pontuação interna, token alfanumérico repetido e
+      frase curta em fronteira única de dois grupos fechados no
+      mesmo validador só com sintético, sem sobrebloquear prosa
+      longa, lista, dimensão nem medida. Rodada das 12:35: frase
+      repetida com acento divergente numa fronteira fechada no
+      mesmo validador (comparação sem diacríticos), só sintético.
+      Rodada das 13:50: frase repetida com uma fronteira
+      divergente próxima da maioria repetida (ordem trocada,
+      plural, letra dobrada, palavra extra/ausente, frase
+      colada) fechada no mesmo validador, só sintético, sem
+      sobrebloquear prosa distinta nem enumeração alfanumérica
+      com dígito variando. Status aguardando e donos
+      inalterados. Rodada das 14:20, drenagem pós-gitleaks:
+      frase repetida com duas fronteiras divergentes de formas
+      distintas fechada no mesmo validador, só sintético, sem
+      sobrebloquear prosa distinta; sincronização em união
+      sobre a main pós-#805 mantendo os 2 fingerprints do
+      gitleaks. Status aguardando e donos inalterados.
+
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
