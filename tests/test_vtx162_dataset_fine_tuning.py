@@ -591,6 +591,54 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["acao"]["parametros"][chave] = valor
             self.assertEqual(validador.validar_registro(registro), [], chave)
 
+    def test_revisao_769_continuidade_separadores(self):
+        # Continuidade da revisao do PR #769 (CI vermelho era registro
+        # de frequencia com uso fora do enum, nao o validador): o mesmo
+        # mecanismo de separador entre grupos escapava com pontuacao
+        # fora da classe estreita, colchetes, ditado ponto/traco e
+        # separador alternativo em CEP/cartao/telefone/IP/coordenada.
+        # So sintetico, sem ecoar valor.
+        for texto in (
+            "Documento 123;456;789;00 pediu parede.",
+            "Documento 123*456*789*00 pediu parede.",
+            "Documento 123\\456\\789\\00 pediu parede.",
+            "Documento 123#456#789#00 pediu parede.",
+            "Documento 123\u00b7456\u00b7789\u00b700 pediu parede.",
+            "Documento 123\u2022456\u2022789\u202200 pediu parede.",
+            "Documento 123(456)(789)(00) pediu parede.",
+            "Documento 123[456][789][00] pediu parede.",
+            "Documento 123 ponto 456 ponto 789 traco 00 pediu parede.",
+            "Empresa 12;345;678;0001;90 pediu parede.",
+            "Empresa 12\\345\\678\\0001\\90 pediu parede.",
+            "Criar parede no CEP 01310_100.",
+            "Criar parede no CEP 01310/100.",
+            "Criar parede no CEP 01310;100.",
+            "Cartao 4111_1111_1111_1111 da parede.",
+            "Cartao 4111/1111/1111/1111 da parede.",
+            "Cartao 4111;1111;1111;1111 da parede.",
+            "Ligar 11_98765_4321 sobre a parede.",
+            "Ligar 11/98765/4321 sobre a parede.",
+            "Servidor 192,168,10,25 da parede.",
+            "Servidor 192_168_10_25 da parede.",
+            "Local -22.123456; -47.123456 da parede.",
+            "Local -22,123456; -47,123456 da parede.",
+            "Local -22.123456 -47.123456 da parede.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        # Legitimo nao sobrebloqueia: grupo solto, lista com virgula
+        # espacada, medida com virgula decimal e dimensao continuam.
+        for texto in (
+            "Codigo 123;456 da parede de 3000 mm.",
+            "Matriz 4111, 1111 da parede, versao 1.2.3.",
+            "Medida 01310,100 mm e 12345.678 mm de parede.",
+            "Parede de 22,5 por 47,5, arquivo parede.ifc.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)

@@ -128,10 +128,12 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    espaçado, com `(arroba)`, `[at]`/`(at)`, `[.]`/`(dot)` ou a palavra
    `arroba`/`ponto`, largura cheia ou caractere invisível/de formato no
    meio), CPF/CNPJ com separador misto, repetido sem teto (4+ também),
-   vírgula ou barra vertical ou sem formato — inclusive como número
+   qualquer pontuação entre os grupos, colchetes ou ditado
+   (`ponto`/`traço`), ou sem formato — inclusive como número
    JSON, sem formato de texto —, telefone com ou sem parênteses, com
-   ponto, grupo do 9 ou separador repetido sem teto, CEP com separador
-   repetido (sem ponto: `12345.678 mm` é medida legítima), URL com ou
+   ponto, grupo do 9 ou separador repetido/alternativo sem teto, CEP
+   com separador repetido ou alternativo (sem ponto nem vírgula:
+   `12345.678 mm` e `01310,100 mm` são medidas legítimas), URL com ou
    sem esquema (`www.`), domínio nu, IP, par de coordenadas e cartão
    agrupado, todos também com separador repetido sem teto entre
    grupos, GlobalId IFC de 22 caracteres, segredo

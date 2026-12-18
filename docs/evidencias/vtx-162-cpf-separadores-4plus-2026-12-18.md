@@ -45,6 +45,25 @@ pelo CI na HEAD final exata. Contrato
 `knowledge/engenharia/ia/dataset-fine-tuning.md` §4 atualizado com a
 regra.
 
+## Continuidade da revisão (rodada das 04:05)
+
+O CI vermelho da HEAD anterior era só `unittest`/`ci-required` por um
+registro de frequência do produtor com `uso` fora do enum
+(`novo`; o esquema aceita `reaproveitado`/`consultado`) — corrigido no
+registro, sem mudar o sentido. Variantes do mesmo mecanismo de
+separador entre grupos, reproduzidas só com sintético e fechadas no
+mesmo validador: CPF/CNPJ com pontuação fora da classe estreita
+(`;`, `*`, barra invertida, `#`, ponto médio, bullet), colchetes e
+ditado (`ponto`/`traço`); CEP/cartão/telefone com `_`, `/`, `;` ou
+`:`; IP com vírgula, ponto e vírgula ou `_`; coordenada com `;`,
+vírgula decimal ou só espaço entre o par. Regressão
+`test_revisao_769_continuidade_separadores`: 24 variantes recusadas e
+4 legítimas aceitas (grupo solto, lista com vírgula espaçada, medida
+com vírgula decimal, dimensão), sem sobrebloquear. Sincronização em
+união sem reversão sobre a main atual (merge do PR #764): mestre só a
+linha VTX-162, diário uma entrada `aguardando`, frequência em união
+com ids únicos, ROADMAP fora do diff com paridade no gate qualidade.
+
 ## Limites contra sobrebloqueio
 
 Continuam aceitos: `3000 mm`, `12345.678 mm`, versão `1.2.3` (inclusive
