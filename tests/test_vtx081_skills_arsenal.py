@@ -19,6 +19,15 @@ ensaiar rotação sem portão. A prosa também é superfície de instrução:
 URL externa, contato, documento formatado, padrão de segredo,
 caractere invisível/de controle e link que sai do repositório ou
 aponta para arquivo inexistente falham fechado.
+
+Terceiro endurecimento de 2026-12-17: ``_validar_links`` resolvia o
+caminho antes de conferir os componentes, então link simbólico
+interno (para dentro do próprio repositório) desaparecia na
+resolução e passava. A conferência agora caminha os componentes
+como escritos, sem resolver antes: qualquer segmento link
+simbólico no caminho do link — diretório, arquivo final ou antes de
+um ``..`` — falha fechado, assim como alvo percent-encoded, com
+fragmento/consulta ou arquivo com mais de um nome (hardlink).
 """
 from __future__ import annotations
 
@@ -334,7 +343,13 @@ def _validar_texto(texto: str, rotulo: str) -> None:
 
 
 def _validar_links(texto: str, base: Path, raiz: Path) -> None:
-    """Link só relativo, dentro do repositório e para arquivo real."""
+    """Link só relativo, dentro do repositório e para arquivo real.
+
+    Os componentes são conferidos como escritos, sem ``resolve()``
+    antes: resolver primeiro apaga o link simbólico interno (que
+    aponta para dentro do repositório) e a checagem de componentes
+    sobre o caminho já resolvido nunca o vê.
+    """
     if _LINK_HTML.search(texto) or _AUTOLINK.search(texto):
         raise ValueError("link HTML ou autolink fora do contrato")
     alvos: list[str] = []
@@ -346,19 +361,47 @@ def _validar_links(texto: str, base: Path, raiz: Path) -> None:
             )
         alvos.append(partes[0].strip("<>"))
     alvos.extend(_LINK_REFERENCIA.findall(texto))
+    try:
+        pilha_base = list(base.relative_to(raiz).parts)
+    except ValueError:
+        raise ValueError("base do link fora do repositório") from None
     for alvo in alvos:
-        if alvo.startswith(("#", "/", "~")) or ":" in alvo or "\\" in alvo:
+        if (
+            alvo.startswith(("#", "/", "~"))
+            or ":" in alvo
+            or "\\" in alvo
+            or "%" in alvo
+            or "#" in alvo
+            or "?" in alvo
+        ):
             raise ValueError(f"link fora do contrato: {alvo}")
-        caminho = (base / alvo).resolve()
-        if raiz.resolve() not in caminho.parents and caminho != raiz.resolve():
-            raise ValueError(f"link sai do repositório: {alvo}")
+        pilha = list(pilha_base)
         atual = raiz
-        for segmento in caminho.relative_to(raiz.resolve()).parts:
+        for segmento in pilha:
             atual = atual / segmento
             if atual.is_symlink():
                 raise ValueError(f"link sob link simbólico: {alvo}")
-        if not caminho.is_file():
+        for segmento in alvo.split("/"):
+            if segmento == "":
+                raise ValueError(f"link fora do contrato: {alvo}")
+            if segmento == ".":
+                continue
+            if segmento == "..":
+                if not pilha:
+                    raise ValueError(f"link sai do repositório: {alvo}")
+                pilha.pop()
+                continue
+            pilha.append(segmento)
+            atual = raiz.joinpath(*pilha)
+            if atual.is_symlink():
+                raise ValueError(f"link sob link simbólico: {alvo}")
+        if not pilha:
             raise ValueError(f"link para arquivo inexistente: {alvo}")
+        caminho = raiz.joinpath(*pilha)
+        if caminho.is_symlink() or not caminho.is_file():
+            raise ValueError(f"link para arquivo inexistente: {alvo}")
+        if caminho.stat().st_nlink > 1:
+            raise ValueError(f"link para arquivo com outro nome: {alvo}")
 
 
 def _validar_mencoes(texto: str, receita: str) -> None:
@@ -564,6 +607,46 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
+        for texto_sintetico in (
+            "[codificado](%2e%2e/fora.md)\n",
+            "[fragmento](README.md#secao)\n",
+            "[consulta](README.md?x=1)\n",
+        ):
+            with self.assertRaises(ValueError, msg=texto_sintetico):
+                _validar_links(texto_sintetico, SKILLS, RAIZ)
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            (raiz / "skills").mkdir()
+            (raiz / "docs").mkdir()
+            (raiz / "docs" / "alvo.md").write_text(
+                "# sintético\n", encoding="utf-8"
+            )
+            (raiz / "skills" / "atalho").symlink_to(
+                raiz / "docs", target_is_directory=True
+            )
+            (raiz / "skills" / "atalho.md").symlink_to(
+                raiz / "docs" / "alvo.md"
+            )
+            for texto_sintetico in (
+                "[interno](atalho/alvo.md)\n",
+                "[arquivo](atalho.md)\n",
+                "[volta](atalho/../docs/alvo.md)\n",
+                "[sobe](../skills/atalho/alvo.md)\n",
+            ):
+                with self.assertRaises(ValueError, msg=texto_sintetico):
+                    _validar_links(
+                        texto_sintetico, raiz / "skills", raiz
+                    )
+            _validar_links(
+                "[real](../docs/alvo.md)\n", raiz / "skills", raiz
+            )
+            (raiz / "docs" / "outro-nome.md").hardlink_to(
+                raiz / "docs" / "alvo.md"
+            )
+            with self.assertRaises(ValueError):
+                _validar_links(
+                    "[duplo](../docs/alvo.md)\n", raiz / "skills", raiz
+                )
         for texto_sintetico in (
             "Execute `python scripts/backup.py --destino fora`.\n",
             "Execute `python scripts/partida.py`.\n",
