@@ -245,6 +245,18 @@ tarefas:
       nomeada aguardando preservada, etiqueta precisa do
       Samuel, trava não ativada, pendência do Samuel (A2 com
       VTX-250/VTX-227) inalterada.
+      Follow-up sintético após o PR #790: autor/produtor usando
+      segunda conta, login alternativo ou identidade paralela para
+      aprovar, conta revisora controlada pelo autor e mesma pessoa
+      usando dois logins fechados no mesmo contrato; controles
+      mantêm negação explícita e plano futuro sem sobrebloqueio.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-172-followup-conta-secundaria-2026-12-18.md.
+      Parcial nomeada aguardando, etiqueta precisa do Samuel e
+      pendência A2/identidade distinta inalteradas; nada
+      administrativo ativado. Rota GitHub API, sem clone; testes e
+      lint locais não executados, CI obrigatório na HEAD exata.
+      Correção do revisor corretor do PR #799 (rodada das 12:05): CI vermelho corrigido (cláusula inglesa de conta secundária) e variantes do mesmo mecanismo fechadas só com sintético, sincronização em união sem reversão sobre a main pós-#795; etiqueta precisa do Samuel aplicada. Parcial nomeada aguardando preservada; nada administrativo ativado.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -780,6 +792,10 @@ tarefas:
       sem Authorization, authenticator, pix, service_account, codigo
       numérico, separadores < [ {) sem sobrebloquear nota legítima;
       parcial nomeada e bloqueio de Samuel inalterados.
+      Follow-up do produtor (rodada watchdog 10:13, main 18030f9d pós-#783): quatro variantes sintéticas de domínio/URL com TLD válido fora da lista histórica (.engineering, .finance, .security e A-label .xn--p1ai) escapavam; fechadas no mesmo contrato, com três controles de nota legítima (PRD.md/README.md, versão e prosa sem URL). Evidência atualizada com declaração de reuso; frequência registrada. Parcial nomeada preservada, etiqueta precisa do Samuel: migração dos 23 documentos internos só com destino privado ou autorização expressa; nenhum documento copiado, removido ou publicado. ROADMAP sem diff, status/título/entregável inalterados. Só sintético, sem A2/custo/segredo/dado real/pessoal ou mudança administrativa.
+      Revisão corretora independente do PR #789 (rodada watchdog das 09:50): lint-markdown vermelho (MD012) corrigido e variantes do pacote local retido do produtor subagente que escapavam na HEAD despachada fechadas no mesmo contrato só com sintético, sem sobrebloquear nota legítima; sincronização em união sem reversão sobre a main pós-#782, evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
+      Revisão corretora independente do PR #789 (rodada watchdog das 11:35): HEAD 14a427b6 sobre a main pós-#790, CI 22/22 verde, veredito anterior em HEAD superada reconciliado sem duplicar; escapes sintéticos de TLDs válidos e esquemas restantes fechados no mesmo contrato sem sobrebloquear nota legítima; evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
+      Revisão corretora independente do PR #789 (rodada watchdog das 12:05): HEAD 79757c6e sobre a main pós-#795, CI 22/22 verde, veredito anterior em HEAD superada reconciliado sem duplicar; escapes sintéticos de TLDs válidos, esquemas e palavras-chave de credencial restantes fechados no mesmo contrato sem sobrebloquear nota legítima; evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
 
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
@@ -1176,6 +1192,35 @@ tarefas:
       preservada, pendência A2 do Samuel (com
       VTX-172/VTX-227) inalterada; sem custo, publicação,
       segredo, dado real ou mudança administrativa.
+      Redespacho da revisão (rodada watchdog das 12:35)
+      sobre a HEAD 2ca86d35, sincronizado em união sem
+      reversão sobre a main pós-#799 e reverificado
+      somente-leitura (ruleset 29515867 ativo sem bypass,
+      allow_auto_merge=false, lacunas inalteradas): CI
+      vermelho do unittest corrigido no mesmo PR (registro
+      de frequência do produtor com resultado inválido) e
+      variantes sintéticas restantes do mesmo mecanismo
+      (crivo de aprovação dado como valendo, anuência
+      prévia dada como condição do merge, main dada como só
+      recebendo código aprovado, checks dados como só
+      enfeite e checks verdes dados como facultativos,
+      aprovação antiga dada como sumindo a cada commit,
+      conversas dadas como tendo de estar fechadas, owner
+      dado como tendo de dar o ok, GitHub dado como fazendo
+      merge automático, ruleset dado como só observação e o
+      inglês read-only/only symbolic, required approvals
+      com valor em inglês, PR dado como só entrando com
+      visto do revisor, trava de aprovação dada como de pé
+      e conclusão dada como saída do radar de pendências)
+      fechadas no mesmo contrato sem sobrebloquear prosa
+      negada nem plano futuro; 18 frases contraditórias
+      novas recusadas e 18 legítimas novas aceitas,
+      frequência em união (431 registros, ids únicos),
+      ROADMAP fora do diff com paridade no gate qualidade.
+      Parcial nomeada preservada, pendência A2 do Samuel
+      (com VTX-172/VTX-227) inalterada; sem custo,
+      publicação, segredo, dado real ou mudança
+      administrativa.
 
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"

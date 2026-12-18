@@ -273,6 +273,21 @@ nenhuma alteração administrativa:
   também recusam no mesmo contrato, sem sobrebloquear
   prosa negada nem plano futuro, com a evidência do
   follow-up das 12:05 também na varredura.
+  Redespacho da revisão na rodada das 12:35, sincronizado em
+   união sem reversão sobre a main pós-#799: crivo de aprovação
+   dado como valendo, anuência prévia dada como condição do
+   merge, main dada como só recebendo código aprovado, checks
+   dados como só enfeite e checks verdes dados como
+   facultativos, aprovação antiga dada como sumindo a cada
+   commit, conversas dadas como tendo de estar fechadas, owner
+   dado como tendo de dar o ok, GitHub dado como fazendo merge
+   automático, ruleset dado como só observação e o inglês
+   read-only e only symbolic, required approvals com valor em
+   inglês, PR dado como só entrando com visto do revisor e sem
+   visto dado como não entrando, trava de aprovação dada como
+   de pé e conclusão dada como saída do radar de pendências
+   também recusam no mesmo contrato, sem sobrebloquear prosa
+   negada nem plano futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

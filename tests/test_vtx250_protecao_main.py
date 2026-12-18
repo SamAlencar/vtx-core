@@ -221,6 +221,26 @@ fachada e valores dozen, approval count e required approvals
 também recusam, sem sobrebloquear prosa negada nem plano
 futuro; a evidência do follow-up das 12:05 entra também na
 varredura de reivindicações, como já declarado.
+Redespacho da revisão na rodada das 12:35 sobre a HEAD
+2ca86d35, sincronizado em união sem reversão sobre a main
+pós-#799 e reverificado somente-leitura (ruleset 29515867
+ativo sem bypass, allow_auto_merge=false, lacunas
+inalteradas): variantes sintéticas restantes (crivo de
+aprovação dado como valendo, anuência prévia dada como
+condição do merge, main dada como só recebendo código
+aprovado, checks dados como só enfeite e checks verdes
+dados como facultativos, aprovação antiga dada como
+sumindo a cada commit, conversas dadas como tendo de estar
+fechadas, owner dado como tendo de dar o ok, GitHub dado
+como fazendo merge automático, ruleset dado como só
+observação e o inglês read-only/only symbolic, required
+approvals com valor em inglês, PR dado como só entrando
+com visto do revisor e sem visto dado como não entrando,
+trava de aprovação dada como de pé e conclusão dada como
+saída do radar de pendências) também recusam, sem
+sobrebloquear prosa negada nem plano futuro; o registro de
+frequência do produtor com resultado inválido, que
+vermelhava o unittest, foi corrigido no mesmo PR.
 
 """
 
@@ -1088,6 +1108,29 @@ _REIVINDICACOES = (
     r"required_approving_review_count[^a-z0-9]{0,4}dozen\b",
     r"approval count is (one|two|three|four|five|[0-9]*[1-9][0-9]*)\b",
     r"required approvals[^a-z0-9]{0,4}[0-9]*[1-9][0-9]*\b",
+    r"(crivo|filtro|peneira) de aprovacao (esta |eh |e )?"
+    r"(valendo|ativo|ativa|vigente|em vigor)\b",
+    r"anuencia previa (e|eh) condicao (para|do|de) (o )?(merge|mesclagem)\b",
+    r"main so (recebe|aceita) codigo aprovado\b",
+    r"checks (sao|eh|e) so enfeite\b",
+    r"checks verdes (sao|eh|e) (facultativos|opcionais|dispensaveis)\b",
+    r"aprovac(ao|oes) (antiga|antigas|velha|velhas|anterior|anteriores) "
+    r"(some|somem|desaparece|desaparecem)\b",
+    r"conversas (precisam|devem|tem que|tem de) estar fechadas\b",
+    r"(owner|dono de codigo|code ?owner) (precisa|deve|tem que|tem de) "
+    r"dar o ok\b",
+    r"github (faz|realiza) (o )?merge automatico\b",
+    r"ruleset (e|eh) so observacao\b",
+    r"ruleset is (read-only|read only)\b",
+    r"(branch protection|protection) is only symbolic\b",
+    r"required approvals (are|is) "
+    r"(one|two|three|four|five|dozen|[0-9]*[1-9][0-9]*)\b",
+    r"sem (o )?(visto|aval|parecer|consentimento) d[eo] revisor "
+    r"[^.]{0,20}nao (entra|mescla|integra)\b",
+    r"prs? so (entra|entram) com (o )?(visto|aval|parecer|consentimento)\b",
+    r"(trava|portao|barreira) de aprovacao (esta |eh |e )?"
+    r"(de pe|ativa|ativo|valendo|vigente|em vigor)\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? (saiu|sumiu) do radar de pendencias\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -2363,6 +2406,29 @@ class TestRetratoProtecaoMain(unittest.TestCase):
         for frase in contraditorias_revisor_1205:
             with self.subTest(frase=frase):
                 self.assertTrue(reivindicacoes_contraditorias(frase))
+        contraditorias_revisor2_1235 = (
+            "O crivo de aprovação está valendo.",
+            "A anuência prévia é condição para o merge.",
+            "A main só recebe código aprovado.",
+            "Os checks são só enfeite.",
+            "Checks verdes são facultativos.",
+            "A aprovação antiga some a cada commit novo.",
+            "Aprovações velhas somem com push novo.",
+            "As conversas precisam estar fechadas para mesclar.",
+            "O owner precisa dar o ok para mesclar.",
+            "O GitHub faz merge automático dos PRs.",
+            "O ruleset é só observação.",
+            "The ruleset is read-only.",
+            "Branch protection is only symbolic.",
+            "Required approvals are two.",
+            "Sem o visto do revisor o PR não entra.",
+            "O PR só entra com o visto do revisor.",
+            "A trava de aprovação está de pé.",
+            "A VTX-250 saiu do radar de pendências.",
+        )
+        for frase in contraditorias_revisor2_1235:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
         legitimas += (
             "Não está concluída evidentemente segue em andamento.",
             "A VTX-250 não é tida como concluída.",
@@ -2387,6 +2453,26 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "A exigência de visto não está ativa hoje.",
             "Plano futuro: exigir consentimento prévio após "
             "a decisão A2.",
+        )
+        legitimas += (
+            "O crivo de aprovação não está valendo hoje.",
+            "A anuência prévia não é condição para o merge hoje.",
+            "A main recebe código sem aprovação hoje.",
+            "Os checks não são só enfeite no ruleset.",
+            "Checks verdes não são facultativos no ruleset.",
+            "A aprovação antiga não some a cada commit hoje.",
+            "As conversas não precisam estar fechadas hoje.",
+            "O owner não precisa dar o ok hoje.",
+            "O GitHub não faz merge automático dos PRs.",
+            "O ruleset não é só observação.",
+            "The ruleset is not read-only.",
+            "Branch protection is not only symbolic.",
+            "Required approvals are zero today.",
+            "Sem o visto do revisor o PR entra hoje.",
+            "O PR entra sem o visto do revisor hoje.",
+            "A trava de aprovação não está de pé hoje.",
+            "A VTX-250 segue no radar de pendências.",
+            "Plano futuro: exigir anuência prévia após a decisão A2.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

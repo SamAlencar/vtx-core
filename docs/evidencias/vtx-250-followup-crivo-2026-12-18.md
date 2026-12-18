@@ -138,6 +138,45 @@ varredura. Contrato local em árvore simulada e
 localmente, declarado; CI integral na HEAD final exata a
 conferir antes do veredito e do merge.
 
+Redespacho da revisão na rodada das 12:35 sobre a HEAD
+`2ca86d353233fb27562da0a0acb0868a30e46cf3` (correção do
+revisor anterior, sem comentário nem review a duplicar),
+com CI vermelho no `unittest` e conflito com a `main`
+que avançou até o merge do PR #799: o vermelho era o
+registro de frequência do produtor com resultado inválido
+para o esquema, corrigido no mesmo PR, e a sincronização
+foi em união sem reversão (arquivos do merge preservados,
+mestre só a nota da VTX-250, diário uma entrada
+`em andamento`). Sondagem limitada de variantes do mesmo
+mecanismo, só com sintético, reproduziu escapes da HEAD
+despachada e fechou no mesmo contrato: crivo de aprovação
+dado como valendo, anuência prévia dada como condição do
+merge, main dada como só recebendo código aprovado,
+checks dados como só enfeite e checks verdes dados como
+facultativos, aprovação antiga dada como sumindo a cada
+commit, conversas dadas como tendo de estar fechadas,
+owner dado como tendo de dar o ok, GitHub dado como
+fazendo merge automático, ruleset dado como só observação
+e o inglês read-only e only symbolic, required approvals
+com valor em inglês, PR dado como só entrando com visto
+do revisor e sem visto dado como não entrando, trava de
+aprovação dada como de pé e conclusão dada como saída do
+radar de pendências — sem sobrebloquear prosa negada nem
+plano futuro (18 frases contraditórias novas recusadas,
+18 legítimas novas aceitas). Frequência em união com o
+registro deste revisor (431 registros, ids únicos).
+Declaração de reuso deste revisor: skill
+`github_official_change`, documento de pontos de
+aprovação, evidências anteriores da tarefa, contrato
+existente ampliado no mesmo arquivo e helper da API do
+conector `custom.github-vtx`, todos úteis; nenhum template
+novo; lacuna procurada e não encontrada: mecanismo
+reaproveitável fora do contrato existente para a
+varredura. Contrato local em árvore simulada e
+`py_compile` conferidos na revisão, ruff indisponível
+localmente, declarado; CI integral na HEAD final exata a
+conferir antes do veredito e do merge.
+
 ## Declaração de reuso
 
 Skills consultadas: `github_official_change` (pacote
