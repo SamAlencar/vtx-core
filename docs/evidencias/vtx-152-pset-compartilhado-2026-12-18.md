@@ -107,8 +107,8 @@ Produtor não mescla nem revisa o próprio PR.
 
 ## Continuação do revisor corretor (PR #762, sincronização pós-#759)
 
-Sincronização em união sem reversão sobre a main atual (pós-#765,
-#758, #759, #760 e #753): mestre, diário e frequência em união
+Sincronização em união sem reversão sobre a main atual (merges dos
+PRs #765, #758, #759, #760 e #753): mestre, diário e frequência em união
 (296 registros, ids únicos) e arquivos da main trazidos sem reversão.
 Identidade do `objetos-ifc.md` reconciliada contra a main pós-#759:
 a versão deste PR (14879 bytes) é a nova e entra no manifesto

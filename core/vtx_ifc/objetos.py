@@ -45,7 +45,13 @@ import ifcopenshell.api.spatial
 import ifcopenshell.api.type
 import ifcopenshell.util.element as ue
 
-from .diff_objetos import _erro, diferenca, igual_valor, texto_json_valido, valor_json_valido
+from .diff_objetos import (
+    _erro,
+    diferenca,
+    igual_valor,
+    texto_json_valido,
+    valor_json_valido,
+)
 
 EDITAVEIS = ("nome", "psets", "andar", "grupos", "tipo")
 SOMENTE_LEITURA = ("classe", "materiais", "qtos")
