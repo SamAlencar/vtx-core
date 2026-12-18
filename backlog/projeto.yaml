@@ -1896,6 +1896,27 @@ tarefas:
     copy program), com varredura lexical temporária pg_temp
     na mesma migração; VTX-154 segue parcial nomeada,
     pendência dono Samuel inalterada.
+    Follow-up do produtor em 2026-12-18 sobre a main do merge
+    do PR #756 (parcial nomeada, rodada watchdog das 08:05):
+    variantes restantes da inspeção SECURITY DEFINER — nome
+    forjado vtx_storage_* fora das cinco do contrato e schema
+    fora de public fora das candidatas, auxiliar alcançável a
+    partir do contrato/trigger, executor dinâmico restante
+    (plpy.execute_plan/prepare/cursor, pg.spi.*) e citado entre
+    aspas, barra em literal SQL comum e tag dollar não ASCII
+    escondendo execute parametrizado, comentário #/aspas
+    triplas/f-string dinâmica procedurais, filiação a PUBLIC e
+    trigger SECURITY DEFINER do Storage fora do schema storage.
+    Correção em migração aditiva
+    20261218084000_vtx154_secdef_restante.sql (template api
+    1.11.8), evidência atualizada, migração não aplicada;
+    VTX-154 segue parcial nomeada, pendência dono Samuel
+    inalterada. Revisão do PR #782 fechou na mesma migração
+    assinatura exata do contrato, trigger de qualquer tabela
+    como semente, f-string com aspas duplas/triplas/rf,
+    comentário do PL/R e do PL/V8, template
+    literal/aninhado, long string do Lua e executor por
+    indireção; sincronização em união pós-#776.
   decisoes_a2: [A2-2026-002]
 
 - id: VTX-155
