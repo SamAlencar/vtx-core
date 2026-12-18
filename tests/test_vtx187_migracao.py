@@ -156,13 +156,16 @@ BASE_RECONCILIADA = "2b3289118145568d9d7d9a8f06e518ec25610181"
 # Homóglifos cirílicos/gregos comuns dobrados para o latino antes dos
 # padrões: palavra-chave com letra trocada não escapa.
 _HOMOGLIFOS = str.maketrans({
-    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x",
-    "у": "y", "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "к": "k",
-    "м": "m", "т": "t", "в": "b", "А": "A", "Е": "E", "О": "O",
-    "Р": "P", "С": "C", "Х": "X", "У": "Y", "І": "I", "Ј": "J",
-    "Ѕ": "S", "К": "K", "М": "M", "Т": "T", "В": "B",
-    "α": "a", "ο": "o", "ε": "e", "ι": "i", "κ": "k", "ν": "v",
-    "ρ": "p", "τ": "t", "υ": "u", "χ": "x", "ω": "w",
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+    "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u043a": "k",
+    "\u043c": "m", "\u0442": "t", "\u0432": "b", "\u0410": "A",
+    "\u0415": "E", "\u041e": "O", "\u0420": "P", "\u0421": "C",
+    "\u0425": "X", "\u0423": "Y", "\u0406": "I", "\u0408": "J",
+    "\u0405": "S", "\u041a": "K", "\u041c": "M", "\u0422": "T",
+    "\u0412": "B", "\u03b1": "a", "\u03bf": "o", "\u03b5": "e",
+    "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03c1": "p",
+    "\u03c4": "t", "\u03c5": "u", "\u03c7": "x", "\u03c9": "w",
 })
 
 
@@ -178,7 +181,7 @@ def _sem_invisiveis(texto):
         and c not in "\u034f\ufe0e\ufe0f"
         and not ("\U000e0100" <= c <= "\U000e01ef")
     )
-    limpo = unicodedata.normalize("NFKC", limpo).replace("。", ".")
+    limpo = unicodedata.normalize("NFKC", limpo).replace("\u3002", ".")
     limpo = "".join(
         c
         for c in unicodedata.normalize("NFKD", limpo)
