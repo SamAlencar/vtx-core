@@ -126,6 +126,53 @@ protegida na HEAD acima, ruleset 29515867 ativo sem bypass,
 `allow_auto_merge: false`, lacunas inalteradas; nenhuma
 configuração administrativa alterada.
 
+## Continuidade da revisão (rodada das 09:05)
+
+Revisor corretor independente da rodada watchdog das 09:05
+sobre a HEAD `e04aad45` (correção do revisor anterior já
+empurrada, CI integral 22/22 verde nessa HEAD, nenhum
+comentário ou review a reconciliar, branch atrás da `main`
+`29a4b981`, merge do PR #780). Sondagem limitada de variantes
+do mesmo mecanismo, só com frases sintéticas, reproduziu
+escapes da HEAD despachada e fechou no mesmo contrato:
+contraste "quer dizer"/"em última análise"/"basicamente"
+legitimando a afirmação seguinte, separador do identificador
+generalizado para qualquer pontuação ou símbolo (aspas
+angulares, interrogação invertida, multiplicação, moeda,
+marca de conferência) em vez de enumerar glifo a glifo,
+conclusão dada como dada por concluída ou como não sendo
+mais pendência, trava dada como já funcionando, como entrada
+em funcionamento ou como pronta, revisão dada como um
+requisito, merge dado como dependendo da aprovação, como
+pressupondo aprovação, como só saindo com ela, como sujeito
+a ela ou como não saindo sem ela, valores
+"quatrocentos"/"quinhentos" e romano além de X, automerge
+dado como no ar, GitHub dado como vedando push direto,
+aprovações velhas dadas como descartadas, conversas e
+threads dadas como tendo de estar resolvidas, owner do
+código dado como precisando aprovar, equipe dada como
+contornando a proteção ou isenta do ruleset, passe livre no
+singular, enforcement dado como off, protected dado como no,
+off ou 0 e checks, PR ou revisão dados como desnecessários,
+sem sobrebloquear meta-negação, prosa negada, configuração
+desejada nem plano futuro; meta-negação de negar com
+cláusula interna negada deixou de sobrebloquear a prosa
+legítima correspondente. Regressões sintéticas novas desta
+continuidade: 42 frases contraditórias recusadas e 12
+legítimas aceitas, além das anteriores; contrato 9/9 local
+em árvore simulada, `py_compile` válido, ruff indisponível
+localmente, declarado. Sincronização em união sem reversão
+sobre a `main` `29a4b981` (merge do PR #780, que tocou só
+mestre, diário e frequência compartilhados além do escopo
+próprio): mestre só a linha VTX-250, diário uma entrada
+`em andamento`, frequência em união (390 registros, ids
+únicos), arquivos do PR #779 preservados, ROADMAP fora do
+diff com paridade no gate de qualidade. Reverificação
+somente-leitura pela API: `main` protegida na HEAD acima,
+ruleset 29515867 ativo sem bypass, `allow_auto_merge:
+false`, lacunas inalteradas; nenhuma configuração
+administrativa alterada.
+
 ## Declaração de reuso
 
 Skills consultadas: `github_official_change` (pacote inteiro,

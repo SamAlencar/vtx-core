@@ -143,6 +143,23 @@ nenhuma alteração administrativa:
   com bypass e checks dados como dispensados também recusam
   no mesmo contrato, sem sobrebloquear meta-negação, prosa
   negada, configuração desejada nem plano futuro.
+  Continuidade da revisão na rodada das 09:05, sincronizada
+  em união sobre a `main` pós-#780: contraste "quer dizer",
+  separador do identificador generalizado para qualquer
+  pontuação ou símbolo, conclusão dada como dada por
+  concluída ou como não sendo mais pendência, trava dada
+  como já funcionando ou entrada em funcionamento, revisão
+  dada como um requisito, merge dado como dependendo da
+  aprovação ou só saindo com ela, valores
+  "quatrocentos"/"quinhentos" e romano além de X, automerge
+  dado como no ar, aprovações velhas dadas como descartadas,
+  conversas tendo de estar resolvidas, owner do código dado
+  como precisando aprovar, equipe dada como contornando a
+  proteção ou isenta do ruleset, enforcement dado como off,
+  protected dado como no/off/0 e checks/PR/revisão dados
+  como desnecessários também recusam no mesmo contrato, sem
+  sobrebloquear meta-negação, prosa negada, configuração
+  desejada nem plano futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,
   resolução de conversas e revisão de dono de código, junto com a

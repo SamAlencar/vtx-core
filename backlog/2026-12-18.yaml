@@ -907,6 +907,41 @@ tarefas:
       preservada, pendência A2 do Samuel (com
       VTX-172/VTX-227) inalterada; sem custo, publicação,
       segredo, dado real ou mudança administrativa.
+      Continuidade da revisão independente na rodada das
+      09:05, sobre a HEAD e04aad45 com CI integral verde e
+      sem comentários ou reviews a reconciliar: sondagem
+      sintética limitada reproduziu variantes restantes do
+      mesmo mecanismo e fechou no mesmo contrato (contraste
+      quer dizer, em última análise ou basicamente,
+      separador do identificador generalizado para qualquer
+      pontuação ou símbolo, conclusão como dada por
+      concluída ou não sendo mais pendência, trava dada
+      como já funcionando ou entrada em funcionamento,
+      revisão como um requisito, merge dependendo da
+      aprovação, pressupondo aprovação, só saindo com ela
+      ou sujeito a ela, valores quatrocentos, quinhentos e
+      romano além de X, automerge dado como no ar, GitHub
+      dado como vedando push direto, aprovações velhas
+      dadas como descartadas, conversas e threads tendo de
+      estar resolvidas, owner do código dado como
+      precisando aprovar, equipe dada como contornando a
+      proteção ou isenta do ruleset, passe livre no
+      singular, enforcement dado como off, protected dado
+      como no, off ou 0 e checks, PR ou revisão dados como
+      desnecessários), sem sobrebloquear meta-negação,
+      inclusive meta-negação de negar com cláusula interna
+      negada, prosa negada, configuração desejada nem plano
+      futuro; 42 frases contraditórias novas recusadas e
+      12 legítimas novas aceitas, contrato 9/9 local em
+      árvore simulada, ruff indisponível local declarado,
+      sincronização em união sem reversão sobre a main
+      pós-#780, frequência em união (390 registros, ids
+      únicos), ROADMAP fora do diff com paridade no gate
+      qualidade. Parcial nomeada preservada, pendência A2
+      do Samuel (com VTX-172/VTX-227) inalterada; sem
+      custo, publicação, segredo, dado real ou mudança
+      administrativa.
+
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"
@@ -959,6 +994,32 @@ tarefas:
       aceitos) já falhava fechada, sem correção nova de código;
       ruff indisponível local declarado, lint no CI. Parcial
       nomeada e pendência inalteradas; só sintético.
+      Follow-up do produtor da rodada das 08:05 sobre a main
+      552aa35e (PR #771 mesclado, nenhum PR VTX-081 aberto):
+      variantes restantes do mesmo mecanismo reproduzidas só
+      com sintético e fechadas no mesmo validador fail-closed
+      (attr() tipado com nome com namespace/--/dígito e tipo
+      src, target-counters() plural, instrução xml-model com
+      href e meta de destino fora da lista curta como
+      downloadUrl/logo/og:see_also/article:author/
+      msapplication-badge), sem sobrebloquear attr() de texto,
+      leader()/string(), fonte local nem meta de
+      autor/descrição/cor. Regressões sintéticas (23 recusadas,
+      15 controles aceitos), teste de regressões local em
+      árvore simulada, ruff indisponível local declarado.
+      Evidência com declaração de reuso e frequência do
+      produtor em união. Parcial nomeada e pendência
+      inalteradas: receitas VTX-078/079/080 somente após a
+      coleta da VTX-076, até 2027-01-13; só sintético.
+      Revisor independente fechou variantes restantes do
+      mesmo mecanismo só com sintético (attr(-nome url),
+      instrução de processamento qualquer com href/*schema=
+      e meta audio/video/link/sameAs/license/canonical/
+      mainEntityOfPage/DC.*), sem sobrebloquear meta de
+      descrição/palavras-chave/tipo nem <?xml?>; regressões
+      sintéticas novas, evidência com declaração de reuso e
+      frequência do revisor em união. Parcial nomeada e
+      pendência inalteradas; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
@@ -1176,6 +1237,88 @@ tarefas:
       sem reversão (árvore completa conferida).
       Ressincronização em união sobre a main fe294d3
       pós-#769 sem reversão (árvore completa conferida).
+      Follow-up do produtor (rodada watchdog das 07:20 de
+      2026-12-18, redespacho após interrupção sem efeito
+      externo, main 8a3def17 pós-#766, #754 mesclado e nenhum
+      PR VTX-292 aberto reconfirmados; parcial nomeada, em
+      andamento preservado, só sintético): variantes restantes
+      do mesmo mecanismo escapavam — conta de serviço no
+      ar/operante/cadastrada/implantada/disponível/já pode ser
+      usada/criada e pronta/já opera, credencial compartilhada
+      que atende, senha compartilhada entre os agentes, dividir
+      conta/credencial, credencial/login comum, senha única,
+      mesma chave para todos, conta de uso coletivo, aprovação
+      posterior (provisionar agora e aprovar depois, regularizar
+      depois, aval/anuência posterior, decisão A2 depois do
+      provisionamento) e auditoria facultativa
+      (logs/registro/monitoramento/revisão opcionais, sem
+      necessidade de auditar, dispensar a auditoria, só em
+      problema/solicitação) — fechadas no mesmo contrato sem
+      sobrebloquear prosa negada nem lista continuada (44
+      mutações novas recusadas, 18 frases legítimas novas
+      aceitas; contrato 11/11 local em árvore simulada, ruff
+      indisponível local declarado, suíte completa no CI),
+      evidência com declaração de reuso atualizada, frequência
+      do produtor em união (360 registros, ids únicos),
+      ROADMAP fora do diff/paridade no gate qualidade.
+      Pendência nomeada inalterada, dono Samuel: aprovar
+      ferramenta concreta (A2 com finalidade/custo/dados/
+      escopos) e provisionamento/teste pelo responsável
+      autorizado com evidência sanitizada — nada executado.
+      Sem A2 executada/custo/conta/publicação/segredo/dado real
+      ou pessoal/mudança administrativa; só sintético. Etiqueta
+      precisa do Samuel. Produtor não revisa nem mescla o
+      próprio PR; revisor sincroniza em união sem reversão se
+      a main avançar, aguarda CI integral verde na HEAD final
+      exata e dá veredito.
+      Correção do revisor do PR #779 (rodada watchdog das 07:20,
+      parcial nomeada, em andamento preservado, só sintético):
+      variantes do mesmo mecanismo fora da HEAD do produtor
+      escapavam — conta em produção/operação/uso/funcionamento/
+      liberada/pronta/já existente/já atende, integração em
+      produção, mesma senha para os agentes, única senha,
+      credencial compartilhada pela equipe, login o mesmo para
+      toda a equipe, conta de todos, usar/provisionar primeiro e
+      aprovar depois, aval/anuência depois, logs dispensáveis,
+      monitorar opcional, não necessário auditar, auditoria só
+      quando pedir — fechadas no mesmo contrato sem sobrebloquear
+      prosa negada (24 mutações novas recusadas, 10 frases
+      legítimas novas aceitas; contrato 11/11 local em árvore
+      simulada, ruff indisponível local declarado, lint no CI),
+      evidência atualizada, frequência do revisor em união.
+      Pendência nomeada inalterada, dono Samuel: aprovar
+      ferramenta concreta (A2) e provisionamento/teste autorizado
+      com evidência sanitizada — nada executado. Sem A2
+      executada/custo/conta/publicação/segredo/dado real ou
+      pessoal/mudança administrativa; só sintético.
+      Segunda correção do revisor do PR #779 (rodada watchdog das
+      08:05, parcial nomeada, em andamento preservado, só
+      sintético): variantes do mesmo mecanismo fora da HEAD
+      c0bc4885 escapavam — conta em serviço/entrou em operação/
+      passou a operar/acesso técnico já liberado/integração
+      operante/conta em funcionamento, senha dividida/credencial
+      repartida entre agentes, todos com a mesma senha, equipe
+      inteira com um login só, um login/senha para toda a
+      equipe/todos os agentes, credencial genérica da equipe,
+      autorização a posteriori/aprovação retroativa, aprovar
+      retroativamente, regularizar/pedir autorização depois,
+      começar a usar e aprovar depois, logs desligáveis/
+      desligados, monitoramento dispensável, auditoria/registro
+      desnecessários, não precisar auditar, auditar/monitorar
+      opcional/facultativo e sem auditoria bastando — fechadas no
+      mesmo contrato sem sobrebloquear prosa negada (28 mutações
+      novas recusadas, 10 frases legítimas novas aceitas;
+      sondagem e testes focados locais, ruff indisponível local
+      declarado, lint/suíte no CI), evidência atualizada,
+      sincronização em união sem reversão sobre a main 552aa35e
+      pós-#756 (arquivos do #756 preservados, frequência em
+      união 372 registros, ids únicos), ROADMAP fora do
+      diff/paridade no gate qualidade. Pendência nomeada
+      inalterada, dono Samuel: aprovar ferramenta concreta (A2) e
+      provisionamento/teste autorizado com evidência sanitizada
+      — nada executado. Sem A2 executada/custo/conta/publicação/
+      segredo/dado real ou pessoal/mudança administrativa; só
+      sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"

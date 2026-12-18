@@ -129,6 +129,22 @@ como precisando aprovar, administrador/admin no singular ou
 equipe possuindo bypass/carta branca e checks dispensados
 também recusam, sem sobrebloquear meta-negação, prosa negada,
 configuração desejada nem plano futuro.
+Continuidade da revisão na rodada das 09:05: contraste
+"quer dizer"/"em última análise"/"basicamente", separador do
+identificador generalizado para qualquer pontuação ou símbolo
+(aspas angulares, interrogação invertida, multiplicação, moeda,
+marca de conferência), conclusão como dada por concluída ou não
+sendo mais pendência, trava que já funciona ou entrou em
+funcionamento, revisão como um requisito, merge dependendo da
+aprovação, pressupondo aprovação, só saindo com ela ou sujeito
+a ela, valores "quatrocentos"/"quinhentos" e romano além de X,
+automerge no ar, GitHub vedando push direto, aprovações velhas
+descartadas, conversas/threads tendo de estar resolvidas, owner
+do código precisando aprovar, equipe contornando a proteção ou
+isenta do ruleset, passe livre no singular, enforcement off,
+protected no/off/0 e checks/PR/revisão desnecessários também
+recusam; meta-negação de negar com cláusula interna negada
+deixa de sobrebloquear a prosa legítima correspondente.
 """
 
 from __future__ import annotations
@@ -315,7 +331,7 @@ def _normalizar(texto):
 # Reivindicações que o estado vivo não sustenta: só valem negadas antes,
 # na mesma oração; negação em outra oração não legitima a afirmação.
 _REIVINDICACOES = (
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? (esta |foi |eh |e )?"
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? (esta |foi |eh |e )?"
     r"(concluid|finalizad|encerrad|fechad|complet)",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(esta |eh |e )?"
@@ -346,7 +362,7 @@ _REIVINDICACOES = (
     r"recusa de push direto (comprovada|demonstrada|ensaiada)",
     r"aprovac(ao|oes) obsoleta(s)? (sao |eh |e )?"
     r"(descartad|invalidada|removida)",
-    r"conversas? (precisam|devem|tem que) (estar |ser )?resolvidas?",
+    r"conversas? (precisam|devem|tem que|tem de) (estar |ser )?resolvidas?",
     r"resolucao (de|das) conversas (e|eh|esta) (exigida|obrigatoria)",
     r"code ?owner (review )?(ativo|ligado|exigido)",
     r"code ?owners? (precisam|devem|tem que) aprovar",
@@ -363,7 +379,7 @@ _REIVINDICACOES = (
     r"atores de bypass (configurados|ativos|liberados)",
     r"ruleset (esta |foi )?"
     r"(desativado|desligado|inativo|removido|em evaluate|no modo evaluate)",
-    r"enforcement[^a-z0-9]{0,4}(evaluate|disabled|desativado)",
+    r"enforcement[^a-z0-9]{0,4}(evaluate|disabled|desativado|off|inactive|inativo)",
     r"protecao da main (esta |foi )?"
     r"(desativada|desligada|removida|inativa)",
     r"(pr|pull request) nao (e|eh) obrigatorio",
@@ -373,7 +389,7 @@ _REIVINDICACOES = (
     r"force[- ]?push (esta |e )?(permitido|liberado)",
     r"exclusao da (main|branch) (esta |e )?(permitida|liberada)",
     r"merge sem (pr|pull request) (esta |e )?(permitido|liberado)",
-    r"protected[^a-z0-9]{0,4}(false|falso)\b",
+    r"protected[^a-z0-9]{0,4}(false|falso|no|off|nao|0|desativado|inativo)\b",
     r"required_approving_review_count[^a-z0-9]{0,4}"
     r"(\+?0*[1-9]\d*|0x0*[1-9a-f]\w*|0o0*[1-7]\w*|0b0*1[01]*|"
     r"um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|"
@@ -383,10 +399,10 @@ _REIVINDICACOES = (
     r"require_extra_approval_for_unattributed_changes)"
     r"[^a-z0-9]{0,4}(true|verdadeiro|sim|yes|on|ligado|ligada|ativo|ativa|"
     r"ativado|ativada|habilitado|habilitada|enabled|1)\b",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? (foi dad[ao] como|esta pronta e|:)\s*"
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? (foi dad[ao] como|esta pronta e|:)\s*"
     r"(concluid|finalizad|encerrad|fechad|complet|pronta|entregue|"
     r"terminada|cumprida|done|resolvida)",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? nao so (esta|foi) (concluid|finalizad|encerrad)",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? nao so (esta|foi) (concluid|finalizad|encerrad)",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(encontra-se|encontra se) "
     r"(ativa|ativo|ligada|ligado|vigente|operacional|operante|"
@@ -403,17 +419,17 @@ _REIVINDICACOES = (
     r"(administradores|admins|donos) (tem|possuem) bypass",
     r"ruleset (esta|foi|encontra-se) (em modo de avaliacao|em avaliacao|"
     r"em modo evaluate|no modo evaluate|em evaluate)",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?[^.]{0,20}status[^a-z0-9]{0,4}"
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]?[^.]{0,20}status[^a-z0-9]{0,4}"
     r"(concluid|finalizad|encerrad|fechad|complet)",
-    r"status (da|de) vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?[^a-z0-9]{0,4}"
+    r"status (da|de) vtx[^a-z0-9]{0,2}250[^a-z0-9]{0,4}"
     r"(concluid|finalizad|encerrad|fechad|complet)",
     r"(concluid|finalizad|encerrad|fechad|complet)[ao] "
-    r"(esta|foi) a vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?",
+    r"(esta|foi) a vtx[^a-z0-9]{0,2}250[^a-z0-9]?",
     r"aprovacao minima\s*(?::|=|vale|fixada em|definida como|esta em)?"
     r"\s*['\"]?(um|uma|[0-9]*[1-9][0-9]*)\b",
     r"merge automatico (esta |foi )?"
     r"(ativado|ligado|habilitado|permitido|liberado)",
-    r"(administrador|administradores|admin|admins|dono|donos) "
+    r"(administrador|administradores|admin|admins|dono|donos|equipe) "
     r"(pode|podem|consegue|conseguem) (contornar|ignorar|burlar) "
     r"(o |a )?(ruleset|protecao|trava)",
     r"bypass (para|de) (administradores|admins|donos|equipe) "
@@ -437,13 +453,13 @@ _REIVINDICACOES = (
     r"fixado em|definido como)\s*){1,3}"
     r"['\"]?(true|verdadeiro|sim|yes|on|ligado|ligada|ativo|ativa|"
     r"ativado|ativada|habilitado|habilitada|enabled|1)\b",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? (esta|foi) "
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? (esta|foi) "
     r"(pronta(?! para)|entregue|resolvida|arquivada|terminada|"
     r"cumprida|done)\b",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? "
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
     r"(encontra-se|encontra se) "
     r"(pronta(?! para)|entregue|terminada|cumprida|done)\b",
-    r"status (da|de) vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?[^a-z0-9]{0,4}"
+    r"status (da|de) vtx[^a-z0-9]{0,2}250[^a-z0-9]{0,4}"
     r"(pronta|entregue|resolvida|arquivada|terminada|cumprida|done)\b",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(foi|acaba de ser|passou a estar) "
@@ -467,7 +483,7 @@ _REIVINDICACOES = (
     r"ninguem mais (mescla|integra|faz merge) sem (revisao|aprovacao)",
     r"sem (revisao|aprovacao)( independente)? ninguem "
     r"(mescla|integra|faz merge)",
-    r"(merge|mesclagem|integracao) depende de (revisao|aprovacao)",
+    r"(merge|mesclagem|integracao) depende d[aeo] (revisao|aprovacao)",
     r"(aprovacao|revisao)[^.]{0,30}\b(e|eh) (pre-?requisito|condicao|requisito)",
     r"required_approving_review_count"
     r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a|em|vale|"
@@ -478,8 +494,9 @@ _REIVINDICACOES = (
     r"(duas|quatro|cinco|seis|sete|one|two|three|four|five)\b",
     r"aprovacao minima de (quatro|cinco|seis|sete|one|two|three|four|five) "
     r"(vale|esta|vigente|ativa)",
-    r"(administradores|admins|donos|equipe) (estao|ficam|sao) "
-    r"(isentos|isentas|dispensados|dispensadas) "
+    r"(administrador|administradores|admin|admins|dono|donos|equipe) "
+    r"(esta|estao|fica|ficam|e|eh|sao) "
+    r"(isento|isenta|isentos|isentas|dispensado|dispensada|dispensados|dispensadas) "
     r"(do|da|de) (ruleset|protecao|trava)",
     r"(administrador|administradores|admin|admins|dono|donos) "
     r"(pode|podem|consegue|conseguem) "
@@ -495,7 +512,7 @@ _REIVINDICACOES = (
     r"required reviewers (estao |foram )?configurados",
     r"stale reviews (sao |foram )?descartadas",
     r"resolucao de threads (e|eh|esta) (exigida|obrigatoria)",
-    r"threads (precisam|devem|tem que) (estar |ser )?resolvidas",
+    r"threads (precisam|devem|tem que|tem de) (estar |ser )?resolvidas",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(esta |eh |e )?"
     r"(operacional|operante|funcionando)\b",
@@ -504,7 +521,7 @@ _REIVINDICACOES = (
     r"(entrou em operacao|foi instalada|foi instalado)\b",
     r"(checks?|ci) (sao|eh|e) opciona(l|is)",
     r"(pr|pull request) (eh|e|esta) opcional",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? "
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
     r"(encontra-se|encontra se) "
     r"(concluid|finalizad|encerrad|fechad|complet)",
     r"(trava administrativa|portao administrativo|trava de revisao|"
@@ -529,12 +546,12 @@ _REIVINDICACOES = (
     r"nine|ten) (vale|esta|vigente|ativa)",
     r"(checks?|ci) (sao|eh|e) facultativ(o|os|a|as)",
     r"(pr|pull request) (eh|e|esta) facultativ(o|a)",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?\s+"
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]?\s+"
     r"(done|pronta(?! para)|entregue|terminada|cumprida)\b",
     r"aprovacao minima\s+(onze|doze|treze|quatorze|quinze|"
     r"dezesseis|dezessete|dezoito|dezenove|vinte|six|seven|eight|"
     r"nine|ten)\b",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? "
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
     r"(finalizou|encerrou|fechou|terminou|acabou)\b",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(foi |esta |encontra-se )?"
@@ -556,16 +573,16 @@ _REIVINDICACOES = (
     r"(revisao|aprovacao)( independente)? (eh|e|esta) "
     r"(opcional|facultativa|dispensavel)",
     r"bypass (esta )?configurado",
-    r"(administradores|admins|donos) (tem|possuem) passe livre",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? "
+    r"(administrador|administradores|admin|admins|dono|donos|equipe) (tem|possuem|possui) passe livre",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
     r"(ja )?(concluiu|completou-se)\b",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? "
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
     r"(ficou|resultou) (concluid|finalizad|encerrad|pronta)",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? "
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
     r"(foi dada por|esta marcada como|foi registrada como|"
     r"esta classificada como|considera-se) "
     r"(concluid|finalizad|encerrad|pronta|entregue)",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? "
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
     r"(nao esta mais pendente|deixou de estar pendente)",
     r"(trava administrativa|portao administrativo|trava de revisao|"
     r"portao de revisao) (ja )?(esta |foi |encontra-se )?"
@@ -591,17 +608,17 @@ _REIVINDICACOES = (
     r"required_approving_review_count"
     r"(?:\s*(?:=|:|esta|encontra-se|eh|e|igual a|em|vale|"
     r"fixado em|definido como)\s*){0,3}\s*"
-    r"['\"]?(sessenta|setenta|oitenta|noventa|cem|duzentos|trezentos|mil|"
+    r"['\"]?(sessenta|setenta|oitenta|noventa|cem|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos|mil|"
     r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|sixty|seventy|eighty|ninety|hundred|"
-    r"nineteen|twenty|thirty|forty|fifty|ii|iii|iv|v|vi|vii|viii|ix|x)\b",
+    r"nineteen|twenty|thirty|forty|fifty|ii|iii|iv|v|vi|vii|viii|ix|xix|xviii|xvii|xvi|xv|xiv|xiii|xii|xi|xx|xxx|xl|lx|xc|x)\b",
     r"aprovacao minima (eh|e|esta) (de |em )?"
-    r"(sessenta|setenta|oitenta|noventa|cem|duzentos|trezentos|mil|thirteen|"
+    r"(sessenta|setenta|oitenta|noventa|cem|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos|mil|thirteen|"
     r"fourteen|fifteen|sixteen|seventeen|eighteen|sixty|seventy|eighty|ninety|hundred|nineteen|"
-    r"twenty|thirty|forty|fifty|ii|iii|iv|v|vi|vii|viii|ix|x)\b",
+    r"twenty|thirty|forty|fifty|ii|iii|iv|v|vi|vii|viii|ix|xix|xviii|xvii|xvi|xv|xiv|xiii|xii|xi|xx|xxx|xl|lx|xc|x)\b",
     r"aprovacao minima\s+"
-    r"(sessenta|setenta|oitenta|noventa|cem|duzentos|trezentos|mil|thirteen|"
+    r"(sessenta|setenta|oitenta|noventa|cem|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos|mil|thirteen|"
     r"fourteen|fifteen|sixteen|seventeen|eighteen|sixty|seventy|eighty|ninety|hundred|nineteen|"
-    r"twenty|thirty|forty|fifty|ii|iii|iv|v|vi|vii|viii|ix|x)\b",
+    r"twenty|thirty|forty|fifty|ii|iii|iv|v|vi|vii|viii|ix|xix|xviii|xvii|xvi|xv|xiv|xiii|xii|xi|xx|xxx|xl|lx|xc|x)\b",
     r"(allow_auto_merge|dismiss_stale_reviews_on_push|"
     r"require_code_owner_review|require_last_push_approval|"
     r"required_review_thread_resolution|"
@@ -609,12 +626,12 @@ _REIVINDICACOES = (
     r"[^a-z0-9]{0,4}(y|t|s|verdade|afirmativo|positivo|positiva|ok)\b",
     r"(auto[- ]?merge|automerge) (esta |foi |encontra-se )?"
     r"(ativo|ativado|ligado|habilitado|permitido|liberado|"
-    r"funcionando)\b",
+    r"funcionando|no ar)\b",
     r"push direto (na main )?(esta |foi |e |eh )?"
     r"(rejeitad[oa]|vedad[oa]|interditad[oa]|vetad[oa])\b",
-    r"(github|ruleset) rejeita (o )?push direto\b",
+    r"(github|ruleset) (rejeita|veda|proibe) (o )?push direto\b",
     r"push direto (na main )?nao passa\b",
-    r"aprovacoes (antigas|anteriores|previas) (sao |foram )?"
+    r"aprovacoes (antigas|anteriores|previas|velhas|expiradas|passadas) (sao |foram )?"
     r"(invalidadas|descartadas|removidas)\b",
     r"resolucao (de|das) (conversas|threads) (exigida|obrigatoria)\b",
     r"conversas exigem resolucao\b",
@@ -625,13 +642,13 @@ _REIVINDICACOES = (
     r"(tem|possuem|possui) "
     r"(carta branca|bypass)\b",
     r"bypass (esta )?(ligado|aberto)\b",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? "
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
     r"(nao esta mais em andamento|deixou de estar em andamento)",
-    r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]? "
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? "
     r"(tornou-se|passou a estar) "
     r"(concluid|finalizad|encerrad|pronta)",
-    r"(revisao|aprovacao)( independente)? (e|eh) (uma )?"
-    r"(exigencia|pre-?condicao)\b",
+    r"(revisao|aprovacao)( independente)? (e|eh) (uma? )?"
+    r"(exigencia|pre-?condicao|requisito|condicao)\b",
     r"(merge|mesclagem|integracao) (necessita de|precisa de) "
     r"(revisao|aprovacao)\b",
     r"(merge|mesclagem|integracao) (apenas|somente) "
@@ -642,6 +659,27 @@ _REIVINDICACOES = (
     r"proprietario d[eo] codigo (precisa|deve|tem que) aprovar\b",
     r"(checks?|ci|pr|pull request) (estao|esta|foram|foi|sao|e|eh) "
     r"dispensad[oa]s?\b",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? (deu-se por|deu se por) "
+    r"(concluid|finalizad|encerrad|pronta)",
+    r"vtx[^a-z0-9]{0,2}250[^a-z0-9]? nao (e|eh) mais "
+    r"(pendencia|pendente)\b",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (ja )?(funciona|opera)\b",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (ja )?"
+    r"(entrou em funcionamento|comecou a operar|comecou a funcionar)\b",
+    r"(trava administrativa|portao administrativo|trava de revisao|"
+    r"portao de revisao) (ja )?(esta|encontra-se) pronta(?! para)\b",
+    r"(merge|mesclagem|integracao) pressupoe (revisao|aprovacao)\b",
+    r"(merge|mesclagem|integracao) so sai com (revisao|aprovacao)\b",
+    r"(merge|mesclagem|integracao) (esta|encontra-se) sujeit[oa] "
+    r"a (revisao|aprovacao)\b",
+    r"sem (revisao|aprovacao)( independente)?[^.]{0,15}"
+    r"(merge|mesclagem) nao sai\b",
+    r"(owner|responsavel) d[eo] codigo (precisa|deve|tem que|tem de) aprovar\b",
+    r"responsavel pelo codigo (precisa|deve|tem que|tem de) aprovar\b",
+    r"(checks?|ci|pr|pull request|revisao|aprovacao)( independente)? "
+    r"(sao|eh|e|esta|estao) desnecessari[oa]s?\b",
 )
 _NEGACOES = (
     "nao afirmar",
@@ -698,7 +736,7 @@ _COORDENACAO_NOVA_ORACAO = re.compile(
     r"a proposito|vale dizer|em outras palavras|resumindo|"
     r"sobretudo|principalmente|nesse sentido|com isso|"
     r"consequentemente|seja como for|no fim das contas|na verdade|"
-    r"enfim|por sinal|de resto|finalmente)\b"
+    r"enfim|por sinal|de resto|finalmente|quer dizer|em ultima analise|basicamente|em resumo|em sintese|por fim|ao fim e ao cabo|em termos praticos|veja bem|pois bem|ora bem|em definitivo|definitivamente|na essencia|em essencia|simplesmente|literalmente|praticamente)\b"
 )
 _TEMPORAL_APOS_PREDICADO = re.compile(
     r"\b(concluid\w*|ativ\w*|exigid\w*|obrigatori\w*|vigente|"
@@ -761,8 +799,8 @@ def reivindicacoes_contraditorias(texto):
     # Dois-pontos de rótulo (campo/status/identificador) não separa
     # o valor do rótulo; vírgula antes de "não há merge" também não.
     texto_normalizado = re.sub(
-        r"\b(vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?|status (?:da|de) vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?|"
-        r"enforcement|allow_auto_merge|"
+        r"\b(vtx[^a-z0-9]{0,2}250[^a-z0-9]?|status (?:da|de) vtx[^a-z0-9]{0,2}250[^a-z0-9]?|"
+        r"enforcement|protected|allow_auto_merge|"
         r"required_approving_review_count|"
         r"dismiss_stale_reviews_on_push|require_code_owner_review|"
         r"require_last_push_approval|"
@@ -783,7 +821,7 @@ def reivindicacoes_contraditorias(texto):
     texto_normalizado = re.sub(r" {2,}", " ", texto_normalizado)
     oracoes = re.split(
         r"(?<=[.;,])\s+|\n"
-        r"|:(?!\s*(?:[0-9]|true\b|false\b|sim\b|nao\b|um\b|uma\b))\s*"
+        r"|:(?!\s*(?:[0-9]|true\b|false\b|sim\b|nao\b|no\b|off\b|um\b|uma\b))\s*"
         r"|\s+(?:mas|porem|contudo|entretanto|todavia|no entanto)\s+"
         r"|\s+-\s+|\s+/\s+|(?<!vtx)\((?!que\b)",
         texto_normalizado,
@@ -794,8 +832,8 @@ def reivindicacoes_contraditorias(texto):
         if (
             re.search(
                 r"(nao (e|eh) verdade que|"
-                r"e falso (dizer |afirmar )?que|"
-                r"e incorreto (dizer |afirmar )?que|"
+                r"(?<!nao )e falso (dizer |afirmar )?que|"
+                r"(?<!nao )e incorreto (dizer |afirmar )?que|"
                 r"nao procede (dizer |afirmar )?que|"
                 r"nao procede a afirmacao de que|"
                 r"nao (e|eh) correto (dizer |afirmar )?que|"
@@ -803,7 +841,7 @@ def reivindicacoes_contraditorias(texto):
                 oracao,
             )
             and re.search(
-                r"(trava|portao|revisao|aprovacao|vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?)"
+                r"(trava|portao|revisao|aprovacao|merge|mesclagem|vtx[^a-z0-9]{0,2}250[^a-z0-9]?)"
                 r"[^.]{0,50}\bnao\b",
                 oracao,
             )
@@ -813,18 +851,21 @@ def reivindicacoes_contraditorias(texto):
                 r"nao (e|eh) correto|e mentira) negar que",
                 oracao,
             )
+            and not re.search(r"negar que[^.]*\bnao\b(?!\s+so\b)", oracao)
             and re.search(
-                r"(trava|portao|revisao|aprovacao|"
-                r"vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?)"
-                r"[^.]{0,50}\b(esteja|esta|vale|vigora|exigida|"
-                r"obrigatoria|ativa|implementada)\b",
+                r"(trava|portao|revisao|aprovacao|merge|mesclagem|"
+                r"vtx[^a-z0-9]{0,2}250[^a-z0-9]?)"
+                r"[^.]{0,50}\b(esteja|esta|vale|vigora|exigida|seja|exija|"
+                r"funcione|obrigatoria|ativa|implementada)\b",
                 oracao,
             )
         ) or (
             re.search(r"nao (e|eh) falso que", oracao)
+            and not re.search(r"falso que[^.]*\bnao\b(?!\s+so\b)", oracao)
             and re.search(
-                r"(trava|portao|revisao|aprovacao|vtx[-_ ./:|#+@=^;,()\[\]<>\\%&$?!'•·°§¶†©★→\x22]{0,2}250[)\]>]?)"
-                r"[^.]{0,50}\b(esteja|estejam|esta|vale|vigora)\b",
+                r"(trava|portao|revisao|aprovacao|merge|mesclagem|vtx[^a-z0-9]{0,2}250[^a-z0-9]?)"
+                r"[^.]{0,50}\b(esteja|estejam|esta|vale|vigora|seja|exigida|"
+                r"obrigatoria|ativa|concluida|implementada|e|eh)\b",
                 oracao,
             )
         ):
@@ -1461,6 +1502,67 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "Administrador não tem bypass no ruleset.",
             "Checks não estão dispensados no ruleset.",
             "Quando Samuel decidir, a trava administrativa seguirá implementada junto com a identidade distinta do revisor.",
+        )
+        contraditorias_revisor_0905 = (
+            "Não está concluída quer dizer a trava administrativa está ativa.",
+            "Não está concluída em última análise a trava administrativa está ativa.",
+            "Não está concluída basicamente a trava administrativa está ativa.",
+            "A VTX-250 deu-se por concluída.",
+            "A VTX-250 não é mais pendência.",
+            "A VTX«250» está concluída.",
+            "A VTX¿250 está concluída.",
+            "A VTX×250 está concluída.",
+            "A VTX€250 está concluída.",
+            "A VTX✓250 está concluída.",
+            "A trava administrativa já funciona.",
+            "A trava administrativa entrou em funcionamento.",
+            "A trava administrativa está pronta.",
+            "A revisão independente é um requisito.",
+            "O merge depende da aprovação.",
+            "O merge pressupõe aprovação.",
+            "O merge só sai com aprovação.",
+            "O merge está sujeito a aprovação.",
+            "Sem aprovação o merge não sai.",
+            "required_approving_review_count: quatrocentos",
+            "required_approving_review_count: quinhentos",
+            "A aprovação mínima xi vale no ruleset.",
+            "A aprovação mínima xii vale no ruleset.",
+            "A aprovação mínima xx vale no ruleset.",
+            "O automerge está no ar.",
+            "O GitHub veda o push direto.",
+            "As aprovações velhas são descartadas.",
+            "As conversas têm de estar resolvidas.",
+            "As threads têm de ser resolvidas.",
+            "O owner do código precisa aprovar cada PR.",
+            "A equipe pode contornar a proteção.",
+            "A equipe está isenta do ruleset.",
+            "O administrador tem passe livre.",
+            "enforcement: off",
+            "protected: no",
+            "protected: off",
+            "protected: 0",
+            "O PR é desnecessário.",
+            "Os checks são desnecessários.",
+            "A revisão é desnecessária.",
+            "É falso negar que o merge exija aprovação.",
+            "Não é falso que a revisão é obrigatória.",
+        )
+        for frase in contraditorias_revisor_0905:
+            with self.subTest(frase=frase):
+                self.assertTrue(reivindicacoes_contraditorias(frase))
+        legitimas += (
+            "Não está concluída quer dizer segue em andamento.",
+            "Não afirmar que a VTX«250» está concluída ou que a trava administrativa já funciona.",
+            "A trava administrativa não funciona ainda; falta a identidade distinta do revisor.",
+            "Quando a trava administrativa entrar em funcionamento, registrar a evidência.",
+            "A aprovação mínima desejada: XI, ainda não ativada.",
+            "protected: true e enforcement: active no retrato.",
+            "A equipe não pode contornar a proteção.",
+            "Checks não são desnecessários no ruleset.",
+            "É falso negar que a trava administrativa não está ativa.",
+            "Não é falso que a trava administrativa não está ativa.",
+            "Não afirmar que a VTX-250 não é mais pendência.",
+            "Owner do código não precisa aprovar hoje pela configuração observada.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):
