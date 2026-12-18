@@ -259,6 +259,9 @@ NOTA_SENSIVEL = re.compile(
     r"|freshdesk|helpscout|front|superhuman|protonmail|tutanota"
     r"|fastmail|zoho|odoo|sap|salesforce|hubspot|attio|smartsheet"
     r"|wrike|basecamp|teamwork|proofhub)://\S"
+    r"|(?:vercel|netlify|render|railway|supabase|firebase|auth0|okta"
+    r"|clerk|stripe|paypal|loom|gitpod|codespaces|replit|heroku|linode"
+    r"|vultr|cloudflare|fastly|akamai|keycdn|bunnycdn)://\S"
     # Domínio com ponto espaçado dos dois lados; exigir os dois espaços
     # não sobrebloqueia fim de frase ("documentação. Com destino...").
     r"|\b[\w-]+(?:\.|\s+\.\s+)(?:com|net|org|io|dev|invalid|br|xyz|app"
@@ -344,7 +347,9 @@ NOTA_SENSIVEL = re.compile(
     r"|nfl|nba|mlb|nhl|fifa|bbc|cnn|hbo|fox|sky|itv|arte|nhk|abc"
     r"|cbs|nbc|mtv|espn|makeup|nails|massage|therapy|eyewear|glasses"
     r"|vlaanderen|frl|ruhr|saarland|schweiz|swiss|zuerich|helsinki"
-    r"|stockholm|oslo|dubai|moscow|istanbul)"
+    r"|stockholm|oslo|dubai|moscow|istanbul"
+    r"|diet|swim|diving|sailing|rowing|cycling|marathon|triathlon"
+    r"|boxing|judo|karate)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br|museum|info|biz|gov|edu)\b",
@@ -2286,6 +2291,72 @@ class TestVtx187Migracao(unittest.TestCase):
             "team e group sem identificador na nota",
             "sku e barcode sem valor na nota interna",
             "author e reviewer sem identificador na nota",
+            "arquivo exemplo.so e exemplo.in revisados",
+            "dados exemplo.json e exemplo.yaml revisados",
+            "documentacao interna aguardando destino privado",
+        ):
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            self._assert_esquema_exato(alterado)
+
+    def test_revisao_804_redespacho_1350_rejeita_variantes_restantes(self):
+        # Redespacho da revisão do PR #804 (rodada watchdog
+        # 13:50), só sintético: esquemas e TLDs restantes
+        # escapavam da HEAD despachada; fechados no mesmo
+        # contrato. CI vermelho era falso positivo do
+        # gitleaks (SHA público citado na evidência),
+        # tratado com fingerprint exato, sem afrouxar regra.
+        recusadas = (
+            "ver vercel://exemplo depois",
+            "ver netlify://exemplo depois",
+            "ver render://exemplo depois",
+            "ver railway://exemplo depois",
+            "ver supabase://exemplo depois",
+            "ver firebase://exemplo depois",
+            "ver auth0://exemplo depois",
+            "ver okta://exemplo depois",
+            "ver clerk://exemplo depois",
+            "ver stripe://exemplo depois",
+            "ver paypal://exemplo depois",
+            "ver loom://exemplo depois",
+            "ver gitpod://exemplo depois",
+            "ver codespaces://exemplo depois",
+            "ver replit://exemplo depois",
+            "ver heroku://exemplo depois",
+            "ver linode://exemplo depois",
+            "ver vultr://exemplo depois",
+            "ver cloudflare://exemplo depois",
+            "ver fastly://exemplo depois",
+            "ver akamai://exemplo depois",
+            "ver keycdn://exemplo depois",
+            "ver bunnycdn://exemplo depois",
+            "ver exemplo.diet depois",
+            "ver exemplo.swim depois",
+            "ver exemplo.diving depois",
+            "ver exemplo.sailing depois",
+            "ver exemplo.rowing depois",
+            "ver exemplo.cycling depois",
+            "ver exemplo.marathon depois",
+            "ver exemplo.triathlon depois",
+            "ver exemplo.boxing depois",
+            "ver exemplo.judo depois",
+            "ver exemplo.karate depois",
+        )
+        for nota in recusadas:
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            with self.assertRaises(AssertionError, msg=nota):
+                self._assert_esquema_exato(alterado)
+        for nota in (
+            "nota sobre vercel e netlify sem destino",
+            "nota sobre supabase e firebase sem destino",
+            "nota sobre stripe e paypal sem destino",
+            "nota sobre loom e replit sem destino",
+            "nota sobre heroku e cloudflare sem destino",
+            "esporte swim e diving sem destino na nota",
+            "esporte cycling e marathon sem destino",
+            "esporte boxing e judo sem destino na nota",
+            "dieta e karate sem destino na nota interna",
             "arquivo exemplo.so e exemplo.in revisados",
             "dados exemplo.json e exemplo.yaml revisados",
             "documentacao interna aguardando destino privado",
