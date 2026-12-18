@@ -736,6 +736,45 @@ do revisor e, depois, evidência de recusa/aceite — nada ativado.
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal
 ou mudança administrativa; só sintético.
 
+## Follow-up do produtor (rodada das 09:50 de 2026-12-18)
+
+Produtor Devi, frente liberada pelo merge do PR #778 (parcial
+nomeada) e fechamento do duplicado #777 sem merge; reconferido
+pela API antes de produzir: nenhum PR aberto da VTX-172, main
+`31f72f44` (merge do PR #773) e ruleset 29515867 somente
+leitura (aprovação mínima 0, code owner review desligado, sem
+bypass, `allow_auto_merge=false`) — nada ativado. Sondagem
+limitada de variantes do mesmo mecanismo só com sintético
+reproduziu escapes fora da HEAD mesclada do #778, fechados no
+mesmo contrato sem editar template, CODEOWNERS ou governança e
+sem sobrebloquear prosa negada nem plano futuro: autoaprovação
+reflexiva e autor como próprio aprovador/revisor, mesma pessoa
+aprovando e produzindo, revisão dada como não necessária ou
+não requerida e parecer não vinculante, silêncio, ausência,
+timeout e decurso de prazo aprovando, aceite implícito ou
+tácito restante, revisor ausente liberando, trava reivindicada
+já exigindo ou bloqueando (inclusive em inglês) e checklist
+pré-marcado em grafias restantes. Regressões sintéticas
+versionadas
+(`test_followup_2026_12_18_0950_recusadas_sem_sobrebloquear`):
+40 cláusulas e 4 grafias recusadas, 20 frases legítimas
+negadas ou de plano futuro aceitas; contrato completo
+26/26 local em árvore simulada, YAML válido, `ruff`
+indisponível local declarado e suíte completa não rodou
+local — gates do CI na HEAD exata. Frequência em união
+397 registros, ids únicos, ao preparar. Reaproveitados o mesmo
+contrato de varredura normalizada por sentença, a evidência e
+a declaração de reuso acima; frequência do produtor em união,
+mestre e diário uma entrada `aguardando`, ROADMAP fora do
+diff (status inalterado, paridade no gate qualidade).
+Parcial nomeada preservada (não concluída, `aguardando`,
+etiqueta `precisa do Samuel`); pendência inalterada, dono
+Samuel (A2 com VTX-250/VTX-227): ativar a trava
+administrativa só junto com a identidade distinta do revisor
+e, depois, evidência de recusa/aceite — nada ativado. Sem A2
+executado, custo, publicação, segredo, dado real/pessoal ou
+mudança administrativa; só sintético.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
