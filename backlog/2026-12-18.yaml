@@ -455,6 +455,43 @@ tarefas:
       diff/paridade no gate qualidade. Parcial nomeada,
       pendências com Samuel inalteradas: imagem aprovada,
       agente real e runtime VTX-279.
+      Follow-up produtor rodada das 08:05 sobre a main
+      090ecc29 pós-#776 (sem PR aberto da tarefa
+      reconfirmado): domínio de valor das chaves livres
+      nomeadas no PR #776 reproduzido só com sintético
+      (cache_strategy=x, threads=x, type=x, hash=x, caixa
+      alta no valor, forma de flag sem valor e demais do
+      mesmo mecanismo sb=x/resize=x/tz=x/iocharset=x) e
+      fechado no mesmo opcoes_validas() fail-closed, sem
+      sobrebloquear valor legítimo
+      (cache_strategy=readaround, threads=percpu,
+      hash=siphash, type=9p, tz=UTC, resize=50%) nem o
+      mountinfo real. Regressões sintéticas (20 forjadas
+      novas recusadas, 5 legítimas novas aceitas; suíte
+      16/16 local em árvore simulada, ruff indisponível
+      local declarado, suíte completa não rodou local),
+      evidência
+      docs/evidencias/vtx-147-dominio-valor-livre-2026-12-18.md
+      com declaração de reuso, guia §4, INDEX, mestre só
+      a nota da VTX-147 e frequência em união (373
+      registros, IDs únicos); ROADMAP fora do
+      diff/paridade no gate qualidade. Parcial nomeada,
+      pendências com Samuel inalteradas: imagem aprovada,
+      agente real e runtime VTX-279. Produtor não revisa
+      nem mescla o próprio PR. Correção do revisor
+      independente rodada das 08:05: CI vermelho
+      lint-python (RUF021) e escapes do mesmo mecanismo
+      reproduzidos só com sintético (mountvers=x, addr=x,
+      afid=x/cruid=x/creator=x e forma de flag de
+      lowerdir/workdir/subvol) fechados no
+      mesmo opcoes_validas() fail-closed, sem
+      sobrebloquear mountvers=3, addr=192.0.2.1,
+      lowerdir=/a:/b nem o mountinfo real; regressões
+      sintéticas novas (11 forjadas, 3 legítimas),
+      evidência e guia atualizados, frequência do revisor
+      em união (374 registros, IDs únicos). Parcial
+      nomeada preservada, pendências de Samuel
+      inalteradas.
 
 
   - id: VTX-162
