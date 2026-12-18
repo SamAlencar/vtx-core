@@ -1049,6 +1049,43 @@ tarefas:
       preservada, pendência A2 do Samuel (com
       VTX-172/VTX-227) inalterada; sem custo, publicação,
       segredo, dado real ou mudança administrativa.
+      Follow-up do produtor na rodada das 09:50, frente
+      liberada pelo merge do PR #784, sobre a main
+      536b2fe4, reverificado somente-leitura (ruleset
+      29515867 ativo sem bypass, allow_auto_merge=false,
+      lacunas inalteradas): sondagem sintética limitada
+      reproduziu variantes restantes do mesmo mecanismo e
+      fechou no mesmo contrato (contraste a saber/no
+      fundo/vale ressaltar/cumpre notar/em última
+      instância legitimando a afirmação seguinte,
+      conclusão dada como saída da fila de pendentes,
+      trava dada como plenamente ativa sem verbo,
+      revisão prévia/peer review/code review dados como
+      obrigatórios, aval do revisor dado como
+      obrigatório, merge dado como só com aval ou como
+      mediante aprovação, checks dados como meramente
+      informativos ou como não bloqueando o merge, push
+      na main dado como recusado, aprovações dadas como
+      expirando a cada push, conversa aberta no singular
+      dada como bloqueando, dono do código dado como
+      tendo de dar o aval, equipe dada como ignorando o
+      ruleset, GitHub dado como mesclando sozinho,
+      valores thousand/romano além de X/com sublinhado,
+      booleano liberado, enforcement dado como
+      observação, proteção dada como decorativa), sem
+      sobrebloquear meta-negação, prosa negada,
+      configuração desejada nem plano futuro; 66 frases
+      contraditórias novas recusadas e 16 legítimas
+      novas aceitas, contrato 9/9 local em árvore
+      simulada, ruff indisponível local declarado,
+      frequência em união (404 registros, ids únicos),
+      ROADMAP fora do diff com paridade no gate
+      qualidade, evidência em
+      docs/evidencias/vtx-250-followup-aval-2026-12-18.md.
+      Parcial nomeada preservada, pendência A2 do Samuel
+      (com VTX-172/VTX-227) inalterada; sem custo,
+      publicação, segredo, dado real ou mudança
+      administrativa.
 
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
