@@ -424,6 +424,24 @@ sobre-bloquear literal comum, objeto comum, variável
 `$fork`, `sys.version`, função comum em array/objeto,
 corpo entre chaves, `c(...)`, `serialize`/`saveRDS`
 nem `package.path`.
+A oitava revisão do PR #800 (rodada das 18:50,
+drenagem sob teto WIP; HEAD despachada dirty atrás da
+main pós-#806/#788, 0 checks, ressincronizada em união sem
+reversão) fechou na mesma migração
+`ObjectSpace.each_object`/`TracePoint.new`/
+`define_method` opaco do PL/Ruby, `tie` com classe
+opaca do PL/Perl, `breakpoint`/
+`code.InteractiveInterpreter`/`InteractiveConsole`/
+`CodeType`/`ProcessPoolExecutor`/`subprocess_exec` do
+PL/Python, `setTimeout`/`setInterval` com string do
+PL/V8, `bind` com script em variável do PL/Tcl,
+`mget` com executor literal ou nome opaco e
+`getS3method` opaco do PL/R e `string.dump` do Lua,
+sem sobre-bloquear `define_method(:nome)`, `tie`
+literal, `ThreadPoolExecutor`, `create_task`,
+`setTimeout` com função, `bind` entre chaves,
+`mget('nome')`, `getS3method` literal nem
+`string.format`.
 As migrações não foram
 aplicadas. Ver
 [evidência do endurecimento SQL](../evidencias/vtx-154-endurecimento-sql-2026-12-17.md).

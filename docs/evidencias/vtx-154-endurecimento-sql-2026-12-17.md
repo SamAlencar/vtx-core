@@ -869,6 +869,48 @@ disciplina de migração aditiva; nenhuma conta, bucket,
 chave ou agendamento novo. Parcial nomeada preservada,
 pendência dono Samuel inalterada.
 
+Oitava revisão corretora do PR #800 (rodada watchdog das
+18:50 de 2026-12-18, drenagem sob teto WIP de Samuel,
+ressincronizada em união sem reversão sobre a main atual
+pós-#806/#788, com o `.gitleaksignore` da main como está —
+idêntico ao da branch, fingerprints cross-branch já na
+main via #796/#806 —, evidência/INDEX do #806 preservados
+em união e frequência em união de 503 registros de ids
+únicos; HEAD despachada dirty atrás 5 da main, 0 checks,
+0 comentários/reviews reconciliados sem duplicar,
+etiqueta `precisa do Samuel` mantida): sondagem limitada
+de variantes do mesmo mecanismo só com sintético
+reproduziu escapes da HEAD despachada e fechou na mesma
+migração fail-closed — `ObjectSpace.each_object`,
+`TracePoint.new` e `define_method` com nome opaco do
+PL/Ruby; `tie` com classe opaca do PL/Perl;
+`breakpoint`, `code.InteractiveInterpreter`/
+`InteractiveConsole`, `CodeType`, `ProcessPoolExecutor`
+e `subprocess_exec` do PL/Python;
+`setTimeout`/`setInterval` com string do PL/V8; `bind`
+com script em variável do PL/Tcl; `mget` com executor
+literal ou nome opaco e `getS3method` opaco do PL/R;
+`string.dump` do Lua — sem sobre-bloquear
+`define_method(:nome)`, contagem do `ObjectSpace`,
+referência a `TracePoint`, `tie` com classe literal,
+`breakpoint` de objeto sem chamada, referência ao
+`InteractiveInterpreter`, `SimpleNamespace`,
+`ThreadPoolExecutor`, `create_task`, `setTimeout` com
+função, `bind` com corpo entre chaves, `mget('nome')`,
+`getS3method` literal nem `string.format` (18 variantes
+novas recusadas, 15 legítimas novas aceitas; suíte do
+arquivo 8/8 local em árvore simulada, corrigido também
+trecho estrutural obsoleto `(attrgetter|methodcaller)`
+da HEAD despachada, que quebraria o `unittest`, já
+coberto por `(attrgetter|methodcaller|call)`).
+Declaração
+de reuso da revisão: reaproveitados migração, espelho
+sintético e contrato textual do produtor e das revisões
+anteriores, mesma disciplina de migração aditiva;
+nenhuma conta, bucket, chave ou agendamento novo.
+Parcial nomeada preservada, pendência dono Samuel
+inalterada.
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

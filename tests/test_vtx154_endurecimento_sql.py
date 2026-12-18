@@ -419,7 +419,6 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             r"erb\s*\.\s*new\s*\(",
             r"vars\s*\(\s*\)\s*\[",
             r"sys\s*\.\s*modules",
-            "(attrgetter|methodcaller)",
             "(pickle|marshal)",
             r"globalthis\s*\[",
             "__proto__",
@@ -443,6 +442,15 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             "(unserialize|readrds|getanywhere)",
             "(loaded|preload|searchers|loaders)",
             "getlocal|setlocal",
+            "each_object",
+            "tracepoint",
+            "define_method",
+            "interactiveinterpreter",
+            "processpoolexecutor",
+            "subprocess_exec",
+            "(settimeout|setinterval)",
+            "(get|get0|mget)",
+            "gets3method",
             "public.vtx_storage_reservar_upload(uuid,bigint,interval)",
             "select t.tgfoid",
             "am.member = 0",
@@ -1254,6 +1262,20 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"(?![\x01:])[a-z_]",
                             cod,
                         )
+                        or re.search(
+                            r"\bobjectspace\s*\.\s*"
+                            r"each_object\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\btracepoint\s*\.\s*new\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bdefine_method\s*\(?\s*"
+                            r"(?![\x01:])[a-z_]",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1309,6 +1331,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or re.search(
                             r"(^|[^$a-z0-9_])fork\s*"
                             r"(;|\(|\)|\n|$|\s+(or|and)\b)",
+                            cod,
+                        )
+                        or re.search(
+                            r"\btie\s+(my\s+)?[%@$][a-z_]\w*"
+                            r"\s*,\s*\$[a-z_]",
                             cod,
                         )
                     )
@@ -1401,6 +1428,25 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"\bcreate_subprocess\w*\s*\(",
                             cod,
                         )
+                        or re.search(
+                            r"\bbreakpoint\s*\(", cod
+                        )
+                        or re.search(
+                            r"\bcode\s*\.\s*"
+                            r"(interactiveinterpreter"
+                            r"|interactiveconsole)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bcodetype\s*\(", cod
+                        )
+                        or re.search(
+                            r"\bprocesspoolexecutor\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bsubprocess_exec\s*\(", cod
+                        )
                     )
                 )
                 or (
@@ -1489,6 +1535,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"(values|entries|keys)"
                             r"|reflect\s*\.\s*ownkeys)"
                             r"\s*\(\s*(globalthis|this)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\b(settimeout|setinterval)"
+                            r"\s*\(\s*\x01",
                             cod,
                         )
                     )
@@ -1593,6 +1644,11 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"\s*(;|\n|$)",
                             cod,
                         )
+                        or re.search(
+                            r"\bbind\b[^;\n]*\s\$[a-z_]\w*"
+                            r"\s*(;|\n|$)",
+                            cod,
+                        )
                     )
                 )
                 or (
@@ -1629,7 +1685,7 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             cod,
                         )
                         or re.search(
-                            r"\b(get|get0)\s*\(\s*['\"]"
+                            r"\b(get|get0|mget)\s*\(\s*['\"]"
                             r"(system|system2|shell|pipe"
                             r"|source|library|require"
                             r"|dyn\.load|sys\.source|eval"
@@ -1647,6 +1703,15 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                         or re.search(
                             r"\b(unserialize|readrds"
                             r"|getanywhere)\s*\(",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bmget\s*\(\s*(?!\x01)[a-z_]",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bgets3method\s*\(\s*"
+                            r"(?!\x01)[a-z_]",
                             cod,
                         )
                     )
@@ -1702,6 +1767,10 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
                             r"\brawget\s*\(\s*package"
                             r"\s*\.\s*(loaded|preload"
                             r"|searchers|loaders)\b",
+                            cod,
+                        )
+                        or re.search(
+                            r"\bstring\s*\.\s*dump\s*\(",
                             cod,
                         )
                     )
@@ -2733,6 +2802,61 @@ class TestEndurecimentoSqlVTX154(unittest.TestCase):
             ("serialize(p_sql)", "plr"),
             ("saveRDS(p_sql, arquivo)", "plr"),
             ("x = package.path", "pllua"),
+        ):
+            self.assertFalse(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        # Oitava revisao do PR #800 (rodada watchdog das
+        # 18:50, drenagem sob teto WIP; HEAD despachada
+        # dirty atras da main pos-#806, 0 checks):
+        # variantes restantes do mesmo mecanismo (18
+        # recusadas, 15 legitimas).
+        for corpo, ling in (
+            ("ObjectSpace.each_object(Class)", "plruby"),
+            ("TracePoint.new(:call) { }", "plruby"),
+            ("define_method(p_nome) { }", "plruby"),
+            ("tie my %h, $p;", "plperl"),
+            ("breakpoint()", "plpython3u"),
+            ("code.InteractiveInterpreter().runsource(p_sql)",
+             "plpython3u"),
+            ("code.InteractiveConsole().push(p_sql)",
+             "plpython3u"),
+            ("types.CodeType(p_sql)", "plpython3u"),
+            ("concurrent.futures.ProcessPoolExecutor()",
+             "plpython3u"),
+            ("loop.subprocess_exec(protocolo, p_sql)",
+             "plpython3u"),
+            ("setTimeout('p_sql', 0)", "plv8"),
+            ("setInterval('p_sql', 0)", "plv8"),
+            ("bind .x <Button> $p", "pltcl"),
+            ("mget('system')", "plr"),
+            ("mget(p_nome)", "plr"),
+            ("getS3method(p_nome, 'x')", "plr"),
+            ("string.dump(p_fn)", "pllua"),
+            ("define_method p_nome do end", "plruby"),
+        ):
+            self.assertTrue(
+                cita_storage(corpo, linguagem=ling), corpo
+            )
+        for corpo, ling in (
+            ("define_method(:nome) { }", "plruby"),
+            ("x = ObjectSpace.count_objects", "plruby"),
+            ("x = TracePoint", "plruby"),
+            ("tie my %h, 'Classe';", "plperl"),
+            ("x = obj.breakpoint", "plpython3u"),
+            ("x = code.InteractiveInterpreter",
+             "plpython3u"),
+            ("x = types.SimpleNamespace()", "plpython3u"),
+            ("executor = ThreadPoolExecutor()",
+             "plpython3u"),
+            ("loop.create_task(coro())", "plpython3u"),
+            ("setTimeout(function() { return 1 }, 0)",
+             "plv8"),
+            ("setTimeout(fn, 0)", "plv8"),
+            ("bind .x <Button> {puts nome}", "pltcl"),
+            ("mget('nome')", "plr"),
+            ("getS3method('print', 'x')", "plr"),
+            ("x = string.format('%s', nome)", "pllua"),
         ):
             self.assertFalse(
                 cita_storage(corpo, linguagem=ling), corpo

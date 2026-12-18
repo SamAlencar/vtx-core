@@ -82,6 +82,27 @@
 -- corpo entre chaves do PL/Tcl, get(nome)/get0('nome'),
 -- getmetatable de objeto comum nem literal comum.
 
+-- Oitava revisão do PR #800 (rodada watchdog das 18:50,
+-- drenagem sob teto WIP; HEAD despachada dirty atrás da
+-- main pós-#806, 0 checks): variantes restantes do mesmo
+-- mecanismo só com sintético também abortam --
+-- ObjectSpace.each_object, TracePoint.new e
+-- define_method com nome opaco do PL/Ruby; tie com
+-- classe opaca do PL/Perl; breakpoint,
+-- code.InteractiveInterpreter/InteractiveConsole,
+-- CodeType, ProcessPoolExecutor e subprocess_exec do
+-- PL/Python; setTimeout/setInterval com string do
+-- PL/V8; bind com script em variável do PL/Tcl;
+-- mget com executor literal ou nome opaco e
+-- getS3method opaco do PL/R; string.dump do Lua -- sem
+-- sobrebloquear define_method(:nome), contagem do
+-- ObjectSpace, referência a TracePoint, tie com classe
+-- literal, breakpoint de objeto sem chamada, referência
+-- ao InteractiveInterpreter, SimpleNamespace,
+-- ThreadPoolExecutor, create_task, setTimeout com
+-- função, bind com corpo entre chaves, mget('nome'),
+-- getS3method literal nem string.format.
+--
 -- Varredura lexical v4: como a v2 do PR #782, mais
 -- q/qq/qw/qx/qr/m/s/tr/y do PL/Perl com delimitador pareado
 -- aninhado, POD/__END__/__DATA__ e heredoc do PL/Perl e do
@@ -963,6 +984,12 @@ begin
                   ~ ('\y(send|public_send|__send__'
                      || '|method)\s*\(?\s*(?!['
                      || chr(1) || ':])[a-z_]')
+             or f.codigo
+                  ~ '\yobjectspace\s*\.\s*each_object\s*\('
+             or f.codigo ~ '\ytracepoint\s*\.\s*new\s*\('
+             or f.codigo
+                  ~ ('\ydefine_method\s*\(?\s*(?!'
+                     || chr(1) || '|:)[a-z_]')
            )
          )
          or (
@@ -996,6 +1023,9 @@ begin
              or f.codigo
                   ~ ('(^|[^$a-z0-9_])fork\s*(;|\(|\)|'
                      || chr(10) || '|$|\s+(or|and)\y)')
+             or f.codigo
+                  ~ ('\ytie\s+(my\s+)?[%@$][a-z_]\w*'
+                     || '\s*,\s*\$[a-z_]')
            )
          )
          or (
@@ -1038,6 +1068,14 @@ begin
              or f.codigo ~ '\ymultiprocessing\y'
              or f.codigo
                   ~ '\ycreate_subprocess\w*\s*\('
+             or f.codigo ~ '\ybreakpoint\s*\('
+             or f.codigo
+                  ~ ('\ycode\s*\.\s*'
+                     || '(interactiveinterpreter'
+                     || '|interactiveconsole)\s*\(')
+             or f.codigo ~ '\ycodetype\s*\('
+             or f.codigo ~ '\yprocesspoolexecutor\s*\('
+             or f.codigo ~ '\ysubprocess_exec\s*\('
            )
          )
          or (
@@ -1088,6 +1126,9 @@ begin
                   ~ ('\y(object\s*\.\s*(values|entries|keys)'
                      || '|reflect\s*\.\s*ownkeys)'
                      || '\s*\(\s*(globalthis|this)\y')
+             or f.codigo
+                  ~ ('\y(settimeout|setinterval)\s*\(\s*'
+                     || chr(1))
            )
          )
          or (
@@ -1156,6 +1197,10 @@ begin
                      || '\y[^;' || chr(10)
                      || ']*\s\$[a-z_]\w*\s*(;|'
                      || chr(10) || '|$)')
+             or f.codigo
+                  ~ ('\ybind\y[^;' || chr(10)
+                     || ']*\s\$[a-z_]\w*\s*(;|'
+                     || chr(10) || '|$)')
            )
          )
          or (
@@ -1177,7 +1222,7 @@ begin
              or f.codigo
                   ~ '\y(getfunction|library\.dynam)\s*\('
              or f.corpo_bruto
-                  ~ ('\y(get|get0)\s*\(\s*[''"]'
+                  ~ ('\y(get|get0|mget)\s*\(\s*[''"]'
                      || '(system|system2|shell|pipe'
                      || '|source|library|require'
                      || '|dyn\.load|sys\.source|eval'
@@ -1187,6 +1232,12 @@ begin
                   ~ '\yeval\s*\.\s*(parent|global)\s*\('
              or f.codigo
                   ~ '\y(unserialize|readrds|getanywhere)\s*\('
+             or f.codigo
+                  ~ ('\ymget\s*\(\s*(?!' || chr(1)
+                     || ')[a-z_]')
+             or f.codigo
+                  ~ ('\ygets3method\s*\(\s*(?!' || chr(1)
+                     || ')[a-z_]')
            )
          )
          or (
@@ -1219,6 +1270,7 @@ begin
              or f.codigo
                   ~ ('\yrawget\s*\(\s*package\s*\.\s*'
                      || '(loaded|preload|searchers|loaders)\y')
+             or f.codigo ~ '\ystring\s*\.\s*dump\s*\('
            )
          )
          or (
