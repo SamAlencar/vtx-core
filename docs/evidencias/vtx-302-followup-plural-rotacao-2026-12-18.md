@@ -121,24 +121,27 @@ administrativa; só sintético.
 Revisão corretora independente (PR #798, rodada watchdog 12:35): HEAD
 despachada 745b657ff14c5819b6952f29fc7d071d5fe4eb6b com CI 22/22 verde e
 0 comentários/reviews reconciliada sem duplicar; main avançou para
-fe59f4d6ab0248050385d9e7b21074c57b41a85f (merge do PR #799),
-sincronizada em união sem reversão. Sondagem limitada só sintética
-reproduziu escapes restantes do mesmo mecanismo e fechou no mesmo
-auditor sem duplicar achado: plural restante (hmac_digests, pins,
-passphrases, apikeys), rotação de região/cor/ordinal/ambiente
-(api_key_eu, api_key_blue, api_key_first, api_key_sandbox,
-api_key_fallback, api_key_v2a), Digest com separador colado restante,
-chave composta com separador fraco restante, cabeçalho privado com outra
-pontuação colada e cerca de asterisco/igual, colchete opcional com crase
-e referência entre parênteses com literal de reserva/ternário, sem
-sobrebloquear public_keys/primary_key_eu/host!key/cabeçalho
-público/referência de host ou pública/prosa (57 positivos exatamente um
-achado, 21 controles negativos; 47 testes no arquivo, suíte local em
-árvore simulada, ruff indisponível local declarado, lint no CI). Parcial
-nomeada em andamento preservada, etiqueta precisa do Samuel e pendências
-de Samuel inalteradas (B-09, intenção dos quatro repositórios,
-credencial de leitura de alertas com 403 como lacuna nunca zero e escopo
-de logs/artefatos). Só sintético; sem A2 executada, custo, publicação,
+26c864ac4e06f547fd979dd8e13a3c9a73f64303 (merge do PR #802, após o
+#799), sincronizada em união sem reversão. O CI da HEAD intermediária
+ficou vermelho só na intermitência conhecida do sandbox VTX-147 da main
+(ponto de montagem na cópia do runner, fora deste diff), reexecutado na
+mesma HEAD. Sondagem limitada só sintética reproduziu escapes restantes
+do mesmo mecanismo e fechou no mesmo auditor sem duplicar achado: plural
+restante (hmac_digests, pins, passphrases, apikeys), rotação de
+região/cor/ordinal/ambiente (api_key_eu, api_key_blue, api_key_first,
+api_key_sandbox, api_key_fallback, api_key_v2a), Digest com separador
+colado restante, chave composta com separador fraco restante, cabeçalho
+privado com outra pontuação colada e cerca de asterisco/igual, colchete
+opcional com crase e referência entre parênteses com literal de
+reserva/ternário, sem sobrebloquear
+public_keys/primary_key_eu/host!key/cabeçalho público/referência de host
+ou pública/prosa (57 positivos exatamente um achado, 21 controles
+negativos; 47 testes no arquivo, suíte local em árvore simulada, ruff
+indisponível local declarado, lint no CI). Parcial nomeada em andamento
+preservada, etiqueta precisa do Samuel e pendências de Samuel
+inalteradas (B-09, intenção dos quatro repositórios, credencial de
+leitura de alertas com 403 como lacuna nunca zero e escopo de
+logs/artefatos). Só sintético; sem A2 executada, custo, publicação,
 segredo, dado real ou pessoal nem mudança administrativa.
 
 Declaração de reuso do revisor: reaproveitados e úteis o auditor, o contrato sintético, esta evidência, o relatório, mestre/diário, INDEX e o esquema do registro de frequência; nenhum arquivo novo além dos já no pacote; lacuna procurada e não achada além das variantes acima.

@@ -796,6 +796,9 @@ tarefas:
       Revisão corretora independente do PR #789 (rodada watchdog das 09:50): lint-markdown vermelho (MD012) corrigido e variantes do pacote local retido do produtor subagente que escapavam na HEAD despachada fechadas no mesmo contrato só com sintético, sem sobrebloquear nota legítima; sincronização em união sem reversão sobre a main pós-#782, evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
       Revisão corretora independente do PR #789 (rodada watchdog das 11:35): HEAD 14a427b6 sobre a main pós-#790, CI 22/22 verde, veredito anterior em HEAD superada reconciliado sem duplicar; escapes sintéticos de TLDs válidos e esquemas restantes fechados no mesmo contrato sem sobrebloquear nota legítima; evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
       Revisão corretora independente do PR #789 (rodada watchdog das 12:05): HEAD 79757c6e sobre a main pós-#795, CI 22/22 verde, veredito anterior em HEAD superada reconciliado sem duplicar; escapes sintéticos de TLDs válidos, esquemas e palavras-chave de credencial restantes fechados no mesmo contrato sem sobrebloquear nota legítima; evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
+      Follow-up do produtor pós-#789 (rodada watchdog das 12:05, main a253d106 merge do #789, sem PR VTX-187 aberto reconfirmado pela API): escapes sintéticos restantes (TLDs/ccTLDs, esquemas de banco/armazenamento/aplicativo e palavras-chave de contato/documento) fechados no mesmo contrato sem sobrebloquear nota legítima; evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
+      Revisão corretora independente do PR #802 (rodada watchdog das 12:05): HEAD e4f0854d sobre a main a253d106, atrás 0, 0 comentários/reviews; escapes sintéticos de TLDs geográficos/ccTLDs, esquemas e palavras-chave restantes fechados no mesmo contrato sem sobrebloquear nota legítima; evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
+      Revisão corretora independente do PR #802 (redespacho rodada watchdog das 12:35): HEAD despachada 12ab35ce sobre a main a253d106, CI 22/22 verde, etiqueta precisa do Samuel, 0 comentários/reviews, main avançada pelo merge do #799; escapes sintéticos de TLDs, esquemas e palavras-chave restantes fechados no mesmo contrato sem sobrebloquear nota legítima; sincronização em união sem reversão sobre a main atual, evidência com reuso, frequência em união, ROADMAP fora do diff; parcial nomeada e bloqueio de Samuel inalterados.
 
   - id: VTX-302
     titulo: "Auditoria de exposição pública e classificação de informações internas"
@@ -918,24 +921,27 @@ tarefas:
       Revisão corretora independente (PR #798, rodada watchdog 12:35): HEAD
       despachada 745b657ff14c5819b6952f29fc7d071d5fe4eb6b com CI 22/22 verde e
       0 comentários/reviews reconciliada sem duplicar; main avançou para
-      fe59f4d6ab0248050385d9e7b21074c57b41a85f (merge do PR #799),
-      sincronizada em união sem reversão. Sondagem limitada só sintética
-      reproduziu escapes restantes do mesmo mecanismo e fechou no mesmo
-      auditor sem duplicar achado: plural restante (hmac_digests, pins,
-      passphrases, apikeys), rotação de região/cor/ordinal/ambiente
-      (api_key_eu, api_key_blue, api_key_first, api_key_sandbox,
-      api_key_fallback, api_key_v2a), Digest com separador colado restante,
-      chave composta com separador fraco restante, cabeçalho privado com outra
-      pontuação colada e cerca de asterisco/igual, colchete opcional com crase
-      e referência entre parênteses com literal de reserva/ternário, sem
-      sobrebloquear public_keys/primary_key_eu/host!key/cabeçalho
-      público/referência de host ou pública/prosa (57 positivos exatamente um
-      achado, 21 controles negativos; 47 testes no arquivo, suíte local em
-      árvore simulada, ruff indisponível local declarado, lint no CI). Parcial
-      nomeada em andamento preservada, etiqueta precisa do Samuel e pendências
-      de Samuel inalteradas (B-09, intenção dos quatro repositórios,
-      credencial de leitura de alertas com 403 como lacuna nunca zero e escopo
-      de logs/artefatos). Só sintético; sem A2 executada, custo, publicação,
+      26c864ac4e06f547fd979dd8e13a3c9a73f64303 (merge do PR #802, após o
+      #799), sincronizada em união sem reversão. O CI da HEAD intermediária
+      ficou vermelho só na intermitência conhecida do sandbox VTX-147 da main
+      (ponto de montagem na cópia do runner, fora deste diff), reexecutado na
+      mesma HEAD. Sondagem limitada só sintética reproduziu escapes restantes
+      do mesmo mecanismo e fechou no mesmo auditor sem duplicar achado: plural
+      restante (hmac_digests, pins, passphrases, apikeys), rotação de
+      região/cor/ordinal/ambiente (api_key_eu, api_key_blue, api_key_first,
+      api_key_sandbox, api_key_fallback, api_key_v2a), Digest com separador
+      colado restante, chave composta com separador fraco restante, cabeçalho
+      privado com outra pontuação colada e cerca de asterisco/igual, colchete
+      opcional com crase e referência entre parênteses com literal de
+      reserva/ternário, sem sobrebloquear
+      public_keys/primary_key_eu/host!key/cabeçalho público/referência de host
+      ou pública/prosa (57 positivos exatamente um achado, 21 controles
+      negativos; 47 testes no arquivo, suíte local em árvore simulada, ruff
+      indisponível local declarado, lint no CI). Parcial nomeada em andamento
+      preservada, etiqueta precisa do Samuel e pendências de Samuel
+      inalteradas (B-09, intenção dos quatro repositórios, credencial de
+      leitura de alertas com 403 como lacuna nunca zero e escopo de
+      logs/artefatos). Só sintético; sem A2 executada, custo, publicação,
       segredo, dado real ou pessoal nem mudança administrativa.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
