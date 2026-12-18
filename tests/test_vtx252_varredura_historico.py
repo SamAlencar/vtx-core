@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -142,6 +143,58 @@ class TestVarreduraHistoricoVtx252(unittest.TestCase):
         self.assertIn('rm -f "$relatorio" "$log_bruto"', self.texto)
         self.assertIn("rotacao e decisao A2", self.texto)
 
+    def test_codigo_do_scanner_e_do_resumo_sobrevivem_ao_bash_e(
+        self,
+    ) -> None:
+        # O passo roda com bash -e (shell padrao do GitHub Actions):
+        # codigo 1 do scanner (achados) ou 1/2 do sanitizador
+        # abortaria o passo antes da saida sanitizada e da limpeza
+        # do relatorio/log brutos se a captura fosse um comando
+        # solto seguido de codigo=$?. Reproduzido no redisparo de
+        # 2026-12-18 (run 50402821878, job do vtx-acompanhamento
+        # falhou sem nenhuma linha sanitizada).
+        self.assertIn("codigo_gitleaks=0", self.texto)
+        self.assertIn("|| codigo_gitleaks=$?", self.texto)
+        self.assertIn("codigo_resumo=0", self.texto)
+        self.assertIn("|| codigo_resumo=$?", self.texto)
+        self.assertNotIn("\n          codigo_gitleaks=$?\n", self.texto)
+        self.assertNotIn("\n          codigo_resumo=$?\n", self.texto)
+        # Limpeza continua depois da captura e antes do exit final.
+        self.assertLess(
+            self.texto.index("|| codigo_resumo=$?"),
+            self.texto.index('rm -f "$relatorio" "$log_bruto"'),
+        )
+        self.assertLess(
+            self.texto.index('rm -f "$relatorio" "$log_bruto"'),
+            self.texto.index('exit "$codigo_resumo"'),
+        )
+        bash = shutil.which("bash")
+        if bash is None:
+            self.skipTest("bash indisponivel para simular o passo")
+        for codigo in (0, 1, 2):
+            script = (
+                "set -uo pipefail\n"
+                "codigo_gitleaks=0\n"
+                f"(exit {codigo}) || codigo_gitleaks=$?\n"
+                "codigo_resumo=0\n"
+                f"(exit {codigo}) || codigo_resumo=$?\n"
+                'echo "limpeza codigo_gitleaks=$codigo_gitleaks '
+                'codigo_resumo=$codigo_resumo"\n'
+                'exit "$codigo_resumo"\n'
+            )
+            resultado = subprocess.run(
+                [bash, "-e", "-c", script],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(resultado.returncode, codigo, resultado.stdout)
+            self.assertIn(
+                f"limpeza codigo_gitleaks={codigo} "
+                f"codigo_resumo={codigo}",
+                resultado.stdout,
+            )
+
     def test_parcial_nomeada_sem_resultado_reivindicado(self) -> None:
         for termo in (
             "parcial nomeada",
@@ -168,7 +221,9 @@ class TestSanitizadorFailClosedVtx252(unittest.TestCase):
     def setUpClass(cls) -> None:
         texto = WORKFLOW.read_text(encoding="utf-8")
         bloco = re.search(
-            r"python3 - <<'PY'\n(.*?)\n          PY", texto, re.DOTALL
+            r"python3 - <<'PY'[^\n]*\n(.*?)\n          PY",
+            texto,
+            re.DOTALL,
         )
         assert bloco is not None
         cls.codigo = "\n".join(

@@ -84,18 +84,30 @@ jobs:
           # que o scanner le; textconv/diff externo desligados.
           # A saída bruta fica em arquivo temporário e nunca é impressa:
           # só o resumo sanitizado abaixo chega ao log do run.
+          # O shell do passo roda com bash -e: codigo 1 do scanner
+          # (achados presentes) abortaria o passo antes do
+          # sanitizador, sem saida sanitizada e sem a limpeza do
+          # relatorio/log brutos. Capturar com || preserva o codigo
+          # para o sanitizador decidir (0 limpo, 1 achados, outro
+          # erro nomeado), como reproduzido no redisparo de
+          # 2026-12-18 (run 50402821878).
+          codigo_gitleaks=0
           "$RUNNER_TEMP/gitleaks/gitleaks" detect --no-banner --redact \
             --config "$config_gitleaks" \
             --gitleaks-ignore-path "$ignore_gitleaks" \
             --ignore-gitleaks-allow --exit-code 1 \
             --log-opts="--full-history --all --diff-filter=uxdb --diff-merges=separate --text --no-textconv --no-ext-diff" \
             --source alvo --report-format json \
-            --report-path "$relatorio" >"$log_bruto" 2>&1
-          codigo_gitleaks=$?
+            --report-path "$relatorio" >"$log_bruto" 2>&1 \
+            || codigo_gitleaks=$?
+          # Mesmo cuidado com bash -e na saida do sanitizador
+          # (1 achados, 2 erro nomeado): sem o ||, a limpeza do
+          # relatorio/log brutos abaixo nunca rodaria.
+          codigo_resumo=0
           REPOSITORIO_ALVO="$REPOSITORIO_ALVO" \
           RELATORIO="$relatorio" \
           CODIGO_GITLEAKS="$codigo_gitleaks" \
-          python3 - <<'PY'
+          python3 - <<'PY' || codigo_resumo=$?
           import json
           import os
           import re
@@ -271,7 +283,6 @@ jobs:
               sys.exit(1)
           print("resultado: nenhum vazamento encontrado")
           PY
-          codigo_resumo=$?
           rm -f "$relatorio" "$log_bruto" "$arquivo_gitleaks" \
             "$config_gitleaks" "$ignore_gitleaks"
           exit "$codigo_resumo"
