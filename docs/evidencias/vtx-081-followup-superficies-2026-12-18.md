@@ -267,8 +267,11 @@ interna `system`, SMIL mirando `data-resource`/`foo:opacity`,
 `default-style`): todas as variantes já falhavam fechadas e os
 controles seguem aceitos, sem correção nova de código e sem
 sobrebloqueio. Sincronização em união sem reversão sobre a main
-`594b7e08`: mestre só a linha VTX-081, diário uma entrada
-`aguardando`, frequência em união com ids únicos (340 registros,
+`594b7e08`, ressincronizada em união sobre a main
+`5b9dd48a0e9ee3dec20007f214d07475d59827f4` que avançou durante
+a revisão (arquivos da VTX-097 e `knowledge/INDEX.md` da main
+preservados): mestre só a linha VTX-081, diário uma entrada
+`aguardando`, frequência em união com ids únicos (349 registros,
 incluindo produtor, revisor da rodada das 05:20 e este revisor),
 arquivos da VTX-172 da main preservados, ROADMAP fora do diff
 (status/título/entregável inalterados; paridade pelo gate de
