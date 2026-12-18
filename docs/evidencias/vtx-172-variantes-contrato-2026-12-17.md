@@ -821,10 +821,10 @@ negadas ou de plano futuro aceitas. Sincronização em união
 sem reversão sobre a main `45058358` (merge do PR #782) e
 ressincronizações sobre as mains `873f1516` (merge do
 PR #792, só frequência) e `536b2fe4` (merge do PR #784)
-que avançaram durante a revisão: arquivos de todos
-preservados,
+e `60a722b1` (merge do PR #786) que avançaram durante a
+revisão: arquivos de todos preservados,
 mestre só a nota da VTX-172, diário uma entrada `aguardando`,
-frequência em união (405 registros, ids únicos), ROADMAP
+frequência em união (408 registros, ids únicos), ROADMAP
 fora do diff (status inalterado, paridade no gate qualidade).
 Declaração de reuso: reaproveitados o mesmo contrato de
 varredura normalizada por sentença, esta evidência e a
