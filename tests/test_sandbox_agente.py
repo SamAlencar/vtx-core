@@ -949,6 +949,45 @@ class TestSandboxAgente(unittest.TestCase):
             b" - overlay overlay rw\n",
             b"2 1 0:1 / /tmp/copia rw,xattr,noxattr"
             b" - cgroup cgroup rw\n",
+            # Revisão independente: lado de par só no par com
+            # valor (load=x, quota=x, swap=x), pares específicos
+            # restantes (largeio/nolargeio, ikeep/noikeep,
+            # sign/nosign), sinônimo do mesmo estado
+            # (disable_roll_forward com norecovery, noquota com
+            # uqnoenforce), flag específica com valor
+            # (sign=x, allow_root=x), sinônimo NFS rdma/
+            # mountproto e actimeo= com tempo individual, em
+            # opções e em super-opções.
+            b"2 1 0:1 / /tmp/copia rw,load=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,quota=x\n",
+            b"2 1 0:1 / /tmp/copia rw,swap=x"
+            b" - tmpfs tmpfs rw\n",
+            b"2 1 0:1 / /tmp/copia rw,largeio,nolargeio"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - xfs /dev/sintetico"
+            b" rw,ikeep,noikeep\n",
+            b"2 1 0:1 / /tmp/copia rw,sign,nosign"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw,sign=x"
+            b" - cifs //servidor/compartilhamento rw\n",
+            b"2 1 0:1 / /tmp/copia rw,disable_roll_forward,norecovery"
+            b" - f2fs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,noquota,uqnoenforce"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,allow_root=x"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,proto=rdma,rdma"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,proto=tcp,rdma\n",
+            b"2 1 0:1 / /tmp/copia rw,mountproto=tcp,udp"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,actimeo=60,acregmin=30"
+            b" - nfs4 servidor:/export rw\n",
+            b"2 1 0:1 / /tmp/copia rw,MINORVERSION=1"
+            b" - nfs4 servidor:/export rw\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1073,6 +1112,28 @@ class TestSandboxAgente(unittest.TestCase):
             b" - proc proc rw,hidepid=2,subset=pid\n"
             + b"38 1 0:5 / /tmp/devpts rw,nosuid,noexec"
             b" - devpts devpts rw,gid=5,mode=620,ptmxmode=000\n"
+            # Revisão independente sem sobrebloqueio: um lado só
+            # dos pares novos, usrquota com uqnoenforce, NFS
+            # proto=rdma/minorversion/mountaddr e actimeo=
+            # sozinho ou tempos individuais, FUSE allow_root e
+            # btrfs nologreplay seguem aceitos.
+            + b"39 1 0:5 / /tmp/xfs2 rw,relatime - xfs"
+            b" /dev/sintetico rw,largeio,ikeep,usrquota,uqnoenforce\n"
+            + b"40 1 0:5 / /tmp/cifs2 rw,relatime - cifs"
+            b" //servidor/compartilhamento"
+            b" rw,sign,forcedirectio,mapposix\n"
+            + b"41 1 0:5 / /tmp/nfs-rdma rw,relatime - nfs4"
+            b" servidor:/export rw,vers=4.2,minorversion=1,"
+            b"proto=rdma,mountaddr=192.0.2.1,actimeo=60\n"
+            + b"42 1 0:5 / /tmp/nfs-ac rw,relatime - nfs4"
+            b" servidor:/export rw,acregmin=30,acregmax=60\n"
+            + b"43 1 0:5 / /tmp/fuse-root rw,relatime"
+            b" - fuse.sintetico sintetico rw,allow_root\n"
+            + b"44 1 0:5 / /tmp/btrfs2 rw,relatime - btrfs"
+            b" /dev/sintetico rw,nologreplay,subvol=/a,subvolid=5\n"
+            + b"45 1 0:5 / /tmp/overlay3 rw,relatime - overlay"
+            b" overlay rw,lowerdir=/a,upperdir=/c,workdir=/d,"
+            b"uuid=on,fsync=volatile,nouserxattr\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)

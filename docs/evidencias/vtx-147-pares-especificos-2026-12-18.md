@@ -5,8 +5,8 @@
 Follow-up da parcial nomeada VTX-147 após o PR #768 incorporado
 (merge `78fc93c01f72d161b3c360f7e704241ddb957d06`, sem PR
 aberto da tarefa; pacote sincronizado em união sobre a main
-`1855947f47317d4145220477b2f956ea22c420f8` do merge do PR
-#762, que avançou durante a produção tocando só mestre,
+`1855947f47317d4145220477b2f956ea22c420f8` do merge do
+PR #762, que avançou durante a produção tocando só mestre,
 diário e frequência compartilhados).
 Produtor Devi, rodada watchdog das 05:20 de 2026-12-18
 (America/Sao_Paulo), pacote inteiro antes do PR, só com dado
@@ -108,6 +108,52 @@ sintéticos.
 - ROADMAP não editado manualmente: status não muda; paridade
   pelo gate `qualidade` do CI.
 
+## Revisão independente (rodada das 05:20)
+
+Revisor corretor independente sobre a HEAD despachada
+`dfb68289eeb97f2c76d92bee9e05e8dc26a43ce9` (0 comentários,
+0 reviews; nenhum achado do revisor dedicado do ChatGPT para
+reconciliar). CI dessa HEAD vermelho só em `lint-markdown`
+(MD018: linha da evidência começando com o número do PR) e
+`ci-required`; corrigido nesta revisão. A main avançou para
+`fe294d3cd425bef1d7147e614de50677c8e1f910` (merge do
+PR #769, depois `9df34f40851fa248125a49afbc233c5bc16e7cd3`
+do merge do PR #754) durante a revisão: sincronização em
+união sem reversão sobre a main final (mestre só a linha
+VTX-147, diário uma entrada `em andamento`, frequência em
+união com IDs únicos, arquivos dos PRs #769/#754
+preservados).
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu ainda aceitos e fechou no mesmo
+`opcoes_validas()`: lado de par que só estava no par com
+valor (`load=x`, `quota=x`, `swap=x` e afins), pares
+específicos restantes (`largeio/nolargeio` e `ikeep/noikeep`
+do XFS, `sign/nosign` do CIFS, `wsync/nowsync`,
+`filestreams/nofilestreams`), sinônimo do mesmo estado
+(`disable_roll_forward` com `norecovery` do F2FS, `noquota`
+com `uqnoenforce`/`gqnoenforce`/`pqnoenforce` do XFS), flag
+específica com valor fora da lista (`sign=x`, `allow_root=x`,
+`forcedirectio=x`, `mapposix=x`, `nologreplay=x` e afins),
+sinônimo NFS `proto=rdma` com `rdma` e `mountproto=` com
+flag `tcp`/`udp`/`rdma`, `actimeo=` ao lado de tempo
+individual (`acregmin` e afins) e caixa alta em
+`MINORVERSION=`/`MOUNTADDR=`. Sem sobrebloqueio: um lado só
+de cada par novo, `usrquota` com `uqnoenforce`, NFS
+`proto=rdma,minorversion=1,mountaddr=...` e `actimeo=`
+sozinho ou tempos individuais, FUSE `allow_root`, btrfs
+`nologreplay` com `subvol`/`subvolid` e o mountinfo real do
+ambiente seguem aceitos — a sondagem no mountinfo real
+pegou `fsync=volatile` do overlay como valor legítimo, então
+`fsync` entrou como chave com valor (par `fsync/nofsync`
+preservado), não como flag sem valor. Regressões sintéticas
+no mesmo arquivo; suíte 16/16 local em árvore simulada,
+`py_compile` ok, `ruff` indisponível local declarado (lint
+pelo CI), suíte completa não rodou local. Declaração de
+reuso do revisor: mesma skill, conector, guia, evidência,
+script e suíte do produtor acima, sem template aplicável e
+sem segundo validador.
+
 ## Reconciliação de estado
 
 - Mestre `backlog/projeto.yaml`: VTX-147 preservada como
@@ -116,10 +162,11 @@ sintéticos.
 - Diário `backlog/2026-12-18.yaml`: continuação na mesma
   entrada `em andamento`, sem segunda entrada nem mudança de
   status.
-- Frequência: registro do produtor
-  (`2026-12-18-vtx-147-produtor-pares-especificos`) em
-  `registro/frequencia-acesso/2026-12.jsonl`, 320 registros com
-  IDs únicos. Registra arquivos consultados ou reutilizados,
+- Frequência: registros do produtor
+  (`2026-12-18-vtx-147-produtor-pares-especificos`) e do
+  revisor (`2026-12-18-vtx-147-revisor-770-rodada-0520`) em
+  `registro/frequencia-acesso/2026-12.jsonl`, em união sobre a
+  main pós-PRs #769/#754, 332 registros com IDs únicos. Registra arquivos consultados ou reutilizados,
   não usuários nem tráfego.
 - Guia `knowledge/seguranca/sandbox-codigo-ia.md` (§4) e INDEX
   atualizados com a regra.
@@ -162,7 +209,10 @@ nomeado fora desta HEAD, sem esconder montagem: sinônimo de
 valor de eixo ainda leniente quando sozinho ou em chave não
 enumerada (ex.: `quota` ao lado de `usrquota`, `cache=` do CIFS
 ao lado de `directio`, chave específica fora da lista
-enumerada) — opções não decidem o ponto de montagem. Esta
+enumerada, `allow_other` com `allow_root` do FUSE,
+`rescue=` com `nologreplay` do btrfs, domínio de valor de
+chave com valor como `fsync=x`/`case=x`) — opções não
+decidem o ponto de montagem. Esta
 rodada não executou A2, publicação, custo, pull, uso de
 segredo, dados reais/pessoais, agente real ou mudança
 administrativa. Produtor não revisa nem mescla o próprio PR;

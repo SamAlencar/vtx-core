@@ -763,6 +763,20 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "perf_event", "hugetlb", "pids", "rdma", "misc",
             "systemd", "indirect", "nofsync", "kmsg_dump",
             "newinstance", "noswap", "loose", "fscache",
+            # Revisão independente: lado de par que só estava no
+            # par contraditório também é flag sem valor
+            # ("load=x", "quota=x", "swap=x" passavam), e flags
+            # específicas fora da lista (largeio/ikeep do XFS,
+            # sign/forcedirectio do CIFS, allow_root do FUSE,
+            # nologreplay do btrfs, uqnoenforce e afins).
+            "load", "debug", "perm", "unix", "integrity",
+            "direct", "swap", "quota", "largeio",
+            "nolargeio", "ikeep", "noikeep", "nowsync",
+            "nofilestreams", "sign", "nosign", "allow_root",
+            "forcedirectio", "mapposix", "resilienthandles",
+            "persistenthandles", "nostrictsync", "swalloc",
+            "nologreplay", "uqnoenforce", "gqnoenforce",
+            "pqnoenforce",
         }
         # Pares que o kernel nunca emite juntos no mesmo campo:
         # genéricos, de sistema de arquivos específico e o lado
@@ -882,6 +896,20 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             {"fsync", "nofsync"},
             {"swap", "noswap"},
             {"loose", "fscache"},
+            # Revisão independente: pares específicos que ainda
+            # passavam no mesmo campo (XFS largeio/ikeep, CIFS
+            # sign/nosign) e sinônimo do mesmo estado
+            # (disable_roll_forward é o norecovery do F2FS;
+            # noquota com uqnoenforce e afins do XFS).
+            {"largeio", "nolargeio"},
+            {"ikeep", "noikeep"},
+            {"wsync", "nowsync"},
+            {"filestreams", "nofilestreams"},
+            {"sign", "nosign"},
+            {"disable_roll_forward", "norecovery"},
+            {"noquota", "uqnoenforce"},
+            {"noquota", "gqnoenforce"},
+            {"noquota", "pqnoenforce"},
         )
         eixos_contraditorios = (
             {"atime", "noatime", "relatime", "strictatime"},
@@ -905,6 +933,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
         # fora de propósito.
         chaves_valor_conhecidas = {
             "vers", "nfsvers", "proto", "sec", "rsize", "wsize",
+            "minorversion", "mountaddr", "case", "fsync",
             "timeo", "retrans", "actimeo", "acregmin", "acregmax",
             "acdirmin", "acdirmax", "namlen", "port", "mountport",
             "mountvers", "mountproto", "lookupcache", "local_lock",
@@ -972,11 +1001,23 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             )
             # Sinônimo de chave distinta do mesmo eixo NFS: o
             # kernel canoniza em vers=/proto= e nunca emite
-            # nfsvers= ao lado de vers= nem flag tcp/udp ao lado
-            # de proto= (proto=tcp com udp é contraditório e
-            # proto=tcp com tcp é a mesma forma duplicada).
+            # nfsvers= ao lado de vers= nem flag tcp/udp/rdma ao
+            # lado de proto=/mountproto= (proto=tcp com udp é
+            # contraditório, proto=tcp com tcp é a mesma forma
+            # duplicada e proto=rdma com rdma também). actimeo=
+            # é o atalho dos quatro tempos de cache: o kernel
+            # emite actimeo= sozinho ou os tempos individuais,
+            # nunca os dois no mesmo campo.
             and not {"vers", "nfsvers"} <= conjunto
-            and not ("proto" in valores and conjunto & {"tcp", "udp"})
+            and not (
+                {"proto", "mountproto"} & valores.keys()
+                and conjunto & {"tcp", "udp", "rdma"}
+            )
+            and not (
+                "actimeo" in valores
+                and conjunto
+                & {"acregmin", "acregmax", "acdirmin", "acdirmax"}
+            )
             and len(set(chaves)) == len(chaves)
             and all(not parte.endswith("=") for parte in partes)
         )
