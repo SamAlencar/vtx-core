@@ -97,6 +97,25 @@ f21b9a02e85c09fae1e3d11296b701d3382a7645:tests/test_vtx302_auditor_superficies.p
 # alguma. Isolados por varredura local das linhas adicionadas.
 2687a27f88cda90485fedf6869a0aa41ad307bff:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:sourcegraph-access-token:738
 eed920353c659334c6b988e27e9aa863142a3f56:docs/evidencias/vtx-081-followup-superficies-2026-12-18.md:sourcegraph-access-token:685
+
+# Falsos positivos cross-branch de 2026-12-18 (gate qualidade
+# vermelho nos PRs abertos; gitleaks varre todas as refs): SHAs
+# publicos de commit citados em evidencia/auditoria VTX-302,
+# regra sourcegraph-access-token (hex de 40), trazidos pelo
+# commit de sincronizacao edd5c60a do PR #803. Hash de commit
+# publico nao e segredo; fingerprints exatos, sem afrouxar
+# regra alguma. Isolados por varredura local das linhas
+# adicionadas desse commit (10 achados, nenhum valor real).
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/auditorias/exposicao-publica-classificacao.md:sourcegraph-access-token:460
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/auditorias/exposicao-publica-classificacao.md:sourcegraph-access-token:498
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/auditorias/exposicao-publica-classificacao.md:sourcegraph-access-token:500
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:6
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:83
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:86
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:122
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:124
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:298
+edd5c60a3fb2c21c05755c67957cae8a6fcb9939:docs/evidencias/vtx-302-followup-plural-rotacao-2026-12-18.md:sourcegraph-access-token:299
 # Falso positivo do PR #804 (VTX-187), commit anterior da própria branch:
 # SHA público citado na evidência; fingerprints exatos, sem afrouxar regras.
 5b8852f7eab28b48fcfdf581bf045f1e6a9ac2dd:docs/evidencias/vtx-187-migracao-documentacao-2026-12-17.md:generic-api-key:750

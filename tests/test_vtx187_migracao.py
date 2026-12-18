@@ -190,7 +190,14 @@ NOTA_SENSIVEL = re.compile(
     r"|numero[\s_-]?carteirinha|plano[\s_-]?saude"
     r"|placa[\s_-]?veiculo|renavam|chassi|vin"
     r"|registro[\s_-]?aluno|telefone[\s_-]?contato"
-    r"|email[\s_-]?contato|endereco[\s_-]?completo)"
+    r"|email[\s_-]?contato|endereco[\s_-]?completo"
+    r"|swift|banco[\s_-]?codigo|codigo[\s_-]?banco"
+    r"|chave[\s_-]?pix[\s_-]?aleatoria|cpf[\s_-]?titular"
+    r"|cnpj[\s_-]?empresa|numero[\s_-]?documento"
+    r"|documento[\s_-]?identidade|certidao[\s_-]?nascimento"
+    r"|titulo[\s_-]?eleitor|zona[\s_-]?eleitoral"
+    r"|secao[\s_-]?eleitoral|crm|cro|crea|oab"
+    r"|matricula[\s_-]?funcional|registro[\s_-]?profissional)"
     r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
     r"|(?:c[oó]digo|code)(?:\s*[:=]\s*\d[\d\s-]{3,}\d"
     r"|\s+\d{6}|\s+\d{3}[\s-]\d{3})\b"
@@ -277,7 +284,8 @@ NOTA_SENSIVEL = re.compile(
     r"|mercadopago|azuredevops|githubdesktop|sourcetree|fork|tower"
     r"|postman|insomnia|tableplus|dbeaver|pgadmin|redisinsight"
     r"|mongodbcompass|dockerdesktop|orbstack|warp|iterm|alacritty"
-    r"|kitty|wezterm|ghostty)://\S"
+    r"|kitty|wezterm|ghostty|raycast|windsurf|zed|sketch|ghost"
+    r"|devto|hashnode|gitbook|readthedocs)://\S"
     # Domínio com ponto espaçado dos dois lados; exigir os dois espaços
     # não sobrebloqueia fim de frase ("documentação. Com destino...").
     r"|\b[\w-]+(?:\.|\s+\.\s+)(?:com|net|org|io|dev|invalid|br|xyz|app"
@@ -371,7 +379,8 @@ NOTA_SENSIVEL = re.compile(
     r"|mcdonalds|netflix|nokia|oracle|orange|panasonic|philips"
     r"|playstation|pwc|redbull|ricoh|sap|siemens|skype"
     r"|starbucks|swatch|target|toshiba|ubisoft|visa|walmart"
-    r"|xbox|yahoo|zara)"
+    r"|xbox|yahoo|zara|meta|spotify|uber|airbnb|booking|expedia"
+    r"|paypal|stripe|shopify|wordpress|ikea|shell|total)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br|museum|info|biz|gov|edu)\b",
@@ -2520,6 +2529,77 @@ class TestVtx187Migracao(unittest.TestCase):
             "conta e titular sem numero na nota interna",
             "veiculo e placa sem valor na nota interna",
             "arquivo exemplo.so e exemplo.in revisados",
+            "documentacao interna aguardando destino privado",
+        ):
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            self._assert_esquema_exato(alterado)
+
+    def test_revisao_804_watchdog_2035_rejeita_variantes_restantes(self):
+        # Revisão corretora independente do PR #804 (watchdog
+        # 20:35), só sintético: esquemas, TLDs de marca e
+        # palavras-chave restantes escapavam da HEAD
+        # despachada; fechados no mesmo contrato, com
+        # sincronização em união sobre a main pós-#803.
+        recusadas = (
+            "ver raycast://exemplo depois",
+            "ver windsurf://exemplo depois",
+            "ver zed://exemplo depois",
+            "ver sketch://exemplo depois",
+            "ver ghost://exemplo depois",
+            "ver devto://exemplo depois",
+            "ver hashnode://exemplo depois",
+            "ver gitbook://exemplo depois",
+            "ver readthedocs://exemplo depois",
+            "ver exemplo.meta depois",
+            "ver exemplo.spotify depois",
+            "ver exemplo.uber depois",
+            "ver exemplo.airbnb depois",
+            "ver exemplo.booking depois",
+            "ver exemplo.expedia depois",
+            "ver exemplo.paypal depois",
+            "ver exemplo.stripe depois",
+            "ver exemplo.shopify depois",
+            "ver exemplo.wordpress depois",
+            "ver exemplo.ikea depois",
+            "ver exemplo.shell depois",
+            "ver exemplo.total depois",
+            "swift: exemplo",
+            "banco_codigo: exemplo",
+            "codigo_banco: exemplo",
+            "chave_pix_aleatoria: exemplo",
+            "cpf_titular: exemplo",
+            "cnpj_empresa: exemplo",
+            "numero_documento: exemplo",
+            "documento_identidade: exemplo",
+            "certidao_nascimento: exemplo",
+            "titulo_eleitor: exemplo",
+            "zona_eleitoral: exemplo",
+            "secao_eleitoral: exemplo",
+            "crm: exemplo",
+            "cro: exemplo",
+            "crea: exemplo",
+            "oab: exemplo",
+            "matricula_funcional: exemplo",
+            "registro_profissional: exemplo",
+        )
+        for nota in recusadas:
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            with self.assertRaises(AssertionError, msg=nota):
+                self._assert_esquema_exato(alterado)
+        for nota in (
+            "nota sobre raycast e windsurf sem destino",
+            "nota sobre zed e sketch sem destino",
+            "nota sobre ghost e devto sem destino",
+            "nota sobre gitbook e readthedocs sem destino",
+            "musica spotify e viagem uber sem destino na nota",
+            "hospedagem airbnb e booking sem destino na nota",
+            "pagamento paypal e stripe sem destino na nota",
+            "loja shopify e wordpress sem destino na nota",
+            "banco e codigo sem valor na nota interna",
+            "documento e certidao sem numero na nota interna",
+            "registro profissional sem numero na nota interna",
             "documentacao interna aguardando destino privado",
         ):
             alterado = deepcopy(self.manifesto)
