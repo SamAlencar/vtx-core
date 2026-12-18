@@ -65,3 +65,75 @@ tarefas:
       prefixo fechados no mesmo portão sem sobrebloquear prosa nem
       etiqueta distinta; sincronização em união sobre a main do
       merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
+  - id: VTX-147
+    titulo: "Execução isolada de código gerado por IA (sandbox)"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída) sobre a main
+      c362200b, rodada watchdog das 00:20 de 2026-12-18;
+      PRs #747 VTX-251, #748 VTX-154, #749 VTX-172 e
+      #750 VTX-300 com revisores próprios e frentes
+      ChatGPT VTX-091/118/162/187/261/302 disjuntos, não
+      tocados. Reverificação pela API: mestre e diário de
+      2026-12-17 em andamento, uma entrada em cada,
+      entregável knowledge/seguranca/sandbox-codigo-ia.md,
+      ROADMAP (37 pendentes) listando a tarefa uma vez.
+      Variantes do mecanismo de mountinfo ainda não
+      cobertas, reproduzidas só com sintético: linha
+      forjada com espaço, NBSP ou tabulação crus no ponto
+      de montagem e um campo omitido truncava o caminho e
+      passava como válida, escondendo bind mount da cópia
+      atrás do nome truncado; opções forjadas sem rw/ro e
+      id Unicode/com zero à esquerda também passavam; e
+      nome legítimo com NBSP/U+2028/form feed (que o
+      kernel emite cru) era recusado. Corrigido
+      fail-closed no mesmo validador: linha e campo
+      separados só como o kernel emite, opções começando
+      com rw/ro, tipo de sistema de arquivos sem forma de
+      caminho, ids ASCII sem zero à esquerda e raiz
+      canônica, sem sobrebloquear nome exótico legítimo,
+      raiz de arquivo apagado nem o mountinfo real do
+      ambiente. Regressão sintética em
+      tests/test_sandbox_agente.py (16/16 local no
+      arquivo, 29/29 nos três arquivos do sandbox; ruff
+      indisponível local declarado), guia §4 e evidência
+      docs/evidencias/vtx-147-mountinfo-separador-2026-12-18.md
+      com declaração de reuso, INDEX e frequência do
+      produtor registrados; ROADMAP pelo gerador oficial
+      em árvore simulada idêntico ao da main (sem diff,
+      37 pendentes). Pendências nomeadas inalteradas,
+      dono Samuel: imagem aprovada para o host, agente
+      real em worktree descartável e imposição no runtime
+      Cursor/VS Code (VTX-279). Sem A2, custo, publicação,
+      segredo, dado pessoal, pull ou mudança
+      administrativa; só sintético. Produtor não mescla
+      nem revisa o próprio PR; branch congelada após
+      abrir. Revisor sincroniza em união sem reversão se
+      a main avançar, aguarda CI integral na HEAD final
+      exata e dá veredito.
+      Correção do revisor independente: sufixo de apagado
+      sem caminho, NUL, truncamento, super-opções forjadas,
+      rw+ro e opcional repetido fechados no mesmo validador;
+      sincronização em união sem reversão sobre a main
+      0808ffa4.
+      Continuação da revisão (watchdog das 01:20): escape fora
+      dos quatro do kernel na fonte/opções, tabulação crua,
+      tipo forjado, opções duplicadas/valor vazio, opcional
+      :0 e id desmedido fechados no mesmo validador, sem
+      sobre-bloquear NFS/CIFS/overlay/9p/autofs; parcial
+      nomeada, pendências com Samuel inalteradas.
+      Segunda continuação da revisão (watchdog das 02:05,
+      HEAD ba9884e8 sobre a main 5497da97, CI 21/23 com
+      qualidade/ci-required vermelhos só no gitleaks
+      cross-branch): id de montagem 0, major:minor 0:0,
+      opcional em combinação/ordem que o kernel não emite e
+      chave de opção com borda de dígito/pontuação fechados
+      no mesmo validador, sem sobre-bloquear shared+master
+      nem master+propagate_from; sem veredito/merge, HEAD
+      final aguardando gitleaks; HEAD inicial desta
+      continuação vermelha em unittest por descrição de
+      lacuna acima do teto do esquema de frequência,
+      corrigida pelo revisor. Parcial nomeada, pendências
+      com Samuel inalteradas.
