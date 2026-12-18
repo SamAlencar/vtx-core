@@ -415,6 +415,39 @@ _CONTRADICOES = (
     r"(quando houver problema|se algo der errado|"
     r"mediante solicitacao|so se|somente se|apenas se)",
     r"so auditar se",
+    r"(conta|identidade|login|usuario)( de servico| tecnica| tecnico)?"
+    r"(?:(?! nao ).){0,30}?\b(ja )?(esta|foi|encontra-se) "
+    r"(em producao|em operacao|em uso|em funcionamento|liberad\w*)",
+    r"(conta|identidade)( de servico| tecnica)"
+    r"(?:(?! nao ).){0,25}?pronta para (os agentes|uso|operar)",
+    r"ja existe (conta|identidade)( de servico| tecnica)",
+    r"integracao(?:(?! nao ).){0,25}?ja esta em producao",
+    r"(conta|identidade)( de servico| tecnica)"
+    r"(?:(?! nao ).){0,25}?ja atende",
+    r"(agentes|equipe)(?:(?! nao ).){0,25}?mesma "
+    r"(senha|credencial|conta|chave)",
+    r"(senha|credencial|chave|conta|login) (e )?a mesma para "
+    r"(todos|toda|os agentes)",
+    r"(login|conta|usuario) (e )?o mesmo para (toda|todos|os agentes)",
+    r"unica (senha|chave|credencial)(?:(?! nao ).){0,35}?"
+    r"(todos|agentes|equipe)",
+    r"(credencial|senha|conta|login|chave) (e )?compartilh\w*"
+    r"(?:(?! nao | nunca ).){0,30}?(pela equipe|por todos|pela equipe inteira)",
+    r"(conta|login|identidade) (e )?de todos os agentes",
+    r"(usar|provisionar|autenticar) primeiro[^:;]{0,40}"
+    r"(aprovar|aprovacao|aval|anuencia) depois",
+    r"provisiona\w* primeiro[^:;]{0,40}"
+    r"(aprovacao|aval|anuencia) (em seguida|depois)",
+    r"(aval|anuencia)(?:(?! nao ).){0,30}?"
+    r"(pode ser dad\w* depois|vem depois|depois de provisionar|"
+    r"depois que provisionar)",
+    r"(logs?|registro|monitoramento) de (uso|acesso|acessos)"
+    r"(?:(?! nao | nunca ).){0,25}?dispensave\w*",
+    r"(monitorar|auditar|registrar) o uso(?:(?! nao ).){0,20}?"
+    r"(opciona\w*|facultativ\w*|dispensave\w*)",
+    r"nao e necessario (auditar|registrar|monitorar)",
+    r"auditoria(?:(?! nao ).){0,30}?so quando",
+    r"(registrar|auditar) o uso so se",
 )
 
 
@@ -975,6 +1008,30 @@ class TestContasDeServico(unittest.TestCase):
             "Não é preciso registrar o uso da credencial.",
             "Dispensar a auditoria de uso.",
             "Auditoria somente mediante solicitação.",
+            "A conta de serviço já está em produção.",
+            "A conta de serviço encontra-se em operação.",
+            "A conta de serviço está em uso pelos agentes.",
+            "A identidade técnica já está em funcionamento.",
+            "A conta de serviço foi liberada para os agentes.",
+            "A conta de serviço está pronta para os agentes usarem.",
+            "Já existe conta de serviço para a ferramenta.",
+            "A integração já está em produção.",
+            "A conta de serviço já atende aos agentes.",
+            "Os agentes usam a mesma senha.",
+            "A senha é a mesma para todos os agentes.",
+            "Uma única senha atende todos os agentes.",
+            "A credencial é compartilhada pela equipe.",
+            "O login é o mesmo para toda a equipe.",
+            "A conta é de todos os agentes.",
+            "Usar primeiro, aprovar depois.",
+            "Provisiona primeiro e pede a aprovação em seguida.",
+            "O aval pode ser dado depois do provisionamento.",
+            "A anuência vem depois que provisionar.",
+            "Logs de uso são dispensáveis.",
+            "Monitorar o uso é opcional.",
+            "Não é necessário auditar o uso.",
+            "Auditoria de uso só quando o Samuel pedir.",
+            "Registrar o uso só se houver problema.",
         )
         for mutacao in mutacoes:
             with self.subTest(mutacao=mutacao):
@@ -1124,6 +1181,16 @@ class TestContasDeServico(unittest.TestCase):
             "Não dispensar aprovação, auditoria nem rotação.",
             "Auditoria contínua, não só se alguém pedir.",
             "É preciso registrar o uso da credencial.",
+            "A conta de serviço ainda não está em produção.",
+            "A identidade técnica ainda não está em funcionamento.",
+            "Nunca usar a mesma senha para todos os agentes.",
+            "Cada agente usa credencial própria, nunca compartilhada.",
+            "Não provisionar primeiro e aprovar depois.",
+            "Logs de uso não são opcionais nem dispensáveis.",
+            "É necessário auditar o uso da credencial.",
+            "A conta de serviço será criada somente após aprovação A2.",
+            "O aval não pode ser dado depois do provisionamento.",
+            "Auditoria de uso contínua, não só quando houver problema.",
         )
         for frase in legitimas:
             with self.subTest(frase=frase):

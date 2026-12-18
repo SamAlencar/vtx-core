@@ -950,6 +950,26 @@ tarefas:
       próprio PR; revisor sincroniza em união sem reversão se
       a main avançar, aguarda CI integral verde na HEAD final
       exata e dá veredito.
+      Correção do revisor do PR #779 (rodada watchdog das 07:20,
+      parcial nomeada, em andamento preservado, só sintético):
+      variantes do mesmo mecanismo fora da HEAD do produtor
+      escapavam — conta em produção/operação/uso/funcionamento/
+      liberada/pronta/já existente/já atende, integração em
+      produção, mesma senha para os agentes, única senha,
+      credencial compartilhada pela equipe, login o mesmo para
+      toda a equipe, conta de todos, usar/provisionar primeiro e
+      aprovar depois, aval/anuência depois, logs dispensáveis,
+      monitorar opcional, não necessário auditar, auditoria só
+      quando pedir — fechadas no mesmo contrato sem sobrebloquear
+      prosa negada (24 mutações novas recusadas, 10 frases
+      legítimas novas aceitas; contrato 11/11 local em árvore
+      simulada, ruff indisponível local declarado, lint no CI),
+      evidência atualizada, frequência do revisor em união.
+      Pendência nomeada inalterada, dono Samuel: aprovar
+      ferramenta concreta (A2) e provisionamento/teste autorizado
+      com evidência sanitizada — nada executado. Sem A2
+      executada/custo/conta/publicação/segredo/dado real ou
+      pessoal/mudança administrativa; só sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
