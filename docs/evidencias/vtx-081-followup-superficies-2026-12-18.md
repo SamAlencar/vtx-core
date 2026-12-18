@@ -615,3 +615,57 @@ nomeada, etiqueta `precisa do Samuel`; receitas
 VTX-078/079/080 somente após a coleta da VTX-076, até
 2027-01-13. Somente sintético; sem A2/custo/publicação/
 segredo/dado real ou pessoal/mudança administrativa.
+
+Redespacho da revisão corretora independente do PR #788
+(rodada watchdog das 12:35 de 2026-12-18): HEAD despachada
+`445c8994da9f2a4c5d92d29ae18f93bb8b273545` sobre a main
+`a253d10608366eb266bad5460719ccaba9008681` (merge do
+PR #789), CI integral 22/22 verde nessa HEAD, etiqueta
+`precisa do Samuel` mantida, 1 comentário e 1 review
+anteriores reconciliados sem duplicar veredito (veredito na
+HEAD `5f38407944ee29180cf00283e8016cd0047cf301`, supersedido
+pelas ressincronizações e correções das rodadas seguintes, e
+review pendente de sincronização na HEAD do produtor).
+A main avançou com o merge do PR #799
+(`fe59f4d6ab0248050385d9e7b21074c57b41a85f`); sincronização
+em união sem reversão sobre essa main, preservando arquivos
+e modos, mestre só a nota da VTX-081, diário uma entrada
+`aguardando`, frequência em união com ids únicos e ROADMAP
+fora do diff, com paridade pelo gate de qualidade
+(status/título/entregável inalterados).
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada e fechou no
+mesmo validador fail-closed: separador restante entre tokens
+de `property`/`itemprop`/`name`/`rel`/`rev`
+(`og:title,og:image`, `og:title;og:image`, `name|image`,
+`name/image`, prefixo `.og:image`/`/og:image`, nas duas
+ordens e em `<data>`), dois-pontos codificado como entidade
+no valor (`og&#58;image`, `og&colon;image`,
+`og&#x3a;image`), destino restante (`target`/
+`potentialAction` inclusive prefixado, `twitter:site`/
+`creator`, `al:android:package`), `http-equiv` de
+relatório/cookie (`Set-Cookie`, `Expect-CT`,
+`Public-Key-Pins`, `NEL`), instrução de processamento com
+`catalog`/`stylesheet` e SMIL com elemento hifenizado
+(`svg-animate`) ou mirando manipulador de evento
+(`attributeName="onclick"`/`onload`), sem sobreloquear
+`og:title,og:description`, `name;description`,
+`og:site_name`, palavras-chave, SMIL de opacidade
+hifenizado nem instrução de processamento sem destino.
+Regressões sintéticas novas (26 recusadas, 6 controles
+aceitos); teste de regressões local em árvore simulada ok,
+`py_compile`/YAML ok, ruff indisponível local declarado —
+lint e suíte completa no CI na HEAD final exata.
+
+Declaração de reuso deste redespacho: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl` com seu esquema;
+nenhuma skill, script ou template novo, e a lacuna segue a
+pendência nomeada. Frequência deste revisor registrada em
+união, ids únicos. VTX-081 permanece `aguardando`/parcial
+nomeada, etiqueta `precisa do Samuel`; receitas
+VTX-078/079/080 somente após a coleta da VTX-076, até
+2027-01-13. Somente sintético; sem A2/custo/publicação/
+segredo/dado real ou pessoal/mudança administrativa.

@@ -245,6 +245,18 @@ tarefas:
       nomeada aguardando preservada, etiqueta precisa do
       Samuel, trava não ativada, pendência do Samuel (A2 com
       VTX-250/VTX-227) inalterada.
+      Follow-up sintético após o PR #790: autor/produtor usando
+      segunda conta, login alternativo ou identidade paralela para
+      aprovar, conta revisora controlada pelo autor e mesma pessoa
+      usando dois logins fechados no mesmo contrato; controles
+      mantêm negação explícita e plano futuro sem sobrebloqueio.
+      Evidência com declaração de reuso em
+      docs/evidencias/vtx-172-followup-conta-secundaria-2026-12-18.md.
+      Parcial nomeada aguardando, etiqueta precisa do Samuel e
+      pendência A2/identidade distinta inalteradas; nada
+      administrativo ativado. Rota GitHub API, sem clone; testes e
+      lint locais não executados, CI obrigatório na HEAD exata.
+      Correção do revisor corretor do PR #799 (rodada das 12:05): CI vermelho corrigido (cláusula inglesa de conta secundária) e variantes do mesmo mecanismo fechadas só com sintético, sincronização em união sem reversão sobre a main pós-#795; etiqueta precisa do Samuel aplicada. Parcial nomeada aguardando preservada; nada administrativo ativado.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -1276,6 +1288,22 @@ tarefas:
       evidência com declaração de reuso e frequência do revisor em união.
       Parcial nomeada e pendência inalteradas: receitas VTX-078/079/080
       somente após a coleta da VTX-076, até 2027-01-13; só sintético.
+      Redespacho da revisão do PR #788 (rodada das 12:35) sobre a
+      HEAD 445c8994 (CI 22/22 verde, veredito/review anteriores
+      reconciliados sem duplicar) sincronizou em união sem
+      reversão sobre a main fe59f4d6 pós-#799 e fechou variantes
+      restantes do mesmo mecanismo só com sintético (separador
+      , ; | / entre tokens e prefixo . ou /, dois-pontos como
+      entidade, target/potentialAction, twitter:site/creator,
+      al:android:package, http-equiv Set-Cookie/Expect-CT/
+      Public-Key-Pins/NEL, PI catalog/stylesheet, SMIL
+      hifenizado/mirando evento) sem sobrebloquear
+      og:title,og:description, og:site_name, palavras-chave nem
+      opacidade. Regressões sintéticas novas (26 recusadas, 6
+      controles), evidência com declaração de reuso e frequência
+      do revisor em união. Parcial nomeada e pendência
+      inalteradas: receitas VTX-078/079/080 somente após a coleta
+      da VTX-076, até 2027-01-13; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
