@@ -987,3 +987,64 @@ VTX-078/079/080 somente após a coleta da VTX-076, até
 A2/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa. ROADMAP fora do diff,
 paridade pelo gate de qualidade.
+
+## Rodada das 18:20 — revisor corretor (drenagem)
+
+Reconfirmação pela API: HEAD despachada `acf2a922`
+sobre a main anterior `e56e18d7`, etiqueta
+`precisa do Samuel`, status `aguardando` preservado;
+2 vereditos anteriores em HEADs superadas e 1 review
+antiga reconciliados sem duplicar. CI na HEAD
+despachada 20/22 verde; só `qualidade`/`ci-required`
+vermelhos pelo Gitleaks de histórico completo
+(cross-branch, nenhum valor reproduzido). A main
+atual `38f59bf0` (merge do PR #796) trouxe os 10
+fingerprints exatos que desbloqueiam o gate.
+Ressincronização em união sem reversão sobre essa
+main: arquivos do merge #796 preservados,
+`.gitleaksignore` da main como está (fingerprints
+obsoletos da branch fora), mestre só a nota da
+VTX-081, diário uma entrada `aguardando`, frequência
+em união (492 registros, ids únicos), ROADMAP fora
+do diff, paridade pelo gate de qualidade.
+
+Sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, fechou no mesmo validador
+fail-closed: separador tipográfico/largura total
+restante entre tokens e prefixo (aspas baixas,
+permil, primo, exclamação/interrogação invertidas,
+multiplicação, seta e largura total restante),
+`http-equiv` de autenticação/proxy/origem restante
+(`Authentication-Info`, `Proxy-Authentication-Info`,
+`Sec-WebSocket-*`, `Upgrade`, `Via`, `Forwarded`,
+`X-Forwarded-*`, `X-Real-IP`, `X-Original-URL`,
+`Authorization`, `Cookie`, `Host`, `Origin`,
+`Referer`), instrução de processamento com
+destino/credencial restante (`canonical`,
+`permalink`, `auth`, `token`, `credential`,
+`session`, `cookie`, `protocol`, `scheme`, `query`,
+`fragment`, `email`, `telephone`, `contact`,
+`wallet`) e meta de vínculo/lugar restante
+(`alumniOf`, `worksFor`, `affiliation`,
+`birthPlace`, `deathPlace`, `place`, inclusive
+prefixada), sem sobrebloquear `nome‚descricao`,
+`placeholder`, `Vary`, `Retry-After`, avaliação,
+patrocinador nem autor/descrição. Regressões
+sintéticas novas (51 recusadas, 6 controles);
+YAML/JSONL locais, ruff e suíte local não executados
+nesta rodada (lint e testes no CI na HEAD exata).
+
+Declaração de reuso desta rodada: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml`,
+`registro/frequencia-acesso/2026-12.jsonl` com seu
+esquema e `.gitleaksignore` da main; nenhuma skill,
+script ou template novo, e a lacuna segue a pendência
+nomeada. Frequência deste revisor registrada em
+união, ids únicos. VTX-081 permanece
+`aguardando`/parcial nomeada, etiqueta
+`precisa do Samuel`; receitas VTX-078/079/080 somente
+após a coleta da VTX-076, até 2027-01-13. Somente
+sintético; sem A2/custo/publicação/segredo/dado real
+ou pessoal/mudança administrativa. ROADMAP fora do
+diff, paridade pelo gate de qualidade.
