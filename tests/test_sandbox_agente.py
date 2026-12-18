@@ -1148,6 +1148,50 @@ class TestSandboxAgente(unittest.TestCase):
             b" - nfs4 servidor:/export rw\n",
             b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
             b" rw,mode\n",
+            # Follow-up rodada das 08:05: domínio das chaves
+            # de valor livre nomeadas no PR #776
+            # (cache_strategy=, threads=, type=, hash=) e das
+            # demais do mesmo mecanismo, nos dois campos.
+            b"2 1 0:1 / /tmp/copia rw,cache_strategy=x"
+            b" - 9p hostshare rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,cache_strategy=READAROUND\n",
+            b"2 1 0:1 / /tmp/copia rw,threads=x"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,threads=PERCPU\n",
+            b"2 1 0:1 / /tmp/copia rw,threads=-1"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,hash=x\n",
+            b"2 1 0:1 / /tmp/copia rw,hash=SHA256"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,type=x\n",
+            b"2 1 0:1 / /tmp/copia rw,type=EXT4"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,cache_strategy\n",
+            b"2 1 0:1 / /tmp/copia rw,threads"
+            b" - fuse.sintetico sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,hash\n",
+            b"2 1 0:1 / /tmp/copia rw,type"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,sb=x\n",
+            b"2 1 0:1 / /tmp/copia rw,resize=x"
+            b" - tmpfs tmpfs rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,tz=x\n",
+            b"2 1 0:1 / /tmp/copia rw,iocharset=x"
+            b" - vfat /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,ratio=x\n",
+            b"2 1 0:1 / /tmp/copia rw,sbsector=x"
+            b" - xfs /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,type=X\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1371,6 +1415,23 @@ class TestSandboxAgente(unittest.TestCase):
             b" rw,size=50%,nr_inodes=50%,mode=1777,uid=1000,gid=1000\n"
             + b"68 1 0:5 / /tmp/vfat-dominio rw,relatime"
             b" - vfat /dev/sintetico rw,umask=022,codepage=437\n"
+            # Follow-up rodada das 08:05 sem sobrebloqueio:
+            # valor legítimo das chaves de valor livre
+            # (inclusive cache_strategy=readaround e
+            # threads=percpu do mountinfo real) segue aceito.
+            + b"69 1 0:5 / /tmp/virtiofs-dominio rw,relatime"
+            b" - fuse.virtiofs sintetico"
+            b" rw,dax=always,cache_strategy=readaround,"
+            b"threads=percpu\n"
+            + b"70 1 0:5 / /tmp/fuse-threads rw,relatime"
+            b" - fuse.sintetico sintetico rw,threads=4\n"
+            + b"71 1 0:5 / /tmp/hash-dominio rw,relatime"
+            b" - ext4 /dev/sintetico rw,hash=siphash,type=ext4\n"
+            + b"72 1 0:5 / /tmp/vfat-dominio2 rw,relatime"
+            b" - vfat /dev/sintetico"
+            b" rw,tz=UTC,iocharset=utf8,type=9p\n"
+            + b"73 1 0:5 / /tmp/tmpfs-dominio2 rw,relatime"
+            b" - tmpfs tmpfs rw,resize=50%,hash=sha256\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
