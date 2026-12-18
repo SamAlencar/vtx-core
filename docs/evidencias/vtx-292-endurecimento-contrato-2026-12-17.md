@@ -1,0 +1,73 @@
+# VTX-292 — endurecimento do contrato por conta de serviço (2026-12-17)
+
+## Estado
+
+Parcial nomeada, não concluída (`em andamento` preservado no mestre
+e no diário de 2026-12-17, uma entrada em cada). Aceite: fluxo
+aprovado por ferramenta, nunca conta pessoal compartilhada, com
+menor privilégio; entregável
+`knowledge/operacao/contas-de-servico.md`. Reverificação pela API
+sobre a `main` `28a43225`: mestre e diário `em andamento`, ROADMAP
+listando a VTX-292, nenhuma decisão de ferramenta em
+`backlog/decisoes.yaml`, mapa de contas e acessos (VTX-281) sem
+nenhuma conta de serviço provisionada ou confirmada.
+
+## Lacuna executável sondada só com sintético
+
+O contrato vigente era só por presença: acrescentar ao guia uma
+cláusula contraditória mantinha todos os termos exigidos e passava
+(8/8 mutações sintéticas reproduzidas na `main` atual: conta pessoal
+compartilhada permitida, aprovação A2 dispensável/silêncio
+autorizando, escopo de administrador total, token no chat/commit,
+conta afirmada como provisionada e ativa, checklist pré-marcado,
+MFA automatizado com reuso de cookie e credencial de produção em
+testes/forks).
+
+## Correção no mesmo contrato
+
+- `tests/test_contas_de_servico.py`: varredura de cláusulas
+  contraditórias por sentença/cláusula normalizada (acento, caixa,
+  largura cheia e caractere invisível removidos), cobrindo os
+  mecanismos acima e variantes do mesmo mecanismo (sinônimos de
+  dispensa de A2, consentimento genérico que basta, segredo em
+  Markdown/log/prompt, agente vendo o valor ou criando
+  conta/concedendo permissão, negação em outra sentença e cláusula
+  após "mas"), sem sobre-bloquear prosa negada na mesma cláusula;
+  checklist da §8 sem item pré-marcado, com os 16 itens abertos.
+  Regressões sintéticas no próprio teste (23 mutações recusadas, 9
+  frases negadas legítimas aceitas).
+- `tests/test_vtx292_reconciliacao.py`: entrada e `status` únicos
+  no texto bruto do mestre e do diário (um segundo `status`
+  esconderia a parcial), linha exata e única da VTX-292 no ROADMAP
+  e esta evidência com reuso e limite.
+- `knowledge/operacao/contas-de-servico.md` §9 alinhado ao contrato
+  endurecido; nenhum portão, método ou escopo mudou.
+- Mestre e diário de 2026-12-17 na mesma entrada `em andamento`,
+  frequência do produtor registrada; ROADMAP sem diff esperado
+  (status efetivo, título e entregável inalterados), regeneração só
+  pelo gerador oficial e paridade no gate de qualidade.
+
+Validação local do produtor registrada no PR; ruff e suíte completa
+conforme declarado lá (CI integral na HEAD exata é do revisor).
+
+## Declaração de reuso
+
+Reaproveita o guia e o teste de contrato do PR #464, a reconciliação
+da VTX-292 de 2026-12-17, o mapa de contas e acessos da VTX-281, o
+padrão de varredura normalizada por sentença já usado nos contratos
+endurecidos de outras tarefas e o registro de frequência da
+VTX-076. Nenhuma dependência nova, nenhum código copiado de fora do
+repositório, catálogo VTX-300 não tocado.
+
+## Limites nomeados (parcial)
+
+- Dono Samuel: aprovar uma ferramenta concreta (A2 com finalidade,
+  custo, dados acessados e escopos) — ferramenta e provisionamento
+  real são decisão dele.
+- Depois da aprovação, provisionamento e teste pelo responsável
+  autorizado, com evidência sanitizada e registro não secreto no
+  mapa de contas e acessos; só então a VTX-292 fecha.
+
+Sem A2 executada, conta, sessão, credencial, custo, publicação,
+segredo, dado pessoal ou mudança administrativa. Só sintético.
+Produtor não mescla nem revisa o próprio PR.
