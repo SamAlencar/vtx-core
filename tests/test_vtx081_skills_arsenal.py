@@ -218,14 +218,18 @@ _LINK_REFERENCIA = re.compile(
 # ``value`` de ``param``) e animação SMIL mirando ``href``.
 # O mesmo destino CSS fora do ``style`` também falha: atributo
 # de apresentação SVG (``fill``/``stroke``/``filter``/
-# ``clip-path``/``mask``/``marker-*``/``cursor``) com função de
+# ``clip-path``/``mask``/``marker-*``/``cursor``) e qualquer
+# outro atributo CSS (como ``background-image``) com função de
 # destino, SMIL mirando qualquer atributo de destino (não só
 # ``href``) ou com função de destino nos valores, base XML que
 # muda a resolução do relativo, ``src()`` em CSS, meta de
-# imagem/URL com ``content``, elemento/atributo ``handler`` e
-# instrução de folha de estilo XML com ``href``. Apresentação
-# sem destino (cor, cursor comum), SMIL de opacidade/transform,
-# ``xml:lang`` e meta de descrição seguem permitidos.
+# imagem/URL com ``content`` (inclusive fora de og/twitter,
+# como ``article:image`` e ``msapplication-TileImage``),
+# elemento/atributo ``handler`` (inclusive com namespace, como
+# ``ev:handler``) e instrução de folha de estilo XML com
+# ``href``. Apresentação sem destino (cor, cursor comum), SMIL
+# de opacidade/transform, ``xml:lang``, meta de descrição e
+# citação em ``title``/``data-``/``aria-`` seguem permitidos.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
@@ -254,30 +258,32 @@ _LINK_HTML = re.compile(
     r"|'[^']*(?:url|image-set|image|src)\s*\([^']*'"
     r"|[^\s>\"']*?(?:url|image-set|image|src)\s*\([^\s>]*)"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\bstyle\s*=\s*(?:\"[^\"]*(?:url|image-set|image|src)\s*\([^\"]*\""
-    r"|'[^']*(?:url|image-set|image|src)\s*\([^']*'"
-    r"|[^\s>\"']*?(?:url|image-set|image|src)\s*\([^\s>]*)"
+    r"[\s/](?!data-|title\b|alt\b|aria-)"
+    r"-?[a-z][a-z0-9:.-]*\s*=\s*"
+    r"(?:\"[^\"]*\b(?:url|image-set|image|src)\s*\([^\"]*\""
+    r"|'[^']*\b(?:url|image-set|image|src)\s*\([^']*'"
+    r"|[^\s>\"']*?\b(?:url|image-set|image|src)\s*\([^\s>]*)"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"[\s/](?:fill|stroke|filter|clip-path|clip|mask-image|mask"
-    r"|marker-start|marker-mid|marker-end|marker|cursor)\s*=\s*"
-    r"(?:\"[^\"]*(?:url|image-set|image|src)\s*\([^\"]*\""
-    r"|'[^']*(?:url|image-set|image|src)\s*\([^']*'"
-    r"|[^\s>\"']*?(?:url|image-set|image|src)\s*\([^\s>]*)"
-    r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"[\s/](?:xml:base|handler)\s*="
-    r"|<\s*handler\b"
+    r"[\s/](?:xml:base|(?:[a-z][a-z0-9.-]*:)?handler)\s*="
+    r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
     r"|<\?\s*xml-stylesheet\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bhref\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
-    r"(?:(?:og|twitter):[a-z:]*(?:image|url|video|audio|player)"
-    r"[a-z:]*|image|url|contenturl|embedurl|thumbnailurl)\b[\"']?"
+    r"(?:(?:[a-z]+:)+[a-z:_-]*(?:image|url|video|audio|player)"
+    r"[a-z:_-]*|image|url|contenturl|embedurl|thumbnailurl"
+    r"|thumbnail|image[_-]src"
+    r"|msapplication-[a-z0-9-]*(?:image|logo|config)"
+    r"[a-z0-9-]*)\b[\"']?"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\bcontent\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bcontent\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|name|itemprop)\s*=\s*[\"']?"
-    r"(?:(?:og|twitter):[a-z:]*(?:image|url|video|audio|player)"
-    r"[a-z:]*|image|url|contenturl|embedurl|thumbnailurl)\b"
+    r"(?:(?:[a-z]+:)+[a-z:_-]*(?:image|url|video|audio|player)"
+    r"[a-z:_-]*|image|url|contenturl|embedurl|thumbnailurl"
+    r"|thumbnail|image[_-]src"
+    r"|msapplication-[a-z0-9-]*(?:image|logo|config)"
+    r"[a-z0-9-]*)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
     r"(?:(?!</style).)*?(?:@import|(?:url|image-set|image|src)\s*\())",
     re.IGNORECASE,
@@ -835,6 +841,23 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<?xml-stylesheet href="../fora.css"?>\n',
             '<handler>location="../fora"</handler>\n',
             '<listener event="click" handler="../fora"/>\n',
+            '<div background-image="url(../fora.png)">x</div>\n',
+            '<div border-image-source="url(../fora.png)">x</div>\n',
+            '<div list-style-image="url(../fora.png)">x</div>\n',
+            '<div shape-outside="url(../fora.png)">x</div>\n',
+            '<div -webkit-mask-image="url(../fora.png)">x</div>\n',
+            '<meta property="article:image" '
+            'content="../fora.png">\n',
+            '<meta property="og:image:secure_url" '
+            'content="../fora.png">\n',
+            '<meta name="msapplication-TileImage" '
+            'content="../fora.png">\n',
+            '<meta name="msapplication-config" '
+            'content="../fora.xml">\n',
+            '<meta name="thumbnail" content="../fora.png">\n',
+            '<meta content="../fora.png" '
+            'name="msapplication-square150x150logo">\n',
+            '<listener ev:handler="../fora"/>\n',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -869,6 +892,12 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<details title="fill=url(exemplo)">x</details>\n',
             '<details data-fill="url(exemplo)">x</details>\n',
             '<details data-handler="exemplo">x</details>\n',
+            '<meta name="msapplication-TileColor" '
+            'content="#ffffff">\n',
+            '<details data-background-image="url(exemplo)">'
+            'x</details>\n',
+            '<details aria-label="url(exemplo)">x</details>\n',
+            '<div background-image="none">x</div>\n',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (

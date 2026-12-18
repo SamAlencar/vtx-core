@@ -51,8 +51,9 @@ quem produz não aprova o próprio trabalho.
   `@import`/`url()`/`image()`/`src()` e atributo `style` com
   `url()`/`image-set()`/`image()`/`src()`, inclusive sem aspas, com
   entidade HTML ou escape CSS, destino CSS em atributo de
-  apresentação SVG, base XML, destino escondido em elemento de
-  script, manipulador de evento ou `handler` e destinos de
+  apresentação SVG ou outro atributo CSS, base XML, destino
+  escondido em elemento de script, manipulador de evento ou
+  `handler` (inclusive com namespace) e destinos de
   plugin, applet, animação SMIL mirando atributo de destino ou
   instrução de folha de estilo XML) também falham; texto com
   colchete escapado ou

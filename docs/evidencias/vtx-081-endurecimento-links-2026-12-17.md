@@ -250,6 +250,31 @@ Regra espelhada em `skills/README.md`; mestre/diário
 reconciliados sem apagar histórico e registro de frequência do
 produtor. Pendência nomeada inalterada abaixo.
 
+### Revisão independente (PR #751)
+
+Sondagem sintética do revisor na HEAD do produtor reproduziu
+variantes do mesmo mecanismo ainda aceitas: atributo CSS de
+destino fora da lista de apresentação (`background-image`,
+`border-image-source`, `list-style-image`, `shape-outside`,
+`-webkit-mask-image` com `url()`), meta de imagem/URL fora de
+og/twitter (`article:image`, `og:image:secure_url`,
+`msapplication-TileImage`/`-config`/logo, `thumbnail`, nas duas
+ordens de atributo) e `handler` com namespace (`ev:handler`).
+Correção no mesmo PR e contrato, sem ampliar escopo: função de
+destino CSS em qualquer atributo falha fechado, exceto citação
+em `title`/`data-`/`aria-`; meta com namespace ou nome de
+imagem/URL/logo/config falha nas duas ordens; `handler` com
+namespace falha. Sem sobrebloquear meta de descrição/título ou
+`msapplication-TileColor`, apresentação sem destino nem
+citação em `title`/`data-`/`aria-` (sondagem local do revisor:
+16 recusas e 9 aceites legítimos sintéticos e teste de
+regressões sintéticas verde em árvore parcial; ruff
+indisponível local, suíte completa e lint na CI integral da
+HEAD final exata). Regra espelhada em `skills/README.md`;
+mestre/diário reconciliados sem apagar histórico e registro de
+frequência do revisor atualizado. Pendência nomeada inalterada
+abaixo.
+
 ## Limites nomeados (parcial)
 
 - Receita do checklist de revisão: aguarda VTX-078

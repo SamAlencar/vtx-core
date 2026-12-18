@@ -583,6 +583,12 @@ tarefas:
       sem destino, SMIL de opacidade/transform, xml:lang, meta
       de descrição/título nem atributo data-. Restante
       inalterado acima.
+      Revisor independente do PR #751 em 2026-12-18: atributo
+      CSS de destino fora da lista, meta de imagem/URL fora de
+      og/twitter e handler com namespace escapavam — fechados
+      no mesmo PR e contrato, sem sobrebloquear citação em
+      title/data-/aria- nem meta de descrição. Restante
+      inalterado acima.
   - id: VTX-160
     titulo: "Termos de uso, política de privacidade e mapa de dados do piloto"
     area: "Jurídico"
