@@ -1209,6 +1209,24 @@ tarefas:
       Parcial nomeada e pendência inalteradas: receitas
       VTX-078/079/080 somente após a coleta da VTX-076, até
       2027-01-13; só sintético.
+      Continuação da revisão corretora do PR #788 (rodada
+      das 11:35): HEAD a41acf13 sobre a main 52143742
+      pós-#790, CI vermelho só unittest/ci-required por
+      flake do sandbox VTX-147 na main, fora do diff;
+      sondagem limitada só com sintético fechou escapes
+      restantes do mesmo mecanismo (location/distribution/
+      coverage/monetization, recurso Dublin Core
+      dc:hasPart/dcterms:replaces, foaf:*Homepage,
+      http-equiv Content-Security-Policy/P3P/Report-To, PI
+      systemId/base/include/import/document e SMIL
+      content/datetime) sem sobrebloquear provider,
+      localidade, Cache-Control nem generator. Regressões
+      sintéticas novas (23 recusadas, 4 controles),
+      evidência com declaração de reuso e frequência do
+      revisor em união; ROADMAP fora do diff/paridade no
+      gate. Parcial nomeada e pendência inalteradas:
+      receitas VTX-078/079/080 somente após a coleta da
+      VTX-076, até 2027-01-13; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"

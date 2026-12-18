@@ -512,3 +512,52 @@ nomeada, etiqueta `precisa do Samuel`; receitas
 VTX-078/079/080 somente após a coleta da VTX-076, até
 2027-01-13. Somente sintético; sem A2/custo/publicação/
 segredo/dado real ou pessoal/mudança administrativa.
+
+Continuação da revisão corretora independente do PR #788
+(rodada watchdog das 11:35 de 2026-12-18): HEAD despachada
+`a41acf1330de09f8bf03459c2d19f0df58166a37` sobre a main
+`52143742a758e62215da86b4c5b40d55e3471b6c` (merge do PR
+#790, atrás 0, diff só os 5 arquivos do escopo, etiqueta
+`precisa do Samuel` mantida), CI vermelho só em
+`unittest`/`ci-required` (20 verdes) por falha do sandbox
+VTX-147 na main (`ponto de montagem ou outro sistema de
+arquivos na cópia`, fora deste diff, mesmo flake já
+registrado); comentários/reviews anteriores reconciliados
+sem duplicar veredito (veredito do revisor anterior na HEAD
+`5f38407944ee29180cf00283e8016cd0047cf301`, supersedido
+pelas ressincronizações pós-#785/#790, e review pendente de
+sincronização do revisor dedicado na HEAD do produtor).
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada e fechou
+no mesmo validador fail-closed: `location`/`distribution`/
+`coverage`/`monetization` de esquema (inclusive
+`spatialCoverage`, `schema:location` e `<data>`), recurso
+Dublin Core (`dc:hasPart`, `dcterms:replaces`/`requires` e
+afins), `foaf:*Homepage` (`workplaceHomepage`), propriedade
+com dois-pontos inicial (`:og:image`), `http-equiv` de
+política com destino (`Content-Security-Policy` com
+`report-uri`, `P3P` com `policyref`, `Report-To`), instrução
+de processamento com `systemId`/`publicId`/`base`/`ref`/
+`include`/`import`/`document` e SMIL mirando `content`/
+`datetime`, sem sobrebloquear nome de entidade
+(`provider`/`author`), localidade (`addressLocality`),
+`Cache-Control`, `generator`, `Content-Type` nem
+`itemid`/`vocab`. Regressões sintéticas novas (23 recusadas,
+4 controles aceitos); teste de regressões local em árvore
+simulada ok, `py_compile` ok, ruff indisponível local
+declarado — lint e suíte completa no CI na HEAD final
+exata. ROADMAP fora do diff, paridade pelo gate de
+qualidade (status/título/entregável inalterados).
+
+Declaração de reuso desta continuação: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl` com seu esquema;
+nenhuma skill, script ou template novo, e a lacuna segue a
+pendência nomeada. Frequência deste revisor registrada em
+união, ids únicos. VTX-081 permanece `aguardando`/parcial
+nomeada, etiqueta `precisa do Samuel`; receitas
+VTX-078/079/080 somente após a coleta da VTX-076, até
+2027-01-13. Somente sintético; sem A2/custo/publicação/
+segredo/dado real ou pessoal/mudança administrativa.

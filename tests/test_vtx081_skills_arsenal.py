@@ -116,7 +116,17 @@ sublinhado, elemento com sublinhado), ``http-equiv``
 ``Link``/``Content-Location`` e instrução de processamento
 com ``target``/``file``/``path``/``link``, sem bloquear
 valor multi-token legítimo, data de publicação, avaliação,
-``Content-Type``, ``foaf:name`` nem SKU.
+``Content-Type``, ``foaf:name`` nem SKU. A continuação da
+revisão (rodada das 11:35) fechou ainda ``location``/
+``distribution``/``coverage``/``monetization`` de esquema,
+recurso Dublin Core (``dc:hasPart``, ``dcterms:replaces`` e
+afins), ``foaf:*Homepage``, ``http-equiv``
+``Content-Security-Policy``/``P3P``/``Report-To``, instrução
+de processamento com ``systemId``/``publicId``/``base``/
+``ref``/``include``/``import``/``document`` e SMIL mirando
+``content``/``datetime``, sem bloquear nome de entidade
+(``provider``/``author``), localidade, ``Cache-Control`` nem
+``itemid``/``vocab``.
 """
 from __future__ import annotations
 
@@ -327,6 +337,13 @@ _LINK_REFERENCIA = re.compile(
 # ``data`` com namespace/prefixo, elemento com sublinhado,
 # ``http-equiv`` ``Link``/``Content-Location`` e instrução
 # de processamento com ``target``/``file``/``path``/``link``.
+# A continuação da revisão fecha ``location``/``distribution``/
+# ``coverage``/``monetization``, recurso Dublin Core
+# (``hasPart``/``replaces``/``requires``/``conformsTo``),
+# ``foaf:*Homepage``, ``http-equiv`` de política com destino
+# (``Content-Security-Policy``/``P3P``/``Report-To``), PI com
+# ``systemId``/``base``/``include``/``import``/``document`` e
+# SMIL mirando ``content``/``datetime``.
 _LINK_HTML = re.compile(
     r"<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:href|src|srcset|action|formaction|poster|cite|data"
@@ -336,7 +353,7 @@ _LINK_HTML = re.compile(
     r"|pluginspage|pluginurl|object"
     r"|(?<!data-)(?<!aria-)(?:resource|backgroundimage))\s*="
     r"|<\s*meta\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\bhttp-equiv\s*=\s*[\"']?\s*(?:refresh|link|content-location|location)\b"
+    r"\bhttp-equiv\s*=\s*[\"']?\s*(?:refresh|link|content-location|location|content-security-policy|p3p|report-to)\b"
     r"|<\s*script\b"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/]on[a-z]+\s*="
@@ -349,7 +366,7 @@ _LINK_HTML = re.compile(
     r"|archive|classid|code|manifest|profile|dynsrc|lowsrc"
     r"|usemap|srcdoc|icon|imagesrcset|attributionsrc"
     r"|definitionurl|altimg|pluginspage|pluginurl|object|value"
-    r"|resource|backgroundimage|ping|handler))(?=[\"'\s/>]|$)"
+    r"|resource|backgroundimage|ping|handler|content|datetime))(?=[\"'\s/>]|$)"
     r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:values|to|from|by)\s*=\s*"
@@ -367,24 +384,24 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
     r"|<\?\s*[a-z][\w.-]*\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
-    r"\b(?:href|src|url|uri|location|source|target|file|path|link|[a-z]*schema)\s*="
+    r"\b(?:href|src|url|uri|location|source|target|file|path|link|systemid|publicid|system|public|entity|notation|base|ref|include|import|document|[a-z]*schema)\s*="
     r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|name|itemprop)\s*=\s*[\"']?\s*(?:[a-z0-9:_.-]+\s+)*"
-    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"(?::?(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
-    r"|canonical|sameas|ofpage|source|relation|identifier"
+    r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
     r"|references|song|album|movie|series)[a-z:_-]*"
-    r"|(?:[a-z]+:)+(?:page|about|coverage|homepage|depiction"
+    r"|:?(?:[a-z]+:)+(?:[a-z]*homepage|page|about|coverage|depiction"
     r"|seealso|isdefinedby)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
     r"|sameas|license|canonical|ofpage|mainentity|subjectof"
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
-    r"|ispartof|haspart|mentions|identifier|parentitem"
+    r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
     r"|nextitem|previousitem)[a-z0-9_-]*"
-    r"|thumbnail|photo|seealso|about|isdefinedby|homepage"
+    r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
     r"|depiction|coverage|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
     r"(?:badge|notification|config|task)"
@@ -393,21 +410,21 @@ _LINK_HTML = re.compile(
     r"|<\s*[a-z][a-z0-9_-]*\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\bcontent\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|name|itemprop)\s*=\s*[\"']?\s*(?:[a-z0-9:_.-]+\s+)*"
-    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"(?::?(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
-    r"|canonical|sameas|ofpage|source|relation|identifier"
+    r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
     r"|references|song|album|movie|series)[a-z:_-]*"
-    r"|(?:[a-z]+:)+(?:page|about|coverage|homepage|depiction"
+    r"|:?(?:[a-z]+:)+(?:[a-z]*homepage|page|about|coverage|depiction"
     r"|seealso|isdefinedby)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
     r"|sameas|license|canonical|ofpage|mainentity|subjectof"
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
-    r"|ispartof|haspart|mentions|identifier|parentitem"
+    r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
     r"|nextitem|previousitem)[a-z0-9_-]*"
-    r"|thumbnail|photo|seealso|about|isdefinedby|homepage"
+    r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
     r"|depiction|coverage|apple-itunes-app"
     r"|msapplication-[a-z0-9-]*"
     r"(?:badge|notification|config|task)"
@@ -415,42 +432,42 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
     r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|itemprop)\s*=\s*[\"']?\s*(?:[a-z0-9:_.-]+\s+)*"
-    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"(?::?(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
-    r"|canonical|sameas|ofpage|source|relation|identifier"
+    r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
     r"|references|song|album|movie|series)[a-z:_-]*"
-    r"|(?:[a-z]+:)+(?:page|about|coverage|homepage|depiction"
+    r"|:?(?:[a-z]+:)+(?:[a-z]*homepage|page|about|coverage|depiction"
     r"|seealso|isdefinedby)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
     r"|sameas|license|canonical|ofpage|mainentity|subjectof"
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
-    r"|ispartof|haspart|mentions|identifier|parentitem"
+    r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
     r"|nextitem|previousitem)[a-z0-9_-]*"
-    r"|thumbnail|photo|seealso|about|isdefinedby|homepage"
+    r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
     r"|depiction|coverage)\b[\"']?"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?\b(?:value|datetime)\s*="
     r"|<\s*(?:(?:[a-z][a-z0-9.-]*:|[a-z][a-z0-9]*_)?data"
     r"|time|meter|progress|input)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:value|datetime)\s*=(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:property|itemprop)\s*=\s*[\"']?\s*(?:[a-z0-9:_.-]+\s+)*"
-    r"(?:(?:[a-z]+:)+[a-z:_-]*"
+    r"(?::?(?:[a-z]+:)+[a-z:_-]*"
     r"(?:image|url|video|audio|player|logo|see_also|author"
     r"|publisher|musician|actor|director|link|license"
-    r"|canonical|sameas|ofpage|source|relation|identifier"
+    r"|canonical|sameas|ofpage|source|relation|identifier|location|distribution|haspart|ispartof|replaces|isreplacedby|requires|conformsto"
     r"|references|song|album|movie|series)[a-z:_-]*"
-    r"|(?:[a-z]+:)+(?:page|about|coverage|homepage|depiction"
+    r"|:?(?:[a-z]+:)+(?:[a-z]*homepage|page|about|coverage|depiction"
     r"|seealso|isdefinedby)\b"
     r"|(?:dc|dcterms)\.[a-z][a-z-]*"
     r"|[a-z0-9_-]*"
     r"(?:image|url|logo|media|screenshot|audio|video|link"
     r"|sameas|license|canonical|ofpage|mainentity|subjectof"
     r"|citation|isbasedon|archivedat|exampleofwork|workexample"
-    r"|ispartof|haspart|mentions|identifier|parentitem"
+    r"|ispartof|haspart|mentions|identifier|parentitem|location|distribution|coverage|monetization"
     r"|nextitem|previousitem)[a-z0-9_-]*"
-    r"|thumbnail|photo|seealso|about|isdefinedby|homepage"
+    r"|thumbnail|photo|seealso|about|isdefinedby|[a-z]*homepage"
     r"|depiction|coverage)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
     r"(?:(?!</style).)*?(?:@import|(?:url|image-?set|image|src|expression|alphaimageloader|target-?(?:counters?|text|content))\s*\(|(?:attr\s*\(\s*(?:(?:[a-z_*][\w.-]*)?\s*\|\s*)?(?:--[\w-]+|-?[a-z0-9_][\w:.-]*)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)+(?:url|image|src)\b|attr\s*\([^)\"']*?(?:type\s*\(\s*<\s*(?:url|image(?:-set)?|src)\s*>|<\s*(?:url|image(?:-set)?|src)\s*>))))"
@@ -1240,6 +1257,31 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<?qualquer link="../fora"?>',
             '<meu_meta property="og:image" content="../fora.png">x</meu_meta>',
             '<meu_data itemprop="url" value="../fora">x</meu_data>',
+            '<div itemprop="location" content="../fora">x</div>',
+            '<div itemprop="distribution" content="../fora">x</div>',
+            '<data itemprop="location" value="../fora">x</data>',
+            '<div property="schema:location" content="../fora">x</div>',
+            '<div itemprop="spatialCoverage" content="../fora">x</div>',
+            '<meta name="monetization" content="$exemplo">',
+            '<div property="dc:hasPart" content="../fora">x</div>',
+            '<div property="dcterms:replaces" content="../fora">x</div>',
+            '<div property="dcterms:requires" content="../fora">x</div>',
+            '<div property="foaf:workplaceHomepage" '
+            'content="../fora">x</div>',
+            '<meta property=":og:image" content="../fora">',
+            '<meta http-equiv="Content-Security-Policy" '
+            'content="report-uri ../fora">',
+            '<meta http-equiv="P3P" content="policyref=../fora">',
+            '<meta http-equiv="Report-To" content="../fora">',
+            '<?qualquer systemId="../fora"?>',
+            '<?qualquer publicId="../fora"?>',
+            '<?qualquer base="../fora"?>',
+            '<?qualquer ref="../fora"?>',
+            '<?qualquer include="../fora"?>',
+            '<?qualquer import="../fora"?>',
+            '<?qualquer document="../fora"?>',
+            '<svg><set attributeName="content" to="../fora"/></svg>',
+            '<svg><set attributeName="datetime" to="../fora"/></svg>',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -1370,6 +1412,10 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<div property="foaf:name" content="equipe">x</div>',
             '<meu_data itemprop="sku" value="123">x</meu_data>',
             '<input itemprop="name" value="exemplo">',
+            '<span itemprop="provider" content="equipe">x</span>',
+            '<span itemprop="addressLocality" content="Sul">x</span>',
+            '<meta http-equiv="Cache-Control" content="no-cache">',
+            '<meta name="generator" content="exemplo">',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (
