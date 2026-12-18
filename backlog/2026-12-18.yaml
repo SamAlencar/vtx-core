@@ -48,3 +48,26 @@ tarefas:
       união sem reversão se a main avançar (mestre, diário e
       frequência), aguarda CI integral na HEAD final exata e dá
       veredito.
+  - id: VTX-162
+    titulo: "Captura de dados para fine-tuning futuro (pedido → ação no IFC)"
+    area: "IA aplicada"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Revalidação do produtor em 2026-12-18 sobre a main
+      0808ffa4f138fdefac895e837a7d31ef9eae7f63: aceite técnico já implementado e endurecido nos PRs
+      #634, #656 e #671, todos mesclados; nenhum PR aberto da VTX-162.
+      PR #671 HEAD 882153da7a0f7e92b32606008b7b04e33137b442,
+      CI 22/22 verde nessa HEAD exata. Mestre preserva aguardando;
+      ROADMAP mantém VTX-162 listada, sem alteração de status,
+      título ou entregável. Evidência
+      docs/evidencias/vtx-162-revalidacao-2026-12-18.md.
+      Bloqueio inalterado: lançamento/validação comercial e decisão
+      de ativar captura/provedor/custo (Samuel; adiada até 3 clientes
+      pagantes); consentimento final revisado por advogado alinhado
+      à VTX-160 e encarregado VTX-083; captura no produto somente
+      após opt-in, anonimizador na origem, vínculo fora do dataset,
+      opt-out, expurgo e acesso restrito; primeiro lote real validado
+      e evals VTX-163 antes de qualquer uso. Nenhuma A2, captura,
+      custo, publicação, segredo ou dado real/pessoal. Produtor não
+      revisa nem mescla o próprio PR.
