@@ -477,7 +477,8 @@ class TestObjetos(unittest.TestCase):
         for relacao in self.f.by_type("IfcRelDefinesByProperties"):
             self.assertTrue(list(relacao.RelatedObjects or []))
 
-    def _conjunto_de_definicoes_compartilhado_com_p2(self, compartilhado=True):
+    def _conjunto_de_definicoes_compartilhado_com_p2(
+            self, compartilhado=True, duplicado=False):
         # Pset_WallCommon dentro de um conjunto de definições
         # (IfcPropertySetDefinitionSet) junto de Pset_Extra e
         # Pset_Extra2 (três definições: ao sair restam duas),
@@ -508,7 +509,8 @@ class TestObjetos(unittest.TestCase):
             objetos += f",#{self.p2.id()}"
         objetos += ")"
         definicoes = ",".join(
-            f"#{d.id()}" for d in [wall, *extras])
+            f"#{d.id()}" for d in ([wall, wall] if duplicado
+                                   else [wall, *extras]))
         linhas = []
         for linha in self.f.to_string().splitlines():
             if any(linha.startswith(f"#{r.id()}=") for r in rels_extra):
@@ -531,6 +533,11 @@ class TestObjetos(unittest.TestCase):
         self.p1 = self.f.by_guid(gid_p1)
         self.p2 = self.f.by_guid(gid_p2)
         objs = self.por_id(self.o.extrair(self.f))
+        if duplicado:
+            # Mesmo Pset repetido no conjunto, sem definição distinta.
+            self.assertEqual(objs[self.p1.GlobalId]["psets"],
+                             {"Pset_WallCommon": {"IsExternal": True}})
+            return wall, extras
         self.assertEqual(
             objs[self.p1.GlobalId]["psets"]["Pset_Extra"], {"Codigo": "E1"})
         self.assertEqual(
@@ -653,6 +660,35 @@ class TestObjetos(unittest.TestCase):
                 "Pset_WallCommon": {"IsExternal": False},
                 "Pset_Extra": {"Codigo": "E1"},
                 "Pset_Extra2": {"Codigo": "E2"}})
+
+    def test_editar_pset_duplicado_no_conjunto_solo(self):
+        # Mesmo Pset repetido no conjunto solo não é conjunto de
+        # definições distintas: editar não pode deixar o velho
+        # definindo o elemento ao lado do novo.
+        self._conjunto_de_definicoes_compartilhado_com_p2(
+            compartilhado=False, duplicado=True)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId,
+            "psets": {"Pset_WallCommon": {"IsExternal": False}},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"],
+                         {"Pset_WallCommon": {"IsExternal": False}})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {})
+
+    def test_remover_pset_duplicado_no_conjunto_solo(self):
+        self._conjunto_de_definicoes_compartilhado_com_p2(
+            compartilhado=False, duplicado=True)
+        res = self.o.aplicar(self.f, [{
+            "globalid": self.p1.GlobalId, "psets": {},
+        }])
+        self.assertEqual((res["alterados"], res["erros"]), (1, []))
+        objs = self.por_id(self.o.extrair(self.f))
+        self.assertEqual(objs[self.p1.GlobalId]["psets"], {})
+        self.assertEqual(objs[self.p2.GlobalId]["psets"], {})
+        for relacao in self.f.by_type("IfcRelDefinesByProperties"):
+            self.assertTrue(list(relacao.RelatedObjects or []))
 
     @unittest.skipUnless(TEK_MODEL.exists(), "tekto-model não clonado (só local)")
     def test_tipo_do_tek_model(self):

@@ -453,3 +453,12 @@ tarefas:
       identidade do objetos-ifc.md reconciliada no manifesto e na
       allowlist VTX-187 sem mudar classificação. Parcial nomeada
       preservada, pendência e donos inalterados.
+      Continuação do revisor corretor rodada das 05:20: CI integral
+      verde na HEAD despachada reconferido e achado do revisor
+      dedicado reconciliado; variantes do mesmo mecanismo fechadas
+      (formato Cf restante e especiais/não-caracteres ecoados no
+      erro; mesmo Pset repetido em conjunto solo seguia definindo
+      após editar/remover), regressões sintéticas, diff 15/15 local
+      e IfcOpenShell/ruff indisponíveis local declarados, gate é o
+      CI integral na HEAD final exata. Parcial nomeada preservada,
+      pendência e donos inalterados.

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 
 CAMPOS = ("globalid", "classe", "nome", "tipo", "psets", "qtos", "materiais", "andar", "grupos")
 
@@ -47,9 +48,14 @@ def _sanitizar_erro(texto) -> str:
     # camada/log: além de não armazenável (NUL/surrogate), quebra de
     # linha (inclusive NEL)/ANSI ecoado forja linha de log, bidi inverte
     # a leitura da mensagem e invisível esconde o que foi ecoado. Texto
-    # comum (acento, pontuação) passa intacto.
+    # comum (acento, pontuação) passa intacto. Formato (categoria
+    # Cf inteira: árabe/siríaco/egípcio/shorthand/musical além dos
+    # já listados) e especiais/não-caracteres também não passam.
     return "".join(
-        "?" if (ord(c) < 0x20 or 0x7F <= ord(c) <= 0x9F
+        "?" if (unicodedata.category(c) == "Cf"
+                or ord(c) < 0x20 or 0x7F <= ord(c) <= 0x9F
+                or 0xFFF0 <= ord(c) <= 0xFFF8
+                or ord(c) in (0xFFFE, 0xFFFF)
                 or 0xD800 <= ord(c) <= 0xDFFF
                 or ord(c) in (0x00AD, 0x034F, 0x061C, 0x115F, 0x1160,
                               0x17B4, 0x17B5, 0x180E, 0x2028, 0x2029,

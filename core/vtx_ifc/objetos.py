@@ -305,7 +305,12 @@ def _descompartilhar_pset(f, e, pset) -> bool:
                           for x in list(rel.RelatedObjects or [])
                           if x != e)
     compartilhado = bool(todos_outros)
-    conjunto = any(len(_definicoes(rel)) > 1 for rel in rels)
+    # Conjunto é ter definição DISTINTA além do Pset: o mesmo Pset
+    # repetido no conjunto (exportação duplicada) não é conjunto —
+    # tratar como conjunto solo devolveria True sem tirar o Pset de
+    # `e`, e ele seguiria definindo ao lado do novo/após a remoção.
+    conjunto = any(len({d.id() for d in _definicoes(rel)}) > 1
+                   for rel in rels)
     if not compartilhado and not conjunto:
         # Elemento duplicado em RelatedObjects (mesma ocorrência
         # repetida, sem outro elemento e sem conjunto) não é
@@ -317,6 +322,11 @@ def _descompartilhar_pset(f, e, pset) -> bool:
             deduplicados = unicos(rel.RelatedObjects or [])
             if len(deduplicados) != len(list(rel.RelatedObjects or [])):
                 rel.RelatedObjects = deduplicados
+            if len(_definicoes(rel)) > 1:
+                # Só o mesmo Pset repetido no conjunto: normaliza
+                # para definição única, senão edit/remove_pset
+                # tropeça no conjunto/tupla crua.
+                rel.RelatingPropertyDefinition = pset
         return False
     # Compartilhado em alguma relação: `e` sai de todas as que definem
     # este Pset, inclusive uma solo — senão a solo manteria o Pset velho

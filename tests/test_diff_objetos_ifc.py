@@ -216,7 +216,10 @@ class TestDiferenca(unittest.TestCase):
                       "\u2060", "\ufeff", "\u00ad", "\ufe0f",
                       "\U000e0061", "\u3164", "\u2800", "\u034f",
                       "\u17b4", "\u180b", "\u206a", "\u206f",
-                      "\ufff9", "\ufffc")
+                      "\ufff9", "\ufffc", "\u0600", "\u06dd",
+                      "\u070f", "\u0890", "\u08e2", "\U000110bd",
+                      "\U00013430", "\U0001bca0", "\U0001d173",
+                      "\ufff0", "\ufffe")
         for invisivel in invisiveis:
             with self.subTest(invisivel=repr(invisivel)):
                 erro = _erro(f"a{invisivel}b", "falha_aplicacao",

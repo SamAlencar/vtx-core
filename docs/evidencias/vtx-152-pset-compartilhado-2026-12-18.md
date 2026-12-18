@@ -245,3 +245,26 @@ Sincronização em união sem reversão sobre a main avançada durante
 a revisão (mestre só com a linha VTX-152 sobre a main nova, diário
 com uma entrada VTX-152, frequência em união com 318 registros de
 ids únicos e arquivos da main trazidos sem reversão).
+
+## Continuação do revisor corretor (PR #762, rodada das 05:20)
+
+HEAD despachada `80d65b4a` sobre a main `78fc93c0`, CI integral
+22/22 verde reconferido (PLW2901 e testes IFC do achado do revisor
+dedicado, comentário 7834545156 na HEAD antiga `0d861230`, já
+corrigidos; sem duplicar veredito). Sondagem limitada de variantes
+do mesmo mecanismo, só com sintético, reproduziu e fechou neste PR:
+formato Unicode restante ecoado no erro (categoria Cf inteira —
+árabe, siríaco, egípcio, shorthand, musical — além de especiais
+U+FFF0–U+FFF8 e não-caracteres U+FFFE/U+FFFF; varredura local de
+todos os Cf sem vazamento e acento combinante legítimo intacto) e
+o mesmo Pset repetido dentro de conjunto de definições solo, que
+era tratado como conjunto e seguia definindo o elemento após
+editar/remover — agora conjunto exige definição distinta e a
+repetição é normalizada para definição única, com regressões
+sintéticas de editar/remover. Testes locais: diff 15/15 OK e
+py_compile dos arquivos tocados; IfcOpenShell e ruff indisponíveis
+local, declarados — gate é o CI integral na HEAD final exata.
+Declaração de reuso: mesmo contrato, fixture e descompartilhamento
+deste PR; novo só o crivo Cf e a definição distinta, sem
+dependência nova. Pendência nomeada inalterada, com donos acima;
+parcial nomeada preservada.
