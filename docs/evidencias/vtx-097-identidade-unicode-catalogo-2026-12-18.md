@@ -294,3 +294,16 @@ VTX-094, semana de uso real e decisão continuar/pivotar antes de
 cliente ou repositório real. Sem A2 executada, custo, publicação,
 segredo, dado real ou pessoal, ou mudança administrativa; só
 sintético. Parcial nomeada preservada, não concluída.
+
+Ressincronização em união sem reversão sobre a main
+`c0fd82dc6cf87f61bf67a778de994a360c962e08` (merge do PR #767
+VTX-081) em 2026-12-18: o comentário 7834543426 do revisor
+dedicado do ChatGPT sobre a HEAD `6841a7e1` bloqueava só pelo CI
+então em andamento, que fechou integral 22/22 verde nessa HEAD;
+sem achado funcional. Mestre só a nota da VTX-097 sobre a main
+nova, diário uma entrada `em andamento` ao lado da VTX-081,
+frequência em união com ids únicos e arquivos da main pós-#767
+sem reversão; ROADMAP fora do diff/paridade no gate qualidade.
+Aguardando CI integral verde na nova HEAD final exata, veredito
+citando a HEAD e merge com `merged=true`. Reuso e pendência
+VTX-094 (Samuel) inalterados; só sintético, parcial preservada.

@@ -47,7 +47,14 @@ script inline, manipulador de evento, plugin/applet, SMIL
 mirando ``href`` e ``image()`` em CSS. O produtor da rodada
 seguinte fechou destino CSS em atributo de apresentação SVG,
 SMIL mirando outro atributo de destino, base XML, ``src()``
-em CSS, meta de imagem/URL, ``handler`` e folha de estilo XML.
+em CSS, meta de imagem/URL, ``handler`` e folha de estilo
+XML. O revisor do follow-up
+documental executou a matriz de sondagens sintéticas registrada
+pelo produtor (comentários/escapes CSS, entidades e grafias
+XML/meta/SMIL) e fechou comentário CSS entre os tokens do
+destino (``url/**/(``, ``u/**/rl(``, ``@/**/import``), que
+passava; os demais itens já falhavam fechado e os controles
+legítimos seguem permitidos.
 """
 from __future__ import annotations
 
@@ -254,15 +261,15 @@ _LINK_HTML = re.compile(
     r"|<\s*(?:animate(?:transform|color|motion)?|set)\b"
     r"(?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"\b(?:values|to|from|by)\s*=\s*"
-    r"(?:\"[^\"]*(?:url|image-set|image|src)\s*\([^\"]*\""
-    r"|'[^']*(?:url|image-set|image|src)\s*\([^']*'"
-    r"|[^\s>\"']*?(?:url|image-set|image|src)\s*\([^\s>]*)"
+    r"(?:\"[^\"]*(?:url|image-?set|image|src)\s*\([^\"]*\""
+    r"|'[^']*(?:url|image-?set|image|src)\s*\([^']*'"
+    r"|[^\s>\"']*?(?:url|image-?set|image|src)\s*\([^\s>]*)"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/](?!data-|title\b|alt\b|aria-)"
     r"-?[a-z][a-z0-9:.-]*\s*=\s*"
-    r"(?:\"[^\"]*\b(?:url|image-set|image|src)\s*\([^\"]*\""
-    r"|'[^']*\b(?:url|image-set|image|src)\s*\([^']*'"
-    r"|[^\s>\"']*?\b(?:url|image-set|image|src)\s*\([^\s>]*)"
+    r"(?:\"[^\"]*\b(?:url|image-?set|image|src)\s*\([^\"]*\""
+    r"|'[^']*\b(?:url|image-?set|image|src)\s*\([^']*'"
+    r"|[^\s>\"']*?\b(?:url|image-?set|image|src)\s*\([^\s>]*)"
     r"|<\s*[a-z](?:[^>\"']|\"[^\"]*\"|'[^']*')*?"
     r"[\s/](?:xml:base|(?:[a-z][a-z0-9.-]*:)?handler)\s*="
     r"|<\s*(?:[a-z][a-z0-9.-]*:)?handler\b"
@@ -285,7 +292,7 @@ _LINK_HTML = re.compile(
     r"|msapplication-[a-z0-9-]*(?:image|logo|config)"
     r"[a-z0-9-]*)\b"
     r"|(?s:<\s*style\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>"
-    r"(?:(?!</style).)*?(?:@import|(?:url|image-set|image|src)\s*\())",
+    r"(?:(?!</style).)*?(?:@import|(?:url|image-?set|image|src)\s*\())",
     re.IGNORECASE,
 )
 _AUTOLINK = re.compile(r"<[a-z][a-z0-9+.-]*:[^>\s]+>", re.IGNORECASE)
@@ -460,14 +467,20 @@ def _validar_texto(texto: str, rotulo: str) -> None:
 
 
 def _decodificado(texto: str) -> str:
-    """Entidade HTML e escape CSS não escondem o destino.
+    """Entidade HTML, escape e comentário CSS não escondem destino.
 
     O navegador decodifica entidade no atributo antes do CSS
     (``url&#40;`` vira ``url(``) e o CSS decodifica escape no
-    identificador (``u\\72l(`` e ``@\\69mport``); a conferência
-    procura o destino também na forma decodificada.
+    identificador (``u\\72l(`` e ``@\\69mport``); comentário
+    CSS entre os tokens (``url/**/(``, ``u/**/rl(``,
+    ``@/**/import``) também não esconde: a conferência procura
+    o destino também na forma decodificada e sem comentários.
+    A forma original segue conferida, então remover comentário
+    só acrescenta detecção, nunca apaga um destino já visível.
     """
     texto = html.unescape(texto)
+    texto = re.sub(r"/\*.*?\*/", "", texto, flags=re.DOTALL)
+    texto = texto.replace("/*", "")
 
     def _escape(casamento: re.Match[str]) -> str:
         hexadecimal = casamento.group(1)
@@ -858,6 +871,16 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             '<meta content="../fora.png" '
             'name="msapplication-square150x150logo">\n',
             '<listener ev:handler="../fora"/>\n',
+            '<svg><rect fill="url/**/(../fora.svg)"/></svg>\n',
+            '<style>.a{background:u/**/rl(../fora.png)}</style>\n',
+            '<style>@/**/import "../fora.css";</style>\n',
+            '<div style="background:image/**/set(../fora.png)">'
+            'x</div>\n',
+            '<div style="background:src/**/ (../fora.png)">x</div>\n',
+            '<svg><rect><animate attributeName="fill" '
+            'values="url/**/(../fora.svg)"/></rect></svg>\n',
+            '<style>.a{background:url/*(../fora.png)}</style>\n',
+            '<svg><rect fill="URL/**/(../fora.svg)"/></svg>\n',
         ):
             with self.assertRaises(ValueError, msg=texto_sintetico):
                 _validar_links(texto_sintetico, SKILLS, RAIZ)
@@ -898,6 +921,10 @@ class TestSkillsArsenalVTX081(unittest.TestCase):
             'x</details>\n',
             '<details aria-label="url(exemplo)">x</details>\n',
             '<div background-image="none">x</div>\n',
+            '<style>/* nota */ .a{color:red}</style>\n',
+            '<details title="url/**/(exemplo)">x</details>\n',
+            '<details data-fill="url/**/(exemplo)">x</details>\n',
+            '<svg><rect fill="none"/></svg>\n',
         ):
             _validar_links(texto_sintetico, SKILLS, RAIZ)
         for texto_sintetico in (

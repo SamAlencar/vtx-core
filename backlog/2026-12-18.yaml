@@ -318,6 +318,28 @@ tarefas:
       parcial nomeada preservada, pendência A2 do Samuel
       inalterada; sem custo, publicação, segredo, dado real ou
       mudança administrativa.
+  - id: VTX-081
+    titulo: "Skills: receitas curtas que usam o arsenal de scripts"
+    area: "Integração Cursor"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Follow-up em 2026-12-18 após incorporação do PR #751.
+      Produtor registrou inspeção estática e matriz de sondagens
+      sintéticas como não executada; revisor independente executou
+      a matriz (comentários/escapes CSS, entidades HTML e grafias
+      XML/meta/SMIL) e fechou comentário CSS entre os tokens do
+      destino (url/**/(, u/**/rl(, @/**/import, image/**/set e
+      comentário não fechado), com regressões sintéticas sem
+      sobrebloquear title/data-, style sem destino nem none;
+      demais itens já falhavam fechado. Contrato 8/8 local em
+      árvore simulada, ruff indisponível local declarado.
+      Evidência docs/evidencias/vtx-081-followup-superficies-2026-12-18.md.
+      ROADMAP sem mudança de status/título/entregável e sem
+      edição manual. Parcial nomeada preservada: receitas
+      VTX-078/079/080 somente após coleta VTX-076, até
+      2027-01-13. Sem custo, publicação externa, segredos, dados
+      reais/pessoais ou mudança administrativa; só sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
@@ -459,3 +481,12 @@ tarefas:
       custo, publicação, segredo, dado real ou pessoal ou
       mudança administrativa; só sintético. Parcial nomeada
       preservada, não concluída.
+      Ressincronização em união sem reversão sobre a main
+      c0fd82dc (merge do PR #767 VTX-081) em 2026-12-18:
+      comentário 7834543426 do revisor dedicado reconciliado
+      (bloqueio era só CI em andamento na HEAD 6841a7e1, que
+      fechou 22/22 verde; a ressincronização exige CI integral
+      na nova HEAD final), mestre só a nota da VTX-097 sobre a
+      main nova, diário uma entrada em andamento ao lado da
+      VTX-081 e frequência em união ids únicos. Pendência
+      VTX-094 segue com Samuel; parcial nomeada preservada.
