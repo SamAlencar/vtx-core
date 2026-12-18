@@ -191,6 +191,20 @@ específico pode ser reconhecível por quem conhece o projeto. Por isso o
 dataset fica em acesso restrito, fora de repositório público, e o opt-out
 da seção 5 continua valendo mesmo depois da anonimização.
 
+
+### Follow-up sintético — mistura espaçada, palavras e reagrupamento
+
+O endurecimento posterior ao PR #774 mantém o mesmo validador e fecha
+três grafias ainda não cobertas: (1) IP com mistura espaçada de x e
+um único separador diferente de x, recusada quando o contexto declara
+host/rede (para não confundir faixa de dimensões como
+100 x 200 a 300 x 400 mm); (2) palavras ou sequências de duas ou
+mais letras repetidas entre grupos numéricos, que não anonimiza um
+identificador; e (3) CPF/CNPJ reagrupados em comprimentos de grupo
+não canônicos, conferidos pela soma de 11 ou 14 dígitos, sem depender
+de uma partição fixa. Os testes usam exclusivamente valores sintéticos
+e preservam dimensões, listas, medidas e trechos comuns.
+
 ## 5. Opção de sair (opt-out) e revogação
 
 - Sair é tão fácil quanto entrar: mesmo canal do consentimento, sem
