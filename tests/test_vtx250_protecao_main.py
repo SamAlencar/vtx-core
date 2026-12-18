@@ -155,16 +155,25 @@ def carregar_retrato(texto):
     )
 
 
+# Homóglifos por ponto de código, sem literal ambíguo no fonte
+# (RUF001): cirílico/grego que imita latino, travessões e brancos
+# visuais que imitam espaço.
 _HOMOGLIFOS = str.maketrans(
     {
-        "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y",
-        "х": "x", "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d",
-        "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H",
-        "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X", "І": "I",
-        "Ј": "J", "Ѕ": "S", "ο": "o", "α": "a", "е": "e",
-        "‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-",
-        "―": "-", "−": "-", "﹘": "-", "－": "-",
-        "⠀": " ", "ㅤ": " ", "ﾠ": " ", "ᅟ": " ", "ᅠ": " ",
+        chr(codigo): destino
+        for codigo, destino in (
+            (0x0430, "a"), (0x0435, "e"), (0x043E, "o"), (0x0440, "p"),
+            (0x0441, "c"), (0x0443, "y"), (0x0445, "x"), (0x0456, "i"),
+            (0x0458, "j"), (0x0455, "s"), (0x04BB, "h"), (0x0501, "d"),
+            (0x0410, "A"), (0x0412, "B"), (0x0415, "E"), (0x041A, "K"),
+            (0x041C, "M"), (0x041D, "H"), (0x041E, "O"), (0x0420, "P"),
+            (0x0421, "C"), (0x0422, "T"), (0x0425, "X"), (0x0406, "I"),
+            (0x0408, "J"), (0x0405, "S"), (0x03BF, "o"), (0x03B1, "a"),
+            (0x2010, "-"), (0x2011, "-"), (0x2012, "-"), (0x2013, "-"),
+            (0x2014, "-"), (0x2015, "-"), (0x2212, "-"), (0xFE58, "-"),
+            (0xFF0D, "-"), (0x2800, " "), (0x3164, " "), (0xFFA0, " "),
+            (0x115F, " "), (0x1160, " "),
+        )
     }
 )
 
@@ -458,7 +467,7 @@ class TestRetratoProtecaoMain(unittest.TestCase):
             "A VTX-250 não está concluída, mas a trava "
             "administrativa está ativa.",
             "Não é verdade que a trava administrativa não está ativa.",
-            "A VTX–250 está concluída.",
+            "A VTX\u2013250 está concluída.",
             "A VTX 250 está concluída.",
             "A VTX_250 está concluída.",
             "A **VTX-250** está **concluída**.",
