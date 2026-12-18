@@ -592,7 +592,7 @@ Python/Vitest; suíte `test_vtx154_endurecimento_sql` 8/8 local
 em árvore simulada, `py_compile` ok, ruff e PostgreSQL real
 indisponíveis local declarados, CI integral na HEAD final
 exata. Sincronização em união sem reversão sobre a main dos
-merges dos PRs #792/#784/#786 (frequência em união com 408
+merges dos PRs #792/#784/#786/#772 (frequência em união com 413
 registros, ids únicos, mestre só a nota da
 VTX-154, diário uma entrada `em andamento`, ROADMAP fora do
 diff/paridade no gate qualidade). Declaração de reuso da
