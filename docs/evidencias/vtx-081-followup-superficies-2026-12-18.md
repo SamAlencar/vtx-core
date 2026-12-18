@@ -198,3 +198,41 @@ registrada em `registro/frequencia-acesso/2026-12.jsonl`.
 Somente dados sintéticos; sem custo, publicação externa,
 segredos, dados reais/pessoais ou mudanças administrativas.
 Produtor não revisa nem mescla o próprio PR.
+
+## Revisão independente do PR #771
+
+Revisor corretor independente da rodada watchdog das 05:20 de
+2026-12-18 reconfirmou a HEAD despachada
+`d86527b5826cf6e5ca5ef31d364835e1eb1da119` sobre a main
+`1855947f47317d4145220477b2f956ea22c420f8`, sem comentários
+nem reviews (nenhum achado do revisor dedicado do ChatGPT
+para reconciliar), e sincronizou em união sem reversão sobre
+a main `9df34f40851fa248125a49afbc233c5bc16e7cd3` (merge do
+PR #754, após o #769), que avançou durante a revisão
+tocando só mestre/diário/frequência compartilhados e
+arquivos das VTX-162/292. A sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu passando e fechou no mesmo
+validador fail-closed: `attr(data-x <image>)` e
+`attr(data-x image)` como tipo de destino (e
+`type(<image-set>)`), `target/**/counter`/`target/**/text`/
+`target/**/content` com comentário entre os tokens e SMIL
+mirando atributo de destino com namespace
+(`xf:resource`, `smil:backgroundImage`, `foo:href`).
+Sobrebloqueios corrigidos sem afrouxar destino:
+`content:attr(data-url)`/`attr(data-image)`/`attr(url)` como
+texto (o tipo agora é o token após o nome do atributo), SMIL
+mirando `data-resource`/`data-x`/`foo:opacity` (o valor de
+`attributeName` é conferido inteiro) e entidade interna com
+a palavra `system` ou comentário `system` no subconjunto
+interno (o identificador externo agora exige
+`SYSTEM`/`PUBLIC` logo após o nome declarado, seguido de
+literal). Regressões sintéticas dos itens fechados e dos
+controles foram acrescentadas ao mesmo contrato; frequência
+do revisor em união com ids únicos; mestre só a linha
+VTX-081, diário uma entrada `aguardando`, ROADMAP fora do
+diff/paridade no gate qualidade. Ruff indisponível no
+ambiente local do revisor, declarado — lint e suíte completa
+no CI na HEAD final exata. Parcial nomeada e pendência
+inalteradas: receitas VTX-078/079/080 somente após a coleta
+da VTX-076, até 2027-01-13. Somente dados sintéticos; sem
+A2/custo/publicação/segredo/dado real/mudança administrativa.

@@ -210,6 +210,70 @@ tarefas:
       validador sem sobrebloquear dimensão, tipo_projeto/tipo_obra
       nem pixel/piso; sincronização em união sobre a main do merge
       do PR #765. Parcial nomeada e donos inalterados.
+      Follow-up do produtor após PR #758, sobre a main c73e69ee980ff939655751236f98eaf789fcec2f:
+      variante sintética de CPF/CNPJ com quatro ou mais separadores
+      repetidos entre grupos escapa do padrão atual limitado a 1–3;
+      exemplo apenas fictício: 000....000....000....00. Lacuna
+      registrada, não corrigida em código: rota GitHub-only não
+      executa ruff nem testes locais antes do envio. Sem afirmar
+      aceite técnico. Dimensões/medidas e campos genéricos não devem
+      ser sobrebloqueados: 3000 mm, 12345.678 mm, pixel_mm, piso,
+      tipo_projeto e tipo_obra. Evidência
+      docs/evidencias/vtx-162-cpf-separadores-4plus-2026-12-18.md.
+      ROADMAP sem edição manual; gerador oficial permanece a única
+      fonte. Status aguardando e donos inalterados: Samuel mantém
+      lançamento, validação comercial e decisão de ativar captura.
+      Correção do revisor independente do PR #769: lacuna fechada
+      em código no mesmo PR, separador entre grupos sem teto em
+      CPF/CNPJ (4+ também), CEP, cartão, telefone, IP, domínio,
+      e-mail e coordenada, só sintético, sem sobrebloquear
+      dimensão, versão, arquivo, tipo_projeto/tipo_obra nem
+      pixel/piso; regressões e evidência atualizadas. Parcial
+      nomeada e donos inalterados.
+      Continuidade da revisão do PR #769 (rodada das 04:05): CI
+      vermelho era só registro de frequência do produtor com uso
+      fora do enum, corrigido sem mudar o sentido; variantes de
+      separador entre grupos (pontuação fora da classe, colchetes,
+      ditado ponto/traço, CEP/cartão/telefone/IP/coordenada com
+      separador alternativo) reproduzidas só com sintético e
+      fechadas no mesmo validador, sem sobrebloquear medida,
+      dimensão, versão, arquivo nem tipo_projeto/tipo_obra;
+      sincronização em união sem reversão sobre a main do merge do
+      PR #764 (mestre/diário/frequência), ROADMAP fora do diff com
+      paridade no gate qualidade. Ressincronização em união sobre
+      a main do merge do PR #755 durante a revisão. Parcial
+      nomeada e donos inalterados.
+      Continuidade da revisão do PR #769 (rodada das 04:35): achado
+      do revisor dedicado do ChatGPT (comentário 7833491681, uso fora
+      do enum no registro de frequência) já reconciliado e
+      reconfirmado, unittest verde; variantes de símbolo fora da
+      classe estreita entre grupos de CPF/CNPJ, ditado barra/vírgula
+      e separador alternativo em CEP/cartão/telefone/IP/coordenada/
+      e-mail/domínio reproduzidas só com sintético e fechadas no
+      mesmo validador, sem sobrebloquear dimensão, versão, arquivo
+      nem tipo_projeto/tipo_obra. Parcial nomeada e donos inalterados.
+      Ressincronização em união sem reversão sobre a main
+      c0fd82dc6cf87f61bf67a778de994a360c962e08 durante a revisão.
+      Continuidade da revisão do PR #769 (rodada das 05:20):
+      HEAD despachada com CI integral verde e achado do revisor
+      dedicado (comentário 7833491681) já reconciliado, sem
+      duplicar; variantes do mesmo mecanismo de separador entre
+      grupos reproduzidas só com sintético e fechadas no mesmo
+      validador (símbolo qualquer %, =, +, ~, ^, !, ?, $, euro,
+      estrela ou bullet em CEP/cartão/telefone/IP/coordenada/
+      e-mail/domínio e ditado em maiúsculas, com pontuação em
+      volta, outro nome de símbolo ou x em CPF/CNPJ), sem
+      sobrebloquear dimensão com x, desconto, igualdade solta,
+      prosa com vírgula antes de "com", medida nem versão;
+      sincronização em união sem reversão sobre a main do merge
+      do PR #768 (mestre só a linha VTX-162, diário uma entrada
+      aguardando, frequência em união ids únicos), ROADMAP fora
+      do diff com paridade no gate qualidade. Parcial nomeada e
+      donos inalterados.
+      Ressincronização em união sem reversão sobre a main do
+      merge do PR #762 durante a revisão (mestre só a linha
+      VTX-162, diário uma entrada aguardando, frequência em
+      união ids únicos, arquivos do #762 preservados).
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
@@ -393,8 +457,13 @@ tarefas:
       e SMIL mirando os dois, DTD/entidade/notação externa
       ancorada), regressões sintéticas e controles de
       citação. Contrato 8/8 local em árvore simulada, ruff
-      indisponível local declarado. Parcial nomeada e
-      pendência inalteradas; só sintético.
+      indisponível local declarado. Revisor independente
+      sincronizou em união sobre a main 9df34f40 (merge do
+      PR #754, após o #769) e fechou attr <image>/image,
+      target/**/counter e SMIL com namespace, sem
+      sobrebloquear attr(data-url), SMIL data-* nem
+      entidade interna system, com regressões sintéticas.
+      Parcial nomeada e pendência inalteradas; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
@@ -476,3 +545,139 @@ tarefas:
       e IfcOpenShell/ruff indisponíveis local declarados, gate é o
       CI integral na HEAD final exata. Parcial nomeada preservada,
       pendência e donos inalterados.
+  - id: VTX-292
+    titulo: "Login em ferramenta externa por conta de serviço"
+    area: "Segurança"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída, em andamento preservado),
+      rodada watchdog das 00:50 de 2026-12-18, área disjunta contas
+      de serviço; sem tocar PRs abertos das VTX-147/227/081/172/154,
+      produtores VTX-251/097 nem frentes ChatGPT
+      VTX-091/118/162/187/261/302. Reverificação pela API sobre a
+      main aecbdd9c: mestre uma entrada em andamento, diário de
+      2026-12-17 uma entrada, ROADMAP listando a VTX-292, nenhum PR
+      aberto da tarefa (follow-up anterior já mesclado). Restante
+      executável real sondado só com sintético: variantes do mesmo
+      mecanismo escapavam por sinônimo/grafia — compartilhado entre
+      agentes, senha do Samuel, mesma conta para todos os
+      projetos/ambientes, aprovação tácita/prazo sem
+      resposta/formalidade/antes da aprovação, escopo
+      máximo/acesso completo, segredo por e-mail/conversa/.env
+      versionado/terminal, conta já existente, desativar MFA/2FA,
+      CAPTCHA, sessão reaproveitada, credencial de teste em
+      produção, token sem expiração/nunca revogar,
+      rotação/auditoria dispensáveis, checklist em citação/☑ e
+      homóglifo cirílico — fechadas no mesmo contrato sem
+      sobre-bloquear prosa negada (34 mutações novas recusadas, 13
+      frases legítimas novas aceitas; contrato 11/11 local, ruff
+      indisponível local declarado), evidência com declaração de
+      reuso atualizada, frequência do produtor registrada, ROADMAP
+      sem diff esperado/paridade no gate qualidade. Pendência
+      nomeada inalterada, dono Samuel: aprovar ferramenta concreta
+      (A2 com finalidade/custo/dados/escopos) e
+      provisionamento/teste pelo responsável autorizado com
+      evidência sanitizada — nada executado. Sem A2
+      executada/custo/conta/publicação/segredo/dado real ou
+      pessoal/mudança administrativa; só sintético. Etiqueta
+      precisa do Samuel. Produtor não revisa nem mescla o próprio
+      PR; revisor sincroniza em união sem reversão se a main
+      avançar, aguarda CI integral na HEAD final exata e dá
+      veredito.
+      Correção do revisor independente no próprio PR (variantes
+      fora da HEAD do produtor fechadas no mesmo contrato, só
+      sintético) e sincronização em união sem reversão sobre a
+      main 5497da97; pendência inalterada, dono Samuel.
+      Segunda correção do revisor independente (rodada watchdog
+      das 02:05 de 2026-12-18, só sintético): variantes fora da
+      HEAD 12376636 fechadas no mesmo contrato sem sobrebloquear
+      prosa negada (40 mutações novas recusadas, 12 frases
+      legítimas novas aceitas; contrato 11/11 local, ruff
+      indisponível local declarado); CI 20/22 nessa HEAD com
+      qualidade/ci-required vermelhos só no gitleaks cross-branch.
+      Pendência inalterada, dono Samuel (A2 e provisionamento).
+      Terceira correção do revisor independente (rodada watchdog
+      das 02:35 de 2026-12-18, pós-gitleaks do PR #765, só
+      sintético): sincronização em união sem reversão sobre a main
+      5f3edd31 e variantes fora da HEAD b21eccdf fechadas no mesmo
+      contrato sem sobrebloquear prosa negada (mesma credencial
+      para todos, aprovação presumida, dono da organização,
+      segredo em wiki/texto claro/áudio, conta já habilitada,
+      autenticador desligado, cookies do navegador, produção em
+      homologação, chave eterna, acesso após desligamento, agente
+      abrindo conta, negação falsa, invisível U+2063, checklist
+      [done]/[pronto]); contrato 11/11 local em árvore simulada,
+      ruff indisponível local declarado. Pendência inalterada,
+      dono Samuel (A2 e provisionamento autorizado).
+      Quarta correção do revisor independente (rodada watchdog
+      das 03:35 de 2026-12-18, bloqueio do revisor dedicado
+      ChatGPT comentário 7832785944 na HEAD bfad82cf, só
+      sintético): sincronização em união sem reversão sobre a
+      main c73e69ee (mestre só a linha VTX-292, diário uma
+      entrada, frequência em união ids únicos); negação
+      verdadeira ou falsa delimitada ao segmento coordenado,
+      sem neutralizar violação independente nem sobrebloquear
+      prosa negada legítima, com regressões sintéticas (7
+      mutações novas recusadas, 6 frases legítimas novas
+      aceitas; contrato 11/11 local em árvore simulada, ruff
+      indisponível local declarado); registro de frequência do
+      revisor corrigido de aprovado para pr_aberto, sem
+      antecipar veredito. Pendência inalterada, dono Samuel
+      (A2 e provisionamento autorizado).
+      Quinta correção do revisor independente (rodada watchdog
+      das 04:05 de 2026-12-18, só sintético): sincronização em
+      união sem reversão sobre a main 134368aa (merge do PR
+      #764; mestre só a linha VTX-292, diário uma entrada,
+      frequência em união ids únicos, arquivos da VTX-081 da
+      main restaurados); variantes do mesmo mecanismo fora da
+      HEAD a906867f escapavam — coordenação sem vírgula com
+      sujeito novo, conectivos adversativos (entretanto,
+      todavia, no entanto, ao passo que, ao mesmo tempo) e
+      "e também/além disso/igualmente/ainda/bem como/assim
+      como" com sujeito novo neutralizavam violação
+      independente, e "como também" com infinitivo
+      sobrebloqueava prosa negada legítima — fechadas no
+      mesmo contrato sem sobrebloquear (14 mutações novas
+      recusadas, 6 frases legítimas novas aceitas; contrato
+      11/11 local em árvore simulada, ruff indisponível local
+      declarado). Bloqueio do comentário 7832785944 conferido
+      reconciliado na HEAD a906867f (negação por segmento e
+      frequência pr_aberto). Pendência inalterada, dono
+      Samuel (A2 e provisionamento autorizado).
+      Ressincronização em união sem reversão sobre a main
+      0f72302e (merge do PR #755 durante o CI) antes do
+      veredito, sem reverter a main.
+      Sexta correção do revisor independente (rodada watchdog
+      das 04:35 de 2026-12-18, só sintético): bloqueio do
+      comentário 7833462495 (remoção VTX-081 fora de escopo)
+      conferido reconciliado na HEAD e3c3090c, diff só 5
+      arquivos do escopo, atrás 0 da main 0f72302e, CI 22/22
+      verde; variantes fora dessa HEAD fechadas no mesmo
+      contrato sem sobrebloquear prosa negada (login único
+      para todos, credencial coletiva, não-oposição valendo
+      aprovação, autorização posterior, chave pelo WhatsApp,
+      TOTP em conjunto, auditoria pulada; 9 mutações novas
+      recusadas, 7 frases legítimas novas aceitas; contrato
+      11/11 local em árvore simulada, ruff indisponível local
+      declarado). Pendência inalterada, dono Samuel (A2 e
+      provisionamento autorizado).
+      Sétima correção do revisor (rodada das 05:20, HEAD
+      despachada b20ed660, main 78fc93c1 pós-#768): achados
+      7832785944/7833462495 reconciliados, veredito técnico
+      7834541771 na HEAD antiga sem duplicar; fronteira
+      adversativa ao contrário/de resto/aliás/inclusive e
+      sinônimos do mesmo mecanismo fechados no mesmo contrato
+      sem sobrebloquear prosa negada (17 mutações novas
+      recusadas, 14 frases legítimas novas aceitas; contrato
+      11/11 local em árvore simulada, ruff indisponível local
+      declarado). Sincronização em união sem reversão sobre a
+      main pós-#768 (mestre só a linha VTX-292, diário uma
+      entrada, frequência em união ids únicos, ROADMAP fora do
+      diff). Pendência inalterada, dono Samuel (A2 e
+      provisionamento/teste autorizado).
+      Ressincronização em união sobre a main 1855947
+      pós-#762 restaurando arquivos VTX-147/VTX-152 da main
+      sem reversão (árvore completa conferida).
+      Ressincronização em união sobre a main fe294d3
+      pós-#769 sem reversão (árvore completa conferida).
