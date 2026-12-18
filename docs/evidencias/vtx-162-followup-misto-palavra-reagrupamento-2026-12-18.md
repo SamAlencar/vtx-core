@@ -107,3 +107,20 @@ união, mestre só a linha VTX-162, diário uma entrada `aguardando`,
 ROADMAP fora do diff/paridade no gate qualidade. Parcial nomeada e
 pendências inalteradas; só sintético, sem A2, captura, custo,
 publicação, segredo ou dado real/pessoal.
+
+## Correção do revisor corretor independente (rodada das 12:35)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escape na HEAD despachada e fechou no mesmo
+validador: frase repetida com acento divergente numa fronteira
+(`foo bár` numa fronteira e `foo bar` nas demais) em documento,
+empresa, cartão e IP; a comparação da frase repetida passa a
+ignorar diacríticos. Prosa com substantivos distintos, prosa longa
+entre dois números, lista com vírgula, dimensão com unidade,
+medida, data/hora e versão seguem aceitas (regressão sintética nova
+no teste contratual). Declaração de reuso acima vale também para
+esta correção; frequência do revisor registrada em união, mestre só
+a linha VTX-162, diário uma entrada `aguardando`, ROADMAP fora do
+diff/paridade no gate qualidade. Parcial nomeada e pendências
+inalteradas; só sintético, sem A2, captura, custo, publicação,
+segredo ou dado real/pessoal.

@@ -212,8 +212,9 @@ também são separador disfarçado; prosa com substantivos distintos
 por fronteira segue aceita. O mesmo vale para frase repetida com
 pontuação interna entre as palavras, token alfanumérico repetido
 entre os grupos e frase curta numa fronteira só de reagrupamento
-em dois grupos; prosa longa entre dois números e lista com vírgula
-seguem aceitas.
+em dois grupos e frase com acento divergente numa fronteira
+(a comparação ignora diacríticos); prosa longa entre dois números
+e lista com vírgula seguem aceitas.
 
 ## 5. Opção de sair (opt-out) e revogação
 

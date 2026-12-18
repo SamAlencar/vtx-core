@@ -311,7 +311,8 @@ _SEP_IP_MISTO = (
 # (123 foo bar 456 foo bar 789 foo bar 01), palavra com virgula
 # espacada repetida (1234 foo, 5678 foo, 901), frase com pontuacao
 # interna entre as palavras (foo/bar, foo, bar, foo.bar), token
-# alfanumerico repetido (foo1, 1foo, foo_1) e frase numa fronteira
+# alfanumerico repetido (foo1, 1foo, foo_1), frase com acento
+# divergente numa fronteira (foo bar / foo bár) e frase numa fronteira
 # so de reagrupamento em dois grupos (1234567 foo bar 8901) tambem
 # sao separador disfarcado; prosa com substantivos distintos por
 # fronteira (1234 itens e 5678 pecas e 901 caixas) nao e.
@@ -695,7 +696,15 @@ def _varrer_texto(valor, caminho, erros):
                     atual = []
                 grupos.append(token)
             else:
-                atual.append(token.lower().strip("_"))
+                atual.append(
+                    "".join(
+                        caractere
+                        for caractere in unicodedata.normalize(
+                            "NFKD", token.lower().strip("_")
+                        )
+                        if unicodedata.category(caractere) != "Mn"
+                    )
+                )
         separadores = re.split(r"\d+", texto)[1:-1]
         if not frases or len(set(frases)) != 1 or not frases[0]:
             continue

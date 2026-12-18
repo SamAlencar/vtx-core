@@ -976,6 +976,29 @@ class TestVTX162DatasetFineTuning(unittest.TestCase):
             registro["pedido"]["texto"] = texto
             self.assertEqual(validador.validar_registro(registro), [], texto)
 
+    def test_followup_787_revisor_frase_acento_divergente(self):
+        # Correcao do revisor (rodada 12:35): frase repetida com
+        # acento divergente numa fronteira tambem e separador
+        # disfarcado; a comparacao ignora diacriticos.
+        for texto in (
+            "Documento 123 foo b\u00e1r 456 foo bar 789 foo bar 01 pediu.",
+            "Documento 123 f\u00f3o bar 456 foo bar 789 foo bar 01 pediu.",
+            "Empresa 12 foo b\u00e1r 345 foo bar 678 foo bar 9012 foo bar 34 pediu.",
+            "Cartao 1234 foo b\u00e1r 5678 foo bar 9012 foo bar 3456 pediu.",
+            "192 foo b\u00e1r 168 foo bar 10 foo bar 25",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertTrue(validador.validar_registro(registro), texto)
+        for texto in (
+            "Foram 1234 pe\u00e7as e 5678 caixas e 901 itens no patio.",
+            "Prosa 1234567 itens da parede nova e 8901 pecas soltas.",
+            "Dimensao 1200 x 800 mm.",
+        ):
+            registro = registro_consentido()
+            registro["pedido"]["texto"] = texto
+            self.assertEqual(validador.validar_registro(registro), [], texto)
+
     def test_copia_profunda_nao_muta_exemplo(self):
         registro = exemplo_sintetico()
         copia = copy.deepcopy(registro)
