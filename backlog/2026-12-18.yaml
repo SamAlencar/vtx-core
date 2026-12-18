@@ -543,6 +543,11 @@ tarefas:
       follow-up. Parcial nomeada e donos inalterados; sem A2,
       captura, custo, publicação, segredo ou dado
       real/pessoal; só sintético.
+      Ressincronização em união sem reversão sobre a main
+      8a3def176192b9a2ebcc0a2fd17f0964bef6deb6 (merge do PR
+      #766) durante a revisão (mestre só a linha VTX-162,
+      diário uma entrada aguardando, frequência em união ids
+      únicos, arquivos do #766 preservados).
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
@@ -611,6 +616,31 @@ tarefas:
       Sem A2, custo, segredo, dado pessoal/real, publicação, visibilidade,
       permissão ou configuração administrativa alterada. Produtor não
       revisa nem mescla o próprio PR.
+      Follow-up PR #766: produtor só documental (plano de sondagem,
+      clone/DNS falhou); revisão corretora executou a sondagem
+      sintética, fechou escapes e sobrebloqueios do auditor no mesmo
+      PR (32 testes no arquivo) e sincronizou em união sobre a main
+      134368aa. Parcial nomeada B-09 inalterada, dono Samuel: proteção
+      das oito branches padrão, intenção dos quatro repositórios,
+      credencial de leitura para alertas e escopo de logs/artefatos.
+      Revisão corretora rodada 05:20: variantes do mesmo mecanismo
+      fechadas no mesmo auditor (34 testes no arquivo), parcial
+      nomeada B-09 inalterada, dono Samuel.
+      Revisão corretora rodada 06:05: sincronização em união sobre a
+      main 594b7e08 e variantes do mesmo mecanismo fechadas no mesmo
+      auditor (35 testes no arquivo), parcial nomeada B-09 inalterada,
+      dono Samuel.
+      Revisão corretora rodada 06:50: sincronização em união sobre a
+      main 5b9dd48a (merge do PR #757), e variantes do mesmo mecanismo
+      fechadas no mesmo auditor (36 testes no arquivo), parcial
+      nomeada B-09 inalterada, dono Samuel.
+      ressincronização em união sobre a main 8fab22f7 (merge do
+      PR #771) que avançou durante a revisão.
+      Ressincronização em união sobre a main abd9eb0c (merge do PR #770)
+      que avançou durante a revisão.
+      Revisão corretora rodada 07:20: variantes do mesmo mecanismo
+      fechadas no mesmo auditor (37 testes no arquivo), parcial
+      nomeada B-09 inalterada, dono Samuel.
 
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"

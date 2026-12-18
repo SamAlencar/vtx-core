@@ -130,6 +130,11 @@ follow-up nomeado do produtor. Parcial nomeada e donos
 inalterados; sem A2, captura, custo, publicação, segredo ou
 dado real/pessoal; só sintético.
 
+Ressincronização em união sem reversão sobre a main
+`8a3def176192b9a2ebcc0a2fd17f0964bef6deb6` (merge do PR #766)
+durante a revisão, arquivos do #766 preservados; CI integral
+regateado na HEAD final exata.
+
 ## Reconciliação e ROADMAP
 
 - `backlog/projeto.yaml`: só a linha da VTX-162; status
