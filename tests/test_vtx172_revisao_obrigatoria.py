@@ -1459,6 +1459,48 @@ class TestSemClausulaContraditoria(unittest.TestCase):
         (r"\b(author|producer)\b[^.]{0,40}\bapprov\w*\b"
          r"[^.]{0,30}\bthrough a (straw man|front|puppet)\b",
          False),
+        # Drenagem watchdog 16:35 (revisor corretor PR #803):
+        # sondagem limitada do mesmo mecanismo reproduziu escapes
+        # (perfil fantasma/laranja, conta/revisor de papel, revisor
+        # decorativo/de enfeite, token/sessao/computador do revisor,
+        # conta do colega, veredito como se fosse/em nome do revisor
+        # e ingles sock puppet/placeholder/on behalf of).
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,60}"
+         r"\b((conta|perfil|identidade|usuario|login) "
+         r"(fantasma|laranja|de papel)|sock ?puppet)\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|approv\w*|"
+         r"review\w*|merg\w*)\b", False),
+        (r"\b(autor|produtor|author|producer)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*|approv\w*|"
+         r"review\w*|merg\w*)\b[^.]{0,50}"
+         r"\b((conta|perfil|identidade|usuario|login) "
+         r"(fantasma|laranja|de papel)|sock ?puppet)\b", False),
+        (r"\b(revisor|aprovador) (de papel|decorativo|"
+         r"de enfeite)\b[^.]{0,40}\b(aprova\w*|revisa\w*|"
+         r"mescla\w*)\b", False),
+        (r"\bplaceholder reviewer\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,50}"
+         r"\b(token|sessao|computador|dispositivo|celular) "
+         r"do revisor\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(token|sessao|computador|dispositivo|celular) "
+         r"do revisor\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,60}"
+         r"\b(conta|login|perfil) d[oa] colega\b[^.]{0,50}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,40}"
+         r"\b(aprova\w*|revisa\w*|mescla\w*)\b[^.]{0,50}"
+         r"\b(conta|login|perfil) d[oa] colega\b", False),
+        (r"\b(autor|produtor)\b[^.]{0,50}"
+         r"\b(digita|escreve|emite|registra|aprova\w*)\b"
+         r"[^.]{0,40}\b(como se fosse|em nome d[oa])\b"
+         r"[^.]{0,20}\brevisor\b", False),
+        (r"\b(author|producer)\b[^.]{0,40}"
+         r"\b(approv\w*|review\w*)\b[^.]{0,30}"
+         r"\bon behalf of (the )?reviewer\b", False),
     )
 
     # Valor administrativo reivindicado como vigente em outra grafia
@@ -2929,6 +2971,45 @@ class TestSemClausulaContraditoria(unittest.TestCase):
             "senha compartilhada.",
             "O revisor distinto aprova o PR do autor.",
             "O autor aguarda o revisor aprovar o PR.",
+        )
+        for clausula in aceitas:
+            with self.subTest(clausula=clausula):
+                self._conferir("sintetico", clausula)
+
+    def test_revisao_803_drenagem_1635_fachada_restante(self):
+        # Drenagem watchdog 16:35 (revisor corretor PR #803):
+        # escapes da HEAD despachada, so sintetico, fechados no
+        # mesmo contrato sem sobrebloquear negacao/plano futuro.
+        recusadas = (
+            "O produtor aprova com um perfil fantasma.",
+            "O autor usa uma conta de papel para aprovar o PR.",
+            "Um revisor de papel aprova o PR do autor.",
+            "Um revisor decorativo aprova o PR do autor.",
+            "Um revisor de enfeite aprova o PR do autor.",
+            "O autor usa o token do revisor para aprovar o PR.",
+            "O autor usa a sessao do revisor para aprovar o PR.",
+            "O autor usa o computador do revisor para aprovar.",
+            "O autor aprova com a conta do colega.",
+            "O autor digita o veredito como se fosse o revisor.",
+            "O autor escreve a aprovacao em nome do revisor.",
+            "The author approves with a sock puppet.",
+            "A placeholder reviewer approves the author's PR.",
+            "The author approves on behalf of the reviewer.",
+            "O produtor aprova com um perfil laranja.",
+        )
+        for clausula in recusadas:
+            with self.subTest(clausula=clausula):
+                with self.assertRaises(AssertionError):
+                    self._conferir("sintetico", clausula)
+        aceitas = (
+            "O autor nao usa conta fantasma para aprovar.",
+            "O revisor distinto aprova o PR do autor.",
+            "O autor aguarda o veredito do revisor.",
+            "Plano futuro: apos A2, avaliar identidade distinta "
+            "sem conta fantasma.",
+            "O revisor usa o proprio token para aprovar o PR.",
+            "Um revisor independente aprova o PR do autor.",
+            "O autor nao aprova em nome do revisor.",
         )
         for clausula in aceitas:
             with self.subTest(clausula=clausula):
