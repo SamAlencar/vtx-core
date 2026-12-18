@@ -90,3 +90,37 @@ sem divergência: montagem em arquivo/profunda dentro da cópia recusa,
 ancestral montado e irmão com prefixo textual permitem, raiz com
 barra final/`./` recusa, raiz em outro dispositivo recusa mesmo com
 mountinfo ancestral.
+
+## Follow-up da revisão do PR #740 (mesma parcial nomeada)
+
+O PR #740 foi aprovado e mesclado pelo Tzu na HEAD `b1f26883`
+(merge `ae16bbcc`, CI 23/23 verde) durante a sondagem deste
+revisor; nenhuma sincronização, veredito ou merge duplicado.
+Variantes do mesmo mecanismo reproduzidas só com sintético e fora
+da HEAD mesclada: mountinfo mascarado/forjado com a montagem de
+`/` presente ainda escondia o bind mount da cópia — symlink
+quebrado no lugar do mountinfo virava "ausente" (`exists()`),
+linha curta/malformada/em branco era pulada em silêncio, ponto de
+montagem relativo, com `//`, `/./`, `/../` ou barra final não
+casava com a raiz resolvida e escape octal fora dos quatro do
+kernel (ex.: `\057` para `/`) escondia o caminho real. Correção
+no mesmo validador, fail-closed sem ecoar caminho: mountinfo
+padrão ausente no Linux recusa (é `/proc` mascarado), symlink/
+diretório/FIFO/dispositivo no lugar do mountinfo recusa, leitura
+limitada a 16 MiB, cada linha conferida no formato do kernel
+(ids únicos, `major:minor`, separador `-`, campos opcionais
+conhecidos), escape octal só dos quatro do kernel e ponto de
+montagem absoluto canônico, com o sufixo `//deleted` de ponto
+apagado removido para ainda casar com a raiz. Sem sobrebloqueio:
+campo opcional `shared:`/`unbindable`, barra invertida, tabulação
+e quebra de linha escapadas e raiz de arquivo apagado de máscara
+de `/proc` (`/.#nome//deleted`) seguem aceitos, e o mountinfo
+real do ambiente foi aceito na sondagem local. Regressão
+sintética nova: 15/15 locais no arquivo; ruff indisponível local
+declarado, suíte completa e CI integral na HEAD final exata.
+Declaração de reuso: mesmo validador, padrão de regressão
+sintética e guia §4 dos endurecimentos anteriores da VTX-147;
+nenhuma dependência nova. Pendências nomeadas inalteradas, dono
+Samuel: imagem aprovada, agente real e imposição no runtime
+Cursor/VS Code (VTX-279). Produtor do follow-up não revisa nem
+mescla o próprio PR.

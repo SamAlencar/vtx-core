@@ -544,44 +544,115 @@ def _caminho_proibido(partes: tuple[str, ...]) -> bool:
 
 def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
     """Pontos de montagem do processo (Linux), sem ecoar caminho algum."""
-    if mountinfo is None:
+    padrao = mountinfo is None
+    if padrao:
         mountinfo = Path("/proc/self/mountinfo")
-    if not mountinfo.exists():
-        return set()
+    erro_montagem = "ponto de montagem ou outro sistema de arquivos na cópia"
     try:
-        bruto_bytes = mountinfo.read_bytes()
+        info = mountinfo.lstat()
+    except FileNotFoundError:
+        # No Linux o mountinfo padrão sempre existe: ausência é /proc
+        # mascarado, não "sem montagem". Fora do Linux (ou caminho
+        # sintético ausente) segue conjunto vazio e o dispositivo da
+        # raiz contra o pai continua valendo.
+        if padrao and sys.platform.startswith("linux"):
+            raise SandboxError(erro_montagem) from None
+        return set()
+    except OSError as erro:
+        raise SandboxError(erro_montagem) from erro
+    if not stat.S_ISREG(info.st_mode):
+        # Symlink (inclusive quebrado, que exists() trataria como
+        # ausente), diretório, FIFO ou dispositivo no lugar do
+        # mountinfo é mascaramento: recusa em vez de confiar ou travar.
+        raise SandboxError(erro_montagem)
+    try:
+        with mountinfo.open("rb") as arquivo:
+            bruto_bytes = arquivo.read(16 * 1024 * 1024 + 1)
     except OSError as erro:
         # Mountinfo presente mas ilegível não pode virar "sem montagem":
         # bind mount do mesmo dispositivo escaparia sem detecção.
-        raise SandboxError(
-            "ponto de montagem ou outro sistema de arquivos na cópia"
-        ) from erro
+        raise SandboxError(erro_montagem) from erro
+    if len(bruto_bytes) > 16 * 1024 * 1024:
+        raise SandboxError(erro_montagem)
+
+    def desescapar(bruto: str) -> str:
+        # O kernel escapa só espaço, tabulação, quebra de linha e a
+        # própria barra invertida, em octal. Qualquer outra sequência
+        # com barra (ex.: \\057 para "/") é mountinfo forjado que
+        # esconderia o ponto de montagem real: recusa fail-closed.
+        escapes = {"040": " ", "011": "\t", "012": "\n", "134": "\\"}
+        partes = []
+        indice = 0
+        while indice < len(bruto):
+            if bruto[indice] != "\\":
+                partes.append(bruto[indice])
+                indice += 1
+                continue
+            codigo = bruto[indice + 1 : indice + 4]
+            if codigo not in escapes:
+                raise SandboxError(erro_montagem)
+            partes.append(escapes[codigo])
+            indice += 4
+        return "".join(partes)
+
+    def caminho_canonico(bruto: str) -> Path:
+        caminho = desescapar(bruto)
+        # Ponto de montagem apagado depois de montado ganha o sufixo
+        # "//deleted" do kernel; sem removê-lo, ele não casaria com a
+        # raiz e o bind mount passaria atrás do nome apagado.
+        if caminho.endswith("//deleted"):
+            caminho = caminho[: -len("//deleted")] or "/"
+        segmentos = caminho.split("/")
+        # O kernel emite caminho absoluto canônico. Forma relativa,
+        # com "//", "/./", "/../" ou barra final não casaria com a
+        # raiz resolvida e esconderia o bind mount: recusa.
+        if caminho != "/" and (
+            segmentos[0] != ""
+            or any(segmento in ("", ".", "..") for segmento in segmentos[1:])
+        ):
+            raise SandboxError(erro_montagem)
+        return Path(caminho)
+
     pontos = set()
+    ids = set()
     # surrogateescape: nome de ponto de montagem com bytes não UTF-8
     # precisa casar com o caminho da raiz como o sistema de arquivos o
     # devolve; "replace" trocaria o byte por U+FFFD e o bind mount do
     # mesmo dispositivo passaria atrás do nome ilegível.
     for linha in bruto_bytes.decode("utf-8", errors="surrogateescape").splitlines():
         campos = linha.split()
-        if len(campos) < 5:
-            continue
-        # O ponto de montagem é o quinto campo; espaço e afins vêm
-        # escapados em octal (\\040) pelo kernel.
-        bruto = campos[4]
-        for escape, caractere in (
-            ("\\040", " "),
-            ("\\011", "\t"),
-            ("\\012", "\n"),
-            ("\\134", "\\"),
+        # Linha malformada não é pulada em silêncio: mountinfo
+        # mascarado/forjado com a montagem da cópia numa linha curta,
+        # sem o separador "-" ou com campo opcional desconhecido
+        # viraria "sem montagem" com a raiz "/" presente.
+        if (
+            len(campos) < 10
+            or not campos[0].isdigit()
+            or not campos[1].isdigit()
+            or not re.fullmatch(r"\d+:\d+", campos[2])
+            or campos[-4] != "-"
+            or any(
+                opcional != "unbindable"
+                and not re.fullmatch(
+                    r"(shared|master|propagate_from):\d+", opcional
+                )
+                for opcional in campos[6:-4]
+            )
+            or campos[0] in ids
         ):
-            bruto = bruto.replace(escape, caractere)
-        pontos.add(Path(bruto))
+            raise SandboxError(erro_montagem)
+        ids.add(campos[0])
+        # A raiz dentro do sistema de arquivos (campo 4) pode trazer
+        # forma de arquivo apagado ("/.#nome//deleted" em máscaras de
+        # /proc); só o escape é conferido, o ponto de montagem é o
+        # campo que precisa casar com a cópia.
+        if not desescapar(campos[3]).startswith("/"):
+            raise SandboxError(erro_montagem)
+        pontos.add(caminho_canonico(campos[4]))
     if Path("/") not in pontos:
         # Mountinfo presente mas vazio/mascarado (sem nem a montagem da
         # raiz) não prova ausência de montagem: recusa fail-closed.
-        raise SandboxError(
-            "ponto de montagem ou outro sistema de arquivos na cópia"
-        )
+        raise SandboxError(erro_montagem)
     return pontos
 
 
