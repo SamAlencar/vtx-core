@@ -140,7 +140,7 @@ PADROES = {
 ATRIBUICAO = re.compile(
     r"""(?ix)
     ["']?(\$?[A-Za-z][A-Za-z0-9_@$\\/-]*(?:[ .][A-Za-z][A-Za-z0-9_@$\\/-]*)*)["']?
-    (\s*(?:=>|::=|:=|===|==|!=|\+=|\?\?=|\|\|=|&&=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~\u21e2\u279d\u2243]
+    (\s*(?:<==>|<=>|!==|==>|-+>>|=>>|<<|>>|<=|>=|<>|=~|~~|:::|::=|::|\.\.\.|\.\.|<->|<--|=:|=>|:=|===|==|!=|\+=|\?\?=|\|\|=|&&=|-+>|<-|[\u2192\u21d2\u27f6\u279c\u21a6\u2254\u27f9\u2794\u27f8\u2b05\u2248\u225c~\u21e2\u279d\u2243]
           |\u2014|\u2013|[\u2022\u00b7\u25b8]|[:=;|])\s*
      |\s+(?:--?|\.\.\.)\s+|\s+)
     ( (?:\"\"\"[^\"\n]*\"\"\"|'''[^'\n]*'''
@@ -159,7 +159,7 @@ _SEGMENTOS_SEGREDO = frozenset(
     {"secret", "token", "senha", "password", "passwd", "credencial",
      "credential", "credentials", "authorization", "autorizacao",
      "cookie", "session", "sessao", "apikey", "chave", "passphrase",
-     "pwd", "passcode",
+     "pwd", "passcode", "pin", "otp", "totp",
      # Sinônimo em português e esquema como chave de atribuição
      # (bearer=valor, basic=valor) são o mesmo mecanismo (revisor).
      "segredo", "segredos", "secreto", "secreta", "credenciais",
@@ -169,7 +169,13 @@ _SEGMENTOS_SEGREDO = frozenset(
 # qualificador de credencial (api/access/encryption/signing/...).
 _QUALIFICADORES_KEY = frozenset(
     {"api", "access", "private", "secret", "encryption", "signing",
-     "master", "auth", "client", "session", "ssh", "gpg", "pgp"}
+     "master", "auth", "client", "session", "ssh", "gpg", "pgp",
+     # Chave de licenca/servico/conta e a mesma credencial
+     # (license_key, service_key, account_key; revisor 06:50).
+     "license", "licenca", "product", "produto", "activation",
+     "ativacao", "service", "servico", "account", "conta", "storage",
+     "shared", "compartilhada", "consumer", "developer", "app",
+     "application", "aplicacao", "decryption", "descriptografia"}
 )
 _CHAVES_SEGREDO = frozenset(
     {"apikey", "api_key", "api-key", "access_key", "access-key",
@@ -260,6 +266,13 @@ _PLACEHOLDER_INSTRUCAO = re.compile(
     r"|password)$"
     r"|^substitua[-_ ](?:pelo|pela)[-_ ](?:seu|sua)[-_ ]"
     r"(?:token|senha|chave|api[-_ ]?key)$"
+    r"|^(?:enter|paste|add|fill|type|put|set|configure|defina|inserir)"
+    r"(?:[-_ ](?:in|your|sua|seu|o|a|api|key|token|secret|password"
+    r"|senha|chave|de|acesso|the))+(?:[-_ ](?:here|aqui))?$"
+    r"|^(?:insira|coloque|cole|ponha|digite|preencha|informe|substitua"
+    r"|replace|change|insert)[-_ ](?:here|aqui)$"
+    r"|^(?:seu|sua)[-_ ](?:token|senha|chave|api[-_ ]?key)[-_ ]aqui$"
+    r"|^(?:token|senha|chave)[-_ ]aqui$"
     r"|^(?:your[-_ ](?:api[-_ ]?key|token|secret|password)"
     r"|sua-senha|seu-token|replace[-_ ]?me|change[-_ ]?me"
     r"|undefined|not[-_ ]?set|unset|empty"
@@ -322,6 +335,14 @@ def _chave_de_segredo(chave: str) -> bool:
         segmentos[i + 1] == "key"
         and segmentos[i] in _QUALIFICADORES_KEY
         for i in range(len(segmentos) - 2)
+    ):
+        return True
+    # Codigo de autenticacao (auth_code, verification_code,
+    # access_code, mfa_code) e credencial; code sozinho e generico.
+    if segmentos[-1] in {"code", "codigo"} and any(
+        seg in {"auth", "verification", "verificacao", "access",
+                "acesso", "mfa", "otp", "totp", "security", "seguranca"}
+        for seg in segmentos[:-1]
     ):
         return True
     return segmentos[-1] == "key" and any(
@@ -553,7 +574,10 @@ def contar_padroes(texto: str) -> dict[str, int]:
                     "\u00b7", "\u25b8", "\u27f9", "\u2794", "\u27f8",
                     "\u2b05", "\u2248", "\u225c", "~", "\u21e2",
                     "\u279d", "\u2243", "...", "==", "===", "!=",
-                    "+=", "??=", "||=", "&&=")
+                    "+=", "??=", "||=", "&&=", "<==>", "<=>", "!==",
+                    "==>", "->>", "=>>", "<<", ">>", "<=", ">=", "<>",
+                    "=~", "~~", ":::", "::", "..", "<->", "<--", "=:")
+
             and not separador.isspace()
         )
         or _parece_credencial(valor)
@@ -583,8 +607,8 @@ def contar_padroes(texto: str) -> dict[str, int]:
         ("authorization", valor)
         for valor in re.findall(
             r"(?i)\bauthorization\s*:\s*"
-            r"(?:apikey|api[-_]key|x-?api-?key|key|hmac|oauth|ssws"
-            r"|bot|client|digest)"
+            r"(?:apikey|api[-_]key|x-?api-?key|key|hmac|oauth2?|ssws"
+            r"|bot|client|digest|auth|ntlm|saml|jwt|private|basic)"
             r"\s*[:=]?\s*(?:response\s*=\s*)?(\S+)",
             texto,
         )
@@ -607,7 +631,23 @@ def contar_padroes(texto: str) -> dict[str, int]:
         )
     ]
     atribuicoes += re.findall(
-        r"[?&]([A-Za-z][A-Za-z0-9_.-]*)=([^\s&#\"']+)", texto
+        r"[?&#;]([A-Za-z][A-Za-z0-9_.-]*)=([^\s&#\"']+)", texto
+    )
+    # Fallback por indice/ternario e a mesma atribuicao
+    # (config['api_key'] or "valor", getenv(...) if x else "valor",
+    # System.getenv(...) ?: "valor"; revisor 06:50).
+    atribuicoes += re.findall(
+        r"(?i)\[\s*[\"']([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\]"
+        r"\s*(?:\|\||\?\?|\bor\b)\s*"
+        r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+        texto,
+    )
+    atribuicoes += re.findall(
+        r"(?i)(?:getenv|environ\.get)\(\s*[\"']"
+        r"([A-Za-z][A-Za-z0-9_.-]*)[\"']\s*\)"
+        r"\s*(?:if\s+[^\n]*?\belse\b|\?:)\s*"
+        r"(\"[^\"]*\"|'[^']*'|`[^`]*`)",
+        texto,
     )
     # ''.join([...]) e concatenacao do mesmo valor (revisor 06:05).
     atribuicoes += re.findall(

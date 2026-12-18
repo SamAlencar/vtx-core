@@ -921,3 +921,98 @@ class TestRevisaoTerceiroEndurecimento(unittest.TestCase):
                     any(contagens[p] for p in auditor.PADROES_ACHADO),
                     texto[:40],
                 )
+
+    def test_variantes_operador_esquema_chave_revisor_766e(self) -> None:
+        # Revisor corretor (rodada 06:50): variantes do mesmo
+        # mecanismo reproduzidas na HEAD 0fcd27fa e fechadas no
+        # mesmo auditor; placeholder instrucional nao sobrebloqueia.
+        valor = "valor-sintetico-123456"
+        for texto in [
+            f"api_key <=> {valor}",
+            f"api_key <==> {valor}",
+            f"api_key =: {valor}",
+            f"api_key ->> {valor}",
+            f"api_key =>> {valor}",
+            f"api_key >> {valor}",
+            f"api_key << {valor}",
+            f"api_key <= {valor}",
+            f"api_key >= {valor}",
+            f"api_key <> {valor}",
+            f"api_key !== {valor}",
+            f"api_key =~ {valor}",
+            f"api_key ~~ {valor}",
+            f"api_key ::: {valor}",
+            f"api_key :: {valor}",
+            f"api_key .. {valor}",
+            f"api_key <-> {valor}",
+            f"api_key ==> {valor}",
+            f"api_key <-- {valor}",
+            f"Authorization: Auth {valor}",
+            f"Authorization: NTLM {valor}",
+            f"Authorization: SAML {valor}",
+            f"Authorization: JWT {valor}",
+            f"Authorization: OAuth2 {valor}",
+            f"Authorization: Private {valor}",
+            f"Authorization: Basic {valor}",
+            f"license_key = {valor}",
+            f"service_key = {valor}",
+            f"account_key = {valor}",
+            f"storage_key = {valor}",
+            f"shared_key = {valor}",
+            f"app_key = {valor}",
+            f"decryption_key = {valor}",
+            f"licenseKey = {valor}",
+            f"pin = {valor}",
+            f"otp = {valor}",
+            f"totp = {valor}",
+            f"auth_code = {valor}",
+            f"verification_code = {valor}",
+            f"access_code = {valor}",
+            f"mfa_code = {valor}",
+            f"https://exemplo.invalid/cb;api_key={valor}",
+            f"https://exemplo.invalid/cb#api_key={valor}",
+            f"config['api_key'] or '{valor}'",
+            f"os.getenv('API_KEY') if True else '{valor}'",
+            f"System.getenv('API_KEY') ?: '{valor}'",
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            self.assertEqual(
+                contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+            )
+        for texto in [
+            'api_key = "enter-your-token"',
+            'api_key = "paste-your-token-here"',
+            'api_key = "add-your-api-key"',
+            'api_key = "fill-in-your-token"',
+            'api_key = "type-your-password"',
+            'api_key = "put-your-token-here"',
+            'api_key = "set-your-api-key"',
+            'api_key = "configure-your-token"',
+            'api_key = "inserir-token-aqui"',
+            'api_key = "defina-seu-token"',
+            'api_key = "configure-seu-token"',
+            'api_key = "token-aqui"',
+            'api_key = "digite-aqui"',
+            'api_key = "preencha-aqui"',
+            'api_key = "informe-aqui"',
+            'api_key = "substitua-aqui"',
+            'api_key = "replace-here"',
+            'api_key = "change-here"',
+            "api_key >> descricao do campo",
+            "api_key <=> descricao",
+            "Authorization: JWT mecanismo descrito",
+            "Authorization: NTLM mecanismo descrito",
+            f"public_key = {valor}",
+            f"primary_key = {valor}",
+            f'api_key = "enter-{valor}-here"',
+        ]:
+            contagens = auditor.contar_padroes(texto)
+            if "enter-valor" in texto:
+                self.assertEqual(
+                    contagens["atribuicao_nao_mascarada"], 1, texto[:40]
+                )
+            else:
+                self.assertFalse(
+                    any(contagens[p] for p in auditor.PADROES_ACHADO),
+                    texto[:40],
+                )

@@ -189,3 +189,56 @@ template novo, lacuna procurada e não achada além das variantes
 fechadas. Gitleaks não enfraquecido, nenhum ignore adicionado,
 nenhum valor impresso. Parcial nomeada e os quatro bloqueios do
 dono Samuel inalterados; nenhuma A2 executada.
+
+## Revisão corretora — rodada watchdog das 06:50
+
+Sobre a HEAD `0fcd27fa7c71718297c13060143848d0fc4c1194` (CI integral
+22/22 verde reconferido; 4 comentários e 0 reviews — pareceres e
+veredito técnico 7836375275 do revisor dedicado sobre HEADs antigas
+favoráveis como parcial nomeada com integração bloqueada até
+sincronizar, e encaminhamento operacional 7836659167, reconciliados
+sem duplicar veredito; revisor anterior sincronizou/corrigiu nessa
+HEAD e interrompeu antes de veredito/merge). A `main` avançou para
+`5b9dd48a0e9ee3dec20007f214d07475d59827f4` (merge do PR #757);
+sincronização em união sem reversão sobre essa main (mestre só a
+linha VTX-302, diário uma entrada `em andamento` ao lado da VTX-097,
+INDEX com a evidência, frequência em união com ids únicos, arquivos
+da main pós-#757 sem reversão, ROADMAP fora do diff/paridade no gate
+`qualidade`). Varredura limitada de variantes do mesmo mecanismo, só
+com sintético, reproduziu escapes e fechou no mesmo auditor:
+operadores de comparação/atribuição composta (`<=>`/`<==>`/`=:`/
+`->>`/`=>>`/`>>`/`<<`/`<=`/`>=`/`<>`/`!==`/`=~`/`~~`/`:::`/`::`/
+`..`/`<->`/`==>`/`<--`, fracos exigindo valor que parece
+credencial), esquemas `Authorization: Auth/NTLM/SAML/JWT/OAuth2/
+Private/Basic` com valor fora do alfabeto base64, qualificadores de
+chave `license/service/account/storage/shared/app/decryption` e
+afins (`license_key`, `licenseKey`), `pin`/`otp`/`totp` e código de
+autenticação (`auth_code`/`verification_code`/`access_code`/
+`mfa_code`), parâmetro de URL com `;`/`#` e fallback literal por
+índice/ternário (`config['api_key'] or "valor"`,
+`getenv(...) if ... else "valor"`, `System.getenv(...) ?:
+"valor"`). Sobrebloqueios corrigidos sem afrouxar: placeholder
+instrucional `enter-your-token`, `paste-your-token-here`,
+`add-your-api-key`, `fill-in-your-token`, `type-your-password`,
+`put-your-token-here`, `set-your-api-key`, `configure-your-token`,
+`inserir-token-aqui`, `defina-seu-token`, `configure-seu-token`,
+`token-aqui`, `digite-aqui`, `preencha-aqui`, `informe-aqui`,
+`substitua-aqui`, `replace-here` e `change-here`; prosa com
+operador, esquema descrito, `public_key`/`primary_key` seguem sem
+achado, e marca placeholder embutida em valor maior continua
+achado. Regressão nova
+`test_variantes_operador_esquema_chave_revisor_766e` (47 positivos,
+25 negativos); suíte do arquivo local em árvore simulada: 36/36
+verde. Ruff indisponível localmente (declarado); lint no CI integral
+da HEAD final. Follow-up nomeado fora da HEAD final: símbolo
+ambíguo isolado como separador (`#`/`@`/`$`/`%`/`^`/`&`/`*`/`+`/
+`/`/`?`/`!`/`<`/`>`/`||`/`&&`/`??`/`?:`), chave `pass` sozinha e
+valor em segmento de caminho (`/api_key/valor`) seguem sem contagem
+por risco de sobrebloquear prosa/URL comum — reavaliar se a
+superfície mudar. Declaração de reuso: mesmo auditor e mesmo arquivo
+de testes reaproveitados e úteis, evidência/mestre/diário/INDEX/
+frequência reaproveitados, ROADMAP só consultado; nenhuma skill ou
+template novo, lacuna procurada e não achada além das variantes
+fechadas. Gitleaks não enfraquecido, nenhum ignore adicionado,
+nenhum valor impresso. Parcial nomeada e os quatro bloqueios do dono
+Samuel inalterados; nenhuma A2 executada.
