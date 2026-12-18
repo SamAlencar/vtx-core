@@ -1,0 +1,136 @@
+# VTX-300 — lote 71: grafias e formatos que escondiam dado sensível (2026-12-17)
+
+Base: `387cbe70940150247e211fa2016f96f30c6dc52e` (main reverificada
+pela API ao despachar; PR 737 lote 70 já mesclado, PRs abertos
+733 VTX-081, 735 VTX-154 e 742 VTX-251, áreas disjuntas não
+tocadas). A main avançou durante a produção para `0cad30e9`:
+mestre, diário, INDEX e frequência ressincronizados em união sem
+reversão sobre ela antes do push (266 registros de frequência, ids
+únicos); validador, teste, catálogo, recursos e ROADMAP idênticos
+nas duas bases. Produtor não revisa nem mescla o próprio PR.
+
+## Reverificação dos bloqueados (contagem na main atual)
+
+Sem mudança desde o lote 70: **144 registros, 134 completos,
+10 pendentes, 0 sem registro** e 75 recursos. Os 10 bloqueados
+seguem intactos:
+
+- Seis exclusões de escopo da matriz do lote 36, mantidas fora pela
+  decisão A2-2026-003: `versionamento-ifc.md` (VTX-151),
+  `funcoes-de-dominio.md` (VTX-146), `graphify.md`,
+  `piloto-trail-code.md`, `plataforma-acompanhamento.md` e
+  `competencias-especializadas.md`. Dono do desbloqueio: Samuel
+  (revogar a exclusão).
+- Registros de tarefas não concluídas: backup e restauração
+  (VTX-251), sandbox de código (VTX-147), contas de serviço
+  (VTX-292) e golden paths (VTX-285), todas `em andamento` no
+  mestre. Dono do desbloqueio: cada tarefa fechar com evidência
+  verificável.
+
+Nenhuma promoção, atribuição de maturidade, proprietário ou revisão
+foi inferida; A2-2026-003 não foi executada. O restante executável
+real estava no instrumento do aceite de metadados/descoberta.
+
+## Lacunas reproduzidas (só sintético)
+
+Sondagem adversarial sobre `scripts/validar_catalogo.py` da base,
+só com valores sintéticos montados em tempo de execução. Variantes
+dos mecanismos dos lotes 67/69/70 ainda escapavam só pela grafia ou
+pelo formato:
+
+1. Identificador válido agrupado com separador fora da lista do
+   lote 70 (asterisco, cerquilha, til, igual, barra invertida,
+   aspas, parênteses), com agrupamento alternativo, dígito a
+   dígito ou em notação científica textual passava.
+2. Cartão com Luhn válido agrupado/contínuo e telefone brasileiro
+   formatado (DDD entre parênteses ou código do país) passavam:
+   dado pessoal/financeiro fora dos padrões nomeados.
+3. Campo de credencial sinônimo ou composto aninhado
+   (`encryption_key`, `chave_acesso`, `pwd`, `passphrase`, `jwt`,
+   `session_id`), com sufixo numérico (`token2`) ou em largura
+   cheia passava com valor opaco.
+4. Atribuição com sinônimo (`pwd=`, `passphrase=`, `auth=`,
+   `chave=`), código numérico (`pin=`/`otp=`), token sem separador
+   de atribuição ou entre parênteses, segredo em query com nome
+   genérico (`?key=`, `?signature=`) e webhook genérico com
+   segmento opaco no caminho passavam.
+5. Formato conhecido de provedor sem atribuição (Stripe live,
+   `whsec_`, GitLab, Hugging Face, npm, SendGrid, Google OAuth)
+   passava.
+6. E-mail ofuscado com chaves (`{at}`/`{dot}`), `[arroba]`,
+   palavra `at`/`dot`, ponto ideográfico ou underscore no domínio
+   passava.
+
+## Correção (fail-closed, mesmo validador)
+
+- `_contem_documento`: acumula grupos de dígitos vizinhos
+  separados só por pontuação/espaço curto e confere cada total de
+  11 (CPF), 14 (CNPJ) ou 15/16 (cartão, Luhn) dígitos, mais a
+  notação científica textual; o dígito verificador/Luhn segue
+  sendo o portão.
+- `_campo_credencial`: sinônimos/compostos novos, nome em NFKC
+  (largura cheia e letra matemática) e sufixo numérico ignorado;
+  `pin` de versão fixada dos recursos vigentes, `public_key`,
+  `palavra_chave`, `chave_primaria`, `token_count` e `autenticacao`
+  passam.
+- Padrões ampliados: atribuição com sinônimo, `pin`/`otp`
+  numérico, token sem separador com valor opaco misto longo ou
+  entre parênteses, query genérica, webhook genérico com segmento
+  opaco misto, telefone brasileiro formatado e formatos conhecidos
+  de provedor. `auth`/`chave`/`pass` só com valor opaco misto:
+  `auth: obrigatorio`, `chave: primaria` e `pass: aprovado`
+  passam.
+- E-mail com `{at}`/`{dot}`/`[arroba]`, palavra `at`/`dot`, ponto
+  ideográfico traduzido na detecção e underscore no domínio.
+- Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa sobre
+  token/senha no cofre, webhook sem segmento opaco e número comum
+  passam. Nenhum registro do catálogo ou dos recursos foi
+  alterado: o validador endurecido aprova o vigente (144/134/10/0,
+  75 recursos, zero achados na varredura de todos os valores
+  vigentes; a primeira sondagem recusava o campo `pin` legítimo
+  dos recursos e ele foi preservado).
+
+## Evidência e testes
+
+- Regressão sintética em `tests/test_catalogo_coringa.py`
+  (`test_grafias_e_formatos_que_escondiam_dado_sensivel_recusados`),
+  identificador e segredos montados em tempo de execução, achado
+  sem ecoar valor.
+- Local: 4/4 testes do recorte (autorreferente do lote 68, inteiro
+  aninhado do lote 69, grafias do lote 70 e grafias/formatos do
+  lote 71); varredura do catálogo/recursos vigentes sem achado
+  novo; ROADMAP pelo gerador oficial em árvore simulada idêntico
+  ao versionado (37 pendentes, VTX-300 listada uma vez, sem diff).
+  Ruff indisponível local (declarado); suíte completa e ruff no CI
+  desta HEAD.
+- Contagens antes e depois idênticas: 144 registros, 134
+  completos, 10 pendentes, 0 sem registro.
+
+## Declaração de reuso
+
+Reaproveitados sem duplicar: o validador
+`scripts/validar_catalogo.py`, sua conferência de dígito verificador
+e padrões sensíveis (lote 67), a varredura iterativa por identidade
+(lote 68), a conferência de número aninhado (lote 69) e as grafias
+do lote 70; `tests/test_catalogo_coringa.py` como suíte coringa
+existente; a evidência do lote 70 como fonte da lista de
+bloqueados; `knowledge/INDEX.md`, o gerador oficial de ROADMAP e o
+registro de frequência da VTX-076. Nenhum validador paralelo,
+documento, script ou template novo além deste arquivo de evidência.
+Lacuna procurada e não reaproveitada: nenhum padrão de cartão,
+telefone ou formato de provedor existia no validador; foram
+acrescentados ao mesmo instrumento, sem módulo novo.
+
+## Limites e pendência nomeada
+
+- VTX-300 segue **parcial/em andamento**: restam os 10 bloqueados
+  acima, até as exclusões serem revogadas por Samuel ou as tarefas
+  donas (VTX-251, VTX-147, VTX-292, VTX-285) fecharem com
+  evidência.
+- O endurecimento não promove registro, não infere metadado e não
+  declara maturidade de documento algum.
+- Sem A2 executada, custo, publicação, segredo, dado real/pessoal
+  ou mudança administrativa. ROADMAP somente pelo gerador oficial
+  `scripts/gerar_roadmap.py`; neste lote status, título e
+  entregável da VTX-300 não mudam, sem diff e com paridade a
+  conferir no gate de qualidade.
