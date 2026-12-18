@@ -50,3 +50,25 @@ novas no teste contratual; declaração de reuso acima vale também
 para esta correção (mesmo validador, teste, contrato, mestre, diário
 e frequência; pacote local retido do produtor subagente conferido
 nas variantes, sem duplicar PR).
+
+## Continuidade da revisão (rodada das 09:50)
+
+Revisor anterior interrompido por timeout após corrigir, sem
+veredito/merge. HEAD reconfirmada com CI vermelho só no gate
+`qualidade`/`ci-required` (gitleaks cross-branch, 3 falsos
+positivos sintéticos de outros PRs) e branch atrás da main
+pós-#773. Ressincronização em união sem reversão sobre a main
+31f72f4455770d6916d18222c3cd0d959c81523e (merge do PR #773, com
+`.gitleaksignore` para os falsos positivos sintéticos),
+preservando os arquivos desse PR, mestre só a linha VTX-162,
+diário uma entrada `aguardando` e frequência em união com ids
+únicos. Sondagem limitada adicional do mesmo mecanismo, só com
+sintético (palavra com hífen, palavras distintas por fronteira,
+reagrupamento em dois grupos de qualquer tamanho, mistura com
+símbolo espaçado, telefone/cartão com palavra), sem escape novo
+dentro do escopo nomeado e sem sobrebloqueio novo de
+dimensão/faixa/medida/prosa/data/versão; limites pré-existentes
+na main (faixa com letra solta a/e, CEP com palavra em fronteira
+única ambígua com medida) ficam como follow-up nomeado, fora
+deste pacote. Declaração de reuso acima vale também para esta
+continuidade.
