@@ -561,3 +561,57 @@ nomeada, etiqueta `precisa do Samuel`; receitas
 VTX-078/079/080 somente após a coleta da VTX-076, até
 2027-01-13. Somente sintético; sem A2/custo/publicação/
 segredo/dado real ou pessoal/mudança administrativa.
+
+Redespacho da revisão corretora independente do PR #788
+(rodada watchdog das 12:05 de 2026-12-18): HEAD despachada
+`8c4602d47b7347e13aa2ec163e6b2b11bdf50c84` sobre a main
+`0d93ed63bf34bf7c682987662507b2fdebb7cd93` (merge do PR
+#794), CI integral 22/22 verde nessa HEAD, etiqueta
+`precisa do Samuel` mantida, 1 comentário e 1 review
+anteriores reconciliados sem duplicar veredito (veredito na
+HEAD `5f38407944ee29180cf00283e8016cd0047cf301`, supersedido
+pelas ressincronizações e pela correção da rodada das 11:35,
+e review pendente de sincronização na HEAD do produtor).
+A main avançou com o merge do PR #795
+(`57c767d69037b43953cd369a0a86d49d6e46835f`); sincronização
+em união sem reversão sobre essa main, preservando arquivos
+e modos, mestre só a nota da VTX-081, diário uma entrada
+`aguardando`, frequência em união com ids únicos e ROADMAP
+fora do diff, com paridade pelo gate de qualidade
+(status/título/entregável inalterados).
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu escapes da HEAD despachada e fechou no
+mesmo validador fail-closed: forma prefixada das palavras de
+destino (`schema:mainEntity`/`citation`/`media`/`thumbnail`/
+`photo`/`screenshot`/`mentions`/`archivedAt`/`encoding`,
+`foaf:thumbnail`/`img`, inclusive em `<data>`), relação de
+destino sem prefixo (`partOfSeries`/`memberOf`/`inAlbum`/
+`conformsTo`/`replaces`/`requires`/`references`/
+`isReplacedBy`), nome de destino (`webhook`/`callback`/
+`redirect`/`endpoint`/`destination`), RDFa `rel`/`rev` com
+`content`, `http-equiv` `Reporting-Endpoints`, instrução de
+processamento com atributo de destino restante
+(`destination`/`endpoint`/`resource`/`data`/`action`/
+`manifest`/`srcset`/`ping`) e SMIL com namespace
+(`svg:animate`, `x:set`) ou mirando `srcset`, sem
+sobreloquear `schema:name`/`description`, `dc:title`,
+`rel="author"`, SMIL de opacidade com namespace, instrução
+de processamento sem destino, `participant` nem
+`department`. Regressões sintéticas novas (39
+recusadas, 8 controles aceitos); teste de
+regressões local em árvore simulada ok, `py_compile`/YAML
+ok, ruff indisponível local declarado — lint e suíte
+completa no CI na HEAD final exata.
+
+Declaração de reuso deste redespacho: reaproveitados
+`tests/test_vtx081_skills_arsenal.py`, esta evidência,
+`backlog/projeto.yaml`, `backlog/2026-12-18.yaml` e
+`registro/frequencia-acesso/2026-12.jsonl` com seu esquema;
+nenhuma skill, script ou template novo, e a lacuna segue a
+pendência nomeada. Frequência deste revisor registrada em
+união, ids únicos. VTX-081 permanece `aguardando`/parcial
+nomeada, etiqueta `precisa do Samuel`; receitas
+VTX-078/079/080 somente após a coleta da VTX-076, até
+2027-01-13. Somente sintético; sem A2/custo/publicação/
+segredo/dado real ou pessoal/mudança administrativa.
