@@ -1225,6 +1225,25 @@ tarefas:
       — nada executado. Sem A2 executada/custo/conta/publicação/
       segredo/dado real ou pessoal/mudança administrativa; só
       sintético.
+      Follow-up do produtor em 2026-12-18, parcial nomeada e em andamento
+      preservado, somente sintético: variantes residuais de identidade
+      em vigor/habilitada/operacionalizada, identidade multiagente/pool
+      ou cofre único, ratificação/aprovação ex post ou subsequente e
+      auditoria/observabilidade/logs sob demanda ou não mandatórios
+      reproduzidas e adicionadas ao mesmo contrato fail-closed; 20
+      mutações contraditórias e 12 controles legítimos adicionados.
+      Execução local não realizada: rota sem clone, operação somente pelo
+      conector GitHub; sem alegar testes/py_compile/lint locais. CI deve
+      executar unittest, lint-python e qualidade na HEAD exata. Evidência
+      e INDEX atualizados; frequência do produtor registrada em união,
+      ids únicos. ROADMAP fora do diff, status/título/entregável
+      inalterados, paridade pelo gate qualidade. Declaração de reuso:
+      mesmo normalizador, varredura por cláusula, guia, testes, evidência,
+      mestre/diário, INDEX e registro de frequência; nenhum parser paralelo
+      ou dependência nova. Pendência nomeada inalterada, dono Samuel: A2
+      para ferramenta concreta e provisionamento/teste autorizado com
+      evidência sanitizada. Sem A2, conta, autenticação, custo, publicação,
+      segredo, dado real/pessoal ou mudança administrativa; só sintético.
   - id: VTX-097
     titulo: "Plataforma: incluir projetos de cliente e outros repositórios"
     area: "Plataforma interna"
