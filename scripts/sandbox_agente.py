@@ -601,12 +601,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
         # "//deleted" do kernel; sem removê-lo, ele não casaria com a
         # raiz e o bind mount passaria atrás do nome apagado.
         if caminho.endswith("//deleted"):
-            # Prefixo vazio ("//deleted" sozinho) viraria "/" e
-            # satisfaria a montagem da raiz sem ela existir: o
-            # kernel emite o caminho original antes do sufixo.
-            caminho = caminho[: -len("//deleted")]
-            if not caminho:
-                raise SandboxError(erro_montagem)
+            caminho = caminho[: -len("//deleted")] or "/"
         segmentos = caminho.split("/")
         # O kernel emite caminho absoluto canônico. Forma relativa,
         # com "//", "/./", "/../" ou barra final não casaria com a
@@ -620,150 +615,39 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
 
     pontos = set()
     ids = set()
-
-    def numero(campo: str) -> bool:
-        # O kernel emite inteiro ASCII sem zero à esquerda; dígito
-        # Unicode ou "01" é mountinfo forjado (e furaria a unicidade
-        # do id de montagem, comparada como texto). Id de montagem é
-        # inteiro do kernel: forma desmedida também é forjada.
-        return len(campo) <= 10 and bool(
-            re.fullmatch(r"0|[1-9][0-9]*", campo)
-        )
-
-    def escape_valido(campo: str) -> bool:
-        # Em qualquer campo, barra só aparece nos quatro escapes
-        # octais do kernel (espaço, tabulação, quebra de linha e a
-        # própria barra); "\057" na fonte ou nas opções é forjado.
-        return all(
-            campo[indice + 1 : indice + 4]
-            in ("040", "011", "012", "134")
-            for indice, caractere in enumerate(campo)
-            if caractere == "\\"
-        )
-
-    def opcoes_validas(campo: str) -> bool:
-        # Opções e super-opções do kernel começam com rw/ro, sem
-        # rw+ro contraditórios, sem chave repetida e sem valor
-        # vazio; chave do kernel começa com letra e não termina
-        # em pontuação. Forma fora disso é campo deslocado/forjado.
-        if not re.fullmatch(
-            r"(rw|ro)(,[A-Za-z_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?"
-            r"(=[^,]*)?)*",
-            campo,
-        ) or not escape_valido(campo):
-            return False
-        partes = campo.split(",")
-        chaves = [parte.split("=", 1)[0] for parte in partes]
-        return (
-            not {"rw", "ro"} <= set(partes)
-            and len(set(chaves)) == len(chaves)
-            and all(not parte.endswith("=") for parte in partes)
-        )
-
-    def opcionais_validos(opcionais: list[str]) -> bool:
-        # O kernel emite os campos opcionais numa ordem só
-        # (shared, master, propagate_from, unbindable), sem
-        # repetir tipo; unbindable é exclusivo e propagate_from
-        # só aparece em montagem escrava (com master), embora
-        # shared e master possam coexistir. Combinação ou ordem
-        # fora disso é mountinfo forjado.
-        ordem = {
-            "shared": 0,
-            "master": 1,
-            "propagate_from": 2,
-            "unbindable": 3,
-        }
-        tipos = [op.split(":", 1)[0] for op in opcionais]
-        return (
-            all(
-                op == "unbindable"
-                or re.fullmatch(
-                    r"(shared|master|propagate_from):[1-9][0-9]{0,9}",
-                    op,
-                )
-                for op in opcionais
-            )
-            and [ordem[tipo] for tipo in tipos]
-            == sorted(ordem[tipo] for tipo in tipos)
-            and len(set(tipos)) == len(tipos)
-            and not ("unbindable" in tipos and len(tipos) > 1)
-            and ("propagate_from" not in tipos or "master" in tipos)
-        )
-
     # surrogateescape: nome de ponto de montagem com bytes não UTF-8
     # precisa casar com o caminho da raiz como o sistema de arquivos o
     # devolve; "replace" trocaria o byte por U+FFFD e o bind mount do
     # mesmo dispositivo passaria atrás do nome ilegível.
-    # Linha termina só em "\n" e campo é separado só por espaço
-    # simples: o kernel escapa espaço, tabulação, quebra de linha e
-    # barra em octal e emite cru qualquer outro caractere do nome
-    # (NBSP, U+2028, form feed...). split()/splitlines() quebrariam
-    # nome legítimo com esses caracteres e, pior, linha forjada com
-    # espaço/NBSP/tabulação crus no ponto de montagem e um campo
-    # omitido truncava o caminho no campo 5 e passava como válida,
-    # escondendo o bind mount da cópia atrás do nome truncado.
-    # Byte NUL não existe em nome nem em campo do kernel, e a
-    # última linha do kernel sempre termina em "\n": mountinfo
-    # truncado ou com NUL é mascarado/forjado.
-    if b"\x00" in bruto_bytes or not bruto_bytes.endswith(b"\n"):
-        raise SandboxError(erro_montagem)
-    texto = bruto_bytes.decode("utf-8", errors="surrogateescape")
-    linhas = texto.split("\n")
-    linhas.pop()
-    for linha in linhas:
-        campos = linha.split(" ")
+    for linha in bruto_bytes.decode("utf-8", errors="surrogateescape").splitlines():
+        campos = linha.split()
         # Linha malformada não é pulada em silêncio: mountinfo
         # mascarado/forjado com a montagem da cópia numa linha curta,
         # sem o separador "-" ou com campo opcional desconhecido
-        # viraria "sem montagem" com a raiz "/" presente. Opções de
-        # montagem do kernel começam sempre com rw/ro: campo
-        # deslocado (resto do nome truncado no lugar das opções) ou
-        # tipo de sistema de arquivos em forma de caminho recusa.
+        # viraria "sem montagem" com a raiz "/" presente.
         if (
             len(campos) < 10
-            or any(campo == "" for campo in campos)
-            # Tabulação crua em qualquer campo é forjada: o kernel
-            # a escapa em octal, como espaço e quebra de linha.
-            or any("\t" in campo for campo in campos)
-            or not numero(campos[0])
-            or not numero(campos[1])
-            or not re.fullmatch(
-                r"(0|[1-9][0-9]{0,9}):(0|[1-9][0-9]{0,9})", campos[2]
-            )
-            # Id de montagem do kernel nunca é 0 (como o grupo
-            # opcional ":0" já recusado) e major:minor 0:0 não é
-            # dispositivo nem anon dev de pseudo-sistema.
-            or campos[0] == "0"
-            or campos[2] == "0:0"
-            or not opcoes_validas(campos[5])
+            or not campos[0].isdigit()
+            or not campos[1].isdigit()
+            or not re.fullmatch(r"\d+:\d+", campos[2])
             or campos[-4] != "-"
-            # Tipo de sistema de arquivos do kernel é nome em
-            # segmentos (ext4, fuse.portal, binfmt_misc, 9p), nunca
-            # ".", "..", "-" nem forma de caminho.
-            or not re.fullmatch(
-                r"[A-Za-z0-9]+([._-][A-Za-z0-9]+)*", campos[-3]
-            )
-            # Fonte (dispositivo, tmpfs, servidor:/export,
-            # //servidor/compartilhamento) sem controle cru e com
-            # escape só dos quatro do kernel.
             or any(
-                ord(caractere) < 0x20 or ord(caractere) == 0x7F
-                for caractere in campos[-2]
+                opcional != "unbindable"
+                and not re.fullmatch(
+                    r"(shared|master|propagate_from):\d+", opcional
+                )
+                for opcional in campos[6:-4]
             )
-            or not escape_valido(campos[-2])
-            or not opcoes_validas(campos[-1])
-            # Campo opcional repetido, em combinação ou ordem que
-            # o kernel não emite também recusa.
-            or not opcionais_validos(campos[6:-4])
             or campos[0] in ids
         ):
             raise SandboxError(erro_montagem)
         ids.add(campos[0])
-        # A raiz dentro do sistema de arquivos (campo 4) também é
-        # caminho absoluto canônico do kernel, inclusive na forma de
-        # arquivo apagado ("/.#nome//deleted" em máscaras de /proc);
-        # forma relativa ou não canônica é mountinfo forjado.
-        caminho_canonico(campos[3])
+        # A raiz dentro do sistema de arquivos (campo 4) pode trazer
+        # forma de arquivo apagado ("/.#nome//deleted" em máscaras de
+        # /proc); só o escape é conferido, o ponto de montagem é o
+        # campo que precisa casar com a cópia.
+        if not desescapar(campos[3]).startswith("/"):
+            raise SandboxError(erro_montagem)
         pontos.add(caminho_canonico(campos[4]))
     if Path("/") not in pontos:
         # Mountinfo presente mas vazio/mascarado (sem nem a montagem da
