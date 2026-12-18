@@ -147,7 +147,21 @@ NOTA_SENSIVEL = re.compile(
     r"|full[\s_-]?name|first[\s_-]?name|last[\s_-]?name|sobrenome"
     r"|nome[\s_-]?da[\s_-]?mae|estado[\s_-]?civil|ctps"
     r"|cartao[\s_-]?sus|bank[\s_-]?account|account[\s_-]?number"
-    r"|routing[\s_-]?number|swift[\s_-]?code)"
+    r"|routing[\s_-]?number|swift[\s_-]?code"
+    r"|(?:db|database|redis|mongo|mysql|postgres)[\s_-]?(?:host|hostname|port)"
+    r"|c[oó]digo[\s_-]?(?:acesso|seguranca)|chave[\s_-]?acesso"
+    r"|certificado[\s_-]?digital|assinatura[\s_-]?digital"
+    r"|token[\s_-]?acesso|imei|imsi|ipv4|ipv6"
+    r"|host[\s_-]?name|domain[\s_-]?name|subdomain"
+    r"|(?:link[\s_-]?acesso|convite[\s_-]?link|reset[\s_-]?link"
+    r"|magic[\s_-]?link|verification[\s_-]?link"
+    r"|download[\s_-]?link|public[\s_-]?link|private[\s_-]?link)"
+    r"|(?:cliente|empresa|organizacao|grupo|equipe|member|employee"
+    r"|patient|doctor|student|teacher|order|invoice|payment"
+    r"|transaction|device|installation|visitor|tracking|campaign"
+    r"|channel|message|chat|thread|ticket|issue|document|record"
+    r"|file|folder|product|asset|resource|service|event|job|task"
+    r"|workflow|pipeline|request|trace|correlation)[\s_-]id)"
     r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
     r"|(?:c[oó]digo|code)(?:\s*[:=]\s*\d[\d\s-]{3,}\d"
     r"|\s+\d{6}|\s+\d{3}[\s-]\d{3})\b"
@@ -202,6 +216,10 @@ NOTA_SENSIVEL = re.compile(
     r"|tigergraph|daytime|echo|chargen)://\S"
     r"|(?:ms-word|ms-excel|ms-powerpoint|ms-outlook|ms-teams"
     r"|bitcoin-cash):\S"
+    r"|(?:pinterest|snapchat|zoom|teams|imessage|messenger|wechat"
+    r"|qq|kakao|bitbucket|gitlab|github|gist|sourcegraph|jira"
+    r"|confluence|trello|asana|monday|clickup|airtable|miro|canva"
+    r"|dropbox|box|drive|onedrive|icloud)://\S"
     # Domínio com ponto espaçado dos dois lados; exigir os dois espaços
     # não sobrebloqueia fim de frase ("documentação. Com destino...").
     r"|\b[\w-]+(?:\.|\s+\.\s+)(?:com|net|org|io|dev|invalid|br|xyz|app"
@@ -267,7 +285,13 @@ NOTA_SENSIVEL = re.compile(
     r"|az|kz|uz|by|lu|mt|cy|is|li|mc|ad|sm|va|gi|je|gg|im|fo|gl"
     r"|ky|bm|bs|bb|jm|tt|do|pr|pa|cr|gt|hn|ni|sv|cu"
     r"|wtf|ing|meme|esq|box|bot|car|scot|wales|cymru|koeln"
-    r"|tienda|viajes|vuelos|ltda|sarl|inc|xxx|eat|new)"
+    r"|tienda|viajes|vuelos|ltda|sarl|inc|xxx|eat|new"
+    r"|ao|bf|bj|bw|cd|cg|ci|cm|cv|dj|dz|er|et|ga|gh|gm|gn|gq|gw"
+    r"|km|lr|ls|ly|mg|mr|mu|mw|mz|na|ne|rw|sc|sd|sl|sn|ss|st|sz"
+    r"|td|tg|tn|tz|ug|zm|zw|af|bd|bh|bn|bt|fm|iq|ir|kh|kp|la|lk"
+    r"|mm|mn|mo|mv|np|ps|sy|tj|tm|ye|ax|sj|ag|aw|bz|dm|gd|gy|ht"
+    r"|kn|lc|ms|sr|sx|tc|vc|vg|vi|as|ck|fj|gu|ki|mh|mp|nc|nf|nr"
+    r"|nu|pf|pg|pw|sb|to|vu|ws|tk|aq|bv|hm|tf|um)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br|museum|info|biz|gov|edu)\b",
@@ -1548,6 +1572,240 @@ class TestVtx187Migracao(unittest.TestCase):
             "certificado sem valor na nota interna",
             "boleto sem numero na nota interna",
             "senha do documento interno sem valor",
+            "arquivo exemplo.so e exemplo.in revisados",
+            "dados exemplo.json e exemplo.yaml revisados",
+            "documentacao interna aguardando destino privado",
+        ):
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            self._assert_esquema_exato(alterado)
+
+    def test_followup_pos_802_rejeita_variantes_restantes(self):
+        # Follow-up do produtor pós-#802 (rodada watchdog
+        # 12:35), só sintético: esquemas sociais/de
+        # produtividade, ccTLDs restantes e palavras-chave
+        # de identificador/link/host com valor escapavam
+        # da main 26c864ac; fechados no mesmo contrato.
+        recusadas = (
+            "ver pinterest://exemplo depois",
+            "ver snapchat://exemplo depois",
+            "ver zoom://exemplo depois",
+            "ver teams://exemplo depois",
+            "ver imessage://exemplo depois",
+            "ver messenger://exemplo depois",
+            "ver wechat://exemplo depois",
+            "ver qq://exemplo depois",
+            "ver kakao://exemplo depois",
+            "ver bitbucket://exemplo depois",
+            "ver gitlab://exemplo depois",
+            "ver github://exemplo depois",
+            "ver gist://exemplo depois",
+            "ver sourcegraph://exemplo depois",
+            "ver jira://exemplo depois",
+            "ver confluence://exemplo depois",
+            "ver trello://exemplo depois",
+            "ver asana://exemplo depois",
+            "ver monday://exemplo depois",
+            "ver clickup://exemplo depois",
+            "ver airtable://exemplo depois",
+            "ver miro://exemplo depois",
+            "ver canva://exemplo depois",
+            "ver dropbox://exemplo depois",
+            "ver box://exemplo depois",
+            "ver drive://exemplo depois",
+            "ver onedrive://exemplo depois",
+            "ver icloud://exemplo depois",
+            "ver exemplo.ao depois",
+            "ver exemplo.bf depois",
+            "ver exemplo.bj depois",
+            "ver exemplo.bw depois",
+            "ver exemplo.cd depois",
+            "ver exemplo.cg depois",
+            "ver exemplo.ci depois",
+            "ver exemplo.cm depois",
+            "ver exemplo.cv depois",
+            "ver exemplo.dj depois",
+            "ver exemplo.dz depois",
+            "ver exemplo.er depois",
+            "ver exemplo.et depois",
+            "ver exemplo.ga depois",
+            "ver exemplo.gh depois",
+            "ver exemplo.gm depois",
+            "ver exemplo.gn depois",
+            "ver exemplo.gq depois",
+            "ver exemplo.gw depois",
+            "ver exemplo.km depois",
+            "ver exemplo.lr depois",
+            "ver exemplo.ls depois",
+            "ver exemplo.ly depois",
+            "ver exemplo.mg depois",
+            "ver exemplo.mr depois",
+            "ver exemplo.mu depois",
+            "ver exemplo.mw depois",
+            "ver exemplo.mz depois",
+            "ver exemplo.na depois",
+            "ver exemplo.ne depois",
+            "ver exemplo.rw depois",
+            "ver exemplo.sc depois",
+            "ver exemplo.sd depois",
+            "ver exemplo.sl depois",
+            "ver exemplo.sn depois",
+            "ver exemplo.ss depois",
+            "ver exemplo.st depois",
+            "ver exemplo.sz depois",
+            "ver exemplo.td depois",
+            "ver exemplo.tg depois",
+            "ver exemplo.tn depois",
+            "ver exemplo.tz depois",
+            "ver exemplo.ug depois",
+            "ver exemplo.zm depois",
+            "ver exemplo.zw depois",
+            "ver exemplo.af depois",
+            "ver exemplo.bd depois",
+            "ver exemplo.bh depois",
+            "ver exemplo.bn depois",
+            "ver exemplo.bt depois",
+            "ver exemplo.fm depois",
+            "ver exemplo.iq depois",
+            "ver exemplo.ir depois",
+            "ver exemplo.kh depois",
+            "ver exemplo.kp depois",
+            "ver exemplo.la depois",
+            "ver exemplo.lk depois",
+            "ver exemplo.mm depois",
+            "ver exemplo.mn depois",
+            "ver exemplo.mo depois",
+            "ver exemplo.mv depois",
+            "ver exemplo.np depois",
+            "ver exemplo.ps depois",
+            "ver exemplo.sy depois",
+            "ver exemplo.tj depois",
+            "ver exemplo.tm depois",
+            "ver exemplo.ye depois",
+            "ver exemplo.ax depois",
+            "ver exemplo.sj depois",
+            "ver exemplo.ag depois",
+            "ver exemplo.aw depois",
+            "ver exemplo.bz depois",
+            "ver exemplo.dm depois",
+            "ver exemplo.gd depois",
+            "ver exemplo.gy depois",
+            "ver exemplo.ht depois",
+            "ver exemplo.kn depois",
+            "ver exemplo.lc depois",
+            "ver exemplo.ms depois",
+            "ver exemplo.sr depois",
+            "ver exemplo.sx depois",
+            "ver exemplo.tc depois",
+            "ver exemplo.vc depois",
+            "ver exemplo.vg depois",
+            "ver exemplo.vi depois",
+            "ver exemplo.as depois",
+            "ver exemplo.ck depois",
+            "ver exemplo.fj depois",
+            "ver exemplo.gu depois",
+            "ver exemplo.ki depois",
+            "ver exemplo.mh depois",
+            "ver exemplo.mp depois",
+            "ver exemplo.nc depois",
+            "ver exemplo.nf depois",
+            "ver exemplo.nr depois",
+            "ver exemplo.nu depois",
+            "ver exemplo.pf depois",
+            "ver exemplo.pg depois",
+            "ver exemplo.pw depois",
+            "ver exemplo.sb depois",
+            "ver exemplo.to depois",
+            "ver exemplo.vu depois",
+            "ver exemplo.ws depois",
+            "ver exemplo.tk depois",
+            "ver exemplo.aq depois",
+            "ver exemplo.bv depois",
+            "ver exemplo.hm depois",
+            "ver exemplo.tf depois",
+            "ver exemplo.um depois",
+            "db_host: exemplo123",
+            "database_host: exemplo123",
+            "redis_port: exemplo123",
+            "codigo_acesso: exemplo123",
+            "codigo_seguranca: exemplo123",
+            "chave_acesso: exemplo123",
+            "certificado_digital: exemplo123",
+            "assinatura_digital: exemplo123",
+            "token_acesso: exemplo123",
+            "imei: exemplo123",
+            "imsi: exemplo123",
+            "ipv4: exemplo123",
+            "ipv6: exemplo123",
+            "host_name: exemplo123",
+            "domain_name: exemplo123",
+            "subdomain: exemplo123",
+            "link_acesso: exemplo123",
+            "convite_link: exemplo123",
+            "reset_link: exemplo123",
+            "magic_link: exemplo123",
+            "verification_link: exemplo123",
+            "download_link: exemplo123",
+            "public_link: exemplo123",
+            "private_link: exemplo123",
+            "cliente_id: exemplo123",
+            "empresa_id: exemplo123",
+            "organizacao_id: exemplo123",
+            "grupo_id: exemplo123",
+            "equipe_id: exemplo123",
+            "member_id: exemplo123",
+            "employee_id: exemplo123",
+            "patient_id: exemplo123",
+            "doctor_id: exemplo123",
+            "student_id: exemplo123",
+            "teacher_id: exemplo123",
+            "order_id: exemplo123",
+            "invoice_id: exemplo123",
+            "payment_id: exemplo123",
+            "transaction_id: exemplo123",
+            "device_id: exemplo123",
+            "installation_id: exemplo123",
+            "visitor_id: exemplo123",
+            "tracking_id: exemplo123",
+            "campaign_id: exemplo123",
+            "channel_id: exemplo123",
+            "message_id: exemplo123",
+            "chat_id: exemplo123",
+            "thread_id: exemplo123",
+            "ticket_id: exemplo123",
+            "issue_id: exemplo123",
+            "document_id: exemplo123",
+            "record_id: exemplo123",
+            "file_id: exemplo123",
+            "folder_id: exemplo123",
+            "product_id: exemplo123",
+            "asset_id: exemplo123",
+            "resource_id: exemplo123",
+            "service_id: exemplo123",
+            "event_id: exemplo123",
+            "job_id: exemplo123",
+            "task_id: exemplo123",
+            "workflow_id: exemplo123",
+            "pipeline_id: exemplo123",
+            "request_id: exemplo123",
+            "trace_id: exemplo123",
+            "correlation_id: exemplo123",
+        )
+        for nota in recusadas:
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            with self.assertRaises(AssertionError, msg=nota):
+                self._assert_esquema_exato(alterado)
+        for nota in (
+            "nota sobre pinterest e snapchat sem perfil",
+            "nota sobre jira e trello sem destino",
+            "cliente sem identificador na nota interna",
+            "documento sem identificador na nota interna",
+            "link de acesso sem destino na nota interna",
+            "host do banco sem valor na nota interna",
+            "codigo de acesso sem valor na nota interna",
+            "certificado digital sem valor na nota interna",
+            "nota sobre barco e viagem sem destino",
             "arquivo exemplo.so e exemplo.in revisados",
             "dados exemplo.json e exemplo.yaml revisados",
             "documentacao interna aguardando destino privado",
