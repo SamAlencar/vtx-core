@@ -169,6 +169,19 @@ tarefas:
       validador sem sobrebloquear dimensão, tipo_projeto/tipo_obra
       nem pixel/piso; sincronização em união sobre a main do merge
       do PR #765. Parcial nomeada e donos inalterados.
+      Follow-up do produtor após PR #758, sobre a main c73e69ee980ff939655751236f98eaf789fcec2f:
+      variante sintética de CPF/CNPJ com quatro ou mais separadores
+      repetidos entre grupos escapa do padrão atual limitado a 1–3;
+      exemplo apenas fictício: 000....000....000....00. Lacuna
+      registrada, não corrigida em código: rota GitHub-only não
+      executa ruff nem testes locais antes do envio. Sem afirmar
+      aceite técnico. Dimensões/medidas e campos genéricos não devem
+      ser sobrebloqueados: 3000 mm, 12345.678 mm, pixel_mm, piso,
+      tipo_projeto e tipo_obra. Evidência
+      docs/evidencias/vtx-162-cpf-separadores-4plus-2026-12-18.md.
+      ROADMAP sem edição manual; gerador oficial permanece a única
+      fonte. Status aguardando e donos inalterados: Samuel mantém
+      lançamento, validação comercial e decisão de ativar captura.
   - id: VTX-187
     titulo: "Migrar a documentação de med-hub e plataforma-projetos para os repositórios dos produtos"
     area: "Segurança"
