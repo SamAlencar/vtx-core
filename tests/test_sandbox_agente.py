@@ -1356,6 +1356,52 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw,nr_inodes=50k\n",
             b"2 1 0:1 / /tmp/copia rw - cifs"
             b" //servidor/compartilhamento rw,echo_interval=0\n",
+            # Revisão rodada das 12:05: mesmo mecanismo
+            # restante (chave numérica/octal/enumerada com
+            # valor livre, flag restante com valor, mesmo
+            # eixo em duas grafias, dotsOK fora da grafia
+            # canônica e porta zero), nos dois campos.
+            b"2 1 0:1 / /tmp/copia rw,pipe_ino=x\n",
+            b"2 1 0:1 / /tmp/copia rw - tmpfs tmpfs"
+            b" rw,nr_blocks=x\n",
+            b"2 1 0:1 / /tmp/copia rw,nr_blocks=101%\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento rw,noforceuid=x\n",
+            b"2 1 0:1 / /tmp/copia rw,noforcegid=x\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento"
+            b" rw,strictsync,nostrictsync\n",
+            b"2 1 0:1 / /tmp/copia rw,forceuid,noforceuid\n",
+            b"2 1 0:1 / /tmp/copia rw - cifs"
+            b" //servidor/compartilhamento rw,snapshot=x\n",
+            b"2 1 0:1 / /tmp/copia rw,map=x\n",
+            b"2 1 0:1 / /tmp/copia rw - btrfs /dev/sintetico"
+            b" rw,fatal_errors=x\n",
+            b"2 1 0:1 / /tmp/copia rw,auto_unmount=x\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico"
+            b" sintetico rw,max_background=x\n",
+            b"2 1 0:1 / /tmp/copia rw,congestion_threshold=x\n",
+            b"2 1 0:1 / /tmp/copia rw - fuse.sintetico"
+            b" sintetico rw,time_gran=x\n",
+            b"2 1 0:1 / /tmp/copia rw,reserve_root=x\n",
+            b"2 1 0:1 / /tmp/copia rw - f2fs /dev/sintetico"
+            b" rw,resuid=x,resgid=x\n",
+            b"2 1 0:1 / /tmp/copia rw,journal_dev=x\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,max_dir_size_kb=x\n",
+            b"2 1 0:1 / /tmp/copia rw,bsddf,minixdf\n",
+            b"2 1 0:1 / /tmp/copia rw - xfs /dev/sintetico"
+            b" rw,noalign=x\n",
+            b"2 1 0:1 / /tmp/copia rw,allow_utime=999\n",
+            b"2 1 0:1 / /tmp/copia rw - vfat /dev/sintetico"
+            b" rw,dotsOK=x\n",
+            b"2 1 0:1 / /tmp/copia rw,DOTSOK\n",
+            b"2 1 0:1 / /tmp/copia rw - udf /dev/sintetico"
+            b" rw,session=x,lastblock=x\n",
+            b"2 1 0:1 / /tmp/copia rw,undelete=x\n",
+            b"2 1 0:1 / /tmp/copia rw - nfs4 servidor:/export"
+            b" rw,port=0\n",
+            b"2 1 0:1 / /tmp/copia rw,mountport=0\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -1368,6 +1414,23 @@ class TestSandboxAgente(unittest.TestCase):
         )
         with self.assertRaises(sandbox_codigo.SandboxError):
             sandbox_agente._pontos_de_montagem(truncado)
+        # Diagnóstico da linha forjada cita linha, tipo e
+        # chaves, sem ecoar caminho nem valor.
+        diagnostico = base / "mountinfo-diagnostico"
+        diagnostico.write_bytes(
+            raiz
+            + b"2 1 0:1 / /tmp/copia rw - autofs sintetico"
+            b" rw,pipe_ino=x\n"
+        )
+        with self.assertRaises(
+            sandbox_codigo.SandboxError,
+        ) as contexto:
+            sandbox_agente._pontos_de_montagem(diagnostico)
+        mensagem = str(contexto.exception)
+        self.assertIn("linha 2", mensagem)
+        self.assertIn("autofs", mensagem)
+        self.assertIn("pipe_ino", mensagem)
+        self.assertNotIn("/tmp/copia", mensagem)
         # Sem sobrebloqueio: nome legítimo com caractere que o kernel
         # emite cru casa com o ponto de montagem real, opções ro/rw
         # do kernel e raiz de arquivo apagado seguem aceitos.
@@ -1677,6 +1740,34 @@ class TestSandboxAgente(unittest.TestCase):
             + b"99 1 0:5 / /tmp/vfat-faixa rw,relatime"
             b" - vfat /dev/sintetico"
             b" rw,codepage=437,tz=-180\n"
+            # Revisão rodada das 12:05 sem sobrebloqueio:
+            # valor legítimo das chaves restantes, um lado
+            # só de cada eixo e dotsOK canônico seguem
+            # aceitos.
+            + b"100 1 0:5 / /tmp/autofs-pipe rw,relatime"
+            b" - autofs sintetico"
+            b" rw,fd=30,pgrp=1,timeout=0,minproto=5,"
+            b"maxproto=5,direct,pipe_ino=12345\n"
+            + b"101 1 0:5 / /tmp/tmpfs-blocos rw,relatime"
+            b" - tmpfs tmpfs"
+            b" rw,size=1024k,nr_blocks=1024,nr_inodes=50%\n"
+            + b"102 1 0:5 / /tmp/cifs-forca rw,relatime"
+            b" - cifs //servidor/compartilhamento"
+            b" rw,vers=3.0,noforceuid,noforcegid,strictsync,"
+            b"snapshot=123456\n"
+            + b"103 1 0:5 / /tmp/fuse-limites rw,relatime"
+            b" - fuse.sintetico sintetico"
+            b" rw,auto_unmount,max_background=12,"
+            b"congestion_threshold=9,time_gran=1\n"
+            + b"104 1 0:5 / /tmp/ext4-journal rw,relatime"
+            b" - ext4 /dev/sintetico"
+            b" rw,bsddf,journal_dev=8,max_dir_size_kb=1024\n"
+            + b"105 1 0:5 / /tmp/btrfs-fatal rw,relatime"
+            b" - btrfs /dev/sintetico"
+            b" rw,fatal_errors=panic,subvol=/a\n"
+            + b"106 1 0:5 / /tmp/udf-sessao rw,relatime"
+            b" - udf /dev/sintetico"
+            b" rw,session=0,lastblock=123,undelete,nostrict\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)

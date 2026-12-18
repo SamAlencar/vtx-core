@@ -785,6 +785,15 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "orphan_file", "noorphan_file", "localio",
             "nolocalio", "norwpidforward", "data_flush",
             "nodata_flush",
+            # Revisão rodada das 12:05: flags restantes do
+            # mesmo mecanismo (noforceuid/noforcegid e
+            # strictsync do CIFS, auto_unmount do FUSE,
+            # bsddf/minixdf e noalign do ext4/XFS,
+            # undelete/nostrict do UDF e dotsOK do vfat na
+            # grafia mista canônica) só sem valor.
+            "noforceuid", "noforcegid", "strictsync",
+            "auto_unmount", "bsddf", "minixdf", "noalign",
+            "undelete", "nostrict", "dotsOK",
         }
         # Pares que o kernel nunca emite juntos no mesmo campo:
         # genéricos, de sistema de arquivos específico e o lado
@@ -963,6 +972,14 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             {"cache", "loose"},
             {"cache", "fscache"},
             {"cache", "fsc"},
+            # Revisão rodada das 12:05: mesmo eixo em duas
+            # grafias (strictsync/nostrictsync e
+            # forceuid/noforceuid, forcegid/noforcegid do
+            # CIFS; bsddf/minixdf do ext4).
+            {"strictsync", "nostrictsync"},
+            {"forceuid", "noforceuid"},
+            {"forcegid", "noforcegid"},
+            {"bsddf", "minixdf"},
         )
         eixos_contraditorios = (
             {"atime", "noatime", "relatime", "strictatime"},
@@ -1026,6 +1043,21 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             # Revisão rodada das 06:50: chaves com valor do FUSE
             # em caixa alta (FSNAME=, SUBTYPE=) também forjadas.
             "fsname", "subtype", "rootmode",
+            # Revisão rodada das 12:05: chaves com valor
+            # restantes em caixa alta também forjadas
+            # (pipe_ino do autofs, nr_blocks do tmpfs,
+            # snapshot/map do CIFS/iso9660, fatal_errors do
+            # btrfs, limites do FUSE, reserva do F2FS,
+            # journal do ext4, allow_utime do exfat e
+            # sessão/bloco do UDF).
+            "pipe_ino", "nr_blocks", "map",
+            "fatal_errors", "max_background",
+            "congestion_threshold", "time_gran",
+            "reserve_root", "resuid", "resgid",
+            "journal_dev", "max_dir_size_kb",
+            "inodel_readahead_blks", "allow_utime",
+            "session", "lastblock", "fileset", "rootdir",
+            "anchor",
         }
         chaves_conhecidas = (
             flags_sem_valor
@@ -1142,6 +1174,16 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "journal_ioprio": {
                 "0", "1", "2", "3", "4", "5", "6", "7",
             },
+            # Revisão rodada das 12:05: domínio fechado
+            # restante (map= do iso9660, fatal_errors= do
+            # btrfs).
+            "map": {"normal", "off", "acorn"},
+            "fatal_errors": {"bug", "panic"},
+            # Revisão rodada das 12:05: domínio fechado
+            # restante (map= do iso9660, fatal_errors= do
+            # btrfs).
+            "map": {"normal", "off", "acorn"},
+            "fatal_errors": {"bug", "panic"},
             "hash": {
                 "md5", "sha1", "sha224", "sha256", "sha384",
                 "sha512", "sha3-256", "crc32", "crc32c",
@@ -1177,10 +1219,23 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             # Revisão rodada das 08:05: afid/cruid/creator
             # também só levam número (uid/fid).
             "afid", "cruid", "creator",
+            # Revisão rodada das 12:05: chave numérica
+            # restante (pipe_ino=x, nr_blocks=x,
+            # snapshot=x, max_background=x,
+            # reserve_root=x, journal_dev=x, session=x e
+            # afins passavam com valor livre).
+            "pipe_ino", "nr_blocks", "snapshot",
+            "max_background", "congestion_threshold",
+            "time_gran", "reserve_root", "resuid",
+            "resgid", "journal_dev", "max_dir_size_kb",
+            "inodel_readahead_blks", "session",
+            "lastblock", "fileset", "rootdir", "anchor",
         }
         chaves_valor_octal = {
             "mode", "umask", "fmask", "dmask", "file_mode",
             "dir_mode", "ptmxmode", "rootmode",
+            # allow_utime= do exfat é máscara octal.
+            "allow_utime",
         }
         # Chave que o kernel só emite com valor: a forma de
         # flag sem valor (cache, rescue, data, errors, proto,
@@ -1224,6 +1279,9 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             "snapdirname", "mds_namespace", "crush_location",
             "usrjquota", "grpjquota", "compress_extension",
             "nocompress_extension", "time_offset",
+            # Revisão rodada das 12:05: map=/fatal_errors=
+            # só com valor, como as demais enumeradas.
+            "map", "fatal_errors",
         } | chaves_valor_numerico | chaves_valor_octal
         conjunto = set(chaves)
         valores = {
@@ -1281,7 +1339,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             if chave == "size":
                 padrao = r"\d+([kKmMgG]|%)?"
             elif chave in {
-                "nr_inodes", "resize", "ratio",
+                "nr_inodes", "nr_blocks", "resize", "ratio",
                 "metadata_ratio", "unusable_cap",
             }:
                 padrao = r"\d+%?"
@@ -1301,8 +1359,13 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 for parte in partes
             )
             and not any(
-                chave.lower() in chaves_conhecidas
-                and chave not in chaves_conhecidas
+                (
+                    chave.lower() in chaves_conhecidas
+                    and chave not in chaves_conhecidas
+                )
+                # dotsOK é a única grafia mista canônica;
+                # DOTSOK/dotsok é forjada.
+                or (chave.lower() == "dotsok" and chave != "dotsOK")
                 for chave in chaves
             )
             and not any(par <= conjunto for par in pares_contraditorios)
@@ -1431,18 +1494,22 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             # acima de 100% (size=999%) o kernel não emite.
             and all(
                 chave not in {
-                    "size", "nr_inodes", "resize", "ratio",
-                    "metadata_ratio", "unusable_cap",
+                    "size", "nr_inodes", "nr_blocks", "resize",
+                    "ratio", "metadata_ratio", "unusable_cap",
                 }
                 or not valor.endswith("%")
                 or (len(valor) <= 4 and int(valor[:-1]) <= 100)
                 for chave, valor in valores.items()
             )
-            # Porta do NFS/CIFS cabe em 16 bits (port=99999
-            # passava só por ser numérico).
+            # Porta do NFS/CIFS cabe em 16 bits e não é
+            # zero (port=99999 e port=0 passavam só por
+            # serem numéricos; o kernel emite a porta real).
             and all(
                 chave not in {"port", "mountport"}
-                or (len(valor) <= 5 and int(valor) <= 65535)
+                or (
+                    len(valor) <= 5
+                    and 1 <= int(valor) <= 65535
+                )
                 for chave, valor in valores.items()
             )
             # time_offset= do vfat é deslocamento em minutos
@@ -1627,7 +1694,7 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
     texto = bruto_bytes.decode("utf-8", errors="surrogateescape")
     linhas = texto.split("\n")
     linhas.pop()
-    for linha in linhas:
+    for numero_linha, linha in enumerate(linhas, start=1):
         campos = linha.split(" ")
         # Linha malformada não é pulada em silêncio: mountinfo
         # mascarado/forjado com a montagem da cópia numa linha curta,
@@ -1674,14 +1741,48 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             or not opcionais_validos(campos[6:-4])
             or campos[0] in ids
         ):
-            raise SandboxError(erro_montagem)
+            # Diagnóstico sem ecoar caminho nem valor: só
+            # número da linha, tipo e nomes de chave
+            # saneados, para isolar variante legítima de
+            # runner sem afrouxar a regra nem vazar o
+            # mountinfo no log.
+            def saneado(texto_campo: str) -> str:
+                return (
+                    texto_campo
+                    if re.fullmatch(
+                        r"[A-Za-z0-9_.-]{1,40}", texto_campo,
+                    )
+                    else "?"
+                )
+
+            tipo = (
+                saneado(campos[-3]) if len(campos) >= 10 else "?"
+            )
+            chaves_linha = []
+            if len(campos) >= 10:
+                for campo_opcoes in (campos[5], campos[-1]):
+                    chaves_linha.extend(
+                        saneado(parte.split("=", 1)[0])
+                        for parte in campo_opcoes.split(",")
+                    )
+            raise SandboxError(
+                f"{erro_montagem} (mountinfo linha "
+                f"{numero_linha}, tipo {tipo}, chaves "
+                f"{','.join(chaves_linha[:40])})"
+            )
         ids.add(campos[0])
         # A raiz dentro do sistema de arquivos (campo 4) também é
         # caminho absoluto canônico do kernel, inclusive na forma de
         # arquivo apagado ("/.#nome//deleted" em máscaras de /proc);
         # forma relativa ou não canônica é mountinfo forjado.
-        caminho_canonico(campos[3])
-        pontos.add(caminho_canonico(campos[4]))
+        try:
+            caminho_canonico(campos[3])
+            pontos.add(caminho_canonico(campos[4]))
+        except SandboxError:
+            raise SandboxError(
+                f"{erro_montagem} (mountinfo linha "
+                f"{numero_linha}, caminho nao canonico)"
+            ) from None
     if Path("/") not in pontos:
         # Mountinfo presente mas vazio/mascarado (sem nem a montagem da
         # raiz) não prova ausência de montagem: recusa fail-closed.

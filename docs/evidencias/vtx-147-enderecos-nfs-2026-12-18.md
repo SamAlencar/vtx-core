@@ -171,3 +171,62 @@ Parcial nomeada inalterada, dono Samuel: imagem aprovada,
 agente real e runtime VTX-279. Sem A2/custo/publicação/
 segredo/dado real ou pessoal/mudança administrativa; só
 sintético.
+
+## Revisão independente rodada das 12:05 (PR #793, CI vermelho)
+
+HEAD despachada `06597a45` com CI 21 verdes e 2 vermelhos
+(`unittest`/`ci-required`): o log do job isolou a causa nos
+testes do sandbox VTX-147 — `_pontos_de_montagem()` recusou o
+mountinfo real daquele runner ("ponto de montagem ou outro
+sistema de arquivos na cópia", 2 falhas + 7 erros), a mesma
+intermitência já registrada na `main` em PRs que não tocam o
+sandbox. Sem afrouxar regra: a recusa fail-closed segue, e o
+diagnóstico da linha malformada agora cita só número da
+linha, tipo e nomes de chave saneados (sem caminho nem
+valor), para isolar a variante legítima do runner numa
+próxima ocorrência sem vazar o mountinfo no log. Sondagem
+limitada de variantes do mesmo mecanismo só com sintético
+reproduziu escapes restantes e fechou no mesmo
+`opcoes_validas()`: chave numérica/octal/enumerada com valor
+livre (`pipe_ino=x`, `nr_blocks=x`/`101%`, `snapshot=x`,
+`map=x`, `fatal_errors=x`, `max_background=x`,
+`congestion_threshold=x`, `time_gran=x`, `reserve_root=x`,
+`resuid=x`, `journal_dev=x`, `max_dir_size_kb=x`,
+`allow_utime=999`, `session=x`/`lastblock=x`), flag restante
+com valor (`noforceuid=x`, `noforcegid=x`, `auto_unmount=x`,
+`noalign=x`, `undelete=x`, `dotsOK=x`), mesmo eixo em duas
+grafias (`strictsync` com `nostrictsync`, `forceuid` com
+`noforceuid`, `bsddf` com `minixdf`), `DOTSOK` fora da grafia
+mista canônica e porta zero (`port=0`/`mountport=0`). Sem
+sobrebloqueio: `pipe_ino=12345`, `nr_blocks=1024`/`50%`,
+`noforceuid,noforcegid`, `strictsync`, `snapshot=123456`,
+`map=normal`, `fatal_errors=panic`, `auto_unmount`,
+`max_background=12`, `reserve_root=16384`, `journal_dev=8`,
+`bsddf`, `noalign`, `allow_utime=022`, `dotsOK`,
+`session=0`, `port=2049`, endereço IP/DNS legítimo e o
+mountinfo real do ambiente de revisão seguem aceitos.
+Regressões sintéticas novas no mesmo teste (27 linhas
+forjadas e 7 linhas legítimas, nos dois campos, mais a
+asserção do diagnóstico sem caminho); suíte do arquivo
+16/16 local em árvore simulada e `py_compile` ok; `ruff`
+indisponível local declarado (lint pelo CI) e suíte
+completa a cargo do CI integral na HEAD final exata.
+Sincronização em união sem reversão sobre a `main` pós-#795
+(arquivos do merge preservados, mestre só a nota da
+VTX-147, diário uma entrada `em andamento`, frequência em
+união com IDs únicos, ROADMAP fora do diff/paridade no gate
+qualidade). Declaração de reuso do revisor: skill
+`github_official_change` e conector `custom.github-vtx`
+consultados e úteis; `scripts/sandbox_agente.py`,
+`scripts/sandbox_codigo.py`, `tests/test_sandbox_agente.py`,
+guia §4, INDEX, evidência do produtor/revisores anteriores,
+mestre, diário e registro de frequência reaproveitados;
+nenhum template se aplicava, nenhuma dependência,
+ferramenta, fixture real ou segundo validador criado;
+lacuna procurada e não encontrada: catálogo canônico de
+opções de montagem por sistema de arquivos na knowledge,
+mountinfo do runner que falhou (só o log do job, sem
+conteúdo) e `ruff` local. Parcial nomeada inalterada, dono
+Samuel: imagem aprovada, agente real e runtime VTX-279. Sem
+A2/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa; só sintético.
