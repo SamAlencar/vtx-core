@@ -1463,6 +1463,29 @@ tarefas:
       A2 executado, custo, publicação, segredo, dado real/pessoal ou
       mudança administrativa. Produtor não mescla nem revisa o
       próprio PR.
+      Follow-up da revisão independente do PR #734 (parcial
+      nomeada, não concluída) sobre a main af2d944d: o PR já estava
+      aprovado e mesclado pelo Tzu na HEAD exata 0da6b140 (CI 22/22
+      verde, merged=true), sem duplicar sincronização, veredito ou
+      merge. Sondagem só com sintético reproduziu variantes do mesmo
+      mecanismo fora da HEAD mesclada — sinônimos fazer/dar merge,
+      juntar, quem abriu, carta branca; revisão como
+      formalismo/formalidade/simbólica; integrar sem revisão;
+      merge/mesclagem automática; push/commit/squash direto;
+      pular/ignorar/contornar/burlar a revisão; veredito que não
+      bloqueia/impede; revisor que apenas recomenda; ruleset já
+      exigindo aprovação; exigência removida/desativada; valores
+      administrativos =01, entre aspas, =um, =yes, =sim; negação
+      idiomática afirmativa; checklist pré-marcado em citação dupla;
+      id duplicado com valor entre aspas — fechadas no mesmo
+      contrato sem editar template/CODEOWNERS/governança, sem
+      sobrebloquear prosa negada nem plano futuro. Evidência
+      atualizada com declaração de reuso, frequência do revisor,
+      ROADMAP só pelo gerador sem diff. Pendência inalterada:
+      ativar a trava é A2 do Samuel com VTX-250/VTX-227; nada
+      ativado. Sem A2 executado, custo, publicação, segredo, dado
+      real/pessoal ou mudança administrativa. Produtor do follow-up
+      não mescla nem revisa o próprio PR.
   - id: VTX-250
     titulo: "Proteção de branch e portões do GitHub verificados"
     area: "Integração Cursor"

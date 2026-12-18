@@ -149,6 +149,38 @@ governança não foram editados.
   prova ausência de toda cláusula contraditória futura — ela fecha as
   variantes sondadas do mesmo mecanismo.
 
+## Follow-up da revisão independente do PR #734 (2026-12-17)
+
+O PR #734 já estava aprovado e mesclado pelo Tzu na HEAD exata
+`0da6b14075ba070f302e15ed2a717ef08cc97e2a` (CI 22/22 verde,
+merged=true, merge `af2d944d`) quando este revisor reconferiu — sem
+duplicar sincronização, veredito ou merge. Sondagem sintética do
+mesmo mecanismo fora da HEAD mesclada reproduziu variantes que ainda
+escapavam, fechadas neste follow-up no mesmo contrato, sem editar
+template, CODEOWNERS ou governança e sem ativar trava/ruleset:
+
+- sinônimos do ato e do autor: fazer/dar merge sem o artigo, juntar o
+  próprio PR, quem abriu aprovar o próprio PR, carta branca;
+- revisão como formalismo/formalidade/simbólica, integrar sem
+  revisão, merge/mesclagem automática, push/commit/squash direto
+  (inclusive sem PR), pular/ignorar/contornar/burlar a revisão,
+  veredito que não bloqueia/impede, revisor que apenas recomenda;
+- trava reivindicada em outra grafia: ruleset/proteção/trava já
+  exigindo aprovação, exigência removida/desativada, ausência de
+  revisão obrigatória, CODEOWNERS garantindo aprovação e valores
+  administrativos `=01`, `='1'`, `=um`, `=yes`, `=sim` e `=1` nos
+  booleanos, com plano futuro explícito seguindo legítimo;
+- negação idiomática afirmativa ("não apenas o produtor pode...",
+  "nunca é demais lembrar que o produtor pode...") não suprime mais
+  a cláusula; checklist pré-marcado em citação dupla e `id` duplicado
+  com valor entre aspas também falham fechado.
+
+Sondagem local: 31 cláusulas sintéticas recusadas e frases legítimas
+negadas/plano futuro aceitas, sem sobrebloquear a prosa vigente dos
+três entregáveis; contrato 13/13 verde local, `ruff` indisponível
+local declarado e suíte completa só no CI. Parcial nomeada
+preservada: ativar a trava segue A2 do Samuel com VTX-250/VTX-227.
+
 ## Limites
 
 Sem A2 executado, custo, publicação, segredo, dado real/pessoal ou
