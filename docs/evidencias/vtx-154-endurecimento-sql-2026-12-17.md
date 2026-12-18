@@ -301,8 +301,8 @@ mesma migração aditiva ainda não mesclada/aplicada
 schema/banco fora dos papéis alcançáveis), sem sobrebloquear o
 Storage do contrato. Regressões estruturais e espelho sintético
 da igualdade por tipo nos mesmos testes Python/Vitest;
-sincronização em união sem reversão sobre a main pós-#765/#758/
-#759/#760/#753 nesta revisão.
+sincronização em união sem reversão sobre a main dos merges
+765/758/759/760/753 nesta revisão.
 
 Declaração de reuso deste follow-up: reaproveitados a migração e o
 contrato textual do PR #748, os mesmos testes Python/Vitest, a
