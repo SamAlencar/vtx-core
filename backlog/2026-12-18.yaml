@@ -704,8 +704,8 @@ tarefas:
       docs/evidencias/vtx-162-followup-misto-palavra-reagrupamento-2026-12-18.md.
       CI vermelho corrigido (gitleaks cross-branch resolvido pelo
       .gitleaksignore da main) e sincronização em união sem
-      reversão sobre as mains pós-#778, pós-#773 e pós-#783
-      (18030f9d6b706a3a6e01fb11aaa3340a7badee86). Status
+      reversão sobre as mains pós-#778, pós-#773, pós-#783 e
+      pós-#782 (450583583126eece60c3f45e1210a1e822f755fc). Status
       aguardando e donos inalterados; só sintético, sem A2,
       captura, custo, publicação, segredo ou dado real/pessoal/
       mudança administrativa. Produtor não revisa nem mescla o
@@ -1538,3 +1538,61 @@ tarefas:
       HEAD final, veredito citando a HEAD e merge com
       merged=true. Pendência VTX-094 segue com Samuel;
       parcial preservada.
+  - id: VTX-154
+    titulo: "Armazenamento de arquivos grandes com custo zero inicial"
+    area: "Infraestrutura"
+    status: "em andamento"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), produtor Devi rodada
+      watchdog das 08:05 de 2026-12-18, sobre a main
+      552aa35ef89b7462810114c21637de0fc1dec657 (merge do PR
+      #756); nenhum PR VTX-154 aberto reconfirmado antes de
+      escrever, sem duplicar a frente do ChatGPT. Variantes
+      restantes do mesmo mecanismo de inspeção SECURITY
+      DEFINER reproduzidas só com sintético e fechadas em
+      migração aditiva nova
+      20261218084000_vtx154_secdef_restante.sql (template api
+      1.11.8): nome forjado vtx_storage_* fora das cinco do
+      contrato e schema fora de public entram nas candidatas,
+      auxiliar alcançável a partir do contrato/trigger/event
+      trigger conta, executor dinâmico restante
+      (plpy.execute_plan/prepare/cursor, pg.spi.*,
+      execute_plan) e citado como identificador entre aspas
+      aborta, varredura lexical v2 ciente da linguagem fecha
+      barra em literal SQL comum, tag dollar não ASCII,
+      comentário #/aspas triplas e f-string dinâmica
+      procedurais escondendo execute parametrizado, filiação
+      concedida a PUBLIC e trigger SECURITY DEFINER do
+      Storage fora do schema storage abortam fail-closed, sem
+      sobrebloquear função limpa, literal comum, execute de
+      literal estático, f-string sem expressão dinâmica nem
+      trigger interno/do schema storage. Regressões
+      estruturais e espelho sintético nos testes Python/Vitest,
+      evidência com declaração de reuso, documento §10,
+      frequência do produtor em união, ROADMAP fora do
+      diff/paridade no gate qualidade. PostgreSQL real e ruff
+      indisponíveis local declarados; CI integral na HEAD
+      exata. Pendência nomeada inalterada, dono Samuel
+      (não cobrar, sem chave): nome/project_ref do Supabase
+      Free para persistência real e primeira execução real da
+      limpeza. Sem A2 executada, custo, conta, publicação,
+      segredo, dado real ou mudança administrativa; só
+      sintético, migração não aplicada. Produtor não revisa
+      nem mescla o próprio PR; branch congelada após abrir.
+      Revisor sincroniza em união sem reversão se a main
+      avançar (mestre, diário e frequência), aguarda CI
+      integral na HEAD final exata e dá veredito. Revisão do
+      PR #782 (revisor corretor independente): sondagem
+      limitada só com sintético reproduziu escapes e fechou
+      na mesma migração ainda não aplicada assinatura exata
+      do contrato, trigger de qualquer tabela como semente,
+      f-string com aspas duplas/triplas/rf, comentário do
+      PL/R e do PL/V8, template literal/aninhado, long
+      string do Lua e executor por indireção
+      (getattr(plpy, ...), __import__, loadstring/dofile,
+      uplevel, crase do PL/Perl), sem sobrebloquear
+      controles limpos; caso cursor.execute do espelho
+      anotado como PL/Python. Sincronização em união sobre
+      a main pós-#776 sem reversão. Parcial nomeada segue,
+      pendência dono Samuel inalterada.
