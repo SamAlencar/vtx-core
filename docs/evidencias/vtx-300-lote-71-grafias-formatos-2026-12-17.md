@@ -729,3 +729,6 @@ nomeada/em andamento (não concluída), 10 bloqueados intactos
 A2-2026-003 não executada; VTX-251/VTX-147/VTX-292/VTX-285).
 Sem A2 executada/custo/publicação/segredo/dado real ou
 pessoal/mudança administrativa; só sintético.
+Ressincronização em união sem reversão sobre a main
+pós-#789 que avançou durante o CI (arquivos do merge
+preservados, frequência em união com ids únicos).
