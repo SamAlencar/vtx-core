@@ -1720,6 +1720,228 @@ tarefas:
       sintéticas novas, evidência com declaração de reuso e
       frequência do revisor em união. Parcial nomeada e
       pendência inalteradas; só sintético.
+      Follow-up do produtor da rodada das 09:05 sobre a
+      main 29a4b981 (merge do PR #780, nenhum PR VTX-081
+      aberto): variantes restantes do mesmo mecanismo
+      reproduzidas só com sintético (32 escapes) e fechadas
+      no mesmo validador fail-closed — meta de esquema
+      (mainEntity/subjectOf/citation/isBasedOn/archivedAt/
+      exampleOfWork/workExample/isPartOf/hasPart/mentions/
+      identifier/parentItem), msapplication-task,
+      apple-itunes-app, prefixo dc:source/relation/
+      identifier, music:song/album, video:movie/series,
+      RDFa/microdado fora de meta (property/itemprop com
+      content, data com value), instrução de processamento
+      com url/uri/location/source e SMIL mirando
+      ping/handler — sem sobrebloquear meta de autor/
+      descrição/título/tipo/seção, msapplication-window,
+      RDFa de título, microdado de autor/SKU nem data
+      comum. Regressões sintéticas (32 recusadas, 9
+      controles novos), teste de regressões local em
+      árvore simulada, py_compile ok, ruff indisponível
+      local declarado. Evidência com declaração de reuso,
+      frequência do produtor em união, ROADMAP fora do
+      diff/paridade no gate. Parcial nomeada e pendência
+      inalteradas: receitas VTX-078/079/080 somente após a
+      coleta da VTX-076, até 2027-01-13; só sintético.
+      Revisão corretora independente do PR #788 (rodada
+      das 09:50): CI vermelho qualidade/ci-required da HEAD
+      despachada corrigido pela sincronização em união sem
+      reversão sobre a main 52143742 pós-#773/#783/#782/#792/#784/#786/#772/#785/#790 (gitleaksignore
+      de falsos positivos sintéticos), preservando arquivos
+      e modos; sondagem limitada só com sintético fechou
+      escapes restantes do mesmo mecanismo (valor
+      multi-token ou com espaço inicial, seeAlso/about/
+      isDefinedBy, foaf:homepage/depiction/page,
+      dc:coverage, schema:about, portador time/meter/
+      progress/input e data com prefixo, elemento com
+      sublinhado, http-equiv Link/Content-Location e
+      instrução de processamento com target/file/path/
+      link) sem sobrebloquear multi-token legítimo, data,
+      avaliação, Content-Type, foaf:name, SKU nem
+      itemid/vocab. Regressões sintéticas novas, evidência
+      com declaração de reuso e frequência do revisor em
+      união; ROADMAP fora do diff/paridade no gate.
+      Parcial nomeada e pendência inalteradas: receitas
+      VTX-078/079/080 somente após a coleta da VTX-076, até
+      2027-01-13; só sintético.
+      Continuação da revisão corretora do PR #788 (rodada
+      das 11:35): HEAD a41acf13 sobre a main 52143742
+      pós-#790, CI vermelho só unittest/ci-required por
+      flake do sandbox VTX-147 na main, fora do diff;
+      sondagem limitada só com sintético fechou escapes
+      restantes do mesmo mecanismo (location/distribution/
+      coverage/monetization, recurso Dublin Core
+      dc:hasPart/dcterms:replaces, foaf:*Homepage,
+      http-equiv Content-Security-Policy/P3P/Report-To, PI
+      systemId/base/include/import/document e SMIL
+      content/datetime) sem sobrebloquear provider,
+      localidade, Cache-Control nem generator. Regressões
+      sintéticas novas (23 recusadas, 4 controles),
+      evidência com declaração de reuso e frequência do
+      revisor em união; ROADMAP fora do diff/paridade no
+      gate. Parcial nomeada e pendência inalteradas:
+      receitas VTX-078/079/080 somente após a coleta da
+      VTX-076, até 2027-01-13; só sintético.
+      Redespacho da revisão corretora do PR #788 (rodada das 12:05): HEAD
+      8c4602d4 sobre a main 0d93ed63 pós-#794, CI 22/22 verde,
+      comentário/review anteriores reconciliados sem duplicar veredito;
+      sincronização em união sem reversão sobre a main 57c767d6 pós-#795
+      (arquivos/modos preservados, mestre só a nota da VTX-081, frequência
+      em união ids únicos, ROADMAP fora do diff/paridade no gate).
+      Sondagem limitada só com sintético fechou escapes restantes do mesmo
+      mecanismo (forma prefixada
+      schema:mainEntity/media/thumbnail/encoding e foaf:img,
+      partOfSeries/conformsTo/replaces sem prefixo,
+      webhook/endpoint/destination, RDFa rel/rev, http-equiv Reporting-
+      Endpoints, PI com atributo de destino restante e SMIL com
+      namespace/srcset) sem sobrebloquear schema:name/description,
+      dc:title, rel author, opacidade com namespace, participant nem
+      department. Regressões sintéticas novas (39 recusadas, 8 controles),
+      evidência com declaração de reuso e frequência do revisor em união.
+      Parcial nomeada e pendência inalteradas: receitas VTX-078/079/080
+      somente após a coleta da VTX-076, até 2027-01-13; só sintético.
+      Redespacho da revisão do PR #788 (rodada das 12:35) sobre a
+      HEAD 445c8994 (CI 22/22 verde, veredito/review anteriores
+      reconciliados sem duplicar) sincronizou em união sem
+      reversão sobre a main fe59f4d6 pós-#799 e fechou variantes
+      restantes do mesmo mecanismo só com sintético (separador
+      , ; | / entre tokens e prefixo . ou /, dois-pontos como
+      entidade, target/potentialAction, twitter:site/creator,
+      al:android:package, http-equiv Set-Cookie/Expect-CT/
+      Public-Key-Pins/NEL, PI catalog/stylesheet, SMIL
+      hifenizado/mirando evento) sem sobrebloquear
+      og:title,og:description, og:site_name, palavras-chave nem
+      opacidade. Regressões sintéticas novas (26 recusadas, 6
+      controles), evidência com declaração de reuso e frequência
+      do revisor em união. Parcial nomeada e pendência
+      inalteradas: receitas VTX-078/079/080 somente após a coleta
+      da VTX-076, até 2027-01-13; só sintético.
+      Ressincronização em união pós-#802 sem reversão: a HEAD
+      intermediária 73588204 fechou CI integral 22/22 verde
+      antes de a main avançar com o merge do PR #802
+      (26c864ac); arquivos do merge preservados, parcial
+      nomeada e pendência inalteradas.
+      Gate qualidade vermelho só pelo Gitleaks cross-ref (falso
+      positivo do produtor do PR #804, SHA público na evidência
+      da VTX-187); fingerprint exato no .gitleaksignore, sem
+      afrouxar regra nem valor real.
+      Redespacho da revisão do PR #788 (rodada das 13:50)
+      sobre a HEAD eed92035 (atrás 0, CI 20 verdes e
+      qualidade/ci-required vermelhos só pelo Gitleaks
+      cross-ref, veredito/review anteriores reconciliados
+      sem duplicar) fechou variantes restantes do mesmo
+      mecanismo só com sintético (separador restante entre
+      tokens e prefixo, http-equiv de origem, PI com
+      host/origin e afins, relação de esquema restante,
+      fb:app_id/twitter:domain) sem sobrebloquear
+      nome+descricao, og:title+og:description,
+      X-Content-Type-Options, Referrer-Policy nem
+      twitter:card. Regressões sintéticas novas (37
+      recusadas, 8 controles), evidência com declaração de
+      reuso, frequência do revisor em união e fingerprint
+      exato do falso positivo cross-ref do redespacho do
+      PR #804. Parcial nomeada e pendência inalteradas:
+      receitas VTX-078/079/080 somente após a coleta da
+      VTX-076, até 2027-01-13; só sintético.
+      Redespacho da revisão do PR #788 (rodada das 14:20)
+      sobre a HEAD 5892f619 (atrás 0, unittest vermelho por
+      sandbox/mountinfo fora do escopo e qualidade só pelo
+      Gitleaks cross-branch, veredito/review anteriores
+      reconciliados sem duplicar, .gitleaksignore não
+      tocado) fechou variantes restantes do mesmo mecanismo
+      só com sintético (separador ^ & $ entre tokens e
+      prefixo, http-equiv de política/origem restante, PI
+      com domain/site e afins, relação de tradução,
+      fb:pages/fb:admins/al:ios:app_store_id) sem
+      sobrebloquear nome^descricao, Content-Language,
+      X-UA-Compatible, avaliação nem twitter:card.
+      Regressões sintéticas novas (25 recusadas, 6
+      controles), evidência com declaração de reuso e
+      frequência do revisor em união. Parcial nomeada e
+      pendência inalteradas: receitas VTX-078/079/080
+      somente após a coleta da VTX-076, até 2027-01-13; só
+      sintético.
+      Drenagem pós-gitleaks da revisão do PR #788 (PR #805
+      mesclado, main 0eee229e): sincronização em união sem
+      reversão, .gitleaksignore igual ao da main
+      (fingerprints obsoletos da branch fora, 2 da main
+      mantidos), sondagem sintética fechou PI com
+      return/reply/recipient e identificador
+      fb:profile_id/twitter:site:id/creator:id sem
+      sobrebloquear profile:first_name, Cache-Control,
+      Referrer-Policy nem twitter:card; regressões novas,
+      evidência com declaração de reuso e frequência em
+      união. Parcial nomeada e pendência inalteradas:
+      receitas VTX-078/079/080 somente após a coleta da
+      VTX-076, até 2027-01-13; só sintético.
+      Redespacho da revisão do PR #788 (rodada das 16:35,
+      drenagem sob teto WIP) sobre a HEAD 2d72e870 (CI
+      22/22 verde, vereditos/review anteriores
+      reconciliados sem duplicar) fechou variantes
+      restantes do mesmo mecanismo só com sintético
+      (separador tipográfico/largura total entre tokens,
+      http-equiv Onion-Location/Feature-Policy/HSTS/
+      X-Frame-Options/Access-Control-Allow-*/
+      Origin-Trial, PI com route/channel/queue/topic/
+      stream/socket/connection/listener/consumer/
+      checkout/payment/login/account e meta de mapa/
+      reserva/contato hasMap/map/contactPoint/booking/
+      offers/breadcrumb/webPage/containedInPlace/venue/
+      telephone/email) sem sobrebloquear nome·descricao,
+      default-style, Content-Type/Language, avaliação,
+      patrocinador nem autor/descrição. Regressões
+      sintéticas novas (44 recusadas, 4 controles),
+      evidência com declaração de reuso e frequência do
+      revisor em união. Parcial nomeada e pendência
+      inalteradas: receitas VTX-078/079/080 somente após
+      a coleta da VTX-076, até 2027-01-13; só sintético.
+      Redespacho da revisão do PR #788 (rodada das 17:05,
+      drenagem sob teto WIP, HEAD despachada 5ee7be84 atrás
+      da main e56e18d7 pós-#798, CI 17/22 com vermelho de
+      conexão do runner em web-gerado/lint-markdown/npm
+      audit e qualidade pelo Gitleaks cross-branch,
+      vereditos/review anteriores reconciliados sem
+      duplicar) ressincronizou em união sem reversão sobre
+      a main atual (.gitleaksignore da main como está,
+      frequência em união 480 registros ids únicos,
+      ROADMAP fora do diff/paridade no gate qualidade) e
+      fechou variantes restantes do mesmo mecanismo só
+      com sintético (separador tipográfico restante entre
+      tokens e prefixo, http-equiv de política restante,
+      instrução de processamento com ação/destino restante
+      e meta de geo/identificador inclusive prefixada) sem
+      sobrebloquear nome«descricao, geography, doing,
+      addressLocality, X-Content-Type-Options nem
+      autor/descrição. Regressões sintéticas novas (54
+      recusadas, 4 controles), evidência com declaração de
+      reuso e frequência do revisor em união. Parcial
+      nomeada e pendência inalteradas: receitas
+      VTX-078/079/080 somente após a coleta da VTX-076,
+      até 2027-01-13; só sintético.
+      Revisão corretora drenagem 18:20 (PR #788): HEAD
+      despachada acf2a922, CI 20/22 com só
+      qualidade/ci-required vermelhos pelo gitleaks
+      cross-branch, 2 vereditos em HEADs superadas e 1
+      review antiga reconciliados sem duplicar;
+      ressincronizou em união sem reversão sobre a main
+      38f59bf0 pós-#796 (.gitleaksignore da main como
+      está, com os 10 fingerprints exatos, frequência
+      em união 494 registros ids únicos, ROADMAP fora
+      do diff/paridade no gate qualidade) e fechou
+      variantes restantes do mesmo mecanismo só com
+      sintético (separador tipográfico/largura total
+      restante entre tokens e prefixo, http-equiv de
+      autenticação/proxy/origem restante, instrução de
+      processamento com destino/credencial restante e
+      meta de vínculo/lugar inclusive prefixada) sem
+      sobrebloquear nome‚descricao, placeholder, Vary,
+      Retry-After nem autor/descrição. Regressões
+      sintéticas novas (51 recusadas, 6 controles),
+      evidência com declaração de reuso e frequência do
+      revisor em união. Parcial nomeada e pendência
+      inalteradas: receitas VTX-078/079/080 somente após
+      a coleta da VTX-076, até 2027-01-13; só sintético.
   - id: VTX-152
     titulo: "Prova de conceito: banco de objetos como camada de trabalho, diff visual e desempenho 3D"
     area: "Domínio BIM"
