@@ -132,6 +132,27 @@ verificada de novo na curadoria. Método `remocao_e_pseudonimizacao_v1`:
    letra nem dígito), colchetes ou ditado (nome de símbolo como
    `ponto`/`traço`/`barra`/`vírgula`/`asterisco`/`cerquilha`, em
    maiúsculas ou com pontuação em volta, ou o `x` entre grupos), ou
+   uma letra solta qualquer entre os grupos (`123a456a789a00`, caixa,
+   acento ou outro alfabeto, com espaço ou pontuação em volta — o
+   mesmo vale para CNPJ, cartão, telefone e CEP, e para IP e par de
+   coordenadas com letra distinta do `x` de dimensão, que continua
+   legítimo em `100x200x300x400 mm` — mistura colada de `x` com
+   outra letra ou símbolo entre os grupos (`192x168a10a25`,
+   `-22x123456 -47a123456`) também recusa, assim como a mistura
+   espaçada de `x` com outra letra ou símbolo em IP com ao menos
+   dois separadores que não são `x` (`192 x 168 a 10 a 25`,
+   `192.168 x 10.25`) e ponto/vírgula colados na letra solta em
+   CEP, cartão e telefone (`01310.a100`, `4111,a1111...`) — a
+   exclusão de ponto/vírgula vale só para separador sem letra, que
+   preserva medida e lista —, sem sobrebloquear lista/faixa de
+   dimensões (`100 x 200 a 300 x 400 mm` tem um só separador que
+   não é `x`); palavra inteira ou duas letras
+   entre grupos não vira separador, para unidade e prosa legítimas
+   como `mm`, `de` e `por` não sobrebloquearem; letra solta colada
+   na borda do agrupamento (`a123a456a789a00`, `12345678900a`),
+   glifo único que a normalização expande para várias letras entre
+   grupos e par de coordenadas com `x` nos dois separadores
+   internos (`-22x123456 -47x123456`) também recusam), ou
    sem formato — inclusive como número
    JSON, sem formato de texto —, telefone com ou sem parênteses, com
    ponto, grupo do 9 ou separador repetido/alternativo sem teto, CEP
