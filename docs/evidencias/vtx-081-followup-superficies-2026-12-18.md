@@ -236,3 +236,53 @@ no CI na HEAD final exata. Parcial nomeada e pendência
 inalteradas: receitas VTX-078/079/080 somente após a coleta
 da VTX-076, até 2027-01-13. Somente dados sintéticos; sem
 A2/custo/publicação/segredo/dado real/mudança administrativa.
+
+## Revisão independente da rodada das 06:05 do PR #771
+
+Revisor corretor independente da rodada watchdog das 06:05 de
+2026-12-18 reconfirmou a HEAD `65f8e4a3a152d9b4288fa23739c4d236eb580c04`
+com CI integral verde (22/22) e a main
+`594b7e08c2c425355432b4d7587732fdff7f2a58` (merge do PR #761),
+15 commits à frente da base do PR, com conflito de integração.
+O veredito técnico do revisor dedicado do ChatGPT, comentário
+7836377744 nessa HEAD exata, foi favorável ao conteúdo como
+parcial nomeada e bloqueou só a integração até a sincronização;
+foi reconciliado sem duplicar veredito na mesma HEAD (0 reviews
+formais). A sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, conferiu 24 variantes que devem recusar
+(`attr()` tipado em caixa alta, `type( <url> )` espaçado,
+`<url>` com fallback, namespace `*|` e `|`, comentário antes de
+`type(<url>)`, `attr()` dentro de `image-set`, escape em
+`target\-counter`, comentário em `expression`/`AlphaImageLoader`,
+`resource`/`backgroundImage` com namespace e entidade,
+`SYSTEM` com quebra de linha, `ENTITY`/`NOTATION` `PUBLIC`,
+SMIL mirando `resource` espaçado/`backgroundimage` minúsculo e
+`style` com `attr()` tipado, `target-counter` sem aspas,
+`<image-set>` em `<style>` e dentro de `cross-fade`,
+`type(<src>)`) e 12 controles legítimos (fallback textual
+`"url"`, `attr()` de comprimento/texto, citação em `title`,
+`data-resource`, doctype sem identificador externo, entidade
+interna `system`, SMIL mirando `data-resource`/`foo:opacity`,
+`paint`/`element` com identificador puro, meta
+`default-style`): todas as variantes já falhavam fechadas e os
+controles seguem aceitos, sem correção nova de código e sem
+sobrebloqueio. Sincronização em união sem reversão sobre a main
+`594b7e08`: mestre só a linha VTX-081, diário uma entrada
+`aguardando`, frequência em união com ids únicos (340 registros,
+incluindo produtor, revisor da rodada das 05:20 e este revisor),
+arquivos da VTX-172 da main preservados, ROADMAP fora do diff
+(status/título/entregável inalterados; paridade pelo gate de
+qualidade, sem edição manual). Declaração de reuso: foram
+consultados/reaproveitados `tests/test_vtx081_skills_arsenal.py`,
+esta evidência, `backlog/projeto.yaml`, `backlog/2026-12-18.yaml`
+e `registro/frequencia-acesso/2026-12.jsonl` com seu esquema;
+nenhuma skill, script ou template novo foi criado; a lacuna
+segue sendo as receitas VTX-078/079/080 após a coleta da
+VTX-076. Ruff indisponível no ambiente local do revisor,
+declarado; `py_compile` do contrato e a sondagem sintética
+rodaram localmente, lint e suíte completa no CI na HEAD final
+exata. Parcial nomeada e pendência inalteradas: receitas
+VTX-078/079/080 somente após a coleta da VTX-076, até
+2027-01-13; VTX-077 cancelada sem receita. Somente dados
+sintéticos; sem A2/custo/publicação/segredo/dado real ou
+pessoal/mudança administrativa.
