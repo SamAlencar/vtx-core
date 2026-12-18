@@ -194,3 +194,26 @@ frequência; nenhum validador paralelo. ROADMAP sem diff esperado
 qualidade. VTX-300 segue parcial/em andamento, 10 bloqueados e
 A2-2026-003 intactos. Produtor deste follow-up não revisa nem
 mescla o próprio PR.
+
+Correção do revisor independente do lote 73 (2026-12-18):
+sondagem só com sintético reproduziu variantes do mesmo
+mecanismo ainda escapando — identificador válido com separador
+repetido além do quádruplo, e-mail `at` com ponto literal
+espaçado ou `[.]`, campo `key_ids`/`private_keys`/`api_keys`/
+`keys_id`, webhook com segmento intermediário qualquer antes do
+opaco, formato `whsec_live`/`shpca_test`, telefone contínuo sem
+`+` ou com prefixo `00`, cartão de 12/13/14 dígitos seguido de
+grupo de CVV e PIN/valor entre colchetes, parênteses ou chaves.
+Fechadas fail-closed no mesmo validador, sem sobrebloquear
+versão com separador repetido, prefixo de agrupamento maior com
+grupo de 4, placeholder de template, contagem nem webhook de
+configuração com segmento intermediário; regressões sintéticas
+no mesmo teste, valores montados em tempo de execução. Local:
+2/2 testes de grafias/formatos; ruff indisponível local
+(declarado), suíte completa e ruff no CI da HEAD corrigida.
+Reaproveitados o mesmo validador, teste coringa, evidência,
+INDEX e registro de frequência; nenhum validador paralelo.
+ROADMAP sem diff esperado (status, título e entregável
+inalterados), paridade no gate de qualidade, não editado
+manualmente. VTX-300 segue parcial/em andamento, 10 bloqueados
+e A2-2026-003 intactos.

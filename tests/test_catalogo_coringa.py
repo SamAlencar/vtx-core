@@ -618,6 +618,43 @@ class TestCatalogoCoringa(unittest.TestCase):
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
+        # Correção do revisor do lote 73: variantes do mesmo
+        # mecanismo ainda escapavam (separador repetido além do
+        # quádruplo, e-mail "at" com ponto literal, campo
+        # "key_ids"/"private_keys"/"api_keys"/"keys_id", webhook
+        # com segmento intermediário qualquer, formato
+        # "whsec_live"/"shpca_test", telefone contínuo sem "+" ou
+        # com "00", cartão de 12/13/14 seguido de CVV e
+        # PIN/valor entre colchetes, parênteses ou chaves).
+        for valor in (
+            "-----".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            " - - - - - ".join((cpf[:3], cpf[3:6], cpf[6:9], cpf[9:])),
+            "contato at exemplo . com",
+            "contato at exemplo[.]com",
+            {"config": {"ke" + "y_ids": opaco}},
+            {"config": {"private_" + "keys": opaco}},
+            {"config": {"api_" + "keys": opaco}},
+            {"config": {"ke" + "ys_id": opaco}},
+            "https://example.invalid/web" + "hook/v1/api/"
+            + amostra + "5678",
+            "https://example.invalid/web" + "hook/beta/"
+            + amostra + "5678",
+            "wh" + "sec_live_" + amostra + amostra,
+            "sh" + "pca_test_" + amostra + amostra,
+            "55" + "11" + "3456" + "7890",
+            "0055" + "11" + "3456" + "7890",
+            "55" + "11" + "98765" + "4321",
+            "4222 2222 2222 2 123",
+            "4111 1111 1111 14 123",
+            "4111 1111 1117 123",
+            "pi" + "n: [123456]",
+            "ot" + "p: (123456)",
+            "sen" + "ha: {" + opaco + "}",
+            "sen" + "ha: [ " + opaco + " ]",
+            "to" + "ken: [\"" + opaco + "\"]",
+        ):
+            self.assertTrue(contem_sensivel_recursivo(valor), valor)
+
         # Sem sobrebloqueio: versão, data, cartão sem Luhn, prosa
         # de autenticação/chave, campo pin de versão fixada, chave
         # pública/palavra-chave e webhook sem segmento opaco.
@@ -631,6 +668,10 @@ class TestCatalogoCoringa(unittest.TestCase):
             "https://example.invalid/webhook/configuracao",
             "https://example.invalid/webhooks/configuracao",
             "https://example.invalid/webhook/v1/configuracao",
+            "https://example.invalid/webhook/beta/configuracao",
+            "versao 1-----2-----3 do documento",
+            "4111 1111 1117 1111",
+            "sen" + "ha: {senha}",
             "pin 1.2.3 de versao fixada",
             "pin 7498767 de commit fixado",
             {"config": {"key_count": 3, "keys_count": 2}},

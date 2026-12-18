@@ -71,6 +71,11 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     # "private_key_id", "apikey_id").
     "key", "keys", "keyid", "accesskeyid", "privatekeyid",
     "apikeyid",
+    # Correção do revisor do lote 73: plural de "key" composto e
+    # "key_ids"/"keys_id" nomeiam o mesmo valor/identificador.
+    "keyids", "keysid", "privatekeys", "apikeys", "accesskeys",
+    "clientkeys", "consumerkeys", "encryptionkeys", "signingkeys",
+    "masterkeys", "sshkeys", "pgpkeys", "gpgkeys",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -151,10 +156,10 @@ PADROES_SENSIVEIS = [
         # prefixo já nomeia o segredo, sem depender de atribuição.
         r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}",
         r"dop_v1_[A-Za-z0-9]{32,}",
-        r"shp(?:at|ca|ss)_[A-Za-z0-9]{16,}",
+        r"shp(?:at|ca|ss)_(?:(?:test|live)_)?[A-Za-z0-9]{16,}",
         r"SK[0-9a-f]{32}",
         r"key-[0-9a-f]{32}",
-        r"whsec_(?:test_)?[A-Za-z0-9]{16,}",
+        r"whsec_(?:(?:test|live)_)?[A-Za-z0-9]{16,}",
         r"glpat-[A-Za-z0-9_-]{16,}",
         r"hf_[A-Za-z0-9]{20,}",
         r"npm_[A-Za-z0-9]{20,}",
@@ -184,8 +189,15 @@ PADROES_SENSIVEIS = [
         r"client[_-]?secret|access[_-]?key|secret[_-]?key|"
         r"access[_-]?token|auth[_-]?token|refresh[_-]?token|"
         r"private[_-]?key)(?:[_-](?!count\b)[a-z0-9]+)?"
-        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(\[]?(?![<{*$])"
-        r"[A-Za-z0-9._~+/=-]{4,}",
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`(\[]*\s*[\"'`]?"
+        r"(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
+        # Valor entre chaves com opaco misto e o mesmo segredo;
+        # placeholder de template sem digito ("{senha}") passa.
+        r"(?i)\b(?:token|secret|senha|password|passwd|segredo|"
+        r"api[_-]?key|access[_-]?token|private[_-]?key)"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*\{\s*[\"'`]?"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{8,}",
         r"(?i)\b[a-z]*(?:Token|Secret|Password|Passwd)"
         r"(?!Count\b)[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
         r"(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
@@ -204,6 +216,7 @@ PADROES_SENSIVEIS = [
         # é pinagem de versão/commit no catálogo e passa, como
         # versão fixada ("pin 1.2.3", grupos de um dígito).
         r"(?i)(?:\bpin\s*[:=]\s*|\b(?:otp|totp)(?:\s*[:=]\s*|\s+))"
+        r"[\[({]?\s*"
         r"(?:\d{4,8}|\d{2,4}[- .]\d{2,4}(?:[- .]\d{2,4})?)\b",
         # Token sem separador de atribuição, com valor opaco longo
         # misto ou entre parênteses; prosa sobre token no cofre,
@@ -220,9 +233,11 @@ PADROES_SENSIVEIS = [
         # genérico com segmento opaco misto no caminho.
         r"(?i)[?&](?:key|signature|sig|auth|access)="
         r"[A-Za-z0-9._~+/=-]{8,}",
-        # Segmento de versão antes do opaco ("webhook/v1/...")
-        # não muda o webhook com segredo no caminho.
-        r"(?i)/(?:webhooks?|hooks?)/(?:api/)?(?:v\d+/)?"
+        # Segmento intermediário antes do opaco ("webhook/v1/...",
+        # "webhook/beta/...") não muda o webhook com segredo no
+        # caminho; sem segmento opaco misto, configuração passa.
+        r"(?i)/(?:webhooks?|hooks?)/"
+        r"(?:[A-Za-z0-9][A-Za-z0-9_-]*/){0,2}"
         r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
         r"[A-Za-z0-9_-]{16,}",
         # Telefone brasileiro formatado é dado pessoal: DDD entre
@@ -231,9 +246,10 @@ PADROES_SENSIVEIS = [
         r"\+55\s*\d{2}\s*9?\d{4}[-\s]\d{4}\b",
         # Contínuo com código do país ou DDD entre parênteses é o
         # mesmo telefone, sem hífen/espaço para separar.
-        r"\+55\d{2}9\d{8}\b",
-        # Fixo contínuo com código do país idem.
-        r"\+55\d{2}[2-9]\d{7}\b",
+        r"(?:\+55|0055|(?<!\d)55)\d{2}9\d{8}\b",
+        # Fixo contínuo com código do país idem, inclusive sem
+        # "+" ou com prefixo internacional "00".
+        r"(?:\+55|0055|(?<!\d)55)\d{2}[2-9]\d{7}\b",
         r"\(\d{2}\)\s*9?\d{4}-?\d{4}\b",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
@@ -254,9 +270,10 @@ PADROES_SENSIVEIS = [
         r"[A-Za-z]{2,}",
         r"[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9-]+\s*"
         r"(?:\[\.\]|\(\.\)|\{\.\})\s*[A-Za-z]{2,}",
-        # "pessoa at exemplo dot com" é o mesmo e-mail ofuscado.
-        r"(?i)[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+\s+dot\s+"
-        r"[A-Za-z]{2,}",
+        # "pessoa at exemplo dot com" é o mesmo e-mail ofuscado,
+        # e "pessoa at exemplo . com" idem.
+        r"(?i)[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+"
+        r"(?:\s+dot\s+|\s*\.\s*|\s*\[\.\]\s*)[A-Za-z]{2,}",
         # Ofuscação com [dot]/(dot)/ponto no lugar do ponto final.
         r"(?i)[A-Za-z0-9._%+-]+\s*"
         r"(?:\[at\]|\(at\)|\{at\}|\barroba\b|@)\s*"
@@ -331,17 +348,19 @@ def _contem_documento(texto):
         (achado.group(), achado.start(), achado.end())
         for achado in re.finditer(r"\d+", texto)
     ]
-    # Separador quádruplo ou espaçado ("123----456",
-    # "123 - - - 456") agrupa o mesmo identificador que o simples.
+    # Separador repetido ou espaçado ("123----456",
+    # "123 - - - 456", "123-----456") agrupa o mesmo
+    # identificador que o simples; o dígito verificador/Luhn
+    # continua sendo o portão, então versão/data passam.
     separacao = re.compile(
-        r"(?:[ \t]*(?:[^\w\s]|_)){1,4}[ \t]*|[ \t]+"
+        r"(?:[ \t]*(?:[^\w\s]|_))+[ \t]*|[ \t]+"
     )
     for indice in range(len(grupos)):
         digitos = ""
         for seguinte in range(indice, len(grupos)):
             if seguinte > indice:
                 vao = texto[grupos[seguinte - 1][2]:grupos[seguinte][1]]
-                if len(vao) > 10 or not separacao.fullmatch(vao):
+                if not separacao.fullmatch(vao):
                     break
             digitos += grupos[seguinte][0]
             if len(digitos) > 19:
@@ -365,16 +384,20 @@ def _contem_documento(texto):
                         grupos[seguinte][2]:grupos[seguinte + 1][1]
                     ]
                     continua = (
-                        len(vao) <= 10
-                        and bool(separacao.fullmatch(vao))
+                        bool(separacao.fullmatch(vao))
                         and len(digitos)
                         + len(grupos[seguinte + 1][0]) <= 19
                     )
-                # Cartão de 15/16 seguido de grupo curto (CVV)
-                # continua sendo cartão, mesmo agrupado.
+                # Cartão seguido de grupo curto (CVV de 3, ou
+                # grupo de até 4 após 15/16) continua sendo
+                # cartão, mesmo agrupado; prefixo de agrupamento
+                # maior com grupo de 4 após 12-14 não dispara só.
                 if not continua or (
-                    len(digitos) in (15, 16)
-                    and len(grupos[seguinte + 1][0]) <= 4
+                    len(grupos[seguinte + 1][0]) == 3
+                    or (
+                        len(digitos) in (15, 16)
+                        and len(grupos[seguinte + 1][0]) <= 4
+                    )
                 ):
                     return True
     return False
