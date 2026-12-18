@@ -471,8 +471,8 @@ das 09:50 de 2026-12-18): HEAD despachada
 `64c1d5c872a86856f4cb0cc18256067bcc2f7bed` com CI
 `qualidade`/`ci-required` vermelhos e demais verdes, 0
 comentários e 0 reviews, atrás da main
-`873f151629bee5a4caa7134f2e592a27f694ccc0` (merges dos
-PRs #773/#783/#782/#792, com `.gitleaksignore` para falsos
+`536b2fe45430d357b45192bce397e6da0f90358a` (merges dos
+PRs #773/#783/#782/#792/#784, com `.gitleaksignore` para falsos
 positivos sintéticos cross-branch). Sincronização em união sem reversão sobre
 essa main, preservando arquivos e modos (todos `100644` no
 conjunto sincronizado), mestre só a linha VTX-081, diário uma
