@@ -130,3 +130,32 @@ registrar a evidência observável de recusa de push direto em
 teste controlado e autorizado, não ensaiado nesta rodada. Sem
 custo, publicação, segredo ou dado real. Produtor não mescla
 nem revisa o próprio PR.
+
+## Continuidade da revisão (rodada das 07:20)
+
+Revisor corretor independente retomou o PR após interrupção do
+revisor anterior, sem veredito nem merge dele; o parecer favorável
+do revisor dedicado do ChatGPT na HEAD então vigente foi
+reconciliado e fica supersedido pela correção abaixo, que exige
+veredito novo na HEAD final exata. Sondagem limitada, só com frases
+sintéticas, reproduziu variantes restantes do mesmo mecanismo
+escapando e fechou no mesmo contrato: contraste sem vírgula
+("apesar disso", "então", "por isso") legitimando a afirmação
+seguinte, conclusão com "encontra-se" ou depois de dois-pontos,
+trava posta em vigor ou operacional com "encontra-se", merge
+condicionado à aprovação ou só depois dela, valores por extenso
+além de dez e em inglês além de cinco, dupla negação com "não é
+correto dizer que" ou "não procede a afirmação de que" e checks
+ou PR dados como facultativos, sem sobrebloquear a meta-negação
+correspondente, prosa negada nem plano futuro. Regressões
+sintéticas novas no mesmo arquivo: 16 frases contraditórias
+recusadas e 8 legítimas aceitas; contrato 9/9 local em árvore
+simulada, ruff indisponível local declarado, lint e suíte
+completa no CI integral da HEAD final. Reverificação
+somente-leitura confirmou `main` protegida, ruleset 29515867
+ativo sem bypass e `allow_auto_merge: false`, com as mesmas
+lacunas e nenhuma alteração administrativa. Frequência deste
+revisor registrada em união (355 registros, ids únicos).
+Declaração de reuso: reaproveitados o contrato, o documento de
+pontos de aprovação, o retrato versionado e esta evidência,
+ampliados sem duplicar; nenhum mecanismo novo foi criado.
