@@ -44,6 +44,74 @@ CAMPOS_CREDENCIAL = {
     "secret_key", "secretkey", "access_token", "accesstoken",
     "private_key", "privatekey", "chave_api",
 }
+# Forma normalizada (sem acento, caixa ou separador) do nome do campo:
+# "access-token", "api key", " client_secret " e "credenciais" são o
+# mesmo campo de credencial que "access_token", inclusive aninhado em
+# campo opcional de recurso, onde o nome não passava pela allowlist.
+CAMPOS_CREDENCIAL_NORMALIZADOS = {
+    "token", "tokens", "secret", "secrets", "senha", "senhas",
+    "password", "passwords", "passwd", "credencial",
+    "credenciais", "credential", "credentials", "apikey",
+    "xapikey", "secretkey", "accesstoken", "privatekey", "chaveapi",
+    "clientsecret", "authtoken", "refreshtoken", "accesskey",
+    "apitoken", "bearertoken", "sessiontoken", "privatetoken",
+    "cookie", "cookies", "authorization", "segredo", "segredos",
+    "secreta", "secreto",
+}
+# Parte do nome (separada por separador ou camelCase) que já nomeia a
+# credencial: "session_token", "meu-token", "tokenValue" e
+# "senha_usuario" são o mesmo campo, embora a forma inteira não
+# estivesse na lista. Metadado de contagem ("token_count") não é
+# valor de credencial e segue permitido.
+PARTES_CREDENCIAL = {
+    "token", "tokens", "secret", "secrets", "senha", "senhas",
+    "password", "passwords", "passwd", "credencial", "credenciais",
+    "credential", "credentials", "segredo", "segredos", "secreta", "secreto",
+    "cookie",
+    "cookies", "authorization",
+}
+CAMPOS_METADADO_CREDENCIAL = {"tokencount", "secretcount"}
+# Homóglifo cirílico/grego na palavra-chave é a mesma grafia escondida
+# que a marca combinante: a detecção traduz para a letra latina.
+HOMOGLIFOS = str.maketrans({
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+    "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K",
+    "\u041c": "M", "\u041d": "H", "\u041e": "O", "\u0420": "P",
+    "\u0421": "C", "\u0422": "T", "\u0425": "X",
+    "\u03b1": "a", "\u03b5": "e", "\u03b9": "i", "\u03bf": "o",
+    "\u03c1": "p", "\u03c4": "t", "\u03c5": "u", "\u03c7": "x",
+})
+
+
+def _campo_credencial(nome):
+    """True se o nome do campo é de credencial, em qualquer grafia."""
+    if isinstance(nome, (bytes, bytearray)):
+        nome = bytes(nome).decode("utf-8", "ignore")
+    if isinstance(nome, (tuple, list, set, frozenset)):
+        return any(_campo_credencial(parte) for parte in nome)
+    if not isinstance(nome, str):
+        return False
+    separado = re.sub(
+        r"(?<=[a-z0-9])(?=[A-Z])", " ", nome.translate(HOMOGLIFOS)
+    )
+    partes = [
+        "".join(
+            c
+            for c in unicodedata.normalize("NFKD", parte.lower())
+            if c.isascii() and c.isalnum()
+        )
+        for parte in re.split(r"[^0-9A-Za-z\u00c0-\u00ff]+", separado)
+    ]
+    partes = [parte for parte in partes if parte]
+    normalizado = "".join(partes)
+    if normalizado in CAMPOS_METADADO_CREDENCIAL:
+        return False
+    return normalizado in CAMPOS_CREDENCIAL_NORMALIZADOS or any(
+        parte in PARTES_CREDENCIAL for parte in partes
+    )
+
+
 # Metadado é registro versionado e achado é saída de CI: segredo, dado
 # pessoal ou controle em campo livre não pode passar nem ser ecoado.
 PADROES_SENSIVEIS = [
@@ -56,20 +124,49 @@ PADROES_SENSIVEIS = [
         r"AIza[0-9A-Za-z_-]{20,}",
         r"xox[baprs]-[A-Za-z0-9-]{10,}",
         r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}",
-        r"(?i)-----BEGIN [A-Z ]*PRIVATE KEY-----",
-        r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}",
+        r"(?i)-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----",
+        r"(?i)\b(?:bearer|basic)(?:\s+|\s*[:=]\s*)"
+        r"[A-Za-z0-9._~+/=-]{8,}",
         r"(?i)\bauthorization\s*:\s*token\s+[A-Za-z0-9._~+/=-]{8,}",
-        r"(?i)\b(?:token|secret|senha|password|passwd|api[_-]?key|"
-        r"chave[_-]?api|client[_-]?secret|access[_-]?key|"
-        r"secret[_-]?key|access[_-]?token|auth[_-]?token|"
-        r"refresh[_-]?token|private[_-]?key)\s*[:=]\s*"
-        r"[\"']?(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
-        r"(?i)\b(?:secretKey|accessToken|authToken|refreshToken|"
-        r"privateKey|apiKey)\s*[:=]\s*[\"']?(?![<{*$])"
+        # Authorization com valor opaco, sem bearer/basic/token.
+        r"(?i)\bauthorization\s*[:=]\s*[\"']?"
+        r"[A-Za-z0-9._~+/=-]{12,}",
+        # Atribuição em grafia JSON/YAML com chave entre aspas ou
+        # seta é o mesmo segredo rotulado que a forma com igual.
+        # Prefixo/sufixo no nome ("session_token", "token_value"),
+        # chave em crase e separador seta/barra idem; sufixo de
+        # contagem é metadado, não valor.
+        r"(?i)\b(?:[a-z0-9]+[_-])?(?:token|secret|senha|password|"
+        r"passwd|segredo|cookie|api[_-]?key|chave[_-]?api|"
+        r"client[_-]?secret|access[_-]?key|secret[_-]?key|"
+        r"access[_-]?token|auth[_-]?token|refresh[_-]?token|"
+        r"private[_-]?key)(?:[_-](?!count\b)[a-z0-9]+)?"
+        r"[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?(?![<{*$])"
         r"[A-Za-z0-9._~+/=-]{4,}",
+        r"(?i)\b[a-z]*(?:Token|Secret|Password|Passwd)"
+        r"(?!Count\b)[\"'`]?\s*(?::=|=>|->|[:=|])\s*[\"'`]?"
+        r"(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
+        r"(?i)\b(?:secretKey|accessToken|authToken|refreshToken|"
+        r"privateKey|apiKey)[\"'`]?\s*(?::=|=>|->|[:=|])\s*"
+        r"[\"'`]?(?![<{*$])[A-Za-z0-9._~+/=-]{4,}",
+        # URL com senha embutida e webhook com segredo no caminho.
+        r"://[^/\s:@]+:[^/\s@]+@",
+        r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",
+        r"(?i)discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9._-]{10,}",
+        r"(?i)api\.telegram\.org/bot\d+:[A-Za-z0-9_-]{10,}",
         r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        # Espaço ao redor do @ ou depois do ponto é o mesmo e-mail.
+        r"[A-Za-z0-9._%+-]+\s*@\s*[A-Za-z0-9-]+"
+        r"(?:\s*\.\s*[A-Za-z0-9-]+)*\s*\.\s*[A-Za-z]{2,}",
+        # Ponto espaçado no domínio continua sendo o mesmo e-mail.
+        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+"
+        r"(?:\s*\.\s*[A-Za-z0-9-]+)*\s+\.\s*[A-Za-z]{2,}",
         r"(?i)[A-Za-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
         r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+        # Ofuscação com [dot]/(dot)/ponto no lugar do ponto final.
+        r"(?i)[A-Za-z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b|@)\s*"
+        r"[A-Za-z0-9-]+\s*(?:\[dot\]|\(dot\)|\bdot\b|\bponto\b)\s*"
+        r"[A-Za-z]{2,}",
         r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
         r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b",
     )
@@ -94,16 +191,38 @@ def _documento_valido(digitos, pesos):
 
 
 def _contem_documento(texto):
-    """CPF/CNPJ sem formatação ou agrupado, com dígito verificador."""
-    for achado in re.findall(r"\b\d{11}\b|\b\d{3} \d{3} \d{3} \d{2}\b", texto):
-        digitos = achado.replace(" ", "")
+    """CPF/CNPJ sem formatação ou agrupado, com dígito verificador.
+
+    O agrupamento canônico (ponto/hífen/barra) não é a única grafia:
+    só pontos, só hífens, barras, underscore, espaços ou separador
+    misto escondiam o mesmo identificador válido da varredura. O
+    dígito verificador continua sendo o portão, então versão, data
+    ou número agrupado sem dígito verificador passa.
+    """
+    # Dois-pontos, vírgula, ponto e vírgula, barra vertical, sinal
+    # de mais, ponto médio e travessão, com espaço ao redor ou
+    # repetido, agrupam o mesmo identificador.
+    separador = r"(?:\s*[.\-/_:;,|+\u00b7\u2013\u2014]\s*|\s+)"
+    for achado in re.findall(
+        r"\b\d{11}\b"
+        rf"|\b\d{{3}}{separador}\d{{3}}{separador}\d{{3}}"
+        rf"{separador}\d{{2}}\b",
+        texto,
+    ):
+        digitos = re.sub(r"\D", "", achado)
         if _documento_valido(
             digitos, (range(10, 1, -1), range(11, 1, -1))
         ):
             return True
-    for achado in re.findall(r"\b\d{14}\b", texto):
+    for achado in re.findall(
+        r"\b\d{14}\b"
+        rf"|\b\d{{2}}{separador}\d{{3}}{separador}\d{{3}}"
+        rf"{separador}\d{{4}}{separador}\d{{2}}\b",
+        texto,
+    ):
+        digitos = re.sub(r"\D", "", achado)
         if _documento_valido(
-            achado,
+            digitos,
             ((5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2),
              (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)),
         ):
@@ -116,15 +235,34 @@ def contem_padrao_sensivel(texto):
     if not isinstance(texto, str):
         return False
     # Invisível (Cf, grapheme joiner, seletor de variação) partindo o
-    # padrão não pode escondê-lo da detecção.
+    # padrão não pode escondê-lo da detecção. Marca combinante
+    # (Mn/Me) partindo a palavra-chave ou o token, separador de
+    # linha/parágrafo (Zl/Zp) no meio do valor e acento no domínio
+    # do e-mail são a mesma grafia escondida: a detecção roda sobre
+    # a forma decomposta sem marcas, sem alterar o texto guardado.
     limpo = "".join(
         c
-        for c in unicodedata.normalize("NFKC", texto)
-        if unicodedata.category(c) != "Cf"
-        and c != "\u034f"
-        and not "\ufe00" <= c <= "\ufe0f"
+        for c in unicodedata.normalize(
+            "NFD", unicodedata.normalize("NFKC", texto)
+        )
+        if unicodedata.category(c) not in ("Cf", "Mn", "Me", "Zl", "Zp")
         and not "\U000e0100" <= c <= "\U000e01ef"
     )
+    limpo = limpo.translate(HOMOGLIFOS)
+    # Percent-encoding (inclusive duplo) e entidade HTML do @, do
+    # ponto e do separador de atribuição não mudam o valor gravado.
+    limpo = re.sub(r"(?i)%25(?=(?:40|2e|3d|3a))", "%", limpo)
+    for codificado, claro in (
+        ("%40", "@"), ("%2e", "."), ("%3d", "="), ("%3a", ":"),
+    ):
+        limpo = re.sub(r"(?i)" + codificado, claro, limpo)
+    for entidade, claro in (
+        (r"&#0*64;|&#x0*40;|&commat;", "@"),
+        (r"&#0*46;|&#x0*2e;|&period;", "."),
+        (r"&#0*61;|&#x0*3d;|&equals;", "="),
+        (r"&#0*58;|&#x0*3a;|&colon;", ":"),
+    ):
+        limpo = re.sub(r"(?i)" + entidade, claro, limpo)
     return any(
         padrao.search(limpo) for padrao in PADROES_SENSIVEIS
     ) or _contem_documento(limpo)
@@ -145,15 +283,16 @@ def _numero_contem_documento(valor):
     YAML sem aspas transforma o identificador em ``int`` (ou ``float``
     integral em notação científica), e a varredura de texto não o via.
     Só dispara com dígito verificador válido, como no texto: número
-    comum, pequeno ou sem dígito verificador passa. Até dois zeros à
-    esquerda perdidos na conversão para número (9/10 dígitos para CPF,
-    12/13 para CNPJ) também são conferidos na forma completa de
-    11/14 dígitos. A faixa de magnitude
-    é checada antes de converter, para inteiro gigante não derrubar a
+    comum, pequeno ou sem dígito verificador passa. Até três zeros à
+    esquerda perdidos na conversão para número (8 a 10 dígitos para
+    CPF, 11 a 13 para CNPJ) também são conferidos na forma completa
+    de 11/14 dígitos; abaixo de 8 dígitos o número comum (telefone,
+    código curto) não é completado. A faixa de magnitude é checada
+    antes de converter, para inteiro gigante não derrubar a
     varredura no limite de conversão do Python.
     """
     magnitude = abs(valor)
-    if not 10**8 <= magnitude < 10**14:
+    if not 10**7 <= magnitude < 10**14:
         return False
     digitos = (
         str(magnitude)
@@ -162,11 +301,15 @@ def _numero_contem_documento(valor):
     )
     if _contem_documento(digitos):
         return True
-    # Dois zeros à esquerda também se perdem: 9 dígitos completam o
-    # CPF e 12 dígitos completam o CNPJ, como 10/13 com um zero.
-    if len(digitos) in (9, 10):
-        return _contem_documento(digitos.rjust(11, "0"))
-    return len(digitos) in (12, 13) and _contem_documento(
+    # Três zeros à esquerda também se perdem: 8 dígitos completam o
+    # CPF e 11 dígitos completam o CNPJ, como as formas com um ou
+    # dois zeros perdidos. Um número de 11 dígitos pode ser CPF
+    # completo ou CNPJ com três zeros; as duas formas são conferidas.
+    if len(digitos) in (8, 9, 10) and _contem_documento(
+        digitos.rjust(11, "0")
+    ):
+        return True
+    return len(digitos) in (11, 12, 13) and _contem_documento(
         digitos.rjust(14, "0")
     )
 
@@ -206,6 +349,12 @@ def contem_sensivel_recursivo(valor):
                 continue
             vistos.add(id(item))
             for chave, conteudo in item.items():
+                # Campo de credencial aninhado em campo opcional de
+                # recurso escapava: só o nome no topo era recusado e
+                # o valor opaco não casa padrão algum. O nome, em
+                # qualquer grafia, já basta, como no topo.
+                if _campo_credencial(chave):
+                    return True
                 pilha.append(chave)
                 pilha.append(conteudo)
         elif isinstance(item, (list, tuple, set, frozenset)):
@@ -340,7 +489,7 @@ def validar(recursos):
                 erros.append(
                     f"{rid}: campo com nome sensível ou controle"
                 )
-            elif campo.lower() in CAMPOS_CREDENCIAL:
+            elif _campo_credencial(campo):
                 # Campo de credencial com valor opaco não casa padrão
                 # algum; o nome já basta para recusar, sem ecoar valor.
                 erros.append(f"{rid}: campo de credencial não reconhecido")
