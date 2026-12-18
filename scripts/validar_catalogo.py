@@ -112,6 +112,8 @@ CAMPOS_CREDENCIAL_NORMALIZADOS = {
     "codigoseguranca", "cvv", "cvc",
     "cardnumber", "creditcard", "creditcardnumber",
     "mnemonicphrase", "recoveryphrase", "seedphrase",
+    "onetimecode", "onetimecodes", "authenticatorcode",
+    "smscode", "emailcode",
 }
 # Parte do nome (separada por separador ou camelCase) que já nomeia a
 # credencial: "session_token", "meu-token", "tokenValue" e
@@ -259,13 +261,25 @@ PADROES_SENSIVEIS = [
         r"(?i)\bauthorization\s*:\s*(?:api[_-]?key)\s+"
         r"[A-Za-z0-9._~+/=-]{8,}",
         r"(?i)\b(?:verification|recovery|backup|security|mfa|"
-        r"pin|otp|totp)[_-]?codes?\s*[:=]\s*[\[({\"'`]?\s*"
+        r"pin|otp|totp|authenticator|one[_-]?time|sms|email)"
+        r"[ _-]?codes?\s*[:=]\s*[\[({\"'`]?\s*"
         r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{8,})\b",
         r"(?i)\b(?:cvv|cvc)\s*[:=]\s*\d{3,4}\b",
         r"(?i)\b(?:card|credit[_-]?card)[_-]?number\s*[:=]\s*"
         r"(?:\d[ .-]?){11,18}\d\b",
+        # Continuacao do lote 74: rotulo espacado em portugues,
+        # CVV2/CVC2 e frase de recuperacao entre aspas sao o
+        # mesmo valor rotulado; prosa sem aspas/digito passa.
+        r"(?i)\bc[o\u00f3]digo\s+de\s+(?:verifica[c\u00e7][a\u00e3]o|"
+        r"recupera[c\u00e7][a\u00e3]o|seguran[c\u00e7]a)\s*[:=]\s*"
+        r"(?:\d{4,8}|(?=[A-Za-z0-9._~+/=-]*\d)"
+        r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
+        r"[A-Za-z0-9._~+/=-]{8,})\b",
+        r"(?i)\b(?:cvv|cvc)2\s*[:=]\s*\d{3,4}\b",
+        r"(?i)\b(?:seed|recovery|mnemonic)[ _-]phrase\s*[:=]\s*"
+        r"[\"'][a-z]+(?:\s+[a-z]+){2,}[\"']",
         # Atribuição em grafia JSON/YAML com chave entre aspas ou
         # seta é o mesmo segredo rotulado que a forma com igual.
         # Prefixo/sufixo no nome ("session_token", "token_value"),
@@ -334,7 +348,8 @@ PADROES_SENSIVEIS = [
         # Lote 74: codigo de autorizacao opaco misto longo em
         # query e o mesmo segredo em transito; codigo curto ou
         # promocional sem mistura longa passa.
-        r"(?i)[?&]code=(?=[A-Za-z0-9._~+/=-]*\d)"
+        r"(?i)[?&](?:code|otp|pin|totp|mfa)="
+        r"(?=[A-Za-z0-9._~+/=-]*\d)"
         r"(?=[A-Za-z0-9._~+/=-]*[A-Za-z])"
         r"[A-Za-z0-9._~+/=-]{16,}",
         # Segmento intermediário antes do opaco ("webhook/v1/...",
@@ -350,7 +365,7 @@ PADROES_SENSIVEIS = [
         r"(?i)/(?:webhooks?|hooks?)/"
         r"(?:[A-Za-z0-9][A-Za-z0-9_-]*/)*"
         r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
-        r"[A-Za-z0-9_-]{6,}\."
+        r"[A-Za-z0-9_-]{6,}[.~]"
         r"(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])"
         r"[A-Za-z0-9_-]{6,}",
         # Telefone brasileiro formatado é dado pessoal: DDD entre
@@ -374,8 +389,8 @@ PADROES_SENSIVEIS = [
         r"\(\d{2}\)\s*9?\d{4}-?\d{4}\b",
         # Lote 74: DDD formatado sem parenteses nem codigo do
         # pais e o mesmo telefone brasileiro.
-        r"(?<!\d)\d{2}\s9\d{4}[-.]\d{4}\b",
-        r"(?<!\d)\d{2}\s[2-9]\d{3}[-.]\d{4}\b",
+        r"(?<!\d)\d{2}\s9\d{4}[-. ]\d{4}\b",
+        r"(?<!\d)\d{2}\s[2-9]\d{3}[-. ]\d{4}\b",
         # URL com senha embutida e webhook com segredo no caminho.
         r"://[^/\s:@]+:[^/\s@]+@",
         r"(?i)hooks\.slack\.com/services/[A-Za-z0-9/]{10,}",

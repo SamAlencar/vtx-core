@@ -337,3 +337,18 @@ reaplicado em união sem reversão sobre a main `5b9dd48a`
 (mestre só o acréscimo do lote 74, diário uma entrada
 `em andamento`, INDEX só o acréscimo, frequência em união
 347 registros ids únicos preservando linhas originais).
+
+Continuação do produtor antes da abertura (rodada watchdog das
+06:50, branch reaproveitada sem PR aberto): sondagem só com
+sintético reproduziu escapes vizinhos do mesmo mecanismo —
+rótulo espaçado `verification code` e `código de verificação`,
+campo/atribuição `authenticator_code`/`one_time_code`/
+`sms_code`, `cvv2`, frase de recuperação entre aspas, query
+`?otp=` opaca longa, webhook com segmento opaco partido por
+`~` e telefone com DDD e espaço no lugar do hífen — fechados
+no mesmo validador, sem sobrebloquear prosa sem valor, frase
+sem aspas, slug `assinatura~v2` nem código promocional em
+query. Regressões sintéticas no mesmo teste (2/2 locais em
+árvore simulada, `py_compile` ok, ruff indisponível local
+declarado; suíte completa e ruff no CI). Pendências e
+follow-ups nomeados inalterados; só sintético.

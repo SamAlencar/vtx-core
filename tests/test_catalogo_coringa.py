@@ -793,6 +793,24 @@ class TestCatalogoCoringa(unittest.TestCase):
             "11 3456-" + "7890",
             "contato (arroba) exemplo (ponto) com",
             "contato[arroba]exemplo[ponto]com",
+            # Continuacao do lote 74: rotulo espacado PT/EN,
+            # authenticator/sms/one-time, CVV2, frase entre
+            # aspas, query otp, webhook com ~ e telefone com
+            # espaco sao o mesmo mecanismo.
+            "verification " + "code: 123456",
+            "c\u00f3digo de verifica\u00e7\u00e3o: 123456",
+            "authenticator_" + "code: 123456",
+            "one_time_" + "code = 123456",
+            "sms_" + "code: 123456",
+            "cv" + "v2: 123",
+            "seed " + "phrase: 'alfa beta gama delta'",
+            "https://example.invalid/cb?ot" + "p="
+            + amostra + "5678",
+            "https://example.invalid/web" + "hook/"
+            + "abc12345~def67890",
+            "11 98765 " + "4321",
+            {"oneTime" + "Code": "123456"},
+            {"authenticator_" + "code": "123456"},
         ):
             self.assertTrue(contem_sensivel_recursivo(valor), valor)
 
@@ -844,6 +862,10 @@ class TestCatalogoCoringa(unittest.TestCase):
             "https://example.invalid/webhook/config-v2.final",
             "https://example.invalid/callback?code=promocao2026",
             "recovery: procedimento documentado",
+            "codigo de verificacao: documentado no cofre",
+            "recovery phrase: documentada no cofre",
+            "https://example.invalid/webhook/assinatura~v2",
+            "https://example.invalid/cb?otp=promocao2026",
             {"config": {"client_id": "exemplo",
                         "card_count": 3,
                         "verification_count": 2}},
