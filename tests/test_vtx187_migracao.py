@@ -123,7 +123,7 @@ NOTA_SENSIVEL = re.compile(
     r"|\b[\w-]+(?:\.|\s+\.\s+)(?:com|net|org|io|dev|invalid|br|xyz|app"
     r"|site|online|cloud|tech|ai|co|museum|info|biz|name|pro|gov|edu"
     r"|me|tv|cc|us|uk|de|fr|jp|cn|top|click|website|space|club|work"
-    r"|life|world|today|digital|network|systems|solutions|group|global"
+    r"|life|world|today|digital|network|systems|solutions|group|global|engineering|finance|email|security|agency|design|studio|software|services|support|company|technology|consulting|construction|academy|legal|health|xn--[a-z0-9-]{2,59}"
     r"|mil|int|aero|jobs|mobi|travel|tel|asia|cat|coop)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
@@ -702,6 +702,11 @@ class TestVtx187Migracao(unittest.TestCase):
             lambda m: m["arquivos"][0].update(nota="senha < " + "x9" * 6),
             lambda m: m["arquivos"][0].update(nota="senha [ " + "x9" * 6),
             lambda m: m["arquivos"][0].update(nota="senha { " + "x9" * 6),
+            # TLDs válidos fora da allowlist histórica e TLD IDN em A-label.
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.engineering/guia"),
+            lambda m: m["arquivos"][0].update(nota="ver conta.example.finance/acesso"),
+            lambda m: m["arquivos"][0].update(nota="ver api.example.security/v1"),
+            lambda m: m["arquivos"][0].update(nota="ver portal.example.xn--p1ai/ajuda"),
         )
         for mutacao in mutacoes:
             alterado = deepcopy(self.manifesto)
@@ -747,6 +752,9 @@ class TestVtx187Migracao(unittest.TestCase):
             "codigo: VTX-187 registrado na nota",
             "senha < obrigatoria no destino",
             "tanque interno registrado na nota",
+            "arquivo PRD.md e README.md revisados na nota",
+            "versao 1.2.3 do documento interno, sem URL",
+            "documentacao interna aguardando destino privado",
         ):
             alterado = deepcopy(self.manifesto)
             alterado["arquivos"][0]["nota"] = nota
