@@ -116,7 +116,21 @@ NOTA_SENSIVEL = re.compile(
     r"|dsn|connection[\s_-]?string|database[\s_-]?url|webhook|csrf|nonce"
     r"|username|login|rg|cnh|passaporte"
     r"|senhas?[\s_-]\w+|chave[\s_-](?:mestra|mestre|ssh|de[\s_-]\w+)"
-    r"|token[\s_-]de[\s_-]\w+)"
+    r"|token[\s_-]de[\s_-]\w+"
+    r"|pass[\s_-]?phrase|secret[\s_-]?phrase"
+    r"|segredos?[\s_-]compartilhados?"
+    r"|credencia(?:l|is)[\s_-]de[\s_-]\w+"
+    r"|usuario|user[\s_-]?name|nome[\s_-]de[\s_-]usuario"
+    r"|e-?mail|telefone|celular|whatsapp|endereco"
+    r"|cpf|cnpj|pis|pasep|nis|titulo[\s_-]de[\s_-]eleitor"
+    r"|conta[\s_-]bancaria|agencia|iban"
+    r"|cartao[\s_-]de[\s_-]credito|numero[\s_-]do[\s_-]cartao"
+    r"|cookie[\s_-]value|client[\s_-]?id|conn[\s_-]?str"
+    r"|(?:db|database|redis|mongo(?:db)?|amqp|kafka|connection"
+    r"|service|api|webhook|callback|redirect)[\s_-]?(?:url|uri)"
+    r"|endpoint|hostname|salt|doi|isbn|issn"
+    r"|account[\s_-]?name|defaultendpointsprotocol"
+    r"|shared[\s_-]?access[\s_-]?signature)"
     r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
     r"|(?:c[oó]digo|code)(?:\s*[:=]\s*\d[\d\s-]{3,}\d"
     r"|\s+\d{6}|\s+\d{3}[\s-]\d{3})\b"
@@ -149,6 +163,16 @@ NOTA_SENSIVEL = re.compile(
     r"|iota|nano|dash|decred|digibyte|ravencoin|vertcoin|peercoin"
     r"|namecoin|primecoin|feathercoin|terracoin|novacoin):\S"
     r"|data:(?:[\w.+-]+/[\w.+-]+|;base64,)\S"
+    r"|(?:mongodb\+srv|mariadb|sqlite|oracle|sqlserver|mssql"
+    r"|cockroachdb|clickhouse|snowflake|bigquery|duckdb|opensearch"
+    r"|solr|etcd|consul|vault|s3|gs|gcs|abfs|wasbs|hdfs|webhdfs"
+    r"|ftps|scp|rsync|nfs|smb|cifs|afp|dav|davs|webdav|svn|hg|bzr"
+    r"|amqps|rediss|thrift|snmp|tftp|dns|ntp|sntp|rtmps|webrtc"
+    r"|mysql2)://\S"
+    r"|(?:vscode|cursor|slack|discord|steam|obsidian|notion|figma"
+    r"|webcal|feed|rss|jabber)://\S"
+    r"|(?:spotify|telegram|skype|zoommtg|msteams|callto|facetime"
+    r"|urn|geo|turns):\S"
     # Domínio com ponto espaçado dos dois lados; exigir os dois espaços
     # não sobrebloqueia fim de frase ("documentação. Com destino...").
     r"|\b[\w-]+(?:\.|\s+\.\s+)(?:com|net|org|io|dev|invalid|br|xyz|app"
@@ -197,7 +221,15 @@ NOTA_SENSIVEL = re.compile(
     r"|okinawa|one|ong|physio|pics|pink|place|plus|poker|porn|promo|prof"
     r"|qpon|quebec|racing|radio|red|rehab|reisen|rent|report|republican"
     r"|rip|rocks|rodeo|rugby|run|schule|select|sex|sexy|show|ski|soy"
-    r"|study|sucks|accountants|financial|audio)"
+    r"|study|sucks|accountants|financial|audio"
+    r"|ads|africa|analytics|android|archi|autos|basketball"
+    r"|blackfriday|career|christmas|cricket|feedback|llc|photos"
+    r"|accountant"
+    # ccTLD restantes que não colidem com extensão comum de arquivo
+    # (py/rs/md/sh/go/ts/js ficam fora: app.py, teste.ts são legítimos).
+    r"|es|pt|eu|it|nl|mx|ar|au|nz|ru|tr|pl|se|fi|dk|ie|gr|cz|hu"
+    r"|ro|ua|il|ae|sa|cl|pe|ve|uy|bo|ec|be|ch|at|sg|hk|tw|kr|za"
+    r"|ng|ke|eg|ma|qa|kw|om|jo|lb)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br|museum|info|biz|gov|edu)\b",
@@ -969,6 +1001,216 @@ class TestVtx187Migracao(unittest.TestCase):
             "arquivo de audio e video classificado",
             "live registrada sem endereco na nota",
             "host registrado sem valor na nota",
+        ):
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            self._assert_esquema_exato(alterado)
+
+    def test_followup_pos_789_rejeita_variantes_restantes(self):
+        # Follow-up do produtor pós-#789 (rodada watchdog 12:05), só
+        # sintético: TLDs/ccTLDs, esquemas de banco/armazenamento/
+        # aplicativo e palavras-chave de contato/documento restantes
+        # escapavam da nota livre; fechados no mesmo contrato.
+        recusadas = (
+            "ver exemplo.ads depois",
+            "ver exemplo.africa depois",
+            "ver exemplo.analytics depois",
+            "ver exemplo.android depois",
+            "ver exemplo.archi depois",
+            "ver exemplo.autos depois",
+            "ver exemplo.basketball depois",
+            "ver exemplo.blackfriday depois",
+            "ver exemplo.career depois",
+            "ver exemplo.christmas depois",
+            "ver exemplo.cricket depois",
+            "ver exemplo.feedback depois",
+            "ver exemplo.llc depois",
+            "ver exemplo.photos depois",
+            "ver exemplo.accountant depois",
+            "ver exemplo.es depois",
+            "ver exemplo.pt depois",
+            "ver exemplo.eu depois",
+            "ver exemplo.it depois",
+            "ver exemplo.nl depois",
+            "ver exemplo.mx depois",
+            "ver exemplo.ar depois",
+            "ver exemplo.au depois",
+            "ver exemplo.nz depois",
+            "ver exemplo.ru depois",
+            "ver exemplo.tr depois",
+            "ver exemplo.pl depois",
+            "ver exemplo.se depois",
+            "ver exemplo.fi depois",
+            "ver exemplo.dk depois",
+            "ver exemplo.ie depois",
+            "ver exemplo.gr depois",
+            "ver exemplo.cz depois",
+            "ver exemplo.hu depois",
+            "ver exemplo.ro depois",
+            "ver exemplo.ua depois",
+            "ver exemplo.il depois",
+            "ver exemplo.ae depois",
+            "ver exemplo.sa depois",
+            "ver exemplo.cl depois",
+            "ver exemplo.pe depois",
+            "ver exemplo.ve depois",
+            "ver exemplo.uy depois",
+            "ver exemplo.bo depois",
+            "ver exemplo.ec depois",
+            "ver exemplo.be depois",
+            "ver exemplo.ch depois",
+            "ver exemplo.at depois",
+            "ver exemplo.sg depois",
+            "ver exemplo.hk depois",
+            "ver exemplo.tw depois",
+            "ver exemplo.kr depois",
+            "ver exemplo.za depois",
+            "ver exemplo.ng depois",
+            "ver exemplo.ke depois",
+            "ver exemplo.eg depois",
+            "ver exemplo.ma depois",
+            "ver exemplo.qa depois",
+            "ver exemplo.kw depois",
+            "ver exemplo.om depois",
+            "ver exemplo.jo depois",
+            "ver exemplo.lb depois",
+            "ver mongodb+srv://exemplo/x",
+            "ver mariadb://exemplo/x",
+            "ver sqlite://exemplo/x",
+            "ver oracle://exemplo/x",
+            "ver sqlserver://exemplo/x",
+            "ver mssql://exemplo/x",
+            "ver cockroachdb://exemplo/x",
+            "ver clickhouse://exemplo/x",
+            "ver snowflake://exemplo/x",
+            "ver bigquery://exemplo/x",
+            "ver duckdb://exemplo/x",
+            "ver opensearch://exemplo/x",
+            "ver solr://exemplo/x",
+            "ver etcd://exemplo/x",
+            "ver consul://exemplo/x",
+            "ver vault://exemplo/x",
+            "ver s3://exemplo/x",
+            "ver gs://exemplo/x",
+            "ver gcs://exemplo/x",
+            "ver abfs://exemplo/x",
+            "ver wasbs://exemplo/x",
+            "ver hdfs://exemplo/x",
+            "ver webhdfs://exemplo/x",
+            "ver ftps://exemplo/x",
+            "ver scp://exemplo/x",
+            "ver rsync://exemplo/x",
+            "ver nfs://exemplo/x",
+            "ver smb://exemplo/x",
+            "ver cifs://exemplo/x",
+            "ver afp://exemplo/x",
+            "ver dav://exemplo/x",
+            "ver davs://exemplo/x",
+            "ver webdav://exemplo/x",
+            "ver svn://exemplo/x",
+            "ver hg://exemplo/x",
+            "ver bzr://exemplo/x",
+            "ver amqps://exemplo/x",
+            "ver rediss://exemplo/x",
+            "ver thrift://exemplo/x",
+            "ver snmp://exemplo/x",
+            "ver tftp://exemplo/x",
+            "ver dns://exemplo/x",
+            "ver ntp://exemplo/x",
+            "ver sntp://exemplo/x",
+            "ver rtmps://exemplo/x",
+            "ver webrtc://exemplo/x",
+            "ver mysql2://exemplo/x",
+            "abrir vscode://exemplo/x",
+            "abrir cursor://exemplo/x",
+            "abrir slack://exemplo/x",
+            "abrir discord://exemplo/x",
+            "abrir steam://exemplo/x",
+            "abrir obsidian://exemplo/x",
+            "abrir notion://exemplo/x",
+            "abrir figma://exemplo/x",
+            "abrir webcal://exemplo/x",
+            "abrir feed://exemplo/x",
+            "abrir rss://exemplo/x",
+            "abrir jabber://exemplo/x",
+            "abrir spotify:exemplo",
+            "abrir telegram:exemplo",
+            "abrir skype:exemplo",
+            "abrir zoommtg:exemplo",
+            "abrir msteams:exemplo",
+            "abrir callto:exemplo",
+            "abrir facetime:exemplo",
+            "ver urn:exemplo:123",
+            "ver geo:-23,-46",
+            "ver turns:exemplo",
+            "usuario: sintetico123",
+            "user_name: sintetico123",
+            "nome de usuario: sintetico123",
+            "email: sintetico123",
+            "e-mail: sintetico123",
+            "telefone: sintetico123",
+            "celular: sintetico123",
+            "whatsapp: sintetico123",
+            "endereco: rua sintetica 123",
+            "cpf: sintetico123",
+            "cnpj: sintetico123",
+            "pis: sintetico123",
+            "pasep: sintetico123",
+            "nis: sintetico123",
+            "titulo de eleitor: sintetico123",
+            "conta bancaria: sintetico123",
+            "agencia: sintetico123",
+            "iban: sintetico123",
+            "cartao de credito: sintetico123",
+            "numero do cartao: sintetico123",
+            "pass_phrase: sintetico123",
+            "secret_phrase: sintetico123",
+            "segredo compartilhado: sintetico123",
+            "credencial de acesso: sintetico123",
+            "cookie_value: sintetico123",
+            "client_id: sintetico123",
+            "conn_str: sintetico123",
+            "db_url: sintetico123",
+            "redis_url: sintetico123",
+            "mongo_uri: sintetico123",
+            "database_uri: sintetico123",
+            "connection_uri: sintetico123",
+            "endpoint: sintetico123",
+            "hostname: sintetico123",
+            "salt: sintetico123",
+            "doi: 10.1234/exemplo",
+            "isbn: sintetico123",
+            "issn: sintetico123",
+            "DefaultEndpointsProtocol=https;AccountName=sintetico",
+            "shared_access_signature: sintetico123",
+        )
+        for nota in recusadas:
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            with self.assertRaises(AssertionError, msg=nota):
+                self._assert_esquema_exato(alterado)
+        for nota in (
+            "nota sobre carreira e fotos da equipe sem destino",
+            "modulo app.py e teste.ts revisados na nota",
+            "arquivo exemplo.rs e exemplo.go revisados",
+            "script exemplo.sh e pagina exemplo.md revisados",
+            "usuario sem valor na nota interna",
+            "email sem valor na nota interna",
+            "telefone sem valor na nota interna",
+            "endereco sem valor na nota interna",
+            "cpf sem valor na nota interna",
+            "agencia sem valor na nota interna",
+            "conta sem valor na nota interna",
+            "cartao sem numero na nota interna",
+            "segredo de justica registrado na nota",
+            "endpoint sem valor na nota interna",
+            "hostname sem valor na nota interna",
+            "salt sem valor na nota interna",
+            "nota sobre spotify: musica do documento",
+            "nota sobre slack sem destino na prosa",
+            "nota sobre discord sem destino na prosa",
+            "swift: linguagem do documento interno",
+            "documentacao interna aguardando destino privado",
         ):
             alterado = deepcopy(self.manifesto)
             alterado["arquivos"][0]["nota"] = nota
