@@ -775,6 +775,43 @@ class TestSandboxAgente(unittest.TestCase):
             b"2 1 0:1 / /tmp/copia rw,foo=a\x7fb - ext4 /dev/sintetico rw\n",
             b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw,foo=a\x0bb\n",
             b"2 1 0:1 / /tmp/copia rw,foo=a\x1bb - ext4 /dev/sintetico rw\n",
+            # Revisão independente (rodada das 04:05): o mesmo
+            # mecanismo nas demais flags genéricas sem valor —
+            # flag com valor, caixa alta e par contraditório no
+            # mesmo campo, em opções e em super-opções.
+            b"2 1 0:1 / /tmp/copia rw,RW - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,Ro=x - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,NOSUID - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,nosuid=x - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,noexec=x - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,sync=x - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,relatime=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,seclabel=x"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico rw,nodev=x\n",
+            b"2 1 0:1 / /tmp/copia rw,suid,nosuid"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,exec,noexec"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,dev,nodev"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,sync,async"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,relatime,noatime"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,relatime,strictatime"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,mand,nomand"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,lazytime,nolazytime"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,acl,noacl"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw,private,shared"
+            b" - ext4 /dev/sintetico rw\n",
+            b"2 1 0:1 / /tmp/copia rw - ext4 /dev/sintetico"
+            b" rw,sync,async\n",
         ]
         for indice, linha in enumerate(forjados):
             mountinfo = base / f"mountinfo-separador-{indice}"
@@ -835,6 +872,15 @@ class TestSandboxAgente(unittest.TestCase):
             + b"18 1 0:5 / /tmp/contexto rw,relatime,seclabel"
             b" - ext4 /dev/sintetico"
             b" rw,context=system_u:object_r:tmp_t:s0\n"
+            # Flags genéricas legítimas sem sobrebloqueio: eixo
+            # atime único com nodiratime ao lado, sync com
+            # dirsync, acl/user_xattr e discard com valor.
+            + b"19 1 0:5 / /tmp/atime rw,relatime,nodiratime"
+            b" - ext4 /dev/sintetico rw,acl,user_xattr\n"
+            + b"20 1 0:5 / /tmp/sync rw,sync,dirsync"
+            b" - ext4 /dev/sintetico rw,discard=async\n"
+            + b"21 1 0:5 / /tmp/strict rw,strictatime,nodiratime"
+            b" - ext4 /dev/sintetico rw\n"
         )
         pontos = sandbox_agente._pontos_de_montagem(legitimo)
         self.assertIn(Path("/tmp/copia\u00a0x"), pontos)
@@ -850,6 +896,9 @@ class TestSandboxAgente(unittest.TestCase):
         self.assertIn(Path("/tmp/remount-ro"), pontos)
         self.assertIn(Path("/tmp/remount-rw"), pontos)
         self.assertIn(Path("/tmp/contexto"), pontos)
+        self.assertIn(Path("/tmp/atime"), pontos)
+        self.assertIn(Path("/tmp/sync"), pontos)
+        self.assertIn(Path("/tmp/strict"), pontos)
         # O mountinfo real do ambiente segue aceito, sem sobrebloqueio.
         if sys.platform.startswith("linux") and Path(
             "/proc/self/mountinfo"

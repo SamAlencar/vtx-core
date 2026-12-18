@@ -73,8 +73,9 @@ fixture usa mountinfo, caminho, usuário ou conteúdo real.
 - Frequência: registros do produtor
   (`2026-12-18-vtx-147-produtor-opcoes-controle`) e do revisor
   (`2026-12-18-vtx-147-revisor-768`) em
-  `registro/frequencia-acesso/2026-12.jsonl`, 298 registros com IDs
-  únicos. Registra arquivos consultados ou reutilizados, não
+  `registro/frequencia-acesso/2026-12.jsonl`, 303 registros com IDs
+  únicos (união com a main do merge do PR #764 e registro
+deste revisor). Registra arquivos consultados ou reutilizados, não
   usuários nem tráfego.
 - Guia `knowledge/seguranca/sandbox-codigo-ia.md` (§4) e INDEX
   atualizados com a regra.
@@ -89,6 +90,34 @@ canônica das regressões sintéticas; parser de mountinfo e helper
 evidência do PR #753; mestre, diário, INDEX e instrumento existente
 de frequência. Nenhuma dependência, ferramenta, fixture real ou
 segundo validador foi criado. Não foi copiado código externo.
+
+## Revisão independente (rodada das 04:05)
+
+Sincronização em união sem reversão sobre a main
+`134368aadbb5f48c788e1dca3baee7e7f85a1935` (merge do PR #764):
+mestre só com a linha da VTX-147 sobre a main nova, diário com a
+entrada da VTX-250 da main preservada, frequência em união e
+arquivos da main (evidência, documento e teste da VTX-250) sem
+reversão. ROADMAP fora do diff; status não muda.
+
+Variantes do mesmo mecanismo sondadas só com sintético na HEAD
+despachada e fechadas neste PR no mesmo `opcoes_validas()`:
+flag genérica sem valor codificada com valor (`nosuid=x`,
+`noexec=x`, `sync=x`, `relatime=x`, `seclabel=x`, `nodev=x` em
+super-opções), variante em caixa alta (`RW`, `Ro=x`, `NOSUID`) e
+par contraditório no mesmo campo (`suid,nosuid`, `exec,noexec`,
+`dev,nodev`, `sync,async`, `relatime,noatime`,
+`relatime,strictatime`, `mand,nomand`, `lazytime,nolazytime`,
+`acl,noacl`, `private,shared`) recusam em opções e
+super-opções. Sem sobrebloqueio: eixo atime único com
+`nodiratime` ao lado, `sync,dirsync`, `acl,user_xattr`,
+`discard=async`, valores legítimos já cobertos e o mountinfo
+real do ambiente seguem aceitos. Controle C1/NBSP em valor não
+foi bloqueado: valor-caminho legítimo (`lowerdir`, `subvol`)
+pode conter esses caracteres, como o nome do ponto de montagem.
+Suíte local do arquivo 16/16 em árvore simulada; `ruff`
+indisponível local, declarado — lint vale pelo CI na HEAD final
+exata.
 
 ## Parcial nomeada e limites de Samuel
 

@@ -650,10 +650,15 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
         # kernel nunca emite, em nenhum dos dois campos (a
         # divergência entre os campos, porém, é legítima em bind
         # remount: opções ro com super-opções rw e vice-versa).
-        # Valor também não leva controle cru (CR, demais C0, DEL):
-        # o kernel escapa em octal o que é separador e não emite
-        # controle em valor de opção. Forma fora disso é campo
-        # deslocado/forjado.
+        # O mesmo vale para as demais flags genéricas sem valor
+        # (nosuid, noexec, sync, relatime, seclabel...): flag com
+        # valor, variante em caixa alta ("RW", "Ro=x") ou par
+        # contraditório no mesmo campo ("suid,nosuid",
+        # "sync,async", "relatime,noatime") é forma que o kernel
+        # nunca emite. Valor também não leva controle cru (CR,
+        # demais C0, DEL): o kernel escapa em octal o que é
+        # separador e não emite controle em valor de opção.
+        # Forma fora disso é campo deslocado/forjado.
         if (
             any(
                 ord(caractere) < 0x20 or ord(caractere) == 0x7F
@@ -669,9 +674,57 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
             return False
         partes = campo.split(",")
         chaves = [parte.split("=", 1)[0] for parte in partes]
+        # Flags genéricas que o kernel emite só sem valor e em
+        # caixa baixa; chave com valor ou em caixa alta com esse
+        # nome é forjada. Opção com valor legítimo (discard=async,
+        # errors=remount-ro, context=...) não está na lista.
+        flags_sem_valor = {
+            "rw", "ro", "suid", "nosuid", "dev", "nodev", "exec",
+            "noexec", "sync", "async", "dirsync", "mand", "nomand",
+            "atime", "noatime", "diratime", "nodiratime", "relatime",
+            "strictatime", "lazytime", "nolazytime", "iversion",
+            "noiversion", "seclabel", "acl", "noacl", "user_xattr",
+            "nouser_xattr", "private", "shared", "slave",
+            "unbindable",
+        }
+        # Pares que o kernel nunca emite juntos no mesmo campo;
+        # relatime/noatime/strictatime/atime são um eixo só
+        # (nodiratime é eixo separado e coexiste com qualquer um).
+        pares_contraditorios = (
+            {"rw", "ro"},
+            {"suid", "nosuid"},
+            {"dev", "nodev"},
+            {"exec", "noexec"},
+            {"sync", "async"},
+            {"mand", "nomand"},
+            {"lazytime", "nolazytime"},
+            {"iversion", "noiversion"},
+            {"acl", "noacl"},
+            {"user_xattr", "nouser_xattr"},
+        )
+        conjunto = set(chaves)
         return (
-            not {"rw", "ro"} <= set(partes)
-            and not any(chave in {"rw", "ro"} for chave in chaves[1:])
+            not any(
+                "=" in parte
+                and parte.split("=", 1)[0] in flags_sem_valor
+                for parte in partes
+            )
+            and not any(
+                chave.lower() in flags_sem_valor
+                and chave not in flags_sem_valor
+                for chave in chaves
+            )
+            and not any(par <= conjunto for par in pares_contraditorios)
+            and len(
+                conjunto & {"atime", "noatime", "relatime", "strictatime"}
+            )
+            <= 1
+            # Propagação é estado único: private/shared/slave/
+            # unbindable nunca coexistem no mesmo campo.
+            and len(
+                conjunto & {"private", "shared", "slave", "unbindable"}
+            )
+            <= 1
             and len(set(chaves)) == len(chaves)
             and all(not parte.endswith("=") for parte in partes)
         )
