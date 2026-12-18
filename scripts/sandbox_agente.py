@@ -1209,7 +1209,10 @@ def _pontos_de_montagem(mountinfo: Path | None = None) -> set[Path]:
                 if (
                     len(valor) > 253
                     or len(rotulos) < 2
-                    or all(rotulo.isascii() and rotulo.isdigit() for rotulo in rotulos)
+                    or all(
+                        rotulo.isascii() and rotulo.isdigit()
+                        for rotulo in rotulos
+                    )
                 ):
                     return False
                 return all(
