@@ -161,7 +161,17 @@ NOTA_SENSIVEL = re.compile(
     r"|transaction|device|installation|visitor|tracking|campaign"
     r"|channel|message|chat|thread|ticket|issue|document|record"
     r"|file|folder|product|asset|resource|service|event|job|task"
-    r"|workflow|pipeline|request|trace|correlation)[\s_-]id)"
+    r"|workflow|pipeline|request|trace|correlation)[\s_-]id"
+    r"|(?:db|database)[\s_-]?user"
+    r"|(?:smtp|ftp|ssh|vpn|proxy)[\s_-]?(?:host|port|user)"
+    r"|(?:proxy|base|auth|login|signup|reset|verify|invite|download"
+    r"|upload|image|avatar|profile|site|app|admin|dashboard|portal"
+    r"|internal|private|public)[\s_-]?url"
+    r"|span[\s_-]?id|(?:user|account|customer|order|device)[\s_-]?uuid"
+    r"|certidao|(?:instagram|twitter)[\s_-]?handle"
+    r"|(?:facebook|linkedin)[\s_-]?profile|whatsapp[\s_-]?number"
+    r"|latitude|longitude|coordenadas|gps|geolocation"
+    r"|serial[\s_-]?number|numero[\s_-]?serie|iccid|meid|uuid|guid)"
     r"(?:[\s_-]?id)?[\"']?\s*(?::|=|->|→)\s*\S"
     r"|(?:c[oó]digo|code)(?:\s*[:=]\s*\d[\d\s-]{3,}\d"
     r"|\s+\d{6}|\s+\d{3}[\s-]\d{3})\b"
@@ -220,6 +230,15 @@ NOTA_SENSIVEL = re.compile(
     r"|qq|kakao|bitbucket|gitlab|github|gist|sourcegraph|jira"
     r"|confluence|trello|asana|monday|clickup|airtable|miro|canva"
     r"|dropbox|box|drive|onedrive|icloud)://\S"
+    r"|(?:threema|element|matrix|guilded|revolt|epicgames|origin"
+    r"|battlenet|gog|itch|kick|rumble|vimeo|dailymotion|soundcloud"
+    r"|bandcamp|deezer|tidal|overcast|pocketcasts|gitea|forgejo"
+    r"|sourcehut|shortcut|ticktick|calendly|whereby|gather|podman"
+    r"|helm|terraform|pulumi|ansible|vagrant|mosh|rdp|vnc|citrix"
+    r"|anydesk|teamviewer|parsec|moonlight|sunshine|calibre|zotero"
+    r"|mendeley|readwise|pocket|instapaper|raindrop|mymind|capacities"
+    r"|tana|mem|reflect|craft|logseq|roam|anytype|affine|appflowy"
+    r"|bookstack)://\S"
     # Domínio com ponto espaçado dos dois lados; exigir os dois espaços
     # não sobrebloqueia fim de frase ("documentação. Com destino...").
     r"|\b[\w-]+(?:\.|\s+\.\s+)(?:com|net|org|io|dev|invalid|br|xyz|app"
@@ -291,7 +310,17 @@ NOTA_SENSIVEL = re.compile(
     r"|td|tg|tn|tz|ug|zm|zw|af|bd|bh|bn|bt|fm|iq|ir|kh|kp|la|lk"
     r"|mm|mn|mo|mv|np|ps|sy|tj|tm|ye|ax|sj|ag|aw|bz|dm|gd|gy|ht"
     r"|kn|lc|ms|sr|sx|tc|vc|vg|vi|as|ck|fj|gu|ki|mh|mp|nc|nf|nr"
-    r"|nu|pf|pg|pw|sb|to|vu|ws|tk|aq|bv|hm|tf|um)"
+    r"|nu|pf|pg|pw|sb|to|vu|ws|tk|aq|bv|hm|tf|um"
+    r"|bet|baseball|volleyball|hunting|camping|outdoors|bible"
+    r"|catholic|islam|halal|kosher|vegan|veterans|police|safety"
+    r"|resume|hire|recruiting|staffing|google|apple|amazon|microsoft"
+    r"|windows|azure|youtube|gmail|chrome|samsung|sony|nike|bmw|audi"
+    r"|toyota|ford|honda|volvo|fiat|jeep|dodge|mini|ferrari|porsche"
+    r"|lexus|hyundai|kia|nissan|mazda|subaru|yamaha|ducati|vespa"
+    r"|europe|lat|kyoto|osaka|yokohama|kobe|sapporo|sendai|hiroshima"
+    r"|fukuoka|nagano|aichi|nara|wakayama|okayama|yamaguchi|kagawa"
+    r"|ehime|kochi|saga|nagasaki|kumamoto|oita|miyazaki|kagoshima"
+    r"|lotto|slots|gambling|realestate|humanresources)"
     r"(?:\.[a-z]{2})?\b"
     r"|\b[\w-]+\s+(?:dot|ponto)\s+"
     r"(?:com|net|org|io|dev|invalid|br|museum|info|biz|gov|edu)\b",
@@ -1806,6 +1835,233 @@ class TestVtx187Migracao(unittest.TestCase):
             "codigo de acesso sem valor na nota interna",
             "certificado digital sem valor na nota interna",
             "nota sobre barco e viagem sem destino",
+            "arquivo exemplo.so e exemplo.in revisados",
+            "dados exemplo.json e exemplo.yaml revisados",
+            "documentacao interna aguardando destino privado",
+        ):
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            self._assert_esquema_exato(alterado)
+
+    def test_revisao_804_rejeita_variantes_restantes(self):
+        # Revisão corretora independente do PR #804
+        # (rodada watchdog 12:35), só sintético: esquemas,
+        # TLDs e palavras-chave restantes escapavam da
+        # HEAD despachada; fechados no mesmo contrato.
+        recusadas = (
+            "ver threema://exemplo depois",
+            "ver element://exemplo depois",
+            "ver matrix://exemplo depois",
+            "ver guilded://exemplo depois",
+            "ver revolt://exemplo depois",
+            "ver epicgames://exemplo depois",
+            "ver origin://exemplo depois",
+            "ver battlenet://exemplo depois",
+            "ver gog://exemplo depois",
+            "ver itch://exemplo depois",
+            "ver kick://exemplo depois",
+            "ver rumble://exemplo depois",
+            "ver vimeo://exemplo depois",
+            "ver dailymotion://exemplo depois",
+            "ver soundcloud://exemplo depois",
+            "ver bandcamp://exemplo depois",
+            "ver deezer://exemplo depois",
+            "ver tidal://exemplo depois",
+            "ver overcast://exemplo depois",
+            "ver pocketcasts://exemplo depois",
+            "ver gitea://exemplo depois",
+            "ver forgejo://exemplo depois",
+            "ver sourcehut://exemplo depois",
+            "ver shortcut://exemplo depois",
+            "ver ticktick://exemplo depois",
+            "ver calendly://exemplo depois",
+            "ver whereby://exemplo depois",
+            "ver gather://exemplo depois",
+            "ver podman://exemplo depois",
+            "ver helm://exemplo depois",
+            "ver terraform://exemplo depois",
+            "ver pulumi://exemplo depois",
+            "ver ansible://exemplo depois",
+            "ver vagrant://exemplo depois",
+            "ver mosh://exemplo depois",
+            "ver rdp://exemplo depois",
+            "ver vnc://exemplo depois",
+            "ver citrix://exemplo depois",
+            "ver anydesk://exemplo depois",
+            "ver teamviewer://exemplo depois",
+            "ver parsec://exemplo depois",
+            "ver moonlight://exemplo depois",
+            "ver sunshine://exemplo depois",
+            "ver calibre://exemplo depois",
+            "ver zotero://exemplo depois",
+            "ver mendeley://exemplo depois",
+            "ver readwise://exemplo depois",
+            "ver pocket://exemplo depois",
+            "ver instapaper://exemplo depois",
+            "ver raindrop://exemplo depois",
+            "ver mymind://exemplo depois",
+            "ver capacities://exemplo depois",
+            "ver tana://exemplo depois",
+            "ver mem://exemplo depois",
+            "ver reflect://exemplo depois",
+            "ver craft://exemplo depois",
+            "ver logseq://exemplo depois",
+            "ver roam://exemplo depois",
+            "ver anytype://exemplo depois",
+            "ver affine://exemplo depois",
+            "ver appflowy://exemplo depois",
+            "ver bookstack://exemplo depois",
+            "ver exemplo.bet depois",
+            "ver exemplo.baseball depois",
+            "ver exemplo.volleyball depois",
+            "ver exemplo.hunting depois",
+            "ver exemplo.camping depois",
+            "ver exemplo.outdoors depois",
+            "ver exemplo.bible depois",
+            "ver exemplo.catholic depois",
+            "ver exemplo.islam depois",
+            "ver exemplo.halal depois",
+            "ver exemplo.kosher depois",
+            "ver exemplo.vegan depois",
+            "ver exemplo.veterans depois",
+            "ver exemplo.police depois",
+            "ver exemplo.safety depois",
+            "ver exemplo.resume depois",
+            "ver exemplo.hire depois",
+            "ver exemplo.recruiting depois",
+            "ver exemplo.staffing depois",
+            "ver exemplo.google depois",
+            "ver exemplo.apple depois",
+            "ver exemplo.amazon depois",
+            "ver exemplo.microsoft depois",
+            "ver exemplo.windows depois",
+            "ver exemplo.azure depois",
+            "ver exemplo.youtube depois",
+            "ver exemplo.gmail depois",
+            "ver exemplo.chrome depois",
+            "ver exemplo.samsung depois",
+            "ver exemplo.sony depois",
+            "ver exemplo.nike depois",
+            "ver exemplo.bmw depois",
+            "ver exemplo.audi depois",
+            "ver exemplo.toyota depois",
+            "ver exemplo.ford depois",
+            "ver exemplo.honda depois",
+            "ver exemplo.volvo depois",
+            "ver exemplo.fiat depois",
+            "ver exemplo.jeep depois",
+            "ver exemplo.dodge depois",
+            "ver exemplo.mini depois",
+            "ver exemplo.ferrari depois",
+            "ver exemplo.porsche depois",
+            "ver exemplo.lexus depois",
+            "ver exemplo.hyundai depois",
+            "ver exemplo.kia depois",
+            "ver exemplo.nissan depois",
+            "ver exemplo.mazda depois",
+            "ver exemplo.subaru depois",
+            "ver exemplo.yamaha depois",
+            "ver exemplo.ducati depois",
+            "ver exemplo.vespa depois",
+            "ver exemplo.europe depois",
+            "ver exemplo.lat depois",
+            "ver exemplo.kyoto depois",
+            "ver exemplo.osaka depois",
+            "ver exemplo.yokohama depois",
+            "ver exemplo.kobe depois",
+            "ver exemplo.sapporo depois",
+            "ver exemplo.sendai depois",
+            "ver exemplo.hiroshima depois",
+            "ver exemplo.fukuoka depois",
+            "ver exemplo.nagano depois",
+            "ver exemplo.aichi depois",
+            "ver exemplo.nara depois",
+            "ver exemplo.wakayama depois",
+            "ver exemplo.okayama depois",
+            "ver exemplo.yamaguchi depois",
+            "ver exemplo.kagawa depois",
+            "ver exemplo.ehime depois",
+            "ver exemplo.kochi depois",
+            "ver exemplo.saga depois",
+            "ver exemplo.nagasaki depois",
+            "ver exemplo.kumamoto depois",
+            "ver exemplo.oita depois",
+            "ver exemplo.miyazaki depois",
+            "ver exemplo.kagoshima depois",
+            "ver exemplo.lotto depois",
+            "ver exemplo.slots depois",
+            "ver exemplo.gambling depois",
+            "ver exemplo.realestate depois",
+            "ver exemplo.humanresources depois",
+            "db_user: exemplo123",
+            "database_user: exemplo123",
+            "smtp_host: exemplo123",
+            "smtp_port: exemplo123",
+            "ftp_host: exemplo123",
+            "ssh_host: exemplo123",
+            "ssh_user: exemplo123",
+            "vpn_host: exemplo123",
+            "proxy_host: exemplo123",
+            "proxy_url: exemplo123",
+            "base_url: exemplo123",
+            "auth_url: exemplo123",
+            "login_url: exemplo123",
+            "signup_url: exemplo123",
+            "reset_url: exemplo123",
+            "verify_url: exemplo123",
+            "invite_url: exemplo123",
+            "download_url: exemplo123",
+            "upload_url: exemplo123",
+            "image_url: exemplo123",
+            "avatar_url: exemplo123",
+            "profile_url: exemplo123",
+            "site_url: exemplo123",
+            "app_url: exemplo123",
+            "admin_url: exemplo123",
+            "dashboard_url: exemplo123",
+            "portal_url: exemplo123",
+            "internal_url: exemplo123",
+            "private_url: exemplo123",
+            "public_url: exemplo123",
+            "span_id: exemplo123",
+            "user_uuid: exemplo123",
+            "account_uuid: exemplo123",
+            "customer_uuid: exemplo123",
+            "order_uuid: exemplo123",
+            "device_uuid: exemplo123",
+            "certidao: exemplo123",
+            "instagram_handle: exemplo123",
+            "twitter_handle: exemplo123",
+            "facebook_profile: exemplo123",
+            "linkedin_profile: exemplo123",
+            "whatsapp_number: exemplo123",
+            "latitude: exemplo123",
+            "longitude: exemplo123",
+            "coordenadas: exemplo123",
+            "gps: exemplo123",
+            "geolocation: exemplo123",
+            "serial_number: exemplo123",
+            "numero_serie: exemplo123",
+            "iccid: exemplo123",
+            "meid: exemplo123",
+            "uuid: exemplo123",
+            "guid: exemplo123",
+        )
+        for nota in recusadas:
+            alterado = deepcopy(self.manifesto)
+            alterado["arquivos"][0]["nota"] = nota
+            with self.assertRaises(AssertionError, msg=nota):
+                self._assert_esquema_exato(alterado)
+        for nota in (
+            "nota sobre threema e element sem perfil",
+            "nota sobre vimeo e kick sem destino",
+            "aposta bet sem destino na nota interna",
+            "latitude e longitude sem valor na nota interna",
+            "uuid e guid sem valor na nota interna",
+            "base e proxy sem destino na nota interna",
+            "coordenadas sem valor na nota interna",
+            "instagram sem perfil na nota interna",
+            "serial sem numero na nota interna",
             "arquivo exemplo.so e exemplo.in revisados",
             "dados exemplo.json e exemplo.yaml revisados",
             "documentacao interna aguardando destino privado",
