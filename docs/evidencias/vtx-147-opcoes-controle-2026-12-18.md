@@ -136,8 +136,8 @@ sistema de arquivos específico, ex.: `discard/nodiscard`,
 `barrier/nobarrier`, `hard/soft`) viram follow-up nomeado,
 sem esconder montagem: opções não decidem o ponto.
 Frequência do revisor desta rodada registrada
-(`2026-12-18-vtx-147-revisor-768-diratime`), 309 registros
-com IDs únicos. Declaração de reuso acima inalterada:
+(`2026-12-18-vtx-147-revisor-768-diratime`), 312 registros
+com IDs únicos (união com a main pós-#767). Declaração de reuso acima inalterada:
 mesmo validador, mesma suíte, guia, mestre/diário e
 instrumento de frequência; nenhum segundo parser.
 
