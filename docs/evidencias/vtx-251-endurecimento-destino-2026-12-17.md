@@ -174,3 +174,25 @@ classes B–E e restauração operacional completa. VTX-251 segue parcial
 nomeada, não concluída. Sem A2 executada, custo, conta, publicação,
 segredo, dado real/pessoal ou mudança administrativa; só sintético.
 Produtor deste follow-up não revisa nem mescla o próprio PR.
+
+## Follow-up da revisão do PR #742 (variantes fora da HEAD mesclada)
+
+O PR #742 foi aprovado e mesclado pelo revisor dedicado na HEAD final
+`86662d9f` (merge `e6e88608`, CI integral verde); nenhuma sincronização,
+veredito ou merge foi duplicado por este revisor. Variantes do mesmo
+mecanismo reproduzidas só com sintético fora da HEAD mesclada e fechadas
+no mesmo contrato: fork plantado compartilhando um commit real (história
+própria alcançável fora da referência) contava como snapshot na retenção
+— identidade agora exige commits não vazios contidos nos da referência,
+no conjunto mantido e no excedente; relatório com
+`ultimo_dado_recuperavel_em` dias depois do snapshot e RPO zero era
+declarado saudável (o `max(0, ...)` escondia o futuro) — agora alerta
+`rpo_inconsistente` além de 1 h de relógio de committer. Regressões nos
+mesmos testes sintéticos, documento operacional e INDEX alinhados,
+mestre/diário uma entrada `em andamento`, frequência do revisor
+registrada, ROADMAP sem diff esperado. Pendências nomeadas inalteradas,
+dono Samuel: manifesto real, destino externo independente, metas de
+RPO/RTO por classe, classes B–E e restauração operacional completa.
+VTX-251 segue parcial nomeada, não concluída. Sem A2 executada, custo,
+conta, publicação, segredo, dado real/pessoal ou mudança administrativa;
+só sintético. Produtor deste follow-up não revisa nem mescla o próprio PR.
