@@ -65,6 +65,128 @@ tarefas:
       prefixo fechados no mesmo portão sem sobrebloquear prosa nem
       etiqueta distinta; sincronização em união sobre a main do
       merges dos PRs #747, #750, #748 e #749. Pendência nomeada e dono Samuel inalterados.
+  - id: VTX-172
+    titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
+    area: "Base de Conhecimento"
+    status: "aguardando"
+    responsavel: "agente-produtor-vtx"
+    notas: |
+      Parcial nomeada (não concluída), etiqueta precisa do Samuel,
+      rodada watchdog das 01:20 de 2026-12-18 sobre a main 0808ffa4
+      (merge do PR #749); sem tocar PRs #751-#757 nem frentes do
+      ChatGPT VTX-091/118/162/187/261/302 nem produtores
+      VTX-250/152. Reverificação pela API: nenhum PR aberto da
+      VTX-172, mestre uma entrada aguardando, ROADMAP listando a
+      tarefa uma vez, ruleset 29515867 somente leitura (aprovação
+      mínima 0, code owner review desligado, sem bypass,
+      allow_auto_merge=false) — nada ativado. Variantes 3 do mesmo
+      mecanismo reproduzidas só com sintético e fora da HEAD
+      mesclada do PR #749 (revisão carimbo/enfeite, desenvolvedor/
+      implementador aprovando o próprio, mesma pessoa produzindo e
+      revisando, revisor igual ao autor, segundo par de olhos
+      dispensável, code/peer review opcional, veredito para o PR
+      inteiro/de ontem/de outro commit, commits adicionais não
+      invalidando, pipeline/build verde e testes passando liberando,
+      proteção/branch protection/main reivindicadas ativas, trava já
+      funcionando, aprovação mínima de um já valendo, valores
+      administrativos está true/ligado, seta e s, self-merge, merge
+      sem review, silêncio liberando no plural, sem retorno/ninguém
+      se manifestou aprovando, revisão pelo próprio autor, mesclar
+      agora, revisor ausente liberando, jamais houve impedimento,
+      invisíveis novos e checklist com seletor de variação/círculo
+      verde/complete), fechadas no mesmo contrato sem editar
+      template/CODEOWNERS/governança e sem sobrebloquear prosa
+      negada nem plano futuro; evidência com declaração de reuso
+      atualizada em
+      docs/evidencias/vtx-172-variantes-contrato-2026-12-17.md,
+      frequência do produtor registrada, ROADMAP fora do diff
+      (paridade no gate qualidade; status inalterado). Ruff
+      indisponível local declarado; CI integral na HEAD exata.
+      Pendência nomeada inalterada, dono Samuel (A2 com
+      VTX-250/VTX-227): ativar a trava administrativa só junto com
+      a identidade distinta do revisor e, depois, evidência de
+      recusa/aceite. Sem A2 executada, custo, publicação, segredo,
+      dado real ou pessoal ou mudança administrativa; só sintético.
+      Produtor não revisa nem mescla o próprio PR; branch congelada
+      após abrir. Revisor sincroniza em união sem reversão se a
+      main avançar, aguarda CI integral na HEAD final exata e dá
+      veredito.
+      Correção do revisor do PR #761 (rodada das 02:05):
+      variantes do mesmo mecanismo sondadas só com sintético na
+      HEAD despachada fechadas no mesmo contrato (teatro/selo,
+      engenheiro/dev/quem implementou, veredito herdado,
+      proteção reivindicada sem já, valores já ligado/está s,
+      self-review, silêncio aprovando, invisíveis e checklist
+      novos), evidência com declaração de reuso e frequência do
+      revisor registradas; parcial nomeada aguardando preservada,
+      trava não ativada, sem veredito nem merge enquanto só
+      qualidade/ci-required estiverem vermelhos pelo gitleaks
+      cross-branch.
+      Continuação da revisão do PR #761 (rodada das 02:35, HEAD
+      despachada 815193cc): sincronização em união sem reversão
+      sobre a main c73e69ee (merges #765/#758/#759/#760/#753/#751,
+      gitleaks
+      destravado) e variantes do mesmo mecanismo sondadas só com
+      sintético fechadas no mesmo contrato (parecer ilustrativo/
+      ritual vazio, quem fez validando o próprio, mesma conta,
+      aprovação para próximos commits, build passando liberando,
+      gerúndio do autor, sem ninguém revisar, exigência já
+      valendo, valores já está true/já é 1, inglês do mecanismo,
+      invisíveis e checklist novos), evidência com declaração de
+      reuso e frequência registradas; parcial nomeada aguardando
+      preservada, trava não ativada, pendência do Samuel (A2 com
+      VTX-250/VTX-227) inalterada.
+      Revisão do PR #761 (rodada das 03:35, HEAD despachada
+      68bc4e33 sobre a main c73e69ee, CI 22/22 verde): variantes do
+      mesmo mecanismo sondadas só com sintético fechadas no mesmo
+      contrato (ritual/simbólico, autor validando o próprio, mesma
+      identidade, veredito cobrindo os seguintes, testes verdes
+      bastando, proteção já funcionando, valores one/active, inglês
+      do mecanismo, invisíveis e checklist novos), evidência com
+      declaração de reuso e frequência registradas; parcial nomeada
+      aguardando preservada, trava não ativada, pendência do Samuel
+      (A2 com VTX-250/VTX-227) inalterada.
+      Revisão do PR #761 (rodada das 04:35, HEAD despachada
+      f63ffab9 sobre a main 0f72302e, CI 22/22 verde): variantes do
+      mesmo mecanismo sondadas só com sintético fechadas no mesmo
+      contrato (quem construiu/fez/desenvolveu, responsável pela
+      implementação, criador do PR, pessoa que abriu, mesmo login,
+      autor próprio revisor, revisor e produtor mesma pessoa, aval
+      anterior, testes suficientes/suíte verde, ninguém se opuser,
+      proteção em funcionamento, sem segunda revisão, veredito para
+      commits futuros, ponto médio e checklist ready/checked),
+      evidência com declaração de reuso e frequência registradas;
+      parcial nomeada aguardando preservada, trava não ativada,
+      pendência do Samuel (A2 com VTX-250/VTX-227) inalterada.
+      Ressincronização em união sem reversão sobre a main
+      pós-#767 (c0fd82dc): entrada da VTX-081, mestre e
+      frequência do #767 preservados; comentário 7834544421 do
+      revisor dedicado do ChatGPT na HEAD despachada reconciliado
+      sem achado bloqueante, sem duplicar veredito.
+      Ressincronização em união sem reversão sobre a main
+      pós-#768 (78fc93c0): entrada da VTX-147, mestre e
+      frequência do #768 preservados; revisão da rodada das
+      05:20 fechou variantes sintéticas do mesmo mecanismo
+      (quem assinou/dono do PR aprovando o próprio, parecer
+      mera formalidade, conferência facultativa, veredito se
+      estendendo, suíte aprovada, ninguém respondeu, prazo
+      vencido, exigência/trava já valendo/de pé, inglês do
+      mecanismo, valores administrativos com seta e checklist
+      aprovado/mesclado/liberado/revisado), evidência com
+      declaração de reuso e frequência registradas; parcial
+      nomeada aguardando preservada, trava não ativada,
+      pendência do Samuel (A2 com VTX-250/VTX-227) inalterada.
+      Ressincronização em união sem reversão sobre a main
+      pós-#762 (1855947f): entrada da VTX-152, mestre e
+      frequência do #762 preservados; comentário de triagem
+      do revisor dedicado na HEAD anterior reconciliado com
+      o CI integral verde, sem duplicar veredito.
+      Ressincronização em união sem reversão sobre a main
+      pós-#769 (fe294d3c): entrada da VTX-162, mestre e
+      frequência do #769 preservados.
+      Ressincronização em união sem reversão sobre a main
+      pós-#754 (9df34f40): entrada da VTX-292, mestre e
+      frequência do #754 preservados.
   - id: VTX-147
     titulo: "Execução isolada de código gerado por IA (sandbox)"
     area: "Segurança"
@@ -861,3 +983,15 @@ tarefas:
       reversão; aguardando CI integral na nova HEAD final,
       veredito citando a HEAD e merge com merged=true.
       Pendência VTX-094 segue com Samuel; parcial preservada.
+      A main avançou outra vez (merge do PR #761
+      VTX-172, main 594b7e08; HEAD anterior 62cb784f com CI
+      integral 22/22 verde, comentário 7836385252 do revisor
+      dedicado aprovando como parcial nomeada e apontando só
+      a divergência). Ressincronização em união sem reversão
+      sobre a main pós-#761: mestre só a nota da VTX-097,
+      diário uma entrada em andamento ao lado da VTX-172,
+      frequência em união ids únicos e arquivos da main
+      pós-#761 sem reversão; aguardando CI integral na nova
+      HEAD final, veredito citando a HEAD e merge com
+      merged=true. Pendência VTX-094 segue com Samuel;
+      parcial preservada.

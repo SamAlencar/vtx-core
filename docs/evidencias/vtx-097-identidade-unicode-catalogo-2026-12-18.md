@@ -400,3 +400,34 @@ Aguardando CI integral verde na nova HEAD final exata,
 veredito citando a HEAD e merge com `merged=true`. Reuso e
 pendência VTX-094 (Samuel) inalterados; só sintético, parcial
 nomeada preservada, não concluída.
+
+A main avançou outra vez (merge do PR #761 VTX-172 levou a
+main a `594b7e08c2c425355432b4d7587732fdff7f2a58`; HEAD
+anterior `62cb784fa59bc64dc0e39a067edee14847f9b735` com CI
+integral 22/22 verde nessa HEAD exata). O comentário
+7836385252 do revisor dedicado do ChatGPT aprovou essa HEAD
+como parcial nomeada sem achado bloqueante, apontando só a
+divergência com a main — reconciliado sem duplicar veredito
+(0 reviews formais). Ressincronização em união sem reversão
+sobre a main pós-#761 nesta revisão (rodada watchdog das
+06:05 de 2026-12-18): mestre só a nota da VTX-097 sobre a
+main nova (nota da VTX-172 preservada), diário uma entrada
+`em andamento` ao lado da VTX-172, INDEX com a evidência da
+VTX-097, frequência em união com ids únicos e linhas
+originais preservadas (incluindo registro deste revisor) e
+arquivos da main pós-#761 sem reversão; ROADMAP fora do
+diff/paridade no gate qualidade. Declaração de reuso desta
+revisão: backlog mestre/diário, evidência e INDEX da
+VTX-097, registro canônico de frequência e comentários de
+revisão anteriores, todos úteis para conferir status
+parcial, dependência VTX-094 e trilha; lacuna: o gerador
+vive no `vtx-acompanhamento` (PRs #28, #29 e #30 mesclados)
+e não foi tocado aqui — variante fora da HEAD final vira
+follow-up nomeado naquele repositório. Aguardando CI
+integral verde na nova HEAD final exata, veredito citando a
+HEAD e merge com `merged=true`, sem auto-merge nem bypass.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana
+de uso real e decisão continuar/pivotar antes de cliente ou
+repositório real. Sem A2 executada, custo, publicação,
+segredo, dado real ou pessoal, ou mudança administrativa;
+só sintético. Parcial nomeada preservada, não concluída.
