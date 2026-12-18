@@ -371,6 +371,44 @@ uma entrada `em andamento` ao lado da VTX-302, frequência em união
 CI integral na nova HEAD final. ROADMAP fora do diff/paridade no
 gate qualidade; modo 100755 preservado no lote.
 
+## Revisão independente — rodada 08:05 (PR #763)
+
+HEAD despachada `a2e3d6ed233d2247ac051c0900820b7d53a7081b` sobre a
+main `8a3def176192b9a2ebcc0a2fd17f0964bef6deb6` (CI 22/22 verde
+reconferido nessa HEAD, etiqueta `precisa do Samuel` presente;
+main ao despachar `552aa35ef89b7462810114c21637de0fc1dec657`,
+branch atrás dela). Quatro comentários e zero reviews — achado de
+lint 7833522830 já reconciliado, favorável em HEAD antiga
+7835457620, triagem aguardando CI 7836385949 e aprovação do
+revisor dedicado 7838323701 na HEAD `f67a433e` reconciliados sem
+duplicar veredito; revisor anterior cancelado sem veredito/merge.
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu dispensa do aval com etiqueta em homóglifo
+maiúsculo cirílico/grego/armênio (o mapa só tinha as minúsculas e
+`ascii_downcase` não alcança essas caixas), marca envolvente
+combinante (círculo/quadrado/keycap) partindo a palavra e
+variantes latinas/gregas/cirílicas restantes (i sem ponto, s
+longo, sigma final, ghe no lugar do r, ye no lugar do e, d/o/l
+com traço, cherokee minúsculo). Correção no mesmo mapa de
+homóglifos da etiqueta no portão fail-closed, com remoção das
+marcas envolventes combinantes na normalização, sem
+sobrebloquear etiqueta distinta negada (inclusive negação com
+homóglifo maiúsculo ou marca envolvente) nem etiqueta de outra
+pessoa. Regressões sintéticas no mesmo teste (escapes Unicode,
+sem RUF001/RUF003); sondagem direta da normalização e testes do
+mecanismo locais em árvore simulada declarados no veredito, ruff
+indisponível local declarado, lint e CI integral na HEAD final
+exata. Sincronização em união sem reversão sobre a main
+`552aa35e` (mestre só a linha VTX-227, diário uma entrada
+`em andamento`, frequência em união com ids únicos, arquivos da
+main preservados, ROADMAP fora do diff/paridade no gate
+qualidade, `scripts/mesclar_pr.sh` modo 100755). Declaração de
+reuso: mesmos arquivos das seções anteriores
+(`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário, esta
+evidência e o registro de frequência), úteis; nenhuma lacuna nova
+de reuso.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma

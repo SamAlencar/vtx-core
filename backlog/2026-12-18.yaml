@@ -130,6 +130,27 @@ tarefas:
       atualizadas, ROADMAP sem mudança de status/título/
       entregável. Pendência nomeada e dono Samuel
       inalterados.
+      Revisão independente rodada 07:20 do PR #763: etiqueta com
+      homóglifo copta/schwa/sigma lunate/cherokee/lisu dispensava
+      o aval, reproduzido só com sintético e fechado no mesmo
+      portão sem sobrebloquear etiqueta distinta negada;
+      aprovação do revisor dedicado (comentário 7838323701) em
+      HEAD anterior reconciliada sem duplicar veredito.
+      Revisão independente rodada 08:05 do PR #763 sobre a main
+      552aa35ef89b7462810114c21637de0fc1dec657 (HEAD despachada
+      a2e3d6ed, CI 22/22 verde reconferido, atrás da main):
+      etiqueta com homóglifo maiúsculo cirílico/grego/armênio,
+      marca envolvente combinante e variantes latinas/gregas/
+      cirílicas (i sem ponto, s longo, sigma final, ghe, ye)
+      dispensava o aval atrás de aprovação simples, reproduzido
+      só com sintético e fechado no mesmo portão sem
+      sobrebloquear etiqueta distinta negada; sincronização em
+      união sem reversão sobre a main atual (mestre só a linha
+      VTX-227, diário uma entrada em andamento, frequência em
+      união com ids únicos, arquivos da main preservados),
+      evidência com declaração de reuso atualizada, ROADMAP sem
+      mudança de status/título/entregável. Pendência nomeada e
+      dono Samuel inalterados.
   - id: VTX-172
     titulo: "Revisão obrigatória antes do merge (auditoria P0 item 6)"
     area: "Base de Conhecimento"

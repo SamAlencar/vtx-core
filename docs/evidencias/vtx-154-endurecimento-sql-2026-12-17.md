@@ -223,6 +223,249 @@ localmente nesta sessão (declarado; CI integral na HEAD do PR e
 revisão independente são o gate). Migração não aplicada. Produtor
 não revisa nem mescla o próprio PR.
 
+## Follow-up do revisor do PR #748 (expressão invertida, filiação transitiva, RLS do Storage e collation)
+
+Rodada watchdog de 2026-12-18 00:50 (revisor corretor independente
+de Devi; PR #748 aprovado e mesclado como parcial nomeada).
+Sondagem sintética sobre a HEAD mesclada reproduziu variantes do
+mesmo mecanismo do ambiente pré-criado divergente que o PR #748 não
+alcançava:
+
+1. **Expressão de política invertida/concatenada:** a conferência
+   aceitava qualquer expressão contendo `bucket_id = '<outro>'`
+   sem `or`/`not`; `(bucket_id = 'outro') = false` vale para todo
+   bucket diferente de `outro`, inclusive este, e
+   `bucket_id = 'vtx-' || 'project-files'` capturava só o primeiro
+   pedaço do literal. Conjunção legítima com `is not null` era
+   sobrebloqueada pelo `not`.
+2. **Filiação transitiva:** só a filiação direta era conferida;
+   papel cliente membro de papel intermediário que é membro de
+   `service_role` herdava o backend, e política direta concedida ao
+   papel alcançado transitivamente escapava.
+3. **RLS/dono das tabelas do Storage:** `storage.objects` e
+   `storage.buckets` nunca eram conferidas; RLS desligado ou dono
+   cliente nelas torna a política irrelevante.
+4. **Collation divergente:** coluna de texto com collation não
+   determinística muda igualdade de status/papel/SHA-256/chave sem
+   mudar tipo nem nulidade.
+
+Correção em migração aditiva
+`20261218011000_vtx154_storage_expr_transitiva.sql` (template api
+1.11.7), sem editar as anteriores: política direta só passa com
+igualdade exata a outro bucket ou essa igualdade como primeira
+conjunção do `AND` de topo na forma deparseada, com o grupo de topo
+fechando no fim da expressão; filiação conferida por fecho
+transitivo; tabelas do Storage exigidas com RLS ligado e dono fora
+do cliente; collation padrão exigida nas colunas de texto. Sem
+sobrebloquear política de outro bucket, conjunção com
+`is not null`, filiação comum nem o ambiente do contrato
+(espelho sintético dos padrões: 8 formas conferidas localmente,
+incluindo inversão do `AND` inteiro). Regressões estruturais nos
+mesmos testes Python/Vitest, documento §10, changelog, inventário
+e INDEX atualizados, mestre/diário uma entrada `em andamento`,
+frequência do revisor. PostgreSQL real, pgTAP, RLS comportamental,
+suíte completa, ruff, typecheck e Vitest completos não rodados
+localmente nesta sessão (declarado; CI integral na HEAD do PR e
+revisão independente são o gate). Migração não aplicada. Produtor
+do follow-up não revisa nem mescla o próprio PR.
+
+Correção da revisão independente deste PR em 2026-12-18, só com
+sintético/espelho dos padrões: expressão ausente por comando
+(política UPDATE/ALL sem `qual`, que vale `true`, com `with_check`
+restrito passava), collation `default` não determinística e
+collation não determinística nas colunas do Storage
+(`bucket_id`/`id`) mudando a igualdade do bucket, e papel
+alcançável transitivamente com atributo administrativo
+(superuser/bypassrls/createrole/createdb/replication) ou dono das
+tabelas do Storage, das tabelas `vtx_storage` ou das funções
+`SECURITY DEFINER` escapavam. Fechados na mesma migração aditiva
+ainda não mesclada/aplicada, sem sobrebloquear UPDATE/ALL com
+`qual` restrito e `with_check` ausente (herda o `qual`), INSERT
+com `with_check` restrito, SELECT com `qual` restrito nem
+filiação comum; política de escrita direta em `storage.buckets`
+passa a incluir INSERT. Regressões estruturais e espelho
+sintético por comando nos mesmos testes Python/Vitest.
+
+Segunda correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho: `bucket_id`/`id` com tipo
+`citext` (ignora caixa) ou `bpchar` (ignora espaços finais)
+mudava a igualdade do bucket sem collation não determinística,
+então literal capturado diferente de `vtx-project-files` casava
+este bucket; tabela do Storage particionada ou com filha por
+herança escapava da conferência de políticas/RLS da filha; e
+papel alcançável dono do schema `storage`/`public` ou do banco
+podia remover/substituir os objetos conferidos. Fechados na
+mesma migração aditiva ainda não mesclada/aplicada
+(`relkind`/`relpersistence` de tabela comum, sem filha em
+`pg_inherits`, `bucket_id`/`id` exatamente `text`, dono de
+schema/banco fora dos papéis alcançáveis), sem sobrebloquear o
+Storage do contrato. Regressões estruturais e espelho sintético
+da igualdade por tipo nos mesmos testes Python/Vitest;
+sincronização em união sem reversão sobre a main dos merges
+765/758/759/760/753 nesta revisão.
+
+Terceira correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho: tabela `vtx_storage` com
+filha por herança (ou ela própria filha) e `storage.objects`/
+`storage.buckets` como filha escapavam da conferência de
+política/RLS da tabela nomeada; rule de escrita (`DO INSTEAD`)
+nas tabelas `vtx_storage`/Storage reescrevia a escrita fora da
+política; view/materialized view dependente do Storage lia com o
+dono da view, fora do RLS; e papel alcançável dono da função de
+trigger do Storage ou de event trigger podia alterar
+linha/objeto fora do contrato. Fechados na mesma migração aditiva
+ainda não mesclada/aplicada (herança, rule ou view
+fora do contrato aborta; dono alcançável de função de trigger/event
+trigger aborta), sem sobrebloquear tabela comum sem
+filha/rule/view nem trigger do Storage com dono fora do cliente.
+Regressões estruturais e espelho sintético herança/rule/view nos
+mesmos testes Python/Vitest; sincronização em união sem reversão
+sobre a main do merge do PR #751 nesta revisão.
+
+Quarta correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho: view/materialized view
+dependente das tabelas `vtx_storage` (não só do Storage) lia com o
+dono da view fora do RLS; função `SECURITY DEFINER` fora das
+`vtx_storage_*` em `public`, citando `storage.objects`/`buckets`
+ou `vtx_storage_*` e executável pelo cliente (inclusive `proacl`
+nulo, execute para public), lia com o dono da função; tabela
+estrangeira em `public`/`storage` lia fora das políticas
+conferidas; `bucket_id`/`id` generated/identity derivava a
+igualdade do bucket; e papel alcançável dono da função de trigger
+das tabelas `vtx_storage` alterava linha fora do contrato.
+Fechados na mesma migração aditiva ainda não mesclada/aplicada,
+sem sobrebloquear as funções `vtx_storage_*` do contrato, função
+`SECURITY DEFINER` sem citação ao Storage/`vtx_storage` ou sem
+execute para o cliente, nem coluna comum. Regressões estruturais
+e espelho sintético nos mesmos testes Python/Vitest; `knowledge/INDEX.md`
+corrigido (três linhas repetidas da limpeza de órfãos substituíam
+confirmação confiável, URL assinada e camada SQL) e sincronização
+em união sem reversão sobre a main do merge do PR #764 nesta
+revisão (mestre só com a linha VTX-154 sobre a main nova, diário
+uma entrada `em andamento`, frequência em união). Bloqueio do
+revisor dedicado do ChatGPT (comentário 7833463532, HEAD
+`42ba0b46`) reconciliado nesta mesma revisão: trigger não
+interno nas tabelas `vtx_storage` cuja função é
+`SECURITY DEFINER`, com nome arbitrário e dono privilegiado ou
+não, aborta explicitamente nesta migração (a migração
+`20261218001000` já abortava qualquer trigger de usuário nessas
+tabelas; trigger `SECURITY INVOKER` passa nesta conferência, sem
+afrouxar aquela), com regressão sintética nos mesmos testes.
+
+Quinta correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, reconciliando o bloqueio
+do revisor dedicado do ChatGPT (comentário 7834542578, HEAD
+`d2d9710c`): função `SECURITY DEFINER` em `public` executável
+pelo cliente escapava da busca textual contígua em `prosrc`
+citando `"storage"."objects"` com identificador entre aspas ou
+resolvendo `objects`/`buckets` sem qualificação pelo
+`search_path`. Fechado na mesma migração aditiva ainda não
+mesclada/aplicada: corpo normalizado (caixa e aspas de
+identificador removidas), referência não qualificada a
+`objects`/`buckets` aborta, `search_path` da função apontando
+ao Storage com `objects`/`buckets` no corpo aborta e a
+dependência catalogada em `pg_depend` (função SQL) aborta, sem
+sobrebloquear função legítima sem dependência do
+Storage/`vtx_storage` nem função sem execute para o cliente.
+Regressões estruturais e espelho sintético nos mesmos testes
+Python/Vitest.
+
+Sexta correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, sondando variantes do
+mesmo mecanismo de inspeção textual de funções
+`SECURITY DEFINER`: comentário SQL entre os tokens
+(`storage/**/.objects`, `from /*x*/ objects`), tabela entre
+parênteses (`from (objects)`), concatenação dinâmica
+(`'storage' || '.objects'`, `'vtx_' || 'storage_objects'`) e
+identificador com escape Unicode (`U&"stor\0061ge"`) escapavam
+da normalização da quinta correção. Fechado na mesma migração
+aditiva ainda não mesclada/aplicada: corpo também sem
+comentários e com pontuação colapsada em espaço, e abortos
+fail-closed para escape Unicode, comentário aninhado/não
+fechado citando o Storage e SQL dinâmico opaco (`execute` com
+`chr`/`encode`/`decode`/`convert_from`, string `E'...'` ou
+`storage` e `objects`/`buckets` separados), sem sobrebloquear
+função legítima sem dependência do Storage, comentário comum
+nem `execute` comum. Regressões estruturais e espelho
+sintético nos mesmos testes Python/Vitest.
+
+Sétima correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, reconciliando o bloqueio
+do revisor dedicado do ChatGPT (comentário 7836384566, HEAD
+`3bc6c2d1`): fragmentação do nome em SQL dinâmico
+(`'stor' || 'age.objects'`) escapava porque nenhum fragmento
+contém a palavra completa e a normalização não recompõe a
+concatenação. Fechado na mesma migração aditiva ainda não
+mesclada/aplicada tratando SQL dinâmico composto como opaco:
+`execute` com concatenação `||` ou com
+`concat`/`concat_ws`/`format`/`array_to_string`/`string_agg`/
+`reverse` aborta fail-closed, sem sobrebloquear `execute` de
+literal simples nem concatenação sem `execute`. Regressões
+estruturais e espelho sintético (fragmentação em schema,
+tabela e `vtx_storage_`, `concat`, `format` e variável montada
+antes do `execute`) nos mesmos testes Python/Vitest;
+sincronização em união sem reversão sobre a main pós-#761.
+
+Oitava correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, reconciliando o bloqueio
+do revisor dedicado do ChatGPT (comentário 7837100244, HEAD
+`2020d1aa`): SQL dinâmico parametrizado (`EXECUTE p_sql`) em
+função `SECURITY DEFINER` executável pelo cliente escapava,
+pois nenhum marcador enumerado aparece e o chamador controla o
+texto executado sob o dono. Reproduzido no espelho sintético
+(parâmetro, variável atribuída, `$1`, parênteses, função,
+`FOR ... IN EXECUTE` e `RETURN QUERY EXECUTE`) e fechado na
+mesma migração aditiva ainda não mesclada/aplicada: só
+`execute` de literal estático (aspas simples ou dollar-quote,
+com `into`/`using`/`loop`) passa; `execute` de variável,
+parâmetro ou expressão e `dblink`/`dblink_exec` abortam
+fail-closed, e função alcançável por chamada a partir de
+`SECURITY DEFINER` executável pelo cliente (auxiliar
+`SECURITY DEFINER` ou `INVOKER`, que roda sob o dono da
+chamadora) entra na mesma conferência. Sem sobrebloquear
+literal estático com `using`, citação de `execute` em literal
+nem função comum sem chamada privilegiada. Regressões
+estruturais e espelho sintético nos mesmos testes
+Python/Vitest; sincronização em união sem reversão sobre a
+main pós-#771/#770 (mestre só a linha VTX-154, nota da VTX-172 da
+main restaurada, diário uma entrada, frequência em união).
+
+Nona correção da revisão independente deste PR em
+2026-12-18, só com sintético/espelho, sondagem limitada de
+variantes do mesmo mecanismo sobre a HEAD `b17da940` (oitava
+correção já aplicada; bloqueio 7837100244 reconciliado sem
+duplicar): a remoção de literais e comentários por regex em
+sequência confundia delimitador dentro de outro literal ou
+comentário e escondia o `execute` parametrizado — aspas
+simples dentro de dollar-quote
+(`x := $$'$$; execute p_sql; y := $$'$$`), `/*`/`*/` ou
+`--` dentro de literal simples na mesma linha e escape de
+aspas em linguagem procedural — e executor dinâmico sem a
+palavra execute (`spi_exec_query`/`spi_exec`, `eval`/`exec`,
+`copy ... to program`) também escapava. Fechado na mesma
+migração aditiva ainda não mesclada/aplicada com varredura
+lexical de verdade (função temporária `pg_temp`, removida ao
+fim da migração): comentário de linha/bloco aninhado, literal
+simples/E/B/X, dollar-quote com ou sem tag e identificador
+entre aspas são consumidos na ordem em que aparecem, literal
+vira marcador e só `execute` de literal estático passa no
+código restante; `spi_*`, `dblink*`, `eval`/`exec` e
+`copy ... program` abortam fail-closed. Sem sobrebloquear
+literal estático com `into`/`using`/`loop`, citação de
+execute/eval em literal, comentário comum, literal contendo
+delimitador sem execute parametrizado nem `copy ... to
+stdout`. Regressões estruturais e espelho sintético (12
+variantes recusadas, 11 legítimas aceitas) nos mesmos testes
+Python/Vitest. PostgreSQL real e ruff indisponíveis local
+declarados; CI integral é o gate na HEAD final exata.
+
+Declaração de reuso deste follow-up: reaproveitados a migração e o
+contrato textual do PR #748, os mesmos testes Python/Vitest, a
+disciplina de migração aditiva e a evidência acima; nenhuma conta,
+bucket, chave ou agendamento novo. Lacuna: o deparse real do
+`pg_get_expr` e o comportamento RLS só se provam no projeto
+Supabase de desenvolvimento (pendência abaixo).
+
 ## Pendências nomeadas (VTX-154 segue parcial nomeada, não concluída)
 
 1. **Persistência real (dono Samuel):** nome/`project_ref` do projeto

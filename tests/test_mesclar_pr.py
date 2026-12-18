@@ -1827,6 +1827,52 @@ class TestMesclarPr(unittest.TestCase):
             "pre\ua4daisa do Samuel",
             "precisa do \ua4e2amuel",
             "precisa do Samu\ua4f0l",
+            # Revisao rodada 08:05: homoglifo maiusculo cirilico/
+            # grego/armenio, marca envolvente combinante e variantes
+            # latinas/gregas/cirilicas na etiqueta tambem exige o
+            # aval (escapes Unicode, RUF001/RUF003).
+            "\u0420recisa do Samuel",
+            "p\u0413ecisa do Samuel",
+            "pr\u0415cisa do Samuel",
+            "pre\u0421isa do Samuel",
+            "prec\u0406sa do Samuel",
+            "preci\u0405a do Samuel",
+            "precis\u0410 do Samuel",
+            "precisa \u0500o Samuel",
+            "precisa d\u041e Samuel",
+            "precisa do S\u0410\u041cuel",
+            "precisa do Sam\u0423el",
+            "precisa do Samue\u041b",
+            "\u03a1recisa do Samuel",
+            "pr\u0395cisa do Samuel",
+            "prec\u0399sa do Samuel",
+            "precis\u0391 do Samuel",
+            "precisa d\u039f Samuel",
+            "precisa do S\u0391\u039cuel",
+            "precisa do Sam\u03a5el",
+            "\u054arecisa do Samuel",
+            "p\u054cecisa do Samuel",
+            "pr\u0535cisa do Samuel",
+            "prec\u053bsa do Samuel",
+            "preci\u054da do Samuel",
+            "precis\u0531 do Samuel",
+            "precisa \u0534o Samuel",
+            "precisa d\u0555 Samuel",
+            "precisa do Sa\u0544uel",
+            "precisa do Sam\u0552el",
+            "precisa do Samue\u053c",
+            "prec\u0131sa do Samuel",
+            "preci\u017fa do Samuel",
+            "preci\u03c2a do Samuel",
+            "p\u0433ecisa do Samuel",
+            "pr\u0454cisa do Samuel",
+            "precisa \u0111o Samuel",
+            "precisa d\u00f8 Samuel",
+            "precisa do Samue\u0142",
+            "precis\uab7a do Samuel",
+            "p\u20ddrecisa do Samuel",
+            "p\u20derecisa do Samuel",
+            "precisa do Samue\u20e3l",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
@@ -1853,6 +1899,9 @@ class TestMesclarPr(unittest.TestCase):
             "ᴘʀᴇᴄɪꜱᴀ ᴅ\u1d0f ꜱᴀᴍᴜᴇʟᴢɪɴʜ\u1d0f",
             "n\u0430o pre\u0441isa do Samuel",
             "nao \u2ca1recisa do Samuel",
+            "nao \u0420recisa do Samuel",
+            "nao p\u20ddrecisa do Samuel",
+            "\u0420recisa do Samuelzinho",
         ):
             with self.subTest(etiqueta=etiqueta), tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp)
