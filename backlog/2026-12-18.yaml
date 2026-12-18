@@ -1150,6 +1150,33 @@ tarefas:
       publicação, segredo, dado real ou mudança
       administrativa.
 
+      Redespacho da revisão na mesma rodada, sobre a HEAD
+      sincronizada pós-#790, reverificado somente-leitura
+      (ruleset 29515867 ativo sem bypass,
+      allow_auto_merge=false, lacunas inalteradas):
+      sondagem sintética limitada reproduziu variantes
+      restantes do mesmo mecanismo e fechou no mesmo
+      contrato (conclusão dada como deixando de ser
+      pendência ou como fora da fila, cláusula solta dada
+      como concluída, barreira dada como de pé, trava dada
+      como ativa sem qualificador, crivo, visto e sinal
+      verde dados como obrigatórios, merge dado como
+      aguardando aval, checks dados como desconsiderados,
+      aprovações antigas dadas como caindo a cada push,
+      discussões abertas dadas como impedindo,
+      administradores dados como contornando o ruleset,
+      GitHub dado como fazendo merge sozinho, peer review
+      dado como obrigatório sem verbo e aprovação da
+      última versão dada como exigida), sem sobrebloquear
+      prosa negada nem plano futuro; 20 frases
+      contraditórias novas recusadas e 15 legítimas novas
+      aceitas, contrato 9/9 local em árvore simulada,
+      ruff indisponível local declarado, frequência em
+      união (419 registros, ids únicos), ROADMAP fora do
+      diff com paridade no gate qualidade. Parcial nomeada
+      preservada, pendência A2 do Samuel (com
+      VTX-172/VTX-227) inalterada; sem custo, publicação,
+      segredo, dado real ou mudança administrativa.
   - id: VTX-081
     titulo: "Skills: receitas curtas que usam o arsenal de scripts"
     area: "Integração Cursor"

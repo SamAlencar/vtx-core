@@ -218,6 +218,19 @@ nenhuma alteração administrativa:
   como exigida, GitHub dado como mesclando automaticamente
   e main dada como não protegida também recusam no mesmo
   contrato, sem sobrebloquear prosa negada nem plano
+  futuro. Redespacho da revisão na mesma rodada:
+  conclusão dada como deixando de ser pendência ou como
+  fora da fila, cláusula solta dada como concluída,
+  barreira dada como de pé, trava dada como ativa sem
+  qualificador, crivo, visto e sinal verde dados como
+  obrigatórios, merge dado como aguardando aval, checks
+  dados como desconsiderados, aprovações antigas dadas
+  como caindo a cada push, discussões abertas dadas como
+  impedindo, administradores dados como contornando o
+  ruleset, GitHub dado como fazendo merge sozinho, peer
+  review dado como obrigatório sem verbo e aprovação da
+  última versão dada como exigida também recusam no mesmo
+  contrato, sem sobrebloquear prosa negada nem plano
   futuro.
 - Fechar a VTX-250 exige decisão A2 do Samuel para ativar aprovação
   mínima de ao menos uma revisão, descarte de aprovações obsoletas,

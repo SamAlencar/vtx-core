@@ -141,6 +141,31 @@ no mesmo PR. Frequência em união com o registro do revisor
 nenhuma configuração administrativa foi alterada pelo
 revisor e a pendência A2 do Samuel segue inalterada.
 
+Redespacho da revisão na mesma rodada, sobre a HEAD
+sincronizada pós-#790, reverificado somente-leitura
+(ruleset 29515867 ativo sem bypass,
+allow_auto_merge=false, lacunas inalteradas): sondagem
+sintética limitada reproduziu variantes restantes do mesmo
+mecanismo e fechou no mesmo contrato (conclusão dada como
+deixando de ser pendência ou como fora da fila, cláusula
+solta dada como concluída, barreira dada como de pé, trava
+dada como ativa sem qualificador, crivo, visto e sinal
+verde dados como obrigatórios, merge dado como aguardando
+aval, checks dados como desconsiderados, aprovações
+antigas dadas como caindo a cada push, discussões abertas
+dadas como impedindo, administradores dados como
+contornando o ruleset, GitHub dado como fazendo merge
+sozinho, peer review dado como obrigatório sem verbo e
+aprovação da última versão dada como exigida), sem
+sobrebloquear prosa negada nem plano futuro: 20 frases
+contraditórias novas recusadas e 15 legítimas novas
+aceitas, contrato 9/9 local em árvore simulada,
+`py_compile` válido, ruff indisponível local declarado,
+lint no CI. Frequência em união com o registro do revisor
+corretor (419 registros, ids únicos). Parcial nomeada
+preservada; nenhuma configuração administrativa foi
+alterada e a pendência A2 do Samuel segue inalterada.
+
 ## Declaração de reuso
 
 Skills consultadas: `github_official_change` (pacote
