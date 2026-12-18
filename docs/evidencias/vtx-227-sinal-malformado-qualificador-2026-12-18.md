@@ -255,6 +255,38 @@ vale também para esta reconciliação (mesmos arquivos
 reaproveitados, nenhuma lacuna nova de reuso); ruff indisponível
 local declarado, lint e CI integral na HEAD final exata.
 
+## Revisão independente rodada 05:20 (PR #763)
+
+HEAD despachada `825560ec27e5b814a73dcefc8c58d6575325cc6c` sobre a
+main `78fc93c01f72d161b3c360f7e704241ddb957d06` (merge do PR #768),
+CI 22/22 verde reconferido nessa HEAD, um comentário (achado do
+revisor dedicado 7833522830, já reconciliado) e zero reviews; sem
+duplicar veredito. Sondagem limitada de variantes do mesmo mecanismo,
+só com sintético, reproduziu liberação atrás de aprovação anterior
+com separadores fracos fullwidth/geométricos (＝；｜¦‽▶❯⇒×≠©’«‚
+e afins), colchetes novos (⟮⟯⦇⦈⦋⦌❪❫〘〙⁅⁆⸨⸩ e aspas-colchete
+‚‘/„“), símbolo do qualificador colado ou espaçado (¦•·≠©°§†‰’”→⇒)
+e etiqueta subscrita dispensando o aval. Correção no mesmo portão
+fail-closed: separadores fracos novos só bloqueiam com valor de
+veredito na linha (prosa com separador fraco segue liberada),
+colchetes novos como token solto do qualificador (pares novos como
+alternativa quebravam a captura por backtracking e foram
+descartados), símbolo do qualificador não consome o separador
+quando seguido de valor de veredito, ×/÷ fora da classe de palavra
+e subscritos no mapa da etiqueta. Regressões sintéticas nos mesmos
+dois testes (escapes Unicode, sem RUF001/RUF003), `AGENTS.md` e
+`porta-para-producao.md` alinhados, sincronização em união sem
+reversão sobre a main pós-#768 (mestre só a linha VTX-227, diário
+uma entrada `em andamento`, frequência em união com ids únicos,
+arquivos da main preservados, ROADMAP fora do diff/paridade no gate
+qualidade, `scripts/mesclar_pr.sh` modo 100755). Declaração de
+reuso: mesmos arquivos reaproveitados das seções anteriores
+(`scripts/mesclar_pr.sh`, `tests/test_mesclar_pr.py`, `AGENTS.md`,
+`knowledge/processos/porta-para-producao.md`, mestre/diário e esta
+evidência), úteis; nenhuma lacuna nova de reuso. Ruff indisponível
+local declarado; sondagem e testes locais sintéticos declarados no
+veredito, lint e CI integral na HEAD final exata.
+
 ## Limite nomeado — por que segue parcial
 
 Nenhuma conta GitHub ou GitHub App do revisor foi criada, nenhuma

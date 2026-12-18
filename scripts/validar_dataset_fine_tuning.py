@@ -184,6 +184,32 @@ SUBSTRINGS_CHAVE_PROIBIDA = (
     "dependente", "conjuge", "contato",
 )
 
+# Separador entre grupos de CPF/CNPJ: qualquer sequencia sem letra
+# nem digito (pontuacao ou simbolo, repetida sem teto), ou ditado
+# entre os grupos (ponto/traco/barra/virgula e demais nomes de
+# simbolo, maiusculas inclusive, com pontuacao em volta ou o x de
+# dimensao). Classe estreita de pontuacao era a brecha: simbolo ou
+# ditado fora dela escondia o documento.
+_SEP_GRUPO = (
+    r"(?:(?:[^\w]|_)+"
+    r"|\s*(?:[^\w]|_)*\s*(?i:ponto\s+e\s+v[ií]rgula|dois\s+pontos"
+    r"|ponto|tra[cç]o|h[ií]fen|barra|v[ií]rgula|asterisco|cerquilha"
+    r"|arroba|underline|espa[cç]o|igual|mais|vezes|x)"
+    r"\s*(?:[^\w]|_)*\s*)"
+)
+# Separador alternativo dos demais agrupamentos numericos: a classe
+# estreita de simbolos tambem escondia CEP/cartao/telefone/IP/
+# coordenada quando o separador era outro simbolo (%, =, +, ~, ^,
+# !, ?, $, euro, estrela, bullet e afins). Vale qualquer sequencia
+# sem letra nem digito, sem virgula (lista/medida legitima); o CEP
+# tambem sem ponto (medida legitima 12345.678 mm).
+_SEP_NUM = r"(?:[^\w,]|_)+"
+_SEP_CEP = r"(?:[^\w.,]|_)+"
+# Dominio/e-mail: simbolo no lugar do ponto, sem espaco nem
+# pontuacao de frase (virgula/ponto e virgula/dois-pontos em prosa
+# nao viram dominio).
+_SEP_DOMINIO = r"(?:[^\w\s,;:()[\]{}<>\"']|_)+"
+
 PADROES_IDENTIFICADOR = (
     # E-mail tambem espacado ou ofuscado: (arroba), [at], {at}, [.] e
     # (dot) nao anonimizam.
@@ -192,28 +218,36 @@ PADROES_IDENTIFICADOR = (
         re.compile(
             r"[\w.+-]+\s*(?:@|[\(\[\{<]\s*(?:arroba|at)\s*[\)\]\}>]"
             r"|\barroba\b)\s*[\w-]+"
-            r"(?:\s*(?:\.|\bponto\b|[\(\[\{<]\s*(?:\.|dot|ponto)"
+            r"(?:\s*(?:\.+|" + _SEP_DOMINIO + r"|\bponto\b|[\(\[\{<]\s*(?:\.|dot|ponto)"
             r"\s*[\)\]\}>])\s*[\w-]+)+",
             re.IGNORECASE,
         ),
     ),
-    # CPF/CNPJ com separador misto, repetido, virgula, barra vertical
-    # ou dois-pontos entre os grupos.
+    # CPF/CNPJ com separador misto, repetido sem teto (4+ tambem),
+    # qualquer pontuacao entre os grupos ou ditado (ponto/traco):
+    # teto ou classe estreita no separador era a brecha, nao protecao.
     (
         "cpf_formatado",
-        re.compile(r"\b\d{3}[.\s_/|,:-]{1,3}\d{3}[.\s_/|,:-]{1,3}"
-                   r"\d{3}[.\s_/|,:-]{1,3}\d{2}\b"),
+        re.compile(
+            r"\b\d{3}" + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO
+            + r"\d{3}" + _SEP_GRUPO + r"\d{2}\b"
+        ),
     ),
     (
         "cnpj_formatado",
-        re.compile(r"\b\d{2}[.\s_/|,:-]{1,3}\d{3}[.\s_/|,:-]{1,3}"
-                   r"\d{3}[.\s_/|,:-]{1,3}\d{4}[.\s_/|,:-]{1,3}\d{2}\b"),
+        re.compile(
+            r"\b\d{2}" + _SEP_GRUPO + r"\d{3}" + _SEP_GRUPO
+            + r"\d{3}" + _SEP_GRUPO + r"\d{4}" + _SEP_GRUPO
+            + r"\d{2}\b"
+        ),
     ),
-    ("telefone", re.compile(r"\(\d{2}\)\s?9?\d{4}[-. ]\d{4}\b")),
+    ("telefone", re.compile(
+        r"\(\d{2}\)(?:" + _SEP_NUM + r")?9?\d{4}" + _SEP_NUM + r"\d{4}\b")),
     (
         "url",
         re.compile(
-            r"https?://|ftp://|www\.|\b[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}/",
+            r"https?://|ftp://|www(?:\.+|" + _SEP_DOMINIO + r")"
+            r"|\b[\w-]+(?:\.+[\w-]+)*\.+[A-Za-z]{2,}/",
             re.IGNORECASE,
         ),
     ),
@@ -221,35 +255,39 @@ PADROES_IDENTIFICADOR = (
     (
         "dominio",
         re.compile(
-            r"\b[\w-]+\.(?:com|net|org|io|dev|app|br|gov|edu|info|site"
-            r"|online|tech|ai|co|test)(?:\.[\w-]+)?\b",
+            r"\b[\w-]+(?:\.+|" + _SEP_DOMINIO + r")"
+            r"(?:com|net|org|io|dev|app|br|gov|edu|info|site"
+            r"|online|tech|ai|co|test)(?:(?:\.+|" + _SEP_DOMINIO + r")[\w-]+)?\b",
             re.IGNORECASE,
         ),
     ),
-    ("ip", re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")),
+    ("ip", re.compile(r"\b(?:\d{1,3}(?:[^\w]|_)+){3}\d{1,3}\b")),
     (
         "coordenada",
-        re.compile(r"-?\d{1,2}\.\d{4,}\s*,\s*-?\d{1,3}\.\d{4,}"),
+        re.compile(r"-?\d{1,2}(?:[^\w]|_)+\d{4,}"
+                   r"(?:[^\w]|_)+-?\d{1,3}(?:[^\w]|_)+\d{4,}"),
     ),
     ("documento_sem_formato", re.compile(r"\b\d{11,14}\b")),
     (
         "cartao",
         re.compile(
-            r"\b\d{4}(?:[-. ]\d{4}){3}\b|\b\d{4}[-. ]\d{6}[-. ]\d{5}\b"
+            r"\b\d{4}(?:" + _SEP_NUM + r"\d{4}){3}\b"
+            r"|\b\d{4}" + _SEP_NUM + r"\d{6}" + _SEP_NUM + r"\d{5}\b"
             r"|\b\d{15,19}\b"
         ),
     ),
     (
         "telefone_sem_parenteses",
         re.compile(
-            r"\b\d{2}[-. ]9[-. ]?\d{4}[-. ]\d{4}\b"
-            r"|\b\d{2}\s?9\d{4}[-. ]\d{4}\b"
-            r"|\b\d{2}[-. ][2-5]\d{3}[-. ]\d{4}\b"
-            r"|\b\d{2}\s[2-5]\d{3}[- ]\d{4}\b"
+            r"\b\d{2}" + _SEP_NUM + r"9(?:" + _SEP_NUM + r")?\d{4}"
+            + _SEP_NUM + r"\d{4}\b"
+            r"|\b\d{2}\s*9\d{4}" + _SEP_NUM + r"\d{4}\b"
+            r"|\b\d{2}" + _SEP_NUM + r"[2-5]\d{3}" + _SEP_NUM + r"\d{4}\b"
+            r"|\b\d{2}\s+[2-5]\d{3}" + _SEP_NUM + r"\d{4}\b"
         ),
     ),
     ("global_id_ifc", re.compile(r"\b[0-9A-Za-z_$]{22}\b")),
-    ("cep", re.compile(r"\b\d{5}[- ]{1,2}\d{3}\b")),
+    ("cep", re.compile(r"\b\d{5}" + _SEP_CEP + r"\d{3}\b")),
     # Segredo colado no pedido/parametro tambem nao entra no dataset.
     (
         "jwt",
