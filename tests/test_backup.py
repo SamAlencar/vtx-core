@@ -362,7 +362,7 @@ class TestRetencao(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporario:
             destino = Path(temporario)
             for arquivo, _ in self._snapshots([0, 40, 80]):
-                (destino / arquivo).write_bytes(b"bundle")
+                (destino / arquivo).write_bytes(bundle_sintetico())
             (destino / "outro-20200101T000000.000000Z.bundle").write_bytes(b"x")
             (destino / "teste-manual.bundle").write_bytes(b"x")
             politica = PoliticaRetencao(1, 0, 0)
@@ -392,6 +392,7 @@ class TestRetencao(unittest.TestCase):
         (destino / snapshot).write_bytes(conteudo)
         relatorio = {
             "executado_em": instante.isoformat(),
+            "duracao_total_segundos": 0.3,
             "repositorios": [{
                 "nome": "teste",
                 "status": "ok",
@@ -604,7 +605,7 @@ class TestRetencao(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporario:
             destino = Path(temporario)
             for arquivo, _ in self._snapshots([40, 80]):
-                (destino / arquivo).write_bytes(b"bundle-real")
+                (destino / arquivo).write_bytes(bundle_sintetico())
             pendurado = self._snapshots([0])[0][0]
             (destino / pendurado).symlink_to(destino / "inexistente")
             resultado = aplicar_retencao(
@@ -648,7 +649,7 @@ class TestRetencao(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporario:
             destino = Path(temporario)
             for arquivo, _ in self._snapshots([1, 40, 80]):
-                (destino / arquivo).write_bytes(b"bundle-real")
+                (destino / arquivo).write_bytes(bundle_sintetico())
             futuro = self._snapshots([-3650])[0][0]
             (destino / futuro).write_bytes(b"bundle-futuro")
             resultado = aplicar_retencao(
@@ -865,6 +866,114 @@ class TestRetencao(unittest.TestCase):
                     with contextlib.redirect_stdout(io.StringIO()) as saida:
                         self.assertEqual(main(), esperado)
                 self.assertNotIn(str(destino), saida.getvalue())
+
+
+    def test_retencao_bundle_corrompido_recente_nao_apaga_reais(self):
+        # Nome/carimbo válidos com conteúdo lixo: como "mais recente" ele
+        # autorizava apagar os snapshots reais antigos e a retenção
+        # mínima ficava só com bundle que não restaura nada.
+        with tempfile.TemporaryDirectory() as temporario:
+            destino = Path(temporario)
+            for arquivo, _ in self._snapshots([40, 80]):
+                (destino / arquivo).write_bytes(bundle_sintetico())
+            corrompido = self._snapshots([0])[0][0]
+            (destino / corrompido).write_bytes(b"lixo-nao-restauravel")
+            resultado = aplicar_retencao(
+                destino, "teste", PoliticaRetencao(1, 0, 0), aplicar=True,
+            )
+            self.assertIn(corrompido, resultado["nao_reconhecidos_preservados"])
+            restantes = {p.name for p in destino.glob("*.bundle")}
+            self.assertIn(corrompido, restantes)
+            self.assertIn(self._snapshots([40])[0][0], restantes)
+            self.assertNotIn(self._snapshots([80])[0][0], restantes)
+
+    def test_espelho_com_link_aninhado_e_recusado(self):
+        # Link abaixo do topo (refs/heads) era seguido pelo Git e a
+        # atualização escrevia a ref fora do destino.
+        with tempfile.TemporaryDirectory() as temporario:
+            raiz = Path(temporario)
+            remoto, _ = criar_origem(raiz)
+            destino = raiz / "backups"
+            espelhar(Repositorio("teste", str(remoto)), destino)
+            alvo = destino / "teste.git" / "refs" / "heads"
+            fora = raiz / "heads-fora"
+            fora.mkdir()
+            shutil.rmtree(alvo)
+            alvo.symlink_to(fora, target_is_directory=True)
+            with self.assertRaisesRegex(RuntimeError, "link simbólico"):
+                espelhar(Repositorio("teste", str(remoto)), destino)
+            self.assertEqual(list(fora.iterdir()), [])
+
+    def test_espelho_com_config_executavel_e_recusado(self):
+        # Chave de comando na config local do espelho (sshCommand,
+        # credential.helper, include) seria executada/seguida pelo Git na
+        # atualização; autenticação legítima vem do ambiente, não daí.
+        # Redirecionamento por arquivo regular (alternates) idem.
+        for mutacao in ("ssh_command", "credential_helper", "include",
+                        "alternates", "commondir"):
+            with self.subTest(mutacao=mutacao), \
+                    tempfile.TemporaryDirectory() as temporario:
+                raiz = Path(temporario)
+                remoto, _ = criar_origem(raiz)
+                destino = raiz / "backups"
+                espelhar(Repositorio("teste", str(remoto)), destino)
+                espelho = destino / "teste.git"
+                if mutacao == "ssh_command":
+                    with (espelho / "config").open("a", encoding="utf-8") as f:
+                        f.write("[core]\n\tsshCommand = /bin/evil\n")
+                elif mutacao == "credential_helper":
+                    with (espelho / "config").open("a", encoding="utf-8") as f:
+                        f.write("[credential]\n\thelper = /bin/evil\n")
+                elif mutacao == "include":
+                    with (espelho / "config").open("a", encoding="utf-8") as f:
+                        f.write("[include]\n\tpath = /tmp/evil\n")
+                elif mutacao == "alternates":
+                    (espelho / "objects" / "info" / "alternates").write_text(
+                        "/tmp/outro/objects\n", encoding="utf-8",
+                    )
+                else:
+                    (espelho / "commondir").write_text(
+                        "/tmp/outro\n", encoding="utf-8",
+                    )
+                with self.assertRaisesRegex(
+                    RuntimeError, "fora do perfil|redireciona",
+                ):
+                    espelhar(Repositorio("teste", str(remoto)), destino)
+
+    def test_monitoramento_rejeita_cronologia_e_rpo_forjados(self):
+        # Bundle real e hash certo, mas snapshot depois do fim da execução
+        # registrada e RPO divergente das datas declaradas: evidência
+        # montada não declara saúde.
+        for mutacao in ("snapshot_apos_execucao", "rpo_divergente",
+                        "duracao_total_invalida"):
+            with self.subTest(mutacao=mutacao), \
+                    tempfile.TemporaryDirectory() as temporario:
+                destino = self._destino_saudavel(Path(temporario))
+                relatorio = next(destino.glob("relatorio-backup-*.json"))
+                dados = json.loads(relatorio.read_text(encoding="utf-8"))
+                item = dados["repositorios"][0]
+                if mutacao == "snapshot_apos_execucao":
+                    dados["executado_em"] = (
+                        datetime.fromisoformat(dados["executado_em"])
+                        - timedelta(minutes=30)
+                    ).isoformat()
+                    esperado = "snapshot_fora_da_execucao"
+                elif mutacao == "rpo_divergente":
+                    item["ultimo_dado_recuperavel_em"] = (
+                        datetime.fromisoformat(item["snapshot_em"])
+                        - timedelta(days=365)
+                    ).isoformat()
+                    item["rpo_observado_segundos"] = 0.0
+                    esperado = "rpo_inconsistente"
+                else:
+                    dados["duracao_total_segundos"] = "lixo"
+                    esperado = "relatorio_ilegivel"
+                relatorio.write_text(json.dumps(dados), encoding="utf-8")
+                saude = verificar_saude(destino, esperados=["teste"])
+                self.assertFalse(saude["saudavel"], mutacao)
+                self.assertIn(
+                    esperado, {a["alerta"] for a in saude["alertas"]}, mutacao,
+                )
 
 
 if __name__ == "__main__":
